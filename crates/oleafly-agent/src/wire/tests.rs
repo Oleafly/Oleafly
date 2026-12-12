@@ -871,6 +871,68 @@ fn zai_effort_off_stops_thinking_the_way_each_glm_model_allows() {
 }
 
 #[test]
+fn zai_sends_the_chosen_level_to_glm_models_that_always_think() {
+    let zai = |model: &str| Resolved {
+        provider_id: "zai".into(),
+        model_id: model.into(),
+        ..openai()
+    };
+    for (effort, sent) in [
+        (Effort::Off, "low"),
+        (Effort::Minimal, "low"),
+        (Effort::Low, "low"),
+        (Effort::Medium, "high"),
+        (Effort::High, "high"),
+        (Effort::Xhigh, "max"),
+        (Effort::Max, "max"),
+    ] {
+        for model in ["glm-5.3", "GLM-5.3-Flash", "glm-6.1"] {
+            assert_eq!(
+                thinking_fields(&zai(model), &with_effort(effort)),
+                json!({"thinking": null, "reasoning_effort": sent, "max_tokens": null}),
+                "{model} {effort:?}"
+            );
+        }
+    }
+    assert_eq!(
+        thinking_fields(&zai("glm-5.3"), &CompletionRequest::prompt("s", "u")),
+        json!({"thinking": null, "reasoning_effort": null, "max_tokens": null})
+    );
+}
+
+#[test]
+fn zai_older_glm_models_switch_thinking_off_and_send_nothing_for_on() {
+    let zai = |model: &str| Resolved {
+        provider_id: "zai".into(),
+        model_id: model.into(),
+        ..openai()
+    };
+    for model in ["glm-4.5", "glm-4.7", "glm-5.2"] {
+        assert_eq!(
+            thinking_fields(&zai(model), &with_effort(Effort::Off)),
+            json!({"thinking": {"type": "disabled"}, "reasoning_effort": null, "max_tokens": null}),
+            "{model}"
+        );
+        for on in [
+            None,
+            Some(Effort::Low),
+            Some(Effort::High),
+            Some(Effort::Max),
+        ] {
+            let request = CompletionRequest {
+                effort: on,
+                ..CompletionRequest::prompt("s", "u")
+            };
+            assert_eq!(
+                thinking_fields(&zai(model), &request),
+                json!({"thinking": null, "reasoning_effort": null, "max_tokens": null}),
+                "{model} {on:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn google_renames_the_assistant_turn() {
     let req = CompletionRequest {
         messages: vec![

@@ -276,7 +276,10 @@
     "noteAsMarkdown": "Vous modifiez cette note en Markdown.",
     "openInNotes": "Ouvrir dans Notes",
     "moveIntoProject": "Déplacer dans le projet",
-    "copyToMyNotes": "Copier dans mes notes"
+    "copyToMyNotes": "Copier dans mes notes",
+    "splitRight": "Diviser à droite",
+    "splitDown": "Diviser vers le bas",
+    "resizeGroups": "Redimensionner les groupes d'éditeurs"
   },
   "projectInfo": {
     "trigger": "Infos du projet",
@@ -472,7 +475,9 @@
     "fontPackSealed": "{{family}} fait partie du pack de polices gratuit {{pack}}, mais les packs de polices ne s'appliquent pas ici, car ce projet n'utilise que les polices du projet. Ajoutez le fichier de la police au dossier fonts du projet.",
     "fontPackAction": "Télécharger et compiler",
     "fontPackDownloading": "Téléchargement…",
-    "fontPackFailed": "Le pack de polices n'a pas pu être téléchargé. Vérifiez votre connexion et réessayez."
+    "fontPackFailed": "Le pack de polices n'a pas pu être téléchargé. Vérifiez votre connexion et réessayez.",
+    "compiledIn": "Compilé en {{seconds}} s sans avertissement ni erreur.",
+    "compiledClean": "Compilé sans avertissement ni erreur."
   },
   "diff": {
     "reloadFailed": "La comparaison n'a pas pu être rechargée. Fermez cet onglet et rouvrez-le.",
@@ -482,13 +487,18 @@
     "workingHeading": "Travail ↔ Index",
     "previousChange": "Modification précédente",
     "nextChange": "Modification suivante",
+    "previous": "Précédente",
     "splitView": "Vue partagée",
     "unifiedView": "Vue unifiée",
     "loading": "Chargement de la comparaison…",
     "previewTooLarge": "Fichier trop volumineux pour prévisualiser une comparaison.",
     "diskHeading": "Sur le disque ↔ Vos modifications",
     "sharedReadOnly": "Dans un projet partagé, cette comparaison est en lecture seule. Modifiez le fichier dans l'éditeur.",
-    "viewerReadOnly": "Vous pouvez consulter ce projet partagé, mais pas le modifier."
+    "viewerReadOnly": "Vous pouvez consulter ce projet partagé, mais pas le modifier.",
+    "unchangedLines": "{{lines}} lignes inchangées",
+    "showUnchanged": "Afficher les lignes inchangées",
+    "hideUnchanged": "Masquer les lignes inchangées",
+    "layout": "Disposition de la comparaison"
   },
   "hotkeys": {
     "title": "Raccourcis clavier",
@@ -509,7 +519,8 @@
       "view": "Affichage",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistant"
     }
   },
   "citations": {
@@ -531,6 +542,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Décrivez la modification…  (Shift+Enter pour un saut de ligne)",
+    "promptPlaceholderShort": "Décrivez la modification…",
     "close": "Fermer",
     "thinking": "Réflexion…",
     "stop": "Arrêter",
@@ -539,6 +551,9 @@
     "reject": "Rejeter",
     "retry": "Réessayer",
     "openInAgent": "Continuer dans l'assistant IA avec tous les outils du projet",
+    "openInChat": "Ouvrir dans la discussion",
+    "resultLabel": "Modification proposée",
+    "noChange": "Aucune modification. L'IA a renvoyé le même texte.",
     "generateFailed": "Impossible de générer la modification. {{message}}",
     "dismiss": "Fermer",
     "withdrawn": "Quelqu'un d'autre a modifié ce texte, la suggestion ne peut donc plus être appliquée.",
@@ -1301,6 +1316,10 @@
         "loadFailed": "Impossible de charger cette image.",
         "edit": "Modifier la figure"
       },
+      "picture": {
+        "drawing": "Dessin de l'image",
+        "failed": "Impossible de dessiner cette image. {{error}}"
+      },
       "preamble": {
         "show": "Afficher le préambule du document",
         "hide": "Masquer le préambule du document"
@@ -1469,7 +1488,6 @@
     "compileFailed": "Typst n'a pas pu compiler le document. Corrigez ces erreurs pour lister les figures, les tableaux et les équations.",
     "noProject": "Ouvrez d'abord un projet Typst.",
     "tabs": {
-      "overview": "Vue d'ensemble",
       "headings": "Titres",
       "figures": "Figures",
       "tables": "Tableaux",
@@ -1486,15 +1504,6 @@
       "abstract": "Résumé",
       "date": "Date",
       "missing": "Non défini"
-    },
-    "empty": {
-      "headings": "Aucun titre dans le document compilé.",
-      "figures": "Aucune figure dans le document compilé.",
-      "tables": "Aucun tableau dans le document compilé.",
-      "equations": "Aucune équation hors ligne dans le document compilé.",
-      "labels": "Aucune étiquette dans le document.",
-      "citations": "Aucune citation dans le document compilé.",
-      "todos": "Aucune note TODO ou FIXME."
     },
     "labelKinds": {
       "heading": "Titre",
@@ -1525,14 +1534,7 @@
     "numbersCurrent": "Les numéros et les pages proviennent de la dernière compilation.",
     "numbersStale": "Le source a changé depuis la dernière compilation. Recompilez pour voir les numéros et les pages.",
     "numbersMissing": "Compilez le document pour voir les numéros et les pages.",
-    "sourceOrder": "Listés dans l'ordre du source.",
-    "empty": {
-      "headings": "Aucun titre dans le document.",
-      "figures": "Aucune figure dans le document.",
-      "tables": "Aucun tableau dans le document.",
-      "equations": "Aucune équation hors ligne dans le document.",
-      "citations": "Aucune citation dans le document."
-    }
+    "sourceOrder": "Listés dans l'ordre du source."
   },
   "typstSettings": {
     "title": "Réglages du document",
@@ -1726,7 +1728,6 @@
     "installAria": "Installer {{name}} avec tlmgr",
     "insert": "Ajouter au préambule",
     "insertAria": "Ajouter {{name}} au préambule de {{file}}",
-    "copy": "Copier la ligne",
     "copyAria": "Copier la ligne qui charge {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Ouvrir {{name}} sur CTAN",

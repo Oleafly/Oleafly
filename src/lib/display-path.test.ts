@@ -34,6 +34,9 @@ describe("homeRelativePath", () => {
     expect(homeRelativePath("/Users/ada", "/Users/ada")).toBe("~");
     expect(homeRelativePath("/Users/ada/", "/Users/ada")).toBe("~");
     expect(homeRelativePath("/Users/ada/x", "/Users/ada/")).toBe("~/x");
+    expect(homeRelativePath("/Users/ada//", "/Users/ada")).toBe("~");
+    expect(homeRelativePath("/", "/")).toBe("~");
+    expect(homeRelativePath("/", "//")).toBe("~");
   });
 
   it("leaves other folders and look-alike names alone", () => {

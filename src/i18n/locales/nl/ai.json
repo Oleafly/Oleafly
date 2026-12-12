@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Runtime van de assistent",
     "builtIn": "Oleafly-agent",
     "cli": "CLI-agent"
   },
   "shell": {
     "float": "De assistent laten zweven",
-    "floatAriaLabel": "De assistent over de app laten zweven",
     "overlayTitle": "AI-assistent",
     "dockAriaLabel": "De chat terug in de zijbalk zetten",
     "floatingNotice": "De assistent zweeft over de app.",
@@ -39,42 +37,12 @@
     },
     "selectorAriaLabel": "Goedkeuringsmodus. {{mode}}",
     "editProjectRules": "Projectregels bewerken",
-    "confirm": {
-      "command": "Opdracht bevestigen",
-      "externalTool": "Actie van externe tool bevestigen",
-      "internet": "Internettoegang bevestigen",
-      "edit": "AI-bewerking bevestigen",
-      "researchTask": "Onderzoekstaak bevestigen",
-      "note": "Nieuwe notitie bevestigen"
-    },
-    "headline": {
-      "command": "De assistent wil deze opdracht uitvoeren",
-      "externalTool": "De assistent wil een externe tool gebruiken",
-      "internet": "De assistent wil toegang tot internet",
-      "edit": "De assistent wil je bestanden wijzigen",
-      "researchTask": "De assistent wil een onderzoekstaak aanmaken",
-      "note": "De assistent wil een notitie maken"
-    },
     "mcpNote": "Hiermee gaan de argumenten hieronder naar de ingestelde MCP-server.",
-    "line": "regel {{line}}",
     "sessionAutoApprove": "Automatisch goedkeuren staat aan voor schrijfacties in deze sessie (verwijderen vraagt nog wel om een klik).",
-    "commandLabel": "Opdracht",
     "workingDirectory": "Werkmap",
     "mcpServer": "MCP-server",
     "toolLabel": "Tool",
-    "arguments": "Argumenten",
     "figureAlt": "Voorbeeld van de figuur",
-    "firstChange": "eerste wijziging · R{{line}}",
-    "reject": "Weigeren",
-    "alwaysInProject": "Altijd in dit project",
-    "alwaysInProjectAriaLabel": "Altijd toestaan in dit project",
-    "alwaysAllow": "Altijd toestaan",
-    "approve": "Goedkeuren",
-    "external": {
-      "title": "Verzoek van een externe agent (MCP)",
-      "moreWaiting_one": "nog {{count}} in de wachtrij",
-      "moreWaiting_other": "nog {{count}} in de wachtrij"
-    },
     "researchTask": {
       "note": "De taak werkt zelfstandig in een kopie van het project. Je beoordeelt de wijzigingen daarna.",
       "title": "Titel",
@@ -125,17 +93,11 @@
     "sentAsText": "{{name}} is als tekst verstuurd, omdat dit model het niet als bestand kan lezen.",
     "skipped": "{{name}} is niet verstuurd.",
     "dropUnreadable": "{{names}} konden niet worden gelezen.",
-    "notReplayed": "Bestanden van een oudere versie kunnen niet opnieuw worden verstuurd: {{names}}."
+    "notReplayed": "Bestanden van een oudere versie kunnen niet opnieuw worden verstuurd: {{names}}.",
+    "preview": "Voorbeeld van {{name}} tonen"
   },
   "chat": {
-    "pill": {
-      "plan": "PLAN",
-      "step": "STAP {{current}}/{{total}}",
-      "review": "BEOORDELEN"
-    },
     "plan": {
-      "detailsAriaLabel": "Details van het plan",
-      "headingPlan": "Plan",
       "headingChanges": "Wijzigingen",
       "approve": "Plan goedkeuren",
       "revise": "Aanpassen",
@@ -156,25 +118,12 @@
       "committed": "Gecommit {{commit}}"
     },
     "runSummary": {
-      "plan": "Plan",
       "stepsDone": "{{done}}/{{total}} klaar",
       "filesChanged_one": "{{count}} bestand gewijzigd",
       "filesChanged_other": "{{count}} bestanden gewijzigd"
     },
     "copyMessage": "Bericht kopiëren",
-    "exploration": {
-      "explored": "Verkend",
-      "exploredItems": "{{items}} verkend",
-      "files_one": "een bestand",
-      "files_other": "{{count}} bestanden",
-      "searches_one": "een zoekopdracht",
-      "searches_other": "{{count}} zoekopdrachten",
-      "lists_one": "een lijst",
-      "lists_other": "{{count}} lijsten"
-    },
     "reasoning": {
-      "thinking": "Aan het denken…",
-      "thoughtFor": "{{seconds}}s nagedacht",
       "label": "Redeneren"
     },
     "subagent": {
@@ -186,11 +135,6 @@
       "errorBody": "De agent kon deze taak niet afronden.",
       "stoppedBody": "De taak is gestopt voordat er een antwoord kwam.",
       "openTask": "Taak openen"
-    },
-    "workedSteps": {
-      "duration": "{{seconds}}s gewerkt",
-      "steps_one": "{{count}} stap doorlopen",
-      "steps_other": "{{count}} stappen doorlopen"
     },
     "steered": "Bijgestuurd",
     "toolOutputError": "Fout: {{message}}",
@@ -209,41 +153,111 @@
         "inSettings": "bij Instellingen, AI-assistent",
         "modelMenu": "via het modelmenu hierboven"
       }
+    },
+    "timeline": {
+      "openDiff": "Diff openen",
+      "workingFor": "Al {{duration}} bezig",
+      "working": "Bezig",
+      "workedFor": "{{duration}} gewerkt",
+      "worked": "Gewerkt",
+      "stoppedAfter": "Door jou gestopt na {{duration}}",
+      "stoppedResponse": "Je hebt dit antwoord gestopt",
+      "continuedFor": "{{duration}} verder gewerkt",
+      "continued": "Verder gewerkt",
+      "thinking": "Aan het denken",
+      "thoughtFor": "{{duration}} nagedacht",
+      "toolFailed": "{{label}}, toolaanroep mislukt",
+      "stoppedBadge": "Gestopt",
+      "finished": "{{agent}} is klaar",
+      "stopped": "{{agent}} is gestopt"
+    },
+    "queue": {
+      "label_one": "{{count}} bericht in de wachtrij",
+      "label_other": "{{count}} berichten in de wachtrij",
+      "item": "Bericht {{position}} van {{count}} in de wachtrij, nog niet verstuurd",
+      "showAll_one": "{{count}} bericht in de wachtrij tonen",
+      "showAll_other": "Alle {{count}} berichten in de wachtrij tonen",
+      "showFewer": "Minder tonen",
+      "sendNow": "Nu versturen",
+      "status": {
+        "queued": "In de wachtrij voor de volgende beurt",
+        "waiting": "Wacht op een veilig moment in de run",
+        "sending": "Verstuurd als volgende beurt",
+        "steered": "In de lopende beurt bijgestuurd"
+      },
+      "attachments_one": "{{count}} bijlage",
+      "attachments_other": "{{count}} bijlagen"
+    },
+    "codeBlock": {
+      "runInTerminal": "Uitvoeren in terminal"
     }
   },
   "composer": {
-    "addContext": "Context toevoegen",
     "mentionMenuAgentsAndFiles": "Agents en projectbestanden",
     "mentionMenuFiles": "Projectbestanden",
     "mentionHeadingAgents": "Delegeren aan een agent",
     "mentionHeadingFiles": "Projectbestanden",
     "slashMenuAriaLabel": "Slash-opdrachten",
     "placeholderEngineUnavailable": "Document-engine niet beschikbaar. AI-bewerking is uitgeschakeld",
-    "placeholderDefault": "Vraag AI om te helpen met je document…",
+    "placeholderDefault": "Vraag wat je wilt. Typ @ voor bestanden en mappen, $ voor vaardigheden of / voor opdrachten",
     "planRevisionPlaceholder": "Beschrijf wat er in het plan moet veranderen",
     "prompts": "Prompts",
-    "promptShortcutsAriaLabel": "Promptsnelkoppelingen",
     "persona": "Persona",
     "personaActiveTooltip": "{{name}} is actief en vervangt je standaardinstructies.",
-    "personaChoose": "Kies een persona",
-    "personaActiveAriaLabel": "Persona. {{name}} is actief en vervangt de standaardinstructies.",
-    "personaCreate": "Maak een persona bij Instellingen",
     "personaNone": "Geen",
-    "planModeOn": "Planmodus aan",
-    "planModeOff": "Planmodus uit",
     "planModeAriaLabel": "Planmodus",
-    "plan": "Plan",
-    "planModeInfo": "Over de planmodus",
     "planModeHint": "Planmodus: de assistent stelt eerst een plan voor voordat hij iets bewerkt. Zet Plan uit om de assistent direct toegang tot alle tools te geven.",
     "stop": "Stoppen",
-    "stopTitle": "Genereren stoppen",
     "send": "Versturen",
     "checkAgain": "Opnieuw controleren",
     "resizeHandle": "Grootte van het berichtvak aanpassen",
     "resizeHint": "Sleep om de grootte aan te passen. Dubbelklik om terug te zetten.",
     "removeContext": "{{label}} verwijderen",
     "contextFailed": "De bijgevoegde context kon niet worden gelezen. Het bericht is niet verzonden.",
-    "contextTooLarge": "De bijgevoegde context is te lang. Verwijder een deel en probeer het opnieuw."
+    "contextTooLarge": "De bijgevoegde context is te lang. Verwijder een deel en probeer het opnieuw.",
+    "messageAgent": "Bericht aan {{agent}}",
+    "queue": "In de wachtrij zetten",
+    "steerHint": "Houd {{key}} ingedrukt en klik om het naar de lopende beurt te sturen",
+    "stopping": "Wordt gestopt",
+    "stopAgain": "Opnieuw stoppen",
+    "moreControls": "Meer bedieningselementen",
+    "branch": "Branch {{branch}}",
+    "stripLabel": "Projectmap en branch",
+    "placeholderNewThread": "Beschrijf een wijziging, stel een vraag of voeg afbeeldingen toe",
+    "noSkills": "Geen passende vaardigheden. Typ / voor opdrachten.",
+    "lockedWhileRunning": "Je kunt dit wijzigen zodra de assistent klaar is.",
+    "approvalPending": "Beantwoord dit goedkeuringsverzoek om verder te gaan",
+    "plan": "Plan",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Werkruimte",
+      "checkout": "Huidige checkout",
+      "folder": "Projectmap",
+      "worktree": "Nieuwe worktree",
+      "copy": "Eigen kopie",
+      "choice": "Werkruimte: {{name}}",
+      "locked": "Een chat houdt de werkruimte waarin hij is begonnen.",
+      "fromCurrentFiles": "Begint met de huidige bestanden, inclusief niet-gecommitte wijzigingen."
+    },
+    "dictation": {
+      "dictate": "Dicteren",
+      "bar": "Dicteren",
+      "starting": "Wachten op de microfoon…",
+      "transcribing": "Transcriberen…",
+      "transcribingPart": "Deel {{chunk}} van {{chunks}} transcriberen…",
+      "deniedMac": "Microfoontoegang staat uit. Zet die aan in Systeeminstellingen > Privacy en beveiliging > Microfoon en probeer het opnieuw.",
+      "deniedWindows": "Microfoontoegang staat uit. Zet die aan in Instellingen > Privacy en beveiliging > Microfoon en probeer het opnieuw.",
+      "deniedLinux": "Microfoontoegang staat uit. Sta die toe in de geluids- of privacyinstellingen van je systeem en probeer het opnieuw.",
+      "openPrivacy": "Privacyinstellingen openen",
+      "noMicrophone": "Er is geen microfoon gevonden.",
+      "noSpeech": "Er werd geen spraak gehoord. Controleer of de juiste microfoon is gekozen in de instellingen voor dicteren.",
+      "modelMissing": "Het dicteermodel is niet gedownload.",
+      "download": "Model downloaden ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Model downloaden ({{progress}})",
+      "downloadFailed": "Het downloaden is mislukt: {{message}}",
+      "failed": "Dicteren is mislukt: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -277,10 +291,6 @@
     "recordSkill": {
       "label": "Een vaardigheid opnemen",
       "description": "Bewaar de aanpak van deze chat als bewerkbaar concept"
-    },
-    "files": {
-      "label": "Bestanden",
-      "description": "Voeg bestanden toe aan je volgende bericht"
     }
   },
   "models": {
@@ -306,23 +316,43 @@
     "blockedWithReason": "Dit model is geblokkeerd voor de assistent: {{reason}}",
     "blocked": "Dit model is geblokkeerd voor de assistent.",
     "probeFailedWithDetail": "Kon dit model niet controleren. {{detail}}",
-    "probeFailed": "Kon dit model niet controleren."
+    "probeFailed": "Kon dit model niet controleren.",
+    "railLabel": "Providers en agents",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Modellen laden",
+    "noProvider": "Er is nog geen AI-provider ingesteld.",
+    "setUpProvider": "Een provider instellen",
+    "agentsFailed": "Kon de CLI-agents niet laden.",
+    "favorites": "Favorieten",
+    "addFavorite": "Aan favorieten toevoegen",
+    "removeFavorite": "Uit favorieten weghalen",
+    "noFavorites": "Nog geen favorieten",
+    "noFavoritesHint": "Geef een model een ster om het hier te bewaren.",
+    "legacy": "Oudere modellen",
+    "legacyCount_one": "{{count}} model",
+    "legacyCount_other": "{{count}} modellen",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Nieuw model",
+    "picked": "Overgeschakeld naar {{name}}",
+    "favoriteFailed": "Kon de favoriet niet opslaan. Probeer het opnieuw.",
+    "current": "Huidig model",
+    "unavailable": "Niet beschikbaar",
+    "unavailableNote": "Deze provider biedt dit model niet meer aan.",
+    "railNotReady": "{{name}} moet nog worden ingesteld",
+    "railUnavailable": "{{name}} is niet beschikbaar",
+    "useAnyway": "Toch gebruiken"
   },
   "history": {
     "title": "Chatgeschiedenis",
-    "closeBackdrop": "Chatgeschiedenis sluiten",
     "searchLabel": "Chats zoeken",
     "searchPlaceholder": "Zoek in titels en berichten",
     "emptyProject": "Nog geen bewaarde chats voor dit project.",
     "emptySearch": "Geen chats komen overeen met die zoekopdracht.",
-    "untitled": "Nieuwe chat",
-    "staleTitle": "Deze chat is gestart vanuit een oudere versie van het project",
-    "staleBadge": "oudere versie",
-    "messages_one": "{{count}} ber.",
-    "messages_other": "{{count}} ber.",
-    "tokens": "~{{amount}} tok",
+    "untitled": "Naamloze chat",
+    "messages_one": "{{count}} bericht",
+    "messages_other": "{{count}} berichten",
     "deleteAriaLabel": "{{title}} verwijderen",
-    "deleteFallbackTitle": "chat",
     "deleteTitle": "Chat verwijderen",
     "relative": {
       "justNow": "zojuist",
@@ -332,7 +362,14 @@
     },
     "skipped_one": "{{count}} chat kon niet worden geladen. Hij staat nog op de schijf.",
     "skipped_other": "{{count}} chats konden niet worden geladen. Ze staan nog op de schijf.",
-    "openFailed": "Kon deze chat niet openen."
+    "openFailed": "Kon deze chat niet openen.",
+    "groups": {
+      "today": "Vandaag",
+      "yesterday": "Gisteren",
+      "week": "Afgelopen 7 dagen",
+      "older": "Ouder"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -399,9 +436,7 @@
       "skills": "Vaardigheden",
       "system": "Systeem"
     },
-    "managerAriaLabel": "Agenttools beheren",
     "managerHeading": "Tools",
-    "managerTooltip": "Tools",
     "noDescription": "Geen beschrijving opgegeven.",
     "notes": {
       "latexOnly": "Alleen LaTeX-projecten",
@@ -423,8 +458,6 @@
     }
   },
   "toolCard": {
-    "approved": "Goedgekeurd",
-    "rejected": "Geweigerd",
     "binaryPreview": "Dit gekoppelde bestand is binair, dus er kan hier geen voorbeeld van worden getoond.",
     "previewTruncated": "Het voorbeeld stopt bij 256 KiB.",
     "previewFailed": "Van deze gekoppelde bron kon geen voorbeeld worden getoond.",
@@ -435,7 +468,8 @@
     "openSource": "Bron openen",
     "openSourceTitled": "Bron openen: {{title}}",
     "openTask": "Taak openen",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Wijziging in {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Voorbeeld van de weergegeven figuur",
@@ -446,6 +480,7 @@
     "tikzTab": "TikZ",
     "saving": "Opslaan",
     "saveToProject": "Opslaan in project",
+    "enlarge": "Vergroten",
     "copyCode": "Code kopiëren",
     "saved": "Opgeslagen in {{path}}",
     "saveNeedsProject": "Open een project om deze figuur op te slaan.",
@@ -487,19 +522,12 @@
   },
   "acp": {
     "newConversation": "Nieuw gesprek",
-    "savedConversations": "Bewaarde gesprekken",
     "untitledConversation": "Naamloos gesprek",
     "agentSetup": "Agent instellen",
     "usageReport": "Verbruiksrapport",
     "permission": {
-      "ariaLabel": "Toestemming voor de agent",
-      "namedHeadline": "{{agent}} heeft toestemming nodig",
-      "headline": "De agent heeft toestemming nodig",
       "expired": "Dit verzoek is verlopen. Vraag de agent het opnieuw te proberen.",
-      "dismiss": "Sluiten",
       "diff": {
-        "showChange": "Wijziging tonen",
-        "hideChange": "Wijziging verbergen",
         "large": "Grote wijziging in {{path}}. Bekijk die na de beurt.",
         "label": "Voorgestelde wijziging in {{path}}",
         "loading": "Wijziging laden…"
@@ -522,7 +550,6 @@
     "loadEarlier": "Eerdere activiteit laden",
     "starting": "{{agent}} starten",
     "startingFallback": "de agent",
-    "startingHint": "De opdrachtregeltool van de agent start op. De eerste keer duurt dat een paar seconden.",
     "readySubtitle": "{{agent}} is klaar in dit project",
     "projectSubtitle": "Bezig met \"{{project}}\"",
     "signInFallback": "Meld je aan met de CLI van deze agent en verbind daarna opnieuw.",
@@ -532,21 +559,15 @@
     "delegatedConversation": "Dit gesprek hoort bij een gedelegeerde agentrun.",
     "noResume": "Deze agent kan bewaarde gesprekken niet hervatten. Begin een nieuw gesprek wanneer je zover bent.",
     "composerAriaLabel": "Bericht aan de CLI-agent",
-    "composerPlaceholderReady": "Vraag de agent om aan dit project te werken",
     "composerPlaceholderIdle": "Start of hervat een gesprek om een bericht te sturen",
-    "startConversation": "Een gesprek met {{agent}} starten",
-    "startConversationFallback": "een agent",
-    "agentModel": "Model van de agent",
     "modelManaged": "Het model wordt door de agent beheerd",
-    "stop": "Stoppen",
+    "stopStuck": "{{agent}} is nog niet gestopt",
+    "stopDisconnect": "Verbinding verbreken",
     "stopReason": {
       "refusal": "De agent weigerde verder te gaan met dit verzoek.",
       "maxTokens": "De agent heeft zijn uitvoerlimiet bereikt en is gestopt.",
       "maxTurnRequests": "De agent heeft zijn limiet aan verzoeken voor deze beurt bereikt en is gestopt."
     },
-    "stopTitle": "De agent stoppen",
-    "send": "Versturen",
-    "connecting": "Verbinden",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "verbinden",
@@ -557,11 +578,6 @@
       "cancelled": "geannuleerd",
       "disconnected": "verbinding verbroken",
       "failed": "mislukt"
-    },
-    "roster": {
-      "bridgeMissing": "installeer de bridge bij Agent instellen",
-      "cliMissing": "CLI niet gevonden op deze computer",
-      "unavailable": "niet beschikbaar op deze computer"
     },
     "messageTooLarge": "Dit bericht en de afbeeldingen erbij zijn te groot. Maak het bericht korter of haal een afbeelding weg.",
     "terminalCommand": "De agent voert een terminalopdracht uit.",
@@ -588,7 +604,8 @@
       "cliMissingNextStep": "Installeer {{cli}} of kies waar het is geïnstalleerd.",
       "installUnavailable": "Oleafly kan deze bridge niet op deze computer installeren.",
       "builtIn": "Ingebouwd",
-      "showAgent": "Tonen"
+      "showAgent": "Tonen",
+      "needsSetup": "{{agent}} moet nog worden ingesteld"
     },
     "export": {
       "menuItem": "Gesprek exporteren…",
@@ -615,20 +632,17 @@
       "permissionProfile": "Goedkeuringsmodus",
       "commits": "Commits"
     },
-    "composerPlaceholderStart": "Stuur {{agent}} een bericht om een gesprek te beginnen",
     "composerPlaceholderConnecting": "Typ alvast. Het bericht gaat weg zodra de agent klaar is.",
     "composerPlaceholderRunning": "Typ je volgende bericht. Het gaat weg zodra de agent klaar is.",
     "attachFile": "Bestanden toevoegen",
     "composer": {
       "tooManyAttachments": "Voeg maximaal 10 bestanden aan één bericht toe.",
       "imagesUnsupported": "Deze agent accepteert geen afbeeldingen. Haal ze weg en probeer het opnieuw.",
-      "attachmentsNotReady": "Wacht tot de bijlagen klaar zijn.",
-      "removeSelection": "Citaat {{label}} verwijderen"
+      "attachmentsNotReady": "Wacht tot de bijlagen klaar zijn."
     },
     "queue": {
       "queued": "In de wachtrij: wordt verstuurd zodra de agent klaar is",
       "remove": "Bericht uit de wachtrij verwijderen",
-      "sendNow": "Nu versturen",
       "sendFailed": "Dit bericht is niet verstuurd. Verstuur het opnieuw of verwijder het.",
       "queuedConnecting": "In de wachtrij: wordt verstuurd zodra de agent gereed is",
       "queuedSignIn": "In de wachtrij: wordt verstuurd nadat je je hebt aangemeld",
@@ -636,20 +650,28 @@
       "edit": "Bewerken"
     },
     "slash": {
-      "commands": "Opdrachten van de agent",
-      "skills": "Vaardigheden"
+      "commands": "Opdrachten van de agent"
     },
     "controls": {
-      "effort": "Inspanning",
-      "mode": "Modus",
-      "more": "Meer opties voor de agent",
-      "blockedMode": "Uit in Oleafly",
-      "blockedModeHint": "Oleafly houdt de controle van rechten aan, dus deze modus is niet beschikbaar."
+      "blockedModeHint": "Oleafly houdt de controle van rechten aan, dus {{mode}} wordt niet aangeboden.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Geldt na deze beurt.",
+      "contextWindow": {
+        "heading": "Contextvenster",
+        "ariaLabel": "Contextvenster: {{value}}",
+        "standard": "200k tokens",
+        "long": "1M tokens",
+        "description": "Met 1M tokens past meer van een lang manuscript in één gesprek. Daarvoor heb je een abonnement of sleutel nodig die lange context toestaat, en je limiet raakt sneller op."
+      },
+      "autoCompact": {
+        "heading": "Automatisch samenvatten",
+        "ariaLabel": "Automatisch samenvatten: {{value}}",
+        "automatic": "Automatisch ({{agent}})",
+        "at": "Bij {{tokens}} tokens",
+        "footer": "Geldt vanaf je volgende bericht. Oleafly start {{agent}} opnieuw en hervat dit gesprek."
+      }
     },
     "usage": {
-      "ariaLabel": "Verbruik van de agent bekijken",
-      "tooltip": "Verbruik in dit gesprek",
-      "contextShare": "{{percent}}% van het contextvenster gebruikt",
       "window": {
         "fiveHour": "Sessie van 5 uur",
         "weekly": "Per week, alle modellen",
@@ -658,8 +680,7 @@
         "overage": "Extra verbruik",
         "other": "Verbruikslimiet {{id}}"
       },
-      "costIn": "De agent meldde kosten van {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "De agent meldde kosten van {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Eerdere context samenvatten",
@@ -675,7 +696,8 @@
       "noProject": "Open een project om je vanuit de terminal aan te melden.",
       "signOut": "Afmelden",
       "confirmTerminal": "{{agent}} meldt zich aan met de opdracht hieronder, die in een terminaltabblad wordt uitgevoerd. Controleer hem voordat je akkoord gaat.",
-      "remote": "Dit gesprek draait op een andere machine. Meld je daar aan bij de agent."
+      "remote": "Dit gesprek draait op een andere machine. Meld je daar aan bij de agent.",
+      "title": "Aanmelden bij {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Verzoek van de agent",
@@ -695,12 +717,7 @@
       "banner": "Hermes draait via SSH op {{host}}. De wijzigingen blijven op die machine."
     },
     "history": {
-      "all": "Alle gesprekken",
-      "title": "Gesprekken",
-      "search": "Gesprekken zoeken",
-      "empty": "Geen gesprekken gevonden.",
       "loadMore": "Meer laden",
-      "rename": "Naam wijzigen",
       "renameLabel": "Naam van het gesprek",
       "delete": "Verwijderen",
       "deleteTitle": "Dit gesprek verwijderen?",
@@ -721,10 +738,10 @@
       "forkUnsupported": "Deze agent kan geen gesprekken forken.",
       "forkBusy": "Wacht tot de agent klaar is voordat je forkt.",
       "v2": "Protocolconcept",
-      "remote": "Extern",
       "signOutTitle": "{{agent}} afmelden?",
       "signOutDescription": "Dit beëindigt de aanmelding van {{agent}} zelf. Ook een terminal die dezelfde aanmelding gebruikt, wordt afgemeld, en dit gesprek stopt totdat je je opnieuw aanmeldt.",
-      "signOutAccount": "Aangemeld met {{account}}"
+      "signOutAccount": "Aangemeld met {{account}}",
+      "signOut": "Afmelden bij {{agent}}"
     },
     "commit": {
       "button": "Committen",
@@ -734,12 +751,16 @@
       "defaultMessage": "Wijzigingen van {{agent}}",
       "submit": "Bestanden committen",
       "cancel": "Annuleren"
-    }
+    },
+    "picker": {
+      "afterStart": "Modellen verschijnen zodra {{agent}} draait.",
+      "checking": "Zoeken naar modellen…",
+      "refreshFailed": "De modellijst kon niet worden bijgewerkt.",
+      "lastUpdated": "Laatst bijgewerkt {{time}}."
+    },
+    "useBuiltIn": "Oleafly-agent gebruiken"
   },
   "agents": {
-    "pickerAriaLabel": "CLI-agent",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "niet geïnstalleerd",
     "cliDetail": "CLI-agent · gebruikt een eigen account",
     "builtInDetail": "{{provider}} · Oleafly-agent"
   },
@@ -884,11 +905,6 @@
     }
   },
   "turn": {
-    "thinking": "Aan het denken…",
-    "continuing": "Verdergaan…",
-    "reasoning": "Redeneren…",
-    "runningTool": "{{name}} uitvoeren…",
-    "processingResult": "Resultaat verwerken…",
     "summarizing": "Eerder gesprek samenvatten…"
   },
   "toasts": {
@@ -908,14 +924,14 @@
     "tooManyTools": "Er staan {{enabled}} tools aan, maar een run ondersteunt er maximaal {{max}}. Schakel er minstens {{excess}} uit bij Tools en probeer het opnieuw."
   },
   "header": {
-    "mcpTooltip": "MCP-servers voor de assistent instellen",
     "mcpAriaLabel": "MCP-instellingen van de assistent",
     "settings": "Instellingen van de assistent",
-    "usageAriaLabel": "AI-verbruik bekijken",
     "usageReport": "Verbruiksrapport",
     "newChat": "Nieuwe chat",
     "chatHistory": "Chatgeschiedenis",
-    "staleChatHint": "Deze chat is gestart vanuit een oudere versie van het project. De inhoud van bestanden kan afwijken van wat de AI zag."
+    "staleChatHint": "Deze chat is gestart vanuit een oudere versie van het project. De inhoud van bestanden kan afwijken van wat de AI zag.",
+    "tools": "Tools · {{enabled}} van {{total}} ingeschakeld",
+    "crumbLabel": "Project en gesprek"
   },
   "usage": {
     "lastRun": "Laatste run",
@@ -923,15 +939,10 @@
     "input": "Invoer",
     "output": "Uitvoer",
     "thisChat": "Deze chat",
+    "models": "Modellen",
     "runs": "Runs",
     "tokens": "Tokens",
     "cacheNote": "Cachegebruik en kostenramingen staan in het verbruiksrapport.",
-    "summaryRunWithTokens_one": "Laatste run: {{count}} stap, {{tokens}} gemelde tokens",
-    "summaryRunWithTokens_other": "Laatste run: {{count}} stappen, {{tokens}} gemelde tokens",
-    "summaryRunNoTokens_one": "Laatste run: {{count}} stap, totaal aantal tokens niet beschikbaar",
-    "summaryRunNoTokens_other": "Laatste run: {{count}} stappen, totaal aantal tokens niet beschikbaar",
-    "summaryChat": "Deze chat: {{steps}} stappen, {{tokens}} tokens",
-    "summaryFallback": "AI-verbruik",
     "context": "Context",
     "contextUsed": "{{used}} van {{size}} tokens",
     "contextShare": "{{percent}} van het contextvenster gebruikt",
@@ -953,14 +964,17 @@
     "historyTrimmed_one": "Alleen de laatste {{count}} beurt van deze chat is naar het model gestuurd.",
     "historyTrimmed_other": "Alleen de laatste {{count}} beurten van deze chat zijn naar het model gestuurd.",
     "empty": "Nog geen verbruik in deze chat.",
-    "loading": "Verbruik laden…"
+    "ariaLabel": "Verbruik bekijken",
+    "tooltip": "Verbruik in dit gesprek",
+    "loading": "Verbruik laden"
   },
   "provider": {
     "connectTitle": "Verbind een AI-provider om verder te gaan",
     "connectBody": "Gebruik je eigen API-sleutel (OpenAI, Anthropic, Groq en meer) of draai een model lokaal met Ollama. De assistent kan bestanden lezen en bewerken, je project compileren en de PDF controleren.",
     "connectButton": "Een provider verbinden",
     "runLocal": "Een lokaal model draaien met Ollama",
-    "quotaWarning": "De opslag voor de chatgeschiedenis is vol. Oudere chats zijn opgeruimd en nieuwe berichten worden mogelijk niet bewaard. Verwijder oude chats uit de geschiedenis om ruimte vrij te maken."
+    "quotaWarning": "De opslag voor de chatgeschiedenis is vol. Oudere chats zijn opgeruimd en nieuwe berichten worden mogelijk niet bewaard. Verwijder oude chats uit de geschiedenis om ruimte vrij te maken.",
+    "useCliAgent": "Een CLI-agent gebruiken"
   },
   "conversation": {
     "renderFailed": "Dit gesprek kon niet worden weergegeven. Begin een nieuwe chat of open hem opnieuw vanuit de geschiedenis.",
@@ -969,12 +983,10 @@
     "restoreCheckpoint": "Code terugzetten naar vóór dit antwoord",
     "restoreConfirm": "De projectbestanden terugzetten naar vóór dit antwoord? Daarmee vervallen ook de codewijzigingen uit latere AI-antwoorden. Het gesprek blijft staan.",
     "noResponse": "Er kwam geen antwoord op dit bericht. De stream is onderbroken. Stuur het opnieuw of begin een nieuwe chat.",
-    "scrollToBottom": "Naar beneden scrollen",
     "projectSubtitle": "Bezig met \"{{project}}\"",
     "noOutput": "Het model gaf geen uitvoer terug. Kijk bij Instellingen → AI-assistent.",
     "planMissing": "Er is nog geen plan om goed te keuren. Vraag de assistent om een plan of zet Plan uit.",
     "planUnchanged": "Het plan is niet gewijzigd.",
-    "stillWorking": "Nog bezig ({{seconds}} s). Redeneermodellen en lokale modellen kunnen traag zijn. Klik op Stoppen om te annuleren.",
     "retrying": "Verbindingsprobleem. Opnieuw proberen ({{attempt}} van {{max}})…",
     "stopped": "Gestopt.",
     "stepLimit": "De limiet voor stappen is bereikt. Stuur nog een bericht om door te gaan.",
@@ -988,14 +1000,11 @@
     "exportYou": "Jij",
     "exportAssistant": "Assistent",
     "exportAttachments": "Bijlagen",
-    "exportTools": "Gebruikte hulpmiddelen"
+    "exportTools": "Gebruikte hulpmiddelen",
+    "scrollToEnd": "Naar beneden scrollen",
+    "messageFailed": "Kon dit bericht niet tonen."
   },
   "followUps": {
-    "steered": "Bijgestuurd in de lopende beurt: {{summary}}",
-    "sending": "Verstuurd als volgende beurt: {{summary}}",
-    "waiting": "Wachten op een veilig moment in de run: {{summary}}",
-    "queued": "In de wachtrij voor de volgende beurt: {{summary}}",
-    "steerNow": "Nu bijsturen",
     "startingRun": "De run starten",
     "discard": "Bericht uit de wachtrij weggooien"
   },
@@ -1017,65 +1026,6 @@
     "slides": "Maak van dit artikel een presentatie",
     "recompile": "Compileer opnieuw en controleer op fouten"
   },
-  "turnChanges": {
-    "ariaLabel": "Bestanden die in deze beurt zijn gewijzigd",
-    "changed_one": "{{count}} bestand gewijzigd",
-    "changed_other": "{{count}} bestanden gewijzigd",
-    "buildOnly": "Buildbestanden bijgewerkt",
-    "review": "Bekijken",
-    "undoAll": "Alles ongedaan maken",
-    "redoAll": "Alles opnieuw toepassen",
-    "undo": "Ongedaan maken",
-    "redo": "Opnieuw",
-    "undoFile": "Wijziging in {{path}} ongedaan maken",
-    "redoFile": "Wijziging in {{path}} opnieuw toepassen",
-    "undoChange": "Wijziging {{number}} op regel {{line}} van {{path}} ongedaan maken",
-    "redoChange": "Wijziging {{number}} op regel {{line}} van {{path}} opnieuw toepassen",
-    "kind": {
-      "added": "Toegevoegd",
-      "modified": "Gewijzigd",
-      "deleted": "Verwijderd"
-    },
-    "undone": "Ongedaan gemaakt",
-    "partial": "Deels ongedaan gemaakt",
-    "editedAfter": "Gewijzigd na deze beurt",
-    "changeEdited": "Bewerkt",
-    "changeEditedLabel": "Wijziging {{number}} op regel {{line}} van {{path}} is na deze beurt bewerkt",
-    "alsoEdited": "Je hebt dit bestand tijdens de beurt ook bewerkt",
-    "committed": "Gecommit in {{commit}}",
-    "buildFiles": "Buildbestanden bijgewerkt",
-    "moreFiles_one": "Nog {{count}} bestand staat niet in de lijst",
-    "moreFiles_other": "Nog {{count}} bestanden staan niet in de lijst",
-    "skipped_one": "{{count}} bestand kon voor de beurt niet worden gekopieerd, dus dat kan niet ongedaan worden gemaakt.",
-    "skipped_other": "{{count}} bestanden konden voor de beurt niet worden gekopieerd, dus die kunnen niet ongedaan worden gemaakt.",
-    "overlapped": "Een andere agent wijzigde tegelijk bestanden. Maak de bestanden één voor één ongedaan.",
-    "expired": "Deze beurt kan niet meer ongedaan worden gemaakt.",
-    "waitForRun": "Ongedaan maken kan zodra de agent klaar is.",
-    "unavailable": {
-      "tooLarge": "Deze beurt kan niet ongedaan worden gemaakt: het project is te groot om te kopiëren.",
-      "tooManyFiles": "Deze beurt kan niet ongedaan worden gemaakt: het project heeft te veel bestanden.",
-      "timeout": "Deze beurt kan niet ongedaan worden gemaakt: het kopiëren van het project duurde te lang.",
-      "error": "Deze beurt kan niet ongedaan worden gemaakt: het project kon niet worden gekopieerd."
-    },
-    "previewLoading": "Wijziging laden…",
-    "previewFailed": "Kon deze wijziging niet laden.",
-    "binary": "Dit bestand is geen tekst, dus de wijziging kan niet worden getoond.",
-    "tooLarge": "Deze wijziging is te groot om hier te tonen.",
-    "diffLabel": "Wijziging in {{path}}",
-    "undid_one": "Wijziging in {{count}} bestand ongedaan gemaakt.",
-    "undid_other": "Wijzigingen in {{count}} bestanden ongedaan gemaakt.",
-    "redid_one": "Wijziging in {{count}} bestand opnieuw toegepast.",
-    "redid_other": "Wijzigingen in {{count}} bestanden opnieuw toegepast.",
-    "undidChanges_one": "{{count}} wijziging ongedaan gemaakt.",
-    "undidChanges_other": "{{count}} wijzigingen ongedaan gemaakt.",
-    "redidChanges_one": "{{count}} wijziging opnieuw toegepast.",
-    "redidChanges_other": "{{count}} wijzigingen opnieuw toegepast.",
-    "skippedEdited": "Sommige bestanden zijn na deze beurt gewijzigd, dus Oleafly heeft ze niet aangeraakt.",
-    "changeSkippedEdited": "Deze wijziging is na deze beurt bewerkt, dus Oleafly heeft hem niet aangeraakt.",
-    "skippedFailed": "Sommige bestanden konden niet worden geschreven.",
-    "undoFailed": "Kon de wijzigingen niet ongedaan maken. Sla je werk op en probeer het opnieuw.",
-    "redoFailed": "Kon de wijzigingen niet opnieuw toepassen. Sla je werk op en probeer het opnieuw."
-  },
   "presets": {
     "literatureSweep": "Literatuurverkenning",
     "relatedWork": "Verwant werk",
@@ -1085,17 +1035,14 @@
     "figureAudit": "Figurencontrole",
     "gitReview": "Git-review",
     "referenceCleanup": "Referenties opschonen",
-    "removeSkill": "Vaardigheid {{name}} verwijderen",
     "compilationRepair": "Compilatie herstellen",
     "submissionPrep": "Indienen voorbereiden",
     "reviewerResponse": "Antwoord aan reviewers"
   },
   "effort": {
-    "label": "Inspanning",
     "tooltip": "Hoeveel het model redeneert voordat het antwoordt",
     "ariaLabel": "Redeneerinspanning: {{level}}",
     "auto": "Automatisch",
-    "autoDescription": "De standaard van het model gebruiken",
     "levels": {
       "none": "Geen",
       "minimal": "Minimaal",
@@ -1104,16 +1051,17 @@
       "high": "Hoog",
       "xhigh": "Zeer hoog",
       "max": "Maximaal"
-    }
+    },
+    "heading": "Inspanning"
   },
   "web": {
-    "label": "Web",
     "on": "Zoeken op het web en pagina's lezen staan aan voor deze chat",
     "off": "Zoeken op het web en pagina's lezen aanzetten voor deze chat",
     "ariaLabel": "Webtoegang",
     "searchUnavailable": "Dit model kan zonder zoeksleutel niet op het web zoeken.",
     "addSearchKey": "Zoeksleutel toevoegen",
-    "needsKey": "Dit model heeft een zoeksleutel nodig om op het web te zoeken. Pagina's waarnaar je linkt kan het wel lezen."
+    "needsKey": "Dit model heeft een zoeksleutel nodig om op het web te zoeken. Pagina's waarnaar je linkt kan het wel lezen.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Bericht bewerken",
@@ -1141,6 +1089,135 @@
       "relatedProjectFiles": "Somt de bestanden op van het project waaraan de notitie is gekoppeld.",
       "readRelatedProjectFile": "Leest een bestand uit het project waaraan de notitie is gekoppeld.",
       "searchRelatedProject": "Doorzoekt het project waaraan de notitie is gekoppeld."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Wacht op goedkeuring",
+    "more": "Meer goedkeuringsopties",
+    "kind": {
+      "command": "Opdracht goedkeuren",
+      "edit": "Bestandswijziging goedkeuren",
+      "read": "Leestoegang goedkeuren",
+      "internet": "Internettoegang goedkeuren",
+      "tool": "Tool goedkeuren",
+      "task": "Onderzoekstaak goedkeuren",
+      "note": "Notitie goedkeuren",
+      "permission": "Toestemmingsverzoek"
+    },
+    "noun": {
+      "command": "Opdracht",
+      "edit": "Bestandswijziging",
+      "read": "Te lezen bestand",
+      "internet": "Internetverzoek",
+      "tool": "Argumenten van de tool",
+      "task": "Onderzoekstaak",
+      "note": "Notitie",
+      "permission": "Toestemmingsverzoek"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Weigeren",
+    "approve": "Goedkeuren",
+    "session": "Altijd toestaan in deze sessie",
+    "project": "Altijd toestaan in dit project",
+    "projectWarning": "Slaat een regel op voor toekomstige verzoeken in dit project",
+    "agentRule": "De agent onthoudt deze regel mogelijk",
+    "count": "{{index}} van {{total}}",
+    "showDetails": "Details tonen",
+    "hideDetails": "Details verbergen",
+    "announce": "Goedkeuring nodig",
+    "review": "Wijziging bekijken",
+    "scroll": "Scroll om alles te lezen.",
+    "scrollParts": "Scroll door elk deel om alles te lezen.",
+    "cut_one": "{{count}} teken in het midden wordt niet getoond. De tekst eindigt met:",
+    "cut_other": "{{count}} tekens in het midden worden niet getoond. De tekst eindigt met:",
+    "mcpClient": "MCP-client",
+    "subagentWaiting": "Subagent heeft goedkeuring nodig",
+    "show": "Tonen"
+  },
+  "tabs": {
+    "newTab": "Nieuwe chat",
+    "list": "Chats",
+    "untitled": "Nieuwe chat",
+    "close": "{{title}} sluiten",
+    "closeTab": "Tabblad sluiten",
+    "running": "Bezig",
+    "closeRunning": {
+      "title": "Deze chat stoppen en sluiten?",
+      "description": "De agent is nog bezig in dit tabblad. Als je het tabblad sluit, stopt de agent. De chat blijft bewaard in Chatgeschiedenis.",
+      "confirm": "Stoppen en sluiten"
+    },
+    "closeDraft": {
+      "title": "Dit tabblad sluiten?",
+      "description": "Het bericht dat je nog niet hebt verstuurd, gaat verloren."
+    },
+    "view": {
+      "label": "Weergeven",
+      "chat": "Agent",
+      "diff": "Diff"
+    },
+    "approvalNotice": "{{title}} wacht op je goedkeuring",
+    "splitRight": "Rechts splitsen",
+    "splitDown": "Onder splitsen",
+    "resizeGroups": "Grootte van chats aanpassen"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Worktree voor deze chat maken…",
+      "copy": "Project kopiëren voor deze chat…"
+    },
+    "failed": {
+      "worktree": "Kan geen worktree maken voor deze chat",
+      "copy": "Kan het project niet kopiëren voor deze chat"
+    },
+    "switchTo": {
+      "worktree": "Een nieuwe worktree gebruiken",
+      "copy": "Eigen kopie gebruiken",
+      "checkout": "De projectmap gebruiken"
+    },
+    "status": {
+      "worktree_one": "{{count}} bestand gewijzigd in deze worktree",
+      "worktree_other": "{{count}} bestanden gewijzigd in deze worktree",
+      "copy_one": "{{count}} bestand gewijzigd in deze kopie",
+      "copy_other": "{{count}} bestanden gewijzigd in deze kopie"
+    },
+    "apply": "Toepassen",
+    "diff": "Diff",
+    "applyToProject": "Toepassen op project",
+    "discard": "Weggooien",
+    "applied_one": "{{count}} bestand toegepast op het project.",
+    "applied_other": "{{count}} bestanden toegepast op het project.",
+    "conflicts_one": "{{count}} bestand kon niet worden toegepast. Het is hieronder gemarkeerd met de reden.",
+    "conflicts_other": "{{count}} bestanden konden niet worden toegepast. Ze zijn hieronder gemarkeerd met de reden.",
+    "applyFailed": "Kan de wijzigingen van deze chat niet toepassen. {{error}}",
+    "discardFailed": "Kan de werkruimte van deze chat niet weggooien. {{error}}",
+    "conflict": {
+      "tag": "Conflict",
+      "bothChanged": "Dit bestand is gewijzigd in het project en in deze chat. De diff toont de versie van het project naast die van de chat.",
+      "addedInBoth": "Dit bestand is toegevoegd in het project en in deze chat. De diff toont de versie van het project naast die van de chat.",
+      "deletedInProject": "Dit bestand is verwijderd in het project, maar deze chat heeft het gewijzigd. De diff toont de versie van de chat.",
+      "changedInProject": "Dit bestand is gewijzigd in het project, maar deze chat heeft het verwijderd. De diff toont de versie van het project.",
+      "binary": "Dit bestand is geen tekst en is op beide plekken gewijzigd, dus het kan niet worden samengevoegd. Kopieer zelf de versie die je wilt.",
+      "failed": "Dit bestand kon niet naar het project worden geschreven. {{detail}}",
+      "useChat": "Versie van deze chat gebruiken",
+      "markResolved": "Als opgelost markeren",
+      "resolveFailed": "Kan dit bestand niet als opgelost markeren. {{error}}",
+      "cannotCopy": "Oleafly kan dit bestand niet kopiëren, omdat het te groot is of geen tekst is. Kopieer het zelf en markeer het daarna als opgelost."
+    },
+    "openProjectFile": "Projectbestand openen",
+    "heading": {
+      "worktree": "Wijzigingen in deze worktree",
+      "copy": "Wijzigingen in deze kopie"
+    },
+    "empty": "Er is nog niets gewijzigd in de werkruimte van deze chat.",
+    "noWorkspace": "Deze chat heeft nog geen eigen werkruimte. Je volgende bericht maakt er een.",
+    "discardConfirm": {
+      "title": "Werkruimte van deze chat weggooien?",
+      "worktree": "Oleafly verwijdert de worktree en de branch {{branch}}, met elke wijziging die je nog niet op het project hebt toegepast. De chat blijft leesbaar en je volgende bericht begint een nieuwe worktree.",
+      "copy": "Oleafly verwijdert de kopie van het project voor deze chat, met elke wijziging die je nog niet hebt toegepast. De chat blijft leesbaar en je volgende bericht begint een nieuwe kopie."
+    },
+    "deleteNote": {
+      "worktree": "De worktree en branch worden ook verwijderd, met alle wijzigingen die je nog niet op het project hebt toegepast.",
+      "copy": "De eigen kopie van het project wordt ook verwijderd, met alle wijzigingen die je nog niet hebt toegepast."
     }
   }
 }

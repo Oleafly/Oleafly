@@ -39,6 +39,8 @@
     },
     "composer": {
       "unavailable": "Marks an agent the user cannot pick right now",
+      "searchAgents": "Placeholder and screen reader label of the search field at the top of the new task dialog's agent and model list",
+      "noAgentMatch": "Shown in the new task dialog's agent and model list when the search matches nothing",
       "dependencyStatus": "Shows a dependency task's status in parentheses after its title",
       "replaceText": "Question under the Start from list in the new task dialog, shown when the user picked a starter after typing their own title or instructions",
       "keepText": "Button answering that question: keep what the user typed",
@@ -59,16 +61,15 @@
     "detail": {
       "waiting": "Button label while a start request is still in flight",
       "start": "Starts the research task now",
-      "preview": "Loads the diff for one changed file",
       "changedSince": "The file changed in the project after the task started",
+      "appliedFile": "Badge on a file of a finished research task: this file was written to the project when the user applied the task",
+      "countingChanges": "Shown beside File changes in a research task's review while Oleafly still counts the added and removed lines of every file",
       "mergesOnApply": "Calm note under one changed file in a shared project. The file was edited after the task started, and applying merges the task's changes with those edits instead of refusing",
-      "changeAdded": "A file the task created, shown lowercase and capitalized by CSS",
-      "changeModified": "A file the task edited, shown lowercase and capitalized by CSS",
-      "changeDeleted": "A file the task removed, shown lowercase and capitalized by CSS",
       "unknownTokens": "Shown instead of a token count the runtime did not report",
       "isolationWorktree": "The task ran in a separate Git worktree",
       "isolationStaged": "The task ran in a copied staging folder",
-      "keepRunningDesktopApps": "Shown under the disabled Keep running when Oleafly is closed checkbox of a task that uses desktop apps"
+      "keepRunningDesktopApps": "Shown under the disabled Keep running when Oleafly is closed checkbox of a task that uses desktop apps",
+      "reviewBeforeApply": "Shown above the Apply button of a research task's review while some selected files have not been loaded yet; the files load as the reader scrolls to them"
     },
     "progress": {
       "costUsed": "Money spent on the model so far and the task's limit. Both amounts arrive already formatted as US dollars, such as $1.20, so do not add a currency sign.",

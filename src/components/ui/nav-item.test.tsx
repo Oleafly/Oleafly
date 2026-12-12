@@ -10,12 +10,12 @@ import { NavItem } from "./nav-item";
 const LABEL = "People";
 
 describe("NavItem", () => {
-  it("marks the current section and shows it with a border, not an outline", () => {
+  it("marks the current section, with no outline", () => {
     render(<NavItem icon={Users} label={LABEL} active />);
     const item = screen.getByRole("button", { name: "People" });
     expect(item).toHaveAttribute("aria-current", "page");
     expect(item).toHaveAttribute("type", "button");
-    expect(item).toHaveClass("border-border", "bg-background", "font-medium");
+    expect(item).toHaveClass("font-medium", "text-foreground");
     expect(item.className).not.toMatch(/\b(outline|ring)-/);
   });
 

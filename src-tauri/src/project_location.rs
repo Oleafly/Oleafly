@@ -175,6 +175,9 @@ pub(crate) fn private_state_dir(kind: ProjectKind, state_dir: &Path) -> PathBuf 
 
 pub(crate) fn locate(project_id: &str) -> Result<ProjectLocation, LocateError> {
     crate::paths::validate_project_id(project_id).map_err(LocateError::Invalid)?;
+    if let Some((base, tree)) = crate::paths::split_tree_project_id(project_id) {
+        return crate::chat_trees::locate(base, tree);
+    }
     let generation = crate::project_availability::location_generation(project_id);
     let registry_failure = match linked_registry::cached_membership(project_id) {
         Ok(Membership::Active(member)) => return observed(project_id, generation, member),
@@ -211,6 +214,9 @@ fn observed(
 
 pub(crate) fn linked_state_dir(project_id: &str) -> Result<Option<PathBuf>, String> {
     crate::paths::validate_project_id(project_id)?;
+    if crate::paths::split_tree_project_id(project_id).is_some() {
+        return Ok(None);
+    }
     let membership = match linked_registry::cached_membership(project_id) {
         Ok(Membership::Absent)
             if linked_registry::is_linked_id(project_id) && !library_claims(project_id) =>
@@ -421,7 +427,7 @@ pub(crate) struct LibraryProjectDir {
 
 impl LibraryProjectDir {
     pub(crate) fn resolve(project_id: &str) -> Result<Self, LibraryDirError> {
-        crate::paths::validate_project_id(project_id).map_err(LibraryDirError::Io)?;
+        crate::paths::validate_plain_project_id(project_id).map_err(LibraryDirError::Io)?;
         if linked_registry::id_reserved(project_id).map_err(LibraryDirError::Io)? {
             return Err(LibraryDirError::Linked);
         }

@@ -52,12 +52,12 @@ function FilterMenu<Value extends string>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="xs" aria-label={label}>
+        <Button type="button" variant="outline" className="h-[2.375rem] bg-transparent px-3" aria-label={label}>
           {value === null ? label : optionLabel(value)}
           <ChevronDown aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[100]">
+      <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup
           value={value ?? ANY}
           onValueChange={(next) => onChange(next === ANY ? null : (next as Value))}
@@ -189,6 +189,7 @@ export function SnippetTable({
           label={t(($) => $.settings.snippets.library.search)}
           placeholder={t(($) => $.settings.snippets.library.search)}
           clearOnEscape
+          variant="large"
           className="min-w-40 flex-1"
         />
         <FilterMenu
@@ -207,12 +208,12 @@ export function SnippetTable({
           optionLabel={expandLabel}
           onChange={(expand) => onFiltersChange({ ...filters, expand })}
         />
-        <Button type="button" size="xs" onClick={onNew}>
+        <Button type="button" className="h-[2.375rem] px-3" onClick={onNew}>
           <Plus aria-hidden />
           {t(($) => $.settings.snippets.library.newSnippet)}
         </Button>
       </div>
-      <Table aria-rowcount={rows.length + 1} className="table-fixed" containerClassName="max-h-[28rem] rounded-md border">
+      <Table aria-rowcount={rows.length + 1} className="table-fixed" containerClassName="max-h-[28rem] rounded-md border bg-card">
         <TableHeader>
           <TableRow aria-rowindex={1}>
             <TableHead className="w-[20%]">{t(($) => $.settings.snippets.library.columns.trigger)}</TableHead>

@@ -848,6 +848,7 @@ fn markdown_pdf_args_sandbox_filter_citeproc_and_bundle_pin() {
             "--pdf-engine-opt=-Zsearch-path=/p",
             "--output=/b/out.pdf",
             "--sandbox",
+            "--log=oleafly-pandoc-log.json",
             "--lua-filter=oleafly-mermaid-figures.lua",
             "--lua-filter=oleafly-image-compat.lua",
             "--lua-filter=oleafly-markdown-marks.lua",

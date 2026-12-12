@@ -1,9 +1,9 @@
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Quote } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/tooltip";
+import { useOverflowing } from "@/hooks/use-overflowing";
 import { cn } from "@/lib/utils";
-import { watchSize } from "./comment-resize";
 
 export type CommentQuoteState = "anchored" | "outdated" | "detached" | "pending";
 
@@ -11,19 +11,6 @@ export interface CommentQuoteLabels {
   showMore: string;
   showLess: string;
   outdated?: string;
-}
-
-function useClamped(text: string, expanded: boolean) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const [clamped, setClamped] = useState(false);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element || expanded) return;
-    const measure = () => setClamped(text !== "" && element.scrollHeight > element.clientHeight + 1);
-    measure();
-    return watchSize(element, measure);
-  }, [text, expanded]);
-  return [ref, clamped] as const;
 }
 
 export function CommentQuote({
@@ -46,7 +33,7 @@ export function CommentQuote({
   action?: ReactNode;
 }>) {
   const [expanded, setExpanded] = useState(false);
-  const [ref, clamped] = useClamped(quote, expanded);
+  const [ref, clamped] = useOverflowing<HTMLSpanElement>(quote, !expanded);
   const textId = useId();
   const anchored = state === "anchored";
   const changed = state === "outdated" || state === "detached";

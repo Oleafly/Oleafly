@@ -3,18 +3,19 @@ import { lazy } from "@/lib/preloadable";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 
 const DocumentInsightsDialog = lazy(() =>
-  import("@/components/editor/DocumentInsightsDialog").then((module) => ({ default: module.DocumentInsightsDialog })),
+  import("@/components/editor/DocumentInsightsPanel").then((module) => ({ default: module.DocumentInsightsDialog })),
 );
 const DocumentSettingsDialog = lazy(() =>
-  import("@/components/editor/DocumentSettingsDialog").then((module) => ({
+  import("@/components/editor/DocumentSettingsPanel").then((module) => ({
     default: module.DocumentSettingsDialog,
   })),
 );
 
 export function TypstDocumentPanels() {
   const panel = useTypstDocumentPanelStore((state) => state.panel);
+  const anchored = useTypstDocumentPanelStore((state) => (state.panel ? state.anchors[state.panel] > 0 : false));
   const closePanel = useTypstDocumentPanelStore((state) => state.closePanel);
-  if (!panel) return null;
+  if (!panel || anchored) return null;
   return (
     <Suspense fallback={null}>
       {panel === "insights" ? (

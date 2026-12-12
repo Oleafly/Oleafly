@@ -1,0 +1,1117 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Reading {{path}}",
+      "done": "Read {{path}}",
+      "failed": "Failed to read {{path}}",
+      "declined": "Declined to read {{path}}",
+      "stopped": "Stopped reading {{path}}"
+    },
+    "listFiles": {
+      "running": "Listing project files",
+      "done": "Listed project files",
+      "failed": "Failed to list project files",
+      "declined": "Declined to list project files",
+      "stopped": "Stopped listing project files"
+    },
+    "listFolder": {
+      "running": "Listing {{path}}",
+      "done": "Listed {{path}}",
+      "failed": "Failed to list {{path}}",
+      "declined": "Declined to list {{path}}",
+      "stopped": "Stopped listing {{path}}"
+    },
+    "searchProject": {
+      "running": "Searching for {{query}}",
+      "done": "Searched for {{query}}",
+      "failed": "Failed to search for {{query}}",
+      "declined": "Declined to search for {{query}}",
+      "stopped": "Stopped searching for {{query}}"
+    },
+    "searchIn": {
+      "running": "Searching for {{query}} in {{folder}}",
+      "done": "Searched for {{query}} in {{folder}}",
+      "failed": "Failed to search for {{query}}",
+      "declined": "Declined to search for {{query}}",
+      "stopped": "Stopped searching for {{query}} in {{folder}}"
+    },
+    "projectMap": {
+      "running": "Mapping the project",
+      "done": "Mapped the project",
+      "failed": "Failed to map the project",
+      "declined": "Declined to map the project",
+      "stopped": "Stopped mapping the project"
+    },
+    "showLocation": {
+      "running": "Showing {{path}}",
+      "done": "Showed {{path}}",
+      "failed": "Failed to show {{path}}",
+      "declined": "Declined to show {{path}}",
+      "stopped": "Stopped showing {{path}}"
+    },
+    "changeFile": {
+      "running": "Changing {{path}}",
+      "done": "Changed {{path}}",
+      "failed": "Failed to change {{path}}",
+      "declined": "Declined to change {{path}}",
+      "stopped": "Stopped changing {{path}}"
+    },
+    "createFile": {
+      "running": "Creating {{path}}",
+      "done": "Created {{path}}",
+      "failed": "Failed to create {{path}}",
+      "declined": "Declined to create {{path}}",
+      "stopped": "Stopped creating {{path}}"
+    },
+    "renameFile": {
+      "running": "Renaming {{from}} to {{to}}",
+      "done": "Renamed {{from}} to {{to}}",
+      "failed": "Failed to rename {{from}}",
+      "declined": "Declined to rename {{from}}",
+      "stopped": "Stopped renaming {{from}} to {{to}}"
+    },
+    "moveFile": {
+      "running": "Moving {{from}} to {{to}}",
+      "done": "Moved {{from}} to {{to}}",
+      "failed": "Failed to move {{from}}",
+      "declined": "Declined to move {{from}}",
+      "stopped": "Stopped moving {{from}} to {{to}}"
+    },
+    "deleteFile": {
+      "running": "Deleting {{path}}",
+      "done": "Deleted {{path}}",
+      "failed": "Failed to delete {{path}}",
+      "declined": "Declined to delete {{path}}",
+      "stopped": "Stopped deleting {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Setting the main document to {{path}}",
+      "done": "Set the main document to {{path}}",
+      "failed": "Failed to set the main document",
+      "declined": "Declined to set the main document",
+      "stopped": "Stopped setting the main document"
+    },
+    "compile": {
+      "running": "Compiling {{document}}",
+      "done": "Compiled {{document}}",
+      "failed": "Failed to compile {{document}}",
+      "declined": "Declined to compile {{document}}",
+      "stopped": "Stopped compiling {{document}}",
+      "skipped": "Skipped compiling {{document}}"
+    },
+    "getLog": {
+      "running": "Reading the compile log",
+      "done": "Read the compile log",
+      "failed": "Failed to read the compile log",
+      "declined": "Declined to read the compile log",
+      "stopped": "Stopped reading the compile log"
+    },
+    "getPdfText": {
+      "running": "Reading the PDF text",
+      "done": "Read the PDF text",
+      "failed": "Failed to read the PDF text",
+      "declined": "Declined to read the PDF text",
+      "stopped": "Stopped reading the PDF text"
+    },
+    "verifyPdfPages": {
+      "running": "Checking PDF pages {{pages}}",
+      "done": "Checked PDF pages {{pages}}",
+      "failed": "Failed to check PDF pages",
+      "declined": "Declined to check PDF pages",
+      "stopped": "Stopped checking PDF pages {{pages}}"
+    },
+    "toggleTheme": {
+      "running": "Switching the theme",
+      "done": "Switched the theme",
+      "failed": "Failed to switch the theme",
+      "declined": "Declined to switch the theme",
+      "stopped": "Stopped switching the theme"
+    },
+    "updateTodos": {
+      "running": "Updating the task list",
+      "done": "Updated the task list",
+      "failed": "Failed to update the task list",
+      "declined": "Declined to update the task list",
+      "stopped": "Stopped updating the task list"
+    },
+    "getTodos": {
+      "running": "Reading the task list",
+      "done": "Read the task list",
+      "failed": "Failed to read the task list",
+      "declined": "Declined to read the task list",
+      "stopped": "Stopped reading the task list"
+    },
+    "rememberNote": {
+      "running": "Saving to project memory",
+      "done": "Saved to project memory",
+      "failed": "Failed to save to project memory",
+      "declined": "Declined to save to project memory",
+      "stopped": "Stopped saving to project memory"
+    },
+    "forgetNote": {
+      "running": "Removing a project memory",
+      "done": "Removed a project memory",
+      "failed": "Failed to remove a project memory",
+      "declined": "Declined to remove a project memory",
+      "stopped": "Stopped removing a project memory"
+    },
+    "listNotes": {
+      "running": "Reading project memory",
+      "done": "Read project memory",
+      "failed": "Failed to read project memory",
+      "declined": "Declined to read project memory",
+      "stopped": "Stopped reading project memory"
+    },
+    "command": {
+      "running": "Running {{program}}",
+      "done": "Ran {{program}}",
+      "failed": "{{program}} failed",
+      "declined": "Declined to run {{program}}",
+      "stopped": "Stopped running {{program}}"
+    },
+    "startAgent": {
+      "running": "Starting {{agent}}",
+      "done": "Started {{agent}}",
+      "failed": "Failed to start {{agent}}",
+      "declined": "Declined to start {{agent}}",
+      "stopped": "Stopped starting {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Messaging {{agent}}",
+      "done": "Messaged {{agent}}",
+      "failed": "Failed to message {{agent}}",
+      "declined": "Declined to message {{agent}}",
+      "stopped": "Stopped messaging {{agent}}"
+    },
+    "followupTask": {
+      "running": "Sending a follow-up to {{agent}}",
+      "done": "Sent a follow-up to {{agent}}",
+      "failed": "Failed to send a follow-up to {{agent}}",
+      "declined": "Declined to send a follow-up to {{agent}}",
+      "stopped": "Stopped sending a follow-up to {{agent}}"
+    },
+    "waitAgent": {
+      "running": "Waiting for {{agent}}",
+      "done": "Waited for {{agent}}",
+      "failed": "Failed to wait for {{agent}}",
+      "declined": "Declined to wait for {{agent}}",
+      "stopped": "Stopped waiting for {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Stopping {{agent}}",
+      "done": "Stopped {{agent}}",
+      "failed": "Failed to stop {{agent}}",
+      "declined": "Declined to stop {{agent}}",
+      "stopped": "Didn't finish stopping {{agent}}"
+    },
+    "listAgents": {
+      "running": "Listing agents",
+      "done": "Listed agents",
+      "failed": "Failed to list agents",
+      "declined": "Declined to list agents",
+      "stopped": "Stopped listing agents"
+    },
+    "closeAgent": {
+      "running": "Closing {{agent}}",
+      "done": "Closed {{agent}}",
+      "failed": "Failed to close {{agent}}",
+      "declined": "Declined to close {{agent}}",
+      "stopped": "Stopped closing {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Starting agents",
+      "done": "Started agents",
+      "failed": "Failed to start agents",
+      "declined": "Declined to start agents",
+      "stopped": "Stopped starting agents"
+    },
+    "previewFigure": {
+      "running": "Previewing a figure",
+      "done": "Previewed a figure",
+      "failed": "Failed to preview the figure",
+      "declined": "Declined to preview the figure",
+      "stopped": "Stopped previewing the figure"
+    },
+    "insertFigure": {
+      "running": "Inserting a figure into {{path}}",
+      "done": "Inserted a figure into {{path}}",
+      "failed": "Failed to insert the figure",
+      "declined": "Declined to insert the figure",
+      "stopped": "Stopped inserting the figure"
+    },
+    "loadImage": {
+      "running": "Viewing {{path}}",
+      "done": "Viewed {{path}}",
+      "failed": "Failed to view {{path}}",
+      "declined": "Declined to view {{path}}",
+      "stopped": "Stopped viewing {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Searching papers for {{query}}",
+      "done": "Searched papers for {{query}}",
+      "failed": "Failed to search papers for {{query}}",
+      "declined": "Declined to search papers for {{query}}",
+      "stopped": "Stopped searching papers for {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Searching alphaXiv for {{query}}",
+      "done": "Searched alphaXiv for {{query}}",
+      "failed": "Failed to search alphaXiv for {{query}}",
+      "declined": "Declined to search alphaXiv for {{query}}",
+      "stopped": "Stopped searching alphaXiv for {{query}}"
+    },
+    "verifyCitation": {
+      "running": "Checking the citation {{citation}}",
+      "done": "Checked the citation {{citation}}",
+      "failed": "Failed to check the citation",
+      "declined": "Declined to check the citation",
+      "stopped": "Stopped checking the citation"
+    },
+    "projectLibrarySearch": {
+      "running": "Searching sources for {{query}}",
+      "done": "Searched sources for {{query}}",
+      "failed": "Failed to search sources for {{query}}",
+      "declined": "Declined to search sources for {{query}}",
+      "stopped": "Stopped searching sources for {{query}}"
+    },
+    "researchTaskCreate": {
+      "running": "Creating the task {{title}}",
+      "done": "Created the task {{title}}",
+      "failed": "Failed to create the task {{title}}",
+      "declined": "Declined to create the task {{title}}",
+      "stopped": "Stopped creating the task {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Checking the task {{title}}",
+      "done": "Checked the task {{title}}",
+      "failed": "Failed to check the task",
+      "declined": "Declined to check the task",
+      "stopped": "Stopped checking the task {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Listing your online projects",
+      "done": "Listed your online projects",
+      "failed": "Failed to list your online projects",
+      "declined": "Declined to list your online projects",
+      "stopped": "Stopped listing your online projects"
+    },
+    "importOverleafProjects": {
+      "running": "Importing projects",
+      "done": "Imported projects",
+      "failed": "Failed to import projects",
+      "declined": "Declined to import projects",
+      "stopped": "Stopped importing projects"
+    },
+    "openOverleafLive": {
+      "running": "Opening {{project}} for live editing",
+      "done": "Opened {{project}} for live editing",
+      "failed": "Failed to open {{project}}",
+      "declined": "Declined to open {{project}}",
+      "stopped": "Stopped opening {{project}} for live editing"
+    },
+    "desktopApps": {
+      "running": "Using {{app}}",
+      "done": "Used {{app}}",
+      "failed": "Failed to use {{app}}",
+      "declined": "Declined to use {{app}}",
+      "stopped": "Stopped using {{app}}"
+    },
+    "loadSkill": {
+      "running": "Loading the {{skill}} skill",
+      "done": "Loaded the {{skill}} skill",
+      "failed": "Failed to load the {{skill}} skill",
+      "declined": "Declined to load the {{skill}} skill",
+      "stopped": "Stopped loading the {{skill}} skill"
+    },
+    "listResearchRoots": {
+      "running": "Listing linked folders",
+      "done": "Listed linked folders",
+      "failed": "Failed to list linked folders",
+      "declined": "Declined to list linked folders",
+      "stopped": "Stopped listing linked folders"
+    },
+    "generic": {
+      "running": "Using {{tool}}",
+      "done": "Used {{tool}}",
+      "failed": "Failed to use {{tool}}",
+      "declined": "Declined to use {{tool}}",
+      "stopped": "Stopped using {{tool}}"
+    },
+    "readNote": {
+      "running": "Reading this note",
+      "done": "Read this note",
+      "failed": "Failed to read this note",
+      "declined": "Declined to read this note",
+      "stopped": "Stopped reading this note"
+    },
+    "proposeNoteEdits": {
+      "running": "Suggesting edits",
+      "done": "Suggested edits",
+      "failed": "Failed to suggest edits",
+      "declined": "Declined to suggest edits",
+      "stopped": "Stopped suggesting edits"
+    },
+    "searchNotes": {
+      "running": "Searching notes for {{query}}",
+      "done": "Searched notes for {{query}}",
+      "failed": "Failed to search notes for {{query}}",
+      "declined": "Declined to search notes for {{query}}",
+      "stopped": "Stopped searching notes for {{query}}"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listing notes tagged {{tag}}",
+      "done": "Listed notes tagged {{tag}}",
+      "failed": "Failed to list notes",
+      "declined": "Declined to list notes",
+      "stopped": "Stopped listing notes tagged {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Reading the note {{title}}",
+      "done": "Read the note {{title}}",
+      "failed": "Failed to read the note",
+      "declined": "Declined to read the note",
+      "stopped": "Stopped reading the note {{title}}"
+    },
+    "createNote": {
+      "running": "Creating the note {{title}}",
+      "done": "Created the note {{title}}",
+      "failed": "Failed to create the note {{title}}",
+      "declined": "Declined to create the note {{title}}",
+      "stopped": "Stopped creating the note {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Listing the linked project's files",
+      "done": "Listed the linked project's files",
+      "failed": "Failed to list the linked project's files",
+      "declined": "Declined to list the linked project's files",
+      "stopped": "Stopped listing the linked project's files"
+    },
+    "searchRelatedProject": {
+      "running": "Searching the linked project for {{query}}",
+      "done": "Searched the linked project for {{query}}",
+      "failed": "Failed to search the linked project",
+      "declined": "Declined to search the linked project",
+      "stopped": "Stopped searching the linked project for {{query}}"
+    },
+    "webSearch": {
+      "running": "Searching the web for {{query}}",
+      "done": "Searched the web for {{query}}",
+      "failed": "Failed to search the web for {{query}}",
+      "declined": "Declined to search the web for {{query}}",
+      "stopped": "Stopped searching the web for {{query}}"
+    },
+    "webFetch": {
+      "running": "Opening {{address}}",
+      "done": "Opened {{address}}",
+      "failed": "Failed to open {{address}}",
+      "declined": "Declined to open {{address}}",
+      "stopped": "Stopped opening {{address}}"
+    },
+    "researchContext": {
+      "running": "Reading the research context",
+      "done": "Read the research context",
+      "failed": "Failed to read the research context",
+      "declined": "Declined to read the research context",
+      "stopped": "Stopped reading the research context"
+    },
+    "listLinkedFiles": {
+      "running": "Listing linked files",
+      "done": "Listed linked files",
+      "failed": "Failed to list linked files",
+      "declined": "Declined to list linked files",
+      "stopped": "Stopped listing linked files"
+    },
+    "arxivLookup": {
+      "running": "Looking up {{id}} on arXiv",
+      "done": "Looked up {{id}} on arXiv",
+      "failed": "Failed to look up {{id}}",
+      "declined": "Declined to look up {{id}}",
+      "stopped": "Stopped looking up {{id}} on arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Fetching BibTeX for {{doi}}",
+      "done": "Fetched BibTeX for {{doi}}",
+      "failed": "Failed to fetch BibTeX for {{doi}}",
+      "declined": "Declined to fetch BibTeX for {{doi}}",
+      "stopped": "Stopped fetching BibTeX for {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Fetching the arXiv paper {{id}}",
+      "done": "Fetched the arXiv paper {{id}}",
+      "failed": "Failed to fetch the arXiv paper {{id}}",
+      "declined": "Declined to fetch the arXiv paper {{id}}",
+      "stopped": "Stopped fetching the arXiv paper {{id}}"
+    },
+    "crossrefSearch": {
+      "running": "Searching Crossref for {{query}}",
+      "done": "Searched Crossref for {{query}}",
+      "failed": "Failed to search Crossref",
+      "declined": "Declined to search Crossref",
+      "stopped": "Stopped searching Crossref for {{query}}"
+    },
+    "listSkills": {
+      "running": "Listing skills",
+      "done": "Listed skills",
+      "failed": "Failed to list skills",
+      "declined": "Declined to list skills",
+      "stopped": "Stopped listing skills"
+    },
+    "startRun": {
+      "running": "Starting the run {{name}}",
+      "done": "Started the run {{name}}",
+      "failed": "Failed to start the run {{name}}",
+      "declined": "Declined to start the run {{name}}",
+      "stopped": "Stopped starting the run {{name}}"
+    },
+    "waitRuns": {
+      "running": "Waiting for runs",
+      "done": "Waited for runs",
+      "failed": "Failed to wait for runs",
+      "declined": "Declined to wait for runs",
+      "stopped": "Stopped waiting for runs"
+    },
+    "runStatus": {
+      "running": "Checking the run {{id}}",
+      "done": "Checked the run {{id}}",
+      "failed": "Failed to check the run {{id}}",
+      "declined": "Declined to check the run {{id}}",
+      "stopped": "Stopped checking the run {{id}}"
+    },
+    "readRunLog": {
+      "running": "Reading the run log {{id}}",
+      "done": "Read the run log {{id}}",
+      "failed": "Failed to read the run log {{id}}",
+      "declined": "Declined to read the run log {{id}}",
+      "stopped": "Stopped reading the run log {{id}}"
+    },
+    "cancelRun": {
+      "running": "Stopping the run {{id}}",
+      "done": "Stopped the run {{id}}",
+      "failed": "Failed to stop the run {{id}}",
+      "declined": "Declined to stop the run {{id}}",
+      "stopped": "Didn't finish stopping the run {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Adding to the ledger",
+      "done": "Added to the ledger",
+      "failed": "Failed to add to the ledger",
+      "declined": "Declined to add to the ledger",
+      "stopped": "Stopped adding to the ledger"
+    },
+    "resultsTable": {
+      "running": "Building a results table",
+      "done": "Built a results table",
+      "failed": "Failed to build the results table",
+      "declined": "Declined to build the results table",
+      "stopped": "Stopped building the results table"
+    },
+    "readPaper": {
+      "running": "Reading the paper {{paper}}",
+      "done": "Read the paper {{paper}}",
+      "failed": "Failed to read the paper",
+      "declined": "Declined to read the paper",
+      "stopped": "Stopped reading the paper"
+    },
+    "desktopStart": {
+      "running": "Starting desktop control",
+      "done": "Started desktop control",
+      "failed": "Failed to start desktop control",
+      "declined": "Declined to start desktop control",
+      "stopped": "Stopped starting desktop control"
+    },
+    "desktopEnd": {
+      "running": "Ending desktop control",
+      "done": "Ended desktop control",
+      "failed": "Failed to end desktop control",
+      "declined": "Declined to end desktop control",
+      "stopped": "Stopped ending desktop control"
+    },
+    "desktopListApps": {
+      "running": "Listing apps",
+      "done": "Listed apps",
+      "failed": "Failed to list apps",
+      "declined": "Declined to list apps",
+      "stopped": "Stopped listing apps"
+    },
+    "desktopListWindows": {
+      "running": "Listing windows",
+      "done": "Listed windows",
+      "failed": "Failed to list windows",
+      "declined": "Declined to list windows",
+      "stopped": "Stopped listing windows"
+    },
+    "browserReadPage": {
+      "running": "Reading the browser page",
+      "done": "Read the browser page",
+      "failed": "Failed to read the browser page",
+      "declined": "Declined to read the browser page",
+      "stopped": "Stopped reading the browser page"
+    },
+    "browserPrepare": {
+      "running": "Preparing the browser",
+      "done": "Prepared the browser",
+      "failed": "Failed to prepare the browser",
+      "declined": "Declined to prepare the browser",
+      "stopped": "Stopped preparing the browser"
+    },
+    "desktopReadWindow": {
+      "running": "Reading the {{app}} window",
+      "done": "Read the {{app}} window",
+      "failed": "Failed to read the {{app}} window",
+      "declined": "Declined to read the {{app}} window",
+      "stopped": "Stopped reading the {{app}} window"
+    },
+    "desktopOpenApp": {
+      "running": "Opening {{app}}",
+      "done": "Opened {{app}}",
+      "failed": "Failed to open {{app}}",
+      "declined": "Declined to open {{app}}",
+      "stopped": "Stopped opening {{app}}"
+    },
+    "desktopClick": {
+      "running": "Clicking in {{app}}",
+      "done": "Clicked in {{app}}",
+      "failed": "Failed to click in {{app}}",
+      "declined": "Declined to click in {{app}}",
+      "stopped": "Stopped clicking in {{app}}"
+    },
+    "desktopType": {
+      "running": "Typing in {{app}}",
+      "done": "Typed in {{app}}",
+      "failed": "Failed to type in {{app}}",
+      "declined": "Declined to type in {{app}}",
+      "stopped": "Stopped typing in {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Pressing keys in {{app}}",
+      "done": "Pressed keys in {{app}}",
+      "failed": "Failed to press keys in {{app}}",
+      "declined": "Declined to press keys in {{app}}",
+      "stopped": "Stopped pressing keys in {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Scrolling in {{app}}",
+      "done": "Scrolled in {{app}}",
+      "failed": "Failed to scroll in {{app}}",
+      "declined": "Declined to scroll in {{app}}",
+      "stopped": "Stopped scrolling in {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Setting a value in {{app}}",
+      "done": "Set a value in {{app}}",
+      "failed": "Failed to set a value in {{app}}",
+      "declined": "Declined to set a value in {{app}}",
+      "stopped": "Stopped setting a value in {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Running steps in {{app}}",
+      "done": "Ran steps in {{app}}",
+      "failed": "Failed to run steps in {{app}}",
+      "declined": "Declined to run steps in {{app}}",
+      "stopped": "Stopped running steps in {{app}}"
+    },
+    "desktopScript": {
+      "running": "Running a script in {{app}}",
+      "done": "Ran a script in {{app}}",
+      "failed": "Failed to run a script in {{app}}",
+      "declined": "Declined to run a script in {{app}}",
+      "stopped": "Stopped running a script in {{app}}"
+    },
+    "browserClick": {
+      "running": "Clicking on {{site}}",
+      "done": "Clicked on {{site}}",
+      "failed": "Failed to click on {{site}}",
+      "declined": "Declined to click on {{site}}",
+      "stopped": "Stopped clicking on {{site}}"
+    },
+    "browserType": {
+      "running": "Typing on {{site}}",
+      "done": "Typed on {{site}}",
+      "failed": "Failed to type on {{site}}",
+      "declined": "Declined to type on {{site}}",
+      "stopped": "Stopped typing on {{site}}"
+    },
+    "browserSelect": {
+      "running": "Choosing an option on {{site}}",
+      "done": "Chose an option on {{site}}",
+      "failed": "Failed to choose an option on {{site}}",
+      "declined": "Declined to choose an option on {{site}}",
+      "stopped": "Stopped choosing an option on {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Reading a file",
+      "done": "Read a file",
+      "failed": "Failed to read a file",
+      "declined": "Declined to read a file",
+      "stopped": "Stopped reading a file"
+    },
+    "listFolder": {
+      "running": "Listing a folder",
+      "done": "Listed a folder",
+      "failed": "Failed to list a folder",
+      "declined": "Declined to list a folder",
+      "stopped": "Stopped listing a folder"
+    },
+    "searchProject": {
+      "running": "Searching the project",
+      "done": "Searched the project",
+      "failed": "Failed to search the project",
+      "declined": "Declined to search the project",
+      "stopped": "Stopped searching the project"
+    },
+    "showLocation": {
+      "running": "Showing a location",
+      "done": "Showed a location",
+      "failed": "Failed to show a location",
+      "declined": "Declined to show a location",
+      "stopped": "Stopped showing a location"
+    },
+    "changeFile": {
+      "running": "Changing a file",
+      "done": "Changed a file",
+      "failed": "Failed to change a file",
+      "declined": "Declined to change a file",
+      "stopped": "Stopped changing a file"
+    },
+    "createFile": {
+      "running": "Creating a file",
+      "done": "Created a file",
+      "failed": "Failed to create a file",
+      "declined": "Declined to create a file",
+      "stopped": "Stopped creating a file"
+    },
+    "renameFile": {
+      "running": "Renaming a file",
+      "done": "Renamed a file",
+      "failed": "Failed to rename a file",
+      "declined": "Declined to rename a file",
+      "stopped": "Stopped renaming a file"
+    },
+    "moveFile": {
+      "running": "Moving a file",
+      "done": "Moved a file",
+      "failed": "Failed to move a file",
+      "declined": "Declined to move a file",
+      "stopped": "Stopped moving a file"
+    },
+    "deleteFile": {
+      "running": "Deleting a file",
+      "done": "Deleted a file",
+      "failed": "Failed to delete a file",
+      "declined": "Declined to delete a file",
+      "stopped": "Stopped deleting a file"
+    },
+    "setMainDoc": {
+      "running": "Setting the main document",
+      "done": "Set the main document",
+      "failed": "Failed to set the main document",
+      "declined": "Declined to set the main document",
+      "stopped": "Stopped setting the main document"
+    },
+    "compile": {
+      "running": "Compiling the document",
+      "done": "Compiled the document",
+      "failed": "Failed to compile the document",
+      "declined": "Declined to compile the document",
+      "stopped": "Stopped compiling the document",
+      "skipped": "Skipped compiling the document"
+    },
+    "verifyPdfPages": {
+      "running": "Checking PDF pages",
+      "done": "Checked PDF pages",
+      "failed": "Failed to check PDF pages",
+      "declined": "Declined to check PDF pages",
+      "stopped": "Stopped checking PDF pages"
+    },
+    "command": {
+      "running": "Running a command",
+      "done": "Ran a command",
+      "failed": "A command failed",
+      "declined": "Declined to run a command",
+      "stopped": "Stopped running a command"
+    },
+    "startAgent": {
+      "running": "Starting an agent",
+      "done": "Started an agent",
+      "failed": "Failed to start an agent",
+      "declined": "Declined to start an agent",
+      "stopped": "Stopped starting an agent"
+    },
+    "sendMessage": {
+      "running": "Messaging an agent",
+      "done": "Messaged an agent",
+      "failed": "Failed to message an agent",
+      "declined": "Declined to message an agent",
+      "stopped": "Stopped messaging an agent"
+    },
+    "followupTask": {
+      "running": "Sending a follow-up to an agent",
+      "done": "Sent a follow-up to an agent",
+      "failed": "Failed to send a follow-up to an agent",
+      "declined": "Declined to send a follow-up to an agent",
+      "stopped": "Stopped sending a follow-up to an agent"
+    },
+    "waitAgent": {
+      "running": "Waiting for an agent",
+      "done": "Waited for an agent",
+      "failed": "Failed to wait for an agent",
+      "declined": "Declined to wait for an agent",
+      "stopped": "Stopped waiting for an agent"
+    },
+    "interruptAgent": {
+      "running": "Stopping an agent",
+      "done": "Stopped an agent",
+      "failed": "Failed to stop an agent",
+      "declined": "Declined to stop an agent",
+      "stopped": "Didn't finish stopping an agent"
+    },
+    "closeAgent": {
+      "running": "Closing an agent",
+      "done": "Closed an agent",
+      "failed": "Failed to close an agent",
+      "declined": "Declined to close an agent",
+      "stopped": "Stopped closing an agent"
+    },
+    "insertFigure": {
+      "running": "Inserting a figure",
+      "done": "Inserted a figure",
+      "failed": "Failed to insert the figure",
+      "declined": "Declined to insert the figure",
+      "stopped": "Stopped inserting the figure"
+    },
+    "loadImage": {
+      "running": "Viewing an image",
+      "done": "Viewed an image",
+      "failed": "Failed to view an image",
+      "declined": "Declined to view an image",
+      "stopped": "Stopped viewing an image"
+    },
+    "literatureSearch": {
+      "running": "Searching papers",
+      "done": "Searched papers",
+      "failed": "Failed to search papers",
+      "declined": "Declined to search papers",
+      "stopped": "Stopped searching papers"
+    },
+    "alphaxivSearch": {
+      "running": "Searching alphaXiv",
+      "done": "Searched alphaXiv",
+      "failed": "Failed to search alphaXiv",
+      "declined": "Declined to search alphaXiv",
+      "stopped": "Stopped searching alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Checking a citation",
+      "done": "Checked a citation",
+      "failed": "Failed to check the citation",
+      "declined": "Declined to check the citation",
+      "stopped": "Stopped checking the citation"
+    },
+    "projectLibrarySearch": {
+      "running": "Searching sources",
+      "done": "Searched sources",
+      "failed": "Failed to search sources",
+      "declined": "Declined to search sources",
+      "stopped": "Stopped searching sources"
+    },
+    "researchTaskCreate": {
+      "running": "Creating a task",
+      "done": "Created a task",
+      "failed": "Failed to create a task",
+      "declined": "Declined to create a task",
+      "stopped": "Stopped creating a task"
+    },
+    "researchTaskStatus": {
+      "running": "Checking a task",
+      "done": "Checked a task",
+      "failed": "Failed to check the task",
+      "declined": "Declined to check the task",
+      "stopped": "Stopped checking a task"
+    },
+    "openOverleafLive": {
+      "running": "Opening a project for live editing",
+      "done": "Opened a project for live editing",
+      "failed": "Failed to open the project",
+      "declined": "Declined to open the project",
+      "stopped": "Stopped opening a project for live editing"
+    },
+    "desktopApps": {
+      "running": "Using desktop apps",
+      "done": "Used desktop apps",
+      "failed": "Failed to use desktop apps",
+      "declined": "Declined to use desktop apps",
+      "stopped": "Stopped using desktop apps"
+    },
+    "loadSkill": {
+      "running": "Loading a skill",
+      "done": "Loaded a skill",
+      "failed": "Failed to load a skill",
+      "declined": "Declined to load a skill",
+      "stopped": "Stopped loading a skill"
+    },
+    "generic": {
+      "running": "Using a tool",
+      "done": "Used a tool",
+      "failed": "Failed to use a tool",
+      "declined": "Declined to use a tool",
+      "stopped": "Stopped using a tool"
+    },
+    "searchNotes": {
+      "running": "Searching notes",
+      "done": "Searched notes",
+      "failed": "Failed to search notes",
+      "declined": "Declined to search notes",
+      "stopped": "Stopped searching notes"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listing notes",
+      "done": "Listed notes",
+      "failed": "Failed to list notes",
+      "declined": "Declined to list notes",
+      "stopped": "Stopped listing notes"
+    },
+    "readNoteById": {
+      "running": "Reading a note",
+      "done": "Read a note",
+      "failed": "Failed to read the note",
+      "declined": "Declined to read the note",
+      "stopped": "Stopped reading a note"
+    },
+    "createNote": {
+      "running": "Creating a note",
+      "done": "Created a note",
+      "failed": "Failed to create a note",
+      "declined": "Declined to create a note",
+      "stopped": "Stopped creating a note"
+    },
+    "searchRelatedProject": {
+      "running": "Searching the linked project",
+      "done": "Searched the linked project",
+      "failed": "Failed to search the linked project",
+      "declined": "Declined to search the linked project",
+      "stopped": "Stopped searching the linked project"
+    },
+    "webSearch": {
+      "running": "Searching the web",
+      "done": "Searched the web",
+      "failed": "Failed to search the web",
+      "declined": "Declined to search the web",
+      "stopped": "Stopped searching the web"
+    },
+    "webFetch": {
+      "running": "Opening a page",
+      "done": "Opened a page",
+      "failed": "Failed to open the page",
+      "declined": "Declined to open the page",
+      "stopped": "Stopped opening a page"
+    },
+    "arxivLookup": {
+      "running": "Looking up a paper on arXiv",
+      "done": "Looked up a paper on arXiv",
+      "failed": "Failed to look up the paper",
+      "declined": "Declined to look up the paper",
+      "stopped": "Stopped looking up a paper on arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Fetching BibTeX",
+      "done": "Fetched BibTeX",
+      "failed": "Failed to fetch BibTeX",
+      "declined": "Declined to fetch BibTeX",
+      "stopped": "Stopped fetching BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "Fetching an arXiv paper",
+      "done": "Fetched an arXiv paper",
+      "failed": "Failed to fetch the arXiv paper",
+      "declined": "Declined to fetch the arXiv paper",
+      "stopped": "Stopped fetching an arXiv paper"
+    },
+    "crossrefSearch": {
+      "running": "Searching Crossref",
+      "done": "Searched Crossref",
+      "failed": "Failed to search Crossref",
+      "declined": "Declined to search Crossref",
+      "stopped": "Stopped searching Crossref"
+    },
+    "startRun": {
+      "running": "Starting a run",
+      "done": "Started a run",
+      "failed": "Failed to start a run",
+      "declined": "Declined to start a run",
+      "stopped": "Stopped starting a run"
+    },
+    "runStatus": {
+      "running": "Checking a run",
+      "done": "Checked a run",
+      "failed": "Failed to check a run",
+      "declined": "Declined to check a run",
+      "stopped": "Stopped checking a run"
+    },
+    "readRunLog": {
+      "running": "Reading a run log",
+      "done": "Read a run log",
+      "failed": "Failed to read a run log",
+      "declined": "Declined to read a run log",
+      "stopped": "Stopped reading a run log"
+    },
+    "cancelRun": {
+      "running": "Stopping a run",
+      "done": "Stopped a run",
+      "failed": "Failed to stop a run",
+      "declined": "Declined to stop a run",
+      "stopped": "Didn't finish stopping a run"
+    },
+    "readPaper": {
+      "running": "Reading a paper",
+      "done": "Read a paper",
+      "failed": "Failed to read the paper",
+      "declined": "Declined to read the paper",
+      "stopped": "Stopped reading the paper"
+    },
+    "desktopReadWindow": {
+      "running": "Reading a window",
+      "done": "Read a window",
+      "failed": "Failed to read the window",
+      "declined": "Declined to read the window",
+      "stopped": "Stopped reading a window"
+    },
+    "desktopOpenApp": {
+      "running": "Opening an app",
+      "done": "Opened an app",
+      "failed": "Failed to open the app",
+      "declined": "Declined to open the app",
+      "stopped": "Stopped opening an app"
+    },
+    "desktopClick": {
+      "running": "Clicking in an app",
+      "done": "Clicked in an app",
+      "failed": "Failed to click in the app",
+      "declined": "Declined to click in the app",
+      "stopped": "Stopped clicking in an app"
+    },
+    "desktopType": {
+      "running": "Typing in an app",
+      "done": "Typed in an app",
+      "failed": "Failed to type in the app",
+      "declined": "Declined to type in the app",
+      "stopped": "Stopped typing in an app"
+    },
+    "desktopKeys": {
+      "running": "Pressing keys in an app",
+      "done": "Pressed keys in an app",
+      "failed": "Failed to press keys in the app",
+      "declined": "Declined to press keys in the app",
+      "stopped": "Stopped pressing keys in an app"
+    },
+    "desktopScroll": {
+      "running": "Scrolling in an app",
+      "done": "Scrolled in an app",
+      "failed": "Failed to scroll in the app",
+      "declined": "Declined to scroll in the app",
+      "stopped": "Stopped scrolling in an app"
+    },
+    "desktopSetValue": {
+      "running": "Setting a value in an app",
+      "done": "Set a value in an app",
+      "failed": "Failed to set a value in the app",
+      "declined": "Declined to set a value in the app",
+      "stopped": "Stopped setting a value in an app"
+    },
+    "desktopSteps": {
+      "running": "Running steps in an app",
+      "done": "Ran steps in an app",
+      "failed": "Failed to run steps in the app",
+      "declined": "Declined to run steps in the app",
+      "stopped": "Stopped running steps in an app"
+    },
+    "desktopScript": {
+      "running": "Running a script in an app",
+      "done": "Ran a script in an app",
+      "failed": "Failed to run a script in the app",
+      "declined": "Declined to run a script in the app",
+      "stopped": "Stopped running a script in an app"
+    },
+    "browserClick": {
+      "running": "Clicking on a page",
+      "done": "Clicked on a page",
+      "failed": "Failed to click on the page",
+      "declined": "Declined to click on the page",
+      "stopped": "Stopped clicking on a page"
+    },
+    "browserType": {
+      "running": "Typing on a page",
+      "done": "Typed on a page",
+      "failed": "Failed to type on the page",
+      "declined": "Declined to type on the page",
+      "stopped": "Stopped typing on a page"
+    },
+    "browserSelect": {
+      "running": "Choosing an option on a page",
+      "done": "Chose an option on a page",
+      "failed": "Failed to choose an option on the page",
+      "declined": "Declined to choose an option on the page",
+      "stopped": "Stopped choosing an option on a page"
+    }
+  },
+  "group": {
+    "read_one": "read {{count}} file",
+    "read_other": "read {{count}} files",
+    "changed_one": "changed {{count}} file",
+    "changed_other": "changed {{count}} files",
+    "ran_one": "ran {{count}} command",
+    "ran_other": "ran {{count}} commands",
+    "searched_one": "searched {{count}} time",
+    "searched_other": "searched {{count}} times",
+    "listed": "listed files",
+    "web_one": "searched the web {{count}} time",
+    "web_other": "searched the web {{count}} times",
+    "opened_one": "opened {{count}} page",
+    "opened_other": "opened {{count}} pages",
+    "tools_one": "used {{count}} tool",
+    "tools_other": "used {{count}} tools",
+    "integration": "used {{server}} integration",
+    "integrations": "used {{servers}} integrations",
+    "apps": "used {{apps}}",
+    "other_one": "performed {{count}} other action",
+    "other_other": "performed {{count}} other actions",
+    "thought": "Thought",
+    "thoughts": "Thought (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Approval resolved",
+    "outcome": {
+      "approved": "Approved",
+      "approvedProject": "Approved for this project",
+      "approvedAlways": "Always allowed",
+      "declined": "Declined",
+      "declinedAlways": "Always declined",
+      "dismissed": "Dismissed"
+    }
+  },
+  "body": {
+    "noOutput": "No output.",
+    "outputCut": "Output was cut",
+    "lines": "Lines {{start}} to {{end}}",
+    "fileContents": "File contents",
+    "matches_one": "{{count}} match",
+    "matches_other": "{{count}} matches"
+  },
+  "compaction": {
+    "running": "Summarizing earlier context",
+    "done": "Summarized earlier context",
+    "failed": "Couldn't summarize earlier context"
+  },
+  "summary": {
+    "exitCode": "exit {{code}}",
+    "timedOut": "timed out",
+    "stopped": "stopped",
+    "declined": "declined",
+    "line": "Line {{line}}",
+    "folder": "Folder"
+  },
+  "subject": {
+    "more": "{{path}} +{{count}} more"
+  }
+}

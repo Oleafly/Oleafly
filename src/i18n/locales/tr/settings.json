@@ -64,7 +64,6 @@
       "sectionLabel": "CLI ajanları",
       "signInCommandLabel": "Oturum açma komutu",
       "versionLabel": "Sürüm",
-      "updateBridge": "Köprüyü güncelle",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}} programı",
@@ -190,6 +189,50 @@
           "command": "hermes'i ya da / ile başlayan tam yolunu kullanın.",
           "profile": "Küçük harf, rakam, kısa çizgi ve alt çizgi kullanın."
         }
+      },
+      "picker": {
+        "title": "Model seçicide",
+        "description": "Gizlenen ajanlar konuşmalarını ve ayarlarını korur. Yalnızca model seçiciden çıkarılırlar.",
+        "installed_one": "{{count}} kurulu",
+        "installed_other": "{{count}} kurulu",
+        "show": "Model seçicide göster",
+        "reorder": "{{agent}} ajanının sırasını değiştir"
+      },
+      "performance": {
+        "title": "Performans",
+        "lowerPriority": {
+          "label": "Oleafly uygulamasını akıcı tut",
+          "description": "Ajan programları ve çalıştırdıkları komutlar biraz daha düşük CPU önceliği alır, böylece bir ajan çalışırken yazma ve derleme akıcı kalır. Değişiklikten sonra başlatılan ajanlar için geçerlidir."
+        }
+      },
+      "updates": {
+        "title": "Güncellemeler",
+        "automatic": {
+          "label": "Ajan güncellemelerini otomatik denetle",
+          "description": "Bu sayfayı açtığınızda ve sayfa açık kaldığı sürece saatte bir, Claude Code, Codex ve diğer komut satırı araçlarının yeni sürümlerini arar."
+        },
+        "status": {
+          "available_one": "{{count}} güncelleme var",
+          "available_other": "{{count}} güncelleme var",
+          "upToDate": "Tüm ajanlar güncel",
+          "notChecked": "Henüz denetlenmedi",
+          "checking": "Güncellemeler denetleniyor"
+        },
+        "checkNow": "Şimdi denetle",
+        "checkedJustNow": "Az önce denetlendi",
+        "checked": "{{time}} denetlendi",
+        "outdated": "{{agent}} {{installed}}, en yeni {{latest}}",
+        "bridgeOutdated": "{{agent}} köprüsü {{installed}}, en yeni {{latest}}",
+        "update": "Güncelle",
+        "updating": "Güncelleniyor",
+        "copyCommand": "Komutu kopyala",
+        "waiting": "Başka bir ajan güncellemesinin bitmesi bekleniyor.",
+        "updated": "{{agent}} ajanı {{version}} sürümüne güncellendi.",
+        "unchanged": "Güncelleme bitti ama {{agent}} ajanı hâlâ {{version}} sürümünü bildiriyor."
+      },
+      "mcpServers": {
+        "label": "Claude Code MCP sunucularımı yükle",
+        "description": "Açık: Claude Code, onun için kurduğunuz MCP sunucularını ve bağlayıcıları da başlatır ve yeni bir konuşma bunların bağlanmasını bekler, bu çoğu zaman birkaç saniye sürer. Kapalı: konuşmalar daha erken başlar ve yalnızca Oleafly araçlarını kullanır. Yeni ve yeniden başlatılan konuşmalar için geçerlidir."
       }
     },
     "approvals": {
@@ -360,7 +403,19 @@
       "title": "Modeller",
       "unreachable": "Sağlayıcıya ulaşılamadı.",
       "unreadableList": "Sağlayıcı, Oleafly'nin okuyamadığı modeller döndürdü.",
-      "updated": "{{time}} tarihinde güncellendi"
+      "updated": "{{time}} tarihinde güncellendi",
+      "favorites": {
+        "title": "Bu bilgisayarda kullanamayacağınız favoriler",
+        "description": "Sağlayıcıları veya ajanları burada ayarlanmadığı için model seçici bunları gizler. Ayarları eşitliyorsanız birini kaldırmak onu diğer bilgisayarlarınızdan da kaldırır.",
+        "removeAriaLabel": "{{model}} modelini favorilerden kaldır",
+        "addAriaLabel": "{{model}} modelini favorilere ekle",
+        "removeOrphanAriaLabel": "{{provider}} sağlayıcısının {{model}} modelini favorilerden kaldır"
+      },
+      "enabledAndFavoriteCount_one": "{{total}} modelden {{enabled}} tanesi açık, {{count}} favori",
+      "enabledAndFavoriteCount_other": "{{total}} modelden {{enabled}} tanesi açık, {{count}} favori",
+      "filterLabel": "Modelleri filtrele",
+      "noMatch": "Bu filtreyle eşleşen model yok.",
+      "showInPickers": "{{model}} modelini model seçicilerde göster"
     },
     "personas": {
       "addStarter": "Persona ekle",
@@ -500,7 +555,8 @@
         "mcp": "MCP",
         "personas": "Personalar",
         "providers": "Sağlayıcılar ve anahtarlar",
-        "skills": "Beceriler"
+        "skills": "Beceriler",
+        "dictation": "Dikte"
       }
     },
     "skills": {
@@ -669,6 +725,39 @@
         "saved": "Mathpix anahtarları kaydedildi.",
         "removed": "Mathpix anahtarları kaldırıldı.",
         "privacy": "Oleafly, Mathpix'ten görsellerinizi saklamamasını ister ve sonucu okuduktan sonra her PDF'i Mathpix'ten siler."
+      }
+    },
+    "dictation": {
+      "description": "Asistanın ileti kutusuna konuşun. Konuşma bu bilgisayarda yazıya dökülür ve bilgisayardan hiç çıkmaz. Dikte en iyi düz metinde çalışır. Sesli söylenen denklemler ve LaTeX komutları kötü sonuç verir.",
+      "unsupported": "Dikte için macOS 13.3 veya sonrası gerekir.",
+      "unsupportedProcessor": "Dikte için AVX2 destekli bir işlemci gerekir ve bu bilgisayarın işlemcisinde bu destek yok.",
+      "model": {
+        "label": "Dikte modeli",
+        "description": "Hugging Face üzerinden bir kez indirilir ve bu bilgisayarda saklanır. Büyük modeller daha doğru ama daha yavaştır.",
+        "fast": "Hızlı (base, {{size}})",
+        "accurate": "Hassas (small, {{size}})",
+        "best": "En iyi (large-v3-turbo, {{size}})",
+        "ready": "İndirildi",
+        "downloading": "İndiriliyor {{progress}}",
+        "download": "İndir",
+        "downloadFailed": "İndirme başarısız oldu: {{message}}"
+      },
+      "language": {
+        "label": "Dil",
+        "description": "Whisper dili kendisi algılar. Bir dil seçmek yazıya dökmeyi daha doğru hale getirir.",
+        "auto": "Otomatik algıla",
+        "search": "Dillerde ara"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Diktenin kayıt yaptığı mikrofon.",
+        "default": "Sistem varsayılanı"
+      },
+      "enter": {
+        "label": "Dikte sırasında Enter",
+        "description": "Dikte ederken Enter tuşunun ne yaptığı. Escape iptal eder.",
+        "insert": "Durdur ve ekle",
+        "send": "Durdur, ekle ve gönder"
       }
     }
   },
@@ -2661,6 +2750,30 @@
       "notesForward": {
         "description": "Geri döndükten sonra yeniden ileri gidin.",
         "label": "Notlar: ileri"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Yazdığınız terminalin yanında başka bir terminal açar.",
+        "label": "Terminali yan yana böl"
+      },
+      "splitTerminalStacked": {
+        "description": "Yazdığınız terminalin altında başka bir terminal açar.",
+        "label": "Terminali alt alta böl"
+      },
+      "toggleDiffPanel": {
+        "label": "Farkı aç/kapat",
+        "description": "Geçerli sohbetin değişikliklerini Fark sekmesinde gösterir veya sekme açıksa onu kapatır."
+      },
+      "assistantModelPicker": {
+        "label": "Model seçiciyi aç",
+        "description": "Asistanın ileti kutusu odaktayken model seçiciyi açar."
+      },
+      "assistantEffort": {
+        "label": "Akıl yürütme çabasını değiştir",
+        "description": "Asistanın ileti kutusu odaktayken sonraki akıl yürütme çabasına geçer."
+      },
+      "startDictation": {
+        "label": "Dikteyi başlat",
+        "description": "Asistanın ileti kutusuna dikte etmeye başlar. Siz bir tuş seçene kadar tuş atanmaz."
       }
     },
     "application": {
@@ -2671,7 +2784,8 @@
       "recording": "Kaydediliyor",
       "resetAriaLabel": "{{action}} kısayolunu sıfırla",
       "recorded": "{{action}} kısayolu artık {{shortcut}}",
-      "resetDone": "{{action}} kısayolu varsayılana döndü: {{shortcut}}"
+      "resetDone": "{{action}} kısayolu varsayılana döndü: {{shortcut}}",
+      "unbound": "Atanmadı"
     },
     "builtIn": {
       "labels": {
@@ -2837,6 +2951,15 @@
         "descriptionMac": "Oleafly, oturum açtığınızda arka planda açılır. Penceresini kapattığınızda menü çubuğunda kalır, böylece kısayol her zaman çalışır. Menü çubuğu simgesinden çıkabilirsiniz.",
         "description": "Oleafly, oturum açtığınızda arka planda açılır. Penceresini kapattığınızda sistem tepsisinde kalır, böylece kısayol her zaman çalışır. Tepsi simgesinden çıkabilirsiniz."
       }
+    },
+    "terminalKeys": {
+      "clear": "Terminali temizle",
+      "menu": "Terminal menüsünü aç",
+      "copy": "Terminalden kopyala",
+      "paste": "Terminale yapıştır",
+      "undo": "Terminalde geri al",
+      "move": "Terminalde imleci taşı",
+      "delete": "Terminalde metin sil"
     }
   },
   "systemIntegration": {
@@ -2964,6 +3087,7 @@
     "levels": {
       "label": "Düzey",
       "all": "Tümü",
+      "info": "Bilgi",
       "warning": "Uyarılar",
       "error": "Hatalar"
     },
@@ -2975,12 +3099,21 @@
     "actions": {
       "export": "Dışa aktar",
       "openFolder": "Günlük klasörünü aç",
-      "clear": "Temizle"
+      "clear": {
+        "all": "Tüm günlükleri temizle",
+        "info": "Bilgi kayıtlarını temizle",
+        "warning": "Uyarıları temizle",
+        "error": "Hataları temizle"
+      }
     },
     "groups": {
       "today": "Bugün",
       "yesterday": "Dün"
     },
+    "count_one": "{{count}} kayıt",
+    "count_other": "{{count}} kayıt",
+    "filteredCount_one": "{{shown}} / {{count}} kayıt",
+    "filteredCount_other": "{{shown}} / {{count}} kayıt",
     "newestFirst": "En yeniler önce",
     "privateDetails": "Gizli, dışa aktarırken dahil edilmez",
     "copyEntry": "Kaydı kopyala",
@@ -3000,10 +3133,16 @@
       "showAll": "Tüm düzeyleri göster"
     },
     "clear": {
-      "title": "Tüm günlükler temizlensin mi?",
-      "confirm": "Günlükleri temizle",
+      "title": {
+        "all": "Tüm günlükler temizlensin mi?",
+        "info": "Bilgi kayıtları temizlensin mi?",
+        "warning": "Uyarılar temizlensin mi?",
+        "error": "Hatalar temizlensin mi?"
+      },
       "description_one": "Bu işlem bu bilgisayardaki {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır.",
-      "description_other": "Bu işlem bu bilgisayardaki tüm {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır."
+      "description_other": "Bu işlem bu bilgisayardaki tüm {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır.",
+      "levelDescription_one": "Bu işlem bu düzeydeki {{count}} kaydı siler. Geri kalan her şey kalır.",
+      "levelDescription_other": "Bu işlem bu düzeydeki tüm {{count}} kaydı siler. Geri kalan her şey kalır."
     },
     "toast": {
       "exported": "Günlükler kaydedildi: {{name}}",
@@ -3013,11 +3152,7 @@
     },
     "dialog": {
       "filterName": "Zip arşivi"
-    },
-    "count_one": "{{count}} kayıt",
-    "count_other": "{{count}} kayıt",
-    "filteredCount_one": "{{shown}} / {{count}} kayıt",
-    "filteredCount_other": "{{shown}} / {{count}} kayıt"
+    }
   },
   "snippets": {
     "switches": {
@@ -3045,7 +3180,7 @@
       "mine": "Sizinkiler",
       "packs": "Paketler",
       "builtIn": "Yerleşik",
-      "add": "Paket ekle veya içe aktar…",
+      "add": "Paket ekle veya içe aktar",
       "useCollection": "{{name}} koleksiyonunu kullan",
       "search": "Ada, tetikleyiciye veya metne göre ara",
       "language": "Dil",

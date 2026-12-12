@@ -7,6 +7,7 @@
   "markBadge": "Chú thích {{label}}",
   "composer": {
     "title": "Chú thích mới",
+    "kindLabel": "Loại chú thích",
     "action": {
       "comment": "Nhận xét",
       "delete": "Xoá",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Nhận xét",
+      "delete": "Lý do xoá",
       "replace": "Văn bản thay thế",
       "insert": "Văn bản cần chèn",
       "region": "Nhận xét về vùng"
     },
     "placeholder": {
-      "comment": "Nhận xét về đoạn này…",
-      "replace": "Thay bằng…",
-      "insert": "Chèn sau phần đã chọn…",
+      "comment": "Ở đây cần thay đổi gì?",
+      "delete": "Lý do xoá (không bắt buộc)",
+      "replace": "Văn bản thay thế",
+      "insert": "Văn bản cần chèn sau phần đã chọn",
       "region": "Nhận xét về vùng này…"
+    },
+    "location": "tr. {{page}} → {{file}}:{{line}}",
+    "locating": "tr. {{page}} → …",
+    "locatingSpoken": "Đang tìm đoạn văn trong mã nguồn",
+    "notLocated": "tr. {{page}}, không tìm thấy trong mã nguồn",
+    "intentLabel": "Yêu cầu chỉnh sửa",
+    "intent": {
+      "rewrite": "Viết lại",
+      "shorten": "Rút gọn",
+      "clarify": "Làm rõ",
+      "cite": "Thêm trích dẫn",
+      "correct": "Sửa lỗi"
     },
     "placeHere": "Đặt vào đây",
     "coauthors": "Bình luận cho đồng tác giả",
@@ -31,9 +46,13 @@
     "commentFailed": "Không thể mở tệp của bình luận này.",
     "commentsClosed": "Hiện chưa thể dùng bình luận cho dự án này.",
     "cancel": "Huỷ",
-    "save": "Thêm",
+    "save": "Lưu",
+    "saveRevise": "Lưu và chỉnh sửa",
+    "saveApply": "Lưu và áp dụng",
     "saving": "Đang lưu",
-    "notSaved": "Chưa lưu."
+    "notSaved": "Chưa lưu.",
+    "closed": "Đã đóng bản nháp chú thích.",
+    "restore": "Khôi phục"
   },
   "kind": {
     "comment": "Nhận xét",
@@ -42,24 +61,46 @@
     "insert": "Chèn",
     "region": "Vùng"
   },
-  "status": {
+  "state": {
+    "proposed": "Đã đề xuất",
+    "accepted": "Đã chấp nhận",
+    "rejected": "Đã từ chối",
+    "revising": "Đang chỉnh sửa",
     "addressed": "Đã xử lý",
-    "resolved": "Đã giải quyết",
-    "needsPlacing": "Cần đặt vị trí"
+    "resolved": "Đã giải quyết"
+  },
+  "category": {
+    "grammar": "Ngữ pháp",
+    "clarity": "Độ rõ ràng",
+    "notation": "Ký hiệu",
+    "unsupportedClaim": "Nhận định thiếu căn cứ",
+    "missingCitation": "Thiếu trích dẫn"
+  },
+  "bubble": {
+    "you": "Bạn",
+    "ai": "Xem xét bằng AI · {{model}}",
+    "aiPlain": "Xem xét bằng AI"
   },
   "panel": {
     "title": "Chú thích",
     "close": "Đóng chú thích",
-    "empty": "Chọn văn bản trong PDF rồi chọn Nhận xét, Xoá, Thay thế hoặc Chèn. Hoặc bật Chú thích một vùng và kéo một khung quanh công thức hay hình.",
+    "empty": "Chọn văn bản trong PDF rồi chọn Nhận xét, Xoá, Thay thế hoặc Chèn. Hoặc bật Chú thích một vùng và kéo một khung quanh công thức hay hình. Xem xét bằng AI sẽ đọc các tệp nguồn của bạn và thêm một chú thích cho mỗi vấn đề tìm thấy.",
     "failed": "Không lưu được chú thích. {{error}}",
     "readOnly": "Được lưu bằng Oleafly mới hơn. Hãy cập nhật để chỉnh sửa.",
     "setAside": "Không đọc được tệp chú thích nên đã tạo tệp mới.",
     "page": "tr. {{page}}",
     "quoted": "“{{quote}}”",
-    "insertAfter": "sau “{{quote}}”",
     "groups": {
-      "drafts": "Bản nháp",
-      "assistant": "Đang ở Trợ lý"
+      "ai": "Xem xét bằng AI · {{count}}",
+      "mine": "Chú thích của bạn · {{count}}",
+      "placing": "Cần đặt vị trí · {{count}}",
+      "done": "Đã xong · {{count}}"
+    },
+    "filter": {
+      "label": "Chú thích cần hiển thị",
+      "open": "Đang mở {{n}}",
+      "done": "Đã xong {{n}}",
+      "all": "Tất cả"
     },
     "notFound": "Không tìm thấy đoạn này trong bản PDF mới.",
     "placing": "Chọn đoạn văn trong PDF, sau đó chọn Đặt vào đây.",
@@ -69,9 +110,278 @@
     "reopen": "Mở lại chú thích {{number}}",
     "delete": "Xoá chú thích {{number}}",
     "editComment": "Sửa nhận xét của chú thích {{number}}",
-    "addComment": "Thêm nhận xét",
     "clear": "Xoá tất cả",
-    "clearConfirm": "Xoá tất cả chú thích trong dự án này? Không thể hoàn tác.",
-    "send": "Gửi cho Trợ lý ({{n}})"
+    "clearConfirm": "Xoá tất cả chú thích trong dự án này?",
+    "send": "Gửi cho Trợ lý ({{n}})",
+    "sendLabel": "Gửi cho Trợ lý",
+    "aiReview": "Xem xét bằng AI",
+    "aiReviewHint": "Trợ lý đọc các tệp nguồn của bạn và thêm một chú thích cho mỗi vấn đề tìm thấy.",
+    "aiReviewingPlain": "Đang xem xét các tệp nguồn của bạn…",
+    "aiTimedOut": "Mô hình trả lời quá lâu nên việc xem xét đã dừng. Hãy thử lại, hoặc chọn mô hình nhanh hơn trong Cài đặt, Trợ lý AI.",
+    "aiStopped": "Việc xem xét bằng AI chưa hoàn tất. {{reason}}",
+    "aiRetry": "Hãy thử lại, hoặc chọn mô hình khác trong Cài đặt, Trợ lý AI.",
+    "aiBusy": "Một lượt xem xét bằng AI đang chạy.",
+    "export": "Xuất PDF kèm chú thích",
+    "exported": "Đã xuất PDF kèm chú thích.",
+    "exportFailed": "Không thể xuất PDF.",
+    "exportStale": "Đây không phải PDF mới nhất nên chưa được xuất. Hãy biên dịch lại và thử lại.",
+    "loading": "Đang tải chú thích",
+    "resolveButton": "Giải quyết",
+    "reopenButton": "Mở lại",
+    "noneOpen": "Không có chú thích nào đang mở.",
+    "noneDone": "Chưa có chú thích nào đã xong.",
+    "more": "Thêm",
+    "revise": "Chỉnh sửa",
+    "apply": "Áp dụng",
+    "revert": "Hoàn nguyên",
+    "reviseOne": "Chỉnh sửa đoạn văn của chú thích {{number}}",
+    "applyOne": "Áp dụng chú thích {{number}}",
+    "revertOne": "Hoàn nguyên chỉnh sửa từ chú thích {{number}}",
+    "edit": "Sửa chú thích {{number}}",
+    "showWhere": "Hiện chú thích {{number}} trên PDF và trong mã nguồn, {{where}}",
+    "revising": "Đang chỉnh sửa…",
+    "deleted": "Đã xoá chú thích {{number}}.",
+    "deletedAll_other": "Đã xoá {{count}} chú thích.",
+    "editBusy": "Hãy hoàn tất hoặc đóng chỉnh sửa AI đang mở trước.",
+    "revertChanged": "Văn bản đã thay đổi sau lần chỉnh sửa nên không thể hoàn nguyên ở đây.",
+    "editFailed": "Không thể thay đổi tệp mã nguồn.",
+    "action": {
+      "accept": "Chấp nhận chú thích {{number}}",
+      "reject": "Từ chối chú thích {{number}}",
+      "comment": "Nhận xét chú thích {{number}}"
+    },
+    "ai": {
+      "files_other": "{{count}} tệp",
+      "findings_other": "{{count}} nhận xét",
+      "running": "Đang xem xét {{files}} bằng {{model}}. Đến giờ có {{findings}}.",
+      "runningPlain": "Đang xem xét {{files}}. Đến giờ có {{findings}}.",
+      "found": "{{findings}} trong {{files}}.",
+      "none": "Không tìm thấy vấn đề nào trong {{files}}.",
+      "dropped_other": "{{count}} nhận xét không khớp với văn bản nguồn nên đã bị bỏ qua.",
+      "cut": "Đã xem xét {{done}}/{{total}} tệp. Các tệp còn lại vượt quá giới hạn kích thước.",
+      "stop": "Dừng",
+      "retry": "Thử lại",
+      "acceptAll": "Chấp nhận tất cả đề xuất ({{n}})",
+      "revertAll": "Hoàn nguyên tất cả",
+      "rejectAll": "Từ chối tất cả"
+    }
+  },
+  "export": {
+    "delete": "Xóa “{{quote}}”. {{comment}}",
+    "replace": "Thay “{{quote}}” bằng: {{comment}}",
+    "insert": "Chèn sau “{{quote}}”: {{comment}}"
+  },
+  "review": {
+    "title": "Thay đổi",
+    "titleCount": "Thay đổi ({{n}})",
+    "end": "Kết thúc xem xét",
+    "phase": {
+      "loading": "Đang tải các thay đổi…",
+      "compiling": "Đang biên dịch phiên bản hiện tại…",
+      "building": "Đang biên dịch phiên bản trước khi thay đổi…",
+      "buildingAfter": "Đang biên dịch phiên bản có thay đổi của tác vụ…",
+      "mapping": "Đang tìm các thay đổi trong PDF…",
+      "updating": "Đang cập nhật PDF…"
+    },
+    "failure": {
+      "error": "Không thể mở phần xem xét.",
+      "noChanges": "Không có tệp nguồn nào thay đổi nên không có gì để xem xét.",
+      "expired": "Lượt này đã quá cũ để xem xét.",
+      "afterFailed": "Không thể biên dịch tài liệu nên không thể hiển thị các thay đổi trong PDF. Hãy sửa lỗi rồi mở lại phần xem xét.",
+      "taskFailed": "Không thể biên dịch phiên bản tài liệu do tác vụ tạo nên không thể hiển thị các thay đổi trong PDF."
+    },
+    "buildLog": "Nhật ký biên dịch",
+    "beforeMissing": "Không thể biên dịch phiên bản trước khi thay đổi nên các thay đổi được đánh dấu theo cả dòng, không theo từng từ.",
+    "beforeMissingTask": "Không có phiên bản hiện tại của tài liệu nên các thay đổi được đánh dấu theo cả dòng, không theo từng từ.",
+    "sourceOnly": "Loại tài liệu này không thể đối chiếu với PDF nên các thay đổi được liệt kê theo tệp.",
+    "empty": "Không có gì để xem xét.",
+    "groups": {
+      "source": "Ngoài PDF",
+      "elsewhere": "Cũng thay đổi ở chỗ khác"
+    },
+    "elsewhereRunning": "Đang so sánh phần còn lại của tài liệu…",
+    "elsewhereNone": "Không có gì khác thay đổi.",
+    "page": "tr. {{page}}",
+    "change": {
+      "noWordDifference": "Cùng từ ngữ, khác định dạng",
+      "added": "Tệp mới",
+      "deleted": "Tệp đã xóa"
+    },
+    "state": {
+      "edited": "Đã sửa sau lượt này",
+      "partlyReverted": "Đã hoàn nguyên một phần"
+    },
+    "decision": {
+      "accept": "Chấp nhận",
+      "accepted": "Đã chấp nhận",
+      "revert": "Hoàn nguyên",
+      "reverted": "Đã hoàn nguyên",
+      "comment": "Nhận xét",
+      "original": "Bản gốc",
+      "reapply": "Áp dụng lại",
+      "reject": "Từ chối",
+      "rejected": "Đã từ chối"
+    },
+    "action": {
+      "accept": "Chấp nhận thay đổi {{number}}",
+      "revert": "Hoàn nguyên thay đổi {{number}}",
+      "comment": "Nhận xét thay đổi {{number}}",
+      "original": "Hiện bản gốc của thay đổi {{number}}",
+      "reapply": "Áp dụng lại thay đổi {{number}}"
+    },
+    "keys": {
+      "accept": "Chấp nhận (A)",
+      "revert": "Hoàn nguyên (R)",
+      "comment": "Nhận xét (C)",
+      "hint": "J và K chuyển giữa các thay đổi, N đến thay đổi tiếp theo bạn chưa quyết định. A chấp nhận, R hoàn nguyên, C nhận xét, O hiện bản gốc và U rút lại quyết định gần nhất.",
+      "original": "Bản gốc (O)",
+      "reapply": "Áp dụng lại (A)",
+      "reject": "Từ chối (R)"
+    },
+    "note": "Chú thích {{number}}",
+    "applied": "Đã áp dụng mọi thay đổi bạn không hoàn nguyên.",
+    "applyFailed": "Không thể áp dụng các thay đổi.",
+    "feedback": "Gửi phản hồi",
+    "feedbackChip": "Xem xét PDF",
+    "feedbackPrompt": "Đây là phần xem xét của tôi về các thay đổi.",
+    "feedbackSent": "Đã gửi phản hồi.",
+    "feedbackTaskSent": "Đã gửi phản hồi. Tác vụ đang chạy lại.",
+    "feedbackFailed": "Không thể gửi phản hồi.",
+    "previous": "Thay đổi trước (K)",
+    "next": "Thay đổi sau (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "Thay đổi {{number}}",
+    "originalTitle": "Bản gốc",
+    "originalLabel": "Văn bản gốc của thay đổi {{number}}",
+    "originalUnavailable": "Không có bản gốc của đoạn này.",
+    "revisedTitle": "Bản đã sửa",
+    "revisedUnavailable": "Đoạn đã sửa không có trong PDF.",
+    "enlarge": "Phóng to văn bản gốc và văn bản đã sửa",
+    "compareTitle": "Thay đổi {{number}}, bản gốc và bản đã sửa",
+    "compareDescription": "Từ bị xoá được đánh dấu trong bản gốc, từ mới được đánh dấu trong bản đã sửa.",
+    "commentLabel": "Nhận xét về thay đổi {{number}}",
+    "commentPlaceholder": "Ở đây cần thay đổi gì?",
+    "editedSince": "Thay đổi đó đã được sửa sau lượt này nên Oleafly giữ nguyên.",
+    "writeFailed": "Không thể thay đổi tệp. Hãy lưu việc đang làm và thử lại.",
+    "saveFailed": "Không thể lưu quyết định.",
+    "revertEdited": "Đã sửa sau lượt này nên không thể hoàn nguyên ở đây.",
+    "apply_other": "Áp dụng {{count}} thay đổi",
+    "applyFiles_other": "Áp dụng {{count}} tệp",
+    "applyWith": "Áp dụng {{changes}} và {{files}}",
+    "applyParts": {
+      "changes_other": "{{count}} thay đổi",
+      "files_other": "{{count}} tệp khác"
+    },
+    "applyHint": "Các thay đổi đã hoàn nguyên sẽ bị bỏ qua khi bạn áp dụng.",
+    "allReverted": "Mọi thay đổi của lượt này đã được hoàn nguyên, nên trang hiển thị văn bản như trước lượt này.",
+    "allRevertedTask": "Mọi thay đổi đã được hoàn nguyên, nên không có gì để áp dụng.",
+    "updateFailed": "Không thể cập nhật PDF, nên trang vẫn hiển thị văn bản trước đó.",
+    "previousButton": "Trước",
+    "nextButton": "Sau",
+    "more": "Thêm thao tác xem xét",
+    "resizePanel": "Đổi kích thước bảng thay đổi",
+    "announce": {
+      "accepted": "Đã chấp nhận thay đổi {{number}}",
+      "reverted": "Đã hoàn nguyên thay đổi {{number}}",
+      "acceptedAll_other": "Đã chấp nhận {{count}} thay đổi",
+      "revertedAll_other": "Đã hoàn nguyên {{count}} thay đổi"
+    },
+    "preparing": "Đang chuẩn bị xem xét",
+    "thisTurn": "Lượt này",
+    "round": "Vòng {{number}}",
+    "counts": {
+      "open_other": "{{count}} chưa quyết định",
+      "accepted_other": "{{count}} đã chấp nhận",
+      "reverted_other": "{{count}} đã hoàn nguyên"
+    },
+    "acceptAll": "Chấp nhận tất cả",
+    "revertAll": "Hoàn nguyên tất cả",
+    "feedbackTitle": "Phản hồi",
+    "feedbackParts": {
+      "reverted_other": "{{count}} thay đổi đã hoàn nguyên",
+      "comments_other": "{{count}} nhận xét",
+      "notes_other": "{{count}} chú thích chưa giải quyết",
+      "decisions": "Các quyết định của bạn đến lúc này"
+    },
+    "keysLabel": "Phím xem xét",
+    "view": {
+      "label": "Chế độ xem xét",
+      "preview": "Xem trước",
+      "diff": "Diff",
+      "both": "Cả hai",
+      "narrow": "Mở rộng khung để xem PDF và các thay đổi cạnh nhau"
+    }
+  },
+  "turn": {
+    "label": "Tệp đã thay đổi trong lượt này",
+    "changed_other": "{{count}} tệp đã thay đổi",
+    "buildFiles": "Đã cập nhật tệp dựng",
+    "revertAll": "Hoàn nguyên tất cả",
+    "reapplyAll": "Áp dụng lại tất cả",
+    "revert": "Hoàn nguyên",
+    "reapply": "Áp dụng lại",
+    "revertFile": "Hoàn nguyên {{path}}",
+    "reapplyFile": "Áp dụng lại {{path}}",
+    "revertChange": "Hoàn nguyên thay đổi {{number}} ở dòng {{line}} của {{path}}",
+    "reapplyChange": "Áp dụng lại thay đổi {{number}} ở dòng {{line}} của {{path}}",
+    "reverted": "Đã hoàn nguyên",
+    "partlyReverted": "Đã hoàn nguyên một phần",
+    "accepted": "Đã chấp nhận",
+    "changeEdited": "Đã sửa",
+    "changeEditedLabel": "Thay đổi {{number}} ở dòng {{line}} của {{path}} đã được sửa sau lượt này",
+    "alsoEdited": "Bạn cũng đã sửa tệp này trong lúc lượt đang chạy",
+    "committed": "Đã commit trong {{commit}}",
+    "moreFiles_other": "{{count}} tệp khác không được liệt kê.",
+    "skipped_other": "Không thể sao chép {{count}} tệp trước lượt này, nên Hoàn nguyên không thể khôi phục chúng.",
+    "overlapped": "Một agent khác đã thay đổi tệp cùng lúc. Hãy hoàn nguyên từng tệp một.",
+    "expired": "Không còn hoàn nguyên được lượt này.",
+    "waitForRun": "Bạn có thể hoàn nguyên khi agent xong việc.",
+    "unavailable": {
+      "tooLarge": "Không thể hoàn nguyên lượt này. Dự án quá lớn để sao chép.",
+      "tooManyFiles": "Không thể hoàn nguyên lượt này. Dự án có quá nhiều tệp.",
+      "timeout": "Không thể hoàn nguyên lượt này. Việc sao chép dự án mất quá lâu.",
+      "error": "Không thể hoàn nguyên lượt này. Không sao chép được dự án."
+    },
+    "done": {
+      "reverted_other": "Đã hoàn nguyên {{count}} tệp.",
+      "reapplied_other": "Đã áp dụng lại {{count}} tệp.",
+      "revertedChanges_other": "Đã hoàn nguyên {{count}} thay đổi.",
+      "reappliedChanges_other": "Đã áp dụng lại {{count}} thay đổi."
+    },
+    "skippedEdited": "Một số tệp đã được sửa sau lượt này nên Oleafly giữ nguyên chúng.",
+    "skippedFailed": "Không thể ghi một số tệp.",
+    "revertFailed": "Không thể hoàn nguyên các thay đổi. Hãy lưu việc đang làm và thử lại.",
+    "reapplyFailed": "Không thể áp dụng lại các thay đổi. Hãy lưu việc đang làm và thử lại.",
+    "previewFailed": "Không thể tải thay đổi này.",
+    "reviewOnPdf": "Xem xét trên PDF"
+  },
+  "diff": {
+    "turnPicker": "Lượt đang hiển thị: {{label}}",
+    "latestTurn": "Lượt mới nhất",
+    "turnNumber": "Lượt {{number}}",
+    "turnsHeading": "Các lượt",
+    "collapseAll": "Thu gọn tất cả tệp",
+    "expandAll": "Mở rộng tất cả tệp",
+    "wrapOn": "Ngắt dòng dài",
+    "wrapOff": "Ngừng ngắt dòng dài",
+    "hideWhitespace": "Ẩn thay đổi khoảng trắng",
+    "showWhitespace": "Hiện thay đổi khoảng trắng",
+    "showTree": "Hiện cây tệp",
+    "hideTree": "Ẩn cây tệp",
+    "maximize": "Phóng to",
+    "restore": "Khôi phục kích thước",
+    "expandFile": "Mở rộng {{path}}",
+    "collapseFile": "Thu gọn {{path}}",
+    "openFile": "Mở {{path}}",
+    "treeTitle": "Tệp",
+    "treeLabel": "Tệp đã thay đổi trong {{turn}}",
+    "resizeTree": "Đổi kích thước danh sách tệp",
+    "noTurns": "Chưa có thay đổi tệp nào trong trò chuyện này.",
+    "expired": "Bản sao đã lưu của lượt này không còn, nên không thể hiển thị diff.",
+    "whitespaceOnly": "Tệp này chỉ thay đổi khoảng trắng."
+  },
+  "pdfClick": {
+    "starting": "Đang tìm vị trí đó trong mã nguồn. Đồng bộ Typst đang khởi động…",
+    "notFound": "Chưa tìm thấy vị trí đó trong mã nguồn. Hãy bấm lại sau giây lát."
   }
 }

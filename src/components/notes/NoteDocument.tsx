@@ -99,7 +99,7 @@ import { editableChanged } from "./note-editable";
 import { type NoteLiveControl, type NoteLiveTarget, useNoteLiveEditor } from "./use-note-live";
 import { useNotesData } from "./notes-data";
 import { noteVersion, noteWrittenHere } from "./notes-service";
-import { FloatingReview } from "./FloatingReview";
+import { NoteReview } from "./NoteReview";
 import { NoteLiveNotice } from "./NoteLiveNotice";
 import { NoteSaveFailed } from "./NoteSaveStatus";
 import { NoteConflictError, type NoteItem, type NoteSource } from "./types";
@@ -370,7 +370,6 @@ function NoteEditor({
   const citations = useNoteCitations(editor, note, (id) => onOpenNote?.(id, { newTab: false }));
   const assistantRef = useRef<NoteAssistantHandle>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const assistantDockRef = useRef<HTMLDivElement>(null);
   const frontMatterRef = useRef(parsed.frontmatter);
   const savedFrontMatterRef = useRef(parsed.frontmatter);
   const separatorRef = useRef(parsed.separator);
@@ -1094,7 +1093,7 @@ function NoteEditor({
   );
 
   return (
-    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+    <div data-composer-panel className="relative flex min-h-0 min-w-0 flex-1 flex-col">
       <NoteLiveNotice noteId={note.id} />
       {saveFailure && <NoteSaveFailed failure={saveFailure} onDismiss={() => setSaveFailure(null)} />}
       <div
@@ -1108,7 +1107,7 @@ function NoteEditor({
         <NoteFindBar editor={editor} scope={scrollRef} />
         <article
           data-note-blank
-          className={cn("mx-auto w-full flex-1 cursor-text pb-32 pt-10 transition-[max-width] duration-200 motion-reduce:transition-none", WIDTH_CLASSES[width])}
+          className={cn("mx-auto w-full flex-1 cursor-text pb-16 pt-10 transition-[max-width] duration-200 motion-reduce:transition-none", WIDTH_CLASSES[width])}
         >
           <div className="group/header" spellCheck={false}>
             {collab.state.readOnly ? (
@@ -1253,28 +1252,27 @@ function NoteEditor({
             )}
           </NoteSelectionMenu>
         )}
-        {(review.count > 0 || canUndo) && !collab.state.readOnly && (
-          <FloatingReview
-            editor={editor}
-            review={review}
-            canUndo={canUndo}
-            scrollRef={scrollRef}
-            bottomRef={assistantDockRef}
-            beforeAcceptAll={() => saveVersionBeforeAccept(note.id, sourceOf(editor.state.doc))}
-          />
-        )}
-        <div ref={assistantDockRef} className="pointer-events-none sticky bottom-0 z-10 px-6 pb-4">
-          <NoteAssistant
-            key={note.id}
-            ref={assistantRef}
-            note={note}
-            bridge={assistantBridge}
-            shortcutScope={scrollRef}
-            viewOnly={collab.state.viewOnly}
-          />
-        </div>
       </div>
-      <NoteOutlineRail editor={editor} title={title} />
+      {(review.count > 0 || canUndo) && !collab.state.readOnly && (
+        <NoteReview
+          editor={editor}
+          review={review}
+          scrollRef={scrollRef}
+          canUndo={canUndo}
+          beforeAcceptAll={() => saveVersionBeforeAccept(note.id, sourceOf(editor.state.doc))}
+        />
+      )}
+      <div className="flex max-h-[50%] min-h-0 shrink-0 flex-col px-6 pb-4">
+        <NoteAssistant
+          key={note.id}
+          ref={assistantRef}
+          note={note}
+          bridge={assistantBridge}
+          shortcutScope={scrollRef}
+          viewOnly={collab.state.viewOnly}
+        />
+      </div>
+      <NoteOutlineRail editor={editor} />
     </div>
   );
 }

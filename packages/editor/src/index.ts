@@ -38,6 +38,7 @@ export {
 } from "./latex";
 export { bibtexLanguage } from "./bibtex";
 export * from "./prose";
+export { setEditorEndRoom } from "./scroll-surface";
 export { latexFolding } from "./latex-folding";
 export {
   closeEnvironmentOnEnter,

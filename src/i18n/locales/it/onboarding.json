@@ -184,29 +184,17 @@
       "title": "Assistente AI",
       "content": "Lavora con un assistente che conosce il progetto, senza inviare nulla durante questo tour."
     },
-    "runtime": {
-      "title": "Due tipi di agente",
-      "content": "L'agente Oleafly usa il provider di modelli che configuri. L'agente da riga di comando pilota un agente di programmazione già installato su questo computer."
-    },
     "connectProvider": {
       "title": "Collega un provider",
       "content": "Se non hai configurato nessun provider, parti da qui. Il tour non chiede né modifica mai le credenziali."
     },
     "providerModel": {
-      "title": "Provider e modello",
-      "content": "Cambia modello per questa conversazione. Le modifiche valgono solo per questa sessione. Il modello predefinito si imposta nelle impostazioni. I loghi indicano il provider di ogni modello."
-    },
-    "prompts": {
-      "title": "Prompt rapidi",
-      "content": "Scegli un prompt già pronto per inserirlo nel campo della chat."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Scegli come deve lavorare l'assistente. Una persona attiva sostituisce le tue istruzioni predefinite finché non la disattivi."
+      "title": "Modello e agente",
+      "content": "Scegli qui un modello Oleafly o un agente da riga di comando. In questo menu trovi anche la modalità piano, la ricerca web e la scelta della persona, e il suo suggerimento mostra quanta parte del contesto usa la conversazione."
     },
     "input": {
       "title": "Campo della chat",
-      "content": "Descrivi quello che ti serve. L'assistente può usare il contesto del progetto, ma questo tour non invia mai nessuna richiesta."
+      "content": "Descrivi quello che ti serve. Digita / per prompt e comandi, $ per le skill o @ per menzionare un file. Il tour non invia mai nessuna richiesta."
     },
     "attachments": {
       "title": "Allegati",
@@ -216,13 +204,9 @@
       "title": "Cronologia delle conversazioni",
       "content": "Riapri le chat recenti e l'intera cronologia, con ogni conversazione legata allo stato del suo progetto."
     },
-    "usage": {
-      "title": "Utilizzo",
-      "content": "Quando disponibili, le conversazioni configurate mostrano qui esecuzioni, token e costo stimato."
-    },
     "restore": {
       "title": "Rivedi le modifiche dell'agente",
-      "content": "Quando un turno modifica dei file, apri Rivedi per vedere ogni modifica. Annulla riporta un file com'era e Ripeti riapplica la modifica."
+      "content": "Quando un turno modifica dei file, aprine uno per vedere ogni modifica. Ripristina riporta un file com'era e Riapplica rimette la modifica."
     }
   },
   "diagram": {

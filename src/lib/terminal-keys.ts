@@ -13,6 +13,8 @@ export interface TerminalKeyEvent {
   isComposing: boolean;
 }
 
+type TerminalChord = Pick<TerminalKeyEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">;
+
 export interface TerminalKeyContext {
   platform: TerminalPlatform;
   shiftEnter: TerminalShiftEnter;
@@ -33,6 +35,8 @@ export type TerminalKeyAction =
   | { kind: "find" }
   | { kind: "clear" }
   | { kind: "ignore" };
+
+export type TerminalChordAction = "clear" | "menu" | "find" | "copy" | "paste" | "undo" | "move" | "delete";
 
 export const TERMINAL_DOCK_ATTRIBUTE = "data-terminal-dock";
 
@@ -86,17 +90,17 @@ interface Modifiers {
   meta?: boolean;
 }
 
-function only(event: TerminalKeyEvent, modifiers: Modifiers): boolean {
+function only(chord: TerminalChord, modifiers: Modifiers): boolean {
   return (
-    event.ctrlKey === Boolean(modifiers.ctrl) &&
-    event.shiftKey === Boolean(modifiers.shift) &&
-    event.altKey === Boolean(modifiers.alt) &&
-    event.metaKey === Boolean(modifiers.meta)
+    chord.ctrlKey === Boolean(modifiers.ctrl) &&
+    chord.shiftKey === Boolean(modifiers.shift) &&
+    chord.altKey === Boolean(modifiers.alt) &&
+    chord.metaKey === Boolean(modifiers.meta)
   );
 }
 
-function keyName(event: TerminalKeyEvent): string {
-  return event.key.length === 1 ? event.key.toLowerCase() : event.key;
+function keyName(chord: TerminalChord): string {
+  return chord.key.length === 1 ? chord.key.toLowerCase() : chord.key;
 }
 
 function send(data: string): TerminalKeyAction {
@@ -132,97 +136,100 @@ function shiftEnterBytes(ctx: TerminalKeyContext): string {
   return ESC_CR_SHELLS.has(shellProgram(ctx)) ? "\x1b\r" : "\n";
 }
 
-function shiftClipboardChord(key: string, ctx: TerminalKeyContext): TerminalKeyAction | null {
-  if (key === "c") {
-    return ctx.hasSelection ? { kind: "copy", clearSelection: false } : { kind: "ignore" };
-  }
-  return key === "v" ? { kind: "paste" } : null;
-}
-
 /** Windows Terminal: Ctrl+C copies a selection (else it is ^C), Ctrl+V pastes. */
-function windowsClipboardChord(key: string, ctx: TerminalKeyContext): TerminalKeyAction | null {
-  if (key === "c" && ctx.hasSelection) return { kind: "copy", clearSelection: true };
-  return key === "v" ? { kind: "paste" } : null;
+function isWindowsClipboardChord(chord: TerminalChord, platform: TerminalPlatform): boolean {
+  return platform === "windows" && only(chord, { ctrl: true });
 }
 
-function copyOrPaste(
-  event: TerminalKeyEvent,
-  key: string,
-  ctx: TerminalKeyContext,
-): TerminalKeyAction | null {
-  if (ctx.platform === "mac") return null;
-  if (only(event, { ctrl: true, shift: true })) return shiftClipboardChord(key, ctx);
-  if (ctx.platform === "windows" && only(event, { ctrl: true })) return windowsClipboardChord(key, ctx);
-  return null;
+function clipboardChord(chord: TerminalChord, key: string, platform: TerminalPlatform): "copy" | "paste" | null {
+  if (platform === "mac" || (key !== "c" && key !== "v")) return null;
+  if (!only(chord, { ctrl: true, shift: true }) && !isWindowsClipboardChord(chord, platform)) return null;
+  return key === "c" ? "copy" : "paste";
 }
 
-function arrowWithAlt(event: TerminalKeyEvent, platform: TerminalPlatform): TerminalKeyAction | null {
-  if (!only(event, { alt: true })) return null;
-  switch (event.key) {
+function copyAction(chord: TerminalChord, hasSelection: boolean): TerminalKeyAction {
+  if (hasSelection) return { kind: "copy", clearSelection: !chord.shiftKey };
+  return chord.shiftKey ? { kind: "ignore" } : DEFAULT;
+}
+
+function altArrowBytes(key: string, platform: TerminalPlatform): string | null {
+  switch (key) {
     case "ArrowLeft":
-      return send(platform === "mac" ? "\x1bb" : "\x1b[1;5D");
+      return platform === "mac" ? "\x1bb" : "\x1b[1;5D";
     case "ArrowRight":
-      return send(platform === "mac" ? "\x1bf" : "\x1b[1;5C");
+      return platform === "mac" ? "\x1bf" : "\x1b[1;5C";
     case "ArrowUp":
-      return send("\x1b[1;5A");
+      return "\x1b[1;5A";
     case "ArrowDown":
-      return send("\x1b[1;5B");
+      return "\x1b[1;5B";
     default:
       return null;
   }
 }
 
-function lineAndWordKeys(event: TerminalKeyEvent, platform: TerminalPlatform): TerminalKeyAction | null {
-  if (platform === "mac" && only(event, { meta: true })) {
-    if (event.key === "ArrowLeft") return send("\x01");
-    if (event.key === "ArrowRight") return send("\x05");
-    if (event.key === "Backspace") return send("\x15");
-  }
-  if (only(event, { ctrl: true })) {
-    if (platform === "linux" && event.key === "Backspace") return send("\x17");
-    if (platform !== "mac" && event.key === "Delete") return send("\x1bd");
-  }
-  return null;
+function macLineBytes(key: string): string | null {
+  if (key === "ArrowLeft") return "\x01";
+  if (key === "ArrowRight") return "\x05";
+  return key === "Backspace" ? "\x15" : null;
 }
 
-function isFindChord(event: TerminalKeyEvent, key: string, platform: TerminalPlatform): boolean {
+function ctrlWordBytes(key: string, platform: TerminalPlatform): string | null {
+  if (key === "Delete") return "\x1bd";
+  return platform === "linux" && key === "Backspace" ? "\x17" : null;
+}
+
+function isCtrlSlash(chord: TerminalChord): boolean {
+  return chord.key === "/" && chord.ctrlKey && !chord.altKey && !chord.metaKey;
+}
+
+function editingBytes(chord: TerminalChord, platform: TerminalPlatform): string | null {
+  if (isCtrlSlash(chord)) return "\x1f";
+  if (only(chord, { alt: true })) return altArrowBytes(chord.key, platform);
+  if (platform === "mac") return only(chord, { meta: true }) ? macLineBytes(chord.key) : null;
+  return only(chord, { ctrl: true }) ? ctrlWordBytes(chord.key, platform) : null;
+}
+
+function editingAction(chord: TerminalChord, platform: TerminalPlatform): TerminalChordAction | null {
+  if (editingBytes(chord, platform) === null) return null;
+  if (chord.key === "/") return "undo";
+  return chord.key === "Backspace" || chord.key === "Delete" ? "delete" : "move";
+}
+
+function isFindChord(chord: TerminalChord, key: string, platform: TerminalPlatform): boolean {
   if (key !== "f") return false;
   // Plain Ctrl+F belongs to the program (vim and less page forward, readline
   // moves a character), so Windows and Linux use Ctrl+Shift+F, as Windows
   // Terminal and GNOME Terminal do.
-  return platform === "mac" ? only(event, { meta: true }) : only(event, { ctrl: true, shift: true });
+  return platform === "mac" ? only(chord, { meta: true }) : only(chord, { ctrl: true, shift: true });
 }
 
-function isCtrlSlash(event: TerminalKeyEvent): boolean {
-  return event.key === "/" && event.ctrlKey && !event.altKey && !event.metaKey;
+export function terminalChordAction(chord: TerminalChord, platform: TerminalPlatform): TerminalChordAction | null {
+  const key = keyName(chord);
+  if (key === "F10" && only(chord, { shift: true })) return "menu";
+  if (platform === "mac" && key === "k" && only(chord, { meta: true })) return "clear";
+  if (isFindChord(chord, key, platform)) return "find";
+  return clipboardChord(chord, key, platform) ?? editingAction(chord, platform);
 }
 
 export function routeTerminalKey(event: TerminalKeyEvent, ctx: TerminalKeyContext): TerminalKeyAction {
   if (event.type !== "keydown") return DEFAULT;
   // IME composition (including its Enter) and keyCode 229 belong to the IME.
   if (event.isComposing || event.keyCode === 229) return DEFAULT;
-  const key = keyName(event);
-  const { platform } = ctx;
-  if (platform === "mac" && only(event, { meta: true }) && key === "k") return { kind: "clear" };
+  const action = terminalChordAction(event, ctx.platform);
+  if (action === "clear") return { kind: "clear" };
+  if (action === "menu") return { kind: "app" };
   if (ctx.isAppShortcut(event)) return { kind: "app" };
-  if (isFindChord(event, key, platform)) return { kind: "find" };
-  const clipboard = copyOrPaste(event, key, ctx);
-  if (clipboard) return clipboard;
+  if (action === "copy") return copyAction(event, ctx.hasSelection);
+  if (action === "find" || action === "paste") return { kind: action };
   if (event.key === "Enter" && only(event, { shift: true })) return send(shiftEnterBytes(ctx));
-  if (isCtrlSlash(event)) return send("\x1f");
-  const mapped = arrowWithAlt(event, platform) ?? lineAndWordKeys(event, platform);
-  if (mapped) return mapped;
-  if (platform === "mac" && event.metaKey) return { kind: "app" };
-  return DEFAULT;
+  const data = action ? editingBytes(event, ctx.platform) : null;
+  if (data !== null) return send(data);
+  return ctx.platform === "mac" && event.metaKey ? { kind: "app" } : DEFAULT;
 }
 
 export function isTerminalKey(event: TerminalKeyEvent, platform: TerminalPlatform): boolean {
   if (MODIFIER_KEYS.has(event.key)) return false;
-  if (event.metaKey) {
-    if (platform !== "mac" || event.ctrlKey || event.altKey || event.shiftKey) return false;
-    const key = keyName(event);
-    return key === "ArrowLeft" || key === "ArrowRight" || key === "Backspace" || key === "k" || key === "f";
-  }
+  if (event.metaKey) return terminalChordAction(event, platform) !== null;
   if (NAMED_TERMINAL_KEYS.has(event.key) || FUNCTION_KEY.test(event.key)) return true;
   if (event.key.length !== 1) return false;
   if (event.ctrlKey && !event.altKey) {

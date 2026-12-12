@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly kunde inte sluta dirigera den här agenten via din nyckel för {{provider}}.",
       "codex_openai_only": "Codex kan bara använda en OpenAI-nyckel.",
       "no_saved_key": "Det finns ingen sparad nyckel för den här leverantören.",
-      "key_kind_unsupported": "Den här agenten kan inte använda den här typen av nyckel."
+      "key_kind_unsupported": "Den här agenten kan inte använda den här typen av nyckel.",
+      "disconnected_turn": "Anslutningen bröts medan agenten arbetade.",
+      "disconnected_turn_advice": "Oleafly stoppade agenten. Ändringar som den redan har gjort finns kvar i dina filer."
     },
     "install": {
       "npm_unreachable": "Oleafly kunde inte nå npm-registret på {{host}} ({{code}}). Kontrollera nätverksanslutningen, proxyn eller inställningen för npm-registret.",
       "npm_timed_out": "Installationen från {{host}} tog för lång tid och stoppades. Kontrollera nätverksanslutningen, proxyn eller inställningen för npm-registret."
+    },
+    "steer": {
+      "refused": "Agenten tog inte emot det här meddelandet ({{outcome}}).",
+      "unanswered": "Agenten angav inte om den tog emot det här meddelandet."
+    },
+    "launch": {
+      "tokens_invalid": "Välj en gräns över noll för automatisk sammanfattning.",
+      "tokens_above_window": "Välj en gräns på högst {{size}} tokens för automatisk sammanfattning, den kontextstorlek som den här konversationen anger.",
+      "unsupported": "Den här agenten kan inte ändra när den sammanfattar konversationen."
+    },
+    "models": {
+      "sign_in": "Logga in på {{agent}} för att se modellerna.",
+      "timed_out": "Agenten tog för lång tid på sig att lista sina modeller.",
+      "stopped": "Modellkontrollen avbröts innan den var klar. Försök igen."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Välj filer på den här datorn.",
     "related_missing": "Projektet finns inte längre i ditt bibliotek, så anteckningen kan inte länkas till det.",
     "related_is_note": "En anteckning kan bara länkas till ett projekt, inte till en annan anteckning."
+  },
+  "chat_tree": {
+    "no_git": "Det här projektet är inte den översta mappen i ett Git-repository, så Oleafly kan inte skapa ett arbetsträd för det. Välj Egen kopia i stället.",
+    "bare_repository": "Det här projektets Git-repository har ingen arbetsmapp, så Oleafly kan inte skapa ett arbetsträd från det. Välj Egen kopia i stället.",
+    "no_commits": "Det här projektets Git-repository har inga incheckningar än. Checka in dina filer en gång och försök igen, eller välj Egen kopia.",
+    "too_large": "Det här projektet är för stort för en egen arbetsyta. En chattarbetsyta rymmer upp till {{files}} filer och {{gigabytes}} GB.",
+    "missing": "Den här chattens arbetsyta finns inte längre. Den kan ha slängts."
   }
 }

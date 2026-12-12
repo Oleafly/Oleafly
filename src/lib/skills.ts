@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ToolSet } from "@/lib/chat-types";
+import { SKILL_LEAD } from "@/lib/composer-tokens";
 import { toolAliasNote, type ResearchToolAlias } from "@/lib/research-tool-aliases";
 
 export type SkillSource = "bundled" | "catalog" | "user";
@@ -302,10 +303,11 @@ export function parseSkillCommand(
   skills: readonly SkillEntry[],
 ): { skill: SkillEntry; text: string } | null {
   const trimmed = text.trimStart();
-  if (!trimmed.startsWith("/")) return null;
+  const lead = trimmed.charAt(0);
+  if (!SKILL_LEAD.test(lead)) return null;
   let match: SkillEntry | null = null;
   for (const skill of validSkills(skills)) {
-    const token = `/${skill.id}`;
+    const token = `${lead}${skill.id}`;
     if (!trimmed.startsWith(token)) continue;
     const next = trimmed.charAt(token.length);
     if (next !== "" && !/\s/u.test(next)) continue;

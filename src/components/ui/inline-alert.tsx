@@ -8,9 +8,14 @@ const ALERT_SIZE = {
   sm: { text: "text-sm", icon: "size-4" },
 } as const;
 
+export const ALERT_BORDER = {
+  destructive: "border-destructive/30",
+  warning: "border-amber-500/30",
+} as const;
+
 const ALERT_TONE = {
-  destructive: { text: "bg-destructive/10 text-destructive", border: "border-destructive/30" },
-  warning: { text: cn(TONES.amber.tint, TONES.amber.text), border: "border-amber-500/30" },
+  destructive: "bg-destructive/10 text-destructive",
+  warning: cn(TONES.amber.tint, TONES.amber.text),
 } as const;
 
 export interface InlineAlertProps {
@@ -21,6 +26,7 @@ export interface InlineAlertProps {
   readonly bordered?: boolean;
   readonly size?: keyof typeof ALERT_SIZE;
   readonly tone?: keyof typeof ALERT_TONE;
+  readonly live?: boolean;
 }
 
 export function InlineAlert({
@@ -31,18 +37,18 @@ export function InlineAlert({
   bordered = false,
   size = "xs",
   tone = "destructive",
+  live = true,
 }: InlineAlertProps) {
   const scale = ALERT_SIZE[size];
-  const colors = ALERT_TONE[tone];
   return (
     <p
       id={id}
-      role="alert"
+      role={live ? "alert" : undefined}
       className={cn(
         "select-text rounded-md px-3 py-2",
-        colors.text,
+        ALERT_TONE[tone],
         scale.text,
-        bordered && cn("border px-2.5", colors.border),
+        bordered && cn("border px-2.5", ALERT_BORDER[tone]),
         Icon && "flex items-start gap-2",
         className,
       )}

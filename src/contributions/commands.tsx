@@ -19,21 +19,27 @@ import {
   Download,
   Eraser,
   Focus,
+  FileDiff,
   FileJson,
   AppWindow,
   FolderOpen,
   FolderPlus,
   Hash,
+  History,
   Image as ImageIcon,
   Italic,
+  Keyboard,
   LibraryBig,
   Link,
   List,
   MessageSquareCode,
+  MessageSquarePlus,
+  Mic,
   Monitor,
   NotebookPen,
   Moon,
   Package,
+  PanelTopClose,
   Pencil,
   PenTool,
   Play,
@@ -50,6 +56,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Square,
+  SquareArrowOutUpRight,
   SquareTerminal,
   Strikethrough,
   Sun,
@@ -96,7 +103,7 @@ import {
   titleCaseSelection,
   uppercaseSelection,
 } from "@oleafly/editor";
-import { handoffToAssistant } from "@/features/assistant-handoff";
+import { handoffToAssistant, revealAssistant } from "@/features/assistant-handoff";
 import { toggleFastMath } from "@/features/snippets/fast-math";
 import { canSaveSelection, openSaveSnippet } from "@/features/snippets/save-dialog";
 import { forwardFromCursor } from "@/features/synctex";
@@ -161,11 +168,12 @@ import { logError } from "@/lib/log";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { openLatexPackages } from "@/components/packages/open";
 import { useChapterImportStore } from "@/store/chapter-import";
-import { shortcutKey } from "@/store/shortcuts";
+import { matchesShortcut, shortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { builtInKey } from "@/lib/built-in-keys";
 import { toggleZenMode } from "@/lib/zen-mode";
-import { togglePreviewPane } from "@/lib/compile-preview";
+import { canDetachPreview, detachPreview, showPreviewInWindow, togglePreviewPane } from "@/lib/compile-preview";
+import { isPreviewDetached } from "@/store/preview-detached";
 import {
   PANES,
   moveChanges,
@@ -275,6 +283,7 @@ const ENGLISH_KEYWORDS = {
   settings: "settings preferences options",
   clearCache: "clear build cache clean rebuild stale reset aux",
   newTerminal: "terminal shell console new",
+  showDiff: "diff changes turn edits agent review compare",
   documentCitationScan: "citations literature scan document paragraph references find",
   citeOleafly: "citation bibtex bibliography acknowledge oleafly",
   zoteroAddMissing: "zotero missing citations undefined keys bib bibliography repair add better bibtex",
@@ -295,14 +304,20 @@ const ENGLISH_KEYWORDS = {
   addChapterFromProject: "thesis chapter paper import merge copy project word docx",
   closeAllEditorTabs: "close all editor tabs files",
   closeAssistantTabs: "close editor tabs files assistant ai agent opened",
+  assistantChat: "assistant ai agent chat conversation",
+  startDictation: "dictate dictation voice speech microphone transcribe speak talk",
+  shortcutReference: "keyboard shortcuts keybindings hotkeys keys",
   zenMode: "zen distraction free focus full screen hide interface minimal writing",
   fastMath: "fast math snippets expand as you type fraction subscript greek latex typst",
   insertSnippet: "snippets templates triggers browse insert",
   saveSnippet: "snippet template save selection reuse",
   visualSettings: "visual mode font typeface text size line height paragraph spacing indent justify heading color zen writing",
   togglePreview: "pdf preview show hide split editor only layout view",
+  detachPreview: "pdf preview detach separate new window pop out undock second screen",
+  dockPreview: "pdf preview dock attach back window reattach join",
   resetPaneLayout: "reset pane layout order move panels sidebar assistant editor preview terminal default",
   movePaneToEdge: "move pane edge dock side split stack layout",
+  moveTerminalUnderAssistant: "move terminal under below assistant chat column stack dock",
   swapEditorPreview: "swap editor preview pdf sides pane order layout",
   saveLayout: "save layout custom arrangement panes sizes name",
   applySavedLayout: "layout saved custom arrangement panes switch apply",
@@ -322,6 +337,8 @@ const PANE_EDGE_ICONS = [
 function paneMovesToEdge(pane: PaneId, side: Side): boolean {
   return moveChanges(usePaneLayoutStore.getState().layout, pane, { kind: "edge", side });
 }
+
+const UNDER_ASSISTANT = { kind: "pane", pane: "assistant", side: "bottom" } as const;
 
 const runLanguageServiceFormat = (scope: FormatScope) => {
   const view = getEditorView();
@@ -674,6 +691,19 @@ export function registerOmnibarCommands() {
   });
 }
 
+const startDictationCommand = () =>
+  void import("@/lib/dictation")
+    .then((dictation) => {
+      if (!dictation.requestDictation()) revealAssistant();
+    })
+    .catch((error: unknown) => logError("start dictation", error));
+const startDictationKey = (event: KeyboardEvent) => {
+  if (event.defaultPrevented || event.repeat) return;
+  if (!matchesShortcut(event, useShortcutStore.getState().bindings.startDictation)) return;
+  event.preventDefault();
+  startDictationCommand();
+};
+
 export function registerPaletteCommands() {
   const ins = (text: string) => () => insertAtCursor(text);
   const latexFigure = ins(
@@ -688,6 +718,7 @@ export function registerPaletteCommands() {
   const editing = onEditor(palette, projectEditorShown);
   const sourceEditing = onEditor(palette, sourceEditorShown);
   globalThis.document?.addEventListener("focusin", rememberFocus, true);
+  globalThis.document?.addEventListener("keydown", startDictationKey, true);
 
   palette({
     id: "palette.new-project",
@@ -895,6 +926,20 @@ export function registerPaletteCommands() {
     icon: () => <ClockCheck className="size-4" />,
     order: 315,
     run: () => useSettingsStore.getState().openVersioning(),
+  });
+  palette({
+    id: "palette.show-diff",
+    group: () => i18n.t(($) => $.shell.commandGroups.tools),
+    label: () => i18n.t(($) => $.shell.commands.showDiff.label),
+    keywords: () => `${i18n.t(($) => $.shell.commands.showDiff.keywords)} ${ENGLISH_KEYWORDS.showDiff}`,
+    icon: () => <FileDiff className="size-4" />,
+    keys: () => shortcutKey("toggleDiffPanel"),
+    order: 316,
+    when: (ctx) => !!ctx.projectId,
+    run: () =>
+      void import("@/components/editor/diff/turn-diff")
+        .then((diff) => diff.showDiffPanel())
+        .catch((error: unknown) => logError("show diff", error)),
   });
   palette({
     id: "palette.new-terminal",
@@ -1226,6 +1271,54 @@ export function registerPaletteCommands() {
     when: () => openAssistantTabs().length > 0,
     run: () => closeAssistantTabs(),
   });
+  const agentTabs = () => import("@/components/ai/tabs/reveal-agent-tab");
+  const agentTabsFailed = (error: unknown) => logError("open the assistant", error);
+  palette({
+    id: "palette.assistant-new-chat",
+    group: () => i18n.t(($) => $.shell.commandGroups.tools),
+    label: () => i18n.t(($) => $.ai.header.newChat),
+    keywords: () => ENGLISH_KEYWORDS.assistantChat,
+    icon: () => <MessageSquarePlus className="size-4" />,
+    order: 319,
+    when: (ctx) => !!ctx.projectId,
+    run: () => void agentTabs().then((tabs) => tabs.startAgentChat(useFilesStore.getState().projectId)).catch(agentTabsFailed),
+  });
+  palette({
+    id: "palette.assistant-history",
+    group: () => i18n.t(($) => $.shell.commandGroups.tools),
+    label: () => i18n.t(($) => $.ai.header.chatHistory),
+    keywords: () => ENGLISH_KEYWORDS.assistantChat,
+    icon: () => <History className="size-4" />,
+    order: 320,
+    when: (ctx) => !!ctx.projectId,
+    run: () =>
+      void agentTabs()
+        .then((tabs) => tabs.runAgentTabAction(useFilesStore.getState().projectId, "history"))
+        .catch(agentTabsFailed),
+  });
+  palette({
+    id: "palette.start-dictation",
+    group: () => i18n.t(($) => $.shell.commandGroups.tools),
+    label: () => i18n.t(($) => $.shell.commands.startDictation.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.startDictation.keywords)} ${ENGLISH_KEYWORDS.startDictation}`,
+    icon: () => <Mic className="size-4" />,
+    keys: () => shortcutKey("startDictation"),
+    order: 321,
+    when: () => isTauri(),
+    run: startDictationCommand,
+  });
+  palette({
+    id: "palette.shortcut-reference",
+    group: () => i18n.t(($) => $.shell.commandGroups.settings),
+    label: () => i18n.t(($) => $.settings.shortcuts.actions.shortcutReference.label),
+    keywords: () =>
+      `${i18n.t(($) => $.editor.hotkeys.title)} ${i18n.t(($) => $.shell.settings.search.keywords.shortcuts)} ${ENGLISH_KEYWORDS.shortcutReference}`,
+    icon: () => <Keyboard className="size-4" />,
+    keys: () => shortcutKey("shortcutReference"),
+    order: 505,
+    run: () => useSettingsStore.getState().setHotkeysOpen(true),
+  });
 
   palette({
     id: "palette.theme",
@@ -1334,6 +1427,28 @@ export function registerPaletteCommands() {
       togglePreviewPane();
     },
   });
+  palette({
+    id: "palette.detach-preview",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.shell.commands.detachPreview.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.detachPreview.keywords)} ${ENGLISH_KEYWORDS.detachPreview}`,
+    icon: () => <SquareArrowOutUpRight className="size-4" />,
+    order: 516,
+    when: (ctx) => isTauri() && canDetachPreview(ctx.projectId),
+    run: () => void detachPreview(),
+  });
+  palette({
+    id: "palette.dock-preview",
+    group: () => i18n.t(($) => $.shell.commandGroups.compile),
+    label: () => i18n.t(($) => $.shell.commands.dockPreview.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.dockPreview.keywords)} ${ENGLISH_KEYWORDS.dockPreview}`,
+    icon: () => <PanelTopClose className="size-4" />,
+    order: 516,
+    when: (ctx) => isPreviewDetached(ctx.projectId),
+    run: () => showPreviewInWindow(),
+  });
   for (const pane of PANES) {
     for (const [side, Icon] of PANE_EDGE_ICONS) {
       palette({
@@ -1352,6 +1467,17 @@ export function registerPaletteCommands() {
       });
     }
   }
+  palette({
+    id: "palette.move-terminal-under-assistant",
+    group: () => i18n.t(($) => $.shell.commandGroups.settings),
+    label: () => i18n.t(($) => $.shell.commands.moveTerminalUnderAssistant.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.moveTerminalUnderAssistant.keywords)} ${ENGLISH_KEYWORDS.moveTerminalUnderAssistant}`,
+    icon: () => <SquareTerminal className="size-4" />,
+    order: 516,
+    when: (ctx) => !!ctx.projectId && moveChanges(usePaneLayoutStore.getState().layout, "terminal", UNDER_ASSISTANT),
+    run: () => usePaneLayoutStore.getState().move("terminal", UNDER_ASSISTANT),
+  });
   palette({
     id: "palette.swap-editor-preview",
     group: () => i18n.t(($) => $.shell.commandGroups.settings),

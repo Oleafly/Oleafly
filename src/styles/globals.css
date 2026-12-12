@@ -28,6 +28,31 @@
   --comment-active: #dfe3ff;
   --comment-active-underline: #4f46e5;
   --comment-ink: #3730a3;
+  --annotation-ink: #0c4a6e;
+  --annotation-tint: color-mix(in srgb, #a9def9 60%, transparent);
+  --annotation-pin: #a9def9;
+  --annotation-deep: #2b8cc4;
+  --annotation-delete-ink: #9f1239;
+  --annotation-delete-tint: color-mix(in srgb, #ffadad 60%, transparent);
+  --annotation-delete-pin: #ffadad;
+  --annotation-delete-deep: #e0525c;
+  --annotation-replace-ink: #9a3412;
+  --annotation-replace-tint: color-mix(in srgb, #ffd6a5 60%, transparent);
+  --annotation-replace-pin: #ffd6a5;
+  --annotation-replace-deep: #e07b1f;
+  --annotation-insert-ink: #713f12;
+  --annotation-insert-tint: color-mix(in srgb, #fcf6bd 60%, transparent);
+  --annotation-insert-pin: #fcf6bd;
+  --annotation-insert-deep: #b89a16;
+  --annotation-finding-ink: #581c87;
+  --annotation-finding-tint: color-mix(in srgb, #e4c1f9 60%, transparent);
+  --annotation-finding-pin: #e4c1f9;
+  --annotation-finding-deep: #9b5cc9;
+  --annotation-done-ink: #14532d;
+  --annotation-done-tint: color-mix(in srgb, #d0f4de 60%, transparent);
+  --annotation-done-pin: #d0f4de;
+  --annotation-done-deep: #3f9e66;
+  --annotation-pin-ink: #1f1f1f;
   --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.95 0 0);
   --accent-foreground: oklch(0.205 0 0);
@@ -36,16 +61,22 @@
   --destructive-text: oklch(0.505 0.213 27.518);
   --success: oklch(0.6 0.15 152);
   --border: oklch(0.9 0 0);
-  --input: oklch(0.65 0 0);
+  --input: oklch(0.9 0 0);
   --ring: oklch(0.708 0 0);
   --focus: var(--primary);
   --focus-foreground: var(--primary-foreground);
-  --sidebar: oklch(0.975 0 0);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-border: oklch(0.9 0 0);
   --sidebar-accent: oklch(0.94 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --home-background: #ffffff;
+  --surface-raised: var(--background);
+  --field: transparent;
+  --message-bubble: var(--primary);
+  --message-bubble-foreground: var(--primary-foreground);
+  --surface-sunken: color-mix(in srgb, var(--background) 92%, var(--foreground));
+  --composer-radius: 1rem;
 
   --cm-comment: #6a737d;
   --cm-keyword: #cf222e;
@@ -61,6 +92,13 @@
   --diff-insert-strong: #7fdfa2;
   --diff-delete: #ffc2ca;
   --diff-delete-strong: #f79ba6;
+  --diff-delete-chunk: #ffd2d8;
+  --diff-insert-line: #e8f8ee;
+  --diff-delete-line: #fdecee;
+  --diff-insert-text: oklch(0.508 0.118 165.612);
+  --diff-delete-text: var(--destructive-text);
+  --diff-collapsed: var(--muted);
+  --diff-collapsed-hover: color-mix(in srgb, var(--muted) 88%, var(--foreground));
 
   --chart-1: #2a78d6;
   --chart-2: #eb6834;
@@ -81,7 +119,7 @@
    * oklch hue as 0deg (red), and oklch interpolation then drags a blue accent
    * around the hue wheel - the mix comes out magenta. sRGB has no hue to
    * rotate. */
-  --cm-selection-default: color-mix(in srgb, var(--primary) 30%, var(--background));
+  --cm-selection-default: color-mix(in srgb, var(--background) 70%, var(--primary));
 }
 
 .dark {
@@ -102,6 +140,18 @@
   --comment-active: #312e6b;
   --comment-active-underline: #a5b4fc;
   --comment-ink: #c7d2fe;
+  --annotation-ink: #a9def9;
+  --annotation-tint: color-mix(in srgb, #a9def9 20%, transparent);
+  --annotation-delete-ink: #ffadad;
+  --annotation-delete-tint: color-mix(in srgb, #ffadad 20%, transparent);
+  --annotation-replace-ink: #ffd6a5;
+  --annotation-replace-tint: color-mix(in srgb, #ffd6a5 20%, transparent);
+  --annotation-insert-ink: #fcf6bd;
+  --annotation-insert-tint: color-mix(in srgb, #fcf6bd 20%, transparent);
+  --annotation-finding-ink: #e4c1f9;
+  --annotation-finding-tint: color-mix(in srgb, #e4c1f9 20%, transparent);
+  --annotation-done-ink: #d0f4de;
+  --annotation-done-tint: color-mix(in srgb, #d0f4de 20%, transparent);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
@@ -110,16 +160,21 @@
   --destructive-text: oklch(0.704 0.191 22.216);
   --success: oklch(0.74 0.15 152);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 35%);
+  --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --focus: color-mix(in oklab, var(--primary) 65%, white);
   --focus-foreground: oklch(0.145 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.145 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --home-background: oklch(0.155 0.004 266);
+  --surface-raised: color-mix(in srgb, var(--background) 97%, var(--foreground));
+  --field: var(--surface-raised);
+  --message-bubble: var(--primary);
+  --message-bubble-foreground: var(--primary-foreground);
+  --surface-sunken: color-mix(in srgb, var(--background) 92%, var(--foreground));
   --pdf-dark-page: var(--card);
   --pdf-dark-text: var(--card-foreground);
 
@@ -137,6 +192,13 @@
   --diff-insert-strong: #235c37;
   --diff-delete: #45191e;
   --diff-delete-strong: #7f2731;
+  --diff-delete-chunk: #3a161a;
+  --diff-insert-line: #10211a;
+  --diff-delete-line: #261617;
+  --diff-insert-text: oklch(0.765 0.177 163.223);
+  --diff-delete-text: var(--destructive-text);
+  --diff-collapsed: var(--muted);
+  --diff-collapsed-hover: color-mix(in srgb, var(--muted) 88%, var(--foreground));
 
   --chart-1: #3987e5;
   --chart-2: #d95926;
@@ -149,8 +211,8 @@
 
   --cm-selection-default: color-mix(
     in srgb,
-    var(--primary) 28%,
-    color-mix(in srgb, var(--background) 74%, #000)
+    color-mix(in srgb, var(--background) 74%, #000) 72%,
+    var(--primary)
   );
 }
 
@@ -206,9 +268,9 @@
 }
 
 [data-comment-color="accent"] {
-  --comment-highlight: color-mix(in oklab, var(--primary) 12%, var(--background));
+  --comment-highlight: color-mix(in oklab, var(--background) 88%, var(--primary));
   --comment-underline: color-mix(in oklab, var(--primary) 45%, var(--background));
-  --comment-active: color-mix(in oklab, var(--primary) 22%, var(--background));
+  --comment-active: color-mix(in oklab, var(--background) 78%, var(--primary));
   --comment-active-underline: var(--primary);
   --comment-ink: color-mix(in oklab, var(--primary) 70%, var(--foreground));
 }
@@ -505,7 +567,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  background: color-mix(in oklch, transparent 88%, var(--primary));
   pointer-events: none;
 }
 .wysiwyg-content .ProseMirror img {
@@ -698,7 +760,7 @@
   white-space: pre;
 }
 .wysiwyg-content .ProseMirror [data-type="raw-block"].ProseMirror-selectednode {
-  background: color-mix(in srgb, var(--ring) 12%, transparent);
+  background: color-mix(in srgb, transparent 88%, var(--ring));
 }
 .wysiwyg-content .ProseMirror [data-type="raw-inline"] {
   display: inline-flex;
@@ -747,7 +809,7 @@
 }
 .wysiwyg-content .ProseMirror .raw-inline-edit:focus-visible,
 .wysiwyg-content .ProseMirror .raw-inline-input:focus-visible {
-  background: color-mix(in srgb, var(--ring) 10%, transparent);
+  background: color-mix(in srgb, transparent 90%, var(--ring));
 }
 .wysiwyg-content .ProseMirror .raw-inline-input {
   box-sizing: border-box;
@@ -765,7 +827,7 @@
   white-space: pre;
 }
 .wysiwyg-content .ProseMirror [data-type="raw-inline"].ProseMirror-selectednode {
-  background: color-mix(in srgb, var(--ring) 12%, transparent);
+  background: color-mix(in srgb, transparent 88%, var(--ring));
 }
 .wysiwyg-content .ProseMirror [data-type="raw-inline"] .raw-inline-edit {
   position: absolute;
@@ -808,7 +870,7 @@
   text-decoration-style: wavy;
 }
 .wysiwyg-content .ProseMirror .wysiwyg-project-intelligence:focus-visible {
-  background: color-mix(in srgb, var(--ring) 10%, transparent);
+  background: color-mix(in srgb, transparent 90%, var(--ring));
 }
 .wysiwyg-content .ProseMirror .wysiwyg-proofreading {
   cursor: pointer;
@@ -833,10 +895,10 @@
   );
 }
 .wysiwyg-content .ProseMirror .wysiwyg-proofreading:hover {
-  background: color-mix(in srgb, var(--accent) 72%, transparent);
+  background: color-mix(in srgb, transparent 28%, var(--accent));
 }
 .wysiwyg-content .ProseMirror .wysiwyg-proofreading:focus-visible {
-  background: color-mix(in srgb, var(--ring) 10%, transparent);
+  background: color-mix(in srgb, transparent 90%, var(--ring));
 }
 
 @theme inline {
@@ -860,15 +922,51 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-code-block: var(--code-block-bg);
+  --color-surface-raised: var(--surface-raised);
+  --color-field: var(--field);
+  --color-message-bubble: var(--message-bubble);
+  --color-message-bubble-foreground: var(--message-bubble-foreground);
+  --color-surface-sunken: var(--surface-sunken);
   --color-comment-highlight: var(--comment-highlight);
   --color-comment-underline: var(--comment-underline);
   --color-comment-active: var(--comment-active);
   --color-comment-active-underline: var(--comment-active-underline);
   --color-comment-ink: var(--comment-ink);
+  --color-annotation-ink: var(--annotation-ink);
+  --color-annotation-tint: var(--annotation-tint);
+  --color-annotation-pin: var(--annotation-pin);
+  --color-annotation-deep: var(--annotation-deep);
+  --color-annotation-delete-ink: var(--annotation-delete-ink);
+  --color-annotation-delete-tint: var(--annotation-delete-tint);
+  --color-annotation-delete-pin: var(--annotation-delete-pin);
+  --color-annotation-delete-deep: var(--annotation-delete-deep);
+  --color-annotation-replace-ink: var(--annotation-replace-ink);
+  --color-annotation-replace-tint: var(--annotation-replace-tint);
+  --color-annotation-replace-pin: var(--annotation-replace-pin);
+  --color-annotation-replace-deep: var(--annotation-replace-deep);
+  --color-annotation-insert-ink: var(--annotation-insert-ink);
+  --color-annotation-insert-tint: var(--annotation-insert-tint);
+  --color-annotation-insert-pin: var(--annotation-insert-pin);
+  --color-annotation-insert-deep: var(--annotation-insert-deep);
+  --color-annotation-finding-ink: var(--annotation-finding-ink);
+  --color-annotation-finding-tint: var(--annotation-finding-tint);
+  --color-annotation-finding-pin: var(--annotation-finding-pin);
+  --color-annotation-finding-deep: var(--annotation-finding-deep);
+  --color-annotation-done-ink: var(--annotation-done-ink);
+  --color-annotation-done-tint: var(--annotation-done-tint);
+  --color-annotation-done-pin: var(--annotation-done-pin);
+  --color-annotation-done-deep: var(--annotation-done-deep);
+  --color-annotation-pin-ink: var(--annotation-pin-ink);
   --color-diff-insert: var(--diff-insert);
   --color-diff-insert-strong: var(--diff-insert-strong);
   --color-diff-delete: var(--diff-delete);
   --color-diff-delete-strong: var(--diff-delete-strong);
+  --color-diff-insert-line: var(--diff-insert-line);
+  --color-diff-delete-line: var(--diff-delete-line);
+  --color-diff-insert-text: var(--diff-insert-text);
+  --color-diff-delete-text: var(--diff-delete-text);
+  --color-diff-collapsed: var(--diff-collapsed);
+  --color-diff-collapsed-hover: var(--diff-collapsed-hover);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -892,9 +990,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-composer: var(--composer-radius);
 
   --font-sans: var(--app-font, "Geist"), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+
+@theme static {
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -1019,7 +1122,7 @@
   --ofl-scroll-thumb: transparent;
 }
 
-:where(body, body *):hover {
+:where([data-scrolling], [data-scrolling-inside] :is([contenteditable], [contenteditable] *):hover) {
   --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);
 }
 
@@ -1035,19 +1138,27 @@
 }
 
 :where(body, body *)::-webkit-scrollbar-thumb {
-  border: 3.5px solid transparent;
+  border: 2px solid transparent;
   border-radius: 999px;
   background: var(--ofl-scroll-thumb) padding-box;
 }
 
-:where(body, body *)::-webkit-scrollbar-thumb:hover,
+:where([data-scrolling], [data-scrolling-inside] *)::-webkit-scrollbar-thumb:hover,
 :where(body, body *)::-webkit-scrollbar-thumb:active {
-  border-width: 2px;
+  border-width: 1px;
   background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);
 }
 
 .ofl-native-scrollbar-hidden {
   scrollbar-width: none;
+}
+
+.xterm:not([data-scrolling]) .scrollbar:not(:has(.slider.active)) {
+  opacity: 0 !important;
+}
+
+.xterm .scrollbar .slider {
+  border-radius: 999px;
 }
 
 .ofl-native-scrollbar-hidden::-webkit-scrollbar {
@@ -1160,6 +1271,216 @@ textarea:not([wrap="off"]) {
   white-space: nowrap;
 }
 
+.chat-markdown {
+  line-height: 1.625;
+  overflow-wrap: anywhere;
+}
+
+.chat-markdown :is(p, ul, ol, blockquote, hr),
+.chat-markdown > div,
+.chat-markdown :is(li, blockquote) > div {
+  margin-block: 0.65rem;
+}
+
+.chat-markdown > :first-child,
+.chat-markdown :is(li, blockquote) > :first-child {
+  margin-top: 0;
+}
+
+.chat-markdown > :last-child,
+.chat-markdown :is(li, blockquote) > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.4286em 0 0.5714em;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chat-markdown h1 {
+  margin: 1em 0 0.4em;
+  font-size: 1.4286em;
+}
+
+.chat-markdown h2 {
+  margin: 1.1111em 0 0.4444em;
+  font-size: 1.2857em;
+}
+
+.chat-markdown h3 {
+  margin: 1.25em 0 0.5em;
+  font-size: 1.1429em;
+}
+
+.chat-markdown :is(h1, h2, h3, h4, h5) {
+  color: var(--foreground);
+}
+
+.chat-markdown h6 {
+  color: var(--muted-foreground);
+}
+
+.chat-markdown :is(ul, ol) {
+  margin-left: 0;
+  padding-left: 1.25rem;
+}
+
+.chat-markdown ul {
+  list-style-type: disc;
+}
+
+.chat-markdown :is(ul, ol) ul {
+  list-style-type: circle;
+}
+
+.chat-markdown :is(ul, ol) :is(ul, ol) ul {
+  list-style-type: square;
+}
+
+.chat-markdown ol {
+  list-style-type: decimal;
+}
+
+.chat-markdown :is(ul, ol) ol {
+  list-style-type: lower-alpha;
+}
+
+.chat-markdown :is(ul, ol) :is(ul, ol) ol {
+  list-style-type: lower-roman;
+}
+
+[data-message-role="user"] .chat-markdown ol {
+  list-style-type: decimal;
+}
+
+.chat-markdown ol[data-digits="2"] {
+  padding-left: max(1.25rem, 4ch);
+}
+
+.chat-markdown ol[data-digits="3"] {
+  padding-left: max(1.25rem, 5ch);
+}
+
+.chat-markdown li {
+  margin-block: 0;
+}
+
+.chat-markdown li + li,
+.chat-markdown li > :is(ul, ol) {
+  margin-top: 0.25rem;
+}
+
+.chat-markdown ol > li::marker {
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-markdown li.task-list-item {
+  list-style-type: none;
+}
+
+.chat-markdown .task-list-item > input[type="checkbox"] {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 0.375rem 0 -1.25rem;
+  vertical-align: middle;
+}
+
+.chat-markdown strong {
+  font-weight: 700;
+}
+
+.chat-markdown a {
+  color: var(--color-blue-700);
+  text-decoration-line: none;
+}
+
+.dark .chat-markdown a {
+  color: var(--color-blue-400);
+}
+
+.chat-markdown a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.chat-markdown a:focus-visible {
+  background-color: var(--focus);
+  color: var(--focus-foreground);
+}
+
+.chat-markdown blockquote {
+  padding-left: 0.8rem;
+  border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
+  font-style: normal;
+}
+
+.chat-markdown :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background-color: color-mix(in srgb, transparent 90%, currentColor);
+  color: inherit;
+  font-size: 0.85em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-message-bubble] ::selection {
+  background-color: var(--message-bubble-foreground);
+  color: var(--message-bubble);
+}
+
+[data-message-bubble] .chat-markdown a:not(:focus-visible) {
+  color: inherit;
+  text-decoration-line: underline;
+}
+
+[data-message-bubble] .chat-markdown a:focus-visible {
+  background-color: var(--message-bubble-foreground);
+  color: var(--message-bubble);
+}
+
+[data-message-bubble] .chat-markdown :not(pre) > code {
+  background-color: color-mix(in srgb, transparent 80%, currentColor);
+}
+
+[data-message-bubble] :is([data-token="skill"], [data-token="mention"][class], [data-token="mention"] button):not(:focus-visible) {
+  border-color: color-mix(in srgb, transparent 55%, currentColor);
+  background-color: color-mix(in srgb, transparent 80%, currentColor);
+  color: inherit;
+}
+
+.chat-markdown table {
+  font-size: 1em;
+}
+
+.chat-markdown :is(th, td) {
+  max-width: 24rem;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  overflow-wrap: normal;
+  vertical-align: top;
+}
+
+.chat-markdown th {
+  padding-block: 0.55rem;
+  font-weight: 600;
+}
+
+.chat-markdown :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.chat-markdown :is(th, td):last-child {
+  padding-right: 0;
+}
+
 @keyframes ai-shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -1195,6 +1516,56 @@ textarea:not([wrap="off"]) {
 
 .ai-shimmer-icon {
   animation: ai-shimmer-icon 1.6s linear infinite;
+}
+
+@keyframes ai-shimmer-timeline {
+  0% { background-position: -4.5rem 0, 0 0; }
+  100% { background-position: calc(100% + 4.5rem) 0, 0 0; }
+}
+
+.ai-shimmer.ai-shimmer-timeline,
+.ai-shimmer-overlay {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0,
+      color-mix(in srgb, var(--foreground) 12%, transparent) 15%,
+      color-mix(in srgb, var(--foreground) 55%, transparent) 35%,
+      var(--foreground) 50%,
+      color-mix(in srgb, var(--foreground) 55%, transparent) 65%,
+      color-mix(in srgb, var(--foreground) 12%, transparent) 85%,
+      transparent 100%
+    ),
+    linear-gradient(var(--ai-shimmer-base), var(--ai-shimmer-base));
+  background-size: 4.5rem 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: -4.5rem 0, 0 0;
+  animation: ai-shimmer-timeline 2.2s steps(30) infinite;
+}
+
+.ai-shimmer.ai-shimmer-timeline {
+  --ai-shimmer-base: var(--muted-foreground);
+}
+
+.ai-shimmer-overlay {
+  --ai-shimmer-base: transparent;
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  overflow: inherit;
+  text-overflow: inherit;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.ai-shimmer-icon.ai-shimmer-timeline {
+  animation-duration: 2.2s;
+  animation-timing-function: steps(30);
 }
 
 @keyframes compile-icon-shimmer {
@@ -1309,30 +1680,63 @@ svg.animate-spin {
     animation: none;
     opacity: 1;
   }
+
+  .ai-shimmer.ai-shimmer-timeline,
+  .ai-shimmer-icon.ai-shimmer-timeline {
+    animation: none;
+    background-image: none;
+    color: var(--muted-foreground);
+  }
+
+  .ai-shimmer-overlay {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ai-shimmer.ai-shimmer-timeline,
+  .ai-shimmer-icon.ai-shimmer-timeline {
+    animation: none;
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .ai-shimmer-overlay {
+    display: none;
+  }
 }
 
 /* --- CodeMirror merge (git diff) colors. The @codemirror/merge base theme injects
    rules scoped to the editor's theme classes (up to three classes) after this sheet,
    so each target class repeats four times to outrank them without !important.
    `a` = old side (deletions, red), `b` = new side (insertions, green). --- */
-.cm-changedLine.cm-changedLine.cm-changedLine.cm-changedLine { background-color: var(--diff-insert); }
+.cm-changedLine.cm-changedLine.cm-changedLine.cm-changedLine { background-color: var(--diff-insert-line); }
 .cm-changedText.cm-changedText.cm-changedText.cm-changedText { background-color: var(--diff-insert-strong); }
-.cm-merge-a .cm-changedLine.cm-changedLine.cm-changedLine.cm-changedLine { background-color: var(--diff-delete); }
+.cm-merge-a .cm-changedLine.cm-changedLine.cm-changedLine.cm-changedLine { background-color: var(--diff-delete-line); }
 .cm-merge-a .cm-changedText.cm-changedText.cm-changedText.cm-changedText { background-color: var(--diff-delete-strong); }
-.cm-deletedChunk.cm-deletedChunk.cm-deletedChunk.cm-deletedChunk { background-color: #ffd2d8; }
+.cm-deletedChunk.cm-deletedChunk.cm-deletedChunk.cm-deletedChunk { background-color: var(--diff-delete-line); }
 .cm-deletedChunk .cm-deletedText.cm-deletedText.cm-deletedText.cm-deletedText,
 .cm-deletedText.cm-deletedText.cm-deletedText.cm-deletedText { background-color: var(--diff-delete-strong); }
+.cm-changedLineGutter.cm-changedLineGutter.cm-changedLineGutter.cm-changedLineGutter { background: var(--diff-insert-strong); }
+.cm-merge-a .cm-changedLineGutter.cm-changedLineGutter.cm-changedLineGutter.cm-changedLineGutter,
+.cm-deletedLineGutter.cm-deletedLineGutter.cm-deletedLineGutter.cm-deletedLineGutter { background: var(--diff-delete-strong); background: repeating-linear-gradient(to bottom, var(--diff-delete-strong) 0 2px, var(--diff-delete-line) 2px 4px); }
+.cm-lineNumbers .cm-insertedNumber.cm-insertedNumber { background-color: var(--diff-insert-line); color: var(--diff-insert-text); }
+.cm-lineNumbers .cm-deletedNumber.cm-deletedNumber { background-color: var(--diff-delete-line); color: var(--diff-delete-text); }
 .cm-collapsedLines.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines {
-  background: #e5e7eb;
-  color: #374151;
+  box-sizing: border-box;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 1.5rem;
+  background: var(--diff-collapsed);
+  color: var(--muted-foreground);
 }
-.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines:hover { background: #d5d9df; }
-.dark .cm-deletedChunk.cm-deletedChunk.cm-deletedChunk.cm-deletedChunk { background-color: #3a161a; }
-.dark .cm-collapsedLines.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines {
-  background: #1f2937;
-  color: #9ca3af;
+.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines:hover {
+  background: var(--diff-collapsed-hover);
+  color: var(--foreground);
 }
-.dark .cm-collapsedLines.cm-collapsedLines.cm-collapsedLines.cm-collapsedLines:hover { background: #283445; }
 
 .code-tokens :is(.tok-keyword, .tok-modifier, .tok-controlKeyword, .tok-operatorKeyword) { color: var(--cm-keyword); }
 .code-tokens :is(.tok-string, .tok-string2, .tok-special, .tok-regexp, .tok-link) { color: var(--cm-string); }
@@ -1394,6 +1798,21 @@ svg.animate-spin {
 
 body[data-tour-active] [data-tour-hide] {
   display: none;
+}
+
+@keyframes level-bubble {
+  from {
+    opacity: 0;
+    transform: translateX(104%);
+  }
+  15%,
+  80% {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-4%);
+  }
 }
 
 @keyframes skeleton-shimmer {
@@ -1656,204 +2075,11 @@ body[data-tour-active] [data-tour-hide] {
   animation: oleafly-assistant-hover-blink 320ms linear 1;
 }
 
-@keyframes ai-tool-approval-border-shine {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.ai-tool-approval-chrome {
-  --ai-tool-approval-border-duration: 14s;
-  background: radial-gradient(
-    circle,
-    #1abc9c,
-    #a07cfe,
-    #fe8fb5,
-    #ffbe7b,
-    #16a34a,
-    #ffffff
-  );
-  background-position: 0% 50%;
-  background-size: 300% 300%;
-  will-change: background-position;
-  animation: ai-tool-approval-border-shine var(--ai-tool-approval-border-duration) linear infinite;
-}
-
-@container ai-composer (max-width: 46rem) {
-  .ai-composer-figure {
-    width: 1.75rem;
-    justify-content: center;
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  .ai-composer-figure-value {
-    display: none;
-  }
-}
-
-@container ai-composer (max-width: 43rem) {
-  .ai-composer-plan,
-  .ai-composer-web {
-    width: 1.75rem;
-    justify-content: center;
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  .ai-composer-plan-value,
-  .ai-composer-web-value,
-  .ai-composer-approval-value {
-    display: none;
-  }
-
-  .ai-composer-approval .ai-composer-approval-trigger {
-    gap: 0.25rem;
-    padding-left: 0.5rem;
-    padding-right: 0.375rem;
-  }
-}
-
-@container ai-composer (max-width: 38rem) {
-  .ai-composer-persona .ai-composer-persona-trigger {
-    width: 2.5rem;
-    min-width: 2.5rem;
-    max-width: 2.5rem;
-    justify-content: center;
-    gap: 0.25rem;
-    padding-inline: 0.375rem;
-  }
-
-  .ai-composer-persona-value {
-    display: none;
-  }
-}
-
-@container ai-composer (max-width: 34rem) {
-  .ai-composer-prompts .ai-composer-prompts-trigger {
-    width: 2.5rem;
-    min-width: 2.5rem;
-    max-width: 2.5rem;
-    justify-content: center;
-    gap: 0.25rem;
-    padding-inline: 0.375rem;
-  }
-
-  .ai-composer-prompts-icon {
-    display: block;
-  }
-
-  .ai-composer-prompts-value {
-    display: none;
-  }
-}
-
-@container ai-composer (max-width: 28rem) {
-  .ai-composer-model .ai-model-selector-trigger {
-    width: 2.5rem;
-    min-width: 2.5rem;
-    max-width: 2.5rem;
-    justify-content: center;
-    gap: 0.125rem;
-    padding-inline: 0.25rem;
-  }
-
-  .ai-composer-model .ai-model-selector-value {
-    display: none;
-  }
-
-  .ai-composer-effort-value {
-    display: none;
-  }
-}
-
-@container ai-composer (max-width: 24rem) {
-  .ai-composer-controls-left,
-  .ai-composer-controls-right {
-    gap: 0.125rem;
-  }
-
-  .ai-composer-attach,
-  .ai-composer-plan,
-  .ai-composer-figure,
-  .ai-composer-mic,
-  .ai-composer-web,
-  .ai-composer-effort .ai-composer-effort-trigger,
-  .ai-composer-usage {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .ai-composer-approval .ai-composer-approval-trigger {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    max-width: 2.75rem;
-    height: 1.5rem;
-    gap: 0.125rem;
-    padding-left: 0.375rem;
-    padding-right: 0.125rem;
-  }
-
-  .ai-composer-prompts .ai-composer-prompts-trigger {
-    width: 1.5rem;
-    min-width: 1.5rem;
-    max-width: 1.5rem;
-    height: 1.5rem;
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  .ai-composer-prompts-chevron {
-    display: none;
-  }
-
-  .ai-composer-persona .ai-composer-persona-trigger {
-    width: 2rem;
-    min-width: 2rem;
-    max-width: 2rem;
-    height: 1.5rem;
-    gap: 0.125rem;
-    padding-inline: 0.125rem;
-  }
-
-  .ai-composer-model {
-    min-width: 2.25rem;
-  }
-
-  .ai-composer-model .ai-model-selector-trigger {
-    width: 2.25rem;
-    min-width: 2.25rem;
-    max-width: 2.25rem;
-    height: 1.5rem;
-    gap: 0.125rem;
-    padding-inline: 0.125rem;
-  }
-
-  .ai-composer-submit {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .oleafly-assistant-mascot-blink,
   .oleafly-assistant-mascot:hover .oleafly-assistant-mascot-blink {
     animation: none;
     opacity: 0;
-  }
-
-  .ai-tool-approval-chrome {
-    animation: none;
-    background-position: 50% 50%;
-    will-change: auto;
   }
 }
 
@@ -1866,6 +2092,58 @@ body[data-tour-active] [data-tour-hide] {
 .home-grid-fade {
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, #000 30%, transparent 100%);
   mask-image: radial-gradient(ellipse 85% 75% at 50% 0%, #000 30%, transparent 100%);
+}
+
+.sideways-fade {
+  scroll-padding-inline: 1.5rem;
+}
+
+.sideways-fade[data-overflow-start] {
+  --fade-start: 1.5rem;
+}
+
+.sideways-fade[data-overflow-end] {
+  --fade-end: 1.5rem;
+}
+
+.sideways-fade:is([data-overflow-start], [data-overflow-end]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+}
+
+.vertical-fade[data-overflow-top] {
+  --fade-top: 1.5rem;
+}
+
+.vertical-fade[data-overflow-bottom] {
+  --fade-bottom: 1.5rem;
+}
+
+.vertical-fade:is([data-overflow-top], [data-overflow-bottom]) {
+  mask:
+    linear-gradient(
+      to bottom,
+      #0000,
+      #0000001a calc(var(--fade-top, 0px) / 6),
+      #0000004d calc(var(--fade-top, 0px) / 3),
+      #00000094 calc(var(--fade-top, 0px) / 2),
+      #000000d1 calc(var(--fade-top, 0px) * 2 / 3),
+      #000000f5 calc(var(--fade-top, 0px) * 5 / 6),
+      #000 var(--fade-top, 0px),
+      #000 calc(100% - var(--fade-bottom, 0px)),
+      #000000f5 calc(100% - var(--fade-bottom, 0px) * 5 / 6),
+      #000000d1 calc(100% - var(--fade-bottom, 0px) * 2 / 3),
+      #00000094 calc(100% - var(--fade-bottom, 0px) / 2),
+      #0000004d calc(100% - var(--fade-bottom, 0px) / 3),
+      #0000001a calc(100% - var(--fade-bottom, 0px) / 6),
+      #0000
+    ) 0 0 / calc(100% - 8px) 100% no-repeat,
+    linear-gradient(#000, #000) 100% 0 / 8px 100% no-repeat;
 }
 
 .no-scrollbar {
@@ -1946,7 +2224,7 @@ body[data-tour-active] [data-tour-hide] {
   cursor: text;
 }
 .wysiwyg-content .ProseMirror [data-type="math-inline"]:hover .math-rendered {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  background: color-mix(in srgb, transparent 92%, var(--primary));
 }
 .wysiwyg-content .ProseMirror [data-type="math-display"] {
   display: flex;
@@ -2026,7 +2304,7 @@ body[data-tour-active] [data-tour-hide] {
 .wysiwyg-content .ProseMirror [data-type="math-display"].ProseMirror-selectednode,
 .wysiwyg-content .ProseMirror [data-type="footnote"].ProseMirror-selectednode,
 .wysiwyg-content .ProseMirror [data-type="figure"].ProseMirror-selectednode {
-  background: color-mix(in srgb, var(--ring) 12%, transparent);
+  background: color-mix(in srgb, transparent 88%, var(--ring));
   border-radius: 0.25rem;
 }
 .wysiwyg-content .ProseMirror [data-type="footnote"] {
@@ -2183,7 +2461,7 @@ body[data-tour-active] [data-tour-hide] {
   white-space: nowrap;
 }
 .wysiwyg-content .ProseMirror [data-type="image"].ProseMirror-selectednode .figure-placeholder {
-  background: color-mix(in srgb, var(--ring) 12%, transparent);
+  background: color-mix(in srgb, transparent 88%, var(--ring));
 }
 .wysiwyg-content .ProseMirror .figure-controls,
 .wysiwyg-content .ProseMirror .table-float-controls {
@@ -2232,7 +2510,7 @@ body[data-tour-active] [data-tour-hide] {
 .wysiwyg-content .ProseMirror .math-input:focus-visible,
 .wysiwyg-content .ProseMirror .footnote-input:focus-visible,
 .wysiwyg-content .ProseMirror .theorem-title-input:focus-visible {
-  background: color-mix(in srgb, var(--ring) 10%, transparent);
+  background: color-mix(in srgb, transparent 90%, var(--ring));
 }
 .wysiwyg-content .ProseMirror [data-type="figure-caption"],
 .wysiwyg-content .ProseMirror [data-type="table-caption"] {
@@ -2281,7 +2559,7 @@ body[data-tour-active] [data-tour-hide] {
   margin: 0;
 }
 .wysiwyg-content .ProseMirror .selectedCell {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: color-mix(in srgb, transparent 88%, var(--primary));
 }
 .wysiwyg-content .ProseMirror span[data-color-box] {
   border-radius: 0.15em;

@@ -55,6 +55,14 @@ pub(super) fn task_file_preview(
         .flatten();
     let base_is_current = project_sha256.as_deref() == change.before_sha256.as_deref();
     let merges_with_shared = super::apply::merges_with_shared(document, &isolation, &change);
+    let units = match (change.kind, before.text.as_deref(), after.text.as_deref()) {
+        (super::model::TaskFileChangeKind::Modified, Some(base), Some(proposal)) => {
+            let current = current_text(project_root, &relative);
+            oleafly_core::changes::review_units(path, base, proposal, current.as_deref()).units
+        }
+        _ => Vec::new(),
+    };
+    let (added, removed) = line_counts(&before, &after).unzip();
     Ok(TaskFilePreview {
         path: path.to_string(),
         change: change.kind,
@@ -63,7 +71,27 @@ pub(super) fn task_file_preview(
         project_sha256,
         base_is_current,
         merges_with_shared,
+        units,
+        added,
+        removed,
     })
+}
+
+fn side_text(content: &TaskPreviewContent) -> Option<&str> {
+    if !content.exists {
+        return Some("");
+    }
+    if content.truncated || content.binary {
+        return None;
+    }
+    content.text.as_deref()
+}
+
+fn line_counts(before: &TaskPreviewContent, after: &TaskPreviewContent) -> Option<(u32, u32)> {
+    crate::agent_turns::lines::line_counts(
+        side_text(before)?.as_bytes(),
+        side_text(after)?.as_bytes(),
+    )
 }
 
 pub(crate) fn artifact_preview(
@@ -258,6 +286,35 @@ fn read_existing(root: &PreviewRoot, path: &Path) -> Result<TaskPreviewContent, 
     })
 }
 
+pub(super) fn read_verified(
+    root: &Path,
+    relative: &Path,
+    expected: &str,
+    limit: u64,
+) -> Result<Vec<u8>, String> {
+    let root = PreviewRoot::open(root)?;
+    let mut file = root
+        .open_file(relative)?
+        .ok_or_else(|| "The saved task file is missing.".to_string())?;
+    let mut bytes = Vec::new();
+    file.by_ref()
+        .take(limit.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("could not read the saved task file: {error}"))?;
+    if bytes.len() as u64 > limit {
+        return Err("The saved task file is too large to review on the PDF.".into());
+    }
+    if format!("{:x}", Sha256::digest(&bytes)) != expected {
+        return Err("The saved preview changed after the task finished.".into());
+    }
+    Ok(bytes)
+}
+
+fn current_text(project_root: Option<&Path>, relative: &Path) -> Option<String> {
+    let root = PreviewRoot::open(project_root?).ok()?;
+    read_existing(&root, relative).ok()?.text
+}
+
 struct PreviewRoot {
     directory: Dir,
 }
@@ -434,6 +491,7 @@ mod tests {
         let preview = file_preview(&store, &task.id, "main.tex").unwrap();
         assert_eq!(preview.before.text.as_deref(), Some("before"));
         assert_eq!(preview.after.text.as_deref(), Some("after"));
+        assert_eq!((preview.added, preview.removed), (Some(1), Some(1)));
         assert_eq!(
             artifact_preview(&store, &task.id, "main.tex")
                 .unwrap()
@@ -447,6 +505,35 @@ mod tests {
         assert!(file_preview(&store, &task.id, "main.tex")
             .unwrap_err()
             .contains("changed after"));
+    }
+
+    fn side(text: Option<&str>, binary: bool) -> TaskPreviewContent {
+        TaskPreviewContent {
+            exists: text.is_some() || binary,
+            text: text.map(str::to_owned),
+            base64: None,
+            media_type: None,
+            binary,
+            truncated: false,
+            size: None,
+            sha256: None,
+        }
+    }
+
+    #[test]
+    fn line_counts_treat_a_missing_side_as_empty_and_skip_binary_files() {
+        assert_eq!(
+            line_counts(&side(None, false), &side(Some("one\ntwo\n"), false)),
+            Some((2, 0))
+        );
+        assert_eq!(
+            line_counts(&side(Some("one\n"), false), &side(None, false)),
+            Some((0, 1))
+        );
+        assert_eq!(
+            line_counts(&side(None, true), &side(Some("one\n"), false)),
+            None
+        );
     }
 
     #[test]

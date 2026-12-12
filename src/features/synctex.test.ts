@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   sendPreviewForward: vi.fn(async () => {}),
   logError: vi.fn(),
   isCompileCheckpointCurrent: vi.fn(() => true),
+  compileIsBusy: vi.fn(() => false),
   compiledSnapshot: null as null | {
     projectId: string;
     filesystemEpoch: number;
@@ -72,7 +73,7 @@ vi.mock("@/components/editor/cm/controller", () => ({
 }));
 vi.mock("@/features/typst-sync", () => ({
   typstForward: mocks.typstForward,
-  typstInverse: mocks.typstInverse,
+  typstInverseHeld: (target: unknown) => mocks.typstInverse(target),
   watchTypstSyncProject: mocks.watchTypstSyncProject,
 }));
 vi.mock("@/components/pdf/pdfController", () => ({ gotoRect: mocks.gotoRect, pdfPageText: mocks.pdfPageText }));
@@ -88,8 +89,12 @@ vi.mock("@/store/project-index", () => ({
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.openProjectLocation }));
-vi.mock("@/lib/preview-forward", () => ({ sendPreviewForward: mocks.sendPreviewForward }));
+vi.mock("@/lib/preview-forward", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/preview-forward")>()),
+  sendPreviewForward: mocks.sendPreviewForward,
+}));
 vi.mock("@/store/compile", () => ({
+  compileIsBusy: mocks.compileIsBusy,
   isCompileCheckpointCurrent: mocks.isCompileCheckpointCurrent,
   useCompileStore: {
     getState: () => ({
@@ -101,15 +106,15 @@ vi.mock("@/store/compile", () => ({
 
 import { useSettingsStore } from "@/store/settings";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
+import { FORWARD_HOLD_MS, holdForwardJumps } from "@/lib/preview-forward";
 import {
   canUseSyncTexForCheckpoint,
   forwardFromCursor,
   goToSyncTex,
   inverseFromClick,
   openFileAndGotoLine,
-  showForwardTarget,
-  sourceTexts,
 } from "./synctex";
+import { showForwardTarget, sourceTexts } from "./synctex-forward";
 
 beforeEach(() => {
   globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => {
@@ -144,6 +149,7 @@ beforeEach(() => {
   mocks.state.engine.source_extensions = ["tex"];
   mocks.synctexMapLine.mockReset().mockResolvedValue(null);
   mocks.isCompileCheckpointCurrent.mockReset().mockReturnValue(true);
+  mocks.compileIsBusy.mockReset().mockReturnValue(false);
   mocks.compiledSnapshot = null;
   mocks.index.texts = {};
   mocks.state.projectId = "proj";
@@ -786,6 +792,113 @@ describe("forward SyncTeX from the editor", () => {
     await forwardFromCursor();
 
     expect(mocks.gotoRect).not.toHaveBeenCalled();
+  });
+
+  describe("pressed while a compile runs or as one overtakes it", () => {
+    const original = mocks.compileCheckpoint;
+    const rebuilt = { ...original, requestGeneration: 1, outputRevision: 2, outputId: "pdf-v1:2:1111111111111111", completedAt: 2 };
+
+    afterEach(() => {
+      mocks.compileCheckpoint = original;
+      vi.useRealTimers();
+    });
+
+    it("waits for the running compile and jumps on the PDF it makes", async () => {
+      mocks.compileIsBusy.mockReturnValue(true);
+      mocks.synctexForward.mockResolvedValue(rect);
+
+      const done = forwardFromCursor();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      expect(mocks.synctexForward).not.toHaveBeenCalled();
+      mocks.compileCheckpoint = rebuilt;
+      mocks.compileIsBusy.mockReturnValue(false);
+      await done;
+
+      expect(mocks.synctexForward).toHaveBeenCalledTimes(1);
+      expect(mocks.gotoRect).toHaveBeenCalledWith(rect);
+    });
+
+    it("tries again on the new PDF when a compile finishes while it looks up the line", async () => {
+      usePreviewDetachedStore.setState({ projectId: "proj" });
+      mocks.synctexForward.mockImplementationOnce(async () => {
+        mocks.compileCheckpoint = rebuilt;
+        return rect;
+      });
+      mocks.synctexForward.mockResolvedValue(rect);
+
+      await forwardFromCursor();
+
+      expect(mocks.synctexForward).toHaveBeenCalledTimes(2);
+      expect(mocks.sendPreviewForward).toHaveBeenCalledTimes(1);
+      expect(mocks.sendPreviewForward).toHaveBeenCalledWith(expect.objectContaining({ checkpoint: rebuilt, hit: rect }));
+    });
+
+    it("waits for a compile that starts while it looks up the line, as Cmd+Enter then Cmd+Shift+J does", async () => {
+      mocks.synctexForward.mockImplementationOnce(async () => {
+        mocks.compileIsBusy.mockReturnValue(true);
+        setTimeout(() => {
+          mocks.compileCheckpoint = rebuilt;
+          mocks.compileIsBusy.mockReturnValue(false);
+        }, 120);
+        return rect;
+      });
+      mocks.synctexForward.mockResolvedValue({ ...rect, y: 40 });
+
+      await forwardFromCursor();
+
+      expect(mocks.synctexForward).toHaveBeenCalledTimes(2);
+      expect(mocks.gotoRect).toHaveBeenCalledTimes(1);
+      expect(mocks.gotoRect).toHaveBeenCalledWith({ ...rect, y: 40 });
+    });
+
+    it("maps the cursor again after a compile overtakes a stale lookup", async () => {
+      mocks.isCompileCheckpointCurrent.mockReturnValue(false);
+      mocks.compiledSnapshot = { projectId: "proj", filesystemEpoch: 1, texts: { "main.tex": "beta\ngamma" } };
+      mocks.synctexMapLine.mockImplementationOnce(async () => {
+        mocks.compileCheckpoint = rebuilt;
+        mocks.isCompileCheckpointCurrent.mockReturnValue(true);
+        return 1;
+      });
+      mocks.getCurrentLine.mockReturnValue(2);
+      mocks.synctexForward.mockResolvedValue(rect);
+
+      await forwardFromCursor();
+
+      expect(mocks.synctexForward).toHaveBeenCalledTimes(1);
+      expect(mocks.synctexForward).toHaveBeenCalledWith("proj", "main.tex", "main.tex", 2);
+      expect(mocks.gotoRect).toHaveBeenCalledWith(rect);
+    });
+
+    it("stops waiting after the hold and jumps on the PDF it has", async () => {
+      vi.useFakeTimers();
+      mocks.compileIsBusy.mockReturnValue(true);
+      mocks.synctexForward.mockResolvedValue(rect);
+
+      const done = forwardFromCursor();
+      await vi.advanceTimersByTimeAsync(FORWARD_HOLD_MS - 100);
+      expect(mocks.synctexForward).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(200);
+      await done;
+
+      expect(mocks.synctexForward).toHaveBeenCalledTimes(1);
+      expect(mocks.gotoRect).toHaveBeenCalledWith(rect);
+    });
+
+    it("hands the jump to the pane, which draws it once it shows that PDF", async () => {
+      const hold = vi.fn();
+      const stop = holdForwardJumps("proj", hold);
+      mocks.synctexForward.mockResolvedValue(rect);
+      try {
+        await forwardFromCursor();
+      } finally {
+        stop();
+      }
+
+      expect(hold).toHaveBeenCalledWith({ projectId: "proj", checkpoint: original, hit: rect, spot: null, typst: false });
+      expect(mocks.gotoRect).not.toHaveBeenCalled();
+      await forwardFromCursor();
+      expect(mocks.gotoRect).toHaveBeenCalledWith(rect);
+    });
   });
 
   describe("with the cursor on a word", () => {

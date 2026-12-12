@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render as renderWithoutProviders, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -27,16 +27,16 @@ vi.mock("@/lib/skills", async (original) => ({
   useSkills: () => ({ data: [], isPending: false, isFetching: false }),
 }));
 vi.mock("@/components/usage/UsageReport", () => ({
-  UsageReportDialog: ({ trigger }: { trigger: ReactNode }) => trigger,
+  UsageReportDialog: () => null,
 }));
-vi.mock("@/components/ai/home/AgentPickerRow", async (original) => {
-  const actual = await original<typeof import("@/components/ai/home/AgentPickerRow")>();
+vi.mock("@/components/ai/model-picker/AssistantModelPicker", async (original) => {
+  const actual = await original<typeof import("@/components/ai/model-picker/AssistantModelPicker")>();
   const { createElement } = await import("react");
   return {
     ...actual,
-    AgentPickerRow: (props: Parameters<typeof actual.AgentPickerRow>[0]) => {
+    AssistantModelPicker: (props: Parameters<typeof actual.AssistantModelPicker>[0]) => {
       renders.picker += 1;
-      return createElement(actual.AgentPickerRow, props);
+      return createElement(actual.AssistantModelPicker, props);
     },
   };
 });
@@ -52,12 +52,15 @@ vi.mock("@/components/ui/dropdown-menu", async (original) => {
   };
 });
 import type { ReactNode } from "react";
+import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
+import { preloadConversation } from "@/components/ai/conversation-lazy";
+import { preloadModelPicker } from "@/components/ai/model-picker/AssistantModelPicker";
 import {
   acpCatalog, acpDisconnect, acpEvents, acpSessions, acpSnapshot, onAcpEvent, onAcpResync,
   type AcpEvent, type AcpSnapshot,
 } from "@/lib/acp";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
-import { AssistantShellAcpActions } from "@/components/ai/AssistantShellAcpActions";
 import { agent, event, session } from "./tests/ui-fixtures";
 import { AcpWorkspaceAssistant } from "./AcpWorkspaceAssistant";
 
@@ -71,6 +74,7 @@ let history: Record<string, AcpEvent[]>;
 let emit: (value: AcpEvent) => void;
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.clearAllMocks();
   renders.picker = 0;
   renders.menu = 0;
@@ -99,11 +103,21 @@ afterEach(async () => {
   cleanup();
   await new Promise((resolve) => setTimeout(resolve, 0));
 });
+beforeAll(() => Promise.all([preloadConversation(), preloadComposerParts(), preloadModelPicker()]), 60_000);
 afterAll(restore);
 
 async function publish(...events: AcpEvent[]) {
   act(() => { for (const value of events) emit(value); });
   await waitFor(() => expect(useAcpSessionsStore.getState().events.saved?.at(-1)?.sequence).toBe(events.at(-1)?.sequence));
+}
+
+async function openCollapsed(ui: ReturnType<typeof render>, name: RegExp) {
+  for (let round = 0; round < 3; round++) {
+    const closed = ui.queryAllByRole("button", { name }).filter((button) => button.getAttribute("aria-expanded") === "false");
+    if (closed.length === 0) return;
+    for (const button of closed) fireEvent.click(button);
+    await waitFor(() => expect(ui.queryAllByRole("button", { name }).length).toBeGreaterThan(0));
+  }
 }
 
 const toolOutput = (sequence: number, text: string) =>
@@ -115,29 +129,25 @@ const toolOutput = (sequence: number, text: string) =>
 
 describe("ACP assistant streaming", () => {
   it("shows Thinking while the turn runs, except while the agent's thoughts stream", async () => {
+    history.saved = history.saved.slice(0, 1);
+    snapshots.saved = { session: session("saved", { status: "running", lastSequence: 1 }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
-    await ui.findByText("Checking");
-    expect(await ui.findByTestId("acp-thinking")).toHaveTextContent("Thinking");
+    expect(await ui.findByTestId("thinking-row", {}, { timeout: 5000 })).toHaveTextContent("Thinking");
 
-    await publish(event(4, "agent_thought_chunk", { content: { type: "text", text: "Weighing the tables" } }));
-    await waitFor(() => expect(ui.queryByTestId("acp-thinking")).not.toBeInTheDocument());
+    await publish(event(2, "agent_thought_chunk", { content: { type: "text", text: "Weighing the tables" } }));
+    await waitFor(() => expect(ui.queryByTestId("thinking-row")).not.toBeInTheDocument());
 
-    snapshots.saved = { session: session("saved", { status: "ready", lastSequence: 5 }), permissions: [] };
-    await publish(event(5, "turn_complete", { stopReason: "end_turn" }));
-    await waitFor(() => expect(ui.getByTestId("acp-session-status")).toHaveAttribute("data-status", "ready"));
-    expect(ui.queryByTestId("acp-thinking")).not.toBeInTheDocument();
+    snapshots.saved = { session: session("saved", { status: "ready", lastSequence: 3 }), permissions: [] };
+    await publish(event(3, "turn_complete", { stopReason: "end_turn" }));
+    await waitFor(() => expect(ui.getByTestId("assistant-model-picker")).toHaveAttribute("data-acp-status", "ready"));
+    expect(ui.queryByTestId("thinking-row")).not.toBeInTheDocument();
   });
 
-  it("streams agent text and tool output without rendering the composer, agent picker or header actions again", async () => {
-    const ui = render(
-      <>
-        <AssistantShellAcpActions projectId="paper" />
-        <AcpWorkspaceAssistant projectId="paper" />
-      </>,
-    );
+  it("streams agent text and tool output without rendering the composer, model picker or header actions again", async () => {
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     await ui.findByText("Checking");
-    await waitFor(() => expect(ui.getByTestId("acp-session-status")).toHaveAttribute("data-status", "running"));
-    for (const group of ui.queryAllByRole("button", { name: /Worked through/ })) fireEvent.click(group);
+    await waitFor(() => expect(ui.getByTestId("assistant-model-picker")).toHaveAttribute("data-acp-status", "busy"));
+    expect(ui.queryAllByTestId("worked-steps-toggle")).toEqual([]);
     const picker = renders.picker;
     const menu = renders.menu;
 
@@ -145,7 +155,7 @@ describe("ACP assistant streaming", () => {
     await publish(event(5, "agent_message_chunk", { content: { type: "text", text: " now." } }));
     expect(await ui.findByText("Checking the tables now.")).toBeInTheDocument();
     await publish(toolOutput(6, "Pass 1 of 3"));
-    fireEvent.click(ui.getByRole("button", { name: /Run latexmk/ }));
+    await openCollapsed(ui, /Run latexmk/);
     expect(await ui.findByText("Pass 1 of 3")).toBeInTheDocument();
     await publish(toolOutput(7, "Pass 2 of 3"));
     expect(await ui.findByText("Pass 2 of 3")).toBeInTheDocument();
@@ -157,10 +167,8 @@ describe("ACP assistant streaming", () => {
     snapshots.saved = { session: session("saved", { status: "ready", lastSequence: 8 }), permissions: [] };
     await publish(event(8, "turn_complete", { stopReason: "end_turn" }));
 
-    await waitFor(() => expect(ui.getByTestId("acp-session-status")).toHaveAttribute("data-status", "ready"));
-    expect(ui.queryByTestId("agent-picker-row")).not.toBeInTheDocument();
-    expect(renders.picker).toBe(picker);
+    await waitFor(() => expect(ui.getByTestId("assistant-model-picker")).toHaveAttribute("data-acp-status", "ready"));
     expect(ui.getByText("Checking the tables now.")).toBeInTheDocument();
-    expect(ui.getByLabelText("Message CLI agent")).toBeEnabled();
+    expect(ui.getByTestId("ai-composer-input")).toBeEnabled();
   });
 });

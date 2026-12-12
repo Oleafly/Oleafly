@@ -143,15 +143,6 @@ async function openMenu(trigger: HTMLElement): Promise<HTMLElement> {
   });
 }
 
-export async function chooseMenuItem(trigger: HTMLElement, item: string | RegExp) {
-  const { act, fireEvent, within } = await testingLibrary();
-  const menu = await openMenu(trigger);
-  const choice = within(menu).getByRole("menuitem", { name: item });
-  await act(async () => {
-    fireEvent.click(choice, { button: 0 });
-  });
-}
-
 export async function menuItemNames(trigger: HTMLElement): Promise<string[]> {
   const { fireEvent, waitFor, within } = await testingLibrary();
   const menu = await openMenu(trigger);
@@ -165,6 +156,35 @@ export async function menuItemNames(trigger: HTMLElement): Promise<string[]> {
     }
   });
   return names;
+}
+
+export async function pickInModelPicker(rail: string, option: string, fold?: string) {
+  const { act, fireEvent, screen, within } = await testingLibrary();
+  fireEvent.click(screen.getByTestId("assistant-model-picker"));
+  const popup = await screen.findByTestId("assistant-model-popup", {}, { timeout: 5000 });
+  fireEvent.click(within(popup).getByTestId(rail));
+  if (fold) fireEvent.click(await within(popup).findByTestId(fold));
+  const row = await within(popup).findByTestId(option, {}, { timeout: 5000 });
+  await act(async () => {
+    fireEvent.click(row);
+  });
+}
+
+export async function chooseHeaderAction(label: string | RegExp) {
+  const { act, fireEvent, screen } = await testingLibrary();
+  const inBar = screen.queryByRole("button", { name: label });
+  if (inBar) {
+    fireEvent.click(inBar);
+    return;
+  }
+  const more = screen.getByTestId("assistant-header-actions").querySelector<HTMLElement>("button[aria-haspopup='menu']");
+  if (!more) throw new Error("The header has no More menu.");
+  const menu = await openMenu(more);
+  const { within } = await testingLibrary();
+  const item = within(menu).getByRole("menuitem", { name: label });
+  await act(async () => {
+    fireEvent.click(item, { button: 0 });
+  });
 }
 
 export function deferred<T>() {

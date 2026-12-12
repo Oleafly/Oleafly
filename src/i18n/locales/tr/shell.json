@@ -337,6 +337,14 @@
       "keywords": "pdf önizleme göster gizle böl yalnızca düzenleyici",
       "label": "PDF önizlemesini aç/kapat"
     },
+    "detachPreview": {
+      "keywords": "pdf önizleme ayır yeni pencere açılır ikinci ekran pdf preview separate new window pop out second screen",
+      "label": "PDF'yi yeni bir pencerede aç"
+    },
+    "dockPreview": {
+      "keywords": "pdf önizleme yerleştir geri bağla pencere pdf preview dock back attach window",
+      "label": "PDF'yi geri yerleştir"
+    },
     "swapEditorPreview": {
       "keywords": "değiştir düzenleyici önizleme pdf taraf panel sıra düzen",
       "label": "Düzenleyici ile önizlemenin yerini değiştir"
@@ -425,6 +433,18 @@
     "saveSnippet": {
       "keywords": "parçacık şablon kaydet seçim yeniden kullan snippet template save selection",
       "label": "Seçimi parçacık olarak kaydet"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "taşı terminal alt altına asistan sohbet sütun yığın yerleştir move terminal under below assistant chat column stack dock",
+      "label": "Terminali asistanın altına taşı"
+    },
+    "showDiff": {
+      "label": "Farkı göster",
+      "keywords": "fark değişiklikler tur düzenlemeler ajan inceleme karşılaştır diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Dikteyi başlat",
+      "keywords": "dikte ses konuşma mikrofon yazıya dök dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -550,7 +570,8 @@
   },
   "devMenu": {
     "inspect": "İncele",
-    "refreshApp": "Uygulamayı Yenile"
+    "refreshApp": "Uygulamayı Yenile",
+    "queryDevtools": "devtools sorgula"
   },
   "dock": {
     "assistant": {
@@ -1086,7 +1107,7 @@
         "saveFailed": "PhiTeX anahtarı kaydedilemedi. Yeniden deneyin."
       },
       "pdfReview": {
-        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın İncele listesinde bir dosyadaki tek bir değişikliği de geri alabilir veya yineleyebilirsiniz. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
+        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
         "label": "PDF incelemesi"
       },
       "researchTasks": {
@@ -1259,7 +1280,7 @@
     "continueMerge": "Birleştirmeyi tamamla",
     "copyCommitId": "İşleme kimliğini kopyala",
     "create": "Oluştur",
-    "createBranch": "Dal oluştur…",
+    "createBranch": "Dal oluştur",
     "credentialRemoved": "Kayıtlı kimlik bilgisi bu Git uzak deposundan kaldırıldı.",
     "credentialWarning": "Eski Oleafly sürümleri bu Git uzak deposuna bir kimlik bilgisi kaydetmişti.",
     "discard": "Değişiklikleri at",
@@ -1345,7 +1366,14 @@
     "workingChangeCount_one": "{{count}} çalışma değişikliği",
     "workingChangeCount_other": "{{count}} çalışma değişikliği",
     "useCurrent": "Geçerli olanı kullan",
-    "useIncoming": "Geleni kullan"
+    "useIncoming": "Geleni kullan",
+    "openChanges": "Değişiklikleri aç",
+    "searchRefs": "Başvurularda ara",
+    "searchRefsLabel": "Başvurularda ara",
+    "currentBranchTag": "geçerli",
+    "worktreeBranchTag": "çalışma ağacı",
+    "noBranchMatch": "Eşleşen dal yok",
+    "finishMergeToSwitch": "Dal değiştirmeden önce birleştirmeyi tamamlayın."
   },
   "splash": {
     "initializing": "Oleafly başlatılıyor",

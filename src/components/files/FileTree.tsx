@@ -92,6 +92,7 @@ import { formatNumber } from "@/lib/intl";
 import { pickOpenPath } from "@/lib/native-file-dialog";
 import { carriesFilePaths, carriesFiles } from "@/lib/external-drop-guard";
 import { logError } from "@/lib/log";
+import { buildPathTree } from "./path-tree";
 import { carriesTreePath, TREE_DRAG_TYPE } from "@/lib/tree-drag";
 import { linkLanguageFor } from "@/lib/file-links";
 import { importDroppedItems, takeDroppedItems, type DroppedItem } from "@/features/dropped-files";
@@ -230,57 +231,6 @@ function dropExternal(
 }
 const EMPTY_EXTENSIONS: string[] = [];
 const GIT_REFRESH_AFTER_SAVE_MS = 300;
-
-function buildTree(
-  paths: {
-    path: string;
-    is_dir: boolean;
-    unreadable?: boolean;
-    read_only?: boolean;
-    partial?: boolean;
-  }[],
-): TreeNode[] {
-  const root: TreeNode = {
-    name: "",
-    path: "",
-    isDir: true,
-    unreadable: false,
-    readOnly: false,
-    partial: false,
-    children: [],
-  };
-  for (const { path, is_dir, unreadable, read_only, partial } of paths) {
-    const parts = path.split("/").filter(Boolean);
-    let node = root;
-    parts.forEach((part, i) => {
-      const isLast = i === parts.length - 1;
-      const childPath = parts.slice(0, i + 1).join("/");
-      let child = node.children.find((c) => c.name === part);
-      if (!child) {
-        child = {
-          name: part,
-          path: childPath,
-          isDir: isLast ? is_dir : true,
-          unreadable: isLast && unreadable === true,
-          readOnly: isLast && read_only === true,
-          partial: isLast && partial === true,
-          children: [],
-        };
-        node.children.push(child);
-      }
-      node = child;
-    });
-  }
-  const sortRec = (n: TreeNode) => {
-    n.children.sort((a, b) => {
-      if (a.isDir === b.isDir) return a.name.localeCompare(b.name);
-      return a.isDir ? -1 : 1;
-    });
-    n.children.forEach(sortRec);
-  };
-  sortRec(root);
-  return root.children;
-}
 
 function conflictBodyKey(
   op: "rename" | "create",
@@ -427,10 +377,18 @@ export function FileTree({
 
   const nodes = useMemo(
     () =>
-      buildTree(
-        tree.filter(
-          (entry) => !fileTreePathIsHidden(entry.path, hiddenFilePatterns),
-        ),
+      buildPathTree<(typeof tree)[number], TreeNode>(
+        tree.filter((entry) => !fileTreePathIsHidden(entry.path, hiddenFilePatterns)),
+        (entry) => entry.is_dir,
+        (name, path, isDir, entry) => ({
+          name,
+          path,
+          isDir,
+          unreadable: entry?.unreadable === true,
+          readOnly: entry?.read_only === true,
+          partial: entry?.partial === true,
+          children: [],
+        }),
       ),
     [hiddenFilePatterns, tree],
   );
@@ -1292,7 +1250,7 @@ export function NewEntryInput({
             ? t(($) => $.workspace.files.newEntry.folderPlaceholder)
             : t(($) => $.workspace.files.newEntry.filePlaceholder)
         }
-        className="h-7 w-full rounded-md border border-input bg-background px-2 py-0 text-sm"
+        className="h-7 w-full rounded-md border border-input bg-background dark:bg-field px-2 py-0 text-sm"
       />
     </div>
   );
@@ -1331,7 +1289,7 @@ export function RenameEntryInput({
           if (e.key === "Escape") cancelOnce();
         }}
         onClick={(e) => e.stopPropagation()}
-        className="h-7 w-full rounded-md border border-input bg-background px-2 py-0 text-sm"
+        className="h-7 w-full rounded-md border border-input bg-background dark:bg-field px-2 py-0 text-sm"
       />
     </div>
   );

@@ -10,9 +10,12 @@ function shownPanes(): HTMLElement[] {
   );
 }
 
+function firstLive(pane: HTMLElement, selector: string): HTMLElement | undefined {
+  return [...pane.querySelectorAll<HTMLElement>(selector)].find((element) => element.closest("[inert]") === null);
+}
+
 function focusInside(pane: HTMLElement): void {
-  const target =
-    pane.querySelector<HTMLElement>(PREFERRED_TARGET) ?? pane.querySelector<HTMLElement>(FOCUSABLE);
+  const target = firstLive(pane, PREFERRED_TARGET) ?? firstLive(pane, FOCUSABLE);
   if (target) {
     target.focus({ preventScroll: true });
     return;

@@ -196,10 +196,12 @@ export function Outline({
   }, [projectId]);
 
   const snapshot = currentSnapshot ?? retainedSnapshot;
+  const sourceFormat = useFilesStore((state) => state.engine.source_format);
+  const projectEngine = sourceFormat === "unknown" ? undefined : sourceFormat;
 
   const nodes = useMemo(
-    () => (snapshot ? buildProjectStructureNodes(snapshot) : []),
-    [snapshot],
+    () => (snapshot ? buildProjectStructureNodes(snapshot, projectEngine) : []),
+    [snapshot, projectEngine],
   );
   const nodeCount = useMemo(() => countNodes(nodes), [nodes]);
   const treeScrollRef = useScrollTopOnChange(filterEdits);

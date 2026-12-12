@@ -389,10 +389,6 @@
         "label": "Viziune",
         "title": "Acceptă imagini"
       }
-    },
-    "listChange": {
-      "none": "Nicio modificare",
-      "summary": "{{added}} adăugate, {{removed}} eliminate"
     }
   },
   "navigation": {
@@ -596,44 +592,16 @@
     "removed": "TinyTeX a fost eliminat."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Citește lucrarea",
-      "alphaxivSearch": "Caută lucrări",
-      "compile": "Compilează documentul",
-      "getLog": "Citește jurnalul de compilare",
-      "insertFigure": "Inserează o figură",
-      "listFiles": "Listează fișierele proiectului",
-      "literatureSearch": "Caută în literatură",
-      "previewFigure": "Previzualizează figura",
-      "projectLibrarySearch": "Caută în sursele proiectului",
-      "projectMap": "Cartografiază proiectul",
-      "readFile": "Citește fișierul",
-      "readLinkedFile": "Citește fișierul asociat",
-      "readPdfText": "Citește PDF-ul compilat",
-      "readResearchRootFile": "Citește fișierul asociat",
-      "runCommand": "Rulează comanda",
-      "searchProject": "Caută în proiect",
-      "sendMessage": "Actualizează sarcina delegată",
-      "spawnAgent": "Pornește o sarcină delegată",
-      "verifyCitation": "Verifică citarea",
-      "verifyPdfPages": "Verifică paginile PDF",
-      "waitAgent": "Așteaptă sarcina delegată"
-    },
     "skillsBudgetNotice": "Codex nu a putut lista toate abilitățile lui. Păstrează un buget de context de 2% pentru descrierile abilităților, așa că redu folderul de abilități sau cere o abilitate după nume.",
     "status": {
       "cancelled": "Oprit",
-      "declined": "Refuzat",
-      "done": "Gata",
-      "failed": "Eșuat",
-      "failedWithCode": "A eșuat cu codul de ieșire {{code}}",
-      "interrupted": "Întrerupt",
-      "running": "În curs",
       "timedOut": "Timp expirat"
     },
     "summary": {
       "citationUnverified": "Nu s-a găsit nicio înregistrare corespunzătoare",
       "citationVerified": "Verificat de serviciul de citări",
       "compileFailed": "Compilarea a eșuat",
+      "compileSkipped": "Compilare omisă",
       "compileSucceeded": "Compilat cu succes",
       "diagnostics_one": "{{count}} diagnostic",
       "diagnostics_few": "{{count}} diagnostice",

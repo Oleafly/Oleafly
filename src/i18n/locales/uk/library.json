@@ -18,7 +18,8 @@
     "aqua": "Аквамариновий",
     "cyan": "Блакитний",
     "mint": "М’ятний",
-    "spring": "Весняний"
+    "spring": "Весняний",
+    "custom": "Власний колір"
   },
   "home": {
     "searchLabel": "Пошук проєктів",
@@ -416,12 +417,12 @@
         }
       },
       "put": {
-        "menu": "Розмістити в Overleaf",
-        "title": "Розмістити в Overleaf",
+        "menu": "Завантажити в Overleaf",
+        "title": "Завантажити в Overleaf",
         "description": "Oleafly завантажує цей проєкт в Overleaf як новий проєкт, а потім синхронізує обидва проєкти, поки ви редагуєте наживо.",
         "name": "Назва в Overleaf",
         "account": "Обліковий запис Overleaf",
-        "submit": "Розмістити в Overleaf",
+        "submit": "Завантажити",
         "working": "Надсилання",
         "signedOut": "Спершу увійдіть в Overleaf у налаштуваннях.",
         "openSettings": "Відкрити налаштування",

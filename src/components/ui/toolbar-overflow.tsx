@@ -4,6 +4,7 @@ import {
   type FocusEvent,
   Fragment,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
   useCallback,
   useLayoutEffect,
@@ -15,7 +16,6 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -27,15 +27,20 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { MenuKeys } from "@/components/ui/kbd";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
+import type { ShortcutId } from "@/store/shortcuts";
+import { rootFontSize } from "@/components/ui/text-width";
 
 export interface ToolbarControl {
   id: string;
   width: number;
   tools?: number;
+  foldOrder?: number;
   render: () => ReactNode;
   renderMenu: () => ReactNode;
   active?: boolean;
   collapsed?: { width: number; tools?: number; render: () => ReactNode };
+  shortcut?: ShortcutId;
+  run?: () => void;
 }
 
 export interface ToolbarFitItem {
@@ -49,18 +54,67 @@ export interface ToolbarFit {
   readonly collapsed: boolean;
 }
 
+export interface ToolbarMetrics {
+  readonly gap: number;
+  readonly more: number;
+  readonly frame: number;
+}
+
 export const ICON_BUTTON_WIDTH = 28;
 export const DROPDOWN_TRIGGER_WIDTH = 42;
 export const DIVIDER_WIDTH = 9;
 export const MORE_BUTTON_WIDTH = 28;
 export const CONTROL_GAP = 2;
 
+const BAR_METRICS: ToolbarMetrics = { gap: CONTROL_GAP, more: MORE_BUTTON_WIDTH, frame: 0 };
+const TAIL_METRICS: ToolbarMetrics = { gap: CONTROL_GAP, more: 0, frame: MORE_BUTTON_WIDTH + CONTROL_GAP };
+
 const TOOLBAR_TRIGGER_CLASS =
   "flex h-7 w-auto shrink-0 items-center justify-center gap-0.5 rounded px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent";
+export const COMPACT_TOOLBAR_BUTTON = "size-5.5 rounded-sm text-foreground/90 [&_svg]:size-3.25";
 export const MENU_ICON = "size-4 text-muted-foreground";
 export const MENU_ACTIVE = "bg-primary/10 text-foreground";
 
 const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
+const MENU_WAITING = "cursor-not-allowed opacity-40";
+
+export function ToolbarDivider({ className }: Readonly<{ className?: string }> = {}): ReactElement {
+  return <span aria-hidden className={cn("mx-1 h-5 w-px shrink-0 bg-border", className)} />;
+}
+
+export function dividerControl(id: string): ToolbarControl {
+  return {
+    id,
+    width: DIVIDER_WIDTH,
+    render: () => <ToolbarDivider />,
+    renderMenu: () => null,
+  };
+}
+
+export function groupControl(id: string, controls: readonly ToolbarControl[], divided: boolean): ToolbarControl {
+  const widths = [...(divided ? [DIVIDER_WIDTH] : []), ...controls.map((control) => control.width)];
+  return {
+    id,
+    width: widths.reduce((sum, width) => sum + width, 0) + CONTROL_GAP * Math.max(0, widths.length - 1),
+    tools: controls.reduce((sum, control) => sum + (control.tools ?? 1), 0),
+    active: controls.some((control) => control.active),
+    render: () => (
+      <>
+        {divided && <ToolbarDivider />}
+        {controls.map((control) => (
+          <Fragment key={control.id}>{control.render()}</Fragment>
+        ))}
+      </>
+    ),
+    renderMenu: () => (
+      <Fragment key={id}>
+        {controls.map((control) => (
+          <Fragment key={control.id}>{control.renderMenu()}</Fragment>
+        ))}
+      </Fragment>
+    ),
+  };
+}
 
 export function useAvailableWidth() {
   const observerRef = useRef<ResizeObserver | null>(null);
@@ -101,7 +155,7 @@ function keepsShown(items: readonly ToolbarFitItem[], wide: ToolbarFit, narrow: 
   return !wide.collapsed || narrow.collapsed || !items.slice(0, narrow.visible).some((item) => item.collapsed);
 }
 
-function fitSteps(items: readonly ToolbarFitItem[]): ToolbarFit[] {
+function fitSteps(items: readonly ToolbarFitItem[], metrics: ToolbarMetrics): ToolbarFit[] {
   const steps: ToolbarFit[] = [];
   let folds = false;
   for (let visible = 0; visible <= items.length; visible++) {
@@ -113,7 +167,7 @@ function fitSteps(items: readonly ToolbarFitItem[]): ToolbarFit[] {
     (left, right) =>
       fitTools(items, right) - fitTools(items, left) || Number(left.collapsed) - Number(right.collapsed) || right.visible - left.visible,
   );
-  const widths = steps.map((step) => fitWidth(items, step));
+  const widths = steps.map((step) => fitWidth(items, step, metrics));
   const nested = steps.filter((step) => step.visible === 0);
   for (const width of [...widths].sort((left, right) => left - right)) {
     const best = steps[widths.findIndex((used) => used <= width)];
@@ -123,35 +177,46 @@ function fitSteps(items: readonly ToolbarFitItem[]): ToolbarFit[] {
   return nested.reverse();
 }
 
-export function fitWidth(items: readonly ToolbarFitItem[], step: ToolbarFit): number {
-  let used = 0;
-  for (let index = 0; index < step.visible; index++) used += shownForm(items[index], step).width + (index > 0 ? CONTROL_GAP : 0);
-  if (step.visible < items.length) used += (step.visible > 0 ? CONTROL_GAP : 0) + MORE_BUTTON_WIDTH;
+export function fitWidth(items: readonly ToolbarFitItem[], step: ToolbarFit, metrics: ToolbarMetrics = BAR_METRICS): number {
+  let used = metrics.frame;
+  for (let index = 0; index < step.visible; index++) used += shownForm(items[index], step).width + (index > 0 ? metrics.gap : 0);
+  if (step.visible < items.length) used += (step.visible > 0 ? metrics.gap : 0) + metrics.more;
   return used;
 }
 
-function fitIndex(items: readonly ToolbarFitItem[], steps: readonly ToolbarFit[], availableWidth: number): number {
-  const index = steps.findIndex((step) => fitWidth(items, step) <= availableWidth);
+function fitIndex(
+  items: readonly ToolbarFitItem[],
+  steps: readonly ToolbarFit[],
+  availableWidth: number,
+  metrics: ToolbarMetrics,
+): number {
+  const index = steps.findIndex((step) => fitWidth(items, step, metrics) <= availableWidth);
   return index === -1 ? steps.length - 1 : index;
 }
 
-export function fitToolbar(items: readonly ToolbarFitItem[], availableWidth: number): ToolbarFit {
-  const steps = fitSteps(items);
-  return steps[fitIndex(items, steps, availableWidth)];
+export function fitToolbar(
+  items: readonly ToolbarFitItem[],
+  availableWidth: number,
+  metrics: ToolbarMetrics = BAR_METRICS,
+): ToolbarFit {
+  const steps = fitSteps(items, metrics);
+  return steps[fitIndex(items, steps, availableWidth, metrics)];
 }
 
 export function fitCount(controls: readonly ToolbarFitItem[], availableWidth: number): number {
   return fitToolbar(controls, availableWidth).visible;
 }
 
-function rootFontSize(): number {
-  if (typeof document === "undefined") return 16;
-  return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+function keptOrder(controls: readonly ToolbarControl[]): ToolbarControl[] {
+  const rank = (control: ToolbarControl) => control.foldOrder ?? Number.POSITIVE_INFINITY;
+  return [...controls].sort((left, right) => rank(right) - rank(left) || controls.indexOf(left) - controls.indexOf(right));
 }
 
-function scaledWidth(width: number): number {
-  return (width * 16) / rootFontSize();
+export function toolbarUnits(pixels: number): number {
+  return (pixels * 16) / rootFontSize();
 }
+
+const NO_TRIM = { signature: "", count: 0 };
 
 function fitKey(items: readonly ToolbarFitItem[]): string {
   return items
@@ -162,15 +227,25 @@ function fitKey(items: readonly ToolbarFitItem[]): string {
     .join(" ");
 }
 
-export function useFittedCount(controls: readonly ToolbarControl[], showAllUntilMeasured = false) {
+function metricsKey(metrics: ToolbarMetrics): string {
+  return `${metrics.gap}/${metrics.more}/${metrics.frame}`;
+}
+
+export function useFittedCount(
+  controls: readonly ToolbarControl[],
+  showAllUntilMeasured = false,
+  metrics: ToolbarMetrics = BAR_METRICS,
+) {
   const [availableWidth, setAvailableWidth] = useState(Number.POSITIVE_INFINITY);
+  const [trim, setTrim] = useState(NO_TRIM);
   const observerRef = useRef<ResizeObserver | null>(null);
   const elementRef = useRef<HTMLDivElement | null>(null);
-  const key = fitKey(controls);
+  const chrome = metricsKey(metrics);
+  const key = `${chrome} ${fitKey(controls)}`;
   const ladder = useRef<{ key: string; steps: ToolbarFit[] } | null>(null);
-  if (ladder.current?.key !== key) ladder.current = { key, steps: fitSteps(controls) };
+  if (ladder.current?.key !== key) ladder.current = { key, steps: fitSteps(controls, metrics) };
   const steps = ladder.current.steps;
-  const fitted = useRef({ controls, steps, availableWidth, trimmed: 0 });
+  const fitted = useRef({ controls, steps, metrics, availableWidth, trimmed: 0 });
   const ref = useCallback((element: HTMLDivElement | null) => {
     observerRef.current?.disconnect();
     observerRef.current = null;
@@ -182,10 +257,12 @@ export function useFittedCount(controls: readonly ToolbarControl[], showAllUntil
       const unchanged =
         current.trimmed === 0 &&
         Number.isFinite(current.availableWidth) &&
-        fitIndex(current.controls, current.steps, scaledWidth(width)) ===
-          fitIndex(current.controls, current.steps, scaledWidth(current.availableWidth)) &&
+        fitIndex(current.controls, current.steps, toolbarUnits(width), current.metrics) ===
+          fitIndex(current.controls, current.steps, toolbarUnits(current.availableWidth), current.metrics) &&
         element.scrollWidth <= width + 1;
-      if (!unchanged) setAvailableWidth(width);
+      if (unchanged) return;
+      setAvailableWidth(width);
+      setTrim(NO_TRIM);
     };
     recompute();
     if (typeof ResizeObserver === "undefined") return;
@@ -193,23 +270,40 @@ export function useFittedCount(controls: readonly ToolbarControl[], showAllUntil
     observer.observe(element);
     observerRef.current = observer;
   }, [showAllUntilMeasured]);
-  const signature = `${availableWidth}|${controls.map((control) => control.id).join(" ")}`;
-  const [trim, setTrim] = useState({ signature, count: 0 });
+  const signature = `${availableWidth}|${chrome}|${controls.map((control) => control.id).join(" ")}`;
   const trimmed = trim.signature === signature ? trim.count : 0;
-  const index = Math.min(steps.length - 1, fitIndex(controls, steps, scaledWidth(availableWidth)) + trimmed);
+  const index = Math.min(steps.length - 1, fitIndex(controls, steps, toolbarUnits(availableWidth), metrics) + trimmed);
   const { visible, collapsed } = steps[index];
-  fitted.current = { controls, steps, availableWidth, trimmed };
+  fitted.current = { controls, steps, metrics, availableWidth, trimmed };
 
   useLayoutEffect(() => {
     const element = elementRef.current;
     if (!element || index === steps.length - 1) return;
     if (showAllUntilMeasured && element.clientWidth === 0) return;
+    if (element.checkVisibility?.() === false) return;
     if (element.scrollWidth > element.clientWidth + 1) {
       setTrim({ signature, count: trimmed + 1 });
     }
   });
 
   return { containerRef: ref, visibleCount: visible, collapsed };
+}
+
+interface ToolbarFitOptions {
+  readonly metrics?: ToolbarMetrics;
+  readonly showAllUntilMeasured?: boolean;
+}
+
+export function useToolbarFit(controls: readonly ToolbarControl[], { metrics, showAllUntilMeasured }: ToolbarFitOptions = {}) {
+  const kept = keptOrder(controls);
+  const { containerRef, visibleCount, collapsed } = useFittedCount(kept, showAllUntilMeasured, metrics);
+  const folds = (control: ToolbarControl) => kept.indexOf(control) >= visibleCount;
+  return {
+    containerRef,
+    shown: controls.filter((control) => !folds(control)),
+    hidden: controls.filter(folds),
+    collapsed,
+  };
 }
 
 type ContentFocus = (content: HTMLElement) => void;
@@ -228,7 +322,9 @@ export function ToolbarMenuButton({
   icon,
   active,
   chevron = true,
+  compact = false,
   align = "start",
+  side = "bottom",
   open,
   onOpenChange,
   onCloseAutoFocus,
@@ -243,7 +339,9 @@ export function ToolbarMenuButton({
   badge?: ReactNode;
   active?: boolean;
   chevron?: boolean;
+  compact?: boolean;
   align?: "start" | "end";
+  side?: "top" | "bottom";
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
@@ -274,7 +372,7 @@ export function ToolbarMenuButton({
   };
   return (
     <DropdownMenu open={shown} onOpenChange={change} modal={false}>
-      <Tooltip label={label} side="bottom" className={cn("shrink-0", className)}>
+      <Tooltip label={label} side={side} className={cn("shrink-0", className)}>
         <DropdownMenuTrigger asChild>
           <button
             ref={trigger}
@@ -283,7 +381,13 @@ export function ToolbarMenuButton({
             onClick={(event) => {
               if (event.detail === 0) change(!shown);
             }}
-            className={cn(TOOLBAR_TRIGGER_CLASS, !chevron && "w-7 px-0", active && MENU_ACTIVE, badge !== undefined && "relative")}
+            className={cn(
+              TOOLBAR_TRIGGER_CLASS,
+              !chevron && "w-7 px-0",
+              compact && COMPACT_TOOLBAR_BUTTON,
+              active && MENU_ACTIVE,
+              badge !== undefined && "relative",
+            )}
           >
             {icon}
             {chevron && <ChevronDown aria-hidden className="size-3" />}
@@ -293,6 +397,7 @@ export function ToolbarMenuButton({
       </Tooltip>
       <DropdownMenuContent
         align={align}
+        side={side}
         onCloseAutoFocus={closeFocus}
         onEscapeKeyDown={dismiss}
         onInteractOutside={dismiss}
@@ -305,6 +410,71 @@ export function ToolbarMenuButton({
   );
 }
 
+export function ToolbarMore({
+  label,
+  hidden,
+  separated,
+  compact,
+  side,
+  badge,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+  className,
+  tail,
+}: Readonly<{
+  label: string;
+  hidden: readonly ToolbarControl[];
+  tail?: ReactNode;
+  separated?: boolean;
+  compact?: boolean;
+  side?: "top" | "bottom";
+  badge?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+  className?: string;
+}>) {
+  return (
+    <ToolbarMenuButton
+      label={label}
+      icon={<MoreHorizontal aria-hidden className="size-4" />}
+      chevron={false}
+      compact={compact}
+      align="end"
+      side={side}
+      active={hidden.some((control) => control.active)}
+      badge={badge}
+      open={open}
+      onOpenChange={onOpenChange}
+      onCloseAutoFocus={onCloseAutoFocus}
+      className={className}
+      contentClassName="min-w-56"
+    >
+      {hidden.map((control, index) => (
+        <Fragment key={control.id}>
+          {index > 0 && separated && <DropdownMenuSeparator />}
+          {control.renderMenu()}
+        </Fragment>
+      ))}
+      {tail && hidden.length > 0 ? <DropdownMenuSeparator /> : null}
+      {tail}
+    </ToolbarMenuButton>
+  );
+}
+
+function preventSelect(event: Event) {
+  event.preventDefault();
+}
+
+function useDescribedText(id: string | undefined, active: boolean): string {
+  const [text, setText] = useState("");
+  useLayoutEffect(() => {
+    setText(active && id ? (document.getElementById(id)?.textContent?.trim() ?? "") : "");
+  }, [id, active]);
+  return text;
+}
+
 export function ToolbarMenuItem({
   icon: Icon,
   label,
@@ -312,8 +482,20 @@ export function ToolbarMenuItem({
   checked,
   inset,
   disabled,
+  waiting,
+  describedBy,
   onSelect,
-}: Readonly<{ icon: LucideIcon; label: string; keys?: string; checked?: boolean; inset?: boolean; disabled?: boolean; onSelect: () => void }>) {
+}: Readonly<{
+  icon: LucideIcon;
+  label: string;
+  keys?: string;
+  checked?: boolean;
+  inset?: boolean;
+  disabled?: boolean;
+  waiting?: boolean;
+  describedBy?: string;
+  onSelect: () => void;
+}>) {
   const body = (
     <>
       <Icon aria-hidden className={MENU_ICON} />
@@ -322,7 +504,15 @@ export function ToolbarMenuItem({
     </>
   );
   return (
-    <ToolbarMenuRow checked={checked} inset={inset} disabled={disabled} keys={keys} onSelect={onSelect}>
+    <ToolbarMenuRow
+      checked={checked}
+      inset={inset}
+      disabled={disabled}
+      waiting={waiting}
+      describedBy={describedBy}
+      keys={keys}
+      onSelect={onSelect}
+    >
       {body}
     </ToolbarMenuRow>
   );
@@ -332,28 +522,42 @@ function ToolbarMenuRow({
   checked,
   inset,
   disabled,
+  waiting,
+  describedBy,
   keys,
   onSelect,
   children,
-}: Readonly<{ checked?: boolean; inset?: boolean; disabled?: boolean; keys?: string; onSelect: () => void; children: ReactNode }>) {
-  const ariaKeys = ariaKeyShortcuts(keys);
-  if (checked !== undefined) {
-    return (
-      <DropdownMenuCheckboxItem
-        checked={checked}
-        disabled={disabled}
-        aria-keyshortcuts={ariaKeys}
-        onSelect={onSelect}
-        className={cn("gap-2", checked && MENU_ACTIVE)}
-      >
+}: Readonly<{
+  checked?: boolean;
+  inset?: boolean;
+  disabled?: boolean;
+  waiting?: boolean;
+  describedBy?: string;
+  keys?: string;
+  onSelect: () => void;
+  children: ReactNode;
+}>) {
+  const reason = useDescribedText(describedBy, waiting === true);
+  const shared = {
+    ...(waiting ? { "aria-disabled": true, onSelect: preventSelect } : { disabled, onSelect }),
+    "aria-describedby": describedBy,
+    "aria-keyshortcuts": ariaKeyShortcuts(keys),
+  };
+  const row =
+    checked === undefined ? (
+      <DropdownMenuItem {...shared} inset={inset} className={cn(waiting && MENU_WAITING)}>
+        {children}
+      </DropdownMenuItem>
+    ) : (
+      <DropdownMenuCheckboxItem {...shared} checked={checked} className={cn("gap-2", checked && MENU_ACTIVE, waiting && MENU_WAITING)}>
         {children}
       </DropdownMenuCheckboxItem>
     );
-  }
+  if (waiting === undefined) return row;
   return (
-    <DropdownMenuItem inset={inset} disabled={disabled} aria-keyshortcuts={ariaKeys} onSelect={onSelect}>
-      {children}
-    </DropdownMenuItem>
+    <Tooltip label={reason} suppressed={!waiting || reason === ""} side="left" className="block">
+      {row}
+    </Tooltip>
   );
 }
 
@@ -380,11 +584,9 @@ export function ToolbarSubMenu({
         <Icon aria-hidden className={MENU_ICON} />
         {label}
       </DropdownMenuSubTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuSubContent className={MENU_SCROLL} onFocus={entryFocus(onContentFocus)}>
-          {children}
-        </DropdownMenuSubContent>
-      </DropdownMenuPortal>
+      <DropdownMenuSubContent className={MENU_SCROLL} onFocus={entryFocus(onContentFocus)}>
+        {children}
+      </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
 }
@@ -507,12 +709,15 @@ export function ToolbarOverflow({
   pushMenu,
   moreBadge,
   showAllUntilMeasured,
+  side,
+  menuTail,
   className,
   ...rest
 }: Readonly<
   {
     controls: readonly ToolbarControl[];
     label: string;
+    menuTail?: ReactNode;
     moreBadge?: (hidden: readonly ToolbarControl[]) => ReactNode;
     separated?: boolean;
     open?: boolean;
@@ -520,39 +725,32 @@ export function ToolbarOverflow({
     onCloseAutoFocus?: (event: Event) => void;
     pushMenu?: (shown: readonly ToolbarControl[]) => boolean;
     showAllUntilMeasured?: boolean;
+    side?: "top" | "bottom";
   } & Omit<ComponentProps<"div">, "ref" | "children">
 >) {
-  const { containerRef, visibleCount, collapsed } = useFittedCount(controls, showAllUntilMeasured);
-  const shown = controls.slice(0, visibleCount);
-  const hidden = controls.slice(visibleCount);
+  const { containerRef, shown, hidden, collapsed } = useToolbarFit(controls, {
+    showAllUntilMeasured,
+    metrics: menuTail ? TAIL_METRICS : undefined,
+  });
+  const more = hidden.length > 0 || Boolean(menuTail);
   return (
     <div ref={containerRef} {...rest} className={cn("flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-hidden", className)}>
       {shown.map((control) => (
-        <Fragment key={control.id}>
-          {collapsed && control.collapsed ? control.collapsed.render() : control.render()}
-        </Fragment>
+        <Fragment key={control.id}>{collapsed && control.collapsed ? control.collapsed.render() : control.render()}</Fragment>
       ))}
-      {hidden.length > 0 && (
-        <ToolbarMenuButton
+      {more && (
+        <ToolbarMore
           label={label}
-          icon={<MoreHorizontal aria-hidden className="size-4" />}
-          chevron={false}
-          align="end"
-          active={hidden.some((control) => control.active)}
+          hidden={hidden}
+          separated={separated}
+          side={side}
           badge={moreBadge?.(hidden)}
           open={open}
           onOpenChange={onOpenChange}
           onCloseAutoFocus={onCloseAutoFocus}
+          tail={menuTail}
           className={cn(pushMenu?.(shown) && "ml-auto")}
-          contentClassName="min-w-56"
-        >
-          {hidden.map((control, index) => (
-            <Fragment key={control.id}>
-              {separated && index > 0 && <DropdownMenuSeparator />}
-              {control.renderMenu()}
-            </Fragment>
-          ))}
-        </ToolbarMenuButton>
+        />
       )}
     </div>
   );

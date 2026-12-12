@@ -1,10 +1,5 @@
 import { type RefObject, useCallback, useLayoutEffect, useState } from "react";
-
-function rootFontSize(): number {
-  if (typeof document === "undefined") return 16;
-  const size = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-  return Number.isFinite(size) && size > 0 ? size : 16;
-}
+import { rootFontSize } from "@/components/ui/text-width";
 
 export function columnsFor(width: number, minRem: number, gapRem: number, rem: number): number {
   const min = minRem * rem;

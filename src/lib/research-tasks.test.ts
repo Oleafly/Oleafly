@@ -43,6 +43,7 @@ import {
   refreshResearchTaskEvidence,
   researchNotificationPermission,
   researchTaskRunLog,
+  researchTaskSession,
   retryResearchTask,
   setResearchTaskKeepRunning,
   startResearchTask,
@@ -330,7 +331,7 @@ describe("research task commands", () => {
     const result = await applyResearchTask("t1", 4, ["main.tex", "refs.bib"]);
 
     expect(native.invoke).toHaveBeenCalledWith("research_task_apply", {
-      request: { taskId: "t1", expectedProjectGeneration: 4, selectedPaths: ["main.tex", "refs.bib"] },
+      request: { taskId: "t1", expectedProjectGeneration: 4, selectedPaths: ["main.tex", "refs.bib"], units: {} },
     });
     expect(result).toEqual({
       task: { ...OLD_TASK, ...NEW_FIELD_DEFAULTS, status: "completed" },
@@ -460,6 +461,14 @@ describe("research task commands", () => {
 
     await expect(progressResearchTask("t1")).resolves.toBe(progress);
     expect(native.invoke).toHaveBeenCalledWith("research_task_progress", { taskId: "t1" });
+  });
+
+  it("asks for the saved agent session of a task", async () => {
+    const session = { projectId: "p1", sessionId: "record-7", agentId: "opencode" };
+    native.invoke.mockResolvedValueOnce(session);
+
+    await expect(researchTaskSession("t1")).resolves.toBe(session);
+    expect(native.invoke).toHaveBeenCalledWith("research_task_session", { taskId: "t1" });
   });
 
   it("stops one run of a task", async () => {

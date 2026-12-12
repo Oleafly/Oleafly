@@ -2,6 +2,7 @@ import { EditorView, ViewPlugin, drawSelection } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import type { ViewUpdate } from "@codemirror/view";
 import { nativeCursorLayer } from "./cursor-height";
+import { textSelection } from "./selection-layer";
 
 export const EDITOR_CURSOR_BLINKING = ["blink", "smooth", "phase", "expand", "off"] as const;
 
@@ -79,6 +80,7 @@ const ANIMATION_THEMES: Record<AnimatedBlinking, Extension> = {
 export function cursorBlinking(style: EditorCursorBlinking): Extension {
   return [
     drawSelection(style === "blink" ? {} : { cursorBlinkRate: 0 }),
+    textSelection(),
     isAnimated(style) ? [ANIMATION_THEMES[style], restartOnSelection] : [],
   ];
 }

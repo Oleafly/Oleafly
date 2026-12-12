@@ -21,6 +21,7 @@ mod browser_cookie_import;
 mod buffer_copy;
 mod build_hygiene;
 mod caller;
+mod chat_trees;
 mod chats;
 mod checkpoint_archive;
 mod checkpoint_backup;
@@ -44,6 +45,7 @@ mod custom_templates;
 mod daemon_handoff;
 mod deadlines;
 mod deep_link;
+mod dictation;
 mod dictionaries;
 mod document_engine;
 mod document_stats;
@@ -60,6 +62,7 @@ mod git;
 mod html_preview;
 mod i18n;
 mod initial_state;
+mod ipc_body;
 mod known_folders;
 mod language_service;
 mod latex_engine;
@@ -98,7 +101,9 @@ mod overleaf;
 mod pandoc_citations;
 mod path_grants;
 mod paths;
+mod pdf_annotated;
 mod pdf_annotations;
+mod pdf_review;
 mod pdf_sync;
 mod proc;
 mod process_identity;
@@ -231,6 +236,7 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     if let tauri::WindowEvent::Destroyed = event {
         use tauri::Manager;
         folder_watch::release_window(window.label());
+        dictation::release_window(window.label());
         if project_windows::is_project_window(window.label()) {
             if let Some(project_id) = closed_project.filter(|_| other_project_windows(window) > 0) {
                 tauri::async_runtime::spawn(async move {
@@ -253,6 +259,10 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     match event {
         tauri::WindowEvent::Focused(focused) => {
             collab::live::window_focused(window.label(), *focused);
+            if child_windows::keep_above::concerns(window.label()) {
+                use tauri::Manager;
+                child_windows::keep_above::restack_soon(window.app_handle());
+            }
         }
         tauri::WindowEvent::Destroyed => collab::live::window_focused(window.label(), false),
         _ => {}
@@ -261,6 +271,11 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
         use tauri::{Emitter, Manager};
         if window.state::<updater::UpdateState>().installing() {
             api.prevent_close();
+            return;
+        }
+        if child_windows::closes_after_settling(window.label()) {
+            api.prevent_close();
+            child_windows::close_requested(window);
             return;
         }
         if !project_windows::is_project_window(window.label()) {
@@ -490,6 +505,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     tauri::async_runtime::spawn_blocking(crate::biber_toolchain::prune_stale_unpacks);
     tauri::async_runtime::spawn_blocking(crate::build_hygiene::evict_idle_linked_builds_at_startup);
     tauri::async_runtime::spawn_blocking(crate::linked_removal::purge_expired_removals_at_startup);
+    tauri::async_runtime::spawn_blocking(crate::chat_trees::cleanup_at_startup);
     tauri::async_runtime::spawn_blocking(crate::overleaf::sweep_browser_profiles);
     tauri::async_runtime::spawn_blocking(crate::overleaf::sweep_import_staging);
 
@@ -595,6 +611,7 @@ pub fn run() {
         .on_page_load(|webview, payload| {
             project_windows::on_page_load(webview, payload);
             terminal::on_page_load(webview, payload);
+            dictation::on_page_load(webview, payload);
             folder_watch::on_page_load(webview, payload);
             deep_link::on_page_load(webview, payload);
         })
@@ -767,6 +784,14 @@ pub fn run() {
             agent_turns::agent_turn_redo,
             agent_turns::agent_turn_revert_units,
             agent_turns::agent_turn_redo_units,
+            chat_trees::chat_tree_create,
+            chat_trees::chat_tree_list,
+            chat_trees::chat_tree_set_conversation,
+            chat_trees::chat_tree_changes,
+            chat_trees::chat_tree_file,
+            chat_trees::chat_tree_apply,
+            chat_trees::chat_tree_resolve,
+            chat_trees::chat_tree_discard,
             agent::agent_complete,
             agent::agent_warm,
             agent::agent_cancel,
@@ -778,6 +803,8 @@ pub fn run() {
             agent::limits::agent_limits_get,
             agent::limits::agent_limits_set,
             agent::agent_tool_result,
+            agent::agent_tool_waiting,
+            agent::agent_tool_started,
             agent::agent_list_models,
             agent::agent_probe_model,
             agent::agent_web_search_ready,
@@ -1113,9 +1140,11 @@ pub fn run() {
             ollama::ollama_installed,
             ollama::ollama_start,
             synctex::synctex_forward,
+            synctex::synctex_forward_lines,
             synctex::synctex_inverse,
             synctex::synctex_map_line,
             typst_sync::typst_sync_forward,
+            typst_sync::typst_sync_forward_lines,
             typst_sync::typst_sync_inverse,
             typst_sync::typst_sync_stop,
             project::list_files,
@@ -1338,6 +1367,16 @@ pub fn run() {
             dictionaries::install_dictionary,
             dictionaries::remove_dictionary,
             dictionaries::read_dictionary,
+            dictation::dictation_status,
+            dictation::dictation_models,
+            dictation::dictation_download_model,
+            dictation::dictation_cancel_download,
+            dictation::dictation_remove_model,
+            dictation::dictation_devices,
+            dictation::dictation_start,
+            dictation::dictation_stop,
+            dictation::dictation_cancel,
+            dictation::dictation_open_privacy_settings,
             snippets::snippets_list,
             snippets::snippets_write,
             template_packs::list_template_packs,
@@ -1357,6 +1396,20 @@ pub fn run() {
             pdf_annotations::pdf_annotations_add,
             pdf_annotations::pdf_annotations_update,
             pdf_annotations::pdf_annotations_delete,
+            pdf_annotated::pdf_annotations_export,
+            pdf_review::pdf_review_enable,
+            pdf_review::pdf_review_stored,
+            pdf_review::pdf_review_read_stored,
+            pdf_review::pdf_review_keep_before,
+            child_windows::child_window_settle,
+            child_windows::preview_window_reopen,
+            child_windows::keep_above::preview_keep_above,
+            child_windows::keep_above::preview_owner_covered,
+            pdf_review::pdf_review_read_before,
+            pdf_review::pdf_review_forward,
+            pdf_review::pdf_review_build,
+            pdf_review::pdf_review_decisions,
+            pdf_review::pdf_review_decide,
             pdf_sync::pdf_sync_status,
             pdf_sync::pdf_sync_set,
             pdf_sync::pdf_sync_note_saved,
@@ -1375,6 +1428,7 @@ pub fn run() {
             config::get_config,
             config::set_config,
             config::seed_starter_personas,
+            config::set_ai_model_favorites,
             config::claim_starter_note,
             mcp::mcp_begin_renderer_session,
             mcp::mcp_renderer_heartbeat,
@@ -1456,6 +1510,7 @@ pub fn run() {
             literature::literature_search_all,
             research_tasks::research_task_plan,
             research_tasks::research_task_approve_plan,
+            research_tasks::research_task_send_feedback,
             research_tasks::research_task_run_cancel,
             research_tasks::research_task_run_log,
             research_tasks::research_task_attention,
@@ -1464,18 +1519,22 @@ pub fn run() {
             research_tasks::research_task_approval_decide,
             research_tasks::research_task_evidence_refresh,
             research_tasks::research_task_progress,
+            research_tasks::research_task_session,
             research_tasks::research_task_watch,
             research_tasks::pdf_text::research_pdf_text_fetch,
             research_tasks::pdf_text::research_pdf_text_result,
             acp::commands::acp_preferences,
             acp::commands::acp_set_preferences,
             acp::commands::acp_agent_preferences,
-            acp::commands::acp_set_agent_preferences,
             acp::commands::acp_set_agent_preference,
+            acp::cli_updates::acp_agent_updates,
+            acp::cli_updates::acp_update_agent,
             acp::commands::acp_provider_choices,
             acp::commands::acp_buffer_reply,
             acp::commands::acp_set_config_option,
             acp::commands::acp_set_mode,
+            acp::commands::acp_set_launch_options,
+            acp::commands::acp_refresh_models,
             acp::commands::acp_refresh_plan_usage,
             acp::commands::acp_sign_in_command,
             acp::commands::acp_logout,
@@ -1497,6 +1556,10 @@ pub fn run() {
             terminal::external::open_external_terminal,
             terminal::term_ack,
             terminal::term_foreground,
+            terminal::term_list,
+            terminal::term_spawn,
+            terminal::term_attach,
+            terminal::term_detach,
             forge::public_stats::gh_public_repo_stats,
             forge::commands::forge_accounts_list,
             forge::commands::forge_detect,

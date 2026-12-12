@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, Download, ExternalLink, Plus } from "lucide-react";
+import { Check, CircleArrowDown, Copy, ExternalLink, Plus } from "lucide-react";
 import { i18n } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { getEditorView } from "@/components/editor/cm/controller";
 import {
   PackagesDialog,
+  PackagesPanel,
   showPackagesDialog,
   type PackagesProvider,
 } from "@/components/packages/PackagesDialog";
@@ -184,38 +185,43 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
   const rowNote = note();
 
   return (
-    <div data-testid={`latex-package-${pkg.name}`} className="flex flex-col gap-1.5 border-b px-3 py-2.5 last:border-b-0">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-sm">{pkg.name}</span>
-        {loaded && (
-          <Badge variant="primaryGhost" size="sm">
-            {t(($) => $.editor.latexPackages.loaded)}
-          </Badge>
-        )}
-        {documentClass && (
-          <Badge variant="muted" size="sm">
-            {t(($) => $.editor.latexPackages.documentClass)}
-          </Badge>
-        )}
-        {state === "installed" && (
-          <Badge variant="success" size="sm" className="gap-1">
-            <Check aria-hidden="true" className="size-2.5" />
-            {t(($) => $.editor.latexPackages.installed)}
-          </Badge>
-        )}
-        <a
-          href={ctanUrl(pkg.name)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t(($) => $.editor.latexPackages.ctanAria, { name: pkg.name })}
-          className="ml-auto inline-flex items-center gap-1 text-[0.6875rem] font-medium text-primary hover:underline"
-        >
-          {t(($) => $.editor.latexPackages.ctan)}
-          <ExternalLink aria-hidden="true" className="size-3" />
-        </a>
+    <div
+      data-testid={`latex-package-${pkg.name}`}
+      className="mx-2 flex flex-wrap items-start gap-x-4 gap-y-2 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent/40"
+    >
+      <div className="min-w-0 flex-1 basis-56">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-sm font-medium">{pkg.name}</span>
+          <a
+            href={ctanUrl(pkg.name)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t(($) => $.editor.latexPackages.ctanAria, { name: pkg.name })}
+            className="inline-flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+          >
+            <ExternalLink aria-hidden="true" className="size-3" />
+          </a>
+          {loaded && (
+            <Badge variant="primaryGhost" size="sm">
+              {t(($) => $.editor.latexPackages.loaded)}
+            </Badge>
+          )}
+          {documentClass && (
+            <Badge variant="muted" size="sm">
+              {t(($) => $.editor.latexPackages.documentClass)}
+            </Badge>
+          )}
+          {state === "installed" && (
+            <Badge variant="success" size="sm" className="gap-1">
+              <Check aria-hidden="true" className="size-2.5" />
+              {t(($) => $.editor.latexPackages.installed)}
+            </Badge>
+          )}
+        </div>
+        {pkg.caption && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{pkg.caption}</p>}
+        {rowNote && <p className="mt-1 text-[0.6875rem] text-muted-foreground">{rowNote}</p>}
       </div>
-      {pkg.caption && <p className="line-clamp-2 text-xs text-muted-foreground">{pkg.caption}</p>}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 grow items-center gap-1.5">
         {!documentClass && (
           <Input
             {...LITERAL_INPUT}
@@ -225,13 +231,14 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
             aria-label={t(($) => $.editor.latexPackages.optionsAria, { name: pkg.name })}
             aria-invalid={normalized === null}
             maxLength={200}
-            className={cn("h-6 w-36 px-2 py-0 font-mono text-[0.6875rem]", normalized === null && "border-destructive")}
+            className={cn("h-7 w-28 min-w-0 flex-1 px-2 py-0 font-mono text-xs", normalized === null && "border-destructive")}
           />
         )}
         <Button
           type="button"
-          size="xs"
+          size="compact"
           variant="outline"
+          className="bg-transparent"
           disabled={!canInsert}
           aria-label={t(($) => $.editor.latexPackages.insertAria, { name: pkg.name, file: insertFile })}
           onClick={() => context.insert(pkg, normalized ?? "")}
@@ -241,33 +248,33 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
         </Button>
         <Button
           type="button"
-          size="xs"
+          size="compact"
           variant="ghost"
           disabled={normalized === null && !documentClass}
           aria-label={t(($) => $.editor.latexPackages.copyAria, { name: pkg.name })}
           onClick={() => void copy(line)}
         >
           {copied ? <Check aria-hidden="true" className="text-emerald-500" /> : <Copy aria-hidden="true" />}
-          {copied ? t(($) => $.common.actions.copied) : t(($) => $.editor.latexPackages.copy)}
+          {copied ? t(($) => $.common.actions.copied) : t(($) => $.common.actions.copy)}
         </Button>
         {state === "missing" && (
           <Button
             type="button"
-            size="xs"
+            size="compact"
             variant="ghost"
             disabled={context.busyPackage !== null}
             aria-label={t(($) => $.editor.latexPackages.installAria, { name: pkg.name })}
             onClick={() => context.install(pkg.name)}
           >
-            {busy ? <Spinner size="xs" /> : <Download aria-hidden="true" />}
+            {busy ? <Spinner size="xs" /> : <CircleArrowDown aria-hidden="true" />}
             {busy ? t(($) => $.editor.latexPackages.installing) : t(($) => $.editor.latexPackages.install)}
           </Button>
         )}
       </div>
-      {rowNote && <p className="text-[0.6875rem] text-muted-foreground">{rowNote}</p>}
     </div>
   );
 }
+
 
 function installNote(context: LatexRowContext): string | null {
   if (context.mode === "on-demand") return i18n.t(($) => $.editor.latexPackages.onDemand);
@@ -280,13 +287,11 @@ function installNote(context: LatexRowContext): string | null {
 }
 
 function renderLatexNotice(context: LatexRowContext) {
-  const note = installNote(context);
   const packageError = context.mode === "tlmgr" ? context.packageError : null;
   const packageNotice = context.mode === "tlmgr" ? context.packageNotice : null;
-  if (!note && !packageError && !packageNotice && !context.blocked && !context.message) return null;
+  if (!packageError && !packageNotice && !context.blocked && !context.message) return null;
   return (
     <>
-      {note && <p className="text-[0.6875rem] text-muted-foreground">{note}</p>}
       {context.blocked && <p className="text-[0.6875rem] text-muted-foreground">{context.blocked}</p>}
       {packageNotice && <output className="block text-xs text-muted-foreground">{packageNotice}</output>}
       {packageError && (
@@ -328,7 +333,12 @@ export const latexPackagesProvider: PackagesProvider<LatexPackageEntry, LatexRow
   useRowContext: useLatexRowContext,
   renderNotice: renderLatexNotice,
   renderRow: (pkg, context) => <LatexPackageRow pkg={pkg} context={context} />,
+  titleHint: installNote,
 };
+
+export function LatexPackagesPanel({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
+  return <PackagesPanel provider={latexPackagesProvider} open={open} onClose={onClose} />;
+}
 
 export function LatexPackagesDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
   return <PackagesDialog provider={latexPackagesProvider} open={open} onClose={onClose} />;

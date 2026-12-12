@@ -2280,6 +2280,9 @@ async fn finish_compile(
     {
         explain_image_failures(request.project_dir, main_document, &mut log, &mut errors).await;
     }
+    if request.engine.id() == DocumentEngineId::Markdown {
+        append_pandoc_transcript(&spec, &mut log).await;
+    }
     let root_file = match request.target {
         CompileTarget::Main { main_document } => Some(main_document.to_string()),
         CompileTarget::Isolated { .. } => None,
@@ -2705,6 +2708,28 @@ fn combined_compile_log(
     append_bounded(&mut log, biber_notes.as_bytes());
     append_bounded(&mut log, pythontex_notes.as_bytes());
     log
+}
+
+fn pandoc_transcript(launch_dir: &Path) -> String {
+    let path = launch_dir.join(oleafly_core::engine_spec::PANDOC_LOG_NAME);
+    oleafly_core::read_bounded(&path, MAX_PANDOC_LOG_BYTES)
+        .and_then(oleafly_core::BoundedRead::whole)
+        .map(|json| oleafly_core::pandoc_log_transcript(&String::from_utf8_lossy(&json)))
+        .unwrap_or_default()
+}
+
+async fn append_pandoc_transcript(spec: &EngineCompileSpec, log: &mut String) {
+    let launch_dir = spec.launch_dir().to_owned();
+    let transcript = tokio::task::spawn_blocking(move || pandoc_transcript(&launch_dir))
+        .await
+        .unwrap_or_default();
+    if transcript.is_empty() {
+        return;
+    }
+    if !log.is_empty() && !log.ends_with('\n') {
+        append_bounded(log, b"\n");
+    }
+    append_bounded(log, transcript.as_bytes());
 }
 
 fn append_bundle_fetch_notes(log: &mut String, stdout: &str, exit_code: Option<i32>) {
@@ -3557,6 +3582,7 @@ impl Drop for LastGoodHtml {
 const COMPILE_TIMEOUT: std::time::Duration = oleafly_core::compile_limit::COMPILE_TIME_LIMIT;
 const COMPILER_PIPE_CLOSE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(1);
 const MAX_LOG_BYTES: usize = 1024 * 1024;
+const MAX_PANDOC_LOG_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_EMITTED_LOG_BYTES: usize = 256 * 1024;
 const LOG_TRUNCATED: &str = "\n[Oleafly: compiler output truncated]\n";
 
@@ -6715,6 +6741,34 @@ mod tests {
         .unwrap()
     }
 
+    #[tokio::test]
+    async fn a_markdown_log_ends_with_what_the_tex_engine_printed() {
+        let bases = tempfile::tempdir().unwrap();
+        let spec = markdown_spec_with(
+            Path::new("/build"),
+            Path::new("/project"),
+            test_scratch(bases.path()),
+        );
+        let pandoc_log = spec
+            .launch_dir()
+            .join(oleafly_core::engine_spec::PANDOC_LOG_NAME);
+        std::fs::write(
+            &pandoc_log,
+            r#"[{"type":"MakePDFInfo","verbosity":"INFO","description":"tectonic output","pretty":"[makePDF] tectonic output\nnote: Running TeX ...\n"}]"#,
+        )
+        .unwrap();
+        let mut log = String::from("[WARNING] Citeproc: citation knuth not found");
+        append_pandoc_transcript(&spec, &mut log).await;
+        assert_eq!(
+            log,
+            "[WARNING] Citeproc: citation knuth not found\n[makePDF] tectonic output\nnote: Running TeX ...\n"
+        );
+        std::fs::remove_file(&pandoc_log).unwrap();
+        let mut clean = String::new();
+        append_pandoc_transcript(&spec, &mut clean).await;
+        assert_eq!(clean, "");
+    }
+
     #[test]
     fn markdown_runs_get_a_longer_limit_because_pandoc_hides_tectonic_downloads() {
         let bases = tempfile::tempdir().unwrap();
@@ -6803,6 +6857,7 @@ mod tests {
                 "--pdf-engine-opt=-Zsearch-path=/project",
                 format!("--output={}", joined("/build", "_oleafly_entry.pdf")).as_str(),
                 "--sandbox",
+                "--log=oleafly-pandoc-log.json",
                 "--lua-filter=oleafly-mermaid-figures.lua",
                 "--lua-filter=oleafly-image-compat.lua",
                 "--lua-filter=oleafly-markdown-marks.lua",
@@ -7882,6 +7937,29 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
             images.lines().all(|image| image.ends_with(".pdf")),
             "{images}"
         );
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn real_pandoc_logs_the_tex_engine_run_of_a_clean_compile() {
+        let Some(run) = RealPandocRun::new() else {
+            return;
+        };
+        let project = run.base.join("clean");
+        RealPandocRun::file(&project, "main.md", b"# Clean\n\nNothing to report.\n");
+        let out = run.base.join("data").join("build");
+        let created = run.scratch(&out);
+        let spec = run.spec(&out, &project, created);
+        let (output, code) = run.attempt(&spec, &[]).await;
+        assert_eq!(code, Some(0), "{output}");
+        assert_eq!(output, "");
+        let mut log = output;
+        append_pandoc_transcript(&spec, &mut log).await;
+        assert!(log.starts_with("[makePDF] Command line:\n"), "{log}");
+        assert!(log.contains(&*run.tectonic.to_string_lossy()), "{log}");
+        assert!(log.contains("[makePDF] tectonic output"), "{log}");
+        assert!(!log.contains("[makePDF] Source:"), "{log}");
+        assert!(!log.contains("Nothing to report"), "{log}");
     }
 
     #[cfg(unix)]

@@ -139,7 +139,7 @@ export function ServerCard({
       type="button"
       variant="ghost"
       size="sm"
-      className="hover:bg-destructive/10 hover:text-destructive"
+      danger
       disabled={pending !== null}
       onClick={() => setConfirmRemove(true)}
     >

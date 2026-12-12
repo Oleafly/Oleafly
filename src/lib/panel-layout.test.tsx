@@ -14,7 +14,9 @@ import {
   afterPanelLayout,
   collapsePanel,
   expandPanel,
+  handedOver,
   keyboardResizeLayout,
+  layoutToSettle,
   migrateLegacyPanelLayout,
   panelExpandSizesKey,
   panelLayoutKey,
@@ -834,5 +836,30 @@ describe("panels that mount after their group", () => {
     expect(run).not.toHaveBeenCalled();
     stop();
     expect(cancel).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("the PDF leaving and coming back", () => {
+  it("hands the PDF's share to the editor and leaves the other panes alone", () => {
+    expect(handedOver({ sidebar: 20, editor: 45, pdf: 35 }, "pdf", "editor")).toEqual({ sidebar: 20, editor: 80 });
+    expect(handedOver({ sidebar: 20, editorpdf: 80 }, "pdf", "editorpdf")).toBeNull();
+  });
+
+  it("puts back the sizes from before once the same panels are registered", () => {
+    const before = { editor: 33.333, pdf: 66.667 };
+    expect(layoutToSettle({ editor: 50, pdf: 50 }, before, "pdf", true)).toEqual(before);
+    expect(layoutToSettle({ editor: 33.333, pdf: 66.667 }, before, "pdf", true)).toBeNull();
+  });
+
+  it("waits while the PDF has not registered yet, and gives up when the panels changed for good", () => {
+    const before = { sidebar: 15, editor: 35, pdf: 50 };
+    expect(layoutToSettle({ sidebar: 15, editor: 85 }, before, "pdf", true)).toBe("wait");
+    expect(layoutToSettle({ editor: 40, pdf: 60 }, before, "pdf", true)).toBeNull();
+    expect(layoutToSettle({ sidebar: 15, editor: 35, pdf: 50 }, { sidebar: 15, editor: 85 }, "pdf", false)).toBe("wait");
+  });
+
+  it("never waits in a group the PDF is not part of", () => {
+    expect(layoutToSettle({ editorpdf: 100 }, { sidebar: 20, editorpdf: 80 }, null, true)).toBeNull();
+    expect(layoutToSettle({ sidebar: 30, editorpdf: 70 }, { sidebar: 20, editorpdf: 80 }, null, true)).toEqual({ sidebar: 20, editorpdf: 80 });
   });
 });

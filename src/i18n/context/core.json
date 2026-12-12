@@ -113,14 +113,10 @@
   "toolActivity": {
     "status": {
       "cancelled": "Tool call status: the reader stopped the run",
-      "declined": "Tool call status: the reader refused the approval prompt",
-      "done": "Tool call status: the call finished successfully",
-      "failed": "Tool call status: the call ended with an error",
-      "interrupted": "Tool call status: the run was cut short by something other than the reader",
-      "running": "Tool call status: the call is still in flight",
       "timedOut": "Tool call status: the call passed its deadline"
     },
     "summary": {
+      "compileSkipped": "Short note on a compile row in the assistant's work log when the compile did not run, for example because a tool was missing and no reason came back",
       "sourcesFailed_one": "Literature search card: no papers came back and one scholarly index, such as OpenAlex or Crossref, did not answer",
       "sourcesFailed_other": "Literature search card: no papers came back and {{count}} scholarly indexes, such as OpenAlex or Crossref, did not answer"
     }

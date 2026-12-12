@@ -29,12 +29,47 @@ describe("ACP conversation projection", () => {
       }),
       event(3, "diagnostics", { stderr: `warning: could not open ${main}` }),
     ], false);
+    expect(rows).toHaveLength(1);
     expect(rows[0].msg.toolCalls?.[0]).toMatchObject({
       name: "Read ~/.oleafly/projects/p/main.tex",
       diffs: [{ path: "~/.oleafly/projects/p/main.tex", oldText: "a", newText: "b", truncated: false }],
     });
-    expect(rows[1].msg.content).toContain("could not open ~/.oleafly/projects/p/main.tex");
+    expect(rows[0].msg.notices?.[0]).toContain("could not open ~/.oleafly/projects/p/main.tex");
     expect(JSON.stringify(rows)).not.toContain("/Users/ada");
+  });
+
+  it("names project files relative to the project in tool titles and inputs, but keeps commands whole", () => {
+    const root = "/private/tmp/data/projects/paper";
+    const project = createAcpProjector(`${root}/`);
+    const rows = project([
+      event(1, "tool_call", {
+        toolCallId: "read",
+        kind: "read",
+        title: `Read ${root}/sections/intro.tex`,
+        rawInput: { file_path: `${root}/sections/intro.tex` },
+        locations: [{ path: `${root}/sections/intro.tex`, line: 1 }],
+        status: "in_progress",
+      }),
+      event(2, "tool_call", {
+        toolCallId: "edit",
+        kind: "edit",
+        title: "Edit intro.tex",
+        content: [{ type: "diff", path: `${root}/sections/intro.tex`, oldText: "a", newText: `see ${root}/main.tex` }],
+        status: "in_progress",
+      }),
+      event(3, "tool_call", {
+        toolCallId: "run",
+        kind: "execute",
+        title: `cd ${root} && latexmk`,
+        rawInput: { command: `cd ${root} && latexmk` },
+        status: "in_progress",
+      }),
+    ], true);
+    const [read, edit, run] = rows[0].msg.toolCalls ?? [];
+    expect(edit.diffs).toEqual([{ path: "sections/intro.tex", oldText: "a", newText: `see ${root}/main.tex`, truncated: false }]);
+    expect(read.name).toBe("Read sections/intro.tex");
+    expect(JSON.parse(read.input ?? "{}").locations).toEqual(["sections/intro.tex"]);
+    expect(JSON.parse(run.input ?? "{}").command).toBe(`cd ${root} && latexmk`);
   });
 
   it("shows home paths in tool output as ~", () => {
@@ -71,7 +106,7 @@ describe("ACP conversation projection", () => {
     ]);
   });
 
-  it("keeps text, reasoning and tool activity in observed order", () => {
+  it("keeps text, reasoning and tool activity of a turn in observed order on one reply", () => {
     const rows = projectAcpEvents([
       event(1, "user_message", { text: "Review this paper" }),
       chunk(2, "I will check the evidence."),
@@ -81,11 +116,16 @@ describe("ACP conversation projection", () => {
       event(7, "tool_call_update", { toolCallId: "read", status: "completed", content: [{ type: "content", content: { type: "text", text: "Citation result" } }] }),
       event(8, "turn_complete", { stopReason: "end_turn" }),
     ], false);
-    expect(rows).toHaveLength(5);
-    expect(rows[1].msg.content).toBe("I will check the evidence.");
-    expect(rows[2].msg.reasoningBlocks?.[0].text).toBe("Checking the reference.");
-    expect(rows[3].msg.toolCalls?.[0]).toMatchObject({ name: "Read reference", status: "done", output: "Citation result" });
-    expect(rows[4].msg.content).toBe("The reference says something different.");
+    expect(rows.map((row) => row.msg.role)).toEqual(["user", "assistant"]);
+    const reply = rows[1].msg;
+    expect(reply.interimText).toEqual([{ id: "session-1:2", text: "I will check the evidence.", beforeTool: 0 }]);
+    expect(reply.reasoningBlocks).toEqual([{ id: "session-1:3", text: "Checking the reference.", beforeTool: 0, ms: 1 }]);
+    expect(reply.toolCalls).toEqual([
+      { id: "read", name: "Read reference", kind: "other", status: "done", output: "Citation result", startedAt: 4, endedAt: 7 },
+    ]);
+    expect(reply.content).toBe("The reference says something different.");
+    expect(reply).not.toHaveProperty("answerBeforeTool");
+    expect(rows[1].turn).toEqual({ startedAt: 1, endedAt: 8, workMs: 7, status: "done" });
   });
 
   it("preserves earlier message references as tokens arrive", () => {
@@ -104,16 +144,17 @@ describe("ACP conversation projection", () => {
     project([latest], false);
     const rows = project([event(1, "user_message", { text: "Earlier" }), latest], false);
     expect(rows.map((row) => row.msg.content)).toEqual(["Earlier", "Later"]);
+    expect(rows[1].turn).toMatchObject({ startedAt: 1 });
   });
 
   it("marks interrupted tools as stopped rather than running indefinitely", () => {
     const rows = projectAcpEvents([event(1, "tool_call", { toolCallId: "tool", title: "Compile", status: "in_progress" }), event(2, "status", { status: "disconnected" })], false);
-    expect(rows[0].msg.toolCalls?.[0].status).toBe("error");
+    expect(rows[0].msg.toolCalls?.[0]).toMatchObject({ status: "done", interrupted: true, endedAt: 2 });
   });
 
   it("settles pending tool display when reopening a crashed transcript", () => {
     const rows = projectAcpEvents([event(1, "tool_call", { toolCallId: "tool", title: "Compile", status: "in_progress" })], false);
-    expect(rows[0].msg.toolCalls?.[0].status).toBe("error");
+    expect(rows[0].msg.toolCalls?.[0]).toMatchObject({ status: "done", interrupted: true });
   });
 
   it("does not merge repeated tool IDs across turns", () => {
@@ -130,16 +171,20 @@ describe("ACP conversation projection", () => {
     ], false);
     expect(rows).toHaveLength(2);
     expect(rows[1].msg.content).toBe("Failed to authenticate: OAuth session expired and could not be refreshed");
+    expect(rows[1].msg).toMatchObject({ failed: true, turn: { status: "failed" } });
+    expect(rows[1].msg).not.toHaveProperty("interimText");
   });
 
-  it("still reports a failure the agent never mentioned", () => {
+  it("still reports a failure the agent never mentioned, after what it said", () => {
     const rows = projectAcpEvents([
       event(1, "user_message", { text: "Hello" }),
       chunk(2, "Reading the manuscript."),
       event(3, "turn_complete", { stopReason: "error", error: "The agent stopped before completing this turn." }),
     ], false);
-    expect(rows).toHaveLength(3);
-    expect(rows[2].msg.content).toBe("The agent stopped before completing this turn.");
+    expect(rows).toHaveLength(2);
+    expect(rows[1].msg.content).toBe("The agent stopped before completing this turn.");
+    expect(rows[1].msg.interimText).toEqual([{ id: "session-1:2", text: "Reading the manuscript.", beforeTool: 0 }]);
+    expect(rows[1].msg).toMatchObject({ failed: true, turn: { status: "failed", endedAt: 3 } });
   });
 
   it("keeps ACP diff blocks as structured changes instead of flattened text", () => {
@@ -191,20 +236,21 @@ describe("ACP conversation projection", () => {
     ];
     const first = project(before, true);
     const rows = project([...before, event(4, "turn_changes", changes), event(5, "turn_complete", { stopReason: "end_turn" })], false);
-    expect(rows).toHaveLength(3);
-    expect(rows[2].msg.turnChanges).toMatchObject({ snapshotId: "snap-1", files: [{ path: "main.tex" }] });
-    expect(rows[1].msg.turnChanges).toBeUndefined();
-    expect(rows[2]).not.toBe(first[2]);
+    expect(rows).toHaveLength(2);
+    expect(rows[1].msg.turnChanges).toMatchObject({ snapshotId: "snap-1", files: [{ path: "main.tex" }] });
+    expect(rows[0].msg.turnChanges).toBeUndefined();
+    expect(rows[1]).not.toBe(first[1]);
     expect(rows[0]).toBe(first[0]);
   });
 
-  it("puts turn changes on the user row when the agent said nothing", () => {
+  it("puts turn changes on the turn's reply even when the agent said nothing", () => {
     const rows = projectAcpEvents([
       event(1, "user_message", { text: "Run the script" }),
       event(2, "turn_changes", { turnId: "turn-1", snapshotId: null, files: [], moreFiles: 0, skipped: [], overlapped: false, unavailable: "timeout" }),
     ], false);
-    expect(rows).toHaveLength(1);
-    expect(rows[0].msg.turnChanges?.unavailable).toBe("timeout");
+    expect(rows).toHaveLength(2);
+    expect(rows[0].msg.turnChanges).toBeUndefined();
+    expect(rows[1].msg).toMatchObject({ role: "assistant", content: "", turnChanges: { unavailable: "timeout" } });
   });
 
   it("keeps a turn's changes on its own turn", () => {
@@ -235,13 +281,12 @@ describe("ACP conversation projection", () => {
       chunk(5, "Done."),
       event(6, "turn_complete", { stopReason: "end_turn" }),
     ], false);
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(2);
     expect(rows[1].msg.toolCalls?.[0]).toMatchObject({ name: "Edit refs.bib", status: "done" });
-    expect(rows[2].msg.content).toBe("");
-    expect(rows[2].msg.notices).toEqual([
+    expect(rows[1].msg.notices).toEqual([
       "Part of the agent's output was too large to show (1.2 MB).",
     ]);
-    expect(rows[3].msg.content).toBe("Done.");
+    expect(rows[1].msg.content).toBe("Done.");
   });
 
   it("explains a dropped update saved before tool calls kept their status", () => {
@@ -250,8 +295,10 @@ describe("ACP conversation projection", () => {
       event(2, "diagnostics", { droppedUpdate: { bytes: 3 * 1024 * 1024 } }),
       event(3, "turn_complete", { stopReason: "end_turn" }),
     ], false);
-    expect(rows).toHaveLength(2);
-    expect(rows[1].msg.notices).toEqual([
+    expect(rows).toHaveLength(1);
+    expect(rows[0].msg.toolCalls?.[0]).toMatchObject({ status: "done", endedAt: 3 });
+    expect(rows[0].msg.toolCalls?.[0]).not.toHaveProperty("interrupted");
+    expect(rows[0].msg.notices).toEqual([
       "Part of the agent's output was too large to show (3 MB).",
     ]);
   });
@@ -286,10 +333,12 @@ describe("ACP projection details", () => {
       skill: { id: "review", name: "review" },
     });
     expect(rows[1].msg.content).toBe("[The agent returned an image.]");
-    expect(rows).toHaveLength(3);
-    expect(rows[2].msg.toolCalls?.[0]).toMatchObject({
+    expect(rows).toHaveLength(2);
+    expect(rows[1].msg.answerBeforeTool).toBe(0);
+    expect(rows[1].msg.toolCalls?.[0]).toMatchObject({
       name: "Agent tool",
-      status: "error",
+      status: "done",
+      interrupted: true,
       output: "The agent is running a terminal command.",
     });
   });
@@ -302,7 +351,7 @@ describe("ACP projection details", () => {
     ], false);
 
     expect(rows).toHaveLength(1);
-    expect(rows[0].msg.reasoningBlocks).toEqual([{ id: "session-1:1", text: "Compare both drafts", beforeTool: 0, ms: 0 }]);
+    expect(rows[0].msg.reasoningBlocks).toEqual([{ id: "session-1:1", text: "Compare both drafts", beforeTool: 0, ms: 2 }]);
   });
 
   it("keeps a tool's earlier title, status and output across bare updates", () => {
@@ -325,13 +374,18 @@ describe("ACP projection details", () => {
     });
   });
 
-  it("lists a plan as a checklist", () => {
+  it("lists a plan as the turn's todos", () => {
     const rows = projectAcpEvents([
       event(1, "plan", { entries: [{ status: "completed", content: "Read the draft" }, { status: "pending", content: "Fix the proof" }] }),
       event(2, "plan", { entries: "not a list" }),
     ], false);
 
-    expect(rows[0].msg.content).toBe("- [x] Read the draft\n- [ ] Fix the proof");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].msg.content).toBe("");
+    expect(rows[0].todos).toEqual([
+      { id: "session-1:1:turn:plan:0", content: "Read the draft", status: "completed" },
+      { id: "session-1:1:turn:plan:1", content: "Fix the proof", status: "pending" },
+    ]);
   });
 
   it("explains an update that was too large and ignores empty diagnostics", () => {
@@ -353,8 +407,10 @@ describe("ACP projection details", () => {
       event(4, "status", { status: "running" }),
     ], true);
 
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(1);
     expect(rows[0].msg.toolCalls?.[0].status).toBe("error");
+    expect(rows[0].msg.content).toBe("Error: rate limited");
+    expect(rows[0].msg.turn?.status).toBe("failed");
   });
 
   it("adds a failure message the agent did not already give", () => {
@@ -390,8 +446,9 @@ describe("ACP projection details", () => {
     ], false);
 
     expect(rows[1].msg.turnChanges?.snapshotId).toBe("s1");
-    expect(rows[2].msg.turnChanges?.snapshotId).toBe("s1");
+    expect(rows[3].msg.turnChanges?.snapshotId).toBe("s1");
     expect(rows[0].msg.turnChanges).toBeUndefined();
+    expect(rows[2].msg.turnChanges).toBeUndefined();
   });
 
   it("rebuilds the rows when earlier events were replaced", () => {
@@ -410,14 +467,20 @@ describe("ACP projection details", () => {
       event(2, "plan", { entries: [{ content: "Read", status: "completed" }, { content: "Write", status: "pending" }] }),
     ], false);
     expect(rows).toHaveLength(1);
-    expect(rows[0].msg.content).toBe("- [x] Read\n- [ ] Write");
+    expect(rows[0].todos?.map((todo) => [todo.content, todo.status])).toEqual([["Read", "completed"], ["Write", "pending"]]);
   });
 
-  it("explains refusal, output limit and request limit stops", () => {
+  it("explains refusal, output limit and request limit stops after the partial answer", () => {
     for (const [reason, phrase] of [["refusal", "declined"], ["max_tokens", "output limit"], ["max_turn_requests", "request limit"]]) {
       const rows = projectAcpEvents([chunk(1, "Partial"), event(2, "turn_complete", { stopReason: reason })], false);
-      expect(rows.at(-1)?.msg.notices?.[0]).toContain(phrase);
+      expect(rows).toHaveLength(2);
+      expect(rows[0].msg).toMatchObject({ content: "Partial" });
+      expect(rows[0].msg).not.toHaveProperty("notices");
+      expect(rows[1].msg.content).toBe("");
+      expect(rows[1].msg.notices?.[0]).toContain(phrase);
     }
+    const unopened = projectAcpEvents([event(2, "turn_complete", { stopReason: "max_tokens" })], false);
+    expect(unopened.map((row) => row.msg.notices?.length ?? 0)).toEqual([1]);
     const done = projectAcpEvents([chunk(1, "Done"), event(2, "turn_complete", { stopReason: "end_turn" })], false);
     expect(done).toHaveLength(1);
   });
@@ -427,13 +490,21 @@ describe("ACP projection details", () => {
     expect(rows[0].msg.notices).toEqual(["Rate limited: Retrying soon"]);
   });
 
+  it("shows a notice repeated within one turn once", () => {
+    const rows = projectAcpEvents([
+      event(1, "notice", { title: "Rate limited", description: "Retrying soon" }),
+      event(2, "notice", { title: "Rate limited", description: "Retrying soon" }),
+    ], false);
+    expect(rows.map((row) => row.msg.notices)).toEqual([["Rate limited: Retrying soon"]]);
+  });
+
   it("shows a notice with only a title or only a description, and none with neither", () => {
     const rows = projectAcpEvents([
       event(1, "notice", { title: "Rate limited" }),
       event(2, "notice", { description: "Retrying soon" }),
       event(3, "notice", {}),
     ], false);
-    expect(rows.map((row) => row.msg.notices)).toEqual([["Rate limited"], ["Retrying soon"]]);
+    expect(rows.map((row) => row.msg.notices)).toEqual([["Rate limited", "Retrying soon"]]);
   });
 
   it("shows a failed or cancelled compaction as an error and an unfinished one as running", () => {
@@ -565,8 +636,9 @@ describe("ACP failures Oleafly reports", () => {
     ], false);
 
     const notice = `${zhErrors.acp.notice.outside_project}: ${zhErrors.acp.notice.outside_project_path.replace("{{path}}", "/etc/hosts")}`;
-    expect(rows[1].msg.notices).toEqual([notice]);
-    expect(rows[2].msg.content).toBe(zhErrors.acp.session.silent.replace("{{minutes}}", "20"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].msg.notices).toEqual([notice]);
+    expect(rows[0].msg.content).toBe(zhErrors.acp.session.silent.replace("{{minutes}}", "20"));
     expect(JSON.stringify(rows)).not.toContain(APP_ERROR_PREFIX);
   });
 
@@ -590,10 +662,9 @@ describe("ACP failures Oleafly reports", () => {
       event(2, "turn_complete", { stopReason: "error", error: failure }),
       event(3, "status", { status: "disconnected", error: failure }),
     ], false);
-    expect(rows.map((row) => row.msg.content)).toEqual([
-      "Working on it",
-      "The agent disconnected before replying. Last output from the agent: panic: boom",
-    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].msg.interimText?.map((run) => run.text)).toEqual(["Working on it"]);
+    expect(rows[0].msg.content).toBe("The agent disconnected before replying. Last output from the agent: panic: boom");
   });
 
   it("passes plain errors and notices from older records through unchanged", () => {
@@ -602,6 +673,331 @@ describe("ACP failures Oleafly reports", () => {
       event(2, "turn_complete", { stopReason: "error", error: "The agent did not reply in time and was stopped." }),
     ], false);
     expect(rows[0].msg.notices).toEqual(["The agent ended its turn without replying.: Check the agent's model and sign-in, then try again."]);
-    expect(rows[1].msg.content).toBe("The agent did not reply in time and was stopped.");
+    expect(rows[0].msg.content).toBe("The agent did not reply in time and was stopped.");
+  });
+});
+
+describe("ACP turns", () => {
+  const at = (sequence: number, kind: string, data: Record<string, unknown>, timestamp: number, turnId = "turn-1"): AcpEvent =>
+    ({ ...event(sequence, kind, data, turnId), timestamp });
+  const say = (sequence: number, value: string, timestamp: number, turnId = "turn-1") =>
+    at(sequence, "agent_message_chunk", { content: { type: "text", text: value } }, timestamp, turnId);
+
+  it("opens the turn's reply as soon as the prompt arrives", () => {
+    const rows = projectAcpEvents([at(1, "user_message", { text: "Fix the intro" }, 1_000)], true);
+    expect(rows.map((row) => row.msg.role)).toEqual(["user", "assistant"]);
+    expect(rows[0].live).toBe(false);
+    expect(rows[1]).toMatchObject({ live: true, turn: { startedAt: 1_000, status: "running" }, msg: { content: "" } });
+  });
+
+  it("folds a five-tool turn into one reply that knows how long it worked", () => {
+    const reads = Array.from({ length: 5 }, (_, index) =>
+      at(index + 2, "tool_call", { toolCallId: `read-${index}`, title: `Read part ${index + 1}`, status: "completed" }, 2_000 + index * 1_000));
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Read the paper" }, 1_000),
+      ...reads,
+      say(7, "It reads well.", 7_500),
+      at(8, "turn_complete", { stopReason: "end_turn" }, 8_000),
+    ], false);
+    expect(rows).toHaveLength(2);
+    expect(rows[1].msg.toolCalls).toHaveLength(5);
+    expect(rows[1].msg.content).toBe("It reads well.");
+    expect(rows[1].turn).toEqual({ startedAt: 1_000, endedAt: 8_000, workMs: 7_000, status: "done" });
+    expect(rows[1].live).toBe(false);
+  });
+
+  it("marks tools that ran after the answer started as trailing work", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Fix and save" }, 1),
+      at(2, "tool_call", { toolCallId: "edit", title: "Edit intro", status: "completed" }, 2),
+      say(3, "I fixed the intro.", 3),
+      at(4, "tool_call", { toolCallId: "save", title: "Save notes", status: "completed" }, 4),
+      at(5, "turn_complete", { stopReason: "end_turn" }, 5),
+    ], false);
+    expect(rows[1].msg).toMatchObject({ content: "I fixed the intro.", answerBeforeTool: 1 });
+    expect(rows[1].msg).not.toHaveProperty("interimText");
+  });
+
+  it("turns earlier commentary into interim text once the agent writes again", () => {
+    const project = createAcpProjector();
+    const opening = [
+      at(1, "user_message", { text: "Check it" }, 1),
+      say(2, "Reading first.", 2),
+      at(3, "tool_call", { toolCallId: "read", title: "Read main.tex", status: "completed" }, 3),
+    ];
+    expect(project(opening, true)[1].msg).toMatchObject({ content: "Reading first.", answerBeforeTool: 0 });
+    const rows = project([...opening, say(4, "All good.", 4)], true);
+    expect(rows[1].msg).toMatchObject({
+      content: "All good.",
+      interimText: [{ id: "session-1:2", text: "Reading first.", beforeTool: 0 }],
+    });
+    expect(rows[1].msg).not.toHaveProperty("answerBeforeTool");
+  });
+
+  it("changes only the answer while its tokens stream", () => {
+    const project = createAcpProjector();
+    const opening = [
+      at(1, "user_message", { text: "Check it" }, 1),
+      say(2, "Reading first.", 2),
+      at(3, "tool_call", { toolCallId: "read", title: "Read main.tex", status: "completed" }, 3),
+      say(4, "All", 4),
+    ];
+    const first = project(opening, true);
+    const second = project([...opening, say(5, " good.", 5)], true);
+    expect(second[0]).toBe(first[0]);
+    expect(second[1].msg.content).toBe("All good.");
+    expect(second[1].msg.interimText).toBe(first[1].msg.interimText);
+    expect(second[1].msg.toolCalls).toBe(first[1].msg.toolCalls);
+    expect(second[1].msg.turn).toBe(first[1].msg.turn);
+  });
+
+  it("keeps settled turns as they were while a later turn streams", () => {
+    const project = createAcpProjector();
+    const opening = [
+      at(1, "user_message", { text: "One" }, 1),
+      say(2, "First.", 2),
+      at(3, "turn_complete", { stopReason: "end_turn" }, 3),
+      at(4, "user_message", { text: "Two" }, 4, "turn-2"),
+      say(5, "Sec", 5, "turn-2"),
+    ];
+    const first = project(opening, true);
+    const second = project([...opening, say(6, "ond.", 6, "turn-2")], true);
+    expect(second.slice(0, 3).every((entry, index) => entry === first[index])).toBe(true);
+    expect(second[3].msg.content).toBe("Second.");
+  });
+
+  it("times a thought until the agent moves on", () => {
+    const thinking = [
+      at(1, "user_message", { text: "Think" }, 1_000),
+      at(2, "agent_thought_chunk", { content: { type: "text", text: "Weighing" } }, 2_000),
+      at(3, "agent_thought_chunk", { content: { type: "text", text: " options" } }, 3_000),
+    ];
+    expect(projectAcpEvents(thinking, true)[1].msg.reasoningBlocks?.[0].ms).toBeUndefined();
+    const rows = projectAcpEvents([...thinking, say(4, "Decided.", 6_500)], true);
+    expect(rows[1].msg.reasoningBlocks).toEqual([{ id: "session-1:2", text: "Weighing options", beforeTool: 0, ms: 4_500 }]);
+  });
+
+  it("leaves a thought untimed when its turn never ended and the next prompt comes hours later", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Think" }, 1_000),
+      at(2, "agent_thought_chunk", { content: { type: "text", text: "Weighing" } }, 2_000),
+      at(3, "user_message", { text: "Are you there?" }, 18_000_000, "turn-2"),
+    ], false);
+    expect(rows[1].msg.reasoningBlocks).toEqual([{ id: "session-1:2", text: "Weighing", beforeTool: 0 }]);
+  });
+
+  it("splits a turn at a steer and continues it under the steered message", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Review the paper" }, 1_000),
+      say(2, "Starting with the intro.", 2_000),
+      at(3, "user_message", { text: "Skip the intro", steered: true }, 4_000),
+      say(4, "Moving to the methods.", 5_000),
+      at(5, "turn_complete", { stopReason: "end_turn" }, 9_000),
+    ], false);
+    expect(rows.map((row) => [row.msg.role, row.msg.content])).toEqual([
+      ["user", "Review the paper"],
+      ["assistant", "Starting with the intro."],
+      ["user", "Skip the intro"],
+      ["assistant", "Moving to the methods."],
+    ]);
+    expect(rows[1].turn).toEqual({ startedAt: 1_000, endedAt: 4_000, workMs: 3_000, status: "done" });
+    expect(rows[2].msg.steered).toBe(true);
+    expect(rows[3].turn).toEqual({ startedAt: 4_000, endedAt: 9_000, workMs: 5_000, status: "done", continued: true });
+  });
+
+  it("splits only once after back-to-back steers", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Review the paper" }, 1_000),
+      at(2, "user_message", { text: "Only the intro", steered: true }, 2_000),
+      at(3, "user_message", { text: "And the title", steered: true }, 3_000),
+      say(4, "Both are fine.", 4_000),
+      at(5, "turn_complete", { stopReason: "end_turn" }, 6_000),
+    ], false);
+    expect(rows.map((row) => row.msg.role)).toEqual(["user", "user", "user", "assistant"]);
+    expect(rows[3].turn).toEqual({ startedAt: 1_000, endedAt: 6_000, workMs: 5_000, status: "done" });
+  });
+
+  it("says when the user stopped a turn and when it failed", () => {
+    const prompt = at(1, "user_message", { text: "Go" }, 1);
+    expect(projectAcpEvents([prompt, at(2, "turn_complete", { stopReason: "cancelled" }, 5)], false)[1].turn)
+      .toEqual({ startedAt: 1, endedAt: 5, workMs: 4, status: "stopped" });
+    expect(projectAcpEvents([prompt, at(2, "status", { status: "cancelled" }, 3)], false)[1].turn?.status).toBe("stopped");
+    expect(projectAcpEvents([prompt, at(2, "status", { status: "disconnected" }, 3)], false)[1].turn?.status).toBe("stopped");
+    expect(projectAcpEvents([prompt, at(2, "status", { status: "failed", error: "boom" }, 3)], false)[1].msg)
+      .toMatchObject({ content: "boom", failed: true, turn: { status: "failed" } });
+  });
+
+  it("keeps a finished turn as it was when the agent fails later", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Go" }, 1),
+      say(2, "Done.", 2),
+      at(3, "turn_complete", { stopReason: "end_turn" }, 3),
+      at(4, "status", { status: "disconnected", error: "connection lost" }, 60_000),
+    ], false);
+    expect(rows).toHaveLength(3);
+    expect(rows[1].msg).toMatchObject({ content: "Done.", turn: { status: "done" } });
+    expect(rows[1].msg.failed).toBeUndefined();
+    expect(rows[2].msg).toMatchObject({ role: "assistant", content: "connection lost", failed: true });
+    expect(rows[2].msg.turn).toBeUndefined();
+  });
+
+  it("settles an unfinished turn when the session stops running", () => {
+    const project = createAcpProjector();
+    const events = [
+      at(1, "user_message", { text: "Build" }, 1),
+      at(2, "tool_call", { toolCallId: "build", title: "Run latexmk", status: "in_progress" }, 2),
+    ];
+    expect(project(events, true)[1]).toMatchObject({ live: true, turn: { status: "running" } });
+    const settled = project(events, false);
+    expect(settled[1]).toMatchObject({ live: false, turn: { startedAt: 1, status: "done" } });
+    expect(settled[1].msg.toolCalls?.[0]).toMatchObject({ status: "done", interrupted: true });
+  });
+
+  it("does not show a finished turn as live while the next prompt is on its way", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Go" }, 1),
+      say(2, "Done.", 2),
+      at(3, "turn_complete", { stopReason: "end_turn" }, 3),
+    ], true);
+    expect(rows[1].live).toBe(false);
+  });
+
+  it("ends a turn that never finished when the next prompt starts", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "One" }, 1),
+      at(2, "tool_call", { toolCallId: "build", title: "Run latexmk", status: "in_progress" }, 2),
+      at(3, "user_message", { text: "Two" }, 3, "turn-2"),
+    ], true);
+    expect(rows[1].msg.turn?.status).toBe("done");
+    expect(rows[1].msg.toolCalls?.[0]).toMatchObject({ status: "done", interrupted: true, endedAt: 3 });
+    expect(rows[3]).toMatchObject({ live: true, turn: { startedAt: 3, status: "running" } });
+  });
+
+  it("moves the plan to the reply its update came with after a steer", () => {
+    const events = [
+      at(1, "user_message", { text: "Fix the proof" }, 1),
+      at(2, "plan", { entries: [{ content: "Read", status: "in_progress" }] }, 2),
+      at(3, "user_message", { text: "Faster", steered: true }, 3),
+      say(4, "On it.", 4),
+    ];
+    expect(projectAcpEvents(events, true).map((row) => row.todos?.length ?? 0)).toEqual([0, 1, 0, 0]);
+    const rows = projectAcpEvents([
+      ...events,
+      at(5, "plan", { entries: [{ content: "Read", status: "completed" }, { content: "Fix", status: "unknown" }] }, 5),
+    ], true);
+    expect(rows.map((row) => row.todos?.length ?? 0)).toEqual([0, 0, 0, 2]);
+    expect(rows[3].todos?.map((todo) => todo.status)).toEqual(["completed", "pending"]);
+    expect(rows[3]).toMatchObject({ live: true, msg: { content: "On it." } });
+  });
+
+  it("points the live reply at the call the oldest request waits on", () => {
+    const options = [{ optionId: "yes", name: "Allow", kind: "allow_once" }];
+    const events = [
+      at(1, "user_message", { text: "Edit both" }, 1),
+      at(2, "tool_call", { toolCallId: "first", title: "Edit a.tex", kind: "edit", status: "pending" }, 2),
+      at(3, "tool_call", { toolCallId: "second", title: "Edit b.tex", kind: "edit", status: "pending" }, 3),
+      at(4, "permission", { id: "p1", toolCallId: "first", title: "Edit a.tex?", options }, 4),
+      at(5, "permission", { id: "p2", toolCallId: "second", title: "Edit b.tex?", options }, 5),
+    ];
+    const project = createAcpProjector();
+    const waiting = project(events, true);
+    expect(waiting[1]).toMatchObject({ live: true, approvalWaiting: true, approvalWaitingId: "first" });
+    expect(project(events, true)[1]).toBe(waiting[1]);
+    const next = project([...events, at(6, "permission_resolved", { id: "p1", optionId: "yes", outcome: "selected" }, 6)], true);
+    expect(next[1]).not.toBe(waiting[1]);
+    expect(next[1]).toMatchObject({ approvalWaiting: true, approvalWaitingId: "second" });
+    expect(projectAcpEvents(events, false)[1]).not.toHaveProperty("approvalWaitingId");
+    const unnamed = projectAcpEvents([events[0], at(2, "permission", { id: "p3", title: "Run it?", options }, 2)], true);
+    expect(unnamed[1].approvalWaiting).toBe(true);
+    expect(unnamed[1]).not.toHaveProperty("approvalWaitingId");
+  });
+
+  it("stops waiting on a request whose turn ended without an answer", () => {
+    const rows = projectAcpEvents([
+      at(1, "user_message", { text: "Edit" }, 1),
+      at(2, "permission", { id: "p1", toolCallId: "edit", title: "Edit?", options: [] }, 2),
+      at(3, "turn_complete", { stopReason: "end_turn" }, 3),
+      at(4, "user_message", { text: "Again" }, 4, "turn-2"),
+    ], true);
+    expect(rows.at(-1)).toMatchObject({ live: true });
+    expect(rows.at(-1)).not.toHaveProperty("approvalWaiting");
+  });
+});
+
+describe("ACP tool rows", () => {
+  it("keeps each call's kind, subjects and exit code once it settled", () => {
+    const rows = projectAcpEvents([
+      event(1, "user_message", { text: "Build" }),
+      event(2, "tool_call", { toolCallId: "build", title: "Run make", kind: "execute", status: "in_progress", rawInput: { command: "make all", env: { TOKEN: "x" } } }),
+      event(3, "tool_call_update", { toolCallId: "build", status: "failed", rawOutput: { exit_code: 2, stdout: "boom" } }),
+      event(4, "turn_complete", { stopReason: "end_turn" }),
+    ], false);
+    const tool = rows[1].msg.toolCalls?.[0];
+    expect(tool).toMatchObject({ kind: "execute", status: "error", startedAt: 2, endedAt: 3 });
+    expect(JSON.parse(tool?.input ?? "{}")).toEqual({ command: "make all" });
+    expect(JSON.parse(tool?.meta ?? "{}")).toEqual({ exitCode: 2 });
+  });
+
+  it("marks a compaction so the rows draw it as a notice", () => {
+    const rows = projectAcpEvents([event(1, "compaction", { compactionId: "c1", status: "completed", summary: "Kept the plan." })], false);
+    expect(rows[0].msg.toolCalls?.[0]).toMatchObject({ id: "compaction:c1", kind: "compaction", status: "done" });
+  });
+
+  it("records the answer to a permission on the call it gated", () => {
+    const rows = projectAcpEvents([
+      event(1, "user_message", { text: "Edit" }),
+      event(2, "tool_call", { toolCallId: "edit", title: "Edit main.tex", kind: "edit", status: "pending" }),
+      event(3, "permission", { id: "p1", toolCallId: "edit", title: "Edit main.tex?", options: [{ optionId: "yes", name: "Allow", kind: "allow_once" }, { optionId: "no", name: "Reject", kind: "reject_once" }] }),
+      event(4, "permission_resolved", { id: "p1", optionId: "no", outcome: "selected" }),
+      event(5, "tool_call_update", { toolCallId: "edit", status: "failed" }),
+      event(6, "turn_complete", { stopReason: "end_turn" }),
+    ], false);
+    expect(rows[1].msg.toolCalls).toHaveLength(1);
+    expect(rows[1].msg.toolCalls?.[0]).toMatchObject({ id: "edit", approvalOutcome: "declined", approval: "rejected", status: "error" });
+  });
+
+  it("draws no approval for a request Oleafly answered itself, but keeps the person's own answers", () => {
+    const options = [{ optionId: "yes", name: "Allow", kind: "allow_once" }];
+    const rows = projectAcpEvents([
+      event(1, "user_message", { text: "Read the skill" }),
+      event(2, "tool_call", { toolCallId: "read", title: "Read SKILL.md", kind: "read", status: "pending" }),
+      event(3, "permission", { id: "p1", toolCallId: "read", title: "Read SKILL.md?", options }),
+      event(4, "permission_resolved", { id: "p1", optionId: "yes", outcome: "selected", automatic: true }),
+      event(5, "permission", { id: "p2", title: "Run the task command?", options }),
+      event(6, "permission_resolved", { id: "p2", optionId: null, outcome: "cancelled", automatic: true }),
+      event(7, "tool_call", { toolCallId: "edit", title: "Edit main.tex", kind: "edit", status: "pending" }),
+      event(8, "permission", { id: "p3", toolCallId: "edit", title: "Edit main.tex?", options }),
+      event(9, "permission_resolved", { id: "p3", optionId: null, outcome: "cancelled" }),
+      event(10, "turn_complete", { stopReason: "end_turn" }),
+    ], false);
+    const tools = rows[1].msg.toolCalls ?? [];
+    expect(tools.map((tool) => tool.id)).toEqual(["read", "edit"]);
+    expect(tools[0]).not.toHaveProperty("approvalOutcome");
+    expect(tools[1]).toMatchObject({ approvalOutcome: "dismissed" });
+  });
+
+  it("adds a lone approval for a call the agent never reported", () => {
+    const rows = projectAcpEvents([
+      event(1, "user_message", { text: "Read" }),
+      event(2, "permission", { id: "p2", toolCallId: "ghost", title: "Read E2E evidence", options: [{ optionId: "ok", name: "Allow", kind: "allow_always" }] }),
+      event(3, "permission_resolved", { id: "p2", optionId: "ok", outcome: "selected" }),
+      event(4, "permission", { id: "p3", title: "Something else", options: [] }),
+      event(5, "permission_resolved", { id: "p3", optionId: null, outcome: "cancelled" }),
+      event(6, "permission", { id: "p4", title: "Expired", options: [] }),
+      event(7, "permission_resolved", { id: "p4", outcome: "cancelled" }),
+    ], false);
+    expect(rows[1].msg.toolCalls).toEqual([
+      { id: "approval:p2", name: "Read E2E evidence", status: "done", kind: "approval", approvalOutcome: "approvedAlways", startedAt: 3, endedAt: 3 },
+      { id: "approval:p3", name: "Something else", status: "done", kind: "approval", approvalOutcome: "dismissed", startedAt: 5, endedAt: 5 },
+    ]);
+  });
+
+  it("settles running calls by how the turn ended", () => {
+    const run = (end: AcpEvent) =>
+      projectAcpEvents([event(1, "user_message", { text: "Go" }), event(2, "tool_call", { toolCallId: "t", title: "Work", status: "in_progress" }), end], false)[1]
+        .msg.toolCalls?.[0];
+    expect(run(event(3, "turn_complete", { stopReason: "end_turn" }))).toMatchObject({ status: "done" });
+    expect(run(event(3, "turn_complete", { stopReason: "cancelled" }))).toMatchObject({ status: "done", interrupted: true });
+    expect(run(event(3, "status", { status: "failed" }))).toMatchObject({ status: "error" });
   });
 });

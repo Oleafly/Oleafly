@@ -64,7 +64,6 @@
       "sectionLabel": "Agenți din linia de comandă",
       "signInCommandLabel": "Comandă de autentificare",
       "versionLabel": "Versiune",
-      "updateBridge": "Actualizează puntea",
       "program": {
         "label": "Program",
         "bridgeLabel": "Programul {{cli}}",
@@ -191,6 +190,52 @@
           "command": "Folosește hermes sau calea completă către el, începând cu /.",
           "profile": "Folosește litere mici, cifre, cratime și liniuțe de subliniere."
         }
+      },
+      "picker": {
+        "title": "În selectorul de modele",
+        "description": "Agenții ascunși își păstrează conversațiile și setările. Doar dispar din selectorul de modele.",
+        "installed_one": "{{count}} agent instalat",
+        "installed_few": "{{count}} agenți instalați",
+        "installed_other": "{{count}} de agenți instalați",
+        "show": "Arată în selectorul de modele",
+        "reorder": "Mută {{agent}}"
+      },
+      "performance": {
+        "title": "Performanță",
+        "lowerPriority": {
+          "label": "Păstrează Oleafly receptiv",
+          "description": "Programele agenților și comenzile pe care le rulează primesc o prioritate CPU puțin mai mică, ca tastarea și compilarea să rămână fluide cât timp lucrează un agent. Se aplică agenților porniți după schimbare."
+        }
+      },
+      "updates": {
+        "title": "Actualizări",
+        "automatic": {
+          "label": "Caută automat actualizări pentru agenți",
+          "description": "Caută versiuni mai noi de Claude Code, Codex și celelalte instrumente de linie de comandă când deschizi această pagină și apoi la fiecare oră cât timp rămâne deschisă."
+        },
+        "status": {
+          "available_one": "{{count}} actualizare disponibilă",
+          "available_few": "{{count}} actualizări disponibile",
+          "available_other": "{{count}} de actualizări disponibile",
+          "upToDate": "Toți agenții sunt actualizați",
+          "notChecked": "Nu s-a verificat încă",
+          "checking": "Se caută actualizări"
+        },
+        "checkNow": "Verifică acum",
+        "checkedJustNow": "Verificat chiar acum",
+        "checked": "Verificat {{time}}",
+        "outdated": "{{agent}} {{installed}}, cea mai nouă {{latest}}",
+        "bridgeOutdated": "Puntea {{agent}} {{installed}}, cea mai nouă {{latest}}",
+        "update": "Actualizează",
+        "updating": "Se actualizează",
+        "copyCommand": "Copiază comanda",
+        "waiting": "Se așteaptă terminarea actualizării altui agent.",
+        "updated": "{{agent}} a fost actualizat la {{version}}.",
+        "unchanged": "Actualizarea s-a terminat, dar {{agent}} raportează în continuare {{version}}."
+      },
+      "mcpServers": {
+        "label": "Încarcă serverele mele MCP din Claude Code",
+        "description": "Activat: Claude Code pornește și serverele MCP și conectorii pe care i-ai configurat pentru el, iar o conversație nouă așteaptă să se conecteze, adesea câteva secunde. Dezactivat: conversațiile pornesc mai repede și folosesc doar instrumentele Oleafly. Se aplică conversațiilor noi și celor repornite."
       }
     },
     "approvals": {
@@ -362,7 +407,20 @@
       "title": "Modele",
       "unreachable": "Furnizorul nu a putut fi contactat.",
       "unreadableList": "Furnizorul a returnat modele pe care Oleafly nu le-a putut citi.",
-      "updated": "Actualizat la {{time}}"
+      "updated": "Actualizat la {{time}}",
+      "favorites": {
+        "title": "Favorite pe care nu le poți folosi pe acest computer",
+        "description": "Furnizorul sau agentul lor nu este configurat aici, așa că selectorul de modele le ascunde. Dacă sincronizezi setările, când elimini unul, el dispare și de pe celelalte computere ale tale.",
+        "removeAriaLabel": "Elimină {{model}} de la favorite",
+        "addAriaLabel": "Adaugă {{model}} la favorite",
+        "removeOrphanAriaLabel": "Elimină de la favorite modelul {{model}} ({{provider}})"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} din {{total}} activate, {{count}} favorit",
+      "enabledAndFavoriteCount_few": "{{enabled}} din {{total}} activate, {{count}} favorite",
+      "enabledAndFavoriteCount_other": "{{enabled}} din {{total}} activate, {{count}} de favorite",
+      "filterLabel": "Filtrează modelele",
+      "noMatch": "Niciun model nu corespunde acestui filtru.",
+      "showInPickers": "Arată {{model}} în selectoarele de modele"
     },
     "personas": {
       "addStarter": "Adaugă personajul",
@@ -503,7 +561,8 @@
         "mcp": "MCP",
         "personas": "Personaje",
         "providers": "Furnizori și chei",
-        "skills": "Abilități"
+        "skills": "Abilități",
+        "dictation": "Dictare"
       }
     },
     "skills": {
@@ -674,6 +733,39 @@
         "saved": "Cheile Mathpix au fost salvate.",
         "removed": "Cheile Mathpix au fost eliminate.",
         "privacy": "Oleafly îi cere lui Mathpix să nu-ți păstreze imaginile și șterge fiecare PDF de pe Mathpix după ce citește rezultatul."
+      }
+    },
+    "dictation": {
+      "description": "Vorbește în caseta de mesaj a asistentului. Vorbirea este transcrisă pe acest computer și nu îl părăsește niciodată. Dictarea funcționează cel mai bine pentru proză. Ecuațiile și comenzile LaTeX dictate sunt transcrise prost.",
+      "unsupported": "Dictarea necesită macOS 13.3 sau o versiune mai nouă.",
+      "unsupportedProcessor": "Dictarea necesită un procesor cu AVX2, iar procesorul acestui computer nu îl are.",
+      "model": {
+        "label": "Model de dictare",
+        "description": "Se descarcă o singură dată de pe Hugging Face și rămâne pe acest computer. Modelele mai mari sunt mai precise, dar mai lente.",
+        "fast": "Rapid (base, {{size}})",
+        "accurate": "Precis (small, {{size}})",
+        "best": "Cel mai bun (large-v3-turbo, {{size}})",
+        "ready": "Descărcat",
+        "downloading": "Se descarcă {{progress}}",
+        "download": "Descarcă",
+        "downloadFailed": "Descărcarea a eșuat: {{message}}"
+      },
+      "language": {
+        "label": "Limbă",
+        "description": "Whisper detectează singur limba. Dacă alegi una, transcrierea devine mai precisă.",
+        "auto": "Detectează automat",
+        "search": "Caută limbi"
+      },
+      "microphone": {
+        "label": "Microfon",
+        "description": "Microfonul din care înregistrează dictarea.",
+        "default": "Microfonul implicit al sistemului"
+      },
+      "enter": {
+        "label": "Enter în timpul dictării",
+        "description": "Ce face Enter cât timp dictezi. Escape anulează.",
+        "insert": "Oprește și inserează",
+        "send": "Oprește, inserează și trimite"
       }
     }
   },
@@ -2682,6 +2774,30 @@
       "notesForward": {
         "description": "Mergi din nou înainte după ce te-ai întors.",
         "label": "Notițe: înainte"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Deschide alt terminal lângă cel în care scrii.",
+        "label": "Împarte terminalul în panouri alăturate"
+      },
+      "splitTerminalStacked": {
+        "description": "Deschide alt terminal sub cel în care scrii.",
+        "label": "Împarte terminalul în panouri stivuite"
+      },
+      "toggleDiffPanel": {
+        "label": "Arată sau ascunde comparația",
+        "description": "Arată modificările conversației curente în fila Comparație sau închide fila când este afișată."
+      },
+      "assistantModelPicker": {
+        "label": "Deschide selectorul de modele",
+        "description": "Deschide selectorul de modele când caseta de mesaj a asistentului este activă."
+      },
+      "assistantEffort": {
+        "label": "Schimbă efortul de raționament",
+        "description": "Treci la următorul nivel al efortului de raționament când caseta de mesaj a asistentului este activă."
+      },
+      "startDictation": {
+        "label": "Pornește dictarea",
+        "description": "Pornește dictarea în caseta de mesaj a asistentului. Nu este setată nicio tastă până nu alegi una."
       }
     },
     "application": {
@@ -2692,7 +2808,8 @@
       "recording": "Se înregistrează",
       "resetAriaLabel": "Resetează {{action}}",
       "recorded": "{{action}}: scurtătura este acum {{shortcut}}",
-      "resetDone": "{{action}}: scurtătura a revenit la {{shortcut}}"
+      "resetDone": "{{action}}: scurtătura a revenit la {{shortcut}}",
+      "unbound": "Nesetată"
     },
     "builtIn": {
       "labels": {
@@ -2858,6 +2975,15 @@
         "descriptionMac": "Oleafly se deschide în fundal când te conectezi. Când îi închizi fereastra, rămâne în bara de meniu, așa că scurtătura funcționează mereu. Ieși din aplicație folosind pictograma din bara de meniu.",
         "description": "Oleafly se deschide în fundal când te conectezi. Când îi închizi fereastra, rămâne în zona de notificare, așa că scurtătura funcționează mereu. Ieși din aplicație folosind pictograma din zona de notificare."
       }
+    },
+    "terminalKeys": {
+      "clear": "Golește terminalul",
+      "menu": "Deschide meniul terminalului",
+      "copy": "Copiază din terminal",
+      "paste": "Lipește în terminal",
+      "undo": "Anulează în terminal",
+      "move": "Mută cursorul în terminal",
+      "delete": "Șterge text în terminal"
     }
   },
   "systemIntegration": {
@@ -2987,6 +3113,7 @@
     "levels": {
       "label": "Nivel",
       "all": "Toate",
+      "info": "Informații",
       "warning": "Avertismente",
       "error": "Erori"
     },
@@ -2998,12 +3125,23 @@
     "actions": {
       "export": "Exportă",
       "openFolder": "Deschide folderul jurnalelor",
-      "clear": "Golește"
+      "clear": {
+        "all": "Șterge toate jurnalele",
+        "info": "Șterge informațiile",
+        "warning": "Șterge avertismentele",
+        "error": "Șterge erorile"
+      }
     },
     "groups": {
       "today": "Astăzi",
       "yesterday": "Ieri"
     },
+    "count_one": "{{count}} intrare",
+    "count_few": "{{count}} intrări",
+    "count_other": "{{count}} de intrări",
+    "filteredCount_one": "{{shown}} din {{count}} intrare",
+    "filteredCount_few": "{{shown}} din {{count}} intrări",
+    "filteredCount_other": "{{shown}} din {{count}} de intrări",
     "newestFirst": "Cele mai noi primele",
     "privateDetails": "Privat, omis la export",
     "copyEntry": "Copiază intrarea",
@@ -3023,11 +3161,18 @@
       "showAll": "Arată toate nivelurile"
     },
     "clear": {
-      "title": "Ștergi toate jurnalele?",
-      "confirm": "Șterge jurnalele",
-      "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
+      "title": {
+        "all": "Ștergi toate jurnalele?",
+        "info": "Ștergi informațiile?",
+        "warning": "Ștergi avertismentele?",
+        "error": "Ștergi erorile?"
+      },
       "description_one": "Se șterge {{count}} intrare și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
-      "description_other": "Se șterg toate cele {{count}} de intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat."
+      "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
+      "description_other": "Se șterg toate cele {{count}} de intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
+      "levelDescription_one": "Se șterge {{count}} intrare de la acest nivel. Restul rămâne.",
+      "levelDescription_few": "Se șterg cele {{count}} intrări de la acest nivel. Restul rămâne.",
+      "levelDescription_other": "Se șterg toate cele {{count}} de intrări de la acest nivel. Restul rămâne."
     },
     "toast": {
       "exported": "Jurnale salvate în {{name}}.",
@@ -3037,13 +3182,7 @@
     },
     "dialog": {
       "filterName": "Arhivă Zip"
-    },
-    "count_few": "{{count}} intrări",
-    "count_one": "{{count}} intrare",
-    "count_other": "{{count}} de intrări",
-    "filteredCount_few": "{{shown}} din {{count}} intrări",
-    "filteredCount_one": "{{shown}} din {{count}} intrare",
-    "filteredCount_other": "{{shown}} din {{count}} de intrări"
+    }
   },
   "snippets": {
     "switches": {
@@ -3071,7 +3210,7 @@
       "mine": "Ale tale",
       "packs": "Pachete",
       "builtIn": "Incluse",
-      "add": "Adaugă pachete sau importă…",
+      "add": "Adaugă pachete sau importă",
       "useCollection": "Folosește {{name}}",
       "search": "Caută după nume, declanșator sau text",
       "language": "Limbaj",

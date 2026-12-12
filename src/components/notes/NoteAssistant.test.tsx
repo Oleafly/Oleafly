@@ -2,17 +2,20 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AcpWorkspaceAssistantProps } from "@/components/ai/acp/AcpWorkspaceAssistant";
 import type { AssistantLayoutParts, AssistantScopeValue } from "@/components/ai/assistant-scope";
 import type { ChatComposerHandle } from "@/components/ai/composer/ChatComposer";
+import { pickAgent, pickBuiltInModel } from "@/components/ai/model-picker/runtime-pick";
 import { loadNamespace } from "@/i18n";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import type { AcpAgentStatus, AcpEvent, AcpSession } from "@/lib/acp";
-import { useAcpSessionsStore, type AcpSelection } from "@/store/acp-sessions";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
+import { acpComposerId, useAcpSessionsStore, type AcpSelection } from "@/store/acp-sessions";
 import { selectScopeRuntime, useAssistantRuntimeStore } from "@/store/assistant-runtime";
 import { useChatsStore } from "@/store/chats";
-import { useComposerDrafts } from "@/store/composer-drafts";
-import { beginChatRun, activeChatRun, endChatRun } from "@/components/ai/chat-run-registry";
+import { builtinComposerId, useComposerDrafts } from "@/store/composer-drafts";
+import { beginChatRun, activeChatRun, endChatRun, WORKSPACE_ASSISTANT_SCOPE } from "@/components/ai/chat-run-registry";
 import { NoteAssistant, type NoteAssistantHandle, type NoteEditorBridge } from "./NoteAssistant";
 import { registerNoteEditor as registerOpenEditor } from "@/lib/open-note-editors";
 import { pendingBatches, registerNoteEditor, resetPendingSuggestionsForTest } from "./note-pending-suggestions";
@@ -25,20 +28,16 @@ import { useNotesPrefsStore } from "@/store/notes-prefs";
 const ui = vi.hoisted(() => ({
   scope: null as AssistantScopeValue | null,
   parts: {} as Partial<AssistantLayoutParts>,
+  acpParts: {} as Partial<AssistantLayoutParts>,
   handle: {
     focus: vi.fn(),
     setCaret: vi.fn(),
     insertText: vi.fn(),
     openFilePicker: vi.fn(),
+    isEmpty: vi.fn(() => true),
+    shellElement: vi.fn(() => null),
   },
-  acpProps: null as null | {
-    projectId: string;
-    slot?: string;
-    projectName?: string;
-    variant?: string;
-    tree?: unknown;
-    extraSelections?: () => readonly AcpSelection[];
-  },
+  acpProps: null as null | AcpWorkspaceAssistantProps,
 }));
 
 const tauri = vi.hoisted(() => ({
@@ -65,6 +64,7 @@ vi.mock("./note-selection", async (importOriginal) => ({
 vi.mock("@/components/ai/ChatCore", async () => {
   const { useProvidedAssistantScope } = await import("@/components/ai/assistant-scope");
   const { createElement } = await import("react");
+  const { History, Plus, Settings2, Wrench } = await import("lucide-react");
   return {
     ChatCore: () => {
       const scope = useProvidedAssistantScope();
@@ -72,22 +72,40 @@ vi.mock("@/components/ai/ChatCore", async () => {
       if (scope?.composer?.handle) {
         (scope.composer.handle as { current: ChatComposerHandle | null }).current = ui.handle;
       }
+      const card = createElement(
+        "div",
+        { "data-composer-shell": "" },
+        scope?.composer?.cornerAction,
+        createElement("textarea", { "aria-label": "Message OpenAI", placeholder: scope?.composer?.placeholder }),
+      );
       const parts: AssistantLayoutParts = {
         working: false,
         hasMessages: false,
         scrollRef: { current: null },
         onScroll: () => {},
-        messages: createElement("p", null, "Messages here"),
-        footer: createElement("p", null, "Footer here"),
-        composer: scope?.composer?.frame?.(createElement("div", { "data-chat-composer": "" }, createElement("textarea", { "aria-label": "Box" })), false) ?? null,
+        composer: createElement("div", { "data-chat-composer": "" }, scope?.composer?.cardWrapper?.(card) ?? card),
         dialogs: null,
         newChat: vi.fn(),
         openHistory: vi.fn(),
         stop: vi.fn(),
         chatCount: 0,
-        canStartChat: true,
         setup: null,
-        tools: null,
+        runtime: "built-in",
+        phase: "idle",
+        label: "AI assistant",
+        timeline: createElement("p", null, "Messages here"),
+        notices: [],
+        header: {
+          title: null,
+          untitledLabel: enAi.history.untitled,
+          menu: [],
+          actions: [
+            { id: "new-chat", label: enAi.header.newChat, icon: Plus, onSelect: () => ui.parts.newChat?.() },
+            { id: "history", label: enAi.header.chatHistory, icon: History, onSelect: () => ui.parts.openHistory?.() },
+            { id: "tools", label: "Tools · 3 of 4 enabled", icon: Wrench, onSelect: () => {} },
+            { id: "settings", label: enAi.header.settings, icon: Settings2, onSelect: () => {} },
+          ],
+        },
         ...ui.parts,
       };
       return createElement("div", { "data-testid": "chat-core" }, scope?.layout?.render(parts));
@@ -95,14 +113,61 @@ vi.mock("@/components/ai/ChatCore", async () => {
   };
 });
 
-vi.mock("@/components/ai/acp/AcpWorkspaceAssistant", () => ({
-  AcpWorkspaceAssistant: (props: NonNullable<typeof ui.acpProps>) => {
-    ui.acpProps = props;
-    return <div data-testid="acp-assistant" data-project={props.projectId} data-slot={props.slot} />;
-  },
-}));
+vi.mock("@/components/ai/acp/AcpWorkspaceAssistant", async () => {
+  const { createElement } = await import("react");
+  const { History, Plus, Settings2 } = await import("lucide-react");
+  const { useAcpSessionsStore: sessions } = await import("@/store/acp-sessions");
+  const { acpCancel } = await import("@/lib/acp");
+  return {
+    AcpWorkspaceAssistant: (props: AcpWorkspaceAssistantProps) => {
+      ui.acpProps = props;
+      const key = props.slot ?? props.projectId;
+      const sessionId = sessions((state) => state.activeByProject[key] ?? null);
+      const status = sessions((state) => (sessionId ? state.sessions[sessionId]?.status : undefined));
+      const card = createElement(
+        "div",
+        { "data-composer-shell": "" },
+        props.composerCornerAction,
+        createElement("textarea", { "aria-label": "Message Claude Code", placeholder: props.noteOverrides?.placeholders?.ready }),
+      );
+      const parts: AssistantLayoutParts = {
+        working: status === "running" || status === "cancelling",
+        hasMessages: false,
+        scrollRef: { current: null },
+        onScroll: () => {},
+        composer: createElement("div", { "data-chat-composer": "" }, props.composerCardWrapper?.(card) ?? card),
+        dialogs: null,
+        newChat: () => {},
+        openHistory: () => {},
+        stop: () => {
+          if (sessionId) void acpCancel(props.projectId, sessionId);
+        },
+        chatCount: 0,
+        setup: null,
+        runtime: "acp",
+        phase: "idle",
+        label: "CLI agent assistant",
+        timeline: createElement("p", null, "Agent messages"),
+        notices: [],
+        header: {
+          title: null,
+          untitledLabel: enAi.acp.untitledConversation,
+          menu: [],
+          actions: [
+            { id: "new-conversation", label: enAi.acp.newConversation, icon: Plus, onSelect: () => ui.acpParts.newChat?.() },
+            { id: "history", label: enAi.header.chatHistory, icon: History, onSelect: () => ui.acpParts.openHistory?.() },
+            { id: "agent-setup", label: enAi.acp.agentSetup, icon: Settings2, onSelect: () => {} },
+          ],
+        },
+        ...ui.acpParts,
+      };
+      return createElement("div", { "data-testid": "acp-assistant", "data-project": props.projectId, "data-slot": props.slot }, props.layout?.render(parts));
+    },
+  };
+});
 
 const NOTE: NoteItem = { id: "note-1", title: "Masks", project: "Encoder study", updatedAt: 1, author: "you", summary: "" };
+const LINKED: NoteItem = { ...NOTE, relatedProjectId: "paper" };
 const SOURCE = "---\ntitle: Masks\nid: link-1\n---\n\nRatio 0.75.";
 const AGENT = {
   definition: { id: "claude", name: "Claude Code" },
@@ -127,23 +192,30 @@ function show(options: { note?: NoteItem; notes?: NotesData; bridge?: NoteEditor
   const ref = createRef<NoteAssistantHandle>();
   const scope = { current: document.createElement("div") };
   const editor = options.bridge ?? bridge();
-  const tree = (note: NoteItem) => (
+  const view = render(
     <NotesDataProvider value={options.notes ?? data()}>
       <NoteAssistant
         ref={ref}
-        note={note}
+        note={options.note ?? NOTE}
         bridge={editor}
         shortcutScope={scope}
         viewOnly={options.viewOnly}
       />
-    </NotesDataProvider>
+    </NotesDataProvider>,
   );
-  const view = render(tree(options.note ?? NOTE));
-  return { ...view, ref, editor, rerenderNote: (note: NoteItem) => view.rerender(tree(note)) };
+  return { ...view, ref, editor };
 }
 
 function session(id: string, status: AcpSession["status"]): AcpSession {
   return { id, projectId: "paper", agentId: "claude", status, lastSequence: 0 } as AcpSession;
+}
+
+function useCli() {
+  useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+}
+
+function conversation() {
+  return screen.queryByRole("region", { name: enNotes.assistant.conversation });
 }
 
 beforeAll(async () => {
@@ -153,14 +225,16 @@ beforeAll(async () => {
 const initialPrefs = useNotesPrefsStore.getState();
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   useNotesPrefsStore.setState(initialPrefs, true);
   localStorage.clear();
   ui.scope = null;
   ui.parts = {};
+  ui.acpParts = {};
   ui.acpProps = null;
   for (const fn of Object.values(ui.handle)) fn.mockClear();
   acpLib.acpCancel.mockClear();
-  useAssistantRuntimeStore.setState({ runtime: "built-in", handoffRuntime: null, runtimeByScope: {} });
+  useAssistantRuntimeStore.setState({ runtime: "built-in", runtimeByScope: {} });
   useAcpSessionsStore.setState({ catalog: [], sessions: {}, activeByProject: {}, events: {}, composers: {} });
   vi.spyOn(useAcpSessionsStore.getState(), "refreshCatalog").mockResolvedValue(true);
   useChatsStore.setState({ shownByScope: {} });
@@ -181,6 +255,11 @@ describe("the note assistant", () => {
     await waitFor(() => expect(scope.currentTree()).toEqual([{ path: "assets/plot.png", is_dir: false }]));
     expect(tauri.listFiles).toHaveBeenCalledWith("note-1");
     expect(scope.composer?.placeholder).toBe(enNotes.assistant.placeholder);
+    expect(scope.composer?.acpSlot).toBe("note-1");
+    expect(scope.composer).not.toHaveProperty("contextStrip");
+    expect(scope.composer).not.toHaveProperty("modelGroups");
+    expect(scope.composer).not.toHaveProperty("onPickModelGroup");
+    expect(scope.composer).not.toHaveProperty("frame");
     expect(scope.excludedNames).toContain("research_task_create");
     expect(scope.mentions?.paths).toEqual(["note:Ablations"]);
     const context = await scope.contextBlock?.("q");
@@ -188,8 +267,18 @@ describe("the note assistant", () => {
     expect(scope.systemPrompt?.({ tools: [], context: "", goalLine: "", custom: "" })).toContain(
       "Link to it with oleafly://note/link-1.",
     );
-    expect(screen.getByText("Footer here")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Message OpenAI" })).toBeInTheDocument();
     expect(screen.queryByText("Messages here")).toBeNull();
+    expect(screen.queryByRole("button", { name: enAi.header.chatHistory })).toBeNull();
+  });
+
+  it("puts no strip under the box of a note linked to a project", async () => {
+    show({ note: LINKED });
+    await waitFor(() => expect(ui.scope).not.toBeNull());
+    expect(ui.scope?.composer).not.toHaveProperty("contextStrip");
+    expect(ui.scope?.composer).not.toHaveProperty("contextStripLabel");
+    expect(ui.scope?.composer?.acpSlot).toBe("paper#note-note-1");
+    expect(screen.queryByRole("group", { name: enAi.composer.stripLabel })).toBeNull();
   });
 
   it("uses the project as its folder for a note kept inside a project", async () => {
@@ -204,7 +293,7 @@ describe("the note assistant", () => {
 
   it("offers the research actions as slash commands that send their task", async () => {
     const latestRun = vi.fn(() => "Best ratio 0.6");
-    show({ notes: data({ latestRun }), note: { ...NOTE, relatedProjectId: "paper" } });
+    show({ notes: data({ latestRun }), note: LINKED });
     await waitFor(() => expect(ui.scope).not.toBeNull());
     const send = vi.fn();
     const commands = ui.scope?.composer?.slashCommands?.(send) ?? [];
@@ -223,7 +312,8 @@ describe("the note assistant", () => {
     expect(command("research:proofread").found?.label).toBe(enNotes.prompt.wholeNote.proofread);
     expect(command("research:rewrite").found?.label).toBe(enNotes.prompt.wholeNote.rewrite);
     const selection = { empty: false, content: () => ({}) };
-    const stop = registerOpenEditor("note-1", { editor: { state: { selection, doc: {} } } } as never);
+    const editor = { isDestroyed: false, state: { selection, doc: {} }, on: vi.fn(), off: vi.fn() };
+    const stop = registerOpenEditor("note-1", { editor } as never);
     const { send, found } = command("research:rewrite");
     expect(found?.label).toBe(enNotes.prompt.actions.rewrite);
     found?.action();
@@ -246,30 +336,37 @@ describe("the note assistant", () => {
     show();
     const region = await screen.findByRole("region", { name: enNotes.assistant.conversation });
     expect(within(region).getByText("Messages here")).toBeInTheDocument();
+    const thread = region.querySelector("[data-note-thread]");
     fireEvent.click(screen.getByRole("button", { name: enNotes.assistant.foldConversation }));
-    expect(screen.queryByRole("region", { name: enNotes.assistant.conversation })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: enNotes.assistant.showConversation }));
-    expect(screen.getByRole("region", { name: enNotes.assistant.conversation })).toBeInTheDocument();
+    expect(conversation()).toBeNull();
+    const strip = screen.getByRole("button", { name: enNotes.assistant.showConversation });
+    expect(strip).toHaveAttribute("aria-expanded", "false");
+    expect(strip).toHaveAttribute("aria-controls", thread?.id);
+    fireEvent.click(strip);
+    expect(conversation()).toBeInTheDocument();
   });
 
-  it("starts a new chat and opens this note's chats from the conversation", async () => {
+  it("starts a new chat and opens this note's chats from the card header", async () => {
     const newChat = vi.fn();
     const openHistory = vi.fn();
     ui.parts = { hasMessages: true, chatCount: 3, newChat, openHistory };
     show();
-    fireEvent.click(await screen.findByRole("button", { name: enNotes.assistant.newChat }));
-    fireEvent.click(screen.getByRole("button", { name: enAi.header.chatHistory }));
+    const region = await screen.findByRole("region", { name: enNotes.assistant.conversation });
+    fireEvent.click(within(region).getByRole("button", { name: enAi.header.newChat }));
+    fireEvent.click(within(region).getByRole("button", { name: enAi.header.chatHistory }));
     expect(newChat).toHaveBeenCalledOnce();
     expect(openHistory).toHaveBeenCalledOnce();
+    expect(within(region).queryByRole("button", { name: enAi.header.settings })).toBeNull();
   });
 
-  it("offers past chats while the conversation is empty", async () => {
-    const openHistory = vi.fn();
-    ui.parts = { hasMessages: false, chatCount: 1, openHistory };
+  it("puts History above the box while the note's chat is still empty, and no card", async () => {
+    ui.parts = { hasMessages: false, chatCount: 1 };
     show();
-    fireEvent.click(await screen.findByRole("button", { name: enAi.header.chatHistory }));
-    expect(openHistory).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("button", { name: enNotes.assistant.newChat })).toBeNull();
+    const history = await screen.findByRole("button", { name: enAi.header.chatHistory });
+    expect(history.closest("[data-note-dock-actions]")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: enAi.header.newChat })).toBeNull();
+    expect(screen.queryByRole("region", { name: enNotes.assistant.conversation })).toBeNull();
+    expect(screen.queryByRole("button", { name: enNotes.assistant.foldConversation })).toBeNull();
   });
 
   it("keeps the glow on while a turn runs and stops it from the pill", async () => {
@@ -279,6 +376,7 @@ describe("the note assistant", () => {
     const run = beginChatRun(new AbortController(), "note-1", "note:note-1");
     show();
     const stopButton = await screen.findByRole("button", { name: enAi.composer.stop });
+    expect(document.querySelector("[data-prompt-state]")).toHaveAttribute("data-working", "true");
     fireEvent.click(stopButton);
     expect(stop).toHaveBeenCalledOnce();
     endChatRun(run);
@@ -286,13 +384,10 @@ describe("the note assistant", () => {
 
   it("mounts the chat only once the folded prompt opens, unless the note has a chat", async () => {
     useNotesPrefsStore.getState().set("promptCollapsed", true);
-    const refresh = vi.mocked(useAcpSessionsStore.getState().refreshCatalog);
-    refresh.mockClear();
     tauri.listFiles.mockClear();
     const view = show();
     await act(async () => {});
     expect(screen.queryByTestId("chat-core")).toBeNull();
-    expect(refresh).not.toHaveBeenCalled();
     expect(tauri.listFiles).not.toHaveBeenCalled();
     act(() => view.ref.current?.focus());
     expect(await screen.findByTestId("chat-core")).toBeInTheDocument();
@@ -304,6 +399,19 @@ describe("the note assistant", () => {
     expect(await screen.findByTestId("chat-core")).toBeInTheDocument();
   });
 
+  it("leaves the agent list to the shared picker source", async () => {
+    const refresh = vi.mocked(useAcpSessionsStore.getState().refreshCatalog);
+    refresh.mockClear();
+    render(
+      <NotesDataProvider value={data()}>
+        <NoteAssistant note={NOTE} bridge={bridge()} shortcutScope={{ current: null }} />
+        <NoteAssistant note={{ ...NOTE, id: "note-2", title: "Ablations" }} bridge={bridge()} shortcutScope={{ current: null }} />
+      </NotesDataProvider>,
+    );
+    await waitFor(() => expect(ui.scope).not.toBeNull());
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it("puts a quote into the draft of a prompt that was never opened", async () => {
     useNotesPrefsStore.getState().set("promptCollapsed", true);
     const { ref } = show();
@@ -312,9 +420,15 @@ describe("the note assistant", () => {
     expect(await screen.findByTestId("chat-core")).toBeInTheDocument();
   });
 
-  it("folds into the pill from the composer's collapse button", async () => {
+  it("folds into the pill from the collapse button in the composer's corner", async () => {
     show();
-    fireEvent.click(await screen.findByRole("button", { name: enNotes.prompt.collapse }));
+    const shell = await waitFor(() => {
+      const found = document.querySelector("[data-composer-shell]");
+      if (!found) throw new Error("no composer yet");
+      return found as HTMLElement;
+    });
+    expect(shell.closest(".note-prompt-glow")).not.toBeNull();
+    fireEvent.click(within(shell).getByRole("button", { name: enNotes.prompt.collapse }));
     expect(document.querySelector("[data-prompt-state]")).toHaveAttribute("data-prompt-state", "collapsed");
   });
 
@@ -326,30 +440,38 @@ describe("the note assistant", () => {
     act(() => ref.current?.quote("mask ratio\nper pixel"));
     await waitFor(() => expect(ui.handle.insertText).toHaveBeenCalledWith("> mask ratio\n> per pixel\n\n"));
     expect(ui.handle.setCaret).toHaveBeenCalledWith(0);
-    act(() => ref.current?.focus());
+    act(() => ref.current?.quote("Ratio"));
     await waitFor(() => expect(ui.handle.focus).toHaveBeenCalled());
   });
 
-  it("switches to a CLI agent picked in the model menu", async () => {
+  it("switches only this note to a CLI agent picked in the picker's rail and carries the draft", async () => {
     useAcpSessionsStore.setState({ catalog: [AGENT] });
-    vi.spyOn(await import("@/lib/acp"), "acpUsable").mockReturnValue(true);
-    show({ note: { ...NOTE, relatedProjectId: "paper" } });
-    await waitFor(() => expect(ui.scope?.composer?.modelGroups?.[0].models).toEqual([{ id: "claude", name: "Claude Code" }]));
-    expect(ui.scope?.composer?.onPickModelGroup?.("openai", "gpt")).toBe(false);
+    show({ note: LINKED });
+    await waitFor(() => expect(ui.scope?.composer?.acpSlot).toBe("paper#note-note-1"));
+    const scope = ui.scope as AssistantScopeValue;
+    const from = builtinComposerId("note-1");
+    const to = acpComposerId("paper#note-note-1", "claude");
+    useComposerDrafts.getState().setText(from, "Tighten the abstract");
     act(() => {
-      expect(ui.scope?.composer?.onPickModelGroup?.("note-cli-agents", "claude")).toBe(true);
+      pickAgent(
+        { setRuntime: scope.setRuntime, acpSlot: "paper#note-note-1", builtInMemory: scope.modelMemory, fromComposerId: from },
+        "claude",
+        to,
+      );
     });
     expect(selectScopeRuntime("note:note-1")(useAssistantRuntimeStore.getState())).toBe("acp");
+    expect(selectScopeRuntime("note:note-2")(useAssistantRuntimeStore.getState())).toBe("acp");
+    expect(selectScopeRuntime(WORKSPACE_ASSISTANT_SCOPE)(useAssistantRuntimeStore.getState())).toBe("built-in");
+    expect(useComposerDrafts.getState().drafts[to]?.text).toBe("Tighten the abstract");
     expect(useAcpSessionsStore.getState().composers["paper#note-note-1"]?.agentId).toBe("claude");
     const acp = await screen.findByTestId("acp-assistant");
     expect(acp).toHaveAttribute("data-project", "paper");
     expect(acp).toHaveAttribute("data-slot", "paper#note-note-1");
-    expect(ui.acpProps?.variant).toBe("note");
-    expect(ui.acpProps?.tree).toBeUndefined();
+    expect(ui.acpProps).toMatchObject({ variant: "note", runtimeScope: "note:note-1", tree: undefined });
     const [context] = ui.acpProps?.extraSelections?.() ?? [];
     expect(context?.text).toContain('<note title="Masks">');
-    expect(screen.getByRole("group", { name: enAi.runtime.ariaLabel })).toBeInTheDocument();
-    expect(screen.getByText(enNotes.assistant.agentCanEdit)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${enNotes.assistant.label} Claude Code`, hidden: true })).toBeInTheDocument();
+    expect(screen.getByTestId("note-agent-writes")).toHaveTextContent(enNotes.assistant.agentCanEdit);
     act(() => {
       useAcpSessionsStore.setState({
         sessions: {
@@ -361,14 +483,82 @@ describe("the note assistant", () => {
         activeByProject: { "paper#note-note-1": "s9" },
       });
     });
-    expect(screen.queryByText(enNotes.assistant.agentCanEdit)).toBeNull();
+    expect(screen.queryByTestId("note-agent-writes")).toBeNull();
   });
 
-  it("runs a CLI agent in the note's folder, turns its replies into suggestions and releases it on close", async () => {
-    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+  it("goes back to an Oleafly model from a CLI note with no usable agent", async () => {
+    useCli();
+    show();
+    await screen.findByTestId("acp-assistant");
+    const props = ui.acpProps as AcpWorkspaceAssistantProps;
+    expect(props.runtimeScope).toBe("note:note-1");
+    expect(props.builtInComposerId).toBe(builtinComposerId("note-1"));
+    const from = acpComposerId("note-1", null);
+    useComposerDrafts.getState().setText(from, "Back to the Oleafly model");
+    act(() => {
+      pickBuiltInModel(
+        {
+          setRuntime: (next) => useAssistantRuntimeStore.getState().setScopeRuntime(props.runtimeScope ?? "", next),
+          acpSlot: props.slot ?? "",
+          builtInMemory: props.builtInModelMemory,
+          fromComposerId: from,
+        },
+        { providerId: "openai", modelId: "gpt-5" },
+        props.builtInComposerId,
+      );
+    });
+    expect(await screen.findByTestId("chat-core")).toBeInTheDocument();
+    expect(selectScopeRuntime("note:note-1")(useAssistantRuntimeStore.getState())).toBe("built-in");
+    expect(ui.scope?.modelMemory?.read()).toEqual({ providerId: "openai", modelId: "gpt-5" });
+    expect(useComposerDrafts.getState().drafts[builtinComposerId("note-1")]?.text).toBe("Back to the Oleafly model");
+  });
+
+  it("gives a CLI agent the note copy, the research actions and the card header for the note's slot", async () => {
+    useCli();
+    useAcpSessionsStore.setState({ catalog: [AGENT], composers: { "paper#note-note-1": { agentId: "claude" } } });
+    const newChat = vi.fn();
+    const openHistory = vi.fn();
+    ui.acpParts = { chatCount: 2, hasMessages: true, newChat, openHistory };
+    show({ note: LINKED });
+    await screen.findByTestId("acp-assistant");
+    const placeholder = enNotes.assistant.cliPlaceholder.replace("{{agent}}", "Claude Code");
+    expect(ui.acpProps?.noteOverrides?.placeholders).toEqual({ start: placeholder, ready: placeholder });
+    const items = ui.acpProps?.noteOverrides?.slashItems ?? [];
+    expect(items.map((item) => item.id)).toEqual(expect.arrayContaining(["research:claims", "research:proofread"]));
+    expect(items.find((item) => item.id === "research:proofread")).toMatchObject({
+      label: enNotes.prompt.wholeNote.proofread,
+      insertText: expect.stringContaining("Proofread the note."),
+    });
+    expect(ui.acpProps).not.toHaveProperty("contextStrip");
+    expect(ui.acpProps).not.toHaveProperty("contextStripLabel");
+    expect(ui.acpProps?.composerHandle).toEqual({ current: null });
+    const region = screen.getByRole("region", { name: enNotes.assistant.conversation });
+    expect(within(region).getByText("Agent messages")).toBeInTheDocument();
+    fireEvent.click(within(region).getByRole("button", { name: enAi.acp.newConversation }));
+    fireEvent.click(within(region).getByRole("button", { name: enAi.header.chatHistory }));
+    expect(newChat).toHaveBeenCalledOnce();
+    expect(openHistory).toHaveBeenCalledOnce();
+    expect(screen.getByRole("textbox", { name: "Message Claude Code" })).toHaveAttribute("placeholder", placeholder);
+  });
+
+  it("hides a linked note's edit blocks from the reply and shows its suggestions once", async () => {
+    useCli();
+    show({ note: LINKED });
+    await screen.findByTestId("acp-assistant");
+    expect(ui.acpProps?.replyTransform?.("Fixed.\n<<<<<<< FIND\n0.75\n=======\n0.6\n>>>>>>> REPLACE")).toBe("Fixed.");
+    expect(ui.acpProps?.turnExtras).toEqual(expect.any(Function));
+    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-3", "acp");
+    show({ note: { ...NOTE, id: "note-3" } });
+    await waitFor(() => expect(ui.acpProps?.slot).toBe("note-3"));
+    expect(ui.acpProps?.replyTransform).toBeUndefined();
+    expect(ui.acpProps?.turnExtras).toBeUndefined();
+  });
+
+  it("runs a CLI agent in the linked project, turns its replies into suggestions and releases it on close", async () => {
+    useCli();
     const releaseSlot = vi.spyOn(useAcpSessionsStore.getState(), "releaseSlot").mockResolvedValue();
     const editor = bridge();
-    const view = show({ bridge: editor, note: { ...NOTE, relatedProjectId: "paper" } });
+    const view = show({ bridge: editor, note: LINKED });
     await screen.findByTestId("acp-assistant");
     act(() => {
       useAcpSessionsStore.setState({
@@ -383,20 +573,25 @@ describe("the note assistant", () => {
     expect(document.querySelector("[data-working]")).not.toBeNull();
     const now = Date.now() + 1000;
     const events: AcpEvent[] = [
-      { sessionId: "s1", projectId: "paper", agentId: "claude", modelId: null, taskId: null, turnId: "t1", sequence: 1, timestamp: now, kind: "agent_message_chunk", data: { content: { type: "text", text: "<<<<<<< FIND\n0.75\n=======\n0.6\n>>>>>>> REPLACE" } } },
+      { sessionId: "s1", projectId: "paper", agentId: "claude", modelId: null, taskId: null, turnId: "t1", sequence: 1, timestamp: now, kind: "agent_message_chunk", data: { content: { type: "text", text: "<<<<<<< FIND\n0.75\n=======\n0.6\n>>>>>>> REPLACE\n<<<<<<< FIND\nmissing\n=======\nx\n>>>>>>> REPLACE" } } },
       { sessionId: "s1", projectId: "paper", agentId: "claude", modelId: null, taskId: null, turnId: "t1", sequence: 2, timestamp: now, kind: "turn_complete", data: {} },
     ];
     act(() => {
-      useAcpSessionsStore.setState({ events: { s1: events } });
+      useAcpSessionsStore.setState({ events: { s1: events }, sessions: { s1: session("s1", "ready") } });
     });
     expect(editor.propose).toHaveBeenCalledWith([{ find: "0.75", replace: "0.6" }]);
     expect(stopButtons()).toHaveLength(0);
     view.unmount();
-    expect(releaseSlot).toHaveBeenCalledWith("paper#note-note-1");
+    expect(releaseSlot).toHaveBeenCalledExactlyOnceWith("paper#note-note-1", expect.any(Function));
+    const left = releaseSlot.mock.calls[0][1];
+    expect(left?.()).toBe(true);
+    useNotesPrefsStore.getState().set("promptCollapsed", false);
+    show({ bridge: editor, note: LINKED });
+    await waitFor(() => expect(left?.()).toBe(false));
   });
 
   it("stops a running CLI turn from the pill", async () => {
-    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+    useCli();
     useNotesPrefsStore.getState().set("promptCollapsed", true);
     useAcpSessionsStore.setState({ sessions: { s2: session("s2", "running") }, activeByProject: { "note-1": "s2" } });
     show();
@@ -408,7 +603,7 @@ describe("the note assistant", () => {
   });
 
   it("quotes into the CLI agent's prompt as a selection", async () => {
-    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+    useCli();
     const { ref } = show();
     await screen.findByTestId("acp-assistant");
     act(() => ref.current?.quote("mask ratio"));
@@ -470,7 +665,7 @@ describe("the note assistant", () => {
     const tools = ui.scope?.toolAdditions?.({ projectId: "note-1", confirm, onImage: vi.fn(), runId: () => null, isActive: () => true })[0].tools ?? {};
     view.unmount();
     const result = await tools.propose_note_edits.execute?.({ edits: [{ find: "Ratio 0.75.", replace: "Ratio 0.6." }] });
-    expect(result).toMatchObject({ success: true, suggestions: 1 });
+    expect(result).toMatchObject({ success: true, suggestions: 1, batch: expect.any(String) });
     expect(pendingBatches("note-1")).toEqual([[{ find: "Ratio 0.75.", replace: "Ratio 0.6." }]]);
     expect(await tools.read_note.execute?.({})).toMatchObject({ markdown: SOURCE.replace("0.75", "0.6") });
     expect(loadNote).toHaveBeenCalledWith("note-1");
@@ -493,10 +688,10 @@ describe("the note assistant", () => {
   });
 
   it("asks before a linked note's agent without a read-only mode gets a message", async () => {
-    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+    useCli();
     useAcpSessionsStore.setState({ catalog: [{ ...AGENT, definition: { id: "gemini", name: "Gemini CLI" } } as AcpAgentStatus] });
     const sendPrompt = vi.spyOn(useAcpSessionsStore.getState(), "sendPrompt");
-    show({ note: { ...NOTE, relatedProjectId: "paper" } });
+    show({ note: LINKED });
     await screen.findByTestId("acp-assistant");
     const shown = {
       ...session("g1", "ready"),
@@ -513,16 +708,17 @@ describe("the note assistant", () => {
       selections: [],
       skill: null,
     });
-    const card = await screen.findByRole("region", { name: enNotes.assistant.allowWritesLabel });
-    expect(card).toHaveTextContent("Gemini CLI has no read-only mode, so it could change files in Encoder paper.");
-    fireEvent.click(within(card).getByRole("button", { name: enNotes.assistant.dontSend }));
+    const notice = await screen.findByTestId("note-agent-consent");
+    expect(notice).toHaveTextContent(enNotes.assistant.allowWritesLabel);
+    expect(notice).toHaveTextContent("Gemini CLI has no read-only mode, so it could change files in Encoder paper.");
+    fireEvent.click(within(notice).getByRole("button", { name: enNotes.assistant.dontSend }));
     expect(await gated).toBe(false);
-    expect(screen.queryByRole("region", { name: enNotes.assistant.allowWritesLabel })).toBeNull();
+    expect(screen.queryByTestId("note-agent-consent")).toBeNull();
     expect(sendPrompt).toHaveBeenCalledOnce();
   });
 
   it("keeps watching a CLI turn in the note's folder after the note closes", async () => {
-    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+    useCli();
     const loadNote = vi.fn(async () => ({ text: SOURCE, version: "v1" }));
     const saveNote = vi.fn(async (_id: string, text: string, version: string) => ({ text, version }));
     const view = show({ notes: data({ loadNote, saveNote }) });
@@ -578,10 +774,13 @@ describe("the note assistant", () => {
     expect(tauri.noteFacts).not.toHaveBeenCalled();
   });
 
-  it("turns the composer into a plain notice for a note the person can only view", async () => {
+  it("swaps the composer for a read-only bar, keeping the conversation, for a note the person can only view", async () => {
+    ui.parts = { hasMessages: true, chatCount: 1 };
     const view = show({ viewOnly: true });
     expect(await screen.findByText(enNotes.assistant.viewOnly)).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Box" })).toBeNull();
+    expect(screen.getByRole("region", { name: enNotes.assistant.conversation })).toHaveTextContent("Messages here");
+    expect(screen.queryByRole("textbox", { name: "Message OpenAI" })).toBeNull();
+    expect(screen.queryByRole("group", { name: enAi.composer.stripLabel })).toBeNull();
     act(() => view.ref.current?.quote("Ratio 0.75."));
     expect(ui.handle.insertText).not.toHaveBeenCalled();
     view.rerender(
@@ -589,15 +788,47 @@ describe("the note assistant", () => {
         <NoteAssistant note={NOTE} bridge={bridge()} shortcutScope={{ current: null }} />
       </NotesDataProvider>,
     );
-    expect(await screen.findByRole("textbox", { name: "Box" })).toBeInTheDocument();
+    expect(await screen.findByRole("textbox", { name: "Message OpenAI" })).toBeInTheDocument();
     expect(screen.queryByText(enNotes.assistant.viewOnly)).toBeNull();
   });
 
+  it("names the model and its provider on the folded pill, not the runtime", async () => {
+    ui.parts = { agentLabel: "GPT-5 mini", agentLogo: <span data-testid="pill-logo" /> };
+    show();
+    const shell = await waitFor(() => {
+      const found = document.querySelector("[data-composer-shell]");
+      if (!found) throw new Error("no composer yet");
+      return found as HTMLElement;
+    });
+    fireEvent.click(within(shell).getByRole("button", { name: enNotes.prompt.collapse }));
+    const pill = await screen.findByRole("button", { name: `${enNotes.assistant.label} GPT-5 mini` });
+    expect(within(pill).getByTestId("pill-logo")).toBeInTheDocument();
+    expect(within(pill).queryByText(enAi.runtime.builtIn)).toBeNull();
+  });
+
+  it("offers a CLI agent next to Connect while no provider is set up, for this note only", async () => {
+    ui.parts = { setup: <p>{"Set up"}</p>, composer: null };
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: enAi.provider.useCliAgent }));
+    expect(selectScopeRuntime("note:note-1")(useAssistantRuntimeStore.getState())).toBe("acp");
+    expect(selectScopeRuntime(WORKSPACE_ASSISTANT_SCOPE)(useAssistantRuntimeStore.getState())).toBe("built-in");
+  });
+
+  it("offers to connect a provider in the same bar while none is set up", async () => {
+    ui.parts = { setup: <p>{"Set up"}</p>, composer: null };
+    show();
+    const action = await screen.findByRole("button", { name: enNotes.assistant.connectProvider });
+    expect(screen.getByText(enAi.provider.connectTitle)).toBeInTheDocument();
+    expect(screen.queryByText("Set up")).toBeNull();
+    expect(screen.queryByRole("group", { name: enAi.composer.stripLabel })).toBeNull();
+    fireEvent.click(action);
+  });
+
   it("tells a shared note's CLI agent to stay in the note's folder", async () => {
-    useAssistantRuntimeStore.getState().setScopeRuntime("note:note-1", "acp");
+    useCli();
     show({ note: { ...NOTE, shared: true } });
     await screen.findByTestId("acp-assistant");
-    const texts = (ui.acpProps?.extraSelections?.() ?? []).map((selection) => selection.text);
+    const texts = (ui.acpProps?.extraSelections?.() ?? []).map((selection: AcpSelection) => selection.text);
     expect(texts.at(-1)).toMatch(/don't read, list or search any file outside it/u);
   });
 
@@ -608,23 +839,13 @@ describe("the note assistant", () => {
     expect(await tools.propose_note_edits.execute?.({ edits: [{ find: "Ratio 0.75.", replace: "Ratio 0.6." }] })).toHaveProperty("error");
   });
 
-  it("shows the view-only notice in place of a CLI agent", async () => {
-    useAssistantRuntimeStore.setState({ runtimeByScope: { "note:note-1": "acp" } });
-    show({ viewOnly: true, note: { ...NOTE, relatedProjectId: "paper" } });
+  it("keeps a CLI conversation readable behind the read-only bar for a note the person can only view", async () => {
+    useCli();
+    ui.acpParts = { hasMessages: true, chatCount: 1 };
+    show({ viewOnly: true, note: LINKED });
     expect(await screen.findByText(enNotes.assistant.viewOnly)).toBeInTheDocument();
-    expect(screen.queryByTestId("acp-assistant")).toBeNull();
-  });
-
-  it("asks for the agent list once when several notes open together", async () => {
-    const refresh = vi.mocked(useAcpSessionsStore.getState().refreshCatalog);
-    refresh.mockClear();
-    render(
-      <NotesDataProvider value={data()}>
-        <NoteAssistant note={NOTE} bridge={bridge()} shortcutScope={{ current: null }} />
-        <NoteAssistant note={{ ...NOTE, id: "note-2", title: "Ablations" }} bridge={bridge()} shortcutScope={{ current: null }} />
-      </NotesDataProvider>,
-    );
-    await waitFor(() => expect(ui.scope).not.toBeNull());
-    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("acp-assistant")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: enNotes.assistant.conversation })).toHaveTextContent("Agent messages");
+    expect(screen.queryByRole("textbox", { name: "Message Claude Code" })).toBeNull();
   });
 });

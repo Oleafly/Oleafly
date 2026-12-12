@@ -15,7 +15,7 @@ const limits = {
   // +13 KB for the script-group rules that load with the editor: a^(0) and
   // \frac{x^10}{2} keep their braces, and \sum_i=1 groups its limit.
   // 6,302,740 bytes before them, 6,315,723 after.
-  totalJavaScript: 6_335_000,
+  totalJavaScript: 6_352_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

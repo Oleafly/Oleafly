@@ -338,6 +338,14 @@
       "keywords": "pdf anteprima mostra nascondi dividi solo editor",
       "label": "Mostra o nascondi l'anteprima PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf anteprima separa nuova finestra stacca secondo schermo",
+      "label": "Apri il PDF in una nuova finestra"
+    },
+    "dockPreview": {
+      "keywords": "pdf anteprima aggancia riattacca finestra",
+      "label": "Riaggancia il PDF"
+    },
     "swapEditorPreview": {
       "keywords": "scambia inverti editor anteprima pdf lati pannello ordine layout",
       "label": "Scambia editor e anteprima"
@@ -426,6 +434,18 @@
     "saveSnippet": {
       "keywords": "frammento snippet modello salva selezione riusa",
       "label": "Salva la selezione come frammento"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "sposta terminale sotto assistente chat colonna impila aggancia move terminal under assistant",
+      "label": "Sposta il terminale sotto l'assistente"
+    },
+    "showDiff": {
+      "label": "Mostra il diff",
+      "keywords": "diff modifiche turno agente revisione confronta changes review compare"
+    },
+    "startDictation": {
+      "label": "Avvia la dettatura",
+      "keywords": "dettare dettatura voce parlato microfono trascrivere dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -551,7 +571,8 @@
   },
   "devMenu": {
     "inspect": "Ispeziona",
-    "refreshApp": "Aggiorna l'app"
+    "refreshApp": "Aggiorna l'app",
+    "queryDevtools": "Devtools delle query"
   },
   "dock": {
     "assistant": {
@@ -1100,7 +1121,7 @@
         "saveFailed": "Impossibile salvare l'impostazione di PhiTeX. Riprova."
       },
       "pdfReview": {
-        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Nell'elenco Rivedi dell'assistente puoi anche annullare o ripetere una singola modifica in un file. Disattivato per impostazione predefinita finché è in beta.",
+        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Puoi anche accettare o ripristinare ogni modifica fatta dall'assistente. Disattivato per impostazione predefinita finché è in beta.",
         "label": "Revisione del PDF"
       },
       "researchTasks": {
@@ -1276,7 +1297,7 @@
     "continueMerge": "Completa il merge",
     "copyCommitId": "Copia l'ID del commit",
     "create": "Crea",
-    "createBranch": "Crea un branch…",
+    "createBranch": "Crea branch",
     "credentialRemoved": "Credenziale salvata rimossa da questo remote Git.",
     "credentialWarning": "Versioni più vecchie di Oleafly hanno salvato una credenziale in questo remote Git.",
     "discard": "Scarta le modifiche",
@@ -1365,7 +1386,14 @@
     "workingChangeCount_many": "{{count}} modifiche locali",
     "workingChangeCount_other": "{{count}} modifiche locali",
     "useCurrent": "Usa la versione attuale",
-    "useIncoming": "Usa la versione in arrivo"
+    "useIncoming": "Usa la versione in arrivo",
+    "openChanges": "Apri le modifiche",
+    "searchRefs": "Cerca ref",
+    "searchRefsLabel": "Cerca ref",
+    "currentBranchTag": "attuale",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Nessun branch corrispondente",
+    "finishMergeToSwitch": "Completa il merge prima di cambiare branch."
   },
   "splash": {
     "initializing": "Inizializzazione di Oleafly",

@@ -32,6 +32,11 @@ export function removeKey(key: string): void {
   }
 }
 
+export function moveKey(from: string, to: string): void {
+  const value = readString(from);
+  if (value !== null && writeString(to, value)) removeKey(from);
+}
+
 export function readJson<T>(
   key: string,
   fallback: T,

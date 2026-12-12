@@ -5,13 +5,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Circle } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 import type { ComposerCommand } from "./composer-command-registry";
-import {
-  filterSlashCommands,
-  isSlashCommandInput,
-  slashCommandQuery,
-  SlashCommandMenu,
-  type SlashCommandMenuHandle,
-} from "./SlashCommandMenu";
+import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
+import { filterSlashCommands, SlashCommandMenu, type SlashCommandMenuHandle } from "./SlashCommandMenu";
 
 function command(id: string, label: string, description: string, action: () => void): ComposerCommand {
   return { id, label, description, icon: Circle, action };
@@ -20,14 +15,6 @@ function command(id: string, label: string, description: string, action: () => v
 const keyEvent = (key: string) => ({ key, preventDefault: () => {} });
 
 describe("SlashCommandMenu", () => {
-  it("only recognizes a slash token at the start of the composer", () => {
-    expect(isSlashCommandInput("/")).toBe(true);
-    expect(isSlashCommandInput("/plan")).toBe(true);
-    expect(isSlashCommandInput(" /plan")).toBe(false);
-    expect(isSlashCommandInput("Please /plan this")).toBe(false);
-    expect(isSlashCommandInput("/plan\nnext")).toBe(false);
-  });
-
   it("filters commands by their label and description", () => {
     render(
       <SlashCommandMenu
@@ -319,11 +306,6 @@ describe("SlashCommandMenu", () => {
 });
 
 describe("SlashCommandMenu pointer and stray input", () => {
-  it("reads the query only from a slash command", () => {
-    expect(slashCommandQuery("/plan  ")).toBe("plan");
-    expect(slashCommandQuery("plan")).toBe("");
-  });
-
   it("follows the pointer, keeps focus in the composer, and leaves other keys alone", () => {
     const ref = createRef<SlashCommandMenuHandle>();
     const onSelect = vi.fn();
@@ -352,3 +334,90 @@ describe("SlashCommandMenu pointer and stray input", () => {
   });
 });
 
+
+function skill(id: string, label: string, description: string): ComposerCommand {
+  return {
+    id: `skill:${id}`,
+    label,
+    description,
+    icon: Circle,
+    kind: "insert",
+    insertText: `/${id} `,
+    group: "Skills",
+    keywords: id,
+    action: () => {},
+  };
+}
+
+const SKILLS = [
+  skill("peer-review", "Peer Review", "Review a manuscript like a referee."),
+  skill("lit-sweep", "Literature sweep", "Find related work for a section."),
+  skill("review-reply", "Reply to reviewers", "Draft a response letter."),
+  skill("proof", "Proofread", "Check spelling in the review draft."),
+];
+
+describe("SlashCommandMenu in skills mode", () => {
+  it("names the list Skills, drops the group heading and gives its options their own ids", () => {
+    render(<SlashCommandMenu mode="skills" commands={SKILLS} query="" onSelect={() => {}} onClose={() => {}} />);
+
+    const list = screen.getByRole("listbox", { name: enAi.commands.groups.skills });
+    expect(list).toHaveAttribute("id", "ai-skill-menu");
+    expect(screen.queryByText("Skills")).toBeNull();
+    expect(screen.getByRole("option", { name: /Peer Review/ })).toHaveAttribute("id", "ai-skill-skill:peer-review");
+  });
+
+  it("ranks an exact name, then a prefix, a word start, a substring and a fuzzy match, then the description", () => {
+    const ranked = [
+      skill("a", "views", "x"),
+      skill("b", "Review", "x"),
+      skill("c", "Peer review", "x"),
+      skill("d", "Preview", "x"),
+      skill("e", "Re-vi-ew", "x"),
+      skill("f", "Notes", "Has a review step"),
+      skill("g", "Other", "Nothing here"),
+      skill("h", "Reviewer", "x"),
+    ];
+    render(<SlashCommandMenu mode="skills" commands={ranked} query="review" onSelect={() => {}} onClose={() => {}} />);
+
+    expect(screen.getAllByRole("option").map((option) => option.id)).toEqual([
+      "ai-skill-skill:b",
+      "ai-skill-skill:h",
+      "ai-skill-skill:c",
+      "ai-skill-skill:d",
+      "ai-skill-skill:e",
+      "ai-skill-skill:f",
+    ]);
+  });
+
+  it("finds a skill by its id", () => {
+    const ref = createRef<SlashCommandMenuHandle>();
+    const selected: ComposerCommand[] = [];
+    render(
+      <SlashCommandMenu
+        ref={ref}
+        mode="skills"
+        commands={SKILLS}
+        query="lit-sw"
+        onSelect={(item) => selected.push(item)}
+        onClose={() => {}}
+      />,
+    );
+
+    act(() => ref.current?.handleKeyDown(keyEvent("Enter")));
+    expect(selected.map((item) => item.id)).toEqual(["skill:lit-sweep"]);
+  });
+
+  it("says when no skill matches and closes that line on Escape, leaving Enter to the composer", () => {
+    const ref = createRef<SlashCommandMenuHandle>();
+    const onClose = vi.fn();
+    render(
+      <SlashCommandMenu ref={ref} mode="skills" commands={SKILLS} query="zzzz" onSelect={() => {}} onClose={onClose} />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(enAi.composer.noSkills);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(ref.current?.handleKeyDown(keyEvent("Enter"))).toBe(false);
+    expect(ref.current?.handleKeyDown(keyEvent("Escape"))).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});

@@ -141,6 +141,19 @@ describe("Tooltip", () => {
     await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   });
 
+  it("stays open while someone presses inside it to select its text", async () => {
+    const { wrapper } = renderTooltip();
+    fireEvent.mouseEnter(wrapper);
+    const tip = await screen.findByRole("tooltip");
+
+    fireEvent.mouseLeave(wrapper);
+    fireEvent.mouseEnter(tip);
+    fireEvent.mouseDown(tip);
+    fireEvent.click(tip);
+
+    expect(screen.getByRole("tooltip")).toBe(tip);
+  });
+
   it("closes on Escape without moving focus", async () => {
     const { trigger } = renderTooltip();
     useKeyboard();
@@ -186,6 +199,21 @@ describe("Tooltip", () => {
     expect(trigger.getAttribute("aria-describedby")).toBe("compile-help");
   });
 
+  it("does not describe the trigger twice with words it already has", async () => {
+    render(
+      <p id="compile-why" hidden>
+        {"Rebuild the PDF"}
+      </p>,
+    );
+    const { trigger } = renderTooltip("compile-why");
+    useKeyboard();
+    act(() => trigger.focus());
+
+    await screen.findByRole("tooltip");
+    expect(trigger.getAttribute("aria-describedby")).toBe("compile-why");
+    expect(trigger).toHaveAccessibleDescription("Rebuild the PDF");
+  });
+
   it("describes the hovered trigger too, not just the wrapper", async () => {
     const { trigger, wrapper } = renderTooltip();
 
@@ -229,6 +257,26 @@ describe("Tooltip", () => {
 
     await new Promise((resolve) => setTimeout(resolve, 400));
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("merges a caller's bubble class after its own defaults", async () => {
+    render(
+      <Tooltip label={"~/thesis/main.tex"} bubbleClassName="max-w-[min(30rem,calc(100vw-1rem))] font-mono select-text">
+        <button type="button">{"main.tex"}</button>
+      </Tooltip>,
+    );
+    fireEvent.mouseEnter(screen.getByRole("button", { name: "main.tex" }).parentElement as HTMLElement);
+
+    const tip = await screen.findByRole("tooltip");
+    expect(tip).toHaveClass("max-w-[min(30rem,calc(100vw-1rem))]", "font-mono", "select-text", "pointer-events-auto", "bg-popover");
+    expect(tip).not.toHaveClass("max-w-[260px]");
+  });
+
+  it("keeps its default bubble without a caller class", async () => {
+    const { wrapper } = renderTooltip();
+    fireEvent.mouseEnter(wrapper);
+
+    expect(await screen.findByRole("tooltip")).toHaveClass("max-w-[260px]", "font-medium");
   });
 
   it("closes when the trigger is activated from the keyboard", async () => {

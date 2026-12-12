@@ -29,7 +29,7 @@ export function withQuietScrollbar<T extends ITheme>(theme: T, mix: ScrollThumbM
   const hover = mix ? withAlpha(theme.foreground, mix.active) : null;
   return {
     ...theme,
-    overviewRulerBorder: "transparent",
+    overviewRulerBorder: "#00000000",
     ...(rest && hover
       ? { scrollbarSliderBackground: rest, scrollbarSliderHoverBackground: hover, scrollbarSliderActiveBackground: hover }
       : {}),

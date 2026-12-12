@@ -305,6 +305,7 @@ pub enum ResumeReason {
     Retry,
     PlanApproved,
     Handoff,
+    Feedback,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -940,6 +941,8 @@ pub struct ResumeContext {
     pub plan: String,
     pub ledger_tail: String,
     pub previous_native_session_id: Option<String>,
+    #[serde(default)]
+    pub feedback: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -948,6 +951,8 @@ pub struct TaskApplyRequest {
     pub task_id: String,
     pub expected_project_generation: u64,
     pub selected_paths: Vec<String>,
+    #[serde(default)]
+    pub units: std::collections::BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -973,6 +978,9 @@ pub struct TaskFilePreview {
     pub project_sha256: Option<String>,
     pub base_is_current: bool,
     pub merges_with_shared: bool,
+    pub units: Vec<oleafly_core::changes::ReviewUnit>,
+    pub added: Option<u32>,
+    pub removed: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize)]

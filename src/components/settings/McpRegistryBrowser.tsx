@@ -22,7 +22,7 @@ function ReviewCard({ review, onReview }: Readonly<{ review: McpRegistryReview; 
   const { t } = useTranslation(["common", "settings"]);
   const config = review.config;
   return (
-    <div className="space-y-2 rounded-md border bg-background p-2.5 text-xs">
+    <div className="space-y-2 rounded-md border bg-card p-2.5 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{review.transport}</Badge>
         <span className="min-w-0 break-all font-mono text-[0.6875rem]">{review.commandOrUrl}</span>

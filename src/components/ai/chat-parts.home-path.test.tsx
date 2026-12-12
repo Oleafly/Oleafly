@@ -2,8 +2,9 @@
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { type PathResolver, PathResolverProvider } from "@/components/ui/path-resolver";
 import { resetDisplayHomes, setDisplayHomes } from "@/lib/display-path";
-import { AgentStatusPill, MessageItem, ReasoningBlock } from "./chat-parts";
+import { MessageItem } from "./chat-parts";
 
 const REPLY = [
   'I updated /Users/ada/.oleafly/projects/p/main.tex; the old copy is at "/Users/ada/.oleafly/projects/p/old.tex".',
@@ -52,72 +53,34 @@ describe("home paths in chat messages", () => {
     );
     await waitFor(() => expect(container.textContent).toContain("Open /Users/ada/notes"));
   });
+});
 
-  it("shows a plan's home paths in the plan card as the bubble does", async () => {
-    const reply = [
-      "Here is the plan:",
-      "1. Edit `/Users/ada/.oleafly/projects/p/main.tex`",
-      "2. Compile /Users/ada/.oleafly/projects/p",
-    ].join("\n");
-    const todos = [
-      "Edit /Users/ada/.oleafly/projects/p/main.tex",
-      "Compile /Users/ada/.oleafly/projects/p",
-    ].map((content, index) => ({ id: `${index}`, content, status: "pending" as const }));
+describe("path chips in chat messages", () => {
+  const resolver: PathResolver = {
+    resolve: (text) => (text === "chapters/intro.tex" ? { path: "chapters/intro.tex", kind: "file" } : null),
+    open: vi.fn(),
+  };
 
+  it("turns a project path the assistant names into a chip and leaves the rest as code", async () => {
     const { container } = render(
-      <>
-        <MessageItem msg={{ role: "assistant", content: reply }} />
-        <AgentStatusPill
-          todos={todos}
-          turn={null}
-          approval={{ status: "awaiting", onApprove: () => {}, onRevise: () => {} }}
-        />
-      </>,
+      <PathResolverProvider resolver={resolver}>
+        <MessageItem msg={{ role: "assistant", content: "Edited `chapters/intro.tex` and `nowhere.tex`." }} />
+      </PathResolverProvider>,
     );
-    const bubbleSteps = await waitFor(() => {
-      const items = [...container.querySelectorAll(".chat-markdown li")];
-      expect(items).toHaveLength(2);
-      return items.map((item) => item.textContent);
-    });
-    fireEvent.mouseEnter(screen.getByTestId("agent-status-pill"));
-    const card = screen.getByTestId("agent-todos");
-    const cardSteps = [...card.querySelectorAll("li")];
 
-    expect(cardSteps.map((item) => item.textContent)).toEqual(bubbleSteps);
-    expect(bubbleSteps).toEqual([
-      "Edit ~/.oleafly/projects/p/main.tex",
-      "Compile ~/.oleafly/projects/p",
-    ]);
-    expect(cardSteps[0].getAttribute("aria-label")).toContain("~/.oleafly/projects/p/main.tex");
-    expect(card.innerHTML).not.toContain("/Users/ada");
+    const chip = await screen.findByRole("button", { name: "intro.tex" });
+    expect(chip.closest(".chat-markdown")).not.toBeNull();
+    expect(container.querySelector(".chat-markdown code")).toHaveTextContent("nowhere.tex");
   });
 
-  it("shows Windows home paths in the plan card as ~", () => {
-    setDisplayHomes([String.raw`C:\Users\ada`]);
-    const todos = [
-      String.raw`Edit C:\Users\ada\paper\main_v2.tex: Rename the intro.`,
-      String.raw`Compile: The PDF goes to C:\Users\ada\paper\out.pdf`,
-    ].map((content, index) => ({ id: `${index}`, content, status: "pending" as const }));
-
-    render(
-      <AgentStatusPill
-        todos={todos}
-        turn={null}
-        approval={{ status: "awaiting", onApprove: () => {}, onRevise: () => {} }}
-      />,
+  it("never chips the code in what the user wrote", async () => {
+    const { container } = render(
+      <PathResolverProvider resolver={resolver}>
+        <MessageItem msg={{ role: "user", content: "Look at `chapters/intro.tex` please." }} />
+      </PathResolverProvider>,
     );
-    fireEvent.mouseEnter(screen.getByTestId("agent-status-pill"));
-    const card = screen.getByTestId("agent-todos");
-    expect([...card.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
-      String.raw`Edit ~\paper\main_v2.tex: Rename the intro.`,
-      String.raw`Compile: The PDF goes to ~\paper\out.pdf`,
-    ]);
-    expect(card.innerHTML).not.toContain("Users");
-  });
 
-  it("shows home paths in the agent's reasoning as ~", () => {
-    render(<ReasoningBlock text="Reading /Users/ada/.oleafly/projects/p/main.tex" />);
-    fireEvent.click(screen.getByRole("button", { expanded: false }));
-    expect(screen.getByText("Reading ~/.oleafly/projects/p/main.tex")).toBeInTheDocument();
+    await waitFor(() => expect(container.querySelector(".chat-markdown code")).toHaveTextContent("chapters/intro.tex"));
+    expect(screen.queryByRole("button", { name: "intro.tex" })).toBeNull();
   });
 });

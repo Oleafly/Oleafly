@@ -45,7 +45,6 @@ export interface ResearchTasksPanelProps {
   projectId: string | null;
   agents: ResearchTaskAgentOption[];
   customProviders?: readonly { id: string; name: string }[];
-  onOpenSession?: (task: ResearchTask) => void;
   onApplied?: (task: ResearchTask) => void;
 }
 
@@ -188,7 +187,6 @@ export function ResearchTasksPanel({
   projectId,
   agents,
   customProviders,
-  onOpenSession,
   onApplied,
 }: Readonly<ResearchTasksPanelProps>) {
   const { t } = useTranslation(["common", "researchTools"]);
@@ -441,7 +439,7 @@ export function ResearchTasksPanel({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {FILTERS.map((entry) => (
                 <SelectItem key={entry.id} value={entry.id} className="text-xs">
                   {entry.label()} · {counts[entry.id]}
@@ -593,8 +591,8 @@ export function ResearchTasksPanel({
             const task = await refreshResearchTaskEvidence(selectedTask.id);
             useResearchTasksStore.getState().receiveTask(task);
           }}
-          onApply={async (paths) => {
-            const task = await applyTask(selectedTask.id, paths);
+          onApply={async (paths, units) => {
+            const task = await applyTask(selectedTask.id, paths, units);
             if (activeProjectBinding.current !== projectBinding) return;
             onApplied?.(task);
           }}
@@ -607,7 +605,6 @@ export function ResearchTasksPanel({
             setPendingDeleteId(selectedTask.id);
           }}
           onLoadMoreEvents={loadMoreEvents}
-          onOpenSession={onOpenSession}
           error={error}
           onDismissError={clearError}
         />

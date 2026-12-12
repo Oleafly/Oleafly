@@ -3,20 +3,25 @@ import { render, screen } from "@testing-library/react";
 import { createElement, Fragment } from "react";
 import { describe, expect, it } from "vitest";
 import { Type } from "lucide-react";
+import { GROUP_BUTTON_WIDTH, GROUP_METRICS } from "./toolbar-group";
 import {
   CONTROL_GAP,
   DIVIDER_WIDTH,
   DROPDOWN_TRIGGER_WIDTH,
   ICON_BUTTON_WIDTH,
   MORE_BUTTON_WIDTH,
+  ToolbarDivider,
   ToolbarDropdown,
+  dividerControl,
   fitCount,
   fitTools,
   fitToolbar,
   fitWidth,
+  groupControl,
   type ToolbarControl,
   type ToolbarFit,
   type ToolbarFitItem,
+  type ToolbarMetrics,
   useAvailableWidth,
 } from "./toolbar-overflow";
 
@@ -135,6 +140,29 @@ describe("fitToolbar", () => {
   });
 });
 
+describe("fitToolbar for a group", () => {
+  const buttons: ToolbarFitItem[] = Array.from({ length: 5 }, () => ({ width: GROUP_BUTTON_WIDTH }));
+  const frame = GROUP_METRICS.frame;
+  const rule = GROUP_METRICS.gap;
+
+  it("counts the group's frame, the rules between buttons and its compact More button", () => {
+    expect(fitWidth(buttons, { visible: 5, collapsed: false }, GROUP_METRICS)).toBe(frame + 5 * GROUP_BUTTON_WIDTH + 4 * rule);
+    expect(fitWidth(buttons, { visible: 2, collapsed: false }, GROUP_METRICS)).toBe(
+      frame + 2 * GROUP_BUTTON_WIDTH + rule + rule + GROUP_METRICS.more,
+    );
+    expect(fitWidth(buttons, { visible: 0, collapsed: false }, GROUP_METRICS)).toBe(frame + GROUP_METRICS.more);
+    expect(GROUP_METRICS.more).toBe(GROUP_BUTTON_WIDTH);
+  });
+
+  it("shows as many buttons as the group's own widths allow", () => {
+    const all = frame + 5 * GROUP_BUTTON_WIDTH + 4 * rule;
+    expect(fitToolbar(buttons, all, GROUP_METRICS).visible).toBe(5);
+    expect(fitToolbar(buttons, all - 1, GROUP_METRICS).visible).toBe(3);
+    expect(fitToolbar(buttons, frame + GROUP_METRICS.more, GROUP_METRICS).visible).toBe(0);
+    expect(fitToolbar(buttons, all - 1).visible).toBe(5);
+  });
+});
+
 function shownTools(items: readonly ToolbarFitItem[], fit: ToolbarFit): string[] {
   const shown: string[] = [];
   for (let index = 0; index < fit.visible; index++) {
@@ -146,26 +174,26 @@ function shownTools(items: readonly ToolbarFitItem[], fit: ToolbarFit): string[]
   return shown;
 }
 
-function edges(items: readonly ToolbarFitItem[]): number[] {
+function edges(items: readonly ToolbarFitItem[], metrics?: ToolbarMetrics): number[] {
   const widths = new Set([0]);
   for (let visible = 0; visible <= items.length; visible++) {
-    for (const collapsed of [false, true]) widths.add(fitWidth(items, { visible, collapsed }));
+    for (const collapsed of [false, true]) widths.add(fitWidth(items, { visible, collapsed }, metrics));
   }
   return [...widths].sort((left, right) => left - right);
 }
 
-function bandsOf(items: readonly ToolbarFitItem[]): { from: number; fit: ToolbarFit }[] {
+function bandsOf(items: readonly ToolbarFitItem[], metrics?: ToolbarMetrics): { from: number; fit: ToolbarFit }[] {
   const bands: { from: number; fit: ToolbarFit }[] = [];
-  for (const width of edges(items)) {
-    const fit = fitToolbar(items, width);
+  for (const width of edges(items, metrics)) {
+    const fit = fitToolbar(items, width, metrics);
     const last = bands.at(-1)?.fit;
     if (!last || last.visible !== fit.visible || last.collapsed !== fit.collapsed) bands.push({ from: width, fit });
   }
   return bands;
 }
 
-function nestingBreaks(items: readonly ToolbarFitItem[]): string[] {
-  const bands = bandsOf(items);
+function nestingBreaks(items: readonly ToolbarFitItem[], metrics?: ToolbarMetrics): string[] {
+  const bands = bandsOf(items, metrics);
   const breaks: string[] = [];
   for (let narrow = 0; narrow < bands.length; narrow++) {
     for (let wide = narrow + 1; wide < bands.length; wide++) {
@@ -232,6 +260,49 @@ describe("fitToolbar as the row widens", () => {
         }
       }
     }
+  });
+});
+
+describe("toolbar dividers and groups", () => {
+  const control = (id: string, active = false): ToolbarControl => ({
+    id,
+    width: ICON_BUTTON_WIDTH,
+    active,
+    render: () => createElement("button", { type: "button", "aria-label": id }),
+    renderMenu: () => createElement("span", { "data-testid": `menu-${id}` }),
+  });
+
+  it("draws a divider as a thin rule that screen readers skip, and counts it at its drawn width", () => {
+    const { container } = render(createElement(ToolbarDivider));
+    const rule = container.querySelector("span");
+    expect(rule).toHaveAttribute("aria-hidden", "true");
+    for (const name of ["w-px", "mx-1", "h-5", "bg-border"]) expect(rule?.className.split(/\s+/u)).toContain(name);
+    expect(DIVIDER_WIDTH).toBe(4 + 1 + 4);
+    const divider = dividerControl("divider-1");
+    expect(divider.width).toBe(DIVIDER_WIDTH);
+    expect(divider.renderMenu()).toBeNull();
+    const drawn = render(createElement("div", null, divider.render()));
+    expect(drawn.container.querySelector("span.w-px")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("joins controls into one group that leads with a divider, counts its tools and flags More while one is on", () => {
+    const group = groupControl("marks", [control("bold"), control("italic", true)], true);
+    expect(group.width).toBe(DIVIDER_WIDTH + 2 * ICON_BUTTON_WIDTH + 2 * CONTROL_GAP);
+    expect(group.tools).toBe(2);
+    expect(group.active).toBe(true);
+    const { container } = render(createElement("div", null, group.render(), group.renderMenu()));
+    expect(container.firstElementChild?.firstElementChild).toHaveClass("w-px");
+    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["bold", "italic"]);
+    expect(screen.getByTestId("menu-bold")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-italic")).toBeInTheDocument();
+  });
+
+  it("leaves the divider out of a group that does not ask for one", () => {
+    const group = groupControl("lists", [control("bullet")], false);
+    expect(group.width).toBe(ICON_BUTTON_WIDTH);
+    expect(group.active).toBe(false);
+    const { container } = render(createElement("div", null, group.render()));
+    expect(container.querySelector("span.w-px")).toBeNull();
   });
 });
 

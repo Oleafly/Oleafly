@@ -184,29 +184,17 @@
       "title": "Asystent AI",
       "content": "Pracuj z asystentem, który zna projekt, bez wysyłania czegokolwiek podczas tego samouczka."
     },
-    "runtime": {
-      "title": "Dwa rodzaje agenta",
-      "content": "Agent Oleafly działa na skonfigurowanym dostawcy modeli. Agent wiersza poleceń steruje agentem programistycznym zainstalowanym już na tym komputerze."
-    },
     "connectProvider": {
       "title": "Podłącz dostawcę",
       "content": "Jeśli żaden dostawca nie jest skonfigurowany, zacznij tutaj. Samouczek nigdy nie prosi o poświadczenia ani ich nie zmienia."
     },
     "providerModel": {
-      "title": "Dostawca i model",
-      "content": "Zmieniaj modele na potrzeby tej rozmowy. Zmiany dotyczą tylko tej sesji. Model domyślny ustawia się w Ustawieniach. Logo wskazuje dostawcę każdego modelu."
-    },
-    "prompts": {
-      "title": "Skróty do poleceń",
-      "content": "Wybierz gotowe polecenie, aby wstawić je do pola czatu."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Wybierz sposób pracy asystenta. Aktywna persona zastępuje domyślne instrukcje, dopóki nie zostanie wyłączona."
+      "title": "Model i agent",
+      "content": "Tutaj wybierz model Oleafly lub agenta CLI. W tym menu znajdziesz też tryb planu, wyszukiwanie w sieci i persony, a jego podpowiedź pokazuje, jaką część kontekstu wykorzystuje rozmowa."
     },
     "input": {
       "title": "Pole czatu",
-      "content": "Opisz, czego potrzebujesz. Asystent może korzystać z kontekstu projektu, ale ten samouczek nigdy nie wysyła żądania."
+      "content": "Opisz, czego potrzebujesz. Wpisz /, aby zobaczyć podpowiedzi i polecenia, $, aby wybrać umiejętność, albo @, aby wskazać plik. Samouczek nigdy nie wysyła żądania."
     },
     "attachments": {
       "title": "Załączniki",
@@ -216,13 +204,9 @@
       "title": "Historia rozmów",
       "content": "Otwieraj ponownie ostatnie rozmowy i pełną historię czatu, zachowując powiązanie każdej rozmowy ze stanem jej projektu."
     },
-    "usage": {
-      "title": "Zużycie",
-      "content": "Skonfigurowane rozmowy pokazują tutaj liczbę uruchomień, tokenów i szacowany koszt, jeśli są dostępne."
-    },
     "restore": {
       "title": "Przegląd zmian agenta",
-      "content": "Gdy tura zmienia pliki, kliknij Przejrzyj, aby zobaczyć każdą zmianę. Cofnij wycofuje zmianę w pliku, a Ponów wprowadza ją ponownie."
+      "content": "Gdy tura zmienia pliki, otwórz jeden z nich, aby zobaczyć każdą zmianę. Przycisk Wycofaj przywraca poprzednią wersję pliku, a Zastosuj ponownie wprowadza zmianę z powrotem."
     }
   },
   "diagram": {

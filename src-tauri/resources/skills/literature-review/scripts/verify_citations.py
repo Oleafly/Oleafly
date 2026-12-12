@@ -5,15 +5,45 @@ Verifies DOIs, URLs, and citation metadata for accuracy.
 """
 
 import re
-import requests
 import json
+import urllib.error
+import urllib.request
 from typing import Dict, List, Tuple
 from urllib.parse import urlparse
 import time
 
+
+class _Reply:
+    def __init__(self, status_code: int, content: bytes):
+        self.status_code = status_code
+        self.content = content
+
+    def json(self):
+        return json.loads(self.content.decode("utf-8", errors="replace"))
+
+
+class _Session:
+    def __init__(self):
+        self.headers = {}
+
+    def get(self, url: str, timeout: float = 10, allow_redirects: bool = True) -> _Reply:
+        return self._open("GET", url, timeout)
+
+    def head(self, url: str, timeout: float = 10, allow_redirects: bool = True) -> _Reply:
+        return self._open("HEAD", url, timeout)
+
+    def _open(self, method: str, url: str, timeout: float) -> _Reply:
+        request = urllib.request.Request(url, headers=self.headers, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as reply:
+                return _Reply(reply.status, reply.read())
+        except urllib.error.HTTPError as error:
+            return _Reply(error.code, b"")
+
+
 class CitationVerifier:
     def __init__(self):
-        self.session = requests.Session()
+        self.session = _Session()
         self.session.headers.update({
             'User-Agent': 'CitationVerifier/1.0 (Literature Review Tool)'
         })

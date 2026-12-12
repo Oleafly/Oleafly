@@ -62,6 +62,23 @@ describe("terminal shortcut guard", () => {
     expect(owns(textarea, { key: "PageDown", ctrlKey: true })).toBe(false);
   });
 
+  it("lets the split shortcuts through a focused terminal and keeps Ctrl+D for the shell", () => {
+    expect(owns(textarea, { key: "D", ctrlKey: true, shiftKey: true })).toBe(false);
+    expect(owns(textarea, { key: "D", ctrlKey: true, altKey: true, shiftKey: true })).toBe(false);
+    expect(owns(textarea, { key: "d", ctrlKey: true })).toBe(true);
+    expect(owns(textarea, { key: "D", altKey: true, shiftKey: true })).toBe(true);
+    platform = "MacIntel";
+    useShortcutStore.getState().resetAll();
+    expect(owns(textarea, { key: "d", metaKey: true })).toBe(false);
+    expect(owns(textarea, { key: "D", metaKey: true, shiftKey: true })).toBe(false);
+    expect(owns(textarea, { key: "d", ctrlKey: true })).toBe(true);
+  });
+
+  it("leaves Shift+F10 to the menu key and plain F10 to the program", () => {
+    expect(owns(textarea, { key: "F10", shiftKey: true })).toBe(false);
+    expect(owns(textarea, { key: "F10" })).toBe(true);
+  });
+
   it("never claims keys outside a terminal", () => {
     for (const init of [
       { key: "b", ctrlKey: true },

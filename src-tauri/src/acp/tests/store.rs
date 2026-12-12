@@ -56,7 +56,7 @@ fn a_0_4_7_database_opens_lists_and_appends() {
         .unwrap();
     }
     let store = Store::open(temp.path()).unwrap();
-    let (page, more) = store.page("p", None, None, None, 50).unwrap();
+    let (page, more) = store.page("p", None, None, None, None, 50).unwrap();
     assert!(!more);
     assert_eq!(page[0].status, SessionStatus::Disconnected);
     store.append(&event("s1", 1), None).unwrap();
@@ -164,17 +164,65 @@ fn the_page_searches_titles_and_pages_by_update_time() {
     store
         .save(&record("other", "q", "Chapter elsewhere", 5_000))
         .unwrap();
-    let (found, more) = store.page("p", Some("chapter"), None, None, 50).unwrap();
+    let (found, more) = store
+        .page("p", None, Some("chapter"), None, None, 50)
+        .unwrap();
     assert_eq!(found.len(), 8);
     assert!(!more);
-    let (first, more) = store.page("p", None, None, None, 50).unwrap();
+    let (first, more) = store.page("p", None, None, None, None, 50).unwrap();
     assert_eq!(first.len(), 50);
     assert!(more);
     assert_eq!(first[0].id, "s119");
     let (second, _) = store
-        .page("p", None, Some(first[49].updated_at), None, 50)
+        .page("p", None, None, Some(first[49].updated_at), None, 50)
         .unwrap();
     assert_eq!(second[0].id, "s069");
+}
+
+#[test]
+fn the_page_counts_prompts_and_replies_and_keeps_counting_new_ones() {
+    let temp = tempfile::tempdir().unwrap();
+    let store = Store::open(temp.path()).unwrap();
+    store.save(&record("s1", "p", "Codex chat", 1_000)).unwrap();
+    store.save(&record("s2", "p", "Empty", 900)).unwrap();
+    let kinds = [
+        "user_message",
+        "agent_message_chunk",
+        "agent_message_chunk",
+        "turn_complete",
+        "user_message",
+    ];
+    for (index, kind) in kinds.iter().enumerate() {
+        let mut appended = event("s1", index as u64 + 1);
+        appended.kind = (*kind).into();
+        store.append(&appended, None).unwrap();
+    }
+    let counts = |store: &Store| {
+        let (page, _) = store.page("p", None, None, None, None, 10).unwrap();
+        page.into_iter()
+            .map(|record| (record.id, record.message_count))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        counts(&store),
+        [("s1".to_string(), Some(3)), ("s2".to_string(), Some(0))]
+    );
+    let mut reply = event("s1", 6);
+    reply.kind = "turn_complete".into();
+    store.append(&reply, None).unwrap();
+    assert_eq!(counts(&store)[0], ("s1".to_string(), Some(4)));
+    let saved = serde_json::to_value(store.get("s1").unwrap()).unwrap();
+    assert!(saved.get("messageCount").is_none());
+    store.delete_session("s1").unwrap();
+    let left: i64 = rusqlite::Connection::open(temp.path().join("sessions.sqlite"))
+        .unwrap()
+        .query_row(
+            "SELECT COUNT(*) FROM session_messages WHERE session_id='s1'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(left, 0);
 }
 
 #[test]
@@ -194,6 +242,7 @@ fn conversations_that_share_a_timestamp_are_not_skipped_between_pages() {
             .page(
                 "p",
                 None,
+                None,
                 cursor.as_ref().map(|(at, _)| *at),
                 cursor.as_ref().map(|(_, id)| id.as_str()),
                 3,
@@ -208,7 +257,7 @@ fn conversations_that_share_a_timestamp_are_not_skipped_between_pages() {
         }
     }
     assert_eq!(seen, ["s6", "s5", "s4", "s3", "s2", "s1", "s0", "older"]);
-    let (rest, _) = store.page("p", None, Some(5_000), None, 10).unwrap();
+    let (rest, _) = store.page("p", None, None, Some(5_000), None, 10).unwrap();
     assert_eq!(rest.len(), 1);
 }
 
@@ -220,7 +269,7 @@ fn search_follows_renames_and_deletes_and_never_reads_the_records() {
     store.save(&record("b", "p", "Notes", 2)).unwrap();
     let ids = |query: &str| -> Vec<String> {
         store
-            .page("p", Some(query), None, None, 50)
+            .page("p", None, Some(query), None, None, 50)
             .unwrap()
             .0
             .into_iter()
@@ -270,7 +319,7 @@ fn sessions_a_0_4_7_build_saved_or_deleted_are_picked_up_when_the_store_opens() 
     let store = Store::open(temp.path()).unwrap();
     let found = |query: &str| {
         store
-            .page("p", Some(query), None, None, 50)
+            .page("p", None, Some(query), None, None, 50)
             .unwrap()
             .0
             .len()
@@ -291,12 +340,17 @@ fn opening_the_store_disconnects_sessions_with_one_update_and_keeps_the_rest() {
         ("cancelling", SessionStatus::Cancelling),
         ("auth", SessionStatus::AuthRequired),
         ("done", SessionStatus::Disconnected),
+        ("earlier", SessionStatus::Disconnected),
         ("failed", SessionStatus::Failed),
         ("cancelled", SessionStatus::Cancelled),
     ] {
         let mut session = record(id, "p", id, 1);
         session.status = status;
-        session.error = (id == "failed").then(|| "It failed.".to_string());
+        session.error = match id {
+            "failed" => Some("It failed.".to_string()),
+            "earlier" => Some("The app closed before this session disconnected. You can read the saved conversation or reconnect.".to_string()),
+            _ => None,
+        };
         session.last_sequence = 4;
         store.save(&session).unwrap();
     }
@@ -305,10 +359,12 @@ fn opening_the_store_disconnects_sessions_with_one_update_and_keeps_the_rest() {
     for id in ["running", "ready", "connecting", "cancelling", "auth"] {
         let session = store.get(id).unwrap();
         assert_eq!(session.status, SessionStatus::Disconnected, "{id}");
-        assert!(session.error.unwrap().contains("The app closed"), "{id}");
+        let working = matches!(id, "running" | "cancelling");
+        assert_eq!(session.error.is_some(), working, "{id}");
         assert_eq!(session.last_sequence, 4, "{id}");
         assert_eq!(session.title, id);
     }
+    assert_eq!(store.get("earlier").unwrap().error, None);
     assert_eq!(store.get("done").unwrap().error, None);
     assert_eq!(store.get("failed").unwrap().status, SessionStatus::Failed);
     assert_eq!(
@@ -369,13 +425,167 @@ fn a_search_with_percent_or_underscore_matches_literally() {
         .save(&record("b", "p", "50 percent draft", 2))
         .unwrap();
     store.save(&record("c", "p", "500x draft", 3)).unwrap();
-    let (found, _) = store.page("p", Some("50%_draft"), None, None, 50).unwrap();
+    let (found, _) = store
+        .page("p", None, Some("50%_draft"), None, None, 50)
+        .unwrap();
     assert_eq!(
         found
             .iter()
             .map(|record| record.id.as_str())
             .collect::<Vec<_>>(),
         ["a"]
+    );
+}
+
+#[test]
+fn a_record_saved_before_surfaces_loads_without_one_and_saves_without_the_key() {
+    let saved = json!({
+        "id": "s", "projectId": "p", "projectPath": "/p", "agentId": "a",
+        "agentVersion": null, "nativeSessionId": null, "parentSessionId": null,
+        "taskId": null, "title": "t", "status": "ready", "createdAt": 1,
+        "updatedAt": 1, "turnId": null, "capabilities": {"loadSession": false,
+        "resume": false, "image": false, "audio": false, "embeddedContext": false,
+        "additionalDirectories": false, "mcpHttp": false},
+        "controls": {"models": [], "modelId": null, "modelConfigId": null},
+        "authMethods": [], "error": null, "lastSequence": 0
+    });
+    let loaded: SessionRecord = serde_json::from_value(saved).unwrap();
+    assert_eq!(loaded.surface, None);
+    assert!(serde_json::to_value(&loaded)
+        .unwrap()
+        .get("surface")
+        .is_none());
+    let owned = SessionRecord {
+        surface: Some("p#note-n1".into()),
+        ..loaded
+    };
+    let json = serde_json::to_value(&owned).unwrap();
+    assert_eq!(json["surface"], "p#note-n1");
+    assert_eq!(
+        serde_json::from_value::<SessionRecord>(json).unwrap(),
+        owned
+    );
+}
+
+#[test]
+fn a_surface_lists_its_own_conversations_and_the_project_id_lists_the_projects_own() {
+    let temp = tempfile::tempdir().unwrap();
+    let store = Store::open(temp.path()).unwrap();
+    for (id, surface, at) in [
+        ("own", None, 1),
+        ("note", Some("p#note-n1"), 2),
+        ("other", Some("p#note-n2"), 3),
+    ] {
+        store
+            .save(&SessionRecord {
+                surface: surface.map(str::to_owned),
+                ..record(id, "p", "Chapter", at)
+            })
+            .unwrap();
+    }
+    store
+        .save(&SessionRecord {
+            parent_session_id: Some("own".into()),
+            ..record("child", "p", "Chapter", 4)
+        })
+        .unwrap();
+    store
+        .save(&SessionRecord {
+            task_id: Some("t1".into()),
+            ..record("task", "p", "Chapter", 5)
+        })
+        .unwrap();
+    let ids = |surface: Option<&str>, query: Option<&str>| -> Vec<String> {
+        store
+            .page("p", surface, query, None, None, 50)
+            .unwrap()
+            .0
+            .into_iter()
+            .map(|record| record.id)
+            .collect()
+    };
+    assert_eq!(ids(Some("p"), None), ["own"]);
+    assert_eq!(ids(Some("p#note-n1"), None), ["note"]);
+    assert_eq!(ids(Some("p#note-n1"), Some("chapter")), ["note"]);
+    assert!(ids(Some("q#note-n1"), None).is_empty());
+    assert_eq!(ids(None, None), ["task", "child", "other", "note", "own"]);
+}
+
+#[test]
+fn a_surface_finds_its_own_conversation_behind_hundreds_of_newer_ones() {
+    let temp = tempfile::tempdir().unwrap();
+    let store = Store::open(temp.path()).unwrap();
+    store.save(&record("own", "p", "Chapter", 1)).unwrap();
+    store
+        .save(&SessionRecord {
+            surface: Some("p#note-n1".into()),
+            ..record("noted", "p", "Chapter", 2)
+        })
+        .unwrap();
+    for at in 3..=203 {
+        store
+            .save(&SessionRecord {
+                task_id: Some("t1".into()),
+                ..record(&format!("task-{at}"), "p", "Chapter", at)
+            })
+            .unwrap();
+        store
+            .save(&SessionRecord {
+                surface: Some("p#note-n2".into()),
+                ..record(&format!("other-{at}"), "p", "Chapter", at)
+            })
+            .unwrap();
+    }
+    let newest = |surface: &str| -> Vec<String> {
+        store
+            .page("p", Some(surface), None, None, None, 1)
+            .unwrap()
+            .0
+            .into_iter()
+            .map(|record| record.id)
+            .collect()
+    };
+    assert_eq!(newest("p"), ["own"]);
+    assert_eq!(newest("p#note-n1"), ["noted"]);
+}
+
+#[test]
+fn releasing_a_surface_gives_its_conversations_back_to_the_project() {
+    let temp = tempfile::tempdir().unwrap();
+    let store = Store::open(temp.path()).unwrap();
+    for (id, project, surface, at) in [
+        ("own", "p", None, 1),
+        ("gone", "p", Some("p#note-n1"), 2),
+        ("kept", "p", Some("p#note-n2"), 3),
+        ("elsewhere", "q", Some("p#note-n1"), 4),
+    ] {
+        store
+            .save(&SessionRecord {
+                surface: surface.map(str::to_owned),
+                ..record(id, project, "Chapter", at)
+            })
+            .unwrap();
+    }
+    let mut surfaces = store.surfaces("p").unwrap();
+    surfaces.sort();
+    assert_eq!(surfaces, ["p#note-n1", "p#note-n2"]);
+    store.release_surfaces("p", &["p#note-n1".into()]).unwrap();
+    assert_eq!(store.surfaces("p").unwrap(), ["p#note-n2"]);
+    let own: Vec<String> = store
+        .page("p", Some("p"), None, None, None, 50)
+        .unwrap()
+        .0
+        .into_iter()
+        .map(|record| record.id)
+        .collect();
+    assert_eq!(own, ["gone", "own"]);
+    let released = store.get("gone").unwrap();
+    assert_eq!(released.surface, None);
+    assert_eq!(released.title, "Chapter");
+    assert_eq!(released.updated_at, 2);
+    assert_eq!(
+        store.get("elsewhere").unwrap().surface.as_deref(),
+        Some("p#note-n1")
     );
 }
 

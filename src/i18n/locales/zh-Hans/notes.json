@@ -1386,18 +1386,24 @@
   "assistant": {
     "label": "助手",
     "placeholder": "询问有关这篇笔记的问题，或要求修改。输入 / 查看操作",
-    "newChat": "新对话",
     "conversation": "与助手的对话",
     "foldConversation": "折叠对话",
     "showConversation": "显示对话",
-    "cliAgents": "CLI 代理",
     "actionHint": "作用于这篇笔记",
     "agentCanEdit": "此代理可以更改关联项目中的文件。",
     "allowWritesLabel": "允许代理更改文件",
     "allowWritesAsk": "{{agent}} 没有只读模式，因此可能会更改 {{project}} 中的文件。Oleafly 无法为它添加只读模式。仍要发送消息吗？",
     "allowWrites": "仍然发送",
     "dontSend": "不发送",
-    "viewOnly": "你只能查看这篇笔记，因此助手无法修改它。"
+    "viewOnly": "你只能查看这篇笔记，因此助手无法修改它。",
+    "cliPlaceholder": "向 {{agent}} 询问有关这篇笔记的问题，或要求修改。输入 / 查看操作",
+    "connectProvider": "连接 AI 提供商",
+    "suggested_other": "提出了 {{count}} 条修改建议",
+    "reviewSuggestions": "审阅",
+    "suggestionsAccepted": "已接受",
+    "suggestionsRejected": "已拒绝",
+    "suggestionsSettled": "已接受 {{accepted}}/{{total}}",
+    "suggestionsUnplaced_other": "有 {{count}} 条建议无法放入笔记。"
   },
   "saving": {
     "notSaved": "你最近的更改尚未保存。",

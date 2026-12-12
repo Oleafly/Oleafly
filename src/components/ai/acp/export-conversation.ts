@@ -4,8 +4,9 @@ import type { TurnChange } from "@/lib/agent-turns";
 import { formatDateTime } from "@/lib/intl";
 import { pickSavePath } from "@/lib/native-file-dialog";
 import { writeBytesFile } from "@/lib/tauri";
-import type { ChatMessage, ChatTurnChanges } from "@/store/chats";
-import type { RenderedMessage } from "@/components/ai/MessageList";
+import type { ChatMessage, ChatTurnChanges, ToolEntry } from "@/store/chats";
+import type { AgentTodo } from "@/store/agent-todos";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
 import { createAcpProjector, projectAcpEvents } from "./projection";
 import { textToBase64 } from "@/lib/base64";
 import { currentName, groupControls } from "./acp-controls";
@@ -18,9 +19,9 @@ export interface ConversationExportInput {
 }
 
 function kindLabel(change: TurnChange["change"]): string {
-  if (change === "added") return i18n.t(($) => $.ai.turnChanges.kind.added);
-  if (change === "deleted") return i18n.t(($) => $.ai.turnChanges.kind.deleted);
-  return i18n.t(($) => $.ai.turnChanges.kind.modified);
+  if (change === "added") return i18n.t(($) => $.shell.sourceControl.status.added);
+  if (change === "deleted") return i18n.t(($) => $.shell.sourceControl.status.deleted);
+  return i18n.t(($) => $.shell.sourceControl.status.modified);
 }
 
 function modelLabel(session: AcpSession): string {
@@ -100,15 +101,57 @@ function changedFiles(changes: ChatTurnChanges): string[] {
   return lines;
 }
 
-function assistantBody(message: ChatMessage): string[] {
+function planLines(todos: readonly AgentTodo[] | undefined): string[] {
+  if (!todos?.length) return [];
+  return [...todos.map((todo) => `- ${todo.status === "completed" ? "[x]" : "[ ]"} ${todo.content}`), ""];
+}
+
+function toolLines(tool: ToolEntry): string[] {
+  return [
+    `- ${i18n.t(($) => $.ai.acp.export.tool, { name: tool.name })}`,
+    ...(tool.diffs ?? []).map((diff) => `  - ${diff.path}`),
+  ];
+}
+
+function workLines(message: ChatMessage, from: number, to: number, firstAnchor: number): string[] {
+  const tools = message.toolCalls ?? [];
   const lines: string[] = [];
-  for (const tool of message.toolCalls ?? []) {
-    lines.push(`- ${i18n.t(($) => $.ai.acp.export.tool, { name: tool.name })}`);
-    for (const diff of tool.diffs ?? []) lines.push(`  - ${diff.path}`);
+  let listing = false;
+  for (let index = from; index <= to; index++) {
+    for (const run of message.interimText ?? []) {
+      if (index < firstAnchor || Math.min(run.beforeTool, tools.length) !== index || !run.text.trim()) continue;
+      if (listing) lines.push("");
+      lines.push(run.text.trim(), "");
+      listing = false;
+    }
+    const tool = index < to ? tools[index] : undefined;
+    if (tool) {
+      lines.push(...toolLines(tool));
+      listing = true;
+    }
   }
-  if (lines.length > 0) lines.push("");
-  if (message.content.trim()) lines.push(message.content.trim(), "");
+  if (listing) lines.push("");
   return lines;
+}
+
+function noticeLines(notices: readonly string[] | undefined): string[] {
+  return (notices ?? []).flatMap((notice) => [
+    ...notice.trim().split("\n").map((line) => `> ${line}`.trimEnd()),
+    "",
+  ]);
+}
+
+function assistantBody({ msg, todos }: RenderedMessage): string[] {
+  const tools = msg.toolCalls ?? [];
+  const cut = msg.answerBeforeTool ?? tools.length;
+  const answer = msg.content.trim();
+  return [
+    ...planLines(todos),
+    ...workLines(msg, 0, cut, 0),
+    ...(answer ? [answer, ""] : []),
+    ...workLines(msg, cut, tools.length, cut + 1),
+    ...noticeLines(msg.notices),
+  ];
 }
 
 export function conversationMarkdown(input: ConversationExportInput): string {
@@ -121,13 +164,14 @@ function markdownFromRows(
 ): string {
   const lines = header({ ...input, events: [] });
   let speaker: "user" | "assistant" | null = null;
-  for (const { msg } of rows) {
+  for (const entry of rows) {
+    const { msg } = entry;
     if (msg.role === "user") {
       lines.push(`## ${i18n.t(($) => $.ai.acp.export.you)}`, "", msg.content.trim(), "");
       if (msg.skill) lines.push(`_${i18n.t(($) => $.ai.acp.export.skill, { name: msg.skill.name })}_`, "");
       speaker = "user";
     } else {
-      const body = assistantBody(msg);
+      const body = assistantBody(entry);
       if (body.length > 0 && speaker !== "assistant") {
         lines.push(`## ${input.agentName}`, "");
         speaker = "assistant";

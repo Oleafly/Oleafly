@@ -177,7 +177,7 @@ function SaveSnippetForm({ selection, onClose }: Readonly<{ selection: SnippetSe
             <SelectTrigger className="h-8 w-44" aria-label={t(($) => $.shell.snippets.save.saveTo)}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {collections.map((candidate) => (
                 <SelectItem key={candidate} value={candidate}>
                   {collectionName(candidate, files)}

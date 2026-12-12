@@ -20,6 +20,7 @@ import {
   type KeyBinding,
 } from "@codemirror/view";
 import {
+  foldEffect,
   foldGutter,
   indentOnInput,
   indentUnit,
@@ -88,7 +89,7 @@ import {
 } from "./snippets/loader";
 import { type SnippetPort, snippetPortFacet } from "./snippets/port";
 import { tabOrderKeymap } from "./tab-order";
-import { backgroundFullParse, editorOverlayScrollbars } from "./scroll-surface";
+import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./scroll-surface";
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
 import { editorCommandKeymap, type EditorCommandId } from "./editor-commands";
@@ -106,10 +107,18 @@ import {
 } from "./path-view-state";
 import { type DocumentSession, type RemoteChange, subscribeEdits, type Utf16Edit } from "./document-session";
 
-export type { VisualImage, VisualPorts, VisualRange } from "./visual/types";
+export type { VisualImage, VisualPicture, VisualPorts, VisualRange } from "./visual/types";
 export type { DocumentSession, RemoteChange, Utf16Edit } from "./document-session";
 
 export type EditorKeymapMode = "default" | "vim" | "emacs";
+
+export interface EditorStateCache {
+  readonly states: Map<string, PathViewState>;
+}
+
+export function createEditorStateCache(): EditorStateCache {
+  return { states: new Map() };
+}
 
 // The use* members are React hooks: must follow hook rules, and the host
 // object identity must stay stable across renders.
@@ -499,7 +508,7 @@ function restorePathHistory(
   view.dispatch({
     effects: compartment.reconfigure(saved ? [historyField.init(() => saved), history()] : history()),
   });
-  if (restorable) view.dispatch({ effects: restorable.scroll });
+  if (restorable) view.dispatch({ effects: [restorable.scroll, ...restorable.folds.map((fold) => foldEffect.of(fold))] });
 }
 
 function clearEditorDocument(
@@ -866,6 +875,8 @@ function editorPrefExtensions(
 
 export function CodeMirrorEditor({
   active = true,
+  passive = false,
+  cache,
   host,
   extraExtensions,
   extraExtensionsForPath,
@@ -875,6 +886,8 @@ export function CodeMirrorEditor({
   snippets,
 }: Readonly<{
   active?: boolean;
+  passive?: boolean;
+  cache?: EditorStateCache;
   host: EditorHost;
   extraExtensions?: Extension[];
   extraExtensionsForPath?: (path: string | null) => Extension[];
@@ -900,7 +913,8 @@ export function CodeMirrorEditor({
   const sourceToolsCompartmentRef = useRef<Compartment | null>(null);
   const hostToolsCompartmentRef = useRef<Compartment | null>(null);
   const prevPathRef = useRef<string | null>(null);
-  const pathStatesRef = useRef(new Map<string, PathViewState>());
+  const capturedRef = useRef<string | null>(null);
+  const pathStatesRef = useRef(cache?.states ?? new Map<string, PathViewState>());
   const suppressSyncRef = useRef(false);
   const synchronizeRef = useRef<() => void>(() => {});
   const sessionsRef = useRef(new EditorSessions(pathStatesRef.current));
@@ -1032,7 +1046,7 @@ export function CodeMirrorEditor({
     visualCompartmentRef.current = visualCompartment;
     const lineBreakCompartment = new Compartment();
     lineBreakCompartmentRef.current = lineBreakCompartment;
-    prevPathRef.current = initialPath;
+    prevPathRef.current = passive || (initialPath !== null && pathStatesRef.current.has(initialPath)) ? null : initialPath;
     const initialVisual = visualRendersPath(
       initialPath,
       visualActiveRef.current,
@@ -1090,19 +1104,22 @@ export function CodeMirrorEditor({
         visualCompartment.of(visualExtensionFor(initialVisual ? visualModule : null, host.visualPorts, initialPath)),
         editorTheme(),
         editorOverlayScrollbars(),
+        editorEndRoom(),
         backgroundFullParse(),
         historyCompartment.of(history()),
         vscodeSearch(host.t),
         sourceToolsCompartment.of(
-          sourceToolsForPath(initialPath, {
-            syntax: completionSyntax,
-            completionSources: initialCompletionSources,
-            ghostSources: initialGhostCompletionSources,
-            autocomplete,
-            ghost: ghostCompletionEnabled,
-            mathPreview,
-            snippets: snippetsRef.current,
-          }),
+          passive
+            ? []
+            : sourceToolsForPath(initialPath, {
+                syntax: completionSyntax,
+                completionSources: initialCompletionSources,
+                ghostSources: initialGhostCompletionSources,
+                autocomplete,
+                ghost: ghostCompletionEnabled,
+                mathPreview,
+                snippets: snippetsRef.current,
+              }),
         ),
         editability.of(editabilityExtensions((host.isEditLocked?.() ?? false) || initialSession?.readOnly === true)),
         EditorState.transactionFilter.of((transaction) =>
@@ -1123,7 +1140,7 @@ export function CodeMirrorEditor({
           ...foldKeymap,
         ]),
         spellCompartment.of(
-          isProseSourcePath(initialPath) && (spellcheck || harper)
+          !passive && isProseSourcePath(initialPath) && (spellcheck || harper)
             ? spellLintExtensions({ spell: spellcheck, harper })
             : []
         ),
@@ -1167,7 +1184,7 @@ export function CodeMirrorEditor({
       },
     );
     if (host.saveActive) registerHostSave(view, host.saveActive);
-    const unregisterBackgroundEditor = registerBackgroundDocumentEditor((path, base, changes) => {
+    const unregisterBackgroundEditor = passive ? () => {} : registerBackgroundDocumentEditor((path, base, changes) => {
       const saved = pathStatesRef.current.get(path);
       if (!saved || !holdsText(saved, base) || prevPathRef.current === path || sessionsRef.current.hasBackground(path)) {
         return false;
@@ -1176,9 +1193,11 @@ export function CodeMirrorEditor({
       return true;
     });
     if (vimEnabled) attachVimModeBridge(view);
-    setEditorView(view);
-    setEditorDocumentPath(initialPath);
-    const unregisterMutationOwner = host.registerMutationOwner?.({
+    if (!passive) {
+      setEditorView(view);
+      setEditorDocumentPath(prevPathRef.current);
+    }
+    const unregisterMutationOwner = passive ? undefined : host.registerMutationOwner?.({
       setLocked: (locked) => view.dispatch({
         effects: editability.reconfigure(
           editabilityExtensions(locked || (host.isEditLocked?.() ?? false) || sessionsRef.current.readOnly),
@@ -1186,19 +1205,25 @@ export function CodeMirrorEditor({
       }),
       reconcile: () => synchronizeRef.current(),
     });
-    view.focus();
+    if (!passive) view.focus();
 
     return () => {
+      const leaving = prevPathRef.current;
+      if (cache && leaving !== null) {
+        rememberPathState(pathStatesRef.current, leaving, capturePathViewState(view, sessionsRef.current.active !== null));
+      }
       sessionsRef.current.releaseAll();
       unregisterBackgroundEditor();
       unregisterMutationOwner?.();
-      cancelSourceProofreading(prevPathRef.current ?? undefined);
-      setEditorDocumentPath(null);
+      if (!passive) {
+        cancelSourceProofreading(leaving ?? undefined);
+        setEditorDocumentPath(null);
+      }
       detachVimModeBridge();
       view.setTabFocusMode(false);
       unregisterHostSave(view);
       view.destroy();
-      setEditorView(null);
+      if (!passive) setEditorView(null);
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1218,6 +1243,14 @@ export function CodeMirrorEditor({
     const frame = requestAnimationFrame(() => view.requestMeasure());
     return () => cancelAnimationFrame(frame);
   }, [active]);
+
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    const leaving = prevPathRef.current;
+    if (!view || leaving === null || leaving === activePath) return;
+    rememberPathState(pathStatesRef.current, leaving, capturePathViewState(view, sessionsRef.current.active !== null));
+    capturedRef.current = leaving;
+  }, [activePath]);
 
   synchronizeRef.current = () => {
     const activePath = host.getActivePath();
@@ -1241,7 +1274,8 @@ export function CodeMirrorEditor({
         historyCompartmentRef.current!,
       );
       prevPathRef.current = null;
-      setEditorDocumentPath(null);
+      capturedRef.current = null;
+      if (!passive) setEditorDocumentPath(null);
       queueMicrotask(() => {
         suppressSyncRef.current = false;
       });
@@ -1251,11 +1285,11 @@ export function CodeMirrorEditor({
     const activeContent = session ? session.text() : host.getContent(activePath);
     const pathChanged = prevPathRef.current !== activePath;
     const leavingPath = pathChanged ? prevPathRef.current : null;
-    if (leavingPath) cancelSourceProofreading(leavingPath);
+    if (leavingPath && !passive) cancelSourceProofreading(leavingPath);
     suppressSyncRef.current = true;
     const current = view.state.doc.toString();
     const sessions = sessionsRef.current;
-    if (leavingPath) {
+    if (leavingPath && capturedRef.current !== leavingPath) {
       rememberPathState(
         pathStatesRef.current,
         leavingPath,
@@ -1312,19 +1346,21 @@ export function CodeMirrorEditor({
     );
     effects.push(
       sourceToolsCompartmentRef.current!.reconfigure(
-        sourceToolsForPath(activePath, {
-          syntax: completionSyntax,
-          completionSources,
-          ghostSources: ghostCompletionSources,
-          autocomplete,
-          ghost: ghostCompletionEnabled,
-          mathPreview,
-          snippets: snippetsRef.current,
-        }),
+        passive
+          ? []
+          : sourceToolsForPath(activePath, {
+              syntax: completionSyntax,
+              completionSources,
+              ghostSources: ghostCompletionSources,
+              autocomplete,
+              ghost: ghostCompletionEnabled,
+              mathPreview,
+              snippets: snippetsRef.current,
+            }),
       ),
       hostToolsCompartmentRef.current!.reconfigure(resolveForPath(extraExtensionsForPath, activePath)),
       spellCompartmentRef.current!.reconfigure(
-        spellExtensionsForPath(activePath, { spell: spellcheck, harper }),
+        passive ? [] : spellExtensionsForPath(activePath, { spell: spellcheck, harper }),
       ),
     );
     if (pathChanged) {
@@ -1344,11 +1380,12 @@ export function CodeMirrorEditor({
     }
     if (session) sessions.bind(session, view);
     prevPathRef.current = activePath;
-    setEditorDocumentPath(activePath);
+    capturedRef.current = null;
+    if (!passive) setEditorDocumentPath(activePath);
     queueMicrotask(() => {
       suppressSyncRef.current = false;
     });
-    if (pathChanged && !focusHeldElsewhere(view)) view.focus();
+    if (pathChanged && !passive && !focusHeldElsewhere(view)) view.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   };
   useEffect(() => synchronizeRef.current(), [activePath, docVersion]);
@@ -1465,7 +1502,7 @@ export function CodeMirrorEditor({
   useEffect(() => {
     const view = viewRef.current;
     const compartment = sourceToolsCompartmentRef.current;
-    if (!view || !compartment) return;
+    if (!view || !compartment || passive) return;
     const path = host.getActivePath();
     view.dispatch({
       effects: compartment.reconfigure(
@@ -1486,7 +1523,7 @@ export function CodeMirrorEditor({
   useEffect(() => {
     const view = viewRef.current;
     const compartment = spellCompartmentRef.current;
-    if (!view || !compartment) return;
+    if (!view || !compartment || passive) return;
     if (!spellcheck && !harper) {
       cancelSourceProofreading(host.getActivePath() ?? undefined);
       clearEditorProofreadingDiagnostics(view);

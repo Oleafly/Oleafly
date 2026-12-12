@@ -1,0 +1,1126 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Se citește {{path}}",
+      "done": "A citit {{path}}",
+      "failed": "Nu a putut citi {{path}}",
+      "declined": "Citirea {{path}} a fost refuzată",
+      "stopped": "Citirea {{path}} a fost întreruptă"
+    },
+    "listFiles": {
+      "running": "Se listează fișierele proiectului",
+      "done": "A listat fișierele proiectului",
+      "failed": "Nu a putut lista fișierele proiectului",
+      "declined": "Listarea fișierelor proiectului a fost refuzată",
+      "stopped": "Listarea fișierelor proiectului a fost întreruptă"
+    },
+    "listFolder": {
+      "running": "Se listează {{path}}",
+      "done": "A listat {{path}}",
+      "failed": "Nu a putut lista {{path}}",
+      "declined": "Listarea {{path}} a fost refuzată",
+      "stopped": "Listarea {{path}} a fost întreruptă"
+    },
+    "searchProject": {
+      "running": "Se caută {{query}}",
+      "done": "A căutat {{query}}",
+      "failed": "Nu a putut căuta {{query}}",
+      "declined": "Căutarea după {{query}} a fost refuzată",
+      "stopped": "Căutarea după {{query}} a fost întreruptă"
+    },
+    "searchIn": {
+      "running": "Se caută {{query}} în {{folder}}",
+      "done": "A căutat {{query}} în {{folder}}",
+      "failed": "Nu a putut căuta {{query}}",
+      "declined": "Căutarea după {{query}} a fost refuzată",
+      "stopped": "Căutarea după {{query}} în {{folder}} a fost întreruptă"
+    },
+    "projectMap": {
+      "running": "Se cartografiază proiectul",
+      "done": "A cartografiat proiectul",
+      "failed": "Nu a putut cartografia proiectul",
+      "declined": "Cartografierea proiectului a fost refuzată",
+      "stopped": "Cartografierea proiectului a fost întreruptă"
+    },
+    "showLocation": {
+      "running": "Se afișează {{path}}",
+      "done": "A afișat {{path}}",
+      "failed": "Nu a putut afișa {{path}}",
+      "declined": "Afișarea {{path}} a fost refuzată",
+      "stopped": "Afișarea {{path}} a fost întreruptă"
+    },
+    "changeFile": {
+      "running": "Se modifică {{path}}",
+      "done": "A modificat {{path}}",
+      "failed": "Nu a putut modifica {{path}}",
+      "declined": "Modificarea {{path}} a fost refuzată",
+      "stopped": "Modificarea {{path}} a fost întreruptă"
+    },
+    "createFile": {
+      "running": "Se creează {{path}}",
+      "done": "A creat {{path}}",
+      "failed": "Nu a putut crea {{path}}",
+      "declined": "Crearea {{path}} a fost refuzată",
+      "stopped": "Crearea {{path}} a fost întreruptă"
+    },
+    "renameFile": {
+      "running": "Se redenumește {{from}} în {{to}}",
+      "done": "A redenumit {{from}} în {{to}}",
+      "failed": "Nu a putut redenumi {{from}}",
+      "declined": "Redenumirea {{from}} a fost refuzată",
+      "stopped": "Redenumirea {{from}} în {{to}} a fost întreruptă"
+    },
+    "moveFile": {
+      "running": "Se mută {{from}} în {{to}}",
+      "done": "A mutat {{from}} în {{to}}",
+      "failed": "Nu a putut muta {{from}}",
+      "declined": "Mutarea {{from}} a fost refuzată",
+      "stopped": "Mutarea {{from}} în {{to}} a fost întreruptă"
+    },
+    "deleteFile": {
+      "running": "Se șterge {{path}}",
+      "done": "A șters {{path}}",
+      "failed": "Nu a putut șterge {{path}}",
+      "declined": "Ștergerea {{path}} a fost refuzată",
+      "stopped": "Ștergerea {{path}} a fost întreruptă"
+    },
+    "setMainDoc": {
+      "running": "Se setează {{path}} ca document principal",
+      "done": "A setat {{path}} ca document principal",
+      "failed": "Nu a putut seta documentul principal",
+      "declined": "Setarea documentului principal a fost refuzată",
+      "stopped": "Setarea documentului principal a fost întreruptă"
+    },
+    "compile": {
+      "running": "Se compilează {{document}}",
+      "done": "A compilat {{document}}",
+      "failed": "Nu a putut compila {{document}}",
+      "declined": "Compilarea {{document}} a fost refuzată",
+      "stopped": "Compilarea {{document}} a fost întreruptă",
+      "skipped": "Compilarea {{document}} a fost omisă"
+    },
+    "getLog": {
+      "running": "Se citește jurnalul de compilare",
+      "done": "A citit jurnalul de compilare",
+      "failed": "Nu a putut citi jurnalul de compilare",
+      "declined": "Citirea jurnalului de compilare a fost refuzată",
+      "stopped": "Citirea jurnalului de compilare a fost întreruptă"
+    },
+    "getPdfText": {
+      "running": "Se citește textul din PDF",
+      "done": "A citit textul din PDF",
+      "failed": "Nu a putut citi textul din PDF",
+      "declined": "Citirea textului din PDF a fost refuzată",
+      "stopped": "Citirea textului din PDF a fost întreruptă"
+    },
+    "verifyPdfPages": {
+      "running": "Se verifică paginile PDF {{pages}}",
+      "done": "A verificat paginile PDF {{pages}}",
+      "failed": "Nu a putut verifica paginile PDF",
+      "declined": "Verificarea paginilor PDF a fost refuzată",
+      "stopped": "Verificarea paginilor PDF {{pages}} a fost întreruptă"
+    },
+    "toggleTheme": {
+      "running": "Se schimbă tema",
+      "done": "A schimbat tema",
+      "failed": "Nu a putut schimba tema",
+      "declined": "Schimbarea temei a fost refuzată",
+      "stopped": "Schimbarea temei a fost întreruptă"
+    },
+    "updateTodos": {
+      "running": "Se actualizează lista de sarcini",
+      "done": "A actualizat lista de sarcini",
+      "failed": "Nu a putut actualiza lista de sarcini",
+      "declined": "Actualizarea listei de sarcini a fost refuzată",
+      "stopped": "Actualizarea listei de sarcini a fost întreruptă"
+    },
+    "getTodos": {
+      "running": "Se citește lista de sarcini",
+      "done": "A citit lista de sarcini",
+      "failed": "Nu a putut citi lista de sarcini",
+      "declined": "Citirea listei de sarcini a fost refuzată",
+      "stopped": "Citirea listei de sarcini a fost întreruptă"
+    },
+    "rememberNote": {
+      "running": "Se salvează în memoria proiectului",
+      "done": "A salvat în memoria proiectului",
+      "failed": "Nu a putut salva în memoria proiectului",
+      "declined": "Salvarea în memoria proiectului a fost refuzată",
+      "stopped": "Salvarea în memoria proiectului a fost întreruptă"
+    },
+    "forgetNote": {
+      "running": "Se elimină o intrare din memoria proiectului",
+      "done": "A eliminat o intrare din memoria proiectului",
+      "failed": "Nu a putut elimina o intrare din memoria proiectului",
+      "declined": "Eliminarea unei intrări din memoria proiectului a fost refuzată",
+      "stopped": "Eliminarea unei intrări din memoria proiectului a fost întreruptă"
+    },
+    "listNotes": {
+      "running": "Se citește memoria proiectului",
+      "done": "A citit memoria proiectului",
+      "failed": "Nu a putut citi memoria proiectului",
+      "declined": "Citirea memoriei proiectului a fost refuzată",
+      "stopped": "Citirea memoriei proiectului a fost întreruptă"
+    },
+    "command": {
+      "running": "Se rulează {{program}}",
+      "done": "A rulat {{program}}",
+      "failed": "{{program}} a eșuat",
+      "declined": "Rularea {{program}} a fost refuzată",
+      "stopped": "Rularea {{program}} a fost întreruptă"
+    },
+    "startAgent": {
+      "running": "Se pornește agentul {{agent}}",
+      "done": "A pornit agentul {{agent}}",
+      "failed": "Nu a putut porni agentul {{agent}}",
+      "declined": "Pornirea agentului {{agent}} a fost refuzată",
+      "stopped": "Pornirea agentului {{agent}} a fost întreruptă"
+    },
+    "sendMessage": {
+      "running": "Se trimite un mesaj către {{agent}}",
+      "done": "A trimis un mesaj către {{agent}}",
+      "failed": "Nu a putut trimite un mesaj către {{agent}}",
+      "declined": "Trimiterea unui mesaj către {{agent}} a fost refuzată",
+      "stopped": "Trimiterea unui mesaj către {{agent}} a fost întreruptă"
+    },
+    "followupTask": {
+      "running": "Se trimite o sarcină de continuare către {{agent}}",
+      "done": "A trimis o sarcină de continuare către {{agent}}",
+      "failed": "Nu a putut trimite o sarcină de continuare către {{agent}}",
+      "declined": "Trimiterea unei sarcini de continuare către {{agent}} a fost refuzată",
+      "stopped": "Trimiterea unei sarcini de continuare către {{agent}} a fost întreruptă"
+    },
+    "waitAgent": {
+      "running": "Se așteaptă agentul {{agent}}",
+      "done": "A așteptat agentul {{agent}}",
+      "failed": "Nu a putut aștepta agentul {{agent}}",
+      "declined": "Așteptarea agentului {{agent}} a fost refuzată",
+      "stopped": "Așteptarea agentului {{agent}} a fost întreruptă"
+    },
+    "interruptAgent": {
+      "running": "Se oprește agentul {{agent}}",
+      "done": "A oprit agentul {{agent}}",
+      "failed": "Nu a putut opri agentul {{agent}}",
+      "declined": "Oprirea agentului {{agent}} a fost refuzată",
+      "stopped": "Oprirea agentului {{agent}} a fost întreruptă"
+    },
+    "listAgents": {
+      "running": "Se listează agenții",
+      "done": "A listat agenții",
+      "failed": "Nu a putut lista agenții",
+      "declined": "Listarea agenților a fost refuzată",
+      "stopped": "Listarea agenților a fost întreruptă"
+    },
+    "closeAgent": {
+      "running": "Se închide agentul {{agent}}",
+      "done": "A închis agentul {{agent}}",
+      "failed": "Nu a putut închide agentul {{agent}}",
+      "declined": "Închiderea agentului {{agent}} a fost refuzată",
+      "stopped": "Închiderea agentului {{agent}} a fost întreruptă"
+    },
+    "spawnSubagents": {
+      "running": "Se pornesc agenți",
+      "done": "A pornit agenți",
+      "failed": "Nu a putut porni agenții",
+      "declined": "Pornirea agenților a fost refuzată",
+      "stopped": "Pornirea agenților a fost întreruptă"
+    },
+    "previewFigure": {
+      "running": "Se previzualizează o figură",
+      "done": "A previzualizat o figură",
+      "failed": "Nu a putut previzualiza figura",
+      "declined": "Previzualizarea figurii a fost refuzată",
+      "stopped": "Previzualizarea figurii a fost întreruptă"
+    },
+    "insertFigure": {
+      "running": "Se inserează o figură în {{path}}",
+      "done": "A inserat o figură în {{path}}",
+      "failed": "Nu a putut insera figura",
+      "declined": "Inserarea figurii a fost refuzată",
+      "stopped": "Inserarea figurii a fost întreruptă"
+    },
+    "loadImage": {
+      "running": "Se vizualizează {{path}}",
+      "done": "A vizualizat {{path}}",
+      "failed": "Nu a putut vizualiza {{path}}",
+      "declined": "Vizualizarea {{path}} a fost refuzată",
+      "stopped": "Vizualizarea {{path}} a fost întreruptă"
+    },
+    "literatureSearch": {
+      "running": "Se caută lucrări despre {{query}}",
+      "done": "A căutat lucrări despre {{query}}",
+      "failed": "Nu a putut căuta lucrări despre {{query}}",
+      "declined": "Căutarea de lucrări despre {{query}} a fost refuzată",
+      "stopped": "Căutarea de lucrări despre {{query}} a fost întreruptă"
+    },
+    "alphaxivSearch": {
+      "running": "Se caută {{query}} în alphaXiv",
+      "done": "A căutat {{query}} în alphaXiv",
+      "failed": "Nu a putut căuta {{query}} în alphaXiv",
+      "declined": "Căutarea după {{query}} în alphaXiv a fost refuzată",
+      "stopped": "Căutarea după {{query}} în alphaXiv a fost întreruptă"
+    },
+    "verifyCitation": {
+      "running": "Se verifică citarea {{citation}}",
+      "done": "A verificat citarea {{citation}}",
+      "failed": "Nu a putut verifica citarea",
+      "declined": "Verificarea citării a fost refuzată",
+      "stopped": "Verificarea citării a fost întreruptă"
+    },
+    "projectLibrarySearch": {
+      "running": "Se caută {{query}} în surse",
+      "done": "A căutat {{query}} în surse",
+      "failed": "Nu a putut căuta {{query}} în surse",
+      "declined": "Căutarea după {{query}} în surse a fost refuzată",
+      "stopped": "Căutarea după {{query}} în surse a fost întreruptă"
+    },
+    "researchTaskCreate": {
+      "running": "Se creează sarcina {{title}}",
+      "done": "A creat sarcina {{title}}",
+      "failed": "Nu a putut crea sarcina {{title}}",
+      "declined": "Crearea sarcinii {{title}} a fost refuzată",
+      "stopped": "Crearea sarcinii {{title}} a fost întreruptă"
+    },
+    "researchTaskStatus": {
+      "running": "Se verifică sarcina {{title}}",
+      "done": "A verificat sarcina {{title}}",
+      "failed": "Nu a putut verifica sarcina",
+      "declined": "Verificarea sarcinii a fost refuzată",
+      "stopped": "Verificarea sarcinii {{title}} a fost întreruptă"
+    },
+    "listOverleafProjects": {
+      "running": "Se listează proiectele tale online",
+      "done": "A listat proiectele tale online",
+      "failed": "Nu a putut lista proiectele tale online",
+      "declined": "Listarea proiectelor tale online a fost refuzată",
+      "stopped": "Listarea proiectelor tale online a fost întreruptă"
+    },
+    "importOverleafProjects": {
+      "running": "Se importă proiecte",
+      "done": "A importat proiecte",
+      "failed": "Nu a putut importa proiectele",
+      "declined": "Importul proiectelor a fost refuzat",
+      "stopped": "Importul proiectelor a fost întrerupt"
+    },
+    "openOverleafLive": {
+      "running": "Se deschide {{project}} pentru editare live",
+      "done": "A deschis {{project}} pentru editare live",
+      "failed": "Nu a putut deschide {{project}}",
+      "declined": "Deschiderea {{project}} a fost refuzată",
+      "stopped": "Deschiderea {{project}} pentru editare live a fost întreruptă"
+    },
+    "desktopApps": {
+      "running": "Se folosește {{app}}",
+      "done": "A folosit {{app}}",
+      "failed": "Nu a putut folosi {{app}}",
+      "declined": "Folosirea aplicației {{app}} a fost refuzată",
+      "stopped": "Folosirea aplicației {{app}} a fost întreruptă"
+    },
+    "loadSkill": {
+      "running": "Se încarcă abilitatea {{skill}}",
+      "done": "A încărcat abilitatea {{skill}}",
+      "failed": "Nu a putut încărca abilitatea {{skill}}",
+      "declined": "Încărcarea abilității {{skill}} a fost refuzată",
+      "stopped": "Încărcarea abilității {{skill}} a fost întreruptă"
+    },
+    "listResearchRoots": {
+      "running": "Se listează folderele asociate",
+      "done": "A listat folderele asociate",
+      "failed": "Nu a putut lista folderele asociate",
+      "declined": "Listarea folderelor asociate a fost refuzată",
+      "stopped": "Listarea folderelor asociate a fost întreruptă"
+    },
+    "generic": {
+      "running": "Se folosește {{tool}}",
+      "done": "A folosit {{tool}}",
+      "failed": "Nu a putut folosi {{tool}}",
+      "declined": "Folosirea instrumentului {{tool}} a fost refuzată",
+      "stopped": "Folosirea instrumentului {{tool}} a fost întreruptă"
+    },
+    "readNote": {
+      "running": "Se citește această notiță",
+      "done": "A citit această notiță",
+      "failed": "Nu a putut citi această notiță",
+      "declined": "Citirea acestei notițe a fost refuzată",
+      "stopped": "Citirea acestei notițe a fost întreruptă"
+    },
+    "proposeNoteEdits": {
+      "running": "Se sugerează modificări",
+      "done": "A sugerat modificări",
+      "failed": "Nu a putut sugera modificări",
+      "declined": "Sugerarea modificărilor a fost refuzată",
+      "stopped": "Sugerarea modificărilor a fost întreruptă"
+    },
+    "searchNotes": {
+      "running": "Se caută {{query}} în notițe",
+      "done": "A căutat {{query}} în notițe",
+      "failed": "Nu a putut căuta {{query}} în notițe",
+      "declined": "Căutarea după {{query}} în notițe a fost refuzată",
+      "stopped": "Căutarea după {{query}} în notițe a fost întreruptă"
+    },
+    "listKnowledgeNotes": {
+      "running": "Se listează notițele cu eticheta {{tag}}",
+      "done": "A listat notițele cu eticheta {{tag}}",
+      "failed": "Nu a putut lista notițele",
+      "declined": "Listarea notițelor a fost refuzată",
+      "stopped": "Listarea notițelor cu eticheta {{tag}} a fost întreruptă"
+    },
+    "readNoteById": {
+      "running": "Se citește notița {{title}}",
+      "done": "A citit notița {{title}}",
+      "failed": "Nu a putut citi notița",
+      "declined": "Citirea notiței a fost refuzată",
+      "stopped": "Citirea notiței {{title}} a fost întreruptă"
+    },
+    "createNote": {
+      "running": "Se creează notița {{title}}",
+      "done": "A creat notița {{title}}",
+      "failed": "Nu a putut crea notița {{title}}",
+      "declined": "Crearea notiței {{title}} a fost refuzată",
+      "stopped": "Crearea notiței {{title}} a fost întreruptă"
+    },
+    "relatedProjectFiles": {
+      "running": "Se listează fișierele proiectului asociat",
+      "done": "A listat fișierele proiectului asociat",
+      "failed": "Nu a putut lista fișierele proiectului asociat",
+      "declined": "Listarea fișierelor proiectului asociat a fost refuzată",
+      "stopped": "Listarea fișierelor proiectului asociat a fost întreruptă"
+    },
+    "searchRelatedProject": {
+      "running": "Se caută {{query}} în proiectul asociat",
+      "done": "A căutat {{query}} în proiectul asociat",
+      "failed": "Nu a putut căuta în proiectul asociat",
+      "declined": "Căutarea în proiectul asociat a fost refuzată",
+      "stopped": "Căutarea după {{query}} în proiectul asociat a fost întreruptă"
+    },
+    "webSearch": {
+      "running": "Se caută {{query}} pe web",
+      "done": "A căutat {{query}} pe web",
+      "failed": "Nu a putut căuta {{query}} pe web",
+      "declined": "Căutarea pe web după {{query}} a fost refuzată",
+      "stopped": "Căutarea pe web după {{query}} a fost întreruptă"
+    },
+    "webFetch": {
+      "running": "Se deschide {{address}}",
+      "done": "A deschis {{address}}",
+      "failed": "Nu a putut deschide {{address}}",
+      "declined": "Deschiderea {{address}} a fost refuzată",
+      "stopped": "Deschiderea {{address}} a fost întreruptă"
+    },
+    "researchContext": {
+      "running": "Se citește contextul de cercetare",
+      "done": "A citit contextul de cercetare",
+      "failed": "Nu a putut citi contextul de cercetare",
+      "declined": "Citirea contextului de cercetare a fost refuzată",
+      "stopped": "Citirea contextului de cercetare a fost întreruptă"
+    },
+    "listLinkedFiles": {
+      "running": "Se listează fișierele asociate",
+      "done": "A listat fișierele asociate",
+      "failed": "Nu a putut lista fișierele asociate",
+      "declined": "Listarea fișierelor asociate a fost refuzată",
+      "stopped": "Listarea fișierelor asociate a fost întreruptă"
+    },
+    "arxivLookup": {
+      "running": "Se caută {{id}} pe arXiv",
+      "done": "A căutat {{id}} pe arXiv",
+      "failed": "Nu a putut căuta {{id}}",
+      "declined": "Căutarea lucrării {{id}} a fost refuzată",
+      "stopped": "Căutarea lucrării {{id}} pe arXiv a fost întreruptă"
+    },
+    "fetchBibtex": {
+      "running": "Se preia BibTeX pentru {{doi}}",
+      "done": "A preluat BibTeX pentru {{doi}}",
+      "failed": "Nu a putut prelua BibTeX pentru {{doi}}",
+      "declined": "Preluarea BibTeX pentru {{doi}} a fost refuzată",
+      "stopped": "Preluarea BibTeX pentru {{doi}} a fost întreruptă"
+    },
+    "fetchArxiv": {
+      "running": "Se preia lucrarea arXiv {{id}}",
+      "done": "A preluat lucrarea arXiv {{id}}",
+      "failed": "Nu a putut prelua lucrarea arXiv {{id}}",
+      "declined": "Preluarea lucrării arXiv {{id}} a fost refuzată",
+      "stopped": "Preluarea lucrării arXiv {{id}} a fost întreruptă"
+    },
+    "crossrefSearch": {
+      "running": "Se caută {{query}} în Crossref",
+      "done": "A căutat {{query}} în Crossref",
+      "failed": "Nu a putut căuta în Crossref",
+      "declined": "Căutarea în Crossref a fost refuzată",
+      "stopped": "Căutarea după {{query}} în Crossref a fost întreruptă"
+    },
+    "listSkills": {
+      "running": "Se listează abilitățile",
+      "done": "A listat abilitățile",
+      "failed": "Nu a putut lista abilitățile",
+      "declined": "Listarea abilităților a fost refuzată",
+      "stopped": "Listarea abilităților a fost întreruptă"
+    },
+    "startRun": {
+      "running": "Se pornește rularea {{name}}",
+      "done": "A pornit rularea {{name}}",
+      "failed": "Nu a putut porni rularea {{name}}",
+      "declined": "Pornirea rulării {{name}} a fost refuzată",
+      "stopped": "Pornirea rulării {{name}} a fost întreruptă"
+    },
+    "waitRuns": {
+      "running": "Se așteaptă rulările",
+      "done": "A așteptat rulările",
+      "failed": "Nu a putut aștepta rulările",
+      "declined": "Așteptarea rulărilor a fost refuzată",
+      "stopped": "Așteptarea rulărilor a fost întreruptă"
+    },
+    "runStatus": {
+      "running": "Se verifică rularea {{id}}",
+      "done": "A verificat rularea {{id}}",
+      "failed": "Nu a putut verifica rularea {{id}}",
+      "declined": "Verificarea rulării {{id}} a fost refuzată",
+      "stopped": "Verificarea rulării {{id}} a fost întreruptă"
+    },
+    "readRunLog": {
+      "running": "Se citește jurnalul rulării {{id}}",
+      "done": "A citit jurnalul rulării {{id}}",
+      "failed": "Nu a putut citi jurnalul rulării {{id}}",
+      "declined": "Citirea jurnalului rulării {{id}} a fost refuzată",
+      "stopped": "Citirea jurnalului rulării {{id}} a fost întreruptă"
+    },
+    "cancelRun": {
+      "running": "Se oprește rularea {{id}}",
+      "done": "A oprit rularea {{id}}",
+      "failed": "Nu a putut opri rularea {{id}}",
+      "declined": "Oprirea rulării {{id}} a fost refuzată",
+      "stopped": "Oprirea rulării {{id}} a fost întreruptă"
+    },
+    "ledgerAppend": {
+      "running": "Se adaugă în registrul rezultatelor",
+      "done": "A adăugat în registrul rezultatelor",
+      "failed": "Nu a putut adăuga în registrul rezultatelor",
+      "declined": "Adăugarea în registrul rezultatelor a fost refuzată",
+      "stopped": "Adăugarea în registrul rezultatelor a fost întreruptă"
+    },
+    "resultsTable": {
+      "running": "Se creează un tabel de rezultate",
+      "done": "A creat un tabel de rezultate",
+      "failed": "Nu a putut crea tabelul de rezultate",
+      "declined": "Crearea tabelului de rezultate a fost refuzată",
+      "stopped": "Crearea tabelului de rezultate a fost întreruptă"
+    },
+    "readPaper": {
+      "running": "Se citește lucrarea {{paper}}",
+      "done": "A citit lucrarea {{paper}}",
+      "failed": "Nu a putut citi lucrarea",
+      "declined": "Citirea lucrării a fost refuzată",
+      "stopped": "Citirea lucrării a fost întreruptă"
+    },
+    "desktopStart": {
+      "running": "Se pornește controlul desktopului",
+      "done": "A pornit controlul desktopului",
+      "failed": "Nu a putut porni controlul desktopului",
+      "declined": "Pornirea controlului desktopului a fost refuzată",
+      "stopped": "Pornirea controlului desktopului a fost întreruptă"
+    },
+    "desktopEnd": {
+      "running": "Se încheie controlul desktopului",
+      "done": "A încheiat controlul desktopului",
+      "failed": "Nu a putut încheia controlul desktopului",
+      "declined": "Încheierea controlului desktopului a fost refuzată",
+      "stopped": "Încheierea controlului desktopului a fost întreruptă"
+    },
+    "desktopListApps": {
+      "running": "Se listează aplicațiile",
+      "done": "A listat aplicațiile",
+      "failed": "Nu a putut lista aplicațiile",
+      "declined": "Listarea aplicațiilor a fost refuzată",
+      "stopped": "Listarea aplicațiilor a fost întreruptă"
+    },
+    "desktopListWindows": {
+      "running": "Se listează ferestrele",
+      "done": "A listat ferestrele",
+      "failed": "Nu a putut lista ferestrele",
+      "declined": "Listarea ferestrelor a fost refuzată",
+      "stopped": "Listarea ferestrelor a fost întreruptă"
+    },
+    "browserReadPage": {
+      "running": "Se citește pagina din browser",
+      "done": "A citit pagina din browser",
+      "failed": "Nu a putut citi pagina din browser",
+      "declined": "Citirea paginii din browser a fost refuzată",
+      "stopped": "Citirea paginii din browser a fost întreruptă"
+    },
+    "browserPrepare": {
+      "running": "Se pregătește browserul",
+      "done": "A pregătit browserul",
+      "failed": "Nu a putut pregăti browserul",
+      "declined": "Pregătirea browserului a fost refuzată",
+      "stopped": "Pregătirea browserului a fost întreruptă"
+    },
+    "desktopReadWindow": {
+      "running": "Se citește fereastra {{app}}",
+      "done": "A citit fereastra {{app}}",
+      "failed": "Nu a putut citi fereastra {{app}}",
+      "declined": "Citirea ferestrei {{app}} a fost refuzată",
+      "stopped": "Citirea ferestrei {{app}} a fost întreruptă"
+    },
+    "desktopOpenApp": {
+      "running": "Se deschide {{app}}",
+      "done": "A deschis {{app}}",
+      "failed": "Nu a putut deschide {{app}}",
+      "declined": "Deschiderea aplicației {{app}} a fost refuzată",
+      "stopped": "Deschiderea aplicației {{app}} a fost întreruptă"
+    },
+    "desktopClick": {
+      "running": "Se dă clic în {{app}}",
+      "done": "A dat clic în {{app}}",
+      "failed": "Nu a putut da clic în {{app}}",
+      "declined": "Clicul în {{app}} a fost refuzat",
+      "stopped": "Clicul în {{app}} a fost întrerupt"
+    },
+    "desktopType": {
+      "running": "Se tastează în {{app}}",
+      "done": "A tastat în {{app}}",
+      "failed": "Nu a putut tasta în {{app}}",
+      "declined": "Tastarea în {{app}} a fost refuzată",
+      "stopped": "Tastarea în {{app}} a fost întreruptă"
+    },
+    "desktopKeys": {
+      "running": "Se apasă taste în {{app}}",
+      "done": "A apăsat taste în {{app}}",
+      "failed": "Nu a putut apăsa taste în {{app}}",
+      "declined": "Apăsarea tastelor în {{app}} a fost refuzată",
+      "stopped": "Apăsarea tastelor în {{app}} a fost întreruptă"
+    },
+    "desktopScroll": {
+      "running": "Se derulează în {{app}}",
+      "done": "A derulat în {{app}}",
+      "failed": "Nu a putut derula în {{app}}",
+      "declined": "Derularea în {{app}} a fost refuzată",
+      "stopped": "Derularea în {{app}} a fost întreruptă"
+    },
+    "desktopSetValue": {
+      "running": "Se setează o valoare în {{app}}",
+      "done": "A setat o valoare în {{app}}",
+      "failed": "Nu a putut seta o valoare în {{app}}",
+      "declined": "Setarea unei valori în {{app}} a fost refuzată",
+      "stopped": "Setarea unei valori în {{app}} a fost întreruptă"
+    },
+    "desktopSteps": {
+      "running": "Se execută pași în {{app}}",
+      "done": "A executat pași în {{app}}",
+      "failed": "Nu a putut executa pași în {{app}}",
+      "declined": "Executarea pașilor în {{app}} a fost refuzată",
+      "stopped": "Executarea pașilor în {{app}} a fost întreruptă"
+    },
+    "desktopScript": {
+      "running": "Se rulează un script în {{app}}",
+      "done": "A rulat un script în {{app}}",
+      "failed": "Nu a putut rula un script în {{app}}",
+      "declined": "Rularea unui script în {{app}} a fost refuzată",
+      "stopped": "Rularea unui script în {{app}} a fost întreruptă"
+    },
+    "browserClick": {
+      "running": "Se dă clic pe {{site}}",
+      "done": "A dat clic pe {{site}}",
+      "failed": "Nu a putut da clic pe {{site}}",
+      "declined": "Clicul pe {{site}} a fost refuzat",
+      "stopped": "Clicul pe {{site}} a fost întrerupt"
+    },
+    "browserType": {
+      "running": "Se tastează pe {{site}}",
+      "done": "A tastat pe {{site}}",
+      "failed": "Nu a putut tasta pe {{site}}",
+      "declined": "Tastarea pe {{site}} a fost refuzată",
+      "stopped": "Tastarea pe {{site}} a fost întreruptă"
+    },
+    "browserSelect": {
+      "running": "Se alege o opțiune pe {{site}}",
+      "done": "A ales o opțiune pe {{site}}",
+      "failed": "Nu a putut alege o opțiune pe {{site}}",
+      "declined": "Alegerea unei opțiuni pe {{site}} a fost refuzată",
+      "stopped": "Alegerea unei opțiuni pe {{site}} a fost întreruptă"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Se citește un fișier",
+      "done": "A citit un fișier",
+      "failed": "Nu a putut citi un fișier",
+      "declined": "Citirea unui fișier a fost refuzată",
+      "stopped": "Citirea unui fișier a fost întreruptă"
+    },
+    "listFolder": {
+      "running": "Se listează un folder",
+      "done": "A listat un folder",
+      "failed": "Nu a putut lista un folder",
+      "declined": "Listarea unui folder a fost refuzată",
+      "stopped": "Listarea unui folder a fost întreruptă"
+    },
+    "searchProject": {
+      "running": "Se caută în proiect",
+      "done": "A căutat în proiect",
+      "failed": "Nu a putut căuta în proiect",
+      "declined": "Căutarea în proiect a fost refuzată",
+      "stopped": "Căutarea în proiect a fost întreruptă"
+    },
+    "showLocation": {
+      "running": "Se afișează o locație",
+      "done": "A afișat o locație",
+      "failed": "Nu a putut afișa o locație",
+      "declined": "Afișarea unei locații a fost refuzată",
+      "stopped": "Afișarea unei locații a fost întreruptă"
+    },
+    "changeFile": {
+      "running": "Se modifică un fișier",
+      "done": "A modificat un fișier",
+      "failed": "Nu a putut modifica un fișier",
+      "declined": "Modificarea unui fișier a fost refuzată",
+      "stopped": "Modificarea unui fișier a fost întreruptă"
+    },
+    "createFile": {
+      "running": "Se creează un fișier",
+      "done": "A creat un fișier",
+      "failed": "Nu a putut crea un fișier",
+      "declined": "Crearea unui fișier a fost refuzată",
+      "stopped": "Crearea unui fișier a fost întreruptă"
+    },
+    "renameFile": {
+      "running": "Se redenumește un fișier",
+      "done": "A redenumit un fișier",
+      "failed": "Nu a putut redenumi un fișier",
+      "declined": "Redenumirea unui fișier a fost refuzată",
+      "stopped": "Redenumirea unui fișier a fost întreruptă"
+    },
+    "moveFile": {
+      "running": "Se mută un fișier",
+      "done": "A mutat un fișier",
+      "failed": "Nu a putut muta un fișier",
+      "declined": "Mutarea unui fișier a fost refuzată",
+      "stopped": "Mutarea unui fișier a fost întreruptă"
+    },
+    "deleteFile": {
+      "running": "Se șterge un fișier",
+      "done": "A șters un fișier",
+      "failed": "Nu a putut șterge un fișier",
+      "declined": "Ștergerea unui fișier a fost refuzată",
+      "stopped": "Ștergerea unui fișier a fost întreruptă"
+    },
+    "setMainDoc": {
+      "running": "Se setează documentul principal",
+      "done": "A setat documentul principal",
+      "failed": "Nu a putut seta documentul principal",
+      "declined": "Setarea documentului principal a fost refuzată",
+      "stopped": "Setarea documentului principal a fost întreruptă"
+    },
+    "compile": {
+      "running": "Se compilează documentul",
+      "done": "A compilat documentul",
+      "failed": "Nu a putut compila documentul",
+      "declined": "Compilarea documentului a fost refuzată",
+      "stopped": "Compilarea documentului a fost întreruptă",
+      "skipped": "Compilarea documentului a fost omisă"
+    },
+    "verifyPdfPages": {
+      "running": "Se verifică paginile PDF",
+      "done": "A verificat paginile PDF",
+      "failed": "Nu a putut verifica paginile PDF",
+      "declined": "Verificarea paginilor PDF a fost refuzată",
+      "stopped": "Verificarea paginilor PDF a fost întreruptă"
+    },
+    "command": {
+      "running": "Se rulează o comandă",
+      "done": "A rulat o comandă",
+      "failed": "O comandă a eșuat",
+      "declined": "Rularea unei comenzi a fost refuzată",
+      "stopped": "Rularea unei comenzi a fost întreruptă"
+    },
+    "startAgent": {
+      "running": "Se pornește un agent",
+      "done": "A pornit un agent",
+      "failed": "Nu a putut porni un agent",
+      "declined": "Pornirea unui agent a fost refuzată",
+      "stopped": "Pornirea unui agent a fost întreruptă"
+    },
+    "sendMessage": {
+      "running": "Se trimite un mesaj către un agent",
+      "done": "A trimis un mesaj către un agent",
+      "failed": "Nu a putut trimite un mesaj către un agent",
+      "declined": "Trimiterea unui mesaj către un agent a fost refuzată",
+      "stopped": "Trimiterea unui mesaj către un agent a fost întreruptă"
+    },
+    "followupTask": {
+      "running": "Se trimite o sarcină de continuare către un agent",
+      "done": "A trimis o sarcină de continuare către un agent",
+      "failed": "Nu a putut trimite o sarcină de continuare către un agent",
+      "declined": "Trimiterea unei sarcini de continuare către un agent a fost refuzată",
+      "stopped": "Trimiterea unei sarcini de continuare către un agent a fost întreruptă"
+    },
+    "waitAgent": {
+      "running": "Se așteaptă un agent",
+      "done": "A așteptat un agent",
+      "failed": "Nu a putut aștepta un agent",
+      "declined": "Așteptarea unui agent a fost refuzată",
+      "stopped": "Așteptarea unui agent a fost întreruptă"
+    },
+    "interruptAgent": {
+      "running": "Se oprește un agent",
+      "done": "A oprit un agent",
+      "failed": "Nu a putut opri un agent",
+      "declined": "Oprirea unui agent a fost refuzată",
+      "stopped": "Oprirea unui agent a fost întreruptă"
+    },
+    "closeAgent": {
+      "running": "Se închide un agent",
+      "done": "A închis un agent",
+      "failed": "Nu a putut închide un agent",
+      "declined": "Închiderea unui agent a fost refuzată",
+      "stopped": "Închiderea unui agent a fost întreruptă"
+    },
+    "insertFigure": {
+      "running": "Se inserează o figură",
+      "done": "A inserat o figură",
+      "failed": "Nu a putut insera figura",
+      "declined": "Inserarea figurii a fost refuzată",
+      "stopped": "Inserarea figurii a fost întreruptă"
+    },
+    "loadImage": {
+      "running": "Se vizualizează o imagine",
+      "done": "A vizualizat o imagine",
+      "failed": "Nu a putut vizualiza o imagine",
+      "declined": "Vizualizarea unei imagini a fost refuzată",
+      "stopped": "Vizualizarea unei imagini a fost întreruptă"
+    },
+    "literatureSearch": {
+      "running": "Se caută lucrări",
+      "done": "A căutat lucrări",
+      "failed": "Nu a putut căuta lucrări",
+      "declined": "Căutarea de lucrări a fost refuzată",
+      "stopped": "Căutarea de lucrări a fost întreruptă"
+    },
+    "alphaxivSearch": {
+      "running": "Se caută în alphaXiv",
+      "done": "A căutat în alphaXiv",
+      "failed": "Nu a putut căuta în alphaXiv",
+      "declined": "Căutarea în alphaXiv a fost refuzată",
+      "stopped": "Căutarea în alphaXiv a fost întreruptă"
+    },
+    "verifyCitation": {
+      "running": "Se verifică o citare",
+      "done": "A verificat o citare",
+      "failed": "Nu a putut verifica citarea",
+      "declined": "Verificarea citării a fost refuzată",
+      "stopped": "Verificarea citării a fost întreruptă"
+    },
+    "projectLibrarySearch": {
+      "running": "Se caută în surse",
+      "done": "A căutat în surse",
+      "failed": "Nu a putut căuta în surse",
+      "declined": "Căutarea în surse a fost refuzată",
+      "stopped": "Căutarea în surse a fost întreruptă"
+    },
+    "researchTaskCreate": {
+      "running": "Se creează o sarcină",
+      "done": "A creat o sarcină",
+      "failed": "Nu a putut crea o sarcină",
+      "declined": "Crearea unei sarcini a fost refuzată",
+      "stopped": "Crearea unei sarcini a fost întreruptă"
+    },
+    "researchTaskStatus": {
+      "running": "Se verifică o sarcină",
+      "done": "A verificat o sarcină",
+      "failed": "Nu a putut verifica sarcina",
+      "declined": "Verificarea sarcinii a fost refuzată",
+      "stopped": "Verificarea unei sarcini a fost întreruptă"
+    },
+    "openOverleafLive": {
+      "running": "Se deschide un proiect pentru editare live",
+      "done": "A deschis un proiect pentru editare live",
+      "failed": "Nu a putut deschide proiectul",
+      "declined": "Deschiderea proiectului a fost refuzată",
+      "stopped": "Deschiderea unui proiect pentru editare live a fost întreruptă"
+    },
+    "desktopApps": {
+      "running": "Se folosesc aplicații desktop",
+      "done": "A folosit aplicații desktop",
+      "failed": "Nu a putut folosi aplicațiile desktop",
+      "declined": "Folosirea aplicațiilor desktop a fost refuzată",
+      "stopped": "Folosirea aplicațiilor desktop a fost întreruptă"
+    },
+    "loadSkill": {
+      "running": "Se încarcă o abilitate",
+      "done": "A încărcat o abilitate",
+      "failed": "Nu a putut încărca o abilitate",
+      "declined": "Încărcarea unei abilități a fost refuzată",
+      "stopped": "Încărcarea unei abilități a fost întreruptă"
+    },
+    "generic": {
+      "running": "Se folosește un instrument",
+      "done": "A folosit un instrument",
+      "failed": "Nu a putut folosi un instrument",
+      "declined": "Folosirea unui instrument a fost refuzată",
+      "stopped": "Folosirea unui instrument a fost întreruptă"
+    },
+    "searchNotes": {
+      "running": "Se caută în notițe",
+      "done": "A căutat în notițe",
+      "failed": "Nu a putut căuta în notițe",
+      "declined": "Căutarea în notițe a fost refuzată",
+      "stopped": "Căutarea în notițe a fost întreruptă"
+    },
+    "listKnowledgeNotes": {
+      "running": "Se listează notițele",
+      "done": "A listat notițele",
+      "failed": "Nu a putut lista notițele",
+      "declined": "Listarea notițelor a fost refuzată",
+      "stopped": "Listarea notițelor a fost întreruptă"
+    },
+    "readNoteById": {
+      "running": "Se citește o notiță",
+      "done": "A citit o notiță",
+      "failed": "Nu a putut citi notița",
+      "declined": "Citirea notiței a fost refuzată",
+      "stopped": "Citirea unei notițe a fost întreruptă"
+    },
+    "createNote": {
+      "running": "Se creează o notiță",
+      "done": "A creat o notiță",
+      "failed": "Nu a putut crea o notiță",
+      "declined": "Crearea unei notițe a fost refuzată",
+      "stopped": "Crearea unei notițe a fost întreruptă"
+    },
+    "searchRelatedProject": {
+      "running": "Se caută în proiectul asociat",
+      "done": "A căutat în proiectul asociat",
+      "failed": "Nu a putut căuta în proiectul asociat",
+      "declined": "Căutarea în proiectul asociat a fost refuzată",
+      "stopped": "Căutarea în proiectul asociat a fost întreruptă"
+    },
+    "webSearch": {
+      "running": "Se caută pe web",
+      "done": "A căutat pe web",
+      "failed": "Nu a putut căuta pe web",
+      "declined": "Căutarea pe web a fost refuzată",
+      "stopped": "Căutarea pe web a fost întreruptă"
+    },
+    "webFetch": {
+      "running": "Se deschide o pagină",
+      "done": "A deschis o pagină",
+      "failed": "Nu a putut deschide pagina",
+      "declined": "Deschiderea paginii a fost refuzată",
+      "stopped": "Deschiderea unei pagini a fost întreruptă"
+    },
+    "arxivLookup": {
+      "running": "Se caută o lucrare pe arXiv",
+      "done": "A căutat o lucrare pe arXiv",
+      "failed": "Nu a putut căuta lucrarea",
+      "declined": "Căutarea lucrării a fost refuzată",
+      "stopped": "Căutarea unei lucrări pe arXiv a fost întreruptă"
+    },
+    "fetchBibtex": {
+      "running": "Se preia BibTeX",
+      "done": "A preluat BibTeX",
+      "failed": "Nu a putut prelua BibTeX",
+      "declined": "Preluarea BibTeX a fost refuzată",
+      "stopped": "Preluarea BibTeX a fost întreruptă"
+    },
+    "fetchArxiv": {
+      "running": "Se preia o lucrare arXiv",
+      "done": "A preluat o lucrare arXiv",
+      "failed": "Nu a putut prelua lucrarea arXiv",
+      "declined": "Preluarea lucrării arXiv a fost refuzată",
+      "stopped": "Preluarea unei lucrări arXiv a fost întreruptă"
+    },
+    "crossrefSearch": {
+      "running": "Se caută în Crossref",
+      "done": "A căutat în Crossref",
+      "failed": "Nu a putut căuta în Crossref",
+      "declined": "Căutarea în Crossref a fost refuzată",
+      "stopped": "Căutarea în Crossref a fost întreruptă"
+    },
+    "startRun": {
+      "running": "Se pornește o rulare",
+      "done": "A pornit o rulare",
+      "failed": "Nu a putut porni o rulare",
+      "declined": "Pornirea unei rulări a fost refuzată",
+      "stopped": "Pornirea unei rulări a fost întreruptă"
+    },
+    "runStatus": {
+      "running": "Se verifică o rulare",
+      "done": "A verificat o rulare",
+      "failed": "Nu a putut verifica o rulare",
+      "declined": "Verificarea unei rulări a fost refuzată",
+      "stopped": "Verificarea unei rulări a fost întreruptă"
+    },
+    "readRunLog": {
+      "running": "Se citește un jurnal de rulare",
+      "done": "A citit un jurnal de rulare",
+      "failed": "Nu a putut citi un jurnal de rulare",
+      "declined": "Citirea unui jurnal de rulare a fost refuzată",
+      "stopped": "Citirea unui jurnal de rulare a fost întreruptă"
+    },
+    "cancelRun": {
+      "running": "Se oprește o rulare",
+      "done": "A oprit o rulare",
+      "failed": "Nu a putut opri o rulare",
+      "declined": "Oprirea unei rulări a fost refuzată",
+      "stopped": "Oprirea unei rulări a fost întreruptă"
+    },
+    "readPaper": {
+      "running": "Se citește o lucrare",
+      "done": "A citit o lucrare",
+      "failed": "Nu a putut citi lucrarea",
+      "declined": "Citirea lucrării a fost refuzată",
+      "stopped": "Citirea lucrării a fost întreruptă"
+    },
+    "desktopReadWindow": {
+      "running": "Se citește o fereastră",
+      "done": "A citit o fereastră",
+      "failed": "Nu a putut citi fereastra",
+      "declined": "Citirea ferestrei a fost refuzată",
+      "stopped": "Citirea unei ferestre a fost întreruptă"
+    },
+    "desktopOpenApp": {
+      "running": "Se deschide o aplicație",
+      "done": "A deschis o aplicație",
+      "failed": "Nu a putut deschide aplicația",
+      "declined": "Deschiderea aplicației a fost refuzată",
+      "stopped": "Deschiderea unei aplicații a fost întreruptă"
+    },
+    "desktopClick": {
+      "running": "Se dă clic într-o aplicație",
+      "done": "A dat clic într-o aplicație",
+      "failed": "Nu a putut da clic în aplicație",
+      "declined": "Clicul în aplicație a fost refuzat",
+      "stopped": "Clicul într-o aplicație a fost întrerupt"
+    },
+    "desktopType": {
+      "running": "Se tastează într-o aplicație",
+      "done": "A tastat într-o aplicație",
+      "failed": "Nu a putut tasta în aplicație",
+      "declined": "Tastarea în aplicație a fost refuzată",
+      "stopped": "Tastarea într-o aplicație a fost întreruptă"
+    },
+    "desktopKeys": {
+      "running": "Se apasă taste într-o aplicație",
+      "done": "A apăsat taste într-o aplicație",
+      "failed": "Nu a putut apăsa taste în aplicație",
+      "declined": "Apăsarea tastelor în aplicație a fost refuzată",
+      "stopped": "Apăsarea tastelor într-o aplicație a fost întreruptă"
+    },
+    "desktopScroll": {
+      "running": "Se derulează într-o aplicație",
+      "done": "A derulat într-o aplicație",
+      "failed": "Nu a putut derula în aplicație",
+      "declined": "Derularea în aplicație a fost refuzată",
+      "stopped": "Derularea într-o aplicație a fost întreruptă"
+    },
+    "desktopSetValue": {
+      "running": "Se setează o valoare într-o aplicație",
+      "done": "A setat o valoare într-o aplicație",
+      "failed": "Nu a putut seta o valoare în aplicație",
+      "declined": "Setarea unei valori în aplicație a fost refuzată",
+      "stopped": "Setarea unei valori într-o aplicație a fost întreruptă"
+    },
+    "desktopSteps": {
+      "running": "Se execută pași într-o aplicație",
+      "done": "A executat pași într-o aplicație",
+      "failed": "Nu a putut executa pașii în aplicație",
+      "declined": "Executarea pașilor în aplicație a fost refuzată",
+      "stopped": "Executarea pașilor într-o aplicație a fost întreruptă"
+    },
+    "desktopScript": {
+      "running": "Se rulează un script într-o aplicație",
+      "done": "A rulat un script într-o aplicație",
+      "failed": "Nu a putut rula un script în aplicație",
+      "declined": "Rularea unui script în aplicație a fost refuzată",
+      "stopped": "Rularea unui script într-o aplicație a fost întreruptă"
+    },
+    "browserClick": {
+      "running": "Se dă clic pe o pagină",
+      "done": "A dat clic pe o pagină",
+      "failed": "Nu a putut da clic pe pagină",
+      "declined": "Clicul pe pagină a fost refuzat",
+      "stopped": "Clicul pe o pagină a fost întrerupt"
+    },
+    "browserType": {
+      "running": "Se tastează pe o pagină",
+      "done": "A tastat pe o pagină",
+      "failed": "Nu a putut tasta pe pagină",
+      "declined": "Tastarea pe pagină a fost refuzată",
+      "stopped": "Tastarea pe o pagină a fost întreruptă"
+    },
+    "browserSelect": {
+      "running": "Se alege o opțiune pe o pagină",
+      "done": "A ales o opțiune pe o pagină",
+      "failed": "Nu a putut alege o opțiune pe pagină",
+      "declined": "Alegerea unei opțiuni pe pagină a fost refuzată",
+      "stopped": "Alegerea unei opțiuni pe o pagină a fost întreruptă"
+    }
+  },
+  "group": {
+    "read_one": "a citit {{count}} fișier",
+    "read_few": "a citit {{count}} fișiere",
+    "read_other": "a citit {{count}} de fișiere",
+    "changed_one": "a modificat {{count}} fișier",
+    "changed_few": "a modificat {{count}} fișiere",
+    "changed_other": "a modificat {{count}} de fișiere",
+    "ran_one": "a rulat {{count}} comandă",
+    "ran_few": "a rulat {{count}} comenzi",
+    "ran_other": "a rulat {{count}} de comenzi",
+    "searched_one": "a făcut {{count}} căutare",
+    "searched_few": "a făcut {{count}} căutări",
+    "searched_other": "a făcut {{count}} de căutări",
+    "listed": "a listat fișierele",
+    "web_one": "a făcut {{count}} căutare pe web",
+    "web_few": "a făcut {{count}} căutări pe web",
+    "web_other": "a făcut {{count}} de căutări pe web",
+    "opened_one": "a deschis {{count}} pagină",
+    "opened_few": "a deschis {{count}} pagini",
+    "opened_other": "a deschis {{count}} de pagini",
+    "tools_one": "a folosit {{count}} instrument",
+    "tools_few": "a folosit {{count}} instrumente",
+    "tools_other": "a folosit {{count}} de instrumente",
+    "integration": "a folosit integrarea {{server}}",
+    "integrations": "a folosit integrările {{servers}}",
+    "apps": "a folosit {{apps}}",
+    "other_one": "a mai făcut {{count}} acțiune",
+    "other_few": "a mai făcut {{count}} acțiuni",
+    "other_other": "a mai făcut {{count}} de acțiuni",
+    "thought": "S-a gândit",
+    "thoughts": "S-a gândit (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Cerere de aprobare rezolvată",
+    "outcome": {
+      "approved": "Aprobată",
+      "approvedProject": "Aprobată pentru acest proiect",
+      "approvedAlways": "Permisă mereu",
+      "declined": "Refuzată",
+      "declinedAlways": "Refuzată mereu",
+      "dismissed": "Închisă"
+    }
+  },
+  "body": {
+    "noOutput": "Fără ieșire.",
+    "outputCut": "Ieșirea a fost trunchiată",
+    "lines": "Liniile de la {{start}} la {{end}}",
+    "fileContents": "Conținutul fișierului",
+    "matches_one": "{{count}} potrivire",
+    "matches_few": "{{count}} potriviri",
+    "matches_other": "{{count}} de potriviri"
+  },
+  "compaction": {
+    "running": "Se rezumă contextul anterior",
+    "done": "A rezumat contextul anterior",
+    "failed": "Nu a putut rezuma contextul anterior"
+  },
+  "summary": {
+    "exitCode": "cod de ieșire {{code}}",
+    "timedOut": "timp expirat",
+    "stopped": "oprit",
+    "declined": "refuzat",
+    "line": "Linia {{line}}",
+    "folder": "Folder"
+  },
+  "subject": {
+    "more": "{{path}} și încă {{count}}"
+  }
+}

@@ -71,7 +71,7 @@ interface ResearchTasksState {
   cancelTask: (taskId: string) => Promise<ResearchTask>;
   retryTask: (taskId: string, mode?: RetryMode) => Promise<ResearchTask>;
   approvePlan: (taskId: string, editedPlan?: string) => Promise<ResearchTask>;
-  applyTask: (taskId: string, selectedPaths: string[]) => Promise<ResearchTask>;
+  applyTask: (taskId: string, selectedPaths: string[], units?: Readonly<Record<string, string[]>>) => Promise<ResearchTask>;
   acceptTask: (taskId: string) => Promise<ResearchTask>;
   receiveTask: (task: ResearchTask) => void;
   receiveEvent: (event: TaskTranscriptEvent) => void;
@@ -529,16 +529,19 @@ export const useResearchTasksStore = create<ResearchTasksState>((set, get) => ({
     }
   },
 
-  applyTask: async (taskId, selectedPaths) => {
+  applyTask: async (taskId, selectedPaths, units) => {
     const projectId = get().projectId;
     if (!projectId) throw new Error("Open a project before applying task changes.");
     const isCurrent = beginTaskAction(taskId);
     set({ ...busyActions(), error: null });
     try {
+      const chosen = units && Object.keys(units).length > 0 ? { ...units } : null;
       const result = await useFilesStore
         .getState()
         .runExternalProjectMutation(projectId, (generation) =>
-          applyResearchTask(taskId, generation, selectedPaths),
+          chosen
+            ? applyResearchTask(taskId, generation, selectedPaths, chosen)
+            : applyResearchTask(taskId, generation, selectedPaths),
         );
       if (!isCurrent()) return result.task;
       set(endTaskAction(taskId));

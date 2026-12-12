@@ -39,7 +39,7 @@ test("AI tab opens the chat panel", async ({ tauriPage }, testInfo) => {
           const nodes = [...document.querySelectorAll(selectors.join(',')), ...Array.from(document.querySelectorAll('*')).filter(el => !el.children.length && el.textContent.includes('Connect an AI provider'))];
           return {
             readyState: document.readyState,
-            selectedRuntime: document.querySelector('[aria-label="Assistant runtime"] [aria-pressed="true"]')?.textContent,
+            selectedRuntime: document.querySelector('[data-testid="research-assistant"]')?.getAttribute('data-runtime'),
             togglePressed: document.querySelector(selectors[0])?.getAttribute('aria-pressed'),
             visibleText: document.body.innerText.slice(0, 6000),
             nodes: nodes.map(el => {

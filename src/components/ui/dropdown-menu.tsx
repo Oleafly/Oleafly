@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { ChevronLeft, ChevronRight, Circle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { MenuKeys } from "@/components/ui/kbd";
@@ -37,7 +37,6 @@ function DropdownMenu({
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;
-const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
@@ -54,7 +53,8 @@ const DropdownMenuContent = React.forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-40 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          FROSTED,
           className,
         )}
         {...props}
@@ -121,7 +121,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
       ref={ref}
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent not-focus-visible:data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
         inset && "pl-8",
         className,
       )}
@@ -141,16 +141,19 @@ const DropdownMenuSubContent = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const textDirection = useTextDirection();
   return (
-    <DropdownMenuPrimitive.SubContent
-      {...textDirection}
-      data-modal-escape-inner=""
-      ref={ref}
-      className={cn(
-        "z-50 min-w-40 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
-        className,
-      )}
-      {...props}
-    />
+    <DropdownMenuPrimitive.Portal>
+      <DropdownMenuPrimitive.SubContent
+        {...textDirection}
+        data-modal-escape-inner=""
+        ref={ref}
+        className={cn(
+          "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
+          FROSTED,
+          className,
+        )}
+        {...props}
+      />
+    </DropdownMenuPrimitive.Portal>
   );
 });
 DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayName;
@@ -218,7 +221,6 @@ export {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuGroup,
-  DropdownMenuPortal,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,

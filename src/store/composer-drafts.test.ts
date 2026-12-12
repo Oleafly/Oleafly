@@ -134,6 +134,13 @@ describe("a draft per conversation", () => {
     expect(composerHistoryKey("p1:builtin:chat_1")).toBe("p1");
   });
 
+  it("shares the prompt history of a project with its agent tabs but keeps each note's own", () => {
+    expect(composerHistoryKey("p1:builtin:tab-t1")).toBe("p1");
+    expect(composerHistoryKey("p1#tab-t1:acp:codex")).toBe("p1");
+    expect(composerHistoryKey("p1#tab-t1:acp:codex:s1")).toBe("p1");
+    expect(composerHistoryKey("p1#note-n1:acp:codex")).toBe("p1#note-n1");
+  });
+
   it("moves a draft to another composer and puts it before what is there", () => {
     const store = useComposerDrafts.getState();
     store.setText("p1:builtin:a", "typed in a");
@@ -170,6 +177,14 @@ describe("an attachment whose draft moved", () => {
     expect(composerHolding("p1:builtin", "a")).toBe("p1:builtin:chat-1");
     drafts.moveDraft("p1:builtin:chat-1", "p2:builtin");
     expect(composerHolding("p1:builtin", "a")).toBeNull();
+  });
+
+  it("is found in the composer an agent tab's CLI draft moved to, and not in the project's own", () => {
+    const drafts = useComposerDrafts.getState();
+    drafts.addAttachments("p1#tab-t1:acp:codex", [attachment("b", { status: "processing" })]);
+    drafts.moveDraft("p1#tab-t1:acp:codex", "p1#tab-t1:acp:codex:s1");
+    expect(composerHolding("p1#tab-t1:acp:codex", "b")).toBe("p1#tab-t1:acp:codex:s1");
+    expect(composerHolding("p1:builtin", "b")).toBeNull();
   });
 });
 

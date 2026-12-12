@@ -2,13 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_HIDDEN_FILE_PATTERNS,
   DEFAULT_TERMINAL_FONT_FAMILY,
-  TERMINAL_COLOR_THEMES,
   fileTreePathIsHidden,
   layoutPresetViewMode,
   readDictionaryLocale,
-  resolveTerminalColorTheme,
-  resolveTerminalTheme,
-  type TerminalColorThemeId,
   useSettingsStore,
   withTerminalGlyphFallbacks,
 } from "./settings";
@@ -335,27 +331,6 @@ describe("preference helpers", () => {
     expect(readDictionaryLocale(" de-DE ")).toBe("de_DE");
     expect(readDictionaryLocale("fr")).toBe("fr");
     expect(readDictionaryLocale("not a locale")).toBe("en_US");
-  });
-
-  it("applies custom terminal colors only to a fixed palette", () => {
-    const overrides = {
-      terminalBackground: "#000001",
-      terminalForeground: "#000002",
-      terminalCursorColor: "#000003",
-    };
-
-    expect(resolveTerminalTheme({ terminalColorTheme: "system", ...overrides }, "dark")).toEqual(
-      TERMINAL_COLOR_THEMES.dark.colors,
-    );
-    expect(resolveTerminalTheme({ terminalColorTheme: "light", ...overrides }, "dark")).toMatchObject({
-      background: "#000001",
-      foreground: "#000002",
-      cursor: "#000003",
-    });
-  });
-
-  it("falls back to the app theme palette for an unknown palette id", () => {
-    expect(resolveTerminalColorTheme("retired" as TerminalColorThemeId, "light")).toBe(TERMINAL_COLOR_THEMES.light);
   });
 
   it("adds glyph fallbacks after a family that has no generic fallback", () => {

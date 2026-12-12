@@ -1,6 +1,6 @@
 import { i18n } from "@/i18n";
 import { logError } from "@/lib/log";
-import { basename } from "@/lib/path-utils";
+import { basename, trimTrailingSeparators } from "@/lib/path-utils";
 import { readCompiledPdf, saveProjectAsTemplate } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
@@ -32,9 +32,7 @@ export async function projectPreviewPng(projectId: string): Promise<string | nul
 }
 
 export function templateNameFromPath(path: string): string {
-  let end = path.length;
-  while (end > 0 && (path[end - 1] === "/" || path[end - 1] === "\\")) end -= 1;
-  return basename(path.slice(0, end))
+  return basename(trimTrailingSeparators(path))
     .replace(/\.zip$/i, "")
     .trim();
 }

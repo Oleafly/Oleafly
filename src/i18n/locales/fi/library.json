@@ -18,7 +18,8 @@
     "aqua": "Akvamariini",
     "cyan": "Syaani",
     "mint": "Mintunvihreä",
-    "spring": "Kevätvihreä"
+    "spring": "Kevätvihreä",
+    "custom": "Mukautettu väri"
   },
   "home": {
     "searchLabel": "Hae projekteja",

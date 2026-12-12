@@ -7,7 +7,6 @@ import type { TurnChanges } from "@/lib/agent-turns";
 import { attachmentGc } from "@/lib/attachments";
 import type { WebSetting } from "@/lib/chat-settings";
 import type { ComposerContextItem } from "@/lib/composer-context";
-import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { logError } from "@/lib/log";
 import { chatDelete, chatRead, chatSave, chatsLoad } from "@/lib/tauri";
 import { queuedAttachmentRefs, useAgentTurnsStore } from "@/store/agent-turns";
@@ -24,6 +23,12 @@ export interface ToolEntry {
   code?: string;
   approval?: "approved" | "rejected";
   diffs?: ToolDiff[];
+  kind?: string;
+  meta?: string;
+  startedAt?: number;
+  endedAt?: number;
+  interrupted?: boolean;
+  approvalOutcome?: "approved" | "approvedProject" | "approvedAlways" | "declined" | "declinedAlways" | "dismissed";
 }
 
 export interface ToolDiff {
@@ -62,6 +67,22 @@ export interface SubagentEntry {
 
 export type ChatPlanNote = "missing" | "unchanged";
 
+export type TurnRunStatus = "running" | "done" | "failed" | "cancelled" | "stopped";
+
+export interface TurnTiming {
+  startedAt: number | null;
+  endedAt?: number;
+  workMs?: number;
+  status: TurnRunStatus;
+  continued?: boolean;
+}
+
+export interface InterimTextRun {
+  id: string;
+  text: string;
+  beforeTool: number;
+}
+
 export interface ChatMessage {
   id?: string;
   role: "user" | "assistant";
@@ -85,6 +106,15 @@ export interface ChatMessage {
   failed?: boolean;
   turnId?: string;
   reasoningBlocks?: ReasoningBlockData[];
+  turn?: TurnTiming;
+  interimText?: InterimTextRun[];
+  answerBeforeTool?: number;
+  textMarks?: TextMark[];
+}
+
+export interface TextMark {
+  end: number;
+  beforeTool: number;
 }
 
 export interface ReasoningBlockData {
@@ -105,6 +135,16 @@ export interface ChatUsage {
   context?: { used: number; size: number };
 }
 
+export interface ChatModel {
+  providerId: string;
+  modelId: string;
+  name: string;
+}
+
+export function sameChatModel(left: ChatModel | undefined, right: ChatModel): boolean {
+  return left?.providerId === right.providerId && left.modelId === right.modelId && left.name === right.name;
+}
+
 export interface StoredChat {
   id: string;
   projectId: string;
@@ -117,6 +157,7 @@ export interface StoredChat {
   threadId?: string;
   effort?: EffortLevel;
   web?: WebSetting;
+  model?: ChatModel;
   stub?: boolean;
   messageCount?: number;
   scope?: string;
@@ -157,7 +198,7 @@ interface ChatsState {
   create: (
     projectId: string,
     headOid: string | null,
-    settings?: { effort?: EffortLevel; web?: WebSetting },
+    settings?: { effort?: EffortLevel; web?: WebSetting; model?: ChatModel },
     scope?: string,
   ) => StoredChat;
   saveMessages: (
@@ -166,11 +207,12 @@ interface ChatsState {
     opts?: { index?: boolean; projectId?: string; scope?: string },
   ) => void;
   patchTitleIfEmpty: (chatId: string, title: string, scope?: string) => void;
+  renameChat: (chatId: string, title: string, scope?: string) => void;
   addUsage: (chatId: string, delta: UsageDelta, scope?: string) => void;
   addUsageForProject: (projectId: string, chatId: string, delta: UsageDelta) => Promise<void>;
   setChatSettings: (
     chatId: string,
-    patch: { effort?: EffortLevel | null; web?: WebSetting | null },
+    patch: { effort?: EffortLevel | null; web?: WebSetting | null; model?: ChatModel },
     scope?: string,
   ) => void;
   setChatCost: (chatId: string, usd: number, scope?: string) => void;
@@ -201,6 +243,13 @@ export function shownChats(state: ShownState, scope: string = WORKSPACE_CHAT_SCO
     };
   }
   return state.shownByScope[scope] ?? EMPTY_SHOWN;
+}
+
+export function chatsShownElsewhere(state: ShownState, scope: string): Set<string> {
+  const shown = new Set<string>();
+  const views: [string, ShownChats][] = [[WORKSPACE_CHAT_SCOPE, shownChats(state)], ...Object.entries(state.shownByScope)];
+  for (const [key, view] of views) if (key !== scope) shown.add(view.activeId ?? key);
+  return shown;
 }
 
 function withShown(
@@ -508,13 +557,26 @@ async function readAll(pid: string): Promise<{ chats: StoredChat[]; skipped: num
   }
 }
 
+export async function savedChatIds(projectId: string): Promise<ReadonlySet<string> | null> {
+  const remembered = () => (memoryByProject.get(projectId) ?? []).map((chat) => chat.id);
+  if (!isTauri()) return new Set([...readLegacyLocal(projectId).map((chat) => chat.id), ...remembered()]);
+  try {
+    const loaded = await chatsLoad(projectId);
+    return new Set([...parseChats(loaded.json).map((chat) => chat.id), ...remembered()]);
+  } catch {
+    return null;
+  }
+}
+
 function newId() {
   return `chat_${Date.now()}_${crypto.randomUUID().slice(0, 6)}`;
 }
 
+export const NEW_CHAT_TITLE = "New chat";
+
 function titleFrom(text: string) {
   const t = text.replace(/\s+/g, " ").trim();
-  return t.length > 60 ? `${t.slice(0, 60)}…` : t || "New chat";
+  return t.length > 60 ? `${t.slice(0, 60)}…` : t || NEW_CHAT_TITLE;
 }
 
 const memoryByProject = new Map<string, StoredChat[]>();
@@ -637,7 +699,7 @@ export const useChatsStore = create<ChatsState>((set, get) => {
       const chat: StoredChat = {
         id: newId(),
         projectId,
-        title: "New chat",
+        title: NEW_CHAT_TITLE,
         createdAt: Date.now(),
         updatedAt: Date.now(),
         messages: [],
@@ -645,6 +707,7 @@ export const useChatsStore = create<ChatsState>((set, get) => {
       };
       if (settings?.effort) chat.effort = settings.effort;
       if (settings?.web) chat.web = { ...settings.web };
+      if (settings?.model) chat.model = { ...settings.model };
       const { owner } = shown(scope);
       if (owner) chat.scope = owner;
       const existing =
@@ -678,7 +741,7 @@ export const useChatsStore = create<ChatsState>((set, get) => {
               messages,
               updatedAt: Date.now(),
               title:
-                c.title === "New chat" && messages[0]?.role === "user"
+                c.title === NEW_CHAT_TITLE && messages[0]?.role === "user"
                   ? titleFrom(messages[0].content)
                   : c.title,
             }
@@ -692,9 +755,28 @@ export const useChatsStore = create<ChatsState>((set, get) => {
       if (!projectId) return;
       const chats = current(projectId, scope);
       const target = chats.find((c) => c.id === chatId);
-      if (!target || (target.title !== "New chat" && target.title)) return;
+      if (!target || (target.title !== NEW_CHAT_TITLE && target.title)) return;
       const updated = chats.map((c) => (c.id === chatId ? { ...c, title: titleFrom(title) } : c));
       update(projectId, chatId, updated);
+    },
+
+    renameChat: (chatId, title, scope) => {
+      const next = title.replace(/\s+/g, " ").trim();
+      const { projectId, owner } = shown(scope);
+      if (!projectId || !next) return;
+      const chats = current(projectId, scope);
+      const target = chats.find((c) => c.id === chatId);
+      if (!target || target.scope !== owner || target.title === next) return;
+      if (target.stub) {
+        get()
+          .loadChatBody(chatId, scope)
+          .then((body) => {
+            if (body && !body.stub) get().renameChat(chatId, next, scope);
+          })
+          .catch((error: unknown) => void logError("rename chat", error));
+        return;
+      }
+      update(projectId, chatId, chats.map((c) => (c.id === chatId ? { ...c, title: next } : c)));
     },
 
     addUsage: (chatId, delta, scope) => {
@@ -732,6 +814,7 @@ export const useChatsStore = create<ChatsState>((set, get) => {
         else if (patch.effort !== undefined) next.effort = patch.effort;
         if (patch.web === null) delete next.web;
         else if (patch.web !== undefined) next.web = { ...patch.web };
+        if (patch.model !== undefined) next.model = { ...patch.model };
         return next;
       });
       update(projectId, chatId, updated);
@@ -854,37 +937,3 @@ export const useChatsStore = create<ChatsState>((set, get) => {
     liveOrSaved: (chatId, scope) => get().live[chatId] ?? get().byId(chatId, scope)?.messages,
   };
 });
-
-if (typeof window !== "undefined" && E2E_HOOKS) {
-  const w = window as unknown as {
-    __chatUsageAdd?: (
-      chatId: string,
-      delta: { inputTokens: number; outputTokens: number; steps: number },
-    ) => void;
-    __chatUsageGet?: (chatId: string) => ChatUsage | null;
-    __chatEnsureAndUsage?: (delta: {
-      inputTokens: number;
-      outputTokens: number;
-      steps: number;
-      estimatedUsd?: number;
-    }) => ChatUsage | null;
-    __chatStartFresh?: () => string | null;
-  };
-  w.__chatStartFresh = () => {
-    const s = useChatsStore.getState();
-    const pid = s.projectId;
-    if (!pid) return null;
-    return s.create(pid, null).id;
-  };
-  w.__chatUsageAdd = (chatId, delta) => useChatsStore.getState().addUsage(chatId, delta);
-  w.__chatUsageGet = (chatId) => useChatsStore.getState().byId(chatId)?.usage ?? null;
-  w.__chatEnsureAndUsage = (delta) => {
-    const s = useChatsStore.getState();
-    const pid = s.projectId;
-    if (!pid) return null;
-    let id = s.activeId;
-    if (!id) id = s.create(pid, null).id;
-    s.addUsage(id, delta);
-    return s.byId(id)?.usage ?? null;
-  };
-}

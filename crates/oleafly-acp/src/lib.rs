@@ -18,6 +18,6 @@ pub mod v2;
 
 pub use client::{
     AcpClient, ClientHost, ClientInfo, ClientOptions, IncomingRequest, InitializeError, Negotiated,
-    NullHost, ProtocolVersion, TurnTiming,
+    NullHost, ProtocolVersion, TurnTiming, TurnWatch,
 };
 pub use error::{ErrorKind, RpcError};

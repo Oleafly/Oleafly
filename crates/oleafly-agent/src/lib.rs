@@ -28,7 +28,7 @@ pub use effort::{
     explain_turned_down_effort, sends_custom_effort, Effort,
 };
 pub use error::{AgentError, Result};
-pub use event::AgentEvent;
+pub use event::{AgentEvent, ToolWithdrawal};
 pub use message::{ContentPart, Message, ProviderWire, Role, SUPPORTED_IMAGE_TYPES};
 pub use models::{list_models, ModelInfo};
 pub use provider::{resolve, CustomProvider, ProviderConfig, Resolved, Wire};
@@ -42,6 +42,10 @@ pub use stream::{
 };
 pub use tasks::CancellationToken;
 pub use tool::ToolSchema;
+pub use tools::deadline::{
+    awaiting_approval, AwaitingApproval, RunClock, ToolDeadline, MAX_TOOL_EXECUTION_DURATION,
+    TOOL_TIMED_OUT,
+};
 pub use tools::orchestrator::{
     classification_from_policy, ApprovalRequirement, PolicyDecision, ToolOrchestrator, ToolRisk,
 };

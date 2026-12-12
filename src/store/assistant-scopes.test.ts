@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useAgentMemoryStore, WORKSPACE_MEMORY_SCOPE } from "./agent-memory";
 import { agentTodoView, readStoredTodos, useAgentTodoStore, WORKSPACE_TODO_SCOPE } from "./agent-todos";
-import { selectScopeRuntime, useAssistantRuntimeStore, WORKSPACE_RUNTIME_SCOPE } from "./assistant-runtime";
+import { WORKSPACE_ASSISTANT_SCOPE } from "@/components/ai/chat-run-registry";
+import { handleScopeRuntime, selectScopeRuntime, useAssistantRuntimeStore } from "./assistant-runtime";
 
 const NOTE = "note:note-1";
 const STEP = { id: "a", content: "Search the literature", status: "in_progress" as const };
@@ -18,7 +19,7 @@ beforeEach(() => {
     scopes: {},
   });
   useAgentMemoryStore.setState({ projectId: null, notes: [], scopes: {} });
-  useAssistantRuntimeStore.setState({ runtime: "built-in", handoffRuntime: null, runtimeByScope: {} });
+  useAssistantRuntimeStore.setState({ runtime: "built-in", runtimeByScope: {} });
 });
 
 describe("todos per scope", () => {
@@ -109,15 +110,31 @@ describe("runtime per scope", () => {
     const store = useAssistantRuntimeStore.getState();
     store.setScopeRuntime(NOTE, "acp");
     const state = () => useAssistantRuntimeStore.getState();
-    expect(selectScopeRuntime(WORKSPACE_RUNTIME_SCOPE)(state())).toBe("built-in");
+    expect(selectScopeRuntime(WORKSPACE_ASSISTANT_SCOPE)(state())).toBe("built-in");
     expect(selectScopeRuntime(NOTE)(state())).toBe("acp");
     expect(selectScopeRuntime("note:new")(state())).toBe("acp");
     store.setScopeRuntime("note:other", "built-in");
     expect(selectScopeRuntime(NOTE)(state())).toBe("acp");
     expect(selectScopeRuntime("note:new")(state())).toBe("built-in");
-    store.setScopeRuntime(WORKSPACE_RUNTIME_SCOPE, "acp");
+    store.setScopeRuntime(WORKSPACE_ASSISTANT_SCOPE, "acp");
     expect(state().runtime).toBe("acp");
     expect(selectScopeRuntime(NOTE)(state())).toBe("acp");
+  });
+
+  it("hands an agent tab's pick to that tab while it is shown, and otherwise keeps it only as the last pick", () => {
+    const picks: string[] = [];
+    const stop = handleScopeRuntime("workspace:t1", (runtime) => picks.push(runtime));
+    useAssistantRuntimeStore.getState().setScopeRuntime("workspace:t1", "acp");
+    expect(picks).toEqual(["acp"]);
+    expect(useAssistantRuntimeStore.getState().runtime).toBe("built-in");
+
+    stop();
+    stop();
+    useAssistantRuntimeStore.getState().setScopeRuntime("workspace:t1", "acp");
+    expect(picks).toEqual(["acp"]);
+    expect(useAssistantRuntimeStore.getState().runtime).toBe("acp");
+    expect(selectScopeRuntime("workspace:t1")(useAssistantRuntimeStore.getState())).toBe("acp");
+    expect(useAssistantRuntimeStore.getState().runtimeByScope).toEqual({});
   });
 
   it("saves scoped choices, keeps at most a hundred, and reads back only valid ones", async () => {

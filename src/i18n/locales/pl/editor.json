@@ -277,7 +277,10 @@
     "noteAsMarkdown": "Edytujesz tę notatkę jako Markdown.",
     "openInNotes": "Otwórz w Notatkach",
     "moveIntoProject": "Przenieś do projektu",
-    "copyToMyNotes": "Skopiuj do moich notatek"
+    "copyToMyNotes": "Skopiuj do moich notatek",
+    "splitRight": "Podziel w prawo",
+    "splitDown": "Podziel w dół",
+    "resizeGroups": "Zmień rozmiar grup edytora"
   },
   "projectInfo": {
     "trigger": "Informacje o projekcie",
@@ -479,7 +482,9 @@
     "fontPackSealed": "{{family}} jest w bezpłatnym pakiecie czcionek {{pack}}, ale pakiety czcionek nie działają tutaj, ponieważ ten projekt używa wyłącznie krojów projektu. Dodaj plik kroju do folderu fonts projektu.",
     "fontPackAction": "Pobierz i skompiluj",
     "fontPackDownloading": "Pobieranie…",
-    "fontPackFailed": "Nie udało się pobrać pakietu czcionek. Sprawdź połączenie i spróbuj ponownie."
+    "fontPackFailed": "Nie udało się pobrać pakietu czcionek. Sprawdź połączenie i spróbuj ponownie.",
+    "compiledIn": "Skompilowano w {{seconds}} s bez ostrzeżeń i błędów.",
+    "compiledClean": "Skompilowano bez ostrzeżeń i błędów."
   },
   "diff": {
     "reloadFailed": "Nie udało się ponownie wczytać porównania. Zamknij tę kartę i otwórz ją jeszcze raz.",
@@ -489,13 +494,18 @@
     "workingHeading": "Katalog roboczy ↔ poczekalnia",
     "previousChange": "Poprzednia zmiana",
     "nextChange": "Następna zmiana",
+    "previous": "Poprzednia",
     "splitView": "Widok dzielony",
     "unifiedView": "Widok jednolity",
     "loading": "Wczytywanie porównania…",
     "previewTooLarge": "Plik jest za duży, aby wyświetlić podgląd porównania.",
     "diskHeading": "Na dysku ↔ Twoje zmiany",
     "sharedReadOnly": "W udostępnionym projekcie to porównanie jest tylko do odczytu. Edytuj plik w edytorze.",
-    "viewerReadOnly": "Możesz przeglądać ten udostępniony projekt, ale nie możesz go edytować."
+    "viewerReadOnly": "Możesz przeglądać ten udostępniony projekt, ale nie możesz go edytować.",
+    "unchangedLines": "Niezmienione wiersze: {{lines}}",
+    "showUnchanged": "Pokaż niezmienione wiersze",
+    "hideUnchanged": "Ukryj niezmienione wiersze",
+    "layout": "Układ porównania"
   },
   "hotkeys": {
     "title": "Skróty klawiaturowe",
@@ -516,7 +526,8 @@
       "view": "Widok",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Asystent"
     }
   },
   "citations": {
@@ -538,6 +549,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Opisz zmianę…  (Shift+Enter dodaje nowy wiersz)",
+    "promptPlaceholderShort": "Opisz zmianę…",
     "close": "Zamknij",
     "thinking": "Myślę…",
     "stop": "Zatrzymaj",
@@ -546,6 +558,9 @@
     "reject": "Odrzuć",
     "retry": "Ponów",
     "openInAgent": "Kontynuuj w asystencie AI z pełnym zestawem narzędzi projektu",
+    "openInChat": "Otwórz w czacie",
+    "resultLabel": "Proponowana zmiana",
+    "noChange": "Bez zmian. AI zwróciła ten sam tekst.",
     "generateFailed": "Nie udało się wygenerować zmiany. {{message}}",
     "dismiss": "Zamknij",
     "withdrawn": "Ktoś inny edytował ten tekst, więc tej sugestii nie można już zastosować.",
@@ -1316,6 +1331,10 @@
         "loadFailed": "Nie udało się wczytać tego obrazu.",
         "edit": "Edytuj rysunek"
       },
+      "picture": {
+        "drawing": "Rysowanie obrazu",
+        "failed": "Nie udało się narysować tego obrazu. {{error}}"
+      },
       "preamble": {
         "show": "Pokaż preambułę dokumentu",
         "hide": "Ukryj preambułę dokumentu"
@@ -1484,7 +1503,6 @@
     "compileFailed": "Typst nie mógł skompilować dokumentu. Popraw te błędy, aby wyświetlić rysunki, tabele i równania.",
     "noProject": "Najpierw otwórz projekt Typst.",
     "tabs": {
-      "overview": "Przegląd",
       "headings": "Nagłówki",
       "figures": "Rysunki",
       "tables": "Tabele",
@@ -1501,15 +1519,6 @@
       "abstract": "Streszczenie",
       "date": "Data",
       "missing": "Nieustawione"
-    },
-    "empty": {
-      "headings": "Skompilowany dokument nie ma nagłówków.",
-      "figures": "Skompilowany dokument nie ma rysunków.",
-      "tables": "Skompilowany dokument nie ma tabel.",
-      "equations": "Skompilowany dokument nie ma wzorów wyeksponowanych.",
-      "labels": "Dokument nie ma etykiet.",
-      "citations": "Skompilowany dokument nie ma cytowań.",
-      "todos": "Brak notatek TODO ani FIXME."
     },
     "labelKinds": {
       "heading": "Nagłówek",
@@ -1542,14 +1551,7 @@
     "numbersCurrent": "Numery i strony pochodzą z ostatniej kompilacji.",
     "numbersStale": "Źródło zmieniło się po ostatniej kompilacji. Skompiluj ponownie, aby zobaczyć numery i strony.",
     "numbersMissing": "Skompiluj dokument, aby zobaczyć numery i strony.",
-    "sourceOrder": "Wymienione w kolejności ze źródła.",
-    "empty": {
-      "headings": "Dokument nie ma nagłówków.",
-      "figures": "Dokument nie ma rysunków.",
-      "tables": "Dokument nie ma tabel.",
-      "equations": "Dokument nie ma wzorów wyeksponowanych.",
-      "citations": "Dokument nie ma cytowań."
-    }
+    "sourceOrder": "Wymienione w kolejności ze źródła."
   },
   "typstSettings": {
     "title": "Ustawienia dokumentu",
@@ -1747,7 +1749,6 @@
     "installAria": "Zainstaluj {{name}} za pomocą tlmgr",
     "insert": "Dodaj do preambuły",
     "insertAria": "Dodaj {{name}} do preambuły pliku {{file}}",
-    "copy": "Kopiuj wiersz",
     "copyAria": "Kopiuj wiersz, który wczytuje {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Otwórz {{name}} w CTAN",

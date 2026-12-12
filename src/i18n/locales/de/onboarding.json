@@ -184,29 +184,17 @@
       "title": "KI-Assistent",
       "content": "Arbeiten Sie mit einem Assistenten, der Ihr Projekt kennt, ohne während dieser Tour etwas zu senden."
     },
-    "runtime": {
-      "title": "Zwei Arten von Agent",
-      "content": "Der Oleafly-Agent läuft bei dem Modellanbieter, den Sie einrichten. Der CLI-Agent steuert einen Coding-Agenten, der schon auf diesem Computer installiert ist."
-    },
     "connectProvider": {
       "title": "Einen Anbieter verbinden",
       "content": "Wenn kein Anbieter eingerichtet ist, beginnen Sie hier. Die Tour fragt nie nach Zugangsdaten und ändert sie nicht."
     },
     "providerModel": {
-      "title": "Anbieter und Modell",
-      "content": "Wechseln Sie das Modell für dieses Gespräch. Änderungen gelten nur für diese Sitzung. Ihr Standardmodell legen Sie in den Einstellungen fest. Die Logos zeigen den Anbieter jedes Modells."
-    },
-    "prompts": {
-      "title": "Prompt-Kürzel",
-      "content": "Wählen Sie einen fertigen Prompt, um ihn in die Chateingabe zu setzen."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Wählen Sie, wie der Assistent arbeiten soll. Eine aktive Persona ersetzt Ihre Standardanweisungen, bis Sie sie abschalten."
+      "title": "Modell und Agent",
+      "content": "Wählen Sie hier ein Oleafly-Modell oder einen CLI-Agenten. Planmodus, Websuche und Personas finden Sie ebenfalls in diesem Menü. Sein Tooltip zeigt, wie viel vom Kontext das Gespräch belegt."
     },
     "input": {
       "title": "Chateingabe",
-      "content": "Beschreiben Sie, was Sie brauchen. Der Assistent kann den Projektkontext nutzen, diese Tour sendet aber nie eine Anfrage."
+      "content": "Beschreiben Sie, was Sie brauchen. Geben Sie / für Prompts und Befehle, $ für Skills oder @ zum Erwähnen einer Datei ein. Die Tour sendet nie eine Anfrage."
     },
     "attachments": {
       "title": "Anhänge",
@@ -216,13 +204,9 @@
       "title": "Gesprächsverlauf",
       "content": "Öffnen Sie neuere Chats und den vollständigen Verlauf erneut, während jedes Gespräch mit seinem Projektstand verknüpft bleibt."
     },
-    "usage": {
-      "title": "Nutzung",
-      "content": "Eingerichtete Gespräche zeigen hier Läufe, Token und geschätzte Kosten, sofern verfügbar."
-    },
     "restore": {
       "title": "Änderungen des Agenten prüfen",
-      "content": "Wenn ein Beitrag Dateien ändert, öffnen Sie „Prüfen“, um jede Änderung zu sehen. „Rückgängig“ setzt eine Datei zurück, und „Wiederholen“ bringt die Änderung zurück."
+      "content": "Wenn ein Beitrag Dateien ändert, öffnen Sie eine davon, um jede Änderung zu sehen. „Zurücksetzen“ stellt den vorherigen Stand einer Datei wieder her, und „Erneut anwenden“ bringt die Änderung zurück."
     }
   },
   "diagram": {

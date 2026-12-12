@@ -48,16 +48,18 @@ describe("CLI agent IPC", () => {
   it("returns the 200 newest conversations as a list, as 0.4.7 did", async () => {
     mocks.invoke.mockResolvedValueOnce({ sessions: [{ id: "a" }], hasMore: true });
     await expect(acp.acpSessions("p")).resolves.toEqual([{ id: "a" }]);
-    expect(mocks.invoke).toHaveBeenCalledWith("acp_sessions", { projectId: "p", query: null, before: null, beforeId: null, limit: 200 });
+    expect(mocks.invoke).toHaveBeenCalledWith("acp_sessions", { projectId: "p", query: null, before: null, beforeId: null, limit: 200, surface: null });
   });
 
-  it("pages conversations by search and time", async () => {
+  it("pages conversations by surface, search and time", async () => {
     await acp.acpSessionPage("p", { query: "chapter", before: 123, limit: 20 });
-    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: "chapter", before: 123, beforeId: null, limit: 20 });
+    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: "chapter", before: 123, beforeId: null, limit: 20, surface: null });
     await acp.acpSessionPage("p", { before: 123, beforeId: "s9", limit: 20 });
-    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: null, before: 123, beforeId: "s9", limit: 20 });
+    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: null, before: 123, beforeId: "s9", limit: 20, surface: null });
     await acp.acpSessionPage("p");
-    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: null, before: null, beforeId: null, limit: null });
+    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: null, before: null, beforeId: null, limit: null, surface: null });
+    await acp.acpSessionPage("p", { surface: "p#note-n1" });
+    expect(mocks.invoke).toHaveBeenLastCalledWith("acp_sessions", { projectId: "p", query: null, before: null, beforeId: null, limit: null, surface: "p#note-n1" });
   });
 
   it("sends a prompt as one input object", async () => {
@@ -87,7 +89,11 @@ describe("CLI agent IPC", () => {
       [() => acp.acpCatalog(), "acp_catalog", { probe: false }],
       [() => acp.acpCatalog(true), "acp_catalog", { probe: true }],
       [() => acp.acpRegistrySearch("claude"), "acp_registry_search", { query: "claude" }],
-      [() => acp.acpStart("p", "claude"), "acp_start", { projectId: "p", agentId: "claude" }],
+      [() => acp.acpStart("p", "claude"), "acp_start", { projectId: "p", agentId: "claude", surface: null, slot: null }],
+      [() => acp.acpStart("p", "claude", "p#note-n1", "p#note-n1"), "acp_start", { projectId: "p", agentId: "claude", surface: "p#note-n1", slot: "p#note-n1" }],
+      [() => acp.acpStart("p", "claude", undefined, "p#tab-a"), "acp_start", { projectId: "p", agentId: "claude", surface: null, slot: "p#tab-a" }],
+      [() => acp.acpCancelStart("p"), "acp_cancel_start", { projectId: "p", slot: null }],
+      [() => acp.acpCancelStart("p", "p#tab-a"), "acp_cancel_start", { projectId: "p", slot: "p#tab-a" }],
       [() => acp.acpReconnect("p", "s"), "acp_reconnect", { projectId: "p", sessionId: "s" }],
       [() => acp.acpCancel("p", "s"), "acp_cancel", { projectId: "p", sessionId: "s" }],
       [() => acp.acpDisconnect("p", "s"), "acp_disconnect", { projectId: "p", sessionId: "s" }],
@@ -124,8 +130,8 @@ describe("CLI agent IPC", () => {
       [() => acp.acpPreferences(), "acp_preferences", undefined],
       [() => acp.acpSetPreferences(prefs), "acp_set_preferences", { prefs }],
       [() => acp.acpAgentPreferences("claude"), "acp_agent_preferences", { agentId: "claude" }],
-      [() => acp.acpSetAgentPreferences("claude", { effort: null, mode: null, provider: "openrouter" }), "acp_set_agent_preferences",
-        { agentId: "claude", prefs: { effort: null, mode: null, provider: "openrouter" } }],
+      [() => acp.acpSetAgentPreference("claude", "loadUserMcpServers", false), "acp_set_agent_preference",
+        { agentId: "claude", slot: "loadUserMcpServers", value: false }],
       [() => acp.acpProviderChoices("claude"), "acp_provider_choices", { agentId: "claude" }],
       [() => acp.acpHermesSettings("p"), "acp_hermes_settings", { projectId: "p" }],
       [() => acp.acpSetHermesSettings("p", hermes), "acp_set_hermes_settings", { projectId: "p", settings: hermes }],

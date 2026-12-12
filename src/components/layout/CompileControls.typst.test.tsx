@@ -2,7 +2,7 @@
 
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   downloadMissingTypst: vi.fn(async () => {}),
@@ -26,6 +26,10 @@ import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { useSettingsStore } from "@/store/settings";
 import { useTypstToolchainStore } from "@/store/typst-toolchain";
 import { CompileControls, CompileControlsView, type CompileControlsViewProps } from "./CompileControls";
+
+beforeAll(async () => {
+  await (await import("@/store/preview-workspace")).loadCompileOfferView();
+});
 
 const copy = enShell.compile.typstVersion;
 
@@ -219,9 +223,9 @@ describe("missing Typst version offer", () => {
     const fallback = screen.getByTestId("toolbar-compile-offer-default");
     expect(fallback).toHaveTextContent(enPreview.actions.useTypst.replace("{{version}}", "0.15.1"));
     await user.click(download);
-    expect(mocks.downloadMissingTypst).toHaveBeenCalledExactlyOnceWith("p1", "0.14.0");
+    await waitFor(() => expect(mocks.downloadMissingTypst).toHaveBeenCalledExactlyOnceWith("p1", "0.14.0"));
     await user.click(fallback);
-    expect(mocks.switchToDefaultTypst).toHaveBeenCalledExactlyOnceWith("p1");
+    await waitFor(() => expect(mocks.switchToDefaultTypst).toHaveBeenCalledExactlyOnceWith("p1"));
   });
 
   it("shows the download progress inline and holds both actions", () => {

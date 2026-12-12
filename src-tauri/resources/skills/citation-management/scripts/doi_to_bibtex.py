@@ -5,11 +5,14 @@ Quick utility to convert DOIs to BibTeX format using CrossRef API.
 """
 
 import sys
-import requests
 import argparse
 import time
 import json
 from typing import Optional, List
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+
+import _http as requests  # noqa: E402
 
 class DOIConverter:
     """Convert DOIs to BibTeX entries using CrossRef API."""

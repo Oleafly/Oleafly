@@ -7,17 +7,10 @@ import { randomFraction } from "@/lib/random";
 
 type Variant = "book" | "simple" | "stripe";
 
-export const DEFAULT_BOOK_COLOR = "#1982c4"; // macOS folder blue
-
-export const BOOK_PALETTE = [
-  "#fbf8cc", "#fde4cf", "#ffcfd2", "#f1c0e8", "#cfbaf0",
-  "#a3c4f3", "#90dbf4", "#8eecf5", "#98f5e1", "#b9fbc0",
-];
-
-export const BOOK_SWATCHES = [DEFAULT_BOOK_COLOR, ...BOOK_PALETTE];
+export const DEFAULT_BOOK_COLOR = "#1982c4";
 
 export const BOOK_COLOR_OPTIONS: { name: string; hex: string }[] = [
-  { name: "Blue", hex: "#1982c4" },
+  { name: "Blue", hex: DEFAULT_BOOK_COLOR },
   { name: "Cream", hex: "#fbf8cc" },
   { name: "Peach", hex: "#fde4cf" },
   { name: "Rose", hex: "#ffcfd2" },

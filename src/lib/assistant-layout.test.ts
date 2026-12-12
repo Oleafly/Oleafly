@@ -25,9 +25,9 @@ describe("assistant layout minimums", () => {
     expect(fileSidebarWidth(Number.NaN)).toBe(266);
   });
 
-  it("subtracts the resize handle at the active app font size", () => {
-    expect(sidebarPanelGroupWidth(900, 16)).toBe(888);
-    expect(sidebarPanelGroupWidth(900, 20)).toBe(885);
+  it("subtracts the two 1px column separators whatever the app font size", () => {
+    expect(sidebarPanelGroupWidth(900)).toBe(898);
+    expect(sidebarPanelGroupWidth(1)).toBe(0);
   });
 
   it("scales the assistant floor with the supported app font size", () => {

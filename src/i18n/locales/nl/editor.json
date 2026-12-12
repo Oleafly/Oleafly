@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Je bewerkt deze notitie als Markdown.",
     "openInNotes": "Openen in Notities",
     "moveIntoProject": "Naar het project verplaatsen",
-    "copyToMyNotes": "Naar mijn notities kopiëren"
+    "copyToMyNotes": "Naar mijn notities kopiëren",
+    "splitRight": "Rechts splitsen",
+    "splitDown": "Onder splitsen",
+    "resizeGroups": "Grootte van editorgroepen aanpassen"
   },
   "projectInfo": {
     "trigger": "Projectinfo",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} zit in het gratis lettertypepakket {{pack}}, maar lettertypepakketten werken hier niet omdat dit project alleen projectlettertypen gebruikt. Zet het bestand van het lettertype in de map fonts van het project.",
     "fontPackAction": "Downloaden en compileren",
     "fontPackDownloading": "Downloaden…",
-    "fontPackFailed": "Het lettertypepakket kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw."
+    "fontPackFailed": "Het lettertypepakket kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.",
+    "compiledIn": "Gecompileerd in {{seconds}} s zonder waarschuwingen of fouten.",
+    "compiledClean": "Gecompileerd zonder waarschuwingen of fouten."
   },
   "diff": {
     "reloadFailed": "De diff kon niet opnieuw worden geladen. Sluit dit tabblad en open het opnieuw.",
@@ -475,13 +480,18 @@
     "workingHeading": "Werkmap ↔ Index",
     "previousChange": "Vorige wijziging",
     "nextChange": "Volgende wijziging",
+    "previous": "Vorige",
     "splitView": "Gesplitste weergave",
     "unifiedView": "Gecombineerde weergave",
     "loading": "Diff laden…",
     "previewTooLarge": "Het bestand is te groot voor een diffvoorbeeld.",
     "diskHeading": "Op schijf ↔ Jouw wijzigingen",
     "sharedReadOnly": "In een gedeeld project is deze diff alleen-lezen. Bewerk het bestand in de editor.",
-    "viewerReadOnly": "Je kunt dit gedeelde project bekijken, maar niet bewerken."
+    "viewerReadOnly": "Je kunt dit gedeelde project bekijken, maar niet bewerken.",
+    "unchangedLines": "{{lines}} ongewijzigde regels",
+    "showUnchanged": "Ongewijzigde regels tonen",
+    "hideUnchanged": "Ongewijzigde regels verbergen",
+    "layout": "Indeling van de diff"
   },
   "hotkeys": {
     "title": "Sneltoetsen",
@@ -502,7 +512,8 @@
       "view": "Beeld",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistent"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Beschrijf de wijziging…  (Shift+Enter voor een nieuwe regel)",
+    "promptPlaceholderShort": "Beschrijf de wijziging…",
     "close": "Sluiten",
     "thinking": "Aan het denken…",
     "stop": "Stoppen",
@@ -532,6 +544,9 @@
     "reject": "Weigeren",
     "retry": "Opnieuw proberen",
     "openInAgent": "Verdergaan in de AI-assistent met alle projecttools",
+    "openInChat": "Openen in chat",
+    "resultLabel": "Voorgestelde bewerking",
+    "noChange": "Geen wijziging. De AI gaf dezelfde tekst terug.",
     "generateFailed": "Kon de bewerking niet genereren. {{message}}",
     "dismiss": "Sluiten",
     "withdrawn": "Iemand anders heeft deze tekst bewerkt, dus deze suggestie kan niet meer worden toegepast.",
@@ -1286,6 +1301,10 @@
         "loadFailed": "Deze afbeelding kon niet worden geladen.",
         "edit": "Figuur bewerken"
       },
+      "picture": {
+        "drawing": "Afbeelding tekenen",
+        "failed": "Deze afbeelding kon niet worden getekend. {{error}}"
+      },
       "preamble": {
         "show": "Documentpreambule tonen",
         "hide": "Documentpreambule verbergen"
@@ -1454,7 +1473,6 @@
     "compileFailed": "Typst kon het document niet compileren. Los deze fouten op om figuren, tabellen en vergelijkingen te tonen.",
     "noProject": "Open eerst een Typst-project.",
     "tabs": {
-      "overview": "Overzicht",
       "headings": "Koppen",
       "figures": "Figuren",
       "tables": "Tabellen",
@@ -1471,15 +1489,6 @@
       "abstract": "Samenvatting",
       "date": "Datum",
       "missing": "Niet ingesteld"
-    },
-    "empty": {
-      "headings": "Geen koppen in het gecompileerde document.",
-      "figures": "Geen figuren in het gecompileerde document.",
-      "tables": "Geen tabellen in het gecompileerde document.",
-      "equations": "Geen vergelijkingen op een eigen regel in het gecompileerde document.",
-      "labels": "Geen labels in het document.",
-      "citations": "Geen citaties in het gecompileerde document.",
-      "todos": "Geen TODO- of FIXME-notities."
     },
     "labelKinds": {
       "heading": "Kop",
@@ -1508,14 +1517,7 @@
     "numbersCurrent": "Nummers en pagina's komen uit de laatste compilatie.",
     "numbersStale": "De broncode is gewijzigd na de laatste compilatie. Compileer opnieuw om nummers en pagina's te zien.",
     "numbersMissing": "Compileer het document om nummers en pagina's te zien.",
-    "sourceOrder": "Op volgorde van de broncode.",
-    "empty": {
-      "headings": "Geen koppen in het document.",
-      "figures": "Geen figuren in het document.",
-      "tables": "Geen tabellen in het document.",
-      "equations": "Geen vergelijkingen op een eigen regel in het document.",
-      "citations": "Geen citaties in het document."
-    }
+    "sourceOrder": "Op volgorde van de broncode."
   },
   "typstSettings": {
     "title": "Documentinstellingen",
@@ -1705,7 +1707,6 @@
     "installAria": "{{name}} installeren met tlmgr",
     "insert": "Aan preambule toevoegen",
     "insertAria": "{{name}} toevoegen aan de preambule van {{file}}",
-    "copy": "Regel kopiëren",
     "copyAria": "De regel kopiëren die {{name}} laadt",
     "ctan": "CTAN",
     "ctanAria": "{{name}} openen op CTAN",

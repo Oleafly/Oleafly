@@ -181,7 +181,10 @@ function openEditorDoc(path: string): Text | null {
 }
 
 async function commentSourceDeps(): Promise<CommentSourceDeps> {
-  const { sourceLineAt, sourceText, sourceTexts } = await import("@/features/synctex");
+  const [{ sourceLineAt, sourceText }, { sourceTexts }] = await Promise.all([
+    import("@/features/synctex"),
+    import("@/features/synctex-forward"),
+  ]);
   return { lineAt: sourceLineAt, textOf: sourceText, texts: sourceTexts, editorDoc: openEditorDoc };
 }
 

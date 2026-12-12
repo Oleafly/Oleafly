@@ -21,6 +21,10 @@ pub enum AgentEvent {
         name: String,
         arguments: String,
     },
+    ToolRequestWithdrawn {
+        id: String,
+        reason: ToolWithdrawal,
+    },
     ToolOutcome {
         id: String,
         output: String,
@@ -86,6 +90,13 @@ pub enum AgentEvent {
         retryable: bool,
     },
     RunEnd,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum ToolWithdrawal {
+    Cancelled,
+    TimedOut,
 }
 
 impl AgentEvent {
@@ -169,6 +180,20 @@ mod tests {
         })
         .unwrap();
         assert_eq!(json["retryable"], true);
+    }
+
+    #[test]
+    fn a_withdrawn_tool_request_names_its_call_and_why() {
+        let json = serde_json::to_value(AgentEvent::ToolRequestWithdrawn {
+            id: "tool-1-0-call_1".into(),
+            reason: ToolWithdrawal::TimedOut,
+        })
+        .unwrap();
+        assert_eq!(json["kind"], "toolRequestWithdrawn");
+        assert_eq!(json["id"], "tool-1-0-call_1");
+        assert_eq!(json["reason"], "timedOut");
+        let cancelled = serde_json::to_value(ToolWithdrawal::Cancelled).unwrap();
+        assert_eq!(cancelled, "cancelled");
     }
 
     #[test]

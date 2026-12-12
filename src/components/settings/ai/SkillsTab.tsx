@@ -64,6 +64,7 @@ import { SkillShareCard } from "./SkillShareCard";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 
 type EditorTarget = "create" | SkillEntry | null;
 
@@ -273,7 +274,7 @@ function SkillEditorDialog({
               }
               rows={8}
               placeholder={t(($) => $.settings.ai.skills.editor.instructionsPlaceholder)}
-              className="w-full resize-y rounded-md border bg-background px-2.5 py-2 text-xs leading-relaxed"
+              className="w-full resize-y rounded-md border bg-transparent px-2.5 py-2 text-xs leading-relaxed"
             />
             {!editing && !form.instructions.trim() ? (
               <p className="text-xs text-muted-foreground">
@@ -336,7 +337,7 @@ function installedListState(
 
 const SCOPE_SEGMENT =
   "rounded border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:border-primary/50";
-const SCOPE_SEGMENT_ACTIVE = "border-border bg-background text-foreground";
+const SCOPE_SEGMENT_ACTIVE = "border-transparent text-foreground";
 const SCOPE_SEGMENT_IDLE =
   "border-transparent text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground";
 
@@ -353,8 +354,9 @@ function SkillScopeControl({
     <fieldset
       aria-label={t(($) => $.settings.ai.skills.scope.label)}
       data-testid="skills-scope"
-      className="m-0 flex min-w-0 shrink-0 items-center rounded-md border-0 bg-muted p-0.5"
+      className="relative isolate m-0 flex min-w-0 shrink-0 items-center rounded-md border-0 bg-muted p-0.5"
     >
+      <SlidingHighlight className="rounded border border-border bg-background" />
       {(["device", "project"] as const).map((value) => (
         <button
           key={value}
@@ -556,7 +558,7 @@ function SkillCard({
           })}
         </button>
         {filesExpanded ? (
-          <ul className="mt-1 space-y-0.5 rounded-md border bg-background p-2">
+          <ul className="mt-1 space-y-0.5 rounded-md border bg-card p-2">
             {skill.files.map((file) => (
               <li
                 key={file.path}
@@ -930,7 +932,7 @@ export function SkillsTab() {
       </div>
 
       {query.isPending ? (
-        <div className="flex items-center gap-2 rounded-md border px-3 py-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
           <Spinner size="sm" />
           {t(($) => $.settings.ai.skills.loading)}
         </div>
@@ -944,7 +946,7 @@ export function SkillsTab() {
         </div>
       ) : null}
       {listState === "empty" ? (
-        <div className="rounded-md border px-3 py-4 text-xs text-muted-foreground">
+        <div className="rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
           {t(($) => $.settings.ai.skills.empty)}
         </div>
       ) : null}

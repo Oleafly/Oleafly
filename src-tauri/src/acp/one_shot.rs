@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -479,13 +479,27 @@ async fn run_turn(
 
 /// The agent's process and folder. A cancelled run drops the turn's future at
 /// any await, so stopping runs as a task of its own.
-struct RunningAgent {
+pub(super) struct RunningAgent {
     runtime: Arc<AcpRuntime>,
     client: Arc<AcpClient>,
     folder: Option<ProbeDir>,
+    cwd: PathBuf,
+}
+
+pub(super) enum StartFailure {
+    Unavailable(String),
+    Failed(String),
 }
 
 impl RunningAgent {
+    pub(super) fn client(&self) -> &Arc<AcpClient> {
+        &self.client
+    }
+
+    pub(super) fn cwd(&self) -> &Path {
+        &self.cwd
+    }
+
     fn stop(&mut self) -> Option<tokio::task::JoinHandle<()>> {
         let folder = self.folder.take()?;
         let (runtime, client) = (self.runtime.clone(), self.client.clone());
@@ -497,7 +511,7 @@ impl RunningAgent {
         }))
     }
 
-    async fn finish(mut self) {
+    pub(super) async fn finish(mut self) {
         if let Some(stopping) = self.stop() {
             let _ = stopping.await;
         }
@@ -511,20 +525,16 @@ impl Drop for RunningAgent {
 }
 
 impl AcpRuntime {
-    pub(crate) async fn one_shot(
+    pub(super) async fn start_transient(
         self: &Arc<Self>,
-        request: OneShot,
-    ) -> Result<CompletionResponse, String> {
-        let definition = self
-            .definition(&request.agent_id)
-            .map_err(|error| tagged("agent", error))?;
-        let startup = self
-            .begin_startup()
-            .map_err(|error| tagged("agent", error))?;
+        definition: &AgentDefinition,
+        host: Arc<dyn ClientHost>,
+    ) -> Result<RunningAgent, StartFailure> {
+        let startup = self.begin_startup().map_err(StartFailure::Failed)?;
         let program = self
             .store
-            .agent_program(&request.agent_id)
-            .map_err(|error| tagged("agent", error))?;
+            .agent_program(&definition.id)
+            .map_err(StartFailure::Failed)?;
         let launch = {
             let root = self.root.clone();
             let definition = definition.clone();
@@ -533,24 +543,47 @@ impl AcpRuntime {
             })
             .await
             .and_then(|launch| launch)
-            .map_err(|error| tagged("agent_unavailable", error))?
+            .map_err(StartFailure::Unavailable)?
         };
-        let folder = catalog::probe_folder(&self.root).map_err(|error| tagged("agent", error))?;
-        let command =
-            probe_command(&launch, folder.path()).map_err(|error| tagged("agent", error))?;
-        let host = OneShotHost::new(request.stream.clone());
-        let client = AcpClient::spawn(command, host.clone())
+        let folder = catalog::probe_folder(&self.root).map_err(StartFailure::Failed)?;
+        let command = probe_command(&launch, folder.path()).map_err(StartFailure::Failed)?;
+        let client = AcpClient::spawn_at(command, host, self.preferences().agent_priority())
             .await
-            .map_err(|error| tagged("agent", rpc_message(&error)))?;
-        let cwd = folder.path().to_path_buf();
+            .map_err(|error| StartFailure::Failed(rpc_message(&error)))?;
         let running = RunningAgent {
             runtime: self.clone(),
             client: client.clone(),
+            cwd: folder.path().to_path_buf(),
             folder: Some(folder),
         };
         self.track_transient(&client, &launch.executable).await;
         drop(startup);
-        let result = run_turn(&client, &host, &definition, &request, &cwd).await;
+        Ok(running)
+    }
+
+    pub(crate) async fn one_shot(
+        self: &Arc<Self>,
+        request: OneShot,
+    ) -> Result<CompletionResponse, String> {
+        let definition = self
+            .definition(&request.agent_id)
+            .map_err(|error| tagged("agent", error))?;
+        let host = OneShotHost::new(request.stream.clone());
+        let running = self
+            .start_transient(&definition, host.clone())
+            .await
+            .map_err(|failure| match failure {
+                StartFailure::Unavailable(error) => tagged("agent_unavailable", error),
+                StartFailure::Failed(error) => tagged("agent", error),
+            })?;
+        let result = run_turn(
+            running.client(),
+            &host,
+            &definition,
+            &request,
+            running.cwd(),
+        )
+        .await;
         running.finish().await;
         result
     }

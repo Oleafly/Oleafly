@@ -16,7 +16,8 @@ state without changing the source format.
 - System, light, and dark appearance using shared design tokens.
 - Settings for engines, language servers, AI providers, MCP, shortcuts, and
   downloads.
-- Terminal dock with shell tabs that can be renamed and colored per project.
+- Terminal dock with split panes and shells you can rename and color per
+  project.
 - Local word count, project search, logs, and diagnostic surfaces.
 - Update checks through the signed application updater.
 
@@ -46,20 +47,34 @@ Appearance in settings, the welcome screen, or the command palette.
 
 ## Terminal dock
 
-The terminal dock holds one tab per shell session, up to ten per project.
-Double click a tab or use the pencil control to rename it in place. Right click
-a tab for the same rename, a color from the project cover palette, and the close
-actions: this tab, the others, the ones to its right, the ones to its left. A
-close action is disabled when nothing sits on that side. The color shows as a
-dot before the title and tints the tab while it is active. Titles and colors are
-saved per project, so a terminal slot reopens with the name and color it had.
-Shift+F10 or the context menu key opens the menu when a tab has focus.
+The terminal dock holds up to ten shells per project. With one terminal, a
+slim header shows its name, the restricted-folder badge when it applies, and
+the actions: Split side by side, Split stacked, New terminal, Close terminal
+and Terminal settings. With two or more terminals and room to spare, a list on
+the right takes over, one row per terminal with its own close button. A split
+shows two to four terminals at once, side by side or stacked, grouped under one
+heading in the list. In a narrow dock the name turns into a menu for switching
+terminals.
+
+Double click a name or a row, or press F2 on a row, to rename it. Right click
+it for the same rename, a color from the project cover palette, and the close
+actions: this one, the others, the ones above, the ones below. The color shows
+as a dot before the title. Titles and colors are saved per project, so a
+terminal slot reopens with the name and color it had. Shift+F10 or the context
+menu key opens the menu when a row has focus.
 
 File paths and web addresses in terminal output are links. Hover one to see
-where it points, and ⌘-click it (Ctrl-click on Windows and Linux) to open it. A
-source file opens in the editor at the line and column the output gives. PDFs
-and images open in their viewer tab, and web addresses open in your browser.
-Only relative paths that match a project file get a link for now.
+where it points, and click it to open it. While a program reads the mouse, as
+vim and tmux do, hold ⌘ (Ctrl on Windows and Linux) as you click. A source file
+opens in the editor at the line and column the output gives, PDFs and images
+open in their viewer tab, and web addresses open in your browser. Paths inside
+the project get a link, absolute or relative. Paths outside it stay plain text.
+
+Right click the output for Add to chat, Copy, Paste, Select all, Find in
+terminal, Clear and Scroll to bottom. Add to chat puts the selected lines in
+the assistant's composer as a chip. A very long selection keeps its last 20,000
+characters. If a shell stops right after it starts, its pane stays open with
+the error and offers Restart and Close.
 
 Settings > Appearance > Terminal picks the shell new terminals start. On
 Windows the choices are PowerShell 7, Windows PowerShell, Command Prompt, Git
@@ -78,10 +93,10 @@ Ctrl+Shift+F (⌘F on macOS) searches the output, and ⌘K clears it on macOS. W
 terminal has focus, keys go to the shell; [Terminal keys](KeyboardShortcuts.md#terminal-keys)
 lists the app shortcuts that still work there.
 
-Tabs you are not looking at keep running and keep all of their output. When a
-program rings the bell in one of them, the tab gets a dot, and so does the
-terminal button while the dock is closed. Hover a tab to see the title its
-program set.
+Terminals you are not looking at keep running and keep all of their output.
+When a program rings the bell in one of them, its row gets a dot, and so does
+the terminal button while the dock is closed. Hover a terminal's name to see
+the title its program set.
 
 Right click a folder in the file tree, or the empty space below the files, and
 choose Open in terminal to start a terminal in that folder. Drag files from the
@@ -116,6 +131,6 @@ no account. Offline mode refuses the download.
 - `src/store/`: application state domains.
 - `src/components/library/`: project library and template selection.
 - `src/components/settings/`: settings surfaces.
-- `src/components/dock/`: terminal dock and its tabs.
+- `src/components/dock/`: terminal dock, its list and its splits.
 - `src/contributions/`: palette, rail, and command registration.
 - `src-tauri/src/paths.rs` and `src-tauri/src/sandbox.rs`: path policy.

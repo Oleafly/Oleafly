@@ -161,7 +161,7 @@ export function IconPicker({
             </TabsList>
           </Tabs>
           {hasIcon && (
-            <Button variant="ghost" size="xs" onClick={() => choose(undefined)}>
+            <Button danger variant="ghost" size="xs" onClick={() => choose(undefined)}>
               {t(($) => $.common.actions.remove)}
             </Button>
           )}

@@ -1,4 +1,5 @@
 import { history, historyField, isolateHistory } from "@codemirror/commands";
+import { foldedRanges } from "@codemirror/language";
 import { type Annotation, EditorSelection, EditorState, type StateEffect, Transaction } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { remoteChange, sessionLineBreaks } from "./collaboration";
@@ -8,6 +9,7 @@ import type { Utf16Edit } from "./document-session";
 export interface PathViewState {
   state: EditorState;
   scroll: StateEffect<unknown>;
+  folds: readonly { from: number; to: number }[];
 }
 
 function clampedSelection(selection: EditorSelection, length: number): EditorSelection {
@@ -21,6 +23,10 @@ function clampedSelection(selection: EditorSelection, length: number): EditorSel
 
 export function capturePathViewState(view: EditorView, sessionBound: boolean): PathViewState {
   const saved = view.state.field(historyField, false);
+  const folds: { from: number; to: number }[] = [];
+  foldedRanges(view.state).between(0, view.state.doc.length, (from, to) => {
+    folds.push({ from, to });
+  });
   return {
     state: EditorState.create({
       doc: view.state.doc,
@@ -32,6 +38,7 @@ export function capturePathViewState(view: EditorView, sessionBound: boolean): P
       ],
     }),
     scroll: view.scrollSnapshot(),
+    folds,
   };
 }
 
@@ -44,9 +51,13 @@ function pathViewStateAfter(
     changes: [...changes],
     annotations: [...annotations],
   });
+  const mapped = transaction.changes;
   return {
     state: transaction.state,
-    scroll: saved.scroll.map(transaction.changes) ?? saved.scroll,
+    scroll: saved.scroll.map(mapped) ?? saved.scroll,
+    folds: saved.folds
+      .map((fold) => ({ from: mapped.mapPos(fold.from, 1), to: mapped.mapPos(fold.to, -1) }))
+      .filter((fold) => fold.to > fold.from),
   };
 }
 

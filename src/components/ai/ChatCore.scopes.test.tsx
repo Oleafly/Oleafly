@@ -1,6 +1,8 @@
 import { JSDOM } from "jsdom";
 import type { RenderResult } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ModelPickerModel } from "@/components/ai/assistant-contracts";
+import type { ConversationHistoryDialogProps } from "@/components/ai/history/ConversationHistoryDialog";
 import type { AgentUsage } from "@oleafly/ai-core";
 import type { ModelMessage, ToolSet } from "@/lib/chat-types";
 import type { ChatMessage, StoredChat } from "@/store/chats";
@@ -58,6 +60,13 @@ interface MessageItemProps {
 
 const { EFFORT_MODEL } = vi.hoisted(() => ({ EFFORT_MODEL: "gpt-effort" }));
 
+type PickerMockProps = {
+  model: ModelPickerModel;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  dataTour?: string;
+};
+
 const mocks = vi.hoisted(() => ({
   runs: [] as PendingRun[],
   runAgentHarness: vi.fn(),
@@ -102,18 +111,38 @@ const mocks = vi.hoisted(() => ({
   attachmentObjectUrl: vi.fn(),
   queryUsageReport: vi.fn(),
   exportChatMarkdown: vi.fn(),
-  shimmerText: null as string | null,
   messageItemProps: [] as MessageItemProps[],
   modelSelectorProps: null as null | {
+    providerId?: string;
     modelId?: string;
+    groups?: Array<{ id: string; models: ReadonlyArray<{ id: string }> }>;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     onChange?: (providerId: string, modelId: string) => void;
   },
+  pickerModel: null as null | ModelPickerModel,
   historyProps: null as null | {
     open: boolean;
-    skipped?: number;
+    onClose: () => void;
     onOpen: (chat: StoredChat) => void;
     onDelete: (chatId: string) => void;
   },
+}));
+
+const trees = vi.hoisted(() => ({
+  create: vi.fn(),
+  setConversation: vi.fn(),
+  changes: vi.fn(),
+  discard: vi.fn(),
+  hosts: [] as Array<{ getProjectId: () => string | null } | undefined>,
+}));
+
+vi.mock("@/lib/chat-trees", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/chat-trees")>()),
+  chatTreeCreate: (...args: unknown[]) => trees.create(...args),
+  chatTreeSetConversation: (...args: unknown[]) => trees.setConversation(...args),
+  chatTreeChanges: (...args: unknown[]) => trees.changes(...args),
+  chatTreeDiscard: (...args: unknown[]) => trees.discard(...args),
 }));
 
 const { attachmentStore, attachmentReadFailures, normalizeExtras } = vi.hoisted(() => ({
@@ -270,10 +299,13 @@ vi.mock("@oleafly/registry", () => ({
       {
         id: "test-tools",
         mode: "chat",
-        create: () => ({
-          read_file: { execute: async () => ({ content: "" }) },
-          update_todos: { execute: async () => ({ ok: true }) },
-        }),
+        create: (opts?: { host?: { getProjectId: () => string | null } }) => {
+          trees.hosts.push(opts?.host);
+          return {
+            read_file: { execute: async () => ({ content: "" }) },
+            update_todos: { execute: async () => ({ ok: true }) },
+          };
+        },
       },
       {
         id: "figure-tools",
@@ -324,22 +356,43 @@ vi.mock("@/components/ai/AttachmentChips", async () => {
   };
 });
 
-vi.mock("@/components/ai/ChatHistoryModal", () => ({
-  ChatHistoryModal: (props: NonNullable<typeof mocks.historyProps>) => {
-    mocks.historyProps = props;
+vi.mock("@/components/ai/history/ConversationHistoryDialog", () => ({
+  ConversationHistoryDialog: (props: ConversationHistoryDialogProps) => {
+    mocks.historyProps = {
+      open: props.open,
+      onClose: () => props.onOpenChange(false),
+      onOpen: (chat: { id: string }) => props.onOpen?.({ kind: "builtin", chatId: chat.id }),
+      onDelete: (chatId: string) => props.onDeleteChat?.(chatId),
+    };
     return null;
   },
 }));
 
-vi.mock("@/components/ai/ModelSelector", async () => {
+vi.mock("@/components/ai/model-picker/AssistantModelPicker", async () => {
   const React = await import("react");
   return {
-    ModelSelector: (props: NonNullable<typeof mocks.modelSelectorProps>) => {
-      mocks.modelSelectorProps = props;
+    AssistantModelPicker: ({ model, open, onOpenChange }: PickerMockProps) => {
+      const groups = model.sources.flatMap((source) =>
+        source.entries.map((entry) => {
+          const found = source.groupsFor(entry.id);
+          return { id: entry.id, models: found === "after-start" ? [] : found.flatMap((group) => group.models) };
+        }),
+      );
+      if (!model.sources.some((source) => source.id === "acp")) {
+        mocks.modelSelectorProps = {
+          providerId: model.selectedEntryId ?? undefined,
+          modelId: model.selectedModelId ?? undefined,
+          groups,
+          open,
+          onOpenChange,
+          onChange: (providerId: string, modelId: string) => model.onPick(providerId, modelId),
+        };
+        mocks.pickerModel = model;
+      }
       return React.createElement(
         "button",
         { "aria-label": "AI model", type: "button" },
-        props.modelId ?? "Select a model",
+        model.selectedModelId || "Select a model",
       );
     },
   };
@@ -352,39 +405,49 @@ vi.mock("@/components/ai/SubagentActivity", () => ({
 vi.mock("@/store/acp-sessions", () => {
   const state = {
     open: async () => undefined,
+    closeSlot: async () => undefined,
     permissions: {} as Record<string, unknown[]>,
+    activeByProject: {} as Record<string, string | null>,
+    composers: {} as Record<string, { agentId: string | null }>,
   };
   const useAcpSessionsStore = Object.assign(
     <T,>(selector: (value: typeof state) => T) => selector(state),
     { getState: () => state },
   );
-  return { useAcpSessionsStore, attachAcpListeners: async () => () => {} };
+  return {
+    useAcpSessionsStore,
+    useAcpSessionView: () => null,
+    acpPickComposerId: (slot: string, agentId: string) => `${slot}:acp:${agentId}`,
+    acpSlot: (projectId: string, owner?: string) => (owner ? `${projectId}#${owner}` : projectId),
+    acpSlotProject: (slot: string) => slot.split("#")[0],
+    attachAcpListeners: async () => () => {},
+  };
 });
 
 vi.mock("@/components/branding/OleaflyAssistantMascot", () => ({
   OleaflyAssistantMascot: () => null,
 }));
 
-vi.mock("@/components/ai/chat-parts", async () => {
+vi.mock("@/components/ai/chat-parts", () => ({
+  MessageItem: (props: MessageItemProps) => {
+    mocks.messageItemProps.push(props);
+    return null;
+  },
+}));
+
+vi.mock("@/components/ai/agent-status", async () => {
   const React = await import("react");
   return {
-    AgentStatusPill: () => React.createElement("div", { "data-testid": "agent-status-pill" }),
-    AgentRunSummary: () => React.createElement("div", { "data-testid": "agent-run-summary" }),
-    InfoHint: () => null,
-    MessageItem: (props: MessageItemProps) => {
-      mocks.messageItemProps.push(props);
-      return null;
-    },
-    Shimmer: ({ text }: { text: string }) => {
-      mocks.shimmerText = text;
-      return null;
-    },
-    formatError: (error: unknown, _label?: string, kind?: string | null) =>
-      kind ? `[${kind}] ${String(error)}` : String(error),
-    formatToolOutput: (output: unknown) =>
-      typeof output === "string" ? output : JSON.stringify(output),
+    RunStatusLine: () => React.createElement("div", { "data-testid": "agent-status-pill" }),
   };
 });
+
+vi.mock("@/components/ai/chat-errors", () => ({
+  formatError: (error: unknown, _label?: string, kind?: string | null) =>
+    kind ? `[${kind}] ${String(error)}` : String(error),
+  formatToolOutput: (output: unknown) =>
+    typeof output === "string" ? output : JSON.stringify(output),
+}));
 
 let ChatCore: typeof import("./ChatCore").ChatCore;
 let resetProviderConfigCache: typeof import("./provider-config").resetProviderConfigCache;
@@ -418,6 +481,11 @@ let projectSequence = 0;
 let AssistantScopeProvider: typeof import("./assistant-scope").AssistantScopeProvider;
 let WORKSPACE_FEATURES: typeof import("./assistant-scope").WORKSPACE_FEATURES;
 let shownChats: typeof import("@/store/chats").shownChats;
+let AgentTabContent: typeof import("./tabs/AgentTabContent").AgentTabContent;
+let useAgentTabs: typeof import("./tabs/agent-tabs").useAgentTabs;
+let useAgentTabStatus: typeof import("./tabs/agent-tabs").useAgentTabStatus;
+let agentTabHeld: typeof import("./tabs/agent-tabs").agentTabHeld;
+let chooseTabTree: typeof import("./trees/tab-trees").chooseTabTree;
 let Fragment: typeof import("react").Fragment;
 
 beforeAll(async () => {
@@ -475,6 +543,9 @@ beforeAll(async () => {
   ({ ChatCore } = await import("./ChatCore"));
   ({ AssistantScopeProvider, WORKSPACE_FEATURES } = await import("./assistant-scope"));
   ({ shownChats } = await import("@/store/chats"));
+  ({ AgentTabContent } = await import("./tabs/AgentTabContent"));
+  ({ useAgentTabs, useAgentTabStatus, agentTabHeld } = await import("./tabs/agent-tabs"));
+  ({ chooseTabTree } = await import("./trees/tab-trees"));
   ({ Fragment } = await import("react"));
   ({ resetProviderConfigCache } = await import("./provider-config"));
   ({ LATEX_ENGINE } = await import("@/lib/document-engine"));
@@ -497,6 +568,7 @@ beforeAll(async () => {
   await import("./usage/UsagePopover");
   await import("@/lib/attachments-intake");
   await import("@/lib/chat-attachments");
+  await (await import("./conversation-lazy")).preloadConversation();
 }, 60_000);
 
 afterEach(() => cleanup());
@@ -509,7 +581,6 @@ beforeEach(() => {
   mocks.messageItemProps.length = 0;
   mocks.modelSelectorProps = null;
   mocks.historyProps = null;
-  mocks.shimmerText = null;
   attachmentStore.clear();
   attachmentReadFailures.clear();
   normalizeExtras.clear();
@@ -631,7 +702,7 @@ beforeEach(() => {
   usePlanApprovalStore.setState({ byChat: {}, loaded: {} });
   useChatGoalStore.setState({ goalsByProject: {}, loaded: {} });
   useAiToolSettingsStore.setState({ enabledByName: {} });
-  useAssistantRuntimeStore.setState({ runtime: "built-in", handoffRuntime: null });
+  useAssistantRuntimeStore.setState({ runtime: "built-in" });
   useAgentHandoffStore.setState({ pendingPrompt: null, autoSend: false, pendingImages: [] });
 });
 
@@ -647,7 +718,6 @@ interface ScopedRun extends HarnessOptions {
 const noteCalls = vi.hoisted(() => ({
   context: vi.fn(async (_query: string) => "NOTE CONTEXT"),
   setRuntime: vi.fn(),
-  pick: vi.fn((_provider: string, _model: string) => true),
   readNote: vi.fn(async () => ({ markdown: "# Masks" })),
 }));
 
@@ -702,8 +772,6 @@ function noteScope(overrides: Partial<ScopeValue> = {}): ScopeValue {
     },
     composer: {
       placeholder: "Ask about this note",
-      modelGroups: [{ id: "cli", name: "CLI agents", models: [{ id: "claude", name: "Claude" }] }],
-      onPickModelGroup: (provider, model) => provider === "cli" && noteCalls.pick(provider, model),
       slashCommands: (send) => [
         {
           id: "research:proofread",
@@ -713,16 +781,14 @@ function noteScope(overrides: Partial<ScopeValue> = {}): ScopeValue {
           action: () => send("Proofread the note."),
         },
       ],
-      frame: (node, working) => createElement("div", { "data-testid": "note-frame", "data-working": String(working) }, node),
-      textareaLabel: "Note assistant",
     },
     layout: {
       render: (parts: LayoutParts) =>
         createElement(
           "section",
           { "data-testid": "note-layout", "data-working": String(parts.working), "data-messages": String(parts.hasMessages) },
-          createElement("div", { ref: parts.scrollRef, onScroll: parts.onScroll }, parts.messages),
-          parts.footer,
+          createElement("div", { ref: parts.scrollRef, onScroll: parts.onScroll }, parts.hasMessages ? parts.timeline : null),
+          parts.stack,
           parts.setup ?? parts.composer,
           parts.dialogs,
           createElement("button", { type: "button", "data-testid": "note-new-chat", onClick: parts.newChat }),
@@ -784,7 +850,6 @@ describe("two assistant scopes side by side", () => {
   beforeEach(() => {
     noteCalls.context.mockClear();
     noteCalls.setRuntime.mockClear();
-    noteCalls.pick.mockClear();
     noteCalls.readNote.mockClear();
     const running = activeChatRun(NOTE_SCOPE);
     if (running) endChatRun(running);
@@ -829,7 +894,6 @@ describe("two assistant scopes side by side", () => {
     expect(mocks.agentTurnBegin).toHaveBeenCalledTimes(1);
     expect(mocks.agentTurnBegin).toHaveBeenCalledWith(workspaceProject, expect.any(String));
     expect(screen().getByTestId("note-layout")).toHaveAttribute("data-working", "true");
-    expect(screen().getByTestId("note-frame")).toHaveAttribute("data-working", "true");
 
     await finish(1, "Here is a plan.");
     await waitFor(() => expect(activeChatRun(NOTE_SCOPE)).toBeNull());
@@ -885,15 +949,37 @@ describe("two assistant scopes side by side", () => {
     expect(usePlanModeStore.getState().isEnabled(`${project}#plan`)).toBe(false);
   });
 
-  it("uses the scope's placeholder, label, slash commands and extra model groups", async () => {
+  it("keeps plan mode and the goal of one agent tab apart from another tab of the same project", async () => {
+    const project = useFilesStore.getState().projectId as string;
+    const tabKey = `${project}#tab-t2`;
+    useChatsStore.setState({ activeId: null });
+    usePlanModeStore.getState().setEnabled(tabKey, true);
+    useChatGoalStore.getState().setGoal(tabKey, "Ship the paper");
+    await renderBoth(noteScope({ projectId: project, currentProjectId: () => project, storageKey: `${project}#side`, planKey: tabKey }));
+    const layout = screen().getByTestId("note-layout");
+    const workspacePlan = () => document.querySelector('[data-tour="ai-assistant"] [data-testid="ai-plan-mode"]');
+    const tabPlan = () => within(layout).getByTestId("ai-plan-mode");
+    expect(tabPlan()).toHaveAttribute("aria-pressed", "true");
+    expect(workspacePlan()).toHaveAttribute("aria-pressed", "false");
+    expect(within(layout).getByText("Ship the paper")).toBeInTheDocument();
+    expect(screen().getAllByText("Ship the paper")).toHaveLength(1);
+
+    fireEvent.click(workspacePlan() as HTMLElement);
+    expect(workspacePlan()).toHaveAttribute("aria-pressed", "true");
+    expect(tabPlan()).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(tabPlan());
+    expect(tabPlan()).toHaveAttribute("aria-pressed", "false");
+    expect(workspacePlan()).toHaveAttribute("aria-pressed", "true");
+    expect(usePlanModeStore.getState().isEnabled(project)).toBe(true);
+    expect(usePlanModeStore.getState().isEnabled(tabKey)).toBe(false);
+  });
+
+  it("uses the scope's placeholder and slash commands, and names the box after the provider", async () => {
     await renderBoth();
     expect(noteBox()).toHaveAttribute("placeholder", "Ask about this note");
-    expect(noteBox()).toHaveAccessibleName("Note assistant");
-    expect(workspaceBox()).toHaveAttribute("placeholder", enAi.composer.placeholderDefault);
-    const groups = (mocks.modelSelectorProps as unknown as { groups: { id: string }[] }).groups.map((group) => group.id);
-    expect(groups).toContain("cli");
-    act(() => mocks.modelSelectorProps?.onChange?.("cli", "claude"));
-    expect(noteCalls.pick).toHaveBeenCalledWith("cli", "claude");
+    expect(noteBox()).toHaveAccessibleName(enAi.composer.messageAgent.replace("{{agent}}", "OpenAI"));
+    expect(workspaceBox()).toHaveAttribute("placeholder", enAi.composer.placeholderNewThread);
     act(() => mocks.modelSelectorProps?.onChange?.("openai", "gpt-4o-mini"));
     expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o-mini");
 
@@ -927,6 +1013,50 @@ describe("two assistant scopes side by side", () => {
     expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
   });
 
+  it("keeps the model it shows when the settings change after another tab picked one, until that model is gone", async () => {
+    const memory = { saved: null as null | { providerId: string; modelId: string } };
+    await renderBoth(noteScope({ modelMemory: { read: () => memory.saved, save: () => {} } }));
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
+    const config = await mocks.getConfig();
+    const settings = (models: Record<string, { id: string; enabled: boolean }[]>) =>
+      act(() => {
+        window.dispatchEvent(
+          new CustomEvent("oleafly:ai-config-changed", { detail: { ...config, ai_provider_models: models } }),
+        );
+      });
+
+    memory.saved = { providerId: "openai", modelId: "gpt-4o-mini" };
+    settings({});
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
+
+    settings({ openai: [{ id: "gpt-4o", enabled: false }, { id: "gpt-4o-mini", enabled: true }] });
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o-mini");
+  });
+
+  it("follows a new default model set in Settings while it shows the old one", async () => {
+    await renderBoth(noteScope({ modelMemory: { read: () => null, save: () => {} } }));
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
+    const config = await mocks.getConfig();
+    act(() => {
+      window.dispatchEvent(new CustomEvent("oleafly:ai-config-changed", { detail: { ...config, ai_model: "gpt-4o-mini" } }));
+    });
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o-mini");
+  });
+
+  it("renders the scope's turn extras after a settled reply, not while it streams", async () => {
+    const renderTurnExtras = vi.fn((msg: ChatMessage) =>
+      createElement("p", { "data-testid": "note-turn-extras" }, msg.content),
+    );
+    await renderBoth(noteScope({ renderTurnExtras }));
+    sendIn(noteBox(), "Summarise the note");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(screen().queryByTestId("note-turn-extras")).toBeNull();
+
+    await finish(0, "Summary ready");
+
+    expect(await screen().findByTestId("note-turn-extras")).toHaveTextContent("Summary ready");
+  });
+
   it("starts a new note chat and opens the note's history from the layout", async () => {
     await renderBoth();
     sendIn(noteBox(), "First question");
@@ -939,6 +1069,32 @@ describe("two assistant scopes side by side", () => {
     expect(shownChats(useChatsStore.getState(), NOTE_SCOPE).activeId).toBeNull();
     fireEvent.click(screen().getByTestId("note-history"));
     await waitFor(() => expect(mocks.historyProps?.open).toBe(true));
+  });
+
+  it("goes back to the chat its slot holds when the slot refuses the chat the assistant opened", async () => {
+    const chat: StoredChat = {
+      id: "note-chat",
+      projectId: "note-1",
+      title: "Masks",
+      createdAt: 2,
+      updatedAt: 2,
+      messages: [
+        { role: "user", content: "Earlier question" },
+        { role: "assistant", content: "Earlier answer" },
+      ],
+      headOid: null,
+    };
+    localStorage.setItem("oleafly.chats.note-1", JSON.stringify([chat]));
+    const onChange = vi.fn(() => false);
+    await renderBoth(noteScope({ conversation: { chatId: null, onChange, onProvider: vi.fn() } }));
+    fireEvent.click(screen().getByTestId("note-history"));
+    await waitFor(() => expect(mocks.historyProps?.open).toBe(true));
+
+    act(() => mocks.historyProps?.onOpen(chat));
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(chat.id));
+    await waitFor(() => expect(shownChats(useChatsStore.getState(), NOTE_SCOPE).activeId).toBeNull());
+    expect(screen().getByTestId("note-layout")).toHaveAttribute("data-messages", "false");
   });
 
   it("attaches the notes a message mentions and skips the workspace's checkpoints", async () => {
@@ -984,6 +1140,266 @@ describe("two assistant scopes side by side", () => {
     expect(layout.querySelector("[data-chat-composer]")).toBeNull();
     fireEvent.click(within(layout).getByRole("button", { name: enAi.provider.connectButton }));
     expect(useSettingsStore.getState().settingsOpen).toBe(true);
+  });
+});
+
+describe("agent tabs of one project", () => {
+  function tabBoxes(): HTMLTextAreaElement[] {
+    return [...document.querySelectorAll<HTMLTextAreaElement>("[data-chat-composer] textarea")];
+  }
+
+  function StoredTab({ projectId, id }: Readonly<{ projectId: string; id: string }>) {
+    const tab = useAgentTabs((state) => state.tabs(projectId).find((entry) => entry.id === id));
+    return tab ? createElement(AgentTabContent, { tab, visible: true }) : null;
+  }
+
+  async function renderTabs(projectId: string, ids: readonly string[]): Promise<RenderResult> {
+    const rendered = render(
+      createElement(
+        QueryClientProvider,
+        { client: createAppQueryClient() },
+        createElement(Fragment, null, ...ids.map((id) => createElement(StoredTab, { key: id, projectId, id }))),
+      ),
+    );
+    await waitFor(() => expect(tabBoxes()).toHaveLength(ids.length));
+    return rendered;
+  }
+
+  function tabOf(projectId: string, id: string) {
+    return useAgentTabs.getState().tabs(projectId).find((entry) => entry.id === id);
+  }
+
+  beforeEach(() => {
+    useAgentTabs.setState({ layouts: {} });
+    useAgentTabStatus.setState({ byTab: {} });
+  });
+
+  it("runs two tabs at once, each in its own scope with its own draft, and keeps each tab's new chat", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const [first] = useAgentTabs.getState().tabs(projectId);
+    const second = useAgentTabs.getState().openTab(projectId);
+    await renderTabs(projectId, [first.id, second.id]);
+
+    fireEvent.change(tabBoxes()[0], { target: { value: "Only in the first tab" } });
+    expect(tabBoxes()[1].value).toBe("");
+    expect(useComposerDrafts.getState().drafts[`${projectId}:builtin:tab-${first.id}`]?.text).toBe("Only in the first tab");
+
+    sendIn(tabBoxes()[0], "Question one");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    sendIn(tabBoxes()[1], "Question two");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+
+    const firstRun = activeChatRun(`workspace:${first.id}`);
+    const secondRun = activeChatRun(`workspace:${second.id}`);
+    expect(firstRun?.chatId).toBeTruthy();
+    expect(secondRun?.chatId).toBeTruthy();
+    expect(firstRun?.chatId).not.toBe(secondRun?.chatId);
+    await waitFor(() => expect(useAgentTabStatus.getState().byTab[first.id]).toMatchObject({ running: true }));
+
+    await finish(0, "Answer one");
+    await finish(1, "Answer two");
+
+    await waitFor(() => expect(tabOf(projectId, first.id)?.conversation).toEqual({ kind: "builtin", chatId: firstRun?.chatId }));
+    expect(tabOf(projectId, second.id)?.conversation).toEqual({ kind: "builtin", chatId: secondRun?.chatId });
+    const firstChat = useChatsStore.getState().byId(firstRun?.chatId ?? "", `workspace:${first.id}`);
+    expect(firstChat).toBeDefined();
+    expect(firstChat).not.toHaveProperty("scope");
+    expect(useChatsStore.getState().byId(firstRun?.chatId ?? "", `workspace:${second.id}`)?.id).toBe(firstRun?.chatId);
+    expect(useAgentTabStatus.getState().byTab[first.id]).toMatchObject({ running: false, providerId: "openai" });
+  });
+
+  it("creates a worktree tab's tree before its first message and works there, keeping the chat keyed to the project", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const [checkout] = useAgentTabs.getState().tabs(projectId);
+    const tab = useAgentTabs.getState().openTab(projectId, { tree: { mode: "worktree", treeId: null } });
+    const tree = {
+      id: "0123456789ab",
+      projectId,
+      conversationKey: `tab:${tab.id}`,
+      mode: "worktree",
+      root: "/trees/0123456789ab/tree",
+      branch: "oleafly/abstract-1a2b3c",
+      baseRef: "abc",
+      createdAt: 1,
+      virtualProjectId: `${projectId}~0123456789ab`,
+    };
+    trees.create.mockReset().mockResolvedValue(tree);
+    trees.changes.mockReset().mockResolvedValue({ files: [] });
+    trees.hosts.length = 0;
+    await renderTabs(projectId, [checkout.id, tab.id]);
+
+    sendIn(tabBoxes()[1], "Rewrite the abstract");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    expect(trees.create).toHaveBeenCalledWith(projectId, `tab:${tab.id}`, "worktree", "Rewrite the abstract");
+    const run = mocks.runs[0].options as ScopedRun;
+    expect(run.projectId).toBe(tree.virtualProjectId);
+    expect(run.system).toContain(`(ID: ${tree.virtualProjectId})`);
+    expect(run.system).toContain("This chat works in its own copy of the project.");
+    expect(mocks.agentTurnBegin).toHaveBeenCalledWith(tree.virtualProjectId, expect.any(String));
+    expect(trees.hosts.at(-1)?.getProjectId()).toBe(tree.virtualProjectId);
+    const entry = activeChatRun(`workspace:${tab.id}`);
+    expect(entry?.projectId).toBe(projectId);
+    expect(useChatsStore.getState().byId(entry?.chatId ?? "", `workspace:${tab.id}`)?.projectId).toBe(projectId);
+    expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "worktree", treeId: tree.id });
+
+    act(() => useFilesStore.setState({ tree: [{ path: "main.tex", name: "main.tex", is_dir: false } as never] }));
+    sendIn(tabBoxes()[1], "Match @main.tex");
+    mocks.readFileContent.mockClear();
+    fireEvent.click(await screen().findByRole("button", { name: "Send now" }));
+    await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalled());
+    expect(mocks.readFileContent.mock.calls).toEqual([[tree.virtualProjectId, "main.tex"]]);
+    await finish(0, "Rewritten.");
+
+    sendIn(tabBoxes()[0], "Check the build");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    expect((mocks.runs[1].options as ScopedRun).projectId).toBe(projectId);
+    expect(mocks.runs[1].options.system).not.toContain("its own copy");
+    expect(trees.hosts.at(-1)).toBeUndefined();
+    expect(trees.create).toHaveBeenCalledTimes(1);
+    await finish(1, "Built.");
+  });
+
+  it("keeps the tree a message is about to work in when the Workspace menu changes, and lets go of it when the send fails", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const [checkout] = useAgentTabs.getState().tabs(projectId);
+    const tab = useAgentTabs.getState().openTab(projectId, { tree: { mode: "worktree", treeId: null } });
+    const tree = {
+      id: "0123456789ab",
+      projectId,
+      conversationKey: `tab:${tab.id}`,
+      mode: "worktree",
+      root: "/trees/0123456789ab/tree",
+      branch: "oleafly/abstract-1a2b3c",
+      baseRef: "abc",
+      createdAt: 1,
+      virtualProjectId: `${projectId}~0123456789ab`,
+    };
+    trees.create.mockReset().mockResolvedValue(tree);
+    trees.discard.mockReset().mockResolvedValue(undefined);
+    let carryOn: () => void = () => {};
+    mocks.checkProjectBudget.mockResolvedValue("blocked");
+    await renderTabs(projectId, [checkout.id, tab.id]);
+    await act(async () => {});
+    mocks.mcpAgentToolsList.mockClear().mockImplementation(() => new Promise((resolve) => { carryOn = () => resolve([]); }));
+    const held = () => agentTabHeld(useAgentTabStatus.getState(), tab.id);
+
+    sendIn(tabBoxes()[1], "Rewrite the abstract");
+    await waitFor(() => expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "worktree", treeId: tree.id }));
+    await waitFor(() => expect(mocks.mcpAgentToolsList).toHaveBeenCalled());
+    expect(held()).toBe(true);
+    act(() => chooseTabTree(projectId, tab.id, "checkout"));
+    expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "worktree", treeId: tree.id });
+    expect(trees.discard).not.toHaveBeenCalled();
+
+    await act(async () => carryOn());
+    await waitFor(() => expect(held()).toBe(false));
+    act(() => chooseTabTree(projectId, tab.id, "checkout"));
+    expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "checkout" });
+    await waitFor(() => expect(trees.discard).toHaveBeenCalledWith(tree.id));
+  });
+
+  it("starts no run and discards the tree when the tab closes while its tree is created", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const [checkout] = useAgentTabs.getState().tabs(projectId);
+    const tab = useAgentTabs.getState().openTab(projectId, { tree: { mode: "worktree", treeId: null } });
+    const tree = {
+      id: "0123456789ab",
+      projectId,
+      conversationKey: `tab:${tab.id}`,
+      mode: "worktree",
+      root: "/trees/0123456789ab/tree",
+      branch: "oleafly/abstract-1a2b3c",
+      baseRef: "abc",
+      createdAt: 1,
+      virtualProjectId: `${projectId}~0123456789ab`,
+    };
+    let release: (value: typeof tree) => void = () => {};
+    trees.create.mockReset().mockImplementation(() => new Promise((resolve) => (release = resolve)));
+    trees.discard.mockReset().mockResolvedValue(undefined);
+    await renderTabs(projectId, [checkout.id, tab.id]);
+
+    sendIn(tabBoxes()[1], "Rewrite the abstract");
+    await waitFor(() => expect(trees.create).toHaveBeenCalledTimes(1));
+    act(() => useAgentTabs.getState().closeTab(projectId, tab.id));
+    await act(async () => release(tree));
+
+    await waitFor(() => expect(trees.discard).toHaveBeenCalledWith(tree.id));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(mocks.runs).toHaveLength(0);
+    expect(activeChatRun(`workspace:${tab.id}`)).toBeNull();
+  });
+
+  it("brings forward the tab that already shows a recent chat instead of opening it twice", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const earlier: StoredChat = {
+      id: "chat-shown",
+      projectId,
+      title: "Shown elsewhere",
+      createdAt: 2,
+      updatedAt: 2,
+      messages: [
+        { role: "user", content: "Earlier question" },
+        { role: "assistant", content: "Earlier answer" },
+      ],
+      headOid: null,
+    };
+    localStorage.setItem(`oleafly.chats.${projectId}`, JSON.stringify([earlier]));
+    const [shows] = useAgentTabs.getState().tabs(projectId);
+    useAgentTabs.getState().updateTab(projectId, shows.id, { conversation: { kind: "builtin", chatId: earlier.id } });
+    const tab = useAgentTabs.getState().openTab(projectId);
+    await renderTabs(projectId, [tab.id]);
+
+    fireEvent.click(await screen().findByText(enAi.home.recentChats));
+    fireEvent.click(await screen().findByText("Shown elsewhere"));
+
+    expect(useAgentTabs.getState().activeTabId(projectId)).toBe(shows.id);
+    expect(tabOf(projectId, tab.id)?.conversation).toBeNull();
+    expect(shownChats(useChatsStore.getState(), `workspace:${tab.id}`).activeId).toBeNull();
+  });
+
+  it("keeps the message and starts no run when the tab's tree cannot be created", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const tab = useAgentTabs.getState().openTab(projectId, { tree: { mode: "copy", treeId: null } });
+    trees.create.mockReset().mockRejectedValue(new Error("This project is too large for a workspace of its own."));
+    await renderTabs(projectId, [useAgentTabs.getState().tabs(projectId)[0].id, tab.id]);
+
+    sendIn(tabBoxes()[1], "Plan the experiments");
+
+    await waitFor(() => expect(trees.create).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen().getByTestId("chat-tree-notice")).toHaveTextContent("too large"));
+    expect(mocks.runs).toHaveLength(0);
+    expect(tabBoxes()[1].value).toBe("Plan the experiments");
+  });
+
+  it("opens the chat its tab asks for and starts a new chat when the tab lets go of it", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const earlier: StoredChat = {
+      id: "chat-earlier",
+      projectId,
+      title: "Earlier work",
+      createdAt: 2,
+      updatedAt: 2,
+      messages: [
+        { role: "user", content: "Earlier question" },
+        { role: "assistant", content: "Earlier answer" },
+      ],
+      headOid: null,
+    };
+    localStorage.setItem(`oleafly.chats.${projectId}`, JSON.stringify([earlier]));
+    const tab = useAgentTabs.getState().openTab(projectId, { conversation: { kind: "builtin", chatId: earlier.id } });
+    await renderTabs(projectId, [tab.id]);
+
+    const shownReply = () => mocks.messageItemProps.at(-1)?.msg.content;
+    await waitFor(() => expect(shownReply()).toBe("Earlier answer"));
+    expect(shownChats(useChatsStore.getState(), `workspace:${tab.id}`).activeId).toBe(earlier.id);
+
+    mocks.messageItemProps.length = 0;
+    act(() => useAgentTabs.getState().updateTab(projectId, tab.id, { conversation: null }));
+
+    await waitFor(() => expect(shownChats(useChatsStore.getState(), `workspace:${tab.id}`).activeId).toBeNull());
+    expect(tabOf(projectId, tab.id)?.conversation).toBeNull();
+    expect(shownReply()).toBeUndefined();
   });
 });
 

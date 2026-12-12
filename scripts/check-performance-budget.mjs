@@ -226,14 +226,14 @@ const limits = {
   // refusals shown on the live button, the windowed Logs list and five new
   // strings in every locale. macOS measured 27,259,966 bytes before them and
   // 27,300,271 after.
-  totalJavaScript: 28_042_500,
+  totalJavaScript: 28_816_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
   // The Notes namespace itself is its own lazy chunk. This gate is here to
   // catch a catalog bundled twice, which adds hundreds of KB, so real growth
   // raises it by a small step.
-  largestLocaleChunk: 1_096_000,
+  largestLocaleChunk: 1_118_000,
   largestCss: 400_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,

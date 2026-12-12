@@ -1527,6 +1527,38 @@ mod lifecycle {
         assert_eq!(hit.line, 1);
         assert_eq!(hit.column, 6);
         assert_eq!(server.state.lock().unwrap().memory.len(), 1);
+        let lines = TypstSyncForwardLinesRequest {
+            project_id: "p1".into(),
+            main_doc: "main.typ".into(),
+            file: "sections/a.typ".into(),
+            lines: vec![1, 9, 0],
+            sources: forward.sources.clone(),
+        };
+        server.hit(0, 0, 1, 80.0, 120.0);
+        let placed = forward_lines_with(
+            &registry,
+            &target,
+            &lines,
+            resolver(project.program.clone()),
+        )
+        .await
+        .unwrap();
+        assert_eq!(placed.len(), 3);
+        assert_eq!(placed[0].as_ref().map(|rect| rect.y), Some(111.0));
+        assert!(placed[1].is_none() && placed[2].is_none());
+        assert_eq!(server.state.lock().unwrap().memory.len(), 1);
+        let too_many = TypstSyncForwardLinesRequest {
+            lines: vec![1; MAX_FORWARD_LINES + 1],
+            ..lines
+        };
+        assert!(forward_lines_with(
+            &registry,
+            &target,
+            &too_many,
+            resolver(project.program.clone())
+        )
+        .await
+        .is_err());
         let outside = TypstSyncForwardRequest {
             file: "../escape.typ".into(),
             ..forward

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ErrorState } from "@/components/ui/empty";
+import { InfoHint } from "@/components/ui/info-hint";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Spinner } from "@/components/ui/spinner";
 import { SettingsNote } from "@/components/settings/SettingsNote";
@@ -174,7 +175,7 @@ function TargetRow({
                 <MoreHorizontal aria-hidden />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="z-[100]">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={onEdit}>{t(($) => $.researchTools.compute.targets.edit)}</DropdownMenuItem>
               {target.kind === "cuaSpace" ? null : (
                 <DropdownMenuItem onSelect={onForget}>
@@ -384,7 +385,18 @@ export function ComputeSection() {
         testId="research-compute"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <SectionHeading as="h4">{t(($) => $.researchTools.compute.targets.heading)}</SectionHeading>
+          <div className="flex items-center gap-1">
+            <SectionHeading as="h4">{t(($) => $.researchTools.compute.targets.heading)}</SectionHeading>
+            <InfoHint
+              label={t(($) => $.common.labels.about, { title: t(($) => $.researchTools.compute.targets.heading) })}
+              side="right"
+            >
+              <p>{t(($) => $.researchTools.compute.notes.keys)}</p>
+              {view && view.targets.length > 0 ? (
+                <p className="mt-2">{t(($) => $.researchTools.compute.notes.outputs)}</p>
+              ) : null}
+            </InfoHint>
+          </div>
           <div className="flex items-center gap-2">
             {view?.sshAvailable ? (
               <Button size="xs" variant="outline" onClick={() => setImportOpen(true)} data-testid="compute-import">
@@ -398,7 +410,7 @@ export function ComputeSection() {
                   {t(($) => $.researchTools.compute.targets.add)}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="z-[100]">
+              <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => setEditing(emptyTarget("ssh"))}>
                   <Server aria-hidden className="size-4" />
                   {t(($) => $.researchTools.compute.targets.addSsh)}
@@ -449,10 +461,6 @@ export function ComputeSection() {
           <p role="alert" className="select-text text-xs text-destructive">
             {actionError}
           </p>
-        ) : null}
-        <SettingsNote>{t(($) => $.researchTools.compute.notes.keys)}</SettingsNote>
-        {view && view.targets.length > 0 ? (
-          <SettingsNote>{t(($) => $.researchTools.compute.notes.outputs)}</SettingsNote>
         ) : null}
         {platform === "windows" ? (
           <SettingsNote testId="compute-note-windows-rsync">

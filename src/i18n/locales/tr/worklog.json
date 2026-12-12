@@ -1,0 +1,1117 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "{{path}} okunuyor",
+      "done": "{{path}} okundu",
+      "failed": "{{path}} okunamadı",
+      "declined": "{{path}} okuma isteği reddedildi",
+      "stopped": "{{path}} okunurken durduruldu"
+    },
+    "listFiles": {
+      "running": "Proje dosyaları listeleniyor",
+      "done": "Proje dosyaları listelendi",
+      "failed": "Proje dosyaları listelenemedi",
+      "declined": "Proje dosyalarını listeleme isteği reddedildi",
+      "stopped": "Proje dosyaları listelenirken durduruldu"
+    },
+    "listFolder": {
+      "running": "{{path}} içeriği listeleniyor",
+      "done": "{{path}} içeriği listelendi",
+      "failed": "{{path}} içeriği listelenemedi",
+      "declined": "{{path}} içeriğini listeleme isteği reddedildi",
+      "stopped": "{{path}} içeriği listelenirken durduruldu"
+    },
+    "searchProject": {
+      "running": "{{query}} aranıyor",
+      "done": "{{query}} arandı",
+      "failed": "{{query}} aranamadı",
+      "declined": "{{query}} arama isteği reddedildi",
+      "stopped": "{{query}} aranırken durduruldu"
+    },
+    "searchIn": {
+      "running": "{{folder}} içinde {{query}} aranıyor",
+      "done": "{{folder}} içinde {{query}} arandı",
+      "failed": "{{query}} aranamadı",
+      "declined": "{{query}} arama isteği reddedildi",
+      "stopped": "{{folder}} içinde {{query}} aranırken durduruldu"
+    },
+    "projectMap": {
+      "running": "Projenin haritası çıkarılıyor",
+      "done": "Projenin haritası çıkarıldı",
+      "failed": "Projenin haritası çıkarılamadı",
+      "declined": "Projenin haritasını çıkarma isteği reddedildi",
+      "stopped": "Projenin haritası çıkarılırken durduruldu"
+    },
+    "showLocation": {
+      "running": "{{path}} gösteriliyor",
+      "done": "{{path}} gösterildi",
+      "failed": "{{path}} gösterilemedi",
+      "declined": "{{path}} gösterme isteği reddedildi",
+      "stopped": "{{path}} gösterilirken durduruldu"
+    },
+    "changeFile": {
+      "running": "{{path}} değiştiriliyor",
+      "done": "{{path}} değiştirildi",
+      "failed": "{{path}} değiştirilemedi",
+      "declined": "{{path}} değiştirme isteği reddedildi",
+      "stopped": "{{path}} değiştirilirken durduruldu"
+    },
+    "createFile": {
+      "running": "{{path}} oluşturuluyor",
+      "done": "{{path}} oluşturuldu",
+      "failed": "{{path}} oluşturulamadı",
+      "declined": "{{path}} oluşturma isteği reddedildi",
+      "stopped": "{{path}} oluşturulurken durduruldu"
+    },
+    "renameFile": {
+      "running": "{{from}}, {{to}} olarak yeniden adlandırılıyor",
+      "done": "{{from}}, {{to}} olarak yeniden adlandırıldı",
+      "failed": "{{from}} yeniden adlandırılamadı",
+      "declined": "{{from}} yeniden adlandırma isteği reddedildi",
+      "stopped": "{{from}}, {{to}} olarak yeniden adlandırılırken durduruldu"
+    },
+    "moveFile": {
+      "running": "{{from}}, {{to}} konumuna taşınıyor",
+      "done": "{{from}}, {{to}} konumuna taşındı",
+      "failed": "{{from}} taşınamadı",
+      "declined": "{{from}} taşıma isteği reddedildi",
+      "stopped": "{{from}}, {{to}} konumuna taşınırken durduruldu"
+    },
+    "deleteFile": {
+      "running": "{{path}} siliniyor",
+      "done": "{{path}} silindi",
+      "failed": "{{path}} silinemedi",
+      "declined": "{{path}} silme isteği reddedildi",
+      "stopped": "{{path}} silinirken durduruldu"
+    },
+    "setMainDoc": {
+      "running": "Ana belge {{path}} olarak ayarlanıyor",
+      "done": "Ana belge {{path}} olarak ayarlandı",
+      "failed": "Ana belge ayarlanamadı",
+      "declined": "Ana belgeyi ayarlama isteği reddedildi",
+      "stopped": "Ana belge ayarlanırken durduruldu"
+    },
+    "compile": {
+      "running": "{{document}} derleniyor",
+      "done": "{{document}} derlendi",
+      "failed": "{{document}} derlenemedi",
+      "declined": "{{document}} derleme isteği reddedildi",
+      "stopped": "{{document}} derlenirken durduruldu",
+      "skipped": "{{document}} derlemesi atlandı"
+    },
+    "getLog": {
+      "running": "Derleme günlüğü okunuyor",
+      "done": "Derleme günlüğü okundu",
+      "failed": "Derleme günlüğü okunamadı",
+      "declined": "Derleme günlüğünü okuma isteği reddedildi",
+      "stopped": "Derleme günlüğü okunurken durduruldu"
+    },
+    "getPdfText": {
+      "running": "PDF metni okunuyor",
+      "done": "PDF metni okundu",
+      "failed": "PDF metni okunamadı",
+      "declined": "PDF metnini okuma isteği reddedildi",
+      "stopped": "PDF metni okunurken durduruldu"
+    },
+    "verifyPdfPages": {
+      "running": "PDF sayfaları ({{pages}}) denetleniyor",
+      "done": "PDF sayfaları ({{pages}}) denetlendi",
+      "failed": "PDF sayfaları denetlenemedi",
+      "declined": "PDF sayfalarını denetleme isteği reddedildi",
+      "stopped": "PDF sayfaları ({{pages}}) denetlenirken durduruldu"
+    },
+    "toggleTheme": {
+      "running": "Tema değiştiriliyor",
+      "done": "Tema değiştirildi",
+      "failed": "Tema değiştirilemedi",
+      "declined": "Temayı değiştirme isteği reddedildi",
+      "stopped": "Tema değiştirilirken durduruldu"
+    },
+    "updateTodos": {
+      "running": "Görev listesi güncelleniyor",
+      "done": "Görev listesi güncellendi",
+      "failed": "Görev listesi güncellenemedi",
+      "declined": "Görev listesini güncelleme isteği reddedildi",
+      "stopped": "Görev listesi güncellenirken durduruldu"
+    },
+    "getTodos": {
+      "running": "Görev listesi okunuyor",
+      "done": "Görev listesi okundu",
+      "failed": "Görev listesi okunamadı",
+      "declined": "Görev listesini okuma isteği reddedildi",
+      "stopped": "Görev listesi okunurken durduruldu"
+    },
+    "rememberNote": {
+      "running": "Proje belleğine kaydediliyor",
+      "done": "Proje belleğine kaydedildi",
+      "failed": "Proje belleğine kaydedilemedi",
+      "declined": "Proje belleğine kaydetme isteği reddedildi",
+      "stopped": "Proje belleğine kaydedilirken durduruldu"
+    },
+    "forgetNote": {
+      "running": "Proje belleğinden bir kayıt kaldırılıyor",
+      "done": "Proje belleğinden bir kayıt kaldırıldı",
+      "failed": "Proje belleğinden bir kayıt kaldırılamadı",
+      "declined": "Proje belleğinden kayıt kaldırma isteği reddedildi",
+      "stopped": "Proje belleğinden kayıt kaldırılırken durduruldu"
+    },
+    "listNotes": {
+      "running": "Proje belleği okunuyor",
+      "done": "Proje belleği okundu",
+      "failed": "Proje belleği okunamadı",
+      "declined": "Proje belleğini okuma isteği reddedildi",
+      "stopped": "Proje belleği okunurken durduruldu"
+    },
+    "command": {
+      "running": "{{program}} çalıştırılıyor",
+      "done": "{{program}} çalıştırıldı",
+      "failed": "{{program}} başarısız oldu",
+      "declined": "{{program}} çalıştırma isteği reddedildi",
+      "stopped": "{{program}} çalışırken durduruldu"
+    },
+    "startAgent": {
+      "running": "{{agent}} başlatılıyor",
+      "done": "{{agent}} başlatıldı",
+      "failed": "{{agent}} başlatılamadı",
+      "declined": "{{agent}} başlatma isteği reddedildi",
+      "stopped": "{{agent}} başlatılırken durduruldu"
+    },
+    "sendMessage": {
+      "running": "{{agent}} ajanına ileti gönderiliyor",
+      "done": "{{agent}} ajanına ileti gönderildi",
+      "failed": "{{agent}} ajanına ileti gönderilemedi",
+      "declined": "{{agent}} ajanına ileti gönderme isteği reddedildi",
+      "stopped": "{{agent}} ajanına ileti gönderilirken durduruldu"
+    },
+    "followupTask": {
+      "running": "{{agent}} ajanına ek görev gönderiliyor",
+      "done": "{{agent}} ajanına ek görev gönderildi",
+      "failed": "{{agent}} ajanına ek görev gönderilemedi",
+      "declined": "{{agent}} ajanına ek görev gönderme isteği reddedildi",
+      "stopped": "{{agent}} ajanına ek görev gönderilirken durduruldu"
+    },
+    "waitAgent": {
+      "running": "{{agent}} bekleniyor",
+      "done": "{{agent}} beklendi",
+      "failed": "{{agent}} beklenemedi",
+      "declined": "{{agent}} bekleme isteği reddedildi",
+      "stopped": "{{agent}} beklenirken durduruldu"
+    },
+    "interruptAgent": {
+      "running": "{{agent}} durduruluyor",
+      "done": "{{agent}} durduruldu",
+      "failed": "{{agent}} durdurulamadı",
+      "declined": "{{agent}} durdurma isteği reddedildi",
+      "stopped": "{{agent}} durdurma işlemi yarıda kaldı"
+    },
+    "listAgents": {
+      "running": "Ajanlar listeleniyor",
+      "done": "Ajanlar listelendi",
+      "failed": "Ajanlar listelenemedi",
+      "declined": "Ajanları listeleme isteği reddedildi",
+      "stopped": "Ajanlar listelenirken durduruldu"
+    },
+    "closeAgent": {
+      "running": "{{agent}} kapatılıyor",
+      "done": "{{agent}} kapatıldı",
+      "failed": "{{agent}} kapatılamadı",
+      "declined": "{{agent}} kapatma isteği reddedildi",
+      "stopped": "{{agent}} kapatılırken durduruldu"
+    },
+    "spawnSubagents": {
+      "running": "Ajanlar başlatılıyor",
+      "done": "Ajanlar başlatıldı",
+      "failed": "Ajanlar başlatılamadı",
+      "declined": "Ajanları başlatma isteği reddedildi",
+      "stopped": "Ajanlar başlatılırken durduruldu"
+    },
+    "previewFigure": {
+      "running": "Bir şekil önizleniyor",
+      "done": "Bir şekil önizlendi",
+      "failed": "Şekil önizlenemedi",
+      "declined": "Şekli önizleme isteği reddedildi",
+      "stopped": "Şekil önizlenirken durduruldu"
+    },
+    "insertFigure": {
+      "running": "{{path}} içine bir şekil ekleniyor",
+      "done": "{{path}} içine bir şekil eklendi",
+      "failed": "Şekil eklenemedi",
+      "declined": "Şekli ekleme isteği reddedildi",
+      "stopped": "Şekil eklenirken durduruldu"
+    },
+    "loadImage": {
+      "running": "{{path}} görüntüleniyor",
+      "done": "{{path}} görüntülendi",
+      "failed": "{{path}} görüntülenemedi",
+      "declined": "{{path}} görüntüleme isteği reddedildi",
+      "stopped": "{{path}} görüntülenirken durduruldu"
+    },
+    "literatureSearch": {
+      "running": "Makalelerde {{query}} aranıyor",
+      "done": "Makalelerde {{query}} arandı",
+      "failed": "Makalelerde {{query}} aranamadı",
+      "declined": "Makalelerde {{query}} arama isteği reddedildi",
+      "stopped": "Makalelerde {{query}} aranırken durduruldu"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv üzerinde {{query}} aranıyor",
+      "done": "alphaXiv üzerinde {{query}} arandı",
+      "failed": "alphaXiv üzerinde {{query}} aranamadı",
+      "declined": "alphaXiv üzerinde {{query}} arama isteği reddedildi",
+      "stopped": "alphaXiv üzerinde {{query}} aranırken durduruldu"
+    },
+    "verifyCitation": {
+      "running": "{{citation}} atfı denetleniyor",
+      "done": "{{citation}} atfı denetlendi",
+      "failed": "Atıf denetlenemedi",
+      "declined": "Atfı denetleme isteği reddedildi",
+      "stopped": "Atıf denetlenirken durduruldu"
+    },
+    "projectLibrarySearch": {
+      "running": "Kaynaklarda {{query}} aranıyor",
+      "done": "Kaynaklarda {{query}} arandı",
+      "failed": "Kaynaklarda {{query}} aranamadı",
+      "declined": "Kaynaklarda {{query}} arama isteği reddedildi",
+      "stopped": "Kaynaklarda {{query}} aranırken durduruldu"
+    },
+    "researchTaskCreate": {
+      "running": "{{title}} görevi oluşturuluyor",
+      "done": "{{title}} görevi oluşturuldu",
+      "failed": "{{title}} görevi oluşturulamadı",
+      "declined": "{{title}} görevini oluşturma isteği reddedildi",
+      "stopped": "{{title}} görevi oluşturulurken durduruldu"
+    },
+    "researchTaskStatus": {
+      "running": "{{title}} görevi denetleniyor",
+      "done": "{{title}} görevi denetlendi",
+      "failed": "Görev denetlenemedi",
+      "declined": "Görevi denetleme isteği reddedildi",
+      "stopped": "{{title}} görevi denetlenirken durduruldu"
+    },
+    "listOverleafProjects": {
+      "running": "Çevrimiçi projeleriniz listeleniyor",
+      "done": "Çevrimiçi projeleriniz listelendi",
+      "failed": "Çevrimiçi projeleriniz listelenemedi",
+      "declined": "Çevrimiçi projelerinizi listeleme isteği reddedildi",
+      "stopped": "Çevrimiçi projeleriniz listelenirken durduruldu"
+    },
+    "importOverleafProjects": {
+      "running": "Projeler içe aktarılıyor",
+      "done": "Projeler içe aktarıldı",
+      "failed": "Projeler içe aktarılamadı",
+      "declined": "Projeleri içe aktarma isteği reddedildi",
+      "stopped": "Projeler içe aktarılırken durduruldu"
+    },
+    "openOverleafLive": {
+      "running": "{{project}} canlı düzenleme için açılıyor",
+      "done": "{{project}} canlı düzenleme için açıldı",
+      "failed": "{{project}} açılamadı",
+      "declined": "{{project}} açma isteği reddedildi",
+      "stopped": "{{project}} canlı düzenleme için açılırken durduruldu"
+    },
+    "desktopApps": {
+      "running": "{{app}} kullanılıyor",
+      "done": "{{app}} kullanıldı",
+      "failed": "{{app}} kullanılamadı",
+      "declined": "{{app}} kullanma isteği reddedildi",
+      "stopped": "{{app}} kullanılırken durduruldu"
+    },
+    "loadSkill": {
+      "running": "{{skill}} becerisi yükleniyor",
+      "done": "{{skill}} becerisi yüklendi",
+      "failed": "{{skill}} becerisi yüklenemedi",
+      "declined": "{{skill}} becerisini yükleme isteği reddedildi",
+      "stopped": "{{skill}} becerisi yüklenirken durduruldu"
+    },
+    "listResearchRoots": {
+      "running": "Bağlı klasörler listeleniyor",
+      "done": "Bağlı klasörler listelendi",
+      "failed": "Bağlı klasörler listelenemedi",
+      "declined": "Bağlı klasörleri listeleme isteği reddedildi",
+      "stopped": "Bağlı klasörler listelenirken durduruldu"
+    },
+    "generic": {
+      "running": "{{tool}} kullanılıyor",
+      "done": "{{tool}} kullanıldı",
+      "failed": "{{tool}} kullanılamadı",
+      "declined": "{{tool}} kullanma isteği reddedildi",
+      "stopped": "{{tool}} kullanılırken durduruldu"
+    },
+    "readNote": {
+      "running": "Bu not okunuyor",
+      "done": "Bu not okundu",
+      "failed": "Bu not okunamadı",
+      "declined": "Bu notu okuma isteği reddedildi",
+      "stopped": "Bu not okunurken durduruldu"
+    },
+    "proposeNoteEdits": {
+      "running": "Düzenlemeler öneriliyor",
+      "done": "Düzenlemeler önerildi",
+      "failed": "Düzenlemeler önerilemedi",
+      "declined": "Düzenleme önerme isteği reddedildi",
+      "stopped": "Düzenlemeler önerilirken durduruldu"
+    },
+    "searchNotes": {
+      "running": "Notlarda {{query}} aranıyor",
+      "done": "Notlarda {{query}} arandı",
+      "failed": "Notlarda {{query}} aranamadı",
+      "declined": "Notlarda {{query}} arama isteği reddedildi",
+      "stopped": "Notlarda {{query}} aranırken durduruldu"
+    },
+    "listKnowledgeNotes": {
+      "running": "{{tag}} etiketli notlar listeleniyor",
+      "done": "{{tag}} etiketli notlar listelendi",
+      "failed": "Notlar listelenemedi",
+      "declined": "Notları listeleme isteği reddedildi",
+      "stopped": "{{tag}} etiketli notlar listelenirken durduruldu"
+    },
+    "readNoteById": {
+      "running": "{{title}} notu okunuyor",
+      "done": "{{title}} notu okundu",
+      "failed": "Not okunamadı",
+      "declined": "Notu okuma isteği reddedildi",
+      "stopped": "{{title}} notu okunurken durduruldu"
+    },
+    "createNote": {
+      "running": "{{title}} notu oluşturuluyor",
+      "done": "{{title}} notu oluşturuldu",
+      "failed": "{{title}} notu oluşturulamadı",
+      "declined": "{{title}} notunu oluşturma isteği reddedildi",
+      "stopped": "{{title}} notu oluşturulurken durduruldu"
+    },
+    "relatedProjectFiles": {
+      "running": "Bağlı projenin dosyaları listeleniyor",
+      "done": "Bağlı projenin dosyaları listelendi",
+      "failed": "Bağlı projenin dosyaları listelenemedi",
+      "declined": "Bağlı projenin dosyalarını listeleme isteği reddedildi",
+      "stopped": "Bağlı projenin dosyaları listelenirken durduruldu"
+    },
+    "searchRelatedProject": {
+      "running": "Bağlı projede {{query}} aranıyor",
+      "done": "Bağlı projede {{query}} arandı",
+      "failed": "Bağlı projede arama yapılamadı",
+      "declined": "Bağlı projede arama isteği reddedildi",
+      "stopped": "Bağlı projede {{query}} aranırken durduruldu"
+    },
+    "webSearch": {
+      "running": "Web'de {{query}} aranıyor",
+      "done": "Web'de {{query}} arandı",
+      "failed": "Web'de {{query}} aranamadı",
+      "declined": "Web'de {{query}} arama isteği reddedildi",
+      "stopped": "Web'de {{query}} aranırken durduruldu"
+    },
+    "webFetch": {
+      "running": "{{address}} açılıyor",
+      "done": "{{address}} açıldı",
+      "failed": "{{address}} açılamadı",
+      "declined": "{{address}} açma isteği reddedildi",
+      "stopped": "{{address}} açılırken durduruldu"
+    },
+    "researchContext": {
+      "running": "Araştırma bağlamı okunuyor",
+      "done": "Araştırma bağlamı okundu",
+      "failed": "Araştırma bağlamı okunamadı",
+      "declined": "Araştırma bağlamını okuma isteği reddedildi",
+      "stopped": "Araştırma bağlamı okunurken durduruldu"
+    },
+    "listLinkedFiles": {
+      "running": "Bağlantılı dosyalar listeleniyor",
+      "done": "Bağlantılı dosyalar listelendi",
+      "failed": "Bağlantılı dosyalar listelenemedi",
+      "declined": "Bağlantılı dosyaları listeleme isteği reddedildi",
+      "stopped": "Bağlantılı dosyalar listelenirken durduruldu"
+    },
+    "arxivLookup": {
+      "running": "arXiv üzerinde {{id}} sorgulanıyor",
+      "done": "arXiv üzerinde {{id}} sorgulandı",
+      "failed": "{{id}} sorgulanamadı",
+      "declined": "{{id}} sorgulama isteği reddedildi",
+      "stopped": "arXiv üzerinde {{id}} sorgulanırken durduruldu"
+    },
+    "fetchBibtex": {
+      "running": "{{doi}} için BibTeX alınıyor",
+      "done": "{{doi}} için BibTeX alındı",
+      "failed": "{{doi}} için BibTeX alınamadı",
+      "declined": "{{doi}} için BibTeX alma isteği reddedildi",
+      "stopped": "{{doi}} için BibTeX alınırken durduruldu"
+    },
+    "fetchArxiv": {
+      "running": "arXiv makalesi {{id}} alınıyor",
+      "done": "arXiv makalesi {{id}} alındı",
+      "failed": "arXiv makalesi {{id}} alınamadı",
+      "declined": "arXiv makalesini ({{id}}) alma isteği reddedildi",
+      "stopped": "arXiv makalesi {{id}} alınırken durduruldu"
+    },
+    "crossrefSearch": {
+      "running": "Crossref üzerinde {{query}} aranıyor",
+      "done": "Crossref üzerinde {{query}} arandı",
+      "failed": "Crossref üzerinde arama yapılamadı",
+      "declined": "Crossref üzerinde arama isteği reddedildi",
+      "stopped": "Crossref üzerinde {{query}} aranırken durduruldu"
+    },
+    "listSkills": {
+      "running": "Beceriler listeleniyor",
+      "done": "Beceriler listelendi",
+      "failed": "Beceriler listelenemedi",
+      "declined": "Becerileri listeleme isteği reddedildi",
+      "stopped": "Beceriler listelenirken durduruldu"
+    },
+    "startRun": {
+      "running": "{{name}} çalıştırması başlatılıyor",
+      "done": "{{name}} çalıştırması başlatıldı",
+      "failed": "{{name}} çalıştırması başlatılamadı",
+      "declined": "{{name}} çalıştırmasını başlatma isteği reddedildi",
+      "stopped": "{{name}} çalıştırması başlatılırken durduruldu"
+    },
+    "waitRuns": {
+      "running": "Çalıştırmalar bekleniyor",
+      "done": "Çalıştırmalar beklendi",
+      "failed": "Çalıştırmalar beklenemedi",
+      "declined": "Çalıştırmaları bekleme isteği reddedildi",
+      "stopped": "Çalıştırmalar beklenirken durduruldu"
+    },
+    "runStatus": {
+      "running": "{{id}} çalıştırması denetleniyor",
+      "done": "{{id}} çalıştırması denetlendi",
+      "failed": "{{id}} çalıştırması denetlenemedi",
+      "declined": "{{id}} çalıştırmasını denetleme isteği reddedildi",
+      "stopped": "{{id}} çalıştırması denetlenirken durduruldu"
+    },
+    "readRunLog": {
+      "running": "{{id}} çalıştırmasının günlüğü okunuyor",
+      "done": "{{id}} çalıştırmasının günlüğü okundu",
+      "failed": "{{id}} çalıştırmasının günlüğü okunamadı",
+      "declined": "{{id}} çalıştırmasının günlüğünü okuma isteği reddedildi",
+      "stopped": "{{id}} çalıştırmasının günlüğü okunurken durduruldu"
+    },
+    "cancelRun": {
+      "running": "{{id}} çalıştırması durduruluyor",
+      "done": "{{id}} çalıştırması durduruldu",
+      "failed": "{{id}} çalıştırması durdurulamadı",
+      "declined": "{{id}} çalıştırmasını durdurma isteği reddedildi",
+      "stopped": "{{id}} çalıştırmasını durdurma işlemi yarıda kaldı"
+    },
+    "ledgerAppend": {
+      "running": "Sonuç kaydına ekleniyor",
+      "done": "Sonuç kaydına eklendi",
+      "failed": "Sonuç kaydına eklenemedi",
+      "declined": "Sonuç kaydına ekleme isteği reddedildi",
+      "stopped": "Sonuç kaydına eklenirken durduruldu"
+    },
+    "resultsTable": {
+      "running": "Bir sonuç tablosu oluşturuluyor",
+      "done": "Bir sonuç tablosu oluşturuldu",
+      "failed": "Sonuç tablosu oluşturulamadı",
+      "declined": "Sonuç tablosu oluşturma isteği reddedildi",
+      "stopped": "Sonuç tablosu oluşturulurken durduruldu"
+    },
+    "readPaper": {
+      "running": "{{paper}} makalesi okunuyor",
+      "done": "{{paper}} makalesi okundu",
+      "failed": "Makale okunamadı",
+      "declined": "Makaleyi okuma isteği reddedildi",
+      "stopped": "Makale okunurken durduruldu"
+    },
+    "desktopStart": {
+      "running": "Masaüstü denetimi başlatılıyor",
+      "done": "Masaüstü denetimi başlatıldı",
+      "failed": "Masaüstü denetimi başlatılamadı",
+      "declined": "Masaüstü denetimini başlatma isteği reddedildi",
+      "stopped": "Masaüstü denetimi başlatılırken durduruldu"
+    },
+    "desktopEnd": {
+      "running": "Masaüstü denetimi sonlandırılıyor",
+      "done": "Masaüstü denetimi sonlandırıldı",
+      "failed": "Masaüstü denetimi sonlandırılamadı",
+      "declined": "Masaüstü denetimini sonlandırma isteği reddedildi",
+      "stopped": "Masaüstü denetimi sonlandırılırken durduruldu"
+    },
+    "desktopListApps": {
+      "running": "Uygulamalar listeleniyor",
+      "done": "Uygulamalar listelendi",
+      "failed": "Uygulamalar listelenemedi",
+      "declined": "Uygulamaları listeleme isteği reddedildi",
+      "stopped": "Uygulamalar listelenirken durduruldu"
+    },
+    "desktopListWindows": {
+      "running": "Pencereler listeleniyor",
+      "done": "Pencereler listelendi",
+      "failed": "Pencereler listelenemedi",
+      "declined": "Pencereleri listeleme isteği reddedildi",
+      "stopped": "Pencereler listelenirken durduruldu"
+    },
+    "browserReadPage": {
+      "running": "Tarayıcı sayfası okunuyor",
+      "done": "Tarayıcı sayfası okundu",
+      "failed": "Tarayıcı sayfası okunamadı",
+      "declined": "Tarayıcı sayfasını okuma isteği reddedildi",
+      "stopped": "Tarayıcı sayfası okunurken durduruldu"
+    },
+    "browserPrepare": {
+      "running": "Tarayıcı hazırlanıyor",
+      "done": "Tarayıcı hazırlandı",
+      "failed": "Tarayıcı hazırlanamadı",
+      "declined": "Tarayıcıyı hazırlama isteği reddedildi",
+      "stopped": "Tarayıcı hazırlanırken durduruldu"
+    },
+    "desktopReadWindow": {
+      "running": "{{app}} penceresi okunuyor",
+      "done": "{{app}} penceresi okundu",
+      "failed": "{{app}} penceresi okunamadı",
+      "declined": "{{app}} penceresini okuma isteği reddedildi",
+      "stopped": "{{app}} penceresi okunurken durduruldu"
+    },
+    "desktopOpenApp": {
+      "running": "{{app}} açılıyor",
+      "done": "{{app}} açıldı",
+      "failed": "{{app}} açılamadı",
+      "declined": "{{app}} açma isteği reddedildi",
+      "stopped": "{{app}} açılırken durduruldu"
+    },
+    "desktopClick": {
+      "running": "{{app}} içinde tıklanıyor",
+      "done": "{{app}} içinde tıklandı",
+      "failed": "{{app}} içinde tıklanamadı",
+      "declined": "{{app}} içinde tıklama isteği reddedildi",
+      "stopped": "{{app}} içinde tıklanırken durduruldu"
+    },
+    "desktopType": {
+      "running": "{{app}} içinde metin yazılıyor",
+      "done": "{{app}} içinde metin yazıldı",
+      "failed": "{{app}} içinde metin yazılamadı",
+      "declined": "{{app}} içinde metin yazma isteği reddedildi",
+      "stopped": "{{app}} içinde metin yazılırken durduruldu"
+    },
+    "desktopKeys": {
+      "running": "{{app}} içinde tuşlara basılıyor",
+      "done": "{{app}} içinde tuşlara basıldı",
+      "failed": "{{app}} içinde tuşlara basılamadı",
+      "declined": "{{app}} içinde tuşlara basma isteği reddedildi",
+      "stopped": "{{app}} içinde tuşlara basılırken durduruldu"
+    },
+    "desktopScroll": {
+      "running": "{{app}} içinde kaydırılıyor",
+      "done": "{{app}} içinde kaydırıldı",
+      "failed": "{{app}} içinde kaydırılamadı",
+      "declined": "{{app}} içinde kaydırma isteği reddedildi",
+      "stopped": "{{app}} içinde kaydırılırken durduruldu"
+    },
+    "desktopSetValue": {
+      "running": "{{app}} içinde bir değer ayarlanıyor",
+      "done": "{{app}} içinde bir değer ayarlandı",
+      "failed": "{{app}} içinde bir değer ayarlanamadı",
+      "declined": "{{app}} içinde değer ayarlama isteği reddedildi",
+      "stopped": "{{app}} içinde bir değer ayarlanırken durduruldu"
+    },
+    "desktopSteps": {
+      "running": "{{app}} içinde adımlar çalıştırılıyor",
+      "done": "{{app}} içinde adımlar çalıştırıldı",
+      "failed": "{{app}} içinde adımlar çalıştırılamadı",
+      "declined": "{{app}} içinde adımları çalıştırma isteği reddedildi",
+      "stopped": "{{app}} içinde adımlar çalıştırılırken durduruldu"
+    },
+    "desktopScript": {
+      "running": "{{app}} içinde bir betik çalıştırılıyor",
+      "done": "{{app}} içinde bir betik çalıştırıldı",
+      "failed": "{{app}} içinde bir betik çalıştırılamadı",
+      "declined": "{{app}} içinde betik çalıştırma isteği reddedildi",
+      "stopped": "{{app}} içinde bir betik çalıştırılırken durduruldu"
+    },
+    "browserClick": {
+      "running": "{{site}} üzerinde tıklanıyor",
+      "done": "{{site}} üzerinde tıklandı",
+      "failed": "{{site}} üzerinde tıklanamadı",
+      "declined": "{{site}} üzerinde tıklama isteği reddedildi",
+      "stopped": "{{site}} üzerinde tıklanırken durduruldu"
+    },
+    "browserType": {
+      "running": "{{site}} üzerinde metin yazılıyor",
+      "done": "{{site}} üzerinde metin yazıldı",
+      "failed": "{{site}} üzerinde metin yazılamadı",
+      "declined": "{{site}} üzerinde metin yazma isteği reddedildi",
+      "stopped": "{{site}} üzerinde metin yazılırken durduruldu"
+    },
+    "browserSelect": {
+      "running": "{{site}} üzerinde bir seçenek seçiliyor",
+      "done": "{{site}} üzerinde bir seçenek seçildi",
+      "failed": "{{site}} üzerinde bir seçenek seçilemedi",
+      "declined": "{{site}} üzerinde seçenek seçme isteği reddedildi",
+      "stopped": "{{site}} üzerinde bir seçenek seçilirken durduruldu"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Bir dosya okunuyor",
+      "done": "Bir dosya okundu",
+      "failed": "Bir dosya okunamadı",
+      "declined": "Dosya okuma isteği reddedildi",
+      "stopped": "Dosya okunurken durduruldu"
+    },
+    "listFolder": {
+      "running": "Bir klasörün içeriği listeleniyor",
+      "done": "Bir klasörün içeriği listelendi",
+      "failed": "Bir klasörün içeriği listelenemedi",
+      "declined": "Klasör içeriğini listeleme isteği reddedildi",
+      "stopped": "Klasör içeriği listelenirken durduruldu"
+    },
+    "searchProject": {
+      "running": "Projede arama yapılıyor",
+      "done": "Projede arama yapıldı",
+      "failed": "Projede arama yapılamadı",
+      "declined": "Projede arama isteği reddedildi",
+      "stopped": "Projede arama yapılırken durduruldu"
+    },
+    "showLocation": {
+      "running": "Bir konum gösteriliyor",
+      "done": "Bir konum gösterildi",
+      "failed": "Bir konum gösterilemedi",
+      "declined": "Konum gösterme isteği reddedildi",
+      "stopped": "Konum gösterilirken durduruldu"
+    },
+    "changeFile": {
+      "running": "Bir dosya değiştiriliyor",
+      "done": "Bir dosya değiştirildi",
+      "failed": "Bir dosya değiştirilemedi",
+      "declined": "Dosya değiştirme isteği reddedildi",
+      "stopped": "Dosya değiştirilirken durduruldu"
+    },
+    "createFile": {
+      "running": "Bir dosya oluşturuluyor",
+      "done": "Bir dosya oluşturuldu",
+      "failed": "Bir dosya oluşturulamadı",
+      "declined": "Dosya oluşturma isteği reddedildi",
+      "stopped": "Dosya oluşturulurken durduruldu"
+    },
+    "renameFile": {
+      "running": "Bir dosya yeniden adlandırılıyor",
+      "done": "Bir dosya yeniden adlandırıldı",
+      "failed": "Bir dosya yeniden adlandırılamadı",
+      "declined": "Dosya yeniden adlandırma isteği reddedildi",
+      "stopped": "Dosya yeniden adlandırılırken durduruldu"
+    },
+    "moveFile": {
+      "running": "Bir dosya taşınıyor",
+      "done": "Bir dosya taşındı",
+      "failed": "Bir dosya taşınamadı",
+      "declined": "Dosya taşıma isteği reddedildi",
+      "stopped": "Dosya taşınırken durduruldu"
+    },
+    "deleteFile": {
+      "running": "Bir dosya siliniyor",
+      "done": "Bir dosya silindi",
+      "failed": "Bir dosya silinemedi",
+      "declined": "Dosya silme isteği reddedildi",
+      "stopped": "Dosya silinirken durduruldu"
+    },
+    "setMainDoc": {
+      "running": "Ana belge ayarlanıyor",
+      "done": "Ana belge ayarlandı",
+      "failed": "Ana belge ayarlanamadı",
+      "declined": "Ana belgeyi ayarlama isteği reddedildi",
+      "stopped": "Ana belge ayarlanırken durduruldu"
+    },
+    "compile": {
+      "running": "Belge derleniyor",
+      "done": "Belge derlendi",
+      "failed": "Belge derlenemedi",
+      "declined": "Belgeyi derleme isteği reddedildi",
+      "stopped": "Belge derlenirken durduruldu",
+      "skipped": "Belge derlemesi atlandı"
+    },
+    "verifyPdfPages": {
+      "running": "PDF sayfaları denetleniyor",
+      "done": "PDF sayfaları denetlendi",
+      "failed": "PDF sayfaları denetlenemedi",
+      "declined": "PDF sayfalarını denetleme isteği reddedildi",
+      "stopped": "PDF sayfaları denetlenirken durduruldu"
+    },
+    "command": {
+      "running": "Bir komut çalıştırılıyor",
+      "done": "Bir komut çalıştırıldı",
+      "failed": "Bir komut başarısız oldu",
+      "declined": "Komut çalıştırma isteği reddedildi",
+      "stopped": "Komut çalışırken durduruldu"
+    },
+    "startAgent": {
+      "running": "Bir ajan başlatılıyor",
+      "done": "Bir ajan başlatıldı",
+      "failed": "Bir ajan başlatılamadı",
+      "declined": "Ajan başlatma isteği reddedildi",
+      "stopped": "Ajan başlatılırken durduruldu"
+    },
+    "sendMessage": {
+      "running": "Bir ajana ileti gönderiliyor",
+      "done": "Bir ajana ileti gönderildi",
+      "failed": "Bir ajana ileti gönderilemedi",
+      "declined": "Ajana ileti gönderme isteği reddedildi",
+      "stopped": "Ajana ileti gönderilirken durduruldu"
+    },
+    "followupTask": {
+      "running": "Bir ajana ek görev gönderiliyor",
+      "done": "Bir ajana ek görev gönderildi",
+      "failed": "Bir ajana ek görev gönderilemedi",
+      "declined": "Ajana ek görev gönderme isteği reddedildi",
+      "stopped": "Ajana ek görev gönderilirken durduruldu"
+    },
+    "waitAgent": {
+      "running": "Bir ajan bekleniyor",
+      "done": "Bir ajan beklendi",
+      "failed": "Bir ajan beklenemedi",
+      "declined": "Ajanı bekleme isteği reddedildi",
+      "stopped": "Ajan beklenirken durduruldu"
+    },
+    "interruptAgent": {
+      "running": "Bir ajan durduruluyor",
+      "done": "Bir ajan durduruldu",
+      "failed": "Bir ajan durdurulamadı",
+      "declined": "Ajanı durdurma isteği reddedildi",
+      "stopped": "Ajan durdurma işlemi yarıda kaldı"
+    },
+    "closeAgent": {
+      "running": "Bir ajan kapatılıyor",
+      "done": "Bir ajan kapatıldı",
+      "failed": "Bir ajan kapatılamadı",
+      "declined": "Ajanı kapatma isteği reddedildi",
+      "stopped": "Ajan kapatılırken durduruldu"
+    },
+    "insertFigure": {
+      "running": "Bir şekil ekleniyor",
+      "done": "Bir şekil eklendi",
+      "failed": "Şekil eklenemedi",
+      "declined": "Şekli ekleme isteği reddedildi",
+      "stopped": "Şekil eklenirken durduruldu"
+    },
+    "loadImage": {
+      "running": "Bir görsel görüntüleniyor",
+      "done": "Bir görsel görüntülendi",
+      "failed": "Bir görsel görüntülenemedi",
+      "declined": "Görseli görüntüleme isteği reddedildi",
+      "stopped": "Görsel görüntülenirken durduruldu"
+    },
+    "literatureSearch": {
+      "running": "Makalelerde arama yapılıyor",
+      "done": "Makalelerde arama yapıldı",
+      "failed": "Makalelerde arama yapılamadı",
+      "declined": "Makalelerde arama isteği reddedildi",
+      "stopped": "Makalelerde arama yapılırken durduruldu"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv üzerinde arama yapılıyor",
+      "done": "alphaXiv üzerinde arama yapıldı",
+      "failed": "alphaXiv üzerinde arama yapılamadı",
+      "declined": "alphaXiv üzerinde arama isteği reddedildi",
+      "stopped": "alphaXiv üzerinde arama yapılırken durduruldu"
+    },
+    "verifyCitation": {
+      "running": "Bir atıf denetleniyor",
+      "done": "Bir atıf denetlendi",
+      "failed": "Atıf denetlenemedi",
+      "declined": "Atfı denetleme isteği reddedildi",
+      "stopped": "Atıf denetlenirken durduruldu"
+    },
+    "projectLibrarySearch": {
+      "running": "Kaynaklarda arama yapılıyor",
+      "done": "Kaynaklarda arama yapıldı",
+      "failed": "Kaynaklarda arama yapılamadı",
+      "declined": "Kaynaklarda arama isteği reddedildi",
+      "stopped": "Kaynaklarda arama yapılırken durduruldu"
+    },
+    "researchTaskCreate": {
+      "running": "Bir görev oluşturuluyor",
+      "done": "Bir görev oluşturuldu",
+      "failed": "Bir görev oluşturulamadı",
+      "declined": "Görev oluşturma isteği reddedildi",
+      "stopped": "Görev oluşturulurken durduruldu"
+    },
+    "researchTaskStatus": {
+      "running": "Bir görev denetleniyor",
+      "done": "Bir görev denetlendi",
+      "failed": "Görev denetlenemedi",
+      "declined": "Görevi denetleme isteği reddedildi",
+      "stopped": "Görev denetlenirken durduruldu"
+    },
+    "openOverleafLive": {
+      "running": "Bir proje canlı düzenleme için açılıyor",
+      "done": "Bir proje canlı düzenleme için açıldı",
+      "failed": "Proje açılamadı",
+      "declined": "Projeyi açma isteği reddedildi",
+      "stopped": "Proje canlı düzenleme için açılırken durduruldu"
+    },
+    "desktopApps": {
+      "running": "Masaüstü uygulamaları kullanılıyor",
+      "done": "Masaüstü uygulamaları kullanıldı",
+      "failed": "Masaüstü uygulamaları kullanılamadı",
+      "declined": "Masaüstü uygulamalarını kullanma isteği reddedildi",
+      "stopped": "Masaüstü uygulamaları kullanılırken durduruldu"
+    },
+    "loadSkill": {
+      "running": "Bir beceri yükleniyor",
+      "done": "Bir beceri yüklendi",
+      "failed": "Bir beceri yüklenemedi",
+      "declined": "Beceri yükleme isteği reddedildi",
+      "stopped": "Beceri yüklenirken durduruldu"
+    },
+    "generic": {
+      "running": "Bir araç kullanılıyor",
+      "done": "Bir araç kullanıldı",
+      "failed": "Bir araç kullanılamadı",
+      "declined": "Araç kullanma isteği reddedildi",
+      "stopped": "Araç kullanılırken durduruldu"
+    },
+    "searchNotes": {
+      "running": "Notlarda arama yapılıyor",
+      "done": "Notlarda arama yapıldı",
+      "failed": "Notlarda arama yapılamadı",
+      "declined": "Notlarda arama isteği reddedildi",
+      "stopped": "Notlarda arama yapılırken durduruldu"
+    },
+    "listKnowledgeNotes": {
+      "running": "Notlar listeleniyor",
+      "done": "Notlar listelendi",
+      "failed": "Notlar listelenemedi",
+      "declined": "Notları listeleme isteği reddedildi",
+      "stopped": "Notlar listelenirken durduruldu"
+    },
+    "readNoteById": {
+      "running": "Bir not okunuyor",
+      "done": "Bir not okundu",
+      "failed": "Not okunamadı",
+      "declined": "Notu okuma isteği reddedildi",
+      "stopped": "Not okunurken durduruldu"
+    },
+    "createNote": {
+      "running": "Bir not oluşturuluyor",
+      "done": "Bir not oluşturuldu",
+      "failed": "Bir not oluşturulamadı",
+      "declined": "Not oluşturma isteği reddedildi",
+      "stopped": "Not oluşturulurken durduruldu"
+    },
+    "searchRelatedProject": {
+      "running": "Bağlı projede arama yapılıyor",
+      "done": "Bağlı projede arama yapıldı",
+      "failed": "Bağlı projede arama yapılamadı",
+      "declined": "Bağlı projede arama isteği reddedildi",
+      "stopped": "Bağlı projede arama yapılırken durduruldu"
+    },
+    "webSearch": {
+      "running": "Web'de arama yapılıyor",
+      "done": "Web'de arama yapıldı",
+      "failed": "Web'de arama yapılamadı",
+      "declined": "Web'de arama isteği reddedildi",
+      "stopped": "Web'de arama yapılırken durduruldu"
+    },
+    "webFetch": {
+      "running": "Bir sayfa açılıyor",
+      "done": "Bir sayfa açıldı",
+      "failed": "Sayfa açılamadı",
+      "declined": "Sayfayı açma isteği reddedildi",
+      "stopped": "Sayfa açılırken durduruldu"
+    },
+    "arxivLookup": {
+      "running": "arXiv üzerinde bir makale sorgulanıyor",
+      "done": "arXiv üzerinde bir makale sorgulandı",
+      "failed": "Makale sorgulanamadı",
+      "declined": "Makaleyi sorgulama isteği reddedildi",
+      "stopped": "arXiv üzerinde makale sorgulanırken durduruldu"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX alınıyor",
+      "done": "BibTeX alındı",
+      "failed": "BibTeX alınamadı",
+      "declined": "BibTeX alma isteği reddedildi",
+      "stopped": "BibTeX alınırken durduruldu"
+    },
+    "fetchArxiv": {
+      "running": "Bir arXiv makalesi alınıyor",
+      "done": "Bir arXiv makalesi alındı",
+      "failed": "arXiv makalesi alınamadı",
+      "declined": "arXiv makalesini alma isteği reddedildi",
+      "stopped": "arXiv makalesi alınırken durduruldu"
+    },
+    "crossrefSearch": {
+      "running": "Crossref üzerinde arama yapılıyor",
+      "done": "Crossref üzerinde arama yapıldı",
+      "failed": "Crossref üzerinde arama yapılamadı",
+      "declined": "Crossref üzerinde arama isteği reddedildi",
+      "stopped": "Crossref üzerinde arama yapılırken durduruldu"
+    },
+    "startRun": {
+      "running": "Bir çalıştırma başlatılıyor",
+      "done": "Bir çalıştırma başlatıldı",
+      "failed": "Bir çalıştırma başlatılamadı",
+      "declined": "Çalıştırma başlatma isteği reddedildi",
+      "stopped": "Çalıştırma başlatılırken durduruldu"
+    },
+    "runStatus": {
+      "running": "Bir çalıştırma denetleniyor",
+      "done": "Bir çalıştırma denetlendi",
+      "failed": "Bir çalıştırma denetlenemedi",
+      "declined": "Çalıştırmayı denetleme isteği reddedildi",
+      "stopped": "Çalıştırma denetlenirken durduruldu"
+    },
+    "readRunLog": {
+      "running": "Bir çalıştırma günlüğü okunuyor",
+      "done": "Bir çalıştırma günlüğü okundu",
+      "failed": "Bir çalıştırma günlüğü okunamadı",
+      "declined": "Çalıştırma günlüğünü okuma isteği reddedildi",
+      "stopped": "Çalıştırma günlüğü okunurken durduruldu"
+    },
+    "cancelRun": {
+      "running": "Bir çalıştırma durduruluyor",
+      "done": "Bir çalıştırma durduruldu",
+      "failed": "Bir çalıştırma durdurulamadı",
+      "declined": "Çalıştırmayı durdurma isteği reddedildi",
+      "stopped": "Çalıştırma durdurma işlemi yarıda kaldı"
+    },
+    "readPaper": {
+      "running": "Bir makale okunuyor",
+      "done": "Bir makale okundu",
+      "failed": "Makale okunamadı",
+      "declined": "Makaleyi okuma isteği reddedildi",
+      "stopped": "Makale okunurken durduruldu"
+    },
+    "desktopReadWindow": {
+      "running": "Bir pencere okunuyor",
+      "done": "Bir pencere okundu",
+      "failed": "Pencere okunamadı",
+      "declined": "Pencereyi okuma isteği reddedildi",
+      "stopped": "Pencere okunurken durduruldu"
+    },
+    "desktopOpenApp": {
+      "running": "Bir uygulama açılıyor",
+      "done": "Bir uygulama açıldı",
+      "failed": "Uygulama açılamadı",
+      "declined": "Uygulamayı açma isteği reddedildi",
+      "stopped": "Uygulama açılırken durduruldu"
+    },
+    "desktopClick": {
+      "running": "Bir uygulamada tıklanıyor",
+      "done": "Bir uygulamada tıklandı",
+      "failed": "Uygulamada tıklanamadı",
+      "declined": "Uygulamada tıklama isteği reddedildi",
+      "stopped": "Uygulamada tıklanırken durduruldu"
+    },
+    "desktopType": {
+      "running": "Bir uygulamada metin yazılıyor",
+      "done": "Bir uygulamada metin yazıldı",
+      "failed": "Uygulamada metin yazılamadı",
+      "declined": "Uygulamada metin yazma isteği reddedildi",
+      "stopped": "Uygulamada metin yazılırken durduruldu"
+    },
+    "desktopKeys": {
+      "running": "Bir uygulamada tuşlara basılıyor",
+      "done": "Bir uygulamada tuşlara basıldı",
+      "failed": "Uygulamada tuşlara basılamadı",
+      "declined": "Uygulamada tuşlara basma isteği reddedildi",
+      "stopped": "Uygulamada tuşlara basılırken durduruldu"
+    },
+    "desktopScroll": {
+      "running": "Bir uygulamada kaydırılıyor",
+      "done": "Bir uygulamada kaydırıldı",
+      "failed": "Uygulamada kaydırılamadı",
+      "declined": "Uygulamada kaydırma isteği reddedildi",
+      "stopped": "Uygulamada kaydırılırken durduruldu"
+    },
+    "desktopSetValue": {
+      "running": "Bir uygulamada değer ayarlanıyor",
+      "done": "Bir uygulamada değer ayarlandı",
+      "failed": "Uygulamada değer ayarlanamadı",
+      "declined": "Uygulamada değer ayarlama isteği reddedildi",
+      "stopped": "Uygulamada değer ayarlanırken durduruldu"
+    },
+    "desktopSteps": {
+      "running": "Bir uygulamada adımlar çalıştırılıyor",
+      "done": "Bir uygulamada adımlar çalıştırıldı",
+      "failed": "Uygulamada adımlar çalıştırılamadı",
+      "declined": "Uygulamada adımları çalıştırma isteği reddedildi",
+      "stopped": "Uygulamada adımlar çalıştırılırken durduruldu"
+    },
+    "desktopScript": {
+      "running": "Bir uygulamada betik çalıştırılıyor",
+      "done": "Bir uygulamada betik çalıştırıldı",
+      "failed": "Uygulamada betik çalıştırılamadı",
+      "declined": "Uygulamada betik çalıştırma isteği reddedildi",
+      "stopped": "Uygulamada betik çalıştırılırken durduruldu"
+    },
+    "browserClick": {
+      "running": "Bir sayfada tıklanıyor",
+      "done": "Bir sayfada tıklandı",
+      "failed": "Sayfada tıklanamadı",
+      "declined": "Sayfada tıklama isteği reddedildi",
+      "stopped": "Sayfada tıklanırken durduruldu"
+    },
+    "browserType": {
+      "running": "Bir sayfada metin yazılıyor",
+      "done": "Bir sayfada metin yazıldı",
+      "failed": "Sayfada metin yazılamadı",
+      "declined": "Sayfada metin yazma isteği reddedildi",
+      "stopped": "Sayfada metin yazılırken durduruldu"
+    },
+    "browserSelect": {
+      "running": "Bir sayfada seçenek seçiliyor",
+      "done": "Bir sayfada seçenek seçildi",
+      "failed": "Sayfada seçenek seçilemedi",
+      "declined": "Sayfada seçenek seçme isteği reddedildi",
+      "stopped": "Sayfada seçenek seçilirken durduruldu"
+    }
+  },
+  "group": {
+    "read_one": "{{count}} dosya okundu",
+    "read_other": "{{count}} dosya okundu",
+    "changed_one": "{{count}} dosya değiştirildi",
+    "changed_other": "{{count}} dosya değiştirildi",
+    "ran_one": "{{count}} komut çalıştırıldı",
+    "ran_other": "{{count}} komut çalıştırıldı",
+    "searched_one": "{{count}} arama yapıldı",
+    "searched_other": "{{count}} arama yapıldı",
+    "listed": "dosyalar listelendi",
+    "web_one": "{{count}} web araması yapıldı",
+    "web_other": "{{count}} web araması yapıldı",
+    "opened_one": "{{count}} sayfa açıldı",
+    "opened_other": "{{count}} sayfa açıldı",
+    "tools_one": "{{count}} araç kullanıldı",
+    "tools_other": "{{count}} araç kullanıldı",
+    "integration": "{{server}} entegrasyonu kullanıldı",
+    "integrations": "{{servers}} entegrasyonları kullanıldı",
+    "apps": "{{apps}} kullanıldı",
+    "other_one": "{{count}} başka işlem yapıldı",
+    "other_other": "{{count}} başka işlem yapıldı",
+    "thought": "Düşündü",
+    "thoughts": "Düşündü (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Onay isteği yanıtlandı",
+    "outcome": {
+      "approved": "Onaylandı",
+      "approvedProject": "Bu proje için onaylandı",
+      "approvedAlways": "Her zaman izin verildi",
+      "declined": "Reddedildi",
+      "declinedAlways": "Her zaman reddedildi",
+      "dismissed": "Kapatıldı"
+    }
+  },
+  "body": {
+    "noOutput": "Çıktı yok.",
+    "outputCut": "Çıktı kısaltıldı",
+    "lines": "{{start}}-{{end}}. satırlar",
+    "fileContents": "Dosya içeriği",
+    "matches_one": "{{count}} eşleşme",
+    "matches_other": "{{count}} eşleşme"
+  },
+  "compaction": {
+    "running": "Önceki bağlam özetleniyor",
+    "done": "Önceki bağlam özetlendi",
+    "failed": "Önceki bağlam özetlenemedi"
+  },
+  "summary": {
+    "exitCode": "çıkış kodu {{code}}",
+    "timedOut": "zaman aşımı",
+    "stopped": "durduruldu",
+    "declined": "reddedildi",
+    "line": "Satır {{line}}",
+    "folder": "Klasör"
+  },
+  "subject": {
+    "more": "{{path}} ve {{count}} dosya daha"
+  }
+}

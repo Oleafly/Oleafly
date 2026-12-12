@@ -132,7 +132,7 @@ export function DomainRulesTab({ serverId, actor }: Readonly<{ serverId: string;
                 variant="ghost"
                 size="sm"
                 aria-label={t(($) => $.collab.admin.domains.removeNamed, { domain: rule.domain })}
-                className="hover:bg-destructive/10 hover:text-destructive"
+                danger
                 disabled={rows.busy.has(rule.id)}
                 onClick={() => void removeRule(rule)}
               >

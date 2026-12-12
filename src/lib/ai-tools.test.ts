@@ -438,7 +438,7 @@ describe("ai-tools: command approval", () => {
       command: "pwd",
     });
 
-    expect(mocks.api.agentExecAuthorize).toHaveBeenCalledWith("proj", "pwd", "run-7");
+    expect(mocks.api.agentExecAuthorize).toHaveBeenCalledWith("proj", "pwd", "run-7", null);
     expect(mocks.api.agentExec).toHaveBeenCalledWith(
       "proj",
       "pwd",
@@ -446,6 +446,16 @@ describe("ai-tools: command approval", () => {
       "approval-token",
     );
     expect(mocks.api.agentExecRegisterExternal).not.toHaveBeenCalled();
+  });
+
+  it("binds the approval to the tool call that asked for the command", async () => {
+    const confirm = vi.fn().mockResolvedValue(true);
+    await createOleaflyTools({ confirm, runId: () => "run-7" }).run_command.execute(
+      { command: "pwd" },
+      { toolCallId: "tool-1-0-call_pwd" },
+    );
+
+    expect(mocks.api.agentExecAuthorize).toHaveBeenCalledWith("proj", "pwd", "run-7", "tool-1-0-call_pwd");
   });
 
   it("runs a subagent command under its own registered execution owner", async () => {
@@ -457,7 +467,7 @@ describe("ai-tools: command approval", () => {
     });
 
     expect(mocks.api.agentExecRegisterExternal).toHaveBeenCalledWith(owner);
-    expect(mocks.api.agentExecAuthorize).toHaveBeenCalledWith("proj", "pwd", owner);
+    expect(mocks.api.agentExecAuthorize).toHaveBeenCalledWith("proj", "pwd", owner, null);
     expect(mocks.api.agentExec).toHaveBeenCalledWith("proj", "pwd", owner, "approval-token");
   });
 

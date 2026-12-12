@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
-import { FileDiff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DiffPreview } from "@/components/ai/turns/DiffPreview";
+import { FileChangeRow } from "@/components/ui/file-change-row";
 import { useDisplayPath } from "@/lib/display-path";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,31 @@ export interface ProposedChange {
   truncated?: boolean;
 }
 
+const SHORT_PATH = 20;
+const FITS_APPROVAL = "max-h-[calc(min(24rem,40vh)_-_1rem)] min-h-24";
+
+function alreadyNames(text: string | undefined, path: string): boolean {
+  return text !== undefined && path.length <= SHORT_PATH && (text === path || text.endsWith(` ${path}`));
+}
+
+function ChangePreview({
+  change,
+  shown,
+  editorClassName,
+}: Readonly<{ change: ProposedChange; shown: string; editorClassName?: string }>) {
+  const { t } = useTranslation(["common", "ai"]);
+  return (
+    <DiffPreview
+      path={change.path}
+      oldText={change.oldText ?? ""}
+      newText={change.newText ?? ""}
+      label={t(($) => $.ai.acp.permission.diff.label, { path: shown })}
+      loadingLabel={t(($) => $.ai.acp.permission.diff.loading)}
+      editorClassName={editorClassName}
+    />
+  );
+}
+
 function ChangeRow({
   change,
   open,
@@ -20,7 +45,6 @@ function ChangeRow({
   const { t } = useTranslation(["common", "ai"]);
   const displayPath = useDisplayPath();
   const shown = displayPath(change.path);
-  const pathId = useId();
   const panelId = useId();
   if (change.truncated) {
     return (
@@ -30,32 +54,11 @@ function ChangeRow({
     );
   }
   return (
-    <li className="py-0.5">
-      <div className="flex min-w-0 items-center gap-2">
-        <FileDiff aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        <span id={pathId} className="min-w-0 flex-1 truncate font-mono text-[0.6875rem] text-foreground">
-          {shown}
-        </span>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-describedby={pathId}
-          onClick={onToggle}
-          className="shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-        >
-          {open ? t(($) => $.ai.acp.permission.diff.hideChange) : t(($) => $.ai.acp.permission.diff.showChange)}
-        </button>
-      </div>
+    <li>
+      <FileChangeRow path={shown} onOpen={onToggle} expanded={open} controls={panelId} className="rounded-md" />
       {open ? (
-        <div id={panelId} className="mt-1.5">
-          <DiffPreview
-            path={change.path}
-            oldText={change.oldText ?? ""}
-            newText={change.newText ?? ""}
-            label={t(($) => $.ai.acp.permission.diff.label, { path: shown })}
-            loadingLabel={t(($) => $.ai.acp.permission.diff.loading)}
-          />
+        <div id={panelId} className="mt-1 mb-1.5">
+          <ChangePreview change={change} shown={shown} />
         </div>
       ) : null}
     </li>
@@ -67,13 +70,17 @@ export function ChangeList({
   paths = [],
   className,
   testId,
+  initialOpen = null,
+  namedBy,
 }: Readonly<{
   changes: readonly ProposedChange[];
   paths?: readonly string[];
   className?: string;
   testId?: string;
+  initialOpen?: number | null;
+  namedBy?: string;
 }>) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(initialOpen);
   const displayPath = useDisplayPath();
   const shown = new Set(changes.map((change) => change.path));
   const seen = new Map<string, number>();
@@ -84,6 +91,14 @@ export function ChangeList({
   });
   const others = [...new Set(paths)].filter((path) => !shown.has(path));
   if (changes.length === 0 && others.length === 0) return null;
+  const only = changes.length === 1 && others.length === 0 && !changes[0].truncated ? changes[0] : null;
+  if (only && alreadyNames(namedBy, displayPath(only.path))) {
+    return (
+      <div data-testid={testId} className={className}>
+        <ChangePreview change={only} shown={displayPath(only.path)} editorClassName={FITS_APPROVAL} />
+      </div>
+    );
+  }
   return (
     <ul data-testid={testId} className={cn("space-y-0.5", className)}>
       {changes.map((change, index) => (
@@ -95,11 +110,8 @@ export function ChangeList({
         />
       ))}
       {others.map((path) => (
-        <li key={path} className="flex min-w-0 items-center gap-2 py-0.5">
-          <FileDiff aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate font-mono text-[0.6875rem] text-foreground">
-            {displayPath(path)}
-          </span>
+        <li key={path}>
+          <FileChangeRow path={displayPath(path)} />
         </li>
       ))}
     </ul>

@@ -168,9 +168,17 @@ export function builtinComposerId(projectId: string | null, chatId: string | nul
   return chatId ? `${base}:${chatId}` : base;
 }
 
-export function composerHistoryKey(composerId: string): string {
+const TAB_SLOT = "#tab-";
+
+function composerFamily(composerId: string): string {
   const colon = composerId.indexOf(":");
   return colon === -1 ? composerId : composerId.slice(0, colon);
+}
+
+export function composerHistoryKey(composerId: string): string {
+  const family = composerFamily(composerId);
+  const tab = family.indexOf(TAB_SLOT);
+  return tab === -1 ? family : family.slice(0, tab);
 }
 
 export function draftText(composerId: string): string {
@@ -189,7 +197,7 @@ export function composerHolding(composerId: string, attachmentId: string): strin
   const drafts = useComposerDrafts.getState().drafts;
   const holds = (id: string) => drafts[id]?.attachments.some((item) => item.id === attachmentId) ?? false;
   if (holds(composerId)) return composerId;
-  const prefix = `${composerHistoryKey(composerId)}:`;
+  const prefix = `${composerFamily(composerId)}:`;
   for (const id of Object.keys(drafts)) {
     if (id.startsWith(prefix) && holds(id)) return id;
   }

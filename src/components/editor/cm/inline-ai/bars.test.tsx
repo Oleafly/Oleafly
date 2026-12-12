@@ -10,7 +10,7 @@ vi.mock("@/components/ai/ModelSelector", () => ({
   ModelSelector: ({ modelId }: { modelId: string }) => <div data-testid="model">{modelId}</div>,
 }));
 
-import { DiffActionBar, DiffErrorBar } from "./DiffActionBar";
+import { DiffActionBar, DiffErrorBar, DiffNoticeBar } from "./DiffActionBar";
 import { PromptPopover } from "./PromptPopover";
 
 const inlineAi = en.inlineAi;
@@ -20,7 +20,7 @@ describe("DiffActionBar", () => {
     vi.clearAllMocks();
   });
 
-  it("names accept, reject and retry and reports each choice", () => {
+  it("names accept, reject and retry in text and reports each choice", () => {
     const onAccept = vi.fn();
     const onReject = vi.fn();
     const onRetry = vi.fn();
@@ -28,20 +28,25 @@ describe("DiffActionBar", () => {
       <DiffActionBar onAccept={onAccept} onReject={onReject} onRetry={onRetry} />,
     );
 
-    expect(screen.getByLabelText(inlineAi.accept)).toHaveAttribute("aria-keyshortcuts", "Enter");
-    expect(screen.getByLabelText(inlineAi.reject)).toHaveAttribute("aria-keyshortcuts", "Escape");
-    expect(screen.queryByLabelText(inlineAi.openInAgent)).not.toBeInTheDocument();
+    const accept = screen.getByRole("button", { name: inlineAi.accept });
+    expect(accept).toHaveTextContent(inlineAi.accept);
+    expect(accept).toHaveAttribute("aria-keyshortcuts", "Enter");
+    expect(screen.getByRole("button", { name: inlineAi.reject })).toHaveAttribute("aria-keyshortcuts", "Escape");
+    expect(screen.getByRole("button", { name: inlineAi.retry })).toHaveTextContent(inlineAi.retry);
+    expect(screen.queryByRole("button", { name: inlineAi.openInChat })).not.toBeInTheDocument();
+    const bar = screen.getByRole("group", { name: inlineAi.resultLabel });
+    expect(bar.className).not.toMatch(/\b(ring|outline)-/);
 
-    fireEvent.click(screen.getByLabelText(inlineAi.accept));
-    fireEvent.click(screen.getByLabelText(inlineAi.reject));
-    fireEvent.click(screen.getByLabelText(inlineAi.retry));
+    fireEvent.click(accept);
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.reject }));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.retry }));
 
     expect(onAccept).toHaveBeenCalledOnce();
     expect(onReject).toHaveBeenCalledOnce();
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it("offers the agent handoff when the caller supports it", () => {
+  it("offers the agent handoff as a labelled button when the caller supports it", () => {
     const onOpenInAgent = vi.fn();
     render(
       <DiffActionBar
@@ -52,9 +57,23 @@ describe("DiffActionBar", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText(inlineAi.openInAgent));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.openInChat }));
 
     expect(onOpenInAgent).toHaveBeenCalledOnce();
+  });
+});
+
+describe("DiffNoticeBar", () => {
+  it("says what happened and offers a retry and a dismissal", () => {
+    const onRetry = vi.fn();
+    const onDismiss = vi.fn();
+    render(<DiffNoticeBar message={inlineAi.noChange} onRetry={onRetry} onDismiss={onDismiss} />);
+    expect(screen.getByText(inlineAi.noChange)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: inlineAi.accept })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.retry }));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.dismiss }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });
 

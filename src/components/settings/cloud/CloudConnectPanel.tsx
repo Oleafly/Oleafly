@@ -50,7 +50,7 @@ export function CloudConnectPanel() {
   };
 
   return (
-    <div data-testid="cloud-connect-panel" className="space-y-3 rounded-lg border bg-background p-4">
+    <div data-testid="cloud-connect-panel" className="space-y-3 rounded-lg border bg-card p-4">
       <div>
         <p className="text-sm font-semibold text-foreground">{t(($) => $.cloud.finishInBrowser)}</p>
         <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">

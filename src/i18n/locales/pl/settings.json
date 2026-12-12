@@ -64,7 +64,6 @@
       "sectionLabel": "Agenci ACP",
       "signInCommandLabel": "Polecenie logowania",
       "versionLabel": "Wersja",
-      "updateBridge": "Zaktualizuj mostek",
       "program": {
         "label": "Program",
         "bridgeLabel": "Program {{cli}}",
@@ -192,6 +191,54 @@
           "command": "Użyj hermes albo pełnej ścieżki do niego zaczynającej się od /.",
           "profile": "Używaj małych liter, cyfr, łączników i podkreśleń."
         }
+      },
+      "picker": {
+        "title": "Na liście wyboru modelu",
+        "description": "Ukryci agenci zachowują swoje rozmowy i ustawienia. Znikają tylko z listy wyboru modelu.",
+        "installed_one": "Zainstalowano: {{count}}",
+        "installed_few": "Zainstalowano: {{count}}",
+        "installed_many": "Zainstalowano: {{count}}",
+        "installed_other": "Zainstalowano: {{count}}",
+        "show": "Pokazuj na liście wyboru modelu",
+        "reorder": "Przenieś agenta {{agent}}"
+      },
+      "performance": {
+        "title": "Wydajność",
+        "lowerPriority": {
+          "label": "Dbaj o płynne działanie Oleafly",
+          "description": "Programy agentów i uruchamiane przez nie polecenia dostają nieco niższy priorytet CPU, więc pisanie i kompilacja pozostają płynne, gdy agent pracuje. Dotyczy agentów uruchomionych po zmianie."
+        }
+      },
+      "updates": {
+        "title": "Aktualizacje",
+        "automatic": {
+          "label": "Automatycznie sprawdzaj aktualizacje agentów",
+          "description": "Szuka nowszych wersji Claude Code, Codex i innych narzędzi wiersza poleceń, gdy otwierasz tę stronę, i co godzinę, dopóki pozostaje otwarta."
+        },
+        "status": {
+          "available_one": "Dostępna {{count}} aktualizacja",
+          "available_few": "Dostępne {{count}} aktualizacje",
+          "available_many": "Dostępnych {{count}} aktualizacji",
+          "available_other": "Dostępne {{count}} aktualizacji",
+          "upToDate": "Wszyscy agenci są aktualni",
+          "notChecked": "Jeszcze nie sprawdzono",
+          "checking": "Sprawdzanie aktualizacji"
+        },
+        "checkNow": "Sprawdź teraz",
+        "checkedJustNow": "Sprawdzono przed chwilą",
+        "checked": "Sprawdzono {{time}}",
+        "outdated": "{{agent}} {{installed}}, najnowsza {{latest}}",
+        "bridgeOutdated": "Mostek {{agent}} {{installed}}, najnowsza {{latest}}",
+        "update": "Zaktualizuj",
+        "updating": "Aktualizowanie",
+        "copyCommand": "Kopiuj polecenie",
+        "waiting": "Czekanie na zakończenie aktualizacji innego agenta.",
+        "updated": "Zaktualizowano agenta {{agent}} do wersji {{version}}.",
+        "unchanged": "Aktualizacja zakończona, ale {{agent}} nadal zgłasza wersję {{version}}."
+      },
+      "mcpServers": {
+        "label": "Wczytuj moje serwery MCP dla Claude Code",
+        "description": "Włączone: Claude Code uruchamia też serwery MCP i konektory, które dla niego skonfigurowałeś, a nowa rozmowa czeka, aż się połączą, często kilka sekund. Wyłączone: rozmowy zaczynają się szybciej i używają tylko narzędzi Oleafly. Dotyczy nowych i ponownie uruchomionych rozmów."
       }
     },
     "approvals": {
@@ -364,7 +411,21 @@
       "title": "Modele",
       "unreachable": "Nie udało się połączyć z dostawcą.",
       "unreadableList": "Dostawca zwrócił modele, których Oleafly nie mógł odczytać.",
-      "updated": "Zaktualizowano {{time}}"
+      "updated": "Zaktualizowano {{time}}",
+      "favorites": {
+        "title": "Ulubione, których nie możesz używać na tym komputerze",
+        "description": "Ich dostawca lub agent nie jest tu skonfigurowany, więc lista wyboru modelu je ukrywa. Jeśli synchronizujesz ustawienia, usunięcie modelu stąd usunie go również z Twoich pozostałych komputerów.",
+        "removeAriaLabel": "Usuń {{model}} z ulubionych",
+        "addAriaLabel": "Dodaj {{model}} do ulubionych",
+        "removeOrphanAriaLabel": "Usuń model {{model}} ({{provider}}) z ulubionych"
+      },
+      "enabledAndFavoriteCount_one": "włączono {{enabled}} z {{total}}, {{count}} ulubiony",
+      "enabledAndFavoriteCount_few": "włączono {{enabled}} z {{total}}, {{count}} ulubione",
+      "enabledAndFavoriteCount_many": "włączono {{enabled}} z {{total}}, {{count}} ulubionych",
+      "enabledAndFavoriteCount_other": "włączono {{enabled}} z {{total}}, {{count}} ulubionego",
+      "filterLabel": "Filtruj modele",
+      "noMatch": "Żaden model nie pasuje do tego filtra.",
+      "showInPickers": "Pokazuj {{model}} na listach wyboru modelu"
     },
     "personas": {
       "addStarter": "Dodaj personę",
@@ -506,7 +567,8 @@
         "mcp": "MCP",
         "personas": "Persony",
         "providers": "Dostawcy i klucze",
-        "skills": "Umiejętności"
+        "skills": "Umiejętności",
+        "dictation": "Dyktowanie"
       }
     },
     "skills": {
@@ -679,6 +741,39 @@
         "saved": "Zapisano klucze Mathpix.",
         "removed": "Usunięto klucze Mathpix.",
         "privacy": "Oleafly prosi Mathpix, aby nie przechowywał Twoich obrazów, i po odczytaniu wyniku usuwa każdy plik PDF z Mathpix."
+      }
+    },
+    "dictation": {
+      "description": "Mów do pola wiadomości asystenta. Mowa jest rozpoznawana na tym komputerze i nigdy go nie opuszcza. Dyktowanie najlepiej sprawdza się przy zwykłym tekście. Dyktowane równania i polecenia LaTeX wychodzą słabo.",
+      "unsupported": "Dyktowanie wymaga systemu macOS 13.3 lub nowszego.",
+      "unsupportedProcessor": "Dyktowanie wymaga procesora z AVX2, a procesor tego komputera go nie ma.",
+      "model": {
+        "label": "Model dyktowania",
+        "description": "Pobierany raz z Hugging Face i przechowywany na tym komputerze. Większe modele są dokładniejsze, ale wolniejsze.",
+        "fast": "Szybki (base, {{size}})",
+        "accurate": "Dokładny (small, {{size}})",
+        "best": "Najlepszy (large-v3-turbo, {{size}})",
+        "ready": "Pobrany",
+        "downloading": "Pobieranie {{progress}}",
+        "download": "Pobierz",
+        "downloadFailed": "Pobieranie nie powiodło się: {{message}}"
+      },
+      "language": {
+        "label": "Język",
+        "description": "Whisper sam wykrywa język. Wybranie języka zwiększa dokładność rozpoznawania.",
+        "auto": "Wykrywaj automatycznie",
+        "search": "Szukaj języków"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Mikrofon, z którego nagrywane jest dyktowanie.",
+        "default": "Domyślny systemowy"
+      },
+      "enter": {
+        "label": "Enter podczas dyktowania",
+        "description": "Co robi Enter podczas dyktowania. Escape anuluje dyktowanie.",
+        "insert": "Zatrzymaj i wstaw",
+        "send": "Zatrzymaj, wstaw i wyślij"
       }
     }
   },
@@ -2703,6 +2798,30 @@
       "notesForward": {
         "description": "Przejdź znowu dalej po cofnięciu się.",
         "label": "Notatki: dalej"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Otwórz kolejny terminal obok tego, w którym piszesz.",
+        "label": "Podziel terminal: obok siebie"
+      },
+      "splitTerminalStacked": {
+        "description": "Otwórz kolejny terminal pod tym, w którym piszesz.",
+        "label": "Podziel terminal: jeden nad drugim"
+      },
+      "toggleDiffPanel": {
+        "label": "Przełącz porównanie",
+        "description": "Pokaż zmiany z bieżącego czatu na karcie Porównanie albo zamknij tę kartę, gdy jest widoczna."
+      },
+      "assistantModelPicker": {
+        "label": "Otwórz listę wyboru modelu",
+        "description": "Otwórz listę wyboru modelu, gdy pole wiadomości asystenta ma fokus."
+      },
+      "assistantEffort": {
+        "label": "Zmień wysiłek rozumowania",
+        "description": "Przejdź do następnego poziomu wysiłku rozumowania, gdy pole wiadomości asystenta ma fokus."
+      },
+      "startDictation": {
+        "label": "Rozpocznij dyktowanie",
+        "description": "Rozpocznij dyktowanie do pola wiadomości asystenta. Klawisz nie jest przypisany, dopóki go nie wybierzesz."
       }
     },
     "application": {
@@ -2713,7 +2832,8 @@
       "recording": "Nagrywanie",
       "resetAriaLabel": "Zresetuj {{action}}",
       "recorded": "{{action}}: nowy skrót {{shortcut}}",
-      "resetDone": "{{action}}: przywrócono domyślny skrót {{shortcut}}"
+      "resetDone": "{{action}}: przywrócono domyślny skrót {{shortcut}}",
+      "unbound": "Nie ustawiono"
     },
     "builtIn": {
       "labels": {
@@ -2879,6 +2999,15 @@
         "descriptionMac": "Oleafly uruchamia się w tle po zalogowaniu. Po zamknięciu okna zostaje na pasku menu, więc skrót zawsze działa. Zamkniesz go ikoną na pasku menu.",
         "description": "Oleafly uruchamia się w tle po zalogowaniu. Po zamknięciu okna zostaje w zasobniku systemowym, więc skrót zawsze działa. Zamkniesz go ikoną w zasobniku."
       }
+    },
+    "terminalKeys": {
+      "clear": "Wyczyść terminal",
+      "menu": "Otwórz menu terminala",
+      "copy": "Kopiuj z terminala",
+      "paste": "Wklej do terminala",
+      "undo": "Cofnij w terminalu",
+      "move": "Przesuń kursor w terminalu",
+      "delete": "Usuń tekst w terminalu"
     }
   },
   "systemIntegration": {
@@ -3010,6 +3139,7 @@
     "levels": {
       "label": "Poziom",
       "all": "Wszystkie",
+      "info": "Informacje",
       "warning": "Ostrzeżenia",
       "error": "Błędy"
     },
@@ -3021,12 +3151,25 @@
     "actions": {
       "export": "Eksportuj",
       "openFolder": "Otwórz folder dzienników",
-      "clear": "Wyczyść"
+      "clear": {
+        "all": "Wyczyść wszystkie dzienniki",
+        "info": "Wyczyść informacje",
+        "warning": "Wyczyść ostrzeżenia",
+        "error": "Wyczyść błędy"
+      }
     },
     "groups": {
       "today": "Dzisiaj",
       "yesterday": "Wczoraj"
     },
+    "count_one": "{{count}} wpis",
+    "count_few": "{{count}} wpisy",
+    "count_many": "{{count}} wpisów",
+    "count_other": "{{count}} wpisu",
+    "filteredCount_one": "{{shown}} z {{count}} wpisu",
+    "filteredCount_few": "{{shown}} z {{count}} wpisów",
+    "filteredCount_many": "{{shown}} z {{count}} wpisów",
+    "filteredCount_other": "{{shown}} z {{count}} wpisu",
     "newestFirst": "Najnowsze na górze",
     "privateDetails": "Prywatne, pomijane przy eksporcie",
     "copyEntry": "Skopiuj wpis",
@@ -3046,12 +3189,20 @@
       "showAll": "Pokaż wszystkie poziomy"
     },
     "clear": {
-      "title": "Wyczyścić wszystkie dzienniki?",
-      "confirm": "Wyczyść dzienniki",
+      "title": {
+        "all": "Wyczyścić wszystkie dzienniki?",
+        "info": "Wyczyścić informacje?",
+        "warning": "Wyczyścić ostrzeżenia?",
+        "error": "Wyczyścić błędy?"
+      },
+      "description_one": "Spowoduje to usunięcie {{count}} wpisu i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
       "description_few": "Spowoduje to usunięcie {{count}} wpisów i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
       "description_many": "Spowoduje to usunięcie {{count}} wpisów i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
-      "description_one": "Spowoduje to usunięcie {{count}} wpisu i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
-      "description_other": "Spowoduje to usunięcie wszystkich {{count}} wpisu i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano."
+      "description_other": "Spowoduje to usunięcie wszystkich {{count}} wpisu i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
+      "levelDescription_one": "Spowoduje to usunięcie {{count}} wpisu na tym poziomie. Wszystko inne zostaje.",
+      "levelDescription_few": "Spowoduje to usunięcie {{count}} wpisów na tym poziomie. Wszystko inne zostaje.",
+      "levelDescription_many": "Spowoduje to usunięcie {{count}} wpisów na tym poziomie. Wszystko inne zostaje.",
+      "levelDescription_other": "Spowoduje to usunięcie wszystkich {{count}} wpisu na tym poziomie. Wszystko inne zostaje."
     },
     "toast": {
       "exported": "Zapisano dzienniki w pliku {{name}}.",
@@ -3061,15 +3212,7 @@
     },
     "dialog": {
       "filterName": "Archiwum ZIP"
-    },
-    "count_few": "{{count}} wpisy",
-    "count_many": "{{count}} wpisów",
-    "count_one": "{{count}} wpis",
-    "count_other": "{{count}} wpisu",
-    "filteredCount_few": "{{shown}} z {{count}} wpisów",
-    "filteredCount_many": "{{shown}} z {{count}} wpisów",
-    "filteredCount_one": "{{shown}} z {{count}} wpisu",
-    "filteredCount_other": "{{shown}} z {{count}} wpisu"
+    }
   },
   "snippets": {
     "switches": {
@@ -3097,7 +3240,7 @@
       "mine": "Twoje",
       "packs": "Pakiety",
       "builtIn": "Wbudowane",
-      "add": "Dodaj pakiety lub importuj…",
+      "add": "Dodaj pakiety lub importuj",
       "useCollection": "Używaj kolekcji {{name}}",
       "search": "Szukaj według nazwy, wyzwalacza lub tekstu",
       "language": "Język",

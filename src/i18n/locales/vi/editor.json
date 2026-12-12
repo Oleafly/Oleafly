@@ -274,7 +274,10 @@
     "noteAsMarkdown": "Bạn đang sửa ghi chú này dưới dạng Markdown.",
     "openInNotes": "Mở trong Ghi chú",
     "moveIntoProject": "Chuyển vào dự án",
-    "copyToMyNotes": "Sao chép vào ghi chú của tôi"
+    "copyToMyNotes": "Sao chép vào ghi chú của tôi",
+    "splitRight": "Chia sang phải",
+    "splitDown": "Chia xuống dưới",
+    "resizeGroups": "Đổi kích thước các nhóm trình soạn thảo"
   },
   "projectInfo": {
     "trigger": "Thông tin dự án",
@@ -458,7 +461,9 @@
     "fontPackSealed": "{{family}} nằm trong bộ phông miễn phí {{pack}}, nhưng bộ phông không áp dụng ở đây vì dự án này chỉ dùng phông chữ của dự án. Hãy thêm tệp phông vào thư mục fonts của dự án.",
     "fontPackAction": "Tải xuống và biên dịch",
     "fontPackDownloading": "Đang tải xuống…",
-    "fontPackFailed": "Không thể tải bộ phông. Hãy kiểm tra kết nối và thử lại."
+    "fontPackFailed": "Không thể tải bộ phông. Hãy kiểm tra kết nối và thử lại.",
+    "compiledIn": "Đã biên dịch trong {{seconds}} giây, không có cảnh báo hay lỗi.",
+    "compiledClean": "Đã biên dịch, không có cảnh báo hay lỗi."
   },
   "diff": {
     "reloadFailed": "Không thể tải lại diff. Hãy đóng tab này và mở lại.",
@@ -468,13 +473,18 @@
     "workingHeading": "Làm việc ↔ Chỉ mục",
     "previousChange": "Thay đổi trước",
     "nextChange": "Thay đổi tiếp",
+    "previous": "Trước",
     "splitView": "Xem chia đôi",
     "unifiedView": "Xem hợp nhất",
     "loading": "Đang tải diff…",
     "previewTooLarge": "Tệp quá lớn để xem trước diff.",
     "diskHeading": "Trên đĩa ↔ Sửa của bạn",
     "sharedReadOnly": "Diff này chỉ đọc trong dự án chia sẻ. Hãy sửa tệp trong trình soạn thảo.",
-    "viewerReadOnly": "Bạn xem được dự án chia sẻ này nhưng không sửa được."
+    "viewerReadOnly": "Bạn xem được dự án chia sẻ này nhưng không sửa được.",
+    "unchangedLines": "{{lines}} dòng không đổi",
+    "showUnchanged": "Hiện các dòng không đổi",
+    "hideUnchanged": "Ẩn các dòng không đổi",
+    "layout": "Bố cục diff"
   },
   "hotkeys": {
     "title": "Phím tắt",
@@ -495,7 +505,8 @@
       "view": "Xem",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Trợ lý"
     }
   },
   "citations": {
@@ -517,6 +528,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Mô tả thay đổi… (Shift+Enter để xuống dòng)",
+    "promptPlaceholderShort": "Mô tả thay đổi…",
     "close": "Đóng",
     "thinking": "Đang suy nghĩ…",
     "stop": "Dừng",
@@ -525,6 +537,9 @@
     "reject": "Từ chối",
     "retry": "Thử lại",
     "openInAgent": "Tiếp tục trong trợ lý AI với đầy đủ công cụ dự án",
+    "openInChat": "Mở trong trò chuyện",
+    "resultLabel": "Chỉnh sửa đề xuất",
+    "noChange": "Không có thay đổi. AI trả về đúng văn bản cũ.",
     "generateFailed": "Không thể tạo bản sửa. {{message}}",
     "dismiss": "Bỏ qua",
     "withdrawn": "Người khác đã sửa văn bản này, nên không áp dụng được gợi ý.",
@@ -1271,6 +1286,10 @@
         "loadFailed": "Không thể tải ảnh này.",
         "edit": "Sửa hình"
       },
+      "picture": {
+        "drawing": "Đang vẽ ảnh",
+        "failed": "Không thể vẽ ảnh này. {{error}}"
+      },
       "preamble": {
         "show": "Hiện phần mở đầu tài liệu",
         "hide": "Ẩn phần mở đầu tài liệu"
@@ -1439,7 +1458,6 @@
     "compileFailed": "Typst không biên dịch được tài liệu. Hãy sửa các lỗi này để liệt kê hình, bảng và phương trình.",
     "noProject": "Hãy mở dự án Typst trước.",
     "tabs": {
-      "overview": "Tổng quan",
       "headings": "Tiêu đề",
       "figures": "Hình",
       "tables": "Bảng",
@@ -1456,15 +1474,6 @@
       "abstract": "Tóm tắt",
       "date": "Ngày",
       "missing": "Chưa đặt"
-    },
-    "empty": {
-      "headings": "Tài liệu đã biên dịch không có tiêu đề.",
-      "figures": "Tài liệu đã biên dịch không có hình.",
-      "tables": "Tài liệu đã biên dịch không có bảng.",
-      "equations": "Tài liệu đã biên dịch không có phương trình hiển thị.",
-      "labels": "Tài liệu không có nhãn.",
-      "citations": "Tài liệu đã biên dịch không có trích dẫn.",
-      "todos": "Không có ghi chú TODO hoặc FIXME."
     },
     "labelKinds": {
       "heading": "Tiêu đề",
@@ -1491,14 +1500,7 @@
     "numbersCurrent": "Số và trang lấy từ lần biên dịch cuối.",
     "numbersStale": "Mã nguồn đã thay đổi sau lần biên dịch cuối. Hãy biên dịch lại để xem số và trang.",
     "numbersMissing": "Hãy biên dịch tài liệu để xem số và trang.",
-    "sourceOrder": "Liệt kê theo thứ tự mã nguồn.",
-    "empty": {
-      "headings": "Tài liệu không có tiêu đề.",
-      "figures": "Tài liệu không có hình.",
-      "tables": "Tài liệu không có bảng.",
-      "equations": "Tài liệu không có phương trình hiển thị.",
-      "citations": "Tài liệu không có trích dẫn."
-    }
+    "sourceOrder": "Liệt kê theo thứ tự mã nguồn."
   },
   "typstSettings": {
     "title": "Cài đặt tài liệu",
@@ -1684,7 +1686,6 @@
     "installAria": "Cài {{name}} bằng tlmgr",
     "insert": "Thêm vào phần mở đầu",
     "insertAria": "Thêm {{name}} vào phần mở đầu của {{file}}",
-    "copy": "Sao chép dòng",
     "copyAria": "Sao chép dòng nạp {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Mở {{name}} trên CTAN",

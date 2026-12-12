@@ -13,9 +13,11 @@ import {
   Wrench,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { groupSkills, type SkillGroup } from "@/lib/skill-groups";
 import { isSkillAvailable, type SkillEntry } from "@/lib/skills";
 import { SIDEWAYS_FADE, useScrollEdges } from "@/hooks/use-sideways-scroll";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { useMarquee } from "./use-marquee";
 
@@ -67,31 +69,26 @@ function tone(index: number) {
 
 const CARD_COUNT = 3;
 
-export function skillLocked(skill: SkillEntry): boolean {
+function skillLocked(skill: SkillEntry): boolean {
   return !isSkillAvailable(skill);
 }
 
-export function homeSkillGroups(skills: readonly SkillEntry[]): SkillGroup[] {
+function homeSkillGroups(skills: readonly SkillEntry[]): SkillGroup[] {
   return groupSkills(skills.filter((skill) => skill.validation.status === "valid"));
 }
 
-function AssistantHomeView({
-  heading,
-  accent,
-  subtitle,
-  skills,
-  onPickSkill,
-  onOpenSkills,
-  quickStarts,
-  quickStartTestId = "chat-suggestion",
-  showSkills = true,
-  showQuickStarts = showSkills,
-  before,
-  children,
-}: Readonly<{
+type AssistantHomeSection = "all" | "lead" | "shelf";
+
+const FRAME = "mx-auto flex w-full max-w-2xl flex-col items-center gap-5 px-1 [container-type:inline-size]";
+
+interface HomeLeadProps {
   heading?: string;
   accent?: string;
   subtitle?: ReactNode;
+  before?: ReactNode;
+}
+
+interface HomeShelfProps {
   skills: readonly SkillEntry[];
   onPickSkill: (skill: SkillEntry) => void;
   onOpenSkills?: () => void;
@@ -99,12 +96,44 @@ function AssistantHomeView({
   quickStartTestId?: string;
   showSkills?: boolean;
   showQuickStarts?: boolean;
-  before?: ReactNode;
   children?: ReactNode;
-}>) {
+}
+
+function HomeLead({ heading, accent, subtitle, before }: Readonly<HomeLeadProps>) {
   const { t } = useTranslation(["common", "ai"]);
   const resolvedHeading = heading ?? t(($) => $.ai.home.heading);
   const resolvedAccent = accent ?? t(($) => $.ai.home.headingAccent);
+  const accentIndex = resolvedAccent ? resolvedHeading.lastIndexOf(resolvedAccent) : -1;
+  const plain = accentIndex >= 0 ? resolvedHeading.slice(0, accentIndex) : resolvedHeading;
+  return (
+    <>
+      <div className="flex h-28 w-full shrink-0 items-center justify-center">{before}</div>
+      <div className="space-y-1 text-center">
+        <h2 className="text-balance text-2xl font-semibold tracking-tight text-foreground">
+          {plain}
+          {accentIndex >= 0 ? (
+            <span className="bg-gradient-to-r from-foreground/70 via-primary to-primary bg-clip-text text-transparent">
+              {resolvedAccent}
+            </span>
+          ) : null}
+        </h2>
+        {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
+      </div>
+    </>
+  );
+}
+
+function HomeShelf({
+  skills,
+  onPickSkill,
+  onOpenSkills,
+  quickStarts,
+  quickStartTestId = "chat-suggestion",
+  showSkills = true,
+  showQuickStarts = showSkills,
+  children,
+}: Readonly<HomeShelfProps>) {
+  const { t } = useTranslation(["common", "ai"]);
   const groups = useMemo(() => homeSkillGroups(skills), [skills]);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   useEffect(() => {
@@ -119,8 +148,6 @@ function AssistantHomeView({
   const active = groups.find((group) => group.key === activeKey) ?? groups[0] ?? null;
   const cards = active ? active.skills.slice(0, CARD_COUNT) : [];
   const chips = active ? active.skills.slice(CARD_COUNT) : [];
-  const accentIndex = resolvedAccent ? resolvedHeading.lastIndexOf(resolvedAccent) : -1;
-  const plain = accentIndex >= 0 ? resolvedHeading.slice(0, accentIndex) : resolvedHeading;
   const pick = (skill: SkillEntry) => {
     if (skillLocked(skill)) {
       onOpenSkills?.();
@@ -158,29 +185,14 @@ function AssistantHomeView({
   useScrollEdges(slider, shelf.length > 0);
 
   return (
-    <div
-      data-testid="assistant-home"
-      className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 px-1 py-6 [container-type:inline-size]"
-    >
-      <div className="flex h-28 w-full shrink-0 items-center justify-center">{before}</div>
-      <div className="space-y-1 text-center">
-        <h2 className="text-balance text-2xl font-semibold tracking-tight text-foreground">
-          {plain}
-          {accentIndex >= 0 ? (
-            <span className="bg-gradient-to-r from-foreground/70 via-primary to-primary bg-clip-text text-transparent">
-              {resolvedAccent}
-            </span>
-          ) : null}
-        </h2>
-        {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
-      </div>
-
+    <>
       {showSkills && groups.length > 1 ? (
         <div
           role="tablist"
           aria-label={t(($) => $.ai.home.skillCategories)}
-          className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-muted/60 p-1"
+          className="no-scrollbar relative isolate flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-muted/60 p-1"
         >
+          <SlidingHighlight className="rounded-full bg-background shadow-sm" />
           {groups.map((group) => {
             const selected = group.key === active?.key;
             return (
@@ -194,7 +206,7 @@ function AssistantHomeView({
                 className={cn(
                   "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors",
                   selected
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -220,11 +232,7 @@ function AssistantHomeView({
                 type="button"
                 data-testid={`assistant-home-card-${skill.id}`}
                 data-locked={locked ? "true" : undefined}
-                title={
-                  locked
-                    ? t(($) => $.ai.home.skillLockedTitle, { name: skill.name })
-                    : skill.description
-                }
+                data-tooltip={locked ? t(($) => $.ai.home.skillLockedTitle, { name: skill.name }) : skill.description}
                 onClick={() => pick(skill)}
                 className={cn(
                   "group relative flex min-h-[6.5rem] flex-col items-start gap-1.5 overflow-hidden rounded-xl border bg-card p-3.5 text-left shadow-sm transition-shadow hover:shadow-md",
@@ -278,7 +286,7 @@ function AssistantHomeView({
                 type="button"
                 data-testid={entry.testId}
                 data-locked={entry.locked ? "true" : undefined}
-                title={entry.title}
+                data-tooltip={entry.title && entry.title !== entry.label ? entry.title : undefined}
                 onClick={entry.onSelect}
                 className={cn(
                   "flex shrink-0 items-center gap-2 rounded-xl border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-sm transition-shadow hover:shadow-md",
@@ -297,6 +305,37 @@ function AssistantHomeView({
       ) : null}
 
       {children}
+    </>
+  );
+}
+
+function AssistantHomeView({
+  section = "all",
+  heading,
+  accent,
+  subtitle,
+  before,
+  ...shelf
+}: Readonly<HomeLeadProps & HomeShelfProps & { section?: AssistantHomeSection }>) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const tip = useDelegatedTooltips(rootRef);
+  const lead = <HomeLead heading={heading} accent={accent} subtitle={subtitle} before={before} />;
+  if (section === "lead") {
+    return (
+      <div data-testid="assistant-home" className={FRAME}>
+        {lead}
+      </div>
+    );
+  }
+  return (
+    <div
+      ref={rootRef}
+      data-testid={section === "shelf" ? "assistant-home-shelf" : "assistant-home"}
+      className={cn(FRAME, section === "all" && "py-6")}
+    >
+      {section === "all" ? lead : null}
+      <HomeShelf {...shelf} />
+      {tip}
     </div>
   );
 }

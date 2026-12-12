@@ -154,6 +154,7 @@ function VariantCard({
           className="h-8 flex-1 text-sm font-medium"
         />
         <Button
+          danger
           type="button"
           size="xs"
           variant="ghost"
@@ -192,6 +193,7 @@ function VariantCard({
                 className="h-7 flex-1 font-mono text-xs"
               />
               <Button
+                danger
                 type="button"
                 size="xs"
                 variant="ghost"

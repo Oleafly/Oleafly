@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef, type RefObject } from "react";
+import { createRef, type ReactNode, type RefObject } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComposerHandleContract } from "@/components/ai/composer/contract";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
-import { CollapsePromptButton, GlowRing, PromptDock, type PromptDockHandle } from "./AgentPrompt";
+import { CollapsePromptButton, GlowFrame, PromptDock, type PromptDockHandle } from "./AgentPrompt";
 import { useShortcutStore } from "@/store/shortcuts";
 import "./tests/setup";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
@@ -28,35 +31,46 @@ interface Overrides {
   onStop?: () => void;
   shortcutScope?: RefObject<HTMLElement | null>;
   keepMounted?: boolean;
+  logo?: ReactNode;
 }
 
 const BOX = "Box";
 
 function Panel({ dock }: Readonly<{ dock: RefObject<PromptDockHandle | null> }>) {
   return (
-    <div className="relative">
-      <div data-chat-composer>
-        <span />
-        <div data-testid="shell">
-          <textarea aria-label={BOX} />
-        </div>
+    <div data-chat-composer>
+      <div data-composer-shell data-testid="shell">
+        <textarea aria-label={BOX} />
+        <CollapsePromptButton onCollapse={() => dock.current?.collapse()} />
       </div>
-      <CollapsePromptButton onCollapse={() => dock.current?.collapse()} />
+      <div data-testid="strip" />
     </div>
   );
 }
 
-function setup(overrides: Overrides = {}) {
+function fakeHandle(): ComposerHandleContract & { focus: ReturnType<typeof vi.fn>; isEmpty: ReturnType<typeof vi.fn> } {
+  return {
+    focus: vi.fn(() => box().focus()),
+    setCaret: vi.fn(),
+    insertText: vi.fn(),
+    openFilePicker: vi.fn(),
+    isEmpty: vi.fn(() => box().value.trim() === ""),
+    shellElement: () => screen.queryByTestId("shell"),
+  };
+}
+
+function setup(overrides: Overrides = {}, handle: ComposerHandleContract | null = fakeHandle()) {
   const dock = createRef<PromptDockHandle>();
-  const focusComposer = vi.fn(() => box().focus());
+  const composer = { current: handle };
   const tree = (next: Overrides) => (
     <PromptDock
       handle={dock}
       detail="Built-in"
+      logo={next.logo}
       working={next.working ?? false}
       onStop={next.onStop}
       shortcutScope={next.shortcutScope}
-      focusComposer={focusComposer}
+      composer={composer}
       keepMounted={next.keepMounted}
     >
       <Panel dock={dock} />
@@ -65,7 +79,7 @@ function setup(overrides: Overrides = {}) {
   const view = render(tree(overrides));
   return {
     dock,
-    focusComposer,
+    composer,
     rerender: (next: Overrides) => view.rerender(tree({ ...overrides, ...next })),
     unmount: view.unmount,
   };
@@ -81,7 +95,7 @@ function root() {
 
 function parts() {
   const [morph, panel, pill] = Array.from(root().children) as HTMLElement[];
-  const shell = panel.querySelector("[data-chat-composer]")?.lastElementChild as HTMLElement;
+  const shell = screen.getByTestId("shell");
   return { morph, panel, pill, shell };
 }
 
@@ -159,26 +173,30 @@ describe("the assistant dock", () => {
     expect(screen.queryByRole("button", { name: enAi.composer.stop })).toBeNull();
   });
 
-  it("opens again from the pill and focuses the composer", async () => {
+  it("opens again from the pill and focuses the composer through its handle", async () => {
     const user = userEvent.setup();
     useNotesPrefsStore.getState().set("promptCollapsed", true);
-    const { focusComposer } = setup();
+    const handle = fakeHandle();
+    setup({}, handle);
     expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
     await user.click(pill());
     expect(root()).toHaveAttribute("data-prompt-state", "expanded");
     expect(useNotesPrefsStore.getState().promptCollapsed).toBe(false);
-    expect(focusComposer).toHaveBeenCalled();
+    expect(handle.focus).toHaveBeenCalled();
     expect(box()).toHaveFocus();
     expect(parts().pill).toHaveAttribute("inert");
   });
 
-  it("focuses a composer that mounts after the dock opens, unless the person has moved on", async () => {
+  it("focuses a composer that mounts after the dock opens through its marker, unless the person has moved on", async () => {
     useNotesPrefsStore.getState().set("promptCollapsed", true);
     const dock = createRef<PromptDockHandle>();
-    const focusComposer = () => screen.queryByLabelText<HTMLTextAreaElement>(BOX)?.focus();
     const tree = (ready: boolean) => (
-      <PromptDock handle={dock} detail="Built-in" working={false} focusComposer={focusComposer}>
-        {ready && <textarea aria-label={BOX} />}
+      <PromptDock handle={dock} detail="Built-in" working={false} composer={{ current: null }}>
+        {ready && (
+          <div data-composer-shell>
+            <textarea aria-label={BOX} />
+          </div>
+        )}
       </PromptDock>
     );
     const view = render(tree(false));
@@ -214,12 +232,13 @@ describe("the assistant dock", () => {
 
   it("opens and focuses through its handle, or only opens", () => {
     useNotesPrefsStore.getState().set("promptCollapsed", true);
-    const { dock, focusComposer } = setup();
+    const handle = fakeHandle();
+    const { dock } = setup({}, handle);
     act(() => dock.current?.expand(false));
     expect(root()).toHaveAttribute("data-prompt-state", "expanded");
-    expect(focusComposer).not.toHaveBeenCalled();
+    expect(handle.focus).not.toHaveBeenCalled();
     act(() => dock.current?.expand(true));
-    expect(focusComposer).toHaveBeenCalledOnce();
+    expect(handle.focus).toHaveBeenCalledOnce();
     act(() => dock.current?.collapse());
     expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
     act(() => dock.current?.expand(true));
@@ -227,12 +246,14 @@ describe("the assistant dock", () => {
   });
 
   it("toggles with Mod+J, collapsing only while the composer is empty", () => {
-    setup({ shortcutScope: { current: scope } });
+    const handle = fakeHandle();
+    setup({ shortcutScope: { current: scope } }, handle);
     fireEvent.change(box(), { target: { value: "Draft" } });
     const blocked = press({ key: "j", ctrlKey: true });
     expect(blocked.defaultPrevented).toBe(true);
     expect(root()).toHaveAttribute("data-prompt-state", "expanded");
     expect(box()).toHaveFocus();
+    expect(handle.isEmpty).toHaveBeenCalled();
 
     fireEvent.change(box(), { target: { value: "   " } });
     press({ key: "J", ctrlKey: true });
@@ -240,6 +261,48 @@ describe("the assistant dock", () => {
 
     press({ key: "j", ctrlKey: true });
     expect(root()).toHaveAttribute("data-prompt-state", "expanded");
+    expect(box()).toHaveFocus();
+  });
+
+  it("folds with Mod+J pressed in its own composer, which sits outside the note's scroll area", () => {
+    setup({ shortcutScope: { current: scope } });
+    expect(scope.contains(box())).toBe(false);
+    box().focus();
+    const folded = press({ key: "j", ctrlKey: true }, box());
+    expect(folded.defaultPrevented).toBe(true);
+    expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
+    press({ key: "j", ctrlKey: true });
+    expect(root()).toHaveAttribute("data-prompt-state", "expanded");
+  });
+
+  it("toggles once for one press when the note's scroll area holds the prompt", () => {
+    setup({ shortcutScope: { current: document.body } });
+    press({ key: "j", ctrlKey: true }, box());
+    expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
+  });
+
+  it("asks the composer whether it is empty rather than reading its text", () => {
+    const handle = fakeHandle();
+    handle.isEmpty.mockReturnValue(false);
+    setup({ shortcutScope: { current: scope } }, handle);
+    press({ key: "j", ctrlKey: true });
+    expect(root()).toHaveAttribute("data-prompt-state", "expanded");
+    handle.isEmpty.mockReturnValue(true);
+    fireEvent.change(box(), { target: { value: "Text the handle says is not there" } });
+    press({ key: "j", ctrlKey: true });
+    expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
+  });
+
+  it("reads the composer behind its marker when there is no handle", () => {
+    setup({ shortcutScope: { current: scope } }, null);
+    fireEvent.change(box(), { target: { value: "Draft" } });
+    press({ key: "j", ctrlKey: true });
+    expect(root()).toHaveAttribute("data-prompt-state", "expanded");
+    expect(box()).toHaveFocus();
+    fireEvent.change(box(), { target: { value: "" } });
+    press({ key: "j", ctrlKey: true });
+    expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
+    press({ key: "j", ctrlKey: true });
     expect(box()).toHaveFocus();
   });
 
@@ -347,6 +410,45 @@ describe("the assistant dock", () => {
     editor.remove();
   });
 
+  it("shows the agent's logo in the pill when there is one", () => {
+    useNotesPrefsStore.getState().set("promptCollapsed", true);
+    setup({ logo: <svg data-testid="agent-logo" /> });
+    expect(pill()).toContainElement(screen.getByTestId("agent-logo"));
+    expect(pill().querySelector(".lucide-sparkles")).toBeNull();
+  });
+
+  it("marks itself working so the glow turns on", () => {
+    const { rerender } = setup();
+    expect(root()).not.toHaveAttribute("data-working");
+    rerender({ working: true });
+    expect(root()).toHaveAttribute("data-working", "true");
+    expect(root()).not.toHaveAttribute("data-offscreen");
+  });
+
+  it("marks itself off screen while it works out of view, and drops the mark once it stops", () => {
+    let report: IntersectionObserverCallback = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+        constructor(callback: IntersectionObserverCallback) {
+          report = callback;
+        }
+      },
+    );
+    const { rerender } = setup({ working: true });
+    act(() => report([{ target: root(), isIntersecting: false } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+    expect(root()).toHaveAttribute("data-offscreen", "true");
+    act(() => report([{ target: root(), isIntersecting: true } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+    expect(root()).not.toHaveAttribute("data-offscreen");
+    act(() => report([{ target: root(), isIntersecting: false } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+    rerender({ working: false });
+    expect(root()).not.toHaveAttribute("data-offscreen");
+    vi.unstubAllGlobals();
+  });
+
   it("shows a spinner and Stop in the pill while the assistant works", async () => {
     const user = userEvent.setup();
     useNotesPrefsStore.getState().set("promptCollapsed", true);
@@ -398,6 +500,31 @@ describe("the assistant dock", () => {
     for (const animation of animations) expect(animation.cancel).toHaveBeenCalledOnce();
   });
 
+  it("measures the card behind the handle even when it is not the composer's last child", async () => {
+    withAnimations();
+    const user = userEvent.setup();
+    setup();
+    const { morph, shell } = parts();
+    rect(root(), 0, 0, 800, 200);
+    rect(shell, 40, 20, 600, 120);
+    rect(screen.getByTestId("strip"), 40, 140, 600, 30);
+    await user.click(collapseButton());
+    const motion = animations.find((animation) => animation.element === morph);
+    expect(motion?.keyframes[0]).toMatchObject({ transform: "translate(40px, 20px)", width: "600px", height: "120px" });
+  });
+
+  it("falls back to the marked card when the handle has no shell", async () => {
+    withAnimations();
+    const user = userEvent.setup();
+    setup({}, { ...fakeHandle(), shellElement: () => null });
+    const { morph, shell } = parts();
+    rect(root(), 0, 0, 800, 200);
+    rect(shell, 10, 10, 500, 90);
+    await user.click(collapseButton());
+    const motion = animations.find((animation) => animation.element === morph);
+    expect(motion?.keyframes[0]).toMatchObject({ transform: "translate(10px, 10px)", width: "500px", height: "90px" });
+  });
+
   it("grows from where the shell is when the person reverses mid-way", async () => {
     withAnimations();
     const user = userEvent.setup();
@@ -445,9 +572,24 @@ describe("the assistant dock", () => {
 });
 
 describe("the working glow", () => {
-  it("draws the ring as a hidden layer", () => {
-    render(<GlowRing />);
-    const ring = document.querySelector("[data-glow-ring]");
-    expect(ring).toHaveAttribute("aria-hidden", "true");
+  it("frames only what it wraps, with the ring as a hidden layer", () => {
+    render(
+      <GlowFrame>
+        <div data-testid="card" />
+      </GlowFrame>,
+    );
+    const frame = screen.getByTestId("card").parentElement;
+    expect(frame).toHaveClass("note-prompt-glow");
+    expect(frame?.querySelector("[data-glow-ring]")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("pauses the spin in the pill and off screen, because the spin leaves its play state to those rules", () => {
+    const css = readFileSync(resolve(__dirname, "notes.css"), "utf8").replaceAll("\r\n", "\n");
+    const spins = [...css.matchAll(/[^{}]+\{([^{}]*)\}/gu)].map((rule) => rule[1]).filter((body) => body.includes("note-glow-spin"));
+    expect(spins).toHaveLength(1);
+    expect(spins[0]).not.toMatch(/(?:^|[\s;])animation(?:-play-state)?\s*:/u);
+    expect(css).toContain(
+      '[data-prompt-state="collapsed"] .note-prompt-glow-ring::before,\n[data-prompt-state][data-offscreen] .note-prompt-glow-ring::before {\n  animation-play-state: paused;\n}',
+    );
   });
 });

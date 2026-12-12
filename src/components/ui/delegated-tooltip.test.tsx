@@ -43,7 +43,50 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+function RichList() {
+  const ref = useRef<HTMLDivElement>(null);
+  const tooltip = useDelegatedTooltips(ref, {
+    render: (target) => (target.dataset.rich ? <strong>{`Rich ${target.dataset.rich}`}</strong> : null),
+    bubbleClassName: "max-w-80",
+  });
+  return (
+    <div ref={ref}>
+      <div data-testid="scroller">
+        <button type="button" data-rich="one" {...{ [DELEGATED_TOOLTIP_ATTRIBUTE]: "Plain one" }}>
+          {TEXT.plus}
+        </button>
+        <button type="button" {...{ [DELEGATED_TOOLTIP_ATTRIBUTE]: "Plain two" }}>
+          {TEXT.cross}
+        </button>
+      </div>
+      {tooltip}
+    </div>
+  );
+}
+
 describe("useDelegatedTooltips", () => {
+  it("draws what the host renders for a control, falls back to its label, and hides when an inner list scrolls", () => {
+    render(<RichList />);
+    const [rich, plain] = screen.getAllByRole("button");
+    act(() => over(rich));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    const tip = screen.getByRole("tooltip");
+    expect(tip.querySelector("strong")?.textContent).toBe("Rich one");
+    expect(tip).toHaveClass("max-w-80");
+    expect(rich.getAttribute("aria-describedby")).toBe(tip.id);
+    act(() => over(plain));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole("tooltip").textContent).toBe("Plain two");
+    act(() => {
+      screen.getByTestId("scroller").dispatchEvent(new Event("scroll"));
+    });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("shows the hovered control's label after the hover delay and describes the control with it", () => {
     render(<List />);
     const stage = screen.getByRole("button", { name: "Stage paper/main.tex" });
@@ -55,6 +98,84 @@ describe("useDelegatedTooltips", () => {
     const tip = screen.getByRole("tooltip");
     expect(tip.textContent).toBe("Stage");
     expect(stage.getAttribute("aria-describedby")).toBe(tip.id);
+  });
+
+  it("doesn't describe a control a second time with words it already has", () => {
+    function Waiting() {
+      const ref = useRef<HTMLDivElement>(null);
+      const tooltip = useDelegatedTooltips(ref);
+      return (
+        <div ref={ref}>
+          <span id="why" hidden>
+            {"Wait for the agent"}
+          </span>
+          <button type="button" aria-describedby="why" {...{ [DELEGATED_TOOLTIP_ATTRIBUTE]: "Wait for the agent" }}>
+            {"Revert"}
+          </button>
+          {tooltip}
+        </div>
+      );
+    }
+    render(<Waiting />);
+    const revert = screen.getByRole("button", { name: "Revert" });
+    act(() => over(revert));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole("tooltip").textContent).toBe("Wait for the agent");
+    expect(revert).toHaveAttribute("aria-describedby", "why");
+    expect(revert).toHaveAccessibleDescription("Wait for the agent");
+  });
+
+  it("follows a control whose label changes or goes away while it shows, and leaves no stale description", async () => {
+    function Busy({ waiting }: Readonly<{ waiting: boolean }>) {
+      const ref = useRef<HTMLDivElement>(null);
+      const tooltip = useDelegatedTooltips(ref);
+      return (
+        <div ref={ref}>
+          {waiting && (
+            <span id="why" hidden>
+              {"Wait for the agent"}
+            </span>
+          )}
+          <button
+            type="button"
+            aria-describedby={waiting ? "why" : undefined}
+            {...{ [DELEGATED_TOOLTIP_ATTRIBUTE]: waiting ? "Wait for the agent" : undefined }}
+          >
+            {"Revert"}
+          </button>
+          {tooltip}
+        </div>
+      );
+    }
+    const { rerender } = render(<Busy waiting />);
+    const revert = screen.getByRole("button", { name: "Revert" });
+    act(() => over(revert));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.getByRole("tooltip").textContent).toBe("Wait for the agent");
+
+    await act(async () => {
+      rerender(<Busy waiting={false} />);
+    });
+
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(revert.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("removes only its own description when it hides", () => {
+    render(<List />);
+    const stage = screen.getByRole("button", { name: "Stage paper/main.tex" });
+    act(() => over(stage));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    const tip = screen.getByRole("tooltip");
+    stage.setAttribute("aria-describedby", `${tip.id} later`);
+    act(() => over(screen.getByTestId("plain")));
+    expect(stage.getAttribute("aria-describedby")).toBe("later");
   });
 
   it("moves to the next control and hides over anything without a label", () => {

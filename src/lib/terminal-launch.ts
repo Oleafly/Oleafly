@@ -2,12 +2,13 @@ import { i18n } from "@/i18n";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { openExternalTerminal } from "@/lib/terminal-ipc";
 import { requestTerminalPrompt, waitForTerminalPromptHost } from "@/lib/terminal-lifecycle";
+import { whenTerminalsReady } from "@/lib/terminal-open";
 import { hasControlCharacters, shellCommandLine, type TerminalCommand } from "@/lib/terminal-quote";
 import { toast } from "@/lib/toast";
 import { isWindows } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore, type ExternalTerminalId } from "@/store/settings";
-import { TERMINAL_LIMIT, terminalLimitMessage, useTerminalsStore } from "@/store/terminals";
+import { TERMINAL_LIMIT, type TerminalTab, terminalLimitMessage, useTerminalsStore } from "@/store/terminals";
 
 export interface TerminalLaunch {
   title: string;
@@ -38,6 +39,11 @@ export class TerminalLaunchError extends Error {
     super(failureMessage(reason));
     this.name = "TerminalLaunchError";
   }
+}
+
+export function reportLaunchFailure(error: unknown): void {
+  if (!(error instanceof TerminalLaunchError)) toast.error(describeError(error));
+  else if (error.reason !== "cancelled" && error.reason !== "tab-limit") toast.error(error.message);
 }
 
 const ENV_NAME = /^[A-Za-z_]\w{0,127}$/;
@@ -144,6 +150,8 @@ export async function openTerminalWith(launch: TerminalLaunch): Promise<{ termin
   if (terminalOpenWith !== "builtin" && (await openedExternally(terminalOpenWith, projectId, launch, command))) {
     return { terminalId: null };
   }
+  useSettingsStore.getState().setTerminalOpen(true);
+  if (!(await whenTerminalsReady(projectId))) throw new TerminalLaunchError("cancelled");
   const tab = useTerminalsStore.getState().addTerminal({
     title: launch.title,
     cwd: launch.cwd,
@@ -151,6 +159,42 @@ export async function openTerminalWith(launch: TerminalLaunch): Promise<{ termin
     launch: command,
   });
   if (!tab) refuseAtLimit();
-  useSettingsStore.getState().setTerminalOpen(true);
   return { terminalId: tab.id };
+}
+
+const SHELL_LANGUAGES = new Set(["sh", "bash", "zsh", "fish", "shell", "powershell", "pwsh"]);
+const HIDDEN_CHARACTER = /[\p{Cc}\p{Cf}]/u;
+
+export function shellBlockCommand(language: string | undefined, source: string): string | null {
+  if (!language || !SHELL_LANGUAGES.has(language)) return null;
+  if (!source.trim() || source.endsWith("\\") || HIDDEN_CHARACTER.test(source)) return null;
+  return source;
+}
+
+function focusTerminalDock(): void {
+  window.requestAnimationFrame(() =>
+    window.requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>("[data-terminal-dock] [data-pane-focus]")?.focus({ preventScroll: true }),
+    ),
+  );
+}
+
+function idle(tab: TerminalTab): boolean {
+  return tab.busy === undefined ? !tab.launch : !tab.busy;
+}
+
+export async function runInTerminal(command: string): Promise<{ terminalId: string }> {
+  const projectId = currentProjectId();
+  if (!projectId) throw new TerminalLaunchError("no-project");
+  useSettingsStore.getState().setTerminalOpen(true);
+  if (!(await whenTerminalsReady(projectId))) throw new TerminalLaunchError("cancelled");
+  const state = useTerminalsStore.getState();
+  const target =
+    state.tabs.find((tab) => tab.id === state.activeId && idle(tab)) ?? state.tabs.find(idle) ?? state.addTerminal();
+  if (!target) refuseAtLimit();
+  const terminals = useTerminalsStore.getState();
+  terminals.activateTerminal(target.id);
+  terminals.typeInTerminal(target.id, command);
+  focusTerminalDock();
+  return { terminalId: target.id };
 }

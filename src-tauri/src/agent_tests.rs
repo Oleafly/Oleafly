@@ -1,14 +1,17 @@
 use super::{
-    acquire_request_slot, agent_tool_result, allowlisted_tool_runner, approval_classifier,
-    assistant_network_message, await_tool_result, begin_request, cancel_all_requests,
-    cancel_for_update, cancel_request, drop_pending_tools, endpoint_override_allowed,
-    fetch_approval_runner, fetch_needs_approval, fetch_requested, finish_request, hosted_web_for,
-    lock_or_recover, native_agent_tool, native_dispatch_allowed, pause_for_update, project_is_note,
-    provider_config, restricted_tool_runner, resume_after_failed_update, run_registered,
-    sanitized_run_config, tool_error, tool_key, tool_pipeline, tool_reply_id, tool_risk,
-    unwrap_mcp_text, Abortable, AgentState, AppConfig, CompletionRequest, Duration, PendingTool,
-    ProviderConfig, RestrictedConfirm, RunConfig, ToolOutput, MAX_CONCURRENT_AGENT_REQUESTS,
-    MAX_EARLY_CANCELLATIONS, MAX_RETRY_BASE_MS, MAX_RUN_RETRIES, MAX_RUN_STEPS, MIN_RETRY_BASE_MS,
+    acquire_request_slot, agent_tool_result, agent_tool_started, agent_tool_waiting,
+    allowlisted_tool_runner, approval_classifier, assistant_network_message, await_tool_result,
+    begin_request, cancel_all_requests, cancel_for_update, cancel_request, cancel_run,
+    drop_pending_tools, endpoint_override_allowed, fetch_approval_runner, fetch_needs_approval,
+    fetch_requested, finish_request, hosted_web_for, lock_or_recover, native_agent_tool,
+    native_dispatch_allowed, pause_for_update, pending_command, pending_mcp_arguments,
+    project_is_note, provider_config, require_pending_command, require_pending_tool_call,
+    restricted_tool_runner, resume_after_failed_update, run_registered, sanitized_run_config,
+    tool_error, tool_key, tool_pipeline, tool_reply_id, tool_risk, unwrap_mcp_text,
+    webview_tool_runner, Abortable, AgentState, AppConfig, CompletionRequest, Duration,
+    PendingCommand, PendingTool, ProviderConfig, RestrictedConfirm, RunConfig, ToolOutput,
+    MAX_CONCURRENT_AGENT_REQUESTS, MAX_EARLY_CANCELLATIONS, MAX_RETRY_BASE_MS, MAX_RUN_RETRIES,
+    MAX_RUN_STEPS, MIN_RETRY_BASE_MS,
 };
 
 fn config_with(provider: &str, keys: &[(&str, &str)]) -> AppConfig {
@@ -222,7 +225,7 @@ fn tool_bridge_failures_are_structured_for_the_model() {
 #[tokio::test]
 async fn tool_results_have_a_deadline() {
     let (sender, receiver) = tokio::sync::oneshot::channel();
-    let error = await_tool_result(receiver, Duration::ZERO)
+    let error = await_tool_result(receiver, &oleafly_agent::ToolDeadline::new(Duration::ZERO))
         .await
         .unwrap_err();
     assert_eq!(error, "the tool execution timed out");
@@ -230,9 +233,12 @@ async fn tool_results_have_a_deadline() {
 
     let (sender, receiver) = tokio::sync::oneshot::channel();
     drop(sender);
-    let error = await_tool_result(receiver, Duration::from_secs(1))
-        .await
-        .unwrap_err();
+    let error = await_tool_result(
+        receiver,
+        &oleafly_agent::ToolDeadline::new(Duration::from_secs(1)),
+    )
+    .await
+    .unwrap_err();
     assert_eq!(error, "the tool was not executed");
 }
 
@@ -387,12 +393,7 @@ fn webview_tool_errors_reach_the_model_in_english_and_file_contents_do_not() {
         let (sender, mut receiver) = tokio::sync::oneshot::channel();
         lock_or_recover(&app.state::<AgentState>().pending_tools).insert(
             tool_key("run", call),
-            PendingTool {
-                generation: 1,
-                sender,
-                tool_name: "set_main_doc".to_string(),
-                project_id: None,
-            },
+            pending_tool(1, sender, "set_main_doc"),
         );
         agent_tool_result(
             app.state::<AgentState>(),
@@ -426,15 +427,8 @@ fn stale_request_cleanup_cannot_remove_replacement_tools() {
     let state = AgentState::default();
     let key = tool_key("same", "call");
     let (sender, _receiver) = tokio::sync::oneshot::channel();
-    lock_or_recover(&state.pending_tools).insert(
-        key.clone(),
-        PendingTool {
-            generation: 2,
-            sender,
-            tool_name: "write_file".to_string(),
-            project_id: None,
-        },
-    );
+    lock_or_recover(&state.pending_tools)
+        .insert(key.clone(), pending_tool(2, sender, "write_file"));
 
     drop_pending_tools(&state, "same", Some(1));
     assert!(lock_or_recover(&state.pending_tools).contains_key(&key));
@@ -2023,4 +2017,485 @@ async fn native_read_file_never_follows_a_pdf_link_out_of_the_project() {
         assert!(read["error"].is_string(), "{path}: {read}");
     }
     finish(root);
+}
+
+fn pending_tool(
+    generation: u64,
+    sender: tokio::sync::oneshot::Sender<ToolOutput>,
+    tool_name: &str,
+) -> PendingTool {
+    PendingTool {
+        generation,
+        sender,
+        tool_name: tool_name.to_string(),
+        project_id: None,
+        command: None,
+        mcp_arguments: None,
+        deadline: oleafly_agent::ToolDeadline::new(Duration::from_secs(60)),
+    }
+}
+
+type Events = std::sync::Arc<std::sync::Mutex<Vec<serde_json::Value>>>;
+
+fn webview_app() -> tauri::App<tauri::test::MockRuntime> {
+    use tauri::Manager as _;
+    let app = tauri::test::mock_app();
+    app.manage(AgentState::default());
+    app
+}
+
+fn webview_runner(
+    app: &tauri::App<tauri::test::MockRuntime>,
+    request_id: &str,
+    generation: u64,
+    asks_user: bool,
+) -> (oleafly_agent::ToolRunner, Events) {
+    use tauri::Manager as _;
+    let events = Events::default();
+    let received = events.clone();
+    let handle = app.handle().clone();
+    let run = request_id.to_string();
+    let channel = tauri::ipc::Channel::new(move |body| {
+        let event = body.deserialize::<serde_json::Value>().unwrap();
+        if asks_user && event["kind"] == "toolRequest" {
+            let id = event["id"].as_str().unwrap_or_default().to_string();
+            agent_tool_waiting(handle.state::<AgentState>(), run.clone(), id);
+        }
+        received.lock().unwrap().push(event);
+        Ok(())
+    });
+    let runner = webview_tool_runner(
+        app.handle().clone(),
+        request_id.to_string(),
+        generation,
+        channel,
+        None,
+    );
+    (runner, events)
+}
+
+fn run_call(
+    runner: oleafly_agent::ToolRunner,
+    name: &str,
+    timeout: Duration,
+) -> tokio::task::JoinHandle<String> {
+    let call = oleafly_agent::ToolCall {
+        id: "call_1".into(),
+        name: name.into(),
+        arguments: "{}".into(),
+        ..Default::default()
+    };
+    tokio::spawn(async move {
+        let registry = oleafly_agent::ToolRegistry::default();
+        let gate = oleafly_agent::ToolGate::new();
+        let token = oleafly_agent::CancellationToken::new();
+        let mut results = oleafly_agent::tools::run_tool_calls(
+            vec![call],
+            &registry,
+            &gate,
+            &runner,
+            timeout,
+            token,
+            |_| {},
+        )
+        .await
+        .unwrap();
+        results.remove(0).1.output
+    })
+}
+
+async fn requested_call(events: &Events) -> String {
+    let wait = async {
+        loop {
+            let id = events
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|event| event["kind"] == "toolRequest")
+                .and_then(|event| event["id"].as_str().map(str::to_owned));
+            if let Some(id) = id {
+                return id;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(10), wait)
+        .await
+        .expect("the tool request reached the webview")
+}
+
+fn withdrawals(events: &Events) -> Vec<(String, String)> {
+    events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|event| event["kind"] == "toolRequestWithdrawn")
+        .map(|event| {
+            (
+                event["id"].as_str().unwrap_or_default().to_string(),
+                event["reason"].as_str().unwrap_or_default().to_string(),
+            )
+        })
+        .collect()
+}
+
+fn is_pending(app: &tauri::App<tauri::test::MockRuntime>, request_id: &str, id: &str) -> bool {
+    use tauri::Manager as _;
+    lock_or_recover(&app.state::<AgentState>().pending_tools)
+        .contains_key(&tool_key(request_id, id))
+}
+
+#[tokio::test]
+async fn an_approval_that_waits_past_the_deadline_still_runs_once_approved() {
+    use tauri::Manager as _;
+    let app = webview_app();
+    let (runner, events) = webview_runner(&app, "run", 1, true);
+    let timeout = Duration::from_millis(100);
+    let run = run_call(runner, "write_file", timeout);
+    let id = requested_call(&events).await;
+
+    tokio::time::sleep(timeout * 3).await;
+    assert!(
+        !run.is_finished(),
+        "the approval wait ran into the deadline"
+    );
+    assert!(is_pending(&app, "run", &id));
+
+    agent_tool_started(app.state::<AgentState>(), "run".into(), id.clone());
+    agent_tool_result(
+        app.state::<AgentState>(),
+        "run".into(),
+        id,
+        ToolOutput::text("written"),
+    );
+    assert_eq!(run.await.unwrap(), "written");
+    assert!(withdrawals(&events).is_empty());
+}
+
+#[tokio::test]
+async fn an_approved_tool_gets_the_whole_deadline_from_its_start_then_is_withdrawn() {
+    use tauri::Manager as _;
+    let app = webview_app();
+    let (runner, events) = webview_runner(&app, "run", 1, true);
+    let timeout = Duration::from_millis(100);
+    let run = run_call(runner, "write_file", timeout);
+    let id = requested_call(&events).await;
+    tokio::time::sleep(timeout * 2).await;
+
+    let started = std::time::Instant::now();
+    agent_tool_started(app.state::<AgentState>(), "run".into(), id.clone());
+    let output = run.await.unwrap();
+
+    assert!(started.elapsed() >= timeout);
+    assert!(output.contains("the tool execution timed out"), "{output}");
+    assert_eq!(withdrawals(&events), [(id.clone(), "timedOut".to_string())]);
+    assert!(!is_pending(&app, "run", &id));
+    agent_tool_result(
+        app.state::<AgentState>(),
+        "run".into(),
+        id.clone(),
+        ToolOutput::text("late"),
+    );
+    assert!(!is_pending(&app, "run", &id));
+}
+
+#[tokio::test]
+async fn a_call_that_never_asks_the_user_keeps_its_deadline_from_the_request() {
+    let app = webview_app();
+    let (runner, events) = webview_runner(&app, "run", 1, false);
+    let run = run_call(runner, "write_file", Duration::from_millis(50));
+    let id = requested_call(&events).await;
+    let output = tokio::time::timeout(Duration::from_secs(10), run)
+        .await
+        .expect("an unasked write kept its deadline")
+        .unwrap();
+    assert!(output.contains("the tool execution timed out"), "{output}");
+    assert_eq!(withdrawals(&events), [(id, "timedOut".to_string())]);
+}
+
+#[tokio::test]
+async fn cancelling_a_run_withdraws_the_call_waiting_for_approval() {
+    use tauri::Manager as _;
+    let app = webview_app();
+    let request_id = "agent:withdraw:1:00000000-0000-4000-8000-000000000001";
+    let (generation, _registration) =
+        begin_request(app.state::<AgentState>().inner(), request_id).unwrap();
+    let (runner, events) = webview_runner(&app, request_id, generation, true);
+    let run = run_call(runner, "run_command", Duration::from_secs(60));
+    let id = requested_call(&events).await;
+
+    cancel_run(app.state::<AgentState>().inner(), request_id);
+    let output = run.await.unwrap();
+
+    assert!(output.contains("the tool was not executed"), "{output}");
+    assert_eq!(
+        withdrawals(&events),
+        [(id.clone(), "cancelled".to_string())]
+    );
+    assert!(!is_pending(&app, request_id, &id));
+}
+
+#[test]
+fn a_pending_command_keeps_the_command_and_the_sub_agent_that_asked() {
+    let call = |name: &str, arguments: &str| oleafly_agent::ToolCall {
+        id: "call_1".into(),
+        name: name.into(),
+        arguments: arguments.into(),
+        ..Default::default()
+    };
+    let asked = pending_command(&call(
+        "run_command",
+        r#"{"command":"  make all ","__execOwner":"external:x"}"#,
+    ))
+    .expect("a run_command call is a pending command");
+    assert_eq!(asked.command, "make all");
+    assert_eq!(asked.owner.as_deref(), Some("external:x"));
+    let own = pending_command(&call("run_command", r#"{"command":"ls"}"#)).unwrap();
+    assert_eq!(own.owner, None);
+    assert!(pending_command(&call("write_file", r#"{"command":"ls"}"#)).is_none());
+    assert!(pending_command(&call("run_command", r#"{"command":7}"#)).is_none());
+}
+
+fn pending_run_command(generation: u64, command: &str, owner: Option<&str>) -> PendingTool {
+    let (sender, _receiver) = tokio::sync::oneshot::channel();
+    let mut tool = pending_tool(generation, sender, "run_command");
+    tool.command = Some(PendingCommand {
+        command: command.to_string(),
+        owner: owner.map(str::to_owned),
+    });
+    tool
+}
+
+#[test]
+fn a_command_approval_must_match_a_call_that_is_still_pending() {
+    let state = AgentState::default();
+    let run = "agent:exec:1:00000000-0000-4000-8000-000000000002";
+    let generation = super::register_active_request_for_test(&state, run);
+    let owner = "external:00000000-0000-4000-8000-0000000000aa";
+    let call = "tool-1-0-call_run";
+    {
+        let mut pending = lock_or_recover(&state.pending_tools);
+        pending.insert(
+            tool_key(run, call),
+            pending_run_command(generation, "make", None),
+        );
+        let (sender, _receiver) = tokio::sync::oneshot::channel();
+        pending.insert(
+            tool_key(run, "tool-1-1-call_write"),
+            pending_tool(generation, sender, "write_file"),
+        );
+        pending.insert(
+            tool_key(run, "tool-1-2-call_sub"),
+            pending_run_command(generation, "ls", Some(owner)),
+        );
+    }
+    let withdrawn = Err("the command was not run because its request was withdrawn".to_string());
+
+    assert_eq!(
+        require_pending_command(&state, run, Some(call), "make"),
+        Ok(())
+    );
+    assert_eq!(
+        require_pending_command(&state, run, Some(call), "rm -rf ."),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_command(&state, run, Some("tool-1-1-call_write"), "make"),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_command(&state, owner, Some("tool-1-2-call_sub"), "ls"),
+        Ok(())
+    );
+    assert_eq!(
+        require_pending_command(
+            &state,
+            "external:00000000-0000-4000-8000-0000000000bb",
+            Some("tool-1-2-call_sub"),
+            "ls"
+        ),
+        withdrawn
+    );
+
+    assert_eq!(require_pending_command(&state, run, None, " make "), Ok(()));
+    assert_eq!(require_pending_command(&state, run, None, "ls"), withdrawn);
+    assert_eq!(
+        require_pending_command(&state, owner, None, "anything"),
+        Ok(())
+    );
+
+    drop_pending_tools(&state, run, Some(generation));
+    assert_eq!(
+        require_pending_command(&state, run, Some(call), "make"),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_command(&state, run, None, "make"),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_command(&state, owner, Some("tool-1-2-call_sub"), "ls"),
+        withdrawn
+    );
+}
+
+fn tool_call(id: &str, name: &str, arguments: &str) -> oleafly_agent::ToolCall {
+    oleafly_agent::ToolCall {
+        id: id.into(),
+        name: name.into(),
+        arguments: arguments.into(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_pending_mcp_call_keeps_the_arguments_the_model_sent() {
+    let search = crate::mcp::client::agent_tool_name("papers", "search");
+    assert_eq!(
+        pending_mcp_arguments(&tool_call(
+            "call_1",
+            &search,
+            r#"{"query":"rust","limit":10.0}"#
+        )),
+        Some(serde_json::json!({"query": "rust", "limit": 10.0}))
+    );
+    assert_eq!(
+        pending_mcp_arguments(&tool_call("call_1", &search, "  ")),
+        Some(serde_json::json!({}))
+    );
+    assert_eq!(
+        pending_mcp_arguments(&tool_call("call_1", &search, "{")),
+        None
+    );
+    assert_eq!(
+        pending_mcp_arguments(&tool_call("call_1", "write_file", r#"{"path":"a.tex"}"#)),
+        None
+    );
+}
+
+#[test]
+fn an_mcp_approval_must_match_a_call_that_is_still_pending() {
+    let state = AgentState::default();
+    let run = "agent:mcp:1:00000000-0000-4000-8000-000000000004";
+    let generation = super::register_active_request_for_test(&state, run);
+    let search = crate::mcp::client::agent_tool_name("papers", "search");
+    let fetch = crate::mcp::client::agent_tool_name("papers", "fetch");
+    let call = "tool-1-0-call_search";
+    super::register_pending_tool_for_test(
+        &state,
+        run,
+        generation,
+        &tool_call(call, &search, r#"{"query":"rust","limit":10.0}"#),
+    );
+    super::register_pending_tool_for_test(
+        &state,
+        run,
+        generation,
+        &tool_call("tool-1-1-call_run", "run_command", r#"{"command":"make"}"#),
+    );
+    let sent = serde_json::json!({"limit": 10, "query": "rust"});
+    let withdrawn = Err("the tool was not run because its request was withdrawn".to_string());
+
+    assert_eq!(
+        require_pending_tool_call(&state, run, Some(call), &search, &sent),
+        Ok(())
+    );
+    assert_eq!(
+        require_pending_tool_call(
+            &state,
+            run,
+            Some(call),
+            &search,
+            &serde_json::json!({"query": "rust", "limit": 11})
+        ),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_tool_call(&state, run, Some(call), &fetch, &sent),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_tool_call(&state, run, Some("tool-1-9-call_gone"), &search, &sent),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_tool_call(
+            &state,
+            run,
+            Some("tool-1-1-call_run"),
+            "run_command",
+            &serde_json::json!({"command": "make"})
+        ),
+        withdrawn
+    );
+
+    assert_eq!(
+        require_pending_tool_call(&state, run, None, &search, &sent),
+        Ok(())
+    );
+    assert_eq!(
+        require_pending_tool_call(&state, "agent:mcp:not-running", None, &search, &sent),
+        Ok(())
+    );
+    super::register_pending_tool_for_test(
+        &state,
+        run,
+        generation,
+        &tool_call(
+            "tool-1-2-call_again",
+            &search,
+            r#"{"query":"rust","limit":10}"#,
+        ),
+    );
+    assert_eq!(
+        require_pending_tool_call(&state, run, None, &search, &sent),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_tool_call(&state, run, Some(call), &search, &sent),
+        Ok(())
+    );
+
+    drop_pending_tools(&state, run, Some(generation));
+    assert_eq!(
+        require_pending_tool_call(&state, run, Some(call), &search, &sent),
+        withdrawn
+    );
+    assert_eq!(
+        require_pending_tool_call(&state, run, None, &search, &sent),
+        withdrawn
+    );
+}
+
+#[tokio::test]
+async fn exec_authorization_refuses_a_withdrawn_call() {
+    use tauri::Manager as _;
+    let app = webview_app();
+    app.manage(crate::agent_exec::AgentExecState::default());
+    let run = "agent:exec:2:00000000-0000-4000-8000-000000000003";
+    let generation =
+        super::register_active_request_for_test(app.state::<AgentState>().inner(), run);
+
+    let mut refusals = Vec::new();
+    for call_id in [Some("tool-2-0-call_gone".to_string()), None] {
+        refusals.push(
+            crate::agent_exec::agent_exec_authorize(
+                app.state(),
+                app.state(),
+                "proj".into(),
+                "pwd".into(),
+                run.into(),
+                call_id,
+            )
+            .await,
+        );
+    }
+
+    super::finish_active_request_for_test(app.state::<AgentState>().inner(), run, generation);
+    for refused in refusals {
+        assert_eq!(
+            refused.unwrap_err(),
+            "the command was not run because its request was withdrawn"
+        );
+    }
 }

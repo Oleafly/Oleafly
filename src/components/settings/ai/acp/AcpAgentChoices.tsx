@@ -14,7 +14,6 @@ export function AcpAgentChoices({
   const error = saveError ?? loadError;
 
   const forget = (slot: "effort" | "mode") => {
-    if (!prefs) return;
     setSaveError(null);
     void preferences.save(slot, null).then(setSaveError);
   };
@@ -35,7 +34,7 @@ export function AcpAgentChoices({
           {rows.map((row) => (
             <li key={row.slot} className="flex items-center gap-2 text-xs">
               <span className="min-w-0 flex-1 truncate">{row.text}</span>
-              <Button type="button" variant="ghost" size="xs" onClick={() => forget(row.slot)}>
+              <Button danger type="button" variant="ghost" size="xs" onClick={() => forget(row.slot)}>
                 {t(($) => $.settings.ai.agents.remembered.forget)}
               </Button>
             </li>

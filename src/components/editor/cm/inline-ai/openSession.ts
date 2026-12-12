@@ -1,6 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { useInlineEditStore } from "@/store/inlineEdit";
+import { type Session, useInlineEditStore } from "@/store/inlineEdit";
 
 export function resolveTargetRange(
   state: EditorState,
@@ -28,9 +28,36 @@ export function openInlineEdit(view: EditorView): void {
   useInlineEditStore.getState().open({ from, to, original });
 }
 
+export interface InlineEditSettled {
+  accepted: boolean;
+  original: string;
+  proposed: string;
+}
+
+function followSettled(view: EditorView, onSettled: (settled: InlineEditSettled) => void): void {
+  let last: Session | null = useInlineEditStore.getState().session;
+  let reviewed = view.state.doc;
+  const unsubscribe = useInlineEditStore.subscribe(({ session }) => {
+    const previous = last;
+    last = session;
+    if (session?.phase === "reviewing" && previous?.phase !== "reviewing") reviewed = view.state.doc;
+    if (session && session.phase !== "prompting") return;
+    if (session && previous?.phase !== "withdrawn") return;
+    unsubscribe();
+    const proposed = previous?.proposed ?? "";
+    const accepted =
+      session === null &&
+      previous?.phase === "reviewing" &&
+      view.state.doc !== reviewed &&
+      view.state.sliceDoc(previous.from, previous.from + proposed.length) === proposed;
+    onSettled({ accepted, original: previous?.original ?? "", proposed });
+  });
+}
+
 export function openInlineEditWithInstruction(
   view: EditorView,
   instruction: string,
+  onSettled?: (settled: InlineEditSettled) => void,
 ): boolean {
   if (view.state.readOnly) return false;
   const store = useInlineEditStore.getState();
@@ -38,6 +65,7 @@ export function openInlineEditWithInstruction(
   const { from, to, original } = resolveTargetRange(view.state);
   if (!original.trim()) return false;
   store.open({ from, to, original, instruction, autoRun: true });
+  if (onSettled) followSettled(view, onSettled);
   return true;
 }
 

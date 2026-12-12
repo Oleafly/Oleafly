@@ -3,7 +3,7 @@ name: citation-management
 description: Comprehensive citation management for academic research. Search OpenAlex, PubMed, and Google Scholar for papers, extract accurate metadata, validate citations, and generate properly formatted BibTeX entries, or Hayagriva YAML for Typst projects. This skill should be used when you need to find papers, verify citation information, convert DOIs to BibTeX, or ensure reference accuracy in scientific writing.
 allowed-tools: Read Write Edit Bash WebSearch WebFetch
 license: MIT License
-compatibility: Requires Python 3.9+ with requests. Google Scholar search additionally needs scholarly. Needs network access to api.openalex.org, api.crossref.org, eutils.ncbi.nlm.nih.gov, export.arxiv.org, and api.datacite.org.
+compatibility: Requires Python 3.9+ and nothing else. Google Scholar search additionally needs scholarly. Needs network access to api.openalex.org, api.crossref.org, eutils.ncbi.nlm.nih.gov, export.arxiv.org, and api.datacite.org.
 metadata:
   version: "2.1.1"
   skill-author: K-Dense Inc.
@@ -315,13 +315,11 @@ that in mind.
 
 ### Required Python Packages
 
-```bash
-uv pip install requests  # HTTP access to CrossRef, PubMed, OpenAlex, arXiv
-```
-
-BibTeX parsing, rendering, deduplication, and validation are standard library
-(`scripts/_common.py`), so `format_bibtex.py` and `validate_citations.py` run
-with no third-party packages at all.
+None. The scripts reach CrossRef, PubMed, OpenAlex, arXiv and DataCite through
+the standard library (`scripts/_http.py`), and the BibTeX parsing, rendering,
+deduplication and validation in `scripts/_common.py` are standard library too.
+Only `search_google_scholar.py` needs a package (see below). In Oleafly, the
+built-in `verify_citation` tool checks one DOI or title without Python.
 
 ### Optional
 

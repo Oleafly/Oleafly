@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PdfAnnotation } from "@/lib/tauri";
-import { placeAnnotation, placeAnnotations, type PlaceDeps } from "./place";
+import { placeAnnotation, placeAnnotations, type PlaceDeps, quoteWordings } from "./place";
 
 function note(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
   return {
@@ -52,6 +52,24 @@ describe("placeAnnotation", () => {
     });
   });
 
+  it.each([
+    [String.raw`it cuts waste by 41\% on a device with 64~KB`, "it cuts waste by 41% on a device with 64 KB"],
+    [String.raw`We set $\tau$ once per platform`, "We set τ once per platform"],
+    [String.raw`Figure~\ref{fig:waste} shows the waste for each policy`, "shows the waste for each policy"],
+  ])("finds a quote of LaTeX source by how it prints: %s", async (text, printed) => {
+    const findQuote = vi.fn((_page: number, _runs: unknown, quote: { text: string }) => (quote.text === printed ? [found] : null));
+    const update = await placeAnnotation(note({ quote: { text, before: "", after: "" } }), "new", deps({ findQuote }));
+    expect(update).toMatchObject({ placement: "placed", boxes: [found] });
+  });
+
+  it("looks for a quote only as it is when it isn't LaTeX source", () => {
+    const quote = { text: String.raw`a 41\% cut with \ref{x} in it`, before: "", after: "" };
+    expect(quoteWordings(note({ quote, source: null }))).toEqual([quote.text]);
+    expect(quoteWordings(note({ quote, source: { path: "main.typ", startLine: 1, endLine: 1, excerpt: "" } }))).toEqual([quote.text]);
+    expect(quoteWordings(note())).toEqual(["holds"]);
+    expect(quoteWordings(note({ quote: { ...quote, text: String.raw`\cite{a}` } }))).toEqual([String.raw`\cite{a}`]);
+  });
+
   it("never writes the review status", async () => {
     for (const patch of [{}, { source: null }, { placement: "needsPlacing" as const }]) {
       const update = await placeAnnotation(note({ status: "resolved", ...patch }), "new", deps());
@@ -100,6 +118,17 @@ describe("placeAnnotation", () => {
     expect(await placeAnnotation(note(), "new", deps({ runsOf: async () => null }))).toMatchObject(onLines);
     const failing = deps({ runsOf: vi.fn(() => Promise.reject(new Error("timed out"))) });
     expect(await placeAnnotation(note(), "new", failing)).toMatchObject(onLines);
+  });
+
+  it("shows a note as needing placing instead of widening it over the whole line once its passage was rewritten", async () => {
+    const rewritten = deps({
+      compiledText: () => ({ path: "main.tex", text: "intro\nthe result clearly holds here and later sentences follow\n", current: true }),
+      linesOf: vi.fn(async () => [line, { ...line, y: 112 }, { ...line, y: 124 }]),
+      findQuote: () => null,
+    });
+    const update = await placeAnnotation(note(), "new", rewritten);
+    expect(rewritten.linesOf).toHaveBeenCalled();
+    expect(update).toEqual({ id: "a", expectedUpdatedAt: 7, build: "new", boxes: [], placement: "needsPlacing" });
   });
 
   it("keeps a drawn region box while its lines are unchanged, and covers the new lines otherwise", async () => {

@@ -508,6 +508,7 @@ fn update(change: impl FnOnce(&mut TrustFile) -> Result<(), AppError>) -> Result
 }
 
 pub fn project_trust(project_id: &str) -> Result<TrustState, AppError> {
+    let project_id = crate::paths::base_project_id(project_id);
     #[cfg(test)]
     if let Some(forced) = testing::forced(project_id) {
         return Ok(forced);

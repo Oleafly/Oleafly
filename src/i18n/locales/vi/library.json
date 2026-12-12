@@ -18,7 +18,8 @@
     "aqua": "Xanh nước",
     "cyan": "Lục lam",
     "mint": "Bạc hà",
-    "spring": "Xuân"
+    "spring": "Xuân",
+    "custom": "Màu tuỳ chỉnh"
   },
   "home": {
     "searchLabel": "Tìm kiếm dự án",
@@ -386,12 +387,12 @@
         }
       },
       "put": {
-        "menu": "Đưa lên Overleaf",
-        "title": "Đưa lên Overleaf",
+        "menu": "Tải lên Overleaf",
+        "title": "Tải lên Overleaf",
         "description": "Oleafly tải dự án này lên thành một dự án Overleaf mới, rồi giữ cả hai đồng bộ khi bạn chỉnh sửa trực tiếp.",
         "name": "Tên trên Overleaf",
         "account": "Tài khoản Overleaf",
-        "submit": "Đưa lên Overleaf",
+        "submit": "Tải lên",
         "working": "Đang tải lên",
         "signedOut": "Hãy đăng nhập Overleaf trong Cài đặt trước.",
         "openSettings": "Mở Cài đặt",

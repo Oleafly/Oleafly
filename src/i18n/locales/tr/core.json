@@ -380,10 +380,6 @@
         "label": "Görü",
         "title": "Görsel kabul eder"
       }
-    },
-    "listChange": {
-      "none": "Değişiklik yok",
-      "summary": "{{added}} eklendi, {{removed}} kaldırıldı"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "TinyTeX kaldırıldı."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Makaleyi oku",
-      "alphaxivSearch": "Makalelerde ara",
-      "compile": "Belgeyi derle",
-      "getLog": "Derleme günlüğünü oku",
-      "insertFigure": "Şekil ekle",
-      "listFiles": "Proje dosyalarını listele",
-      "literatureSearch": "Literatürde ara",
-      "previewFigure": "Şekli önizle",
-      "projectLibrarySearch": "Proje kaynaklarında ara",
-      "projectMap": "Projenin haritasını çıkar",
-      "readFile": "Dosya oku",
-      "readLinkedFile": "Bağlantılı dosyayı oku",
-      "readPdfText": "Derlenmiş PDF'i oku",
-      "readResearchRootFile": "Bağlantılı dosyayı oku",
-      "runCommand": "Komut çalıştır",
-      "searchProject": "Projede ara",
-      "sendMessage": "Devredilen görevi güncelle",
-      "spawnAgent": "Devredilen görevi başlat",
-      "verifyCitation": "Atıfı denetle",
-      "verifyPdfPages": "PDF sayfalarını denetle",
-      "waitAgent": "Devredilen görevi bekle"
-    },
     "skillsBudgetNotice": "Codex becerilerinin tümünü listeleyemedi. Beceri açıklamaları için %2'lik bir bağlam bütçesi ayırır, bu yüzden beceriler klasörünü sadeleştirin veya bir beceriyi adıyla isteyin.",
     "status": {
       "cancelled": "Durduruldu",
-      "declined": "Reddedildi",
-      "done": "Bitti",
-      "failed": "Başarısız",
-      "failedWithCode": "{{code}} çıkış koduyla başarısız oldu",
-      "interrupted": "Kesildi",
-      "running": "Çalışıyor",
       "timedOut": "Zaman aşımına uğradı"
     },
     "summary": {
       "citationUnverified": "Eşleşen kayıt bulunamadı",
       "citationVerified": "Atıf hizmeti tarafından doğrulandı",
       "compileFailed": "Derleme başarısız oldu",
+      "compileSkipped": "Derleme atlandı",
       "compileSucceeded": "Başarıyla derlendi",
       "diagnostics_one": "{{count}} tanılama",
       "diagnostics_other": "{{count}} tanılama",

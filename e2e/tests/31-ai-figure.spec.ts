@@ -6,13 +6,14 @@ import {
   newChat,
   openProject,
   openRailTab,
+  openWorkFolds,
   waitLong,
   type Page,
 } from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 
 const PROJECT = "Figure E2E";
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 const FIGURE_CODE = "\\begin{tikzpicture}\\draw (0,0) circle (1);\\end{tikzpicture}";
 
 let server: MockAiServer;
@@ -59,21 +60,9 @@ async function ask(page: Page, text: string) {
 async function approveIfAsked(page: Page): Promise<boolean> {
   return page.evaluate<boolean>(
     `(() => {
-      const button = Array.from(document.querySelectorAll('button'))
-        .find((candidate) => (candidate.textContent || '').trim() === 'Approve');
+      const button = document.querySelector('[data-testid="approval-approve"]');
       if (!button) return false;
       button.click();
-      return true;
-    })()`,
-  );
-}
-
-async function expandFinishedSteps(page: Page) {
-  await page.evaluate(
-    `(() => {
-      for (const button of document.querySelectorAll('[data-testid="worked-steps-toggle"]')) {
-        if (button.getAttribute("aria-expanded") !== "true") button.click();
-      }
       return true;
     })()`,
   );
@@ -162,7 +151,7 @@ test("insert_figure lands a tikzpicture in the open document", async ({ tauriPag
 
   server.setToolCall(null);
 
-  await expandFinishedSteps(tauriPage);
+  await openWorkFolds(tauriPage);
   try {
     await waitLong(
       tauriPage,

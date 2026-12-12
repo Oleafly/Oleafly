@@ -480,4 +480,26 @@ export const visualTheme: Extension = EditorView.theme({
     fontSize: "0.9em",
     opacity: 0.85,
   },
+  ".ofl-visual-picture": {
+    display: "block",
+    padding: "0.35em 0",
+    textAlign: "center",
+    cursor: "default",
+  },
+  ".ofl-visual-picture-image": {
+    display: "inline-block",
+    maxWidth: "100%",
+    height: "auto",
+  },
+  ".dark & .ofl-visual-picture-image": {
+    filter: "invert(1) hue-rotate(180deg)",
+  },
+  ".ofl-visual-picture-status": {
+    display: "inline-block",
+    padding: "0.2em 0.4em",
+    color: "var(--muted-foreground)",
+    font: `500 0.6875rem/1.4 ${SANS}`,
+    whiteSpace: "pre-wrap",
+    textAlign: "left",
+  },
 });

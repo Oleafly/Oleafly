@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isReorderItem, useStripReorder } from "./strip-reorder";
+import { type StripDock, useStripReorder } from "./strip-reorder";
 
 function box(left: number, top: number, width: number, height: number): DOMRect {
   return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) } as DOMRect;
@@ -26,18 +26,24 @@ function Strip({
   onReorder,
   onClick,
   bare = false,
+  dock,
 }: Readonly<{
   initial?: string[];
   shown?: string[];
   onReorder: (ids: string[]) => void;
   onClick?: (id: string) => void;
   bare?: boolean;
+  dock?: () => StripDock | null;
 }>) {
   const [order, setOrder] = useState(initial);
-  const reorder = useStripReorder(order, (next) => {
-    onReorder(next);
-    setOrder(next);
-  });
+  const reorder = useStripReorder(
+    order,
+    (next) => {
+      onReorder(next);
+      setOrder(next);
+    },
+    dock,
+  );
   const visible = order.filter((id) => !shown || shown.includes(id));
   return (
     <div {...(bare ? {} : reorder.strip)} data-testid="strip" data-dragging={reorder.dragging ?? ""}>
@@ -243,12 +249,43 @@ describe("useStripReorder", () => {
     expect(onReorder).not.toHaveBeenCalled();
   });
 
-  it("tells whether a pointer target sits on a reorderable item", () => {
-    render(<Strip onReorder={vi.fn()} />);
-    expect(isReorderItem(screen.getByRole("button", { name: "a" }))).toBe(true);
-    expect(isReorderItem(screen.getByTestId("field"))).toBe(true);
-    expect(isReorderItem(screen.getByTestId("strip"))).toBe(false);
-    expect(isReorderItem(null)).toBe(false);
-    expect(isReorderItem(window)).toBe(false);
+  it("hands a drag that leaves the strip to a dock and lands it there instead of reordering", () => {
+    const onReorder = vi.fn();
+    const gesture = { over: vi.fn((point: { clientY: number }) => point.clientY > 40), hide: vi.fn(), drop: vi.fn() };
+    const start = vi.fn(() => gesture);
+    const { container } = render(<Strip onReorder={onReorder} dock={() => ({ start })} />);
+    place(container);
+    fireEvent.pointerDown(screen.getByRole("button", { name: "a" }), { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 10, clientY: 100 });
+    expect(start).toHaveBeenCalledWith("a");
+    expect(indicator()).toBeNull();
+    expect(screen.getByTestId("strip")).toHaveAttribute("data-dragging", "a");
+
+    fireEvent.pointerMove(window, { clientX: 75, clientY: 10 });
+    expect(indicator()).toHaveAttribute("data-reorder-drop", "1");
+    fireEvent.pointerMove(window, { clientX: 75, clientY: 100 });
+    expect(indicator()).toBeNull();
+    fireEvent.pointerUp(window);
+
+    expect(gesture.drop).toHaveBeenCalledTimes(1);
+    expect(gesture.hide).toHaveBeenCalled();
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it("reorders while the dock is still loading and starts it once it is there", () => {
+    const onReorder = vi.fn();
+    const gesture = { over: vi.fn(() => false), hide: vi.fn(), drop: vi.fn() };
+    let ready: StripDock | null = null;
+    const { container } = render(<Strip onReorder={onReorder} dock={() => ready} />);
+    place(container);
+    drag("a", 75);
+    expect(indicator()).toHaveAttribute("data-reorder-drop", "1");
+    ready = { start: () => gesture };
+    fireEvent.pointerMove(window, { clientX: 76, clientY: 10 });
+    expect(gesture.over).toHaveBeenCalledTimes(1);
+    fireEvent.pointerUp(window);
+    expect(gesture.drop).not.toHaveBeenCalled();
+    expect(onReorder).toHaveBeenCalledWith(["b", "a", "c"]);
   });
 });

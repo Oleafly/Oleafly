@@ -58,9 +58,10 @@ vi.mock("@/lib/toast", async (importOriginal) => ({
 vi.mock("@tauri-apps/api/event", () => ({
   emitTo: vi.fn(async () => {}),
   listen: vi.fn(async (name: string, listener: (event: { payload?: unknown }) => void) => {
-    mocks.listeners.set(name, listener);
+    const heard = ENVELOPED.has(name) ? (event: { payload?: unknown }) => listener({ payload: wire(event.payload) }) : listener;
+    mocks.listeners.set(name, heard);
     return () => {
-      if (mocks.listeners.get(name) === listener) mocks.listeners.delete(name);
+      if (mocks.listeners.get(name) === heard) mocks.listeners.delete(name);
     };
   }),
 }));
@@ -102,13 +103,22 @@ import { emitTo } from "@tauri-apps/api/event";
 import userEvent from "@testing-library/user-event";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
-import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import { COMPILE_CHECKPOINT_VERSION, fingerprintCompileOutput } from "@/lib/compile-checkpoint";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import type { PreviewWindowState } from "@/lib/preview-window";
-import type { PreviewWorkspaceSnapshot } from "@/lib/preview-workspace";
+import type { PreviewWorkspace } from "@/store/preview-workspace";
 import { PreviewWindow } from "./PreviewWindow";
+import { PREVIEW_PROTOCOL } from "@/lib/preview-protocol";
+
+const ENVELOPED = new Set(["preview:workspace", "preview:forward"]);
+let wireSeq = 0;
+
+function wire(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object") return payload;
+  wireSeq += 1;
+  return { v: PREVIEW_PROTOCOL, epoch: "main-load", seq: wireSeq, ...payload };
+}
 
 const win = enPreview.window;
 
@@ -157,7 +167,7 @@ function loadState(status: string, extra: Record<string, unknown> = {}) {
 
 const buffer = (value: number) => new Uint8Array([value]).buffer;
 
-const workspace: PreviewWorkspaceSnapshot = {
+const workspace: Partial<PreviewWorkspace> = {
   projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "chapters/main.tex",
   status: "error", log: "! Undefined control sequence.", diagnostics: null, compileTimeMs: 300,
   errors: [{ kind: "error", message: "Undefined control sequence", file: "chapters/main.tex", line: 4 } as never],
@@ -200,28 +210,13 @@ describe("detached preview start-up state", () => {
 
     render(<PreviewWindow />);
 
-    expect(screen.getByText(win.noVerifiedTitle)).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: /Document startup/ })).toBeInTheDocument();
+    expect(screen.queryByTestId("detached-pdf-bytes")).toBeNull();
     expect(mocks.readCompiledPdf).not.toHaveBeenCalled();
   });
 });
 
 describe("detached preview compile states", () => {
-  it("names the compile state while no verified PDF is shown", async () => {
-    render(<PreviewWindow />);
-    await waitFor(() => expect(mocks.listeners.has("preview:refresh")).toBe(true));
-
-    refresh(compiling("alpha", 1));
-    expect(screen.getByText(win.compilingTitle)).toBeInTheDocument();
-    expect(screen.getByText(win.compilingDetail)).toBeInTheDocument();
-
-    refresh({ ...compiling("alpha", 2), status: "error", message: "Undefined control sequence" });
-    expect(screen.getByText(win.compileFailedTitle)).toBeInTheDocument();
-    expect(screen.getByText("Undefined control sequence")).toBeInTheDocument();
-
-    refresh({ ...compiling("alpha", 3), status: "unavailable" });
-    expect(screen.getByText(win.compileUnavailableTitle)).toBeInTheDocument();
-  });
-
   it("keeps a success when an older compile of the same request reports in late", async () => {
     mocks.readCompiledPdf.mockResolvedValue(buffer(5));
     render(<PreviewWindow />);
@@ -232,24 +227,8 @@ describe("detached preview compile states", () => {
     refresh({ ...compiling("alpha", 5, 5), status: "error" });
     refresh({ ...compiling("alpha", 4, 5) });
 
-    expect(screen.queryByText(win.staleHeading)).not.toBeInTheDocument();
-  });
-
-  it("marks the shown PDF stale while a newer revision compiles or fails", async () => {
-    mocks.readCompiledPdf.mockResolvedValue(buffer(5));
-    render(<PreviewWindow />);
-    await waitFor(() => expect(mocks.listeners.has("preview:refresh")).toBe(true));
-    refresh(state("alpha", 5, 5));
-    await screen.findByText("5");
-
-    refresh(compiling("alpha", 6, 5));
-    expect(screen.getByText(win.staleHeading)).toBeInTheDocument();
-    expect(screen.getByText(win.staleCompiling.replace("{{revision}}", "5"))).toBeInTheDocument();
-
-    refresh({ ...compiling("alpha", 6, 5), status: "error" });
-    expect(
-      screen.getByText(win.staleCompileFailed.replace("{{detail}}", win.staleCompileFailedDetail)),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("5");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledOnce();
   });
 
   it("follows a compile from another project", async () => {
@@ -270,9 +249,8 @@ describe("detached preview compile states", () => {
 
     refresh(state("alpha", 1, 1));
 
-    expect(await screen.findByText(win.artifactUnavailableTitle)).toBeInTheDocument();
-    expect(screen.getByText(win.artifactFailure)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.retry }));
+    expect(await screen.findByText(win.artifactFailure)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: enPreview.viewer.retry }));
     expect(await screen.findByTestId("detached-pdf-bytes")).toHaveTextContent("1");
   });
 });
@@ -283,41 +261,6 @@ describe("detached preview viewer recovery", () => {
     refresh(state("alpha", value, revision));
     await screen.findByText(String(value));
   }
-
-  it("falls back to the last good PDF when a newer one cannot be loaded", async () => {
-    render(<PreviewWindow />);
-    await waitFor(() => expect(mocks.listeners.has("preview:refresh")).toBe(true));
-    await showDocument(1, 1);
-    loadState("ready");
-
-    await showDocument(2, 2);
-    loadState("invalid", { message: "Missing %%EOF" });
-
-    expect(await screen.findByText("1")).toBeInTheDocument();
-    expect(
-      screen.getByText(enPreview.viewer.retainedFailure.replace("{{detail}}", "Missing %%EOF")),
-    ).toBeInTheDocument();
-  });
-
-  it("explains a failed load and retries the viewer", async () => {
-    render(<PreviewWindow />);
-    await waitFor(() => expect(mocks.listeners.has("preview:refresh")).toBe(true));
-    await showDocument(1, 1);
-
-    loadState("empty");
-    expect(screen.getByText(enPreview.viewer.emptyTitle)).toBeInTheDocument();
-    loadState("unavailable");
-    expect(screen.getByText(enPreview.viewer.unavailableTitle)).toBeInTheDocument();
-    loadState("error");
-    expect(screen.getByText(enPreview.viewer.loadFailedTitle)).toBeInTheDocument();
-    expect(screen.getByText(enPreview.viewer.loadFailedDetail)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.retry }));
-    expect(screen.getByText(win.retryingLoad)).toBeInTheDocument();
-
-    loadState("loading", { progress: 0.42 });
-    expect(screen.getByText("42%")).toBeInTheDocument();
-  });
 
   it("unlocks a password-protected PDF with the typed password", async () => {
     render(<PreviewWindow />);
@@ -343,43 +286,6 @@ describe("detached preview actions", () => {
     loadState("ready");
   }
 
-  it("starts a browser download outside the desktop app", async () => {
-    await showDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
-
-    await waitFor(() =>
-      expect(mocks.downloadBytes).toHaveBeenCalledWith(expect.any(Uint8Array), "application/pdf", "chapters_main.pdf"),
-    );
-    expect(await screen.findByText(win.downloadStarted)).toBeInTheDocument();
-  });
-
-  it("keeps a non-ASCII main document name in the download", async () => {
-    const base = state("alpha", 1, 1);
-    const identity = { ...base.identity, mainDocument: "chapters/논문.tex" };
-    await showDocument({ ...base, identity, checkpoint: { ...base.checkpoint!, ...identity } });
-
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
-
-    await waitFor(() =>
-      expect(mocks.downloadBytes).toHaveBeenCalledWith(expect.any(Uint8Array), "application/pdf", "chapters_논문.pdf"),
-    );
-  });
-
-  it("saves the download where the user picks and does nothing when cancelled", async () => {
-    mocks.native = true;
-    await showDocument();
-    mocks.pickSavePath.mockResolvedValueOnce(null).mockResolvedValueOnce("/tmp/main.pdf");
-
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
-    await waitFor(() => expect(mocks.pickSavePath).toHaveBeenCalledTimes(1));
-    expect(mocks.writeBytesFile).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
-    expect(await screen.findByText(win.downloadSaved)).toBeInTheDocument();
-    expect(mocks.writeBytesFile).toHaveBeenCalledWith("/tmp/main.pdf", "AQ==");
-  });
-
   it("saves the PDF into the project and asks the main window to refresh its files", async () => {
     await showDocument();
     mocks.saveFileBase64.mockResolvedValue(undefined);
@@ -391,7 +297,7 @@ describe("detached preview actions", () => {
     fireEvent.keyDown(name, { key: "Enter" });
 
     await waitFor(() => expect(mocks.saveFileBase64).toHaveBeenCalledWith("alpha", "document.pdf", "AQ=="));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "refresh-files" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "refresh-files" });
     expect(mocks.toastSuccess).toHaveBeenCalledWith(enPreview.save.pdfSaved);
   });
 
@@ -452,7 +358,7 @@ describe("detached preview actions", () => {
     fireEvent.click(dockButtons.at(-1) as HTMLElement);
     expect(mocks.closeWindow).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole("button", { name: enPreview.actions.settings }));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "pdf-settings" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "pdf-settings" });
   });
 
   it("opens Settings in the main window with the Settings shortcut", async () => {
@@ -462,7 +368,7 @@ describe("detached preview actions", () => {
     window.dispatchEvent(event);
 
     expect(event.defaultPrevented).toBe(true);
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "settings" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "shortcut", id: "openSettings" });
   });
 
   it("leaves Cmd+Comma to the macOS app menu", async () => {
@@ -475,24 +381,11 @@ describe("detached preview actions", () => {
       window.dispatchEvent(event);
 
       expect(event.defaultPrevented).toBe(false);
-      expect(emitTo).not.toHaveBeenCalledWith("main", "preview:command", expect.objectContaining({ action: "settings" }));
+      expect(emitTo).not.toHaveBeenCalledWith("main", "preview:command", expect.objectContaining({ id: "openSettings" }));
     } finally {
       if (platform) Object.defineProperty(navigator, "platform", platform);
       else Reflect.deleteProperty(navigator, "platform");
     }
-  });
-
-  it("shows the compile log and asks the assistant about its errors", async () => {
-    mocks.native = true;
-    await showDocument();
-    await waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
-    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
-
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
-    expect(screen.getByTestId("detached-compile-log")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.askAi }));
-
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "ask-ai" });
   });
 
   it("opens the save menu and names the PDF after the project title", async () => {
@@ -526,16 +419,23 @@ describe("detached preview actions", () => {
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", expect.objectContaining({ projectId: "alpha", action: "compile" }));
   });
 
-  it("keeps the window title on the project name", async () => {
+  it("names the project in the window title once the main window says which, also after a restore and a language change", async () => {
     mocks.native = true;
+    mocks.setTitle.mockClear();
     const { applyLocale } = await import("@/i18n");
     await showDocument();
+    await waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
+    expect(mocks.setTitle).not.toHaveBeenCalled();
+
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...workspace, projectName: "QA Markdown run" } }));
+    await waitFor(() => expect(mocks.setTitle).toHaveBeenLastCalledWith("Preview: QA Markdown run"));
+    mocks.setTitle.mockClear();
 
     await act(async () => {
       await applyLocale("en");
     });
 
-    await waitFor(() => expect(mocks.setTitle).toHaveBeenCalledWith(expect.stringContaining("Paper")));
+    await waitFor(() => expect(mocks.setTitle).toHaveBeenLastCalledWith("Preview: QA Markdown run"));
   });
 });
 
@@ -614,14 +514,15 @@ describe("detached preview zoom and settings", () => {
     };
 
     await choose(enShell.compile.autoCompile.on);
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "auto-compile", value: true });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "auto-compile", value: true });
     await choose(/^Fast/);
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "compile-mode", value: "fast" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "compile-mode", value: "fast" });
     await choose(enShell.compile.syntax.skip);
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "syntax-check", value: false });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "syntax-check", value: false });
     await user.click(screen.getByLabelText(enShell.compile.options));
     await user.click(await screen.findByTestId("compiler-pdflatex"));
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      v: PREVIEW_PROTOCOL,
       projectId: "alpha",
       action: "engine",
       engine: "latexmk",
@@ -643,9 +544,9 @@ describe("detached preview zoom and settings", () => {
     await showDocument();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: enPreview.zoom.in }));
-    const zoomed = screen.getByLabelText(/^Zoom \d+ percent$/).getAttribute("aria-label");
     await user.click(screen.getByRole("radio", { name: enPreview.pageLayout.double }));
     await user.click(screen.getByRole("button", { name: enPreview.actions.rotate }));
+    const zoomed = screen.getByLabelText(/^Zoom \d+ percent$/).getAttribute("aria-label");
     loadState("ready");
     act(() => mocks.viewer?.onPageChange?.(3, 3));
     mocks.getFitScale.mockClear();
@@ -653,7 +554,6 @@ describe("detached preview zoom and settings", () => {
 
     refresh(state("alpha", 2, 2));
     await screen.findByText("2");
-    expect(screen.queryByText(win.loadingVerified)).not.toBeInTheDocument();
     loadState("loading");
     loadState("ready");
     for (let frame = 0; frame < 2; frame++) {
@@ -681,7 +581,7 @@ describe("detached preview zoom and settings", () => {
     refresh(state("beta", 3, 3));
     await screen.findByText("3");
 
-    await waitFor(() => expect(mocks.getFitScale).toHaveBeenCalledWith("height"));
+    await waitFor(() => expect(mocks.getFitScale).toHaveBeenCalledWith("width"));
   });
 
   it("offers to retry when a newer PDF could not be read while an older one stays up", async () => {
@@ -689,8 +589,10 @@ describe("detached preview zoom and settings", () => {
     mocks.readCompiledPdf.mockReset().mockRejectedValueOnce(new Error("locked")).mockResolvedValueOnce(buffer(2));
 
     refresh(state("alpha", 2, 2));
-    expect(await screen.findByText(win.artifactFailure)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.retry }));
+    const stale = await screen.findByTestId("preview-stale-badge");
+    fireEvent.mouseEnter(stale.parentElement as HTMLElement);
+    expect(await screen.findByText((text) => text.includes(win.artifactFailure))).toBeInTheDocument();
+    fireEvent.click(stale);
 
     expect(await screen.findByText("2")).toBeInTheDocument();
   });

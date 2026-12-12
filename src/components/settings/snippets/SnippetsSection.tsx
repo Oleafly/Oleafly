@@ -177,7 +177,7 @@ export function SnippetsSection() {
 
   return (
     <div className="space-y-4 text-sm" data-testid="snippets-settings">
-      <div className="grid gap-2 md:grid-cols-2">
+      <div className="grid gap-2">
         {SWITCHES.map(({ key, setter, copy }) => (
           <SettingsToggleRow
             key={key}

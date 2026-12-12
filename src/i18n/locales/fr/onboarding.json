@@ -184,29 +184,17 @@
       "title": "Assistant IA",
       "content": "Travaillez avec un assistant qui connaît votre projet, sans rien envoyer pendant cette visite guidée."
     },
-    "runtime": {
-      "title": "Deux types d'agent",
-      "content": "L'agent Oleafly s'appuie sur le fournisseur de modèles que vous configurez. L'agent en ligne de commande pilote un agent de développement déjà installé sur cet ordinateur."
-    },
     "connectProvider": {
       "title": "Connecter un fournisseur",
       "content": "Si aucun fournisseur n'est configuré, commencez ici. La visite guidée ne demande ni ne modifie jamais d'identifiants."
     },
     "providerModel": {
-      "title": "Fournisseur et modèle",
-      "content": "Changez de modèle pour cette conversation. Les changements ne valent que pour cette session. Votre modèle par défaut se règle dans les Paramètres. Les logos identifient le fournisseur de chaque modèle."
-    },
-    "prompts": {
-      "title": "Invites rapides",
-      "content": "Choisissez une invite prête à l'emploi pour la placer dans le champ de discussion."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Choisissez la façon dont l'assistant doit travailler. Un persona actif remplace vos instructions par défaut jusqu'à ce que vous le désactiviez."
+      "title": "Modèle et agent",
+      "content": "Choisissez ici un modèle Oleafly ou un agent CLI. Ce menu donne aussi accès au mode Plan, à la recherche web et aux personas, et son infobulle indique la part du contexte utilisée par la conversation."
     },
     "input": {
       "title": "Champ de discussion",
-      "content": "Décrivez ce dont vous avez besoin. L'assistant peut utiliser le contexte du projet, mais cette visite guidée n'envoie jamais de requête."
+      "content": "Décrivez ce dont vous avez besoin. Tapez / pour les invites et les commandes, $ pour les compétences ou @ pour mentionner un fichier. La visite guidée n'envoie jamais de requête."
     },
     "attachments": {
       "title": "Pièces jointes",
@@ -216,13 +204,9 @@
       "title": "Historique des conversations",
       "content": "Rouvrez les discussions récentes et l'historique complet, chaque conversation restant liée à l'état de son projet."
     },
-    "usage": {
-      "title": "Utilisation",
-      "content": "Les conversations configurées affichent ici les exécutions, les jetons et le coût estimé, quand ces données sont disponibles."
-    },
     "restore": {
       "title": "Relire les modifications de l'agent",
-      "content": "Quand un tour de l'agent modifie des fichiers, ouvrez Relire pour voir chaque modification. Annuler remet un fichier comme avant, et Rétablir réapplique la modification."
+      "content": "Quand un tour de l'agent modifie des fichiers, ouvrez-en un pour voir chaque modification. Rejeter remet le fichier comme avant, et Réappliquer rétablit la modification."
     }
   },
   "diagram": {

@@ -81,6 +81,26 @@ describe("UsagePopover", () => {
     expect(screen.getByTestId("usage-budget")).toHaveTextContent("$4.00");
   });
 
+  it("lists each model's tokens in their own section, with dividers only between sections", () => {
+    const { container } = render(
+      <UsagePopover
+        snapshot={{
+          context: { used: 100, size: 1000 },
+          models: [
+            { model: "claude-haiku-5-5", tokens: 3001 },
+            { model: "claude-opus-5-5", tokens: 120 },
+          ],
+        }}
+      />,
+    );
+    const models = screen.getByTestId("usage-models");
+    expect(models).toHaveTextContent("claude-haiku-5-5");
+    expect(models).toHaveTextContent("3,001");
+    const root = screen.getByTestId("ai-usage-popover");
+    expect(root.firstElementChild?.tagName).toBe("SECTION");
+    expect(container.querySelectorAll("hr")).toHaveLength(1);
+  });
+
   it("lists notes such as trimmed history", () => {
     render(<UsagePopover snapshot={{ notes: ["Only the last 24 turns of this chat were sent to the model."] }} />);
     expect(screen.getByTestId("usage-notes")).toHaveTextContent("Only the last 24 turns");
@@ -104,5 +124,31 @@ describe("UsagePopover", () => {
     render(<UsagePopover snapshot={{ lastTurn: { inputTokens: 1, outputTokens: 1 } }} loadExtras={loadExtras} />);
     expect(await screen.findByTestId("usage-budget")).toBeInTheDocument();
     expect(loadExtras).toHaveBeenCalledOnce();
+  });
+
+  it("puts the chat totals first without their own heading when it sits inside a This chat section", () => {
+    render(
+      <UsagePopover
+        embedded
+        snapshot={{
+          context: { used: 160_000, size: 200_000 },
+          lastTurn: { inputTokens: 1200, outputTokens: 340 },
+          session: { inputTokens: 5000, outputTokens: 1000, turns: 2 },
+        }}
+        onRefreshPlan={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("ai-usage-popover")).toBeNull();
+    const totals = screen.getByTestId("ai-chat-usage");
+    expect(totals).not.toHaveTextContent(en.usage.thisChat);
+    expect(totals).toHaveTextContent("6,000");
+    const order = [...document.querySelectorAll("[data-testid]")].map((node) => node.getAttribute("data-testid"));
+    expect(order.indexOf("ai-chat-usage")).toBeLessThan(order.indexOf("usage-context"));
+    expect(screen.getByRole("button", { name: en.usage.refreshPlan })).not.toHaveClass("w-full");
+  });
+
+  it("titles the chat totals inside the popover", () => {
+    render(<UsagePopover snapshot={{ session: { inputTokens: 10, outputTokens: 5 } }} />);
+    expect(screen.getByTestId("ai-chat-usage")).toHaveTextContent(en.usage.thisChat);
   });
 });

@@ -1,0 +1,1126 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Leyendo {{path}}",
+      "done": "Leyó {{path}}",
+      "failed": "No se pudo leer {{path}}",
+      "declined": "No se permitió leer {{path}}",
+      "stopped": "No terminó de leer {{path}}"
+    },
+    "listFiles": {
+      "running": "Listando los archivos del proyecto",
+      "done": "Listó los archivos del proyecto",
+      "failed": "No se pudieron listar los archivos del proyecto",
+      "declined": "No se permitió listar los archivos del proyecto",
+      "stopped": "No terminó de listar los archivos del proyecto"
+    },
+    "listFolder": {
+      "running": "Listando {{path}}",
+      "done": "Listó {{path}}",
+      "failed": "No se pudo listar {{path}}",
+      "declined": "No se permitió listar {{path}}",
+      "stopped": "No terminó de listar {{path}}"
+    },
+    "searchProject": {
+      "running": "Buscando {{query}}",
+      "done": "Buscó {{query}}",
+      "failed": "No se pudo buscar {{query}}",
+      "declined": "No se permitió buscar {{query}}",
+      "stopped": "No terminó de buscar {{query}}"
+    },
+    "searchIn": {
+      "running": "Buscando {{query}} en {{folder}}",
+      "done": "Buscó {{query}} en {{folder}}",
+      "failed": "No se pudo buscar {{query}}",
+      "declined": "No se permitió buscar {{query}}",
+      "stopped": "No terminó de buscar {{query}} en {{folder}}"
+    },
+    "projectMap": {
+      "running": "Trazando el mapa del proyecto",
+      "done": "Trazó el mapa del proyecto",
+      "failed": "No se pudo trazar el mapa del proyecto",
+      "declined": "No se permitió trazar el mapa del proyecto",
+      "stopped": "No terminó de trazar el mapa del proyecto"
+    },
+    "showLocation": {
+      "running": "Mostrando {{path}}",
+      "done": "Mostró {{path}}",
+      "failed": "No se pudo mostrar {{path}}",
+      "declined": "No se permitió mostrar {{path}}",
+      "stopped": "No terminó de mostrar {{path}}"
+    },
+    "changeFile": {
+      "running": "Modificando {{path}}",
+      "done": "Modificó {{path}}",
+      "failed": "No se pudo modificar {{path}}",
+      "declined": "No se permitió modificar {{path}}",
+      "stopped": "No terminó de modificar {{path}}"
+    },
+    "createFile": {
+      "running": "Creando {{path}}",
+      "done": "Creó {{path}}",
+      "failed": "No se pudo crear {{path}}",
+      "declined": "No se permitió crear {{path}}",
+      "stopped": "No terminó de crear {{path}}"
+    },
+    "renameFile": {
+      "running": "Renombrando {{from}} como {{to}}",
+      "done": "Renombró {{from}} como {{to}}",
+      "failed": "No se pudo renombrar {{from}}",
+      "declined": "No se permitió renombrar {{from}}",
+      "stopped": "No terminó de renombrar {{from}} como {{to}}"
+    },
+    "moveFile": {
+      "running": "Moviendo {{from}} a {{to}}",
+      "done": "Movió {{from}} a {{to}}",
+      "failed": "No se pudo mover {{from}}",
+      "declined": "No se permitió mover {{from}}",
+      "stopped": "No terminó de mover {{from}} a {{to}}"
+    },
+    "deleteFile": {
+      "running": "Eliminando {{path}}",
+      "done": "Eliminó {{path}}",
+      "failed": "No se pudo eliminar {{path}}",
+      "declined": "No se permitió eliminar {{path}}",
+      "stopped": "No terminó de eliminar {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Estableciendo {{path}} como documento principal",
+      "done": "Estableció {{path}} como documento principal",
+      "failed": "No se pudo establecer el documento principal",
+      "declined": "No se permitió establecer el documento principal",
+      "stopped": "No terminó de establecer el documento principal"
+    },
+    "compile": {
+      "running": "Compilando {{document}}",
+      "done": "Compiló {{document}}",
+      "failed": "No se pudo compilar {{document}}",
+      "declined": "No se permitió compilar {{document}}",
+      "stopped": "No terminó de compilar {{document}}",
+      "skipped": "Omitió compilar {{document}}"
+    },
+    "getLog": {
+      "running": "Leyendo el registro de compilación",
+      "done": "Leyó el registro de compilación",
+      "failed": "No se pudo leer el registro de compilación",
+      "declined": "No se permitió leer el registro de compilación",
+      "stopped": "No terminó de leer el registro de compilación"
+    },
+    "getPdfText": {
+      "running": "Leyendo el texto del PDF",
+      "done": "Leyó el texto del PDF",
+      "failed": "No se pudo leer el texto del PDF",
+      "declined": "No se permitió leer el texto del PDF",
+      "stopped": "No terminó de leer el texto del PDF"
+    },
+    "verifyPdfPages": {
+      "running": "Comprobando las páginas {{pages}} del PDF",
+      "done": "Comprobó las páginas {{pages}} del PDF",
+      "failed": "No se pudieron comprobar las páginas del PDF",
+      "declined": "No se permitió comprobar las páginas del PDF",
+      "stopped": "No terminó de comprobar las páginas {{pages}} del PDF"
+    },
+    "toggleTheme": {
+      "running": "Cambiando el tema",
+      "done": "Cambió el tema",
+      "failed": "No se pudo cambiar el tema",
+      "declined": "No se permitió cambiar el tema",
+      "stopped": "No terminó de cambiar el tema"
+    },
+    "updateTodos": {
+      "running": "Actualizando la lista de tareas",
+      "done": "Actualizó la lista de tareas",
+      "failed": "No se pudo actualizar la lista de tareas",
+      "declined": "No se permitió actualizar la lista de tareas",
+      "stopped": "No terminó de actualizar la lista de tareas"
+    },
+    "getTodos": {
+      "running": "Leyendo la lista de tareas",
+      "done": "Leyó la lista de tareas",
+      "failed": "No se pudo leer la lista de tareas",
+      "declined": "No se permitió leer la lista de tareas",
+      "stopped": "No terminó de leer la lista de tareas"
+    },
+    "rememberNote": {
+      "running": "Guardando en la memoria del proyecto",
+      "done": "Guardó en la memoria del proyecto",
+      "failed": "No se pudo guardar en la memoria del proyecto",
+      "declined": "No se permitió guardar en la memoria del proyecto",
+      "stopped": "No terminó de guardar en la memoria del proyecto"
+    },
+    "forgetNote": {
+      "running": "Quitando una nota de la memoria del proyecto",
+      "done": "Quitó una nota de la memoria del proyecto",
+      "failed": "No se pudo quitar una nota de la memoria del proyecto",
+      "declined": "No se permitió quitar una nota de la memoria del proyecto",
+      "stopped": "No terminó de quitar una nota de la memoria del proyecto"
+    },
+    "listNotes": {
+      "running": "Leyendo la memoria del proyecto",
+      "done": "Leyó la memoria del proyecto",
+      "failed": "No se pudo leer la memoria del proyecto",
+      "declined": "No se permitió leer la memoria del proyecto",
+      "stopped": "No terminó de leer la memoria del proyecto"
+    },
+    "command": {
+      "running": "Ejecutando {{program}}",
+      "done": "Ejecutó {{program}}",
+      "failed": "{{program}} falló",
+      "declined": "No se permitió ejecutar {{program}}",
+      "stopped": "No terminó de ejecutar {{program}}"
+    },
+    "startAgent": {
+      "running": "Iniciando {{agent}}",
+      "done": "Inició {{agent}}",
+      "failed": "No se pudo iniciar {{agent}}",
+      "declined": "No se permitió iniciar {{agent}}",
+      "stopped": "No terminó de iniciar {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Enviando un mensaje a {{agent}}",
+      "done": "Envió un mensaje a {{agent}}",
+      "failed": "No se pudo enviar un mensaje a {{agent}}",
+      "declined": "No se permitió enviar un mensaje a {{agent}}",
+      "stopped": "No terminó de enviar un mensaje a {{agent}}"
+    },
+    "followupTask": {
+      "running": "Enviando una tarea de seguimiento a {{agent}}",
+      "done": "Envió una tarea de seguimiento a {{agent}}",
+      "failed": "No se pudo enviar una tarea de seguimiento a {{agent}}",
+      "declined": "No se permitió enviar una tarea de seguimiento a {{agent}}",
+      "stopped": "No terminó de enviar una tarea de seguimiento a {{agent}}"
+    },
+    "waitAgent": {
+      "running": "Esperando a {{agent}}",
+      "done": "Esperó a {{agent}}",
+      "failed": "No se pudo esperar a {{agent}}",
+      "declined": "No se permitió esperar a {{agent}}",
+      "stopped": "No terminó de esperar a {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Deteniendo {{agent}}",
+      "done": "Detuvo {{agent}}",
+      "failed": "No se pudo detener {{agent}}",
+      "declined": "No se permitió detener {{agent}}",
+      "stopped": "No terminó de detener {{agent}}"
+    },
+    "listAgents": {
+      "running": "Listando los agentes",
+      "done": "Listó los agentes",
+      "failed": "No se pudieron listar los agentes",
+      "declined": "No se permitió listar los agentes",
+      "stopped": "No terminó de listar los agentes"
+    },
+    "closeAgent": {
+      "running": "Cerrando {{agent}}",
+      "done": "Cerró {{agent}}",
+      "failed": "No se pudo cerrar {{agent}}",
+      "declined": "No se permitió cerrar {{agent}}",
+      "stopped": "No terminó de cerrar {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Iniciando agentes",
+      "done": "Inició agentes",
+      "failed": "No se pudieron iniciar los agentes",
+      "declined": "No se permitió iniciar los agentes",
+      "stopped": "No terminó de iniciar los agentes"
+    },
+    "previewFigure": {
+      "running": "Previsualizando una figura",
+      "done": "Previsualizó una figura",
+      "failed": "No se pudo previsualizar la figura",
+      "declined": "No se permitió previsualizar la figura",
+      "stopped": "No terminó de previsualizar la figura"
+    },
+    "insertFigure": {
+      "running": "Insertando una figura en {{path}}",
+      "done": "Insertó una figura en {{path}}",
+      "failed": "No se pudo insertar la figura",
+      "declined": "No se permitió insertar la figura",
+      "stopped": "No terminó de insertar la figura"
+    },
+    "loadImage": {
+      "running": "Viendo {{path}}",
+      "done": "Vio {{path}}",
+      "failed": "No se pudo ver {{path}}",
+      "declined": "No se permitió ver {{path}}",
+      "stopped": "No terminó de ver {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Buscando artículos sobre {{query}}",
+      "done": "Buscó artículos sobre {{query}}",
+      "failed": "No se pudieron buscar artículos sobre {{query}}",
+      "declined": "No se permitió buscar artículos sobre {{query}}",
+      "stopped": "No terminó de buscar artículos sobre {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Buscando {{query}} en alphaXiv",
+      "done": "Buscó {{query}} en alphaXiv",
+      "failed": "No se pudo buscar {{query}} en alphaXiv",
+      "declined": "No se permitió buscar {{query}} en alphaXiv",
+      "stopped": "No terminó de buscar {{query}} en alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Comprobando la cita {{citation}}",
+      "done": "Comprobó la cita {{citation}}",
+      "failed": "No se pudo comprobar la cita",
+      "declined": "No se permitió comprobar la cita",
+      "stopped": "No terminó de comprobar la cita"
+    },
+    "projectLibrarySearch": {
+      "running": "Buscando {{query}} en las fuentes",
+      "done": "Buscó {{query}} en las fuentes",
+      "failed": "No se pudo buscar {{query}} en las fuentes",
+      "declined": "No se permitió buscar {{query}} en las fuentes",
+      "stopped": "No terminó de buscar {{query}} en las fuentes"
+    },
+    "researchTaskCreate": {
+      "running": "Creando la tarea {{title}}",
+      "done": "Creó la tarea {{title}}",
+      "failed": "No se pudo crear la tarea {{title}}",
+      "declined": "No se permitió crear la tarea {{title}}",
+      "stopped": "No terminó de crear la tarea {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Comprobando la tarea {{title}}",
+      "done": "Comprobó la tarea {{title}}",
+      "failed": "No se pudo comprobar la tarea",
+      "declined": "No se permitió comprobar la tarea",
+      "stopped": "No terminó de comprobar la tarea {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Listando tus proyectos en línea",
+      "done": "Listó tus proyectos en línea",
+      "failed": "No se pudieron listar tus proyectos en línea",
+      "declined": "No se permitió listar tus proyectos en línea",
+      "stopped": "No terminó de listar tus proyectos en línea"
+    },
+    "importOverleafProjects": {
+      "running": "Importando proyectos",
+      "done": "Importó proyectos",
+      "failed": "No se pudieron importar los proyectos",
+      "declined": "No se permitió importar los proyectos",
+      "stopped": "No terminó de importar los proyectos"
+    },
+    "openOverleafLive": {
+      "running": "Abriendo {{project}} para editarlo en directo",
+      "done": "Abrió {{project}} para editarlo en directo",
+      "failed": "No se pudo abrir {{project}}",
+      "declined": "No se permitió abrir {{project}}",
+      "stopped": "No terminó de abrir {{project}} para editarlo en directo"
+    },
+    "desktopApps": {
+      "running": "Usando {{app}}",
+      "done": "Usó {{app}}",
+      "failed": "No se pudo usar {{app}}",
+      "declined": "No se permitió usar {{app}}",
+      "stopped": "No terminó de usar {{app}}"
+    },
+    "loadSkill": {
+      "running": "Cargando la habilidad {{skill}}",
+      "done": "Cargó la habilidad {{skill}}",
+      "failed": "No se pudo cargar la habilidad {{skill}}",
+      "declined": "No se permitió cargar la habilidad {{skill}}",
+      "stopped": "No terminó de cargar la habilidad {{skill}}"
+    },
+    "listResearchRoots": {
+      "running": "Listando las carpetas enlazadas",
+      "done": "Listó las carpetas enlazadas",
+      "failed": "No se pudieron listar las carpetas enlazadas",
+      "declined": "No se permitió listar las carpetas enlazadas",
+      "stopped": "No terminó de listar las carpetas enlazadas"
+    },
+    "generic": {
+      "running": "Usando {{tool}}",
+      "done": "Usó {{tool}}",
+      "failed": "No se pudo usar {{tool}}",
+      "declined": "No se permitió usar {{tool}}",
+      "stopped": "No terminó de usar {{tool}}"
+    },
+    "readNote": {
+      "running": "Leyendo esta nota",
+      "done": "Leyó esta nota",
+      "failed": "No se pudo leer esta nota",
+      "declined": "No se permitió leer esta nota",
+      "stopped": "No terminó de leer esta nota"
+    },
+    "proposeNoteEdits": {
+      "running": "Sugiriendo cambios",
+      "done": "Sugirió cambios",
+      "failed": "No se pudieron sugerir cambios",
+      "declined": "No se permitió sugerir cambios",
+      "stopped": "No terminó de sugerir cambios"
+    },
+    "searchNotes": {
+      "running": "Buscando {{query}} en las notas",
+      "done": "Buscó {{query}} en las notas",
+      "failed": "No se pudo buscar {{query}} en las notas",
+      "declined": "No se permitió buscar {{query}} en las notas",
+      "stopped": "No terminó de buscar {{query}} en las notas"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listando las notas con la etiqueta {{tag}}",
+      "done": "Listó las notas con la etiqueta {{tag}}",
+      "failed": "No se pudieron listar las notas",
+      "declined": "No se permitió listar las notas",
+      "stopped": "No terminó de listar las notas con la etiqueta {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Leyendo la nota {{title}}",
+      "done": "Leyó la nota {{title}}",
+      "failed": "No se pudo leer la nota",
+      "declined": "No se permitió leer la nota",
+      "stopped": "No terminó de leer la nota {{title}}"
+    },
+    "createNote": {
+      "running": "Creando la nota {{title}}",
+      "done": "Creó la nota {{title}}",
+      "failed": "No se pudo crear la nota {{title}}",
+      "declined": "No se permitió crear la nota {{title}}",
+      "stopped": "No terminó de crear la nota {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Listando los archivos del proyecto vinculado",
+      "done": "Listó los archivos del proyecto vinculado",
+      "failed": "No se pudieron listar los archivos del proyecto vinculado",
+      "declined": "No se permitió listar los archivos del proyecto vinculado",
+      "stopped": "No terminó de listar los archivos del proyecto vinculado"
+    },
+    "searchRelatedProject": {
+      "running": "Buscando {{query}} en el proyecto vinculado",
+      "done": "Buscó {{query}} en el proyecto vinculado",
+      "failed": "No se pudo buscar en el proyecto vinculado",
+      "declined": "No se permitió buscar en el proyecto vinculado",
+      "stopped": "No terminó de buscar {{query}} en el proyecto vinculado"
+    },
+    "webSearch": {
+      "running": "Buscando {{query}} en la web",
+      "done": "Buscó {{query}} en la web",
+      "failed": "No se pudo buscar {{query}} en la web",
+      "declined": "No se permitió buscar {{query}} en la web",
+      "stopped": "No terminó de buscar {{query}} en la web"
+    },
+    "webFetch": {
+      "running": "Abriendo {{address}}",
+      "done": "Abrió {{address}}",
+      "failed": "No se pudo abrir {{address}}",
+      "declined": "No se permitió abrir {{address}}",
+      "stopped": "No terminó de abrir {{address}}"
+    },
+    "researchContext": {
+      "running": "Leyendo el contexto de investigación",
+      "done": "Leyó el contexto de investigación",
+      "failed": "No se pudo leer el contexto de investigación",
+      "declined": "No se permitió leer el contexto de investigación",
+      "stopped": "No terminó de leer el contexto de investigación"
+    },
+    "listLinkedFiles": {
+      "running": "Listando los archivos enlazados",
+      "done": "Listó los archivos enlazados",
+      "failed": "No se pudieron listar los archivos enlazados",
+      "declined": "No se permitió listar los archivos enlazados",
+      "stopped": "No terminó de listar los archivos enlazados"
+    },
+    "arxivLookup": {
+      "running": "Consultando {{id}} en arXiv",
+      "done": "Consultó {{id}} en arXiv",
+      "failed": "No se pudo consultar {{id}}",
+      "declined": "No se permitió consultar {{id}}",
+      "stopped": "No terminó de consultar {{id}} en arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Obteniendo el BibTeX del DOI {{doi}}",
+      "done": "Obtuvo el BibTeX del DOI {{doi}}",
+      "failed": "No se pudo obtener el BibTeX del DOI {{doi}}",
+      "declined": "No se permitió obtener el BibTeX del DOI {{doi}}",
+      "stopped": "No terminó de obtener el BibTeX del DOI {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Descargando el artículo de arXiv {{id}}",
+      "done": "Descargó el artículo de arXiv {{id}}",
+      "failed": "No se pudo descargar el artículo de arXiv {{id}}",
+      "declined": "No se permitió descargar el artículo de arXiv {{id}}",
+      "stopped": "No terminó de descargar el artículo de arXiv {{id}}"
+    },
+    "crossrefSearch": {
+      "running": "Buscando {{query}} en Crossref",
+      "done": "Buscó {{query}} en Crossref",
+      "failed": "No se pudo buscar en Crossref",
+      "declined": "No se permitió buscar en Crossref",
+      "stopped": "No terminó de buscar {{query}} en Crossref"
+    },
+    "listSkills": {
+      "running": "Listando las habilidades",
+      "done": "Listó las habilidades",
+      "failed": "No se pudieron listar las habilidades",
+      "declined": "No se permitió listar las habilidades",
+      "stopped": "No terminó de listar las habilidades"
+    },
+    "startRun": {
+      "running": "Iniciando la ejecución {{name}}",
+      "done": "Inició la ejecución {{name}}",
+      "failed": "No se pudo iniciar la ejecución {{name}}",
+      "declined": "No se permitió iniciar la ejecución {{name}}",
+      "stopped": "No terminó de iniciar la ejecución {{name}}"
+    },
+    "waitRuns": {
+      "running": "Esperando a las ejecuciones",
+      "done": "Esperó a las ejecuciones",
+      "failed": "No se pudo esperar a las ejecuciones",
+      "declined": "No se permitió esperar a las ejecuciones",
+      "stopped": "No terminó de esperar a las ejecuciones"
+    },
+    "runStatus": {
+      "running": "Comprobando la ejecución {{id}}",
+      "done": "Comprobó la ejecución {{id}}",
+      "failed": "No se pudo comprobar la ejecución {{id}}",
+      "declined": "No se permitió comprobar la ejecución {{id}}",
+      "stopped": "No terminó de comprobar la ejecución {{id}}"
+    },
+    "readRunLog": {
+      "running": "Leyendo el registro de la ejecución {{id}}",
+      "done": "Leyó el registro de la ejecución {{id}}",
+      "failed": "No se pudo leer el registro de la ejecución {{id}}",
+      "declined": "No se permitió leer el registro de la ejecución {{id}}",
+      "stopped": "No terminó de leer el registro de la ejecución {{id}}"
+    },
+    "cancelRun": {
+      "running": "Deteniendo la ejecución {{id}}",
+      "done": "Detuvo la ejecución {{id}}",
+      "failed": "No se pudo detener la ejecución {{id}}",
+      "declined": "No se permitió detener la ejecución {{id}}",
+      "stopped": "No terminó de detener la ejecución {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Añadiendo al registro de resultados",
+      "done": "Añadió al registro de resultados",
+      "failed": "No se pudo añadir al registro de resultados",
+      "declined": "No se permitió añadir al registro de resultados",
+      "stopped": "No terminó de añadir al registro de resultados"
+    },
+    "resultsTable": {
+      "running": "Creando una tabla de resultados",
+      "done": "Creó una tabla de resultados",
+      "failed": "No se pudo crear la tabla de resultados",
+      "declined": "No se permitió crear la tabla de resultados",
+      "stopped": "No terminó de crear la tabla de resultados"
+    },
+    "readPaper": {
+      "running": "Leyendo el artículo {{paper}}",
+      "done": "Leyó el artículo {{paper}}",
+      "failed": "No se pudo leer el artículo",
+      "declined": "No se permitió leer el artículo",
+      "stopped": "No terminó de leer el artículo"
+    },
+    "desktopStart": {
+      "running": "Activando el control del escritorio",
+      "done": "Activó el control del escritorio",
+      "failed": "No se pudo activar el control del escritorio",
+      "declined": "No se permitió activar el control del escritorio",
+      "stopped": "No terminó de activar el control del escritorio"
+    },
+    "desktopEnd": {
+      "running": "Desactivando el control del escritorio",
+      "done": "Desactivó el control del escritorio",
+      "failed": "No se pudo desactivar el control del escritorio",
+      "declined": "No se permitió desactivar el control del escritorio",
+      "stopped": "No terminó de desactivar el control del escritorio"
+    },
+    "desktopListApps": {
+      "running": "Listando las aplicaciones",
+      "done": "Listó las aplicaciones",
+      "failed": "No se pudieron listar las aplicaciones",
+      "declined": "No se permitió listar las aplicaciones",
+      "stopped": "No terminó de listar las aplicaciones"
+    },
+    "desktopListWindows": {
+      "running": "Listando las ventanas",
+      "done": "Listó las ventanas",
+      "failed": "No se pudieron listar las ventanas",
+      "declined": "No se permitió listar las ventanas",
+      "stopped": "No terminó de listar las ventanas"
+    },
+    "browserReadPage": {
+      "running": "Leyendo la página del navegador",
+      "done": "Leyó la página del navegador",
+      "failed": "No se pudo leer la página del navegador",
+      "declined": "No se permitió leer la página del navegador",
+      "stopped": "No terminó de leer la página del navegador"
+    },
+    "browserPrepare": {
+      "running": "Preparando el navegador",
+      "done": "Preparó el navegador",
+      "failed": "No se pudo preparar el navegador",
+      "declined": "No se permitió preparar el navegador",
+      "stopped": "No terminó de preparar el navegador"
+    },
+    "desktopReadWindow": {
+      "running": "Leyendo la ventana de la aplicación {{app}}",
+      "done": "Leyó la ventana de la aplicación {{app}}",
+      "failed": "No se pudo leer la ventana de la aplicación {{app}}",
+      "declined": "No se permitió leer la ventana de la aplicación {{app}}",
+      "stopped": "No terminó de leer la ventana de la aplicación {{app}}"
+    },
+    "desktopOpenApp": {
+      "running": "Abriendo {{app}}",
+      "done": "Abrió {{app}}",
+      "failed": "No se pudo abrir {{app}}",
+      "declined": "No se permitió abrir {{app}}",
+      "stopped": "No terminó de abrir {{app}}"
+    },
+    "desktopClick": {
+      "running": "Haciendo clic en {{app}}",
+      "done": "Hizo clic en {{app}}",
+      "failed": "No se pudo hacer clic en {{app}}",
+      "declined": "No se permitió hacer clic en {{app}}",
+      "stopped": "No terminó de hacer clic en {{app}}"
+    },
+    "desktopType": {
+      "running": "Escribiendo en {{app}}",
+      "done": "Escribió en {{app}}",
+      "failed": "No se pudo escribir en {{app}}",
+      "declined": "No se permitió escribir en {{app}}",
+      "stopped": "No terminó de escribir en {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Pulsando teclas en {{app}}",
+      "done": "Pulsó teclas en {{app}}",
+      "failed": "No se pudieron pulsar teclas en {{app}}",
+      "declined": "No se permitió pulsar teclas en {{app}}",
+      "stopped": "No terminó de pulsar teclas en {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Desplazándose en {{app}}",
+      "done": "Se desplazó en {{app}}",
+      "failed": "No pudo desplazarse en {{app}}",
+      "declined": "No se permitió desplazarse en {{app}}",
+      "stopped": "No terminó de desplazarse en {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Estableciendo un valor en {{app}}",
+      "done": "Estableció un valor en {{app}}",
+      "failed": "No se pudo establecer un valor en {{app}}",
+      "declined": "No se permitió establecer un valor en {{app}}",
+      "stopped": "No terminó de establecer un valor en {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Ejecutando pasos en {{app}}",
+      "done": "Ejecutó pasos en {{app}}",
+      "failed": "No se pudieron ejecutar pasos en {{app}}",
+      "declined": "No se permitió ejecutar pasos en {{app}}",
+      "stopped": "No terminó de ejecutar pasos en {{app}}"
+    },
+    "desktopScript": {
+      "running": "Ejecutando un script en {{app}}",
+      "done": "Ejecutó un script en {{app}}",
+      "failed": "No se pudo ejecutar un script en {{app}}",
+      "declined": "No se permitió ejecutar un script en {{app}}",
+      "stopped": "No terminó de ejecutar un script en {{app}}"
+    },
+    "browserClick": {
+      "running": "Haciendo clic en {{site}}",
+      "done": "Hizo clic en {{site}}",
+      "failed": "No se pudo hacer clic en {{site}}",
+      "declined": "No se permitió hacer clic en {{site}}",
+      "stopped": "No terminó de hacer clic en {{site}}"
+    },
+    "browserType": {
+      "running": "Escribiendo en {{site}}",
+      "done": "Escribió en {{site}}",
+      "failed": "No se pudo escribir en {{site}}",
+      "declined": "No se permitió escribir en {{site}}",
+      "stopped": "No terminó de escribir en {{site}}"
+    },
+    "browserSelect": {
+      "running": "Eligiendo una opción en {{site}}",
+      "done": "Eligió una opción en {{site}}",
+      "failed": "No se pudo elegir una opción en {{site}}",
+      "declined": "No se permitió elegir una opción en {{site}}",
+      "stopped": "No terminó de elegir una opción en {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Leyendo un archivo",
+      "done": "Leyó un archivo",
+      "failed": "No se pudo leer un archivo",
+      "declined": "No se permitió leer un archivo",
+      "stopped": "No terminó de leer un archivo"
+    },
+    "listFolder": {
+      "running": "Listando una carpeta",
+      "done": "Listó una carpeta",
+      "failed": "No se pudo listar una carpeta",
+      "declined": "No se permitió listar una carpeta",
+      "stopped": "No terminó de listar una carpeta"
+    },
+    "searchProject": {
+      "running": "Buscando en el proyecto",
+      "done": "Buscó en el proyecto",
+      "failed": "No se pudo buscar en el proyecto",
+      "declined": "No se permitió buscar en el proyecto",
+      "stopped": "No terminó de buscar en el proyecto"
+    },
+    "showLocation": {
+      "running": "Mostrando una ubicación",
+      "done": "Mostró una ubicación",
+      "failed": "No se pudo mostrar una ubicación",
+      "declined": "No se permitió mostrar una ubicación",
+      "stopped": "No terminó de mostrar una ubicación"
+    },
+    "changeFile": {
+      "running": "Modificando un archivo",
+      "done": "Modificó un archivo",
+      "failed": "No se pudo modificar un archivo",
+      "declined": "No se permitió modificar un archivo",
+      "stopped": "No terminó de modificar un archivo"
+    },
+    "createFile": {
+      "running": "Creando un archivo",
+      "done": "Creó un archivo",
+      "failed": "No se pudo crear un archivo",
+      "declined": "No se permitió crear un archivo",
+      "stopped": "No terminó de crear un archivo"
+    },
+    "renameFile": {
+      "running": "Renombrando un archivo",
+      "done": "Renombró un archivo",
+      "failed": "No se pudo renombrar un archivo",
+      "declined": "No se permitió renombrar un archivo",
+      "stopped": "No terminó de renombrar un archivo"
+    },
+    "moveFile": {
+      "running": "Moviendo un archivo",
+      "done": "Movió un archivo",
+      "failed": "No se pudo mover un archivo",
+      "declined": "No se permitió mover un archivo",
+      "stopped": "No terminó de mover un archivo"
+    },
+    "deleteFile": {
+      "running": "Eliminando un archivo",
+      "done": "Eliminó un archivo",
+      "failed": "No se pudo eliminar un archivo",
+      "declined": "No se permitió eliminar un archivo",
+      "stopped": "No terminó de eliminar un archivo"
+    },
+    "setMainDoc": {
+      "running": "Estableciendo el documento principal",
+      "done": "Estableció el documento principal",
+      "failed": "No se pudo establecer el documento principal",
+      "declined": "No se permitió establecer el documento principal",
+      "stopped": "No terminó de establecer el documento principal"
+    },
+    "compile": {
+      "running": "Compilando el documento",
+      "done": "Compiló el documento",
+      "failed": "No se pudo compilar el documento",
+      "declined": "No se permitió compilar el documento",
+      "stopped": "No terminó de compilar el documento",
+      "skipped": "Omitió compilar el documento"
+    },
+    "verifyPdfPages": {
+      "running": "Comprobando las páginas del PDF",
+      "done": "Comprobó las páginas del PDF",
+      "failed": "No se pudieron comprobar las páginas del PDF",
+      "declined": "No se permitió comprobar las páginas del PDF",
+      "stopped": "No terminó de comprobar las páginas del PDF"
+    },
+    "command": {
+      "running": "Ejecutando un comando",
+      "done": "Ejecutó un comando",
+      "failed": "Un comando falló",
+      "declined": "No se permitió ejecutar un comando",
+      "stopped": "No terminó de ejecutar un comando"
+    },
+    "startAgent": {
+      "running": "Iniciando un agente",
+      "done": "Inició un agente",
+      "failed": "No se pudo iniciar un agente",
+      "declined": "No se permitió iniciar un agente",
+      "stopped": "No terminó de iniciar un agente"
+    },
+    "sendMessage": {
+      "running": "Enviando un mensaje a un agente",
+      "done": "Envió un mensaje a un agente",
+      "failed": "No se pudo enviar un mensaje a un agente",
+      "declined": "No se permitió enviar un mensaje a un agente",
+      "stopped": "No terminó de enviar un mensaje a un agente"
+    },
+    "followupTask": {
+      "running": "Enviando una tarea de seguimiento a un agente",
+      "done": "Envió una tarea de seguimiento a un agente",
+      "failed": "No se pudo enviar una tarea de seguimiento a un agente",
+      "declined": "No se permitió enviar una tarea de seguimiento a un agente",
+      "stopped": "No terminó de enviar una tarea de seguimiento a un agente"
+    },
+    "waitAgent": {
+      "running": "Esperando a un agente",
+      "done": "Esperó a un agente",
+      "failed": "No se pudo esperar a un agente",
+      "declined": "No se permitió esperar a un agente",
+      "stopped": "No terminó de esperar a un agente"
+    },
+    "interruptAgent": {
+      "running": "Deteniendo un agente",
+      "done": "Detuvo un agente",
+      "failed": "No se pudo detener un agente",
+      "declined": "No se permitió detener un agente",
+      "stopped": "No terminó de detener un agente"
+    },
+    "closeAgent": {
+      "running": "Cerrando un agente",
+      "done": "Cerró un agente",
+      "failed": "No se pudo cerrar un agente",
+      "declined": "No se permitió cerrar un agente",
+      "stopped": "No terminó de cerrar un agente"
+    },
+    "insertFigure": {
+      "running": "Insertando una figura",
+      "done": "Insertó una figura",
+      "failed": "No se pudo insertar la figura",
+      "declined": "No se permitió insertar la figura",
+      "stopped": "No terminó de insertar la figura"
+    },
+    "loadImage": {
+      "running": "Viendo una imagen",
+      "done": "Vio una imagen",
+      "failed": "No se pudo ver una imagen",
+      "declined": "No se permitió ver una imagen",
+      "stopped": "No terminó de ver una imagen"
+    },
+    "literatureSearch": {
+      "running": "Buscando artículos",
+      "done": "Buscó artículos",
+      "failed": "No se pudieron buscar artículos",
+      "declined": "No se permitió buscar artículos",
+      "stopped": "No terminó de buscar artículos"
+    },
+    "alphaxivSearch": {
+      "running": "Buscando en alphaXiv",
+      "done": "Buscó en alphaXiv",
+      "failed": "No se pudo buscar en alphaXiv",
+      "declined": "No se permitió buscar en alphaXiv",
+      "stopped": "No terminó de buscar en alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Comprobando una cita",
+      "done": "Comprobó una cita",
+      "failed": "No se pudo comprobar la cita",
+      "declined": "No se permitió comprobar la cita",
+      "stopped": "No terminó de comprobar la cita"
+    },
+    "projectLibrarySearch": {
+      "running": "Buscando en las fuentes",
+      "done": "Buscó en las fuentes",
+      "failed": "No se pudo buscar en las fuentes",
+      "declined": "No se permitió buscar en las fuentes",
+      "stopped": "No terminó de buscar en las fuentes"
+    },
+    "researchTaskCreate": {
+      "running": "Creando una tarea",
+      "done": "Creó una tarea",
+      "failed": "No se pudo crear una tarea",
+      "declined": "No se permitió crear una tarea",
+      "stopped": "No terminó de crear una tarea"
+    },
+    "researchTaskStatus": {
+      "running": "Comprobando una tarea",
+      "done": "Comprobó una tarea",
+      "failed": "No se pudo comprobar la tarea",
+      "declined": "No se permitió comprobar la tarea",
+      "stopped": "No terminó de comprobar una tarea"
+    },
+    "openOverleafLive": {
+      "running": "Abriendo un proyecto para editarlo en directo",
+      "done": "Abrió un proyecto para editarlo en directo",
+      "failed": "No se pudo abrir el proyecto",
+      "declined": "No se permitió abrir el proyecto",
+      "stopped": "No terminó de abrir un proyecto para editarlo en directo"
+    },
+    "desktopApps": {
+      "running": "Usando aplicaciones de escritorio",
+      "done": "Usó aplicaciones de escritorio",
+      "failed": "No se pudieron usar las aplicaciones de escritorio",
+      "declined": "No se permitió usar las aplicaciones de escritorio",
+      "stopped": "No terminó de usar las aplicaciones de escritorio"
+    },
+    "loadSkill": {
+      "running": "Cargando una habilidad",
+      "done": "Cargó una habilidad",
+      "failed": "No se pudo cargar una habilidad",
+      "declined": "No se permitió cargar una habilidad",
+      "stopped": "No terminó de cargar una habilidad"
+    },
+    "generic": {
+      "running": "Usando una herramienta",
+      "done": "Usó una herramienta",
+      "failed": "No se pudo usar una herramienta",
+      "declined": "No se permitió usar una herramienta",
+      "stopped": "No terminó de usar una herramienta"
+    },
+    "searchNotes": {
+      "running": "Buscando en las notas",
+      "done": "Buscó en las notas",
+      "failed": "No se pudo buscar en las notas",
+      "declined": "No se permitió buscar en las notas",
+      "stopped": "No terminó de buscar en las notas"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listando notas",
+      "done": "Listó notas",
+      "failed": "No se pudieron listar las notas",
+      "declined": "No se permitió listar las notas",
+      "stopped": "No terminó de listar las notas"
+    },
+    "readNoteById": {
+      "running": "Leyendo una nota",
+      "done": "Leyó una nota",
+      "failed": "No se pudo leer la nota",
+      "declined": "No se permitió leer la nota",
+      "stopped": "No terminó de leer una nota"
+    },
+    "createNote": {
+      "running": "Creando una nota",
+      "done": "Creó una nota",
+      "failed": "No se pudo crear una nota",
+      "declined": "No se permitió crear una nota",
+      "stopped": "No terminó de crear una nota"
+    },
+    "searchRelatedProject": {
+      "running": "Buscando en el proyecto vinculado",
+      "done": "Buscó en el proyecto vinculado",
+      "failed": "No se pudo buscar en el proyecto vinculado",
+      "declined": "No se permitió buscar en el proyecto vinculado",
+      "stopped": "No terminó de buscar en el proyecto vinculado"
+    },
+    "webSearch": {
+      "running": "Buscando en la web",
+      "done": "Buscó en la web",
+      "failed": "No se pudo buscar en la web",
+      "declined": "No se permitió buscar en la web",
+      "stopped": "No terminó de buscar en la web"
+    },
+    "webFetch": {
+      "running": "Abriendo una página",
+      "done": "Abrió una página",
+      "failed": "No se pudo abrir la página",
+      "declined": "No se permitió abrir la página",
+      "stopped": "No terminó de abrir una página"
+    },
+    "arxivLookup": {
+      "running": "Consultando un artículo en arXiv",
+      "done": "Consultó un artículo en arXiv",
+      "failed": "No se pudo consultar el artículo",
+      "declined": "No se permitió consultar el artículo",
+      "stopped": "No terminó de consultar un artículo en arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Obteniendo el BibTeX",
+      "done": "Obtuvo el BibTeX",
+      "failed": "No se pudo obtener el BibTeX",
+      "declined": "No se permitió obtener el BibTeX",
+      "stopped": "No terminó de obtener el BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "Descargando un artículo de arXiv",
+      "done": "Descargó un artículo de arXiv",
+      "failed": "No se pudo descargar el artículo de arXiv",
+      "declined": "No se permitió descargar el artículo de arXiv",
+      "stopped": "No terminó de descargar un artículo de arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Buscando en Crossref",
+      "done": "Buscó en Crossref",
+      "failed": "No se pudo buscar en Crossref",
+      "declined": "No se permitió buscar en Crossref",
+      "stopped": "No terminó de buscar en Crossref"
+    },
+    "startRun": {
+      "running": "Iniciando una ejecución",
+      "done": "Inició una ejecución",
+      "failed": "No se pudo iniciar una ejecución",
+      "declined": "No se permitió iniciar una ejecución",
+      "stopped": "No terminó de iniciar una ejecución"
+    },
+    "runStatus": {
+      "running": "Comprobando una ejecución",
+      "done": "Comprobó una ejecución",
+      "failed": "No se pudo comprobar una ejecución",
+      "declined": "No se permitió comprobar una ejecución",
+      "stopped": "No terminó de comprobar una ejecución"
+    },
+    "readRunLog": {
+      "running": "Leyendo el registro de una ejecución",
+      "done": "Leyó el registro de una ejecución",
+      "failed": "No se pudo leer el registro de una ejecución",
+      "declined": "No se permitió leer el registro de una ejecución",
+      "stopped": "No terminó de leer el registro de una ejecución"
+    },
+    "cancelRun": {
+      "running": "Deteniendo una ejecución",
+      "done": "Detuvo una ejecución",
+      "failed": "No se pudo detener una ejecución",
+      "declined": "No se permitió detener una ejecución",
+      "stopped": "No terminó de detener una ejecución"
+    },
+    "readPaper": {
+      "running": "Leyendo un artículo",
+      "done": "Leyó un artículo",
+      "failed": "No se pudo leer el artículo",
+      "declined": "No se permitió leer el artículo",
+      "stopped": "No terminó de leer el artículo"
+    },
+    "desktopReadWindow": {
+      "running": "Leyendo una ventana",
+      "done": "Leyó una ventana",
+      "failed": "No se pudo leer la ventana",
+      "declined": "No se permitió leer la ventana",
+      "stopped": "No terminó de leer una ventana"
+    },
+    "desktopOpenApp": {
+      "running": "Abriendo una aplicación",
+      "done": "Abrió una aplicación",
+      "failed": "No se pudo abrir la aplicación",
+      "declined": "No se permitió abrir la aplicación",
+      "stopped": "No terminó de abrir una aplicación"
+    },
+    "desktopClick": {
+      "running": "Haciendo clic en una aplicación",
+      "done": "Hizo clic en una aplicación",
+      "failed": "No se pudo hacer clic en la aplicación",
+      "declined": "No se permitió hacer clic en la aplicación",
+      "stopped": "No terminó de hacer clic en una aplicación"
+    },
+    "desktopType": {
+      "running": "Escribiendo en una aplicación",
+      "done": "Escribió en una aplicación",
+      "failed": "No se pudo escribir en la aplicación",
+      "declined": "No se permitió escribir en la aplicación",
+      "stopped": "No terminó de escribir en una aplicación"
+    },
+    "desktopKeys": {
+      "running": "Pulsando teclas en una aplicación",
+      "done": "Pulsó teclas en una aplicación",
+      "failed": "No se pudieron pulsar teclas en la aplicación",
+      "declined": "No se permitió pulsar teclas en la aplicación",
+      "stopped": "No terminó de pulsar teclas en una aplicación"
+    },
+    "desktopScroll": {
+      "running": "Desplazándose en una aplicación",
+      "done": "Se desplazó en una aplicación",
+      "failed": "No pudo desplazarse en la aplicación",
+      "declined": "No se permitió desplazarse en la aplicación",
+      "stopped": "No terminó de desplazarse en una aplicación"
+    },
+    "desktopSetValue": {
+      "running": "Estableciendo un valor en una aplicación",
+      "done": "Estableció un valor en una aplicación",
+      "failed": "No se pudo establecer un valor en la aplicación",
+      "declined": "No se permitió establecer un valor en la aplicación",
+      "stopped": "No terminó de establecer un valor en una aplicación"
+    },
+    "desktopSteps": {
+      "running": "Ejecutando pasos en una aplicación",
+      "done": "Ejecutó pasos en una aplicación",
+      "failed": "No se pudieron ejecutar pasos en la aplicación",
+      "declined": "No se permitió ejecutar pasos en la aplicación",
+      "stopped": "No terminó de ejecutar pasos en una aplicación"
+    },
+    "desktopScript": {
+      "running": "Ejecutando un script en una aplicación",
+      "done": "Ejecutó un script en una aplicación",
+      "failed": "No se pudo ejecutar un script en la aplicación",
+      "declined": "No se permitió ejecutar un script en la aplicación",
+      "stopped": "No terminó de ejecutar un script en una aplicación"
+    },
+    "browserClick": {
+      "running": "Haciendo clic en una página",
+      "done": "Hizo clic en una página",
+      "failed": "No se pudo hacer clic en la página",
+      "declined": "No se permitió hacer clic en la página",
+      "stopped": "No terminó de hacer clic en una página"
+    },
+    "browserType": {
+      "running": "Escribiendo en una página",
+      "done": "Escribió en una página",
+      "failed": "No se pudo escribir en la página",
+      "declined": "No se permitió escribir en la página",
+      "stopped": "No terminó de escribir en una página"
+    },
+    "browserSelect": {
+      "running": "Eligiendo una opción en una página",
+      "done": "Eligió una opción en una página",
+      "failed": "No se pudo elegir una opción en la página",
+      "declined": "No se permitió elegir una opción en la página",
+      "stopped": "No terminó de elegir una opción en una página"
+    }
+  },
+  "group": {
+    "read_one": "leyó {{count}} archivo",
+    "read_many": "leyó {{count}} archivos",
+    "read_other": "leyó {{count}} archivos",
+    "changed_one": "modificó {{count}} archivo",
+    "changed_many": "modificó {{count}} archivos",
+    "changed_other": "modificó {{count}} archivos",
+    "ran_one": "ejecutó {{count}} comando",
+    "ran_many": "ejecutó {{count}} comandos",
+    "ran_other": "ejecutó {{count}} comandos",
+    "searched_one": "buscó {{count}} vez",
+    "searched_many": "buscó {{count}} veces",
+    "searched_other": "buscó {{count}} veces",
+    "listed": "listó archivos",
+    "web_one": "buscó en la web {{count}} vez",
+    "web_many": "buscó en la web {{count}} veces",
+    "web_other": "buscó en la web {{count}} veces",
+    "opened_one": "abrió {{count}} página",
+    "opened_many": "abrió {{count}} páginas",
+    "opened_other": "abrió {{count}} páginas",
+    "tools_one": "usó {{count}} herramienta",
+    "tools_many": "usó {{count}} herramientas",
+    "tools_other": "usó {{count}} herramientas",
+    "integration": "usó la integración {{server}}",
+    "integrations": "usó las integraciones {{servers}}",
+    "apps": "usó {{apps}}",
+    "other_one": "realizó {{count}} acción más",
+    "other_many": "realizó {{count}} acciones más",
+    "other_other": "realizó {{count}} acciones más",
+    "thought": "Pensó",
+    "thoughts": "Pensó (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Petición de aprobación resuelta",
+    "outcome": {
+      "approved": "Aprobada",
+      "approvedProject": "Aprobada para este proyecto",
+      "approvedAlways": "Siempre permitida",
+      "declined": "Rechazada",
+      "declinedAlways": "Siempre rechazada",
+      "dismissed": "Descartada"
+    }
+  },
+  "body": {
+    "noOutput": "Sin salida.",
+    "outputCut": "La salida se recortó",
+    "lines": "Líneas {{start}} a {{end}}",
+    "fileContents": "Contenido del archivo",
+    "matches_one": "{{count}} coincidencia",
+    "matches_many": "{{count}} coincidencias",
+    "matches_other": "{{count}} coincidencias"
+  },
+  "compaction": {
+    "running": "Resumiendo el contexto anterior",
+    "done": "Resumió el contexto anterior",
+    "failed": "No se pudo resumir el contexto anterior"
+  },
+  "summary": {
+    "exitCode": "código de salida {{code}}",
+    "timedOut": "tiempo agotado",
+    "stopped": "detenido",
+    "declined": "rechazado",
+    "line": "Línea {{line}}",
+    "folder": "Carpeta"
+  },
+  "subject": {
+    "more": "{{path}} +{{count}} más"
+  }
+}

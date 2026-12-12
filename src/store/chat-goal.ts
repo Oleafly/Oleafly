@@ -8,19 +8,20 @@ export interface ChatGoalState {
   goal: (projectId: string | null) => string;
   setGoal: (projectId: string | null, goal: string) => void;
   clearGoal: (projectId: string | null) => void;
+  forget: (key: string) => void;
 }
 
-const storageKey = (projectId: string) => `oleafly.chat-goal.${projectId}`;
+export const chatGoalStorageKey = (projectId: string) => `oleafly.chat-goal.${projectId}`;
 
 function readStored(projectId: string): string {
-  return (readString(storageKey(projectId)) ?? "").trim();
+  return (readString(chatGoalStorageKey(projectId)) ?? "").trim();
 }
 
 function writeStored(projectId: string, goal: string): void {
   if (goal) {
-    writeString(storageKey(projectId), goal);
+    writeString(chatGoalStorageKey(projectId), goal);
   } else {
-    removeKey(storageKey(projectId));
+    removeKey(chatGoalStorageKey(projectId));
   }
 }
 
@@ -62,5 +63,13 @@ export const useChatGoalStore = create<ChatGoalState>((set, get) => ({
   },
   clearGoal: (projectId) => {
     get().setGoal(projectId, "");
+  },
+  forget: (key) => {
+    removeKey(chatGoalStorageKey(key));
+    set((state) => {
+      const { [key]: _goal, ...goalsByProject } = state.goalsByProject;
+      const { [key]: _loaded, ...loaded } = state.loaded;
+      return { goalsByProject, loaded };
+    });
   },
 }));

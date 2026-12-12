@@ -426,11 +426,14 @@ fn shell_escape_trust_record(project_id: &str) -> Result<Option<ShellEscapeTrust
 }
 
 pub(crate) fn shell_escape_trusted(project_id: &str) -> Result<bool, String> {
-    Ok(shell_escape_trust_record(project_id)?.is_some())
+    Ok(shell_escape_trust_record(paths::base_project_id(project_id))?.is_some())
 }
 
 pub(crate) fn shell_escape_shared_project(project_id: &str) -> Result<Option<String>, String> {
-    Ok(shell_escape_trust_record(project_id)?.and_then(|record| record.shared_project))
+    Ok(
+        shell_escape_trust_record(paths::base_project_id(project_id))?
+            .and_then(|record| record.shared_project),
+    )
 }
 
 #[cfg(test)]
@@ -5165,7 +5168,7 @@ pub(crate) fn list_projects_blocking() -> Result<Vec<ProjectInfo>, String> {
             continue;
         }
         let id = entry.file_name().to_string_lossy().into_owned();
-        if let Err(error) = paths::validate_project_id(&id) {
+        if let Err(error) = paths::validate_plain_project_id(&id) {
             if !id.starts_with(".oleafly-") {
                 log_project_enumeration_skip(&id, &error);
             }
@@ -7201,6 +7204,16 @@ pub async fn export_pdf(
         .as_deref()
         .map(crate::commands::decode_b64)
         .transpose()?;
+    export_pdf_bytes(project_id, dest, bytes, &state).await
+}
+
+pub(crate) async fn export_pdf_bytes(
+    project_id: String,
+    dest: String,
+    bytes: Option<Vec<u8>>,
+    state: &crate::state::AppState,
+) -> Result<(), String> {
+    crate::path_grants::require_save(&dest)?;
     let staged_project = project_id.clone();
     let staged_dest = dest.clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -9353,7 +9366,8 @@ async fn recycle_admitted(project_id: String, admission: MutationAdmission) -> R
         let overleaf = crate::overleaf::overleaf_link_of(&project_id)
             .ok()
             .flatten();
-        let ((), _) = admission.run_with_change_status(|| {
+        let repository = crate::chat_trees::repository_of(&project_id);
+        let (recycled, _) = admission.run_with_change_status(|| {
             with_project_metadata_lock_held(&project_id, || {
                 let root = paths::projects_root()?
                     .canonicalize()
@@ -9370,10 +9384,12 @@ async fn recycle_admitted(project_id: String, admission: MutationAdmission) -> R
                 if overleaf.is_some() {
                     let _ = crate::collab::live::overleaf::remove_folder_lock(verified.path());
                 }
-                crate::storage::recycle_project_directory(&verified, &project_name)?;
-                Ok(((), true))
+                let recycled = crate::storage::recycle_project_directory(&verified, &project_name)?;
+                Ok((recycled, true))
             })
         })?;
+        let moved = repository.and_then(|_| crate::storage::recycled_project(&recycled).ok());
+        crate::chat_trees::discard_project(&project_id, moved.as_deref());
         if let Some(link) = overleaf {
             let _ =
                 crate::collab::live::overleaf::forget_overleaf_project(&link, &project_id, None);

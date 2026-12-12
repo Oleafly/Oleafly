@@ -108,6 +108,101 @@ pub struct ToolsModelChoice {
 const MAX_TOOLS_PROVIDER_CHARS: usize = 128;
 const MAX_TOOLS_MODEL_CHARS: usize = 512;
 const MAX_TOOLS_LABEL_CHARS: usize = 120;
+const MAX_MODEL_FAVORITES: usize = 256;
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct ModelFavorite {
+    pub provider: String,
+    pub model: String,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct ModelFavoriteChange {
+    pub provider: String,
+    pub model: String,
+    pub favorite: bool,
+}
+
+fn model_favorite(provider: &str, model: &str) -> Option<ModelFavorite> {
+    let fits = |text: &str, max: usize| {
+        !text.is_empty() && text.chars().count() <= max && !text.chars().any(char::is_control)
+    };
+    let (provider, model) = (provider.trim(), model.trim());
+    (fits(provider, MAX_TOOLS_PROVIDER_CHARS) && fits(model, MAX_TOOLS_MODEL_CHARS)).then(|| {
+        ModelFavorite {
+            provider: provider.to_owned(),
+            model: model.to_owned(),
+        }
+    })
+}
+
+pub(crate) fn normalize_model_favorites(favorites: Vec<ModelFavorite>) -> Vec<ModelFavorite> {
+    let mut kept: Vec<ModelFavorite> = Vec::new();
+    for favorite in favorites {
+        if kept.len() == MAX_MODEL_FAVORITES {
+            break;
+        }
+        match model_favorite(&favorite.provider, &favorite.model) {
+            Some(favorite) if !kept.contains(&favorite) => kept.push(favorite),
+            _ => {}
+        }
+    }
+    kept
+}
+
+fn model_favorites_from_value<'de, D>(deserializer: D) -> Result<Vec<ModelFavorite>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = serde_json::Value::deserialize(deserializer)?;
+    let favorites = value
+        .as_array()
+        .map(|entries| {
+            entries
+                .iter()
+                .filter_map(|entry| {
+                    Some(ModelFavorite {
+                        provider: entry.get("provider")?.as_str()?.to_owned(),
+                        model: entry.get("model")?.as_str()?.to_owned(),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(normalize_model_favorites(favorites))
+}
+
+pub(crate) fn apply_model_favorite_changes(
+    favorites: &[ModelFavorite],
+    changes: &[ModelFavoriteChange],
+) -> Result<Vec<ModelFavorite>, String> {
+    let mut wanted: Vec<(ModelFavorite, bool)> = Vec::with_capacity(changes.len());
+    for change in changes {
+        let pair = model_favorite(&change.provider, &change.model)
+            .ok_or_else(|| "Pick a model to add to favorites.".to_string())?;
+        match wanted.iter_mut().find(|(known, _)| known == &pair) {
+            Some(entry) => entry.1 = change.favorite,
+            None => wanted.push((pair, change.favorite)),
+        }
+    }
+    let mut next: Vec<ModelFavorite> = favorites
+        .iter()
+        .filter(|favorite| !wanted.iter().any(|(pair, on)| !on && pair == *favorite))
+        .cloned()
+        .collect();
+    for (pair, _) in wanted.into_iter().filter(|(_, on)| *on) {
+        if next.contains(&pair) {
+            continue;
+        }
+        if next.len() >= MAX_MODEL_FAVORITES {
+            return Err(format!(
+                "You can have up to {MAX_MODEL_FAVORITES} favorite models. Remove one to add another."
+            ));
+        }
+        next.push(pair);
+    }
+    Ok(normalize_model_favorites(next))
+}
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Persona {
@@ -195,6 +290,8 @@ pub struct AppConfig {
     pub ai_model_probes: BTreeMap<String, ModelProbe>,
     #[serde(default)]
     pub ai_model_lists_refreshed_at: BTreeMap<String, u64>,
+    #[serde(default, deserialize_with = "model_favorites_from_value")]
+    pub ai_model_favorites: Vec<ModelFavorite>,
     #[serde(default)]
     pub ai_personas: Vec<Persona>,
     #[serde(default)]
@@ -306,6 +403,7 @@ impl Default for AppConfig {
             ai_tools_model: None,
             ai_model_probes: BTreeMap::new(),
             ai_model_lists_refreshed_at: BTreeMap::new(),
+            ai_model_favorites: Vec::new(),
             ai_personas: Vec::new(),
             ai_starter_personas_seeded: false,
             ai_saved_instructions: Vec::new(),
@@ -634,6 +732,26 @@ pub async fn set_ai_tools_model(choice: Option<ToolsModelChoice>) -> Result<(), 
     tauri::async_runtime::spawn_blocking(move || set_ai_tools_model_blocking(choice))
         .await
         .map_err(|error| format!("failed to save the Tools model: {error}"))?
+}
+
+pub(crate) fn set_ai_model_favorites_blocking(
+    changes: Vec<ModelFavoriteChange>,
+) -> Result<AppConfig, String> {
+    update_config(|config| {
+        config.ai_model_favorites =
+            apply_model_favorite_changes(&config.ai_model_favorites, &changes)?;
+        Ok(())
+    })?;
+    get_config_blocking()
+}
+
+#[tauri::command]
+pub async fn set_ai_model_favorites(
+    changes: Vec<ModelFavoriteChange>,
+) -> Result<AppConfig, String> {
+    tauri::async_runtime::spawn_blocking(move || set_ai_model_favorites_blocking(changes))
+        .await
+        .map_err(|error| format!("failed to save the favorite models: {error}"))?
 }
 
 pub(crate) const LATEXMK_ENGINE: &str = "latexmk";
@@ -1308,6 +1426,7 @@ fn set_config_blocking(mut config: AppConfig) -> Result<(), String> {
     config.mcp_servers = stored.mcp_servers;
     config.typst_default_version = stored.typst_default_version;
     config.ai_tools_model = stored.ai_tools_model;
+    config.ai_model_favorites = stored.ai_model_favorites;
     config.latex_default_engine = stored.latex_default_engine;
     config.tex_distribution = stored.tex_distribution;
     config.download_source = stored.download_source;
@@ -3778,6 +3897,185 @@ mod tests {
         assert!(!std::fs::read_to_string(config_path().unwrap())
             .unwrap()
             .contains("ai_tools_model"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    fn favorite(provider: &str, model: &str) -> ModelFavorite {
+        ModelFavorite {
+            provider: provider.into(),
+            model: model.into(),
+        }
+    }
+
+    fn change(provider: &str, model: &str, favorite: bool) -> ModelFavoriteChange {
+        ModelFavoriteChange {
+            provider: provider.into(),
+            model: model.into(),
+            favorite,
+        }
+    }
+
+    #[test]
+    fn old_configs_start_with_no_favorite_models() {
+        let config: AppConfig = serde_json::from_str("{}").unwrap();
+        assert!(config.ai_model_favorites.is_empty());
+        assert!(AppConfig::default().ai_model_favorites.is_empty());
+    }
+
+    #[test]
+    fn favorite_models_load_trimmed_unique_and_capped_and_bad_entries_never_break_the_config() {
+        let config: AppConfig = serde_json::from_value(serde_json::json!({
+            "ai_model_favorites": [
+                { "provider": " openai ", "model": " gpt-6-luna " },
+                { "provider": "openai", "model": "gpt-6-luna" },
+                { "provider": "acp:codex", "model": "gpt-6.1-sol" },
+                { "provider": "", "model": "x" },
+                { "provider": "openai", "model": "  " },
+                { "provider": "openai" },
+                { "provider": "openai", "model": 5 },
+                { "provider": "openai", "model": "gpt\u{0}" },
+                { "provider": "p".repeat(129), "model": "x" },
+                { "provider": "openai", "model": "m".repeat(513) },
+                "openai/gpt-6-luna",
+                7
+            ]
+        }))
+        .unwrap();
+        assert_eq!(
+            config.ai_model_favorites,
+            vec![
+                favorite("openai", "gpt-6-luna"),
+                favorite("acp:codex", "gpt-6.1-sol")
+            ]
+        );
+
+        for broken in [
+            serde_json::json!({ "ai_model_favorites": "openai" }),
+            serde_json::json!({ "ai_model_favorites": null }),
+            serde_json::json!({ "ai_model_favorites": { "provider": "openai" } }),
+        ] {
+            let config: AppConfig = serde_json::from_value(broken).unwrap();
+            assert!(config.ai_model_favorites.is_empty());
+        }
+
+        let many: Vec<ModelFavorite> = (0..300)
+            .map(|index| favorite("openrouter", &format!("model-{index}")))
+            .collect();
+        let capped = normalize_model_favorites(many);
+        assert_eq!(capped.len(), MAX_MODEL_FAVORITES);
+        assert_eq!(capped.last().unwrap().model, "model-255");
+    }
+
+    #[test]
+    fn favorite_changes_set_the_wanted_state_instead_of_flipping_it() {
+        let start = vec![favorite("openai", "gpt-6-luna")];
+        let added = apply_model_favorite_changes(
+            &start,
+            &[
+                change(" anthropic ", "claude-opus-5-5", true),
+                change("anthropic", "claude-opus-5-5", true),
+                change("openai", "gpt-6-luna", true),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            added,
+            vec![
+                favorite("openai", "gpt-6-luna"),
+                favorite("anthropic", "claude-opus-5-5")
+            ]
+        );
+
+        let removed = apply_model_favorite_changes(
+            &added,
+            &[
+                change("openai", "gpt-6-luna", false),
+                change("openai", "gpt-6-luna", false),
+                change("xai", "grok-4.7", false),
+            ],
+        )
+        .unwrap();
+        assert_eq!(removed, vec![favorite("anthropic", "claude-opus-5-5")]);
+
+        assert!(apply_model_favorite_changes(&removed, &[change("openai", " ", true)]).is_err());
+        assert!(apply_model_favorite_changes(&removed, &[change("open\nai", "x", true)]).is_err());
+    }
+
+    #[test]
+    fn a_full_favorites_list_refuses_a_new_model_but_takes_one_that_frees_a_place_first() {
+        let full: Vec<ModelFavorite> = (0..MAX_MODEL_FAVORITES)
+            .map(|index| favorite("openrouter", &format!("model-{index}")))
+            .collect();
+        let refused = apply_model_favorite_changes(&full, &[change("openai", "gpt-6-luna", true)])
+            .unwrap_err();
+        assert!(refused.contains(&MAX_MODEL_FAVORITES.to_string()));
+        assert_eq!(
+            apply_model_favorite_changes(&full, &[change("openrouter", "model-7", true)]).unwrap(),
+            full
+        );
+
+        let swapped = apply_model_favorite_changes(
+            &full,
+            &[
+                change("openai", "gpt-6-luna", true),
+                change("openrouter", "model-0", false),
+            ],
+        )
+        .unwrap();
+        assert_eq!(swapped.len(), MAX_MODEL_FAVORITES);
+        assert_eq!(swapped.first().unwrap().model, "model-1");
+        assert_eq!(swapped.last().unwrap(), &favorite("openai", "gpt-6-luna"));
+
+        let last_wins = apply_model_favorite_changes(
+            &[],
+            &[
+                change("openai", "gpt-6-luna", true),
+                change("anthropic", "claude-opus-5-5", true),
+                change("openai", "gpt-6-luna", false),
+            ],
+        )
+        .unwrap();
+        assert_eq!(last_wins, vec![favorite("anthropic", "claude-opus-5-5")]);
+    }
+
+    #[test]
+    fn favorite_models_persist_and_settings_writes_from_the_webview_keep_them() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let dir = temp_dir();
+        std::env::set_var("OLEAFLY_DATA_DIR", &dir);
+        let _guard = DataDirGuard;
+        write_config(&AppConfig::default()).unwrap();
+
+        let returned =
+            set_ai_model_favorites_blocking(vec![change("openai", "gpt-6-luna", true)]).unwrap();
+        assert_eq!(
+            returned.ai_model_favorites,
+            vec![favorite("openai", "gpt-6-luna")]
+        );
+        set_ai_model_favorites_blocking(vec![change("acp:codex", "gpt-6.1-sol", true)]).unwrap();
+
+        let mut incoming = get_config_blocking().unwrap();
+        incoming.ai_model_favorites = Vec::new();
+        tauri::async_runtime::block_on(set_config(incoming)).unwrap();
+        assert_eq!(
+            read_config().unwrap().ai_model_favorites,
+            vec![
+                favorite("openai", "gpt-6-luna"),
+                favorite("acp:codex", "gpt-6.1-sol")
+            ]
+        );
+
+        assert!(set_ai_model_favorites_blocking(vec![change("openai", "", true)]).is_err());
+        let returned =
+            set_ai_model_favorites_blocking(vec![change("openai", "gpt-6-luna", false)]).unwrap();
+        assert_eq!(
+            returned.ai_model_favorites,
+            vec![favorite("acp:codex", "gpt-6.1-sol")]
+        );
+        assert_eq!(
+            read_config().unwrap().ai_model_favorites,
+            returned.ai_model_favorites
+        );
         std::fs::remove_dir_all(dir).ok();
     }
 }

@@ -29,10 +29,9 @@ import {
   ShieldAlert,
   Undo2,
   Upload,
-  X,
 } from "lucide-react";
 import * as tauri from "@/lib/tauri";
-import { Input, LITERAL_INPUT } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
@@ -42,12 +41,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
-import { FileIcon } from "@/components/files/fileIcon";
 import { GitStatusBadge, gitStatusMeta } from "@/components/files/gitStatus";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
@@ -63,9 +60,10 @@ import {
   consumeSourceControlGraphRequest,
   SOURCE_CONTROL_SHOW_GRAPH_EVENT,
 } from "@/lib/source-control-events";
+import { BranchNameForm, BranchSwitcher } from "@/components/git/BranchSwitcher";
+import { switchBranch } from "@/components/git/use-branch-switcher";
 import { hostLabel, matchAccount, remoteWebUrl } from "@/lib/forge";
 import { describeError } from "@/lib/app-error";
-import { dirname } from "@/lib/path-utils";
 import { cn, isMac, isWindows } from "@/lib/utils";
 import { openInSystemBrowser } from "@/lib/system-browser";
 import { Spinner } from "@/components/ui/spinner";
@@ -74,6 +72,7 @@ import { useRowWindow } from "@/hooks/use-row-window";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
 import { useHotRow } from "@/hooks/use-hot-row";
 import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
+import { FileChangeRow } from "@/components/ui/file-change-row";
 import {
   type ScrollMemory,
   useScrollMemory,
@@ -845,10 +844,9 @@ export function SourceControl() {
         }
         onCopyLink={(link) => void copyLink(link)}
         branches={snapshot?.branches ?? []}
+        worktrees={snapshot?.worktreeBranches}
         onCheckout={(target) =>
-          externalAction((token, generation) =>
-            tauri.gitCheckoutBranch(token.projectId, target, generation),
-          )
+          action((token) => switchBranch(token.projectId, target))
         }
         branchFormOpen={branchFormOpen}
         onBranchFormOpen={setBranchFormOpen}
@@ -865,6 +863,7 @@ export function SourceControl() {
             <div>
               <p>{t(($) => $.shell.sourceControl.credentialWarning)}</p>
               <Button
+                danger
                 variant="outline"
                 size="xs"
                 className="mt-1.5"
@@ -1401,7 +1400,6 @@ const ChangeRow = memo(function ChangeRow({
   t: Translate;
   hot: boolean;
 }>) {
-  const name = change.path.split("/").pop() ?? change.path;
   const openLabel = t(($) => $.shell.sourceControl.openFileFor, {
     path: change.path,
   });
@@ -1412,32 +1410,10 @@ const ChangeRow = memo(function ChangeRow({
     ? t(($) => $.shell.sourceControl.unstageFor, { path: change.path })
     : t(($) => $.shell.sourceControl.stageFor, { path: change.path });
   const statusId = `git-status-${change.staged ? "staged" : "working"}-${encodeURIComponent(change.path)}`;
-  const directory = dirname(change.path);
   let stageIcon = null;
   if (hot) stageIcon = change.staged ? <RotateCcw className="size-3.5" /> : <Plus className="size-3.5" />;
-  return (
-    <div
-      data-row-window-item
-      data-hot-row={rowKeyOf(change)}
-      className="group flex h-9 w-full items-center gap-1 pl-4 pr-2 hover:bg-accent/60 focus-within:bg-accent/60"
-    >
-      <button
-        type="button"
-        data-testid={`git-change-${change.path}`}
-        aria-describedby={statusId}
-        onClick={() => actions.open(change)}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
-      >
-        <FileIcon name={name} className="size-4 shrink-0" />
-        <span className="min-w-0">
-          <span className="block truncate text-xs font-medium">{name}</span>
-          {directory ? (
-            <span className="block truncate text-[0.625rem] text-muted-foreground">
-              {directory}
-            </span>
-          ) : null}
-        </span>
-      </button>
+  const rowActions = (
+    <>
       <button
         type="button"
         aria-label={openLabel}
@@ -1477,13 +1453,29 @@ const ChangeRow = memo(function ChangeRow({
       >
         {stageIcon}
       </button>
-      <GitStatusBadge
-        meta={gitStatusMeta(change.status)}
-        id={statusId}
-        testId={`git-status-${change.staged ? "staged" : "working"}-${change.path}`}
-        className="ml-1"
-      />
-    </div>
+    </>
+  );
+  return (
+    <FileChangeRow
+      path={change.path}
+      density="comfortable"
+      openLabel={t(($) => $.shell.sourceControl.openChanges)}
+      onOpen={() => actions.open(change)}
+      describedBy={statusId}
+      openTestId={`git-change-${change.path}`}
+      data-row-window-item
+      data-hot-row={rowKeyOf(change)}
+      className="w-full gap-1 pl-4 pr-2"
+      action={rowActions}
+      status={
+        <GitStatusBadge
+          meta={gitStatusMeta(change.status)}
+          id={statusId}
+          testId={`git-status-${change.staged ? "staged" : "working"}-${change.path}`}
+          className="ml-1"
+        />
+      }
+    />
   );
 });
 
@@ -1538,6 +1530,7 @@ function Header({
   onSync,
   onStash,
   branches,
+  worktrees,
   onCheckout,
   branchFormOpen,
   onBranchFormOpen,
@@ -1559,6 +1552,7 @@ function Header({
   onSync?: () => void;
   onStash?: (pop: boolean) => void;
   branches?: string[];
+  worktrees?: string[];
   onCheckout?: (branch: string) => void;
   branchFormOpen?: boolean;
   onBranchFormOpen?: (open: boolean) => void;
@@ -1589,40 +1583,25 @@ function Header({
     <>
       <SidebarPanelHeader icon={GitBranch} title={t(($) => $.shell.sourceControl.title)}>
         {branch ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="xs"
-                className="h-6 max-w-32 gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 text-[0.6875rem] text-emerald-700 hover:bg-emerald-500/15 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200 [&_svg]:size-3"
-                disabled={busy}
-              >
-                <GitBranch aria-hidden />
-                <span className="truncate">{branch}</span>
-                <ChevronDown aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>
-                {t(($) => $.shell.sourceControl.branch)}
-              </DropdownMenuLabel>
-              {branches?.map((item) => (
-                <DropdownMenuItem
-                  key={item}
-                  disabled={busy || item === branch}
-                  onSelect={() => onCheckout?.(item)}
-                >
-                  {item}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuItem
-                disabled={busy || !onCreateBranch}
-                onSelect={() => onBranchFormOpen?.(true)}
-              >
-                {t(($) => $.shell.sourceControl.createBranch)}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <BranchSwitcher
+            branches={branches ?? []}
+            current={branch}
+            worktrees={worktrees}
+            busy={busy}
+            onCheckout={(item) => void onCheckout?.(item)}
+            onCreateRequest={onCreateBranch ? () => onBranchFormOpen?.(true) : undefined}
+          >
+            <Button
+              variant="ghost"
+              size="xs"
+              className="h-6 max-w-32 gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 text-[0.6875rem] text-emerald-700 hover:bg-emerald-500/15 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200 [&_svg]:size-3"
+              disabled={busy}
+            >
+              <GitBranch aria-hidden />
+              <span className="truncate">{branch}</span>
+              <ChevronDown aria-hidden />
+            </Button>
+          </BranchSwitcher>
         ) : null}
         {aheadBehind && (aheadBehind.ahead > 0 || aheadBehind.behind > 0) ? (
           <span
@@ -1726,37 +1705,14 @@ function Header({
         ) : null}
       </SidebarPanelHeader>
       {branchFormOpen ? (
-        <div className="flex gap-1.5 border-b border-sidebar-border p-2">
-          <Input
-            {...LITERAL_INPUT}
-            autoFocus
-            value={branchDraft}
-            onChange={(event) => onBranchDraft?.(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") onCreateBranch?.();
-              if (event.key === "Escape") onBranchFormOpen?.(false);
-            }}
-            placeholder={t(($) => $.shell.sourceControl.branchName)}
-            aria-label={t(($) => $.shell.sourceControl.branchName)}
-            className="h-7 text-xs"
-          />
-          <Button
-            size="xs"
-            disabled={!branchDraft?.trim() || busy}
-            onClick={onCreateBranch}
-          >
-            {t(($) => $.shell.sourceControl.create)}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7"
-            aria-label={t(($) => $.common.actions.cancel)}
-            onClick={() => onBranchFormOpen?.(false)}
-          >
-            <X />
-          </Button>
-        </div>
+        <BranchNameForm
+          value={branchDraft ?? ""}
+          onChange={(value) => onBranchDraft?.(value)}
+          onSubmit={() => onCreateBranch?.()}
+          onCancel={() => onBranchFormOpen?.(false)}
+          busy={busy}
+          className="border-b border-sidebar-border p-2"
+        />
       ) : null}
     </>
   );

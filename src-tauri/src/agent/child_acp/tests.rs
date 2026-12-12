@@ -416,3 +416,127 @@ fn a_helper_asked_for_a_model_its_agent_does_not_offer_fails() {
     assert!(super::asked_model_offered(ModelChoice::Selected, "codex", "gpt-x").is_ok());
     assert!(super::asked_model_offered(ModelChoice::Kept, "codex", "gpt-x").is_ok());
 }
+
+const CAP: std::time::Duration = std::time::Duration::from_millis(200);
+
+fn waiting_ids(ids: &[&str]) -> std::collections::HashSet<String> {
+    ids.iter().map(|&id| id.to_owned()).collect()
+}
+
+async fn assert_parent_cap_held(parent: &oleafly_agent::RunClock) {
+    assert!(
+        tokio::time::timeout(CAP * 2, parent.expired())
+            .await
+            .is_err(),
+        "the parent run cap ran out while a permission waited for the user"
+    );
+}
+
+async fn assert_parent_cap_counts_again(
+    parent: &oleafly_agent::RunClock,
+    since: std::time::Instant,
+) {
+    tokio::time::timeout(CAP * 20, parent.expired())
+        .await
+        .expect("the parent run cap counts again once no permission waits");
+    assert!(
+        since.elapsed() >= CAP / 2,
+        "the time spent waiting was charged to the parent run cap"
+    );
+}
+
+type FollowedTurn = (
+    tokio::task::JoinHandle<Result<crate::acp::SessionSnapshot, String>>,
+    tokio::sync::mpsc::UnboundedReceiver<&'static str>,
+    tokio::sync::oneshot::Sender<()>,
+);
+
+fn follow_permission_turn(
+    runtime: &Arc<AcpRuntime>,
+    id: &str,
+    parent: &oleafly_agent::RunClock,
+) -> FollowedTurn {
+    let (report, reports) = tokio::sync::mpsc::unbounded_channel();
+    let (finish, finished) = tokio::sync::oneshot::channel();
+    let runtime = runtime.clone();
+    let id = id.to_owned();
+    let parent = parent.clone();
+    let follow = tokio::spawn(async move {
+        let turn = async {
+            let answered = runtime.prompt(&id, "permission".into(), Vec::new()).await;
+            let _ = finished.await;
+            answered
+        };
+        super::relay_turn(
+            &runtime,
+            &id,
+            turn,
+            None,
+            PROJECT,
+            Some(parent),
+            move |state, _| {
+                let _ = report.send(state);
+            },
+        )
+        .await
+    });
+    (follow, reports, finish)
+}
+
+async fn reported(reports: &mut tokio::sync::mpsc::UnboundedReceiver<&'static str>, state: &str) {
+    tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        while reports.recv().await.expect("the turn ended first") != state {}
+    })
+    .await
+    .expect("the helper never reported its permission request");
+}
+
+#[tokio::test]
+async fn a_permission_waiting_in_the_parent_chat_holds_the_parent_cap_until_it_is_answered() {
+    let (_temp, runtime, id) = delegated_session(crate::acp::PermissionDelegate::ParentChat).await;
+    let parent = oleafly_agent::RunClock::new(CAP, None);
+    let starting = oleafly_agent::AwaitingApproval::new(Some(parent.clone()));
+    let (follow, mut reports, finish) = follow_permission_turn(&runtime, &id, &parent);
+    reported(&mut reports, "permission").await;
+    drop(starting);
+    assert_parent_cap_held(&parent).await;
+    let request = runtime.snapshot(&id).await.unwrap().permissions.remove(0);
+    let answered = std::time::Instant::now();
+    runtime
+        .resolve_delegated_permission(&id, &request.id, Some("yes".into()))
+        .await
+        .unwrap();
+    assert_parent_cap_counts_again(&parent, answered).await;
+    let _ = finish.send(());
+    follow.await.unwrap().unwrap();
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn two_waiting_permissions_hold_and_release_the_parent_cap_independently() {
+    let parent = oleafly_agent::RunClock::new(CAP, None);
+    let mut waiting = super::WaitingPermissions::new(Some(parent.clone()));
+    waiting.track(waiting_ids(&["first", "second"]));
+    waiting.track(waiting_ids(&["second"]));
+    assert_parent_cap_held(&parent).await;
+    let answered = std::time::Instant::now();
+    waiting.track(waiting_ids(&[]));
+    assert_parent_cap_counts_again(&parent, answered).await;
+}
+
+#[tokio::test]
+async fn ending_the_child_with_a_permission_still_waiting_releases_the_parent_cap() {
+    let (_temp, runtime, id) = delegated_session(crate::acp::PermissionDelegate::ParentChat).await;
+    let parent = oleafly_agent::RunClock::new(CAP, None);
+    let starting = oleafly_agent::AwaitingApproval::new(Some(parent.clone()));
+    let (follow, mut reports, _finish) = follow_permission_turn(&runtime, &id, &parent);
+    reported(&mut reports, "permission").await;
+    drop(starting);
+    assert_parent_cap_held(&parent).await;
+    let ended = std::time::Instant::now();
+    follow.abort();
+    assert!(matches!(follow.await, Err(error) if error.is_cancelled()));
+    assert_eq!(runtime.snapshot(&id).await.unwrap().permissions.len(), 1);
+    assert_parent_cap_counts_again(&parent, ended).await;
+    runtime.close(&id).await.unwrap();
+}

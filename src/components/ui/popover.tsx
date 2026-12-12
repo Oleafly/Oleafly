@@ -1,8 +1,6 @@
 import {
   type ComponentProps,
   useEffect,
-  useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -11,13 +9,11 @@ import {
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Button } from "@/components/ui/button";
 import { useDismiss } from "@/components/ui/use-dismiss";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
-const POPOVER_MOTION =
-  "z-50 shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95";
-const POPOVER_CONTENT = `${POPOVER_MOTION} min-w-42 rounded-md border bg-card p-1 text-card-foreground`;
-const POPOVER_GLASS =
-  "relative overflow-hidden border-white/25 bg-background/70 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.1),inset_0_1px_0_0_rgba(255,255,255,0.3)] backdrop-blur-2xl backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(145deg,rgba(255,255,255,0.09),transparent_42%,rgba(255,255,255,0.025))] dark:border-white/15 dark:bg-background/65 dark:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.08)] dark:before:hidden [&>*]:relative [&>*]:z-[1]";
+export const POPOVER_MOTION =
+  "z-[130] shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95";
+export const POPOVER_CONTENT = `${POPOVER_MOTION} min-w-42 rounded-md border p-1 text-popover-foreground ${FROSTED}`;
 const NESTED_POPUP = '[role="listbox"], [data-radix-popper-content-wrapper]';
 const HOVER_OPEN_MS = 250;
 const HOVER_CLOSE_MS = 200;
@@ -37,7 +33,6 @@ interface PopoverProps {
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
   openOnHover?: boolean;
-  glass?: boolean;
   onOpenAutoFocus?: (event: Event) => void;
 }
 
@@ -55,7 +50,6 @@ export function Popover({
   onOpenChange: onOpenChangeProp,
   disabled = false,
   openOnHover = false,
-  glass = false,
   onOpenAutoFocus,
 }: Readonly<PopoverProps>) {
   const [openState, setOpen] = useState(false);
@@ -206,95 +200,13 @@ export function Popover({
                 event.preventDefault();
               }
             }}
-            data-glass={glass ? "" : undefined}
-            className={cn(POPOVER_CONTENT, glass && POPOVER_GLASS, className)}
+            data-glass=""
+            className={cn(POPOVER_CONTENT, className)}
           >
             {children}
           </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
       )}
-    </PopoverPrimitive.Root>
-  );
-}
-
-export type PopoverAnchor = { getBoundingClientRect(): DOMRect } | (() => DOMRect);
-
-interface AnchoredPopoverProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  anchor: PopoverAnchor;
-  contextElement?: Element | null;
-  side?: "top" | "right" | "bottom" | "left";
-  align?: "start" | "center" | "end";
-  sideOffset?: number;
-  hideWhenDetached?: boolean;
-  bare?: boolean;
-  className?: string;
-  ariaLabel: string;
-  onOpenAutoFocus?: (event: Event) => void;
-  onCloseAutoFocus?: (event: Event) => void;
-  onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  onInteractOutside?: (event: Event) => void;
-  children: ReactNode;
-}
-
-function measure(anchor: PopoverAnchor) {
-  return typeof anchor === "function" ? anchor() : anchor.getBoundingClientRect();
-}
-
-export function AnchoredPopover({
-  open,
-  onOpenChange,
-  anchor,
-  contextElement,
-  side = "bottom",
-  align = "start",
-  sideOffset = 4,
-  hideWhenDetached = false,
-  bare = false,
-  className,
-  ariaLabel,
-  onOpenAutoFocus,
-  onCloseAutoFocus,
-  onEscapeKeyDown,
-  onInteractOutside,
-  children,
-}: Readonly<AnchoredPopoverProps>) {
-  const latest = useRef(anchor);
-  useLayoutEffect(() => {
-    latest.current = anchor;
-  }, [anchor]);
-  const virtualRef = useMemo(
-    () => ({
-      current: {
-        getBoundingClientRect: () => measure(latest.current),
-        contextElement: contextElement ?? undefined,
-      },
-    }),
-    [contextElement],
-  );
-
-  return (
-    <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <PopoverPrimitive.Anchor virtualRef={virtualRef} />
-      <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content
-          aria-label={ariaLabel}
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          collisionPadding={12}
-          hideWhenDetached={hideWhenDetached}
-          onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={onCloseAutoFocus}
-          onEscapeKeyDown={onEscapeKeyDown}
-          onInteractOutside={onInteractOutside}
-          data-bare={bare ? "" : undefined}
-          className={cn(bare ? `${POPOVER_MOTION} rounded-lg` : POPOVER_CONTENT, className)}
-        >
-          {children}
-        </PopoverPrimitive.Content>
-      </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
   );
 }

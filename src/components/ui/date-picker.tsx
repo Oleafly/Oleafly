@@ -6,7 +6,7 @@ import { CalendarIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
 export function isoDate(date: Date): string {
   return format(date, "yyyy-MM-dd");
@@ -85,10 +85,12 @@ export function DatePicker({
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
+          data-glass=""
           align={align}
           sideOffset={6}
           className={cn(
-            "z-[70] w-auto rounded-lg border bg-popover p-0 text-popover-foreground shadow-md",
+            "z-[70] w-auto rounded-lg border p-0 text-popover-foreground shadow-md",
+            FROSTED,
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             className,
           )}

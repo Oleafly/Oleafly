@@ -411,46 +411,6 @@ export const TERMINAL_COLOR_THEMES: Record<TerminalColorThemeId, TerminalColorTh
   },
 };
 
-export interface TerminalAppearanceColors {
-  terminalColorTheme: TerminalColorThemeId;
-  terminalBackground: string;
-  terminalForeground: string;
-  terminalCursorColor: string;
-}
-
-export function resolveTerminalTheme(
-  appearance: TerminalAppearanceColors,
-  appTheme: "light" | "dark",
-): TerminalThemeColors {
-  const palette = resolveTerminalColorTheme(appearance.terminalColorTheme, appTheme);
-  if (appearance.terminalColorTheme === "system") return { ...palette.colors };
-  return {
-    ...palette.colors,
-    background: appearance.terminalBackground,
-    foreground: appearance.terminalForeground,
-    cursor: appearance.terminalCursorColor,
-  };
-}
-
-export function useResolvedTerminalTheme(appTheme: "light" | "dark"): TerminalThemeColors {
-  const terminalColorTheme = useSettingsStore((state) => state.terminalColorTheme);
-  const terminalBackground = useSettingsStore((state) => state.terminalBackground);
-  const terminalForeground = useSettingsStore((state) => state.terminalForeground);
-  const terminalCursorColor = useSettingsStore((state) => state.terminalCursorColor);
-  return resolveTerminalTheme(
-    { terminalColorTheme, terminalBackground, terminalForeground, terminalCursorColor },
-    appTheme,
-  );
-}
-
-export function resolveTerminalColorTheme(
-  id: TerminalColorThemeId,
-  appTheme: "light" | "dark",
-): TerminalColorTheme {
-  if (id === "system") return TERMINAL_COLOR_THEMES[appTheme];
-  return TERMINAL_COLOR_THEMES[id] ?? TERMINAL_COLOR_THEMES[appTheme];
-}
-
 export const DEFAULT_TERMINAL_FONT_FAMILY =
   'ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
 
@@ -1354,7 +1314,7 @@ const PREF_DEFAULTS = {
   openInTree: true,
   hoverPreview: true,
   terminalOpen: false,
-  terminalFontSize: 14,
+  terminalFontSize: 12,
   terminalFontFamily: DEFAULT_TERMINAL_FONT_FAMILY,
   terminalFontWeight: 500,
   terminalFontWeightBold: 700,
@@ -2017,13 +1977,13 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     set({ terminalOpen: false });
   },
   terminalFontSize: readNumberInRange(
-    ls("oleafly.terminal.fontSize", "14"),
-    14,
+    ls("oleafly.terminal.fontSize", "12"),
+    12,
     8,
     32,
   ),
   setTerminalFontSize: (v) => {
-    const value = readNumberInRange(v, 14, 8, 32);
+    const value = readNumberInRange(v, 12, 8, 32);
     saveLs("oleafly.terminal.fontSize", String(value));
     set({ terminalFontSize: value });
   },

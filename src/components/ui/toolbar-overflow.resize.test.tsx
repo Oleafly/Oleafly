@@ -117,4 +117,29 @@ describe("useFittedCount while its container is resized", () => {
     resizeTo(330);
     expect(screen.getAllByTestId("shown").length).toBeLessThan(6);
   });
+
+  it("forgets the controls it dropped for overflow once the width changes, even when the width comes back", () => {
+    const view = render(<Bar />);
+    geometry.perChild = 200;
+    view.rerender(<Bar />);
+    expect(screen.getAllByTestId("shown").length).toBeLessThan(6);
+    geometry.perChild = ICON_BUTTON_WIDTH;
+    resizeTo(160);
+    resizeTo(400);
+    expect(screen.getAllByTestId("shown")).toHaveLength(6);
+  });
+
+  it("drops nothing for overflow while it is not rendered", () => {
+    const visible = vi.fn(() => false);
+    Object.defineProperty(HTMLElement.prototype, "checkVisibility", { configurable: true, value: visible });
+    try {
+      const view = render(<Bar />);
+      geometry.perChild = 200;
+      view.rerender(<Bar />);
+      expect(visible).toHaveBeenCalled();
+      expect(screen.getAllByTestId("shown")).toHaveLength(6);
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "checkVisibility");
+    }
+  });
 });

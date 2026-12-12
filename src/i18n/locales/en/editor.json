@@ -275,7 +275,10 @@
     "noteAsMarkdown": "You're editing this note as Markdown.",
     "openInNotes": "Open in Notes",
     "moveIntoProject": "Move into project",
-    "copyToMyNotes": "Copy to my notes"
+    "copyToMyNotes": "Copy to my notes",
+    "splitRight": "Split right",
+    "splitDown": "Split down",
+    "resizeGroups": "Resize editor groups"
   },
   "projectInfo": {
     "trigger": "Project info",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} is in the free {{pack}} font pack, but font packs don't apply here because this project uses project fonts only. Add the font's file to the project's fonts folder.",
     "fontPackAction": "Download and compile",
     "fontPackDownloading": "Downloading…",
-    "fontPackFailed": "The font pack couldn't be downloaded. Check your connection and try again."
+    "fontPackFailed": "The font pack couldn't be downloaded. Check your connection and try again.",
+    "compiledIn": "Compiled in {{seconds}}s with no warnings or errors.",
+    "compiledClean": "Compiled with no warnings or errors."
   },
   "diff": {
     "reloadFailed": "The diff could not be reloaded. Close this tab and open it again.",
@@ -475,13 +480,18 @@
     "workingHeading": "Working ↔ Index",
     "previousChange": "Previous change",
     "nextChange": "Next change",
+    "previous": "Previous",
     "splitView": "Split view",
     "unifiedView": "Unified view",
     "loading": "Loading diff…",
     "previewTooLarge": "File too large to preview a diff.",
     "diskHeading": "On disk ↔ Your edits",
     "sharedReadOnly": "This diff is read-only in a shared project. Edit the file in the editor.",
-    "viewerReadOnly": "You can view this shared project but not edit it."
+    "viewerReadOnly": "You can view this shared project but not edit it.",
+    "unchangedLines": "{{lines}} unchanged lines",
+    "showUnchanged": "Show unchanged lines",
+    "hideUnchanged": "Hide unchanged lines",
+    "layout": "Diff layout"
   },
   "hotkeys": {
     "title": "Keyboard Shortcuts",
@@ -502,7 +512,8 @@
       "view": "View",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistant"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Describe the change…  (Shift+Enter for a new line)",
+    "promptPlaceholderShort": "Describe the change…",
     "close": "Close",
     "thinking": "Thinking…",
     "stop": "Stop",
@@ -532,6 +544,9 @@
     "reject": "Reject",
     "retry": "Retry",
     "openInAgent": "Continue in the AI assistant with full project tools",
+    "openInChat": "Open in chat",
+    "resultLabel": "Proposed edit",
+    "noChange": "No change. The AI returned the same text.",
     "generateFailed": "Couldn't generate the edit. {{message}}",
     "dismiss": "Dismiss",
     "withdrawn": "Someone else edited this text, so this suggestion can't be applied.",
@@ -1286,6 +1301,10 @@
         "loadFailed": "This image could not be loaded.",
         "edit": "Edit figure"
       },
+      "picture": {
+        "drawing": "Drawing the picture",
+        "failed": "This picture could not be drawn. {{error}}"
+      },
       "preamble": {
         "show": "Show document preamble",
         "hide": "Hide document preamble"
@@ -1454,7 +1473,6 @@
     "compileFailed": "Typst could not compile the document. Fix these errors to list figures, tables and equations.",
     "noProject": "Open a Typst project first.",
     "tabs": {
-      "overview": "Overview",
       "headings": "Headings",
       "figures": "Figures",
       "tables": "Tables",
@@ -1471,15 +1489,6 @@
       "abstract": "Abstract",
       "date": "Date",
       "missing": "Not set"
-    },
-    "empty": {
-      "headings": "No headings in the compiled document.",
-      "figures": "No figures in the compiled document.",
-      "tables": "No tables in the compiled document.",
-      "equations": "No display equations in the compiled document.",
-      "labels": "No labels in the document.",
-      "citations": "No citations in the compiled document.",
-      "todos": "No TODO or FIXME notes."
     },
     "labelKinds": {
       "heading": "Heading",
@@ -1508,14 +1517,7 @@
     "numbersCurrent": "Numbers and pages are from the last compile.",
     "numbersStale": "The source changed after the last compile. Compile again to see numbers and pages.",
     "numbersMissing": "Compile the document to see numbers and pages.",
-    "sourceOrder": "Listed in source order.",
-    "empty": {
-      "headings": "No headings in the document.",
-      "figures": "No figures in the document.",
-      "tables": "No tables in the document.",
-      "equations": "No display equations in the document.",
-      "citations": "No citations in the document."
-    }
+    "sourceOrder": "Listed in source order."
   },
   "typstSettings": {
     "title": "Document settings",
@@ -1705,7 +1707,6 @@
     "installAria": "Install {{name}} with tlmgr",
     "insert": "Add to preamble",
     "insertAria": "Add {{name}} to the preamble of {{file}}",
-    "copy": "Copy line",
     "copyAria": "Copy the line that loads {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Open {{name}} on CTAN",

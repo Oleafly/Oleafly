@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CheckBadge } from "@/components/ui/check-badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/ui/empty";
 import { ModalShell } from "@/components/ui/modal-shell";
@@ -164,9 +164,10 @@ export function ManageSignInsDialog({ open, onOpenChange, addLabel, onAdd, onSwi
       <div className="flex flex-wrap items-center justify-end gap-2">
         {listed.length > 1 ? (
           <Button
+            danger
             type="button"
-            variant="link"
-            className="mr-auto px-0"
+            variant="ghost"
+            className="mr-auto"
             disabled={busy || importing}
             onClick={() => void work(removeAll)}
           >
@@ -204,10 +205,13 @@ function SignInRow({
       <OverleafBrandIcon className="size-5 shrink-0 text-[#47A141]" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{account}</p>
-        <p className="truncate text-xs text-muted-foreground">{detailsOf(row)}</p>
+        <p className="mt-1 truncate text-xs text-muted-foreground">{detailsOf(row)}</p>
       </div>
       {inUse ? (
-        <Badge variant="muted">{t(($) => $.settings.integrations.signIns.inUse)}</Badge>
+        <span className="inline-flex px-3">
+          <CheckBadge />
+          <span className="sr-only">{t(($) => $.settings.integrations.signIns.inUse)}</span>
+        </span>
       ) : (
         <Button
           type="button"
@@ -221,6 +225,7 @@ function SignInRow({
         </Button>
       )}
       <Button
+        danger
         type="button"
         variant="ghost"
         size="sm"

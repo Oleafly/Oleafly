@@ -616,6 +616,46 @@ impl ResearchTaskState {
         Ok(task)
     }
 
+    pub async fn resume_with_feedback(
+        &self,
+        task_id: String,
+        feedback: String,
+    ) -> Result<ResearchTask, String> {
+        let feedback = feedback.trim().to_owned();
+        if feedback.is_empty() {
+            return Err("Write some feedback before sending it.".into());
+        }
+        if feedback.len() > MAX_PLAN_BYTES {
+            return Err("Feedback can be up to 64 KiB.".into());
+        }
+        let task = self
+            .blocking(move |state| {
+                let store = state.store()?;
+                let task = store.require(&task_id)?;
+                state.host()?.require_trusted(&task.project_id)?;
+                if task.status != ResearchTaskStatus::AwaitingReview {
+                    return Err("This task is not waiting for review.".into());
+                }
+                let isolation = task
+                    .isolation
+                    .as_ref()
+                    .ok_or_else(|| WORKSPACE_GONE.to_string())?;
+                let dir = record::record_dir(&task.record_slug);
+                crate::task_tools::TaskFiles::open(
+                    Path::new(&isolation.execution_root),
+                    std::slice::from_ref(&dir),
+                )?
+                .write(&format!("{dir}/feedback.md"), &feedback)?;
+                let resumed = store.resume_with_feedback(&task.id)?;
+                state.emit_task(&resumed);
+                state.refresh_attention();
+                Ok(resumed)
+            })
+            .await?;
+        self.launch_ready().await?;
+        Ok(task)
+    }
+
     pub fn events(
         &self,
         task_id: &str,
@@ -1309,6 +1349,12 @@ impl ResearchTaskState {
                     .unwrap_or_default(),
                 ledger_tail: record::ledger_tail(&root, &slug, RESUME_LEDGER_ROWS),
                 previous_native_session_id: previous_native_session_id.clone(),
+                feedback: if *reason == ResumeReason::Feedback {
+                    record::read_record_file(&root, &slug, "feedback.md", RESUME_FILE_BYTES)
+                        .unwrap_or_default()
+                } else {
+                    String::new()
+                },
             }),
             _ => None,
         };

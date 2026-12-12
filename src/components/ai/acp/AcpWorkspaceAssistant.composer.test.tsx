@@ -44,7 +44,7 @@ vi.mock("@/components/usage/UsageReport", () => ({
 }));
 import type { ReactNode } from "react";
 import {
-  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpPermission, acpPrompt, acpSessions, acpSignInCommand, acpSnapshot, acpStart,
+  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpPermission, acpPrompt, acpReconnect, acpSessions, acpSignInCommand, acpSnapshot, acpStart,
   onAcpEvent, onAcpResync, type AcpEvent, type AcpPromptInput, type AcpSnapshot,
 } from "@/lib/acp";
 import type { DraftAttachment } from "@/components/ai/composer/types";
@@ -54,6 +54,7 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { gitIsInitialized } from "@/lib/tauri";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { registerComposerContextKind } from "@/lib/composer-context";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
@@ -101,6 +102,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   skillState.data = [];
   snapshots = { saved: { session: session(), permissions: [] } };
@@ -132,7 +134,7 @@ afterEach(async () => {
 afterAll(restore);
 
 async function readyComposer(ui: ReturnType<typeof render>) {
-  const composer = ui.getByLabelText(enAi.acp.composerAriaLabel);
+  const composer = ui.getByTestId("ai-composer-input");
   await waitFor(() => expect(composer).toBeEnabled());
   return composer as HTMLTextAreaElement;
 }
@@ -213,7 +215,7 @@ describe("ACP composer sending", () => {
     const composer = await readyComposer(ui);
 
     typeMessage(composer, "a".repeat(256 * 1024 + 1));
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     expect(await ui.findByRole("alert")).toHaveTextContent(enAi.acp.messageTooLarge);
     expect(acpPrompt).not.toHaveBeenCalled();
@@ -272,7 +274,7 @@ describe("ACP composer sending", () => {
     const composer = await readyComposer(ui);
 
     typeMessage(composer, "Check the bibliography");
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     expect(await ui.findByRole("alert")).toHaveTextContent("The agent refused the prompt.");
     expect(composer).toHaveValue("Check the bibliography");
@@ -288,7 +290,7 @@ describe("ACP composer sending", () => {
     const composer = await readyComposer(ui);
 
     typeMessage(composer, "Check the bibliography");
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     expect(await ui.findByRole("alert")).toHaveTextContent("The connection dropped.");
     expect(composer).toHaveValue("");
@@ -303,10 +305,11 @@ describe("ACP composer sending", () => {
     const composer = await readyComposer(ui);
 
     typeMessage(composer, "Check the bibliography");
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     expect(await ui.findByText("Run research-fixture login")).toBeInTheDocument();
-    expect(ui.queryByRole("alert")).toBeNull();
+    expect(ui.queryByTestId("acp-banner-session-error")).toBeNull();
+    expect(ui.queryByTestId("acp-banner-error")).toBeNull();
   });
 
   it("reports a save failure that is not about the open files and holds the prompt", async () => {
@@ -315,7 +318,7 @@ describe("ACP composer sending", () => {
     const composer = await readyComposer(ui);
 
     typeMessage(composer, "Draft the abstract");
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     expect(await ui.findByRole("alert")).toHaveTextContent("The disk is full.");
     expect(acpPrompt).not.toHaveBeenCalled();
@@ -330,9 +333,10 @@ describe("ACP composer sending", () => {
     vi.mocked(acpPermission).mockRejectedValue(new Error("The request expired."));
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    fireEvent.click(await ui.findByRole("button", { name: "Allow once" }));
+    fireEvent.click(await ui.findByTestId("approval-approve"));
 
     expect(await ui.findByRole("alert")).toHaveTextContent("The request expired.");
+    expect(ui.getByTestId("approval-strip")).toContainElement(ui.getByRole("alert"));
     expect(acpPermission).toHaveBeenCalledWith("paper", "saved", "request", "allow-once");
   });
 });
@@ -355,7 +359,7 @@ describe("ACP assistant lifecycle", () => {
     await act(async () => attached.resolve(stop));
 
     await waitFor(() => expect(stop).toHaveBeenCalledOnce());
-    expect(acpCatalog).not.toHaveBeenCalled();
+    expect(acpSessions).not.toHaveBeenCalled();
   });
 
   it("refreshes the catalog when agents change elsewhere", async () => {
@@ -365,31 +369,35 @@ describe("ACP assistant lifecycle", () => {
 
     act(() => { window.dispatchEvent(new window.Event("oleafly:acp-catalog-changed")); });
 
-    expect(await ui.findByTestId("agent-picker-fixture")).toHaveTextContent("Renamed CLI");
+    expect(await ui.findByText("Renamed CLI · ready")).toBeInTheDocument();
   });
 
-  it("puts the previous agent back when the chosen one fails to start", async () => {
+  it("keeps the picked agent and gives its first message back when it fails to start", async () => {
     const second = agent("second", { definition: { ...agent().definition, id: "second", name: "Second CLI" } });
     vi.mocked(acpCatalog).mockResolvedValue([agent(), second]);
     vi.mocked(acpStart).mockRejectedValue(new Error("Second CLI crashed on start."));
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     await readyComposer(ui);
-    await waitFor(() => expect(ui.getByTestId("agent-picker-second")).toBeEnabled());
+    await waitFor(() => expect(useAcpSessionsStore.getState().catalog).toHaveLength(2));
 
-    fireEvent.click(ui.getByTestId("agent-picker-second"));
+    act(() => useAcpSessionsStore.getState().setComposer("paper", { agentId: "second" }));
+    typeMessage(ui.getByTestId("ai-composer-input"), "Start with this");
+    fireEvent.keyDown(ui.getByTestId("ai-composer-input"), { key: "Enter" });
 
-    expect(await ui.findByRole("alert")).toHaveTextContent("Second CLI crashed on start.");
+    expect(await ui.findByTestId("acp-banner-error")).toHaveTextContent("Second CLI crashed on start.");
     expect(acpStart).toHaveBeenCalledWith("paper", "second");
-    expect(useAcpSessionsStore.getState().composers.paper?.agentId).toBe("fixture");
+    expect(useAcpSessionsStore.getState().composers.paper?.agentId).toBe("second");
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue("Start with this"));
   });
 
-  it("lists only the agents in the catalog", async () => {
+  it("lists only the agents in the catalog in the picker's rail", async () => {
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     await readyComposer(ui);
 
-    expect(ui.getByTestId("agent-picker-fixture")).toBeInTheDocument();
-    expect(ui.queryByTestId("agent-picker-claude")).toBeNull();
-    expect(ui.queryByText(enAi.acp.roster.unavailable)).toBeNull();
+    fireEvent.click(ui.getByTestId("assistant-model-picker"));
+    const popup = await ui.findByTestId("assistant-model-popup");
+    expect(within(popup).getByTestId("agent-fixture")).toBeInTheDocument();
+    expect(within(popup).queryByTestId("agent-claude")).toBeNull();
   });
 
   it("opens the skills settings from a skill that is switched off", async () => {
@@ -404,7 +412,7 @@ describe("ACP assistant lifecycle", () => {
       settingsInitialSection: "ai",
       settingsScrollTarget: "ai-skills",
     });
-    expect(ui.queryByTestId("acp-skill-chip")).toBeNull();
+    expect(ui.getByTestId("ai-composer-input")).toHaveValue("");
   });
 
   it("fills a preset without a skill and closes the library cleanup", async () => {
@@ -419,7 +427,6 @@ describe("ACP assistant lifecycle", () => {
     });
     fireEvent.click(figure);
     expect(composer.value).toMatch(/^Check every figure and table/u);
-    expect(ui.queryByTestId("acp-skill-chip")).toBeNull();
 
     fireEvent.click(ui.getAllByTestId("acp-quick-start").find((node) => node.textContent === enAi.presets.referenceCleanup) as HTMLElement);
     fireEvent.click(await ui.findByRole("button", { name: "Close cleanup" }));
@@ -435,47 +442,78 @@ describe("ACP assistant session states", () => {
     };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    expect(await ui.findByText(enAi.acp.noResume)).toBeInTheDocument();
+    expect(await ui.findByTestId("acp-no-resume")).toHaveTextContent(enAi.acp.noResume);
     expect(ui.queryByRole("button", { name: enAi.acp.reconnect })).toBeNull();
+  });
+
+  it.each(["disconnected", "failed"] as const)("reconnects a %s conversation when the user sends, then sends the message", async (status) => {
+    snapshots.saved = { session: session("saved", { status }), permissions: [] };
+    vi.mocked(acpReconnect).mockResolvedValue({ session: session("saved", { status: "ready" }), permissions: [] });
+    vi.mocked(acpPrompt).mockResolvedValue({ session: { ...session(), lastSequence: 1 }, permissions: [] });
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
+    const composer = await readyComposer(ui);
+    expect(composer.placeholder).toBe(enAi.composer.placeholderNewThread);
+
+    typeMessage(composer, "Carry on with section 3");
+    fireEvent.keyDown(composer, { key: "Enter" });
+
+    await waitFor(() => expect(acpPrompt).toHaveBeenCalledExactlyOnceWith("paper", "saved", input("Carry on with section 3")));
+    expect(acpReconnect).toHaveBeenCalledExactlyOnceWith("paper", "saved");
+    expect(composer.value).toBe("");
+    expect(useAcpSessionsStore.getState().queues.saved ?? []).toEqual([]);
+  });
+
+  it("keeps the message queued when the reconnect fails", async () => {
+    snapshots.saved = { session: session("saved", { status: "disconnected" }), permissions: [] };
+    vi.mocked(acpReconnect).mockRejectedValue(new Error("The agent exited."));
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
+    const composer = await readyComposer(ui);
+
+    typeMessage(composer, "Carry on with section 3");
+    fireEvent.keyDown(composer, { key: "Enter" });
+
+    await waitFor(() => expect(acpReconnect).toHaveBeenCalledOnce());
+    expect(acpPrompt).not.toHaveBeenCalled();
+    await waitFor(() => expect(useAcpSessionsStore.getState().queues.saved).toHaveLength(1));
   });
 
   it("shows the agent's own error for a failed conversation", async () => {
     snapshots.saved = { session: session("saved", { status: "failed", error: "The agent exited with code 1." }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    expect(await ui.findByRole("alert")).toHaveTextContent("The agent exited with code 1.");
-    expect(ui.getByTestId("acp-session-status")).toHaveTextContent("Research CLI · failed");
+    expect(await ui.findByTestId("acp-banner-session")).toHaveTextContent("The agent exited with code 1.");
+    expect(ui.getByTestId("acp-reconnect")).toHaveTextContent("Research CLI · failed");
+    expect(ui.getByTestId("assistant-model-picker")).toHaveAttribute("data-acp-status", "error");
   });
 
   it.each([
-    [null, enAi.acp.modelManaged],
+    [null, "Research CLI"],
     ["house-model", "house-model"],
-  ])("names the model as %s when the agent offers no model list", async (modelId, label) => {
+  ])("names the model as %s on the picker when the agent offers no model list", async (modelId, label) => {
     snapshots.saved = { session: session("saved", { controls: { modelId, modelConfigId: null, models: [] } }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     await readyComposer(ui);
 
-    expect(ui.getByText(label)).toBeInTheDocument();
-    expect(ui.queryByRole("combobox", { name: enAi.acp.agentModel })).toBeNull();
+    await waitFor(() => expect(ui.getByTestId("assistant-model-picker")).toHaveTextContent(label));
   });
 
   it.each([
-    ["connecting", "connecting"],
-    ["cancelling", "cancelling"],
-    ["cancelled", "cancelled"],
-  ] as const)("labels a %s conversation in the status pill", async (status, label) => {
+    ["connecting", "connecting", "busy"],
+    ["cancelling", "cancelling", "busy"],
+    ["cancelled", "cancelled", "idle"],
+  ] as const)("describes a %s conversation on the picker's status dot", async (status, label, tone) => {
     snapshots.saved = { session: session("saved", { status }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    await waitFor(() => expect(ui.getByTestId("acp-session-status")).toHaveTextContent(`Research CLI · ${label}`));
-    expect(ui.getByTestId("acp-session-status")).toHaveAttribute("data-status", status);
+    await waitFor(() => expect(ui.getByTestId("assistant-model-picker")).toHaveAttribute("data-acp-status", tone));
+    expect(ui.getByTestId("assistant-model-picker")).toHaveAccessibleDescription(`Research CLI · ${label}`);
   });
 
   it("disables stop while the agent is already cancelling", async () => {
     snapshots.saved = { session: session("saved", { status: "cancelling" }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    expect(await ui.findByRole("button", { name: enAi.acp.stop })).toBeDisabled();
+    expect(await ui.findByRole("button", { name: enAi.composer.stopping })).toBeDisabled();
   });
 
   it("names the conversation's agent when it is missing from the catalog", async () => {
@@ -487,8 +525,8 @@ describe("ACP assistant session states", () => {
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
     expect(await ui.findByText(enAi.acp.signInFallback)).toBeInTheDocument();
-    expect(ui.getByTestId("acp-session-status")).toHaveTextContent("retired · auth required");
-    expect(ui.getByText(enAi.acp.permission.namedHeadline.replace("{{agent}}", "retired"))).toBeInTheDocument();
+    expect(ui.getByTestId("assistant-model-picker")).toHaveAccessibleDescription("retired · auth required");
+    expect(ui.queryByTestId("approval-strip")).not.toBeInTheDocument();
   });
 
   it("shows a generic starting state before any agent is known", async () => {
@@ -543,7 +581,7 @@ describe("ACP assistant session states", () => {
     expect(scroller.scrollTop).toBe(100);
   });
 
-  it("brings a reader who scrolled up down to the message they send", async () => {
+  it("takes a reader who scrolled up to the message they send", async () => {
     let emit: (value: AcpEvent) => void = () => {};
     vi.mocked(onAcpEvent).mockImplementation(async (listener) => { emit = listener; return () => {}; });
     history.saved = [event(1, "agent_message_chunk", { content: { type: "text", text: "First answer." } })];
@@ -556,16 +594,17 @@ describe("ACP assistant session states", () => {
     await ui.findByText("First answer.");
     const scroller = scrolledUp(ui);
 
-    typeMessage(ui.getByLabelText(enAi.acp.composerAriaLabel), "A follow-up");
-    fireEvent.keyDown(ui.getByLabelText(enAi.acp.composerAriaLabel), { key: "Enter" });
+    typeMessage(ui.getByTestId("ai-composer-input"), "A follow-up");
+    fireEvent.keyDown(ui.getByTestId("ai-composer-input"), { key: "Enter" });
     await ui.findByText("A follow-up");
 
-    await waitFor(() => expect(scroller.scrollTop).toBe(2000));
+    await waitFor(() => expect(scroller.scrollTop).not.toBe(100));
   });
 });
 
 function scrolledUp(ui: ReturnType<typeof render>): HTMLElement {
-  const scroller = ui.getByTestId("acp-transcript");
+  const scroller = ui.container.querySelector<HTMLElement>("[data-keep-scroll]");
+  if (!scroller) throw new Error("The conversation scroller is missing.");
   Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: 2000 });
   Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 400 });
   scroller.scrollTop = 100;
@@ -622,7 +661,7 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
     vi.mocked(acpPrompt).mockResolvedValue({ session: session("fresh", { status: "running", lastSequence: 1 }), permissions: [] });
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     const composer = await readyComposer(ui);
-    await waitFor(() => expect(composer).toHaveAttribute("placeholder", enAi.acp.composerPlaceholderStart.replace("{{agent}}", "Research CLI")));
+    await waitFor(() => expect(composer).toHaveAttribute("placeholder", enAi.composer.placeholderNewThread));
 
     typeMessage(composer, "Hello");
     fireEvent.keyDown(composer, { key: "Enter" });
@@ -641,7 +680,7 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
     typeMessage(composer, "Hello");
     fireEvent.keyDown(composer, { key: "Enter" });
 
-    expect(await ui.findByRole("alert")).toHaveTextContent("The agent could not start.");
+    expect(await ui.findByTestId("acp-banner-error")).toHaveTextContent("The agent could not start.");
     await waitFor(() => expect(composer).toHaveValue("Hello"));
     expect(acpPrompt).not.toHaveBeenCalled();
   });
@@ -660,12 +699,14 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
 
     typeMessage(composer, "Hello");
     fireEvent.keyDown(composer, { key: "Enter" });
-    const connecting = await ui.findByTestId("acp-connecting");
-    fireEvent.click(within(connecting).getByRole("button", { name: enCommon.actions.cancel }));
+    const starting = await ui.findByTestId("acp-starting");
+    expect(ui.getByText("Hello")).toBeInTheDocument();
+    fireEvent.click(within(starting).getByRole("button", { name: enCommon.actions.cancel }));
 
-    await waitFor(() => expect(ui.queryByTestId("acp-connecting")).toBeNull());
+    await waitFor(() => expect(ui.queryByTestId("acp-starting")).toBeNull());
     expect(acpCancelStart).toHaveBeenCalledExactlyOnceWith("paper");
     await waitFor(() => expect(composer).toHaveValue("Hello"));
+    expect(ui.getAllByText("Hello").filter((shown) => shown !== composer && !shown.dataset.token)).toEqual([]);
     expect(ui.queryByRole("alert")).toBeNull();
     expect(acpPrompt).not.toHaveBeenCalled();
   });
@@ -687,24 +728,36 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
     fireEvent.keyDown(composer, { key: "Enter" });
 
     expect(composer).toHaveValue("Draft the abstract");
-    expect(ui.getByRole("button", { name: enAi.acp.send })).toBeDisabled();
+    expect(ui.getByRole("button", { name: enAi.composer.send })).toBeDisabled();
     expect(acpPrompt).not.toHaveBeenCalled();
   });
 
-  it("sends the skill chip with the message and clears it", async () => {
-    useAcpSessionsStore.getState().setComposer("paper", { agentId: "fixture", skill: { id: "oleafly-literature-sweep", name: "Literature sweep" } });
+  it("sends a skill picked in the skill token form and clears it", async () => {
+    skillState.data = [skill({ id: "oleafly-literature-sweep", name: "Literature sweep" })];
     vi.mocked(acpPrompt).mockResolvedValue({ session: { ...session(), lastSequence: 1 }, permissions: [] });
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     const composer = await readyComposer(ui);
-    expect(ui.getByTestId("acp-skill-chip")).toHaveTextContent("Literature sweep");
 
-    typeMessage(composer, "Find related work on solvers");
+    fireEvent.click(await ui.findByTestId("assistant-home-card-oleafly-literature-sweep"));
+    expect(composer).toHaveValue("/oleafly-literature-sweep ");
+    typeMessage(composer, "/oleafly-literature-sweep Find related work on solvers");
     fireEvent.keyDown(composer, { key: "Enter" });
 
     await waitFor(() => expect(acpPrompt).toHaveBeenCalledExactlyOnceWith(
       "paper", "saved", input("Find related work on solvers", { skillId: "oleafly-literature-sweep" }),
     ));
-    await waitFor(() => expect(ui.queryByTestId("acp-skill-chip")).toBeNull());
+    expect(composer).toHaveValue("");
+  });
+
+  it("puts the skill token back with the text when the prompt never reached the agent", async () => {
+    skillState.data = [skill({ id: "oleafly-literature-sweep", name: "Literature sweep" })];
+    vi.mocked(acpPrompt).mockRejectedValue(new Error("The agent refused the prompt."));
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
+    const composer = await readyComposer(ui);
+    typeMessage(composer, "/oleafly-literature-sweep Survey the field");
+    fireEvent.keyDown(composer, { key: "Enter" });
+
+    await waitFor(() => expect(composer).toHaveValue("/oleafly-literature-sweep Survey the field"));
   });
 
   it("keeps the draft of each agent separate", async () => {
@@ -714,29 +767,29 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
     vi.mocked(acpCatalog).mockResolvedValue([agent(), second]);
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     const composer = await readyComposer(ui);
-    await waitFor(() => expect(ui.getByTestId("agent-picker-second")).toBeEnabled());
+    await waitFor(() => expect(useAcpSessionsStore.getState().catalog).toHaveLength(2));
 
     typeMessage(composer, "Draft for the fixture agent");
-    fireEvent.click(ui.getByTestId("agent-picker-second"));
-    await waitFor(() => expect(ui.getByLabelText(enAi.acp.composerAriaLabel)).toHaveValue(""));
-    typeMessage(ui.getByLabelText(enAi.acp.composerAriaLabel), "Draft for the second agent");
-    fireEvent.click(ui.getByTestId("agent-picker-fixture"));
+    act(() => useAcpSessionsStore.getState().setComposer("paper", { agentId: "second" }));
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue(""));
+    typeMessage(ui.getByTestId("ai-composer-input"), "Draft for the second agent");
+    act(() => useAcpSessionsStore.getState().setComposer("paper", { agentId: "fixture" }));
 
-    await waitFor(() => expect(ui.getByLabelText(enAi.acp.composerAriaLabel)).toHaveValue("Draft for the fixture agent"));
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue("Draft for the fixture agent"));
     expect(useComposerDrafts.getState().drafts[acpComposerId("paper", "second")]?.text).toBe("Draft for the second agent");
     expect(acpStart).not.toHaveBeenCalled();
   });
 
-  it("shows the remote banner for a Hermes session over SSH", async () => {
+  it("leaves the remote sentence of a Hermes session over SSH to the title's tooltip, not a banner", async () => {
     snapshots.saved = { session: session("saved", { remote: { host: "lab.example.org", folder: "/srv/paper" } }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    expect(await ui.findByTestId("acp-remote-banner")).toHaveTextContent(
-      enAi.acp.remote.banner.replace("{{host}}", "lab.example.org"),
-    );
+    await waitFor(() => expect(useAcpSessionsStore.getState().sessions.saved?.remote?.host).toBe("lab.example.org"));
+    expect(ui.queryByTestId("acp-remote-banner")).toBeNull();
+    expect(ui.container).not.toHaveTextContent(enAi.acp.remote.banner.replace("{{host}}", "lab.example.org"));
   });
 
-  it("renders an agent request card next to permission cards", async () => {
+  it("keeps an agent's question in the panel while its approval docks on the composer", async () => {
     snapshots.saved = {
       session: session("saved", { status: "running" }),
       permissions: [{ id: "request", sessionId: "saved", turnId: "turn", title: "Read notes?", toolCallId: "tool", options: [{ optionId: "allow-once", name: "Allow once", kind: "allow_once" }], expiresAt: Date.now() + 60_000 }],
@@ -745,7 +798,8 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
     expect(await ui.findByTestId("acp-elicitation")).toHaveTextContent("Which venue?");
-    expect(ui.getByRole("button", { name: "Allow once" })).toBeInTheDocument();
+    expect(await ui.findByTestId("approval-approve")).toBeInTheDocument();
+    expect(ui.getByTestId("acp-elicitation").contains(ui.getByTestId("approval-strip"))).toBe(false);
   });
 });
 
@@ -761,7 +815,7 @@ describe("ACP drafts, failed sends and queued messages", () => {
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     const composer = await readyComposer(ui);
     typeMessage(composer, "Summarise the PDF");
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     await waitFor(() => expect(acpPrompt).toHaveBeenCalledExactlyOnceWith("paper", "saved", input("Summarise the PDF", {
       files: [{ kind: "stored", sha256: "ab12", name: "paper.pdf", mime: "application/pdf" }],
@@ -776,7 +830,7 @@ describe("ACP drafts, failed sends and queued messages", () => {
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     const composer = await readyComposer(ui);
     typeMessage(composer, "The first message");
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
     await waitFor(() => expect(composer).toHaveValue(""));
     typeMessage(composer, "Already typing the next one");
 
@@ -825,13 +879,13 @@ describe("ACP drafts, failed sends and queued messages", () => {
     await act(async () => {
       await useAcpSessionsStore.getState().open("paper", "second");
     });
-    await waitFor(() => expect(ui.getByLabelText(enAi.acp.composerAriaLabel)).toHaveValue(""));
-    typeMessage(ui.getByLabelText(enAi.acp.composerAriaLabel), "For the second one");
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue(""));
+    typeMessage(ui.getByTestId("ai-composer-input"), "For the second one");
 
     await act(async () => {
       await useAcpSessionsStore.getState().open("paper", "saved");
     });
-    await waitFor(() => expect(ui.getByLabelText(enAi.acp.composerAriaLabel)).toHaveValue("For the first conversation"));
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue("For the first conversation"));
     expect(useComposerDrafts.getState().drafts[acpComposerId("paper", "fixture", "second")]?.text).toBe("For the second one");
   });
 
@@ -841,7 +895,7 @@ describe("ACP drafts, failed sends and queued messages", () => {
     useComposerDrafts.getState().setText(acpComposerId("paper", null), "Typed while the agents loaded");
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    await waitFor(() => expect(ui.getByLabelText(enAi.acp.composerAriaLabel)).toHaveValue("Typed while the agents loaded"));
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue("Typed while the agents loaded"));
     expect(useComposerDrafts.getState().drafts[acpComposerId("paper", null)]).toBeUndefined();
     expect(useComposerDrafts.getState().drafts[acpComposerId("paper", "fixture")]?.text).toBe("Typed while the agents loaded");
   });
@@ -853,12 +907,12 @@ describe("ACP drafts, failed sends and queued messages", () => {
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     const composer = await readyComposer(ui);
     typeMessage(composer, "Plan the experiments");
-    await waitFor(() => expect(ui.getByTestId("acp-start-conversation")).toBeEnabled());
+    await waitFor(() => expect(ui.getByRole("button", { name: "New conversation" })).toBeEnabled());
 
-    fireEvent.click(ui.getByTestId("acp-start-conversation"));
+    fireEvent.click(ui.getByRole("button", { name: "New conversation" }));
 
     await waitFor(() => expect(acpStart).toHaveBeenCalledExactlyOnceWith("paper", "fixture"));
-    await waitFor(() => expect(ui.getByLabelText(enAi.acp.composerAriaLabel)).toHaveValue("Plan the experiments"));
+    await waitFor(() => expect(ui.getByTestId("ai-composer-input")).toHaveValue("Plan the experiments"));
     expect(useComposerDrafts.getState().drafts[acpComposerId("paper", "fixture", "fresh")]?.text).toBe("Plan the experiments");
   });
 
@@ -880,15 +934,14 @@ describe("ACP drafts, failed sends and queued messages", () => {
     expect(useAcpSessionsStore.getState().activeByProject.paper).toBe("second");
   });
 
-  it("shows the session status as a badge whose dot stops pulsing when motion is reduced", async () => {
+  it("shows the session status as a dot on the picker that stops pulsing when motion is reduced", async () => {
     snapshots.saved = { session: session("saved", { status: "running" }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
 
-    const pill = await ui.findByTestId("acp-session-status");
-    await waitFor(() => expect(pill).toHaveAttribute("data-status", "running"));
-    const dot = pill.querySelector("span[aria-hidden]");
-    expect(dot?.className).toContain("motion-safe:animate-pulse");
-    expect(dot?.className).not.toMatch(/(^|\s)animate-pulse/);
+    const dot = await ui.findByTestId("assistant-model-status");
+    await waitFor(() => expect(dot).toHaveAttribute("data-tone", "busy"));
+    expect(dot.className).toContain("motion-safe:animate-pulse");
+    expect(dot.className).not.toMatch(/(^|\s)animate-pulse/);
   });
 });
 
@@ -919,7 +972,7 @@ describe("ACP composer context chips", () => {
     useComposerDrafts.getState().addContext(composerId, notes);
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     await readyComposer(ui);
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
     await waitFor(() => expect(acpPrompt).toHaveBeenCalledTimes(1));
     const sentInput = vi.mocked(acpPrompt).mock.calls[0]?.[2] as { selections: { path: string | null; text: string }[] };
     expect(sentInput.selections).toHaveLength(1);
@@ -934,7 +987,7 @@ describe("ACP composer context chips", () => {
     await readyComposer(ui);
     expect(await ui.findByTestId("composer-context-chip")).toHaveTextContent("Note on page 2");
 
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.send }));
+    fireEvent.click(ui.getByRole("button", { name: enAi.composer.send }));
 
     await waitFor(() => expect(acpPrompt).toHaveBeenCalledExactlyOnceWith("paper", "saved", input("", { selections: [selection] })));
     expect(expand).toHaveBeenCalledExactlyOnceWith("paper", ["n1"]);
@@ -989,7 +1042,7 @@ describe("ACP composer context chips", () => {
 
     const queued = await ui.findByTestId("acp-queued");
     expect(queued).toHaveTextContent("Then this");
-    expect(within(queued).queryByRole("button", { name: enAi.acp.queue.sendNow })).toBeNull();
+    expect(within(queued).queryByRole("button", { name: enAi.chat.queue.sendNow })).toBeNull();
     expect(ui.queryByTestId("composer-context-chip")).toBeNull();
     expect(sent).not.toHaveBeenCalled();
 
@@ -1002,7 +1055,7 @@ describe("ACP composer context chips", () => {
 
   it("puts handed-off context in the composer with an empty box", async () => {
     useAgentHandoffStore.setState({ pendingPrompt: "", autoSend: false, pendingImages: [], pendingContext: [note], target: "acp" });
-    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" acceptsHandoff />);
     const composer = await readyComposer(ui);
 
     expect(await ui.findByTestId("composer-context-chip")).toHaveTextContent("Note on page 2");

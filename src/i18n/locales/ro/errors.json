@@ -416,11 +416,27 @@
       "unroute_failed": "Oleafly nu a putut opri direcționarea acestui agent prin cheia ta {{provider}}.",
       "codex_openai_only": "Codex poate folosi doar o cheie OpenAI.",
       "no_saved_key": "Nu există nicio cheie salvată pentru acest furnizor.",
-      "key_kind_unsupported": "Acest agent nu poate folosi acest tip de cheie."
+      "key_kind_unsupported": "Acest agent nu poate folosi acest tip de cheie.",
+      "disconnected_turn": "Conexiunea s-a întrerupt în timp ce agentul lucra.",
+      "disconnected_turn_advice": "Oleafly a oprit agentul. Modificările pe care le-a făcut deja rămân în fișierele tale."
     },
     "install": {
       "npm_unreachable": "Oleafly nu a putut contacta registrul npm de la {{host}} ({{code}}). Verifică conexiunea la rețea, proxy-ul sau setarea registrului npm.",
       "npm_timed_out": "Instalarea de la {{host}} a durat prea mult și a fost oprită. Verifică conexiunea la rețea, proxy-ul sau setarea registrului npm."
+    },
+    "steer": {
+      "refused": "Agentul nu a preluat acest mesaj ({{outcome}}).",
+      "unanswered": "Agentul nu a spus dacă a preluat acest mesaj."
+    },
+    "launch": {
+      "tokens_invalid": "Alege o limită de compactare automată mai mare decât zero.",
+      "tokens_above_window": "Alege o limită de compactare automată de cel mult {{size}} de tokenuri, adică dimensiunea contextului raportată de această conversație.",
+      "unsupported": "Acest agent nu permite schimbarea momentului în care compactează conversația."
+    },
+    "models": {
+      "sign_in": "Autentifică-te la {{agent}} ca să îi vezi modelele.",
+      "timed_out": "Agentul a avut nevoie de prea mult timp ca să își listeze modelele.",
+      "stopped": "Verificarea modelelor s-a oprit înainte să se termine. Încearcă din nou."
     }
   },
   "font_pack": {
@@ -675,5 +691,12 @@
     "files_not_local": "Alege fișiere de pe acest computer.",
     "related_missing": "Acest proiect nu mai este în biblioteca ta, așa că notița nu poate fi asociată cu el.",
     "related_is_note": "O notiță poate fi asociată doar cu un proiect, nu cu altă notiță."
+  },
+  "chat_tree": {
+    "no_git": "Acest proiect nu este folderul de bază al unui depozit Git, așa că Oleafly nu poate crea un arbore de lucru pentru el. Alege în schimb Copie proprie.",
+    "bare_repository": "Depozitul Git al acestui proiect nu are un folder de lucru, așa că Oleafly nu poate crea un arbore de lucru din el. Alege în schimb Copie proprie.",
+    "no_commits": "Depozitul Git al acestui proiect nu are încă nicio comitere. Comite-ți fișierele o dată și încearcă din nou sau alege Copie proprie.",
+    "too_large": "Acest proiect este prea mare pentru un spațiu de lucru propriu. Spațiul de lucru al unei conversații poate avea cel mult {{files}} fișiere și {{gigabytes}} GB.",
+    "missing": "Spațiul de lucru al acestei conversații nu mai există. Poate a fost eliminat."
   }
 }

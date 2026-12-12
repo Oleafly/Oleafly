@@ -1,3 +1,4 @@
+import { trimTrailingSeparators } from "./path-utils";
 import type { TerminalPlatform } from "./terminal-keys";
 
 export type TerminalShellKind = "posix" | "fish" | "powershell" | "cmd";
@@ -51,12 +52,6 @@ export function shellCommandLine(kind: TerminalShellKind, command: TerminalComma
 export function terminalPathArg(kind: TerminalShellKind, platform: TerminalPlatform, path: string): string {
   const windowsShell = platform === "windows" && (kind === "cmd" || kind === "powershell");
   return quoteShellArg(kind, windowsShell ? path.replaceAll("/", "\\") : path);
-}
-
-function trimTrailingSeparators(path: string): string {
-  let end = path.length;
-  while (end > 0 && (path[end - 1] === "/" || path[end - 1] === "\\")) end -= 1;
-  return path.slice(0, end);
 }
 
 /**

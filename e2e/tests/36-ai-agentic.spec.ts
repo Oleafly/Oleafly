@@ -5,6 +5,8 @@ import {
   openProject,
   openRailTab,
   openSettings,
+  openWorkFolds,
+  setComposerToggle,
   waitLong,
   type Page,
 } from "../helpers";
@@ -30,6 +32,10 @@ test("AI settings shows the agent tool catalog and PDF capture toggle", async ({
 
 let planServer: MockAiServer | undefined;
 
+const COMPOSER = '[data-testid="ai-composer-input"]';
+const STATUS = '[data-testid="agent-status-pill"]';
+const PLAN_MARK = '[data-testid="ai-composer-controls"] [data-testid="ai-plan-mode"][aria-pressed="true"]';
+
 test.afterAll(async () => {
   await planServer?.close();
 });
@@ -42,20 +48,44 @@ async function connectMockAndOpenChat(page: Page, server: MockAiServer) {
   );
   expect(connected, "__aiConnect devtools hook must be present").toBe(true);
   await openRailTab(page, "Research Assistant");
-  await expect(page.locator('textarea[placeholder*="Ask AI"]')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator(COMPOSER)).toBeVisible({ timeout: 10_000 });
 }
 
-async function ensurePlanPanelOpen(page: Page) {
-  const open = await page.evaluate<boolean>(
-    `!!document.querySelector('[data-testid="agent-todos"]')`,
+async function sendAndSettle(page: Page, text: string, marker: string) {
+  await fillTextarea(page, COMPOSER, text);
+  await page.press(COMPOSER, "Enter");
+  await waitLong(
+    page,
+    `document.body.innerText.includes(${JSON.stringify(marker)}) && !document.querySelector('[aria-label="Stop"]')`,
+    45_000,
   );
-  if (!open) await page.click('[data-testid="agent-status-pill"]');
-  await expect(page.getByTestId("agent-todos")).toBeVisible();
 }
 
-test("agent status pill renders the checklist from the todos store", async ({ tauriPage }) => {
+async function clickStatusButton(page: Page, label: string) {
+  await page.waitForFunction(
+    `(() => {
+      const button = Array.from(document.querySelectorAll(${JSON.stringify(`${STATUS} button`)}))
+        .find((candidate) => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
+      if (!button) return false;
+      button.click();
+      return true;
+    })()`,
+    10_000,
+  );
+}
+
+async function statusButtons(page: Page): Promise<string[]> {
+  return page.evaluate<string[]>(
+    `Array.from(document.querySelectorAll(${JSON.stringify(`${STATUS} button`)})).map((button) => button.textContent.trim())`,
+  );
+}
+
+test("the run status line counts the steps from the todos store", async ({ tauriPage }) => {
   planServer = await startMockAiServer();
   await connectMockAndOpenChat(tauriPage, planServer);
+  planServer.setToolCall(null);
+  planServer.setReply("STATUSREADY50");
+  await sendAndSettle(tauriPage, "Reply with the status marker.", "STATUSREADY50");
 
   await tauriPage.evaluate(`window.__agentTodosSet?.([
     { id: "1", content: "E2E plan step A", status: "completed" },
@@ -63,16 +93,10 @@ test("agent status pill renders the checklist from the todos store", async ({ ta
     { id: "3", content: "E2E plan step C", status: "pending" },
   ])`);
 
-  const pill = tauriPage.getByTestId("agent-status-pill");
-  await expect(pill).toBeVisible({ timeout: 5_000 });
-  await expect(pill).toContainText("STEP 2/3");
-  await expect(tauriPage.getByText("E2E plan step A")).toHaveCount(0);
-
-  await tauriPage.click('[data-testid="agent-status-pill"]');
-  await expect(tauriPage.getByTestId("agent-todos")).toBeVisible();
-  await expect(tauriPage.getByText("E2E plan step A")).toBeVisible();
-  await expect(tauriPage.getByText("E2E plan step B")).toBeVisible();
-  await expect(tauriPage.getByText("E2E plan step C")).toBeVisible();
+  const status = tauriPage.locator(STATUS);
+  await expect(status).toBeVisible({ timeout: 5_000 });
+  await expect(status).toContainText("1/3 done");
+  await expect(status).not.toContainText("E2E plan step A");
 
   await tauriPage.evaluate(`window.__agentTodosClear?.()`);
   await tauriPage.waitForFunction(
@@ -139,7 +163,7 @@ test("agent handoff hook is available and stores a prompt", async ({ tauriPage }
   );
 
   const hasInput = await tauriPage.evaluate<boolean>(
-    `!!document.querySelector('textarea[placeholder*="Ask AI"], textarea[placeholder*="Describe a figure"]')`,
+    `!!document.querySelector('[data-testid="ai-composer-input"], textarea[placeholder*="Describe a figure"]')`,
   );
   if (hasInput) {
     // waitForFunction with an IIFE hangs the tauri bridge deep in a long
@@ -148,7 +172,7 @@ test("agent handoff hook is available and stores a prompt", async ({ tauriPage }
       .poll(
         async () =>
           tauriPage.evaluate<string>(
-            `document.querySelector('textarea[placeholder*="Ask AI"], textarea[placeholder*="Describe a figure"]')?.value ?? ""`,
+            `document.querySelector('[data-testid="ai-composer-input"], textarea[placeholder*="Describe a figure"]')?.value ?? ""`,
           ),
         { timeout: 8_000 },
       )
@@ -203,12 +227,10 @@ test("plan mode proposes a plan, waits for approval, then works through it", asy
   planServer ??= await startMockAiServer();
   await connectMockAndOpenChat(tauriPage, planServer);
 
-  const planButton = tauriPage.locator('button[aria-label="Plan mode"]');
-  await expect(planButton).toHaveAttribute("data-state", "off");
-  await expect(tauriPage.getByTestId("ai-plan-mode-info")).toHaveCount(0);
-  await planButton.click();
-  await expect(planButton).toHaveAttribute("data-state", "on");
-  await expect(tauriPage.getByTestId("ai-plan-mode-info")).toBeVisible();
+  await setComposerToggle(tauriPage, "ai-plan-mode", false);
+  await expect(tauriPage.locator(PLAN_MARK)).toHaveCount(0);
+  await setComposerToggle(tauriPage, "ai-plan-mode", true);
+  await expect(tauriPage.locator(PLAN_MARK)).toBeVisible();
 
   const steps = [
     { id: "title", content: "E2E plan: retitle main.tex", status: "pending" },
@@ -216,53 +238,47 @@ test("plan mode proposes a plan, waits for approval, then works through it", asy
   ];
   planServer.setReply("PLANFALLBACK");
   planServer.setToolCall({ name: "update_todos", args: { todos: steps }, then: "PLANREADY51" });
-  const composer = 'textarea[placeholder*="Ask AI"]';
-  await fillTextarea(tauriPage, composer, "Retitle the document and shorten the abstract.");
-  await tauriPage.press(composer, "Enter");
+  await sendAndSettle(tauriPage, "Retitle the document and shorten the abstract.", "PLANREADY51");
 
-  await waitLong(
-    tauriPage,
-    `document.body.innerText.includes('PLANREADY51') && !document.querySelector('[aria-label="Stop"]')`,
-    45_000,
-  );
-  const pill = tauriPage.getByTestId("agent-status-pill");
-  await expect(pill).toHaveAttribute("data-plan-status", "awaiting", { timeout: 10_000 });
-  await expect(pill).toContainText("PLAN");
-  await expect(pill).toContainText("STEP 0/2");
+  const status = tauriPage.locator(STATUS);
+  await expect(status).toHaveAttribute("data-plan-status", "awaiting", { timeout: 10_000 });
+  await expect(status).toContainText("Awaiting approval");
+  await expect(status).toContainText("0/2 done");
+  const buttons = await statusButtons(tauriPage);
+  expect(buttons).toContain("Revise");
+  expect(buttons).toContain("Approve plan");
   await expect(
     tauriPage.locator('textarea[placeholder="Describe what to change in the plan"]'),
   ).toBeVisible();
 
-  const checklist = tauriPage.getByTestId("agent-todos");
-  await expect(checklist).toBeVisible({ timeout: 5_000 });
-  await ensurePlanPanelOpen(tauriPage);
-  await expect(checklist).toHaveAttribute("data-plan-status", "awaiting");
-  await expect(tauriPage.getByText("Awaiting approval")).toBeVisible();
-  await expect(tauriPage.locator('[data-todo-status="pending"]')).toHaveCount(2);
-  await expect(tauriPage.locator('button[aria-label="Approve plan"]')).toBeVisible();
-  await expect(tauriPage.locator('button[aria-label="Revise"]')).toBeVisible();
+  await openWorkFolds(tauriPage);
+  await expect(tauriPage.locator('[data-testid="todo-rows"] [data-todo-status="pending"]')).toHaveCount(2, {
+    timeout: 10_000,
+  });
 
   planServer.setToolCall({
     name: "update_todos",
     args: { todos: steps.map((step) => ({ ...step, status: "completed" })) },
     then: "PLANDONE52",
   });
-  await tauriPage.click('button[aria-label="Approve plan"]');
+  await clickStatusButton(tauriPage, "Approve plan");
 
   await waitLong(
     tauriPage,
     `document.body.innerText.includes('PLANDONE52') && !document.querySelector('[aria-label="Stop"]')`,
     45_000,
   );
-  const summary = tauriPage.getByTestId("agent-run-summary");
-  await expect(summary).toBeVisible({ timeout: 10_000 });
-  await expect(summary).toContainText("Plan · 2/2 done");
-  await expect(tauriPage.getByTestId("agent-status-pill")).toHaveCount(0);
-  await expect(tauriPage.locator('button[aria-label="Approve plan"]')).toHaveCount(0);
-  await expect(planButton).toHaveAttribute("data-state", "on");
-  await expect(tauriPage.locator(composer)).toBeVisible();
+  expect(await statusButtons(tauriPage)).not.toContain("Approve plan");
+  await openWorkFolds(tauriPage);
+  await waitLong(
+    tauriPage,
+    `document.querySelectorAll('[data-testid="todo-rows"] [data-todo-status="completed"]').length >= 2`,
+    10_000,
+  );
+  await expect(tauriPage.locator(PLAN_MARK)).toBeVisible();
+  await expect(tauriPage.locator(COMPOSER)).toBeVisible();
 
   planServer.setToolCall(null);
-  await planButton.click();
-  await expect(planButton).toHaveAttribute("data-state", "off");
+  await setComposerToggle(tauriPage, "ai-plan-mode", false);
+  await expect(tauriPage.locator(PLAN_MARK)).toHaveCount(0);
 });

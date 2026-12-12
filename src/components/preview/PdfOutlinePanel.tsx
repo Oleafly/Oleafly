@@ -91,6 +91,7 @@ export function PdfOutlinePanel({
   pdfRef,
   onClose,
   itemStyle = "indented",
+  docked = false,
 }: Readonly<{
   id: string;
   open: boolean;
@@ -98,11 +99,12 @@ export function PdfOutlinePanel({
   pdfRef: RefObject<PdfViewerHandle | null>;
   onClose: () => void;
   itemStyle?: "indented" | "tree";
+  docked?: boolean;
 }>) {
   const { t } = useTranslation(["common", "preview"]);
   const activate = (itemId: string) => {
     pdfRef.current?.activateOutlineItem(itemId);
-    onClose();
+    if (!docked) onClose();
   };
   const Items = itemStyle === "tree" ? PdfOutlineTree : PdfOutlineItems;
   return (
@@ -110,6 +112,7 @@ export function PdfOutlinePanel({
       id={id}
       open={open}
       side="left"
+      docked={docked}
       ariaLabel={t(($) => $.preview.outline.panel)}
       title={t(($) => $.preview.outline.title)}
       icon={<TableOfContents />}

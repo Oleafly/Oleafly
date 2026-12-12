@@ -98,5 +98,12 @@
       "citation_missing": "{{name}} is a citation key from the document. Keep the backticks around it.",
       "reference_missing": "{{name}} is a label from the document. Keep the backticks around it."
     }
+  },
+  "chat_tree": {
+    "no_git": "Shown when the user asks for a Git worktree for a chat but the project folder is not the top folder of a Git repository. A worktree is a second working folder of the same Git repository. Own copy is the name of the menu item that makes a plain copy of the project folder instead.",
+    "bare_repository": "A bare Git repository has no working folder. Own copy is the name of the menu item that makes a plain copy of the project folder instead.",
+    "no_commits": "Shown when the user asks for a Git worktree for a chat but the repository has no commit to start from. Own copy is the name of the menu item that makes a plain copy of the project folder instead.",
+    "too_large": "A chat workspace is a separate copy of the project where one chat's agent works. {{files}} is a number of files and {{gigabytes}} a number of gigabytes.",
+    "missing": "A chat workspace is a separate copy of the project where one chat's agent works. Shown when that copy was removed."
   }
 }

@@ -412,11 +412,27 @@
       "unroute_failed": "Oleafly 无法停止通过你的 {{provider}} 密钥转发该代理的请求。",
       "codex_openai_only": "Codex 只能使用 OpenAI 密钥。",
       "no_saved_key": "此提供商没有已保存的密钥。",
-      "key_kind_unsupported": "该代理无法使用此类密钥。"
+      "key_kind_unsupported": "该代理无法使用此类密钥。",
+      "disconnected_turn": "代理工作时连接已断开。",
+      "disconnected_turn_advice": "Oleafly 已停止该代理。它已做出的更改会保留在你的文件中。"
     },
     "install": {
       "npm_unreachable": "Oleafly 无法连接到位于 {{host}} 的 npm 注册表（{{code}}）。请检查网络连接、代理服务器或 npm 注册表设置。",
       "npm_timed_out": "从 {{host}} 安装耗时过长，已停止。请检查网络连接、代理服务器或 npm 注册表设置。"
+    },
+    "steer": {
+      "refused": "代理没有接收这条消息（{{outcome}}）。",
+      "unanswered": "代理没有说明是否接收了这条消息。"
+    },
+    "launch": {
+      "tokens_invalid": "请选择大于零的自动压缩上限。",
+      "tokens_above_window": "请将自动压缩上限设为不超过 {{size}} 个 token，这是此对话报告的上下文大小。",
+      "unsupported": "此代理无法更改压缩对话的时机。"
+    },
+    "models": {
+      "sign_in": "登录 {{agent}} 后即可查看其模型。",
+      "timed_out": "代理列出模型所需时间过长。",
+      "stopped": "模型检查在完成前停止了。请重试。"
     }
   },
   "font_pack": {
@@ -667,5 +683,12 @@
     "files_not_local": "请选择这台电脑上的文件。",
     "related_missing": "此项目已不在你的库中，因此无法将笔记关联到它。",
     "related_is_note": "笔记只能关联到项目，不能关联到另一篇笔记。"
+  },
+  "chat_tree": {
+    "no_git": "此项目不是 Git 仓库的顶层文件夹，因此 Oleafly 无法为它创建工作树。请改选“独立副本”。",
+    "bare_repository": "此项目的 Git 仓库没有工作文件夹，因此 Oleafly 无法从中创建工作树。请改选“独立副本”。",
+    "no_commits": "此项目的 Git 仓库还没有提交。请先提交一次文件再重试，或选择“独立副本”。",
+    "too_large": "此项目太大，无法拥有独立的工作区。对话工作区最多可容纳 {{files}} 个文件，总计 {{gigabytes}} GB。",
+    "missing": "此对话的工作区已不存在，可能已被丢弃。"
   }
 }

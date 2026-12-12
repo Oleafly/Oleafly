@@ -412,11 +412,27 @@
       "unroute_failed": "Oleafly không thể ngừng định tuyến agent này qua khoá {{provider}} của bạn.",
       "codex_openai_only": "Codex chỉ dùng được khoá OpenAI.",
       "no_saved_key": "Không có khoá đã lưu cho nhà cung cấp này.",
-      "key_kind_unsupported": "Agent này không dùng được loại khoá này."
+      "key_kind_unsupported": "Agent này không dùng được loại khoá này.",
+      "disconnected_turn": "Mất kết nối khi agent đang làm việc.",
+      "disconnected_turn_advice": "Oleafly đã dừng agent. Những thay đổi agent đã thực hiện vẫn còn trong tệp của bạn."
     },
     "install": {
       "npm_unreachable": "Oleafly không thể kết nối npm registry tại {{host}} ({{code}}). Hãy kiểm tra kết nối mạng, proxy hoặc cài đặt npm registry.",
       "npm_timed_out": "Cài đặt từ {{host}} mất quá lâu và đã bị dừng. Hãy kiểm tra kết nối mạng, proxy hoặc cài đặt npm registry."
+    },
+    "steer": {
+      "refused": "Agent không nhận tin nhắn này ({{outcome}}).",
+      "unanswered": "Agent không cho biết đã nhận tin nhắn này hay chưa."
+    },
+    "launch": {
+      "tokens_invalid": "Hãy chọn giới hạn tự động tóm tắt lớn hơn 0.",
+      "tokens_above_window": "Hãy chọn giới hạn tự động tóm tắt không quá {{size}} token, tức kích thước ngữ cảnh mà cuộc trò chuyện này báo cáo.",
+      "unsupported": "Agent này không thể thay đổi thời điểm tóm tắt cuộc trò chuyện."
+    },
+    "models": {
+      "sign_in": "Hãy đăng nhập vào {{agent}} để xem các mô hình của nó.",
+      "timed_out": "Agent mất quá lâu để liệt kê các mô hình.",
+      "stopped": "Việc kiểm tra mô hình đã dừng trước khi xong. Hãy thử lại."
     }
   },
   "font_pack": {
@@ -667,5 +683,12 @@
     "files_not_local": "Hãy chọn các tệp trên máy tính này.",
     "related_missing": "Dự án này không còn trong thư viện của bạn, nên không thể liên kết ghi chú với nó.",
     "related_is_note": "Ghi chú chỉ có thể liên kết với một dự án, không thể liên kết với ghi chú khác."
+  },
+  "chat_tree": {
+    "no_git": "Dự án này không phải thư mục gốc của một kho Git, nên Oleafly không thể tạo worktree cho nó. Hãy chọn Bản sao riêng.",
+    "bare_repository": "Kho Git của dự án này không có thư mục làm việc, nên Oleafly không thể tạo worktree từ nó. Hãy chọn Bản sao riêng.",
+    "no_commits": "Kho Git của dự án này chưa có commit nào. Hãy commit các tệp một lần rồi thử lại, hoặc chọn Bản sao riêng.",
+    "too_large": "Dự án này quá lớn để có không gian làm việc riêng. Không gian làm việc của cuộc trò chuyện chứa tối đa {{files}} tệp và {{gigabytes}} GB.",
+    "missing": "Không gian làm việc của cuộc trò chuyện này không còn nữa. Có thể nó đã bị bỏ."
   }
 }

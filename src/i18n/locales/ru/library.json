@@ -18,7 +18,8 @@
     "aqua": "Аквамарин",
     "cyan": "Голубой",
     "mint": "Мятный",
-    "spring": "Весенний"
+    "spring": "Весенний",
+    "custom": "Свой цвет"
   },
   "home": {
     "searchLabel": "Поиск проектов",
@@ -416,12 +417,12 @@
         }
       },
       "put": {
-        "menu": "Разместить в Overleaf",
-        "title": "Разместить в Overleaf",
+        "menu": "Загрузить в Overleaf",
+        "title": "Загрузить в Overleaf",
         "description": "Oleafly загружает этот проект в Overleaf как новый проект, а затем синхронизирует оба проекта, пока вы редактируете вживую.",
         "name": "Название в Overleaf",
         "account": "Аккаунт Overleaf",
-        "submit": "Разместить в Overleaf",
+        "submit": "Загрузить",
         "working": "Загружаем",
         "signedOut": "Сначала войдите в Overleaf в настройках.",
         "openSettings": "Открыть настройки",

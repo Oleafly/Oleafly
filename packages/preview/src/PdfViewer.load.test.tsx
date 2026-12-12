@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { testCatalogTranslator } from "@oleafly/i18n-contract/testing";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { PreviewMessageKey } from "./messages";
 
 type Item =
@@ -57,11 +57,6 @@ const harness = vi.hoisted(() => ({
 vi.mock("./mainThreadWorker", () => ({
   installMainThreadPdfWorker: () => harness.installMainThread(),
 }));
-vi.mock("./pdfController", () => ({
-  registerPdfView: vi.fn(),
-  clearPdfView: vi.fn(),
-  pageClickToBp: vi.fn(() => null),
-}));
 vi.mock("pdfjs-dist/web/pdf_viewer.mjs", () => ({
   EventBus: class {
     dispatch() {}
@@ -91,6 +86,7 @@ vi.mock("pdfjs-dist", () => {
     readonly height: number;
     readonly userUnit = 1;
     readonly rawDims: { pageWidth: number; pageHeight: number; pageX: number; pageY: number };
+    readonly viewBox: number[];
 
     constructor(
       readonly spec: PageSpec,
@@ -101,15 +97,20 @@ vi.mock("pdfjs-dist", () => {
       this.width = (quarterTurn ? spec.height : spec.width) * scale;
       this.height = (quarterTurn ? spec.width : spec.height) * scale;
       this.rawDims = { pageWidth: spec.width, pageHeight: spec.height, pageX: 0, pageY: 0 };
+      this.viewBox = [0, 0, spec.width, spec.height];
     }
 
     clone({ scale = this.scale }: { scale?: number; dontFlip?: boolean } = {}) {
       return new MockViewport(this.spec, scale, this.rotation);
     }
+
+    convertToViewportPoint(x: number, y: number) {
+      return [x * this.scale, this.height - y * this.scale];
+    }
   }
 
-  const makePage = (pageNumber: number) => {
-    const spec = harness.pages[pageNumber - 1];
+  const makePage = (pages: PageSpec[], pageNumber: number) => {
+    const spec = pages[pageNumber - 1];
     return {
       rotate: 0,
       getViewport: ({ scale, rotation = 0 }: { scale: number; rotation?: number }) =>
@@ -130,12 +131,12 @@ vi.mock("pdfjs-dist", () => {
     };
   };
 
-  const makeDocument = () => ({
-    numPages: harness.numPagesOverride ?? harness.pages.length,
+  const makeDocument = (pages = harness.pages) => ({
+    numPages: harness.numPagesOverride ?? pages.length,
     annotationStorage: {},
     getOptionalContentConfig: ({ intent }: { intent: string }) =>
       Promise.resolve({ renderingIntent: intent, setOCGState: vi.fn() }),
-    getPage: (pageNumber: number) => Promise.resolve(makePage(pageNumber)),
+    getPage: (pageNumber: number) => Promise.resolve(makePage(pages, pageNumber)),
     getOutline: () => Promise.resolve(null),
   });
 
@@ -211,6 +212,7 @@ vi.mock("pdfjs-dist", () => {
 });
 
 import { PdfViewer } from "./PdfViewer";
+import { gotoRect, pdfPageText } from "./pdfController";
 import { sharedPdfDocumentOptions } from "./pdfDocumentOptions";
 
 const t = testCatalogTranslator<PreviewMessageKey>("preview");
@@ -688,5 +690,39 @@ describe("PdfViewer page rendering failures", () => {
     expect(renderer().querySelector("[data-page='1'] .textLayer")).toBeEmptyDOMElement();
     expect(renderer().querySelector("[data-page='1'] .annotationLayer a")).toBeNull();
     expect(renderer()).not.toHaveTextContent(t("error.firstPage"));
+  });
+});
+
+describe("two viewers in one window", () => {
+  const words = async (pages: Promise<{ str: string }[] | null>) => (await pages)?.map((run) => run.str).join(" ");
+
+  it("keep the preview's words and gotoRect for the preview, whatever else opens or closes", async () => {
+    Object.defineProperty(HTMLElement.prototype, "animate", { configurable: true, value: () => ({ onfinish: null }) });
+    onTestFinished(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    });
+    harness.pages = [page([text("Preview words")]), page([text("Second page")])];
+    const shown = render(<PdfViewer data={new Uint8Array([1])} scale={1} t={t} sharedView />);
+    await waitFor(() => expect(within(shown.container).getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready"));
+
+    harness.pages = [page([text("Library words")])];
+    const other = render(<PdfViewer data={new Uint8Array([2])} scale={2} t={t} />);
+    await waitFor(() => expect(within(other.container).getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready"));
+    await expect(words(pdfPageText(1))).resolves.toBe("Preview words");
+
+    gotoRect({ page: 1, x: 10, y: 10, width: 40, height: 12 });
+    expect(within(shown.container).getByTestId("pdf-renderer").querySelectorAll(".ll-synctex-hl")).toHaveLength(1);
+    expect(within(other.container).getByTestId("pdf-renderer").querySelector(".ll-synctex-hl")).toBeNull();
+
+    other.unmount();
+    await expect(words(pdfPageText(2))).resolves.toBe("Second page");
+
+    harness.pages = [page([text("Reloaded words")])];
+    const reloaded = render(<PdfViewer data={new Uint8Array([3])} scale={1} t={t} sharedView />);
+    await waitFor(() => expect(within(reloaded.container).getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready"));
+    shown.unmount();
+    await expect(words(pdfPageText(1))).resolves.toBe("Reloaded words");
+    reloaded.unmount();
+    await expect(pdfPageText(1)).resolves.toBeNull();
   });
 });

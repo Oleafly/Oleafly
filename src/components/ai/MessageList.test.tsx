@@ -3,10 +3,13 @@
 import { useLayoutEffect, useRef } from "react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage } from "@/store/chats";
+import type { AgentTodo } from "@/store/agent-todos";
+import type { ChatMessage, TurnTiming } from "@/store/chats";
 import { createLiveMessageStore, type LiveMessageStore } from "./live-message";
+import { CHAT_SCROLL_TO_INDEX_EVENT, holdChatAnchor, restoredPosition } from "./chat-scroll";
+import { useConversationFollow } from "./use-conversation-follow";
+import { PathResolverProvider } from "@/components/ui/path-resolver";
 import {
-  CHAT_SCROLL_TO_INDEX_EVENT,
   estimateMessageHeight,
   initialMountIndex,
   messageOffsets,
@@ -20,6 +23,7 @@ const itemRenders = vi.hoisted(() => new Map<string, number>());
 
 vi.mock("@/components/ai/chat-parts", async () => {
   const { memo } = await import("react");
+  const { usePathResolver } = await import("@/components/ui/path-resolver");
   return {
     MessageItem: memo(function MessageItem({
       msg,
@@ -27,14 +31,25 @@ vi.mock("@/components/ai/chat-parts", async () => {
       regenerateKind,
       editable,
       onMessageAction,
+      turn,
+      todos,
+      latest,
+      assistantName,
+      approvalWaitingId,
     }: {
       msg: ChatMessage;
       expansionScope?: string;
       regenerateKind?: string;
       editable?: boolean;
       onMessageAction?: (action: string, id: string) => void;
+      turn?: TurnTiming;
+      todos?: readonly AgentTodo[];
+      latest?: boolean;
+      assistantName?: string;
+      approvalWaitingId?: string;
     }) {
       itemRenders.set(msg.id ?? "", (itemRenders.get(msg.id ?? "") ?? 0) + 1);
+      const resolved = usePathResolver()?.resolve("chapters/intro.tex")?.kind ?? "";
       return (
         <button
           type="button"
@@ -43,6 +58,12 @@ vi.mock("@/components/ai/chat-parts", async () => {
           data-content={msg.content}
           data-regenerate={regenerateKind ?? ""}
           data-editable={editable ? "true" : "false"}
+          data-turn={turn?.status ?? ""}
+          data-todos={todos?.length ?? 0}
+          data-latest={latest ? "true" : "false"}
+          data-assistant={assistantName ?? ""}
+          data-waiting-call={approvalWaitingId ?? ""}
+          data-resolved={resolved}
           onClick={() => onMessageAction?.("edit", msg.id ?? "")}
         >
           {msg.id}
@@ -171,8 +192,8 @@ describe("MessageList windowing", () => {
     const toolsOnly = estimateMessageHeight({ role: "assistant", content: "", toolCalls: [step] });
     const withText = estimateMessageHeight({ role: "assistant", content: "Done.", toolCalls: [step] });
 
-    expect(toolsOnly).toBe(24);
-    expect(estimateMessageHeight({ role: "assistant", content: "", toolCalls: [step, step, step] })).toBe(24);
+    expect(toolsOnly).toBe(37);
+    expect(estimateMessageHeight({ role: "assistant", content: "", toolCalls: [step, step, step] })).toBe(37);
     expect(withText).toBeGreaterThanOrEqual(64);
   });
 
@@ -212,8 +233,54 @@ describe("MessageList windowing", () => {
       }));
     });
 
-    expect(values.top).toBe(Math.max(0, offsets[4] - 12));
+    expect(values.top).toBe(Math.max(0, offsets[4] - 24));
     expect(view.container.querySelector('[data-mm-index="4"]')).not.toBeNull();
+  });
+
+  it("holds a smooth jump on its row while the rows above it are measured", () => {
+    const messages = conversation(200);
+    const view = render(<Harness messages={messages} chatId="chat-a" nearBottom={false} />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: 20_000, height: 500, scrollHeight: 60_000 };
+    geometry(scroll, values);
+    const writes: number[] = [];
+    const aims: ScrollToOptions[] = [];
+    Object.defineProperties(scroll, {
+      scrollTop: {
+        configurable: true,
+        get: () => values.top,
+        set: (value: number) => {
+          writes.push(value);
+          values.top = value;
+        },
+      },
+      scrollTo: { configurable: true, value: (options: ScrollToOptions) => aims.push(options) },
+    });
+    const offsets = messageOffsets(messages, new Map());
+
+    act(() => {
+      scroll.dispatchEvent(new CustomEvent(CHAT_SCROLL_TO_INDEX_EVENT, {
+        detail: { index: 4, behavior: "smooth" },
+      }));
+    });
+    const current = resizeObserver;
+    if (!current) throw new Error("missing resize observer");
+    const above = [...current.elements].filter((row) => Number((row as HTMLElement).dataset.mmIndex) < 4);
+    expect(above).toHaveLength(4);
+
+    act(() => {
+      current.callback(above.map((row) => ({
+        target: row,
+        contentRect: { height: 0 },
+        borderBoxSize: [{ blockSize: estimateMessageHeight(messages[Number((row as HTMLElement).dataset.mmIndex)].msg) + 100 }],
+      })) as unknown as ResizeObserverEntry[], current as unknown as ResizeObserver);
+    });
+
+    expect(writes).toEqual([]);
+    expect(aims).toEqual([
+      { top: offsets[4] - 24, behavior: "smooth" },
+      { top: offsets[4] + 400 - 24, behavior: "smooth" },
+    ]);
   });
 
   it("resets the window when the conversation changes", () => {
@@ -517,12 +584,14 @@ describe("MessageList windowing", () => {
 
     values.top = 2;
     fireEvent.scroll(scroll);
+    values.top = 4;
+    fireEvent.scroll(scroll);
     values.top = 15_000;
     fireEvent.scroll(scroll);
     fireEvent.scroll(scroll);
 
     const expected = visibleRange(messageOffsets(conversation(200), new Map()), 15_000, 500).visible;
-    expect(announced).toEqual([expected]);
+    expect(announced).toEqual([0, expected]);
   });
 
   it("leaves the reader in place while a row they are reading grows below them", () => {
@@ -622,6 +691,354 @@ describe("message actions in the list", () => {
     expect(items[1]).toHaveAttribute("data-regenerate", "retry");
     fireEvent.click(items[0]);
     expect(onMessageAction).toHaveBeenCalledWith("edit", "u");
+  });
+
+  it("passes each row its turn, todos, latest flag, waiting call and the assistant's name", () => {
+    const rows: RenderedMessage[] = [
+      { key: "u", index: 0, live: false, isLatestAssistant: false, msg: { id: "u", role: "user", content: "q" } },
+      {
+        key: "a",
+        index: 1,
+        live: false,
+        isLatestAssistant: true,
+        msg: { id: "a", role: "assistant", content: "r" },
+        turn: { startedAt: 1, endedAt: 5, workMs: 4, status: "done" },
+        todos: [{ id: "t", content: "Compile", status: "pending" }],
+        approvalWaitingId: "call-2",
+      },
+    ];
+    const { getAllByTestId } = render(
+      <MessageList messages={rows} chatId="c" scrollRef={{ current: null }} assistantName="Claude Code" />,
+    );
+    const items = getAllByTestId("message-item");
+
+    expect(items[1]).toHaveAttribute("data-turn", "done");
+    expect(items[1]).toHaveAttribute("data-todos", "1");
+    expect(items[1]).toHaveAttribute("data-latest", "true");
+    expect(items[0]).toHaveAttribute("data-latest", "false");
+    expect(items.map((item) => item.getAttribute("data-waiting-call"))).toEqual(["", "call-2"]);
+    expect(items.map((item) => item.getAttribute("data-assistant"))).toEqual(["Claude Code", "Claude Code"]);
+  });
+});
+
+describe("path chips in the list", () => {
+  const rows: RenderedMessage[] = [
+    { key: "a", index: 0, live: false, isLatestAssistant: true, msg: { id: "a", role: "assistant", content: "r" } },
+  ];
+
+  it("resolves project paths for its rows from the tree it is given", () => {
+    const { getByTestId } = render(
+      <MessageList
+        messages={rows}
+        chatId="paths"
+        scrollRef={{ current: null }}
+        paths={{ tree: [{ path: "chapters/intro.tex", is_dir: false }], projectRoot: "/p" }}
+      />,
+    );
+
+    expect(getByTestId("message-item")).toHaveAttribute("data-resolved", "file");
+  });
+
+  it("keeps a resolver the conversation already provides when it is given no tree", () => {
+    const outer = { resolve: () => ({ path: "chapters/intro.tex", kind: "folder" as const }), open: vi.fn() };
+    const { getByTestId, rerender } = render(
+      <PathResolverProvider resolver={outer}>
+        <MessageList messages={rows} chatId="paths-outer" scrollRef={{ current: null }} />
+      </PathResolverProvider>,
+    );
+    expect(getByTestId("message-item")).toHaveAttribute("data-resolved", "folder");
+
+    rerender(<MessageList messages={rows} chatId="paths-outer" scrollRef={{ current: null }} />);
+    expect(getByTestId("message-item")).toHaveAttribute("data-resolved", "");
+  });
+});
+
+describe("MessageList disclosures and reflow", () => {
+  let observer: { callback: ResizeObserverCallback; elements: Set<Element> } | null = null;
+
+  beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("ResizeObserver", class {
+      elements = new Set<Element>();
+      callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+        observer = this;
+      }
+      observe = (element: Element) => { this.elements.add(element); };
+      unobserve = (element: Element) => { this.elements.delete(element); };
+      disconnect = () => { this.elements.clear(); };
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    observer = null;
+    vi.unstubAllGlobals();
+  });
+
+  function resize(row: Element, blockSize: number) {
+    const current = observer;
+    if (!current) throw new Error("missing resize observer");
+    act(() => {
+      current.callback(
+        [{ target: row, contentRect: { height: 0 }, borderBoxSize: [{ blockSize }] }] as unknown as ResizeObserverEntry[],
+        current as unknown as ResizeObserver,
+      );
+    });
+  }
+
+  it("keeps a disclosure header in place while the list is pinned to the bottom", () => {
+    const view = render(<Harness messages={conversation(6)} chatId="chat-hold" nearBottom />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: 100, height: 500, scrollHeight: 8_000 };
+    geometry(scroll, values);
+    const row = scroll.querySelector('[data-mm-index="5"]') as HTMLElement;
+    const header = row.querySelector("button") as HTMLElement;
+    let headerTop = 300;
+    header.getBoundingClientRect = () => ({ top: headerTop }) as DOMRect;
+
+    act(() => holdChatAnchor(header));
+    headerTop = 340;
+    resize(row, 900);
+
+    expect(values.top).toBe(140);
+
+    resize(row, 1_200);
+    expect(values.top).toBe(8_000);
+  });
+
+  it("ignores a hold for an element outside the conversation", () => {
+    const view = render(<Harness messages={conversation(6)} chatId="chat-elsewhere" nearBottom />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: 100, height: 500, scrollHeight: 8_000 };
+    geometry(scroll, values);
+    const outside = document.createElement("button");
+    document.body.append(outside);
+
+    act(() => holdChatAnchor(outside));
+    resize(scroll.querySelector('[data-mm-index="5"]') as HTMLElement, 900);
+
+    expect(values.top).toBe(8_000);
+    outside.remove();
+  });
+
+  it("keeps the line the reader is on in place when the column narrows", () => {
+    const messages = conversation(12);
+    const view = render(<Harness messages={messages} chatId="chat-reflow" nearBottom={false} />);
+    const scroll = view.getByTestId("scroll");
+    const offsets = messageOffsets(messages, new Map());
+    const height = estimateMessageHeight(messages[5].msg);
+    const values = { top: offsets[5] + height / 2, height: 500, scrollHeight: 9_000 };
+    geometry(scroll, values);
+    let width = 400;
+    Object.defineProperty(scroll, "clientWidth", { configurable: true, get: () => width });
+    const row = scroll.querySelector('[data-mm-index="5"]') as HTMLElement;
+    resize(row, height);
+    const before = values.top;
+
+    width = 300;
+    resize(row, height * 2);
+
+    expect(values.top).toBe(before + height / 2);
+  });
+});
+
+let lastFollow: ReturnType<typeof useConversationFollow> | null = null;
+
+function FollowHarness({
+  messages,
+  chatId,
+  working = false,
+}: {
+  messages: RenderedMessage[];
+  chatId: string;
+  working?: boolean;
+}) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const follow = useConversationFollow(scrollRef, { working, resetKey: chatId });
+  lastFollow = follow;
+  let mode = "anchored";
+  if (follow.following) mode = "following";
+  else if (follow.released) mode = "released";
+  return (
+    <div ref={scrollRef} data-testid="scroll" data-follow={mode} data-at-end={follow.atEnd ? "true" : "false"}>
+      <MessageList messages={messages} chatId={chatId} scrollRef={scrollRef} follow={follow} />
+    </div>
+  );
+}
+
+describe("MessageList with conversation follow", () => {
+  beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("ResizeObserver", undefined);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("opens a thread at its end", () => {
+    const view = render(<FollowHarness messages={conversation(8)} chatId="follow-a" />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: 0, height: 500, scrollHeight: 4_000 };
+    geometry(scroll, values);
+
+    view.rerender(<FollowHarness messages={conversation(9)} chatId="follow-b" />);
+
+    expect(values.top).toBe(4_000);
+    expect(scroll).toHaveAttribute("data-follow", "following");
+  });
+
+  it("returns to the row and offset the reader left a thread at", () => {
+    const messages = conversation(40);
+    const offsets = messageOffsets(messages, new Map());
+    const view = render(<FollowHarness messages={messages} chatId="restore-a" />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: offsets[39], height: 500, scrollHeight: offsets[40] + 500 };
+    geometry(scroll, values);
+
+    fireEvent.wheel(scroll, { deltaY: -120 });
+    values.top = offsets[20] + 30;
+    fireEvent.scroll(scroll);
+    expect(scroll).toHaveAttribute("data-follow", "released");
+
+    view.rerender(<FollowHarness messages={conversation(5)} chatId="restore-b" />);
+    expect(scroll).toHaveAttribute("data-follow", "following");
+    view.rerender(<FollowHarness messages={messages} chatId="restore-a" />);
+
+    expect(values.top).toBe(offsets[20] + 30);
+    expect(view.container.querySelector('[data-mm-index="20"]')).not.toBeNull();
+    expect(scroll).toHaveAttribute("data-follow", "released");
+    expect(scroll).toHaveAttribute("data-at-end", "false");
+  });
+
+  it("keeps the reader's place and the measured rows while the panel is closed", () => {
+    const observers: { callback: ResizeObserverCallback; elements: Set<Element> }[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      elements = new Set<Element>();
+      constructor(readonly callback: ResizeObserverCallback) {
+        observers.push(this);
+      }
+      observe = (element: Element) => { this.elements.add(element); };
+      unobserve = (element: Element) => { this.elements.delete(element); };
+      disconnect = () => { this.elements.clear(); };
+    });
+    const resizeAll = (height: (row: HTMLElement) => number) =>
+      act(() => {
+        for (const observer of observers) {
+          const entries = [...observer.elements].map((target) => {
+            const blockSize = height(target as HTMLElement);
+            return { target, contentRect: { height: blockSize }, borderBoxSize: [{ blockSize }] };
+          });
+          if (entries.length > 0) observer.callback(entries as unknown as ResizeObserverEntry[], observer as unknown as ResizeObserver);
+        }
+      });
+    const rowHeight = (row: HTMLElement) => estimateMessageHeight(messages[Number(row.dataset.mmIndex ?? 0)].msg);
+
+    const messages = conversation(40);
+    const offsets = messageOffsets(messages, new Map());
+    const place = { top: offsets[20] + 30, height: 500, scrollHeight: offsets[40] };
+    const view = render(<FollowHarness messages={messages} chatId="closed-panel" />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: offsets[39], height: 500, scrollHeight: offsets[40] };
+    geometry(scroll, values);
+    fireEvent.wheel(scroll, { deltaY: -120 });
+    values.top = place.top;
+    fireEvent.scroll(scroll);
+    const mounted = [...scroll.querySelectorAll("[data-mm-index]")].map((row) => row.getAttribute("data-mm-index"));
+
+    view.container.remove();
+    Object.assign(values, { top: 0, height: 0, scrollHeight: 0 });
+    resizeAll(() => 0);
+    fireEvent.scroll(scroll);
+    view.rerender(<FollowHarness messages={conversation(40)} chatId="closed-panel" />);
+    expect(restoredPosition("closed-panel")).toEqual({ key: "m-20", offset: 30 });
+
+    document.body.append(view.container);
+    Object.assign(values, place);
+    resizeAll(rowHeight);
+    fireEvent.scroll(scroll);
+
+    expect(values.top).toBe(place.top);
+    expect([...scroll.querySelectorAll("[data-mm-index]")].map((row) => row.getAttribute("data-mm-index"))).toEqual(mounted);
+    expect(scroll.querySelector("[data-message-spacer=top]")).toHaveStyle({ height: `${offsets[Number(mounted[0])]}px` });
+    expect(scroll).toHaveAttribute("data-follow", "released");
+    expect(scroll).toHaveAttribute("data-at-end", "false");
+    expect(restoredPosition("closed-panel")).toEqual({ key: "m-20", offset: 30 });
+  });
+
+  it("mounts a new turn at once when the reader sends from far up the thread", () => {
+    const messages = conversation(40);
+    const offsets = messageOffsets(messages, new Map());
+    const view = render(<FollowHarness messages={messages} chatId="send-a" />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: offsets[39], height: 500, scrollHeight: offsets[40] + 500 };
+    geometry(scroll, values);
+    fireEvent.wheel(scroll, { deltaY: -120 });
+    values.top = offsets[2];
+    fireEvent.scroll(scroll);
+    expect(view.container.querySelector('[data-mm-index="39"]')).toBeNull();
+
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const longer = conversation(42);
+    const longerOffsets = messageOffsets(longer, new Map());
+    act(() => lastFollow?.followNewTurn());
+    view.rerender(<FollowHarness messages={longer} chatId="send-a" />);
+
+    const prompt = view.container.querySelector<HTMLElement>('[data-mm-index="40"]');
+    expect(prompt).not.toBeNull();
+    Object.defineProperty(prompt, "offsetTop", { configurable: true, value: longerOffsets[40] });
+    values.scrollHeight = longerOffsets[42];
+    act(() => {
+      for (let round = 0; round < 20 && frames.length; round++) {
+        for (const frame of frames.splice(0)) frame(0);
+      }
+    });
+
+    expect(scroll).toHaveAttribute("data-follow", "anchored");
+    expect(values.top).toBe(longerOffsets[40] - 20);
+  });
+
+  it("releases follow when the reader jumps to a turn", () => {
+    const view = render(<FollowHarness messages={conversation(30)} chatId="jump-a" />);
+    const scroll = view.getByTestId("scroll");
+    geometry(scroll, { top: 3_000, height: 500, scrollHeight: 3_500 });
+
+    act(() => {
+      scroll.dispatchEvent(new CustomEvent(CHAT_SCROLL_TO_INDEX_EVENT, { detail: { index: 2 } }));
+    });
+
+    expect(scroll).toHaveAttribute("data-follow", "released");
+  });
+
+  it("lets a turn fold give way to follow while a run works, and holds it otherwise", () => {
+    const view = render(<FollowHarness messages={conversation(6)} chatId="fold-a" working />);
+    const scroll = view.getByTestId("scroll");
+    geometry(scroll, { top: 3_000, height: 500, scrollHeight: 3_500 });
+    const toggle = document.createElement("button");
+    toggle.dataset.testid = "worked-steps-toggle";
+    scroll.querySelector('[data-mm-index="5"]')?.append(toggle);
+
+    act(() => holdChatAnchor(toggle));
+    expect(scroll).toHaveAttribute("data-follow", "following");
+
+    view.rerender(<FollowHarness messages={conversation(6)} chatId="fold-a" />);
+    act(() => holdChatAnchor(toggle));
+    expect(scroll).toHaveAttribute("data-follow", "released");
   });
 });
 

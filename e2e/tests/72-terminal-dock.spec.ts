@@ -1,13 +1,32 @@
 import { test, expect } from "../fixtures";
-import { openProject, openRailTab, openSettings, pressGlobal, type Page } from "../helpers";
+import {
+  chooseCommandPaletteItem,
+  fillCommandPalette,
+  openAssistant,
+  openProject,
+  openRailTab,
+  openSettings,
+  openTerminalDock,
+  pressGlobal,
+  projectTerminalCount,
+  stopProjectTerminals,
+  type Page,
+} from "../helpers";
+import { startMockAiServer } from "../mock-ai-server";
 
 const TERMINAL = '[data-testid="dock-terminal"]';
 const TERMINAL_HOST = '[data-testid="dock-terminal-host"]';
 const TERMINAL_TAB = '[data-testid="dock-terminal-tab"]';
-const NEW_TERMINAL = '[data-testid="dock-terminal-tabs"] [aria-label="New terminal"]';
+const ACTIONS = '[data-testid="dock-terminal-actions"]';
+const NEW_TERMINAL = `${ACTIONS} [aria-label="New terminal"]`;
+const SPLIT_SIDE_BY_SIDE = `${ACTIONS} [aria-label="Split side by side"]`;
+const TERMINAL_LIST = '[data-testid="dock-terminal-list"]';
+const SPLIT_GROUP = '[data-testid="dock-terminal-group"]';
 const TAB_MENU = '[data-testid="dock-terminal-tab-menu"]';
+const VIEWPORT_MENU = '[data-testid="dock-terminal-viewport-menu"]';
 const TERMINAL_TOGGLE = '[data-testid="rail-terminal-toggle"]';
 const TERMINAL_LIMIT = 10;
+const PROMPT = /[$#%>❯➜]\s*$/u;
 
 function terminalTab(index: number): string {
   return `${TERMINAL_TAB}[data-session-index="${index}"]`;
@@ -15,21 +34,8 @@ function terminalTab(index: number): string {
 
 async function openedSessionCount(page: Page): Promise<number> {
   return page.evaluate<number>(
-    `(window.__e2eTerminalEvents ?? []).filter((entry) => entry.startsWith("open:ok:")).length`,
+    `(window.__e2eTerminalEvents ?? []).filter((entry) => /^(open|attach):ok:/u.test(entry)).length`,
   );
-}
-
-async function openTerminalDock(page: Page): Promise<void> {
-  await page.evaluate(`(() => {
-    window.__e2eTerminalEvents = [];
-    return true;
-  })()`);
-  await openProject(page, "E2E Doc");
-  await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await page.click(TERMINAL_TOGGLE);
-  await expect(page.locator(TERMINAL)).toBeVisible();
-  await expect(page.locator(TERMINAL_TAB)).toHaveCount(1);
-  await expect(page.locator(terminalTab(1))).toHaveAttribute("data-active", "true");
 }
 
 async function terminalOutput(page: Page): Promise<string> {
@@ -69,6 +75,74 @@ async function enterTerminalCommand(page: Page, command: string): Promise<void> 
       return true;
     })()`,
   );
+}
+
+async function waitForPrompt(page: Page): Promise<void> {
+  const tail = async () => (await terminalOutput(page)).trimEnd().slice(-160);
+  const deadline = Date.now() + 150_000;
+  let prompt = await tail();
+  while (!PROMPT.test(prompt) && Date.now() < deadline) {
+    await enterTerminalCommand(page, "");
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+    prompt = await tail();
+  }
+  expect(prompt).toMatch(PROMPT);
+}
+
+async function echoes(page: Page, marker: string): Promise<void> {
+  await enterTerminalCommand(page, `echo ${marker}`);
+  await expect
+    .poll(async () => (await terminalOutput(page)).split(marker).length - 1, { timeout: 30_000 })
+    .toBeGreaterThanOrEqual(2);
+}
+
+async function openViewportMenu(page: Page): Promise<void> {
+  const opened = await page.evaluate<boolean>(
+    `(() => {
+      const host = document.querySelector(${JSON.stringify(TERMINAL_HOST)});
+      if (!host) return false;
+      const rect = host.getBoundingClientRect();
+      host.dispatchEvent(new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: Math.round(rect.left + rect.width / 2),
+        clientY: Math.round(rect.top + rect.height / 2),
+      }));
+      return true;
+    })()`,
+  );
+  expect(opened).toBe(true);
+  await expect(page.locator(VIEWPORT_MENU)).toBeVisible();
+}
+
+async function chooseViewportItem(page: Page, label: string): Promise<void> {
+  await openViewportMenu(page);
+  const chosen = await page.evaluate<boolean>(
+    `(() => {
+      const item = Array.from(document.querySelectorAll(${JSON.stringify(`${VIEWPORT_MENU} [role="menuitem"]`)}))
+        .find((entry) => entry.textContent.trim().startsWith(${JSON.stringify(label)}));
+      if (!(item instanceof HTMLElement) || item.getAttribute("aria-disabled") === "true") return false;
+      item.click();
+      return true;
+    })()`,
+  );
+  expect(chosen).toBe(true);
+  await expect(page.locator(VIEWPORT_MENU)).toHaveCount(0);
+}
+
+async function terminalUnderAssistant(page: Page): Promise<boolean> {
+  return page.evaluate<boolean>(
+    `(() => {
+      const terminal = document.querySelector('[data-panel][id="terminal"]');
+      return Boolean(terminal?.parentElement?.querySelector(':scope > [data-panel][id="assistant"]'));
+    })()`,
+  );
+}
+
+async function runCommand(page: Page, query: string, label: string): Promise<void> {
+  await pressGlobal(page, "k", { meta: true });
+  await fillCommandPalette(page, query);
+  await chooseCommandPaletteItem(page, label);
 }
 
 async function triggerTerminalShortcut(page: Page): Promise<void> {
@@ -118,18 +192,21 @@ test("the real terminal opens, echoes, and exits cleanly", async ({
     window.__e2eTerminalEvents = [];
     return true;
   })()`);
+  await stopProjectTerminals(tauriPage, "E2E Doc");
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
 
   const sessionOpenState = () =>
     tauriPage.evaluate<string>(`(window.__e2eTerminalEvents ?? [])
-      .filter((entry) => entry.startsWith("open:"))
+      .filter((entry) => /^(open|attach):/u.test(entry))
       .join(",") || "none"`);
   await expect(tauriPage.locator(TERMINAL)).not.toBeVisible();
-  await expect.poll(sessionOpenState, { timeout: 60_000 }).toMatch(/^open:ok:/u);
+  await expect.poll(() => projectTerminalCount(tauriPage, "E2E Doc"), { timeout: 60_000 }).toBe(1);
   await expect(tauriPage.locator(`${TERMINAL_HOST} .xterm-helper-textarea`)).toHaveCount(0);
   await tauriPage.click(TERMINAL_TOGGLE);
   await expect(tauriPage.locator(TERMINAL)).toBeVisible();
+  await expect.poll(sessionOpenState, { timeout: 60_000 }).toMatch(/^attach:ok:/u);
+  await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(1);
   await expect(tauriPage.locator(`${TERMINAL_HOST} .xterm-helper-textarea`)).toHaveCount(1);
   await expect(tauriPage.getByTestId("dock-terminal-loading")).toHaveCount(0);
   // Return the channel breadcrumbs plus the buffer tail so a failure names
@@ -184,6 +261,7 @@ test("the real terminal opens, echoes, and exits cleanly", async ({
       { timeout: 15_000 },
     )
     .not.toBe("none");
+  await expect(tauriPage.getByTestId("dock-terminal-early-exit")).toHaveCount(0);
   await expect(tauriPage.locator(TERMINAL)).not.toBeVisible({ timeout: 15_000 });
   await expect(tauriPage.locator(`${TERMINAL_HOST} .xterm`)).toHaveCount(0, {
     timeout: 15_000,
@@ -203,6 +281,7 @@ test("a second terminal opens active, takes a name, and closes back to one tab",
 
   await tauriPage.click(NEW_TERMINAL);
   await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(2);
+  await expect(tauriPage.locator(TERMINAL_LIST)).toBeVisible();
   await expect(tauriPage.locator(terminalTab(2))).toHaveText("Terminal 2");
   await expect(tauriPage.locator(terminalTab(2))).toHaveAttribute("data-active", "true");
   await expect(tauriPage.locator(terminalTab(1))).toHaveAttribute("data-active", "false");
@@ -222,12 +301,13 @@ test("a second terminal opens active, takes a name, and closes back to one tab",
 
   await tauriPage.click('[aria-label="Close Build"]');
   await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(1);
+  await expect(tauriPage.locator(TERMINAL_LIST)).toHaveCount(0);
   await expect(tauriPage.locator(terminalTab(1))).toHaveAttribute("data-active", "true");
   await expect(tauriPage.locator(TERMINAL)).toBeVisible();
   await expect(tauriPage.locator(TERMINAL_TOGGLE)).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the tab menu closes every other terminal", async ({ tauriPage }) => {
+test("the row menu closes every other terminal", async ({ tauriPage }) => {
   test.setTimeout(120_000);
   await openTerminalDock(tauriPage);
 
@@ -276,7 +356,7 @@ test("the new terminal button stops at ten terminals", async ({ tauriPage }) => 
     "data-active",
     "true",
   );
-  await expect(tauriPage.locator(NEW_TERMINAL)).toBeDisabled();
+  await expect(tauriPage.locator(NEW_TERMINAL)).toHaveAttribute("aria-disabled", "true");
   await expect(tauriPage.locator(`${TERMINAL_HOST} .xterm-helper-textarea`)).toHaveCount(1);
   await expect
     .poll(() => openedSessionCount(tauriPage), { timeout: 60_000 })
@@ -285,7 +365,79 @@ test("the new terminal button stops at ten terminals", async ({ tauriPage }) => 
 
   await tauriPage.click(`[aria-label="Close Terminal ${TERMINAL_LIMIT}"]`);
   await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(TERMINAL_LIMIT - 1);
-  await expect(tauriPage.locator(NEW_TERMINAL)).toBeEnabled();
+  await expect(tauriPage.locator(NEW_TERMINAL)).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("a side by side split runs two shells and dissolves when one closes", async ({ tauriPage }) => {
+  test.setTimeout(300_000);
+  await openTerminalDock(tauriPage);
+  await waitForPrompt(tauriPage);
+
+  await tauriPage.click(SPLIT_SIDE_BY_SIDE);
+  await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(2);
+  await expect(tauriPage.locator(SPLIT_GROUP)).toHaveCount(1);
+  await expect(tauriPage.locator(terminalTab(2))).toHaveAttribute("data-active", "true");
+  await expect(tauriPage.locator('[data-testid="dock-terminal-host-inactive"] .xterm-helper-textarea')).toHaveCount(1);
+  await waitForPrompt(tauriPage);
+  await echoes(tauriPage, "e2e-split-right");
+
+  await tauriPage.click(terminalTab(1));
+  await expect(tauriPage.locator(terminalTab(1))).toHaveAttribute("data-active", "true");
+  await echoes(tauriPage, "e2e-split-left");
+  expect(await terminalOutput(tauriPage)).not.toContain("e2e-split-right");
+
+  await tauriPage.click('[aria-label="Close Terminal 1"]');
+  await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(1);
+  await expect(tauriPage.locator(SPLIT_GROUP)).toHaveCount(0);
+  await expect(tauriPage.locator(terminalTab(2))).toHaveAttribute("data-active", "true");
+  expect(await terminalOutput(tauriPage)).toContain("e2e-split-right");
+});
+
+test("the palette moves the terminal under the assistant and back", async ({ tauriPage }) => {
+  test.setTimeout(120_000);
+  await openTerminalDock(tauriPage);
+  await openAssistant(tauriPage);
+  expect(await terminalUnderAssistant(tauriPage)).toBe(false);
+
+  try {
+    await runCommand(tauriPage, "terminal under", "Move the terminal under the assistant");
+    await expect.poll(() => terminalUnderAssistant(tauriPage), { timeout: 10_000 }).toBe(true);
+    await expect(tauriPage.locator(TERMINAL)).toBeVisible();
+  } finally {
+    await runCommand(tauriPage, "terminal bottom edge", "Move the terminal to the bottom edge");
+  }
+  await expect.poll(() => terminalUnderAssistant(tauriPage), { timeout: 10_000 }).toBe(false);
+});
+
+test("Add to chat puts the selected output in the composer as a terminal chip", async ({ tauriPage }) => {
+  test.setTimeout(300_000);
+  const server = await startMockAiServer();
+  try {
+    await tauriPage.evaluate(`(() => {
+      window.__e2eTerminalEvents = [];
+      return true;
+    })()`);
+    await stopProjectTerminals(tauriPage, "E2E Doc");
+    await openProject(tauriPage, "E2E Doc");
+    await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+    const connected = await tauriPage.evaluate<boolean>(
+      `window.__aiConnect?.("ollama", ${JSON.stringify(server.url)}, "llama3.2") ?? false`,
+    );
+    expect(connected, "__aiConnect devtools hook must be present").toBe(true);
+    await tauriPage.click(TERMINAL_TOGGLE);
+    await expect(tauriPage.locator(TERMINAL)).toBeVisible();
+    await waitForPrompt(tauriPage);
+    await echoes(tauriPage, "e2e-chip-output");
+
+    await chooseViewportItem(tauriPage, "Select all");
+    await chooseViewportItem(tauriPage, "Add to chat");
+
+    const chip = tauriPage.locator('[data-testid="composer-context-chip"]');
+    await expect(chip).toHaveCount(1, { timeout: 15_000 });
+    await expect(chip).toContainText("Terminal 1,");
+  } finally {
+    await server.close();
+  }
 });
 
 test("the configured terminal shortcut route toggles its dock", async ({ tauriPage }) => {

@@ -26,7 +26,8 @@ export interface TurnChanges {
 }
 export interface TurnBegin { snapshotId: string | null; unavailable: TurnUnavailable | null }
 export type TurnFileState = "applied" | "undone" | "partial" | "edited";
-export interface TurnStatus { expired: boolean; files: { index: number; state: TurnFileState }[] }
+export interface TurnFileStatus { index: number; state: TurnFileState; accepted?: boolean }
+export interface TurnStatus { expired: boolean; files: TurnFileStatus[] }
 export type TurnUnitKind = "text" | "lines" | "command" | "math" | "environment" | "entry";
 export type TurnUnitState = "applied" | "undone" | "edited";
 export interface TurnUnit {
@@ -37,6 +38,9 @@ export interface TurnUnit {
   fromB: number;
   toB: number;
   line: number;
+  beforeLines: [number, number];
+  afterLines: [number, number];
+  currentLines: [number, number] | null;
   state: TurnUnitState;
 }
 export interface TurnFilePreview {

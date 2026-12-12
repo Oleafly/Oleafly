@@ -1,22 +1,18 @@
 import { useState } from "react";
-import { Download, Settings2, TriangleAlert } from "lucide-react";
+import { CircleArrowDown, Settings2, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { openCliAgentSettings } from "@/components/ai/AssistantShellAcpActions";
 import { acpError, acpInstall, acpReadiness, acpReadinessLabel, type AcpAgentStatus, type AcpReadiness } from "@/lib/acp";
-import { basename } from "@/lib/path-utils";
-import { isWindows } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
-import { useTerminalsStore } from "@/store/terminals";
 import { useDisplayText } from "@/lib/display-path";
 import { AgentLogo } from "./AgentLogo";
+import { openCliAgentSettings } from "./agent-settings";
 import { readinessDetail } from "./agent-copy";
 import { Spinner } from "@/components/ui/spinner";
 import { i18n } from "@/i18n";
 
-/** `signedOut` comes from the agent's last check: an agent that starts can
- * still need a sign-in, and calling it Ready sent people into a dead end. */
 export function ReadinessBadge({
   readiness,
   signedOut = false,
@@ -42,7 +38,7 @@ export function ReadinessBadge({
   );
 }
 
-export function useBridgeInstall() {
+function useBridgeInstall() {
   const [installing, setInstalling] = useState<string | null>(null);
   const install = async (agentId: string) => {
     setInstalling(agentId);
@@ -56,39 +52,16 @@ export function useBridgeInstall() {
   return { installing, install };
 }
 
-/** A POSIX shell closes a single-quoted string, adds an escaped quote and reopens it. */
-const POSIX_ESCAPED_QUOTE = String.raw`'\''`;
-
-/**
- * The shell line that starts a CLI by its absolute path: PowerShell on Windows
- * (the in-app terminal's shell there), a POSIX shell elsewhere. The path is
- * single-quoted so spaces, `$`, `%` and backticks stay literal.
- */
-export function signInCommandLine(path: string, windows: boolean = isWindows): string {
-  if (windows) return `& '${path.replaceAll(/['‘’‚‛]/g, (quote) => quote + quote)}'`;
-  return `'${path.replaceAll("'", POSIX_ESCAPED_QUOTE)}'`;
-}
-
-export async function openAgentSignInTerminal(projectId: string, cliPath: string): Promise<boolean> {
-  useTerminalsStore.getState().setProject(projectId);
-  const { openTerminalWith, TerminalLaunchError } = await import("@/lib/terminal-launch");
-  try {
-    await openTerminalWith({ title: basename(cliPath) || cliPath, command: cliPath });
-    return true;
-  } catch (error) {
-    if (error instanceof TerminalLaunchError) return false;
-    throw error;
-  }
-}
-
 export function BridgeInstallCard({
   agent,
   onInstalled,
   onError,
+  bare = false,
 }: Readonly<{
   agent: AcpAgentStatus;
   onInstalled?: () => void;
   onError?: (message: string) => void;
+  bare?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const displayText = useDisplayText();
@@ -97,21 +70,26 @@ export function BridgeInstallCard({
   const busy = installing === agent.definition.id;
   const canInstall = readiness === "bridge-missing" && agent.canInstall;
   const hint = agent.canInstall ? agent.signInHint : agent.reason;
+  const detail = (
+    <p className="break-words text-xs leading-relaxed text-muted-foreground">
+      {readinessDetail(agent, readiness)}
+    </p>
+  );
   return (
     <div
       data-testid={`acp-bridge-card-${agent.definition.id}`}
-      className="space-y-2 rounded-lg border bg-card p-3"
+      className={cn("space-y-2", !bare && "rounded-lg border bg-card p-3")}
     >
-      <div className="flex items-start gap-2">
-        <AgentLogo agentId={agent.definition.id} size={18} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-sm font-medium leading-snug">{agent.definition.name}</p>
-          <p className="break-words text-xs leading-relaxed text-muted-foreground">
-            {readinessDetail(agent, readiness)}
-          </p>
+      {bare ? detail : (
+        <div className="flex items-start gap-2">
+          <AgentLogo agentId={agent.definition.id} size={18} />
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-sm font-medium leading-snug">{agent.definition.name}</p>
+            {detail}
+          </div>
+          <ReadinessBadge readiness={readiness} />
         </div>
-        <ReadinessBadge readiness={readiness} />
-      </div>
+      )}
       {canInstall ? (
         <Button
           type="button"
@@ -124,7 +102,7 @@ export function BridgeInstallCard({
               .catch((error: unknown) => onError?.(acpError(error)));
           }}
         >
-          {busy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+          {busy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
           {busy ? t(($) => $.ai.acp.installing) : t(($) => $.ai.acp.installBridge)}
         </Button>
       ) : (

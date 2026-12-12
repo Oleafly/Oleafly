@@ -1,14 +1,27 @@
-import { Suspense, useState, useRef, useEffect, useImperativeHandle, useLayoutEffect, useCallback, useMemo, type ReactNode } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  Suspense,
+  useState,
+  useRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import { lazy } from "@/lib/preloadable";
+import { sharedReads } from "@/lib/shared-read";
+import { useLatchedTrue } from "@/hooks/use-latched-true";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { i18n } from "@/i18n";
-import { confirmAction } from "@/store/confirm-dialog";
-import { formatNumber } from "@/lib/intl";
 import type { AssistantContent, ModelMessage, ToolSet } from "@/lib/chat-types";
-import { appendStepText, runAgentHarness, toAgentMessages } from "./agent-turn";
-import { toolCallInput } from "@/lib/chat-activity";
+import { appendStepText, runAgentHarness, toAgentMessages, type HarnessToolCall } from "./agent-turn";
+import { settledToolStatus, toolCallInput, toolResultMeta } from "@/lib/chat-activity";
 import { PlanNote } from "./PlanNote";
+import { RestoreCheckpoint } from "./RestoreCheckpoint";
 import {
   DeltaQueues,
   effortChoicesFor,
@@ -20,6 +33,7 @@ import {
 import {
   DEFAULT_APPROVAL_MODE,
   PLAN_MODE_TOOL_ERROR,
+  allowsSessionApproval,
   decideToolApproval,
   isReadOnlyTool,
   planModeTools,
@@ -29,12 +43,6 @@ import {
 import { windowFlushScheduler } from "@/lib/agent-stream-scheduler";
 import { useAgentTurnsStore, type QueuedFollowUp } from "@/store/agent-turns";
 import { useAssistantOutputsStore } from "@/store/assistant-outputs";
-import { SubagentActivity } from "./SubagentActivity";
-import {
-  AssistantFloatButton,
-  AssistantShellHeader,
-  useAssistantShellLeading,
-} from "./AssistantShellHeader";
 import { useAgentTargets } from "./use-agent-targets";
 import { useResearchChatActions } from "./use-research-chat-actions";
 import { agentDelegationPrompt, type DelegationTarget } from "@/lib/agent-mentions";
@@ -47,35 +55,31 @@ import {
   agentThreadRead,
   agentThreadRollback,
   type AgentMessage,
+  type AgentToolCallContext,
 } from "@/lib/agent-backend";
 import {
   BarChart3,
   BookOpen,
-  Brain,
-  Check,
-  ChevronDown,
   ClipboardCheck,
+  Download,
   Glasses,
   History,
-  Info,
-  Lightbulb,
+  Pencil,
   Plus,
   Presentation,
   RotateCcw,
   Search,
   Send,
   Settings2,
-  Sparkles,
   Target,
   Trash2,
   type LucideIcon,
-  WalletCards,
   Wrench,
   X,
 } from "lucide-react";
-import { useFilesStore } from "@/store/files";
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { agentTurnBegin, agentTurnFinish, type TurnBegin } from "@/lib/agent-turns";
+import { syncPdfReviewFlag } from "@/lib/pdf-review-flag";
 import {
   closeLeftoverBuiltInTurns,
   forgetOpenBuiltInTurn,
@@ -83,9 +87,11 @@ import {
 } from "@/components/ai/turns/open-built-in-turns";
 import { presetPrompt, RESEARCH_PRESET_PROMPTS } from "@/lib/research-presets";
 import { LazyTurnChangesCard } from "@/components/ai/turns/LazyTurnChangesCard";
-import { agentProbeModel, agentWebSearchReady, approvalsList, approvalsSet, gitHeadOid, gitLog, gitShow, gitStatus, readFileContent, type AppConfig, type CustomProvider, type GitFileChange, type McpAgentServer, type ModelProbe, type Persona, type EngineFeature, type StoredModel, type ToolDecision } from "@/lib/tauri";
+import { compactToolDiff, withToolDiff } from "@/components/ai/work/edit-diffs";
+import { withTextMark } from "@/components/ai/work/message-order";
+import { agentProbeModel, agentWebSearchReady, approvalsList, approvalsSet, gitHeadOid, gitLog, gitShow, gitStatus, readFileContent, type AppConfig, type CustomProvider, type GitFileChange, type McpAgentServer, type ModelProbe, type Persona, type EngineFeature, type ProjectInfo, type StoredModel, type ToolDecision } from "@/lib/tauri";
 import { checkProjectBudget } from "@/lib/ai-budget";
-import { listOllamaModelDetails, listOllamaModels, switchableThinkingModels } from "@/lib/ollama";
+import { listOllamaModelDetails, switchableThinkingModels } from "@/lib/ollama";
 import type { AiToolsetContribution } from "@oleafly/registry";
 import type { ToolApprovalRequest } from "@/lib/ai-tools";
 import {
@@ -94,31 +100,59 @@ import {
 } from "@/lib/ai-figure";
 import { supportsFigureTools } from "@/lib/document-engine";
 import { getEditorView } from "@/components/editor/cm/controller";
-import { ToolConfirm } from "@/components/ai/ToolConfirm";
-import { DelegatedPermissions } from "@/components/ai/DelegatedPermissions";
-import { ApprovalModeSelector } from "@/components/ai/ApprovalModeSelector";
-import { AiToolManager } from "@/components/ai/AiToolManager";
-import { ProviderConnect } from "@/components/ai/ProviderConnect";
-import { McpBrandIcon } from "@/components/ai/McpBrandIcon";
 import {
-  ModelSelector,
-  type ModelSelectorGroup,
-} from "@/components/ai/ModelSelector";
-import { ComposerAttachMenu } from "@/components/ai/ComposerAttachMenu";
+  allowedForSession,
+  allowForSession,
+  approvalSessionKey,
+  clearSessionAllowances,
+} from "@/components/ai/approvals/session-allowance";
+import {
+  allowsProjectRule,
+  toolApprovalView,
+  useOpenChangedFile,
+  type BuiltInApprovalHandlers,
+} from "@/components/ai/approvals/tool-approval";
+import { createToolWaits } from "@/components/ai/approvals/tool-waits";
+import { approvalBlocks, useApprovalStrip } from "@/components/ai/approvals/use-approval-strip";
+import { useDelegatedApprovals } from "@/components/ai/approvals/use-delegated-approvals";
+import { AssistantPanel } from "@/components/ai/AssistantPanel";
+import { ProviderConnect } from "@/components/ai/ProviderConnect";
+import { ProviderLogo } from "@/components/ai/ProviderLogo";
+import { McpBrandIcon } from "@/components/ai/McpBrandIcon";
+import type { ModelSelectorGroup } from "@/components/ai/ModelSelector";
+import { AssistantModelPicker } from "@/components/ai/model-picker/AssistantModelPicker";
+import { useBuiltInPickerSource } from "@/components/ai/model-picker/built-in-source";
+import { pickAgent } from "@/components/ai/model-picker/runtime-pick";
+import { useLiveOllamaModels } from "@/components/ai/model-picker/use-live-ollama-models";
+import { useAcpPickerSource } from "@/components/ai/acp/acp-picker-source";
+import { LazyQueuedPrompts } from "@/components/ai/LazyQueuedPrompts";
+import { followUpViews } from "@/components/ai/queue-views";
+import { LazyAiToolsDialog } from "@/components/ai/header/LazyAiToolsDialog";
+import { toolsMenuLabel, useToolCount } from "@/components/ai/header/tools-count";
+import { useFloatAction } from "@/components/ai/header/use-float-action";
+import { turnTiming } from "@/components/ai/turn-timing";
+import { useConversationFollow } from "@/components/ai/use-conversation-follow";
+import type {
+  AssistantHeaderModel,
+  ConversationUsage,
+  HeaderAction,
+  HeaderMenuItem,
+  ModelPickerModel,
+} from "@/components/ai/assistant-contracts";
 import {
   buildMentionEntries,
   filterMentionEntries,
   filterAgentTargets,
-} from "@/components/ai/MentionMenu";
+} from "@/components/ai/mention-entries";
 import {
   composerMentionPaths,
   mentionInsertText,
   normalizeMentionPath,
 } from "@/lib/composer-tokens";
 import {
-  createAttachCommands,
   createSkillCommands,
   createSlashCommands,
+  type ComposerCommand,
 } from "@/components/ai/composer-command-registry";
 import {
   ChatComposer,
@@ -127,16 +161,21 @@ import {
   type SlashItem,
 } from "@/components/ai/composer/ChatComposer";
 import type { DraftAttachment, StoredAttachmentRef } from "@/components/ai/composer/types";
-import { EffortSelector } from "@/components/ai/composer/EffortSelector";
-import { WebToggle } from "@/components/ai/composer/WebToggle";
-import { UsageMeter } from "@/components/ai/usage/UsageMeter";
+import { builtInRowControls, webKeyNotice } from "@/components/ai/composer/built-in-row";
+import { chosenEffortLabel } from "@/components/ai/composer/EffortSelector";
+import { ComposerContextStrip } from "@/components/ai/composer/ComposerContextStrip";
+import { discardConversationTree, useConversationTreeMode } from "@/components/ai/trees/conversation-tree";
+import { workScopeFor } from "@/components/ai/trees/work-scope";
+import { useProjectStripItems } from "@/components/ai/composer/use-project-strip";
+import { usePromptCommands } from "@/components/ai/composer/use-prompt-commands";
 import {
   builtinUsageExtras,
   builtinUsageSnapshot,
   ledgerChatCost,
   type RunUsageView,
 } from "@/components/ai/usage/builtin-usage";
-import { contextFraction } from "@/components/ai/usage/usage-tone";
+import { UsageMeter } from "@/components/ai/usage/UsageMeter";
+import { usageTooltipLine } from "@/components/ai/usage/usage-tone";
 import {
   changedFileCount,
   messageActionState,
@@ -187,43 +226,54 @@ import {
   registerAttachmentHolder,
   useComposerDrafts,
 } from "@/store/composer-drafts";
+import { dismissChatStorageNotice, useChatStorageNotices } from "@/components/ai/chat-storage-notices";
+import { useAgentTabFrame } from "@/components/ai/tabs/agent-tab-frame";
 import {
   activeChatRun,
+  activeChatRuns,
   beginChatRun,
   endChatRun,
   subscribeChatRun,
+  tabIdOfScope,
   updateChatRun,
   type RegisteredApproval,
 } from "@/components/ai/chat-run-registry";
-import { personaGradient } from "@/lib/persona-colors";
 import { toast } from "@/lib/toast";
+import { OpeningIndicator } from "@/components/ui/opening-indicator";
 import { WorkspaceBanner } from "@/components/ui/workspace-banner";
 import { describeError } from "@/lib/app-error";
 import { logError } from "@/lib/log";
 import { withoutFunctionKeyText } from "@oleafly/wysiwyg/function-key-text";
 import { isProviderConfigured, mergeCustomProviders, pickActiveProvider } from "@/lib/ai-providers";
-import { rememberedModel } from "./scope-model-memory";
+import { rememberedModel, usableModel } from "./scope-model-memory";
 import {
   configuredModelGroups,
   configuredProviders as listConfiguredProviders,
+  isUnavailableModel,
 } from "@/lib/ai-model-groups";
 import {
   effortMetadata,
   mergeModelProbes,
   modelIsChatOnly,
+  modelKey,
   probeKey,
   resolveModelTrust,
+  type ResolvedTrust,
 } from "@/lib/ai-model-state";
 import { useSettingsStore } from "@/store/settings";
 import {
+  chatsShownElsewhere,
   messageAttachmentRefs,
+  NEW_CHAT_TITLE,
+  sameChatModel,
   shownChats,
   useChatsStore,
   type ChatMessage,
+  type ChatModel,
   type ChatTurnChanges,
-  type ChatUsage,
   type ReasoningBlockData,
   type StoredChat,
+  type ToolEntry,
 } from "@/store/chats";
 import { objectKey } from "@/lib/react-key";
 import { loadAiToolsets, useAiToolsets } from "@/contributions/load-ai-toolsets";
@@ -254,21 +304,19 @@ import {
 } from "@/lib/ai-tool-availability";
 import {
   createMcpRuntimeToolsets,
+  mcpAgentToolIdentity,
   useMcpAgentTools,
 } from "@/lib/mcp-agent-tools";
 import { resolveResearchToolAliases } from "@/lib/research-tool-aliases";
 import { agentTodoView, useAgentTodoStore, type AgentTodo } from "@/store/agent-todos";
 import { useAgentMemoryStore } from "@/store/agent-memory";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
-import { useAcpSessionsStore } from "@/store/acp-sessions";
+import { acpPickComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { acpUsable } from "@/lib/acp";
-import { SessionTranscriptDialog } from "@/components/ai/activity/SessionTranscriptDialog";
 import { isToolEnabled, useAiToolSettingsStore } from "@/store/ai-tool-settings";
 import { buildWorkspaceContext } from "@/lib/ai-context";
 import { formatRagContext, retrieveProjectChunks } from "@/lib/ai-rag";
 import { packChatHistory } from "@/lib/ai-context-pack";
-import { ChatHistoryModal } from "@/components/ai/ChatHistoryModal";
-import { promptCategories } from "@/components/ai/prompt-shortcuts";
 import {
   createLoadSkillTools,
   createSkill,
@@ -285,21 +333,28 @@ import {
   useSkills,
   validSkills,
 } from "@/lib/skills";
-import { Tooltip } from "@/components/ui/tooltip";
 import { prefetchMarkdownRenderer } from "@/components/ui/markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Popover } from "@/components/ui/popover";
 import {
   cancelChatRun,
   ChatRunIsolation,
   scheduleChatPersistence,
 } from "@/lib/chat-run-lifecycle";
+import { Contained } from "@/components/Contained";
+import { hasSubagentItems } from "@/components/ai/subagent-records";
+import { type AgentConversationRef, useAgentTabs } from "@/components/ai/tabs/agent-tabs";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { cn } from "@/lib/utils";
-import { ChatMinimap } from "@/components/ai/ChatMinimap";
-import { MessageList, type RenderedMessage } from "@/components/ai/MessageList";
+import {
+  LazyChatMinimap,
+  LazyMessageList,
+  LazyRunStatusLine,
+  LazySessionTranscriptDialog,
+  LazySubagentActivity,
+  scrollToEndSlot,
+} from "@/components/ai/conversation-lazy";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
 import { createLiveMessageStore, textOnlyChange } from "@/components/ai/live-message";
 import {
   deriveProviderState,
@@ -307,20 +362,20 @@ import {
   loadProviderConfig,
   subscribeProviderConfig,
 } from "@/components/ai/provider-config";
-import {
-  AgentRunSummary,
-  AgentStatusPill,
-  Shimmer,
-  InfoHint,
-  formatError,
-  formatToolOutput,
-  type MessageAction,
-} from "@/components/ai/chat-parts";
+import { formatError, formatToolOutput } from "@/components/ai/chat-errors";
+import type { MessageAction } from "@/components/ai/chat-parts";
+import { InfoHint } from "@/components/ui/info-hint";
 import { textDataUrl } from "@/lib/base64";
 import { noteLinkAttachments } from "@/components/notes/note-link-context";
-import { Spinner } from "@/components/ui/spinner";
+import { announce } from "@/components/ui/announcer";
+import type { AttachedNoticeItem, AttachedNoticeTone, NoticeBannerItem } from "@/components/ui/attached-notice";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
+import { FILE_PATH_ACTIONS } from "@/components/files/file-path-actions";
+import { folderDisplayPath } from "@/lib/library-projects";
+import { useFilesStore } from "@/store/files";
 import {
   WORKSPACE_ASSISTANT_SCOPE,
+  assistantScopeHeld,
   useProvidedAssistantScope,
   useWorkspaceAssistantScope,
   type AssistantLayoutParts,
@@ -457,7 +512,7 @@ function chatSuggestions(): ChatSuggestion[] {
   ];
 }
 
-export function availableSuggestions(
+function availableSuggestions(
   suggestions: readonly ChatSuggestion[],
   skills: readonly SkillEntry[] | undefined,
 ): ChatSuggestion[] {
@@ -470,7 +525,7 @@ export function availableSuggestions(
   );
 }
 
-export const APPROVAL_POSTURE_LINES: Record<ApprovalMode, string> = {
+const APPROVAL_POSTURE_LINES: Record<ApprovalMode, string> = {
   "ask-for-approval":
     "Approval posture: Ask for approval before external file changes, internet access, or shell commands.",
   "approve-for-me":
@@ -480,7 +535,7 @@ export const APPROVAL_POSTURE_LINES: Record<ApprovalMode, string> = {
     "Approval posture: Project approval rules apply. Actions without a matching rule follow the standard risk policy.",
 };
 
-export function approvalPostureLine(mode: ApprovalMode): string {
+function approvalPostureLine(mode: ApprovalMode): string {
   return APPROVAL_POSTURE_LINES[mode];
 }
 
@@ -489,7 +544,7 @@ export function planModeHint(): string {
 }
 
 
-export const PLAN_APPROVED_MESSAGE = "Carry out the approved plan.";
+const PLAN_APPROVED_MESSAGE = "Carry out the approved plan.";
 export const PLAN_MODE_PLANNING_PROMPT =
   "Plan mode: this is a planning turn. Read and inspect the project freely with the tools offered, but do not edit files, compile, or run commands; those tools are not offered in this turn. Finish by calling update_todos with a numbered plan, one pending item per file or section to touch, then reply with a short summary of the plan. Stop there and wait for the user to approve the plan. Do not start the work. When the request needs editing, deleting, compiling, or running commands, do not say you lack access to tools; put that work into the numbered plan as pending items, because the approved plan runs with the full toolset. Mention that the user can turn Plan off for direct tool access.";
 export const PLAN_MODE_REVISION_LINE =
@@ -497,14 +552,14 @@ export const PLAN_MODE_REVISION_LINE =
 
 export type PlanTurn = "planning" | "revision" | "execution";
 
-export function planModeExecutionPrompt(todos: readonly AgentTodo[]): string {
+function planModeExecutionPrompt(todos: readonly AgentTodo[]): string {
   const items = todos
     .filter((todo) => todo.status !== "cancelled")
     .map((todo, index) => `${index + 1}. ${todo.content}`);
   return `Plan mode: the user approved this plan:\n${items.join("\n")}\nCarry out the approved items in order. Keep the checklist current with update_todos: mark each item in_progress when you start it and completed when it is done. Stay within the approved plan and tell the user if something needs to change.`;
 }
 
-export function planTurnPrompt(turn: PlanTurn, todos: readonly AgentTodo[]): string {
+function planTurnPrompt(turn: PlanTurn, todos: readonly AgentTodo[]): string {
   if (turn === "execution") return planModeExecutionPrompt(todos);
   if (turn === "revision") return `${PLAN_MODE_PLANNING_PROMPT}\n${PLAN_MODE_REVISION_LINE}`;
   return PLAN_MODE_PLANNING_PROMPT;
@@ -531,6 +586,12 @@ const CODE_EDIT_TOOLS = new Set([
 
 const BUILT_IN_TURN_LABEL = "Oleafly assistant";
 
+function editedFiles(message: ChatMessage): boolean {
+  return message.toolCalls?.some(
+    (call) => CODE_EDIT_TOOLS.has(call.name) && call.approval !== "rejected" && call.status === "done",
+  ) === true;
+}
+
 function noTurnChanges(unavailable: TurnBegin["unavailable"]): ChatTurnChanges {
   return { snapshotId: null, files: [], moreFiles: 0, skipped: [], overlapped: false, unavailable };
 }
@@ -542,6 +603,7 @@ async function beginBuiltInTurn(projectId: string): Promise<TurnBegin | null> {
     return null;
   }
   await closeLeftoverBuiltInTurns();
+  await syncPdfReviewFlag();
   try {
     const begun = await agentTurnBegin(projectId, BUILT_IN_TURN_LABEL);
     if (begun.snapshotId) rememberOpenBuiltInTurn(projectId, begun.snapshotId);
@@ -589,7 +651,7 @@ function toolWrittenPaths(args: unknown, output: Record<string, unknown> | null)
 }
 
 const UNIVERSAL_TOOLS = ["read_file", "write_file", "replace_in_file", "create_file", "delete_file", "rename_file", "list_files", "search_project", "compile", "get_log", "get_pdf_text", "verify_pdf_pages", "update_todos", "get_todos", "remember_note", "forget_note", "list_notes", "set_main_doc", "toggle_theme"];
-export const ENGINE_FIGURE_TOOLS = ["preview_figure", "insert_figure"];
+const ENGINE_FIGURE_TOOLS = ["preview_figure", "insert_figure"];
 
 export function buildAiToolInventory(
   features: EngineFeature[],
@@ -743,22 +805,24 @@ export async function mentionAttachments(
 }
 
 const EMPTY_FOLLOW_UPS: QueuedFollowUp[] = [];
+const NO_APPROVALS: readonly RegisteredApproval[] = [];
 
-const STATUS_PILL_ROOM_PX = 48;
-const STATUS_OVERLAY_OFFSET_PX = 8;
-const STATUS_CARD_GAP_PX = 12;
-const STATUS_CARD_MAX_PX = 288;
-const STATUS_CARD_MIN_PX = 96;
-const STATUS_CARD_CHROME_PX = 56;
-const REPLY_MIN_VISIBLE_PX = 120;
-const NO_STATUS_OVERLAY_BOX = { overlay: 0, scroller: 0 };
+type ApprovalRecord = "approved" | "rejected" | "withdrawn";
+type ApprovalAnswer = NonNullable<ToolEntry["approvalOutcome"]>;
 
-function statusCardMaxHeight(scrollerHeight: number): number | undefined {
-  if (scrollerHeight <= 0) return undefined;
-  return Math.max(
-    STATUS_CARD_MIN_PX,
-    Math.min(STATUS_CARD_MAX_PX, scrollerHeight - REPLY_MIN_VISIBLE_PX - STATUS_CARD_CHROME_PX),
-  );
+function recordedCall(call: ToolEntry, outcome: ApprovalRecord, answer?: ApprovalAnswer): ToolEntry {
+  const answered: ToolEntry = answer ? { ...call, approvalOutcome: answer } : call;
+  if (outcome === "approved") return { ...answered, approval: "approved" };
+  if (outcome === "rejected") return { ...answered, approval: "rejected", status: "done" };
+  return { ...call, interrupted: true, status: "done" };
+}
+
+function adoptedApprovals(
+  current: readonly RegisteredApproval[],
+  head: RegisteredApproval | null,
+): readonly RegisteredApproval[] {
+  if (!head) return NO_APPROVALS;
+  return current[0] === head ? current : [head];
 }
 
 type ModelNotice = { providerId: string; modelId: string } & (
@@ -767,11 +831,11 @@ type ModelNotice = { providerId: string; modelId: string } & (
   | { kind: "error"; message: string }
 );
 
-export function chatOnlyModelHint(): string {
+function chatOnlyModelHint(): string {
   return i18n.t(($) => $.ai.models.chatOnlyHint);
 }
 
-export function checkingModelHint(): string {
+function checkingModelHint(): string {
   return i18n.t(($) => $.ai.models.checkingHint);
 }
 
@@ -842,11 +906,11 @@ function sourceVocabularyFor(profile: string): string {
   return "engine-neutral prose";
 }
 
-export function modelNoticeRole(notice: ModelNotice | null): "alert" | "status" {
-  return notice?.kind === "blocked" || notice?.kind === "error" ? "alert" : "status";
+function modelNoticeTone(notice: ModelNotice | null): AttachedNoticeTone {
+  return notice?.kind === "blocked" || notice?.kind === "error" ? "error" : "neutral";
 }
 
-export function modelNoticeText(
+function modelNoticeText(
   notice: ModelNotice | null,
   chatOnly: boolean,
 ): string {
@@ -880,6 +944,14 @@ function withStoredToolImage(
 
 const UsageReportDialog = lazy(() =>
   import("@/components/usage/UsageReport").then((module) => ({ default: module.UsageReportDialog })), { warm: true });
+const ConversationHistoryDialog = lazy(() =>
+  import("@/components/ai/history/ConversationHistoryDialog").then((module) => ({
+    default: module.ConversationHistoryDialog,
+  })), { warm: true });
+const DeleteConversationDialog = lazy(() =>
+  import("@/components/ai/history/DeleteConversationDialog").then((module) => ({
+    default: module.DeleteConversationDialog,
+  })), { warm: true });
 
 const NO_RUN_TOOLS: Omit<AssistantScopeRun, "projectId"> = {
   confirm: () => Promise.resolve(false),
@@ -887,6 +959,7 @@ const NO_RUN_TOOLS: Omit<AssistantScopeRun, "projectId"> = {
   runId: () => null,
   isActive: () => false,
 };
+const NO_RUN_MCP_TOOLS = { ...NO_RUN_TOOLS, projectId: () => null };
 
 function scopeToolAdditions(scope: AssistantScopeValue, run: AssistantScopeRun | null): RuntimeToolset[] {
   if (!scope.toolAdditions || !run) return [];
@@ -921,36 +994,20 @@ function dataFlag(on: unknown): "true" | "false" {
   return on ? "true" : "false";
 }
 
-function personaById(personas: readonly Persona[], id: string | null): Persona | null {
-  if (!id) return null;
-  return personas.find((persona) => persona.id === id) ?? null;
-}
-
 function composerPlaceholder(
   engineLoaded: boolean,
+  approvalPending: boolean,
   planApprovalStatus: PlanApprovalStatus,
   scopePlaceholder: string | undefined,
+  hasMessages: boolean,
 ): string {
   if (!engineLoaded) return i18n.t(($) => $.ai.composer.placeholderEngineUnavailable);
+  if (approvalPending) return i18n.t(($) => $.ai.composer.approvalPending);
   if (planApprovalStatus === "awaiting") return i18n.t(($) => $.ai.composer.planRevisionPlaceholder);
-  return scopePlaceholder ?? i18n.t(($) => $.ai.composer.placeholderDefault);
-}
-
-function skillPromptCategoriesFor(skills: ReturnType<typeof enabledSkills>) {
-  if (skills.length === 0) return [];
-  return [
-    {
-      id: "skills",
-      label: i18n.t(($) => $.ai.commands.groups.skills),
-      items: skills.map((skill) => ({
-        id: `skill:${skill.id}`,
-        icon: Sparkles,
-        label: skill.name,
-        description: skill.description,
-        prompt: `/${skill.id} `,
-      })),
-    },
-  ];
+  if (scopePlaceholder) return scopePlaceholder;
+  return hasMessages
+    ? i18n.t(($) => $.ai.composer.placeholderDefault)
+    : i18n.t(($) => $.ai.composer.placeholderNewThread);
 }
 
 function noticeForModel(notice: ModelNotice | null, providerId: string, modelId: string): ModelNotice | null {
@@ -968,64 +1025,168 @@ function lastIndexWithRole(messages: readonly ChatMessage[], role: ChatMessage["
   return -1;
 }
 
-function agentStatusVisibility(
+function todoOwnerIndex(messages: readonly ChatMessage[]): number {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    if (message.role === "assistant" && message.toolCalls?.some((call) => call.name === "update_todos")) return index;
+  }
+  return lastIndexWithRole(messages, "assistant");
+}
+
+function statusLineVisible(
   todos: readonly AgentTodo[],
   turn: ReturnType<typeof agentFileChangeTurnForChat>,
   streaming: boolean,
   planApprovalStatus: PlanApprovalStatus,
-): { pillVisible: boolean; runSummaryVisible: boolean } {
+): boolean {
   const active = todos.filter((todo) => todo.status !== "cancelled");
   const open = active.some((todo) => todo.status !== "completed");
   const filesChanged = Object.keys(turn?.changedFiles ?? {}).length > 0 || (turn?.committedFiles.length ?? 0) > 0;
   const statusActive = streaming || planApprovalStatus !== "planning" || open;
+  return statusActive && (planApprovalStatus !== "planning" || active.length > 0 || (streaming && filesChanged));
+}
+
+function linkedProjectRoot(projects: readonly ProjectInfo[], projectId: string | null): string | null {
+  const project = projectId ? projects.find((entry) => entry.id === projectId) : undefined;
+  return project ? folderDisplayPath(project) : null;
+}
+
+function toSlashItem(command: ComposerCommand): SlashItem {
   return {
-    pillVisible: statusActive && (planApprovalStatus !== "planning" || active.length > 0 || (streaming && filesChanged)),
-    runSummaryVisible: !statusActive && active.length > 0,
+    id: command.id,
+    label: command.label,
+    description: command.description,
+    icon: command.icon,
+    group: command.group,
+    keywords: command.keywords,
+    insertText: command.kind === "insert" ? (command.insertText ?? "") : undefined,
+    command:
+      command.kind === "insert" && command.insertText?.startsWith("/")
+        ? command.insertText.slice(1).trim()
+        : undefined,
   };
 }
 
-function statusCardRoomFor(pillVisible: boolean, pinned: boolean, overlayHeight: number): number {
-  if (pillVisible && pinned && overlayHeight > 0) {
-    return Math.max(STATUS_PILL_ROOM_PX, overlayHeight + STATUS_OVERLAY_OFFSET_PX + STATUS_CARD_GAP_PX);
-  }
-  return 0;
-}
-
-function usageRecorded(runUsage: RunUsageView | null, chatUsage: ChatUsage | undefined): boolean {
-  return Boolean(
-    runUsage || (chatUsage && (chatUsage.inputTokens > 0 || chatUsage.outputTokens > 0 || chatUsage.steps > 0)),
+function subagentSlot(
+  chatId: string | null,
+  shown: boolean,
+  props: Omit<ComponentProps<typeof LazySubagentActivity>, "chatId">,
+): ReactNode {
+  if (!chatId || !shown) return null;
+  return (
+    <Contained>
+      <Suspense fallback={null}>
+        <LazySubagentActivity chatId={chatId} {...props} />
+      </Suspense>
+    </Contained>
   );
 }
 
-function usageSummaryText(runUsage: RunUsageView | null, chatUsage: ChatUsage | undefined): string {
-  if (runUsage) {
-    return runUsage.input === null || runUsage.output === null
-      ? i18n.t(($) => $.ai.usage.summaryRunNoTokens, { count: runUsage.steps })
-      : i18n.t(($) => $.ai.usage.summaryRunWithTokens, {
-          count: runUsage.steps,
-          tokens: formatNumber(runUsage.input + runUsage.output),
-        });
-  }
-  if (chatUsage) {
-    return i18n.t(($) => $.ai.usage.summaryChat, {
-      steps: chatUsage.steps,
-      tokens: formatNumber(chatUsage.inputTokens + chatUsage.outputTokens),
-    });
-  }
-  return i18n.t(($) => $.ai.usage.summaryFallback);
+function transcriptSlot(mounted: boolean, threadId: string | null, close: () => void): ReactNode {
+  if (!mounted) return null;
+  return (
+    <Contained resetKey={threadId} close={close}>
+      <Suspense fallback={null}>
+        <LazySessionTranscriptDialog threadId={threadId} onClose={close} />
+      </Suspense>
+    </Contained>
+  );
 }
 
-function usageTooltipText(summary: string, share: number | null): string {
-  if (share === null) return summary;
-  const percent = formatNumber(share, { style: "percent", maximumFractionDigits: 0 });
-  return `${summary}. ${i18n.t(($) => $.ai.usage.contextShare, { percent })}`;
+function historySlot(mounted: boolean, props: ComponentProps<typeof ConversationHistoryDialog>): ReactNode {
+  if (!mounted) return null;
+  return (
+    <Contained resetKey={props.open} close={() => props.onOpenChange(false)}>
+      <Suspense fallback={null}>
+        <ConversationHistoryDialog {...props} />
+      </Suspense>
+    </Contained>
+  );
 }
 
-function pickerModelGroups(
-  groups: ModelSelectorGroup[],
-  scopeGroups: readonly ModelSelectorGroup[] | undefined,
-): ModelSelectorGroup[] {
-  return scopeGroups ? [...groups, ...scopeGroups] : groups;
+function runStatusSlot(status: {
+  readonly visible: boolean;
+  readonly streaming: boolean;
+  readonly locked: boolean;
+  readonly todos: ComponentProps<typeof LazyRunStatusLine>["todos"];
+  readonly turn: ComponentProps<typeof LazyRunStatusLine>["turn"];
+  readonly plan: PlanApprovalStatus;
+  readonly onApprove: () => void;
+  readonly onRevise: () => void;
+}): ReactNode {
+  if (!status.visible) return null;
+  const approval =
+    status.plan === "planning"
+      ? undefined
+      : {
+          status: status.plan,
+          busy: status.streaming || status.locked,
+          onApprove: status.onApprove,
+          onRevise: status.onRevise,
+        };
+  return (
+    <Contained>
+      <Suspense fallback={null}>
+        <LazyRunStatusLine todos={status.todos} turn={status.streaming ? status.turn : null} approval={approval} />
+      </Suspense>
+    </Contained>
+  );
+}
+
+const headReads = sharedReads<string | null>();
+
+function workspaceComposerProps(
+  kind: AssistantScopeValue["kind"],
+  projectId: string | null,
+  dropProjectPaths: (paths: string[]) => void,
+  shown: boolean,
+): { onDropProjectPaths?: (paths: string[]) => void; dataTour?: string; attachTour?: string } {
+  if (kind !== "workspace") return {};
+  const onDropProjectPaths = projectId ? dropProjectPaths : undefined;
+  return shown ? { onDropProjectPaths, dataTour: "ai-input", attachTour: "ai-attachments" } : { onDropProjectPaths };
+}
+
+function acpSlotFor(scope: AssistantScopeValue): string | null {
+  return scope.composer?.acpSlot ?? (scope.kind === "workspace" ? scope.projectId : null);
+}
+
+function projectSubtitle(t: TFunction<["common", "ai"]>, projectName: string | null | undefined): string | undefined {
+  return projectName ? t(($) => $.ai.conversation.projectSubtitle, { project: projectName }) : undefined;
+}
+
+function minimapSlot(shown: boolean, props: ComponentProps<typeof LazyChatMinimap>): ReactNode {
+  if (!shown) return null;
+  return (
+    <Contained>
+      <Suspense fallback={null}>
+        <LazyChatMinimap {...props} />
+      </Suspense>
+    </Contained>
+  );
+}
+
+function stopsForModel(
+  trust: ResolvedTrust,
+  held: boolean,
+  stop: { readonly cancel: () => void; readonly blocked: (reason: string) => void; readonly held: () => void },
+): boolean {
+  if (trust.trust === "blocked") {
+    stop.cancel();
+    stop.blocked(trust.reason ?? "");
+    return true;
+  }
+  if (!held) return false;
+  stop.cancel();
+  stop.held();
+  return true;
+}
+
+function staleChatFor(providerReady: boolean, chat: Pick<StoredChat, "headOid"> | null, head: string | null): boolean {
+  return Boolean(providerReady && chat?.headOid && head && chat.headOid !== head);
+}
+
+function chatTitleOf(chat: Pick<StoredChat, "title"> | null): string | null {
+  return chat?.title && chat.title !== NEW_CHAT_TITLE ? chat.title : null;
 }
 
 function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
@@ -1041,22 +1202,26 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const projectId = scope.projectId;
   const storageKey = scope.storageKey;
   const stateKey = storageKey ?? projectId;
+  const planKey = scope.planKey ?? stateKey;
+  const newChatDraftId = scope.draftId ?? builtinComposerId(stateKey);
   const researchChatActions = useResearchChatActions(projectId);
   const [transcriptThreadId, setTranscriptThreadId] = useState<string | null>(null);
+  const transcriptMounted = useLatchedTrue(transcriptThreadId !== null);
   const openSession = useCallback(
     (target: { threadId: string; runtime?: string | null }) => {
       if (target.runtime === "acp") {
-        if (!projectId) return;
+        const slot = acpSlotFor(scopeRef.current);
+        if (!slot) return;
         scopeRef.current.setRuntime("acp");
         void useAcpSessionsStore
           .getState()
-          .open(projectId, target.threadId)
+          .open(slot, target.threadId)
           .catch((error: unknown) => logError("open agent session", error));
         return;
       }
       setTranscriptThreadId(target.threadId);
     },
-    [projectId],
+    [],
   );
   const chatActions = useMemo(
     () => ({ ...researchChatActions, openSession }),
@@ -1079,14 +1244,12 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const planModes = usePlanModeStore((s) => s.enabledByProject);
   const loadPlanMode = usePlanModeStore((s) => s.load);
   const togglePlanMode = usePlanModeStore((s) => s.toggle);
-  const planMode = planModeForProject(planModes, stateKey);
+  const planMode = planModeForProject(planModes, planKey);
   const goals = useChatGoalStore((s) => s.goalsByProject);
   const loadGoal = useChatGoalStore((s) => s.load);
   const setGoal = useChatGoalStore((s) => s.setGoal);
   const clearGoal = useChatGoalStore((s) => s.clearGoal);
-  const goal = goalForProject(goals, stateKey);
-  const shellLeading = useAssistantShellLeading();
-  const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
+  const goal = goalForProject(goals, planKey);
   const chats = useChatsStore((s) => shownChats(s, scopeKey).chats);
   const chatsProjectId = useChatsStore((s) => shownChats(s, scopeKey).projectId);
   const activeChatId = useChatsStore((s) => shownChats(s, scopeKey).activeId);
@@ -1099,6 +1262,9 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   );
   const activeThreadId = useAgentTurnsStore((s) =>
     activeChatId ? s.threadByChat[activeChatId] ?? null : null,
+  );
+  const hasSubagentRecords = useAgentTurnsStore((s) =>
+    activeChatId ? (s.recordsByChat[activeChatId] ?? []).some(hasSubagentItems) : false,
   );
   const activeRunRequestIdRef = useRef<string | null>(null);
   const [steerableRunId, setSteerableRunId] = useState<string | null>(null);
@@ -1170,31 +1336,36 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   }, [loadApprovalMode, projectId]);
 
   useEffect(() => {
-    loadPlanMode(stateKey);
-  }, [loadPlanMode, stateKey]);
+    loadPlanMode(planKey);
+  }, [loadPlanMode, planKey]);
 
   useEffect(() => {
-    loadGoal(stateKey);
-  }, [loadGoal, stateKey]);
+    loadGoal(planKey);
+  }, [loadGoal, planKey]);
 
   const changeApprovalMode = useCallback(
     (nextMode: ApprovalMode) => {
+      const keep = chatsShownElsewhere(useChatsStore.getState(), scopeKey);
+      for (const run of activeChatRuns()) if (run.scope !== scopeKey) keep.add(run.chatId ?? run.scope);
+      clearSessionAllowances(projectId, keep);
       void setApprovalMode(projectId, nextMode).catch(() => {
         toast.error(i18n.t(($) => $.ai.toasts.approvalModeSaveFailed));
       });
     },
-    [projectId, setApprovalMode],
+    [projectId, scopeKey, setApprovalMode],
   );
 
   const changePlanMode = useCallback(() => {
-    if (usePlanModeStore.getState().isEnabled(stateKey)) {
-      const projectChatIds = shownChats(useChatsStore.getState(), scopeKey)
-        .chats.filter((chat) => chat.projectId === projectId)
+    if (usePlanModeStore.getState().isEnabled(planKey)) {
+      const chats = useChatsStore.getState();
+      const elsewhere = chatsShownElsewhere(chats, scopeKey);
+      const projectChatIds = shownChats(chats, scopeKey)
+        .chats.filter((chat) => chat.projectId === projectId && !elsewhere.has(chat.id))
         .map((chat) => chat.id);
       usePlanApprovalStore.getState().discardForChats(projectChatIds);
     }
-    togglePlanMode(stateKey);
-  }, [projectId, scopeKey, stateKey, togglePlanMode]);
+    togglePlanMode(planKey);
+  }, [planKey, projectId, scopeKey, togglePlanMode]);
 
   const [messages, setMessagesState] = useState<ChatMessage[]>([]);
   const messagesRef = useRef<ChatMessage[]>([]);
@@ -1213,6 +1384,10 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     const live = liveMessage.get();
     if (live && messages.at(-1) !== live.base) liveMessage.set(null);
   }, [liveMessage, messages]);
+  const hasMessages = messages.length > 0;
+  useEffect(() => {
+    if (hasMessages) LazyMessageList.preload().catch(() => undefined);
+  }, [hasMessages]);
   const publishMessages = useCallback(
     (next: ChatMessage[]) => {
       const current = messagesRef.current;
@@ -1238,7 +1413,8 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const agentThreadId = useAgentTurnsStore((s) =>
     activeChatId ? s.threadByChat[activeChatId] : undefined,
   );
-  const composerId = builtinComposerId(stateKey, chatsProjectId === projectId ? activeChatId : null);
+  const composerId =
+    chatsProjectId === projectId && activeChatId ? builtinComposerId(stateKey, activeChatId) : newChatDraftId;
   const composerIdRef = useRef(composerId);
   composerIdRef.current = composerId;
   const shownDraftRef = useRef(composerId);
@@ -1290,7 +1466,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     () => initialProvider?.state.customProviders ?? [],
   );
   const providerReady = isProviderConfigured(provider, keysMap, customProviders);
-  const [ollamaModels, setOllamaModels] = useState<string[]>([]);
   const [ollamaThinking, setOllamaThinking] = useState<ReadonlySet<string>>(() => new Set());
   const [modelProbes, setModelProbes] = useState<Record<string, ModelProbe>>(() =>
     mergeModelProbes({}, initialProvider?.cfg.ai_model_probes),
@@ -1300,13 +1475,16 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const [modelNotice, setModelNotice] = useState<ModelNotice | null>(null);
   const [thinkingText, setThinkingText] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const historyMounted = useLatchedTrue(historyOpen);
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
+  const [confirmedModel, setConfirmedModel] = useState<string | null>(null);
   const [goalEditorProjectId, setGoalEditorProjectId] = useState<string | null>(null);
   const [goalDraft, setGoalDraft] = useState("");
   const [currentHead, setCurrentHead] = useState<string | null>(null);
-  const [quotaWarning, setQuotaWarning] = useState(false);
-  const [saveFailedWarning, setSaveFailedWarning] = useState(false);
-  const [pendingApproval, setPendingApproval] = useState<RegisteredApproval | null>(null);
+  const storageNotices = useChatStorageNotices();
+  const tabFrame = useAgentTabFrame();
+  const shownHere = tabFrame?.shown !== false;
+  const [pendingApprovals, setPendingApprovals] = useState<readonly RegisteredApproval[]>(NO_APPROVALS);
   const [newChatSettings, setNewChatSettings] = useState<{
     effort?: EffortLevel;
     web?: WebSetting;
@@ -1315,7 +1493,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   newChatSettingsRef.current = newChatSettings;
   const [droppedTurns, setDroppedTurns] = useState(0);
   const saveProblems = useChatsStore((s) => s.saveProblems);
-  const skippedOnLoad = useChatsStore((s) => shownChats(s, scopeKey).skippedOnLoad);
   const [editTarget, setEditTarget] = useState<{
     messageId: string;
     userIndex: number;
@@ -1343,7 +1520,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     proceed: () => void;
   } | null>(null);
   const goalEditorOpen = goalEditorProjectId !== null && goalEditorProjectId === projectId;
-  const [showScrollDown, setShowScrollDown] = useState(false);
   const [steeringFollowUpIds, setSteeringFollowUpIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -1351,31 +1527,29 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const [sendingFollowUpId, setSendingFollowUpId] = useState<string | null>(null);
   const sendingFollowUpIdRef = useRef<string | null>(null);
   const openGoalEditor = useCallback(() => {
-    setGoalDraft(useChatGoalStore.getState().goal(stateKey));
+    setGoalDraft(useChatGoalStore.getState().goal(planKey));
     setGoalEditorProjectId(projectId);
-  }, [projectId, stateKey]);
+  }, [planKey, projectId]);
   const saveGoal = useCallback(() => {
-    setGoal(stateKey, goalDraft);
+    setGoal(planKey, goalDraft);
     setGoalEditorProjectId(null);
-  }, [goalDraft, setGoal, stateKey]);
+  }, [goalDraft, planKey, setGoal]);
   const agentTodos = useAgentTodoStore((s) => agentTodoView(s, scopeKey).todos);
   const [runUsage, setRunUsage] = useState<
     (RunUsageView & { context?: { used: number; size: number } }) | null
   >(null);
-  const [restoringCheckpoint, setRestoringCheckpoint] = useState<string | null>(null);
   const handoffPending = useAgentHandoffStore((s) => s.pendingPrompt !== null);
+  const handoffChatId = useAgentHandoffStore((s) => s.pendingChatId);
   const handoffAutoSend = useAgentHandoffStore((s) => s.autoSend);
   const handoffTarget = useAgentHandoffStore((s) => s.target);
   const cliAssistantUsable = useAcpSessionsStore((s) => (s.catalog ?? []).some(acpUsable));
   const [handoffCatalogChecked, setHandoffCatalogChecked] = useState(false);
   const pendingImagesRef = useRef<string[]>([]);
-  const lastPartAtRef = useRef<number>(0);
   const [customPrompt, setCustomPrompt] = useState(initialProvider?.state.customPrompt ?? "");
   const [personas, setPersonas] = useState<Persona[]>(
     () => initialProvider?.state.personas ?? [],
   );
   const [activePersonaId, setActivePersonaId] = useState<string | null>(null);
-  const activePersona = personaById(personas, activePersonaId);
   const customPromptRef = useRef(customPrompt);
   customPromptRef.current = customPrompt;
   const personasRef = useRef<Persona[]>(personas);
@@ -1389,9 +1563,10 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     const frame = requestAnimationFrame(() => goalInputRef.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, [goalEditorOpen]);
-  const inputPlaceholder = composerPlaceholder(engineLoaded, planApprovalStatus, scope.composer?.placeholder);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const nearBottomRef = useRef(true);
+  const follow = useConversationFollow(scrollRef, { working: streaming, resetKey: activeChatId });
+  const followRef = useRef(follow);
+  followRef.current = follow;
   const abortRef = useRef<AbortController | null>(null);
   const runOwnerRef = useRef(false);
   const projectApprovalsRef = useRef<Record<string, ToolDecision>>({});
@@ -1415,14 +1590,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     [availableSkills, researchAliases],
   );
   const availableMcpToolsets = useMemo(
-    () =>
-      createMcpRuntimeToolsets(mcpAgentToolsQuery.data ?? [], {
-        confirm: () => Promise.resolve(false),
-        isActive: () => false,
-        onImage: () => {},
-        projectId: () => null,
-        runId: () => "tool-manager",
-      }),
+    () => createMcpRuntimeToolsets(mcpAgentToolsQuery.data ?? [], NO_RUN_MCP_TOOLS),
     [mcpAgentToolsQuery.data],
   );
   const aiToolsets = useAiToolsets();
@@ -1441,12 +1609,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     return resolveAvailableTools({
       toolsets: aiToolsets,
       mode: "chat",
-      createOpts: {
-        confirm: () => Promise.resolve(false),
-        onImage: () => {},
-        runId: () => null,
-        host: scopeHost,
-      },
+      createOpts: { ...NO_RUN_TOOLS, host: scopeHost, toolScope: scopeKey },
       additions,
       excludedNames: [
         ...excludedToolNames(documentEngine.capabilities.features, figureToolsAvailable),
@@ -1456,6 +1619,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   }, [
     scopeAdditions,
     scopeHost,
+    scopeKey,
     scopeExcluded,
     projectId,
     aiToolsets,
@@ -1474,7 +1638,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     () => new Set(mentionEntries.map((entry) => entry.path)),
     [mentionEntries],
   );
-  const skillPromptCategories = skillPromptCategoriesFor(availableSkills);
   const recordCurrentChatSkill = useCallback(async () => {
     const currentProjectId = scopeRef.current.currentProjectId();
     const currentChats = shownChats(useChatsStore.getState(), scopeKey);
@@ -1526,36 +1689,15 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const runIsolationRef = useRef(new ChatRunIsolation());
 
   useEffect(() => {
-    const onQuota = () => setQuotaWarning(true);
-    const onSaveFailed = () => setSaveFailedWarning(true);
-    window.addEventListener("oleafly:chats-quota-exceeded", onQuota);
-    window.addEventListener("oleafly:chat-save-failed", onSaveFailed);
-    return () => {
-      window.removeEventListener("oleafly:chats-quota-exceeded", onQuota);
-      window.removeEventListener("oleafly:chat-save-failed", onSaveFailed);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!streaming) return;
-    const id = window.setInterval(() => {
-      const run = activeChatRun(scopeKey);
-      if (run?.pendingApproval) return;
-      const quietMs = Date.now() - (run?.lastPartAt ?? lastPartAtRef.current);
-      if (quietMs > 20000) {
-        const seconds = Math.round(quietMs / 1000);
-        setThinkingText(i18n.t(($) => $.ai.conversation.stillWorking, { seconds }));
-      }
-    }, 5000);
-    return () => window.clearInterval(id);
-  }, [scopeKey, streaming]);
-
-  useEffect(() => {
     let active = true;
     const apply = (cfg: AppConfig) => {
       if (!active || cfgRef.current === cfg) return;
+      const { provider: providerId, model: modelId } = pickedModelRef.current;
+      const before = cfgRef.current ? deriveProviderState(cfgRef.current) : null;
+      const onDefault = before?.provider === providerId && before.model === modelId;
       cfgRef.current = cfg;
       const next = deriveProviderState(cfg);
+      const shown = onDefault ? { providerId: next.provider, modelId: next.model } : { providerId, modelId };
       setCustomPrompt(next.customPrompt);
       customPromptRef.current = next.customPrompt;
       setPersonas(next.personas);
@@ -1572,7 +1714,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
         return merged;
       });
       setCustomProviders(next.customProviders);
-      const kept = rememberedModel(scopeRef.current.modelMemory, cfg);
+      const kept = (before && usableModel(shown, cfg)) ?? rememberedModel(scopeRef.current.modelMemory, cfg);
       setProvider(kept?.providerId ?? next.provider);
       setModel(kept?.modelId ?? next.model);
       setProviderConfigReady(true);
@@ -1592,16 +1734,13 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     };
   }, []);
 
+  const ollamaModels = useLiveOllamaModels(keysMap.ollama);
   useEffect(() => {
     const host = keysMap.ollama;
     if (!host) {
-      setOllamaModels([]);
       setOllamaThinking(new Set());
       return;
     }
-    listOllamaModels(host)
-      .then(setOllamaModels)
-      .catch(() => setOllamaModels([]));
     listOllamaModelDetails(host)
       .then((models) => setOllamaThinking(switchableThinkingModels(models)))
       .catch(() => setOllamaThinking(new Set()));
@@ -1670,6 +1809,17 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       };
     },
   });
+  const selectedModelLabel =
+    modelGroups.find((group) => group.id === provider)?.models.find((entry) => entry.id === model)?.name ??
+    activeStoredModel?.name ??
+    model;
+  const heldModel =
+    confirmedModel !== modelKey(provider, model) &&
+    modelGroups.some(
+      (group) => group.id === provider && group.models.some((entry) => entry.id === model && isUnavailableModel(entry)),
+    );
+  const heldModelRef = useRef(heldModel);
+  heldModelRef.current = heldModel;
   const delegationTargets = useAgentTargets(projectId, modelGroups);
   const delegationTargetsRef = useRef<DelegationTarget[]>(delegationTargets);
   delegationTargetsRef.current = delegationTargets;
@@ -1741,9 +1891,9 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       setCurrentHead(null);
       return;
     }
-    void gitLog(projectId)
-      .then((log) => {
-        if (!cancelled) setCurrentHead(log[0]?.oid ?? null);
+    void headReads(projectId, () => gitLog(projectId).then((log) => log[0]?.oid ?? null))
+      .then((head) => {
+        if (!cancelled) setCurrentHead(head);
       })
       .catch(() => {
         if (!cancelled) setCurrentHead(null);
@@ -1757,15 +1907,19 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     if (chatId) useChatsStore.getState().saveMessages(chatId, msgs, chatScopeOptions({ index: false }));
   }, [chatScopeOptions]);
 
+  const dropPendingPersist = useCallback(() => {
+    if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
+    persistTimerRef.current = null;
+    persistPendingRef.current = null;
+  }, []);
+
   const persistDebounced = useCallback(
     (chatId: string | null, msgs: ChatMessage[]) => {
       const now = Date.now();
       const pending = persistPendingRef.current;
       if (pending?.chatId !== chatId) persistSinceRef.current = now;
       else if (chatId && now - persistSinceRef.current >= PERSIST_MAX_WAIT_MS) {
-        if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
-        persistTimerRef.current = null;
-        persistPendingRef.current = null;
+        dropPendingPersist();
         persist(chatId, msgs);
         return;
       }
@@ -1775,13 +1929,12 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
         chatId,
         msgs,
         (id, value) => {
-          persistTimerRef.current = null;
-          persistPendingRef.current = null;
+          dropPendingPersist();
           persist(id, value);
         },
       );
     },
-    [persist]
+    [dropPendingPersist, persist]
   );
 
   const refreshChatCost = useCallback(
@@ -1801,12 +1954,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     },
     [scopeKey],
   );
-
-  const dropPendingPersist = useCallback(() => {
-    if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
-    persistTimerRef.current = null;
-    persistPendingRef.current = null;
-  }, []);
 
   const flushPendingPersist = useCallback(() => {
     const pending = persistPendingRef.current;
@@ -1878,6 +2025,44 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     startNewChat();
   }, [streaming, startNewChat]);
 
+  const slotChatId = scope.conversation?.chatId ?? null;
+  const openingSlotChat = slotChatId !== null && slotChatId !== activeChatId;
+  const reportSlotChat = scope.conversation?.onChange;
+  const reportSlotProvider = scope.conversation?.onProvider;
+  const slotSyncRef = useRef<{ wanted?: string | null; opening: string | null }>({ opening: null });
+  useEffect(() => {
+    if (!reportSlotChat || !projectId || chatsProjectId !== projectId) return;
+    const sync = slotSyncRef.current;
+    const asked = sync.wanted !== slotChatId;
+    sync.wanted = slotChatId;
+    if (slotChatId === activeChatId) {
+      sync.opening = null;
+      return;
+    }
+    if (sync.opening !== null && sync.opening === slotChatId) return;
+    const busy = streaming || sendPreparingRef.current || runOwnerRef.current;
+    if ((!asked || busy) && (reportSlotChat(activeChatId) || busy)) return;
+    if (slotChatId === null) {
+      startNewChat();
+      return;
+    }
+    const chat = useChatsStore.getState().byId(slotChatId, scopeKey);
+    if (!chat) {
+      reportSlotChat(activeChatId);
+      return;
+    }
+    sync.opening = slotChatId;
+    void openChat(chat).finally(() => {
+      if (sync.opening !== slotChatId) return;
+      sync.opening = null;
+      const shown = shownChats(useChatsStore.getState(), scopeKey).activeId;
+      if (shown !== slotChatId) reportSlotChat(shown);
+    });
+  }, [activeChatId, chatsProjectId, openChat, projectId, reportSlotChat, scopeKey, slotChatId, startNewChat, streaming]);
+  useEffect(() => {
+    reportSlotProvider?.(provider);
+  }, [provider, reportSlotProvider]);
+
   const deleteChat = useCallback(
     (id: string) => {
       const run = activeChatRun(scopeKey);
@@ -1894,7 +2079,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
         drafts.setText(deletedDraft, editing.stash.text);
         drafts.setAttachments(deletedDraft, editing.stash.attachments);
         replaceDraftContext(deletedDraft, editing.stash.context);
-        drafts.moveDraft(deletedDraft, builtinComposerId(stateKey));
+        drafts.moveDraft(deletedDraft, newChatDraftId);
         editTargetRef.current = null;
         setEditTarget(null);
       }
@@ -1904,7 +2089,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       removeChat(id);
       if (wasShown || running) startNewChat();
     },
-    [scopeKey, stateKey, removeChat, startNewChat],
+    [newChatDraftId, scopeKey, stateKey, removeChat, startNewChat],
   );
 
   const archiveCurrentChat = useCallback(async () => {
@@ -1964,7 +2149,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   );
   const commandActions = {
     archiveChat: enabledAction(canMutateCurrentChat, () => void archiveCurrentChat()),
-    attachFiles: enabledAction(Boolean(projectId), () => composerRef.current?.openFilePicker()),
     forkChat: enabledAction(canMutateCurrentChat, () => void forkCurrentChat()),
     openGoalEditor: enabledAction(Boolean(projectId), openGoalEditor),
     openMcpSettings,
@@ -1978,28 +2162,14 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       void sendRef.current(text);
     }) ?? []),
     ...createSlashCommands(commandActions),
-    ...createSkillCommands(invocableSkills),
   ];
-  const slashItems: SlashItem[] = slashCommands.map((command) => ({
-    id: command.id,
-    label: command.label,
-    description: command.description,
-    icon: command.icon,
-    group: command.group,
-    keywords: command.keywords,
-    insertText: command.kind === "insert" ? (command.insertText ?? "") : undefined,
-    command:
-      command.kind === "insert" && command.insertText?.startsWith("/")
-        ? command.insertText.slice(1).trim()
-        : undefined,
-  }));
+  const skillItems = useMemo(() => createSkillCommands(invocableSkills).map(toSlashItem), [invocableSkills]);
   const slashCommandsRef = useRef(slashCommands);
   slashCommandsRef.current = slashCommands;
   const onSlashSelect = useCallback((item: SlashItem) => {
     if (item.insertText !== undefined) return;
     slashCommandsRef.current.find((command) => command.id === item.id)?.action();
   }, []);
-  const attachCommands = createAttachCommands(commandActions);
 
   const sendRef = useRef<(text: string) => Promise<void>>(() => Promise.resolve());
   const focusComposerAt = useCallback((position: number) => {
@@ -2008,6 +2178,15 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       composerRef.current?.focus();
     });
   }, []);
+  const insertPrompt = useCallback(
+    (text: string) => {
+      setInput(text);
+      focusComposerAt(text.length);
+    },
+    [focusComposerAt, setInput],
+  );
+  const promptCommands = usePromptCommands(scope.features.promptShortcuts, insertPrompt);
+  const slashItems: SlashItem[] = [...slashCommands.map(toSlashItem), ...promptCommands];
 
   const pickHomeSkill = useCallback(
     (skill: SkillEntry) => {
@@ -2047,34 +2226,6 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     [],
   );
 
-  const scrollAnchorRef = useRef<ChatMessage | null | undefined>(undefined);
-  useEffect(() => {
-    void thinkingText;
-    const first = messages[0] ?? null;
-    const previous = scrollAnchorRef.current;
-    scrollAnchorRef.current = first;
-    const replaced = previous === undefined || (previous !== null && first !== previous);
-    if (!nearBottomRef.current) return;
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: streaming || replaced ? "auto" : "smooth",
-    });
-  }, [messages, thinkingText, streaming]);
-
-  const scrollToBottom = () => {
-    nearBottomRef.current = true;
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  };
-
-  const onMessagesScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    nearBottomRef.current = distanceFromBottom < 100;
-    const longEnough = el.scrollHeight > el.clientHeight * 2;
-    setShowScrollDown(longEnough && distanceFromBottom > 80);
-  };
-
   const publishStreamBatch = useCallback((patches: Array<{
     chatId: string | null;
     apply: (message: ChatMessage) => ChatMessage;
@@ -2083,14 +2234,12 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     const applicable = patches.filter((patch) => patch.chatId === shownChatId);
     if (!applicable.length) return;
     const prev = messagesRef.current;
-    if (!prev.length) return;
-    const copy = [...prev];
-    let last = copy.at(-1);
-    if (last === undefined) return;
-    const before = last;
+    const before = prev.at(-1);
+    if (!before) return;
+    let last = before;
     for (const patch of applicable) last = patch.apply(last);
     if (last === before) return;
-    copy[copy.length - 1] = last;
+    const copy = [...prev.slice(0, -1), last];
     publishMessages(copy);
     const chatId = shownChatId;
     if (chatId) useChatsStore.getState().setLive(chatId, copy);
@@ -2143,17 +2292,17 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     [queueStreamDrain],
   );
 
-  const pickedModelRef = useRef({ provider, model, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders });
-  pickedModelRef.current = { provider, model, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders };
+  const pickedModelRef = useRef({ provider, model, modelName: selectedModelLabel, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders });
+  pickedModelRef.current = { provider, model, modelName: selectedModelLabel, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders };
 
-  const send = useCallback(async (
+  const runTurn = useCallback(async (
     typed: string,
     queued?: QueuedFollowUp,
     options?: {
       approvedPlan?: boolean;
       replay?: {
         attachments: readonly DraftAttachment[];
-        context?: readonly ComposerContextItem[];
+        context: readonly ComposerContextItem[];
         commit?: () => Promise<void> | void;
       };
       context?: readonly ComposerContextItem[];
@@ -2161,7 +2310,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     },
   ) => {
     const text = withoutFunctionKeyText(typed);
-    const { provider, model, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders } = pickedModelRef.current;
+    const { provider, model, modelName, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders } = pickedModelRef.current;
     const sendComposerId = composerIdRef.current;
     const draft = draftAttachments(sendComposerId);
     if (!options?.replay && !queued && draft.some((item) => item.status === "processing")) return;
@@ -2171,15 +2320,14 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     const fromDraft = !options?.replay && !queued;
     let outgoingContext: ComposerContextItem[] = [
       ...(options?.replay
-        ? options.replay.context ?? []
+        ? options.replay.context
         : queued?.context ?? options?.context ?? draftContext(sendComposerId)),
     ];
     if (!text.trim() && outgoing.length === 0 && outgoingContext.length === 0) return;
-    const sendSequence = sendSequenceRef.current + 1;
-    sendSequenceRef.current = sendSequence;
-    const inputRevision = inputRevisionRef.current;
     const runScope = scopeRef.current;
-    if (streaming || activeChatRun(scopeKey)) {
+    const liveRun = activeChatRun(scopeKey);
+    if (liveRun && !liveRun.chatId) return;
+    if (streaming || liveRun) {
       if (!queued && !options?.replay && activeChatId) {
         useAgentTurnsStore.getState().queueFollowUp(activeChatId, text, outgoing, outgoingContext);
         setInput("");
@@ -2197,6 +2345,9 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     if (!engineLoaded) return;
     if (!providerReady) { openAISettings(); return; }
     if (sendPreparingRef.current) return;
+    const sendSequence = sendSequenceRef.current + 1;
+    sendSequenceRef.current = sendSequence;
+    const inputRevision = inputRevisionRef.current;
     sendPreparingRef.current = true;
     setApprovalModeLocked(true);
     const cancelSendPreparation = () => {
@@ -2208,14 +2359,24 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       runStoredModel,
       modelProbesRef.current[probeKey(provider, model)],
     );
-    if (runTrust.trust === "blocked") {
+    const modelStops = stopsForModel(runTrust, heldModelRef.current, {
+      cancel: cancelSendPreparation,
+      blocked: (reason) => setModelNotice({ providerId: provider, modelId: model, kind: "blocked", reason }),
+      held: () => setModelPickerOpen(true),
+    });
+    if (modelStops) return;
+    const heldScope = assistantScopeHeld(scopeKey);
+    const workProjectId = runScope.work ? await runScope.work.prepare(text) : projectId;
+    if (runScope.work && !workProjectId) {
       cancelSendPreparation();
-      setModelNotice({
-        providerId: provider,
-        modelId: model,
-        kind: "blocked",
-        reason: runTrust.reason ?? "",
-      });
+      return;
+    }
+    let workScope: AssistantScopeValue;
+    try {
+      workScope = await workScopeFor(runScope, workProjectId);
+    } catch (error) {
+      cancelSendPreparation();
+      void logError("load the chat workspace tools", error);
       return;
     }
     const chatOnly = modelIsChatOnly(runStoredModel);
@@ -2284,17 +2445,12 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       ...(runScope.mentions?.paths ?? []),
     ]);
     const mentioned = [
-      ...(await mentionAttachments(projectId, text, runTree)),
+      ...(await mentionAttachments(workProjectId, text, runTree)),
       ...((await runScope.mentions?.attachments(text)) ?? []),
       ...(await noteLinkAttachments(text)),
     ];
-    let runMcpServers: McpAgentServer[] = [];
-    try {
-      const result = await mcpAgentToolsQueryRef.current.refetch();
-      if (!result.error) runMcpServers = result.data ?? [];
-    } catch {
-      runMcpServers = [];
-    }
+    const mcpResult = await mcpAgentToolsQueryRef.current.refetch();
+    const runMcpServers: McpAgentServer[] = mcpResult.error ? [] : (mcpResult.data ?? []);
     if (streaming || activeChatRun(scopeKey) || runScope.currentProjectId() !== projectId) {
       cancelSendPreparation();
       return;
@@ -2308,29 +2464,18 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       resolveResearchToolAliases(runMcpServers),
     );
     const capacityAdditions: RuntimeToolset[] = [
-      ...createMcpRuntimeToolsets(runMcpServers, {
-        confirm: () => Promise.resolve(false),
-        isActive: () => false,
-        onImage: () => {},
-        projectId: () => null,
-        runId: () => "capacity-check",
-      }),
+      ...createMcpRuntimeToolsets(runMcpServers, NO_RUN_MCP_TOOLS),
       ...(Object.keys(capacitySkillTools).length > 0
         ? [{ id: "skills", source: { kind: "skills" } as const, tools: capacitySkillTools }]
         : []),
-      ...scopeToolAdditions(runScope, projectId ? { ...NO_RUN_TOOLS, projectId } : null),
+      ...scopeToolAdditions(workScope, workProjectId ? { ...NO_RUN_TOOLS, projectId: workProjectId } : null),
     ];
     const enabledToolCount = Object.keys(
       filterResolvedTools(
         resolveAvailableTools({
           toolsets: runToolsets,
           mode: "chat",
-          createOpts: {
-            confirm: () => Promise.resolve(false),
-            onImage: () => {},
-            runId: () => null,
-            host: runScope.toolHost,
-          },
+          createOpts: { ...NO_RUN_TOOLS, host: workScope.toolHost, toolScope: workScope.key },
           additions: capacityAdditions,
           excludedNames: scopeExcludedNames(
             runScope,
@@ -2389,13 +2534,19 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
         return;
       }
     }
+    if (heldScope && !assistantScopeHeld(scopeKey)) {
+      cancelSendPreparation();
+      return;
+    }
     const runIdentity = runIsolationRef.current.begin(projectId);
     const runProjectId = projectId;
+    const runWorkProjectId = workProjectId;
     const runPendingImages: string[] = [];
     let runChatId: string | null = null;
     let trackedTurnId: string | null = null;
     let builtInTurn: TurnBegin | null = null;
     const turnToolPaths = new Set<string>();
+    const pendingFileRecords = new Set<Promise<void>>();
     let commitTracking = Promise.resolve();
     let queueCommitReconciliation: (commitId?: string | null) => Promise<void> = () =>
       Promise.resolve();
@@ -2418,14 +2569,11 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       let toolId: string | undefined;
       updateRunLast((m) => {
         const calls = [...(m.toolCalls || [])];
-        for (let i = calls.length - 1; i >= 0; i--) {
-          if (calls[i].status === "running" && IMAGE_TOOLS.has(calls[i].name)) {
-            toolId = calls[i].id;
-            calls[i] = { ...calls[i], image: dataUrl };
-            return { ...m, toolCalls: calls };
-          }
-        }
-        return m;
+        const index = calls.findIndex((call) => call.status === "running" && IMAGE_TOOLS.has(call.name));
+        if (index < 0) return m;
+        toolId = calls[index].id;
+        calls[index] = { ...calls[index], image: dataUrl };
+        return { ...m, toolCalls: calls };
       });
       releaseRunImages ??= registerAttachmentHolder(() => runImageRefs);
       const stored = storeToolImage(runProjectId, dataUrl).then((ref) => {
@@ -2469,7 +2617,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       !ac.signal.aborted && activeChatRun(scopeKey) === runHandle && runIsCurrent();
 
     let runApprovalMode = DEFAULT_APPROVAL_MODE;
-    const runPlanMode = usePlanModeStore.getState().isEnabled(stateKey);
+    const runPlanMode = usePlanModeStore.getState().isEnabled(planKey);
     try {
       runApprovalMode = await useApprovalModeStore.getState().ready(projectId);
     } catch {
@@ -2483,13 +2631,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     }
 
     if (projectId) {
-      let gate: Awaited<ReturnType<typeof checkProjectBudget>>;
-      try {
-        gate = await checkProjectBudget(projectId);
-      } catch (error) {
-        releaseRunReservation();
-        throw error;
-      }
+      const gate = await checkProjectBudget(projectId);
       if (gate === "blocked" || !reservationIsCurrent()) {
         releaseRunReservation();
         return;
@@ -2517,51 +2659,91 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       return;
     }
 
-    const recordApproval = (req: ToolApprovalRequest, ok: boolean) => {
+    const recordApproval = (
+      req: ToolApprovalRequest,
+      callId: string | undefined,
+      outcome: ApprovalRecord,
+      answer?: ApprovalAnswer,
+    ) => {
       updateRunLast((m) => {
         const calls = [...(m.toolCalls || [])];
-        for (let i = calls.length - 1; i >= 0; i--) {
-          if (calls[i].name === req.tool && calls[i].approval === undefined) {
-            calls[i] = ok
-              ? { ...calls[i], approval: "approved" }
-              : { ...calls[i], approval: "rejected", status: "done" };
-            break;
-          }
-        }
+        const index =
+          callId === undefined
+            ? calls.findIndex((call) => call.name === req.tool && call.approval === undefined && call.status === "running")
+            : calls.findIndex((call) => call.id === callId);
+        if (index < 0) return m;
+        calls[index] = recordedCall(calls[index], outcome, answer);
         return { ...m, toolCalls: calls };
       });
+    };
+
+    const toolWaits = createToolWaits();
+    const toolWaitHandlers = {
+      onToolRequest: (call: HarnessToolCall, context?: AgentToolCallContext) => toolWaits.add(call, context),
+    };
+    const prompts: RegisteredApproval[] = [];
+    const publishPrompts = () => {
+      updateChatRun(runHandle, { pendingApproval: prompts[0] ?? null });
+      if (runIsCurrent()) setPendingApprovals([...prompts]);
+    };
+    const gateFor = (req: ToolApprovalRequest) =>
+      decideToolApproval({
+        mode: runApprovalMode,
+        toolCall: { name: req.tool },
+        risk: toolRisk(req.tool),
+        projectRules: projectApprovalsRef.current,
+        sessionAllowed: allowedForSession(runChatId ?? scopeKey, runProjectId, runApprovalMode, approvalSessionKey(req)),
+      });
+    const passAllowed = () => {
+      for (const prompt of [...prompts]) if (gateFor(prompt.req) === "auto-approve") prompt.resolve(true);
     };
 
     const confirm = (req: ToolApprovalRequest): Promise<boolean> =>
       new Promise((resolve) => {
         if (ac.signal.aborted) { resolve(false); return; }
-        const gate = decideToolApproval({
-          mode: runApprovalMode,
-          toolCall: { name: req.tool },
-          risk: toolRisk(req.tool),
-          projectRules: projectApprovalsRef.current,
-        });
+        const wait = toolWaits.claim(req);
+        const context = wait?.context;
+        const record = (outcome: ApprovalRecord, answer?: ApprovalAnswer) =>
+          recordApproval(req, wait?.callId, outcome, answer);
+        const gate = gateFor(req);
         if (gate !== "prompt") {
           const ok = gate === "auto-approve";
-          recordApproval(req, ok);
+          record(ok ? "approved" : "rejected");
           resolve(ok);
           return;
         }
-        const finish = (ok: boolean) => {
-          ac.signal.removeEventListener("abort", onAbort);
-          recordApproval(req, ok);
-          lastPartAtRef.current = Date.now();
-          updateChatRun(runHandle, { pendingApproval: null, lastPartAt: lastPartAtRef.current });
-          if (runIsCurrent()) setPendingApproval(null);
+        if (context?.signal.aborted || !runIsCurrent()) {
+          record("withdrawn");
+          resolve(false);
+          return;
+        }
+        context?.waiting();
+        let settled = false;
+        const settle = (outcome: ApprovalRecord, answer?: ApprovalAnswer) => {
+          if (settled) return;
+          settled = true;
+          ac.signal.removeEventListener("abort", onEnd);
+          context?.signal.removeEventListener("abort", onEnd);
+          record(outcome, answer);
+          const ok = outcome === "approved";
+          if (ok) context?.started();
           resolve(ok);
+          const index = prompts.indexOf(prompt);
+          if (index >= 0) prompts.splice(index, 1);
+          if (ok) passAllowed();
+          publishPrompts();
         };
-        const onAbort = () => finish(false);
-        ac.signal.addEventListener("abort", onAbort, { once: true });
-        if (runIsCurrent()) {
-          const pending = { req, resolve: finish, mode: runApprovalMode };
-          updateChatRun(runHandle, { pendingApproval: pending });
-          setPendingApproval(pending);
-        } else finish(false);
+        const onEnd = () => settle("withdrawn");
+        const prompt: RegisteredApproval = {
+          req,
+          resolve: (ok, answer) => settle(ok ? "approved" : "rejected", answer),
+          mode: runApprovalMode,
+          callId: wait?.callId,
+        };
+        ac.signal.addEventListener("abort", onEnd, { once: true });
+        context?.signal.addEventListener("abort", onEnd, { once: true });
+        prompts.push(prompt);
+        publishPrompts();
       });
 
     if (runIsCurrent()) setRunUsage(null);
@@ -2616,6 +2798,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       assistantMsg,
     ];
     setMessages(nextMessages);
+    followRef.current.followNewTurn();
     if (fromDraft) {
       if (
         sendSequenceRef.current === sendSequence &&
@@ -2639,14 +2822,13 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
       );
     }
     setStreaming(true);
-    setRunThinking(i18n.t(($) => $.ai.chat.reasoning.thinking));
-    lastPartAtRef.current = Date.now();
-    runHandle.lastPartAt = Date.now();
+    setRunThinking(i18n.t(($) => $.ai.chat.timeline.thinking));
 
     {
       const cs = useChatsStore.getState();
       const shown = shownChats(cs, scopeKey);
       let chatId = shown.projectId === projectId ? shown.activeId : null;
+      const sentWith: ChatModel = { providerId: provider, modelId: model, name: modelName };
       if (!chatId && projectId) {
         const created = cs.create(
           projectId,
@@ -2654,15 +2836,21 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
           {
             effort: newChatSettingsRef.current.effort,
             web: options?.web ? WEB_ON : newChatSettingsRef.current.web,
+            model: sentWith,
           },
           scopeKey,
         );
         chatId = created.id;
-        if (sendComposerId === builtinComposerId(stateKey)) {
+        if (sendComposerId === newChatDraftId) {
           useComposerDrafts.getState().moveDraft(sendComposerId, builtinComposerId(stateKey, created.id));
         }
-      } else if (chatId && options?.web) {
-        cs.setChatSettings(chatId, { web: WEB_ON }, scopeKey);
+      } else if (chatId) {
+        const stored = cs.byId(chatId, scopeKey)?.model;
+        const patch = {
+          ...(options?.web ? { web: WEB_ON } : {}),
+          ...(sameChatModel(stored, sentWith) ? {} : { model: sentWith }),
+        };
+        if (Object.keys(patch).length > 0) cs.setChatSettings(chatId, patch, scopeKey);
       }
       runChatId = chatId;
       updateChatRun(runHandle, { chatId });
@@ -2733,37 +2921,34 @@ USER_CUSTOM_INSTRUCTIONS`
       } catch {
         workspaceCtx = "(workspace context unavailable)";
       }
-      try {
-        const chunks = await retrieveProjectChunks(runText, { topK: 4 });
-        const rag = formatRagContext(chunks);
-        if (rag) workspaceCtx = `${workspaceCtx}\n\n${rag}`;
-      } catch {
-        /* non-fatal */
-      }
+      const rag = await retrieveProjectChunks(runText, { topK: 4 })
+        .then(formatRagContext)
+        .catch(() => "");
+      if (rag) workspaceCtx = `${workspaceCtx}\n\n${rag}`;
     }
 
     const mainDocument = runScope.mainDoc();
-    const activeGoalLine = goalPromptLine(useChatGoalStore.getState().goal(stateKey));
+    const activeGoalLine = goalPromptLine(useChatGoalStore.getState().goal(planKey));
     const runSkillTools = createLoadSkillTools(
       runSkills,
       requestedSkillIds,
       resolveResearchToolAliases(runMcpServers),
     );
     const runToolAdditions: RuntimeToolset[] = [
-      { id: "research-workspace", source: { kind: "project" }, tools: createResearchWorkspaceTools(runProjectId) },
+      { id: "research-workspace", source: { kind: "project" }, tools: createResearchWorkspaceTools(runWorkProjectId) },
       ...createMcpRuntimeToolsets(runMcpServers, {
         confirm,
         isActive: () =>
           !ac.signal.aborted && activeRunRequestIdRef.current !== null,
         onImage: collectRunImage,
-        projectId: () => runProjectId,
+        projectId: () => runWorkProjectId,
         runId: () => activeRunRequestIdRef.current,
       }),
       ...(Object.keys(runSkillTools).length > 0
         ? [{ id: "skills", source: { kind: "skills" } as const, tools: runSkillTools }]
         : []),
-      ...scopeToolAdditions(runScope, runProjectId ? {
-        projectId: runProjectId,
+      ...scopeToolAdditions(workScope, runWorkProjectId ? {
+        projectId: runWorkProjectId,
         confirm,
         onImage: collectRunImage,
         runId: () => activeRunRequestIdRef.current,
@@ -2777,7 +2962,8 @@ USER_CUSTOM_INSTRUCTIONS`
         confirm,
         onImage: collectRunImage,
         runId: () => activeRunRequestIdRef.current,
-        host: runScope.toolHost,
+        host: workScope.toolHost,
+        toolScope: workScope.key,
       },
       additions: runToolAdditions,
       excludedNames: scopeExcludedNames(
@@ -2812,6 +2998,10 @@ USER_CUSTOM_INSTRUCTIONS`
         ? imageProjectRule(documentEngine.capabilities.formatting_profile)
         : "";
     const goalBlock = activeGoalLine ? `\n${activeGoalLine}` : "";
+    const treeBlock =
+      runWorkProjectId && runWorkProjectId !== runProjectId
+        ? "\nThis chat works in its own copy of the project. Every file tool, search, command and compile acts on that copy, not on the folder open in the editor, and the user applies your changes to the project when they are ready. The live workspace context describes the editor, so it can differ from your copy."
+        : "";
     const researchRulesBlock =
       projectKind === "image"
         ? ""
@@ -2827,7 +3017,7 @@ Research rules:
 `;
     const workspaceSystemPrompt = () => `You are Oleafly AI, a fully agentic writing partner inside Oleafly, a local-first technical document editor.
 Available tools for this run: ${toolInventory.length > 0 ? toolInventory.join(", ") : "none"}.
-The current project is "${projectName}" (ID: ${projectId}). Main document: ${mainDocument}. The document engine is ${documentEngine.label}. Use only valid ${sourceVocabulary} source rules.${imageProjectBlock}${goalBlock}
+The current project is "${projectName}" (ID: ${runWorkProjectId}). Main document: ${mainDocument}. The document engine is ${documentEngine.label}. Use only valid ${sourceVocabulary} source rules.${imageProjectBlock}${goalBlock}${treeBlock}
 
 Voice and style:
 - Talk like a warm, encouraging human collaborator, not a manual. Be concise but personable, and let a little personality show.
@@ -2950,34 +3140,34 @@ ${sandboxedCustom}`;
     let activeAssistantId = assistantMsg.id;
     try {
       if (turnSetupError) throw turnSetupError;
-      if (runProjectId && runChatId && runScope.features.turnChanges) {
-        builtInTurn = await beginBuiltInTurn(runProjectId);
+      if (runWorkProjectId && runChatId && workScope.features.turnChanges) {
+        builtInTurn = await beginBuiltInTurn(runWorkProjectId);
       }
       if (runChatId) {
         const trackingChatId = runChatId;
         const trackingTurnId = clientTurnId;
         trackedTurnId = trackingTurnId;
-        const initialHeadOid = runProjectId && runScope.features.checkpoints
-          ? await gitHeadOid(runProjectId).catch(() => null)
+        const initialHeadOid = runWorkProjectId && workScope.features.checkpoints
+          ? await gitHeadOid(runWorkProjectId).catch(() => null)
           : null;
         useAgentFileChangesStore
           .getState()
-          .beginTurn(trackingChatId, trackingTurnId, initialHeadOid, runProjectId);
+          .beginTurn(trackingChatId, trackingTurnId, initialHeadOid, runWorkProjectId);
         queueCommitReconciliation = (commitId) => {
           commitTracking = commitTracking
             .then(async () => {
-              if (!runProjectId || !runScope.features.checkpoints) return;
+              if (!runWorkProjectId || !workScope.features.checkpoints) return;
               const state = useAgentFileChangesStore.getState();
               const turn = state.turns[agentFileChangeTurnKey(trackingChatId, trackingTurnId)];
               if (!turn) return;
-              const nextOid = commitId ?? (await gitHeadOid(runProjectId));
+              const nextOid = commitId ?? (await gitHeadOid(runWorkProjectId));
               if (!nextOid || nextOid === turn.headOid) return;
-              const workingChanges = await gitStatusOrNull(runProjectId);
+              const workingChanges = await gitStatusOrNull(runWorkProjectId);
               const committedContents: Record<string, string> = {};
               await Promise.all(
                 Object.keys(turn.changedFiles).map(async (path) => {
                   try {
-                    const headContent = await gitShow(runProjectId, nextOid, path);
+                    const headContent = await gitShow(runWorkProjectId, nextOid, path);
                     const change = turn.changedFiles[path];
                     const remainsAdded = workingChanges?.some(stillAddedAt(path));
                     if (
@@ -3005,6 +3195,7 @@ ${sandboxedCustom}`;
       let reasoningBlockId: string | null = null;
       let stepContent = "";
       let stepBlocks: ChatMessage["reasoningBlocks"] = [];
+      let messageTools = new Set<string>();
       const appendSteeredTurn = (steeredText: string) => {
         if (!runIsCurrent()) return;
         while (
@@ -3032,6 +3223,7 @@ ${sandboxedCustom}`;
         activeAssistantId = nextAssistant.id;
         stepContent = "";
         stepBlocks = [];
+        messageTools = new Set();
         reasoningStartedAt = null;
         const next = [...messagesRef.current, steeredUser, nextAssistant];
         setMessages(next);
@@ -3041,6 +3233,7 @@ ${sandboxedCustom}`;
         }
       };
       type OutputToolCall = {
+        id: string;
         name: string;
         args: unknown;
         path?: string;
@@ -3049,7 +3242,7 @@ ${sandboxedCustom}`;
       };
       const outputToolCalls = new Map<string, OutputToolCall>();
       const workspaceOutputs = useAssistantOutputsStore.getState();
-      const assistantOutputs = runScope.features.outputs
+      const assistantOutputs = workScope.features.outputs
         ? workspaceOutputs
         : { openFile: () => {}, openPdf: () => {} };
       const argRecord = (args: unknown): Record<string, unknown> | null =>
@@ -3081,14 +3274,14 @@ ${sandboxedCustom}`;
           call.created = true;
           return;
         }
-        const cached = runScope.cachedContent(path);
+        const cached = workScope.cachedContent(path);
         if (cached !== undefined) {
           call.beforeContent = cached;
           return;
         }
-        if (!runProjectId) return;
+        if (!runWorkProjectId) return;
         try {
-          call.beforeContent = await readFileContent(runProjectId, path);
+          call.beforeContent = await readFileContent(runWorkProjectId, path);
         } catch {
           call.beforeContent = "";
           call.created = true;
@@ -3099,21 +3292,30 @@ ${sandboxedCustom}`;
         const isDirectory = call.name === "create_file" && (record.is_dir === true || args?.is_dir === true);
         if (isDirectory || !call.path) return;
         assistantOutputs.openFile(call.path, "write");
-        if (!runChatId || !trackedTurnId || call.beforeContent === undefined) return;
-        const cachedAfter = runScope.cachedContent(call.path);
-        const argumentContent = args?.content;
-        const afterContent =
-          cachedAfter ?? (typeof argumentContent === "string" ? argumentContent : "");
-        useAgentFileChangesStore
-          .getState()
-          .recordFileChange(
-            runChatId,
-            trackedTurnId,
-            call.path,
-            call.beforeContent,
-            afterContent,
-            call.created ? { created: true } : undefined,
-          );
+        if (call.beforeContent === undefined) return;
+        const chatId = runChatId;
+        const turnId = trackedTurnId;
+        const path = call.path;
+        const beforeContent = call.beforeContent;
+        const options = call.created ? { created: true } : undefined;
+        const recordAfter = (afterContent: string) => {
+          const diff = compactToolDiff(path, beforeContent, afterContent);
+          updateRunLast((m) => withToolDiff(m, call.id, diff));
+          if (!chatId || !turnId) return;
+          useAgentFileChangesStore
+            .getState()
+            .recordFileChange(chatId, turnId, path, beforeContent, afterContent, options);
+        };
+        const cachedAfter = workScope.cachedContent(path);
+        if (cachedAfter !== undefined) {
+          recordAfter(cachedAfter);
+          return;
+        }
+        if (!runWorkProjectId) return;
+        const read: Promise<void> = readFileContent(runWorkProjectId, path)
+          .then(recordAfter, () => undefined)
+          .finally(() => pendingFileRecords.delete(read));
+        pendingFileRecords.add(read);
       };
       const mirrorToolOutput = (
         call: OutputToolCall | undefined,
@@ -3152,7 +3354,7 @@ ${sandboxedCustom}`;
         messages: apiMessages,
         tools,
         signal: ac.signal,
-        projectId: runProjectId,
+        projectId: runWorkProjectId,
         threadId: turnThreadId ?? undefined,
         clientTurnId,
         onRequestId: (id) => {
@@ -3185,10 +3387,7 @@ ${sandboxedCustom}`;
         imageInstruction:
           "Here are rendered image(s) from the last tool call: compiled PDF pages, a figure preview, or an image you loaded. Check for overflow, cut-off text, empty regions, overlapping labels, cramped spacing, and legibility. Fix the source if needed, then compile or preview again and re-check.",
         handlers: {
-          onActivity: () => {
-            lastPartAtRef.current = Date.now();
-            runHandle.lastPartAt = Date.now();
-          },
+          ...toolWaitHandlers,
           onThinking: (label) => setRunThinking(label),
           onStep: (step) => {
             usageSteps = step + 1;
@@ -3240,7 +3439,7 @@ ${sandboxedCustom}`;
             );
           },
           onToolCall: async (call) => {
-            const outputCall: OutputToolCall = { name: call.name, args: call.args };
+            const outputCall: OutputToolCall = { id: call.id, name: call.name, args: call.args };
             outputToolCalls.set(call.id, outputCall);
             const baseline = captureFileBaseline(outputCall);
             openReadOutput(outputCall);
@@ -3248,23 +3447,34 @@ ${sandboxedCustom}`;
               IMAGE_TOOLS.has(call.name) || call.name === "insert_figure"
                 ? figureCodeOf(call.args)
                 : undefined;
-            const input = toolCallInput(call.args);
-            updateRunLast((m) => ({
-              ...m,
-              toolCalls: [
-                ...(m.toolCalls || []),
-                {
-                  id: call.id,
-                  name: call.name,
-                  status: "running" as const,
-                  ...(figureCode ? { code: figureCode } : {}),
-                  ...(input ? { input } : {}),
-                },
-              ],
-            }));
+            const identity = mcpAgentToolIdentity(call.name, runMcpServers);
+            const input = toolCallInput(call.args, identity ?? undefined);
+            const startedAt = Date.now();
+            const toolsBefore = messageTools.size;
+            messageTools.add(call.id);
+            updateRunLastText((m) => withTextMark(m, toolsBefore));
+            updateRunLast((m) =>
+              (m.toolCalls ?? []).some((tool) => tool.id === call.id && tool.status === "running")
+                ? m
+                : {
+                    ...m,
+                    toolCalls: [
+                      ...(m.toolCalls || []),
+                      {
+                        id: call.id,
+                        name: call.name,
+                        status: "running" as const,
+                        startedAt,
+                        ...(figureCode ? { code: figureCode } : {}),
+                        ...(input ? { input } : {}),
+                      },
+                    ],
+                  },
+            );
             await baseline;
           },
           onToolResult: ({ id, output }) => {
+            toolWaits.drop(id);
             const outStr = formatToolOutput(output).slice(0, 40_000);
             mirrorToolOutput(outputToolCalls.get(id), output);
             outputToolCalls.delete(id);
@@ -3272,7 +3482,14 @@ ${sandboxedCustom}`;
               const calls = [...(m.toolCalls || [])];
               for (let i = calls.length - 1; i >= 0; i--) {
                 if (calls[i].id === id && calls[i].status === "running") {
-                  calls[i] = { ...calls[i], status: "done", output: outStr };
+                  const meta = toolResultMeta(output);
+                  calls[i] = {
+                    ...calls[i],
+                    status: settledToolStatus(output),
+                    output: outStr,
+                    endedAt: Date.now(),
+                    ...(meta ? { meta } : {}),
+                  };
                   break;
                 }
               }
@@ -3371,7 +3588,18 @@ ${sandboxedCustom}`;
         }
       } else if (aborted) {
         if (runChatId) useAgentTurnsStore.getState().interruptTurn(runChatId);
-        updateRunLast((m) => ({ ...m, content: appendMarker(m.content ?? "", STOPPED_MARKER) }));
+        const stoppedAt = Date.now();
+        updateRunLast((m) => ({
+          ...m,
+          content: appendMarker(m.content ?? "", STOPPED_MARKER),
+          ...(m.toolCalls?.some((tool) => tool.status === "running")
+            ? {
+                toolCalls: m.toolCalls.map((tool) =>
+                  tool.status === "running" ? { ...tool, status: "done" as const, interrupted: true, endedAt: stoppedAt } : tool,
+                ),
+              }
+            : {}),
+        }));
       } else {
         const errMsg = formatError(e, activeProviderName);
         updateRunLast((m) => ({
@@ -3385,6 +3613,7 @@ ${sandboxedCustom}`;
     } finally {
       await queueCommitReconciliation();
       await commitTracking;
+      await Promise.all(pendingFileRecords);
       if (runChatId && trackedTurnId) {
         useAgentFileChangesStore.getState().finishTurn(runChatId, trackedTurnId);
       }
@@ -3404,7 +3633,7 @@ ${sandboxedCustom}`;
       for (const file of trackedTurn?.turnId === trackedTurnId ? trackedTurn?.committedFiles ?? [] : []) {
         if (file.commitId) committedByPath[file.path] = file.commitId;
       }
-      const turnChanges = await finishBuiltInTurn(runProjectId, builtInTurn, [...turnToolPaths], committedByPath);
+      const turnChanges = await finishBuiltInTurn(runWorkProjectId, builtInTurn, [...turnToolPaths], committedByPath);
       if (turnChanges) {
         const attach = (message: ChatMessage) =>
           message.id === activeAssistantId ? { ...message, turnChanges } : message;
@@ -3503,7 +3732,7 @@ ${sandboxedCustom}`;
         if (next) {
           sendingFollowUpIdRef.current = next.id;
           setSendingFollowUpId(next.id);
-          void send(next.text, next).finally(() => {
+          void runTurn(next.text, next).finally(() => {
             if (sendingFollowUpIdRef.current !== next.id) return;
             sendingFollowUpIdRef.current = null;
             setSendingFollowUpId(null);
@@ -3511,8 +3740,15 @@ ${sandboxedCustom}`;
         }
       }
     }
-  }, [streaming, scopeKey, chatScopeOptions, projectId, stateKey, projectName, currentHead, figureToolsAvailable, engineLoaded, documentEngine, projectKind, openAISettings, flushStreamPatches, updateLast, setMessages, setInput, activeChatId, trackRunRequestId, markRunSteerable, persistDebounced, dropPendingPersist, refreshChatCost]);
+  }, [streaming, scopeKey, chatScopeOptions, projectId, stateKey, planKey, newChatDraftId, projectName, currentHead, figureToolsAvailable, engineLoaded, documentEngine, projectKind, openAISettings, flushStreamPatches, updateLast, setMessages, setInput, activeChatId, trackRunRequestId, markRunSteerable, persistDebounced, dropPendingPersist, refreshChatCost]);
 
+  const send = useCallback(
+    (...turn: Parameters<typeof runTurn>) => {
+      const release = scopeRef.current.work?.hold();
+      return runTurn(...turn).finally(release);
+    },
+    [runTurn],
+  );
   sendRef.current = (text: string) => send(text);
 
   const stop = useCallback(() => {
@@ -3527,6 +3763,8 @@ ${sandboxedCustom}`;
       setCaret: (position: number) => composerRef.current?.setCaret(position),
       insertText: (value: string) => composerRef.current?.insertText(value),
       openFilePicker: () => composerRef.current?.openFilePicker(),
+      isEmpty: () => composerRef.current?.isEmpty() ?? true,
+      shellElement: () => composerRef.current?.shellElement() ?? null,
     }),
     [],
   );
@@ -3773,104 +4011,52 @@ ${sandboxedCustom}`;
   }, []);
 
   const lastAssistantIndex = lastIndexWithRole(messages, "assistant");
-  const renderedMessages: RenderedMessage[] = messages.map((msg, index) => ({
-    key: msg.id ?? objectKey(msg, activeChatId ?? "chat"),
-    index,
-    live: streaming && index === messages.length - 1,
-    isLatestAssistant: index === lastAssistantIndex,
-    msg,
-    actions: messageActionState(messages, index, {
-      enabled: actionsEnabled,
-      excludeContent: PLAN_APPROVED_MESSAGE,
-    }),
-  }));
+  const todosAt = agentTodos.length > 0 ? todoOwnerIndex(messages) : -1;
+  const renderedMessages = useMemo(
+    () =>
+      messages.map((msg, index): RenderedMessage => {
+        const live = streaming && index === messages.length - 1;
+        return {
+          key: msg.id ?? objectKey(msg, activeChatId ?? "chat"),
+          index,
+          live,
+          isLatestAssistant: index === lastAssistantIndex,
+          msg,
+          actions: messageActionState(messages, index, {
+            enabled: actionsEnabled,
+            excludeContent: PLAN_APPROVED_MESSAGE,
+          }),
+          ...(msg.role === "assistant" ? { turn: turnTiming(messages, index, live) } : {}),
+          ...(index === todosAt ? { todos: agentTodos } : {}),
+          ...(live
+            ? {
+                activity: thinkingText,
+                approvalWaiting: pendingApprovals.length > 0,
+                approvalWaitingId: pendingApprovals[0]?.callId,
+              }
+            : {}),
+        };
+      }),
+    [
+      actionsEnabled,
+      activeChatId,
+      agentTodos,
+      lastAssistantIndex,
+      messages,
+      pendingApprovals,
+      streaming,
+      thinkingText,
+      todosAt,
+    ],
+  );
   const userPromptCount = messages.reduce(
     (count, message) => count + (message.role === "user" ? 1 : 0),
     0,
   );
-  const showMinimap = workspaceHidden && userPromptCount >= 2;
-  const { pillVisible: agentStatusPillVisible, runSummaryVisible: agentRunSummaryVisible } = agentStatusVisibility(
-    agentTodos,
-    agentFileChangeTurn,
-    streaming,
-    planApprovalStatus,
-  );
+  const showMinimap = userPromptCount >= 2;
+  const statusVisible = statusLineVisible(agentTodos, agentFileChangeTurn, streaming, planApprovalStatus);
   const firstUnavailableTurnId =
     messages.find((message) => message.role === "assistant" && message.turnChanges?.unavailable)?.id ?? null;
-
-  const [statusCardPinned, setStatusCardPinned] = useState(false);
-  const [statusOverlayBox, setStatusOverlayBox] = useState(NO_STATUS_OVERLAY_BOX);
-  const statusOverlayRef = useCallback((overlay: HTMLDivElement | null) => {
-    if (!overlay) return;
-    const measure = () => {
-      const next = {
-        overlay: overlay.offsetHeight,
-        scroller: scrollRef.current?.clientHeight ?? 0,
-      };
-      setStatusOverlayBox((previous) =>
-        previous.overlay === next.overlay && previous.scroller === next.scroller
-          ? previous
-          : next,
-      );
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") {
-      return () => setStatusOverlayBox(NO_STATUS_OVERLAY_BOX);
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(overlay);
-    if (scrollRef.current) observer.observe(scrollRef.current);
-    return () => {
-      observer.disconnect();
-      setStatusOverlayBox(NO_STATUS_OVERLAY_BOX);
-    };
-  }, []);
-  const statusCardRoom = statusCardRoomFor(agentStatusPillVisible, statusCardPinned, statusOverlayBox.overlay);
-  useLayoutEffect(() => {
-    if (statusCardRoom === 0 || !nearBottomRef.current) return;
-    const scroller = scrollRef.current;
-    scroller?.scrollTo({ top: scroller.scrollHeight });
-  }, [statusCardRoom]);
-
-  const lastUserIndex = lastIndexWithRole(messages, "user");
-  const lastTurnWasPlanExecution =
-    lastUserIndex >= 0 && messages[lastUserIndex].content === PLAN_APPROVED_MESSAGE;
-
-  const restoreCheckpoint = useCallback(
-    async (message: ChatMessage, isLatest: boolean) => {
-      if (!projectId || !message.id || !message.checkpointOid || restoringCheckpoint) return;
-      if (
-        !isLatest &&
-        !(await confirmAction({ message: i18n.t(($) => $.ai.conversation.restoreConfirm) }))
-      ) {
-        return;
-      }
-      setRestoringCheckpoint(message.id);
-      try {
-        await useFilesStore
-          .getState()
-          .restoreFromGit(projectId, message.checkpointOid);
-        if (scopeRef.current.currentProjectId() !== projectId) return;
-        setMessages((current) => {
-          const restored = current.map((item) =>
-            item.id === message.id ? { ...item, checkpointRestored: true } : item,
-          );
-          if (activeChatId) useChatsStore.getState().saveMessages(activeChatId, restored, chatScopeOptions());
-          return restored;
-        });
-        useAgentTodoStore.getState().clear(scopeKey);
-        const approval = usePlanApprovalStore.getState();
-        if (activeChatId && approval.status(activeChatId) === "awaiting") {
-          approval.setStatus(activeChatId, "planning");
-        }
-      } catch (error) {
-        toast.error(i18n.t(($) => $.ai.toasts.restoreFailed, { error: describeError(error) }));
-      } finally {
-        setRestoringCheckpoint(null);
-      }
-    },
-    [activeChatId, chatScopeOptions, projectId, restoringCheckpoint, scopeKey, setMessages],
-  );
 
   const acceptsHandoff = scope.features.handoff;
   useEffect(() => {
@@ -3886,7 +4072,6 @@ ${sandboxedCustom}`;
     if (!acceptsHandoff || !handoffPending || streaming || !providerConfigReady) return;
     if (handoffTarget === "acp") return;
     if (!providerReady && projectId) {
-      // With no provider here, a connected CLI agent takes it instead.
       if (!handoffCatalogChecked) return;
       if (cliAssistantUsable) {
         useAgentHandoffStore.getState().redirectToCli();
@@ -3894,6 +4079,13 @@ ${sandboxedCustom}`;
       }
     }
     if (handoffAutoSend && providerReady && !engineLoaded) return;
+    if (handoffChatId && handoffChatId !== activeChatId) {
+      const chat = useChatsStore.getState().byId(handoffChatId, scopeKey);
+      if (chat) {
+        void openChat(chat).finally(() => useAgentHandoffStore.setState({ pendingChatId: null }));
+        return;
+      }
+    }
     const h = useAgentHandoffStore.getState().consume();
     if (!h) return;
     if (h.images.length) pendingImagesRef.current.push(...h.images);
@@ -3902,7 +4094,9 @@ ${sandboxedCustom}`;
       return;
     }
     if (h.context.length) useComposerDrafts.getState().addContext(composerIdRef.current, h.context);
-    setInput(appendHandoffPrompt(inputRef.current, h.prompt));
+    const next = appendHandoffPrompt(inputRef.current, h.prompt);
+    setInput(next);
+    focusComposerAt(next.length);
   }, [
     acceptsHandoff,
     handoffPending,
@@ -3917,6 +4111,11 @@ ${sandboxedCustom}`;
     engineLoaded,
     send,
     setInput,
+    activeChatId,
+    handoffChatId,
+    openChat,
+    scopeKey,
+    focusComposerAt,
   ]);
 
   const prevProjectIdRef = useRef<string | null | undefined>(undefined);
@@ -3945,7 +4144,7 @@ ${sandboxedCustom}`;
     setStreaming(false);
     setApprovalModeLocked(false);
     setThinkingText(null);
-    setPendingApproval(null);
+    setPendingApprovals(NO_APPROVALS);
     sendingFollowUpIdRef.current = null;
     setSendingFollowUpId(null);
     pendingImagesRef.current = [];
@@ -3976,8 +4175,9 @@ ${sandboxedCustom}`;
       if (!run.chatId || run.chatId !== activeId) return;
       abortRef.current = run.controller;
       setStreaming(true);
-      setPendingApproval(run.pendingApproval);
+      setPendingApprovals((current) => adoptedApprovals(current, run.pendingApproval));
       if (runOwnerRef.current) return;
+      setThinkingText((label) => label ?? i18n.t(($) => $.ai.chat.timeline.thinking));
       const current = useChatsStore.getState().liveOrSaved(run.chatId, scopeKey);
       if (current) setMessages(current);
     };
@@ -3985,7 +4185,7 @@ ${sandboxedCustom}`;
       setStreaming(false);
       setApprovalModeLocked(false);
       setThinkingText(null);
-      setPendingApproval(null);
+      setPendingApprovals(NO_APPROVALS);
       const shown = shownChats(useChatsStore.getState(), scopeKey);
       if (shown.projectId !== projectId || !shown.activeId) return;
       const chat = useChatsStore.getState().byId(shown.activeId, scopeKey);
@@ -4018,43 +4218,62 @@ ${sandboxedCustom}`;
   }, [projectId, publishMessages, scopeKey, setMessages]);
 
   const chatUsage = activeChat?.usage;
-  const hasUsage = usageRecorded(runUsage, chatUsage);
   const activeContextWindow = activeStoredModel?.metadata?.contextWindow;
-  const usageContext = (() => {
+  const usageSnapshot = useMemo(() => {
     const context = runUsage?.context ?? chatUsage?.context ?? null;
-    if (!context) return null;
-    return activeContextWindow ? { used: context.used, size: activeContextWindow } : context;
-  })();
-  const usageSnapshot = builtinUsageSnapshot({
-    chatUsage,
-    runUsage,
-    context: usageContext,
-    droppedTurns,
-  });
-  const loadUsageExtras = builtinUsageExtras({
-    projectId,
-    providerId: provider,
-    threadId: activeThreadId ?? activeChat?.threadId ?? null,
-    chatCreatedAt: activeChat?.createdAt ?? null,
-  });
-  const usageTooltip = usageTooltipText(usageSummaryText(runUsage, chatUsage), contextFraction(usageSnapshot));
-  const effortChoices = effortChoicesFor(
-    provider,
-    model,
-    effortMetadata(activeStoredModel, provider, model, ollamaThinking, customProviders),
+    return builtinUsageSnapshot({
+      chatUsage,
+      runUsage,
+      context: context && activeContextWindow ? { used: context.used, size: activeContextWindow } : context,
+      droppedTurns,
+    });
+  }, [activeContextWindow, chatUsage, droppedTurns, runUsage]);
+  const usageThreadId = activeThreadId ?? activeChat?.threadId ?? null;
+  const usageChatCreatedAt = activeChat?.createdAt ?? null;
+  const conversationUsage = useMemo<ConversationUsage>(
+    () => ({
+      snapshot: usageSnapshot,
+      loadExtras: builtinUsageExtras({
+        projectId,
+        providerId: provider,
+        threadId: usageThreadId,
+        chatCreatedAt: usageChatCreatedAt,
+      }),
+    }),
+    [projectId, provider, usageChatCreatedAt, usageSnapshot, usageThreadId],
+  );
+  const pickerUsage = useMemo(
+    () => ({ snapshot: usageSnapshot, line: usageTooltipLine(usageSnapshot) }),
+    [usageSnapshot],
+  );
+  const effortChoices = useMemo(
+    () =>
+      effortChoicesFor(
+        provider,
+        model,
+        effortMetadata(activeStoredModel, provider, model, ollamaThinking, customProviders),
+      ),
+    [activeStoredModel, customProviders, model, ollamaThinking, provider],
   );
   const chatSettings = activeChat ?? newChatSettings;
   const selectedEffort = chatSettings.effort;
   const selectedWeb = chatSettings.web;
-  const changeEffort = (next: EffortLevel | undefined) => {
-    if (activeChat) useChatsStore.getState().setChatSettings(activeChat.id, { effort: next ?? null }, scopeKey);
-    else setNewChatSettings((current) => ({ ...current, effort: next }));
-  };
-  const changeWeb = (on: boolean) => {
-    const next = on ? WEB_ON : undefined;
-    if (activeChat) useChatsStore.getState().setChatSettings(activeChat.id, { web: next ?? null }, scopeKey);
-    else setNewChatSettings((current) => ({ ...current, web: next }));
-  };
+  const settingsChatId = activeChat?.id ?? null;
+  const changeEffort = useCallback(
+    (next: EffortLevel | undefined) => {
+      if (settingsChatId) useChatsStore.getState().setChatSettings(settingsChatId, { effort: next ?? null }, scopeKey);
+      else setNewChatSettings((current) => ({ ...current, effort: next }));
+    },
+    [scopeKey, settingsChatId],
+  );
+  const changeWeb = useCallback(
+    (on: boolean) => {
+      const next = on ? WEB_ON : undefined;
+      if (settingsChatId) useChatsStore.getState().setChatSettings(settingsChatId, { web: next ?? null }, scopeKey);
+      else setNewChatSettings((current) => ({ ...current, web: next }));
+    },
+    [scopeKey, settingsChatId],
+  );
   const webOn = isWebOn(selectedWeb);
   const [webSearchReady, setWebSearchReady] = useState(true);
   useEffect(() => {
@@ -4083,6 +4302,59 @@ ${sandboxedCustom}`;
     nativePdf: activeStoredModel?.metadata?.inputModalities?.includes("pdf") === true,
   });
 
+  const assistantName = t(($) => $.ai.runtime.builtIn);
+  const renderTurnExtras = scope.renderTurnExtras;
+  const workProjectId = scope.work?.projectId ?? projectId;
+  const ownTree = workProjectId !== projectId;
+  const markRestored = useCallback(
+    (messageId: string) => {
+      if (scopeRef.current.currentProjectId() !== projectId) return;
+      setMessages((current) =>
+        current.map((message) => (message.id === messageId ? { ...message, checkpointRestored: true } : message)),
+      );
+      useAgentTodoStore.getState().clear(scopeKey);
+      if (!activeChatId) return;
+      useChatsStore.getState().saveMessages(activeChatId, messagesRef.current, chatScopeOptions());
+      const approval = usePlanApprovalStore.getState();
+      if (approval.status(activeChatId) === "awaiting") approval.setStatus(activeChatId, "planning");
+    },
+    [activeChatId, chatScopeOptions, projectId, scopeKey, setMessages],
+  );
+  const renderExtras = useCallback(
+    ({ live, msg, isLatestAssistant }: RenderedMessage) => {
+      if (msg.role !== "assistant" || live) return null;
+      return (
+        <>
+          {msg.planNote && <PlanNote note={msg.planNote} />}
+          {msg.turnChanges && workProjectId && (
+            <LazyTurnChangesCard
+              projectId={workProjectId}
+              changes={msg.turnChanges}
+              showUnavailable={msg.id === firstUnavailableTurnId}
+              className="mx-1 mt-1.5"
+              conversation={activeChatId ? { kind: "chat", chatId: activeChatId } : null}
+            />
+          )}
+          {msg.checkpointOid && projectId && !ownTree && editedFiles(msg) && (
+            <RestoreCheckpoint projectId={projectId} message={msg} latest={isLatestAssistant} onRestored={markRestored} />
+          )}
+          {renderTurnExtras?.(msg)}
+        </>
+      );
+    },
+    [activeChatId, firstUnavailableTurnId, markRestored, ownTree, projectId, renderTurnExtras, workProjectId],
+  );
+  const projectRoot = useFilesStore((state) => linkedProjectRoot(state.projects, projectId));
+  const openArtifact = chatActions.openArtifact;
+  const timelinePaths = useMemo(
+    () => ({
+      tree: projectTree,
+      projectRoot,
+      openFile: openArtifact,
+      revealFolder: FILE_PATH_ACTIONS.revealInFileManager,
+    }),
+    [openArtifact, projectRoot, projectTree],
+  );
   const messageListNode = (
     <ErrorBoundary
       resetKey={activeChatId}
@@ -4092,270 +4364,182 @@ ${sandboxedCustom}`;
         </div>
       }
     >
-      <div className="flex flex-col gap-3">
-        <MessageList
-          messages={renderedMessages}
-          live={liveMessage}
-          actions={chatActions}
-          onMessageAction={onMessageAction}
-          chatId={activeChatId}
-          scrollRef={scrollRef}
-          nearBottomRef={nearBottomRef}
-          renderExtras={({ live, isLatestAssistant, msg }) => (
-            <>
-              {msg.role === "assistant" && msg.planNote && !live && (
-                <PlanNote note={msg.planNote} />
-              )}
-              {msg.role === "assistant" &&
-                isLatestAssistant &&
-                !live &&
-                agentRunSummaryVisible && (
-                  <div className="mt-1.5 px-1">
-                    <AgentRunSummary
-                      todos={agentTodos}
-                      turn={null}
-                      plan={lastTurnWasPlanExecution}
-                    />
-                  </div>
-                )}
-              {msg.role === "assistant" && msg.turnChanges && !live && projectId && (
-                <LazyTurnChangesCard
-                  projectId={projectId}
-                  changes={msg.turnChanges}
-                  showUnavailable={msg.id === firstUnavailableTurnId}
-                  className="mx-1 mt-1.5"
-                />
-              )}
-              {msg.role === "assistant" &&
-                msg.checkpointOid &&
-                msg.toolCalls?.some(
-                  (tool) =>
-                    CODE_EDIT_TOOLS.has(tool.name) &&
-                    tool.approval !== "rejected" &&
-                    tool.status === "done",
-                ) &&
-                !live && (
-                  <div data-tour="ai-restore" className="mt-1.5 flex items-center justify-end px-1">
-                    {msg.checkpointRestored ? (
-                      <span className="text-[0.625rem] text-muted-foreground">
-                        {t(($) => $.ai.conversation.checkpointRestored)}
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        data-testid="ai-restore-checkpoint"
-                        disabled={restoringCheckpoint !== null}
-                        onClick={() => void restoreCheckpoint(msg, isLatestAssistant)}
-                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
-                      >
-                        <RotateCcw className="size-3" />
-                        {restoringCheckpoint === msg.id
-                          ? t(($) => $.ai.conversation.restoring)
-                          : t(($) => $.ai.conversation.restoreCheckpoint)}
-                      </button>
-                    )}
-                  </div>
-                )}
-            </>
-          )}
-        />
-        {streaming &&
-          !messages.at(-1)?.reasoningBlocks?.some(
-            (b) => b.ms === undefined,
-          ) && (
-            <div className="max-w-[85%] text-xs">
-              <div className="flex w-full items-center gap-2 py-1 text-sm text-muted-foreground">
-                <Brain className="ai-shimmer-icon size-3.5 shrink-0" />
-                <Shimmer text={thinkingText || t(($) => $.ai.chat.reasoning.thinking)} />
+      <Suspense fallback={null}>
+        <div className="flex flex-col gap-3">
+          <LazyMessageList
+            messages={renderedMessages}
+            live={liveMessage}
+            actions={chatActions}
+            onMessageAction={onMessageAction}
+            chatId={activeChatId}
+            scrollRef={scrollRef}
+            follow={follow}
+            assistantName={assistantName}
+            paths={timelinePaths}
+            renderExtras={renderExtras}
+          />
+          {!streaming &&
+            messages.at(-1)?.role === "user" && (
+              <div className="max-w-[85%] rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                {t(($) => $.ai.conversation.noResponse)}
               </div>
-            </div>
-          )}
-        {!streaming &&
-          messages.at(-1)?.role === "user" && (
-            <div className="max-w-[85%] rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-              {t(($) => $.ai.conversation.noResponse)}
-            </div>
-          )}
-      </div>
+            )}
+        </div>
+      </Suspense>
     </ErrorBoundary>
   );
-  const renderSubagents = () => {
-    if (!activeChatId) return null;
-    return (
-      <SubagentActivity
-        chatId={activeChatId}
-        projectId={projectId}
-        streaming={streaming}
-        activeRunId={() => activeRunRequestIdRef.current}
-        onError={(message) => toast.error(message)}
-        onOpenSession={(sessionId, runtime) => openSession({ threadId: sessionId, runtime })}
-      />
-    );
-  };
-  const subagentNode = renderSubagents();
-  const transcriptNode = (
-    <SessionTranscriptDialog
-      threadId={transcriptThreadId}
-      onClose={() => setTranscriptThreadId(null)}
-    />
+  const subagentNode = subagentSlot(activeChatId, hasSubagentRecords, {
+    projectId,
+    streaming,
+    activeRunId: () => activeRunRequestIdRef.current,
+    onOpenSession: (sessionId, runtime) => openSession({ threadId: sessionId, runtime }),
+  });
+  const transcriptNode = transcriptSlot(transcriptMounted, transcriptThreadId, () => setTranscriptThreadId(null));
+
+  const steerFollowUp = useCallback(
+    (item: QueuedFollowUp) => {
+      const runId = activeRunRequestIdRef.current;
+      const chatId = activeChatId;
+      if (!runId || !chatId) return;
+      if (steeringFollowUpIdsRef.current.has(item.id) || sendingFollowUpIdRef.current === item.id) return;
+      steeringFollowUpIdsRef.current.add(item.id);
+      setSteeringFollowUpIds(new Set(steeringFollowUpIdsRef.current));
+      const { provider: runProvider, model: runModel, providerModelsMap: runModels } = pickedModelRef.current;
+      const metadata = runModels[runProvider]?.find((stored) => stored.id === runModel)?.metadata;
+      Promise.all([
+        mentionAttachments(workProjectId, item.text, scopeRef.current.currentTree()),
+        import("@/lib/chat-attachments"),
+      ])
+        .then(async ([mentioned, chatAttachments]) => {
+          const vision = modelSupportsVision(runProvider, runModel, metadata?.inputModalities);
+          const message = toAgentMessages([
+            await chatAttachments.userModelMessage(
+              steeredSkillText(item.text, skillsRef.current),
+              item.attachments,
+              mentioned,
+              {
+                readText: attachmentText,
+                textBudget: chatAttachments.attachmentTextBudget(metadata?.contextWindow),
+                pageImages: vision && metadata?.inputModalities?.includes("pdf") !== true,
+              },
+            ),
+          ])[0];
+          if (!message) return;
+          return steerQueuedFollowUp(runId, message, chatId, item.id);
+        })
+        .catch((error: unknown) => {
+          if (steerRunAlreadyEnded(error)) return;
+          toast.error(i18n.t(($) => $.ai.toasts.steerFailed));
+        })
+        .finally(() => {
+          steeringFollowUpIdsRef.current.delete(item.id);
+          setSteeringFollowUpIds(new Set(steeringFollowUpIdsRef.current));
+        });
+    },
+    [activeChatId, workProjectId],
   );
-  const renderFollowUps = () => {
-    if (queuedFollowUps.length === 0) return null;
-    return (
-      <div className="mb-2 flex flex-col gap-1.5">
-        {queuedFollowUps.map((item) => {
-          const summary =
-            item.text ||
-            [
-              ...(item.context ?? []).map((entry) => entry.label),
-              ...item.attachments.map((attachment) => attachment.name),
-            ].join(", ");
-          const awaitingSafePoint = steeringFollowUpIds.has(item.id);
-          const beingSent = sendingFollowUpId === item.id;
-          let chipText: string;
-          if (item.status === "steered")
-            chipText = t(($) => $.ai.followUps.steered, { summary });
-          else if (beingSent) chipText = t(($) => $.ai.followUps.sending, { summary });
-          else if (awaitingSafePoint)
-            chipText = t(($) => $.ai.followUps.waiting, { summary });
-          else chipText = t(($) => $.ai.followUps.queued, { summary });
-          return (
-          <div
-            key={item.id}
-            data-testid="agent-follow-up-chip"
-            className="flex items-center gap-2 rounded-md border border-border/70 bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground"
-          >
-            <span className="min-w-0 flex-1 truncate">{chipText}</span>
-            {item.status === "pending" && streaming && !item.context?.length && (
-              <button
-                type="button"
-                data-testid="agent-follow-up-steer"
-                disabled={awaitingSafePoint || beingSent || !steerableRunId}
-                title={steerableRunId ? undefined : t(($) => $.ai.followUps.startingRun)}
-                className="shrink-0 rounded-md px-2 py-0.5 font-medium text-primary transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
-                onClick={() => {
-                  const runId = activeRunRequestIdRef.current;
-                  const chatId = activeChatId;
-                  if (!runId || !chatId) return;
-                  if (
-                    steeringFollowUpIdsRef.current.has(item.id) ||
-                    sendingFollowUpIdRef.current === item.id
-                  ) return;
-                  steeringFollowUpIdsRef.current.add(item.id);
-                  setSteeringFollowUpIds(new Set(steeringFollowUpIdsRef.current));
-                  Promise.all([
-                    mentionAttachments(
-                      projectId,
-                      item.text,
-                      scopeRef.current.currentTree(),
-                    ),
-                    import("@/lib/chat-attachments"),
-                  ])
-                    .then(async ([mentioned, chatAttachments]) => {
-                      const metadata = activeStoredModel?.metadata;
-                      const vision = modelSupportsVision(
-                        provider,
-                        model,
-                        metadata?.inputModalities,
-                      );
-                      const message = toAgentMessages([
-                        await chatAttachments.userModelMessage(
-                          steeredSkillText(item.text, skillsRef.current),
-                          item.attachments,
-                          mentioned,
-                          {
-                            readText: attachmentText,
-                            textBudget: chatAttachments.attachmentTextBudget(
-                              metadata?.contextWindow,
-                            ),
-                            pageImages:
-                              vision && metadata?.inputModalities?.includes("pdf") !== true,
-                          },
-                        ),
-                      ])[0];
-                      if (!message) return;
-                      return steerQueuedFollowUp(runId, message, chatId, item.id);
-                    })
-                    .catch((error: unknown) => {
-                      if (steerRunAlreadyEnded(error)) return;
-                      toast.error(i18n.t(($) => $.ai.toasts.steerFailed));
-                    })
-                    .finally(() => {
-                      steeringFollowUpIdsRef.current.delete(item.id);
-                      setSteeringFollowUpIds(
-                        new Set(steeringFollowUpIdsRef.current),
-                      );
-                    });
-                }}
-              >
-                {t(($) => $.ai.followUps.steerNow)}
-              </button>
-            )}
-            {item.status === "pending" && (
-              <button
-                type="button"
-                data-testid="agent-follow-up-discard"
-                aria-label={t(($) => $.ai.followUps.discard)}
-                title={t(($) => $.ai.followUps.discard)}
-                disabled={awaitingSafePoint || beingSent}
-                className="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
-                onClick={() => {
-                  if (
-                    steeringFollowUpIdsRef.current.has(item.id) ||
-                    sendingFollowUpIdRef.current === item.id
-                  ) return;
-                  const chatId = activeChatId;
-                  if (chatId) {
-                    useAgentTurnsStore.getState().removeFollowUp(chatId, item.id);
-                  }
-                }}
-              >
-                <Trash2 className="size-3" />
-              </button>
-            )}
-          </div>
-          );
-        })}
-      </div>
-    );
-  };
-  const followUpsNode = renderFollowUps();
-  const renderToolConfirm = () => {
-    if (!pendingApproval) return null;
-    return (
-      <ToolConfirm
-        req={pendingApproval.req}
-        onApprove={() => pendingApproval.resolve(true)}
-        onReject={() => pendingApproval.resolve(false)}
-        onApproveProject={
-          pendingApproval.mode === "custom" && projectId
-            ? () => {
-                void approvalsSet(projectId, pendingApproval.req.tool, "allow")
-                  .then(() => {
-                    projectApprovalsRef.current = {
-                      ...projectApprovalsRef.current,
-                      [pendingApproval.req.tool]: "allow",
-                    };
-                    pendingApproval.resolve(true);
-                  })
-                  .catch(() => {
-                    toast.error(i18n.t(($) => $.ai.toasts.approvalRuleSaveFailed));
-                  });
+  const discardFollowUp = useCallback(
+    (item: QueuedFollowUp) => {
+      if (steeringFollowUpIdsRef.current.has(item.id) || sendingFollowUpIdRef.current === item.id) return;
+      if (activeChatId) useAgentTurnsStore.getState().removeFollowUp(activeChatId, item.id);
+    },
+    [activeChatId],
+  );
+  const steerComposer = useCallback(() => {
+    const chatId = activeChatId;
+    if (!chatId || editTargetRef.current) {
+      submitComposer();
+      return;
+    }
+    const queued = () => useAgentTurnsStore.getState().queuedByChat[chatId] ?? [];
+    const before = new Set(queued().map((item) => item.id));
+    submitComposer();
+    const added = queued().find((item) => !before.has(item.id));
+    if (added && !added.context?.length) steerFollowUp(added);
+  }, [activeChatId, steerFollowUp, submitComposer]);
+  const queueViews = useMemo(
+    () =>
+      followUpViews({
+        items: queuedFollowUps,
+        steering: steeringFollowUpIds,
+        sendingId: sendingFollowUpId,
+        streaming,
+        steerable: Boolean(steerableRunId),
+        onSteer: steerFollowUp,
+        onDiscard: discardFollowUp,
+      }),
+    [discardFollowUp, queuedFollowUps, sendingFollowUpId, steerFollowUp, steerableRunId, steeringFollowUpIds, streaming],
+  );
+  const queueNode = <LazyQueuedPrompts items={queueViews} />;
+
+  const delegatedApprovals = useDelegatedApprovals({
+    projectId,
+    parentSessionId: agentThreadId,
+    subagents: delegatedSubagents,
+  });
+  const builtInApprovals = useMemo(
+    () =>
+      pendingApprovals.map(({ req, mode, resolve }) => {
+        const handlers: BuiltInApprovalHandlers = {
+          onApprove: () => resolve(true, "approved"),
+          onDecline: () => resolve(false, "declined"),
+          onCancel: () => {
+            resolve(false, "dismissed");
+            stop();
+          },
+          ...(allowsSessionApproval(req.tool)
+            ? {
+                onApproveSession: () => {
+                  allowForSession(activeChatId ?? scopeKey, projectId, mode, approvalSessionKey(req));
+                  resolve(true, "approved");
+                },
               }
-            : undefined
-        }
-      />
-    );
-  };
-  const toolConfirmNode = renderToolConfirm();
-  const delegatedNode = (
-    <DelegatedPermissions
-      projectId={projectId}
-      parentSessionId={agentThreadId}
-      subagents={delegatedSubagents}
-      onError={(message) => toast.error(describeError(message))}
-    />
+            : {}),
+          ...(mode === "custom" && projectId && allowsProjectRule(req.tool)
+            ? {
+                onApproveProject: () =>
+                  approvalsSet(projectId, req.tool, "allow").then(
+                    () => {
+                      projectApprovalsRef.current = { ...projectApprovalsRef.current, [req.tool]: "allow" };
+                      resolve(true, "approvedProject");
+                    },
+                    () => {
+                      throw new Error(i18n.t(($) => $.ai.toasts.approvalRuleSaveFailed));
+                    },
+                  ),
+              }
+            : {}),
+        };
+        return toolApprovalView(req, handlers, { ownTree });
+      }),
+    [activeChatId, ownTree, pendingApprovals, projectId, scopeKey, stop],
   );
+  useOpenChangedFile(ownTree ? null : pendingApprovals[0]?.req);
+  const approvalViews = useMemo(
+    () => (builtInApprovals.length > 0 ? [...builtInApprovals, ...delegatedApprovals] : delegatedApprovals),
+    [builtInApprovals, delegatedApprovals],
+  );
+  const focusComposer = useCallback(() => composerRef.current?.focus(), []);
+  const approvalNotice = useApprovalStrip(approvalViews, focusComposer);
+  const approvalPending = approvalBlocks(approvalNotice);
+
+  const announcedRunRef = useRef(false);
+  useEffect(() => {
+    if (streaming) {
+      announcedRunRef.current = true;
+      return;
+    }
+    if (!announcedRunRef.current) return;
+    announcedRunRef.current = false;
+    const last = messagesRef.current.at(-1);
+    const stopped = last?.role === "assistant" && last.content.trimEnd().endsWith(STOPPED_MARKER);
+    announce(
+      stopped
+        ? t(($) => $.ai.chat.timeline.stopped, { agent: assistantName })
+        : t(($) => $.ai.chat.timeline.finished, { agent: assistantName }),
+    );
+  }, [assistantName, streaming, t]);
+
   const renderGoalChip = () => {
     if (!goal) return null;
     return (
@@ -4369,15 +4553,15 @@ ${sandboxedCustom}`;
           <Target className="size-3.5 shrink-0" />
           <span className="truncate">{goal}</span>
         </button>
-        <button
-          type="button"
-          aria-label={t(($) => $.ai.goal.clear)}
-          title={t(($) => $.ai.goal.clear)}
-          onClick={() => clearGoal(stateKey)}
-          className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        <TooltipIconButton
+          label={t(($) => $.ai.goal.clear)}
+          side="top"
+          tone="muted"
+          onClick={() => clearGoal(planKey)}
+          className="size-6 shrink-0 rounded-full"
         >
           <X className="size-3.5" />
-        </button>
+        </TooltipIconButton>
       </div>
     );
   };
@@ -4422,25 +4606,6 @@ ${sandboxedCustom}`;
     );
   };
   const goalEditorNode = renderGoalEditor();
-  const renderEditBanner = () => {
-    if (!editTarget) return null;
-    return (
-      <output
-        data-testid="ai-edit-banner"
-        className="mb-2 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-xs text-foreground"
-      >
-        <span className="min-w-0 flex-1">
-          {editTarget.mode === "inPlace"
-            ? t(($) => $.ai.messageActions.editingLatest)
-            : t(($) => $.ai.messageActions.editingEarlier)}
-        </span>
-        <Button type="button" variant="ghost" size="xs" onClick={cancelEdit}>
-          {t(($) => $.ai.messageActions.cancelEdit)}
-        </Button>
-      </output>
-    );
-  };
-  const editBannerNode = renderEditBanner();
   const renderTooLarge = () => {
     if (!activeChatId || saveProblems[activeChatId] !== "tooLarge") return null;
     return (
@@ -4458,144 +4623,149 @@ ${sandboxedCustom}`;
     );
   };
   const tooLargeNode = renderTooLarge();
-  const pickerGroups = pickerModelGroups(modelGroups, scope.composer?.modelGroups);
-  const pickModel = (nextProvider: string, nextModel: string) => {
-    if (scope.composer?.onPickModelGroup?.(nextProvider, nextModel)) return;
-    selectModel(nextProvider, nextModel);
-  };
-  const renderPersonaPicker = () => (
-    <span
-      data-tour="ai-persona"
-      className="ai-composer-persona inline-flex shrink-0"
-    >
-      <Tooltip
-        side="top"
-        label={
-          activePersona
-            ? t(($) => $.ai.composer.personaActiveTooltip, {
-                name: activePersona.name,
-              })
-            : t(($) => $.ai.composer.personaChoose)
-        }
-      >
-        <Popover
-          align="left"
-          ariaLabel={
-            activePersona
-              ? t(($) => $.ai.composer.personaActiveAriaLabel, {
-                  name: activePersona.name,
-                })
-              : t(($) => $.ai.composer.personaChoose)
-          }
-          triggerClassName="ai-composer-persona-trigger h-7 max-w-40 shrink-0 gap-1.5 px-2 text-xs font-medium"
-          className="max-h-64 w-64 overflow-y-auto p-1.5"
-          trigger={
-            <>
-              {activePersona ? (
-                <span
-                  data-testid="ai-active-persona-indicator"
-                  className="size-2.5 shrink-0 rounded-full border border-background"
-                  style={{
-                    background: personaGradient(activePersona.color),
-                  }}
-                />
-              ) : (
-                <span
-                  data-testid="ai-inactive-persona-indicator"
-                  className="size-2.5 shrink-0 rounded-full border border-muted-foreground/50"
-                />
-              )}
-              <span className="ai-composer-persona-value truncate">
-                {activePersona ? activePersona.name : t(($) => $.ai.composer.persona)}
-              </span>
-              <ChevronDown className="size-3.5 shrink-0" />
-            </>
-          }
-        >
-          {personas.length === 0 ? (
-            <button
-              type="button"
-              data-testid="ai-persona-create"
-              onClick={() => {
-                setSettingsInitialSection("ai");
-                setSettingsScrollTarget("ai-personas");
-                setSettingsOpen(true);
-              }}
-              className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <Plus className="size-3.5 shrink-0" />
-              {t(($) => $.ai.composer.personaCreate)}
-            </button>
-          ) : (
-            <div className="space-y-0.5">
-              <button
-                type="button"
-                data-testid="ai-persona-none"
-                onClick={() => setActivePersonaId(null)}
-                className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent"
-              >
-                <span className="size-3 shrink-0 rounded-full border border-muted-foreground/40" />
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">
-                  {t(($) => $.ai.composer.personaNone)}
-                </span>
-                {activePersonaId === null && (
-                  <Check className="size-3.5 shrink-0 text-emerald-500" />
-                )}
-              </button>
-              {personas.map((persona) => (
-                <button
-                  type="button"
-                  key={persona.id}
-                  data-testid={`ai-persona-${persona.name}`}
-                  onClick={() => setActivePersonaId(persona.id)}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-accent"
-                >
-                  <span
-                    className="size-3 shrink-0 rounded-full"
-                    style={{ background: personaGradient(persona.color) }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-xs font-medium">
-                    {persona.name}
-                  </span>
-                  {activePersonaId === persona.id && (
-                    <Check className="size-3.5 shrink-0 text-emerald-500" />
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </Popover>
-      </Tooltip>
-    </span>
+  const stackNode = (
+    <>
+      {goalChipNode}
+      {goalEditorNode}
+      {tooLargeNode}
+    </>
   );
-  const renderPlanModeToggle = () => (
-    <Tooltip
-      label={
-        planMode
-          ? t(($) => $.ai.composer.planModeOn)
-          : t(($) => $.ai.composer.planModeOff)
+
+  const pickModel = useCallback(
+    (nextProvider: string, nextModel: string) => {
+      setConfirmedModel(modelKey(nextProvider, nextModel));
+      selectModel(nextProvider, nextModel);
+    },
+    [selectModel],
+  );
+  const builtInSource = useBuiltInPickerSource(modelGroups, { loading: !providerConfigReady });
+  const acpSlot = acpSlotFor(scope);
+  const acpSource = useAcpPickerSource(acpSlot);
+  const pickerSources = useMemo(
+    () => (acpSlot ? [builtInSource, acpSource] : [builtInSource]),
+    [acpSlot, acpSource, builtInSource],
+  );
+  const pickFromPicker = useCallback(
+    (entryId: string, modelId: string | null) => {
+      const agentId = acpSource.entries.find((entry) => entry.id === entryId)?.agentId;
+      if (agentId && acpSlot) {
+        const target = scopeRef.current;
+        pickAgent(
+          {
+            setRuntime: target.setRuntime,
+            acpSlot,
+            builtInMemory: target.modelMemory,
+            fromComposerId: composerIdRef.current,
+          },
+          agentId,
+          acpPickComposerId(acpSlot, agentId),
+          modelId,
+        );
+        return;
       }
-    >
-      <button
-        type="button"
-        aria-label={t(($) => $.ai.composer.planModeAriaLabel)}
-        aria-pressed={planMode}
-        data-state={planMode ? "on" : "off"}
-        onClick={changePlanMode}
-        disabled={approvalModeLocked}
-        className={cn(
-          "ai-composer-plan flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
-          planMode
-            ? "bg-violet-500/15 text-violet-600 hover:bg-violet-500/20 dark:text-violet-300"
-            : "text-muted-foreground",
-        )}
-      >
-        <Lightbulb className={cn("size-4 shrink-0", planMode && "fill-current")} />
-        <span className="ai-composer-plan-value">{t(($) => $.ai.composer.plan)}</span>
-      </button>
-    </Tooltip>
+      if (modelId) pickModel(entryId, modelId);
+    },
+    [acpSlot, acpSource, pickModel],
   );
-  const renderComposer = () => (
+  const agentLogo = useMemo(() => (provider ? <ProviderLogo providerId={provider} size={16} /> : undefined), [provider]);
+  const effortLabel = chosenEffortLabel(t, selectedEffort, effortChoices);
+  const pickerModel = useMemo<ModelPickerModel>(
+    () => ({
+      runtime: "built-in",
+      sources: pickerSources,
+      selectedEntryId: provider,
+      selectedModelId: model,
+      selectedLabel: selectedModelLabel,
+      effortLabel,
+      usage: pickerUsage,
+      disabled: streaming,
+      onPick: pickFromPicker,
+      onOpenProviderSettings: openAISettings,
+    }),
+    [
+      effortLabel,
+      model,
+      openAISettings,
+      pickFromPicker,
+      pickerSources,
+      pickerUsage,
+      provider,
+      selectedModelLabel,
+      streaming,
+    ],
+  );
+  useEffect(() => {
+    if (streaming) setModelPickerOpen(false);
+  }, [streaming]);
+  const openModelPicker = useCallback(() => setModelPickerOpen(true), []);
+  const composerLeading = useMemo(
+    () => (
+      <AssistantModelPicker
+        model={pickerModel}
+        open={modelPickerOpen}
+        onOpenChange={setModelPickerOpen}
+        dataTour={shownHere ? "ai-provider-model" : undefined}
+      />
+    ),
+    [modelPickerOpen, pickerModel, shownHere],
+  );
+  const composerPickers = useMemo(
+    () =>
+      builtInRowControls({
+        t,
+        locked: approvalModeLocked,
+        effort: { provider, model, levels: effortChoices, value: selectedEffort, onChange: changeEffort },
+        access: { mode: approvalMode, onChange: changeApprovalMode, onOpenProjectRules: openProjectApprovalSettings },
+        plan: { on: planMode, onToggle: changePlanMode },
+        web: { on: webOn, needsKey: !webSearchReady, onChange: changeWeb },
+        persona: { personas, activeId: activePersonaId, onSelect: setActivePersonaId },
+      }),
+    [
+      activePersonaId,
+      approvalMode,
+      approvalModeLocked,
+      changeApprovalMode,
+      changeEffort,
+      changePlanMode,
+      changeWeb,
+      effortChoices,
+      model,
+      openProjectApprovalSettings,
+      personas,
+      planMode,
+      provider,
+      selectedEffort,
+      t,
+      webOn,
+      webSearchReady,
+    ],
+  );
+  const usageMeterNode = useMemo(
+    () =>
+      configuredProviders.length > 0 ? (
+        <UsageMeter snapshot={conversationUsage.snapshot} loadExtras={conversationUsage.loadExtras} />
+      ) : undefined,
+    [configuredProviders.length, conversationUsage],
+  );
+  const stripItems = useProjectStripItems(scope.kind === "workspace" ? projectId : null);
+  const contextStripLabel = t(($) => $.ai.composer.stripLabel);
+  const workspaceMenu = scope.kind === "workspace" ? scope.work?.menu : undefined;
+  const contextStripNode = useMemo(
+    () => <ComposerContextStrip items={stripItems} label={contextStripLabel} workspace={workspaceMenu} />,
+    [stripItems, contextStripLabel, workspaceMenu],
+  );
+  const composerLabels = useMemo(
+    () => ({ textarea: t(($) => $.ai.composer.messageAgent, { agent: activeProviderName ?? assistantName }) }),
+    [activeProviderName, assistantName, t],
+  );
+  const inputPlaceholder = composerPlaceholder(
+    engineLoaded,
+    approvalPending,
+    planApprovalStatus,
+    scope.composer?.placeholder,
+    hasMessages,
+  );
+  const composerNode = (
     <ChatComposer
       ref={composerRef}
       composerId={composerId}
@@ -4604,199 +4774,172 @@ ${sandboxedCustom}`;
       onSubmit={submitComposer}
       busy={streaming}
       onQueue={submitComposer}
+      onSteer={steerComposer}
       onStop={stop}
+      runKey={activeChatId}
       disabled={!engineLoaded}
+      sendBlocked={approvalPending}
       placeholder={inputPlaceholder}
       attachments={attachments}
       onAddFiles={projectId ? addComposerFiles : undefined}
       onRemoveAttachment={(id) => removeAttachments([id])}
       context={contextItems}
       onRemoveContext={removeContext}
-      onDropProjectPaths={projectId && scope.kind === "workspace" ? dropProjectPaths : undefined}
+      {...workspaceComposerProps(scope.kind, projectId, dropProjectPaths, shownHere)}
       slashItems={slashItems}
+      skillItems={skillItems}
       onSlashSelect={onSlashSelect}
       mentionItems={mentionItems}
       highlight={composerHighlight}
-      dataTour={scope.kind === "workspace" ? "ai-input" : undefined}
-      shellClassName={scope.composer?.shellClassName}
-      labels={scope.composer?.textareaLabel ? { textarea: scope.composer.textareaLabel } : undefined}
-      notice={
-        <>
-          {modelNoticeLine && (
-            <p
-              data-testid="ai-model-notice"
-              data-kind={visibleModelNotice?.kind ?? "chat-only"}
-              role={modelNoticeRole(visibleModelNotice)}
-              className={cn(
-                "mt-1.5 flex items-center gap-1.5 px-0.5 text-[0.6875rem]",
-                visibleModelNotice?.kind === "blocked" || visibleModelNotice?.kind === "error"
-                  ? "text-destructive"
-                  : "text-muted-foreground",
-              )}
-            >
-              {visibleModelNotice?.kind === "checking" && (
-                <Spinner size="xs" />
-              )}
-              <span className="min-w-0">{modelNoticeLine}</span>
-              {canRecheckModel && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  data-testid="ai-model-recheck"
-                  onClick={() => void recheckModel()}
-                  className="h-5 shrink-0 px-1 text-foreground"
-                >
-                  {t(($) => $.ai.composer.checkAgain)}
-                </Button>
-              )}
-            </p>
-          )}
-          {composerAttachmentNotice && (
-            <output
-              data-testid="ai-attachment-notice"
-              className="mt-1.5 block px-0.5 text-[0.6875rem] text-muted-foreground"
-            >
-              {composerAttachmentNotice}
-            </output>
-          )}
-        </>
-      }
-      controls={
-        <>
-          <ComposerAttachMenu commands={attachCommands} />
-          <ApprovalModeSelector
-            mode={approvalMode}
-            onChange={changeApprovalMode}
-            onOpenProjectRules={openProjectApprovalSettings}
-            disabled={approvalModeLocked}
-          />
-          {scope.features.promptShortcuts && <span
-            data-tour="ai-prompts"
-            className="ai-composer-prompts inline-flex shrink-0"
-          >
-            <Tooltip label={t(($) => $.ai.composer.prompts)}>
-              <Popover
-                align="left"
-                ariaLabel={t(($) => $.ai.composer.promptShortcutsAriaLabel)}
-                triggerClassName="ai-composer-prompts-trigger h-7 shrink-0 gap-1 px-2 text-xs font-medium"
-                className="max-h-96 w-80 overflow-y-auto p-1.5"
-                trigger={
-                  <>
-                    <WalletCards className="ai-composer-prompts-icon hidden size-4 shrink-0" />
-                    <span className="ai-composer-prompts-value">{t(($) => $.ai.composer.prompts)}</span>
-                    <ChevronDown className="ai-composer-prompts-chevron size-3.5 shrink-0" />
-                  </>
-                }
-              >
-                {[...promptCategories(documentEngine.capabilities.formatting_profile), ...skillPromptCategories].map((category, i) => (
-                  <div
-                    key={category.id}
-                    className={cn("py-2", i > 0 && "mt-1 border-t pt-2.5")}
-                  >
-                    <span className="block px-2.5 pb-1.5 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground/70">
-                      {category.label}
-                    </span>
-                    <div className="space-y-0.5">
-                      {category.items.map((item) => (
-                        <button
-                          type="button"
-                          key={item.id}
-                          onClick={() => {
-                            setInput(item.prompt);
-                            focusComposerAt(item.prompt.length);
-                          }}
-                          className="flex w-full items-start gap-2.5 rounded-md px-2.5 py-2.5 text-left transition-colors hover:bg-accent"
-                        >
-                          <item.icon className="mt-0.5 size-4 shrink-0 text-primary" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-xs font-medium leading-snug">{item.label}</span>
-                            <span className="block truncate text-[0.6875rem] leading-snug text-muted-foreground">
-                              {item.description}
-                            </span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </Popover>
-            </Tooltip>
-          </span>}
-          {renderPersonaPicker()}
-          {renderPlanModeToggle()}
-          {planMode && (
-            <Tooltip label={planModeHint()} side="top" wide>
-              <button
-                type="button"
-                aria-label={t(($) => $.ai.composer.planModeInfo)}
-                data-testid="ai-plan-mode-info"
-                className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <Info className="size-3.5" />
-              </button>
-            </Tooltip>
-          )}
-          <WebToggle
-            on={webOn}
-            needsKey={!webSearchReady}
-            onChange={changeWeb}
-            disabled={approvalModeLocked}
-          />
-        </>
-      }
-      trailingControls={
-        <>
-          {configuredProviders.length > 0 && (
-            <UsageMeter
-              snapshot={usageSnapshot}
-              tooltip={usageTooltip}
-              loadExtras={loadUsageExtras}
-              dataTour="ai-usage"
-            />
-          )}
-          <EffortSelector
-            choices={effortChoices}
-            value={selectedEffort}
-            onChange={changeEffort}
-            disabled={approvalModeLocked}
-          />
-          {configuredProviders.length > 0 && (
-            <div
-              data-tour="ai-provider-model"
-              className="ai-composer-model min-w-10"
-            >
-              <ModelSelector
-                compact
-                open={modelPickerOpen}
-                onOpenChange={setModelPickerOpen}
-                className="h-7 min-w-0 gap-1 px-2 text-xs font-medium text-foreground hover:text-foreground"
-                providerId={provider}
-                modelId={model}
-                groups={pickerGroups}
-                onChange={pickModel}
-              />
-            </div>
-          )}
-        </>
-      }
+      labels={composerLabels}
+      leading={composerLeading}
+      pickers={composerPickers}
+      usage={usageMeterNode}
+      showAttach={Boolean(projectId)}
+      cornerAction={scope.composer?.cornerAction}
+      cardWrapper={scope.composer?.cardWrapper}
+      contextStrip={contextStripNode}
+      onOpenModelPicker={openModelPicker}
     />
   );
-  const composerInner = renderComposer();
-  const composerFrame = scope.composer?.frame;
-  const composerNode: ReactNode = composerFrame ? composerFrame(composerInner, streaming) : composerInner;
-  const historyNode = (
-    <ChatHistoryModal
-      open={historyOpen}
-      chats={chats}
-      activeId={activeChatId}
-      currentHead={currentHead}
-      onClose={() => setHistoryOpen(false)}
-      onOpen={(chat) => void openChat(chat)}
-      onDelete={deleteChat}
-      skipped={skippedOnLoad}
-    />
-  );
+
+  const workNotice = scope.work?.notice ?? null;
+  const notices = useMemo(() => {
+    const items: AttachedNoticeItem[] = [];
+    if (modelNoticeLine) {
+      items.push({
+        id: "model",
+        group: "attention",
+        tone: modelNoticeTone(visibleModelNotice),
+        title: modelNoticeLine,
+        busy: visibleModelNotice?.kind === "checking",
+        actions: canRecheckModel
+          ? [
+              {
+                id: "recheck",
+                label: t(($) => $.ai.composer.checkAgain),
+                onSelect: () => void recheckModel(),
+                testId: "ai-model-recheck",
+              },
+            ]
+          : undefined,
+        testId: "ai-model-notice",
+      });
+    } else if (heldModel) {
+      items.push({
+        id: "model",
+        group: "attention",
+        tone: "neutral",
+        title: t(($) => $.ai.models.unavailableNote),
+        actions: [
+          { id: "pick", label: t(($) => $.ai.models.placeholder), onSelect: () => setModelPickerOpen(true), testId: "ai-model-pick" },
+          {
+            id: "use",
+            label: t(($) => $.ai.models.useAnyway),
+            onSelect: () => setConfirmedModel(modelKey(provider, model)),
+            testId: "ai-model-use-anyway",
+          },
+        ],
+        testId: "ai-model-notice",
+      });
+    }
+    if (composerAttachmentNotice) {
+      items.push({
+        id: "attachments",
+        group: "attention",
+        tone: "neutral",
+        title: composerAttachmentNotice,
+        testId: "ai-attachment-notice",
+      });
+    }
+    const webKey = webKeyNotice(t, { on: webOn, needsKey: !webSearchReady });
+    if (webKey) items.push(webKey);
+    if (editTarget) {
+      items.push({
+        id: "edit",
+        group: "attention",
+        tone: "neutral",
+        icon: Pencil,
+        title:
+          editTarget.mode === "inPlace"
+            ? t(($) => $.ai.messageActions.editingLatest)
+            : t(($) => $.ai.messageActions.editingEarlier),
+        actions: [
+          {
+            id: "cancel-edit",
+            label: t(($) => $.ai.messageActions.cancelEdit),
+            onSelect: cancelEdit,
+            testId: "ai-edit-cancel",
+          },
+        ],
+        testId: "ai-edit-banner",
+      });
+    }
+    if (workNotice) items.push(workNotice);
+    if (approvalNotice) items.push(approvalNotice);
+    return items;
+  }, [
+    approvalNotice,
+    cancelEdit,
+    canRecheckModel,
+    composerAttachmentNotice,
+    editTarget,
+    heldModel,
+    model,
+    modelNoticeLine,
+    provider,
+    recheckModel,
+    t,
+    visibleModelNotice,
+    webOn,
+    webSearchReady,
+    workNotice,
+  ]);
+  const banners = useMemo(() => {
+    const items: NoticeBannerItem[] = [];
+    if (!shownHere) return items;
+    if (storageNotices.quota) {
+      items.push({
+        id: "quota",
+        tone: "warning",
+        message: t(($) => $.ai.provider.quotaWarning),
+        onDismiss: () => dismissChatStorageNotice("quota"),
+      });
+    }
+    if (storageNotices.saveFailed) {
+      items.push({
+        id: "save-failed",
+        tone: "warning",
+        message: t(($) => $.ai.conversation.saveFailed),
+        onDismiss: () => dismissChatStorageNotice("saveFailed"),
+        testId: "ai-chat-save-failed",
+      });
+    }
+    return items;
+  }, [shownHere, storageNotices, t]);
+
+  const openHistory = useCallback(() => setHistoryOpen(true), []);
+  const historyNode = historySlot(historyMounted, {
+    open: historyOpen,
+    onOpenChange: setHistoryOpen,
+    projectId,
+    current: activeChatId ? { kind: "builtin", chatId: activeChatId } : null,
+    onDeleteChat: deleteChat,
+    ...(scope.kind === "note" ? { filter: { builtin: storageKey === undefined ? {} : { owner: storageKey } } } : {}),
+    ...(tabIdOfScope(scopeKey) === null
+      ? {
+          onOpen: (ref: AgentConversationRef) => {
+            if (ref.kind === "acp") {
+              openSession({ threadId: ref.sessionId, runtime: "acp" });
+              return;
+            }
+            const chat = useChatsStore.getState().byId(ref.chatId, scopeKey);
+            if (chat) void openChat(chat);
+            else toast.error(i18n.t(($) => $.ai.history.openFailed));
+          },
+        }
+      : {}),
+  });
   const replaceDialogNode = (
     <ConfirmationDialog
       open={replaceConfirm !== null}
@@ -4813,278 +4956,277 @@ ${sandboxedCustom}`;
       onCancel={() => setReplaceConfirm(null)}
     />
   );
-
-  const renderAgentStatusPill = () => (
-    <AgentStatusPill
-      todos={agentTodos}
-      turn={streaming ? agentFileChangeTurn : null}
-      approval={
-        planApprovalStatus === "planning"
-          ? undefined
-          : {
-              status: planApprovalStatus,
-              busy: streaming || approvalModeLocked,
-              onApprove: approvePlan,
-              onRevise: revisePlan,
-            }
-      }
-      panelMaxHeight={statusCardMaxHeight(statusOverlayBox.scroller)}
-      onPinnedChange={setStatusCardPinned}
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const deleteMounted = useLatchedTrue(deleteConfirmId !== null);
+  const deleteTree = useConversationTreeMode(projectId, deleteConfirmId ? { kind: "builtin", chatId: deleteConfirmId } : null);
+  const deleteDialogNode = deleteMounted ? (
+    <Suspense fallback={null}>
+      <DeleteConversationDialog
+        open={deleteConfirmId !== null}
+        agent={null}
+        tree={deleteTree}
+        onConfirm={() => {
+          const id = deleteConfirmId;
+          setDeleteConfirmId(null);
+          if (!id) return;
+          deleteChat(id);
+          if (projectId) void discardConversationTree(projectId, { kind: "builtin", chatId: id });
+        }}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
+    </Suspense>
+  ) : null;
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const refetchMcpTools = useCallback(() => {
+    void mcpAgentToolsQuery.refetch();
+  }, [mcpAgentToolsQuery]);
+  const toolsDialogNode = (
+    <LazyAiToolsDialog
+      open={toolsOpen}
+      onOpenChange={setToolsOpen}
+      groups={toolManagerAvailability.groups}
+      onOpen={refetchMcpTools}
     />
   );
-  const agentStatusPill = renderAgentStatusPill();
 
-  const toolManagerNode = (
-    <AiToolManager groups={toolManagerAvailability.groups} onOpen={() => void mcpAgentToolsQuery.refetch()} />
+  const statusNode = runStatusSlot({
+    visible: statusVisible,
+    streaming,
+    locked: approvalModeLocked,
+    todos: agentTodos,
+    turn: agentFileChangeTurn,
+    plan: planApprovalStatus,
+    onApprove: approvePlan,
+    onRevise: revisePlan,
+  });
+  const minimapNode = minimapSlot(showMinimap, { scrollRef, messages });
+  const scrollPillNode = scrollToEndSlot(hasMessages, follow);
+
+  const floatAction = useFloatAction(streaming);
+  const toolCount = useToolCount(toolManagerAvailability.groups);
+  const [usageReportOpen, setUsageReportOpen] = useState(false);
+  const openUsageReport = useCallback(() => setUsageReportOpen(true), []);
+  const openTools = useCallback(() => setToolsOpen(true), []);
+  const renameActiveChat = useCallback(
+    (title: string) => {
+      if (activeChatId) useChatsStore.getState().renameChat(activeChatId, title, chatScopeOptions()?.scope);
+    },
+    [activeChatId, chatScopeOptions],
   );
+  const canChat = configuredProviders.length > 0;
+  const staleChat = staleChatFor(providerReady, activeChat, currentHead);
+  const headerTitle = chatTitleOf(openingSlotChat ? (chats.find((chat) => chat.id === slotChatId) ?? null) : activeChat);
+  const header = useMemo<AssistantHeaderModel>(() => {
+    const actions: HeaderAction[] = [];
+    if (canChat) {
+      actions.push(
+        {
+          id: "new-chat",
+          label: t(($) => $.ai.header.newChat),
+          icon: Plus,
+          onSelect: newChat,
+          disabled: streaming,
+        },
+        {
+          id: "history",
+          label: t(($) => $.ai.header.chatHistory),
+          icon: History,
+          onSelect: openHistory,
+          dataTour: "ai-history",
+        },
+      );
+    }
+    if (floatAction) actions.push(floatAction);
+    actions.push(
+      {
+        id: "tools",
+        label: toolsMenuLabel(toolCount.enabled, toolCount.total),
+        icon: Wrench,
+        onSelect: openTools,
+      },
+      {
+        id: "usage-report",
+        label: t(($) => $.ai.header.usageReport),
+        icon: BarChart3,
+        onSelect: openUsageReport,
+      },
+      {
+        id: "mcp-servers",
+        label: t(($) => $.ai.header.mcpAriaLabel),
+        icon: McpBrandIcon,
+        onSelect: openMcpSettings,
+      },
+      {
+        id: "settings",
+        label: t(($) => $.ai.header.settings),
+        icon: Settings2,
+        onSelect: openAssistantSettings,
+      },
+    );
+    const menu: HeaderMenuItem[] = activeChatId
+      ? [
+          {
+            id: "export",
+            label: t(($) => $.ai.conversation.exportChat),
+            icon: Download,
+            onSelect: () => void exportActiveChat(),
+            disabled: !hasMessages,
+          },
+          {
+            id: "delete",
+            label: t(($) => $.ai.history.deleteTitle),
+            icon: Trash2,
+            onSelect: () => setDeleteConfirmId(activeChatId),
+            disabled: streaming,
+            ...(streaming ? { reason: t(($) => $.ai.acp.history.deleteRunning) } : {}),
+            destructive: true,
+            separatorBefore: true,
+          },
+        ]
+      : [];
+    return {
+      title: headerTitle,
+      untitledLabel: t(($) => $.ai.history.untitled),
+      ...(activeChatId ? { onRename: renameActiveChat } : {}),
+      menu,
+      actions,
+      badge: staleChat ? (
+        <InfoHint label={t(($) => $.ai.header.staleChatHint)}>{t(($) => $.ai.header.staleChatHint)}</InfoHint>
+      ) : undefined,
+      host: (
+        <Suspense fallback={null}>
+          <UsageReportDialog current={conversationUsage} open={usageReportOpen} onOpenChange={setUsageReportOpen} />
+        </Suspense>
+      ),
+    };
+  }, [
+    activeChatId,
+    canChat,
+    conversationUsage,
+    exportActiveChat,
+    floatAction,
+    hasMessages,
+    headerTitle,
+    newChat,
+    openAssistantSettings,
+    openHistory,
+    openMcpSettings,
+    openTools,
+    openUsageReport,
+    renameActiveChat,
+    staleChat,
+    streaming,
+    t,
+    toolCount.enabled,
+    toolCount.total,
+    usageReportOpen,
+  ]);
 
-  const renderConversation = () => (
-    <div
-      ref={scrollRef}
-      data-keep-scroll
-      onScroll={onMessagesScroll}
-      className={cn(
-        "h-full overflow-auto pt-3",
-        agentStatusPillVisible ? "pb-12" : "pb-3",
-        showMinimap ? "pl-10 pr-3" : "px-3",
-      )}
-      style={statusCardRoom > 0 ? { paddingBottom: statusCardRoom } : undefined}
+  const setupNode = (() => {
+    if (providerReady) return null;
+    if (providerConfigReady) {
+      return (
+        <ProviderConnect
+          tour={!scope.layout && shownHere}
+          onConnect={() => openAISettings()}
+          onUseCli={projectId ? () => scope.setRuntime("acp") : undefined}
+        />
+      );
+    }
+    if (scope.layout) return null;
+    return <div data-testid="ai-provider-loading" className="min-h-0 flex-1" />;
+  })();
+  const homeLead = openingSlotChat ? null : (
+    <AssistantHome
+      section="lead"
+      before={<OleaflyAssistantMascot />}
+      subtitle={projectSubtitle(t, projectName)}
+      skills={skills}
+      onPickSkill={pickHomeSkill}
+    />
+  );
+  const home = openingSlotChat ? (
+    <OpeningIndicator />
+  ) : (
+    <AssistantHome
+      section="shelf"
+      skills={skills}
+      onPickSkill={pickHomeSkill}
+      onOpenSkills={openSkillsSettings}
+      quickStarts={homeQuickStarts}
     >
-      {messages.length === 0 ? (
-        <div className="flex min-h-full flex-col items-center justify-center px-1">
-          <AssistantHome
-            before={<OleaflyAssistantMascot />}
-            subtitle={
-              projectName
-                ? t(($) => $.ai.conversation.projectSubtitle, { project: projectName })
-                : undefined
-            }
-            skills={skills}
-            onPickSkill={pickHomeSkill}
-            onOpenSkills={openSkillsSettings}
-            quickStarts={homeQuickStarts}
-          >
-            <RecentChats
-              chats={chats}
-              currentHead={currentHead}
-              onOpen={(chat) => void openChat(chat)}
-              onShowAll={() => setHistoryOpen(true)}
-            />
-          </AssistantHome>
-        </div>
-      ) : (
-        messageListNode
-      )}
-      {subagentNode}
-      {transcriptNode}
-    </div>
+      <RecentChats
+        chats={chats}
+        currentHead={currentHead}
+        onOpen={(chat) => {
+          if (projectId && tabIdOfScope(scopeKey) !== null) {
+            useAgentTabs.getState().showConversation(projectId, { kind: "builtin", chatId: chat.id });
+          } else void openChat(chat);
+        }}
+        onShowAll={openHistory}
+      />
+    </AssistantHome>
   );
-  const layoutParts = (): AssistantLayoutParts => ({
+  const parts: AssistantLayoutParts = {
     working: streaming,
-    hasMessages: messages.length > 0,
+    hasMessages,
     scrollRef,
-    onScroll: onMessagesScroll,
-    messages: (
-      <>
-        {messages.length > 0 && messageListNode}
-        {subagentNode}
-        {transcriptNode}
-      </>
-    ),
-    footer: (
-      <>
-        {quotaWarning && <WorkspaceBanner tone="warning">{t(($) => $.ai.provider.quotaWarning)}</WorkspaceBanner>}
-        {saveFailedWarning && (
-          <WorkspaceBanner tone="warning" data-testid="ai-chat-save-failed" role="status">
-            {t(($) => $.ai.conversation.saveFailed)}
-          </WorkspaceBanner>
-        )}
-        {agentStatusPillVisible && <div className="mb-2">{agentStatusPill}</div>}
-        {followUpsNode}
-        {toolConfirmNode}
-        {delegatedNode}
-        {goalChipNode}
-        {goalEditorNode}
-        {editBannerNode}
-        {tooLargeNode}
-      </>
-    ),
+    onScroll: follow.onScroll,
     composer: providerReady ? composerNode : null,
     dialogs: (
       <>
         {historyNode}
         {replaceDialogNode}
+        {deleteDialogNode}
+        {transcriptNode}
+        {toolsDialogNode}
       </>
     ),
     newChat,
-    openHistory: () => setHistoryOpen(true),
+    openHistory,
     stop,
     chatCount: chats.length,
-    canStartChat: !streaming && configuredProviders.length > 0,
-    setup: providerConfigReady && !providerReady ? <ProviderConnect onConnect={() => openAISettings()} /> : null,
-    tools: toolManagerNode,
-  });
-  if (scope.layout) return scope.layout.render(layoutParts());
+    setup: setupNode,
+    runtime: "built-in",
+    phase: streaming ? "working" : "idle",
+    label: t(($) => $.ai.shell.overlayTitle),
+    header,
+    agentLabel: selectedModelLabel,
+    agentLogo,
+    homeLead,
+    home,
+    timeline: (
+      <>
+        {messageListNode}
+        {subagentNode}
+      </>
+    ),
+    banners,
+    notices,
+    queue: queueNode,
+    status: statusNode,
+    overlays: minimapNode,
+    scrollToEnd: scrollPillNode,
+    stack: stackNode,
+  };
+  if (scope.layout) return scope.layout.render(parts);
 
   return (
-    <div
-      data-tour="ai-assistant"
-      data-tour-ready={dataFlag(providerConfigReady)}
-      data-tour-config-error={dataFlag(providerConfigError)}
-      data-tour-configured={dataFlag(providerReady)}
-      data-tour-has-usage={dataFlag(hasUsage)}
-      data-tour-has-restore={dataFlag(
-        renderedMessages.some(
-          ({ msg }) =>
-            msg.role === "assistant" &&
-            (msg.turnChanges?.files.length ?? 0) + (msg.turnChanges?.moreFiles ?? 0) > 0,
+    <AssistantPanel
+      parts={parts}
+      rootProps={{
+        "data-tour-ready": dataFlag(providerConfigReady),
+        "data-tour-config-error": dataFlag(providerConfigError),
+        "data-tour-configured": dataFlag(providerReady),
+        "data-tour-has-restore": dataFlag(
+          renderedMessages.some(
+            ({ msg }) =>
+              msg.role === "assistant" &&
+              (msg.turnChanges?.files.length ?? 0) + (msg.turnChanges?.moreFiles ?? 0) > 0,
+          ),
         ),
-      )}
-      data-composer-panel
-      className="ai-chat-shell flex h-full flex-col bg-sidebar"
-    >
-      <AssistantShellHeader
-        data-tour="ai-assistant-header"
-        data-tour-ready={dataFlag(providerConfigReady)}
-        leading={shellLeading}
-        actions={
-          <>
-            <Tooltip label={t(($) => $.ai.header.mcpTooltip)}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                aria-label={t(($) => $.ai.header.mcpAriaLabel)}
-                onClick={openMcpSettings}
-                className="size-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-              >
-                <McpBrandIcon className="size-4" />
-              </Button>
-            </Tooltip>
-            {toolManagerNode}
-            <Tooltip label={t(($) => $.ai.header.settings)}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                aria-label={t(($) => $.ai.header.settings)}
-                onClick={openAssistantSettings}
-                className="size-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-              >
-                <Settings2 className="size-4" />
-              </Button>
-            </Tooltip>
-            <Suspense fallback={null}>
-              <Tooltip label={t(($) => $.ai.header.usageReport)}>
-                <UsageReportDialog
-                  trigger={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      aria-label={t(($) => $.ai.header.usageReport)}
-                      className="size-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-                    >
-                      <BarChart3 className="size-4" />
-                    </Button>
-                  }
-                />
-              </Tooltip>
-            </Suspense>
-            {configuredProviders.length > 0 && (
-              <>
-                <Tooltip label={t(($) => $.ai.header.newChat)}>
-                  <button type="button"
-                    onClick={newChat}
-                    disabled={streaming}
-                    aria-label={t(($) => $.ai.header.newChat)}
-                    className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
-                  >
-                    <Plus className="size-4" />
-                  </button>
-                </Tooltip>
-                <Tooltip label={t(($) => $.ai.header.chatHistory)}>
-                  <button type="button"
-                    data-tour="ai-history"
-                    onClick={() => setHistoryOpen(true)}
-                    aria-label={t(($) => $.ai.header.chatHistory)}
-                    className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                  >
-                    <History className="size-4" />
-                  </button>
-                </Tooltip>
-              </>
-            )}
-            <AssistantFloatButton disabled={streaming} />
-          </>
-        }
-      >
-        {providerReady && activeChat?.headOid && currentHead && activeChat.headOid !== currentHead && (
-          <InfoHint message={t(($) => $.ai.header.staleChatHint)} />
-        )}
-      </AssistantShellHeader>
-
-      {quotaWarning && <WorkspaceBanner tone="warning">{t(($) => $.ai.provider.quotaWarning)}</WorkspaceBanner>}
-      {saveFailedWarning && (
-        <WorkspaceBanner tone="warning" data-testid="ai-chat-save-failed" role="status">
-          {t(($) => $.ai.conversation.saveFailed)}
-        </WorkspaceBanner>
-      )}
-
-      {!providerConfigReady && !providerReady && (
-        <div data-testid="ai-provider-loading" className="min-h-0 flex-1" />
-      )}
-
-      {providerConfigReady && !providerReady && (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">
-          <ProviderConnect tour onConnect={() => openAISettings()} />
-        </div>
-      )}
-
-      {providerReady && (
-        <>
-          <div className="relative min-h-0 flex-1">
-          <ChatMinimap scrollRef={scrollRef} messages={messages} visible={showMinimap} />
-          {renderConversation()}
-            {agentStatusPillVisible && (
-              <div
-                ref={statusOverlayRef}
-                className="pointer-events-none absolute inset-x-3 bottom-2 z-20"
-              >
-                {agentStatusPill}
-              </div>
-            )}
-            {showScrollDown && (
-              <button
-                type="button"
-                onClick={scrollToBottom}
-                aria-label={t(($) => $.ai.conversation.scrollToBottom)}
-                title={t(($) => $.ai.conversation.scrollToBottom)}
-                className="absolute bottom-3 right-3 flex size-7 items-center justify-center rounded-full border bg-background/90 text-muted-foreground shadow-md backdrop-blur transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <ChevronDown className="size-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="relative shrink-0">
-                {followUpsNode}
-                {toolConfirmNode}
-                {delegatedNode}
-
-                <div className="px-3 pb-3 pt-1.5">
-            {goalChipNode}
-            {goalEditorNode}
-            {editBannerNode}
-            {tooLargeNode}
-            {composerNode}
-          </div>
-          </div>
-        </>
-      )}
-
-      {historyNode}
-      {replaceDialogNode}
-    </div>
+      }}
+      headerProps={{ "data-tour": "ai-assistant-header", "data-tour-ready": dataFlag(providerConfigReady) }}
+    />
   );
 }

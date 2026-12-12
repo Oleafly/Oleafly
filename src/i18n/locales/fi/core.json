@@ -380,10 +380,6 @@
         "label": "Konenäkö",
         "title": "Hyväksyy kuvia"
       }
-    },
-    "listChange": {
-      "none": "Ei muutoksia",
-      "summary": "{{added}} lisätty, {{removed}} poistettu"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "TinyTeX poistettiin."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Lue artikkeli",
-      "alphaxivSearch": "Hae artikkeleita",
-      "compile": "Käännä dokumentti",
-      "getLog": "Lue käännösloki",
-      "insertFigure": "Lisää kuva",
-      "listFiles": "Listaa projektin tiedostot",
-      "literatureSearch": "Hae kirjallisuutta",
-      "previewFigure": "Esikatsele kuva",
-      "projectLibrarySearch": "Hae projektin lähteistä",
-      "projectMap": "Kartoita projekti",
-      "readFile": "Lue tiedosto",
-      "readLinkedFile": "Lue linkitetty tiedosto",
-      "readPdfText": "Lue käännetty PDF",
-      "readResearchRootFile": "Lue linkitetty tiedosto",
-      "runCommand": "Suorita komento",
-      "searchProject": "Hae projektista",
-      "sendMessage": "Päivitä delegoitu tehtävä",
-      "spawnAgent": "Käynnistä delegoitu tehtävä",
-      "verifyCitation": "Tarkista viittaus",
-      "verifyPdfPages": "Tarkista PDF-sivut",
-      "waitAgent": "Odota delegoitua tehtävää"
-    },
     "skillsBudgetNotice": "Codex ei voinut listata kaikkia taitojaan. Se varaa taitojen kuvauksille 2 prosentin kontekstibudjetin, joten karsi taitokansiota tai pyydä taitoa nimellä.",
     "status": {
       "cancelled": "Pysäytetty",
-      "declined": "Hylätty",
-      "done": "Valmis",
-      "failed": "Epäonnistui",
-      "failedWithCode": "Epäonnistui, paluukoodi {{code}}",
-      "interrupted": "Keskeytyi",
-      "running": "Käynnissä",
       "timedOut": "Aikakatkaistiin"
     },
     "summary": {
       "citationUnverified": "Vastaavaa tietuetta ei löytynyt",
       "citationVerified": "Viitepalvelu vahvisti",
       "compileFailed": "Kääntäminen epäonnistui",
+      "compileSkipped": "Kääntäminen ohitettiin",
       "compileSucceeded": "Kääntyi onnistuneesti",
       "diagnostics_one": "{{count}} huomio",
       "diagnostics_other": "{{count}} huomiota",

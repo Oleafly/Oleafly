@@ -471,7 +471,7 @@ export const tourRegistry = {
   ai: {
     id: "ai",
     label: () => i18n.t(($) => $.onboarding.ai.label),
-    version: 6,
+    version: 8,
     contexts: ["ai"],
     priority: 40,
     steps: [
@@ -482,15 +482,6 @@ export const tourRegistry = {
         kind: "informational",
         title: () => i18n.t(($) => $.onboarding.ai.assistant.title),
         content: () => i18n.t(($) => $.onboarding.ai.assistant.content),
-        waitForTarget: true,
-        placement: "bottom",
-      },
-      {
-        id: "ai-runtime",
-        target: '[data-tour="assistant-runtime"]',
-        kind: "informational",
-        title: () => i18n.t(($) => $.onboarding.ai.runtime.title),
-        content: () => i18n.t(($) => $.onboarding.ai.runtime.content),
         waitForTarget: true,
         placement: "bottom",
       },
@@ -508,22 +499,6 @@ export const tourRegistry = {
         kind: "informational",
         title: () => i18n.t(($) => $.onboarding.ai.providerModel.title),
         content: () => i18n.t(($) => $.onboarding.ai.providerModel.content),
-        waitForTarget: true,
-      },
-      {
-        id: "ai-prompts",
-        target: '[data-tour="ai-prompts"]',
-        kind: "informational",
-        title: () => i18n.t(($) => $.onboarding.ai.prompts.title),
-        content: () => i18n.t(($) => $.onboarding.ai.prompts.content),
-        waitForTarget: true,
-      },
-      {
-        id: "ai-persona",
-        target: '[data-tour="ai-persona"]',
-        kind: "informational",
-        title: () => i18n.t(($) => $.onboarding.ai.persona.title),
-        content: () => i18n.t(($) => $.onboarding.ai.persona.content),
         waitForTarget: true,
       },
       {
@@ -548,14 +523,6 @@ export const tourRegistry = {
         kind: "informational",
         title: () => i18n.t(($) => $.onboarding.ai.history.title),
         content: () => i18n.t(($) => $.onboarding.ai.history.content),
-        waitForTarget: true,
-      },
-      {
-        id: "ai-usage",
-        target: '[data-tour="ai-usage"]',
-        kind: "informational",
-        title: () => i18n.t(($) => $.onboarding.ai.usage.title),
-        content: () => i18n.t(($) => $.onboarding.ai.usage.content),
         waitForTarget: true,
       },
       {

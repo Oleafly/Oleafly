@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import type { AcpEvent, AcpSession } from "@/lib/acp";
-import type { RenderedMessage } from "@/components/ai/MessageList";
-import { createLiveMessageStore, streamedEntryChange, type LiveMessageStore } from "@/components/ai/live-message";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
+import {
+  createLiveMessageStore, streamedEntryChange, type LiveMessage, type LiveMessageStore,
+} from "@/components/ai/live-message";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { createAcpProjector } from "./projection";
 
@@ -31,9 +33,38 @@ function sessionRunning(state: ConversationState, sessionId: string): boolean {
   return status === "running" || status === "cancelling";
 }
 
+function streamedTurnChange(
+  committed: readonly RenderedMessage[],
+  next: readonly RenderedMessage[],
+): LiveMessage | null {
+  const change = streamedEntryChange(committed, next);
+  if (!change) return null;
+  return next.every((entry, index) => entry === committed[index] || entry.todos === committed[index].todos)
+    ? change
+    : null;
+}
+
+type AcpReplyTransform = (text: string) => string;
+
+function replyShaper(reply: AcpReplyTransform | undefined) {
+  if (!reply) return (rows: readonly RenderedMessage[]) => rows;
+  const shaped = new WeakMap<RenderedMessage, RenderedMessage>();
+  const shape = (entry: RenderedMessage): RenderedMessage => {
+    if (entry.msg.role !== "assistant" || !entry.msg.content) return entry;
+    const kept = shaped.get(entry);
+    if (kept) return kept;
+    const content = reply(entry.msg.content);
+    const next = content === entry.msg.content ? entry : { ...entry, msg: { ...entry.msg, content } };
+    shaped.set(entry, next);
+    return next;
+  };
+  return (rows: readonly RenderedMessage[]) => rows.map(shape);
+}
+
 export function createAcpConversation(
   sessionId: string | null,
   source: AcpConversationSource = useAcpSessionsStore,
+  reply?: AcpReplyTransform,
 ): AcpConversation {
   const live = createLiveMessageStore();
   const listeners = new Set<() => void>();
@@ -46,7 +77,9 @@ export function createAcpConversation(
       connect: () => () => {},
     };
   }
-  const project = createAcpProjector();
+  const projector = createAcpProjector(source.getState().sessions[sessionId]?.projectPath);
+  const shape = replyShaper(reply);
+  const project = (events: readonly AcpEvent[], running: boolean) => shape(projector(events, running));
   let sending = false;
   let events: readonly AcpEvent[] = source.getState().events[sessionId] ?? NO_EVENTS;
   let running = sessionRunning(source.getState(), sessionId);
@@ -59,7 +92,7 @@ export function createAcpConversation(
     events = nextEvents;
     running = nextRunning;
     const next = project(events, running);
-    const streamed = streamedEntryChange(committed, next);
+    const streamed = streamedTurnChange(committed, next);
     if (streamed) {
       const shown = live.get();
       if (shown?.base !== streamed.base || shown.message !== streamed.message) live.set(streamed);
@@ -94,8 +127,12 @@ export function createAcpConversation(
   };
 }
 
-export function useAcpConversation(sessionId: string | null, sending: boolean): AcpConversation {
-  const conversation = useMemo(() => createAcpConversation(sessionId), [sessionId]);
+export function useAcpConversation(
+  sessionId: string | null,
+  sending: boolean,
+  reply?: AcpReplyTransform,
+): AcpConversation {
+  const conversation = useMemo(() => createAcpConversation(sessionId, useAcpSessionsStore, reply), [reply, sessionId]);
   useLayoutEffect(() => conversation.setSending(sending), [conversation, sending]);
   useEffect(() => conversation.connect(), [conversation]);
   return conversation;

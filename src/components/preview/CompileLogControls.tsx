@@ -1,24 +1,36 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2, ScrollText, XCircle } from "lucide-react";
+import { useRootFontSize } from "@/components/ui/text-width";
 import type { CompileState } from "@/store/compile";
+import { intentProps } from "@/lib/preloadable";
 import { cn } from "@/lib/utils";
+
+export const COMPILE_LOG_INTENT = "compile-log";
+
+function useWidestWidth() {
+  const rem = useRootFontSize();
+  const frame = useRef<HTMLDivElement>(null);
+  const [widest, setWidest] = useState({ rem, width: 0 });
+  useLayoutEffect(() => {
+    const width = frame.current?.offsetWidth ?? 0;
+    setWidest((current) => {
+      if (current.rem !== rem) return { rem, width };
+      return width > current.width ? { rem, width } : current;
+    });
+  });
+  return { frame, minWidth: widest.rem === rem && widest.width > 0 ? widest.width : undefined };
+}
 
 export function CompileLogControls({ active, onToggle, status, errors, compileTimeMs }: Readonly<
   Pick<CompileState, "status" | "errors" | "compileTimeMs"> & { active: boolean; onToggle: () => void }
 >) {
   const { t } = useTranslation(["preview"]);
+  const { frame, minWidth } = useWidestWidth();
   const compiling = status === "compiling";
-  const derivePreviewSeverity = () => {
-    const hasError =
-      status === "error" ||
-      status === "unavailable" ||
-      errors.some((error) => error.kind === "error");
-    const hasWarning = !hasError && errors.some((e) => e.kind === "warning");
-    const nonErrorSeverity: "warning" | "ok" = hasWarning ? "warning" : "ok";
-    const severity: "error" | "warning" | "ok" = hasError ? "error" : nonErrorSeverity;
-    return { hasError, severity };
-  };
-  const { severity } = derivePreviewSeverity();
+  const hasError = status === "error" || status === "unavailable" || errors.some((error) => error.kind === "error");
+  const nonErrorSeverity: "warning" | "ok" = errors.some((error) => error.kind === "warning") ? "warning" : "ok";
+  const severity = hasError ? "error" : nonErrorSeverity;
   const severityToneClass = () => {
     if (severity === "error") return "text-red-500";
     if (severity === "warning") return "text-amber-500";
@@ -43,12 +55,15 @@ export function CompileLogControls({ active, onToggle, status, errors, compileTi
   };
   return (
       <div
+        ref={frame}
         data-tour="project-compile-logs"
         className="flex shrink-0 items-center gap-1 whitespace-nowrap"
+        style={{ minWidth }}
       >
         <button
           type="button"
           onClick={onToggle}
+          {...intentProps(COMPILE_LOG_INTENT)}
           aria-label={
             active
               ? t(($) => $.preview.toolbar.showPdf)

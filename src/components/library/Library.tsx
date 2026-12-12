@@ -1034,7 +1034,6 @@ export function Library() {
             ariaLabel={t(($) => $.library.home.advancedFilters)}
             align="right"
             closeOnClick={false}
-            glass
             className="flex w-96 flex-col gap-3 rounded-2xl p-4"
             triggerClassName={cn(
               HOME_CHROME_SURFACE,
@@ -1284,7 +1283,7 @@ export function Library() {
               onChange={(e) => setForkName(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat && !isImeEnter(e)) void submitFork(); }}
               placeholder={t(($) => $.library.projects.forkDialog.namePlaceholder)}
-              className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
             />
             <Button onClick={() => void submitFork()} disabled={forkBusy}>
               {t(($) => $.library.projects.forkDialog.confirm)}

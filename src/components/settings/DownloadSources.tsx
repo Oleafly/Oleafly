@@ -7,6 +7,7 @@ import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Spinner } from "@/components/ui/spinner";
 import { describeError } from "@/lib/app-error";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import {
   getDownloadSettings,
@@ -57,7 +58,7 @@ function ChoiceCard({
   children?: ReactNode;
 }>) {
   return (
-    <div className={cn("rounded-lg border transition-colors", selected && "border-primary")}>
+    <div className={cn("rounded-lg border bg-card transition-colors", selected && SELECTED_BORDER)}>
       <button
         type="button"
         data-testid={testId}

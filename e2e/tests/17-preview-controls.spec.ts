@@ -11,6 +11,7 @@ import {
   readProjectBase64,
   setEditorContent,
   revealLibraryProject,
+  shownPreview,
 } from "../helpers";
 
 const OPEN_OVERFLOW = `(() => {
@@ -202,12 +203,12 @@ test("zoom menu applies presets and calculated fit scales", async ({ tauriPage }
     await chooseZoom(tauriPage, preset);
     await expect.poll(zoom).toBe(Number(preset.slice(0, -1)));
   }
-  await openZoomMenu(tauriPage);
-  await expect(tauriPage.getByText("Zoom in", { exact: true })).toHaveAttribute("aria-disabled", "true");
-  await pressVisibleMenuItem(tauriPage, "100%", "Enter");
-  await chooseZoom(tauriPage, "Zoom in");
+  await expect(tauriPage.locator('[aria-label="Zoom in"]')).toBeDisabled();
+  await chooseZoom(tauriPage, "100%");
+  await expect.poll(zoom).toBe(100);
+  await tauriPage.locator('[aria-label="Zoom in"]').click();
   await expect.poll(zoom).toBe(120);
-  await chooseZoom(tauriPage, "Zoom out");
+  await tauriPage.locator('[aria-label="Zoom out"]').click();
   await expect.poll(zoom).toBe(100);
 
   await chooseZoom(tauriPage, "Fit to width");
@@ -500,10 +501,8 @@ test("fullscreen controls hide, restore, and exit the preview toolbar", async ({
 test("open-in-window control creates the detached preview window and reattaches it", async ({
   tauriPage,
 }) => {
-  await activatePreviewControl(tauriPage, "Open preview in a new window");
-  const preview = await tauriPage.waitForWindow((window) => window.label === "preview", {
-    timeout: 20_000,
-  });
+  await activatePreviewControl(tauriPage, "Open the PDF in a new window");
+  const preview = await shownPreview(tauriPage);
   expect(preview.targetWindow).toBe("preview");
 
   await expect
@@ -513,7 +512,7 @@ test("open-in-window control creates the detached preview window and reattaches 
     `setTimeout(() => document.querySelector('[data-testid="preview-reattach"]').click(), 0)`,
   );
   await expect
-    .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview"))
+    .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview" && window.visible))
     .toBe(false);
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible({ timeout: 15_000 });
   expect(

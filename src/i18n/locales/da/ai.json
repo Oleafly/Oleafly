@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Assistentens runtime",
     "builtIn": "Oleafly-agent",
     "cli": "CLI-agent"
   },
   "shell": {
     "float": "Løsriv assistenten",
-    "floatAriaLabel": "Løsriv assistenten, så den svæver over appen",
     "overlayTitle": "AI-assistent",
     "dockAriaLabel": "Sæt chatten tilbage i sidepanelet",
     "floatingNotice": "Assistenten svæver over appen.",
@@ -39,42 +37,12 @@
     },
     "selectorAriaLabel": "Godkendelsestilstand. {{mode}}",
     "editProjectRules": "Rediger projektets regler",
-    "confirm": {
-      "command": "Bekræft kommandoen",
-      "externalTool": "Bekræft handlingen i det eksterne værktøj",
-      "internet": "Bekræft adgang til internettet",
-      "edit": "Bekræft AI-ændringen",
-      "researchTask": "Bekræft forskningsopgaven",
-      "note": "Bekræft den nye note"
-    },
-    "headline": {
-      "command": "Assistenten vil køre denne kommando",
-      "externalTool": "Assistenten vil bruge et eksternt værktøj",
-      "internet": "Assistenten vil have adgang til internettet",
-      "edit": "Assistenten vil ændre dine filer",
-      "researchTask": "Assistenten vil oprette en forskningsopgave",
-      "note": "Assistenten vil oprette en note"
-    },
     "mcpNote": "Det sender argumenterne nedenfor til den konfigurerede MCP-server.",
-    "line": "linje {{line}}",
     "sessionAutoApprove": "Automatisk godkendelse i denne session er slået til for skrivninger (sletninger kræver stadig et klik).",
-    "commandLabel": "Kommando",
     "workingDirectory": "Arbejdsmappe",
     "mcpServer": "MCP-server",
     "toolLabel": "Værktøj",
-    "arguments": "Argumenter",
     "figureAlt": "Forhåndsvisning af figuren",
-    "firstChange": "første ændring · L{{line}}",
-    "reject": "Afvis",
-    "alwaysInProject": "Altid i dette projekt",
-    "alwaysInProjectAriaLabel": "Tillad altid i dette projekt",
-    "alwaysAllow": "Tillad altid",
-    "approve": "Godkend",
-    "external": {
-      "title": "Forespørgsel fra ekstern agent (MCP)",
-      "moreWaiting_one": "{{count}} mere venter",
-      "moreWaiting_other": "{{count}} flere venter"
-    },
     "researchTask": {
       "note": "Opgaven arbejder selvstændigt i en kopi af projektet. Du gennemgår dens ændringer bagefter.",
       "title": "Titel",
@@ -125,17 +93,11 @@
     "sentAsText": "{{name}} blev sendt som tekst, fordi denne model ikke kan læse den som fil.",
     "skipped": "{{name}} blev ikke sendt.",
     "dropUnreadable": "{{names}} kunne ikke læses.",
-    "notReplayed": "Filer fra en ældre version kan ikke sendes igen: {{names}}."
+    "notReplayed": "Filer fra en ældre version kan ikke sendes igen: {{names}}.",
+    "preview": "Forhåndsvis {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "PLAN",
-      "step": "TRIN {{current}}/{{total}}",
-      "review": "GENNEMGANG"
-    },
     "plan": {
-      "detailsAriaLabel": "Detaljer om planen",
-      "headingPlan": "Plan",
       "headingChanges": "Ændringer",
       "approve": "Godkend planen",
       "revise": "Ret til",
@@ -156,25 +118,12 @@
       "committed": "Committet {{commit}}"
     },
     "runSummary": {
-      "plan": "Plan",
       "stepsDone": "{{done}}/{{total}} færdige",
       "filesChanged_one": "{{count}} fil ændret",
       "filesChanged_other": "{{count}} filer ændret"
     },
     "copyMessage": "Kopier beskeden",
-    "exploration": {
-      "explored": "Undersøgte",
-      "exploredItems": "Undersøgte {{items}}",
-      "files_one": "en fil",
-      "files_other": "{{count}} filer",
-      "searches_one": "en søgning",
-      "searches_other": "{{count}} søgninger",
-      "lists_one": "en liste",
-      "lists_other": "{{count}} lister"
-    },
     "reasoning": {
-      "thinking": "Tænker…",
-      "thoughtFor": "Tænkte i {{seconds}} s",
       "label": "Ræsonnement"
     },
     "subagent": {
@@ -186,11 +135,6 @@
       "errorBody": "Agenten kunne ikke gøre denne opgave færdig.",
       "stoppedBody": "Opgaven blev stoppet, før den svarede.",
       "openTask": "Åbn opgaven"
-    },
-    "workedSteps": {
-      "duration": "Arbejdede i {{seconds}} s",
-      "steps_one": "Kom igennem {{count}} trin",
-      "steps_other": "Kom igennem {{count}} trin"
     },
     "steered": "Styret",
     "toolOutputError": "Fejl: {{message}}",
@@ -209,41 +153,111 @@
         "inSettings": "under Indstillinger, AI-assistent",
         "modelMenu": "i modelmenuen ovenfor"
       }
+    },
+    "timeline": {
+      "openDiff": "Åbn forskelle",
+      "workingFor": "Har arbejdet i {{duration}}",
+      "working": "Arbejder",
+      "workedFor": "Arbejdede i {{duration}}",
+      "worked": "Arbejdede",
+      "stoppedAfter": "Du stoppede efter {{duration}}",
+      "stoppedResponse": "Du stoppede dette svar",
+      "continuedFor": "Fortsatte i {{duration}}",
+      "continued": "Fortsatte",
+      "thinking": "Tænker",
+      "thoughtFor": "Tænkte i {{duration}}",
+      "toolFailed": "{{label}}, værktøjskaldet mislykkedes",
+      "stoppedBadge": "Stoppet",
+      "finished": "{{agent}} er færdig",
+      "stopped": "{{agent}} er stoppet"
+    },
+    "queue": {
+      "label_one": "{{count}} besked i kø",
+      "label_other": "{{count}} beskeder i kø",
+      "item": "Besked {{position}} af {{count}} i kø, ikke sendt",
+      "showAll_one": "Vis {{count}} i kø",
+      "showAll_other": "Vis alle {{count}} i kø",
+      "showFewer": "Vis færre",
+      "sendNow": "Send nu",
+      "status": {
+        "queued": "Sat i kø til næste tur",
+        "waiting": "Venter på et sikkert tidspunkt i kørslen",
+        "sending": "Sendt som næste tur",
+        "steered": "Styret ind i den igangværende tur"
+      },
+      "attachments_one": "{{count}} vedhæftet fil",
+      "attachments_other": "{{count}} vedhæftede filer"
+    },
+    "codeBlock": {
+      "runInTerminal": "Kør i terminalen"
     }
   },
   "composer": {
-    "addContext": "Tilføj kontekst",
     "mentionMenuAgentsAndFiles": "Agenter og projektfiler",
     "mentionMenuFiles": "Projektfiler",
     "mentionHeadingAgents": "Uddeleger til en agent",
     "mentionHeadingFiles": "Projektfiler",
     "slashMenuAriaLabel": "Skråstregskommandoer",
     "placeholderEngineUnavailable": "Dokumentmotoren er ikke tilgængelig. AI-redigering er slået fra",
-    "placeholderDefault": "Bed AI om hjælp til dit dokument…",
+    "placeholderDefault": "Spørg om hvad som helst. Skriv @ for filer og mapper, $ for færdigheder eller / for kommandoer",
     "planRevisionPlaceholder": "Beskriv, hvad der skal ændres i planen",
     "prompts": "Prompter",
-    "promptShortcutsAriaLabel": "Genveje til prompter",
     "persona": "Persona",
     "personaActiveTooltip": "{{name}} er aktiv og erstatter dine standardinstruktioner.",
-    "personaChoose": "Vælg persona",
-    "personaActiveAriaLabel": "Persona. {{name}} er aktiv og erstatter standardinstruktionerne.",
-    "personaCreate": "Opret en persona under Indstillinger",
     "personaNone": "Ingen",
-    "planModeOn": "Plantilstand til",
-    "planModeOff": "Plantilstand fra",
     "planModeAriaLabel": "Plantilstand",
-    "plan": "Plan",
-    "planModeInfo": "Om plantilstand",
     "planModeHint": "Plantilstand: assistenten foreslår en plan, før den redigerer. Slå Plan fra for at give assistenten direkte adgang til alle værktøjer.",
     "stop": "Stop",
-    "stopTitle": "Stop genereringen",
     "send": "Send",
     "checkAgain": "Tjek igen",
     "resizeHandle": "Tilpas størrelsen på beskedfeltet",
     "resizeHint": "Træk for at ændre størrelsen. Dobbeltklik for at nulstille.",
     "removeContext": "Fjern {{label}}",
     "contextFailed": "Den vedhæftede kontekst kunne ikke læses. Beskeden blev ikke sendt.",
-    "contextTooLarge": "Den vedhæftede kontekst er for lang. Fjern noget, og prøv igen."
+    "contextTooLarge": "Den vedhæftede kontekst er for lang. Fjern noget, og prøv igen.",
+    "messageAgent": "Skriv til {{agent}}",
+    "queue": "Sæt beskeden i kø",
+    "steerHint": "Hold {{key}} nede, og klik for at sende den ind i den igangværende tur",
+    "stopping": "Stopper",
+    "stopAgain": "Stop igen",
+    "moreControls": "Flere indstillinger",
+    "branch": "Branch {{branch}}",
+    "stripLabel": "Projektmappe og branch",
+    "placeholderNewThread": "Beskriv en ændring, stil et spørgsmål, eller vedhæft billeder",
+    "noSkills": "Ingen matchende færdigheder. Skriv / for kommandoer.",
+    "lockedWhileRunning": "Du kan ændre dette, når assistenten er færdig.",
+    "approvalPending": "Besvar denne anmodning om godkendelse for at fortsætte",
+    "plan": "Plan",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Arbejdsområde",
+      "checkout": "Aktuelt checkout",
+      "folder": "Projektmappe",
+      "worktree": "Nyt arbejdstræ",
+      "copy": "Egen kopi",
+      "choice": "Arbejdsområde: {{name}}",
+      "locked": "En chat beholder det arbejdsområde, den startede i.",
+      "fromCurrentFiles": "Starter fra de aktuelle filer, inklusive ændringer, der ikke er committet."
+    },
+    "dictation": {
+      "dictate": "Diktér",
+      "bar": "Diktering",
+      "starting": "Venter på mikrofonen…",
+      "transcribing": "Transskriberer…",
+      "transcribingPart": "Transskriberer del {{chunk}} af {{chunks}}…",
+      "deniedMac": "Adgang til mikrofonen er slået fra. Slå den til under Systemindstillinger > Anonymitet og sikkerhed > Mikrofon, og prøv igen.",
+      "deniedWindows": "Adgang til mikrofonen er slået fra. Slå den til under Indstillinger > Beskyttelse af personlige oplysninger og sikkerhed > Mikrofon, og prøv igen.",
+      "deniedLinux": "Adgang til mikrofonen er slået fra. Tillad den i systemets lyd- eller privatlivsindstillinger, og prøv igen.",
+      "openPrivacy": "Åbn privatlivsindstillinger",
+      "noMicrophone": "Der blev ikke fundet nogen mikrofon.",
+      "noSpeech": "Der blev ikke hørt nogen tale. Tjek, at den rigtige mikrofon er valgt i indstillingerne for diktering.",
+      "modelMissing": "Dikteringsmodellen er ikke downloadet.",
+      "download": "Hent model ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Henter model ({{progress}})",
+      "downloadFailed": "Download mislykkedes: {{message}}",
+      "failed": "Dikteringen mislykkedes: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -277,10 +291,6 @@
     "recordSkill": {
       "label": "Optag en færdighed",
       "description": "Gem chattens fremgangsmåde som et udkast, du kan redigere"
-    },
-    "files": {
-      "label": "Filer",
-      "description": "Vedhæft filer til din næste besked"
     }
   },
   "models": {
@@ -306,23 +316,43 @@
     "blockedWithReason": "Denne model er blokeret for assistenten: {{reason}}",
     "blocked": "Denne model er blokeret for assistenten.",
     "probeFailedWithDetail": "Kunne ikke tjekke denne model. {{detail}}",
-    "probeFailed": "Kunne ikke tjekke denne model."
+    "probeFailed": "Kunne ikke tjekke denne model.",
+    "railLabel": "Udbydere og agenter",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Indlæser modeller",
+    "noProvider": "Der er endnu ikke sat nogen AI-udbyder op.",
+    "setUpProvider": "Sæt en udbyder op",
+    "agentsFailed": "Kunne ikke indlæse CLI-agenterne.",
+    "favorites": "Favoritter",
+    "addFavorite": "Føj til favoritter",
+    "removeFavorite": "Fjern fra favoritter",
+    "noFavorites": "Ingen favoritter endnu",
+    "noFavoritesHint": "Giv en model en stjerne, så den vises her.",
+    "legacy": "Ældre modeller",
+    "legacyCount_one": "{{count}} model",
+    "legacyCount_other": "{{count}} modeller",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Ny model",
+    "picked": "Skiftede til {{name}}",
+    "favoriteFailed": "Kunne ikke gemme favoritten. Prøv igen.",
+    "current": "Aktuel model",
+    "unavailable": "Ikke tilgængelig",
+    "unavailableNote": "Udbyderen tilbyder ikke længere denne model.",
+    "railNotReady": "{{name}} skal sættes op",
+    "railUnavailable": "{{name}} er ikke tilgængelig",
+    "useAnyway": "Brug alligevel"
   },
   "history": {
     "title": "Chathistorik",
-    "closeBackdrop": "Luk chathistorikken",
     "searchLabel": "Søg i chats",
     "searchPlaceholder": "Søg i titler og beskeder",
     "emptyProject": "Der er endnu ingen gemte chats for dette projekt.",
     "emptySearch": "Ingen chats matcher den søgning.",
-    "untitled": "Ny chat",
-    "staleTitle": "Denne chat blev startet fra en ældre version af projektet",
-    "staleBadge": "ældre version",
+    "untitled": "Chat uden titel",
     "messages_one": "{{count}} besked",
     "messages_other": "{{count}} beskeder",
-    "tokens": "~{{amount}} tok",
     "deleteAriaLabel": "Slet {{title}}",
-    "deleteFallbackTitle": "chatten",
     "deleteTitle": "Slet chatten",
     "relative": {
       "justNow": "lige nu",
@@ -332,7 +362,14 @@
     },
     "skipped_one": "{{count}} chat kunne ikke indlæses. Den ligger stadig på disken.",
     "skipped_other": "{{count}} chats kunne ikke indlæses. De ligger stadig på disken.",
-    "openFailed": "Kunne ikke åbne denne chat."
+    "openFailed": "Kunne ikke åbne denne chat.",
+    "groups": {
+      "today": "I dag",
+      "yesterday": "I går",
+      "week": "Seneste 7 dage",
+      "older": "Ældre"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -399,9 +436,7 @@
       "skills": "Færdigheder",
       "system": "System"
     },
-    "managerAriaLabel": "Administrer agentens værktøjer",
     "managerHeading": "Værktøjer",
-    "managerTooltip": "Værktøjer",
     "noDescription": "Der er ikke angivet nogen beskrivelse.",
     "notes": {
       "latexOnly": "Kun i LaTeX-projekter",
@@ -423,8 +458,6 @@
     }
   },
   "toolCard": {
-    "approved": "Godkendt",
-    "rejected": "Afvist",
     "binaryPreview": "Den tilknyttede fil er binær og kan derfor ikke forhåndsvises her.",
     "previewTruncated": "Forhåndsvisningen stoppede ved 256 KiB.",
     "previewFailed": "Den tilknyttede kilde kunne ikke forhåndsvises.",
@@ -435,7 +468,8 @@
     "openSource": "Åbn kilden",
     "openSourceTitled": "Åbn kilden: {{title}}",
     "openTask": "Åbn opgaven",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Ændring i {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Forhåndsvisning af den gengivne figur",
@@ -446,6 +480,7 @@
     "tikzTab": "TikZ",
     "saving": "Gemmer",
     "saveToProject": "Gem i projektet",
+    "enlarge": "Forstør",
     "copyCode": "Kopier koden",
     "saved": "Gemte {{path}}",
     "saveNeedsProject": "Åbn et projekt for at gemme denne figur.",
@@ -487,19 +522,12 @@
   },
   "acp": {
     "newConversation": "Ny samtale",
-    "savedConversations": "Gemte samtaler",
     "untitledConversation": "Samtale uden titel",
     "agentSetup": "Opsætning af agenten",
     "usageReport": "Forbrugsrapport",
     "permission": {
-      "ariaLabel": "Tilladelse til agenten",
-      "namedHeadline": "{{agent}} har brug for tilladelse",
-      "headline": "Agenten har brug for tilladelse",
       "expired": "Forespørgslen er udløbet. Bed agenten om at prøve igen.",
-      "dismiss": "Luk",
       "diff": {
-        "showChange": "Vis ændringen",
-        "hideChange": "Skjul ændringen",
         "large": "Stor ændring i {{path}}. Gennemgå den efter turen.",
         "label": "Foreslået ændring i {{path}}",
         "loading": "Indlæser ændringen…"
@@ -522,7 +550,6 @@
     "loadEarlier": "Indlæs tidligere aktivitet",
     "starting": "Starter {{agent}}",
     "startingFallback": "agenten",
-    "startingHint": "Agentens kommandolinjeværktøj er ved at starte. Det tager et par sekunder første gang.",
     "readySubtitle": "{{agent}} er klar i dette projekt",
     "projectSubtitle": "Arbejder på \"{{project}}\"",
     "signInFallback": "Log ind via agentens CLI, og opret forbindelse igen.",
@@ -532,21 +559,15 @@
     "delegatedConversation": "Denne samtale hører til en uddelegeret agentkørsel.",
     "noResume": "Denne agent kan ikke genoptage gemte samtaler. Start en ny samtale, når du er klar.",
     "composerAriaLabel": "Skriv til CLI-agenten",
-    "composerPlaceholderReady": "Bed agenten om at arbejde på dette projekt",
     "composerPlaceholderIdle": "Start eller genopret en samtale for at sende en besked",
-    "startConversation": "Start en samtale med {{agent}}",
-    "startConversationFallback": "en agent",
-    "agentModel": "Agentens model",
     "modelManaged": "Modellen styres af agenten",
-    "stop": "Stop",
+    "stopStuck": "{{agent}} er ikke stoppet endnu",
+    "stopDisconnect": "Afbryd forbindelsen",
     "stopReason": {
       "refusal": "Agenten afviste at fortsætte med denne forespørgsel.",
       "maxTokens": "Agenten nåede sin grænse for output og stoppede.",
       "maxTurnRequests": "Agenten nåede sin grænse for forespørgsler i denne tur og stoppede."
     },
-    "stopTitle": "Stop agenten",
-    "send": "Send",
-    "connecting": "Opretter forbindelse",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "opretter forbindelse",
@@ -557,11 +578,6 @@
       "cancelled": "annulleret",
       "disconnected": "afbrudt",
       "failed": "mislykkedes"
-    },
-    "roster": {
-      "bridgeMissing": "installer broen under Opsætning af agenten",
-      "cliMissing": "CLI blev ikke fundet på denne computer",
-      "unavailable": "ikke tilgængelig på denne computer"
     },
     "messageTooLarge": "Beskeden og dens billeder fylder for meget. Gør beskeden kortere, eller fjern et billede.",
     "terminalCommand": "Agenten kører en kommando i terminalen.",
@@ -588,7 +604,8 @@
       "cliMissingNextStep": "Installer {{cli}}, eller vælg, hvor det er installeret.",
       "installUnavailable": "Oleafly kan ikke installere denne bro på denne computer.",
       "builtIn": "Indbygget",
-      "showAgent": "Vis"
+      "showAgent": "Vis",
+      "needsSetup": "{{agent}} skal sættes op"
     },
     "export": {
       "menuItem": "Eksporter samtalen…",
@@ -615,20 +632,17 @@
       "permissionProfile": "Godkendelsestilstand",
       "commits": "Commits"
     },
-    "composerPlaceholderStart": "Skriv til {{agent}} for at starte en samtale",
     "composerPlaceholderConnecting": "Skriv nu. Beskeden sendes, når agenten er klar.",
     "composerPlaceholderRunning": "Skriv din næste besked. Den sendes, når agenten er færdig.",
     "attachFile": "Vedhæft filer",
     "composer": {
       "tooManyAttachments": "Vedhæft op til 10 filer til én besked.",
       "imagesUnsupported": "Denne agent tager ikke imod billeder. Fjern dem, og prøv igen.",
-      "attachmentsNotReady": "Vent, til de vedhæftede filer er klar.",
-      "removeSelection": "Fjern citatet {{label}}"
+      "attachmentsNotReady": "Vent, til de vedhæftede filer er klar."
     },
     "queue": {
       "queued": "I kø: sendes, når agenten er færdig",
       "remove": "Fjern beskeden fra køen",
-      "sendNow": "Send nu",
       "sendFailed": "Beskeden blev ikke sendt. Send den igen, eller fjern den.",
       "queuedConnecting": "I kø: sendes, når agenten er klar",
       "queuedSignIn": "I kø: sendes, når du har logget ind",
@@ -636,20 +650,28 @@
       "edit": "Rediger"
     },
     "slash": {
-      "commands": "Agentkommandoer",
-      "skills": "Færdigheder"
+      "commands": "Agentkommandoer"
     },
     "controls": {
-      "effort": "Indsats",
-      "mode": "Tilstand",
-      "more": "Flere agentindstillinger",
-      "blockedMode": "Slået fra i Oleafly",
-      "blockedModeHint": "Oleafly holder tjek af tilladelser slået til, så denne tilstand er ikke tilgængelig."
+      "blockedModeHint": "Oleafly holder tjek af tilladelser slået til, så {{mode}} tilbydes ikke.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Gælder efter denne tur.",
+      "contextWindow": {
+        "heading": "Kontekstvindue",
+        "ariaLabel": "Kontekstvindue: {{value}}",
+        "standard": "200k tokens",
+        "long": "1M tokens",
+        "description": "Med 1M tokens kan mere af et langt manuskript være i én samtale. Det kræver et abonnement eller en nøgle, der tillader lang kontekst, og bruger din kvote hurtigere."
+      },
+      "autoCompact": {
+        "heading": "Automatisk opsummering",
+        "ariaLabel": "Automatisk opsummering: {{value}}",
+        "automatic": "Automatisk ({{agent}})",
+        "at": "Ved {{tokens}} tokens",
+        "footer": "Gælder fra din næste besked. Oleafly genstarter {{agent}} og fortsætter samtalen."
+      }
     },
     "usage": {
-      "ariaLabel": "Se agentens forbrug",
-      "tooltip": "Forbrug for denne samtale",
-      "contextShare": "{{percent}} % af kontekstvinduet er brugt",
       "window": {
         "fiveHour": "5-timerssession",
         "weekly": "Ugentlig, alle modeller",
@@ -658,8 +680,7 @@
         "overage": "Ekstra forbrug",
         "other": "Forbrugsgrænse {{id}}"
       },
-      "costIn": "Agenten oplyste en pris på {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "Agenten oplyste en pris på {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Opsummerer tidligere kontekst",
@@ -675,7 +696,8 @@
       "noProject": "Åbn et projekt for at logge ind fra terminalen.",
       "signOut": "Log ud",
       "confirmTerminal": "{{agent}} logger ind gennem kommandoen nedenfor, som kører i et terminalfaneblad. Tjek den, før du godkender.",
-      "remote": "Denne samtale kører på en anden maskine. Log ind på agenten der."
+      "remote": "Denne samtale kører på en anden maskine. Log ind på agenten der.",
+      "title": "Log ind på {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Forespørgsel fra agenten",
@@ -695,12 +717,7 @@
       "banner": "Hermes kører på {{host}} via SSH. Dens ændringer bliver på den maskine."
     },
     "history": {
-      "all": "Alle samtaler",
-      "title": "Samtaler",
-      "search": "Søg i samtaler",
-      "empty": "Ingen samtaler passer.",
       "loadMore": "Indlæs flere",
-      "rename": "Omdøb",
       "renameLabel": "Samtalens navn",
       "delete": "Slet",
       "deleteTitle": "Vil du slette denne samtale?",
@@ -721,10 +738,10 @@
       "forkUnsupported": "Denne agent kan ikke forgrene samtaler.",
       "forkBusy": "Vent, til agenten er færdig, før du forgrener.",
       "v2": "Udkast til ACP v2",
-      "remote": "Ekstern",
       "signOutTitle": "Log ud af {{agent}}?",
       "signOutDescription": "Det afslutter selve {{agent}}-loginnet. En terminal, der bruger det samme login, bliver også logget ud, og denne samtale stopper, indtil du logger ind igen.",
-      "signOutAccount": "Logget ind med {{account}}"
+      "signOutAccount": "Logget ind med {{account}}",
+      "signOut": "Log ud af {{agent}}"
     },
     "commit": {
       "button": "Commit",
@@ -734,12 +751,16 @@
       "defaultMessage": "Ændringer fra {{agent}}",
       "submit": "Commit filerne",
       "cancel": "Annuller"
-    }
+    },
+    "picker": {
+      "afterStart": "Modellerne vises, når {{agent}} kører.",
+      "checking": "Søger efter modeller…",
+      "refreshFailed": "Modellisten kunne ikke opdateres.",
+      "lastUpdated": "Senest opdateret {{time}}."
+    },
+    "useBuiltIn": "Brug Oleafly Agent"
   },
   "agents": {
-    "pickerAriaLabel": "CLI-agent",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "ikke installeret",
     "cliDetail": "CLI-agent · bruger sin egen konto",
     "builtInDetail": "{{provider}} · Oleafly-agent"
   },
@@ -884,11 +905,6 @@
     }
   },
   "turn": {
-    "thinking": "Tænker…",
-    "continuing": "Fortsætter…",
-    "reasoning": "Ræsonnerer…",
-    "runningTool": "Kører {{name}}…",
-    "processingResult": "Behandler resultatet…",
     "summarizing": "Opsummerer den tidligere samtale…"
   },
   "toasts": {
@@ -908,14 +924,14 @@
     "tooManyTools": "{{enabled}} værktøjer er slået til, men en kørsel understøtter op til {{max}}. Slå mindst {{excess}} fra under Værktøjer, og prøv igen."
   },
   "header": {
-    "mcpTooltip": "Konfigurer assistentens MCP-servere",
     "mcpAriaLabel": "Indstillinger for assistentens MCP",
     "settings": "Indstillinger for assistenten",
-    "usageAriaLabel": "Se AI-forbrug",
     "usageReport": "Forbrugsrapport",
     "newChat": "Ny chat",
     "chatHistory": "Chathistorik",
-    "staleChatHint": "Denne chat startede fra en ældre version af projektet. Filernes indhold kan afvige fra det, AI'en så."
+    "staleChatHint": "Denne chat startede fra en ældre version af projektet. Filernes indhold kan afvige fra det, AI'en så.",
+    "tools": "Værktøjer · {{enabled}} af {{total}} slået til",
+    "crumbLabel": "Projekt og samtale"
   },
   "usage": {
     "lastRun": "Seneste kørsel",
@@ -923,15 +939,10 @@
     "input": "Input",
     "output": "Output",
     "thisChat": "Denne chat",
+    "models": "Modeller",
     "runs": "Kørsler",
     "tokens": "Tokens",
     "cacheNote": "Cacheforbrug og prisoverslag findes i forbrugsrapporten.",
-    "summaryRunWithTokens_one": "Seneste kørsel: {{count}} trin, {{tokens}} rapporterede tokens",
-    "summaryRunWithTokens_other": "Seneste kørsel: {{count}} trin, {{tokens}} rapporterede tokens",
-    "summaryRunNoTokens_one": "Seneste kørsel: {{count}} trin, samlet tokental er ikke tilgængeligt",
-    "summaryRunNoTokens_other": "Seneste kørsel: {{count}} trin, samlet tokental er ikke tilgængeligt",
-    "summaryChat": "Denne chat: {{steps}} trin, {{tokens}} tokens",
-    "summaryFallback": "AI-forbrug",
     "context": "Kontekst",
     "contextUsed": "{{used}} af {{size}} tokens",
     "contextShare": "{{percent}} af kontekstvinduet er brugt",
@@ -953,14 +964,17 @@
     "historyTrimmed_one": "Kun den seneste {{count}} tur i denne chat blev sendt til modellen.",
     "historyTrimmed_other": "Kun de seneste {{count}} ture i denne chat blev sendt til modellen.",
     "empty": "Intet forbrug i denne chat endnu.",
-    "loading": "Indlæser forbrug…"
+    "ariaLabel": "Vis forbrug",
+    "tooltip": "Forbrug for denne samtale",
+    "loading": "Indlæser forbrug"
   },
   "provider": {
     "connectTitle": "Forbind en AI-udbyder for at fortsætte",
     "connectBody": "Brug din egen API-nøgle (OpenAI, Anthropic, Groq og flere), eller kør en model lokalt med Ollama. Assistenten kan læse og redigere filer, kompilere dit projekt og kontrollere PDF'en.",
     "connectButton": "Forbind en udbyder",
     "runLocal": "Kør en lokal model med Ollama",
-    "quotaWarning": "Lagerpladsen til chathistorik er fuld. Ældre chats er blevet ryddet, og nye beskeder bliver måske ikke gemt. Slet gamle chats fra historikken for at frigøre plads."
+    "quotaWarning": "Lagerpladsen til chathistorik er fuld. Ældre chats er blevet ryddet, og nye beskeder bliver måske ikke gemt. Slet gamle chats fra historikken for at frigøre plads.",
+    "useCliAgent": "Brug en CLI-agent"
   },
   "conversation": {
     "renderFailed": "Denne samtale kunne ikke vises. Start en ny chat, eller åbn den igen fra historikken.",
@@ -969,12 +983,10 @@
     "restoreCheckpoint": "Gendan koden til før dette svar",
     "restoreConfirm": "Vil du gendanne projektets filer til før dette svar? Det kasserer også kodeændringer fra senere AI-svar. Samtalen bliver stående.",
     "noResponse": "Der kom intet svar på denne besked. Strømmen blev afbrudt. Send den igen, eller start en ny chat.",
-    "scrollToBottom": "Rul til bunden",
     "projectSubtitle": "Arbejder på \"{{project}}\"",
     "noOutput": "Modellen gav intet resultat. Se Indstillinger → AI-assistent.",
     "planMissing": "Der er ingen plan at godkende endnu. Bed assistenten om en, eller slå Plan fra.",
     "planUnchanged": "Planen er uændret.",
-    "stillWorking": "Arbejder stadig ({{seconds}} s). Ræsonnerende modeller og lokale modeller kan være langsomme. Klik på Stop for at annullere.",
     "retrying": "Forbindelsesproblem. Prøver igen ({{attempt}} af {{max}})…",
     "stopped": "Stoppet.",
     "stepLimit": "Grænsen for antal trin er nået. Send en ny besked for at fortsætte.",
@@ -988,14 +1000,11 @@
     "exportYou": "Dig",
     "exportAssistant": "Assistent",
     "exportAttachments": "Vedhæftede filer",
-    "exportTools": "Brugte værktøjer"
+    "exportTools": "Brugte værktøjer",
+    "scrollToEnd": "Rul til bunden",
+    "messageFailed": "Kunne ikke vise denne besked."
   },
   "followUps": {
-    "steered": "Styret ind i den igangværende tur: {{summary}}",
-    "sending": "Sendt som den næste tur: {{summary}}",
-    "waiting": "Venter på et sikkert sted i kørslen: {{summary}}",
-    "queued": "Sat i kø til den næste tur: {{summary}}",
-    "steerNow": "Styr nu",
     "startingRun": "Starter kørslen",
     "discard": "Kasser beskeden i køen"
   },
@@ -1017,65 +1026,6 @@
     "slides": "Lav artiklen om til et oplæg",
     "recompile": "Kompiler igen, og se efter fejl"
   },
-  "turnChanges": {
-    "ariaLabel": "Filer, der blev ændret i denne tur",
-    "changed_one": "{{count}} fil ændret",
-    "changed_other": "{{count}} filer ændret",
-    "buildOnly": "Byggefiler opdateret",
-    "review": "Gennemgå",
-    "undoAll": "Fortryd alle",
-    "redoAll": "Gentag alle",
-    "undo": "Fortryd",
-    "redo": "Gentag",
-    "undoFile": "Fortryd {{path}}",
-    "redoFile": "Gentag {{path}}",
-    "undoChange": "Fortryd ændring {{number}} i linje {{line}} i {{path}}",
-    "redoChange": "Gentag ændring {{number}} i linje {{line}} i {{path}}",
-    "kind": {
-      "added": "Tilføjet",
-      "modified": "Ændret",
-      "deleted": "Slettet"
-    },
-    "undone": "Fortrudt",
-    "partial": "Delvist fortrudt",
-    "editedAfter": "Ændret efter denne tur",
-    "changeEdited": "Redigeret",
-    "changeEditedLabel": "Ændring {{number}} i linje {{line}} i {{path}} blev redigeret efter denne tur",
-    "alsoEdited": "Du redigerede også denne fil under turen",
-    "committed": "Committet i {{commit}}",
-    "buildFiles": "Byggefiler opdateret",
-    "moreFiles_one": "{{count}} fil mere er ikke vist",
-    "moreFiles_other": "{{count}} filer mere er ikke vist",
-    "skipped_one": "{{count}} fil kunne ikke kopieres før turen, så den kan ikke fortrydes.",
-    "skipped_other": "{{count}} filer kunne ikke kopieres før turen, så de kan ikke fortrydes.",
-    "overlapped": "En anden agent ændrede filer samtidig. Fortryd filerne én ad gangen.",
-    "expired": "Denne tur kan ikke længere fortrydes.",
-    "waitForRun": "Du kan fortryde, når agenten er færdig.",
-    "unavailable": {
-      "tooLarge": "Denne tur kan ikke fortrydes: projektet er for stort til at blive kopieret.",
-      "tooManyFiles": "Denne tur kan ikke fortrydes: projektet har for mange filer.",
-      "timeout": "Denne tur kan ikke fortrydes: det tog for lang tid at kopiere projektet.",
-      "error": "Denne tur kan ikke fortrydes: projektet kunne ikke kopieres."
-    },
-    "previewLoading": "Indlæser ændringen…",
-    "previewFailed": "Ændringen kunne ikke indlæses.",
-    "binary": "Filen er ikke tekst, så ændringen kan ikke vises.",
-    "tooLarge": "Ændringen er for stor til at blive vist her.",
-    "diffLabel": "Ændring i {{path}}",
-    "undid_one": "Fortrød ændringen i {{count}} fil.",
-    "undid_other": "Fortrød ændringerne i {{count}} filer.",
-    "redid_one": "Gentog ændringen i {{count}} fil.",
-    "redid_other": "Gentog ændringerne i {{count}} filer.",
-    "undidChanges_one": "Fortrød {{count}} ændring.",
-    "undidChanges_other": "Fortrød {{count}} ændringer.",
-    "redidChanges_one": "Gentog {{count}} ændring.",
-    "redidChanges_other": "Gentog {{count}} ændringer.",
-    "skippedEdited": "Nogle filer blev ændret efter denne tur, så Oleafly lod dem være.",
-    "changeSkippedEdited": "Ændringen blev redigeret efter denne tur, så Oleafly lod den være.",
-    "skippedFailed": "Nogle filer kunne ikke skrives.",
-    "undoFailed": "Ændringerne kunne ikke fortrydes. Gem dit arbejde, og prøv igen.",
-    "redoFailed": "Ændringerne kunne ikke gentages. Gem dit arbejde, og prøv igen."
-  },
   "presets": {
     "literatureSweep": "Litteratursøgning",
     "relatedWork": "Beslægtet arbejde",
@@ -1085,17 +1035,14 @@
     "figureAudit": "Tjek af figurer",
     "gitReview": "Git-gennemgang",
     "referenceCleanup": "Oprydning i referencer",
-    "removeSkill": "Fjern færdigheden {{name}}",
     "compilationRepair": "Ret kompileringen",
     "submissionPrep": "Forbered indsendelsen",
     "reviewerResponse": "Svar til bedømmerne"
   },
   "effort": {
-    "label": "Indsats",
     "tooltip": "Hvor meget modellen ræsonnerer, før den svarer",
     "ariaLabel": "Indsats for ræsonnement: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Brug modellens standard",
     "levels": {
       "none": "Ingen",
       "minimal": "Minimal",
@@ -1104,16 +1051,17 @@
       "high": "Høj",
       "xhigh": "Ekstra høj",
       "max": "Maks"
-    }
+    },
+    "heading": "Indsats"
   },
   "web": {
-    "label": "Web",
     "on": "Websøgning og læsning af sider er slået til for denne chat",
     "off": "Slå websøgning og læsning af sider til for denne chat",
     "ariaLabel": "Webadgang",
     "searchUnavailable": "Denne model kan ikke søge på nettet uden en søgenøgle.",
     "addSearchKey": "Tilføj en søgenøgle",
-    "needsKey": "Denne model skal bruge en søgenøgle for at søge på nettet. Den kan stadig læse sider, du linker til."
+    "needsKey": "Denne model skal bruge en søgenøgle for at søge på nettet. Den kan stadig læse sider, du linker til.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Rediger beskeden",
@@ -1141,6 +1089,135 @@
       "relatedProjectFiles": "Vis filerne i det projekt, noten er knyttet til.",
       "readRelatedProjectFile": "Læs en fil fra det projekt, noten er knyttet til.",
       "searchRelatedProject": "Søg i det projekt, noten er knyttet til."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Venter på godkendelse",
+    "more": "Flere svarmuligheder",
+    "kind": {
+      "command": "Godkendelse af kommando",
+      "edit": "Godkendelse af filændring",
+      "read": "Godkendelse af fillæsning",
+      "internet": "Godkendelse af internetadgang",
+      "tool": "Godkendelse af værktøj",
+      "task": "Godkendelse af forskningsopgave",
+      "note": "Godkendelse af note",
+      "permission": "Anmodning om tilladelse"
+    },
+    "noun": {
+      "command": "Kommando",
+      "edit": "Filændring",
+      "read": "Fil, der skal læses",
+      "internet": "Internetforespørgsel",
+      "tool": "Værktøjets argumenter",
+      "task": "Forskningsopgave",
+      "note": "Note",
+      "permission": "Anmodning om tilladelse"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Afvis",
+    "approve": "Godkend",
+    "session": "Tillad altid i denne session",
+    "project": "Tillad altid i dette projekt",
+    "projectWarning": "Gemmer en regel for fremtidige anmodninger i dette projekt",
+    "agentRule": "Agenten gemmer måske denne regel",
+    "count": "{{index}} af {{total}}",
+    "showDetails": "Vis detaljer",
+    "hideDetails": "Skjul detaljer",
+    "announce": "Kræver godkendelse",
+    "review": "Gennemgå ændringen",
+    "scroll": "Rul for at læse det hele.",
+    "scrollParts": "Rul i hver del for at læse det hele.",
+    "cut_one": "{{count}} tegn i midten vises ikke. Teksten slutter med:",
+    "cut_other": "{{count}} tegn i midten vises ikke. Teksten slutter med:",
+    "mcpClient": "MCP-klient",
+    "subagentWaiting": "En underagent venter på godkendelse",
+    "show": "Vis"
+  },
+  "tabs": {
+    "newTab": "Ny chat",
+    "list": "Chats",
+    "untitled": "Ny chat",
+    "close": "Luk {{title}}",
+    "closeTab": "Luk fanen",
+    "running": "Arbejder",
+    "closeRunning": {
+      "title": "Vil du stoppe og lukke denne chat?",
+      "description": "Agenten arbejder stadig i denne fane. Hvis du lukker fanen, stopper den. Chatten bliver i Chathistorik.",
+      "confirm": "Stop og luk"
+    },
+    "closeDraft": {
+      "title": "Vil du lukke denne fane?",
+      "description": "Beskeden, du ikke har sendt, går tabt."
+    },
+    "view": {
+      "label": "Vis",
+      "chat": "Agent",
+      "diff": "Forskelle"
+    },
+    "approvalNotice": "{{title}} venter på din godkendelse",
+    "splitRight": "Del til højre",
+    "splitDown": "Del nedad",
+    "resizeGroups": "Tilpas størrelsen på chats"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Opretter et arbejdstræ til denne chat…",
+      "copy": "Kopierer projektet til denne chat…"
+    },
+    "failed": {
+      "worktree": "Kunne ikke oprette et arbejdstræ til denne chat",
+      "copy": "Kunne ikke kopiere projektet til denne chat"
+    },
+    "switchTo": {
+      "worktree": "Brug et nyt arbejdstræ",
+      "copy": "Brug Egen kopi",
+      "checkout": "Brug projektmappen"
+    },
+    "status": {
+      "worktree_one": "{{count}} fil ændret i dette arbejdstræ",
+      "worktree_other": "{{count}} filer ændret i dette arbejdstræ",
+      "copy_one": "{{count}} fil ændret i denne kopi",
+      "copy_other": "{{count}} filer ændret i denne kopi"
+    },
+    "apply": "Anvend",
+    "diff": "Forskelle",
+    "applyToProject": "Anvend på projektet",
+    "discard": "Kassér",
+    "applied_one": "{{count}} fil er anvendt på projektet.",
+    "applied_other": "{{count}} filer er anvendt på projektet.",
+    "conflicts_one": "{{count}} fil kunne ikke anvendes. Den er markeret nedenfor med årsagen.",
+    "conflicts_other": "{{count}} filer kunne ikke anvendes. De er markeret nedenfor med årsagen.",
+    "applyFailed": "Kunne ikke anvende denne chats ændringer. {{error}}",
+    "discardFailed": "Kunne ikke kassere denne chats arbejdsområde. {{error}}",
+    "conflict": {
+      "tag": "Konflikt",
+      "bothChanged": "Denne fil er ændret både i projektet og i denne chat. Forskellene viser projektets version ved siden af chattens.",
+      "addedInBoth": "Denne fil er tilføjet både i projektet og i denne chat. Forskellene viser projektets version ved siden af chattens.",
+      "deletedInProject": "Denne fil er slettet i projektet, men denne chat har ændret den. Forskellene viser chattens version.",
+      "changedInProject": "Denne fil er ændret i projektet, men denne chat har slettet den. Forskellene viser projektets version.",
+      "binary": "Denne fil er ikke tekst og er ændret begge steder, så den kan ikke flettes. Kopiér den version, du vil have, manuelt.",
+      "failed": "Denne fil kunne ikke skrives til projektet. {{detail}}",
+      "useChat": "Brug denne chats version",
+      "markResolved": "Markér som løst",
+      "resolveFailed": "Kunne ikke løse konflikten i denne fil. {{error}}",
+      "cannotCopy": "Oleafly kan ikke kopiere denne fil, fordi den er for stor eller ikke er tekst. Kopiér den manuelt, og markér den derefter som løst."
+    },
+    "openProjectFile": "Åbn projektfilen",
+    "heading": {
+      "worktree": "Ændringer i dette arbejdstræ",
+      "copy": "Ændringer i denne kopi"
+    },
+    "empty": "Intet er ændret i denne chats arbejdsområde endnu.",
+    "noWorkspace": "Denne chat har ikke sit eget arbejdsområde endnu. Din næste besked opretter et.",
+    "discardConfirm": {
+      "title": "Vil du kassere denne chats arbejdsområde?",
+      "worktree": "Oleafly fjerner arbejdstræet og dets branch {{branch}} med alle ændringer, du ikke har anvendt på projektet. Chatten kan stadig læses, og din næste besked starter et nyt arbejdstræ.",
+      "copy": "Oleafly fjerner denne chats kopi af projektet med alle ændringer, du ikke har anvendt. Chatten kan stadig læses, og din næste besked starter en ny kopi."
+    },
+    "deleteNote": {
+      "worktree": "Dens arbejdstræ og branch bliver også fjernet med alle ændringer, du ikke har anvendt på projektet.",
+      "copy": "Dens egen kopi af projektet bliver også fjernet med alle ændringer, du ikke har anvendt."
     }
   }
 }

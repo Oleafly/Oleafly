@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import enCore from "@/i18n/locales/en/core.json" with { type: "json" };
 import {
   coalesceTranscriptEvents,
   createResearchArtifactAction,
-  projectToolEntry,
+  resolveSourceUrl,
   safeWebUrl,
+  settledToolStatus,
   skillsBudgetNotice,
   splitAgentNotices,
-  stripAnsi,
   toolCallInput,
+  toolResultMeta,
 } from "./chat-activity";
 
 describe("splitAgentNotices", () => {
@@ -39,331 +39,118 @@ describe("splitAgentNotices", () => {
   });
 });
 
-describe("research chat activity", () => {
-  it("projects literature results without inventing citation verification", () => {
-    const view = projectToolEntry({
-      id: "search-1",
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({
-        results: [
-          {
-            id: "https://openalex.org/W1",
-            title: "A measured result",
-            publication_year: 2025,
-            doi: "https://doi.org/10.1000/example",
-            authorships: [{ author: { display_name: "R. Chen" } }],
-            primary_location: {
-              landing_page_url: "https://example.org/paper",
-              source: { display_name: "Research Notes" },
-            },
-          },
-        ],
-      }),
+describe("toolCallInput", () => {
+  it("keeps the allow-listed subjects of a call and drops everything else", () => {
+    const input = toolCallInput({
+      path: "main.tex",
+      content: "a whole file",
+      query: "\\cite",
+      ids: ["a", "b"],
+      is_dir: true,
+      limit: 40,
+      prompt: "never stored",
     });
-
-    expect(view.kind).toBe("literature");
-    expect(view.status).toBe("completed");
-    expect(view.results?.[0]).toMatchObject({
-      title: "A measured result",
-      authors: ["R. Chen"],
-      year: 2025,
-      doi: "10.1000/example",
-      source: "Research Notes",
-    });
-    expect(view.verified).toBeUndefined();
-  });
-
-  it("projects the records of a merged search, with the venue as the source", () => {
-    const view = projectToolEntry({
-      id: "search-2",
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({
-        records: [
-          {
-            id: "openalex:W1",
-            title: "Diffusion in porous media",
-            authors: ["R. Chen", "A. Okafor"],
-            year: 2024,
-            venue: "Physical Review E",
-            doi: "10.1103/example",
-            arxivId: "2401.00001",
-            url: "https://doi.org/10.1103/example",
-            pdfUrl: null,
-            abstract: "We measure diffusion.",
-            citationCount: 12,
-            openAccess: true,
-            sources: ["openalex", "crossref"],
-            sourceIds: { openalex: "W1" },
-          },
-          { id: "arxiv:2402.1", title: "A preprint without a venue", authors: [], year: null, venue: null },
-        ],
-        failures: [],
-        cached: ["openalex"],
-      }),
-    });
-
-    expect(view).toMatchObject({ kind: "literature", status: "completed", summary: "2 papers" });
-    expect(view.diagnostics).toBeUndefined();
-    expect(view.results).toEqual([
-      {
-        id: "openalex:W1",
-        title: "Diffusion in porous media",
-        authors: ["R. Chen", "A. Okafor"],
-        year: 2024,
-        doi: "10.1103/example",
-        url: "https://doi.org/10.1103/example",
-        source: "Physical Review E",
-        abstract: "We measure diffusion.",
-      },
-      {
-        id: "arxiv:2402.1",
-        title: "A preprint without a venue",
-        authors: [],
-        year: undefined,
-        doi: undefined,
-        url: undefined,
-        source: undefined,
-        abstract: undefined,
-      },
-    ]);
-  });
-
-  it("reads the works list that older saved chats hold", () => {
-    const view = projectToolEntry({
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({ works: [{ display_name: "An older work", publication_year: 2019 }] }),
-    });
-
-    expect(view.results).toEqual([expect.objectContaining({ title: "An older work", year: 2019 })]);
-    expect(view.summary).toBe("1 paper");
-  });
-
-  it("shows a search that no index answered as failed, with each reason", () => {
-    const view = projectToolEntry({
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({
-        records: [],
-        failures: [
-          { source: "openalex", message: "openalex took longer than 25 seconds." },
-          { source: "crossref", message: "error decoding response body" },
-          { source: "alphaxiv" },
-          { source: "uspto", message: "Searches are paused." },
-          { message: "The index sent an empty page." },
-          {},
-        ],
-        cached: [],
-      }),
-    });
-
-    expect(view.status).toBe("failed");
-    expect(view.statusLabel).toBe("Failed");
-    expect(view.summary).toBe("5 sources failed");
-    expect(view.results).toBeUndefined();
-    expect(view.diagnostics).toEqual([
-      "openalex took longer than 25 seconds.",
-      "Crossref: error decoding response body",
-      "alphaXiv failed.",
-      "uspto: Searches are paused.",
-      "The index sent an empty page.",
-    ]);
-  });
-
-  it("keeps a search that found papers complete and lists the index that failed", () => {
-    const view = projectToolEntry({
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({
-        records: [{ id: "crossref:1", title: "One paper", authors: ["Ada"] }],
-        failures: [{ source: "pubmed", message: "PubMed is rate-limiting this search." }],
-        cached: [],
-      }),
-    });
-
-    expect(view.status).toBe("completed");
-    expect(view.summary).toBe("1 paper");
-    expect(view.diagnostics).toEqual(["PubMed is rate-limiting this search."]);
-  });
-
-  it("calls a search with no papers and no failures complete", () => {
-    const view = projectToolEntry({
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({ records: [], failures: [], cached: [] }),
-    });
-
-    expect(view.status).toBe("completed");
-    expect(view.summary).toBe("0 papers");
-    expect(
-      projectToolEntry({ name: "literature_search", status: "done", output: JSON.stringify({ records: [] }) }).status,
-    ).toBe("completed");
-  });
-
-  it("names no failed index when the search itself failed", () => {
-    const view = projectToolEntry({
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({ error: "query must not be empty" }),
-    });
-
-    expect(view.status).toBe("failed");
-    expect(view.summary).toBeUndefined();
-    expect(view.output).toBe("query must not be empty");
-  });
-
-  it("reads failures only from literature searches", () => {
-    const view = projectToolEntry({
-      name: "custom_tool",
-      status: "done",
-      output: JSON.stringify({ failures: [{ source: "openalex", message: "Not a search." }] }),
-    });
-
-    expect(view.diagnostics).toBeUndefined();
-    expect(view.status).toBe("completed");
-  });
-
-  it("shows citation verification only when the tool reports it", () => {
-    const verified = projectToolEntry({
-      name: "verify_citation",
-      status: "done",
-      output: JSON.stringify({
-        verified: true,
-        source: "crossref-doi",
-        doi: "10.1000/real",
-        bibtex: "@article{real}",
-      }),
-    });
-    const unknown = projectToolEntry({
-      name: "verify_citation",
-      status: "done",
-      output: JSON.stringify({ doi: "10.1000/unconfirmed" }),
-    });
-
-    expect(verified.summary).toBe("Verified by the citation service");
-    expect(unknown.verified).toBeUndefined();
-    expect(unknown.summary).toBeUndefined();
-  });
-
-  it("keeps errors, declines, cancellations, and malformed output terminal", () => {
-    expect(projectToolEntry({ name: "compile", status: "error" }).status).toBe("failed");
-    expect(projectToolEntry({
-      name: "verify_citation",
-      status: "done",
-      output: JSON.stringify({ declined: true }),
-    }).status).toBe("declined");
-    expect(projectToolEntry({
-      name: "run_command",
-      status: "done",
-      output: JSON.stringify({ status: "stopped", exit_code: null }),
-    }).status).toBe("cancelled");
-    const malformed = projectToolEntry({ name: "unknown_tool", status: "done", output: "{partial" });
-    expect(malformed.status).toBe("completed");
-    expect(malformed.output).toBe("{partial");
-  });
-
-  it("projects compile diagnostics and command failures from explicit fields", () => {
-    const compile = projectToolEntry({
-      name: "compile",
-      status: "done",
-      output: JSON.stringify({
-        success: false,
-        errors: [{ message: "Undefined citation on line 18" }],
-        has_pdf: false,
-      }),
-    });
-    const command = projectToolEntry({
-      name: "run_command",
-      status: "done",
-      output: JSON.stringify({
-        exec: true,
-        command: "pnpm test",
-        output: "\u001b[31mfailed\u001b[0m",
-        exit_code: 1,
-      }),
-    });
-
-    expect(compile.status).toBe("failed");
-    expect(compile.diagnostics).toEqual(["Undefined citation on line 18"]);
-    expect(command).toMatchObject({ status: "failed", command: "pnpm test", exitCode: 1 });
-    expect(command.output).toBe("failed");
-  });
-
-  it("reads a command that printed nothing as empty, not as its own envelope", () => {
-    const quiet = projectToolEntry({
-      name: "run_command",
-      status: "done",
-      output: JSON.stringify({ exec: true, command: "touch notes.tex", output: "", exit_code: 0 }),
-    });
-
-    expect(quiet.status).toBe("completed");
-    expect(quiet.output).toBe("");
-  });
-
-  it("names the file a read was for and the command a call ran from the call's input", () => {
-    const read = projectToolEntry({
-      name: "read_file",
-      status: "done",
-      input: JSON.stringify({ path: "analysis/data/sleep_memory.csv" }),
-      output: JSON.stringify({ content: "participant,condition", offset: 0 }),
-    });
-    expect(read.summary).toBe("analysis/data/sleep_memory.csv");
-
-    const command = projectToolEntry({
-      name: "run_command",
-      status: "done",
-      input: JSON.stringify({ command: "python3 analysis/run.py" }),
-      output: JSON.stringify({ stdout: "ok" }),
-    });
-    expect(command.command).toBe("python3 analysis/run.py");
-  });
-
-  it("keeps only the path and command of a tool call's input", () => {
-    expect(toolCallInput({ path: "main.tex", content: "long text" })).toBe(JSON.stringify({ path: "main.tex" }));
-    expect(toolCallInput({ command: "ls" })).toBe(JSON.stringify({ command: "ls" }));
+    expect(JSON.parse(input ?? "{}")).toEqual({ path: "main.tex", query: "\\cite", ids: ["a", "b"], is_dir: true, limit: 40 });
     expect(toolCallInput({ content: "only content" })).toBeUndefined();
     expect(toolCallInput("not an object")).toBeUndefined();
-    expect(JSON.parse(toolCallInput({ command: "y".repeat(5000) }) ?? "{}").command).toHaveLength(2000);
   });
 
-  it("accepts only web links and strips terminal control sequences", () => {
+  it("keeps only the app, address and keys of a desktop action, never the typed text", () => {
+    const input = JSON.parse(
+      toolCallInput({ tool: "type", args: { app_name: "Safari", text: "my password", url: "https://example.org" } }) ?? "{}",
+    );
+    expect(input).toEqual({ tool: "type", args: { app_name: "Safari", url: "https://example.org" } });
+    expect(JSON.parse(toolCallInput({ tool: "launch_app", args: { name: "TextEdit" } }) ?? "{}")).toEqual({
+      tool: "launch_app",
+      args: { name: "TextEdit" },
+    });
+  });
+
+  it("counts edits and todos instead of storing them", () => {
+    expect(JSON.parse(toolCallInput({ edits: [{}, {}, {}], todos: [{}] }) ?? "{}")).toEqual({ edits: 3, todos: 1 });
+  });
+
+  it("stores the MCP server and tool the call went to", () => {
+    expect(JSON.parse(toolCallInput({ query: "x" }, { server: "GitHub", tool: "search_issues" }) ?? "{}")).toEqual({
+      query: "x",
+      mcp: { server: "GitHub", tool: "search_issues" },
+    });
+    expect(JSON.parse(toolCallInput(undefined, { server: "Files", tool: "list" }) ?? "{}")).toEqual({
+      mcp: { server: "Files", tool: "list" },
+    });
+  });
+
+  it("cuts each string at 2,000 characters and the whole input at 4,000", () => {
+    expect(JSON.parse(toolCallInput({ command: "y".repeat(5_000) }) ?? "{}").command).toHaveLength(2_000);
+    const input = toolCallInput({ command: "a".repeat(2_000), query: "b".repeat(2_000), find: "c".repeat(2_000) }) ?? "";
+    expect(input.length).toBeLessThanOrEqual(4_000);
+    expect(JSON.parse(input)).toHaveProperty("find");
+  });
+});
+
+describe("toolResultMeta", () => {
+  it("keeps the scalar facts a row needs and nothing else", () => {
+    const meta = toolResultMeta({
+      path: "main.tex",
+      offset: 12,
+      lines_returned: 29,
+      total_lines: 400,
+      truncated: true,
+      content: "the file text",
+      exit_code: 2,
+      results: [{ title: "x" }],
+      nested: { error: "hidden" },
+    });
+    expect(JSON.parse(meta ?? "{}")).toEqual({
+      path: "main.tex",
+      offset: 12,
+      lines_returned: 29,
+      total_lines: 400,
+      truncated: true,
+      exit_code: 2,
+    });
+    expect(toolResultMeta("plain text")).toBeUndefined();
+    expect(toolResultMeta({ content: "only content" })).toBeUndefined();
+  });
+
+  it("stays under 2 KB however long the error is", () => {
+    const meta = toolResultMeta({ error: "e".repeat(10_000), title: "t".repeat(10_000), status: "failed" }) ?? "";
+    expect(meta.length).toBeLessThanOrEqual(2_048);
+    expect(JSON.parse(meta).status).toBe("failed");
+  });
+});
+
+describe("settledToolStatus", () => {
+  it("fails a result that says it failed", () => {
+    expect(settledToolStatus({ error: "No project open" })).toBe("error");
+    expect(settledToolStatus({ isError: true, content: [] })).toBe("error");
+    expect(settledToolStatus({ success: false })).toBe("error");
+    expect(settledToolStatus({ exit_code: 2 })).toBe("error");
+    expect(settledToolStatus({ exitCode: 1 })).toBe("error");
+    expect(settledToolStatus({ timed_out: true, exit_code: null })).toBe("error");
+    expect(settledToolStatus({ timedOut: true })).toBe("error");
+  });
+
+  it("keeps everything else done", () => {
+    expect(settledToolStatus({ exit_code: 0, status: "Success" })).toBe("done");
+    expect(settledToolStatus({ error: null, status: "failed" })).toBe("done");
+    expect(settledToolStatus({ declined: true, status: "declined" })).toBe("done");
+    expect(settledToolStatus("plain text")).toBe("done");
+    expect(settledToolStatus(null)).toBe("done");
+  });
+});
+
+describe("web links", () => {
+  it("accepts only web links", () => {
     expect(safeWebUrl("javascript:alert(1)")).toBeUndefined();
     expect(safeWebUrl("file:///tmp/paper.pdf")).toBeUndefined();
     expect(safeWebUrl("https://example.org/paper")).toBe("https://example.org/paper");
-    expect(stripAnsi("\u001b[32mok\u001b[0m")).toBe("ok");
   });
 
-  it("requires a linked root identity before offering a file action", () => {
-    const unscoped = projectToolEntry({
-      name: "Read linked file",
-      status: "done",
-      output: JSON.stringify({ path: "notes.md", content: "linked notes" }),
-    });
-    const scoped = projectToolEntry({
-      name: "read_linked_file",
-      status: "done",
-      output: JSON.stringify({
-        root_id: "references",
-        relative_path: "notes.md",
-        path: "notes.md",
-        content: "linked notes",
-      }),
-    });
-    const ambiguous = projectToolEntry({
-      name: "Read notes.md",
-      status: "done",
-      output: JSON.stringify({ path: "notes.md", content: "linked notes" }),
-    });
-
-    expect(unscoped.artifactTarget).toBeUndefined();
-    expect(ambiguous.artifactTarget).toBeUndefined();
-    expect(scoped.artifactTarget).toEqual({
-      scope: "linked",
-      rootId: "references",
-      relativePath: "notes.md",
-    });
+  it("resolves a source from its address, DOI or OpenAlex id", () => {
+    expect(resolveSourceUrl({ doi: "https://doi.org/10.1000/xyz" })).toBe("https://doi.org/10.1000/xyz");
+    expect(resolveSourceUrl({ sourceId: "W123" })).toBe("https://openalex.org/W123");
+    expect(resolveSourceUrl({ url: "ftp://example.org" })).toBeUndefined();
   });
 
   it("never routes a linked source to a same-named manuscript file", async () => {
@@ -374,44 +161,10 @@ describe("research chat activity", () => {
       truncated: false,
       isBinary: false,
     });
-    const openArtifact = createResearchArtifactAction("paper", {
-      openProject,
-      inspectLinked,
-    });
-
-    await openArtifact({
-      scope: "linked",
-      rootId: "references",
-      relativePath: "notes.md",
-    });
-
-    expect(inspectLinked).toHaveBeenCalledWith("paper", {
-      scope: "linked",
-      rootId: "references",
-      relativePath: "notes.md",
-    });
+    const openArtifact = createResearchArtifactAction("paper", { openProject, inspectLinked });
+    await openArtifact({ scope: "linked", rootId: "references", relativePath: "notes.md" });
+    expect(inspectLinked).toHaveBeenCalledWith("paper", { scope: "linked", rootId: "references", relativePath: "notes.md" });
     expect(openProject).not.toHaveBeenCalled();
-  });
-});
-
-describe("delegation tool cards", () => {
-  it("only exposes a session route when the output names a session", () => {
-    const spawned = projectToolEntry({
-      id: "spawn-1",
-      name: "spawn_agent",
-      status: "done",
-      output: JSON.stringify({ id: "agent-1", taskPath: "/root/review", status: "running" }),
-    });
-    expect(spawned.kind).toBe("delegation");
-    expect(spawned.threadId).toBeUndefined();
-
-    const listed = projectToolEntry({
-      id: "list-1",
-      name: "wait_agent",
-      status: "done",
-      output: JSON.stringify({ id: "agent-1", sessionId: "thread-agent-1", status: "done" }),
-    });
-    expect(listed.threadId).toBe("thread-agent-1");
   });
 });
 
@@ -463,195 +216,6 @@ describe("coalesceTranscriptEvents", () => {
   });
 });
 
-const activity = enCore.toolActivity;
-
-const NAMED_TOOLS: Array<[string, string]> = [
-  ["run_command", activity.labels.runCommand],
-  ["literature_search", activity.labels.literatureSearch],
-  ["alphaxiv_search", activity.labels.alphaxivSearch],
-  ["alphaxiv_paper_content", activity.labels.alphaxivPaperContent],
-  ["verify_citation", activity.labels.verifyCitation],
-  ["project_library_search", activity.labels.projectLibrarySearch],
-  ["read_file", activity.labels.readFile],
-  ["read_linked_file", activity.labels.readLinkedFile],
-  ["read_research_root_file", activity.labels.readResearchRootFile],
-  ["list_files", activity.labels.listFiles],
-  ["search_project", activity.labels.searchProject],
-  ["project_map", activity.labels.projectMap],
-  ["compile", activity.labels.compile],
-  ["get_log", activity.labels.getLog],
-  ["read_pdf_text", activity.labels.readPdfText],
-  ["verify_pdf_pages", activity.labels.verifyPdfPages],
-  ["preview_figure", activity.labels.previewFigure],
-  ["insert_figure", activity.labels.insertFigure],
-  ["spawn_agent", activity.labels.spawnAgent],
-  ["wait_agent", activity.labels.waitAgent],
-  ["send_message", activity.labels.sendMessage],
-];
-
-describe("tool labels", () => {
-  it("names every tool the catalog covers", () => {
-    for (const [name, label] of NAMED_TOOLS) {
-      expect(projectToolEntry({ name, status: "done" }).label).toBe(label);
-    }
-  });
-
-  it("falls back to the readable tool name", () => {
-    expect(projectToolEntry({ name: "custom_tool", status: "done" }).label).toBe(
-      "custom tool",
-    );
-  });
-});
-
-describe("tool status labels", () => {
-  const statusOf = (entry: Parameters<typeof projectToolEntry>[0]) =>
-    projectToolEntry(entry).statusLabel;
-
-  it("names every terminal and transient state", () => {
-    expect(statusOf({ name: "compile", status: "running" })).toBe(activity.status.running);
-    expect(statusOf({ name: "compile", status: "done", approval: "rejected" })).toBe(
-      activity.status.declined,
-    );
-    expect(statusOf({ name: "compile", status: "done", interrupted: true })).toBe(
-      activity.status.interrupted,
-    );
-    expect(
-      statusOf({
-        name: "compile",
-        status: "done",
-        output: JSON.stringify({ cancelled: true }),
-      }),
-    ).toBe(activity.status.cancelled);
-    expect(
-      statusOf({
-        name: "run_command",
-        status: "done",
-        output: JSON.stringify({ timed_out: true }),
-      }),
-    ).toBe(activity.status.timedOut);
-    expect(
-      statusOf({
-        name: "run_command",
-        status: "done",
-        output: JSON.stringify({ exit_code: 2 }),
-      }),
-    ).toBe(activity.status.failedWithCode.replace("{{code}}", "2"));
-    expect(statusOf({ name: "run_command", status: "error" })).toBe(
-      activity.status.failed,
-    );
-    expect(statusOf({ name: "compile", status: "done" })).toBe(activity.status.done);
-  });
-});
-
-describe("tool summaries", () => {
-  it("counts the papers a literature search returned", () => {
-    const view = projectToolEntry({
-      name: "literature_search",
-      status: "done",
-      output: JSON.stringify({
-        results: [
-          {
-            title: "A paper",
-            authorships: [{ author: { display_name: "Ada" } }],
-            publication_year: 2026,
-            doi: "https://doi.org/10.1/abc",
-            primary_location: {
-              landing_page_url: "https://example.org/a",
-              source: { display_name: "Journal" },
-            },
-            abstract_inverted_index: { Hello: [1], world: [0] },
-          },
-        ],
-      }),
-    });
-
-    expect(view.summary).toBe(activity.summary.papers_one.replace("{{count}}", "1"));
-    expect(view.results?.[0].authors).toEqual(["Ada"]);
-    expect(view.results?.[0].doi).toBe("10.1/abc");
-    expect(view.results?.[0].abstract).toBe("world Hello");
-  });
-
-  it("reports a verified and an unverified citation", () => {
-    expect(
-      projectToolEntry({
-        name: "verify_citation",
-        status: "done",
-        output: JSON.stringify({ verified: true }),
-      }).summary,
-    ).toBe(activity.summary.citationVerified);
-    expect(
-      projectToolEntry({
-        name: "verify_citation",
-        status: "done",
-        output: JSON.stringify({ verified: false }),
-      }).summary,
-    ).toBe(activity.summary.citationUnverified);
-    expect(
-      projectToolEntry({
-        name: "verify_citation",
-        status: "done",
-        output: JSON.stringify({ verified: false, reason: "Retracted" }),
-      }).summary,
-    ).toBe("Retracted");
-  });
-
-  it("reports a compile result with and without diagnostics", () => {
-    expect(
-      projectToolEntry({ name: "compile", status: "done", output: "{}" }).summary,
-    ).toBe(activity.summary.compileSucceeded);
-    expect(
-      projectToolEntry({
-        name: "compile",
-        status: "done",
-        output: JSON.stringify({ errors: ["Undefined control sequence"] }),
-      }).summary,
-    ).toBe(activity.summary.diagnostics_one.replace("{{count}}", "1"));
-    expect(
-      projectToolEntry({ name: "compile", status: "error", output: "{}" }).summary,
-    ).toBe(activity.summary.compileFailed);
-    expect(
-      projectToolEntry({
-        name: "compile",
-        status: "error",
-        output: JSON.stringify({ diagnostics: [{ message: "a" }, { text: "b" }] }),
-      }).summary,
-    ).toBe(activity.summary.diagnostics_other.replace("{{count}}", "2"));
-  });
-
-  it("uses the path as the summary of a source read", () => {
-    const view = projectToolEntry({
-      name: "read_file",
-      status: "done",
-      output: JSON.stringify({ path: "chapters/intro.tex", line: 12 }),
-    });
-    expect(view.summary).toBe("chapters/intro.tex");
-    expect(view.kind).toBe("source");
-    expect(view.line).toBe(12);
-  });
-
-  it("classifies a delegation tool", () => {
-    expect(projectToolEntry({ name: "spawn_agent", status: "done" }).kind).toBe(
-      "delegation",
-    );
-  });
-});
-
-describe("readable tool output", () => {
-  const outputOf = (output: string) =>
-    projectToolEntry({ name: "run_command", status: "done", output }).output;
-
-  it("prefers the most specific readable field", () => {
-    expect(outputOf("plain text")).toBe("plain text");
-    expect(outputOf(JSON.stringify({ output: "from output" }))).toBe("from output");
-    expect(outputOf(JSON.stringify({ content: "from content" }))).toBe("from content");
-    expect(outputOf(JSON.stringify({ log: "from log" }))).toBe("from log");
-    expect(outputOf(JSON.stringify({ log_tail: "from tail" }))).toBe("from tail");
-    expect(outputOf(JSON.stringify({ error: "from error" }))).toBe("from error");
-    expect(outputOf(JSON.stringify({ other: 1 }))).toContain("other");
-    expect(projectToolEntry({ name: "run_command", status: "done" }).output).toBe("");
-  });
-});
-
 describe("createResearchArtifactAction", () => {
   const ports = () => ({
     openProject: vi.fn().mockResolvedValue(undefined),
@@ -691,27 +255,5 @@ describe("createResearchArtifactAction", () => {
     const target = { scope: "project" as const, projectId: "proj", path: "a.tex" };
     await createResearchArtifactAction("proj", p)(target);
     expect(p.openProject).toHaveBeenCalledWith("proj", target);
-  });
-});
-
-describe("projectToolEntry reuse", () => {
-  it("projects an unchanged tool entry once and again after a language switch", async () => {
-    const { applyLocale } = await import("@/i18n");
-    const entry = { id: "t1", name: "read_file", status: "done" as const, output: JSON.stringify({ path: "a.tex", content: "x" }) };
-    const parse = vi.spyOn(JSON, "parse");
-    try {
-      const first = projectToolEntry(entry);
-      expect(projectToolEntry(entry)).toBe(first);
-      expect(projectToolEntry({ ...entry })).not.toBe(first);
-      expect(parse).toHaveBeenCalledTimes(2);
-
-      await applyLocale("de");
-      const german = projectToolEntry(entry);
-      expect(german).not.toBe(first);
-      expect(german.label).not.toBe(first.label);
-    } finally {
-      parse.mockRestore();
-      await applyLocale("en");
-    }
   });
 });

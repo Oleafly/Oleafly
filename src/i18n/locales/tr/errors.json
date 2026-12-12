@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly bu ajanı {{provider}} anahtarınız üzerinden yönlendirmeyi durduramadı.",
       "codex_openai_only": "Codex yalnızca bir OpenAI anahtarı kullanabilir.",
       "no_saved_key": "Bu sağlayıcı için kayıtlı bir anahtar yok.",
-      "key_kind_unsupported": "Bu ajan bu tür bir anahtarı kullanamaz."
+      "key_kind_unsupported": "Bu ajan bu tür bir anahtarı kullanamaz.",
+      "disconnected_turn": "Ajan çalışırken bağlantı kesildi.",
+      "disconnected_turn_advice": "Oleafly ajanı durdurdu. Ajanın yaptığı değişiklikler dosyalarınızda kalır."
     },
     "install": {
       "npm_unreachable": "Oleafly {{host}} adresindeki npm kayıt defterine ulaşamadı ({{code}}). Ağ bağlantınızı, proxy ayarınızı veya npm kayıt defteri ayarınızı denetleyin.",
       "npm_timed_out": "{{host}} adresinden kurulum çok uzun sürdüğü için durduruldu. Ağ bağlantınızı, proxy ayarınızı veya npm kayıt defteri ayarınızı denetleyin."
+    },
+    "steer": {
+      "refused": "Ajan bu iletiyi kabul etmedi ({{outcome}}).",
+      "unanswered": "Ajan bu iletiyi kabul edip etmediğini bildirmedi."
+    },
+    "launch": {
+      "tokens_invalid": "Sıfırdan büyük bir otomatik özetleme sınırı seçin.",
+      "tokens_above_window": "En çok {{size}} token olan bir otomatik özetleme sınırı seçin. Bu konuşmanın bildirdiği bağlam boyutu bu kadardır.",
+      "unsupported": "Bu ajan, konuşmayı ne zaman özetleyeceğini değiştiremez."
+    },
+    "models": {
+      "sign_in": "Modelleri görmek için {{agent}} ajanında oturum açın.",
+      "timed_out": "Ajanın modellerini listelemesi çok uzun sürdü.",
+      "stopped": "Model denetimi bitmeden durdu. Yeniden deneyin."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Bu bilgisayarda dosyalar seçin.",
     "related_missing": "Bu proje artık kitaplığınızda değil, bu yüzden not ona bağlanamıyor.",
     "related_is_note": "Bir not yalnızca bir projeye bağlanabilir, başka bir nota bağlanamaz."
+  },
+  "chat_tree": {
+    "no_git": "Bu proje bir Git deposunun en üst klasörü değil, bu yüzden Oleafly bunun için çalışma ağacı oluşturamıyor. Bunun yerine Ayrı kopya'yı seçin.",
+    "bare_repository": "Bu projenin Git deposunun çalışma klasörü yok, bu yüzden Oleafly ondan çalışma ağacı oluşturamıyor. Bunun yerine Ayrı kopya'yı seçin.",
+    "no_commits": "Bu projenin Git deposunda henüz işleme yok. Dosyalarınızı bir kez işleyip yeniden deneyin ya da Ayrı kopya'yı seçin.",
+    "too_large": "Bu proje, kendine ait bir çalışma alanı için çok büyük. Bir sohbet çalışma alanı en fazla {{files}} dosya ve {{gigabytes}} GB alabilir.",
+    "missing": "Bu sohbetin çalışma alanı artık yok. Atılmış olabilir."
   }
 }

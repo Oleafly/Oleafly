@@ -226,8 +226,8 @@ involved. Turning the setting off removes the symlinks again.
 
 Your MCP client (Claude Desktop, Claude Code, and others) already asks you to approve tool use on its side before it ever calls Oleafly. Oleafly's own approval is a second, deeper gate that shows the actual change, and it is the one that still protects you after you click "Always allow" in the client. Choose how much of it you want with the **approval policy** in Settings:
 
-- **Confirm every change** (default): every write, rename, and delete shows an approval card in Oleafly (with a red/green diff when content rewrites, a rendered image for figures). The card floats as "External agent request (MCP)".
-- **Auto-approve edits, confirm deletes**: writes and renames apply immediately while an Oleafly window owns the renderer session. Deletes still show a card. **Always allow** on a card turns this on for the rest of the session.
+- **Confirm every change** (default): every write, rename, and delete asks first. An approval strip in the bottom right corner of the Oleafly window names the request, such as "File change approval · MCP client", with Decline and Approve, and a changed file opens in the editor at its first change. The arrow on the strip shows the whole request.
+- **Auto-approve edits, confirm deletes**: writes and renames apply immediately while an Oleafly window owns the renderer session. Deletes still ask on the strip. **Always allow this session** in the strip's … menu turns this on for the rest of the session.
 - **Trust this connection**: mutating tools do not prompt, but still require an active Oleafly renderer to enforce the policy. Use this only when you trust the client and its own approval controls.
 - **Read-only mode** (separate toggle) removes mutating tools from `tools/list` entirely, so an external app can read and compile but never modify files, whatever the policy.
 - **Notes**: changes to an existing note always arrive as suggestions you accept or reject in the note, whatever the policy. Creating a note asks first unless the policy is **Trust this connection**.

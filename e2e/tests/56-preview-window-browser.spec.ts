@@ -161,26 +161,23 @@ test("detached preview two-page layout, previous/input/next, and invalid bounds 
   );
 });
 
-test("the document outline slides in and back out", async ({ page }) => {
+test("the document outline floats over the page and leaves with its close button", async ({ page }) => {
   await openHarness(page, 1);
-  const outline = page.locator("#detached-pdf-outline");
-  const left = async () => Math.round((await outline.boundingBox())!.x);
-  const panelWidth = async () => Math.round((await outline.boundingBox())!.width);
-
-  const hidden = await left();
-  expect(hidden).toBeLessThanOrEqual(-(await panelWidth()));
-  await expect(outline).toHaveAttribute("inert", "");
-  await expect(outline).toHaveCSS("transition-duration", "0.2s");
+  const outline = page.locator("#pdf-outline-panel");
+  const scroller = page.locator("[data-pdf-scroll-root]");
 
   await page.getByRole("button", { name: "Document outline", exact: true }).click();
-  await expect(outline).not.toHaveAttribute("inert", "");
-  await expect.poll(left).toBeGreaterThanOrEqual(0);
+  await expect(outline).toBeVisible();
+  await expect(outline).not.toHaveAttribute("data-docked");
+  await expect
+    .poll(async () => {
+      const [panel, pdf] = await Promise.all([outline.boundingBox(), scroller.boundingBox()]);
+      return panel && pdf ? panel.x < pdf.x + pdf.width && panel.x + panel.width > pdf.x : false;
+    })
+    .toBe(true);
 
-  await page
-    .getByRole("button", { name: "Close document outline" })
-    .click();
-  await expect.poll(left).toBeLessThanOrEqual(-(await panelWidth()));
-  await expect(outline).toHaveAttribute("inert", "");
+  await page.getByRole("button", { name: "Close document outline" }).click();
+  await expect(outline).toHaveCount(0);
 });
 
 test("paging scrolls the preview pane, not the page around it", async ({ page }) => {

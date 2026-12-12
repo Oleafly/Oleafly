@@ -696,3 +696,40 @@ fn a_file_counts_as_partly_undone_only_when_it_is_an_exact_mix() {
         &mix.replace("graphs", "trees")
     ));
 }
+
+#[test]
+fn review_units_report_lines_on_every_side() {
+    let before = "intro\nThe cat sat.\nend\n";
+    let after = "intro\nThe dog sat.\nend\n";
+    let current = "new first line\nintro\nThe dog sat.\nend\n";
+    let ReviewUnits { units, mixed } = review_units("main.tex", before, after, Some(current));
+    assert!(!mixed);
+    assert_eq!(units.len(), 1);
+    let unit = &units[0];
+    assert_eq!(unit.before_lines, [2, 2]);
+    assert_eq!(unit.after_lines, [2, 2]);
+    assert_eq!(unit.current_lines, Some([3, 3]));
+    assert_eq!(unit.line, 2);
+    assert_eq!(unit.state, UnitState::Applied);
+    let detached = review_units("main.tex", before, after, None);
+    assert_eq!(detached.units[0].current_lines, None);
+    assert_eq!(detached.units[0].state, UnitState::Edited);
+}
+
+#[test]
+fn review_units_count_offsets_in_utf16() {
+    let before = "é x\n";
+    let after = "é y\n";
+    let units = review_units("notes.txt", before, after, Some(after)).units;
+    assert_eq!((units[0].from_a, units[0].to_a), (2, 3));
+    assert_eq!(utf16_offsets("aé😀b", &[0, 1, 3, 7]), vec![0, 1, 2, 4]);
+}
+
+#[test]
+fn a_line_index_spans_ranges_and_empty_points() {
+    let index = LineIndex::new("one\ntwo\nthree");
+    assert_eq!(index.span(&(0..3)), [1, 1]);
+    assert_eq!(index.span(&(0..4)), [1, 1]);
+    assert_eq!(index.span(&(4..13)), [2, 3]);
+    assert_eq!(index.span(&(8..8)), [3, 3]);
+}

@@ -1,3 +1,4 @@
+import { acpSettledTool, acpToolEntry, type Relative, relativeFields, relativeTo } from "@/components/ai/work/acp-tool-entry";
 import { coalesceTranscriptEvents } from "@/lib/chat-activity";
 import { i18n } from "@/i18n";
 import type {
@@ -11,8 +12,6 @@ import { approvalStatusLabel, phaseLabel, runStateLabel } from "./task-status";
 
 export interface TaskTimelineTool extends ToolEntry {
   id: string;
-  input?: string;
-  interrupted?: boolean;
 }
 
 interface TimelineBase {
@@ -60,9 +59,20 @@ function toolPhase(event: TaskToolEvent, name: string, matched: string | null): 
   return matched || looksLikeCallId(name) ? "result" : "request";
 }
 
+export interface TaskToolContext {
+  readonly runtime: "acp" | "builtin";
+  readonly root?: string | null;
+}
+
+const BUILTIN: TaskToolContext = { runtime: "builtin" };
+
 interface TimelineState {
+  runtime: TaskToolContext["runtime"];
+  cut: boolean;
+  relative: Relative;
   items: TaskTimelineItem[];
   byCall: Map<string, TaskTimelineTool>;
+  at: Map<string, number>;
   unresolved: string[];
 }
 
@@ -130,7 +140,72 @@ function updateTool(
   if (status) existing.status = status;
 }
 
+const ACP_FALLBACK_NAME = "Agent tool";
+const ACP_FIELDS = ["kind", "status", "rawInput", "locations", "rawOutput", "content"] as const;
+const ACP_STATUS: Readonly<Record<string, string>> = { running: "in_progress", done: "completed", error: "failed" };
+const LEADING_KEYS = [',"content":', ',"rawOutput":', ',"locations":', ',"rawInput":'] as const;
+
+function fieldsOf(text: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(text);
+    return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function detailFields(detail: string): Record<string, unknown> {
+  const whole = fieldsOf(detail);
+  if (whole) return whole;
+  for (const key of LEADING_KEYS) {
+    for (let at = detail.indexOf(key); at > 0; at = detail.indexOf(key, at + 1)) {
+      const head = fieldsOf(`${detail.slice(0, at)}}`);
+      if (head) return head;
+    }
+  }
+  return {};
+}
+
+function acpData(event: TaskToolEvent, id: string, relative: Relative): Record<string, unknown> {
+  const fields = detailFields(event.detail);
+  const data: Record<string, unknown> = { toolCallId: id };
+  const name = event.name.trim();
+  if (name && !(event.phase !== "request" && name === ACP_FALLBACK_NAME)) data.title = relative(name);
+  for (const key of ACP_FIELDS) {
+    const value = fields[key];
+    if (value === undefined || value === null) continue;
+    data[key] = key === "rawOutput" ? value : relativeFields(value, relative);
+  }
+  if (data.status === undefined && event.status) data.status = ACP_STATUS[event.status];
+  return data;
+}
+
+function applyAcpToolEvent(state: TimelineState, base: TimelineBase, event: TaskToolEvent) {
+  const id = event.callId ?? base.key;
+  const previous = state.byCall.get(id);
+  if (!previous && state.cut && event.phase !== undefined && event.phase !== "request") return;
+  const tool = { ...acpToolEntry(acpData(event, id, state.relative), previous, base.createdAt), id };
+  state.byCall.set(id, tool);
+  const at = state.at.get(id);
+  if (at === undefined) {
+    state.at.set(id, state.items.length);
+    state.items.push({ ...base, kind: "tool", tool });
+  } else {
+    const item = state.items[at];
+    if (item.kind === "tool") state.items[at] = { ...item, tool };
+  }
+  if (tool.status === "running") {
+    if (!state.unresolved.includes(id)) state.unresolved.push(id);
+  } else {
+    resolveCall(state.unresolved, id);
+  }
+}
+
 function applyToolEvent(state: TimelineState, base: TimelineBase, event: TaskToolEvent) {
+  if (state.runtime === "acp") {
+    applyAcpToolEvent(state, base, event);
+    return;
+  }
   const name = event.name.trim();
   const matched = name && state.unresolved.includes(name) ? name : null;
   const phase = toolPhase(event, name, matched);
@@ -138,6 +213,7 @@ function applyToolEvent(state: TimelineState, base: TimelineBase, event: TaskToo
     event.callId ?? untaggedCallId(phase, matched, state.unresolved, base.key);
   const status = toolStatus(event.status) ?? (phase === "result" ? "done" : undefined);
   const existing = state.byCall.get(resolved);
+  if (!existing && state.cut && phase !== "request") return;
   if (!existing) {
     const tool = createTool(event, name, phase, resolved, status);
     state.byCall.set(resolved, tool);
@@ -220,7 +296,16 @@ function appendEntry(
 function markInterrupted(state: TimelineState) {
   for (const id of state.unresolved) {
     const tool = state.byCall.get(id);
-    if (tool?.status === "running") tool.interrupted = true;
+    if (tool?.status !== "running") continue;
+    if (state.runtime === "builtin") {
+      tool.interrupted = true;
+      continue;
+    }
+    const at = state.at.get(id);
+    const item = at === undefined ? undefined : state.items[at];
+    if (at !== undefined && item?.kind === "tool") {
+      state.items[at] = { ...item, tool: { ...acpSettledTool(tool, "stopped", item.createdAt), id } };
+    }
   }
 }
 
@@ -230,9 +315,22 @@ interface TimelineSegment {
   calls: ReadonlySet<string>;
 }
 
-function buildSegment(events: readonly TaskTranscriptEvent[], running: boolean): TimelineSegment {
+function buildSegment(
+  events: readonly TaskTranscriptEvent[],
+  running: boolean,
+  context: TaskToolContext,
+  cut: boolean,
+): TimelineSegment {
   const merged = coalesceTranscriptEvents(events);
-  const state: TimelineState = { items: [], byCall: new Map(), unresolved: [] };
+  const state: TimelineState = {
+    runtime: context.runtime,
+    cut,
+    relative: relativeTo(context.root),
+    items: [],
+    byCall: new Map(),
+    at: new Map(),
+    unresolved: [],
+  };
   const usage: TaskTimelineUsage = { inputTokens: null, outputTokens: null };
 
   for (const entry of merged) {
@@ -257,8 +355,10 @@ function buildSegment(events: readonly TaskTranscriptEvent[], running: boolean):
 export function buildTaskTimeline(
   events: readonly TaskTranscriptEvent[],
   running = true,
+  context: TaskToolContext = BUILTIN,
+  cut = false,
 ): TaskTimeline {
-  return buildSegment(events, running).timeline;
+  return buildSegment(events, running, context, cut).timeline;
 }
 
 export function latestTimelineUsage(events: readonly TaskTranscriptEvent[]): TaskTimelineUsage {
@@ -321,13 +421,15 @@ export function buildTaskTimelineIncremental(
   events: readonly TaskTranscriptEvent[],
   running: boolean,
   cache: TaskTimelineCache | null,
+  context: TaskToolContext = BUILTIN,
+  cut = false,
 ): { timeline: TaskTimeline; cache: TaskTimelineCache } {
   let settled = cache && startsWith(events, cache.rows) ? cache : NOTHING_SETTLED;
   let start = settled.rows.length;
   if (events.length - start > 2 * TIMELINE_LIVE_ROWS && events.length - settled.triedAt >= TIMELINE_LIVE_ROWS) {
     const end = events.length - TIMELINE_LIVE_ROWS;
     const rows = events.slice(start, end);
-    const segment = buildSegment(rows, true);
+    const segment = buildSegment(rows, true, context, cut);
     if (segment.settled && !continuesText(events[end - 1], events[end]) && !namesCall(rows, settled.calls)) {
       settled = {
         rows: events.slice(0, end),
@@ -342,7 +444,10 @@ export function buildTaskTimelineIncremental(
   }
   const rest = start === 0 ? events : events.slice(start);
   if (namesCall(rest, settled.calls)) {
-    return { timeline: buildTaskTimeline(events, running), cache: { ...NOTHING_SETTLED, triedAt: events.length } };
+    return {
+      timeline: buildTaskTimeline(events, running, context, cut),
+      cache: { ...NOTHING_SETTLED, triedAt: events.length },
+    };
   }
-  return { timeline: joined(settled.timeline, buildSegment(rest, running).timeline), cache: settled };
+  return { timeline: joined(settled.timeline, buildSegment(rest, running, context, cut).timeline), cache: settled };
 }

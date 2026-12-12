@@ -908,7 +908,7 @@ describe("PdfViewer production geometry and lifecycle wiring", () => {
       userUnit: index % 2 ? 1.5 : 1,
     }));
     const view = render(
-      <PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} />,
+      <PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} sharedView />,
     );
     await waitFor(() => expect(view.container.querySelectorAll("[data-page]")).toHaveLength(30));
 

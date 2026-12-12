@@ -2305,3 +2305,44 @@ mod run_rows {
         );
     }
 }
+
+#[test]
+fn feedback_resumes_a_reviewed_task_in_its_own_workspace_and_session() {
+    let (_temp, store) = store();
+    let task = reviewable_task(&store);
+    let isolation = task.isolation.clone().unwrap();
+
+    let resumed = store.resume_with_feedback(&task.id).unwrap();
+
+    assert_eq!(resumed.status, ResearchTaskStatus::Queued);
+    assert!(resumed.start_requested);
+    assert_eq!(
+        resumed.pending_start,
+        Some(PendingStart::Resume {
+            isolation: isolation.clone(),
+            reason: crate::model::ResumeReason::Feedback,
+            previous_native_session_id: Some("native-session".into()),
+        })
+    );
+    let claimed = store.claim_next().unwrap().unwrap();
+    assert_eq!(claimed.id, task.id);
+    assert_eq!(claimed.isolation.as_ref(), Some(&isolation));
+    assert!(store.resume_with_feedback(&task.id).is_err());
+}
+
+#[test]
+fn feedback_is_refused_while_an_apply_is_running() {
+    let (_temp, store) = store();
+    let task = reviewable_task(&store);
+    store
+        .begin_apply(&task.id, task.execution_generation, 1, &["main.tex".into()])
+        .unwrap();
+
+    let error = store.resume_with_feedback(&task.id).unwrap_err();
+
+    assert_eq!(error, "This task is no longer waiting for review.");
+    assert_eq!(
+        store.require(&task.id).unwrap().status,
+        ResearchTaskStatus::AwaitingReview
+    );
+}

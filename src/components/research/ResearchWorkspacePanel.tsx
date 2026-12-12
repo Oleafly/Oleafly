@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical, Settings2 } from "lucide-react";
 import { SidebarPanelHeader } from "@/components/layout/SidebarSection";
@@ -13,9 +13,7 @@ import { ResearchTasksPanel, type ResearchTaskAgentOption } from "@/components/r
 import { deriveProviderState } from "@/components/ai/provider-config";
 import { useAgentTargets } from "@/components/ai/use-agent-targets";
 import { configuredModelGroups } from "@/lib/ai-model-groups";
-import type { ResearchTask } from "@/lib/research-tasks";
-import { useAcpSessionsStore } from "@/store/acp-sessions";
-import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
+import { modelIsChatOnly } from "@/lib/ai-model-state";
 import { useFilesStore } from "@/store/files";
 import { useResearchTasksStore } from "@/store/research-tasks";
 import { useSettingsStore } from "@/store/settings";
@@ -43,10 +41,14 @@ export function ResearchWorkspacePanel() {
   const groups = useMemo(() => {
     if (!config) return [];
     const state = deriveProviderState(config);
+    const runsTools = (providerId: string, modelId: string) =>
+      !modelIsChatOnly(state.providerModelsMap[providerId]?.find((stored) => stored.id === modelId));
     return configuredModelGroups(
       { keys: state.keysMap, customProviders: state.customProviders, providerModels: state.providerModelsMap },
       { keep: { providerId: state.provider, modelId: state.model } },
-    );
+    )
+      .map((group) => ({ ...group, models: group.models.filter((model) => runsTools(group.id, model.id)) }))
+      .filter((group) => group.models.length > 0);
   }, [config]);
   const targets = useAgentTargets(projectId, groups);
   const agents = useMemo<ResearchTaskAgentOption[]>(() => targets.map((target) => ({
@@ -61,14 +63,6 @@ export function ResearchWorkspacePanel() {
     available: !target.taskUnavailableReason,
     unavailableReason: target.taskUnavailableReason ?? undefined,
   })), [groups, targets]);
-  const openSession = useCallback((task: ResearchTask) => {
-    if (!projectId || task.runtimeId !== "acp" || !task.nativeSessionId) return;
-    useResearchTasksStore.getState().setDetailOpen(false);
-    useAssistantRuntimeStore.getState().setRuntime("acp");
-    useAcpSessionsStore.getState().setActive(projectId, task.nativeSessionId);
-    void useAcpSessionsStore.getState().open(projectId, task.nativeSessionId).catch(() => {});
-    useSettingsStore.getState().setAssistantOpen(true);
-  }, [projectId]);
   const openSettings = () => {
     const settings = useSettingsStore.getState();
     settings.setSettingsInitialSection("research");
@@ -105,7 +99,7 @@ export function ResearchWorkspacePanel() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="tasks" className="min-h-0 flex-1 overflow-auto">
-          <ResearchTasksPanel projectId={projectId} agents={agents} customProviders={config?.ai_custom_providers} onOpenSession={openSession} />
+          <ResearchTasksPanel projectId={projectId} agents={agents} customProviders={config?.ai_custom_providers} />
         </TabsContent>
         <TabsContent value="folders" ref={foldersRef} className="min-h-0 flex-1 overflow-auto">
           {projectId ? (

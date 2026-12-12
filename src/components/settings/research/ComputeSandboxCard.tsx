@@ -152,6 +152,7 @@ function SandboxAccess({
       <div className="flex items-center justify-between gap-2">
         <SectionHeading as="h4">{t(($) => $.researchTools.compute.sandbox.access)}</SectionHeading>
         <Button
+          danger
           size="xs"
           variant="outline"
           disabled={removing || grants.length === 0}

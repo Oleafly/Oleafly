@@ -1,189 +1,154 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { ApprovalModeSelector } from "./ApprovalModeSelector";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ApprovalMode } from "@oleafly/ai-tools";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { type ToolbarControl, ToolbarOverflow } from "@/components/ui/toolbar-overflow";
+import { type AccessControlInput, accessControl, builtInAccessChoices } from "./ApprovalModeSelector";
 
-describe("ApprovalModeSelector", () => {
-  it.each([
-    ["ask-for-approval", "bg-emerald-500/10", true],
-    ["approve-for-me", "bg-amber-500/10", true],
-    ["full-access", "bg-red-500/10", true],
-    ["custom", "bg-sky-500/10", true],
-  ] as const)("styles %s with only its intended selection color", (mode, expectedClass, colored) => {
-    render(
-      <ApprovalModeSelector
-        mode={mode}
-        onChange={vi.fn()}
-        onOpenProjectRules={vi.fn()}
-      />,
-    );
+const t = i18n.getFixedT<["common", "ai"]>(null, ["common", "ai"]);
 
-    const trigger = screen.getByRole("button", { name: /Approval mode\./u });
-    expect(trigger).toHaveClass(expectedClass);
-    const tintPattern = /\b(?:bg|border|text)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary|destructive)(?:-|\/|\b)/u;
-    expect(tintPattern.test(trigger.className)).toBe(colored);
-    if (!colored) {
-      expect(trigger).toHaveClass("border-border/70", "bg-muted/40");
-    }
+function access(overrides: Partial<AccessControlInput> = {}): ToolbarControl {
+  const control = accessControl({
+    t,
+    items: builtInAccessChoices(t),
+    mode: "ask-for-approval",
+    onChange: vi.fn(),
+    onOpenProjectRules: vi.fn(),
+    ...overrides,
+  });
+  if (!control) throw new Error("expected the access control");
+  return control;
+}
+
+function collapsed(control: ToolbarControl) {
+  if (!control.collapsed) throw new Error("expected a collapsed form");
+  return control.collapsed;
+}
+
+function openAccess(trigger: HTMLElement) {
+  fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" });
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("accessControl", () => {
+  it("gives the composer's access control the shared control look, with no tinted pill", () => {
+    render(access({ mode: "approve-for-me" }).render());
+
+    const trigger = screen.getByRole("button", { name: "Approval mode. Approve for me" });
+    expect(trigger).toHaveClass("h-7", "rounded-lg", "px-2", "gap-1.5", "text-sm", "font-medium");
+    expect(trigger.className).not.toMatch(/\b(?:bg|border)-(?:emerald|amber|red|sky)-/u);
   });
 
-  it("keeps the full active mode in a tooltip when its label collapses", async () => {
-    render(
-      <ApprovalModeSelector
-        mode="custom"
-        onChange={vi.fn()}
-        onOpenProjectRules={vi.fn()}
-      />,
-    );
-
-    const trigger = screen.getByRole("button", {
-      name: "Approval mode. Custom (approvals.toml)",
-    });
-    expect(trigger).toHaveClass("ai-composer-approval-trigger");
-    const label = screen.getByText("Custom (approvals.toml)");
-    expect(label).toHaveClass("ai-composer-approval-value");
-    expect(label).not.toHaveClass("hidden");
-
-    fireEvent.mouseEnter(trigger.parentElement as HTMLElement);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Custom (approvals.toml)",
-    );
+  it("offers the four modes with padlock icons, and marks only Full access as risky", () => {
+    const choices = builtInAccessChoices(t);
+    expect(choices.map((choice) => [choice.value, choice.label, Boolean(choice.destructive)])).toEqual([
+      ["ask-for-approval", "Ask for approval", false],
+      ["approve-for-me", "Approve for me", false],
+      ["full-access", "Full access", true],
+      ["custom", "Custom (approvals.toml)", false],
+    ]);
+    expect(choices.every((choice) => choice.description && choice.icon)).toBe(true);
   });
 
-  it("gives the selector and shield comfortable left spacing", () => {
-    render(
-      <ApprovalModeSelector
-        mode="approve-for-me"
-        onChange={vi.fn()}
-        onOpenProjectRules={vi.fn()}
-      />,
-    );
-
-    const trigger = screen.getByRole("button", {
-      name: "Approval mode. Approve for me",
-    });
-    expect(trigger.closest(".ai-composer-approval")).toHaveClass("ml-1.5");
-    expect(trigger).toHaveClass("pl-2.5", "pr-2");
+  it("shows the mode's icon, name and chevron, and only the icon when collapsed", () => {
+    const control = access({ mode: "approve-for-me" });
+    const { unmount } = render(control.render());
+    const bar = screen.getByTestId("ai-access-picker");
+    expect(bar).toHaveAccessibleName("Approval mode. Approve for me");
+    expect(bar).toHaveTextContent("Approve for me");
+    expect(bar.querySelectorAll("svg")).toHaveLength(2);
+    unmount();
+    render(collapsed(control).render());
+    const icon = screen.getByTestId("ai-access-picker");
+    expect(icon).toHaveAccessibleName("Approval mode. Approve for me");
+    expect(icon).not.toHaveTextContent("Approve for me");
+    expect(icon.querySelectorAll("svg")).toHaveLength(1);
+    expect(collapsed(control).width).toBeLessThan(control.width);
   });
 
-  it("shows the active mode and exposes exactly four choices", () => {
-    render(
-      <ApprovalModeSelector
-        mode="approve-for-me"
-        onChange={vi.fn()}
-        onOpenProjectRules={vi.fn()}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Approval mode. Approve for me" }));
-
-    expect(screen.getByRole("button", { name: "Ask for approval" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Approve for me" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Full access" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Custom (approvals.toml)" })).toBeInTheDocument();
-    expect(
-      screen
-        .getAllByRole("button")
-        .filter((button) => button.getAttribute("aria-pressed") !== null),
-    ).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "Approve for me" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Full access" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+  it("tints only the Full access icon", () => {
+    render(access({ mode: "full-access" }).render());
+    const trigger = screen.getByRole("button", { name: "Approval mode. Full access" });
+    expect(trigger.querySelector("svg")).toHaveClass("text-destructive");
+    expect(trigger).not.toHaveClass("text-destructive");
+    expect(screen.getByText("Full access")).not.toHaveClass("text-destructive");
   });
 
-  it("switches to the selected mode", () => {
-    const onChange = vi.fn();
-    render(
-      <ApprovalModeSelector
-        mode="approve-for-me"
-        onChange={onChange}
-        onOpenProjectRules={vi.fn()}
-      />,
-    );
+  it("names the mode and says what it does in its tooltip", () => {
+    vi.useFakeTimers();
+    render(access({ mode: "custom" }).render());
+    fireEvent.mouseEnter(screen.getByTestId("ai-access-picker").parentElement as HTMLElement);
+    act(() => vi.advanceTimersByTime(400));
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip).toHaveTextContent("Custom (approvals.toml)");
+    expect(tooltip).toHaveTextContent("Use the rules in approvals.toml.");
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Approval mode. Approve for me" }));
-    fireEvent.click(screen.getByRole("button", { name: "Full access" }));
+  it("switches modes from radio rows with descriptions, and opens the project rules", async () => {
+    const onChange = vi.fn<(mode: ApprovalMode) => void>();
+    const onOpenProjectRules = vi.fn();
+    const { rerender } = render(access({ onChange }).render());
+    openAccess(screen.getByTestId("ai-access-picker"));
+    const menu = await screen.findByRole("menu");
+    const rows = await within(menu).findAllByRole("menuitemradio");
+    expect(rows).toHaveLength(4);
+    expect(screen.getByTestId("ai-access-ask-for-approval")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("ai-access-ask-for-approval").querySelector('[data-slot="check-badge"]')).not.toBeNull();
+    expect(screen.getByTestId("ai-access-full-access")).toHaveTextContent("Run tool actions without asking");
+    fireEvent.click(screen.getByTestId("ai-access-full-access"));
+    expect(onChange).toHaveBeenCalledWith("full-access");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 
+    rerender(access({ onOpenProjectRules }).render());
+    openAccess(screen.getByTestId("ai-access-picker"));
+    fireEvent.click(await screen.findByTestId("ai-access-project-rules"));
+    expect(onOpenProjectRules).toHaveBeenCalledOnce();
+  });
+
+  it("folds into More last, after every control with a fold order, as a submenu of the modes", async () => {
+    const onChange = vi.fn<(mode: ApprovalMode) => void>();
+    const control = access({ onChange });
+    expect(control.foldOrder).toBeUndefined();
+    render(<ToolbarOverflow label={"More controls"} controls={[control]} />);
+    fireEvent.click(screen.getByRole("button", { name: "More controls" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Approval mode. Ask for approval" }));
+    fireEvent.click(await screen.findByTestId("ai-access-full-access"));
     expect(onChange).toHaveBeenCalledWith("full-access");
   });
 
-  it("opens project approval settings from Custom mode", () => {
-    const onOpenProjectRules = vi.fn();
-    render(
-      <ApprovalModeSelector
-        mode="custom"
-        onChange={vi.fn()}
-        onOpenProjectRules={onOpenProjectRules}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Approval mode. Custom (approvals.toml)" }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Edit project rules" }));
-
-    expect(onOpenProjectRules).toHaveBeenCalledOnce();
+  it("stays visible but locked while a turn runs, with the reason in its tooltip", () => {
+    vi.useFakeTimers();
+    render(access({ disabled: true }).render());
+    const trigger = screen.getByTestId("ai-access-picker");
+    expect(trigger).toHaveAttribute("aria-disabled", "true");
+    openAccess(trigger);
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.mouseEnter(trigger.parentElement as HTMLElement);
+    act(() => vi.advanceTimersByTime(400));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("You can change this when the assistant finishes.");
   });
 
-  it.each([
-    ["ask-for-approval", "Ask for approval"],
-    ["approve-for-me", "Approve for me"],
-    ["full-access", "Full access"],
-  ] as const)("opens project approval settings from %s mode", (mode, label) => {
-    const onOpenProjectRules = vi.fn();
-    render(
-      <ApprovalModeSelector
-        mode={mode}
-        onChange={vi.fn()}
-        onOpenProjectRules={onOpenProjectRules}
-      />,
-    );
+  it("shows the first mode for a saved mode it does not know, and passes on only real modes", async () => {
+    const onChange = vi.fn<(mode: ApprovalMode) => void>();
+    const items = [...builtInAccessChoices(t), { value: "review-later", label: "Review later", testId: "ai-access-review-later" }];
+    render(access({ items, mode: "auto-review", onChange }).render());
 
-    fireEvent.click(screen.getByRole("button", { name: `Approval mode. ${label}` }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit project rules" }));
+    const trigger = screen.getByRole("button", { name: "Approval mode. Ask for approval" });
+    openAccess(trigger);
+    expect(await screen.findByTestId("ai-access-ask-for-approval")).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByTestId("ai-access-review-later"));
 
-    expect(onOpenProjectRules).toHaveBeenCalledOnce();
-  });
-
-  it("cannot switch modes while disabled", () => {
-    render(
-      <ApprovalModeSelector
-        mode="ask-for-approval"
-        onChange={vi.fn()}
-        onOpenProjectRules={vi.fn()}
-        disabled
-      />,
-    );
-
-    const trigger = screen.getByRole("button", {
-      name: "Approval mode. Ask for approval",
-    });
-    expect(trigger).toBeDisabled();
-    fireEvent.click(trigger);
-    expect(screen.queryByRole("button", { name: "Full access" })).not.toBeInTheDocument();
-  });
-
-  it("closes an open mode menu when it becomes disabled", () => {
-    const onChange = vi.fn();
-    const props = {
-      mode: "approve-for-me" as const,
-      onChange,
-      onOpenProjectRules: vi.fn(),
-    };
-    const rendered = render(<ApprovalModeSelector {...props} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Approval mode. Approve for me" }));
-    expect(screen.getByRole("button", { name: "Full access" })).toBeInTheDocument();
-
-    rendered.rerender(<ApprovalModeSelector {...props} disabled />);
-
-    expect(screen.queryByRole("button", { name: "Full access" })).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("is absent when no modes are offered", () => {
+    expect(
+      accessControl({ t, items: [], mode: "ask-for-approval", onChange: vi.fn(), onOpenProjectRules: vi.fn() }),
+    ).toBeNull();
   });
 });

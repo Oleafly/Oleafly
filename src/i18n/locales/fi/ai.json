@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Avustajan ajoympäristö",
     "builtIn": "Oleafly-agentti",
     "cli": "Komentoriviagentti"
   },
   "shell": {
     "float": "Irrota avustaja kelluvaksi",
-    "floatAriaLabel": "Irrota avustaja kellumaan sovelluksen päälle",
     "overlayTitle": "Tekoälyavustaja",
     "dockAriaLabel": "Telakoi keskustelu takaisin sivupalkkiin",
     "floatingNotice": "Avustaja kelluu sovelluksen päällä.",
@@ -39,42 +37,12 @@
     },
     "selectorAriaLabel": "Hyväksyntätila. {{mode}}",
     "editProjectRules": "Muokkaa projektin sääntöjä",
-    "confirm": {
-      "command": "Vahvista komento",
-      "externalTool": "Vahvista ulkoisen työkalun toiminto",
-      "internet": "Vahvista verkkoyhteys",
-      "edit": "Vahvista tekoälyn muokkaus",
-      "researchTask": "Vahvista tutkimustehtävä",
-      "note": "Vahvista uusi muistiinpano"
-    },
-    "headline": {
-      "command": "Avustaja haluaa suorittaa tämän komennon",
-      "externalTool": "Avustaja haluaa käyttää ulkoista työkalua",
-      "internet": "Avustaja haluaa käyttää verkkoyhteyttä",
-      "edit": "Avustaja haluaa muuttaa tiedostoja",
-      "researchTask": "Avustaja haluaa luoda tutkimustehtävän",
-      "note": "Avustaja haluaa luoda muistiinpanon"
-    },
     "mcpNote": "Tämä lähettää alla olevat argumentit määritetylle MCP-palvelimelle.",
-    "line": "rivi {{line}}",
     "sessionAutoApprove": "Istunnon automaattinen hyväksyntä on päällä kirjoituksille (poistot vaativat yhä napsautuksen).",
-    "commandLabel": "Komento",
     "workingDirectory": "Työhakemisto",
     "mcpServer": "MCP-palvelin",
     "toolLabel": "Työkalu",
-    "arguments": "Argumentit",
     "figureAlt": "Kuvan esikatselu",
-    "firstChange": "ensimmäinen muutos · L{{line}}",
-    "reject": "Hylkää",
-    "alwaysInProject": "Aina tässä projektissa",
-    "alwaysInProjectAriaLabel": "Salli aina tässä projektissa",
-    "alwaysAllow": "Salli aina",
-    "approve": "Hyväksy",
-    "external": {
-      "title": "Ulkoisen agentin pyyntö (MCP)",
-      "moreWaiting_one": "{{count}} muu odottaa",
-      "moreWaiting_other": "{{count}} muuta odottaa"
-    },
     "researchTask": {
       "note": "Tehtävä työskentelee itsekseen projektin kopiossa. Tarkistat sen muutokset jälkikäteen.",
       "title": "Otsikko",
@@ -125,17 +93,11 @@
     "sentAsText": "Tiedosto {{name}} lähetettiin tekstinä, koska tämä malli ei osaa lukea sitä tiedostona.",
     "skipped": "Tiedostoa {{name}} ei lähetetty.",
     "dropUnreadable": "Kohteita {{names}} ei voitu lukea.",
-    "notReplayed": "Vanhan version tallentamia tiedostoja ei voi lähettää uudelleen: {{names}}."
+    "notReplayed": "Vanhan version tallentamia tiedostoja ei voi lähettää uudelleen: {{names}}.",
+    "preview": "Esikatsele {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "SUUNNITELMA",
-      "step": "VAIHE {{current}}/{{total}}",
-      "review": "TARKISTUS"
-    },
     "plan": {
-      "detailsAriaLabel": "Suunnitelman tiedot",
-      "headingPlan": "Suunnitelma",
       "headingChanges": "Muutokset",
       "approve": "Hyväksy suunnitelma",
       "revise": "Muokkaa",
@@ -156,25 +118,12 @@
       "committed": "Vahvistettu {{commit}}"
     },
     "runSummary": {
-      "plan": "Suunnitelma",
       "stepsDone": "{{done}}/{{total}} valmiina",
       "filesChanged_one": "{{count}} tiedosto muuttui",
       "filesChanged_other": "{{count}} tiedostoa muuttui"
     },
     "copyMessage": "Kopioi viesti",
-    "exploration": {
-      "explored": "Tutkittu",
-      "exploredItems": "Tutkittu: {{items}}",
-      "files_one": "yksi tiedosto",
-      "files_other": "{{count}} tiedostoa",
-      "searches_one": "yksi haku",
-      "searches_other": "{{count}} hakua",
-      "lists_one": "yksi listaus",
-      "lists_other": "{{count}} listausta"
-    },
     "reasoning": {
-      "thinking": "Ajattelee…",
-      "thoughtFor": "Ajatteli {{seconds}} s",
       "label": "Päättely"
     },
     "subagent": {
@@ -186,11 +135,6 @@
       "errorBody": "Agentti ei saanut tätä tehtävää valmiiksi.",
       "stoppedBody": "Tehtävä pysäytettiin ennen vastausta.",
       "openTask": "Avaa tehtävä"
-    },
-    "workedSteps": {
-      "duration": "Työskenteli {{seconds}} s",
-      "steps_one": "Kävi läpi {{count}} vaiheen",
-      "steps_other": "Kävi läpi {{count}} vaihetta"
     },
     "steered": "Ohjattu",
     "toolOutputError": "Virhe: {{message}}",
@@ -209,41 +153,111 @@
         "inSettings": "kohdassa Asetukset, Tekoälyavustaja",
         "modelMenu": "yllä olevasta mallivalikosta"
       }
+    },
+    "timeline": {
+      "openDiff": "Avaa vertailu",
+      "workingFor": "Työskentelee ({{duration}})",
+      "working": "Työskentelee",
+      "workedFor": "Työskenteli {{duration}}",
+      "worked": "Työskenteli",
+      "stoppedAfter": "Pysäytit {{duration}} jälkeen",
+      "stoppedResponse": "Pysäytit tämän vastauksen",
+      "continuedFor": "Jatkoi {{duration}}",
+      "continued": "Jatkoi",
+      "thinking": "Ajattelee",
+      "thoughtFor": "Ajatteli {{duration}}",
+      "toolFailed": "{{label}}, työkalukutsu epäonnistui",
+      "stoppedBadge": "Pysäytetty",
+      "finished": "{{agent}} on valmis",
+      "stopped": "{{agent}} pysäytettiin"
+    },
+    "queue": {
+      "label_one": "{{count}} viesti jonossa",
+      "label_other": "{{count}} viestiä jonossa",
+      "item": "Jonossa oleva viesti {{position}}/{{count}}, lähettämättä",
+      "showAll_one": "Näytä {{count}} jonossa oleva viesti",
+      "showAll_other": "Näytä kaikki {{count}} jonossa olevaa viestiä",
+      "showFewer": "Näytä vähemmän",
+      "sendNow": "Lähetä nyt",
+      "status": {
+        "queued": "Jonossa seuraavaan vuoroon",
+        "waiting": "Odotetaan turvallista kohtaa ajossa",
+        "sending": "Lähetettiin seuraavana vuorona",
+        "steered": "Ohjattiin käynnissä olevaan vuoroon"
+      },
+      "attachments_one": "{{count}} liite",
+      "attachments_other": "{{count}} liitettä"
+    },
+    "codeBlock": {
+      "runInTerminal": "Suorita päätteessä"
     }
   },
   "composer": {
-    "addContext": "Lisää taustatietoa",
     "mentionMenuAgentsAndFiles": "Agentit ja projektin tiedostot",
     "mentionMenuFiles": "Projektin tiedostot",
     "mentionHeadingAgents": "Delegoi agentille",
     "mentionHeadingFiles": "Projektin tiedostot",
     "slashMenuAriaLabel": "Kauttaviivakomennot",
     "placeholderEngineUnavailable": "Dokumenttimoottori ei ole käytettävissä. Tekoälymuokkaus on pois käytöstä",
-    "placeholderDefault": "Pyydä tekoälyltä apua dokumenttiin…",
+    "placeholderDefault": "Kysy mitä tahansa. Merkillä @ saat tiedostot ja kansiot, merkillä $ taidot ja merkillä / komennot",
     "planRevisionPlaceholder": "Kuvaile, mitä suunnitelmassa pitäisi muuttaa",
     "prompts": "Kehotteet",
-    "promptShortcutsAriaLabel": "Kehotteiden pikavalinnat",
     "persona": "Persoona",
     "personaActiveTooltip": "{{name}} on aktiivinen ja korvaa oletusohjeet.",
-    "personaChoose": "Valitse persoona",
-    "personaActiveAriaLabel": "Persoona. {{name}} on aktiivinen ja korvaa oletusohjeet.",
-    "personaCreate": "Luo persoona asetuksissa",
     "personaNone": "Ei mitään",
-    "planModeOn": "Suunnittelutila päällä",
-    "planModeOff": "Suunnittelutila pois",
     "planModeAriaLabel": "Suunnittelutila",
-    "plan": "Suunnittele",
-    "planModeInfo": "Tietoja suunnittelutilasta",
     "planModeHint": "Suunnittelutila: avustaja ehdottaa suunnitelman ennen muokkaamista. Ota suunnittelutila pois päältä, niin avustaja saa suoran pääsyn kaikkiin työkaluihin.",
     "stop": "Pysäytä",
-    "stopTitle": "Pysäytä tuottaminen",
     "send": "Lähetä",
     "checkAgain": "Tarkista uudelleen",
     "resizeHandle": "Muuta viestikentän kokoa",
     "resizeHint": "Muuta kokoa vetämällä. Palauta kaksoisnapsauttamalla.",
     "removeContext": "Poista {{label}}",
     "contextFailed": "Liitettyä kontekstia ei voitu lukea. Viestiä ei lähetetty.",
-    "contextTooLarge": "Liitetty konteksti on liian pitkä. Poista osa ja yritä uudelleen."
+    "contextTooLarge": "Liitetty konteksti on liian pitkä. Poista osa ja yritä uudelleen.",
+    "messageAgent": "Viesti agentille {{agent}}",
+    "queue": "Lisää jonoon",
+    "steerHint": "Pidä {{key}} painettuna ja napsauta, niin viesti ohjataan käynnissä olevaan vuoroon",
+    "stopping": "Pysäytetään",
+    "stopAgain": "Pysäytä uudelleen",
+    "moreControls": "Lisää säätimiä",
+    "branch": "Haara {{branch}}",
+    "stripLabel": "Projektikansio ja haara",
+    "placeholderNewThread": "Kuvaile muutos, esitä kysymys tai liitä kuvia",
+    "noSkills": "Ei vastaavia taitoja. Kirjoita / komentoja varten.",
+    "lockedWhileRunning": "Voit muuttaa tätä, kun avustaja on valmis.",
+    "approvalPending": "Vastaa tähän hyväksyntäpyyntöön, niin voit jatkaa",
+    "plan": "Suunnitelma",
+    "personaAriaLabel": "Persoona: {{name}}",
+    "workspace": {
+      "heading": "Työtila",
+      "checkout": "Nykyinen työkopio",
+      "folder": "Projektikansio",
+      "worktree": "Uusi työpuu",
+      "copy": "Oma kopio",
+      "choice": "Työtila: {{name}}",
+      "locked": "Keskustelu pysyy siinä työtilassa, jossa se alkoi.",
+      "fromCurrentFiles": "Alkaa nykyisistä tiedostoista, vahvistamattomat muutokset mukaan lukien."
+    },
+    "dictation": {
+      "dictate": "Sanele",
+      "bar": "Sanelu",
+      "starting": "Odotetaan mikrofonia…",
+      "transcribing": "Litteroidaan…",
+      "transcribingPart": "Litteroidaan osaa {{chunk}}/{{chunks}}…",
+      "deniedMac": "Mikrofonin käyttöoikeus on pois päältä. Ota se käyttöön kohdassa Järjestelmäasetukset > Yksityisyys ja suojaus > Mikrofoni ja yritä sitten uudelleen.",
+      "deniedWindows": "Mikrofonin käyttöoikeus on pois päältä. Ota se käyttöön kohdassa Asetukset > Tietosuoja ja suojaus > Mikrofoni ja yritä sitten uudelleen.",
+      "deniedLinux": "Mikrofonin käyttöoikeus on pois päältä. Salli se järjestelmän ääni- tai yksityisyysasetuksissa ja yritä sitten uudelleen.",
+      "openPrivacy": "Avaa yksityisyysasetukset",
+      "noMicrophone": "Mikrofonia ei löytynyt.",
+      "noSpeech": "Puhetta ei kuulunut. Tarkista, että oikea mikrofoni on valittu sanelun asetuksissa.",
+      "modelMissing": "Sanelumallia ei ole ladattu.",
+      "download": "Lataa malli ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Ladataan mallia ({{progress}})",
+      "downloadFailed": "Lataus epäonnistui: {{message}}",
+      "failed": "Sanelu epäonnistui: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -277,10 +291,6 @@
     "recordSkill": {
       "label": "Tallenna taito",
       "description": "Tallenna tämän keskustelun toimintatapa muokattavaksi luonnokseksi"
-    },
-    "files": {
-      "label": "Tiedostot",
-      "description": "Liitä tiedostoja seuraavaan viestiin"
     }
   },
   "models": {
@@ -306,23 +316,43 @@
     "blockedWithReason": "Tämä malli on estetty avustajalta: {{reason}}",
     "blocked": "Tämä malli on estetty avustajalta.",
     "probeFailedWithDetail": "Tätä mallia ei voitu tarkistaa. {{detail}}",
-    "probeFailed": "Tätä mallia ei voitu tarkistaa."
+    "probeFailed": "Tätä mallia ei voitu tarkistaa.",
+    "railLabel": "Palvelut ja agentit",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Ladataan malleja",
+    "noProvider": "Tekoälypalvelua ei ole vielä määritetty.",
+    "setUpProvider": "Määritä palvelu",
+    "agentsFailed": "Komentoriviagentteja ei voitu ladata.",
+    "favorites": "Suosikit",
+    "addFavorite": "Lisää suosikkeihin",
+    "removeFavorite": "Poista suosikeista",
+    "noFavorites": "Ei vielä suosikkeja",
+    "noFavoritesHint": "Merkitse malli tähdellä, niin se pysyy tässä.",
+    "legacy": "Vanhemmat mallit",
+    "legacyCount_one": "{{count}} malli",
+    "legacyCount_other": "{{count}} mallia",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Uusi malli",
+    "picked": "Vaihdettiin malliin {{name}}",
+    "favoriteFailed": "Suosikkia ei voitu tallentaa. Yritä uudelleen.",
+    "current": "Nykyinen malli",
+    "unavailable": "Ei saatavilla",
+    "unavailableNote": "Tämä palvelu ei enää tarjoa tätä mallia.",
+    "railNotReady": "{{name}} on vielä määritettävä",
+    "railUnavailable": "{{name}} ei ole käytettävissä",
+    "useAnyway": "Käytä silti"
   },
   "history": {
     "title": "Keskusteluhistoria",
-    "closeBackdrop": "Sulje keskusteluhistoria",
     "searchLabel": "Hae keskusteluja",
     "searchPlaceholder": "Hae otsikoista ja viesteistä",
     "emptyProject": "Tähän projektiin ei ole vielä tallennettuja keskusteluja.",
     "emptySearch": "Mikään keskustelu ei vastaa hakua.",
-    "untitled": "Uusi keskustelu",
-    "staleTitle": "Tämä keskustelu aloitettiin projektin vanhemmasta versiosta",
-    "staleBadge": "vanhempi versio",
+    "untitled": "Nimetön keskustelu",
     "messages_one": "{{count}} viesti",
     "messages_other": "{{count}} viestiä",
-    "tokens": "~{{amount}} tok",
     "deleteAriaLabel": "Poista {{title}}",
-    "deleteFallbackTitle": "keskustelu",
     "deleteTitle": "Poista keskustelu",
     "relative": {
       "justNow": "juuri nyt",
@@ -332,7 +362,14 @@
     },
     "skipped_one": "{{count}} keskustelu jäi lataamatta. Se on yhä levyllä.",
     "skipped_other": "{{count}} keskustelua jäi lataamatta. Ne ovat yhä levyllä.",
-    "openFailed": "Tätä keskustelua ei voitu avata."
+    "openFailed": "Tätä keskustelua ei voitu avata.",
+    "groups": {
+      "today": "Tänään",
+      "yesterday": "Eilen",
+      "week": "Edelliset 7 päivää",
+      "older": "Vanhemmat"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -399,9 +436,7 @@
       "skills": "Taidot",
       "system": "Järjestelmä"
     },
-    "managerAriaLabel": "Hallitse agentin työkaluja",
     "managerHeading": "Työkalut",
-    "managerTooltip": "Työkalut",
     "noDescription": "Kuvausta ei ole annettu.",
     "notes": {
       "latexOnly": "Vain LaTeX-projekteissa",
@@ -423,8 +458,6 @@
     }
   },
   "toolCard": {
-    "approved": "Hyväksytty",
-    "rejected": "Hylätty",
     "binaryPreview": "Tämä linkitetty tiedosto on binäärinen, joten sitä ei voi esikatsella tässä.",
     "previewTruncated": "Esikatselu katkaistiin 256 KiB:n kohdalla.",
     "previewFailed": "Tätä linkitettyä lähdettä ei voitu esikatsella.",
@@ -435,7 +468,8 @@
     "openSource": "Avaa lähde",
     "openSourceTitled": "Avaa lähde: {{title}}",
     "openTask": "Avaa tehtävä",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Muutos tiedostoon {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Piirretyn kuvan esikatselu",
@@ -446,6 +480,7 @@
     "tikzTab": "TikZ",
     "saving": "Tallennetaan",
     "saveToProject": "Tallenna projektiin",
+    "enlarge": "Suurenna",
     "copyCode": "Kopioi koodi",
     "saved": "Tallennettu kohteeseen {{path}}",
     "saveNeedsProject": "Avaa projekti, niin tämän kuvan voi tallentaa.",
@@ -487,19 +522,12 @@
   },
   "acp": {
     "newConversation": "Uusi keskustelu",
-    "savedConversations": "Tallennetut keskustelut",
     "untitledConversation": "Nimetön keskustelu",
     "agentSetup": "Agentin käyttöönotto",
     "usageReport": "Käyttöraportti",
     "permission": {
-      "ariaLabel": "Agentin lupa",
-      "namedHeadline": "{{agent}} tarvitsee luvan",
-      "headline": "Agentti tarvitsee luvan",
       "expired": "Tämä pyyntö vanheni. Pyydä agenttia yrittämään uudelleen.",
-      "dismiss": "Sulje",
       "diff": {
-        "showChange": "Näytä muutos",
-        "hideChange": "Piilota muutos",
         "large": "Suuri muutos tiedostoon {{path}}. Tarkista se vuoron jälkeen.",
         "label": "Ehdotettu muutos tiedostoon {{path}}",
         "loading": "Ladataan muutosta…"
@@ -522,7 +550,6 @@
     "loadEarlier": "Lataa aiemmat tapahtumat",
     "starting": "Käynnistetään {{agent}}",
     "startingFallback": "agentti",
-    "startingHint": "Agentin komentorivityökalu käynnistyy. Ensimmäisellä kerralla tämä kestää muutaman sekunnin.",
     "readySubtitle": "{{agent}} on valmiina tässä projektissa",
     "projectSubtitle": "Työn alla \"{{project}}\"",
     "signInFallback": "Kirjaudu sisään tämän agentin komentorivityökalulla ja yhdistä sitten uudelleen.",
@@ -532,21 +559,15 @@
     "delegatedConversation": "Tämä keskustelu kuuluu delegoidun agentin ajoon.",
     "noResume": "Tämä agentti ei voi jatkaa tallennettuja keskusteluja. Aloita uusi keskustelu, kun olet valmis.",
     "composerAriaLabel": "Viesti komentoriviagentille",
-    "composerPlaceholderReady": "Pyydä agenttia työskentelemään tämän projektin parissa",
     "composerPlaceholderIdle": "Aloita tai yhdistä keskustelu uudelleen, niin viestin voi lähettää",
-    "startConversation": "Aloita keskustelu agentin {{agent}} kanssa",
-    "startConversationFallback": "agentti",
-    "agentModel": "Agentin malli",
     "modelManaged": "Agentti hallitsee mallia",
-    "stop": "Pysäytä",
+    "stopStuck": "{{agent}} ei ole vielä pysähtynyt",
+    "stopDisconnect": "Katkaise yhteys",
     "stopReason": {
       "refusal": "Agentti kieltäytyi jatkamasta tätä pyyntöä.",
       "maxTokens": "Agentti saavutti tulosteensa enimmäispituuden ja pysähtyi.",
       "maxTurnRequests": "Agentti saavutti tämän vuoron pyyntörajan ja pysähtyi."
     },
-    "stopTitle": "Pysäytä agentti",
-    "send": "Lähetä",
-    "connecting": "Yhdistetään",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "yhdistetään",
@@ -557,11 +578,6 @@
       "cancelled": "peruutettu",
       "disconnected": "yhteys katkennut",
       "failed": "epäonnistui"
-    },
-    "roster": {
-      "bridgeMissing": "asenna silta kohdassa Agentin käyttöönotto",
-      "cliMissing": "komentorivityökalua ei löydy tältä koneelta",
-      "unavailable": "ei käytettävissä tällä koneella"
     },
     "messageTooLarge": "Tämä viesti ja sen kuvat ovat liian suuria. Lyhennä viestiä tai poista jokin kuva.",
     "terminalCommand": "Agentti suorittaa päätekomentoa.",
@@ -588,7 +604,8 @@
       "cliMissingNextStep": "Asenna {{cli}} tai valitse, mihin se on asennettu.",
       "installUnavailable": "Oleafly ei voi asentaa tätä siltaa tälle koneelle.",
       "builtIn": "Sisäänrakennettu",
-      "showAgent": "Näytä"
+      "showAgent": "Näytä",
+      "needsSetup": "{{agent}} on vielä määritettävä"
     },
     "export": {
       "menuItem": "Vie keskustelu…",
@@ -615,20 +632,17 @@
       "permissionProfile": "Hyväksyntätila",
       "commits": "Commitit"
     },
-    "composerPlaceholderStart": "Kirjoita agentille {{agent}} aloittaaksesi keskustelun",
     "composerPlaceholderConnecting": "Kirjoita jo nyt. Viesti lähtee, kun agentti on valmis.",
     "composerPlaceholderRunning": "Kirjoita seuraava viestisi. Se lähtee, kun agentti on valmis.",
     "attachFile": "Liitä tiedostoja",
     "composer": {
       "tooManyAttachments": "Liitä yhteen viestiin enintään 10 tiedostoa.",
       "imagesUnsupported": "Tämä agentti ei ota vastaan kuvia. Poista ne ja yritä uudelleen.",
-      "attachmentsNotReady": "Odota, kunnes liitteet on valmisteltu.",
-      "removeSelection": "Poista lainaus {{label}}"
+      "attachmentsNotReady": "Odota, kunnes liitteet on valmisteltu."
     },
     "queue": {
       "queued": "Jonossa: lähtee, kun agentti on valmis",
       "remove": "Poista jonossa oleva viesti",
-      "sendNow": "Lähetä nyt",
       "sendFailed": "Tätä viestiä ei lähetetty. Lähetä se uudelleen tai poista se.",
       "queuedConnecting": "Jonossa: lähtee, kun agentti on valmis",
       "queuedSignIn": "Jonossa: lähtee, kun olet kirjautunut sisään",
@@ -636,20 +650,28 @@
       "edit": "Muokkaa"
     },
     "slash": {
-      "commands": "Agentin komennot",
-      "skills": "Taidot"
+      "commands": "Agentin komennot"
     },
     "controls": {
-      "effort": "Panostus",
-      "mode": "Tila",
-      "more": "Lisää agentin asetuksia",
-      "blockedMode": "Pois käytöstä Oleaflyssä",
-      "blockedModeHint": "Oleafly pitää lupatarkistukset käytössä, joten tämä tila ei ole saatavilla."
+      "blockedModeHint": "Oleafly pitää lupatarkistukset käytössä, joten tilaa {{mode}} ei tarjota.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Tulee voimaan tämän vuoron jälkeen.",
+      "contextWindow": {
+        "heading": "Konteksti-ikkuna",
+        "ariaLabel": "Konteksti-ikkuna: {{value}}",
+        "standard": "200k tokenia",
+        "long": "1M tokenia",
+        "description": "1M tokenin ikkuna pitää suuremman osan pitkästä käsikirjoituksesta samassa keskustelussa. Se vaatii tilauksen tai avaimen, joka sallii pitkän kontekstin, ja kuluttaa käyttökiintiötäsi nopeammin."
+      },
+      "autoCompact": {
+        "heading": "Automaattinen tiivistys",
+        "ariaLabel": "Automaattinen tiivistys: {{value}}",
+        "automatic": "Automaattinen ({{agent}})",
+        "at": "{{tokens}} tokenin kohdalla",
+        "footer": "Tulee voimaan seuraavasta viestistäsi. Oleafly käynnistää agentin {{agent}} uudelleen ja jatkaa tätä keskustelua."
+      }
     },
     "usage": {
-      "ariaLabel": "Näytä agentin käyttö",
-      "tooltip": "Tämän keskustelun käyttö",
-      "contextShare": "{{percent}} % kontekstista käytetty",
       "window": {
         "fiveHour": "5 tunnin istunto",
         "weekly": "Viikoittain, kaikki mallit",
@@ -658,8 +680,7 @@
         "overage": "Lisäkäyttö",
         "other": "Käyttöraja {{id}}"
       },
-      "costIn": "Agentti ilmoitti kustannukseksi {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokenia"
+      "costIn": "Agentti ilmoitti kustannukseksi {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Tiivistetään aiempaa kontekstia",
@@ -675,7 +696,8 @@
       "noProject": "Avaa projekti, niin voit kirjautua päätteestä.",
       "signOut": "Kirjaudu ulos",
       "confirmTerminal": "{{agent}} kirjautuu alla olevalla komennolla, joka suoritetaan päätevälilehdessä. Tarkista se, ennen kuin hyväksyt.",
-      "remote": "Tämä keskustelu toimii toisella koneella. Kirjaudu agenttiin siellä."
+      "remote": "Tämä keskustelu toimii toisella koneella. Kirjaudu agenttiin siellä.",
+      "title": "Kirjaudu agenttiin {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Agentin pyyntö",
@@ -695,12 +717,7 @@
       "banner": "Hermes toimii palvelimella {{host}} SSH-yhteyden kautta. Sen muutokset jäävät sille koneelle."
     },
     "history": {
-      "all": "Kaikki keskustelut",
-      "title": "Keskustelut",
-      "search": "Hae keskusteluista",
-      "empty": "Yksikään keskustelu ei vastaa hakua.",
       "loadMore": "Lataa lisää",
-      "rename": "Nimeä uudelleen",
       "renameLabel": "Keskustelun nimi",
       "delete": "Poista",
       "deleteTitle": "Poistetaanko tämä keskustelu?",
@@ -721,10 +738,10 @@
       "forkUnsupported": "Tämä agentti ei voi haaroittaa keskusteluja.",
       "forkBusy": "Odota, että agentti on valmis, ennen kuin haaroitat.",
       "v2": "Protokollan esikatselu",
-      "remote": "Etä",
       "signOutTitle": "Kirjaudutaanko ulos agentista {{agent}}?",
       "signOutDescription": "Tämä päättää itse {{agent}}-kirjautumisen. Myös pääte, joka käyttää samaa kirjautumista, kirjataan ulos, ja tämä keskustelu pysähtyy, kunnes kirjaudut uudelleen.",
-      "signOutAccount": "Kirjautuneena tilillä {{account}}"
+      "signOutAccount": "Kirjautuneena tilillä {{account}}",
+      "signOut": "Kirjaudu ulos agentista {{agent}}"
     },
     "commit": {
       "button": "Tee commit",
@@ -734,12 +751,16 @@
       "defaultMessage": "Muutokset agentilta {{agent}}",
       "submit": "Tee commit tiedostoista",
       "cancel": "Peruuta"
-    }
+    },
+    "picker": {
+      "afterStart": "Mallit tulevat näkyviin, kun {{agent}} on käynnissä.",
+      "checking": "Etsitään malleja…",
+      "refreshFailed": "Malliluetteloa ei voitu päivittää.",
+      "lastUpdated": "Päivitetty viimeksi {{time}}."
+    },
+    "useBuiltIn": "Käytä Oleafly-agenttia"
   },
   "agents": {
-    "pickerAriaLabel": "Komentoriviagentti",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "ei asennettu",
     "cliDetail": "Komentoriviagentti · käyttää omaa tiliään",
     "builtInDetail": "{{provider}} · Oleafly-agentti"
   },
@@ -884,11 +905,6 @@
     }
   },
   "turn": {
-    "thinking": "Ajattelee…",
-    "continuing": "Jatkaa…",
-    "reasoning": "Päättelee…",
-    "runningTool": "Suorittaa työkalua {{name}}…",
-    "processingResult": "Käsittelee tulosta…",
     "summarizing": "Tiivistää aiempaa keskustelua…"
   },
   "toasts": {
@@ -908,14 +924,14 @@
     "tooManyTools": "Käytössä on {{enabled}} työkalua, mutta yksi ajo tukee enintään {{max}}. Poista käytöstä vähintään {{excess}} kohdassa Työkalut ja yritä uudelleen."
   },
   "header": {
-    "mcpTooltip": "Määritä avustajan MCP-palvelimet",
     "mcpAriaLabel": "Avustajan MCP-asetukset",
     "settings": "Avustajan asetukset",
-    "usageAriaLabel": "Katso tekoälyn käyttö",
     "usageReport": "Käyttöraportti",
     "newChat": "Uusi keskustelu",
     "chatHistory": "Keskusteluhistoria",
-    "staleChatHint": "Tämä keskustelu alkoi projektin vanhemmasta versiosta. Tiedostojen sisältö voi poiketa siitä, mitä tekoäly näki."
+    "staleChatHint": "Tämä keskustelu alkoi projektin vanhemmasta versiosta. Tiedostojen sisältö voi poiketa siitä, mitä tekoäly näki.",
+    "tools": "Työkalut · {{enabled}}/{{total}} käytössä",
+    "crumbLabel": "Projekti ja keskustelu"
   },
   "usage": {
     "lastRun": "Viimeisin ajo",
@@ -923,15 +939,10 @@
     "input": "Syöte",
     "output": "Tuloste",
     "thisChat": "Tämä keskustelu",
+    "models": "Mallit",
     "runs": "Ajoja",
     "tokens": "Tokeneita",
     "cacheNote": "Välimuistin käyttö ja kustannusarviot ovat käyttöraportissa.",
-    "summaryRunWithTokens_one": "Viimeisin ajo: {{count}} vaihe, {{tokens}} raportoitua tokenia",
-    "summaryRunWithTokens_other": "Viimeisin ajo: {{count}} vaihetta, {{tokens}} raportoitua tokenia",
-    "summaryRunNoTokens_one": "Viimeisin ajo: {{count}} vaihe, tokenien summa ei saatavilla",
-    "summaryRunNoTokens_other": "Viimeisin ajo: {{count}} vaihetta, tokenien summa ei saatavilla",
-    "summaryChat": "Tämä keskustelu: {{steps}} vaihetta, {{tokens}} tokenia",
-    "summaryFallback": "Tekoälyn käyttö",
     "context": "Konteksti",
     "contextUsed": "{{used}} / {{size}} tokenia",
     "contextShare": "{{percent}} kontekstista käytetty",
@@ -953,14 +964,17 @@
     "historyTrimmed_one": "Mallille lähetettiin vain tämän keskustelun viimeinen {{count}} vuoro.",
     "historyTrimmed_other": "Mallille lähetettiin vain tämän keskustelun viimeiset {{count}} vuoroa.",
     "empty": "Tässä keskustelussa ei ole vielä käyttöä.",
-    "loading": "Ladataan käyttötietoja…"
+    "ariaLabel": "Näytä käyttö",
+    "tooltip": "Tämän keskustelun käyttö",
+    "loading": "Ladataan käyttötietoja"
   },
   "provider": {
     "connectTitle": "Yhdistä tekoälypalvelu jatkaaksesi",
     "connectBody": "Käytä omaa API-avaintasi (OpenAI, Anthropic, Groq ja muut) tai aja malli paikallisesti Ollamalla. Avustaja voi lukea ja muokata tiedostoja, kääntää projektin ja tarkistaa PDF:n.",
     "connectButton": "Yhdistä palvelu",
     "runLocal": "Aja paikallinen malli Ollamalla",
-    "quotaWarning": "Keskusteluhistorian tallennustila on täynnä. Vanhempia keskusteluja karsittiin, eivätkä uudet viestit välttämättä tallennu. Vapauta tilaa poistamalla vanhoja keskusteluja historiasta."
+    "quotaWarning": "Keskusteluhistorian tallennustila on täynnä. Vanhempia keskusteluja karsittiin, eivätkä uudet viestit välttämättä tallennu. Vapauta tilaa poistamalla vanhoja keskusteluja historiasta.",
+    "useCliAgent": "Käytä komentoriviagenttia"
   },
   "conversation": {
     "renderFailed": "Tätä keskustelua ei voitu piirtää. Aloita uusi keskustelu tai avaa se uudelleen historiasta.",
@@ -969,12 +983,10 @@
     "restoreCheckpoint": "Palauta koodi tätä vastausta edeltäneeseen tilaan",
     "restoreConfirm": "Palautetaanko projektitiedostot tätä vastausta edeltäneeseen tilaan? Tämä hylkää myös myöhempien tekoälyvastausten tekemät koodimuutokset. Keskustelu jää tähän.",
     "noResponse": "Tähän viestiin ei saapunut vastausta. Tietovirta katkesi. Lähetä se uudelleen tai aloita uusi keskustelu.",
-    "scrollToBottom": "Vieritä alas",
     "projectSubtitle": "Työn alla \"{{project}}\"",
     "noOutput": "Malli ei palauttanut tulostetta. Tarkista Asetukset → Tekoälyavustaja.",
     "planMissing": "Hyväksyttävää suunnitelmaa ei vielä ole. Pyydä avustajalta suunnitelma tai ota suunnittelutila pois päältä.",
     "planUnchanged": "Suunnitelma ei muuttunut.",
-    "stillWorking": "Työskentelee yhä ({{seconds}} s). Päättelymallit ja paikalliset mallit voivat olla hitaita. Peruuta napsauttamalla Pysäytä.",
     "retrying": "Yhteysongelma. Yritetään uudelleen ({{attempt}}/{{max}})…",
     "stopped": "Pysäytetty.",
     "stepLimit": "Vaiheraja saavutettiin. Jatka lähettämällä uusi viesti.",
@@ -988,14 +1000,11 @@
     "exportYou": "Sinä",
     "exportAssistant": "Avustaja",
     "exportAttachments": "Liitteet",
-    "exportTools": "Käytetyt työkalut"
+    "exportTools": "Käytetyt työkalut",
+    "scrollToEnd": "Vieritä alas",
+    "messageFailed": "Tätä viestiä ei voitu näyttää."
   },
   "followUps": {
-    "steered": "Ohjattiin käynnissä olevaan vuoroon: {{summary}}",
-    "sending": "Lähetettiin seuraavana vuorona: {{summary}}",
-    "waiting": "Odotetaan turvallista kohtaa ajossa: {{summary}}",
-    "queued": "Jonossa seuraavaan vuoroon: {{summary}}",
-    "steerNow": "Ohjaa nyt",
     "startingRun": "Käynnistetään ajoa",
     "discard": "Hylkää jonossa oleva viesti"
   },
@@ -1017,65 +1026,6 @@
     "slides": "Tee tästä artikkelista esitys",
     "recompile": "Käännä uudelleen ja tarkista virheet"
   },
-  "turnChanges": {
-    "ariaLabel": "Tässä vuorossa muuttuneet tiedostot",
-    "changed_one": "{{count}} tiedosto muuttui",
-    "changed_other": "{{count}} tiedostoa muuttui",
-    "buildOnly": "Käännöstiedostot päivitettiin",
-    "review": "Tarkista",
-    "undoAll": "Kumoa kaikki",
-    "redoAll": "Tee kaikki uudelleen",
-    "undo": "Kumoa",
-    "redo": "Tee uudelleen",
-    "undoFile": "Kumoa muutos: {{path}}",
-    "redoFile": "Tee muutos uudelleen: {{path}}",
-    "undoChange": "Kumoa muutos {{number}} rivillä {{line}} tiedostossa {{path}}",
-    "redoChange": "Tee uudelleen muutos {{number}} rivillä {{line}} tiedostossa {{path}}",
-    "kind": {
-      "added": "Lisätty",
-      "modified": "Muokattu",
-      "deleted": "Poistettu"
-    },
-    "undone": "Kumottu",
-    "partial": "Osittain kumottu",
-    "editedAfter": "Muuttunut tämän vuoron jälkeen",
-    "changeEdited": "Muokattu",
-    "changeEditedLabel": "Muutosta {{number}} rivillä {{line}} tiedostossa {{path}} on muokattu tämän vuoron jälkeen",
-    "alsoEdited": "Muokkasit myös tätä tiedostoa vuoron aikana",
-    "committed": "Vahvistettu commitissa {{commit}}",
-    "buildFiles": "Käännöstiedostot päivitettiin",
-    "moreFiles_one": "{{count}} muu tiedosto ei näy luettelossa",
-    "moreFiles_other": "{{count}} muuta tiedostoa ei näy luettelossa",
-    "skipped_one": "{{count}} tiedoston kopiointi ei onnistunut ennen vuoroa, joten sitä ei voi palauttaa kumoamalla.",
-    "skipped_other": "{{count}} tiedoston kopiointi ei onnistunut ennen vuoroa, joten niitä ei voi palauttaa kumoamalla.",
-    "overlapped": "Toinen agentti muutti tiedostoja samaan aikaan. Kumoa tiedostot yksi kerrallaan.",
-    "expired": "Tämän vuoron muutoksia ei voi enää kumota.",
-    "waitForRun": "Voit kumota muutokset, kun agentti on valmis.",
-    "unavailable": {
-      "tooLarge": "Tämän vuoron muutoksia ei voi kumota: projekti on liian suuri kopioitavaksi.",
-      "tooManyFiles": "Tämän vuoron muutoksia ei voi kumota: projektissa on liikaa tiedostoja.",
-      "timeout": "Tämän vuoron muutoksia ei voi kumota: projektin kopiointi kesti liian kauan.",
-      "error": "Tämän vuoron muutoksia ei voi kumota: projektia ei voitu kopioida."
-    },
-    "previewLoading": "Ladataan muutosta…",
-    "previewFailed": "Tätä muutosta ei voitu ladata.",
-    "binary": "Tämä tiedosto ei ole tekstiä, joten muutosta ei voi näyttää.",
-    "tooLarge": "Tämä muutos on liian suuri näytettäväksi tässä.",
-    "diffLabel": "Muutos tiedostoon {{path}}",
-    "undid_one": "Muutos kumottiin {{count}} tiedostosta.",
-    "undid_other": "Muutokset kumottiin {{count}} tiedostosta.",
-    "redid_one": "Muutos tehtiin uudelleen {{count}} tiedostoon.",
-    "redid_other": "Muutokset tehtiin uudelleen {{count}} tiedostoon.",
-    "undidChanges_one": "Kumottiin {{count}} muutos.",
-    "undidChanges_other": "Kumottiin {{count}} muutosta.",
-    "redidChanges_one": "Tehtiin uudelleen {{count}} muutos.",
-    "redidChanges_other": "Tehtiin uudelleen {{count}} muutosta.",
-    "skippedEdited": "Jotkin tiedostot muuttuivat tämän vuoron jälkeen, joten Oleafly jätti ne ennalleen.",
-    "changeSkippedEdited": "Tätä muutosta on muokattu tämän vuoron jälkeen, joten Oleafly jätti sen ennalleen.",
-    "skippedFailed": "Joitakin tiedostoja ei voitu kirjoittaa.",
-    "undoFailed": "Muutoksia ei voitu kumota. Tallenna työsi ja yritä uudelleen.",
-    "redoFailed": "Muutoksia ei voitu tehdä uudelleen. Tallenna työsi ja yritä uudelleen."
-  },
   "presets": {
     "literatureSweep": "Kirjallisuuskartoitus",
     "relatedWork": "Aiempi tutkimus",
@@ -1085,17 +1035,14 @@
     "figureAudit": "Kuvien tarkastus",
     "gitReview": "Git-tarkistus",
     "referenceCleanup": "Lähdeluettelon siivous",
-    "removeSkill": "Poista taito {{name}}",
     "compilationRepair": "Käännöksen korjaus",
     "submissionPrep": "Lähetyksen valmistelu",
     "reviewerResponse": "Vastaus arvioijille"
   },
   "effort": {
-    "label": "Panostus",
     "tooltip": "Kuinka paljon malli päättelee ennen vastaamista",
     "ariaLabel": "Päättelyn panostus: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Käytä mallin oletusta",
     "levels": {
       "none": "Ei mitään",
       "minimal": "Minimaalinen",
@@ -1104,16 +1051,17 @@
       "high": "Korkea",
       "xhigh": "Erittäin korkea",
       "max": "Maksimi"
-    }
+    },
+    "heading": "Panostus"
   },
   "web": {
-    "label": "Verkko",
     "on": "Verkkohaku ja sivujen lukeminen ovat käytössä tässä keskustelussa",
     "off": "Ota verkkohaku ja sivujen lukeminen käyttöön tässä keskustelussa",
     "ariaLabel": "Verkkokäyttö",
     "searchUnavailable": "Tämä malli ei osaa hakea verkosta ilman hakuavainta.",
     "addSearchKey": "Lisää hakuavain",
-    "needsKey": "Tämä malli tarvitsee hakuavaimen verkkohakuun. Se voi silti lukea sivuja, joihin linkität."
+    "needsKey": "Tämä malli tarvitsee hakuavaimen verkkohakuun. Se voi silti lukea sivuja, joihin linkität.",
+    "label": "Verkko"
   },
   "messageActions": {
     "edit": "Muokkaa viestiä",
@@ -1141,6 +1089,135 @@
       "relatedProjectFiles": "Listaa sen projektin tiedostot, johon muistiinpano on linkitetty.",
       "readRelatedProjectFile": "Lue tiedosto projektista, johon muistiinpano on linkitetty.",
       "searchRelatedProject": "Hae projektista, johon muistiinpano on linkitetty."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Odottaa hyväksyntää",
+    "more": "Lisää hyväksyntävaihtoehtoja",
+    "kind": {
+      "command": "Komennon hyväksyntä",
+      "edit": "Tiedostomuutoksen hyväksyntä",
+      "read": "Tiedoston lukemisen hyväksyntä",
+      "internet": "Verkkoyhteyden hyväksyntä",
+      "tool": "Työkalun hyväksyntä",
+      "task": "Tutkimustehtävän hyväksyntä",
+      "note": "Muistiinpanon hyväksyntä",
+      "permission": "Lupapyyntö"
+    },
+    "noun": {
+      "command": "Komento",
+      "edit": "Tiedostomuutos",
+      "read": "Luettava tiedosto",
+      "internet": "Verkkopyyntö",
+      "tool": "Työkalun argumentit",
+      "task": "Tutkimustehtävä",
+      "note": "Muistiinpano",
+      "permission": "Lupapyyntö"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Hylkää",
+    "approve": "Hyväksy",
+    "session": "Salli aina tässä istunnossa",
+    "project": "Salli aina tässä projektissa",
+    "projectWarning": "Tallentaa säännön tämän projektin tuleville pyynnöille",
+    "agentRule": "Agentti voi säilyttää tämän säännön",
+    "count": "{{index}}/{{total}}",
+    "showDetails": "Näytä tiedot",
+    "hideDetails": "Piilota tiedot",
+    "announce": "Vaatii hyväksynnän",
+    "review": "Tarkista muutos",
+    "scroll": "Vieritä, niin näet kaiken.",
+    "scrollParts": "Vieritä jokaista osaa, niin näet kaiken.",
+    "cut_one": "Keskeltä ei näytetä {{count}} merkkiä. Teksti päättyy näin:",
+    "cut_other": "Keskeltä ei näytetä {{count}} merkkiä. Teksti päättyy näin:",
+    "mcpClient": "MCP-asiakas",
+    "subagentWaiting": "Aliagentti tarvitsee hyväksynnän",
+    "show": "Näytä"
+  },
+  "tabs": {
+    "newTab": "Uusi keskustelu",
+    "list": "Keskustelut",
+    "untitled": "Uusi keskustelu",
+    "close": "Sulje {{title}}",
+    "closeTab": "Sulje välilehti",
+    "running": "Työskentelee",
+    "closeRunning": {
+      "title": "Pysäytetäänkö ja suljetaanko tämä keskustelu?",
+      "description": "Agentti työskentelee vielä tässä välilehdessä. Välilehden sulkeminen pysäyttää sen. Keskustelu säilyy keskusteluhistoriassa.",
+      "confirm": "Pysäytä ja sulje"
+    },
+    "closeDraft": {
+      "title": "Suljetaanko tämä välilehti?",
+      "description": "Lähettämätön viesti katoaa."
+    },
+    "view": {
+      "label": "Näytä",
+      "chat": "Agentti",
+      "diff": "Vertailu"
+    },
+    "approvalNotice": "{{title}} odottaa hyväksyntääsi",
+    "splitRight": "Jaa oikealle",
+    "splitDown": "Jaa alas",
+    "resizeGroups": "Muuta keskustelujen kokoa"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Luodaan työpuuta tälle keskustelulle…",
+      "copy": "Kopioidaan projektia tälle keskustelulle…"
+    },
+    "failed": {
+      "worktree": "Työpuun luominen tälle keskustelulle epäonnistui",
+      "copy": "Projektin kopioiminen tälle keskustelulle epäonnistui"
+    },
+    "switchTo": {
+      "worktree": "Käytä uutta työpuuta",
+      "copy": "Käytä omaa kopiota",
+      "checkout": "Käytä projektikansiota"
+    },
+    "status": {
+      "worktree_one": "{{count}} tiedosto muuttunut tässä työpuussa",
+      "worktree_other": "{{count}} tiedostoa muuttunut tässä työpuussa",
+      "copy_one": "{{count}} tiedosto muuttunut tässä kopiossa",
+      "copy_other": "{{count}} tiedostoa muuttunut tässä kopiossa"
+    },
+    "apply": "Ota käyttöön",
+    "diff": "Vertailu",
+    "applyToProject": "Ota käyttöön projektissa",
+    "discard": "Hylkää",
+    "applied_one": "{{count}} tiedosto otettiin käyttöön projektissa.",
+    "applied_other": "{{count}} tiedostoa otettiin käyttöön projektissa.",
+    "conflicts_one": "{{count}} tiedosto jäi ottamatta käyttöön. Se on merkitty alle syyn kanssa.",
+    "conflicts_other": "{{count}} tiedostoa jäi ottamatta käyttöön. Ne on merkitty alle syineen.",
+    "applyFailed": "Tämän keskustelun muutosten käyttöönotto epäonnistui. {{error}}",
+    "discardFailed": "Tämän keskustelun työtilan hylkääminen epäonnistui. {{error}}",
+    "conflict": {
+      "tag": "Ristiriita",
+      "bothChanged": "Tätä tiedostoa on muutettu sekä projektissa että tässä keskustelussa. Vertailu näyttää projektin version keskustelun version vieressä.",
+      "addedInBoth": "Tämä tiedosto on lisätty sekä projektiin että tähän keskusteluun. Vertailu näyttää projektin version keskustelun version vieressä.",
+      "deletedInProject": "Tämä tiedosto on poistettu projektista, mutta tämä keskustelu muutti sitä. Vertailu näyttää keskustelun version.",
+      "changedInProject": "Tätä tiedostoa on muutettu projektissa, mutta tämä keskustelu poisti sen. Vertailu näyttää projektin version.",
+      "binary": "Tämä tiedosto ei ole tekstiä ja sitä on muutettu molemmissa paikoissa, joten sitä ei voi yhdistää. Kopioi haluamasi versio käsin.",
+      "failed": "Tätä tiedostoa ei voitu kirjoittaa projektiin. {{detail}}",
+      "useChat": "Käytä tämän keskustelun versiota",
+      "markResolved": "Merkitse ratkaistuksi",
+      "resolveFailed": "Tämän tiedoston ristiriidan ratkaiseminen epäonnistui. {{error}}",
+      "cannotCopy": "Oleafly ei voi kopioida tätä tiedostoa, koska se on liian suuri tai ei ole tekstiä. Kopioi se käsin ja merkitse se sitten ratkaistuksi."
+    },
+    "openProjectFile": "Avaa projektin tiedosto",
+    "heading": {
+      "worktree": "Muutokset tässä työpuussa",
+      "copy": "Muutokset tässä kopiossa"
+    },
+    "empty": "Tämän keskustelun työtilassa ei ole vielä muuttunut mitään.",
+    "noWorkspace": "Tällä keskustelulla ei ole vielä omaa työtilaa. Seuraava viestisi luo sen.",
+    "discardConfirm": {
+      "title": "Hylätäänkö tämän keskustelun työtila?",
+      "worktree": "Oleafly poistaa työpuun ja sen haaran {{branch}} sekä kaikki muutokset, joita et ole ottanut käyttöön projektissa. Keskustelu pysyy luettavana, ja seuraava viestisi aloittaa uuden työpuun.",
+      "copy": "Oleafly poistaa tämän keskustelun kopion projektista sekä kaikki muutokset, joita et ole ottanut käyttöön. Keskustelu pysyy luettavana, ja seuraava viestisi aloittaa uuden kopion."
+    },
+    "deleteNote": {
+      "worktree": "Myös sen työpuu ja haara poistetaan, samoin kaikki muutokset, joita et ole ottanut käyttöön projektissa.",
+      "copy": "Myös sen oma kopio projektista poistetaan, samoin kaikki muutokset, joita et ole ottanut käyttöön."
     }
   }
 }

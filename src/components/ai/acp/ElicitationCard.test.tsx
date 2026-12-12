@@ -120,10 +120,27 @@ describe("ElicitationCard", () => {
     expect(onRespond).not.toHaveBeenCalled();
   });
 
+  it("takes one answer, and another only when the first did not reach the agent", async () => {
+    const onRespond = show(request({ fields: [field("name", text(), { title: "Name" })] }));
+    onRespond.mockResolvedValueOnce(false);
+    const buttons = () => screen.getAllByRole("button");
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(buttons()[0]).toBeEnabled());
+
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(onRespond).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    for (const button of buttons()) expect(button).toBeDisabled();
+    fireEvent.submit(screen.getByRole("button", { name: "Send" }).closest("form") as HTMLFormElement);
+    expect(onRespond).toHaveBeenCalledTimes(2);
+  });
+
   it("declines or cancels without content", async () => {
     const onRespond = show(request({ fields: [field("name", text(), { required: true })] }));
+    onRespond.mockResolvedValueOnce(false);
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     await waitFor(() => expect(onRespond).toHaveBeenCalledWith("decline", undefined));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(onRespond).toHaveBeenLastCalledWith("cancel", undefined));
   });
@@ -190,6 +207,27 @@ describe("ElicitationCard", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.open).not.toHaveBeenCalled();
     expect(onRespond).not.toHaveBeenCalled();
+  });
+});
+
+describe("ElicitationCard inside a notice", () => {
+  it("leaves the agent's name to the notice and keeps the question, fields and answers", async () => {
+    const onRespond = vi.fn(async () => true);
+    render(
+      <ElicitationCard
+        request={request({ message: "Which section first?", fields: [field("section", text(), { title: "Section", required: true })] })}
+        agentName="Codex"
+        onRespond={onRespond}
+        bare
+      />,
+    );
+    const body = screen.getByRole("group", { name: "Agent request" });
+    expect(body).not.toHaveClass("border");
+    expect(body).not.toHaveTextContent("Codex asks:");
+    expect(body).toHaveTextContent("Which section first?");
+    fireEvent.change(screen.getByLabelText(/Section/), { target: { value: "Methods" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(onRespond).toHaveBeenCalledWith("accept", { section: "Methods" }));
   });
 });
 

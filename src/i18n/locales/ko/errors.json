@@ -412,11 +412,27 @@
       "unroute_failed": "Oleafly가 이 에이전트의 모델 호출 경로를 {{provider}} 키에서 되돌리지 못했습니다.",
       "codex_openai_only": "Codex는 OpenAI 키만 사용할 수 있습니다.",
       "no_saved_key": "이 제공자에 저장된 키가 없습니다.",
-      "key_kind_unsupported": "이 에이전트는 이 종류의 키를 사용할 수 없습니다."
+      "key_kind_unsupported": "이 에이전트는 이 종류의 키를 사용할 수 없습니다.",
+      "disconnected_turn": "에이전트가 작업하는 동안 연결이 끊겼습니다.",
+      "disconnected_turn_advice": "Oleafly가 에이전트를 중지했습니다. 에이전트가 이미 만든 변경 사항은 파일에 그대로 남아 있습니다."
     },
     "install": {
       "npm_unreachable": "Oleafly가 {{host}}의 npm 레지스트리에 연결하지 못했습니다({{code}}). 네트워크 연결, 프록시, npm 레지스트리 설정을 확인하세요.",
       "npm_timed_out": "{{host}}에서 설치하는 데 시간이 너무 오래 걸려 중단했습니다. 네트워크 연결, 프록시, npm 레지스트리 설정을 확인하세요."
+    },
+    "steer": {
+      "refused": "에이전트가 이 메시지를 받지 않았습니다({{outcome}}).",
+      "unanswered": "에이전트가 이 메시지를 받았는지 알려 주지 않았습니다."
+    },
+    "launch": {
+      "tokens_invalid": "자동 압축 한도는 0보다 큰 값을 선택하세요.",
+      "tokens_above_window": "자동 압축 한도는 {{size}} 토큰 이하로 선택하세요. 이 대화가 보고한 컨텍스트 크기입니다.",
+      "unsupported": "이 에이전트는 대화를 압축하는 시점을 바꿀 수 없습니다."
+    },
+    "models": {
+      "sign_in": "모델을 보려면 {{agent}}에 로그인하세요.",
+      "timed_out": "에이전트가 모델 목록을 가져오는 데 시간이 너무 오래 걸렸습니다.",
+      "stopped": "모델 확인이 끝나기 전에 중단되었습니다. 다시 시도하세요."
     }
   },
   "font_pack": {
@@ -667,5 +683,12 @@
     "files_not_local": "이 컴퓨터에 있는 파일을 선택하세요.",
     "related_missing": "이 프로젝트가 더 이상 라이브러리에 없어서 노트를 연결할 수 없습니다.",
     "related_is_note": "노트는 프로젝트에만 연결할 수 있으며, 다른 노트에는 연결할 수 없습니다."
+  },
+  "chat_tree": {
+    "no_git": "이 프로젝트는 Git 저장소의 최상위 폴더가 아니어서 Oleafly가 워크트리를 만들 수 없습니다. 대신 전용 사본을 선택하세요.",
+    "bare_repository": "이 프로젝트의 Git 저장소에는 작업 폴더가 없어서 Oleafly가 워크트리를 만들 수 없습니다. 대신 전용 사본을 선택하세요.",
+    "no_commits": "이 프로젝트의 Git 저장소에는 아직 커밋이 없습니다. 파일을 한 번 커밋한 다음 다시 시도하거나 전용 사본을 선택하세요.",
+    "too_large": "이 프로젝트는 너무 커서 전용 작업 공간을 만들 수 없습니다. 채팅 작업 공간에는 파일 {{files}}개, {{gigabytes}} GB까지 담을 수 있습니다.",
+    "missing": "이 채팅의 작업 공간이 없습니다. 버려졌을 수 있습니다."
   }
 }

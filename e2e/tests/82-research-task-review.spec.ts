@@ -169,9 +169,7 @@ test("a native task edits its isolated manuscript and applies only after preview
 
   const detail = tauriPage.locator(detailSelector);
   const apply = detail.getByText(applyLabel(task), { exact: true });
-  await expect(apply).toBeDisabled();
-  await detail.getByText("Preview", { exact: true }).click();
-  await expect(detail).toContainText(marker, { timeout: 20_000 });
+  await expect(detail.locator('[data-diff-file="main.tex"]')).toContainText(marker, { timeout: 20_000 });
   await expect(apply).toBeEnabled();
   expect(await readMain(tauriPage, projectId)).toBe(original);
   await apply.click();
@@ -197,8 +195,7 @@ test("applying a task preserves an unsaved editor edit and retains the conflicti
   const manual = editorText(revisedManuscript(original, `E2E unsaved manuscript edit ${run}`));
   const task = await runRevision(tauriPage, projectId, `Preserve manual edits ${run}`, proposed);
   const detail = tauriPage.locator(detailSelector);
-  await detail.getByText("Preview", { exact: true }).click();
-  await expect(detail).toContainText(marker, { timeout: 20_000 });
+  await expect(detail.locator('[data-diff-file="main.tex"]')).toContainText(marker, { timeout: 20_000 });
   await expect(detail.getByText(applyLabel(task), { exact: true })).toBeEnabled();
 
   const beforeApply = await tauriPage.evaluate<{

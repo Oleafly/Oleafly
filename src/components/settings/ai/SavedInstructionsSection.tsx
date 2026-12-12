@@ -78,7 +78,7 @@ function InstructionForm({
         rows={3}
         aria-label={t(($) => $.settings.ai.instructions.savedInstructions.text)}
         placeholder={t(($) => $.settings.ai.instructions.savedInstructions.textPlaceholder)}
-        className="w-full resize-y rounded-md border bg-background px-2.5 py-2 text-xs leading-relaxed"
+        className="w-full resize-y rounded-md border bg-transparent px-2.5 py-2 text-xs leading-relaxed"
       />
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       <div className="flex items-center gap-2">
@@ -181,7 +181,7 @@ export function SavedInstructionsSection({
                       tooltip={t(($) => $.common.actions.delete)}
                       disabled={!configLoaded}
                       onClick={() => setConfirmDelete(instruction)}
-                      className="hover:bg-destructive/10 hover:text-destructive"
+                      danger
                     >
                       <Trash2 />
                     </TooltipIconButton>

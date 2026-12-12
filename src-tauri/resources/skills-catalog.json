@@ -4,7 +4,7 @@
   "packs": [
     {
       "id": "research-core",
-      "version": "2026.10.19.8fa64e1f",
+      "version": "2026.10.19.2f4a5a2d",
       "kind": "bundled"
     }
   ],
@@ -16,8 +16,8 @@
       "phase": "research",
       "license": "MIT License",
       "version": "2.1.1",
-      "bytes": 282077,
-      "files": 22,
+      "bytes": 288436,
+      "files": 23,
       "pack": "research-core",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -98,7 +98,7 @@
       "phase": "research",
       "license": "MIT license",
       "version": "1.8",
-      "bytes": 88140,
+      "bytes": 89226,
       "files": 10,
       "pack": "research-core",
       "origin": {

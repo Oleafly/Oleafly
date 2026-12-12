@@ -408,11 +408,12 @@ function ResultRow({
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {onRemove ? (
               <Button
+                danger
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={onRemove}
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground"
               >
                 <Trash2 /> {t(($) => $.researchTools.literature.removeCitation)}
               </Button>
@@ -903,16 +904,16 @@ export function LiteratureSearchPanel() {
       >
         <div className="shrink-0 border-b bg-background">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
-            <TabsList className="h-12 rounded-none bg-transparent p-0">
+            <TabsList className="h-12 rounded-none bg-transparent p-0" highlight="border-b-2 border-primary">
               <TabsTrigger
                 value="search"
-                className="h-12 rounded-none border-b-2 border-transparent px-4 text-sm shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                className="h-12 rounded-none px-4 text-sm"
               >
                 {t(($) => $.researchTools.literature.tabSuggestions)}
               </TabsTrigger>
               <TabsTrigger
                 value="saved"
-                className="h-12 rounded-none border-b-2 border-transparent px-4 text-sm shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                className="h-12 rounded-none px-4 text-sm"
               >
                 {t(($) => $.researchTools.literature.tabMyCitations)}
                 {saved.length > 0 && (
@@ -948,10 +949,10 @@ export function LiteratureSearchPanel() {
     >
       <div className="shrink-0 border-b bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
-          <TabsList className="h-12 rounded-none bg-transparent p-0">
+          <TabsList className="h-12 rounded-none bg-transparent p-0" highlight="border-b-2 border-primary">
             <TabsTrigger
               value="search"
-              className="h-12 rounded-none border-b-2 border-transparent px-4 text-sm shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+              className="h-12 rounded-none px-4 text-sm"
             >
               {t(($) => $.researchTools.literature.tabSearch)}
               {response && (
@@ -962,7 +963,7 @@ export function LiteratureSearchPanel() {
             </TabsTrigger>
             <TabsTrigger
               value="saved"
-              className="h-12 rounded-none border-b-2 border-transparent px-4 text-sm shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+              className="h-12 rounded-none px-4 text-sm"
             >
               {t(($) => $.researchTools.literature.tabMyCitations)}
               {saved.length > 0 && (

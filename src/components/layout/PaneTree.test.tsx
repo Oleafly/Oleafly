@@ -52,7 +52,11 @@ vi.mock("react-resizable-panels", () => ({
       {children}
     </div>
   ),
-  Separator: ({ id }: { id: string }) => <div data-separator="" id={id} />,
+  Separator: ({ id, className, children }: { id: string; className?: string; children?: ReactNode }) => (
+    <div data-separator="" id={id} className={className}>
+      {children}
+    </div>
+  ),
 }));
 
 const ALL: PaneShown = { sidebar: true, editor: true, pdf: true, terminal: true, assistant: true };
@@ -151,6 +155,18 @@ describe("PaneTreeGroup", () => {
     expect(panel("pdf").parentElement?.dataset.orientation).toBe("vertical");
   });
 
+  it("keeps the assistant's header, composer and some messages when the terminal sits under it", () => {
+    const under = movePane(DEFAULT_PANE_LAYOUT, "terminal", { kind: "pane", pane: "assistant", side: "bottom" });
+    const view = renderTree(under);
+    expect(panel("assistant").parentElement?.dataset.orientation).toBe("vertical");
+    expect(panel("assistant").dataset).toMatchObject({ min: "268px", collapsible: "true" });
+    expect(panel("terminal").dataset).toMatchObject({ min: "10%", collapsible: "true" });
+    view.unmount();
+
+    renderTree(under, { appFontSize: 20 });
+    expect(panel("assistant").dataset.min).toBe("335px");
+  });
+
   it("keeps the assistant's pixel minimum in a nested row", () => {
     vi.stubGlobal(
       "ResizeObserver",
@@ -164,8 +180,32 @@ describe("PaneTreeGroup", () => {
     );
     const nested = movePane(DEFAULT_PANE_LAYOUT, "assistant", { kind: "pane", pane: "pdf", side: "right" });
     renderTree(nested);
-    expect(Number.parseFloat(panel("assistant").dataset.min ?? "")).toBeCloseTo((480 / 1188) * 100, 3);
-    expect(Number.parseFloat(panel("sidebar").dataset.size ?? "")).toBeCloseTo((266 / 1188) * 100, 3);
+    expect(Number.parseFloat(panel("assistant").dataset.min ?? "")).toBeCloseTo((480 / 1198) * 100, 3);
+    expect(Number.parseFloat(panel("sidebar").dataset.size ?? "")).toBeCloseTo((266 / 1198) * 100, 3);
+  });
+
+  it("draws every column divider as the same 1px rule as a row divider, and gives the assistant no line of its own", () => {
+    renderTree(DEFAULT_PANE_LAYOUT);
+    const column = panel("h-assistant");
+    const row = panel("v-terminal");
+    expect(column).toHaveClass("w-px", "border-l", "bg-background", "before:-inset-x-1");
+    expect(column).not.toHaveClass("w-1.5");
+    expect(row).toHaveClass("h-px", "border-t", "bg-background", "before:-inset-y-1");
+    const tints = [column, row].map((divider) => divider.firstElementChild);
+    for (const tint of tints) {
+      expect(tint).toHaveClass(
+        "opacity-0",
+        "bg-[color-mix(in_srgb,var(--ring)_40%,var(--background))]",
+        "group-hover:opacity-100",
+        "group-focus-visible:opacity-100",
+        "group-data-[separator=active]:opacity-100",
+      );
+      expect(tint?.children).toHaveLength(0);
+    }
+    for (const divider of [column, row, ...tints]) {
+      expect([...(divider?.classList ?? [])].filter((name) => /(^|:)(outline|ring)(-|$)/.test(name))).toEqual([]);
+    }
+    expect(panel("assistant").dataset.class).not.toMatch(/border/);
   });
 
   it("lets a pane that is alone in its group take the whole group", () => {

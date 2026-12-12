@@ -209,6 +209,26 @@ function deepSeekChoices(id: string, caps: ReasoningCaps): ProviderChoices {
   return { wire, base: [] };
 }
 
+function glmVersion(id: string): readonly [number, number] | null {
+  const match = /^glm-(\d+)(?:\.(\d+))?/.exec(id);
+  if (!match) return null;
+  return [Number(match[1]), match[2] === undefined ? 0 : Number(match[2])];
+}
+
+function atLeast(version: readonly [number, number], major: number, minor: number): boolean {
+  return version[0] > major || (version[0] === major && version[1] >= minor);
+}
+
+function zaiChoices(id: string, caps: ReasoningCaps): ProviderChoices {
+  const version = glmVersion(id);
+  if (version && atLeast(version, 5, 3)) {
+    const wire: EffortLevel[] = ["low", "high", "max"];
+    return { wire, base: [...(caps.efforts ?? wire)] };
+  }
+  if (version && atLeast(version, 4, 5)) return { wire: ["none"], base: ["none"] };
+  return { wire: [], base: [] };
+}
+
 function customChoices(caps: ReasoningCaps): ProviderChoices {
   const base = [...(caps.efforts ?? [])];
   if (caps.toggle) base.push("none");
@@ -233,6 +253,8 @@ function providerChoices(providerId: string, id: string, caps: ReasoningCaps): P
       return ollamaChoices(id, caps);
     case "deepseek":
       return deepSeekChoices(id, caps);
+    case "zai":
+      return zaiChoices(id, caps);
     default:
       return Object.hasOwn(PROVIDER_BY_ID, providerId) ? { wire: [], base: [] } : customChoices(caps);
   }
@@ -245,6 +267,12 @@ export function effortChoicesFor(
 ): EffortLevel[] {
   const { wire, base } = providerChoices(providerId, asciiLower(modelId), reasoningCaps(metadata));
   return sortedUnique(base.filter((level) => wire.includes(level)));
+}
+
+export function defaultEffortFor(providerId: string, modelId: string): EffortLevel | null {
+  if (providerId !== "zai") return null;
+  const version = glmVersion(asciiLower(modelId));
+  return version && atLeast(version, 5, 3) ? "max" : null;
 }
 
 export function clampEffort(

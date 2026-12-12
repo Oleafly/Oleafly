@@ -7,7 +7,8 @@ import type { LogDiagnostic as LatexLogDiagnostic } from "@oleafly/latex";
 import type { LogDiagnostic as PortLogDiagnostic } from "@oleafly/backend-port";
 
 const openFileAndGotoLine = vi.fn();
-vi.mock("@/features/synctex", () => ({
+vi.mock("@/features/synctex", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   openFileAndGotoLine: (...args: unknown[]) => openFileAndGotoLine(...args),
 }));
 
@@ -26,6 +27,7 @@ vi.mock("@oleafly/latex", async (importOriginal) => {
 import { resetDisplayHomes, setDisplayHomes } from "@/lib/display-path";
 import editorCopy from "@/i18n/locales/en/editor.json" with { type: "json" };
 import { LogPane } from "./LogPane";
+import { renderInPreviewWindow } from "@/components/preview/preview-test-host";
 
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
@@ -87,7 +89,7 @@ describe("LogPane", () => {
   beforeEach(() => {
     openFileAndGotoLine.mockClear();
     parseLatexLogSpy.mockClear();
-    useFilesStore.setState({ activePath: "main.tex", mainDoc: "main.tex", tree: [] } as unknown as ReturnType<
+    useFilesStore.setState({ projectId: "p", activePath: "main.tex", mainDoc: "main.tex", tree: [] } as unknown as ReturnType<
       typeof useFilesStore.getState
     >);
   });
@@ -243,7 +245,7 @@ describe("LogPane", () => {
     expect(screen.getByText(/\\notacommand/)).toBeInTheDocument();
   });
 
-  it("jumps to the code location when the crosshair button is clicked", () => {
+  it("jumps to the code location when the crosshair button is clicked", async () => {
     setCompileState({
       status: "error",
       log: ERROR_LOG,
@@ -259,7 +261,7 @@ describe("LogPane", () => {
     });
     render(<LogPane />);
     fireEvent.click(screen.getByLabelText("Go to code location"));
-    expect(openFileAndGotoLine).toHaveBeenCalledWith("main.tex", 42);
+    await waitFor(() => expect(openFileAndGotoLine).toHaveBeenCalledWith("main.tex", 42));
   });
 
   it("shows home paths in the log as ~ but copies the real log", async () => {
@@ -295,7 +297,7 @@ describe("LogPane", () => {
     }
   });
 
-  it("clears the shown log and cards while the store keeps them for Preflight", () => {
+  it("clears the shown log and cards while the store keeps them for Preflight", async () => {
     const log = ERROR_LOG;
     setCompileState({
       status: "error",
@@ -309,7 +311,7 @@ describe("LogPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: editorCopy.log.clearAria }));
 
-    expect(screen.getByText(editorCopy.log.cleared)).toBeInTheDocument();
+    expect(await screen.findByText(editorCopy.log.cleared)).toBeInTheDocument();
     expect(screen.queryByText("Undefined control sequence.")).not.toBeInTheDocument();
     expect(screen.queryByText(REFERENCE_WARNING.message)).not.toBeInTheDocument();
     expect(screen.queryByTestId("compile-log-clear")).not.toBeInTheDocument();
@@ -334,15 +336,13 @@ describe("LogPane", () => {
     expect(screen.getByRole("button", { name: editorCopy.log.clearAria })).toBeDisabled();
   });
 
-  it("sends Clear to the main window from a snapshot and honours its answer", () => {
-    const onClearLog = vi.fn();
-    const snapshot = { log: SUCCESS_LOG, errors: [], status: "success", diagnostics: null, mainDoc: "main.tex" } as const;
-    const { rerender } = render(<LogPane snapshot={{ ...snapshot, errors: [] }} onClearLog={onClearLog} />);
+  it("sends Clear to the main window from the detached window and honours its answer", () => {
+    const view = renderInPreviewWindow(<LogPane />, { log: SUCCESS_LOG, status: "success", mainDoc: "main.tex" });
 
     fireEvent.click(screen.getByRole("button", { name: editorCopy.log.clearAria }));
-    expect(onClearLog).toHaveBeenCalledOnce();
+    expect(view.host.send).toHaveBeenCalledExactlyOnceWith({ action: "clear-log" });
 
-    rerender(<LogPane snapshot={{ ...snapshot, errors: [], logCleared: true }} onClearLog={onClearLog} />);
+    view.update({ logCleared: true });
     expect(screen.getByText(editorCopy.log.cleared)).toBeInTheDocument();
   });
 
@@ -475,7 +475,7 @@ describe("LogPane with Typst diagnostics", () => {
   beforeEach(() => {
     openFileAndGotoLine.mockClear();
     parseLatexLogSpy.mockClear();
-    useFilesStore.setState({ activePath: "main.typ", mainDoc: "main.typ", tree: [] } as unknown as ReturnType<
+    useFilesStore.setState({ projectId: "p", activePath: "main.typ", mainDoc: "main.typ", tree: [] } as unknown as ReturnType<
       typeof useFilesStore.getState
     >);
   });
@@ -493,11 +493,11 @@ describe("LogPane with Typst diagnostics", () => {
     expect(screen.getByText("chapters/intro.typ · line 3, column 8")).toBeInTheDocument();
   });
 
-  it("opens the exact line and column of a Typst error", () => {
+  it("opens the exact line and column of a Typst error", async () => {
     setCompileState({ status: "error", log: TYPST_LOG, errors: [typstError], diagnostics: [structured[0]] });
     render(<LogPane />);
     fireEvent.click(screen.getByLabelText("Go to code location"));
-    expect(openFileAndGotoLine).toHaveBeenCalledWith("chapters/intro.typ", 3, 8);
+    await waitFor(() => expect(openFileAndGotoLine).toHaveBeenCalledWith("chapters/intro.typ", 3, 8));
   });
 
   it("summarizes errors, warnings and unresolved references and shows each diagnostic once", async () => {

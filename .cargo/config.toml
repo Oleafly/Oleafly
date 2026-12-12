@@ -1,2 +1,9 @@
 [build]
 target-dir = "src-tauri/target"
+
+# whisper.cpp (oleafly-dictation) otherwise compiles for the build machine's
+# own CPU, and a release built on a CI runner would crash with an illegal
+# instruction on older processors. Off, it targets the AVX2 baseline on x86_64
+# and plain ARMv8 elsewhere.
+[env]
+GGML_NATIVE = "OFF"

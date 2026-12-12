@@ -70,6 +70,17 @@ impl OutputFlow {
             .is_some_and(|at| at.elapsed() < window)
     }
 
+    pub(crate) fn reset(&self) {
+        let mut state = self.lock();
+        state.unacked = 0;
+        state.paused = false;
+        self.resumed.notify_all();
+    }
+
+    pub(crate) fn is_closed(&self) -> bool {
+        self.lock().closed
+    }
+
     pub(crate) fn close(&self) {
         let mut state = self.lock();
         state.closed = true;
@@ -170,6 +181,20 @@ mod tests {
         assert!(flow.output_within(Duration::from_secs(60)));
         std::thread::sleep(Duration::from_millis(20));
         assert!(!flow.output_within(Duration::from_millis(10)));
+    }
+
+    #[test]
+    fn a_reset_releases_a_paused_waiter_and_forgets_the_debt() {
+        let flow = OutputFlow::new();
+        flow.charge(FLOW_HIGH_WATERMARK * 2);
+        let waited = waiter(&flow);
+        assert!(waited.recv_timeout(Duration::from_millis(100)).is_err());
+        flow.reset();
+        assert_eq!(waited.recv_timeout(Duration::from_secs(2)), Ok(true));
+        assert_eq!(flow.unacked(), 0);
+        assert!(!flow.is_closed());
+        flow.close();
+        assert!(flow.is_closed());
     }
 
     #[test]

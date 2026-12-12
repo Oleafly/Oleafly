@@ -276,7 +276,10 @@
     "noteAsMarkdown": "Estás editando esta nota como Markdown.",
     "openInNotes": "Abrir en Notas",
     "moveIntoProject": "Mover al proyecto",
-    "copyToMyNotes": "Copiar a mis notas"
+    "copyToMyNotes": "Copiar a mis notas",
+    "splitRight": "Dividir a la derecha",
+    "splitDown": "Dividir hacia abajo",
+    "resizeGroups": "Cambiar el tamaño de los grupos del editor"
   },
   "projectInfo": {
     "trigger": "Información del proyecto",
@@ -472,7 +475,9 @@
     "fontPackSealed": "{{family}} está en el paquete de fuentes gratuito {{pack}}, pero los paquetes de fuentes no se aplican aquí porque este proyecto usa solo las fuentes del proyecto. Añade el archivo de la fuente a la carpeta fonts del proyecto.",
     "fontPackAction": "Descargar y compilar",
     "fontPackDownloading": "Descargando…",
-    "fontPackFailed": "No se pudo descargar el paquete de fuentes. Revisa tu conexión y vuelve a intentarlo."
+    "fontPackFailed": "No se pudo descargar el paquete de fuentes. Revisa tu conexión y vuelve a intentarlo.",
+    "compiledIn": "Compilado en {{seconds}} s sin advertencias ni errores.",
+    "compiledClean": "Compilado sin advertencias ni errores."
   },
   "diff": {
     "reloadFailed": "No se pudo volver a cargar la comparación. Cierra esta pestaña y vuelve a abrirla.",
@@ -482,13 +487,18 @@
     "workingHeading": "Trabajo ↔ Índice",
     "previousChange": "Cambio anterior",
     "nextChange": "Cambio siguiente",
+    "previous": "Anterior",
     "splitView": "Vista dividida",
     "unifiedView": "Vista unificada",
     "loading": "Cargando la comparación…",
     "previewTooLarge": "El archivo es demasiado grande para ver una comparación.",
     "diskHeading": "En disco ↔ Tus cambios",
     "sharedReadOnly": "En un proyecto compartido, esta comparación es de solo lectura. Edita el archivo en el editor.",
-    "viewerReadOnly": "Puedes ver este proyecto compartido, pero no editarlo."
+    "viewerReadOnly": "Puedes ver este proyecto compartido, pero no editarlo.",
+    "unchangedLines": "{{lines}} líneas sin cambios",
+    "showUnchanged": "Mostrar las líneas sin cambios",
+    "hideUnchanged": "Ocultar las líneas sin cambios",
+    "layout": "Vista de la comparación"
   },
   "hotkeys": {
     "title": "Atajos de teclado",
@@ -509,7 +519,8 @@
       "view": "Vista",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Asistente"
     }
   },
   "citations": {
@@ -531,6 +542,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Describe el cambio…  (Shift+Enter para una línea nueva)",
+    "promptPlaceholderShort": "Describe el cambio…",
     "close": "Cerrar",
     "thinking": "Pensando…",
     "stop": "Detener",
@@ -539,6 +551,9 @@
     "reject": "Descartar",
     "retry": "Reintentar",
     "openInAgent": "Continuar en el asistente de IA con todas las herramientas del proyecto",
+    "openInChat": "Abrir en el chat",
+    "resultLabel": "Edición propuesta",
+    "noChange": "Sin cambios. La IA devolvió el mismo texto.",
     "generateFailed": "No se pudo generar la edición. {{message}}",
     "dismiss": "Cerrar",
     "withdrawn": "Otra persona editó este texto, así que la sugerencia ya no se puede aplicar.",
@@ -1301,6 +1316,10 @@
         "loadFailed": "No se pudo cargar esta imagen.",
         "edit": "Editar la figura"
       },
+      "picture": {
+        "drawing": "Dibujando la imagen",
+        "failed": "No se pudo dibujar esta imagen. {{error}}"
+      },
       "preamble": {
         "show": "Mostrar el preámbulo del documento",
         "hide": "Ocultar el preámbulo del documento"
@@ -1469,7 +1488,6 @@
     "compileFailed": "Typst no pudo compilar el documento. Corrige estos errores para ver las figuras, las tablas y las ecuaciones.",
     "noProject": "Abre antes un proyecto de Typst.",
     "tabs": {
-      "overview": "Resumen",
       "headings": "Títulos",
       "figures": "Figuras",
       "tables": "Tablas",
@@ -1486,15 +1504,6 @@
       "abstract": "Resumen",
       "date": "Fecha",
       "missing": "Sin definir"
-    },
-    "empty": {
-      "headings": "No hay títulos en el documento compilado.",
-      "figures": "No hay figuras en el documento compilado.",
-      "tables": "No hay tablas en el documento compilado.",
-      "equations": "No hay ecuaciones en bloque en el documento compilado.",
-      "labels": "No hay etiquetas en el documento.",
-      "citations": "No hay citas en el documento compilado.",
-      "todos": "No hay notas TODO ni FIXME."
     },
     "labelKinds": {
       "heading": "Título",
@@ -1525,14 +1534,7 @@
     "numbersCurrent": "Los números y las páginas son de la última compilación.",
     "numbersStale": "El código cambió después de la última compilación. Vuelve a compilar para ver los números y las páginas.",
     "numbersMissing": "Compila el documento para ver los números y las páginas.",
-    "sourceOrder": "En el orden del código.",
-    "empty": {
-      "headings": "No hay títulos en el documento.",
-      "figures": "No hay figuras en el documento.",
-      "tables": "No hay tablas en el documento.",
-      "equations": "No hay ecuaciones en bloque en el documento.",
-      "citations": "No hay citas en el documento."
-    }
+    "sourceOrder": "En el orden del código."
   },
   "typstSettings": {
     "title": "Ajustes del documento",
@@ -1726,7 +1728,6 @@
     "installAria": "Instalar {{name}} con tlmgr",
     "insert": "Añadir al preámbulo",
     "insertAria": "Añadir {{name}} al preámbulo de {{file}}",
-    "copy": "Copiar la línea",
     "copyAria": "Copiar la línea que carga {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Abrir {{name}} en CTAN",

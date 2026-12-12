@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { useInsideModalShell } from "@/components/ui/modal-shell-context";
+import { InsideModal, useInsideModalShell } from "@/components/ui/modal-shell-context";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -75,7 +75,7 @@ const DialogContent = React.forwardRef<
         data-modal-surface=""
         {...props}
       >
-        {children}
+        <InsideModal.Provider value>{children}</InsideModal.Provider>
         <DialogPrimitive.Close
           disabled={closeDisabled}
           className="absolute right-4 top-4 rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50 focus-visible:bg-focus focus-visible:text-focus-foreground"

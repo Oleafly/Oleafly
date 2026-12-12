@@ -1,11 +1,14 @@
-mod lines;
+pub(crate) mod lines;
 mod store;
 mod walk;
 
 #[cfg(test)]
 mod tests;
 
-use oleafly_core::changes::{self, UnitKind, UnitState};
+#[cfg(test)]
+mod accepted_tests;
+
+use oleafly_core::changes::{self, UnitState};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -97,6 +100,7 @@ pub enum TurnFileState {
 pub struct TurnFileStatus {
     pub index: u32,
     pub state: TurnFileState,
+    pub accepted: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -106,18 +110,7 @@ pub struct TurnStatus {
     pub files: Vec<TurnFileStatus>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TurnUnit {
-    pub id: String,
-    pub kind: UnitKind,
-    pub from_a: u32,
-    pub to_a: u32,
-    pub from_b: u32,
-    pub to_b: u32,
-    pub line: u32,
-    pub state: UnitState,
-}
+pub type TurnUnit = changes::ReviewUnit;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -633,7 +626,93 @@ fn take_before(
         store.remove_snapshot(&snapshot.id);
         return Err(TurnUnavailable::Timeout);
     }
+    if crate::pdf_review::enabled() {
+        let newest = snapshot
+            .before
+            .values()
+            .filter(|entry| !entry.build)
+            .try_fold(i64::MIN, |newest, entry| {
+                entry.mtime.map(|mtime| newest.max(mtime))
+            });
+        crate::pdf_review::pin_turn(project_id, &store.review_dir(&snapshot.id), newest);
+    }
+    store.trim_reviews(limits.store_bytes, &snapshot.id);
     Ok(snapshot.id)
+}
+
+pub(crate) fn review_dir(
+    project_id: &str,
+    snapshot_id: &str,
+) -> Result<std::path::PathBuf, String> {
+    if !valid_snapshot_id(snapshot_id) {
+        return Err(EXPIRED.into());
+    }
+    Ok(store::store_dir(project_id)?
+        .join(store::REVIEWS)
+        .join(snapshot_id))
+}
+
+pub(crate) fn live_review_dir(
+    project_id: &str,
+    snapshot_id: &str,
+) -> Result<std::path::PathBuf, String> {
+    let dir = review_dir(project_id, snapshot_id)?;
+    if !store::snapshot_file(project_id, snapshot_id)?.is_file() {
+        return Err(EXPIRED.into());
+    }
+    Ok(dir)
+}
+
+pub(crate) fn before_overrides(
+    project_id: &str,
+    snapshot_id: &str,
+) -> Result<BTreeMap<String, crate::pdf_review::Override>, String> {
+    use crate::pdf_review::Override;
+    if !valid_snapshot_id(snapshot_id) {
+        return Err(EXPIRED.into());
+    }
+    let root = crate::paths::project_dir(project_id)?;
+    let store = lock_store(project_id)?.ok_or(EXPIRED)?;
+    let record = finished_record(&store, snapshot_id).ok_or(EXPIRED)?;
+    let before_bytes = |change: &StoredChange| {
+        let side = change.before.as_ref()?;
+        store.read_blob(side.sha256.as_deref()?, side.size)
+    };
+    let mut overrides = BTreeMap::new();
+    for change in &record.changes {
+        if change.build {
+            continue;
+        }
+        let value = match change.change {
+            TurnChangeKind::Added => Some(Override::Remove),
+            TurnChangeKind::Deleted => before_bytes(change).map(Override::Bytes),
+            TurnChangeKind::Modified => match turn_texts(&store, change) {
+                Some(texts) => Some(Override::Text(
+                    match current_file(&root, change).map(|(_, text)| text) {
+                        Some(current) => {
+                            let split = changes::split(&change.path, &texts.before, &texts.after);
+                            let every: Vec<usize> = (0..split.units.len()).collect();
+                            changes::rewrite(
+                                &texts.before,
+                                &texts.after,
+                                &split.units,
+                                &current,
+                                &every,
+                                UnitState::Undone,
+                            )
+                            .text
+                        }
+                        None => texts.before,
+                    },
+                )),
+                None => before_bytes(change).map(Override::Bytes),
+            },
+        };
+        if let Some(value) = value {
+            overrides.insert(change.path.clone(), value);
+        }
+    }
+    Ok(overrides)
 }
 
 fn keep_file(
@@ -1309,6 +1388,7 @@ pub(crate) fn status(project_id: &str, snapshot_id: &str) -> Result<TurnStatus, 
         .map(|change| TurnFileStatus {
             index: change.index,
             state: file_state(&root, change, &index),
+            accepted: false,
         })
         .collect();
     let unsure: Vec<usize> = (0..files.len())
@@ -1341,6 +1421,116 @@ struct TurnTexts {
     after: String,
 }
 
+fn whole_file_decision(index: u32) -> String {
+    format!("file:{index}")
+}
+
+fn accepted_ids(decisions: crate::pdf_review::ReviewDecisions) -> BTreeSet<String> {
+    decisions
+        .decisions
+        .into_iter()
+        .filter(|(_, entry)| entry.decision == crate::pdf_review::ReviewDecision::Accept)
+        .map(|(id, _)| id)
+        .collect()
+}
+
+fn file_accepted(
+    change: &StoredChange,
+    texts: Option<&TurnTexts>,
+    accepted: &BTreeSet<String>,
+) -> bool {
+    if change.build {
+        return false;
+    }
+    if accepted.contains(&whole_file_decision(change.index)) {
+        return true;
+    }
+    texts.is_some_and(|texts| {
+        let units = changes::split(&change.path, &texts.before, &texts.after).units;
+        !units.is_empty() && units.iter().all(|unit| accepted.contains(&unit.id))
+    })
+}
+
+const ACCEPTED_FILES_KEPT: usize = 16;
+
+struct AcceptedFiles {
+    project_id: String,
+    snapshot_id: String,
+    accepted: BTreeSet<String>,
+    files: BTreeSet<u32>,
+}
+
+static ACCEPTED_FILES: Mutex<Vec<AcceptedFiles>> = Mutex::new(Vec::new());
+
+fn accepted_files(
+    project_id: &str,
+    snapshot_id: &str,
+    accepted: &BTreeSet<String>,
+) -> BTreeSet<u32> {
+    if accepted.is_empty() {
+        return BTreeSet::new();
+    }
+    let same =
+        |entry: &AcceptedFiles| entry.project_id == project_id && entry.snapshot_id == snapshot_id;
+    if let Some(entry) = ACCEPTED_FILES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|entry| same(entry) && entry.accepted == *accepted)
+    {
+        return entry.files.clone();
+    }
+    let Some(files) = read_accepted_files(project_id, snapshot_id, accepted) else {
+        return BTreeSet::new();
+    };
+    let mut kept = ACCEPTED_FILES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    kept.retain(|entry| !same(entry));
+    if kept.len() >= ACCEPTED_FILES_KEPT {
+        kept.remove(0);
+    }
+    kept.push(AcceptedFiles {
+        project_id: project_id.to_owned(),
+        snapshot_id: snapshot_id.to_owned(),
+        accepted: accepted.clone(),
+        files: files.clone(),
+    });
+    files
+}
+
+fn read_accepted_files(
+    project_id: &str,
+    snapshot_id: &str,
+    accepted: &BTreeSet<String>,
+) -> Option<BTreeSet<u32>> {
+    let read: Vec<(StoredChange, Option<TurnTexts>)> = {
+        let store = lock_store(project_id).ok()??;
+        let record = finished_record(&store, snapshot_id)?;
+        let shown = (record.shown as usize).min(record.changes.len());
+        record
+            .changes
+            .into_iter()
+            .take(shown)
+            .filter(|change| !change.build)
+            .map(|change| {
+                let texts = if accepted.contains(&whole_file_decision(change.index)) {
+                    None
+                } else {
+                    turn_texts(&store, &change)
+                };
+                (change, texts)
+            })
+            .collect()
+    };
+    Some(
+        read.iter()
+            .filter(|(change, texts)| file_accepted(change, texts.as_ref(), accepted))
+            .map(|(change, _)| change.index)
+            .collect(),
+    )
+}
+
 fn turn_texts(store: &Store, change: &StoredChange) -> Option<TurnTexts> {
     if change.build || change.change != TurnChangeKind::Modified {
         return None;
@@ -1370,57 +1560,6 @@ fn partly_undone(root: &Path, change: &StoredChange, texts: &TurnTexts) -> bool 
     current_file(root, change).is_some_and(|(_, current)| {
         changes::partly_undone(&change.path, &texts.before, &texts.after, &current)
     })
-}
-
-fn utf16_offsets(text: &str, offsets: &[usize]) -> Vec<u32> {
-    let mut out = Vec::with_capacity(offsets.len());
-    let (mut at, mut count) = (0, 0_usize);
-    for &offset in offsets {
-        count += text[at..offset].encode_utf16().count();
-        at = offset;
-        out.push(u32::try_from(count).unwrap_or(u32::MAX));
-    }
-    out
-}
-
-fn turn_units(
-    path: &str,
-    before: &str,
-    after: &str,
-    current: Option<&str>,
-) -> (Vec<TurnUnit>, bool) {
-    let split = changes::split(path, before, after);
-    let located = current.map(|current| changes::locate(before, after, &split.units, current));
-    let mixed = located.as_ref().is_some_and(changes::Located::mixed);
-    let bounds = |side: fn(&changes::Unit) -> &std::ops::Range<usize>| -> Vec<usize> {
-        split
-            .units
-            .iter()
-            .flat_map(|unit| [side(unit).start, side(unit).end])
-            .collect()
-    };
-    let lines = changes::LineIndex::new(after);
-    let before = utf16_offsets(before, &bounds(|unit| &unit.before));
-    let after = utf16_offsets(after, &bounds(|unit| &unit.after));
-    let units = split
-        .units
-        .iter()
-        .enumerate()
-        .map(|(position, unit)| TurnUnit {
-            id: unit.id.clone(),
-            kind: unit.kind,
-            from_a: before[2 * position],
-            to_a: before[2 * position + 1],
-            from_b: after[2 * position],
-            to_b: after[2 * position + 1],
-            line: lines.line(unit.after.start),
-            state: located
-                .as_ref()
-                .and_then(|located| located.placements.get(position))
-                .map_or(UnitState::Edited, |placement| placement.state),
-        })
-        .collect();
-    (units, mixed)
 }
 
 fn preview_text(bytes: Option<Vec<u8>>) -> Result<Option<String>, ()> {
@@ -1505,7 +1644,8 @@ pub(crate) fn preview(
         (change.change, &preview.before, &preview.after)
     {
         let current = current_file(&root, &change).map(|(_, text)| text);
-        let (units, mixed) = turn_units(&change.path, before, after, current.as_deref());
+        let changes::ReviewUnits { units, mixed } =
+            changes::review_units(&change.path, before, after, current.as_deref());
         preview.units = units;
         if mixed && preview.state == TurnFileState::Edited {
             preview.state = TurnFileState::Partial;
@@ -2005,7 +2145,22 @@ pub async fn agent_turn_status(
     project_id: String,
     snapshot_id: String,
 ) -> Result<TurnStatus, String> {
-    blocking(move || status(&project_id, &snapshot_id)).await?
+    let review = crate::pdf_review::ReviewRef::Turn {
+        snapshot_id: snapshot_id.clone(),
+    };
+    let accepted = crate::pdf_review::pdf_review_decisions(project_id.clone(), review)
+        .await
+        .map(accepted_ids)
+        .unwrap_or_default();
+    blocking(move || {
+        let mut current = status(&project_id, &snapshot_id)?;
+        let files = accepted_files(&project_id, &snapshot_id, &accepted);
+        for file in &mut current.files {
+            file.accepted = files.contains(&file.index);
+        }
+        Ok(current)
+    })
+    .await?
 }
 
 #[tauri::command]

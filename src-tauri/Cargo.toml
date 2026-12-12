@@ -121,6 +121,10 @@ oleafly-forge = { path = "../crates/oleafly-forge" }
 # 0.4.8 F1
 oleafly-doctools = { path = "../crates/oleafly-doctools" }
 oleafly-downloads = { path = "../crates/oleafly-downloads" }
+# Dictation in the assistant composer: whisper.cpp and microphone capture,
+# all on this computer.
+oleafly-dictation = { path = "../crates/oleafly-dictation", features = ["engine"] }
+lopdf = { version = "0.42", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1", features = ["keychain"] }

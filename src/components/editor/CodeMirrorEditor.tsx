@@ -10,6 +10,7 @@ import type { KeyBinding } from "@codemirror/view";
 import {
   CodeMirrorEditor as CodeMirrorEditorCore,
   type EditorHost,
+  type EditorStateCache,
   type VisualImage,
   type VisualPorts,
 } from "@oleafly/editor/CodeMirrorEditor";
@@ -225,6 +226,8 @@ const VISUAL_PORTS: VisualPorts = {
     void openVisualFigureEditor(range);
   },
   referenceKind: (key) => referenceKindIn(useIndexStore.getState().index, key),
+  renderPicture: (source, preamble) =>
+    import("./visual-picture").then((module) => module.renderVisualPicture(source, preamble)),
   typstForms: typstFormsPort,
 };
 
@@ -247,7 +250,7 @@ export function saveActiveFromKeymap(): void {
     });
 }
 
-const HOST: EditorHost = {
+export const EDITOR_HOST: EditorHost = {
   t: packageMessage,
   stickyScroll: stickyScrollFor,
   emacs: emacsModeExtension,
@@ -368,7 +371,7 @@ function editorSnippetPort(): SnippetPort {
   return snippetPort;
 }
 
-export function CodeMirrorEditor({ active = true }: Readonly<{ active?: boolean }>) {
+export function CodeMirrorEditor({ active = true, cache }: Readonly<{ active?: boolean; cache?: EditorStateCache }>) {
   useEffect(
     () =>
       useSettingsStore.subscribe((settings, previous) => {
@@ -386,7 +389,8 @@ export function CodeMirrorEditor({ active = true }: Readonly<{ active?: boolean 
   return (
     <CodeMirrorEditorCore
       active={active}
-      host={HOST}
+      cache={cache}
+      host={EDITOR_HOST}
       extraExtensions={[...SHELL_EXTENSIONS, collabEditorSlot(), commentsEditorSlot(), suggestionsEditorSlot()]}
       extraExtensionsForPath={(path) => [editorAccessibleName(path), ...pathExtensions(path)]}
       extraCompletionSourcesForPath={(path) =>

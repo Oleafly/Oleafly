@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { notifyError } from "@/lib/toast";
-import { friendlyHint } from "@/components/ai/chat-parts";
+import { friendlyHint } from "@/components/ai/chat-errors";
 import { ModelSelector, type ModelSelectorGroup } from "@/components/ai/ModelSelector";
 import { configuredModelGroups } from "@/lib/ai-model-groups";
 import { errorText } from "@/lib/app-error";
@@ -36,6 +36,7 @@ import {
 } from "@/features/template-generate";
 import { Spinner } from "@/components/ui/spinner";
 import { CodeBlock } from "@/components/ui/code-block";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 
 type Phase = "prompt" | "loading" | "result";
 type View = "preview" | "code";
@@ -401,7 +402,7 @@ export function TemplateGenerateModal({
                     className={cn(
                       "rounded-full border px-4 py-2 text-sm transition-colors",
                       description === example
-                        ? "border-primary bg-primary/10 text-primary"
+                        ? cn(SELECTED_BORDER, "bg-primary/10 text-primary")
                         : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
                     )}
                   >

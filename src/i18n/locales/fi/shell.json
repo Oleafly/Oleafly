@@ -337,6 +337,14 @@
       "keywords": "pdf esikatselu näytä piilota jaa vain editori",
       "label": "Näytä tai piilota PDF-esikatselu"
     },
+    "detachPreview": {
+      "keywords": "pdf esikatselu erillinen uusi ikkuna irrota toinen näyttö",
+      "label": "Avaa PDF uuteen ikkunaan"
+    },
+    "dockPreview": {
+      "keywords": "pdf esikatselu telakoi takaisin liitä ikkuna",
+      "label": "Telakoi PDF takaisin"
+    },
     "swapEditorPreview": {
       "keywords": "vaihda editori esikatselu pdf puolet paneeli järjestys asettelu",
       "label": "Vaihda editorin ja esikatselun paikkaa"
@@ -425,6 +433,18 @@
     "saveSnippet": {
       "keywords": "katkelma mallipohja tallenna valinta uudelleenkäyttö snippet template save selection",
       "label": "Tallenna valinta katkelmaksi"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "siirrä pääte alle alapuolelle avustaja keskustelu sarake pino telakoi move terminal under below assistant chat column stack dock",
+      "label": "Siirrä pääte avustajan alle"
+    },
+    "showDiff": {
+      "label": "Näytä vertailu",
+      "keywords": "vertailu erot muutokset vuoro muokkaukset agentti tarkistus vertaa diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Aloita sanelu",
+      "keywords": "sanele sanelu ääni puhe mikrofoni litteroi dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -550,7 +570,8 @@
   },
   "devMenu": {
     "inspect": "Tarkastele",
-    "refreshApp": "Päivitä sovellus"
+    "refreshApp": "Päivitä sovellus",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1086,7 +1107,7 @@
         "saveFailed": "PhiTeX-kytkintä ei voitu tallentaa. Yritä uudelleen."
       },
       "pdfReview": {
-        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Avustajan Tarkista-luettelossa voit myös kumota tai tehdä uudelleen yksittäisen muutoksen tiedoston sisällä. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
+        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Voit myös hyväksyä tai perua jokaisen avustajan tekemän muutoksen. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
         "label": "PDF-tarkastus"
       },
       "researchTasks": {
@@ -1259,7 +1280,7 @@
     "continueMerge": "Viimeistele yhdistäminen",
     "copyCommitId": "Kopioi commitin tunnus",
     "create": "Luo",
-    "createBranch": "Luo haara…",
+    "createBranch": "Luo haara",
     "credentialRemoved": "Tallennettu tunnistetieto poistettiin tästä Git-etäosoitteesta.",
     "credentialWarning": "Vanhemmat Oleafly-versiot tallensivat tunnistetiedon tähän Git-etäosoitteeseen.",
     "discard": "Hylkää muutokset",
@@ -1345,7 +1366,14 @@
     "workingChangeCount_one": "{{count}} työhakemiston muutos",
     "workingChangeCount_other": "{{count}} työhakemiston muutosta",
     "useCurrent": "Käytä nykyistä",
-    "useIncoming": "Käytä saapuvaa"
+    "useIncoming": "Käytä saapuvaa",
+    "openChanges": "Avaa muutokset",
+    "searchRefs": "Hae refejä",
+    "searchRefsLabel": "Hae refejä",
+    "currentBranchTag": "nykyinen",
+    "worktreeBranchTag": "työpuu",
+    "noBranchMatch": "Ei vastaavia haaroja",
+    "finishMergeToSwitch": "Viimeistele yhdistäminen ennen kuin vaihdat haaraa."
   },
   "splash": {
     "initializing": "Alustetaan Oleaflyä",

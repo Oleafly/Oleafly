@@ -1,5 +1,4 @@
-import { usePreviewDetachedStore } from "@/store/preview-detached";
-import { reattachPreviewWindow } from "@/lib/preview-window";
+import { dockPreview } from "@/lib/compile-preview";
 import { type ComponentType, type ReactNode, Suspense, type SVGProps, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
@@ -28,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,7 +38,6 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuItemText,
-  DropdownMenuPortal,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -60,9 +59,8 @@ import { CollabShareSlot, CollabToolbarSlot, ShareDialogHost } from "@/component
 import "./top-toolbar.css";
 import { engineErrorMessage, useFilesStore } from "@/store/files";
 import { useCompileStore } from "@/store/compile";
-import { useProjectColorsStore } from "@/store/project-colors";
+import { useProjectColorOf } from "@/store/project-colors";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
-import { DEFAULT_BOOK_COLOR } from "@/components/library/Book";
 import { useSettingsStore, type LayoutPreset, type ViewMode } from "@/store/settings";
 import { isDefaultPaneLayout, resetPaneLayout, usePaneLayoutStore, withLiveSizes } from "@/store/pane-layout";
 import {
@@ -103,6 +101,7 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
+import { useAssistantBesideSidebar } from "@/components/ai/tabs/beside-sidebar";
 
 const OverleafSyncButton = lazy(() =>
   import("@/components/layout/overleaf-sync/OverleafSyncButton").then((module) => ({
@@ -303,7 +302,7 @@ function NameDialog({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !busy) onSubmit(); }}
           placeholder={placeholder}
-          className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
         />
         <Button onClick={onSubmit} disabled={busy}>
           {busy ? <Spinner /> : submitIcon}
@@ -397,23 +396,21 @@ function SavedLayoutActions({ layout, unchanged }: Readonly<{ layout: SavedLayou
         <SavedLayoutIcon tree={layout.tree} flags={layout.flags} className="size-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate">{layout.name}</span>
       </DropdownMenuSubTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuSubContent className="w-60">
-          <DropdownMenuItem onSelect={() => store.startNaming(layout.id)}>
-            <PencilLine className="size-4 text-muted-foreground" />
-            {t(($) => $.shell.toolbar.savedLayouts.rename)}
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled={unchanged} onSelect={() => store.update(layout.id)}>
-            <RefreshCw className="size-4 text-muted-foreground" />
-            {t(($) => $.shell.toolbar.savedLayouts.replaceWithCurrent)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void deleteSavedLayout(layout)}>
-            <Trash2 className="size-4 text-muted-foreground" />
-            {t(($) => $.shell.toolbar.savedLayouts.delete)}
-          </DropdownMenuItem>
-        </DropdownMenuSubContent>
-      </DropdownMenuPortal>
+      <DropdownMenuSubContent className="w-60">
+        <DropdownMenuItem onSelect={() => store.startNaming(layout.id)}>
+          <PencilLine className="size-4 text-muted-foreground" />
+          {t(($) => $.shell.toolbar.savedLayouts.rename)}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={unchanged} onSelect={() => store.update(layout.id)}>
+          <RefreshCw className="size-4 text-muted-foreground" />
+          {t(($) => $.shell.toolbar.savedLayouts.replaceWithCurrent)}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void deleteSavedLayout(layout)}>
+          <Trash2 className="size-4 text-muted-foreground" />
+          {t(($) => $.shell.toolbar.savedLayouts.delete)}
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
 }
@@ -456,13 +453,11 @@ function SavedLayoutMenuItems() {
             <Settings2 className="size-4 text-muted-foreground" />
             {t(($) => $.shell.toolbar.savedLayouts.manage)}
           </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-56">
-              {layouts.map((layout) => (
-                <SavedLayoutActions key={layout.id} layout={layout} unchanged={layout === same} />
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
+          <DropdownMenuSubContent className="w-56">
+            {layouts.map((layout) => (
+              <SavedLayoutActions key={layout.id} layout={layout} unchanged={layout === same} />
+            ))}
+          </DropdownMenuSubContent>
         </DropdownMenuSub>
       )}
     </>
@@ -499,7 +494,8 @@ function ViewModeSwitch({
   const togglePreviewKey = useShortcutKey("togglePreview");
   const toggleTarget: ViewMode = viewMode === "editor" ? "split" : "editor";
   return (
-    <div className="flex items-center rounded-md border border-border bg-muted/40 p-0.5">
+    <div className="relative isolate flex items-center rounded-md border border-border bg-muted/40 p-0.5">
+      <SlidingHighlight className="rounded bg-primary/10" />
       {VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => {
         const active = viewMode === mode;
         const keys = mode === toggleTarget ? togglePreviewKey : undefined;
@@ -514,7 +510,7 @@ function ViewModeSwitch({
               className={cn(
                 "flex size-7 items-center justify-center rounded transition-colors",
                 active
-                  ? "bg-primary/10 text-foreground"
+                  ? "text-foreground"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
@@ -531,12 +527,9 @@ export function TopToolbar() {
   const { t } = useTranslation(["common", "shell", "library"]);
   const projectName = useFilesStore((s) => s.projectName);
   const projectId = useFilesStore((s) => s.projectId);
-  const detached = usePreviewDetachedStore((s) => s.projectId === projectId && projectId !== null);
   const projects = useFilesStore((s) => s.projects);
-  const projectColors = useProjectColorsStore((s) => s.colors);
-  const currentProject = projects.find((p) => p.id === projectId);
-  const coverColor =
-    (projectId ? projectColors[projectId] : undefined) ?? (currentProject?.color || DEFAULT_BOOK_COLOR);
+  const colorOf = useProjectColorOf();
+  const coverColor = colorOf(projects.find((p) => p.id === projectId) ?? { id: projectId ?? "" });
   const projectKind = useFilesStore((s) => s.projectKind);
   const isSingleFigureProject = projectKind === "image" || projectKind === "diagram";
   const engine = useFilesStore((s) => s.engine);
@@ -551,6 +544,7 @@ export function TopToolbar() {
   const setViewMode = useSettingsStore((s) => s.setViewMode);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
+  const assistantHasSidebarToggle = useAssistantBesideSidebar();
   const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
   const paneLayoutMoved = usePaneLayoutStore((s) => !isDefaultPaneLayout(s.layout));
   const fullscreen = useFullscreen();
@@ -902,7 +896,7 @@ export function TopToolbar() {
       </div>
       {projectId && <div data-toolbar-part="views" data-testid="toolbar-views" className="col-start-2 row-start-1 shrink-0">
         <ViewModeSwitch viewMode={viewMode} setViewMode={(mode) => {
-          if (detached && (mode === "pdf" || mode === "split")) void reattachPreviewWindow();
+          if (mode === "pdf" || mode === "split") dockPreview();
           setViewMode(mode);
         }} />
       </div>}
@@ -956,18 +950,18 @@ export function TopToolbar() {
           <ProjectHistoryActions />
         </ToolbarAction>
         <CollabShareSlot />
-        {workspaceHidden && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
+        {workspaceHidden && !assistantHasSidebarToggle && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
         <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} layoutControl={layoutControl}>
           {hideExport && <DropdownMenuSub onOpenChange={(open) => { if (open) prepareExportMenu(); }}>
             <DropdownMenuSubTrigger><Download className="mr-2 size-4" />{t(($) => $.shell.toolbar.export)}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal><DropdownMenuSubContent className="w-60">{exportMenuItems}</DropdownMenuSubContent></DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-60">{exportMenuItems}</DropdownMenuSubContent>
           </DropdownMenuSub>}
           {hideHistory && <DropdownMenuItem onSelect={() => useSettingsStore.getState().openVersioning()}>
             <History className="size-4" />{t(($) => $.shell.toolbar.versioning)}
           </DropdownMenuItem>}
           {hideLayout && <DropdownMenuSub>
             <DropdownMenuSubTrigger><LayoutGrid className="mr-2 size-4" />{t(($) => $.shell.toolbar.layout)}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal><DropdownMenuSubContent className="min-w-56 max-w-sm">{layoutMenuItems}</DropdownMenuSubContent></DropdownMenuPortal>
+            <DropdownMenuSubContent className="min-w-56 max-w-sm">{layoutMenuItems}</DropdownMenuSubContent>
           </DropdownMenuSub>}
         </WorkspaceDockControls>
       </div>

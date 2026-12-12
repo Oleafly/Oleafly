@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ openDevtools: vi.fn(async () => {}) }));
 
 vi.mock("@/lib/tauri", () => ({ openDevtools: mocks.openDevtools }));
+vi.mock("@tanstack/react-query-devtools", () => ({
+  ReactQueryDevtoolsPanel: ({ onClose }: { onClose: () => void }) => (
+    <button type="button" onClick={onClose} data-testid="query-devtools" />
+  ),
+}));
 
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { DevContextMenu } from "./DevContextMenu";
@@ -30,6 +35,15 @@ describe("DevContextMenu", () => {
     openMenu();
     expect(await screen.findByText(copy.refreshApp)).toBeInTheDocument();
     expect(screen.getByText(copy.inspect)).toBeInTheDocument();
+  });
+
+  it("shows the query inspector only after its entry is picked, so nothing floats over the app", async () => {
+    render(<DevContextMenu />);
+    expect(screen.queryByTestId("query-devtools")).not.toBeInTheDocument();
+    openMenu();
+    fireEvent.click(await screen.findByText(copy.queryDevtools));
+    fireEvent.click(await screen.findByTestId("query-devtools"));
+    await waitFor(() => expect(screen.queryByTestId("query-devtools")).not.toBeInTheDocument());
   });
 
   it("opens the devtools from its own entry", async () => {

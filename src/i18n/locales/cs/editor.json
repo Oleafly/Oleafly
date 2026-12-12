@@ -277,7 +277,10 @@
     "noteAsMarkdown": "Tuto poznámku upravujete jako Markdown.",
     "openInNotes": "Otevřít v Poznámkách",
     "moveIntoProject": "Přesunout do projektu",
-    "copyToMyNotes": "Zkopírovat do mých poznámek"
+    "copyToMyNotes": "Zkopírovat do mých poznámek",
+    "splitRight": "Rozdělit doprava",
+    "splitDown": "Rozdělit dolů",
+    "resizeGroups": "Změnit velikost skupin editoru"
   },
   "projectInfo": {
     "trigger": "Informace o projektu",
@@ -479,7 +482,9 @@
     "fontPackSealed": "{{family}} je v bezplatném balíčku písem {{pack}}, ale balíčky písem se tady neuplatní, protože tento projekt používá jen písma projektu. Přidejte soubor písma do složky písem projektu.",
     "fontPackAction": "Stáhnout a přeložit",
     "fontPackDownloading": "Stahování…",
-    "fontPackFailed": "Balíček písem se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu."
+    "fontPackFailed": "Balíček písem se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.",
+    "compiledIn": "Zkompilováno za {{seconds}} s bez varování a chyb.",
+    "compiledClean": "Zkompilováno bez varování a chyb."
   },
   "diff": {
     "reloadFailed": "Porovnání se nepodařilo znovu načíst. Zavřete tuto kartu a otevřete ji znovu.",
@@ -489,13 +494,18 @@
     "workingHeading": "Pracovní ↔ index",
     "previousChange": "Předchozí změna",
     "nextChange": "Další změna",
+    "previous": "Předchozí",
     "splitView": "Vedle sebe",
     "unifiedView": "V jednom sloupci",
     "loading": "Načítá se porovnání…",
     "previewTooLarge": "Soubor je příliš velký na náhled rozdílů.",
     "diskHeading": "Na disku ↔ Vaše úpravy",
     "sharedReadOnly": "Ve sdíleném projektu je toto porovnání jen pro čtení. Soubor upravte v editoru.",
-    "viewerReadOnly": "Tento sdílený projekt můžete zobrazit, ale ne upravovat."
+    "viewerReadOnly": "Tento sdílený projekt můžete zobrazit, ale ne upravovat.",
+    "unchangedLines": "Nezměněné řádky: {{lines}}",
+    "showUnchanged": "Zobrazit nezměněné řádky",
+    "hideUnchanged": "Skrýt nezměněné řádky",
+    "layout": "Rozvržení porovnání"
   },
   "hotkeys": {
     "title": "Klávesové zkratky",
@@ -516,7 +526,8 @@
       "view": "Zobrazení",
       "terminal": "Terminál",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Asistent"
     }
   },
   "citations": {
@@ -538,6 +549,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Popište změnu…  (Shift+Enter vloží nový řádek)",
+    "promptPlaceholderShort": "Popište změnu…",
     "close": "Zavřít",
     "thinking": "Přemýšlí…",
     "stop": "Zastavit",
@@ -546,6 +558,9 @@
     "reject": "Zamítnout",
     "retry": "Zkusit znovu",
     "openInAgent": "Pokračovat v asistentovi AI s plnými nástroji projektu",
+    "openInChat": "Otevřít v chatu",
+    "resultLabel": "Navržená úprava",
+    "noChange": "Žádná změna. AI vrátila stejný text.",
     "generateFailed": "Úpravu se nepodařilo vytvořit. {{message}}",
     "dismiss": "Zavřít",
     "withdrawn": "Tento text mezitím upravil někdo jiný, takže návrh už nejde použít.",
@@ -1316,6 +1331,10 @@
         "loadFailed": "Tento obrázek se nepodařilo načíst.",
         "edit": "Upravit obrázek"
       },
+      "picture": {
+        "drawing": "Vykresluje se obrázek",
+        "failed": "Tento obrázek se nepodařilo vykreslit. {{error}}"
+      },
       "preamble": {
         "show": "Zobrazit preambuli dokumentu",
         "hide": "Skrýt preambuli dokumentu"
@@ -1484,7 +1503,6 @@
     "compileFailed": "Typst nedokázal dokument zkompilovat. Opravte tyto chyby, aby bylo možné vypsat obrázky, tabulky a rovnice.",
     "noProject": "Nejprve otevřete projekt Typst.",
     "tabs": {
-      "overview": "Přehled",
       "headings": "Nadpisy",
       "figures": "Obrázky",
       "tables": "Tabulky",
@@ -1501,15 +1519,6 @@
       "abstract": "Abstrakt",
       "date": "Datum",
       "missing": "Nenastaveno"
-    },
-    "empty": {
-      "headings": "Zkompilovaný dokument neobsahuje žádné nadpisy.",
-      "figures": "Zkompilovaný dokument neobsahuje žádné obrázky.",
-      "tables": "Zkompilovaný dokument neobsahuje žádné tabulky.",
-      "equations": "Zkompilovaný dokument neobsahuje žádné rovnice na samostatném řádku.",
-      "labels": "Dokument neobsahuje žádná návěští.",
-      "citations": "Zkompilovaný dokument neobsahuje žádné citace.",
-      "todos": "Žádné poznámky TODO ani FIXME."
     },
     "labelKinds": {
       "heading": "Nadpis",
@@ -1542,14 +1551,7 @@
     "numbersCurrent": "Čísla a stránky pocházejí z poslední kompilace.",
     "numbersStale": "Zdroj se od poslední kompilace změnil. Zkompilujte znovu a uvidíte čísla a stránky.",
     "numbersMissing": "Zkompilujte dokument a uvidíte čísla a stránky.",
-    "sourceOrder": "Seřazeno podle pořadí ve zdroji.",
-    "empty": {
-      "headings": "Dokument neobsahuje žádné nadpisy.",
-      "figures": "Dokument neobsahuje žádné obrázky.",
-      "tables": "Dokument neobsahuje žádné tabulky.",
-      "equations": "Dokument neobsahuje žádné rovnice na samostatném řádku.",
-      "citations": "Dokument neobsahuje žádné citace."
-    }
+    "sourceOrder": "Seřazeno podle pořadí ve zdroji."
   },
   "typstSettings": {
     "title": "Nastavení dokumentu",
@@ -1747,7 +1749,6 @@
     "installAria": "Nainstalovat {{name}} pomocí tlmgr",
     "insert": "Přidat do preambule",
     "insertAria": "Přidat {{name}} do preambule souboru {{file}}",
-    "copy": "Kopírovat řádek",
     "copyAria": "Kopírovat řádek, který načítá {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Otevřít {{name}} na CTAN",

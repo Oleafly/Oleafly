@@ -31,7 +31,6 @@ const MAX_RUN_STEPS: u32 = 50;
 const MAX_RUN_RETRIES: u32 = 4;
 const MIN_RETRY_BASE_MS: u64 = 100;
 const MAX_RETRY_BASE_MS: u64 = 10_000;
-const MAX_TOOL_EXECUTION_DURATION: Duration = Duration::from_secs(5 * 60);
 const MAX_CONCURRENT_AGENT_REQUESTS: usize = 8;
 
 fn lock_or_recover<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -48,6 +47,14 @@ struct PendingTool {
     sender: tokio::sync::oneshot::Sender<ToolOutput>,
     tool_name: String,
     project_id: Option<String>,
+    command: Option<PendingCommand>,
+    mcp_arguments: Option<serde_json::Value>,
+    deadline: oleafly_agent::ToolDeadline,
+}
+
+struct PendingCommand {
+    command: String,
+    owner: Option<String>,
 }
 
 struct RunResource<T> {
@@ -113,17 +120,19 @@ impl AgentState {
     }
 }
 
-pub(crate) fn request_is_active(state: &AgentState, request_id: &str) -> bool {
+fn active_generation(state: &AgentState, request_id: &str) -> Option<u64> {
     lock_or_recover(&state.requests)
         .active
-        .contains_key(request_id)
+        .get(request_id)
+        .map(|request| request.generation)
+}
+
+pub(crate) fn request_is_active(state: &AgentState, request_id: &str) -> bool {
+    active_generation(state, request_id).is_some()
 }
 
 pub(crate) fn request_owns_project(state: &AgentState, request_id: &str, project_id: &str) -> bool {
-    let generation = lock_or_recover(&state.requests)
-        .active
-        .get(request_id)
-        .map(|request| request.generation);
+    let generation = active_generation(state, request_id);
     let projects = lock_or_recover(&state.run_projects);
     generation.is_some_and(|generation| {
         projects.get(request_id).is_some_and(|project| {
@@ -148,11 +157,7 @@ pub(crate) fn request_tool_generation(
     project_id: &str,
     tool_name: &str,
 ) -> Option<u64> {
-    let generation = lock_or_recover(&state.requests)
-        .active
-        .get(request_id)
-        .map(|request| request.generation);
-    generation.filter(|generation| {
+    active_generation(state, request_id).filter(|generation| {
         let owns_project = lock_or_recover(&state.run_projects)
             .get(request_id)
             .is_some_and(|project| {
@@ -215,6 +220,33 @@ pub(crate) fn finish_active_request_for_test(
     remove_run_resource(&state.run_projects, request_id, generation);
     remove_run_resource(&state.run_tools, request_id, generation);
     finish_request(state, request_id, generation);
+}
+
+#[cfg(test)]
+pub(crate) fn register_pending_tool_for_test(
+    state: &AgentState,
+    request_id: &str,
+    generation: u64,
+    call: &oleafly_agent::ToolCall,
+) {
+    let (sender, _receiver) = tokio::sync::oneshot::channel();
+    lock_or_recover(&state.pending_tools).insert(
+        tool_key(request_id, &call.id),
+        PendingTool {
+            generation,
+            sender,
+            tool_name: call.name.clone(),
+            project_id: None,
+            command: pending_command(call),
+            mcp_arguments: pending_mcp_arguments(call),
+            deadline: oleafly_agent::ToolDeadline::new(Duration::from_secs(60)),
+        },
+    );
+}
+
+#[cfg(test)]
+pub(crate) fn withdraw_pending_tool_for_test(state: &AgentState, request_id: &str, call_id: &str) {
+    lock_or_recover(&state.pending_tools).remove(&tool_key(request_id, call_id));
 }
 
 pub fn provider_config(cfg: &AppConfig) -> ProviderConfig {
@@ -440,11 +472,7 @@ fn cancel_run(state: &AgentState, request_id: &str) {
         token.cancel();
     }
     lock_or_recover(&state.steer_senders).remove(request_id);
-    if let Some(generation) = lock_or_recover(&state.requests)
-        .active
-        .get(request_id)
-        .map(|request| request.generation)
-    {
+    if let Some(generation) = active_generation(state, request_id) {
         remove_run_resource(&state.run_projects, request_id, generation);
         remove_run_resource(&state.run_tools, request_id, generation);
     }
@@ -1009,7 +1037,7 @@ pub async fn agent_run(
             thread_id: record_sink.as_ref().map(|(id, _)| id.clone()),
             recorder: record_sink.as_ref().map(|(_, shared)| shared.clone()),
             root: crate::paths::oleafly_root().unwrap_or_else(|_| std::path::PathBuf::from(".")),
-            project: pinned_project.clone().unwrap_or_default(),
+            project: thread_project(pinned_project.as_deref()),
             settled: false,
         };
         let usage = usage::NativeUsageGuard::new(
@@ -1065,7 +1093,7 @@ pub async fn agent_run(
             persist_recorded_turn(
                 shared,
                 thread_id,
-                pinned_project.clone().unwrap_or_default(),
+                thread_project(pinned_project.as_deref()),
                 stopped_at_cap,
             )
             .await;
@@ -1281,7 +1309,15 @@ fn native_dispatch_allowed(
     active_project: Option<&str>,
     pinned_is_note: impl FnOnce(&str) -> bool,
 ) -> bool {
-    active_project == Some(pinned) || pinned_is_note(pinned)
+    active_project.is_some_and(|active| active == crate::paths::base_project_id(pinned))
+        || pinned_is_note(pinned)
+}
+
+fn thread_project(pinned: Option<&str>) -> String {
+    pinned
+        .map(crate::paths::base_project_id)
+        .unwrap_or_default()
+        .to_owned()
 }
 
 fn fetch_requested(flag: bool, pinned: Option<&str>) -> bool {
@@ -1321,14 +1357,15 @@ fn composite_tool_runner(
                         let guard = state.active_project.lock().await;
                         guard.clone()
                     };
-                    let pinned_is_note = if active.as_deref() == Some(project) {
-                        false
-                    } else {
-                        let pinned = project.to_string();
-                        tokio::task::spawn_blocking(move || project_is_note(&pinned))
-                            .await
-                            .unwrap_or(false)
-                    };
+                    let pinned_is_note =
+                        if active.as_deref() == Some(crate::paths::base_project_id(project)) {
+                            false
+                        } else {
+                            let pinned = project.to_string();
+                            tokio::task::spawn_blocking(move || project_is_note(&pinned))
+                                .await
+                                .unwrap_or(false)
+                        };
                     if !native_dispatch_allowed(project, active.as_deref(), |_| pinned_is_note) {
                         return tool_error(
                             "the open project changed while this run was active; \
@@ -1350,8 +1387,8 @@ fn composite_tool_runner(
     })
 }
 
-fn webview_tool_runner(
-    app: tauri::AppHandle,
+fn webview_tool_runner<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
     request_id: String,
     generation: u64,
     tool_sink: tauri::ipc::Channel<AgentEvent>,
@@ -1369,51 +1406,83 @@ fn webview_tool_runner(
             &call.id,
         );
         Box::pin(async move {
+            let deadline = oleafly_agent::ToolDeadline::current().unwrap_or_else(|| {
+                oleafly_agent::ToolDeadline::new(oleafly_agent::MAX_TOOL_EXECUTION_DURATION)
+            });
             let key = tool_key(&run_id, &reply_id);
             let (tx, rx) = tokio::sync::oneshot::channel();
-            {
-                let state = handle.state::<AgentState>();
-                lock_or_recover(&state.pending_tools).insert(
-                    key.clone(),
-                    PendingTool {
-                        generation,
-                        sender: tx,
-                        tool_name: call.name.clone(),
-                        project_id: project_id.clone(),
-                    },
-                );
-            }
-            let _guard = PendingToolGuard {
-                handle: handle.clone(),
-                key: key.clone(),
+            lock_or_recover(&handle.state::<AgentState>().pending_tools).insert(
+                key.clone(),
+                PendingTool {
+                    generation,
+                    sender: tx,
+                    tool_name: call.name.clone(),
+                    project_id,
+                    command: pending_command(&call),
+                    mcp_arguments: pending_mcp_arguments(&call),
+                    deadline: deadline.clone(),
+                },
+            );
+            let mut guard = PendingToolGuard {
+                handle,
+                key,
                 generation,
+                sink: tool_sink.clone(),
+                reply_id: reply_id.clone(),
+                deadline: deadline.clone(),
+                settled: false,
             };
             if tool_sink
                 .send(AgentEvent::ToolRequest {
                     id: reply_id,
-                    name: call.name.clone(),
-                    arguments: call.arguments.clone(),
+                    name: call.name,
+                    arguments: call.arguments,
                 })
                 .is_err()
             {
+                guard.settled = true;
                 return tool_error("the tool request could not be delivered");
             }
-            match await_tool_result(rx, MAX_TOOL_EXECUTION_DURATION).await {
-                Ok(output) => output,
-                Err(message) => tool_error(message),
-            }
+            let result = await_tool_result(rx, &deadline).await;
+            guard.settled = result.is_ok();
+            result.unwrap_or_else(tool_error)
         })
     })
 }
 
+fn pending_command(call: &oleafly_agent::ToolCall) -> Option<PendingCommand> {
+    if call.name != "run_command" {
+        return None;
+    }
+    let arguments = serde_json::from_str::<serde_json::Value>(&call.arguments).ok()?;
+    Some(PendingCommand {
+        command: arguments.get("command")?.as_str()?.trim().to_owned(),
+        owner: arguments
+            .get("__execOwner")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned),
+    })
+}
+
+fn pending_mcp_arguments(call: &oleafly_agent::ToolCall) -> Option<serde_json::Value> {
+    if !crate::mcp::client::is_agent_tool_name(&call.name) {
+        return None;
+    }
+    let arguments = call.arguments.trim();
+    if arguments.is_empty() {
+        return Some(serde_json::Value::Object(serde_json::Map::new()));
+    }
+    serde_json::from_str(arguments).ok()
+}
+
 async fn await_tool_result(
     receiver: tokio::sync::oneshot::Receiver<ToolOutput>,
-    timeout: Duration,
+    deadline: &oleafly_agent::ToolDeadline,
 ) -> Result<ToolOutput, &'static str> {
-    match tokio::time::timeout(timeout, receiver).await {
-        Ok(Ok(output)) => Ok(output),
-        Ok(Err(_)) => Err("the tool was not executed"),
-        Err(_) => Err("the tool execution timed out"),
+    tokio::select! {
+        biased;
+        result = receiver => result.map_err(|_| "the tool was not executed"),
+        () = deadline.expired() => Err(oleafly_agent::TOOL_TIMED_OUT),
     }
 }
 
@@ -1465,11 +1534,13 @@ fn restricted_tool_runner(
             match crate::trust::ai_tool_gate(&call.name, &arguments) {
                 crate::trust::AiToolGate::Allow => inner(call).await,
                 crate::trust::AiToolGate::Forbid(message) => tool_error(message),
-                crate::trust::AiToolGate::Confirm(request) => match confirm(request).await {
-                    Ok(true) => inner(call).await,
-                    Ok(false) => tool_error(RESTRICTED_DECLINED),
-                    Err(error) => tool_error(&error),
-                },
+                crate::trust::AiToolGate::Confirm(request) => {
+                    match oleafly_agent::awaiting_approval(confirm(request)).await {
+                        Ok(true) => inner(call).await,
+                        Ok(false) => tool_error(RESTRICTED_DECLINED),
+                        Err(error) => tool_error(&error),
+                    }
+                }
             }
         })
     })
@@ -1589,10 +1660,11 @@ fn fetch_approval_runner(
                     target: None,
                 },
             };
-            let answer = {
+            let answer = oleafly_agent::awaiting_approval(async {
                 let _turn = asking.lock().await;
                 confirm(request).await
-            };
+            })
+            .await;
             match answer {
                 Ok(true) => inner(call).await,
                 Ok(false) => tool_error(FETCH_DECLINED),
@@ -1652,17 +1724,65 @@ impl Drop for InterruptedRunPersist {
     }
 }
 
-struct PendingToolGuard {
-    handle: tauri::AppHandle,
+struct PendingToolGuard<R: tauri::Runtime> {
+    handle: tauri::AppHandle<R>,
     key: String,
     generation: u64,
+    sink: tauri::ipc::Channel<AgentEvent>,
+    reply_id: String,
+    deadline: oleafly_agent::ToolDeadline,
+    settled: bool,
 }
 
-impl Drop for PendingToolGuard {
+impl<R: tauri::Runtime> Drop for PendingToolGuard<R> {
     fn drop(&mut self) {
         let state = self.handle.state::<AgentState>();
         remove_pending_tool(state.inner(), &self.key, self.generation);
+        if self.settled {
+            return;
+        }
+        let reason = if self.deadline.has_expired() {
+            oleafly_agent::ToolWithdrawal::TimedOut
+        } else {
+            oleafly_agent::ToolWithdrawal::Cancelled
+        };
+        let _ = self.sink.send(AgentEvent::ToolRequestWithdrawn {
+            id: std::mem::take(&mut self.reply_id),
+            reason,
+        });
     }
+}
+
+fn with_pending_deadline(
+    state: &AgentState,
+    request_id: &str,
+    call_id: &str,
+    apply: impl FnOnce(&oleafly_agent::ToolDeadline),
+) {
+    if let Some(pending) = lock_or_recover(&state.pending_tools).get(&tool_key(request_id, call_id))
+    {
+        apply(&pending.deadline);
+    }
+}
+
+#[tauri::command]
+pub fn agent_tool_waiting(state: State<'_, AgentState>, request_id: String, call_id: String) {
+    with_pending_deadline(
+        &state,
+        &request_id,
+        &call_id,
+        oleafly_agent::ToolDeadline::pause,
+    );
+}
+
+#[tauri::command]
+pub fn agent_tool_started(state: State<'_, AgentState>, request_id: String, call_id: String) {
+    with_pending_deadline(
+        &state,
+        &request_id,
+        &call_id,
+        oleafly_agent::ToolDeadline::start,
+    );
 }
 
 #[tauri::command]
@@ -1677,21 +1797,119 @@ pub fn agent_tool_result(
     }
     let key = tool_key(&request_id, &call_id);
     let pending = { lock_or_recover(&state.pending_tools).remove(&key) };
-    if let Some(pending) = pending {
-        let denied = pending.project_id.as_deref().is_some_and(|project| {
-            crate::paths::oleafly_root().is_ok_and(|root| {
-                crate::approvals::effective_decision_for(&root, project, &pending.tool_name)
-                    == Some(crate::approvals::ToolDecision::Deny)
-            })
-        });
-        let output = if denied {
-            tool_error("this tool is denied for this project in approval settings")
-        } else {
-            output
+    let Some(pending) = pending else {
+        if cfg!(debug_assertions) {
+            eprintln!("agent: dropped the result of withdrawn tool call {call_id}");
+        }
+        return;
+    };
+    let denied = pending.project_id.as_deref().is_some_and(|project| {
+        crate::paths::oleafly_root().is_ok_and(|root| {
+            crate::approvals::effective_decision_for(&root, project, &pending.tool_name)
+                == Some(crate::approvals::ToolDecision::Deny)
+        })
+    });
+    let output = if denied {
+        tool_error("this tool is denied for this project in approval settings")
+    } else {
+        output
+    };
+    let _ = pending
+        .sender
+        .send(oleafly_agent::bound_tool_output(output));
+}
+
+const COMMAND_WITHDRAWN: &str = "the command was not run because its request was withdrawn";
+const TOOL_CALL_WITHDRAWN: &str = "the tool was not run because its request was withdrawn";
+
+pub(crate) fn require_pending_command(
+    state: &AgentState,
+    owner: &str,
+    call_id: Option<&str>,
+    command: &str,
+) -> Result<(), String> {
+    let command = command.trim();
+    let pending = is_pending_call(state, owner, call_id, |tool| {
+        let asked = tool
+            .command
+            .as_ref()
+            .filter(|asked| asked.command == command)?;
+        Some(asked.owner.as_deref())
+    });
+    if pending {
+        Ok(())
+    } else {
+        Err(COMMAND_WITHDRAWN.to_string())
+    }
+}
+
+pub(crate) fn require_pending_tool_call(
+    state: &AgentState,
+    owner: &str,
+    call_id: Option<&str>,
+    tool_name: &str,
+    arguments: &serde_json::Value,
+) -> Result<(), String> {
+    let pending = is_pending_call(state, owner, call_id, |tool| {
+        let asked = tool.mcp_arguments.as_ref()?;
+        (tool.tool_name == tool_name && same_arguments(asked, arguments)).then_some(None)
+    });
+    if pending {
+        Ok(())
+    } else {
+        Err(TOOL_CALL_WITHDRAWN.to_string())
+    }
+}
+
+fn is_pending_call(
+    state: &AgentState,
+    owner: &str,
+    call_id: Option<&str>,
+    asked_by: impl Fn(&PendingTool) -> Option<Option<&str>>,
+) -> bool {
+    let generation = active_generation(state, owner);
+    if call_id.is_none() && generation.is_none() {
+        return true;
+    }
+    let run_prefix = tool_key(owner, "");
+    let own_key = call_id.map(|id| tool_key(owner, id));
+    let call_suffix = call_id.map(|id| tool_key("", id));
+    let pending = lock_or_recover(&state.pending_tools);
+    let mut matching = pending.iter().filter(|(key, tool)| {
+        let Some(asker) = asked_by(tool) else {
+            return false;
         };
-        let _ = pending
-            .sender
-            .send(oleafly_agent::bound_tool_output(output));
+        let in_run = Some(tool.generation) == generation && key.starts_with(&run_prefix);
+        match (&own_key, &call_suffix) {
+            (Some(own_key), Some(suffix)) => {
+                (in_run && *key == own_key)
+                    || (asker == Some(owner) && key.ends_with(suffix.as_str()))
+            }
+            _ => in_run && asker.is_none(),
+        }
+    });
+    matches!((matching.next(), matching.next()), (Some(_), None))
+}
+
+fn same_arguments(asked: &serde_json::Value, sent: &serde_json::Value) -> bool {
+    use serde_json::Value;
+    match (asked, sent) {
+        (Value::Number(asked), Value::Number(sent)) => asked.as_f64() == sent.as_f64(),
+        (Value::Array(asked), Value::Array(sent)) => {
+            asked.len() == sent.len()
+                && asked
+                    .iter()
+                    .zip(sent)
+                    .all(|(asked, sent)| same_arguments(asked, sent))
+        }
+        (Value::Object(asked), Value::Object(sent)) => {
+            asked.len() == sent.len()
+                && asked.iter().all(|(key, asked)| {
+                    sent.get(key)
+                        .is_some_and(|sent| same_arguments(asked, sent))
+                })
+        }
+        _ => asked == sent,
     }
 }
 

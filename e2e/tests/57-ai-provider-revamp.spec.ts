@@ -40,20 +40,24 @@ async function confirmDialog(page: Page, label: string) {
   await expect(dialog).toBeHidden({ timeout: 8_000 });
 }
 
+const PERSONA_PICKER = '[data-testid="ai-composer-controls"] [data-testid="ai-persona-picker"]';
+
+async function showOnlyAssistant(page: Page, workspaceHidden: boolean) {
+  await page.evaluate(
+    `import("/src/store/settings.ts").then(({ useSettingsStore }) => { useSettingsStore.setState({ workspaceHidden: ${workspaceHidden} }); return true; })`,
+  );
+}
+
 async function openPersonaMenu(page: Page) {
+  await waitLong(page, `!!document.querySelector('${PERSONA_PICKER}')`, 8_000);
   await page.evaluate(
     `(() => {
-      const btn = document.querySelector('[data-tour="ai-persona"] button');
-      if (!btn) throw new Error('Persona trigger not found');
-      btn.click();
+      const trigger = document.querySelector('${PERSONA_PICKER}');
+      if (trigger.getAttribute('data-state') !== 'open') trigger.click();
       return 1;
     })()`,
   );
-  await waitLong(
-    page,
-    `!!document.querySelector('[data-testid="ai-persona-create"], [data-testid="ai-persona-none"]')`,
-    8_000,
-  );
+  await waitLong(page, `!!document.querySelector('[data-testid="ai-persona-none"]')`, 8_000);
 }
 
 test("connect a provider and manage its models with validation and restore", async ({ tauriPage }) => {
@@ -181,17 +185,14 @@ test("instructions tab hosts the tools list and a working default-model picker",
       return true;
     })()`,
   );
-  await waitLong(page, `!!document.querySelector('[cmdk-input]')`, 8_000);
-  await page.locator("[cmdk-input]").fill("Sonar");
-  await waitLong(
-    page,
-    `[...document.querySelectorAll('[cmdk-item]')].some((item) => item.textContent?.trim().endsWith('Sonar'))`,
-    8_000,
-  );
+  const search = '[role="combobox"][aria-label="Search models"]';
+  const sonar = `[...document.querySelectorAll('[role="option"]')].find((item) => item.querySelector('[data-model-name]')?.textContent?.trim() === 'Sonar')`;
+  await waitLong(page, `!!document.querySelector('${search}')`, 8_000);
+  await page.locator(search).fill("Sonar");
+  await waitLong(page, `!!(${sonar})`, 8_000);
   await page.evaluate(
     `(() => {
-      const item = [...document.querySelectorAll('[cmdk-item]')]
-        .find((element) => element.textContent?.trim().endsWith('Sonar'));
+      const item = ${sonar};
       if (!(item instanceof HTMLElement)) throw new Error('Sonar option unavailable');
       item.click();
       return true;
@@ -202,28 +203,19 @@ test("instructions tab hosts the tools list and a working default-model picker",
   await page.click('[aria-label="Close settings"]');
 });
 
-test("personas: deep link from persona menu, create, switch in chat", async ({ tauriPage }) => {
+test("personas: create in Settings, then switch them from the composer row", async ({ tauriPage }) => {
   const page = tauriPage;
   await createBlankProject(page, "ai-revamp-e2e");
   await openRailTab(page, "Research Assistant");
   await waitLong(
     page,
-    `!!document.querySelector('textarea[placeholder*="Ask AI"], textarea[placeholder*="Describe a figure"]')`,
+    `!!document.querySelector('[data-testid="ai-composer-input"], textarea[placeholder*="Describe a figure"]')`,
     15_000,
   );
 
   const personaName = `Copyeditor-${Date.now()}`;
-  await openPersonaMenu(page);
-  const createShortcut = await page.evaluate<boolean>(
-    `!!document.querySelector('[data-testid="ai-persona-create"]')`,
-  );
-  if (createShortcut) {
-    await page.click('[data-testid="ai-persona-create"]');
-  } else {
-    await page.press("body", "Escape");
-    await openSettings(page, "ai");
-    await openAiTab(page, "personas");
-  }
+  await openSettings(page, "ai");
+  await openAiTab(page, "personas");
   await expect(page.locator('[data-testid="ai-create-persona"]')).toBeVisible({ timeout: 10_000 });
 
   await page.click('[data-testid="ai-create-persona"]');
@@ -236,13 +228,17 @@ test("personas: deep link from persona menu, create, switch in chat", async ({ t
   });
   await page.click('[aria-label="Close settings"]');
 
+  await showOnlyAssistant(page, true);
   await openPersonaMenu(page);
   await expect(page.locator(`[data-testid="ai-persona-${personaName}"]`)).toBeVisible();
   await page.click(`[data-testid="ai-persona-${personaName}"]`);
+  await expect(page.locator(PERSONA_PICKER)).toHaveAttribute("aria-label", `Persona: ${personaName}`, { timeout: 8_000 });
 
   await openPersonaMenu(page);
   await expect(
-    page.locator(`[data-testid="ai-persona-${personaName}"] svg`),
+    page.locator(`[data-testid="ai-persona-${personaName}"][aria-checked="true"]`),
   ).toBeVisible();
   await page.click('[data-testid="ai-persona-none"]');
+  await expect(page.locator(PERSONA_PICKER)).toHaveAttribute("aria-label", "Persona: None", { timeout: 8_000 });
+  await showOnlyAssistant(page, false);
 });

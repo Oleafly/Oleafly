@@ -337,6 +337,14 @@
       "keywords": "pdf förhandsvisning visa dölj delad bara redigerare",
       "label": "Visa eller dölj PDF-förhandsvisning"
     },
+    "detachPreview": {
+      "keywords": "pdf förhandsvisning separat nytt fönster lösgör andra skärm",
+      "label": "Öppna PDF:en i ett nytt fönster"
+    },
+    "dockPreview": {
+      "keywords": "pdf förhandsvisning docka tillbaka fäst fönster",
+      "label": "Docka tillbaka PDF:en"
+    },
     "swapEditorPreview": {
       "keywords": "byt plats redigerare förhandsvisning pdf sidor panel ordning layout",
       "label": "Byt plats på redigeraren och förhandsvisningen"
@@ -425,6 +433,18 @@
     "saveSnippet": {
       "keywords": "kodsnutt snippet mall spara markering återanvänd",
       "label": "Spara markeringen som kodsnutt"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "flytta terminal under nedanför assistent chatt kolumn stapla docka",
+      "label": "Flytta terminalen under assistenten"
+    },
+    "showDiff": {
+      "label": "Visa jämförelsen",
+      "keywords": "diff jämförelse ändringar tur redigeringar agent granska jämför"
+    },
+    "startDictation": {
+      "label": "Starta diktering",
+      "keywords": "diktera diktering röst tal mikrofon transkribera"
     }
   },
   "community": {
@@ -550,7 +570,8 @@
   },
   "devMenu": {
     "inspect": "Inspektera",
-    "refreshApp": "Uppdatera appen"
+    "refreshApp": "Uppdatera appen",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1086,7 +1107,7 @@
         "saveFailed": "Reglaget för PhiTeX kunde inte sparas. Försök igen."
       },
       "pdfReview": {
-        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. I assistentens Granska-lista kan du också ångra eller göra om en enskild ändring i en fil. Avstängt som standard så länge funktionen är i beta.",
+        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. Du kan också acceptera eller återställa varje ändring som assistenten gör. Avstängt som standard så länge funktionen är i beta.",
         "label": "PDF-granskning"
       },
       "researchTasks": {
@@ -1259,7 +1280,7 @@
     "continueMerge": "Slutför sammanslagningen",
     "copyCommitId": "Kopiera commit-ID",
     "create": "Skapa",
-    "createBranch": "Skapa gren…",
+    "createBranch": "Skapa gren",
     "credentialRemoved": "Tog bort den sparade inloggningsuppgiften från den här Git-fjärranslutningen.",
     "credentialWarning": "Äldre Oleafly-versioner sparade en inloggningsuppgift i den här Git-fjärranslutningen.",
     "discard": "Släng ändringarna",
@@ -1345,7 +1366,14 @@
     "workingChangeCount_one": "{{count}} ändring i arbetskatalogen",
     "workingChangeCount_other": "{{count}} ändringar i arbetskatalogen",
     "useCurrent": "Använd den aktuella",
-    "useIncoming": "Använd den inkommande"
+    "useIncoming": "Använd den inkommande",
+    "openChanges": "Öppna ändringar",
+    "searchRefs": "Sök refs",
+    "searchRefsLabel": "Sök refs",
+    "currentBranchTag": "aktuell",
+    "worktreeBranchTag": "arbetsträd",
+    "noBranchMatch": "Inga matchande grenar",
+    "finishMergeToSwitch": "Slutför sammanslagningen innan du byter gren."
   },
   "splash": {
     "initializing": "Initierar Oleafly",

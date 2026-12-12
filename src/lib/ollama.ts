@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { errorStartsWith } from "@/lib/error-prefix";
+import { sharedReads } from "@/lib/shared-read";
 
 // IPv4 loopback literal, not "localhost": Ollama binds 127.0.0.1 by default and
 // on Windows "localhost" can resolve to ::1 (IPv6) first and fail to connect.
@@ -9,10 +10,12 @@ export function ollamaUnreachable(error: unknown): boolean {
   return errorStartsWith(error, "Ollama not reachable at ");
 }
 
+const modelReads = sharedReads<string[]>();
+const detailReads = sharedReads<OllamaModelInfo[]>();
+
 export function listOllamaModels(host: string): Promise<string[]> {
-  return invoke<string[]>("ollama_list_models", {
-    host: host.trim() || DEFAULT_OLLAMA_HOST,
-  });
+  const target = host.trim() || DEFAULT_OLLAMA_HOST;
+  return modelReads(target, () => invoke<string[]>("ollama_list_models", { host: target }));
 }
 
 /** A pulled model and what it can do ("vision", "tools", ...); null when
@@ -29,9 +32,8 @@ export interface OllamaModelInfo {
 // Like listOllamaModels, with each model's capabilities. Older Ollama
 // versions are asked per model through /api/show, within a few seconds.
 export function listOllamaModelDetails(host: string): Promise<OllamaModelInfo[]> {
-  return invoke<OllamaModelInfo[]>("ollama_list_model_details", {
-    host: host.trim() || DEFAULT_OLLAMA_HOST,
-  });
+  const target = host.trim() || DEFAULT_OLLAMA_HOST;
+  return detailReads(target, () => invoke<OllamaModelInfo[]>("ollama_list_model_details", { host: target }));
 }
 
 /** The models whose thinking Ollama turns off for `reasoning_effort: "none"`.

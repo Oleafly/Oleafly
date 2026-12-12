@@ -68,6 +68,9 @@ vi.mock("./ai/AcpAgentsTab", () => ({
     return <div>{"Agent settings"}</div>;
   },
 }));
+vi.mock("./ai/DictationTab", () => ({
+  DictationTab: () => <div>{"Dictation settings"}</div>,
+}));
 vi.mock("./ai/ToolsTab", () => ({
   ToolsTab: () => <div>{"Tools model settings"}</div>,
 }));
@@ -344,11 +347,13 @@ describe("AISection", () => {
     expect(tabList).not.toHaveClass("w-full");
 
     const mcpTab = screen.getByRole("tab", { name: enSettings.ai.section.tabs.mcp });
-    expect(within(tabList).getAllByRole("tab")).toHaveLength(7);
+    expect(within(tabList).getAllByRole("tab")).toHaveLength(8);
     expect(
       within(tabList).getByRole("tab", { name: enSettings.ai.section.tabs.agents }),
     ).toBeInTheDocument();
     expect(within(tabList).getByRole("tab", { name: enSettings.ai.tools.tabLabel })).toBeInTheDocument();
+    await user.click(within(tabList).getByRole("tab", { name: enSettings.ai.section.tabs.dictation }));
+    expect(await screen.findByText("Dictation settings")).toBeInTheDocument();
     await user.click(mcpTab);
 
     expect(

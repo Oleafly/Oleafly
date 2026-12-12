@@ -103,6 +103,195 @@ async fn fork_opens_the_new_session_in_a_new_agent_process() {
 }
 
 #[tokio::test]
+async fn a_conversation_keeps_the_surface_it_started_in_and_a_fork_inherits_it() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    let definition = fixture_definition(vec!["--caps-v126".into()], temp.path());
+    runtime
+        .register(&serde_json::to_string(&definition).unwrap())
+        .unwrap();
+    let surface = "test-project#note-n1";
+    let start = |parent: Option<&str>| StartSession {
+        project_id: "test-project".into(),
+        project_path: project.clone(),
+        agent_id: definition.id.clone(),
+        parent_session_id: parent.map(str::to_owned),
+        owner: Some("fixture-window".into()),
+        surface: Some(surface.into()),
+        ..StartSession::default()
+    };
+    let listed = |surface: &str| -> Vec<String> {
+        let mut ids: Vec<String> = runtime
+            .session_page("test-project", Some(surface), None, None, None, None)
+            .unwrap()
+            .sessions
+            .into_iter()
+            .map(|session| session.id)
+            .collect();
+        ids.sort();
+        ids
+    };
+    let session = runtime.start(start(None)).await.unwrap();
+    let id = session.session.id.clone();
+    assert_eq!(session.session.surface.as_deref(), Some(surface));
+    assert_eq!(
+        runtime.record(&id).unwrap().surface.as_deref(),
+        Some(surface)
+    );
+    runtime
+        .prompt(&id, "hello".into(), Vec::new())
+        .await
+        .unwrap();
+    let fork = runtime
+        .fork(&id, Some("fixture-window".into()), Vec::new())
+        .await
+        .unwrap();
+    assert_eq!(fork.session.surface.as_deref(), Some(surface));
+    let mut owned = vec![id.clone(), fork.session.id.clone()];
+    owned.sort();
+    assert_eq!(listed(surface), owned);
+    assert!(listed("test-project").is_empty());
+    let child = runtime.start(start(Some("parent-chat"))).await.unwrap();
+    assert_eq!(child.session.surface, None);
+    assert!(listed("test-project").is_empty());
+    for session in [&child.session.id, &fork.session.id, &id] {
+        runtime.close(session).await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn a_note_s_conversations_come_back_to_the_project_once_the_note_lets_them_go() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    let definition = fixture_definition(Vec::new(), temp.path());
+    runtime
+        .register(&serde_json::to_string(&definition).unwrap())
+        .unwrap();
+    let (gone, kept) = ("test-project#note-gone", "test-project#note-kept");
+    let live = runtime
+        .start(StartSession {
+            project_id: "test-project".into(),
+            project_path: project.clone(),
+            agent_id: definition.id.clone(),
+            owner: Some("fixture-window".into()),
+            surface: Some(gone.into()),
+            ..StartSession::default()
+        })
+        .await
+        .unwrap();
+    let id = live.session.id.clone();
+    for (saved, surface) in [("saved", gone), ("other", kept)] {
+        runtime
+            .store
+            .save(&SessionRecord {
+                id: saved.into(),
+                project_id: "test-project".into(),
+                project_path: live.session.project_path.clone(),
+                agent_id: definition.id.clone(),
+                status: SessionStatus::Disconnected,
+                surface: Some(surface.into()),
+                ..SessionRecord::default()
+            })
+            .unwrap();
+    }
+    let listed = |surface: &str| -> Vec<String> {
+        let mut ids: Vec<String> = runtime
+            .session_page("test-project", Some(surface), None, None, None, None)
+            .unwrap()
+            .sessions
+            .into_iter()
+            .map(|session| session.id)
+            .collect();
+        ids.sort();
+        ids
+    };
+    runtime
+        .release_surfaces("test-project", |_, _| true)
+        .await
+        .unwrap();
+    assert!(listed("test-project").is_empty());
+    runtime
+        .release_surfaces("test-project", |_, surface| surface.ends_with("kept"))
+        .await
+        .unwrap();
+    let mut back = vec![id.clone(), "saved".to_owned()];
+    back.sort();
+    assert_eq!(listed("test-project"), back);
+    assert!(listed(gone).is_empty());
+    assert_eq!(listed(kept), ["other"]);
+    assert_eq!(runtime.snapshot(&id).await.unwrap().session.surface, None);
+    runtime
+        .prompt(&id, "hello".into(), Vec::new())
+        .await
+        .unwrap();
+    assert_eq!(runtime.record(&id).unwrap().surface, None);
+    assert_eq!(runtime.record("saved").unwrap().surface, None);
+    runtime.close(&id).await.unwrap();
+}
+
+#[test]
+fn a_start_slot_is_kept_only_when_it_belongs_to_the_project() {
+    use super::super::commands::start_slot;
+    for slot in ["paper#tab-a1", "paper#note-n1"] {
+        assert_eq!(
+            start_slot("paper", Some(slot.into())).as_deref(),
+            Some(slot)
+        );
+    }
+    let long = format!("paper#tab-{}", "a".repeat(300));
+    for slot in [
+        "paper",
+        "paper#",
+        "thesis#tab-a1",
+        "paperback#tab-a1",
+        long.as_str(),
+    ] {
+        assert_eq!(start_slot("paper", Some(slot.into())), None, "{slot}");
+    }
+    assert_eq!(start_slot("paper", None), None);
+}
+
+#[test]
+fn a_note_owns_its_surface_only_while_it_is_linked_to_the_project() {
+    use super::super::commands::{note_owns_surface, surface_note};
+    let library = crate::collab::testing::TempLibrary::new();
+    let note = crate::project::create_note_project_from(
+        "Masks".into(),
+        "---\ntitle: Masks\n---\n".into(),
+        Some("paper".into()),
+    )
+    .unwrap();
+    let surface = format!("paper#note-{note}");
+    assert_eq!(surface_note("paper", &surface), Some(note.as_str()));
+    assert!(note_owns_surface("paper", &surface));
+    let long = format!("paper#note-{}", "n".repeat(300));
+    for malformed in [
+        "paper",
+        "paper#note-",
+        "paper#side-n1",
+        "paper#note-n1/../x",
+        "thesis#note-n1",
+        long.as_str(),
+    ] {
+        assert_eq!(surface_note("paper", malformed), None, "{malformed}");
+        assert!(!note_owns_surface("paper", malformed), "{malformed}");
+    }
+    crate::project::set_note_related_project_blocking(&note, Some("thesis".into())).unwrap();
+    assert!(!note_owns_surface("paper", &surface));
+    crate::project::set_note_related_project_blocking(&note, None).unwrap();
+    assert!(!note_owns_surface("paper", &surface));
+    crate::project::set_note_related_project_blocking(&note, Some("paper".into())).unwrap();
+    assert!(note_owns_surface("paper", &surface));
+    std::fs::remove_dir_all(crate::paths::project_dir(&note).unwrap()).unwrap();
+    assert!(!note_owns_surface("paper", &surface));
+    drop(library);
+}
+
+#[tokio::test]
 async fn updates_for_the_new_session_around_a_forks_reply_do_not_fail_the_parent() {
     let (_temp, runtime, session) =
         runtime(vec!["--caps-v126".into(), "--update-around-fork".into()]).await;
@@ -559,6 +748,17 @@ async fn changing_one_remembered_choice_keeps_the_others() {
         .await
         .unwrap();
     assert!(cleared.effort.is_none() && cleared.mode.is_some());
+    assert!(cleared.load_user_mcp_servers);
+    let own_tools = runtime
+        .set_agent_preference("fixture-agent", "loadUserMcpServers", json!(false))
+        .await
+        .unwrap();
+    assert!(!own_tools.load_user_mcp_servers);
+    assert_eq!(own_tools.mode.unwrap().value, "plan");
+    assert!(runtime
+        .set_agent_preference("fixture-agent", "loadUserMcpServers", json!("no"))
+        .await
+        .is_err());
     assert!(runtime
         .set_agent_preference("fixture-agent", "colour", json!("x"))
         .await

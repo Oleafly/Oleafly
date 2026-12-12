@@ -14,7 +14,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Download,
+  CircleArrowDown,
   FileText,
   FileUp,
   FolderInput,
@@ -391,7 +391,7 @@ const TemplateCard = memo(function TemplateCard({
         )}
         {!entry.assets_ready && (
           <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[0.5625rem] font-medium text-white backdrop-blur-sm">
-            <Download className="size-2.5" /> {t("dialog.setupBadge")}
+            <CircleArrowDown className="size-2.5" /> {t("dialog.setupBadge")}
           </span>
         )}
       </div>
@@ -744,7 +744,7 @@ export function NewProjectDialog({
             onClick={onOpenTemplateDownloads}
             className="mt-auto w-full justify-start gap-2 text-muted-foreground"
           >
-            <Download className="size-3.5" />
+            <CircleArrowDown className="size-3.5" />
             {t("dialog.getMoreTemplates")}
           </Button>
         )}
@@ -764,7 +764,7 @@ export function NewProjectDialog({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("dialog.searchPlaceholder")}
-              className="h-10 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm focus:border-ring"
+              className="h-10 w-full rounded-md border border-input bg-background dark:bg-field pl-8 pr-3 text-sm focus:border-ring"
             />
           </div>
           <Select
@@ -898,7 +898,7 @@ export function NewProjectDialog({
               }
             }}
             placeholder={nameHint(selected, t)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring"
+            className="rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm focus:border-ring"
           />
 
           <p className="mb-1.5 mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

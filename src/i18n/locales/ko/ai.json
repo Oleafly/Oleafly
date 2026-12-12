@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "어시스턴트 런타임",
     "builtIn": "Oleafly 에이전트",
     "cli": "CLI 에이전트"
   },
   "shell": {
     "float": "어시스턴트 띄우기",
-    "floatAriaLabel": "어시스턴트를 앱 위에 띄우기",
     "overlayTitle": "AI 어시스턴트",
     "dockAriaLabel": "채팅을 사이드바에 다시 붙이기",
     "floatingNotice": "어시스턴트가 앱 위에 떠 있습니다.",
@@ -39,41 +37,12 @@
     },
     "selectorAriaLabel": "승인 모드. {{mode}}",
     "editProjectRules": "프로젝트 규칙 편집",
-    "confirm": {
-      "command": "명령 확인",
-      "externalTool": "외부 도구 작업 확인",
-      "internet": "인터넷 접속 확인",
-      "edit": "AI 편집 확인",
-      "researchTask": "연구 작업 확인",
-      "note": "새 노트 확인"
-    },
-    "headline": {
-      "command": "어시스턴트가 이 명령을 실행하려고 합니다",
-      "externalTool": "어시스턴트가 외부 도구를 쓰려고 합니다",
-      "internet": "어시스턴트가 인터넷에 접속하려고 합니다",
-      "edit": "어시스턴트가 파일을 바꾸려고 합니다",
-      "researchTask": "어시스턴트가 연구 작업을 만들려고 합니다",
-      "note": "어시스턴트가 노트를 만들려고 합니다"
-    },
     "mcpNote": "아래 인자를 설정된 MCP 서버로 보냅니다.",
-    "line": "{{line}}번째 줄",
     "sessionAutoApprove": "쓰기 작업에 세션 자동 승인이 켜져 있습니다(삭제는 여전히 클릭이 필요합니다).",
-    "commandLabel": "명령",
     "workingDirectory": "작업 디렉터리",
     "mcpServer": "MCP 서버",
     "toolLabel": "도구",
-    "arguments": "인자",
     "figureAlt": "그림 미리보기",
-    "firstChange": "첫 변경 · L{{line}}",
-    "reject": "거부",
-    "alwaysInProject": "이 프로젝트에서는 항상",
-    "alwaysInProjectAriaLabel": "이 프로젝트에서 항상 허용",
-    "alwaysAllow": "항상 허용",
-    "approve": "승인",
-    "external": {
-      "title": "외부 에이전트 요청(MCP)",
-      "moreWaiting_other": "{{count}}건 더 대기 중"
-    },
     "researchTask": {
       "note": "작업은 프로젝트 사본에서 자체적으로 진행됩니다. 변경 사항은 나중에 검토합니다.",
       "title": "제목",
@@ -122,17 +91,11 @@
     "sentAsText": "이 모델이 {{name}}을(를) 파일로 읽을 수 없어 텍스트로 보냈습니다.",
     "skipped": "{{name}}을(를) 보내지 않았습니다.",
     "dropUnreadable": "{{names}}을(를) 읽지 못했습니다.",
-    "notReplayed": "이전 버전에서 저장한 파일은 다시 보낼 수 없습니다: {{names}}."
+    "notReplayed": "이전 버전에서 저장한 파일은 다시 보낼 수 없습니다: {{names}}.",
+    "preview": "{{name}} 미리보기"
   },
   "chat": {
-    "pill": {
-      "plan": "계획",
-      "step": "{{total}}단계 중 {{current}}단계",
-      "review": "검토"
-    },
     "plan": {
-      "detailsAriaLabel": "계획 세부 정보",
-      "headingPlan": "계획",
       "headingChanges": "변경 사항",
       "approve": "계획 승인",
       "revise": "수정",
@@ -153,21 +116,11 @@
       "committed": "{{commit}} 커밋됨"
     },
     "runSummary": {
-      "plan": "계획",
       "stepsDone": "{{done}}/{{total}} 완료",
       "filesChanged_other": "파일 {{count}}개 변경됨"
     },
     "copyMessage": "메시지 복사",
-    "exploration": {
-      "explored": "살펴봄",
-      "exploredItems": "{{items}}을(를) 살펴봄",
-      "files_other": "파일 {{count}}개",
-      "searches_other": "검색 {{count}}회",
-      "lists_other": "목록 {{count}}개"
-    },
     "reasoning": {
-      "thinking": "생각하는 중…",
-      "thoughtFor": "{{seconds}}초 동안 생각함",
       "label": "추론"
     },
     "subagent": {
@@ -179,10 +132,6 @@
       "errorBody": "에이전트가 이 작업을 끝내지 못했습니다.",
       "stoppedBody": "답변하기 전에 작업이 중지되었습니다.",
       "openTask": "작업 열기"
-    },
-    "workedSteps": {
-      "duration": "{{seconds}}초 동안 작업함",
-      "steps_other": "{{count}}단계를 거쳤습니다"
     },
     "steered": "방향을 조정함",
     "toolOutputError": "오류: {{message}}",
@@ -201,41 +150,108 @@
         "inSettings": "설정의 AI 어시스턴트에서",
         "modelMenu": "위 모델 메뉴에서"
       }
+    },
+    "timeline": {
+      "openDiff": "diff 열기",
+      "workingFor": "{{duration}}째 작업 중",
+      "working": "작업 중",
+      "workedFor": "{{duration}} 동안 작업함",
+      "worked": "작업 완료",
+      "stoppedAfter": "{{duration}} 후 직접 중지함",
+      "stoppedResponse": "이 응답을 직접 중지함",
+      "continuedFor": "{{duration}} 동안 이어서 작업함",
+      "continued": "이어서 작업함",
+      "thinking": "생각하는 중",
+      "thoughtFor": "{{duration}} 동안 생각함",
+      "toolFailed": "{{label}}, 도구 호출 실패",
+      "stoppedBadge": "중지됨",
+      "finished": "{{agent}} 작업 완료",
+      "stopped": "{{agent}} 중지됨"
+    },
+    "queue": {
+      "label_other": "대기 중인 메시지 {{count}}개",
+      "item": "대기 중인 메시지 {{count}}개 중 {{position}}번째, 아직 보내지 않음",
+      "showAll_other": "대기 중인 메시지 {{count}}개 모두 보기",
+      "showFewer": "간략히 보기",
+      "sendNow": "지금 보내기",
+      "status": {
+        "queued": "다음 차례에 보낼 예정",
+        "waiting": "실행 중 안전한 시점을 기다리는 중",
+        "sending": "다음 차례로 보냄",
+        "steered": "실행 중인 차례의 방향을 조정함"
+      },
+      "attachments_other": "첨부 파일 {{count}}개"
+    },
+    "codeBlock": {
+      "runInTerminal": "터미널에서 실행"
     }
   },
   "composer": {
-    "addContext": "맥락 추가",
     "mentionMenuAgentsAndFiles": "에이전트와 프로젝트 파일",
     "mentionMenuFiles": "프로젝트 파일",
     "mentionHeadingAgents": "에이전트에게 위임",
     "mentionHeadingFiles": "프로젝트 파일",
     "slashMenuAriaLabel": "슬래시 명령",
     "placeholderEngineUnavailable": "문서 엔진을 사용할 수 없습니다. AI 편집이 꺼졌습니다",
-    "placeholderDefault": "문서 작업에 필요한 도움을 AI에게 요청하세요…",
+    "placeholderDefault": "무엇이든 물어보세요. 파일과 폴더는 @, 스킬은 $, 명령은 /를 입력하세요",
     "planRevisionPlaceholder": "계획에서 무엇을 바꿀지 설명하세요",
     "prompts": "프롬프트",
-    "promptShortcutsAriaLabel": "프롬프트 바로 가기",
     "persona": "페르소나",
     "personaActiveTooltip": "{{name}}이(가) 활성 상태이며 기본 지침을 대신합니다.",
-    "personaChoose": "페르소나 선택",
-    "personaActiveAriaLabel": "페르소나. {{name}}이(가) 활성 상태이며 기본 지침을 대신합니다.",
-    "personaCreate": "설정에서 페르소나 만들기",
     "personaNone": "없음",
-    "planModeOn": "계획 모드 켜짐",
-    "planModeOff": "계획 모드 꺼짐",
     "planModeAriaLabel": "계획 모드",
-    "plan": "계획",
-    "planModeInfo": "계획 모드 안내",
     "planModeHint": "계획 모드에서는 어시스턴트가 편집하기 전에 계획을 제안합니다. 계획 모드를 끄면 어시스턴트가 모든 도구에 바로 접근합니다.",
     "stop": "중지",
-    "stopTitle": "생성 중지",
     "send": "보내기",
     "checkAgain": "다시 확인",
     "resizeHandle": "메시지 입력란 크기 조절",
     "resizeHint": "끌어서 크기를 조절하고, 두 번 클릭하면 원래대로 돌아갑니다.",
     "removeContext": "{{label}} 빼기",
     "contextFailed": "첨부한 컨텍스트를 읽을 수 없습니다. 메시지를 보내지 않았습니다.",
-    "contextTooLarge": "첨부한 컨텍스트가 너무 깁니다. 일부를 제거하고 다시 시도하세요."
+    "contextTooLarge": "첨부한 컨텍스트가 너무 깁니다. 일부를 제거하고 다시 시도하세요.",
+    "messageAgent": "{{agent}}에게 메시지 보내기",
+    "queue": "메시지 대기열에 추가",
+    "steerHint": "{{key}} 키를 누른 채 클릭하면 실행 중인 차례에 바로 보냅니다",
+    "stopping": "중지하는 중",
+    "stopAgain": "다시 중지",
+    "moreControls": "컨트롤 더 보기",
+    "branch": "브랜치 {{branch}}",
+    "stripLabel": "프로젝트 폴더와 브랜치",
+    "placeholderNewThread": "변경할 내용을 설명하거나, 질문하거나, 이미지를 첨부하세요",
+    "noSkills": "일치하는 스킬이 없습니다. 명령은 /를 입력하세요.",
+    "lockedWhileRunning": "어시스턴트가 작업을 마치면 바꿀 수 있습니다.",
+    "approvalPending": "계속하려면 이 승인 요청을 처리하세요",
+    "plan": "계획",
+    "personaAriaLabel": "페르소나: {{name}}",
+    "workspace": {
+      "heading": "작업 공간",
+      "checkout": "현재 체크아웃",
+      "folder": "프로젝트 폴더",
+      "worktree": "새 워크트리",
+      "copy": "전용 사본",
+      "choice": "작업 공간: {{name}}",
+      "locked": "채팅은 시작할 때의 작업 공간을 계속 사용합니다.",
+      "fromCurrentFiles": "커밋하지 않은 편집을 포함해 현재 파일에서 시작합니다."
+    },
+    "dictation": {
+      "dictate": "받아쓰기",
+      "bar": "받아쓰기",
+      "starting": "마이크를 기다리는 중…",
+      "transcribing": "텍스트로 변환하는 중…",
+      "transcribingPart": "{{chunks}}개 중 {{chunk}}번째 부분을 변환하는 중…",
+      "deniedMac": "마이크 접근이 꺼져 있습니다. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 켠 다음 다시 시도하세요.",
+      "deniedWindows": "마이크 접근이 꺼져 있습니다. 설정 > 개인 정보 및 보안 > 마이크에서 켠 다음 다시 시도하세요.",
+      "deniedLinux": "마이크 접근이 꺼져 있습니다. 시스템의 소리 설정이나 개인정보 설정에서 허용한 다음 다시 시도하세요.",
+      "openPrivacy": "개인정보 설정 열기",
+      "noMicrophone": "마이크를 찾지 못했습니다.",
+      "noSpeech": "음성이 들리지 않았습니다. 받아쓰기 설정에서 올바른 마이크가 선택되어 있는지 확인하세요.",
+      "modelMissing": "받아쓰기 모델이 다운로드되지 않았습니다.",
+      "download": "모델 다운로드({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "모델 다운로드 중({{progress}})",
+      "downloadFailed": "다운로드하지 못했습니다: {{message}}",
+      "failed": "받아쓰기에 실패했습니다: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -269,10 +285,6 @@
     "recordSkill": {
       "label": "스킬로 기록",
       "description": "이 채팅의 접근 방식을 편집 가능한 초안으로 저장합니다"
-    },
-    "files": {
-      "label": "파일",
-      "description": "다음 메시지에 파일을 첨부합니다"
     }
   },
   "models": {
@@ -298,22 +310,41 @@
     "blockedWithReason": "이 모델은 어시스턴트에서 차단되었습니다: {{reason}}",
     "blocked": "이 모델은 어시스턴트에서 차단되었습니다.",
     "probeFailedWithDetail": "이 모델을 확인하지 못했습니다. {{detail}}",
-    "probeFailed": "이 모델을 확인하지 못했습니다."
+    "probeFailed": "이 모델을 확인하지 못했습니다.",
+    "railLabel": "제공자와 에이전트",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "모델을 불러오는 중",
+    "noProvider": "아직 설정된 AI 제공자가 없습니다.",
+    "setUpProvider": "제공자 설정",
+    "agentsFailed": "CLI 에이전트를 불러오지 못했습니다.",
+    "favorites": "즐겨찾기",
+    "addFavorite": "즐겨찾기에 추가",
+    "removeFavorite": "즐겨찾기에서 제거",
+    "noFavorites": "아직 즐겨찾기가 없습니다",
+    "noFavoritesHint": "모델에 별표를 표시하면 여기에 추가됩니다.",
+    "legacy": "이전 모델",
+    "legacyCount_other": "모델 {{count}}개",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "새 모델",
+    "picked": "{{name}}(으)로 전환했습니다",
+    "favoriteFailed": "즐겨찾기를 저장하지 못했습니다. 다시 시도하세요.",
+    "current": "현재 모델",
+    "unavailable": "사용할 수 없음",
+    "unavailableNote": "이 제공자는 더 이상 이 모델을 제공하지 않습니다.",
+    "railNotReady": "{{name}} 설정 필요",
+    "railUnavailable": "{{name}}을(를) 사용할 수 없음",
+    "useAnyway": "그래도 사용"
   },
   "history": {
     "title": "채팅 기록",
-    "closeBackdrop": "채팅 기록 닫기",
     "searchLabel": "채팅 검색",
     "searchPlaceholder": "제목과 메시지 검색",
     "emptyProject": "이 프로젝트에 저장된 채팅이 아직 없습니다.",
     "emptySearch": "그 검색과 일치하는 채팅이 없습니다.",
-    "untitled": "새 채팅",
-    "staleTitle": "이 채팅은 프로젝트의 이전 버전에서 시작되었습니다",
-    "staleBadge": "이전 버전",
+    "untitled": "제목 없는 채팅",
     "messages_other": "메시지 {{count}}개",
-    "tokens": "~{{amount}} 토큰",
     "deleteAriaLabel": "{{title}} 삭제",
-    "deleteFallbackTitle": "채팅",
     "deleteTitle": "채팅 삭제",
     "relative": {
       "justNow": "방금",
@@ -322,7 +353,14 @@
       "days": "{{count}}일 전"
     },
     "skipped_other": "채팅 {{count}}개를 불러오지 못했습니다. 디스크에는 그대로 남아 있습니다.",
-    "openFailed": "이 채팅을 열지 못했습니다."
+    "openFailed": "이 채팅을 열지 못했습니다.",
+    "groups": {
+      "today": "오늘",
+      "yesterday": "어제",
+      "week": "지난 7일",
+      "older": "이전"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -389,9 +427,7 @@
       "skills": "스킬",
       "system": "시스템"
     },
-    "managerAriaLabel": "에이전트 도구 관리",
     "managerHeading": "도구",
-    "managerTooltip": "도구",
     "noDescription": "설명이 없습니다.",
     "notes": {
       "latexOnly": "LaTeX 프로젝트에서만",
@@ -413,8 +449,6 @@
     }
   },
   "toolCard": {
-    "approved": "승인됨",
-    "rejected": "거부됨",
     "binaryPreview": "이 연결된 파일은 바이너리라서 여기에서 미리 볼 수 없습니다.",
     "previewTruncated": "미리보기를 256 KiB에서 멈췄습니다.",
     "previewFailed": "이 연결된 소스는 미리 볼 수 없습니다.",
@@ -425,7 +459,8 @@
     "openSource": "소스 열기",
     "openSourceTitled": "소스 열기: {{title}}",
     "openTask": "작업 열기",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "{{path}} 변경 사항"
   },
   "toolPicture": {
     "figurePreviewAlt": "렌더링된 그림 미리보기",
@@ -436,6 +471,7 @@
     "tikzTab": "TikZ",
     "saving": "저장하는 중",
     "saveToProject": "프로젝트에 저장",
+    "enlarge": "확대",
     "copyCode": "코드 복사",
     "saved": "{{path}}에 저장했습니다",
     "saveNeedsProject": "이 그림을 저장하려면 프로젝트를 여세요.",
@@ -477,19 +513,12 @@
   },
   "acp": {
     "newConversation": "새 대화",
-    "savedConversations": "저장된 대화",
     "untitledConversation": "제목 없는 대화",
     "agentSetup": "에이전트 설정",
     "usageReport": "사용량 보고서",
     "permission": {
-      "ariaLabel": "에이전트 권한",
-      "namedHeadline": "{{agent}}에 권한이 필요합니다",
-      "headline": "에이전트에 권한이 필요합니다",
       "expired": "이 요청은 만료되었습니다. 에이전트에게 다시 시도하도록 요청하세요.",
-      "dismiss": "닫기",
       "diff": {
-        "showChange": "변경 사항 보기",
-        "hideChange": "변경 사항 숨기기",
         "large": "{{path}}에 대한 큰 변경입니다. 이번 차례가 끝난 뒤 검토하세요.",
         "label": "{{path}}에 대한 제안된 변경",
         "loading": "변경 사항을 불러오는 중…"
@@ -512,7 +541,6 @@
     "loadEarlier": "이전 활동 불러오기",
     "starting": "{{agent}} 시작하는 중",
     "startingFallback": "에이전트",
-    "startingHint": "에이전트의 명령줄 도구를 실행하고 있습니다. 처음에는 몇 초 걸립니다.",
     "readySubtitle": "{{agent}}이(가) 이 프로젝트에서 준비되었습니다",
     "projectSubtitle": "\"{{project}}\" 작업 중",
     "signInFallback": "이 에이전트의 CLI로 로그인한 다음 다시 연결하세요.",
@@ -522,21 +550,15 @@
     "delegatedConversation": "이 대화는 위임된 에이전트 실행에 속합니다.",
     "noResume": "이 에이전트는 저장된 대화를 이어갈 수 없습니다. 준비되면 새 대화를 시작하세요.",
     "composerAriaLabel": "CLI 에이전트에게 메시지",
-    "composerPlaceholderReady": "이 프로젝트에 대해 에이전트에게 작업을 요청하세요",
     "composerPlaceholderIdle": "메시지를 보내려면 대화를 시작하거나 다시 연결하세요",
-    "startConversation": "{{agent}}와(과) 대화 시작",
-    "startConversationFallback": "에이전트",
-    "agentModel": "에이전트 모델",
     "modelManaged": "에이전트가 모델을 관리합니다",
-    "stop": "중지",
+    "stopStuck": "{{agent}}이(가) 아직 멈추지 않았습니다",
+    "stopDisconnect": "연결 끊기",
     "stopReason": {
       "refusal": "에이전트가 이 요청을 계속하기를 거절했습니다.",
       "maxTokens": "에이전트가 출력 한도에 도달해 멈췄습니다.",
       "maxTurnRequests": "에이전트가 이번 차례의 요청 한도에 도달해 멈췄습니다."
     },
-    "stopTitle": "에이전트 중지",
-    "send": "보내기",
-    "connecting": "연결하는 중",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "연결 중",
@@ -547,11 +569,6 @@
       "cancelled": "취소됨",
       "disconnected": "연결 끊김",
       "failed": "실패"
-    },
-    "roster": {
-      "bridgeMissing": "에이전트 설정에서 브리지를 설치하세요",
-      "cliMissing": "이 컴퓨터에서 CLI를 찾을 수 없음",
-      "unavailable": "이 컴퓨터에서는 쓸 수 없음"
     },
     "messageTooLarge": "이 메시지와 이미지가 너무 큽니다. 메시지를 줄이거나 이미지를 하나 빼세요.",
     "terminalCommand": "에이전트가 터미널 명령을 실행하고 있습니다.",
@@ -578,7 +595,8 @@
       "cliMissingNextStep": "{{cli}}을(를) 설치하거나 설치된 위치를 선택하세요.",
       "installUnavailable": "Oleafly가 이 컴퓨터에 이 브리지를 설치할 수 없습니다.",
       "builtIn": "기본 제공",
-      "showAgent": "보기"
+      "showAgent": "보기",
+      "needsSetup": "{{agent}} 설정 필요"
     },
     "export": {
       "menuItem": "대화 내보내기…",
@@ -604,20 +622,17 @@
       "permissionProfile": "승인 모드",
       "commits": "커밋"
     },
-    "composerPlaceholderStart": "{{agent}}에게 메시지를 보내 대화를 시작하세요",
     "composerPlaceholderConnecting": "지금 입력하세요. 에이전트가 준비되면 전송됩니다.",
     "composerPlaceholderRunning": "다음 메시지를 입력하세요. 에이전트가 끝나면 전송됩니다.",
     "attachFile": "파일 첨부",
     "composer": {
       "tooManyAttachments": "메시지 하나에 파일을 10개까지 첨부할 수 있습니다.",
       "imagesUnsupported": "이 에이전트는 이미지를 받지 않습니다. 이미지를 빼고 다시 시도하세요.",
-      "attachmentsNotReady": "첨부 파일 준비가 끝날 때까지 기다리세요.",
-      "removeSelection": "인용 {{label}} 빼기"
+      "attachmentsNotReady": "첨부 파일 준비가 끝날 때까지 기다리세요."
     },
     "queue": {
       "queued": "대기 중: 에이전트가 끝나면 전송",
       "remove": "대기 중인 메시지 삭제",
-      "sendNow": "지금 보내기",
       "sendFailed": "이 메시지를 보내지 못했습니다. 다시 보내거나 삭제하세요.",
       "queuedConnecting": "대기 중: 에이전트가 준비되면 전송",
       "queuedSignIn": "대기 중: 로그인하면 전송",
@@ -625,20 +640,28 @@
       "edit": "편집"
     },
     "slash": {
-      "commands": "에이전트 명령",
-      "skills": "스킬"
+      "commands": "에이전트 명령"
     },
     "controls": {
-      "effort": "추론 강도",
-      "mode": "모드",
-      "more": "에이전트 옵션 더 보기",
-      "blockedMode": "Oleafly에서 꺼짐",
-      "blockedModeHint": "Oleafly는 권한 확인을 항상 켜 두므로 이 모드를 쓸 수 없습니다."
+      "blockedModeHint": "Oleafly는 권한 확인을 항상 켜 두므로 {{mode}}은(는) 선택할 수 없습니다.",
+      "optionValue": "{{option}}: {{value}}",
+      "afterTurn": "이번 차례가 끝난 뒤 적용됩니다.",
+      "contextWindow": {
+        "heading": "컨텍스트 창",
+        "ariaLabel": "컨텍스트 창: {{value}}",
+        "standard": "200k 토큰",
+        "long": "1M 토큰",
+        "description": "1M 토큰을 쓰면 긴 원고를 한 대화에 더 많이 담을 수 있습니다. 긴 컨텍스트를 허용하는 요금제나 키가 필요하며 사용량을 더 빨리 소모합니다."
+      },
+      "autoCompact": {
+        "heading": "자동 요약",
+        "ariaLabel": "자동 요약: {{value}}",
+        "automatic": "자동({{agent}})",
+        "at": "{{tokens}} 토큰에서 압축",
+        "footer": "다음 메시지부터 적용됩니다. Oleafly가 {{agent}}을(를) 다시 시작하고 이 대화를 이어갑니다."
+      }
     },
     "usage": {
-      "ariaLabel": "에이전트 사용량 보기",
-      "tooltip": "이 대화의 사용량",
-      "contextShare": "컨텍스트 창의 {{percent}}% 사용",
       "window": {
         "fiveHour": "5시간 세션",
         "weekly": "주간, 모든 모델",
@@ -647,8 +670,7 @@
         "overage": "추가 사용량",
         "other": "사용량 한도 {{id}}"
       },
-      "costIn": "에이전트가 보고한 비용은 {{amount}} {{currency}}입니다.",
-      "modelTokens": "{{model}}: 토큰 {{tokens}}개"
+      "costIn": "에이전트가 보고한 비용은 {{amount}} {{currency}}입니다."
     },
     "compaction": {
       "running": "이전 컨텍스트를 요약하는 중",
@@ -664,7 +686,8 @@
       "noProject": "터미널에서 로그인하려면 프로젝트를 여세요.",
       "signOut": "로그아웃",
       "confirmTerminal": "{{agent}}은(는) 아래 명령으로 로그인하며, 이 명령은 터미널 탭에서 실행됩니다. 동의하기 전에 확인하세요.",
-      "remote": "이 대화는 다른 컴퓨터에서 실행됩니다. 그 컴퓨터에서 에이전트에 로그인하세요."
+      "remote": "이 대화는 다른 컴퓨터에서 실행됩니다. 그 컴퓨터에서 에이전트에 로그인하세요.",
+      "title": "{{agent}}에 로그인"
     },
     "elicitation": {
       "ariaLabel": "에이전트 요청",
@@ -684,12 +707,7 @@
       "banner": "Hermes는 SSH를 통해 {{host}}에서 실행됩니다. 변경 사항은 그 컴퓨터에 남습니다."
     },
     "history": {
-      "all": "모든 대화",
-      "title": "대화",
-      "search": "대화 검색",
-      "empty": "일치하는 대화가 없습니다.",
       "loadMore": "더 불러오기",
-      "rename": "이름 바꾸기",
       "renameLabel": "대화 이름",
       "delete": "삭제",
       "deleteTitle": "이 대화를 삭제할까요?",
@@ -710,10 +728,10 @@
       "forkUnsupported": "이 에이전트는 대화를 포크할 수 없습니다.",
       "forkBusy": "포크하기 전에 에이전트가 끝날 때까지 기다리세요.",
       "v2": "프로토콜 미리보기",
-      "remote": "원격",
       "signOutTitle": "{{agent}}에서 로그아웃할까요?",
       "signOutDescription": "{{agent}} 로그인 자체를 끊습니다. 같은 로그인을 쓰는 터미널도 함께 로그아웃되며, 다시 로그인할 때까지 이 대화는 멈춥니다.",
-      "signOutAccount": "{{account}}(으)로 로그인되어 있습니다"
+      "signOutAccount": "{{account}}(으)로 로그인되어 있습니다",
+      "signOut": "{{agent}}에서 로그아웃"
     },
     "commit": {
       "button": "커밋",
@@ -723,12 +741,16 @@
       "defaultMessage": "{{agent}}의 변경 사항",
       "submit": "파일 커밋",
       "cancel": "취소"
-    }
+    },
+    "picker": {
+      "afterStart": "{{agent}}이(가) 실행되면 모델이 표시됩니다.",
+      "checking": "모델을 확인하는 중…",
+      "refreshFailed": "모델 목록을 업데이트하지 못했습니다.",
+      "lastUpdated": "마지막 업데이트: {{time}}"
+    },
+    "useBuiltIn": "Oleafly 에이전트 사용"
   },
   "agents": {
-    "pickerAriaLabel": "CLI 에이전트",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "설치 안 됨",
     "cliDetail": "CLI 에이전트 · 자체 계정을 씁니다",
     "builtInDetail": "{{provider}} · Oleafly 에이전트"
   },
@@ -872,11 +894,6 @@
     }
   },
   "turn": {
-    "thinking": "생각하는 중…",
-    "continuing": "이어가는 중…",
-    "reasoning": "추론하는 중…",
-    "runningTool": "{{name}} 실행하는 중…",
-    "processingResult": "결과를 처리하는 중…",
     "summarizing": "이전 대화를 요약하는 중…"
   },
   "toasts": {
@@ -896,14 +913,14 @@
     "tooManyTools": "도구 {{enabled}}개가 켜져 있지만 한 번 실행에는 최대 {{max}}개까지 지원합니다. 도구에서 최소 {{excess}}개를 끄고 다시 시도하세요."
   },
   "header": {
-    "mcpTooltip": "어시스턴트 MCP 서버 설정",
     "mcpAriaLabel": "어시스턴트 MCP 설정",
     "settings": "어시스턴트 설정",
-    "usageAriaLabel": "AI 사용량 보기",
     "usageReport": "사용량 보고서",
     "newChat": "새 채팅",
     "chatHistory": "채팅 기록",
-    "staleChatHint": "이 채팅은 프로젝트의 이전 버전에서 시작되었습니다. 파일 내용이 AI가 본 것과 다를 수 있습니다."
+    "staleChatHint": "이 채팅은 프로젝트의 이전 버전에서 시작되었습니다. 파일 내용이 AI가 본 것과 다를 수 있습니다.",
+    "tools": "도구 · {{total}}개 중 {{enabled}}개 켜짐",
+    "crumbLabel": "프로젝트 및 대화"
   },
   "usage": {
     "lastRun": "마지막 실행",
@@ -911,13 +928,10 @@
     "input": "입력",
     "output": "출력",
     "thisChat": "이 채팅",
+    "models": "모델",
     "runs": "실행",
     "tokens": "토큰",
     "cacheNote": "캐시 사용량과 비용 추정치는 사용량 보고서에 있습니다.",
-    "summaryRunWithTokens_other": "마지막 실행: {{count}}단계, 보고된 토큰 {{tokens}}개",
-    "summaryRunNoTokens_other": "마지막 실행: {{count}}단계, 토큰 합계를 알 수 없음",
-    "summaryChat": "이 채팅: {{steps}}단계, 토큰 {{tokens}}개",
-    "summaryFallback": "AI 사용량",
     "context": "컨텍스트",
     "contextUsed": "토큰 {{size}}개 중 {{used}}개",
     "contextShare": "컨텍스트 창의 {{percent}} 사용",
@@ -938,14 +952,17 @@
     "refreshing": "새로 고치는 중…",
     "historyTrimmed_other": "이 채팅의 마지막 {{count}}차례만 모델에 보냈습니다.",
     "empty": "이 채팅에는 아직 사용량이 없습니다.",
-    "loading": "사용량을 불러오는 중…"
+    "ariaLabel": "사용량 보기",
+    "tooltip": "이 대화의 사용량",
+    "loading": "사용량을 불러오는 중"
   },
   "provider": {
     "connectTitle": "계속하려면 AI 제공자를 연결하세요",
     "connectBody": "직접 준비한 API 키(OpenAI, Anthropic, Groq 등)를 쓰거나 Ollama로 모델을 로컬에서 실행하세요. 어시스턴트는 파일을 읽고 편집하고, 프로젝트를 컴파일하고, PDF를 확인할 수 있습니다.",
     "connectButton": "제공자 연결",
     "runLocal": "Ollama로 로컬 모델 실행",
-    "quotaWarning": "채팅 기록 저장 공간이 가득 찼습니다. 오래된 채팅을 정리했으며 새 메시지가 저장되지 않을 수 있습니다. 기록에서 오래된 채팅을 지워 공간을 확보하세요."
+    "quotaWarning": "채팅 기록 저장 공간이 가득 찼습니다. 오래된 채팅을 정리했으며 새 메시지가 저장되지 않을 수 있습니다. 기록에서 오래된 채팅을 지워 공간을 확보하세요.",
+    "useCliAgent": "CLI 에이전트 사용"
   },
   "conversation": {
     "renderFailed": "이 대화를 표시하지 못했습니다. 새 채팅을 시작하거나 기록에서 다시 여세요.",
@@ -954,12 +971,10 @@
     "restoreCheckpoint": "이 응답 이전 상태로 코드 복원",
     "restoreConfirm": "프로젝트 파일을 이 응답 이전 상태로 복원할까요? 이후 AI 응답이 만든 코드 변경도 함께 사라집니다. 대화는 그대로 남습니다.",
     "noResponse": "이 메시지에 대한 응답이 오지 않았습니다. 스트림이 중단되었습니다. 다시 보내거나 새 채팅을 시작하세요.",
-    "scrollToBottom": "맨 아래로 이동",
     "projectSubtitle": "\"{{project}}\" 작업 중",
     "noOutput": "모델이 아무 출력도 내놓지 않았습니다. 설정 → AI 어시스턴트를 확인하세요.",
     "planMissing": "아직 승인할 계획이 없습니다. 어시스턴트에게 계획을 요청하거나 계획 모드를 끄세요.",
     "planUnchanged": "계획이 바뀌지 않았습니다.",
-    "stillWorking": "아직 작업 중입니다({{seconds}}초). 추론 모델과 로컬 모델은 느릴 수 있습니다. 취소하려면 중지를 클릭하세요.",
     "retrying": "연결에 문제가 있습니다. 다시 시도하는 중({{max}}번 중 {{attempt}}번째)…",
     "stopped": "중지했습니다.",
     "stepLimit": "단계 한도에 도달했습니다. 계속하려면 메시지를 하나 더 보내세요.",
@@ -973,14 +988,11 @@
     "exportYou": "나",
     "exportAssistant": "어시스턴트",
     "exportAttachments": "첨부 파일",
-    "exportTools": "사용한 도구"
+    "exportTools": "사용한 도구",
+    "scrollToEnd": "맨 아래로 이동",
+    "messageFailed": "이 메시지를 표시하지 못했습니다."
   },
   "followUps": {
-    "steered": "실행 중인 차례에 반영했습니다: {{summary}}",
-    "sending": "다음 차례로 보냈습니다: {{summary}}",
-    "waiting": "실행 중 안전한 지점을 기다리는 중입니다: {{summary}}",
-    "queued": "다음 차례를 위해 대기열에 넣었습니다: {{summary}}",
-    "steerNow": "지금 반영",
     "startingRun": "실행을 시작하는 중",
     "discard": "대기 중인 메시지 버리기"
   },
@@ -1002,58 +1014,6 @@
     "slides": "이 논문을 발표 자료로 만들어 주세요",
     "recompile": "다시 컴파일하고 오류를 확인해 주세요"
   },
-  "turnChanges": {
-    "ariaLabel": "이번 차례에서 변경된 파일",
-    "changed_other": "파일 {{count}}개 변경됨",
-    "buildOnly": "빌드 파일 업데이트됨",
-    "review": "검토",
-    "undoAll": "모두 실행 취소",
-    "redoAll": "모두 다시 실행",
-    "undo": "실행 취소",
-    "redo": "다시 실행",
-    "undoFile": "{{path}} 실행 취소",
-    "redoFile": "{{path}} 다시 실행",
-    "undoChange": "{{path}}의 변경 사항 {{number}}({{line}}번째 줄) 실행 취소",
-    "redoChange": "{{path}}의 변경 사항 {{number}}({{line}}번째 줄) 다시 실행",
-    "kind": {
-      "added": "추가됨",
-      "modified": "수정됨",
-      "deleted": "삭제됨"
-    },
-    "undone": "실행 취소됨",
-    "partial": "일부 실행 취소됨",
-    "editedAfter": "이번 차례 이후에 변경됨",
-    "changeEdited": "편집됨",
-    "changeEditedLabel": "{{path}}의 변경 사항 {{number}}({{line}}번째 줄)은 이번 차례 이후에 편집되었습니다",
-    "alsoEdited": "이번 차례 중에 이 파일을 직접 편집했습니다",
-    "committed": "{{commit}}에 커밋됨",
-    "buildFiles": "빌드 파일 업데이트됨",
-    "moreFiles_other": "목록에 없는 파일이 {{count}}개 더 있습니다",
-    "skipped_other": "이번 차례 전에 파일 {{count}}개를 복사하지 못해 실행 취소로 되돌릴 수 없습니다.",
-    "overlapped": "다른 에이전트가 같은 시간에 파일을 변경했습니다. 파일을 하나씩 실행 취소하세요.",
-    "expired": "이번 차례는 더 이상 실행 취소할 수 없습니다.",
-    "waitForRun": "에이전트 작업이 끝나면 실행 취소할 수 있습니다.",
-    "unavailable": {
-      "tooLarge": "이번 차례는 실행 취소할 수 없습니다. 프로젝트가 너무 커서 복사할 수 없습니다.",
-      "tooManyFiles": "이번 차례는 실행 취소할 수 없습니다. 프로젝트에 파일이 너무 많습니다.",
-      "timeout": "이번 차례는 실행 취소할 수 없습니다. 프로젝트를 복사하는 데 시간이 너무 오래 걸렸습니다.",
-      "error": "이번 차례는 실행 취소할 수 없습니다. 프로젝트를 복사하지 못했습니다."
-    },
-    "previewLoading": "변경 사항을 불러오는 중…",
-    "previewFailed": "이 변경 사항을 불러오지 못했습니다.",
-    "binary": "이 파일은 텍스트가 아니어서 변경 사항을 표시할 수 없습니다.",
-    "tooLarge": "이 변경 사항은 너무 커서 여기에 표시할 수 없습니다.",
-    "diffLabel": "{{path}} 변경 사항",
-    "undid_other": "파일 {{count}}개의 변경 사항을 실행 취소했습니다.",
-    "redid_other": "파일 {{count}}개의 변경 사항을 다시 실행했습니다.",
-    "undidChanges_other": "변경 사항 {{count}}개를 실행 취소했습니다.",
-    "redidChanges_other": "변경 사항 {{count}}개를 다시 실행했습니다.",
-    "skippedEdited": "일부 파일은 이번 차례 이후에 변경되어 Oleafly가 그대로 두었습니다.",
-    "changeSkippedEdited": "이 변경 사항은 이번 차례 이후에 편집되어 Oleafly가 그대로 두었습니다.",
-    "skippedFailed": "일부 파일을 쓰지 못했습니다.",
-    "undoFailed": "변경 사항을 실행 취소하지 못했습니다. 작업을 저장한 뒤 다시 시도하세요.",
-    "redoFailed": "변경 사항을 다시 실행하지 못했습니다. 작업을 저장한 뒤 다시 시도하세요."
-  },
   "presets": {
     "literatureSweep": "문헌 조사",
     "relatedWork": "관련 연구",
@@ -1063,17 +1023,14 @@
     "figureAudit": "그림 점검",
     "gitReview": "Git 검토",
     "referenceCleanup": "참고 문헌 정리",
-    "removeSkill": "스킬 {{name}} 제거",
     "compilationRepair": "컴파일 수정",
     "submissionPrep": "투고 준비",
     "reviewerResponse": "심사 의견 답변"
   },
   "effort": {
-    "label": "추론 강도",
     "tooltip": "모델이 답하기 전에 얼마나 추론하는지",
     "ariaLabel": "추론 강도: {{level}}",
     "auto": "자동",
-    "autoDescription": "모델의 기본값 사용",
     "levels": {
       "none": "없음",
       "minimal": "최소",
@@ -1082,16 +1039,17 @@
       "high": "높음",
       "xhigh": "매우 높음",
       "max": "최대"
-    }
+    },
+    "heading": "추론 강도"
   },
   "web": {
-    "label": "웹",
     "on": "이 채팅에서 웹 검색과 페이지 읽기가 켜져 있습니다",
     "off": "이 채팅에서 웹 검색과 페이지 읽기 켜기",
     "ariaLabel": "웹 접근",
     "searchUnavailable": "이 모델은 검색 키 없이는 웹을 검색할 수 없습니다.",
     "addSearchKey": "검색 키 추가",
-    "needsKey": "이 모델로 웹을 검색하려면 검색 키가 필요합니다. 링크한 페이지는 읽을 수 있습니다."
+    "needsKey": "이 모델로 웹을 검색하려면 검색 키가 필요합니다. 링크한 페이지는 읽을 수 있습니다.",
+    "label": "웹"
   },
   "messageActions": {
     "edit": "메시지 편집",
@@ -1118,6 +1076,130 @@
       "relatedProjectFiles": "노트가 연결된 프로젝트의 파일을 나열합니다.",
       "readRelatedProjectFile": "노트가 연결된 프로젝트의 파일을 읽습니다.",
       "searchRelatedProject": "노트가 연결된 프로젝트를 검색합니다."
+    }
+  },
+  "approvalRow": {
+    "waiting": "승인 대기 중",
+    "more": "승인 옵션 더 보기",
+    "kind": {
+      "command": "명령 승인",
+      "edit": "파일 변경 승인",
+      "read": "파일 읽기 승인",
+      "internet": "인터넷 접속 승인",
+      "tool": "도구 승인",
+      "task": "연구 작업 승인",
+      "note": "노트 승인",
+      "permission": "권한 요청"
+    },
+    "noun": {
+      "command": "명령",
+      "edit": "파일 변경",
+      "read": "읽을 파일",
+      "internet": "인터넷 요청",
+      "tool": "도구 인자",
+      "task": "연구 작업",
+      "note": "노트",
+      "permission": "권한 요청"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "거부",
+    "approve": "승인",
+    "session": "이 세션 동안 항상 허용",
+    "project": "이 프로젝트에서 항상 허용",
+    "projectWarning": "이 프로젝트의 이후 요청에 적용할 규칙을 저장합니다",
+    "agentRule": "에이전트가 이 규칙을 유지할 수 있습니다",
+    "count": "{{total}}개 중 {{index}}번째",
+    "showDetails": "세부 정보 보기",
+    "hideDetails": "세부 정보 숨기기",
+    "announce": "승인 필요",
+    "review": "변경 사항 검토",
+    "scroll": "스크롤해서 전체 내용을 읽으세요.",
+    "scrollParts": "각 부분을 스크롤해서 전체 내용을 읽으세요.",
+    "cut_other": "중간의 {{count}}자는 표시되지 않습니다. 텍스트는 다음으로 끝납니다:",
+    "mcpClient": "MCP 클라이언트",
+    "subagentWaiting": "서브에이전트가 승인을 기다립니다",
+    "show": "보기"
+  },
+  "tabs": {
+    "newTab": "새 채팅",
+    "list": "채팅 목록",
+    "untitled": "새 채팅",
+    "close": "{{title}} 닫기",
+    "closeTab": "탭 닫기",
+    "running": "작업 중",
+    "closeRunning": {
+      "title": "이 채팅을 중지하고 닫을까요?",
+      "description": "이 탭에서 에이전트가 아직 작업 중입니다. 탭을 닫으면 작업이 중지됩니다. 채팅은 채팅 기록에 남습니다.",
+      "confirm": "중지하고 닫기"
+    },
+    "closeDraft": {
+      "title": "이 탭을 닫을까요?",
+      "description": "아직 보내지 않은 메시지가 사라집니다."
+    },
+    "view": {
+      "label": "표시",
+      "chat": "에이전트",
+      "diff": "diff"
+    },
+    "approvalNotice": "{{title}}에서 승인이 필요합니다",
+    "splitRight": "오른쪽으로 분할",
+    "splitDown": "아래로 분할",
+    "resizeGroups": "채팅 크기 조절"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "이 채팅용 워크트리를 만드는 중…",
+      "copy": "이 채팅용으로 프로젝트를 복사하는 중…"
+    },
+    "failed": {
+      "worktree": "이 채팅용 워크트리를 만들지 못했습니다",
+      "copy": "이 채팅용으로 프로젝트를 복사하지 못했습니다"
+    },
+    "switchTo": {
+      "worktree": "새 워크트리 사용",
+      "copy": "전용 사본 사용",
+      "checkout": "프로젝트 폴더 사용"
+    },
+    "status": {
+      "worktree_other": "이 워크트리에서 파일 {{count}}개가 변경됨",
+      "copy_other": "이 사본에서 파일 {{count}}개가 변경됨"
+    },
+    "apply": "적용",
+    "diff": "diff",
+    "applyToProject": "프로젝트에 적용",
+    "discard": "버리기",
+    "applied_other": "파일 {{count}}개를 프로젝트에 적용했습니다.",
+    "conflicts_other": "파일 {{count}}개를 적용하지 못했습니다. 아래에 이유와 함께 표시되어 있습니다.",
+    "applyFailed": "이 채팅의 변경 사항을 적용하지 못했습니다. {{error}}",
+    "discardFailed": "이 채팅의 작업 공간을 버리지 못했습니다. {{error}}",
+    "conflict": {
+      "tag": "충돌",
+      "bothChanged": "이 파일은 프로젝트와 이 채팅 양쪽에서 변경되었습니다. diff에 프로젝트 버전과 채팅 버전이 나란히 표시됩니다.",
+      "addedInBoth": "이 파일은 프로젝트와 이 채팅 양쪽에서 추가되었습니다. diff에 프로젝트 버전과 채팅 버전이 나란히 표시됩니다.",
+      "deletedInProject": "이 파일은 프로젝트에서 삭제되었지만 이 채팅에서 변경되었습니다. diff에 채팅 버전이 표시됩니다.",
+      "changedInProject": "이 파일은 프로젝트에서 변경되었지만 이 채팅에서 삭제되었습니다. diff에 프로젝트 버전이 표시됩니다.",
+      "binary": "이 파일은 텍스트가 아니고 양쪽에서 모두 변경되어 병합할 수 없습니다. 원하는 쪽을 직접 복사하세요.",
+      "failed": "이 파일을 프로젝트에 쓰지 못했습니다. {{detail}}",
+      "useChat": "이 채팅의 버전 사용",
+      "markResolved": "해결됨으로 표시",
+      "resolveFailed": "이 파일을 해결하지 못했습니다. {{error}}",
+      "cannotCopy": "이 파일은 너무 크거나 텍스트가 아니어서 Oleafly가 복사할 수 없습니다. 직접 복사한 다음 해결됨으로 표시하세요."
+    },
+    "openProjectFile": "프로젝트 파일 열기",
+    "heading": {
+      "worktree": "이 워크트리의 변경 사항",
+      "copy": "이 사본의 변경 사항"
+    },
+    "empty": "이 채팅의 작업 공간에서 아직 바뀐 것이 없습니다.",
+    "noWorkspace": "이 채팅에는 아직 전용 작업 공간이 없습니다. 다음 메시지를 보내면 만들어집니다.",
+    "discardConfirm": {
+      "title": "이 채팅의 작업 공간을 버릴까요?",
+      "worktree": "Oleafly가 워크트리와 그 브랜치 {{branch}}을(를) 프로젝트에 적용하지 않은 모든 변경 사항과 함께 삭제합니다. 채팅은 계속 읽을 수 있으며, 다음 메시지를 보내면 새 워크트리가 시작됩니다.",
+      "copy": "Oleafly가 이 채팅의 프로젝트 사본을 적용하지 않은 모든 변경 사항과 함께 삭제합니다. 채팅은 계속 읽을 수 있으며, 다음 메시지를 보내면 새 사본이 시작됩니다."
+    },
+    "deleteNote": {
+      "worktree": "워크트리와 브랜치도 프로젝트에 적용하지 않은 변경 사항과 함께 삭제됩니다.",
+      "copy": "전용 프로젝트 사본도 적용하지 않은 변경 사항과 함께 삭제됩니다."
     }
   }
 }

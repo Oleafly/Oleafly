@@ -64,7 +64,6 @@
       "sectionLabel": "Agentes de CLI",
       "signInCommandLabel": "Comando de login",
       "versionLabel": "Versão",
-      "updateBridge": "Atualizar a ponte",
       "program": {
         "label": "Programa",
         "bridgeLabel": "Programa {{cli}}",
@@ -191,6 +190,52 @@
           "command": "Use hermes, ou o caminho completo dele começando com /.",
           "profile": "Use letras minúsculas, números, hífens e sublinhados."
         }
+      },
+      "picker": {
+        "title": "No seletor de modelos",
+        "description": "Agentes ocultos mantêm suas conversas e configurações. Eles só saem do seletor de modelos.",
+        "installed_one": "{{count}} instalado",
+        "installed_many": "{{count}} instalados",
+        "installed_other": "{{count}} instalados",
+        "show": "Mostrar no seletor de modelos",
+        "reorder": "Mover {{agent}}"
+      },
+      "performance": {
+        "title": "Desempenho",
+        "lowerPriority": {
+          "label": "Manter o Oleafly ágil",
+          "description": "Os programas dos agentes e os comandos que eles executam recebem uma prioridade de CPU um pouco menor, para que digitar e compilar continuem fluidos enquanto um agente trabalha. Vale para agentes iniciados depois da mudança."
+        }
+      },
+      "updates": {
+        "title": "Atualizações",
+        "automatic": {
+          "label": "Verificar atualizações dos agentes automaticamente",
+          "description": "Procura versões mais novas do Claude Code, do Codex e das outras ferramentas de linha de comando quando você abre esta página, e a cada hora enquanto ela fica aberta."
+        },
+        "status": {
+          "available_one": "{{count}} atualização disponível",
+          "available_many": "{{count}} atualizações disponíveis",
+          "available_other": "{{count}} atualizações disponíveis",
+          "upToDate": "Todos os agentes estão atualizados",
+          "notChecked": "Ainda não verificado",
+          "checking": "Procurando atualizações"
+        },
+        "checkNow": "Verificar agora",
+        "checkedJustNow": "Verificado agora mesmo",
+        "checked": "Verificado {{time}}",
+        "outdated": "{{agent}} {{installed}}, versão mais recente {{latest}}",
+        "bridgeOutdated": "{{agent}}, ponte {{installed}}, versão mais recente {{latest}}",
+        "update": "Atualizar",
+        "updating": "Atualizando",
+        "copyCommand": "Copiar o comando",
+        "waiting": "Aguardando o fim da atualização de outro agente.",
+        "updated": "{{agent}} atualizado para a versão {{version}}.",
+        "unchanged": "A atualização terminou, mas {{agent}} ainda informa a versão {{version}}."
+      },
+      "mcpServers": {
+        "label": "Carregar meus servidores MCP do Claude Code",
+        "description": "Ligado: o Claude Code também inicia os servidores MCP e os conectores que você configurou para ele, e uma nova conversa espera que eles se conectem, muitas vezes por vários segundos. Desligado: as conversas começam mais cedo e usam só as ferramentas do Oleafly. Vale para conversas novas e reiniciadas."
       }
     },
     "approvals": {
@@ -362,7 +407,20 @@
       "title": "Modelos",
       "unreachable": "Não foi possível falar com o provedor.",
       "unreadableList": "O provedor devolveu modelos que o Oleafly não conseguiu ler.",
-      "updated": "Atualizado em {{time}}"
+      "updated": "Atualizado em {{time}}",
+      "favorites": {
+        "title": "Favoritos que você não pode usar neste computador",
+        "description": "O provedor ou o agente deles não está configurado aqui, então o seletor de modelos os oculta. Se você sincroniza as configurações, remover um deles também o remove dos seus outros computadores.",
+        "removeAriaLabel": "Remover {{model}} dos favoritos",
+        "addAriaLabel": "Adicionar {{model}} aos favoritos",
+        "removeOrphanAriaLabel": "Remover dos favoritos o modelo {{model}} do provedor {{provider}}"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} de {{total}} ativados, {{count}} favorito",
+      "enabledAndFavoriteCount_many": "{{enabled}} de {{total}} ativados, {{count}} favoritos",
+      "enabledAndFavoriteCount_other": "{{enabled}} de {{total}} ativados, {{count}} favoritos",
+      "filterLabel": "Filtrar modelos",
+      "noMatch": "Nenhum modelo corresponde a este filtro.",
+      "showInPickers": "Mostrar {{model}} nos seletores de modelos"
     },
     "personas": {
       "addStarter": "Adicionar persona",
@@ -503,7 +561,8 @@
         "mcp": "MCP",
         "personas": "Personas",
         "providers": "Provedores e chaves",
-        "skills": "Habilidades"
+        "skills": "Habilidades",
+        "dictation": "Ditado"
       }
     },
     "skills": {
@@ -674,6 +733,39 @@
         "saved": "Chaves do Mathpix salvas.",
         "removed": "Chaves do Mathpix removidas.",
         "privacy": "O Oleafly pede ao Mathpix que não guarde suas imagens e exclui cada PDF do Mathpix depois de ler o resultado."
+      }
+    },
+    "dictation": {
+      "description": "Fale na caixa de mensagem do assistente. A fala é transcrita neste computador e nunca sai dele. O ditado funciona melhor para prosa. Equações e comandos LaTeX falados saem mal transcritos.",
+      "unsupported": "O ditado requer macOS 13.3 ou posterior.",
+      "unsupportedProcessor": "O ditado requer um processador com AVX2, e o processador deste computador não tem.",
+      "model": {
+        "label": "Modelo de ditado",
+        "description": "Baixado uma vez do Hugging Face e mantido neste computador. Modelos maiores são mais precisos, mas mais lentos.",
+        "fast": "Rápido (base, {{size}})",
+        "accurate": "Preciso (small, {{size}})",
+        "best": "Melhor (large-v3-turbo, {{size}})",
+        "ready": "Baixado",
+        "downloading": "Baixando {{progress}}",
+        "download": "Baixar",
+        "downloadFailed": "O download falhou: {{message}}"
+      },
+      "language": {
+        "label": "Idioma",
+        "description": "O Whisper detecta o idioma sozinho. Escolher um deixa a transcrição mais precisa.",
+        "auto": "Detectar automaticamente",
+        "search": "Pesquisar idiomas"
+      },
+      "microphone": {
+        "label": "Microfone",
+        "description": "O microfone que o ditado usa para gravar.",
+        "default": "Microfone padrão do sistema"
+      },
+      "enter": {
+        "label": "Enter durante o ditado",
+        "description": "O que o Enter faz enquanto você dita. Esc cancela.",
+        "insert": "Parar e inserir",
+        "send": "Parar, inserir e enviar"
       }
     }
   },
@@ -2682,6 +2774,30 @@
       "notesForward": {
         "description": "Avance de novo depois de voltar.",
         "label": "Notas: avançar"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Abra outro terminal ao lado daquele em que você está digitando.",
+        "label": "Dividir o terminal lado a lado"
+      },
+      "splitTerminalStacked": {
+        "description": "Abra outro terminal abaixo daquele em que você está digitando.",
+        "label": "Dividir o terminal para baixo"
+      },
+      "toggleDiffPanel": {
+        "label": "Alternar a comparação",
+        "description": "Mostre as alterações da conversa atual na aba Comparação, ou feche a aba quando ela estiver aberta."
+      },
+      "assistantModelPicker": {
+        "label": "Abrir o seletor de modelos",
+        "description": "Abra o seletor de modelos quando a caixa de mensagem do assistente estiver em foco."
+      },
+      "assistantEffort": {
+        "label": "Mudar o esforço de raciocínio",
+        "description": "Passe para o próximo nível de esforço de raciocínio quando a caixa de mensagem do assistente estiver em foco."
+      },
+      "startDictation": {
+        "label": "Iniciar ditado",
+        "description": "Comece a ditar na caixa de mensagem do assistente. Nenhuma tecla fica definida até você escolher uma."
       }
     },
     "application": {
@@ -2692,7 +2808,8 @@
       "recording": "Gravando",
       "resetAriaLabel": "Redefinir {{action}}",
       "recorded": "{{action}}: novo atalho {{shortcut}}",
-      "resetDone": "{{action}}: voltou ao atalho {{shortcut}}"
+      "resetDone": "{{action}}: voltou ao atalho {{shortcut}}",
+      "unbound": "Não definido"
     },
     "builtIn": {
       "labels": {
@@ -2858,6 +2975,15 @@
         "descriptionMac": "O Oleafly abre em segundo plano quando você entra na sessão. Ao fechar a janela, ele continua na barra de menus, então o atalho sempre funciona. Para sair, use o ícone na barra de menus.",
         "description": "O Oleafly abre em segundo plano quando você entra na sessão. Ao fechar a janela, ele continua na bandeja do sistema, então o atalho sempre funciona. Para sair, use o ícone na bandeja."
       }
+    },
+    "terminalKeys": {
+      "clear": "Limpar o terminal",
+      "menu": "Abrir o menu do terminal",
+      "copy": "Copiar do terminal",
+      "paste": "Colar no terminal",
+      "undo": "Desfazer no terminal",
+      "move": "Mover o cursor no terminal",
+      "delete": "Apagar texto no terminal"
     }
   },
   "systemIntegration": {
@@ -2987,6 +3113,7 @@
     "levels": {
       "label": "Nível",
       "all": "Todos",
+      "info": "Informações",
       "warning": "Avisos",
       "error": "Erros"
     },
@@ -2998,12 +3125,23 @@
     "actions": {
       "export": "Exportar",
       "openFolder": "Abrir pasta de logs",
-      "clear": "Limpar"
+      "clear": {
+        "all": "Limpar todos os logs",
+        "info": "Limpar informações",
+        "warning": "Limpar avisos",
+        "error": "Limpar erros"
+      }
     },
     "groups": {
       "today": "Hoje",
       "yesterday": "Ontem"
     },
+    "count_one": "{{count}} entrada",
+    "count_many": "{{count}} entradas",
+    "count_other": "{{count}} entradas",
+    "filteredCount_one": "{{shown}} de {{count}} entrada",
+    "filteredCount_many": "{{shown}} de {{count}} entradas",
+    "filteredCount_other": "{{shown}} de {{count}} entradas",
     "newestFirst": "Mais recentes primeiro",
     "privateDetails": "Privado, fica de fora ao exportar",
     "copyEntry": "Copiar entrada",
@@ -3023,11 +3161,18 @@
       "showAll": "Mostrar todos os níveis"
     },
     "clear": {
-      "title": "Limpar todos os logs?",
-      "confirm": "Limpar logs",
-      "description_many": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
+      "title": {
+        "all": "Limpar todos os logs?",
+        "info": "Limpar informações?",
+        "warning": "Limpar avisos?",
+        "error": "Limpar erros?"
+      },
       "description_one": "Isso exclui {{count}} entrada e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
-      "description_other": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou."
+      "description_many": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
+      "description_other": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
+      "levelDescription_one": "Isso exclui {{count}} entrada deste nível. Todo o resto continua.",
+      "levelDescription_many": "Isso exclui todas as {{count}} entradas deste nível. Todo o resto continua.",
+      "levelDescription_other": "Isso exclui todas as {{count}} entradas deste nível. Todo o resto continua."
     },
     "toast": {
       "exported": "Logs salvos em {{name}}.",
@@ -3037,13 +3182,7 @@
     },
     "dialog": {
       "filterName": "Arquivo Zip"
-    },
-    "count_many": "{{count}} entradas",
-    "count_one": "{{count}} entrada",
-    "count_other": "{{count}} entradas",
-    "filteredCount_many": "{{shown}} de {{count}} entradas",
-    "filteredCount_one": "{{shown}} de {{count}} entrada",
-    "filteredCount_other": "{{shown}} de {{count}} entradas"
+    }
   },
   "snippets": {
     "switches": {
@@ -3071,7 +3210,7 @@
       "mine": "Suas",
       "packs": "Pacotes",
       "builtIn": "Embutidas",
-      "add": "Adicionar pacotes ou importar…",
+      "add": "Adicionar pacotes ou importar",
       "useCollection": "Usar {{name}}",
       "search": "Buscar por nome, gatilho ou texto",
       "language": "Linguagem",

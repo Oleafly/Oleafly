@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Entorno del asistente",
     "builtIn": "Agente de Oleafly",
     "cli": "Agente de línea de comandos"
   },
   "shell": {
     "float": "Separar el asistente",
-    "floatAriaLabel": "Separar el asistente y ponerlo sobre la aplicación",
     "overlayTitle": "Asistente de IA",
     "dockAriaLabel": "Volver a anclar el chat en la barra lateral",
     "floatingNotice": "El asistente está flotando sobre la aplicación.",
@@ -39,43 +37,12 @@
     },
     "selectorAriaLabel": "Modo de aprobación. {{mode}}",
     "editProjectRules": "Editar las reglas del proyecto",
-    "confirm": {
-      "command": "Confirmar el comando",
-      "externalTool": "Confirmar la acción de la herramienta externa",
-      "internet": "Confirmar el acceso a internet",
-      "edit": "Confirmar la edición de la IA",
-      "researchTask": "Confirmar la tarea de investigación",
-      "note": "Confirmar la nota nueva"
-    },
-    "headline": {
-      "command": "El asistente quiere ejecutar este comando",
-      "externalTool": "El asistente quiere usar una herramienta externa",
-      "internet": "El asistente quiere acceder a internet",
-      "edit": "El asistente quiere cambiar tus archivos",
-      "researchTask": "El asistente quiere crear una tarea de investigación",
-      "note": "El asistente quiere crear una nota"
-    },
     "mcpNote": "Esto envía los argumentos de abajo al servidor MCP configurado.",
-    "line": "línea {{line}}",
     "sessionAutoApprove": "La aprobación automática de la sesión está activada para las escrituras (las eliminaciones siguen pidiendo un clic).",
-    "commandLabel": "Comando",
     "workingDirectory": "Directorio de trabajo",
     "mcpServer": "Servidor MCP",
     "toolLabel": "Herramienta",
-    "arguments": "Argumentos",
     "figureAlt": "Vista previa de la figura",
-    "firstChange": "primer cambio · L{{line}}",
-    "reject": "Rechazar",
-    "alwaysInProject": "Siempre en este proyecto",
-    "alwaysInProjectAriaLabel": "Permitir siempre en este proyecto",
-    "alwaysAllow": "Permitir siempre",
-    "approve": "Aprobar",
-    "external": {
-      "title": "Petición de un agente externo (MCP)",
-      "moreWaiting_one": "{{count}} más en espera",
-      "moreWaiting_many": "{{count}} más en espera",
-      "moreWaiting_other": "{{count}} más en espera"
-    },
     "researchTask": {
       "note": "La tarea trabaja por su cuenta en una copia del proyecto. Después revisas sus cambios.",
       "title": "Título",
@@ -128,17 +95,11 @@
     "sentAsText": "{{name}} se envió como texto porque este modelo no puede leerlo como archivo.",
     "skipped": "No se envió {{name}}.",
     "dropUnreadable": "No se pudo leer: {{names}}.",
-    "notReplayed": "Los archivos de una versión anterior no se pueden volver a enviar: {{names}}."
+    "notReplayed": "Los archivos de una versión anterior no se pueden volver a enviar: {{names}}.",
+    "preview": "Ver {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "PLAN",
-      "step": "PASO {{current}}/{{total}}",
-      "review": "REVISIÓN"
-    },
     "plan": {
-      "detailsAriaLabel": "Detalles del plan",
-      "headingPlan": "Plan",
       "headingChanges": "Cambios",
       "approve": "Aprobar el plan",
       "revise": "Revisar",
@@ -159,29 +120,13 @@
       "committed": "Confirmado en {{commit}}"
     },
     "runSummary": {
-      "plan": "Plan",
       "stepsDone": "{{done}}/{{total}} hechos",
       "filesChanged_one": "{{count}} archivo modificado",
       "filesChanged_many": "{{count}} archivos modificados",
       "filesChanged_other": "{{count}} archivos modificados"
     },
     "copyMessage": "Copiar el mensaje",
-    "exploration": {
-      "explored": "Exploró",
-      "exploredItems": "Exploró {{items}}",
-      "files_one": "un archivo",
-      "files_many": "{{count}} archivos",
-      "files_other": "{{count}} archivos",
-      "searches_one": "una búsqueda",
-      "searches_many": "{{count}} búsquedas",
-      "searches_other": "{{count}} búsquedas",
-      "lists_one": "un listado",
-      "lists_many": "{{count}} listados",
-      "lists_other": "{{count}} listados"
-    },
     "reasoning": {
-      "thinking": "Pensando…",
-      "thoughtFor": "Pensó durante {{seconds}} s",
       "label": "Razonamiento"
     },
     "subagent": {
@@ -193,12 +138,6 @@
       "errorBody": "El agente no pudo completar esta tarea.",
       "stoppedBody": "La tarea se detuvo antes de responder.",
       "openTask": "Abrir la tarea"
-    },
-    "workedSteps": {
-      "duration": "Trabajó durante {{seconds}} s",
-      "steps_one": "Completó {{count}} paso",
-      "steps_many": "Completó {{count}} pasos",
-      "steps_other": "Completó {{count}} pasos"
     },
     "steered": "Redirigido",
     "toolOutputError": "Error: {{message}}",
@@ -217,41 +156,114 @@
         "inSettings": "en Ajustes, Asistente de IA",
         "modelMenu": "desde el menú de modelos de arriba"
       }
+    },
+    "timeline": {
+      "openDiff": "Abrir la comparación",
+      "workingFor": "Trabajando desde hace {{duration}}",
+      "working": "Trabajando",
+      "workedFor": "Trabajó durante {{duration}}",
+      "worked": "Trabajó",
+      "stoppedAfter": "Lo detuviste tras {{duration}}",
+      "stoppedResponse": "Detuviste esta respuesta",
+      "continuedFor": "Continuó durante {{duration}}",
+      "continued": "Continuó",
+      "thinking": "Pensando",
+      "thoughtFor": "Pensó durante {{duration}}",
+      "toolFailed": "{{label}}, la llamada a la herramienta falló",
+      "stoppedBadge": "Detenido",
+      "finished": "{{agent}} terminó",
+      "stopped": "{{agent}} se detuvo"
+    },
+    "queue": {
+      "label_one": "{{count}} mensaje en cola",
+      "label_many": "{{count}} mensajes en cola",
+      "label_other": "{{count}} mensajes en cola",
+      "item": "Mensaje en cola {{position}} de {{count}}, sin enviar",
+      "showAll_one": "Mostrar {{count}} mensaje en cola",
+      "showAll_many": "Mostrar los {{count}} mensajes en cola",
+      "showAll_other": "Mostrar los {{count}} mensajes en cola",
+      "showFewer": "Mostrar menos",
+      "sendNow": "Enviar ahora",
+      "status": {
+        "queued": "En cola para el siguiente turno",
+        "waiting": "Esperando un punto seguro de la ejecución",
+        "sending": "Enviado como siguiente turno",
+        "steered": "Enviado al turno en marcha"
+      },
+      "attachments_one": "{{count}} adjunto",
+      "attachments_many": "{{count}} adjuntos",
+      "attachments_other": "{{count}} adjuntos"
+    },
+    "codeBlock": {
+      "runInTerminal": "Ejecutar en el terminal"
     }
   },
   "composer": {
-    "addContext": "Añadir contexto",
     "mentionMenuAgentsAndFiles": "Agentes y archivos del proyecto",
     "mentionMenuFiles": "Archivos del proyecto",
     "mentionHeadingAgents": "Delegar en un agente",
     "mentionHeadingFiles": "Archivos del proyecto",
     "slashMenuAriaLabel": "Comandos de barra",
     "placeholderEngineUnavailable": "Motor de documentos no disponible. La edición con IA está desactivada",
-    "placeholderDefault": "Pide ayuda a la IA con tu documento…",
+    "placeholderDefault": "Pregunta lo que quieras. Escribe @ para archivos y carpetas, $ para habilidades o / para comandos",
     "planRevisionPlaceholder": "Describe qué cambiar en el plan",
     "prompts": "Indicaciones",
-    "promptShortcutsAriaLabel": "Atajos de indicaciones",
     "persona": "Perfil",
     "personaActiveTooltip": "{{name}} está activo y sustituye a tus instrucciones predeterminadas.",
-    "personaChoose": "Elegir un perfil",
-    "personaActiveAriaLabel": "Perfil. {{name}} está activo y sustituye a las instrucciones predeterminadas.",
-    "personaCreate": "Crear un perfil en Ajustes",
     "personaNone": "Ninguno",
-    "planModeOn": "Modo plan activado",
-    "planModeOff": "Modo plan desactivado",
     "planModeAriaLabel": "Modo plan",
-    "plan": "Plan",
-    "planModeInfo": "Sobre el modo plan",
     "planModeHint": "Modo plan: el asistente propone un plan antes de editar. Desactiva Plan para darle acceso directo a todas las herramientas.",
     "stop": "Detener",
-    "stopTitle": "Detener la generación",
     "send": "Enviar",
     "checkAgain": "Comprobar otra vez",
     "resizeHandle": "Cambiar el tamaño del cuadro de mensaje",
     "resizeHint": "Arrastra para cambiar el tamaño. Haz doble clic para restablecerlo.",
     "removeContext": "Quitar {{label}}",
     "contextFailed": "No se pudo leer el contexto adjunto. El mensaje no se envió.",
-    "contextTooLarge": "El contexto adjunto es demasiado largo. Quita una parte e inténtalo de nuevo."
+    "contextTooLarge": "El contexto adjunto es demasiado largo. Quita una parte e inténtalo de nuevo.",
+    "messageAgent": "Mensaje para {{agent}}",
+    "queue": "Poner en cola",
+    "steerHint": "Mantén {{key}} y haz clic para enviarlo al turno en marcha",
+    "stopping": "Deteniendo",
+    "stopAgain": "Detener otra vez",
+    "moreControls": "Más controles",
+    "branch": "Rama {{branch}}",
+    "stripLabel": "Carpeta del proyecto y rama",
+    "placeholderNewThread": "Describe un cambio, haz una pregunta o adjunta imágenes",
+    "noSkills": "Ninguna habilidad coincide. Escribe / para ver los comandos.",
+    "lockedWhileRunning": "Podrás cambiarlo cuando el asistente termine.",
+    "approvalPending": "Responde a esta petición de aprobación para continuar",
+    "plan": "Plan",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Espacio de trabajo",
+      "checkout": "Checkout actual",
+      "folder": "Carpeta del proyecto",
+      "worktree": "Nuevo árbol de trabajo",
+      "copy": "Copia propia",
+      "choice": "Espacio de trabajo: {{name}}",
+      "locked": "Un chat conserva el espacio de trabajo en el que empezó.",
+      "fromCurrentFiles": "Parte de los archivos actuales, incluidos los cambios sin confirmar."
+    },
+    "dictation": {
+      "dictate": "Dictar",
+      "bar": "Dictado",
+      "starting": "Esperando al micrófono…",
+      "transcribing": "Transcribiendo…",
+      "transcribingPart": "Transcribiendo la parte {{chunk}} de {{chunks}}…",
+      "deniedMac": "El acceso al micrófono está desactivado. Actívalo en Ajustes del Sistema > Privacidad y seguridad > Micrófono y vuelve a intentarlo.",
+      "deniedWindows": "El acceso al micrófono está desactivado. Actívalo en Configuración > Privacidad y seguridad > Micrófono y vuelve a intentarlo.",
+      "deniedLinux": "El acceso al micrófono está desactivado. Permítelo en los ajustes de sonido o de privacidad de tu sistema y vuelve a intentarlo.",
+      "openPrivacy": "Abrir los ajustes de privacidad",
+      "noMicrophone": "No se encontró ningún micrófono.",
+      "noSpeech": "No se oyó ninguna voz. Comprueba que el micrófono correcto esté elegido en los ajustes de dictado.",
+      "modelMissing": "El modelo de dictado no está descargado.",
+      "download": "Descargar el modelo ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Descargando el modelo ({{progress}})",
+      "downloadFailed": "La descarga falló: {{message}}",
+      "failed": "El dictado falló: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -285,10 +297,6 @@
     "recordSkill": {
       "label": "Grabar una habilidad",
       "description": "Guarda el enfoque de este chat como un borrador editable"
-    },
-    "files": {
-      "label": "Archivos",
-      "description": "Adjunta archivos a tu próximo mensaje"
     }
   },
   "models": {
@@ -314,24 +322,45 @@
     "blockedWithReason": "Este modelo está bloqueado para el asistente: {{reason}}",
     "blocked": "Este modelo está bloqueado para el asistente.",
     "probeFailedWithDetail": "No se pudo comprobar este modelo. {{detail}}",
-    "probeFailed": "No se pudo comprobar este modelo."
+    "probeFailed": "No se pudo comprobar este modelo.",
+    "railLabel": "Proveedores y agentes",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Cargando modelos",
+    "noProvider": "Todavía no hay ningún proveedor de IA configurado.",
+    "setUpProvider": "Configurar un proveedor",
+    "agentsFailed": "No se pudieron cargar los agentes de línea de comandos.",
+    "favorites": "Favoritos",
+    "addFavorite": "Añadir a favoritos",
+    "removeFavorite": "Quitar de favoritos",
+    "noFavorites": "Todavía no hay favoritos",
+    "noFavoritesHint": "Marca un modelo con la estrella para tenerlo aquí.",
+    "legacy": "Modelos antiguos",
+    "legacyCount_one": "{{count}} modelo",
+    "legacyCount_many": "{{count}} modelos",
+    "legacyCount_other": "{{count}} modelos",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Modelo nuevo",
+    "picked": "Se cambió a {{name}}",
+    "favoriteFailed": "No se pudo guardar el favorito. Inténtalo de nuevo.",
+    "current": "Modelo actual",
+    "unavailable": "No disponible",
+    "unavailableNote": "Este proveedor ya no ofrece este modelo.",
+    "railNotReady": "Hay que configurar {{name}}",
+    "railUnavailable": "{{name}} no está disponible",
+    "useAnyway": "Usar de todos modos"
   },
   "history": {
     "title": "Historial de chats",
-    "closeBackdrop": "Cerrar el historial de chats",
     "searchLabel": "Buscar chats",
     "searchPlaceholder": "Busca en títulos y mensajes",
     "emptyProject": "Todavía no hay chats guardados de este proyecto.",
     "emptySearch": "Ningún chat coincide con esa búsqueda.",
-    "untitled": "Chat nuevo",
-    "staleTitle": "Este chat empezó a partir de una versión anterior del proyecto",
-    "staleBadge": "versión anterior",
-    "messages_one": "{{count}} msj",
-    "messages_many": "{{count}} msjs",
-    "messages_other": "{{count}} msjs",
-    "tokens": "~{{amount}} tok",
+    "untitled": "Chat sin título",
+    "messages_one": "{{count}} mensaje",
+    "messages_many": "{{count}} mensajes",
+    "messages_other": "{{count}} mensajes",
     "deleteAriaLabel": "Eliminar {{title}}",
-    "deleteFallbackTitle": "chat",
     "deleteTitle": "Eliminar el chat",
     "relative": {
       "justNow": "ahora mismo",
@@ -342,7 +371,14 @@
     "skipped_one": "No se pudo cargar {{count}} chat. Sigue en el disco.",
     "skipped_many": "No se pudieron cargar {{count}} chats. Siguen en el disco.",
     "skipped_other": "No se pudieron cargar {{count}} chats. Siguen en el disco.",
-    "openFailed": "No se pudo abrir este chat."
+    "openFailed": "No se pudo abrir este chat.",
+    "groups": {
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "week": "Últimos 7 días",
+      "older": "Anteriores"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -409,9 +445,7 @@
       "skills": "Habilidades",
       "system": "Sistema"
     },
-    "managerAriaLabel": "Gestionar las herramientas del agente",
     "managerHeading": "Herramientas",
-    "managerTooltip": "Herramientas",
     "noDescription": "No se indicó ninguna descripción.",
     "notes": {
       "latexOnly": "Solo en proyectos de LaTeX",
@@ -433,8 +467,6 @@
     }
   },
   "toolCard": {
-    "approved": "Aprobada",
-    "rejected": "Rechazada",
     "binaryPreview": "Este archivo enlazado es binario, así que no se puede ver aquí.",
     "previewTruncated": "La vista previa se detuvo en 256 KiB.",
     "previewFailed": "No se pudo ver este código enlazado.",
@@ -445,7 +477,8 @@
     "openSource": "Abrir la fuente",
     "openSourceTitled": "Abrir la fuente: {{title}}",
     "openTask": "Abrir la tarea",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Cambio en {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Vista previa de la figura generada",
@@ -456,6 +489,7 @@
     "tikzTab": "TikZ",
     "saving": "Guardando",
     "saveToProject": "Guardar en el proyecto",
+    "enlarge": "Ampliar",
     "copyCode": "Copiar el código",
     "saved": "Se guardó en {{path}}",
     "saveNeedsProject": "Abre un proyecto para guardar esta figura.",
@@ -497,19 +531,12 @@
   },
   "acp": {
     "newConversation": "Conversación nueva",
-    "savedConversations": "Conversaciones guardadas",
     "untitledConversation": "Conversación sin título",
     "agentSetup": "Configuración del agente",
     "usageReport": "Informe de uso",
     "permission": {
-      "ariaLabel": "Permiso del agente",
-      "namedHeadline": "{{agent}} necesita permiso",
-      "headline": "El agente necesita permiso",
       "expired": "Esta petición caducó. Pide al agente que lo intente otra vez.",
-      "dismiss": "Descartar",
       "diff": {
-        "showChange": "Mostrar el cambio",
-        "hideChange": "Ocultar el cambio",
         "large": "Cambio grande en {{path}}. Revísalo después del turno.",
         "label": "Cambio propuesto en {{path}}",
         "loading": "Cargando el cambio…"
@@ -532,7 +559,6 @@
     "loadEarlier": "Cargar la actividad anterior",
     "starting": "Iniciando {{agent}}",
     "startingFallback": "el agente",
-    "startingHint": "La herramienta de línea de comandos del agente se está iniciando. La primera vez tarda unos segundos.",
     "readySubtitle": "{{agent}} está listo en este proyecto",
     "projectSubtitle": "Trabajando en \"{{project}}\"",
     "signInFallback": "Inicia sesión con la CLI de este agente y vuelve a conectar.",
@@ -542,21 +568,15 @@
     "delegatedConversation": "Esta conversación pertenece a la ejecución de un agente delegado.",
     "noResume": "Este agente no puede retomar conversaciones guardadas. Empieza una conversación nueva cuando quieras.",
     "composerAriaLabel": "Mensaje al agente de línea de comandos",
-    "composerPlaceholderReady": "Pide al agente que trabaje en este proyecto",
     "composerPlaceholderIdle": "Empieza o retoma una conversación para enviar un mensaje",
-    "startConversation": "Empezar una conversación con {{agent}}",
-    "startConversationFallback": "un agente",
-    "agentModel": "Modelo del agente",
     "modelManaged": "El modelo lo gestiona el agente",
-    "stop": "Detener",
+    "stopStuck": "{{agent}} todavía no se ha detenido",
+    "stopDisconnect": "Desconectar",
     "stopReason": {
       "refusal": "El agente se negó a continuar con esta petición.",
       "maxTokens": "El agente alcanzó su límite de salida y se detuvo.",
       "maxTurnRequests": "El agente alcanzó su límite de peticiones en este turno y se detuvo."
     },
-    "stopTitle": "Detener el agente",
-    "send": "Enviar",
-    "connecting": "Conectando",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "conectando",
@@ -567,11 +587,6 @@
       "cancelled": "cancelado",
       "disconnected": "desconectado",
       "failed": "falló"
-    },
-    "roster": {
-      "bridgeMissing": "instala el puente en Configuración del agente",
-      "cliMissing": "no se encontró la CLI en este equipo",
-      "unavailable": "no está disponible en este equipo"
     },
     "messageTooLarge": "Este mensaje y sus imágenes son demasiado grandes. Acorta el mensaje o quita alguna imagen.",
     "terminalCommand": "El agente está ejecutando un comando en el terminal.",
@@ -598,7 +613,8 @@
       "cliMissingNextStep": "Instala {{cli}} o elige dónde está instalado.",
       "installUnavailable": "Oleafly no puede instalar este puente en este equipo.",
       "builtIn": "Incluido",
-      "showAgent": "Mostrar"
+      "showAgent": "Mostrar",
+      "needsSetup": "Hay que configurar {{agent}}"
     },
     "export": {
       "menuItem": "Exportar la conversación…",
@@ -626,20 +642,17 @@
       "permissionProfile": "Modo de aprobación",
       "commits": "Commits"
     },
-    "composerPlaceholderStart": "Escribe a {{agent}} para empezar una conversación",
     "composerPlaceholderConnecting": "Escribe ya. Se envía cuando el agente esté listo.",
     "composerPlaceholderRunning": "Escribe tu próximo mensaje. Se envía cuando el agente termine.",
     "attachFile": "Adjuntar archivos",
     "composer": {
       "tooManyAttachments": "Adjunta hasta 10 archivos a un mensaje.",
       "imagesUnsupported": "Este agente no acepta imágenes. Quítalas e inténtalo de nuevo.",
-      "attachmentsNotReady": "Espera a que terminen de prepararse los adjuntos.",
-      "removeSelection": "Quitar la cita {{label}}"
+      "attachmentsNotReady": "Espera a que terminen de prepararse los adjuntos."
     },
     "queue": {
       "queued": "En cola: se envía cuando el agente termine",
       "remove": "Quitar el mensaje en cola",
-      "sendNow": "Enviar ahora",
       "sendFailed": "Este mensaje no se envió. Vuelve a enviarlo o quítalo.",
       "queuedConnecting": "En cola: se envía cuando el agente esté listo",
       "queuedSignIn": "En cola: se envía cuando inicies sesión",
@@ -647,20 +660,28 @@
       "edit": "Editar"
     },
     "slash": {
-      "commands": "Comandos del agente",
-      "skills": "Habilidades"
+      "commands": "Comandos del agente"
     },
     "controls": {
-      "effort": "Esfuerzo",
-      "mode": "Modo",
-      "more": "Más opciones del agente",
-      "blockedMode": "Desactivado en Oleafly",
-      "blockedModeHint": "Oleafly mantiene activas las comprobaciones de permisos, así que este modo no está disponible."
+      "blockedModeHint": "Oleafly mantiene activas las comprobaciones de permisos, así que {{mode}} no está disponible.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Se aplica después de este turno.",
+      "contextWindow": {
+        "heading": "Ventana de contexto",
+        "ariaLabel": "Ventana de contexto: {{value}}",
+        "standard": "200 000 tokens",
+        "long": "1 millón de tokens",
+        "description": "Con 1 millón de tokens, una sola conversación conserva una parte mayor de un manuscrito largo. Necesita un plan o una clave que permita contexto largo y consume tu cuota más rápido."
+      },
+      "autoCompact": {
+        "heading": "Compactación automática",
+        "ariaLabel": "Compactación automática: {{value}}",
+        "automatic": "Automática ({{agent}})",
+        "at": "Al llegar a {{tokens}} tokens",
+        "footer": "Se aplica a partir de tu próximo mensaje. Oleafly reinicia {{agent}} y retoma esta conversación."
+      }
     },
     "usage": {
-      "ariaLabel": "Ver el uso del agente",
-      "tooltip": "Uso de esta conversación",
-      "contextShare": "{{percent}} % de la ventana de contexto usado",
       "window": {
         "fiveHour": "Sesión de 5 horas",
         "weekly": "Semanal, todos los modelos",
@@ -669,8 +690,7 @@
         "overage": "Uso adicional",
         "other": "Límite de uso {{id}}"
       },
-      "costIn": "El agente informó de un coste de {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "El agente informó de un coste de {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Resumiendo el contexto anterior",
@@ -686,7 +706,8 @@
       "noProject": "Abre un proyecto para iniciar sesión desde el terminal.",
       "signOut": "Cerrar sesión",
       "confirmTerminal": "{{agent}} inicia sesión con el comando de abajo, que se ejecuta en una pestaña del terminal. Revísalo antes de aceptar.",
-      "remote": "Esta conversación se ejecuta en otra máquina. Inicia sesión en el agente allí."
+      "remote": "Esta conversación se ejecuta en otra máquina. Inicia sesión en el agente allí.",
+      "title": "Iniciar sesión en {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Petición del agente",
@@ -706,12 +727,7 @@
       "banner": "Hermes se ejecuta en {{host}} por SSH. Sus cambios se quedan en esa máquina."
     },
     "history": {
-      "all": "Todas las conversaciones",
-      "title": "Conversaciones",
-      "search": "Buscar conversaciones",
-      "empty": "Ninguna conversación coincide.",
       "loadMore": "Cargar más",
-      "rename": "Cambiar nombre",
       "renameLabel": "Nombre de la conversación",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar esta conversación?",
@@ -732,10 +748,10 @@
       "forkUnsupported": "Este agente no puede bifurcar conversaciones.",
       "forkBusy": "Espera a que el agente termine antes de bifurcar.",
       "v2": "Vista previa del protocolo",
-      "remote": "Remoto",
       "signOutTitle": "¿Cerrar la sesión de {{agent}}?",
       "signOutDescription": "Esto termina el propio inicio de sesión de {{agent}}. Un terminal que use el mismo inicio de sesión también queda con la sesión cerrada, y esta conversación se detiene hasta que vuelvas a iniciar sesión.",
-      "signOutAccount": "Sesión iniciada con {{account}}"
+      "signOutAccount": "Sesión iniciada con {{account}}",
+      "signOut": "Cerrar sesión en {{agent}}"
     },
     "commit": {
       "button": "Hacer commit",
@@ -745,12 +761,16 @@
       "defaultMessage": "Cambios de {{agent}}",
       "submit": "Hacer commit de los archivos",
       "cancel": "Cancelar"
-    }
+    },
+    "picker": {
+      "afterStart": "Los modelos aparecen cuando {{agent}} está en marcha.",
+      "checking": "Buscando modelos…",
+      "refreshFailed": "No se pudo actualizar la lista de modelos.",
+      "lastUpdated": "Última actualización: {{time}}."
+    },
+    "useBuiltIn": "Usar el Agente de Oleafly"
   },
   "agents": {
-    "pickerAriaLabel": "Agente de línea de comandos",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "no instalado",
     "cliDetail": "Agente de línea de comandos · usa su propia cuenta",
     "builtInDetail": "{{provider}} · agente de Oleafly"
   },
@@ -896,11 +916,6 @@
     }
   },
   "turn": {
-    "thinking": "Pensando…",
-    "continuing": "Continuando…",
-    "reasoning": "Razonando…",
-    "runningTool": "Ejecutando {{name}}…",
-    "processingResult": "Procesando el resultado…",
     "summarizing": "Resumiendo la conversación anterior…"
   },
   "toasts": {
@@ -920,14 +935,14 @@
     "tooManyTools": "Hay {{enabled}} herramientas activadas, pero una ejecución admite hasta {{max}}. Desactiva al menos {{excess}} en Herramientas e inténtalo de nuevo."
   },
   "header": {
-    "mcpTooltip": "Configurar los servidores MCP del asistente",
     "mcpAriaLabel": "Ajustes de MCP del asistente",
     "settings": "Ajustes del asistente",
-    "usageAriaLabel": "Ver el uso de IA",
     "usageReport": "Informe de uso",
     "newChat": "Chat nuevo",
     "chatHistory": "Historial de chats",
-    "staleChatHint": "Este chat empezó a partir de una versión anterior del proyecto. El contenido de los archivos puede no ser el que vio la IA."
+    "staleChatHint": "Este chat empezó a partir de una versión anterior del proyecto. El contenido de los archivos puede no ser el que vio la IA.",
+    "tools": "Herramientas · {{enabled}} de {{total}} activadas",
+    "crumbLabel": "Proyecto y conversación"
   },
   "usage": {
     "lastRun": "Última ejecución",
@@ -935,17 +950,10 @@
     "input": "Entrada",
     "output": "Salida",
     "thisChat": "Este chat",
+    "models": "Modelos",
     "runs": "Ejecuciones",
     "tokens": "Tokens",
     "cacheNote": "El uso de la caché y las estimaciones de coste están en el informe de uso.",
-    "summaryRunWithTokens_one": "Última ejecución: {{count}} paso, {{tokens}} tokens registrados",
-    "summaryRunWithTokens_many": "Última ejecución: {{count}} pasos, {{tokens}} tokens registrados",
-    "summaryRunWithTokens_other": "Última ejecución: {{count}} pasos, {{tokens}} tokens registrados",
-    "summaryRunNoTokens_one": "Última ejecución: {{count}} paso, total de tokens no disponible",
-    "summaryRunNoTokens_many": "Última ejecución: {{count}} pasos, total de tokens no disponible",
-    "summaryRunNoTokens_other": "Última ejecución: {{count}} pasos, total de tokens no disponible",
-    "summaryChat": "Este chat: {{steps}} pasos, {{tokens}} tokens",
-    "summaryFallback": "Uso de IA",
     "context": "Contexto",
     "contextUsed": "{{used}} de {{size}} tokens",
     "contextShare": "{{percent}} de la ventana de contexto usado",
@@ -968,14 +976,17 @@
     "historyTrimmed_many": "Solo se enviaron al modelo los últimos {{count}} turnos de este chat.",
     "historyTrimmed_other": "Solo se enviaron al modelo los últimos {{count}} turnos de este chat.",
     "empty": "Este chat aún no tiene uso.",
-    "loading": "Cargando el uso…"
+    "ariaLabel": "Ver el uso",
+    "tooltip": "Uso de esta conversación",
+    "loading": "Cargando el uso"
   },
   "provider": {
     "connectTitle": "Conecta un proveedor de IA para continuar",
     "connectBody": "Trae tu propia clave de API (OpenAI, Anthropic, Groq y más) o ejecuta un modelo en local con Ollama. El asistente puede leer y editar archivos, compilar tu proyecto y verificar el PDF.",
     "connectButton": "Conectar un proveedor",
     "runLocal": "Ejecutar un modelo local con Ollama",
-    "quotaWarning": "El almacenamiento del historial de chats está lleno. Se recortaron los chats antiguos y puede que los mensajes nuevos no se guarden. Elimina chats antiguos del historial para liberar espacio."
+    "quotaWarning": "El almacenamiento del historial de chats está lleno. Se recortaron los chats antiguos y puede que los mensajes nuevos no se guarden. Elimina chats antiguos del historial para liberar espacio.",
+    "useCliAgent": "Usar un agente de línea de comandos"
   },
   "conversation": {
     "renderFailed": "Esta conversación no se pudo mostrar. Empieza un chat nuevo o vuelve a abrirla desde el historial.",
@@ -984,12 +995,10 @@
     "restoreCheckpoint": "Restaurar el código a como estaba antes de esta respuesta",
     "restoreConfirm": "¿Restaurar los archivos del proyecto a como estaban antes de esta respuesta? Esto también descarta los cambios de código de las respuestas posteriores de la IA. La conversación se queda aquí.",
     "noResponse": "No llegó ninguna respuesta a este mensaje. El flujo se interrumpió. Vuelve a enviarlo o empieza un chat nuevo.",
-    "scrollToBottom": "Ir al final",
     "projectSubtitle": "Trabajando en \"{{project}}\"",
     "noOutput": "El modelo no devolvió nada. Revisa Ajustes → Asistente de IA.",
     "planMissing": "Todavía no hay ningún plan que aprobar. Pídele uno al asistente o desactiva Plan.",
     "planUnchanged": "El plan no ha cambiado.",
-    "stillWorking": "Sigue trabajando ({{seconds}} s). Los modelos de razonamiento y los modelos locales pueden ser lentos. Haz clic en Detener para cancelar.",
     "retrying": "Problema de conexión. Reintentando ({{attempt}} de {{max}})…",
     "stopped": "Detenido.",
     "stepLimit": "Se alcanzó el límite de pasos. Envía otro mensaje para continuar.",
@@ -1003,14 +1012,11 @@
     "exportYou": "Tú",
     "exportAssistant": "Asistente",
     "exportAttachments": "Adjuntos",
-    "exportTools": "Herramientas usadas"
+    "exportTools": "Herramientas usadas",
+    "scrollToEnd": "Ir abajo",
+    "messageFailed": "No se pudo mostrar este mensaje."
   },
   "followUps": {
-    "steered": "Se redirigió el turno en marcha: {{summary}}",
-    "sending": "Enviado como el turno siguiente: {{summary}}",
-    "waiting": "Esperando un punto seguro de la ejecución: {{summary}}",
-    "queued": "En cola para el turno siguiente: {{summary}}",
-    "steerNow": "Redirigir ahora",
     "startingRun": "Iniciando la ejecución",
     "discard": "Descartar el mensaje en cola"
   },
@@ -1032,72 +1038,6 @@
     "slides": "Convierte este artículo en una charla",
     "recompile": "Recompila y busca errores"
   },
-  "turnChanges": {
-    "ariaLabel": "Archivos modificados en este turno",
-    "changed_one": "{{count}} archivo modificado",
-    "changed_many": "{{count}} archivos modificados",
-    "changed_other": "{{count}} archivos modificados",
-    "buildOnly": "Archivos de compilación actualizados",
-    "review": "Revisar",
-    "undoAll": "Deshacer todo",
-    "redoAll": "Rehacer todo",
-    "undo": "Deshacer",
-    "redo": "Rehacer",
-    "undoFile": "Deshacer {{path}}",
-    "redoFile": "Rehacer {{path}}",
-    "undoChange": "Deshacer el cambio {{number}}, en la línea {{line}} de {{path}}",
-    "redoChange": "Rehacer el cambio {{number}}, en la línea {{line}} de {{path}}",
-    "kind": {
-      "added": "Añadido",
-      "modified": "Modificado",
-      "deleted": "Eliminado"
-    },
-    "undone": "Deshecho",
-    "partial": "Deshecho en parte",
-    "editedAfter": "Modificado después de este turno",
-    "changeEdited": "Editado",
-    "changeEditedLabel": "El cambio {{number}}, en la línea {{line}} de {{path}}, se editó después de este turno",
-    "alsoEdited": "También editaste este archivo durante el turno",
-    "committed": "Confirmado en {{commit}}",
-    "buildFiles": "Archivos de compilación actualizados",
-    "moreFiles_one": "No se muestra {{count}} archivo más",
-    "moreFiles_many": "No se muestran {{count}} archivos más",
-    "moreFiles_other": "No se muestran {{count}} archivos más",
-    "skipped_one": "No se pudo copiar {{count}} archivo antes del turno, así que Deshacer no puede devolverlo a como estaba.",
-    "skipped_many": "No se pudieron copiar {{count}} archivos antes del turno, así que Deshacer no puede devolverlos a como estaban.",
-    "skipped_other": "No se pudieron copiar {{count}} archivos antes del turno, así que Deshacer no puede devolverlos a como estaban.",
-    "overlapped": "Otro agente cambió archivos al mismo tiempo. Deshaz los cambios archivo por archivo.",
-    "expired": "Deshacer ya no está disponible para este turno.",
-    "waitForRun": "Deshacer estará disponible cuando el agente termine.",
-    "unavailable": {
-      "tooLarge": "Deshacer no está disponible para este turno: el proyecto es demasiado grande para copiarlo.",
-      "tooManyFiles": "Deshacer no está disponible para este turno: el proyecto tiene demasiados archivos.",
-      "timeout": "Deshacer no está disponible para este turno: copiar el proyecto tardó demasiado.",
-      "error": "Deshacer no está disponible para este turno: no se pudo copiar el proyecto."
-    },
-    "previewLoading": "Cargando el cambio…",
-    "previewFailed": "No se pudo cargar este cambio.",
-    "binary": "Este archivo no es de texto, así que no se puede mostrar el cambio.",
-    "tooLarge": "Este cambio es demasiado grande para mostrarlo aquí.",
-    "diffLabel": "Cambio en {{path}}",
-    "undid_one": "Cambio deshecho en {{count}} archivo.",
-    "undid_many": "Cambios deshechos en {{count}} archivos.",
-    "undid_other": "Cambios deshechos en {{count}} archivos.",
-    "redid_one": "Cambio rehecho en {{count}} archivo.",
-    "redid_many": "Cambios rehechos en {{count}} archivos.",
-    "redid_other": "Cambios rehechos en {{count}} archivos.",
-    "undidChanges_one": "Se deshizo {{count}} cambio.",
-    "undidChanges_many": "Se deshicieron {{count}} cambios.",
-    "undidChanges_other": "Se deshicieron {{count}} cambios.",
-    "redidChanges_one": "Se rehízo {{count}} cambio.",
-    "redidChanges_many": "Se rehicieron {{count}} cambios.",
-    "redidChanges_other": "Se rehicieron {{count}} cambios.",
-    "skippedEdited": "Algunos archivos cambiaron después de este turno, así que Oleafly no los tocó.",
-    "changeSkippedEdited": "Ese cambio se editó después de este turno, así que Oleafly no lo tocó.",
-    "skippedFailed": "No se pudieron escribir algunos archivos.",
-    "undoFailed": "No se pudieron deshacer los cambios. Guarda tu trabajo e inténtalo de nuevo.",
-    "redoFailed": "No se pudieron rehacer los cambios. Guarda tu trabajo e inténtalo de nuevo."
-  },
   "presets": {
     "literatureSweep": "Rastreo bibliográfico",
     "relatedWork": "Trabajo relacionado",
@@ -1107,17 +1047,14 @@
     "figureAudit": "Auditoría de figuras",
     "gitReview": "Revisión de Git",
     "referenceCleanup": "Limpieza de referencias",
-    "removeSkill": "Quitar la habilidad {{name}}",
     "compilationRepair": "Reparar la compilación",
     "submissionPrep": "Preparar el envío",
     "reviewerResponse": "Respuesta a los revisores"
   },
   "effort": {
-    "label": "Esfuerzo",
     "tooltip": "Cuánto razona el modelo antes de responder",
     "ariaLabel": "Esfuerzo de razonamiento: {{level}}",
     "auto": "Automático",
-    "autoDescription": "Usar el valor predeterminado del modelo",
     "levels": {
       "none": "Ninguno",
       "minimal": "Mínimo",
@@ -1126,16 +1063,17 @@
       "high": "Alto",
       "xhigh": "Muy alto",
       "max": "Máximo"
-    }
+    },
+    "heading": "Esfuerzo"
   },
   "web": {
-    "label": "Web",
     "on": "La búsqueda web y la lectura de páginas están activadas en este chat",
     "off": "Activar la búsqueda web y la lectura de páginas en este chat",
     "ariaLabel": "Acceso a la web",
     "searchUnavailable": "Este modelo no puede buscar en la web sin una clave de búsqueda.",
     "addSearchKey": "Añadir una clave de búsqueda",
-    "needsKey": "Este modelo necesita una clave de búsqueda para buscar en la web. Aun así puede leer las páginas que enlaces."
+    "needsKey": "Este modelo necesita una clave de búsqueda para buscar en la web. Aun así puede leer las páginas que enlaces.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Editar el mensaje",
@@ -1164,6 +1102,140 @@
       "relatedProjectFiles": "Enumera los archivos del proyecto vinculado a la nota.",
       "readRelatedProjectFile": "Lee un archivo del proyecto vinculado a la nota.",
       "searchRelatedProject": "Busca en el proyecto vinculado a la nota."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Esperando aprobación",
+    "more": "Más opciones de aprobación",
+    "kind": {
+      "command": "Aprobación de un comando",
+      "edit": "Aprobación de un cambio en un archivo",
+      "read": "Aprobación para leer un archivo",
+      "internet": "Aprobación de acceso a internet",
+      "tool": "Aprobación para usar una herramienta",
+      "task": "Aprobación de una tarea de investigación",
+      "note": "Aprobación de una nota",
+      "permission": "Petición de permiso"
+    },
+    "noun": {
+      "command": "Comando",
+      "edit": "Cambio en el archivo",
+      "read": "Archivo que leer",
+      "internet": "Petición a internet",
+      "tool": "Argumentos de la herramienta",
+      "task": "Tarea de investigación",
+      "note": "Nota",
+      "permission": "Petición de permiso"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Rechazar",
+    "approve": "Aprobar",
+    "session": "Permitir siempre en esta sesión",
+    "project": "Permitir siempre en este proyecto",
+    "projectWarning": "Guarda una regla para las próximas peticiones en este proyecto",
+    "agentRule": "Puede que el agente conserve esta regla",
+    "count": "{{index}} de {{total}}",
+    "showDetails": "Mostrar detalles",
+    "hideDetails": "Ocultar detalles",
+    "announce": "Necesita aprobación",
+    "review": "Revisar el cambio",
+    "scroll": "Desplázate para leerlo todo.",
+    "scrollParts": "Desplázate por cada parte para leerlo todo.",
+    "cut_one": "No se muestra {{count}} carácter del medio. El texto termina con:",
+    "cut_many": "No se muestran {{count}} caracteres del medio. El texto termina con:",
+    "cut_other": "No se muestran {{count}} caracteres del medio. El texto termina con:",
+    "mcpClient": "Cliente MCP",
+    "subagentWaiting": "Un subagente necesita aprobación",
+    "show": "Mostrar"
+  },
+  "tabs": {
+    "newTab": "Nuevo chat",
+    "list": "Chats",
+    "untitled": "Nuevo chat",
+    "close": "Cerrar {{title}}",
+    "closeTab": "Cerrar pestaña",
+    "running": "Trabajando",
+    "closeRunning": {
+      "title": "¿Detener y cerrar este chat?",
+      "description": "El agente sigue trabajando en esta pestaña. Si la cierras, se detiene. El chat se queda en el historial de chats.",
+      "confirm": "Detener y cerrar"
+    },
+    "closeDraft": {
+      "title": "¿Cerrar esta pestaña?",
+      "description": "Se perderá el mensaje que no has enviado."
+    },
+    "view": {
+      "label": "Mostrar",
+      "chat": "Agente",
+      "diff": "Comparación"
+    },
+    "approvalNotice": "{{title}} necesita tu aprobación",
+    "splitRight": "Dividir a la derecha",
+    "splitDown": "Dividir hacia abajo",
+    "resizeGroups": "Cambiar el tamaño de los chats"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Creando un árbol de trabajo para este chat…",
+      "copy": "Copiando el proyecto para este chat…"
+    },
+    "failed": {
+      "worktree": "No se pudo crear un árbol de trabajo para este chat",
+      "copy": "No se pudo copiar el proyecto para este chat"
+    },
+    "switchTo": {
+      "worktree": "Usar un nuevo árbol de trabajo",
+      "copy": "Usar Copia propia",
+      "checkout": "Usar la carpeta del proyecto"
+    },
+    "status": {
+      "worktree_one": "{{count}} archivo cambiado en este árbol de trabajo",
+      "worktree_many": "{{count}} archivos cambiados en este árbol de trabajo",
+      "worktree_other": "{{count}} archivos cambiados en este árbol de trabajo",
+      "copy_one": "{{count}} archivo cambiado en esta copia",
+      "copy_many": "{{count}} archivos cambiados en esta copia",
+      "copy_other": "{{count}} archivos cambiados en esta copia"
+    },
+    "apply": "Aplicar",
+    "diff": "Comparación",
+    "applyToProject": "Aplicar al proyecto",
+    "discard": "Descartar",
+    "applied_one": "Se aplicó {{count}} archivo al proyecto.",
+    "applied_many": "Se aplicaron {{count}} archivos al proyecto.",
+    "applied_other": "Se aplicaron {{count}} archivos al proyecto.",
+    "conflicts_one": "No se pudo aplicar {{count}} archivo. Está marcado abajo con el motivo.",
+    "conflicts_many": "No se pudieron aplicar {{count}} archivos. Están marcados abajo con el motivo.",
+    "conflicts_other": "No se pudieron aplicar {{count}} archivos. Están marcados abajo con el motivo.",
+    "applyFailed": "No se pudieron aplicar los cambios de este chat. {{error}}",
+    "discardFailed": "No se pudo descartar el espacio de trabajo de este chat. {{error}}",
+    "conflict": {
+      "tag": "Conflicto",
+      "bothChanged": "Este archivo cambió en el proyecto y en este chat. La comparación muestra la versión del proyecto junto a la del chat.",
+      "addedInBoth": "Este archivo se añadió en el proyecto y en este chat. La comparación muestra la versión del proyecto junto a la del chat.",
+      "deletedInProject": "Este archivo se eliminó en el proyecto, pero este chat lo cambió. La comparación muestra la versión del chat.",
+      "changedInProject": "Este archivo cambió en el proyecto, pero este chat lo eliminó. La comparación muestra la versión del proyecto.",
+      "binary": "Este archivo no es de texto y cambió en ambos sitios, así que no se puede fusionar. Copia a mano la versión que quieras.",
+      "failed": "No se pudo escribir este archivo en el proyecto. {{detail}}",
+      "useChat": "Usar la versión de este chat",
+      "markResolved": "Marcar como resuelto",
+      "resolveFailed": "No se pudo resolver este archivo. {{error}}",
+      "cannotCopy": "Oleafly no puede copiar este archivo porque es demasiado grande o no es de texto. Cópialo a mano y luego márcalo como resuelto."
+    },
+    "openProjectFile": "Abrir el archivo del proyecto",
+    "heading": {
+      "worktree": "Cambios en este árbol de trabajo",
+      "copy": "Cambios en esta copia"
+    },
+    "empty": "Todavía no ha cambiado nada en el espacio de trabajo de este chat.",
+    "noWorkspace": "Este chat aún no tiene un espacio de trabajo propio. Tu próximo mensaje creará uno.",
+    "discardConfirm": {
+      "title": "¿Descartar el espacio de trabajo de este chat?",
+      "worktree": "Oleafly quita el árbol de trabajo y su rama {{branch}}, con todos los cambios que no hayas aplicado al proyecto. El chat se puede seguir leyendo, y tu próximo mensaje empezará un árbol de trabajo nuevo.",
+      "copy": "Oleafly quita la copia del proyecto de este chat, con todos los cambios que no hayas aplicado. El chat se puede seguir leyendo, y tu próximo mensaje empezará una copia nueva."
+    },
+    "deleteNote": {
+      "worktree": "También se quitan su árbol de trabajo y su rama, con los cambios que no hayas aplicado al proyecto.",
+      "copy": "También se quita su propia copia del proyecto, con los cambios que no hayas aplicado."
     }
   }
 }

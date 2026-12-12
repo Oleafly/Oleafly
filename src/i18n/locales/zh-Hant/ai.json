@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "助理執行環境",
     "builtIn": "Oleafly 代理程式",
     "cli": "CLI 代理程式"
   },
   "shell": {
     "float": "浮動顯示助理",
-    "floatAriaLabel": "讓助理浮動顯示在應用程式上方",
     "overlayTitle": "AI 助理",
     "dockAriaLabel": "將聊天停駐回側邊欄",
     "floatingNotice": "助理正浮動顯示在應用程式上方。",
@@ -39,41 +37,12 @@
     },
     "selectorAriaLabel": "核准模式。{{mode}}",
     "editProjectRules": "編輯專案規則",
-    "confirm": {
-      "command": "確認指令",
-      "externalTool": "確認外部工具動作",
-      "internet": "確認網際網路存取",
-      "edit": "確認 AI 編輯",
-      "researchTask": "確認研究任務",
-      "note": "確認建立新筆記"
-    },
-    "headline": {
-      "command": "助理想要執行這個指令",
-      "externalTool": "助理想要使用外部工具",
-      "internet": "助理想要存取網際網路",
-      "edit": "助理想要修改你的檔案",
-      "researchTask": "助理想要建立一項研究任務",
-      "note": "助理想要建立一篇筆記"
-    },
     "mcpNote": "這會把下方的引數傳送到已設定的 MCP 伺服器。",
-    "line": "第 {{line}} 行",
     "sessionAutoApprove": "本次工作階段已對寫入啟用自動核准（刪除仍需點按確認）。",
-    "commandLabel": "指令",
     "workingDirectory": "工作目錄",
     "mcpServer": "MCP 伺服器",
     "toolLabel": "工具",
-    "arguments": "引數",
     "figureAlt": "圖片預覽",
-    "firstChange": "第一處變更 · L{{line}}",
-    "reject": "拒絕",
-    "alwaysInProject": "此專案一律允許",
-    "alwaysInProjectAriaLabel": "在此專案中一律允許",
-    "alwaysAllow": "一律允許",
-    "approve": "核准",
-    "external": {
-      "title": "外部代理程式請求（MCP）",
-      "moreWaiting_other": "還有 {{count}} 項等待中"
-    },
     "researchTask": {
       "note": "任務會在專案副本中自行工作。之後你會審閱它的變更。",
       "title": "標題",
@@ -122,17 +91,11 @@
     "sentAsText": "這個模型無法以檔案形式讀取 {{name}}，因此改以文字傳送。",
     "skipped": "未傳送 {{name}}。",
     "dropUnreadable": "無法讀取 {{names}}。",
-    "notReplayed": "來自舊版本的檔案無法再次傳送：{{names}}。"
+    "notReplayed": "來自舊版本的檔案無法再次傳送：{{names}}。",
+    "preview": "預覽 {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "計畫",
-      "step": "步驟 {{current}}/{{total}}",
-      "review": "待審閱"
-    },
     "plan": {
-      "detailsAriaLabel": "計畫詳細資料",
-      "headingPlan": "計畫",
       "headingChanges": "變更",
       "approve": "核准計畫",
       "revise": "修改",
@@ -153,21 +116,11 @@
       "committed": "已提交 {{commit}}"
     },
     "runSummary": {
-      "plan": "計畫",
       "stepsDone": "已完成 {{done}}/{{total}}",
       "filesChanged_other": "已變更 {{count}} 個檔案"
     },
     "copyMessage": "複製訊息",
-    "exploration": {
-      "explored": "已探索",
-      "exploredItems": "已探索 {{items}}",
-      "files_other": "{{count}} 個檔案",
-      "searches_other": "{{count}} 次搜尋",
-      "lists_other": "{{count}} 份目錄清單"
-    },
     "reasoning": {
-      "thinking": "思考中…",
-      "thoughtFor": "思考了 {{seconds}} 秒",
       "label": "推理"
     },
     "subagent": {
@@ -179,10 +132,6 @@
       "errorBody": "代理程式無法完成這項任務。",
       "stoppedBody": "這項任務在回答前就被停止了。",
       "openTask": "開啟任務"
-    },
-    "workedSteps": {
-      "duration": "執行了 {{seconds}} 秒",
-      "steps_other": "完成了 {{count}} 個步驟"
     },
     "steered": "已介入",
     "toolOutputError": "錯誤：{{message}}",
@@ -201,41 +150,108 @@
         "inSettings": "在設定的 AI 助理中",
         "modelMenu": "在上方的模型選單中"
       }
+    },
+    "timeline": {
+      "openDiff": "開啟差異",
+      "workingFor": "處理中 {{duration}}",
+      "working": "處理中",
+      "workedFor": "已處理 {{duration}}",
+      "worked": "已處理",
+      "stoppedAfter": "你在 {{duration}}後停止了回應",
+      "stoppedResponse": "你停止了這則回應",
+      "continuedFor": "繼續處理了 {{duration}}",
+      "continued": "已繼續處理",
+      "thinking": "思考中",
+      "thoughtFor": "已思考 {{duration}}",
+      "toolFailed": "{{label}}，工具呼叫失敗",
+      "stoppedBadge": "已停止",
+      "finished": "{{agent}} 已完成",
+      "stopped": "{{agent}} 已停止"
+    },
+    "queue": {
+      "label_other": "{{count}} 則排入佇列的訊息",
+      "item": "排入佇列的訊息 {{position}}/{{count}}，尚未傳送",
+      "showAll_other": "顯示全部 {{count}} 則排入佇列的訊息",
+      "showFewer": "顯示較少",
+      "sendNow": "立即傳送",
+      "status": {
+        "queued": "已排入下一輪",
+        "waiting": "正在等候適合插入的時機",
+        "sending": "已作為下一輪傳送",
+        "steered": "已介入正在執行的輪次"
+      },
+      "attachments_other": "{{count}} 個附件"
+    },
+    "codeBlock": {
+      "runInTerminal": "在終端機中執行"
     }
   },
   "composer": {
-    "addContext": "新增上下文",
     "mentionMenuAgentsAndFiles": "代理程式與專案檔案",
     "mentionMenuFiles": "專案檔案",
     "mentionHeadingAgents": "委派給代理程式",
     "mentionHeadingFiles": "專案檔案",
     "slashMenuAriaLabel": "斜線指令",
     "placeholderEngineUnavailable": "文件引擎無法使用。AI 編輯已停用",
-    "placeholderDefault": "讓 AI 協助處理你的文件…",
+    "placeholderDefault": "有什麼都可以問。輸入 @ 提及檔案和資料夾，輸入 $ 使用技能，輸入 / 使用指令",
     "planRevisionPlaceholder": "描述計畫中要修改的地方",
     "prompts": "提示詞",
-    "promptShortcutsAriaLabel": "提示詞捷徑",
     "persona": "角色",
     "personaActiveTooltip": "{{name}} 已啟用，會取代你的預設指示。",
-    "personaChoose": "選擇角色",
-    "personaActiveAriaLabel": "角色。{{name}} 已啟用，正在取代預設指示。",
-    "personaCreate": "在設定中建立角色",
     "personaNone": "無",
-    "planModeOn": "計畫模式已開啟",
-    "planModeOff": "計畫模式已關閉",
     "planModeAriaLabel": "計畫模式",
-    "plan": "計畫",
-    "planModeInfo": "關於計畫模式",
     "planModeHint": "計畫模式：助理會先提出計畫再動手編輯。關閉「計畫」可讓助理直接使用所有工具。",
     "stop": "停止",
-    "stopTitle": "停止生成",
     "send": "傳送",
     "checkAgain": "重新檢查",
     "resizeHandle": "調整訊息方塊大小",
     "resizeHint": "拖曳即可調整大小，按兩下可還原。",
     "removeContext": "移除 {{label}}",
     "contextFailed": "無法讀取附加的上下文，訊息未傳送。",
-    "contextTooLarge": "附加的上下文太長，請刪掉一部分後再試。"
+    "contextTooLarge": "附加的上下文太長，請刪掉一部分後再試。",
+    "messageAgent": "傳送訊息給 {{agent}}",
+    "queue": "將訊息排入佇列",
+    "steerHint": "按住 {{key}} 並按一下，即可將訊息送入正在執行的輪次",
+    "stopping": "正在停止",
+    "stopAgain": "再次停止",
+    "moreControls": "更多控制項",
+    "branch": "分支 {{branch}}",
+    "stripLabel": "專案資料夾與分支",
+    "placeholderNewThread": "描述要做的變更、提出問題，或附加影像",
+    "noSkills": "沒有符合的技能。輸入 / 可使用指令。",
+    "lockedWhileRunning": "助理完成後即可變更此項。",
+    "approvalPending": "請先處理這個核准請求才能繼續",
+    "plan": "計畫",
+    "personaAriaLabel": "角色：{{name}}",
+    "workspace": {
+      "heading": "工作區",
+      "checkout": "目前的簽出",
+      "folder": "專案資料夾",
+      "worktree": "新的工作樹",
+      "copy": "專屬副本",
+      "choice": "工作區：{{name}}",
+      "locked": "聊天會一直使用開始時的工作區。",
+      "fromCurrentFiles": "從目前的檔案開始，包括尚未提交的編輯。"
+    },
+    "dictation": {
+      "dictate": "聽寫",
+      "bar": "聽寫",
+      "starting": "正在等候麥克風…",
+      "transcribing": "正在轉錄…",
+      "transcribingPart": "正在轉錄第 {{chunk}} 部分，共 {{chunks}} 部分…",
+      "deniedMac": "麥克風取用權限已關閉。請在系統設定 > 隱私權與安全性 > 麥克風中開啟，然後再試一次。",
+      "deniedWindows": "麥克風存取權限已關閉。請在設定 > 隱私權與安全性 > 麥克風中開啟，然後再試一次。",
+      "deniedLinux": "麥克風存取權限已關閉。請在系統的音效或隱私權設定中允許存取，然後再試一次。",
+      "openPrivacy": "開啟隱私權設定",
+      "noMicrophone": "找不到麥克風。",
+      "noSpeech": "沒有聽到語音。請檢查聽寫設定中是否選擇了正確的麥克風。",
+      "modelMissing": "聽寫模型尚未下載。",
+      "download": "下載模型（{{size}}）",
+      "size": "{{value}} MB",
+      "downloading": "正在下載模型（{{progress}}）",
+      "downloadFailed": "下載失敗：{{message}}",
+      "failed": "聽寫失敗：{{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -269,10 +285,6 @@
     "recordSkill": {
       "label": "錄製技能",
       "description": "將這個聊天的做法存成可編輯的草稿"
-    },
-    "files": {
-      "label": "檔案",
-      "description": "把檔案附加到你的下一則訊息"
     }
   },
   "models": {
@@ -298,22 +310,41 @@
     "blockedWithReason": "助理無法使用這個模型：{{reason}}",
     "blocked": "助理無法使用這個模型。",
     "probeFailedWithDetail": "無法檢查這個模型。{{detail}}",
-    "probeFailed": "無法檢查這個模型。"
+    "probeFailed": "無法檢查這個模型。",
+    "railLabel": "供應商與代理程式",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "正在載入模型",
+    "noProvider": "尚未設定任何 AI 供應商。",
+    "setUpProvider": "設定供應商",
+    "agentsFailed": "無法載入 CLI 代理程式。",
+    "favorites": "我的最愛",
+    "addFavorite": "加入我的最愛",
+    "removeFavorite": "從我的最愛移除",
+    "noFavorites": "還沒有我的最愛",
+    "noFavoritesHint": "為模型加上星號，它就會出現在這裡。",
+    "legacy": "舊版模型",
+    "legacyCount_other": "{{count}} 個模型",
+    "optionName": "{{model}}，{{provider}}",
+    "newModel": "新模型",
+    "picked": "已切換到 {{name}}",
+    "favoriteFailed": "無法儲存我的最愛。請再試一次。",
+    "current": "目前的模型",
+    "unavailable": "無法使用",
+    "unavailableNote": "這個供應商已不再提供這個模型。",
+    "railNotReady": "{{name}} 需要設定",
+    "railUnavailable": "無法使用 {{name}}",
+    "useAnyway": "仍要使用"
   },
   "history": {
     "title": "聊天歷史記錄",
-    "closeBackdrop": "關閉聊天歷史記錄",
     "searchLabel": "搜尋聊天",
     "searchPlaceholder": "搜尋標題與訊息",
     "emptyProject": "這個專案還沒有已儲存的聊天。",
     "emptySearch": "沒有符合搜尋條件的聊天。",
-    "untitled": "新聊天",
-    "staleTitle": "這個聊天是從舊版本的專案開始的",
-    "staleBadge": "舊版本",
+    "untitled": "未命名聊天",
     "messages_other": "{{count}} 則訊息",
-    "tokens": "約 {{amount}} token",
     "deleteAriaLabel": "刪除 {{title}}",
-    "deleteFallbackTitle": "聊天",
     "deleteTitle": "刪除聊天",
     "relative": {
       "justNow": "剛剛",
@@ -322,7 +353,14 @@
       "days": "{{count}} 天前"
     },
     "skipped_other": "有 {{count}} 個聊天無法載入。它們仍保存在磁碟上。",
-    "openFailed": "無法開啟這個聊天。"
+    "openFailed": "無法開啟這個聊天。",
+    "groups": {
+      "today": "今天",
+      "yesterday": "昨天",
+      "week": "過去 7 天",
+      "older": "更早"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -389,9 +427,7 @@
       "skills": "技能",
       "system": "系統"
     },
-    "managerAriaLabel": "管理代理工具",
     "managerHeading": "工具",
-    "managerTooltip": "工具",
     "noDescription": "未提供說明。",
     "notes": {
       "latexOnly": "僅限 LaTeX 專案",
@@ -413,8 +449,6 @@
     }
   },
   "toolCard": {
-    "approved": "已核准",
-    "rejected": "已拒絕",
     "binaryPreview": "這個連結的檔案是二進位檔案，無法在此預覽。",
     "previewTruncated": "預覽在 256 KiB 處停止。",
     "previewFailed": "無法預覽這個連結的來源。",
@@ -425,7 +459,8 @@
     "openSource": "開啟來源",
     "openSourceTitled": "開啟來源：{{title}}",
     "openTask": "開啟任務",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "對 {{path}} 的變更"
   },
   "toolPicture": {
     "figurePreviewAlt": "算繪後的圖片預覽",
@@ -436,6 +471,7 @@
     "tikzTab": "TikZ",
     "saving": "儲存中",
     "saveToProject": "儲存到專案",
+    "enlarge": "放大",
     "copyCode": "複製程式碼",
     "saved": "已儲存 {{path}}",
     "saveNeedsProject": "請開啟專案以儲存這張圖片。",
@@ -477,19 +513,12 @@
   },
   "acp": {
     "newConversation": "新對話",
-    "savedConversations": "已儲存的對話",
     "untitledConversation": "未命名對話",
     "agentSetup": "代理程式設定",
     "usageReport": "用量報告",
     "permission": {
-      "ariaLabel": "代理程式權限",
-      "namedHeadline": "{{agent}} 需要權限",
-      "headline": "代理程式需要權限",
       "expired": "這個請求已過期。請讓代理程式再試一次。",
-      "dismiss": "關閉",
       "diff": {
-        "showChange": "顯示變更",
-        "hideChange": "隱藏變更",
         "large": "對 {{path}} 的變更較大。請在這一輪結束後審閱。",
         "label": "對 {{path}} 的建議變更",
         "loading": "正在載入變更…"
@@ -512,7 +541,6 @@
     "loadEarlier": "載入更早的活動",
     "starting": "正在啟動 {{agent}}",
     "startingFallback": "該代理程式",
-    "startingHint": "代理程式的命令列工具正在啟動。第一次需要幾秒鐘。",
     "readySubtitle": "{{agent}} 已在這個專案中就緒",
     "projectSubtitle": "正在處理「{{project}}」",
     "signInFallback": "請用這個代理程式的 CLI 登入，然後重新連線。",
@@ -522,21 +550,15 @@
     "delegatedConversation": "這個對話屬於一次委派的代理程式執行。",
     "noResume": "這個代理程式無法接續已儲存的對話。準備好之後再開始新的對話。",
     "composerAriaLabel": "傳送訊息給 CLI 代理程式",
-    "composerPlaceholderReady": "請代理程式處理這個專案",
     "composerPlaceholderIdle": "先開始或重新連線對話，才能傳送訊息",
-    "startConversation": "與 {{agent}} 開始對話",
-    "startConversationFallback": "某個代理程式",
-    "agentModel": "代理程式模型",
     "modelManaged": "模型由代理程式管理",
-    "stop": "停止",
+    "stopStuck": "{{agent}} 尚未停止",
+    "stopDisconnect": "中斷連線",
     "stopReason": {
       "refusal": "代理程式拒絕繼續這項要求。",
       "maxTokens": "代理程式已達輸出上限並停止。",
       "maxTurnRequests": "代理程式已達本輪的要求上限並停止。"
     },
-    "stopTitle": "停止代理程式",
-    "send": "傳送",
-    "connecting": "連線中",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "連線中",
@@ -547,11 +569,6 @@
       "cancelled": "已取消",
       "disconnected": "已中斷連線",
       "failed": "失敗"
-    },
-    "roster": {
-      "bridgeMissing": "請在代理程式設定中安裝橋接程式",
-      "cliMissing": "在這台電腦上找不到 CLI",
-      "unavailable": "在這台電腦上無法使用"
     },
     "messageTooLarge": "這則訊息連同影像太大了。請縮短訊息或移除一張影像。",
     "terminalCommand": "代理程式正在執行終端機指令。",
@@ -578,7 +595,8 @@
       "cliMissingNextStep": "請安裝 {{cli}}，或選擇它的安裝位置。",
       "installUnavailable": "Oleafly 無法在這台電腦上安裝這個橋接程式。",
       "builtIn": "內建",
-      "showAgent": "顯示"
+      "showAgent": "顯示",
+      "needsSetup": "{{agent}} 需要設定"
     },
     "export": {
       "menuItem": "匯出對話…",
@@ -604,20 +622,17 @@
       "permissionProfile": "核准模式",
       "commits": "提交"
     },
-    "composerPlaceholderStart": "傳送訊息給 {{agent}} 以開始對話",
     "composerPlaceholderConnecting": "現在就可以輸入，代理程式就緒後會傳送。",
     "composerPlaceholderRunning": "輸入下一則訊息，代理程式完成後會傳送。",
     "attachFile": "附加檔案",
     "composer": {
       "tooManyAttachments": "每則訊息最多可附加 10 個檔案。",
       "imagesUnsupported": "這個代理程式不接受影像。請移除影像後再試一次。",
-      "attachmentsNotReady": "請等候附件準備完成。",
-      "removeSelection": "移除引用 {{label}}"
+      "attachmentsNotReady": "請等候附件準備完成。"
     },
     "queue": {
       "queued": "已排入佇列：代理程式完成後傳送",
       "remove": "移除佇列中的訊息",
-      "sendNow": "立即傳送",
       "sendFailed": "這則訊息未傳送。請重新傳送或將它移除。",
       "queuedConnecting": "已排入佇列：代理程式就緒後傳送",
       "queuedSignIn": "已排入佇列：登入後傳送",
@@ -625,20 +640,28 @@
       "edit": "編輯"
     },
     "slash": {
-      "commands": "代理程式指令",
-      "skills": "技能"
+      "commands": "代理程式指令"
     },
     "controls": {
-      "effort": "推理強度",
-      "mode": "模式",
-      "more": "更多代理程式選項",
-      "blockedMode": "在 Oleafly 中已關閉",
-      "blockedModeHint": "Oleafly 會讓權限檢查保持開啟，因此無法使用這個模式。"
+      "blockedModeHint": "Oleafly 會讓權限檢查保持開啟，因此不提供 {{mode}}。",
+      "optionValue": "{{option}}：{{value}}",
+      "afterTurn": "這一輪結束後生效。",
+      "contextWindow": {
+        "heading": "上下文視窗",
+        "ariaLabel": "上下文視窗：{{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token 能在同一段對話中保留長篇稿件的更多內容。它需要支援長上下文的方案或金鑰，而且會更快用完你的用量額度。"
+      },
+      "autoCompact": {
+        "heading": "自動摘要",
+        "ariaLabel": "自動摘要：{{value}}",
+        "automatic": "自動（{{agent}}）",
+        "at": "達到 {{tokens}} 個 token 時",
+        "footer": "從你的下一則訊息開始生效。Oleafly 會重新啟動 {{agent}} 並接續這段對話。"
+      }
     },
     "usage": {
-      "ariaLabel": "檢視代理程式用量",
-      "tooltip": "這段對話的用量",
-      "contextShare": "已使用上下文視窗的 {{percent}}%",
       "window": {
         "fiveHour": "5 小時工作階段",
         "weekly": "每週，所有模型",
@@ -647,8 +670,7 @@
         "overage": "額外用量",
         "other": "用量限制 {{id}}"
       },
-      "costIn": "代理程式回報的費用為 {{amount}} {{currency}}。",
-      "modelTokens": "{{model}}：{{tokens}} 個 token"
+      "costIn": "代理程式回報的費用為 {{amount}} {{currency}}。"
     },
     "compaction": {
       "running": "正在摘要較早的上下文",
@@ -664,7 +686,8 @@
       "noProject": "開啟專案後才能從終端機登入。",
       "signOut": "登出",
       "confirmTerminal": "{{agent}} 會透過下方的指令登入，這個指令會在終端機分頁中執行。同意前請先檢查。",
-      "remote": "這段對話在另一台機器上執行。請在那台機器上登入代理程式。"
+      "remote": "這段對話在另一台機器上執行。請在那台機器上登入代理程式。",
+      "title": "登入 {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "代理程式要求",
@@ -684,12 +707,7 @@
       "banner": "Hermes 透過 SSH 在 {{host}} 上執行。它所做的變更會留在那台機器上。"
     },
     "history": {
-      "all": "所有對話",
-      "title": "對話",
-      "search": "搜尋對話",
-      "empty": "沒有符合的對話。",
       "loadMore": "載入更多",
-      "rename": "重新命名",
       "renameLabel": "對話名稱",
       "delete": "刪除",
       "deleteTitle": "要刪除這段對話嗎？",
@@ -710,10 +728,10 @@
       "forkUnsupported": "這個代理程式無法分支對話。",
       "forkBusy": "請等代理程式完成後再分支。",
       "v2": "協定預覽",
-      "remote": "遠端",
       "signOutTitle": "要登出 {{agent}} 嗎？",
       "signOutDescription": "這會結束 {{agent}} 本身的登入。使用同一個登入的終端機也會一併登出，而且這段對話會停止，直到你再次登入。",
-      "signOutAccount": "已以 {{account}} 身分登入"
+      "signOutAccount": "已以 {{account}} 身分登入",
+      "signOut": "登出 {{agent}}"
     },
     "commit": {
       "button": "提交",
@@ -723,12 +741,16 @@
       "defaultMessage": "來自 {{agent}} 的變更",
       "submit": "提交檔案",
       "cancel": "取消"
-    }
+    },
+    "picker": {
+      "afterStart": "{{agent}} 開始執行後，這裡就會顯示模型。",
+      "checking": "正在檢查模型…",
+      "refreshFailed": "無法更新模型清單。",
+      "lastUpdated": "上次更新：{{time}}"
+    },
+    "useBuiltIn": "使用 Oleafly 代理程式"
   },
   "agents": {
-    "pickerAriaLabel": "CLI 代理程式",
-    "unavailableTooltip": "{{name}}：{{hint}}",
-    "notInstalled": "未安裝",
     "cliDetail": "CLI 代理程式 · 使用自己的帳戶",
     "builtInDetail": "{{provider}} · Oleafly 代理程式"
   },
@@ -872,11 +894,6 @@
     }
   },
   "turn": {
-    "thinking": "思考中…",
-    "continuing": "繼續中…",
-    "reasoning": "推理中…",
-    "runningTool": "正在執行 {{name}}…",
-    "processingResult": "正在處理結果…",
     "summarizing": "正在摘要先前的對話…"
   },
   "toasts": {
@@ -896,14 +913,14 @@
     "tooManyTools": "已啟用 {{enabled}} 個工具，但單次執行最多支援 {{max}} 個。請在「工具」中至少停用 {{excess}} 個後再試一次。"
   },
   "header": {
-    "mcpTooltip": "設定助理的 MCP 伺服器",
     "mcpAriaLabel": "助理 MCP 設定",
     "settings": "助理設定",
-    "usageAriaLabel": "檢視 AI 用量",
     "usageReport": "用量報告",
     "newChat": "新增聊天",
     "chatHistory": "聊天歷史記錄",
-    "staleChatHint": "這個聊天是從舊版本的專案開始的。檔案內容可能和 AI 當時看到的不同。"
+    "staleChatHint": "這個聊天是從舊版本的專案開始的。檔案內容可能和 AI 當時看到的不同。",
+    "tools": "工具 · 已啟用 {{enabled}}/{{total}}",
+    "crumbLabel": "專案與對話"
   },
   "usage": {
     "lastRun": "上次執行",
@@ -911,13 +928,10 @@
     "input": "輸入",
     "output": "輸出",
     "thisChat": "這個聊天",
+    "models": "模型",
     "runs": "執行次數",
     "tokens": "token 數",
     "cacheNote": "快取用量與費用估算請見用量報告。",
-    "summaryRunWithTokens_other": "上次執行：{{count}} 個步驟，回報 {{tokens}} 個 token",
-    "summaryRunNoTokens_other": "上次執行：{{count}} 個步驟，無法取得 token 總數",
-    "summaryChat": "這個聊天：{{steps}} 個步驟，{{tokens}} 個 token",
-    "summaryFallback": "AI 用量",
     "context": "上下文",
     "contextUsed": "{{used}} / {{size}} 個 token",
     "contextShare": "已使用上下文視窗的 {{percent}}",
@@ -938,14 +952,17 @@
     "refreshing": "正在重新整理…",
     "historyTrimmed_other": "只有這個聊天的最後 {{count}} 輪傳送給了模型。",
     "empty": "這個聊天還沒有用量。",
-    "loading": "正在載入用量…"
+    "ariaLabel": "檢視用量",
+    "tooltip": "這段對話的用量",
+    "loading": "正在載入用量"
   },
   "provider": {
     "connectTitle": "連接 AI 供應商以繼續",
     "connectBody": "使用你自己的 API 金鑰（OpenAI、Anthropic、Groq 等），或用 Ollama 在本機執行模型。助理可以讀取與編輯檔案、編譯專案，並驗證 PDF。",
     "connectButton": "連接供應商",
     "runLocal": "用 Ollama 執行本機模型",
-    "quotaWarning": "聊天歷史記錄的儲存空間已滿。較舊的聊天已被清除，新訊息可能無法儲存。請從歷史記錄中刪除舊聊天以釋出空間。"
+    "quotaWarning": "聊天歷史記錄的儲存空間已滿。較舊的聊天已被清除，新訊息可能無法儲存。請從歷史記錄中刪除舊聊天以釋出空間。",
+    "useCliAgent": "使用 CLI 代理程式"
   },
   "conversation": {
     "renderFailed": "這個對話無法顯示。請開始新的聊天，或從歷史記錄中重新開啟。",
@@ -954,12 +971,10 @@
     "restoreCheckpoint": "把程式碼還原到這則回覆之前",
     "restoreConfirm": "要把專案檔案還原到這則回覆之前嗎？這也會捨棄之後的 AI 回覆所做的程式碼變更。對話會留在這裡。",
     "noResponse": "這則訊息沒有收到任何回應，串流已中斷。請重新傳送，或開始新的聊天。",
-    "scrollToBottom": "捲動到底部",
     "projectSubtitle": "正在處理「{{project}}」",
     "noOutput": "模型沒有傳回任何輸出。請檢查設定 → AI 助理。",
     "planMissing": "還沒有可核准的計畫。請讓助理先提出一個計畫，或關閉「計畫」。",
     "planUnchanged": "計畫沒有變更。",
-    "stillWorking": "仍在處理（{{seconds}} 秒）。推理模型和本機模型可能較慢。按一下「停止」即可取消。",
     "retrying": "連線發生問題。正在重試（第 {{attempt}} 次，共 {{max}} 次）…",
     "stopped": "已停止。",
     "stepLimit": "已達步驟上限。傳送另一則訊息即可繼續。",
@@ -973,14 +988,11 @@
     "exportYou": "你",
     "exportAssistant": "助理",
     "exportAttachments": "附件",
-    "exportTools": "使用的工具"
+    "exportTools": "使用的工具",
+    "scrollToEnd": "捲動至底端",
+    "messageFailed": "無法顯示這則訊息。"
   },
   "followUps": {
-    "steered": "已介入正在執行的輪次：{{summary}}",
-    "sending": "已作為下一輪送出：{{summary}}",
-    "waiting": "正在等待這次執行中的安全時機：{{summary}}",
-    "queued": "已排入下一輪的佇列：{{summary}}",
-    "steerNow": "立即介入",
     "startingRun": "正在開始這次執行",
     "discard": "捨棄已排入佇列的訊息"
   },
@@ -1002,58 +1014,6 @@
     "slides": "把這篇論文變成一場演講",
     "recompile": "重新編譯並檢查錯誤"
   },
-  "turnChanges": {
-    "ariaLabel": "這一輪中變更的檔案",
-    "changed_other": "已變更 {{count}} 個檔案",
-    "buildOnly": "已更新建置檔案",
-    "review": "審閱",
-    "undoAll": "全部復原",
-    "redoAll": "全部重做",
-    "undo": "復原",
-    "redo": "重做",
-    "undoFile": "復原 {{path}}",
-    "redoFile": "重做 {{path}}",
-    "undoChange": "復原 {{path}} 中的第 {{number}} 處變更（第 {{line}} 行）",
-    "redoChange": "重做 {{path}} 中的第 {{number}} 處變更（第 {{line}} 行）",
-    "kind": {
-      "added": "已新增",
-      "modified": "已修改",
-      "deleted": "已刪除"
-    },
-    "undone": "已復原",
-    "partial": "已部分復原",
-    "editedAfter": "這一輪之後又有變更",
-    "changeEdited": "已編輯",
-    "changeEditedLabel": "{{path}} 中的第 {{number}} 處變更（第 {{line}} 行）在這一輪之後被編輯過",
-    "alsoEdited": "你在這一輪進行期間也編輯了這個檔案",
-    "committed": "已在 {{commit}} 中提交",
-    "buildFiles": "已更新建置檔案",
-    "moreFiles_other": "另有 {{count}} 個檔案未列出",
-    "skipped_other": "有 {{count}} 個檔案未能在這一輪開始前複製，因此無法復原。",
-    "overlapped": "另一個代理程式同時變更了檔案。請逐一復原檔案。",
-    "expired": "這一輪已無法再復原。",
-    "waitForRun": "代理程式完成後即可復原。",
-    "unavailable": {
-      "tooLarge": "這一輪無法復原：專案太大，無法複製。",
-      "tooManyFiles": "這一輪無法復原：專案檔案太多。",
-      "timeout": "這一輪無法復原：複製專案花費的時間太長。",
-      "error": "這一輪無法復原：無法複製專案。"
-    },
-    "previewLoading": "正在載入變更…",
-    "previewFailed": "無法載入這項變更。",
-    "binary": "這個檔案不是文字檔，無法顯示變更。",
-    "tooLarge": "這項變更太大，無法在這裡顯示。",
-    "diffLabel": "對 {{path}} 的變更",
-    "undid_other": "已復原 {{count}} 個檔案的變更。",
-    "redid_other": "已重做 {{count}} 個檔案的變更。",
-    "undidChanges_other": "已復原 {{count}} 處變更。",
-    "redidChanges_other": "已重做 {{count}} 處變更。",
-    "skippedEdited": "部分檔案在這一輪之後又有變更，因此 Oleafly 沒有動它們。",
-    "changeSkippedEdited": "這處變更在這一輪之後被編輯過，因此 Oleafly 沒有動它。",
-    "skippedFailed": "部分檔案無法寫入。",
-    "undoFailed": "無法復原這些變更。請儲存你的工作，然後再試一次。",
-    "redoFailed": "無法重做這些變更。請儲存你的工作，然後再試一次。"
-  },
   "presets": {
     "literatureSweep": "文獻檢索",
     "relatedWork": "相關研究",
@@ -1063,17 +1023,14 @@
     "figureAudit": "圖片查核",
     "gitReview": "Git 審閱",
     "referenceCleanup": "參考文獻整理",
-    "removeSkill": "移除技能 {{name}}",
     "compilationRepair": "修復編譯",
     "submissionPrep": "投稿準備",
     "reviewerResponse": "審稿回覆"
   },
   "effort": {
-    "label": "推理強度",
     "tooltip": "模型在回答前推理的程度",
     "ariaLabel": "推理強度：{{level}}",
     "auto": "自動",
-    "autoDescription": "使用模型的預設值",
     "levels": {
       "none": "無",
       "minimal": "最低",
@@ -1082,16 +1039,17 @@
       "high": "高",
       "xhigh": "很高",
       "max": "最高"
-    }
+    },
+    "heading": "推理強度"
   },
   "web": {
-    "label": "網路",
     "on": "這個聊天已開啟網頁搜尋與網頁讀取",
     "off": "為這個聊天開啟網頁搜尋與網頁讀取",
     "ariaLabel": "網路存取",
     "searchUnavailable": "沒有搜尋金鑰，這個模型無法搜尋網頁。",
     "addSearchKey": "新增搜尋金鑰",
-    "needsKey": "這個模型需要搜尋金鑰才能搜尋網頁。你提供連結的頁面仍可讀取。"
+    "needsKey": "這個模型需要搜尋金鑰才能搜尋網頁。你提供連結的頁面仍可讀取。",
+    "label": "網路"
   },
   "messageActions": {
     "edit": "編輯訊息",
@@ -1118,6 +1076,130 @@
       "relatedProjectFiles": "列出筆記所連結專案中的檔案。",
       "readRelatedProjectFile": "讀取筆記所連結專案中的檔案。",
       "searchRelatedProject": "搜尋筆記所連結的專案。"
+    }
+  },
+  "approvalRow": {
+    "waiting": "正在等候核准",
+    "more": "更多核准選項",
+    "kind": {
+      "command": "指令核准",
+      "edit": "檔案變更核准",
+      "read": "檔案讀取核准",
+      "internet": "網際網路存取核准",
+      "tool": "工具核准",
+      "task": "研究任務核准",
+      "note": "筆記核准",
+      "permission": "權限請求"
+    },
+    "noun": {
+      "command": "指令",
+      "edit": "檔案變更",
+      "read": "要讀取的檔案",
+      "internet": "網際網路請求",
+      "tool": "工具引數",
+      "task": "研究任務",
+      "note": "筆記",
+      "permission": "權限請求"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "拒絕",
+    "approve": "核准",
+    "session": "在這個工作階段中一律允許",
+    "project": "在這個專案中一律允許",
+    "projectWarning": "為這個專案之後的請求儲存一條規則",
+    "agentRule": "代理程式可能會保留這條規則",
+    "count": "{{index}}/{{total}}",
+    "showDetails": "顯示詳細資料",
+    "hideDetails": "隱藏詳細資料",
+    "announce": "需要核准",
+    "review": "審閱變更",
+    "scroll": "捲動即可閱讀完整內容。",
+    "scrollParts": "捲動各個部分即可閱讀完整內容。",
+    "cut_other": "中間有 {{count}} 個字元未顯示。文字結尾為：",
+    "mcpClient": "MCP 用戶端",
+    "subagentWaiting": "子代理需要核准",
+    "show": "顯示"
+  },
+  "tabs": {
+    "newTab": "新聊天",
+    "list": "聊天列表",
+    "untitled": "新聊天",
+    "close": "關閉 {{title}}",
+    "closeTab": "關閉分頁",
+    "running": "工作中",
+    "closeRunning": {
+      "title": "要停止並關閉這個聊天嗎？",
+      "description": "代理程式仍在這個分頁中工作。關閉分頁會讓它停止。聊天會保留在聊天歷史記錄中。",
+      "confirm": "停止並關閉"
+    },
+    "closeDraft": {
+      "title": "要關閉這個分頁嗎？",
+      "description": "尚未傳送的訊息將會遺失。"
+    },
+    "view": {
+      "label": "顯示",
+      "chat": "代理程式",
+      "diff": "差異"
+    },
+    "approvalNotice": "{{title}} 需要你核准",
+    "splitRight": "向右分割",
+    "splitDown": "向下分割",
+    "resizeGroups": "調整聊天大小"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "正在為這個聊天建立工作樹…",
+      "copy": "正在為這個聊天複製專案…"
+    },
+    "failed": {
+      "worktree": "無法為這個聊天建立工作樹",
+      "copy": "無法為這個聊天複製專案"
+    },
+    "switchTo": {
+      "worktree": "使用新的工作樹",
+      "copy": "使用專屬副本",
+      "checkout": "使用專案資料夾"
+    },
+    "status": {
+      "worktree_other": "這個工作樹中有 {{count}} 個檔案已變更",
+      "copy_other": "這個副本中有 {{count}} 個檔案已變更"
+    },
+    "apply": "套用",
+    "diff": "差異",
+    "applyToProject": "套用到專案",
+    "discard": "捨棄",
+    "applied_other": "已將 {{count}} 個檔案套用到專案。",
+    "conflicts_other": "{{count}} 個檔案無法套用，已在下方標出原因。",
+    "applyFailed": "無法套用這個聊天的變更。{{error}}",
+    "discardFailed": "無法捨棄這個聊天的工作區。{{error}}",
+    "conflict": {
+      "tag": "衝突",
+      "bothChanged": "這個檔案在專案和這個聊天中都有變更。差異會並排顯示專案的版本與聊天的版本。",
+      "addedInBoth": "這個檔案在專案和這個聊天中都有新增。差異會並排顯示專案的版本與聊天的版本。",
+      "deletedInProject": "這個檔案已在專案中刪除，但這個聊天變更了它。差異會顯示聊天的版本。",
+      "changedInProject": "這個檔案在專案中有變更，但這個聊天刪除了它。差異會顯示專案的版本。",
+      "binary": "這個檔案不是文字，而且兩邊都有變更，因此無法合併。請手動複製你要的版本。",
+      "failed": "無法將這個檔案寫入專案。{{detail}}",
+      "useChat": "使用這個聊天的版本",
+      "markResolved": "標記為已解決",
+      "resolveFailed": "無法解決這個檔案。{{error}}",
+      "cannotCopy": "這個檔案太大或不是文字，Oleafly 無法複製。請手動複製，然後將它標記為已解決。"
+    },
+    "openProjectFile": "開啟專案檔案",
+    "heading": {
+      "worktree": "這個工作樹中的變更",
+      "copy": "這個副本中的變更"
+    },
+    "empty": "這個聊天的工作區中還沒有任何變更。",
+    "noWorkspace": "這個聊天還沒有專屬的工作區。傳送下一則訊息時會建立一個。",
+    "discardConfirm": {
+      "title": "要捨棄這個聊天的工作區嗎？",
+      "worktree": "Oleafly 會移除工作樹及其分支 {{branch}}，以及所有尚未套用到專案的變更。聊天仍可閱讀，傳送下一則訊息時會建立新的工作樹。",
+      "copy": "Oleafly 會移除這個聊天的專案副本，以及所有尚未套用的變更。聊天仍可閱讀，傳送下一則訊息時會建立新的副本。"
+    },
+    "deleteNote": {
+      "worktree": "它的工作樹與分支也會一併移除，包括尚未套用到專案的變更。",
+      "copy": "它專屬的專案副本也會一併移除，包括尚未套用的變更。"
     }
   }
 }

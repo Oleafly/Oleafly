@@ -585,7 +585,10 @@ impl TurnRecorder {
                 self.push(ThreadItem::Steered, true);
                 self.push(ThreadItem::UserMessage { text: text.clone() }, true);
             }
-            AgentEvent::StepStart { .. } | AgentEvent::RunEnd | AgentEvent::Notice { .. } => {}
+            AgentEvent::StepStart { .. }
+            | AgentEvent::ToolRequestWithdrawn { .. }
+            | AgentEvent::RunEnd
+            | AgentEvent::Notice { .. } => {}
         }
     }
 

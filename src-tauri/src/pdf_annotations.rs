@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -17,11 +18,16 @@ const MAX_EXCERPT: usize = 6000;
 const MAX_BOXES: usize = 400;
 const MAX_PATH_BYTES: usize = 1024;
 const MAX_BUILD_BYTES: usize = 256;
+const MAX_MODEL: usize = 200;
+const MAX_APPLIED: usize = 20_000;
+const MAX_ID_BYTES: usize = 64;
+const MAX_ADDS: usize = 200;
 const MAX_UPDATES: usize = 2000;
 const MAX_IDS: usize = 10_000;
 const MAX_COORDINATE: f64 = 1_000_000.0;
 
 static STORE_LOCK: Mutex<()> = Mutex::new(());
+static REVISION: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -58,6 +64,33 @@ pub enum PdfAnnotationPlacement {
     NeedsPlacing,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PdfAnnotationIntent {
+    Rewrite,
+    Shorten,
+    Clarify,
+    Cite,
+    Correct,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PdfAnnotationCategory {
+    Grammar,
+    Clarity,
+    Notation,
+    UnsupportedClaim,
+    MissingCitation,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PdfAnnotationDecision {
+    Accepted,
+    Rejected,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct PdfAnnotationQuote {
@@ -87,6 +120,24 @@ pub struct PdfAnnotationBox {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct PdfAnnotationApplied {
+    path: String,
+    before: String,
+    after: String,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfAnnotationRestore {
+    id: String,
+    number: u64,
+    status: PdfAnnotationStatus,
+    placement: PdfAnnotationPlacement,
+    created_at: i64,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PdfAnnotation {
     id: String,
     number: u64,
@@ -104,6 +155,18 @@ pub struct PdfAnnotation {
     placement: PdfAnnotationPlacement,
     created_at: i64,
     updated_at: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    intent: Option<PdfAnnotationIntent>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rationale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    category: Option<PdfAnnotationCategory>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    decision: Option<PdfAnnotationDecision>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    applied: Option<PdfAnnotationApplied>,
     #[serde(flatten)]
     extra: Map<String, Value>,
 }
@@ -123,6 +186,20 @@ pub struct NewPdfAnnotation {
     #[serde(default)]
     build: Option<String>,
     origin: PdfAnnotationOrigin,
+    #[serde(default)]
+    intent: Option<PdfAnnotationIntent>,
+    #[serde(default)]
+    rationale: Option<String>,
+    #[serde(default)]
+    category: Option<PdfAnnotationCategory>,
+    #[serde(default)]
+    model: Option<String>,
+    #[serde(default)]
+    decision: Option<PdfAnnotationDecision>,
+    #[serde(default)]
+    applied: Option<PdfAnnotationApplied>,
+    #[serde(default)]
+    restore: Option<PdfAnnotationRestore>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -149,6 +226,18 @@ pub struct PdfAnnotationUpdate {
     boxes: Option<Vec<PdfAnnotationBox>>,
     #[serde(default, deserialize_with = "present")]
     build: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present")]
+    intent: Option<Option<PdfAnnotationIntent>>,
+    #[serde(default, deserialize_with = "present")]
+    rationale: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present")]
+    category: Option<Option<PdfAnnotationCategory>>,
+    #[serde(default, deserialize_with = "present")]
+    model: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present")]
+    decision: Option<Option<PdfAnnotationDecision>>,
+    #[serde(default, deserialize_with = "present")]
+    applied: Option<Option<PdfAnnotationApplied>>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -157,6 +246,22 @@ pub struct PdfAnnotationList {
     items: Vec<PdfAnnotation>,
     read_only: bool,
     set_aside: bool,
+    revision: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfAnnotationsAdded {
+    added: Vec<PdfAnnotation>,
+    items: Vec<PdfAnnotation>,
+    revision: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfAnnotationItems {
+    items: Vec<PdfAnnotation>,
+    revision: u64,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -188,6 +293,21 @@ struct Loaded {
     set_aside: bool,
 }
 
+struct Changed<T> {
+    outcome: T,
+    items: Vec<PdfAnnotation>,
+    revision: u64,
+}
+
+impl From<Changed<()>> for PdfAnnotationItems {
+    fn from(changed: Changed<()>) -> Self {
+        Self {
+            items: changed.items,
+            revision: changed.revision,
+        }
+    }
+}
+
 impl Store {
     fn settled(mut self) -> Self {
         let after_items = self
@@ -200,15 +320,64 @@ impl Store {
         self
     }
 
-    fn add(&mut self, annotation: NewPdfAnnotation) -> Result<PdfAnnotation, String> {
-        check_new(&annotation)?;
+    fn add(&mut self, annotations: Vec<NewPdfAnnotation>) -> Result<Vec<PdfAnnotation>, String> {
+        if annotations.len() > MAX_ADDS {
+            return Err("Too many PDF annotations to add at once".to_owned());
+        }
+        for annotation in &annotations {
+            check_new(annotation)?;
+        }
         let now = now_ms();
-        let number = self.next_number;
-        self.next_number = number
-            .checked_add(1)
-            .ok_or("PDF annotation numbers are exhausted")?;
+        annotations
+            .into_iter()
+            .map(|annotation| self.insert(annotation, now))
+            .collect()
+    }
+
+    fn restorable(&self, restore: &PdfAnnotationRestore) -> bool {
+        let id = restore.id.as_str();
+        !id.is_empty()
+            && id.len() <= MAX_ID_BYTES
+            && !id.chars().any(char::is_control)
+            && restore.number != 0
+            && restore.number != u64::MAX
+            && !self
+                .items
+                .iter()
+                .any(|item| item.id == id || item.number == restore.number)
+    }
+
+    fn insert(&mut self, annotation: NewPdfAnnotation, now: i64) -> Result<PdfAnnotation, String> {
+        let restore = annotation
+            .restore
+            .filter(|restore| self.restorable(restore));
+        let (id, number, status, placement, created_at) = match restore {
+            Some(restore) => {
+                self.next_number = self.next_number.max(restore.number + 1);
+                (
+                    restore.id,
+                    restore.number,
+                    restore.status,
+                    restore.placement,
+                    restore.created_at,
+                )
+            }
+            None => {
+                let number = self.next_number;
+                self.next_number = number
+                    .checked_add(1)
+                    .ok_or("PDF annotation numbers are exhausted")?;
+                (
+                    oleafly_core::ids::random_uuid(),
+                    number,
+                    PdfAnnotationStatus::Draft,
+                    PdfAnnotationPlacement::Placed,
+                    now,
+                )
+            }
+        };
         let created = PdfAnnotation {
-            id: oleafly_core::ids::random_uuid(),
+            id,
             number,
             kind: annotation.kind,
             comment: annotation.comment,
@@ -218,13 +387,24 @@ impl Store {
             boxes: clamp_boxes(annotation.boxes),
             build: annotation.build,
             origin: annotation.origin,
-            status: PdfAnnotationStatus::Draft,
-            placement: PdfAnnotationPlacement::Placed,
-            created_at: now,
-            updated_at: now,
+            status,
+            placement,
+            created_at,
+            updated_at: now.max(created_at),
+            intent: annotation.intent,
+            rationale: annotation.rationale,
+            category: annotation.category,
+            model: annotation.model,
+            decision: annotation.decision,
+            applied: annotation.applied,
             extra: Map::new(),
         };
-        self.items.push(created.clone());
+        let position = self
+            .items
+            .iter()
+            .position(|item| item.number > number)
+            .unwrap_or(self.items.len());
+        self.items.insert(position, created.clone());
         Ok(created)
     }
 
@@ -297,6 +477,24 @@ impl PdfAnnotation {
         if let Some(build) = update.build {
             self.build = build;
         }
+        if let Some(intent) = update.intent {
+            self.intent = intent;
+        }
+        if let Some(rationale) = update.rationale {
+            self.rationale = rationale;
+        }
+        if let Some(category) = update.category {
+            self.category = category;
+        }
+        if let Some(model) = update.model {
+            self.model = model;
+        }
+        if let Some(decision) = update.decision {
+            self.decision = decision;
+        }
+        if let Some(applied) = update.applied {
+            self.applied = applied;
+        }
         self.updated_at = now.max(self.updated_at.saturating_add(1));
     }
 }
@@ -309,10 +507,10 @@ where
     Option::<T>::deserialize(deserializer).map(Some)
 }
 
-fn check_comment(comment: &str) -> Result<(), String> {
-    if comment.chars().count() > MAX_COMMENT {
+fn check_chars(text: &str, max: usize, name: &str) -> Result<(), String> {
+    if text.chars().count() > max {
         return Err(format!(
-            "A PDF annotation comment can be at most {MAX_COMMENT} characters"
+            "A PDF annotation {name} can be at most {max} characters"
         ));
     }
     Ok(())
@@ -325,8 +523,12 @@ fn check_page(page: u32) -> Result<(), String> {
     Ok(())
 }
 
+fn valid_path(path: &str) -> bool {
+    !path.is_empty() && path.len() <= MAX_PATH_BYTES && !path.contains('\0')
+}
+
 fn check_source(source: &PdfAnnotationSource) -> Result<(), String> {
-    if source.path.is_empty() || source.path.len() > MAX_PATH_BYTES || source.path.contains('\0') {
+    if !valid_path(&source.path) {
         return Err("A PDF annotation source path is not valid".to_owned());
     }
     if source.start_line == 0 || source.end_line < source.start_line {
@@ -358,19 +560,45 @@ fn check_boxes(boxes: &[PdfAnnotationBox]) -> Result<(), String> {
     Ok(())
 }
 
+fn check_review(
+    rationale: Option<&str>,
+    model: Option<&str>,
+    applied: Option<&PdfAnnotationApplied>,
+) -> Result<(), String> {
+    if let Some(rationale) = rationale {
+        check_chars(rationale, MAX_COMMENT, "rationale")?;
+    }
+    if let Some(model) = model {
+        check_chars(model, MAX_MODEL, "model name")?;
+    }
+    if let Some(applied) = applied {
+        if !valid_path(&applied.path) {
+            return Err("A PDF annotation edit path is not valid".to_owned());
+        }
+        check_chars(&applied.before, MAX_APPLIED, "edit")?;
+        check_chars(&applied.after, MAX_APPLIED, "edit")?;
+    }
+    Ok(())
+}
+
 fn check_new(annotation: &NewPdfAnnotation) -> Result<(), String> {
-    check_comment(&annotation.comment)?;
+    check_chars(&annotation.comment, MAX_COMMENT, "comment")?;
     check_page(annotation.page)?;
     if let Some(source) = &annotation.source {
         check_source(source)?;
     }
     check_build(annotation.build.as_ref())?;
-    check_boxes(&annotation.boxes)
+    check_boxes(&annotation.boxes)?;
+    check_review(
+        annotation.rationale.as_deref(),
+        annotation.model.as_deref(),
+        annotation.applied.as_ref(),
+    )
 }
 
 fn check_update(update: &PdfAnnotationUpdate) -> Result<(), String> {
     if let Some(comment) = &update.comment {
-        check_comment(comment)?;
+        check_chars(comment, MAX_COMMENT, "comment")?;
     }
     if let Some(page) = update.page {
         check_page(page)?;
@@ -384,7 +612,11 @@ fn check_update(update: &PdfAnnotationUpdate) -> Result<(), String> {
     if let Some(boxes) = &update.boxes {
         check_boxes(boxes)?;
     }
-    Ok(())
+    check_review(
+        update.rationale.as_ref().and_then(Option::as_deref),
+        update.model.as_ref().and_then(Option::as_deref),
+        update.applied.as_ref().and_then(Option::as_ref),
+    )
 }
 
 fn clamp_front(mut text: String, max: usize) -> String {
@@ -480,6 +712,11 @@ fn load_store(location: &ProjectLocation) -> Result<Loaded, String> {
 
 fn write_store(location: &ProjectLocation, store: &Store) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(store).map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(
+            "This project has too many PDF annotations to save more. Delete some first.".to_owned(),
+        );
+    }
     let path = crate::paths::private_state_file(location, STATE_FILE)?;
     crate::sandbox::atomic_write(&path, &bytes)
         .map_err(|error| format!("Could not save the PDF annotations: {error}"))
@@ -493,20 +730,29 @@ fn list(project_id: &str) -> Result<PdfAnnotationList, String> {
         items: loaded.store.items,
         read_only: loaded.read_only,
         set_aside: loaded.set_aside,
+        revision: REVISION.load(Ordering::SeqCst),
     })
 }
 
 fn change<T>(
     project_id: &str,
     edit: impl FnOnce(&mut Store) -> Result<T, String>,
-) -> Result<T, String> {
+) -> Result<Changed<T>, String> {
     let location = crate::project_location::locate(project_id)?;
-    let _guard = lock_store();
+    let held = lock_store();
+    commit(&held, &location, edit)
+}
+
+fn commit<T>(
+    _held: &MutexGuard<'static, ()>,
+    location: &ProjectLocation,
+    edit: impl FnOnce(&mut Store) -> Result<T, String>,
+) -> Result<Changed<T>, String> {
     let Loaded {
         mut store,
         read_only,
         ..
-    } = load_store(&location)?;
+    } = load_store(location)?;
     if read_only {
         return Err(
             "These PDF annotations were saved by a newer version of Oleafly, so they can't be changed here."
@@ -515,29 +761,45 @@ fn change<T>(
     }
     let outcome = edit(&mut store)?;
     store.version = VERSION;
-    write_store(&location, &store)?;
-    Ok(outcome)
+    write_store(location, &store)?;
+    Ok(Changed {
+        outcome,
+        items: store.items,
+        revision: REVISION.fetch_add(1, Ordering::SeqCst).wrapping_add(1),
+    })
 }
 
-fn add(project_id: &str, annotation: NewPdfAnnotation) -> Result<PdfAnnotation, String> {
-    change(project_id, |store| store.add(annotation))
+fn add(
+    project_id: &str,
+    annotations: Vec<NewPdfAnnotation>,
+) -> Result<PdfAnnotationsAdded, String> {
+    if annotations.is_empty() {
+        let PdfAnnotationList {
+            items, revision, ..
+        } = list(project_id)?;
+        return Ok(PdfAnnotationsAdded {
+            added: Vec::new(),
+            items,
+            revision,
+        });
+    }
+    let changed = change(project_id, |store| store.add(annotations))?;
+    Ok(PdfAnnotationsAdded {
+        added: changed.outcome,
+        items: changed.items,
+        revision: changed.revision,
+    })
 }
 
 fn update(
     project_id: &str,
     updates: Vec<PdfAnnotationUpdate>,
-) -> Result<Vec<PdfAnnotation>, String> {
-    change(project_id, |store| {
-        store.update(updates)?;
-        Ok(store.items.clone())
-    })
+) -> Result<PdfAnnotationItems, String> {
+    change(project_id, |store| store.update(updates)).map(PdfAnnotationItems::from)
 }
 
-fn delete(project_id: &str, ids: &[String]) -> Result<Vec<PdfAnnotation>, String> {
-    change(project_id, |store| {
-        store.delete(ids)?;
-        Ok(store.items.clone())
-    })
+fn delete(project_id: &str, ids: &[String]) -> Result<PdfAnnotationItems, String> {
+    change(project_id, |store| store.delete(ids)).map(PdfAnnotationItems::from)
 }
 
 #[tauri::command]
@@ -547,41 +809,95 @@ pub async fn pdf_annotations_list(project_id: String) -> Result<PdfAnnotationLis
         .map_err(|error| format!("PDF annotations task failed: {error}"))?
 }
 
+const CHANGED_EVENT: &str = "pdf-annotations-changed";
+
+trait Written {
+    fn written_revision(&self) -> Option<u64>;
+}
+
+impl Written for PdfAnnotationItems {
+    fn written_revision(&self) -> Option<u64> {
+        Some(self.revision)
+    }
+}
+
+impl Written for PdfAnnotationsAdded {
+    fn written_revision(&self) -> Option<u64> {
+        (!self.added.is_empty()).then_some(self.revision)
+    }
+}
+
+fn announce<R: tauri::Runtime, T: Written>(
+    app: &tauri::AppHandle<R>,
+    project_id: &str,
+    written: Result<T, String>,
+) -> Result<T, String> {
+    use tauri::Emitter as _;
+    if let Some(revision) = written.as_ref().ok().and_then(Written::written_revision) {
+        let _ = app.emit(
+            CHANGED_EVENT,
+            serde_json::json!({ "projectId": project_id, "revision": revision }),
+        );
+    }
+    written
+}
+
 #[tauri::command]
 pub async fn pdf_annotations_add(
+    app: tauri::AppHandle,
     project_id: String,
-    annotation: NewPdfAnnotation,
-) -> Result<PdfAnnotation, String> {
-    tauri::async_runtime::spawn_blocking(move || add(&project_id, annotation))
+    annotations: Vec<NewPdfAnnotation>,
+) -> Result<PdfAnnotationsAdded, String> {
+    let id = project_id.clone();
+    let written = tauri::async_runtime::spawn_blocking(move || add(&project_id, annotations))
         .await
-        .map_err(|error| format!("PDF annotations task failed: {error}"))?
+        .map_err(|error| format!("PDF annotations task failed: {error}"))?;
+    announce(&app, &id, written)
 }
 
 #[tauri::command]
 pub async fn pdf_annotations_update(
+    app: tauri::AppHandle,
     project_id: String,
     updates: Vec<PdfAnnotationUpdate>,
-) -> Result<Vec<PdfAnnotation>, String> {
-    tauri::async_runtime::spawn_blocking(move || update(&project_id, updates))
+) -> Result<PdfAnnotationItems, String> {
+    let id = project_id.clone();
+    let written = tauri::async_runtime::spawn_blocking(move || update(&project_id, updates))
         .await
-        .map_err(|error| format!("PDF annotations task failed: {error}"))?
+        .map_err(|error| format!("PDF annotations task failed: {error}"))?;
+    announce(&app, &id, written)
 }
 
 #[tauri::command]
 pub async fn pdf_annotations_delete(
+    app: tauri::AppHandle,
     project_id: String,
     ids: Vec<String>,
-) -> Result<Vec<PdfAnnotation>, String> {
-    tauri::async_runtime::spawn_blocking(move || delete(&project_id, &ids))
+) -> Result<PdfAnnotationItems, String> {
+    let id = project_id.clone();
+    let written = tauri::async_runtime::spawn_blocking(move || delete(&project_id, &ids))
         .await
-        .map_err(|error| format!("PDF annotations task failed: {error}"))?
+        .map_err(|error| format!("PDF annotations task failed: {error}"))?;
+    announce(&app, &id, written)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::project_location::ProjectKind;
+    use serde_json::json;
     use std::path::PathBuf;
+    use std::sync::mpsc::Receiver;
+    use std::time::Duration;
+
+    const REVIEW_KEYS: [&str; 6] = [
+        "intent",
+        "rationale",
+        "category",
+        "model",
+        "decision",
+        "applied",
+    ];
 
     struct Fixture {
         id: &'static str,
@@ -608,6 +924,14 @@ mod tests {
 
         fn state_file(&self) -> PathBuf {
             self.root.join(".oleafly").join(STATE_FILE)
+        }
+
+        fn saved(&self) -> Value {
+            serde_json::from_slice(&std::fs::read(self.state_file()).unwrap()).unwrap()
+        }
+
+        fn location(&self) -> ProjectLocation {
+            crate::project_location::locate(self.id).unwrap()
         }
 
         fn items(&self) -> Vec<PdfAnnotation> {
@@ -640,15 +964,136 @@ mod tests {
             }],
             build: Some("pdf-v1:1:aa".to_owned()),
             origin: PdfAnnotationOrigin::Pdf,
+            intent: None,
+            rationale: None,
+            category: None,
+            model: None,
+            decision: None,
+            applied: None,
+            restore: None,
         }
+    }
+
+    fn applied(before: &str, after: &str) -> PdfAnnotationApplied {
+        PdfAnnotationApplied {
+            path: "main.tex".to_owned(),
+            before: before.to_owned(),
+            after: after.to_owned(),
+        }
+    }
+
+    fn reviewed(comment: &str) -> NewPdfAnnotation {
+        NewPdfAnnotation {
+            origin: PdfAnnotationOrigin::AiReview,
+            intent: Some(PdfAnnotationIntent::Rewrite),
+            rationale: Some("The sentence runs on.".to_owned()),
+            category: Some(PdfAnnotationCategory::UnsupportedClaim),
+            model: Some("local-model".to_owned()),
+            decision: Some(PdfAnnotationDecision::Accepted),
+            applied: Some(applied("before words", "after words")),
+            ..note(comment)
+        }
+    }
+
+    fn restore(id: &str, number: u64) -> PdfAnnotationRestore {
+        PdfAnnotationRestore {
+            id: id.to_owned(),
+            number,
+            status: PdfAnnotationStatus::Sent,
+            placement: PdfAnnotationPlacement::NeedsPlacing,
+            created_at: 1_000,
+        }
+    }
+
+    fn restoring(id: &str, number: u64) -> NewPdfAnnotation {
+        NewPdfAnnotation {
+            restore: Some(restore(id, number)),
+            ..note("restored")
+        }
+    }
+
+    #[test]
+    fn annotations_that_would_outgrow_the_readable_size_are_refused() {
+        let fixture = Fixture::new("pdf-annotations-full");
+        let mut large = note(&"\u{1d11e}".repeat(MAX_COMMENT));
+        large.quote.text = "\u{1d11e}".repeat(MAX_QUOTE);
+        large.source.as_mut().unwrap().excerpt = "\u{1d11e}".repeat(MAX_EXCERPT);
+        let mut kept = 0;
+        let refused = (0..20).find_map(|_| {
+            let added = add(fixture.id, vec![large.clone(); MAX_ADDS]);
+            kept += added.as_ref().map_or(0, |added| added.added.len());
+            added.err()
+        });
+
+        assert!(refused.is_some_and(|error| error.contains("too many PDF annotations")));
+        assert!(kept > 0);
+        let listed = list(fixture.id).unwrap();
+        assert!(!listed.set_aside);
+        assert_eq!(listed.items.len(), kept);
+        let ids: Vec<String> = listed.items.iter().map(|item| item.id.clone()).collect();
+        assert!(delete(fixture.id, &ids[..1]).is_ok());
+    }
+
+    fn add_one(project_id: &str, annotation: NewPdfAnnotation) -> Result<PdfAnnotation, String> {
+        add(project_id, vec![annotation]).map(|mut reply| reply.added.remove(0))
     }
 
     fn numbers(items: &[PdfAnnotation]) -> Vec<u64> {
         items.iter().map(|item| item.number).collect()
     }
 
-    fn updates(value: serde_json::Value) -> Vec<PdfAnnotationUpdate> {
+    fn updates(value: Value) -> Vec<PdfAnnotationUpdate> {
         serde_json::from_value(value).unwrap()
+    }
+
+    type ReviewFields<'a> = (
+        Option<PdfAnnotationIntent>,
+        Option<&'a str>,
+        Option<PdfAnnotationCategory>,
+        Option<&'a str>,
+        Option<PdfAnnotationDecision>,
+        Option<&'a PdfAnnotationApplied>,
+    );
+
+    fn review_fields(item: &PdfAnnotation) -> ReviewFields<'_> {
+        (
+            item.intent,
+            item.rationale.as_deref(),
+            item.category,
+            item.model.as_deref(),
+            item.decision,
+            item.applied.as_ref(),
+        )
+    }
+
+    fn assert_fresh(item: &PdfAnnotation) {
+        assert_eq!(item.status, PdfAnnotationStatus::Draft);
+        assert_eq!(item.placement, PdfAnnotationPlacement::Placed);
+        assert_ne!(item.created_at, 1_000);
+        assert_eq!(item.created_at, item.updated_at);
+    }
+
+    fn revision_now() -> u64 {
+        REVISION.load(Ordering::SeqCst)
+    }
+
+    fn listen(app: &tauri::App<tauri::test::MockRuntime>) -> Receiver<String> {
+        let (sender, heard) = std::sync::mpsc::channel();
+        tauri::Listener::listen_any(app, CHANGED_EVENT, move |event| {
+            let _ = sender.send(event.payload().to_owned());
+        });
+        heard
+    }
+
+    fn heard_revision(heard: &Receiver<String>, project_id: &str) -> u64 {
+        let event: Value =
+            serde_json::from_str(&heard.recv_timeout(Duration::from_secs(5)).unwrap()).unwrap();
+        assert_eq!(event["projectId"], project_id);
+        event["revision"].as_u64().unwrap()
+    }
+
+    fn heard_nothing(heard: &Receiver<String>) -> bool {
+        heard.recv_timeout(Duration::from_millis(200)).is_err()
     }
 
     #[test]
@@ -657,35 +1102,34 @@ mod tests {
         assert!(project.items().is_empty());
         assert!(!project.state_file().exists());
 
-        let first = add(project.id, note("one")).unwrap();
-        let second = add(project.id, note("two")).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
+        let second = add_one(project.id, note("two")).unwrap();
         assert_eq!((first.number, second.number), (1, 2));
         assert_ne!(first.id, second.id);
         assert_eq!(first.status, PdfAnnotationStatus::Draft);
         assert_eq!(first.placement, PdfAnnotationPlacement::Placed);
         assert_eq!(first.created_at, first.updated_at);
 
-        let left = delete(project.id, &[second.id]).unwrap();
+        let left = delete(project.id, &[second.id]).unwrap().items;
         assert_eq!(numbers(&left), vec![1]);
-        assert_eq!(add(project.id, note("three")).unwrap().number, 3);
+        assert_eq!(add_one(project.id, note("three")).unwrap().number, 3);
 
         let reloaded = project.items();
         assert_eq!(numbers(&reloaded), vec![1, 3]);
         let highest = reloaded.last().unwrap().id.clone();
         delete(project.id, &[highest]).unwrap();
-        assert_eq!(add(project.id, note("four")).unwrap().number, 4);
+        assert_eq!(add_one(project.id, note("four")).unwrap().number, 4);
     }
 
     #[test]
     fn a_stale_counter_is_raised_past_the_stored_numbers() {
         let project = Fixture::new("pdf-annotations-counter");
-        let first = add(project.id, note("one")).unwrap();
-        let mut stored: Value =
-            serde_json::from_slice(&std::fs::read(project.state_file()).unwrap()).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
+        let mut stored = project.saved();
         stored["nextNumber"] = 1.into();
         stored["items"][0]["number"] = 7.into();
         std::fs::write(project.state_file(), stored.to_string()).unwrap();
-        assert_eq!(add(project.id, note("two")).unwrap().number, 8);
+        assert_eq!(add_one(project.id, note("two")).unwrap().number, 8);
         assert_eq!(numbers(&project.items()), vec![7, 8]);
         assert_eq!(project.items()[0].id, first.id);
     }
@@ -693,17 +1137,18 @@ mod tests {
     #[test]
     fn an_update_changes_only_the_fields_it_names() {
         let project = Fixture::new("pdf-annotations-update");
-        let first = add(project.id, note("one")).unwrap();
-        let second = add(project.id, note("two")).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
+        let second = add_one(project.id, note("two")).unwrap();
 
         let items = update(
             project.id,
-            updates(serde_json::json!([
+            updates(json!([
                 { "id": first.id, "status": "sent", "comment": "changed", "build": null },
                 { "id": "missing", "comment": "ignored" },
             ])),
         )
-        .unwrap();
+        .unwrap()
+        .items;
         assert_eq!(items.len(), 2);
         let changed = &items[0];
         assert_eq!(changed.status, PdfAnnotationStatus::Sent);
@@ -729,7 +1174,7 @@ mod tests {
             }),
             ..PdfAnnotationUpdate::default()
         }];
-        let items = update(project.id, moved).unwrap();
+        let items = update(project.id, moved).unwrap().items;
         assert_eq!(items[0].quote.text, "placed again");
         assert_eq!(items[0].quote.before.chars().count(), MAX_CONTEXT);
         assert_eq!(items[0].page, 5);
@@ -743,45 +1188,50 @@ mod tests {
     #[test]
     fn an_update_made_against_an_older_copy_is_skipped() {
         let project = Fixture::new("pdf-annotations-stale");
-        let first = add(project.id, note("one")).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
         let resolved = update(
             project.id,
-            updates(serde_json::json!([{ "id": first.id, "status": "resolved" }])),
+            updates(json!([{ "id": first.id, "status": "resolved" }])),
         )
-        .unwrap();
+        .unwrap()
+        .items;
         let late = update(
             project.id,
-            updates(serde_json::json!([{
+            updates(json!([{
                 "id": first.id,
                 "expectedUpdatedAt": first.updated_at,
                 "placement": "needsPlacing",
                 "boxes": [],
             }])),
         )
-        .unwrap();
+        .unwrap()
+        .items;
         assert_eq!(late, resolved);
         assert_eq!(late[0].status, PdfAnnotationStatus::Resolved);
         assert_eq!(late[0].placement, PdfAnnotationPlacement::Placed);
 
         let current = update(
             project.id,
-            updates(serde_json::json!([{
+            updates(json!([{
                 "id": first.id,
                 "expectedUpdatedAt": resolved[0].updated_at,
                 "page": 9,
             }])),
         )
-        .unwrap();
+        .unwrap()
+        .items;
         assert_eq!(current[0].page, 9);
     }
 
     #[test]
     fn delete_removes_only_the_named_annotations() {
         let project = Fixture::new("pdf-annotations-delete");
-        let first = add(project.id, note("one")).unwrap();
-        let second = add(project.id, note("two")).unwrap();
-        let third = add(project.id, note("three")).unwrap();
-        let left = delete(project.id, &[first.id, third.id, "missing".to_owned()]).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
+        let second = add_one(project.id, note("two")).unwrap();
+        let third = add_one(project.id, note("three")).unwrap();
+        let left = delete(project.id, &[first.id, third.id, "missing".to_owned()])
+            .unwrap()
+            .items;
         assert_eq!(left, vec![second]);
         assert_eq!(project.items(), left);
     }
@@ -798,7 +1248,7 @@ mod tests {
         big.source.as_mut().unwrap().excerpt = "😀".repeat(MAX_EXCERPT + 5);
         big.boxes = vec![big.boxes[0].clone(); MAX_BOXES + 3];
 
-        let stored = add(project.id, big).unwrap();
+        let stored = add_one(project.id, big).unwrap();
         assert_eq!(stored.quote.text, "字".repeat(MAX_QUOTE));
         assert_eq!(stored.quote.before, "é".repeat(MAX_CONTEXT));
         assert_eq!(stored.quote.after, "ü".repeat(MAX_CONTEXT));
@@ -808,8 +1258,8 @@ mod tests {
         );
         assert_eq!(stored.boxes.len(), MAX_BOXES);
 
-        assert!(add(project.id, note(&"é".repeat(MAX_COMMENT + 1))).is_err());
-        let exact = add(project.id, note(&"é".repeat(MAX_COMMENT))).unwrap();
+        assert!(add_one(project.id, note(&"é".repeat(MAX_COMMENT + 1))).is_err());
+        let exact = add_one(project.id, note(&"é".repeat(MAX_COMMENT))).unwrap();
         assert_eq!(exact.comment.chars().count(), MAX_COMMENT);
         let too_long = vec![PdfAnnotationUpdate {
             id: exact.id.clone(),
@@ -825,27 +1275,27 @@ mod tests {
         let project = Fixture::new("pdf-annotations-input");
         let mut long_build = note("one");
         long_build.build = Some("b".repeat(MAX_BUILD_BYTES + 1));
-        assert!(add(project.id, long_build).is_err());
+        assert!(add_one(project.id, long_build).is_err());
 
         let mut long_path = note("one");
         long_path.source.as_mut().unwrap().path = "a/".repeat(MAX_PATH_BYTES);
-        assert!(add(project.id, long_path).is_err());
+        assert!(add_one(project.id, long_path).is_err());
 
         let mut backwards = note("one");
         let source = backwards.source.as_mut().unwrap();
         source.start_line = 9;
         source.end_line = 3;
-        assert!(add(project.id, backwards).is_err());
+        assert!(add_one(project.id, backwards).is_err());
 
         let mut page_zero = note("one");
         page_zero.page = 0;
-        assert!(add(project.id, page_zero).is_err());
+        assert!(add_one(project.id, page_zero).is_err());
 
         let mut bad_box = note("one");
         bad_box.boxes[0].width = f64::NAN;
-        assert!(add(project.id, bad_box).is_err());
+        assert!(add_one(project.id, bad_box).is_err());
 
-        let first = add(project.id, note("one")).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
         let many = (0..=MAX_UPDATES)
             .map(|_| PdfAnnotationUpdate {
                 id: first.id.clone(),
@@ -859,7 +1309,7 @@ mod tests {
     #[test]
     fn a_damaged_file_is_set_aside_and_a_new_one_started() {
         let project = Fixture::new("pdf-annotations-corrupt");
-        add(project.id, note("one")).unwrap();
+        add_one(project.id, note("one")).unwrap();
         std::fs::write(project.state_file(), b"{ not json").unwrap();
 
         let listed = list(project.id).unwrap();
@@ -876,16 +1326,15 @@ mod tests {
         let kept = std::fs::read(project.state_file().with_file_name(&aside[0])).unwrap();
         assert_eq!(kept, b"{ not json");
 
-        assert_eq!(add(project.id, note("two")).unwrap().number, 1);
+        assert_eq!(add_one(project.id, note("two")).unwrap().number, 1);
         assert!(!list(project.id).unwrap().set_aside);
     }
 
     #[test]
     fn a_file_from_a_newer_version_is_read_only_and_keeps_its_fields() {
         let project = Fixture::new("pdf-annotations-newer");
-        add(project.id, note("one")).unwrap();
-        let mut stored: Value =
-            serde_json::from_slice(&std::fs::read(project.state_file()).unwrap()).unwrap();
+        add_one(project.id, note("one")).unwrap();
+        let mut stored = project.saved();
         stored["version"] = 2.into();
         stored["items"][0]["colour"] = "teal".into();
         let bytes = stored.to_string();
@@ -894,7 +1343,7 @@ mod tests {
         let listed = list(project.id).unwrap();
         assert!(listed.read_only);
         assert_eq!(listed.items[0].extra["colour"], "teal");
-        assert!(add(project.id, note("two")).is_err());
+        assert!(add_one(project.id, note("two")).is_err());
         assert_eq!(
             std::fs::read_to_string(project.state_file()).unwrap(),
             bytes
@@ -909,20 +1358,18 @@ mod tests {
     #[test]
     fn unknown_fields_survive_a_save_from_this_version() {
         let project = Fixture::new("pdf-annotations-extra");
-        let first = add(project.id, note("one")).unwrap();
-        let mut stored: Value =
-            serde_json::from_slice(&std::fs::read(project.state_file()).unwrap()).unwrap();
+        let first = add_one(project.id, note("one")).unwrap();
+        let mut stored = project.saved();
         stored["items"][0]["reviewRound"] = 3.into();
         stored["sharedWith"] = "nobody".into();
         std::fs::write(project.state_file(), stored.to_string()).unwrap();
 
         update(
             project.id,
-            updates(serde_json::json!([{ "id": first.id, "comment": "edited" }])),
+            updates(json!([{ "id": first.id, "comment": "edited" }])),
         )
         .unwrap();
-        let saved: Value =
-            serde_json::from_slice(&std::fs::read(project.state_file()).unwrap()).unwrap();
+        let saved = project.saved();
         assert_eq!(saved["items"][0]["reviewRound"], 3);
         assert_eq!(saved["sharedWith"], "nobody");
         assert_eq!(saved["items"][0]["comment"], "edited");
@@ -931,9 +1378,8 @@ mod tests {
     #[test]
     fn a_library_project_keeps_annotations_in_its_private_state_folder() {
         let project = Fixture::new("pdf-annotations-library");
-        add(project.id, note("one")).unwrap();
-        let saved: Value =
-            serde_json::from_slice(&std::fs::read(project.state_file()).unwrap()).unwrap();
+        add_one(project.id, note("one")).unwrap();
+        let saved = project.saved();
         assert_eq!(saved["version"], 1);
         assert_eq!(saved["nextNumber"], 2);
         assert_eq!(saved["items"][0]["origin"], "pdf");
@@ -946,10 +1392,16 @@ mod tests {
     #[test]
     fn a_symlinked_state_folder_is_refused() {
         let project = Fixture::new("pdf-annotations-symlink");
+        let location = project.location();
         let outside = tempfile::tempdir().unwrap();
         std::os::unix::fs::symlink(outside.path(), project.root.join(".oleafly")).unwrap();
-        assert!(add(project.id, note("one")).is_err());
+        assert!(add_one(project.id, note("one")).is_err());
         assert!(!outside.path().join(STATE_FILE).exists());
+
+        let held = lock_store();
+        let before = revision_now();
+        assert!(commit(&held, &location, |store| store.add(vec![note("two")])).is_err());
+        assert_eq!(revision_now(), before);
     }
 
     #[test]
@@ -958,12 +1410,673 @@ mod tests {
         let (linked, folder) = fixture.link("thesis");
         assert!(list(&linked).unwrap().items.is_empty());
 
-        add(&linked, note("one")).unwrap();
+        add_one(&linked, note("one")).unwrap();
         let location = crate::project_location::locate(&linked).unwrap();
         assert_eq!(location.kind, ProjectKind::Linked);
         assert!(location.private_state_dir().join(STATE_FILE).is_file());
         assert!(!folder.join(".oleafly").exists());
         assert!(!folder.join(STATE_FILE).exists());
         assert_eq!(numbers(&list(&linked).unwrap().items), vec![1]);
+    }
+
+    #[test]
+    fn every_window_hears_which_project_a_saved_change_belongs_to() {
+        let app = tauri::test::mock_app();
+        let heard = listen(&app);
+        let reply = PdfAnnotationItems {
+            items: Vec::new(),
+            revision: 7,
+        };
+        assert_eq!(
+            announce(app.handle(), "thesis", Ok(reply.clone())),
+            Ok(reply)
+        );
+        assert_eq!(
+            heard.recv_timeout(Duration::from_secs(5)).unwrap(),
+            r#"{"projectId":"thesis","revision":7}"#
+        );
+        assert_eq!(
+            announce::<_, PdfAnnotationItems>(app.handle(), "thesis", Err("locked".into())),
+            Err("locked".into())
+        );
+        assert!(heard_nothing(&heard));
+    }
+
+    #[test]
+    fn review_fields_round_trip_through_add_list_and_update() {
+        let project = Fixture::new("pdf-annotations-review");
+        let added = add_one(project.id, reviewed("one")).unwrap();
+        assert_eq!(
+            review_fields(&added),
+            (
+                Some(PdfAnnotationIntent::Rewrite),
+                Some("The sentence runs on."),
+                Some(PdfAnnotationCategory::UnsupportedClaim),
+                Some("local-model"),
+                Some(PdfAnnotationDecision::Accepted),
+                Some(&applied("before words", "after words")),
+            )
+        );
+        let listed = project.items();
+        assert_eq!(listed, vec![added.clone()]);
+        assert!(listed[0].extra.is_empty());
+        let saved = project.saved();
+        assert_eq!(saved["items"][0]["intent"], "rewrite");
+        assert_eq!(saved["items"][0]["rationale"], "The sentence runs on.");
+        assert_eq!(saved["items"][0]["category"], "unsupportedClaim");
+        assert_eq!(saved["items"][0]["model"], "local-model");
+        assert_eq!(saved["items"][0]["decision"], "accepted");
+        assert_eq!(
+            saved["items"][0]["applied"],
+            json!({ "path": "main.tex", "before": "before words", "after": "after words" })
+        );
+
+        let set = update(
+            project.id,
+            updates(json!([{
+                "id": added.id,
+                "intent": "cite",
+                "rationale": "Needs a source.",
+                "category": "missingCitation",
+                "model": "second-model",
+                "decision": "rejected",
+                "applied": { "path": "chapters/intro.tex", "before": "a", "after": "b" },
+            }])),
+        )
+        .unwrap()
+        .items;
+        let changed = PdfAnnotationApplied {
+            path: "chapters/intro.tex".to_owned(),
+            before: "a".to_owned(),
+            after: "b".to_owned(),
+        };
+        assert_eq!(
+            review_fields(&set[0]),
+            (
+                Some(PdfAnnotationIntent::Cite),
+                Some("Needs a source."),
+                Some(PdfAnnotationCategory::MissingCitation),
+                Some("second-model"),
+                Some(PdfAnnotationDecision::Rejected),
+                Some(&changed),
+            )
+        );
+        assert_eq!(set[0].comment, "one");
+        assert!(set[0].extra.is_empty());
+
+        let kept = update(
+            project.id,
+            updates(json!([{ "id": added.id, "comment": "edited" }])),
+        )
+        .unwrap()
+        .items;
+        assert_eq!(kept[0].comment, "edited");
+        assert_eq!(review_fields(&kept[0]), review_fields(&set[0]));
+
+        let cleared = update(
+            project.id,
+            updates(json!([{
+                "id": added.id,
+                "intent": null,
+                "rationale": null,
+                "category": null,
+                "model": null,
+                "decision": null,
+                "applied": null,
+            }])),
+        )
+        .unwrap()
+        .items;
+        assert_eq!(
+            review_fields(&cleared[0]),
+            (None, None, None, None, None, None)
+        );
+        assert!(cleared[0].extra.is_empty());
+        assert_eq!(project.items(), cleared);
+        let saved = project.saved();
+        for key in REVIEW_KEYS {
+            assert!(saved["items"][0].get(key).is_none(), "{key} was saved");
+        }
+    }
+
+    #[test]
+    fn review_values_and_replies_use_the_names_the_window_expects() {
+        let intents: Vec<PdfAnnotationIntent> =
+            serde_json::from_value(json!(["rewrite", "shorten", "clarify", "cite", "correct"]))
+                .unwrap();
+        assert_eq!(
+            intents,
+            vec![
+                PdfAnnotationIntent::Rewrite,
+                PdfAnnotationIntent::Shorten,
+                PdfAnnotationIntent::Clarify,
+                PdfAnnotationIntent::Cite,
+                PdfAnnotationIntent::Correct,
+            ]
+        );
+        let categories: Vec<PdfAnnotationCategory> = serde_json::from_value(json!([
+            "grammar",
+            "clarity",
+            "notation",
+            "unsupportedClaim",
+            "missingCitation"
+        ]))
+        .unwrap();
+        assert_eq!(
+            categories,
+            vec![
+                PdfAnnotationCategory::Grammar,
+                PdfAnnotationCategory::Clarity,
+                PdfAnnotationCategory::Notation,
+                PdfAnnotationCategory::UnsupportedClaim,
+                PdfAnnotationCategory::MissingCitation,
+            ]
+        );
+        let decisions: Vec<PdfAnnotationDecision> =
+            serde_json::from_value(json!(["accepted", "rejected"])).unwrap();
+        assert_eq!(
+            decisions,
+            vec![
+                PdfAnnotationDecision::Accepted,
+                PdfAnnotationDecision::Rejected
+            ]
+        );
+        assert!(serde_json::from_value::<PdfAnnotationIntent>(json!("expand")).is_err());
+
+        let sent: NewPdfAnnotation = serde_json::from_value(json!({
+            "kind": "replace",
+            "comment": "Shorter.",
+            "page": 3,
+            "origin": "aiReview",
+            "intent": "shorten",
+            "rationale": "Too long.",
+            "category": "clarity",
+            "model": "local-model",
+            "decision": "accepted",
+            "applied": { "path": "main.tex", "before": "a long sentence", "after": "a sentence" },
+            "restore": {
+                "id": "kept-id",
+                "number": 4,
+                "status": "resolved",
+                "placement": "needsPlacing",
+                "createdAt": 12,
+            },
+        }))
+        .unwrap();
+        assert_eq!(sent.intent, Some(PdfAnnotationIntent::Shorten));
+        assert_eq!(sent.category, Some(PdfAnnotationCategory::Clarity));
+        assert_eq!(sent.decision, Some(PdfAnnotationDecision::Accepted));
+        assert_eq!(sent.applied.as_ref().unwrap().after, "a sentence");
+        assert_eq!(
+            sent.restore,
+            Some(PdfAnnotationRestore {
+                id: "kept-id".to_owned(),
+                number: 4,
+                status: PdfAnnotationStatus::Resolved,
+                placement: PdfAnnotationPlacement::NeedsPlacing,
+                created_at: 12,
+            })
+        );
+        let plain: NewPdfAnnotation = serde_json::from_value(json!({
+            "kind": "comment", "comment": "", "page": 1, "origin": "pdf",
+        }))
+        .unwrap();
+        assert_eq!(
+            plain,
+            NewPdfAnnotation {
+                comment: String::new(),
+                quote: PdfAnnotationQuote::default(),
+                page: 1,
+                source: None,
+                boxes: Vec::new(),
+                build: None,
+                ..note("")
+            }
+        );
+
+        assert_eq!(
+            serde_json::to_value(PdfAnnotationList {
+                read_only: true,
+                revision: 3,
+                ..PdfAnnotationList::default()
+            })
+            .unwrap(),
+            json!({ "items": [], "readOnly": true, "setAside": false, "revision": 3 })
+        );
+        assert_eq!(
+            serde_json::to_value(PdfAnnotationsAdded {
+                added: Vec::new(),
+                items: Vec::new(),
+                revision: 4,
+            })
+            .unwrap(),
+            json!({ "added": [], "items": [], "revision": 4 })
+        );
+        assert_eq!(
+            serde_json::to_value(PdfAnnotationItems {
+                items: Vec::new(),
+                revision: 5,
+            })
+            .unwrap(),
+            json!({ "items": [], "revision": 5 })
+        );
+    }
+
+    #[test]
+    fn an_older_file_without_review_fields_still_loads() {
+        let project = Fixture::new("pdf-annotations-older");
+        add_one(project.id, note("one")).unwrap();
+        let written = project.saved();
+        let item = written["items"][0].as_object().unwrap();
+        for key in REVIEW_KEYS {
+            assert!(!item.contains_key(key), "{key} was saved");
+        }
+
+        let older = json!({
+            "version": 1,
+            "nextNumber": 2,
+            "items": [{
+                "id": "from-before",
+                "number": 1,
+                "kind": "comment",
+                "comment": "written by an older build",
+                "page": 1,
+                "source": null,
+                "boxes": [],
+                "build": null,
+                "origin": "pdf",
+                "status": "sent",
+                "createdAt": 5,
+                "updatedAt": 6,
+            }],
+        });
+        std::fs::write(project.state_file(), older.to_string()).unwrap();
+        let listed = list(project.id).unwrap();
+        assert!(!listed.set_aside);
+        let item = &listed.items[0];
+        assert_eq!(item.comment, "written by an older build");
+        assert_eq!(item.placement, PdfAnnotationPlacement::Placed);
+        assert_eq!(review_fields(item), (None, None, None, None, None, None));
+        assert!(item.extra.is_empty());
+    }
+
+    #[test]
+    fn long_review_text_is_refused_on_add_and_on_update() {
+        let project = Fixture::new("pdf-annotations-review-limits");
+        let path = |path: &str| PdfAnnotationApplied {
+            path: path.to_owned(),
+            ..applied("before", "after")
+        };
+        let refused = vec![
+            NewPdfAnnotation {
+                rationale: Some("é".repeat(MAX_COMMENT + 1)),
+                ..reviewed("rationale")
+            },
+            NewPdfAnnotation {
+                model: Some("m".repeat(MAX_MODEL + 1)),
+                ..reviewed("model")
+            },
+            NewPdfAnnotation {
+                applied: Some(applied(&"b".repeat(MAX_APPLIED + 1), "after")),
+                ..reviewed("before")
+            },
+            NewPdfAnnotation {
+                applied: Some(applied("before", &"a".repeat(MAX_APPLIED + 1))),
+                ..reviewed("after")
+            },
+            NewPdfAnnotation {
+                applied: Some(path("")),
+                ..reviewed("empty path")
+            },
+            NewPdfAnnotation {
+                applied: Some(path(&"a/".repeat(MAX_PATH_BYTES))),
+                ..reviewed("long path")
+            },
+            NewPdfAnnotation {
+                applied: Some(path("main\0.tex")),
+                ..reviewed("nul path")
+            },
+        ];
+        for annotation in refused {
+            assert!(add_one(project.id, annotation).is_err());
+        }
+        assert!(!project.state_file().exists());
+
+        let exact = add_one(
+            project.id,
+            NewPdfAnnotation {
+                rationale: Some("é".repeat(MAX_COMMENT)),
+                model: Some("模".repeat(MAX_MODEL)),
+                applied: Some(applied(
+                    &"字".repeat(MAX_APPLIED),
+                    &"字".repeat(MAX_APPLIED),
+                )),
+                ..reviewed("exact")
+            },
+        )
+        .unwrap();
+        assert_eq!(exact.model.as_ref().unwrap().chars().count(), MAX_MODEL);
+
+        let changes = [
+            json!({ "rationale": "é".repeat(MAX_COMMENT + 1) }),
+            json!({ "model": "m".repeat(MAX_MODEL + 1) }),
+            json!({ "applied": { "path": "main.tex", "before": "b".repeat(MAX_APPLIED + 1), "after": "" } }),
+            json!({ "applied": { "path": "main.tex", "before": "", "after": "a".repeat(MAX_APPLIED + 1) } }),
+            json!({ "applied": { "path": "", "before": "", "after": "" } }),
+            json!({ "applied": { "path": "a/".repeat(MAX_PATH_BYTES), "before": "", "after": "" } }),
+            json!({ "applied": { "path": "main\u{0}.tex", "before": "", "after": "" } }),
+        ];
+        for mut change in changes {
+            change["id"] = exact.id.clone().into();
+            assert!(update(project.id, updates(json!([change]))).is_err());
+        }
+        assert_eq!(project.items(), vec![exact]);
+    }
+
+    #[test]
+    fn a_batch_gets_consecutive_numbers_in_one_write() {
+        let project = Fixture::new("pdf-annotations-batch");
+        add_one(project.id, note("one")).unwrap();
+        let reply = add(
+            project.id,
+            vec![note("two"), reviewed("three"), note("four")],
+        )
+        .unwrap();
+        assert_eq!(numbers(&reply.added), vec![2, 3, 4]);
+        assert_eq!(numbers(&reply.items), vec![1, 2, 3, 4]);
+        assert_eq!(reply.added[..], reply.items[1..]);
+        assert_eq!(reply.items, project.items());
+        let saved = project.saved();
+        assert_eq!(saved["nextNumber"], 5);
+        assert_eq!(saved["items"].as_array().unwrap().len(), 4);
+        assert_eq!(saved["items"][2]["intent"], "rewrite");
+
+        let location = project.location();
+        let held = lock_store();
+        let before = revision_now();
+        let changed = commit(&held, &location, |store| {
+            store.add(vec![note("five"), note("six")])
+        })
+        .unwrap();
+        assert_eq!(changed.revision, before + 1);
+        assert_eq!(revision_now(), before + 1);
+        assert_eq!(numbers(&changed.outcome), vec![5, 6]);
+        assert_eq!(numbers(&changed.items), vec![1, 2, 3, 4, 5, 6]);
+    }
+
+    #[test]
+    fn a_batch_with_one_bad_annotation_adds_nothing() {
+        let project = Fixture::new("pdf-annotations-batch-invalid");
+        let mut page_zero = note("bad");
+        page_zero.page = 0;
+        assert!(add(project.id, vec![note("one"), note("two"), page_zero]).is_err());
+        assert!(!project.state_file().exists());
+
+        add_one(project.id, note("kept")).unwrap();
+        let bytes = std::fs::read(project.state_file()).unwrap();
+        let long = NewPdfAnnotation {
+            rationale: Some("r".repeat(MAX_COMMENT + 1)),
+            ..reviewed("long")
+        };
+        assert!(add(project.id, vec![note("one"), long]).is_err());
+        assert_eq!(std::fs::read(project.state_file()).unwrap(), bytes);
+        assert_eq!(numbers(&project.items()), vec![1]);
+    }
+
+    #[test]
+    fn a_batch_over_the_limit_is_refused() {
+        let project = Fixture::new("pdf-annotations-batch-limit");
+        assert!(add(project.id, vec![note("many"); MAX_ADDS + 1]).is_err());
+        assert!(!project.state_file().exists());
+
+        let reply = add(project.id, vec![note("many"); MAX_ADDS]).unwrap();
+        assert_eq!(reply.added.len(), MAX_ADDS);
+        assert_eq!(
+            reply.added.last().unwrap().number,
+            u64::try_from(MAX_ADDS).unwrap()
+        );
+    }
+
+    #[test]
+    fn an_empty_batch_writes_nothing() {
+        let project = Fixture::new("pdf-annotations-batch-empty");
+        let empty = add(project.id, Vec::new()).unwrap();
+        assert!(empty.added.is_empty());
+        assert!(empty.items.is_empty());
+        assert!(!project.state_file().exists());
+
+        let first = add(project.id, vec![note("one")]).unwrap();
+        let bytes = std::fs::read(project.state_file()).unwrap();
+        let again = add(project.id, Vec::new()).unwrap();
+        assert!(again.added.is_empty());
+        assert_eq!(again.items, first.items);
+        assert!(again.revision >= first.revision);
+        assert_eq!(std::fs::read(project.state_file()).unwrap(), bytes);
+    }
+
+    #[test]
+    fn each_saved_write_raises_the_revision_by_one_and_a_refused_one_does_not() {
+        let project = Fixture::new("pdf-annotations-revision-step");
+        let location = project.location();
+        let held = lock_store();
+        let before = revision_now();
+        let first = commit(&held, &location, |store| store.add(vec![note("one")])).unwrap();
+        assert_eq!(first.revision, before + 1);
+
+        let mut page_zero = note("bad");
+        page_zero.page = 0;
+        assert!(commit(&held, &location, |store| store.add(vec![page_zero])).is_err());
+        assert!(commit(&held, &location, |_| Err::<(), _>("refused".to_owned())).is_err());
+        assert_eq!(revision_now(), before + 1);
+
+        let second = commit(&held, &location, |store| store.delete(&[])).unwrap();
+        assert_eq!(second.revision, before + 2);
+        assert_eq!(revision_now(), before + 2);
+
+        let mut stored = project.saved();
+        stored["version"] = 2.into();
+        std::fs::write(project.state_file(), stored.to_string()).unwrap();
+        assert!(commit(&held, &location, |store| store.delete(&[])).is_err());
+        assert_eq!(revision_now(), before + 2);
+    }
+
+    #[test]
+    fn replies_carry_rising_revisions_and_list_reads_the_latest() {
+        let project = Fixture::new("pdf-annotations-revision-replies");
+        let added = add(project.id, vec![note("one")]).unwrap();
+        assert!(list(project.id).unwrap().revision >= added.revision);
+        let updated = update(
+            project.id,
+            updates(json!([{ "id": added.added[0].id, "comment": "two" }])),
+        )
+        .unwrap();
+        let deleted = delete(project.id, &[added.added[0].id.clone()]).unwrap();
+        assert!(added.revision < updated.revision);
+        assert!(updated.revision < deleted.revision);
+        assert!(list(project.id).unwrap().revision >= deleted.revision);
+        assert!(add(project.id, Vec::new()).unwrap().revision >= deleted.revision);
+    }
+
+    #[test]
+    fn the_event_carries_the_revision_of_the_reply() {
+        let project = Fixture::new("pdf-annotations-event-revision");
+        let app = tauri::test::mock_app();
+        let heard = listen(&app);
+
+        let added = announce(
+            app.handle(),
+            project.id,
+            add(project.id, vec![note("one"), note("two")]),
+        )
+        .unwrap();
+        assert_eq!(heard_revision(&heard, project.id), added.revision);
+        assert!(heard_nothing(&heard));
+
+        let updated = announce(
+            app.handle(),
+            project.id,
+            update(
+                project.id,
+                updates(json!([{ "id": added.added[0].id, "status": "sent" }])),
+            ),
+        )
+        .unwrap();
+        assert_eq!(heard_revision(&heard, project.id), updated.revision);
+
+        let deleted = announce(
+            app.handle(),
+            project.id,
+            delete(project.id, &[added.added[1].id.clone()]),
+        )
+        .unwrap();
+        assert_eq!(heard_revision(&heard, project.id), deleted.revision);
+
+        let empty = announce(app.handle(), project.id, add(project.id, Vec::new())).unwrap();
+        assert!(empty.added.is_empty());
+        let mut page_zero = note("bad");
+        page_zero.page = 0;
+        assert!(announce(app.handle(), project.id, add(project.id, vec![page_zero])).is_err());
+        assert!(heard_nothing(&heard));
+    }
+
+    #[test]
+    fn a_restored_annotation_gets_its_id_number_and_place_back() {
+        let project = Fixture::new("pdf-annotations-restore");
+        let added = add(project.id, vec![note("one"), note("two"), note("three")])
+            .unwrap()
+            .added;
+        let gone = update(
+            project.id,
+            updates(
+                json!([{ "id": added[1].id, "status": "resolved", "placement": "needsPlacing" }]),
+            ),
+        )
+        .unwrap()
+        .items[1]
+            .clone();
+        delete(project.id, std::slice::from_ref(&gone.id)).unwrap();
+
+        let before = now_ms();
+        let back = add_one(
+            project.id,
+            NewPdfAnnotation {
+                restore: Some(PdfAnnotationRestore {
+                    id: gone.id.clone(),
+                    number: gone.number,
+                    status: gone.status,
+                    placement: gone.placement,
+                    created_at: gone.created_at,
+                }),
+                ..note("two")
+            },
+        )
+        .unwrap();
+        assert_eq!(back.id, gone.id);
+        assert_eq!(back.number, 2);
+        assert_eq!(back.status, PdfAnnotationStatus::Resolved);
+        assert_eq!(back.placement, PdfAnnotationPlacement::NeedsPlacing);
+        assert_eq!(back.created_at, gone.created_at);
+        assert!(back.updated_at >= before);
+        let items = project.items();
+        assert_eq!(numbers(&items), vec![1, 2, 3]);
+        assert_eq!(items[1], back);
+        assert_eq!(add_one(project.id, note("four")).unwrap().number, 4);
+
+        delete(project.id, &[added[0].id.clone(), back.id.clone()]).unwrap();
+        let ahead = now_ms() + 60_000;
+        let batch = add(
+            project.id,
+            vec![
+                note("five"),
+                NewPdfAnnotation {
+                    restore: Some(PdfAnnotationRestore {
+                        created_at: ahead,
+                        ..restore(&added[0].id, 1)
+                    }),
+                    ..note("one")
+                },
+                restoring(&back.id, 2),
+            ],
+        )
+        .unwrap();
+        assert_eq!(numbers(&batch.added), vec![5, 1, 2]);
+        assert_eq!(batch.added[1].id, added[0].id);
+        assert_eq!(batch.added[1].updated_at, ahead);
+        assert_eq!(batch.added[2].id, back.id);
+        assert_eq!(numbers(&batch.items), vec![1, 2, 3, 4, 5]);
+        assert_eq!(project.saved()["nextNumber"], 6);
+    }
+
+    #[test]
+    fn a_restore_whose_id_or_number_is_taken_is_added_fresh() {
+        let project = Fixture::new("pdf-annotations-restore-taken");
+        let added = add(project.id, vec![note("one"), note("two")])
+            .unwrap()
+            .added;
+        let fresh = add(
+            project.id,
+            vec![
+                restoring(&added[0].id, 9),
+                restoring("free-id", added[1].number),
+                restoring(&added[1].id, added[0].number),
+            ],
+        )
+        .unwrap()
+        .added;
+        assert_eq!(numbers(&fresh), vec![3, 4, 5]);
+        for item in &fresh {
+            assert_fresh(item);
+            assert!(![added[0].id.as_str(), added[1].id.as_str(), "free-id"]
+                .contains(&item.id.as_str()));
+        }
+
+        let twice = add(
+            project.id,
+            vec![restoring("twice", 7), restoring("twice", 8)],
+        )
+        .unwrap()
+        .added;
+        assert_eq!((twice[0].id.as_str(), twice[0].number), ("twice", 7));
+        assert_eq!(twice[0].status, PdfAnnotationStatus::Sent);
+        assert_ne!(twice[1].id, "twice");
+        assert_eq!(twice[1].number, 8);
+        assert_fresh(&twice[1]);
+        assert_eq!(numbers(&project.items()), vec![1, 2, 3, 4, 5, 7, 8]);
+    }
+
+    #[test]
+    fn a_restore_with_a_bad_id_or_number_is_added_fresh() {
+        let project = Fixture::new("pdf-annotations-restore-invalid");
+        let too_long = "i".repeat(MAX_ID_BYTES + 1);
+        let bad = [
+            ("", 3),
+            (too_long.as_str(), 4),
+            ("bell\u{7}", 5),
+            ("line\nbreak", 6),
+            ("zero", 0),
+            ("last", u64::MAX),
+        ];
+        let added = add(
+            project.id,
+            bad.iter()
+                .map(|(id, number)| restoring(id, *number))
+                .collect(),
+        )
+        .unwrap()
+        .added;
+        assert_eq!(numbers(&added), vec![1, 2, 3, 4, 5, 6]);
+        for item in &added {
+            assert_fresh(item);
+            assert!(!bad.iter().any(|(id, _)| *id == item.id));
+        }
+
+        let longest = "i".repeat(MAX_ID_BYTES);
+        let kept = add_one(project.id, restoring(&longest, 40)).unwrap();
+        assert_eq!((kept.id.as_str(), kept.number), (longest.as_str(), 40));
+        let lower = add_one(project.id, restoring("lower", 20)).unwrap();
+        assert_eq!(lower.number, 20);
+        assert_eq!(numbers(&project.items()), vec![1, 2, 3, 4, 5, 6, 20, 40]);
+        assert_eq!(project.saved()["nextNumber"], 41);
+        assert_eq!(add_one(project.id, note("next")).unwrap().number, 41);
     }
 }

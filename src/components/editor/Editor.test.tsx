@@ -67,6 +67,11 @@ vi.mock("./diff/DiffView", () => ({ DiffView: () => <div data-testid="diff-view"
 vi.mock("./SelectionActionMenu", () => ({ SelectionActionMenu: () => null }));
 vi.mock("./ProofreadingNotifications", () => ({ ProofreadingNotifications: () => null }));
 vi.mock("./EditorToolbar", () => ({
+  IconBtn: ({ title, onClick, children }: { title: string; onClick: () => void; children: ReactNode }) => (
+    <button type="button" aria-label={title} onClick={onClick}>
+      {children}
+    </button>
+  ),
   EditorToolbar: ({ wysiwyg, onToggleWysiwyg }: { wysiwyg: boolean; onToggleWysiwyg: () => void }) => (
     <button type="button" data-testid="latex-toolbar" aria-label={en.toolbar.switchToVisual} aria-pressed={wysiwyg} onClick={onToggleWysiwyg} />
   ),
@@ -234,7 +239,7 @@ describe("Editor shell", () => {
     expect(useFilesStore.getState().openTabs).not.toContain("chapters/intro.tex");
   });
 
-  it("closes the other tabs from a tab's right-click menu", () => {
+  it("closes the other tabs from a tab's right-click menu", async () => {
     openFile("chapters/intro.tex", {
       openTabs: ["chapters/intro.tex", "notes.md", "refs.bib"],
       tabOrder: { "chapters/intro.tex": 1, "notes.md": 2, "refs.bib": 4 },
@@ -243,7 +248,7 @@ describe("Editor shell", () => {
     render(<Editor />);
 
     fireEvent.contextMenu(screen.getByText("notes.md"));
-    fireEvent.click(screen.getByRole("menuitem", { name: shell.closeOthers }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: shell.closeOthers }));
 
     expect(screen.getByText("notes.md")).toBeInTheDocument();
     expect(screen.queryByText("refs.bib")).not.toBeInTheDocument();
@@ -283,7 +288,7 @@ describe("Editor shell", () => {
     expect(useFilesStore.getState().openTabs).toEqual(["main.tex"]);
   });
 
-  it("labels both diff sides and closes a diff tab", () => {
+  it("labels both diff sides and closes a diff tab", async () => {
     openFile("main.tex");
     useDiffStore.setState({
       diffs: [
@@ -296,7 +301,7 @@ describe("Editor shell", () => {
 
     expect(screen.getByText(shell.diffWorkingTree)).toBeInTheDocument();
     expect(screen.getByText(shell.diffIndex)).toBeInTheDocument();
-    expect(screen.getByTestId("diff-view")).toBeInTheDocument();
+    expect(await screen.findByTestId("diff-view")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("refs.bib"));
     expect(useDiffStore.getState().activeKey).toBe("staged:refs.bib");
@@ -978,7 +983,7 @@ describe("Editor in Zen mode", () => {
     const scroller = document.createElement("div");
     scroller.className = "cm-scroller";
     container.querySelector("[data-testid='codemirror']")?.parentElement?.append(scroller);
-    const view = { focus: vi.fn() };
+    const view = { focus: vi.fn(), scrollDOM: scroller };
     controller.getEditorView.mockReturnValue(view as never);
     const event = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
     act(() => {

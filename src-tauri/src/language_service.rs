@@ -1463,6 +1463,16 @@ fn resolve_project_workspace(project_id: &str) -> Result<PathBuf, LanguageServic
             "invalid project id",
         )
     })?;
+    if paths::split_tree_project_id(project_id).is_some() {
+        return crate::project_location::locate(project_id)
+            .map(|location| location.root)
+            .map_err(|_| {
+                LanguageServiceError::new(
+                    LanguageServiceErrorCode::InvalidWorkspace,
+                    "project is unknown",
+                )
+            });
+    }
     let kind = crate::project_location::kind_of(project_id).map_err(|_| {
         LanguageServiceError::new(
             LanguageServiceErrorCode::InvalidWorkspace,

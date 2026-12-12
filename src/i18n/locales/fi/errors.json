@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly ei voinut lopettaa tämän agentin pyyntöjen ohjaamista palvelun {{provider}} avaimesi kautta.",
       "codex_openai_only": "Codex voi käyttää vain OpenAI-avainta.",
       "no_saved_key": "Tälle palvelulle ei ole tallennettua avainta.",
-      "key_kind_unsupported": "Tämä agentti ei voi käyttää tämäntyyppistä avainta."
+      "key_kind_unsupported": "Tämä agentti ei voi käyttää tämäntyyppistä avainta.",
+      "disconnected_turn": "Yhteys katkesi agentin työskennellessä.",
+      "disconnected_turn_advice": "Oleafly pysäytti agentin. Sen jo tekemät muutokset säilyvät tiedostoissasi."
     },
     "install": {
       "npm_unreachable": "Oleafly ei saanut yhteyttä npm-rekisteriin osoitteessa {{host}} ({{code}}). Tarkista verkkoyhteys, välityspalvelin tai npm-rekisterin asetus.",
       "npm_timed_out": "Asennus osoitteesta {{host}} kesti liian kauan, joten se pysäytettiin. Tarkista verkkoyhteys, välityspalvelin tai npm-rekisterin asetus."
+    },
+    "steer": {
+      "refused": "Agentti ei ottanut tätä viestiä vastaan ({{outcome}}).",
+      "unanswered": "Agentti ei kertonut, ottiko se tämän viestin vastaan."
+    },
+    "launch": {
+      "tokens_invalid": "Valitse automaattisen tiivistyksen rajaksi nollaa suurempi arvo.",
+      "tokens_above_window": "Valitse automaattisen tiivistyksen rajaksi enintään {{size}} tokenia, eli tämän keskustelun ilmoittama kontekstin koko.",
+      "unsupported": "Tämä agentti ei voi muuttaa sitä, milloin se tiivistää keskustelun."
+    },
+    "models": {
+      "sign_in": "Kirjaudu agenttiin {{agent}}, niin näet sen mallit.",
+      "timed_out": "Agentilla kesti liian kauan luetella mallinsa.",
+      "stopped": "Mallien tarkistus pysähtyi ennen kuin se valmistui. Yritä uudelleen."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Valitse tiedostoja tältä tietokoneelta.",
     "related_missing": "Tämä projekti ei ole enää kirjastossasi, joten muistiinpanoa ei voi linkittää siihen.",
     "related_is_note": "Muistiinpanon voi linkittää vain projektiin, ei toiseen muistiinpanoon."
+  },
+  "chat_tree": {
+    "no_git": "Tämä projekti ei ole Git-repositorion ylin kansio, joten Oleafly ei voi tehdä sille työpuuta. Valitse sen sijaan Oma kopio.",
+    "bare_repository": "Tämän projektin Git-repositoriossa ei ole työkansiota, joten Oleafly ei voi tehdä siitä työpuuta. Valitse sen sijaan Oma kopio.",
+    "no_commits": "Tämän projektin Git-repositoriossa ei ole vielä committeja. Tee tiedostoistasi commit kerran ja yritä uudelleen, tai valitse Oma kopio.",
+    "too_large": "Tämä projekti on liian suuri omaksi työtilakseen. Keskustelun työtilaan mahtuu enintään {{files}} tiedostoa ja {{gigabytes}} Gt.",
+    "missing": "Tämän keskustelun työtila on poistunut. Se on ehkä hylätty."
   }
 }

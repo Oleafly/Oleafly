@@ -12,6 +12,7 @@ vi.mock("@/components/ui/toolbar-overflow", async (original) => ({
 }));
 
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
+import { loadNamespace } from "@/i18n";
 import { PdfToolbarControls, type PdfToolbarControlsProps } from "./PdfToolbarControls";
 
 const copy = enPreview;
@@ -53,11 +54,6 @@ function props(overrides: Partial<PdfToolbarControlsProps> = {}): PdfToolbarCont
     setSearchOpen: noop,
     searchInputRef: createRef(),
     setSearchInput: noop,
-    scale: 1,
-    setScale: noop,
-    setClampedScale: noop,
-    userZoom: (action: () => void) => action(),
-    fitPreview: noop,
     exporting: false,
     exportDisplayedPreview: noop,
     downloadActionLabel: () => "Download",
@@ -167,17 +163,6 @@ describe("PdfToolbarControls collapsed into the overflow menu", () => {
     expect(setLayout).toHaveBeenLastCalledWith("single");
   });
 
-  it("zooms to a preset percentage", async () => {
-    const setClampedScale = vi.fn();
-    render(<PdfToolbarControls {...props({ setClampedScale })} />);
-    const user = userEvent.setup();
-
-    await openMore(user);
-    await user.click(await screen.findByRole("menuitem", { name: "Zoom · 100%" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "50%" }));
-
-    expect(setClampedScale).toHaveBeenCalledWith(0.5);
-  });
 
   it.each([
     [false, copy.actions.downloadPdf],
@@ -209,5 +194,63 @@ describe("PdfToolbarControls search toggle", () => {
 
     expect(open).toBe(false);
     expect(setSearchInput).toHaveBeenCalledWith("");
+  });
+});
+
+describe("PDF review controls", () => {
+  beforeAll(async () => {
+    await loadNamespace("annotations");
+  });
+
+  const annotations = () => ({
+    count: 2,
+    panelOpen: false,
+    togglePanel: vi.fn(),
+    regionMode: true,
+    toggleRegionMode: vi.fn(),
+    marksShown: false,
+    toggleMarks: vi.fn(),
+  });
+
+  it("toggles each annotation tool", async () => {
+    width.value = 10_000;
+    const notes = annotations();
+    render(<PdfToolbarControls {...props({ annotations: notes })} />);
+    const user = userEvent.setup();
+    expect(screen.getByRole("button", { name: "Annotate a region" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Hide annotations" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Annotations (2)" }));
+    await user.click(screen.getByRole("button", { name: "Annotate a region" }));
+    await user.click(screen.getByRole("button", { name: "Hide annotations" }));
+    expect(notes.togglePanel).toHaveBeenCalledOnce();
+    expect(notes.toggleRegionMode).toHaveBeenCalledOnce();
+    expect(notes.toggleMarks).toHaveBeenCalledOnce();
+  });
+
+  it("keeps only the file actions and the window tools while the changes cover the page", () => {
+    width.value = 10_000;
+    render(<PdfToolbarControls {...props({ annotations: annotations(), onCopyPath: () => {}, pageHidden: true })} />);
+    for (const name of ["Download", copy.actions.savePdf, copy.actions.copyPath, copy.actions.openWindow, copy.actions.settings]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    for (const name of [
+      copy.outline.open,
+      copy.search.open,
+      "Annotate a region",
+      "Annotations (2)",
+      "Hide annotations",
+      copy.actions.fullscreen,
+      copy.presentation.present,
+      copy.zoom.in,
+      copy.zoom.out,
+      copy.pages.next,
+      copy.pageLayout.double,
+      copy.actions.invert,
+      copy.actions.readerView,
+      copy.actions.rotate,
+    ]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    expect(screen.queryByRole("textbox", { name: copy.pages.number })).toBeNull();
   });
 });

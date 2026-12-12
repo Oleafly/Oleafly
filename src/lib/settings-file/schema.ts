@@ -4,10 +4,12 @@ import { EDITOR_CURSOR_HEIGHTS } from "@oleafly/editor/cursor-height";
 import { SUPPORTED_LOCALES, type LocalePreference } from "@oleafly/i18n-contract";
 import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
 import { COMMENT_COLORS } from "@/lib/comment-color";
+import { AUTO_LANGUAGE, DICTATION_MODELS, WHISPER_LANGUAGES } from "@/lib/dictation";
 import { canStoreWord, normalizeDictionaryWord } from "@/lib/dictionary";
 import type { EditorColorSettings, EditorThemeId } from "@/lib/editor-themes";
 import { PEER_NAME_MODES } from "@/lib/peer-name-modes";
 import { PERSONA_COLORS } from "@/lib/persona-colors";
+import { favoriteChanges, MODEL_FAVORITE_LIMITS, type ModelFavorite, modelKey } from "@/lib/ai-model-state";
 import { SAVED_INSTRUCTION_LIMITS } from "@/lib/saved-instructions";
 import { type SnippetFileText, validSnippetFileName } from "@/features/snippets/store";
 import { parseUserFile, wholeFileProblem } from "@/features/snippets/user-file";
@@ -59,6 +61,7 @@ import { parseThemeCustomizationImport, type ThemeCustomization } from "@/lib/th
 import { themePresetIds } from "@/lib/theme-presets";
 import type { AppConfig, Persona, SavedInstruction } from "@/lib/tauri";
 import type { CompileMode } from "@/store/compile";
+import { DICTATION_ENTER_ACTIONS, type SharedDictation } from "@/store/dictation";
 import {
   EDITOR_KEY_DEFINITIONS,
   normalizeEditorKey,
@@ -137,6 +140,7 @@ export type ConfigPreferences = Pick<
   "ai_system_prompt" | "ai_pdf_capture" | "ai_personas" | "checkpoints_enabled" | "checkpoint_notifications"
 > & {
   ai_saved_instructions: SavedInstruction[];
+  ai_model_favorites: ModelFavorite[];
   ai_reasoning_summaries: boolean;
   research_keep_awake: boolean;
   research_notifications: boolean;
@@ -153,6 +157,7 @@ export interface SettingsSnapshot {
   words: readonly string[];
   snippetFiles: readonly SnippetFileText[];
   compile: CompilePreferences;
+  dictation: SharedDictation;
   config: ConfigPreferences | null;
 }
 
@@ -165,12 +170,14 @@ export interface SettingsPlan {
   words?: string[];
   snippetFiles?: SnippetFileText[];
   compile: Partial<CompilePreferences>;
+  dictation: Partial<SharedDictation>;
   config: Partial<ConfigPreferences>;
 }
 
 export interface SettingField {
   path: string;
   parse(raw: unknown): Parsed<unknown>;
+  same?(left: unknown, right: unknown): boolean;
   read(snapshot: SettingsSnapshot): unknown;
   write(value: unknown, plan: SettingsPlan): void;
 }
@@ -181,7 +188,14 @@ function field<T>(
   read: (snapshot: SettingsSnapshot) => unknown,
   write: (value: T, plan: SettingsPlan) => void,
 ): SettingField {
-  return { path, parse: (raw) => type.parse(raw), read, write: (value, plan) => write(value as T, plan) };
+  const same = type.same;
+  return {
+    path,
+    parse: (raw) => type.parse(raw),
+    ...(same ? { same: (left: unknown, right: unknown) => same(left as T, right as T) } : {}),
+    read,
+    write: (value, plan) => write(value as T, plan),
+  };
 }
 
 function pref<K extends PreferenceKey>(path: string, key: K, type: ValueType<PreferenceValues[K]>): SettingField {
@@ -207,6 +221,16 @@ function config<K extends keyof ConfigPreferences>(
 ): SettingField {
   return field(path, type, (snapshot) => snapshot.config?.[key], (value, plan) => {
     plan.config[key] = value;
+  });
+}
+
+function dictation<K extends keyof SharedDictation>(key: K, values: readonly SharedDictation[K][]): SettingField {
+  const known: ValueType<SharedDictation[K] | null> = {
+    parse: (raw) => ok(values.find((value) => value === raw) ?? null),
+    same: (left, right) => right === null || left === right,
+  };
+  return field(`ai.dictation.${key}`, known, (snapshot) => snapshot.dictation[key], (value, plan) => {
+    if (value !== null) plan.dictation[key] = value;
   });
 }
 
@@ -465,6 +489,41 @@ const savedInstructions = namedList<SavedInstruction>(
     return ok({ id, name: name.value.trim(), text: body.value.trim() });
   },
 );
+
+const MODEL_FAVORITE_KEYS: ReadonlySet<string> = new Set(["provider", "model"]);
+const favoriteProvider = text(MODEL_FAVORITE_LIMITS.provider, { required: true });
+const favoriteModel = text(MODEL_FAVORITE_LIMITS.model, { required: true });
+
+function parseModelFavorite(item: unknown, at: string, seen: Set<string>): Parsed<ModelFavorite> {
+  if (!isRecord(item)) return fail({ kind: "object" }, at);
+  const unknown = Object.keys(item).find((key) => !MODEL_FAVORITE_KEYS.has(key));
+  if (unknown !== undefined) return fail({ kind: "unknownKey" }, `${at}.${unknown}`);
+  const provider = favoriteProvider.parse(item.provider);
+  if (!provider.ok) return fail(provider.issue, `${at}.provider`);
+  const model = favoriteModel.parse(item.model);
+  if (!model.ok) return fail(model.issue, `${at}.model`);
+  const favorite = { provider: provider.value.trim(), model: model.value.trim() };
+  const key = modelKey(favorite.provider, favorite.model);
+  if (seen.has(key)) return fail({ kind: "duplicate" }, at);
+  seen.add(key);
+  return ok(favorite);
+}
+
+const modelFavorites: ValueType<ModelFavorite[]> = {
+  parse(raw) {
+    const max = MODEL_FAVORITE_LIMITS.count;
+    if (!Array.isArray(raw) || raw.length > max) return fail({ kind: "list", max });
+    const seen = new Set<string>();
+    const favorites: ModelFavorite[] = [];
+    for (const [index, item] of raw.entries()) {
+      const favorite = parseModelFavorite(item, `[${index}]`, seen);
+      if (!favorite.ok) return favorite;
+      favorites.push(favorite.value);
+    }
+    return ok(favorites);
+  },
+  same: (left, right) => favoriteChanges(left, right).length === 0,
+};
 
 const hiddenFiles = textList(200, 256, (pattern) => pattern === pattern.trim());
 const lintRuleList = textList(2_000, 128, isLintRuleName);
@@ -782,6 +841,10 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   config("ai.reasoningSummaries", "ai_reasoning_summaries", bool),
   config("ai.personas", "ai_personas", personas),
   config("ai.savedInstructions", "ai_saved_instructions", savedInstructions),
+  config("ai.modelFavorites", "ai_model_favorites", modelFavorites),
+  dictation("model", DICTATION_MODELS),
+  dictation("language", [AUTO_LANGUAGE, ...WHISPER_LANGUAGES]),
+  dictation("enter", DICTATION_ENTER_ACTIONS),
 
   config("research.keepAwake", "research_keep_awake", bool),
   config("research.notifications", "research_notifications", bool),

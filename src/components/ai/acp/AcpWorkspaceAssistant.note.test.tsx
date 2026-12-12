@@ -47,9 +47,9 @@ import {
   acpCatalog, acpDisconnect, acpEvents, acpPrompt, acpSessions, acpSnapshot,
   onAcpEvent, onAcpResync, type AcpEvent, type AcpPromptInput, type AcpSnapshot,
 } from "@/lib/acp";
-import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { gitIsInitialized } from "@/lib/tauri";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useSettingsStore } from "@/store/settings";
@@ -62,8 +62,6 @@ function render(ui: ReactNode) {
   return renderWithoutProviders(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
-
-
 const SLOT_KEY = "paper#note-n1";
 let snapshots: Record<string, AcpSnapshot>;
 let history: Record<string, AcpEvent[]>;
@@ -73,6 +71,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   skillState.data = [];
   snapshots = { saved: { session: session(), permissions: [] } };
@@ -104,7 +103,7 @@ afterEach(async () => {
 afterAll(restore);
 
 async function readyComposer(ui: ReturnType<typeof render>) {
-  const composer = ui.getByLabelText(enAi.acp.composerAriaLabel);
+  const composer = ui.getByTestId("ai-composer-input");
   await waitFor(() => expect(composer).toBeEnabled());
   return composer as HTMLTextAreaElement;
 }
@@ -121,9 +120,6 @@ const composerId = acpComposerId(SLOT, "fixture", "saved");
 function input(text: string, overrides: Partial<AcpPromptInput> = {}): AcpPromptInput {
   return { text, images: [], files: [], selections: [], skillId: null, ...overrides };
 }
-
-
-
 
 const CONTEXT = { id: "note-context", path: null, text: "You are working for the note.", label: "Masks" };
 

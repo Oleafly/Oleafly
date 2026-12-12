@@ -18,7 +18,8 @@
     "aqua": "水绿色",
     "cyan": "青色",
     "mint": "薄荷绿",
-    "spring": "春绿色"
+    "spring": "春绿色",
+    "custom": "自定义颜色"
   },
   "home": {
     "searchLabel": "搜索项目",
@@ -391,7 +392,7 @@
         "description": "Oleafly 会将此项目上传为新的 Overleaf 项目，然后在你实时编辑时保持两者同步。",
         "name": "在 Overleaf 上的名称",
         "account": "Overleaf 账户",
-        "submit": "上传到 Overleaf",
+        "submit": "上传",
         "working": "上传中",
         "signedOut": "请先在设置中登录 Overleaf。",
         "openSettings": "打开设置",

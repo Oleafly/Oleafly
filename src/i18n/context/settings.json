@@ -709,7 +709,22 @@
       },
       "resetZoom": {
         "label": "Name of the shortcut that sets the app zoom back to 100%."
+      },
+      "assistantModelPicker": {
+        "label": "Name of a keyboard shortcut that opens the assistant's model picker; it has no key until the user sets one"
+      },
+      "assistantEffort": {
+        "label": "Name of a keyboard shortcut that steps the assistant's reasoning effort to its next level, for example from Low to High"
       }
+    },
+    "terminalKeys": {
+      "clear": "Name of the terminal key that clears the screen, Command-K on macOS. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key.",
+      "menu": "Name of Shift-F10, which opens the terminal's menu. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key.",
+      "copy": "Name of the terminal key that copies the selection, Ctrl-Shift-C on Windows and Linux. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key.",
+      "paste": "Name of the terminal key that pastes, Ctrl-Shift-V on Windows and Linux. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key.",
+      "undo": "Name of Ctrl-/ in the terminal, which shells such as bash and zsh read as undo. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key.",
+      "move": "Name of the terminal keys that move the cursor: Alt or Option with an arrow key, and Command-Left or Command-Right on macOS. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key.",
+      "delete": "Name of the terminal keys that delete text: Command-Backspace on macOS, Ctrl-Delete, and Ctrl-Backspace on Linux. Shown in \"Already assigned to {{action}}.\" when a terminal shortcut is recorded on that key."
     }
   },
   "systemIntegration": {

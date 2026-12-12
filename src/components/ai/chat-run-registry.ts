@@ -1,12 +1,40 @@
 import type { ToolApprovalRequest } from "@/lib/ai-tools";
 import type { ApprovalMode } from "@oleafly/ai-tools";
+import type { ToolEntry } from "@/store/chats";
 
 export const WORKSPACE_ASSISTANT_SCOPE = "workspace";
+const TAB_SCOPE_PREFIX = `${WORKSPACE_ASSISTANT_SCOPE}:`;
+
+export function tabAssistantScope(tabId: string): string {
+  return `${TAB_SCOPE_PREFIX}${tabId}`;
+}
+
+export function tabIdOfScope(scope: string): string | null {
+  return scope.startsWith(TAB_SCOPE_PREFIX) ? scope.slice(TAB_SCOPE_PREFIX.length) : null;
+}
+
+export function isWorkspaceScope(scope: string): boolean {
+  return scope === WORKSPACE_ASSISTANT_SCOPE || tabIdOfScope(scope) !== null;
+}
+
+let focusedScope = WORKSPACE_ASSISTANT_SCOPE;
+
+export function focusAssistantScope(scope: string): () => void {
+  focusedScope = scope;
+  return () => {
+    if (focusedScope === scope) focusedScope = WORKSPACE_ASSISTANT_SCOPE;
+  };
+}
+
+export function focusedAssistantScope(): string {
+  return focusedScope;
+}
 
 export interface RegisteredApproval {
   req: ToolApprovalRequest;
-  resolve: (ok: boolean) => void;
+  resolve: (ok: boolean, answer?: NonNullable<ToolEntry["approvalOutcome"]>) => void;
   mode: ApprovalMode;
+  callId?: string;
 }
 
 export interface ActiveChatRun {
@@ -15,7 +43,6 @@ export interface ActiveChatRun {
   projectId: string | null;
   chatId: string | null;
   pendingApproval: RegisteredApproval | null;
-  lastPartAt: number;
 }
 
 const active = new Map<string, ActiveChatRun>();
@@ -36,7 +63,6 @@ export function beginChatRun(
     projectId,
     chatId: null,
     pendingApproval: null,
-    lastPartAt: Date.now(),
   };
   active.set(scope, run);
   emit();
@@ -45,7 +71,7 @@ export function beginChatRun(
 
 export function updateChatRun(
   run: ActiveChatRun,
-  patch: Partial<Pick<ActiveChatRun, "chatId" | "pendingApproval" | "lastPartAt">>,
+  patch: Partial<Pick<ActiveChatRun, "chatId" | "pendingApproval">>,
 ): void {
   if (active.get(run.scope) !== run) return;
   Object.assign(run, patch);

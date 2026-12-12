@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
@@ -32,6 +32,7 @@ vi.mock("@/components/editor/wysiwyg/controller", () => ({
 }));
 
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import deErrors from "@/i18n/locales/de/errors.json" with { type: "json" };
 import { runAgentHarness } from "@/components/ai/agent-turn";
 import type { AgentEvent } from "@/lib/agent-backend";
@@ -47,9 +48,10 @@ const refused = `@oleafly/error:${JSON.stringify({
 })}`;
 const german = deErrors.project.folder_read_only.replace("{{name}}", "figures/notes.tex");
 
+beforeAll(() => loadLocaleResources("de"), 30_000);
+
 function handlers() {
   return {
-    onActivity: vi.fn(),
     onThinking: vi.fn(),
     onText: vi.fn(),
     onReasoningStart: vi.fn(),

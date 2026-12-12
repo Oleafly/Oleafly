@@ -64,7 +64,6 @@
       "sectionLabel": "Agenti CLI",
       "signInCommandLabel": "Přihlašovací příkaz",
       "versionLabel": "Verze",
-      "updateBridge": "Aktualizovat most",
       "program": {
         "label": "Program",
         "bridgeLabel": "Program {{cli}}",
@@ -192,6 +191,54 @@
           "command": "Použijte hermes, nebo celou cestu k němu začínající /.",
           "profile": "Používejte malá písmena, číslice, pomlčky a podtržítka."
         }
+      },
+      "picker": {
+        "title": "Ve výběru modelu",
+        "description": "Skrytí agenti si ponechají své konverzace i nastavení. Jen zmizí z výběru modelu.",
+        "installed_one": "Nainstalováno: {{count}}",
+        "installed_few": "Nainstalováno: {{count}}",
+        "installed_many": "Nainstalováno: {{count}}",
+        "installed_other": "Nainstalováno: {{count}}",
+        "show": "Zobrazovat ve výběru modelu",
+        "reorder": "Přesunout agenta {{agent}}"
+      },
+      "performance": {
+        "title": "Výkon",
+        "lowerPriority": {
+          "label": "Zachovat svižnou odezvu Oleafly",
+          "description": "Programy agentů a příkazy, které spouštějí, dostanou o něco nižší prioritu CPU, takže psaní a kompilace zůstanou plynulé, i když agent pracuje. Platí pro agenty spuštěné po změně."
+        }
+      },
+      "updates": {
+        "title": "Aktualizace",
+        "automatic": {
+          "label": "Automaticky kontrolovat aktualizace agentů",
+          "description": "Hledá novější verze Claude Code, Codex a dalších nástrojů příkazové řádky, když otevřete tuto stránku, a pak každou hodinu, dokud zůstane otevřená."
+        },
+        "status": {
+          "available_one": "K dispozici je {{count}} aktualizace",
+          "available_few": "K dispozici jsou {{count}} aktualizace",
+          "available_many": "K dispozici je {{count}} aktualizace",
+          "available_other": "K dispozici je {{count}} aktualizací",
+          "upToDate": "Všichni agenti jsou aktuální",
+          "notChecked": "Zatím nezkontrolováno",
+          "checking": "Hledají se aktualizace"
+        },
+        "checkNow": "Zkontrolovat nyní",
+        "checkedJustNow": "Zkontrolováno právě teď",
+        "checked": "Zkontrolováno {{time}}",
+        "outdated": "{{agent}} {{installed}}, nejnovější {{latest}}",
+        "bridgeOutdated": "Most {{agent}} {{installed}}, nejnovější {{latest}}",
+        "update": "Aktualizovat",
+        "updating": "Aktualizuje se",
+        "copyCommand": "Kopírovat příkaz",
+        "waiting": "Čeká se na dokončení aktualizace jiného agenta.",
+        "updated": "Agent {{agent}} byl aktualizován na verzi {{version}}.",
+        "unchanged": "Aktualizace skončila, ale {{agent}} stále hlásí verzi {{version}}."
+      },
+      "mcpServers": {
+        "label": "Načítat moje servery MCP pro Claude Code",
+        "description": "Zapnuto: Claude Code spustí i servery MCP a konektory, které jste pro něj nastavili, a nová konverzace čeká, až se připojí, často několik sekund. Vypnuto: konverzace začínají dříve a používají jen nástroje Oleafly. Platí pro nové a restartované konverzace."
       }
     },
     "approvals": {
@@ -364,7 +411,21 @@
       "title": "Modely",
       "unreachable": "Poskytovatele se nepodařilo kontaktovat.",
       "unreadableList": "Poskytovatel vrátil modely, které Oleafly nedokázal přečíst.",
-      "updated": "Aktualizováno {{time}}"
+      "updated": "Aktualizováno {{time}}",
+      "favorites": {
+        "title": "Oblíbené, které v tomto počítači nelze použít",
+        "description": "Jejich poskytovatel nebo agent tu není nastavený, proto je výběr modelu skrývá. Pokud synchronizujete nastavení, odebráním se model odebere i z vašich ostatních počítačů.",
+        "removeAriaLabel": "Odebrat {{model}} z oblíbených",
+        "addAriaLabel": "Přidat {{model}} mezi oblíbené",
+        "removeOrphanAriaLabel": "Odebrat model {{model}} ({{provider}}) z oblíbených"
+      },
+      "enabledAndFavoriteCount_one": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbený",
+      "enabledAndFavoriteCount_few": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbené",
+      "enabledAndFavoriteCount_many": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbeného",
+      "enabledAndFavoriteCount_other": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbených",
+      "filterLabel": "Filtrovat modely",
+      "noMatch": "Tomuto filtru neodpovídají žádné modely.",
+      "showInPickers": "Zobrazovat {{model}} ve výběru modelů"
     },
     "personas": {
       "addStarter": "Přidat personu",
@@ -506,7 +567,8 @@
         "mcp": "MCP",
         "personas": "Persony",
         "providers": "Poskytovatelé a klíče",
-        "skills": "Dovednosti"
+        "skills": "Dovednosti",
+        "dictation": "Diktování"
       }
     },
     "skills": {
@@ -679,6 +741,39 @@
         "saved": "Klíče Mathpix byly uloženy.",
         "removed": "Klíče Mathpix byly odebrány.",
         "privacy": "Oleafly žádá Mathpix, aby vaše obrázky neuchovával, a po přečtení výsledku každé PDF z Mathpix smaže."
+      }
+    },
+    "dictation": {
+      "description": "Mluvte do pole pro zprávu asistentovi. Řeč se přepisuje v tomto počítači a nikdy ho neopouští. Diktování funguje nejlépe pro běžný text. Diktované rovnice a příkazy LaTeX se přepisují špatně.",
+      "unsupported": "Diktování vyžaduje macOS 13.3 nebo novější.",
+      "unsupportedProcessor": "Diktování vyžaduje procesor s AVX2, který procesor tohoto počítače nemá.",
+      "model": {
+        "label": "Model pro diktování",
+        "description": "Stáhne se jednou z Hugging Face a zůstane v tomto počítači. Větší modely jsou přesnější, ale pomalejší.",
+        "fast": "Rychlý (base, {{size}})",
+        "accurate": "Přesný (small, {{size}})",
+        "best": "Nejlepší (large-v3-turbo, {{size}})",
+        "ready": "Staženo",
+        "downloading": "Stahuje se {{progress}}",
+        "download": "Stáhnout",
+        "downloadFailed": "Stažení se nezdařilo: {{message}}"
+      },
+      "language": {
+        "label": "Jazyk",
+        "description": "Whisper rozpozná jazyk sám. Když jazyk zvolíte, přepis bude přesnější.",
+        "auto": "Rozpoznat automaticky",
+        "search": "Hledat jazyky"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Mikrofon, ze kterého se diktování nahrává.",
+        "default": "Výchozí systémový"
+      },
+      "enter": {
+        "label": "Enter při diktování",
+        "description": "Co dělá Enter, když diktujete. Escape diktování zruší.",
+        "insert": "Zastavit a vložit",
+        "send": "Zastavit, vložit a odeslat"
       }
     }
   },
@@ -2703,6 +2798,30 @@
       "notesForward": {
         "description": "Po návratu zpět znovu přejít vpřed.",
         "label": "Poznámky: vpřed"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Otevřít další terminál vedle toho, do kterého píšete.",
+        "label": "Rozdělit terminál vedle sebe"
+      },
+      "splitTerminalStacked": {
+        "description": "Otevřít další terminál pod tím, do kterého píšete.",
+        "label": "Rozdělit terminál pod sebe"
+      },
+      "toggleDiffPanel": {
+        "label": "Přepnout porovnání",
+        "description": "Zobrazit změny z aktuálního chatu na kartě Porovnání, nebo kartu zavřít, když je zobrazená."
+      },
+      "assistantModelPicker": {
+        "label": "Otevřít výběr modelu",
+        "description": "Otevřít výběr modelu, když je aktivní pole pro zprávu asistentovi."
+      },
+      "assistantEffort": {
+        "label": "Změnit úsilí uvažování",
+        "description": "Přejít na další úroveň úsilí uvažování, když je aktivní pole pro zprávu asistentovi."
+      },
+      "startDictation": {
+        "label": "Spustit diktování",
+        "description": "Spustit diktování do pole pro zprávu asistentovi. Dokud žádnou klávesu nezvolíte, není nastavena."
       }
     },
     "application": {
@@ -2713,7 +2832,8 @@
       "recording": "Nahrává se",
       "resetAriaLabel": "Obnovit {{action}}",
       "recorded": "{{action}}: nová zkratka {{shortcut}}",
-      "resetDone": "{{action}}: obnovena výchozí zkratka {{shortcut}}"
+      "resetDone": "{{action}}: obnovena výchozí zkratka {{shortcut}}",
+      "unbound": "Nenastaveno"
     },
     "builtIn": {
       "labels": {
@@ -2879,6 +2999,15 @@
         "descriptionMac": "Oleafly se po přihlášení otevře na pozadí. Po zavření okna zůstane v řádku nabídek, takže zkratka funguje vždy. Ukončíte ho ikonou v řádku nabídek.",
         "description": "Oleafly se po přihlášení otevře na pozadí. Po zavření okna zůstane v oznamovací oblasti, takže zkratka funguje vždy. Ukončíte ho ikonou v oznamovací oblasti."
       }
+    },
+    "terminalKeys": {
+      "clear": "Vymazat terminál",
+      "menu": "Otevřít nabídku terminálu",
+      "copy": "Kopírovat z terminálu",
+      "paste": "Vložit do terminálu",
+      "undo": "Zpět v terminálu",
+      "move": "Přesunout kurzor v terminálu",
+      "delete": "Smazat text v terminálu"
     }
   },
   "systemIntegration": {
@@ -3010,6 +3139,7 @@
     "levels": {
       "label": "Úroveň",
       "all": "Vše",
+      "info": "Informace",
       "warning": "Varování",
       "error": "Chyby"
     },
@@ -3021,12 +3151,25 @@
     "actions": {
       "export": "Exportovat",
       "openFolder": "Otevřít složku protokolů",
-      "clear": "Vymazat"
+      "clear": {
+        "all": "Vymazat všechny protokoly",
+        "info": "Vymazat informace",
+        "warning": "Vymazat varování",
+        "error": "Vymazat chyby"
+      }
     },
     "groups": {
       "today": "Dnes",
       "yesterday": "Včera"
     },
+    "count_one": "{{count}} záznam",
+    "count_few": "{{count}} záznamy",
+    "count_many": "{{count}} záznamu",
+    "count_other": "{{count}} záznamů",
+    "filteredCount_one": "{{shown}} z {{count}} záznamu",
+    "filteredCount_few": "{{shown}} z {{count}} záznamů",
+    "filteredCount_many": "{{shown}} z {{count}} záznamu",
+    "filteredCount_other": "{{shown}} z {{count}} záznamů",
     "newestFirst": "Nejnovější první",
     "privateDetails": "Soukromé, při exportu se vynechá",
     "copyEntry": "Kopírovat záznam",
@@ -3046,12 +3189,20 @@
       "showAll": "Zobrazit všechny úrovně"
     },
     "clear": {
-      "title": "Vymazat všechny protokoly?",
-      "confirm": "Vymazat protokoly",
+      "title": {
+        "all": "Vymazat všechny protokoly?",
+        "info": "Vymazat informace?",
+        "warning": "Vymazat varování?",
+        "error": "Vymazat chyby?"
+      },
+      "description_one": "Tím se v tomto počítači smaže {{count}} záznam a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_few": "Tím se v tomto počítači smažou {{count}} záznamy a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_many": "Tím se v tomto počítači smaže {{count}} záznamu a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "description_one": "Tím se v tomto počítači smaže {{count}} záznam a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "description_other": "Tím se v tomto počítači smaže všech {{count}} záznamů a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili."
+      "description_other": "Tím se v tomto počítači smaže všech {{count}} záznamů a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
+      "levelDescription_one": "Tím se smaže {{count}} záznam na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_few": "Tím se smažou {{count}} záznamy na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_many": "Tím se smaže {{count}} záznamu na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_other": "Tím se smaže všech {{count}} záznamů na této úrovni. Vše ostatní zůstane."
     },
     "toast": {
       "exported": "Protokoly byly uloženy do souboru {{name}}.",
@@ -3061,15 +3212,7 @@
     },
     "dialog": {
       "filterName": "Archiv ZIP"
-    },
-    "count_few": "{{count}} záznamy",
-    "count_many": "{{count}} záznamu",
-    "count_one": "{{count}} záznam",
-    "count_other": "{{count}} záznamů",
-    "filteredCount_few": "{{shown}} z {{count}} záznamů",
-    "filteredCount_many": "{{shown}} z {{count}} záznamu",
-    "filteredCount_one": "{{shown}} z {{count}} záznamu",
-    "filteredCount_other": "{{shown}} z {{count}} záznamů"
+    }
   },
   "snippets": {
     "switches": {
@@ -3097,7 +3240,7 @@
       "mine": "Vaše",
       "packs": "Balíčky",
       "builtIn": "Vestavěné",
-      "add": "Přidat balíčky nebo importovat…",
+      "add": "Přidat balíčky nebo importovat",
       "useCollection": "Používat kolekci {{name}}",
       "search": "Hledat podle názvu, spouštěče nebo textu",
       "language": "Jazyk",

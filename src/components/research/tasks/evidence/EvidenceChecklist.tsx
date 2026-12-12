@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CheckCircle2, type LucideIcon, MinusCircle } from "lucide-react";
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { AlertTriangle, CheckCircle2, type LucideIcon, MinusCircle, RefreshCw } from "lucide-react";
+import { WORK_LINE } from "@/components/ai/work/work-line";
+import { WORK_TRAILING, WorkIcon } from "@/components/ai/work/work-row";
 import { Button } from "@/components/ui/button";
+import { SECTION_HEADING_CLASS } from "@/components/ui/section-heading";
+import { TONES } from "@/components/ui/tones";
 import { EmptyState, LoadingState } from "@/components/ui/empty";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
 import { withOccurrenceKeys } from "@/lib/occurrence-keys";
 import type { EvidenceCheckId, EvidenceItem, EvidenceReport, EvidenceStatus } from "@/lib/research-tasks";
+import { cn } from "@/lib/utils";
 
 function checkLabel(id: EvidenceCheckId): string {
   switch (id) {
@@ -74,27 +78,11 @@ export function evidenceItemText(item: EvidenceItem): string {
   }
 }
 
-const STATUS_VARIANT: Record<EvidenceStatus, BadgeVariant> = {
-  pass: "success",
-  warn: "warning",
-  skipped: "muted",
+const STATUS_LOOK: Record<EvidenceStatus, { icon: LucideIcon; tone: string; text: string }> = {
+  pass: { icon: CheckCircle2, tone: cn(TONES.emerald.icon, "opacity-100"), text: TONES.emerald.text },
+  warn: { icon: AlertTriangle, tone: cn(TONES.amber.icon, "opacity-100"), text: TONES.amber.text },
+  skipped: { icon: MinusCircle, tone: "", text: "" },
 };
-
-const STATUS_ICON: Record<EvidenceStatus, LucideIcon> = {
-  pass: CheckCircle2,
-  warn: AlertTriangle,
-  skipped: MinusCircle,
-};
-
-function StatusBadge({ status }: Readonly<{ status: EvidenceStatus }>) {
-  const Icon = STATUS_ICON[status];
-  return (
-    <Badge variant={STATUS_VARIANT[status]} className="shrink-0 gap-1">
-      <Icon aria-hidden className="size-3" />
-      {statusLabel(status)}
-    </Badge>
-  );
-}
 
 interface EvidenceChecklistProps {
   report: EvidenceReport | null;
@@ -121,64 +109,71 @@ export function EvidenceChecklist({ report, checking, onRefresh }: Readonly<Evid
     }
   };
   return (
-    <section aria-labelledby="research-evidence" className="space-y-2" data-testid="research-evidence">
+    <section aria-labelledby="research-evidence" className="space-y-1" data-testid="research-evidence">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h5 id="research-evidence" className="text-sm font-medium">
+        <div className="min-w-0">
+          <h5 id="research-evidence" className={SECTION_HEADING_CLASS}>
             {t(($) => $.researchTools.evidence.title)}
           </h5>
           <p className="text-xs text-muted-foreground">{t(($) => $.researchTools.evidence.hint)}</p>
         </div>
-        <Button size="xs" variant="outline" disabled={refreshing} onClick={() => void refresh()}>
+        <Button
+          size="xs"
+          variant="ghost"
+          className="text-muted-foreground hover:text-foreground"
+          disabled={refreshing}
+          onClick={() => void refresh()}
+        >
+          <RefreshCw aria-hidden />
           {refreshing ? t(($) => $.researchTools.evidence.running) : t(($) => $.researchTools.evidence.refresh)}
         </Button>
       </div>
       {failure ? (
-        <p role="alert" className="select-text text-xs text-destructive">
+        <p role="alert" className="select-text px-0.5 text-xs text-destructive">
           {failure}
         </p>
       ) : null}
       {report ? (
-        <ul className="divide-y rounded-md border">
-          {report.checks.map((check) => (
-            <li key={check.id} className="px-3 py-2">
-              <div className="flex items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1">{checkLabel(check.id)}</span>
-                <StatusBadge status={check.status} />
-              </div>
-              {check.items.length > 0 ? (
-                <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-                  {withOccurrenceKeys(check.items.slice(0, SHOWN_ITEMS), (item) => item.code).map(({ item, key }) => (
-                    <li key={key} className="select-text break-words">
-                      {evidenceItemText(item)}
-                      {item.file ? (
-                        <span className="ml-1 font-mono">
-                          {item.file}
-                          {item.line ? `:${item.line}` : ""}
-                        </span>
-                      ) : null}
-                    </li>
-                  ))}
-                  {check.items.length > SHOWN_ITEMS ? (
-                    <li data-testid="research-evidence-more">
-                      {t(($) => $.researchTools.evidence.more, { count: check.items.length - SHOWN_ITEMS })}
-                    </li>
-                  ) : null}
-                </ul>
-              ) : null}
-            </li>
-          ))}
+        <ul data-testid="research-evidence-checks" className="flex flex-col">
+          {report.checks.map((check) => {
+            const look = STATUS_LOOK[check.status];
+            return (
+              <li key={check.id} data-evidence-status={check.status} className="min-w-0">
+                <div className={WORK_LINE}>
+                  <WorkIcon icon={look.icon} className={look.tone} />
+                  <span className="min-w-0 flex-1 truncate">{checkLabel(check.id)}</span>
+                  <span className={cn(WORK_TRAILING, look.text)}>{statusLabel(check.status)}</span>
+                </div>
+                {check.items.length > 0 ? (
+                  <ul className="ml-7 space-y-0.5 pb-1 text-xs text-muted-foreground">
+                    {withOccurrenceKeys(check.items.slice(0, SHOWN_ITEMS), (item) => item.code).map(({ item, key }) => (
+                      <li key={key} className="select-text break-words">
+                        {evidenceItemText(item)}
+                        {item.file ? (
+                          <span className="ml-1 font-mono">
+                            {item.file}
+                            {item.line ? `:${item.line}` : ""}
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                    {check.items.length > SHOWN_ITEMS ? (
+                      <li data-testid="research-evidence-more">
+                        {t(($) => $.researchTools.evidence.more, { count: check.items.length - SHOWN_ITEMS })}
+                      </li>
+                    ) : null}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
       {busy ? (
         <LoadingState size="compact" label={t(($) => $.researchTools.evidence.running)} />
       ) : null}
       {!report && !busy && !failure ? (
-        <EmptyState
-          size="compact"
-          className="rounded-md border border-dashed p-3"
-          description={t(($) => $.researchTools.evidence.empty)}
-        />
+        <EmptyState size="compact" className="py-3" description={t(($) => $.researchTools.evidence.empty)} />
       ) : null}
     </section>
   );

@@ -1,3 +1,4 @@
+pub mod deadline;
 pub mod orchestrator;
 pub mod parallel;
 pub mod registry;

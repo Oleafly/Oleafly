@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Běhové prostředí asistenta",
     "builtIn": "Agent Oleafly",
     "cli": "Agent CLI"
   },
   "shell": {
     "float": "Odepnout asistenta",
-    "floatAriaLabel": "Nechat asistenta plavat nad aplikací",
     "overlayTitle": "Asistent AI",
     "dockAriaLabel": "Ukotvit chat zpět do postranního panelu",
     "floatingNotice": "Asistent teď plave nad aplikací.",
@@ -39,44 +37,12 @@
     },
     "selectorAriaLabel": "Režim schvalování. {{mode}}",
     "editProjectRules": "Upravit pravidla projektu",
-    "confirm": {
-      "command": "Potvrdit příkaz",
-      "externalTool": "Potvrdit akci externího nástroje",
-      "internet": "Potvrdit přístup na internet",
-      "edit": "Potvrdit úpravu od AI",
-      "researchTask": "Potvrdit výzkumnou úlohu",
-      "note": "Potvrdit novou poznámku"
-    },
-    "headline": {
-      "command": "Asistent chce spustit tento příkaz",
-      "externalTool": "Asistent chce použít externí nástroj",
-      "internet": "Asistent chce přístup na internet",
-      "edit": "Asistent chce změnit vaše soubory",
-      "researchTask": "Asistent chce vytvořit výzkumnou úlohu",
-      "note": "Asistent chce vytvořit poznámku"
-    },
     "mcpNote": "Tím se níže uvedené argumenty odešlou nastavenému serveru MCP.",
-    "line": "řádek {{line}}",
     "sessionAutoApprove": "Pro zápisy je zapnuté automatické schvalování v této relaci (mazání stále vyžaduje kliknutí).",
-    "commandLabel": "Příkaz",
     "workingDirectory": "Pracovní adresář",
     "mcpServer": "Server MCP",
     "toolLabel": "Nástroj",
-    "arguments": "Argumenty",
     "figureAlt": "Náhled obrázku",
-    "firstChange": "první změna · ř. {{line}}",
-    "reject": "Zamítnout",
-    "alwaysInProject": "Vždy v tomto projektu",
-    "alwaysInProjectAriaLabel": "Vždy povolit v tomto projektu",
-    "alwaysAllow": "Vždy povolit",
-    "approve": "Schválit",
-    "external": {
-      "title": "Požadavek externího agenta (MCP)",
-      "moreWaiting_one": "{{count}} další čeká",
-      "moreWaiting_few": "{{count}} další čekají",
-      "moreWaiting_many": "{{count}} dalšího čeká",
-      "moreWaiting_other": "{{count}} dalších čeká"
-    },
     "researchTask": {
       "note": "Úloha pracuje sama v kopii projektu. Její změny poté posoudíte.",
       "title": "Název",
@@ -131,17 +97,11 @@
     "sentAsText": "{{name}} se odeslal jako text, protože tento model jej neumí přečíst jako soubor.",
     "skipped": "{{name}} se neodeslal.",
     "dropUnreadable": "{{names}} se nepodařilo přečíst.",
-    "notReplayed": "Soubory ze starší verze nelze odeslat znovu: {{names}}."
+    "notReplayed": "Soubory ze starší verze nelze odeslat znovu: {{names}}.",
+    "preview": "Zobrazit náhled {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "PLÁN",
-      "step": "KROK {{current}}/{{total}}",
-      "review": "REVIZE"
-    },
     "plan": {
-      "detailsAriaLabel": "Podrobnosti plánu",
-      "headingPlan": "Plán",
       "headingChanges": "Změny",
       "approve": "Schválit plán",
       "revise": "Přepracovat",
@@ -162,7 +122,6 @@
       "committed": "Commitnuto {{commit}}"
     },
     "runSummary": {
-      "plan": "Plán",
       "stepsDone": "{{done}}/{{total}} hotovo",
       "filesChanged_one": "{{count}} změněný soubor",
       "filesChanged_few": "{{count}} změněné soubory",
@@ -170,25 +129,7 @@
       "filesChanged_other": "{{count}} změněných souborů"
     },
     "copyMessage": "Kopírovat zprávu",
-    "exploration": {
-      "explored": "Prozkoumáno",
-      "exploredItems": "Prozkoumáno: {{items}}",
-      "files_one": "jeden soubor",
-      "files_few": "{{count}} soubory",
-      "files_many": "{{count}} souboru",
-      "files_other": "{{count}} souborů",
-      "searches_one": "jedno hledání",
-      "searches_few": "{{count}} hledání",
-      "searches_many": "{{count}} hledání",
-      "searches_other": "{{count}} hledání",
-      "lists_one": "jeden výpis",
-      "lists_few": "{{count}} výpisy",
-      "lists_many": "{{count}} výpisu",
-      "lists_other": "{{count}} výpisů"
-    },
     "reasoning": {
-      "thinking": "Přemýšlí…",
-      "thoughtFor": "Přemýšlel {{seconds}} s",
       "label": "Uvažování"
     },
     "subagent": {
@@ -200,13 +141,6 @@
       "errorBody": "Agent nedokázal tuto úlohu dokončit.",
       "stoppedBody": "Úloha byla zastavena dřív, než odpověděla.",
       "openTask": "Otevřít úlohu"
-    },
-    "workedSteps": {
-      "duration": "Pracoval {{seconds}} s",
-      "steps_one": "Zpracován {{count}} krok",
-      "steps_few": "Zpracovány {{count}} kroky",
-      "steps_many": "Zpracováno {{count}} kroku",
-      "steps_other": "Zpracováno {{count}} kroků"
     },
     "steered": "Nasměrováno",
     "toolOutputError": "Chyba: {{message}}",
@@ -225,41 +159,117 @@
         "inSettings": "v Nastavení, Asistent AI",
         "modelMenu": "v nabídce modelů výše"
       }
+    },
+    "timeline": {
+      "openDiff": "Otevřít porovnání",
+      "workingFor": "Pracuje už {{duration}}",
+      "working": "Pracuje",
+      "workedFor": "Práce trvala {{duration}}",
+      "worked": "Průběh práce",
+      "stoppedAfter": "Zastavili jste po {{duration}}",
+      "stoppedResponse": "Tuto odpověď jste zastavili",
+      "continuedFor": "Pokračování trvalo {{duration}}",
+      "continued": "Pokračování",
+      "thinking": "Uvažuje",
+      "thoughtFor": "Uvažování trvalo {{duration}}",
+      "toolFailed": "{{label}}, volání nástroje selhalo",
+      "stoppedBadge": "Zastaveno",
+      "finished": "{{agent}} dokončil práci",
+      "stopped": "{{agent}} byl zastaven"
+    },
+    "queue": {
+      "label_one": "{{count}} zpráva ve frontě",
+      "label_few": "{{count}} zprávy ve frontě",
+      "label_many": "{{count}} zprávy ve frontě",
+      "label_other": "{{count}} zpráv ve frontě",
+      "item": "Zpráva {{position}} z {{count}} ve frontě, zatím neodeslaná",
+      "showAll_one": "Zobrazit {{count}} zprávu ve frontě",
+      "showAll_few": "Zobrazit všechny {{count}} zprávy ve frontě",
+      "showAll_many": "Zobrazit {{count}} zprávy ve frontě",
+      "showAll_other": "Zobrazit všech {{count}} zpráv ve frontě",
+      "showFewer": "Zobrazit méně",
+      "sendNow": "Odeslat hned",
+      "status": {
+        "queued": "Ve frontě na další tah",
+        "waiting": "Čeká na vhodný okamžik v běhu",
+        "sending": "Odesláno jako další tah",
+        "steered": "Nasměrováno do probíhajícího tahu"
+      },
+      "attachments_one": "{{count}} příloha",
+      "attachments_few": "{{count}} přílohy",
+      "attachments_many": "{{count}} přílohy",
+      "attachments_other": "{{count}} příloh"
+    },
+    "codeBlock": {
+      "runInTerminal": "Spustit v terminálu"
     }
   },
   "composer": {
-    "addContext": "Přidat kontext",
     "mentionMenuAgentsAndFiles": "Agenti a soubory projektu",
     "mentionMenuFiles": "Soubory projektu",
     "mentionHeadingAgents": "Delegovat agentovi",
     "mentionHeadingFiles": "Soubory projektu",
     "slashMenuAriaLabel": "Příkazy s lomítkem",
     "placeholderEngineUnavailable": "Dokumentový engine není k dispozici. Úpravy AI jsou vypnuté",
-    "placeholderDefault": "Požádejte AI o pomoc s dokumentem…",
+    "placeholderDefault": "Zeptejte se na cokoli. Napište @ pro soubory a složky, $ pro dovednosti nebo / pro příkazy",
     "planRevisionPlaceholder": "Popište, co se má v plánu změnit",
     "prompts": "Prompty",
-    "promptShortcutsAriaLabel": "Zkratky k promptům",
     "persona": "Persona",
     "personaActiveTooltip": "{{name}} je aktivní a nahrazuje vaše výchozí instrukce.",
-    "personaChoose": "Vybrat personu",
-    "personaActiveAriaLabel": "Persona. {{name}} je aktivní a nahrazuje výchozí instrukce.",
-    "personaCreate": "Vytvořit personu v Nastavení",
     "personaNone": "Žádná",
-    "planModeOn": "Režim plánu zapnut",
-    "planModeOff": "Režim plánu vypnut",
     "planModeAriaLabel": "Režim plánu",
-    "plan": "Plán",
-    "planModeInfo": "O režimu plánu",
     "planModeHint": "Režim plánu: asistent před úpravami navrhne plán. Vypnutím plánu dáte asistentovi přímý přístup ke všem nástrojům.",
     "stop": "Zastavit",
-    "stopTitle": "Zastavit generování",
     "send": "Odeslat",
     "checkAgain": "Zkontrolovat znovu",
     "resizeHandle": "Změnit velikost pole zprávy",
     "resizeHint": "Přetažením změníte velikost. Dvojitým kliknutím ji obnovíte.",
     "removeContext": "Odebrat {{label}}",
     "contextFailed": "Připojený kontext se nepodařilo načíst. Zpráva nebyla odeslána.",
-    "contextTooLarge": "Připojený kontext je příliš dlouhý. Část odeberte a zkuste to znovu."
+    "contextTooLarge": "Připojený kontext je příliš dlouhý. Část odeberte a zkuste to znovu.",
+    "messageAgent": "Zpráva pro {{agent}}",
+    "queue": "Zařadit do fronty",
+    "steerHint": "Podržte {{key}} a kliknutím zprávu odešlete do probíhajícího tahu",
+    "stopping": "Zastavuje se",
+    "stopAgain": "Zastavit znovu",
+    "moreControls": "Další ovládací prvky",
+    "branch": "Větev {{branch}}",
+    "stripLabel": "Složka projektu a větev",
+    "placeholderNewThread": "Popište změnu, položte otázku nebo připojte obrázky",
+    "noSkills": "Žádné odpovídající dovednosti. Napište / pro příkazy.",
+    "lockedWhileRunning": "Změnit to můžete, až asistent skončí.",
+    "approvalPending": "Chcete-li pokračovat, vyřiďte tuto žádost o schválení",
+    "plan": "Plán",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Pracovní prostor",
+      "checkout": "Aktuální pracovní kopie",
+      "folder": "Složka projektu",
+      "worktree": "Nový pracovní strom",
+      "copy": "Vlastní kopie",
+      "choice": "Pracovní prostor: {{name}}",
+      "locked": "Chat zůstává v pracovním prostoru, ve kterém začal.",
+      "fromCurrentFiles": "Vychází z aktuálních souborů včetně necommitnutých úprav."
+    },
+    "dictation": {
+      "dictate": "Diktovat",
+      "bar": "Diktování",
+      "starting": "Čeká se na mikrofon…",
+      "transcribing": "Přepisuje se řeč…",
+      "transcribingPart": "Přepisuje se část {{chunk}} z {{chunks}}…",
+      "deniedMac": "Přístup k mikrofonu je vypnutý. Zapněte ho v Nastavení systému > Soukromí a zabezpečení > Mikrofon a zkuste to znovu.",
+      "deniedWindows": "Přístup k mikrofonu je vypnutý. Zapněte ho v Nastavení > Ochrana osobních údajů a zabezpečení > Mikrofon a zkuste to znovu.",
+      "deniedLinux": "Přístup k mikrofonu je vypnutý. Povolte ho v nastavení zvuku nebo soukromí vašeho systému a zkuste to znovu.",
+      "openPrivacy": "Otevřít nastavení soukromí",
+      "noMicrophone": "Nebyl nalezen žádný mikrofon.",
+      "noSpeech": "Nebyla zachycena žádná řeč. Zkontrolujte, zda je v nastavení diktování vybrán správný mikrofon.",
+      "modelMissing": "Model pro diktování není stažený.",
+      "download": "Stáhnout model ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Stahuje se model ({{progress}})",
+      "downloadFailed": "Stažení se nezdařilo: {{message}}",
+      "failed": "Diktování se nezdařilo: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -293,10 +303,6 @@
     "recordSkill": {
       "label": "Zaznamenat dovednost",
       "description": "Uložit postup z tohoto chatu jako upravitelný koncept"
-    },
-    "files": {
-      "label": "Soubory",
-      "description": "Připojit soubory k příští zprávě"
     }
   },
   "models": {
@@ -322,25 +328,47 @@
     "blockedWithReason": "Tento model je pro asistenta blokován: {{reason}}",
     "blocked": "Tento model je pro asistenta blokován.",
     "probeFailedWithDetail": "Tento model se nepodařilo zkontrolovat. {{detail}}",
-    "probeFailed": "Tento model se nepodařilo zkontrolovat."
+    "probeFailed": "Tento model se nepodařilo zkontrolovat.",
+    "railLabel": "Poskytovatelé a agenti",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Načítají se modely",
+    "noProvider": "Zatím není nastavený žádný poskytovatel AI.",
+    "setUpProvider": "Nastavit poskytovatele",
+    "agentsFailed": "Agenty CLI se nepodařilo načíst.",
+    "favorites": "Oblíbené",
+    "addFavorite": "Přidat mezi oblíbené",
+    "removeFavorite": "Odebrat z oblíbených",
+    "noFavorites": "Zatím žádné oblíbené",
+    "noFavoritesHint": "Označte model hvězdičkou a zůstane tady.",
+    "legacy": "Starší modely",
+    "legacyCount_one": "{{count}} model",
+    "legacyCount_few": "{{count}} modely",
+    "legacyCount_many": "{{count}} modelu",
+    "legacyCount_other": "{{count}} modelů",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Nový model",
+    "picked": "Přepnuto na {{name}}",
+    "favoriteFailed": "Oblíbený model se nepodařilo uložit. Zkuste to znovu.",
+    "current": "Aktuální model",
+    "unavailable": "Nedostupný",
+    "unavailableNote": "Tento poskytovatel už tento model nenabízí.",
+    "railNotReady": "{{name}} vyžaduje nastavení",
+    "railUnavailable": "{{name}} není k dispozici",
+    "useAnyway": "Přesto použít"
   },
   "history": {
     "title": "Historie chatů",
-    "closeBackdrop": "Zavřít historii chatů",
     "searchLabel": "Hledat v chatech",
     "searchPlaceholder": "Hledat v názvech a zprávách",
     "emptyProject": "Pro tento projekt zatím nejsou uložené žádné chaty.",
     "emptySearch": "Tomuto hledání neodpovídá žádný chat.",
-    "untitled": "Nový chat",
-    "staleTitle": "Tento chat začal ze starší verze projektu",
-    "staleBadge": "starší verze",
+    "untitled": "Chat bez názvu",
     "messages_one": "{{count}} zpráva",
     "messages_few": "{{count}} zprávy",
     "messages_many": "{{count}} zprávy",
     "messages_other": "{{count}} zpráv",
-    "tokens": "~{{amount}} tok.",
     "deleteAriaLabel": "Smazat {{title}}",
-    "deleteFallbackTitle": "chat",
     "deleteTitle": "Smazat chat",
     "relative": {
       "justNow": "právě teď",
@@ -352,7 +380,14 @@
     "skipped_few": "{{count}} chaty se nepodařilo načíst. Jsou stále na disku.",
     "skipped_many": "{{count}} chatu se nepodařilo načíst. Jsou stále na disku.",
     "skipped_other": "{{count}} chatů se nepodařilo načíst. Jsou stále na disku.",
-    "openFailed": "Tento chat se nepodařilo otevřít."
+    "openFailed": "Tento chat se nepodařilo otevřít.",
+    "groups": {
+      "today": "Dnes",
+      "yesterday": "Včera",
+      "week": "Předchozích 7 dní",
+      "older": "Starší"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -419,9 +454,7 @@
       "skills": "Dovednosti",
       "system": "Systém"
     },
-    "managerAriaLabel": "Spravovat nástroje agenta",
     "managerHeading": "Nástroje",
-    "managerTooltip": "Nástroje",
     "noDescription": "Popis není k dispozici.",
     "notes": {
       "latexOnly": "Jen projekty LaTeX",
@@ -443,8 +476,6 @@
     }
   },
   "toolCard": {
-    "approved": "Schváleno",
-    "rejected": "Zamítnuto",
     "binaryPreview": "Tento propojený soubor je binární, takže se tu nedá zobrazit náhled.",
     "previewTruncated": "Náhled skončil na 256 KiB.",
     "previewFailed": "U tohoto propojeného zdroje se nepodařilo zobrazit náhled.",
@@ -455,7 +486,8 @@
     "openSource": "Otevřít zdroj",
     "openSourceTitled": "Otevřít zdroj: {{title}}",
     "openTask": "Otevřít úlohu",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Změna v souboru {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Náhled vykresleného obrázku",
@@ -466,6 +498,7 @@
     "tikzTab": "TikZ",
     "saving": "Ukládá se",
     "saveToProject": "Uložit do projektu",
+    "enlarge": "Zvětšit",
     "copyCode": "Kopírovat kód",
     "saved": "Uloženo {{path}}",
     "saveNeedsProject": "Otevřete projekt, abyste mohli tento obrázek uložit.",
@@ -507,19 +540,12 @@
   },
   "acp": {
     "newConversation": "Nová konverzace",
-    "savedConversations": "Uložené konverzace",
     "untitledConversation": "Konverzace bez názvu",
     "agentSetup": "Nastavení agenta",
     "usageReport": "Přehled využití",
     "permission": {
-      "ariaLabel": "Svolení pro agenta",
-      "namedHeadline": "{{agent}} potřebuje svolení",
-      "headline": "Agent potřebuje svolení",
       "expired": "Tento požadavek vypršel. Požádejte agenta, ať to zkusí znovu.",
-      "dismiss": "Zavřít",
       "diff": {
-        "showChange": "Zobrazit změnu",
-        "hideChange": "Skrýt změnu",
         "large": "Velká změna v souboru {{path}}. Projděte si ji po skončení tahu.",
         "label": "Navrhovaná změna v souboru {{path}}",
         "loading": "Načítá se změna…"
@@ -542,7 +568,6 @@
     "loadEarlier": "Načíst starší aktivitu",
     "starting": "Spouští se {{agent}}",
     "startingFallback": "agent",
-    "startingHint": "Spouští se nástroj příkazové řádky agenta. Poprvé to trvá pár sekund.",
     "readySubtitle": "{{agent}} je v tomto projektu připraven",
     "projectSubtitle": "Pracuje se na projektu „{{project}}“",
     "signInFallback": "Přihlaste se přes CLI tohoto agenta a pak se znovu připojte.",
@@ -552,21 +577,15 @@
     "delegatedConversation": "Tato konverzace patří k běhu delegovaného agenta.",
     "noResume": "Tento agent neumí navázat na uložené konverzace. Až budete připraveni, začněte novou konverzaci.",
     "composerAriaLabel": "Zpráva agentovi CLI",
-    "composerPlaceholderReady": "Požádejte agenta, ať na tomto projektu zapracuje",
     "composerPlaceholderIdle": "Zprávu odešlete po zahájení nebo obnovení konverzace",
-    "startConversation": "Zahájit konverzaci s agentem {{agent}}",
-    "startConversationFallback": "agentem",
-    "agentModel": "Model agenta",
     "modelManaged": "Model spravuje agent",
-    "stop": "Zastavit",
+    "stopStuck": "{{agent}} se zatím nezastavil",
+    "stopDisconnect": "Odpojit",
     "stopReason": {
       "refusal": "Agent odmítl v tomto požadavku pokračovat.",
       "maxTokens": "Agent dosáhl limitu výstupu a zastavil se.",
       "maxTurnRequests": "Agent dosáhl limitu požadavků v tomto tahu a zastavil se."
     },
-    "stopTitle": "Zastavit agenta",
-    "send": "Odeslat",
-    "connecting": "Připojuje se",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "připojuje se",
@@ -577,11 +596,6 @@
       "cancelled": "zrušeno",
       "disconnected": "odpojeno",
       "failed": "selhalo"
-    },
-    "roster": {
-      "bridgeMissing": "nainstalujte most v Nastavení agenta",
-      "cliMissing": "CLI nebylo v tomto počítači nalezeno",
-      "unavailable": "v tomto počítači není k dispozici"
     },
     "messageTooLarge": "Tato zpráva i s obrázky je příliš velká. Zkraťte zprávu nebo odeberte obrázek.",
     "terminalCommand": "Agent spouští příkaz v terminálu.",
@@ -608,7 +622,8 @@
       "cliMissingNextStep": "Nainstalujte {{cli}} nebo vyberte, kde je nainstalován.",
       "installUnavailable": "Oleafly nemůže tento most v tomto počítači nainstalovat.",
       "builtIn": "Vestavěný",
-      "showAgent": "Zobrazit"
+      "showAgent": "Zobrazit",
+      "needsSetup": "{{agent}} vyžaduje nastavení"
     },
     "export": {
       "menuItem": "Exportovat konverzaci…",
@@ -637,20 +652,17 @@
       "permissionProfile": "Režim schvalování",
       "commits": "Commity"
     },
-    "composerPlaceholderStart": "Napište agentovi {{agent}} a zahajte konverzaci",
     "composerPlaceholderConnecting": "Můžete psát hned. Zpráva se odešle, až bude agent připravený.",
     "composerPlaceholderRunning": "Napište další zprávu. Odešle se, až agent skončí.",
     "attachFile": "Připojit soubory",
     "composer": {
       "tooManyAttachments": "K jedné zprávě připojte nejvýše 10 souborů.",
       "imagesUnsupported": "Tento agent nepřijímá obrázky. Odeberte je a zkuste to znovu.",
-      "attachmentsNotReady": "Počkejte, až budou přílohy připravené.",
-      "removeSelection": "Odebrat citaci {{label}}"
+      "attachmentsNotReady": "Počkejte, až budou přílohy připravené."
     },
     "queue": {
       "queued": "Ve frontě: odešle se, až agent skončí",
       "remove": "Odebrat zprávu z fronty",
-      "sendNow": "Odeslat hned",
       "sendFailed": "Tato zpráva se neodeslala. Odešlete ji znovu nebo ji odeberte.",
       "queuedConnecting": "Ve frontě: odešle se, až bude agent připravený",
       "queuedSignIn": "Ve frontě: odešle se po přihlášení",
@@ -658,20 +670,28 @@
       "edit": "Upravit"
     },
     "slash": {
-      "commands": "Příkazy agenta",
-      "skills": "Dovednosti"
+      "commands": "Příkazy agenta"
     },
     "controls": {
-      "effort": "Úsilí",
-      "mode": "Režim",
-      "more": "Další možnosti agenta",
-      "blockedMode": "V Oleafly vypnuto",
-      "blockedModeHint": "Oleafly ponechává kontrolu oprávnění zapnutou, proto tento režim není k dispozici."
+      "blockedModeHint": "Oleafly ponechává kontrolu oprávnění zapnutou, proto {{mode}} není k dispozici.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Projeví se po tomto tahu.",
+      "contextWindow": {
+        "heading": "Kontextové okno",
+        "ariaLabel": "Kontextové okno: {{value}}",
+        "standard": "200 tis. tokenů",
+        "long": "1 mil. tokenů",
+        "description": "S 1 mil. tokenů se do jedné konverzace vejde větší část dlouhého rukopisu. Vyžaduje to tarif nebo klíč, který dlouhý kontext povoluje, a limit se čerpá rychleji."
+      },
+      "autoCompact": {
+        "heading": "Automatické shrnutí",
+        "ariaLabel": "Automatické shrnutí: {{value}}",
+        "automatic": "Automaticky ({{agent}})",
+        "at": "Po dosažení {{tokens}} tokenů",
+        "footer": "Projeví se od další zprávy. Oleafly agenta {{agent}} restartuje a naváže na tuto konverzaci."
+      }
     },
     "usage": {
-      "ariaLabel": "Zobrazit využití agenta",
-      "tooltip": "Využití v této konverzaci",
-      "contextShare": "Využito {{percent}} % kontextového okna",
       "window": {
         "fiveHour": "Pětihodinová relace",
         "weekly": "Týdně, všechny modely",
@@ -680,8 +700,7 @@
         "overage": "Využití navíc",
         "other": "Limit využití {{id}}"
       },
-      "costIn": "Agent nahlásil náklady {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokenů"
+      "costIn": "Agent nahlásil náklady {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Shrnuje se dřívější kontext",
@@ -697,7 +716,8 @@
       "noProject": "Chcete-li se přihlásit z terminálu, otevřete projekt.",
       "signOut": "Odhlásit se",
       "confirmTerminal": "{{agent}} se přihlašuje níže uvedeným příkazem, který se spustí v kartě terminálu. Než souhlasíte, zkontrolujte ho.",
-      "remote": "Tato konverzace běží na jiném počítači. Přihlaste se k agentovi tam."
+      "remote": "Tato konverzace běží na jiném počítači. Přihlaste se k agentovi tam.",
+      "title": "Přihlásit se k {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Požadavek agenta",
@@ -717,12 +737,7 @@
       "banner": "Hermes běží na {{host}} přes SSH. Jeho změny zůstávají na tom počítači."
     },
     "history": {
-      "all": "Všechny konverzace",
-      "title": "Konverzace",
-      "search": "Hledat v konverzacích",
-      "empty": "Žádná konverzace neodpovídá.",
       "loadMore": "Načíst další",
-      "rename": "Přejmenovat",
       "renameLabel": "Název konverzace",
       "delete": "Smazat",
       "deleteTitle": "Smazat tuto konverzaci?",
@@ -743,10 +758,10 @@
       "forkUnsupported": "Tento agent neumí rozvětvovat konverzace.",
       "forkBusy": "Než konverzaci rozvětvíte, počkejte, až agent skončí.",
       "v2": "Koncept protokolu",
-      "remote": "Vzdáleně",
       "signOutTitle": "Odhlásit se z {{agent}}?",
       "signOutDescription": "Tímto skončí samotné přihlášení k {{agent}}. Také terminál, který používá stejné přihlášení, bude odhlášen a tato konverzace se zastaví, dokud se znovu nepřihlásíte.",
-      "signOutAccount": "Přihlášeno přes {{account}}"
+      "signOutAccount": "Přihlášeno přes {{account}}",
+      "signOut": "Odhlásit se z {{agent}}"
     },
     "commit": {
       "button": "Commitnout",
@@ -756,12 +771,16 @@
       "defaultMessage": "Změny od {{agent}}",
       "submit": "Commitnout soubory",
       "cancel": "Zrušit"
-    }
+    },
+    "picker": {
+      "afterStart": "Modely se zobrazí, jakmile {{agent}} poběží.",
+      "checking": "Hledají se modely…",
+      "refreshFailed": "Seznam modelů se nepodařilo aktualizovat.",
+      "lastUpdated": "Aktualizováno {{time}}."
+    },
+    "useBuiltIn": "Použít agenta Oleafly"
   },
   "agents": {
-    "pickerAriaLabel": "Agent CLI",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "nenainstalováno",
     "cliDetail": "Agent CLI · používá vlastní účet",
     "builtInDetail": "{{provider}} · agent Oleafly"
   },
@@ -908,11 +927,6 @@
     }
   },
   "turn": {
-    "thinking": "Přemýšlí…",
-    "continuing": "Pokračuje…",
-    "reasoning": "Uvažuje…",
-    "runningTool": "Spouští se {{name}}…",
-    "processingResult": "Zpracovává se výsledek…",
     "summarizing": "Shrnuje se dřívější konverzace…"
   },
   "toasts": {
@@ -932,14 +946,14 @@
     "tooManyTools": "Zapnuto je {{enabled}} nástrojů, ale jeden běh jich zvládne nejvýše {{max}}. Vypněte v Nástrojích alespoň {{excess}} a zkuste to znovu."
   },
   "header": {
-    "mcpTooltip": "Nastavit servery MCP pro asistenta",
     "mcpAriaLabel": "Nastavení MCP asistenta",
     "settings": "Nastavení asistenta",
-    "usageAriaLabel": "Zobrazit využití AI",
     "usageReport": "Přehled využití",
     "newChat": "Nový chat",
     "chatHistory": "Historie chatů",
-    "staleChatHint": "Tento chat začal ze starší verze projektu. Obsah souborů se může lišit od toho, co AI viděla."
+    "staleChatHint": "Tento chat začal ze starší verze projektu. Obsah souborů se může lišit od toho, co AI viděla.",
+    "tools": "Nástroje · zapnuto {{enabled}} z {{total}}",
+    "crumbLabel": "Projekt a konverzace"
   },
   "usage": {
     "lastRun": "Poslední běh",
@@ -947,19 +961,10 @@
     "input": "Vstup",
     "output": "Výstup",
     "thisChat": "Tento chat",
+    "models": "Modely",
     "runs": "Běhy",
     "tokens": "Tokeny",
     "cacheNote": "Využití mezipaměti a odhady nákladů najdete v přehledu využití.",
-    "summaryRunWithTokens_one": "Poslední běh: {{count}} krok, {{tokens}} hlášených tokenů",
-    "summaryRunWithTokens_few": "Poslední běh: {{count}} kroky, {{tokens}} hlášených tokenů",
-    "summaryRunWithTokens_many": "Poslední běh: {{count}} kroku, {{tokens}} hlášených tokenů",
-    "summaryRunWithTokens_other": "Poslední běh: {{count}} kroků, {{tokens}} hlášených tokenů",
-    "summaryRunNoTokens_one": "Poslední běh: {{count}} krok, celkový počet tokenů není k dispozici",
-    "summaryRunNoTokens_few": "Poslední běh: {{count}} kroky, celkový počet tokenů není k dispozici",
-    "summaryRunNoTokens_many": "Poslední běh: {{count}} kroku, celkový počet tokenů není k dispozici",
-    "summaryRunNoTokens_other": "Poslední běh: {{count}} kroků, celkový počet tokenů není k dispozici",
-    "summaryChat": "Tento chat: {{steps}} kroků, {{tokens}} tokenů",
-    "summaryFallback": "Využití AI",
     "context": "Kontext",
     "contextUsed": "{{used}} z {{size}} tokenů",
     "contextShare": "Využito {{percent}} kontextového okna",
@@ -983,14 +988,17 @@
     "historyTrimmed_many": "Modelu se odeslalo jen posledních {{count}} tahu tohoto chatu.",
     "historyTrimmed_other": "Modelu se odeslalo jen posledních {{count}} tahů tohoto chatu.",
     "empty": "V tomto chatu zatím není žádné využití.",
-    "loading": "Načítá se využití…"
+    "ariaLabel": "Zobrazit využití",
+    "tooltip": "Využití v této konverzaci",
+    "loading": "Načítá se využití"
   },
   "provider": {
     "connectTitle": "Pokračujte připojením poskytovatele AI",
     "connectBody": "Použijte vlastní klíč API (OpenAI, Anthropic, Groq a další) nebo spusťte model místně přes Ollama. Asistent umí číst a upravovat soubory, kompilovat váš projekt a ověřit PDF.",
     "connectButton": "Připojit poskytovatele",
     "runLocal": "Spustit místní model přes Ollama",
-    "quotaWarning": "Úložiště historie chatů je plné. Starší chaty byly promazány a nové zprávy se nemusí uložit. Uvolněte místo smazáním starých chatů z historie."
+    "quotaWarning": "Úložiště historie chatů je plné. Starší chaty byly promazány a nové zprávy se nemusí uložit. Uvolněte místo smazáním starých chatů z historie.",
+    "useCliAgent": "Použít agenta CLI"
   },
   "conversation": {
     "renderFailed": "Tuto konverzaci se nepodařilo vykreslit. Začněte nový chat nebo ji znovu otevřete z historie.",
@@ -999,12 +1007,10 @@
     "restoreCheckpoint": "Obnovit kód do stavu před touto odpovědí",
     "restoreConfirm": "Obnovit soubory projektu do stavu před touto odpovědí? Zahodí se tím i změny kódu z pozdějších odpovědí AI. Konverzace zůstane zachována.",
     "noResponse": "Na tuto zprávu nepřišla žádná odpověď. Přenos byl přerušen. Odešlete ji znovu, nebo začněte nový chat.",
-    "scrollToBottom": "Přejít dolů",
     "projectSubtitle": "Pracuje se na projektu „{{project}}“",
     "noOutput": "Model nevrátil žádný výstup. Zkontrolujte Nastavení → Asistent AI.",
     "planMissing": "Zatím není žádný plán ke schválení. Požádejte o něj asistenta, nebo vypněte režim plánu.",
     "planUnchanged": "Plán se nezměnil.",
-    "stillWorking": "Stále se pracuje ({{seconds}} s). Modely s uvažováním a místní modely mohou být pomalé. Zrušíte to tlačítkem Zastavit.",
     "retrying": "Problém s připojením. Zkouší se znovu ({{attempt}} z {{max}})…",
     "stopped": "Zastaveno.",
     "stepLimit": "Byl dosažen limit kroků. Pokračujte odesláním další zprávy.",
@@ -1018,14 +1024,11 @@
     "exportYou": "Vy",
     "exportAssistant": "Asistent",
     "exportAttachments": "Přílohy",
-    "exportTools": "Použité nástroje"
+    "exportTools": "Použité nástroje",
+    "scrollToEnd": "Přejít dolů",
+    "messageFailed": "Tuto zprávu se nepodařilo zobrazit."
   },
   "followUps": {
-    "steered": "Nasměrováno do probíhajícího tahu: {{summary}}",
-    "sending": "Odesláno jako další tah: {{summary}}",
-    "waiting": "Čeká se na bezpečné místo v běhu: {{summary}}",
-    "queued": "Zařazeno do dalšího tahu: {{summary}}",
-    "steerNow": "Nasměrovat hned",
     "startingRun": "Spouští se běh",
     "discard": "Zahodit zprávu ve frontě"
   },
@@ -1047,79 +1050,6 @@
     "slides": "Udělej z tohoto článku přednášku",
     "recompile": "Zkompiluj znovu a zkontroluj chyby"
   },
-  "turnChanges": {
-    "ariaLabel": "Soubory změněné v tomto tahu",
-    "changed_one": "Změněn {{count}} soubor",
-    "changed_few": "Změněny {{count}} soubory",
-    "changed_many": "Změněno {{count}} souboru",
-    "changed_other": "Změněno {{count}} souborů",
-    "buildOnly": "Soubory sestavení byly aktualizovány",
-    "review": "Zkontrolovat",
-    "undoAll": "Vrátit vše zpět",
-    "redoAll": "Znovu provést vše",
-    "undo": "Vrátit zpět",
-    "redo": "Znovu provést",
-    "undoFile": "Vrátit zpět změny v souboru {{path}}",
-    "redoFile": "Znovu provést změny v souboru {{path}}",
-    "undoChange": "Vrátit zpět změnu {{number}} na řádku {{line}} v souboru {{path}}",
-    "redoChange": "Znovu provést změnu {{number}} na řádku {{line}} v souboru {{path}}",
-    "kind": {
-      "added": "Přidáno",
-      "modified": "Upraveno",
-      "deleted": "Smazáno"
-    },
-    "undone": "Vráceno zpět",
-    "partial": "Částečně vráceno zpět",
-    "editedAfter": "Změněno po tomto tahu",
-    "changeEdited": "Upraveno",
-    "changeEditedLabel": "Změna {{number}} na řádku {{line}} v souboru {{path}} byla po tomto tahu upravena",
-    "alsoEdited": "Tento soubor jste během tahu upravili i vy",
-    "committed": "Commitnuto v {{commit}}",
-    "buildFiles": "Soubory sestavení byly aktualizovány",
-    "moreFiles_one": "{{count}} další soubor není uveden",
-    "moreFiles_few": "{{count}} další soubory nejsou uvedeny",
-    "moreFiles_many": "{{count}} dalšího souboru není uvedeno",
-    "moreFiles_other": "{{count}} dalších souborů není uvedeno",
-    "skipped_one": "{{count}} soubor se před tahem nepodařilo zkopírovat, takže jeho změny nelze vrátit zpět.",
-    "skipped_few": "{{count}} soubory se před tahem nepodařilo zkopírovat, takže jejich změny nelze vrátit zpět.",
-    "skipped_many": "{{count}} souboru se před tahem nepodařilo zkopírovat, takže jeho změny nelze vrátit zpět.",
-    "skipped_other": "{{count}} souborů se před tahem nepodařilo zkopírovat, takže jejich změny nelze vrátit zpět.",
-    "overlapped": "Ve stejnou dobu měnil soubory jiný agent. Vracejte soubory zpět jeden po druhém.",
-    "expired": "Pro tento tah už vrácení zpět není k dispozici.",
-    "waitForRun": "Vrácení zpět bude k dispozici, až agent skončí.",
-    "unavailable": {
-      "tooLarge": "Pro tento tah není vrácení zpět k dispozici: projekt je příliš velký na zkopírování.",
-      "tooManyFiles": "Pro tento tah není vrácení zpět k dispozici: projekt má příliš mnoho souborů.",
-      "timeout": "Pro tento tah není vrácení zpět k dispozici: kopírování projektu trvalo příliš dlouho.",
-      "error": "Pro tento tah není vrácení zpět k dispozici: projekt se nepodařilo zkopírovat."
-    },
-    "previewLoading": "Načítá se změna…",
-    "previewFailed": "Tuto změnu se nepodařilo načíst.",
-    "binary": "Tento soubor není textový, takže změnu nelze zobrazit.",
-    "tooLarge": "Tato změna je příliš velká, aby se tu dala zobrazit.",
-    "diffLabel": "Změna v souboru {{path}}",
-    "undid_one": "Vrácen zpět {{count}} soubor.",
-    "undid_few": "Vráceny zpět {{count}} soubory.",
-    "undid_many": "Vráceno zpět {{count}} souboru.",
-    "undid_other": "Vráceno zpět {{count}} souborů.",
-    "redid_one": "Znovu proveden {{count}} soubor.",
-    "redid_few": "Znovu provedeny {{count}} soubory.",
-    "redid_many": "Znovu provedeno {{count}} souboru.",
-    "redid_other": "Znovu provedeno {{count}} souborů.",
-    "undidChanges_one": "Vrácena zpět {{count}} změna.",
-    "undidChanges_few": "Vráceny zpět {{count}} změny.",
-    "undidChanges_many": "Vráceno zpět {{count}} změny.",
-    "undidChanges_other": "Vráceno zpět {{count}} změn.",
-    "redidChanges_one": "Znovu provedena {{count}} změna.",
-    "redidChanges_few": "Znovu provedeny {{count}} změny.",
-    "redidChanges_many": "Znovu provedeno {{count}} změny.",
-    "redidChanges_other": "Znovu provedeno {{count}} změn.",
-    "skippedEdited": "Některé soubory se po tomto tahu změnily, proto je Oleafly nechal beze změny.",
-    "changeSkippedEdited": "Tato změna byla po tomto tahu upravena, proto ji Oleafly nechal beze změny.",
-    "skippedFailed": "Některé soubory se nepodařilo zapsat.",
-    "undoFailed": "Změny se nepodařilo vrátit zpět. Uložte svou práci a zkuste to znovu.",
-    "redoFailed": "Změny se nepodařilo znovu provést. Uložte svou práci a zkuste to znovu."
-  },
   "presets": {
     "literatureSweep": "Průzkum literatury",
     "relatedWork": "Související práce",
@@ -1129,17 +1059,14 @@
     "figureAudit": "Prověrka obrázků",
     "gitReview": "Revize změn v Gitu",
     "referenceCleanup": "Úklid referencí",
-    "removeSkill": "Odebrat dovednost {{name}}",
     "compilationRepair": "Oprava kompilace",
     "submissionPrep": "Příprava k odeslání",
     "reviewerResponse": "Odpověď recenzentům"
   },
   "effort": {
-    "label": "Úsilí",
     "tooltip": "Jak moc model uvažuje, než odpoví",
     "ariaLabel": "Úsilí uvažování: {{level}}",
     "auto": "Automaticky",
-    "autoDescription": "Použít výchozí nastavení modelu",
     "levels": {
       "none": "Žádné",
       "minimal": "Minimální",
@@ -1148,16 +1075,17 @@
       "high": "Vysoké",
       "xhigh": "Velmi vysoké",
       "max": "Maximální"
-    }
+    },
+    "heading": "Úsilí"
   },
   "web": {
-    "label": "Web",
     "on": "Vyhledávání na webu a čtení stránek jsou pro tento chat zapnuté",
     "off": "Zapnout pro tento chat vyhledávání na webu a čtení stránek",
     "ariaLabel": "Přístup na web",
     "searchUnavailable": "Tento model bez klíče pro vyhledávání neumí vyhledávat na webu.",
     "addSearchKey": "Přidat klíč pro vyhledávání",
-    "needsKey": "Tento model potřebuje k vyhledávání na webu klíč pro vyhledávání. Stránky, na které odkážete, přečíst umí."
+    "needsKey": "Tento model potřebuje k vyhledávání na webu klíč pro vyhledávání. Stránky, na které odkážete, přečíst umí.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Upravit zprávu",
@@ -1187,6 +1115,145 @@
       "relatedProjectFiles": "Vypsat soubory projektu, se kterým je poznámka propojená.",
       "readRelatedProjectFile": "Přečíst soubor z projektu, se kterým je poznámka propojená.",
       "searchRelatedProject": "Prohledat projekt, se kterým je poznámka propojená."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Čeká na schválení",
+    "more": "Další možnosti schválení",
+    "kind": {
+      "command": "Schválení příkazu",
+      "edit": "Schválení změny souboru",
+      "read": "Schválení čtení souboru",
+      "internet": "Schválení přístupu na internet",
+      "tool": "Schválení nástroje",
+      "task": "Schválení výzkumné úlohy",
+      "note": "Schválení poznámky",
+      "permission": "Žádost o oprávnění"
+    },
+    "noun": {
+      "command": "Příkaz",
+      "edit": "Změna souboru",
+      "read": "Soubor ke čtení",
+      "internet": "Požadavek na internet",
+      "tool": "Argumenty nástroje",
+      "task": "Výzkumná úloha",
+      "note": "Poznámka",
+      "permission": "Žádost o oprávnění"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Odmítnout",
+    "approve": "Schválit",
+    "session": "Vždy povolit v této relaci",
+    "project": "Vždy povolit v tomto projektu",
+    "projectWarning": "Uloží pravidlo pro budoucí požadavky v tomto projektu",
+    "agentRule": "Agent si toto pravidlo může ponechat",
+    "count": "{{index}} z {{total}}",
+    "showDetails": "Zobrazit podrobnosti",
+    "hideDetails": "Skrýt podrobnosti",
+    "announce": "Vyžaduje schválení",
+    "review": "Zkontrolovat změnu",
+    "scroll": "Celý text si přečtete posunutím.",
+    "scrollParts": "Celý text si přečtete posunutím každé části.",
+    "cut_one": "{{count}} znak uprostřed se nezobrazuje. Text končí takto:",
+    "cut_few": "{{count}} znaky uprostřed se nezobrazují. Text končí takto:",
+    "cut_many": "{{count}} znaku uprostřed se nezobrazuje. Text končí takto:",
+    "cut_other": "{{count}} znaků uprostřed se nezobrazuje. Text končí takto:",
+    "mcpClient": "Klient MCP",
+    "subagentWaiting": "Podagent potřebuje schválení",
+    "show": "Zobrazit"
+  },
+  "tabs": {
+    "newTab": "Nový chat",
+    "list": "Chaty",
+    "untitled": "Nový chat",
+    "close": "Zavřít {{title}}",
+    "closeTab": "Zavřít kartu",
+    "running": "Pracuje",
+    "closeRunning": {
+      "title": "Zastavit a zavřít tento chat?",
+      "description": "Agent v této kartě stále pracuje. Zavřením karty ho zastavíte. Chat zůstane v historii chatů.",
+      "confirm": "Zastavit a zavřít"
+    },
+    "closeDraft": {
+      "title": "Zavřít tuto kartu?",
+      "description": "Neodeslaná zpráva se ztratí."
+    },
+    "view": {
+      "label": "Zobrazit",
+      "chat": "Agent",
+      "diff": "Porovnání"
+    },
+    "approvalNotice": "{{title}} čeká na vaše schválení",
+    "splitRight": "Rozdělit doprava",
+    "splitDown": "Rozdělit dolů",
+    "resizeGroups": "Změnit velikost chatů"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Vytváří se pracovní strom pro tento chat…",
+      "copy": "Projekt se kopíruje pro tento chat…"
+    },
+    "failed": {
+      "worktree": "Pro tento chat se nepodařilo vytvořit pracovní strom",
+      "copy": "Projekt se pro tento chat nepodařilo zkopírovat"
+    },
+    "switchTo": {
+      "worktree": "Použít nový pracovní strom",
+      "copy": "Použít vlastní kopii",
+      "checkout": "Použít složku projektu"
+    },
+    "status": {
+      "worktree_one": "{{count}} změněný soubor v tomto pracovním stromu",
+      "worktree_few": "{{count}} změněné soubory v tomto pracovním stromu",
+      "worktree_many": "{{count}} změněného souboru v tomto pracovním stromu",
+      "worktree_other": "{{count}} změněných souborů v tomto pracovním stromu",
+      "copy_one": "{{count}} změněný soubor v této kopii",
+      "copy_few": "{{count}} změněné soubory v této kopii",
+      "copy_many": "{{count}} změněného souboru v této kopii",
+      "copy_other": "{{count}} změněných souborů v této kopii"
+    },
+    "apply": "Použít",
+    "diff": "Porovnání",
+    "applyToProject": "Použít v projektu",
+    "discard": "Zahodit",
+    "applied_one": "Do projektu byl použit {{count}} soubor.",
+    "applied_few": "Do projektu byly použity {{count}} soubory.",
+    "applied_many": "Do projektu bylo použito {{count}} souboru.",
+    "applied_other": "Do projektu bylo použito {{count}} souborů.",
+    "conflicts_one": "{{count}} soubor se nepodařilo použít. Níže je označen i s důvodem.",
+    "conflicts_few": "{{count}} soubory se nepodařilo použít. Níže jsou označeny i s důvodem.",
+    "conflicts_many": "{{count}} souboru se nepodařilo použít. Níže jsou označeny i s důvodem.",
+    "conflicts_other": "{{count}} souborů se nepodařilo použít. Níže jsou označeny i s důvodem.",
+    "applyFailed": "Změny z tohoto chatu se nepodařilo použít. {{error}}",
+    "discardFailed": "Pracovní prostor tohoto chatu se nepodařilo zahodit. {{error}}",
+    "conflict": {
+      "tag": "Konflikt",
+      "bothChanged": "Tento soubor se změnil v projektu i v tomto chatu. Porovnání ukazuje verzi projektu vedle verze chatu.",
+      "addedInBoth": "Tento soubor byl přidán v projektu i v tomto chatu. Porovnání ukazuje verzi projektu vedle verze chatu.",
+      "deletedInProject": "Tento soubor byl v projektu smazán, ale tento chat ho změnil. Porovnání ukazuje verzi chatu.",
+      "changedInProject": "Tento soubor se v projektu změnil, ale tento chat ho smazal. Porovnání ukazuje verzi projektu.",
+      "binary": "Tento soubor není textový a změnil se na obou místech, takže ho nelze sloučit. Zkopírujte požadovanou verzi ručně.",
+      "failed": "Tento soubor se nepodařilo zapsat do projektu. {{detail}}",
+      "useChat": "Použít verzi z tohoto chatu",
+      "markResolved": "Označit jako vyřešené",
+      "resolveFailed": "Konflikt v tomto souboru se nepodařilo vyřešit. {{error}}",
+      "cannotCopy": "Oleafly nemůže tento soubor zkopírovat, protože je příliš velký nebo není textový. Zkopírujte ho ručně a pak ho označte jako vyřešený."
+    },
+    "openProjectFile": "Otevřít soubor projektu",
+    "heading": {
+      "worktree": "Změny v tomto pracovním stromu",
+      "copy": "Změny v této kopii"
+    },
+    "empty": "V pracovním prostoru tohoto chatu se zatím nic nezměnilo.",
+    "noWorkspace": "Tento chat zatím nemá vlastní pracovní prostor. Vaše další zpráva ho vytvoří.",
+    "discardConfirm": {
+      "title": "Zahodit pracovní prostor tohoto chatu?",
+      "worktree": "Oleafly odstraní pracovní strom a jeho větev {{branch}} se všemi změnami, které jste nepoužili v projektu. Chat zůstane k přečtení a vaše další zpráva založí nový pracovní strom.",
+      "copy": "Oleafly odstraní kopii projektu patřící tomuto chatu se všemi změnami, které jste nepoužili. Chat zůstane k přečtení a vaše další zpráva založí novou kopii."
+    },
+    "deleteNote": {
+      "worktree": "Odstraní se i jeho pracovní strom a větev se všemi změnami, které jste nepoužili v projektu.",
+      "copy": "Odstraní se i jeho vlastní kopie projektu se všemi změnami, které jste nepoužili."
     }
   }
 }

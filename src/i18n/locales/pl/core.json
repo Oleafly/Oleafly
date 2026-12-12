@@ -398,10 +398,6 @@
         "label": "Obrazy",
         "title": "Przyjmuje obrazy"
       }
-    },
-    "listChange": {
-      "none": "Bez zmian",
-      "summary": "dodano {{added}}, usunięto {{removed}}"
     }
   },
   "navigation": {
@@ -613,44 +609,16 @@
     "removed": "Usunięto TinyTeX."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Przeczytaj artykuł",
-      "alphaxivSearch": "Szukaj artykułów",
-      "compile": "Skompiluj dokument",
-      "getLog": "Przeczytaj dziennik kompilacji",
-      "insertFigure": "Wstaw rysunek",
-      "listFiles": "Wypisz pliki projektu",
-      "literatureSearch": "Szukaj w literaturze",
-      "previewFigure": "Podejrzyj rysunek",
-      "projectLibrarySearch": "Szukaj w źródłach projektu",
-      "projectMap": "Zmapuj projekt",
-      "readFile": "Przeczytaj plik",
-      "readLinkedFile": "Przeczytaj powiązany plik",
-      "readPdfText": "Przeczytaj skompilowany PDF",
-      "readResearchRootFile": "Przeczytaj powiązany plik",
-      "runCommand": "Uruchom polecenie",
-      "searchProject": "Szukaj w projekcie",
-      "sendMessage": "Zaktualizuj zlecone zadanie",
-      "spawnAgent": "Rozpocznij zlecone zadanie",
-      "verifyCitation": "Sprawdź cytowanie",
-      "verifyPdfPages": "Sprawdź strony PDF",
-      "waitAgent": "Poczekaj na zlecone zadanie"
-    },
     "skillsBudgetNotice": "Codex nie mógł wypisać wszystkich swoich umiejętności. Rezerwuje 2% budżetu kontekstu na ich opisy, więc ogranicz folder z umiejętnościami albo poproś o umiejętność po nazwie.",
     "status": {
       "cancelled": "Zatrzymane",
-      "declined": "Odrzucone",
-      "done": "Gotowe",
-      "failed": "Nieudane",
-      "failedWithCode": "Zakończone błędem, kod wyjścia {{code}}",
-      "interrupted": "Przerwane",
-      "running": "W toku",
       "timedOut": "Przekroczono limit czasu"
     },
     "summary": {
       "citationUnverified": "Nie znaleziono pasującego rekordu",
       "citationVerified": "Zweryfikowane przez usługę cytowań",
       "compileFailed": "Kompilacja nie powiodła się",
+      "compileSkipped": "Pominięto kompilację",
       "compileSucceeded": "Skompilowano pomyślnie",
       "diagnostics_one": "{{count}} diagnostyka",
       "diagnostics_few": "{{count}} diagnostyki",

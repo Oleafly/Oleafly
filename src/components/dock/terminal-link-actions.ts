@@ -8,7 +8,7 @@ import { notifyError } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import type { TerminalLinkActions } from "./terminal-link-provider";
 
-type Resolver = (path: string) => string | null;
+type Resolver = (path: string, root?: string | null) => string | null;
 
 const resolvers = new WeakMap<readonly FileEntry[], Resolver>();
 
@@ -25,11 +25,12 @@ function resolverFor(tree: readonly FileEntry[]): Resolver {
 export function createTerminalLinkActions(
   projectId: string,
   tooltip: Pick<TerminalLinkActions, "hover" | "leave">,
+  root: () => string | null = () => null,
 ): TerminalLinkActions {
   return {
     resolve(path) {
       const files = useFilesStore.getState();
-      return files.projectId === projectId ? resolverFor(files.tree)(path) : null;
+      return files.projectId === projectId ? resolverFor(files.tree)(path, root()) : null;
     },
     openFile(target) {
       if (useFilesStore.getState().projectId !== projectId) return;

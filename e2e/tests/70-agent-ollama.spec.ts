@@ -1,8 +1,11 @@
 import { test, expect } from "../fixtures";
 import {
+  clickAssistantMenuItem,
+  closeChatUsage,
   createBlankProject,
   expectCompletedReadFile,
   fillTextarea,
+  openChatUsage,
   openProject,
   openRailTab,
   waitLong,
@@ -13,7 +16,7 @@ const HOST = process.env.E2E_OLLAMA_HOST || "http://localhost:11434";
 const MODEL = process.env.E2E_OLLAMA_MODEL || "llama3.2:3b";
 
 const PROJECT = "Agent Ollama";
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 
 const REPLY_TIMEOUT = 120_000;
 
@@ -72,13 +75,22 @@ async function ask(page: Page, text: string) {
   await page.press(TA, "Enter");
 }
 
+async function openTools(page: Page) {
+  await clickAssistantMenuItem(page, "Tools");
+  await waitLong(page, `!!document.querySelector('[data-testid="ai-tool-manager"] [aria-label="Enable load_skill"]')`, 20_000);
+}
+
+async function closeTools(page: Page) {
+  await page.click('[data-testid="ai-tools-dialog"] button[aria-label="Close"]');
+  await waitLong(page, `!document.querySelector('[data-testid="ai-tool-manager"]')`, 10_000);
+}
+
 async function limitTools(page: Page, readFile = false) {
-  await page.click('[aria-label="Manage agent tools"]');
-  await waitLong(page, `!!document.querySelector('[aria-label="Enable load_skill"]')`, 20_000);
+  await openTools(page);
   await page.getByText("Disable all", { exact: true }).click();
   await waitLong(page, `!document.querySelector('[data-testid="ai-tool-manager"] [role="switch"][aria-checked="true"]')`, 10_000);
-  if (readFile) await page.click('[aria-label="Enable read_file"]');
-  await page.click('[aria-label="Manage agent tools"]');
+  if (readFile) await page.click('[data-testid="ai-tool-manager"] [aria-label="Enable read_file"]');
+  await closeTools(page);
 }
 
 async function waitForRun(page: Page, timeoutMs = REPLY_TIMEOUT) {
@@ -133,12 +145,11 @@ test.describe("local Ollama", () => {
     await ask(tauriPage, "Say OK.");
     await waitForRun(tauriPage);
 
-    const usageButton = tauriPage.locator('button[aria-label="View AI usage"]');
-    await expect(usageButton).toBeVisible({ timeout: 20_000 });
-    await usageButton.click();
+    await openChatUsage(tauriPage);
     const usage = tauriPage.getByTestId("ai-run-usage");
     await expect(usage).toBeVisible({ timeout: 10_000 });
     expect(await usage.textContent()).toMatch(/[1-9]/);
+    await closeChatUsage(tauriPage);
   });
 
   test("runs a tool call against the project on a local model", async ({ tauriPage }) => {
@@ -151,9 +162,9 @@ test.describe("local Ollama", () => {
     await ask(tauriPage, "Use the read_file tool to read main.tex. Then say DONE.");
     await waitForRun(tauriPage);
     await expectCompletedReadFile(tauriPage);
-    await tauriPage.click('[aria-label="Manage agent tools"]');
+    await openTools(tauriPage);
     await tauriPage.getByText("Enable all", { exact: true }).click();
-    await tauriPage.click('[aria-label="Manage agent tools"]');
+    await closeTools(tauriPage);
   });
 
   test("a host pasted with a trailing slash still reaches the daemon", async ({ tauriPage }) => {

@@ -416,11 +416,27 @@
       "unroute_failed": "O Oleafly não conseguiu parar de rotear este agente pela sua chave do {{provider}}.",
       "codex_openai_only": "O Codex só pode usar uma chave da OpenAI.",
       "no_saved_key": "Não há nenhuma chave salva para este provedor.",
-      "key_kind_unsupported": "Este agente não pode usar este tipo de chave."
+      "key_kind_unsupported": "Este agente não pode usar este tipo de chave.",
+      "disconnected_turn": "O agente se desconectou enquanto trabalhava.",
+      "disconnected_turn_advice": "O Oleafly parou o agente. As alterações que ele já fez continuam nos seus arquivos."
     },
     "install": {
       "npm_unreachable": "O Oleafly não conseguiu acessar o registro do npm em {{host}} ({{code}}). Confira sua conexão de rede, o proxy ou a configuração do registro do npm.",
       "npm_timed_out": "A instalação a partir de {{host}} demorou demais e foi interrompida. Confira sua conexão de rede, o proxy ou a configuração do registro do npm."
+    },
+    "steer": {
+      "refused": "O agente não aceitou esta mensagem ({{outcome}}).",
+      "unanswered": "O agente não disse se aceitou esta mensagem."
+    },
+    "launch": {
+      "tokens_invalid": "Escolha um limite de compactação automática maior que zero.",
+      "tokens_above_window": "Escolha um limite de compactação automática de até {{size}} tokens, o tamanho de contexto que esta conversa informa.",
+      "unsupported": "Este agente não permite mudar quando ele compacta a conversa."
+    },
+    "models": {
+      "sign_in": "Faça login no agente {{agent}} para ver os modelos dele.",
+      "timed_out": "O agente demorou demais para listar os modelos.",
+      "stopped": "A verificação de modelos parou antes de terminar. Tente de novo."
     }
   },
   "font_pack": {
@@ -675,5 +691,12 @@
     "files_not_local": "Escolha arquivos neste computador.",
     "related_missing": "Este projeto não está mais na sua biblioteca, então não é possível vincular a nota a ele.",
     "related_is_note": "Uma nota só pode ser vinculada a um projeto, não a outra nota."
+  },
+  "chat_tree": {
+    "no_git": "Este projeto não é a pasta principal de um repositório Git, então o Oleafly não consegue criar um worktree para ele. Escolha Cópia própria.",
+    "bare_repository": "O repositório Git deste projeto não tem pasta de trabalho, então o Oleafly não consegue criar um worktree a partir dele. Escolha Cópia própria.",
+    "no_commits": "O repositório Git deste projeto ainda não tem commits. Faça o commit dos seus arquivos uma vez e tente de novo, ou escolha Cópia própria.",
+    "too_large": "Este projeto é grande demais para ter um espaço de trabalho próprio. O espaço de trabalho de uma conversa comporta até {{files}} arquivos e {{gigabytes}} GB.",
+    "missing": "O espaço de trabalho desta conversa não existe mais. Ele pode ter sido descartado."
   }
 }

@@ -20,7 +20,7 @@ test("an owner compiles in the browser, clicks between source and PDF, and share
 
   await pdfPane.locator(".textLayer span", { hasText: "Sea ice moves with wind" }).first().click();
   const intro = page.locator('[data-active-file="f-intro"]');
-  const selected = intro.locator(".cm-selectionBackground").first();
+  const selected = intro.locator(".cm-textSelectionLayer .cm-selectionBackground").first();
   await expect(selected).toBeVisible();
   const line = await intro.locator(".cm-line", { hasText: "Sea ice moves with wind" }).boundingBox();
   const selection = await selected.boundingBox();
@@ -43,7 +43,7 @@ test("an owner compiles in the browser, clicks between source and PDF, and share
   const theirPdf = coauthor.getByRole("region", { name: "PDF" }).first();
   await expect(theirPdf.getByTestId("pdf-label")).toContainText("Compiled by Olive Owner");
   await theirPdf.locator(".textLayer span", { hasText: "Previous work used grids" }).first().click();
-  await expect(coauthor.locator('[data-active-file="f-intro"] .cm-selectionBackground').first()).toBeVisible();
+  await expect(coauthor.locator('[data-active-file="f-intro"] .cm-textSelectionLayer .cm-selectionBackground').first()).toBeVisible();
   await other.close();
 });
 

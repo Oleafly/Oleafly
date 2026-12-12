@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
+import { useDiffStore } from "@/store/diff";
 import { useSettingsStore } from "@/store/settings";
 import { useZenStore } from "@/store/zen";
 import { readWorkspaceLayout, restoreWorkspaceLayout } from "./workspace-layout";
@@ -7,6 +8,7 @@ import { readWorkspaceLayout, restoreWorkspaceLayout } from "./workspace-layout"
 beforeEach(() => {
   localStorage.clear();
   useZenStore.getState().end();
+  useDiffStore.setState({ maximized: null });
   useSettingsStore.setState({ defaultView: "editor-only", openInTree: true });
 });
 
@@ -97,6 +99,24 @@ describe("Zen mode and the saved layout", () => {
     useZenStore.getState().end();
     useSettingsStore.setState({ viewMode: "split" });
     expect(readWorkspaceLayout("zen-after").viewMode).toBe("split");
+    off();
+  });
+});
+
+describe("a maximized Diff tab and the saved layout", () => {
+  it("keeps the layout the maximized tab hides out of the saved layout", () => {
+    const off = restoreWorkspaceLayout("diff");
+    useSettingsStore.setState({ viewMode: "split", showTree: true, assistantOpen: true });
+    const saved = localStorage.getItem("oleafly.workspace.diff");
+
+    useDiffStore.setState({ maximized: { key: "changes:turn:1", restore: () => undefined } });
+    useSettingsStore.setState({ showTree: false, assistantOpen: false, viewMode: "editor" });
+    expect(localStorage.getItem("oleafly.workspace.diff")).toBe(saved);
+
+    useSettingsStore.setState({ showTree: true, assistantOpen: true, viewMode: "split" });
+    useDiffStore.setState({ maximized: null });
+    useSettingsStore.setState({ viewMode: "pdf" });
+    expect(readWorkspaceLayout("diff")).toMatchObject({ showTree: true, assistantOpen: true, viewMode: "pdf" });
     off();
   });
 });

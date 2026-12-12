@@ -26,7 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -659,7 +659,7 @@ function TimelineEntry({
               aria-label={t(($) => $.editor.checkpoints.entry.removeLabelNamed, { label })}
               disabled={busy}
               onClick={onRemoveLabel}
-              className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+              className={cn("flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100", DANGER_HOVER)}
             >
               <X className="size-3" />
             </button>
@@ -686,7 +686,7 @@ function TimelineEntry({
     >
       <span
         aria-hidden
-        className="absolute left-[14px] top-[18px] z-10 size-2.5 rounded-full border-2 border-popover bg-primary"
+        className="absolute left-[13px] top-[17px] z-10 size-3 rounded-full border-2 border-popover bg-primary"
       />
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -1507,14 +1507,14 @@ export function CheckpointsPanel({
           <span
             data-testid="checkpoint-rail"
             aria-hidden
-            className="absolute bottom-6 left-[18px] top-6 w-px bg-primary/40"
+            className="absolute bottom-6 left-[18px] top-6 w-0.5 rounded-full bg-primary/40"
           />
         ) : null}
         {publishing ? (
           <li data-testid="checkpoint-publishing" className="relative py-3 pl-10 pr-2">
             <span
               aria-hidden
-              className="absolute left-[14px] top-[18px] z-10 size-2.5 rounded-full border-2 border-dashed border-primary/60 bg-popover"
+              className="absolute left-[13px] top-[17px] z-10 size-3 rounded-full border-2 border-dashed border-primary/60 bg-popover"
             />
             <LoadingState size="compact" label={t(($) => $.editor.checkpoints.panel.publishing)} />
           </li>
@@ -1572,6 +1572,7 @@ export function CheckpointsPanel({
             type="button"
             variant="outline"
             size="sm"
+            className="bg-transparent"
             onClick={() => loadInspection(projectId, sessionRequest.current)}
           >
             {t(($) => $.editor.checkpoints.storage.tryAgain)}
@@ -1596,6 +1597,7 @@ export function CheckpointsPanel({
             type="button"
             variant="outline"
             size="sm"
+            className="bg-transparent"
             onClick={() => void checkpointRevealStore(projectId)}
           >
             <FolderOpen className="size-3.5" aria-hidden />
@@ -1727,6 +1729,7 @@ export function CheckpointsPanel({
         <Button
           variant="outline"
           size="sm"
+            className="bg-transparent"
           disabled={busy || !projectId || checkpointCount === 0}
           onClick={() => void exportArchive()}
         >
@@ -1740,6 +1743,7 @@ export function CheckpointsPanel({
         <Button
           variant="outline"
           size="sm"
+            className="bg-transparent"
           disabled={busy || !projectId}
           onClick={() => void importArchive()}
         >
@@ -1868,8 +1872,10 @@ export function CheckpointsPanel({
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              danger
               variant="outline"
               size="sm"
+            className="bg-transparent"
               disabled={busy || !projectId || !keepLatestDeletes}
               onClick={() => setConfirmation({ kind: "keep-latest" })}
             >

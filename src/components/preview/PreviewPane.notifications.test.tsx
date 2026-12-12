@@ -103,7 +103,6 @@ vi.mock("@/lib/toast", () => ({ toast: mocks.toast, notifyError: mocks.notifyErr
 vi.mock("@/lib/log", () => ({ logError: mocks.logError, logWarning: vi.fn() }));
 
 import { PreviewPane } from "./PreviewPane";
-import { sessionZoomByProject } from "./preview-zoom";
 
 const PROJECT = "notifications-fixture";
 const DESTINATION = "/Users/me/Downloads/Notifications_fixture.pdf";
@@ -184,7 +183,7 @@ beforeEach(() => {
   mocks.tauri.enabled = true;
   mocks.pdfSyncStatus.mockResolvedValue({ enabled: false, path: null, failed: null, localOnly: false });
   mocks.pdfSyncNoteSaved.mockResolvedValue(undefined);
-  sessionZoomByProject.clear();
+  localStorage.clear();
   useTourStore.setState({ activeTourId: null });
   mocks.pickSavePath.mockResolvedValue(DESTINATION);
   mocks.writeBytesFile.mockResolvedValue(undefined);

@@ -35,6 +35,7 @@ struct ApprovalsFile {
 
 impl ApprovalsFile {
     fn mode_for(&self, project_id: &str) -> ApprovalMode {
+        let project_id = crate::paths::base_project_id(project_id);
         if let Some(mode) = self.modes.get(project_id) {
             return *mode;
         }
@@ -119,8 +120,6 @@ const KNOWN_TOOLS: &[&str] = &[
     "write_file",
 ];
 
-const MCP_TOOL_PREFIX: &str = "mcp_ext_";
-
 const RETIRED_TOOLS: &[&str] = &["computer_use"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -168,7 +167,7 @@ fn unknown_tools(approvals: &ApprovalsFile) -> Vec<UnknownTool> {
         .filter(|tool| {
             !KNOWN_TOOLS.contains(&tool.as_str())
                 && !RETIRED_TOOLS.contains(&tool.as_str())
-                && !tool.starts_with(MCP_TOOL_PREFIX)
+                && !crate::mcp::client::is_agent_tool_name(tool)
         })
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
@@ -225,7 +224,7 @@ fn try_decisions_for(
 ) -> Result<BTreeMap<String, ToolDecision>, String> {
     Ok(read_file(root)?
         .decisions
-        .remove(project_id)
+        .remove(crate::paths::base_project_id(project_id))
         .unwrap_or_default())
 }
 
@@ -259,7 +258,7 @@ pub fn policy_for(
     let mode = approvals.mode_for(project_id);
     let decision = approvals
         .decisions
-        .get(project_id)
+        .get(crate::paths::base_project_id(project_id))
         .and_then(|decisions| decisions.get(tool))
         .copied()
         .filter(|decision| *decision == ToolDecision::Deny || mode == ApprovalMode::Custom);
@@ -309,7 +308,7 @@ pub fn helper_request_auto_approved(root: &Path, project_id: &str, kind: Option<
 fn has_deny_rule(approvals: &ApprovalsFile, project_id: &str) -> bool {
     approvals
         .decisions
-        .get(project_id)
+        .get(crate::paths::base_project_id(project_id))
         .is_some_and(|decisions| decisions.values().any(|d| *d == ToolDecision::Deny))
 }
 
@@ -333,7 +332,9 @@ pub fn set_mode(root: &Path, project_id: &str, mode: ApprovalMode) -> Result<(),
         .lock()
         .map_err(|_| "approval settings write lock is unavailable".to_string())?;
     let mut approvals = read_file(root)?;
-    approvals.modes.insert(project_id.to_string(), mode);
+    approvals
+        .modes
+        .insert(crate::paths::base_project_id(project_id).to_string(), mode);
     write_file(root, &approvals)
 }
 
@@ -343,6 +344,7 @@ pub fn set_decision(
     tool: &str,
     decision: Option<ToolDecision>,
 ) -> Result<(), String> {
+    let project_id = crate::paths::base_project_id(project_id);
     let _guard = APPROVALS_WRITE_LOCK
         .lock()
         .map_err(|_| "approval settings write lock is unavailable".to_string())?;
@@ -368,6 +370,7 @@ pub fn set_decision(
 }
 
 pub fn revoke_project_grants(root: &Path, project_id: &str) -> Result<bool, String> {
+    let project_id = crate::paths::base_project_id(project_id);
     let _guard = APPROVALS_WRITE_LOCK
         .lock()
         .map_err(|_| "approval settings write lock is unavailable".to_string())?;

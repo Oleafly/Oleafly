@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { type RefObject, useId, useRef } from "react";
+import { type KeyboardEvent, type RefObject, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { SEARCH_INPUT } from "@/components/ui/input";
@@ -14,7 +14,12 @@ export function SearchField({
   clearLabel,
   clearOnEscape = false,
   inputRef,
+  onKeyDown,
   className,
+  variant = "field",
+  initialFocus = false,
+  "aria-controls": controls,
+  "aria-activedescendant": activeDescendant,
 }: Readonly<{
   value: string;
   onChange: (value: string) => void;
@@ -23,7 +28,12 @@ export function SearchField({
   clearLabel?: string;
   clearOnEscape?: boolean;
   inputRef?: RefObject<HTMLInputElement | null>;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
+  variant?: "field" | "large" | "underline";
+  initialFocus?: boolean;
+  "aria-controls"?: string;
+  "aria-activedescendant"?: string;
 }>) {
   const { t } = useTranslation(["workspace"]);
   const inputId = useId();
@@ -35,15 +45,28 @@ export function SearchField({
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
-      <Search aria-hidden className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Search
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
+          variant === "underline" && "left-0 size-4",
+          variant === "field" && "left-2 size-3.5",
+          variant === "large" && "left-2.5 size-4",
+        )}
+      />
       <input
         id={inputId}
         ref={ref}
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        aria-controls={controls}
+        aria-activedescendant={activeDescendant}
         onKeyDown={(event) => {
-          if (!clearOnEscape || event.key !== "Escape" || value === "" || isImeEnter(event)) return;
+          onKeyDown?.(event);
+          if (event.defaultPrevented || !clearOnEscape || event.key !== "Escape" || value === "" || isImeEnter(event)) {
+            return;
+          }
           event.preventDefault();
           event.stopPropagation();
           onChange("");
@@ -51,7 +74,15 @@ export function SearchField({
         placeholder={placeholder ?? t(($) => $.workspace.tree.filterPlaceholder)}
         {...SEARCH_INPUT}
         data-modal-escape-inner={clearOnEscape && value !== "" ? "" : undefined}
-        className="h-7 w-full rounded-md border border-input bg-background/70 pl-7 pr-7 text-xs text-foreground placeholder:text-muted-foreground/75 placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:hidden"
+        data-modal-initial-focus={initialFocus ? "" : undefined}
+        className={cn(
+          "w-full pr-7 text-foreground placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:hidden",
+          variant === "underline" &&
+            "h-8 rounded-none border-0 border-b border-border/70 bg-transparent pl-6 text-sm transition-colors placeholder:text-muted-foreground focus:border-focus",
+          variant === "field" &&
+            "h-7 rounded-md border border-input bg-field pl-7 text-xs placeholder:text-muted-foreground/75",
+          variant === "large" && "h-[2.375rem] rounded-md border border-input bg-field pl-9 text-sm placeholder:text-muted-foreground",
+        )}
       />
       {value ? (
         <Tooltip label={clear} side="bottom" className="absolute right-0 top-1/2 -translate-y-1/2">

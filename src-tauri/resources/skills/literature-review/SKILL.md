@@ -226,9 +226,8 @@ curl -fsSL https://parallel.ai/install.sh | bash
 ```
 
 ### Required Python Packages
-```bash
-uv pip install requests  # For citation verification
-```
+None. `verify_citations.py` uses only the Python standard library. In Oleafly,
+the built-in `verify_citation` tool checks one DOI or title without Python.
 
 ### Required System Tools
 ```bash

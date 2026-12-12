@@ -104,7 +104,7 @@ describe("ThemeCustomization", () => {
     document.head.append(palette);
     open();
 
-    fireEvent.click(screen.getByRole("button", { name: customTheme.modeDark }));
+    fireEvent.click(screen.getByRole("radio", { name: customTheme.modeDark }));
     const swatch = (token: string) =>
       screen.getByLabelText(customTheme.pickColorDark.replace("{{token}}", token)).parentElement;
     expect(swatch(customTheme.tokens.background)).toHaveStyle({ backgroundColor: "#101820" });
@@ -118,7 +118,7 @@ describe("ThemeCustomization", () => {
     useSettingsStore.setState({ accentColor: "#db2777" });
     open();
 
-    fireEvent.click(screen.getByRole("button", { name: customTheme.modeDark }));
+    fireEvent.click(screen.getByRole("radio", { name: customTheme.modeDark }));
     const swatch = (token: string) =>
       screen.getByLabelText(customTheme.pickColorDark.replace("{{token}}", token)).parentElement;
     expect(swatch(customTheme.tokens.primary)).toHaveStyle({ backgroundColor: "#db2777" });
@@ -130,7 +130,7 @@ describe("ThemeCustomization", () => {
   it("keeps showing an edit made to the mode that is not on screen", async () => {
     open();
 
-    fireEvent.click(screen.getByRole("button", { name: customTheme.modeDark }));
+    fireEvent.click(screen.getByRole("radio", { name: customTheme.modeDark }));
     const field = tokenInput(customTheme.tokens.background, "dark");
     fireEvent.change(field, { target: { value: "#223344" } });
     fireEvent.blur(field, { target: { value: "#223344" } });
@@ -144,7 +144,7 @@ describe("ThemeCustomization", () => {
   it("edits the dark palette separately", async () => {
     open();
 
-    fireEvent.click(screen.getByRole("button", { name: customTheme.modeDark }));
+    fireEvent.click(screen.getByRole("radio", { name: customTheme.modeDark }));
     const field = tokenInput(customTheme.tokens.foreground, "dark");
     fireEvent.change(field, { target: { value: "#eeeeee" } });
     fireEvent.blur(field, { target: { value: "#eeeeee" } });

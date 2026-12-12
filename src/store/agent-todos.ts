@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { focusedAssistantScope } from "@/components/ai/chat-run-registry";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { readJson, removeKey, writeJson } from "@/lib/local-storage";
 
@@ -219,6 +220,7 @@ if (typeof window !== "undefined" && E2E_HOOKS) {
     __agentTodosSet?: (todos: AgentTodo[]) => void;
     __agentTodosClear?: () => void;
   };
-  w.__agentTodosSet = (todos) => useAgentTodoStore.setState({ todos });
-  w.__agentTodosClear = () => useAgentTodoStore.getState().clear();
+  w.__agentTodosSet = (todos) =>
+    useAgentTodoStore.setState((state) => withView(state, focusedAssistantScope(), { todos }));
+  w.__agentTodosClear = () => useAgentTodoStore.getState().clear(focusedAssistantScope());
 }

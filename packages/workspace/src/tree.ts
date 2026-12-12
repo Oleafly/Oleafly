@@ -1,4 +1,5 @@
 export type Direction = "row" | "column";
+export const MIN_WEIGHT = 0.08;
 export type Edge = "left" | "right" | "top" | "bottom";
 
 export interface Siblings<T> {

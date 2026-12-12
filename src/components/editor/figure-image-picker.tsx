@@ -5,6 +5,7 @@ import type { FileEntry } from "@oleafly/backend-port";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { figureDirectory } from "@/components/editor/figure-import";
 import { resolveVisualAssetUrl } from "@/components/editor/wysiwyg/asset-url";
 import { INSERTABLE_IMAGE_EXTENSIONS, isInsertableImagePath } from "@/lib/image-mime";
@@ -89,7 +90,7 @@ function ImageGrid({
             onClick={() => onChoose(path)}
             className={cn(
               "relative flex w-full flex-col gap-1 rounded-md border p-2 text-left transition-colors hover:bg-accent",
-              position >= 0 ? "border-primary bg-primary/5" : "border-border",
+              position >= 0 ? cn(SELECTED_BORDER, "bg-primary/5") : "border-border",
             )}
           >
             <Thumbnail path={path} />

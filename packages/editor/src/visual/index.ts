@@ -13,7 +13,7 @@ import { tableTheme } from "./table/theme";
 import { visualHighlightStyle, visualTheme } from "./theme";
 import type { VisualPorts } from "./types";
 
-export type { VisualImage, VisualPorts, VisualRange } from "./types";
+export type { VisualImage, VisualPicture, VisualPorts, VisualRange } from "./types";
 export { visualModeActive, visualPortsFacet } from "./facets";
 export { latexTreeLanguage, latexTreeParser, latexTreeSupport } from "../latex-tree";
 export {

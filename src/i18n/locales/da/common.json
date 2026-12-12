@@ -50,7 +50,8 @@
     "status": "Status",
     "description": "Beskrivelse",
     "optional": "Valgfri",
-    "required": "Påkrævet"
+    "required": "Påkrævet",
+    "about": "Om {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Billede fra {{host}}",
     "load": "Indlæs billede"
+  },
+  "diffStat": {
+    "added": "Tilføjede linjer: {{lines}}.",
+    "removed": "Fjernede linjer: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Gør panelet bredere for at dele det",
+    "needsHeight": "Gør panelet højere for at dele det"
+  },
+  "opening": {
+    "notes": "Initialiserer Oleafly Notes…",
+    "settings": "Initialiserer Indstillinger…",
+    "diagramComposer": "Initialiserer diagrameditoren…",
+    "wordCount": "Initialiserer Ordoptælling…",
+    "versioning": "Initialiserer Versionering…",
+    "hotkeys": "Initialiserer Tastaturgenveje…",
+    "renameSymbol": "Initialiserer Omdøb symbol…",
+    "renameFile": "Initialiserer Omdøb fil…",
+    "addCitation": "Initialiserer Tilføj citation…",
+    "zotero": "Initialiserer Zotero…",
+    "tableImport": "Initialiserer tabelimporten…",
+    "chapterImport": "Initialiserer kapitelimporten…",
+    "styleRule": "Initialiserer editoren til stilregler…",
+    "figure": "Initialiserer Indsæt figur…",
+    "saveSnippet": "Initialiserer Gem som kodestump…"
   }
 }

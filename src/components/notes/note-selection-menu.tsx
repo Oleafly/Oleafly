@@ -4,7 +4,8 @@ import { useEditorState } from "@tiptap/react";
 import { Bold, Code, Italic, Link, Strikethrough, Underline } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Divider, IconBtn } from "@/components/editor/EditorToolbar";
+import { IconBtn } from "@/components/editor/EditorToolbar";
+import { ToolbarDivider } from "@/components/ui/toolbar-overflow";
 import {
   applyLink,
   currentLinkHref,
@@ -69,7 +70,7 @@ export function NoteSelectionMenu({
               <Icon aria-hidden className="size-4" />
             </IconBtn>
           ))}
-          <Divider />
+          <ToolbarDivider />
           <TextColorMenu onColor={(spec) => applyTextColor(editor, spec)} color={state.textColor} onOpenChange={onHold} onCloseAutoFocus={back} />
           <ToolbarPopover icon={Link} label={t(($) => $.notes.toolbar.link)} menuRow={false} onOpenChange={hold}>
             <FieldForm
@@ -81,7 +82,7 @@ export function NoteSelectionMenu({
               onApply={(value) => applyLink(editor, value)}
             />
           </ToolbarPopover>
-          <Divider />
+          <ToolbarDivider />
         </>
       )}
       {children}

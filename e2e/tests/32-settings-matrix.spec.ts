@@ -329,13 +329,13 @@ test("appearance choice in settings sets the real theme", async ({ tauriPage }) 
   const before = await isDark();
   await openAppearanceTab(tauriPage, "app");
   await tauriPage.click(option("light"));
-  await expect(tauriPage.locator(option("light"))).toHaveAttribute("aria-pressed", "true");
+  await expect(tauriPage.locator(option("light"))).toHaveAttribute("aria-checked", "true");
   expect(await isDark()).toBe(false);
   await tauriPage.click(option("dark"));
-  await expect(tauriPage.locator(option("dark"))).toHaveAttribute("aria-pressed", "true");
+  await expect(tauriPage.locator(option("dark"))).toHaveAttribute("aria-checked", "true");
   expect(await isDark()).toBe(true);
   await tauriPage.click(option("system"));
-  await expect(tauriPage.locator(option("system"))).toHaveAttribute("aria-pressed", "true");
+  await expect(tauriPage.locator(option("system"))).toHaveAttribute("aria-checked", "true");
   const systemDark = await tauriPage.evaluate<boolean>(
     `!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches)`,
   );

@@ -64,7 +64,6 @@
       "sectionLabel": "CLI 代理程式",
       "signInCommandLabel": "登入指令",
       "versionLabel": "版本",
-      "updateBridge": "更新橋接程式",
       "program": {
         "label": "程式",
         "bridgeLabel": "{{cli}} 程式",
@@ -189,6 +188,48 @@
           "command": "請使用 hermes，或以 / 開頭的完整路徑。",
           "profile": "請使用小寫字母、數字、連字號和底線。"
         }
+      },
+      "picker": {
+        "title": "模型選擇器",
+        "description": "隱藏的代理程式仍會保留對話與設定，只是不再出現在模型選擇器中。",
+        "installed_other": "已安裝 {{count}} 個",
+        "show": "在模型選擇器中顯示",
+        "reorder": "調整 {{agent}} 的順序"
+      },
+      "performance": {
+        "title": "效能",
+        "lowerPriority": {
+          "label": "保持 Oleafly 回應順暢",
+          "description": "代理程式及其執行的指令會使用稍低的 CPU 優先順序，讓代理程式工作時打字與編譯依然順暢。對變更後啟動的代理程式生效。"
+        }
+      },
+      "updates": {
+        "title": "更新",
+        "automatic": {
+          "label": "自動檢查代理程式更新",
+          "description": "在你開啟這個頁面時，以及頁面保持開啟期間每小時，檢查 Claude Code、Codex 和其他命令列工具是否有新版本。"
+        },
+        "status": {
+          "available_other": "有 {{count}} 個可用更新",
+          "upToDate": "所有代理程式皆已是最新版本",
+          "notChecked": "尚未檢查",
+          "checking": "正在檢查更新"
+        },
+        "checkNow": "立即檢查",
+        "checkedJustNow": "剛剛檢查過",
+        "checked": "{{time}}檢查過",
+        "outdated": "{{agent}} {{installed}}，最新版本 {{latest}}",
+        "bridgeOutdated": "{{agent}} 橋接程式 {{installed}}，最新版本 {{latest}}",
+        "update": "更新",
+        "updating": "更新中",
+        "copyCommand": "複製指令",
+        "waiting": "正在等候另一個代理程式更新完成。",
+        "updated": "已將 {{agent}} 更新至 {{version}}。",
+        "unchanged": "更新已完成，但 {{agent}} 回報的版本仍是 {{version}}。"
+      },
+      "mcpServers": {
+        "label": "載入我的 Claude Code MCP 伺服器",
+        "description": "開啟：Claude Code 也會啟動你為它設定的 MCP 伺服器與連接器，新對話會等候它們連線，通常需要幾秒鐘。關閉：對話會更快開始，且只使用 Oleafly 的工具。對新對話與重新啟動的對話生效。"
       }
     },
     "approvals": {
@@ -358,7 +399,18 @@
       "title": "模型",
       "unreachable": "無法連上這個供應商。",
       "unreadableList": "供應商回傳了 Oleafly 無法讀取的模型。",
-      "updated": "更新於 {{time}}"
+      "updated": "更新於 {{time}}",
+      "favorites": {
+        "title": "在這台電腦上無法使用的我的最愛",
+        "description": "這些模型的供應商或代理程式沒有在這裡設定，因此模型選擇器不會顯示它們。如果你有同步設定，在這裡移除也會從你的其他電腦上移除。",
+        "removeAriaLabel": "從我的最愛移除 {{model}}",
+        "addAriaLabel": "將 {{model}} 加入我的最愛",
+        "removeOrphanAriaLabel": "從我的最愛移除 {{provider}} 的模型 {{model}}"
+      },
+      "enabledAndFavoriteCount_other": "已啟用 {{enabled}}/{{total}}，我的最愛 {{count}} 個",
+      "filterLabel": "篩選模型",
+      "noMatch": "沒有符合這個篩選條件的模型。",
+      "showInPickers": "在模型選擇器中顯示 {{model}}"
     },
     "personas": {
       "addStarter": "新增角色",
@@ -497,7 +549,8 @@
         "mcp": "MCP",
         "personas": "角色",
         "providers": "供應商與金鑰",
-        "skills": "技能"
+        "skills": "技能",
+        "dictation": "聽寫"
       }
     },
     "skills": {
@@ -664,6 +717,39 @@
         "saved": "Mathpix 金鑰已儲存。",
         "removed": "Mathpix 金鑰已移除。",
         "privacy": "Oleafly 會要求 Mathpix 不保留你的影像，並在讀取結果後從 Mathpix 刪除每個 PDF。"
+      }
+    },
+    "dictation": {
+      "description": "對著助理的訊息方塊說話。語音會在這台電腦上轉錄，不會離開這台電腦。聽寫最適合一般文字，口述的數學式和 LaTeX 指令效果不佳。",
+      "unsupported": "聽寫需要 macOS 13.3 或更新版本。",
+      "unsupportedProcessor": "聽寫需要支援 AVX2 的處理器，而這台電腦的處理器不支援。",
+      "model": {
+        "label": "聽寫模型",
+        "description": "從 Hugging Face 下載一次，並保存在這台電腦上。模型越大越準確，但速度越慢。",
+        "fast": "快速（base，{{size}}）",
+        "accurate": "準確（small，{{size}}）",
+        "best": "最佳（large-v3-turbo，{{size}}）",
+        "ready": "已下載",
+        "downloading": "正在下載 {{progress}}",
+        "download": "下載",
+        "downloadFailed": "下載失敗：{{message}}"
+      },
+      "language": {
+        "label": "語言",
+        "description": "Whisper 會自行偵測語言。選擇一種語言可讓轉錄更準確。",
+        "auto": "自動偵測",
+        "search": "搜尋語言"
+      },
+      "microphone": {
+        "label": "麥克風",
+        "description": "聽寫時用來錄音的麥克風。",
+        "default": "系統預設"
+      },
+      "enter": {
+        "label": "聽寫時按 Enter",
+        "description": "聽寫時按 Enter 的作用。按 Escape 可取消。",
+        "insert": "停止並插入",
+        "send": "停止、插入並傳送"
       }
     }
   },
@@ -2640,6 +2726,30 @@
       "notesForward": {
         "description": "返回後再次前進。",
         "label": "筆記：前進"
+      },
+      "splitTerminalSideBySide": {
+        "description": "在你正在輸入的終端機旁邊開啟另一個終端機。",
+        "label": "左右分割終端機"
+      },
+      "splitTerminalStacked": {
+        "description": "在你正在輸入的終端機下方開啟另一個終端機。",
+        "label": "上下分割終端機"
+      },
+      "toggleDiffPanel": {
+        "label": "切換差異",
+        "description": "在「差異」分頁中顯示目前聊天的變更，若分頁已顯示則將它關閉。"
+      },
+      "assistantModelPicker": {
+        "label": "開啟模型選擇器",
+        "description": "在助理的訊息方塊取得焦點時開啟模型選擇器。"
+      },
+      "assistantEffort": {
+        "label": "變更推理強度",
+        "description": "在助理的訊息方塊取得焦點時切換到下一個推理強度。"
+      },
+      "startDictation": {
+        "label": "開始聽寫",
+        "description": "開始在助理的訊息方塊中聽寫。在你選擇按鍵之前，不會設定快捷鍵。"
       }
     },
     "application": {
@@ -2650,7 +2760,8 @@
       "recording": "錄製中",
       "resetAriaLabel": "重設 {{action}}",
       "recorded": "{{action}} 的快捷鍵已設為 {{shortcut}}",
-      "resetDone": "{{action}} 的快捷鍵已還原為 {{shortcut}}"
+      "resetDone": "{{action}} 的快捷鍵已還原為 {{shortcut}}",
+      "unbound": "未設定"
     },
     "builtIn": {
       "labels": {
@@ -2816,6 +2927,15 @@
         "descriptionMac": "登入時 Oleafly 會在背景開啟。關閉視窗後它仍留在選單列中，因此快速鍵一律可用。可從選單列圖示結束。",
         "description": "登入時 Oleafly 會在背景開啟。關閉視窗後它仍留在系統匣中，因此快速鍵一律可用。可從系統匣圖示結束。"
       }
+    },
+    "terminalKeys": {
+      "clear": "清除終端機",
+      "menu": "開啟終端機選單",
+      "copy": "從終端機複製",
+      "paste": "貼到終端機",
+      "undo": "在終端機中復原",
+      "move": "在終端機中移動游標",
+      "delete": "在終端機中刪除文字"
     }
   },
   "systemIntegration": {
@@ -2941,6 +3061,7 @@
     "levels": {
       "label": "層級",
       "all": "全部",
+      "info": "資訊",
       "warning": "警告",
       "error": "錯誤"
     },
@@ -2952,12 +3073,19 @@
     "actions": {
       "export": "匯出",
       "openFolder": "開啟記錄檔資料夾",
-      "clear": "清除"
+      "clear": {
+        "all": "清除所有記錄檔",
+        "info": "清除資訊條目",
+        "warning": "清除警告",
+        "error": "清除錯誤"
+      }
     },
     "groups": {
       "today": "今天",
       "yesterday": "昨天"
     },
+    "count_other": "{{count}} 筆條目",
+    "filteredCount_other": "顯示 {{shown}} / {{count}} 筆條目",
     "newestFirst": "最新的在前",
     "privateDetails": "私密內容，匯出時不會包含",
     "copyEntry": "複製條目",
@@ -2977,9 +3105,14 @@
       "showAll": "顯示所有層級"
     },
     "clear": {
-      "title": "要清除所有記錄檔嗎？",
-      "confirm": "清除記錄檔",
-      "description_other": "這會刪除這台電腦上的全部 {{count}} 筆條目和記錄檔。已匯出的記錄檔仍會保留在你儲存的位置。"
+      "title": {
+        "all": "要清除所有記錄檔嗎？",
+        "info": "要清除資訊條目嗎？",
+        "warning": "要清除警告嗎？",
+        "error": "要清除錯誤嗎？"
+      },
+      "description_other": "這會刪除這台電腦上的全部 {{count}} 筆條目和記錄檔。已匯出的記錄檔仍會保留在你儲存的位置。",
+      "levelDescription_other": "這會刪除此層級的全部 {{count}} 筆條目。其他內容會保留。"
     },
     "toast": {
       "exported": "已將記錄檔儲存到 {{name}}。",
@@ -2989,9 +3122,7 @@
     },
     "dialog": {
       "filterName": "Zip 壓縮檔"
-    },
-    "count_other": "{{count}} 筆條目",
-    "filteredCount_other": "顯示 {{shown}} / {{count}} 筆條目"
+    }
   },
   "snippets": {
     "switches": {
@@ -3019,7 +3150,7 @@
       "mine": "我的",
       "packs": "片段包",
       "builtIn": "內建",
-      "add": "新增片段包或匯入…",
+      "add": "新增片段包或匯入",
       "useCollection": "使用 {{name}}",
       "search": "搜尋名稱、觸發詞或文字",
       "language": "語言",

@@ -86,6 +86,8 @@ export interface PdfReaderOptions {
   readonly surfaceKey?: unknown;
   readonly active?: boolean;
   readonly keyboard?: boolean;
+  readonly pageHidden?: boolean;
+  readonly showPage?: () => void;
   readonly onUserZoom?: () => void;
   readonly initialLoadState?: PdfLoadState;
 }
@@ -96,6 +98,8 @@ export function usePdfReader({
   surfaceKey,
   active = true,
   keyboard = true,
+  pageHidden = false,
+  showPage,
   onUserZoom,
   initialLoadState = INITIAL_PDF_LOAD_STATE,
 }: PdfReaderOptions) {
@@ -133,7 +137,7 @@ export function usePdfReader({
   const onUserZoomRef = useRef(onUserZoom);
   onUserZoomRef.current = onUserZoom;
 
-  const pdfPosition = usePdfPosition(positionKey, pdfRef, scrollBoxRef, rotation === readyRotationRef.current);
+  const pdfPosition = usePdfPosition(positionKey, pdfRef, scrollBoxRef, rotation === readyRotationRef.current, active);
   useOverlayScrollbar(scrollBoxRef, PDF_SCROLL_AXES);
 
   const setClampedScale = useCallback((next: number) => {
@@ -192,7 +196,7 @@ export function usePdfReader({
   };
 
   const markPage = (current: number, total: number) => {
-    pdfPosition.onPage(current);
+    pdfPosition.onPage();
     setPage(current);
     setNumPages(total);
   };
@@ -214,6 +218,20 @@ export function usePdfReader({
   useEffect(() => {
     if (numPages <= 1 && layout === "double") setLayout("single");
   }, [layout, numPages]);
+
+  const layoutFit = useRef<PdfFitMode | null>(null);
+  const chooseLayout = useCallback((next: PdfLayout) => {
+    layoutFit.current = next === "double" ? "width" : "height";
+    setLayout(next);
+  }, []);
+
+  useEffect(() => {
+    void layout;
+    const mode = layoutFit.current;
+    if (mode === null) return;
+    layoutFit.current = null;
+    userZoom(() => fitPreview(mode));
+  }, [layout, fitPreview, userZoom]);
 
   useEffect(() => {
     void surfaceKey;
@@ -244,6 +262,8 @@ export function usePdfReader({
   usePdfKeyboardShortcuts({
     rootRef,
     enabled: keyboard,
+    pageHidden,
+    showPage,
     searchOpen,
     outlineOpen,
     searchInputRef,
@@ -268,6 +288,7 @@ export function usePdfReader({
     userZoom,
     layout,
     setLayout,
+    chooseLayout,
     rotation,
     setRotation,
     rotationPending,
@@ -305,6 +326,7 @@ export function usePdfReader({
     submitPassword,
     markLoadState,
     markPage,
+    onScrollPosition: pdfPosition.onScroll,
     isFs,
     fsToolbarHidden,
     setFsToolbarHidden,

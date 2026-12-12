@@ -127,7 +127,7 @@ export function CreatePersonaDialog({ open, onOpenChange, onSubmit, editing }: R
               <SelectTrigger id="persona-color" data-testid="persona-color">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[130]">
+              <SelectContent>
                 {PERSONA_COLORS.map((c) => (
                   <SelectItem key={c.key} value={c.key}>
                     <span className="flex items-center gap-2">
@@ -153,7 +153,7 @@ export function CreatePersonaDialog({ open, onOpenChange, onSubmit, editing }: R
               onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))}
               rows={5}
               placeholder={t(($) => $.settings.ai.personas.form.instructionsPlaceholder)}
-              className="w-full resize-y rounded-md border bg-background px-2.5 py-2 text-xs leading-relaxed"
+              className="w-full resize-y rounded-md border bg-transparent px-2.5 py-2 text-xs leading-relaxed"
             />
           </div>
           {error && <p className="text-xs text-destructive">{error}</p>}

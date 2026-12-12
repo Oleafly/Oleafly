@@ -118,6 +118,17 @@ describe("chat persistence on disk", () => {
     expect(store.getState().skippedOnLoad).toBe(2);
   });
 
+  it("counts a chat that was created while the saved ones were read", async () => {
+    putOnDisk(chat("p1", "a", 1));
+    let answer: (loaded: { json: string; skipped: number }) => void = () => {};
+    mocks.chatsLoad.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    const ids = chatsModule.savedChatIds("p1");
+    const made = store.getState().create("p1", null);
+    answer({ json: JSON.stringify([chat("p1", "a", 1)]), skipped: 0 });
+
+    expect(await ids).toEqual(new Set(["a", made.id]));
+  });
+
   it("saves only the chat that changed", async () => {
     putOnDisk(chat("p1", "a", 1), chat("p1", "b", 2));
     await store.getState().load("p1");
@@ -341,6 +352,26 @@ describe("chat persistence on disk", () => {
     await settle();
     expect(savedOnDisk("p1", created.id)).not.toHaveProperty("effort");
     expect(savedOnDisk("p1", created.id)).not.toHaveProperty("web");
+  });
+
+  it("stores the model a chat was sent with, and replaces it when a later message uses another", async () => {
+    await store.getState().load("p1");
+    const glm = { providerId: "zai", modelId: "glm-5.3", name: "GLM-5.3" };
+    const created = store.getState().create("p1", null, { model: glm });
+    await settle();
+    expect(savedOnDisk("p1", created.id)).toMatchObject({ model: glm });
+
+    const claude = { providerId: "anthropic", modelId: "claude-opus-5-5", name: "Claude Opus 5.5" };
+    store.getState().setChatSettings(created.id, { model: claude });
+    await settle();
+    expect(savedOnDisk("p1", created.id)).toMatchObject({ model: claude });
+    expect(store.getState().byId(created.id)?.model).toEqual(claude);
+
+    const bare = store.getState().create("p1", null);
+    expect(bare).not.toHaveProperty("model");
+    expect(chatsModule.sameChatModel(claude, { ...claude })).toBe(true);
+    expect(chatsModule.sameChatModel(claude, glm)).toBe(false);
+    expect(chatsModule.sameChatModel(undefined, glm)).toBe(false);
   });
 
   it("adds cache tokens and keeps the latest context", async () => {
@@ -708,38 +739,5 @@ describe("chat editing", () => {
 
     expect(mocks.agentThreadDelete).toHaveBeenCalledWith("thread-live");
     expect(store.getState().activeId).toBe(other.id);
-  });
-});
-
-describe("chat test hooks", () => {
-  const hooks = () =>
-    window as unknown as {
-      __chatStartFresh: () => string | null;
-      __chatUsageAdd: (chatId: string, delta: { inputTokens: number; outputTokens: number; steps: number }) => void;
-      __chatUsageGet: (chatId: string) => unknown;
-      __chatEnsureAndUsage: (delta: { inputTokens: number; outputTokens: number; steps: number }) => unknown;
-    };
-
-  it("does nothing without an open project", () => {
-    expect(hooks().__chatStartFresh()).toBeNull();
-    expect(hooks().__chatEnsureAndUsage({ inputTokens: 1, outputTokens: 1, steps: 1 })).toBeNull();
-    expect(hooks().__chatUsageGet("missing")).toBeNull();
-  });
-
-  it("starts chats and reports their usage", async () => {
-    await store.getState().load("p1");
-
-    const ensured = hooks().__chatEnsureAndUsage({ inputTokens: 2, outputTokens: 3, steps: 1 });
-    expect(ensured).toMatchObject({ inputTokens: 2, outputTokens: 3, runs: 1 });
-
-    const fresh = hooks().__chatStartFresh();
-    expect(fresh).toEqual(expect.any(String));
-    store.getState().setActive(fresh);
-    hooks().__chatUsageAdd(fresh ?? "", { inputTokens: 5, outputTokens: 0, steps: 2 });
-    expect(hooks().__chatEnsureAndUsage({ inputTokens: 1, outputTokens: 0, steps: 0 })).toMatchObject({
-      inputTokens: 6,
-      runs: 2,
-    });
-    expect(hooks().__chatUsageGet(fresh ?? "")).toMatchObject({ inputTokens: 6 });
   });
 });

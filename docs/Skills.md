@@ -453,11 +453,10 @@ telling you to go find it.
   Oleafly's skills show up as failed.
 - Edit a bundled skill's `SKILL.md` on disk, reopen Settings, and confirm it
   now shows an **Update** button instead of updating silently.
-- Start a run, use **Steer now** on a queued follow-up, and confirm the chip
+- Start a run, use **Send now** on a queued message, and confirm its bubble
   reads "Steered into the running turn" and a "Steered" label appears on that
-  message once it lands; steer one after the run has already finished and
-  confirm it is sent automatically as the next turn instead of showing an
-  error.
+  message once it lands. When the run finishes before a message lands,
+  confirm the message goes out as the next turn instead of showing an error.
 
 ## Licensing
 

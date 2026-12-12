@@ -337,6 +337,14 @@
       "keywords": "pdf visning vis skjul opdel kun editor",
       "label": "Vis eller skjul PDF-visningen"
     },
+    "detachPreview": {
+      "keywords": "pdf forhåndsvisning separat nyt vindue løsriv anden skærm",
+      "label": "Åbn PDF'en i et nyt vindue"
+    },
+    "dockPreview": {
+      "keywords": "pdf forhåndsvisning sæt tilbage fastgør vindue",
+      "label": "Sæt PDF'en tilbage"
+    },
     "swapEditorPreview": {
       "keywords": "byt editor forhåndsvisning pdf sider panel rækkefølge layout",
       "label": "Byt om på editor og forhåndsvisning"
@@ -425,6 +433,18 @@
     "saveSnippet": {
       "keywords": "kodestump snippet skabelon gem markering genbrug",
       "label": "Gem markering som kodestump"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "flyt terminal under nedenfor assistent chat kolonne stabl dok move below assistant column stack dock",
+      "label": "Flyt terminalen ind under assistenten"
+    },
+    "showDiff": {
+      "label": "Vis forskelle",
+      "keywords": "forskelle ændringer tur redigeringer agent gennemgang sammenlign diff changes turn edits review compare"
+    },
+    "startDictation": {
+      "label": "Start diktering",
+      "keywords": "diktér diktering stemme tale mikrofon transskribér dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -550,7 +570,8 @@
   },
   "devMenu": {
     "inspect": "Inspicer",
-    "refreshApp": "Genindlæs appen"
+    "refreshApp": "Genindlæs appen",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1086,7 +1107,7 @@
         "saveFailed": "Indstillingen for PhiTeX kunne ikke gemmes. Prøv igen."
       },
       "pdfReview": {
-        "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. I assistentens Gennemgå-liste kan du også fortryde eller gentage en enkelt ændring i en fil. Slået fra som standard, mens funktionen er i beta.",
+        "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. Du kan også acceptere eller tilbageføre hver ændring, assistenten foretager. Slået fra som standard, mens funktionen er i beta.",
         "label": "PDF-gennemgang"
       },
       "researchTasks": {
@@ -1259,7 +1280,7 @@
     "continueMerge": "Fuldfør fletningen",
     "copyCommitId": "Kopier commit-id",
     "create": "Opret",
-    "createBranch": "Opret branch…",
+    "createBranch": "Opret branch",
     "credentialRemoved": "Fjernede de gemte adgangsoplysninger fra denne Git-remote.",
     "credentialWarning": "Ældre versioner af Oleafly gemte adgangsoplysninger i denne Git-remote.",
     "discard": "Kasser ændringerne",
@@ -1345,7 +1366,14 @@
     "workingChangeCount_one": "{{count}} ændring i arbejdstræet",
     "workingChangeCount_other": "{{count}} ændringer i arbejdstræet",
     "useCurrent": "Brug den nuværende",
-    "useIncoming": "Brug den indkomne"
+    "useIncoming": "Brug den indkomne",
+    "openChanges": "Åbn ændringer",
+    "searchRefs": "Søg i refs",
+    "searchRefsLabel": "Søg i refs",
+    "currentBranchTag": "aktuel",
+    "worktreeBranchTag": "arbejdstræ",
+    "noBranchMatch": "Ingen matchende brancher",
+    "finishMergeToSwitch": "Gør fletningen færdig, før du skifter branch."
   },
   "splash": {
     "initializing": "Initialiserer Oleafly",

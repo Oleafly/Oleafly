@@ -1231,7 +1231,7 @@ pub(crate) fn retry_pending_checkpoint_cleanup() -> Result<(), String> {
     }
 }
 
-fn directory_size(root: &Path) -> u64 {
+pub(crate) fn directory_size(root: &Path) -> u64 {
     let Ok(root) = root.canonicalize() else {
         return 0;
     };
@@ -1370,6 +1370,10 @@ pub(crate) fn recycle_project_directory(
     #[cfg(test)]
     maybe_inject_recycle_crash(RecycleCrashPoint::RecycleMove)?;
     Ok(recycle_id)
+}
+
+pub(crate) fn recycled_project(recycle_id: &str) -> Result<PathBuf, String> {
+    recycled_project_dir(&recycle_entry_dir(recycle_id)?)
 }
 
 #[cfg(test)]

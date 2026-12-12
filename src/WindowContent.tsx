@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { lazy } from "@/lib/preloadable";
 import App from "./App";
 import { Contained } from "@/components/Contained";
-import { DevContextMenu } from "@/components/layout/DevContextMenu";
 import { IndexKeeper } from "@/components/editor/IndexKeeper";
 import { ZoteroKeeper } from "@/components/zotero/ZoteroKeeper";
 import { ThemeProvider } from "@/lib/theme";
@@ -28,12 +27,16 @@ import { mountOnFirstOpen } from "@/lib/mount-on-first-open";
 import { StoredAppTypography } from "@/lib/app-typography";
 import { AppZoom } from "@/lib/app-zoom";
 import { AppIcon } from "@/lib/app-icon";
+import { AppAppearance } from "@/lib/app-appearance";
 import { AdminConsoleSlot } from "@/components/collab/CollabSlots";
 
 export type WindowView = "main" | "update" | "preview" | "present" | "presenter" | "admin" | "capture";
 
 const queryClient = appQueryClient();
 
+const DevContextMenu = import.meta.env.DEV
+  ? lazy(() => import("@/components/layout/DevContextMenu").then((module) => ({ default: module.DevContextMenu })))
+  : null;
 const UpdateWindow = lazy(() =>
   import("@/components/layout/UpdateWindow").then((module) => ({ default: module.UpdateWindow })),
 );
@@ -50,14 +53,14 @@ const RenameDialog = mountOnFirstOpen(
     import("@/components/layout/RenameDialog").then((module) => ({ default: module.RenameDialog })), { warm: true }),
   () => useRenameStore((state) => state.sym !== null),
   () => useRenameStore.getState().close(),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="renameSymbol" /> },
 );
 const FileRenameDialog = mountOnFirstOpen(
   lazy(() =>
     import("@/components/layout/FileRenameDialog").then((module) => ({ default: module.FileRenameDialog })), { warm: true }),
   () => useFileRenameStore((state) => state.target !== null),
   () => useFileRenameStore.getState().close(),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="renameFile" /> },
 );
 const FileReferencesDialog = lazy(() =>
   import("@/components/files/FileReferencesDialog").then((module) => ({ default: module.FileReferencesDialog })), { warm: true });
@@ -66,7 +69,7 @@ const AddCitationDialog = mountOnFirstOpen(
     import("@/components/layout/AddCitationDialog").then((module) => ({ default: module.AddCitationDialog })), { warm: true }),
   () => useCitationStore((state) => state.open),
   () => useCitationStore.getState().setOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="addCitation" /> },
 );
 const ZoteroDialogs = mountOnFirstOpen(
   lazy(() =>
@@ -86,42 +89,42 @@ const ZoteroDialogs = mountOnFirstOpen(
     zotero.handList?.resolve(false);
     zotero.closeBulk();
   },
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="zotero" /> },
 );
 const TableImportDialog = mountOnFirstOpen(
   lazy(() =>
     import("@/components/editor/TableImportDialog").then((module) => ({ default: module.TableImportDialog })), { warm: true }),
   () => useTableImportStore((state) => state.open),
   () => useTableImportStore.getState().setOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="tableImport" /> },
 );
 const ChapterImportDialog = mountOnFirstOpen(
   lazy(() =>
     import("@/components/editor/ChapterImportDialog").then((module) => ({ default: module.ChapterImportDialog })), { warm: true }),
   () => useChapterImportStore((state) => state.open),
   () => useChapterImportStore.getState().setOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="chapterImport" /> },
 );
 const StyleRuleDialog = mountOnFirstOpen(
   lazy(() =>
     import("@/components/preflight/StyleRuleDialog").then((module) => ({ default: module.StyleRuleDialog }))),
   () => useStyleRuleDialogStore((state) => state.open),
   () => useStyleRuleDialogStore.getState().setOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="styleRule" /> },
 );
 const FigureDialog = mountOnFirstOpen(
   lazy(() =>
     import("@/components/editor/FigureDialog").then((module) => ({ default: module.FigureDialog })), { warm: true }),
   () => useFigureDialogStore((state) => state.open),
   () => useFigureDialogStore.getState().setOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="figure" /> },
 );
 const SaveSnippetDialog = mountOnFirstOpen(
   lazy(() =>
     import("@/features/snippets/SaveSnippetDialog").then((module) => ({ default: module.SaveSnippetDialog }))),
   () => useSaveSnippetDialog((state) => state.selection !== null),
   () => useSaveSnippetDialog.getState().close(),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="saveSnippet" /> },
 );
 const PresentationWindow = lazy(() =>
   import("@/components/presentation/PresentationWindow").then((module) => ({ default: module.PresentationWindow })),
@@ -152,14 +155,6 @@ const TypstDocumentPanels = mountOnFirstOpen(
   () => useTypstDocumentPanelStore.getState().closePanel(),
 );
 
-const ReactQueryDevtools = import.meta.env.DEV
-  ? lazy(() =>
-      import("@tanstack/react-query-devtools").then((m) => ({
-        default: m.ReactQueryDevtools,
-      })),
-    )
-  : null;
-
 export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
   if (view === "update") {
     return (
@@ -178,11 +173,13 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
         <ThemeProvider>
           <StoredAppTypography />
           <AppZoom />
+          <AppAppearance />
           <Suspense fallback={null}>
             <PreviewWindow />
           </Suspense>
           <Toaster />
           <Announcer />
+          <ConfirmHost />
         </ThemeProvider>
       </QueryClientProvider>
     );
@@ -229,9 +226,13 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       </Contained>
       <Announcer />
       <ConfirmHost />
-      <Contained>
-        <DevContextMenu />
-      </Contained>
+      {DevContextMenu && (
+        <Contained>
+          <Suspense fallback={null}>
+            <DevContextMenu />
+          </Suspense>
+        </Contained>
+      )}
       <Contained>
         <IndexKeeper />
       </Contained>
@@ -254,11 +255,6 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       <SaveSnippetDialog />
       <TypstMigrationHost />
       <TypstDocumentPanels />
-      {ReactQueryDevtools && (
-        <Suspense fallback={null}>
-          <ReactQueryDevtools initialIsOpen={false} />
-        </Suspense>
-      )}
     </QueryClientProvider>
   );
 }

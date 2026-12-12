@@ -1,13 +1,14 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider, useTranslation } from "react-i18next";
-import { Package, Search } from "lucide-react";
+import { Package } from "lucide-react";
 import { create } from "zustand";
 import { i18n } from "@/i18n";
 import { ModalShell } from "@/components/ui/modal-shell";
-import { Input, SEARCH_INPUT } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/empty";
+import { InfoHint } from "@/components/ui/info-hint";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { describeError } from "@/lib/app-error";
 import { formatDate } from "@/lib/intl";
@@ -53,6 +54,7 @@ export interface PackagesProvider<P, C> {
   categories?(packages: readonly P[]): string[];
   useRowContext(open: boolean, onClose: () => void): C;
   renderNotice?(context: C): ReactNode;
+  titleHint?(context: C): string | null;
   renderRow(pkg: P, context: C): ReactNode;
   renderFooter?(context: C): ReactNode;
 }
@@ -73,7 +75,7 @@ function listNotice<P>(
   return offline ? labels.staleOffline(date) : labels.stale(date);
 }
 
-export function PackagesDialog<P, C>({
+export function PackagesPanel<P, C>({
   provider,
   open,
   onClose,
@@ -121,37 +123,30 @@ export function PackagesDialog<P, C>({
     results.length > MAX_ROWS ? labels.resultsCapped(MAX_ROWS, results.length) : labels.results(results.length);
   const notice = listState.status === "ready" ? listNotice(labels, listState.list, offline) : null;
   const providerNotice = provider.renderNotice?.(context);
+  const hint = provider.titleHint?.(context) ?? null;
 
   return (
-    <ModalShell
-      open={open}
-      onClose={onClose}
-      closeLabel={labels.close()}
-      align="top"
-      portal
-      labelledBy={titleId}
-      className="flex max-h-[75vh] w-[40rem] max-w-[92vw] flex-col"
-    >
-      <div className="flex items-center gap-2 border-b px-3 py-2.5">
+    <>
+      <div className="flex items-center gap-2 px-3 pb-1 pt-3">
         <Package aria-hidden="true" className="size-4 text-muted-foreground" />
         <span id={titleId} className="text-sm font-semibold">
           {labels.title()}
         </span>
+        {hint ? (
+          <InfoHint label={hint} side="bottom">
+            {hint}
+          </InfoHint>
+        ) : null}
       </div>
-      <div className="flex flex-col gap-2 border-b p-3">
-        <div className="flex items-center gap-2 rounded-md bg-muted/30 py-1 pl-2.5 pr-1 dark:bg-background">
-          <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <Input
-            {...SEARCH_INPUT}
-            data-modal-initial-focus
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={labels.searchPlaceholder()}
-            aria-label={labels.searchLabel()}
-            maxLength={128}
-            className="h-8 w-full border-0 bg-transparent text-sm shadow-none placeholder:text-muted-foreground"
-          />
-        </div>
+      <div className="flex flex-col gap-2 px-3 py-2">
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          label={labels.searchLabel()}
+          placeholder={labels.searchPlaceholder()}
+          variant="large"
+          initialFocus
+        />
         {categories.length > 0 && (
           <fieldset className="flex flex-wrap gap-1">
             <legend className="sr-only">{labels.categories?.()}</legend>
@@ -177,7 +172,7 @@ export function PackagesDialog<P, C>({
           </fieldset>
         )}
       </div>
-      {providerNotice && <div className="flex flex-col gap-1.5 border-b px-3 py-2">{providerNotice}</div>}
+      {providerNotice && <div className="flex flex-col gap-1.5 px-3 pb-2">{providerNotice}</div>}
       <div ref={listRef} className="min-h-0 flex-1 overflow-auto">
         {listState.status === "loading" && <LoadingState className="p-3" label={labels.loading()} />}
         {listState.status === "error" && (
@@ -204,6 +199,26 @@ export function PackagesDialog<P, C>({
         )}
       </div>
       {provider.renderFooter?.(context)}
+    </>
+  );
+}
+
+export function PackagesDialog<P, C>({
+  provider,
+  open,
+  onClose,
+}: Readonly<{ provider: PackagesProvider<P, C>; open: boolean; onClose: () => void }>) {
+  return (
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      closeLabel={provider.labels.close()}
+      align="top"
+      portal
+      labelledBy={`${provider.id}-packages-title`}
+      className="flex max-h-[75vh] w-[34rem] max-w-[92vw] flex-col"
+    >
+      <PackagesPanel provider={provider} open={open} onClose={onClose} />
     </ModalShell>
   );
 }

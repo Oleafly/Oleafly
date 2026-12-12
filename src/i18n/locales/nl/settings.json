@@ -64,7 +64,6 @@
       "sectionLabel": "CLI-agents",
       "signInCommandLabel": "Aanmeldopdracht",
       "versionLabel": "Versie",
-      "updateBridge": "Bridge bijwerken",
       "program": {
         "label": "Programma",
         "bridgeLabel": "{{cli}}-programma",
@@ -190,6 +189,50 @@
           "command": "Gebruik hermes, of het volledige pad ernaartoe, beginnend met /.",
           "profile": "Gebruik kleine letters, cijfers, streepjes en underscores."
         }
+      },
+      "picker": {
+        "title": "In de modelkiezer",
+        "description": "Verborgen agents houden hun gesprekken en instellingen. Ze verdwijnen alleen uit de modelkiezer.",
+        "installed_one": "{{count}} geïnstalleerd",
+        "installed_other": "{{count}} geïnstalleerd",
+        "show": "Tonen in de modelkiezer",
+        "reorder": "{{agent}} verplaatsen"
+      },
+      "performance": {
+        "title": "Prestaties",
+        "lowerPriority": {
+          "label": "Oleafly vlot houden",
+          "description": "Agentprogramma's en de opdrachten die ze uitvoeren krijgen een iets lagere CPU-prioriteit, zodat typen en compileren soepel blijven terwijl een agent werkt. Geldt voor agents die na de wijziging worden gestart."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "automatic": {
+          "label": "Automatisch controleren op agentupdates",
+          "description": "Zoekt naar nieuwere versies van Claude Code, Codex en de andere opdrachtregeltools wanneer je deze pagina opent, en elk uur zolang die open blijft."
+        },
+        "status": {
+          "available_one": "{{count}} update beschikbaar",
+          "available_other": "{{count}} updates beschikbaar",
+          "upToDate": "Alle agents zijn up-to-date",
+          "notChecked": "Nog niet gecontroleerd",
+          "checking": "Controleren op updates"
+        },
+        "checkNow": "Nu controleren",
+        "checkedJustNow": "Zojuist gecontroleerd",
+        "checked": "Gecontroleerd {{time}}",
+        "outdated": "{{agent}} {{installed}}, nieuwste {{latest}}",
+        "bridgeOutdated": "{{agent}}-bridge {{installed}}, nieuwste {{latest}}",
+        "update": "Bijwerken",
+        "updating": "Bijwerken",
+        "copyCommand": "Commando kopiëren",
+        "waiting": "Wachten tot een andere agentupdate klaar is.",
+        "updated": "{{agent}} bijgewerkt naar {{version}}.",
+        "unchanged": "Update voltooid, maar {{agent}} meldt nog steeds {{version}}."
+      },
+      "mcpServers": {
+        "label": "Mijn MCP-servers van Claude Code laden",
+        "description": "Aan: Claude Code start ook de MCP-servers en connectors die je ervoor hebt ingesteld, en een nieuw gesprek wacht tot die verbonden zijn, vaak enkele seconden. Uit: gesprekken starten sneller en gebruiken alleen de tools van Oleafly. Geldt voor nieuwe en opnieuw gestarte gesprekken."
       }
     },
     "approvals": {
@@ -360,7 +403,19 @@
       "title": "Modellen",
       "unreachable": "Kon de provider niet bereiken.",
       "unreadableList": "De provider gaf modellen terug die Oleafly niet kon lezen.",
-      "updated": "Bijgewerkt {{time}}"
+      "updated": "Bijgewerkt {{time}}",
+      "favorites": {
+        "title": "Favorieten die je op deze computer niet kunt gebruiken",
+        "description": "Hun provider of agent is hier niet ingesteld, dus de modelkiezer verbergt ze. Als je instellingen synchroniseert, verdwijnt een favoriet die je hier weghaalt ook van je andere computers.",
+        "removeAriaLabel": "{{model}} uit favorieten weghalen",
+        "addAriaLabel": "{{model}} aan favorieten toevoegen",
+        "removeOrphanAriaLabel": "Het model {{model}} van {{provider}} uit favorieten weghalen"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} van {{total}} aan, {{count}} favoriet",
+      "enabledAndFavoriteCount_other": "{{enabled}} van {{total}} aan, {{count}} favorieten",
+      "filterLabel": "Modellen filteren",
+      "noMatch": "Geen modellen voldoen aan dit filter.",
+      "showInPickers": "{{model}} tonen in modelkiezers"
     },
     "personas": {
       "addStarter": "Persona toevoegen",
@@ -500,7 +555,8 @@
         "mcp": "MCP",
         "personas": "Persona's",
         "providers": "Providers en sleutels",
-        "skills": "Vaardigheden"
+        "skills": "Vaardigheden",
+        "dictation": "Dicteren"
       }
     },
     "skills": {
@@ -669,6 +725,39 @@
         "saved": "Mathpix-sleutels opgeslagen.",
         "removed": "Mathpix-sleutels verwijderd.",
         "privacy": "Oleafly vraagt Mathpix je afbeeldingen niet te bewaren en verwijdert elke PDF bij Mathpix nadat het resultaat is gelezen."
+      }
+    },
+    "dictation": {
+      "description": "Spreek in het berichtvak van de assistent. Spraak wordt op deze computer getranscribeerd en verlaat die nooit. Dicteren werkt het best voor lopende tekst. Uitgesproken formules en LaTeX-opdrachten komen er slecht uit.",
+      "unsupported": "Dicteren vereist macOS 13.3 of later.",
+      "unsupportedProcessor": "Dicteren vereist een processor met AVX2, en de processor van deze computer heeft dat niet.",
+      "model": {
+        "label": "Dicteermodel",
+        "description": "Wordt eenmalig gedownload van Hugging Face en op deze computer bewaard. Grotere modellen zijn nauwkeuriger maar trager.",
+        "fast": "Snel (base, {{size}})",
+        "accurate": "Nauwkeurig (small, {{size}})",
+        "best": "Beste kwaliteit (large-v3-turbo, {{size}})",
+        "ready": "Gedownload",
+        "downloading": "Downloaden {{progress}}",
+        "download": "Downloaden",
+        "downloadFailed": "Het downloaden is mislukt: {{message}}"
+      },
+      "language": {
+        "label": "Taal",
+        "description": "Whisper herkent de taal zelf. Als je er een kiest, wordt de transcriptie nauwkeuriger.",
+        "auto": "Automatisch herkennen",
+        "search": "Talen zoeken"
+      },
+      "microphone": {
+        "label": "Microfoon",
+        "description": "De microfoon waarmee je dicteert.",
+        "default": "Systeemstandaard"
+      },
+      "enter": {
+        "label": "Enter tijdens het dicteren",
+        "description": "Wat Enter doet terwijl je dicteert. Esc annuleert.",
+        "insert": "Stoppen en invoegen",
+        "send": "Stoppen, invoegen en versturen"
       }
     }
   },
@@ -2661,6 +2750,30 @@
       "notesForward": {
         "description": "Ga weer vooruit nadat je bent teruggegaan.",
         "label": "Notities: vooruit"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Open nog een terminal naast de terminal waarin je typt.",
+        "label": "Terminal naast elkaar splitsen"
+      },
+      "splitTerminalStacked": {
+        "description": "Open nog een terminal onder de terminal waarin je typt.",
+        "label": "Terminal gestapeld splitsen"
+      },
+      "toggleDiffPanel": {
+        "label": "Diff tonen of verbergen",
+        "description": "Toon de wijzigingen van de huidige chat in het tabblad Diff, of sluit het tabblad als het al zichtbaar is."
+      },
+      "assistantModelPicker": {
+        "label": "Modelkiezer openen",
+        "description": "Open de modelkiezer als het berichtvak van de assistent de focus heeft."
+      },
+      "assistantEffort": {
+        "label": "Redeneerinspanning wijzigen",
+        "description": "Ga naar de volgende redeneerinspanning als het berichtvak van de assistent de focus heeft."
+      },
+      "startDictation": {
+        "label": "Dicteren starten",
+        "description": "Begin met dicteren in het berichtvak van de assistent. Er is geen toets ingesteld tot je er een kiest."
       }
     },
     "application": {
@@ -2671,7 +2784,8 @@
       "recording": "Opnemen",
       "resetAriaLabel": "{{action}} resetten",
       "recorded": "{{action}}: nu {{shortcut}}",
-      "resetDone": "{{action}}: terug naar {{shortcut}}"
+      "resetDone": "{{action}}: terug naar {{shortcut}}",
+      "unbound": "Niet ingesteld"
     },
     "builtIn": {
       "labels": {
@@ -2837,6 +2951,15 @@
         "descriptionMac": "Oleafly opent op de achtergrond wanneer je inlogt. Als je het venster sluit, blijft Oleafly in de menubalk staan, zodat de sneltoets altijd werkt. Stop het via het pictogram in de menubalk.",
         "description": "Oleafly opent op de achtergrond wanneer je inlogt. Als je het venster sluit, blijft Oleafly in het systeemvak staan, zodat de sneltoets altijd werkt. Stop het via het pictogram in het systeemvak."
       }
+    },
+    "terminalKeys": {
+      "clear": "Terminal wissen",
+      "menu": "Terminalmenu openen",
+      "copy": "Kopiëren uit terminal",
+      "paste": "Plakken in terminal",
+      "undo": "Ongedaan maken in terminal",
+      "move": "Cursor verplaatsen in terminal",
+      "delete": "Tekst verwijderen in terminal"
     }
   },
   "systemIntegration": {
@@ -2964,6 +3087,7 @@
     "levels": {
       "label": "Niveau",
       "all": "Alle",
+      "info": "Info",
       "warning": "Waarschuwingen",
       "error": "Fouten"
     },
@@ -2975,12 +3099,21 @@
     "actions": {
       "export": "Exporteren",
       "openFolder": "Logmap openen",
-      "clear": "Wissen"
+      "clear": {
+        "all": "Alle logboeken wissen",
+        "info": "Infovermeldingen wissen",
+        "warning": "Waarschuwingen wissen",
+        "error": "Fouten wissen"
+      }
     },
     "groups": {
       "today": "Vandaag",
       "yesterday": "Gisteren"
     },
+    "count_one": "{{count}} vermelding",
+    "count_other": "{{count}} vermeldingen",
+    "filteredCount_one": "{{shown}} van {{count}} vermelding",
+    "filteredCount_other": "{{shown}} van {{count}} vermeldingen",
     "newestFirst": "Nieuwste eerst",
     "privateDetails": "Privé, niet meegenomen bij exporteren",
     "copyEntry": "Vermelding kopiëren",
@@ -3000,10 +3133,16 @@
       "showAll": "Alle niveaus tonen"
     },
     "clear": {
-      "title": "Alle logboeken wissen?",
-      "confirm": "Logboeken wissen",
+      "title": {
+        "all": "Alle logboeken wissen?",
+        "info": "Infovermeldingen wissen?",
+        "warning": "Waarschuwingen wissen?",
+        "error": "Fouten wissen?"
+      },
       "description_one": "Hiermee verwijder je {{count}} vermelding en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen.",
-      "description_other": "Hiermee verwijder je alle {{count}} vermeldingen en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen."
+      "description_other": "Hiermee verwijder je alle {{count}} vermeldingen en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen.",
+      "levelDescription_one": "Hiermee verwijder je {{count}} vermelding op dit niveau. Al het andere blijft staan.",
+      "levelDescription_other": "Hiermee verwijder je alle {{count}} vermeldingen op dit niveau. Al het andere blijft staan."
     },
     "toast": {
       "exported": "Logboeken opgeslagen in {{name}}.",
@@ -3013,11 +3152,7 @@
     },
     "dialog": {
       "filterName": "Zip-archief"
-    },
-    "count_one": "{{count}} vermelding",
-    "count_other": "{{count}} vermeldingen",
-    "filteredCount_one": "{{shown}} van {{count}} vermelding",
-    "filteredCount_other": "{{shown}} van {{count}} vermeldingen"
+    }
   },
   "snippets": {
     "switches": {
@@ -3045,7 +3180,7 @@
       "mine": "Eigen",
       "packs": "Pakketten",
       "builtIn": "Ingebouwd",
-      "add": "Pakketten toevoegen of importeren…",
+      "add": "Pakketten toevoegen of importeren",
       "useCollection": "{{name}} gebruiken",
       "search": "Zoek op naam, trigger of tekst",
       "language": "Taal",

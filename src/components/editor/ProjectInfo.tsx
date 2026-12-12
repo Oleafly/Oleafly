@@ -62,7 +62,7 @@ import {
 const APP_SETTING = "__app__";
 const NO_BIBLIOGRAPHY = "__none__";
 
-function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
+export function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <p className="px-0.5 pb-1 pt-3 text-[0.625rem] font-medium uppercase tracking-[0.08em] text-muted-foreground/70 first:pt-0">
       {children}
@@ -424,7 +424,7 @@ function ProjectSpellLanguage() {
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100] max-h-[280px]">
+        <SelectContent className="max-h-[280px]">
           <SelectItem value={APP_SETTING} data-dictionary-id={APP_SETTING}>
             {t(($) => $.editor.projectInfo.spellLanguageAppSetting)}
           </SelectItem>
@@ -479,7 +479,7 @@ function OverleafChoice({
         <SelectTrigger data-testid={testId} aria-label={ariaLabel} className="h-8 w-full text-xs">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100] max-h-[280px]">
+        <SelectContent className="max-h-[280px]">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value} disabled={option.value === NO_BIBLIOGRAPHY}>
               {option.label}

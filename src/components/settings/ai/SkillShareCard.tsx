@@ -105,7 +105,7 @@ export function SkillShareCard() {
             <li
               key={target.agent}
               data-testid={`skills-share-target-${target.agent}`}
-              className="flex items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs"
+              className="flex items-center justify-between gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs"
             >
               <div className="min-w-0">
                 <span className="font-medium">{target.label}</span>

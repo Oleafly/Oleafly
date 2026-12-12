@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { type Extension, type Range, StateEffect, StateField } from "@codemirror/state";
+import { type Extension, type Range, StateEffect, StateField, type Text } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { Change, type DiffConfig } from "@codemirror/merge";
 import { buttonVariants } from "@/components/ui/button";
+import { DELEGATED_TOOLTIP_ATTRIBUTE } from "@/components/ui/delegated-tooltip";
 import { cn } from "@/lib/utils";
-import type { DiffSetup } from "./InlineDiffPreview";
 
 export interface DiffChangeControl {
   fromA: number;
@@ -13,72 +13,151 @@ export interface DiffChangeControl {
   toB: number;
   label: string;
   name: string;
-  title?: string;
-  muted: boolean;
+  hint?: string;
+  describedBy?: string;
+  status?: string;
   disabled: boolean;
+  waiting: boolean;
   busy: boolean;
   run?: () => void;
 }
 
-const setControls = StateEffect.define<readonly DiffChangeControl[]>();
-const UNDONE = Decoration.mark({ class: "cm-change-undone line-through opacity-55" });
+export interface DiffSetup {
+  diffConfig: DiffConfig;
+  extension: Extension;
+  mounted(view: EditorView | null): void;
+}
 
+interface PlacedControl {
+  readonly control: DiffChangeControl;
+  readonly position: number;
+}
+
+const setControls = StateEffect.define<readonly DiffChangeControl[]>();
+
+const ROW_CLASS = "cm-change-controls flex flex-wrap items-center gap-x-3 gap-y-1 py-1 pl-1.5 font-sans";
+const ITEM_CLASS = "inline-flex items-center gap-1.5";
+const STATUS_CLASS = "cm-change-status text-[0.6875rem] leading-none text-muted-foreground";
 const CONTROL_CLASS = cn(
   buttonVariants({ variant: "outline", size: "xs" }),
-  "cm-change-control ml-1.5 h-4 px-1.5 align-baseline font-sans text-[0.625rem] leading-none",
+  "cm-change-control h-5 px-1.5 font-sans text-[0.6875rem] leading-none",
 );
 
-class ControlWidget extends WidgetType {
+function setOrRemove(element: HTMLElement, name: string, value: string | undefined): void {
+  if (value) element.setAttribute(name, value);
+  else element.removeAttribute(name);
+}
+
+function paintButton(button: HTMLButtonElement, control: DiffChangeControl): void {
+  button.className = cn(CONTROL_CLASS, control.waiting && "cursor-not-allowed opacity-50");
+  if (button.textContent !== control.label) button.textContent = control.label;
+  button.setAttribute("aria-label", control.name);
+  setOrRemove(button, DELEGATED_TOOLTIP_ATTRIBUTE, control.hint);
+  setOrRemove(button, "aria-describedby", control.describedBy);
+  setOrRemove(button, "aria-disabled", control.waiting ? "true" : undefined);
+  setOrRemove(button, "aria-busy", control.busy ? "true" : undefined);
+  button.disabled = control.disabled;
+}
+
+function paintStatus(item: HTMLElement, status: string | undefined): void {
+  const shown = item.querySelector<HTMLElement>(".cm-change-status");
+  if (!status) {
+    shown?.remove();
+    return;
+  }
+  if (shown) {
+    if (shown.textContent !== status) shown.textContent = status;
+    return;
+  }
+  const label = document.createElement("span");
+  label.className = STATUS_CLASS;
+  label.setAttribute("aria-hidden", "true");
+  label.textContent = status;
+  item.prepend(label);
+}
+
+function controlNode({ control, position }: PlacedControl, runAt: (position: number) => void): HTMLElement {
+  if (!control.run) {
+    const note = document.createElement("span");
+    note.className = cn(CONTROL_CLASS, "border-transparent text-muted-foreground");
+    note.dataset.changeControl = String(position);
+    if (control.hint) note.setAttribute(DELEGATED_TOOLTIP_ATTRIBUTE, control.hint);
+    const shown = document.createElement("span");
+    shown.setAttribute("aria-hidden", "true");
+    shown.textContent = control.label;
+    const spoken = document.createElement("span");
+    spoken.className = "sr-only";
+    spoken.textContent = control.name;
+    note.append(shown, spoken);
+    return note;
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.changeControl = String(position);
+  paintButton(button, control);
+  button.addEventListener("click", () => runAt(position));
+  return button;
+}
+
+function sameControl(mine: DiffChangeControl, theirs: DiffChangeControl): boolean {
+  return (
+    theirs.label === mine.label &&
+    theirs.name === mine.name &&
+    theirs.hint === mine.hint &&
+    theirs.describedBy === mine.describedBy &&
+    theirs.status === mine.status &&
+    theirs.disabled === mine.disabled &&
+    theirs.waiting === mine.waiting &&
+    theirs.busy === mine.busy &&
+    !!theirs.run === !!mine.run
+  );
+}
+
+class ControlRow extends WidgetType {
   constructor(
-    readonly control: DiffChangeControl,
-    readonly position: number,
+    readonly items: readonly PlacedControl[],
     readonly runAt: (position: number) => void,
   ) {
     super();
   }
 
-  eq(other: ControlWidget): boolean {
-    const mine = this.control;
-    const theirs = other.control;
+  eq(other: ControlRow): boolean {
     return (
-      other.position === this.position &&
-      theirs.label === mine.label &&
-      theirs.name === mine.name &&
-      theirs.title === mine.title &&
-      theirs.muted === mine.muted &&
-      theirs.disabled === mine.disabled &&
-      theirs.busy === mine.busy &&
-      !!theirs.run === !!mine.run
+      other.items.length === this.items.length &&
+      other.items.every(
+        (item, index) => item.position === this.items[index].position && sameControl(this.items[index].control, item.control),
+      )
     );
   }
 
   toDOM(): HTMLElement {
-    const { control } = this;
-    if (!control.run) {
-      const note = document.createElement("span");
-      note.className = cn(CONTROL_CLASS, "border-transparent text-muted-foreground");
-      note.dataset.changeControl = String(this.position);
-      if (control.title) note.title = control.title;
-      const shown = document.createElement("span");
-      shown.setAttribute("aria-hidden", "true");
-      shown.textContent = control.label;
-      const spoken = document.createElement("span");
-      spoken.className = "sr-only";
-      spoken.textContent = control.name;
-      note.append(shown, spoken);
-      return note;
+    const row = document.createElement("div");
+    row.className = ROW_CLASS;
+    for (const item of this.items) {
+      const wrapper = document.createElement("span");
+      wrapper.className = ITEM_CLASS;
+      wrapper.append(controlNode(item, this.runAt));
+      paintStatus(wrapper, item.control.status);
+      row.append(wrapper);
     }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = CONTROL_CLASS;
-    button.textContent = control.label;
-    button.setAttribute("aria-label", control.name);
-    button.dataset.changeControl = String(this.position);
-    if (control.title) button.title = control.title;
-    button.disabled = control.disabled;
-    if (control.busy) button.setAttribute("aria-busy", "true");
-    button.addEventListener("click", () => this.runAt(this.position));
-    return button;
+    return row;
+  }
+
+  updateDOM(dom: HTMLElement, _view: EditorView, from: ControlRow): boolean {
+    if (from.items.length !== this.items.length) return false;
+    const wrappers = [...dom.children] as HTMLElement[];
+    const ready = this.items.every((item, index) => {
+      const before = from.items[index];
+      const node = wrappers[index]?.querySelector<HTMLElement>("[data-change-control]");
+      return before.position === item.position && !!before.control.run && !!item.control.run && node?.tagName === "BUTTON";
+    });
+    if (!ready) return false;
+    this.items.forEach((item, index) => {
+      const wrapper = wrappers[index];
+      paintButton(wrapper.querySelector("button") as HTMLButtonElement, item.control);
+      paintStatus(wrapper, item.control.status);
+    });
+    return true;
   }
 
   ignoreEvent(): boolean {
@@ -89,15 +168,20 @@ class ControlWidget extends WidgetType {
 function decorationsOf(
   controls: readonly DiffChangeControl[],
   runAt: (position: number) => void,
-  length: number,
+  doc: Text,
 ): DecorationSet {
-  const ranges: Range<Decoration>[] = [];
+  const rows = new Map<number, { at: number; items: PlacedControl[] }>();
   controls.forEach((control, position) => {
-    const from = Math.min(control.fromB, length);
-    const to = Math.min(Math.max(control.toB, from), length);
-    if (control.muted && to > from) ranges.push(UNDONE.range(from, to));
-    ranges.push(Decoration.widget({ widget: new ControlWidget(control, position, runAt), side: 1 }).range(to));
+    const from = Math.min(control.fromB, doc.length);
+    const to = Math.min(Math.max(control.toB, from), doc.length);
+    const line = doc.lineAt(to > from ? to - 1 : to);
+    const row = rows.get(line.number) ?? { at: line.to, items: [] };
+    row.items.push({ control, position });
+    rows.set(line.number, row);
   });
+  const ranges: Range<Decoration>[] = [...rows.values()].map((row) =>
+    Decoration.widget({ widget: new ControlRow(row.items, runAt), block: true, side: 1 }).range(row.at),
+  );
   return Decoration.set(ranges, true);
 }
 
@@ -106,7 +190,7 @@ function changeControls(runAt: (position: number) => void): Extension {
     create: () => Decoration.none,
     update(value, transaction) {
       for (const effect of transaction.effects) {
-        if (effect.is(setControls)) return decorationsOf(effect.value, runAt, transaction.state.doc.length);
+        if (effect.is(setControls)) return decorationsOf(effect.value, runAt, transaction.state.doc);
       }
       return value;
     },
@@ -142,6 +226,10 @@ export function editorPositions(text: string): (offset: number) => number {
   };
 }
 
+export function runnable(control: DiffChangeControl | null | undefined): control is DiffChangeControl & { run: () => void } {
+  return !!control?.run && !control.disabled && !control.waiting;
+}
+
 export function useChangeControls(controls: readonly DiffChangeControl[] | undefined): DiffSetup | undefined {
   const latest = useRef(controls);
   latest.current = controls;
@@ -155,7 +243,10 @@ export function useChangeControls(controls: readonly DiffChangeControl[] | undef
       layout,
       setup: {
         diffConfig: controlledDiff(() => latest.current ?? []),
-        extension: changeControls((position) => latest.current?.[position]?.run?.()),
+        extension: changeControls((position) => {
+          const control = latest.current?.[position];
+          if (runnable(control)) control.run();
+        }),
         mounted(view) {
           shown.current = view;
           if (view) showChangeControls(view, latest.current ?? []);

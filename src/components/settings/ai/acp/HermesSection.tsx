@@ -246,7 +246,7 @@ export function HermesSection({ projectId }: Readonly<{ projectId: string }>) {
         ))}
       </RadioGroup>
       {settings.mode === "project" && (
-        <div className="space-y-1 rounded-md border bg-background/40 p-2">
+        <div className="space-y-1 rounded-md border bg-card p-2">
           {status?.profile && (
             <p className="font-mono text-[0.6875rem] text-muted-foreground">
               {t(($) => $.settings.ai.agents.hermes.profileName, { name: status.profile })}
@@ -280,7 +280,7 @@ export function HermesSection({ projectId }: Readonly<{ projectId: string }>) {
         <p className="text-[0.6875rem] text-muted-foreground">{t(($) => $.settings.ai.agents.hermes.keepsRunning)}</p>
       )}
       {settings.mode === "remote" && (
-        <div className="grid gap-2 rounded-md border bg-background/40 p-2 sm:grid-cols-2">
+        <div className="grid gap-2 rounded-md border bg-card p-2 sm:grid-cols-2">
           <RemoteInput id={host.props.id} label={fieldLabels.host} error={host.error}>
             <Input {...LITERAL_INPUT} {...host.props} value={remote.host} onChange={(event) => setRemote({ ...remote, host: event.target.value.trim() })} />
           </RemoteInput>

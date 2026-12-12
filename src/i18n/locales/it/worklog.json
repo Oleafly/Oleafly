@@ -1,0 +1,1126 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Sta leggendo {{path}}",
+      "done": "Letto {{path}}",
+      "failed": "Impossibile leggere {{path}}",
+      "declined": "Non autorizzato a leggere {{path}}",
+      "stopped": "Interrotto mentre leggeva {{path}}"
+    },
+    "listFiles": {
+      "running": "Sta elencando i file del progetto",
+      "done": "Elencati i file del progetto",
+      "failed": "Impossibile elencare i file del progetto",
+      "declined": "Non autorizzato a elencare i file del progetto",
+      "stopped": "Interrotto mentre elencava i file del progetto"
+    },
+    "listFolder": {
+      "running": "Sta elencando i file in {{path}}",
+      "done": "Elencati i file in {{path}}",
+      "failed": "Impossibile elencare i file in {{path}}",
+      "declined": "Non autorizzato a elencare i file in {{path}}",
+      "stopped": "Interrotto mentre elencava i file in {{path}}"
+    },
+    "searchProject": {
+      "running": "Sta cercando {{query}}",
+      "done": "Cercato {{query}}",
+      "failed": "Impossibile cercare {{query}}",
+      "declined": "Non autorizzato a cercare {{query}}",
+      "stopped": "Interrotto mentre cercava {{query}}"
+    },
+    "searchIn": {
+      "running": "Sta cercando {{query}} in {{folder}}",
+      "done": "Cercato {{query}} in {{folder}}",
+      "failed": "Impossibile cercare {{query}}",
+      "declined": "Non autorizzato a cercare {{query}}",
+      "stopped": "Interrotto mentre cercava {{query}} in {{folder}}"
+    },
+    "projectMap": {
+      "running": "Sta mappando il progetto",
+      "done": "Mappato il progetto",
+      "failed": "Impossibile mappare il progetto",
+      "declined": "Non autorizzato a mappare il progetto",
+      "stopped": "Interrotto mentre mappava il progetto"
+    },
+    "showLocation": {
+      "running": "Sta mostrando {{path}}",
+      "done": "Mostrato {{path}}",
+      "failed": "Impossibile mostrare {{path}}",
+      "declined": "Non autorizzato a mostrare {{path}}",
+      "stopped": "Interrotto mentre mostrava {{path}}"
+    },
+    "changeFile": {
+      "running": "Sta modificando {{path}}",
+      "done": "Modificato {{path}}",
+      "failed": "Impossibile modificare {{path}}",
+      "declined": "Non autorizzato a modificare {{path}}",
+      "stopped": "Interrotto mentre modificava {{path}}"
+    },
+    "createFile": {
+      "running": "Sta creando {{path}}",
+      "done": "Creato {{path}}",
+      "failed": "Impossibile creare {{path}}",
+      "declined": "Non autorizzato a creare {{path}}",
+      "stopped": "Interrotto mentre creava {{path}}"
+    },
+    "renameFile": {
+      "running": "Sta rinominando {{from}} in {{to}}",
+      "done": "Rinominato {{from}} in {{to}}",
+      "failed": "Impossibile rinominare {{from}}",
+      "declined": "Non autorizzato a rinominare {{from}}",
+      "stopped": "Interrotto mentre rinominava {{from}} in {{to}}"
+    },
+    "moveFile": {
+      "running": "Sta spostando {{from}} in {{to}}",
+      "done": "Spostato {{from}} in {{to}}",
+      "failed": "Impossibile spostare {{from}}",
+      "declined": "Non autorizzato a spostare {{from}}",
+      "stopped": "Interrotto mentre spostava {{from}} in {{to}}"
+    },
+    "deleteFile": {
+      "running": "Sta eliminando {{path}}",
+      "done": "Eliminato {{path}}",
+      "failed": "Impossibile eliminare {{path}}",
+      "declined": "Non autorizzato a eliminare {{path}}",
+      "stopped": "Interrotto mentre eliminava {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Sta impostando {{path}} come documento principale",
+      "done": "Impostato {{path}} come documento principale",
+      "failed": "Impossibile impostare il documento principale",
+      "declined": "Non autorizzato a impostare il documento principale",
+      "stopped": "Interrotto mentre impostava il documento principale"
+    },
+    "compile": {
+      "running": "Sta compilando {{document}}",
+      "done": "Compilato {{document}}",
+      "failed": "Impossibile compilare {{document}}",
+      "declined": "Non autorizzato a compilare {{document}}",
+      "stopped": "Interrotto mentre compilava {{document}}",
+      "skipped": "Compilazione saltata: {{document}}"
+    },
+    "getLog": {
+      "running": "Sta leggendo il log di compilazione",
+      "done": "Letto il log di compilazione",
+      "failed": "Impossibile leggere il log di compilazione",
+      "declined": "Non autorizzato a leggere il log di compilazione",
+      "stopped": "Interrotto mentre leggeva il log di compilazione"
+    },
+    "getPdfText": {
+      "running": "Sta leggendo il testo del PDF",
+      "done": "Letto il testo del PDF",
+      "failed": "Impossibile leggere il testo del PDF",
+      "declined": "Non autorizzato a leggere il testo del PDF",
+      "stopped": "Interrotto mentre leggeva il testo del PDF"
+    },
+    "verifyPdfPages": {
+      "running": "Sta controllando le pagine {{pages}} del PDF",
+      "done": "Controllate le pagine {{pages}} del PDF",
+      "failed": "Impossibile controllare le pagine del PDF",
+      "declined": "Non autorizzato a controllare le pagine del PDF",
+      "stopped": "Interrotto mentre controllava le pagine {{pages}} del PDF"
+    },
+    "toggleTheme": {
+      "running": "Sta cambiando il tema",
+      "done": "Cambiato il tema",
+      "failed": "Impossibile cambiare il tema",
+      "declined": "Non autorizzato a cambiare il tema",
+      "stopped": "Interrotto mentre cambiava il tema"
+    },
+    "updateTodos": {
+      "running": "Sta aggiornando l'elenco delle attività",
+      "done": "Aggiornato l'elenco delle attività",
+      "failed": "Impossibile aggiornare l'elenco delle attività",
+      "declined": "Non autorizzato ad aggiornare l'elenco delle attività",
+      "stopped": "Interrotto mentre aggiornava l'elenco delle attività"
+    },
+    "getTodos": {
+      "running": "Sta leggendo l'elenco delle attività",
+      "done": "Letto l'elenco delle attività",
+      "failed": "Impossibile leggere l'elenco delle attività",
+      "declined": "Non autorizzato a leggere l'elenco delle attività",
+      "stopped": "Interrotto mentre leggeva l'elenco delle attività"
+    },
+    "rememberNote": {
+      "running": "Sta salvando nella memoria del progetto",
+      "done": "Salvato nella memoria del progetto",
+      "failed": "Impossibile salvare nella memoria del progetto",
+      "declined": "Non autorizzato a salvare nella memoria del progetto",
+      "stopped": "Interrotto mentre salvava nella memoria del progetto"
+    },
+    "forgetNote": {
+      "running": "Sta rimuovendo una voce dalla memoria del progetto",
+      "done": "Rimossa una voce dalla memoria del progetto",
+      "failed": "Impossibile rimuovere una voce dalla memoria del progetto",
+      "declined": "Non autorizzato a rimuovere una voce dalla memoria del progetto",
+      "stopped": "Interrotto mentre rimuoveva una voce dalla memoria del progetto"
+    },
+    "listNotes": {
+      "running": "Sta leggendo la memoria del progetto",
+      "done": "Letta la memoria del progetto",
+      "failed": "Impossibile leggere la memoria del progetto",
+      "declined": "Non autorizzato a leggere la memoria del progetto",
+      "stopped": "Interrotto mentre leggeva la memoria del progetto"
+    },
+    "command": {
+      "running": "Sta eseguendo {{program}}",
+      "done": "Eseguito {{program}}",
+      "failed": "{{program}} terminato con errore",
+      "declined": "Non autorizzato a eseguire {{program}}",
+      "stopped": "Interrotto mentre eseguiva {{program}}"
+    },
+    "startAgent": {
+      "running": "Sta avviando {{agent}}",
+      "done": "Avviato {{agent}}",
+      "failed": "Impossibile avviare {{agent}}",
+      "declined": "Non autorizzato ad avviare {{agent}}",
+      "stopped": "Interrotto mentre avviava {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Sta inviando un messaggio a {{agent}}",
+      "done": "Inviato un messaggio a {{agent}}",
+      "failed": "Impossibile inviare un messaggio a {{agent}}",
+      "declined": "Non autorizzato a inviare un messaggio a {{agent}}",
+      "stopped": "Interrotto mentre inviava un messaggio a {{agent}}"
+    },
+    "followupTask": {
+      "running": "Sta inviando un'altra richiesta a {{agent}}",
+      "done": "Inviata un'altra richiesta a {{agent}}",
+      "failed": "Impossibile inviare un'altra richiesta a {{agent}}",
+      "declined": "Non autorizzato a inviare un'altra richiesta a {{agent}}",
+      "stopped": "Interrotto mentre inviava un'altra richiesta a {{agent}}"
+    },
+    "waitAgent": {
+      "running": "Sta aspettando {{agent}}",
+      "done": "Attesa terminata: {{agent}}",
+      "failed": "Impossibile attendere {{agent}}",
+      "declined": "Non autorizzato ad attendere {{agent}}",
+      "stopped": "Interrotto mentre aspettava {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Sta fermando {{agent}}",
+      "done": "Fermato {{agent}}",
+      "failed": "Impossibile fermare {{agent}}",
+      "declined": "Non autorizzato a fermare {{agent}}",
+      "stopped": "Non ha finito di fermare {{agent}}"
+    },
+    "listAgents": {
+      "running": "Sta elencando gli agenti",
+      "done": "Elencati gli agenti",
+      "failed": "Impossibile elencare gli agenti",
+      "declined": "Non autorizzato a elencare gli agenti",
+      "stopped": "Interrotto mentre elencava gli agenti"
+    },
+    "closeAgent": {
+      "running": "Sta chiudendo {{agent}}",
+      "done": "Chiuso {{agent}}",
+      "failed": "Impossibile chiudere {{agent}}",
+      "declined": "Non autorizzato a chiudere {{agent}}",
+      "stopped": "Interrotto mentre chiudeva {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Sta avviando gli agenti",
+      "done": "Avviati gli agenti",
+      "failed": "Impossibile avviare gli agenti",
+      "declined": "Non autorizzato ad avviare gli agenti",
+      "stopped": "Interrotto mentre avviava gli agenti"
+    },
+    "previewFigure": {
+      "running": "Sta creando l'anteprima di una figura",
+      "done": "Creata l'anteprima di una figura",
+      "failed": "Impossibile creare l'anteprima della figura",
+      "declined": "Non autorizzato a creare l'anteprima della figura",
+      "stopped": "Interrotto mentre creava l'anteprima della figura"
+    },
+    "insertFigure": {
+      "running": "Sta inserendo una figura in {{path}}",
+      "done": "Inserita una figura in {{path}}",
+      "failed": "Impossibile inserire la figura",
+      "declined": "Non autorizzato a inserire la figura",
+      "stopped": "Interrotto mentre inseriva la figura"
+    },
+    "loadImage": {
+      "running": "Sta visualizzando {{path}}",
+      "done": "Visualizzato {{path}}",
+      "failed": "Impossibile visualizzare {{path}}",
+      "declined": "Non autorizzato a visualizzare {{path}}",
+      "stopped": "Interrotto mentre visualizzava {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Sta cercando articoli su {{query}}",
+      "done": "Cercati articoli su {{query}}",
+      "failed": "Impossibile cercare articoli su {{query}}",
+      "declined": "Non autorizzato a cercare articoli su {{query}}",
+      "stopped": "Interrotto mentre cercava articoli su {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Sta cercando {{query}} su alphaXiv",
+      "done": "Cercato {{query}} su alphaXiv",
+      "failed": "Impossibile cercare {{query}} su alphaXiv",
+      "declined": "Non autorizzato a cercare {{query}} su alphaXiv",
+      "stopped": "Interrotto mentre cercava {{query}} su alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Sta controllando la citazione {{citation}}",
+      "done": "Controllata la citazione {{citation}}",
+      "failed": "Impossibile controllare la citazione",
+      "declined": "Non autorizzato a controllare la citazione",
+      "stopped": "Interrotto mentre controllava la citazione"
+    },
+    "projectLibrarySearch": {
+      "running": "Sta cercando {{query}} nelle fonti",
+      "done": "Cercato {{query}} nelle fonti",
+      "failed": "Impossibile cercare {{query}} nelle fonti",
+      "declined": "Non autorizzato a cercare {{query}} nelle fonti",
+      "stopped": "Interrotto mentre cercava {{query}} nelle fonti"
+    },
+    "researchTaskCreate": {
+      "running": "Sta creando l'attività {{title}}",
+      "done": "Creata l'attività {{title}}",
+      "failed": "Impossibile creare l'attività {{title}}",
+      "declined": "Non autorizzato a creare l'attività {{title}}",
+      "stopped": "Interrotto mentre creava l'attività {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Sta controllando l'attività {{title}}",
+      "done": "Controllata l'attività {{title}}",
+      "failed": "Impossibile controllare l'attività",
+      "declined": "Non autorizzato a controllare l'attività",
+      "stopped": "Interrotto mentre controllava l'attività {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Sta elencando i tuoi progetti online",
+      "done": "Elencati i tuoi progetti online",
+      "failed": "Impossibile elencare i tuoi progetti online",
+      "declined": "Non autorizzato a elencare i tuoi progetti online",
+      "stopped": "Interrotto mentre elencava i tuoi progetti online"
+    },
+    "importOverleafProjects": {
+      "running": "Sta importando i progetti",
+      "done": "Importati i progetti",
+      "failed": "Impossibile importare i progetti",
+      "declined": "Non autorizzato a importare i progetti",
+      "stopped": "Interrotto mentre importava i progetti"
+    },
+    "openOverleafLive": {
+      "running": "Sta aprendo {{project}} per la modifica dal vivo",
+      "done": "Aperto {{project}} per la modifica dal vivo",
+      "failed": "Impossibile aprire {{project}}",
+      "declined": "Non autorizzato ad aprire {{project}}",
+      "stopped": "Interrotto mentre apriva {{project}} per la modifica dal vivo"
+    },
+    "desktopApps": {
+      "running": "Sta usando {{app}}",
+      "done": "Usato {{app}}",
+      "failed": "Impossibile usare {{app}}",
+      "declined": "Non autorizzato a usare {{app}}",
+      "stopped": "Interrotto mentre usava {{app}}"
+    },
+    "loadSkill": {
+      "running": "Sta caricando la skill {{skill}}",
+      "done": "Caricata la skill {{skill}}",
+      "failed": "Impossibile caricare la skill {{skill}}",
+      "declined": "Non autorizzato a caricare la skill {{skill}}",
+      "stopped": "Interrotto mentre caricava la skill {{skill}}"
+    },
+    "listResearchRoots": {
+      "running": "Sta elencando le cartelle collegate",
+      "done": "Elencate le cartelle collegate",
+      "failed": "Impossibile elencare le cartelle collegate",
+      "declined": "Non autorizzato a elencare le cartelle collegate",
+      "stopped": "Interrotto mentre elencava le cartelle collegate"
+    },
+    "generic": {
+      "running": "Sta usando {{tool}}",
+      "done": "Usato {{tool}}",
+      "failed": "Impossibile usare {{tool}}",
+      "declined": "Non autorizzato a usare {{tool}}",
+      "stopped": "Interrotto mentre usava {{tool}}"
+    },
+    "readNote": {
+      "running": "Sta leggendo questa nota",
+      "done": "Letta questa nota",
+      "failed": "Impossibile leggere questa nota",
+      "declined": "Non autorizzato a leggere questa nota",
+      "stopped": "Interrotto mentre leggeva questa nota"
+    },
+    "proposeNoteEdits": {
+      "running": "Sta suggerendo delle modifiche",
+      "done": "Modifiche suggerite",
+      "failed": "Impossibile suggerire modifiche",
+      "declined": "Non autorizzato a suggerire modifiche",
+      "stopped": "Interrotto mentre suggeriva delle modifiche"
+    },
+    "searchNotes": {
+      "running": "Sta cercando {{query}} nelle note",
+      "done": "Cercato {{query}} nelle note",
+      "failed": "Impossibile cercare {{query}} nelle note",
+      "declined": "Non autorizzato a cercare {{query}} nelle note",
+      "stopped": "Interrotto mentre cercava {{query}} nelle note"
+    },
+    "listKnowledgeNotes": {
+      "running": "Sta elencando le note con il tag {{tag}}",
+      "done": "Elencate le note con il tag {{tag}}",
+      "failed": "Impossibile elencare le note",
+      "declined": "Non autorizzato a elencare le note",
+      "stopped": "Interrotto mentre elencava le note con il tag {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Sta leggendo la nota {{title}}",
+      "done": "Letta la nota {{title}}",
+      "failed": "Impossibile leggere la nota",
+      "declined": "Non autorizzato a leggere la nota",
+      "stopped": "Interrotto mentre leggeva la nota {{title}}"
+    },
+    "createNote": {
+      "running": "Sta creando la nota {{title}}",
+      "done": "Creata la nota {{title}}",
+      "failed": "Impossibile creare la nota {{title}}",
+      "declined": "Non autorizzato a creare la nota {{title}}",
+      "stopped": "Interrotto mentre creava la nota {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Sta elencando i file del progetto collegato",
+      "done": "Elencati i file del progetto collegato",
+      "failed": "Impossibile elencare i file del progetto collegato",
+      "declined": "Non autorizzato a elencare i file del progetto collegato",
+      "stopped": "Interrotto mentre elencava i file del progetto collegato"
+    },
+    "searchRelatedProject": {
+      "running": "Sta cercando {{query}} nel progetto collegato",
+      "done": "Cercato {{query}} nel progetto collegato",
+      "failed": "Impossibile cercare nel progetto collegato",
+      "declined": "Non autorizzato a cercare nel progetto collegato",
+      "stopped": "Interrotto mentre cercava {{query}} nel progetto collegato"
+    },
+    "webSearch": {
+      "running": "Sta cercando {{query}} sul web",
+      "done": "Cercato {{query}} sul web",
+      "failed": "Impossibile cercare {{query}} sul web",
+      "declined": "Non autorizzato a cercare {{query}} sul web",
+      "stopped": "Interrotto mentre cercava {{query}} sul web"
+    },
+    "webFetch": {
+      "running": "Sta aprendo {{address}}",
+      "done": "Aperto {{address}}",
+      "failed": "Impossibile aprire {{address}}",
+      "declined": "Non autorizzato ad aprire {{address}}",
+      "stopped": "Interrotto mentre apriva {{address}}"
+    },
+    "researchContext": {
+      "running": "Sta leggendo il contesto della ricerca",
+      "done": "Letto il contesto della ricerca",
+      "failed": "Impossibile leggere il contesto della ricerca",
+      "declined": "Non autorizzato a leggere il contesto della ricerca",
+      "stopped": "Interrotto mentre leggeva il contesto della ricerca"
+    },
+    "listLinkedFiles": {
+      "running": "Sta elencando i file collegati",
+      "done": "Elencati i file collegati",
+      "failed": "Impossibile elencare i file collegati",
+      "declined": "Non autorizzato a elencare i file collegati",
+      "stopped": "Interrotto mentre elencava i file collegati"
+    },
+    "arxivLookup": {
+      "running": "Sta cercando {{id}} su arXiv",
+      "done": "Cercato {{id}} su arXiv",
+      "failed": "Impossibile cercare {{id}}",
+      "declined": "Non autorizzato a cercare {{id}}",
+      "stopped": "Interrotto mentre cercava {{id}} su arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Sta recuperando il BibTeX per {{doi}}",
+      "done": "Recuperato il BibTeX per {{doi}}",
+      "failed": "Impossibile recuperare il BibTeX per {{doi}}",
+      "declined": "Non autorizzato a recuperare il BibTeX per {{doi}}",
+      "stopped": "Interrotto mentre recuperava il BibTeX per {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Sta recuperando l'articolo arXiv {{id}}",
+      "done": "Recuperato l'articolo arXiv {{id}}",
+      "failed": "Impossibile recuperare l'articolo arXiv {{id}}",
+      "declined": "Non autorizzato a recuperare l'articolo arXiv {{id}}",
+      "stopped": "Interrotto mentre recuperava l'articolo arXiv {{id}}"
+    },
+    "crossrefSearch": {
+      "running": "Sta cercando {{query}} su Crossref",
+      "done": "Cercato {{query}} su Crossref",
+      "failed": "Impossibile cercare su Crossref",
+      "declined": "Non autorizzato a cercare su Crossref",
+      "stopped": "Interrotto mentre cercava {{query}} su Crossref"
+    },
+    "listSkills": {
+      "running": "Sta elencando le skill",
+      "done": "Elencate le skill",
+      "failed": "Impossibile elencare le skill",
+      "declined": "Non autorizzato a elencare le skill",
+      "stopped": "Interrotto mentre elencava le skill"
+    },
+    "startRun": {
+      "running": "Sta avviando l'esecuzione {{name}}",
+      "done": "Avviata l'esecuzione {{name}}",
+      "failed": "Impossibile avviare l'esecuzione {{name}}",
+      "declined": "Non autorizzato ad avviare l'esecuzione {{name}}",
+      "stopped": "Interrotto mentre avviava l'esecuzione {{name}}"
+    },
+    "waitRuns": {
+      "running": "Sta aspettando le esecuzioni",
+      "done": "Attesa delle esecuzioni terminata",
+      "failed": "Impossibile attendere le esecuzioni",
+      "declined": "Non autorizzato ad attendere le esecuzioni",
+      "stopped": "Interrotto mentre aspettava le esecuzioni"
+    },
+    "runStatus": {
+      "running": "Sta controllando l'esecuzione {{id}}",
+      "done": "Controllata l'esecuzione {{id}}",
+      "failed": "Impossibile controllare l'esecuzione {{id}}",
+      "declined": "Non autorizzato a controllare l'esecuzione {{id}}",
+      "stopped": "Interrotto mentre controllava l'esecuzione {{id}}"
+    },
+    "readRunLog": {
+      "running": "Sta leggendo il log dell'esecuzione {{id}}",
+      "done": "Letto il log dell'esecuzione {{id}}",
+      "failed": "Impossibile leggere il log dell'esecuzione {{id}}",
+      "declined": "Non autorizzato a leggere il log dell'esecuzione {{id}}",
+      "stopped": "Interrotto mentre leggeva il log dell'esecuzione {{id}}"
+    },
+    "cancelRun": {
+      "running": "Sta fermando l'esecuzione {{id}}",
+      "done": "Fermata l'esecuzione {{id}}",
+      "failed": "Impossibile fermare l'esecuzione {{id}}",
+      "declined": "Non autorizzato a fermare l'esecuzione {{id}}",
+      "stopped": "Non ha finito di fermare l'esecuzione {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Sta aggiungendo una voce al registro",
+      "done": "Aggiunta una voce al registro",
+      "failed": "Impossibile aggiungere una voce al registro",
+      "declined": "Non autorizzato ad aggiungere una voce al registro",
+      "stopped": "Interrotto mentre aggiungeva una voce al registro"
+    },
+    "resultsTable": {
+      "running": "Sta creando una tabella dei risultati",
+      "done": "Creata una tabella dei risultati",
+      "failed": "Impossibile creare la tabella dei risultati",
+      "declined": "Non autorizzato a creare la tabella dei risultati",
+      "stopped": "Interrotto mentre creava la tabella dei risultati"
+    },
+    "readPaper": {
+      "running": "Sta leggendo l'articolo {{paper}}",
+      "done": "Letto l'articolo {{paper}}",
+      "failed": "Impossibile leggere l'articolo",
+      "declined": "Non autorizzato a leggere l'articolo",
+      "stopped": "Interrotto mentre leggeva l'articolo"
+    },
+    "desktopStart": {
+      "running": "Sta avviando il controllo del desktop",
+      "done": "Avviato il controllo del desktop",
+      "failed": "Impossibile avviare il controllo del desktop",
+      "declined": "Non autorizzato ad avviare il controllo del desktop",
+      "stopped": "Interrotto mentre avviava il controllo del desktop"
+    },
+    "desktopEnd": {
+      "running": "Sta terminando il controllo del desktop",
+      "done": "Terminato il controllo del desktop",
+      "failed": "Impossibile terminare il controllo del desktop",
+      "declined": "Non autorizzato a terminare il controllo del desktop",
+      "stopped": "Interrotto mentre terminava il controllo del desktop"
+    },
+    "desktopListApps": {
+      "running": "Sta elencando le app",
+      "done": "Elencate le app",
+      "failed": "Impossibile elencare le app",
+      "declined": "Non autorizzato a elencare le app",
+      "stopped": "Interrotto mentre elencava le app"
+    },
+    "desktopListWindows": {
+      "running": "Sta elencando le finestre",
+      "done": "Elencate le finestre",
+      "failed": "Impossibile elencare le finestre",
+      "declined": "Non autorizzato a elencare le finestre",
+      "stopped": "Interrotto mentre elencava le finestre"
+    },
+    "browserReadPage": {
+      "running": "Sta leggendo la pagina del browser",
+      "done": "Letta la pagina del browser",
+      "failed": "Impossibile leggere la pagina del browser",
+      "declined": "Non autorizzato a leggere la pagina del browser",
+      "stopped": "Interrotto mentre leggeva la pagina del browser"
+    },
+    "browserPrepare": {
+      "running": "Sta preparando il browser",
+      "done": "Preparato il browser",
+      "failed": "Impossibile preparare il browser",
+      "declined": "Non autorizzato a preparare il browser",
+      "stopped": "Interrotto mentre preparava il browser"
+    },
+    "desktopReadWindow": {
+      "running": "Sta leggendo la finestra dell'app {{app}}",
+      "done": "Letta la finestra dell'app {{app}}",
+      "failed": "Impossibile leggere la finestra dell'app {{app}}",
+      "declined": "Non autorizzato a leggere la finestra dell'app {{app}}",
+      "stopped": "Interrotto mentre leggeva la finestra dell'app {{app}}"
+    },
+    "desktopOpenApp": {
+      "running": "Sta aprendo {{app}}",
+      "done": "Aperto {{app}}",
+      "failed": "Impossibile aprire {{app}}",
+      "declined": "Non autorizzato ad aprire {{app}}",
+      "stopped": "Interrotto mentre apriva {{app}}"
+    },
+    "desktopClick": {
+      "running": "Sta facendo clic in {{app}}",
+      "done": "Clic eseguito in {{app}}",
+      "failed": "Impossibile fare clic in {{app}}",
+      "declined": "Non autorizzato a fare clic in {{app}}",
+      "stopped": "Interrotto mentre faceva clic in {{app}}"
+    },
+    "desktopType": {
+      "running": "Sta digitando in {{app}}",
+      "done": "Testo digitato in {{app}}",
+      "failed": "Impossibile digitare in {{app}}",
+      "declined": "Non autorizzato a digitare in {{app}}",
+      "stopped": "Interrotto mentre digitava in {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Sta premendo dei tasti in {{app}}",
+      "done": "Tasti premuti in {{app}}",
+      "failed": "Impossibile premere i tasti in {{app}}",
+      "declined": "Non autorizzato a premere tasti in {{app}}",
+      "stopped": "Interrotto mentre premeva dei tasti in {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Sta scorrendo in {{app}}",
+      "done": "Scorrimento eseguito in {{app}}",
+      "failed": "Impossibile scorrere in {{app}}",
+      "declined": "Non autorizzato a scorrere in {{app}}",
+      "stopped": "Interrotto mentre scorreva in {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Sta impostando un valore in {{app}}",
+      "done": "Valore impostato in {{app}}",
+      "failed": "Impossibile impostare un valore in {{app}}",
+      "declined": "Non autorizzato a impostare un valore in {{app}}",
+      "stopped": "Interrotto mentre impostava un valore in {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Sta eseguendo dei passaggi in {{app}}",
+      "done": "Passaggi eseguiti in {{app}}",
+      "failed": "Impossibile eseguire i passaggi in {{app}}",
+      "declined": "Non autorizzato a eseguire passaggi in {{app}}",
+      "stopped": "Interrotto mentre eseguiva dei passaggi in {{app}}"
+    },
+    "desktopScript": {
+      "running": "Sta eseguendo uno script in {{app}}",
+      "done": "Script eseguito in {{app}}",
+      "failed": "Impossibile eseguire uno script in {{app}}",
+      "declined": "Non autorizzato a eseguire uno script in {{app}}",
+      "stopped": "Interrotto mentre eseguiva uno script in {{app}}"
+    },
+    "browserClick": {
+      "running": "Sta facendo clic su {{site}}",
+      "done": "Clic eseguito su {{site}}",
+      "failed": "Impossibile fare clic su {{site}}",
+      "declined": "Non autorizzato a fare clic su {{site}}",
+      "stopped": "Interrotto mentre faceva clic su {{site}}"
+    },
+    "browserType": {
+      "running": "Sta digitando su {{site}}",
+      "done": "Testo digitato su {{site}}",
+      "failed": "Impossibile digitare su {{site}}",
+      "declined": "Non autorizzato a digitare su {{site}}",
+      "stopped": "Interrotto mentre digitava su {{site}}"
+    },
+    "browserSelect": {
+      "running": "Sta scegliendo un'opzione su {{site}}",
+      "done": "Opzione scelta su {{site}}",
+      "failed": "Impossibile scegliere un'opzione su {{site}}",
+      "declined": "Non autorizzato a scegliere un'opzione su {{site}}",
+      "stopped": "Interrotto mentre sceglieva un'opzione su {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Sta leggendo un file",
+      "done": "Letto un file",
+      "failed": "Impossibile leggere un file",
+      "declined": "Non autorizzato a leggere un file",
+      "stopped": "Interrotto mentre leggeva un file"
+    },
+    "listFolder": {
+      "running": "Sta elencando i file di una cartella",
+      "done": "Elencati i file di una cartella",
+      "failed": "Impossibile elencare i file di una cartella",
+      "declined": "Non autorizzato a elencare i file di una cartella",
+      "stopped": "Interrotto mentre elencava i file di una cartella"
+    },
+    "searchProject": {
+      "running": "Sta cercando nel progetto",
+      "done": "Ricerca eseguita nel progetto",
+      "failed": "Impossibile cercare nel progetto",
+      "declined": "Non autorizzato a cercare nel progetto",
+      "stopped": "Interrotto mentre cercava nel progetto"
+    },
+    "showLocation": {
+      "running": "Sta mostrando una posizione",
+      "done": "Mostrata una posizione",
+      "failed": "Impossibile mostrare una posizione",
+      "declined": "Non autorizzato a mostrare una posizione",
+      "stopped": "Interrotto mentre mostrava una posizione"
+    },
+    "changeFile": {
+      "running": "Sta modificando un file",
+      "done": "Modificato un file",
+      "failed": "Impossibile modificare un file",
+      "declined": "Non autorizzato a modificare un file",
+      "stopped": "Interrotto mentre modificava un file"
+    },
+    "createFile": {
+      "running": "Sta creando un file",
+      "done": "Creato un file",
+      "failed": "Impossibile creare un file",
+      "declined": "Non autorizzato a creare un file",
+      "stopped": "Interrotto mentre creava un file"
+    },
+    "renameFile": {
+      "running": "Sta rinominando un file",
+      "done": "Rinominato un file",
+      "failed": "Impossibile rinominare un file",
+      "declined": "Non autorizzato a rinominare un file",
+      "stopped": "Interrotto mentre rinominava un file"
+    },
+    "moveFile": {
+      "running": "Sta spostando un file",
+      "done": "Spostato un file",
+      "failed": "Impossibile spostare un file",
+      "declined": "Non autorizzato a spostare un file",
+      "stopped": "Interrotto mentre spostava un file"
+    },
+    "deleteFile": {
+      "running": "Sta eliminando un file",
+      "done": "Eliminato un file",
+      "failed": "Impossibile eliminare un file",
+      "declined": "Non autorizzato a eliminare un file",
+      "stopped": "Interrotto mentre eliminava un file"
+    },
+    "setMainDoc": {
+      "running": "Sta impostando il documento principale",
+      "done": "Impostato il documento principale",
+      "failed": "Impossibile impostare il documento principale",
+      "declined": "Non autorizzato a impostare il documento principale",
+      "stopped": "Interrotto mentre impostava il documento principale"
+    },
+    "compile": {
+      "running": "Sta compilando il documento",
+      "done": "Compilato il documento",
+      "failed": "Impossibile compilare il documento",
+      "declined": "Non autorizzato a compilare il documento",
+      "stopped": "Interrotto mentre compilava il documento",
+      "skipped": "Compilazione del documento saltata"
+    },
+    "verifyPdfPages": {
+      "running": "Sta controllando le pagine del PDF",
+      "done": "Controllate le pagine del PDF",
+      "failed": "Impossibile controllare le pagine del PDF",
+      "declined": "Non autorizzato a controllare le pagine del PDF",
+      "stopped": "Interrotto mentre controllava le pagine del PDF"
+    },
+    "command": {
+      "running": "Sta eseguendo un comando",
+      "done": "Eseguito un comando",
+      "failed": "Comando terminato con errore",
+      "declined": "Non autorizzato a eseguire un comando",
+      "stopped": "Interrotto mentre eseguiva un comando"
+    },
+    "startAgent": {
+      "running": "Sta avviando un agente",
+      "done": "Avviato un agente",
+      "failed": "Impossibile avviare un agente",
+      "declined": "Non autorizzato ad avviare un agente",
+      "stopped": "Interrotto mentre avviava un agente"
+    },
+    "sendMessage": {
+      "running": "Sta inviando un messaggio a un agente",
+      "done": "Inviato un messaggio a un agente",
+      "failed": "Impossibile inviare un messaggio a un agente",
+      "declined": "Non autorizzato a inviare un messaggio a un agente",
+      "stopped": "Interrotto mentre inviava un messaggio a un agente"
+    },
+    "followupTask": {
+      "running": "Sta inviando un'altra richiesta a un agente",
+      "done": "Inviata un'altra richiesta a un agente",
+      "failed": "Impossibile inviare un'altra richiesta a un agente",
+      "declined": "Non autorizzato a inviare un'altra richiesta a un agente",
+      "stopped": "Interrotto mentre inviava un'altra richiesta a un agente"
+    },
+    "waitAgent": {
+      "running": "Sta aspettando un agente",
+      "done": "Attesa di un agente terminata",
+      "failed": "Impossibile attendere un agente",
+      "declined": "Non autorizzato ad attendere un agente",
+      "stopped": "Interrotto mentre aspettava un agente"
+    },
+    "interruptAgent": {
+      "running": "Sta fermando un agente",
+      "done": "Fermato un agente",
+      "failed": "Impossibile fermare un agente",
+      "declined": "Non autorizzato a fermare un agente",
+      "stopped": "Non ha finito di fermare un agente"
+    },
+    "closeAgent": {
+      "running": "Sta chiudendo un agente",
+      "done": "Chiuso un agente",
+      "failed": "Impossibile chiudere un agente",
+      "declined": "Non autorizzato a chiudere un agente",
+      "stopped": "Interrotto mentre chiudeva un agente"
+    },
+    "insertFigure": {
+      "running": "Sta inserendo una figura",
+      "done": "Inserita una figura",
+      "failed": "Impossibile inserire la figura",
+      "declined": "Non autorizzato a inserire la figura",
+      "stopped": "Interrotto mentre inseriva la figura"
+    },
+    "loadImage": {
+      "running": "Sta visualizzando un'immagine",
+      "done": "Visualizzata un'immagine",
+      "failed": "Impossibile visualizzare un'immagine",
+      "declined": "Non autorizzato a visualizzare un'immagine",
+      "stopped": "Interrotto mentre visualizzava un'immagine"
+    },
+    "literatureSearch": {
+      "running": "Sta cercando articoli",
+      "done": "Cercati articoli",
+      "failed": "Impossibile cercare articoli",
+      "declined": "Non autorizzato a cercare articoli",
+      "stopped": "Interrotto mentre cercava articoli"
+    },
+    "alphaxivSearch": {
+      "running": "Sta cercando su alphaXiv",
+      "done": "Ricerca eseguita su alphaXiv",
+      "failed": "Impossibile cercare su alphaXiv",
+      "declined": "Non autorizzato a cercare su alphaXiv",
+      "stopped": "Interrotto mentre cercava su alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Sta controllando una citazione",
+      "done": "Controllata una citazione",
+      "failed": "Impossibile controllare la citazione",
+      "declined": "Non autorizzato a controllare la citazione",
+      "stopped": "Interrotto mentre controllava la citazione"
+    },
+    "projectLibrarySearch": {
+      "running": "Sta cercando nelle fonti",
+      "done": "Ricerca eseguita nelle fonti",
+      "failed": "Impossibile cercare nelle fonti",
+      "declined": "Non autorizzato a cercare nelle fonti",
+      "stopped": "Interrotto mentre cercava nelle fonti"
+    },
+    "researchTaskCreate": {
+      "running": "Sta creando un'attività",
+      "done": "Creata un'attività",
+      "failed": "Impossibile creare un'attività",
+      "declined": "Non autorizzato a creare un'attività",
+      "stopped": "Interrotto mentre creava un'attività"
+    },
+    "researchTaskStatus": {
+      "running": "Sta controllando un'attività",
+      "done": "Controllata un'attività",
+      "failed": "Impossibile controllare l'attività",
+      "declined": "Non autorizzato a controllare l'attività",
+      "stopped": "Interrotto mentre controllava un'attività"
+    },
+    "openOverleafLive": {
+      "running": "Sta aprendo un progetto per la modifica dal vivo",
+      "done": "Aperto un progetto per la modifica dal vivo",
+      "failed": "Impossibile aprire il progetto",
+      "declined": "Non autorizzato ad aprire il progetto",
+      "stopped": "Interrotto mentre apriva un progetto per la modifica dal vivo"
+    },
+    "desktopApps": {
+      "running": "Sta usando le app desktop",
+      "done": "Usate le app desktop",
+      "failed": "Impossibile usare le app desktop",
+      "declined": "Non autorizzato a usare le app desktop",
+      "stopped": "Interrotto mentre usava le app desktop"
+    },
+    "loadSkill": {
+      "running": "Sta caricando una skill",
+      "done": "Caricata una skill",
+      "failed": "Impossibile caricare una skill",
+      "declined": "Non autorizzato a caricare una skill",
+      "stopped": "Interrotto mentre caricava una skill"
+    },
+    "generic": {
+      "running": "Sta usando uno strumento",
+      "done": "Usato uno strumento",
+      "failed": "Impossibile usare uno strumento",
+      "declined": "Non autorizzato a usare uno strumento",
+      "stopped": "Interrotto mentre usava uno strumento"
+    },
+    "searchNotes": {
+      "running": "Sta cercando nelle note",
+      "done": "Ricerca eseguita nelle note",
+      "failed": "Impossibile cercare nelle note",
+      "declined": "Non autorizzato a cercare nelle note",
+      "stopped": "Interrotto mentre cercava nelle note"
+    },
+    "listKnowledgeNotes": {
+      "running": "Sta elencando le note",
+      "done": "Elencate le note",
+      "failed": "Impossibile elencare le note",
+      "declined": "Non autorizzato a elencare le note",
+      "stopped": "Interrotto mentre elencava le note"
+    },
+    "readNoteById": {
+      "running": "Sta leggendo una nota",
+      "done": "Letta una nota",
+      "failed": "Impossibile leggere la nota",
+      "declined": "Non autorizzato a leggere la nota",
+      "stopped": "Interrotto mentre leggeva una nota"
+    },
+    "createNote": {
+      "running": "Sta creando una nota",
+      "done": "Creata una nota",
+      "failed": "Impossibile creare una nota",
+      "declined": "Non autorizzato a creare una nota",
+      "stopped": "Interrotto mentre creava una nota"
+    },
+    "searchRelatedProject": {
+      "running": "Sta cercando nel progetto collegato",
+      "done": "Ricerca eseguita nel progetto collegato",
+      "failed": "Impossibile cercare nel progetto collegato",
+      "declined": "Non autorizzato a cercare nel progetto collegato",
+      "stopped": "Interrotto mentre cercava nel progetto collegato"
+    },
+    "webSearch": {
+      "running": "Sta cercando sul web",
+      "done": "Ricerca eseguita sul web",
+      "failed": "Impossibile cercare sul web",
+      "declined": "Non autorizzato a cercare sul web",
+      "stopped": "Interrotto mentre cercava sul web"
+    },
+    "webFetch": {
+      "running": "Sta aprendo una pagina",
+      "done": "Aperta una pagina",
+      "failed": "Impossibile aprire la pagina",
+      "declined": "Non autorizzato ad aprire la pagina",
+      "stopped": "Interrotto mentre apriva una pagina"
+    },
+    "arxivLookup": {
+      "running": "Sta cercando un articolo su arXiv",
+      "done": "Cercato un articolo su arXiv",
+      "failed": "Impossibile cercare l'articolo",
+      "declined": "Non autorizzato a cercare l'articolo",
+      "stopped": "Interrotto mentre cercava un articolo su arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Sta recuperando il BibTeX",
+      "done": "Recuperato il BibTeX",
+      "failed": "Impossibile recuperare il BibTeX",
+      "declined": "Non autorizzato a recuperare il BibTeX",
+      "stopped": "Interrotto mentre recuperava il BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "Sta recuperando un articolo arXiv",
+      "done": "Recuperato un articolo arXiv",
+      "failed": "Impossibile recuperare l'articolo arXiv",
+      "declined": "Non autorizzato a recuperare l'articolo arXiv",
+      "stopped": "Interrotto mentre recuperava un articolo arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Sta cercando su Crossref",
+      "done": "Ricerca eseguita su Crossref",
+      "failed": "Impossibile cercare su Crossref",
+      "declined": "Non autorizzato a cercare su Crossref",
+      "stopped": "Interrotto mentre cercava su Crossref"
+    },
+    "startRun": {
+      "running": "Sta avviando un'esecuzione",
+      "done": "Avviata un'esecuzione",
+      "failed": "Impossibile avviare un'esecuzione",
+      "declined": "Non autorizzato ad avviare un'esecuzione",
+      "stopped": "Interrotto mentre avviava un'esecuzione"
+    },
+    "runStatus": {
+      "running": "Sta controllando un'esecuzione",
+      "done": "Controllata un'esecuzione",
+      "failed": "Impossibile controllare un'esecuzione",
+      "declined": "Non autorizzato a controllare un'esecuzione",
+      "stopped": "Interrotto mentre controllava un'esecuzione"
+    },
+    "readRunLog": {
+      "running": "Sta leggendo il log di un'esecuzione",
+      "done": "Letto il log di un'esecuzione",
+      "failed": "Impossibile leggere il log di un'esecuzione",
+      "declined": "Non autorizzato a leggere il log di un'esecuzione",
+      "stopped": "Interrotto mentre leggeva il log di un'esecuzione"
+    },
+    "cancelRun": {
+      "running": "Sta fermando un'esecuzione",
+      "done": "Fermata un'esecuzione",
+      "failed": "Impossibile fermare un'esecuzione",
+      "declined": "Non autorizzato a fermare un'esecuzione",
+      "stopped": "Non ha finito di fermare un'esecuzione"
+    },
+    "readPaper": {
+      "running": "Sta leggendo un articolo",
+      "done": "Letto un articolo",
+      "failed": "Impossibile leggere l'articolo",
+      "declined": "Non autorizzato a leggere l'articolo",
+      "stopped": "Interrotto mentre leggeva l'articolo"
+    },
+    "desktopReadWindow": {
+      "running": "Sta leggendo una finestra",
+      "done": "Letta una finestra",
+      "failed": "Impossibile leggere la finestra",
+      "declined": "Non autorizzato a leggere la finestra",
+      "stopped": "Interrotto mentre leggeva una finestra"
+    },
+    "desktopOpenApp": {
+      "running": "Sta aprendo un'app",
+      "done": "Aperta un'app",
+      "failed": "Impossibile aprire l'app",
+      "declined": "Non autorizzato ad aprire l'app",
+      "stopped": "Interrotto mentre apriva un'app"
+    },
+    "desktopClick": {
+      "running": "Sta facendo clic in un'app",
+      "done": "Clic eseguito in un'app",
+      "failed": "Impossibile fare clic nell'app",
+      "declined": "Non autorizzato a fare clic nell'app",
+      "stopped": "Interrotto mentre faceva clic in un'app"
+    },
+    "desktopType": {
+      "running": "Sta digitando in un'app",
+      "done": "Testo digitato in un'app",
+      "failed": "Impossibile digitare nell'app",
+      "declined": "Non autorizzato a digitare nell'app",
+      "stopped": "Interrotto mentre digitava in un'app"
+    },
+    "desktopKeys": {
+      "running": "Sta premendo dei tasti in un'app",
+      "done": "Tasti premuti in un'app",
+      "failed": "Impossibile premere i tasti nell'app",
+      "declined": "Non autorizzato a premere tasti nell'app",
+      "stopped": "Interrotto mentre premeva dei tasti in un'app"
+    },
+    "desktopScroll": {
+      "running": "Sta scorrendo in un'app",
+      "done": "Scorrimento eseguito in un'app",
+      "failed": "Impossibile scorrere nell'app",
+      "declined": "Non autorizzato a scorrere nell'app",
+      "stopped": "Interrotto mentre scorreva in un'app"
+    },
+    "desktopSetValue": {
+      "running": "Sta impostando un valore in un'app",
+      "done": "Valore impostato in un'app",
+      "failed": "Impossibile impostare un valore nell'app",
+      "declined": "Non autorizzato a impostare un valore nell'app",
+      "stopped": "Interrotto mentre impostava un valore in un'app"
+    },
+    "desktopSteps": {
+      "running": "Sta eseguendo dei passaggi in un'app",
+      "done": "Passaggi eseguiti in un'app",
+      "failed": "Impossibile eseguire i passaggi nell'app",
+      "declined": "Non autorizzato a eseguire passaggi nell'app",
+      "stopped": "Interrotto mentre eseguiva dei passaggi in un'app"
+    },
+    "desktopScript": {
+      "running": "Sta eseguendo uno script in un'app",
+      "done": "Script eseguito in un'app",
+      "failed": "Impossibile eseguire uno script nell'app",
+      "declined": "Non autorizzato a eseguire uno script nell'app",
+      "stopped": "Interrotto mentre eseguiva uno script in un'app"
+    },
+    "browserClick": {
+      "running": "Sta facendo clic su una pagina",
+      "done": "Clic eseguito su una pagina",
+      "failed": "Impossibile fare clic sulla pagina",
+      "declined": "Non autorizzato a fare clic sulla pagina",
+      "stopped": "Interrotto mentre faceva clic su una pagina"
+    },
+    "browserType": {
+      "running": "Sta digitando in una pagina",
+      "done": "Testo digitato in una pagina",
+      "failed": "Impossibile digitare nella pagina",
+      "declined": "Non autorizzato a digitare nella pagina",
+      "stopped": "Interrotto mentre digitava in una pagina"
+    },
+    "browserSelect": {
+      "running": "Sta scegliendo un'opzione in una pagina",
+      "done": "Opzione scelta in una pagina",
+      "failed": "Impossibile scegliere un'opzione nella pagina",
+      "declined": "Non autorizzato a scegliere un'opzione nella pagina",
+      "stopped": "Interrotto mentre sceglieva un'opzione in una pagina"
+    }
+  },
+  "group": {
+    "read_one": "{{count}} file letto",
+    "read_many": "{{count}} file letti",
+    "read_other": "{{count}} file letti",
+    "changed_one": "{{count}} file modificato",
+    "changed_many": "{{count}} file modificati",
+    "changed_other": "{{count}} file modificati",
+    "ran_one": "{{count}} comando eseguito",
+    "ran_many": "{{count}} comandi eseguiti",
+    "ran_other": "{{count}} comandi eseguiti",
+    "searched_one": "{{count}} ricerca",
+    "searched_many": "{{count}} ricerche",
+    "searched_other": "{{count}} ricerche",
+    "listed": "file elencati",
+    "web_one": "{{count}} ricerca sul web",
+    "web_many": "{{count}} ricerche sul web",
+    "web_other": "{{count}} ricerche sul web",
+    "opened_one": "{{count}} pagina aperta",
+    "opened_many": "{{count}} pagine aperte",
+    "opened_other": "{{count}} pagine aperte",
+    "tools_one": "{{count}} strumento usato",
+    "tools_many": "{{count}} strumenti usati",
+    "tools_other": "{{count}} strumenti usati",
+    "integration": "integrazione {{server}} usata",
+    "integrations": "integrazioni {{servers}} usate",
+    "apps": "azioni in {{apps}}",
+    "other_one": "{{count}} altra azione",
+    "other_many": "altre {{count}} azioni",
+    "other_other": "altre {{count}} azioni",
+    "thought": "Ragionamento",
+    "thoughts": "Ragionamento (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Richiesta di approvazione gestita",
+    "outcome": {
+      "approved": "Approvato",
+      "approvedProject": "Approvato per questo progetto",
+      "approvedAlways": "Sempre consentito",
+      "declined": "Rifiutato",
+      "declinedAlways": "Sempre rifiutato",
+      "dismissed": "Annullato"
+    }
+  },
+  "body": {
+    "noOutput": "Nessun output.",
+    "outputCut": "L'output è stato troncato",
+    "lines": "Righe da {{start}} a {{end}}",
+    "fileContents": "Contenuto del file",
+    "matches_one": "{{count}} corrispondenza",
+    "matches_many": "{{count}} corrispondenze",
+    "matches_other": "{{count}} corrispondenze"
+  },
+  "compaction": {
+    "running": "Sta riassumendo il contesto precedente",
+    "done": "Contesto precedente riassunto",
+    "failed": "Impossibile riassumere il contesto precedente"
+  },
+  "summary": {
+    "exitCode": "codice di uscita {{code}}",
+    "timedOut": "tempo scaduto",
+    "stopped": "interrotto",
+    "declined": "rifiutato",
+    "line": "Riga {{line}}",
+    "folder": "Cartella"
+  },
+  "subject": {
+    "more": "{{path}} +{{count}} in più"
+  }
+}

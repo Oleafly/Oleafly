@@ -13,8 +13,53 @@ function sourceFiles(root: URL): string[] {
     .map((path) => join(directory, path));
 }
 
+function blockAfter(start: number): string {
+  const open = styles.indexOf("{", start);
+  let depth = 0;
+  for (let index = open; index < styles.length; index += 1) {
+    if (styles[index] === "{") depth += 1;
+    else if (styles[index] === "}") {
+      depth -= 1;
+      if (depth === 0) return styles.slice(open + 1, index);
+    }
+  }
+  return "";
+}
+
+function rule(selector: string): string {
+  let start = styles.indexOf(`\n${selector} {`);
+  while (start > 0 && styles[start - 1] === ",") start = styles.indexOf(`\n${selector} {`, start + 1);
+  return start < 0 ? "" : blockAfter(start + 1);
+}
+
+function mediaStart(query: string, containing: string): number {
+  let from = 0;
+  for (;;) {
+    const start = styles.indexOf(`@media ${query} {`, from);
+    if (start < 0 || blockAfter(start).includes(containing)) return start;
+    from = start + 1;
+  }
+}
+
+function mediaBlock(query: string, containing: string): string {
+  const start = mediaStart(query, containing);
+  return start < 0 ? "" : blockAfter(start);
+}
+
+function declaration(block: string, property: string): string {
+  return new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`, "u").exec(block)?.[1].trim() ?? "";
+}
+
+function mixFallback(value: string): string | null {
+  return /^color-mix\(in [a-z]+, (var\(--[a-z-]+\)|[a-zA-Z]+)/u.exec(value)?.[1] ?? null;
+}
+
+const lightTheme = rule(":root,\n.light");
+const darkTheme = rule(".dark");
+const themeInline = rule("@theme inline");
+
 describe("desktop scrollbars", () => {
-  it("draws one thin, light thumb that shows only over its own scroller", () => {
+  it("draws one thin, light thumb that shows only while its own scroller moves", () => {
     expect(styles).toContain(":where(body, body *)::-webkit-scrollbar {\n  width: 8px;\n  height: 8px;");
     expect(styles).toContain(":where(body, body *) {\n  --ofl-scroll-thumb: transparent;\n}");
     expect(styles).toContain(
@@ -24,13 +69,14 @@ describe("desktop scrollbars", () => {
       ".dark {\n  --ofl-scroll-thumb-ink: var(--foreground);\n  --ofl-scroll-thumb-mix: 16%;\n  --ofl-scroll-thumb-active-mix: 30%;\n}",
     );
     expect(styles).toContain(
-      ":where(body, body *):hover {\n  --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);",
+      "[contenteditable] *):hover) {\n  --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);",
     );
     expect(styles).toContain(
-      "border-width: 2px;\n  background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);",
+      "border-width: 1px;\n  background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);",
     );
-    expect(styles).toContain("border: 3.5px solid transparent;\n  border-radius: 999px;\n  background: var(--ofl-scroll-thumb) padding-box;");
-    expect(styles).toContain(":where(body, body *)::-webkit-scrollbar-thumb:hover,");
+    expect(styles).toContain("border: 2px solid transparent;\n  border-radius: 999px;\n  background: var(--ofl-scroll-thumb) padding-box;");
+    expect(styles).toContain(":where([data-scrolling], [data-scrolling-inside] *)::-webkit-scrollbar-thumb:hover,");
+    expect(styles).not.toContain(":where(body, body *):hover");
   });
 
   it("never sets the standard scrollbar properties that switch WebKit back to the native scroller", () => {
@@ -62,74 +108,10 @@ describe("assistant mascot motion", () => {
   });
 });
 
-describe("assistant composer container queries", () => {
-  it("shows labels by default and collapses them as space narrows, the approval label with Plan and Web", () => {
-    const personaBreakpoint = styles.indexOf(
-      "@container ai-composer (max-width: 38rem)",
-    );
-    const promptsBreakpoint = styles.indexOf(
-      "@container ai-composer (max-width: 34rem)",
-    );
-    const modelBreakpoint = styles.indexOf(
-      "@container ai-composer (max-width: 28rem)",
-    );
-
-    expect(personaBreakpoint).toBeGreaterThan(-1);
-    expect(promptsBreakpoint).toBeGreaterThan(personaBreakpoint);
-    expect(modelBreakpoint).toBeGreaterThan(promptsBreakpoint);
-    const personaRules = styles.slice(personaBreakpoint, promptsBreakpoint);
-    const promptsRules = styles.slice(promptsBreakpoint, modelBreakpoint);
-
-    expect(personaRules).toMatch(/\.ai-composer-persona-value\s*\{\s*display: none;/u);
-    expect(personaRules).toMatch(/\.ai-composer-persona-trigger\s*\{[^}]*width: 2\.5rem;/su);
-    expect(promptsRules).toMatch(/\.ai-composer-prompts-value\s*\{\s*display: none;/u);
-    expect(promptsRules).toMatch(/\.ai-composer-prompts-icon\s*\{\s*display: block;/u);
-    expect(promptsRules).toMatch(/\.ai-composer-prompts-trigger\s*\{[^}]*width: 2\.5rem;/su);
-    expect(styles.match(/\.ai-composer-persona-value\s*\{[^}]*display:\s*none;/gsu)).toHaveLength(1);
-    expect(styles.match(/\.ai-composer-prompts-value\s*\{[^}]*display:\s*none;/gsu)).toHaveLength(1);
-    const planBreakpoint = styles.indexOf("@container ai-composer (max-width: 43rem)");
-    expect(planBreakpoint).toBeGreaterThan(-1);
-    expect(personaBreakpoint).toBeGreaterThan(planBreakpoint);
-    expect(styles.slice(planBreakpoint, personaBreakpoint)).toMatch(
-      /\.ai-composer-web-value,\s*\.ai-composer-approval-value\s*\{\s*display: none;/u,
-    );
-    expect(styles.match(/\.ai-composer-approval-value\s*\{[^}]*display:\s*none;/gsu)).toHaveLength(1);
-    expect(styles).not.toContain(
-      ".ai-composer-persona .ai-composer-persona-trigger > svg:last-child",
-    );
-  });
-
-  it("compacts persistent controls before the narrow horizontal-scroll fallback", () => {
-    const compactBreakpoint = styles.indexOf(
-      "@container ai-composer (max-width: 24rem)",
-    );
-    const compactRules = styles.slice(
-      compactBreakpoint,
-      styles.indexOf("@media (prefers-reduced-motion: reduce)", compactBreakpoint),
-    );
-
-    expect(compactBreakpoint).toBeGreaterThan(-1);
-    expect(compactRules).toMatch(
-      /\.ai-composer-controls-left,\s*\.ai-composer-controls-right\s*\{\s*gap: 0\.125rem;/u,
-    );
-    expect(compactRules).toMatch(
-      /\.ai-composer-attach,\s*\.ai-composer-plan,\s*\.ai-composer-figure,\s*\.ai-composer-mic,\s*\.ai-composer-web,\s*\.ai-composer-effort \.ai-composer-effort-trigger,\s*\.ai-composer-usage\s*\{[^}]*width: 1\.5rem;/su,
-    );
-    expect(compactRules).toMatch(/\.ai-composer-attach[^}]*width: 1\.5rem;/su);
-    expect(compactRules).toMatch(
-      /\.ai-composer-approval-trigger[^}]*width: 2\.75rem;[^}]*padding-left: 0\.375rem;[^}]*padding-right: 0\.125rem;/su,
-    );
-    expect(compactRules).toMatch(/\.ai-composer-prompts-trigger[^}]*width: 1\.5rem;/su);
-    expect(compactRules).toMatch(/\.ai-composer-prompts-chevron\s*\{\s*display: none;/u);
-    expect(compactRules).toMatch(/\.ai-composer-persona-trigger[^}]*width: 2rem;/su);
-    expect(compactRules).toMatch(/\.ai-model-selector-trigger[^}]*width: 2\.25rem;/su);
-    expect(compactRules).toMatch(/\.ai-composer-submit[^}]*width: 1\.75rem;/su);
-
-    const controls = (1.5 + 2.75 + 1.5 + 1.5 + 1.5 + 2 + 2.25 + 1.5 + 1.75) * 16;
-    const gaps = 8 * 2;
-    const approvalInset = 0.375 * 16;
-    expect(controls + gaps + approvalInset).toBe(282);
-    expect(controls + gaps + approvalInset - 270).toBe(12);
+describe("assistant composer", () => {
+  it("fits its controls row through the toolbar fit, with no container queries left", () => {
+    expect(styles).not.toContain("@container ai-composer");
+    expect(styles).not.toMatch(/\.ai-composer-[a-z-]+\s*\{/u);
   });
 });
 
@@ -236,5 +218,351 @@ describe("text smoothing", () => {
     const roots = [new URL("../", import.meta.url), new URL("../../packages/", import.meta.url)];
     const offenders = roots.flatMap(sourceFiles).filter((file) => fixed.test(readFileSync(file, "utf8")));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("assistant surface tokens", () => {
+  it("derives the raised surface and the message bubble from the theme in both themes", () => {
+    expect(lightTheme).toContain("--surface-raised: var(--background);");
+    expect(darkTheme).toContain("--surface-raised: color-mix(in srgb, var(--background) 97%, var(--foreground));");
+    for (const theme of [lightTheme, darkTheme]) {
+      expect(theme).toContain("--message-bubble: var(--primary);");
+      expect(theme).toContain("--message-bubble-foreground: var(--primary-foreground);");
+      expect(theme).toContain("--surface-sunken: color-mix(in srgb, var(--background) 92%, var(--foreground));");
+    }
+    expect(lightTheme).toContain("--composer-radius: 1rem;");
+  });
+
+  it("names the page background first in each surface mix, so WebKit without color-mix() paints the background and not the text colour", () => {
+    const surfaces = [
+      declaration(lightTheme, "--surface-sunken"),
+      declaration(darkTheme, "--surface-sunken"),
+      declaration(darkTheme, "--surface-raised"),
+    ];
+    expect(surfaces.map(mixFallback)).toEqual(["var(--background)", "var(--background)", "var(--background)"]);
+  });
+
+  it("exposes the tokens as Tailwind colours, a radius and an easing", () => {
+    for (const line of [
+      "--color-surface-raised: var(--surface-raised);",
+      "--color-message-bubble: var(--message-bubble);",
+      "--color-message-bubble-foreground: var(--message-bubble-foreground);",
+      "--color-surface-sunken: var(--surface-sunken);",
+      "--color-diff-insert-text: var(--diff-insert-text);",
+      "--color-diff-delete-text: var(--diff-delete-text);",
+      "--color-diff-collapsed: var(--diff-collapsed);",
+      "--color-diff-collapsed-hover: var(--diff-collapsed-hover);",
+      "--radius-composer: var(--composer-radius);",
+    ]) {
+      expect(themeInline).toContain(line);
+    }
+    expect(rule("@theme static")).toContain("--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);");
+  });
+});
+
+describe("assistant shimmer", () => {
+  const timeline = rule(".ai-shimmer.ai-shimmer-timeline,\n.ai-shimmer-overlay");
+  const reducedMotion = mediaBlock("(prefers-reduced-motion: reduce)", ".ai-shimmer {");
+  const forcedColours = mediaBlock("(forced-colors: active)", ".ai-shimmer-overlay");
+
+  it("keeps the base shimmer every other surface uses at 1.6 s", () => {
+    expect(styles).toContain(
+      "@keyframes ai-shimmer {\n  0% { background-position: 200% 0; }\n  100% { background-position: -200% 0; }\n}",
+    );
+    expect(rule(".ai-shimmer")).toBe(`
+  background: linear-gradient(
+    90deg,
+    var(--muted-foreground) 0%,
+    var(--muted-foreground) 40%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 60%,
+    var(--muted-foreground) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: ai-shimmer 1.6s linear infinite;
+`);
+    expect(rule(".ai-shimmer-icon")).toBe("\n  animation: ai-shimmer-icon 1.6s linear infinite;\n");
+    expect(styles).toContain("@keyframes ai-shimmer-icon {");
+  });
+
+  it("sweeps a 4.5rem window in 30 steps over 2.2 s for the text shine and the overlay", () => {
+    expect(rule("@keyframes ai-shimmer-timeline")).toContain("0% { background-position: -4.5rem 0, 0 0; }");
+    expect(rule("@keyframes ai-shimmer-timeline")).toContain("100% { background-position: calc(100% + 4.5rem) 0, 0 0; }");
+    expect(timeline).toContain("animation: ai-shimmer-timeline 2.2s steps(30) infinite;");
+    expect(timeline).toContain("background-size: 4.5rem 100%, 100% 100%;");
+    expect(timeline).toContain("background-repeat: no-repeat;");
+    for (const stop of [
+      "transparent 0,",
+      "color-mix(in srgb, var(--foreground) 12%, transparent) 15%,",
+      "color-mix(in srgb, var(--foreground) 55%, transparent) 35%,",
+      "var(--foreground) 50%,",
+      "color-mix(in srgb, var(--foreground) 55%, transparent) 65%,",
+      "color-mix(in srgb, var(--foreground) 12%, transparent) 85%,",
+      "transparent 100%",
+    ]) {
+      expect(timeline).toContain(stop);
+    }
+    expect(rule(".ai-shimmer.ai-shimmer-timeline")).toContain("--ai-shimmer-base: var(--muted-foreground);");
+    expect(rule(".ai-shimmer-icon.ai-shimmer-timeline")).toBe(
+      "\n  animation-duration: 2.2s;\n  animation-timing-function: steps(30);\n",
+    );
+  });
+
+  it("draws the overlay copy over the label, out of reach of the pointer and of selection", () => {
+    const overlay = rule(".ai-shimmer-overlay");
+    for (const line of [
+      "--ai-shimmer-base: transparent;",
+      "position: absolute;",
+      "inset: 0;",
+      "pointer-events: none;",
+      "-webkit-user-select: none;",
+      "user-select: none;",
+      "background-clip: text;",
+      "-webkit-text-fill-color: transparent;",
+    ]) {
+      expect(overlay).toContain(line);
+    }
+  });
+
+  it("stops the assistant shimmer under reduced motion and forced colours", () => {
+    for (const block of [reducedMotion, forcedColours]) {
+      expect(block).toMatch(/\.ai-shimmer\.ai-shimmer-timeline,\s*\.ai-shimmer-icon\.ai-shimmer-timeline\s*\{\s*animation: none;/u);
+      expect(block).toMatch(/\.ai-shimmer-overlay\s*\{\s*display: none;\s*\}/u);
+    }
+    expect(forcedColours).toContain("-webkit-text-fill-color: currentColor;");
+    expect(reducedMotion).toMatch(/\.ai-shimmer\s*\{\s*animation: none;\s*background: none;/u);
+  });
+
+  it("leaves a running label in the muted label colour under reduced motion, and in the system text colour under forced colours", () => {
+    const still = (block: string) =>
+      /\.ai-shimmer\.ai-shimmer-timeline,\s*\.ai-shimmer-icon\.ai-shimmer-timeline\s*\{([^}]*)\}/u.exec(block)?.[1] ?? "";
+    expect(declaration(still(reducedMotion), "color")).toBe("var(--muted-foreground)");
+    expect(declaration(still(forcedColours), "color")).toBe("CanvasText");
+    expect(mediaStart("(forced-colors: active)", ".ai-shimmer-overlay")).toBeGreaterThan(
+      mediaStart("(prefers-reduced-motion: reduce)", ".ai-shimmer {"),
+    );
+  });
+});
+
+describe("diff surface tokens", () => {
+  const merge = styles.slice(
+    styles.indexOf(".cm-changedLine.cm-changedLine.cm-changedLine.cm-changedLine"),
+    styles.indexOf(".code-tokens"),
+  );
+
+  it("defines every diff token in both themes", () => {
+    for (const token of [
+      "--diff-insert",
+      "--diff-insert-strong",
+      "--diff-delete",
+      "--diff-delete-strong",
+      "--diff-delete-chunk",
+      "--diff-insert-line",
+      "--diff-delete-line",
+      "--diff-insert-text",
+      "--diff-delete-text",
+      "--diff-collapsed",
+      "--diff-collapsed-hover",
+    ]) {
+      expect(lightTheme).toMatch(new RegExp(`\\n {2}${token}: [^;]+;`, "u"));
+      expect(darkTheme).toMatch(new RegExp(`\\n {2}${token}: [^;]+;`, "u"));
+    }
+    for (const theme of [lightTheme, darkTheme]) {
+      expect(theme).toContain("--diff-delete-text: var(--destructive-text);");
+      expect(theme).toContain("--diff-collapsed: var(--muted);");
+    }
+  });
+
+  it("paints the merge views only from tokens", () => {
+    expect(merge.length).toBeGreaterThan(500);
+    expect(merge).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
+    expect(merge).not.toMatch(/\b(?:rgb|hsl|oklch)a?\(/u);
+    const colours = [...merge.matchAll(/(?:^|[\s{;])(?:background(?:-color)?|color):\s*([^;]+);/gu)].map(([, value]) => value);
+    expect(colours.length).toBeGreaterThan(8);
+    const token = String.raw`var\(--[a-z-]+\)`;
+    const stripes = new RegExp(String.raw`^repeating-linear-gradient\(to bottom(?:, ${token} \d+(?:px)? \d+px)+\)$`, "u");
+    for (const value of colours) expect(value).toMatch(new RegExp(`^${token}$|${stripes.source}`, "u"));
+  });
+
+  it("outranks the merge package's own change bars, deleted chunks and collapsed band", () => {
+    const four = (name: string) => `.${name}`.repeat(4);
+    expect(merge).toContain(`${four("cm-changedLineGutter")} { background: var(--diff-insert-strong); }`);
+    expect(merge).toContain(`.cm-merge-a ${four("cm-changedLineGutter")},\n${four("cm-deletedLineGutter")} { background: var(--diff-delete-strong); background: repeating-linear-gradient(to bottom, var(--diff-delete-strong) 0 2px, var(--diff-delete-line) 2px 4px); }`);
+    expect(merge).toContain(`${four("cm-deletedChunk")} { background-color: var(--diff-delete-line); }`);
+    expect(merge).toContain(".cm-lineNumbers .cm-insertedNumber.cm-insertedNumber { background-color: var(--diff-insert-line); color: var(--diff-insert-text); }");
+    expect(merge).toContain(".cm-lineNumbers .cm-deletedNumber.cm-deletedNumber { background-color: var(--diff-delete-line); color: var(--diff-delete-text); }");
+    const band = merge.slice(merge.indexOf(`${four("cm-collapsedLines")} {`));
+    for (const line of [
+      "height: 1.5rem;",
+      "font-family: var(--font-sans);",
+      "font-size: 0.6875rem;",
+      "background: var(--diff-collapsed);",
+      "color: var(--muted-foreground);",
+    ]) {
+      expect(band).toContain(line);
+    }
+    expect(merge).toMatch(/\.cm-collapsedLines(?:\.cm-collapsedLines){3}:hover \{\s*background: var\(--diff-collapsed-hover\);\s*color: var\(--foreground\);/u);
+  });
+});
+
+describe("chat typography", () => {
+  const headings = rule(".chat-markdown :is(h1, h2, h3, h4, h5, h6)");
+
+  function heading(level: "h1" | "h2" | "h3" | "h4") {
+    const own = level === "h4" ? headings : rule(`.chat-markdown ${level}`);
+    const [top, , bottom] = declaration(own, "margin").split(" ");
+    return { size: declaration(own, "font-size"), top, bottom };
+  }
+
+  const em = (value: string) => {
+    expect(value).toMatch(/^\d+(?:\.\d+)?em$/u);
+    return Number.parseFloat(value);
+  };
+
+  it("sets the reading rhythm of assistant prose", () => {
+    expect(rule(".chat-markdown")).toContain("line-height: 1.625;");
+    expect(rule(".chat-markdown :is(p, ul, ol, blockquote, hr),\n.chat-markdown > div,\n.chat-markdown :is(li, blockquote) > div")).toContain(
+      "margin-block: 0.65rem;",
+    );
+    expect(headings).toContain("font-weight: 600;");
+    expect(rule(".chat-markdown li + li,\n.chat-markdown li > :is(ul, ol)")).toContain("margin-top: 0.25rem;");
+  });
+
+  it("sizes and spaces headings in em, so 14px prose gets 20, 18, 16 and 14px headings and smaller prose shrinks them in step", () => {
+    const sizes = { h1: 20, h2: 18, h3: 16, h4: 14 } as const;
+    for (const level of ["h1", "h2", "h3", "h4"] as const) {
+      const { size, top, bottom } = heading(level);
+      for (const base of [14, 11]) {
+        const px = em(size) * base;
+        expect(px, level).toBeCloseTo((sizes[level] * base) / 14, 1);
+        expect(em(top) * px, level).toBeCloseTo((20 * base) / 14, 1);
+        expect(em(bottom) * px, level).toBeCloseTo((8 * base) / 14, 1);
+      }
+    }
+    expect(styles).not.toMatch(/\.chat-markdown[^{]*\bh[1-6]\b[^{]*\{[^}]*\d(?:\.\d+)?rem/u);
+  });
+
+  it("widens the numbered-list gutter to the digits plus two once a list reaches 10 and 100 items", () => {
+    expect(rule(".chat-markdown :is(ul, ol)")).toContain("padding-left: 1.25rem;");
+    expect(declaration(rule('.chat-markdown ol[data-digits="2"]'), "padding-left")).toBe("max(1.25rem, 4ch)");
+    expect(declaration(rule('.chat-markdown ol[data-digits="3"]'), "padding-left")).toBe("max(1.25rem, 5ch)");
+    expect(rule(".chat-markdown ol > li::marker")).toContain("font-variant-numeric: tabular-nums;");
+  });
+
+  it("numbers every level of a list in a user's message with digits, and nests letters and numerals only in replies", () => {
+    expect(rule(".chat-markdown :is(ul, ol) ol")).toContain("list-style-type: lower-alpha;");
+    expect(rule(".chat-markdown :is(ul, ol) :is(ul, ol) ol")).toContain("list-style-type: lower-roman;");
+    const selector = '[data-message-role="user"] .chat-markdown ol';
+    expect(declaration(rule(selector), "list-style-type")).toBe("decimal");
+    expect(styles.indexOf(`\n${selector} {`)).toBeGreaterThan(styles.indexOf("\n.chat-markdown :is(ul, ol) :is(ul, ol) ol {"));
+  });
+
+  it("styles links, quotes, inline code and tables of assistant prose", () => {
+    expect(rule(".chat-markdown a")).toContain("color: var(--color-blue-700);");
+    expect(rule(".dark .chat-markdown a")).toContain("color: var(--color-blue-400);");
+    expect(rule(".chat-markdown a:is(:hover, :focus-visible)")).toContain("text-decoration-style: dotted;");
+    expect(rule(".chat-markdown a:focus-visible")).toContain("background-color: var(--focus);");
+    expect(rule(".chat-markdown blockquote")).toContain("border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);");
+    const code = rule(".chat-markdown :not(pre) > code");
+    expect(code).toContain("font-size: 0.85em;");
+    expect(code).toContain("background-color: color-mix(in srgb, transparent 90%, currentColor);");
+    expect(code).toContain("border-radius: 0.25rem;");
+    expect(rule(".chat-markdown :is(th, td)")).toContain(
+      "border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);",
+    );
+  });
+
+  it("never draws an outline or a ring in the chat typography", () => {
+    const typography = styles.slice(styles.indexOf("\n.chat-markdown {"), styles.indexOf("@keyframes ai-shimmer {"));
+    expect(typography.length).toBeGreaterThan(1000);
+    expect(typography).not.toMatch(/outline|box-shadow/u);
+  });
+
+  it("never paints a tint as a solid strong colour where WebKit lacks color-mix()", () => {
+    const strong = /^(?:var\(--(?:primary|ring|accent|foreground|card-foreground|popover-foreground|destructive)\)|currentColor)$/u;
+    const fills = [...styles.matchAll(/(?:^|[\s;{])(background(?:-color)?|--cm-selection-default|--comment-highlight|--comment-active|--message-bubble|--surface-raised):\s*(color-mix\([^;]+);/gu)];
+    expect(fills.length).toBeGreaterThan(15);
+    for (const [, property, value] of fills) {
+      const flat = value.replaceAll(/\s+/gu, " ").replaceAll("( ", "(");
+      expect(mixFallback(flat) ?? flat, `${property}: ${value}`).not.toMatch(strong);
+    }
+  });
+
+  it("never fills prose with the text colour where WebKit lacks color-mix()", () => {
+    const typography = styles.slice(styles.indexOf("\n.chat-markdown {"), styles.indexOf("@keyframes ai-shimmer {"));
+    const fills = [...typography.matchAll(/(?:^|[\s;{])background(?:-color)?:\s*([^;]+);/gu)].map(([, value]) => value.trim());
+    expect(fills.length).toBeGreaterThan(1);
+    for (const fill of fills) expect(mixFallback(fill) ?? fill).not.toMatch(/currentColor|--foreground|--card-foreground/u);
+    expect(mixFallback(declaration(rule(".chat-markdown :not(pre) > code"), "background-color"))).toBe("transparent");
+  });
+
+  it("keeps the selection, links, inline code and pills readable on the primary user bubble in both themes", () => {
+    const selection = rule("[data-message-bubble] ::selection");
+    expect(declaration(selection, "background-color")).toBe("var(--message-bubble-foreground)");
+    expect(declaration(selection, "color")).toBe("var(--message-bubble)");
+
+    const link = rule("[data-message-bubble] .chat-markdown a:not(:focus-visible)");
+    expect(declaration(link, "color")).toBe("inherit");
+    expect(declaration(link, "text-decoration-line")).toBe("underline");
+    const focusedLink = rule("[data-message-bubble] .chat-markdown a:focus-visible");
+    expect(declaration(focusedLink, "background-color")).toBe("var(--message-bubble-foreground)");
+    expect(declaration(focusedLink, "color")).toBe("var(--message-bubble)");
+
+    const code = rule("[data-message-bubble] .chat-markdown :not(pre) > code");
+    expect(mixFallback(declaration(code, "background-color"))).toBe("transparent");
+
+    const pills = rule(
+      '[data-message-bubble] :is([data-token="skill"], [data-token="mention"][class], [data-token="mention"] button):not(:focus-visible)',
+    );
+    expect(declaration(pills, "color")).toBe("inherit");
+    expect(mixFallback(declaration(pills, "background-color"))).toBe("transparent");
+    expect(mixFallback(declaration(pills, "border-color"))).toBe("transparent");
+  });
+});
+
+describe("edge fades", () => {
+  const masked = rule(".vertical-fade:is([data-overflow-top], [data-overflow-bottom])");
+
+  function alpha(hex: string): number {
+    const digits = hex.slice(1);
+    if (digits.length === 3) return 1;
+    if (digits.length === 4) return Number.parseInt(digits[3].repeat(2), 16) / 255;
+    return digits.length === 8 ? Number.parseInt(digits.slice(6), 16) / 255 : 1;
+  }
+
+  it("fades a sideways strip only past an edge it can scroll to, over 1.5rem, and scrolls items clear of the fade", () => {
+    expect(declaration(rule(".sideways-fade"), "scroll-padding-inline")).toBe("1.5rem");
+    expect(declaration(rule(".sideways-fade[data-overflow-start]"), "--fade-start")).toBe("1.5rem");
+    expect(declaration(rule(".sideways-fade[data-overflow-end]"), "--fade-end")).toBe("1.5rem");
+    const mask = declaration(rule(".sideways-fade:is([data-overflow-start], [data-overflow-end])"), "mask-image");
+    expect(mask.replaceAll(/\s+/gu, " ")).toBe(
+      "linear-gradient( to right, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent )",
+    );
+  });
+
+  it("fades a vertical scroller only past an edge it can scroll to, over 1.5rem", () => {
+    expect(declaration(rule(".vertical-fade[data-overflow-top]"), "--fade-top")).toBe("1.5rem");
+    expect(declaration(rule(".vertical-fade[data-overflow-bottom]"), "--fade-bottom")).toBe("1.5rem");
+    expect(rule(".vertical-fade")).toBe("");
+  });
+
+  it("grades the fade in and out and leaves the 8px scrollbar lane sharp", () => {
+    const mask = declaration(masked, "mask");
+    expect(mask).toMatch(
+      /\) 0 0 \/ calc\(100% - 8px\) 100% no-repeat,\s*linear-gradient\(#000, #000\) 100% 0 \/ 8px 100% no-repeat$/u,
+    );
+    const alphas = [...mask.matchAll(/#[0-9a-f]{3,8}\b/giu)].slice(0, -2).map(([hex]) => alpha(hex));
+    expect(alphas).toHaveLength(14);
+    const rise = alphas.slice(0, 7);
+    expect(rise[0]).toBe(0);
+    expect(rise.at(-1)).toBe(1);
+    for (let index = 1; index < rise.length; index += 1) expect(rise[index]).toBeGreaterThan(rise[index - 1]);
+    expect(alphas.slice(7)).toEqual([...rise].reverse());
+    expect(mask).toContain("#000 var(--fade-top, 0px),");
+    expect(mask).toContain("#000 calc(100% - var(--fade-bottom, 0px)),");
   });
 });

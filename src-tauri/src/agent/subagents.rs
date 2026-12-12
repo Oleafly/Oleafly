@@ -968,6 +968,7 @@ fn spawn_child_run(
     history: Arc<Mutex<Vec<oleafly_agent::Message>>>,
     manager: Arc<SubagentManager>,
 ) -> tokio::task::JoinHandle<()> {
+    let parent_clock = oleafly_agent::RunClock::current();
     tokio::spawn(async move {
         let _cua_turn = crate::cua_driver::TurnEndGuard::new(exec_owner.clone());
         let turn_id = format!("{id}-turn-{}", next_agent_id());
@@ -1011,6 +1012,7 @@ fn spawn_child_run(
                     gate: ctx.gate.clone(),
                     token: token.clone(),
                     token_budget: ctx.token_budget.clone(),
+                    parent_clock,
                     ..Default::default()
                 };
                 let runner =
@@ -1542,6 +1544,130 @@ mod tests {
         ).unwrap();
         assert_eq!(row, (2, 1, "parent-session".into()));
         manager.close(&id).await.unwrap();
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn a_child_waiting_for_an_answer_holds_its_parent_run_cap() {
+        use axum::{routing::post, Json, Router};
+        fn reply(events: [Value; 2]) -> String {
+            events
+                .iter()
+                .map(|event| format!("data: {event}\n\n"))
+                .chain(["data: [DONE]\n\n".to_string()])
+                .collect()
+        }
+        fn call(name: &str, arguments: Value) -> String {
+            reply([
+                serde_json::json!({"choices": [{"delta": {"tool_calls": [{"index": 0, "id": format!("call_{name}"), "function": {"name": name, "arguments": arguments.to_string()}}]}}]}),
+                serde_json::json!({"choices": [{"delta": {}, "finish_reason": "tool_calls"}]}),
+            ])
+        }
+        fn text(answer: &str) -> String {
+            reply([
+                serde_json::json!({"choices": [{"delta": {"content": answer}}]}),
+                serde_json::json!({"choices": [{"delta": {}, "finish_reason": "stop"}]}),
+            ])
+        }
+        let cap = Duration::from_secs(2);
+        let answered_after = cap + Duration::from_millis(500);
+        let data = tempfile::tempdir().unwrap();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let app = Router::new().route(
+            "/v1/chat/completions",
+            post(|Json(request): Json<Value>| async move {
+                let answers = request["messages"].as_array().map_or(0, |messages| {
+                    messages
+                        .iter()
+                        .filter(|message| message["role"] == "tool")
+                        .count()
+                });
+                let child = request.to_string().contains("# Subagent instructions");
+                let body = match (child, answers) {
+                    (true, 0) => call("probe", serde_json::json!({})),
+                    (true, _) => text("child done"),
+                    (false, 0) => call(
+                        "spawn_agent",
+                        serde_json::json!({"taskName": "probe", "prompt": "child task"}),
+                    ),
+                    (false, 1) => call("wait_agent", serde_json::json!({"timeoutMs": 30_000})),
+                    (false, _) => text("parent done"),
+                };
+                ([("content-type", "text/event-stream")], body)
+            }),
+        );
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+        let mut request_template = CompletionRequest::prompt("system", "parent");
+        request_template.tools = vec![oleafly_agent::ToolSchema {
+            name: "probe".into(),
+            description: "Asks the user first".into(),
+            input_schema: serde_json::json!({"type": "object", "properties": {}}),
+        }];
+        let pipeline = crate::agent::tool_pipeline();
+        let ctx = RunContext {
+            app: None,
+            data_root: data.path().into(),
+            session_id: "parent-session".into(),
+            parent_session_id: None,
+            client: reqwest::Client::new(),
+            resolved: Resolved {
+                provider_id: "test-provider".into(),
+                model_id: "chosen-model".into(),
+                credential: String::new(),
+                auth: None,
+                wire: oleafly_agent::Wire::OpenAiChat {
+                    base_url: format!("http://{address}/v1"),
+                    reasoning_content: false,
+                },
+                caps: oleafly_agent::ModelCaps::default(),
+            },
+            request_template,
+            config: RunConfig::default(),
+            registry: pipeline.registry.clone(),
+            gate: pipeline.gate.clone(),
+            parent_token: pipeline.token.clone(),
+            tool_runner: Arc::new(move |_| {
+                Box::pin(async move {
+                    let deadline = oleafly_agent::ToolDeadline::current()
+                        .expect("a child's tool runs under a deadline");
+                    deadline.pause();
+                    tokio::time::sleep(answered_after).await;
+                    deadline.start();
+                    ToolOutput::text("approved")
+                })
+            }),
+            parent_sink: ActivitySink::new(tauri::ipc::Channel::new(|_| Ok(())), None),
+            project_id: "project".into(),
+            depth: 0,
+            task_path: "/root".into(),
+            multi_agent: MultiAgentConfig::default(),
+            cost_tally: Arc::default(),
+            token_budget: None,
+            web: None,
+        };
+        let manager = Arc::new(SubagentManager::default());
+        let started = Instant::now();
+        let outcome = oleafly_agent::run_agent_with_pipeline(
+            &ctx.client,
+            &ctx.resolved,
+            ctx.request_template.clone(),
+            &RunConfig {
+                max_duration_ms: Some(cap.as_millis() as u64),
+                max_retries: 0,
+                ..RunConfig::default()
+            },
+            pipeline,
+            None,
+            multi_agent_tool_runner(ctx.clone(), manager.clone(), ctx.tool_runner.clone()),
+            |_| {},
+        )
+        .await
+        .expect("the parent ran out of time while its child waited for an answer");
+        assert_eq!(outcome.text, "parent done");
+        assert!(started.elapsed() > cap);
         server.abort();
     }
 

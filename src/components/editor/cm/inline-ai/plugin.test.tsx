@@ -76,6 +76,17 @@ describe("inline diff plugin", () => {
     await waitFor(() => expect(widget?.childElementCount).toBe(0));
   });
 
+  it("lets go of the selection once, when the proposal starts, so its colors can be seen", () => {
+    act(() => view.dispatch({ selection: { anchor: 0, head: 11 } }));
+    open(0, 11, "hello world");
+    expect(view.state.selection.main.empty).toBe(false);
+    update({ phase: "streaming", proposed: "hello" });
+    expect(view.state.selection.main).toMatchObject({ from: 0, to: 0 });
+    act(() => view.dispatch({ selection: { anchor: 12, head: 18 } }));
+    update({ proposed: "hello there" });
+    expect(view.state.selection.main).toMatchObject({ from: 12, to: 18 });
+  });
+
   it("previews deletions and additions while streaming and reviewing", () => {
     open(0, 11, "hello world");
     update({ phase: "streaming", proposed: "hello there" });

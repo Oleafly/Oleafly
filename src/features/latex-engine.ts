@@ -26,7 +26,7 @@ import {
   currentCompileProducerId,
   notifyCompileSucceeded,
 } from "@/lib/cross-window";
-import { refreshPreviewWindow } from "@/lib/preview-window";
+import { refreshPreviewWindow } from "@/lib/preview-refresh";
 import { documentFamily } from "@/lib/main-document";
 import { resolveCompileTarget, resolveEffectiveMainDoc } from "@/lib/tex-root";
 

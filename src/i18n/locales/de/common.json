@@ -50,7 +50,8 @@
     "status": "Status",
     "description": "Beschreibung",
     "optional": "Optional",
-    "required": "Erforderlich"
+    "required": "Erforderlich",
+    "about": "Über {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Bild von {{host}}",
     "load": "Bild laden"
+  },
+  "diffStat": {
+    "added": "Hinzugefügte Zeilen: {{lines}}.",
+    "removed": "Entfernte Zeilen: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Verbreitern Sie den Bereich, um ihn zu teilen",
+    "needsHeight": "Machen Sie den Bereich höher, um ihn zu teilen"
+  },
+  "opening": {
+    "notes": "Oleafly Notes wird vorbereitet…",
+    "settings": "Einstellungen werden vorbereitet…",
+    "diagramComposer": "Diagramm-Editor wird vorbereitet…",
+    "wordCount": "Wortzahl wird vorbereitet…",
+    "versioning": "Versionierung wird vorbereitet…",
+    "hotkeys": "Tastenkürzel werden vorbereitet…",
+    "renameSymbol": "Symbol umbenennen wird vorbereitet…",
+    "renameFile": "Datei umbenennen wird vorbereitet…",
+    "addCitation": "Zitation hinzufügen wird vorbereitet…",
+    "zotero": "Zotero wird vorbereitet…",
+    "tableImport": "Tabellenimport wird vorbereitet…",
+    "chapterImport": "Kapitelimport wird vorbereitet…",
+    "styleRule": "Editor für Stilregeln wird vorbereitet…",
+    "figure": "Abbildung einfügen wird vorbereitet…",
+    "saveSnippet": "Als Textbaustein speichern wird vorbereitet…"
   }
 }

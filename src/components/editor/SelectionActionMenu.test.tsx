@@ -106,6 +106,14 @@ describe("SelectionActionMenu", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("stays out of the way while an AI edit is open", () => {
+    const pill = showPill();
+    expect(pill).toBeInTheDocument();
+    act(() => useInlineEditStore.getState().open({ from: 0, to: 5, original: "hello" }));
+    expect(pill).not.toBeInTheDocument();
+    act(() => useInlineEditStore.getState().reset());
+  });
+
   it("stays hidden while the selection is a snippet field waiting to be typed over", () => {
     snippets.fieldSelected = true;
     expect(showPill()).toBeNull();
@@ -123,6 +131,20 @@ describe("SelectionActionMenu", () => {
 
     controller.getEditorView.mockReturnValue(editorView({ coordsAtPos: () => ({ top: 34, left: 40, bottom: 50, right: 90 }) }));
     expect(showPill()).toHaveStyle({ top: "62px", left: "40px" });
+  });
+
+  it("keeps the pill off every selected line, not only the line the selection ends on", () => {
+    sized(90, 24);
+    const lines: Record<number, { top: number; left: number; bottom: number; right: number }> = {
+      2: { top: 120, left: 40, bottom: 136, right: 90 },
+      9: { top: 200, left: 300, bottom: 216, right: 340 },
+    };
+    controller.getEditorView.mockReturnValue(editorView({ coordsAtPos: (pos: number) => lines[pos] }));
+    expect(showPill()).toHaveStyle({ top: "84px", left: "40px" });
+    cleanup();
+
+    lines[2] = { top: 34, left: 40, bottom: 50, right: 90 };
+    expect(showPill()).toHaveStyle({ top: "228px", left: "40px" });
   });
 
   it("offers every rewrite once the pill is expanded", () => {

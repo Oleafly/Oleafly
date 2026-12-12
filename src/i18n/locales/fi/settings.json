@@ -64,7 +64,6 @@
       "sectionLabel": "Komentoriviagentit",
       "signInCommandLabel": "Kirjautumiskomento",
       "versionLabel": "Versio",
-      "updateBridge": "Päivitä silta",
       "program": {
         "label": "Ohjelma",
         "bridgeLabel": "{{cli}}-ohjelma",
@@ -190,6 +189,50 @@
           "command": "Käytä hermes-komentoa tai sen koko polkua, joka alkaa merkillä /.",
           "profile": "Käytä pieniä kirjaimia, numeroita, yhdysmerkkejä ja alaviivoja."
         }
+      },
+      "picker": {
+        "title": "Mallinvalitsimessa",
+        "description": "Piilotetut agentit säilyttävät keskustelunsa ja asetuksensa. Ne poistuvat vain mallinvalitsimesta.",
+        "installed_one": "{{count}} asennettu",
+        "installed_other": "{{count}} asennettua",
+        "show": "Näytä mallinvalitsimessa",
+        "reorder": "Muuta agentin {{agent}} järjestystä"
+      },
+      "performance": {
+        "title": "Suorituskyky",
+        "lowerPriority": {
+          "label": "Pidä Oleafly sujuvana",
+          "description": "Agenttiohjelmat ja niiden suorittamat komennot saavat hieman matalamman CPU-prioriteetin, joten kirjoittaminen ja kääntäminen pysyvät sujuvina agentin työskennellessä. Koskee muutoksen jälkeen käynnistettyjä agentteja."
+        }
+      },
+      "updates": {
+        "title": "Päivitykset",
+        "automatic": {
+          "label": "Tarkista agenttien päivitykset automaattisesti",
+          "description": "Etsii uudempia versioita komentorivityökaluista, kuten Claude Code ja Codex, kun avaat tämän sivun, ja tunnin välein sivun ollessa auki."
+        },
+        "status": {
+          "available_one": "{{count}} päivitys saatavilla",
+          "available_other": "{{count}} päivitystä saatavilla",
+          "upToDate": "Kaikki agentit ovat ajan tasalla",
+          "notChecked": "Ei vielä tarkistettu",
+          "checking": "Etsitään päivityksiä"
+        },
+        "checkNow": "Tarkista nyt",
+        "checkedJustNow": "Tarkistettu juuri äsken",
+        "checked": "Tarkistettu {{time}}",
+        "outdated": "{{agent}} {{installed}}, uusin {{latest}}",
+        "bridgeOutdated": "Agentin {{agent}} silta {{installed}}, uusin {{latest}}",
+        "update": "Päivitä",
+        "updating": "Päivitetään",
+        "copyCommand": "Kopioi komento",
+        "waiting": "Odotetaan toisen agenttipäivityksen valmistumista.",
+        "updated": "Agentti {{agent}} päivitettiin versioon {{version}}.",
+        "unchanged": "Päivitys valmistui, mutta agentti {{agent}} ilmoittaa yhä version {{version}}."
+      },
+      "mcpServers": {
+        "label": "Lataa agentille Claude Code määrittämäni MCP-palvelimet",
+        "description": "Päällä: Claude Code käynnistää myös sille määrittämäsi MCP-palvelimet ja liittimet, ja uusi keskustelu odottaa niiden yhdistymistä, usein useita sekunteja. Pois: keskustelut alkavat nopeammin ja käyttävät vain Oleafly-sovelluksen työkaluja. Koskee uusia ja uudelleen käynnistettyjä keskusteluja."
       }
     },
     "approvals": {
@@ -360,7 +403,19 @@
       "title": "Mallit",
       "unreachable": "Palveluun ei saatu yhteyttä.",
       "unreadableList": "Palvelu palautti malleja, joita Oleafly ei voinut lukea.",
-      "updated": "Päivitetty {{time}}"
+      "updated": "Päivitetty {{time}}",
+      "favorites": {
+        "title": "Suosikit, joita et voi käyttää tällä koneella",
+        "description": "Niiden palvelua tai agenttia ei ole määritetty tällä koneella, joten mallinvalitsin piilottaa ne. Jos synkronoit asetukset, suosikin poistaminen poistaa sen myös muilta koneiltasi.",
+        "removeAriaLabel": "Poista {{model}} suosikeista",
+        "addAriaLabel": "Lisää {{model}} suosikkeihin",
+        "removeOrphanAriaLabel": "Poista palvelun {{provider}} malli {{model}} suosikeista"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}}/{{total}} käytössä, {{count}} suosikki",
+      "enabledAndFavoriteCount_other": "{{enabled}}/{{total}} käytössä, {{count}} suosikkia",
+      "filterLabel": "Suodata malleja",
+      "noMatch": "Mikään malli ei vastaa suodatinta.",
+      "showInPickers": "Näytä {{model}} mallinvalitsimissa"
     },
     "personas": {
       "addStarter": "Lisää persoona",
@@ -500,7 +555,8 @@
         "mcp": "MCP",
         "personas": "Persoonat",
         "providers": "Palvelut ja avaimet",
-        "skills": "Taidot"
+        "skills": "Taidot",
+        "dictation": "Sanelu"
       }
     },
     "skills": {
@@ -669,6 +725,39 @@
         "saved": "Mathpix-avaimet tallennettiin.",
         "removed": "Mathpix-avaimet poistettiin.",
         "privacy": "Oleafly pyytää Mathpix-palvelua olemaan säilyttämättä kuviasi ja poistaa jokaisen PDF-tiedoston Mathpix-palvelusta tuloksen lukemisen jälkeen."
+      }
+    },
+    "dictation": {
+      "description": "Puhu avustajan viestikenttään. Puhe litteroidaan tällä tietokoneella, eikä se koskaan poistu siltä. Sanelu toimii parhaiten leipätekstille. Sanellut kaavat ja LaTeX-komennot tunnistuvat huonosti.",
+      "unsupported": "Sanelu vaatii macOS-version 13.3 tai uudemman.",
+      "unsupportedProcessor": "Sanelu vaatii AVX2-tuen sisältävän suorittimen, eikä tämän tietokoneen suorittimessa ole sitä.",
+      "model": {
+        "label": "Sanelumalli",
+        "description": "Ladataan kerran Hugging Face -palvelusta ja säilytetään tällä tietokoneella. Suuremmat mallit ovat tarkempia mutta hitaampia.",
+        "fast": "Nopea (base, {{size}})",
+        "accurate": "Tarkka (small, {{size}})",
+        "best": "Paras (large-v3-turbo, {{size}})",
+        "ready": "Ladattu",
+        "downloading": "Ladataan {{progress}}",
+        "download": "Lataa",
+        "downloadFailed": "Lataus epäonnistui: {{message}}"
+      },
+      "language": {
+        "label": "Kieli",
+        "description": "Whisper tunnistaa kielen itse. Kielen valitseminen tekee litteroinnista tarkempaa.",
+        "auto": "Tunnista automaattisesti",
+        "search": "Hae kieliä"
+      },
+      "microphone": {
+        "label": "Mikrofoni",
+        "description": "Mikrofoni, josta sanelu tallennetaan.",
+        "default": "Järjestelmän oletus"
+      },
+      "enter": {
+        "label": "Enter sanelun aikana",
+        "description": "Mitä Enter tekee, kun sanelet. Escape peruuttaa.",
+        "insert": "Lopeta ja lisää",
+        "send": "Lopeta, lisää ja lähetä"
       }
     }
   },
@@ -2661,6 +2750,30 @@
       "notesForward": {
         "description": "Siirry taas eteenpäin, kun olet palannut takaisin.",
         "label": "Muistiinpanot: eteenpäin"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Avaa uusi pääte sen päätteen viereen, jossa kirjoitat.",
+        "label": "Jaa pääte vierekkäin"
+      },
+      "splitTerminalStacked": {
+        "description": "Avaa uusi pääte sen päätteen alle, jossa kirjoitat.",
+        "label": "Jaa pääte allekkain"
+      },
+      "toggleDiffPanel": {
+        "label": "Näytä tai piilota vertailu",
+        "description": "Näytä nykyisen keskustelun muutokset Vertailu-välilehdellä tai sulje välilehti, kun se on näkyvissä."
+      },
+      "assistantModelPicker": {
+        "label": "Avaa mallinvalitsin",
+        "description": "Avaa mallinvalitsin, kun avustajan viestikenttä on aktiivinen."
+      },
+      "assistantEffort": {
+        "label": "Vaihda päättelyn panostusta",
+        "description": "Siirry seuraavaan päättelyn panostukseen, kun avustajan viestikenttä on aktiivinen."
+      },
+      "startDictation": {
+        "label": "Aloita sanelu",
+        "description": "Aloita sanelu avustajan viestikenttään. Näppäintä ei ole asetettu, ennen kuin valitset sellaisen."
       }
     },
     "application": {
@@ -2671,7 +2784,8 @@
       "recording": "Tallennetaan",
       "resetAriaLabel": "Palauta {{action}}",
       "recorded": "{{action}}: pikanäppäin on nyt {{shortcut}}",
-      "resetDone": "{{action}}: pikanäppäin on taas {{shortcut}}"
+      "resetDone": "{{action}}: pikanäppäin on taas {{shortcut}}",
+      "unbound": "Ei asetettu"
     },
     "builtIn": {
       "labels": {
@@ -2837,6 +2951,15 @@
         "descriptionMac": "Oleafly avautuu taustalle, kun kirjaudut sisään. Kun suljet ikkunan, Oleafly jää valikkoriville, joten pikanäppäin toimii aina. Lopeta se valikkorivin kuvakkeesta.",
         "description": "Oleafly avautuu taustalle, kun kirjaudut sisään. Kun suljet ikkunan, Oleafly jää ilmoitusalueelle, joten pikanäppäin toimii aina. Lopeta se ilmoitusalueen kuvakkeesta."
       }
+    },
+    "terminalKeys": {
+      "clear": "Tyhjennä pääte",
+      "menu": "Avaa päätteen valikko",
+      "copy": "Kopioi päätteestä",
+      "paste": "Liitä päätteeseen",
+      "undo": "Kumoa päätteessä",
+      "move": "Siirrä kohdistinta päätteessä",
+      "delete": "Poista tekstiä päätteessä"
     }
   },
   "systemIntegration": {
@@ -2964,6 +3087,7 @@
     "levels": {
       "label": "Taso",
       "all": "Kaikki",
+      "info": "Tiedot",
       "warning": "Varoitukset",
       "error": "Virheet"
     },
@@ -2975,12 +3099,21 @@
     "actions": {
       "export": "Vie",
       "openFolder": "Avaa lokikansio",
-      "clear": "Tyhjennä"
+      "clear": {
+        "all": "Tyhjennä kaikki lokit",
+        "info": "Tyhjennä tietomerkinnät",
+        "warning": "Tyhjennä varoitukset",
+        "error": "Tyhjennä virheet"
+      }
     },
     "groups": {
       "today": "Tänään",
       "yesterday": "Eilen"
     },
+    "count_one": "{{count}} merkintä",
+    "count_other": "{{count}} merkintää",
+    "filteredCount_one": "{{shown}} / {{count}} merkintä",
+    "filteredCount_other": "{{shown}} / {{count}} merkintää",
     "newestFirst": "Uusimmat ensin",
     "privateDetails": "Yksityinen, jätetään pois viennistä",
     "copyEntry": "Kopioi merkintä",
@@ -3000,10 +3133,16 @@
       "showAll": "Näytä kaikki tasot"
     },
     "clear": {
-      "title": "Tyhjennetäänkö kaikki lokit?",
-      "confirm": "Tyhjennä lokit",
+      "title": {
+        "all": "Tyhjennetäänkö kaikki lokit?",
+        "info": "Tyhjennetäänkö tietomerkinnät?",
+        "warning": "Tyhjennetäänkö varoitukset?",
+        "error": "Tyhjennetäänkö virheet?"
+      },
       "description_one": "Tämä poistaa {{count}} merkinnän ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit.",
-      "description_other": "Tämä poistaa kaikki {{count}} merkintää ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit."
+      "description_other": "Tämä poistaa kaikki {{count}} merkintää ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit.",
+      "levelDescription_one": "Tämä poistaa {{count}} merkinnän tältä tasolta. Kaikki muu säilyy.",
+      "levelDescription_other": "Tämä poistaa kaikki {{count}} merkintää tältä tasolta. Kaikki muu säilyy."
     },
     "toast": {
       "exported": "Lokit tallennettu: {{name}}",
@@ -3013,11 +3152,7 @@
     },
     "dialog": {
       "filterName": "Zip-arkisto"
-    },
-    "count_one": "{{count}} merkintä",
-    "count_other": "{{count}} merkintää",
-    "filteredCount_one": "{{shown}} / {{count}} merkintä",
-    "filteredCount_other": "{{shown}} / {{count}} merkintää"
+    }
   },
   "snippets": {
     "switches": {
@@ -3045,7 +3180,7 @@
       "mine": "Omat",
       "packs": "Paketit",
       "builtIn": "Sisäänrakennetut",
-      "add": "Lisää paketteja tai tuo…",
+      "add": "Lisää paketteja tai tuo",
       "useCollection": "Käytä kokoelmaa {{name}}",
       "search": "Hae nimellä, laukaisimella tai tekstillä",
       "language": "Kieli",

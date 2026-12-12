@@ -3,8 +3,8 @@ use super::hermes::{HermesSettings, HermesStatus};
 use super::{catalog::RegistryEntry, AcpRuntime};
 use super::{
     AcpEvent, AcpPreferences, AgentCheck, AgentDefinition, AgentPreferences, AgentSessionPage,
-    AgentStatus, DeleteOutcome, EventPage, SessionPage, SessionRecord, SessionSnapshot,
-    StartSession, SteerOutcome, TerminalSignIn, TurnCommit,
+    AgentStatus, DeleteOutcome, EventPage, LaunchOptions, ModelCatalog, SessionPage, SessionRecord,
+    SessionSnapshot, StartSession, SteerOutcome, TerminalSignIn, TurnCommit,
 };
 use oleafly_acp::controls::ConfigValue;
 use std::sync::Arc;
@@ -26,7 +26,7 @@ fn check_project(
 ) -> Result<SessionRecord, String> {
     crate::paths::project_dir(project_id)?;
     let record = runtime.record(id)?;
-    if record.project_id != project_id {
+    if record.project_id != crate::paths::base_project_id(project_id) {
         return Err("This ACP session belongs to another project.".into());
     }
     Ok(record)
@@ -78,6 +78,44 @@ fn caller_label(webview: &Webview) -> Result<String, String> {
         .ok_or_else(|| "Agents are unavailable from this view.".to_string())
 }
 
+const NOTE_SURFACE: &str = "#note-";
+const MAX_SURFACE_LEN: usize = 256;
+
+pub(super) fn surface_note<'a>(project_id: &str, surface: &'a str) -> Option<&'a str> {
+    let note = surface
+        .strip_prefix(project_id)?
+        .strip_prefix(NOTE_SURFACE)?;
+    (surface.len() <= MAX_SURFACE_LEN && crate::paths::validate_project_id(note).is_ok())
+        .then_some(note)
+}
+
+pub(super) fn start_slot(project_id: &str, slot: Option<String>) -> Option<String> {
+    slot.filter(|slot| {
+        slot.len() <= MAX_SURFACE_LEN
+            && slot
+                .strip_prefix(project_id)
+                .and_then(|rest| rest.strip_prefix('#'))
+                .is_some_and(|owner| !owner.is_empty())
+    })
+}
+
+pub(super) fn note_owns_surface(project_id: &str, surface: &str) -> bool {
+    let Some(note) = surface_note(project_id, surface) else {
+        return false;
+    };
+    match crate::project::read_meta(note) {
+        Ok(meta) => {
+            crate::project::is_note(note, &meta)
+                && crate::project::related_project_of(&meta.extra).as_deref() == Some(project_id)
+        }
+        Err(_) => !matches!(
+            crate::project_location::locate(note),
+            Err(crate::project_location::LocateError::NotFound(_)
+                | crate::project_location::LocateError::Invalid(_))
+        ),
+    }
+}
+
 #[tauri::command]
 pub async fn acp_start(
     app: AppHandle,
@@ -85,13 +123,19 @@ pub async fn acp_start(
     runtime: State<'_, Arc<AcpRuntime>>,
     project_id: String,
     agent_id: String,
+    surface: Option<String>,
+    slot: Option<String>,
 ) -> Result<SessionSnapshot, String> {
     let owner = caller_label(&webview)?;
     let _startup = runtime.begin_startup()?;
     let generation = runtime.owner_generation(owner.as_str());
     let project_path = crate::paths::project_dir(&project_id)?;
     super::runtime::note_launch_root(&project_path);
-    let bridges = start_agent_bridges(app, &runtime, &project_id, &agent_id).await?;
+    let workspace = project_id;
+    let project_id = crate::paths::base_project_id(&workspace).to_owned();
+    let surface = surface.filter(|surface| surface_note(&project_id, surface).is_some());
+    let slot = start_slot(&project_id, slot);
+    let bridges = start_agent_bridges(app, &runtime, &workspace, &agent_id).await?;
     let servers = bridge_servers(bridges.as_ref());
     let result = runtime
         .start_with_mcp_at_generation(
@@ -100,6 +144,8 @@ pub async fn acp_start(
                 project_path,
                 agent_id,
                 owner: Some(owner.as_str().into()),
+                surface,
+                slot,
                 ..StartSession::default()
             },
             servers,
@@ -115,9 +161,14 @@ pub async fn acp_cancel_start(
     webview: Webview,
     runtime: State<'_, Arc<AcpRuntime>>,
     project_id: String,
+    slot: Option<String>,
 ) -> Result<bool, String> {
     let owner = caller_label(&webview)?;
-    Ok(runtime.cancel_start(owner.as_str(), &project_id).await)
+    let project_id = crate::paths::base_project_id(&project_id);
+    let slot = start_slot(project_id, slot);
+    Ok(runtime
+        .cancel_start(owner.as_str(), project_id, slot.as_deref())
+        .await)
 }
 
 pub(super) fn takes_project_tools(agent_id: &str) -> bool {
@@ -207,7 +258,8 @@ pub async fn acp_reconnect(
     if record.task_id.is_some() {
         return Err("Resume delegated work from its research task.".into());
     }
-    let original = crate::paths::project_dir(&project_id)?;
+    let workspace = crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
+    let original = crate::paths::project_dir(&workspace)?;
     let root = original
         .canonicalize()
         .map_err(|_| "The project could not be resolved.")?;
@@ -215,7 +267,7 @@ pub async fn acp_reconnect(
     if root != std::path::Path::new(&record.project_path) {
         return Err("The saved session uses a different project directory.".into());
     }
-    let bridges = start_agent_bridges(app, &runtime, &project_id, &record.agent_id).await?;
+    let bridges = start_agent_bridges(app, &runtime, &workspace, &record.agent_id).await?;
     let result = runtime
         .reconnect_with_mcp_at_generation(
             &session_id,
@@ -282,7 +334,7 @@ pub async fn acp_disconnect(
     let owner = caller_label(&webview)?;
     check_project(&runtime, &session_id, &project_id)?;
     runtime.assert_owner(&session_id, owner.as_str()).await?;
-    runtime.close(&session_id).await
+    runtime.disconnect(&session_id).await
 }
 
 #[tauri::command]
@@ -360,15 +412,21 @@ pub async fn acp_sessions(
     before: Option<u64>,
     before_id: Option<String>,
     limit: Option<u32>,
+    surface: Option<String>,
 ) -> Result<SessionPage, String> {
     crate::paths::project_dir(&project_id)?;
+    let project_id = crate::paths::base_project_id(&project_id).to_owned();
     if query.as_ref().is_some_and(|query| query.len() > 200) {
         return Err("The search is too long.".into());
     }
     let runtime = runtime.inner().clone();
+    runtime
+        .release_surfaces(&project_id, note_owns_surface)
+        .await?;
     off_thread(move || {
         runtime.session_page(
             &project_id,
+            surface.as_deref(),
             query.as_deref(),
             before,
             before_id.as_deref(),
@@ -557,21 +615,6 @@ pub async fn acp_agent_preferences(
 }
 
 #[tauri::command]
-pub async fn acp_set_agent_preferences(
-    webview: Webview,
-    runtime: State<'_, Arc<AcpRuntime>>,
-    agent_id: String,
-    prefs: AgentPreferences,
-) -> Result<AgentPreferences, String> {
-    super::setup::require_project_window(caller_label(&webview)?.as_str())?;
-    runtime
-        .inner()
-        .clone()
-        .set_agent_preferences(&agent_id, prefs)
-        .await
-}
-
-#[tauri::command]
 pub async fn acp_set_agent_preference(
     webview: Webview,
     runtime: State<'_, Arc<AcpRuntime>>,
@@ -645,6 +688,36 @@ pub async fn acp_set_mode(
         .inner()
         .clone()
         .set_mode(&session_id, &mode_id)
+        .await
+}
+
+#[tauri::command]
+pub async fn acp_set_launch_options(
+    webview: Webview,
+    runtime: State<'_, Arc<AcpRuntime>>,
+    project_id: String,
+    session_id: String,
+    options: LaunchOptions,
+) -> Result<SessionSnapshot, String> {
+    let owner = caller_label(&webview)?;
+    check_project(&runtime, &session_id, &project_id)?;
+    runtime
+        .inner()
+        .clone()
+        .set_launch_options(&session_id, Some(owner.as_str()), options)
+        .await
+}
+
+#[tauri::command]
+pub async fn acp_refresh_models(
+    runtime: State<'_, Arc<AcpRuntime>>,
+    agent_id: String,
+    force: bool,
+) -> Result<ModelCatalog, String> {
+    runtime
+        .inner()
+        .clone()
+        .refresh_models(&agent_id, force)
         .await
 }
 

@@ -77,7 +77,7 @@ test("a saved instruction picked under Ask AI goes with the inline edit", async 
   await expect(tauriPage.getByText("Improve Writing", { exact: true })).toBeVisible();
 
   await tauriPage.getByText("Improve Writing", { exact: true }).click();
-  await expect(tauriPage.locator('button[aria-label="Accept"]')).toBeVisible({ timeout: 30_000 });
+  await expect(tauriPage.locator('button[data-testid="inline-ai-accept"]')).toBeVisible({ timeout: 30_000 });
 
   const body = server.requestBodies().at(-1) ?? "";
   expect(body).toContain("Improve the clarity, tone, and flow of the following text");
@@ -87,7 +87,7 @@ test("a saved instruction picked under Ask AI goes with the inline edit", async 
   expect(body).toContain("USER_PREFERENCES");
   expect(body).toContain("Always write in British English.");
 
-  await tauriPage.locator('button[aria-label="Accept"]').click();
+  await tauriPage.locator('button[data-testid="inline-ai-accept"]').click();
   await waitLong(tauriPage, `document.querySelector(".cm-content")?.textContent?.includes("Rewritten") === true`, 10_000);
   await expect.poll(async () => (await savedConfig(tauriPage)).uses, { timeout: 10_000 }).toEqual({ "e2e-quotes": 1 });
   await tauriPage.evaluate(
@@ -139,12 +139,12 @@ test("an instruction typed in the inline AI box can be saved and picked", async 
   ]);
 
   await tauriPage.locator('.cm-inline-prompt button[aria-label="Submit"]').click();
-  await expect(tauriPage.locator('button[aria-label="Accept"]')).toBeVisible({ timeout: 30_000 });
+  await expect(tauriPage.locator('button[data-testid="inline-ai-accept"]')).toBeVisible({ timeout: 30_000 });
   const body = server.requestBodies().at(-1) ?? "";
   expect(body).toContain("Instructions:");
   expect(body).toContain("Use a formal tone throughout");
 
-  await tauriPage.locator('button[aria-label="Reject"]').click();
+  await tauriPage.locator('button[data-testid="inline-ai-reject"]').click();
   await tauriPage.evaluate(
     `import("/src/store/inlineEdit.ts").then(({ useInlineEditStore }) => useInlineEditStore.setState({ picked: [] }))`,
   );

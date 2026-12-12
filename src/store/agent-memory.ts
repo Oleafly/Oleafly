@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { focusedAssistantScope } from "@/components/ai/chat-run-registry";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { readJson, writeJson } from "@/lib/local-storage";
 
@@ -46,6 +47,7 @@ function write(pid: string, notes: AgentMemoryNote[]) {
 }
 
 let seq = 1;
+const notesByProject = new Map<string, AgentMemoryNote[]>();
 
 function withView(
   state: Pick<AgentMemoryState, "scopes">,
@@ -54,6 +56,19 @@ function withView(
 ): Partial<AgentMemoryState> {
   if (scope === WORKSPACE_MEMORY_SCOPE) return view;
   return { scopes: { ...state.scopes, [scope]: view } };
+}
+
+function published(
+  state: Pick<AgentMemoryState, "projectId" | "scopes">,
+  scope: string,
+  pid: string,
+  notes: AgentMemoryNote[],
+): Partial<AgentMemoryState> {
+  const scopes = Object.fromEntries(
+    Object.entries(state.scopes).map(([key, view]) => [key, view.projectId === pid ? { ...view, notes } : view]),
+  );
+  const shared: Partial<AgentMemoryState> = state.projectId === pid ? { notes, scopes } : { scopes };
+  return { ...shared, ...withView({ scopes }, scope, { projectId: pid, notes }) };
 }
 
 export const useAgentMemoryStore = create<AgentMemoryState>((set, get) => ({
@@ -66,7 +81,9 @@ export const useAgentMemoryStore = create<AgentMemoryState>((set, get) => ({
     return state.scopes[scope] ?? EMPTY_VIEW;
   },
   load: (projectId, scope = WORKSPACE_MEMORY_SCOPE) => {
-    set((state) => withView(state, scope, { projectId, notes: read(projectId) }));
+    const notes = read(projectId);
+    notesByProject.set(projectId, notes);
+    set((state) => published(state, scope, projectId, notes));
   },
   add: (content, scope = WORKSPACE_MEMORY_SCOPE) => {
     const { projectId: pid, notes: current } = get().view(scope);
@@ -78,23 +95,26 @@ export const useAgentMemoryStore = create<AgentMemoryState>((set, get) => ({
       content: text,
       createdAt: Date.now(),
     };
-    const notes = [note, ...current].slice(0, MAX_NOTES);
+    const notes = [note, ...(notesByProject.get(pid) ?? current)].slice(0, MAX_NOTES);
     write(pid, notes);
-    set((state) => withView(state, scope, { projectId: pid, notes }));
+    notesByProject.set(pid, notes);
+    set((state) => published(state, scope, pid, notes));
     return note;
   },
   remove: (id, scope = WORKSPACE_MEMORY_SCOPE) => {
     const { projectId: pid, notes: current } = get().view(scope);
     if (!pid) return;
-    const notes = current.filter((n) => n.id !== id);
+    const notes = (notesByProject.get(pid) ?? current).filter((n) => n.id !== id);
     write(pid, notes);
-    set((state) => withView(state, scope, { projectId: pid, notes }));
+    notesByProject.set(pid, notes);
+    set((state) => published(state, scope, pid, notes));
   },
   clear: (scope = WORKSPACE_MEMORY_SCOPE) => {
     const { projectId: pid } = get().view(scope);
     if (!pid) return;
     write(pid, []);
-    set((state) => withView(state, scope, { projectId: pid, notes: [] }));
+    notesByProject.set(pid, []);
+    set((state) => published(state, scope, pid, []));
   },
   asPromptBlock: (scope = WORKSPACE_MEMORY_SCOPE) => {
     const notes = get().view(scope).notes;
@@ -123,8 +143,9 @@ if (typeof window !== "undefined" && E2E_HOOKS) {
     __agentMemoryList?: () => string[];
     __agentMemoryClear?: () => void;
   };
-  w.__agentMemoryLoad = (projectId) => useAgentMemoryStore.getState().load(projectId);
-  w.__agentMemoryAdd = (content) => useAgentMemoryStore.getState().add(content)?.id ?? null;
-  w.__agentMemoryList = () => useAgentMemoryStore.getState().notes.map((n) => n.content);
-  w.__agentMemoryClear = () => useAgentMemoryStore.getState().clear();
+  w.__agentMemoryLoad = (projectId) => useAgentMemoryStore.getState().load(projectId, focusedAssistantScope());
+  w.__agentMemoryAdd = (content) => useAgentMemoryStore.getState().add(content, focusedAssistantScope())?.id ?? null;
+  w.__agentMemoryList = () =>
+    useAgentMemoryStore.getState().view(focusedAssistantScope()).notes.map((n) => n.content);
+  w.__agentMemoryClear = () => useAgentMemoryStore.getState().clear(focusedAssistantScope());
 }

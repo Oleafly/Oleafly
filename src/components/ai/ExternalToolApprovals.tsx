@@ -1,8 +1,8 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { toolApprovalView, useOpenChangedFile } from "@/components/ai/approvals/tool-approval";
+import { ApprovalDock, useApprovalStrip } from "@/components/ai/approvals/use-approval-strip";
 import { isAutoApprovable, useMcpApprovalStore } from "@/store/mcp-approvals";
-import { AI_PROMPT_SURFACE } from "@/components/ai/AiChrome";
-import { ToolConfirm } from "@/components/ai/ToolConfirm";
-import { cn } from "@/lib/utils";
 
 export function ExternalToolApprovals() {
   const { t } = useTranslation(["common", "ai"]);
@@ -10,42 +10,31 @@ export function ExternalToolApprovals() {
   const sessionAutoApprove = useMcpApprovalStore((s) => s.sessionAutoApprove);
   const decide = useMcpApprovalStore((s) => s.decide);
   const approveSession = useMcpApprovalStore((s) => s.approveSession);
-  const head = queue[0];
-  if (!head) return null;
+  const views = useMemo(
+    () =>
+      queue.map((entry) =>
+        toolApprovalView(
+          entry.req,
+          {
+            onApprove: () => decide(entry.id, true),
+            onDecline: () => decide(entry.id, false),
+            ...(isAutoApprovable(entry.req.tool) ? { onApproveSession: () => approveSession(entry.id) } : {}),
+          },
+          {
+            id: `mcp:${entry.id}`,
+            agentName: t(($) => $.ai.approvalRow.mcpClient),
+            ...(sessionAutoApprove ? { note: t(($) => $.ai.approval.sessionAutoApprove) } : {}),
+          },
+        ),
+      ),
+    [approveSession, decide, queue, sessionAutoApprove, t],
+  );
+  const notice = useApprovalStrip(views);
+  useOpenChangedFile(queue[0]?.req);
+  if (!notice) return null;
   return (
-    <div
-      data-testid="mcp-approval-panel"
-      className={cn(
-        "ai-tool-approval-chrome fixed bottom-4 right-4 z-[70] w-[420px] max-w-[calc(100vw-2rem)] rounded-xl p-0.5 shadow-2xl shadow-[#9B72CB]/25",
-      )}
-    >
-      <div
-        className={cn(
-          AI_PROMPT_SURFACE,
-          "overflow-hidden rounded-[10px] backdrop-blur-sm",
-        )}
-      >
-        <div className="flex items-center justify-between border-b border-border/60 px-3 py-2">
-          <p className="text-xs font-medium text-foreground">{t(($) => $.ai.approval.external.title)}</p>
-          {queue.length > 1 && (
-            <span className="text-[0.6875rem] text-muted-foreground">
-              {t(($) => $.ai.approval.external.moreWaiting, { count: queue.length - 1 })}
-            </span>
-          )}
-        </div>
-        <div className="p-2 pt-2">
-          <ToolConfirm
-            embedded
-            req={head.req}
-            onApprove={() => decide(head.id, true)}
-            onReject={() => decide(head.id, false)}
-            onApproveSession={
-              isAutoApprovable(head.req.tool) ? () => approveSession(head.id) : undefined
-            }
-            sessionAutoApprove={sessionAutoApprove}
-          />
-        </div>
-      </div>
+    <div data-testid="mcp-approval-panel" className="w-[26.25rem] max-w-full rounded-2xl shadow-lg">
+      <ApprovalDock notice={notice} placement="separate" />
     </div>
   );
 }

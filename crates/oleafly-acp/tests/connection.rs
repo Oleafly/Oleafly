@@ -232,6 +232,52 @@ async fn a_session_load_that_goes_quiet_stops_the_agent() {
 }
 
 #[tokio::test]
+async fn every_way_of_opening_a_session_carries_the_same_session_meta() {
+    let host = Arc::new(RecordingHost::default());
+    let (client, mut agent) = connect(host);
+    let meta = json!({"claudeCode": {"options": {"strictMcpConfig": true}}});
+    client.set_session_meta(Some(meta.clone()));
+    let mut seen = Vec::new();
+    for method in [
+        "session/new",
+        "session/resume",
+        "session/load",
+        "session/fork",
+    ] {
+        let waiting = {
+            let client = client.clone();
+            tokio::spawn(async move {
+                match method {
+                    "session/new" => client.new_session("/p", &[]).await,
+                    "session/resume" => client.resume_session("s1", "/p", &[]).await,
+                    "session/load" => client.load_session("s1", "/p", &[]).await,
+                    _ => client.fork_session("s1", "/p", &[]).await,
+                }
+            })
+        };
+        let request = agent.next().await;
+        assert_eq!(request["method"], method);
+        seen.push(request["params"]["_meta"].clone());
+        agent
+            .send(json!({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "s1"}}))
+            .await;
+        waiting.await.unwrap().unwrap();
+    }
+    assert!(seen.iter().all(|sent| *sent == meta), "{seen:?}");
+    client.set_session_meta(None);
+    let waiting = {
+        let client = client.clone();
+        tokio::spawn(async move { client.new_session("/p", &[]).await })
+    };
+    let request = agent.next().await;
+    assert!(request["params"].get("_meta").is_none());
+    agent
+        .send(json!({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "s2"}}))
+        .await;
+    waiting.await.unwrap().unwrap();
+}
+
+#[tokio::test]
 async fn the_thirty_third_pending_request_is_refused() {
     let host = Arc::new(RecordingHost::default());
     let (client, mut agent) = connect(host);
@@ -880,5 +926,86 @@ async fn a_turn_that_only_cancels_keeps_the_agent_running_past_its_limit() {
     let cancel = agent.next().await;
     assert_eq!(cancel["method"], "session/cancel");
     assert_eq!(cancel["params"]["sessionId"], "s1");
+    assert!(!client.is_closed());
+}
+
+fn session_update(session: &str, text: &str) -> Value {
+    json!({"jsonrpc": "2.0", "method": "session/update", "params": {
+        "sessionId": session,
+        "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": text}},
+    }})
+}
+
+#[tokio::test]
+async fn a_turn_the_agent_started_itself_ends_at_the_update_its_rule_picks() {
+    let host = Arc::new(RecordingHost::default());
+    let (client, mut agent) = connect(host.clone());
+    let watch = client.watch_turn("s1", |update| update["content"]["text"] == "done");
+    drop(client.watch_turn("s1", |_| true));
+    let following = {
+        let client = client.clone();
+        tokio::spawn(async move { client.follow_turn(watch, TurnTiming::default()).await })
+    };
+    for (session, text) in [
+        ("s2", "done"),
+        ("s1", "working"),
+        ("s1", "done"),
+        ("s1", "late"),
+    ] {
+        agent.send(session_update(session, text)).await;
+    }
+    assert_eq!(following.await.unwrap().unwrap()["stopReason"], "end_turn");
+    for _ in 0..200 {
+        if host.log().len() == 5 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!(
+        host.log(),
+        ["update", "update", "update", "turn_ended:s1", "update"]
+    );
+}
+
+#[tokio::test]
+async fn a_followed_turn_ends_when_the_agent_disconnects() {
+    let host = Arc::new(RecordingHost::default());
+    let (client, agent) = connect(host);
+    let watch = client.watch_turn("s1", |_| false);
+    let following = {
+        let client = client.clone();
+        tokio::spawn(async move { client.follow_turn(watch, TurnTiming::default()).await })
+    };
+    drop(agent);
+    let error = following.await.unwrap().unwrap_err();
+    assert!(
+        error.message.starts_with("The agent disconnected"),
+        "{}",
+        error.message
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_followed_turn_that_goes_quiet_is_cancelled_and_the_agent_kept() {
+    let host = Arc::new(RecordingHost::default());
+    let (client, mut agent) = connect(host);
+    let watch = client.watch_turn("s1", |_| false);
+    let following = {
+        let client = client.clone();
+        tokio::spawn(async move {
+            client
+                .follow_turn(
+                    watch,
+                    TurnTiming {
+                        inactivity: Some(Duration::from_secs(60)),
+                        ..Default::default()
+                    },
+                )
+                .await
+        })
+    };
+    let error = following.await.unwrap().unwrap_err();
+    assert_eq!(error.kind, Some(ErrorKind::TimedOut));
+    assert_eq!(agent.next().await["method"], "session/cancel");
     assert!(!client.is_closed());
 }

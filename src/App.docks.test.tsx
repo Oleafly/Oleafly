@@ -324,7 +324,7 @@ vi.mock("@/lib/updater", () => ({
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => appState.tauri,
-  invoke: vi.fn(async () => ({})),
+  invoke: vi.fn(async (command: string) => (command === "term_list" ? [] : {})),
 }));
 vi.mock("@tauri-apps/api/event", () => ({
   emit: vi.fn(async () => {}),
@@ -497,7 +497,7 @@ describe("project dock layout", { timeout: 60_000 }, () => {
       root?.render(<App />);
     });
 
-    expect(assistantLayoutMocks.sidebarPanelGroupWidth).toHaveBeenCalledWith(0, 20);
+    expect(assistantLayoutMocks.sidebarPanelGroupWidth).toHaveBeenCalledWith(0);
     expect(assistantLayoutMocks.sidebarMinimumPercent).toHaveBeenCalledWith(825, false, 20);
   });
 
@@ -751,8 +751,7 @@ describe("project dock layout", { timeout: 60_000 }, () => {
       await act(async () => {
         root?.render(<App />);
       });
-      useTerminalsStore.getState().setProject("project-1");
-      const before = useTerminalsStore.getState().tabs.length;
+      expect(useTerminalsStore.getState()).toMatchObject({ projectId: "project-1", adopting: true, tabs: [] });
 
       await act(async () => {
         window.dispatchEvent(
@@ -766,8 +765,11 @@ describe("project dock layout", { timeout: 60_000 }, () => {
         );
       });
 
-      expect(useTerminalsStore.getState().tabs).toHaveLength(before + 1);
       expect(useSettingsStore.getState().terminalOpen).toBe(true);
+      await vi.waitFor(() =>
+        expect(useTerminalsStore.getState().tabs.map((tab) => tab.title)).toEqual(["Terminal 1", "Terminal 2"]),
+      );
+      expect(useTerminalsStore.getState().activeId).toBe(useTerminalsStore.getState().tabs[1].id);
     } finally {
       delete (window.navigator as unknown as Record<string, unknown>).platform;
     }

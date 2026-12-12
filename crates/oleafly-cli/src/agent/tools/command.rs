@@ -114,8 +114,6 @@ pub(crate) fn shell_invocation(
     })
 }
 
-/// The inherited environment without any provider key (names compared
-/// without case, as Windows does).
 pub(crate) fn command_env(
     inherited: impl Iterator<Item = (OsString, OsString)>,
 ) -> Vec<(OsString, OsString)> {
@@ -127,6 +125,7 @@ pub(crate) fn command_env(
         .filter(|(name, _)| {
             let name = name.to_string_lossy().to_ascii_uppercase();
             !blocked.contains(&name)
+                && !oleafly_acp::launch::PARENT_SESSION_ENV.contains(&name.as_str())
         })
         .collect()
 }
@@ -414,6 +413,21 @@ pub(crate) mod tests {
         ];
         expected.sort();
         assert_eq!(hidden, expected);
+    }
+
+    #[test]
+    fn command_children_never_join_the_session_oleaflyc_runs_in() {
+        let inherited = oleafly_acp::launch::PARENT_SESSION_ENV
+            .iter()
+            .map(|name| (OsString::from(*name), OsString::from("parent")))
+            .chain([
+                ("claudecode".into(), "1".into()),
+                ("PATH".into(), "/bin".into()),
+            ]);
+        assert_eq!(
+            command_env(inherited),
+            [(OsString::from("PATH"), OsString::from("/bin"))]
+        );
     }
 
     #[test]

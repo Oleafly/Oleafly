@@ -1,4 +1,4 @@
-import type { AssistantScopeModelMemory } from "./scope-model-memory";
+import { type AssistantScopeModelMemory, workspaceSessionMemory } from "./scope-model-memory";
 import {
   createContext,
   useContext,
@@ -8,14 +8,19 @@ import {
   type UIEventHandler,
 } from "react";
 import type { AiToolsHost } from "@oleafly/ai-tools";
-import type { ModelSelectorGroup } from "@/components/ai/ModelSelector";
+import type { AssistantHeaderModel } from "@/components/ai/assistant-contracts";
+import type { AttachedNoticeItem, NoticeBannerItem } from "@/components/ui/attached-notice";
 import type { ComposerCommand } from "@/components/ai/composer-command-registry";
 import type { ChatComposerHandle, MentionItem } from "@/components/ai/composer/ChatComposer";
+import type { WorkspaceMenuProps } from "@/components/ai/composer/WorkspaceMenu";
 import type { ConfirmFn } from "@/lib/ai-tools";
 import type { MentionAttachment } from "@/lib/chat-attachments";
 import type { RuntimeToolset } from "@/lib/ai-tool-availability";
 import type { DocumentEngineDescriptor, FileEntry } from "@/lib/tauri";
-import { WORKSPACE_ASSISTANT_SCOPE } from "@/components/ai/chat-run-registry";
+import { useChatsStore, type ChatMessage } from "@/store/chats";
+import { activeChatRun, subscribeChatRun, WORKSPACE_ASSISTANT_SCOPE } from "@/components/ai/chat-run-registry";
+import { useAgentMemoryStore } from "@/store/agent-memory";
+import { useAgentTodoStore } from "@/store/agent-todos";
 import { useAssistantRuntimeStore, type AssistantRuntime } from "@/store/assistant-runtime";
 import { useFilesStore } from "@/store/files";
 
@@ -54,12 +59,10 @@ export interface AssistantScopeFeatures {
 export interface AssistantScopeComposer {
   handle?: RefObject<ChatComposerHandle | null>;
   placeholder?: string;
-  modelGroups?: readonly ModelSelectorGroup[];
-  onPickModelGroup?: (providerId: string, modelId: string) => boolean;
   slashCommands?: (send: (text: string) => void) => ComposerCommand[];
-  frame?: (composer: ReactNode, working: boolean) => ReactNode;
-  shellClassName?: string;
-  textareaLabel?: string;
+  acpSlot?: string;
+  cornerAction?: ReactNode;
+  cardWrapper?: (card: ReactNode) => ReactNode;
 }
 
 export interface AssistantScopeMentions {
@@ -72,22 +75,50 @@ export interface AssistantScopeLayout {
   render: (parts: AssistantLayoutParts) => ReactNode;
 }
 
+export interface AssistantScopeConversation {
+  chatId: string | null;
+  onChange: (chatId: string | null) => boolean;
+  onProvider: (providerId: string) => void;
+}
+
+export interface AssistantScopeWork {
+  projectId: string | null;
+  prepare: (title: string | null, fresh?: boolean) => Promise<string | null>;
+  hold: () => () => void;
+  menu?: WorkspaceMenuProps;
+  notice: AttachedNoticeItem | null;
+}
+
+type AssistantPhase = "idle" | "starting" | "working" | "stopping";
+
 export interface AssistantLayoutParts {
   working: boolean;
   hasMessages: boolean;
   scrollRef: RefObject<HTMLDivElement | null>;
   onScroll: UIEventHandler<HTMLDivElement>;
-  messages: ReactNode;
-  footer: ReactNode;
   composer: ReactNode;
   dialogs: ReactNode;
   newChat: () => void;
   openHistory: () => void;
   stop: () => void;
   chatCount: number;
-  canStartChat: boolean;
   setup: ReactNode | null;
-  tools: ReactNode;
+  runtime: AssistantRuntime;
+  phase: AssistantPhase;
+  label: string;
+  header: AssistantHeaderModel;
+  agentLabel?: string;
+  agentLogo?: ReactNode;
+  homeLead?: ReactNode;
+  home?: ReactNode;
+  timeline?: ReactNode;
+  banners?: readonly NoticeBannerItem[];
+  notices?: readonly AttachedNoticeItem[];
+  queue?: ReactNode;
+  status?: ReactNode;
+  overlays?: ReactNode;
+  scrollToEnd?: ReactNode;
+  stack?: ReactNode;
 }
 
 export interface AssistantScopeValue {
@@ -95,6 +126,10 @@ export interface AssistantScopeValue {
   kind: "workspace" | "note";
   projectId: string | null;
   storageKey?: string;
+  draftId?: string;
+  planKey?: string;
+  conversation?: AssistantScopeConversation;
+  work?: AssistantScopeWork;
   projectName: string | null;
   projectKind: string | null;
   engine: DocumentEngineDescriptor;
@@ -117,6 +152,7 @@ export interface AssistantScopeValue {
   mentions?: AssistantScopeMentions;
   layout?: AssistantScopeLayout;
   modelMemory?: AssistantScopeModelMemory;
+  renderTurnExtras?: (msg: ChatMessage) => ReactNode;
 }
 
 export const WORKSPACE_FEATURES: AssistantScopeFeatures = {
@@ -142,6 +178,45 @@ export function AssistantScopeProvider({
 
 export function useProvidedAssistantScope(): AssistantScopeValue | null {
   return useContext(AssistantScopeContext);
+}
+
+const heldScopes = new Map<string, number>();
+
+function forgetAssistantScope(scope: string): void {
+  useChatsStore.getState().forgetScope(scope);
+  useAgentTodoStore.getState().forgetScope(scope);
+  useAgentMemoryStore.getState().forgetScope(scope);
+}
+
+export function assistantScopeHeld(scope: string): boolean {
+  return heldScopes.has(scope);
+}
+
+export function holdAssistantScope(scope: string): () => void {
+  heldScopes.set(scope, (heldScopes.get(scope) ?? 0) + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const left = (heldScopes.get(scope) ?? 1) - 1;
+    if (left > 0) {
+      heldScopes.set(scope, left);
+      return;
+    }
+    heldScopes.delete(scope);
+    const run = activeChatRun(scope);
+    if (!run) {
+      forgetAssistantScope(scope);
+      return;
+    }
+    run.pendingApproval?.resolve(false);
+    run.controller.abort();
+    const stop = subscribeChatRun(() => {
+      if (activeChatRun(scope)) return;
+      stop();
+      if (!heldScopes.has(scope)) forgetAssistantScope(scope);
+    });
+  };
 }
 
 function workspaceMainDoc(): string {
@@ -189,6 +264,7 @@ export function useWorkspaceAssistantScope(): AssistantScopeValue {
       excludedNames: NO_EXCLUDED_NAMES,
       setRuntime: setWorkspaceRuntime,
       features: WORKSPACE_FEATURES,
+      modelMemory: workspaceSessionMemory,
     }),
     [engine, engineLoaded, projectId, projectKind, projectName, tree],
   );

@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
+import type { EditorView } from "@codemirror/view";
 import { useTranslation } from "react-i18next";
-import { subscribeEditorDocument } from "@oleafly/editor";
-import { OutlineRail, type OutlineRailRow } from "@/components/ui/outline-rail";
+import { setEditorEndRoom, subscribeEditorDocument } from "@oleafly/editor";
+import { OUTLINE_RAIL_ROOM, OutlineRail, type OutlineRailRow } from "@/components/ui/outline-rail";
 import { OutlineFileBadge } from "@/components/layout/OutlineFileBadge";
 import { jumpToOutlineItem, useDocumentOutline } from "@/components/layout/use-document-outline";
 import type { OutlineItem } from "@/lib/index/outline";
-import { basename } from "@/lib/path-utils";
+import { outlineExcerpt } from "@/lib/index/outline-excerpt";
 import { useFilesStore } from "@/store/files";
+import { useIndexStore } from "@/store/project-index";
 
-export const OUTLINE_RAIL_MIN_EDITOR_WIDTH = 360;
+export const OUTLINE_RAIL_MIN_EDITOR_WIDTH = 420;
 
 const OUTLINE_DOCUMENT = /\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/iu;
 
@@ -19,16 +21,22 @@ export function isOutlineDocument(path: string | null | undefined): boolean {
 interface EditorFrame {
   readonly panels: number;
   readonly narrow: boolean;
+  readonly view: EditorView | null;
 }
 
+const NO_FRAME: EditorFrame = { panels: 0, narrow: false, view: null };
+
 function useEditorFrame(): EditorFrame {
-  const [frame, setFrame] = useState<EditorFrame>({ panels: 0, narrow: false });
+  const [frame, setFrame] = useState(NO_FRAME);
   useEffect(() => {
     let observer: ResizeObserver | null = null;
     const unsubscribe = subscribeEditorDocument((_path, view) => {
       observer?.disconnect();
       observer = null;
-      if (!view) return;
+      if (!view) {
+        setFrame(NO_FRAME);
+        return;
+      }
       const measure = () => {
         const scroller = view.scrollDOM;
         const panels = Math.max(
@@ -37,7 +45,9 @@ function useEditorFrame(): EditorFrame {
         );
         const narrow = scroller.clientWidth > 0 && scroller.clientWidth < OUTLINE_RAIL_MIN_EDITOR_WIDTH;
         setFrame((current) =>
-          current.panels === panels && current.narrow === narrow ? current : { panels, narrow },
+          current.panels === panels && current.narrow === narrow && current.view === view
+            ? current
+            : { panels, narrow, view },
         );
       };
       observer = new ResizeObserver(measure);
@@ -57,30 +67,35 @@ const itemKey = (item: OutlineItem) => `${item.file}:${item.from}`;
 export function EditorOutlineRail() {
   const { t } = useTranslation(["workspace"]);
   const activePath = useFilesStore((state) => state.activePath);
-  const [open, setOpen] = useState(false);
-  const outline = useDocumentOutline("document", open);
-  const frame = useEditorFrame();
-  const { items, marks, title, root } = outline;
+  const [pointed, setPointed] = useState(false);
+  const [shown, setShown] = useState(false);
+  const outline = useDocumentOutline("document", pointed);
+  const { panels, narrow, view } = useEditorFrame();
+  const { items, marks, title } = outline;
+
+  useEffect(() => {
+    if (!view || !shown) return;
+    setEditorEndRoom(view, OUTLINE_RAIL_ROOM);
+    return () => setEditorEndRoom(view, null);
+  }, [view, shown]);
 
   const row = (item: OutlineItem, index: number): OutlineRailRow => {
     const number = marks[index]?.number ?? null;
     const page = marks[index]?.page ?? null;
     const heading = number === null ? title(item) : `${number} ${title(item)}`;
     return {
-      label: title(item),
+      label: heading,
       ariaLabel: page === null ? heading : t(($) => $.workspace.outline.onPage, { heading, page }),
-      leading: number === null ? null : <span className="shrink-0 tabular-nums text-muted-foreground">{number}</span>,
-      trailing: (
+      detail: (
         <>
           {item.file === activePath ? null : <OutlineFileBadge file={item.file} />}
           {page === null ? null : (
-            <span aria-hidden className="shrink-0 text-xs tabular-nums text-muted-foreground">
+            <span className="shrink-0 tabular-nums text-muted-foreground">
               {t(($) => $.workspace.outline.page, { page })}
             </span>
           )}
         </>
       ),
-      onSelect: () => jumpToOutlineItem(item),
     };
   };
 
@@ -89,13 +104,14 @@ export function EditorOutlineRail() {
       items={items}
       itemKey={itemKey}
       row={row}
+      excerpt={(_item, index) => outlineExcerpt(useIndexStore.getState().texts, items, index)}
+      onSelect={jumpToOutlineItem}
       activeIndex={outline.activeIndex}
       title={t(($) => $.workspace.outline.title)}
-      source={root ? basename(root) : null}
-      open={open}
-      onOpenChange={setOpen}
-      hidden={!activePath || !isOutlineDocument(activePath) || frame.narrow}
-      top={frame.panels}
+      hidden={!activePath || !isOutlineDocument(activePath) || narrow}
+      top={panels}
+      onPointedChange={setPointed}
+      onShownChange={setShown}
     />
   );
 }

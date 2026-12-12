@@ -282,6 +282,7 @@ function AllowedApps({
             }
             control={
               <Button
+                danger
                 type="button"
                 variant="ghost"
                 size="icon"
@@ -372,6 +373,7 @@ function AllowedSites({ settings, saving, siteError, site, onSiteChange, onSubmi
                 <span aria-hidden>{t(($) => $.settings.integrations.desktopApps.sites.signedIn.label)}</span>
               </div>
               <Button
+                danger
                 type="button"
                 variant="ghost"
                 size="icon"

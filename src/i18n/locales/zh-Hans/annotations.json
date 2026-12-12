@@ -7,6 +7,7 @@
   "markBadge": "批注 {{label}}",
   "composer": {
     "title": "新建批注",
+    "kindLabel": "批注类型",
     "action": {
       "comment": "意见",
       "delete": "删除",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "意见",
+      "delete": "删除原因",
       "replace": "替换文字",
       "insert": "要插入的文字",
       "region": "对该区域的意见"
     },
     "placeholder": {
-      "comment": "对这段内容的意见…",
-      "replace": "替换为…",
-      "insert": "插入到选区之后…",
+      "comment": "这里应该怎么改？",
+      "delete": "删除原因（可选）",
+      "replace": "替换文字",
+      "insert": "要插入到选区之后的文字",
       "region": "对这个区域的意见…"
+    },
+    "location": "第 {{page}} 页 → {{file}}:{{line}}",
+    "locating": "第 {{page}} 页 → …",
+    "locatingSpoken": "正在源文件中查找这段内容",
+    "notLocated": "第 {{page}} 页，未在源文件中找到",
+    "intentLabel": "修改要求",
+    "intent": {
+      "rewrite": "改写",
+      "shorten": "缩短",
+      "clarify": "阐明",
+      "cite": "添加引用",
+      "correct": "更正"
     },
     "placeHere": "放在这里",
     "coauthors": "为合作者添加评论",
@@ -31,9 +46,13 @@
     "commentFailed": "无法打开此评论对应的文件。",
     "commentsClosed": "此项目目前无法使用评论。",
     "cancel": "取消",
-    "save": "添加",
+    "save": "保存",
+    "saveRevise": "保存并修改",
+    "saveApply": "保存并应用",
     "saving": "正在保存",
-    "notSaved": "未保存。"
+    "notSaved": "未保存。",
+    "closed": "已关闭批注草稿。",
+    "restore": "恢复"
   },
   "kind": {
     "comment": "意见",
@@ -42,24 +61,46 @@
     "insert": "插入",
     "region": "区域"
   },
-  "status": {
+  "state": {
+    "proposed": "已建议",
+    "accepted": "已接受",
+    "rejected": "已拒绝",
+    "revising": "修改中",
     "addressed": "已处理",
-    "resolved": "已解决",
-    "needsPlacing": "待放置"
+    "resolved": "已解决"
+  },
+  "category": {
+    "grammar": "语法",
+    "clarity": "清晰度",
+    "notation": "符号",
+    "unsupportedClaim": "缺乏依据的论断",
+    "missingCitation": "缺少引用"
+  },
+  "bubble": {
+    "you": "你",
+    "ai": "AI 审阅 · {{model}}",
+    "aiPlain": "AI 审阅"
   },
   "panel": {
     "title": "批注",
     "close": "关闭批注",
-    "empty": "在 PDF 上选中文字，然后选择“意见”“删除”“替换”或“插入”。也可以打开“批注区域”，在公式或图片周围拖出一个框。",
+    "empty": "在 PDF 上选中文字，然后选择“意见”“删除”“替换”或“插入”。也可以打开“批注区域”，在公式或图片周围拖出一个框。“用 AI 审阅”会读取你的源文件，并为发现的每个问题添加一条批注。",
     "failed": "无法保存批注。{{error}}",
     "readOnly": "由较新版本的 Oleafly 保存，更新后才能编辑。",
     "setAside": "无法读取批注文件，已新建一个。",
     "page": "第 {{page}} 页",
     "quoted": "“{{quote}}”",
-    "insertAfter": "在“{{quote}}”之后",
     "groups": {
-      "drafts": "草稿",
-      "assistant": "助手处理中"
+      "ai": "AI 审阅 · {{count}}",
+      "mine": "你的批注 · {{count}}",
+      "placing": "待放置 · {{count}}",
+      "done": "已完成 · {{count}}"
+    },
+    "filter": {
+      "label": "要显示的批注",
+      "open": "未解决 {{n}}",
+      "done": "已完成 {{n}}",
+      "all": "全部"
     },
     "notFound": "在新的 PDF 中找不到这段内容。",
     "placing": "在 PDF 上选中这段内容，然后选择“放在这里”。",
@@ -69,9 +110,278 @@
     "reopen": "重新打开批注 {{number}}",
     "delete": "删除批注 {{number}}",
     "editComment": "编辑批注 {{number}} 的意见",
-    "addComment": "添加意见",
     "clear": "全部删除",
-    "clearConfirm": "删除这个项目中的所有批注？此操作无法撤销。",
-    "send": "发送给助手（{{n}}）"
+    "clearConfirm": "删除这个项目中的所有批注？",
+    "send": "发送给助手（{{n}}）",
+    "sendLabel": "发送给助手",
+    "aiReview": "用 AI 审阅",
+    "aiReviewHint": "助手会读取你的源文件，并为发现的每个问题添加一条批注。",
+    "aiReviewingPlain": "正在审阅你的源文件…",
+    "aiTimedOut": "模型响应时间过长，审阅已停止。请重试，或在设置 → AI 助手中选择更快的模型。",
+    "aiStopped": "AI 审阅未完成。{{reason}}",
+    "aiRetry": "请重试，或在设置 → AI 助手中选择其他模型。",
+    "aiBusy": "AI 审阅已在进行中。",
+    "export": "导出带批注的 PDF",
+    "exported": "已导出带批注的 PDF。",
+    "exportFailed": "无法导出 PDF。",
+    "exportStale": "这不是最新的 PDF，因此未导出。请重新编译后再试。",
+    "loading": "正在加载批注",
+    "resolveButton": "解决",
+    "reopenButton": "重新打开",
+    "noneOpen": "没有未解决的批注。",
+    "noneDone": "还没有已完成的批注。",
+    "more": "更多",
+    "revise": "修改",
+    "apply": "应用",
+    "revert": "还原",
+    "reviseOne": "修改批注 {{number}} 对应的段落",
+    "applyOne": "应用批注 {{number}}",
+    "revertOne": "还原批注 {{number}} 所做的编辑",
+    "edit": "编辑批注 {{number}}",
+    "showWhere": "在 PDF 和源文件中显示批注 {{number}}，{{where}}",
+    "revising": "正在修改…",
+    "deleted": "已删除批注 {{number}}。",
+    "deletedAll_other": "已删除 {{count}} 条批注。",
+    "editBusy": "请先完成或关闭当前打开的 AI 编辑。",
+    "revertChanged": "编辑之后文本已被更改，因此无法在此还原。",
+    "editFailed": "无法更改源文件。",
+    "action": {
+      "accept": "接受批注 {{number}}",
+      "reject": "拒绝批注 {{number}}",
+      "comment": "评论批注 {{number}}"
+    },
+    "ai": {
+      "files_other": "{{count}} 个文件",
+      "findings_other": "{{count}} 条意见",
+      "running": "正在用 {{model}} 审阅 {{files}}，目前已发现 {{findings}}。",
+      "runningPlain": "正在审阅 {{files}}，目前已发现 {{findings}}。",
+      "found": "在 {{files}}中发现 {{findings}}。",
+      "none": "在 {{files}}中未发现问题。",
+      "dropped_other": "{{count}} 条与源文件不符，已略去。",
+      "cut": "已审阅 {{total}} 个文件中的 {{done}} 个。其余文件超出了大小限制。",
+      "stop": "停止",
+      "retry": "重试",
+      "acceptAll": "接受全部建议（{{n}}）",
+      "revertAll": "全部还原",
+      "rejectAll": "全部拒绝"
+    }
+  },
+  "export": {
+    "delete": "删除“{{quote}}”。{{comment}}",
+    "replace": "将“{{quote}}”替换为：{{comment}}",
+    "insert": "在“{{quote}}”之后插入：{{comment}}"
+  },
+  "review": {
+    "title": "更改",
+    "titleCount": "更改（{{n}}）",
+    "end": "结束审阅",
+    "phase": {
+      "loading": "正在加载更改…",
+      "compiling": "正在编译当前版本…",
+      "building": "正在编译更改之前的版本…",
+      "buildingAfter": "正在编译包含任务更改的版本…",
+      "mapping": "正在 PDF 中查找更改…",
+      "updating": "正在更新 PDF…"
+    },
+    "failure": {
+      "error": "无法打开审阅。",
+      "noChanges": "没有源文件发生更改，因此没有需要审阅的内容。",
+      "expired": "这一轮太久远，无法审阅。",
+      "afterFailed": "文档无法编译，因此无法在 PDF 中显示这些更改。请修复错误后重新打开审阅。",
+      "taskFailed": "任务生成的文档版本无法编译，因此无法在 PDF 中显示其更改。"
+    },
+    "buildLog": "编译日志",
+    "beforeMissing": "更改之前的版本无法编译，因此更改按整行标记，而不是按单词标记。",
+    "beforeMissingTask": "文档的当前版本不可用，因此更改按整行标记，而不是按单词标记。",
+    "sourceOnly": "这种文档类型无法与 PDF 对应，因此更改按文件列出。",
+    "empty": "没有需要审阅的内容。",
+    "groups": {
+      "source": "不在 PDF 中",
+      "elsewhere": "其他位置也有更改"
+    },
+    "elsewhereRunning": "正在比较文档的其余部分…",
+    "elsewhereNone": "没有其他更改。",
+    "page": "第 {{page}} 页",
+    "change": {
+      "noWordDifference": "文字相同，格式不同",
+      "added": "新文件",
+      "deleted": "已删除的文件"
+    },
+    "state": {
+      "edited": "本轮之后被编辑过",
+      "partlyReverted": "已部分还原"
+    },
+    "decision": {
+      "accept": "接受",
+      "accepted": "已接受",
+      "revert": "还原",
+      "reverted": "已还原",
+      "comment": "评论",
+      "original": "原文",
+      "reapply": "重新应用",
+      "reject": "拒绝",
+      "rejected": "已拒绝"
+    },
+    "action": {
+      "accept": "接受更改 {{number}}",
+      "revert": "还原更改 {{number}}",
+      "comment": "评论更改 {{number}}",
+      "original": "显示更改 {{number}} 的原文",
+      "reapply": "重新应用更改 {{number}}"
+    },
+    "keys": {
+      "accept": "接受 (A)",
+      "revert": "还原 (R)",
+      "comment": "评论 (C)",
+      "hint": "J 和 K 在更改之间切换，N 跳到下一处尚未决定的更改。A 接受，R 还原，C 评论，O 显示原文，U 收回你的上一个决定。",
+      "original": "原文 (O)",
+      "reapply": "重新应用 (A)",
+      "reject": "拒绝 (R)"
+    },
+    "note": "批注 {{number}}",
+    "applied": "已应用所有未还原的更改。",
+    "applyFailed": "无法应用这些更改。",
+    "feedback": "发送反馈",
+    "feedbackChip": "PDF 审阅",
+    "feedbackPrompt": "这是我对这些更改的审阅。",
+    "feedbackSent": "反馈已发送。",
+    "feedbackTaskSent": "反馈已发送，任务已重新运行。",
+    "feedbackFailed": "无法发送反馈。",
+    "previous": "上一处更改 (K)",
+    "next": "下一处更改 (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "更改 {{number}}",
+    "originalTitle": "原文",
+    "originalLabel": "更改 {{number}} 的原文",
+    "originalUnavailable": "这段内容的原文不可用。",
+    "revisedTitle": "修订后",
+    "revisedUnavailable": "修订后的段落不在 PDF 中。",
+    "enlarge": "放大原文和修订后的文本",
+    "compareTitle": "更改 {{number}}：原文与修订后的文本",
+    "compareDescription": "原文中标出了删除的词语，修订后的文本中标出了新增的词语。",
+    "commentLabel": "对更改 {{number}} 的评论",
+    "commentPlaceholder": "这里应该怎么改？",
+    "editedSince": "这处更改在本轮之后被编辑过，因此 Oleafly 没有改动它。",
+    "writeFailed": "无法更改文件。请保存你的工作后重试。",
+    "saveFailed": "无法保存这个决定。",
+    "revertEdited": "本轮之后被编辑过，因此无法在此还原。",
+    "apply_other": "应用 {{count}} 处更改",
+    "applyFiles_other": "应用 {{count}} 个文件",
+    "applyWith": "应用 {{changes}}和{{files}}",
+    "applyParts": {
+      "changes_other": "{{count}} 处更改",
+      "files_other": "其他 {{count}} 个文件"
+    },
+    "applyHint": "应用时会略过已还原的更改。",
+    "allReverted": "本轮的所有更改都已还原，因此页面显示的是本轮之前的文本。",
+    "allRevertedTask": "所有更改都已还原，没有可应用的内容。",
+    "updateFailed": "无法更新 PDF，因此它仍显示之前的文本。",
+    "previousButton": "上一处",
+    "nextButton": "下一处",
+    "more": "更多审阅操作",
+    "resizePanel": "调整更改面板的大小",
+    "announce": {
+      "accepted": "已接受更改 {{number}}",
+      "reverted": "已还原更改 {{number}}",
+      "acceptedAll_other": "已接受 {{count}} 处更改",
+      "revertedAll_other": "已还原 {{count}} 处更改"
+    },
+    "preparing": "正在准备审阅",
+    "thisTurn": "本轮",
+    "round": "第 {{number}} 轮",
+    "counts": {
+      "open_other": "{{count}} 处待定",
+      "accepted_other": "{{count}} 处已接受",
+      "reverted_other": "{{count}} 处已还原"
+    },
+    "acceptAll": "全部接受",
+    "revertAll": "全部还原",
+    "feedbackTitle": "反馈",
+    "feedbackParts": {
+      "reverted_other": "{{count}} 处已还原的更改",
+      "comments_other": "{{count}} 条意见",
+      "notes_other": "{{count}} 条未解决的批注",
+      "decisions": "你目前的决定"
+    },
+    "keysLabel": "审阅快捷键",
+    "view": {
+      "label": "审阅视图",
+      "preview": "预览",
+      "diff": "差异",
+      "both": "两者",
+      "narrow": "加宽面板即可并排查看 PDF 及其更改"
+    }
+  },
+  "turn": {
+    "label": "本轮中更改的文件",
+    "changed_other": "{{count}} 个已更改的文件",
+    "buildFiles": "已更新构建文件",
+    "revertAll": "全部还原",
+    "reapplyAll": "全部重新应用",
+    "revert": "还原",
+    "reapply": "重新应用",
+    "revertFile": "还原 {{path}}",
+    "reapplyFile": "重新应用 {{path}}",
+    "revertChange": "还原 {{path}} 中的第 {{number}} 处更改（第 {{line}} 行）",
+    "reapplyChange": "重新应用 {{path}} 中的第 {{number}} 处更改（第 {{line}} 行）",
+    "reverted": "已还原",
+    "partlyReverted": "已部分还原",
+    "accepted": "已接受",
+    "changeEdited": "已编辑",
+    "changeEditedLabel": "{{path}} 中的第 {{number}} 处更改（第 {{line}} 行）在本轮之后被编辑过",
+    "alsoEdited": "你在本轮进行期间也编辑了此文件",
+    "committed": "已在 {{commit}} 中提交",
+    "moreFiles_other": "另有 {{count}} 个文件未列出。",
+    "skipped_other": "有 {{count}} 个文件未能在本轮开始前复制，因此“还原”无法将它们恢复。",
+    "overlapped": "另一个代理同时更改了文件。请逐个还原文件。",
+    "expired": "本轮已无法再还原。",
+    "waitForRun": "代理完成后即可还原。",
+    "unavailable": {
+      "tooLarge": "本轮无法还原。项目过大，无法复制。",
+      "tooManyFiles": "本轮无法还原。项目中的文件过多。",
+      "timeout": "本轮无法还原。复制项目耗时过长。",
+      "error": "本轮无法还原。无法复制项目。"
+    },
+    "done": {
+      "reverted_other": "已还原 {{count}} 个文件。",
+      "reapplied_other": "已重新应用 {{count}} 个文件。",
+      "revertedChanges_other": "已还原 {{count}} 处更改。",
+      "reappliedChanges_other": "已重新应用 {{count}} 处更改。"
+    },
+    "skippedEdited": "部分文件在本轮之后被编辑过，因此 Oleafly 没有改动它们。",
+    "skippedFailed": "部分文件无法写入。",
+    "revertFailed": "无法还原这些更改。请保存你的工作后重试。",
+    "reapplyFailed": "无法重新应用这些更改。请保存你的工作后重试。",
+    "previewFailed": "无法加载此更改。",
+    "reviewOnPdf": "在 PDF 中审阅"
+  },
+  "diff": {
+    "turnPicker": "显示的轮次：{{label}}",
+    "latestTurn": "最新一轮",
+    "turnNumber": "第 {{number}} 轮",
+    "turnsHeading": "轮次",
+    "collapseAll": "折叠所有文件",
+    "expandAll": "展开所有文件",
+    "wrapOn": "长行自动换行",
+    "wrapOff": "取消长行自动换行",
+    "hideWhitespace": "隐藏空白字符的更改",
+    "showWhitespace": "显示空白字符的更改",
+    "showTree": "显示文件树",
+    "hideTree": "隐藏文件树",
+    "maximize": "最大化",
+    "restore": "恢复大小",
+    "expandFile": "展开 {{path}}",
+    "collapseFile": "折叠 {{path}}",
+    "openFile": "打开 {{path}}",
+    "treeTitle": "文件",
+    "treeLabel": "{{turn}}中更改的文件",
+    "resizeTree": "调整文件列表的大小",
+    "noTurns": "此对话中还没有文件更改。",
+    "expired": "本轮保存的副本已不存在，因此无法显示其差异。",
+    "whitespaceOnly": "此文件中只有空白字符发生了更改。"
+  },
+  "pdfClick": {
+    "starting": "正在源文件中查找该位置。Typst 同步正在启动…",
+    "notFound": "暂时无法在源文件中找到该位置。请稍后再点击一次。"
   }
 }

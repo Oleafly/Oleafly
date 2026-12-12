@@ -5,6 +5,7 @@ import type {
   ProjectDiagnostic,
   ProjectEdge,
   ProjectHierarchyNode,
+  ProjectIntelligenceEngine,
   ProjectIntelligenceSnapshot,
   ProjectUse,
   SourceLocation,
@@ -292,11 +293,22 @@ function fileNodeForProject(
   };
 }
 
+function outsideProject(
+  snapshot: ProjectIntelligenceSnapshot,
+  projectEngine: ProjectIntelligenceEngine | undefined,
+): (file: string) => boolean {
+  if (projectEngine !== "latex" && projectEngine !== "typst") return () => false;
+  const engines = new Map(snapshot.hierarchy.nodes.map((node) => [node.file, node.engine]));
+  return (file) => engines.get(file) === "markdown";
+}
+
 export function buildProjectStructureNodes(
   snapshot: ProjectIntelligenceSnapshot,
+  projectEngine?: ProjectIntelligenceEngine,
 ): readonly IntelligenceTreeNode[] {
-  const roots = snapshot.hierarchy.roots;
-  const rootFiles = new Set(roots);
+  const outside = outsideProject(snapshot, projectEngine);
+  const roots = snapshot.hierarchy.roots.filter((file) => !outside(file));
+  const rootFiles = new Set(snapshot.hierarchy.roots);
   const referencedFiles = new Set(
     snapshot.hierarchy.edges.flatMap((edge) =>
       edge.targetFile ? [edge.targetFile] : [],
@@ -304,7 +316,7 @@ export function buildProjectStructureNodes(
   );
   const disconnected = snapshot.hierarchy.nodes
     .map((node) => node.file)
-    .filter((file) => !rootFiles.has(file) && !referencedFiles.has(file))
+    .filter((file) => !rootFiles.has(file) && !referencedFiles.has(file) && !outside(file))
     .sort((left, right) => left.localeCompare(right));
 
   const nodesByFile = new Map(

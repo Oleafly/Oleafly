@@ -1,0 +1,1117 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "{{path}} wird gelesen",
+      "done": "{{path}} gelesen",
+      "failed": "Lesen von {{path}} fehlgeschlagen",
+      "declined": "Lesen von {{path}} abgelehnt",
+      "stopped": "Lesen von {{path}} gestoppt"
+    },
+    "listFiles": {
+      "running": "Projektdateien werden aufgelistet",
+      "done": "Projektdateien aufgelistet",
+      "failed": "Auflisten der Projektdateien fehlgeschlagen",
+      "declined": "Auflisten der Projektdateien abgelehnt",
+      "stopped": "Auflisten der Projektdateien gestoppt"
+    },
+    "listFolder": {
+      "running": "{{path}} wird aufgelistet",
+      "done": "{{path}} aufgelistet",
+      "failed": "Auflisten von {{path}} fehlgeschlagen",
+      "declined": "Auflisten von {{path}} abgelehnt",
+      "stopped": "Auflisten von {{path}} gestoppt"
+    },
+    "searchProject": {
+      "running": "Suche nach {{query}}",
+      "done": "Nach {{query}} gesucht",
+      "failed": "Suche nach {{query}} fehlgeschlagen",
+      "declined": "Suche nach {{query}} abgelehnt",
+      "stopped": "Suche nach {{query}} gestoppt"
+    },
+    "searchIn": {
+      "running": "Suche nach {{query}} in {{folder}}",
+      "done": "In {{folder}} nach {{query}} gesucht",
+      "failed": "Suche nach {{query}} fehlgeschlagen",
+      "declined": "Suche nach {{query}} abgelehnt",
+      "stopped": "Suche nach {{query}} in {{folder}} gestoppt"
+    },
+    "projectMap": {
+      "running": "Projektstruktur wird erfasst",
+      "done": "Projektstruktur erfasst",
+      "failed": "Erfassen der Projektstruktur fehlgeschlagen",
+      "declined": "Erfassen der Projektstruktur abgelehnt",
+      "stopped": "Erfassen der Projektstruktur gestoppt"
+    },
+    "showLocation": {
+      "running": "{{path}} wird angezeigt",
+      "done": "{{path}} angezeigt",
+      "failed": "Anzeigen von {{path}} fehlgeschlagen",
+      "declined": "Anzeigen von {{path}} abgelehnt",
+      "stopped": "Anzeigen von {{path}} gestoppt"
+    },
+    "changeFile": {
+      "running": "{{path}} wird geändert",
+      "done": "{{path}} geändert",
+      "failed": "Ändern von {{path}} fehlgeschlagen",
+      "declined": "Ändern von {{path}} abgelehnt",
+      "stopped": "Ändern von {{path}} gestoppt"
+    },
+    "createFile": {
+      "running": "{{path}} wird erstellt",
+      "done": "{{path}} erstellt",
+      "failed": "Erstellen von {{path}} fehlgeschlagen",
+      "declined": "Erstellen von {{path}} abgelehnt",
+      "stopped": "Erstellen von {{path}} gestoppt"
+    },
+    "renameFile": {
+      "running": "{{from}} wird in {{to}} umbenannt",
+      "done": "{{from}} in {{to}} umbenannt",
+      "failed": "Umbenennen von {{from}} fehlgeschlagen",
+      "declined": "Umbenennen von {{from}} abgelehnt",
+      "stopped": "Umbenennen von {{from}} in {{to}} gestoppt"
+    },
+    "moveFile": {
+      "running": "{{from}} wird nach {{to}} verschoben",
+      "done": "{{from}} nach {{to}} verschoben",
+      "failed": "Verschieben von {{from}} fehlgeschlagen",
+      "declined": "Verschieben von {{from}} abgelehnt",
+      "stopped": "Verschieben von {{from}} nach {{to}} gestoppt"
+    },
+    "deleteFile": {
+      "running": "{{path}} wird gelöscht",
+      "done": "{{path}} gelöscht",
+      "failed": "Löschen von {{path}} fehlgeschlagen",
+      "declined": "Löschen von {{path}} abgelehnt",
+      "stopped": "Löschen von {{path}} gestoppt"
+    },
+    "setMainDoc": {
+      "running": "{{path}} wird als Hauptdokument festgelegt",
+      "done": "{{path}} als Hauptdokument festgelegt",
+      "failed": "Festlegen des Hauptdokuments fehlgeschlagen",
+      "declined": "Festlegen des Hauptdokuments abgelehnt",
+      "stopped": "Festlegen des Hauptdokuments gestoppt"
+    },
+    "compile": {
+      "running": "{{document}} wird kompiliert",
+      "done": "{{document}} kompiliert",
+      "failed": "Kompilieren von {{document}} fehlgeschlagen",
+      "declined": "Kompilieren von {{document}} abgelehnt",
+      "stopped": "Kompilieren von {{document}} gestoppt",
+      "skipped": "Kompilieren von {{document}} übersprungen"
+    },
+    "getLog": {
+      "running": "Kompilierprotokoll wird gelesen",
+      "done": "Kompilierprotokoll gelesen",
+      "failed": "Lesen des Kompilierprotokolls fehlgeschlagen",
+      "declined": "Lesen des Kompilierprotokolls abgelehnt",
+      "stopped": "Lesen des Kompilierprotokolls gestoppt"
+    },
+    "getPdfText": {
+      "running": "PDF-Text wird gelesen",
+      "done": "PDF-Text gelesen",
+      "failed": "Lesen des PDF-Texts fehlgeschlagen",
+      "declined": "Lesen des PDF-Texts abgelehnt",
+      "stopped": "Lesen des PDF-Texts gestoppt"
+    },
+    "verifyPdfPages": {
+      "running": "PDF-Seiten {{pages}} werden geprüft",
+      "done": "PDF-Seiten {{pages}} geprüft",
+      "failed": "Prüfen der PDF-Seiten fehlgeschlagen",
+      "declined": "Prüfen der PDF-Seiten abgelehnt",
+      "stopped": "Prüfen der PDF-Seiten {{pages}} gestoppt"
+    },
+    "toggleTheme": {
+      "running": "Design wird gewechselt",
+      "done": "Design gewechselt",
+      "failed": "Wechseln des Designs fehlgeschlagen",
+      "declined": "Wechseln des Designs abgelehnt",
+      "stopped": "Wechseln des Designs gestoppt"
+    },
+    "updateTodos": {
+      "running": "Aufgabenliste wird aktualisiert",
+      "done": "Aufgabenliste aktualisiert",
+      "failed": "Aktualisieren der Aufgabenliste fehlgeschlagen",
+      "declined": "Aktualisieren der Aufgabenliste abgelehnt",
+      "stopped": "Aktualisieren der Aufgabenliste gestoppt"
+    },
+    "getTodos": {
+      "running": "Aufgabenliste wird gelesen",
+      "done": "Aufgabenliste gelesen",
+      "failed": "Lesen der Aufgabenliste fehlgeschlagen",
+      "declined": "Lesen der Aufgabenliste abgelehnt",
+      "stopped": "Lesen der Aufgabenliste gestoppt"
+    },
+    "rememberNote": {
+      "running": "Wird im Projektgedächtnis gespeichert",
+      "done": "Im Projektgedächtnis gespeichert",
+      "failed": "Speichern im Projektgedächtnis fehlgeschlagen",
+      "declined": "Speichern im Projektgedächtnis abgelehnt",
+      "stopped": "Speichern im Projektgedächtnis gestoppt"
+    },
+    "forgetNote": {
+      "running": "Eintrag wird aus dem Projektgedächtnis entfernt",
+      "done": "Eintrag aus dem Projektgedächtnis entfernt",
+      "failed": "Entfernen eines Eintrags aus dem Projektgedächtnis fehlgeschlagen",
+      "declined": "Entfernen eines Eintrags aus dem Projektgedächtnis abgelehnt",
+      "stopped": "Entfernen eines Eintrags aus dem Projektgedächtnis gestoppt"
+    },
+    "listNotes": {
+      "running": "Projektgedächtnis wird gelesen",
+      "done": "Projektgedächtnis gelesen",
+      "failed": "Lesen des Projektgedächtnisses fehlgeschlagen",
+      "declined": "Lesen des Projektgedächtnisses abgelehnt",
+      "stopped": "Lesen des Projektgedächtnisses gestoppt"
+    },
+    "command": {
+      "running": "{{program}} wird ausgeführt",
+      "done": "{{program}} ausgeführt",
+      "failed": "{{program}} fehlgeschlagen",
+      "declined": "Ausführen von {{program}} abgelehnt",
+      "stopped": "Ausführen von {{program}} gestoppt"
+    },
+    "startAgent": {
+      "running": "{{agent}} wird gestartet",
+      "done": "{{agent}} gestartet",
+      "failed": "Starten von {{agent}} fehlgeschlagen",
+      "declined": "Starten von {{agent}} abgelehnt",
+      "stopped": "Starten von {{agent}} gestoppt"
+    },
+    "sendMessage": {
+      "running": "Nachricht an {{agent}} wird gesendet",
+      "done": "Nachricht an {{agent}} gesendet",
+      "failed": "Senden der Nachricht an {{agent}} fehlgeschlagen",
+      "declined": "Senden der Nachricht an {{agent}} abgelehnt",
+      "stopped": "Senden der Nachricht an {{agent}} gestoppt"
+    },
+    "followupTask": {
+      "running": "Folgeauftrag an {{agent}} wird gesendet",
+      "done": "Folgeauftrag an {{agent}} gesendet",
+      "failed": "Senden des Folgeauftrags an {{agent}} fehlgeschlagen",
+      "declined": "Senden des Folgeauftrags an {{agent}} abgelehnt",
+      "stopped": "Senden des Folgeauftrags an {{agent}} gestoppt"
+    },
+    "waitAgent": {
+      "running": "Warten auf {{agent}}",
+      "done": "Auf {{agent}} gewartet",
+      "failed": "Warten auf {{agent}} fehlgeschlagen",
+      "declined": "Warten auf {{agent}} abgelehnt",
+      "stopped": "Warten auf {{agent}} gestoppt"
+    },
+    "interruptAgent": {
+      "running": "{{agent}} wird gestoppt",
+      "done": "{{agent}} gestoppt",
+      "failed": "Stoppen von {{agent}} fehlgeschlagen",
+      "declined": "Stoppen von {{agent}} abgelehnt",
+      "stopped": "Stoppen von {{agent}} nicht abgeschlossen"
+    },
+    "listAgents": {
+      "running": "Agenten werden aufgelistet",
+      "done": "Agenten aufgelistet",
+      "failed": "Auflisten der Agenten fehlgeschlagen",
+      "declined": "Auflisten der Agenten abgelehnt",
+      "stopped": "Auflisten der Agenten gestoppt"
+    },
+    "closeAgent": {
+      "running": "{{agent}} wird geschlossen",
+      "done": "{{agent}} geschlossen",
+      "failed": "Schließen von {{agent}} fehlgeschlagen",
+      "declined": "Schließen von {{agent}} abgelehnt",
+      "stopped": "Schließen von {{agent}} gestoppt"
+    },
+    "spawnSubagents": {
+      "running": "Agenten werden gestartet",
+      "done": "Agenten gestartet",
+      "failed": "Starten der Agenten fehlgeschlagen",
+      "declined": "Starten der Agenten abgelehnt",
+      "stopped": "Starten der Agenten gestoppt"
+    },
+    "previewFigure": {
+      "running": "Vorschau einer Abbildung wird erstellt",
+      "done": "Vorschau einer Abbildung erstellt",
+      "failed": "Vorschau der Abbildung fehlgeschlagen",
+      "declined": "Vorschau der Abbildung abgelehnt",
+      "stopped": "Vorschau der Abbildung gestoppt"
+    },
+    "insertFigure": {
+      "running": "Abbildung wird in {{path}} eingefügt",
+      "done": "Abbildung in {{path}} eingefügt",
+      "failed": "Einfügen der Abbildung fehlgeschlagen",
+      "declined": "Einfügen der Abbildung abgelehnt",
+      "stopped": "Einfügen der Abbildung gestoppt"
+    },
+    "loadImage": {
+      "running": "{{path}} wird angesehen",
+      "done": "{{path}} angesehen",
+      "failed": "Ansehen von {{path}} fehlgeschlagen",
+      "declined": "Ansehen von {{path}} abgelehnt",
+      "stopped": "Ansehen von {{path}} gestoppt"
+    },
+    "literatureSearch": {
+      "running": "Suche nach Aufsätzen zu {{query}}",
+      "done": "Nach Aufsätzen zu {{query}} gesucht",
+      "failed": "Suche nach Aufsätzen zu {{query}} fehlgeschlagen",
+      "declined": "Suche nach Aufsätzen zu {{query}} abgelehnt",
+      "stopped": "Suche nach Aufsätzen zu {{query}} gestoppt"
+    },
+    "alphaxivSearch": {
+      "running": "Suche auf alphaXiv nach {{query}}",
+      "done": "Auf alphaXiv nach {{query}} gesucht",
+      "failed": "Suche auf alphaXiv nach {{query}} fehlgeschlagen",
+      "declined": "Suche auf alphaXiv nach {{query}} abgelehnt",
+      "stopped": "Suche auf alphaXiv nach {{query}} gestoppt"
+    },
+    "verifyCitation": {
+      "running": "Zitation {{citation}} wird geprüft",
+      "done": "Zitation {{citation}} geprüft",
+      "failed": "Prüfen der Zitation fehlgeschlagen",
+      "declined": "Prüfen der Zitation abgelehnt",
+      "stopped": "Prüfen der Zitation gestoppt"
+    },
+    "projectLibrarySearch": {
+      "running": "Suche in den Quellen nach {{query}}",
+      "done": "In den Quellen nach {{query}} gesucht",
+      "failed": "Suche in den Quellen nach {{query}} fehlgeschlagen",
+      "declined": "Suche in den Quellen nach {{query}} abgelehnt",
+      "stopped": "Suche in den Quellen nach {{query}} gestoppt"
+    },
+    "researchTaskCreate": {
+      "running": "Aufgabe {{title}} wird erstellt",
+      "done": "Aufgabe {{title}} erstellt",
+      "failed": "Erstellen der Aufgabe {{title}} fehlgeschlagen",
+      "declined": "Erstellen der Aufgabe {{title}} abgelehnt",
+      "stopped": "Erstellen der Aufgabe {{title}} gestoppt"
+    },
+    "researchTaskStatus": {
+      "running": "Aufgabe {{title}} wird geprüft",
+      "done": "Aufgabe {{title}} geprüft",
+      "failed": "Prüfen der Aufgabe fehlgeschlagen",
+      "declined": "Prüfen der Aufgabe abgelehnt",
+      "stopped": "Prüfen der Aufgabe {{title}} gestoppt"
+    },
+    "listOverleafProjects": {
+      "running": "Ihre Online-Projekte werden aufgelistet",
+      "done": "Ihre Online-Projekte aufgelistet",
+      "failed": "Auflisten Ihrer Online-Projekte fehlgeschlagen",
+      "declined": "Auflisten Ihrer Online-Projekte abgelehnt",
+      "stopped": "Auflisten Ihrer Online-Projekte gestoppt"
+    },
+    "importOverleafProjects": {
+      "running": "Projekte werden importiert",
+      "done": "Projekte importiert",
+      "failed": "Importieren der Projekte fehlgeschlagen",
+      "declined": "Importieren der Projekte abgelehnt",
+      "stopped": "Importieren der Projekte gestoppt"
+    },
+    "openOverleafLive": {
+      "running": "{{project}} wird zur Live-Bearbeitung geöffnet",
+      "done": "{{project}} zur Live-Bearbeitung geöffnet",
+      "failed": "Öffnen von {{project}} fehlgeschlagen",
+      "declined": "Öffnen von {{project}} abgelehnt",
+      "stopped": "Öffnen von {{project}} zur Live-Bearbeitung gestoppt"
+    },
+    "desktopApps": {
+      "running": "{{app}} wird verwendet",
+      "done": "{{app}} verwendet",
+      "failed": "Verwendung von {{app}} fehlgeschlagen",
+      "declined": "Verwendung von {{app}} abgelehnt",
+      "stopped": "Verwendung von {{app}} gestoppt"
+    },
+    "loadSkill": {
+      "running": "Skill {{skill}} wird geladen",
+      "done": "Skill {{skill}} geladen",
+      "failed": "Laden des Skills {{skill}} fehlgeschlagen",
+      "declined": "Laden des Skills {{skill}} abgelehnt",
+      "stopped": "Laden des Skills {{skill}} gestoppt"
+    },
+    "listResearchRoots": {
+      "running": "Verknüpfte Ordner werden aufgelistet",
+      "done": "Verknüpfte Ordner aufgelistet",
+      "failed": "Auflisten der verknüpften Ordner fehlgeschlagen",
+      "declined": "Auflisten der verknüpften Ordner abgelehnt",
+      "stopped": "Auflisten der verknüpften Ordner gestoppt"
+    },
+    "generic": {
+      "running": "{{tool}} wird verwendet",
+      "done": "{{tool}} verwendet",
+      "failed": "Verwendung von {{tool}} fehlgeschlagen",
+      "declined": "Verwendung von {{tool}} abgelehnt",
+      "stopped": "Verwendung von {{tool}} gestoppt"
+    },
+    "readNote": {
+      "running": "Diese Notiz wird gelesen",
+      "done": "Diese Notiz gelesen",
+      "failed": "Lesen dieser Notiz fehlgeschlagen",
+      "declined": "Lesen dieser Notiz abgelehnt",
+      "stopped": "Lesen dieser Notiz gestoppt"
+    },
+    "proposeNoteEdits": {
+      "running": "Änderungen werden vorgeschlagen",
+      "done": "Änderungen vorgeschlagen",
+      "failed": "Vorschlagen von Änderungen fehlgeschlagen",
+      "declined": "Vorschlagen von Änderungen abgelehnt",
+      "stopped": "Vorschlagen von Änderungen gestoppt"
+    },
+    "searchNotes": {
+      "running": "Suche in Notizen nach {{query}}",
+      "done": "In Notizen nach {{query}} gesucht",
+      "failed": "Suche in Notizen nach {{query}} fehlgeschlagen",
+      "declined": "Suche in Notizen nach {{query}} abgelehnt",
+      "stopped": "Suche in Notizen nach {{query}} gestoppt"
+    },
+    "listKnowledgeNotes": {
+      "running": "Notizen mit dem Tag {{tag}} werden aufgelistet",
+      "done": "Notizen mit dem Tag {{tag}} aufgelistet",
+      "failed": "Auflisten der Notizen fehlgeschlagen",
+      "declined": "Auflisten der Notizen abgelehnt",
+      "stopped": "Auflisten der Notizen mit dem Tag {{tag}} gestoppt"
+    },
+    "readNoteById": {
+      "running": "Notiz {{title}} wird gelesen",
+      "done": "Notiz {{title}} gelesen",
+      "failed": "Lesen der Notiz fehlgeschlagen",
+      "declined": "Lesen der Notiz abgelehnt",
+      "stopped": "Lesen der Notiz {{title}} gestoppt"
+    },
+    "createNote": {
+      "running": "Notiz {{title}} wird erstellt",
+      "done": "Notiz {{title}} erstellt",
+      "failed": "Erstellen der Notiz {{title}} fehlgeschlagen",
+      "declined": "Erstellen der Notiz {{title}} abgelehnt",
+      "stopped": "Erstellen der Notiz {{title}} gestoppt"
+    },
+    "relatedProjectFiles": {
+      "running": "Dateien des verknüpften Projekts werden aufgelistet",
+      "done": "Dateien des verknüpften Projekts aufgelistet",
+      "failed": "Auflisten der Dateien des verknüpften Projekts fehlgeschlagen",
+      "declined": "Auflisten der Dateien des verknüpften Projekts abgelehnt",
+      "stopped": "Auflisten der Dateien des verknüpften Projekts gestoppt"
+    },
+    "searchRelatedProject": {
+      "running": "Suche im verknüpften Projekt nach {{query}}",
+      "done": "Im verknüpften Projekt nach {{query}} gesucht",
+      "failed": "Suche im verknüpften Projekt fehlgeschlagen",
+      "declined": "Suche im verknüpften Projekt abgelehnt",
+      "stopped": "Suche im verknüpften Projekt nach {{query}} gestoppt"
+    },
+    "webSearch": {
+      "running": "Websuche nach {{query}}",
+      "done": "Im Web nach {{query}} gesucht",
+      "failed": "Websuche nach {{query}} fehlgeschlagen",
+      "declined": "Websuche nach {{query}} abgelehnt",
+      "stopped": "Websuche nach {{query}} gestoppt"
+    },
+    "webFetch": {
+      "running": "{{address}} wird geöffnet",
+      "done": "{{address}} geöffnet",
+      "failed": "Öffnen von {{address}} fehlgeschlagen",
+      "declined": "Öffnen von {{address}} abgelehnt",
+      "stopped": "Öffnen von {{address}} gestoppt"
+    },
+    "researchContext": {
+      "running": "Forschungskontext wird gelesen",
+      "done": "Forschungskontext gelesen",
+      "failed": "Lesen des Forschungskontexts fehlgeschlagen",
+      "declined": "Lesen des Forschungskontexts abgelehnt",
+      "stopped": "Lesen des Forschungskontexts gestoppt"
+    },
+    "listLinkedFiles": {
+      "running": "Verknüpfte Dateien werden aufgelistet",
+      "done": "Verknüpfte Dateien aufgelistet",
+      "failed": "Auflisten der verknüpften Dateien fehlgeschlagen",
+      "declined": "Auflisten der verknüpften Dateien abgelehnt",
+      "stopped": "Auflisten der verknüpften Dateien gestoppt"
+    },
+    "arxivLookup": {
+      "running": "{{id}} wird auf arXiv nachgeschlagen",
+      "done": "{{id}} auf arXiv nachgeschlagen",
+      "failed": "Nachschlagen von {{id}} fehlgeschlagen",
+      "declined": "Nachschlagen von {{id}} abgelehnt",
+      "stopped": "Nachschlagen von {{id}} auf arXiv gestoppt"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX für {{doi}} wird abgerufen",
+      "done": "BibTeX für {{doi}} abgerufen",
+      "failed": "Abrufen von BibTeX für {{doi}} fehlgeschlagen",
+      "declined": "Abrufen von BibTeX für {{doi}} abgelehnt",
+      "stopped": "Abrufen von BibTeX für {{doi}} gestoppt"
+    },
+    "fetchArxiv": {
+      "running": "arXiv-Aufsatz {{id}} wird abgerufen",
+      "done": "arXiv-Aufsatz {{id}} abgerufen",
+      "failed": "Abrufen des arXiv-Aufsatzes {{id}} fehlgeschlagen",
+      "declined": "Abrufen des arXiv-Aufsatzes {{id}} abgelehnt",
+      "stopped": "Abrufen des arXiv-Aufsatzes {{id}} gestoppt"
+    },
+    "crossrefSearch": {
+      "running": "Suche in Crossref nach {{query}}",
+      "done": "In Crossref nach {{query}} gesucht",
+      "failed": "Suche in Crossref fehlgeschlagen",
+      "declined": "Suche in Crossref abgelehnt",
+      "stopped": "Suche in Crossref nach {{query}} gestoppt"
+    },
+    "listSkills": {
+      "running": "Skills werden aufgelistet",
+      "done": "Skills aufgelistet",
+      "failed": "Auflisten der Skills fehlgeschlagen",
+      "declined": "Auflisten der Skills abgelehnt",
+      "stopped": "Auflisten der Skills gestoppt"
+    },
+    "startRun": {
+      "running": "Lauf {{name}} wird gestartet",
+      "done": "Lauf {{name}} gestartet",
+      "failed": "Starten des Laufs {{name}} fehlgeschlagen",
+      "declined": "Starten des Laufs {{name}} abgelehnt",
+      "stopped": "Starten des Laufs {{name}} gestoppt"
+    },
+    "waitRuns": {
+      "running": "Warten auf Läufe",
+      "done": "Auf Läufe gewartet",
+      "failed": "Warten auf Läufe fehlgeschlagen",
+      "declined": "Warten auf Läufe abgelehnt",
+      "stopped": "Warten auf Läufe gestoppt"
+    },
+    "runStatus": {
+      "running": "Lauf {{id}} wird geprüft",
+      "done": "Lauf {{id}} geprüft",
+      "failed": "Prüfen des Laufs {{id}} fehlgeschlagen",
+      "declined": "Prüfen des Laufs {{id}} abgelehnt",
+      "stopped": "Prüfen des Laufs {{id}} gestoppt"
+    },
+    "readRunLog": {
+      "running": "Laufprotokoll {{id}} wird gelesen",
+      "done": "Laufprotokoll {{id}} gelesen",
+      "failed": "Lesen des Laufprotokolls {{id}} fehlgeschlagen",
+      "declined": "Lesen des Laufprotokolls {{id}} abgelehnt",
+      "stopped": "Lesen des Laufprotokolls {{id}} gestoppt"
+    },
+    "cancelRun": {
+      "running": "Lauf {{id}} wird gestoppt",
+      "done": "Lauf {{id}} gestoppt",
+      "failed": "Stoppen des Laufs {{id}} fehlgeschlagen",
+      "declined": "Stoppen des Laufs {{id}} abgelehnt",
+      "stopped": "Stoppen des Laufs {{id}} nicht abgeschlossen"
+    },
+    "ledgerAppend": {
+      "running": "Eintrag wird zur Ergebnisliste hinzugefügt",
+      "done": "Eintrag zur Ergebnisliste hinzugefügt",
+      "failed": "Hinzufügen zur Ergebnisliste fehlgeschlagen",
+      "declined": "Hinzufügen zur Ergebnisliste abgelehnt",
+      "stopped": "Hinzufügen zur Ergebnisliste gestoppt"
+    },
+    "resultsTable": {
+      "running": "Ergebnistabelle wird erstellt",
+      "done": "Ergebnistabelle erstellt",
+      "failed": "Erstellen der Ergebnistabelle fehlgeschlagen",
+      "declined": "Erstellen der Ergebnistabelle abgelehnt",
+      "stopped": "Erstellen der Ergebnistabelle gestoppt"
+    },
+    "readPaper": {
+      "running": "Aufsatz {{paper}} wird gelesen",
+      "done": "Aufsatz {{paper}} gelesen",
+      "failed": "Lesen des Aufsatzes fehlgeschlagen",
+      "declined": "Lesen des Aufsatzes abgelehnt",
+      "stopped": "Lesen des Aufsatzes gestoppt"
+    },
+    "desktopStart": {
+      "running": "Desktop-Steuerung wird gestartet",
+      "done": "Desktop-Steuerung gestartet",
+      "failed": "Starten der Desktop-Steuerung fehlgeschlagen",
+      "declined": "Starten der Desktop-Steuerung abgelehnt",
+      "stopped": "Starten der Desktop-Steuerung gestoppt"
+    },
+    "desktopEnd": {
+      "running": "Desktop-Steuerung wird beendet",
+      "done": "Desktop-Steuerung beendet",
+      "failed": "Beenden der Desktop-Steuerung fehlgeschlagen",
+      "declined": "Beenden der Desktop-Steuerung abgelehnt",
+      "stopped": "Beenden der Desktop-Steuerung gestoppt"
+    },
+    "desktopListApps": {
+      "running": "Apps werden aufgelistet",
+      "done": "Apps aufgelistet",
+      "failed": "Auflisten der Apps fehlgeschlagen",
+      "declined": "Auflisten der Apps abgelehnt",
+      "stopped": "Auflisten der Apps gestoppt"
+    },
+    "desktopListWindows": {
+      "running": "Fenster werden aufgelistet",
+      "done": "Fenster aufgelistet",
+      "failed": "Auflisten der Fenster fehlgeschlagen",
+      "declined": "Auflisten der Fenster abgelehnt",
+      "stopped": "Auflisten der Fenster gestoppt"
+    },
+    "browserReadPage": {
+      "running": "Browserseite wird gelesen",
+      "done": "Browserseite gelesen",
+      "failed": "Lesen der Browserseite fehlgeschlagen",
+      "declined": "Lesen der Browserseite abgelehnt",
+      "stopped": "Lesen der Browserseite gestoppt"
+    },
+    "browserPrepare": {
+      "running": "Browser wird vorbereitet",
+      "done": "Browser vorbereitet",
+      "failed": "Vorbereiten des Browsers fehlgeschlagen",
+      "declined": "Vorbereiten des Browsers abgelehnt",
+      "stopped": "Vorbereiten des Browsers gestoppt"
+    },
+    "desktopReadWindow": {
+      "running": "Fenster von {{app}} wird gelesen",
+      "done": "Fenster von {{app}} gelesen",
+      "failed": "Lesen des Fensters von {{app}} fehlgeschlagen",
+      "declined": "Lesen des Fensters von {{app}} abgelehnt",
+      "stopped": "Lesen des Fensters von {{app}} gestoppt"
+    },
+    "desktopOpenApp": {
+      "running": "{{app}} wird geöffnet",
+      "done": "{{app}} geöffnet",
+      "failed": "Öffnen von {{app}} fehlgeschlagen",
+      "declined": "Öffnen von {{app}} abgelehnt",
+      "stopped": "Öffnen von {{app}} gestoppt"
+    },
+    "desktopClick": {
+      "running": "In {{app}} wird geklickt",
+      "done": "In {{app}} geklickt",
+      "failed": "Klicken in {{app}} fehlgeschlagen",
+      "declined": "Klicken in {{app}} abgelehnt",
+      "stopped": "Klicken in {{app}} gestoppt"
+    },
+    "desktopType": {
+      "running": "In {{app}} wird getippt",
+      "done": "In {{app}} getippt",
+      "failed": "Tippen in {{app}} fehlgeschlagen",
+      "declined": "Tippen in {{app}} abgelehnt",
+      "stopped": "Tippen in {{app}} gestoppt"
+    },
+    "desktopKeys": {
+      "running": "Tasten in {{app}} werden gedrückt",
+      "done": "Tasten in {{app}} gedrückt",
+      "failed": "Drücken von Tasten in {{app}} fehlgeschlagen",
+      "declined": "Drücken von Tasten in {{app}} abgelehnt",
+      "stopped": "Drücken von Tasten in {{app}} gestoppt"
+    },
+    "desktopScroll": {
+      "running": "In {{app}} wird gescrollt",
+      "done": "In {{app}} gescrollt",
+      "failed": "Scrollen in {{app}} fehlgeschlagen",
+      "declined": "Scrollen in {{app}} abgelehnt",
+      "stopped": "Scrollen in {{app}} gestoppt"
+    },
+    "desktopSetValue": {
+      "running": "Wert in {{app}} wird gesetzt",
+      "done": "Wert in {{app}} gesetzt",
+      "failed": "Setzen eines Werts in {{app}} fehlgeschlagen",
+      "declined": "Setzen eines Werts in {{app}} abgelehnt",
+      "stopped": "Setzen eines Werts in {{app}} gestoppt"
+    },
+    "desktopSteps": {
+      "running": "Schritte in {{app}} werden ausgeführt",
+      "done": "Schritte in {{app}} ausgeführt",
+      "failed": "Ausführen von Schritten in {{app}} fehlgeschlagen",
+      "declined": "Ausführen von Schritten in {{app}} abgelehnt",
+      "stopped": "Ausführen von Schritten in {{app}} gestoppt"
+    },
+    "desktopScript": {
+      "running": "Skript in {{app}} wird ausgeführt",
+      "done": "Skript in {{app}} ausgeführt",
+      "failed": "Ausführen eines Skripts in {{app}} fehlgeschlagen",
+      "declined": "Ausführen eines Skripts in {{app}} abgelehnt",
+      "stopped": "Ausführen eines Skripts in {{app}} gestoppt"
+    },
+    "browserClick": {
+      "running": "Auf {{site}} wird geklickt",
+      "done": "Auf {{site}} geklickt",
+      "failed": "Klicken auf {{site}} fehlgeschlagen",
+      "declined": "Klicken auf {{site}} abgelehnt",
+      "stopped": "Klicken auf {{site}} gestoppt"
+    },
+    "browserType": {
+      "running": "Auf {{site}} wird getippt",
+      "done": "Auf {{site}} getippt",
+      "failed": "Tippen auf {{site}} fehlgeschlagen",
+      "declined": "Tippen auf {{site}} abgelehnt",
+      "stopped": "Tippen auf {{site}} gestoppt"
+    },
+    "browserSelect": {
+      "running": "Option auf {{site}} wird gewählt",
+      "done": "Option auf {{site}} gewählt",
+      "failed": "Wählen einer Option auf {{site}} fehlgeschlagen",
+      "declined": "Wählen einer Option auf {{site}} abgelehnt",
+      "stopped": "Wählen einer Option auf {{site}} gestoppt"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Datei wird gelesen",
+      "done": "Datei gelesen",
+      "failed": "Lesen einer Datei fehlgeschlagen",
+      "declined": "Lesen einer Datei abgelehnt",
+      "stopped": "Lesen einer Datei gestoppt"
+    },
+    "listFolder": {
+      "running": "Ordner wird aufgelistet",
+      "done": "Ordner aufgelistet",
+      "failed": "Auflisten eines Ordners fehlgeschlagen",
+      "declined": "Auflisten eines Ordners abgelehnt",
+      "stopped": "Auflisten eines Ordners gestoppt"
+    },
+    "searchProject": {
+      "running": "Projekt wird durchsucht",
+      "done": "Projekt durchsucht",
+      "failed": "Durchsuchen des Projekts fehlgeschlagen",
+      "declined": "Durchsuchen des Projekts abgelehnt",
+      "stopped": "Durchsuchen des Projekts gestoppt"
+    },
+    "showLocation": {
+      "running": "Stelle wird angezeigt",
+      "done": "Stelle angezeigt",
+      "failed": "Anzeigen einer Stelle fehlgeschlagen",
+      "declined": "Anzeigen einer Stelle abgelehnt",
+      "stopped": "Anzeigen einer Stelle gestoppt"
+    },
+    "changeFile": {
+      "running": "Datei wird geändert",
+      "done": "Datei geändert",
+      "failed": "Ändern einer Datei fehlgeschlagen",
+      "declined": "Ändern einer Datei abgelehnt",
+      "stopped": "Ändern einer Datei gestoppt"
+    },
+    "createFile": {
+      "running": "Datei wird erstellt",
+      "done": "Datei erstellt",
+      "failed": "Erstellen einer Datei fehlgeschlagen",
+      "declined": "Erstellen einer Datei abgelehnt",
+      "stopped": "Erstellen einer Datei gestoppt"
+    },
+    "renameFile": {
+      "running": "Datei wird umbenannt",
+      "done": "Datei umbenannt",
+      "failed": "Umbenennen einer Datei fehlgeschlagen",
+      "declined": "Umbenennen einer Datei abgelehnt",
+      "stopped": "Umbenennen einer Datei gestoppt"
+    },
+    "moveFile": {
+      "running": "Datei wird verschoben",
+      "done": "Datei verschoben",
+      "failed": "Verschieben einer Datei fehlgeschlagen",
+      "declined": "Verschieben einer Datei abgelehnt",
+      "stopped": "Verschieben einer Datei gestoppt"
+    },
+    "deleteFile": {
+      "running": "Datei wird gelöscht",
+      "done": "Datei gelöscht",
+      "failed": "Löschen einer Datei fehlgeschlagen",
+      "declined": "Löschen einer Datei abgelehnt",
+      "stopped": "Löschen einer Datei gestoppt"
+    },
+    "setMainDoc": {
+      "running": "Hauptdokument wird festgelegt",
+      "done": "Hauptdokument festgelegt",
+      "failed": "Festlegen des Hauptdokuments fehlgeschlagen",
+      "declined": "Festlegen des Hauptdokuments abgelehnt",
+      "stopped": "Festlegen des Hauptdokuments gestoppt"
+    },
+    "compile": {
+      "running": "Dokument wird kompiliert",
+      "done": "Dokument kompiliert",
+      "failed": "Kompilieren des Dokuments fehlgeschlagen",
+      "declined": "Kompilieren des Dokuments abgelehnt",
+      "stopped": "Kompilieren des Dokuments gestoppt",
+      "skipped": "Kompilieren des Dokuments übersprungen"
+    },
+    "verifyPdfPages": {
+      "running": "PDF-Seiten werden geprüft",
+      "done": "PDF-Seiten geprüft",
+      "failed": "Prüfen der PDF-Seiten fehlgeschlagen",
+      "declined": "Prüfen der PDF-Seiten abgelehnt",
+      "stopped": "Prüfen der PDF-Seiten gestoppt"
+    },
+    "command": {
+      "running": "Befehl wird ausgeführt",
+      "done": "Befehl ausgeführt",
+      "failed": "Ein Befehl ist fehlgeschlagen",
+      "declined": "Ausführen eines Befehls abgelehnt",
+      "stopped": "Ausführen eines Befehls gestoppt"
+    },
+    "startAgent": {
+      "running": "Agent wird gestartet",
+      "done": "Agent gestartet",
+      "failed": "Starten eines Agenten fehlgeschlagen",
+      "declined": "Starten eines Agenten abgelehnt",
+      "stopped": "Starten eines Agenten gestoppt"
+    },
+    "sendMessage": {
+      "running": "Nachricht an einen Agenten wird gesendet",
+      "done": "Nachricht an einen Agenten gesendet",
+      "failed": "Senden einer Nachricht an einen Agenten fehlgeschlagen",
+      "declined": "Senden einer Nachricht an einen Agenten abgelehnt",
+      "stopped": "Senden einer Nachricht an einen Agenten gestoppt"
+    },
+    "followupTask": {
+      "running": "Folgeauftrag an einen Agenten wird gesendet",
+      "done": "Folgeauftrag an einen Agenten gesendet",
+      "failed": "Senden eines Folgeauftrags an einen Agenten fehlgeschlagen",
+      "declined": "Senden eines Folgeauftrags an einen Agenten abgelehnt",
+      "stopped": "Senden eines Folgeauftrags an einen Agenten gestoppt"
+    },
+    "waitAgent": {
+      "running": "Warten auf einen Agenten",
+      "done": "Auf einen Agenten gewartet",
+      "failed": "Warten auf einen Agenten fehlgeschlagen",
+      "declined": "Warten auf einen Agenten abgelehnt",
+      "stopped": "Warten auf einen Agenten gestoppt"
+    },
+    "interruptAgent": {
+      "running": "Agent wird gestoppt",
+      "done": "Agent gestoppt",
+      "failed": "Stoppen eines Agenten fehlgeschlagen",
+      "declined": "Stoppen eines Agenten abgelehnt",
+      "stopped": "Stoppen eines Agenten nicht abgeschlossen"
+    },
+    "closeAgent": {
+      "running": "Agent wird geschlossen",
+      "done": "Agent geschlossen",
+      "failed": "Schließen eines Agenten fehlgeschlagen",
+      "declined": "Schließen eines Agenten abgelehnt",
+      "stopped": "Schließen eines Agenten gestoppt"
+    },
+    "insertFigure": {
+      "running": "Abbildung wird eingefügt",
+      "done": "Abbildung eingefügt",
+      "failed": "Einfügen der Abbildung fehlgeschlagen",
+      "declined": "Einfügen der Abbildung abgelehnt",
+      "stopped": "Einfügen der Abbildung gestoppt"
+    },
+    "loadImage": {
+      "running": "Bild wird angesehen",
+      "done": "Bild angesehen",
+      "failed": "Ansehen eines Bilds fehlgeschlagen",
+      "declined": "Ansehen eines Bilds abgelehnt",
+      "stopped": "Ansehen eines Bilds gestoppt"
+    },
+    "literatureSearch": {
+      "running": "Suche nach Aufsätzen",
+      "done": "Nach Aufsätzen gesucht",
+      "failed": "Suche nach Aufsätzen fehlgeschlagen",
+      "declined": "Suche nach Aufsätzen abgelehnt",
+      "stopped": "Suche nach Aufsätzen gestoppt"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv wird durchsucht",
+      "done": "alphaXiv durchsucht",
+      "failed": "Durchsuchen von alphaXiv fehlgeschlagen",
+      "declined": "Durchsuchen von alphaXiv abgelehnt",
+      "stopped": "Durchsuchen von alphaXiv gestoppt"
+    },
+    "verifyCitation": {
+      "running": "Zitation wird geprüft",
+      "done": "Zitation geprüft",
+      "failed": "Prüfen der Zitation fehlgeschlagen",
+      "declined": "Prüfen der Zitation abgelehnt",
+      "stopped": "Prüfen der Zitation gestoppt"
+    },
+    "projectLibrarySearch": {
+      "running": "Quellen werden durchsucht",
+      "done": "Quellen durchsucht",
+      "failed": "Durchsuchen der Quellen fehlgeschlagen",
+      "declined": "Durchsuchen der Quellen abgelehnt",
+      "stopped": "Durchsuchen der Quellen gestoppt"
+    },
+    "researchTaskCreate": {
+      "running": "Aufgabe wird erstellt",
+      "done": "Aufgabe erstellt",
+      "failed": "Erstellen einer Aufgabe fehlgeschlagen",
+      "declined": "Erstellen einer Aufgabe abgelehnt",
+      "stopped": "Erstellen einer Aufgabe gestoppt"
+    },
+    "researchTaskStatus": {
+      "running": "Aufgabe wird geprüft",
+      "done": "Aufgabe geprüft",
+      "failed": "Prüfen der Aufgabe fehlgeschlagen",
+      "declined": "Prüfen der Aufgabe abgelehnt",
+      "stopped": "Prüfen einer Aufgabe gestoppt"
+    },
+    "openOverleafLive": {
+      "running": "Projekt wird zur Live-Bearbeitung geöffnet",
+      "done": "Projekt zur Live-Bearbeitung geöffnet",
+      "failed": "Öffnen des Projekts fehlgeschlagen",
+      "declined": "Öffnen des Projekts abgelehnt",
+      "stopped": "Öffnen eines Projekts zur Live-Bearbeitung gestoppt"
+    },
+    "desktopApps": {
+      "running": "Desktop-Apps werden verwendet",
+      "done": "Desktop-Apps verwendet",
+      "failed": "Verwendung von Desktop-Apps fehlgeschlagen",
+      "declined": "Verwendung von Desktop-Apps abgelehnt",
+      "stopped": "Verwendung von Desktop-Apps gestoppt"
+    },
+    "loadSkill": {
+      "running": "Skill wird geladen",
+      "done": "Skill geladen",
+      "failed": "Laden eines Skills fehlgeschlagen",
+      "declined": "Laden eines Skills abgelehnt",
+      "stopped": "Laden eines Skills gestoppt"
+    },
+    "generic": {
+      "running": "Werkzeug wird verwendet",
+      "done": "Werkzeug verwendet",
+      "failed": "Verwendung eines Werkzeugs fehlgeschlagen",
+      "declined": "Verwendung eines Werkzeugs abgelehnt",
+      "stopped": "Verwendung eines Werkzeugs gestoppt"
+    },
+    "searchNotes": {
+      "running": "Notizen werden durchsucht",
+      "done": "Notizen durchsucht",
+      "failed": "Durchsuchen der Notizen fehlgeschlagen",
+      "declined": "Durchsuchen der Notizen abgelehnt",
+      "stopped": "Durchsuchen der Notizen gestoppt"
+    },
+    "listKnowledgeNotes": {
+      "running": "Notizen werden aufgelistet",
+      "done": "Notizen aufgelistet",
+      "failed": "Auflisten der Notizen fehlgeschlagen",
+      "declined": "Auflisten der Notizen abgelehnt",
+      "stopped": "Auflisten der Notizen gestoppt"
+    },
+    "readNoteById": {
+      "running": "Notiz wird gelesen",
+      "done": "Notiz gelesen",
+      "failed": "Lesen der Notiz fehlgeschlagen",
+      "declined": "Lesen der Notiz abgelehnt",
+      "stopped": "Lesen einer Notiz gestoppt"
+    },
+    "createNote": {
+      "running": "Notiz wird erstellt",
+      "done": "Notiz erstellt",
+      "failed": "Erstellen einer Notiz fehlgeschlagen",
+      "declined": "Erstellen einer Notiz abgelehnt",
+      "stopped": "Erstellen einer Notiz gestoppt"
+    },
+    "searchRelatedProject": {
+      "running": "Verknüpftes Projekt wird durchsucht",
+      "done": "Verknüpftes Projekt durchsucht",
+      "failed": "Durchsuchen des verknüpften Projekts fehlgeschlagen",
+      "declined": "Durchsuchen des verknüpften Projekts abgelehnt",
+      "stopped": "Durchsuchen des verknüpften Projekts gestoppt"
+    },
+    "webSearch": {
+      "running": "Websuche läuft",
+      "done": "Im Web gesucht",
+      "failed": "Websuche fehlgeschlagen",
+      "declined": "Websuche abgelehnt",
+      "stopped": "Websuche gestoppt"
+    },
+    "webFetch": {
+      "running": "Seite wird geöffnet",
+      "done": "Seite geöffnet",
+      "failed": "Öffnen der Seite fehlgeschlagen",
+      "declined": "Öffnen der Seite abgelehnt",
+      "stopped": "Öffnen einer Seite gestoppt"
+    },
+    "arxivLookup": {
+      "running": "Aufsatz wird auf arXiv nachgeschlagen",
+      "done": "Aufsatz auf arXiv nachgeschlagen",
+      "failed": "Nachschlagen des Aufsatzes fehlgeschlagen",
+      "declined": "Nachschlagen des Aufsatzes abgelehnt",
+      "stopped": "Nachschlagen eines Aufsatzes auf arXiv gestoppt"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX wird abgerufen",
+      "done": "BibTeX abgerufen",
+      "failed": "Abrufen von BibTeX fehlgeschlagen",
+      "declined": "Abrufen von BibTeX abgelehnt",
+      "stopped": "Abrufen von BibTeX gestoppt"
+    },
+    "fetchArxiv": {
+      "running": "arXiv-Aufsatz wird abgerufen",
+      "done": "arXiv-Aufsatz abgerufen",
+      "failed": "Abrufen des arXiv-Aufsatzes fehlgeschlagen",
+      "declined": "Abrufen des arXiv-Aufsatzes abgelehnt",
+      "stopped": "Abrufen eines arXiv-Aufsatzes gestoppt"
+    },
+    "crossrefSearch": {
+      "running": "Crossref wird durchsucht",
+      "done": "Crossref durchsucht",
+      "failed": "Durchsuchen von Crossref fehlgeschlagen",
+      "declined": "Durchsuchen von Crossref abgelehnt",
+      "stopped": "Durchsuchen von Crossref gestoppt"
+    },
+    "startRun": {
+      "running": "Lauf wird gestartet",
+      "done": "Lauf gestartet",
+      "failed": "Starten eines Laufs fehlgeschlagen",
+      "declined": "Starten eines Laufs abgelehnt",
+      "stopped": "Starten eines Laufs gestoppt"
+    },
+    "runStatus": {
+      "running": "Lauf wird geprüft",
+      "done": "Lauf geprüft",
+      "failed": "Prüfen eines Laufs fehlgeschlagen",
+      "declined": "Prüfen eines Laufs abgelehnt",
+      "stopped": "Prüfen eines Laufs gestoppt"
+    },
+    "readRunLog": {
+      "running": "Laufprotokoll wird gelesen",
+      "done": "Laufprotokoll gelesen",
+      "failed": "Lesen eines Laufprotokolls fehlgeschlagen",
+      "declined": "Lesen eines Laufprotokolls abgelehnt",
+      "stopped": "Lesen eines Laufprotokolls gestoppt"
+    },
+    "cancelRun": {
+      "running": "Lauf wird gestoppt",
+      "done": "Lauf gestoppt",
+      "failed": "Stoppen eines Laufs fehlgeschlagen",
+      "declined": "Stoppen eines Laufs abgelehnt",
+      "stopped": "Stoppen eines Laufs nicht abgeschlossen"
+    },
+    "readPaper": {
+      "running": "Aufsatz wird gelesen",
+      "done": "Aufsatz gelesen",
+      "failed": "Lesen des Aufsatzes fehlgeschlagen",
+      "declined": "Lesen des Aufsatzes abgelehnt",
+      "stopped": "Lesen des Aufsatzes gestoppt"
+    },
+    "desktopReadWindow": {
+      "running": "Fenster wird gelesen",
+      "done": "Fenster gelesen",
+      "failed": "Lesen des Fensters fehlgeschlagen",
+      "declined": "Lesen des Fensters abgelehnt",
+      "stopped": "Lesen eines Fensters gestoppt"
+    },
+    "desktopOpenApp": {
+      "running": "App wird geöffnet",
+      "done": "App geöffnet",
+      "failed": "Öffnen der App fehlgeschlagen",
+      "declined": "Öffnen der App abgelehnt",
+      "stopped": "Öffnen einer App gestoppt"
+    },
+    "desktopClick": {
+      "running": "In einer App wird geklickt",
+      "done": "In einer App geklickt",
+      "failed": "Klicken in der App fehlgeschlagen",
+      "declined": "Klicken in der App abgelehnt",
+      "stopped": "Klicken in einer App gestoppt"
+    },
+    "desktopType": {
+      "running": "In einer App wird getippt",
+      "done": "In einer App getippt",
+      "failed": "Tippen in der App fehlgeschlagen",
+      "declined": "Tippen in der App abgelehnt",
+      "stopped": "Tippen in einer App gestoppt"
+    },
+    "desktopKeys": {
+      "running": "Tasten in einer App werden gedrückt",
+      "done": "Tasten in einer App gedrückt",
+      "failed": "Drücken von Tasten in der App fehlgeschlagen",
+      "declined": "Drücken von Tasten in der App abgelehnt",
+      "stopped": "Drücken von Tasten in einer App gestoppt"
+    },
+    "desktopScroll": {
+      "running": "In einer App wird gescrollt",
+      "done": "In einer App gescrollt",
+      "failed": "Scrollen in der App fehlgeschlagen",
+      "declined": "Scrollen in der App abgelehnt",
+      "stopped": "Scrollen in einer App gestoppt"
+    },
+    "desktopSetValue": {
+      "running": "Wert in einer App wird gesetzt",
+      "done": "Wert in einer App gesetzt",
+      "failed": "Setzen eines Werts in der App fehlgeschlagen",
+      "declined": "Setzen eines Werts in der App abgelehnt",
+      "stopped": "Setzen eines Werts in einer App gestoppt"
+    },
+    "desktopSteps": {
+      "running": "Schritte in einer App werden ausgeführt",
+      "done": "Schritte in einer App ausgeführt",
+      "failed": "Ausführen von Schritten in der App fehlgeschlagen",
+      "declined": "Ausführen von Schritten in der App abgelehnt",
+      "stopped": "Ausführen von Schritten in einer App gestoppt"
+    },
+    "desktopScript": {
+      "running": "Skript in einer App wird ausgeführt",
+      "done": "Skript in einer App ausgeführt",
+      "failed": "Ausführen eines Skripts in der App fehlgeschlagen",
+      "declined": "Ausführen eines Skripts in der App abgelehnt",
+      "stopped": "Ausführen eines Skripts in einer App gestoppt"
+    },
+    "browserClick": {
+      "running": "Auf einer Seite wird geklickt",
+      "done": "Auf einer Seite geklickt",
+      "failed": "Klicken auf der Seite fehlgeschlagen",
+      "declined": "Klicken auf der Seite abgelehnt",
+      "stopped": "Klicken auf einer Seite gestoppt"
+    },
+    "browserType": {
+      "running": "Auf einer Seite wird getippt",
+      "done": "Auf einer Seite getippt",
+      "failed": "Tippen auf der Seite fehlgeschlagen",
+      "declined": "Tippen auf der Seite abgelehnt",
+      "stopped": "Tippen auf einer Seite gestoppt"
+    },
+    "browserSelect": {
+      "running": "Option auf einer Seite wird gewählt",
+      "done": "Option auf einer Seite gewählt",
+      "failed": "Wählen einer Option auf der Seite fehlgeschlagen",
+      "declined": "Wählen einer Option auf der Seite abgelehnt",
+      "stopped": "Wählen einer Option auf einer Seite gestoppt"
+    }
+  },
+  "group": {
+    "read_one": "{{count}} Datei gelesen",
+    "read_other": "{{count}} Dateien gelesen",
+    "changed_one": "{{count}} Datei geändert",
+    "changed_other": "{{count}} Dateien geändert",
+    "ran_one": "{{count}} Befehl ausgeführt",
+    "ran_other": "{{count}} Befehle ausgeführt",
+    "searched_one": "{{count}}-mal gesucht",
+    "searched_other": "{{count}}-mal gesucht",
+    "listed": "Dateien aufgelistet",
+    "web_one": "{{count}}-mal im Web gesucht",
+    "web_other": "{{count}}-mal im Web gesucht",
+    "opened_one": "{{count}} Seite geöffnet",
+    "opened_other": "{{count}} Seiten geöffnet",
+    "tools_one": "{{count}} Werkzeug verwendet",
+    "tools_other": "{{count}} Werkzeuge verwendet",
+    "integration": "Integration {{server}} verwendet",
+    "integrations": "Integrationen {{servers}} verwendet",
+    "apps": "{{apps}} verwendet",
+    "other_one": "{{count}} weitere Aktion durchgeführt",
+    "other_other": "{{count}} weitere Aktionen durchgeführt",
+    "thought": "Nachgedacht",
+    "thoughts": "Nachgedacht (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Freigabeanfrage erledigt",
+    "outcome": {
+      "approved": "Freigegeben",
+      "approvedProject": "Für dieses Projekt freigegeben",
+      "approvedAlways": "Immer erlaubt",
+      "declined": "Abgelehnt",
+      "declinedAlways": "Immer abgelehnt",
+      "dismissed": "Abgebrochen"
+    }
+  },
+  "body": {
+    "noOutput": "Keine Ausgabe.",
+    "outputCut": "Ausgabe wurde gekürzt",
+    "lines": "Zeilen {{start}} bis {{end}}",
+    "fileContents": "Dateiinhalt",
+    "matches_one": "{{count}} Treffer",
+    "matches_other": "{{count}} Treffer"
+  },
+  "compaction": {
+    "running": "Früherer Kontext wird zusammengefasst",
+    "done": "Früheren Kontext zusammengefasst",
+    "failed": "Früherer Kontext konnte nicht zusammengefasst werden"
+  },
+  "summary": {
+    "exitCode": "Exit-Code {{code}}",
+    "timedOut": "Zeit überschritten",
+    "stopped": "gestoppt",
+    "declined": "abgelehnt",
+    "line": "Zeile {{line}}",
+    "folder": "Ordner"
+  },
+  "subject": {
+    "more": "{{path}} +{{count}} weitere"
+  }
+}

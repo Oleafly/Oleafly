@@ -113,7 +113,7 @@ function EditorColorPreview({
         ref={hostRef}
         data-testid="settings-editor-colors-preview"
         data-editor-theme={theme}
-        className="overflow-hidden rounded-md border"
+        className="overflow-hidden rounded-md border bg-card"
       />
     </div>
   );

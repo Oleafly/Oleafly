@@ -121,14 +121,16 @@ describe("default keys for the Notes shortcuts", () => {
     for (const id of SPLIT_BY_PLATFORM) expect(matchesShortcut(usPress(bindings[id]), bindings[id]), id).toBe(true);
   });
 
-  it.each(["MacIntel", "Win32", "Linux x86_64"])("gives every Notes shortcut a default that clashes with nothing on %s", async (platform) => {
+  it.each(["MacIntel", "Win32", "Linux x86_64"])("gives every Notes shortcut a default that clashes with nothing that can act beside it on %s", async (platform) => {
     setPlatform(platform);
-    const { SHORTCUT_DEFINITIONS, reservedShortcutAction, sameShortcutBinding } = await freshShortcuts();
+    const { SHORTCUT_DEFINITIONS, reservedShortcutAction, sameShortcutBinding, shortcutScopesOverlap } = await freshShortcuts();
     const apple = platform === "MacIntel";
     const notes = SHORTCUT_DEFINITIONS.filter(({ scope }) => scope === "notes");
     expect(notes.length).toBeGreaterThan(0);
-    for (const { id, defaultBinding: binding } of notes) {
-      const clashes = SHORTCUT_DEFINITIONS.filter((other) => other.id !== id && sameShortcutBinding(other.defaultBinding, binding));
+    for (const { id, scope, defaultBinding: binding } of notes) {
+      const clashes = SHORTCUT_DEFINITIONS.filter(
+        (other) => other.id !== id && shortcutScopesOverlap(other.scope, scope) && sameShortcutBinding(other.defaultBinding, binding),
+      );
       expect(clashes.map((other) => other.id), id).toEqual([]);
       expect(reservedShortcutAction(binding), id).toBeNull();
       if (apple) continue;

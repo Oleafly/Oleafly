@@ -50,7 +50,8 @@
     "status": "状態",
     "description": "説明",
     "optional": "任意",
-    "required": "必須"
+    "required": "必須",
+    "about": "{{title}} について"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -110,5 +111,30 @@
   "remoteImage": {
     "blocked": "{{host}} の画像",
     "load": "画像を読み込む"
+  },
+  "diffStat": {
+    "added": "{{lines}} 行を追加。",
+    "removed": "{{lines}} 行を削除。"
+  },
+  "paneSplit": {
+    "needsWidth": "分割するには、ペインを広げてください",
+    "needsHeight": "分割するには、ペインの高さを広げてください"
+  },
+  "opening": {
+    "notes": "Oleafly Notes を初期化しています…",
+    "settings": "「設定」を初期化しています…",
+    "diagramComposer": "ダイアグラムコンポーザーを初期化しています…",
+    "wordCount": "「文字数と単語数」を初期化しています…",
+    "versioning": "「バージョン管理」を初期化しています…",
+    "hotkeys": "「キーボードショートカット」を初期化しています…",
+    "renameSymbol": "「シンボルの名前を変更」を初期化しています…",
+    "renameFile": "「ファイル名を変更」を初期化しています…",
+    "addCitation": "「引用を追加」を初期化しています…",
+    "zotero": "Zotero を初期化しています…",
+    "tableImport": "表のインポートを初期化しています…",
+    "chapterImport": "章のインポートを初期化しています…",
+    "styleRule": "スタイルルールのエディタを初期化しています…",
+    "figure": "「図を挿入」を初期化しています…",
+    "saveSnippet": "「スニペットとして保存」を初期化しています…"
   }
 }

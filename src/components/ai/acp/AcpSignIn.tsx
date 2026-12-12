@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KeyRound, SquareTerminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,9 @@ import {
   type AcpAgentStatus, type AcpAuthMethod, type AcpSession,
 } from "@/lib/acp";
 import { describeError } from "@/lib/app-error";
+import { cn } from "@/lib/utils";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
+import { useTerminalsStore, type TerminalTab } from "@/store/terminals";
 
 function isTerminalMethod(method: AcpAuthMethod): boolean {
   return method.kind === "terminal" || !!method.terminalCommand;
@@ -19,19 +21,36 @@ export async function signInInTerminal(
   agentId: string,
   sessionId: string | null,
   methodId: string,
-  confirmText?: string,
-): Promise<void> {
+  confirmText: string,
+): Promise<{ terminalId: string | null }> {
   const [launch, { openTerminalWith }] = await Promise.all([
     acpSignInCommand(projectId, agentId, sessionId, methodId),
     import("@/lib/terminal-launch"),
   ]);
-  await openTerminalWith({
+  return openTerminalWith({
     title: launch.title,
     command: launch.program,
     args: launch.args,
     env: launch.env,
-    ...(confirmText ? { confirmText } : {}),
+    confirmText,
   });
+}
+
+export function watchSignIn(terminalId: string, onFinished: () => void): () => void {
+  let worked = false;
+  const check = (tabs: readonly TerminalTab[]) => {
+    const tab = tabs.find((entry) => entry.id === terminalId);
+    if (tab?.busy) {
+      worked = true;
+      return;
+    }
+    if (tab && !worked) return;
+    unsubscribe();
+    if (tab) onFinished();
+  };
+  const unsubscribe = useTerminalsStore.subscribe((state) => check(state.tabs));
+  check(useTerminalsStore.getState().tabs);
+  return unsubscribe;
 }
 
 export function AcpSignIn({
@@ -40,26 +59,54 @@ export function AcpSignIn({
   agent,
   busy,
   perform,
+  bare = false,
 }: Readonly<{
   projectId: string;
   session: AcpSession;
   agent: AcpAgentStatus | undefined;
   busy: boolean;
   perform(action: () => Promise<void>): void;
+  bare?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const keyInput = useRef<HTMLInputElement>(null);
   const [terminalOpened, setTerminalOpened] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const apiMethod = session.authMethods.find((method) => method.apiKeyProvider);
+  const watching = useRef<(() => void) | null>(null);
+  const apiMethod = session.authMethods.find(
+    (method): method is AcpAuthMethod & { apiKeyProvider: string } => !!method.apiKeyProvider,
+  );
+  const keyLabel = apiMethod && t(($) => $.ai.acp.signIn.apiKeyLabel, { provider: apiMethod.apiKeyProvider });
   const remote = !!session.remote;
   const agentName = agent?.definition.name ?? session.agentId;
+  const reconnect = () => perform(async () => {
+    await acpDisconnect(projectId, session.id);
+    useAcpSessionsStore.getState().setSnapshot(await acpReconnect(projectId, session.id));
+  });
+  const reconnectRef = useRef(reconnect);
+  reconnectRef.current = reconnect;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const stopWatching = () => {
+    watching.current?.();
+    watching.current = null;
+  };
+
+  useEffect(() => () => watching.current?.(), []);
 
   const openTerminal = (method: AcpAuthMethod) => {
     setNotice(null);
     const confirmText = t(($) => $.ai.acp.signIn.confirmTerminal, { agent: agentName });
     void signInInTerminal(projectId, session.agentId, session.id, method.id, confirmText)
-      .then(() => setTerminalOpened(true))
+      .then(({ terminalId }) => {
+        setTerminalOpened(true);
+        stopWatching();
+        if (!terminalId) return;
+        watching.current = watchSignIn(terminalId, () => {
+          watching.current = null;
+          if (!busyRef.current) reconnectRef.current();
+        });
+      })
       .catch(async (error: unknown) => {
         const { TerminalLaunchError } = await import("@/lib/terminal-launch");
         if (error instanceof TerminalLaunchError) {
@@ -72,10 +119,9 @@ export function AcpSignIn({
   };
 
   const sendKey = (method: AcpAuthMethod) => {
-    const input = keyInput.current;
-    const key = input?.value.trim() ?? "";
+    const key = keyInput.current?.value.trim();
     if (!key) {
-      input?.focus();
+      keyInput.current?.focus();
       return;
     }
     perform(async () => {
@@ -88,7 +134,7 @@ export function AcpSignIn({
   };
 
   return (
-    <div data-testid="acp-sign-in" className="space-y-2 border-t border-border p-3 text-xs">
+    <div data-testid="acp-sign-in" className={cn("space-y-2 text-xs", !bare && "border-t border-border p-3")}>
       <p>{agent?.signInHint ?? t(($) => $.ai.acp.signInFallback)}</p>
       {remote && (
         <p data-testid="acp-sign-in-remote" className="text-muted-foreground">
@@ -107,7 +153,7 @@ export function AcpSignIn({
           }}
         >
           <label className="sr-only" htmlFor={`acp-api-key-${session.id}`}>
-            {t(($) => $.ai.acp.signIn.apiKeyLabel, { provider: apiMethod.apiKeyProvider ?? apiMethod.name })}
+            {keyLabel}
           </label>
           <Input
             id={`acp-api-key-${session.id}`}
@@ -116,7 +162,7 @@ export function AcpSignIn({
             autoComplete="off"
             spellCheck={false}
             placeholder={t(($) => $.ai.acp.signIn.apiKeyPlaceholder)}
-            aria-label={t(($) => $.ai.acp.signIn.apiKeyLabel, { provider: apiMethod.apiKeyProvider ?? apiMethod.name })}
+            aria-label={keyLabel}
             className="h-7 min-w-0 flex-1 text-xs"
             disabled={busy}
           />
@@ -154,10 +200,10 @@ export function AcpSignIn({
           size="sm"
           type="button"
           disabled={busy}
-          onClick={() => perform(async () => {
-            await acpDisconnect(projectId, session.id);
-            useAcpSessionsStore.getState().setSnapshot(await acpReconnect(projectId, session.id));
-          })}
+          onClick={() => {
+            stopWatching();
+            reconnect();
+          }}
         >
           {t(($) => $.ai.acp.reconnectAfterSignIn)}
         </Button>

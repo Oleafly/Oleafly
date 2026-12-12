@@ -274,7 +274,10 @@
     "noteAsMarkdown": "이 노트를 Markdown으로 편집하고 있습니다.",
     "openInNotes": "노트에서 열기",
     "moveIntoProject": "프로젝트로 이동",
-    "copyToMyNotes": "내 노트로 복사"
+    "copyToMyNotes": "내 노트로 복사",
+    "splitRight": "오른쪽으로 분할",
+    "splitDown": "아래로 분할",
+    "resizeGroups": "편집기 그룹 크기 조절"
   },
   "projectInfo": {
     "trigger": "프로젝트 정보",
@@ -458,7 +461,9 @@
     "fontPackSealed": "{{family}} 글꼴은 무료 글꼴 팩 '{{pack}}'에 들어 있지만, 이 프로젝트는 프로젝트 글꼴만 사용하므로 글꼴 팩이 적용되지 않습니다. 글꼴 파일을 프로젝트의 글꼴 폴더에 추가하세요.",
     "fontPackAction": "내려받고 컴파일",
     "fontPackDownloading": "내려받는 중…",
-    "fontPackFailed": "글꼴 팩을 내려받지 못했습니다. 연결을 확인하고 다시 시도하세요."
+    "fontPackFailed": "글꼴 팩을 내려받지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+    "compiledIn": "{{seconds}}초 만에 컴파일했습니다. 경고나 오류가 없습니다.",
+    "compiledClean": "컴파일했습니다. 경고나 오류가 없습니다."
   },
   "diff": {
     "reloadFailed": "diff를 다시 불러오지 못했습니다. 이 탭을 닫고 다시 여세요.",
@@ -468,13 +473,18 @@
     "workingHeading": "작업 트리 ↔ 인덱스",
     "previousChange": "이전 변경",
     "nextChange": "다음 변경",
+    "previous": "이전",
     "splitView": "나란히 보기",
     "unifiedView": "한 열로 보기",
     "loading": "diff를 불러오는 중…",
     "previewTooLarge": "파일이 너무 커서 diff를 미리 볼 수 없습니다.",
     "diskHeading": "디스크 ↔ 내 편집",
     "sharedReadOnly": "공유 프로젝트에서는 이 diff가 읽기 전용입니다. 파일은 편집기에서 수정하세요.",
-    "viewerReadOnly": "이 공유 프로젝트를 볼 수는 있지만 편집할 수는 없습니다."
+    "viewerReadOnly": "이 공유 프로젝트를 볼 수는 있지만 편집할 수는 없습니다.",
+    "unchangedLines": "변경되지 않은 줄 {{lines}}개",
+    "showUnchanged": "변경되지 않은 줄 표시",
+    "hideUnchanged": "변경되지 않은 줄 숨기기",
+    "layout": "diff 레이아웃"
   },
   "hotkeys": {
     "title": "키보드 단축키",
@@ -495,7 +505,8 @@
       "view": "보기",
       "terminal": "터미널",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "어시스턴트"
     }
   },
   "citations": {
@@ -517,6 +528,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "바꿀 내용을 설명하세요…  (줄을 바꾸려면 Shift+Enter)",
+    "promptPlaceholderShort": "바꿀 내용을 설명하세요…",
     "close": "닫기",
     "thinking": "생각하는 중…",
     "stop": "중지",
@@ -525,6 +537,9 @@
     "reject": "취소",
     "retry": "다시 시도",
     "openInAgent": "프로젝트 도구를 모두 쓸 수 있는 AI 어시스턴트에서 이어가기",
+    "openInChat": "채팅에서 열기",
+    "resultLabel": "제안된 편집",
+    "noChange": "변경 사항이 없습니다. AI가 같은 텍스트를 돌려주었습니다.",
     "generateFailed": "편집안을 만들지 못했습니다. {{message}}",
     "dismiss": "닫기",
     "withdrawn": "다른 사람이 이 텍스트를 편집해서 이 제안을 적용할 수 없습니다.",
@@ -1271,6 +1286,10 @@
         "loadFailed": "이 이미지를 불러오지 못했습니다.",
         "edit": "그림 편집"
       },
+      "picture": {
+        "drawing": "그림을 그리는 중",
+        "failed": "이 그림을 그리지 못했습니다. {{error}}"
+      },
       "preamble": {
         "show": "문서 프리앰블 표시",
         "hide": "문서 프리앰블 숨기기"
@@ -1439,7 +1458,6 @@
     "compileFailed": "Typst가 문서를 컴파일하지 못했습니다. 그림, 표, 수식을 나열하려면 이 오류를 고치세요.",
     "noProject": "먼저 Typst 프로젝트를 여세요.",
     "tabs": {
-      "overview": "개요",
       "headings": "제목",
       "figures": "그림",
       "tables": "표",
@@ -1456,15 +1474,6 @@
       "abstract": "초록",
       "date": "날짜",
       "missing": "설정 안 됨"
-    },
-    "empty": {
-      "headings": "컴파일된 문서에 제목이 없습니다.",
-      "figures": "컴파일된 문서에 그림이 없습니다.",
-      "tables": "컴파일된 문서에 표가 없습니다.",
-      "equations": "컴파일된 문서에 별행 수식이 없습니다.",
-      "labels": "문서에 레이블이 없습니다.",
-      "citations": "컴파일된 문서에 인용이 없습니다.",
-      "todos": "TODO나 FIXME 메모가 없습니다."
     },
     "labelKinds": {
       "heading": "제목",
@@ -1491,14 +1500,7 @@
     "numbersCurrent": "번호와 쪽은 마지막 컴파일 기준입니다.",
     "numbersStale": "마지막 컴파일 후 소스가 바뀌었습니다. 번호와 쪽을 보려면 다시 컴파일하세요.",
     "numbersMissing": "번호와 쪽을 보려면 문서를 컴파일하세요.",
-    "sourceOrder": "소스 순서대로 나열합니다.",
-    "empty": {
-      "headings": "문서에 제목이 없습니다.",
-      "figures": "문서에 그림이 없습니다.",
-      "tables": "문서에 표가 없습니다.",
-      "equations": "문서에 별행 수식이 없습니다.",
-      "citations": "문서에 인용이 없습니다."
-    }
+    "sourceOrder": "소스 순서대로 나열합니다."
   },
   "typstSettings": {
     "title": "문서 설정",
@@ -1684,7 +1686,6 @@
     "installAria": "tlmgr로 {{name}} 설치",
     "insert": "프리앰블에 추가",
     "insertAria": "{{name}}을(를) {{file}}의 프리앰블에 추가",
-    "copy": "줄 복사",
     "copyAria": "{{name}}을(를) 불러오는 줄 복사",
     "ctan": "CTAN",
     "ctanAria": "CTAN에서 {{name}} 열기",

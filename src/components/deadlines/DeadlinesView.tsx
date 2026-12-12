@@ -787,7 +787,7 @@ export function DeadlinesView() {
                     }
                   >
                     <SelectTrigger
-                      className="h-9 w-64 bg-background text-sm"
+                      className="h-9 w-64 bg-background text-sm dark:bg-field"
                       aria-label={t(($) => $.library.deadlines.areaLabel)}
                     >
                       <SelectValue />
@@ -817,7 +817,7 @@ export function DeadlinesView() {
                     }
                   >
                     <SelectTrigger
-                      className="h-9 w-44 bg-background text-sm"
+                      className="h-9 w-44 bg-background text-sm dark:bg-field"
                       aria-label={t(($) => $.library.deadlines.sortLabel)}
                     >
                       <SelectValue />

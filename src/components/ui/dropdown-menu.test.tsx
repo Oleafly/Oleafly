@@ -133,6 +133,32 @@ describe("DropdownMenu", () => {
     expect(onExport).toHaveBeenCalledTimes(1);
   });
 
+  it("opens the menu and its submenus above floating panels unless the caller sets a layer", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Menu onExport={vi.fn()} />);
+    openMenu();
+
+    expect(screen.getByRole("menu")).toHaveClass("z-[130]");
+    expect(screen.getByRole("menu")).not.toHaveClass("z-50");
+    screen.getByRole("menuitem", { name: "Export" }).focus();
+    await user.keyboard("{ArrowRight}");
+    const pdf = await screen.findByRole("menuitem", { name: "PDF" });
+    expect(pdf.closest("[role=menu]")).toHaveClass("z-[130]");
+    unmount();
+
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>{"View"}</DropdownMenuTrigger>
+        <DropdownMenuContent className="z-[60]">
+          <DropdownMenuItem>{"Print"}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    openMenu();
+    expect(screen.getByRole("menu")).toHaveClass("z-[60]");
+    expect(screen.getByRole("menu")).not.toHaveClass("z-[130]");
+  });
+
   it("leaves the rest of a modal shell readable and closes only itself on Escape", async () => {
     const onClose = vi.fn();
     render(

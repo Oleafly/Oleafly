@@ -8,6 +8,8 @@ import type { DocumentEngineDescriptor } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 
+vi.mock("@/components/editor/DocumentInsightsPanel", () => ({ DocumentInsightsPanel: () => <div data-testid="insights-panel" /> }));
+vi.mock("@/components/editor/DocumentSettingsPanel", () => ({ DocumentSettingsPanel: () => <div data-testid="settings-panel" /> }));
 vi.mock("@oleafly/preview", () => ({
   registerPdfView: vi.fn(),
   clearPdfView: vi.fn(),
@@ -43,11 +45,12 @@ afterEach(() => {
 });
 
 describe("Document insights toolbar buttons", () => {
-  it("open the insights panel from the LaTeX toolbar", () => {
+  it("open the insights panel from the LaTeX toolbar", async () => {
     useFilesStore.setState({ engine: { ...LATEX_ENGINE, id: "latexmk" }, engineLoaded: true, projectKind: "document" });
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />);
     fireEvent.click(insightsButton() as HTMLElement);
     expect(useTypstDocumentPanelStore.getState().panel).toBe("insights");
+    expect(await screen.findByTestId("insights-panel")).toBeInTheDocument();
   });
 
   it("sit after Packages and before the project info on the LaTeX toolbar", () => {
@@ -69,10 +72,11 @@ describe("Document insights toolbar buttons", () => {
     markdown.unmount();
   });
 
-  it("open the insights panel from the Markdown toolbar", () => {
+  it("open the insights panel from the Markdown toolbar", async () => {
     useFilesStore.setState({ engine: MARKDOWN_ENGINE, engineLoaded: true, projectKind: "document" });
     render(<MarkdownToolbar wysiwyg onToggleWysiwyg={vi.fn()} />);
     fireEvent.click(insightsButton() as HTMLElement);
     expect(useTypstDocumentPanelStore.getState().panel).toBe("insights");
+    expect(await screen.findByTestId("insights-panel")).toBeInTheDocument();
   });
 });

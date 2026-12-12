@@ -111,6 +111,7 @@ fn copied_credentials_are_redacted() {
 #[test]
 fn continuation_prompts_say_the_turn_was_interrupted_and_name_the_handoff() {
     let resume = ResumeContext {
+        feedback: String::new(),
         reason: ResumeReason::Handoff,
         handoff: "Read three papers.".into(),
         plan: String::new(),
@@ -209,7 +210,64 @@ fn updates_map_like_the_app() {
         (call_id.as_deref(), phase, status.as_deref()),
         (Some("tool-9"), ToolPhase::Request, Some("running"))
     );
-    assert!(!detail.contains("rawInput"));
+    let payload: serde_json::Value = serde_json::from_str(&detail).unwrap();
+    assert_eq!(payload["kind"], "read");
+    assert_eq!(payload["rawInput"], json!({"path": "x"}));
+    assert!(detail.starts_with(r#"{"kind":"read","status":"pending","rawInput""#));
+}
+
+#[test]
+fn a_tool_detail_keeps_the_command_and_paths_and_bounds_the_rest() {
+    let mut outcome = TaskRuntimeOutcome {
+        summary: String::new(),
+        artifacts: Vec::new(),
+        native_session_id: None,
+        input_tokens: None,
+        output_tokens: None,
+    };
+    let file = "x".repeat(200_000);
+    let call = map_update(
+        "tool_call_update",
+        &json!({
+            "toolCallId": "tool-3",
+            "kind": "edit",
+            "status": "completed",
+            "rawInput": {"filePath": "/w/main.tex", "content": file, "nested": {"deep": {"x": 1}, "line": 4}},
+            "locations": [{"path": "/w/main.tex", "line": 3}],
+            "rawOutput": {"exitCode": 0, "metadata": {"large": file}},
+            "content": [
+                {"type": "diff", "path": "/w/main.tex", "oldText": "a", "newText": file},
+                {"type": "content", "content": {"type": "text", "text": file}},
+                {"type": "terminal", "terminalId": "t1"}
+            ],
+        }),
+        &mut outcome,
+    );
+    let Some(TaskRuntimeEvent::Tool { detail, .. }) = call else {
+        panic!("a tool update must map to a tool event");
+    };
+    assert!(detail.len() < 48 * 1024, "{}", detail.len());
+    let payload: serde_json::Value = serde_json::from_str(&detail).unwrap();
+    assert_eq!(payload["rawInput"]["filePath"], "/w/main.tex");
+    assert_eq!(
+        payload["rawInput"]["content"].as_str().unwrap().len(),
+        1_000
+    );
+    assert_eq!(payload["rawInput"]["nested"], json!({"line": 4}));
+    assert_eq!(payload["locations"], json!([{"path": "/w/main.tex"}]));
+    assert_eq!(payload["rawOutput"], json!({"exitCode": 0}));
+    assert_eq!(
+        payload["content"][0],
+        json!({"type": "diff", "path": "/w/main.tex", "truncated": true})
+    );
+    assert_eq!(
+        payload["content"][1]["content"]["text"]
+            .as_str()
+            .unwrap()
+            .len(),
+        12 * 1024
+    );
+    assert_eq!(payload["content"][2], json!({"type": "terminal"}));
 }
 
 struct Setup {
@@ -464,6 +522,7 @@ async fn an_interrupted_turn_resumes_with_a_continuation_prompt() {
     let launcher = fixture_launcher(&setup, vec![("FIXTURE_CAPS", "resume".into())]);
     let (_state, adapter) = adapter(&setup, launcher);
     let resume = ResumeContext {
+        feedback: String::new(),
         reason: ResumeReason::Handoff,
         handoff: "Halfway through the reading list.".into(),
         plan: String::new(),

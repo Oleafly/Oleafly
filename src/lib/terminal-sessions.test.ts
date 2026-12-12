@@ -3,43 +3,54 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
+import { type TerminalTab, useTerminalsStore } from "@/store/terminals";
 import { registerTerminalSession, terminalJobs, terminalSessionFor } from "./terminal-sessions";
+
+const tab = (id: string) => ({ id, index: 1, title: id }) as TerminalTab;
 
 describe("terminal sessions", () => {
   beforeEach(() => {
     invoke.mockReset();
+    useTerminalsStore.setState({ tabs: [] });
   });
 
-  it("asks Rust about the tabs' sessions and maps the answer back to tabs", async () => {
-    const stop1 = registerTerminalSession("terminal-1", "p", "term-a");
-    const stop2 = registerTerminalSession("terminal-2", "p", "term-b");
-    invoke.mockResolvedValue([{ id: "term-b", process: "node" }]);
+  it("reports every busy shell of a project, naming the tab that shows it", async () => {
+    const stop = registerTerminalSession("terminal-2", "p", "term-b");
+    useTerminalsStore.setState({ tabs: [{ ...tab("terminal-1"), sessionId: "term-a" }, tab("terminal-2")] });
+    invoke.mockResolvedValue([
+      { id: "term-a", process: "make" },
+      { id: "term-b", process: "node" },
+      { id: "term-elsewhere", process: null },
+    ]);
 
-    expect(await terminalJobs("p")).toEqual([{ tabId: "terminal-2", process: "node" }]);
-    expect(invoke).toHaveBeenCalledWith("term_foreground", { projectId: "p", ids: ["term-a", "term-b"] });
-    expect(terminalSessionFor("terminal-1")).toEqual({ projectId: "p", sessionId: "term-a" });
+    expect(await terminalJobs("p")).toEqual([
+      { tabId: "terminal-1", process: "make" },
+      { tabId: "terminal-2", process: "node" },
+      { tabId: null, process: null },
+    ]);
+    expect(invoke).toHaveBeenCalledWith("term_foreground", { projectId: "p", ids: undefined });
+    await terminalJobs(null);
+    expect(invoke).toHaveBeenLastCalledWith("term_foreground", { projectId: null, ids: undefined });
 
-    stop1();
-    expect(terminalSessionFor("terminal-1")).toBeUndefined();
+    stop();
+    expect(terminalSessionFor("terminal-2")).toBeUndefined();
     invoke.mockRejectedValue(new Error("gone"));
     expect(await terminalJobs("p")).toEqual([]);
-    invoke.mockClear();
-    expect(await terminalJobs("p", ["terminal-9"])).toEqual([]);
-    expect(invoke).not.toHaveBeenCalled();
-    stop2();
   });
 
-  it("asks only about the requested tabs of the requested project", async () => {
-    const stops = [
-      registerTerminalSession("terminal-1", "p", "term-a"),
-      registerTerminalSession("terminal-2", "p", "term-b"),
-      registerTerminalSession("terminal-3", "q", "term-c"),
-    ];
-    invoke.mockResolvedValue([{ id: "term-b", process: null }, { id: "term-unknown", process: "vim" }]);
+  it("asks only about the requested tabs, attached or adopted, and not at all for tabs without a shell", async () => {
+    const stop = registerTerminalSession("terminal-2", "p", "term-b");
+    useTerminalsStore.setState({ tabs: [{ ...tab("terminal-1"), sessionId: "term-a" }, tab("terminal-2"), tab("terminal-3")] });
+    invoke.mockResolvedValue([{ id: "term-b", process: null }]);
 
     expect(await terminalJobs("p", ["terminal-2", "terminal-3"])).toEqual([{ tabId: "terminal-2", process: null }]);
     expect(invoke).toHaveBeenCalledWith("term_foreground", { projectId: "p", ids: ["term-b"] });
-    for (const stop of stops) stop();
+    await terminalJobs("p", ["terminal-1"]);
+    expect(invoke).toHaveBeenLastCalledWith("term_foreground", { projectId: "p", ids: ["term-a"] });
+    invoke.mockClear();
+    expect(await terminalJobs("p", ["terminal-3"])).toEqual([]);
+    expect(invoke).not.toHaveBeenCalled();
+    stop();
   });
 
   it("keeps a newer session when an older one forgets the tab", () => {

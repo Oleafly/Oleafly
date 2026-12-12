@@ -102,7 +102,7 @@ export function ThemePresetSetting() {
   return (
     <div data-testid="settings-row-theme-presets" className="rounded-lg border bg-card p-3">
       <div className="text-sm font-medium">{t(($) => $.settings.appearance.app.themePresets.label)}</div>
-      <div className="mb-3 text-xs text-muted-foreground">
+      <div className="mb-3 mt-1 text-xs text-muted-foreground">
         {t(($) => $.settings.appearance.app.themePresets.description)}
       </div>
       <div className="space-y-4">

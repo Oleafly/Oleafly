@@ -13,7 +13,6 @@ vi.mock("@/lib/acp", async (original) => ({
   acpPreferences: vi.fn(),
   acpSetPreferences: vi.fn(),
   acpAgentPreferences: vi.fn(),
-  acpSetAgentPreferences: vi.fn(),
   acpSetAgentPreference: vi.fn(),
   acpProviderChoices: vi.fn(),
   acpHermesSettings: vi.fn(),
@@ -25,7 +24,7 @@ vi.mock("@/lib/acp", async (original) => ({
 
 import {
   acpAgentPreferences, acpHermesSetOption, acpHermesSettings, acpHermesStatus, acpPreferences, acpProviderChoices,
-  acpSetAgentPreference, acpSetAgentPreferences, acpSetHermesSettings, acpSetPreferences, acpTestRemoteHermes,
+  acpSetAgentPreference, acpSetHermesSettings, acpSetPreferences, acpTestRemoteHermes,
   type AcpAgentPreferences, type AcpHermesSettings, type AcpHermesStatus, type AcpPreferences,
 } from "@/lib/acp";
 import { chooseOption } from "@/components/ai/acp/tests/ui-fixtures";
@@ -190,7 +189,7 @@ describe("Remembered agent choices", () => {
     fireEvent.click(screen.getByRole("button", { name: "Forget" }));
     await waitFor(() => expect(acpSetAgentPreference).toHaveBeenLastCalledWith("claude", "mode", null));
     await waitFor(() => expect(screen.getByText("New conversations use the agent's defaults.")).toBeInTheDocument());
-    expect(acpSetAgentPreferences).not.toHaveBeenCalled();
+    expect(acpSetAgentPreference).toHaveBeenCalledTimes(2);
   });
 
   it("reports a failure to read or forget a choice", async () => {

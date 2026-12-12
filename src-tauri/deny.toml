@@ -60,6 +60,7 @@ exceptions = [
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-collab" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-collab-protocol" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-core" },
+  { allow = ["AGPL-3.0-or-later"], crate = "oleafly-dictation" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-doctools" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-downloads" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-forge" },
@@ -77,6 +78,9 @@ exceptions = [
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-server" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-synctex" },
   { allow = ["AGPL-3.0-or-later"], crate = "oleafly-synctex-wasm" },
+  # The Rust bindings for whisper.cpp (MIT) are released under the Unlicense.
+  { allow = ["Unlicense"], crate = "whisper-rs" },
+  { allow = ["Unlicense"], crate = "whisper-rs-sys" },
 ]
 
 [bans]

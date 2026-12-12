@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { Plus, RefreshCw, RotateCcw, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { Switch } from "@/components/ui/switch";
+import { TONES } from "@/components/ui/tones";
 import { Tooltip } from "@/components/ui/tooltip";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { ModelCapabilityChips, ModelTrustBadge } from "@/components/ai/ModelSelector";
+import { useModelFavorites } from "@/components/ai/model-picker/use-model-favorites";
+import { useProviderConfig } from "@/hooks/use-provider-config";
 import type { ModelProbe, StoredModel } from "@/lib/tauri";
 import {
   addCustomModel,
@@ -17,7 +22,9 @@ import {
   diffModelLists,
   enabledModels,
   mergeFetchedModels,
+  modelKey,
   modelListThrottledUntil,
+  modelMatchesQuery,
   probeKey,
   readableFetchedModels,
   resolveModelTrust,
@@ -40,6 +47,7 @@ import { logError } from "@/lib/log";
 import { staleTimes } from "@/lib/query";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export interface ModelManagerProps {
   providerId: string;
@@ -55,6 +63,7 @@ export interface ModelManagerProps {
 
 const NOTICE_MS = 4000;
 const MIN_SPIN_MS = 1000;
+const FILTER_FROM = 8;
 const METADATA_STATUS_KEY = ["ai-model-metadata-status"] as const;
 
 type Notice =
@@ -92,7 +101,7 @@ export function ModelManager({
   discoverable = true,
   baseURL,
 }: Readonly<ModelManagerProps>) {
-  const { t } = useTranslation(["common", "settings"]);
+  const { t } = useTranslation(["common", "settings", "ai"]);
   const [newId, setNewId] = useState("");
   const [addError, setAddError] = useState<AddError>("");
   const [confirmDelete, setConfirmDelete] = useState<StoredModel | null>(null);
@@ -104,6 +113,9 @@ export function ModelManager({
   const [clock, setClock] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<RefreshError>({ kind: "" });
+  const [filter, setFilter] = useState("");
+  const { config } = useProviderConfig();
+  const favorites = useModelFavorites(config?.ai_model_favorites);
   const modelsRef = useRef(models);
   modelsRef.current = models;
   const applyRef = useRef({ onChange, onRefreshed });
@@ -114,6 +126,10 @@ export function ModelManager({
     (s) => !models.some((m) => m.id === s.id)
   );
   const enabledCount = enabledModels(models).length;
+  const isFavorite = (model: StoredModel) => favorites.keys.has(modelKey(providerId, model.id));
+  const favoriteCount = models.filter(isFavorite).length;
+  const filterable = models.length > FILTER_FROM;
+  const listed = filterable ? models.filter((model) => modelMatchesQuery(filter, [model.name, model.id])) : models;
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -344,10 +360,16 @@ export function ModelManager({
             aria-live="polite"
             className="min-w-0 truncate text-[0.6875rem] text-muted-foreground"
           >
-            {t(($) => $.settings.ai.models.enabledCount, {
-              enabled: enabledCount,
-              total: models.length,
-            })}
+            {favoriteCount > 0
+              ? t(($) => $.settings.ai.models.enabledAndFavoriteCount, {
+                  enabled: enabledCount,
+                  total: models.length,
+                  count: favoriteCount,
+                })
+              : t(($) => $.settings.ai.models.enabledCount, {
+                  enabled: enabledCount,
+                  total: models.length,
+                })}
           </p>
           <div className="flex shrink-0 items-center gap-1">
             <Button
@@ -374,9 +396,20 @@ export function ModelManager({
         </div>
       )}
 
+      {filterable && (
+        <SearchField
+          value={filter}
+          onChange={setFilter}
+          label={t(($) => $.settings.ai.models.filterLabel)}
+          placeholder={t(($) => $.settings.ai.models.filterLabel)}
+          clearOnEscape
+        />
+      )}
+
       <div className="space-y-1">
-        {models.map((m) => {
+        {listed.map((m) => {
           const resolved = resolveModelTrust(m, probes?.[probeKey(providerId, m.id)]);
+          const starred = isFavorite(m);
           return (
             <div
               key={m.id}
@@ -385,6 +418,7 @@ export function ModelManager({
             >
               <Switch
                 data-testid={`ai-model-toggle-${m.id}`}
+                aria-label={t(($) => $.settings.ai.models.showInPickers, { model: m.name })}
                 checked={m.enabled}
                 onCheckedChange={(checked) => onChange(setModelEnabled(models, m.id, checked))}
               />
@@ -402,23 +436,41 @@ export function ModelManager({
                   {t(($) => $.settings.ai.models.custom)}
                 </Badge>
               )}
-              <Tooltip label={t(($) => $.settings.ai.models.deleteTooltip)}>
-                <button
-                  type="button"
-                  data-testid={`ai-model-delete-${m.id}`}
-                  aria-label={t(($) => $.settings.ai.models.deleteAriaLabel, { model: m.name })}
-                  onClick={() => setConfirmDelete(m)}
-                  className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <Trash2 className="size-3" />
-                </button>
-              </Tooltip>
+              <TooltipIconButton
+                label={
+                  starred
+                    ? t(($) => $.settings.ai.models.favorites.removeAriaLabel, { model: m.name })
+                    : t(($) => $.settings.ai.models.favorites.addAriaLabel, { model: m.name })
+                }
+                tooltip={starred ? t(($) => $.ai.models.removeFavorite) : t(($) => $.ai.models.addFavorite)}
+                tone="muted"
+                data-testid={`ai-model-favorite-${m.id}`}
+                onClick={() => favorites.set(providerId, m.id, !starred)}
+                className="size-6"
+              >
+                <Star aria-hidden className={cn("size-3", starred && cn(TONES.amber.icon, "fill-current"))} />
+              </TooltipIconButton>
+              <TooltipIconButton
+                label={t(($) => $.settings.ai.models.deleteAriaLabel, { model: m.name })}
+                tooltip={t(($) => $.settings.ai.models.deleteTooltip)}
+                tone="muted"
+                data-testid={`ai-model-delete-${m.id}`}
+                onClick={() => setConfirmDelete(m)}
+                className="size-6 hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Trash2 aria-hidden className="size-3" />
+              </TooltipIconButton>
             </div>
           );
         })}
         {models.length === 0 && (
           <p className="px-1.5 py-1 text-[0.6875rem] text-muted-foreground">
             {t(($) => $.settings.ai.models.empty)}
+          </p>
+        )}
+        {models.length > 0 && listed.length === 0 && (
+          <p data-testid={`ai-models-no-match-${providerId}`} className="px-1.5 py-1 text-[0.6875rem] text-muted-foreground">
+            {t(($) => $.settings.ai.models.noMatch)}
           </p>
         )}
       </div>

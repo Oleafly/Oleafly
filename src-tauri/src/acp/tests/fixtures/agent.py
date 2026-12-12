@@ -46,6 +46,8 @@ authenticated = "--require-login" not in sys.argv
 pending_prompt = None
 pending_kind = None
 ignore_cancel = False
+late_steer = argument("--late-steer")
+own_turn = False
 credential = ""
 pid_file = sys.argv[1] if len(sys.argv) > 1 else ""
 protocol = 1
@@ -63,6 +65,10 @@ if sys.argv[-3:] == ["cli", "features", "list"]:
 if "--record-launch-count" in sys.argv:
     with open(declared_root / "launches.log", "a") as log:
         log.write("start\n")
+
+if "--record-codex-config" in sys.argv:
+    with open(declared_root / "codex-config.log", "a") as log:
+        log.write(json.dumps(os.environ.get("CODEX_CONFIG")) + "\n")
 
 def requests_log():
     # A sandboxed task agent can only write in its home, a folder directly
@@ -143,11 +149,19 @@ def result(request, value):
 def update(session_update, **fields):
     send({"method": "session/update", "params": {"sessionId": native_id, "update": {"sessionUpdate": session_update, **fields}}})
 
+def child(session_update, **fields):
+    send({"method": "session/update", "params": {"sessionId": "child-1", "update": {"sessionUpdate": session_update, **fields}}})
+
+def thread_status(kind):
+    update("session_info_update", _meta={"codex": {"threadStatus": {"type": kind}}})
+
 for line in sys.stdin:
     request = json.loads(line)
     method = request.get("method")
     params = request.get("params", {})
     record_request(request)
+    if method == "session/set_config_option" and "--slow-config" in sys.argv:
+        time.sleep(0.3)
     if method == "initialize" and "--v2" in sys.argv and params.get("protocolVersion") == 2:
         protocol = 2
         result(request, {"protocolVersion": 2, "info": {"name": "fixture", "version": "2.0.0"},
@@ -234,6 +248,30 @@ for line in sys.stdin:
     elif method == "session/set_mode":
         options["mode"] = params.get("modeId")
         result(request, {})
+    elif method == "_session/steering" and late_steer is not None and own_turn:
+        result(request, {"outcome": "injected"})
+        update("agent_message_chunk", content={"type": "text", "text": "Done: " + params["prompt"][0]["text"]})
+        own_turn = False
+        thread_status("idle")
+    elif method == "_session/steering" and late_steer is not None:
+        if pending_prompt is not None:
+            if "--late-active" in sys.argv:
+                thread_status("active")
+            result(pending_prompt, {"stopReason": "end_turn"})
+            pending_prompt = None
+            thread_status("idle")
+        own_turn = late_steer == "startedNewTurn"
+        if own_turn:
+            thread_status("active")
+        result(request, {"outcome": late_steer})
+        if own_turn and "--early-output" in sys.argv:
+            update("tool_call", toolCallId="early-read", title="Read the abstract", kind="read", status="in_progress")
+            update("agent_message_chunk", content={"type": "text", "text": "Already working"})
+            send({"id": "early-permission", "method": "session/request_permission", "params": {"sessionId": native_id, "toolCall": {"toolCallId": "early-write", "title": "Update paper", "locations": [{"path": os.path.join(os.getcwd(), "paper.tex")}]}, "options": [{"optionId": "yes", "name": "Allow once", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}})
+    elif request.get("id") == "early-permission":
+        own_turn = False
+        update("agent_message_chunk", content={"type": "text", "text": "Answered: " + json.dumps(request["result"]["outcome"])})
+        thread_status("idle")
     elif method == "_session/steering":
         if pending_prompt is not None:
             result(request, {"outcome": "injected"})
@@ -304,6 +342,20 @@ for line in sys.stdin:
         if "--leak-model-response" in sys.argv:
             params["value"] = credential
         result(request, {"configOptions": [{"id": "model-selector", "name": "Model", "type": "select", "category": "model", "currentValue": params["value"], "options": [{"value": "fixture-model", "name": "Fixture model"}, {"value": "fixture-second", "name": "Second model"}]}]})
+    elif method == "session/prompt" and protocol == 2 and params["prompt"][0]["text"] == "subagent":
+        result(request, {"messageId": "accepted-1"})
+        pending_prompt = request
+        update("subagent_update", sessionId="child-1", title="web-fetch", state={"state": "running"})
+        child("state_update", state="running")
+        child("agent_message", messageId="c1", content=[{"type": "text", "text": "Child thinking aloud"}])
+        child("tool_call_update", toolCallId="child-fetch", kind="fetch", title="Fetch https://example.org", status="pending")
+        send({"id": "child-permission", "method": "session/request_permission", "params": {"sessionId": "child-1", "title": "Fetch https://example.org", "subject": {"type": "tool_call", "toolCall": {"toolCallId": "child-fetch", "kind": "fetch"}}, "options": [{"optionId": "yes", "name": "Allow once", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}})
+    elif request.get("id") == "child-permission" and pending_prompt:
+        child("tool_call_update", toolCallId="child-fetch", status="completed", content=[{"type": "content", "content": {"type": "text", "text": "Fetched " + str(request["result"]["outcome"].get("optionId"))}}])
+        child("state_update", state="idle", stopReason="end_turn")
+        update("agent_message", messageId="m1", content=[{"type": "text", "text": "The subagent finished."}])
+        update("state_update", state="idle", stopReason="end_turn")
+        pending_prompt = None
     elif method == "session/prompt" and protocol == 2:
         result(request, {"messageId": "accepted-1"})
         text = params["prompt"][0]["text"]
@@ -454,6 +506,9 @@ for line in sys.stdin:
             pending_prompt = request
             path = "/etc/passwd" if prompt == "outside-permission" else os.path.join(params.get("cwd", os.getcwd()), "paper.tex")
             send({"id": "permission-wire", "method": "session/request_permission", "params": {"sessionId": native_id, "toolCall": {"toolCallId": credential if prompt == "leak-permission-tool" else "write-1", "title": "Update paper", "locations": [{"path": path}]}, "options": [{"optionId": credential if prompt == "leak-permission-option" else "yes", "name": "Allow once", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}})
+        elif prompt == "hold":
+            pending_prompt = request
+            thread_status("active")
         elif prompt in ("hang", "hang-ignore-cancel"):
             child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
             write_pid(child.pid)
@@ -526,6 +581,9 @@ for line in sys.stdin:
             update("usage_update", used=900, size=32000)
             update("agent_message_chunk", content={"type": "text", "text": "Fixture answer: " + prompt})
             result(request, {"stopReason": "end_turn", "usage": {"inputTokens": 11, "outputTokens": 7, "cachedReadTokens": 3, "cachedWriteTokens": 2, "totalTokens": 23}})
+    elif method == "session/cancel" and own_turn:
+        own_turn = False
+        thread_status("idle")
     elif method == "session/cancel":
         if pending_prompt and not ignore_cancel:
             result(pending_prompt, {"stopReason": "cancelled"})

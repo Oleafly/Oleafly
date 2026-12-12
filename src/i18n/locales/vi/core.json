@@ -371,10 +371,6 @@
         "label": "Thị giác",
         "title": "Nhận hình ảnh"
       }
-    },
-    "listChange": {
-      "none": "Không thay đổi",
-      "summary": "Thêm {{added}}, gỡ {{removed}}"
     }
   },
   "navigation": {
@@ -562,44 +558,16 @@
     "removed": "Đã gỡ TinyTeX."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Đọc bài báo",
-      "alphaxivSearch": "Tìm bài báo",
-      "compile": "Biên dịch tài liệu",
-      "getLog": "Đọc nhật ký biên dịch",
-      "insertFigure": "Chèn hình",
-      "listFiles": "Liệt kê tệp dự án",
-      "literatureSearch": "Tìm tài liệu",
-      "previewFigure": "Xem trước hình",
-      "projectLibrarySearch": "Tìm trong mã nguồn dự án",
-      "projectMap": "Lập bản đồ dự án",
-      "readFile": "Đọc tệp",
-      "readLinkedFile": "Đọc tệp liên kết",
-      "readPdfText": "Đọc PDF đã biên dịch",
-      "readResearchRootFile": "Đọc tệp liên kết",
-      "runCommand": "Chạy lệnh",
-      "searchProject": "Tìm trong dự án",
-      "sendMessage": "Cập nhật tác vụ được giao",
-      "spawnAgent": "Bắt đầu tác vụ được giao",
-      "verifyCitation": "Kiểm tra trích dẫn",
-      "verifyPdfPages": "Kiểm tra các trang PDF",
-      "waitAgent": "Chờ tác vụ được giao"
-    },
     "skillsBudgetNotice": "Codex không liệt kê được tất cả kỹ năng. Nó giữ 2% ngân sách ngữ cảnh cho mô tả kỹ năng, nên hãy lược bớt thư mục kỹ năng hoặc gọi kỹ năng theo tên.",
     "status": {
       "cancelled": "Đã dừng",
-      "declined": "Đã từ chối",
-      "done": "Xong",
-      "failed": "Thất bại",
-      "failedWithCode": "Thất bại với mã thoát {{code}}",
-      "interrupted": "Bị ngắt",
-      "running": "Đang chạy",
       "timedOut": "Hết thời gian chờ"
     },
     "summary": {
       "citationUnverified": "Không tìm thấy bản ghi khớp",
       "citationVerified": "Đã xác minh bởi dịch vụ trích dẫn",
       "compileFailed": "Biên dịch thất bại",
+      "compileSkipped": "Đã bỏ qua biên dịch",
       "compileSucceeded": "Biên dịch thành công",
       "diagnostics_other": "{{count}} chẩn đoán",
       "papers_other": "{{count}} bài báo",

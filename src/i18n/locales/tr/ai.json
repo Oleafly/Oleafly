@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Asistan çalışma zamanı",
     "builtIn": "Oleafly Ajanı",
     "cli": "CLI Ajanı"
   },
   "shell": {
     "float": "Asistanı serbest bırak",
-    "floatAriaLabel": "Asistanı uygulamanın üzerinde serbest bırak",
     "overlayTitle": "Yapay zeka asistanı",
     "dockAriaLabel": "Sohbeti yeniden kenar çubuğuna yerleştir",
     "floatingNotice": "Asistan uygulamanın üzerinde serbest duruyor.",
@@ -39,42 +37,12 @@
     },
     "selectorAriaLabel": "Onay kipi. {{mode}}",
     "editProjectRules": "Proje kurallarını düzenle",
-    "confirm": {
-      "command": "Komutu onayla",
-      "externalTool": "Dış araç eylemini onayla",
-      "internet": "İnternet erişimini onayla",
-      "edit": "Yapay zeka düzenlemesini onayla",
-      "researchTask": "Araştırma görevini onayla",
-      "note": "Yeni notu onayla"
-    },
-    "headline": {
-      "command": "Asistan bu komutu çalıştırmak istiyor",
-      "externalTool": "Asistan bir dış aracı kullanmak istiyor",
-      "internet": "Asistan internete erişmek istiyor",
-      "edit": "Asistan dosyalarınızı değiştirmek istiyor",
-      "researchTask": "Asistan bir araştırma görevi oluşturmak istiyor",
-      "note": "Asistan bir not oluşturmak istiyor"
-    },
     "mcpNote": "Bu işlem, aşağıdaki argümanları yapılandırılmış MCP sunucusuna gönderir.",
-    "line": "satır {{line}}",
     "sessionAutoApprove": "Yazma işlemleri için oturum boyunca otomatik onay açık (silmeler yine de bir tıklama gerektirir).",
-    "commandLabel": "Komut",
     "workingDirectory": "Çalışma dizini",
     "mcpServer": "MCP sunucusu",
     "toolLabel": "Araç",
-    "arguments": "Argümanlar",
     "figureAlt": "Şekil önizlemesi",
-    "firstChange": "ilk değişiklik · S{{line}}",
-    "reject": "Reddet",
-    "alwaysInProject": "Bu projede her zaman",
-    "alwaysInProjectAriaLabel": "Bu projede her zaman izin ver",
-    "alwaysAllow": "Her zaman izin ver",
-    "approve": "Onayla",
-    "external": {
-      "title": "Dış ajan isteği (MCP)",
-      "moreWaiting_one": "{{count}} istek daha bekliyor",
-      "moreWaiting_other": "{{count}} istek daha bekliyor"
-    },
     "researchTask": {
       "note": "Görev, projenin bir kopyasında kendi başına çalışır. Değişikliklerini sonradan siz incelersiniz.",
       "title": "Başlık",
@@ -125,17 +93,11 @@
     "sentAsText": "Bu model {{name}} dosyasını dosya olarak okuyamadığı için metin olarak gönderildi.",
     "skipped": "{{name}} gönderilmedi.",
     "dropUnreadable": "{{names}} okunamadı.",
-    "notReplayed": "Eski bir sürümün dosyaları yeniden gönderilemez: {{names}}."
+    "notReplayed": "Eski bir sürümün dosyaları yeniden gönderilemez: {{names}}.",
+    "preview": "{{name}} dosyasını önizle"
   },
   "chat": {
-    "pill": {
-      "plan": "PLAN",
-      "step": "ADIM {{current}}/{{total}}",
-      "review": "İNCELEME"
-    },
     "plan": {
-      "detailsAriaLabel": "Plan ayrıntıları",
-      "headingPlan": "Plan",
       "headingChanges": "Değişiklikler",
       "approve": "Planı onayla",
       "revise": "Gözden geçir",
@@ -156,25 +118,12 @@
       "committed": "{{commit}} olarak işlendi"
     },
     "runSummary": {
-      "plan": "Plan",
       "stepsDone": "{{done}}/{{total}} tamam",
       "filesChanged_one": "{{count}} dosya değişti",
       "filesChanged_other": "{{count}} dosya değişti"
     },
     "copyMessage": "İletiyi kopyala",
-    "exploration": {
-      "explored": "İnceledi",
-      "exploredItems": "{{items}} inceledi",
-      "files_one": "bir dosya",
-      "files_other": "{{count}} dosya",
-      "searches_one": "bir arama",
-      "searches_other": "{{count}} arama",
-      "lists_one": "bir liste",
-      "lists_other": "{{count}} liste"
-    },
     "reasoning": {
-      "thinking": "Düşünüyor…",
-      "thoughtFor": "{{seconds}} sn düşündü",
       "label": "Akıl yürütme"
     },
     "subagent": {
@@ -186,11 +135,6 @@
       "errorBody": "Ajan bu görevi tamamlayamadı.",
       "stoppedBody": "Görev, yanıt vermeden önce durduruldu.",
       "openTask": "Görevi aç"
-    },
-    "workedSteps": {
-      "duration": "{{seconds}} sn çalıştı",
-      "steps_one": "{{count}} adımı tamamladı",
-      "steps_other": "{{count}} adımı tamamladı"
     },
     "steered": "Yönlendirildi",
     "toolOutputError": "Hata: {{message}}",
@@ -209,41 +153,111 @@
         "inSettings": "Ayarlar'daki Yapay zeka asistanı bölümünden",
         "modelMenu": "yukarıdaki model menüsünden"
       }
+    },
+    "timeline": {
+      "openDiff": "Farkı aç",
+      "workingFor": "{{duration}} süredir çalışıyor",
+      "working": "Çalışıyor",
+      "workedFor": "{{duration}} boyunca çalıştı",
+      "worked": "Çalıştı",
+      "stoppedAfter": "{{duration}} sonra durdurdunuz",
+      "stoppedResponse": "Bu yanıtı durdurdunuz",
+      "continuedFor": "{{duration}} boyunca devam etti",
+      "continued": "Devam etti",
+      "thinking": "Düşünüyor",
+      "thoughtFor": "{{duration}} boyunca düşündü",
+      "toolFailed": "{{label}}, araç çağrısı başarısız oldu",
+      "stoppedBadge": "Durduruldu",
+      "finished": "{{agent}} işini bitirdi",
+      "stopped": "{{agent}} durduruldu"
+    },
+    "queue": {
+      "label_one": "Sırada {{count}} ileti",
+      "label_other": "Sırada {{count}} ileti",
+      "item": "Sıradaki ileti {{position}}/{{count}}, gönderilmedi",
+      "showAll_one": "Sıradaki {{count}} iletinin tümünü göster",
+      "showAll_other": "Sıradaki {{count}} iletinin tümünü göster",
+      "showFewer": "Daha az göster",
+      "sendNow": "Şimdi gönder",
+      "status": {
+        "queued": "Sonraki tur için sırada",
+        "waiting": "Çalıştırmada güvenli bir nokta bekleniyor",
+        "sending": "Sonraki tur olarak gönderildi",
+        "steered": "Çalışan tura yönlendirildi"
+      },
+      "attachments_one": "{{count}} ek",
+      "attachments_other": "{{count}} ek"
+    },
+    "codeBlock": {
+      "runInTerminal": "Terminalde çalıştır"
     }
   },
   "composer": {
-    "addContext": "Bağlam ekle",
     "mentionMenuAgentsAndFiles": "Ajanlar ve proje dosyaları",
     "mentionMenuFiles": "Proje dosyaları",
     "mentionHeadingAgents": "Bir ajana devret",
     "mentionHeadingFiles": "Proje dosyaları",
     "slashMenuAriaLabel": "Eğik çizgi komutları",
     "placeholderEngineUnavailable": "Belge motoru kullanılamıyor. Yapay zeka düzenlemesi devre dışı",
-    "placeholderDefault": "Belgenizle ilgili yardım için yapay zekaya sorun…",
+    "placeholderDefault": "İstediğinizi sorun. Dosya ve klasörler için @, beceriler için $, komutlar için / yazın",
     "planRevisionPlaceholder": "Planda neyin değişeceğini anlatın",
     "prompts": "İstemler",
-    "promptShortcutsAriaLabel": "İstem kısayolları",
     "persona": "Persona",
     "personaActiveTooltip": "{{name}} etkin ve varsayılan yönergelerinizin yerine geçiyor.",
-    "personaChoose": "Persona seç",
-    "personaActiveAriaLabel": "Persona. {{name}} etkin ve varsayılan yönergelerin yerine geçiyor.",
-    "personaCreate": "Ayarlar'da bir persona oluşturun",
     "personaNone": "Yok",
-    "planModeOn": "Plan kipi açık",
-    "planModeOff": "Plan kipi kapalı",
     "planModeAriaLabel": "Plan kipi",
-    "plan": "Plan",
-    "planModeInfo": "Plan kipi hakkında",
     "planModeHint": "Plan kipi: asistan düzenlemeden önce bir plan önerir. Asistana tüm araçlara doğrudan erişim vermek için Plan'ı kapatın.",
     "stop": "Durdur",
-    "stopTitle": "Üretmeyi durdur",
     "send": "Gönder",
     "checkAgain": "Yeniden denetle",
     "resizeHandle": "İleti kutusunu yeniden boyutlandır",
     "resizeHint": "Yeniden boyutlandırmak için sürükleyin. Sıfırlamak için çift tıklayın.",
     "removeContext": "{{label}} öğesini kaldır",
     "contextFailed": "Eklenen bağlam okunamadı. Mesaj gönderilmedi.",
-    "contextTooLarge": "Eklenen bağlam çok uzun. Bir kısmını kaldırıp yeniden deneyin."
+    "contextTooLarge": "Eklenen bağlam çok uzun. Bir kısmını kaldırıp yeniden deneyin.",
+    "messageAgent": "{{agent}} için ileti yaz",
+    "queue": "İletiyi sıraya al",
+    "steerHint": "Çalışan tura göndermek için {{key}} tuşunu basılı tutup tıklayın",
+    "stopping": "Durduruluyor",
+    "stopAgain": "Yeniden durdur",
+    "moreControls": "Diğer denetimler",
+    "branch": "Dal {{branch}}",
+    "stripLabel": "Proje klasörü ve dal",
+    "placeholderNewThread": "Bir değişikliği anlatın, bir soru sorun veya görsel ekleyin",
+    "noSkills": "Eşleşen beceri yok. Komutlar için / yazın.",
+    "lockedWhileRunning": "Asistan işini bitirince bunu değiştirebilirsiniz.",
+    "approvalPending": "Devam etmek için bu onay isteğini yanıtlayın",
+    "plan": "Plan",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Çalışma alanı",
+      "checkout": "Mevcut çalışma klasörü",
+      "folder": "Proje klasörü",
+      "worktree": "Yeni çalışma ağacı",
+      "copy": "Ayrı kopya",
+      "choice": "Çalışma alanı: {{name}}",
+      "locked": "Bir sohbet, başladığı çalışma alanında kalır.",
+      "fromCurrentFiles": "İşlenmemiş düzenlemeler dahil, mevcut dosyalardan başlar."
+    },
+    "dictation": {
+      "dictate": "Dikte et",
+      "bar": "Dikte",
+      "starting": "Mikrofon bekleniyor…",
+      "transcribing": "Yazıya dökülüyor…",
+      "transcribingPart": "Bölüm {{chunk}}/{{chunks}} yazıya dökülüyor…",
+      "deniedMac": "Mikrofon erişimi kapalı. Sistem Ayarları > Gizlilik ve Güvenlik > Mikrofon bölümünden açın, sonra yeniden deneyin.",
+      "deniedWindows": "Mikrofon erişimi kapalı. Ayarlar > Gizlilik ve güvenlik > Mikrofon bölümünden açın, sonra yeniden deneyin.",
+      "deniedLinux": "Mikrofon erişimi kapalı. Sisteminizin ses veya gizlilik ayarlarından izin verin, sonra yeniden deneyin.",
+      "openPrivacy": "Gizlilik ayarlarını aç",
+      "noMicrophone": "Mikrofon bulunamadı.",
+      "noSpeech": "Konuşma duyulmadı. Dikte ayarlarında doğru mikrofonun seçildiğinden emin olun.",
+      "modelMissing": "Dikte modeli indirilmemiş.",
+      "download": "Modeli indir ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Model indiriliyor ({{progress}})",
+      "downloadFailed": "İndirme başarısız oldu: {{message}}",
+      "failed": "Dikte başarısız oldu: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -277,10 +291,6 @@
     "recordSkill": {
       "label": "Beceri kaydet",
       "description": "Bu sohbetin yaklaşımını düzenlenebilir bir taslak olarak kaydeder"
-    },
-    "files": {
-      "label": "Dosyalar",
-      "description": "Bir sonraki iletinize dosya ekler"
     }
   },
   "models": {
@@ -306,23 +316,43 @@
     "blockedWithReason": "Bu model asistan için engellendi: {{reason}}",
     "blocked": "Bu model asistan için engellendi.",
     "probeFailedWithDetail": "Bu model denetlenemedi. {{detail}}",
-    "probeFailed": "Bu model denetlenemedi."
+    "probeFailed": "Bu model denetlenemedi.",
+    "railLabel": "Sağlayıcılar ve ajanlar",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Modeller yükleniyor",
+    "noProvider": "Henüz bir yapay zeka sağlayıcısı ayarlanmadı.",
+    "setUpProvider": "Bir sağlayıcı ayarla",
+    "agentsFailed": "CLI ajanları yüklenemedi.",
+    "favorites": "Favoriler",
+    "addFavorite": "Favorilere ekle",
+    "removeFavorite": "Favorilerden kaldır",
+    "noFavorites": "Henüz favori yok",
+    "noFavoritesHint": "Burada tutmak için bir modeli yıldızlayın.",
+    "legacy": "Eski modeller",
+    "legacyCount_one": "{{count}} model",
+    "legacyCount_other": "{{count}} model",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Yeni model",
+    "picked": "Artık {{name}} kullanılıyor",
+    "favoriteFailed": "Favori kaydedilemedi. Yeniden deneyin.",
+    "current": "Geçerli model",
+    "unavailable": "Kullanılamıyor",
+    "unavailableNote": "Bu sağlayıcı artık bu modeli sunmuyor.",
+    "railNotReady": "{{name}} için kurulum gerekiyor",
+    "railUnavailable": "{{name}} kullanılamıyor",
+    "useAnyway": "Yine de kullan"
   },
   "history": {
     "title": "Sohbet geçmişi",
-    "closeBackdrop": "Sohbet geçmişini kapat",
     "searchLabel": "Sohbetlerde ara",
     "searchPlaceholder": "Başlıklarda ve iletilerde ara",
     "emptyProject": "Bu proje için henüz kayıtlı sohbet yok.",
     "emptySearch": "Bu aramayla eşleşen sohbet yok.",
-    "untitled": "Yeni sohbet",
-    "staleTitle": "Bu sohbet, projenin daha eski bir sürümünden başlatıldı",
-    "staleBadge": "eski sürüm",
+    "untitled": "Adsız sohbet",
     "messages_one": "{{count}} ileti",
     "messages_other": "{{count}} ileti",
-    "tokens": "~{{amount}} token",
     "deleteAriaLabel": "{{title}} sohbetini sil",
-    "deleteFallbackTitle": "sohbet",
     "deleteTitle": "Sohbeti sil",
     "relative": {
       "justNow": "az önce",
@@ -332,7 +362,14 @@
     },
     "skipped_one": "{{count}} sohbet yüklenemedi. Sohbet diskte duruyor.",
     "skipped_other": "{{count}} sohbet yüklenemedi. Sohbetler diskte duruyor.",
-    "openFailed": "Bu sohbet açılamadı."
+    "openFailed": "Bu sohbet açılamadı.",
+    "groups": {
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "week": "Son 7 gün",
+      "older": "Daha eski"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -399,9 +436,7 @@
       "skills": "Beceriler",
       "system": "Sistem"
     },
-    "managerAriaLabel": "Ajan araçlarını yönet",
     "managerHeading": "Araçlar",
-    "managerTooltip": "Araçlar",
     "noDescription": "Açıklama verilmedi.",
     "notes": {
       "latexOnly": "Yalnızca LaTeX projeleri",
@@ -423,8 +458,6 @@
     }
   },
   "toolCard": {
-    "approved": "Onaylandı",
-    "rejected": "Reddedildi",
     "binaryPreview": "Bu bağlantılı dosya ikili olduğu için burada önizlenemez.",
     "previewTruncated": "Önizleme 256 KiB'de kesildi.",
     "previewFailed": "Bu bağlantılı kaynak önizlenemedi.",
@@ -435,7 +468,8 @@
     "openSource": "Kaynağı aç",
     "openSourceTitled": "Kaynağı aç: {{title}}",
     "openTask": "Görevi aç",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "{{path}} dosyasındaki değişiklik"
   },
   "toolPicture": {
     "figurePreviewAlt": "İşlenmiş şekil önizlemesi",
@@ -446,6 +480,7 @@
     "tikzTab": "TikZ",
     "saving": "Kaydediliyor",
     "saveToProject": "Projeye kaydet",
+    "enlarge": "Büyüt",
     "copyCode": "Kodu kopyala",
     "saved": "{{path}} kaydedildi",
     "saveNeedsProject": "Bu şekli kaydetmek için bir proje açın.",
@@ -487,19 +522,12 @@
   },
   "acp": {
     "newConversation": "Yeni konuşma",
-    "savedConversations": "Kayıtlı konuşmalar",
     "untitledConversation": "Adsız konuşma",
     "agentSetup": "Ajan kurulumu",
     "usageReport": "Kullanım raporu",
     "permission": {
-      "ariaLabel": "Ajan izni",
-      "namedHeadline": "{{agent}} izin istiyor",
-      "headline": "Ajan izin istiyor",
       "expired": "Bu isteğin süresi doldu. Ajandan yeniden denemesini isteyin.",
-      "dismiss": "Kapat",
       "diff": {
-        "showChange": "Değişikliği göster",
-        "hideChange": "Değişikliği gizle",
         "large": "{{path}} dosyasında büyük bir değişiklik var. Tur bittikten sonra inceleyin.",
         "label": "{{path}} dosyası için önerilen değişiklik",
         "loading": "Değişiklik yükleniyor…"
@@ -522,7 +550,6 @@
     "loadEarlier": "Daha eski etkinliği yükle",
     "starting": "{{agent}} başlatılıyor",
     "startingFallback": "ajan",
-    "startingHint": "Ajanın komut satırı aracı başlatılıyor. İlk seferde bu birkaç saniye sürer.",
     "readySubtitle": "{{agent}} bu projede hazır",
     "projectSubtitle": "\"{{project}}\" üzerinde çalışılıyor",
     "signInFallback": "Bu ajanın CLI aracıyla oturum açın, sonra yeniden bağlanın.",
@@ -532,21 +559,15 @@
     "delegatedConversation": "Bu konuşma, devredilmiş bir ajan çalıştırmasına ait.",
     "noResume": "Bu ajan kayıtlı konuşmaları sürdüremez. Hazır olduğunuzda yeni bir konuşma başlatın.",
     "composerAriaLabel": "CLI ajanına ileti yaz",
-    "composerPlaceholderReady": "Ajandan bu proje üzerinde çalışmasını isteyin",
     "composerPlaceholderIdle": "İleti göndermek için bir konuşma başlatın veya yeniden bağlanın",
-    "startConversation": "{{agent}} ile bir konuşma başlat",
-    "startConversationFallback": "bir ajan",
-    "agentModel": "Ajan modeli",
     "modelManaged": "Model ajan tarafından yönetiliyor",
-    "stop": "Durdur",
+    "stopStuck": "{{agent}} henüz durmadı",
+    "stopDisconnect": "Bağlantıyı kes",
     "stopReason": {
       "refusal": "Ajan bu isteğe devam etmeyi reddetti.",
       "maxTokens": "Ajan çıktı sınırına ulaştı ve durdu.",
       "maxTurnRequests": "Ajan bu turdaki istek sınırına ulaştı ve durdu."
     },
-    "stopTitle": "Ajanı durdur",
-    "send": "Gönder",
-    "connecting": "Bağlanıyor",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "bağlanıyor",
@@ -557,11 +578,6 @@
       "cancelled": "durduruldu",
       "disconnected": "bağlantı kesildi",
       "failed": "başarısız"
-    },
-    "roster": {
-      "bridgeMissing": "köprüyü Ajan kurulumu bölümünden kurun",
-      "cliMissing": "CLI bu bilgisayarda bulunamadı",
-      "unavailable": "bu bilgisayarda kullanılamıyor"
     },
     "messageTooLarge": "Bu ileti ve görselleri çok büyük. İletiyi kısaltın veya bir görseli kaldırın.",
     "terminalCommand": "Ajan bir terminal komutu çalıştırıyor.",
@@ -588,7 +604,8 @@
       "cliMissingNextStep": "{{cli}} aracını kurun veya kurulu olduğu yeri seçin.",
       "installUnavailable": "Oleafly bu köprüyü bu bilgisayara kuramaz.",
       "builtIn": "Yerleşik",
-      "showAgent": "Göster"
+      "showAgent": "Göster",
+      "needsSetup": "{{agent}} için kurulum gerekiyor"
     },
     "export": {
       "menuItem": "Konuşmayı dışa aktar…",
@@ -615,20 +632,17 @@
       "permissionProfile": "Onay modu",
       "commits": "İşlemeler"
     },
-    "composerPlaceholderStart": "Konuşma başlatmak için {{agent}} ajanına yazın",
     "composerPlaceholderConnecting": "Şimdi yazabilirsiniz. İleti, ajan hazır olunca gönderilir.",
     "composerPlaceholderRunning": "Sonraki iletinizi yazın. Ajan işini bitirince gönderilir.",
     "attachFile": "Dosya ekle",
     "composer": {
       "tooManyAttachments": "Bir iletiye en fazla 10 dosya ekleyin.",
       "imagesUnsupported": "Bu ajan görsel kabul etmiyor. Görselleri kaldırıp yeniden deneyin.",
-      "attachmentsNotReady": "Eklerin hazırlanmasının bitmesini bekleyin.",
-      "removeSelection": "{{label}} alıntısını kaldır"
+      "attachmentsNotReady": "Eklerin hazırlanmasının bitmesini bekleyin."
     },
     "queue": {
       "queued": "Sırada: ajan işini bitirince gönderilir",
       "remove": "Sıradaki iletiyi kaldır",
-      "sendNow": "Şimdi gönder",
       "sendFailed": "Bu ileti gönderilmedi. Yeniden gönderin veya kaldırın.",
       "queuedConnecting": "Sırada: ajan hazır olunca gönderilir",
       "queuedSignIn": "Sırada: oturum açınca gönderilir",
@@ -636,20 +650,28 @@
       "edit": "Düzenle"
     },
     "slash": {
-      "commands": "Ajan komutları",
-      "skills": "Beceriler"
+      "commands": "Ajan komutları"
     },
     "controls": {
-      "effort": "Çaba",
-      "mode": "Mod",
-      "more": "Diğer ajan seçenekleri",
-      "blockedMode": "Oleafly içinde kapalı",
-      "blockedModeHint": "Oleafly izin denetimlerini her zaman açık tutar, bu yüzden bu mod kullanılamaz."
+      "blockedModeHint": "Oleafly izin denetimlerini her zaman açık tutar, bu yüzden {{mode}} sunulmaz.",
+      "optionValue": "{{option}}: {{value}}",
+      "afterTurn": "Bu turdan sonra uygulanır.",
+      "contextWindow": {
+        "heading": "Bağlam penceresi",
+        "ariaLabel": "Bağlam penceresi: {{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token, uzun bir metnin daha büyük bir bölümünü tek bir konuşmada tutar. Uzun bağlama izin veren bir abonelik veya anahtar gerektirir ve kullanım hakkınızı daha hızlı tüketir."
+      },
+      "autoCompact": {
+        "heading": "Otomatik özetleme",
+        "ariaLabel": "Otomatik özetleme: {{value}}",
+        "automatic": "Otomatik ({{agent}})",
+        "at": "{{tokens}} tokende",
+        "footer": "Sonraki iletinizden itibaren uygulanır. Oleafly, {{agent}} ajanını yeniden başlatır ve bu konuşmayı sürdürür."
+      }
     },
     "usage": {
-      "ariaLabel": "Ajan kullanımını görüntüle",
-      "tooltip": "Bu konuşmanın kullanımı",
-      "contextShare": "Bağlam penceresinin %{{percent}} kadarı kullanıldı",
       "window": {
         "fiveHour": "5 saatlik oturum",
         "weekly": "Haftalık, tüm modeller",
@@ -658,8 +680,7 @@
         "overage": "Ek kullanım",
         "other": "Kullanım sınırı {{id}}"
       },
-      "costIn": "Ajan {{amount}} {{currency}} maliyet bildirdi.",
-      "modelTokens": "{{model}}: {{tokens}} token"
+      "costIn": "Ajan {{amount}} {{currency}} maliyet bildirdi."
     },
     "compaction": {
       "running": "Önceki bağlam özetleniyor",
@@ -675,7 +696,8 @@
       "noProject": "Terminalden oturum açmak için bir proje açın.",
       "signOut": "Oturumu kapat",
       "confirmTerminal": "{{agent}} aşağıdaki komutla oturum açar ve komut bir terminal sekmesinde çalışır. Onaylamadan önce inceleyin.",
-      "remote": "Bu konuşma başka bir makinede çalışıyor. Ajanla orada oturum açın."
+      "remote": "Bu konuşma başka bir makinede çalışıyor. Ajanla orada oturum açın.",
+      "title": "{{agent}} için oturum açın"
     },
     "elicitation": {
       "ariaLabel": "Ajan isteği",
@@ -695,12 +717,7 @@
       "banner": "Hermes, SSH üzerinden {{host}} makinesinde çalışıyor. Yaptığı değişiklikler o makinede kalır."
     },
     "history": {
-      "all": "Tüm konuşmalar",
-      "title": "Konuşmalar",
-      "search": "Konuşmalarda ara",
-      "empty": "Eşleşen konuşma yok.",
       "loadMore": "Daha fazla yükle",
-      "rename": "Yeniden adlandır",
       "renameLabel": "Konuşma adı",
       "delete": "Sil",
       "deleteTitle": "Bu konuşma silinsin mi?",
@@ -721,10 +738,10 @@
       "forkUnsupported": "Bu ajan konuşmaları çatallayamaz.",
       "forkBusy": "Çatallamadan önce ajanın işini bitirmesini bekleyin.",
       "v2": "Protokol önizlemesi",
-      "remote": "Uzak",
       "signOutTitle": "{{agent}} oturumu kapatılsın mı?",
       "signOutDescription": "Bu işlem, {{agent}} oturum açma işleminin kendisini sonlandırır. Aynı oturumu kullanan bir terminalin oturumu da kapatılır ve bu konuşma, yeniden oturum açana kadar durur.",
-      "signOutAccount": "{{account}} ile oturum açıldı"
+      "signOutAccount": "{{account}} ile oturum açıldı",
+      "signOut": "{{agent}} oturumunu kapat"
     },
     "commit": {
       "button": "İşle",
@@ -734,12 +751,16 @@
       "defaultMessage": "{{agent}} tarafından yapılan değişiklikler",
       "submit": "Dosyaları işle",
       "cancel": "İptal"
-    }
+    },
+    "picker": {
+      "afterStart": "Modeller, {{agent}} çalışmaya başlayınca görünür.",
+      "checking": "Modeller denetleniyor…",
+      "refreshFailed": "Model listesi güncellenemedi.",
+      "lastUpdated": "Son güncelleme: {{time}}."
+    },
+    "useBuiltIn": "Oleafly Ajanı'nı kullan"
   },
   "agents": {
-    "pickerAriaLabel": "CLI ajanı",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "kurulu değil",
     "cliDetail": "CLI ajanı · kendi hesabını kullanır",
     "builtInDetail": "{{provider}} · Oleafly ajanı"
   },
@@ -884,11 +905,6 @@
     }
   },
   "turn": {
-    "thinking": "Düşünüyor…",
-    "continuing": "Sürdürüyor…",
-    "reasoning": "Akıl yürütüyor…",
-    "runningTool": "{{name}} çalıştırılıyor…",
-    "processingResult": "Sonuç işleniyor…",
     "summarizing": "Önceki konuşma özetleniyor…"
   },
   "toasts": {
@@ -908,14 +924,14 @@
     "tooManyTools": "{{enabled}} araç açık, ancak bir çalıştırma en fazla {{max}} aracı destekler. Araçlar bölümünden en az {{excess}} tanesini kapatıp yeniden deneyin."
   },
   "header": {
-    "mcpTooltip": "Asistan MCP sunucularını yapılandır",
     "mcpAriaLabel": "Asistan MCP ayarları",
     "settings": "Asistan ayarları",
-    "usageAriaLabel": "Yapay zeka kullanımını görüntüle",
     "usageReport": "Kullanım raporu",
     "newChat": "Yeni sohbet",
     "chatHistory": "Sohbet geçmişi",
-    "staleChatHint": "Bu sohbet, projenin daha eski bir sürümünden başladı. Dosya içerikleri yapay zekanın gördüğünden farklı olabilir."
+    "staleChatHint": "Bu sohbet, projenin daha eski bir sürümünden başladı. Dosya içerikleri yapay zekanın gördüğünden farklı olabilir.",
+    "tools": "Araçlar · {{total}} araçtan {{enabled}} tanesi açık",
+    "crumbLabel": "Proje ve konuşma"
   },
   "usage": {
     "lastRun": "Son çalıştırma",
@@ -923,15 +939,10 @@
     "input": "Girdi",
     "output": "Çıktı",
     "thisChat": "Bu sohbet",
+    "models": "Modeller",
     "runs": "Çalıştırmalar",
     "tokens": "Token",
     "cacheNote": "Önbellek kullanımı ve maliyet tahminleri kullanım raporunda.",
-    "summaryRunWithTokens_one": "Son çalıştırma: {{count}} adım, bildirilen {{tokens}} token",
-    "summaryRunWithTokens_other": "Son çalıştırma: {{count}} adım, bildirilen {{tokens}} token",
-    "summaryRunNoTokens_one": "Son çalıştırma: {{count}} adım, token toplamı yok",
-    "summaryRunNoTokens_other": "Son çalıştırma: {{count}} adım, token toplamı yok",
-    "summaryChat": "Bu sohbet: {{steps}} adım, {{tokens}} token",
-    "summaryFallback": "Yapay zeka kullanımı",
     "context": "Bağlam",
     "contextUsed": "{{size}} token içinden {{used}}",
     "contextShare": "Bağlam penceresinin {{percent}} kadarı kullanıldı",
@@ -953,14 +964,17 @@
     "historyTrimmed_one": "Modele bu sohbetin yalnızca son {{count}} turu gönderildi.",
     "historyTrimmed_other": "Modele bu sohbetin yalnızca son {{count}} turu gönderildi.",
     "empty": "Bu sohbette henüz kullanım yok.",
-    "loading": "Kullanım yükleniyor…"
+    "ariaLabel": "Kullanımı görüntüle",
+    "tooltip": "Bu konuşmanın kullanımı",
+    "loading": "Kullanım yükleniyor"
   },
   "provider": {
     "connectTitle": "Devam etmek için bir yapay zeka sağlayıcısı bağlayın",
     "connectBody": "Kendi API anahtarınızı getirin (OpenAI, Anthropic, Groq ve daha fazlası) veya Ollama ile yerel bir model çalıştırın. Asistan dosyaları okuyup düzenleyebilir, projenizi derleyebilir ve PDF'i doğrulayabilir.",
     "connectButton": "Bir sağlayıcı bağla",
     "runLocal": "Ollama ile yerel bir model çalıştır",
-    "quotaWarning": "Sohbet geçmişi deposu dolu. Eski sohbetler budandı ve yeni iletiler kaydedilmeyebilir. Yer açmak için geçmişten eski sohbetleri silin."
+    "quotaWarning": "Sohbet geçmişi deposu dolu. Eski sohbetler budandı ve yeni iletiler kaydedilmeyebilir. Yer açmak için geçmişten eski sohbetleri silin.",
+    "useCliAgent": "Bir CLI ajanı kullan"
   },
   "conversation": {
     "renderFailed": "Bu konuşma işlenemedi. Yeni bir sohbet başlatın veya geçmişten yeniden açın.",
@@ -969,12 +983,10 @@
     "restoreCheckpoint": "Kodu bu yanıttan önceki haline geri yükle",
     "restoreConfirm": "Proje dosyaları bu yanıttan önceki haline geri yüklensin mi? Bu işlem, sonraki yapay zeka yanıtlarının yaptığı kod değişikliklerini de siler. Konuşma burada kalır.",
     "noResponse": "Bu ileti için yanıt gelmedi. Akış kesildi. Yeniden gönderin veya yeni bir sohbet başlatın.",
-    "scrollToBottom": "En alta kaydır",
     "projectSubtitle": "\"{{project}}\" üzerinde çalışılıyor",
     "noOutput": "Model hiçbir çıktı döndürmedi. Ayarlar → Yapay zeka asistanı bölümüne bakın.",
     "planMissing": "Henüz onaylanacak bir plan yok. Asistandan bir plan isteyin veya Plan'ı kapatın.",
     "planUnchanged": "Plan değişmedi.",
-    "stillWorking": "Hâlâ çalışıyor ({{seconds}} sn). Akıl yürütme modelleri ve yerel modeller yavaş olabilir. İptal etmek için Durdur'a tıklayın.",
     "retrying": "Bağlantı sorunu. Yeniden deneniyor ({{max}} denemeden {{attempt}}.)…",
     "stopped": "Durduruldu.",
     "stepLimit": "Adım sınırına ulaşıldı. Devam etmek için bir ileti daha gönderin.",
@@ -988,14 +1000,11 @@
     "exportYou": "Siz",
     "exportAssistant": "Asistan",
     "exportAttachments": "Ekler",
-    "exportTools": "Kullanılan araçlar"
+    "exportTools": "Kullanılan araçlar",
+    "scrollToEnd": "En alta kaydır",
+    "messageFailed": "Bu ileti gösterilemedi."
   },
   "followUps": {
-    "steered": "Çalışan tura yönlendirildi: {{summary}}",
-    "sending": "Sonraki tur olarak gönderildi: {{summary}}",
-    "waiting": "Çalıştırmada güvenli bir nokta bekleniyor: {{summary}}",
-    "queued": "Sonraki tur için sıraya alındı: {{summary}}",
-    "steerNow": "Şimdi yönlendir",
     "startingRun": "Çalıştırma başlatılıyor",
     "discard": "Sıradaki iletiyi at"
   },
@@ -1017,65 +1026,6 @@
     "slides": "Bu makaleyi bir sunuma dönüştür",
     "recompile": "Yeniden derle ve hataları denetle"
   },
-  "turnChanges": {
-    "ariaLabel": "Bu turda değişen dosyalar",
-    "changed_one": "{{count}} dosya değiştirildi",
-    "changed_other": "{{count}} dosya değiştirildi",
-    "buildOnly": "Derleme dosyaları güncellendi",
-    "review": "İncele",
-    "undoAll": "Tümünü geri al",
-    "redoAll": "Tümünü yinele",
-    "undo": "Geri al",
-    "redo": "Yinele",
-    "undoFile": "{{path}} dosyasındaki değişikliği geri al",
-    "redoFile": "{{path}} dosyasındaki değişikliği yinele",
-    "undoChange": "{{path}} dosyasındaki {{number}}. değişikliği ({{line}}. satır) geri al",
-    "redoChange": "{{path}} dosyasındaki {{number}}. değişikliği ({{line}}. satır) yinele",
-    "kind": {
-      "added": "Eklendi",
-      "modified": "Değiştirildi",
-      "deleted": "Silindi"
-    },
-    "undone": "Geri alındı",
-    "partial": "Kısmen geri alındı",
-    "editedAfter": "Bu turdan sonra değişti",
-    "changeEdited": "Düzenlendi",
-    "changeEditedLabel": "{{path}} dosyasındaki {{number}}. değişiklik ({{line}}. satır) bu turdan sonra düzenlendi",
-    "alsoEdited": "Bu dosyayı tur sırasında siz de düzenlediniz",
-    "committed": "{{commit}} olarak işlendi",
-    "buildFiles": "Derleme dosyaları güncellendi",
-    "moreFiles_one": "{{count}} dosya daha listelenmedi",
-    "moreFiles_other": "{{count}} dosya daha listelenmedi",
-    "skipped_one": "{{count}} dosya tur öncesinde kopyalanamadığı için Geri al ile eski haline getirilemez.",
-    "skipped_other": "{{count}} dosya tur öncesinde kopyalanamadığı için Geri al ile eski haline getirilemez.",
-    "overlapped": "Başka bir ajan aynı anda dosyaları değiştirdi. Dosyaları tek tek geri alın.",
-    "expired": "Bu tur için geri alma artık kullanılamıyor.",
-    "waitForRun": "Ajan bitirdiğinde geri alabilirsiniz.",
-    "unavailable": {
-      "tooLarge": "Bu tur için geri alma kullanılamıyor: proje kopyalanamayacak kadar büyük.",
-      "tooManyFiles": "Bu tur için geri alma kullanılamıyor: projede çok fazla dosya var.",
-      "timeout": "Bu tur için geri alma kullanılamıyor: projenin kopyalanması çok uzun sürdü.",
-      "error": "Bu tur için geri alma kullanılamıyor: proje kopyalanamadı."
-    },
-    "previewLoading": "Değişiklik yükleniyor…",
-    "previewFailed": "Bu değişiklik yüklenemedi.",
-    "binary": "Bu dosya metin olmadığı için değişiklik gösterilemiyor.",
-    "tooLarge": "Bu değişiklik burada gösterilemeyecek kadar büyük.",
-    "diffLabel": "{{path}} dosyasındaki değişiklik",
-    "undid_one": "{{count}} dosyadaki değişiklik geri alındı.",
-    "undid_other": "{{count}} dosyadaki değişiklik geri alındı.",
-    "redid_one": "{{count}} dosyadaki değişiklik yinelendi.",
-    "redid_other": "{{count}} dosyadaki değişiklik yinelendi.",
-    "undidChanges_one": "{{count}} değişiklik geri alındı.",
-    "undidChanges_other": "{{count}} değişiklik geri alındı.",
-    "redidChanges_one": "{{count}} değişiklik yinelendi.",
-    "redidChanges_other": "{{count}} değişiklik yinelendi.",
-    "skippedEdited": "Bazı dosyalar bu turdan sonra değiştiği için Oleafly onlara dokunmadı.",
-    "changeSkippedEdited": "Bu değişiklik bu turdan sonra düzenlendiği için Oleafly ona dokunmadı.",
-    "skippedFailed": "Bazı dosyalar yazılamadı.",
-    "undoFailed": "Değişiklikler geri alınamadı. Çalışmanızı kaydedip yeniden deneyin.",
-    "redoFailed": "Değişiklikler yinelenemedi. Çalışmanızı kaydedip yeniden deneyin."
-  },
   "presets": {
     "literatureSweep": "Geniş literatür taraması",
     "relatedWork": "İlgili çalışmalar",
@@ -1085,17 +1035,14 @@
     "figureAudit": "Şekil denetimi",
     "gitReview": "Git incelemesi",
     "referenceCleanup": "Kaynakça temizliği",
-    "removeSkill": "{{name}} becerisini kaldır",
     "compilationRepair": "Derleme onarımı",
     "submissionPrep": "Gönderim hazırlığı",
     "reviewerResponse": "Hakem yanıtı"
   },
   "effort": {
-    "label": "Çaba",
     "tooltip": "Modelin yanıt vermeden önce ne kadar akıl yürüttüğü",
     "ariaLabel": "Akıl yürütme çabası: {{level}}",
     "auto": "Otomatik",
-    "autoDescription": "Modelin varsayılanını kullan",
     "levels": {
       "none": "Yok",
       "minimal": "En az",
@@ -1104,16 +1051,17 @@
       "high": "Yüksek",
       "xhigh": "Çok yüksek",
       "max": "En yüksek"
-    }
+    },
+    "heading": "Çaba"
   },
   "web": {
-    "label": "Web",
     "on": "Bu sohbette web araması ve sayfa okuma açık",
     "off": "Bu sohbette web aramasını ve sayfa okumayı aç",
     "ariaLabel": "Web erişimi",
     "searchUnavailable": "Bu model arama anahtarı olmadan web'de arama yapamıyor.",
     "addSearchKey": "Arama anahtarı ekle",
-    "needsKey": "Bu modelin web'de arama yapması için bir arama anahtarı gerekiyor. Bağlantısını verdiğiniz sayfaları yine de okuyabilir."
+    "needsKey": "Bu modelin web'de arama yapması için bir arama anahtarı gerekiyor. Bağlantısını verdiğiniz sayfaları yine de okuyabilir.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "İletiyi düzenle",
@@ -1141,6 +1089,135 @@
       "relatedProjectFiles": "Notun bağlı olduğu projenin dosyalarını listeler.",
       "readRelatedProjectFile": "Notun bağlı olduğu projeden bir dosya okur.",
       "searchRelatedProject": "Notun bağlı olduğu projede arar."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Onay bekleniyor",
+    "more": "Diğer onay seçenekleri",
+    "kind": {
+      "command": "Komut onayı",
+      "edit": "Dosya değişikliği onayı",
+      "read": "Dosya okuma onayı",
+      "internet": "İnternet erişimi onayı",
+      "tool": "Araç onayı",
+      "task": "Araştırma görevi onayı",
+      "note": "Not onayı",
+      "permission": "İzin isteği"
+    },
+    "noun": {
+      "command": "Komut",
+      "edit": "Dosya değişikliği",
+      "read": "Okunacak dosya",
+      "internet": "İnternet isteği",
+      "tool": "Araç argümanları",
+      "task": "Araştırma görevi",
+      "note": "Not",
+      "permission": "İzin isteği"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Reddet",
+    "approve": "Onayla",
+    "session": "Bu oturumda her zaman izin ver",
+    "project": "Bu projede her zaman izin ver",
+    "projectWarning": "Bu projedeki sonraki istekler için bir kural kaydeder",
+    "agentRule": "Ajan bu kuralı saklayabilir",
+    "count": "{{index}}/{{total}}",
+    "showDetails": "Ayrıntıları göster",
+    "hideDetails": "Ayrıntıları gizle",
+    "announce": "Onay gerekiyor",
+    "review": "Değişikliği incele",
+    "scroll": "Tamamını okumak için kaydırın.",
+    "scrollParts": "Tamamını okumak için her bölümü kaydırın.",
+    "cut_one": "Ortadaki {{count}} karakter gösterilmiyor. Metin şöyle bitiyor:",
+    "cut_other": "Ortadaki {{count}} karakter gösterilmiyor. Metin şöyle bitiyor:",
+    "mcpClient": "MCP istemcisi",
+    "subagentWaiting": "Alt ajan onay bekliyor",
+    "show": "Göster"
+  },
+  "tabs": {
+    "newTab": "Yeni sohbet",
+    "list": "Sohbetler",
+    "untitled": "Yeni sohbet",
+    "close": "{{title}} sohbetini kapat",
+    "closeTab": "Sekmeyi kapat",
+    "running": "Çalışıyor",
+    "closeRunning": {
+      "title": "Bu sohbet durdurulup kapatılsın mı?",
+      "description": "Ajan bu sekmede hâlâ çalışıyor. Sekmeyi kapatmak ajanı durdurur. Sohbet, Sohbet geçmişi'nde kalır.",
+      "confirm": "Durdur ve kapat"
+    },
+    "closeDraft": {
+      "title": "Bu sekme kapatılsın mı?",
+      "description": "Göndermediğiniz ileti kaybolur."
+    },
+    "view": {
+      "label": "Göster",
+      "chat": "Ajan",
+      "diff": "Fark"
+    },
+    "approvalNotice": "{{title}} onayınızı bekliyor",
+    "splitRight": "Sağa böl",
+    "splitDown": "Aşağı böl",
+    "resizeGroups": "Sohbetleri yeniden boyutlandır"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Bu sohbet için çalışma ağacı oluşturuluyor…",
+      "copy": "Proje bu sohbet için kopyalanıyor…"
+    },
+    "failed": {
+      "worktree": "Bu sohbet için çalışma ağacı oluşturulamadı",
+      "copy": "Proje bu sohbet için kopyalanamadı"
+    },
+    "switchTo": {
+      "worktree": "Yeni çalışma ağacı kullan",
+      "copy": "Ayrı kopya kullan",
+      "checkout": "Proje klasörünü kullan"
+    },
+    "status": {
+      "worktree_one": "Bu çalışma ağacında {{count}} dosya değişti",
+      "worktree_other": "Bu çalışma ağacında {{count}} dosya değişti",
+      "copy_one": "Bu kopyada {{count}} dosya değişti",
+      "copy_other": "Bu kopyada {{count}} dosya değişti"
+    },
+    "apply": "Uygula",
+    "diff": "Fark",
+    "applyToProject": "Projeye uygula",
+    "discard": "At",
+    "applied_one": "{{count}} dosya projeye uygulandı.",
+    "applied_other": "{{count}} dosya projeye uygulandı.",
+    "conflicts_one": "{{count}} dosya uygulanamadı. Aşağıda nedenleriyle birlikte işaretlendi.",
+    "conflicts_other": "{{count}} dosya uygulanamadı. Aşağıda nedenleriyle birlikte işaretlendi.",
+    "applyFailed": "Bu sohbetin değişiklikleri uygulanamadı. {{error}}",
+    "discardFailed": "Bu sohbetin çalışma alanı atılamadı. {{error}}",
+    "conflict": {
+      "tag": "Çakışma",
+      "bothChanged": "Bu dosya hem projede hem de bu sohbette değişti. Fark, projenin sürümünü sohbetin sürümüyle yan yana gösterir.",
+      "addedInBoth": "Bu dosya hem projeye hem de bu sohbete eklendi. Fark, projenin sürümünü sohbetin sürümüyle yan yana gösterir.",
+      "deletedInProject": "Bu dosya projede silindi, ancak bu sohbet onu değiştirdi. Fark, sohbetin sürümünü gösterir.",
+      "changedInProject": "Bu dosya projede değişti, ancak bu sohbet onu sildi. Fark, projenin sürümünü gösterir.",
+      "binary": "Bu dosya metin değil ve iki yerde de değişti, bu yüzden birleştirilemez. İstediğiniz sürümü elle kopyalayın.",
+      "failed": "Bu dosya projeye yazılamadı. {{detail}}",
+      "useChat": "Bu sohbetin sürümünü kullan",
+      "markResolved": "Çözüldü olarak işaretle",
+      "resolveFailed": "Bu dosya çözülemedi. {{error}}",
+      "cannotCopy": "Oleafly bu dosyayı kopyalayamıyor, çünkü dosya çok büyük ya da metin değil. Dosyayı elle kopyalayın, ardından çözüldü olarak işaretleyin."
+    },
+    "openProjectFile": "Proje dosyasını aç",
+    "heading": {
+      "worktree": "Bu çalışma ağacındaki değişiklikler",
+      "copy": "Bu kopyadaki değişiklikler"
+    },
+    "empty": "Bu sohbetin çalışma alanında henüz hiçbir şey değişmedi.",
+    "noWorkspace": "Bu sohbetin henüz kendine ait bir çalışma alanı yok. Bir sonraki iletiniz bir tane oluşturur.",
+    "discardConfirm": {
+      "title": "Bu sohbetin çalışma alanı atılsın mı?",
+      "worktree": "Oleafly çalışma ağacını ve {{branch}} dalını, projeye uygulamadığınız tüm değişikliklerle birlikte kaldırır. Sohbet okunabilir kalır ve bir sonraki iletiniz yeni bir çalışma ağacı başlatır.",
+      "copy": "Oleafly bu sohbetin proje kopyasını, uygulamadığınız tüm değişikliklerle birlikte kaldırır. Sohbet okunabilir kalır ve bir sonraki iletiniz yeni bir kopya başlatır."
+    },
+    "deleteNote": {
+      "worktree": "Sohbetin çalışma ağacı ve dalı da, projeye uygulamadığınız değişikliklerle birlikte kaldırılır.",
+      "copy": "Sohbetin kendi proje kopyası da, uygulamadığınız değişikliklerle birlikte kaldırılır."
     }
   }
 }

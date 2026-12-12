@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, AtSign, Bold, Code, Italic, List, type LucideIcon, Strikethrough } from "lucide-react";
 import { useAutoSizeTextarea } from "@/components/ai/use-auto-size-textarea";
 import { Avatar } from "@/components/ui/avatar";
@@ -53,10 +53,14 @@ export interface CommentComposerProps {
   sending?: Promise<void>;
   autoFocus?: boolean;
   compact?: boolean;
+  look?: "field" | "message";
   mentionButton?: boolean;
+  literal?: boolean;
+  actions?: ReactNode;
   onSubmit: (body: string) => Promise<void>;
   onCancel?: () => void;
   onActivity?: (active: boolean) => void;
+  onChange?: (body: string) => void;
 }
 
 function useActivity(onActivity: ((active: boolean) => void) | undefined, body: string, initial: string): () => void {
@@ -174,13 +178,17 @@ export function CommentComposer({
   sending,
   autoFocus = false,
   compact = false,
+  look = "field",
   mentionButton = false,
+  literal = false,
+  actions,
   onSubmit,
   onCancel,
   onActivity,
+  onChange,
 }: Readonly<CommentComposerProps>) {
   const { labels, describeError, canRetry, maxLength, members, self, hue, markdown } = useCommentKit();
-  const formatting = markdown !== false;
+  const formatting = markdown !== false && !literal;
   const [body, setBody] = useState(initial);
   const [caret, setCaret] = useState(initial.length);
   const [dismissed, setDismissed] = useState<number | null>(null);
@@ -193,6 +201,11 @@ export function CommentComposer({
   const placeSelection = useRef<{ start: number; end: number } | null>(null);
   const listId = useId();
   const errorId = useId();
+  const reportBody = useRef(onChange);
+  reportBody.current = onChange;
+  useEffect(() => {
+    reportBody.current?.(body);
+  }, [body]);
 
   const query = mentionQuery(body, caret);
   const start = query?.start ?? null;
@@ -326,6 +339,7 @@ export function CommentComposer({
   };
 
   const quiet = useActivity(onActivity, body, initial);
+  const mentions = mentionButton && members.length > 0;
   useAutoSizeTextarea(field, shell, body, placeholder ?? "", 192);
   const empty = body.trim() === "";
 
@@ -335,7 +349,8 @@ export function CommentComposer({
         ref={shell}
         data-composer-state={busy ? "sending" : failure ? "failed" : "idle"}
         className={cn(
-          "relative rounded-lg border bg-background transition-colors focus-within:border-ring",
+          "relative border transition-colors focus-within:border-ring",
+          look === "message" ? "rounded-composer bg-surface-raised shadow-xs dark:shadow-none" : "rounded-lg bg-background",
           failure && "border-destructive/40",
           busy && "bg-muted/40",
         )}
@@ -347,6 +362,7 @@ export function CommentComposer({
           aria-describedby={failure ? errorId : undefined}
           placeholder={placeholder}
           maxLength={maxLength}
+          spellCheck={literal ? false : undefined}
           rows={compact ? 1 : 2}
           readOnly={busy}
           aria-autocomplete="list"
@@ -377,56 +393,64 @@ export function CommentComposer({
             onHover={setActive}
           />
         ) : null}
-        <div className="flex items-center gap-0.5 px-1.5 pb-1.5">
-          {formatting ? (
-            <>
-              {FORMATS.map((kind) => (
-                <FormatButton
-                  key={kind}
-                  label={labels.format[kind]}
-                  icon={FORMAT_ICONS[kind]}
-                  onPress={() => format(kind)}
-                />
-              ))}
-              <FormatButton label={labels.format.list} icon={List} onPress={bullets} />
-            </>
-          ) : null}
-          {mentionButton && members.length > 0 ? (
-            <>
-              {formatting ? <span aria-hidden className="mx-1 h-4 w-px bg-border" /> : null}
-              <FormatButton label={labels.format.mention} icon={AtSign} onPress={mention} />
-            </>
-          ) : null}
-          <span aria-hidden className="flex-1" />
-          {busy ? (
-            <span role="status" className="px-1 text-[0.6875rem] text-muted-foreground">
-              {labels.sending}
-            </span>
-          ) : null}
-          {onCancel ? (
-            <Button type="button" variant="ghost" size="xs" onClick={onCancel}>
-              {labels.cancel}
-            </Button>
-          ) : null}
-          <Tooltip label={submitLabel} keys={SUBMIT_KEY}>
-            <Button
-              type="button"
-              size="icon"
-              aria-label={submitLabel}
-              aria-keyshortcuts={ariaKeyShortcuts(SUBMIT_KEY)}
-              aria-disabled={busy || empty}
-              className={cn(
-                "size-7 shrink-0 rounded-full",
-                empty && !busy && "cursor-default bg-muted text-muted-foreground hover:bg-muted focus-visible:border-focus focus-visible:bg-muted focus-visible:text-muted-foreground",
-              )}
-              onClick={() => {
-                if (!busy && !empty) void submit();
-              }}
-            >
-              {busy ? <Spinner size="xs" /> : <SubmitIcon aria-hidden className="size-4" />}
-            </Button>
-          </Tooltip>
-        </div>
+        {formatting || mentions || busy || actions !== null ? (
+          <div className="flex items-center gap-0.5 px-1.5 pb-1.5">
+            {formatting ? (
+              <>
+                {FORMATS.map((kind) => (
+                  <FormatButton
+                    key={kind}
+                    label={labels.format[kind]}
+                    icon={FORMAT_ICONS[kind]}
+                    onPress={() => format(kind)}
+                  />
+                ))}
+                <FormatButton label={labels.format.list} icon={List} onPress={bullets} />
+              </>
+            ) : null}
+            {mentions ? (
+              <>
+                {formatting ? <span aria-hidden className="mx-1 h-4 w-px bg-border" /> : null}
+                <FormatButton label={labels.format.mention} icon={AtSign} onPress={mention} />
+              </>
+            ) : null}
+            <span aria-hidden className="flex-1" />
+            {busy ? (
+              <span role="status" className="px-1 text-[0.6875rem] text-muted-foreground">
+                {labels.sending}
+              </span>
+            ) : null}
+            {actions === undefined ? (
+              <>
+                {onCancel ? (
+                  <Button type="button" variant="ghost" size="xs" onClick={onCancel}>
+                    {labels.cancel}
+                  </Button>
+                ) : null}
+                <Tooltip label={submitLabel} keys={SUBMIT_KEY}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    aria-label={submitLabel}
+                    aria-keyshortcuts={ariaKeyShortcuts(SUBMIT_KEY)}
+                    aria-disabled={busy || empty}
+                    className={cn(
+                      "size-7 shrink-0 rounded-full",
+                      empty && !busy && "cursor-default bg-muted text-muted-foreground hover:bg-muted focus-visible:border-focus focus-visible:bg-muted focus-visible:text-muted-foreground",
+                    )}
+                    onClick={() => {
+                      if (!busy && !empty) void submit();
+                    }}
+                  >
+                    {busy ? <Spinner size="xs" /> : <SubmitIcon aria-hidden className="size-4" />}
+                  </Button>
+                </Tooltip>
+              </>
+            ) : (
+              actions
+            )}
+          </div>
+        ) : null}
       </div>
       {failure ? (
         <div className="flex items-start gap-1.5">

@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use crate::client::ProtocolVersion;
+
 const MAX_OPTIONS: usize = 32;
 const MAX_CHOICES: usize = 256;
 
@@ -27,7 +29,7 @@ pub struct SessionControls {
     pub legacy_models: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConfigOptionView {
     pub id: String,
@@ -37,7 +39,7 @@ pub struct ConfigOptionView {
     pub kind: ConfigKind,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
@@ -109,8 +111,16 @@ pub enum BooleanTag {
     Boolean,
 }
 
-pub fn set_config_option_params(session: &str, config_id: &str, value: &ConfigValue) -> Value {
+pub fn set_config_option_params(
+    session: &str,
+    config_id: &str,
+    value: &ConfigValue,
+    version: ProtocolVersion,
+) -> Value {
     match value {
+        ConfigValue::Id(id) if version == ProtocolVersion::V2 => {
+            json!({"sessionId": session, "configId": config_id, "type": "id", "value": id})
+        }
         ConfigValue::Id(id) => json!({"sessionId": session, "configId": config_id, "value": id}),
         ConfigValue::Boolean { value, .. } => json!({
             "sessionId": session,
@@ -179,8 +189,12 @@ fn select_choice(value: &Value, group: Option<String>) -> Option<SelectChoice> {
     })
 }
 
+fn option_id(value: &Value) -> Option<String> {
+    text(&value["id"]).or_else(|| text(&value["configId"]))
+}
+
 fn option_view(value: &Value) -> Option<ConfigOptionView> {
-    let id = text(&value["id"])?;
+    let id = option_id(value)?;
     let kind = match value["type"].as_str() {
         Some("select") => ConfigKind::Select {
             current_value: text(&value["currentValue"]),
@@ -216,7 +230,7 @@ impl SessionControls {
                 .find(|v| v["category"] == "model" && v["type"] == "select")
             {
                 has_model_option = true;
-                self.model_config_id = model["id"].as_str().map(str::to_owned);
+                self.model_config_id = option_id(model);
                 self.model_id = model["currentValue"].as_str().map(str::to_owned);
                 self.legacy_models = false;
                 self.models.clear();
@@ -463,6 +477,48 @@ mod tests {
     }
 
     #[test]
+    fn v2_options_named_by_config_id_keep_their_ids() {
+        let mut controls = SessionControls::default();
+        controls.merge(&json!({"configOptions": [
+            {"configId": "mode", "name": "Mode", "category": "mode", "type": "select", "currentValue": "default",
+             "options": [{"value": "default", "name": "Default"}, {"value": "plan", "name": "Plan"}]},
+            {"configId": "model", "name": "Model", "category": "model", "type": "select", "currentValue": "default",
+             "options": [{"value": "default", "name": "Default"}, {"value": "haiku", "name": "Haiku"}]},
+            {"configId": "effort", "name": "Effort", "category": "thought_level", "type": "select", "currentValue": "high",
+             "options": [{"value": "low", "name": "Low"}, {"value": "high", "name": "High"}]},
+            {"configId": "fast", "name": "Fast mode", "category": "model_config", "type": "boolean", "currentValue": false},
+        ]}));
+        assert_eq!(ids(&controls), ["mode", "model", "effort", "fast"]);
+        assert_eq!(controls.model_config_id.as_deref(), Some("model"));
+        assert_eq!(controls.models.len(), 2);
+        assert!(controls
+            .allows("model", &ConfigValue::Id("haiku".into()))
+            .is_ok());
+    }
+
+    #[test]
+    fn v2_select_values_say_they_are_ids() {
+        let haiku = ConfigValue::Id("haiku".into());
+        assert_eq!(
+            set_config_option_params("s", "model", &haiku, ProtocolVersion::V2),
+            json!({"sessionId": "s", "configId": "model", "type": "id", "value": "haiku"})
+        );
+        assert_eq!(
+            set_config_option_params("s", "model", &haiku, ProtocolVersion::V1),
+            json!({"sessionId": "s", "configId": "model", "value": "haiku"})
+        );
+        assert_eq!(
+            set_config_option_params(
+                "s",
+                "fast",
+                &ConfigValue::boolean(true),
+                ProtocolVersion::V2
+            ),
+            json!({"sessionId": "s", "configId": "fast", "type": "boolean", "value": true})
+        );
+    }
+
+    #[test]
     fn grouped_select_options_flatten_with_their_group_names() {
         let mut controls = SessionControls::default();
         controls.merge(&json!({"configOptions": [{"id": "model", "name": "Model", "type": "select",
@@ -592,7 +648,7 @@ mod tests {
             serde_json::to_value(&value).unwrap(),
             json!({"type": "boolean", "value": true})
         );
-        let params = set_config_option_params("s", "fast", &value);
+        let params = set_config_option_params("s", "fast", &value, ProtocolVersion::V1);
         assert_eq!(
             params,
             json!({"sessionId": "s", "configId": "fast", "type": "boolean", "value": true})

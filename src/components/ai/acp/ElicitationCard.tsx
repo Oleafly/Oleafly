@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import type { AcpElicitation, AcpElicitationField, AcpFieldKind } from "@/lib/acp";
 import { openInSystemBrowser } from "@/lib/system-browser";
+import { cn } from "@/lib/utils";
 
 type Value = string | number | boolean | string[];
 type Action = "accept" | "decline" | "cancel";
@@ -141,7 +142,7 @@ function FieldControl({
     return (
       <Select value={typeof value === "string" ? value : ""} onValueChange={onChange}>
         <SelectTrigger id={id} aria-invalid={invalid} className="h-7 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent className="z-[110]">
+        <SelectContent>
           {kind.options.map(([option, title]) => (
             <SelectItem key={option} value={option}>{title}</SelectItem>
           ))}
@@ -210,10 +211,12 @@ export function ElicitationCard({
   request,
   agentName,
   onRespond,
+  bare = false,
 }: Readonly<{
   request: AcpElicitation;
   agentName: string;
   onRespond(action: Action, content?: Record<string, unknown>): Promise<boolean>;
+  bare?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const initial = useMemo(
@@ -229,11 +232,12 @@ export function ElicitationCard({
   const set = (name: string, value: Value | undefined) => setValues((current) => ({ ...current, [name]: value }));
   const problems = request.fields.filter((field) => fieldProblem(field, values[field.name]));
 
-  const respond = (action: Action, content?: Record<string, unknown>) => {
+  const respond = async (action: Action, content?: Record<string, unknown>) => {
+    if (sending) return false;
     setSending(true);
-    return onRespond(action, content)
-      .catch(() => false)
-      .finally(() => setSending(false));
+    const sent = await onRespond(action, content).catch(() => false);
+    if (!sent) setSending(false);
+    return sent;
   };
   const submit = () => {
     setChecked(true);
@@ -261,10 +265,12 @@ export function ElicitationCard({
     <fieldset
       data-testid="acp-elicitation"
       aria-label={t(($) => $.ai.acp.elicitation.ariaLabel)}
-      className="space-y-2 rounded-lg border bg-card p-3 text-xs"
+      className={cn("space-y-2 text-xs", !bare && "rounded-lg border bg-card p-3")}
     >
       <legend className="sr-only">{t(($) => $.ai.acp.elicitation.ariaLabel)}</legend>
-      <p className="font-medium text-foreground">{t(($) => $.ai.acp.elicitation.from, { agent: agentName })}</p>
+      {bare ? null : (
+        <p className="font-medium text-foreground">{t(($) => $.ai.acp.elicitation.from, { agent: agentName })}</p>
+      )}
       {request.message && <p className="whitespace-pre-wrap text-muted-foreground">{request.message}</p>}
       {request.mode === "url" ? (
         <div className="flex flex-wrap items-center gap-2">

@@ -3,10 +3,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 
-vi.mock("@/components/editor/DocumentInsightsDialog", () => ({
+vi.mock("@/components/editor/DocumentInsightsPanel", () => ({
   DocumentInsightsDialog: ({ onClose }: { onClose: () => void }) => <button type="button" onClick={onClose}>{"insights panel"}</button>,
 }));
-vi.mock("@/components/editor/DocumentSettingsDialog", () => ({
+vi.mock("@/components/editor/DocumentSettingsPanel", () => ({
   DocumentSettingsDialog: () => <p>{"settings panel"}</p>,
 }));
 
@@ -23,5 +23,20 @@ describe("TypstDocumentPanels", () => {
     act(() => useTypstDocumentPanelStore.getState().openPanel("settings"));
     expect(await screen.findByText("settings panel")).toBeVisible();
     act(() => useTypstDocumentPanelStore.getState().closePanel());
+  });
+
+  it("leaves a panel to the toolbar's popover while that toolbar button is on screen", () => {
+    const { container } = render(<TypstDocumentPanels />);
+    let release = () => {};
+    act(() => {
+      release = useTypstDocumentPanelStore.getState().anchorPanel("insights");
+      useTypstDocumentPanelStore.getState().openPanel("insights");
+    });
+    expect(container).toBeEmptyDOMElement();
+    act(() => {
+      release();
+      useTypstDocumentPanelStore.getState().closePanel();
+    });
+    expect(useTypstDocumentPanelStore.getState().anchors.insights).toBe(0);
   });
 });

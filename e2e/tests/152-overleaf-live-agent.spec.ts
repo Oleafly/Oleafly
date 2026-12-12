@@ -24,7 +24,7 @@ const STACK = process.env.OLEAFLY_E2E_OVERLEAF_STACK ?? "";
 const BASE = "Agent Live Base";
 const PROJECT = "E2E Live";
 const MAIN = "main.tex";
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 const COAUTHOR = "COAUTHOR-AGENT-OL ";
 const AGENT = " AGENT-WROTE-OL";
 
@@ -119,7 +119,7 @@ test("the assistant opens an Overleaf project live after the user approves it", 
   await fillTextarea(page, TA, "Open my E2E Live project from Overleaf with live editing.");
   await page.press(TA, "Enter");
 
-  const approve = page.getByTestId("tool-confirm-approve");
+  const approve = page.getByTestId("approval-approve");
   await expect(approve).toBeVisible({ timeout: 60_000 });
   expect(await page.evaluate<string>(`document.body.innerText`)).toContain(
     `Open “${PROJECT}” from Overleaf with live editing`,

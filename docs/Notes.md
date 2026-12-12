@@ -684,6 +684,14 @@ personal notes.
 Command-J or Ctrl-J opens the assistant, or folds it when its box is empty.
 With text selected, the same shortcut puts the selection into the assistant as
 a quote. The Ask agent button that appears over a selection does the same.
+Hide prompt folds the assistant into a pill in the corner that names the model
+or agent in use. While a turn runs, the pill keeps a Stop button.
+
+Before a note has a conversation, History sits above the message box if the
+note has saved ones, and New chat joins it once a conversation is open. When
+the conversation has messages, it shows in a card above the message box, with
+History and New chat in the card's header. Fold conversation tucks the card
+away, and Show conversation brings it back.
 
 Type `/` in the assistant for research actions: Find citations, Proofread
 selection, Rewrite selection, Make it shorter, Write a new paragraph, Add
@@ -693,11 +701,17 @@ Check claims against the code appears when the note is linked to a project.
 Update from the latest run appears when that project has a research task run.
 
 The built-in assistant, Oleafly Agent, uses the provider you set up in
-Settings > AI Assistant. If you have a CLI agent installed, a switch at the top
-of the assistant moves between the two. When the note is linked to a project, a
+Settings > AI Assistant. The model menu in the assistant lists your providers
+and any CLI agents you have installed. Pick a CLI agent to use it in this note,
+and pick a model to go back. If no provider is set up yet, the bar that asks you
+to connect one also offers Use a CLI agent. When the note is linked to a project, a
 CLI agent works in that project's folder. Oleafly turns on the agent's own
 read-only mode when it has one. An agent without one could change files in the
 project, so Oleafly asks before each message is sent.
+
+After a turn that suggests changes, the conversation shows how many it
+suggested and how many lines they add and remove. Review takes you to the first
+one. Once you've dealt with them, the row says whether they were accepted.
 
 ### Reviewing suggested changes
 

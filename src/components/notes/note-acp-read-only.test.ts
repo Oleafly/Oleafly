@@ -273,9 +273,12 @@ describe("useNoteAcpWriteGuard", () => {
   it("asks before each message to an agent with no read-only mode, and a yes covers only the waiting messages", async () => {
     const shown = session(legacy("default", ["default"]), { id: "g2", agentId: "gemini" });
     show(shown);
-    const { result } = renderHook(() => useNoteAcpWriteGuard("paper", SLOT, true));
+    const { result, rerender } = renderHook(() => useNoteAcpWriteGuard("paper", SLOT, true));
     const refused = gate()(shown);
     await vi.waitFor(() => expect(result.current).toMatchObject({ sessionId: "g2", agentId: "gemini" }));
+    const asked = result.current;
+    rerender();
+    expect(result.current).toBe(asked);
     act(() => result.current?.decline());
     expect(await refused).toBe(false);
     expect(result.current).toBeNull();

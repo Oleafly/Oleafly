@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly konnte die Umleitung dieses Agenten über Ihren Schlüssel für {{provider}} nicht beenden.",
       "codex_openai_only": "Codex kann nur einen OpenAI-Schlüssel verwenden.",
       "no_saved_key": "Für diesen Anbieter ist kein Schlüssel gespeichert.",
-      "key_kind_unsupported": "Dieser Agent kann diese Art von Schlüssel nicht verwenden."
+      "key_kind_unsupported": "Dieser Agent kann diese Art von Schlüssel nicht verwenden.",
+      "disconnected_turn": "Die Verbindung wurde getrennt, während der Agent arbeitete.",
+      "disconnected_turn_advice": "Oleafly hat den Agenten gestoppt. Änderungen, die er bereits vorgenommen hat, bleiben in Ihren Dateien."
     },
     "install": {
       "npm_unreachable": "Oleafly konnte das npm-Register unter {{host}} nicht erreichen ({{code}}). Prüfen Sie Ihre Netzwerkverbindung, den Proxy oder die Einstellung für das npm-Register.",
       "npm_timed_out": "Die Installation von {{host}} hat zu lange gedauert und wurde gestoppt. Prüfen Sie Ihre Netzwerkverbindung, den Proxy oder die Einstellung für das npm-Register."
+    },
+    "steer": {
+      "refused": "Der Agent hat diese Nachricht nicht angenommen ({{outcome}}).",
+      "unanswered": "Der Agent hat nicht gemeldet, ob er diese Nachricht angenommen hat."
+    },
+    "launch": {
+      "tokens_invalid": "Wählen Sie für das automatische Zusammenfassen ein Limit über null.",
+      "tokens_above_window": "Wählen Sie für das automatische Zusammenfassen ein Limit von höchstens {{size}} Tokens, der Kontextgröße, die dieses Gespräch meldet.",
+      "unsupported": "Dieser Agent kann nicht ändern, wann er das Gespräch zusammenfasst."
+    },
+    "models": {
+      "sign_in": "Melden Sie sich bei {{agent}} an, um die Modelle zu sehen.",
+      "timed_out": "Der Agent hat zu lange gebraucht, um seine Modelle aufzulisten.",
+      "stopped": "Die Modellabfrage wurde vor dem Abschluss beendet. Versuchen Sie es erneut."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Wählen Sie Dateien auf diesem Computer.",
     "related_missing": "Dieses Projekt ist nicht mehr in Ihrer Bibliothek, daher kann die Notiz nicht damit verknüpft werden.",
     "related_is_note": "Eine Notiz lässt sich nur mit einem Projekt verknüpfen, nicht mit einer anderen Notiz."
+  },
+  "chat_tree": {
+    "no_git": "Dieses Projekt ist nicht der oberste Ordner eines Git-Repositorys, daher kann Oleafly keinen Worktree dafür anlegen. Wählen Sie stattdessen „Eigene Kopie“.",
+    "bare_repository": "Das Git-Repository dieses Projekts hat keinen Arbeitsordner, daher kann Oleafly daraus keinen Worktree anlegen. Wählen Sie stattdessen „Eigene Kopie“.",
+    "no_commits": "Das Git-Repository dieses Projekts hat noch keine Commits. Committen Sie Ihre Dateien einmal und versuchen Sie es erneut, oder wählen Sie „Eigene Kopie“.",
+    "too_large": "Dieses Projekt ist zu groß für einen eigenen Arbeitsbereich. Ein Chat-Arbeitsbereich fasst bis zu {{files}} Dateien und {{gigabytes}} GB.",
+    "missing": "Der Arbeitsbereich dieses Chats ist nicht mehr vorhanden. Möglicherweise wurde er verworfen."
   }
 }

@@ -380,10 +380,6 @@
         "label": "Bilder",
         "title": "Nimmt Bilder an"
       }
-    },
-    "listChange": {
-      "none": "Keine Änderungen",
-      "summary": "{{added}} hinzugefügt, {{removed}} entfernt"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "TinyTeX entfernt."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Aufsatz lesen",
-      "alphaxivSearch": "Aufsätze suchen",
-      "compile": "Dokument kompilieren",
-      "getLog": "Kompilierprotokoll lesen",
-      "insertFigure": "Abbildung einfügen",
-      "listFiles": "Projektdateien auflisten",
-      "literatureSearch": "Literatur suchen",
-      "previewFigure": "Abbildung ansehen",
-      "projectLibrarySearch": "Projektquellen durchsuchen",
-      "projectMap": "Projekt kartieren",
-      "readFile": "Datei lesen",
-      "readLinkedFile": "Verknüpfte Datei lesen",
-      "readPdfText": "Kompiliertes PDF lesen",
-      "readResearchRootFile": "Verknüpfte Datei lesen",
-      "runCommand": "Befehl ausführen",
-      "searchProject": "Projekt durchsuchen",
-      "sendMessage": "Übertragene Aufgabe aktualisieren",
-      "spawnAgent": "Übertragene Aufgabe starten",
-      "verifyCitation": "Zitation prüfen",
-      "verifyPdfPages": "PDF-Seiten prüfen",
-      "waitAgent": "Auf übertragene Aufgabe warten"
-    },
     "skillsBudgetNotice": "Codex konnte nicht alle seine Skills auflisten. Es hält 2 % des Kontexts für Skill-Beschreibungen frei, kürzen Sie also den Skills-Ordner oder fragen Sie einen Skill mit Namen an.",
     "status": {
       "cancelled": "Gestoppt",
-      "declined": "Abgelehnt",
-      "done": "Fertig",
-      "failed": "Fehlgeschlagen",
-      "failedWithCode": "Fehlgeschlagen mit Exit-Code {{code}}",
-      "interrupted": "Unterbrochen",
-      "running": "Läuft",
       "timedOut": "Zeit überschritten"
     },
     "summary": {
       "citationUnverified": "Kein passender Nachweis gefunden",
       "citationVerified": "Vom Zitationsdienst bestätigt",
       "compileFailed": "Kompilieren fehlgeschlagen",
+      "compileSkipped": "Kompilieren übersprungen",
       "compileSucceeded": "Erfolgreich kompiliert",
       "diagnostics_one": "{{count}} Diagnose",
       "diagnostics_other": "{{count}} Diagnosen",

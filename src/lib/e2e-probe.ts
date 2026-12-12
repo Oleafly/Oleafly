@@ -317,6 +317,12 @@ function installAiConnectHook() {
     };
     await setConfig(next);
     window.dispatchEvent(new CustomEvent("oleafly:ai-config-changed", { detail: next }));
+    const [{ useAgentTabs }, { setAgentTabRuntime }] = await Promise.all([
+      import("@/components/ai/tabs/agent-tabs"),
+      import("@/components/ai/tabs/agent-tab-keys"),
+    ]);
+    const projectId = useFilesStore.getState().projectId;
+    setAgentTabRuntime({ id: useAgentTabs.getState().activeTabId(projectId), projectId }, "built-in");
     return true;
   };
 }

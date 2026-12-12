@@ -168,6 +168,45 @@ async fn an_oversized_permission_request_keeps_its_question_and_paths() {
 }
 
 #[tokio::test]
+async fn an_oversized_v2_permission_request_keeps_its_question_and_paths() {
+    let mut input = serde_json::to_vec(&json!({
+        "jsonrpc": "2.0",
+        "id": 42,
+        "method": "session/request_permission",
+        "params": {
+            "sessionId": "s1",
+            "title": "Write outside.bib",
+            "subject": {"type": "tool_call", "toolCall": {
+                "toolCallId": "write-2",
+                "kind": "edit",
+                "rawInput": {"file_path": "/elsewhere/outside.bib", "content": "x".repeat(1_200_000)},
+                "content": [{"type": "diff", "changes": [{"operation": "add", "path": "/elsewhere/other.bib"}]}],
+            }},
+            "options": [{"optionId": "allow", "name": "Allow", "kind": "allow_once"}],
+        },
+    }))
+    .unwrap();
+    input.push(b'\n');
+    let lines: Vec<String> = incoming_lines(std::io::Cursor::new(input), |_: &[u8]| {})
+        .map(Result::unwrap)
+        .collect()
+        .await;
+    assert!(lines[0].len() < 4096);
+    let cut: Value = serde_json::from_str(&lines[0]).unwrap();
+    let shown = crate::v2::permission_params_to_v1(&cut["params"]).unwrap();
+    assert_eq!(shown["sessionId"], "s1");
+    assert_eq!(shown["options"][0]["optionId"], "allow");
+    let call = &shown["toolCall"];
+    assert_eq!(call["title"], "Write outside.bib");
+    assert_eq!(call["toolCallId"], "write-2");
+    assert_eq!(
+        call["locations"],
+        json!([{"path": "/elsewhere/outside.bib"}, {"path": "/elsewhere/other.bib"}])
+    );
+    assert!(call.get("rawInput").is_none());
+}
+
+#[tokio::test]
 async fn an_agent_cannot_send_the_reserved_method() {
     let input = concat!(
         "{\"jsonrpc\":\"2.0\",\"method\":\"_oleafly/dropped_update\",\"params\":{\"bytes\":1}}\n",

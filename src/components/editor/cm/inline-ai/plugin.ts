@@ -87,8 +87,9 @@ function buildPanelSet(state: EditorState): DecorationSet {
   ]);
 }
 
-function repaint(view: EditorView): void {
+function repaint(view: EditorView, selection?: { anchor: number }): void {
   view.dispatch({
+    selection,
     effects: [setDiffDeco.of(buildDiffSet(view.state)), setPanelDeco.of(buildPanelSet(view.state))],
   });
 }
@@ -138,7 +139,9 @@ const inlineDiffSubscriber = ViewPlugin.fromClass(
     private documentPath: string | null | undefined = undefined;
     constructor(readonly view: EditorView) {
       this.unsub = useInlineEditStore.subscribe((state, previous) => {
-        if (!onlyMoved(state.session, previous.session)) repaint(this.view);
+        if (onlyMoved(state.session, previous.session)) return;
+        const proposing = state.session?.proposed && !previous.session?.proposed;
+        repaint(this.view, proposing && state.session ? { anchor: state.session.from } : undefined);
       });
       this.unsubDocument = subscribeEditorDocument((path) => this.followDocument(path));
     }

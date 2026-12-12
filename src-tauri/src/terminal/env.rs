@@ -121,6 +121,9 @@ pub(crate) fn apply_session_env(
     if let Some(exe) = &cli.exe {
         cmd.env("OLEAFLY_CLI", exe);
     }
+    for name in oleafly_acp::launch::PARENT_SESSION_ENV {
+        cmd.env_remove(name);
+    }
     #[cfg(target_os = "linux")]
     for edit in appimage_env_edits(&|name| std::env::var_os(name)) {
         match edit {
@@ -608,6 +611,22 @@ mod tests {
         );
         assert_eq!(env_of(&cmd, "CHERE_INVOKING").as_deref(), Some("0"));
         assert_eq!(env_of(&cmd, "CLAUDE_CONFIG_DIR").as_deref(), Some("/cfg"));
+    }
+
+    #[test]
+    fn a_terminal_never_joins_the_agent_session_oleafly_was_started_from() {
+        let mut cmd = CommandBuilder::new("sh");
+        for name in oleafly_acp::launch::PARENT_SESSION_ENV {
+            cmd.env(name, "parent");
+        }
+        let extra = vec![("CLAUDE_EFFORT".to_string(), "high".to_string())];
+        apply_session_env(&mut cmd, &spec(&[]), &CliEnv::default(), &extra);
+        for name in oleafly_acp::launch::PARENT_SESSION_ENV {
+            if *name != "CLAUDE_EFFORT" {
+                assert_eq!(env_of(&cmd, name), None, "{name}");
+            }
+        }
+        assert_eq!(env_of(&cmd, "CLAUDE_EFFORT").as_deref(), Some("high"));
     }
 
     #[test]

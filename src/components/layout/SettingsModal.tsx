@@ -15,6 +15,7 @@ import {
   BookOpen,
   Check,
   ChevronRight,
+  CircleArrowDown,
   CircleHelp,
   Compass,
   Copy,
@@ -26,7 +27,6 @@ import {
   GitFork,
   Github,
   GraduationCap,
-  HardDriveDownload,
   Keyboard,
   LifeBuoy,
   Logs,
@@ -48,7 +48,8 @@ import { reportCrashToGithub } from "@/lib/crash-report";
 import { isTauri } from "@tauri-apps/api/core";
 import { platform as osPlatform, arch as osArch, version as osVersion } from "@tauri-apps/plugin-os";
 import { Button } from "@/components/ui/button";
-import { NavItem } from "@/components/ui/nav-item";
+import { NAV_HIGHLIGHT, NavItem } from "@/components/ui/nav-item";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatGrid } from "@/components/ui/stat-grid";
 import { StorageBreakdown, StorageBreakdownSkeleton } from "@/components/settings/StorageBreakdown";
@@ -57,7 +58,6 @@ import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { SettingsPath } from "@/components/settings/SettingsPath";
 import { SettingsNote } from "@/components/settings/SettingsNote";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { LoadingState } from "@/components/ui/empty";
 import { UpdateChecker } from "@/components/layout/UpdateChecker";
 import { EngineSection } from "@/components/settings/EngineSection";
 import { DownloadsSection } from "@/components/settings/DownloadsSection";
@@ -154,6 +154,9 @@ import {
 } from "@/lib/forge";
 import { Badge } from "@/components/ui/badge";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
+import { useSlideOnChange } from "@/hooks/use-slide-on-change";
+import { OpeningIndicator } from "@/components/ui/opening-indicator";
+import { InfoHint } from "@/components/ui/info-hint";
 
 const SettingsFileCard = lazy(
   () =>
@@ -275,7 +278,7 @@ const NAV: { id: Section; label: string; icon: typeof Palette }[] = [
     get label() {
       return i18n.t(($) => $.shell.settings.nav.downloads);
     },
-    icon: HardDriveDownload,
+    icon: CircleArrowDown,
   },
   {
     id: "integrations",
@@ -472,6 +475,7 @@ export function SettingsModal() {
     setOpen(false);
   };
   const settingsBodyRef = useScrollTopOnChange(section);
+  useSlideOnChange(settingsBodyRef, navigation.findIndex(({ id }) => id === section));
   const sectionListId = useId();
   const settingsTourActive = useTourStore((s) => s.activeTourId === "settings");
   const search = useSettingsSearch({
@@ -816,10 +820,11 @@ export function SettingsModal() {
                   })}
                 >
                   <Button
+                    danger
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-8 text-muted-foreground hover:text-destructive"
+                    className="size-8 text-muted-foreground"
                     disabled={recycleActionId !== null || clearingRecycleBin}
                     aria-label={t(($) => $.shell.settings.data.recycleBin.deleteOne, {
                       name: project.name,
@@ -903,7 +908,7 @@ export function SettingsModal() {
 
   const renderCollaborationSection = () =>
     section === "collaboration" ? (
-      <Suspense fallback={<LoadingState size="compact" label={t(($) => $.common.state.loading)} />}>
+      <Suspense fallback={<OpeningIndicator />}>
         <CollaborationSection />
       </Suspense>
     ) : null;
@@ -911,7 +916,10 @@ export function SettingsModal() {
     <div
       ref={settingsBodyRef}
       data-testid="settings-body"
-      className={cn("relative flex-1 select-text overflow-auto p-5", SETTINGS_SEARCH_HIT_CLASSES)}
+      className={cn(
+        "relative flex-1 select-text overflow-auto p-5 [&_button.bg-background:not(:hover):not(:focus-visible)]:bg-transparent",
+        SETTINGS_SEARCH_HIT_CLASSES,
+      )}
     >
       {section === "appearance" && <AppearanceSection />}
 
@@ -920,7 +928,7 @@ export function SettingsModal() {
       {section === "dictionary" && <DictionarySection />}
 
       {section === "snippets" && (
-        <Suspense fallback={<LoadingState size="compact" label={t(($) => $.common.state.loading)} />}>
+        <Suspense fallback={<OpeningIndicator />}>
           <SnippetsSection />
         </Suspense>
       )}
@@ -1075,10 +1083,11 @@ export function SettingsModal() {
                   {formatNumber(recycledProjects.length)}
                 </Badge>
                 <Button
+                  danger
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground"
                   disabled={recycleActionId !== null || clearingRecycleBin}
                   onClick={() => setConfirmClearRecycleBin(true)}
                 >
@@ -1168,6 +1177,14 @@ export function SettingsModal() {
       <div className="space-y-2 [&>[role=switch]]:bg-card">
         <SettingsRow
           label={t(($) => $.settings.language.label)}
+          adornment={
+            <InfoHint
+              label={t(($) => $.common.labels.about, { title: t(($) => $.settings.language.label) })}
+              side="right"
+            >
+              {t(($) => $.settings.language.note)}
+            </InfoHint>
+          }
           description={t(($) => $.settings.language.description)}
           control={
             <Select
@@ -1183,7 +1200,7 @@ export function SettingsModal() {
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 <SelectItem value="system">{t(($) => $.settings.language.system)}</SelectItem>
                 {SUPPORTED_LOCALES.map((locale) => (
                   <SelectItem key={locale} value={locale}>
@@ -1194,7 +1211,6 @@ export function SettingsModal() {
             </Select>
           }
         />
-        <SettingsNote>{t(($) => $.settings.language.note)}</SettingsNote>
         <SettingsToggleRow
           label={t(($) => $.shell.settings.general.spellcheck.label)}
           description={t(($) => $.shell.settings.general.spellcheck.description)}
@@ -1236,7 +1252,7 @@ export function SettingsModal() {
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="z-[100]">
+                  <SelectContent>
                     {GRAMMAR_DIALECTS.map((dialect) => (
                       <SelectItem key={dialect.id} value={dialect.id}>
                         {dialect.name}
@@ -1263,11 +1279,18 @@ export function SettingsModal() {
         {spellcheck && (
           <SettingsRow
             label={t(($) => $.shell.settings.general.dictionary.label)}
+            adornment={
+              <InfoHint
+                label={t(($) => $.common.labels.about, { title: t(($) => $.shell.settings.general.dictionary.label) })}
+                side="right"
+              >
+                {t(($) => $.shell.settings.general.proofreadingNote)}
+              </InfoHint>
+            }
             description={t(($) => $.shell.settings.general.dictionary.description)}
             control={<DictionaryLocalePicker />}
           />
         )}
-        <SettingsNote>{t(($) => $.shell.settings.general.proofreadingNote)}</SettingsNote>
         <SettingsToggleRow
           label={t(($) => $.shell.settings.general.preflightHints.label)}
           description={t(($) => $.shell.settings.general.preflightHints.description)}
@@ -1293,7 +1316,7 @@ export function SettingsModal() {
                 <span className="block text-sm font-medium">
                   {t(($) => $.shell.settings.tours.enable)}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block mt-1 text-xs text-muted-foreground">
                   {t(($) => $.shell.settings.tours.summary, {
                     completed: completedTours,
                     dismissed: dismissedTours,
@@ -1344,7 +1367,7 @@ export function SettingsModal() {
                       <p className="text-sm font-medium">
                         {resolveTourText(tourRegistry[id].label)}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {t(($) => $.shell.settings.tours.status[status])}
                       </p>
                     </div>
@@ -1370,7 +1393,7 @@ export function SettingsModal() {
                   <p className="text-sm font-medium">
                     {t(($) => $.shell.settings.tours.progress)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {t(($) => $.shell.settings.tours.progressDetail, {
                       completed: completedTours,
                       dismissed: dismissedTours,
@@ -1430,7 +1453,8 @@ export function SettingsModal() {
             data-testid="settings-section-scroll"
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
-            <div id={sectionListId} className="flex flex-col gap-0.5">
+            <div id={sectionListId} className="relative isolate flex flex-col gap-0.5">
+            <SlidingHighlight className={NAV_HIGHLIGHT} />
             {visibleNavigation.map(({ id, label, icon: Icon }) => (
             <Fragment key={id}>
             <NavItem

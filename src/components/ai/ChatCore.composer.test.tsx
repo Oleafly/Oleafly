@@ -1,6 +1,8 @@
 import { JSDOM } from "jsdom";
 import type { RenderResult } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ConversationUsage, ModelPickerModel } from "@/components/ai/assistant-contracts";
+import type { ConversationHistoryDialogProps } from "@/components/ai/history/ConversationHistoryDialog";
 import type { AgentUsage } from "@oleafly/ai-core";
 import type { ModelMessage, ToolSet } from "@/lib/chat-types";
 import { TREE_DRAG_TYPE } from "@/lib/tree-drag";
@@ -52,12 +54,20 @@ interface PendingRun {
 interface MessageItemProps {
   msg: ChatMessage;
   live?: boolean;
+  activity?: string | null;
   regenerateKind?: "regenerate" | "retry";
   editable?: boolean;
   onMessageAction?: (action: "regenerate" | "edit", messageId: string) => void;
 }
 
 const { EFFORT_MODEL } = vi.hoisted(() => ({ EFFORT_MODEL: "gpt-effort" }));
+
+type PickerMockProps = {
+  model: ModelPickerModel;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  dataTour?: string;
+};
 
 const mocks = vi.hoisted(() => ({
   runs: [] as PendingRun[],
@@ -103,15 +113,20 @@ const mocks = vi.hoisted(() => ({
   attachmentObjectUrl: vi.fn(),
   queryUsageReport: vi.fn(),
   exportChatMarkdown: vi.fn(),
-  shimmerText: null as string | null,
   messageItemProps: [] as MessageItemProps[],
   modelSelectorProps: null as null | {
+    providerId?: string;
     modelId?: string;
+    groups?: Array<{ id: string; models: ReadonlyArray<{ id: string }> }>;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     onChange?: (providerId: string, modelId: string) => void;
   },
+  pickerModel: null as null | ModelPickerModel,
+  pickerTour: undefined as string | undefined,
   historyProps: null as null | {
     open: boolean;
-    skipped?: number;
+    onClose: () => void;
     onOpen: (chat: StoredChat) => void;
     onDelete: (chatId: string) => void;
   },
@@ -325,22 +340,57 @@ vi.mock("@/components/ai/AttachmentChips", async () => {
   };
 });
 
-vi.mock("@/components/ai/ChatHistoryModal", () => ({
-  ChatHistoryModal: (props: NonNullable<typeof mocks.historyProps>) => {
-    mocks.historyProps = props;
+vi.mock("@/components/ai/history/ConversationHistoryDialog", () => ({
+  ConversationHistoryDialog: (props: ConversationHistoryDialogProps) => {
+    mocks.historyProps = {
+      open: props.open,
+      onClose: () => props.onOpenChange(false),
+      onOpen: (chat: { id: string }) => props.onOpen?.({ kind: "builtin", chatId: chat.id }),
+      onDelete: (chatId: string) => props.onDeleteChat?.(chatId),
+    };
     return null;
   },
 }));
 
-vi.mock("@/components/ai/ModelSelector", async () => {
+vi.mock("@/components/usage/UsageReport", async () => {
+  const React = await import("react");
+  const { UsagePopover } = await import("@/components/ai/usage/UsagePopover");
+  return {
+    UsageReportDialog: ({ open, current }: { open?: boolean; current?: ConversationUsage }) =>
+      open && current
+        ? React.createElement(
+            "section",
+            { "data-testid": "usage-this-chat" },
+            React.createElement(UsagePopover, { embedded: true, snapshot: current.snapshot, loadExtras: current.loadExtras }),
+          )
+        : null,
+  };
+});
+
+vi.mock("@/components/ai/model-picker/AssistantModelPicker", async () => {
   const React = await import("react");
   return {
-    ModelSelector: (props: NonNullable<typeof mocks.modelSelectorProps>) => {
-      mocks.modelSelectorProps = props;
+    AssistantModelPicker: ({ model, open, onOpenChange, dataTour }: PickerMockProps) => {
+      mocks.pickerTour = dataTour;
+      const groups = model.sources.flatMap((source) =>
+        source.entries.map((entry) => {
+          const found = source.groupsFor(entry.id);
+          return { id: entry.id, models: found === "after-start" ? [] : found.flatMap((group) => group.models) };
+        }),
+      );
+      mocks.modelSelectorProps = {
+        providerId: model.selectedEntryId ?? undefined,
+        modelId: model.selectedModelId ?? undefined,
+        groups,
+        open,
+        onOpenChange,
+        onChange: (providerId: string, modelId: string) => model.onPick(providerId, modelId),
+      };
+      mocks.pickerModel = model;
       return React.createElement(
         "button",
         { "aria-label": "AI model", type: "button" },
-        props.modelId ?? "Select a model",
+        model.selectedModelId || "Select a model",
       );
     },
   };
@@ -354,41 +404,48 @@ vi.mock("@/store/acp-sessions", () => {
   const state = {
     open: async () => undefined,
     permissions: {} as Record<string, unknown[]>,
+    activeByProject: {} as Record<string, string | null>,
   };
   const useAcpSessionsStore = Object.assign(
     <T,>(selector: (value: typeof state) => T) => selector(state),
     { getState: () => state },
   );
-  return { useAcpSessionsStore, attachAcpListeners: async () => () => {} };
+  return {
+    useAcpSessionsStore,
+    useAcpSessionView: () => null,
+    acpPickComposerId: (slot: string, agentId: string) => `${slot}:acp:${agentId}`,
+    attachAcpListeners: async () => () => {},
+  };
 });
 
 vi.mock("@/components/branding/OleaflyAssistantMascot", () => ({
   OleaflyAssistantMascot: () => null,
 }));
 
-vi.mock("@/components/ai/chat-parts", async () => {
+vi.mock("@/components/ai/chat-parts", () => ({
+  MessageItem: (props: MessageItemProps) => {
+    mocks.messageItemProps.push(props);
+    return null;
+  },
+}));
+
+vi.mock("@/components/ai/agent-status", async () => {
   const React = await import("react");
   return {
-    AgentStatusPill: () => React.createElement("div", { "data-testid": "agent-status-pill" }),
-    AgentRunSummary: () => React.createElement("div", { "data-testid": "agent-run-summary" }),
-    InfoHint: () => null,
-    MessageItem: (props: MessageItemProps) => {
-      mocks.messageItemProps.push(props);
-      return null;
-    },
-    Shimmer: ({ text }: { text: string }) => {
-      mocks.shimmerText = text;
-      return null;
-    },
-    formatError: (error: unknown, _label?: string, kind?: string | null) =>
-      kind ? `[${kind}] ${String(error)}` : String(error),
-    formatToolOutput: (output: unknown) =>
-      typeof output === "string" ? output : JSON.stringify(output),
+    RunStatusLine: () => React.createElement("div", { "data-testid": "agent-status-pill" }),
   };
 });
 
+vi.mock("@/components/ai/chat-errors", () => ({
+  formatError: (error: unknown, _label?: string, kind?: string | null) =>
+    kind ? `[${kind}] ${String(error)}` : String(error),
+  formatToolOutput: (output: unknown) =>
+    typeof output === "string" ? output : JSON.stringify(output),
+}));
+
 let ChatCore: typeof import("./ChatCore").ChatCore;
 let resetProviderConfigCache: typeof import("./provider-config").resetProviderConfigCache;
+let workspaceSessionMemory: typeof import("./scope-model-memory").workspaceSessionMemory;
 let LATEX_ENGINE: typeof import("@/lib/document-engine").LATEX_ENGINE;
 let formatUsd: typeof import("@/lib/ai-pricing").formatUsd;
 let useFilesStore: typeof import("@/store/files").useFilesStore;
@@ -408,6 +465,7 @@ let useAssistantRuntimeStore: typeof import("@/store/assistant-runtime").useAssi
 let useAgentHandoffStore: typeof import("@/store/agent-handoff").useAgentHandoffStore;
 let registerComposerContextKind: typeof import("@/lib/composer-context").registerComposerContextKind;
 let activeChatRun: typeof import("./chat-run-registry").activeChatRun;
+let AgentTabFrameContext: typeof import("./tabs/agent-tab-frame").AgentTabFrameContext;
 let endChatRun: typeof import("./chat-run-registry").endChatRun;
 let act: typeof import("@testing-library/react").act;
 let cleanup: typeof import("@testing-library/react").cleanup;
@@ -416,6 +474,7 @@ let render: typeof import("@testing-library/react").render;
 let waitFor: typeof import("@testing-library/react").waitFor;
 let within: typeof import("@testing-library/react").within;
 let createElement: typeof import("react").createElement;
+let Fragment: typeof import("react").Fragment;
 let QueryClientProvider: typeof import("@tanstack/react-query").QueryClientProvider;
 let createAppQueryClient: typeof import("@/lib/query").createAppQueryClient;
 let projectSequence = 0;
@@ -435,6 +494,7 @@ beforeAll(async () => {
     HTMLTextAreaElement: { configurable: true, value: dom.window.HTMLTextAreaElement },
     Element: { configurable: true, value: dom.window.Element },
     Node: { configurable: true, value: dom.window.Node },
+    DocumentFragment: { configurable: true, value: dom.window.DocumentFragment },
     NodeFilter: { configurable: true, value: dom.window.NodeFilter },
     Event: { configurable: true, value: dom.window.Event },
     CustomEvent: { configurable: true, value: dom.window.CustomEvent },
@@ -468,12 +528,13 @@ beforeAll(async () => {
 
   vi.resetModules();
   await (await import("./acp/tests/ui-fixtures")).initTestI18n();
-  ({ createElement } = await import("react"));
+  ({ createElement, Fragment } = await import("react"));
   ({ act, cleanup, fireEvent, render, waitFor, within } = await import("@testing-library/react"));
   ({ QueryClientProvider } = await import("@tanstack/react-query"));
   ({ createAppQueryClient } = await import("@/lib/query"));
   ({ ChatCore } = await import("./ChatCore"));
   ({ resetProviderConfigCache } = await import("./provider-config"));
+  ({ workspaceSessionMemory } = await import("./scope-model-memory"));
   ({ LATEX_ENGINE } = await import("@/lib/document-engine"));
   ({ formatUsd } = await import("@/lib/ai-pricing"));
   ({ useFilesStore } = await import("@/store/files"));
@@ -492,10 +553,12 @@ beforeAll(async () => {
   ({ useAgentHandoffStore } = await import("@/store/agent-handoff"));
   ({ registerComposerContextKind } = await import("@/lib/composer-context"));
   ({ activeChatRun, endChatRun } = await import("./chat-run-registry"));
+  ({ AgentTabFrameContext } = await import("./tabs/agent-tab-frame"));
   await import("@/components/usage/UsageReport");
   await import("./usage/UsagePopover");
   await import("@/lib/attachments-intake");
   await import("@/lib/chat-attachments");
+  await (await import("./conversation-lazy")).preloadConversation();
 }, 60_000);
 
 afterEach(() => cleanup());
@@ -504,11 +567,11 @@ beforeEach(() => {
   const active = activeChatRun();
   if (active) endChatRun(active);
   resetProviderConfigCache();
+  workspaceSessionMemory.save({ providerId: "", modelId: "" });
   mocks.runs.length = 0;
   mocks.messageItemProps.length = 0;
   mocks.modelSelectorProps = null;
   mocks.historyProps = null;
-  mocks.shimmerText = null;
   attachmentStore.clear();
   attachmentReadFailures.clear();
   normalizeExtras.clear();
@@ -630,7 +693,7 @@ beforeEach(() => {
   usePlanApprovalStore.setState({ byChat: {}, loaded: {} });
   useChatGoalStore.setState({ goalsByProject: {}, loaded: {} });
   useAiToolSettingsStore.setState({ enabledByName: {} });
-  useAssistantRuntimeStore.setState({ runtime: "built-in", handoffRuntime: null });
+  useAssistantRuntimeStore.setState({ runtime: "built-in" });
   useAgentHandoffStore.setState({ pendingPrompt: null, autoSend: false, pendingImages: [] });
 });
 
@@ -646,6 +709,11 @@ async function renderChat(): Promise<RenderResult> {
     expect(rendered.container.querySelector('[data-tour-configured="true"]')).not.toBeNull();
   });
   return rendered;
+}
+
+async function openHistory() {
+  fireEvent.click(within(document.body).getByRole("button", { name: enAi.header.chatHistory }));
+  await waitFor(() => expect(mocks.historyProps?.open).toBe(true));
 }
 
 function composerBox(): HTMLTextAreaElement {
@@ -823,17 +891,37 @@ function effortLabel(level: string) {
   return enAi.effort.ariaLabel.replace("{{level}}", level);
 }
 
-function pickEffort(rendered: RenderResult, name: string | RegExp) {
-  fireEvent.pointerDown(rendered.getByTestId("ai-effort-selector"), { button: 0, ctrlKey: false });
-  fireEvent.click(rendered.getByRole("menuitemradio", { name }));
+async function pickEffort(rendered: RenderResult, value: string) {
+  fireEvent.click(rendered.getByTestId("ai-effort-selector"));
+  const { slideTo } = await import("@/components/ai/acp/tests/slide-to");
+  fireEvent.keyDown(await slideTo(value), { key: "Escape" });
 }
 
-function webToggle(rendered: RenderResult) {
-  return rendered.getByRole("button", { name: enAi.web.ariaLabel });
+function webToggle(): HTMLElement {
+  const toggle = document.querySelector<HTMLElement>('[data-testid="ai-web-toggle"]');
+  if (!toggle) throw new Error("web toggle missing");
+  return toggle;
 }
 
-function usageButton(rendered: RenderResult) {
-  return rendered.getByRole("button", { name: enAi.header.usageAriaLabel });
+function webPressed(): boolean {
+  return webToggle().getAttribute("aria-pressed") === "true";
+}
+
+function webLocked(): boolean {
+  return webToggle().getAttribute("aria-disabled") === "true";
+}
+
+function toggleWeb() {
+  fireEvent.click(webToggle());
+}
+
+function headerButton(rendered: RenderResult, name: string) {
+  return within(rendered.getByTestId("assistant-header-actions")).getByRole("button", { name });
+}
+
+async function openUsageReport(rendered: RenderResult) {
+  fireEvent.click(headerButton(rendered, enAi.header.usageReport));
+  return rendered.findByTestId("usage-this-chat");
 }
 
 function turnChangesFor(paths: string[]): ChatTurnChanges {
@@ -874,6 +962,68 @@ async function messageAction(action: "regenerate" | "edit", messageId: string) {
 }
 
 describe("ChatCore composer, drafts and attachments", () => {
+  it("shows the new-thread placeholder and the home headline while the chat is empty", async () => {
+    const rendered = await renderChat();
+    expect(composerBox()).toHaveAttribute("placeholder", enAi.composer.placeholderNewThread);
+    expect(rendered.container.querySelector('[data-assistant-home] [data-testid="assistant-home"]')).not.toBeNull();
+    expect(rendered.getByTestId("assistant-home-shelf")).toBeInTheDocument();
+
+    sendFromComposer("First question");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(composerBox()).toHaveAttribute("placeholder", enAi.composer.placeholderDefault);
+    expect(rendered.container.querySelector("[data-assistant-home]")).toBeNull();
+    await completeRun(0, "Answered.");
+  });
+
+  it("docks a delegated agent's request on the composer, titled by the sub-agent, and holds the draft until it is answered", async () => {
+    const sessions = (await import("@/store/acp-sessions")).useAcpSessionsStore.getState();
+    try {
+      seedChat([
+        { id: "u1", role: "user", content: "Check the sources" },
+        {
+          id: "a1",
+          role: "assistant",
+          content: "Asked a helper.",
+          subagents: [
+            { id: "helper", label: "Sources", state: "permission", runtime: "acp", sessionId: "acp-child-1", agentId: "claude" },
+          ],
+        },
+      ]);
+      act(() => useAgentTurnsStore.setState({ threadByChat: { "chat-1": "thread-parent" } }));
+      sessions.permissions = {
+        "acp-child-1": [
+          {
+            id: "request-1",
+            sessionId: "acp-child-1",
+            turnId: "turn-1",
+            title: "Read the linked evidence?",
+            toolCallId: "tool-1",
+            kind: "read",
+            options: [
+              { optionId: "allow-once", name: "Allow once", kind: "allow_once" },
+              { optionId: "reject-once", name: "Decline", kind: "reject_once" },
+            ],
+            expiresAt: Date.now() + 60_000,
+          },
+        ],
+      };
+      const rendered = await renderChat();
+
+      const strip = await rendered.findByTestId("approval-strip");
+      expect(strip).toHaveAccessibleName(`${enAi.approvalRow.kind.read} · claude`);
+      expect(strip).toHaveTextContent("Read the linked evidence?");
+      expect(rendered.container.querySelector("[data-composer-dock] [data-testid=\"approval-strip\"]")).not.toBeNull();
+      expect(rendered.queryByTestId("assistant-approval-notice")).toBeNull();
+      expect(composerBox()).toHaveAttribute("placeholder", enAi.composer.approvalPending);
+      changeComposer("Summarise them next");
+      pressEnter();
+      expect(mocks.runs).toHaveLength(0);
+      expect(composerBox()).toHaveValue("Summarise them next");
+    } finally {
+      sessions.permissions = {};
+    }
+  });
+
   it("keeps a draft's attachments when the panel remounts", async () => {
     const first = await renderChat();
     changeComposer("Compare with my notes");
@@ -1029,7 +1179,7 @@ describe("ChatCore composer, drafts and attachments", () => {
 
     sendFromComposer("Read the slow file");
     expect(rendered.getByRole("button", { name: enAi.composer.send })).toBeDisabled();
-    fireEvent.click(rendered.getByTitle(enAi.suggestions.recompile));
+    fireEvent.click(rendered.getByRole("button", { name: enAi.suggestions.recompile }));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
@@ -1107,8 +1257,8 @@ describe("ChatCore composer, drafts and attachments", () => {
     expect(rendered.queryByTestId("ai-attachment-notice")).toBeNull();
 
     await attach(rendered, [imageFile("plot.png")]);
-    const notice = rendered.getByTestId("ai-attachment-notice");
-    expect(rendered.getAllByRole("status")).toContain(notice);
+    const notice = await rendered.findByTestId("ai-attachment-notice");
+    expect(within(notice).getByRole("status")).toBeInTheDocument();
     expect(notice).toHaveTextContent(
       enAi.attachments.visionUnsupported.replace("{{model}}", "GPT Text"),
     );
@@ -1117,7 +1267,7 @@ describe("ChatCore composer, drafts and attachments", () => {
     expect(rendered.queryByTestId("ai-attachment-notice")).toBeNull();
 
     await attach(rendered, [pdfFile("scan.pdf")]);
-    expect(rendered.getByTestId("ai-attachment-notice")).toHaveTextContent(
+    expect(await rendered.findByTestId("ai-attachment-notice")).toHaveTextContent(
       enAi.attachments.scannedPdf.replace("{{name}}", "scan.pdf").replace("{{model}}", "GPT Text"),
     );
   });
@@ -1184,9 +1334,36 @@ describe("ChatCore composer, drafts and attachments", () => {
       );
     });
 
-    expect(rendered.getByTestId("ai-chat-save-failed")).toHaveTextContent(
+    expect(await rendered.findByTestId("ai-chat-save-failed")).toHaveTextContent(
       enAi.conversation.saveFailed,
     );
+  });
+
+  it("shows a save warning only in the tab on screen, and a dismissal there clears it for every tab", async () => {
+    const tab = (tabId: string, shown: boolean) =>
+      createElement(AgentTabFrameContext.Provider, { value: { tabId, shown }, children: createElement(ChatCore) });
+    const tree = (shownTab: string) =>
+      createElement(
+        QueryClientProvider,
+        { client: createAppQueryClient() },
+        createElement(Fragment, null, tab("t1", shownTab === "t1"), tab("t2", shownTab === "t2")),
+      );
+    const rendered = render(tree("t1"));
+    await waitFor(() => expect(rendered.container.querySelectorAll('[data-tour-configured="true"]')).toHaveLength(2));
+    expect(rendered.container.querySelectorAll('[data-tour="ai-assistant"]')).toHaveLength(1);
+    expect(rendered.container.querySelectorAll('[data-tour="ai-input"]')).toHaveLength(1);
+
+    act(() => {
+      window.dispatchEvent(new CustomEvent("oleafly:chat-save-failed", { detail: { chatId: "chat-1" } }));
+    });
+    expect(await rendered.findAllByTestId("ai-chat-save-failed")).toHaveLength(1);
+
+    rendered.rerender(tree("t2"));
+    expect(rendered.getAllByTestId("ai-chat-save-failed")).toHaveLength(1);
+    fireEvent.click(within(rendered.getByTestId("ai-chat-save-failed")).getByRole("button"));
+    await waitFor(() => expect(rendered.queryByTestId("ai-chat-save-failed")).toBeNull());
+    rendered.rerender(tree("t1"));
+    expect(rendered.queryByTestId("ai-chat-save-failed")).toBeNull();
   });
 
   it("opens an older chat that was loaded as a stub", async () => {
@@ -1210,7 +1387,7 @@ describe("ChatCore composer, drafts and attachments", () => {
     const rendered = await renderChat();
 
     fireEvent.click(rendered.getByRole("button", { name: new RegExp(enAi.home.recentChats, "i") }));
-    const entry = rendered.getByTitle("Earlier review");
+    const entry = rendered.getByRole("button", { name: /^Earlier review/ });
     expect(entry).toHaveTextContent(enAi.home.recentMessages_other.replace("{{count}}", "2"));
     fireEvent.click(entry);
 
@@ -1240,6 +1417,7 @@ describe("ChatCore composer, drafts and attachments", () => {
     mocks.chatRead.mockRejectedValue(new Error("unreadable"));
     await renderChat();
 
+    await openHistory();
     await act(async () => {
       mocks.historyProps?.onOpen(stub);
     });
@@ -1258,55 +1436,51 @@ describe("ChatCore composer, drafts and attachments", () => {
     expect(useChatsStore.getState().activeId).toBe("chat-1");
   });
 
-  it("tells the history how many chats could not be loaded", async () => {
-    useChatsStore.setState({ skippedOnLoad: 3 });
-    await renderChat();
+  it("explains a chat that started from an older commit through its hover hint", async () => {
+    seedChat([{ id: "u1", role: "user", content: "Earlier question" }], { headOid: "old-head" });
+    mocks.gitLog.mockResolvedValue([{ oid: "new-head" }]);
+    const rendered = await renderChat();
 
-    expect(mocks.historyProps?.skipped).toBe(3);
+    const hint = await rendered.findByRole("button", { name: enAi.header.staleChatHint });
+    expect(hint).toHaveAttribute("data-testid", "info-hint");
+    expect(hint).not.toHaveAttribute("aria-expanded");
   });
 
   it("keeps the composer hooks the tours and e2e specs use", async () => {
     const rendered = await renderChat();
 
-    const textarea = rendered.container.querySelector('textarea[placeholder*="Ask AI"]');
+    const textarea = rendered.getByTestId("ai-composer-input");
     expect(textarea).toBe(composerBox());
     expect(textarea).toHaveAttribute("data-tour", "ai-input");
     expect(textarea).toHaveAttribute("role", "combobox");
     expect(rendered.container.querySelector('[data-tour="ai-attachments"]')).toBe(
-      rendered.getByRole("button", { name: enAi.composer.addContext }),
+      rendered.getByTestId("composer-attach"),
     );
 
-    const controls = rendered.getByTestId("ai-composer-controls");
     const left = rendered.getByTestId("ai-composer-controls-left");
-    const right = rendered.getByTestId("ai-composer-controls-right");
-    expect(controls).toContainElement(left);
-    expect(controls).toContainElement(right);
-    expect(left.querySelector('[data-tour="ai-prompts"]')).not.toBeNull();
-    expect(left.querySelector('[data-tour="ai-persona"]')).not.toBeNull();
-    expect(right.querySelector('[data-tour="ai-provider-model"]')).not.toBeNull();
-
-    const usage = right.querySelector('[data-tour="ai-usage"]');
-    expect(usage?.querySelector('button[aria-label="View AI usage"]')).toBe(
-      usageButton(rendered),
-    );
-    expect(usage?.querySelector('[data-testid="ai-context-ring"]')).not.toBeNull();
-    const header = rendered.container.querySelector('[data-tour="ai-assistant-header"]');
-    expect(header?.querySelector('[aria-label="View AI usage"]')).toBeNull();
-    expect(rendered.container.querySelector('[data-tour="ai-assistant"]')).toHaveAttribute(
-      "data-tour-has-usage",
-      "false",
-    );
+    expect(within(left).getByRole("button", { name: "AI model" })).toBeInTheDocument();
+    expect(mocks.pickerTour).toBe("ai-provider-model");
+    const access = within(left).getByTestId("ai-access-picker");
+    const plan = within(left).getByTestId("ai-plan-mode");
+    expect(plan).toHaveTextContent(enAi.composer.plan);
+    expect(within(left).getByTestId("ai-web-toggle")).toHaveTextContent(enAi.web.label);
+    expect(access.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(plan.compareDocumentPosition(webToggle()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mocks.pickerModel).not.toHaveProperty("options");
   });
 
-  it("marks the web button when the model needs a search key to search", async () => {
+  it("marks the web toggle and offers to add a search key when the model needs one to search", async () => {
     mocks.agentWebSearchReady.mockResolvedValue(false);
     const rendered = await renderChat();
-    const web = rendered.getByTestId("ai-web-toggle");
-    expect(web).not.toHaveAttribute("data-needs-key");
+    expect(webToggle().querySelector("[data-attention]")).toBeNull();
+    expect(rendered.queryByTestId("ai-web-key-notice")).toBeNull();
 
-    fireEvent.click(web);
+    toggleWeb();
 
-    await waitFor(() => expect(web).toHaveAttribute("data-needs-key", "true"));
+    await waitFor(() => expect(webToggle().querySelector("[data-attention]")).not.toBeNull());
+    const notice = await rendered.findByTestId("ai-web-key-notice");
+    expect(notice).toHaveTextContent(enAi.web.needsKey);
+    expect(within(notice).getByRole("button", { name: enAi.web.addSearchKey })).toBeInTheDocument();
     expect(mocks.agentWebSearchReady).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(String),
@@ -1406,7 +1580,7 @@ describe("ChatCore effort, web and usage", () => {
     expect(mocks.runs[0].options.effort).toBeUndefined();
     await completeRun(0, "Planned.");
 
-    pickEffort(rendered, enAi.effort.levels.high);
+    await pickEffort(rendered, "high");
     expect(useChatsStore.getState().byId("chat-1")?.effort).toBe("high");
     expect(rendered.getByTestId("ai-effort-selector")).toHaveAccessibleName(
       effortLabel(enAi.effort.levels.high),
@@ -1416,7 +1590,7 @@ describe("ChatCore effort, web and usage", () => {
     expect(mocks.runs[1].options.effort).toBe("high");
     await completeRun(1, "Proved.");
 
-    pickEffort(rendered, new RegExp(enAi.effort.auto));
+    await pickEffort(rendered, "auto");
     expect(useChatsStore.getState().byId("chat-1")).not.toHaveProperty("effort");
     sendFromComposer("Once more");
     await waitFor(() => expect(mocks.runs).toHaveLength(3));
@@ -1438,20 +1612,20 @@ describe("ChatCore effort, web and usage", () => {
   it("remembers effort and web for each chat", async () => {
     configureModel({ id: EFFORT_MODEL });
     const rendered = await renderChat();
-    pickEffort(rendered, enAi.effort.levels.high);
-    fireEvent.click(webToggle(rendered));
+    await pickEffort(rendered, "high");
+    toggleWeb();
     expect(useChatsStore.getState().byId("chat-1")).toMatchObject({
       effort: "high",
       web: { search: true, fetch: true },
     });
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
     expect(rendered.getByTestId("ai-effort-selector")).toHaveAccessibleName(
       effortLabel(enAi.effort.auto),
     );
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "false");
+    expect(webPressed()).toBe(false);
 
-    pickEffort(rendered, enAi.effort.levels.medium);
+    await pickEffort(rendered, "medium");
     expect(rendered.getByTestId("ai-effort-selector")).toHaveAccessibleName(
       effortLabel(enAi.effort.levels.medium),
     );
@@ -1465,11 +1639,12 @@ describe("ChatCore effort, web and usage", () => {
     expect(useChatsStore.getState().byId(created)).not.toHaveProperty("web");
     await completeRun(0, "Started.");
 
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(useChatsStore.getState().byId("chat-1") as StoredChat));
     expect(rendered.getByTestId("ai-effort-selector")).toHaveAccessibleName(
       effortLabel(enAi.effort.levels.high),
     );
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "true");
+    expect(webPressed()).toBe(true);
     sendFromComposer("Back to the first topic");
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
     expect(mocks.runs[1].options.effort).toBe("high");
@@ -1488,19 +1663,19 @@ describe("ChatCore effort, web and usage", () => {
     );
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
-    fireEvent.click(rendered.getByTitle(enAi.suggestions.literatureSweep));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
+    fireEvent.click(rendered.getByRole("button", { name: enAi.suggestions.literatureSweep }));
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     expect(mocks.runs[0].options.web).toEqual({ search: true, fetch: true });
     const sweep = useChatsStore.getState().activeId as string;
     expect(sweep).not.toBe("chat-1");
     expect(useChatsStore.getState().byId(sweep)?.web).toEqual({ search: true, fetch: true });
     await completeRun(0, "Swept.");
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "true");
+    expect(webPressed()).toBe(true);
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(rendered.getByTitle(enAi.suggestions.recompile));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
+    expect(webPressed()).toBe(false);
+    fireEvent.click(rendered.getByRole("button", { name: enAi.suggestions.recompile }));
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
     expect(mocks.runs[1].options.web).toBeUndefined();
     const recompile = useChatsStore.getState().activeId as string;
@@ -1520,7 +1695,7 @@ describe("ChatCore effort, web and usage", () => {
     );
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByTitle(enAi.suggestions.literatureSweep));
+    fireEvent.click(rendered.getByRole("button", { name: enAi.suggestions.literatureSweep }));
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     expect(mocks.runs[0].options.web).toEqual({ search: true, fetch: true });
     expect(useChatsStore.getState().activeId).toBe("chat-1");
@@ -1529,23 +1704,23 @@ describe("ChatCore effort, web and usage", () => {
   });
 
   it("sends web tools only when the toggle is on", async () => {
-    const rendered = await renderChat();
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "false");
+    await renderChat();
+    expect(webPressed()).toBe(false);
     sendFromComposer("No web yet");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     expect(mocks.runs[0].options.web).toBeUndefined();
-    expect(webToggle(rendered)).toBeDisabled();
+    expect(webLocked()).toBe(true);
     await completeRun(0, "Answered.");
 
-    fireEvent.click(webToggle(rendered));
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "true");
+    toggleWeb();
+    expect(webPressed()).toBe(true);
     sendFromComposer("Search the web");
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
     expect(mocks.runs[1].options.web).toEqual({ search: true, fetch: true });
     await completeRun(1, "Searched.");
 
-    fireEvent.click(webToggle(rendered));
-    expect(webToggle(rendered)).toHaveAttribute("aria-pressed", "false");
+    toggleWeb();
+    expect(webPressed()).toBe(false);
     expect(useChatsStore.getState().byId("chat-1")).not.toHaveProperty("web");
     sendFromComposer("Offline again");
     await waitFor(() => expect(mocks.runs).toHaveLength(3));
@@ -1553,9 +1728,9 @@ describe("ChatCore effort, web and usage", () => {
     await completeRun(2, "Offline.");
   });
 
-  it("shows context use in the composer ring and the last run in the popover", async () => {
+  it("shows context use in the picker tooltip and the last run in the Usage report", async () => {
     const rendered = await renderChat();
-    expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-state", "unknown");
+    expect(mocks.pickerModel?.usage?.snapshot.context).toBeUndefined();
     sendFromComposer("Measure the context");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
@@ -1566,18 +1741,14 @@ describe("ChatCore effort, web and usage", () => {
       ),
     );
     await waitFor(() =>
-      expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-tone", "warning"),
-    );
-    fireEvent.mouseEnter(usageButton(rendered).parentElement as HTMLElement);
-    expect(await rendered.findByRole("tooltip")).toHaveTextContent(
-      enAi.usage.contextShare.replace("{{percent}}", "80%"),
+      expect(mocks.pickerModel?.usage?.line).toBe(enAi.usage.contextShare.replace("{{percent}}", "80%")),
     );
 
-    fireEvent.click(usageButton(rendered));
-    const lastRun = await rendered.findByTestId("ai-run-usage");
+    const thisChat = await openUsageReport(rendered);
+    const lastRun = within(thisChat).getByTestId("ai-run-usage");
     expect(lastRun).toHaveTextContent("1,200");
     expect(lastRun).toHaveTextContent("340");
-    expect(rendered.getByTestId("usage-context")).toHaveTextContent(
+    expect(within(thisChat).getByTestId("usage-context")).toHaveTextContent(
       enAi.usage.contextUsed.replace("{{used}}", "160,000").replace("{{size}}", "200,000"),
     );
     await completeRun(0, "Measured.");
@@ -1586,14 +1757,35 @@ describe("ChatCore effort, web and usage", () => {
       outputTokens: 340,
       context: { used: 160_000, size: 200_000 },
     });
-    expect(rendered.container.querySelector('[data-tour="ai-assistant"]')).toHaveAttribute(
-      "data-tour-has-usage",
-      "true",
+    rendered.unmount();
+    await renderChat();
+    expect(mocks.pickerModel?.usage?.snapshot.context).toEqual({ used: 160_000, size: 200_000 });
+  });
+
+  it("keeps the usage ring in the message box before the paperclip and opens the popover from it", async () => {
+    const rendered = await renderChat();
+    const right = rendered.getByTestId("ai-composer-controls-right");
+    const ring = within(right).getByRole("button", { name: enAi.usage.ariaLabel });
+    expect(within(right).getAllByRole("button")[0]).toBe(ring);
+    expect(ring.querySelector('[data-testid="ai-context-ring"]')).toHaveAttribute("data-state", "unknown");
+
+    sendFromComposer("Measure the context");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    act(() =>
+      mocks.runs[0].options.handlers.onUsage?.(
+        { input: 1200, output: 340 },
+        { lastStep: { input: 160_000, output: 0 }, contextWindow: 200_000 },
+      ),
+    );
+    await waitFor(() =>
+      expect(ring.querySelector('[data-testid="ai-context-ring"]')).toHaveAttribute("data-tone", "warning"),
     );
 
-    rendered.unmount();
-    const again = await renderChat();
-    expect(again.getByTestId("ai-context-ring")).toHaveAttribute("data-tone", "warning");
+    fireEvent.click(ring);
+    const lastRun = await rendered.findByTestId("ai-run-usage");
+    expect(lastRun).toHaveTextContent("1,200");
+    expect(lastRun).toHaveTextContent("340");
+    await completeRun(0, "Measured.");
   });
 
   it("measures the context against the model's own window when the catalog knows it", async () => {
@@ -1613,10 +1805,9 @@ describe("ChatCore effort, web and usage", () => {
       ),
     );
     await waitFor(() =>
-      expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-state", "known"),
+      expect(mocks.pickerModel?.usage?.line).toBe(enAi.usage.contextShare.replace("{{percent}}", "40%")),
     );
-    expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-tone", "normal");
-    fireEvent.click(usageButton(rendered));
+    await openUsageReport(rendered);
     expect(await rendered.findByTestId("usage-context")).toHaveTextContent(
       enAi.usage.contextUsed.replace("{{used}}", "160,000").replace("{{size}}", "400,000"),
     );
@@ -1647,7 +1838,7 @@ describe("ChatCore effort, web and usage", () => {
     expect(mocks.queryUsageReport).toHaveBeenCalledWith(
       expect.objectContaining({ sessionIds: ["thread-cost"], pageSize: 1 }),
     );
-    fireEvent.click(usageButton(rendered));
+    await openUsageReport(rendered);
     expect(await rendered.findByTestId("ai-chat-usage")).toHaveTextContent(formatUsd(0.42));
   }, 20_000);
 
@@ -1687,43 +1878,27 @@ describe("ChatCore effort, web and usage", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     expect(mocks.runs[0].options.messages).toHaveLength(25);
 
-    fireEvent.click(usageButton(rendered));
+    await openUsageReport(rendered);
     expect(await rendered.findByTestId("usage-notes")).toHaveTextContent(
       enAi.usage.historyTrimmed_other.replace("{{count}}", "24"),
     );
     await completeRun(0, "Continued.");
   });
 
-  it("shows the stall notice and retry status from the catalog", async () => {
-    const stallChecks: Array<() => void> = [];
-    const nativeSetInterval = window.setInterval.bind(window);
-    const setIntervalSpy = vi.spyOn(window, "setInterval").mockImplementation(((
-      handler: TimerHandler,
-      timeout?: number,
-      ...rest: unknown[]
-    ) => {
-      if (timeout === 5_000 && typeof handler === "function") stallChecks.push(handler as () => void);
-      return nativeSetInterval(handler, timeout, ...rest);
-    }) as typeof window.setInterval);
+  it("shows the retry status from the catalog and runs no stall timer", async () => {
+    const setIntervalSpy = vi.spyOn(window, "setInterval");
     try {
       await renderChat();
       sendFromComposer("Take your time");
       await waitFor(() => expect(mocks.runs).toHaveLength(1));
-      await waitFor(() => expect(mocks.shimmerText).toBe(enAi.chat.reasoning.thinking));
-      await waitFor(() => expect(stallChecks).toHaveLength(1));
-
-      const startedAt = activeChatRun()?.lastPartAt ?? 0;
-      const now = vi.spyOn(Date, "now").mockReturnValue(startedAt + 25_000);
-      try {
-        act(() => stallChecks[0]());
-      } finally {
-        now.mockRestore();
-      }
-      expect(mocks.shimmerText).toBe(enAi.conversation.stillWorking.replace("{{seconds}}", "25"));
+      await waitFor(() => expect(mocks.messageItemProps.at(-1)?.activity).toBe(enAi.chat.timeline.thinking));
+      expect(setIntervalSpy.mock.calls.filter(([, timeout]) => timeout === 5_000)).toEqual([]);
 
       act(() => mocks.runs[0].options.handlers.onRetry?.(2, 3));
-      expect(mocks.shimmerText).toBe(
-        enAi.conversation.retrying.replace("{{attempt}}", "2").replace("{{max}}", "3"),
+      await waitFor(() =>
+        expect(mocks.messageItemProps.at(-1)?.activity).toBe(
+          enAi.conversation.retrying.replace("{{attempt}}", "2").replace("{{max}}", "3"),
+        ),
       );
       await completeRun(0, "Done at last.");
     } finally {
@@ -1841,6 +2016,7 @@ describe("ChatCore drafts per chat and queued follow-ups", () => {
     await renderChat();
     changeComposer("About the first chat");
 
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(other));
     await waitFor(() => expect(useChatsStore.getState().activeId).toBe("chat-2"));
     expect(composerBox()).toHaveValue("");
@@ -1861,7 +2037,7 @@ describe("ChatCore drafts per chat and queued follow-ups", () => {
     const rendered = await renderChat();
     changeComposer("Half a thought");
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
 
     expect(composerBox()).toHaveValue("");
     changeComposer("Text for the new chat");
@@ -1905,6 +2081,47 @@ describe("ChatCore drafts per chat and queued follow-ups", () => {
     await completeRun(1, "Second answer.");
   });
 
+  it("records the model a message is sent with on its chat, under the name the picker shows", async () => {
+    configureModel({ id: "gpt-4o", name: "GPT-4o", metadata: textOnlyMetadata("GPT-4o") });
+    await renderChat();
+    expect(useChatsStore.getState().byId("chat-1")).not.toHaveProperty("model");
+
+    sendFromComposer("First question");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(useChatsStore.getState().byId("chat-1")?.model).toEqual({ providerId: "openai", modelId: "gpt-4o", name: "GPT-4o" });
+    await completeRun(0, "First answer.");
+
+    act(() => mocks.modelSelectorProps?.onChange?.("openai", "gpt-4o-mini"));
+    sendFromComposer("Second question");
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    expect(useChatsStore.getState().byId("chat-1")?.model).toMatchObject({ providerId: "openai", modelId: "gpt-4o-mini" });
+    await completeRun(1, "Second answer.");
+  });
+
+  it.each([
+    ["while the send is still preparing", "tools"],
+    ["while the run is being set up", "budget"],
+  ])("sends once and empties the box when Enter is pressed again %s", async (_when, step) => {
+    let release: () => void = () => {};
+    const held = step === "tools" ? mocks.mcpAgentToolsList : mocks.checkProjectBudget;
+    await renderChat();
+    await waitFor(() => expect(mocks.mcpAgentToolsList).toHaveBeenCalled());
+    await act(async () => {});
+    held.mockClear().mockImplementation(
+      () => new Promise((resolve) => { release = () => resolve(step === "tools" ? [] : "ok"); }),
+    );
+    sendFromComposer("Only once");
+    await waitFor(() => expect(held).toHaveBeenCalled());
+    pressEnter();
+
+    await act(async () => release());
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(composerBox().value).toBe("");
+    expect(Object.values(useAgentTurnsStore.getState().queuedByChat).flat()).toEqual([]);
+    await completeRun(0, "Done.");
+    expect(mocks.runs).toHaveLength(1);
+  });
+
   it("does not switch chats while a send is still preparing", async () => {
     let release: () => void = () => {};
     mocks.mcpAgentToolsList.mockImplementation(
@@ -1915,6 +2132,7 @@ describe("ChatCore drafts per chat and queued follow-ups", () => {
     sendFromComposer("For the first chat");
     await waitFor(() => expect(mocks.mcpAgentToolsList).toHaveBeenCalled());
 
+    await openHistory();
     await act(async () => {
       mocks.historyProps?.onOpen(other);
     });
@@ -2282,7 +2500,7 @@ describe("ChatCore message actions", () => {
   it("puts the draft from before an edit back when a new chat starts", async () => {
     const rendered = await editWithDraft();
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
 
     expect(rendered.queryByTestId("ai-edit-banner")).toBeNull();
     const projectId = useFilesStore.getState().projectId as string;
@@ -2290,6 +2508,7 @@ describe("ChatCore message actions", () => {
     expect(composerBox()).toHaveValue("");
     expect(rendered.queryByText("notes.txt")).toBeNull();
     expect(savedMessages().map((message) => message.content)).toContain("Plot the results");
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(useChatsStore.getState().byId("chat-1") as StoredChat));
     await waitFor(() => expect(composerBox()).toHaveValue("Unsent draft"));
     expect(rendered.getByText("notes.txt")).toHaveAttribute("data-status", "ready");
@@ -2309,6 +2528,7 @@ describe("ChatCore message actions", () => {
     useChatsStore.setState((state) => ({ chats: [...state.chats, other] }));
     const rendered = await editWithDraft();
 
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(other));
 
     await waitFor(() => expect(useChatsStore.getState().activeId).toBe("chat-2"));
@@ -2520,6 +2740,7 @@ describe("ChatCore message actions", () => {
     await waitFor(() => expect(rendered.getByRole("button", { name: enAi.composer.stop })).toBeTruthy());
     const chatId = useChatsStore.getState().activeId as string;
 
+    await openHistory();
     act(() => mocks.historyProps?.onDelete(chatId));
 
     await waitFor(() => expect(activeChatRun()).toBeNull());
@@ -2643,6 +2864,7 @@ describe("ChatCore chats, runs and what each keeps", () => {
     const image = "data:image/png;base64,UExPVA==";
     await runLoadImage(image);
     await completeRun(0, "It shows a rising curve.");
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(other));
     await waitFor(() => expect(useChatsStore.getState().activeId).toBe("chat-2"));
 
@@ -2667,15 +2889,17 @@ describe("ChatCore chats, runs and what each keeps", () => {
       ),
     );
     await completeRun(0, "Measured.");
-    expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-tone", "warning");
+    const measured = enAi.usage.contextShare.replace("{{percent}}", "80%");
+    expect(mocks.pickerModel?.usage?.line).toBe(measured);
 
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(other));
-    await waitFor(() => expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-state", "unknown"));
+    await waitFor(() => expect(mocks.pickerModel?.usage?.snapshot.context).toBeUndefined());
 
     act(() => mocks.historyProps?.onOpen(useChatsStore.getState().byId("chat-1") as StoredChat));
-    await waitFor(() => expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-tone", "warning"));
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
-    await waitFor(() => expect(rendered.getByTestId("ai-context-ring")).toHaveAttribute("data-state", "unknown"));
+    await waitFor(() => expect(mocks.pickerModel?.usage?.line).toBe(measured));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
+    await waitFor(() => expect(mocks.pickerModel?.usage?.snapshot.context).toBeUndefined());
   });
 
   it("does not open an older chat that finished loading after the project changed", async () => {
@@ -2689,6 +2913,7 @@ describe("ChatCore chats, runs and what each keeps", () => {
     mocks.chatRead.mockReturnValue(new Promise((resolve) => { read = resolve; }));
     const rendered = await renderChat();
 
+    await openHistory();
     act(() => mocks.historyProps?.onOpen(stub));
     await waitFor(() => expect(mocks.chatRead).toHaveBeenCalledWith(projectId, "chat-2"));
     act(() => {
@@ -2743,6 +2968,7 @@ describe("ChatCore chats, runs and what each keeps", () => {
     await messageAction("edit", "u1");
     expect(composerBox()).toHaveValue("Plot the results");
 
+    await openHistory();
     act(() => mocks.historyProps?.onDelete("chat-1"));
 
     await waitFor(() => expect(useChatsStore.getState().activeId).toBeNull());
@@ -2898,15 +3124,15 @@ describe("ChatCore key-less custom providers", () => {
     await completeRun(1, "Hosted answer.");
   });
 
-  it("returns to the configured key-less provider with the composer intact on a new chat", async () => {
+  it("keeps the key-less model picked in this session with the composer intact on a new chat", async () => {
     configureCustom();
     const rendered = await renderChat();
     act(() => mocks.modelSelectorProps?.onChange?.("lemonade", "Llama-3.2-1B"));
     expect(mocks.modelSelectorProps?.modelId).toBe("Llama-3.2-1B");
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.newChat }));
+    fireEvent.click(headerButton(rendered, enAi.header.newChat));
 
-    expect(mocks.modelSelectorProps?.modelId).toBe("Qwen3-4B");
+    expect(mocks.modelSelectorProps?.modelId).toBe("Llama-3.2-1B");
     expect(composerBox()).toBeTruthy();
     expect(rendered.container.querySelector('[data-tour-configured="true"]')).not.toBeNull();
   });
@@ -3055,6 +3281,45 @@ describe("ChatCore context chips", () => {
     ]);
   });
 
+  it("opens the chat a hand-off was meant for and sends it there", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const target: StoredChat = {
+      id: "chat-2",
+      projectId,
+      title: "Earlier turn",
+      createdAt: 1,
+      updatedAt: 2,
+      headOid: null,
+      messages: [{ id: "u9", role: "user", content: "Tighten section 2" }],
+    };
+    useChatsStore.setState((state) => ({ chats: [...state.chats, target] }));
+    await renderChat();
+    act(() => useAgentHandoffStore.getState().handoff("Here's my review", { autoSend: true, chatId: "chat-2" }));
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(useChatsStore.getState().activeId).toBe("chat-2");
+    expect(lastUserContent(0)).toBe("Here's my review");
+    expect(useAgentHandoffStore.getState().pendingChatId).toBeNull();
+    await completeRun(0, "Revised.");
+    expect(savedMessages("chat-2").map((message) => message.content)).toContain("Here's my review");
+  });
+
+  it("still delivers a hand-off whose chat can't be opened, in the chat on screen", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    useChatsStore.setState((state) => ({
+      chats: [
+        ...state.chats,
+        { id: "chat-3", projectId, title: "Unreadable", createdAt: 1, updatedAt: 2, headOid: null, messages: [], stub: true, messageCount: 2 },
+      ],
+    }));
+    mocks.chatRead.mockRejectedValue(new Error("unreadable"));
+    await renderChat();
+    act(() => useAgentHandoffStore.getState().handoff("Here's my review", { autoSend: true, chatId: "chat-3" }));
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(useChatsStore.getState().activeId).toBe("chat-1");
+    expect(lastUserContent(0)).toBe("Here's my review");
+    await completeRun(0, "Revised.");
+  });
+
   it("puts handed-off context in the composer with an empty box", async () => {
     const rendered = await renderChat();
     act(() => useAgentHandoffStore.getState().handoff("", { autoSend: false, context: [note] }));
@@ -3064,6 +3329,20 @@ describe("ChatCore context chips", () => {
     expect(composerBox()).toHaveValue("");
     expect(mocks.runs).toHaveLength(0);
     expect(sent).not.toHaveBeenCalled();
+  });
+
+  it("puts a hand-off it does not send in the composer with the caret at the end", async () => {
+    await renderChat();
+    changeComposer("Keep this");
+    act(() => useAgentHandoffStore.getState().handoff("Explain this error", { autoSend: false }));
+
+    await waitFor(() => expect(document.activeElement).toBe(composerBox()));
+    const box = composerBox();
+    expect(box.value.startsWith("Keep this")).toBe(true);
+    expect(box.value.endsWith("Explain this error")).toBe(true);
+    expect(box.selectionStart).toBe(box.value.length);
+    expect(box.selectionEnd).toBe(box.value.length);
+    expect(mocks.runs).toHaveLength(0);
   });
 
   it("sends the context again when its message is regenerated", async () => {
@@ -3077,5 +3356,88 @@ describe("ChatCore context chips", () => {
     expect(lastUserContent(0)).toBe("Note on page 2 (main.tex):\n```\nFix the sign in n1\n```");
     expect(savedMessages()[0]).toMatchObject({ content: "", context: [note] });
     await completeRun(0, "Fixed again.");
+  });
+});
+
+describe("ChatCore model picker from the prompt", () => {
+  function configureRetired() {
+    mocks.getConfig.mockResolvedValue({
+      ai_provider: "openai",
+      ai_model: "gpt-retired",
+      ai_api_key: "test-key",
+      ai_keys: { openai: "test-key" },
+      ai_provider_models: {
+        openai: [{ id: "gpt-4o", name: "GPT-4o", enabled: true, source: "fetched" }],
+      },
+      ai_model_probes: {},
+      ai_custom_providers: [],
+      ai_system_prompt: "",
+      ai_personas: [],
+    });
+  }
+
+  it("holds a send with a model its provider no longer offers until the person confirms it", async () => {
+    configureRetired();
+    const rendered = await renderChat();
+    const notice = await rendered.findByTestId("ai-model-notice");
+    expect(notice).toHaveTextContent(enAi.models.unavailableNote);
+
+    sendFromComposer("Hello");
+    expect(mocks.runs).toHaveLength(0);
+    await waitFor(() => expect(mocks.modelSelectorProps?.open).toBe(true));
+    expect(composerBox()).toHaveValue("Hello");
+
+    act(() => mocks.modelSelectorProps?.onOpenChange?.(false));
+    fireEvent.click(within(rendered.getByTestId("ai-model-notice")).getByTestId("ai-model-use-anyway"));
+    await waitFor(() => expect(rendered.queryByTestId("ai-model-notice")).toBeNull());
+    pressEnter();
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    await completeRun(0, "Hi.");
+  });
+
+  it("counts picking the retired model again in the picker as confirming it", async () => {
+    configureRetired();
+    const rendered = await renderChat();
+    await rendered.findByTestId("ai-model-notice");
+    act(() => mocks.modelSelectorProps?.onChange?.("openai", "gpt-retired"));
+    await waitFor(() => expect(rendered.queryByTestId("ai-model-notice")).toBeNull());
+    sendFromComposer("Hello");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    await completeRun(0, "Hi.");
+  });
+
+  it("opens the picker with its key while the prompt has focus, once a key is set", async () => {
+    const { useShortcutStore } = await import("@/store/shortcuts");
+    await renderChat();
+    const chord = { key: "M", ctrlKey: true, shiftKey: true };
+    fireEvent.keyDown(composerBox(), chord);
+    expect(mocks.modelSelectorProps?.open).toBe(false);
+    act(() => useShortcutStore.getState().setBinding("assistantModelPicker", { key: "m", ctrl: true, shift: true }));
+    try {
+      fireEvent.keyDown(composerBox(), chord);
+      await waitFor(() => expect(mocks.modelSelectorProps?.open).toBe(true));
+    } finally {
+      act(() => useShortcutStore.getState().resetBinding("assistantModelPicker"));
+    }
+  });
+});
+
+describe("ChatCore without a provider", () => {
+  it("offers a CLI agent on the connect screen and switches the workspace to it", async () => {
+    mocks.getConfig.mockResolvedValue({
+      ai_provider: "openai",
+      ai_model: "gpt-4o",
+      ai_api_key: "",
+      ai_keys: {},
+      ai_provider_models: {},
+      ai_custom_providers: [],
+      ai_system_prompt: "",
+      ai_personas: [],
+    });
+    useAssistantRuntimeStore.setState({ runtime: "built-in", runtimeByScope: {} });
+    const rendered = render(createElement(QueryClientProvider, { client: createAppQueryClient() }, createElement(ChatCore)));
+    fireEvent.click(await rendered.findByRole("button", { name: enAi.provider.useCliAgent }));
+    expect(useAssistantRuntimeStore.getState().runtime).toBe("acp");
+    expect(rendered.container.querySelector("[data-chat-composer]")).toBeNull();
   });
 });

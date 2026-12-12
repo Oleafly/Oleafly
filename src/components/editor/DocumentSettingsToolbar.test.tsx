@@ -8,6 +8,8 @@ import type { DocumentEngineDescriptor } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 
+vi.mock("@/components/editor/DocumentInsightsPanel", () => ({ DocumentInsightsPanel: () => <div data-testid="insights-panel" /> }));
+vi.mock("@/components/editor/DocumentSettingsPanel", () => ({ DocumentSettingsPanel: () => <div data-testid="settings-panel" /> }));
 vi.mock("@oleafly/preview", () => ({
   registerPdfView: vi.fn(),
   clearPdfView: vi.fn(),
@@ -45,7 +47,7 @@ afterEach(() => {
 });
 
 describe("Document settings toolbar buttons", () => {
-  it("open the settings panel from the LaTeX toolbar, after Packages and Insights", () => {
+  it("open the settings panel from the LaTeX toolbar, after Packages and Insights", async () => {
     useFilesStore.setState({ engine: { ...LATEX_ENGINE, id: "latexmk" }, engineLoaded: true, projectKind: "document" });
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />);
     const packages = screen.getByRole("button", { name: en.toolbar.latexPackages });
@@ -55,9 +57,10 @@ describe("Document settings toolbar buttons", () => {
     expect(follows(insights, settings)).toBe(true);
     fireEvent.click(settings);
     expect(useTypstDocumentPanelStore.getState().panel).toBe("settings");
+    expect(await screen.findByTestId("settings-panel")).toBeInTheDocument();
   });
 
-  it("open the settings panel from the Markdown toolbar, after Insights", () => {
+  it("open the settings panel from the Markdown toolbar, after Insights", async () => {
     useFilesStore.setState({ engine: MARKDOWN_ENGINE, engineLoaded: true, projectKind: "document" });
     render(<MarkdownToolbar wysiwyg onToggleWysiwyg={vi.fn()} />);
     const insights = screen.getByRole("button", { name: en.typstInsights.title });
@@ -65,6 +68,7 @@ describe("Document settings toolbar buttons", () => {
     expect(follows(insights, settings)).toBe(true);
     fireEvent.click(settings);
     expect(useTypstDocumentPanelStore.getState().panel).toBe("settings");
+    expect(await screen.findByTestId("settings-panel")).toBeInTheDocument();
   });
 
   it("are hidden for diagram projects and on toolbars of other engines", () => {

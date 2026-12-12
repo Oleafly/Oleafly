@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Assistant runtime",
     "builtIn": "Oleafly Agent",
     "cli": "CLI Agent"
   },
   "shell": {
     "float": "Float the assistant",
-    "floatAriaLabel": "Float the assistant over the app",
     "overlayTitle": "AI assistant",
     "dockAriaLabel": "Dock chat back to the sidebar",
     "floatingNotice": "The assistant is floating over the app.",
@@ -39,42 +37,12 @@
     },
     "selectorAriaLabel": "Approval mode. {{mode}}",
     "editProjectRules": "Edit project rules",
-    "confirm": {
-      "command": "Confirm command",
-      "externalTool": "Confirm external tool action",
-      "internet": "Confirm internet access",
-      "edit": "Confirm AI edit",
-      "researchTask": "Confirm research task",
-      "note": "Confirm new note"
-    },
-    "headline": {
-      "command": "The assistant wants to run this command",
-      "externalTool": "The assistant wants to use an external tool",
-      "internet": "The assistant wants to access the internet",
-      "edit": "The assistant wants to change your files",
-      "researchTask": "The assistant wants to create a research task",
-      "note": "The assistant wants to create a note"
-    },
     "mcpNote": "This sends the arguments below to the configured MCP server.",
-    "line": "line {{line}}",
     "sessionAutoApprove": "Session auto-approve is on for writes (deletes still need a click).",
-    "commandLabel": "Command",
     "workingDirectory": "Working directory",
     "mcpServer": "MCP server",
     "toolLabel": "Tool",
-    "arguments": "Arguments",
     "figureAlt": "Figure preview",
-    "firstChange": "first change · L{{line}}",
-    "reject": "Reject",
-    "alwaysInProject": "Always in this project",
-    "alwaysInProjectAriaLabel": "Always allow in this project",
-    "alwaysAllow": "Always allow",
-    "approve": "Approve",
-    "external": {
-      "title": "External agent request (MCP)",
-      "moreWaiting_one": "{{count}} more waiting",
-      "moreWaiting_other": "{{count}} more waiting"
-    },
     "researchTask": {
       "note": "The task works on its own in a copy of the project. You review its changes afterwards.",
       "title": "Title",
@@ -125,17 +93,11 @@
     "sentAsText": "{{name}} was sent as text because this model can't read it as a file.",
     "skipped": "{{name}} was not sent.",
     "dropUnreadable": "{{names}} could not be read.",
-    "notReplayed": "Files from an older version can't be sent again: {{names}}."
+    "notReplayed": "Files from an older version can't be sent again: {{names}}.",
+    "preview": "Preview {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "PLAN",
-      "step": "STEP {{current}}/{{total}}",
-      "review": "REVIEW"
-    },
     "plan": {
-      "detailsAriaLabel": "Plan details",
-      "headingPlan": "Plan",
       "headingChanges": "Changes",
       "approve": "Approve plan",
       "revise": "Revise",
@@ -156,25 +118,12 @@
       "committed": "Committed {{commit}}"
     },
     "runSummary": {
-      "plan": "Plan",
       "stepsDone": "{{done}}/{{total}} done",
       "filesChanged_one": "{{count}} file changed",
       "filesChanged_other": "{{count}} files changed"
     },
     "copyMessage": "Copy message",
-    "exploration": {
-      "explored": "Explored",
-      "exploredItems": "Explored {{items}}",
-      "files_one": "a file",
-      "files_other": "{{count}} files",
-      "searches_one": "a search",
-      "searches_other": "{{count}} searches",
-      "lists_one": "a list",
-      "lists_other": "{{count}} lists"
-    },
     "reasoning": {
-      "thinking": "Thinking…",
-      "thoughtFor": "Thought for {{seconds}}s",
       "label": "Reasoning"
     },
     "subagent": {
@@ -186,11 +135,6 @@
       "errorBody": "The agent could not complete this task.",
       "stoppedBody": "The task was stopped before it answered.",
       "openTask": "Open task"
-    },
-    "workedSteps": {
-      "duration": "Worked for {{seconds}}s",
-      "steps_one": "Worked through {{count}} step",
-      "steps_other": "Worked through {{count}} steps"
     },
     "steered": "Steered",
     "toolOutputError": "Error: {{message}}",
@@ -209,41 +153,111 @@
         "inSettings": "in Settings, AI Assistant",
         "modelMenu": "from the model menu above"
       }
+    },
+    "timeline": {
+      "openDiff": "Open diff",
+      "workingFor": "Working for {{duration}}",
+      "working": "Working",
+      "workedFor": "Worked for {{duration}}",
+      "worked": "Worked",
+      "stoppedAfter": "You stopped after {{duration}}",
+      "stoppedResponse": "You stopped this response",
+      "continuedFor": "Continued for {{duration}}",
+      "continued": "Continued",
+      "thinking": "Thinking",
+      "thoughtFor": "Thought for {{duration}}",
+      "toolFailed": "{{label}}, tool call failed",
+      "stoppedBadge": "Stopped",
+      "finished": "{{agent}} finished",
+      "stopped": "{{agent}} stopped"
+    },
+    "queue": {
+      "label_one": "{{count}} queued message",
+      "label_other": "{{count}} queued messages",
+      "item": "Queued message {{position}} of {{count}}, not sent",
+      "showAll_one": "Show all {{count}} queued",
+      "showAll_other": "Show all {{count}} queued",
+      "showFewer": "Show fewer",
+      "sendNow": "Send now",
+      "status": {
+        "queued": "Queued for the next turn",
+        "waiting": "Waiting for a safe point in the run",
+        "sending": "Sent as the next turn",
+        "steered": "Steered into the running turn"
+      },
+      "attachments_one": "{{count}} attachment",
+      "attachments_other": "{{count}} attachments"
+    },
+    "codeBlock": {
+      "runInTerminal": "Run in terminal"
     }
   },
   "composer": {
-    "addContext": "Add context",
     "mentionMenuAgentsAndFiles": "Agents and project files",
     "mentionMenuFiles": "Project files",
     "mentionHeadingAgents": "Delegate to an agent",
     "mentionHeadingFiles": "Project files",
     "slashMenuAriaLabel": "Slash commands",
     "placeholderEngineUnavailable": "Document engine unavailable. AI editing disabled",
-    "placeholderDefault": "Ask AI to help with your document…",
+    "placeholderDefault": "Ask anything. Type @ for files and folders, $ for skills, or / for commands",
     "planRevisionPlaceholder": "Describe what to change in the plan",
     "prompts": "Prompts",
-    "promptShortcutsAriaLabel": "Prompt shortcuts",
     "persona": "Persona",
     "personaActiveTooltip": "{{name}} is active and replaces your default instructions.",
-    "personaChoose": "Choose persona",
-    "personaActiveAriaLabel": "Persona. {{name}} active and replacing default instructions.",
-    "personaCreate": "Create a persona in Settings",
     "personaNone": "None",
-    "planModeOn": "Plan mode on",
-    "planModeOff": "Plan mode off",
     "planModeAriaLabel": "Plan mode",
-    "plan": "Plan",
-    "planModeInfo": "About plan mode",
     "planModeHint": "Plan mode: the assistant proposes a plan before editing. Turn Plan off to give the assistant direct access to all tools.",
     "stop": "Stop",
-    "stopTitle": "Stop generating",
     "send": "Send",
     "checkAgain": "Check again",
     "resizeHandle": "Resize the message box",
     "resizeHint": "Drag to resize. Double-click to reset.",
     "removeContext": "Remove {{label}}",
     "contextFailed": "Could not read the attached context. The message was not sent.",
-    "contextTooLarge": "The attached context is too long. Remove some and try again."
+    "contextTooLarge": "The attached context is too long. Remove some and try again.",
+    "messageAgent": "Message {{agent}}",
+    "queue": "Queue message",
+    "steerHint": "Hold {{key}} and click to send it into the running turn",
+    "stopping": "Stopping",
+    "stopAgain": "Stop again",
+    "moreControls": "More controls",
+    "branch": "Branch {{branch}}",
+    "stripLabel": "Project folder and branch",
+    "placeholderNewThread": "Describe a change, ask a question, or attach images",
+    "noSkills": "No matching skills. Type / for commands.",
+    "lockedWhileRunning": "You can change this when the assistant finishes.",
+    "approvalPending": "Resolve this approval request to continue",
+    "plan": "Plan",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Workspace",
+      "checkout": "Current checkout",
+      "folder": "Project folder",
+      "worktree": "New worktree",
+      "copy": "Own copy",
+      "choice": "Workspace: {{name}}",
+      "locked": "A chat keeps the workspace it started in.",
+      "fromCurrentFiles": "Starts from the current files, uncommitted edits included."
+    },
+    "dictation": {
+      "dictate": "Dictate",
+      "bar": "Dictation",
+      "starting": "Waiting for the microphone…",
+      "transcribing": "Transcribing…",
+      "transcribingPart": "Transcribing part {{chunk}} of {{chunks}}…",
+      "deniedMac": "Microphone access is off. Turn it on in System Settings > Privacy & Security > Microphone, then try again.",
+      "deniedWindows": "Microphone access is off. Turn it on in Settings > Privacy & security > Microphone, then try again.",
+      "deniedLinux": "Microphone access is off. Allow it in your system's sound or privacy settings, then try again.",
+      "openPrivacy": "Open Privacy Settings",
+      "noMicrophone": "No microphone was found.",
+      "noSpeech": "No speech was heard. Check that the right microphone is chosen in the dictation settings.",
+      "modelMissing": "The dictation model is not downloaded.",
+      "download": "Download model ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Downloading model ({{progress}})",
+      "downloadFailed": "The download failed: {{message}}",
+      "failed": "Dictation failed: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -277,10 +291,6 @@
     "recordSkill": {
       "label": "Record a skill",
       "description": "Save this chat's approach as an editable draft"
-    },
-    "files": {
-      "label": "Files",
-      "description": "Attach files to your next message"
     }
   },
   "models": {
@@ -306,23 +316,43 @@
     "blockedWithReason": "This model is blocked for the assistant: {{reason}}",
     "blocked": "This model is blocked for the assistant.",
     "probeFailedWithDetail": "Could not check this model. {{detail}}",
-    "probeFailed": "Could not check this model."
+    "probeFailed": "Could not check this model.",
+    "railLabel": "Providers and agents",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Loading models",
+    "noProvider": "No AI provider is set up yet.",
+    "setUpProvider": "Set up a provider",
+    "agentsFailed": "Couldn't load the CLI agents.",
+    "favorites": "Favorites",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "noFavorites": "No favorites yet",
+    "noFavoritesHint": "Star a model to keep it here.",
+    "legacy": "Legacy models",
+    "legacyCount_one": "{{count}} model",
+    "legacyCount_other": "{{count}} models",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "New model",
+    "picked": "Switched to {{name}}",
+    "favoriteFailed": "Couldn't save the favorite. Try again.",
+    "current": "Current model",
+    "unavailable": "Unavailable",
+    "unavailableNote": "This provider no longer offers this model.",
+    "railNotReady": "{{name}} needs setup",
+    "railUnavailable": "{{name}} isn't available",
+    "useAnyway": "Use anyway"
   },
   "history": {
     "title": "Chat history",
-    "closeBackdrop": "Close chat history",
     "searchLabel": "Search chats",
     "searchPlaceholder": "Search titles and messages",
     "emptyProject": "No saved chats for this project yet.",
     "emptySearch": "No chats match that search.",
-    "untitled": "New chat",
-    "staleTitle": "This chat was started from an older version of the project",
-    "staleBadge": "older version",
-    "messages_one": "{{count}} msg",
-    "messages_other": "{{count}} msgs",
-    "tokens": "~{{amount}} tok",
+    "untitled": "Untitled chat",
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages",
     "deleteAriaLabel": "Delete {{title}}",
-    "deleteFallbackTitle": "chat",
     "deleteTitle": "Delete chat",
     "relative": {
       "justNow": "just now",
@@ -332,7 +362,14 @@
     },
     "skipped_one": "{{count}} chat could not be loaded. It is still on disk.",
     "skipped_other": "{{count}} chats could not be loaded. They are still on disk.",
-    "openFailed": "Couldn't open this chat."
+    "openFailed": "Couldn't open this chat.",
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "Previous 7 days",
+      "older": "Older"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -399,9 +436,7 @@
       "skills": "Skills",
       "system": "System"
     },
-    "managerAriaLabel": "Manage agent tools",
     "managerHeading": "Tools",
-    "managerTooltip": "Tools",
     "noDescription": "No description provided.",
     "notes": {
       "latexOnly": "LaTeX projects only",
@@ -423,8 +458,6 @@
     }
   },
   "toolCard": {
-    "approved": "Approved",
-    "rejected": "Rejected",
     "binaryPreview": "This linked file is binary, so it cannot be previewed here.",
     "previewTruncated": "Preview stopped at 256 KiB.",
     "previewFailed": "This linked source could not be previewed.",
@@ -435,7 +468,8 @@
     "openSource": "Open source",
     "openSourceTitled": "Open source: {{title}}",
     "openTask": "Open task",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Change to {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Rendered figure preview",
@@ -446,6 +480,7 @@
     "tikzTab": "TikZ",
     "saving": "Saving",
     "saveToProject": "Save to project",
+    "enlarge": "Enlarge",
     "copyCode": "Copy code",
     "saved": "Saved {{path}}",
     "saveNeedsProject": "Open a project to save this figure.",
@@ -487,19 +522,12 @@
   },
   "acp": {
     "newConversation": "New conversation",
-    "savedConversations": "Saved conversations",
     "untitledConversation": "Untitled conversation",
     "agentSetup": "Agent setup",
     "usageReport": "Usage report",
     "permission": {
-      "ariaLabel": "Agent permission",
-      "namedHeadline": "{{agent}} needs permission",
-      "headline": "The agent needs permission",
       "expired": "This request expired. Ask the agent to try again.",
-      "dismiss": "Dismiss",
       "diff": {
-        "showChange": "Show change",
-        "hideChange": "Hide change",
         "large": "Large change to {{path}}. Review it after the turn.",
         "label": "Proposed change to {{path}}",
         "loading": "Loading the change…"
@@ -522,7 +550,6 @@
     "loadEarlier": "Load earlier activity",
     "starting": "Starting {{agent}}",
     "startingFallback": "the agent",
-    "startingHint": "The agent's command line tool is launching. This takes a few seconds the first time.",
     "readySubtitle": "{{agent}} is ready in this project",
     "projectSubtitle": "Working on \"{{project}}\"",
     "signInFallback": "Sign in using this agent's CLI, then reconnect.",
@@ -532,21 +559,15 @@
     "delegatedConversation": "This conversation belongs to a delegated agent run.",
     "noResume": "This agent cannot resume saved conversations. Start a new conversation when you are ready.",
     "composerAriaLabel": "Message CLI agent",
-    "composerPlaceholderReady": "Ask the agent to work on this project",
     "composerPlaceholderIdle": "Start or reconnect a conversation to send a message",
-    "startConversation": "Start a conversation with {{agent}}",
-    "startConversationFallback": "an agent",
-    "agentModel": "Agent model",
     "modelManaged": "Model managed by the agent",
-    "stop": "Stop",
+    "stopStuck": "{{agent}} hasn't stopped yet",
+    "stopDisconnect": "Disconnect",
     "stopReason": {
       "refusal": "The agent declined to continue this request.",
       "maxTokens": "The agent reached its output limit and stopped.",
       "maxTurnRequests": "The agent reached its request limit for this turn and stopped."
     },
-    "stopTitle": "Stop the agent",
-    "send": "Send",
-    "connecting": "Connecting",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "connecting",
@@ -557,11 +578,6 @@
       "cancelled": "cancelled",
       "disconnected": "disconnected",
       "failed": "failed"
-    },
-    "roster": {
-      "bridgeMissing": "install the bridge in Agent setup",
-      "cliMissing": "CLI not found on this computer",
-      "unavailable": "not available on this computer"
     },
     "messageTooLarge": "This message and its images are too large. Shorten the message or remove an image.",
     "terminalCommand": "The agent is running a terminal command.",
@@ -588,7 +604,8 @@
       "cliMissingNextStep": "Install {{cli}}, or choose where it's installed.",
       "installUnavailable": "Oleafly can't install this bridge on this computer.",
       "builtIn": "Built in",
-      "showAgent": "Show"
+      "showAgent": "Show",
+      "needsSetup": "{{agent}} needs setup"
     },
     "export": {
       "menuItem": "Export conversation…",
@@ -615,20 +632,17 @@
       "permissionProfile": "Approval mode",
       "commits": "Commits"
     },
-    "composerPlaceholderStart": "Message {{agent}} to start a conversation",
     "composerPlaceholderConnecting": "Type now. It sends when the agent is ready.",
     "composerPlaceholderRunning": "Type your next message. It sends when the agent finishes.",
     "attachFile": "Attach files",
     "composer": {
       "tooManyAttachments": "Attach up to 10 files to one message.",
       "imagesUnsupported": "This agent does not accept images. Remove them and try again.",
-      "attachmentsNotReady": "Wait for the attachments to finish preparing.",
-      "removeSelection": "Remove quote {{label}}"
+      "attachmentsNotReady": "Wait for the attachments to finish preparing."
     },
     "queue": {
       "queued": "Queued: sends when the agent finishes",
       "remove": "Remove queued message",
-      "sendNow": "Send now",
       "sendFailed": "This message was not sent. Send it again or remove it.",
       "queuedConnecting": "Queued: sends when the agent is ready",
       "queuedSignIn": "Queued: sends after you sign in",
@@ -636,20 +650,28 @@
       "edit": "Edit"
     },
     "slash": {
-      "commands": "Agent commands",
-      "skills": "Skills"
+      "commands": "Agent commands"
     },
     "controls": {
-      "effort": "Effort",
-      "mode": "Mode",
-      "more": "More agent options",
-      "blockedMode": "Off in Oleafly",
-      "blockedModeHint": "Oleafly keeps permission checks on, so this mode is not available."
+      "blockedModeHint": "Oleafly keeps permission checks on, so {{mode}} is not offered.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Applies after this turn.",
+      "contextWindow": {
+        "heading": "Context window",
+        "ariaLabel": "Context window: {{value}}",
+        "standard": "200k tokens",
+        "long": "1M tokens",
+        "description": "1M tokens keeps more of a long manuscript in one conversation. It needs a plan or key that allows long context and uses your allowance faster."
+      },
+      "autoCompact": {
+        "heading": "Auto-compact",
+        "ariaLabel": "Auto-compact: {{value}}",
+        "automatic": "Automatic ({{agent}})",
+        "at": "At {{tokens}} tokens",
+        "footer": "Applies from your next message. Oleafly restarts {{agent}} and resumes this conversation."
+      }
     },
     "usage": {
-      "ariaLabel": "View agent usage",
-      "tooltip": "Usage for this conversation",
-      "contextShare": "{{percent}}% of the context window used",
       "window": {
         "fiveHour": "5-hour session",
         "weekly": "Weekly, all models",
@@ -658,8 +680,7 @@
         "overage": "Extra usage",
         "other": "Usage limit {{id}}"
       },
-      "costIn": "The agent reported a cost of {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "The agent reported a cost of {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Summarizing earlier context",
@@ -675,7 +696,8 @@
       "noProject": "Open a project to sign in from the terminal.",
       "signOut": "Sign out",
       "confirmTerminal": "{{agent}} signs in through the command below, which runs in a terminal tab. Check it before you agree.",
-      "remote": "This conversation runs on another machine. Sign in to the agent there."
+      "remote": "This conversation runs on another machine. Sign in to the agent there.",
+      "title": "Sign in to {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Agent request",
@@ -695,12 +717,7 @@
       "banner": "Hermes runs on {{host}} over SSH. Its changes stay on that machine."
     },
     "history": {
-      "all": "All conversations",
-      "title": "Conversations",
-      "search": "Search conversations",
-      "empty": "No conversations match.",
       "loadMore": "Load more",
-      "rename": "Rename",
       "renameLabel": "Conversation name",
       "delete": "Delete",
       "deleteTitle": "Delete this conversation?",
@@ -721,10 +738,10 @@
       "forkUnsupported": "This agent cannot fork conversations.",
       "forkBusy": "Wait for the agent to finish before you fork.",
       "v2": "Protocol preview",
-      "remote": "Remote",
       "signOutTitle": "Sign out of {{agent}}?",
       "signOutDescription": "This ends the {{agent}} sign-in itself. A terminal that uses the same sign-in is signed out too, and this conversation stops until you sign in again.",
-      "signOutAccount": "Signed in with {{account}}"
+      "signOutAccount": "Signed in with {{account}}",
+      "signOut": "Sign out of {{agent}}"
     },
     "commit": {
       "button": "Commit",
@@ -734,12 +751,16 @@
       "defaultMessage": "Changes from {{agent}}",
       "submit": "Commit files",
       "cancel": "Cancel"
-    }
+    },
+    "picker": {
+      "afterStart": "Models appear once {{agent}} is running.",
+      "checking": "Checking for models…",
+      "refreshFailed": "Couldn't update the model list.",
+      "lastUpdated": "Last updated {{time}}."
+    },
+    "useBuiltIn": "Use Oleafly Agent"
   },
   "agents": {
-    "pickerAriaLabel": "CLI agent",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "not installed",
     "cliDetail": "CLI agent · uses its own account",
     "builtInDetail": "{{provider}} · Oleafly agent"
   },
@@ -884,11 +905,6 @@
     }
   },
   "turn": {
-    "thinking": "Thinking…",
-    "continuing": "Continuing…",
-    "reasoning": "Reasoning…",
-    "runningTool": "Running {{name}}…",
-    "processingResult": "Processing result…",
     "summarizing": "Summarizing earlier conversation…"
   },
   "toasts": {
@@ -908,14 +924,14 @@
     "tooManyTools": "{{enabled}} tools are enabled, but a run supports up to {{max}}. Disable at least {{excess}} in Tools and try again."
   },
   "header": {
-    "mcpTooltip": "Configure assistant MCP servers",
     "mcpAriaLabel": "Assistant MCP settings",
     "settings": "Assistant settings",
-    "usageAriaLabel": "View AI usage",
     "usageReport": "Usage report",
     "newChat": "New chat",
     "chatHistory": "Chat history",
-    "staleChatHint": "This chat started from an older version of the project. File contents may differ from what the AI saw."
+    "staleChatHint": "This chat started from an older version of the project. File contents may differ from what the AI saw.",
+    "tools": "Tools · {{enabled}} of {{total}} enabled",
+    "crumbLabel": "Project and conversation"
   },
   "usage": {
     "lastRun": "Last run",
@@ -923,15 +939,10 @@
     "input": "Input",
     "output": "Output",
     "thisChat": "This chat",
+    "models": "Models",
     "runs": "Runs",
     "tokens": "Tokens",
     "cacheNote": "Cache usage and cost estimates are in the usage report.",
-    "summaryRunWithTokens_one": "Last run: {{count}} step, {{tokens}} reported tokens",
-    "summaryRunWithTokens_other": "Last run: {{count}} steps, {{tokens}} reported tokens",
-    "summaryRunNoTokens_one": "Last run: {{count}} step, token total unavailable",
-    "summaryRunNoTokens_other": "Last run: {{count}} steps, token total unavailable",
-    "summaryChat": "This chat: {{steps}} steps, {{tokens}} tokens",
-    "summaryFallback": "AI usage",
     "context": "Context",
     "contextUsed": "{{used}} of {{size}} tokens",
     "contextShare": "{{percent}} of the context window used",
@@ -953,14 +964,17 @@
     "historyTrimmed_one": "Only the last {{count}} turn of this chat was sent to the model.",
     "historyTrimmed_other": "Only the last {{count}} turns of this chat were sent to the model.",
     "empty": "No usage in this chat yet.",
-    "loading": "Loading usage…"
+    "ariaLabel": "View usage",
+    "tooltip": "Usage for this conversation",
+    "loading": "Loading usage"
   },
   "provider": {
     "connectTitle": "Connect an AI provider to continue",
     "connectBody": "Bring your own API key (OpenAI, Anthropic, Groq, and more) or run a model locally with Ollama. The assistant can read and edit files, compile your project, and verify the PDF.",
     "connectButton": "Connect a provider",
     "runLocal": "Run a local model with Ollama",
-    "quotaWarning": "Chat history storage is full. Older chats were pruned and new messages may not be saved. Delete old chats from history to free space."
+    "quotaWarning": "Chat history storage is full. Older chats were pruned and new messages may not be saved. Delete old chats from history to free space.",
+    "useCliAgent": "Use a CLI agent"
   },
   "conversation": {
     "renderFailed": "This conversation failed to render. Start a new chat or reopen it from history.",
@@ -969,12 +983,10 @@
     "restoreCheckpoint": "Restore code to before this response",
     "restoreConfirm": "Restore project files to before this response? This also discards code changes made by later AI responses. The conversation will stay here.",
     "noResponse": "No response arrived for this message. The stream was interrupted. Send it again, or start a new chat.",
-    "scrollToBottom": "Scroll to bottom",
     "projectSubtitle": "Working on \"{{project}}\"",
     "noOutput": "The model returned no output. Check Settings → AI Assistant.",
     "planMissing": "No plan to approve yet. Ask the assistant for one, or turn Plan off.",
     "planUnchanged": "The plan is unchanged.",
-    "stillWorking": "Still working ({{seconds}} s). Reasoning models and local models can be slow. Click Stop to cancel.",
     "retrying": "Connection problem. Retrying ({{attempt}} of {{max}})…",
     "stopped": "Stopped.",
     "stepLimit": "Reached the step limit. Send another message to continue.",
@@ -988,14 +1000,11 @@
     "exportYou": "You",
     "exportAssistant": "Assistant",
     "exportAttachments": "Attachments",
-    "exportTools": "Tools used"
+    "exportTools": "Tools used",
+    "scrollToEnd": "Scroll to bottom",
+    "messageFailed": "Couldn't show this message."
   },
   "followUps": {
-    "steered": "Steered into the running turn: {{summary}}",
-    "sending": "Sent as the next turn: {{summary}}",
-    "waiting": "Waiting for a safe point in the run: {{summary}}",
-    "queued": "Queued for the next turn: {{summary}}",
-    "steerNow": "Steer now",
     "startingRun": "Starting the run",
     "discard": "Discard queued message"
   },
@@ -1017,65 +1026,6 @@
     "slides": "Turn this paper into a talk",
     "recompile": "Recompile and check for errors"
   },
-  "turnChanges": {
-    "ariaLabel": "Files changed in this turn",
-    "changed_one": "Changed {{count}} file",
-    "changed_other": "Changed {{count}} files",
-    "buildOnly": "Build files updated",
-    "review": "Review",
-    "undoAll": "Undo all",
-    "redoAll": "Redo all",
-    "undo": "Undo",
-    "redo": "Redo",
-    "undoFile": "Undo {{path}}",
-    "redoFile": "Redo {{path}}",
-    "undoChange": "Undo change {{number}}, on line {{line}} of {{path}}",
-    "redoChange": "Redo change {{number}}, on line {{line}} of {{path}}",
-    "kind": {
-      "added": "Added",
-      "modified": "Modified",
-      "deleted": "Deleted"
-    },
-    "undone": "Undone",
-    "partial": "Partly undone",
-    "editedAfter": "Changed after this turn",
-    "changeEdited": "Edited",
-    "changeEditedLabel": "Change {{number}}, on line {{line}} of {{path}}, was edited after this turn",
-    "alsoEdited": "You also edited this file during the turn",
-    "committed": "Committed in {{commit}}",
-    "buildFiles": "Build files updated",
-    "moreFiles_one": "{{count}} more file isn't listed",
-    "moreFiles_other": "{{count}} more files aren't listed",
-    "skipped_one": "{{count}} file couldn't be copied before the turn, so Undo can't put it back.",
-    "skipped_other": "{{count}} files couldn't be copied before the turn, so Undo can't put them back.",
-    "overlapped": "Another agent changed files at the same time. Undo files one by one.",
-    "expired": "Undo is no longer available for this turn.",
-    "waitForRun": "Undo is available when the agent finishes.",
-    "unavailable": {
-      "tooLarge": "Undo isn't available for this turn: the project is too large to copy.",
-      "tooManyFiles": "Undo isn't available for this turn: the project has too many files.",
-      "timeout": "Undo isn't available for this turn: copying the project took too long.",
-      "error": "Undo isn't available for this turn: the project couldn't be copied."
-    },
-    "previewLoading": "Loading the change…",
-    "previewFailed": "Couldn't load this change.",
-    "binary": "This file isn't text, so the change can't be shown.",
-    "tooLarge": "This change is too large to show here.",
-    "diffLabel": "Change to {{path}}",
-    "undid_one": "Undid {{count}} file.",
-    "undid_other": "Undid {{count}} files.",
-    "redid_one": "Redid {{count}} file.",
-    "redid_other": "Redid {{count}} files.",
-    "undidChanges_one": "Undid {{count}} change.",
-    "undidChanges_other": "Undid {{count}} changes.",
-    "redidChanges_one": "Redid {{count}} change.",
-    "redidChanges_other": "Redid {{count}} changes.",
-    "skippedEdited": "Some files changed after this turn, so Oleafly left them alone.",
-    "changeSkippedEdited": "That change was edited after this turn, so Oleafly left it alone.",
-    "skippedFailed": "Some files couldn't be written.",
-    "undoFailed": "Couldn't undo the changes. Save your work and try again.",
-    "redoFailed": "Couldn't redo the changes. Save your work and try again."
-  },
   "presets": {
     "literatureSweep": "Literature sweep",
     "relatedWork": "Related work",
@@ -1085,17 +1035,14 @@
     "figureAudit": "Figure audit",
     "gitReview": "Git review",
     "referenceCleanup": "Reference cleanup",
-    "removeSkill": "Remove skill {{name}}",
     "compilationRepair": "Compilation repair",
     "submissionPrep": "Submission prep",
     "reviewerResponse": "Reviewer response"
   },
   "effort": {
-    "label": "Effort",
     "tooltip": "How much the model reasons before it answers",
     "ariaLabel": "Reasoning effort: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Use the model's default",
     "levels": {
       "none": "None",
       "minimal": "Minimal",
@@ -1104,16 +1051,17 @@
       "high": "High",
       "xhigh": "Extra high",
       "max": "Max"
-    }
+    },
+    "heading": "Effort"
   },
   "web": {
-    "label": "Web",
     "on": "Web search and page reading are on for this chat",
     "off": "Turn on web search and page reading for this chat",
     "ariaLabel": "Web access",
     "searchUnavailable": "This model can't search the web without a search key.",
     "addSearchKey": "Add a search key",
-    "needsKey": "This model needs a search key to search the web. It can still read pages you link to."
+    "needsKey": "This model needs a search key to search the web. It can still read pages you link to.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Edit message",
@@ -1141,6 +1089,135 @@
       "relatedProjectFiles": "List the files of the project the note is linked to.",
       "readRelatedProjectFile": "Read a file from the project the note is linked to.",
       "searchRelatedProject": "Search the project the note is linked to."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Waiting for approval",
+    "more": "More approval options",
+    "kind": {
+      "command": "Command approval",
+      "edit": "File change approval",
+      "read": "File read approval",
+      "internet": "Internet access approval",
+      "tool": "Tool approval",
+      "task": "Research task approval",
+      "note": "Note approval",
+      "permission": "Permission request"
+    },
+    "noun": {
+      "command": "Command",
+      "edit": "File change",
+      "read": "File to read",
+      "internet": "Internet request",
+      "tool": "Tool arguments",
+      "task": "Research task",
+      "note": "Note",
+      "permission": "Permission request"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Decline",
+    "approve": "Approve",
+    "session": "Always allow this session",
+    "project": "Always allow in this project",
+    "projectWarning": "Saves a rule for future requests in this project",
+    "agentRule": "The agent may keep this rule",
+    "count": "{{index}} of {{total}}",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "announce": "Needs approval",
+    "review": "Review change",
+    "scroll": "Scroll to read all of it.",
+    "scrollParts": "Scroll each part to read all of it.",
+    "cut_one": "{{count}} character in the middle is not shown. The text ends with:",
+    "cut_other": "{{count}} characters in the middle are not shown. The text ends with:",
+    "mcpClient": "MCP client",
+    "subagentWaiting": "Subagent needs approval",
+    "show": "Show"
+  },
+  "tabs": {
+    "newTab": "New chat",
+    "list": "Chats",
+    "untitled": "New chat",
+    "close": "Close {{title}}",
+    "closeTab": "Close tab",
+    "running": "Working",
+    "closeRunning": {
+      "title": "Stop and close this chat?",
+      "description": "The agent is still working in this tab. Closing the tab stops it. The chat stays in Chat history.",
+      "confirm": "Stop and close"
+    },
+    "closeDraft": {
+      "title": "Close this tab?",
+      "description": "The message you haven't sent will be lost."
+    },
+    "view": {
+      "label": "Show",
+      "chat": "Agent",
+      "diff": "Diff"
+    },
+    "approvalNotice": "{{title}} needs your approval",
+    "splitRight": "Split right",
+    "splitDown": "Split down",
+    "resizeGroups": "Resize chats"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Creating a worktree for this chat…",
+      "copy": "Copying the project for this chat…"
+    },
+    "failed": {
+      "worktree": "Couldn't create a worktree for this chat",
+      "copy": "Couldn't copy the project for this chat"
+    },
+    "switchTo": {
+      "worktree": "Use a new worktree",
+      "copy": "Use Own copy",
+      "checkout": "Use the project folder"
+    },
+    "status": {
+      "worktree_one": "{{count}} file changed in this worktree",
+      "worktree_other": "{{count}} files changed in this worktree",
+      "copy_one": "{{count}} file changed in this copy",
+      "copy_other": "{{count}} files changed in this copy"
+    },
+    "apply": "Apply",
+    "diff": "Diff",
+    "applyToProject": "Apply to project",
+    "discard": "Discard",
+    "applied_one": "Applied {{count}} file to the project.",
+    "applied_other": "Applied {{count}} files to the project.",
+    "conflicts_one": "{{count}} file couldn't be applied. It's marked below with the reason.",
+    "conflicts_other": "{{count}} files couldn't be applied. They're marked below with the reason.",
+    "applyFailed": "Couldn't apply this chat's changes. {{error}}",
+    "discardFailed": "Couldn't discard this chat's workspace. {{error}}",
+    "conflict": {
+      "tag": "Conflict",
+      "bothChanged": "This file changed in the project and in this chat. The diff shows the project's version next to the chat's.",
+      "addedInBoth": "This file was added in the project and in this chat. The diff shows the project's version next to the chat's.",
+      "deletedInProject": "This file was deleted in the project, but this chat changed it. The diff shows the chat's version.",
+      "changedInProject": "This file changed in the project, but this chat deleted it. The diff shows the project's version.",
+      "binary": "This file isn't text and changed in both places, so it can't be merged. Copy the one you want by hand.",
+      "failed": "This file couldn't be written to the project. {{detail}}",
+      "useChat": "Use this chat's version",
+      "markResolved": "Mark resolved",
+      "resolveFailed": "Couldn't resolve this file. {{error}}",
+      "cannotCopy": "Oleafly can't copy this file because it's too large or isn't text. Copy it by hand, then mark it resolved."
+    },
+    "openProjectFile": "Open project file",
+    "heading": {
+      "worktree": "Changes in this worktree",
+      "copy": "Changes in this copy"
+    },
+    "empty": "Nothing has changed in this chat's workspace yet.",
+    "noWorkspace": "This chat has no workspace of its own yet. Your next message creates one.",
+    "discardConfirm": {
+      "title": "Discard this chat's workspace?",
+      "worktree": "Oleafly removes the worktree and its branch {{branch}}, with every change you haven't applied to the project. The chat stays readable, and your next message starts a new worktree.",
+      "copy": "Oleafly removes this chat's copy of the project, with every change you haven't applied. The chat stays readable, and your next message starts a new copy."
+    },
+    "deleteNote": {
+      "worktree": "Its worktree and branch are removed too, with any changes you haven't applied to the project.",
+      "copy": "Its own copy of the project is removed too, with any changes you haven't applied."
     }
   }
 }

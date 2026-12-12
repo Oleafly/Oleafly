@@ -118,7 +118,7 @@ pub(crate) fn scope_name(project_id: Option<&str>) -> Result<String, String> {
         None => Err(invalid()),
         Some(id) => {
             crate::paths::validate_project_id(id).map_err(|_| invalid())?;
-            Ok(id.to_string())
+            Ok(crate::paths::base_project_id(id).to_string())
         }
     }
 }

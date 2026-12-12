@@ -217,7 +217,7 @@ export function ProjectsSection({
         type="button"
         variant="ghost"
         size="xs"
-        className="hover:bg-destructive/10 hover:text-destructive"
+        danger
         disabled={busy}
         aria-label={t(($) => $.collab.console.projects.archiveNamed, { title: project.title })}
         onClick={() => setConfirming(project)}

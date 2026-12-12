@@ -50,7 +50,8 @@
     "status": "Tila",
     "description": "Kuvaus",
     "optional": "Valinnainen",
-    "required": "Pakollinen"
+    "required": "Pakollinen",
+    "about": "Tietoja: {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Kuva palvelimelta {{host}}",
     "load": "Lataa kuva"
+  },
+  "diffStat": {
+    "added": "Lisättyjä rivejä: {{lines}}.",
+    "removed": "Poistettuja rivejä: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Levennä paneelia, jotta voit jakaa sen",
+    "needsHeight": "Kasvata paneelin korkeutta, jotta voit jakaa sen"
+  },
+  "opening": {
+    "notes": "Alustetaan Oleafly Muistiinpanoja…",
+    "settings": "Alustetaan asetuksia…",
+    "diagramComposer": "Alustetaan kaavioeditoria…",
+    "wordCount": "Alustetaan sanamäärää…",
+    "versioning": "Alustetaan versiointia…",
+    "hotkeys": "Alustetaan pikanäppäimiä…",
+    "renameSymbol": "Alustetaan symbolin uudelleennimeämistä…",
+    "renameFile": "Alustetaan tiedoston uudelleennimeämistä…",
+    "addCitation": "Alustetaan viittauksen lisäämistä…",
+    "zotero": "Alustetaan Zoteroa…",
+    "tableImport": "Alustetaan taulukon tuontia…",
+    "chapterImport": "Alustetaan luvun tuontia…",
+    "styleRule": "Alustetaan tyylisääntöjen editoria…",
+    "figure": "Alustetaan kuvan lisäämistä…",
+    "saveSnippet": "Alustetaan katkelmaksi tallentamista…"
   }
 }

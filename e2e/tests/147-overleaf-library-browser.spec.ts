@@ -83,10 +83,10 @@ test("a pasted share link says what joining grants before anything is joined", a
   await expect(card.getByRole("alert")).toContainText("This link doesn't open a project anymore.");
 });
 
-test("Put on Overleaf uploads a local project under the chosen name and account", async ({ page }) => {
+test("Upload to Overleaf uploads a local project under the chosen name and account", async ({ page }) => {
   await openHarness(page, "view=put&accounts=2");
   const dialog = page.getByTestId("put-on-overleaf-dialog");
-  await expect(dialog).toContainText("Put on Overleaf");
+  await expect(dialog).toContainText("Upload to Overleaf");
   const name = dialog.getByTestId("put-on-overleaf-name");
   await expect(name).toHaveValue("Conference paper");
   await name.fill("Camera ready");
@@ -99,7 +99,7 @@ test("Put on Overleaf uploads a local project under the chosen name and account"
   ]);
 });
 
-test("Put on Overleaf shows Overleaf's refusal and keeps the dialog open", async ({ page }) => {
+test("Upload to Overleaf shows Overleaf's refusal and keeps the dialog open", async ({ page }) => {
   await openHarness(page, "view=put&create=refused");
   const dialog = page.getByTestId("put-on-overleaf-dialog");
   await dialog.getByTestId("put-on-overleaf-submit").click();

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { loadNamespace } from "@/i18n";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
 import type { PdfAnnotation } from "@/lib/tauri";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
-import { PdfAnnotationsPanel } from "./PdfAnnotationsPanel";
+import { PdfAnnotationsPanel, sectionsOf } from "./PdfAnnotationsPanel";
 
 const strings = enAnnotations;
 const label = (text: string, values: Record<string, string | number>) =>
@@ -16,13 +16,20 @@ const mocks = vi.hoisted(() => ({
   confirmAction: vi.fn(async () => true),
   update: vi.fn(),
   remove: vi.fn(),
+  add: vi.fn(),
+  toastInfo: vi.fn(),
 }));
 vi.mock("@/store/confirm-dialog", () => ({ confirmAction: mocks.confirmAction }));
 vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
   pdfAnnotationsUpdate: mocks.update,
   pdfAnnotationsDelete: mocks.remove,
+  pdfAnnotationsAdd: mocks.add,
 }));
+vi.mock("@/lib/toast", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/toast")>();
+  return { ...original, toast: { ...original.toast, info: mocks.toastInfo } };
+});
 
 function note(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
   return {
@@ -44,8 +51,28 @@ function note(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
   };
 }
 
+function finding(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
+  return note({
+    id: "f",
+    number: 5,
+    origin: "aiReview",
+    kind: "replace",
+    comment: "the bound is tight",
+    rationale: "Says more than the proof shows.",
+    category: "unsupportedClaim",
+    model: "GLM-5.3",
+    ...patch,
+  });
+}
+
 function renderPanel(props: Partial<Parameters<typeof PdfAnnotationsPanel>[0]> = {}) {
-  const handlers = { onSend: vi.fn(), onShow: vi.fn(), onPlaceAgain: vi.fn(), onClose: vi.fn() };
+  const handlers = {
+    onSend: vi.fn(),
+    onShow: vi.fn(),
+    onPlaceAgain: vi.fn(),
+    onClose: vi.fn(),
+    onEdit: vi.fn(async () => {}),
+  };
   render(<PdfAnnotationsPanel id="annotations" open placingId={null} {...handlers} {...props} />);
   return handlers;
 }
@@ -66,90 +93,155 @@ beforeAll(async () => {
   await loadNamespace("annotations");
 });
 
-const group = (title: string, count: number) => screen.getByRole("region", { name: `${title} · ${count}` });
+const group = (title: string, count: number) => screen.getByRole("region", { name: label(title, { count }) });
+function press(key: string, init: KeyboardEventInit = {}) {
+  const target = document.activeElement && document.activeElement !== document.body ? document.activeElement : (document.querySelector("[data-annotation-list]") as HTMLElement);
+  fireEvent.keyDown(target, { key, bubbles: true, ...init });
+}
+
+const filterTo = (name: RegExp) => userEvent.click(screen.getByRole("radio", { name }));
+const card = (id: string) => document.querySelector<HTMLElement>(`li[data-annotation-id="${id}"]`) as HTMLElement;
 
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   seed([]);
+  mocks.update.mockImplementation(async () => ({ items: usePdfAnnotationsStore.getState().items, revision: 1 }));
+  mocks.remove.mockImplementation(async () => ({ items: [], revision: 1 }));
 });
 
 describe("PdfAnnotationsPanel", () => {
-  it("explains how to annotate when there is nothing yet", () => {
+  it("explains how to annotate when there is nothing yet, and shows a loading line before the list arrives", () => {
     renderPanel();
     expect(screen.getByText(strings.panel.empty)).toBeTruthy();
+    cleanup();
+    usePdfAnnotationsStore.setState({ loaded: false });
+    renderPanel();
+    expect(document.querySelector("output")?.textContent).toContain(strings.panel.loading);
   });
 
-  it("groups notes by status and shows each one's kind, location, quote and comment", () => {
+  it("groups AI findings, your notes and notes to place, and keeps finished ones under Done", async () => {
     seed([
       note(),
-      note({ id: "b", number: 2, kind: "region", status: "sent", source: null, quote: { text: "", before: "", after: "" } }),
-      note({ id: "c", number: 3, status: "addressed" }),
+      note({ id: "b", number: 2, kind: "region", comment: "What is this figure?", source: null, quote: { text: "", before: "", after: "" } }),
+      note({ id: "c", number: 3, status: "addressed", comment: "Fixed." }),
+      note({ id: "d", number: 4, placement: "needsPlacing", comment: "Lost." }),
+      finding(),
     ]);
     renderPanel();
-    const drafts = group(strings.panel.groups.drafts, 1);
-    expect(within(drafts).getByText(strings.kind.comment)).toBeTruthy();
-    expect(within(drafts).getByText("sections/proof.tex:40-42 · p. 2")).toBeTruthy();
-    expect(within(drafts).getByText(label(strings.panel.quoted, { quote: "the bound holds" }))).toBeTruthy();
-    expect(within(drafts).getByText("Say what the bound depends on.")).toBeTruthy();
-    const assistant = group(strings.panel.groups.assistant, 2);
-    expect(within(assistant).getByText(strings.kind.region)).toBeTruthy();
-    expect(within(assistant).getByText("p. 2")).toBeTruthy();
-    expect(within(assistant).getByText(strings.status.addressed)).toBeTruthy();
+    expect(screen.getByRole("radio", { name: label(strings.panel.filter.open, { n: 4 }) })).toHaveAttribute("aria-checked", "true");
+    const ai = group(strings.panel.groups.ai, 1);
+    expect(within(ai).getByText(strings.category.unsupportedClaim)).toBeTruthy();
+    expect(within(ai).getByText(strings.state.proposed)).toBeTruthy();
+    expect(within(ai).getByText("Says more than the proof shows.")).toBeTruthy();
+    const mine = group(strings.panel.groups.mine, 2);
+    expect(within(mine).getByText(strings.kind.comment)).toHaveClass("rounded-full", "bg-annotation-tint", "text-annotation-ink");
+    expect(within(mine).getByRole("button", { name: /p\. 2 · proof\.tex:40-42/u })).toBeTruthy();
+    expect(within(mine).getByText(label(strings.panel.quoted, { quote: "the bound holds" }))).toBeTruthy();
+    expect(within(mine).getByText("Say what the bound depends on.")).toBeTruthy();
+    expect(within(mine).getByRole("button", { name: /^Show annotation 2 on the PDF/u })).toHaveTextContent("p. 2");
+    expect(group(strings.panel.groups.placing, 1)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: label(strings.panel.groups.done, { count: 1 }) })).toBeNull();
+
+    await filterTo(/^Done/u);
+    expect(screen.queryByRole("region", { name: label(strings.panel.groups.mine, { count: 2 }) })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
+    expect(within(group(strings.panel.groups.done, 1)).getByText(strings.state.addressed)).toBeTruthy();
+    await filterTo(/^All/u);
+    expect(group(strings.panel.groups.mine, 2)).toBeTruthy();
+    expect(group(strings.panel.groups.done, 1)).toBeTruthy();
+  });
+
+  it("says when a filter has nothing to show", async () => {
+    seed([note({ status: "resolved" })]);
+    renderPanel();
+    expect(screen.getByText(strings.panel.noneOpen)).toBeTruthy();
+    await filterTo(/^Done/u);
+    expect(screen.queryByText(strings.panel.noneDone)).toBeNull();
+    cleanup();
+    seed([note()]);
+    renderPanel();
+    await filterTo(/^Done/u);
+    expect(screen.getByText(strings.panel.noneDone)).toBeTruthy();
+  });
+
+  it("heads notes by file and section, in source order, with notes without a source last", () => {
+    const headings = vi.fn((path: string, line: number) => (line < 30 ? "Introduction" : path.endsWith("proof.tex") ? "Proof" : null));
+    const items = [
+      note({ id: "late", number: 1, source: { path: "sections/proof.tex", startLine: 80, endLine: 80, excerpt: "" } }),
+      note({ id: "early", number: 2, source: { path: "sections/proof.tex", startLine: 10, endLine: 10, excerpt: "" } }),
+      note({ id: "loose", number: 3, source: null, page: 9 }),
+      note({ id: "loose2", number: 4, source: null, page: 1 }),
+      note({ id: "main", number: 5, source: { path: "main.tex", startLine: 50, endLine: 50, excerpt: "" } }),
+    ];
+    expect(sectionsOf(items, headings).map((section) => [section.label, section.members.map((item) => item.id)])).toEqual([
+      ["main.tex", ["main"]],
+      ["proof.tex · Introduction", ["early"]],
+      ["proof.tex · Proof", ["late"]],
+      [null, ["loose2", "loose"]],
+    ]);
+    expect(sectionsOf(items.slice(0, 1), null).map((section) => section.label)).toEqual(["proof.tex"]);
+    seed(items);
+    renderPanel({ headings });
+    expect(screen.getByText("proof.tex · Introduction")).toBeTruthy();
   });
 
   it("shows what a replace, insert and delete change", () => {
     seed([
       note({ kind: "replace", comment: "the bound is tight" }),
-      note({ id: "b", number: 2, kind: "insert", comment: "for every n" }),
+      note({ id: "b", number: 2, kind: "insert", comment: " for every n" }),
       note({ id: "c", number: 3, kind: "delete", comment: "" }),
     ]);
     renderPanel();
-    const [replace, insert, remove] = within(group(strings.panel.groups.drafts, 3)).getAllByRole("listitem");
-    expect(within(replace).getByText("the bound holds")).toHaveClass("line-through");
-    expect(within(replace).getByRole("button", { name: "the bound is tight" })).toBeTruthy();
-    expect(within(insert).getByText(label(strings.panel.insertAfter, { quote: "the bound holds" }))).toBeTruthy();
-    expect(within(insert).getByRole("button", { name: "for every n" })).toBeTruthy();
+    const [replace, insert, remove] = within(group(strings.panel.groups.mine, 3)).getAllByRole("listitem");
+    expect(within(replace).getByText("holds")).toHaveClass("line-through");
+    expect(within(replace).getByText("is tight")).toHaveClass("underline");
+    expect(within(insert).getByText("for every n")).toHaveClass("underline");
     expect(within(remove).getByText("the bound holds")).toHaveClass("line-through");
   });
 
-  it("folds Resolved until it is opened, and remembers that for each project", async () => {
+  it("folds Done until it is opened, and remembers that for each project", async () => {
     seed([note({ status: "resolved", comment: "Done already." })]);
     const { unmount } = render(
-      <PdfAnnotationsPanel id="annotations" open placingId={null} onSend={vi.fn()} onShow={vi.fn()} onPlaceAgain={vi.fn()} onClose={vi.fn()} />,
+      <PdfAnnotationsPanel id="annotations" open placingId={null} onSend={vi.fn()} onShow={vi.fn()} onEdit={vi.fn()} onPlaceAgain={vi.fn()} onClose={vi.fn()} />,
     );
+    await filterTo(/^Done/u);
     expect(screen.queryByText("Done already.")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: `${strings.status.resolved} · 1` }));
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
     expect(screen.getByText("Done already.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("oleafly.pdfAnnotations.folded") ?? "{}")).toEqual({ p: { done: false } });
     unmount();
 
     renderPanel();
+    await filterTo(/^Done/u);
     expect(screen.getByText("Done already.")).toBeTruthy();
-    cleanup();
-
-    seed([note({ status: "resolved", comment: "Done already." })]);
-    usePdfAnnotationsStore.setState({ projectId: "other" });
-    renderPanel();
-    expect(screen.queryByText("Done already.")).toBeNull();
   });
 
-  it("keeps what another window folded for its own project when this one folds a group", async () => {
-    seed([note({ status: "resolved", comment: "Done already." })]);
-    renderPanel();
-    localStorage.setItem("oleafly.pdfAnnotations.folded", JSON.stringify({ q: { drafts: true } }));
-    await userEvent.click(screen.getByRole("button", { name: `${strings.status.resolved} · 1` }));
-    expect(JSON.parse(localStorage.getItem("oleafly.pdfAnnotations.folded") ?? "{}")).toEqual({
-      q: { drafts: true },
-      p: { resolved: false },
-    });
-  });
-
-  it("opens a folded group when its note becomes the active one", () => {
+  it("opens the group and the filter of a note that becomes the active one", () => {
     seed([note({ status: "resolved", comment: "Done already." })]);
     renderPanel();
     expect(screen.queryByText("Done already.")).toBeNull();
     act(() => usePdfAnnotationsStore.setState({ activeId: "a" }));
     expect(screen.getByText("Done already.")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: /^All/u })).toHaveAttribute("aria-checked", "true");
+    expect(card("a")).toHaveAttribute("aria-current", "true");
+  });
+
+  it("stays on Open when the active note is finished there, and lets Open be chosen again", async () => {
+    seed([note(), note({ id: "b", number: 2, comment: "Still open." })]);
+    const { onShow } = renderPanel();
+    act(() => usePdfAnnotationsStore.setState({ activeId: "a" }));
+    act(() => seed([note({ status: "resolved", comment: "Done already." }), note({ id: "b", number: 2, comment: "Still open." })]));
+    act(() => usePdfAnnotationsStore.setState({ activeId: "a" }));
+    expect(screen.getByRole("radio", { name: /^Open/u })).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByText("Done already.")).toBeNull();
+    press("j");
+    press("k");
+    expect(onShow.mock.calls.map(([item]) => item.id)).toEqual(["b", "b"]);
+    await filterTo(/^All/u);
+    expect(screen.getByText("Done already.")).toBeTruthy();
+    await filterTo(/^Open/u);
+    expect(screen.getByRole("radio", { name: /^Open/u })).toHaveAttribute("aria-checked", "true");
   });
 
   it("scrolls the active note into its list without scrolling anything around the panel", () => {
@@ -180,62 +272,309 @@ describe("PdfAnnotationsPanel", () => {
     expect(onSend).toHaveBeenLastCalledWith([note(), note({ id: "b", number: 2, status: "sent" })]);
   });
 
-  it("marks a note resolved, edits its comment and deletes it", async () => {
+  it("resolves, reopens, edits and deletes your note, with a Restore after a delete", async () => {
     seed([note()]);
-    mocks.update.mockResolvedValue([note({ status: "resolved" })]);
     renderPanel();
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.resolve, { number: 1 }) }));
     expect(mocks.update).toHaveBeenCalledWith("p", [{ id: "a", status: "resolved" }]);
-    await userEvent.click(await screen.findByRole("button", { name: `${strings.status.resolved} · 1` }));
-    expect(screen.getByRole("button", { name: label(strings.panel.reopen, { number: 1 }) })).toBeTruthy();
+    cleanup();
 
-    mocks.update.mockResolvedValue([note({ comment: "New comment", status: "resolved" })]);
-    await userEvent.click(screen.getByRole("button", { name: "Say what the bound depends on." }));
-    const field = screen.getByRole("textbox");
+    seed([note({ status: "resolved" })]);
+    renderPanel();
+    await filterTo(/^Done/u);
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.reopen, { number: 1 }) }));
+    expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "a", status: "draft", decision: null }]);
+    cleanup();
+
+    seed([note()]);
+    renderPanel();
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.edit, { number: 1 }) }));
+    const field = screen.getByRole("textbox", { name: label(strings.panel.editComment, { number: 1 }) });
     await userEvent.clear(field);
     await userEvent.type(field, "New comment");
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
     expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "a", comment: "New comment" }]);
 
-    mocks.remove.mockResolvedValue([]);
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.delete, { number: 1 }) }));
     expect(mocks.remove).toHaveBeenCalledWith("p", ["a"]);
+    expect(mocks.toastInfo).toHaveBeenCalledWith(label(strings.panel.deleted, { number: 1 }), expect.objectContaining({ label: strings.composer.restore }));
+    mocks.add.mockResolvedValue({ added: [note()], items: [note()], revision: 3 });
+    const [, restore] = mocks.toastInfo.mock.calls[0] as [string, { onClick: () => void }];
+    restore.onClick();
+    await vi.waitFor(() => expect(mocks.add).toHaveBeenCalledWith("p", [expect.objectContaining({ restore: expect.objectContaining({ id: "a", number: 1 }) })]));
   });
 
-  it("offers Place again for a note that wasn't found, and keeps its status", async () => {
+  it("revises your comment and applies your edit, and offers Revert once an edit is applied", async () => {
+    const applied = { path: "sections/proof.tex", before: "a", after: "b" };
+    seed([note(), note({ id: "r", number: 2, kind: "replace", comment: "x" }), note({ id: "z", number: 3, kind: "replace", status: "addressed", applied })]);
+    const { onEdit } = renderPanel();
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.reviseOne, { number: 1 }) }));
+    expect(onEdit).toHaveBeenCalledWith(note(), "revise");
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.applyOne, { number: 2 }) }));
+    expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "r" }), "apply");
+    await filterTo(/^All/u);
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.revertOne, { number: 3 }) }));
+    expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "z" }), "revert");
+    expect(within(card("z")).queryByRole("button", { name: label(strings.panel.reopen, { number: 3 }) })).toBeNull();
+  });
+
+  it("accepts, rejects and revises AI findings, and offers a way back after each", async () => {
+    seed([finding(), finding({ id: "g", number: 6, kind: "comment", comment: "Unclear subject.", rationale: undefined })]);
+    const { onEdit } = renderPanel();
+    expect(screen.getByText(label(strings.panel.groups.ai, { count: 2 }))).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.action.accept, { number: 5 }) }));
+    expect(onEdit).toHaveBeenCalledWith(finding(), "apply");
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.action.reject, { number: 5 }) }));
+    expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "f", decision: "rejected" }]);
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.reviseOne, { number: 6 }) }));
+    expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "g" }), "revise");
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.action.accept, { number: 6 }) }));
+    expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "g" }), "revise");
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.action.comment, { number: 6 }) }));
+    expect(screen.getByRole("textbox", { name: label(strings.panel.editComment, { number: 6 }) })).toHaveValue("Unclear subject.");
+    cleanup();
+
+    seed([
+      finding({ decision: "accepted", status: "addressed", applied: { path: "a", before: "x", after: "y" } }),
+      finding({ id: "h", number: 7, decision: "rejected" }),
+    ]);
+    renderPanel();
+    await filterTo(/^Done/u);
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 2 }) }));
+    expect(within(card("f")).getByText(strings.state.accepted)).toBeTruthy();
+    expect(within(card("f")).getByRole("button", { name: label(strings.panel.revertOne, { number: 5 }) })).toBeTruthy();
+    expect(within(card("h")).getByText(strings.state.rejected)).toBeTruthy();
+    await userEvent.click(within(card("h")).getByRole("button", { name: label(strings.panel.reopen, { number: 7 }) }));
+    expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "h", decision: null, status: "draft" }]);
+  });
+
+  it("shows a spinner on a note while its edit is being made", () => {
+    seed([note()]);
+    renderPanel({ revising: ["a"] });
+    expect(within(card("a")).getByRole("status")).toHaveTextContent(strings.panel.revising);
+    expect(within(card("a")).getByText(strings.state.revising)).toBeTruthy();
+  });
+
+  it("shows the passage on the PDF and in the source from a note's place", async () => {
+    seed([note()]);
+    const { onShow, onEdit } = renderPanel();
+    await userEvent.click(screen.getByRole("button", { name: /^Show annotation 1 on the PDF/u }));
+    expect(onShow).toHaveBeenCalledWith(note());
+    expect(onEdit).toHaveBeenCalledWith(note(), "follow");
+  });
+
+  it("expands a long note on click", async () => {
+    const long = "word ".repeat(60).trim();
+    seed([note({ comment: long, intent: "cite" })]);
+    renderPanel();
+    expect(screen.getByText(strings.composer.intent.cite)).toBeTruthy();
+    const toggle = within(card("a")).getByRole("button", { expanded: false });
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    cleanup();
+    seed([note({ comment: "", intent: "shorten" })]);
+    renderPanel();
+    expect(screen.getByText(strings.composer.intent.shorten)).toBeTruthy();
+  });
+
+  it("offers Place again for a note that wasn't found", async () => {
     seed([note({ status: "sent", placement: "needsPlacing" })]);
     const { onPlaceAgain } = renderPanel();
-    expect(within(group(strings.status.needsPlacing, 1)).getByText(strings.panel.notFound)).toBeTruthy();
+    const placing = group(strings.panel.groups.placing, 1);
+    expect(within(placing).getByText(strings.panel.notFound)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: strings.panel.placeAgain }));
     expect(onPlaceAgain).toHaveBeenCalledWith(note({ status: "sent", placement: "needsPlacing" }));
+    cleanup();
+    seed([note({ placement: "needsPlacing" })]);
+    renderPanel({ placingId: "a" });
+    expect(screen.getByText(strings.panel.placing)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.cancel }));
   });
 
   it("renders a comment's formatting instead of its markers", () => {
     seed([note({ comment: "Make it **shorter**." })]);
     renderPanel();
     expect(screen.getByText("shorter")).toBeTruthy();
-    expect(screen.queryByText(/\*\*/)).toBeNull();
+    expect(screen.queryByText(/\*\*/u)).toBeNull();
   });
 
-  it("says when the file is read-only or was set aside", () => {
+  it("says when the file is read-only or was set aside, and shows a save failure", () => {
     seed([], null, { readOnly: true, setAside: true });
     renderPanel();
     expect(screen.getByText(strings.panel.readOnly)).toBeTruthy();
     expect(screen.getByText(strings.panel.setAside)).toBeTruthy();
-  });
-
-  it("shows a save failure", () => {
+    cleanup();
     seed([note()], "disk full");
     renderPanel();
     expect(screen.getByRole("alert").textContent).toBe(label(strings.panel.failed, { error: "disk full" }));
   });
 
-  it("asks before deleting all notes", async () => {
+  it("keeps the header to the title and Close, with the filter, Review with AI and Export on their own row", () => {
+    seed([note()]);
+    renderPanel({ onAiReview: vi.fn(), onExport: vi.fn() });
+    const panel = screen.getByRole("complementary", { name: strings.panel.title });
+    expect(panel).toHaveAttribute("data-docked", "true");
+    const header = screen.getByRole("heading", { name: strings.panel.title }).parentElement as HTMLElement;
+    expect(within(header).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([strings.panel.close]);
+    const review = screen.getByRole("button", { name: strings.panel.aiReview });
+    expect(header.contains(review)).toBe(false);
+    expect(review.closest(".border-y")).toBe(screen.getByRole("button", { name: strings.panel.export }).closest(".border-y"));
+    expect(review.closest(".border-y")).toBe(screen.getByRole("radiogroup").closest(".border-y"));
+  });
+
+  it("asks before deleting all notes from the more menu, and offers to restore them", async () => {
     seed([note(), note({ id: "b", number: 2 })]);
-    mocks.remove.mockResolvedValue([]);
     renderPanel();
-    await userEvent.click(screen.getByRole("button", { name: strings.panel.clear }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.more }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: strings.panel.clear }));
     expect(mocks.confirmAction).toHaveBeenCalled();
     expect(mocks.remove).toHaveBeenCalledWith("p", ["a", "b"]);
+    expect(mocks.toastInfo).toHaveBeenCalledWith("2 annotations deleted.", expect.anything());
+    mocks.confirmAction.mockResolvedValueOnce(false);
+    seed([note()]);
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.more }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: strings.panel.clear }));
+    expect(mocks.remove).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the AI review in the list", () => {
+  const running = { running: true, model: "GLM-5.3", failure: null, files: 3, findings: 2 };
+  const done = { seq: 1, added: 2, dropped: 0, files: 3, total: 3, model: "GLM-5.3" };
+
+  it("runs a review from its row, holds the button while it runs, and stops it", async () => {
+    const onAiReview = vi.fn();
+    const onAiReviewStop = vi.fn();
+    seed([note()]);
+    renderPanel({ onAiReview, onExport: vi.fn() });
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.aiReview }));
+    expect(onAiReview).toHaveBeenCalledOnce();
+    cleanup();
+    renderPanel({ onAiReview, aiReview: running, onAiReviewStop });
+    const busy = screen.getByRole("button", { name: strings.panel.aiReview });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent("Reviewing 3 files with GLM-5.3. 2 findings so far.");
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.stop }));
+    expect(onAiReviewStop).toHaveBeenCalledOnce();
+    cleanup();
+    renderPanel({ aiReview: { ...running, model: null } });
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent("Reviewing 3 files. 2 findings so far.");
+    cleanup();
+    renderPanel({ aiReview: { ...running, files: 0 } });
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent(strings.panel.aiReviewingPlain);
+  });
+
+  it("says what Review with AI does, and shows a failed review with Try again", async () => {
+    const onAiReview = vi.fn();
+    renderPanel({ onAiReview });
+    expect(screen.getByText(strings.panel.empty)).toHaveTextContent("Review with AI");
+    await userEvent.hover(screen.getByRole("button", { name: strings.panel.aiReview }));
+    expect(await screen.findByRole("tooltip", {}, { timeout: 1500 })).toHaveTextContent(strings.panel.aiReviewHint);
+    cleanup();
+    renderPanel({ onAiReview, aiReview: { running: false, model: null, failure: strings.panel.aiTimedOut, files: 0, findings: 0 } });
+    expect(screen.getByRole("alert")).toHaveTextContent(strings.panel.aiTimedOut);
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.retry }));
+    expect(onAiReview).toHaveBeenCalledOnce();
+  });
+
+  it("sums up a finished review and accepts, reverts or rejects its findings in one go", async () => {
+    seed([finding(), finding({ id: "g", number: 6, kind: "comment" }), finding({ id: "h", number: 7, decision: "accepted", status: "addressed", applied: { path: "a", before: "x", after: "y" } })]);
+    const { onEdit } = renderPanel({ aiDone: { ...done, dropped: 1, total: 4 } });
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent(
+      "2 findings in 3 files. 1 did not match the source and was omitted. Reviewed 3 of 4 files. The rest are over the size limit.",
+    );
+    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.ai.acceptAll, { n: 1 }) }));
+    expect(onEdit).toHaveBeenCalledWith(finding(), "apply");
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.revertAll }));
+    expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "h" }), "revert");
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.rejectAll }));
+    expect(mocks.update).toHaveBeenLastCalledWith("p", [
+      { id: "f", decision: "rejected" },
+      { id: "g", decision: "rejected" },
+    ]);
+    cleanup();
+    seed([]);
+    renderPanel({ aiDone: { ...done, added: 0 } });
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent("No problems found in 3 files.");
+    expect(screen.queryByRole("button", { name: strings.panel.ai.rejectAll })).toBeNull();
+  });
+});
+
+describe("keys in the annotations list", () => {
+  it("moves between notes, acts on the active one and takes back the last decision", async () => {
+    seed([note(), finding(), note({ id: "c", number: 3, status: "resolved" })]);
+    usePdfAnnotationsStore.setState({ activeId: "f" });
+    const { onShow, onEdit, onSend } = renderPanel();
+    within(card("f")).getAllByRole("button")[0].focus();
+    press("j");
+    expect(onShow).toHaveBeenLastCalledWith(note());
+    press("k");
+    expect(onShow).toHaveBeenLastCalledWith(note());
+    press("n");
+    expect(onShow).toHaveBeenLastCalledWith(note());
+    press("a");
+    expect(onEdit).toHaveBeenLastCalledWith(finding(), "apply");
+    press("r");
+    expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "f", decision: "rejected" }]);
+    press("u");
+    expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "f", decision: null }]);
+    press("u");
+    expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "f" }), "revert");
+    press("u");
+    press("Enter");
+    expect(onEdit).toHaveBeenLastCalledWith(finding(), "show");
+    press("Enter", { shiftKey: true, metaKey: true });
+    expect(onSend).toHaveBeenCalled();
+    press("x");
+    press("e");
+    expect(screen.getByRole("textbox", { name: label(strings.panel.editComment, { number: 5 }) })).toBeTruthy();
+    press("j");
+    expect(onShow).toHaveBeenCalledTimes(3);
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+    within(card("f")).getAllByRole("button")[0].focus();
+    press("Delete");
+    expect(mocks.remove).toHaveBeenCalledWith("p", ["f"]);
+  });
+
+  it("takes the focus when its list is clicked, and keeps it when the control that had it is gone", () => {
+    seed([note(), finding()]);
+    renderPanel();
+    const list = document.querySelector<HTMLElement>("[data-annotation-list]");
+    expect(list).toHaveAttribute("tabindex", "-1");
+    const button = within(card("f")).getAllByRole("button")[0];
+    act(() => button.focus());
+    act(() => usePdfAnnotationsStore.setState({ items: [note()] }));
+    expect(button.isConnected).toBe(false);
+    expect(document.activeElement).toBe(list);
+
+    const elsewhere = document.body.appendChild(document.createElement("button"));
+    act(() => within(card("a")).getAllByRole("button")[0].focus());
+    elsewhere.focus();
+    act(() => usePdfAnnotationsStore.setState({ items: [finding()] }));
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
+  it("does nothing for keys that need an active note when there is none", () => {
+    seed([note({ status: "resolved" }), finding({ decision: "rejected" })]);
+    const { onEdit, onShow } = renderPanel();
+    press("a");
+    press("r");
+    press("e");
+    press("n");
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onShow).not.toHaveBeenCalled();
+    act(() => usePdfAnnotationsStore.setState({ activeId: "a" }));
+    press("a");
+    press("r");
+    press("c");
+    expect(onEdit).not.toHaveBeenCalled();
+    cleanup();
+    seed([]);
+    renderPanel();
+    press("j");
   });
 });

@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const recompile = vi.hoisted(() => vi.fn(async () => undefined));
+const reattach = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/preview-window", () => ({ reattachPreviewWindow: reattach }));
 
 vi.mock("@/store/files", async () => {
   const { create } = await import("zustand");
@@ -16,7 +18,7 @@ import { useSettingsStore } from "@/store/settings";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { useZenStore } from "@/store/zen";
 import { useFilesStore } from "@/store/files";
-import { recompileWithPreview, revealPreviewForCompile, togglePreviewPane } from "./compile-preview";
+import { recompileWithPreview, revealPreviewForCompile, showPreviewInWindow, togglePreviewPane } from "./compile-preview";
 
 function startZen() {
   useZenStore.getState().begin({
@@ -36,9 +38,38 @@ function startZen() {
 
 beforeEach(() => {
   recompile.mockClear();
+  reattach.mockClear();
   useZenStore.getState().end();
   usePreviewDetachedStore.setState({ projectId: null });
-  useSettingsStore.setState({ viewMode: "editor", zenShowPdfOnCompile: true });
+  useSettingsStore.setState({ viewMode: "editor", workspaceHidden: false, zenShowPdfOnCompile: true });
+});
+
+describe("showing the preview in the window", () => {
+  it("opens the preview beside an editor-only view", () => {
+    showPreviewInWindow();
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    expect(reattach).not.toHaveBeenCalled();
+  });
+
+  it("shows a hidden workspace and keeps the PDF alone when that is the view", () => {
+    useSettingsStore.setState({ viewMode: "pdf", workspaceHidden: true });
+    showPreviewInWindow();
+    expect(useSettingsStore.getState()).toMatchObject({ viewMode: "pdf", workspaceHidden: false });
+  });
+
+  it("brings a detached preview back into the window", async () => {
+    usePreviewDetachedStore.setState({ projectId: "p1" });
+    showPreviewInWindow();
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    await vi.waitFor(() => expect(reattach).toHaveBeenCalledOnce());
+  });
+
+  it("shows the preview even in Zen mode when it is set not to show on compile", () => {
+    startZen();
+    useSettingsStore.setState({ zenShowPdfOnCompile: false });
+    showPreviewInWindow();
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+  });
 });
 
 describe("toggling the PDF preview", () => {

@@ -186,21 +186,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Laster assistenten",
-    "editor": "Laster editoren",
-    "preview": "Laster forhåndsvisningen",
-    "terminal": "Laster terminalen"
-  },
   "terminal": {
     "activity": "Ny aktivitet",
     "clipboard": {
       "blocked": "Et program i terminalen vil kopiere tekst."
     },
     "closeCurrent": "Lukk denne",
-    "closeLeft": "Lukk alle til venstre",
     "closeOthers": "Lukk de andre",
-    "closeRight": "Lukk alle til høyre",
     "closeTab": "Lukk {{title}}",
     "color": "Farge",
     "dropRefused_one": "Filnavnet inneholder et kontrolltegn, så terminalen skriver det ikke inn.",
@@ -208,7 +200,10 @@
     "errors": {
       "input": "Kunne ikke sende inndata til shell",
       "resize": "Terminalen kunne ikke endre størrelse",
-      "start": "Kunne ikke starte shell"
+      "start": "Kunne ikke starte shell",
+      "pasteTooLarge": "Teksten du limer inn, er for stor. Lim inn 4 MiB eller mindre om gangen.",
+      "inputBusy": "Dette shellet tar ikke imot inndata nå. Vent, eller start terminalen på nytt.",
+      "closed": "Denne terminalen er lukket."
     },
     "find": {
       "count": "{{current}} av {{total}}",
@@ -227,7 +222,9 @@
     "links": {
       "openFile": "{{modifier}}-klikk for å åpne",
       "openUrl": "{{modifier}}-klikk for å åpne i nettleseren din",
-      "openUrlFailed": "Kunne ikke åpne lenken."
+      "openUrlFailed": "Kunne ikke åpne lenken.",
+      "clickToOpen": "Klikk for å åpne",
+      "clickToOpenInBrowser": "Klikk for å åpne i nettleseren din"
     },
     "newTerminal": "Ny terminal",
     "openInTerminal": "Åpne i terminalen",
@@ -243,15 +240,44 @@
       "many_other": "Programmer kjører fortsatt i {{count}} terminaler.",
       "named": "{{process}} kjører fortsatt i {{title}}.",
       "quit": "Avslutt",
-      "reload": "Last inn på nytt",
       "restart": "Start på nytt",
-      "switchProject": "Bytt prosjekt",
       "titleMany": "Vil du stoppe programmene som kjører?",
       "titleOne": "Vil du stoppe programmet som kjører?",
       "unnamed": "Et program kjører fortsatt i {{title}}."
     },
     "tabs": "Terminaler",
-    "titleInput": "Terminaltittel"
+    "titleInput": "Terminaltittel",
+    "closeAbove": "Lukk alle over",
+    "closeActive": "Lukk terminalen",
+    "closeBelow": "Lukk alle under",
+    "earlyExit": "Dette shellet stoppet rett etter at det startet.",
+    "excerpt_one": "{{title}}, {{count}} linje",
+    "excerpt_other": "{{title}}, {{count}} linjer",
+    "exited": "{{title}} avsluttet",
+    "exitedWithCode": "{{title}} avsluttet med kode {{code}}",
+    "stoppedBySignal": "{{title}} ble stoppet av {{signal}}",
+    "group": {
+      "sideBySide": "Side om side",
+      "sideBySideLabel_one": "Side om side, {{count}} terminal",
+      "sideBySideLabel_other": "Side om side, {{count}} terminaler",
+      "stacked": "Stablet",
+      "stackedLabel_one": "Stablet, {{count}} terminal",
+      "stackedLabel_other": "Stablet, {{count}} terminaler"
+    },
+    "menu": {
+      "addToChat": "Legg til i samtalen"
+    },
+    "relaid": {
+      "sideBySide": "Terminalene står nå side om side",
+      "stacked": "Terminalene er nå stablet"
+    },
+    "splitLimit": "En deling kan ha opptil {{limit}} terminaler",
+    "splitSideBySide": "Del side om side",
+    "splitStacked": "Del stablet",
+    "switcher": "Bytt terminal",
+    "restart": "Start på nytt",
+    "running_one": "{{count}} terminalprogram kjører",
+    "running_other": "{{count}} terminalprogrammer kjører"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

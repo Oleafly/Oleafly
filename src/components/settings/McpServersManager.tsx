@@ -270,6 +270,7 @@ function PairEditor({
             }
           />
           <Button
+            danger
             type="button"
             variant="ghost"
             size="icon"
@@ -451,7 +452,7 @@ function ServerEditor({
         >
           <label
             htmlFor="mcp-transport-stdio"
-            className="flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm"
+            className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 text-sm"
           >
             <RadioGroupItem id="mcp-transport-stdio" value="stdio" />
             <Terminal aria-hidden className="size-4 text-muted-foreground" />
@@ -459,7 +460,7 @@ function ServerEditor({
           </label>
           <label
             htmlFor="mcp-transport-remote"
-            className="flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm"
+            className="flex cursor-pointer items-center gap-2 rounded-md border bg-card p-2.5 text-sm"
           >
             <RadioGroupItem id="mcp-transport-remote" value="remote" />
             <Globe2 aria-hidden className="size-4 text-muted-foreground" />
@@ -953,7 +954,7 @@ export function McpServersManager() {
       ) : null}
 
       {!loading && !loadError && sortedRecords.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-10 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border bg-card border-dashed px-6 py-10 text-center">
           <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
             <Server className="size-6" aria-hidden />
           </span>
@@ -1062,10 +1063,11 @@ export function McpServersManager() {
                   {t(($) => $.common.actions.edit)}
                 </Button>
                 <Button
+                  danger
                   type="button"
                   variant="ghost"
                   size="xs"
-                  className="text-destructive hover:text-destructive"
+                  className="text-destructive"
                   aria-label={t(($) => $.settings.mcp.servers.card.removeLabel, { name })}
                   onClick={() => setRemoveName(name)}
                 >

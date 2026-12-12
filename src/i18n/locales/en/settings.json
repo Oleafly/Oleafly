@@ -64,7 +64,6 @@
       "sectionLabel": "CLI agents",
       "signInCommandLabel": "Sign-in command",
       "versionLabel": "Version",
-      "updateBridge": "Update bridge",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}} program",
@@ -190,6 +189,50 @@
           "command": "Use hermes, or the full path to it starting with /.",
           "profile": "Use lowercase letters, digits, dashes and underscores."
         }
+      },
+      "picker": {
+        "title": "In the model picker",
+        "description": "Hidden agents keep their conversations and settings. They only leave the model picker.",
+        "installed_one": "{{count}} installed",
+        "installed_other": "{{count}} installed",
+        "show": "Show in model picker",
+        "reorder": "Reorder {{agent}}"
+      },
+      "performance": {
+        "title": "Performance",
+        "lowerPriority": {
+          "label": "Keep Oleafly responsive",
+          "description": "Agent programs and the commands they run get a slightly lower CPU priority, so typing and compiling stay smooth while an agent works. Applies to agents started after the change."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "automatic": {
+          "label": "Check for agent updates automatically",
+          "description": "Looks for newer versions of Claude Code, Codex and the other command line tools when you open this page, and every hour while it stays open."
+        },
+        "status": {
+          "available_one": "{{count}} update available",
+          "available_other": "{{count}} updates available",
+          "upToDate": "All agents are up to date",
+          "notChecked": "Not checked yet",
+          "checking": "Checking for updates"
+        },
+        "checkNow": "Check now",
+        "checkedJustNow": "Checked just now",
+        "checked": "Checked {{time}}",
+        "outdated": "{{agent}} {{installed}}, newest {{latest}}",
+        "bridgeOutdated": "{{agent}} bridge {{installed}}, newest {{latest}}",
+        "update": "Update",
+        "updating": "Updating",
+        "copyCommand": "Copy command",
+        "waiting": "Waiting for another agent update to finish.",
+        "updated": "Updated {{agent}} to {{version}}.",
+        "unchanged": "Update finished, but {{agent}} still reports {{version}}."
+      },
+      "mcpServers": {
+        "label": "Load my Claude Code MCP servers",
+        "description": "On: Claude Code also starts the MCP servers and connectors you set up for it, and a new conversation waits for them to connect, often several seconds. Off: conversations start sooner and use Oleafly's tools only. Applies to new and restarted conversations."
       }
     },
     "approvals": {
@@ -360,7 +403,19 @@
       "title": "Models",
       "unreachable": "Could not reach the provider.",
       "unreadableList": "The provider returned models Oleafly could not read.",
-      "updated": "Updated {{time}}"
+      "updated": "Updated {{time}}",
+      "favorites": {
+        "title": "Favorites you can't use on this computer",
+        "description": "Their provider or agent isn't set up here, so the model picker hides them. If you sync settings, removing one also removes it from your other computers.",
+        "removeAriaLabel": "Remove {{model}} from favorites",
+        "addAriaLabel": "Add {{model}} to favorites",
+        "removeOrphanAriaLabel": "Remove the {{provider}} model {{model}} from favorites"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} of {{total}} enabled, {{count}} favorite",
+      "enabledAndFavoriteCount_other": "{{enabled}} of {{total}} enabled, {{count}} favorites",
+      "filterLabel": "Filter models",
+      "noMatch": "No models match this filter.",
+      "showInPickers": "Show {{model}} in model pickers"
     },
     "personas": {
       "addStarter": "Add persona",
@@ -500,7 +555,8 @@
         "mcp": "MCP",
         "personas": "Personas",
         "providers": "Providers and keys",
-        "skills": "Skills"
+        "skills": "Skills",
+        "dictation": "Dictation"
       }
     },
     "skills": {
@@ -669,6 +725,39 @@
         "saved": "Mathpix keys saved.",
         "removed": "Mathpix keys removed.",
         "privacy": "Oleafly asks Mathpix not to keep your images, and deletes each PDF from Mathpix after reading the result."
+      }
+    },
+    "dictation": {
+      "description": "Speak into the assistant's message box. Speech is transcribed on this computer and never leaves it. Dictation works best for prose. Spoken equations and LaTeX commands come out poorly.",
+      "unsupported": "Dictation needs macOS 13.3 or later.",
+      "unsupportedProcessor": "Dictation needs a processor with AVX2, and this computer's processor does not have it.",
+      "model": {
+        "label": "Dictation model",
+        "description": "Downloaded once from Hugging Face and kept on this computer. Larger models are more accurate but slower.",
+        "fast": "Fast (base, {{size}})",
+        "accurate": "Accurate (small, {{size}})",
+        "best": "Best (large-v3-turbo, {{size}})",
+        "ready": "Downloaded",
+        "downloading": "Downloading {{progress}}",
+        "download": "Download",
+        "downloadFailed": "The download failed: {{message}}"
+      },
+      "language": {
+        "label": "Language",
+        "description": "Whisper detects the language by itself. Choosing one makes transcription more accurate.",
+        "auto": "Detect automatically",
+        "search": "Search languages"
+      },
+      "microphone": {
+        "label": "Microphone",
+        "description": "The microphone dictation records from.",
+        "default": "System default"
+      },
+      "enter": {
+        "label": "Enter while dictating",
+        "description": "What Enter does while you dictate. Escape cancels.",
+        "insert": "Stop and insert",
+        "send": "Stop, insert and send"
       }
     }
   },
@@ -2661,6 +2750,30 @@
       "notesForward": {
         "description": "Go forward again after going back.",
         "label": "Notes: forward"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Open another terminal beside the one you're typing in.",
+        "label": "Split terminal side by side"
+      },
+      "splitTerminalStacked": {
+        "description": "Open another terminal below the one you're typing in.",
+        "label": "Split terminal stacked"
+      },
+      "toggleDiffPanel": {
+        "label": "Toggle diff",
+        "description": "Show the current chat's changes in the Diff tab, or close the tab when it's showing."
+      },
+      "assistantModelPicker": {
+        "label": "Open model picker",
+        "description": "Open the model picker when the assistant's message box has focus."
+      },
+      "assistantEffort": {
+        "label": "Change reasoning effort",
+        "description": "Move to the next reasoning effort when the assistant's message box has focus."
+      },
+      "startDictation": {
+        "label": "Start dictation",
+        "description": "Start dictating into the assistant's message box. No key is set until you choose one."
       }
     },
     "application": {
@@ -2671,7 +2784,8 @@
       "recording": "Recording",
       "resetAriaLabel": "Reset {{action}}",
       "recorded": "{{action}} is now {{shortcut}}",
-      "resetDone": "{{action}} is back to {{shortcut}}"
+      "resetDone": "{{action}} is back to {{shortcut}}",
+      "unbound": "Not set"
     },
     "builtIn": {
       "labels": {
@@ -2837,6 +2951,15 @@
         "descriptionMac": "Oleafly opens in the background when you sign in. Closing its window keeps it in the menu bar, so the shortcut always works. Quit it from the menu bar icon.",
         "description": "Oleafly opens in the background when you sign in. Closing its window keeps it in the system tray, so the shortcut always works. Quit it from the tray icon."
       }
+    },
+    "terminalKeys": {
+      "clear": "Clear terminal",
+      "menu": "Open terminal menu",
+      "copy": "Copy from terminal",
+      "paste": "Paste into terminal",
+      "undo": "Undo in terminal",
+      "move": "Move cursor in terminal",
+      "delete": "Delete text in terminal"
     }
   },
   "systemIntegration": {
@@ -2964,6 +3087,7 @@
     "levels": {
       "label": "Level",
       "all": "All",
+      "info": "Info",
       "warning": "Warnings",
       "error": "Errors"
     },
@@ -2975,7 +3099,12 @@
     "actions": {
       "export": "Export",
       "openFolder": "Open log folder",
-      "clear": "Clear"
+      "clear": {
+        "all": "Clear all logs",
+        "info": "Clear info entries",
+        "warning": "Clear warnings",
+        "error": "Clear errors"
+      }
     },
     "groups": {
       "today": "Today",
@@ -3004,10 +3133,16 @@
       "showAll": "Show all levels"
     },
     "clear": {
-      "title": "Clear all logs?",
+      "title": {
+        "all": "Clear all logs?",
+        "info": "Clear info entries?",
+        "warning": "Clear warnings?",
+        "error": "Clear errors?"
+      },
       "description_one": "This deletes {{count}} entry and the log file on this computer. Logs you already exported stay where you saved them.",
       "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them.",
-      "confirm": "Clear logs"
+      "levelDescription_one": "This deletes {{count}} entry at this level. Everything else stays.",
+      "levelDescription_other": "This deletes all {{count}} entries at this level. Everything else stays."
     },
     "toast": {
       "exported": "Saved the logs to {{name}}.",
@@ -3045,7 +3180,7 @@
       "mine": "Yours",
       "packs": "Packs",
       "builtIn": "Built-in",
-      "add": "Add packs or import…",
+      "add": "Add packs or import",
       "useCollection": "Use {{name}}",
       "search": "Search name, trigger or text",
       "language": "Language",

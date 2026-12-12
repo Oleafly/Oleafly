@@ -25,7 +25,7 @@ import { basename } from "@/lib/path-utils";
 import { cn } from "@/lib/utils";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
+import { OpeningIndicator } from "@/components/ui/opening-indicator";
 import { useSectionOrder } from "./section-order";
 import { PANE_BAR_CLASS, usePaneBar } from "./pane-reorder";
 
@@ -97,7 +97,7 @@ export function ProjectSearch() {
           }}
           placeholder={t(($) => $.shell.projectSearch.placeholder)}
           data-testid="project-search-input"
-          className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:border-input focus-visible:bg-accent/40"
+          className="h-10 w-full rounded-md border border-input bg-background dark:bg-field px-2 text-sm focus-visible:border-input focus-visible:bg-accent/40"
         />
         <SearchModeMenu value={mode} onChange={(next) => useSearchModeStore.getState().setMode("files", next)} />
       </div>
@@ -177,7 +177,7 @@ export function FilesPanel() {
       collapsed: outlineCollapsed,
       onCollapsedChange: setOutlineCollapsed,
       render: (collapsed, toggle) => (
-        <Suspense fallback={<SidebarPanelFallback />}>
+        <Suspense fallback={<OpeningIndicator />}>
           <DocumentOutline collapsed={collapsed} onCollapsedChange={toggle} />
         </Suspense>
       ),
@@ -189,7 +189,7 @@ export function FilesPanel() {
       collapsed: structureCollapsed,
       onCollapsedChange: setStructureCollapsed,
       render: (collapsed, toggle) => (
-        <Suspense fallback={<SidebarPanelFallback />}>
+        <Suspense fallback={<OpeningIndicator />}>
           <ProjectStructure collapsed={collapsed} onCollapsedChange={toggle} />
         </Suspense>
       ),
@@ -209,14 +209,6 @@ export function FilesPanel() {
   );
 }
 
-function SidebarPanelFallback() {
-  return (
-    <div className="flex h-full items-center justify-center">
-      <Spinner className="text-muted-foreground" />
-    </div>
-  );
-}
-
 export function Sidebar() {
   const railTab = useSettingsStore((s) => s.railTab);
   const ActivePanel = registry.railTabs.find((t) => t.id === railTab)?.panel ?? FilesPanel;
@@ -233,7 +225,7 @@ export function Sidebar() {
         <SidebarViews />
       </div>
       <div className="min-h-0 flex-1">
-        <Suspense fallback={<SidebarPanelFallback />}>
+        <Suspense fallback={<OpeningIndicator />}>
           <ActivePanel />
         </Suspense>
       </div>

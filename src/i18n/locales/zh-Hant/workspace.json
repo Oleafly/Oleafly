@@ -182,28 +182,23 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "正在載入助理",
-    "editor": "正在載入編輯器",
-    "preview": "正在載入預覽",
-    "terminal": "正在載入終端機"
-  },
   "terminal": {
     "activity": "有新動態",
     "clipboard": {
       "blocked": "終端機中的程式想要複製文字。"
     },
     "closeCurrent": "關閉目前分頁",
-    "closeLeft": "關閉左側全部",
     "closeOthers": "關閉其他分頁",
-    "closeRight": "關閉右側全部",
     "closeTab": "關閉 {{title}}",
     "color": "顏色",
     "dropRefused_other": "{{count}} 個檔名包含控制字元，因此不會在終端機中輸入。",
     "errors": {
       "input": "shell 無法接受輸入",
       "resize": "終端機無法調整大小",
-      "start": "shell 無法啟動"
+      "start": "shell 無法啟動",
+      "pasteTooLarge": "貼上的內容太大。每次最多可貼上 4 MiB。",
+      "inputBusy": "shell 目前無法接受輸入。請稍候，或重新啟動終端機。",
+      "closed": "這個終端機已關閉。"
     },
     "find": {
       "count": "第 {{current}} 個，共 {{total}} 個",
@@ -222,7 +217,9 @@
     "links": {
       "openFile": "按住 {{modifier}} 並按一下即可開啟",
       "openUrl": "按住 {{modifier}} 並按一下即可在瀏覽器中開啟",
-      "openUrlFailed": "無法開啟連結。"
+      "openUrlFailed": "無法開啟連結。",
+      "clickToOpen": "按一下即可開啟",
+      "clickToOpenInBrowser": "按一下即可在瀏覽器中開啟"
     },
     "newTerminal": "新增終端機",
     "openInTerminal": "在終端機中開啟",
@@ -237,15 +234,40 @@
       "many_other": "仍有程式在 {{count}} 個終端機中執行。",
       "named": "{{process}} 仍在 {{title}} 中執行。",
       "quit": "結束",
-      "reload": "重新載入",
       "restart": "重新啟動",
-      "switchProject": "切換專案",
       "titleMany": "要停止正在執行的程式嗎？",
       "titleOne": "要停止正在執行的程式嗎？",
       "unnamed": "仍有程式在 {{title}} 中執行。"
     },
     "tabs": "終端機",
-    "titleInput": "終端機標題"
+    "titleInput": "終端機標題",
+    "closeAbove": "關閉上方全部",
+    "closeActive": "關閉終端機",
+    "closeBelow": "關閉下方全部",
+    "earlyExit": "shell 一啟動就停止了。",
+    "excerpt_other": "{{title}}，{{count}} 行",
+    "exited": "{{title}} 已結束",
+    "exitedWithCode": "{{title}} 已結束，結束代碼為 {{code}}",
+    "stoppedBySignal": "{{title}} 已被 {{signal}} 停止",
+    "group": {
+      "sideBySide": "左右並排",
+      "sideBySideLabel_other": "左右並排，{{count}} 個終端機",
+      "stacked": "上下堆疊",
+      "stackedLabel_other": "上下堆疊，{{count}} 個終端機"
+    },
+    "menu": {
+      "addToChat": "加入聊天"
+    },
+    "relaid": {
+      "sideBySide": "終端機現在左右並排",
+      "stacked": "終端機現在上下堆疊"
+    },
+    "splitLimit": "一組分割最多可容納 {{limit}} 個終端機",
+    "splitSideBySide": "左右分割",
+    "splitStacked": "上下分割",
+    "switcher": "切換終端機",
+    "restart": "重新啟動",
+    "running_other": "有 {{count}} 個終端機程式正在執行"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}，{{path}}",

@@ -27,6 +27,8 @@ Buttons and menu items also give their keys to screen readers through
 | Close terminal | Ctrl-Shift-W | Ctrl-Shift-W |
 | Next terminal | Ctrl-PageDown | Ctrl-PageDown |
 | Previous terminal | Ctrl-PageUp | Ctrl-PageUp |
+| Split terminal side by side | Command-D | Ctrl-Shift-D |
+| Split terminal stacked | Command-Shift-D | Ctrl-Shift-Alt-D |
 | Toggle sidebar | Command-B | Ctrl-B |
 | Toggle PDF preview | Command-Option-P | Ctrl-Alt-P |
 | Toggle Zen mode | Ctrl-Command-Shift-F | Shift-F11 |
@@ -42,11 +44,18 @@ Buttons and menu items also give their keys to screen readers through
 | Focus next part | F6 | F6 |
 | Focus previous part | Shift-F6 | Shift-F6 |
 
-New terminal works anywhere in a project. Close terminal, Next terminal and
-Previous terminal act while focus is in the terminal dock, including inside a
-terminal. The backtick in Toggle terminal and New terminal is the key left of 1
-on every keyboard layout, so on a UK, German, French or Spanish layout press
-that key even though it types another character.
+New terminal works anywhere in a project. Close terminal, Next terminal,
+Previous terminal and the two split shortcuts work while focus is in the
+terminal dock, including inside a terminal. Holding Close terminal down closes
+one terminal, not several. The split keys only split inside the dock. In the
+editor, Command-D still selects the next match and Command-Shift-D or
+Ctrl-Shift-D duplicates the line. In Notes, Command-Shift-D or Ctrl-Shift-D
+opens today's note. Since these never act in the same place, Settings lets a
+terminal dock shortcut share a key with an editor key or a Notes shortcut. A
+split holds up to four terminals. Past that, the split shortcuts do nothing
+and a screen reader says why. The backtick in Toggle terminal and New terminal
+is the key left of 1 on every keyboard layout, so on a UK, German, French or
+Spanish layout press that key even though it types another character.
 
 Zen mode hides the toolbar, sidebar, assistant and terminal so only the editor
 (and the PDF, if it was showing) is left. While it is on, the toggle shortcuts
@@ -60,6 +69,21 @@ Project has the Zen mode options.
 Focus next part and Focus previous part move the keyboard focus around the
 window: sidebar, editor, PDF, assistant and terminal, skipping the ones that are
 hidden. They work from inside the terminal too.
+
+Toggle diff has no key until you set one in Settings > Keyboard Shortcuts. It
+shows the Diff of the agent tab in front, and pressing it again goes back to
+that tab's chat. Show diff in the command palette opens the Diff too. In the
+Diff, J and K go to the next and previous change. Past a file's last change, J goes on
+to the next file that isn't folded, and K does the same going back. With
+per-change Revert on, R reverts or reapplies the change at the cursor.
+
+In the PDF's Annotations list, J and K go to the next and previous annotation
+and N to the next open one. Enter shows the one in focus on the PDF and in the
+source, A applies or revises it, R rejects an AI finding, E or C edits it,
+Backspace or Delete deletes it, and U takes back the last decision.
+Shift-Command-Enter or Shift-Ctrl-Enter sends the ticked annotations to the
+assistant. In the annotation card, Command-Enter or Ctrl-Enter saves, and
+Shift-Command-Enter or Shift-Ctrl-Enter saves and makes the edit.
 
 Copy path, Copy relative path and Show in file manager use the same default
 keys as VS Code. In the Explorer they act on the file row that has focus, and
@@ -184,7 +208,8 @@ opens.
 
 While a terminal has focus, keys go to the shell. These app shortcuts still
 work from the terminal: Toggle terminal, Command palette, Open settings and the
-four terminal tab shortcuts, with whatever bindings you gave them. On macOS
+six terminal shortcuts (new, close, next, previous and the two splits), with
+whatever bindings you gave them. On macOS
 every other Command shortcut keeps working too, except Command-F, Command-K,
 Command-Left, Command-Right and Command-Backspace, which the terminal uses, so
 Command-K clears the terminal there instead of opening the command palette. On
@@ -222,6 +247,56 @@ expect:
 
 Shift-Enter sends a plain Enter instead when Settings > Appearance > Terminal
 says so.
+
+Settings won't let Close terminal, Next terminal, Previous terminal or the two
+split shortcuts use a key the terminal needs. On every system that rules out
+Shift-F10, Ctrl-/ and Alt with an arrow key (Option on macOS). On macOS it also
+rules out Command-F, Command-K, Command-Left, Command-Right and
+Command-Backspace, and on Windows and Linux Ctrl-Shift-F, Ctrl-Shift-C,
+Ctrl-Shift-V and Ctrl-Delete, plus Ctrl-Backspace on Linux. The other shortcuts
+that work from the terminal can still take these keys, and then they win over
+the terminal, except Command-K and Shift-F10, which the terminal always keeps.
+
+## Model picker
+
+While the model picker is open, Command-1 to Command-9 (Ctrl-1 to Ctrl-9 on
+Windows and Linux) pick the row showing that number. Only the first nine rows
+you can pick have one. Command-Shift-Up and Command-Shift-Down (Ctrl-Shift on
+Windows and Linux) move to the previous or next tab in the rail, from Favorites
+through each provider and each agent that can run on this computer, and clear
+the search. Up and Down move through the list, Left in an empty search moves
+into the rail, and Right comes back. Escape clears a typed search first and
+closes the picker on the next press. None of these keys do anything while the
+picker is closed, so they never clash with another shortcut.
+
+## Assistant message box
+
+These keys act only while the message box has focus, in the assistant, the CLI
+agent panel or a note's assistant. Outside the box they keep their usual
+meaning.
+
+| Key | In the message box |
+| --- | --- |
+| Enter | Sends the message, or queues it while the assistant is still working |
+| Shift-Enter | Starts a new line |
+| Up in an empty box | Brings back the last message you sent. Up and Down then step through the earlier ones |
+| Escape | Closes the menu that /, $ or @ opened |
+| Page Up, Page Down | Scroll the conversation once the box can't scroll any further itself |
+| Open model picker | Opens the model picker. It has no key until you set one in Settings > Keyboard Shortcuts |
+| Control-T | Steps the reasoning effort to its next level. Change the key in Settings > Keyboard Shortcuts |
+| Start dictation | Starts dictating into the message box. It has no key until you set one in Settings > Keyboard Shortcuts |
+| Escape while dictating | Cancels the recording |
+| Enter while dictating | Stops and inserts the text, or also sends it if Settings > AI Assistant > Dictation says so |
+
+The assistant adds no default key anywhere else, and it leaves alone the keys
+that already mean something: Command-Enter or Ctrl-Enter (recompile, and accept a
+suggested change in a note), Command-Shift-L or Ctrl-Shift-L (select every
+occurrence in the editor, copy a link to a block in Notes), Command-Shift-G or
+Ctrl-Shift-G (the Notes graph, and find previous on macOS), and Ctrl-Shift-M,
+Ctrl-Shift-A and Ctrl-Shift-X on Windows and Linux, which Notes uses for the
+local graph, search and copying a link to a note. If you give Open model picker
+a key, Settings checks it against every other shortcut the same way it does for
+the rest.
 
 ## Notes
 
@@ -322,8 +397,9 @@ and Delete or Backspace closes it.
 - F8 and Shift-F8 move to the next or previous problem, and a screen reader
   reads its message.
 - Shift-F10, or the Menu key on keyboards that have one, opens the right-click
-  menu of whatever has focus: a file, a tab, a project card, or the editor at
-  the text cursor. In the terminal, Shift-F10 goes to the shell.
+  menu of whatever has focus: a file, a tab, a project card, the editor at the
+  text cursor, or the terminal at its cursor. The terminal's menu has Add to
+  chat, Copy, Paste, Select all, Find in terminal, Clear and Scroll to bottom.
 - A screen reader hears how each compile ended. Automatic compiles only speak
   up when the result changes, so typing doesn't bring a stream of
   announcements.

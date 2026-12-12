@@ -1,3 +1,5 @@
+import { trimTrailingCharacter, trimTrailingCharacters } from "@/lib/trim-character";
+
 export function isSeparator(char: string | undefined): boolean {
   return char === "/" || char === "\\";
 }
@@ -13,9 +15,12 @@ export function withoutVerbatimPrefix(path: string): string {
 }
 
 export function withoutTrailingSlashes(value: string): string {
-  let end = value.length;
-  while (end > 0 && value[end - 1] === "/") end -= 1;
-  return value.slice(0, end);
+  return trimTrailingCharacter(value, "/");
+}
+
+export function trimTrailingSeparators(path: string, { keepRoot = false }: { keepRoot?: boolean } = {}): string {
+  const trimmed = trimTrailingCharacters(path, "/\\");
+  return keepRoot && trimmed === "" ? path.slice(0, 1) : trimmed;
 }
 
 function lastSeparator(path: string): number {

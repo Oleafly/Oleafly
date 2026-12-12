@@ -94,17 +94,17 @@ describe("tour registry", () => {
   it("covers conditional AI states without sending a request", () => {
     expect(tourRegistry.ai.steps.map((step) => step.id)).toEqual([
       "ai-assistant",
-      "ai-runtime",
       "ai-connect-provider",
       "ai-provider-model",
-      "ai-prompts",
-      "ai-persona",
       "ai-input",
       "ai-attachments",
       "ai-history",
-      "ai-usage",
       "ai-restore",
     ]);
+    expect(tourRegistry.ai.version).toBe(8);
+    expect(tourRegistry.ai.steps.find((step) => step.id === "ai-attachments")?.target).toBe(
+      '[data-tour="ai-attachments"]',
+    );
     expect(tourRegistry.ai.steps.every((step) => step.kind === "informational")).toBe(true);
     expect(tourRegistry.ai.steps.find((step) => step.id === "ai-restore")?.target).toBe(
       '[data-tour="ai-turn-changes"]',

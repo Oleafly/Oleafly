@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ICON_BUTTON_WIDTH, type ToolbarControl, useFittedCount } from "./toolbar-overflow";
 
 const RENDERED_WIDTH = 60;
@@ -10,7 +10,7 @@ const originals = {
   scrollWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth"),
 };
 
-function layout(available: number) {
+function layout(available: number, rendered = RENDERED_WIDTH) {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
     configurable: true,
     get(this: HTMLElement) {
@@ -20,7 +20,7 @@ function layout(available: number) {
   Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
     configurable: true,
     get(this: HTMLElement) {
-      return this.dataset.testid === "bar" ? this.children.length * RENDERED_WIDTH : 0;
+      return this.dataset.testid === "bar" ? this.children.length * rendered : 0;
     },
   });
 }
@@ -74,6 +74,17 @@ describe("useFittedCount", () => {
     layout(4000);
     render(<Bar items={controls(6)} />);
     expect(screen.getAllByTestId("shown")).toHaveLength(6);
+  });
+
+  it("still fits in a page that has no getComputedStyle", () => {
+    layout(4000);
+    vi.stubGlobal("getComputedStyle", undefined);
+    try {
+      render(<Bar items={controls(6)} />);
+      expect(screen.getAllByTestId("shown")).toHaveLength(6);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("starts from the estimate again when the controls change", () => {

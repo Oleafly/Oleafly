@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { FileIcon } from "@/components/files/fileIcon";
+import { trimTrailingSeparators } from "@/lib/path-utils";
 import { readResearchRootFile, type ResearchRootFileContent } from "@/lib/research-workspace";
 import { useFilesStore } from "@/store/files";
 import { SIDEBAR_TITLE_CLASS } from "@/components/layout/SidebarSection";
@@ -35,12 +36,6 @@ interface OpenPreview {
   relativePath: string;
   content: ResearchRootFileContent | null;
   error: string | null;
-}
-
-function trimTrailingSeparators(value: string): string {
-  let end = value.length;
-  while (end > 0 && (value[end - 1] === "/" || value[end - 1] === "\\")) end -= 1;
-  return value.slice(0, end);
 }
 
 export function joinPath(root: string, relative: string): string {

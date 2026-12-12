@@ -50,7 +50,8 @@
     "status": "Stare",
     "description": "Descriere",
     "optional": "Opțional",
-    "required": "Obligatoriu"
+    "required": "Obligatoriu",
+    "about": "Despre {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -112,5 +113,30 @@
   "remoteImage": {
     "blocked": "Imagine de la {{host}}",
     "load": "Încarcă imaginea"
+  },
+  "diffStat": {
+    "added": "Linii adăugate: {{lines}}.",
+    "removed": "Linii eliminate: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Lărgește panoul ca să-l împarți",
+    "needsHeight": "Fă panoul mai înalt ca să-l împarți"
+  },
+  "opening": {
+    "notes": "Se inițializează Oleafly Notes…",
+    "settings": "Se inițializează Setările…",
+    "diagramComposer": "Se inițializează editorul de diagrame…",
+    "wordCount": "Se inițializează Numărul de cuvinte…",
+    "versioning": "Se inițializează Versionarea…",
+    "hotkeys": "Se inițializează Scurtăturile de tastatură…",
+    "renameSymbol": "Se inițializează Redenumește simbolul…",
+    "renameFile": "Se inițializează Redenumește fișierul…",
+    "addCitation": "Se inițializează Adaugă citare…",
+    "zotero": "Se inițializează Zotero…",
+    "tableImport": "Se inițializează importul de tabel…",
+    "chapterImport": "Se inițializează importul de capitol…",
+    "styleRule": "Se inițializează editorul de reguli de stil…",
+    "figure": "Se inițializează Inserează o figură…",
+    "saveSnippet": "Se inițializează Salvează ca fragment…"
   }
 }

@@ -50,7 +50,8 @@
     "status": "狀態",
     "description": "說明",
     "optional": "選填",
-    "required": "必填"
+    "required": "必填",
+    "about": "關於 {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -110,5 +111,30 @@
   "remoteImage": {
     "blocked": "來自 {{host}} 的圖片",
     "load": "載入圖片"
+  },
+  "diffStat": {
+    "added": "新增 {{lines}} 行。",
+    "removed": "刪除 {{lines}} 行。"
+  },
+  "paneSplit": {
+    "needsWidth": "加寬面板才能分割",
+    "needsHeight": "加高面板才能分割"
+  },
+  "opening": {
+    "notes": "正在初始化 Oleafly Notes…",
+    "settings": "正在初始化設定…",
+    "diagramComposer": "正在初始化圖表編排器…",
+    "wordCount": "正在初始化字數統計…",
+    "versioning": "正在初始化版本管理…",
+    "hotkeys": "正在初始化鍵盤快捷鍵…",
+    "renameSymbol": "正在初始化重新命名符號…",
+    "renameFile": "正在初始化重新命名檔案…",
+    "addCitation": "正在初始化新增引用…",
+    "zotero": "正在初始化 Zotero…",
+    "tableImport": "正在初始化表格匯入…",
+    "chapterImport": "正在初始化章節匯入…",
+    "styleRule": "正在初始化樣式規則編輯器…",
+    "figure": "正在初始化插入圖片…",
+    "saveSnippet": "正在初始化儲存為程式碼片段…"
   }
 }

@@ -189,7 +189,7 @@ function AccountPicker({ accounts, current }: Readonly<{ accounts: OverleafAccou
           <SelectTrigger className="w-[220px]" aria-label={label} data-testid="overleaf-account-picker-trigger">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             {accounts.map((account) => (
               <SelectItem key={account.userId} value={account.userId}>
                 {account.email ?? account.userId}
@@ -222,7 +222,7 @@ function LiveDeletesField() {
           <SelectTrigger className="w-[220px]" aria-label={label} data-testid="overleaf-live-deletes-trigger">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             {DELETE_CHOICES.map((choice) => (
               <SelectItem key={choice} value={choice}>
                 {t(($) => $.settings.integrations.overleaf.deletes.options[choice])}
@@ -318,6 +318,7 @@ function GitTokenField({
         </Button>
         {saved ? (
           <Button
+            danger
             type="button"
             size="sm"
             variant="outline"

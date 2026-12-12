@@ -1,0 +1,1108 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "{{path}} を読み取り中",
+      "done": "{{path}} を読み取りました",
+      "failed": "{{path}} を読み取れませんでした",
+      "declined": "{{path}} の読み取りを拒否しました",
+      "stopped": "{{path}} の読み取りを中止しました"
+    },
+    "listFiles": {
+      "running": "プロジェクトのファイル一覧を取得中",
+      "done": "プロジェクトのファイル一覧を取得しました",
+      "failed": "プロジェクトのファイル一覧を取得できませんでした",
+      "declined": "プロジェクトのファイル一覧の取得を拒否しました",
+      "stopped": "プロジェクトのファイル一覧の取得を中止しました"
+    },
+    "listFolder": {
+      "running": "{{path}} の一覧を取得中",
+      "done": "{{path}} の一覧を取得しました",
+      "failed": "{{path}} の一覧を取得できませんでした",
+      "declined": "{{path}} の一覧の取得を拒否しました",
+      "stopped": "{{path}} の一覧の取得を中止しました"
+    },
+    "searchProject": {
+      "running": "「{{query}}」を検索中",
+      "done": "「{{query}}」を検索しました",
+      "failed": "「{{query}}」を検索できませんでした",
+      "declined": "「{{query}}」の検索を拒否しました",
+      "stopped": "「{{query}}」の検索を中止しました"
+    },
+    "searchIn": {
+      "running": "{{folder}} で「{{query}}」を検索中",
+      "done": "{{folder}} で「{{query}}」を検索しました",
+      "failed": "「{{query}}」を検索できませんでした",
+      "declined": "「{{query}}」の検索を拒否しました",
+      "stopped": "{{folder}} での「{{query}}」の検索を中止しました"
+    },
+    "projectMap": {
+      "running": "プロジェクトの構成を把握中",
+      "done": "プロジェクトの構成を把握しました",
+      "failed": "プロジェクトの構成を把握できませんでした",
+      "declined": "プロジェクトの構成の把握を拒否しました",
+      "stopped": "プロジェクトの構成の把握を中止しました"
+    },
+    "showLocation": {
+      "running": "{{path}} を表示中",
+      "done": "{{path}} を表示しました",
+      "failed": "{{path}} を表示できませんでした",
+      "declined": "{{path}} の表示を拒否しました",
+      "stopped": "{{path}} の表示を中止しました"
+    },
+    "changeFile": {
+      "running": "{{path}} を変更中",
+      "done": "{{path}} を変更しました",
+      "failed": "{{path}} を変更できませんでした",
+      "declined": "{{path}} の変更を拒否しました",
+      "stopped": "{{path}} の変更を中止しました"
+    },
+    "createFile": {
+      "running": "{{path}} を作成中",
+      "done": "{{path}} を作成しました",
+      "failed": "{{path}} を作成できませんでした",
+      "declined": "{{path}} の作成を拒否しました",
+      "stopped": "{{path}} の作成を中止しました"
+    },
+    "renameFile": {
+      "running": "{{from}} の名前を {{to}} に変更中",
+      "done": "{{from}} の名前を {{to}} に変更しました",
+      "failed": "{{from}} の名前を変更できませんでした",
+      "declined": "{{from}} の名前の変更を拒否しました",
+      "stopped": "{{from}} から {{to}} への名前の変更を中止しました"
+    },
+    "moveFile": {
+      "running": "{{from}} を {{to}} に移動中",
+      "done": "{{from}} を {{to}} に移動しました",
+      "failed": "{{from}} を移動できませんでした",
+      "declined": "{{from}} の移動を拒否しました",
+      "stopped": "{{from}} から {{to}} への移動を中止しました"
+    },
+    "deleteFile": {
+      "running": "{{path}} を削除中",
+      "done": "{{path}} を削除しました",
+      "failed": "{{path}} を削除できませんでした",
+      "declined": "{{path}} の削除を拒否しました",
+      "stopped": "{{path}} の削除を中止しました"
+    },
+    "setMainDoc": {
+      "running": "メイン文書を {{path}} に設定中",
+      "done": "メイン文書を {{path}} に設定しました",
+      "failed": "メイン文書を設定できませんでした",
+      "declined": "メイン文書の設定を拒否しました",
+      "stopped": "メイン文書の設定を中止しました"
+    },
+    "compile": {
+      "running": "{{document}} をコンパイル中",
+      "done": "{{document}} をコンパイルしました",
+      "failed": "{{document}} をコンパイルできませんでした",
+      "declined": "{{document}} のコンパイルを拒否しました",
+      "stopped": "{{document}} のコンパイルを中止しました",
+      "skipped": "{{document}} のコンパイルを省略しました"
+    },
+    "getLog": {
+      "running": "コンパイルログを読み取り中",
+      "done": "コンパイルログを読み取りました",
+      "failed": "コンパイルログを読み取れませんでした",
+      "declined": "コンパイルログの読み取りを拒否しました",
+      "stopped": "コンパイルログの読み取りを中止しました"
+    },
+    "getPdfText": {
+      "running": "PDF のテキストを読み取り中",
+      "done": "PDF のテキストを読み取りました",
+      "failed": "PDF のテキストを読み取れませんでした",
+      "declined": "PDF のテキストの読み取りを拒否しました",
+      "stopped": "PDF のテキストの読み取りを中止しました"
+    },
+    "verifyPdfPages": {
+      "running": "PDF のページ {{pages}} を確認中",
+      "done": "PDF のページ {{pages}} を確認しました",
+      "failed": "PDF のページを確認できませんでした",
+      "declined": "PDF のページの確認を拒否しました",
+      "stopped": "PDF のページ {{pages}} の確認を中止しました"
+    },
+    "toggleTheme": {
+      "running": "テーマを切り替え中",
+      "done": "テーマを切り替えました",
+      "failed": "テーマを切り替えられませんでした",
+      "declined": "テーマの切り替えを拒否しました",
+      "stopped": "テーマの切り替えを中止しました"
+    },
+    "updateTodos": {
+      "running": "タスクリストを更新中",
+      "done": "タスクリストを更新しました",
+      "failed": "タスクリストを更新できませんでした",
+      "declined": "タスクリストの更新を拒否しました",
+      "stopped": "タスクリストの更新を中止しました"
+    },
+    "getTodos": {
+      "running": "タスクリストを読み取り中",
+      "done": "タスクリストを読み取りました",
+      "failed": "タスクリストを読み取れませんでした",
+      "declined": "タスクリストの読み取りを拒否しました",
+      "stopped": "タスクリストの読み取りを中止しました"
+    },
+    "rememberNote": {
+      "running": "プロジェクトのメモに保存中",
+      "done": "プロジェクトのメモに保存しました",
+      "failed": "プロジェクトのメモに保存できませんでした",
+      "declined": "プロジェクトのメモへの保存を拒否しました",
+      "stopped": "プロジェクトのメモへの保存を中止しました"
+    },
+    "forgetNote": {
+      "running": "プロジェクトのメモを削除中",
+      "done": "プロジェクトのメモを削除しました",
+      "failed": "プロジェクトのメモを削除できませんでした",
+      "declined": "プロジェクトのメモの削除を拒否しました",
+      "stopped": "プロジェクトのメモの削除を中止しました"
+    },
+    "listNotes": {
+      "running": "プロジェクトのメモを読み取り中",
+      "done": "プロジェクトのメモを読み取りました",
+      "failed": "プロジェクトのメモを読み取れませんでした",
+      "declined": "プロジェクトのメモの読み取りを拒否しました",
+      "stopped": "プロジェクトのメモの読み取りを中止しました"
+    },
+    "command": {
+      "running": "{{program}} を実行中",
+      "done": "{{program}} を実行しました",
+      "failed": "{{program}} が失敗しました",
+      "declined": "{{program}} の実行を拒否しました",
+      "stopped": "{{program}} の実行を中止しました"
+    },
+    "startAgent": {
+      "running": "{{agent}} を起動中",
+      "done": "{{agent}} を起動しました",
+      "failed": "{{agent}} を起動できませんでした",
+      "declined": "{{agent}} の起動を拒否しました",
+      "stopped": "{{agent}} の起動を中止しました"
+    },
+    "sendMessage": {
+      "running": "{{agent}} にメッセージを送信中",
+      "done": "{{agent}} にメッセージを送信しました",
+      "failed": "{{agent}} にメッセージを送信できませんでした",
+      "declined": "{{agent}} へのメッセージの送信を拒否しました",
+      "stopped": "{{agent}} へのメッセージの送信を中止しました"
+    },
+    "followupTask": {
+      "running": "{{agent}} に追加の依頼を送信中",
+      "done": "{{agent}} に追加の依頼を送信しました",
+      "failed": "{{agent}} に追加の依頼を送信できませんでした",
+      "declined": "{{agent}} への追加の依頼の送信を拒否しました",
+      "stopped": "{{agent}} への追加の依頼の送信を中止しました"
+    },
+    "waitAgent": {
+      "running": "{{agent}} の完了を待っています",
+      "done": "{{agent}} の完了を待ちました",
+      "failed": "{{agent}} の完了を待てませんでした",
+      "declined": "{{agent}} の完了待ちを拒否しました",
+      "stopped": "{{agent}} の完了待ちを中止しました"
+    },
+    "interruptAgent": {
+      "running": "{{agent}} を停止中",
+      "done": "{{agent}} を停止しました",
+      "failed": "{{agent}} を停止できませんでした",
+      "declined": "{{agent}} の停止を拒否しました",
+      "stopped": "{{agent}} の停止が完了しませんでした"
+    },
+    "listAgents": {
+      "running": "エージェントの一覧を取得中",
+      "done": "エージェントの一覧を取得しました",
+      "failed": "エージェントの一覧を取得できませんでした",
+      "declined": "エージェントの一覧の取得を拒否しました",
+      "stopped": "エージェントの一覧の取得を中止しました"
+    },
+    "closeAgent": {
+      "running": "{{agent}} を終了中",
+      "done": "{{agent}} を終了しました",
+      "failed": "{{agent}} を終了できませんでした",
+      "declined": "{{agent}} の終了を拒否しました",
+      "stopped": "{{agent}} の終了を中止しました"
+    },
+    "spawnSubagents": {
+      "running": "エージェントを起動中",
+      "done": "エージェントを起動しました",
+      "failed": "エージェントを起動できませんでした",
+      "declined": "エージェントの起動を拒否しました",
+      "stopped": "エージェントの起動を中止しました"
+    },
+    "previewFigure": {
+      "running": "図をプレビュー中",
+      "done": "図をプレビューしました",
+      "failed": "図をプレビューできませんでした",
+      "declined": "図のプレビューを拒否しました",
+      "stopped": "図のプレビューを中止しました"
+    },
+    "insertFigure": {
+      "running": "{{path}} に図を挿入中",
+      "done": "{{path}} に図を挿入しました",
+      "failed": "図を挿入できませんでした",
+      "declined": "図の挿入を拒否しました",
+      "stopped": "図の挿入を中止しました"
+    },
+    "loadImage": {
+      "running": "{{path}} を閲覧中",
+      "done": "{{path}} を閲覧しました",
+      "failed": "{{path}} を閲覧できませんでした",
+      "declined": "{{path}} の閲覧を拒否しました",
+      "stopped": "{{path}} の閲覧を中止しました"
+    },
+    "literatureSearch": {
+      "running": "「{{query}}」で論文を検索中",
+      "done": "「{{query}}」で論文を検索しました",
+      "failed": "「{{query}}」で論文を検索できませんでした",
+      "declined": "「{{query}}」での論文の検索を拒否しました",
+      "stopped": "「{{query}}」での論文の検索を中止しました"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv で「{{query}}」を検索中",
+      "done": "alphaXiv で「{{query}}」を検索しました",
+      "failed": "alphaXiv で「{{query}}」を検索できませんでした",
+      "declined": "alphaXiv での「{{query}}」の検索を拒否しました",
+      "stopped": "alphaXiv での「{{query}}」の検索を中止しました"
+    },
+    "verifyCitation": {
+      "running": "引用 {{citation}} を確認中",
+      "done": "引用 {{citation}} を確認しました",
+      "failed": "引用を確認できませんでした",
+      "declined": "引用の確認を拒否しました",
+      "stopped": "引用の確認を中止しました"
+    },
+    "projectLibrarySearch": {
+      "running": "資料で「{{query}}」を検索中",
+      "done": "資料で「{{query}}」を検索しました",
+      "failed": "資料で「{{query}}」を検索できませんでした",
+      "declined": "資料での「{{query}}」の検索を拒否しました",
+      "stopped": "資料での「{{query}}」の検索を中止しました"
+    },
+    "researchTaskCreate": {
+      "running": "タスク「{{title}}」を作成中",
+      "done": "タスク「{{title}}」を作成しました",
+      "failed": "タスク「{{title}}」を作成できませんでした",
+      "declined": "タスク「{{title}}」の作成を拒否しました",
+      "stopped": "タスク「{{title}}」の作成を中止しました"
+    },
+    "researchTaskStatus": {
+      "running": "タスク「{{title}}」を確認中",
+      "done": "タスク「{{title}}」を確認しました",
+      "failed": "タスクを確認できませんでした",
+      "declined": "タスクの確認を拒否しました",
+      "stopped": "タスク「{{title}}」の確認を中止しました"
+    },
+    "listOverleafProjects": {
+      "running": "オンラインのプロジェクトの一覧を取得中",
+      "done": "オンラインのプロジェクトの一覧を取得しました",
+      "failed": "オンラインのプロジェクトの一覧を取得できませんでした",
+      "declined": "オンラインのプロジェクトの一覧の取得を拒否しました",
+      "stopped": "オンラインのプロジェクトの一覧の取得を中止しました"
+    },
+    "importOverleafProjects": {
+      "running": "プロジェクトを読み込み中",
+      "done": "プロジェクトを読み込みました",
+      "failed": "プロジェクトを読み込めませんでした",
+      "declined": "プロジェクトの読み込みを拒否しました",
+      "stopped": "プロジェクトの読み込みを中止しました"
+    },
+    "openOverleafLive": {
+      "running": "{{project}} をライブ編集用に開いています",
+      "done": "{{project}} をライブ編集用に開きました",
+      "failed": "{{project}} を開けませんでした",
+      "declined": "{{project}} を開く操作を拒否しました",
+      "stopped": "{{project}} をライブ編集用に開く操作を中止しました"
+    },
+    "desktopApps": {
+      "running": "{{app}} を使用中",
+      "done": "{{app}} を使用しました",
+      "failed": "{{app}} を使用できませんでした",
+      "declined": "{{app}} の使用を拒否しました",
+      "stopped": "{{app}} の使用を中止しました"
+    },
+    "loadSkill": {
+      "running": "スキル「{{skill}}」を読み込み中",
+      "done": "スキル「{{skill}}」を読み込みました",
+      "failed": "スキル「{{skill}}」を読み込めませんでした",
+      "declined": "スキル「{{skill}}」の読み込みを拒否しました",
+      "stopped": "スキル「{{skill}}」の読み込みを中止しました"
+    },
+    "listResearchRoots": {
+      "running": "リンクしたフォルダの一覧を取得中",
+      "done": "リンクしたフォルダの一覧を取得しました",
+      "failed": "リンクしたフォルダの一覧を取得できませんでした",
+      "declined": "リンクしたフォルダの一覧の取得を拒否しました",
+      "stopped": "リンクしたフォルダの一覧の取得を中止しました"
+    },
+    "generic": {
+      "running": "{{tool}} を使用中",
+      "done": "{{tool}} を使用しました",
+      "failed": "{{tool}} を使用できませんでした",
+      "declined": "{{tool}} の使用を拒否しました",
+      "stopped": "{{tool}} の使用を中止しました"
+    },
+    "readNote": {
+      "running": "このノートを読み取り中",
+      "done": "このノートを読み取りました",
+      "failed": "このノートを読み取れませんでした",
+      "declined": "このノートの読み取りを拒否しました",
+      "stopped": "このノートの読み取りを中止しました"
+    },
+    "proposeNoteEdits": {
+      "running": "編集を提案中",
+      "done": "編集を提案しました",
+      "failed": "編集を提案できませんでした",
+      "declined": "編集の提案を拒否しました",
+      "stopped": "編集の提案を中止しました"
+    },
+    "searchNotes": {
+      "running": "ノートで「{{query}}」を検索中",
+      "done": "ノートで「{{query}}」を検索しました",
+      "failed": "ノートで「{{query}}」を検索できませんでした",
+      "declined": "ノートでの「{{query}}」の検索を拒否しました",
+      "stopped": "ノートでの「{{query}}」の検索を中止しました"
+    },
+    "listKnowledgeNotes": {
+      "running": "タグ {{tag}} のノートの一覧を取得中",
+      "done": "タグ {{tag}} のノートの一覧を取得しました",
+      "failed": "ノートの一覧を取得できませんでした",
+      "declined": "ノートの一覧の取得を拒否しました",
+      "stopped": "タグ {{tag}} のノートの一覧の取得を中止しました"
+    },
+    "readNoteById": {
+      "running": "ノート「{{title}}」を読み取り中",
+      "done": "ノート「{{title}}」を読み取りました",
+      "failed": "ノートを読み取れませんでした",
+      "declined": "ノートの読み取りを拒否しました",
+      "stopped": "ノート「{{title}}」の読み取りを中止しました"
+    },
+    "createNote": {
+      "running": "ノート「{{title}}」を作成中",
+      "done": "ノート「{{title}}」を作成しました",
+      "failed": "ノート「{{title}}」を作成できませんでした",
+      "declined": "ノート「{{title}}」の作成を拒否しました",
+      "stopped": "ノート「{{title}}」の作成を中止しました"
+    },
+    "relatedProjectFiles": {
+      "running": "リンク先のプロジェクトのファイル一覧を取得中",
+      "done": "リンク先のプロジェクトのファイル一覧を取得しました",
+      "failed": "リンク先のプロジェクトのファイル一覧を取得できませんでした",
+      "declined": "リンク先のプロジェクトのファイル一覧の取得を拒否しました",
+      "stopped": "リンク先のプロジェクトのファイル一覧の取得を中止しました"
+    },
+    "searchRelatedProject": {
+      "running": "リンク先のプロジェクトで「{{query}}」を検索中",
+      "done": "リンク先のプロジェクトで「{{query}}」を検索しました",
+      "failed": "リンク先のプロジェクトを検索できませんでした",
+      "declined": "リンク先のプロジェクトの検索を拒否しました",
+      "stopped": "リンク先のプロジェクトでの「{{query}}」の検索を中止しました"
+    },
+    "webSearch": {
+      "running": "ウェブで「{{query}}」を検索中",
+      "done": "ウェブで「{{query}}」を検索しました",
+      "failed": "ウェブで「{{query}}」を検索できませんでした",
+      "declined": "ウェブでの「{{query}}」の検索を拒否しました",
+      "stopped": "ウェブでの「{{query}}」の検索を中止しました"
+    },
+    "webFetch": {
+      "running": "{{address}} を開いています",
+      "done": "{{address}} を開きました",
+      "failed": "{{address}} を開けませんでした",
+      "declined": "{{address}} を開く操作を拒否しました",
+      "stopped": "{{address}} を開く操作を中止しました"
+    },
+    "researchContext": {
+      "running": "調査のコンテキストを読み取り中",
+      "done": "調査のコンテキストを読み取りました",
+      "failed": "調査のコンテキストを読み取れませんでした",
+      "declined": "調査のコンテキストの読み取りを拒否しました",
+      "stopped": "調査のコンテキストの読み取りを中止しました"
+    },
+    "listLinkedFiles": {
+      "running": "リンクしたファイルの一覧を取得中",
+      "done": "リンクしたファイルの一覧を取得しました",
+      "failed": "リンクしたファイルの一覧を取得できませんでした",
+      "declined": "リンクしたファイルの一覧の取得を拒否しました",
+      "stopped": "リンクしたファイルの一覧の取得を中止しました"
+    },
+    "arxivLookup": {
+      "running": "arXiv で {{id}} を照会中",
+      "done": "arXiv で {{id}} を照会しました",
+      "failed": "{{id}} を照会できませんでした",
+      "declined": "{{id}} の照会を拒否しました",
+      "stopped": "arXiv での {{id}} の照会を中止しました"
+    },
+    "fetchBibtex": {
+      "running": "{{doi}} の BibTeX を取得中",
+      "done": "{{doi}} の BibTeX を取得しました",
+      "failed": "{{doi}} の BibTeX を取得できませんでした",
+      "declined": "{{doi}} の BibTeX の取得を拒否しました",
+      "stopped": "{{doi}} の BibTeX の取得を中止しました"
+    },
+    "fetchArxiv": {
+      "running": "arXiv の論文 {{id}} を取得中",
+      "done": "arXiv の論文 {{id}} を取得しました",
+      "failed": "arXiv の論文 {{id}} を取得できませんでした",
+      "declined": "arXiv の論文 {{id}} の取得を拒否しました",
+      "stopped": "arXiv の論文 {{id}} の取得を中止しました"
+    },
+    "crossrefSearch": {
+      "running": "Crossref で「{{query}}」を検索中",
+      "done": "Crossref で「{{query}}」を検索しました",
+      "failed": "Crossref を検索できませんでした",
+      "declined": "Crossref の検索を拒否しました",
+      "stopped": "Crossref での「{{query}}」の検索を中止しました"
+    },
+    "listSkills": {
+      "running": "スキルの一覧を取得中",
+      "done": "スキルの一覧を取得しました",
+      "failed": "スキルの一覧を取得できませんでした",
+      "declined": "スキルの一覧の取得を拒否しました",
+      "stopped": "スキルの一覧の取得を中止しました"
+    },
+    "startRun": {
+      "running": "実行「{{name}}」を開始中",
+      "done": "実行「{{name}}」を開始しました",
+      "failed": "実行「{{name}}」を開始できませんでした",
+      "declined": "実行「{{name}}」の開始を拒否しました",
+      "stopped": "実行「{{name}}」の開始を中止しました"
+    },
+    "waitRuns": {
+      "running": "実行の完了を待っています",
+      "done": "実行の完了を待ちました",
+      "failed": "実行の完了を待てませんでした",
+      "declined": "実行の完了待ちを拒否しました",
+      "stopped": "実行の完了待ちを中止しました"
+    },
+    "runStatus": {
+      "running": "実行 {{id}} を確認中",
+      "done": "実行 {{id}} を確認しました",
+      "failed": "実行 {{id}} を確認できませんでした",
+      "declined": "実行 {{id}} の確認を拒否しました",
+      "stopped": "実行 {{id}} の確認を中止しました"
+    },
+    "readRunLog": {
+      "running": "実行 {{id}} のログを読み取り中",
+      "done": "実行 {{id}} のログを読み取りました",
+      "failed": "実行 {{id}} のログを読み取れませんでした",
+      "declined": "実行 {{id}} のログの読み取りを拒否しました",
+      "stopped": "実行 {{id}} のログの読み取りを中止しました"
+    },
+    "cancelRun": {
+      "running": "実行 {{id}} を停止中",
+      "done": "実行 {{id}} を停止しました",
+      "failed": "実行 {{id}} を停止できませんでした",
+      "declined": "実行 {{id}} の停止を拒否しました",
+      "stopped": "実行 {{id}} の停止が完了しませんでした"
+    },
+    "ledgerAppend": {
+      "running": "記録表に追加中",
+      "done": "記録表に追加しました",
+      "failed": "記録表に追加できませんでした",
+      "declined": "記録表への追加を拒否しました",
+      "stopped": "記録表への追加を中止しました"
+    },
+    "resultsTable": {
+      "running": "結果の表を作成中",
+      "done": "結果の表を作成しました",
+      "failed": "結果の表を作成できませんでした",
+      "declined": "結果の表の作成を拒否しました",
+      "stopped": "結果の表の作成を中止しました"
+    },
+    "readPaper": {
+      "running": "論文「{{paper}}」を読み取り中",
+      "done": "論文「{{paper}}」を読み取りました",
+      "failed": "論文を読み取れませんでした",
+      "declined": "論文の読み取りを拒否しました",
+      "stopped": "論文の読み取りを中止しました"
+    },
+    "desktopStart": {
+      "running": "デスクトップの操作を開始中",
+      "done": "デスクトップの操作を開始しました",
+      "failed": "デスクトップの操作を開始できませんでした",
+      "declined": "デスクトップの操作の開始を拒否しました",
+      "stopped": "デスクトップの操作の開始を中止しました"
+    },
+    "desktopEnd": {
+      "running": "デスクトップの操作を終了中",
+      "done": "デスクトップの操作を終了しました",
+      "failed": "デスクトップの操作を終了できませんでした",
+      "declined": "デスクトップの操作の終了を拒否しました",
+      "stopped": "デスクトップの操作の終了を中止しました"
+    },
+    "desktopListApps": {
+      "running": "アプリの一覧を取得中",
+      "done": "アプリの一覧を取得しました",
+      "failed": "アプリの一覧を取得できませんでした",
+      "declined": "アプリの一覧の取得を拒否しました",
+      "stopped": "アプリの一覧の取得を中止しました"
+    },
+    "desktopListWindows": {
+      "running": "ウィンドウの一覧を取得中",
+      "done": "ウィンドウの一覧を取得しました",
+      "failed": "ウィンドウの一覧を取得できませんでした",
+      "declined": "ウィンドウの一覧の取得を拒否しました",
+      "stopped": "ウィンドウの一覧の取得を中止しました"
+    },
+    "browserReadPage": {
+      "running": "ブラウザのページを読み取り中",
+      "done": "ブラウザのページを読み取りました",
+      "failed": "ブラウザのページを読み取れませんでした",
+      "declined": "ブラウザのページの読み取りを拒否しました",
+      "stopped": "ブラウザのページの読み取りを中止しました"
+    },
+    "browserPrepare": {
+      "running": "ブラウザを準備中",
+      "done": "ブラウザを準備しました",
+      "failed": "ブラウザを準備できませんでした",
+      "declined": "ブラウザの準備を拒否しました",
+      "stopped": "ブラウザの準備を中止しました"
+    },
+    "desktopReadWindow": {
+      "running": "{{app}} のウィンドウを読み取り中",
+      "done": "{{app}} のウィンドウを読み取りました",
+      "failed": "{{app}} のウィンドウを読み取れませんでした",
+      "declined": "{{app}} のウィンドウの読み取りを拒否しました",
+      "stopped": "{{app}} のウィンドウの読み取りを中止しました"
+    },
+    "desktopOpenApp": {
+      "running": "{{app}} を開いています",
+      "done": "{{app}} を開きました",
+      "failed": "{{app}} を開けませんでした",
+      "declined": "{{app}} を開く操作を拒否しました",
+      "stopped": "{{app}} を開く操作を中止しました"
+    },
+    "desktopClick": {
+      "running": "{{app}} でクリック中",
+      "done": "{{app}} でクリックしました",
+      "failed": "{{app}} でクリックできませんでした",
+      "declined": "{{app}} でのクリックを拒否しました",
+      "stopped": "{{app}} でのクリックを中止しました"
+    },
+    "desktopType": {
+      "running": "{{app}} で入力中",
+      "done": "{{app}} で入力しました",
+      "failed": "{{app}} で入力できませんでした",
+      "declined": "{{app}} での入力を拒否しました",
+      "stopped": "{{app}} での入力を中止しました"
+    },
+    "desktopKeys": {
+      "running": "{{app}} でキー操作中",
+      "done": "{{app}} でキー操作しました",
+      "failed": "{{app}} でキー操作できませんでした",
+      "declined": "{{app}} でのキー操作を拒否しました",
+      "stopped": "{{app}} でのキー操作を中止しました"
+    },
+    "desktopScroll": {
+      "running": "{{app}} でスクロール中",
+      "done": "{{app}} でスクロールしました",
+      "failed": "{{app}} でスクロールできませんでした",
+      "declined": "{{app}} でのスクロールを拒否しました",
+      "stopped": "{{app}} でのスクロールを中止しました"
+    },
+    "desktopSetValue": {
+      "running": "{{app}} で値を設定中",
+      "done": "{{app}} で値を設定しました",
+      "failed": "{{app}} で値を設定できませんでした",
+      "declined": "{{app}} での値の設定を拒否しました",
+      "stopped": "{{app}} での値の設定を中止しました"
+    },
+    "desktopSteps": {
+      "running": "{{app}} で手順を実行中",
+      "done": "{{app}} で手順を実行しました",
+      "failed": "{{app}} で手順を実行できませんでした",
+      "declined": "{{app}} での手順の実行を拒否しました",
+      "stopped": "{{app}} での手順の実行を中止しました"
+    },
+    "desktopScript": {
+      "running": "{{app}} でスクリプトを実行中",
+      "done": "{{app}} でスクリプトを実行しました",
+      "failed": "{{app}} でスクリプトを実行できませんでした",
+      "declined": "{{app}} でのスクリプトの実行を拒否しました",
+      "stopped": "{{app}} でのスクリプトの実行を中止しました"
+    },
+    "browserClick": {
+      "running": "{{site}} でクリック中",
+      "done": "{{site}} でクリックしました",
+      "failed": "{{site}} でクリックできませんでした",
+      "declined": "{{site}} でのクリックを拒否しました",
+      "stopped": "{{site}} でのクリックを中止しました"
+    },
+    "browserType": {
+      "running": "{{site}} で入力中",
+      "done": "{{site}} で入力しました",
+      "failed": "{{site}} で入力できませんでした",
+      "declined": "{{site}} での入力を拒否しました",
+      "stopped": "{{site}} での入力を中止しました"
+    },
+    "browserSelect": {
+      "running": "{{site}} でオプションを選択中",
+      "done": "{{site}} でオプションを選択しました",
+      "failed": "{{site}} でオプションを選択できませんでした",
+      "declined": "{{site}} でのオプションの選択を拒否しました",
+      "stopped": "{{site}} でのオプションの選択を中止しました"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "ファイルを読み取り中",
+      "done": "ファイルを読み取りました",
+      "failed": "ファイルを読み取れませんでした",
+      "declined": "ファイルの読み取りを拒否しました",
+      "stopped": "ファイルの読み取りを中止しました"
+    },
+    "listFolder": {
+      "running": "フォルダの一覧を取得中",
+      "done": "フォルダの一覧を取得しました",
+      "failed": "フォルダの一覧を取得できませんでした",
+      "declined": "フォルダの一覧の取得を拒否しました",
+      "stopped": "フォルダの一覧の取得を中止しました"
+    },
+    "searchProject": {
+      "running": "プロジェクトを検索中",
+      "done": "プロジェクトを検索しました",
+      "failed": "プロジェクトを検索できませんでした",
+      "declined": "プロジェクトの検索を拒否しました",
+      "stopped": "プロジェクトの検索を中止しました"
+    },
+    "showLocation": {
+      "running": "位置を表示中",
+      "done": "位置を表示しました",
+      "failed": "位置を表示できませんでした",
+      "declined": "位置の表示を拒否しました",
+      "stopped": "位置の表示を中止しました"
+    },
+    "changeFile": {
+      "running": "ファイルを変更中",
+      "done": "ファイルを変更しました",
+      "failed": "ファイルを変更できませんでした",
+      "declined": "ファイルの変更を拒否しました",
+      "stopped": "ファイルの変更を中止しました"
+    },
+    "createFile": {
+      "running": "ファイルを作成中",
+      "done": "ファイルを作成しました",
+      "failed": "ファイルを作成できませんでした",
+      "declined": "ファイルの作成を拒否しました",
+      "stopped": "ファイルの作成を中止しました"
+    },
+    "renameFile": {
+      "running": "ファイルの名前を変更中",
+      "done": "ファイルの名前を変更しました",
+      "failed": "ファイルの名前を変更できませんでした",
+      "declined": "ファイルの名前の変更を拒否しました",
+      "stopped": "ファイルの名前の変更を中止しました"
+    },
+    "moveFile": {
+      "running": "ファイルを移動中",
+      "done": "ファイルを移動しました",
+      "failed": "ファイルを移動できませんでした",
+      "declined": "ファイルの移動を拒否しました",
+      "stopped": "ファイルの移動を中止しました"
+    },
+    "deleteFile": {
+      "running": "ファイルを削除中",
+      "done": "ファイルを削除しました",
+      "failed": "ファイルを削除できませんでした",
+      "declined": "ファイルの削除を拒否しました",
+      "stopped": "ファイルの削除を中止しました"
+    },
+    "setMainDoc": {
+      "running": "メイン文書を設定中",
+      "done": "メイン文書を設定しました",
+      "failed": "メイン文書を設定できませんでした",
+      "declined": "メイン文書の設定を拒否しました",
+      "stopped": "メイン文書の設定を中止しました"
+    },
+    "compile": {
+      "running": "文書をコンパイル中",
+      "done": "文書をコンパイルしました",
+      "failed": "文書をコンパイルできませんでした",
+      "declined": "文書のコンパイルを拒否しました",
+      "stopped": "文書のコンパイルを中止しました",
+      "skipped": "文書のコンパイルを省略しました"
+    },
+    "verifyPdfPages": {
+      "running": "PDF のページを確認中",
+      "done": "PDF のページを確認しました",
+      "failed": "PDF のページを確認できませんでした",
+      "declined": "PDF のページの確認を拒否しました",
+      "stopped": "PDF のページの確認を中止しました"
+    },
+    "command": {
+      "running": "コマンドを実行中",
+      "done": "コマンドを実行しました",
+      "failed": "コマンドが失敗しました",
+      "declined": "コマンドの実行を拒否しました",
+      "stopped": "コマンドの実行を中止しました"
+    },
+    "startAgent": {
+      "running": "エージェントを起動中",
+      "done": "エージェントを起動しました",
+      "failed": "エージェントを起動できませんでした",
+      "declined": "エージェントの起動を拒否しました",
+      "stopped": "エージェントの起動を中止しました"
+    },
+    "sendMessage": {
+      "running": "エージェントにメッセージを送信中",
+      "done": "エージェントにメッセージを送信しました",
+      "failed": "エージェントにメッセージを送信できませんでした",
+      "declined": "エージェントへのメッセージの送信を拒否しました",
+      "stopped": "エージェントへのメッセージの送信を中止しました"
+    },
+    "followupTask": {
+      "running": "エージェントに追加の依頼を送信中",
+      "done": "エージェントに追加の依頼を送信しました",
+      "failed": "エージェントに追加の依頼を送信できませんでした",
+      "declined": "エージェントへの追加の依頼の送信を拒否しました",
+      "stopped": "エージェントへの追加の依頼の送信を中止しました"
+    },
+    "waitAgent": {
+      "running": "エージェントの完了を待っています",
+      "done": "エージェントの完了を待ちました",
+      "failed": "エージェントの完了を待てませんでした",
+      "declined": "エージェントの完了待ちを拒否しました",
+      "stopped": "エージェントの完了待ちを中止しました"
+    },
+    "interruptAgent": {
+      "running": "エージェントを停止中",
+      "done": "エージェントを停止しました",
+      "failed": "エージェントを停止できませんでした",
+      "declined": "エージェントの停止を拒否しました",
+      "stopped": "エージェントの停止が完了しませんでした"
+    },
+    "closeAgent": {
+      "running": "エージェントを終了中",
+      "done": "エージェントを終了しました",
+      "failed": "エージェントを終了できませんでした",
+      "declined": "エージェントの終了を拒否しました",
+      "stopped": "エージェントの終了を中止しました"
+    },
+    "insertFigure": {
+      "running": "図を挿入中",
+      "done": "図を挿入しました",
+      "failed": "図を挿入できませんでした",
+      "declined": "図の挿入を拒否しました",
+      "stopped": "図の挿入を中止しました"
+    },
+    "loadImage": {
+      "running": "画像を閲覧中",
+      "done": "画像を閲覧しました",
+      "failed": "画像を閲覧できませんでした",
+      "declined": "画像の閲覧を拒否しました",
+      "stopped": "画像の閲覧を中止しました"
+    },
+    "literatureSearch": {
+      "running": "論文を検索中",
+      "done": "論文を検索しました",
+      "failed": "論文を検索できませんでした",
+      "declined": "論文の検索を拒否しました",
+      "stopped": "論文の検索を中止しました"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv を検索中",
+      "done": "alphaXiv を検索しました",
+      "failed": "alphaXiv を検索できませんでした",
+      "declined": "alphaXiv の検索を拒否しました",
+      "stopped": "alphaXiv の検索を中止しました"
+    },
+    "verifyCitation": {
+      "running": "引用を確認中",
+      "done": "引用を確認しました",
+      "failed": "引用を確認できませんでした",
+      "declined": "引用の確認を拒否しました",
+      "stopped": "引用の確認を中止しました"
+    },
+    "projectLibrarySearch": {
+      "running": "資料を検索中",
+      "done": "資料を検索しました",
+      "failed": "資料を検索できませんでした",
+      "declined": "資料の検索を拒否しました",
+      "stopped": "資料の検索を中止しました"
+    },
+    "researchTaskCreate": {
+      "running": "タスクを作成中",
+      "done": "タスクを作成しました",
+      "failed": "タスクを作成できませんでした",
+      "declined": "タスクの作成を拒否しました",
+      "stopped": "タスクの作成を中止しました"
+    },
+    "researchTaskStatus": {
+      "running": "タスクを確認中",
+      "done": "タスクを確認しました",
+      "failed": "タスクを確認できませんでした",
+      "declined": "タスクの確認を拒否しました",
+      "stopped": "タスクの確認を中止しました"
+    },
+    "openOverleafLive": {
+      "running": "プロジェクトをライブ編集用に開いています",
+      "done": "プロジェクトをライブ編集用に開きました",
+      "failed": "プロジェクトを開けませんでした",
+      "declined": "プロジェクトを開く操作を拒否しました",
+      "stopped": "プロジェクトをライブ編集用に開く操作を中止しました"
+    },
+    "desktopApps": {
+      "running": "デスクトップアプリを使用中",
+      "done": "デスクトップアプリを使用しました",
+      "failed": "デスクトップアプリを使用できませんでした",
+      "declined": "デスクトップアプリの使用を拒否しました",
+      "stopped": "デスクトップアプリの使用を中止しました"
+    },
+    "loadSkill": {
+      "running": "スキルを読み込み中",
+      "done": "スキルを読み込みました",
+      "failed": "スキルを読み込めませんでした",
+      "declined": "スキルの読み込みを拒否しました",
+      "stopped": "スキルの読み込みを中止しました"
+    },
+    "generic": {
+      "running": "ツールを使用中",
+      "done": "ツールを使用しました",
+      "failed": "ツールを使用できませんでした",
+      "declined": "ツールの使用を拒否しました",
+      "stopped": "ツールの使用を中止しました"
+    },
+    "searchNotes": {
+      "running": "ノートを検索中",
+      "done": "ノートを検索しました",
+      "failed": "ノートを検索できませんでした",
+      "declined": "ノートの検索を拒否しました",
+      "stopped": "ノートの検索を中止しました"
+    },
+    "listKnowledgeNotes": {
+      "running": "ノートの一覧を取得中",
+      "done": "ノートの一覧を取得しました",
+      "failed": "ノートの一覧を取得できませんでした",
+      "declined": "ノートの一覧の取得を拒否しました",
+      "stopped": "ノートの一覧の取得を中止しました"
+    },
+    "readNoteById": {
+      "running": "ノートを読み取り中",
+      "done": "ノートを読み取りました",
+      "failed": "ノートを読み取れませんでした",
+      "declined": "ノートの読み取りを拒否しました",
+      "stopped": "ノートの読み取りを中止しました"
+    },
+    "createNote": {
+      "running": "ノートを作成中",
+      "done": "ノートを作成しました",
+      "failed": "ノートを作成できませんでした",
+      "declined": "ノートの作成を拒否しました",
+      "stopped": "ノートの作成を中止しました"
+    },
+    "searchRelatedProject": {
+      "running": "リンク先のプロジェクトを検索中",
+      "done": "リンク先のプロジェクトを検索しました",
+      "failed": "リンク先のプロジェクトを検索できませんでした",
+      "declined": "リンク先のプロジェクトの検索を拒否しました",
+      "stopped": "リンク先のプロジェクトの検索を中止しました"
+    },
+    "webSearch": {
+      "running": "ウェブを検索中",
+      "done": "ウェブを検索しました",
+      "failed": "ウェブを検索できませんでした",
+      "declined": "ウェブの検索を拒否しました",
+      "stopped": "ウェブの検索を中止しました"
+    },
+    "webFetch": {
+      "running": "ページを開いています",
+      "done": "ページを開きました",
+      "failed": "ページを開けませんでした",
+      "declined": "ページを開く操作を拒否しました",
+      "stopped": "ページを開く操作を中止しました"
+    },
+    "arxivLookup": {
+      "running": "arXiv で論文を照会中",
+      "done": "arXiv で論文を照会しました",
+      "failed": "論文を照会できませんでした",
+      "declined": "論文の照会を拒否しました",
+      "stopped": "arXiv での論文の照会を中止しました"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX を取得中",
+      "done": "BibTeX を取得しました",
+      "failed": "BibTeX を取得できませんでした",
+      "declined": "BibTeX の取得を拒否しました",
+      "stopped": "BibTeX の取得を中止しました"
+    },
+    "fetchArxiv": {
+      "running": "arXiv の論文を取得中",
+      "done": "arXiv の論文を取得しました",
+      "failed": "arXiv の論文を取得できませんでした",
+      "declined": "arXiv の論文の取得を拒否しました",
+      "stopped": "arXiv の論文の取得を中止しました"
+    },
+    "crossrefSearch": {
+      "running": "Crossref を検索中",
+      "done": "Crossref を検索しました",
+      "failed": "Crossref を検索できませんでした",
+      "declined": "Crossref の検索を拒否しました",
+      "stopped": "Crossref の検索を中止しました"
+    },
+    "startRun": {
+      "running": "実行を開始中",
+      "done": "実行を開始しました",
+      "failed": "実行を開始できませんでした",
+      "declined": "実行の開始を拒否しました",
+      "stopped": "実行の開始を中止しました"
+    },
+    "runStatus": {
+      "running": "実行を確認中",
+      "done": "実行を確認しました",
+      "failed": "実行を確認できませんでした",
+      "declined": "実行の確認を拒否しました",
+      "stopped": "実行の確認を中止しました"
+    },
+    "readRunLog": {
+      "running": "実行ログを読み取り中",
+      "done": "実行ログを読み取りました",
+      "failed": "実行ログを読み取れませんでした",
+      "declined": "実行ログの読み取りを拒否しました",
+      "stopped": "実行ログの読み取りを中止しました"
+    },
+    "cancelRun": {
+      "running": "実行を停止中",
+      "done": "実行を停止しました",
+      "failed": "実行を停止できませんでした",
+      "declined": "実行の停止を拒否しました",
+      "stopped": "実行の停止が完了しませんでした"
+    },
+    "readPaper": {
+      "running": "論文を読み取り中",
+      "done": "論文を読み取りました",
+      "failed": "論文を読み取れませんでした",
+      "declined": "論文の読み取りを拒否しました",
+      "stopped": "論文の読み取りを中止しました"
+    },
+    "desktopReadWindow": {
+      "running": "ウィンドウを読み取り中",
+      "done": "ウィンドウを読み取りました",
+      "failed": "ウィンドウを読み取れませんでした",
+      "declined": "ウィンドウの読み取りを拒否しました",
+      "stopped": "ウィンドウの読み取りを中止しました"
+    },
+    "desktopOpenApp": {
+      "running": "アプリを開いています",
+      "done": "アプリを開きました",
+      "failed": "アプリを開けませんでした",
+      "declined": "アプリを開く操作を拒否しました",
+      "stopped": "アプリを開く操作を中止しました"
+    },
+    "desktopClick": {
+      "running": "アプリでクリック中",
+      "done": "アプリでクリックしました",
+      "failed": "アプリでクリックできませんでした",
+      "declined": "アプリでのクリックを拒否しました",
+      "stopped": "アプリでのクリックを中止しました"
+    },
+    "desktopType": {
+      "running": "アプリで入力中",
+      "done": "アプリで入力しました",
+      "failed": "アプリで入力できませんでした",
+      "declined": "アプリでの入力を拒否しました",
+      "stopped": "アプリでの入力を中止しました"
+    },
+    "desktopKeys": {
+      "running": "アプリでキー操作中",
+      "done": "アプリでキー操作しました",
+      "failed": "アプリでキー操作できませんでした",
+      "declined": "アプリでのキー操作を拒否しました",
+      "stopped": "アプリでのキー操作を中止しました"
+    },
+    "desktopScroll": {
+      "running": "アプリでスクロール中",
+      "done": "アプリでスクロールしました",
+      "failed": "アプリでスクロールできませんでした",
+      "declined": "アプリでのスクロールを拒否しました",
+      "stopped": "アプリでのスクロールを中止しました"
+    },
+    "desktopSetValue": {
+      "running": "アプリで値を設定中",
+      "done": "アプリで値を設定しました",
+      "failed": "アプリで値を設定できませんでした",
+      "declined": "アプリでの値の設定を拒否しました",
+      "stopped": "アプリでの値の設定を中止しました"
+    },
+    "desktopSteps": {
+      "running": "アプリで手順を実行中",
+      "done": "アプリで手順を実行しました",
+      "failed": "アプリで手順を実行できませんでした",
+      "declined": "アプリでの手順の実行を拒否しました",
+      "stopped": "アプリでの手順の実行を中止しました"
+    },
+    "desktopScript": {
+      "running": "アプリでスクリプトを実行中",
+      "done": "アプリでスクリプトを実行しました",
+      "failed": "アプリでスクリプトを実行できませんでした",
+      "declined": "アプリでのスクリプトの実行を拒否しました",
+      "stopped": "アプリでのスクリプトの実行を中止しました"
+    },
+    "browserClick": {
+      "running": "ページでクリック中",
+      "done": "ページでクリックしました",
+      "failed": "ページでクリックできませんでした",
+      "declined": "ページでのクリックを拒否しました",
+      "stopped": "ページでのクリックを中止しました"
+    },
+    "browserType": {
+      "running": "ページで入力中",
+      "done": "ページで入力しました",
+      "failed": "ページで入力できませんでした",
+      "declined": "ページでの入力を拒否しました",
+      "stopped": "ページでの入力を中止しました"
+    },
+    "browserSelect": {
+      "running": "ページでオプションを選択中",
+      "done": "ページでオプションを選択しました",
+      "failed": "ページでオプションを選択できませんでした",
+      "declined": "ページでのオプションの選択を拒否しました",
+      "stopped": "ページでのオプションの選択を中止しました"
+    }
+  },
+  "group": {
+    "read_other": "{{count}} 件のファイルを読み取り",
+    "changed_other": "{{count}} 件のファイルを変更",
+    "ran_other": "{{count}} 件のコマンドを実行",
+    "searched_other": "{{count}} 回検索",
+    "listed": "ファイルの一覧を取得",
+    "web_other": "ウェブを {{count}} 回検索",
+    "opened_other": "{{count}} 件のページを閲覧",
+    "tools_other": "{{count}} 件のツールを使用",
+    "integration": "{{server}} の連携を使用",
+    "integrations": "{{servers}} の連携を使用",
+    "apps": "{{apps}} を使用",
+    "other_other": "ほか {{count}} 件の操作を実行",
+    "thought": "思考",
+    "thoughts": "思考（×{{count}}）"
+  },
+  "approval": {
+    "resolved": "承認リクエストへの応答",
+    "outcome": {
+      "approved": "承認済み",
+      "approvedProject": "このプロジェクトで承認",
+      "approvedAlways": "常に許可",
+      "declined": "拒否",
+      "declinedAlways": "常に拒否",
+      "dismissed": "キャンセル"
+    }
+  },
+  "body": {
+    "noOutput": "出力はありません。",
+    "outputCut": "出力は途中で省略されました",
+    "lines": "{{start}}〜{{end}} 行目",
+    "fileContents": "ファイルの内容",
+    "matches_other": "{{count}} 件の一致"
+  },
+  "compaction": {
+    "running": "以前のコンテキストを要約しています",
+    "done": "以前のコンテキストを要約しました",
+    "failed": "以前のコンテキストを要約できませんでした"
+  },
+  "summary": {
+    "exitCode": "終了コード {{code}}",
+    "timedOut": "タイムアウト",
+    "stopped": "停止",
+    "declined": "拒否",
+    "line": "{{line}} 行目",
+    "folder": "フォルダ"
+  },
+  "subject": {
+    "more": "{{path}} ほか {{count}} 件"
+  }
+}

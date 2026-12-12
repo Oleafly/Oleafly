@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, X } from "lucide-react";
+import { CircleArrowDown, X } from "lucide-react";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import { Button } from "@/components/ui/button";
 import { ModalShell } from "@/components/ui/modal-shell";
@@ -64,7 +64,7 @@ export function ChangelogView({
         </div>
         {behind && (
           <Button size="sm" onClick={onUpdate} className="shrink-0">
-            <Download aria-hidden="true" className="size-3.5" />
+            <CircleArrowDown aria-hidden="true" className="size-3.5" />
             {t(($) => $.shell.updateChecker.updateNow)}
           </Button>
         )}

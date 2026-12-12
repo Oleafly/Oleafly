@@ -182,28 +182,23 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "어시스턴트를 불러오는 중",
-    "editor": "편집기를 불러오는 중",
-    "preview": "미리보기를 불러오는 중",
-    "terminal": "터미널을 불러오는 중"
-  },
   "terminal": {
     "activity": "새 활동",
     "clipboard": {
       "blocked": "터미널의 프로그램이 텍스트를 복사하려고 합니다."
     },
     "closeCurrent": "현재 탭 닫기",
-    "closeLeft": "왼쪽 탭 모두 닫기",
     "closeOthers": "다른 탭 닫기",
-    "closeRight": "오른쪽 탭 모두 닫기",
     "closeTab": "{{title}} 닫기",
     "color": "색상",
     "dropRefused_other": "파일 이름 {{count}}개에 제어 문자가 있어 터미널에 입력하지 않습니다.",
     "errors": {
       "input": "shell이 입력을 받지 못했습니다",
       "resize": "터미널 크기를 조절하지 못했습니다",
-      "start": "shell을 시작하지 못했습니다"
+      "start": "shell을 시작하지 못했습니다",
+      "pasteTooLarge": "붙여 넣을 내용이 너무 큽니다. 한 번에 4MiB 이하로 붙여 넣으세요.",
+      "inputBusy": "shell이 입력을 받지 않고 있습니다. 잠시 기다리거나 터미널을 다시 시작하세요.",
+      "closed": "이 터미널은 닫혔습니다."
     },
     "find": {
       "count": "{{total}}개 중 {{current}}번째",
@@ -222,7 +217,9 @@
     "links": {
       "openFile": "{{modifier}}+클릭하여 열기",
       "openUrl": "{{modifier}}+클릭하여 브라우저에서 열기",
-      "openUrlFailed": "링크를 열지 못했습니다."
+      "openUrlFailed": "링크를 열지 못했습니다.",
+      "clickToOpen": "클릭하여 열기",
+      "clickToOpenInBrowser": "클릭하여 브라우저에서 열기"
     },
     "newTerminal": "새 터미널",
     "openInTerminal": "터미널에서 열기",
@@ -237,15 +234,40 @@
       "many_other": "터미널 {{count}}개에서 프로그램이 아직 실행 중입니다.",
       "named": "{{title}}에서 {{process}}이(가) 아직 실행 중입니다.",
       "quit": "종료",
-      "reload": "다시 불러오기",
       "restart": "다시 시작",
-      "switchProject": "프로젝트 전환",
       "titleMany": "실행 중인 프로그램을 중지할까요?",
       "titleOne": "실행 중인 프로그램을 중지할까요?",
       "unnamed": "{{title}}에서 프로그램이 아직 실행 중입니다."
     },
     "tabs": "터미널",
-    "titleInput": "터미널 제목"
+    "titleInput": "터미널 제목",
+    "closeAbove": "위쪽 탭 모두 닫기",
+    "closeActive": "터미널 닫기",
+    "closeBelow": "아래쪽 탭 모두 닫기",
+    "earlyExit": "shell이 시작하자마자 멈췄습니다.",
+    "excerpt_other": "{{title}}, {{count}}줄",
+    "exited": "{{title}} 종료됨",
+    "exitedWithCode": "{{title}} 종료됨(종료 코드 {{code}})",
+    "stoppedBySignal": "{{title}}이(가) {{signal}} 신호로 중지됨",
+    "group": {
+      "sideBySide": "좌우 배치",
+      "sideBySideLabel_other": "좌우 배치, 터미널 {{count}}개",
+      "stacked": "위아래 배치",
+      "stackedLabel_other": "위아래 배치, 터미널 {{count}}개"
+    },
+    "menu": {
+      "addToChat": "채팅에 추가"
+    },
+    "relaid": {
+      "sideBySide": "이제 터미널이 좌우로 배치됩니다",
+      "stacked": "이제 터미널이 위아래로 배치됩니다"
+    },
+    "splitLimit": "분할에는 터미널을 최대 {{limit}}개까지 둘 수 있습니다",
+    "splitSideBySide": "좌우로 분할",
+    "splitStacked": "위아래로 분할",
+    "switcher": "터미널 바꾸기",
+    "restart": "다시 시작",
+    "running_other": "터미널 프로그램 {{count}}개 실행 중"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

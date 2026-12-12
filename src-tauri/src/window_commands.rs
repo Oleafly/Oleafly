@@ -37,12 +37,21 @@ const PREVIEW: &[&str] = &[
     "compiled_output_path",
     "grant_test_save_path",
     "open_compiled_html",
+    "pdf_annotations_add",
+    "pdf_annotations_delete",
+    "pdf_annotations_export",
+    "pdf_annotations_list",
+    "pdf_annotations_update",
+    "pdf_review_read_before",
+    "pdf_review_read_stored",
     "pdf_sync_note_saved",
     "pdf_sync_set",
     "pdf_sync_status",
     "pick_save_path",
+    "preview_keep_above",
     "read_compiled_page",
     "read_compiled_pdf",
+    "reveal_in_dir",
     "save_file_base64",
     "typst_toolchain_status",
     "write_bytes_file",
@@ -281,6 +290,65 @@ mod tests {
                 allowed("admin-console-7", "admin-console-7", command),
                 "{command}"
             );
+        }
+    }
+
+    #[test]
+    fn the_preview_window_can_write_the_annotations_it_shows() {
+        for command in [
+            "pdf_annotations_list",
+            "pdf_annotations_add",
+            "pdf_annotations_update",
+            "pdf_annotations_delete",
+            "pdf_annotations_export",
+        ] {
+            assert!(allowed("preview", "preview", command), "{command}");
+            assert!(
+                !allowed("presentation", "presentation", command),
+                "{command}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_a_project_window_reopens_or_waits_on_its_kept_preview() {
+        for owner in ["main", "project-2"] {
+            assert!(allowed(owner, owner, "preview_window_reopen"), "{owner}");
+            assert!(allowed(owner, owner, "child_window_settle"), "{owner}");
+        }
+        for child in ["preview", "preview-project-2", "presentation", "presenter"] {
+            assert!(!allowed(child, child, "preview_window_reopen"), "{child}");
+            assert!(!allowed(child, child, "child_window_settle"), "{child}");
+        }
+    }
+
+    #[test]
+    fn the_preview_window_can_show_a_download_in_its_folder() {
+        for owner in ["main", "project-2"] {
+            let preview = ChildWindow::Preview.label(owner);
+            assert!(allowed(&preview, &preview, "reveal_in_dir"), "{preview}");
+            assert!(!allowed(&preview, &preview, "reveal_project"), "{preview}");
+        }
+        for slides in ["presentation", "presenter"] {
+            assert!(!allowed(slides, slides, "reveal_in_dir"), "{slides}");
+        }
+        assert!(!allowed("update", "update", "reveal_in_dir"));
+    }
+
+    #[test]
+    fn the_preview_window_reaches_no_settings_file_terminal_or_agent_command() {
+        for command in [
+            "set_config",
+            "get_config",
+            "read_file",
+            "write_project_file",
+            "list_font_components",
+            "install_font_component",
+            "term_open",
+            "agent_exec",
+            "agent_stream",
+        ] {
+            assert!(!allowed("preview", "preview", command), "{command}");
         }
     }
 

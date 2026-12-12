@@ -33,13 +33,12 @@ describe("Settings language picker", () => {
     settings.setSettingsInitialSection("general");
   });
 
-  it("renders the language row in the General section", () => {
+  it("renders the language row in the General section, with its note behind an info icon", () => {
     render(<SettingsModal />);
     expect(screen.getByTestId("settings-language")).toBeInTheDocument();
     expect(screen.getByText(enSettings.language.label)).toBeInTheDocument();
-    const note = screen.getByText(enSettings.language.note);
-    expect(note.previousElementSibling).toHaveClass("lucide-info");
-    expect(note.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText(enSettings.language.note)).toBeNull();
+    expect(screen.getByRole("button", { name: `About ${enSettings.language.label}` })).toHaveAttribute("data-testid", "info-hint");
   });
 
   it("re-renders in the active language without a reload", async () => {

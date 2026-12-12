@@ -1,20 +1,15 @@
 {
   "acp": {
-    "connecting": "Shown while the CLI agent session is being established",
-    "stop": "Stops the CLI agent mid-answer",
-    "send": "Sends the composed message to the CLI agent",
-    "agentModel": "Picker for the model the CLI agent uses",
     "sessionStatus": {
-      "connecting": "Lowercase status inside the session pill",
-      "authRequired": "Lowercase status inside the session pill: the agent needs a sign-in",
-      "ready": "Lowercase status inside the session pill: idle and able to take a message",
-      "running": "Lowercase status inside the session pill: answering now",
-      "cancelling": "Lowercase status inside the session pill: a stop is in flight",
-      "cancelled": "Lowercase status inside the session pill: the turn was stopped",
-      "disconnected": "Lowercase status inside the session pill: the process ended",
-      "failed": "Lowercase status inside the session pill: the session errored"
+      "connecting": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation",
+      "authRequired": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: the agent needs a sign-in",
+      "ready": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: idle and able to take a message",
+      "running": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: answering now",
+      "cancelling": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: a stop is in flight",
+      "cancelled": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: the turn was stopped",
+      "disconnected": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: the process ended",
+      "failed": "Lowercase status after the agent's name, as in \"Agent · ready\", in the model picker's description and in the line under a stopped conversation: the session errored"
     },
-    "roster": {},
     "bridgeSource": {
       "notInstalled": "The ACP bridge for this agent is not installed",
       "managed": "Oleafly installed and updates this agent's bridge"
@@ -45,9 +40,6 @@
       "retry": "Button on a queued message that failed to send: tries sending it once more",
       "edit": "Button on a queued message that failed to send: moves its text and files back into the message box"
     },
-    "controls": {
-      "blockedMode": "Suffix on an agent mode that turns off permission checks (for example a bypass or full-access mode); Oleafly lists it but does not allow it."
-    },
     "usage": {
       "window": {
         "fiveHour": "A rolling five-hour usage limit of the agent's subscription plan.",
@@ -70,26 +62,18 @@
     },
     "elicitation": {
       "openFailed": "Shown on an agent's request card when the system browser could not open the site it asked to visit"
+    },
+    "stopStuck": "Shown when a CLI agent ignores Stop; {{agent}} is the agent name",
+    "stopDisconnect": "Ends the CLI agent process after it ignored Stop",
+    "useBuiltIn": "Switches the panel from a CLI agent to Oleafly's own assistant; Oleafly Agent is a product name",
+    "controls": {
+      "optionValue": "Accessible name of a CLI agent's own setting in the message box's controls row. {{option}} is the setting's name and {{value}} its current choice, both as the agent wrote them"
     }
   },
   "approval": {
-    "reject": "Declines one pending assistant action",
-    "approve": "Allows one pending assistant action",
-    "alwaysAllow": "Allows this tool for the rest of the session without asking again",
-    "alwaysInProject": "Allows this tool in this project from now on",
     "toolLabel": "Field label naming which tool is being called",
-    "commandLabel": "Field label above the shell command the assistant wants to run",
-    "arguments": "Field label above the arguments sent to an external MCP tool",
-    "line": "Line number badge next to a file, not a text line of prose",
-    "firstChange": "Marks the first changed line in a diff; L is the abbreviation for line",
-    "confirm": {
-      "researchTask": "Accessible name of the approval card when an assistant wants to create a background research task"
-    },
-    "headline": {
-      "researchTask": "Headline of the approval card for creating a background research task"
-    },
     "researchTask": {
-      "note": "Short note under the headline of the research task approval card",
+      "note": "Short note in the details of a research task approval, above the task's fields",
       "title": "Field label for the title of the research task the assistant wants to create",
       "goal": "Field label for what the research task should find out or produce",
       "skills": "Field label above the list of skills given to the research task",
@@ -112,31 +96,16 @@
         "modelMenu": "Names where the reader can switch AI provider, read inside the surrounding hint sentence."
       }
     },
-    "exploration": {
-      "explored": "Collapsed summary of read-only tool calls when nothing is counted",
-      "files_one": "Counts one file the assistant read, phrased as an article plus noun",
-      "searches_one": "Counts one project search the assistant ran",
-      "lists_one": "Counts one directory listing the assistant ran"
-    },
     "fileChanges": {
       "changed": "Heading above files edited but not yet committed"
     },
-    "pill": {
-      "plan": "Uppercase badge on the run status pill meaning a plan is in progress",
-      "step": "Uppercase badge showing progress through plan steps",
-      "review": "Uppercase badge meaning file changes are waiting to be reviewed"
-    },
     "plan": {
-      "headingPlan": "Heading of the panel listing the assistant's planned steps",
       "headingChanges": "Heading of the panel listing changed files when there is no plan",
       "revise": "Sends the plan back for changes instead of approving it",
       "statusApproved": "The plan has been approved, not an approved file change"
     },
     "reasoning": {
       "label": "Header of a collapsed block of model reasoning with no timing"
-    },
-    "runSummary": {
-      "plan": "Prefix of the run summary line meaning the run followed a plan"
     },
     "steered": "Badge on a message that was injected into a run already in progress",
     "subagent": {
@@ -152,6 +121,19 @@
         "pending": "Screen reader wording for a checklist item not started",
         "cancelled": "Screen reader wording for an abandoned checklist item"
       }
+    },
+    "timeline": {
+      "working": "Heading of a turn while the agent is still working; a duration may follow in another key",
+      "worked": "Heading of a finished turn whose duration is unknown",
+      "thinking": "Shown while the model is reasoning before it answers",
+      "toolFailed": "Screen reader label of a failed tool row: the tool name, then that its call failed",
+      "stoppedBadge": "Small badge on a turn the user stopped",
+      "finished": "Announcement when the agent finishes; {{agent}} is the agent or model name",
+      "stopped": "Announcement when the agent stops after the user pressed Stop"
+    },
+    "queue": {
+      "item": "Screen reader label of one message waiting to be sent after the current turn",
+      "sendNow": "Sends a queued message into the running turn right away"
     }
   },
   "commands": {
@@ -166,29 +148,50 @@
     },
     "model": {
       "label": "Slash command that opens the model picker"
-    },
-    "files": {
-      "label": "Attach menu entry that picks files from disk"
     }
   },
   "composer": {
-    "plan": "Label on the composer toggle that turns Plan mode on and off",
     "personaNone": "Picks no persona, leaving the default instructions in place",
     "persona": "Label on the persona button when no persona is selected",
     "stop": "Stops the assistant mid-answer",
     "send": "Sends the composed message",
     "prompts": "Label of the menu of ready-made prompts",
     "checkAgain": "Re-runs the compatibility probe for the selected model",
-    "resizeHandle": "Accessible name of the bar on the top edge of the chat input that changes its height"
+    "resizeHandle": "Accessible name of the bar on the top edge of the chat input that changes its height",
+    "queue": "Button that queues the typed message to send after the current turn; a verb",
+    "steerHint": "Tooltip; {{key}} is a modifier key such as ⌘ or Ctrl",
+    "stopAgain": "Shown when the first Stop has not ended the turn yet",
+    "branch": "Chip showing the project Git branch; {{branch}} is the branch name",
+    "stripLabel": "Screen reader label of the row under the message box with the project folder and Git branch",
+    "workspace": {
+      "heading": "Heading of the menu that chooses where a new chat works: in the project folder or in a separate copy",
+      "checkout": "Menu choice: the chat works in the project folder as it is checked out in Git now",
+      "folder": "Menu choice for a project without Git: the chat works in the project folder itself",
+      "worktree": "Menu choice: the chat works in a new Git worktree on its own branch. Worktree is a Git term",
+      "copy": "Menu choice: the chat works in its own copy of the project folder, including edits that are not committed yet. Shown for a project without Git, and in a Git project after a worktree could not be made",
+      "choice": "Screen reader label of the workspace button under the message box. {{name}} is the chosen workspace, such as Current checkout",
+      "locked": "Tooltip on the workspace button once the chat has started and can no longer change where it works",
+      "fromCurrentFiles": "Muted line under the New worktree choice in the Workspace menu, shown when the project has uncommitted edits: a new worktree starts from the project files as they are now, so those edits come along"
+    },
+    "approvalPending": "Composer placeholder while an approval request waits",
+    "plan": "Short visible label of the Plan mode toggle in the message box's controls row. Pressed means the assistant proposes a plan before it edits",
+    "personaAriaLabel": "Accessible name of the persona menu in the message box's controls row. {{name}} is the chosen persona's name, or None"
   },
   "goal": {
     "label": "Field label for the standing objective the assistant works toward",
     "clear": "Removes the standing objective"
   },
   "history": {
-    "staleBadge": "Badge on a chat started from an older version of the project",
-    "deleteFallbackTitle": "Stands in for the chat title when the chat has no title",
-    "untitled": "Default name of a chat with no title yet"
+    "untitled": "Default name of a chat with no title yet",
+    "groups": {
+      "today": "Heading over the chat history rows touched today",
+      "yesterday": "Heading over the chat history rows touched yesterday",
+      "week": "Heading over the chat history rows touched in the 7 days before yesterday",
+      "older": "Heading over the chat history rows touched more than 7 days ago"
+    },
+    "builtInRuntime": "Name of the built-in assistant in the detail line under a chat history row, as in \"Oleafly · 2 messages\". Keep the product name.",
+    "messages_one": "How many messages a chat has, in the detail line under a chat history row",
+    "messages_other": "How many messages a chat has, in the detail line under a chat history row"
   },
   "home": {
     "headingAccent": "Trailing fragment of the home heading that is painted in the accent gradient; it must appear verbatim at the end of the heading",
@@ -199,7 +202,10 @@
       "verified": "Badge: the assistant has been tested on this model",
       "untested": "Badge: the assistant has not been tested on this model yet",
       "blocked": "Badge: the assistant cannot run on this model"
-    }
+    },
+    "railLabel": "Screen reader label of the column listing AI providers and CLI agents in the model picker",
+    "withEffort": "Model picker button: the model name, then its reasoning effort such as Medium",
+    "useAnyway": "Button on the notice about a model its provider no longer offers: sends the next message with that model anyway"
   },
   "runtime": {
     "builtIn": "Name of the in-app assistant runtime, the alternative to a CLI agent",
@@ -232,12 +238,11 @@
     "openTask": "Opens the delegated agent's session"
   },
   "toolCard": {
-    "approved": "Badge on a tool call the user allowed",
-    "rejected": "Badge on a tool call the user declined",
     "openFile": "Opens the file the tool produced in the editor",
     "openSource": "Opens the cited paper or web page the tool found",
     "openTask": "Opens the delegated agent's transcript",
-    "inspectSource": "Previews a linked research file without opening the project"
+    "inspectSource": "Previews a linked research file without opening the project",
+    "diffLabel": "Accessible name of the old and new text an assistant's file change made, shown when its row in the work log is opened. {{path}} is the file"
   },
   "toolPicture": {
     "figureTab": "Tab showing the rendered picture, the alternative to the TikZ source tab",
@@ -261,17 +266,11 @@
       "system": "Group of tools that run commands and change app settings"
     },
     "managerHeading": "Heading of the panel that turns individual agent tools on and off",
-    "managerTooltip": "Tooltip on the wrench button that opens the tool manager",
     "table": {
       "tool": "Column header listing tool names",
       "whatItDoes": "Column header describing each tool",
       "asksFirst": "Column header saying when a tool needs approval"
     }
-  },
-  "turn": {
-    "thinking": "Status shown on the first model step of a run",
-    "continuing": "Status shown on later model steps of the same run",
-    "reasoning": "Status shown while the model streams its reasoning"
   },
   "usage": {
     "steps": "Number of model steps in a run, not plan steps",
@@ -283,33 +282,21 @@
     "thisChat": "Heading above the running totals for the whole chat",
     "contextUsed": "{{used}} and {{size}} are formatted token counts",
     "resetsAt": "{{time}} is a relative time such as \"in 3 hours\"",
-    "historyTrimmed_one": "Shown in the usage popover; older turns of a long chat were left out of the request",
-    "historyTrimmed_other": "Shown in the usage popover; older turns of a long chat were left out of the request"
-  },
-  "turnChanges": {
-    "buildOnly": "Card heading when an agent turn only rewrote TeX build output such as .aux or .log files",
-    "undoAll": "Puts back every file the agent turn changed, except build files and files the user also edited",
-    "redoAll": "Re-applies every file that Undo all put back",
-    "undone": "Status of a file whose agent change was undone",
-    "editedAfter": "Status of a file that changed again after the agent turn, so Undo and Redo are not offered",
-    "alsoEdited": "The user saved this file in Oleafly while the agent turn was running",
-    "committed": "The assistant committed this file to Git during the turn; {{commit}} is a short commit id",
-    "overlapped": "Two agents or conversations changed files in the same project at once, so Undo all is hidden",
-    "expired": "Oleafly has deleted the copy it kept for this turn, so nothing can be undone",
-    "waitForRun": "Tooltip on a disabled Undo button while an agent turn is still running in the project"
+    "historyTrimmed_one": "Shown in the This chat section of the Usage report: older turns of a long chat were left out of the request",
+    "historyTrimmed_other": "Shown in the This chat section of the Usage report: older turns of a long chat were left out of the request",
+    "ariaLabel": "Accessible name of the ring button in the message box that opens the usage popover",
+    "tooltip": "Tooltip of the usage ring when the context window size is not known, so no percentage can be shown",
+    "loading": "Shown while the usage popover loads"
   },
   "presets": {
-    "referenceCleanup": "Quick start that opens the bibliography cleanup dialog",
-    "removeSkill": "Accessible label of the x on the skill chip in the CLI agent composer"
+    "referenceCleanup": "Quick start that opens the bibliography cleanup dialog"
   },
   "effort": {
     "auto": "Effort choice that leaves the decision to the model's own default",
     "levels": {
       "xhigh": "Effort level between High and Max"
-    }
-  },
-  "web": {
-    "label": "Short toggle label; when on, the assistant may search the web and read pages for this chat"
+    },
+    "heading": "Heading of the reasoning effort menu in the message box's controls row, above levels such as Low, High and Max"
   },
   "conversation": {
     "stopped": "Replaces a stored English marker at the end of a reply the user stopped",
@@ -323,5 +310,131 @@
   },
   "messageActions": {
     "editingEarlier": "Banner above the chat input while the user edits an older message"
+  },
+  "approvalRow": {
+    "more": "Menu button with the remaining answers to an approval request",
+    "kind": {
+      "command": "Title of the approval strip docked on the composer when the request is for a shell command",
+      "edit": "Title of the approval strip docked on the composer when the request is for a change to a file",
+      "read": "Title of the approval strip docked on the composer when the request is for reading a file",
+      "internet": "Title of the approval strip docked on the composer when the request is for internet access",
+      "tool": "Title of the approval strip docked on the composer when the request is for another tool",
+      "task": "Title of the approval strip docked on the composer when the request is for a new research task",
+      "note": "Title of the approval strip docked on the composer when the request is for a new note",
+      "permission": "Title of the approval strip docked on the composer when the request is for a CLI agent's own permission request"
+    },
+    "noun": {
+      "command": "Accessible name of the box that shows the full request text",
+      "edit": "Accessible name of the box that shows the full request text",
+      "read": "Accessible name of the box that shows the full request text",
+      "internet": "Accessible name of the box that shows the full request text",
+      "tool": "Accessible name of the box that shows the full request text",
+      "task": "Accessible name of the box that shows the full request text",
+      "note": "Accessible name of the box that shows the full request text",
+      "permission": "Accessible name of the box that shows the full request text"
+    },
+    "withAgent": "Strip title for a sub-agent's or MCP client's request: {{title}} is the kind title, {{agent}} is who asks",
+    "decline": "Strip button: skip this one action, and the agent carries on",
+    "approve": "Strip button: run this one action",
+    "review": "Tooltip of the toggle on a file change approval that shows the proposed old and new text before the user approves",
+    "session": "Menu item: stop asking for this tool for the rest of the chat",
+    "project": "Menu item: save an allow rule for this tool in approvals.toml (Custom mode)",
+    "count": "Position in the approval queue, for example 1 of 3",
+    "cut_one": "Note between the start and the end of a request too long to show whole",
+    "cut_other": "Note between the start and the end of a request too long to show whole",
+    "subagentWaiting": "Title of a small notice in the window's bottom right corner: a CLI agent working on a task for the assistant waits for the user to approve a request while its chat is out of view",
+    "show": "Button on that notice: opens the waiting chat, where the approval strip sits on the composer"
+  },
+  "provider": {
+    "useCliAgent": "Button on the screen shown when no AI provider is set up: switches the assistant to a coding agent installed on this computer"
+  },
+  "web": {
+    "label": "Short visible label of the Web access toggle in the message box's controls row. Pressed means the assistant may search the web and read pages"
+  },
+  "tabs": {
+    "newTab": "Name and tooltip of the + button at the top of the assistant pane that opens a new tab with an empty chat",
+    "list": "Accessible name of the row of chat tabs at the top of the assistant pane",
+    "untitled": "Label of a chat tab whose conversation has no title yet",
+    "close": "Accessible name of the x button on a chat tab; {{title}} is the tab's label",
+    "closeTab": "Menu item on a chat tab that closes the tab; the conversation itself stays in Chat history",
+    "running": "Screen reader text next to a chat tab's spinner while its agent works",
+    "closeRunning": {
+      "title": "Title of the confirmation shown before closing a chat tab whose agent is still working",
+      "description": "Body of the confirmation before closing a chat tab whose agent is still working",
+      "confirm": "Confirm button that stops the agent and closes its chat tab"
+    },
+    "closeDraft": {
+      "title": "Title of the confirmation shown before closing a chat tab with a message that was typed but not sent",
+      "description": "Body of the confirmation before closing a chat tab with a message that was typed but not sent"
+    },
+    "view": {
+      "label": "Accessible name of the switch at the top of a chat tab that shows either the chat or its diff",
+      "chat": "Option of the switch at the top of a chat tab: show the conversation",
+      "diff": "Option of the switch at the top of a chat tab: show the files the conversation changed, as a diff. Turned off until the conversation has changes"
+    },
+    "approvalNotice": "Floating notice when a chat in a hidden tab waits for the user's approval; {{title}} is the tab's label",
+    "splitRight": "Item in a chat tab's right-click menu that moves the tab into a new group of chats to the right of its group, so two chats show side by side. Shown only when the group has another tab",
+    "splitDown": "Item in a chat tab's right-click menu that moves the tab into a new group of chats below its group, so two chats show one above the other. Shown only when the group has another tab",
+    "resizeGroups": "Accessible name of the line between two groups of chat tabs in the assistant pane; dragging it or using the arrow keys changes how much room each group gets"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Status line above the message box while Oleafly creates a Git worktree for this chat before its first message is sent",
+      "copy": "Status line above the message box while Oleafly copies the project folder for this chat before its first message is sent"
+    },
+    "failed": {
+      "worktree": "Error title above the message box when the Git worktree for this chat could not be created; the reason follows",
+      "copy": "Error title above the message box when the project could not be copied for this chat; the reason follows"
+    },
+    "switchTo": {
+      "worktree": "Button on the error above the message box: use a new Git worktree for this chat instead",
+      "copy": "Button on the error above the message box: use an own copy of the project folder for this chat instead. Own copy is the name of the option in the Workspace menu",
+      "checkout": "Button on the error above the message box: let this chat work directly in the project folder instead"
+    },
+    "status": {
+      "worktree_one": "Compact line above the message box: how many files this chat changed in its own Git worktree that are not in the project yet",
+      "worktree_other": "Compact line above the message box: how many files this chat changed in its own Git worktree that are not in the project yet",
+      "copy_one": "Compact line above the message box: how many files this chat changed in its own copy of the project that are not in the project yet",
+      "copy_other": "Compact line above the message box: how many files this chat changed in its own copy of the project that are not in the project yet"
+    },
+    "apply": "Short button on the line above the message box: copy this chat's changes into the project folder",
+    "diff": "Short button on the line above the message box: show this chat's changes in the Diff view",
+    "applyToProject": "Button in the Diff of a chat with its own workspace: copy the chat's changes into the project folder",
+    "discard": "Button and confirm label: delete this chat's own worktree or copy, with changes not applied to the project",
+    "applied_one": "Shown after applying a chat's changes; {{count}} is the number of files written to the project",
+    "applied_other": "Shown after applying a chat's changes; {{count}} is the number of files written to the project",
+    "conflicts_one": "Warning in the Diff after applying: files that changed in both the project and the chat were left alone",
+    "conflicts_other": "Warning in the Diff after applying: files that changed in both the project and the chat were left alone",
+    "applyFailed": "Error toast when applying a chat's changes to the project failed; {{error}} is the reason",
+    "discardFailed": "Error toast when removing a chat's own worktree or copy failed; {{error}} is the reason",
+    "conflict": {
+      "tag": "Small tag on a file in the Diff that could not be applied to the project",
+      "bothChanged": "Reason under a file in the Diff that could not be applied: both sides edited it",
+      "addedInBoth": "Reason under a file in the Diff that could not be applied: both sides created a file at that path",
+      "deletedInProject": "Reason under a file in the Diff that could not be applied: deleted in the project, edited by the chat",
+      "changedInProject": "Reason under a file in the Diff that could not be applied: edited in the project, deleted by the chat",
+      "binary": "Reason under a file in the Diff that could not be applied: a non-text file such as an image changed on both sides",
+      "failed": "Reason under a file in the Diff that could not be applied: writing it failed; {{detail}} is the system's reason",
+      "useChat": "Button on a file that could not be applied from this chat's workspace to the project: replace the project's file with the chat's version and mark the conflict resolved",
+      "markResolved": "Button on a file that could not be applied from this chat's workspace to the project: the user merged it by hand, so the conflict goes away and the file no longer counts as a change of this chat",
+      "resolveFailed": "Error message when a conflicting file could not be resolved; {{error}} is the reason",
+      "cannotCopy": "Error message after Use this chat's version when the chat's file cannot be read as text, for example because it is very large"
+    },
+    "openProjectFile": "Button on a conflicting file in the Diff: open the project's own version of the file in the editor",
+    "heading": {
+      "worktree": "Title of the Diff toolbar for a chat that works in its own Git worktree",
+      "copy": "Title of the Diff toolbar for a chat that works in its own copy of the project"
+    },
+    "empty": "Empty state of the Diff for a chat with its own workspace when nothing has changed yet",
+    "noWorkspace": "Empty state of the Diff for a chat set to use a worktree or own copy before its first message",
+    "discardConfirm": {
+      "title": "Title of the confirmation before removing a chat's own worktree or copy",
+      "worktree": "Body of the confirmation before removing a chat's Git worktree; {{branch}} is the worktree's branch name",
+      "copy": "Body of the confirmation before removing a chat's own copy of the project"
+    },
+    "deleteNote": {
+      "worktree": "Sentence added to the delete-conversation confirmation when the conversation has its own Git worktree",
+      "copy": "Sentence added to the delete-conversation confirmation when the conversation has its own copy of the project"
+    }
   }
 }

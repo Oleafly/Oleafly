@@ -15,7 +15,7 @@ use oleafly_research::literature::{LiteratureClient, LiteratureSource};
 use oleafly_research::prompt::task_prompt;
 use oleafly_research::scheduler::TaskServices;
 use oleafly_research::task_tools::extra::TaskBinding;
-use oleafly_research::task_tools::{bounded, TaskFiles, MAX_FILE_BYTES, MAX_OUTPUT_BYTES};
+use oleafly_research::task_tools::{bounded, TaskFiles};
 use serde_json::json;
 #[cfg(test)]
 use serde_json::Value;
@@ -23,7 +23,7 @@ use tauri::Manager;
 
 use crate::research_tasks::{
     ResearchTaskState, TaskEventSink, TaskRunContext, TaskRuntimeAdapter, TaskRuntimeEvent,
-    TaskRuntimeFuture, TaskRuntimeOutcome, ToolPhase,
+    TaskRuntimeFuture, TaskRuntimeOutcome,
 };
 
 #[cfg(test)]
@@ -586,6 +586,8 @@ fn acp_task_start(
             owner: Some(owner),
             allowed_paths: Some(context.allowed_paths.clone()),
             task_commands: None,
+            surface: None,
+            slot: None,
         },
         generation,
     )
@@ -899,7 +901,9 @@ impl AcpTaskAdapter {
                 if event.kind == "turn_complete" {
                     *stop_reason = event.data["stopReason"].as_str().map(str::to_string);
                 }
-                if let Some(event) = acp_event(&event, result) {
+                if let Some(event) =
+                    oleafly_cli::daemon::acp_task::map_update(&event.kind, &event.data, result)
+                {
                     events(event);
                 }
             }
@@ -929,176 +933,9 @@ fn first_prompt(context: &TaskRunContext, skills: &str, start: PromptStart) -> S
     }
 }
 
-fn acp_tool_status(status: &str) -> String {
-    match status {
-        "completed" => "done",
-        "failed" | "error" | "cancelled" | "canceled" => "error",
-        _ => "running",
-    }
-    .into()
-}
-
-pub(crate) fn acp_event(
-    event: &crate::acp::AcpEvent,
-    outcome: &mut TaskRuntimeOutcome,
-) -> Option<TaskRuntimeEvent> {
-    match event.kind.as_str() {
-        "agent_message_chunk" => {
-            let text = event.data["content"]["text"]
-                .as_str()
-                .unwrap_or_default()
-                .to_string();
-            if outcome.summary.len() < MAX_FILE_BYTES {
-                outcome
-                    .summary
-                    .push_str(&bounded(&text, MAX_FILE_BYTES - outcome.summary.len()));
-            }
-            Some(TaskRuntimeEvent::Text { text })
-        }
-        "agent_thought_chunk" => Some(TaskRuntimeEvent::Reasoning {
-            text: event.data["content"]["text"]
-                .as_str()
-                .unwrap_or_default()
-                .into(),
-        }),
-        "tool_call" | "tool_call_update" => {
-            let detail = json!({
-                "kind": event.data["kind"],
-                "status": event.data["status"],
-                "content": event.data["content"],
-            });
-            Some(TaskRuntimeEvent::Tool {
-                call_id: event.data["toolCallId"].as_str().map(str::to_string),
-                name: event.data["title"].as_str().unwrap_or("Agent tool").into(),
-                phase: if event.kind == "tool_call" {
-                    ToolPhase::Request
-                } else {
-                    ToolPhase::Update
-                },
-                detail: bounded(&detail.to_string(), MAX_OUTPUT_BYTES),
-                status: event.data["status"].as_str().map(acp_tool_status),
-            })
-        }
-        "usage" if event.data["source"] != "acp_context" => {
-            outcome.input_tokens = event.data["inputTokens"].as_u64().or(outcome.input_tokens);
-            outcome.output_tokens = event.data["outputTokens"]
-                .as_u64()
-                .or(outcome.output_tokens);
-            Some(TaskRuntimeEvent::Usage {
-                input_tokens: outcome.input_tokens,
-                output_tokens: outcome.output_tokens,
-            })
-        }
-        _ => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn context_usage_does_not_become_input_tokens() {
-        let event = crate::acp::AcpEvent {
-            session_id: "session".into(),
-            project_id: "project".into(),
-            agent_id: "agent".into(),
-            model_id: None,
-            task_id: Some("task".into()),
-            turn_id: Some("turn".into()),
-            sequence: 1,
-            timestamp: 0,
-            kind: "usage".into(),
-            data: json!({"contextUsed":1234,"source":"acp_context"}),
-            owner: None,
-        };
-        let mut outcome = TaskRuntimeOutcome {
-            summary: String::new(),
-            artifacts: Vec::new(),
-            native_session_id: None,
-            input_tokens: None,
-            output_tokens: None,
-        };
-        assert!(acp_event(&event, &mut outcome).is_none());
-        assert_eq!(outcome.input_tokens, None);
-    }
-
-    #[test]
-    fn acp_tool_calls_keep_their_identity_status_and_payload() {
-        let mut outcome = TaskRuntimeOutcome {
-            summary: String::new(),
-            artifacts: Vec::new(),
-            native_session_id: None,
-            input_tokens: None,
-            output_tokens: None,
-        };
-        let event = |kind: &str, data: Value| crate::acp::AcpEvent {
-            session_id: "session".into(),
-            project_id: "project".into(),
-            agent_id: "agent".into(),
-            model_id: None,
-            task_id: None,
-            turn_id: None,
-            sequence: 1,
-            timestamp: 0,
-            kind: kind.into(),
-            data,
-            owner: None,
-        };
-        let call = acp_event(
-            &event(
-                "tool_call",
-                json!({
-                    "toolCallId": "tool-9",
-                    "title": "Read file",
-                    "kind": "read",
-                    "status": "pending",
-                    "rawInput": {"path": "main.tex"},
-                }),
-            ),
-            &mut outcome,
-        );
-        let Some(TaskRuntimeEvent::Tool {
-            call_id,
-            name,
-            phase,
-            detail,
-            status,
-        }) = call
-        else {
-            panic!("an ACP tool call must project a tool event");
-        };
-        assert_eq!(call_id.as_deref(), Some("tool-9"));
-        assert_eq!(name, "Read file");
-        assert_eq!(phase, ToolPhase::Request);
-        assert_eq!(status.as_deref(), Some("running"));
-        let payload: Value = serde_json::from_str(&detail).unwrap();
-        assert_eq!(payload["kind"], "read");
-        assert!(payload.get("rawInput").is_none());
-        assert!(payload.get("rawOutput").is_none());
-
-        let update = acp_event(
-            &event(
-                "tool_call_update",
-                json!({
-                    "toolCallId": "tool-9",
-                    "title": "Read file",
-                    "status": "completed",
-                    "rawOutput": {"content": "body"},
-                }),
-            ),
-            &mut outcome,
-        );
-        assert!(matches!(
-            update,
-            Some(TaskRuntimeEvent::Tool {
-                call_id: Some(id),
-                phase: ToolPhase::Update,
-                status: Some(status),
-                ..
-            }) if id == "tool-9" && status == "done"
-        ));
-    }
 
     #[test]
     fn a_fresh_session_of_an_approved_plan_still_gets_the_plan() {
@@ -1108,6 +945,7 @@ mod tests {
             prompt: "Survey the field".into(),
             record_dir: "research/survey".into(),
             resume: Some(oleafly_research::model::ResumeContext {
+                feedback: String::new(),
                 reason: oleafly_research::model::ResumeReason::PlanApproved,
                 handoff: String::new(),
                 plan: "1. Read the three papers".into(),
@@ -1201,34 +1039,6 @@ mod tests {
         );
         assert!(runtime.list(&project_id).unwrap().is_empty());
         assert!(!temporary.path().join("acp/task-temp").exists());
-    }
-
-    #[test]
-    fn acp_text_uses_the_protocol_content_block() {
-        let event = crate::acp::AcpEvent {
-            session_id: "session".into(),
-            project_id: "project".into(),
-            agent_id: "agent".into(),
-            model_id: None,
-            task_id: None,
-            turn_id: None,
-            sequence: 1,
-            timestamp: 0,
-            kind: "agent_message_chunk".into(),
-            data: json!({"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"A result"}}),
-            owner: None,
-        };
-        let mut outcome = TaskRuntimeOutcome {
-            summary: String::new(),
-            artifacts: Vec::new(),
-            native_session_id: None,
-            input_tokens: None,
-            output_tokens: None,
-        };
-        assert!(
-            matches!(acp_event(&event,&mut outcome),Some(TaskRuntimeEvent::Text { text }) if text == "A result")
-        );
-        assert_eq!(outcome.summary, "A result");
     }
 }
 

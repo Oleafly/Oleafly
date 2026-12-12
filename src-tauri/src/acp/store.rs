@@ -5,7 +5,8 @@ use serde::{de::DeserializeOwned, Serialize};
 use std::{path::Path, sync::Mutex};
 
 const UNAVAILABLE: &str = "ACP storage is unavailable.";
-const INTERRUPTED: &str = "The app closed before this session disconnected. You can read the saved conversation or reconnect.";
+const INTERRUPTED: &str = "Oleafly closed while the agent was working. Send a message to continue.";
+const CLOSED_WHILE_IDLE: &str = "The app closed before this session disconnected. You can read the saved conversation or reconnect.";
 
 pub struct Store {
     db: Mutex<Connection>,
@@ -65,7 +66,8 @@ impl Store {
             CREATE TABLE IF NOT EXISTS project_agent_settings (project_id TEXT NOT NULL, agent_id TEXT NOT NULL, settings TEXT NOT NULL, PRIMARY KEY(project_id, agent_id));
             CREATE TABLE IF NOT EXISTS agent_runtime (agent_id TEXT PRIMARY KEY, info TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS session_counters (session_id TEXT PRIMARY KEY, last_sequence INTEGER NOT NULL);
-            CREATE TABLE IF NOT EXISTS session_search (session_id TEXT PRIMARY KEY, title TEXT NOT NULL, agent_id TEXT NOT NULL);").map_err(|e| e.to_string())?;
+            CREATE TABLE IF NOT EXISTS session_search (session_id TEXT PRIMARY KEY, title TEXT NOT NULL, agent_id TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS session_messages (session_id TEXT PRIMARY KEY, seen_sequence INTEGER NOT NULL, count INTEGER NOT NULL);").map_err(|e| e.to_string())?;
         let has_sequence = {
             let mut statement = db
                 .prepare("PRAGMA table_info(sessions)")
@@ -100,6 +102,11 @@ impl Store {
         )
         .map_err(|e| e.to_string())?;
         db.execute(
+            "DELETE FROM session_messages WHERE session_id NOT IN (SELECT id FROM sessions)",
+            [],
+        )
+        .map_err(|e| e.to_string())?;
+        db.execute(
             "INSERT INTO session_search (session_id, title, agent_id)
              SELECT id, COALESCE(json_extract(record,'$.title'),''), COALESCE(json_extract(record,'$.agentId'),'')
              FROM sessions WHERE id NOT IN (SELECT session_id FROM session_search)",
@@ -107,7 +114,14 @@ impl Store {
         )
         .map_err(|e| e.to_string())?;
         db.execute(
-            "UPDATE sessions SET record=json_set(record,'$.status','disconnected','$.error',?1)
+            "UPDATE sessions SET record=json_set(record,'$.error',NULL)
+             WHERE json_extract(record,'$.error')=?1",
+            [CLOSED_WHILE_IDLE],
+        )
+        .map_err(|e| e.to_string())?;
+        db.execute(
+            "UPDATE sessions SET record=json_set(record,'$.status','disconnected','$.error',
+               CASE WHEN json_extract(record,'$.status') IN ('running','cancelling') THEN ?1 END)
              WHERE json_extract(record,'$.status') IN ('running','connecting','ready','cancelling','auth_required')",
             [INTERRUPTED],
         )
@@ -168,7 +182,10 @@ impl Store {
         for raw in records {
             let mut session: SessionRecord =
                 serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-            if session.task_id.is_some() || session.remote.is_some() {
+            if session.task_id.is_some()
+                || session.remote.is_some()
+                || crate::chat_trees::is_tree_path(std::path::Path::new(&session.project_path))
+            {
                 continue;
             }
             let native = if fresh_agent_sessions {
@@ -301,6 +318,7 @@ impl Store {
     pub fn page(
         &self,
         project: &str,
+        surface: Option<&str>,
         query: Option<&str>,
         before: Option<u64>,
         before_id: Option<&str>,
@@ -313,15 +331,84 @@ impl Store {
             .map(like_pattern);
         let mut sessions = self.query_records(
             "SELECT record, updated_at, COALESCE((SELECT last_sequence FROM session_counters WHERE session_id=sessions.id),0) FROM sessions WHERE project_id=?1
+             AND (?6 IS NULL OR (COALESCE(json_extract(record,'$.surface'), project_id) = ?6
+                  AND json_extract(record,'$.parentSessionId') IS NULL AND json_extract(record,'$.taskId') IS NULL))
              AND (?2 IS NULL OR id IN (SELECT session_id FROM session_search
                   WHERE title LIKE ?2 ESCAPE '\\' OR agent_id LIKE ?2 ESCAPE '\\'))
              AND (?3 IS NULL OR updated_at < ?3 OR (updated_at = ?3 AND ?4 IS NOT NULL AND id < ?4))
              ORDER BY updated_at DESC, id DESC LIMIT ?5",
-            params![project, pattern, before.map(signed), before_id, limit + 1],
+            params![
+                project,
+                pattern,
+                before.map(signed),
+                before_id,
+                limit + 1,
+                surface
+            ],
         )?;
         let has_more = sessions.len() > limit;
         sessions.truncate(limit);
+        self.count_messages(&mut sessions)?;
         Ok((sessions, has_more))
+    }
+
+    fn count_messages(&self, sessions: &mut [SessionRecord]) -> Result<(), String> {
+        for session in sessions.iter_mut() {
+            let db = self.lock()?;
+            let (seen, counted): (i64, i64) = db
+                .query_row(
+                    "SELECT seen_sequence, count FROM session_messages WHERE session_id=?1",
+                    [&session.id],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .optional()
+                .map_err(|e| e.to_string())?
+                .unwrap_or((0, 0));
+            let (last, added): (i64, i64) = db
+                .query_row(
+                    "SELECT COALESCE(MAX(sequence), ?2), COUNT(CASE WHEN json_extract(event,'$.kind') IN ('user_message','turn_complete') THEN 1 END)
+                     FROM events WHERE session_id=?1 AND sequence>?2",
+                    params![session.id, seen],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .map_err(|e| e.to_string())?;
+            let count = counted + added;
+            if last > seen {
+                db.execute(
+                    "INSERT OR REPLACE INTO session_messages (session_id, seen_sequence, count) VALUES (?1,?2,?3)",
+                    params![session.id, last, count],
+                )
+                .map_err(|e| e.to_string())?;
+            }
+            session.message_count = Some(u64::try_from(count).unwrap_or(0));
+        }
+        Ok(())
+    }
+
+    pub fn surfaces(&self, project: &str) -> Result<Vec<String>, String> {
+        let db = self.lock()?;
+        let mut statement = db
+            .prepare(
+                "SELECT DISTINCT json_extract(record,'$.surface') FROM sessions
+                 WHERE project_id=?1 AND json_extract(record,'$.surface') IS NOT NULL",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = statement
+            .query_map([project], |row| row.get::<_, String>(0))
+            .map_err(|e| e.to_string())?;
+        rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
+    }
+
+    pub fn release_surfaces(&self, project: &str, surfaces: &[String]) -> Result<(), String> {
+        let released = serde_json::to_string(surfaces).map_err(|e| e.to_string())?;
+        self.lock()?
+            .execute(
+                "UPDATE sessions SET record=json_remove(record,'$.surface')
+                 WHERE project_id=?1 AND json_extract(record,'$.surface') IN (SELECT value FROM json_each(?2))",
+                params![project, released],
+            )
+            .map(|_| ())
+            .map_err(|e| e.to_string())
     }
 
     pub fn imported_natives(
@@ -401,6 +488,7 @@ impl Store {
         if let Err(error) = result {
             if let Ok(db) = self.lock() {
                 let _ = db.execute("DELETE FROM events WHERE session_id=?1", [to]);
+                let _ = db.execute("DELETE FROM session_messages WHERE session_id=?1", [to]);
             }
             return Err(error);
         }
@@ -428,6 +516,8 @@ impl Store {
         tx.execute("DELETE FROM session_counters WHERE session_id=?1", [id])
             .map_err(|e| e.to_string())?;
         tx.execute("DELETE FROM session_search WHERE session_id=?1", [id])
+            .map_err(|e| e.to_string())?;
+        tx.execute("DELETE FROM session_messages WHERE session_id=?1", [id])
             .map_err(|e| e.to_string())?;
         tx.commit().map_err(|e| e.to_string())
     }

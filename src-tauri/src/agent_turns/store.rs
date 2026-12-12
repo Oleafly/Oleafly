@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 const STORE_DIR: &str = "agent-turns";
 const BLOBS: &str = "blobs";
 const SNAPSHOTS: &str = "snapshots";
+pub(super) const REVIEWS: &str = "review";
 const INDEX: &str = "index.json";
 const LOCK: &str = "lock";
 const TEMP_PREFIX: &str = ".tmp-";
@@ -39,6 +40,16 @@ pub(super) fn store_dir(project_id: &str) -> Result<PathBuf, String> {
     Ok(crate::paths::oleafly_root()?
         .join(STORE_DIR)
         .join(project_id))
+}
+
+fn snapshot_name(id: &str) -> String {
+    format!("{id}.json")
+}
+
+pub(super) fn snapshot_file(project_id: &str, id: &str) -> Result<PathBuf, String> {
+    Ok(store_dir(project_id)?
+        .join(SNAPSHOTS)
+        .join(snapshot_name(id)))
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -375,7 +386,7 @@ impl Store {
     }
 
     fn snapshot_path(&self, id: &str) -> PathBuf {
-        self.dir.join(SNAPSHOTS).join(format!("{id}.json"))
+        self.dir.join(SNAPSHOTS).join(snapshot_name(id))
     }
 
     pub(super) fn load_snapshot(&self, id: &str) -> Option<Snapshot> {
@@ -387,6 +398,32 @@ impl Store {
 
     pub(super) fn remove_snapshot(&self, id: &str) {
         let _ = std::fs::remove_file(self.snapshot_path(id));
+        if super::valid_snapshot_id(id) {
+            crate::pdf_review::remove_review(&self.review_dir(id));
+        }
+    }
+
+    pub(super) fn review_dir(&self, id: &str) -> PathBuf {
+        self.dir.join(REVIEWS).join(id)
+    }
+
+    pub(super) fn trim_reviews(&self, limit: u64, newest: &str) {
+        let Ok(entries) = std::fs::read_dir(self.dir.join(REVIEWS)) else {
+            return;
+        };
+        let mut reviews: Vec<(String, PathBuf)> = entries
+            .flatten()
+            .filter_map(|entry| Some((entry.file_name().into_string().ok()?, entry.path())))
+            .filter(|(id, _)| super::valid_snapshot_id(id))
+            .collect();
+        reviews.sort_by(|left, right| right.0.cmp(&left.0));
+        let mut total = 0_u64;
+        for (id, review) in reviews {
+            total = total.saturating_add(crate::storage::directory_size(&review));
+            if total > limit && id != newest {
+                crate::pdf_review::drop_kept_pdfs(&review);
+            }
+        }
     }
 
     pub(super) fn save_snapshot(&self, snapshot: &Snapshot) -> Result<(), String> {

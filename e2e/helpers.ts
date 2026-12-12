@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "./fixtures";
 import { scriptValue } from "./script-value";
-import type { LocatorLike } from "@srsholmes/tauri-playwright";
+import type { LocatorLike, TauriPage } from "@srsholmes/tauri-playwright";
 import type { E2ePdfProbe } from "../src/lib/e2e-probe";
 
 const SHELL_READY_TIMEOUT_MS = 60_000;
@@ -1021,6 +1021,45 @@ export async function openProject(page: Page & { getByText(t: string): { click()
   await expect(workspace).toBeVisible({ timeout: SHELL_READY_TIMEOUT_MS });
 }
 
+function projectTerminalsScript(name: string, stop: boolean): string {
+  return `import("/src/store/files.ts").then(async ({ useFilesStore }) => {
+    const state = useFilesStore.getState();
+    const project = state.projectsLoaded ? state.projects.find((entry) => entry.name === ${scriptValue(name)}) : null;
+    if (!project) return -1;
+    const invoke = window.__TAURI_INTERNALS__.invoke;
+    const sessions = await invoke("term_list", { projectId: project.id });
+    if (${stop}) await Promise.all(sessions.map((session) => invoke("term_kill", { projectId: project.id, id: session.id })));
+    return sessions.length;
+  })`;
+}
+
+export function projectTerminalCount(page: Page, name: string): Promise<number> {
+  return page.evaluate<number>(projectTerminalsScript(name, false));
+}
+
+export async function stopProjectTerminals(page: Page, name: string): Promise<void> {
+  await expect
+    .poll(() => page.evaluate<number>(projectTerminalsScript(name, true)), { timeout: SHELL_READY_TIMEOUT_MS })
+    .toBeGreaterThanOrEqual(0);
+}
+
+export async function openTerminalDock(page: Page): Promise<void> {
+  await page.evaluate(`(() => {
+    window.__e2eTerminalEvents = [];
+    return true;
+  })()`);
+  await stopProjectTerminals(page, "E2E Doc");
+  await openProject(page, "E2E Doc");
+  await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await page.click('[data-testid="rail-terminal-toggle"]');
+  await expect(page.locator('[data-testid="dock-terminal"]')).toBeVisible();
+  await expect(page.locator('[data-testid="dock-terminal-tab"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid="dock-terminal-tab"][data-session-index="1"]')).toHaveAttribute(
+    "data-active",
+    "true",
+  );
+}
+
 export async function waitEditorShowsFile(page: Page, path: string, timeoutMs = 15_000) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -1209,11 +1248,158 @@ export async function waitEditorContains(page: Page, needle: string, timeoutMs: 
 export async function newChat(page: Page) {
   await page.evaluate(
     `(() => {
-      const b = document.querySelector('[aria-label="New chat"]');
-      if (b) b.click();
+      const add = document.querySelector('[data-testid="agent-tab-new"]');
+      if (add instanceof HTMLElement) add.click();
       return 1;
     })()`,
   );
+  await closeOtherAgentTabs(page);
+}
+
+export async function closeOtherAgentTabs(page: Page) {
+  await retryUntilDone(
+    page,
+    `(() => {
+      const stop = [...document.querySelectorAll('[role="alertdialog"] button')].find((button) => button.textContent.trim() === "Stop and close");
+      if (stop) { stop.click(); return "stopping"; }
+      const other = document.querySelector('[data-testid="agent-tab"][aria-selected="false"]');
+      if (!other) return "done";
+      const close = other.parentElement?.querySelector('[data-testid="agent-tab-close"]');
+      if (close instanceof HTMLElement) close.click();
+      return "closing";
+    })()`,
+    "closing the other agent tabs",
+  );
+}
+
+const SHOWN_ASSISTANT = '[data-testid="research-assistant"]';
+const MODEL_PICKER = `${SHOWN_ASSISTANT} [data-testid="assistant-model-picker"]`;
+const MODEL_POPUP = '[data-testid="assistant-model-popup"]';
+const ASSISTANT_ACTIONS = '[data-testid="agent-tabs-bar"] [data-testid="assistant-header-actions"]';
+
+async function retryUntilDone(page: Page, expression: string, what: string, timeoutMs = 15_000) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const state = await page.evaluate<string>(expression);
+    if (state === "done") return;
+    if (Date.now() > deadline) throw new Error(`${what} never finished (${state})`);
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
+export async function clickAssistantMenuItem(page: Page, label: string) {
+  await retryUntilDone(
+    page,
+    `(() => {
+      const item = Array.from(document.querySelectorAll('[role="menu"][data-state="open"] [role="menuitem"]'))
+        .find((entry) => entry.getBoundingClientRect().width > 0 && entry.textContent.trim().startsWith(${scriptValue(label)}));
+      if (item) { item.click(); return "done"; }
+      const actions = document.querySelector(${scriptValue(ASSISTANT_ACTIONS)});
+      if (!actions) return "no-actions";
+      const button = Array.from(actions.querySelectorAll("button[aria-label]"))
+        .find((entry) => (entry.getAttribute("aria-label") ?? "").startsWith(${scriptValue(label)}));
+      if (button instanceof HTMLElement) { button.click(); return "done"; }
+      const more = actions.querySelector('button[aria-label="More actions"]');
+      if (!(more instanceof HTMLElement)) return "no-more-button";
+      if (more.getAttribute("aria-expanded") !== "true") more.click();
+      return "opening";
+    })()`,
+    `the assistant's ${label} action`,
+  );
+}
+
+export async function shownPreview(page: TauriPage): Promise<TauriPage> {
+  const preview = await page.waitForWindow((window) => window.label === "preview" && window.visible, { timeout: 20_000 });
+  await expect
+    .poll(() => preview.evaluate<boolean>(`location.search.includes("view=preview") && document.readyState === "complete"`).catch(() => false), {
+      timeout: 90_000,
+    })
+    .toBe(true);
+  return preview;
+}
+
+export async function openChatUsage(page: Page) {
+  await clickAssistantMenuItem(page, "Usage report");
+  await waitLong(page, `!!document.querySelector('[data-testid="usage-this-chat"]')`, 20_000);
+}
+
+export async function closeChatUsage(page: Page) {
+  await page.press("body", "Escape");
+  await waitLong(page, `!document.querySelector('[data-testid="usage-this-chat"]')`, 10_000);
+}
+
+export async function openModelPicker(page: Page) {
+  await retryUntilDone(
+    page,
+    `(() => {
+      if (document.querySelector(${scriptValue(MODEL_POPUP)})) return "done";
+      const trigger = document.querySelector(${scriptValue(MODEL_PICKER)});
+      if (!(trigger instanceof HTMLElement)) return "no-trigger";
+      if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+      return "opening";
+    })()`,
+    "the model picker",
+    20_000,
+  );
+}
+
+export async function closeModelPicker(page: Page) {
+  await retryUntilDone(
+    page,
+    `(() => {
+      const trigger = document.querySelector(${scriptValue(MODEL_PICKER)});
+      if (!(trigger instanceof HTMLElement) || trigger.getAttribute("aria-expanded") !== "true") return "done";
+      trigger.click();
+      return "closing";
+    })()`,
+    "closing the model picker",
+  );
+}
+
+export async function setComposerToggle(page: Page, testId: string, on: boolean) {
+  const control = `${SHOWN_ASSISTANT} [data-testid="ai-composer-controls"] [data-testid="${testId}"]`;
+  const state = `document.querySelector(${scriptValue(control)})?.getAttribute("aria-pressed") ?? "missing"`;
+  await waitLong(page, `${state} !== "missing"`, 15_000);
+  if ((await page.evaluate<string>(state)) !== String(on)) {
+    await page.evaluate(`(() => { document.querySelector(${scriptValue(control)}).click(); return true; })()`);
+    await waitLong(page, `${state} === ${scriptValue(String(on))}`, 10_000);
+  }
+}
+
+const FOLLOW_UP_CHIP = `${SHOWN_ASSISTANT} [data-testid="agent-follow-up-chip"]`;
+
+function followUpChip(text: string, status = ""): string {
+  return `[...document.querySelectorAll(${scriptValue(FOLLOW_UP_CHIP)})].some((chip) => chip.textContent?.includes(${scriptValue(text)}) && chip.textContent?.includes(${scriptValue(status)}))`;
+}
+
+export async function expectFollowUp(page: Page, text: string, status: string, timeoutMs: number) {
+  await waitLong(page, followUpChip(text, status), timeoutMs);
+}
+
+export async function expectNoFollowUp(page: Page, text: string, timeoutMs: number) {
+  await waitLong(page, `!(${followUpChip(text)})`, timeoutMs);
+}
+
+export async function clickFollowUpAction(page: Page, text: string, testId: string, timeoutMs = 20_000) {
+  await waitLong(
+    page,
+    `(() => {
+      const chip = [...document.querySelectorAll(${scriptValue(FOLLOW_UP_CHIP)})]
+        .find((element) => element.textContent?.includes(${scriptValue(text)}));
+      const button = chip?.querySelector(${scriptValue(`[data-testid="${testId}"]`)});
+      if (!(button instanceof HTMLButtonElement) || button.disabled) return false;
+      button.click();
+      return true;
+    })()`,
+    timeoutMs,
+  );
+}
+
+export async function openWorkFolds(page: Page) {
+  await page.evaluate(`(() => {
+    for (const fold of document.querySelectorAll('${SHOWN_ASSISTANT} [data-testid="worked-steps-toggle"][aria-expanded="false"]')) fold.click();
+    return true;
+  })()`);
 }
 
 // The plugin's fill() uses the HTMLInputElement value setter and throws on
@@ -1362,7 +1548,7 @@ export async function ensureAiConnected(page: Page) {
   }
   await openRailTab(page, "Research Assistant");
   await page.waitForFunction(
-    `!!document.querySelector('textarea[placeholder*="Ask AI"], textarea[placeholder*="Describe a figure"]')`,
+    `!!document.querySelector('[data-testid="ai-composer-input"], textarea[placeholder*="Describe a figure"]')`,
     10_000,
   );
 }
@@ -2198,9 +2384,9 @@ export async function unstageAllGitChanges(page: Page) {
 export async function expectCompletedReadFile(page: Page) {
   await page.waitForFunction(`(() => {
     const message = Array.from(document.querySelectorAll('[data-message-role="assistant"]')).at(-1);
-    const worked = Array.from(message?.querySelectorAll('button') ?? [])
-      .find(button => /^Worked (for|through)/.test(button.textContent.trim()));
+    const worked = message?.querySelector('[data-testid="worked-steps-toggle"]');
     if (worked?.getAttribute('aria-expanded') === 'false') worked.click();
+    for (const toggle of message?.querySelectorAll('[data-testid="exploration-group"] > button[aria-expanded="false"]') ?? []) toggle.click();
     return !!message?.querySelector('[data-tool-name="read_file"][data-tool-status="done"]');
   })()`, 20_000);
 }

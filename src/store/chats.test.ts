@@ -24,6 +24,7 @@ vi.mock("@/lib/attachments", () => ({ attachmentGc: vi.fn(async () => 0) }));
 vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 vi.mock("@/lib/agent-backend", () => ({ agentThreadDelete }));
 
+import { chatRead } from "@/lib/tauri";
 import { useChatsStore, type ChatUsage, type StoredChat } from "./chats";
 
 const chatJson = (pid: string, id: string) =>
@@ -385,5 +386,78 @@ describe("chats store create", () => {
       expect(chat.projectId).toBe("P");
     }
     expect(first.id).not.toBe(second.id);
+  });
+});
+
+describe("chats store renameChat", () => {
+  const stored = (projectId: string, over: Partial<StoredChat> = {}): StoredChat => ({
+    id: "r1",
+    projectId,
+    title: "Bibliography fixes",
+    createdAt: 1,
+    updatedAt: 5,
+    messages: [{ role: "user", content: "fix the bibliography" }],
+    headOid: null,
+    ...over,
+  });
+
+  const savedTitle = () => {
+    const json = chatSave.mock.calls.at(-1)?.[2];
+    return json ? (JSON.parse(json) as StoredChat).title : null;
+  };
+
+  it("saves a trimmed title with its spaces collapsed and keeps the chat's place", async () => {
+    useChatsStore.setState({ projectId: "rename-trim", chats: [stored("rename-trim")], activeId: "r1" });
+
+    useChatsStore.getState().renameChat("r1", "  Methods   section ");
+
+    const chat = useChatsStore.getState().byId("r1");
+    expect(chat?.title).toBe("Methods section");
+    expect(chat?.updatedAt).toBe(5);
+    await vi.waitFor(() => expect(savedTitle()).toBe("Methods section"));
+  });
+
+  it("ignores an empty title and one that did not change", async () => {
+    useChatsStore.setState({ projectId: "rename-noop", chats: [stored("rename-noop")], activeId: "r1" });
+
+    useChatsStore.getState().renameChat("r1", "   ");
+    useChatsStore.getState().renameChat("r1", " Bibliography  fixes ");
+    useChatsStore.getState().renameChat("missing", "Elsewhere");
+    await Promise.resolve();
+
+    expect(useChatsStore.getState().byId("r1")?.title).toBe("Bibliography fixes");
+    expect(chatSave).not.toHaveBeenCalled();
+  });
+
+  it("leaves a chat that another assistant owns alone", async () => {
+    useChatsStore.setState({
+      projectId: "rename-owner",
+      chats: [stored("rename-owner", { scope: "note:n1" })],
+      activeId: "r1",
+    });
+
+    useChatsStore.getState().renameChat("r1", "Taken over");
+    await Promise.resolve();
+
+    expect(useChatsStore.getState().byId("r1")?.title).toBe("Bibliography fixes");
+    expect(chatSave).not.toHaveBeenCalled();
+  });
+
+  it("reads an unopened chat from disk first so the new title is saved with its messages", async () => {
+    const body = stored("rename-stub");
+    vi.mocked(chatRead).mockResolvedValueOnce(JSON.stringify(body));
+    useChatsStore.setState({
+      projectId: "rename-stub",
+      chats: [stored("rename-stub", { messages: [], stub: true, messageCount: 1 })],
+      activeId: null,
+    });
+
+    useChatsStore.getState().renameChat("r1", "Reviewer replies");
+
+    await vi.waitFor(() => expect(useChatsStore.getState().byId("r1")?.title).toBe("Reviewer replies"));
+    expect(useChatsStore.getState().byId("r1")?.stub).toBeUndefined();
+    await vi.waitFor(() => expect(savedTitle()).toBe("Reviewer replies"));
+    const saved = JSON.parse(chatSave.mock.calls.at(-1)?.[2] ?? "{}") as StoredChat;
+    expect(saved.messages).toHaveLength(1);
   });
 });

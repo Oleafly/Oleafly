@@ -11,17 +11,14 @@ import {
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import { FIRST_GROUP } from "@oleafly/workspace/groups";
+import type { GroupNode } from "@oleafly/workspace/layout";
 import { NotebookPen, Sparkles, X } from "lucide-react";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { Tooltip } from "@/components/ui/tooltip";
-import { FilePathMenuItems } from "@/components/files/FilePathMenuItems";
-import { useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
+import { type StripDock, useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
+import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
+import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { SIDEWAYS_FADE, type SidewaysScrollActive, useSidewaysScroll } from "@/hooks/use-sideways-scroll";
 import { useFilesStore } from "@/store/files";
 import { useDiffStore, type DiffSide, type OpenDiff } from "@/store/diff";
@@ -32,16 +29,7 @@ import { logError } from "@/lib/log";
 import { basename } from "@/lib/path-utils";
 import { cn } from "@/lib/utils";
 import { FileTabStatus } from "./FileTabStatus";
-import {
-  closeAssistantTabs,
-  closeEditorTab,
-  closeEditorTabsAround,
-  editorTabKey,
-  editorTabs,
-  reorderEditorTabs,
-  type CloseScope,
-  type EditorTab,
-} from "./editor-tabs";
+import { closeAssistantTabs, closeEditorTab, editorTabKey, editorTabs, reorderEditorTabs, type EditorTab } from "./editor-tabs";
 
 const DIFF_TAB_SIDE_LABEL = {
   working: "diffWorkingTree",
@@ -56,20 +44,7 @@ const ACTIVE_TAB: SidewaysScrollActive = { selector: "[data-active-tab]", attrib
 const NoteTabIcon = lazy(() => import("@/components/notes/note-tab-icon"), { warm: () => useSettingsStore.getState().notes });
 
 const loadNoteTabMenu = () => import("./note-tab-menu");
-const NoteTabMenuItems = lazy(loadNoteTabMenu, { warm: () => useSettingsStore.getState().notes });
-
-function useNoteTabMenu(tab: EditorTab): boolean {
-  const notesOn = useSettingsStore((s) => s.notes);
-  return useFilesStore(
-    (s) =>
-      tab.kind === "note" ||
-      (tab.kind === "file" &&
-        notesOn &&
-        s.projectKind !== "note" &&
-        isMarkdownFile(tab.id) &&
-        noteFileFacts(s.files[tab.id]?.content) !== null),
-  );
-}
+const EditorTabMenuItems = lazy(() => import("./editor-tab-menu"), { warm: true });
 
 interface NoteLabel {
   title: string;
@@ -112,79 +87,13 @@ function preventMiddleScroll(event: ReactMouseEvent) {
   if (event.button === MIDDLE_BUTTON) event.preventDefault();
 }
 
-interface ScopeItem {
-  scope: CloseScope;
-  label: string;
-  disabled: boolean;
-}
-
-function useEditorTabPlacement(tab: EditorTab): { position: number; total: number } {
-  const openTabs = useFilesStore((s) => s.openTabs);
-  const tabOrder = useFilesStore((s) => s.tabOrder);
-  const projectId = useFilesStore((s) => s.projectId);
-  const diffs = useDiffStore((s) => s.diffs);
-  const allNotes = useNoteTabsStore((s) => s.tabs);
-  return useMemo(() => {
-    const tabs = editorTabs(openTabs, tabOrder, diffs, noteTabsFor({ tabs: allNotes }, projectId));
-    const key = editorTabKey(tab);
-    return { position: tabs.findIndex((entry) => editorTabKey(entry) === key), total: tabs.length };
-  }, [allNotes, diffs, openTabs, projectId, tab, tabOrder]);
-}
-
 function EditorTabMenu({ tab }: Readonly<{ tab: EditorTab }>) {
   return (
     <ContextMenuContent className="w-60" data-testid="editor-tab-menu">
-      <EditorTabMenuItems tab={tab} />
+      <Suspense fallback={null}>
+        <EditorTabMenuItems tab={tab} />
+      </Suspense>
     </ContextMenuContent>
-  );
-}
-
-function EditorTabMenuItems({ tab }: Readonly<{ tab: EditorTab }>) {
-  const { t } = useTranslation(["common", "editor"]);
-  const assistantCount = useFilesStore((s) => s.assistantTabs.length);
-  const { position, total } = useEditorTabPlacement(tab);
-  const noteMenu = useNoteTabMenu(tab);
-  const items: ScopeItem[] = [
-    { scope: "others", label: t(($) => $.editor.shell.closeOthers), disabled: total < 2 },
-    { scope: "left", label: t(($) => $.editor.shell.closeLeft), disabled: position === 0 },
-    { scope: "right", label: t(($) => $.editor.shell.closeRight), disabled: position >= total - 1 },
-    { scope: "all", label: t(($) => $.editor.shell.closeAll), disabled: false },
-  ];
-  return (
-    <>
-      {noteMenu ? (
-        <Suspense fallback={null}>
-          <NoteTabMenuItems tab={tab} />
-        </Suspense>
-      ) : null}
-      <ContextMenuItem data-testid="editor-tab-menu-close" onClick={() => closeEditorTab(tab)}>
-        {t(($) => $.common.actions.close)}
-      </ContextMenuItem>
-      {items.map((item) => (
-        <ContextMenuItem
-          key={item.scope}
-          data-testid={`editor-tab-menu-close-${item.scope}`}
-          disabled={item.disabled}
-          onClick={() => closeEditorTabsAround(editorTabKey(tab), item.scope)}
-        >
-          {item.label}
-        </ContextMenuItem>
-      ))}
-      {tab.kind === "file" && (
-        <>
-          <ContextMenuSeparator />
-          <FilePathMenuItems path={tab.id} />
-        </>
-      )}
-      <ContextMenuSeparator />
-      <ContextMenuItem
-        data-testid="editor-tab-menu-close-assistant"
-        disabled={assistantCount === 0}
-        onClick={closeAssistantTabs}
-      >
-        {t(($) => $.editor.shell.closeAssistantTabs)}
-      </ContextMenuItem>
-    </>
   );
 }
 
@@ -369,7 +278,17 @@ const PersonalNoteTab = memo(function PersonalNoteTab({
   );
 });
 
-export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean }>) {
+export function EditorTabStrip({
+  diffFocused,
+  group,
+  dock,
+  onReorder = reorderEditorTabs,
+}: Readonly<{
+  diffFocused: boolean;
+  group?: GroupNode;
+  dock?: () => StripDock | null;
+  onReorder?: (keys: string[]) => void;
+}>) {
   const { t } = useTranslation(["common", "editor"]);
   const openTabs = useFilesStore((s) => s.openTabs);
   const tabOrder = useFilesStore((s) => s.tabOrder);
@@ -385,10 +304,19 @@ export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean 
     () => (notesOn ? noteTabsFor({ tabs: allNotes }, projectId) : []),
     [allNotes, notesOn, projectId],
   );
-  const tabs = useMemo(() => editorTabs(openTabs, tabOrder, diffs, notes), [openTabs, tabOrder, diffs, notes]);
-  const fileFocused = !diffFocused && activeNote === null;
+  const all = useMemo(() => editorTabs(openTabs, tabOrder, diffs, notes), [openTabs, tabOrder, diffs, notes]);
+  const tabs = useMemo(() => {
+    if (!group) return all;
+    const byKey = new Map(all.map((tab) => [editorTabKey(tab), tab]));
+    return group.views.flatMap((key) => byKey.get(key) ?? []);
+  }, [all, group]);
+  let front: string | null = null;
+  if (group) front = group.active;
+  else if (activeNote !== null) front = editorTabKey({ kind: "note", id: activeNote });
+  else if (diffFocused && activeKey !== null) front = editorTabKey({ kind: "diff", id: activeKey });
+  else if (activePath !== null) front = editorTabKey({ kind: "file", id: activePath });
   const keys = useMemo(() => tabs.map(editorTabKey), [tabs]);
-  const reorder = useStripReorder(keys, reorderEditorTabs);
+  const reorder = useStripReorder(keys, onReorder, group || tabs.length > 1 ? dock : undefined);
   const [strip, setStrip] = useState<HTMLDivElement | null>(null);
   const stripRef = reorder.strip.ref;
   const attachStrip = useCallback(
@@ -401,6 +329,7 @@ export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean 
   useSidewaysScroll(strip, ACTIVE_TAB);
   const drag = (tab: EditorTab): TabDrag => ({ reorderItem: reorder.item, dragging: reorder.dragging === editorTabKey(tab) });
   const renderTab = (tab: EditorTab) => {
+    const active = editorTabKey(tab) === front;
     if (tab.kind === "file") {
       return (
         <FileTab
@@ -408,14 +337,14 @@ export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean 
           key={`f:${tab.id}`}
           path={tab.id}
           order={tab.order}
-          active={tab.id === activePath && fileFocused}
+          active={active}
           assistant={assistantTabs.includes(tab.id)}
           closeLabel={t(($) => $.editor.shell.closeFile, { name: basename(tab.id) })}
         />
       );
     }
     if (tab.kind === "note") {
-      return <PersonalNoteTab {...drag(tab)} key={`n:${tab.id}`} id={tab.id} order={tab.order} active={activeNote === tab.id} />;
+      return <PersonalNoteTab {...drag(tab)} key={`n:${tab.id}`} id={tab.id} order={tab.order} active={active} />;
     }
     return (
       <DiffTab
@@ -423,7 +352,7 @@ export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean 
         key={`d:${tab.id}`}
         id={tab.id}
         diff={tab.d}
-        active={activeKey === tab.id && activeNote === null}
+        active={active}
         closeLabel={t(($) => $.editor.shell.closeDiffTab, { name: basename(tab.d.path) })}
         sideLabel={t(($) => $.editor.shell[DIFF_TAB_SIDE_LABEL[tab.d.side]])}
       />
@@ -434,6 +363,7 @@ export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean 
     <div
       {...reorder.strip}
       ref={attachStrip}
+      data-dock-strip={group?.id ?? FIRST_GROUP}
       className={cn("relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-2 no-scrollbar", SIDEWAYS_FADE)}
     >
       {tabs.length === 0 && (
@@ -443,6 +373,25 @@ export function EditorTabStrip({ diffFocused }: Readonly<{ diffFocused: boolean 
       )}
       {tabs.map((tab) => renderTab(tab))}
       {reorder.indicator}
+    </div>
+  );
+}
+
+export function EditorTabRow({
+  toggle,
+  actions,
+  children,
+}: Readonly<{ toggle: boolean; actions: ReactNode; children: ReactNode }>) {
+  const paneBar = usePaneBar();
+  return (
+    <div {...paneBar} className={cn("flex h-9 shrink-0 items-center border-b", PANE_BAR_CLASS)}>
+      {toggle ? (
+        <div className="flex shrink-0 items-center border-r border-border pl-2 pr-1">
+          <SidebarCollapseToggle />
+        </div>
+      ) : null}
+      {children}
+      {actions ? <div className="flex shrink-0 items-center gap-1 border-l border-border pl-0.5 pr-1">{actions}</div> : null}
     </div>
   );
 }

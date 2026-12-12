@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(async (_url: string) => {}),
   openProjectLocation: vi.fn(async (_target: unknown) => true),
   notifyError: vi.fn(),
+  logError: vi.fn(async (_scope: string, _error: unknown) => {}),
   files: {
     projectId: "proj" as string | null,
     tree: [] as { path: string; is_dir: boolean; unreadable?: boolean }[],
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@tauri-apps/plugin-shell", () => ({ open: mocks.open }));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.openProjectLocation }));
 vi.mock("@/lib/toast", () => ({ notifyError: mocks.notifyError }));
+vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => mocks.files } }));
 
 import { createTerminalLinkActions } from "./terminal-link-actions";
@@ -40,6 +42,15 @@ describe("createTerminalLinkActions", () => {
     expect(actions.resolve("/Users/me/proj/main.tex")).toBeNull();
   });
 
+  it("resolves an absolute path inside the shell's project root", () => {
+    let root: string | null = null;
+    const actions = createTerminalLinkActions("proj", tooltip, () => root);
+    expect(actions.resolve("/Users/me/proj/chapters/intro.tex")).toBeNull();
+    root = "/Users/me/proj";
+    expect(actions.resolve("/Users/me/proj/chapters/intro.tex")).toBe("chapters/intro.tex");
+    expect(actions.resolve("/Users/me/other/main.tex")).toBeNull();
+  });
+
   it("sees a refreshed tree", () => {
     const actions = createTerminalLinkActions("proj", tooltip);
     expect(actions.resolve("figures/plot.png")).toBeNull();
@@ -58,6 +69,14 @@ describe("createTerminalLinkActions", () => {
   it("opens a file at its location in the editor", () => {
     createTerminalLinkActions("proj", tooltip).openFile({ path: "main.tex", line: 3, column: 2 });
     expect(mocks.openProjectLocation).toHaveBeenCalledExactlyOnceWith({ path: "main.tex", line: 3, column: 2 });
+  });
+
+  it("logs a file link the editor could not open", async () => {
+    const failure = new Error("file moved");
+    mocks.openProjectLocation.mockRejectedValueOnce(failure);
+    createTerminalLinkActions("proj", tooltip).openFile({ path: "main.tex", line: 3 });
+    await vi.waitFor(() => expect(mocks.logError).toHaveBeenCalledWith("open terminal link", failure));
+    expect(mocks.notifyError).not.toHaveBeenCalled();
   });
 
   it("opens URLs in the system browser and reports a failure", async () => {

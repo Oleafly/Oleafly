@@ -1,6 +1,5 @@
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
 import type { PdfSearchState, PdfViewerHandle } from "@/components/pdf/PdfViewer";
 import { FindBar } from "@/components/ui/find-bar";
 
@@ -20,7 +19,6 @@ export function PdfSearchBar({
   state,
   pdfRef,
   onClose,
-  besidePanel = false,
 }: Readonly<{
   id: string;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -29,17 +27,13 @@ export function PdfSearchBar({
   state: PdfSearchState;
   pdfRef: RefObject<PdfViewerHandle | null>;
   onClose: () => void;
-  besidePanel?: boolean;
 }>) {
   const { t } = useTranslation(["preview"]);
   return (
     <FindBar
       id={id}
       aria-label={t(($) => $.preview.search.panel)}
-      className={cn(
-        "absolute top-2 z-30 max-w-[calc(100%-1rem)]",
-        besidePanel ? "right-[21rem]" : "right-2",
-      )}
+      className="absolute top-2 right-2 z-30 max-w-[calc(100%-1rem)]"
       inputRef={inputRef}
       value={query}
       onValueChange={onQueryChange}

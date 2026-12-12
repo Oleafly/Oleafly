@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Laufzeit des Assistenten",
     "builtIn": "Oleafly Agent",
     "cli": "CLI-Agent"
   },
   "shell": {
     "float": "Assistent lösen",
-    "floatAriaLabel": "Assistent über der App schweben lassen",
     "overlayTitle": "KI-Assistent",
     "dockAriaLabel": "Chat wieder an die Seitenleiste andocken",
     "floatingNotice": "Der Assistent schwebt über der App.",
@@ -39,42 +37,12 @@
     },
     "selectorAriaLabel": "Freigabemodus. {{mode}}",
     "editProjectRules": "Projektregeln bearbeiten",
-    "confirm": {
-      "command": "Befehl bestätigen",
-      "externalTool": "Aktion eines externen Werkzeugs bestätigen",
-      "internet": "Internetzugriff bestätigen",
-      "edit": "Änderung der KI bestätigen",
-      "researchTask": "Forschungsaufgabe bestätigen",
-      "note": "Neue Notiz bestätigen"
-    },
-    "headline": {
-      "command": "Der Assistent möchte diesen Befehl ausführen",
-      "externalTool": "Der Assistent möchte ein externes Werkzeug nutzen",
-      "internet": "Der Assistent möchte auf das Internet zugreifen",
-      "edit": "Der Assistent möchte Ihre Dateien ändern",
-      "researchTask": "Der Assistent möchte eine Forschungsaufgabe anlegen",
-      "note": "Der Assistent möchte eine Notiz anlegen"
-    },
     "mcpNote": "Damit gehen die Argumente unten an den eingerichteten MCP-Server.",
-    "line": "Zeile {{line}}",
     "sessionAutoApprove": "Die automatische Freigabe für diese Sitzung ist für Schreibvorgänge aktiv (Löschungen brauchen weiterhin einen Klick).",
-    "commandLabel": "Befehl",
     "workingDirectory": "Arbeitsverzeichnis",
     "mcpServer": "MCP-Server",
     "toolLabel": "Werkzeug",
-    "arguments": "Argumente",
     "figureAlt": "Vorschau der Abbildung",
-    "firstChange": "erste Änderung · Z{{line}}",
-    "reject": "Ablehnen",
-    "alwaysInProject": "Immer in diesem Projekt",
-    "alwaysInProjectAriaLabel": "In diesem Projekt immer erlauben",
-    "alwaysAllow": "Immer erlauben",
-    "approve": "Freigeben",
-    "external": {
-      "title": "Anfrage eines externen Agenten (MCP)",
-      "moreWaiting_one": "{{count}} weitere wartet",
-      "moreWaiting_other": "{{count}} weitere warten"
-    },
     "researchTask": {
       "note": "Die Aufgabe arbeitet eigenständig in einer Kopie des Projekts. Die Änderungen prüfen Sie danach.",
       "title": "Titel",
@@ -125,17 +93,11 @@
     "sentAsText": "{{name}} wurde als Text gesendet, weil dieses Modell die Datei nicht lesen kann.",
     "skipped": "{{name}} wurde nicht gesendet.",
     "dropUnreadable": "{{names}} konnten nicht gelesen werden.",
-    "notReplayed": "Dateien aus einer älteren Version können nicht erneut gesendet werden: {{names}}."
+    "notReplayed": "Dateien aus einer älteren Version können nicht erneut gesendet werden: {{names}}.",
+    "preview": "Vorschau von {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "PLAN",
-      "step": "SCHRITT {{current}}/{{total}}",
-      "review": "PRÜFUNG"
-    },
     "plan": {
-      "detailsAriaLabel": "Details zum Plan",
-      "headingPlan": "Plan",
       "headingChanges": "Änderungen",
       "approve": "Plan freigeben",
       "revise": "Überarbeiten",
@@ -156,25 +118,12 @@
       "committed": "Eingecheckt als {{commit}}"
     },
     "runSummary": {
-      "plan": "Plan",
       "stepsDone": "{{done}}/{{total}} erledigt",
       "filesChanged_one": "{{count}} Datei geändert",
       "filesChanged_other": "{{count}} Dateien geändert"
     },
     "copyMessage": "Nachricht kopieren",
-    "exploration": {
-      "explored": "Erkundet",
-      "exploredItems": "{{items}} erkundet",
-      "files_one": "eine Datei",
-      "files_other": "{{count}} Dateien",
-      "searches_one": "eine Suche",
-      "searches_other": "{{count}} Suchen",
-      "lists_one": "eine Auflistung",
-      "lists_other": "{{count}} Auflistungen"
-    },
     "reasoning": {
-      "thinking": "Denkt nach…",
-      "thoughtFor": "{{seconds}} s nachgedacht",
       "label": "Gedankengang"
     },
     "subagent": {
@@ -186,11 +135,6 @@
       "errorBody": "Der Agent konnte diese Aufgabe nicht abschließen.",
       "stoppedBody": "Die Aufgabe wurde vor einer Antwort gestoppt.",
       "openTask": "Aufgabe öffnen"
-    },
-    "workedSteps": {
-      "duration": "{{seconds}} s gearbeitet",
-      "steps_one": "{{count}} Schritt durchlaufen",
-      "steps_other": "{{count}} Schritte durchlaufen"
     },
     "steered": "Eingelenkt",
     "toolOutputError": "Fehler: {{message}}",
@@ -209,41 +153,111 @@
         "inSettings": "unter Einstellungen, KI-Assistent",
         "modelMenu": "im Modellmenü oben"
       }
+    },
+    "timeline": {
+      "openDiff": "Vergleich öffnen",
+      "workingFor": "Arbeitet seit {{duration}}",
+      "working": "Arbeitet",
+      "workedFor": "Gearbeitet für {{duration}}",
+      "worked": "Gearbeitet",
+      "stoppedAfter": "Sie haben nach {{duration}} gestoppt",
+      "stoppedResponse": "Sie haben diese Antwort gestoppt",
+      "continuedFor": "Weitergearbeitet für {{duration}}",
+      "continued": "Weitergearbeitet",
+      "thinking": "Denkt nach",
+      "thoughtFor": "Nachgedacht für {{duration}}",
+      "toolFailed": "{{label}}, Werkzeugaufruf fehlgeschlagen",
+      "stoppedBadge": "Gestoppt",
+      "finished": "{{agent}} ist fertig",
+      "stopped": "{{agent}} wurde gestoppt"
+    },
+    "queue": {
+      "label_one": "{{count}} eingereihte Nachricht",
+      "label_other": "{{count}} eingereihte Nachrichten",
+      "item": "Eingereihte Nachricht {{position}} von {{count}}, nicht gesendet",
+      "showAll_one": "{{count}} eingereihte Nachricht anzeigen",
+      "showAll_other": "Alle {{count}} eingereihten Nachrichten anzeigen",
+      "showFewer": "Weniger anzeigen",
+      "sendNow": "Jetzt senden",
+      "status": {
+        "queued": "Für den nächsten Beitrag eingereiht",
+        "waiting": "Wartet auf einen sicheren Zeitpunkt im Lauf",
+        "sending": "Als nächster Beitrag gesendet",
+        "steered": "In den laufenden Beitrag eingelenkt"
+      },
+      "attachments_one": "{{count}} Anhang",
+      "attachments_other": "{{count}} Anhänge"
+    },
+    "codeBlock": {
+      "runInTerminal": "Im Terminal ausführen"
     }
   },
   "composer": {
-    "addContext": "Kontext hinzufügen",
     "mentionMenuAgentsAndFiles": "Agenten und Projektdateien",
     "mentionMenuFiles": "Projektdateien",
     "mentionHeadingAgents": "An einen Agenten übertragen",
     "mentionHeadingFiles": "Projektdateien",
     "slashMenuAriaLabel": "Schrägstrich-Befehle",
     "placeholderEngineUnavailable": "Dokument-Engine nicht verfügbar. Bearbeiten mit KI deaktiviert",
-    "placeholderDefault": "Bitten Sie die KI um Hilfe bei Ihrem Dokument…",
+    "placeholderDefault": "Fragen Sie, was Sie möchten. Geben Sie @ für Dateien und Ordner, $ für Skills oder / für Befehle ein",
     "planRevisionPlaceholder": "Beschreiben Sie, was am Plan zu ändern ist",
     "prompts": "Prompts",
-    "promptShortcutsAriaLabel": "Prompt-Kürzel",
     "persona": "Persona",
     "personaActiveTooltip": "{{name}} ist aktiv und ersetzt Ihre Standardanweisungen.",
-    "personaChoose": "Persona wählen",
-    "personaActiveAriaLabel": "Persona. {{name}} ist aktiv und ersetzt die Standardanweisungen.",
-    "personaCreate": "Persona in den Einstellungen anlegen",
     "personaNone": "Keine",
-    "planModeOn": "Planmodus an",
-    "planModeOff": "Planmodus aus",
     "planModeAriaLabel": "Planmodus",
-    "plan": "Plan",
-    "planModeInfo": "Über den Planmodus",
     "planModeHint": "Planmodus: Der Assistent schlägt einen Plan vor, bevor er etwas ändert. Schalten Sie Plan aus, um dem Assistenten direkten Zugriff auf alle Werkzeuge zu geben.",
     "stop": "Stoppen",
-    "stopTitle": "Erzeugen stoppen",
     "send": "Senden",
     "checkAgain": "Erneut prüfen",
     "resizeHandle": "Größe des Nachrichtenfelds ändern",
     "resizeHint": "Ziehen, um die Größe zu ändern. Doppelklicken zum Zurücksetzen.",
     "removeContext": "{{label}} entfernen",
     "contextFailed": "Der angehängte Kontext konnte nicht gelesen werden. Die Nachricht wurde nicht gesendet.",
-    "contextTooLarge": "Der angehängte Kontext ist zu lang. Kürzen Sie ihn und versuchen Sie es erneut."
+    "contextTooLarge": "Der angehängte Kontext ist zu lang. Kürzen Sie ihn und versuchen Sie es erneut.",
+    "messageAgent": "Nachricht an {{agent}}",
+    "queue": "Nachricht einreihen",
+    "steerHint": "Halten Sie {{key}} gedrückt und klicken Sie, um die Nachricht in den laufenden Beitrag zu senden",
+    "stopping": "Wird gestoppt",
+    "stopAgain": "Erneut stoppen",
+    "moreControls": "Weitere Steuerelemente",
+    "branch": "Branch {{branch}}",
+    "stripLabel": "Projektordner und Branch",
+    "placeholderNewThread": "Beschreiben Sie eine Änderung, stellen Sie eine Frage oder hängen Sie Bilder an",
+    "noSkills": "Keine passenden Skills. Geben Sie / für Befehle ein.",
+    "lockedWhileRunning": "Sie können das ändern, sobald der Assistent fertig ist.",
+    "approvalPending": "Beantworten Sie diese Freigabeanfrage, um fortzufahren",
+    "plan": "Plan",
+    "personaAriaLabel": "Persona: {{name}}",
+    "workspace": {
+      "heading": "Arbeitsbereich",
+      "checkout": "Aktueller Checkout",
+      "folder": "Projektordner",
+      "worktree": "Neuer Worktree",
+      "copy": "Eigene Kopie",
+      "choice": "Arbeitsbereich: {{name}}",
+      "locked": "Ein Chat behält den Arbeitsbereich, in dem er begonnen hat.",
+      "fromCurrentFiles": "Beginnt mit den aktuellen Dateien, einschließlich nicht committeter Änderungen."
+    },
+    "dictation": {
+      "dictate": "Diktieren",
+      "bar": "Diktat",
+      "starting": "Warten auf das Mikrofon…",
+      "transcribing": "Wird transkribiert…",
+      "transcribingPart": "Teil {{chunk}} von {{chunks}} wird transkribiert…",
+      "deniedMac": "Der Mikrofonzugriff ist aus. Schalten Sie ihn unter Systemeinstellungen > Datenschutz & Sicherheit > Mikrofon ein und versuchen Sie es dann erneut.",
+      "deniedWindows": "Der Mikrofonzugriff ist aus. Schalten Sie ihn unter Einstellungen > Datenschutz und Sicherheit > Mikrofon ein und versuchen Sie es dann erneut.",
+      "deniedLinux": "Der Mikrofonzugriff ist aus. Erlauben Sie ihn in den Ton- oder Datenschutzeinstellungen Ihres Systems und versuchen Sie es dann erneut.",
+      "openPrivacy": "Datenschutzeinstellungen öffnen",
+      "noMicrophone": "Es wurde kein Mikrofon gefunden.",
+      "noSpeech": "Es wurde keine Sprache erkannt. Prüfen Sie, ob in den Diktiereinstellungen das richtige Mikrofon ausgewählt ist.",
+      "modelMissing": "Das Diktiermodell ist nicht heruntergeladen.",
+      "download": "Modell herunterladen ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Modell wird heruntergeladen ({{progress}})",
+      "downloadFailed": "Der Download ist fehlgeschlagen: {{message}}",
+      "failed": "Diktat fehlgeschlagen: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -277,10 +291,6 @@
     "recordSkill": {
       "label": "Skill aufzeichnen",
       "description": "Das Vorgehen dieses Chats als bearbeitbaren Entwurf sichern"
-    },
-    "files": {
-      "label": "Dateien",
-      "description": "Ihrer nächsten Nachricht Dateien anhängen"
     }
   },
   "models": {
@@ -306,23 +316,43 @@
     "blockedWithReason": "Dieses Modell ist für den Assistenten blockiert: {{reason}}",
     "blocked": "Dieses Modell ist für den Assistenten blockiert.",
     "probeFailedWithDetail": "Dieses Modell konnte nicht geprüft werden. {{detail}}",
-    "probeFailed": "Dieses Modell konnte nicht geprüft werden."
+    "probeFailed": "Dieses Modell konnte nicht geprüft werden.",
+    "railLabel": "Anbieter und Agenten",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Modelle werden geladen",
+    "noProvider": "Es ist noch kein KI-Anbieter eingerichtet.",
+    "setUpProvider": "Anbieter einrichten",
+    "agentsFailed": "Die CLI-Agenten konnten nicht geladen werden.",
+    "favorites": "Favoriten",
+    "addFavorite": "Zu Favoriten hinzufügen",
+    "removeFavorite": "Aus Favoriten entfernen",
+    "noFavorites": "Noch keine Favoriten",
+    "noFavoritesHint": "Markieren Sie ein Modell mit einem Stern, damit es hier erscheint.",
+    "legacy": "Ältere Modelle",
+    "legacyCount_one": "{{count}} Modell",
+    "legacyCount_other": "{{count}} Modelle",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Neues Modell",
+    "picked": "Zu {{name}} gewechselt",
+    "favoriteFailed": "Der Favorit konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "current": "Aktuelles Modell",
+    "unavailable": "Nicht verfügbar",
+    "unavailableNote": "Dieser Anbieter bietet dieses Modell nicht mehr an.",
+    "railNotReady": "{{name}} muss eingerichtet werden",
+    "railUnavailable": "{{name}} ist nicht verfügbar",
+    "useAnyway": "Trotzdem verwenden"
   },
   "history": {
     "title": "Chatverlauf",
-    "closeBackdrop": "Chatverlauf schließen",
     "searchLabel": "Chats durchsuchen",
     "searchPlaceholder": "Titel und Nachrichten durchsuchen",
     "emptyProject": "Für dieses Projekt sind noch keine Chats gespeichert.",
     "emptySearch": "Keine Chats passen zu dieser Suche.",
-    "untitled": "Neuer Chat",
-    "staleTitle": "Dieser Chat begann mit einer älteren Fassung des Projekts",
-    "staleBadge": "ältere Fassung",
-    "messages_one": "{{count}} Nachr.",
-    "messages_other": "{{count}} Nachr.",
-    "tokens": "~{{amount}} Tok.",
+    "untitled": "Unbenannter Chat",
+    "messages_one": "{{count}} Nachricht",
+    "messages_other": "{{count}} Nachrichten",
     "deleteAriaLabel": "{{title}} löschen",
-    "deleteFallbackTitle": "Chat",
     "deleteTitle": "Chat löschen",
     "relative": {
       "justNow": "gerade eben",
@@ -332,7 +362,14 @@
     },
     "skipped_one": "{{count}} Chat konnte nicht geladen werden. Er ist noch auf der Festplatte.",
     "skipped_other": "{{count}} Chats konnten nicht geladen werden. Sie sind noch auf der Festplatte.",
-    "openFailed": "Dieser Chat konnte nicht geöffnet werden."
+    "openFailed": "Dieser Chat konnte nicht geöffnet werden.",
+    "groups": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "week": "Letzte 7 Tage",
+      "older": "Älter"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -399,9 +436,7 @@
       "skills": "Skills",
       "system": "System"
     },
-    "managerAriaLabel": "Werkzeuge des Agenten verwalten",
     "managerHeading": "Werkzeuge",
-    "managerTooltip": "Werkzeuge",
     "noDescription": "Keine Beschreibung vorhanden.",
     "notes": {
       "latexOnly": "Nur für LaTeX-Projekte",
@@ -423,8 +458,6 @@
     }
   },
   "toolCard": {
-    "approved": "Freigegeben",
-    "rejected": "Abgelehnt",
     "binaryPreview": "Diese verknüpfte Datei ist binär und lässt sich hier nicht anzeigen.",
     "previewTruncated": "Die Vorschau endet bei 256 KiB.",
     "previewFailed": "Diese verknüpfte Quelle ließ sich nicht anzeigen.",
@@ -435,7 +468,8 @@
     "openSource": "Quelle öffnen",
     "openSourceTitled": "Quelle öffnen: {{title}}",
     "openTask": "Aufgabe öffnen",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Änderung an {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Vorschau der gerenderten Abbildung",
@@ -446,6 +480,7 @@
     "tikzTab": "TikZ",
     "saving": "Wird gespeichert",
     "saveToProject": "Im Projekt speichern",
+    "enlarge": "Vergrößern",
     "copyCode": "Code kopieren",
     "saved": "{{path}} gespeichert",
     "saveNeedsProject": "Öffnen Sie ein Projekt, um diese Abbildung zu speichern.",
@@ -487,19 +522,12 @@
   },
   "acp": {
     "newConversation": "Neues Gespräch",
-    "savedConversations": "Gespeicherte Gespräche",
     "untitledConversation": "Gespräch ohne Titel",
     "agentSetup": "Einrichtung des Agenten",
     "usageReport": "Nutzungsbericht",
     "permission": {
-      "ariaLabel": "Freigabe für den Agenten",
-      "namedHeadline": "{{agent}} braucht eine Freigabe",
-      "headline": "Der Agent braucht eine Freigabe",
       "expired": "Diese Anfrage ist abgelaufen. Bitten Sie den Agenten, es erneut zu versuchen.",
-      "dismiss": "Schließen",
       "diff": {
-        "showChange": "Änderung anzeigen",
-        "hideChange": "Änderung ausblenden",
         "large": "Große Änderung an {{path}}. Prüfen Sie sie nach dem Beitrag.",
         "label": "Vorgeschlagene Änderung an {{path}}",
         "loading": "Änderung wird geladen…"
@@ -522,7 +550,6 @@
     "loadEarlier": "Frühere Aktivität laden",
     "starting": "{{agent}} wird gestartet",
     "startingFallback": "der Agent",
-    "startingHint": "Das Kommandozeilenwerkzeug des Agenten startet. Beim ersten Mal dauert das ein paar Sekunden.",
     "readySubtitle": "{{agent}} ist in diesem Projekt bereit",
     "projectSubtitle": "Arbeitet an „{{project}}“",
     "signInFallback": "Melden Sie sich über die CLI dieses Agenten an und verbinden Sie erneut.",
@@ -532,21 +559,15 @@
     "delegatedConversation": "Dieses Gespräch gehört zum Lauf eines beauftragten Agenten.",
     "noResume": "Dieser Agent kann gespeicherte Gespräche nicht fortsetzen. Beginnen Sie ein neues Gespräch, wenn Sie so weit sind.",
     "composerAriaLabel": "Nachricht an den CLI-Agenten",
-    "composerPlaceholderReady": "Bitten Sie den Agenten, an diesem Projekt zu arbeiten",
     "composerPlaceholderIdle": "Starten Sie ein Gespräch oder verbinden Sie erneut, um eine Nachricht zu senden",
-    "startConversation": "Ein Gespräch mit {{agent}} beginnen",
-    "startConversationFallback": "einem Agenten",
-    "agentModel": "Modell des Agenten",
     "modelManaged": "Modell wird vom Agenten verwaltet",
-    "stop": "Stoppen",
+    "stopStuck": "{{agent}} hat noch nicht angehalten",
+    "stopDisconnect": "Verbindung trennen",
     "stopReason": {
       "refusal": "Der Agent hat abgelehnt, diese Anfrage fortzusetzen.",
       "maxTokens": "Der Agent hat sein Ausgabelimit erreicht und angehalten.",
       "maxTurnRequests": "Der Agent hat sein Anfragelimit für diesen Durchgang erreicht und angehalten."
     },
-    "stopTitle": "Den Agenten stoppen",
-    "send": "Senden",
-    "connecting": "Verbindet",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "verbindet",
@@ -557,11 +578,6 @@
       "cancelled": "gestoppt",
       "disconnected": "getrennt",
       "failed": "fehlgeschlagen"
-    },
-    "roster": {
-      "bridgeMissing": "Bridge unter Einrichtung des Agenten installieren",
-      "cliMissing": "CLI auf diesem Computer nicht gefunden",
-      "unavailable": "auf diesem Computer nicht verfügbar"
     },
     "messageTooLarge": "Diese Nachricht ist mit ihren Bildern zu groß. Kürzen Sie die Nachricht oder entfernen Sie ein Bild.",
     "terminalCommand": "Der Agent führt einen Befehl im Terminal aus.",
@@ -588,7 +604,8 @@
       "cliMissingNextStep": "Installieren Sie {{cli}} oder wählen Sie aus, wo es installiert ist.",
       "installUnavailable": "Oleafly kann diese Bridge auf diesem Computer nicht installieren.",
       "builtIn": "Eingebaut",
-      "showAgent": "Anzeigen"
+      "showAgent": "Anzeigen",
+      "needsSetup": "{{agent}} muss eingerichtet werden"
     },
     "export": {
       "menuItem": "Gespräch exportieren…",
@@ -615,20 +632,17 @@
       "permissionProfile": "Genehmigungsmodus",
       "commits": "Commits"
     },
-    "composerPlaceholderStart": "Schreiben Sie {{agent}}, um ein Gespräch zu beginnen",
     "composerPlaceholderConnecting": "Tippen Sie schon los. Gesendet wird, sobald der Agent bereit ist.",
     "composerPlaceholderRunning": "Tippen Sie Ihre nächste Nachricht. Gesendet wird, sobald der Agent fertig ist.",
     "attachFile": "Dateien anhängen",
     "composer": {
       "tooManyAttachments": "Hängen Sie höchstens 10 Dateien an eine Nachricht an.",
       "imagesUnsupported": "Dieser Agent nimmt keine Bilder an. Entfernen Sie sie und versuchen Sie es erneut.",
-      "attachmentsNotReady": "Warten Sie, bis die Anhänge vorbereitet sind.",
-      "removeSelection": "Zitat {{label}} entfernen"
+      "attachmentsNotReady": "Warten Sie, bis die Anhänge vorbereitet sind."
     },
     "queue": {
       "queued": "In der Warteschlange: wird gesendet, wenn der Agent fertig ist",
       "remove": "Nachricht aus der Warteschlange entfernen",
-      "sendNow": "Jetzt senden",
       "sendFailed": "Diese Nachricht wurde nicht gesendet. Senden Sie sie erneut oder entfernen Sie sie.",
       "queuedConnecting": "In der Warteschlange: wird gesendet, wenn der Agent bereit ist",
       "queuedSignIn": "In der Warteschlange: wird nach Ihrer Anmeldung gesendet",
@@ -636,20 +650,28 @@
       "edit": "Bearbeiten"
     },
     "slash": {
-      "commands": "Agentenbefehle",
-      "skills": "Skills"
+      "commands": "Agentenbefehle"
     },
     "controls": {
-      "effort": "Aufwand",
-      "mode": "Modus",
-      "more": "Weitere Agentenoptionen",
-      "blockedMode": "In Oleafly aus",
-      "blockedModeHint": "Oleafly lässt die Berechtigungsprüfungen eingeschaltet, daher ist dieser Modus nicht verfügbar."
+      "blockedModeHint": "Oleafly lässt die Berechtigungsprüfungen eingeschaltet, daher wird {{mode}} nicht angeboten.",
+      "optionValue": "{{option}}. {{value}}",
+      "afterTurn": "Gilt nach diesem Durchgang.",
+      "contextWindow": {
+        "heading": "Kontextfenster",
+        "ariaLabel": "Kontextfenster: {{value}}",
+        "standard": "200k Tokens",
+        "long": "1M Tokens",
+        "description": "Mit 1M Tokens bleibt mehr von einem langen Manuskript in einem Gespräch. Das erfordert einen Tarif oder Schlüssel, der langen Kontext erlaubt, und verbraucht Ihr Kontingent schneller."
+      },
+      "autoCompact": {
+        "heading": "Automatisch zusammenfassen",
+        "ariaLabel": "Automatisch zusammenfassen: {{value}}",
+        "automatic": "Automatisch ({{agent}})",
+        "at": "Bei {{tokens}} Tokens",
+        "footer": "Gilt ab Ihrer nächsten Nachricht. Oleafly startet {{agent}} neu und setzt dieses Gespräch fort."
+      }
     },
     "usage": {
-      "ariaLabel": "Agentennutzung anzeigen",
-      "tooltip": "Nutzung für dieses Gespräch",
-      "contextShare": "{{percent}} % des Kontextfensters belegt",
       "window": {
         "fiveHour": "5-Stunden-Sitzung",
         "weekly": "Wöchentlich, alle Modelle",
@@ -658,8 +680,7 @@
         "overage": "Zusätzliche Nutzung",
         "other": "Nutzungslimit {{id}}"
       },
-      "costIn": "Der Agent hat Kosten von {{amount}} {{currency}} gemeldet.",
-      "modelTokens": "{{model}}: {{tokens}} Tokens"
+      "costIn": "Der Agent hat Kosten von {{amount}} {{currency}} gemeldet."
     },
     "compaction": {
       "running": "Früherer Kontext wird zusammengefasst",
@@ -675,7 +696,8 @@
       "noProject": "Öffnen Sie ein Projekt, um sich im Terminal anzumelden.",
       "signOut": "Abmelden",
       "confirmTerminal": "{{agent}} meldet sich über den Befehl unten an, der in einem Terminal-Tab läuft. Prüfen Sie ihn, bevor Sie zustimmen.",
-      "remote": "Dieses Gespräch läuft auf einem anderen Rechner. Melden Sie sich dort beim Agenten an."
+      "remote": "Dieses Gespräch läuft auf einem anderen Rechner. Melden Sie sich dort beim Agenten an.",
+      "title": "Bei {{agent}} anmelden"
     },
     "elicitation": {
       "ariaLabel": "Anfrage des Agenten",
@@ -695,12 +717,7 @@
       "banner": "Hermes läuft über SSH auf {{host}}. Seine Änderungen bleiben auf diesem Rechner."
     },
     "history": {
-      "all": "Alle Gespräche",
-      "title": "Gespräche",
-      "search": "Gespräche durchsuchen",
-      "empty": "Keine passenden Gespräche.",
       "loadMore": "Mehr laden",
-      "rename": "Umbenennen",
       "renameLabel": "Name des Gesprächs",
       "delete": "Löschen",
       "deleteTitle": "Dieses Gespräch löschen?",
@@ -721,10 +738,10 @@
       "forkUnsupported": "Dieser Agent kann keine Gespräche abzweigen.",
       "forkBusy": "Warten Sie, bis der Agent fertig ist, bevor Sie abzweigen.",
       "v2": "ACP v2 (Entwurf)",
-      "remote": "Entfernt",
       "signOutTitle": "Von {{agent}} abmelden?",
       "signOutDescription": "Damit wird die {{agent}}-Anmeldung selbst beendet. Auch ein Terminal, das dieselbe Anmeldung verwendet, wird abgemeldet, und dieses Gespräch stoppt, bis Sie sich erneut anmelden.",
-      "signOutAccount": "Angemeldet mit {{account}}"
+      "signOutAccount": "Angemeldet mit {{account}}",
+      "signOut": "Von {{agent}} abmelden"
     },
     "commit": {
       "button": "Commit",
@@ -734,12 +751,16 @@
       "defaultMessage": "Änderungen von {{agent}}",
       "submit": "Dateien committen",
       "cancel": "Abbrechen"
-    }
+    },
+    "picker": {
+      "afterStart": "Modelle erscheinen, sobald {{agent}} läuft.",
+      "checking": "Modelle werden abgefragt…",
+      "refreshFailed": "Die Modellliste konnte nicht aktualisiert werden.",
+      "lastUpdated": "Zuletzt aktualisiert {{time}}."
+    },
+    "useBuiltIn": "Oleafly Agent verwenden"
   },
   "agents": {
-    "pickerAriaLabel": "CLI-Agent",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "nicht installiert",
     "cliDetail": "CLI-Agent · nutzt sein eigenes Konto",
     "builtInDetail": "{{provider}} · Oleafly Agent"
   },
@@ -884,11 +905,6 @@
     }
   },
   "turn": {
-    "thinking": "Denkt nach…",
-    "continuing": "Macht weiter…",
-    "reasoning": "Schlussfolgert…",
-    "runningTool": "{{name}} läuft…",
-    "processingResult": "Ergebnis wird verarbeitet…",
     "summarizing": "Früheres Gespräch wird zusammengefasst…"
   },
   "toasts": {
@@ -908,14 +924,14 @@
     "tooManyTools": "{{enabled}} Werkzeuge sind aktiv, ein Lauf unterstützt aber höchstens {{max}}. Deaktivieren Sie mindestens {{excess}} unter Werkzeuge und versuchen Sie es erneut."
   },
   "header": {
-    "mcpTooltip": "MCP-Server des Assistenten einrichten",
     "mcpAriaLabel": "MCP-Einstellungen des Assistenten",
     "settings": "Einstellungen des Assistenten",
-    "usageAriaLabel": "KI-Nutzung ansehen",
     "usageReport": "Nutzungsbericht",
     "newChat": "Neuer Chat",
     "chatHistory": "Chatverlauf",
-    "staleChatHint": "Dieser Chat begann mit einer älteren Fassung des Projekts. Die Dateiinhalte können von dem abweichen, was die KI gesehen hat."
+    "staleChatHint": "Dieser Chat begann mit einer älteren Fassung des Projekts. Die Dateiinhalte können von dem abweichen, was die KI gesehen hat.",
+    "tools": "Werkzeuge · {{enabled}} von {{total}} aktiv",
+    "crumbLabel": "Projekt und Gespräch"
   },
   "usage": {
     "lastRun": "Letzter Lauf",
@@ -923,15 +939,10 @@
     "input": "Eingabe",
     "output": "Ausgabe",
     "thisChat": "Dieser Chat",
+    "models": "Modelle",
     "runs": "Läufe",
     "tokens": "Token",
     "cacheNote": "Nutzung des Zwischenspeichers und Kostenschätzungen stehen im Nutzungsbericht.",
-    "summaryRunWithTokens_one": "Letzter Lauf: {{count}} Schritt, {{tokens}} gemeldete Token",
-    "summaryRunWithTokens_other": "Letzter Lauf: {{count}} Schritte, {{tokens}} gemeldete Token",
-    "summaryRunNoTokens_one": "Letzter Lauf: {{count}} Schritt, Token-Summe nicht verfügbar",
-    "summaryRunNoTokens_other": "Letzter Lauf: {{count}} Schritte, Token-Summe nicht verfügbar",
-    "summaryChat": "Dieser Chat: {{steps}} Schritte, {{tokens}} Token",
-    "summaryFallback": "KI-Nutzung",
     "context": "Kontext",
     "contextUsed": "{{used}} von {{size}} Tokens",
     "contextShare": "{{percent}} des Kontextfensters belegt",
@@ -953,14 +964,17 @@
     "historyTrimmed_one": "Nur der letzte {{count}} Durchgang dieses Chats wurde an das Modell gesendet.",
     "historyTrimmed_other": "Nur die letzten {{count}} Durchgänge dieses Chats wurden an das Modell gesendet.",
     "empty": "In diesem Chat gibt es noch keine Nutzung.",
-    "loading": "Nutzung wird geladen…"
+    "ariaLabel": "Nutzung anzeigen",
+    "tooltip": "Nutzung für dieses Gespräch",
+    "loading": "Nutzung wird geladen"
   },
   "provider": {
     "connectTitle": "Verbinden Sie einen KI-Anbieter, um fortzufahren",
     "connectBody": "Nutzen Sie Ihren eigenen API-Schlüssel (OpenAI, Anthropic, Groq und weitere) oder lassen Sie ein Modell lokal mit Ollama laufen. Der Assistent kann Dateien lesen und ändern, Ihr Projekt kompilieren und das PDF prüfen.",
     "connectButton": "Einen Anbieter verbinden",
     "runLocal": "Ein lokales Modell mit Ollama betreiben",
-    "quotaWarning": "Der Speicher für den Chatverlauf ist voll. Ältere Chats wurden entfernt und neue Nachrichten werden womöglich nicht gesichert. Löschen Sie alte Chats aus dem Verlauf, um Platz zu schaffen."
+    "quotaWarning": "Der Speicher für den Chatverlauf ist voll. Ältere Chats wurden entfernt und neue Nachrichten werden womöglich nicht gesichert. Löschen Sie alte Chats aus dem Verlauf, um Platz zu schaffen.",
+    "useCliAgent": "CLI-Agent verwenden"
   },
   "conversation": {
     "renderFailed": "Dieses Gespräch ließ sich nicht darstellen. Beginnen Sie einen neuen Chat oder öffnen Sie es aus dem Verlauf erneut.",
@@ -969,12 +983,10 @@
     "restoreCheckpoint": "Code auf den Stand vor dieser Antwort zurücksetzen",
     "restoreConfirm": "Projektdateien auf den Stand vor dieser Antwort zurücksetzen? Damit verfallen auch Codeänderungen aus späteren KI-Antworten. Das Gespräch bleibt erhalten.",
     "noResponse": "Auf diese Nachricht kam keine Antwort. Der Datenstrom wurde unterbrochen. Senden Sie sie erneut oder beginnen Sie einen neuen Chat.",
-    "scrollToBottom": "Nach unten scrollen",
     "projectSubtitle": "Arbeitet an „{{project}}“",
     "noOutput": "Das Modell hat keine Ausgabe geliefert. Prüfen Sie Einstellungen → KI-Assistent.",
     "planMissing": "Noch kein Plan zum Freigeben. Bitten Sie den Assistenten um einen oder schalten Sie Plan aus.",
     "planUnchanged": "Der Plan ist unverändert.",
-    "stillWorking": "Arbeitet noch ({{seconds}} s). Denkende und lokale Modelle können langsam sein. Klicken Sie auf „Stopp“, um abzubrechen.",
     "retrying": "Verbindungsproblem. Neuer Versuch ({{attempt}} von {{max}})…",
     "stopped": "Gestoppt.",
     "stepLimit": "Schrittlimit erreicht. Senden Sie eine weitere Nachricht, um fortzufahren.",
@@ -988,14 +1000,11 @@
     "exportYou": "Sie",
     "exportAssistant": "Assistent",
     "exportAttachments": "Anhänge",
-    "exportTools": "Verwendete Werkzeuge"
+    "exportTools": "Verwendete Werkzeuge",
+    "scrollToEnd": "Nach unten scrollen",
+    "messageFailed": "Diese Nachricht konnte nicht angezeigt werden."
   },
   "followUps": {
-    "steered": "In den laufenden Beitrag eingelenkt: {{summary}}",
-    "sending": "Als nächster Beitrag gesendet: {{summary}}",
-    "waiting": "Wartet auf einen sicheren Punkt im Lauf: {{summary}}",
-    "queued": "Für den nächsten Beitrag eingereiht: {{summary}}",
-    "steerNow": "Jetzt einlenken",
     "startingRun": "Der Lauf startet",
     "discard": "Eingereihte Nachricht verwerfen"
   },
@@ -1017,65 +1026,6 @@
     "slides": "Aus diesem Aufsatz einen Vortrag machen",
     "recompile": "Neu kompilieren und auf Fehler prüfen"
   },
-  "turnChanges": {
-    "ariaLabel": "In diesem Beitrag geänderte Dateien",
-    "changed_one": "{{count}} Datei geändert",
-    "changed_other": "{{count}} Dateien geändert",
-    "buildOnly": "Ausgabedateien aktualisiert",
-    "review": "Prüfen",
-    "undoAll": "Alle rückgängig machen",
-    "redoAll": "Alle wiederholen",
-    "undo": "Rückgängig",
-    "redo": "Wiederholen",
-    "undoFile": "Änderung an {{path}} rückgängig machen",
-    "redoFile": "Änderung an {{path}} wiederholen",
-    "undoChange": "Änderung {{number}} in Zeile {{line}} von {{path}} rückgängig machen",
-    "redoChange": "Änderung {{number}} in Zeile {{line}} von {{path}} wiederholen",
-    "kind": {
-      "added": "Hinzugefügt",
-      "modified": "Geändert",
-      "deleted": "Gelöscht"
-    },
-    "undone": "Rückgängig gemacht",
-    "partial": "Teilweise rückgängig gemacht",
-    "editedAfter": "Nach diesem Beitrag geändert",
-    "changeEdited": "Bearbeitet",
-    "changeEditedLabel": "Änderung {{number}} in Zeile {{line}} von {{path}} wurde nach diesem Beitrag bearbeitet",
-    "alsoEdited": "Sie haben diese Datei während des Beitrags ebenfalls bearbeitet",
-    "committed": "Committet in {{commit}}",
-    "buildFiles": "Ausgabedateien aktualisiert",
-    "moreFiles_one": "{{count}} weitere Datei ist nicht aufgeführt",
-    "moreFiles_other": "{{count}} weitere Dateien sind nicht aufgeführt",
-    "skipped_one": "{{count}} Datei konnte vor dem Beitrag nicht kopiert werden und lässt sich daher nicht rückgängig machen.",
-    "skipped_other": "{{count}} Dateien konnten vor dem Beitrag nicht kopiert werden und lassen sich daher nicht rückgängig machen.",
-    "overlapped": "Ein anderer Agent hat gleichzeitig Dateien geändert. Machen Sie die Dateien einzeln rückgängig.",
-    "expired": "Dieser Beitrag lässt sich nicht mehr rückgängig machen.",
-    "waitForRun": "Rückgängig machen ist möglich, sobald der Agent fertig ist.",
-    "unavailable": {
-      "tooLarge": "Dieser Beitrag lässt sich nicht rückgängig machen: Das Projekt ist zu groß zum Kopieren.",
-      "tooManyFiles": "Dieser Beitrag lässt sich nicht rückgängig machen: Das Projekt hat zu viele Dateien.",
-      "timeout": "Dieser Beitrag lässt sich nicht rückgängig machen: Das Kopieren des Projekts hat zu lange gedauert.",
-      "error": "Dieser Beitrag lässt sich nicht rückgängig machen: Das Projekt konnte nicht kopiert werden."
-    },
-    "previewLoading": "Änderung wird geladen…",
-    "previewFailed": "Diese Änderung konnte nicht geladen werden.",
-    "binary": "Diese Datei ist kein Text, daher lässt sich die Änderung nicht anzeigen.",
-    "tooLarge": "Diese Änderung ist zu groß, um sie hier anzuzeigen.",
-    "diffLabel": "Änderung an {{path}}",
-    "undid_one": "Änderung an {{count}} Datei rückgängig gemacht.",
-    "undid_other": "Änderungen an {{count}} Dateien rückgängig gemacht.",
-    "redid_one": "Änderung an {{count}} Datei wiederholt.",
-    "redid_other": "Änderungen an {{count}} Dateien wiederholt.",
-    "undidChanges_one": "{{count}} Änderung rückgängig gemacht.",
-    "undidChanges_other": "{{count}} Änderungen rückgängig gemacht.",
-    "redidChanges_one": "{{count}} Änderung wiederholt.",
-    "redidChanges_other": "{{count}} Änderungen wiederholt.",
-    "skippedEdited": "Einige Dateien wurden nach diesem Beitrag geändert, daher hat Oleafly sie unverändert gelassen.",
-    "changeSkippedEdited": "Die Änderung wurde nach diesem Beitrag bearbeitet, daher hat Oleafly sie unverändert gelassen.",
-    "skippedFailed": "Einige Dateien konnten nicht geschrieben werden.",
-    "undoFailed": "Die Änderungen konnten nicht rückgängig gemacht werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
-    "redoFailed": "Die Änderungen konnten nicht wiederholt werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut."
-  },
   "presets": {
     "literatureSweep": "Literatursichtung",
     "relatedWork": "Verwandte Arbeiten",
@@ -1085,17 +1035,14 @@
     "figureAudit": "Abbildungsprüfung",
     "gitReview": "Git-Prüfung",
     "referenceCleanup": "Bereinigung der Referenzen",
-    "removeSkill": "Skill {{name}} entfernen",
     "compilationRepair": "Kompilierung reparieren",
     "submissionPrep": "Einreichung vorbereiten",
     "reviewerResponse": "Antwort an Gutachter"
   },
   "effort": {
-    "label": "Aufwand",
     "tooltip": "Wie viel das Modell nachdenkt, bevor es antwortet",
     "ariaLabel": "Denkaufwand: {{level}}",
     "auto": "Automatisch",
-    "autoDescription": "Standard des Modells verwenden",
     "levels": {
       "none": "Keiner",
       "minimal": "Minimal",
@@ -1104,16 +1051,17 @@
       "high": "Hoch",
       "xhigh": "Sehr hoch",
       "max": "Maximal"
-    }
+    },
+    "heading": "Aufwand"
   },
   "web": {
-    "label": "Web",
     "on": "Websuche und Seitenlesen sind für diesen Chat an",
     "off": "Websuche und Seitenlesen für diesen Chat einschalten",
     "ariaLabel": "Webzugriff",
     "searchUnavailable": "Dieses Modell kann ohne Suchschlüssel nicht im Web suchen.",
     "addSearchKey": "Suchschlüssel hinzufügen",
-    "needsKey": "Dieses Modell braucht einen Suchschlüssel, um im Web zu suchen. Seiten, die Sie verlinken, kann es trotzdem lesen."
+    "needsKey": "Dieses Modell braucht einen Suchschlüssel, um im Web zu suchen. Seiten, die Sie verlinken, kann es trotzdem lesen.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Nachricht bearbeiten",
@@ -1141,6 +1089,135 @@
       "relatedProjectFiles": "Listet die Dateien des Projekts auf, mit dem die Notiz verknüpft ist.",
       "readRelatedProjectFile": "Liest eine Datei aus dem Projekt, mit dem die Notiz verknüpft ist.",
       "searchRelatedProject": "Durchsucht das Projekt, mit dem die Notiz verknüpft ist."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Wartet auf Freigabe",
+    "more": "Weitere Freigabeoptionen",
+    "kind": {
+      "command": "Freigabe für einen Befehl",
+      "edit": "Freigabe für eine Dateiänderung",
+      "read": "Freigabe zum Lesen einer Datei",
+      "internet": "Freigabe für Internetzugriff",
+      "tool": "Freigabe für ein Werkzeug",
+      "task": "Freigabe für eine Forschungsaufgabe",
+      "note": "Freigabe für eine Notiz",
+      "permission": "Berechtigungsanfrage"
+    },
+    "noun": {
+      "command": "Befehl",
+      "edit": "Dateiänderung",
+      "read": "Zu lesende Datei",
+      "internet": "Internetanfrage",
+      "tool": "Werkzeugargumente",
+      "task": "Forschungsaufgabe",
+      "note": "Notiz",
+      "permission": "Berechtigungsanfrage"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Ablehnen",
+    "approve": "Freigeben",
+    "session": "In dieser Sitzung immer erlauben",
+    "project": "In diesem Projekt immer erlauben",
+    "projectWarning": "Speichert eine Regel für künftige Anfragen in diesem Projekt",
+    "agentRule": "Der Agent merkt sich diese Regel möglicherweise",
+    "count": "{{index}} von {{total}}",
+    "showDetails": "Details anzeigen",
+    "hideDetails": "Details ausblenden",
+    "announce": "Freigabe erforderlich",
+    "review": "Änderung prüfen",
+    "scroll": "Scrollen Sie, um alles zu lesen.",
+    "scrollParts": "Scrollen Sie in jedem Teil, um alles zu lesen.",
+    "cut_one": "{{count}} Zeichen in der Mitte wird nicht angezeigt. Der Text endet mit:",
+    "cut_other": "{{count}} Zeichen in der Mitte werden nicht angezeigt. Der Text endet mit:",
+    "mcpClient": "MCP-Client",
+    "subagentWaiting": "Unteragent braucht Freigabe",
+    "show": "Anzeigen"
+  },
+  "tabs": {
+    "newTab": "Neuer Chat",
+    "list": "Chats",
+    "untitled": "Neuer Chat",
+    "close": "{{title}} schließen",
+    "closeTab": "Tab schließen",
+    "running": "Arbeitet",
+    "closeRunning": {
+      "title": "Chat stoppen und schließen?",
+      "description": "Der Agent arbeitet in diesem Tab noch. Wenn Sie den Tab schließen, wird er gestoppt. Der Chat bleibt im Chatverlauf.",
+      "confirm": "Stoppen und schließen"
+    },
+    "closeDraft": {
+      "title": "Diesen Tab schließen?",
+      "description": "Ihre nicht gesendete Nachricht geht dabei verloren."
+    },
+    "view": {
+      "label": "Anzeigen",
+      "chat": "Agent",
+      "diff": "Vergleich"
+    },
+    "approvalNotice": "{{title}} wartet auf Ihre Freigabe",
+    "splitRight": "Nach rechts teilen",
+    "splitDown": "Nach unten teilen",
+    "resizeGroups": "Größe der Chats ändern"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Worktree für diesen Chat wird erstellt…",
+      "copy": "Projekt wird für diesen Chat kopiert…"
+    },
+    "failed": {
+      "worktree": "Worktree für diesen Chat konnte nicht erstellt werden",
+      "copy": "Projekt konnte für diesen Chat nicht kopiert werden"
+    },
+    "switchTo": {
+      "worktree": "Neuen Worktree verwenden",
+      "copy": "Eigene Kopie verwenden",
+      "checkout": "Projektordner verwenden"
+    },
+    "status": {
+      "worktree_one": "{{count}} Datei in diesem Worktree geändert",
+      "worktree_other": "{{count}} Dateien in diesem Worktree geändert",
+      "copy_one": "{{count}} Datei in dieser Kopie geändert",
+      "copy_other": "{{count}} Dateien in dieser Kopie geändert"
+    },
+    "apply": "Übernehmen",
+    "diff": "Vergleich",
+    "applyToProject": "Ins Projekt übernehmen",
+    "discard": "Verwerfen",
+    "applied_one": "{{count}} Datei ins Projekt übernommen.",
+    "applied_other": "{{count}} Dateien ins Projekt übernommen.",
+    "conflicts_one": "{{count}} Datei konnte nicht übernommen werden. Sie ist unten mit dem Grund markiert.",
+    "conflicts_other": "{{count}} Dateien konnten nicht übernommen werden. Sie sind unten mit dem Grund markiert.",
+    "applyFailed": "Die Änderungen dieses Chats konnten nicht übernommen werden. {{error}}",
+    "discardFailed": "Der Arbeitsbereich dieses Chats konnte nicht verworfen werden. {{error}}",
+    "conflict": {
+      "tag": "Konflikt",
+      "bothChanged": "Diese Datei wurde im Projekt und in diesem Chat geändert. Der Vergleich zeigt die Version des Projekts neben der des Chats.",
+      "addedInBoth": "Diese Datei wurde im Projekt und in diesem Chat hinzugefügt. Der Vergleich zeigt die Version des Projekts neben der des Chats.",
+      "deletedInProject": "Diese Datei wurde im Projekt gelöscht, aber in diesem Chat geändert. Der Vergleich zeigt die Version des Chats.",
+      "changedInProject": "Diese Datei wurde im Projekt geändert, aber in diesem Chat gelöscht. Der Vergleich zeigt die Version des Projekts.",
+      "binary": "Diese Datei ist keine Textdatei und wurde an beiden Stellen geändert, daher lässt sie sich nicht zusammenführen. Kopieren Sie die gewünschte Version von Hand.",
+      "failed": "Diese Datei konnte nicht ins Projekt geschrieben werden. {{detail}}",
+      "useChat": "Version dieses Chats verwenden",
+      "markResolved": "Als gelöst markieren",
+      "resolveFailed": "Der Konflikt dieser Datei konnte nicht gelöst werden. {{error}}",
+      "cannotCopy": "Oleafly kann diese Datei nicht kopieren, weil sie zu groß oder keine Textdatei ist. Kopieren Sie sie von Hand und markieren Sie sie dann als gelöst."
+    },
+    "openProjectFile": "Projektdatei öffnen",
+    "heading": {
+      "worktree": "Änderungen in diesem Worktree",
+      "copy": "Änderungen in dieser Kopie"
+    },
+    "empty": "Im Arbeitsbereich dieses Chats hat sich noch nichts geändert.",
+    "noWorkspace": "Dieser Chat hat noch keinen eigenen Arbeitsbereich. Ihre nächste Nachricht legt einen an.",
+    "discardConfirm": {
+      "title": "Arbeitsbereich dieses Chats verwerfen?",
+      "worktree": "Oleafly entfernt den Worktree und seinen Branch {{branch}} samt allen Änderungen, die Sie nicht ins Projekt übernommen haben. Der Chat bleibt lesbar, und Ihre nächste Nachricht beginnt einen neuen Worktree.",
+      "copy": "Oleafly entfernt die Projektkopie dieses Chats samt allen Änderungen, die Sie nicht übernommen haben. Der Chat bleibt lesbar, und Ihre nächste Nachricht beginnt eine neue Kopie."
+    },
+    "deleteNote": {
+      "worktree": "Sein Worktree und sein Branch werden ebenfalls entfernt, samt allen Änderungen, die Sie nicht ins Projekt übernommen haben.",
+      "copy": "Seine eigene Projektkopie wird ebenfalls entfernt, samt allen Änderungen, die Sie nicht übernommen haben."
     }
   }
 }

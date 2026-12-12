@@ -3,7 +3,7 @@ import type {
   LanguageServiceKind,
   LanguageServiceRuntimeProfile,
 } from "@/lib/language-service";
-import { withoutVerbatimPrefix } from "@/lib/path-utils";
+import { trimTrailingSeparators, withoutVerbatimPrefix } from "@/lib/path-utils";
 import { useSettingsStore } from "@/store/settings";
 import { useFilesStore } from "@/store/files";
 
@@ -89,12 +89,6 @@ export function typstMainDocument(
 ): string | null {
   if (!mainDoc || !/\.typ$/i.test(mainDoc)) return null;
   return mainDoc.replaceAll("\\", "/").replace(/^\/+/, "");
-}
-
-function trimTrailingSeparators(path: string): string {
-  let end = path.length;
-  while (end > 0 && (path[end - 1] === "/" || path[end - 1] === "\\")) end -= 1;
-  return path.slice(0, end);
 }
 
 // Tinymist knows an open document by the path in its URI, which never carries

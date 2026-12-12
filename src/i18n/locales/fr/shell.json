@@ -338,6 +338,14 @@
       "keywords": "pdf aperçu afficher masquer partager éditeur seul",
       "label": "Afficher ou masquer l'aperçu PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf aperçu séparer nouvelle fenêtre détacher second écran",
+      "label": "Ouvrir le PDF dans une nouvelle fenêtre"
+    },
+    "dockPreview": {
+      "keywords": "pdf aperçu ancrer rattacher fenêtre",
+      "label": "Rattacher le PDF à la fenêtre du projet"
+    },
     "swapEditorPreview": {
       "keywords": "permuter inverser éditeur aperçu pdf côtés panneau ordre disposition",
       "label": "Permuter l'éditeur et l'aperçu"
@@ -426,6 +434,18 @@
     "saveSnippet": {
       "keywords": "extrait snippet modèle enregistrer sélection réutiliser",
       "label": "Enregistrer la sélection comme extrait"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "déplacer terminal sous dessous assistant discussion colonne empiler ancrer",
+      "label": "Déplacer le terminal sous l'assistant"
+    },
+    "showDiff": {
+      "label": "Afficher la comparaison",
+      "keywords": "diff comparaison modifications tour agent relecture comparer"
+    },
+    "startDictation": {
+      "label": "Démarrer la dictée",
+      "keywords": "dicter dictée voix parole microphone micro transcrire"
     }
   },
   "community": {
@@ -551,7 +571,8 @@
   },
   "devMenu": {
     "inspect": "Inspecter",
-    "refreshApp": "Actualiser l'application"
+    "refreshApp": "Actualiser l'application",
+    "queryDevtools": "Devtools des requêtes"
   },
   "dock": {
     "assistant": {
@@ -1100,7 +1121,7 @@
         "saveFailed": "Impossible d'enregistrer le réglage de PhiTeX. Réessayez."
       },
       "pdfReview": {
-        "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Dans la liste Relire de l'assistant, vous pouvez aussi annuler ou rétablir une seule modification dans un fichier. Désactivé par défaut tant que la fonction est en bêta.",
+        "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Vous pouvez aussi accepter ou rejeter chaque modification de l'assistant. Désactivé par défaut tant que la fonction est en bêta.",
         "label": "Relecture du PDF"
       },
       "researchTasks": {
@@ -1276,7 +1297,7 @@
     "continueMerge": "Terminer la fusion",
     "copyCommitId": "Copier l'identifiant du commit",
     "create": "Créer",
-    "createBranch": "Créer une branche…",
+    "createBranch": "Créer une branche",
     "credentialRemoved": "Identifiant enregistré retiré de ce dépôt Git distant.",
     "credentialWarning": "D'anciennes versions d'Oleafly ont enregistré un identifiant dans ce dépôt Git distant.",
     "discard": "Abandonner les modifications",
@@ -1365,7 +1386,14 @@
     "workingChangeCount_many": "{{count}} modifications en cours",
     "workingChangeCount_other": "{{count}} modifications en cours",
     "useCurrent": "Garder la version actuelle",
-    "useIncoming": "Prendre la version entrante"
+    "useIncoming": "Prendre la version entrante",
+    "openChanges": "Ouvrir les modifications",
+    "searchRefs": "Rechercher des refs",
+    "searchRefsLabel": "Rechercher des refs",
+    "currentBranchTag": "actuelle",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Aucune branche correspondante",
+    "finishMergeToSwitch": "Terminez la fusion avant de changer de branche."
   },
   "splash": {
     "initializing": "Initialisation d'Oleafly",

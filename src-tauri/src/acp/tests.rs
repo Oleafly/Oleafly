@@ -2,13 +2,22 @@ use super::preferences::AgentRuntimeInfo;
 use super::{
     catalog, protocol,
     redact::Redactor,
+    review::ReviewHooks,
     runtime::{permission_paths_allowed, prompt_usage, AcpRuntime},
     store::Store,
     types::*,
 };
+use crate::agent_turns::{TurnBegin, TurnChanges};
 use crate::test_wait::{self, CHILD_PATIENCE};
 use serde_json::{json, Value};
-use std::{path::Path, sync::Arc, time::Duration};
+use std::{
+    path::Path,
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc, Mutex,
+    },
+    time::Duration,
+};
 
 pub(crate) fn fixture_temp() -> tempfile::TempDir {
     tempfile::Builder::new()
@@ -67,25 +76,401 @@ pub(crate) fn fixture_definition(extra: Vec<String>, root: &Path) -> AgentDefini
     }
 }
 
-async fn runtime(extra: Vec<String>) -> (tempfile::TempDir, Arc<AcpRuntime>, SessionSnapshot) {
+#[cfg(unix)]
+pub(crate) fn codex_bridge(root: &Path, extra: &[&str]) -> AgentDefinition {
+    use std::os::unix::fs::PermissionsExt;
+    let command = fixture_definition(
+        extra
+            .iter()
+            .map(|argument| (*argument).to_owned())
+            .collect(),
+        root,
+    )
+    .distribution
+    .command
+    .unwrap();
+    let quoted: Vec<String> = std::iter::once(command.executable)
+        .chain(command.args)
+        .map(|part| format!("'{}'", part.replace('\'', "'\\''")))
+        .collect();
+    let wrapper = root.join("codex-acp");
+    std::fs::write(
+        &wrapper,
+        format!("#!/bin/sh\nexec {} \"$@\"\n", quoted.join(" ")),
+    )
+    .unwrap();
+    std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
+    AgentDefinition {
+        id: "fixture-codex".into(),
+        name: "Fixture Codex".into(),
+        version: "1.0.0".into(),
+        description: String::new(),
+        builtin: false,
+        distribution: Distribution {
+            command: Some(CommandDistribution {
+                executable: wrapper.to_string_lossy().into_owned(),
+                args: Vec::new(),
+            }),
+            ..Distribution::default()
+        },
+    }
+}
+
+pub(crate) async fn runtime(
+    extra: Vec<String>,
+) -> (tempfile::TempDir, Arc<AcpRuntime>, SessionSnapshot) {
     let temp = fixture_temp();
+    let definition = fixture_definition(extra, temp.path());
+    runtime_for(temp, definition, ReviewHooks::default()).await
+}
+
+async fn runtime_for(
+    temp: tempfile::TempDir,
+    definition: AgentDefinition,
+    review: ReviewHooks,
+) -> (tempfile::TempDir, Arc<AcpRuntime>, SessionSnapshot) {
     let project = temp.path().join("project");
     std::fs::create_dir(&project).unwrap();
-    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    let runtime = AcpRuntime::with_review_hooks(temp.path().join("acp"), review).unwrap();
     runtime
-        .register(&serde_json::to_string(&fixture_definition(extra, temp.path())).unwrap())
+        .register(&serde_json::to_string(&definition).unwrap())
         .unwrap();
     let session = runtime
         .start(StartSession {
             project_id: "test-project".into(),
             project_path: project,
-            agent_id: "fixture-agent".into(),
+            agent_id: definition.id,
             owner: Some("fixture-window".into()),
             ..StartSession::default()
         })
         .await
         .unwrap();
     (temp, runtime, session)
+}
+
+const STEER_TEXT: &str = "Also fix the abstract";
+
+struct LateSteer {
+    temp: tempfile::TempDir,
+    runtime: Arc<AcpRuntime>,
+    id: String,
+    steered: Result<SteerOutcome, String>,
+    reviews: Arc<Mutex<Vec<String>>>,
+}
+
+fn logged_reviews(reviews: &Arc<Mutex<Vec<String>>>, settle: Duration) -> ReviewHooks {
+    let (copied, compared) = (reviews.clone(), reviews.clone());
+    let copies = AtomicUsize::new(0);
+    ReviewHooks {
+        turn_begin: Arc::new(move |_, _, _| {
+            let copy = format!("copy-{}", copies.fetch_add(1, Ordering::SeqCst));
+            copied.lock().unwrap().push(format!("take {copy}"));
+            TurnBegin {
+                snapshot_id: Some(copy),
+                unavailable: None,
+            }
+        }),
+        turn_finish: Arc::new(move |_, snapshot| {
+            compared.lock().unwrap().push(format!("compare {snapshot}"));
+            std::thread::sleep(settle);
+            TurnChanges {
+                snapshot_id: Some(snapshot.into()),
+                more_files: 1,
+                ..TurnChanges::default()
+            }
+        }),
+        head_state: Arc::new(|_| None),
+    }
+}
+
+async fn late_steer(outcome: &str) -> LateSteer {
+    late_steer_with(outcome, &[]).await
+}
+
+async fn late_steer_with(outcome: &str, extra: &[&str]) -> LateSteer {
+    late_steer_settling(outcome, extra, Duration::ZERO).await
+}
+
+async fn late_steer_settling(outcome: &str, extra: &[&str], settle: Duration) -> LateSteer {
+    let temp = fixture_temp();
+    let arguments = ["--caps-v126", "--record-requests", "--late-steer", outcome]
+        .iter()
+        .chain(extra)
+        .map(|argument| argument.to_string())
+        .collect();
+    let definition = fixture_definition(arguments, temp.path());
+    let reviews = Arc::default();
+    let hooks = logged_reviews(&reviews, settle);
+    let (temp, runtime, snapshot) = runtime_for(temp, definition, hooks).await;
+    let id = snapshot.session.id;
+    let turn = {
+        let runtime = runtime.clone();
+        let id = id.clone();
+        tokio::spawn(async move { runtime.prompt(&id, "hold".into(), Vec::new()).await })
+    };
+    test_wait::read_until(
+        &temp.path().join("requests.jsonl"),
+        CHILD_PATIENCE,
+        |text| text.contains("\"hold\"").then_some(()),
+    )
+    .await
+    .expect("the agent never received the running turn");
+    let steered = runtime.steer(&id, STEER_TEXT.into()).await;
+    turn.await.unwrap().unwrap();
+    LateSteer {
+        temp,
+        runtime,
+        id,
+        steered,
+        reviews,
+    }
+}
+
+async fn until_event(
+    runtime: &AcpRuntime,
+    id: &str,
+    wanted: impl Fn(&AcpEvent) -> bool,
+) -> AcpEvent {
+    tokio::time::timeout(CHILD_PATIENCE, async {
+        loop {
+            let events = runtime.events_all(id).unwrap();
+            if let Some(event) = events.into_iter().find(|event| wanted(event)) {
+                return event;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the event never arrived")
+}
+
+fn steer_messages(runtime: &AcpRuntime, id: &str) -> Vec<AcpEvent> {
+    runtime
+        .events_all(id)
+        .unwrap()
+        .into_iter()
+        .filter(|event| event.kind == "user_message" && event.data["text"] == STEER_TEXT)
+        .collect()
+}
+
+fn deliveries(temp: &tempfile::TempDir) -> Vec<String> {
+    std::fs::read_to_string(temp.path().join("requests.jsonl"))
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .filter(|entry| entry["params"]["prompt"][0]["text"] == STEER_TEXT)
+        .map(|entry| entry["method"].as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_late_steer_keeps_its_turn_open_when_the_running_turn_reports_active_late() {
+    let LateSteer {
+        temp: _temp,
+        runtime,
+        id,
+        steered,
+        ..
+    } = late_steer_with("startedNewTurn", &["--late-active"]).await;
+    assert_eq!(steered, Ok(SteerOutcome::Injected));
+    let own = steer_messages(&runtime, &id)[0].turn_id.clone();
+    assert_eq!(
+        runtime.steer(&id, "Finish up".into()).await,
+        Ok(SteerOutcome::Injected)
+    );
+    until_event(&runtime, &id, |event| {
+        event.kind == "turn_complete" && event.turn_id == own
+    })
+    .await;
+    let events = runtime.events_all(&id).unwrap();
+    assert!(events.iter().any(|event| event.turn_id == own
+        && event.kind == "agent_message_chunk"
+        && event.data["content"]["text"] == "Done: Finish up"));
+    assert!(!events.iter().any(|event| event.kind == "notice"));
+}
+
+#[tokio::test]
+async fn a_late_steer_the_agent_starts_a_turn_with_runs_once_as_its_own_turn() {
+    let LateSteer {
+        temp,
+        runtime,
+        id,
+        steered,
+        reviews,
+    } = late_steer("startedNewTurn").await;
+    assert_eq!(steered, Ok(SteerOutcome::Injected));
+    let events = runtime.events_all(&id).unwrap();
+    let held = events
+        .iter()
+        .find(|event| event.kind == "user_message" && event.data["text"] == "hold")
+        .unwrap();
+    let ended = events
+        .iter()
+        .find(|event| event.kind == "turn_complete")
+        .unwrap();
+    let mine = steer_messages(&runtime, &id);
+    assert_eq!(mine.len(), 1);
+    assert!(mine[0].data.get("steered").is_none());
+    assert_ne!(mine[0].turn_id, held.turn_id);
+    assert!(ended.sequence < mine[0].sequence);
+    assert_eq!(runtime.record(&id).unwrap().status, SessionStatus::Running);
+    let own = mine[0].turn_id.clone();
+    assert_eq!(
+        runtime.steer(&id, "Finish up".into()).await,
+        Ok(SteerOutcome::Injected)
+    );
+    let finished = until_event(&runtime, &id, |event| {
+        event.kind == "turn_complete" && event.turn_id == own
+    })
+    .await;
+    assert_eq!(finished.data["stopReason"], "end_turn");
+    let events = runtime.events_all(&id).unwrap();
+    assert!(events.iter().any(|event| event.turn_id == own
+        && event.kind == "agent_message_chunk"
+        && event.data["content"]["text"] == "Done: Finish up"));
+    assert!(events.iter().any(|event| event.turn_id == own
+        && event.kind == "turn_changes"
+        && event.data["snapshotId"] == "copy-1"));
+    assert_eq!(
+        reviews.lock().unwrap()[..3],
+        ["take copy-0", "take copy-1", "compare copy-0"]
+    );
+    assert_eq!(runtime.record(&id).unwrap().status, SessionStatus::Ready);
+    assert_eq!(deliveries(&temp), ["_session/steering"]);
+    runtime
+        .prompt(&id, "after".into(), Vec::new())
+        .await
+        .unwrap();
+    assert_eq!(steer_messages(&runtime, &id).len(), 1);
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_turn_the_agent_starts_keeps_what_arrives_before_the_last_turn_settles() {
+    let LateSteer {
+        temp: _temp,
+        runtime,
+        id,
+        steered,
+        ..
+    } = late_steer_settling(
+        "startedNewTurn",
+        &["--early-output"],
+        Duration::from_millis(800),
+    )
+    .await;
+    assert_eq!(steered, Ok(SteerOutcome::Injected));
+    let own = steer_messages(&runtime, &id)[0].turn_id.clone();
+    until_event(&runtime, &id, |event| {
+        event.kind == "tool_call" && event.turn_id == own
+    })
+    .await;
+    until_event(&runtime, &id, |event| {
+        event.turn_id == own
+            && event.kind == "agent_message_chunk"
+            && event.data["content"]["text"] == "Already working"
+    })
+    .await;
+    let permissions = runtime.snapshot(&id).await.unwrap().permissions;
+    assert_eq!(permissions.len(), 1);
+    assert_eq!(Some(&permissions[0].turn_id), own.as_ref());
+    runtime
+        .resolve_permission(&id, &permissions[0].id, Some("yes".into()))
+        .await
+        .unwrap();
+    let finished = until_event(&runtime, &id, |event| {
+        event.kind == "turn_complete" && event.turn_id == own
+    })
+    .await;
+    assert_eq!(finished.data["stopReason"], "end_turn");
+    let events = runtime.events_all(&id).unwrap();
+    assert!(events.iter().any(|event| event.turn_id == own
+        && event.kind == "agent_message_chunk"
+        && event.data["content"]["text"]
+            .as_str()
+            .is_some_and(|text| text.contains("\"yes\""))));
+    assert!(!events.iter().any(|event| event.kind == "notice"));
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn stopping_a_turn_the_agent_started_itself_cancels_it_and_keeps_the_session() {
+    let late = late_steer("startedNewTurn").await;
+    assert_eq!(late.steered, Ok(SteerOutcome::Injected));
+    let own = steer_messages(&late.runtime, &late.id)[0].turn_id.clone();
+    late.runtime.cancel(&late.id).await.unwrap();
+    let stopped = until_event(&late.runtime, &late.id, |event| {
+        event.kind == "turn_complete" && event.turn_id == own
+    })
+    .await;
+    assert_eq!(stopped.data["stopReason"], "cancelled");
+    assert_eq!(
+        late.runtime.record(&late.id).unwrap().status,
+        SessionStatus::Ready
+    );
+    late.runtime
+        .prompt(&late.id, "after".into(), Vec::new())
+        .await
+        .unwrap();
+    late.runtime.close(&late.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_late_steer_the_agent_hands_back_is_sent_once_as_the_next_prompt() {
+    let LateSteer {
+        temp,
+        runtime,
+        id,
+        steered,
+        reviews,
+    } = late_steer("promptRequired").await;
+    assert_eq!(steered, Ok(SteerOutcome::PromptRequired));
+    let dropped = || reviews.lock().unwrap().contains(&"compare copy-1".into());
+    tokio::time::timeout(CHILD_PATIENCE, async {
+        while !dropped() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the copy for a turn that never started was never let go");
+    assert!(steer_messages(&runtime, &id).is_empty());
+    runtime
+        .prompt(&id, STEER_TEXT.into(), Vec::new())
+        .await
+        .unwrap();
+    let mine = steer_messages(&runtime, &id);
+    assert_eq!(mine.len(), 1);
+    assert!(mine[0].data.get("steered").is_none());
+    assert_eq!(deliveries(&temp), ["_session/steering", "session/prompt"]);
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn any_other_steer_answer_is_an_error_that_keeps_the_message_and_hides_secrets() {
+    let refused = super::runtime::STEER_REFUSED;
+    for (word, code, shown) in [
+        ("failed", refused, "failed"),
+        ("absorbedIntoPlan", refused, "absorbedIntoPlan"),
+        (
+            "sk-fixture-steer-outcome-0123",
+            refused,
+            "[credential omitted]",
+        ),
+        ("", super::runtime::STEER_UNANSWERED, ""),
+    ] {
+        let LateSteer {
+            runtime,
+            id,
+            steered,
+            ..
+        } = late_steer(word).await;
+        let error = steered.unwrap_err();
+        assert!(super::failures::is_code(&error, code), "{error}");
+        assert!(error.contains(shown), "{error}");
+        assert!(!error.contains("sk-fixture"), "{error}");
+        assert!(steer_messages(&runtime, &id).is_empty());
+        runtime.close(&id).await.unwrap();
+    }
 }
 
 #[test]
@@ -249,6 +634,15 @@ async fn permission_replies_are_scoped_validated_and_expire_on_cancellation() {
         .resolve_permission(&id, &permission.id, Some("yes".into()))
         .await
         .is_err());
+    let answered = runtime
+        .events(&id, 0, 500)
+        .unwrap()
+        .events
+        .into_iter()
+        .find(|event| event.kind == "permission_resolved")
+        .unwrap();
+    assert_eq!(answered.data["optionId"], "no");
+    assert!(answered.data.get("automatic").is_none());
     let task_runtime = runtime.clone();
     let task_id = id.clone();
     let task = tokio::spawn(async move {
@@ -274,6 +668,45 @@ async fn permission_replies_are_scoped_validated_and_expire_on_cancellation() {
         .await
         .is_err());
     assert!(runtime.snapshot(&id).await.unwrap().permissions.is_empty());
+}
+
+#[tokio::test]
+async fn a_dismissed_permission_stays_the_users_own_answer() {
+    let (_temp, runtime, snapshot) = runtime(Vec::new()).await;
+    let id = snapshot.session.id;
+    let task_runtime = runtime.clone();
+    let task_id = id.clone();
+    let task = tokio::spawn(async move {
+        task_runtime
+            .prompt(&task_id, "permission".into(), Vec::new())
+            .await
+    });
+    let permission = tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let snapshot = runtime.snapshot(&id).await.unwrap();
+            if let Some(permission) = snapshot.permissions.first() {
+                break permission.id.clone();
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+    runtime
+        .resolve_permission(&id, &permission, None)
+        .await
+        .unwrap();
+    let _ = task.await.unwrap();
+    let dismissed = runtime
+        .events(&id, 0, 500)
+        .unwrap()
+        .events
+        .into_iter()
+        .find(|event| event.kind == "permission_resolved")
+        .unwrap();
+    assert_eq!(dismissed.data["outcome"], "cancelled");
+    assert!(dismissed.data["optionId"].is_null());
+    assert!(dismissed.data.get("automatic").is_none());
 }
 
 #[tokio::test]
@@ -350,6 +783,50 @@ async fn cancellation_reaps_a_real_descendant_process() {
 
 #[cfg(unix)]
 #[tokio::test]
+async fn disconnect_stops_a_working_agent_at_once_and_records_the_turn_as_interrupted() {
+    let (temp, runtime, snapshot) = runtime(vec!["child.pid".into()]).await;
+    let pid_path = temp.path().join("child.pid");
+    let id = snapshot.session.id;
+    let agent = runtime.get_live(&id).await.unwrap().pid.unwrap() as i32;
+    let (task, child) = hanging_turn(&runtime, &pid_path, &id, "hang-ignore-cancel").await;
+    let started = std::time::Instant::now();
+    runtime.disconnect(&id).await.unwrap();
+    assert!(
+        started.elapsed() < Duration::from_secs(9),
+        "{:?}",
+        started.elapsed()
+    );
+    let _ = task.await.unwrap();
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while unsafe { libc::kill(child, 0) } == 0 || unsafe { libc::kill(agent, 0) } == 0 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+    let events = runtime.events_all(&id).unwrap();
+    assert!(events.iter().any(|event| event.kind == "notice"
+        && super::failures::is_code(
+            event.data["title"].as_str().unwrap_or_default(),
+            super::runtime::DISCONNECTED_TURN
+        )));
+    assert!(events
+        .iter()
+        .any(|event| event.kind == "turn_complete" && event.data["stopReason"] == "cancelled"));
+    let last = events.last().unwrap();
+    assert_eq!(
+        (last.kind.as_str(), &last.data["status"]),
+        ("status", &json!("disconnected"))
+    );
+    assert_eq!(
+        runtime.record(&id).unwrap().status,
+        SessionStatus::Disconnected
+    );
+    assert!(runtime.assert_owner(&id, "fixture-window").await.is_err());
+}
+
+#[cfg(unix)]
+#[tokio::test]
 async fn cancelling_a_compliant_turn_keeps_the_session_connected() {
     let (temp, runtime, snapshot) = runtime(vec!["child.pid".into()]).await;
     let pid_path = temp.path().join("child.pid");
@@ -363,9 +840,12 @@ async fn cancelling_a_compliant_turn_keeps_the_session_connected() {
     );
     assert!(runtime.assert_owner(&id, "fixture-window").await.is_ok());
     let events = runtime.events(&id, 0, 500).unwrap().events;
-    assert!(events
+    let complete = events
         .iter()
-        .any(|event| event.kind == "turn_complete" && event.data["stopReason"] == "cancelled"));
+        .find(|event| event.kind == "turn_complete")
+        .unwrap();
+    assert_eq!(complete.data["stopReason"], "cancelled");
+    assert!(complete.data.get("promptDropped").is_none());
     runtime
         .prompt(&id, "after cancel".into(), Vec::new())
         .await
@@ -397,19 +877,15 @@ async fn a_finished_turn_ends_the_agents_desktop_session() {
 
 #[tokio::test]
 async fn acp_sessions_keep_both_bridges_in_one_resource() {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    struct Counted(Arc<AtomicUsize>);
-    impl Drop for Counted {
-        fn drop(&mut self) {
-            self.0.fetch_add(1, Ordering::SeqCst);
-        }
-    }
     let (_temp, runtime, snapshot) = runtime(Vec::new()).await;
     let dropped = Arc::new(AtomicUsize::new(0));
     runtime
         .retain_resource(
             &snapshot.session.id,
-            (Counted(dropped.clone()), Some(Counted(dropped.clone()))),
+            (
+                DropCounter(dropped.clone()),
+                Some(DropCounter(dropped.clone())),
+            ),
         )
         .await
         .unwrap();
@@ -1111,18 +1587,18 @@ async fn credentials_in_protocol_metadata_never_reach_snapshots_events_or_storag
     }
 }
 
-struct DropCounter(Arc<std::sync::atomic::AtomicUsize>);
+struct DropCounter(Arc<AtomicUsize>);
 
 impl Drop for DropCounter {
     fn drop(&mut self) {
-        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        self.0.fetch_add(1, Ordering::SeqCst);
     }
 }
 
 #[tokio::test]
 async fn closing_finished_sessions_releases_capacity_and_bridge_resources() {
     let (_temp, runtime, options) = pending_runtime(Vec::new());
-    let dropped = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let dropped = Arc::new(AtomicUsize::new(0));
     for completed in 1..=12 {
         let snapshot = runtime.start(options.clone()).await.unwrap();
         let id = snapshot.session.id;
@@ -1135,7 +1611,7 @@ async fn closing_finished_sessions_releases_capacity_and_bridge_resources() {
             .await
             .unwrap();
         runtime.close(&id).await.unwrap();
-        assert_eq!(dropped.load(std::sync::atomic::Ordering::SeqCst), completed);
+        assert_eq!(dropped.load(Ordering::SeqCst), completed);
         let events = runtime.events(&id, 0, 500).unwrap().events;
         assert_eq!(
             events
@@ -1155,12 +1631,12 @@ async fn disconnected_sessions_reject_late_bridge_retention() {
     let (_temp, runtime, snapshot) = runtime(Vec::new()).await;
     let id = snapshot.session.id;
     runtime.close(&id).await.unwrap();
-    let dropped = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let dropped = Arc::new(AtomicUsize::new(0));
     assert!(runtime
         .retain_resource(&id, DropCounter(dropped.clone()))
         .await
         .is_err());
-    assert_eq!(dropped.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(dropped.load(Ordering::SeqCst), 1);
 }
 
 #[tokio::test]
@@ -1291,7 +1767,7 @@ async fn cancellation_reaps_processes_and_releases_resources_when_persistence_fa
     let (temp, runtime, snapshot) = runtime(vec!["child.pid".into()]).await;
     let pid_path = temp.path().join("child.pid");
     let id = snapshot.session.id;
-    let dropped = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let dropped = Arc::new(AtomicUsize::new(0));
     runtime
         .retain_resource(&id, DropCounter(dropped.clone()))
         .await
@@ -1310,7 +1786,7 @@ async fn cancellation_reaps_processes_and_releases_resources_when_persistence_fa
     database.execute_batch("CREATE TRIGGER reject_event BEFORE INSERT ON events BEGIN SELECT RAISE(FAIL, 'fixture journal unavailable'); END;").unwrap();
     let error = runtime.cancel(&id).await.unwrap_err();
     assert!(crate::app_error::english_error(&error).contains("could not be saved"));
-    assert_eq!(dropped.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(dropped.load(Ordering::SeqCst), 1);
     tokio::time::timeout(Duration::from_secs(5), async {
         while unsafe { libc::kill(pid, 0) } == 0 {
             tokio::time::sleep(Duration::from_millis(20)).await;
@@ -1661,13 +2137,13 @@ async fn an_agent_bridge_is_never_started_for_a_restricted_folder() {
     let _restricted = crate::trust::testing::restrict("acp-bridge-restricted-project");
     let started = std::sync::atomic::AtomicBool::new(false);
     let refused = super::admit_agent_bridge("acp-bridge-restricted-project", async {
-        started.store(true, std::sync::atomic::Ordering::SeqCst);
+        started.store(true, Ordering::SeqCst);
         Ok(())
     })
     .await
     .unwrap_err();
     assert!(refused.contains("\"code\":\"trust.agents\""), "{refused}");
-    assert!(!started.load(std::sync::atomic::Ordering::SeqCst));
+    assert!(!started.load(Ordering::SeqCst));
     assert_eq!(
         super::admit_agent_bridge("acp-bridge-trusted-project", async { Ok(7) })
             .await
@@ -1738,7 +2214,7 @@ fn check_definition(root: &Path, extra: &[&str]) -> AgentDefinition {
     fixture_definition(arguments, root)
 }
 
-fn check_runtime(extra: &[&str]) -> (tempfile::TempDir, Arc<AcpRuntime>) {
+pub(crate) fn check_runtime(extra: &[&str]) -> (tempfile::TempDir, Arc<AcpRuntime>) {
     let temp = fixture_temp();
     let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
     runtime

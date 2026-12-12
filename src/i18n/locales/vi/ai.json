@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "ariaLabel": "Môi trường chạy trợ lý",
     "builtIn": "Oleafly Agent",
     "cli": "CLI Agent"
   },
   "shell": {
     "float": "Tách trợ lý nổi",
-    "floatAriaLabel": "Tách trợ lý nổi trên ứng dụng",
     "overlayTitle": "Trợ lý AI",
     "dockAriaLabel": "Gắn trò chuyện lại thanh bên",
     "floatingNotice": "Trợ lý đang nổi trên ứng dụng.",
@@ -39,41 +37,12 @@
     },
     "selectorAriaLabel": "Chế độ phê duyệt. {{mode}}",
     "editProjectRules": "Sửa quy tắc dự án",
-    "confirm": {
-      "command": "Xác nhận lệnh",
-      "externalTool": "Xác nhận thao tác công cụ ngoài",
-      "internet": "Xác nhận truy cập internet",
-      "edit": "Xác nhận sửa của AI",
-      "researchTask": "Xác nhận tác vụ nghiên cứu",
-      "note": "Xác nhận ghi chú mới"
-    },
-    "headline": {
-      "command": "Trợ lý muốn chạy lệnh này",
-      "externalTool": "Trợ lý muốn dùng công cụ ngoài",
-      "internet": "Trợ lý muốn truy cập internet",
-      "edit": "Trợ lý muốn thay đổi tệp của bạn",
-      "researchTask": "Trợ lý muốn tạo tác vụ nghiên cứu",
-      "note": "Trợ lý muốn tạo một ghi chú"
-    },
     "mcpNote": "Thao tác này gửi các đối số bên dưới tới máy chủ MCP đã cấu hình.",
-    "line": "dòng {{line}}",
     "sessionAutoApprove": "Tự phê duyệt trong phiên đang bật cho thao tác ghi (xoá vẫn cần nhấp).",
-    "commandLabel": "Lệnh",
     "workingDirectory": "Thư mục làm việc",
     "mcpServer": "Máy chủ MCP",
     "toolLabel": "Công cụ",
-    "arguments": "Đối số",
     "figureAlt": "Bản xem trước hình",
-    "firstChange": "thay đổi đầu tiên · D{{line}}",
-    "reject": "Từ chối",
-    "alwaysInProject": "Luôn trong dự án này",
-    "alwaysInProjectAriaLabel": "Luôn cho phép trong dự án này",
-    "alwaysAllow": "Luôn cho phép",
-    "approve": "Phê duyệt",
-    "external": {
-      "title": "Yêu cầu agent ngoài (MCP)",
-      "moreWaiting_other": "{{count}} yêu cầu khác đang chờ"
-    },
     "researchTask": {
       "note": "Tác vụ tự làm việc trong bản sao của dự án. Bạn xem lại thay đổi của nó sau.",
       "title": "Tiêu đề",
@@ -122,17 +91,11 @@
     "sentAsText": "{{name}} được gửi dạng văn bản vì mô hình này không đọc được nó dạng tệp.",
     "skipped": "{{name}} không được gửi.",
     "dropUnreadable": "Không đọc được {{names}}.",
-    "notReplayed": "Không thể gửi lại tệp từ phiên bản cũ: {{names}}."
+    "notReplayed": "Không thể gửi lại tệp từ phiên bản cũ: {{names}}.",
+    "preview": "Xem trước {{name}}"
   },
   "chat": {
-    "pill": {
-      "plan": "KẾ HOẠCH",
-      "step": "BƯỚC {{current}}/{{total}}",
-      "review": "XEM XÉT"
-    },
     "plan": {
-      "detailsAriaLabel": "Chi tiết kế hoạch",
-      "headingPlan": "Kế hoạch",
       "headingChanges": "Thay đổi",
       "approve": "Phê duyệt kế hoạch",
       "revise": "Chỉnh sửa",
@@ -153,21 +116,11 @@
       "committed": "Đã commit {{commit}}"
     },
     "runSummary": {
-      "plan": "Kế hoạch",
       "stepsDone": "{{done}}/{{total}} xong",
       "filesChanged_other": "{{count}} tệp đã thay đổi"
     },
     "copyMessage": "Sao chép tin nhắn",
-    "exploration": {
-      "explored": "Đã khám phá",
-      "exploredItems": "Đã khám phá {{items}}",
-      "files_other": "{{count}} tệp",
-      "searches_other": "{{count}} lượt tìm",
-      "lists_other": "{{count}} danh sách"
-    },
     "reasoning": {
-      "thinking": "Đang suy nghĩ…",
-      "thoughtFor": "Đã suy nghĩ {{seconds}} giây",
       "label": "Lập luận"
     },
     "subagent": {
@@ -179,10 +132,6 @@
       "errorBody": "Agent không thể hoàn tất tác vụ này.",
       "stoppedBody": "Tác vụ bị dừng trước khi trả lời.",
       "openTask": "Mở tác vụ"
-    },
-    "workedSteps": {
-      "duration": "Đã làm việc {{seconds}} giây",
-      "steps_other": "Đã làm qua {{count}} bước"
     },
     "steered": "Đã điều hướng",
     "toolOutputError": "Lỗi: {{message}}",
@@ -201,41 +150,108 @@
         "inSettings": "trong Cài đặt, Trợ lý AI",
         "modelMenu": "từ menu mô hình ở trên"
       }
+    },
+    "timeline": {
+      "openDiff": "Mở diff",
+      "workingFor": "Đang làm việc ({{duration}})",
+      "working": "Đang làm việc",
+      "workedFor": "Đã làm việc trong {{duration}}",
+      "worked": "Đã làm việc",
+      "stoppedAfter": "Bạn đã dừng sau {{duration}}",
+      "stoppedResponse": "Bạn đã dừng câu trả lời này",
+      "continuedFor": "Đã tiếp tục trong {{duration}}",
+      "continued": "Đã tiếp tục",
+      "thinking": "Đang suy nghĩ",
+      "thoughtFor": "Đã suy nghĩ trong {{duration}}",
+      "toolFailed": "{{label}}, lệnh gọi công cụ thất bại",
+      "stoppedBadge": "Đã dừng",
+      "finished": "{{agent}} đã xong",
+      "stopped": "{{agent}} đã dừng"
+    },
+    "queue": {
+      "label_other": "{{count}} tin nhắn trong hàng chờ",
+      "item": "Tin nhắn trong hàng chờ, {{position}} trên {{count}}, chưa gửi",
+      "showAll_other": "Hiện tất cả {{count}} tin nhắn đang chờ",
+      "showFewer": "Hiện ít hơn",
+      "sendNow": "Gửi ngay",
+      "status": {
+        "queued": "Sẽ gửi ở lượt tiếp theo",
+        "waiting": "Đang chờ thời điểm an toàn trong lượt chạy",
+        "sending": "Đã gửi thành lượt tiếp theo",
+        "steered": "Đã điều hướng lượt đang chạy"
+      },
+      "attachments_other": "{{count}} tệp đính kèm"
+    },
+    "codeBlock": {
+      "runInTerminal": "Chạy trong terminal"
     }
   },
   "composer": {
-    "addContext": "Thêm ngữ cảnh",
     "mentionMenuAgentsAndFiles": "Agent và tệp dự án",
     "mentionMenuFiles": "Tệp dự án",
     "mentionHeadingAgents": "Giao việc cho agent",
     "mentionHeadingFiles": "Tệp dự án",
     "slashMenuAriaLabel": "Lệnh gạch chéo",
     "placeholderEngineUnavailable": "Engine tài liệu không khả dụng. Đã tắt chỉnh sửa bằng AI",
-    "placeholderDefault": "Nhờ AI giúp với tài liệu của bạn…",
+    "placeholderDefault": "Hỏi bất cứ điều gì. Gõ @ để chọn tệp và thư mục, $ để chọn kỹ năng, hoặc / để dùng lệnh",
     "planRevisionPlaceholder": "Mô tả điều cần thay đổi trong kế hoạch",
     "prompts": "Lời nhắc",
-    "promptShortcutsAriaLabel": "Phím tắt lời nhắc",
     "persona": "Nhân cách",
     "personaActiveTooltip": "{{name}} đang bật và thay thế hướng dẫn mặc định của bạn.",
-    "personaChoose": "Chọn nhân cách",
-    "personaActiveAriaLabel": "Nhân cách. {{name}} đang bật và thay thế hướng dẫn mặc định.",
-    "personaCreate": "Tạo nhân cách trong Cài đặt",
     "personaNone": "Không",
-    "planModeOn": "Đã bật chế độ kế hoạch",
-    "planModeOff": "Đã tắt chế độ kế hoạch",
     "planModeAriaLabel": "Chế độ kế hoạch",
-    "plan": "Kế hoạch",
-    "planModeInfo": "Giới thiệu chế độ kế hoạch",
     "planModeHint": "Chế độ kế hoạch: trợ lý đề xuất kế hoạch trước khi sửa. Tắt Kế hoạch để cho trợ lý truy cập trực tiếp mọi công cụ.",
     "stop": "Dừng",
-    "stopTitle": "Dừng tạo",
     "send": "Gửi",
     "checkAgain": "Kiểm tra lại",
     "resizeHandle": "Đổi kích thước hộp tin nhắn",
     "resizeHint": "Kéo để đổi kích thước. Nhấp đúp để đặt lại.",
     "removeContext": "Gỡ {{label}}",
     "contextFailed": "Không đọc được ngữ cảnh đính kèm. Tin nhắn chưa được gửi.",
-    "contextTooLarge": "Ngữ cảnh đính kèm quá dài. Hãy bớt một phần rồi thử lại."
+    "contextTooLarge": "Ngữ cảnh đính kèm quá dài. Hãy bớt một phần rồi thử lại.",
+    "messageAgent": "Nhắn cho {{agent}}",
+    "queue": "Đưa vào hàng chờ",
+    "steerHint": "Giữ {{key}} và nhấp để gửi vào lượt đang chạy",
+    "stopping": "Đang dừng",
+    "stopAgain": "Dừng lần nữa",
+    "moreControls": "Điều khiển khác",
+    "branch": "Nhánh {{branch}}",
+    "stripLabel": "Thư mục dự án và nhánh",
+    "placeholderNewThread": "Mô tả một thay đổi, đặt câu hỏi, hoặc đính kèm hình ảnh",
+    "noSkills": "Không có kỹ năng nào khớp. Gõ / để dùng lệnh.",
+    "lockedWhileRunning": "Bạn có thể thay đổi mục này khi trợ lý xong.",
+    "approvalPending": "Hãy xử lý yêu cầu phê duyệt này để tiếp tục",
+    "plan": "Kế hoạch",
+    "personaAriaLabel": "Nhân cách: {{name}}",
+    "workspace": {
+      "heading": "Không gian làm việc",
+      "checkout": "Checkout hiện tại",
+      "folder": "Thư mục dự án",
+      "worktree": "Worktree mới",
+      "copy": "Bản sao riêng",
+      "choice": "Không gian làm việc: {{name}}",
+      "locked": "Mỗi cuộc trò chuyện giữ nguyên không gian làm việc lúc bắt đầu.",
+      "fromCurrentFiles": "Bắt đầu từ các tệp hiện tại, kể cả các chỉnh sửa chưa commit."
+    },
+    "dictation": {
+      "dictate": "Đọc chính tả",
+      "bar": "Đọc chính tả",
+      "starting": "Đang chờ micrô…",
+      "transcribing": "Đang chép lời…",
+      "transcribingPart": "Đang chép lời phần {{chunk}}/{{chunks}}…",
+      "deniedMac": "Quyền truy cập micrô đang tắt. Hãy bật trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Micrô, rồi thử lại.",
+      "deniedWindows": "Quyền truy cập micrô đang tắt. Hãy bật trong Cài đặt > Quyền riêng tư & bảo mật > Micrô, rồi thử lại.",
+      "deniedLinux": "Quyền truy cập micrô đang tắt. Hãy cho phép trong cài đặt âm thanh hoặc quyền riêng tư của hệ thống, rồi thử lại.",
+      "openPrivacy": "Mở cài đặt quyền riêng tư",
+      "noMicrophone": "Không tìm thấy micrô nào.",
+      "noSpeech": "Không nghe thấy giọng nói. Hãy kiểm tra xem đã chọn đúng micrô trong cài đặt đọc chính tả chưa.",
+      "modelMissing": "Chưa tải xuống mô hình đọc chính tả.",
+      "download": "Tải xuống mô hình ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Đang tải xuống mô hình ({{progress}})",
+      "downloadFailed": "Tải xuống thất bại: {{message}}",
+      "failed": "Đọc chính tả thất bại: {{message}}"
+    }
   },
   "commands": {
     "groups": {
@@ -269,10 +285,6 @@
     "recordSkill": {
       "label": "Ghi một kỹ năng",
       "description": "Lưu cách làm của trò chuyện này thành bản nháp có thể sửa"
-    },
-    "files": {
-      "label": "Tệp",
-      "description": "Đính kèm tệp vào tin nhắn tiếp theo"
     }
   },
   "models": {
@@ -298,22 +310,41 @@
     "blockedWithReason": "Mô hình này bị chặn cho trợ lý: {{reason}}",
     "blocked": "Mô hình này bị chặn cho trợ lý.",
     "probeFailedWithDetail": "Không thể kiểm tra mô hình này. {{detail}}",
-    "probeFailed": "Không thể kiểm tra mô hình này."
+    "probeFailed": "Không thể kiểm tra mô hình này.",
+    "railLabel": "Nhà cung cấp và agent",
+    "withEffort": "{{model}} · {{effort}}",
+    "groupHeading": "{{entry}} · {{group}}",
+    "loading": "Đang tải mô hình",
+    "noProvider": "Chưa thiết lập nhà cung cấp AI nào.",
+    "setUpProvider": "Thiết lập nhà cung cấp",
+    "agentsFailed": "Không thể tải các CLI agent.",
+    "favorites": "Yêu thích",
+    "addFavorite": "Thêm vào yêu thích",
+    "removeFavorite": "Bỏ khỏi yêu thích",
+    "noFavorites": "Chưa có mục yêu thích",
+    "noFavoritesHint": "Gắn sao cho một mô hình để giữ nó ở đây.",
+    "legacy": "Mô hình cũ",
+    "legacyCount_other": "{{count}} mô hình",
+    "optionName": "{{model}}, {{provider}}",
+    "newModel": "Mô hình mới",
+    "picked": "Đã chuyển sang {{name}}",
+    "favoriteFailed": "Không thể lưu mục yêu thích. Hãy thử lại.",
+    "current": "Mô hình hiện tại",
+    "unavailable": "Không khả dụng",
+    "unavailableNote": "Nhà cung cấp này không còn cung cấp mô hình này.",
+    "railNotReady": "{{name}} cần thiết lập",
+    "railUnavailable": "{{name}} không khả dụng",
+    "useAnyway": "Vẫn dùng"
   },
   "history": {
     "title": "Lịch sử trò chuyện",
-    "closeBackdrop": "Đóng lịch sử trò chuyện",
     "searchLabel": "Tìm trò chuyện",
     "searchPlaceholder": "Tìm tiêu đề và tin nhắn",
     "emptyProject": "Dự án này chưa có trò chuyện nào được lưu.",
     "emptySearch": "Không có trò chuyện nào khớp.",
-    "untitled": "Trò chuyện mới",
-    "staleTitle": "Trò chuyện này bắt đầu từ phiên bản cũ của dự án",
-    "staleBadge": "phiên bản cũ",
-    "messages_other": "{{count}} tin",
-    "tokens": "~{{amount}} tok",
+    "untitled": "Trò chuyện chưa đặt tên",
+    "messages_other": "{{count}} tin nhắn",
     "deleteAriaLabel": "Xoá {{title}}",
-    "deleteFallbackTitle": "trò chuyện",
     "deleteTitle": "Xoá trò chuyện",
     "relative": {
       "justNow": "vừa xong",
@@ -322,7 +353,14 @@
       "days": "{{count}} ngày trước"
     },
     "skipped_other": "Không tải được {{count}} trò chuyện. Chúng vẫn còn trên đĩa.",
-    "openFailed": "Không thể mở trò chuyện này."
+    "openFailed": "Không thể mở trò chuyện này.",
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "week": "7 ngày qua",
+      "older": "Cũ hơn"
+    },
+    "builtInRuntime": "Oleafly"
   },
   "tools": {
     "approval": {
@@ -389,9 +427,7 @@
       "skills": "Kỹ năng",
       "system": "Hệ thống"
     },
-    "managerAriaLabel": "Quản lý công cụ agent",
     "managerHeading": "Công cụ",
-    "managerTooltip": "Công cụ",
     "noDescription": "Không có mô tả.",
     "notes": {
       "latexOnly": "Chỉ dự án LaTeX",
@@ -413,8 +449,6 @@
     }
   },
   "toolCard": {
-    "approved": "Đã phê duyệt",
-    "rejected": "Đã từ chối",
     "binaryPreview": "Tệp liên kết này là nhị phân, nên không xem trước được ở đây.",
     "previewTruncated": "Bản xem trước dừng ở 256 KiB.",
     "previewFailed": "Không thể xem trước nguồn liên kết này.",
@@ -425,7 +459,8 @@
     "openSource": "Mở mã nguồn",
     "openSourceTitled": "Mở mã nguồn: {{title}}",
     "openTask": "Mở tác vụ",
-    "doi": "DOI {{doi}}"
+    "doi": "DOI {{doi}}",
+    "diffLabel": "Thay đổi ở {{path}}"
   },
   "toolPicture": {
     "figurePreviewAlt": "Bản xem trước hình đã kết xuất",
@@ -436,6 +471,7 @@
     "tikzTab": "TikZ",
     "saving": "Đang lưu",
     "saveToProject": "Lưu vào dự án",
+    "enlarge": "Phóng to",
     "copyCode": "Sao chép mã",
     "saved": "Đã lưu {{path}}",
     "saveNeedsProject": "Hãy mở dự án để lưu hình này.",
@@ -477,19 +513,12 @@
   },
   "acp": {
     "newConversation": "Cuộc trò chuyện mới",
-    "savedConversations": "Cuộc trò chuyện đã lưu",
     "untitledConversation": "Cuộc trò chuyện chưa đặt tên",
     "agentSetup": "Thiết lập agent",
     "usageReport": "Báo cáo sử dụng",
     "permission": {
-      "ariaLabel": "Quyền của agent",
-      "namedHeadline": "{{agent}} cần quyền",
-      "headline": "Agent cần quyền",
       "expired": "Yêu cầu này đã hết hạn. Hãy nhờ agent thử lại.",
-      "dismiss": "Bỏ qua",
       "diff": {
-        "showChange": "Hiện thay đổi",
-        "hideChange": "Ẩn thay đổi",
         "large": "Thay đổi lớn ở {{path}}. Hãy xem lại sau lượt này.",
         "label": "Thay đổi đề xuất cho {{path}}",
         "loading": "Đang tải thay đổi…"
@@ -512,7 +541,6 @@
     "loadEarlier": "Tải hoạt động trước đó",
     "starting": "Đang khởi động {{agent}}",
     "startingFallback": "agent",
-    "startingHint": "Công cụ dòng lệnh của agent đang khởi chạy. Lần đầu mất vài giây.",
     "readySubtitle": "{{agent}} đã sẵn sàng trong dự án này",
     "projectSubtitle": "Đang làm việc trên \"{{project}}\"",
     "signInFallback": "Hãy đăng nhập bằng CLI của agent này, rồi kết nối lại.",
@@ -522,21 +550,15 @@
     "delegatedConversation": "Cuộc trò chuyện này thuộc một lượt agent được giao.",
     "noResume": "Agent này không tiếp tục được cuộc trò chuyện đã lưu. Hãy bắt đầu cuộc mới khi sẵn sàng.",
     "composerAriaLabel": "Nhắn cho CLI agent",
-    "composerPlaceholderReady": "Nhờ agent làm việc trên dự án này",
     "composerPlaceholderIdle": "Bắt đầu hoặc kết nối lại cuộc trò chuyện để gửi tin nhắn",
-    "startConversation": "Bắt đầu cuộc trò chuyện với {{agent}}",
-    "startConversationFallback": "một agent",
-    "agentModel": "Mô hình của agent",
     "modelManaged": "Mô hình do agent quản lý",
-    "stop": "Dừng",
+    "stopStuck": "{{agent}} vẫn chưa dừng",
+    "stopDisconnect": "Ngắt kết nối",
     "stopReason": {
       "refusal": "Agent từ chối tiếp tục yêu cầu này.",
       "maxTokens": "Agent chạm giới hạn đầu ra và dừng.",
       "maxTurnRequests": "Agent chạm giới hạn yêu cầu cho lượt này và dừng."
     },
-    "stopTitle": "Dừng agent",
-    "send": "Gửi",
-    "connecting": "Đang kết nối",
     "sessionStatusPill": "{{agent}} · {{status}}",
     "sessionStatus": {
       "connecting": "đang kết nối",
@@ -547,11 +569,6 @@
       "cancelled": "đã huỷ",
       "disconnected": "đã ngắt kết nối",
       "failed": "thất bại"
-    },
-    "roster": {
-      "bridgeMissing": "cài bridge trong Thiết lập agent",
-      "cliMissing": "Không tìm thấy CLI trên máy này",
-      "unavailable": "không khả dụng trên máy này"
     },
     "messageTooLarge": "Tin nhắn này và các hình quá lớn. Hãy rút ngắn hoặc gỡ một hình.",
     "terminalCommand": "Agent đang chạy lệnh terminal.",
@@ -578,7 +595,8 @@
       "cliMissingNextStep": "Hãy cài {{cli}}, hoặc chọn nơi nó được cài.",
       "installUnavailable": "Oleafly không cài được bridge này trên máy tính này.",
       "builtIn": "Tích hợp sẵn",
-      "showAgent": "Hiện"
+      "showAgent": "Hiện",
+      "needsSetup": "{{agent}} cần thiết lập"
     },
     "export": {
       "menuItem": "Xuất cuộc trò chuyện…",
@@ -604,20 +622,17 @@
       "permissionProfile": "Chế độ phê duyệt",
       "commits": "Commit"
     },
-    "composerPlaceholderStart": "Nhắn {{agent}} để bắt đầu cuộc trò chuyện",
     "composerPlaceholderConnecting": "Cứ nhập. Tin sẽ gửi khi agent sẵn sàng.",
     "composerPlaceholderRunning": "Nhập tin tiếp theo. Tin sẽ gửi khi agent xong.",
     "attachFile": "Đính kèm tệp",
     "composer": {
       "tooManyAttachments": "Đính kèm tối đa 10 tệp cho một tin nhắn.",
       "imagesUnsupported": "Agent này không nhận hình ảnh. Hãy gỡ chúng và thử lại.",
-      "attachmentsNotReady": "Hãy đợi các tệp đính kèm chuẩn bị xong.",
-      "removeSelection": "Gỡ trích đoạn {{label}}"
+      "attachmentsNotReady": "Hãy đợi các tệp đính kèm chuẩn bị xong."
     },
     "queue": {
       "queued": "Trong hàng: gửi khi agent xong",
       "remove": "Gỡ tin nhắn trong hàng",
-      "sendNow": "Gửi ngay",
       "sendFailed": "Tin nhắn này không được gửi. Hãy gửi lại hoặc gỡ.",
       "queuedConnecting": "Trong hàng: gửi khi agent sẵn sàng",
       "queuedSignIn": "Trong hàng: gửi sau khi bạn đăng nhập",
@@ -625,20 +640,28 @@
       "edit": "Sửa"
     },
     "slash": {
-      "commands": "Lệnh agent",
-      "skills": "Kỹ năng"
+      "commands": "Lệnh agent"
     },
     "controls": {
-      "effort": "Nỗ lực",
-      "mode": "Chế độ",
-      "more": "Thêm tuỳ chọn agent",
-      "blockedMode": "Tắt trong Oleafly",
-      "blockedModeHint": "Oleafly luôn bật kiểm tra quyền, nên chế độ này không khả dụng."
+      "blockedModeHint": "Oleafly luôn bật kiểm tra quyền, nên chế độ {{mode}} không được cung cấp.",
+      "optionValue": "{{option}}: {{value}}",
+      "afterTurn": "Áp dụng sau lượt này.",
+      "contextWindow": {
+        "heading": "Cửa sổ ngữ cảnh",
+        "ariaLabel": "Cửa sổ ngữ cảnh: {{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token giữ được nhiều phần hơn của một bản thảo dài trong một cuộc trò chuyện. Tuỳ chọn này cần gói dịch vụ hoặc khoá cho phép ngữ cảnh dài và dùng hết hạn mức của bạn nhanh hơn."
+      },
+      "autoCompact": {
+        "heading": "Tự động tóm tắt",
+        "ariaLabel": "Tự động tóm tắt: {{value}}",
+        "automatic": "Tự động ({{agent}})",
+        "at": "Khi đạt {{tokens}} token",
+        "footer": "Áp dụng từ tin nhắn tiếp theo của bạn. Oleafly khởi động lại {{agent}} và tiếp tục cuộc trò chuyện này."
+      }
     },
     "usage": {
-      "ariaLabel": "Xem mức dùng của agent",
-      "tooltip": "Mức dùng cho cuộc trò chuyện này",
-      "contextShare": "Đã dùng {{percent}}% cửa sổ ngữ cảnh",
       "window": {
         "fiveHour": "Phiên 5 giờ",
         "weekly": "Hàng tuần, mọi mô hình",
@@ -647,8 +670,7 @@
         "overage": "Dùng thêm",
         "other": "Giới hạn dùng {{id}}"
       },
-      "costIn": "Agent báo chi phí {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} token"
+      "costIn": "Agent báo chi phí {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Đang tóm tắt ngữ cảnh trước",
@@ -664,7 +686,8 @@
       "noProject": "Hãy mở dự án để đăng nhập từ terminal.",
       "signOut": "Đăng xuất",
       "confirmTerminal": "{{agent}} đăng nhập qua lệnh dưới đây, chạy trong một tab terminal. Hãy kiểm tra trước khi đồng ý.",
-      "remote": "Cuộc trò chuyện này chạy trên máy khác. Hãy đăng nhập agent ở đó."
+      "remote": "Cuộc trò chuyện này chạy trên máy khác. Hãy đăng nhập agent ở đó.",
+      "title": "Đăng nhập vào {{agent}}"
     },
     "elicitation": {
       "ariaLabel": "Yêu cầu từ agent",
@@ -684,12 +707,7 @@
       "banner": "Hermes chạy trên {{host}} qua SSH. Thay đổi của nó ở lại máy đó."
     },
     "history": {
-      "all": "Mọi cuộc trò chuyện",
-      "title": "Cuộc trò chuyện",
-      "search": "Tìm cuộc trò chuyện",
-      "empty": "Không có cuộc nào khớp.",
       "loadMore": "Tải thêm",
-      "rename": "Đổi tên",
       "renameLabel": "Tên cuộc trò chuyện",
       "delete": "Xoá",
       "deleteTitle": "Xoá cuộc trò chuyện này?",
@@ -710,10 +728,10 @@
       "forkUnsupported": "Agent này không fork được cuộc trò chuyện.",
       "forkBusy": "Hãy đợi agent xong trước khi fork.",
       "v2": "Bản xem trước giao thức",
-      "remote": "Từ xa",
       "signOutTitle": "Đăng xuất khỏi {{agent}}?",
       "signOutDescription": "Thao tác này kết thúc đăng nhập {{agent}}. Terminal dùng cùng đăng nhập cũng bị đăng xuất, và cuộc trò chuyện này dừng cho tới khi bạn đăng nhập lại.",
-      "signOutAccount": "Đã đăng nhập với {{account}}"
+      "signOutAccount": "Đã đăng nhập với {{account}}",
+      "signOut": "Đăng xuất khỏi {{agent}}"
     },
     "commit": {
       "button": "Commit",
@@ -723,12 +741,16 @@
       "defaultMessage": "Thay đổi từ {{agent}}",
       "submit": "Commit tệp",
       "cancel": "Huỷ"
-    }
+    },
+    "picker": {
+      "afterStart": "Mô hình sẽ hiện khi {{agent}} đang chạy.",
+      "checking": "Đang kiểm tra mô hình…",
+      "refreshFailed": "Không cập nhật được danh sách mô hình.",
+      "lastUpdated": "Cập nhật lần cuối {{time}}."
+    },
+    "useBuiltIn": "Dùng Oleafly Agent"
   },
   "agents": {
-    "pickerAriaLabel": "CLI agent",
-    "unavailableTooltip": "{{name}}: {{hint}}",
-    "notInstalled": "chưa cài",
     "cliDetail": "CLI agent · dùng tài khoản riêng",
     "builtInDetail": "{{provider}} · agent Oleafly"
   },
@@ -872,11 +894,6 @@
     }
   },
   "turn": {
-    "thinking": "Đang suy nghĩ…",
-    "continuing": "Đang tiếp tục…",
-    "reasoning": "Đang lập luận…",
-    "runningTool": "Đang chạy {{name}}…",
-    "processingResult": "Đang xử lý kết quả…",
     "summarizing": "Đang tóm tắt cuộc trò chuyện trước…"
   },
   "toasts": {
@@ -896,14 +913,14 @@
     "tooManyTools": "Đã bật {{enabled}} công cụ, nhưng một lượt hỗ trợ tối đa {{max}}. Hãy tắt ít nhất {{excess}} trong Công cụ và thử lại."
   },
   "header": {
-    "mcpTooltip": "Cấu hình máy chủ MCP của trợ lý",
     "mcpAriaLabel": "Cài đặt MCP của trợ lý",
     "settings": "Cài đặt trợ lý",
-    "usageAriaLabel": "Xem mức dùng AI",
     "usageReport": "Báo cáo sử dụng",
     "newChat": "Trò chuyện mới",
     "chatHistory": "Lịch sử trò chuyện",
-    "staleChatHint": "Trò chuyện này bắt đầu từ phiên bản cũ của dự án. Nội dung tệp có thể khác với thứ AI đã thấy."
+    "staleChatHint": "Trò chuyện này bắt đầu từ phiên bản cũ của dự án. Nội dung tệp có thể khác với thứ AI đã thấy.",
+    "tools": "Công cụ · Đã bật {{enabled}} trên {{total}}",
+    "crumbLabel": "Dự án và cuộc trò chuyện"
   },
   "usage": {
     "lastRun": "Lần chạy cuối",
@@ -911,13 +928,10 @@
     "input": "Đầu vào",
     "output": "Đầu ra",
     "thisChat": "Trò chuyện này",
+    "models": "Mô hình",
     "runs": "Lượt chạy",
     "tokens": "Token",
     "cacheNote": "Mức dùng bộ nhớ đệm và ước tính chi phí có trong báo cáo sử dụng.",
-    "summaryRunWithTokens_other": "Lần chạy cuối: {{count}} bước, {{tokens}} token được báo",
-    "summaryRunNoTokens_other": "Lần chạy cuối: {{count}} bước, không có tổng token",
-    "summaryChat": "Trò chuyện này: {{steps}} bước, {{tokens}} token",
-    "summaryFallback": "Mức dùng AI",
     "context": "Ngữ cảnh",
     "contextUsed": "{{used}} trên {{size}} token",
     "contextShare": "Đã dùng {{percent}}% cửa sổ ngữ cảnh",
@@ -938,14 +952,17 @@
     "refreshing": "Đang làm mới…",
     "historyTrimmed_other": "Chỉ {{count}} lượt cuối của trò chuyện này được gửi cho mô hình.",
     "empty": "Trò chuyện này chưa có mức dùng.",
-    "loading": "Đang tải mức dùng…"
+    "ariaLabel": "Xem mức dùng",
+    "tooltip": "Mức dùng cho cuộc trò chuyện này",
+    "loading": "Đang tải mức dùng"
   },
   "provider": {
     "connectTitle": "Kết nối nhà cung cấp AI để tiếp tục",
     "connectBody": "Mang API key của bạn (OpenAI, Anthropic, Groq và hơn nữa) hoặc chạy mô hình cục bộ với Ollama. Trợ lý có thể đọc và sửa tệp, biên dịch dự án và xác minh PDF.",
     "connectButton": "Kết nối nhà cung cấp",
     "runLocal": "Chạy mô hình cục bộ với Ollama",
-    "quotaWarning": "Bộ nhớ lịch sử trò chuyện đã đầy. Các trò chuyện cũ bị cắt bớt và tin nhắn mới có thể không được lưu. Hãy xoá trò chuyện cũ trong lịch sử để giải phóng chỗ."
+    "quotaWarning": "Bộ nhớ lịch sử trò chuyện đã đầy. Các trò chuyện cũ bị cắt bớt và tin nhắn mới có thể không được lưu. Hãy xoá trò chuyện cũ trong lịch sử để giải phóng chỗ.",
+    "useCliAgent": "Dùng một CLI agent"
   },
   "conversation": {
     "renderFailed": "Không kết xuất được cuộc trò chuyện này. Hãy bắt đầu trò chuyện mới hoặc mở lại từ lịch sử.",
@@ -954,12 +971,10 @@
     "restoreCheckpoint": "Khôi phục mã về trước câu trả lời này",
     "restoreConfirm": "Khôi phục tệp dự án về trước câu trả lời này? Thao tác này cũng bỏ thay đổi mã của các câu trả lời AI sau đó. Cuộc trò chuyện vẫn ở đây.",
     "noResponse": "Không có phản hồi cho tin nhắn này. Luồng bị gián đoạn. Hãy gửi lại, hoặc bắt đầu trò chuyện mới.",
-    "scrollToBottom": "Cuộn xuống cuối",
     "projectSubtitle": "Đang làm việc trên \"{{project}}\"",
     "noOutput": "Mô hình không trả về đầu ra. Hãy kiểm tra Cài đặt → Trợ lý AI.",
     "planMissing": "Chưa có kế hoạch để phê duyệt. Hãy nhờ trợ lý lập, hoặc tắt Kế hoạch.",
     "planUnchanged": "Kế hoạch không thay đổi.",
-    "stillWorking": "Vẫn đang làm ({{seconds}} giây). Mô hình lập luận và mô hình cục bộ có thể chậm. Nhấp Dừng để huỷ.",
     "retrying": "Vấn đề kết nối. Đang thử lại ({{attempt}} trên {{max}})…",
     "stopped": "Đã dừng.",
     "stepLimit": "Đã chạm giới hạn bước. Hãy gửi thêm tin nhắn để tiếp tục.",
@@ -973,14 +988,11 @@
     "exportYou": "Bạn",
     "exportAssistant": "Trợ lý",
     "exportAttachments": "Tệp đính kèm",
-    "exportTools": "Công cụ đã dùng"
+    "exportTools": "Công cụ đã dùng",
+    "scrollToEnd": "Cuộn xuống cuối",
+    "messageFailed": "Không thể hiển thị tin nhắn này."
   },
   "followUps": {
-    "steered": "Đã điều hướng vào lượt đang chạy: {{summary}}",
-    "sending": "Đã gửi làm lượt tiếp theo: {{summary}}",
-    "waiting": "Đang chờ điểm an toàn trong lượt chạy: {{summary}}",
-    "queued": "Đã xếp cho lượt tiếp theo: {{summary}}",
-    "steerNow": "Điều hướng ngay",
     "startingRun": "Đang bắt đầu lượt chạy",
     "discard": "Bỏ tin nhắn đã xếp"
   },
@@ -1002,58 +1014,6 @@
     "slides": "Chuyển bài báo này thành bài nói",
     "recompile": "Biên dịch lại và kiểm tra lỗi"
   },
-  "turnChanges": {
-    "ariaLabel": "Tệp đã thay đổi trong lượt này",
-    "changed_other": "Đã thay đổi {{count}} tệp",
-    "buildOnly": "Đã cập nhật tệp dựng",
-    "review": "Xem xét",
-    "undoAll": "Hoàn tác tất cả",
-    "redoAll": "Làm lại tất cả",
-    "undo": "Hoàn tác",
-    "redo": "Làm lại",
-    "undoFile": "Hoàn tác {{path}}",
-    "redoFile": "Làm lại {{path}}",
-    "undoChange": "Hoàn tác thay đổi {{number}} ở dòng {{line}} của {{path}}",
-    "redoChange": "Làm lại thay đổi {{number}} ở dòng {{line}} của {{path}}",
-    "kind": {
-      "added": "Đã thêm",
-      "modified": "Đã sửa",
-      "deleted": "Đã xoá"
-    },
-    "undone": "Đã hoàn tác",
-    "partial": "Đã hoàn tác một phần",
-    "editedAfter": "Đã thay đổi sau lượt này",
-    "changeEdited": "Đã sửa",
-    "changeEditedLabel": "Thay đổi {{number}} ở dòng {{line}} của {{path}} đã được sửa sau lượt này",
-    "alsoEdited": "Bạn cũng đã sửa tệp này trong lượt",
-    "committed": "Đã commit trong {{commit}}",
-    "buildFiles": "Đã cập nhật tệp dựng",
-    "moreFiles_other": "{{count}} tệp khác không được liệt kê",
-    "skipped_other": "Không thể sao chép {{count}} tệp trước lượt, nên Hoàn tác không khôi phục được.",
-    "overlapped": "Agent khác đã thay đổi tệp cùng lúc. Hãy hoàn tác từng tệp.",
-    "expired": "Không còn hoàn tác được cho lượt này.",
-    "waitForRun": "Có thể hoàn tác khi agent xong.",
-    "unavailable": {
-      "tooLarge": "Không hoàn tác được cho lượt này: dự án quá lớn để sao chép.",
-      "tooManyFiles": "Không hoàn tác được cho lượt này: dự án có quá nhiều tệp.",
-      "timeout": "Không hoàn tác được cho lượt này: sao chép dự án mất quá lâu.",
-      "error": "Không hoàn tác được cho lượt này: không thể sao chép dự án."
-    },
-    "previewLoading": "Đang tải thay đổi…",
-    "previewFailed": "Không thể tải thay đổi này.",
-    "binary": "Tệp này không phải văn bản, nên không hiển thị được thay đổi.",
-    "tooLarge": "Thay đổi này quá lớn để hiển thị ở đây.",
-    "diffLabel": "Thay đổi ở {{path}}",
-    "undid_other": "Đã hoàn tác {{count}} tệp.",
-    "redid_other": "Đã làm lại {{count}} tệp.",
-    "undidChanges_other": "Đã hoàn tác {{count}} thay đổi.",
-    "redidChanges_other": "Đã làm lại {{count}} thay đổi.",
-    "skippedEdited": "Một số tệp đã thay đổi sau lượt này, nên Oleafly không đụng tới.",
-    "changeSkippedEdited": "Thay đổi này đã được sửa sau lượt này, nên Oleafly không đụng tới.",
-    "skippedFailed": "Không thể ghi một số tệp.",
-    "undoFailed": "Không thể hoàn tác thay đổi. Hãy lưu việc đang làm và thử lại.",
-    "redoFailed": "Không thể làm lại thay đổi. Hãy lưu việc đang làm và thử lại."
-  },
   "presets": {
     "literatureSweep": "Quét tài liệu",
     "relatedWork": "Công trình liên quan",
@@ -1063,17 +1023,14 @@
     "figureAudit": "Kiểm tra hình",
     "gitReview": "Xem xét Git",
     "referenceCleanup": "Dọn tham chiếu",
-    "removeSkill": "Gỡ kỹ năng {{name}}",
     "compilationRepair": "Sửa biên dịch",
     "submissionPrep": "Chuẩn bị nộp",
     "reviewerResponse": "Phản hồi phản biện"
   },
   "effort": {
-    "label": "Nỗ lực",
     "tooltip": "Mô hình suy luận bao nhiêu trước khi trả lời",
     "ariaLabel": "Mức nỗ lực lập luận: {{level}}",
     "auto": "Tự động",
-    "autoDescription": "Dùng mặc định của mô hình",
     "levels": {
       "none": "Không",
       "minimal": "Tối thiểu",
@@ -1082,16 +1039,17 @@
       "high": "Cao",
       "xhigh": "Rất cao",
       "max": "Tối đa"
-    }
+    },
+    "heading": "Nỗ lực"
   },
   "web": {
-    "label": "Web",
     "on": "Tìm kiếm web và đọc trang đang bật cho trò chuyện này",
     "off": "Bật tìm kiếm web và đọc trang cho trò chuyện này",
     "ariaLabel": "Truy cập web",
     "searchUnavailable": "Mô hình này không tìm kiếm web được nếu không có search key.",
     "addSearchKey": "Thêm search key",
-    "needsKey": "Mô hình này cần search key để tìm kiếm web. Nó vẫn đọc được trang bạn liên kết."
+    "needsKey": "Mô hình này cần search key để tìm kiếm web. Nó vẫn đọc được trang bạn liên kết.",
+    "label": "Web"
   },
   "messageActions": {
     "edit": "Sửa tin nhắn",
@@ -1118,6 +1076,130 @@
       "relatedProjectFiles": "Liệt kê các tệp của dự án mà ghi chú được liên kết.",
       "readRelatedProjectFile": "Đọc một tệp trong dự án mà ghi chú được liên kết.",
       "searchRelatedProject": "Tìm trong dự án mà ghi chú được liên kết."
+    }
+  },
+  "approvalRow": {
+    "waiting": "Đang chờ phê duyệt",
+    "more": "Thêm lựa chọn phê duyệt",
+    "kind": {
+      "command": "Phê duyệt lệnh",
+      "edit": "Phê duyệt thay đổi tệp",
+      "read": "Phê duyệt đọc tệp",
+      "internet": "Phê duyệt truy cập internet",
+      "tool": "Phê duyệt công cụ",
+      "task": "Phê duyệt tác vụ nghiên cứu",
+      "note": "Phê duyệt ghi chú",
+      "permission": "Yêu cầu cấp quyền"
+    },
+    "noun": {
+      "command": "Lệnh",
+      "edit": "Thay đổi tệp",
+      "read": "Tệp cần đọc",
+      "internet": "Yêu cầu truy cập internet",
+      "tool": "Đối số công cụ",
+      "task": "Tác vụ nghiên cứu",
+      "note": "Ghi chú",
+      "permission": "Yêu cầu cấp quyền"
+    },
+    "withAgent": "{{title}} · {{agent}}",
+    "decline": "Từ chối",
+    "approve": "Phê duyệt",
+    "session": "Luôn cho phép trong phiên này",
+    "project": "Luôn cho phép trong dự án này",
+    "projectWarning": "Lưu quy tắc cho các yêu cầu sau này trong dự án này",
+    "agentRule": "Agent có thể giữ lại quy tắc này",
+    "count": "{{index}}/{{total}}",
+    "showDetails": "Hiện chi tiết",
+    "hideDetails": "Ẩn chi tiết",
+    "announce": "Cần phê duyệt",
+    "review": "Xem lại thay đổi",
+    "scroll": "Cuộn để đọc hết.",
+    "scrollParts": "Cuộn từng phần để đọc hết.",
+    "cut_other": "{{count}} ký tự ở giữa không được hiển thị. Văn bản kết thúc bằng:",
+    "mcpClient": "Ứng dụng MCP",
+    "subagentWaiting": "Agent phụ cần phê duyệt",
+    "show": "Hiện"
+  },
+  "tabs": {
+    "newTab": "Trò chuyện mới",
+    "list": "Các cuộc trò chuyện",
+    "untitled": "Trò chuyện mới",
+    "close": "Đóng {{title}}",
+    "closeTab": "Đóng tab",
+    "running": "Đang làm việc",
+    "closeRunning": {
+      "title": "Dừng và đóng cuộc trò chuyện này?",
+      "description": "Agent vẫn đang làm việc trong tab này. Đóng tab sẽ dừng agent. Cuộc trò chuyện vẫn còn trong Lịch sử trò chuyện.",
+      "confirm": "Dừng và đóng"
+    },
+    "closeDraft": {
+      "title": "Đóng tab này?",
+      "description": "Tin nhắn bạn chưa gửi sẽ bị mất."
+    },
+    "view": {
+      "label": "Hiện",
+      "chat": "Agent",
+      "diff": "Diff"
+    },
+    "approvalNotice": "{{title}} cần bạn phê duyệt",
+    "splitRight": "Chia sang phải",
+    "splitDown": "Chia xuống dưới",
+    "resizeGroups": "Đổi kích thước các cuộc trò chuyện"
+  },
+  "trees": {
+    "creating": {
+      "worktree": "Đang tạo worktree cho cuộc trò chuyện này…",
+      "copy": "Đang sao chép dự án cho cuộc trò chuyện này…"
+    },
+    "failed": {
+      "worktree": "Không thể tạo worktree cho cuộc trò chuyện này",
+      "copy": "Không thể sao chép dự án cho cuộc trò chuyện này"
+    },
+    "switchTo": {
+      "worktree": "Dùng worktree mới",
+      "copy": "Dùng Bản sao riêng",
+      "checkout": "Dùng thư mục dự án"
+    },
+    "status": {
+      "worktree_other": "{{count}} tệp đã thay đổi trong worktree này",
+      "copy_other": "{{count}} tệp đã thay đổi trong bản sao này"
+    },
+    "apply": "Áp dụng",
+    "diff": "Diff",
+    "applyToProject": "Áp dụng vào dự án",
+    "discard": "Bỏ",
+    "applied_other": "Đã áp dụng {{count}} tệp vào dự án.",
+    "conflicts_other": "Không thể áp dụng {{count}} tệp. Các tệp này được đánh dấu bên dưới kèm lý do.",
+    "applyFailed": "Không thể áp dụng các thay đổi của cuộc trò chuyện này. {{error}}",
+    "discardFailed": "Không thể bỏ không gian làm việc của cuộc trò chuyện này. {{error}}",
+    "conflict": {
+      "tag": "Xung đột",
+      "bothChanged": "Tệp này đã thay đổi cả trong dự án lẫn trong cuộc trò chuyện này. Diff hiển thị phiên bản của dự án cạnh phiên bản của cuộc trò chuyện.",
+      "addedInBoth": "Tệp này được thêm cả trong dự án lẫn trong cuộc trò chuyện này. Diff hiển thị phiên bản của dự án cạnh phiên bản của cuộc trò chuyện.",
+      "deletedInProject": "Tệp này đã bị xoá trong dự án, nhưng cuộc trò chuyện này lại thay đổi nó. Diff hiển thị phiên bản của cuộc trò chuyện.",
+      "changedInProject": "Tệp này đã thay đổi trong dự án, nhưng cuộc trò chuyện này lại xoá nó. Diff hiển thị phiên bản của dự án.",
+      "binary": "Tệp này không phải văn bản và đã thay đổi ở cả hai nơi, nên không thể merge. Hãy tự sao chép bản bạn muốn.",
+      "failed": "Không thể ghi tệp này vào dự án. {{detail}}",
+      "useChat": "Dùng phiên bản của cuộc trò chuyện này",
+      "markResolved": "Đánh dấu đã xử lý",
+      "resolveFailed": "Không thể xử lý tệp này. {{error}}",
+      "cannotCopy": "Oleafly không thể sao chép tệp này vì tệp quá lớn hoặc không phải văn bản. Hãy tự sao chép, rồi đánh dấu là đã xử lý."
+    },
+    "openProjectFile": "Mở tệp của dự án",
+    "heading": {
+      "worktree": "Thay đổi trong worktree này",
+      "copy": "Thay đổi trong bản sao này"
+    },
+    "empty": "Chưa có gì thay đổi trong không gian làm việc của cuộc trò chuyện này.",
+    "noWorkspace": "Cuộc trò chuyện này chưa có không gian làm việc riêng. Tin nhắn tiếp theo của bạn sẽ tạo một không gian.",
+    "discardConfirm": {
+      "title": "Bỏ không gian làm việc của cuộc trò chuyện này?",
+      "worktree": "Oleafly sẽ xoá worktree và nhánh {{branch}} của nó, cùng mọi thay đổi bạn chưa áp dụng vào dự án. Cuộc trò chuyện vẫn đọc được, và tin nhắn tiếp theo của bạn sẽ bắt đầu một worktree mới.",
+      "copy": "Oleafly sẽ xoá bản sao dự án của cuộc trò chuyện này, cùng mọi thay đổi bạn chưa áp dụng. Cuộc trò chuyện vẫn đọc được, và tin nhắn tiếp theo của bạn sẽ bắt đầu một bản sao mới."
+    },
+    "deleteNote": {
+      "worktree": "Worktree và nhánh của nó cũng bị xoá, cùng mọi thay đổi bạn chưa áp dụng vào dự án.",
+      "copy": "Bản sao dự án riêng của nó cũng bị xoá, cùng mọi thay đổi bạn chưa áp dụng."
     }
   }
 }

@@ -336,6 +336,14 @@
       "keywords": "xem trước pdf hiện ẩn chia đôi chỉ trình soạn thảo",
       "label": "Bật tắt Xem trước PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf xem trước tách cửa sổ mới bật ra màn hình thứ hai",
+      "label": "Mở PDF trong cửa sổ mới"
+    },
+    "dockPreview": {
+      "keywords": "pdf xem trước gắn lại đưa về cửa sổ",
+      "label": "Gắn PDF trở lại"
+    },
     "swapEditorPreview": {
       "keywords": "đổi chỗ trình soạn thảo xem trước pdf bên khung thứ tự bố cục",
       "label": "Đổi chỗ trình soạn thảo và bản xem trước"
@@ -424,6 +432,18 @@
     "saveSnippet": {
       "keywords": "đoạn mã mẫu lưu vùng chọn dùng lại snippet template",
       "label": "Lưu vùng chọn thành đoạn mã"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "di chuyển terminal dưới bên dưới trợ lý trò chuyện cột xếp chồng gắn",
+      "label": "Chuyển terminal xuống dưới trợ lý"
+    },
+    "showDiff": {
+      "label": "Hiện diff",
+      "keywords": "diff thay đổi lượt chỉnh sửa agent xem xét so sánh"
+    },
+    "startDictation": {
+      "label": "Bắt đầu đọc chính tả",
+      "keywords": "đọc chính tả giọng nói micrô chép lời ghi âm"
     }
   },
   "community": {
@@ -549,7 +569,8 @@
   },
   "devMenu": {
     "inspect": "Kiểm tra",
-    "refreshApp": "Tải lại ứng dụng"
+    "refreshApp": "Tải lại ứng dụng",
+    "queryDevtools": "Truy vấn devtools"
   },
   "dock": {
     "assistant": {
@@ -1072,7 +1093,7 @@
         "saveFailed": "Không lưu được công tắc PhiTeX. Hãy thử lại."
       },
       "pdfReview": {
-        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Trong danh sách Xem xét của Trợ lý, bạn cũng có thể hoàn tác hoặc làm lại từng thay đổi trong một tệp. Mặc định tắt vì vẫn đang ở giai đoạn beta.",
+        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Bạn cũng có thể chấp nhận hoặc hoàn nguyên từng thay đổi của Trợ lý. Mặc định tắt vì vẫn đang ở giai đoạn beta.",
         "label": "Duyệt PDF"
       },
       "researchTasks": {
@@ -1242,7 +1263,7 @@
     "continueMerge": "Hoàn tất merge",
     "copyCommitId": "Sao chép ID commit",
     "create": "Tạo",
-    "createBranch": "Tạo nhánh…",
+    "createBranch": "Tạo nhánh",
     "credentialRemoved": "Đã gỡ thông tin đăng nhập đã lưu khỏi remote Git này.",
     "credentialWarning": "Các phiên bản Oleafly cũ đã lưu thông tin đăng nhập trong remote Git này.",
     "discard": "Bỏ thay đổi",
@@ -1325,7 +1346,14 @@
     "unstageAll": "Bỏ stage tất cả",
     "workingChangeCount_other": "{{count}} thay đổi chưa stage",
     "useCurrent": "Dùng bản hiện tại",
-    "useIncoming": "Dùng bản đến"
+    "useIncoming": "Dùng bản đến",
+    "openChanges": "Mở thay đổi",
+    "searchRefs": "Tìm ref",
+    "searchRefsLabel": "Tìm ref",
+    "currentBranchTag": "hiện tại",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Không có nhánh nào khớp",
+    "finishMergeToSwitch": "Hãy hoàn tất merge trước khi chuyển nhánh."
   },
   "splash": {
     "initializing": "Đang khởi tạo Oleafly",

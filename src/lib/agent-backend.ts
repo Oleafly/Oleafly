@@ -77,7 +77,7 @@ interface InvokeRunOptions {
 export const CHANNEL_DRAIN_GRACE_MS = 10_000;
 
 function channelDrain(): { drained: Promise<void>; settle: () => void } {
-  let settle: () => void = () => {};
+  let settle!: () => void;
   const drained = new Promise<void>((resolve) => {
     settle = resolve;
   });
@@ -146,7 +146,6 @@ function abortError(): DOMException {
 
 function withAbort<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return work;
-  if (signal.aborted) return Promise.reject(abortError());
   return new Promise<T>((resolve, reject) => {
     const cleanup = () => signal.removeEventListener("abort", onAbort);
     const onAbort = () => {
@@ -255,11 +254,38 @@ export interface AgentToolOutput {
   images?: string[];
 }
 
+type AgentToolCallEnd = "cancelled" | "timedOut" | "runEnded";
+
+export interface AgentToolCallContext {
+  signal: AbortSignal;
+  waiting: () => void;
+  started: () => void;
+}
+
+type RunChannelEvent =
+  | AgentEvent
+  | { kind: "toolRequestWithdrawn"; id: string; reason: Exclude<AgentToolCallEnd, "runEnded"> };
+
+function toolCallContext(requestId: string, callId: string, signal: AbortSignal): AgentToolCallContext {
+  let waiting = false;
+  let reported: Promise<unknown> = Promise.resolve();
+  const report = (command: "agent_tool_waiting" | "agent_tool_started", wait: boolean) => {
+    if (signal.aborted || waiting === wait) return;
+    waiting = wait;
+    reported = reported.then(() => invoke(command, { requestId, callId })).catch(() => {});
+  };
+  return {
+    signal,
+    waiting: () => report("agent_tool_waiting", true),
+    started: () => report("agent_tool_started", false),
+  };
+}
+
 export async function runViaBackend(
   request: AgentCompletionRequest,
   handlers: {
     onEvent: (event: AgentEvent) => void;
-    onToolRequest: (call: AgentToolRequest) => Promise<AgentToolOutput>;
+    onToolRequest: (call: AgentToolRequest, context: AgentToolCallContext) => Promise<AgentToolOutput>;
   },
   signal?: AbortSignal,
   config?: AgentRunConfig,
@@ -272,8 +298,13 @@ export async function runViaBackend(
     networkNeedsApproval?: boolean;
   },
 ): Promise<AgentRunOutcome> {
-  const channel = new Channel<AgentEvent>();
+  const channel = new Channel<RunChannelEvent>();
   const drain = channelDrain();
+  const calls = new Map<string, AbortController>();
+  const endCall = (id: string, reason: AgentToolCallEnd) => {
+    calls.get(id)?.abort(reason);
+    calls.delete(id);
+  };
   let replyTo = "";
   channel.onmessage = (event) => {
     if (event.kind === "runEnd") {
@@ -281,19 +312,26 @@ export async function runViaBackend(
       return;
     }
     if (signal?.aborted) return;
+    if (event.kind === "toolRequestWithdrawn") {
+      endCall(event.id, event.reason);
+      return;
+    }
     if (event.kind === "toolRequest") {
       const call: AgentToolRequest = {
         id: event.id,
         name: event.name,
         arguments: event.arguments,
       };
+      const controller = new AbortController();
+      calls.set(call.id, controller);
       void handlers
-        .onToolRequest(call)
+        .onToolRequest(call, toolCallContext(replyTo, call.id, controller.signal))
         .catch<AgentToolOutput>((error) => ({
           output: JSON.stringify({ error: String(error) }),
         }))
         .then((output) => {
-          if (signal?.aborted) return;
+          if (calls.get(call.id) === controller) calls.delete(call.id);
+          if (signal?.aborted || controller.signal.aborted) return;
           return invoke("agent_tool_result", {
             requestId: replyTo,
             callId: call.id,
@@ -325,6 +363,7 @@ export async function runViaBackend(
       drained: drain.drained,
     });
   } finally {
+    for (const id of [...calls.keys()]) endCall(id, "runEnded");
     channel.onmessage = () => {};
   }
 }
@@ -393,6 +432,9 @@ export async function streamText(args: {
   system?: string;
   user: string;
   temperature?: number;
+  timeoutMs?: number;
+  idleTimeoutMs?: number;
+  effort?: EffortLevel;
   signal?: AbortSignal;
   onToken?: (full: string) => void;
 }): Promise<string> {
@@ -404,6 +446,9 @@ export async function streamText(args: {
         system: args.system,
         messages: [{ role: "user", content: [{ type: "text", text: args.user }] }],
         temperature: args.temperature,
+        timeout_ms: args.timeoutMs,
+        idle_timeout_ms: args.idleTimeoutMs,
+        ...(args.effort ? { effort: args.effort } : {}),
       },
       (event) => {
         if (event.kind !== "textDelta") return;
@@ -422,8 +467,10 @@ export async function completeText(args: {
   user: string;
   temperature?: number;
   timeoutMs?: number;
+  idleTimeoutMs?: number;
   signal?: AbortSignal;
 }): Promise<string> {
+  if (args.idleTimeoutMs !== undefined) return streamText(args);
   const { route, picked } = await cliAgentFallback();
   const response = await route.withCliAgentErrors(picked, () =>
     completeViaBackend(

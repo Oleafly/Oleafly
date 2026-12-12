@@ -299,7 +299,48 @@ const TEXT_SYMBOLS: Readonly<Record<string, string>> = {
   textellipsis: "…",
   textemdash: "—",
   textendash: "–",
+  alpha: "α",
+  beta: "β",
+  gamma: "γ",
+  delta: "δ",
+  epsilon: "ϵ",
+  varepsilon: "ε",
+  zeta: "ζ",
+  eta: "η",
+  theta: "θ",
+  vartheta: "ϑ",
+  iota: "ι",
+  kappa: "κ",
+  lambda: "λ",
+  mu: "μ",
+  nu: "ν",
+  xi: "ξ",
+  pi: "π",
+  varpi: "ϖ",
+  rho: "ρ",
+  varrho: "ϱ",
+  sigma: "σ",
+  varsigma: "ς",
+  tau: "τ",
+  upsilon: "υ",
+  phi: "ϕ",
+  varphi: "φ",
+  chi: "χ",
+  psi: "ψ",
+  omega: "ω",
+  Gamma: "Γ",
+  Delta: "Δ",
+  Theta: "Θ",
+  Lambda: "Λ",
+  Xi: "Ξ",
+  Pi: "Π",
+  Sigma: "Σ",
+  Upsilon: "Υ",
+  Phi: "Φ",
+  Psi: "Ψ",
+  Omega: "Ω",
 };
+const PDF_STRING = "\\texorpdfstring";
 
 function shield(char: string): string {
   const at = SHIELDED.indexOf(char);
@@ -314,6 +355,30 @@ function shieldLiterals(text: string): string {
 
 function unshield(text: string): string {
   return text.replace(SHIELD, (char) => SHIELDED[(char.codePointAt(0) ?? SHIELD_BASE) - SHIELD_BASE]);
+}
+
+function braceAfter(text: string, from: number): number {
+  let at = from;
+  while (at < text.length && SPACE.test(text[at])) at += 1;
+  return text[at] === "{" ? at : -1;
+}
+
+function keepPdfStrings(text: string): string {
+  let result = text;
+  let at = result.indexOf(PDF_STRING);
+  while (at >= 0) {
+    const typeset = braceAfter(result, at + PDF_STRING.length);
+    const typesetEnd = typeset < 0 ? -1 : matchingBrace(result, typeset);
+    const plain = typesetEnd < 0 ? -1 : braceAfter(result, typesetEnd + 1);
+    const plainEnd = plain < 0 ? -1 : matchingBrace(result, plain);
+    if (plainEnd < 0) {
+      at = result.indexOf(PDF_STRING, at + PDF_STRING.length);
+      continue;
+    }
+    result = `${result.slice(0, at)}${result.slice(plain + 1, plainEnd)}${result.slice(plainEnd + 1)}`;
+    at = result.indexOf(PDF_STRING, at);
+  }
+  return result;
 }
 
 function replaceTextSymbols(text: string): string {
@@ -332,7 +397,7 @@ export function renderLatexOutlineTitle(
   headingsByLabel: ReadonlyMap<string, string> = new Map(),
 ): string {
   const named = source.replace(NAME_REFERENCE, (_whole, label: string) => headingsByLabel.get(label.trim()) ?? label.trim());
-  let result = decodeLatexAccents(shieldLiterals(expandProjectMacros(named, macros))).replace(MATH_DELIMITERS, "");
+  let result = decodeLatexAccents(keepPdfStrings(shieldLiterals(expandProjectMacros(named, macros)))).replace(MATH_DELIMITERS, "");
   let previous = "";
   while (result !== previous) {
     previous = result;

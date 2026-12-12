@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 
 export function ComposerChip({
   icon,
@@ -18,18 +18,17 @@ export function ComposerChip({
   kind?: string;
 }>) {
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
+    <Chip
       data-testid={testId}
       data-context-kind={kind}
-      aria-label={removeLabel}
+      aria-label={onRemove ? removeLabel : undefined}
       disabled={!onRemove}
       onClick={onRemove}
+      className="rounded-md border-transparent bg-surface-sunken px-1.5 py-0.5 font-normal hover:border-transparent hover:bg-accent"
     >
-      {icon} <span className="max-w-[14rem] truncate">{label}</span>
-      {onRemove && <X className="size-3" />}
-    </Button>
+      {icon}
+      <span className="max-w-[14rem] truncate">{label}</span>
+      {onRemove && <X />}
+    </Chip>
   );
 }

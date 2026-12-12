@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseMe, parseProjectDetail, parseProjects, socketUrl } from "./api";
 import { buildTree } from "./components/FileTree";
-import { parseFeatures, parseRole, parseServerFrame, presenceFrame } from "./protocol";
+import { parseServerFrame, presenceFrame } from "./frames";
+import { parseFeatures, parseRole } from "./protocol";
 import { abilitiesFor, canWithdraw, effectiveMode } from "./roles";
 
 const ALL = { comments: true, suggestions: true, chat: true, reactions: false };

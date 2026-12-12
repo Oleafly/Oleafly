@@ -186,21 +186,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Assistent wird geladen",
-    "editor": "Editor wird geladen",
-    "preview": "Vorschau wird geladen",
-    "terminal": "Terminal wird geladen"
-  },
   "terminal": {
     "activity": "Neue Aktivität",
     "clipboard": {
       "blocked": "Ein Programm im Terminal möchte Text kopieren."
     },
     "closeCurrent": "Aktuelles schließen",
-    "closeLeft": "Alle links schließen",
     "closeOthers": "Andere schließen",
-    "closeRight": "Alle rechts schließen",
     "closeTab": "{{title}} schließen",
     "color": "Farbe",
     "dropRefused_one": "Der Name dieser Datei enthält ein Steuerzeichen, deshalb tippt das Terminal ihn nicht ein.",
@@ -208,7 +200,10 @@
     "errors": {
       "input": "Die shell konnte keine Eingabe annehmen",
       "resize": "Die Größe des Terminals ließ sich nicht ändern",
-      "start": "Die shell konnte nicht starten"
+      "start": "Die shell konnte nicht starten",
+      "pasteTooLarge": "Dieser eingefügte Text ist zu groß. Fügen Sie höchstens 4 MiB auf einmal ein.",
+      "inputBusy": "Die shell nimmt gerade keine Eingabe an. Warten Sie oder starten Sie das Terminal neu.",
+      "closed": "Dieses Terminal wurde geschlossen."
     },
     "find": {
       "count": "{{current}} von {{total}}",
@@ -227,7 +222,9 @@
     "links": {
       "openFile": "{{modifier}}-Klick zum Öffnen",
       "openUrl": "{{modifier}}-Klick zum Öffnen im Browser",
-      "openUrlFailed": "Der Link konnte nicht geöffnet werden."
+      "openUrlFailed": "Der Link konnte nicht geöffnet werden.",
+      "clickToOpen": "Zum Öffnen klicken",
+      "clickToOpenInBrowser": "Zum Öffnen im Browser klicken"
     },
     "newTerminal": "Neues Terminal",
     "openInTerminal": "Im Terminal öffnen",
@@ -243,15 +240,44 @@
       "many_other": "In {{count}} Terminals laufen noch Programme.",
       "named": "{{process}} läuft noch in {{title}}.",
       "quit": "Beenden",
-      "reload": "Neu laden",
       "restart": "Neu starten",
-      "switchProject": "Projekt wechseln",
       "titleMany": "Die laufenden Programme stoppen?",
       "titleOne": "Das laufende Programm stoppen?",
       "unnamed": "In {{title}} läuft noch ein Programm."
     },
     "tabs": "Terminals",
-    "titleInput": "Titel des Terminals"
+    "titleInput": "Titel des Terminals",
+    "closeAbove": "Alle darüber schließen",
+    "closeActive": "Terminal schließen",
+    "closeBelow": "Alle darunter schließen",
+    "earlyExit": "Die shell wurde direkt nach dem Start beendet.",
+    "excerpt_one": "{{title}}, {{count}} Zeile",
+    "excerpt_other": "{{title}}, {{count}} Zeilen",
+    "exited": "{{title}} wurde beendet",
+    "exitedWithCode": "{{title}} wurde mit Code {{code}} beendet",
+    "stoppedBySignal": "{{title}} wurde durch {{signal}} gestoppt",
+    "group": {
+      "sideBySide": "Nebeneinander",
+      "sideBySideLabel_one": "Nebeneinander, {{count}} Terminal",
+      "sideBySideLabel_other": "Nebeneinander, {{count}} Terminals",
+      "stacked": "Untereinander",
+      "stackedLabel_one": "Untereinander, {{count}} Terminal",
+      "stackedLabel_other": "Untereinander, {{count}} Terminals"
+    },
+    "menu": {
+      "addToChat": "Zum Chat hinzufügen"
+    },
+    "relaid": {
+      "sideBySide": "Die Terminals stehen jetzt nebeneinander",
+      "stacked": "Die Terminals stehen jetzt untereinander"
+    },
+    "splitLimit": "Eine geteilte Ansicht fasst bis zu {{limit}} Terminals",
+    "splitSideBySide": "Nebeneinander teilen",
+    "splitStacked": "Untereinander teilen",
+    "switcher": "Terminal wechseln",
+    "restart": "Neu starten",
+    "running_one": "{{count}} Terminalprogramm läuft",
+    "running_other": "{{count}} Terminalprogramme laufen"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

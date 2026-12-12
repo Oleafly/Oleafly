@@ -7,7 +7,6 @@ Search PubMed using E-utilities API and export results.
 import sys
 import os
 import re
-import requests
 import argparse
 import json
 import time
@@ -17,6 +16,7 @@ from datetime import datetime
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 
+import _http as requests  # noqa: E402
 from _common import (  # noqa: E402
     citation_key,
     format_pages,

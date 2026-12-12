@@ -35,9 +35,10 @@ import { applyRailOrder, useRailOrder } from "@/components/layout/rail-order";
 import { useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
 import { CONTROL_GAP, ICON_BUTTON_WIDTH, MENU_ACTIVE, MENU_ICON, ToolbarOverflow, type ToolbarControl } from "@/components/ui/toolbar-overflow";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal, DropdownMenuRadioGroup,
+  DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import type { ThemePreference } from "@/lib/theme";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
@@ -128,7 +129,7 @@ function ViewButton({
         aria-keyshortcuts={ariaKeyShortcuts(keys)}
         aria-current={active ? "page" : undefined}
         onClick={onSelect}
-        className={cn("relative", ctrlBtn(active || dragging === tab.id))}
+        className={cn("relative", ctrlBtn(active || dragging === tab.id), active && dragging !== tab.id && "bg-transparent")}
       >
         <Icon className="size-4" aria-hidden />
         {badge > 0 && (
@@ -216,7 +217,8 @@ export function SidebarViews() {
   }));
 
   return (
-    <div {...reorder.strip} data-tour="project-sidebar" className="relative flex h-full min-w-0 flex-1 items-center">
+    <div {...reorder.strip} data-tour="project-sidebar" className="relative isolate flex h-full min-w-0 flex-1 items-center">
+      <SlidingHighlight className="rounded-md bg-primary/10" />
       <ToolbarOverflow
         controls={controls}
         label={t(($) => $.shell.rail.more)}
@@ -278,8 +280,14 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
   const terminalOpen = useSettingsStore((s) => s.terminalOpen);
   const setTerminalOpen = useSettingsStore((s) => s.setTerminalOpen);
   const terminalActivity = useTerminalsStore((s) => s.tabs.some((tab) => tab.bell));
+  const runningPrograms = useTerminalsStore((s) => s.tabs.filter((tab) => tab.busy).length);
   const terminalActivityId = useId();
+  const terminalRunningId = useId();
   const showTerminalActivity = terminalActivity && !terminalOpen;
+  const showRunning = runningPrograms > 0 && !terminalOpen;
+  const terminalDescription = [showTerminalActivity && terminalActivityId, showRunning && terminalRunningId]
+    .filter(Boolean)
+    .join(" ");
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const setAssistantOpen = useSettingsStore((s) => s.setAssistantOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
@@ -306,11 +314,16 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           aria-label={t(($) => $.shell.regions.terminal)}
           aria-keyshortcuts={ariaKeyShortcuts(terminalKey)}
           aria-pressed={terminalOpen}
-          aria-describedby={showTerminalActivity ? terminalActivityId : undefined}
+          aria-describedby={terminalDescription || undefined}
           onClick={() => setTerminalOpen(!terminalOpen)}
           className={cn(dockBtn(terminalOpen), "relative")}
         >
-          <SquareTerminal className="size-4" aria-hidden />
+          <SquareTerminal className={cn("size-4", showRunning && "motion-safe:animate-pulse")} aria-hidden />
+          {showRunning && (
+            <span id={terminalRunningId} data-testid="rail-terminal-running" className="sr-only">
+              {t(($) => $.workspace.terminal.running, { count: runningPrograms })}
+            </span>
+          )}
           {showTerminalActivity && (
             <>
               <span
@@ -375,7 +388,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           </DropdownMenuItem>}
           {hideTheme && <DropdownMenuSub>
             <DropdownMenuSubTrigger>{themeMenuLabel(preference)}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal><DropdownMenuSubContent>
+            <DropdownMenuSubContent>
               <DropdownMenuRadioGroup value={preference} onValueChange={(value) => setPreference(value as ThemePreference)}>
                 {THEME_PREFERENCES.map((value) => (
                   <DropdownMenuRadioItem key={value} value={value} data-testid={`theme-option-${value}`}>
@@ -383,7 +396,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent></DropdownMenuPortal>
+            </DropdownMenuSubContent>
           </DropdownMenuSub>}
           {hideSettings && <DropdownMenuItem data-testid="open-settings" keys={settingsKey} onSelect={() => setSettingsOpen(true)}>
             <SettingsIcon className="size-4" />{settingsLabel}

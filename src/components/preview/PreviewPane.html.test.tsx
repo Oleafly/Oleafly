@@ -185,7 +185,7 @@ describe("preview of a document built as a web page", () => {
     show({ status: "idle", htmlOutput: null });
     expect(await screen.findByTestId("html-output-panel")).toHaveTextContent(copy.pendingTitle);
     await userEvent.setup().click(screen.getByRole("button", { name: copy.compile }));
-    expect(recompile).toHaveBeenCalledOnce();
+    await waitFor(() => expect(recompile).toHaveBeenCalledOnce());
     useCompileStore.setState({ status: "compiling" });
     expect(await screen.findByText(copy.building)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: copy.compile })).not.toBeInTheDocument();
@@ -250,7 +250,7 @@ describe("preview of a document built as a web page", () => {
     show();
     await screen.findByTitle("report.html");
     await userEvent.setup().click(screen.getByRole("button", { name: enPreview.actions.downloadPageAsPdf }));
-    expect(mocks.exportCurrentDocument).toHaveBeenCalledExactlyOnceWith("pdf", "report.qmd");
+    await waitFor(() => expect(mocks.exportCurrentDocument).toHaveBeenCalledExactlyOnceWith("pdf", "report.qmd"));
   });
 
   it("offers no page download when the project's engine cannot export it", async () => {

@@ -102,7 +102,7 @@ function ProviderOption({
           {cloudProviderName(provider.kind)}
           {starting ? <Spinner size="sm" /> : null}
         </span>
-        <span id={`${id}-hint`} className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+        <span id={`${id}-hint`} className="mt-1 block text-xs leading-relaxed text-muted-foreground">
           {provider.available ? t(($) => $.cloud.providerHint[provider.kind]) : t(($) => $.cloud.unavailable)}
         </span>
       </span>

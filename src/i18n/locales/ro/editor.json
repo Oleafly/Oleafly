@@ -276,7 +276,10 @@
     "noteAsMarkdown": "Editezi această notiță ca Markdown.",
     "openInNotes": "Deschide în Notițe",
     "moveIntoProject": "Mută în proiect",
-    "copyToMyNotes": "Copiază în notițele mele"
+    "copyToMyNotes": "Copiază în notițele mele",
+    "splitRight": "Împarte la dreapta",
+    "splitDown": "Împarte în jos",
+    "resizeGroups": "Redimensionează grupurile de editoare"
   },
   "projectInfo": {
     "trigger": "Informații despre proiect",
@@ -472,7 +475,9 @@
     "fontPackSealed": "{{family}} se află în pachetul gratuit de fonturi {{pack}}, dar pachetele de fonturi nu se aplică aici, deoarece acest proiect folosește doar fonturile proiectului. Adaugă fișierul fontului în folderul fonts al proiectului.",
     "fontPackAction": "Descarcă și compilează",
     "fontPackDownloading": "Se descarcă…",
-    "fontPackFailed": "Pachetul de fonturi nu a putut fi descărcat. Verifică conexiunea și încearcă din nou."
+    "fontPackFailed": "Pachetul de fonturi nu a putut fi descărcat. Verifică conexiunea și încearcă din nou.",
+    "compiledIn": "Compilat în {{seconds}} s, fără avertismente sau erori.",
+    "compiledClean": "Compilat fără avertismente sau erori."
   },
   "diff": {
     "reloadFailed": "Comparația nu a putut fi reîncărcată. Închide fila și deschide-o din nou.",
@@ -482,13 +487,18 @@
     "workingHeading": "Lucru ↔ Index",
     "previousChange": "Modificarea anterioară",
     "nextChange": "Modificarea următoare",
+    "previous": "Anterioara",
     "splitView": "Vizualizare alăturată",
     "unifiedView": "Vizualizare unificată",
     "loading": "Se încarcă comparația…",
     "previewTooLarge": "Fișierul este prea mare pentru a previzualiza o comparație.",
     "diskHeading": "Pe disc ↔ Modificările tale",
     "sharedReadOnly": "Într-un proiect partajat, această comparație este doar pentru citire. Editează fișierul în editor.",
-    "viewerReadOnly": "Poți vedea acest proiect partajat, dar nu îl poți edita."
+    "viewerReadOnly": "Poți vedea acest proiect partajat, dar nu îl poți edita.",
+    "unchangedLines": "Linii nemodificate: {{lines}}",
+    "showUnchanged": "Arată liniile nemodificate",
+    "hideUnchanged": "Ascunde liniile nemodificate",
+    "layout": "Aspectul comparației"
   },
   "hotkeys": {
     "title": "Scurtături de tastatură",
@@ -509,7 +519,8 @@
       "view": "Vizualizare",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Asistent"
     }
   },
   "citations": {
@@ -531,6 +542,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Descrie modificarea…  (Shift+Enter pentru rând nou)",
+    "promptPlaceholderShort": "Descrie modificarea…",
     "close": "Închide",
     "thinking": "Se gândește…",
     "stop": "Oprește",
@@ -539,6 +551,9 @@
     "reject": "Respinge",
     "retry": "Reîncearcă",
     "openInAgent": "Continuă în asistentul AI, cu toate instrumentele de proiect",
+    "openInChat": "Deschide în conversație",
+    "resultLabel": "Modificare propusă",
+    "noChange": "Nicio modificare. AI a returnat același text.",
     "generateFailed": "Modificarea nu a putut fi generată. {{message}}",
     "dismiss": "Închide",
     "withdrawn": "Altcineva a editat acest text, așa că sugestia nu mai poate fi aplicată.",
@@ -1301,6 +1316,10 @@
         "loadFailed": "Această imagine nu a putut fi încărcată.",
         "edit": "Editează figura"
       },
+      "picture": {
+        "drawing": "Se desenează imaginea",
+        "failed": "Această imagine nu a putut fi desenată. {{error}}"
+      },
       "preamble": {
         "show": "Arată preambulul documentului",
         "hide": "Ascunde preambulul documentului"
@@ -1469,7 +1488,6 @@
     "compileFailed": "Typst nu a putut compila documentul. Repară aceste erori ca să vezi lista de figuri, tabele și ecuații.",
     "noProject": "Deschide întâi un proiect Typst.",
     "tabs": {
-      "overview": "Prezentare generală",
       "headings": "Titluri",
       "figures": "Figuri",
       "tables": "Tabele",
@@ -1486,15 +1504,6 @@
       "abstract": "Rezumat",
       "date": "Dată",
       "missing": "Nesetat"
-    },
-    "empty": {
-      "headings": "Documentul compilat nu are titluri.",
-      "figures": "Documentul compilat nu are figuri.",
-      "tables": "Documentul compilat nu are tabele.",
-      "equations": "Documentul compilat nu are ecuații pe rând separat.",
-      "labels": "Documentul nu are etichete.",
-      "citations": "Documentul compilat nu are citări.",
-      "todos": "Nu există note TODO sau FIXME."
     },
     "labelKinds": {
       "heading": "Titlu",
@@ -1525,14 +1534,7 @@
     "numbersCurrent": "Numerele și paginile sunt din ultima compilare.",
     "numbersStale": "Sursa s-a modificat după ultima compilare. Compilează din nou ca să vezi numerele și paginile.",
     "numbersMissing": "Compilează documentul ca să vezi numerele și paginile.",
-    "sourceOrder": "Listate în ordinea din sursă.",
-    "empty": {
-      "headings": "Documentul nu are titluri.",
-      "figures": "Documentul nu are figuri.",
-      "tables": "Documentul nu are tabele.",
-      "equations": "Documentul nu are ecuații pe rând separat.",
-      "citations": "Documentul nu are citări."
-    }
+    "sourceOrder": "Listate în ordinea din sursă."
   },
   "typstSettings": {
     "title": "Setările documentului",
@@ -1726,7 +1728,6 @@
     "installAria": "Instalează {{name}} cu tlmgr",
     "insert": "Adaugă în preambul",
     "insertAria": "Adaugă {{name}} în preambulul din {{file}}",
-    "copy": "Copiază linia",
     "copyAria": "Copiază linia care încarcă {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Deschide {{name}} în CTAN",

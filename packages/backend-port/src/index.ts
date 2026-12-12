@@ -875,6 +875,7 @@ export interface AppConfig {
     ai_saved_instruction_uses?: Record<string, number>;
     ai_model_probes?: Record<string, ModelProbe>;
     ai_model_lists_refreshed_at?: Record<string, number>;
+    ai_model_favorites?: { provider: string; model: string }[];
     checkpoints_enabled: boolean;
     checkpoint_notifications: boolean;
     git_auto_init: boolean;
@@ -1056,6 +1057,7 @@ export interface GitWorkspaceSnapshot {
     changes: GitFileChange[];
     conflicts: GitConflict[];
     branches: string[];
+    worktreeBranches?: string[];
     commits: GitCommit[];
     gitAvailable?: boolean;
 }
@@ -1698,6 +1700,7 @@ export interface BackendPort {
     toolHandle: string,
     argumentsValue: Record<string, unknown>,
     runId: string,
+    callId?: string,
   ) => Promise<string>;
   mcpAgentToolCall: (
     projectId: string,

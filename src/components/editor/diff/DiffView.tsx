@@ -2,27 +2,23 @@ import { isEditorMutationLocked, registerEditorMutationOwner } from "@/lib/edito
 import { functionKeyTextInput } from "@/lib/function-key-text";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
-import { EditorView, lineNumbers } from "@codemirror/view";
-import {
-  getChunks,
-  MergeView,
-  unifiedMergeView,
-} from "@codemirror/merge";
-import { scrollEditorPositionLocally } from "@oleafly/editor";
-import { ChevronDown, ChevronUp, Columns2, GitCompare, Lock, Rows3 } from "lucide-react";
-import { editorTheme } from "../cm/theme";
-import { languageForPath } from "../cm/languages";
-import { MERGE_DIFF_CONFIG } from "./diff-config";
+import { Compartment, EditorState } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { minimalReplacement } from "@oleafly/editor/CodeMirrorEditor";
+import { Lock } from "lucide-react";
 import { gitShow, readFileContent } from "@/lib/tauri";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 import { isReadOnlyProjectPath } from "@/lib/project-paths";
-import { useDiffStore, activeDiff, diffKey, type DiffSide } from "@/store/diff";
+import { useDiffStore, activeDiff, diffKey, type DiffSide, type OpenDiff } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
 import { projectFolderIsReadOnly, useProjectFolderReadOnly } from "@/store/folder-access";
+import { useSettingsStore } from "@/store/settings";
+import { DiffLoading } from "./DiffLoading";
 import { WorkspaceBanner } from "@/components/ui/workspace-banner";
 import { i18n } from "@/i18n";
-import { cn } from "@/lib/utils";
+import { goChunk } from "./chunk-navigation";
+import { DiffToolbar } from "./diff-toolbar";
+import { type DiffLook, mountDiff, type MountedDiff } from "./merge-views";
 import { diffSides } from "./sides";
 import { attachSplitResizer } from "./split-resizer";
 
@@ -40,8 +36,6 @@ function isBinaryPath(p: string): boolean {
 function hasNullByte(s: string): boolean {
   return s.includes("\u0000");
 }
-
-type ChunkInfo = NonNullable<ReturnType<typeof getChunks>>;
 
 type CollabGate = ReturnType<typeof useCollabEditorGate.getState>;
 type SharedLock = "shared" | "viewer" | null;
@@ -71,50 +65,42 @@ const DIFF_SIDE_HEADING = {
   disk: "diskHeading",
 } as const satisfies Record<DiffSide, string>;
 
-function chunkIndexFor(
-  chunks: ChunkInfo["chunks"],
-  side: NonNullable<ChunkInfo["side"]>,
-  head: number,
-  dir: "next" | "prev",
-): number | null {
-  for (let i = chunks.length - 1; i >= 0; i--) {
-    const chunk = chunks[i];
-    const [from, to] = side === "b" ? [chunk.fromB, chunk.toB] : [chunk.fromA, chunk.toA];
-    if (to < head) return i + 1;
-    if (from <= head) {
-      if (chunks.length === 1) return null;
-      return i + (dir === "prev" ? 0 : 1);
-    }
-  }
-  return 0;
+export function DiffView({ entry }: Readonly<{ entry?: string }>) {
+  const diff = useDiffStore((s) => (entry === undefined ? activeDiff(s) : (s.diffs.find((d) => diffKey(d) === entry) ?? null)));
+  if (!diff) return null;
+  return <GitDiffView diff={diff} />;
 }
 
-export function DiffView() {
+function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
   const { t } = useTranslation(["common", "editor"]);
-  const diff = useDiffStore(activeDiff);
   const mode = useDiffStore((s) => s.mode);
   const setMode = useDiffStore((s) => s.setMode);
+  const wrap = useSettingsStore((s) => s.editorLineWrap);
   const projectId = useFilesStore((s) => s.projectId);
   const folderReadOnly = useProjectFolderReadOnly(projectId);
   const shared = useCollabEditorGate((gate) => sharedLock(gate, projectId));
-  const pathReadOnly = useFilesStore(
-    (s) => diff !== null && isReadOnlyProjectPath(diff.path, s.manifestHome, s.tree),
-  );
+  const pathReadOnly = useFilesStore((s) => isReadOnlyProjectPath(diff.path, s.manifestHome, s.tree));
   const diffReadOnly = folderReadOnly || shared !== null || pathReadOnly;
   const diffReadOnlyRef = useRef(diffReadOnly);
   const refreshEditabilityRef = useRef<(() => void) | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const navViewRef = useRef<EditorView | null>(null);
+  const mountedRef = useRef<MountedDiff | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  const [showUnchanged, setShowUnchanged] = useState(false);
+  const lookRef = useRef<DiffLook>({ wrap, collapse: !showUnchanged });
+  lookRef.current = { wrap, collapse: !showUnchanged };
   const baselineRef = useRef<string | null>(null);
+  const diffRef = useRef(diff);
+  diffRef.current = diff;
 
   useEffect(() => {
     const onChanged = () => {
-      const current = activeDiff(useDiffStore.getState());
-      if (!current || current.side === "disk") return;
+      const current = diffRef.current;
+      if (current.side === "disk") return;
       if (current.side === "staged") {
         setReloadKey((k) => k + 1);
         return;
@@ -124,8 +110,8 @@ export function DiffView() {
       const baseline = baselineRef.current;
       void gitShow(activeProject, "INDEX", current.path)
         .then((next) => {
-          const still = activeDiff(useDiffStore.getState());
-          if (still?.path !== current.path || still.side !== current.side) return;
+          const still = diffRef.current;
+          if (still.path !== current.path || still.side !== current.side) return;
           if (baselineRef.current !== baseline || next === baseline) return;
           setReloadKey((k) => k + 1);
         })
@@ -142,11 +128,15 @@ export function DiffView() {
   }, [diffReadOnly]);
 
   useEffect(() => {
+    mountedRef.current?.reconfigure({ wrap, collapse: !showUnchanged });
+  }, [showUnchanged, wrap]);
+
+  useEffect(() => {
     void reloadKey;
-    if (!diff || !projectId) return;
+    if (!projectId) return;
     const { path, side } = diff;
     let cancelled = false;
-    let view: { destroy: () => void } | null = null;
+    let mounted: MountedDiff | null = null;
     let detachResizer: () => void = () => {};
     setLoading(true);
     setError(null);
@@ -155,6 +145,30 @@ export function DiffView() {
     const { oldRev, newRev, editable } = diffSides(side);
 
     let synchronizing = false;
+    let shownText: string | null = null;
+    const newerText = () => {
+      const files = useFilesStore.getState();
+      const text = editable && files.projectId === projectId ? files.files[path]?.content : undefined;
+      return text === shownText ? undefined : text;
+    };
+    const showText = (text: string) => {
+      const view = navViewRef.current;
+      if (!view) return;
+      shownText = text;
+      const shown = view.state.doc.toString();
+      if (shown === text) return;
+      synchronizing = true;
+      try {
+        view.dispatch({ filter: false, changes: minimalReplacement(shown, text) });
+      } finally {
+        synchronizing = false;
+      }
+    };
+    const follow = () => {
+      const text = newerText();
+      if (mounted && text !== undefined) showText(text);
+    };
+    const unfollow = useFilesStore.subscribe(follow);
     const editability = new Compartment();
     const editabilityExtensions = (locked: boolean) => {
       const writable = editable && !locked && !diffFileReadOnly(projectId, path);
@@ -165,7 +179,9 @@ export function DiffView() {
     });
     const onEdit = EditorView.updateListener.of((update) => {
       if (update.docChanged && !synchronizing && useFilesStore.getState().projectId === projectId) {
-        useFilesStore.getState().setContent(path, update.state.doc.toString());
+        shownText = update.state.doc.toString();
+        useFilesStore.getState().setContent(path, shownText);
+        follow();
       }
     });
     const unregisterMutationOwner = registerEditorMutationOwner({
@@ -181,22 +197,16 @@ export function DiffView() {
           return;
         }
         const content = files.files[path]?.content ?? await readFileContent(projectId, path).catch((error) => {
-          view?.destroy();
-          view = null;
+          mounted?.destroy();
+          mounted = null;
+          mountedRef.current = null;
           navViewRef.current = null;
           if (hostRef.current) hostRef.current.innerHTML = "";
           setError(i18n.t(($) => $.editor.diff.reloadFailed));
           throw error;
         });
         if (cancelled || useFilesStore.getState().projectId !== projectId) return;
-        const current = navViewRef.current;
-        if (!current || current.state.doc.toString() === content) return;
-        synchronizing = true;
-        try {
-          current.dispatch({ filter: false, changes: { from: 0, to: current.state.doc.length, insert: content } });
-        } finally {
-          synchronizing = false;
-        }
+        showText(content);
       },
     });
 
@@ -225,52 +235,35 @@ export function DiffView() {
           return;
         }
 
+        const deletedNumbers = mode === "unified" ? (await import("./deleted-line-numbers")).deletedLineNumbers : [];
         const host = hostRef.current;
-        if (!host) return;
+        if (cancelled || !host) return;
         host.innerHTML = "";
 
-        const lang = languageForPath(path);
-        const readOnly: Extension[] = [
-          EditorState.readOnly.of(true),
-          EditorView.editable.of(false),
-        ];
-        const base: Extension[] = [lineNumbers(), editorTheme(), ...(lang ? [lang] : [])];
-        const oldExt: Extension[] = [...base, ...readOnly];
-        const newExt: Extension[] = [
-          ...base,
-          editability.of(editabilityExtensions(isEditorMutationLocked(projectId))),
-          EditorState.transactionFilter.of((transaction) =>
-            transaction.docChanged && (isEditorMutationLocked(projectId) || diffFileReadOnly(projectId, path))
-              ? []
-              : transaction),
-          ...(editable ? [onEdit, functionKeyTextInput] : readOnly),
-        ];
-
-        if (mode === "split") {
-          const mv = new MergeView({
-            a: { doc: oldText, extensions: oldExt },
-            b: { doc: newText, extensions: newExt },
-            parent: host,
-            highlightChanges: true,
-            gutter: true,
-            collapseUnchanged: { margin: 3, minSize: 4 },
-            diffConfig: MERGE_DIFF_CONFIG,
-          });
-          view = mv;
-          navViewRef.current = mv.b;
-          detachResizer = attachSplitResizer(host);
-        } else {
-          const ev = new EditorView({
-            doc: newText,
-            extensions: [
-              unifiedMergeView({ original: oldText, mergeControls: false, diffConfig: MERGE_DIFF_CONFIG }),
-              ...newExt,
-            ],
-            parent: host,
-          });
-          view = ev;
-          navViewRef.current = ev;
-        }
+        const readOnly = [EditorState.readOnly.of(true), EditorView.editable.of(false)];
+        mounted = mountDiff(host, {
+          ...lookRef.current,
+          path,
+          oldText,
+          newText,
+          mode,
+          oldExtensions: readOnly,
+          newExtensions: [
+            editability.of(editabilityExtensions(isEditorMutationLocked(projectId))),
+            EditorState.transactionFilter.of((transaction) =>
+              transaction.docChanged &&
+              (isEditorMutationLocked(projectId) || diffFileReadOnly(projectId, path) || newerText() !== undefined)
+                ? []
+                : transaction),
+            ...(editable ? [onEdit, functionKeyTextInput] : readOnly),
+            deletedNumbers,
+          ],
+        });
+        navViewRef.current = mounted.nav;
+        mountedRef.current = mounted;
+        shownText = newText;
+        follow();
+        if (mode === "split") detachResizer = attachSplitResizer(host);
         setLoading(false);
       } catch (e) {
         if (!cancelled) {
@@ -284,92 +277,29 @@ export function DiffView() {
     return () => {
       cancelled = true;
       refreshEditabilityRef.current = null;
+      unfollow();
       unregisterMutationOwner();
       detachResizer();
       detachResizer = () => {};
-      view?.destroy();
+      mounted?.destroy();
+      mountedRef.current = null;
       navViewRef.current = null;
       if (hostRef.current) hostRef.current.innerHTML = "";
     };
   }, [diff, mode, projectId, reloadKey]);
 
-  const goChunk = (dir: "next" | "prev") => {
-    const v = navViewRef.current;
-    if (!v) return;
-    const info = getChunks(v.state);
-    if (!info?.chunks.length || !info.side) return;
-    const chunks = info.chunks;
-    const head = v.state.selection.main.head;
-    const index = chunkIndexFor(chunks, info.side, head, dir);
-    if (index === null) return;
-    const offset =
-      dir === "prev" ? chunks.length - 1 : 0;
-    const next = chunks[(index + offset) % chunks.length];
-    const from =
-      info.side === "b" ? next.fromB : next.fromA;
-    v.dispatch({
-      selection: { anchor: from },
-      userEvent: "select.byChunk",
-    });
-    scrollEditorPositionLocally(v, from);
-    v.focus();
-  };
-
-  if (!diff) return null;
   const sharedNote = shared !== null && diffSides(diff.side).editable ? SHARED_NOTE[shared] : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-8 shrink-0 items-center gap-2 border-b px-2">
-        <GitCompare className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="text-[0.6875rem] text-muted-foreground">
-          {t(($) => $.editor.diff[DIFF_SIDE_HEADING[diff.side]])}
-        </span>
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => goChunk("prev")}
-            aria-label={t(($) => $.editor.diff.previousChange)}
-            title={t(($) => $.editor.diff.previousChange)}
-            className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            <ChevronUp className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => goChunk("next")}
-            aria-label={t(($) => $.editor.diff.nextChange)}
-            title={t(($) => $.editor.diff.nextChange)}
-            className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            <ChevronDown className="size-3.5" />
-          </button>
-        </div>
-        <div className="flex overflow-hidden rounded-md border">
-          <button
-            type="button"
-            onClick={() => setMode("split")}
-            aria-label={t(($) => $.editor.diff.splitView)}
-            className={cn(
-              "flex size-6 items-center justify-center",
-              mode === "split" ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent",
-            )}
-          >
-            <Columns2 className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("unified")}
-            aria-label={t(($) => $.editor.diff.unifiedView)}
-            className={cn(
-              "flex size-6 items-center justify-center",
-              mode === "unified" ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent",
-            )}
-          >
-            <Rows3 className="size-3.5" />
-          </button>
-        </div>
-      </div>
+      <DiffToolbar
+        heading={t(($) => $.editor.diff[DIFF_SIDE_HEADING[diff.side]])}
+        mode={mode}
+        onMode={setMode}
+        showUnchanged={showUnchanged}
+        onShowUnchanged={setShowUnchanged}
+        onStep={(direction) => goChunk(navViewRef.current, direction)}
+      />
 
       {sharedNote && (
         <WorkspaceBanner tone="primary">
@@ -380,11 +310,7 @@ export function DiffView() {
 
       <div className="relative min-h-0 flex-1 overflow-auto">
         <div ref={hostRef} className="h-full select-text" />
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-            {t(($) => $.editor.diff.loading)}
-          </div>
-        )}
+        {loading && <DiffLoading overlay />}
         {error && (
           <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-destructive">
             {error}

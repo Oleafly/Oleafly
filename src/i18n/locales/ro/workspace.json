@@ -190,21 +190,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Se încarcă asistentul",
-    "editor": "Se încarcă editorul",
-    "preview": "Se încarcă previzualizarea",
-    "terminal": "Se încarcă terminalul"
-  },
   "terminal": {
     "activity": "Activitate nouă",
     "clipboard": {
       "blocked": "Un program din terminal vrea să copieze text."
     },
     "closeCurrent": "Închide-l pe cel curent",
-    "closeLeft": "Închide-le pe toate din stânga",
     "closeOthers": "Închide-le pe celelalte",
-    "closeRight": "Închide-le pe toate din dreapta",
     "closeTab": "Închide {{title}}",
     "color": "Culoare",
     "dropRefused_one": "Numele acestui fișier conține un caracter de control, așa că terminalul nu îl va scrie.",
@@ -213,7 +205,10 @@
     "errors": {
       "input": "Terminalul nu a putut primi date de intrare de la shell",
       "resize": "Terminalul nu a putut fi redimensionat",
-      "start": "Procesul shell nu a putut porni"
+      "start": "Procesul shell nu a putut porni",
+      "pasteTooLarge": "Textul lipit este prea mare. Lipește cel mult 4 MiB o dată.",
+      "inputBusy": "Procesul shell nu primește date de intrare. Așteaptă sau repornește terminalul.",
+      "closed": "Acest terminal s-a închis."
     },
     "find": {
       "count": "{{current}} din {{total}}",
@@ -232,7 +227,9 @@
     "links": {
       "openFile": "{{modifier}}-clic pentru a deschide",
       "openUrl": "{{modifier}}-clic pentru a deschide în browser",
-      "openUrlFailed": "Linkul nu a putut fi deschis."
+      "openUrlFailed": "Linkul nu a putut fi deschis.",
+      "clickToOpen": "Clic pentru a deschide",
+      "clickToOpenInBrowser": "Clic pentru a deschide în browser"
     },
     "newTerminal": "Terminal nou",
     "openInTerminal": "Deschide în terminal",
@@ -249,15 +246,48 @@
       "many_other": "Încă rulează programe în {{count}} de terminale.",
       "named": "{{process}} încă rulează în {{title}}.",
       "quit": "Ieși",
-      "reload": "Reîncarcă",
       "restart": "Repornește",
-      "switchProject": "Schimbă proiectul",
       "titleMany": "Oprești programele care rulează?",
       "titleOne": "Oprești programul care rulează?",
       "unnamed": "Un program încă rulează în {{title}}."
     },
     "tabs": "Terminale",
-    "titleInput": "Titlul terminalului"
+    "titleInput": "Titlul terminalului",
+    "closeAbove": "Închide-le pe toate de deasupra",
+    "closeActive": "Închide terminalul",
+    "closeBelow": "Închide-le pe toate de dedesubt",
+    "earlyExit": "Procesul shell s-a oprit imediat după ce a pornit.",
+    "excerpt_one": "{{title}}, {{count}} linie",
+    "excerpt_few": "{{title}}, {{count}} linii",
+    "excerpt_other": "{{title}}, {{count}} de linii",
+    "exited": "{{title}} s-a încheiat",
+    "exitedWithCode": "{{title}} s-a încheiat cu codul {{code}}",
+    "stoppedBySignal": "{{title}} a fost oprit de semnalul {{signal}}",
+    "group": {
+      "sideBySide": "Alăturate",
+      "sideBySideLabel_one": "{{count}} terminal alăturat",
+      "sideBySideLabel_few": "{{count}} terminale alăturate",
+      "sideBySideLabel_other": "{{count}} de terminale alăturate",
+      "stacked": "Stivuite",
+      "stackedLabel_one": "{{count}} terminal stivuit",
+      "stackedLabel_few": "{{count}} terminale stivuite",
+      "stackedLabel_other": "{{count}} de terminale stivuite"
+    },
+    "menu": {
+      "addToChat": "Adaugă în conversație"
+    },
+    "relaid": {
+      "sideBySide": "Terminalele sunt acum alăturate",
+      "stacked": "Terminalele sunt acum stivuite"
+    },
+    "splitLimit": "O împărțire poate avea cel mult {{limit}} terminale",
+    "splitSideBySide": "Împarte în panouri alăturate",
+    "splitStacked": "Împarte în panouri stivuite",
+    "switcher": "Schimbă terminalul",
+    "restart": "Repornește",
+    "running_one": "{{count}} program din terminal rulează",
+    "running_few": "{{count}} programe din terminal rulează",
+    "running_other": "{{count}} de programe din terminal rulează"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

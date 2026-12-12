@@ -337,6 +337,14 @@
       "keywords": "pdf vorschau anzeigen ausblenden geteilt nur editor",
       "label": "PDF-Vorschau ein- oder ausblenden"
     },
+    "detachPreview": {
+      "keywords": "pdf vorschau separat neues fenster herauslösen abdocken zweiter bildschirm",
+      "label": "PDF in einem neuen Fenster öffnen"
+    },
+    "dockPreview": {
+      "keywords": "pdf vorschau zurück andocken anhängen fenster",
+      "label": "PDF wieder andocken"
+    },
     "swapEditorPreview": {
       "keywords": "tauschen editor vorschau pdf seiten bereich reihenfolge layout",
       "label": "Editor und Vorschau tauschen"
@@ -425,6 +433,18 @@
     "saveSnippet": {
       "keywords": "textbaustein snippet vorlage speichern auswahl wiederverwenden template save",
       "label": "Auswahl als Textbaustein speichern"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "Terminal verschieben unter Assistent Chat Spalte stapeln andocken move terminal under below assistant chat column stack dock",
+      "label": "Terminal unter den Assistenten verschieben"
+    },
+    "showDiff": {
+      "label": "Vergleich anzeigen",
+      "keywords": "Vergleich Änderungen Beitrag Bearbeitungen Agent prüfen vergleichen diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Diktat starten",
+      "keywords": "diktieren Diktat Stimme Sprache Mikrofon transkribieren dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -550,7 +570,8 @@
   },
   "devMenu": {
     "inspect": "Untersuchen",
-    "refreshApp": "App neu laden"
+    "refreshApp": "App neu laden",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1086,7 +1107,7 @@
         "saveFailed": "Die Einstellung für PhiTeX konnte nicht gespeichert werden. Versuchen Sie es erneut."
       },
       "pdfReview": {
-        "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. In der Prüfen-Liste des Assistenten können Sie außerdem eine einzelne Änderung in einer Datei rückgängig machen oder wiederholen. Standardmäßig aus, solange die Funktion in der Beta ist.",
+        "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen. Standardmäßig aus, solange die Funktion in der Beta ist.",
         "label": "PDF-Durchsicht"
       },
       "researchTasks": {
@@ -1259,7 +1280,7 @@
     "continueMerge": "Merge abschließen",
     "copyCommitId": "Commit-ID kopieren",
     "create": "Anlegen",
-    "createBranch": "Branch anlegen…",
+    "createBranch": "Branch anlegen",
     "credentialRemoved": "Die gespeicherten Zugangsdaten wurden aus diesem Git-Remote entfernt.",
     "credentialWarning": "Ältere Oleafly-Versionen haben Zugangsdaten in diesem Git-Remote gespeichert.",
     "discard": "Änderungen verwerfen",
@@ -1345,7 +1366,14 @@
     "workingChangeCount_one": "{{count}} Änderung in der Arbeitskopie",
     "workingChangeCount_other": "{{count}} Änderungen in der Arbeitskopie",
     "useCurrent": "Aktuelle verwenden",
-    "useIncoming": "Eingehende verwenden"
+    "useIncoming": "Eingehende verwenden",
+    "openChanges": "Änderungen öffnen",
+    "searchRefs": "Refs durchsuchen",
+    "searchRefsLabel": "Refs durchsuchen",
+    "currentBranchTag": "aktuell",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Keine passenden Branches",
+    "finishMergeToSwitch": "Schließen Sie den Merge ab, bevor Sie den Branch wechseln."
   },
   "splash": {
     "initializing": "Oleafly wird vorbereitet",

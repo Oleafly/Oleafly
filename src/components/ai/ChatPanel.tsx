@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ResearchAssistant } from "@/components/ai/ResearchAssistant";
+import { AgentTabsHost } from "@/components/ai/tabs/AgentTabsHost";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useSettingsStore } from "@/store/settings";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ export function ChatPanel() {
   const setFloating = useSettingsStore((s) => s.setChatFloating);
   if (floating) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 bg-sidebar p-6 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-3 bg-background p-6 text-center">
         <p className="text-sm text-muted-foreground">{t(($) => $.ai.shell.floatingNotice)}</p>
         <Button size="sm" onClick={() => setFloating(false)}>{t(($) => $.ai.shell.dockBack)}</Button>
       </div>
@@ -19,7 +19,7 @@ export function ChatPanel() {
   return (
     <div className="relative h-full">
       <ErrorBoundary surface="assistant panel">
-        <ResearchAssistant />
+        <AgentTabsHost sidebarToggle />
       </ErrorBoundary>
     </div>
   );

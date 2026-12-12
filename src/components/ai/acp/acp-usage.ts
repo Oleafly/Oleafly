@@ -67,10 +67,11 @@ export function toUsageSnapshot(usage: AcpSessionUsage | null | undefined): Usag
   if (windows.length > 0) {
     snapshot.plan = { label: usage.auth?.plan ?? usage.auth?.label ?? undefined, windows };
   }
-  for (const entry of (usage.modelUsage ?? []).slice(0, 4)) {
-    const total = (entry.tokens.inputTokens ?? 0) + (entry.tokens.outputTokens ?? 0);
-    notes.push(i18n.t(($) => $.ai.acp.usage.modelTokens, { model: entry.model, tokens: formatNumber(total) }));
-  }
+  const models = (usage.modelUsage ?? []).slice(0, 4).map((entry) => ({
+    model: entry.model,
+    tokens: (entry.tokens.inputTokens ?? 0) + (entry.tokens.outputTokens ?? 0),
+  }));
+  if (models.length > 0) snapshot.models = models;
   if (notes.length > 0) snapshot.notes = notes;
   if (usage.planMarkdown) snapshot.planMarkdown = usage.planMarkdown;
   return snapshot;
@@ -78,12 +79,4 @@ export function toUsageSnapshot(usage: AcpSessionUsage | null | undefined): Usag
 
 export function canRefreshPlan(session: AcpSession): boolean {
   return (session.availableCommands ?? []).some((command) => command.name === "usage" || command.name === "status");
-}
-
-export function usageTooltip(snapshot: UsageSnapshot): string {
-  if (snapshot.context && snapshot.context.size > 0) {
-    const percent = Math.round((snapshot.context.used / snapshot.context.size) * 100);
-    return i18n.t(($) => $.ai.acp.usage.contextShare, { percent });
-  }
-  return i18n.t(($) => $.ai.acp.usage.tooltip);
 }

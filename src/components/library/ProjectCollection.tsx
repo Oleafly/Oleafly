@@ -25,6 +25,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { Book, BOOK_COLOR_OPTIONS, useBookColorLabels } from "@/components/library/Book";
 import {
@@ -49,12 +50,14 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { FolderStateLine, type UnavailableFolder } from "@/components/library/folder-state";
 import { projectEngineLabel } from "@/components/library/project-search";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
+import { useSettledValue } from "@/hooks/use-settled-value";
 import { isFolderProject } from "@/lib/library-projects";
 import { projectModifiedLabel } from "@/lib/project-format";
 import type { ProjectInfo } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { CheckBadge } from "@/components/ui/check-badge";
+import { ProjectCoverMark } from "@/components/ui/project-cover-mark";
 import { LIBRARY_ITEM, LIBRARY_ITEM_LOCKED } from "@/components/library/marquee-selection";
 import { isSelectionModifier, useLibrarySelectionStore } from "@/store/library-selection";
 
@@ -227,6 +230,33 @@ const DROPDOWN_MENU_KIT: MenuKit = {
   SubContent: DropdownMenuSubContent,
 };
 
+function CustomColorItem({
+  Item,
+  color,
+  onPick,
+}: Readonly<{ Item: MenuKit["Item"]; color: string; onPick: (hex: string) => void }>) {
+  const { t } = useTranslation(["library"]);
+  const input = useRef<HTMLInputElement>(null);
+  const [picking, pick] = useSettledValue(onPick);
+  const custom = !BOOK_COLOR_OPTIONS.some((option) => option.hex === color);
+  const label = t(($) => $.library.colors.custom);
+  return (
+    <Item
+      aria-label={label}
+      onSelect={(event) => {
+        event.preventDefault();
+        input.current?.click();
+      }}
+    >
+      <span className="mr-1.5">
+        <ColorPicker inputRef={input} ariaLabel={label} value={picking ?? (custom ? color : "")} onChange={pick} />
+      </span>
+      {label}
+      {custom && <CheckBadge className="ml-auto" />}
+    </Item>
+  );
+}
+
 function ProjectMenuItems({
   project: p,
   color,
@@ -279,6 +309,7 @@ function ProjectMenuItems({
             {color === c.hex && <CheckBadge className="ml-auto" />}
           </Item>
         ))}
+        <CustomColorItem Item={Item} color={color} onPick={(hex) => actions.setColor(p.id, hex)} />
       </SubContent>
     </Sub>
   );
@@ -535,16 +566,9 @@ function RowThumbnail({
 }: Readonly<{ color: string; faded: boolean; thumb: string | null | undefined; selected: boolean }>) {
   return (
     <span className="relative shrink-0">
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative block h-12 w-9 overflow-hidden rounded-[4px] border border-black/10 shadow-sm",
-          faded && "opacity-60 grayscale",
-        )}
-        style={{ backgroundColor: color }}
-      >
+      <ProjectCoverMark color={color} size="lg" className={cn("shadow-sm", faded && "opacity-60 grayscale")}>
         {thumb ? <img src={thumb} alt="" draggable={false} className="size-full object-cover object-top" /> : null}
-      </span>
+      </ProjectCoverMark>
       {selected ? <CheckBadge className="absolute -right-1.5 -top-1.5 shadow-sm" /> : null}
     </span>
   );

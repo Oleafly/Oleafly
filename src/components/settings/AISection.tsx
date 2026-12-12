@@ -74,6 +74,7 @@ import { useSettingsTab } from "./use-settings-tab";
 
 const AcpAgentsTab = lazy(() => import("./ai/AcpAgentsTab").then((module) => ({ default: module.AcpAgentsTab })), { warm: () => intended("settings") });
 const ToolsTab = lazy(() => import("./ai/ToolsTab").then((module) => ({ default: module.ToolsTab })), { warm: () => intended("settings") });
+const DictationTab = lazy(() => import("./ai/DictationTab").then((module) => ({ default: module.DictationTab })), { warm: () => intended("settings") });
 
 type DiscoveryResult =
   | { ok: true; models: ProviderModel[] }
@@ -804,6 +805,9 @@ export function AISection() {
           <TabsTrigger value="tools" data-testid="ai-settings-tab-tools">
             {t(($) => $.settings.ai.tools.tabLabel)}
           </TabsTrigger>
+          <TabsTrigger value="dictation" data-testid="ai-settings-tab-dictation">
+            {t(($) => $.settings.ai.section.tabs.dictation)}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="providers">
@@ -897,6 +901,12 @@ export function AISection() {
             }
           >
             <ToolsTab />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="dictation">
+          <Suspense fallback={null}>
+            <DictationTab />
           </Suspense>
         </TabsContent>
       </Tabs>

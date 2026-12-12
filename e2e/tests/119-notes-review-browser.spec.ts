@@ -36,7 +36,8 @@ test.describe("Notes review", () => {
     const dock = page.locator("[data-prompt-state]:visible");
     await expect(dock).toHaveAttribute("data-prompt-state", "expanded");
     await expect(dock.getByText("Connect an AI provider to continue")).toBeVisible();
-    await expect(dock.getByRole("button", { name: "Connect a provider" })).toBeVisible();
+    await expect(dock.getByRole("button", { name: "Connect an AI provider", exact: true })).toBeVisible();
+    await expect(dock.getByTestId("composer-strip")).toHaveCount(0);
     await expect(notes.composer).toHaveCount(0);
   });
 
@@ -225,6 +226,9 @@ test.describe("Notes review", () => {
     expect(await notes.text("masking")).toBe(before);
 
     await notes.conversation.getByTestId("worked-steps-toggle").click();
+    for (const toggle of await notes.conversation.locator('[data-testid="exploration-group"] > button[aria-expanded="false"]').all()) {
+      await toggle.click();
+    }
     const card = notes.conversation.locator('[data-tool-name="propose_note_edits"]');
     await expect(card).toHaveAttribute("data-tool-status", "done");
     await expect(card).toHaveAttribute("data-tool-result", "success");

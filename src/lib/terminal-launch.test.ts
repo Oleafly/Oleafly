@@ -199,7 +199,7 @@ describe("terminal launches", () => {
       launch: { command: "C:\\Program Files\\Claude\\claude.exe", args: ["login"] },
       env: { CLAUDE_CONFIG_DIR: "D:\\cfg" },
     });
-    expect(state.tabs.find((tab) => tab.id === terminalId)?.initialInput).toBeUndefined();
+    expect(state.tabs.find((tab) => tab.id === terminalId)?.typed).toBeUndefined();
     expect(state.activeId).toBe(terminalId);
     expect(useSettingsStore.getState().terminalOpen).toBe(true);
     expect(lifecycle.requestTerminalPrompt).not.toHaveBeenCalled();

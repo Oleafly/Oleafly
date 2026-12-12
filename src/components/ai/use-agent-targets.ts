@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { i18n } from "@/i18n";
 import { acpCatalog, acpUsable } from "@/lib/acp";
@@ -10,20 +10,35 @@ interface ProviderGroup {
   models: readonly { id: string; name?: string; trust?: string }[];
 }
 
-export function useAgentTargets(projectId: string | null, groups: readonly ProviderGroup[]) {
+const ACP_CATALOG_KEY = ["acp", "catalog"];
+const watchedClients = new WeakSet<QueryClient>();
+
+export function refreshAcpCatalog(client: QueryClient): Promise<void> {
+  return client
+    .cancelQueries({ queryKey: ACP_CATALOG_KEY })
+    .then(() => client.invalidateQueries({ queryKey: ACP_CATALOG_KEY }));
+}
+
+function watchCatalogChanges(client: QueryClient): void {
+  if (watchedClients.has(client)) return;
+  watchedClients.add(client);
+  window.addEventListener("oleafly:acp-catalog-changed", () => void refreshAcpCatalog(client));
+}
+
+export function useAcpCatalog(enabled: boolean) {
   const queryClient = useQueryClient();
-  useEffect(() => {
-    const refresh = () => { void queryClient.invalidateQueries({ queryKey: ["acp", "catalog"] }); };
-    window.addEventListener("oleafly:acp-catalog-changed", refresh);
-    return () => window.removeEventListener("oleafly:acp-catalog-changed", refresh);
-  }, [queryClient]);
-  const catalog = useQuery({
-    queryKey: ["acp", "catalog"],
+  useEffect(() => watchCatalogChanges(queryClient), [queryClient]);
+  return useQuery({
+    queryKey: ACP_CATALOG_KEY,
     queryFn: () => acpCatalog(false),
-    enabled: !!projectId,
+    enabled,
     staleTime: 30_000,
     retry: false,
   });
+}
+
+export function useAgentTargets(projectId: string | null, groups: readonly ProviderGroup[]) {
+  const catalog = useAcpCatalog(!!projectId);
   return useMemo<DelegationTarget[]>(() => [
     ...(catalog.data ?? []).filter((agent) => acpUsable(agent)).map((agent) => ({
       id: agent.definition.id,

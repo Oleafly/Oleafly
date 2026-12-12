@@ -1,19 +1,30 @@
-import { useState } from "react";
-import { Check, Code2, Copy, FolderDown, Image as ImageIcon } from "lucide-react";
+import { Suspense, useState } from "react";
+import { Check, Code2, Copy, FolderDown, Image as ImageIcon, Maximize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n";
 import type { ToolEntry } from "@/store/chats";
 import { TikzSourceView } from "@/components/ai/TikzSourceView";
 import { useAttachmentUrl } from "@/components/ai/composer/use-attachment-url";
+import { Button } from "@/components/ui/button";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { attachmentRead } from "@/lib/attachments";
 import { bytesToBase64 } from "@/lib/base64";
 import { logError } from "@/lib/log";
+import { lazy } from "@/lib/preloadable";
 import { writeProjectBytes } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
+
+const AttachmentPreviewDialog = lazy(() => import("@/components/ai/composer/AttachmentPreviewDialog"));
+
+const PAGE_RENDERS = /(?:^|__)(?:compile|verify_pdf_pages)$/u;
+
+export function isPageRender(tc: Pick<ToolEntry, "name">): boolean {
+  return PAGE_RENDERS.test(tc.name);
+}
 
 export function lastFinishedPicture(tools: readonly ToolEntry[]): ToolEntry[] {
   for (let i = tools.length - 1; i >= 0; i--) {
@@ -67,12 +78,14 @@ async function saveToolPicture(tc: ToolEntry): Promise<string | null> {
 export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
   const { t } = useTranslation(["common", "ai"]);
   const [view, setView] = useState<"image" | "code">("image");
+  const [enlarged, setEnlarged] = useState(false);
   const { copied, copy } = useCopyStatus();
   const [saving, setSaving] = useState(false);
   const projectId = useFilesStore((state) => state.projectId);
   const stored = useAttachmentUrl(projectId, tc.image ? undefined : tc.imageRef);
   const imageUrl = tc.image ?? stored.url ?? undefined;
   const hasCode = Boolean(tc.code);
+  const saveable = !isPageRender(tc);
   const label =
     tc.name === "preview_figure"
       ? t(($) => $.ai.toolPicture.figurePreviewAlt)
@@ -97,16 +110,18 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
   const pill = (active: boolean) =>
     cn(
       "flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors",
-      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+      active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
     );
   const iconButton =
     "flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60";
+  const enlarge = t(($) => $.ai.toolPicture.enlarge);
   return (
     <div data-testid="tool-picture-body" className="bg-background">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b px-2 py-1">
-        <span />
-        {hasCode ? (
-          <div className="flex h-7 items-center rounded-full bg-muted p-0.5 text-[0.6875rem] font-medium">
+      {hasCode ? (
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b px-2 py-1">
+          <span />
+          <div className="relative isolate flex h-7 items-center rounded-full bg-muted p-0.5 text-[0.6875rem] font-medium">
+            <SlidingHighlight className="rounded-full bg-primary" />
             <button
               type="button"
               data-testid="tool-picture-view-image"
@@ -130,30 +145,8 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
               {t(($) => $.ai.toolPicture.tikzTab)}
             </button>
           </div>
-        ) : (
-          <span />
-        )}
-        <div className="flex items-center justify-end gap-0.5">
-          <Tooltip
-            label={
-              saving ? t(($) => $.ai.toolPicture.saving) : t(($) => $.ai.toolPicture.saveToProject)
-            }
-          >
-            <button
-              type="button"
-              data-testid="tool-picture-save"
-              aria-label={t(($) => $.ai.toolPicture.saveToProject)}
-              disabled={saving}
-              onClick={() => void saveToProject()}
-              className={iconButton}
-            >
-              <FolderDown className="size-3.5" />
-            </button>
-          </Tooltip>
-          {hasCode && (
-            <Tooltip
-              label={copied ? t(($) => $.common.actions.copied) : t(($) => $.ai.toolPicture.copyCode)}
-            >
+          <div className="flex items-center justify-end gap-0.5">
+            <Tooltip label={copied ? t(($) => $.common.actions.copied) : t(($) => $.ai.toolPicture.copyCode)}>
               <button
                 type="button"
                 data-testid="tool-picture-copy"
@@ -164,21 +157,63 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               </button>
             </Tooltip>
-          )}
+          </div>
         </div>
-      </div>
+      ) : null}
       {view === "image" || !hasCode ? (
-        <div className="p-2">
-          <img
-            src={imageUrl}
-            alt={label}
-            data-testid="tool-image"
-            className="mx-auto max-h-80 max-w-full rounded object-contain"
-          />
+        <div className="group/picture relative w-fit max-w-full p-1.5">
+          <button
+            type="button"
+            data-testid="tool-picture-enlarge-image"
+            aria-label={`${enlarge}: ${label}`}
+            disabled={!imageUrl}
+            onClick={() => setEnlarged(true)}
+            className="block cursor-zoom-in rounded"
+          >
+            <img
+              src={imageUrl}
+              alt={label}
+              data-testid="tool-image"
+              className="max-h-24 w-auto max-w-full rounded object-contain"
+            />
+          </button>
+          <div className="pointer-events-none absolute right-2.5 top-2.5 flex gap-1 opacity-0 transition-opacity group-focus-within/picture:pointer-events-auto group-focus-within/picture:opacity-100 group-hover/picture:pointer-events-auto group-hover/picture:opacity-100">
+            <Tooltip label={enlarge}>
+              <Button
+                type="button"
+                size="icon-compact"
+                variant="secondary"
+                aria-label={enlarge}
+                data-testid="tool-picture-enlarge"
+                disabled={!imageUrl}
+                onClick={() => setEnlarged(true)}
+              >
+                <Maximize2 aria-hidden />
+              </Button>
+            </Tooltip>
+            {saveable ? (
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                data-testid="tool-picture-save"
+                disabled={saving}
+                onClick={() => void saveToProject()}
+              >
+                <FolderDown aria-hidden />
+                {saving ? t(($) => $.ai.toolPicture.saving) : t(($) => $.ai.toolPicture.saveToProject)}
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : (
         <TikzSourceView source={tc.code ?? ""} />
       )}
+      {enlarged && imageUrl ? (
+        <Suspense fallback={null}>
+          <AttachmentPreviewDialog open name={label} url={imageUrl} onClose={() => setEnlarged(false)} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

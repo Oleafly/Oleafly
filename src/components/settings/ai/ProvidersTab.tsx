@@ -27,6 +27,7 @@ import { DEFAULT_OLLAMA_HOST } from "@/lib/ollama";
 import { cn } from "@/lib/utils";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
 import { ModelManager, ModelMetadataStatusLine } from "./ModelManager";
+import { OrphanedFavorites } from "./OrphanedFavorites";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { CheckBadge } from "@/components/ui/check-badge";
@@ -121,7 +122,7 @@ function OllamaModelChoice({
         <SelectTrigger className="h-8 flex-1">
           <SelectValue placeholder={t(($) => $.settings.ai.providers.ollama.modelPlaceholder)} />
         </SelectTrigger>
-        <SelectContent className="z-[100]">
+        <SelectContent>
           {models.map((id) => (
             <SelectItem key={id} value={id}>
               {id}
@@ -176,7 +177,7 @@ function OllamaHostControls({
           value={host}
           onChange={(e) => onHostChange(e.target.value)}
           placeholder={DEFAULT_OLLAMA_HOST}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
+          className="w-full rounded-md border border-input bg-transparent dark:bg-field px-3 py-2 font-mono text-xs"
         />
       )}
     </>
@@ -234,7 +235,7 @@ function OllamaSetup({
       </div>
 
       {status === "down" && (
-        <div className="space-y-2 rounded-md border border-dashed bg-background p-3 text-[0.6875rem] text-muted-foreground">
+        <div className="space-y-2 rounded-md border border-dashed bg-card p-3 text-[0.6875rem] text-muted-foreground">
           <p>
             <Trans
               ns="settings"
@@ -426,7 +427,7 @@ export function ProvidersTab({
                   placeholder={t(($) => $.settings.ai.providers.keyPlaceholder)}
                   data-testid={`ai-provider-key-${p.id}`}
                   autoFocus={hasSaved}
-                  className="flex-1 rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
+                  className="flex-1 rounded-md border border-input bg-transparent dark:bg-field px-3 py-2 font-mono text-xs"
                 />
               ) : (
                 <Button
@@ -538,7 +539,7 @@ export function ProvidersTab({
                           <SelectTrigger className="h-8 flex-1">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent className="z-[100]">
+                          <SelectContent>
                             {enabled.map((m) => (
                               <SelectItem key={m.id} value={m.id}>
                                 {m.name}
@@ -664,6 +665,8 @@ export function ProvidersTab({
           );
         })}
       </div>
+
+      <OrphanedFavorites />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ModelMetadataStatusLine />

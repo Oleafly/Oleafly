@@ -2,6 +2,8 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -13,19 +15,25 @@ import { flushSync } from "react-dom";
 import type { ChatMessage } from "@/store/chats";
 import type { ResearchChatActions } from "@/lib/chat-activity";
 import { MessageItem, type MessageAction } from "@/components/ai/chat-parts";
-import type { MessageActionState } from "@/components/ai/chat-replay";
+import { createChatPathResolver, type ChatPathResolverInput } from "@/components/ai/chat-path-resolver";
+import {
+  attachConversationFollow,
+  CHAT_SCROLL_TO_INDEX_EVENT,
+  contentOffset,
+  isLaidOut,
+  JUMP_GAP_PX,
+  onHoldChatAnchor,
+  rememberReadingPosition,
+  restoredPosition,
+  setScrollTop,
+} from "@/components/ai/chat-scroll";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
+import type { ConversationFollow, FollowControl } from "@/components/ai/use-conversation-follow";
 import { liveMessageFor, type LiveMessageStore } from "@/components/ai/live-message";
+import { PathResolverProvider, usePathResolver } from "@/components/ui/path-resolver";
 
-export interface RenderedMessage {
-  key: string;
-  index: number;
-  live: boolean;
-  isLatestAssistant: boolean;
-  msg: ChatMessage;
-  actions?: MessageActionState;
-}
+export type { RenderedMessage } from "@/components/ai/message-list-types";
 
-export const CHAT_SCROLL_TO_INDEX_EVENT = "oleafly:chat-scroll-to-index";
 const MIN_ESTIMATED_HEIGHT = 64;
 const MAX_ESTIMATED_HEIGHT = 6_000;
 const INITIAL_ROWS = 10;
@@ -33,9 +41,95 @@ const MIN_INITIAL_ROWS = 2;
 const INITIAL_HEIGHT_PX = 2_400;
 const OVERSCAN_PX = 800;
 const ROW_GAP = 12;
-const TOOL_ROW_HEIGHT = 24;
+const TOOL_ROW_HEIGHT = 37;
+const HOLD_MS = 1_000;
+const JUMP_MS = 1_500;
+
+const USER_SCROLL_INPUTS = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
 
 const estimates = new WeakMap<ChatMessage, number>();
+
+interface ChatJump {
+  index: number;
+  behavior?: ScrollBehavior;
+  target: number;
+  until: number;
+}
+
+interface RowLayout {
+  readonly offsets: readonly number[];
+  readonly top: number;
+  readonly reflowed: boolean;
+  readonly keepsPlace: boolean;
+}
+
+function anchorShift(layout: RowLayout, index: number, previous: number, height: number): number {
+  if (!layout.keepsPlace) return 0;
+  const rowTop = layout.offsets[index] ?? 0;
+  if ((layout.offsets[index + 1] ?? 0) <= layout.top) return height - previous;
+  if (layout.reflowed && rowTop < layout.top && previous > 0) return ((height - previous) * (layout.top - rowTop)) / previous;
+  return 0;
+}
+
+function resizedRows(
+  entries: readonly ResizeObserverEntry[],
+  messages: readonly RenderedMessage[],
+  heights: Map<string, number>,
+  layout: RowLayout,
+): { changed: boolean; anchorDelta: number } {
+  let changed = false;
+  let anchorDelta = 0;
+  for (const entry of entries) {
+    const row = entry.target as HTMLElement;
+    const key = row.dataset.messageKey;
+    const index = Number(row.dataset.mmIndex);
+    if (!key || !Number.isInteger(index)) continue;
+    const height = entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height;
+    const message = messages[index];
+    if (!message) continue;
+    const previous = heights.get(key) ?? estimateMessageHeight(message.msg);
+    if (Math.abs(previous - height) < 1) continue;
+    heights.set(key, height);
+    changed = true;
+    anchorDelta += anchorShift(layout, index, previous, height);
+  }
+  return { changed, anchorDelta };
+}
+
+function settleScroll(
+  element: HTMLElement,
+  held: { readonly anchor: HTMLElement; readonly top: number } | null,
+  jump: ChatJump | null,
+  move: { readonly anchorDelta: number; readonly pinned: boolean; readonly jumpTo: (index: number) => number },
+): void {
+  if (held) {
+    const drift = held.anchor.getBoundingClientRect().top - held.top;
+    if (drift) element.scrollTop += drift;
+    return;
+  }
+  if (jump) {
+    const target = move.jumpTo(jump.index);
+    if (Math.abs(target - jump.target) >= 1) {
+      jump.target = target;
+      setScrollTop(element, target, jump.behavior);
+    }
+    return;
+  }
+  if (move.anchorDelta) element.scrollTop += move.anchorDelta;
+  if (move.pinned) setScrollTop(element, element.scrollHeight);
+}
+
+function jumpTarget(
+  scroller: HTMLElement,
+  list: HTMLElement | null,
+  offsets: readonly number[],
+  index: number,
+): number {
+  const listTop = list ? contentOffset(list, scroller) : 0;
+  const top = Math.max(0, listTop + (offsets[index] ?? 0) - JUMP_GAP_PX);
+  const max = scroller.scrollHeight - scroller.clientHeight;
+  return max > 0 ? Math.min(top, max) : top;
+}
 
 export function estimateMessageHeight(msg: ChatMessage): number {
   const cached = estimates.get(msg);
@@ -112,9 +206,27 @@ export function visibleRange(
   return { start, end: Math.min(count, last + 1), visible };
 }
 
-function setScrollTop(element: HTMLDivElement, top: number, behavior?: ScrollBehavior) {
-  if (typeof element.scrollTo === "function") element.scrollTo({ top, behavior });
-  else element.scrollTop = top;
+function restoredIndex(
+  messages: readonly RenderedMessage[],
+  control: FollowControl | null,
+  chatId: string | null,
+): { index: number; offset: number } | null {
+  const position = control ? restoredPosition(chatId) : null;
+  if (!position) return null;
+  const index = messages.findIndex((entry) => entry.key === position.key);
+  return index < 0 ? null : { index, offset: position.offset };
+}
+
+function firstWindow(
+  messages: readonly RenderedMessage[],
+  control: FollowControl | null,
+  chatId: string | null,
+): { start: number; end: number } {
+  const restored = restoredIndex(messages, control, chatId);
+  if (!restored) return { start: initialMountIndex(messages), end: messages.length };
+  const offsets = messageOffsets(messages, new Map());
+  const range = visibleRange(offsets, offsets[restored.index] + restored.offset, INITIAL_HEIGHT_PX);
+  return { start: range.start, end: range.end };
 }
 
 const noSubscription = () => () => {};
@@ -127,6 +239,7 @@ const MessageRow = memo(function MessageRow({
   renderExtras,
   live,
   onMessageAction,
+  assistantName,
 }: Readonly<{
   entry: RenderedMessage;
   isLast: boolean;
@@ -135,6 +248,7 @@ const MessageRow = memo(function MessageRow({
   renderExtras?: (entry: RenderedMessage) => ReactNode;
   live?: LiveMessageStore;
   onMessageAction?: (action: MessageAction, messageId: string) => void;
+  assistantName?: string;
 }>) {
   const current = () => liveMessageFor(entry.msg, live?.get() ?? null);
   const msg = useSyncExternalStore(live?.subscribe ?? noSubscription, current, current);
@@ -151,6 +265,13 @@ const MessageRow = memo(function MessageRow({
       <MessageItem
         msg={msg}
         live={entry.live}
+        activity={entry.activity}
+        approvalWaiting={entry.approvalWaiting}
+        approvalWaitingId={entry.approvalWaitingId}
+        turn={entry.turn}
+        todos={entry.todos}
+        latest={entry.isLatestAssistant}
+        assistantName={assistantName}
         actions={actions}
         expansionScope={`${chatId ?? "chat"}:${entry.key}`}
         regenerateKind={entry.actions?.regenerate}
@@ -167,6 +288,9 @@ export function MessageList({
   chatId,
   scrollRef,
   nearBottomRef,
+  follow,
+  assistantName,
+  paths,
   renderExtras,
   actions,
   live,
@@ -175,23 +299,34 @@ export function MessageList({
   messages: readonly RenderedMessage[];
   chatId: string | null;
   scrollRef: RefObject<HTMLDivElement | null>;
-  nearBottomRef: MutableRefObject<boolean>;
+  nearBottomRef?: MutableRefObject<boolean>;
+  follow?: ConversationFollow;
+  assistantName?: string;
+  paths?: ChatPathResolverInput;
   renderExtras?: (entry: RenderedMessage) => ReactNode;
   actions?: ResearchChatActions;
   live?: LiveMessageStore;
   onMessageAction?: (action: MessageAction, messageId: string) => void;
 }>) {
+  const control = follow?.control ?? null;
+  const controlRef = useRef(control);
+  controlRef.current = control;
+  const chatIdRef = useRef(chatId);
+  chatIdRef.current = chatId;
+  const listRef = useRef<HTMLDivElement>(null);
+  const heldRef = useRef<{ anchor: HTMLElement; top: number; at: number } | null>(null);
+  const jumpRef = useRef<ChatJump | null>(null);
+  const widthRef = useRef(0);
   const heightsRef = useRef(new Map<string, number>());
   const heightsVersionRef = useRef(0);
   const [windowState, setWindowState] = useState(() => ({
     chatId,
     count: messages.length,
-    start: initialMountIndex(messages),
-    end: messages.length,
+    ...firstWindow(messages, control, chatId),
   }));
   let windowRange = windowState;
   if (windowState.chatId !== chatId) {
-    windowRange = { chatId, count: messages.length, start: initialMountIndex(messages), end: messages.length };
+    windowRange = { chatId, count: messages.length, ...firstWindow(messages, control, chatId) };
     setWindowState(windowRange);
   } else if (windowState.count !== messages.length) {
     const atEnd = windowState.end >= windowState.count && messages.length > windowState.count;
@@ -228,13 +363,26 @@ export function MessageList({
     return offsets;
   }, []);
   const offsets = currentOffsets();
+  const tree = paths?.tree;
+  const projectRoot = paths?.projectRoot ?? null;
+  const openFile = paths?.openFile;
+  const revealFolder = paths?.revealFolder;
+  const outerResolver = usePathResolver();
+  const ownResolver = useMemo(
+    () => (tree ? createChatPathResolver({ tree, projectRoot, openFile, revealFolder }) : null),
+    [tree, projectRoot, openFile, revealFolder],
+  );
 
   const updateWindow = useCallback((urgent = false) => {
     const element = scrollRef.current;
-    if (!element) return;
+    if (!element || !isLaidOut(element)) return;
     const offsetsNow = currentOffsets();
     const next = visibleRange(offsetsNow, element.scrollTop, element.clientHeight);
     element.dataset.chatVisibleIndex = String(next.visible);
+    const reading = messagesRef.current[next.visible];
+    if (reading && controlRef.current) {
+      rememberReadingPosition(chatIdRef.current, reading.key, element.scrollTop - (offsetsNow[next.visible] ?? 0));
+    }
     if (visibleIndexRef.current !== next.visible) {
       visibleIndexRef.current = next.visible;
       element.dispatchEvent(new CustomEvent("oleafly:chat-visible-index", { detail: next.visible }));
@@ -252,8 +400,10 @@ export function MessageList({
 
   const count = messages.length;
   useEffect(() => {
+    if (control) return;
     const element = scrollRef.current;
     if (!element) return;
+    const pinned = () => nearBottomRef?.current ?? false;
     const switched = previousChatRef.current !== chatId;
     const appended = previousCountRef.current < count;
     previousChatRef.current = chatId;
@@ -263,16 +413,16 @@ export function MessageList({
       heightsVersionRef.current += 1;
       visibleIndexRef.current = null;
       requestAnimationFrame(() => {
-        if (nearBottomRef.current && element.scrollHeight <= 0) {
+        if (pinned() && element.scrollHeight <= 0) {
           element.dataset.chatVisibleIndex = String(Math.max(0, count - 1));
           return;
         }
-        if (nearBottomRef.current) setScrollTop(element, element.scrollHeight);
+        if (pinned()) setScrollTop(element, element.scrollHeight);
         updateWindow();
       });
       return;
     }
-    if (appended && nearBottomRef.current) {
+    if (appended && pinned()) {
       requestAnimationFrame(() => {
         setScrollTop(element, element.scrollHeight);
         updateWindow();
@@ -280,29 +430,84 @@ export function MessageList({
       return;
     }
     updateWindow();
-  }, [chatId, count, nearBottomRef, scrollRef, updateWindow]);
+  }, [chatId, control, count, nearBottomRef, scrollRef, updateWindow]);
+
+  const placeFollowedThread = useCallback(() => {
+    void count;
+    const element = scrollRef.current;
+    if (!control || !element) return;
+    const switched = previousChatRef.current !== chatId;
+    const grew = previousCountRef.current < messagesRef.current.length;
+    previousChatRef.current = chatId;
+    previousCountRef.current = messagesRef.current.length;
+    if (!switched) {
+      if (grew && control.mode === "following" && windowRef.current.end < messagesRef.current.length) {
+        setScrollTop(element, element.scrollHeight);
+      }
+      updateWindow();
+      return;
+    }
+    heightsRef.current = new Map();
+    heightsVersionRef.current += 1;
+    visibleIndexRef.current = null;
+    const restored = restoredIndex(messagesRef.current, control, chatId);
+    if (restored) setScrollTop(element, (currentOffsets()[restored.index] ?? 0) + restored.offset);
+    else setScrollTop(element, element.scrollHeight);
+    control.update(restored ? "released" : "following", !restored);
+    updateWindow();
+  }, [chatId, control, count, currentOffsets, scrollRef, updateWindow]);
+  useLayoutEffect(placeFollowedThread, [placeFollowedThread]);
+  useEffect(placeFollowedThread, [placeFollowedThread]);
+
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!control || !element) return;
+    return attachConversationFollow(element, control, () => chatIdRef.current);
+  }, [control, scrollRef]);
+
+  useEffect(
+    () =>
+      onHoldChatAnchor((anchor) => {
+        const element = scrollRef.current;
+        if (!element?.contains(anchor)) return;
+        const engine = controlRef.current?.engine;
+        if (engine && !engine.holdAnchor(anchor)) return;
+        heldRef.current = { anchor, top: anchor.getBoundingClientRect().top, at: performance.now() };
+      }),
+    [scrollRef],
+  );
 
   const observedWindow = `${windowRange.start}:${windowRange.end}:${count}`;
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
     element.style.overflowAnchor = "none";
-    const onScroll = () => updateWindow(true);
+    const onScroll = () => {
+      const jump = jumpRef.current;
+      if (jump && Math.abs(element.scrollTop - jump.target) < 1) jumpRef.current = null;
+      updateWindow(true);
+    };
     const scrollToIndex = (event: Event) => {
       const detail = (event as CustomEvent<{ index?: number; behavior?: ScrollBehavior }>).detail;
       const index = Math.max(0, Math.min(messagesRef.current.length - 1, detail?.index ?? 0));
       const offsetsNow = currentOffsets();
-      const top = offsetsNow[index] ?? 0;
-      const next = visibleRange(offsetsNow, top, element.clientHeight);
+      const next = visibleRange(offsetsNow, offsetsNow[index] ?? 0, element.clientHeight);
       setWindowRange({ start: next.start, end: next.end });
-      setScrollTop(element, Math.max(0, top - 12), detail?.behavior);
+      const target = jumpTarget(element, listRef.current, offsetsNow, index);
+      jumpRef.current = { index, behavior: detail?.behavior, target, until: performance.now() + JUMP_MS };
+      setScrollTop(element, target, detail?.behavior);
       element.dataset.chatVisibleIndex = String(index);
+    };
+    const cancelJump = () => {
+      jumpRef.current = null;
     };
     element.addEventListener("scroll", onScroll, { passive: true });
     element.addEventListener(CHAT_SCROLL_TO_INDEX_EVENT, scrollToIndex);
+    for (const input of USER_SCROLL_INPUTS) element.addEventListener(input, cancelJump, { passive: true });
     return () => {
       element.removeEventListener("scroll", onScroll);
       element.removeEventListener(CHAT_SCROLL_TO_INDEX_EVENT, scrollToIndex);
+      for (const input of USER_SCROLL_INPUTS) element.removeEventListener(input, cancelJump);
     };
   }, [currentOffsets, scrollRef, setWindowRange, updateWindow]);
 
@@ -312,31 +517,43 @@ export function MessageList({
     const element = scrollRef.current;
     if (!element) return;
     let frame = 0;
+    if (isLaidOut(element)) widthRef.current = element.clientWidth;
+    const takeHeld = () => {
+      const held = heldRef.current;
+      heldRef.current = null;
+      return held?.anchor.isConnected && performance.now() - held.at < HOLD_MS ? held : null;
+    };
+    const activeJump = () => {
+      const jump = jumpRef.current;
+      const mode = controlRef.current?.mode;
+      if (jump && performance.now() < jump.until && (mode === undefined || mode === "released")) return jump;
+      jumpRef.current = null;
+      return null;
+    };
     const observer = new ResizeObserver((entries) => {
-      let changed = false;
-      let anchorDelta = 0;
-      const offsetsBefore = currentOffsets();
-      for (const entry of entries) {
-        const row = entry.target as HTMLElement;
-        const key = row.dataset.messageKey;
-        const index = Number(row.dataset.mmIndex);
-        if (!key || !Number.isInteger(index)) continue;
-        const blockSize = entry.borderBoxSize[0]?.blockSize;
-        const height = blockSize ?? entry.contentRect.height;
-        const message = messagesRef.current[index];
-        if (!message) continue;
-        const previous = heightsRef.current.get(key) ?? estimateMessageHeight(message.msg);
-        if (Math.abs(previous - height) < 1) continue;
-        heightsRef.current.set(key, height);
-        changed = true;
-        if (!nearBottomRef.current && (offsetsBefore[index + 1] ?? 0) <= element.scrollTop) {
-          anchorDelta += height - previous;
-        }
-      }
+      if (!isLaidOut(element)) return;
+      const offsets = currentOffsets();
+      const top = element.scrollTop;
+      const width = element.clientWidth;
+      const reflowed = widthRef.current > 0 && width !== widthRef.current;
+      widthRef.current = width;
+      const followControl = controlRef.current;
+      const pinned = !followControl && (nearBottomRef?.current ?? false);
+      const jump = activeJump();
+      const keepsPlace = !jump && (followControl ? followControl.mode === "released" : !pinned);
+      const { changed, anchorDelta } = resizedRows(entries, messagesRef.current, heightsRef.current, {
+        offsets,
+        top,
+        reflowed,
+        keepsPlace,
+      });
       if (!changed) return;
       heightsVersionRef.current += 1;
-      if (anchorDelta) element.scrollTop += anchorDelta;
-      if (nearBottomRef.current) setScrollTop(element, element.scrollHeight);
+      settleScroll(element, takeHeld(), jump, {
+        anchorDelta,
+        pinned,
+        jumpTo: (index) => jumpTarget(element, listRef.current, currentOffsets(), index),
+      });
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => updateWindow());
     });
@@ -357,21 +574,24 @@ export function MessageList({
   const bottom = Math.max(0, total - (offsets[end] ?? total));
 
   return (
-    <div data-testid="message-window" className="min-w-0">
-      {top > 0 && <div data-message-spacer="top" aria-hidden style={{ height: top }} />}
-      {messages.slice(start, end).map((entry) => (
-        <MessageRow
-          key={entry.key}
-          entry={entry}
-          isLast={entry.index === count - 1}
-          chatId={chatId}
-          actions={actions}
-          renderExtras={renderExtras}
-          live={live}
-          onMessageAction={onMessageAction}
-        />
-      ))}
-      {bottom > 0 && <div data-message-spacer="bottom" aria-hidden style={{ height: bottom }} />}
-    </div>
+    <PathResolverProvider resolver={ownResolver ?? outerResolver}>
+      <div ref={listRef} data-testid="message-window" className="min-w-0">
+        {top > 0 && <div data-message-spacer="top" aria-hidden style={{ height: top }} />}
+        {messages.slice(start, end).map((entry) => (
+          <MessageRow
+            key={entry.key}
+            entry={entry}
+            isLast={entry.index === count - 1}
+            chatId={chatId}
+            actions={actions}
+            renderExtras={renderExtras}
+            live={live}
+            onMessageAction={onMessageAction}
+            assistantName={assistantName}
+          />
+        ))}
+        {bottom > 0 && <div data-message-spacer="bottom" aria-hidden style={{ height: bottom }} />}
+      </div>
+    </PathResolverProvider>
   );
 }

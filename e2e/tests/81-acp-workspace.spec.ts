@@ -6,12 +6,20 @@ import type { TauriPage } from "@srsholmes/tauri-playwright";
 import type { AcpAgentPreferences, AcpDefinition, AcpEventPage, AcpSession, AcpSnapshot } from "../../src/lib/acp";
 import type { UsageReport } from "../../src/lib/usage-report";
 import { test, expect, reloadNativePage } from "../fixtures";
-import { createBlankProject, fillTextarea, openProject, openRailTab, type Page } from "../helpers";
+import {
+  clickAssistantMenuItem, closeModelPicker, createBlankProject, fillTextarea, openModelPicker, openProject, openRailTab,
+  type Page,
+} from "../helpers";
 import { scriptValue } from "../script-value";
 
 const assistantSelector = 'section[aria-label="CLI agent assistant"]';
-const composerSelector = 'textarea[aria-label="Message CLI agent"]';
-const sendSelector = '[data-testid="acp-composer-controls"] button[aria-label="Send"]';
+const builtInSelector = 'section[aria-label="AI assistant"]';
+const composerSelector = `${assistantSelector} textarea[data-testid="ai-composer-input"]`;
+const sendSelector = `${assistantSelector} button[aria-label="Send"]`;
+const pickerSelector = `${assistantSelector} [data-testid="assistant-model-picker"]`;
+const popupSelector = '[data-testid="assistant-model-popup"]';
+const historySelector = '[data-testid="history-dialog"]';
+const historyRow = '[data-testid="history-row"][data-kind="acp"]';
 const fixturePath = fileURLToPath(new URL("../fixtures/acp-agent.mjs", import.meta.url));
 
 type AgentFixture = {
@@ -48,7 +56,7 @@ async function openAppOverlay(page: Page, testId: string, label: string) {
   })()`);
 }
 
-async function pickOverlayEntry(page: Page, role: string, container: string, label: string) {
+async function pickOverlayEntry(page: Page, role: string, container: string, label: string, staysOpen = false) {
   const match = `[...document.querySelectorAll(${scriptValue(`[role="${role}"]`)})].find((entry) => (entry.textContent ?? "").trim().startsWith(${scriptValue(label)}))`;
   try {
     await page.waitForFunction(`!!(${match})`, 20_000);
@@ -68,39 +76,93 @@ async function pickOverlayEntry(page: Page, role: string, container: string, lab
     (${match}).dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
     return true;
   })()`);
+  if (staysOpen) {
+    await page.evaluate(`(() => {
+      (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      return true;
+    })()`);
+  }
   await page.waitForFunction(`!document.querySelector(${scriptValue(`[role="${container}"]`)})`, 20_000);
 }
 
-async function selectAppOption(page: Page, testId: string, label: string) {
+async function selectMenuChoice(page: Page, testId: string, label: string) {
   await openAppOverlay(page, testId, label);
-  await pickOverlayEntry(page, "option", "listbox", label);
+  await pickOverlayEntry(page, "menuitemradio", "menu", label);
 }
 
-async function selectPopoverOption(page: Page, testId: string, label: string) {
-  const button = `document.querySelector(${scriptValue(`[data-testid=${JSON.stringify(testId)}]`)})?.closest("button")`;
+async function clickWhenReady(page: Page, selector: string) {
   await page.waitForFunction(`(() => {
-    const control = ${button};
-    return !!control && !control.disabled;
+    const control = document.querySelector(${scriptValue(selector)});
+    return !!control && !control.disabled && control.getAttribute("aria-disabled") !== "true";
   })()`, 20_000);
   await page.evaluate(`(() => {
-    (${button}).click();
+    document.querySelector(${scriptValue(selector)}).click();
     return true;
   })()`);
-  await pickOverlayEntry(page, "option", "listbox", label);
 }
 
-async function chooseMenuItem(page: Page, testId: string, selector: string) {
-  await openAppOverlay(page, testId, selector);
-  await page.waitForFunction(`!!document.querySelector(${scriptValue(selector)})`, 20_000);
+async function pickInPicker(page: Page, rail: string, row: string) {
+  await openModelPicker(page);
+  await clickWhenReady(page, `${popupSelector} [data-testid=${JSON.stringify(rail)}]`);
+  await clickWhenReady(page, `${popupSelector} [data-testid=${JSON.stringify(row)}]`);
+  await page.waitForFunction(`!document.querySelector(${scriptValue(popupSelector)})`, 20_000);
+}
+
+function agentModelRow(agentId: string, name: string): string {
+  const rows = `${popupSelector} [data-testid="ai-model-option-acp:${agentId}-default"], ${popupSelector} [data-testid^="acp-model-"]:not([data-testid$="-favorite"])`;
+  return `[...document.querySelectorAll(${scriptValue(rows)})].find((entry) => entry.getAttribute("data-testid").endsWith("-default") || (entry.textContent ?? "").includes(${scriptValue(name)}))`;
+}
+
+async function pickAgent(page: Page, agentId: string, name: string) {
+  await openModelPicker(page);
+  await clickWhenReady(page, `${popupSelector} [data-testid=${JSON.stringify(`agent-${agentId}`)}]`);
+  const row = agentModelRow(agentId, name);
+  await page.waitForFunction(`(() => {
+    const control = ${row};
+    return !!control && !control.disabled && control.getAttribute("aria-disabled") !== "true";
+  })()`, 20_000);
   await page.evaluate(`(() => {
-    document.querySelector(${scriptValue(selector)}).dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
+    (${row}).click();
     return true;
   })()`);
-  await page.waitForFunction(`!document.querySelector('[role="menu"]')`, 20_000);
+  await page.waitForFunction(`!document.querySelector(${scriptValue(popupSelector)})`, 20_000);
 }
 
-async function selectAppMenuItemByValue(page: Page, testId: string, value: string) {
-  await chooseMenuItem(page, testId, `[role="menuitem"][data-value=${JSON.stringify(value)}]`);
+async function waitAgentStatus(page: Page, tone: string, label: string) {
+  const shown = `(() => {
+    const picker = document.querySelector(${scriptValue(pickerSelector)});
+    const ids = (picker?.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
+    return { tone: picker?.getAttribute("data-acp-status") ?? null, label: ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ") };
+  })()`;
+  try {
+    await page.waitForFunction(`(() => {
+      const status = ${shown};
+      return status.tone === ${scriptValue(tone)} && status.label.includes(${scriptValue(label)});
+    })()`, 30_000);
+  } catch (error) {
+    const diagnostic = await page.evaluate(shown).catch((failure: unknown) => ({ unavailable: String(failure) }));
+    console.error("ACP status timeout", JSON.stringify({ tone, label, diagnostic }));
+    throw error;
+  }
+}
+
+async function startConversation(page: Page, projectId: string, agentId: string) {
+  await page.evaluate(`Promise.all([
+    import("/src/components/ai/tabs/agent-tabs.ts"),
+    import("/src/components/ai/tabs/agent-tab-keys.ts"),
+    import("/src/components/ai/acp/acp-warm.ts"),
+  ]).then(async ([tabs, keys, warm]) => {
+    const store = tabs.useAgentTabs.getState();
+    const tab = store.tabs(${scriptValue(projectId)}).find((entry) => entry.id === store.activeTabId(${scriptValue(projectId)}));
+    await warm.startConversation(keys.agentTabKeys(tab).acpSlot, ${scriptValue(agentId)}, null).catch(() => {});
+    return true;
+  })`);
+}
+
+async function openSavedConversation(page: Page) {
+  await clickAssistantMenuItem(page, "Chat history");
+  await clickWhenReady(page, `${historySelector} ${historyRow} > button:first-child`);
+  await page.waitForFunction(`!document.querySelector(${scriptValue(historySelector)})`, 20_000);
 }
 
 async function clickButtonText(page: Page, scope: string, text: string) {
@@ -112,18 +174,40 @@ async function clickButtonText(page: Page, scope: string, text: string) {
   })()`);
 }
 
-async function clickHeaderAction(page: Page, label: string) {
-  const selector = `button[aria-label=${JSON.stringify(label)}]`;
-  await page.waitForFunction(`(() => {
-    const control = document.querySelector(${scriptValue(selector)});
-    return !!control && !control.disabled;
-  })()`, 20_000);
-  await page.click(selector);
-}
-
-async function openAcp(page: Page) {
+async function openAcp(page: Page, agentId: string, name: string) {
   await openRailTab(page, "Research Assistant");
-  await page.getByText("CLI Agent", { exact: true }).click();
+  const step = `(() => {
+    if (document.querySelector(${scriptValue(assistantSelector)})) return "done";
+    const panel = document.querySelector(${scriptValue(builtInSelector)});
+    if (!panel) return "waiting for the assistant panel";
+    const useCli = [...panel.querySelectorAll("button")].find((button) => (button.textContent ?? "").trim() === "Use a CLI agent");
+    if (useCli) {
+      useCli.click();
+      return "clicked Use a CLI agent";
+    }
+    const popup = document.querySelector(${scriptValue(popupSelector)});
+    const row = ${agentModelRow(agentId, name)};
+    if (row) {
+      row.click();
+      return "picked the agent";
+    }
+    const rail = popup?.querySelector(${scriptValue(`[data-testid="agent-${agentId}"]`)});
+    if (rail) {
+      rail.click();
+      return "chose the agent in the rail";
+    }
+    const trigger = panel.querySelector('[data-testid="assistant-model-picker"]');
+    if (trigger && trigger.getAttribute("aria-expanded") !== "true") {
+      trigger.click();
+      return "opened the model picker";
+    }
+    return "waiting for the agent in the model picker";
+  })()`;
+  const deadline = Date.now() + 30_000;
+  for (let state = await page.evaluate<string>(step); state !== "done"; state = await page.evaluate<string>(step)) {
+    if (Date.now() > deadline) throw new Error(`the CLI agent panel never opened (${state})`);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
   await expect(page.locator(assistantSelector)).toBeVisible({ timeout: 20_000 });
 }
 
@@ -182,19 +266,16 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
     await createBlankProject(page, fixture.projectName);
     fixture.projectId = await page.evaluate<string>(`document.querySelector('[data-e2e-project-id]')?.getAttribute('data-e2e-project-id') ?? ''`);
     expect(fixture.projectId).not.toBe("");
-    await openAcp(page);
+    await openRailTab(page, "Research Assistant");
     await page.evaluate(acpCall("acpRegister", JSON.stringify(definition)));
-    const rosterButton = `[data-testid="agent-picker-${fixture.agentId}"]`;
-    await page.waitForFunction(`!!document.querySelector(${scriptValue(rosterButton)})`, 15_000);
-    await page.click(rosterButton);
-    await page.waitForFunction(
-      `document.querySelector(${scriptValue(rosterButton)})?.getAttribute('aria-pressed') === 'true'`,
-      10_000,
+    await openAcp(page, fixture.agentId, definition.name);
+    await pickAgent(page, fixture.agentId, definition.name);
+    await startConversation(page, fixture.projectId, fixture.agentId);
+    await waitAgentStatus(
+      page,
+      login ? "attention" : "ready",
+      `E2E ACP ${fixture.run} · ${login ? "auth required" : "ready"}`,
     );
-    await clickHeaderAction(page, "New conversation");
-    const status = page.locator(`${assistantSelector} [data-testid="acp-session-status"]`);
-    await expect(status).toHaveAttribute("data-status", login ? "auth_required" : "ready", { timeout: 30_000 });
-    await expect(status).toContainText(login ? `E2E ACP ${fixture.run} · auth required` : `E2E ACP ${fixture.run}`);
     await work(fixture);
   } finally {
     try {
@@ -220,17 +301,19 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
 }
 
 async function onlySession(page: Page, fixture: AgentFixture) {
-  const sessions = await page.evaluate<AcpSession[]>(acpCall("acpSessions", fixture.projectId));
-  const matches = sessions.filter((session) => session.agentId === fixture.agentId);
-  expect(matches).toHaveLength(1);
-  return matches[0];
+  const own = async () => {
+    const sessions = await page.evaluate<AcpSession[]>(acpCall("acpSessions", fixture.projectId));
+    return sessions.filter((session) => session.agentId === fixture.agentId);
+  };
+  await expect.poll(async () => (await own()).length, { timeout: 10_000 }).toBe(1);
+  return (await own())[0];
 }
 
 async function sendPrompt(page: Page, prompt: string) {
   await expect(page.locator(composerSelector)).toBeEnabled({ timeout: 20_000 });
   await fillTextarea(page, composerSelector, prompt);
   await expect(page.locator(sendSelector)).toBeEnabled({ timeout: 20_000 });
-  await page.click(sendSelector);
+  await page.press(composerSelector, "Enter");
 }
 
 async function usageReport(page: Page, fixture: AgentFixture, sessionId: string, count = 1) {
@@ -261,17 +344,17 @@ test("a custom ACP agent signs in, selects its model, and resolves a native perm
     await expect(tauriPage.locator(sendSelector)).toBeDisabled();
     await assistant.getByText("Sign in to E2E agent", { exact: true }).click();
     await expect(tauriPage.locator(composerSelector)).toBeEnabled({ timeout: 20_000 });
-    await selectPopoverOption(tauriPage, "acp-model-picker", "E2E model B");
+    await pickInPicker(tauriPage, `agent-${fixture.agentId}`, "acp-model-e2e-model-b");
     await tauriPage.waitForFunction(`${acpCall("acpSnapshot", fixture.projectId, session.id)}.then((snapshot) => snapshot.session.controls.modelId === "e2e-model-b")`, 20_000);
 
     const prompt = `permission ${fixture.run}`;
     await sendPrompt(tauriPage, prompt);
-    const permission = assistant.locator('fieldset[aria-label="Agent permission"]');
+    const permission = assistant.locator('[data-testid="approval-strip"]');
     await expect(permission).toContainText("Review the E2E manuscript", { timeout: 20_000 });
     const pending = await tauriPage.evaluate<AcpSnapshot>(acpCall("acpSnapshot", fixture.projectId, session.id));
     expect(pending.permissions).toHaveLength(1);
     expect(pending.session.status).toBe("running");
-    await permission.getByText("Allow once", { exact: true }).click();
+    await permission.getByTestId("approval-approve").click();
     await expect(assistant).toContainText(`ACP fixture approved: ${prompt}`, { timeout: 20_000 });
     await expect(permission).toHaveCount(0);
     await expect(tauriPage.locator(composerSelector)).toBeEnabled({ timeout: 20_000 });
@@ -279,6 +362,11 @@ test("a custom ACP agent signs in, selects its model, and resolves a native perm
       const groups = document.querySelectorAll(${scriptValue(`${assistantSelector} [data-testid="worked-steps-toggle"][aria-expanded="false"]`)});
       groups.forEach((button) => button.click());
       return groups.length;
+    })()`);
+    await tauriPage.evaluate(`(() => {
+      const toggles = document.querySelectorAll(${scriptValue(`${assistantSelector} [data-testid="exploration-group"] > button[aria-expanded="false"]`)});
+      toggles.forEach((button) => button.click());
+      return toggles.length;
     })()`);
     await expect(assistant).toContainText("Read E2E evidence");
     const reasoning = assistant.locator('[data-reasoning-block][data-reasoning-status="completed"]');
@@ -319,12 +407,12 @@ test("ACP history survives reload and reconnect without inventing token usage", 
     await tauriPage.evaluate(acpCall("acpDisconnect", fixture.projectId, session.id));
     await reloadNativePage(tauriPage as TauriPage);
     await openProject(tauriPage, fixture.projectName);
-    await openAcp(tauriPage);
-    await selectAppMenuItemByValue(tauriPage, "acp-history-picker", session.id);
+    await openAcp(tauriPage, fixture.agentId, `E2E ACP ${fixture.run}`);
+    await openSavedConversation(tauriPage);
     const assistant = tauriPage.locator(assistantSelector);
     await expect(assistant).toContainText(reply, { timeout: 20_000 });
     await assistant.getByText("Reconnect to conversation", { exact: true }).click();
-    await expect(tauriPage.getByTestId("acp-session-status")).toHaveAttribute("data-status", "ready", { timeout: 20_000 });
+    await waitAgentStatus(tauriPage, "ready", `E2E ACP ${fixture.run} · ready`);
     const reopened = await tauriPage.evaluate<AcpSnapshot>(acpCall("acpSnapshot", fixture.projectId, session.id));
     expect(reopened.session.nativeSessionId).toBe(session.nativeSessionId);
     const { events } = await tauriPage.evaluate<AcpEventPage>(acpCall("acpEvents", fixture.projectId, session.id));
@@ -373,8 +461,7 @@ test("Stop ends the turn and leaves a compliant agent connected", async ({ tauri
     await expect(assistant).toContainText("ACP fixture waiting for cancellation.", { timeout: 20_000 });
     await waitHost(() => fixturePids(fixture.pidFile).length === 2, "the fixture did not start its child process");
     await tauriPage.click('button[aria-label="Stop"]');
-    await expect(tauriPage.getByTestId("acp-session-status")).toHaveAttribute("data-status", "ready", { timeout: 30_000 });
-    await expect(tauriPage.getByTestId("acp-session-status")).toContainText(`E2E ACP ${fixture.run}`);
+    await waitAgentStatus(tauriPage, "ready", `E2E ACP ${fixture.run} · ready`);
     await expect(tauriPage.locator(composerSelector)).toBeEnabled({ timeout: 20_000 });
     await expect(assistant.getByText("Reconnect to conversation", { exact: true })).toHaveCount(0);
     const stopped = await tauriPage.evaluate<AcpSnapshot>(acpCall("acpSnapshot", fixture.projectId, session.id));
@@ -387,7 +474,7 @@ test("Stop ends the turn and leaves a compliant agent connected", async ({ tauri
 test("Agent setup opens the CLI agents tab in settings", async ({ tauriPage }) => {
   test.setTimeout(120_000);
   await withAgent(tauriPage, false, async (fixture) => {
-    await clickHeaderAction(tauriPage, "Agent setup");
+    await clickAssistantMenuItem(tauriPage, "Agent setup");
     await expect(tauriPage.locator('[data-testid="ai-settings-tab-agents"]')).toBeVisible({ timeout: 20_000 });
     await expect(tauriPage.locator(`[data-testid="acp-agent-card-${fixture.agentId}"]`)).toBeVisible({ timeout: 20_000 });
     await tauriPage.press("body", "Escape");
@@ -398,7 +485,7 @@ function projectFileIncludes(fixture: AgentFixture, path: string, needle: string
   return `import("/src/lib/tauri.ts").then(({ readFileContent }) => readFileContent(${scriptValue(fixture.projectId)}, ${scriptValue(path)})).then((text) => text.includes(${scriptValue(needle)}) === ${expected})`;
 }
 
-test("an agent's edit shows as a turn change that can be reviewed, undone and redone", async ({ tauriPage }) => {
+test("an agent's edit shows as a turn change that can be reverted and reapplied", async ({ tauriPage }) => {
   test.setTimeout(150_000);
   await withAgent(tauriPage, false, async (fixture) => {
     const assistant = tauriPage.locator(assistantSelector);
@@ -408,20 +495,18 @@ test("an agent's edit shows as a turn change that can be reviewed, undone and re
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", marker, true), 20_000);
 
     const card = assistant.locator('[data-testid="turn-changes"]');
-    await expect(card).toContainText("Changed 1 file", { timeout: 30_000 });
-    await card.getByText("Review", { exact: true }).click();
-    await expect(card).toContainText("main.tex", { timeout: 20_000 });
+    await expect(card).toContainText("main.tex", { timeout: 30_000 });
 
-    await tauriPage.click('button[aria-label="Undo main.tex"]');
+    await tauriPage.click('button[aria-label="Revert main.tex"]');
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", marker, false), 20_000);
-    await expect(card).toContainText("Undone", { timeout: 20_000 });
+    await expect(card).toContainText("Reverted", { timeout: 20_000 });
 
-    await tauriPage.click('button[aria-label="Redo main.tex"]');
+    await tauriPage.click('button[aria-label="Reapply main.tex"]');
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", marker, true), 20_000);
   });
 });
 
-test("one change inside a file is undone and redone on its own while PDF review is on", async ({ tauriPage }) => {
+test("one change inside a file is reverted and reapplied on its own while PDF review is on", async ({ tauriPage }) => {
   test.setTimeout(180_000);
   await withAgent(tauriPage, false, async (fixture) => {
     const assistant = tauriPage.locator(assistantSelector);
@@ -438,36 +523,38 @@ test("one change inside a file is undone and redone on its own while PDF review 
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma", true), 20_000);
     const cards = `[...document.querySelectorAll(${scriptValue(`${assistantSelector} [data-testid="turn-changes"]`)})]`;
     const card = `${cards}.at(-1)`;
-    const button = (label: string) => `[...((${card})?.querySelectorAll("button") ?? [])].find((entry) => (entry.getAttribute("aria-label") ?? entry.textContent ?? "").trim().startsWith(${scriptValue(label)}))`;
+    const panel = `document.querySelector('[data-testid="diff-panel"]')`;
+    const scopeOf = (label: string) => (/^(Revert|Reapply) change /u.test(label) ? panel : card);
+    const button = (label: string) => `[...((${scopeOf(label)})?.querySelectorAll("button") ?? [])].find((entry) => (entry.getAttribute("aria-label") ?? entry.textContent ?? "").trim().startsWith(${scriptValue(label)}))`;
     const press = async (label: string) => {
       await tauriPage.waitForFunction(`(() => { const control = ${button(label)}; return !!control && !control.disabled; })()`, 20_000);
       await tauriPage.evaluate(`(() => { (${button(label)}).click(); return true; })()`);
     };
-    await tauriPage.waitForFunction(`${cards}.length === 2 && (${card})?.textContent?.includes("Changed 1 file") === true`, 30_000);
-    await press("Review");
+    await tauriPage.waitForFunction(`${cards}.length === 2 && (${card})?.textContent?.includes("main.tex") === true`, 30_000);
     await press("main.tex");
 
-    await press("Undo change 1,");
+    await press("Revert change 1,");
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha beta gamma delta epsilon zeta eta THETA", true), 20_000);
-    await tauriPage.waitForFunction(`(${card})?.textContent?.includes("Partly undone") === true`, 20_000);
-    await tauriPage.waitForFunction(`!!(${button("Redo change 1,")})`, 20_000);
+    await tauriPage.waitForFunction(`(${card})?.textContent?.includes("Partly reverted") === true`, 20_000);
+    await tauriPage.waitForFunction(`!!(${button("Reapply change 1,")})`, 20_000);
 
-    await press("Undo main.tex");
+    await press("Revert main.tex");
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", line, true), 20_000);
-    await press("Redo main.tex");
+    await press("Reapply main.tex");
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma delta epsilon zeta eta THETA", true), 20_000);
 
-    await press("Undo change 2,");
+    await press("Revert change 2,");
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma delta epsilon zeta eta theta", true), 20_000);
-    await press("Redo change 2,");
+    await press("Reapply change 2,");
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma delta epsilon zeta eta THETA", true), 20_000);
   });
 });
 
 test("a long agent name never pushes the assistant panel sideways", async ({ tauriPage }) => {
   test.setTimeout(120_000);
-  await withAgent(tauriPage, false, async (fixture) => {
-    await tauriPage.click(`[data-testid="agent-picker-${fixture.agentId}"]`);
+  await withAgent(tauriPage, false, async () => {
+    await openModelPicker(tauriPage);
+    await closeModelPicker(tauriPage);
     const overflow = await tauriPage.evaluate<string[]>(`(() => {
       const section = document.querySelector(${scriptValue(assistantSelector)});
       const found = [];
@@ -511,7 +598,16 @@ test("the effort picker changes the agent's effort", async ({ tauriPage }) => {
   test.setTimeout(120_000);
   await withAgent(tauriPage, false, async (fixture) => {
     const session = await onlySession(tauriPage, fixture);
-    await selectAppOption(tauriPage, "acp-effort-picker", "High");
+    await tauriPage.click('[data-testid="acp-effort-picker"]');
+    const slider = `document.querySelector('[data-testid="acp-effort-picker-slider"]')`;
+    await tauriPage.waitForFunction(`!!${slider}`, 10_000);
+    await tauriPage.evaluate(`(() => {
+      const high = [...document.querySelectorAll("[data-level-stop]")].findIndex((stop) => stop.getAttribute("data-level-stop") === "high");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(${slider}, String(high));
+      ${slider}.dispatchEvent(new Event("input", { bubbles: true }));
+      ${slider}.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    })()`);
     await tauriPage.waitForFunction(`${acpCall("acpSnapshot", fixture.projectId, session.id)}.then((snapshot) => (snapshot.session.controls.options ?? []).some((option) => option.category === "thought_level" && option.kind.currentValue === "high"))`, 20_000);
     const preferences = await tauriPage.evaluate<AcpAgentPreferences>(acpCall("acpAgentPreferences", fixture.agentId));
     expect(preferences.effort).toEqual({ value: "high", name: "High" });
@@ -539,23 +635,23 @@ test("all conversations: rename and delete", async ({ tauriPage }) => {
     const session = await onlySession(tauriPage, fixture);
     await sendPrompt(tauriPage, `hello ${fixture.run}`);
     await expect(tauriPage.locator(assistantSelector)).toContainText(`ACP fixture answer: hello ${fixture.run}`, { timeout: 20_000 });
-    await chooseMenuItem(tauriPage, "acp-history-picker", '[data-testid="acp-history-all"]');
-    const dialog = '[data-testid="acp-history-dialog"]';
-    await expect(tauriPage.locator(`${dialog} [data-testid="acp-history-row"]`)).toHaveCount(1, { timeout: 20_000 });
+    await clickAssistantMenuItem(tauriPage, "Chat history");
+    const dialog = historySelector;
+    await expect(tauriPage.locator(`${dialog} ${historyRow}`)).toHaveCount(1, { timeout: 20_000 });
 
     const title = `Renamed ${fixture.run}`;
-    await tauriPage.click(`${dialog} button[aria-label="Rename"]`);
+    await tauriPage.click(`${dialog} ${historyRow} button[aria-label="Rename"]`);
     await tauriPage.fill(`${dialog} input[aria-label="Conversation name"]`, title);
     await tauriPage.press(`${dialog} input[aria-label="Conversation name"]`, "Enter");
-    await expect(tauriPage.locator(`${dialog} [data-testid="acp-history-row"]`)).toContainText(title, { timeout: 20_000 });
+    await expect(tauriPage.locator(`${dialog} ${historyRow}`)).toContainText(title, { timeout: 20_000 });
     const renamed = await onlySession(tauriPage, fixture);
     expect(renamed.title).toBe(title);
     expect(renamed.titleLocked).toBe(true);
 
-    await tauriPage.click(`${dialog} button[aria-label="Delete"]`);
+    await tauriPage.click(`${dialog} button[aria-label=${JSON.stringify(`Delete ${title}`)}]`);
     await tauriPage.click('[role="alertdialog"] [role="checkbox"]');
     await clickButtonText(tauriPage, '[role="alertdialog"]', "Delete");
-    await expect(tauriPage.locator(`${dialog} [data-testid="acp-history-row"]`)).toHaveCount(0, { timeout: 30_000 });
+    await expect(tauriPage.locator(`${dialog} ${historyRow}`)).toHaveCount(0, { timeout: 30_000 });
     const left = await tauriPage.evaluate<AcpSession[]>(acpCall("acpSessions", fixture.projectId));
     expect(left.some((value) => value.id === session.id)).toBe(false);
     await waitHost(() => (fixtureState(fixture).deleted ?? []).includes(session.nativeSessionId ?? ""), "the agent was not asked to delete its copy");

@@ -108,7 +108,7 @@ export function DevicesList({
       );
     }
     return (
-      <ul className="divide-y rounded-md border bg-background">
+      <ul className="divide-y rounded-md border bg-card">
         {devices.map((device) => (
           <li
             key={device.device_id}

@@ -5,5 +5,26 @@
   "avatar": {
     "more_one": "Screen reader text for the +1 chip at the end of a row of overlapping profile pictures. It says how many people are not shown.",
     "more_other": "Screen reader text for the +N chip at the end of a row of overlapping profile pictures. It says how many people are not shown."
+  },
+  "paneSplit": {
+    "needsWidth": "Small grey line under a disabled Split right item in a tab's menu. It says why the item is greyed out: the pane is too narrow to hold two groups side by side",
+    "needsHeight": "Small grey line under a disabled Split down item in a tab's menu. It says why the item is greyed out: the pane is too short to hold two groups one above the other"
+  },
+  "opening": {
+    "notes": "Label under the Oleafly quill loader while Notes loads for the first time",
+    "settings": "Label under the Oleafly quill loader while the Settings window loads for the first time",
+    "diagramComposer": "Label under the Oleafly quill loader while the diagram composer, or the dialog that picks one, loads",
+    "wordCount": "Label under the Oleafly quill loader while the Word count window loads",
+    "versioning": "Label under the Oleafly quill loader while the Versioning window loads",
+    "hotkeys": "Label under the Oleafly quill loader while the Keyboard Shortcuts window loads",
+    "renameSymbol": "Label under the Oleafly quill loader while the Rename symbol dialog loads",
+    "renameFile": "Label under the Oleafly quill loader while the Rename file dialog loads",
+    "addCitation": "Label under the Oleafly quill loader while the Add citation dialog loads",
+    "zotero": "Label under the Oleafly quill loader while a Zotero dialog loads",
+    "tableImport": "Label under the Oleafly quill loader while the dialog that imports a spreadsheet as a table loads",
+    "chapterImport": "Label under the Oleafly quill loader while the dialog that adds a chapter loads",
+    "styleRule": "Label under the Oleafly quill loader while the dialog that makes a style rule loads",
+    "figure": "Label under the Oleafly quill loader while the Insert figure dialog loads",
+    "saveSnippet": "Label under the Oleafly quill loader while the Save as snippet dialog loads"
   }
 }

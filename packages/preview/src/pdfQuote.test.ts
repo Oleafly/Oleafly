@@ -45,6 +45,12 @@ describe("findQuoteBoxes", () => {
     expect(findQuoteBoxes(1, runs, { text: "x", before: "three", after: "four" }, { y: 10 })?.[0].y).toBe(500);
   });
 
+  it("cuts the box from the right edge of a right-to-left run", () => {
+    const runs = [{ ...run("שלום עולם יפה", 100, 50), rtl: true }];
+    expect(findQuoteBoxes(1, runs, { text: "שלום" })).toEqual([{ page: 1, x: 190, y: 50, width: 40, height: 10 }]);
+    expect(findQuoteBoxes(1, runs, { text: "יפה" })).toEqual([{ page: 1, x: 100, y: 50, width: 30, height: 10 }]);
+  });
+
   it("returns null when the quote is missing or empty", () => {
     const runs = [run("alpha", 0, 0)];
     expect(findQuoteBoxes(1, runs, { text: "omega" })).toBeNull();
@@ -78,6 +84,15 @@ describe("quoteInBox", () => {
   it("puts a space between runs on one line that are apart, and none between touching runs", () => {
     const runs = [run("one", 0, 10), run("two", 40, 10), run("three", 70, 10)];
     expect(quoteInBox(runs, { x: 0, y: 0, width: 200, height: 30 }).text).toBe("one twothree");
+  });
+
+  it("reads right-to-left runs from the right", () => {
+    const runs = [
+      { ...run("שלום עולם", 100, 10), rtl: true },
+      { ...run("יפה", 60, 10), rtl: true },
+    ];
+    expect(quoteInBox(runs, { x: 148, y: 5, width: 60, height: 20 }).text).toBe("שלום");
+    expect(quoteInBox(runs, { x: 0, y: 5, width: 400, height: 20 }).text).toBe("שלום עולם יפה");
   });
 
   it("returns empty text for a box over a figure with no text", () => {

@@ -441,6 +441,73 @@ describe("create_file", () => {
     expect(result).toEqual({ success: true, path: "figures", is_dir: true });
   });
 
+  it("writes the content it is given and shows it in the approval", async () => {
+    const confirm = vi.fn<ConfirmFn>(async () => true);
+    const { host, files } = makeHost();
+    const result = await createOleaflyTools(host, { confirm }).create_file.execute({
+      path: "ch1.tex",
+      content: "\\section{One}\n",
+    });
+    expect(confirm).toHaveBeenCalledWith({
+      tool: "create_file",
+      summary: "Create file ch1.tex",
+      path: "ch1.tex",
+      diff: { path: "ch1.tex", oldText: "", newText: "\\section{One}\n" },
+    });
+    expect(host.createFile).toHaveBeenCalledWith("proj", "ch1.tex", false, 1);
+    expect(host.writeFileContent).toHaveBeenCalledWith("proj", "ch1.tex", "\\section{One}\n", 2);
+    expect(host.applyExternalWrite).toHaveBeenCalledWith("proj", "ch1.tex", "\\section{One}\n");
+    expect(files.get("ch1.tex")).toBe("\\section{One}\n");
+    expect(result).toEqual({ success: true, path: "ch1.tex", is_dir: false, bytes: 14 });
+  });
+
+  it("refuses content for a folder before asking", async () => {
+    const confirm = vi.fn<ConfirmFn>(async () => true);
+    const { host } = makeHost();
+    const result = await createOleaflyTools(host, { confirm }).create_file.execute({
+      path: "figures",
+      is_dir: true,
+      content: "x",
+    });
+    expect(result).toEqual({ error: expect.stringContaining("content is only for files") });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(host.createFile).not.toHaveBeenCalled();
+  });
+
+  it("refuses content over the write limit before asking", async () => {
+    const confirm = vi.fn<ConfirmFn>(async () => true);
+    const { host } = makeHost();
+    const result = await createOleaflyTools(host, { confirm }).create_file.execute({
+      path: "big.tex",
+      content: "a".repeat(LIMIT + 1),
+    });
+    expect(result).toEqual({ error: expect.stringContaining("write limit") });
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("reports a conflict when the editor refuses the new content", async () => {
+    const { host } = makeHost({}, { applyExternalWrite: vi.fn(() => false) });
+    expect(
+      await createOleaflyTools(host).create_file.execute({ path: "ch1.tex", content: "text" }),
+    ).toEqual({ error: expect.stringContaining("ch1.tex changed locally"), conflict: true });
+    expect(host.refreshTree).toHaveBeenCalledWith("proj");
+  });
+
+  it("never writes when the file already exists", async () => {
+    const { host } = makeHost(
+      {},
+      {
+        createFile: vi.fn(async () => {
+          throw new Error("exists");
+        }),
+      },
+    );
+    expect(await createOleaflyTools(host).create_file.execute({ path: "x.tex", content: "x" })).toEqual({
+      error: "Error: exists",
+    });
+    expect(host.writeFileContent).not.toHaveBeenCalled();
+  });
+
   it("does nothing when declined", async () => {
     const { host } = makeHost();
     expect(

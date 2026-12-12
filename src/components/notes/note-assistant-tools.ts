@@ -11,6 +11,7 @@ import {
   type NoteTagCount,
 } from "@/lib/tauri";
 import { trimTrailingCharacters } from "@/lib/trim-character";
+import { diffLineCounts } from "@/store/agent-file-changes";
 import { noteLinkHref } from "./note-link-format";
 import type { NoteEdit } from "./note-edits";
 import type { NoteItem, NoteSource } from "./types";
@@ -83,11 +84,21 @@ export interface NoteDraftApproval {
   truncated: boolean;
 }
 
+interface NoteProposal {
+  suggestions: number;
+  batch: string;
+}
+
+interface EditsStat {
+  added: number;
+  removed: number;
+}
+
 export interface NoteToolDeps {
   noteId: string;
   relatedProjectId: string | null;
   readSource: () => string | Promise<string>;
-  propose: (edits: readonly NoteEdit[]) => number;
+  propose: (edits: readonly NoteEdit[]) => NoteProposal;
   viewOnly?: () => boolean;
   notes: () => readonly NoteItem[];
   projects: () => readonly { id: string; name: string }[];
@@ -146,6 +157,16 @@ function occurrences(source: string, find: string): number {
     at = source.indexOf(find, at + 1);
   }
   return count;
+}
+
+export function editsStat(edits: readonly NoteEdit[]): EditsStat {
+  return edits.reduce(
+    (total, edit) => {
+      const counts = diffLineCounts(edit.find, edit.replace);
+      return { added: total.added + counts.additions, removed: total.removed + counts.deletions };
+    },
+    { added: 0, removed: 0 },
+  );
 }
 
 export function planNoteEdits(source: string, edits: readonly NoteEdit[]): PlannedEdits {
@@ -285,12 +306,14 @@ function openNoteTools(deps: NoteToolDeps): ToolSet {
         if (plan.valid.length === 0) {
           return { error: "None of the edits could be placed in the note.", suggestions: 0, skipped };
         }
-        const suggestions = deps.propose(plan.valid);
+        const { suggestions, batch } = deps.propose(plan.valid);
         return {
           success: true,
           suggestions,
           placed: plan.valid.length,
           skipped,
+          ...editsStat(plan.valid),
+          batch,
           message:
             suggestions > 0
               ? "The edits are shown in the note for the person to review."

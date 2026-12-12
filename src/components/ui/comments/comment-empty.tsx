@@ -3,13 +3,12 @@ import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty";
 import { KbdShortcut } from "@/components/ui/kbd";
 import { WorkspaceBanner } from "@/components/ui/workspace-banner";
-import { builtInKey } from "@/lib/built-in-keys";
 import { cn } from "@/lib/utils";
 
 export const KEYS_SLOT = "{keys}";
 
-export function CommentKeys() {
-  return <KbdShortcut keys={builtInKey("addComment")} size="sm" className="mx-0.5 align-middle" />;
+export function CommentKeys({ keys }: Readonly<{ keys: string }>) {
+  return <KbdShortcut keys={keys} size="sm" className="mx-0.5 align-middle" />;
 }
 
 export function withKeys(text: string, keys: ReactNode): ReactNode {

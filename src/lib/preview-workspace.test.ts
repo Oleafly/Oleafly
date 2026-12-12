@@ -32,6 +32,7 @@ const mocks = vi.hoisted(() => ({
   notifyError: vi.fn(),
   openFileAndGotoLine: vi.fn(async (_file: string | null, _line: number, _column?: number) => {}),
   inverseFromClick: vi.fn(async (..._args: unknown[]) => true),
+  forwardFromCursor: vi.fn(async () => {}),
   askAiAboutCompileErrors: vi.fn(async () => {}),
   openSettingsAt: vi.fn(),
   setSettingsOpen: vi.fn(),
@@ -39,8 +40,15 @@ const mocks = vi.hoisted(() => ({
   tauri: true,
   label: "main",
   listen: vi.fn(),
+  answerAnnotations: vi.fn(async () => {}),
 }));
-vi.mock("@/features/synctex", () => ({ openFileAndGotoLine: mocks.openFileAndGotoLine, inverseFromClick: mocks.inverseFromClick }));
+vi.mock("@/features/pdf-annotations/bridge", () => ({ answerAnnotations: mocks.answerAnnotations }));
+vi.mock("@/features/synctex", () => ({
+  canUseSyncTexForCheckpoint: () => false,
+  openFileAndGotoLine: mocks.openFileAndGotoLine,
+  inverseFromClick: mocks.inverseFromClick,
+  forwardFromCursor: mocks.forwardFromCursor,
+}));
 vi.mock("@/features/export", () => ({ exportCurrentDocument: mocks.exportCurrentDocument }));
 vi.mock("@/features/ask-ai-compile-errors", () => ({ askAiAboutCompileErrors: mocks.askAiAboutCompileErrors }));
 vi.mock("@/store/settings", () => ({ useSettingsStore: { getState: () => ({ openSettingsAt: mocks.openSettingsAt, setSettingsOpen: mocks.setSettingsOpen }) } }));
@@ -48,6 +56,7 @@ vi.mock("@/store/tours", () => ({ useTourStore: { getState: () => ({ activeTourI
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ toast: { errorUnique: mocks.errorUnique }, notifyError: mocks.notifyError }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => mocks.tauri }));
+vi.mock("@/lib/preview-cover", () => ({ followModalLayers: () => () => {} }));
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: mocks.label, setFocus: mocks.setFocus }) }));
 vi.mock("@/lib/typst-compile-actions", () => ({
   applyTypstCompileOptions: mocks.applyTypstCompileOptions,
@@ -66,7 +75,7 @@ vi.mock("@/store/files", () => ({ engineSwitchToastKey: (projectId: string) => `
   subscribe: (listener: (next: unknown, previous: unknown) => void) => { mocks.filesChanged = listener; return mocks.unsubscribeFiles; },
 } }));
 vi.mock("@/store/preview-detached", () => ({ usePreviewDetachedStore: { getState: () => ({ projectId: mocks.detachedProject }), subscribe: (listener: () => void) => { mocks.detachedChanged = listener; return mocks.unsubscribeDetached; } } }));
-vi.mock("@/store/compile", () => ({ compileLogCleared: () => mocks.logCleared, useCompileStore: {
+vi.mock("@/store/compile", () => ({ compileLogCleared: () => mocks.logCleared, isCompileCheckpointCurrent: () => true, useCompileStore: {
   getState: () => ({ recompile: mocks.recompile, stopCompile: mocks.stopCompile, clearLog: mocks.clearLog, status: "success", log: "Build output", errors: [], diagnostics: [], compileTimeMs: 120,
     lastAttemptIdentity: null, lastCompileCheckpoint: mocks.checkpoint, failureReason: null, htmlOutput: mocks.htmlOutput,
     autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
@@ -76,17 +85,25 @@ vi.mock("@/store/compile", () => ({ compileLogCleared: () => mocks.logCleared, u
   subscribe: () => mocks.unsubscribe,
 } }));
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
+import { useCommentsRail } from "@/components/collab/comments-rail";
+import { useAiReviewRun } from "@/features/pdf-review/ai-review-run";
 import { useFolderAccessStore } from "@/store/folder-access";
 import { usePdfViewStore } from "@/store/pdf-view";
+import { PREVIEW_PROTOCOL } from "./preview-protocol";
 import { startPreviewWorkspaceBridge } from "./preview-workspace";
 
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 const untrusted = { trusted: false, source: null, parent: null, repository: null };
 const trusted = { trusted: true, source: "folder", parent: null, repository: null };
 
 beforeEach(() => {
   vi.clearAllMocks(); mocks.handlers.clear(); mocks.detachedProject = "current"; mocks.checkpoint = null; mocks.htmlOutput = null; mocks.detachedChanged = () => {};
   mocks.files = {}; mocks.filesChanged = () => {}; mocks.tauri = true; mocks.activeTourId = null; mocks.logCleared = false; mocks.label = "main";
-  mocks.listen.mockImplementation(async (name: string, handler: (event: { payload: unknown }) => void) => { mocks.handlers.set(name, handler); return mocks.off; });
+  mocks.listen.mockImplementation(async (name: string, handler: (event: { payload: unknown }) => void) => {
+    const versioned = (event: { payload: unknown }) => handler({ payload: { v: PREVIEW_PROTOCOL, ...(event.payload as object) } });
+    mocks.handlers.set(name, name === "preview:command" ? versioned : handler);
+    return mocks.off;
+  });
   useFolderAccessStore.getState().reset(null);
   usePdfViewStore.setState({ page: 1 });
 });
@@ -98,13 +115,26 @@ describe("detached compile commands", () => {
     command?.({ payload: { projectId: "old", action: "compile" } });
     expect(mocks.recompile).not.toHaveBeenCalled();
     command?.({ payload: { projectId: "current", action: "compile" } });
-    expect(mocks.recompile).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(mocks.recompile).toHaveBeenCalledOnce());
     command?.({ payload: { projectId: "current", action: "stop" } });
-    expect(mocks.stopCompile).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(mocks.stopCompile).toHaveBeenCalledOnce());
     cleanup();
     expect(mocks.off).toHaveBeenCalledOnce();
     expect(mocks.unsubscribe).toHaveBeenCalledOnce();
     expect(mocks.unsubscribeFiles).toHaveBeenCalledOnce();
+  });
+
+  it("runs nothing a window of another version asks, answers its request and shows it the version to reload for", async () => {
+    const cleanup = await startPreviewWorkspaceBridge();
+    mocks.emitTo.mockClear();
+    const command = mocks.handlers.get("preview:command");
+    command?.({ payload: { v: PREVIEW_PROTOCOL - 1, projectId: "current", action: "compile", id: "r1" } });
+    command?.({ payload: { projectId: "current", action: "compile", v: undefined } });
+    await settle();
+    expect(mocks.recompile).not.toHaveBeenCalled();
+    expect(mocks.emitTo).toHaveBeenCalledWith("preview", "preview:reply", expect.objectContaining({ id: "r1", ok: false }));
+    expect(mocks.emitTo).toHaveBeenCalledWith("preview", "preview:workspace", expect.objectContaining({ v: PREVIEW_PROTOCOL }));
+    cleanup();
   });
 
   it("clears the log for the detached window and tells it so", async () => {
@@ -118,6 +148,15 @@ describe("detached compile commands", () => {
     mocks.logCleared = true;
     command?.({ payload: { projectId: "current", action: "ready" } });
     await vi.waitFor(() => expect(mocks.emitTo).toHaveBeenCalledWith("preview", "preview:workspace", expect.objectContaining({ logCleared: true })));
+    cleanup();
+  });
+
+  it("jumps from the editor's cursor when the forward shortcut is pressed in the detached window", async () => {
+    const cleanup = await startPreviewWorkspaceBridge();
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "other", action: "shortcut", id: "forwardSync" } });
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "shortcut", id: "forwardSync" } });
+    await vi.waitFor(() => expect(mocks.forwardFromCursor).toHaveBeenCalledOnce());
+    expect(mocks.setFocus).not.toHaveBeenCalled();
     cleanup();
   });
 
@@ -146,13 +185,15 @@ describe("detached compile commands", () => {
   it("sends the current log when the detached window is ready", async () => {
     const cleanup = await startPreviewWorkspaceBridge();
     mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "ready" } });
-    expect(mocks.emitTo).toHaveBeenCalledWith("preview", "preview:workspace", {
+    expect(mocks.emitTo).toHaveBeenCalledWith("preview", "preview:workspace", expect.objectContaining({
+      v: PREVIEW_PROTOCOL, epoch: expect.any(String), seq: expect.any(Number),
       projectId: "current", status: "success", log: "Build output", errors: [], diagnostics: [], compileTimeMs: 120,
       compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
       engine: { id: "latex", label: "LaTeX" }, engineLoaded: true, mainDoc: "main.tex",
       noMainDocument: false, systemTexLocked: false,
       typstVariant: null, livePreview: { projectId: "current", enabled: false, status: "off", message: null },
-    });
+      canCompose: false, aiReview: null, aiReviewDone: null, offer: null, fontPacks: null,
+    }));
     cleanup();
   });
 
@@ -180,6 +221,10 @@ describe("detached compile commands", () => {
 
       mocks.emitTo.mockClear();
       const before = { projectId: "current", manifestHome: "folder", mainDoc: "main.tex", tree: [] };
+      mocks.files = { manifestHome: "folder", tree: [] };
+      mocks.filesChanged(before, before);
+      await vi.runAllTimersAsync();
+      expect(mocks.emitTo).toHaveBeenLastCalledWith("preview", "preview:workspace", expect.objectContaining({ noMainDocument: true }));
       mocks.files = { manifestHome: "folder", tree: [{ path: "main.tex", is_dir: false }] };
       mocks.filesChanged({ ...before, tree: [{ path: "main.tex", is_dir: false }] }, before);
       await vi.runAllTimersAsync();
@@ -198,6 +243,35 @@ describe("detached compile commands", () => {
     await new Promise((resolve) => setTimeout(resolve, 150));
     expect(mocks.emitTo).not.toHaveBeenCalled();
   });
+  it("tells the detached window about the AI review and whether coauthors can comment, and hands it annotation requests", async () => {
+    vi.useFakeTimers();
+    const cleanup = await startPreviewWorkspaceBridge();
+    const running = { running: true, model: "GLM-5.3", failure: null, files: 2, findings: 1 };
+    const done = { seq: 3, added: 2, dropped: 0, files: 2, total: 2, model: "GLM-5.3" };
+    try {
+      useAiReviewRun.setState({ projectId: "current", status: running, done });
+      useCommentsRail.setState({ canCompose: true });
+      await vi.runAllTimersAsync();
+      expect(mocks.emitTo).toHaveBeenLastCalledWith("preview", "preview:workspace", expect.objectContaining({
+        canCompose: true, aiReview: running, aiReviewDone: done,
+      }));
+      useAiReviewRun.setState({ projectId: "other" });
+      await vi.runAllTimersAsync();
+      expect(mocks.emitTo).toHaveBeenLastCalledWith("preview", "preview:workspace", expect.objectContaining({ aiReview: null, aiReviewDone: null }));
+
+      const request = { projectId: "current", action: "annotations:locate", id: "r1" };
+      mocks.handlers.get("preview:command")?.({ payload: request });
+      mocks.handlers.get("preview:command")?.({ payload: { ...request, projectId: "previous" } });
+      await vi.waitFor(() => expect(mocks.answerAnnotations).toHaveBeenCalledWith("current", { ...request, v: PREVIEW_PROTOCOL }));
+      expect(mocks.answerAnnotations).toHaveBeenCalledTimes(1);
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+      useAiReviewRun.setState({ projectId: null, status: null, done: null });
+      useCommentsRail.setState({ canCompose: false });
+    }
+  });
+
   it("publishes controls if the preview asks before the window-created event", async () => {
     vi.useFakeTimers();
     mocks.detachedProject = null;
@@ -250,14 +324,15 @@ describe("detached compile commands", () => {
     command({ projectId: "current", action: "syntax-check", value: false });
     command({ projectId: "current", action: "stop-on-error", value: true });
     command({ projectId: "current", action: "compile", fromScratch: true });
-    expect(mocks.setAutoCompile).toHaveBeenCalledWith(true);
+    await vi.waitFor(() => expect(mocks.recompile).toHaveBeenCalledWith({ fromScratch: true }));
+    expect(mocks.setAutoCompile).toHaveBeenCalledExactlyOnceWith(true);
     expect(mocks.setCompileMode).toHaveBeenCalledWith("fast");
     expect(mocks.setCheckSyntaxBeforeCompile).toHaveBeenCalledWith(false);
     expect(mocks.setStopOnFirstError).toHaveBeenCalledWith(true);
-    expect(mocks.recompile).toHaveBeenCalledWith({ fromScratch: true });
     command({ projectId: "current", action: "engine", engine: "latexmk", flavor: "xelatex" });
-    expect(mocks.setEngine).toHaveBeenCalledWith("latexmk", "xelatex");
+    await vi.waitFor(() => expect(mocks.setEngine).toHaveBeenCalledWith("latexmk", "xelatex"));
     command({ projectId: "current", action: "engine", engine: "latexmk", flavor: "invalid" });
+    await settle();
     expect(mocks.setEngine).toHaveBeenCalledOnce();
     cleanup();
   });
@@ -277,7 +352,7 @@ describe("detached compile commands", () => {
     const cleanup = await startPreviewWorkspaceBridge();
     const command = (payload: unknown) => mocks.handlers.get("preview:command")?.({ payload });
     command({ projectId: "current", action: "engine", engine: "calepin" });
-    await Promise.resolve();
+    await settle();
     expect(mocks.setEngine).not.toHaveBeenCalled();
     mocks.files = { engine: { id: "typst", label: "Typst" } };
     command({ projectId: "current", action: "engine", engine: "calepin" });
@@ -322,7 +397,7 @@ describe("detached compile commands", () => {
     const cleanup = await startPreviewWorkspaceBridge();
     const command = (payload: unknown) => mocks.handlers.get("preview:command")?.({ payload });
     command({ projectId: "current", action: "code-execution", value: true });
-    await Promise.resolve();
+    await settle();
     expect(mocks.applyShellEscape).not.toHaveBeenCalled();
     mocks.files = { engine: { id: "quarto", label: "Quarto" } };
     command({ projectId: "current", action: "code-execution", value: "yes" });
@@ -449,12 +524,14 @@ describe("detached compile commands", () => {
 
   it("opens Settings in the main window when the detached preview asks, but not during a tour", async () => {
     const cleanup = await startPreviewWorkspaceBridge();
-    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "settings" } });
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "shortcut", id: "zoomIn" } });
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "shortcut", id: "notAShortcut" } });
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "shortcut", id: "openSettings" } });
     await vi.waitFor(() => expect(mocks.setFocus).toHaveBeenCalledOnce());
-    expect(mocks.setSettingsOpen).toHaveBeenCalledWith(true);
+    expect(mocks.setSettingsOpen).toHaveBeenCalledExactlyOnceWith(true);
 
     mocks.activeTourId = "welcome";
-    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "settings" } });
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "shortcut", id: "openSettings" } });
     await Promise.resolve();
     await Promise.resolve();
     expect(mocks.setSettingsOpen).toHaveBeenCalledOnce();
@@ -474,7 +551,7 @@ describe("detached compile commands", () => {
     await vi.waitFor(() => expect(mocks.setFocus).toHaveBeenCalledTimes(2));
     expect(mocks.openFileAndGotoLine.mock.calls).toEqual([
       ["chapters/a.tex", 12, 4],
-      [null, 3, undefined],
+      [null, 3],
     ]);
     cleanup();
   });
@@ -531,12 +608,15 @@ describe("detached compile commands", () => {
     vi.useFakeTimers();
     try {
       const cleanup = await startPreviewWorkspaceBridge();
+      expect(mocks.emitTo).toHaveBeenCalledOnce();
+      mocks.emitTo.mockClear();
       const files = { engine: { id: "latex" }, engineLoaded: true, mainDoc: "main.tex", tree: [] };
       mocks.filesChanged({ ...files, activePath: "b.tex" }, { ...files, activePath: "a.tex" });
       vi.advanceTimersByTime(200);
       expect(mocks.emitTo).not.toHaveBeenCalled();
       mocks.detachedChanged();
       mocks.detachedChanged();
+      mocks.files = { mainDoc: "other.tex" };
       mocks.filesChanged({ ...files, mainDoc: "other.tex" }, files);
       vi.advanceTimersByTime(100);
       expect(mocks.emitTo).toHaveBeenCalledOnce();

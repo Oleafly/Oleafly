@@ -6,6 +6,8 @@ import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enSymbols from "@/i18n/locales/en/symbols.json" with { type: "json" };
 
 const editorHistory = vi.hoisted(() => ({ canUndo: true, canRedo: true }));
+vi.mock("@/components/editor/DocumentInsightsPanel", () => ({ DocumentInsightsPanel: () => <div data-testid="insights-panel" /> }));
+vi.mock("@/components/editor/DocumentSettingsPanel", () => ({ DocumentSettingsPanel: () => <div data-testid="settings-panel" /> }));
 vi.mock("@/components/editor/history-signal", () => ({ useEditorHistory: () => editorHistory }));
 const controller = vi.hoisted(() => ({
   editorFind: vi.fn(),
@@ -331,12 +333,18 @@ describe("TypstToolbar", () => {
     expect(screen.queryByLabelText(toolbar.goToPdfTypst)).not.toBeInTheDocument();
   });
 
-  it("opens document insights and document settings", () => {
+  it("opens document insights and document settings", async () => {
     render(<TypstToolbar />);
     fireEvent.click(screen.getByLabelText(en.typstInsights.title));
     expect(useTypstDocumentPanelStore.getState().panel).toBe("insights");
+    expect(await screen.findByTestId("insights-panel")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId("insights-panel"), { key: "Escape" });
+    expect(useTypstDocumentPanelStore.getState().panel).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId("insights-panel")).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
     fireEvent.click(screen.getByLabelText(en.typstSettings.title));
     expect(useTypstDocumentPanelStore.getState().panel).toBe("settings");
+    expect(await screen.findByTestId("settings-panel")).toBeInTheDocument();
     act(() => useTypstDocumentPanelStore.getState().closePanel());
   });
 

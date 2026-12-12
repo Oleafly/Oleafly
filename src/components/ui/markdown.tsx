@@ -1,7 +1,25 @@
-import { Suspense } from "react";
+import { type ComponentType, createContext, type ReactNode, Suspense, useContext } from "react";
 import { lazy } from "@/lib/preloadable";
 import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils";
+
+export interface CodeBlockInfo {
+  readonly language: string | undefined;
+  readonly source: string;
+}
+
+const CodeBlockActions = createContext<ComponentType<CodeBlockInfo> | null>(null);
+
+export function CodeBlockActionsProvider({
+  actions,
+  children,
+}: Readonly<{ actions: ComponentType<CodeBlockInfo> | null; children: ReactNode }>) {
+  return <CodeBlockActions.Provider value={actions}>{children}</CodeBlockActions.Provider>;
+}
+
+export function useCodeBlockActions(): ComponentType<CodeBlockInfo> | null {
+  return useContext(CodeBlockActions);
+}
 
 let rendererModule: Promise<typeof import("./markdown-renderer")> | null = null;
 
@@ -24,13 +42,13 @@ const MarkdownRenderer = lazy(loadMarkdownRenderer);
 export function Markdown({
   children,
   className,
-  inverted = false,
   streaming = false,
+  paths = false,
 }: Readonly<{
   children: string;
   className?: string;
-  inverted?: boolean;
   streaming?: boolean;
+  paths?: boolean;
 }>) {
   return (
     <Suspense
@@ -40,7 +58,7 @@ export function Markdown({
         </div>
       }
     >
-      <MarkdownRenderer className={className} inverted={inverted} streaming={streaming}>
+      <MarkdownRenderer className={className} streaming={streaming} paths={paths}>
         {children}
       </MarkdownRenderer>
     </Suspense>

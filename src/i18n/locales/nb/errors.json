@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly kunne ikke slutte å omdirigere denne agenten via nøkkelen din for {{provider}}.",
       "codex_openai_only": "Codex kan bare bruke en OpenAI-nøkkel.",
       "no_saved_key": "Det finnes ingen lagret nøkkel for denne leverandøren.",
-      "key_kind_unsupported": "Denne agenten kan ikke bruke denne typen nøkkel."
+      "key_kind_unsupported": "Denne agenten kan ikke bruke denne typen nøkkel.",
+      "disconnected_turn": "Forbindelsen ble brutt mens agenten jobbet.",
+      "disconnected_turn_advice": "Oleafly stoppet agenten. Endringer den allerede har gjort, blir værende i filene dine."
     },
     "install": {
       "npm_unreachable": "Oleafly nådde ikke npm-registeret på {{host}} ({{code}}). Sjekk nettverkstilkoblingen, proxyen eller innstillingen for npm-registeret.",
       "npm_timed_out": "Installasjonen fra {{host}} tok for lang tid og ble stoppet. Sjekk nettverkstilkoblingen, proxyen eller innstillingen for npm-registeret."
+    },
+    "steer": {
+      "refused": "Agenten tok ikke imot denne meldingen ({{outcome}}).",
+      "unanswered": "Agenten sa ikke om den tok imot denne meldingen."
+    },
+    "launch": {
+      "tokens_invalid": "Velg en grense over null for automatisk oppsummering.",
+      "tokens_above_window": "Velg en grense på {{size}} tokener eller mindre for automatisk oppsummering, kontekststørrelsen denne samtalen oppgir.",
+      "unsupported": "Denne agenten kan ikke endre når den oppsummerer samtalen."
+    },
+    "models": {
+      "sign_in": "Logg inn på {{agent}} for å se modellene.",
+      "timed_out": "Agenten brukte for lang tid på å liste opp modellene sine.",
+      "stopped": "Modellsjekken stoppet før den var ferdig. Prøv igjen."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Velg filer på denne datamaskinen.",
     "related_missing": "Dette prosjektet er ikke lenger i biblioteket ditt, så notatet kan ikke knyttes til det.",
     "related_is_note": "Et notat kan bare knyttes til et prosjekt, ikke til et annet notat."
+  },
+  "chat_tree": {
+    "no_git": "Dette prosjektet er ikke toppmappen i et Git-repositorium, så Oleafly kan ikke lage et arbeidstre for det. Velg Egen kopi i stedet.",
+    "bare_repository": "Git-repositoriet til dette prosjektet har ingen arbeidsmappe, så Oleafly kan ikke lage et arbeidstre fra det. Velg Egen kopi i stedet.",
+    "no_commits": "Git-repositoriet til dette prosjektet har ingen commiter ennå. Commit filene dine én gang og prøv igjen, eller velg Egen kopi.",
+    "too_large": "Dette prosjektet er for stort for et eget arbeidsområde. Et arbeidsområde for en samtale kan inneholde opptil {{files}} filer og {{gigabytes}} GB.",
+    "missing": "Arbeidsområdet til denne samtalen finnes ikke lenger. Det kan ha blitt forkastet."
   }
 }

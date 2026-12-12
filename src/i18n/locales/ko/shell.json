@@ -336,6 +336,14 @@
       "keywords": "pdf 미리보기 보이기 숨기기 분할 편집기만",
       "label": "PDF 미리보기 전환"
     },
+    "detachPreview": {
+      "keywords": "pdf 미리보기 분리 새 창 팝아웃 두 번째 화면",
+      "label": "PDF를 새 창에서 열기"
+    },
+    "dockPreview": {
+      "keywords": "pdf 미리보기 도킹 되돌리기 붙이기 창",
+      "label": "PDF를 다시 도킹"
+    },
     "swapEditorPreview": {
       "keywords": "바꾸기 교체 편집기 미리보기 pdf 좌우 패널 순서 레이아웃",
       "label": "편집기와 미리보기 위치 바꾸기"
@@ -424,6 +432,18 @@
     "saveSnippet": {
       "keywords": "스니펫 snippet 템플릿 저장 선택 영역 재사용",
       "label": "선택 영역을 스니펫으로 저장"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "이동 터미널 아래 어시스턴트 채팅 열 쌓기 도킹",
+      "label": "터미널을 어시스턴트 아래로 이동"
+    },
+    "showDiff": {
+      "label": "diff 표시",
+      "keywords": "diff 변경 사항 차례 편집 에이전트 검토 비교"
+    },
+    "startDictation": {
+      "label": "받아쓰기 시작",
+      "keywords": "받아쓰기 음성 말하기 마이크 전사 변환"
     }
   },
   "community": {
@@ -549,7 +569,8 @@
   },
   "devMenu": {
     "inspect": "검사",
-    "refreshApp": "앱 새로 고침"
+    "refreshApp": "앱 새로 고침",
+    "queryDevtools": "devtools 쿼리"
   },
   "dock": {
     "assistant": {
@@ -1072,7 +1093,7 @@
         "saveFailed": "PhiTeX 스위치를 저장하지 못했습니다. 다시 시도하세요."
       },
       "pdfReview": {
-        "description": "컴파일된 PDF에 주석을 답니다. 텍스트를 선택하거나 수식이나 그림 주위로 상자를 그린 뒤 의견을 적으세요. 주석은 가리키는 소스 줄과 함께 어시스턴트에게 보낼 수 있습니다. 주석은 이 컴퓨터에만 저장됩니다. 어시스턴트의 검토 목록에서는 파일 안의 변경 사항을 하나씩 실행 취소하거나 다시 실행할 수도 있습니다. 아직 베타라서 기본적으로 꺼져 있습니다.",
+        "description": "컴파일된 PDF에 주석을 답니다. 텍스트를 선택하거나 수식이나 그림 주위로 상자를 그린 뒤 의견을 적으세요. 주석은 가리키는 소스 줄과 함께 어시스턴트에게 보낼 수 있습니다. 주석은 이 컴퓨터에만 저장됩니다. 어시스턴트가 변경한 내용을 하나씩 수락하거나 되돌릴 수도 있습니다. 아직 베타라서 기본적으로 꺼져 있습니다.",
         "label": "PDF 검토"
       },
       "researchTasks": {
@@ -1242,7 +1263,7 @@
     "continueMerge": "병합 완료",
     "copyCommitId": "커밋 ID 복사",
     "create": "만들기",
-    "createBranch": "브랜치 만들기…",
+    "createBranch": "브랜치 만들기",
     "credentialRemoved": "이 Git 원격에서 저장된 자격 증명을 제거했습니다.",
     "credentialWarning": "예전 Oleafly 버전이 이 Git 원격에 자격 증명을 저장했습니다.",
     "discard": "변경 사항 버리기",
@@ -1325,7 +1346,14 @@
     "unstageAll": "모두 스테이지 해제",
     "workingChangeCount_other": "작업 중 변경 {{count}}건",
     "useCurrent": "현재 것 사용",
-    "useIncoming": "들어온 것 사용"
+    "useIncoming": "들어온 것 사용",
+    "openChanges": "변경 사항 열기",
+    "searchRefs": "참조 검색",
+    "searchRefsLabel": "참조 검색",
+    "currentBranchTag": "현재",
+    "worktreeBranchTag": "워크트리",
+    "noBranchMatch": "일치하는 브랜치가 없습니다",
+    "finishMergeToSwitch": "브랜치를 전환하기 전에 병합을 마치세요."
   },
   "splash": {
     "initializing": "Oleafly를 초기화하는 중",

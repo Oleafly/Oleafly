@@ -121,6 +121,7 @@ const CHROME = [
   ".note-embed-head",
 ];
 const WHOLE = '.note-drawn, .note-embed, .note-image, [data-type="math-inline"]';
+const HIGHLIGHTED = ["python", "svg", "html", "jsx"];
 const BUTTON_WORDS = ["Source", "Preview", "Run", "Copy", "Show data", "Filter rows", "2 rows"];
 
 interface SelectionReport {
@@ -164,6 +165,9 @@ async function openEveryBlock(page: Page): Promise<void> {
     await expect(drawn.locator(drawing)).toBeVisible();
   }
   await expect(body.locator(":scope > .note-image img")).toBeVisible();
+  for (const language of HIGHLIGHTED) {
+    await expect(body.locator(`:scope > :is([data-language="${language}"], [data-block="${language}"]) [class*="tok-"]`).first()).toBeAttached();
+  }
 }
 
 function inspectSelection(page: Page): Promise<SelectionReport> {
@@ -336,7 +340,7 @@ async function selectAllOutsideEditor(page: Page, engine: string): Promise<void>
   await page.setViewportSize({ width: 1280, height: 1000 });
   const errors = await open(page);
   await openEveryBlock(page);
-  const composer = page.getByRole("combobox", { name: "Assistant", exact: true });
+  const composer = page.getByRole("combobox", { name: /^Message / });
   await composer.fill("What does the note say about the mask ratio?");
   await composer.press("Enter");
   await expect(page.getByRole("region", { name: "Conversation with the assistant" })).toContainText("Here is what the note says");

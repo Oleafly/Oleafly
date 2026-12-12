@@ -28,6 +28,21 @@ describe("ModalCoordinator", () => {
     expect(coordinator.isTop(first)).toBe(true);
   });
 
+  it("tells its listeners each time a modal opens or closes, until they stop listening", () => {
+    const coordinator = new ModalCoordinator();
+    const sizes: number[] = [];
+    const stop = coordinator.subscribe(() => sizes.push(coordinator.size()));
+    const first = coordinator.add(null);
+    const second = coordinator.add(null);
+    coordinator.remove(first);
+    coordinator.remove(first);
+    stop();
+    coordinator.remove(second);
+
+    expect(sizes).toEqual([1, 2, 1]);
+    expect(coordinator.size()).toBe(0);
+  });
+
   it("returns the opener to refocus when the top modal closes", () => {
     const coordinator = new ModalCoordinator();
     const opener = button();
@@ -67,22 +82,6 @@ describe("ModalCoordinator", () => {
     expect(coordinator.remove(id)).toBeNull();
     expect(coordinator.remove(Symbol("stranger"))).toBeNull();
     expect(coordinator.isTop(id)).toBe(false);
-  });
-
-  it("reports the logical overlay of the topmost modal only", () => {
-    const coordinator = new ModalCoordinator();
-    const overlay = document.createElement("div");
-
-    expect(coordinator.topOverlay()).toBeNull();
-    const withOverlay = coordinator.add(null, overlay);
-    expect(coordinator.topOverlay()).toBe(overlay);
-
-    const plain = coordinator.add(null);
-    expect(coordinator.topOverlay()).toBeNull();
-
-    coordinator.remove(plain);
-    coordinator.remove(withOverlay);
-    expect(coordinator.topOverlay()).toBeNull();
   });
 
   it("is shared through a global so separate bundles agree on the stack", () => {

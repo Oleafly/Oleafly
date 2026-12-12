@@ -1,90 +1,76 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { TFunction } from "i18next";
-import { ChevronRight, FileDiff, GitCommitHorizontal } from "lucide-react";
+import {
+  ChevronRight,
+  FileDiff,
+  GitCommitHorizontal,
+  type LucideIcon,
+  RotateCcw,
+  RotateCw,
+  ScanSearch,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useAgentTabFrame } from "@/components/ai/tabs/agent-tab-frame";
+import { openTurnChanges } from "@/components/editor/diff/turn-diff";
+import { fileActionFor, fileActionText, RevertButton } from "@/components/editor/diff/turn-file-action";
+import { GitStatusBadge, gitStatusMeta } from "@/components/files/gitStatus";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
+import { DiffStat } from "@/components/ui/diff-stat";
+import { FileChangeRow } from "@/components/ui/file-change-row";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Textarea } from "@/components/ui/textarea";
-import { type DiffChangeControl, editorPositions, useChangeControls } from "@/components/editor/diff/change-controls";
-import { i18n } from "@/i18n";
-import type { TurnChange, TurnFilePreview, TurnFileState, TurnUnavailable } from "@/lib/agent-turns";
+import { CONTROL_GAP, ToolbarMenuItem, ToolbarOverflow, type ToolbarControl } from "@/components/ui/toolbar-overflow";
+import { type ReviewConversation, typesetSource } from "@/features/pdf-review/model";
+import { openPdfReview } from "@/features/pdf-review/open";
+import type { TurnChange, TurnChangeKind, TurnFileState, TurnUnavailable } from "@/lib/agent-turns";
 import { describeError } from "@/lib/app-error";
 import { cn } from "@/lib/utils";
 import type { ChatTurnChanges } from "@/store/chats";
 import { useSettingsStore } from "@/store/settings";
-import { DiffPreview } from "./DiffPreview";
-import {
-  changeKey,
-  turnReviewFor,
-  useTurnReviewStore,
-  type TurnAction,
-  type TurnOutcome,
-  type TurnReview,
-} from "./turn-review-store";
+import { TurnFileTag, type TurnFileTagKind, turnFileTagKind } from "./turn-file-tag";
+import { TurnOutcomeMessages } from "./turn-outcome";
+import { type TurnAction, type TurnReview, turnReviewFor, useTurnReviewStore } from "./turn-review-store";
 import { useProjectAgentBusy } from "./use-project-agent-busy";
 
-export function turnUnavailableText(reason: TurnUnavailable): string {
+type Translate = TFunction<["annotations", "ai"]>;
+
+const OPEN_BY_DEFAULT = 5;
+const WIDE_CHARACTER = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/u;
+const BUTTON_CHROME = 18;
+const ICON_ROOM = 20;
+const GIT_STATUS: Readonly<Record<TurnChangeKind, string>> = { added: "A", modified: "M", deleted: "D" };
+const CHEVRON = "size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none";
+const ROW_ACTION = "text-muted-foreground group-hover:text-foreground group-focus-within:text-foreground";
+const STAT = "text-[0.6875rem]";
+
+function textWidth(text: string): number {
+  let width = 0;
+  for (const character of text) width += WIDE_CHARACTER.test(character) ? 12 : 6.5;
+  return Math.ceil(width);
+}
+
+function unavailableText(t: Translate, reason: TurnUnavailable): string {
   switch (reason) {
     case "too_large":
-      return i18n.t(($) => $.ai.turnChanges.unavailable.tooLarge);
+      return t(($) => $.annotations.turn.unavailable.tooLarge);
     case "too_many_files":
-      return i18n.t(($) => $.ai.turnChanges.unavailable.tooManyFiles);
+      return t(($) => $.annotations.turn.unavailable.tooManyFiles);
     case "timeout":
-      return i18n.t(($) => $.ai.turnChanges.unavailable.timeout);
+      return t(($) => $.annotations.turn.unavailable.timeout);
     default:
-      return i18n.t(($) => $.ai.turnChanges.unavailable.error);
+      return t(($) => $.annotations.turn.unavailable.error);
   }
 }
 
-function changeKindText(change: TurnChange["change"]): string {
-  if (change === "added") return i18n.t(($) => $.ai.turnChanges.kind.added);
-  if (change === "deleted") return i18n.t(($) => $.ai.turnChanges.kind.deleted);
-  return i18n.t(($) => $.ai.turnChanges.kind.modified);
-}
-
-function doneText(outcome: TurnOutcome): string {
-  const count = outcome.done;
-  if (outcome.scope === "changes") {
-    return outcome.action === "undo"
-      ? i18n.t(($) => $.ai.turnChanges.undidChanges, { count })
-      : i18n.t(($) => $.ai.turnChanges.redidChanges, { count });
+function lineTotal(files: readonly TurnChange[], side: "added" | "removed"): number | null {
+  let total: number | null = null;
+  for (const file of files) {
+    const lines = file[side];
+    if (lines !== null) total = (total ?? 0) + lines;
   }
-  return outcome.action === "undo"
-    ? i18n.t(($) => $.ai.turnChanges.undid, { count })
-    : i18n.t(($) => $.ai.turnChanges.redid, { count });
-}
-
-function outcomeText(outcome: TurnOutcome | null): string {
-  if (!outcome || outcome.failed) return "";
-  const parts: string[] = [];
-  if (outcome.done > 0) parts.push(doneText(outcome));
-  if (outcome.edited) {
-    parts.push(
-      outcome.scope === "changes"
-        ? i18n.t(($) => $.ai.turnChanges.changeSkippedEdited)
-        : i18n.t(($) => $.ai.turnChanges.skippedEdited),
-    );
-  }
-  if (outcome.failedWrites) parts.push(i18n.t(($) => $.ai.turnChanges.skippedFailed));
-  return parts.join(" ");
-}
-
-function LineCounts({ added, removed }: Readonly<{ added: number; removed: number }>) {
-  return (
-    <span className="shrink-0 tabular-nums">
-      <span className="text-emerald-600 dark:text-emerald-400">+{added}</span>{" "}
-      <span className="text-destructive">-{removed}</span>
-    </span>
-  );
-}
-
-function lineTotals(files: readonly TurnChange[]): { added: number; removed: number } | null {
-  const counted = files.filter((file) => file.added !== null || file.removed !== null);
-  if (counted.length === 0) return null;
-  return counted.reduce(
-    (sum, file) => ({ added: sum.added + (file.added ?? 0), removed: sum.removed + (file.removed ?? 0) }),
-    { added: 0, removed: 0 },
-  );
+  return total;
 }
 
 interface HeaderAction {
@@ -92,20 +78,28 @@ interface HeaderAction {
   indices: number[] | null;
 }
 
+function stateOf(states: Readonly<Record<number, TurnFileState>>, file: TurnChange): TurnFileState {
+  return states[file.index] ?? "applied";
+}
+
+function eligibleFiles(changes: ChatTurnChanges, source: readonly TurnChange[], states: TurnReview["states"]) {
+  const committed = changes.committed ?? {};
+  return source.filter(
+    (file) => !file.alsoEditedHere && !committed[file.path] && stateOf(states, file) !== "edited",
+  );
+}
+
 function headerActionFor(
   changes: ChatTurnChanges,
   source: readonly TurnChange[],
-  states: Readonly<Record<number, TurnFileState>>,
+  states: TurnReview["states"],
   undoable: boolean,
 ): HeaderAction | null {
   if (!undoable || changes.overlapped) return null;
-  const stateOf = (file: TurnChange): TurnFileState => states[file.index] ?? "applied";
   const committed = changes.committed ?? {};
-  const eligible = source.filter(
-    (file) => !file.alsoEditedHere && !committed[file.path] && stateOf(file) !== "edited",
-  );
-  const toUndo = eligible.filter((file) => stateOf(file) === "applied" || stateOf(file) === "partial");
-  const toRedo = eligible.filter((file) => stateOf(file) === "undone");
+  const eligible = eligibleFiles(changes, source, states);
+  const toUndo = eligible.filter((file) => ["applied", "partial"].includes(stateOf(states, file)));
+  const toRedo = eligible.filter((file) => stateOf(states, file) === "undone");
   const anyCommitted = Object.keys(committed).length > 0;
   if (changes.moreFiles > 0 && !anyCommitted) {
     const listed = new Set(changes.files.map((file) => file.index));
@@ -117,7 +111,7 @@ function headerActionFor(
     }
     return { action: "undo", indices: null };
   }
-  const anyUndone = source.some((file) => stateOf(file) === "undone");
+  const anyUndone = source.some((file) => stateOf(states, file) === "undone");
   if (toUndo.length > 0) {
     return {
       action: "undo",
@@ -128,401 +122,99 @@ function headerActionFor(
   return null;
 }
 
-function changeControlsFor(
-  t: TFunction<["common", "ai"]>,
-  preview: TurnFilePreview,
+function aggregateTag(
+  changes: ChatTurnChanges,
+  source: readonly TurnChange[],
   review: TurnReview,
-  busy: boolean,
-  run: (action: TurnAction, id: string) => void,
-): DiffChangeControl[] {
-  const inA = editorPositions(preview.before ?? "");
-  const inB = editorPositions(preview.after ?? "");
-  return preview.units.map((unit, position) => {
-    const pendingHere = review.pending === changeKey(preview.index, unit.id);
-    const where = { number: position + 1, line: unit.line, path: preview.path };
-    const control = {
-      fromA: inA(unit.fromA),
-      toA: inA(unit.toA),
-      fromB: inB(unit.fromB),
-      toB: inB(unit.toB),
-      muted: unit.state === "undone",
-      disabled: busy || (review.pending !== null && !pendingHere),
-      busy: pendingHere,
-      title: busy ? t(($) => $.ai.turnChanges.waitForRun) : undefined,
-    };
-    if (unit.state === "edited") {
-      return {
-        ...control,
-        label: t(($) => $.ai.turnChanges.changeEdited),
-        name: t(($) => $.ai.turnChanges.changeEditedLabel, where),
-        title: t(($) => $.ai.turnChanges.editedAfter),
-      };
-    }
-    const action: TurnAction = unit.state === "undone" ? "redo" : "undo";
-    return {
-      ...control,
-      label: action === "undo" ? t(($) => $.ai.turnChanges.undo) : t(($) => $.ai.turnChanges.redo),
-      name:
-        action === "undo"
-          ? t(($) => $.ai.turnChanges.undoChange, where)
-          : t(($) => $.ai.turnChanges.redoChange, where),
-      run: () => {
-        if (!pendingHere) run(action, unit.id);
-      },
-    };
-  });
+): TurnFileTagKind | null {
+  const eligible = eligibleFiles(changes, source, review.states);
+  const reverted = eligible.filter((file) => stateOf(review.states, file) === "undone");
+  if (eligible.length > 0 && reverted.length === eligible.length) return "reverted";
+  if (eligible.some((file) => ["undone", "partial"].includes(stateOf(review.states, file)))) return "partlyReverted";
+  const accepted = source.every(
+    (file) => review.accepted[file.index] === true && stateOf(review.states, file) === "applied",
+  );
+  return source.length > 0 && accepted ? "accepted" : null;
 }
 
-function PreviewBody({
-  file,
-  review,
-  projectId,
-  snapshotId,
-  busy,
-  controllable,
-}: Readonly<{
-  file: TurnChange;
-  review: TurnReview;
-  projectId: string;
-  snapshotId: string;
-  busy: boolean;
-  controllable: boolean;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  const preview = review.previews[file.index];
-  const reviewing = useSettingsStore((state) => state.pdfReview);
-  const runChange = useTurnReviewStore((store) => store.runChange);
-  const controls = useMemo(
-    () =>
-      reviewing && controllable && preview && preview.units.length > 0
-        ? changeControlsFor(t, preview, review, busy, (action, id) => {
-            void runChange(projectId, snapshotId, action, preview.index, id);
-          })
-        : undefined,
-    [busy, controllable, preview, projectId, review, reviewing, runChange, snapshotId, t],
-  );
-  const setup = useChangeControls(controls);
-  if (review.previewFailed === file.index) {
-    return (
-      <p role="alert" className="text-[0.6875rem] text-destructive">
-        {t(($) => $.ai.turnChanges.previewFailed)}
-      </p>
-    );
-  }
-  if (!preview) return <p className="text-[0.6875rem]">{t(($) => $.ai.turnChanges.previewLoading)}</p>;
-  if (preview.binary) return <p className="text-[0.6875rem]">{t(($) => $.ai.turnChanges.binary)}</p>;
-  if (preview.tooLarge) return <p className="text-[0.6875rem]">{t(($) => $.ai.turnChanges.tooLarge)}</p>;
+interface RevertControl {
+  action: TurnAction;
+  label: string;
+  name?: string;
+  pendingKey: "all" | number;
+  run: () => void;
+}
+
+function revertToolbarControl(control: RevertControl, review: TurnReview, waitId: string | null): ToolbarControl {
+  const pendingHere = review.pending === control.pendingKey;
+  const held = review.pending !== null && !pendingHere;
+  const run = () => {
+    if (!pendingHere) control.run();
+  };
+  const Icon = control.action === "undo" ? RotateCcw : RotateCw;
+  return {
+    id: "revert",
+    width: textWidth(control.label) + BUTTON_CHROME + ICON_ROOM,
+    render: () => (
+      <RevertButton
+        label={control.label}
+        name={control.name}
+        variant="outline"
+        waitId={waitId}
+        held={held}
+        pendingHere={pendingHere}
+        onRun={run}
+      />
+    ),
+    renderMenu: () => (
+      <ToolbarMenuItem
+        icon={Icon}
+        label={control.label}
+        disabled={held || pendingHere}
+        waiting={waitId !== null}
+        describedBy={waitId ?? undefined}
+        onSelect={run}
+      />
+    ),
+  };
+}
+
+function plainToolbarControl(
+  id: string,
+  label: string,
+  icon: LucideIcon,
+  disabled: boolean,
+  onSelect: () => void,
+  testId: string,
+  withIcon = false,
+): ToolbarControl {
+  const Icon = icon;
+  return {
+    id,
+    width: textWidth(label) + BUTTON_CHROME + (withIcon ? ICON_ROOM : 0),
+    render: () => (
+      <Button type="button" variant="ghost" size="xs" data-testid={testId} disabled={disabled} onClick={onSelect}>
+        {withIcon ? <Icon aria-hidden /> : null}
+        {label}
+      </Button>
+    ),
+    renderMenu: () => <ToolbarMenuItem icon={icon} label={label} disabled={disabled} onSelect={onSelect} />,
+  };
+}
+
+function HeaderActions({ controls }: Readonly<{ controls: readonly ToolbarControl[] }>) {
+  const { t } = useTranslation(["shell"]);
+  if (controls.length === 0) return null;
+  const preferred = controls.reduce((sum, control, index) => sum + control.width + (index > 0 ? CONTROL_GAP : 0), 0);
   return (
-    <DiffPreview
-      path={preview.path}
-      oldText={preview.before ?? ""}
-      newText={preview.after ?? ""}
-      label={t(($) => $.ai.turnChanges.diffLabel, { path: preview.path })}
-      loadingLabel={t(($) => $.ai.turnChanges.previewLoading)}
-      setup={setup}
+    <ToolbarOverflow
+      controls={controls}
+      label={t(($) => $.shell.toolbar.moreActions)}
+      showAllUntilMeasured
+      data-testid="turn-changes-actions"
+      className="justify-end"
+      style={{ flex: `0 1 ${preferred / 16}rem` }}
     />
-  );
-}
-
-function fileActionFor(undoable: boolean, commit: string | undefined, state: TurnFileState): TurnAction | null {
-  if (!undoable || commit || state === "edited") return null;
-  return state === "undone" ? "redo" : "undo";
-}
-
-function FileRowStatus({
-  file,
-  commit,
-  state,
-}: Readonly<{ file: TurnChange; commit: string | undefined; state: TurnFileState }>) {
-  const { t } = useTranslation(["common", "ai"]);
-  return (
-    <>
-      <span className="shrink-0">{changeKindText(file.change)}</span>
-      {file.added !== null || file.removed !== null ? (
-        <LineCounts added={file.added ?? 0} removed={file.removed ?? 0} />
-      ) : null}
-      {commit ? (
-        <span className="shrink-0">
-          {t(($) => $.ai.turnChanges.committed, { commit: commit.slice(0, 7) })}
-        </span>
-      ) : null}
-      {!commit && state === "undone" ? <span className="shrink-0">{t(($) => $.ai.turnChanges.undone)}</span> : null}
-      {!commit && state === "partial" ? <span className="shrink-0">{t(($) => $.ai.turnChanges.partial)}</span> : null}
-      {!commit && state === "edited" ? (
-        <span className="shrink-0">{t(($) => $.ai.turnChanges.editedAfter)}</span>
-      ) : null}
-    </>
-  );
-}
-
-function FileRowAction({
-  action,
-  path,
-  busy,
-  blocked,
-  pendingHere,
-  onRun,
-}: Readonly<{
-  action: TurnAction;
-  path: string;
-  busy: boolean;
-  blocked: boolean;
-  pendingHere: boolean;
-  onRun: () => void;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
-      disabled={blocked}
-      aria-busy={pendingHere || undefined}
-      aria-disabled={pendingHere || undefined}
-      title={busy ? t(($) => $.ai.turnChanges.waitForRun) : undefined}
-      aria-label={
-        action === "undo"
-          ? t(($) => $.ai.turnChanges.undoFile, { path })
-          : t(($) => $.ai.turnChanges.redoFile, { path })
-      }
-      onClick={onRun}
-    >
-      {action === "undo" ? t(($) => $.ai.turnChanges.undo) : t(($) => $.ai.turnChanges.redo)}
-    </Button>
-  );
-}
-
-function FileRow({
-  file,
-  projectId,
-  snapshotId,
-  review,
-  state,
-  commit,
-  undoable,
-  busy,
-}: Readonly<{
-  file: TurnChange;
-  projectId: string;
-  snapshotId: string | null;
-  review: TurnReview;
-  state: TurnFileState;
-  commit: string | undefined;
-  undoable: boolean;
-  busy: boolean;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  const panelId = useId();
-  const togglePreview = useTurnReviewStore((store) => store.togglePreview);
-  const run = useTurnReviewStore((store) => store.run);
-  const open = review.open === file.index;
-  const previewable = !!snapshotId && undoable;
-  const action = fileActionFor(undoable, commit, state);
-  const pendingHere = review.pending === file.index;
-  const blocked = busy || (review.pending !== null && !pendingHere);
-  const path = file.path;
-  return (
-    <li className="py-1">
-      <div className="flex min-w-0 items-center gap-2">
-        {previewable ? (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => {
-              if (snapshotId) void togglePreview(projectId, snapshotId, file.index);
-            }}
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-0.5 text-left text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
-          >
-            <ChevronRight
-              aria-hidden
-              className={cn("size-3 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
-            />
-            <span className="min-w-0 flex-1 truncate font-mono">{path}</span>
-          </button>
-        ) : (
-          <span className="min-w-0 flex-1 truncate px-1 font-mono text-foreground">{path}</span>
-        )}
-        <FileRowStatus file={file} commit={commit} state={state} />
-        {action ? (
-          <FileRowAction
-            action={action}
-            path={path}
-            busy={busy}
-            blocked={blocked}
-            pendingHere={pendingHere}
-            onRun={() => {
-              if (!snapshotId || pendingHere) return;
-              void run(projectId, snapshotId, action, [file.index], file.index);
-            }}
-          />
-        ) : null}
-      </div>
-      {file.alsoEditedHere ? (
-        <p className="pl-6 text-[0.625rem] text-amber-700 dark:text-amber-300">
-          {t(($) => $.ai.turnChanges.alsoEdited)}
-        </p>
-      ) : null}
-      {open && snapshotId ? (
-        <div id={panelId} className="mt-1.5">
-          <PreviewBody
-            file={file}
-            review={review}
-            projectId={projectId}
-            snapshotId={snapshotId}
-            busy={busy}
-            controllable={!commit}
-          />
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-function HeaderActionButton({
-  action,
-  busy,
-  pending,
-  onRun,
-}: Readonly<{
-  action: TurnAction;
-  busy: boolean;
-  pending: TurnReview["pending"];
-  onRun: () => void;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  const pendingAll = pending === "all";
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
-      disabled={busy || (pending !== null && !pendingAll)}
-      aria-busy={pendingAll || undefined}
-      aria-disabled={pendingAll || undefined}
-      title={busy ? t(($) => $.ai.turnChanges.waitForRun) : undefined}
-      onClick={onRun}
-    >
-      {action === "undo" ? t(($) => $.ai.turnChanges.undoAll) : t(($) => $.ai.turnChanges.redoAll)}
-    </Button>
-  );
-}
-
-function TurnNotes({
-  changes,
-  showUnavailable,
-  expired,
-  undoable,
-}: Readonly<{
-  changes: ChatTurnChanges;
-  showUnavailable: boolean;
-  expired: boolean;
-  undoable: boolean;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  return (
-    <>
-      {showUnavailable && changes.unavailable ? <p className="mt-1">{turnUnavailableText(changes.unavailable)}</p> : null}
-      {changes.snapshotId && expired ? <p className="mt-1">{t(($) => $.ai.turnChanges.expired)}</p> : null}
-      {undoable && changes.overlapped ? <p className="mt-1">{t(($) => $.ai.turnChanges.overlapped)}</p> : null}
-    </>
-  );
-}
-
-function TurnFileList({
-  id,
-  buildId,
-  projectId,
-  changes,
-  source,
-  build,
-  review,
-  undoable,
-  busy,
-  onToggleBuild,
-}: Readonly<{
-  id: string;
-  buildId: string;
-  projectId: string;
-  changes: ChatTurnChanges;
-  source: readonly TurnChange[];
-  build: readonly TurnChange[];
-  review: TurnReview;
-  undoable: boolean;
-  busy: boolean;
-  onToggleBuild: () => void;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  const committed = changes.committed ?? {};
-  const stateOf = (file: TurnChange): TurnFileState => review.states[file.index] ?? "applied";
-  return (
-    <div id={id} className="mt-1.5 space-y-1.5">
-      {source.length > 0 ? (
-        <ul className="divide-y divide-border/60">
-          {source.map((file) => (
-            <FileRow
-              key={file.index}
-              file={file}
-              projectId={projectId}
-              snapshotId={changes.snapshotId}
-              review={review}
-              state={stateOf(file)}
-              commit={committed[file.path]}
-              undoable={undoable}
-              busy={busy}
-            />
-          ))}
-        </ul>
-      ) : null}
-      {changes.moreFiles > 0 ? (
-        <p>{t(($) => $.ai.turnChanges.moreFiles, { count: changes.moreFiles })}</p>
-      ) : null}
-      {changes.skipped.length > 0 ? (
-        <p>{t(($) => $.ai.turnChanges.skipped, { count: changes.skipped.length })}</p>
-      ) : null}
-      {build.length > 0 ? (
-        <div>
-          <button
-            type="button"
-            aria-expanded={review.buildExpanded}
-            aria-controls={buildId}
-            onClick={onToggleBuild}
-            className="flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
-          >
-            <ChevronRight
-              aria-hidden
-              className={cn("size-3 shrink-0 transition-transform", review.buildExpanded && "rotate-90")}
-            />
-            {t(($) => $.ai.turnChanges.buildFiles)}
-          </button>
-          {review.buildExpanded ? (
-            <ul id={buildId} className="pl-6">
-              {build.map((file) => (
-                <li key={file.index} className="truncate font-mono">
-                  {file.path}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function TurnOutcomeMessages({ status, failed }: Readonly<{ status: string; failed: TurnAction | null }>) {
-  const { t } = useTranslation(["common", "ai"]);
-  return (
-    <>
-      <output aria-live="polite" className={cn("block", status ? "mt-1" : "sr-only")}>
-        {status}
-      </output>
-      {failed ? (
-        <p role="alert" className="mt-1 text-destructive">
-          {failed === "undo" ? t(($) => $.ai.turnChanges.undoFailed) : t(($) => $.ai.turnChanges.redoFailed)}
-        </p>
-      ) : null}
-    </>
   );
 }
 
@@ -549,7 +241,7 @@ function CommitTurnForm({
     <form
       data-testid="turn-changes-commit-form"
       aria-label={t(($) => $.ai.acp.commit.title)}
-      className="mt-2 space-y-2 border-t pt-2"
+      className="space-y-2 border-t px-2 py-2"
       onSubmit={(event) => {
         event.preventDefault();
         if (!valid || saving) return;
@@ -599,6 +291,267 @@ function CommitTurnForm({
   );
 }
 
+function BuildFiles({
+  id,
+  files,
+  expanded,
+  onToggle,
+}: Readonly<{ id: string; files: readonly TurnChange[]; expanded: boolean; onToggle: () => void }>) {
+  const { t } = useTranslation(["annotations"]);
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={onToggle}
+        className="flex h-7 w-full items-center gap-1.5 px-1.5 text-left text-[0.6875rem] transition-colors hover:bg-accent/60 focus-visible:bg-focus focus-visible:text-focus-foreground"
+      >
+        <ChevronRight aria-hidden className={cn(CHEVRON, expanded && "rotate-90")} />
+        {t(($) => $.annotations.turn.buildFiles)}
+      </button>
+      {expanded ? <BuildPaths id={id} files={files} /> : null}
+    </div>
+  );
+}
+
+function BuildPaths({ id, files }: Readonly<{ id?: string; files: readonly TurnChange[] }>) {
+  return (
+    <ul id={id} className="pb-1.5 pl-6 pr-2">
+      {files.map((file) => (
+        <li key={file.index} className="truncate font-mono text-[0.6875rem]">
+          {file.path}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TurnNotes({
+  changes,
+  showUnavailable,
+  expired,
+  undoable,
+}: Readonly<{
+  changes: ChatTurnChanges;
+  showUnavailable: boolean;
+  expired: boolean;
+  undoable: boolean;
+}>) {
+  const { t } = useTranslation(["annotations", "ai"]);
+  const notes: string[] = [];
+  if (changes.skipped.length > 0) notes.push(t(($) => $.annotations.turn.skipped, { count: changes.skipped.length }));
+  if (showUnavailable && changes.unavailable) notes.push(unavailableText(t, changes.unavailable));
+  if (changes.snapshotId && expired) notes.push(t(($) => $.annotations.turn.expired));
+  if (undoable && changes.overlapped) notes.push(t(($) => $.annotations.turn.overlapped));
+  if (notes.length === 0) return null;
+  return (
+    <div className="space-y-0.5 px-2 pb-1.5 text-[0.6875rem]">
+      {notes.map((note) => (
+        <p key={note}>{note}</p>
+      ))}
+    </div>
+  );
+}
+
+interface CardContext {
+  projectId: string;
+  changes: ChatTurnChanges;
+  conversation: ReviewConversation | null;
+  review: TurnReview;
+  undoable: boolean;
+  waitId: string | null;
+}
+
+function useFileRunner({ projectId, changes, review }: CardContext) {
+  const run = useTurnReviewStore((store) => store.run);
+  const snapshotId = changes.snapshotId;
+  return (file: TurnChange, action: TurnAction) => {
+    if (!snapshotId || review.pending === file.index) return;
+    void run({ projectId, snapshotId, action, origin: "card" }, [file.index], file.index);
+  };
+}
+
+function openDiffFor(context: CardContext, path?: string): (() => void) | undefined {
+  const { projectId, changes, conversation } = context;
+  const snapshotId = changes.snapshotId;
+  if (!snapshotId || !conversation) return undefined;
+  return () => openTurnChanges({ projectId, conversation, turn: { ...changes, snapshotId }, path });
+}
+
+function FileRow({ context, file }: Readonly<{ context: CardContext; file: TurnChange }>) {
+  const { t } = useTranslation(["annotations", "ai"]);
+  const { review, undoable, waitId, changes } = context;
+  const runFile = useFileRunner(context);
+  const commit = changes.committed?.[file.path];
+  const state = stateOf(review.states, file);
+  const action = fileActionFor(undoable, commit, state);
+  const pendingHere = review.pending === file.index;
+  return (
+    <li>
+      <FileChangeRow
+        path={file.path}
+        openLabel={t(($) => $.ai.chat.timeline.openDiff)}
+        onOpen={openDiffFor(context, file.path)}
+        tag={<TurnFileTag kind={turnFileTagKind(state, commit, review.accepted[file.index] === true)} commit={commit} />}
+        stat={<DiffStat added={file.added} removed={file.removed} layout="aligned" className={STAT} />}
+        action={
+          action ? (
+            <RevertButton
+              {...fileActionText(action, file.path)}
+              variant="ghost"
+              waitId={waitId}
+              held={review.pending !== null && !pendingHere}
+              pendingHere={pendingHere}
+              className={ROW_ACTION}
+              onRun={() => runFile(file, action)}
+            />
+          ) : null
+        }
+        status={<GitStatusBadge meta={gitStatusMeta(GIT_STATUS[file.change])} />}
+      />
+      {file.alsoEditedHere ? (
+        <InlineAlert tone="warning" live={false} className="mb-1 ml-7 mr-1.5 px-2 py-1">
+          {t(($) => $.annotations.turn.alsoEdited)}
+        </InlineAlert>
+      ) : null}
+    </li>
+  );
+}
+
+function ListHeader({
+  context,
+  source,
+  open,
+  listId,
+  controls,
+  onToggle,
+}: Readonly<{
+  context: CardContext;
+  source: readonly TurnChange[];
+  open: boolean;
+  listId: string;
+  controls: readonly ToolbarControl[];
+  onToggle: () => void;
+}>) {
+  const { t } = useTranslation(["annotations", "ai"]);
+  const { changes, review } = context;
+  const openDiff = openDiffFor(context);
+  const total = source.length + changes.moreFiles;
+  return (
+    <div className="flex h-8 min-w-0 items-center gap-1.5 pl-1.5 pr-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={onToggle}
+        className="flex h-7 min-w-50 flex-1 items-center gap-1.5 rounded-md px-1.5 text-left transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
+      >
+        <ChevronRight aria-hidden className={cn(CHEVRON, open && "rotate-90")} />
+        <FileDiff aria-hidden className="size-3.5 shrink-0" />
+        <span className="min-w-0 truncate font-medium text-foreground">
+          {total > 0
+            ? t(($) => $.annotations.turn.changed, { count: total })
+            : t(($) => $.annotations.turn.buildFiles)}
+        </span>
+        <DiffStat added={lineTotal(source, "added")} removed={lineTotal(source, "removed")} className={STAT} />
+        {open ? null : <TurnFileTag kind={aggregateTag(changes, source, review)} />}
+      </button>
+      <HeaderActions controls={controls} />
+      {openDiff ? (
+        <Button type="button" variant="ghost" size="xs" data-testid="turn-changes-open-diff" onClick={openDiff}>
+          {t(($) => $.ai.chat.timeline.openDiff)}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function headerControls(
+  t: Translate,
+  context: CardContext,
+  source: readonly TurnChange[],
+  single: boolean,
+  runAll: (action: HeaderAction) => void,
+  extra: readonly ToolbarControl[],
+): ToolbarControl[] {
+  const { changes, review, undoable, waitId } = context;
+  let revert: RevertControl | null = null;
+  if (!single) {
+    const header = headerActionFor(changes, source, review.states, undoable);
+    if (header) {
+      revert = {
+        action: header.action,
+        label:
+          header.action === "undo"
+            ? t(($) => $.annotations.turn.revertAll)
+            : t(($) => $.annotations.turn.reapplyAll),
+        pendingKey: "all",
+        run: () => runAll(header),
+      };
+    }
+  }
+  return [...(revert ? [revertToolbarControl(revert, review, waitId)] : []), ...extra];
+}
+
+function unavailableNote(
+  t: Translate,
+  changes: ChatTurnChanges,
+  show: boolean,
+  className: string | undefined,
+): ReactNode {
+  if (!show || !changes.unavailable) return null;
+  return (
+    <p data-testid="turn-changes-unavailable" className={cn("px-1 text-[0.6875rem] text-muted-foreground", className)}>
+      {unavailableText(t, changes.unavailable)}
+    </p>
+  );
+}
+
+function ChangeList({
+  id,
+  context,
+  source,
+  build,
+  buildOnly,
+  buildId,
+  buildExpanded,
+  onToggleBuild,
+}: Readonly<{
+  id: string;
+  context: CardContext;
+  source: readonly TurnChange[];
+  build: readonly TurnChange[];
+  buildOnly: boolean;
+  buildId: string;
+  buildExpanded: boolean;
+  onToggleBuild: () => void;
+}>) {
+  const { t } = useTranslation(["annotations", "ai"]);
+  const moreFiles = context.changes.moreFiles;
+  return (
+    <div id={id} className="animate-in fade-in border-t py-0.5 duration-150 motion-reduce:animate-none">
+      {buildOnly ? (
+        <BuildPaths files={build} />
+      ) : (
+        <>
+          <ul>
+            {source.map((file) => (
+              <FileRow key={file.index} context={context} file={file} />
+            ))}
+          </ul>
+          {build.length > 0 ? (
+            <BuildFiles id={buildId} files={build} expanded={buildExpanded} onToggle={onToggleBuild} />
+          ) : null}
+          {moreFiles > 0 ? (
+            <p className="px-2 py-1 text-[0.6875rem]">{t(($) => $.annotations.turn.moreFiles, { count: moreFiles })}</p>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function TurnChangesCard({
   projectId,
   changes,
@@ -606,6 +559,7 @@ export function TurnChangesCard({
   className,
   onCommit,
   commitDefaultMessage = "",
+  conversation = null,
 }: Readonly<{
   projectId: string;
   changes: ChatTurnChanges;
@@ -613,128 +567,138 @@ export function TurnChangesCard({
   className?: string;
   onCommit?: (paths: string[], message: string) => Promise<void>;
   commitDefaultMessage?: string;
+  conversation?: ReviewConversation | null;
 }>) {
-  const { t } = useTranslation(["common", "ai"]);
+  const { t } = useTranslation(["annotations", "ai"]);
+  const tourShown = useAgentTabFrame()?.shown !== false;
   const snapshotId = changes.snapshotId;
   const localKey = useId();
   const reviewKey = snapshotId ?? `local${localKey}`;
   const review = useTurnReviewStore((store) => turnReviewFor(store.reviews, reviewKey));
   const loadStatus = useTurnReviewStore((store) => store.loadStatus);
-  const toggleExpanded = useTurnReviewStore((store) => store.toggleExpanded);
+  const setListOpen = useTurnReviewStore((store) => store.setListOpen);
   const toggleBuild = useTurnReviewStore((store) => store.toggleBuild);
   const run = useTurnReviewStore((store) => store.run);
+  const reviewing = useSettingsStore((state) => state.pdfReview);
   const busy = useProjectAgentBusy(projectId);
+  const [committing, setCommitting] = useState(false);
+  const cardRef = useRef<HTMLFieldSetElement>(null);
+  const tooltips = useDelegatedTooltips(cardRef);
   const listId = useId();
   const buildId = useId();
+  const waitId = useId();
   const hasFiles = changes.files.length + changes.moreFiles > 0;
   const undoable = !!snapshotId && !changes.unavailable && !review.expired;
-  const [committing, setCommitting] = useState(false);
+  const context: CardContext = { projectId, changes, conversation, review, undoable, waitId: busy ? waitId : null };
+  const source = changes.files.filter((file) => !file.build);
+  const single = source.length === 1 && changes.moreFiles === 0;
+  const buildOnly = source.length === 0 && changes.moreFiles === 0;
+  const open = review.listOpen ?? (!buildOnly && source.length + changes.moreFiles <= OPEN_BY_DEFAULT);
+  const showsFilesOnMount = useRef(open);
 
   useEffect(() => {
-    if (hasFiles && snapshotId && !changes.unavailable) void loadStatus(projectId, snapshotId);
+    if (!hasFiles || !snapshotId || changes.unavailable) return;
+    void loadStatus(projectId, snapshotId, showsFilesOnMount.current);
   }, [changes.unavailable, hasFiles, loadStatus, projectId, snapshotId]);
 
-  if (!hasFiles) {
-    return showUnavailable && changes.unavailable ? (
-      <p data-testid="turn-changes-unavailable" className={cn("px-1 text-[0.6875rem] text-muted-foreground", className)}>
-        {turnUnavailableText(changes.unavailable)}
-      </p>
-    ) : null;
-  }
+  if (!hasFiles) return unavailableNote(t, changes, showUnavailable, className);
 
-  const source = changes.files.filter((file) => !file.build);
   const build = changes.files.filter((file) => file.build);
-  const total = source.length + changes.moreFiles;
-  const header = headerActionFor(changes, source, review.states, undoable);
-  const totals = lineTotals(source);
-  const status = outcomeText(review.outcome);
-  const failed = review.outcome?.failed ? review.outcome.action : null;
-  const pendingAll = review.pending === "all";
   const committable = onCommit
     ? source
-        .filter((file) => !changes.committed?.[file.path] && (review.states[file.index] ?? "applied") !== "undone")
+        .filter((file) => !changes.committed?.[file.path] && ["applied", "partial"].includes(stateOf(review.states, file)))
         .map((file) => file.path)
     : [];
+  const reviewable =
+    reviewing && undoable && !!snapshotId && changes.files.some((file) => !file.build && typesetSource(file.path));
+  const held = busy || review.pending !== null;
+  const extra: ToolbarControl[] = [];
+  if (reviewable && snapshotId) {
+    extra.push(
+      plainToolbarControl(
+        "review",
+        t(($) => $.annotations.turn.reviewOnPdf),
+        ScanSearch,
+        held,
+        () => void openPdfReview({ kind: "turn", projectId, snapshotId, files: changes.files, conversation }),
+        "turn-changes-review-pdf",
+        true,
+      ),
+    );
+  }
+  if (committable.length > 0 && !committing) {
+    extra.push(
+      plainToolbarControl(
+        "commit",
+        t(($) => $.ai.acp.commit.button),
+        GitCommitHorizontal,
+        held,
+        () => setCommitting(true),
+        "turn-changes-commit",
+        true,
+      ),
+    );
+  }
+  const controls = headerControls(
+    t,
+    context,
+    source,
+    single,
+    (header) => {
+      if (!snapshotId || review.pending === "all") return;
+      void run({ projectId, snapshotId, action: header.action, origin: "card" }, header.indices, "all");
+    },
+    extra,
+  );
+  const toggleList = () => {
+    if (!open && undoable && snapshotId) void loadStatus(projectId, snapshotId, true);
+    setListOpen(reviewKey, !open);
+  };
 
   return (
     <fieldset
+      ref={cardRef}
       data-testid="turn-changes"
-      data-tour="ai-turn-changes"
-      aria-label={t(($) => $.ai.turnChanges.ariaLabel)}
-      className={cn("min-w-0 rounded-md border bg-muted/40 px-2.5 py-1.5 text-[0.6875rem] text-muted-foreground", className)}
+      data-tour={tourShown ? "ai-turn-changes" : undefined}
+      aria-label={t(($) => $.annotations.turn.label)}
+      className={cn("min-w-0 rounded-md border bg-muted/40 text-xs text-muted-foreground", className)}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <FileDiff aria-hidden className="size-3.5 shrink-0" />
-        <span className="font-medium text-foreground">
-          {total > 0
-            ? t(($) => $.ai.turnChanges.changed, { count: total })
-            : t(($) => $.ai.turnChanges.buildOnly)}
-        </span>
-        {totals ? <LineCounts added={totals.added} removed={totals.removed} /> : null}
-        <span className="ml-auto flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            aria-expanded={review.expanded}
-            aria-controls={listId}
-            onClick={() => {
-              if (!review.expanded && undoable && snapshotId) void loadStatus(projectId, snapshotId, true);
-              toggleExpanded(reviewKey);
-            }}
-          >
-            {t(($) => $.ai.turnChanges.review)}
-          </Button>
-          {header ? (
-            <HeaderActionButton
-              action={header.action}
-              busy={busy}
-              pending={review.pending}
-              onRun={() => {
-                if (!snapshotId || pendingAll) return;
-                void run(projectId, snapshotId, header.action, header.indices, "all");
-              }}
-            />
-          ) : null}
-          {committable.length > 0 && !committing ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              data-testid="turn-changes-commit"
-              disabled={busy}
-              onClick={() => setCommitting(true)}
-            >
-              <GitCommitHorizontal className="size-3" />
-              {t(($) => $.ai.acp.commit.button)}
-            </Button>
-          ) : null}
-        </span>
-      </div>
-      {committing && onCommit && committable.length > 0 ? (
+      <ListHeader
+        context={context}
+        source={source}
+        open={open}
+        listId={listId}
+        controls={controls}
+        onToggle={toggleList}
+      />
+      {committing && onCommit && committable.length > 0 && (
         <CommitTurnForm
           files={committable}
           defaultMessage={commitDefaultMessage}
           onCommit={onCommit}
           onClose={() => setCommitting(false)}
         />
-      ) : null}
-      <TurnNotes changes={changes} showUnavailable={showUnavailable} expired={review.expired} undoable={undoable} />
-      {review.expanded ? (
-        <TurnFileList
+      )}
+      {open ? (
+        <ChangeList
           id={listId}
-          buildId={buildId}
-          projectId={projectId}
-          changes={changes}
+          context={context}
           source={source}
           build={build}
-          review={review}
-          undoable={undoable}
-          busy={busy}
+          buildOnly={buildOnly}
+          buildId={buildId}
+          buildExpanded={review.buildExpanded}
           onToggleBuild={() => toggleBuild(reviewKey)}
         />
       ) : null}
-      <TurnOutcomeMessages status={status} failed={failed} />
+      <TurnNotes changes={changes} showUnavailable={showUnavailable} expired={review.expired} undoable={undoable} />
+      <TurnOutcomeMessages outcome={review.outcome} origin="card" className="mx-2 mb-1.5" />
+      {busy ? (
+        <span id={waitId} hidden>
+          {t(($) => $.annotations.turn.waitForRun)}
+        </span>
+      ) : null}
+      {tooltips}
     </fieldset>
   );
 }

@@ -893,16 +893,16 @@ describe("assistant tour", () => {
 
   it("keeps skipping backwards after the user stepped back", () => {
     assistantRoot({ "data-tour-ready": "true", "data-tour-configured": "true" });
-    activate("ai", "ai-prompts");
+    activate("ai", "ai-input");
     render(<TourGuide />);
-    const prompts = current().activeStepIndex;
+    const input = current().activeStepIndex;
 
     emit({ type: EVENTS.STEP_AFTER, action: ACTIONS.PREV, status: STATUS.RUNNING });
-    expect(current().activeStepIndex).toBe(prompts - 1);
+    expect(current().activeStepIndex).toBe(input - 1);
     act(() => {
       vi.advanceTimersByTime(1_000);
     });
-    expect(current().activeStepIndex).toBe(prompts - 1);
+    expect(current().activeStepIndex).toBe(input - 1);
 
     act(() => activate("ai", "ai-connect-provider"));
     act(() => {

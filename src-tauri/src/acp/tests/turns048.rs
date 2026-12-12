@@ -433,6 +433,80 @@ async fn experimental_v2_negotiates_and_runs_a_turn() {
 }
 
 #[tokio::test]
+async fn a_v2_subagent_reports_its_tools_and_approvals_in_the_parent_conversation() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    runtime
+        .register(
+            &serde_json::to_string(&fixture_definition(vec!["--v2".into()], temp.path())).unwrap(),
+        )
+        .unwrap();
+    runtime
+        .set_preferences(AcpPreferences {
+            experimental_v2: true,
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+    let snapshot = runtime
+        .start(StartSession {
+            project_id: "test-project".into(),
+            project_path: project,
+            agent_id: "fixture-agent".into(),
+            owner: Some("fixture-window".into()),
+            ..StartSession::default()
+        })
+        .await
+        .unwrap();
+    let id = snapshot.session.id.clone();
+    let turn = {
+        let runtime = runtime.clone();
+        let id = id.clone();
+        tokio::spawn(async move { runtime.prompt(&id, "subagent".into(), Vec::new()).await })
+    };
+    let permission = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            if let Some(request) = runtime.snapshot(&id).await.unwrap().permissions.first() {
+                break request.clone();
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("the subagent's approval reached the parent conversation");
+    assert_eq!(permission.tool_call_id.as_deref(), Some("child-fetch"));
+    runtime
+        .resolve_permission(&id, &permission.id, Some("yes".into()))
+        .await
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(10), turn)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    let events = runtime.events_all(&id).unwrap();
+    assert_eq!(texts(&events), "The subagent finished.");
+    let fetch: Vec<_> = events
+        .iter()
+        .filter(|event| event.data["toolCallId"] == "child-fetch")
+        .filter(|event| event.kind.starts_with("tool_call"))
+        .collect();
+    assert_eq!(fetch.first().unwrap().kind, "tool_call");
+    assert!(fetch
+        .iter()
+        .any(|event| event.data["status"] == "completed"));
+    let complete = events
+        .iter()
+        .filter(|event| event.kind == "turn_complete")
+        .collect::<Vec<_>>();
+    assert_eq!(complete.len(), 1);
+    assert_eq!(complete[0].data["stopReason"], "end_turn");
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
 async fn a_v1_only_agent_is_respawned_once_then_remembered() {
     let temp = fixture_temp();
     let project = temp.path().join("project");

@@ -187,7 +187,7 @@ describe("EditorToolbar focus", () => {
     const selected = screen.getAllByRole("button").filter((button) => button.getAttribute("aria-pressed") === "true");
     expect(selected).toHaveLength(1);
     const classes = selected[0].className.split(/\s+/u);
-    expect(classes).toContain("bg-primary");
+    expect(classes).toContain("text-primary-foreground");
     expect(classes.filter((name) => name.startsWith("focus-visible:"))).toEqual(["focus-visible:border-primary-foreground"]);
     expect(classes.filter((name) => /(^|:)(ring|outline|shadow)/u.test(name))).toEqual([]);
   });

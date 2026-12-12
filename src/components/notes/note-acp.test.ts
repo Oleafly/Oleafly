@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react";
+import { act, render, renderHook, waitFor } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AcpEvent, AcpSession } from "@/lib/acp";
 
@@ -18,12 +19,15 @@ vi.mock("@/lib/open-note-editors", async (importOriginal) => ({
 }));
 vi.mock("@/lib/log", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/log")>()), ...log }));
 
+import { Markdown } from "@/components/ui/markdown";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import {
   completedTurns,
   NOTE_FOLDER_INSTRUCTIONS,
   noteAcpTarget,
   noteContextSelection,
+  noteReplyProse,
+  parseNoteReply,
   RELATED_SESSION_INSTRUCTIONS,
   replyEdits,
   reviewAfterClose,
@@ -129,7 +133,7 @@ describe("reading edits from an agent's reply", () => {
       useAcpSessionsStore.setState({ events: { s1: [...fresh] } });
     });
     expect(onEdits).toHaveBeenCalledOnce();
-    expect(onEdits).toHaveBeenCalledWith([{ find: "0.75", replace: "0.60" }]);
+    expect(onEdits).toHaveBeenCalledWith([{ find: "0.75", replace: "0.60" }], "t1", "s1");
     act(() => {
       useAcpSessionsStore.setState({ activeByProject: {} });
     });
@@ -162,7 +166,7 @@ describe("reading edits from an agent's reply", () => {
     useAcpSessionsStore.setState({ events: { s2: finished } });
     const again = vi.fn();
     const second = renderHook(() => useNoteAcpEdits(slot, true, again));
-    expect(again).toHaveBeenCalledExactlyOnceWith([{ find: "0.75", replace: "0.60" }]);
+    expect(again).toHaveBeenCalledExactlyOnceWith([{ find: "0.75", replace: "0.60" }], "t1", "s2");
     act(() => {
       useAcpSessionsStore.setState({ events: { s2: [...finished] } });
     });
@@ -171,6 +175,78 @@ describe("reading edits from an agent's reply", () => {
     renderHook(() => useNoteAcpEdits(slot, true, third)).unmount();
     expect(again).toHaveBeenCalledOnce();
     expect(third).not.toHaveBeenCalled();
+  });
+});
+
+describe("parsing a linked note's reply", () => {
+  it("reads find and replace blocks, multi-line text and an empty find", () => {
+    const reply = [
+      "Here are the edits.",
+      "```",
+      "<<<<<<< FIND",
+      "The ratio is 0.75.",
+      "=======",
+      "The ratio is 0.60.",
+      "",
+      "A new line.",
+      ">>>>>>> REPLACE",
+      "```",
+      "<<<<<<< FIND",
+      "=======",
+      "Appended.",
+      ">>>>>>> REPLACE",
+    ].join("\n");
+    expect(parseNoteReply(reply)).toEqual({
+      edits: [
+        { find: "The ratio is 0.75.", replace: "The ratio is 0.60.\n\nA new line." },
+        { find: "", replace: "Appended." },
+      ],
+      prose: "Here are the edits.",
+    });
+  });
+
+  it("drops edits that change nothing and blocks that never close", () => {
+    const reply = "Checked.\n<<<<<<< FIND\nsame\n=======\nsame\n>>>>>>> REPLACE\n<<<<<<< FIND\nopen\n=======\nnever closed";
+    expect(parseNoteReply(reply)).toEqual({ edits: [], prose: "Checked." });
+  });
+
+  it("accepts Windows line endings", () => {
+    expect(replyEdits("<<<<<<< FIND\r\na\r\n=======\r\nb\r\n>>>>>>> REPLACE\r\n")).toEqual([{ find: "a", replace: "b" }]);
+  });
+
+  it("renders raw edit blocks as a heading and quotes, which is why the reply hides them", async () => {
+    const raw = render(createElement(Markdown, null, EDIT_REPLY));
+    await waitFor(() => expect(raw.container.querySelector("h1")).not.toBeNull(), { timeout: 10_000 });
+    expect(raw.container.querySelector("h1")?.textContent).toBe("<<<<<<< FIND\n0.75");
+    expect(raw.container.querySelector("blockquote blockquote")).not.toBeNull();
+    raw.unmount();
+    const shown = render(createElement(Markdown, null, noteReplyProse(EDIT_REPLY)));
+    await waitFor(() => expect(shown.container.querySelector("p")?.textContent).toBe("Fixed the ratio."));
+    expect(shown.container.querySelector("h1, blockquote")).toBeNull();
+  });
+
+  it("keeps the prose around the blocks and leaves a reply without blocks as it is", () => {
+    const reply = "Fixed the ratio.\n\n<<<<<<< FIND\n0.75\n=======\n0.60\n>>>>>>> REPLACE\n\n\nAsk if you want more.\n";
+    expect(noteReplyProse(reply)).toBe("Fixed the ratio.\n\nAsk if you want more.");
+    const plain = "    indented code\n\n```\nkept\n```";
+    expect(noteReplyProse(plain)).toBe(plain);
+    expect(noteReplyProse(EDIT_REPLY)).toBe("Fixed the ratio.");
+  });
+
+  it("leaves neighbouring code blocks and blank lines inside code alone", () => {
+    const commands = "```bash\nnpm test\n```\n\n```\nok 3 tests\n```";
+    const python = "```python\ndef a():\n    pass\n\n\ndef b():\n    pass\n```\n";
+    expect(noteReplyProse(commands)).toBe(commands);
+    expect(noteReplyProse(python)).toBe(python);
+    const both = `Run this:\n\n${commands}\n\n${python}\n<<<<<<< FIND\na\n=======\nb\n>>>>>>> REPLACE\n\n\nDone.`;
+    expect(noteReplyProse(both)).toBe(`Run this:\n\n${commands}\n\n${python}\nDone.`);
+  });
+
+  it("drops only the fence that wraps an edit block, even while the block is still streaming", () => {
+    expect(noteReplyProse("Change:\n\n~~~text\n<<<<<<< FIND\na\n=======\nb\n>>>>>>> REPLACE\n~~~\nAfter.")).toBe("Change:\n\nAfter.");
+    expect(noteReplyProse("Change:\n\n```\n<<<<<<< FIND\na\n=======\nb")).toBe("Change:");
+    expect(noteReplyProse("```\ncode\n```\n<<<<<<< FIND\na\n=======\nb\n>>>>>>> REPLACE\nAfter.")).toBe("```\ncode\n```\n\nAfter.");
+    expect(noteReplyProse("```\ncode\n<<<<<<< FIND\na\n=======\nb\n>>>>>>> REPLACE\nmore\n```")).toBe("```\ncode\nmore\n```");
   });
 });
 

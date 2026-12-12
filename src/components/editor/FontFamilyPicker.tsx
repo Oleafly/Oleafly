@@ -17,7 +17,7 @@ import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { fontFamilyName, matchingFamilies, sourceKinds } from "@/lib/font-families";
 import type { TypstFontEntry, TypstFontSourceKind } from "@/lib/typst-options";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
 const PICKER_FONT: CSSProperties = { fontFamily: "var(--font-sans-default)" };
 
@@ -257,7 +257,8 @@ export function FontFamilyCombobox({
             if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
           }}
           style={PICKER_FONT}
-          className="z-[100] w-[var(--radix-popover-trigger-width)] min-w-56 rounded-md border bg-card p-1 text-card-foreground shadow-xl"
+          data-glass=""
+          className={cn("z-[100] w-[var(--radix-popover-trigger-width)] min-w-56 rounded-md border p-1 text-popover-foreground shadow-xl", FROSTED)}
         >
           <div ref={attachScroller} id={listId} role="listbox" aria-label={listLabel} className="max-h-60 overflow-y-auto">
             {loading ? (

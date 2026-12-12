@@ -338,6 +338,14 @@
       "keywords": "pdf previzualizare afișează ascunde împarte doar editor",
       "label": "Arată sau ascunde previzualizarea PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf previzualizare separat fereastră nouă desprinde al doilea ecran",
+      "label": "Deschide PDF-ul într-o fereastră nouă"
+    },
+    "dockPreview": {
+      "keywords": "pdf previzualizare andocare atașează înapoi fereastră",
+      "label": "Readu PDF-ul în fereastra proiectului"
+    },
     "swapEditorPreview": {
       "keywords": "inversează editor previzualizare pdf laturi panou ordine aranjare",
       "label": "Inversează editorul și previzualizarea"
@@ -426,6 +434,18 @@
     "saveSnippet": {
       "keywords": "fragment snippet șablon salvează selecție refolosește",
       "label": "Salvează selecția ca fragment"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "mută terminal sub dedesubt asistent conversație chat coloană stivă andocare",
+      "label": "Mută terminalul sub asistent"
+    },
+    "showDiff": {
+      "label": "Arată comparația",
+      "keywords": "comparație diff modificări schimb editări agent verificare compară"
+    },
+    "startDictation": {
+      "label": "Pornește dictarea",
+      "keywords": "dictează dictare voce vorbire microfon transcrie"
     }
   },
   "community": {
@@ -551,7 +571,8 @@
   },
   "devMenu": {
     "inspect": "Inspectează",
-    "refreshApp": "Reîmprospătează aplicația"
+    "refreshApp": "Reîmprospătează aplicația",
+    "queryDevtools": "Devtools pentru interogări"
   },
   "dock": {
     "assistant": {
@@ -1100,7 +1121,7 @@
         "saveFailed": "Comutatorul PhiTeX nu a putut fi salvat. Încearcă din nou."
       },
       "pdfReview": {
-        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. În lista Verifică a asistentului puteți, de asemenea, să anulați sau să refaceți o singură modificare dintr-un fișier. Dezactivat implicit cât timp funcția este în beta.",
+        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. De asemenea, puteți accepta sau revoca fiecare modificare făcută de asistent. Dezactivat implicit cât timp funcția este în beta.",
         "label": "Revizuirea PDF-ului"
       },
       "researchTasks": {
@@ -1276,7 +1297,7 @@
     "continueMerge": "Încheie îmbinarea",
     "copyCommitId": "Copiază ID-ul comiterii",
     "create": "Creează",
-    "createBranch": "Creează o ramură…",
+    "createBranch": "Creează o ramură",
     "credentialRemoved": "S-a eliminat credențiala salvată din acest depozit Git la distanță.",
     "credentialWarning": "Versiuni mai vechi de Oleafly au salvat o credențială în acest depozit Git la distanță.",
     "discard": "Renunță la modificări",
@@ -1365,7 +1386,14 @@
     "workingChangeCount_few": "{{count}} modificări în lucru",
     "workingChangeCount_other": "{{count}} de modificări în lucru",
     "useCurrent": "Folosește varianta curentă",
-    "useIncoming": "Folosește varianta primită"
+    "useIncoming": "Folosește varianta primită",
+    "openChanges": "Deschide modificările",
+    "searchRefs": "Caută referințe",
+    "searchRefsLabel": "Caută referințe",
+    "currentBranchTag": "curentă",
+    "worktreeBranchTag": "arbore de lucru",
+    "noBranchMatch": "Nicio ramură potrivită",
+    "finishMergeToSwitch": "Finalizează îmbinarea înainte să schimbi ramura."
   },
   "splash": {
     "initializing": "Se inițializează Oleafly",

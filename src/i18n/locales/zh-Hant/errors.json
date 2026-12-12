@@ -412,11 +412,27 @@
       "unroute_failed": "Oleafly 無法停止透過你的 {{provider}} 金鑰轉送這個代理程式的要求。",
       "codex_openai_only": "Codex 只能使用 OpenAI 金鑰。",
       "no_saved_key": "這個供應商沒有已儲存的金鑰。",
-      "key_kind_unsupported": "這個代理程式無法使用這類金鑰。"
+      "key_kind_unsupported": "這個代理程式無法使用這類金鑰。",
+      "disconnected_turn": "代理程式工作時連線中斷。",
+      "disconnected_turn_advice": "Oleafly 已停止代理程式。它已做出的變更會保留在你的檔案中。"
     },
     "install": {
       "npm_unreachable": "Oleafly 無法連線到位於 {{host}} 的 npm 註冊庫（{{code}}）。請檢查網路連線、代理伺服器或 npm 註冊庫設定。",
       "npm_timed_out": "從 {{host}} 安裝花費的時間太長，已停止。請檢查網路連線、代理伺服器或 npm 註冊庫設定。"
+    },
+    "steer": {
+      "refused": "代理程式沒有接收這則訊息（{{outcome}}）。",
+      "unanswered": "代理程式沒有回報是否接收了這則訊息。"
+    },
+    "launch": {
+      "tokens_invalid": "請選擇大於零的自動壓縮上限。",
+      "tokens_above_window": "請將自動壓縮上限設為 {{size}} 個 token 以下，這是這段對話回報的上下文大小。",
+      "unsupported": "這個代理程式無法變更壓縮對話的時機。"
+    },
+    "models": {
+      "sign_in": "登入 {{agent}} 後即可查看它的模型。",
+      "timed_out": "代理程式列出模型花費的時間太長。",
+      "stopped": "模型檢查在完成前就停止了。請再試一次。"
     }
   },
   "font_pack": {
@@ -667,5 +683,12 @@
     "files_not_local": "請選擇這台電腦上的檔案。",
     "related_missing": "這個專案已不在你的專案庫中，因此無法將筆記連結到它。",
     "related_is_note": "筆記只能連結到專案，不能連結到另一篇筆記。"
+  },
+  "chat_tree": {
+    "no_git": "這個專案不是 Git 存放庫的最上層資料夾，因此 Oleafly 無法為它建立工作樹。請改選「專屬副本」。",
+    "bare_repository": "這個專案的 Git 存放庫沒有工作資料夾，因此 Oleafly 無法從中建立工作樹。請改選「專屬副本」。",
+    "no_commits": "這個專案的 Git 存放庫還沒有任何提交。請先提交一次檔案再試一次，或選擇「專屬副本」。",
+    "too_large": "這個專案太大，無法擁有專屬的工作區。聊天工作區最多可容納 {{files}} 個檔案，總共 {{gigabytes}} GB。",
+    "missing": "這個聊天的工作區已不存在，可能已被捨棄。"
   }
 }

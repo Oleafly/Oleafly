@@ -1,6 +1,6 @@
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
+import { describeWith, TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export const DELEGATED_TOOLTIP_ATTRIBUTE = "data-tooltip";
@@ -10,6 +10,11 @@ const GAP = 6;
 const MARGIN = 8;
 
 type Tip = Readonly<{ target: HTMLElement; label: string }>;
+
+export interface DelegatedTooltipOptions {
+  render?: (target: HTMLElement) => ReactNode;
+  bubbleClassName?: string;
+}
 
 function tooltipTarget(container: HTMLElement, node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element)) return null;
@@ -25,7 +30,10 @@ function focusVisible(element: HTMLElement): boolean {
   }
 }
 
-export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>): ReactNode {
+export function useDelegatedTooltips(
+  containerRef: RefObject<HTMLElement | null>,
+  options: DelegatedTooltipOptions = {},
+): ReactNode {
   const [tip, setTip] = useState<Tip | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
@@ -102,7 +110,7 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
     container.addEventListener("focusin", onFocusIn);
     container.addEventListener("focusout", onFocusOut);
     container.addEventListener("keydown", onKey, true);
-    container.addEventListener("scroll", hide, { passive: true });
+    container.addEventListener("scroll", hide, { passive: true, capture: true });
     detach.current = () => {
       clear();
       container.removeEventListener("pointerover", onOver);
@@ -111,7 +119,7 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
       container.removeEventListener("focusin", onFocusIn);
       container.removeEventListener("focusout", onFocusOut);
       container.removeEventListener("keydown", onKey, true);
-      container.removeEventListener("scroll", hide);
+      container.removeEventListener("scroll", hide, true);
     };
   });
 
@@ -128,9 +136,19 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
     setPosition(null);
     if (!tip) return;
     const { target } = tip;
-    const id = tipId;
-    const prior = target.getAttribute("aria-describedby");
-    target.setAttribute("aria-describedby", prior ? `${prior} ${id}` : id);
+    const undescribe = describeWith(target, tipId, tip.label);
+    const watcher =
+      typeof MutationObserver === "function"
+        ? new MutationObserver(() => {
+            const next = target.getAttribute(DELEGATED_TOOLTIP_ATTRIBUTE);
+            setTip((current) => {
+              if (current?.target !== target) return current;
+              if (!next) return null;
+              return next === current.label ? current : { target, label: next };
+            });
+          })
+        : null;
+    watcher?.observe(target, { attributes: true, attributeFilter: [DELEGATED_TOOLTIP_ATTRIBUTE] });
     const trigger = target.getBoundingClientRect();
     const bubble = tipRef.current?.getBoundingClientRect();
     if (bubble && target.isConnected) {
@@ -145,12 +163,13 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
       });
     }
     return () => {
-      if (prior === null) target.removeAttribute("aria-describedby");
-      else target.setAttribute("aria-describedby", prior);
+      watcher?.disconnect();
+      undescribe();
     };
   }, [tip, tipId]);
 
   if (!tip || typeof document === "undefined") return null;
+  const rich = options.render?.(tip.target);
   return createPortal(
     <span
       ref={tipRef}
@@ -159,11 +178,12 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
       className={cn(
         TOOLTIP_BUBBLE_CLASS,
         "w-max max-w-[260px] whitespace-pre-line font-medium [overflow-wrap:anywhere]",
+        options.bubbleClassName,
         !position && "opacity-0",
       )}
       style={position ?? { top: -9999, left: -9999 }}
     >
-      {tip.label}
+      {rich ?? tip.label}
     </span>,
     document.body,
   );

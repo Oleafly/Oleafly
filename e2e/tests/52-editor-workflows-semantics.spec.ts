@@ -348,7 +348,6 @@ FINDTARGET first. middle FINDTARGET second.
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
   await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "FINDTARGET");
 
-  await tauriPage.click('[aria-label="Next match (Enter)"]');
   const first = await currentEditorSelection(tauriPage);
   expect(first.text).toBe("FINDTARGET");
   await tauriPage.click('[aria-label="Next match (Enter)"]');
@@ -412,20 +411,20 @@ FOO Foo foo food
       `document.querySelector(".cm-vs-count")?.textContent ?? ""`,
     );
   await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "CaseToken");
-  expect(await count()).toBe("3 results");
+  expect(await count()).toMatch(/^\d of 3$/u);
   await tauriPage.click('[aria-label="Match case"]');
   await expect(tauriPage.locator('[aria-label="Match case"]')).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  expect(await count()).toBe("2 results");
+  expect(await count()).toMatch(/^\d of 2$/u);
   await tauriPage.click('[aria-label="Match whole word"]');
   await expect(
     tauriPage.locator('[aria-label="Match whole word"]'),
   ).toHaveAttribute("aria-pressed", "true");
-  expect(await count()).toBe("1 result");
+  expect(await count()).toBe("1 of 1");
   await tauriPage.click('[aria-label="Match case"]');
-  expect(await count()).toBe("2 results");
+  expect(await count()).toMatch(/^\d of 2$/u);
 
   await tauriPage.click('[aria-label="Match whole word"]');
   await tauriPage.click('[aria-label="Use regular expression"]');
@@ -433,7 +432,7 @@ FOO Foo foo food
     tauriPage.locator('[aria-label="Use regular expression"]'),
   ).toHaveAttribute("aria-pressed", "true");
   await tauriPage.fill('.cm-vs-search [aria-label="Find"]', String.raw`RX\d+`);
-  expect(await count()).toBe("2 results");
+  expect(await count()).toMatch(/^\d of 2$/u);
   await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "[");
   expect(await count()).toBe("Invalid");
   await tauriPage.click('[aria-label="Use regular expression"]');

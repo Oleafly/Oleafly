@@ -39,7 +39,8 @@ pub(crate) fn remove_folder_project(project_id: &str, now_ms: u64) -> Result<(),
         }
         Membership::Absent => return Err(not_removable()),
     };
-    let _worktree = crate::worktree_lock::ProjectWorktreeLock::exclusive(project_id)?;
+    let repository = crate::chat_trees::repository_of(project_id);
+    let worktree = crate::worktree_lock::ProjectWorktreeLock::exclusive(project_id)?;
     let data_root = crate::paths::oleafly_root()?;
     crate::project_grants::reset_project_grants(&data_root, project_id)?;
     crate::linked_registry::update(project_id, |record| {
@@ -51,6 +52,8 @@ pub(crate) fn remove_folder_project(project_id: &str, now_ms: u64) -> Result<(),
         Ok(())
     })?;
     remove_build_output(project_id, &state_dir);
+    drop(worktree);
+    crate::chat_trees::discard_project(project_id, repository.as_deref());
     Ok(())
 }
 

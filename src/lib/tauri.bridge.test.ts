@@ -117,6 +117,19 @@ describe("renameFile bridge", () => {
 
     expect(isFileConflictError(failure)).toBe(true);
   });
+
+  it("answers the path the file landed at", async () => {
+    mocks.invoke.mockResolvedValue({ status: "renamed", path: "chapters/b.tex", generation: 4 });
+
+    await expect(renameFile("project", "a.tex", "chapters/b.tex", "keep_both", 3)).resolves.toBe("chapters/b.tex");
+    expect(mocks.invoke).toHaveBeenCalledWith("rename_file", {
+      projectId: "project",
+      from: "a.tex",
+      to: "chapters/b.tex",
+      conflictStrategy: "keep_both",
+      expectedGeneration: 3,
+    });
+  });
 });
 
 describe("quit and fingerprint bridges", () => {

@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures";
 import {
+  caretIn,
   openProject,
   openRailTab,
   PANEL_SIZE_SCRIPT,
@@ -203,12 +204,12 @@ test("Explorer sections collapse, resize, and restore as one stack", async ({ ta
     })()`);
     expect(initialStructureGeometry.bottomPadding).toBeGreaterThan(8);
     expect(Math.abs(initialStructureGeometry.bottomGap - initialStructureGeometry.bottomPadding)).toBeLessThan(1);
-    // WebView device-pixel rounding can report the 32px collapsed header just
-    // below 31 CSS px, and react-resizable-panels rounds sizes to 0.001%, which
-    // can land a few thousandths of a pixel past 33. Keep the guard focused on
+    // WebView device-pixel rounding can report the 36px collapsed header just
+    // below 35 CSS px, and react-resizable-panels rounds sizes to 0.001%, which
+    // can land a few thousandths of a pixel past 37. Keep the guard focused on
     // actual clipping.
-    expect(initialStructureGeometry.height).toBeGreaterThanOrEqual(30.5);
-    expect(initialStructureGeometry.height).toBeLessThan(33.5);
+    expect(initialStructureGeometry.height).toBeGreaterThanOrEqual(34.5);
+    expect(initialStructureGeometry.height).toBeLessThan(37.5);
 
     const sectionActions = [
       ["source-tree", "Expand all folders", "Collapse all folders"],
@@ -297,14 +298,14 @@ test("Explorer sections collapse, resize, and restore as one stack", async ({ ta
     }))()`);
     const expectedCollapsedSize = Math.max(
       1.5,
-      Math.min(28, (32 / stackHeight) * 100),
+      Math.min(28, (36 / stackHeight) * 100),
     );
     expect(
       fullyCollapsedSizes
         .slice(0, 3)
         .every((size) => Math.abs(size - expectedCollapsedSize) < 0.3),
     ).toBe(true);
-    expect(sectionHeights.every((height) => height >= 30.5 && height < 33.5)).toBe(
+    expect(sectionHeights.every((height) => height >= 34.5 && height < 37.5)).toBe(
       true,
     );
     expect(fullyCollapsedSizes[3]).toBeGreaterThan(0);
@@ -502,6 +503,7 @@ test("editor tabs close from their x button", async ({ tauriPage }) => {
 test("code folding collapses and restores a region", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await caretIn(tauriPage, "\\begin{document}");
   await tauriPage.waitForFunction(
     `document.querySelector('.cm-foldGutter .cm-fold-marker[data-fold-state="open"]')`,
     10_000,

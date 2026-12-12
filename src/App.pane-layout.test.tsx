@@ -478,7 +478,7 @@ function widePanels() {
 }
 
 describe("column dividers", () => {
-  it("show their grip and tint for the panel library's hover and drag states, not only CSS hover", async () => {
+  it("show their tint for the panel library's hover and drag states and for keyboard focus, not only CSS hover", async () => {
     widePanels();
     savedLayout({ showTree: true, assistantOpen: true });
     await renderApp();
@@ -488,12 +488,10 @@ describe("column dividers", () => {
       return element as HTMLElement;
     });
     const tint = divider.firstElementChild as HTMLElement;
-    const grip = tint.firstElementChild as HTMLElement;
     for (const state of ["hover", "active"]) {
-      expect(tint).toHaveClass(`group-data-[separator=${state}]:bg-accent/40`);
-      expect(grip).toHaveClass(`group-data-[separator=${state}]:opacity-100`, `group-data-[separator=${state}]:bg-ring`);
+      expect(tint).toHaveClass(`group-data-[separator=${state}]:opacity-100`);
     }
-    expect(grip).toHaveClass("group-focus-visible:opacity-100");
+    expect(tint).toHaveClass("opacity-0", "group-focus-visible:opacity-100");
   });
 });
 

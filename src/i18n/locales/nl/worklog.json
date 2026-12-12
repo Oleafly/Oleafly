@@ -1,0 +1,1117 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "{{path}} lezen",
+      "done": "{{path}} gelezen",
+      "failed": "Lezen van {{path}} mislukt",
+      "declined": "Lezen van {{path}} geweigerd",
+      "stopped": "Lezen van {{path}} gestopt"
+    },
+    "listFiles": {
+      "running": "Projectbestanden opsommen",
+      "done": "Projectbestanden opgesomd",
+      "failed": "Projectbestanden opsommen mislukt",
+      "declined": "Projectbestanden opsommen geweigerd",
+      "stopped": "Projectbestanden opsommen gestopt"
+    },
+    "listFolder": {
+      "running": "Inhoud van {{path}} opsommen",
+      "done": "Inhoud van {{path}} opgesomd",
+      "failed": "Inhoud van {{path}} opsommen mislukt",
+      "declined": "Inhoud van {{path}} opsommen geweigerd",
+      "stopped": "Inhoud van {{path}} opsommen gestopt"
+    },
+    "searchProject": {
+      "running": "Zoeken naar {{query}}",
+      "done": "Gezocht naar {{query}}",
+      "failed": "Zoeken naar {{query}} mislukt",
+      "declined": "Zoeken naar {{query}} geweigerd",
+      "stopped": "Zoeken naar {{query}} gestopt"
+    },
+    "searchIn": {
+      "running": "Zoeken naar {{query}} in {{folder}}",
+      "done": "Gezocht naar {{query}} in {{folder}}",
+      "failed": "Zoeken naar {{query}} mislukt",
+      "declined": "Zoeken naar {{query}} geweigerd",
+      "stopped": "Zoeken naar {{query}} in {{folder}} gestopt"
+    },
+    "projectMap": {
+      "running": "Project in kaart brengen",
+      "done": "Project in kaart gebracht",
+      "failed": "Project in kaart brengen mislukt",
+      "declined": "Project in kaart brengen geweigerd",
+      "stopped": "Project in kaart brengen gestopt"
+    },
+    "showLocation": {
+      "running": "{{path}} tonen",
+      "done": "{{path}} getoond",
+      "failed": "Tonen van {{path}} mislukt",
+      "declined": "Tonen van {{path}} geweigerd",
+      "stopped": "Tonen van {{path}} gestopt"
+    },
+    "changeFile": {
+      "running": "{{path}} wijzigen",
+      "done": "{{path}} gewijzigd",
+      "failed": "Wijzigen van {{path}} mislukt",
+      "declined": "Wijzigen van {{path}} geweigerd",
+      "stopped": "Wijzigen van {{path}} gestopt"
+    },
+    "createFile": {
+      "running": "{{path}} aanmaken",
+      "done": "{{path}} aangemaakt",
+      "failed": "Aanmaken van {{path}} mislukt",
+      "declined": "Aanmaken van {{path}} geweigerd",
+      "stopped": "Aanmaken van {{path}} gestopt"
+    },
+    "renameFile": {
+      "running": "{{from}} hernoemen naar {{to}}",
+      "done": "{{from}} hernoemd naar {{to}}",
+      "failed": "Hernoemen van {{from}} mislukt",
+      "declined": "Hernoemen van {{from}} geweigerd",
+      "stopped": "Hernoemen van {{from}} naar {{to}} gestopt"
+    },
+    "moveFile": {
+      "running": "{{from}} verplaatsen naar {{to}}",
+      "done": "{{from}} verplaatst naar {{to}}",
+      "failed": "Verplaatsen van {{from}} mislukt",
+      "declined": "Verplaatsen van {{from}} geweigerd",
+      "stopped": "Verplaatsen van {{from}} naar {{to}} gestopt"
+    },
+    "deleteFile": {
+      "running": "{{path}} verwijderen",
+      "done": "{{path}} verwijderd",
+      "failed": "Verwijderen van {{path}} mislukt",
+      "declined": "Verwijderen van {{path}} geweigerd",
+      "stopped": "Verwijderen van {{path}} gestopt"
+    },
+    "setMainDoc": {
+      "running": "Hoofddocument instellen op {{path}}",
+      "done": "Hoofddocument ingesteld op {{path}}",
+      "failed": "Hoofddocument instellen mislukt",
+      "declined": "Hoofddocument instellen geweigerd",
+      "stopped": "Hoofddocument instellen gestopt"
+    },
+    "compile": {
+      "running": "{{document}} compileren",
+      "done": "{{document}} gecompileerd",
+      "failed": "Compileren van {{document}} mislukt",
+      "declined": "Compileren van {{document}} geweigerd",
+      "stopped": "Compileren van {{document}} gestopt",
+      "skipped": "Compileren van {{document}} overgeslagen"
+    },
+    "getLog": {
+      "running": "Compileerlogboek lezen",
+      "done": "Compileerlogboek gelezen",
+      "failed": "Compileerlogboek lezen mislukt",
+      "declined": "Compileerlogboek lezen geweigerd",
+      "stopped": "Compileerlogboek lezen gestopt"
+    },
+    "getPdfText": {
+      "running": "PDF-tekst lezen",
+      "done": "PDF-tekst gelezen",
+      "failed": "PDF-tekst lezen mislukt",
+      "declined": "PDF-tekst lezen geweigerd",
+      "stopped": "PDF-tekst lezen gestopt"
+    },
+    "verifyPdfPages": {
+      "running": "PDF-pagina's {{pages}} controleren",
+      "done": "PDF-pagina's {{pages}} gecontroleerd",
+      "failed": "PDF-pagina's controleren mislukt",
+      "declined": "PDF-pagina's controleren geweigerd",
+      "stopped": "PDF-pagina's {{pages}} controleren gestopt"
+    },
+    "toggleTheme": {
+      "running": "Thema wisselen",
+      "done": "Thema gewisseld",
+      "failed": "Thema wisselen mislukt",
+      "declined": "Thema wisselen geweigerd",
+      "stopped": "Thema wisselen gestopt"
+    },
+    "updateTodos": {
+      "running": "Takenlijst bijwerken",
+      "done": "Takenlijst bijgewerkt",
+      "failed": "Takenlijst bijwerken mislukt",
+      "declined": "Takenlijst bijwerken geweigerd",
+      "stopped": "Takenlijst bijwerken gestopt"
+    },
+    "getTodos": {
+      "running": "Takenlijst lezen",
+      "done": "Takenlijst gelezen",
+      "failed": "Takenlijst lezen mislukt",
+      "declined": "Takenlijst lezen geweigerd",
+      "stopped": "Takenlijst lezen gestopt"
+    },
+    "rememberNote": {
+      "running": "Opslaan in het projectgeheugen",
+      "done": "Opgeslagen in het projectgeheugen",
+      "failed": "Opslaan in het projectgeheugen mislukt",
+      "declined": "Opslaan in het projectgeheugen geweigerd",
+      "stopped": "Opslaan in het projectgeheugen gestopt"
+    },
+    "forgetNote": {
+      "running": "Notitie uit het projectgeheugen verwijderen",
+      "done": "Notitie uit het projectgeheugen verwijderd",
+      "failed": "Notitie uit het projectgeheugen verwijderen mislukt",
+      "declined": "Notitie uit het projectgeheugen verwijderen geweigerd",
+      "stopped": "Notitie uit het projectgeheugen verwijderen gestopt"
+    },
+    "listNotes": {
+      "running": "Projectgeheugen lezen",
+      "done": "Projectgeheugen gelezen",
+      "failed": "Projectgeheugen lezen mislukt",
+      "declined": "Projectgeheugen lezen geweigerd",
+      "stopped": "Projectgeheugen lezen gestopt"
+    },
+    "command": {
+      "running": "{{program}} uitvoeren",
+      "done": "{{program}} uitgevoerd",
+      "failed": "{{program}} mislukt",
+      "declined": "Uitvoeren van {{program}} geweigerd",
+      "stopped": "Uitvoeren van {{program}} gestopt"
+    },
+    "startAgent": {
+      "running": "{{agent}} starten",
+      "done": "{{agent}} gestart",
+      "failed": "Starten van {{agent}} mislukt",
+      "declined": "Starten van {{agent}} geweigerd",
+      "stopped": "Starten van {{agent}} gestopt"
+    },
+    "sendMessage": {
+      "running": "Bericht sturen naar {{agent}}",
+      "done": "Bericht gestuurd naar {{agent}}",
+      "failed": "Bericht sturen naar {{agent}} mislukt",
+      "declined": "Bericht sturen naar {{agent}} geweigerd",
+      "stopped": "Bericht sturen naar {{agent}} gestopt"
+    },
+    "followupTask": {
+      "running": "Vervolgtaak sturen naar {{agent}}",
+      "done": "Vervolgtaak gestuurd naar {{agent}}",
+      "failed": "Vervolgtaak sturen naar {{agent}} mislukt",
+      "declined": "Vervolgtaak sturen naar {{agent}} geweigerd",
+      "stopped": "Vervolgtaak sturen naar {{agent}} gestopt"
+    },
+    "waitAgent": {
+      "running": "Wachten op {{agent}}",
+      "done": "Gewacht op {{agent}}",
+      "failed": "Wachten op {{agent}} mislukt",
+      "declined": "Wachten op {{agent}} geweigerd",
+      "stopped": "Wachten op {{agent}} gestopt"
+    },
+    "interruptAgent": {
+      "running": "{{agent}} stoppen",
+      "done": "{{agent}} gestopt",
+      "failed": "Stoppen van {{agent}} mislukt",
+      "declined": "Stoppen van {{agent}} geweigerd",
+      "stopped": "Stoppen van {{agent}} niet afgerond"
+    },
+    "listAgents": {
+      "running": "Agents opsommen",
+      "done": "Agents opgesomd",
+      "failed": "Agents opsommen mislukt",
+      "declined": "Agents opsommen geweigerd",
+      "stopped": "Agents opsommen gestopt"
+    },
+    "closeAgent": {
+      "running": "{{agent}} sluiten",
+      "done": "{{agent}} gesloten",
+      "failed": "Sluiten van {{agent}} mislukt",
+      "declined": "Sluiten van {{agent}} geweigerd",
+      "stopped": "Sluiten van {{agent}} gestopt"
+    },
+    "spawnSubagents": {
+      "running": "Agents starten",
+      "done": "Agents gestart",
+      "failed": "Agents starten mislukt",
+      "declined": "Agents starten geweigerd",
+      "stopped": "Agents starten gestopt"
+    },
+    "previewFigure": {
+      "running": "Figuurvoorbeeld maken",
+      "done": "Figuurvoorbeeld gemaakt",
+      "failed": "Figuurvoorbeeld maken mislukt",
+      "declined": "Figuurvoorbeeld maken geweigerd",
+      "stopped": "Figuurvoorbeeld maken gestopt"
+    },
+    "insertFigure": {
+      "running": "Figuur invoegen in {{path}}",
+      "done": "Figuur ingevoegd in {{path}}",
+      "failed": "Figuur invoegen mislukt",
+      "declined": "Figuur invoegen geweigerd",
+      "stopped": "Figuur invoegen gestopt"
+    },
+    "loadImage": {
+      "running": "{{path}} bekijken",
+      "done": "{{path}} bekeken",
+      "failed": "Bekijken van {{path}} mislukt",
+      "declined": "Bekijken van {{path}} geweigerd",
+      "stopped": "Bekijken van {{path}} gestopt"
+    },
+    "literatureSearch": {
+      "running": "Zoeken naar artikelen over {{query}}",
+      "done": "Gezocht naar artikelen over {{query}}",
+      "failed": "Zoeken naar artikelen over {{query}} mislukt",
+      "declined": "Zoeken naar artikelen over {{query}} geweigerd",
+      "stopped": "Zoeken naar artikelen over {{query}} gestopt"
+    },
+    "alphaxivSearch": {
+      "running": "Zoeken op alphaXiv naar {{query}}",
+      "done": "Gezocht op alphaXiv naar {{query}}",
+      "failed": "Zoeken op alphaXiv naar {{query}} mislukt",
+      "declined": "Zoeken op alphaXiv naar {{query}} geweigerd",
+      "stopped": "Zoeken op alphaXiv naar {{query}} gestopt"
+    },
+    "verifyCitation": {
+      "running": "Citatie {{citation}} controleren",
+      "done": "Citatie {{citation}} gecontroleerd",
+      "failed": "Citatie controleren mislukt",
+      "declined": "Citatie controleren geweigerd",
+      "stopped": "Citatie controleren gestopt"
+    },
+    "projectLibrarySearch": {
+      "running": "Zoeken in bronnen naar {{query}}",
+      "done": "Gezocht in bronnen naar {{query}}",
+      "failed": "Zoeken in bronnen naar {{query}} mislukt",
+      "declined": "Zoeken in bronnen naar {{query}} geweigerd",
+      "stopped": "Zoeken in bronnen naar {{query}} gestopt"
+    },
+    "researchTaskCreate": {
+      "running": "Taak {{title}} aanmaken",
+      "done": "Taak {{title}} aangemaakt",
+      "failed": "Taak {{title}} aanmaken mislukt",
+      "declined": "Taak {{title}} aanmaken geweigerd",
+      "stopped": "Taak {{title}} aanmaken gestopt"
+    },
+    "researchTaskStatus": {
+      "running": "Taak {{title}} controleren",
+      "done": "Taak {{title}} gecontroleerd",
+      "failed": "Taak controleren mislukt",
+      "declined": "Taak controleren geweigerd",
+      "stopped": "Taak {{title}} controleren gestopt"
+    },
+    "listOverleafProjects": {
+      "running": "Je online projecten opsommen",
+      "done": "Je online projecten opgesomd",
+      "failed": "Je online projecten opsommen mislukt",
+      "declined": "Je online projecten opsommen geweigerd",
+      "stopped": "Je online projecten opsommen gestopt"
+    },
+    "importOverleafProjects": {
+      "running": "Projecten importeren",
+      "done": "Projecten geïmporteerd",
+      "failed": "Projecten importeren mislukt",
+      "declined": "Projecten importeren geweigerd",
+      "stopped": "Projecten importeren gestopt"
+    },
+    "openOverleafLive": {
+      "running": "{{project}} openen voor live bewerken",
+      "done": "{{project}} geopend voor live bewerken",
+      "failed": "Openen van {{project}} mislukt",
+      "declined": "Openen van {{project}} geweigerd",
+      "stopped": "Openen van {{project}} voor live bewerken gestopt"
+    },
+    "desktopApps": {
+      "running": "{{app}} gebruiken",
+      "done": "{{app}} gebruikt",
+      "failed": "Gebruiken van {{app}} mislukt",
+      "declined": "Gebruiken van {{app}} geweigerd",
+      "stopped": "Gebruiken van {{app}} gestopt"
+    },
+    "loadSkill": {
+      "running": "Vaardigheid {{skill}} laden",
+      "done": "Vaardigheid {{skill}} geladen",
+      "failed": "Vaardigheid {{skill}} laden mislukt",
+      "declined": "Vaardigheid {{skill}} laden geweigerd",
+      "stopped": "Vaardigheid {{skill}} laden gestopt"
+    },
+    "listResearchRoots": {
+      "running": "Gekoppelde mappen opsommen",
+      "done": "Gekoppelde mappen opgesomd",
+      "failed": "Gekoppelde mappen opsommen mislukt",
+      "declined": "Gekoppelde mappen opsommen geweigerd",
+      "stopped": "Gekoppelde mappen opsommen gestopt"
+    },
+    "generic": {
+      "running": "{{tool}} gebruiken",
+      "done": "{{tool}} gebruikt",
+      "failed": "Gebruiken van {{tool}} mislukt",
+      "declined": "Gebruiken van {{tool}} geweigerd",
+      "stopped": "Gebruiken van {{tool}} gestopt"
+    },
+    "readNote": {
+      "running": "Deze notitie lezen",
+      "done": "Deze notitie gelezen",
+      "failed": "Deze notitie lezen mislukt",
+      "declined": "Deze notitie lezen geweigerd",
+      "stopped": "Deze notitie lezen gestopt"
+    },
+    "proposeNoteEdits": {
+      "running": "Bewerkingen voorstellen",
+      "done": "Bewerkingen voorgesteld",
+      "failed": "Bewerkingen voorstellen mislukt",
+      "declined": "Bewerkingen voorstellen geweigerd",
+      "stopped": "Bewerkingen voorstellen gestopt"
+    },
+    "searchNotes": {
+      "running": "Zoeken in notities naar {{query}}",
+      "done": "Gezocht in notities naar {{query}}",
+      "failed": "Zoeken in notities naar {{query}} mislukt",
+      "declined": "Zoeken in notities naar {{query}} geweigerd",
+      "stopped": "Zoeken in notities naar {{query}} gestopt"
+    },
+    "listKnowledgeNotes": {
+      "running": "Notities met tag {{tag}} opsommen",
+      "done": "Notities met tag {{tag}} opgesomd",
+      "failed": "Notities opsommen mislukt",
+      "declined": "Notities opsommen geweigerd",
+      "stopped": "Notities met tag {{tag}} opsommen gestopt"
+    },
+    "readNoteById": {
+      "running": "Notitie {{title}} lezen",
+      "done": "Notitie {{title}} gelezen",
+      "failed": "Notitie lezen mislukt",
+      "declined": "Notitie lezen geweigerd",
+      "stopped": "Notitie {{title}} lezen gestopt"
+    },
+    "createNote": {
+      "running": "Notitie {{title}} aanmaken",
+      "done": "Notitie {{title}} aangemaakt",
+      "failed": "Notitie {{title}} aanmaken mislukt",
+      "declined": "Notitie {{title}} aanmaken geweigerd",
+      "stopped": "Notitie {{title}} aanmaken gestopt"
+    },
+    "relatedProjectFiles": {
+      "running": "Bestanden van het gekoppelde project opsommen",
+      "done": "Bestanden van het gekoppelde project opgesomd",
+      "failed": "Bestanden van het gekoppelde project opsommen mislukt",
+      "declined": "Bestanden van het gekoppelde project opsommen geweigerd",
+      "stopped": "Bestanden van het gekoppelde project opsommen gestopt"
+    },
+    "searchRelatedProject": {
+      "running": "Zoeken in het gekoppelde project naar {{query}}",
+      "done": "Gezocht in het gekoppelde project naar {{query}}",
+      "failed": "Zoeken in het gekoppelde project mislukt",
+      "declined": "Zoeken in het gekoppelde project geweigerd",
+      "stopped": "Zoeken in het gekoppelde project naar {{query}} gestopt"
+    },
+    "webSearch": {
+      "running": "Op het web zoeken naar {{query}}",
+      "done": "Op het web gezocht naar {{query}}",
+      "failed": "Op het web zoeken naar {{query}} mislukt",
+      "declined": "Op het web zoeken naar {{query}} geweigerd",
+      "stopped": "Op het web zoeken naar {{query}} gestopt"
+    },
+    "webFetch": {
+      "running": "{{address}} openen",
+      "done": "{{address}} geopend",
+      "failed": "Openen van {{address}} mislukt",
+      "declined": "Openen van {{address}} geweigerd",
+      "stopped": "Openen van {{address}} gestopt"
+    },
+    "researchContext": {
+      "running": "Onderzoekscontext lezen",
+      "done": "Onderzoekscontext gelezen",
+      "failed": "Onderzoekscontext lezen mislukt",
+      "declined": "Onderzoekscontext lezen geweigerd",
+      "stopped": "Onderzoekscontext lezen gestopt"
+    },
+    "listLinkedFiles": {
+      "running": "Gekoppelde bestanden opsommen",
+      "done": "Gekoppelde bestanden opgesomd",
+      "failed": "Gekoppelde bestanden opsommen mislukt",
+      "declined": "Gekoppelde bestanden opsommen geweigerd",
+      "stopped": "Gekoppelde bestanden opsommen gestopt"
+    },
+    "arxivLookup": {
+      "running": "{{id}} opzoeken op arXiv",
+      "done": "{{id}} opgezocht op arXiv",
+      "failed": "Opzoeken van {{id}} mislukt",
+      "declined": "Opzoeken van {{id}} geweigerd",
+      "stopped": "Opzoeken van {{id}} op arXiv gestopt"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX ophalen voor {{doi}}",
+      "done": "BibTeX opgehaald voor {{doi}}",
+      "failed": "BibTeX ophalen voor {{doi}} mislukt",
+      "declined": "BibTeX ophalen voor {{doi}} geweigerd",
+      "stopped": "BibTeX ophalen voor {{doi}} gestopt"
+    },
+    "fetchArxiv": {
+      "running": "Artikel {{id}} van arXiv ophalen",
+      "done": "Artikel {{id}} van arXiv opgehaald",
+      "failed": "Artikel {{id}} van arXiv ophalen mislukt",
+      "declined": "Artikel {{id}} van arXiv ophalen geweigerd",
+      "stopped": "Artikel {{id}} van arXiv ophalen gestopt"
+    },
+    "crossrefSearch": {
+      "running": "Zoeken in Crossref naar {{query}}",
+      "done": "Gezocht in Crossref naar {{query}}",
+      "failed": "Zoeken in Crossref mislukt",
+      "declined": "Zoeken in Crossref geweigerd",
+      "stopped": "Zoeken in Crossref naar {{query}} gestopt"
+    },
+    "listSkills": {
+      "running": "Vaardigheden opsommen",
+      "done": "Vaardigheden opgesomd",
+      "failed": "Vaardigheden opsommen mislukt",
+      "declined": "Vaardigheden opsommen geweigerd",
+      "stopped": "Vaardigheden opsommen gestopt"
+    },
+    "startRun": {
+      "running": "Run {{name}} starten",
+      "done": "Run {{name}} gestart",
+      "failed": "Run {{name}} starten mislukt",
+      "declined": "Run {{name}} starten geweigerd",
+      "stopped": "Run {{name}} starten gestopt"
+    },
+    "waitRuns": {
+      "running": "Wachten op runs",
+      "done": "Gewacht op runs",
+      "failed": "Wachten op runs mislukt",
+      "declined": "Wachten op runs geweigerd",
+      "stopped": "Wachten op runs gestopt"
+    },
+    "runStatus": {
+      "running": "Run {{id}} controleren",
+      "done": "Run {{id}} gecontroleerd",
+      "failed": "Run {{id}} controleren mislukt",
+      "declined": "Run {{id}} controleren geweigerd",
+      "stopped": "Run {{id}} controleren gestopt"
+    },
+    "readRunLog": {
+      "running": "Logboek van run {{id}} lezen",
+      "done": "Logboek van run {{id}} gelezen",
+      "failed": "Logboek van run {{id}} lezen mislukt",
+      "declined": "Logboek van run {{id}} lezen geweigerd",
+      "stopped": "Logboek van run {{id}} lezen gestopt"
+    },
+    "cancelRun": {
+      "running": "Run {{id}} stoppen",
+      "done": "Run {{id}} gestopt",
+      "failed": "Run {{id}} stoppen mislukt",
+      "declined": "Run {{id}} stoppen geweigerd",
+      "stopped": "Run {{id}} stoppen niet afgerond"
+    },
+    "ledgerAppend": {
+      "running": "Toevoegen aan het logboek",
+      "done": "Toegevoegd aan het logboek",
+      "failed": "Toevoegen aan het logboek mislukt",
+      "declined": "Toevoegen aan het logboek geweigerd",
+      "stopped": "Toevoegen aan het logboek gestopt"
+    },
+    "resultsTable": {
+      "running": "Resultatentabel maken",
+      "done": "Resultatentabel gemaakt",
+      "failed": "Resultatentabel maken mislukt",
+      "declined": "Resultatentabel maken geweigerd",
+      "stopped": "Resultatentabel maken gestopt"
+    },
+    "readPaper": {
+      "running": "Artikel {{paper}} lezen",
+      "done": "Artikel {{paper}} gelezen",
+      "failed": "Artikel lezen mislukt",
+      "declined": "Artikel lezen geweigerd",
+      "stopped": "Artikel lezen gestopt"
+    },
+    "desktopStart": {
+      "running": "Bediening van de desktop starten",
+      "done": "Bediening van de desktop gestart",
+      "failed": "Bediening van de desktop starten mislukt",
+      "declined": "Bediening van de desktop starten geweigerd",
+      "stopped": "Bediening van de desktop starten gestopt"
+    },
+    "desktopEnd": {
+      "running": "Bediening van de desktop beëindigen",
+      "done": "Bediening van de desktop beëindigd",
+      "failed": "Bediening van de desktop beëindigen mislukt",
+      "declined": "Bediening van de desktop beëindigen geweigerd",
+      "stopped": "Bediening van de desktop beëindigen gestopt"
+    },
+    "desktopListApps": {
+      "running": "Apps opsommen",
+      "done": "Apps opgesomd",
+      "failed": "Apps opsommen mislukt",
+      "declined": "Apps opsommen geweigerd",
+      "stopped": "Apps opsommen gestopt"
+    },
+    "desktopListWindows": {
+      "running": "Vensters opsommen",
+      "done": "Vensters opgesomd",
+      "failed": "Vensters opsommen mislukt",
+      "declined": "Vensters opsommen geweigerd",
+      "stopped": "Vensters opsommen gestopt"
+    },
+    "browserReadPage": {
+      "running": "Browserpagina lezen",
+      "done": "Browserpagina gelezen",
+      "failed": "Browserpagina lezen mislukt",
+      "declined": "Browserpagina lezen geweigerd",
+      "stopped": "Browserpagina lezen gestopt"
+    },
+    "browserPrepare": {
+      "running": "Browser voorbereiden",
+      "done": "Browser voorbereid",
+      "failed": "Browser voorbereiden mislukt",
+      "declined": "Browser voorbereiden geweigerd",
+      "stopped": "Browser voorbereiden gestopt"
+    },
+    "desktopReadWindow": {
+      "running": "Venster van {{app}} lezen",
+      "done": "Venster van {{app}} gelezen",
+      "failed": "Venster van {{app}} lezen mislukt",
+      "declined": "Venster van {{app}} lezen geweigerd",
+      "stopped": "Venster van {{app}} lezen gestopt"
+    },
+    "desktopOpenApp": {
+      "running": "{{app}} openen",
+      "done": "{{app}} geopend",
+      "failed": "Openen van {{app}} mislukt",
+      "declined": "Openen van {{app}} geweigerd",
+      "stopped": "Openen van {{app}} gestopt"
+    },
+    "desktopClick": {
+      "running": "Klikken in {{app}}",
+      "done": "Geklikt in {{app}}",
+      "failed": "Klikken in {{app}} mislukt",
+      "declined": "Klikken in {{app}} geweigerd",
+      "stopped": "Klikken in {{app}} gestopt"
+    },
+    "desktopType": {
+      "running": "Typen in {{app}}",
+      "done": "Getypt in {{app}}",
+      "failed": "Typen in {{app}} mislukt",
+      "declined": "Typen in {{app}} geweigerd",
+      "stopped": "Typen in {{app}} gestopt"
+    },
+    "desktopKeys": {
+      "running": "Toetsen indrukken in {{app}}",
+      "done": "Toetsen ingedrukt in {{app}}",
+      "failed": "Toetsen indrukken in {{app}} mislukt",
+      "declined": "Toetsen indrukken in {{app}} geweigerd",
+      "stopped": "Toetsen indrukken in {{app}} gestopt"
+    },
+    "desktopScroll": {
+      "running": "Scrollen in {{app}}",
+      "done": "Gescrold in {{app}}",
+      "failed": "Scrollen in {{app}} mislukt",
+      "declined": "Scrollen in {{app}} geweigerd",
+      "stopped": "Scrollen in {{app}} gestopt"
+    },
+    "desktopSetValue": {
+      "running": "Waarde instellen in {{app}}",
+      "done": "Waarde ingesteld in {{app}}",
+      "failed": "Waarde instellen in {{app}} mislukt",
+      "declined": "Waarde instellen in {{app}} geweigerd",
+      "stopped": "Waarde instellen in {{app}} gestopt"
+    },
+    "desktopSteps": {
+      "running": "Stappen uitvoeren in {{app}}",
+      "done": "Stappen uitgevoerd in {{app}}",
+      "failed": "Stappen uitvoeren in {{app}} mislukt",
+      "declined": "Stappen uitvoeren in {{app}} geweigerd",
+      "stopped": "Stappen uitvoeren in {{app}} gestopt"
+    },
+    "desktopScript": {
+      "running": "Script uitvoeren in {{app}}",
+      "done": "Script uitgevoerd in {{app}}",
+      "failed": "Script uitvoeren in {{app}} mislukt",
+      "declined": "Script uitvoeren in {{app}} geweigerd",
+      "stopped": "Script uitvoeren in {{app}} gestopt"
+    },
+    "browserClick": {
+      "running": "Klikken op {{site}}",
+      "done": "Geklikt op {{site}}",
+      "failed": "Klikken op {{site}} mislukt",
+      "declined": "Klikken op {{site}} geweigerd",
+      "stopped": "Klikken op {{site}} gestopt"
+    },
+    "browserType": {
+      "running": "Typen op {{site}}",
+      "done": "Getypt op {{site}}",
+      "failed": "Typen op {{site}} mislukt",
+      "declined": "Typen op {{site}} geweigerd",
+      "stopped": "Typen op {{site}} gestopt"
+    },
+    "browserSelect": {
+      "running": "Optie kiezen op {{site}}",
+      "done": "Optie gekozen op {{site}}",
+      "failed": "Optie kiezen op {{site}} mislukt",
+      "declined": "Optie kiezen op {{site}} geweigerd",
+      "stopped": "Optie kiezen op {{site}} gestopt"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Bestand lezen",
+      "done": "Bestand gelezen",
+      "failed": "Bestand lezen mislukt",
+      "declined": "Bestand lezen geweigerd",
+      "stopped": "Bestand lezen gestopt"
+    },
+    "listFolder": {
+      "running": "Inhoud van een map opsommen",
+      "done": "Inhoud van een map opgesomd",
+      "failed": "Inhoud van een map opsommen mislukt",
+      "declined": "Inhoud van een map opsommen geweigerd",
+      "stopped": "Inhoud van een map opsommen gestopt"
+    },
+    "searchProject": {
+      "running": "Project doorzoeken",
+      "done": "Project doorzocht",
+      "failed": "Project doorzoeken mislukt",
+      "declined": "Project doorzoeken geweigerd",
+      "stopped": "Project doorzoeken gestopt"
+    },
+    "showLocation": {
+      "running": "Locatie tonen",
+      "done": "Locatie getoond",
+      "failed": "Locatie tonen mislukt",
+      "declined": "Locatie tonen geweigerd",
+      "stopped": "Locatie tonen gestopt"
+    },
+    "changeFile": {
+      "running": "Bestand wijzigen",
+      "done": "Bestand gewijzigd",
+      "failed": "Bestand wijzigen mislukt",
+      "declined": "Bestand wijzigen geweigerd",
+      "stopped": "Bestand wijzigen gestopt"
+    },
+    "createFile": {
+      "running": "Bestand aanmaken",
+      "done": "Bestand aangemaakt",
+      "failed": "Bestand aanmaken mislukt",
+      "declined": "Bestand aanmaken geweigerd",
+      "stopped": "Bestand aanmaken gestopt"
+    },
+    "renameFile": {
+      "running": "Bestand hernoemen",
+      "done": "Bestand hernoemd",
+      "failed": "Bestand hernoemen mislukt",
+      "declined": "Bestand hernoemen geweigerd",
+      "stopped": "Bestand hernoemen gestopt"
+    },
+    "moveFile": {
+      "running": "Bestand verplaatsen",
+      "done": "Bestand verplaatst",
+      "failed": "Bestand verplaatsen mislukt",
+      "declined": "Bestand verplaatsen geweigerd",
+      "stopped": "Bestand verplaatsen gestopt"
+    },
+    "deleteFile": {
+      "running": "Bestand verwijderen",
+      "done": "Bestand verwijderd",
+      "failed": "Bestand verwijderen mislukt",
+      "declined": "Bestand verwijderen geweigerd",
+      "stopped": "Bestand verwijderen gestopt"
+    },
+    "setMainDoc": {
+      "running": "Hoofddocument instellen",
+      "done": "Hoofddocument ingesteld",
+      "failed": "Hoofddocument instellen mislukt",
+      "declined": "Hoofddocument instellen geweigerd",
+      "stopped": "Hoofddocument instellen gestopt"
+    },
+    "compile": {
+      "running": "Document compileren",
+      "done": "Document gecompileerd",
+      "failed": "Document compileren mislukt",
+      "declined": "Document compileren geweigerd",
+      "stopped": "Document compileren gestopt",
+      "skipped": "Document compileren overgeslagen"
+    },
+    "verifyPdfPages": {
+      "running": "PDF-pagina's controleren",
+      "done": "PDF-pagina's gecontroleerd",
+      "failed": "PDF-pagina's controleren mislukt",
+      "declined": "PDF-pagina's controleren geweigerd",
+      "stopped": "PDF-pagina's controleren gestopt"
+    },
+    "command": {
+      "running": "Opdracht uitvoeren",
+      "done": "Opdracht uitgevoerd",
+      "failed": "Opdracht mislukt",
+      "declined": "Opdracht uitvoeren geweigerd",
+      "stopped": "Opdracht uitvoeren gestopt"
+    },
+    "startAgent": {
+      "running": "Agent starten",
+      "done": "Agent gestart",
+      "failed": "Agent starten mislukt",
+      "declined": "Agent starten geweigerd",
+      "stopped": "Agent starten gestopt"
+    },
+    "sendMessage": {
+      "running": "Bericht sturen naar een agent",
+      "done": "Bericht gestuurd naar een agent",
+      "failed": "Bericht sturen naar een agent mislukt",
+      "declined": "Bericht sturen naar een agent geweigerd",
+      "stopped": "Bericht sturen naar een agent gestopt"
+    },
+    "followupTask": {
+      "running": "Vervolgtaak sturen naar een agent",
+      "done": "Vervolgtaak gestuurd naar een agent",
+      "failed": "Vervolgtaak sturen naar een agent mislukt",
+      "declined": "Vervolgtaak sturen naar een agent geweigerd",
+      "stopped": "Vervolgtaak sturen naar een agent gestopt"
+    },
+    "waitAgent": {
+      "running": "Wachten op een agent",
+      "done": "Gewacht op een agent",
+      "failed": "Wachten op een agent mislukt",
+      "declined": "Wachten op een agent geweigerd",
+      "stopped": "Wachten op een agent gestopt"
+    },
+    "interruptAgent": {
+      "running": "Agent stoppen",
+      "done": "Agent gestopt",
+      "failed": "Agent stoppen mislukt",
+      "declined": "Agent stoppen geweigerd",
+      "stopped": "Agent stoppen niet afgerond"
+    },
+    "closeAgent": {
+      "running": "Agent sluiten",
+      "done": "Agent gesloten",
+      "failed": "Agent sluiten mislukt",
+      "declined": "Agent sluiten geweigerd",
+      "stopped": "Agent sluiten gestopt"
+    },
+    "insertFigure": {
+      "running": "Figuur invoegen",
+      "done": "Figuur ingevoegd",
+      "failed": "Figuur invoegen mislukt",
+      "declined": "Figuur invoegen geweigerd",
+      "stopped": "Figuur invoegen gestopt"
+    },
+    "loadImage": {
+      "running": "Afbeelding bekijken",
+      "done": "Afbeelding bekeken",
+      "failed": "Afbeelding bekijken mislukt",
+      "declined": "Afbeelding bekijken geweigerd",
+      "stopped": "Afbeelding bekijken gestopt"
+    },
+    "literatureSearch": {
+      "running": "Zoeken naar artikelen",
+      "done": "Gezocht naar artikelen",
+      "failed": "Zoeken naar artikelen mislukt",
+      "declined": "Zoeken naar artikelen geweigerd",
+      "stopped": "Zoeken naar artikelen gestopt"
+    },
+    "alphaxivSearch": {
+      "running": "Zoeken op alphaXiv",
+      "done": "Gezocht op alphaXiv",
+      "failed": "Zoeken op alphaXiv mislukt",
+      "declined": "Zoeken op alphaXiv geweigerd",
+      "stopped": "Zoeken op alphaXiv gestopt"
+    },
+    "verifyCitation": {
+      "running": "Citatie controleren",
+      "done": "Citatie gecontroleerd",
+      "failed": "Citatie controleren mislukt",
+      "declined": "Citatie controleren geweigerd",
+      "stopped": "Citatie controleren gestopt"
+    },
+    "projectLibrarySearch": {
+      "running": "Bronnen doorzoeken",
+      "done": "Bronnen doorzocht",
+      "failed": "Bronnen doorzoeken mislukt",
+      "declined": "Bronnen doorzoeken geweigerd",
+      "stopped": "Bronnen doorzoeken gestopt"
+    },
+    "researchTaskCreate": {
+      "running": "Taak aanmaken",
+      "done": "Taak aangemaakt",
+      "failed": "Taak aanmaken mislukt",
+      "declined": "Taak aanmaken geweigerd",
+      "stopped": "Taak aanmaken gestopt"
+    },
+    "researchTaskStatus": {
+      "running": "Taak controleren",
+      "done": "Taak gecontroleerd",
+      "failed": "Taak controleren mislukt",
+      "declined": "Taak controleren geweigerd",
+      "stopped": "Taak controleren gestopt"
+    },
+    "openOverleafLive": {
+      "running": "Project openen voor live bewerken",
+      "done": "Project geopend voor live bewerken",
+      "failed": "Project openen mislukt",
+      "declined": "Project openen geweigerd",
+      "stopped": "Project openen voor live bewerken gestopt"
+    },
+    "desktopApps": {
+      "running": "Desktop-apps gebruiken",
+      "done": "Desktop-apps gebruikt",
+      "failed": "Desktop-apps gebruiken mislukt",
+      "declined": "Desktop-apps gebruiken geweigerd",
+      "stopped": "Desktop-apps gebruiken gestopt"
+    },
+    "loadSkill": {
+      "running": "Vaardigheid laden",
+      "done": "Vaardigheid geladen",
+      "failed": "Vaardigheid laden mislukt",
+      "declined": "Vaardigheid laden geweigerd",
+      "stopped": "Vaardigheid laden gestopt"
+    },
+    "generic": {
+      "running": "Tool gebruiken",
+      "done": "Tool gebruikt",
+      "failed": "Tool gebruiken mislukt",
+      "declined": "Tool gebruiken geweigerd",
+      "stopped": "Tool gebruiken gestopt"
+    },
+    "searchNotes": {
+      "running": "Notities doorzoeken",
+      "done": "Notities doorzocht",
+      "failed": "Notities doorzoeken mislukt",
+      "declined": "Notities doorzoeken geweigerd",
+      "stopped": "Notities doorzoeken gestopt"
+    },
+    "listKnowledgeNotes": {
+      "running": "Notities opsommen",
+      "done": "Notities opgesomd",
+      "failed": "Notities opsommen mislukt",
+      "declined": "Notities opsommen geweigerd",
+      "stopped": "Notities opsommen gestopt"
+    },
+    "readNoteById": {
+      "running": "Notitie lezen",
+      "done": "Notitie gelezen",
+      "failed": "Notitie lezen mislukt",
+      "declined": "Notitie lezen geweigerd",
+      "stopped": "Notitie lezen gestopt"
+    },
+    "createNote": {
+      "running": "Notitie aanmaken",
+      "done": "Notitie aangemaakt",
+      "failed": "Notitie aanmaken mislukt",
+      "declined": "Notitie aanmaken geweigerd",
+      "stopped": "Notitie aanmaken gestopt"
+    },
+    "searchRelatedProject": {
+      "running": "Gekoppeld project doorzoeken",
+      "done": "Gekoppeld project doorzocht",
+      "failed": "Gekoppeld project doorzoeken mislukt",
+      "declined": "Gekoppeld project doorzoeken geweigerd",
+      "stopped": "Gekoppeld project doorzoeken gestopt"
+    },
+    "webSearch": {
+      "running": "Op het web zoeken",
+      "done": "Op het web gezocht",
+      "failed": "Op het web zoeken mislukt",
+      "declined": "Op het web zoeken geweigerd",
+      "stopped": "Op het web zoeken gestopt"
+    },
+    "webFetch": {
+      "running": "Pagina openen",
+      "done": "Pagina geopend",
+      "failed": "Pagina openen mislukt",
+      "declined": "Pagina openen geweigerd",
+      "stopped": "Pagina openen gestopt"
+    },
+    "arxivLookup": {
+      "running": "Artikel opzoeken op arXiv",
+      "done": "Artikel opgezocht op arXiv",
+      "failed": "Artikel opzoeken mislukt",
+      "declined": "Artikel opzoeken geweigerd",
+      "stopped": "Artikel opzoeken op arXiv gestopt"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX ophalen",
+      "done": "BibTeX opgehaald",
+      "failed": "BibTeX ophalen mislukt",
+      "declined": "BibTeX ophalen geweigerd",
+      "stopped": "BibTeX ophalen gestopt"
+    },
+    "fetchArxiv": {
+      "running": "Artikel van arXiv ophalen",
+      "done": "Artikel van arXiv opgehaald",
+      "failed": "Artikel van arXiv ophalen mislukt",
+      "declined": "Artikel van arXiv ophalen geweigerd",
+      "stopped": "Artikel van arXiv ophalen gestopt"
+    },
+    "crossrefSearch": {
+      "running": "Zoeken in Crossref",
+      "done": "Gezocht in Crossref",
+      "failed": "Zoeken in Crossref mislukt",
+      "declined": "Zoeken in Crossref geweigerd",
+      "stopped": "Zoeken in Crossref gestopt"
+    },
+    "startRun": {
+      "running": "Run starten",
+      "done": "Run gestart",
+      "failed": "Run starten mislukt",
+      "declined": "Run starten geweigerd",
+      "stopped": "Run starten gestopt"
+    },
+    "runStatus": {
+      "running": "Run controleren",
+      "done": "Run gecontroleerd",
+      "failed": "Run controleren mislukt",
+      "declined": "Run controleren geweigerd",
+      "stopped": "Run controleren gestopt"
+    },
+    "readRunLog": {
+      "running": "Logboek van een run lezen",
+      "done": "Logboek van een run gelezen",
+      "failed": "Logboek van een run lezen mislukt",
+      "declined": "Logboek van een run lezen geweigerd",
+      "stopped": "Logboek van een run lezen gestopt"
+    },
+    "cancelRun": {
+      "running": "Run stoppen",
+      "done": "Run gestopt",
+      "failed": "Run stoppen mislukt",
+      "declined": "Run stoppen geweigerd",
+      "stopped": "Run stoppen niet afgerond"
+    },
+    "readPaper": {
+      "running": "Artikel lezen",
+      "done": "Artikel gelezen",
+      "failed": "Artikel lezen mislukt",
+      "declined": "Artikel lezen geweigerd",
+      "stopped": "Artikel lezen gestopt"
+    },
+    "desktopReadWindow": {
+      "running": "Venster lezen",
+      "done": "Venster gelezen",
+      "failed": "Venster lezen mislukt",
+      "declined": "Venster lezen geweigerd",
+      "stopped": "Venster lezen gestopt"
+    },
+    "desktopOpenApp": {
+      "running": "App openen",
+      "done": "App geopend",
+      "failed": "App openen mislukt",
+      "declined": "App openen geweigerd",
+      "stopped": "App openen gestopt"
+    },
+    "desktopClick": {
+      "running": "Klikken in een app",
+      "done": "Geklikt in een app",
+      "failed": "Klikken in de app mislukt",
+      "declined": "Klikken in de app geweigerd",
+      "stopped": "Klikken in een app gestopt"
+    },
+    "desktopType": {
+      "running": "Typen in een app",
+      "done": "Getypt in een app",
+      "failed": "Typen in de app mislukt",
+      "declined": "Typen in de app geweigerd",
+      "stopped": "Typen in een app gestopt"
+    },
+    "desktopKeys": {
+      "running": "Toetsen indrukken in een app",
+      "done": "Toetsen ingedrukt in een app",
+      "failed": "Toetsen indrukken in de app mislukt",
+      "declined": "Toetsen indrukken in de app geweigerd",
+      "stopped": "Toetsen indrukken in een app gestopt"
+    },
+    "desktopScroll": {
+      "running": "Scrollen in een app",
+      "done": "Gescrold in een app",
+      "failed": "Scrollen in de app mislukt",
+      "declined": "Scrollen in de app geweigerd",
+      "stopped": "Scrollen in een app gestopt"
+    },
+    "desktopSetValue": {
+      "running": "Waarde instellen in een app",
+      "done": "Waarde ingesteld in een app",
+      "failed": "Waarde instellen in de app mislukt",
+      "declined": "Waarde instellen in de app geweigerd",
+      "stopped": "Waarde instellen in een app gestopt"
+    },
+    "desktopSteps": {
+      "running": "Stappen uitvoeren in een app",
+      "done": "Stappen uitgevoerd in een app",
+      "failed": "Stappen uitvoeren in de app mislukt",
+      "declined": "Stappen uitvoeren in de app geweigerd",
+      "stopped": "Stappen uitvoeren in een app gestopt"
+    },
+    "desktopScript": {
+      "running": "Script uitvoeren in een app",
+      "done": "Script uitgevoerd in een app",
+      "failed": "Script uitvoeren in de app mislukt",
+      "declined": "Script uitvoeren in de app geweigerd",
+      "stopped": "Script uitvoeren in een app gestopt"
+    },
+    "browserClick": {
+      "running": "Klikken op een pagina",
+      "done": "Geklikt op een pagina",
+      "failed": "Klikken op de pagina mislukt",
+      "declined": "Klikken op de pagina geweigerd",
+      "stopped": "Klikken op een pagina gestopt"
+    },
+    "browserType": {
+      "running": "Typen op een pagina",
+      "done": "Getypt op een pagina",
+      "failed": "Typen op de pagina mislukt",
+      "declined": "Typen op de pagina geweigerd",
+      "stopped": "Typen op een pagina gestopt"
+    },
+    "browserSelect": {
+      "running": "Optie kiezen op een pagina",
+      "done": "Optie gekozen op een pagina",
+      "failed": "Optie kiezen op de pagina mislukt",
+      "declined": "Optie kiezen op de pagina geweigerd",
+      "stopped": "Optie kiezen op een pagina gestopt"
+    }
+  },
+  "group": {
+    "read_one": "{{count}} bestand gelezen",
+    "read_other": "{{count}} bestanden gelezen",
+    "changed_one": "{{count}} bestand gewijzigd",
+    "changed_other": "{{count}} bestanden gewijzigd",
+    "ran_one": "{{count}} opdracht uitgevoerd",
+    "ran_other": "{{count}} opdrachten uitgevoerd",
+    "searched_one": "{{count}} keer gezocht",
+    "searched_other": "{{count}} keer gezocht",
+    "listed": "bestanden opgesomd",
+    "web_one": "{{count}} keer op het web gezocht",
+    "web_other": "{{count}} keer op het web gezocht",
+    "opened_one": "{{count}} pagina geopend",
+    "opened_other": "{{count}} pagina's geopend",
+    "tools_one": "{{count}} tool gebruikt",
+    "tools_other": "{{count}} tools gebruikt",
+    "integration": "{{server}}-integratie gebruikt",
+    "integrations": "integraties van {{servers}} gebruikt",
+    "apps": "{{apps}} gebruikt",
+    "other_one": "{{count}} andere actie uitgevoerd",
+    "other_other": "{{count}} andere acties uitgevoerd",
+    "thought": "Nagedacht",
+    "thoughts": "Nagedacht (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Goedkeuring afgehandeld",
+    "outcome": {
+      "approved": "Goedgekeurd",
+      "approvedProject": "Goedgekeurd voor dit project",
+      "approvedAlways": "Altijd toegestaan",
+      "declined": "Geweigerd",
+      "declinedAlways": "Altijd geweigerd",
+      "dismissed": "Geannuleerd"
+    }
+  },
+  "body": {
+    "noOutput": "Geen uitvoer.",
+    "outputCut": "Uitvoer is ingekort",
+    "lines": "Regels {{start}} tot en met {{end}}",
+    "fileContents": "Bestandsinhoud",
+    "matches_one": "{{count}} treffer",
+    "matches_other": "{{count}} treffers"
+  },
+  "compaction": {
+    "running": "Eerdere context samenvatten",
+    "done": "Eerdere context samengevat",
+    "failed": "Kon de eerdere context niet samenvatten"
+  },
+  "summary": {
+    "exitCode": "exitcode {{code}}",
+    "timedOut": "time-out",
+    "stopped": "gestopt",
+    "declined": "geweigerd",
+    "line": "Regel {{line}}",
+    "folder": "Map"
+  },
+  "subject": {
+    "more": "{{path}} en nog {{count}}"
+  }
+}

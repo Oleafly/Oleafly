@@ -388,3 +388,142 @@ fn permission_delegate_has_no_auto_allow() {
 }
 
 use crate::acp::PermissionDelegate as PermissionDelegateCheck;
+
+#[tokio::test]
+async fn a_prompt_sent_the_moment_the_session_is_ready_runs_on_the_remembered_model() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    runtime
+        .register(
+            &serde_json::to_string(&fixture_definition(
+                vec![
+                    "--codex-options".into(),
+                    "--record-requests".into(),
+                    "--slow-config".into(),
+                ],
+                temp.path(),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+    runtime
+        .set_agent_preferences(
+            "fixture-agent",
+            AgentPreferences {
+                model: choice("gpt-other", "GPT other"),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    let mut events = runtime.subscribe();
+    let opening = {
+        let runtime = runtime.clone();
+        tokio::spawn(async move {
+            runtime
+                .start(StartSession {
+                    project_id: "test-project".into(),
+                    project_path: project,
+                    agent_id: "fixture-agent".into(),
+                    owner: Some("fixture-window".into()),
+                    ..StartSession::default()
+                })
+                .await
+        })
+    };
+    let id = loop {
+        let event = tokio::time::timeout(std::time::Duration::from_secs(30), events.recv())
+            .await
+            .expect("the session opens")
+            .unwrap();
+        if event.kind == "status" && event.data["status"] == "ready" {
+            break event.session_id;
+        }
+    };
+    runtime
+        .prompt(&id, "Queued while opening".into(), Vec::new())
+        .await
+        .unwrap();
+    opening.await.unwrap().unwrap();
+    let methods: Vec<String> = std::fs::read_to_string(temp.path().join("requests.jsonl"))
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .map(|request| request["method"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    let switched = methods
+        .iter()
+        .position(|method| method == "session/set_config_option")
+        .unwrap();
+    let prompted = methods
+        .iter()
+        .position(|method| method == "session/prompt")
+        .unwrap();
+    assert!(switched < prompted, "{methods:?}");
+    let events = runtime.events_all(&id).unwrap();
+    let applied = events
+        .iter()
+        .position(|event| {
+            event.kind == "controls" && event.data["controls"]["modelId"] == "gpt-other"
+        })
+        .unwrap();
+    let asked = events
+        .iter()
+        .position(|event| event.kind == "user_message")
+        .unwrap();
+    assert!(applied < asked);
+    let ready = events
+        .iter()
+        .position(|event| event.kind == "status" && event.data["status"] == "ready")
+        .unwrap();
+    assert!(applied < ready);
+    assert_eq!(
+        config_sets(temp.path()),
+        [("model".to_owned(), "gpt-other".to_owned())]
+    );
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn remembered_choices_the_agent_already_has_send_nothing_at_open() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    runtime
+        .register(
+            &serde_json::to_string(&fixture_definition(
+                vec!["--claude-options".into(), "--record-requests".into()],
+                temp.path(),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+    runtime
+        .set_agent_preferences(
+            "fixture-agent",
+            AgentPreferences {
+                model: choice("opus", "Opus"),
+                effort: choice("default", "Default"),
+                mode: choice("default", "Default"),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+    let snapshot = runtime
+        .start(StartSession {
+            project_id: "test-project".into(),
+            project_path: project,
+            agent_id: "fixture-agent".into(),
+            owner: Some("fixture-window".into()),
+            ..StartSession::default()
+        })
+        .await
+        .unwrap();
+    assert!(config_sets(temp.path()).is_empty());
+    assert_eq!(snapshot.session.status, SessionStatus::Ready);
+    runtime.close(&snapshot.session.id).await.unwrap();
+}

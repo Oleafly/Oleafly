@@ -35,7 +35,7 @@ export function SettingsRow({
   const text = (
     <div className="min-w-0 flex-1 break-words">
       {title}
-      {description ? <div className="text-xs text-muted-foreground">{description}</div> : null}
+      {description ? <div className="mt-1 text-xs text-muted-foreground">{description}</div> : null}
       {details}
     </div>
   );

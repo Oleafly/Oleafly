@@ -1,12 +1,10 @@
 import { create } from "zustand";
 import {
-  agentTurnPreview,
   agentTurnRedo,
   agentTurnRedoUnits,
   agentTurnRevert,
   agentTurnRevertUnits,
   agentTurnStatus,
-  type TurnFilePreview,
   type TurnFileState,
   type TurnRevertSkipReason,
   type TurnStatus,
@@ -16,11 +14,14 @@ import { useFilesStore } from "@/store/files";
 
 export type TurnAction = "undo" | "redo";
 
+export type TurnOrigin = "card" | "diff";
+
 export type ChangeKey = `${number}:${string}`;
 
 export interface TurnOutcome {
   action: TurnAction;
   scope: "files" | "changes";
+  origin: TurnOrigin;
   done: number;
   edited: boolean;
   failedWrites: boolean;
@@ -28,50 +29,49 @@ export interface TurnOutcome {
 }
 
 export interface TurnReview {
-  expanded: boolean;
+  listOpen: boolean | null;
   buildExpanded: boolean;
-  open: number | null;
   states: Record<number, TurnFileState>;
+  accepted: Record<number, boolean>;
   expired: boolean;
-  previews: Record<number, TurnFilePreview>;
-  loadingPreview: number | null;
-  previewFailed: number | null;
   pending: "all" | number | ChangeKey | null;
   outcome: TurnOutcome | null;
+  revision: number;
 }
 
 export const EMPTY_TURN_REVIEW: TurnReview = {
-  expanded: false,
+  listOpen: null,
   buildExpanded: false,
-  open: null,
   states: {},
+  accepted: {},
   expired: false,
-  previews: {},
-  loadingPreview: null,
-  previewFailed: null,
   pending: null,
   outcome: null,
+  revision: 0,
 };
+
+export interface TurnRun {
+  projectId: string;
+  snapshotId: string;
+  action: TurnAction;
+  origin: TurnOrigin;
+}
 
 interface TurnReviewState {
   reviews: Record<string, TurnReview>;
-  toggleExpanded: (snapshotId: string) => void;
+  setListOpen: (snapshotId: string, open: boolean) => void;
   toggleBuild: (snapshotId: string) => void;
   loadStatus: (projectId: string, snapshotId: string, force?: boolean) => Promise<void>;
-  togglePreview: (projectId: string, snapshotId: string, index: number) => Promise<void>;
-  run: (
-    projectId: string,
-    snapshotId: string,
-    action: TurnAction,
-    indices: number[] | null,
-    pending: "all" | number,
-  ) => Promise<void>;
-  runChange: (projectId: string, snapshotId: string, action: TurnAction, index: number, id: string) => Promise<void>;
+  run: (request: TurnRun, indices: number[] | null, pending: "all" | number) => Promise<void>;
+  runChange: (request: TurnRun, index: number, id: string) => Promise<void>;
+  refresh: (projectId: string, snapshotId: string) => Promise<void>;
   reset: () => void;
 }
 
 const statusRequests = new Map<string, Promise<void>>();
+const latestStatusRequest = new Map<string, number>();
 const loadedStatus = new Set<string>();
+let statusRequestCount = 0;
 
 export function changeKey(index: number, id: string): ChangeKey {
   return `${index}:${id}`;
@@ -87,19 +87,24 @@ function patch(
 }
 
 function outcomeOf(
-  action: TurnAction,
+  request: TurnRun,
   scope: TurnOutcome["scope"],
   done: number,
   skipped: readonly { reason: TurnRevertSkipReason }[],
 ): TurnOutcome {
   return {
-    action,
+    action: request.action,
     scope,
+    origin: request.origin,
     done,
     edited: skipped.some((entry) => entry.reason === "edited"),
     failedWrites: skipped.some((entry) => entry.reason === "write_failed"),
     failed: false,
   };
+}
+
+function failedOutcome(request: TurnRun, scope: TurnOutcome["scope"]): TurnOutcome {
+  return { ...outcomeOf(request, scope, 0, []), failed: true };
 }
 
 function statesAfter(
@@ -118,37 +123,22 @@ function statesOf(files: TurnStatus["files"]): Record<number, TurnFileState> {
   return Object.fromEntries(files.map((entry) => [entry.index, entry.state]));
 }
 
-export const useTurnReviewStore = create<TurnReviewState>((set, get) => {
-  const failedOutcome = (action: TurnAction, scope: TurnOutcome["scope"]): TurnOutcome => ({
-    action,
-    scope,
-    done: 0,
-    edited: false,
-    failedWrites: false,
-    failed: true,
-  });
+function acceptedOf(files: TurnStatus["files"]): Record<number, boolean> {
+  return Object.fromEntries(files.map((entry) => [entry.index, entry.accepted === true]));
+}
 
-  const refreshPreviews = async (projectId: string, snapshotId: string) => {
-    const { open, previews } = get().reviews[snapshotId] ?? EMPTY_TURN_REVIEW;
-    const kept = open !== null && previews[open] ? { [open]: previews[open] } : {};
-    set((state) => ({ reviews: patch(state.reviews, snapshotId, () => ({ previews: kept })) }));
-    if (open === null) return;
-    const preview = await agentTurnPreview(projectId, snapshotId, open).catch(() => null);
-    if (!preview) return;
-    set((state) => ({
-      reviews: patch(state.reviews, snapshotId, (review) => ({ previews: { ...review.previews, [open]: preview } })),
-    }));
-  };
+export const useTurnReviewStore = create<TurnReviewState>((set, get) => {
+  const bump = (snapshotId: string) =>
+    set((state) => ({ reviews: patch(state.reviews, snapshotId, (review) => ({ revision: review.revision + 1 })) }));
 
   const mutate = async <T extends { projectState: ProjectStateChanged }>(
-    projectId: string,
-    snapshotId: string,
+    request: TurnRun,
     pending: TurnReview["pending"],
-    action: TurnAction,
     scope: TurnOutcome["scope"],
     command: (generation: number) => Promise<T>,
     settle: (review: TurnReview, result: T) => Partial<TurnReview>,
   ) => {
+    const { projectId, snapshotId } = request;
     if ((get().reviews[snapshotId] ?? EMPTY_TURN_REVIEW).pending !== null) return;
     set((state) => ({ reviews: patch(state.reviews, snapshotId, () => ({ pending, outcome: null })) }));
     try {
@@ -158,16 +148,17 @@ export const useTurnReviewStore = create<TurnReviewState>((set, get) => {
       }));
     } catch {
       set((state) => ({
-        reviews: patch(state.reviews, snapshotId, () => ({ pending: null, outcome: failedOutcome(action, scope) })),
+        reviews: patch(state.reviews, snapshotId, () => ({ pending: null, outcome: failedOutcome(request, scope) })),
       }));
     }
-    await Promise.all([get().loadStatus(projectId, snapshotId, true), refreshPreviews(projectId, snapshotId)]);
+    await get().loadStatus(projectId, snapshotId, true);
+    bump(snapshotId);
   };
 
   return {
     reviews: {},
-    toggleExpanded: (snapshotId) =>
-      set((state) => ({ reviews: patch(state.reviews, snapshotId, (review) => ({ expanded: !review.expanded })) })),
+    setListOpen: (snapshotId, open) =>
+      set((state) => ({ reviews: patch(state.reviews, snapshotId, () => ({ listOpen: open })) })),
     toggleBuild: (snapshotId) =>
       set((state) => ({
         reviews: patch(state.reviews, snapshotId, (review) => ({ buildExpanded: !review.buildExpanded })),
@@ -176,80 +167,67 @@ export const useTurnReviewStore = create<TurnReviewState>((set, get) => {
       const inFlight = statusRequests.get(snapshotId);
       if (inFlight && !force) return inFlight;
       if (!force && loadedStatus.has(snapshotId)) return Promise.resolve();
+      const number = ++statusRequestCount;
+      latestStatusRequest.set(snapshotId, number);
       const request = agentTurnStatus(projectId, snapshotId)
         .then((status) => {
+          if (latestStatusRequest.get(snapshotId) !== number) return;
           loadedStatus.add(snapshotId);
           set((state) => ({
             reviews: patch(state.reviews, snapshotId, (review) => ({
               expired: status.expired,
-              states: {
-                ...review.states,
-                ...statesOf(status.files),
-              },
+              states: { ...review.states, ...statesOf(status.files) },
+              accepted: { ...review.accepted, ...acceptedOf(status.files) },
             })),
           }));
         })
-        .catch(() => {
-          // Row states stay "applied"; Undo and Redo re-check the disk anyway.
-        })
+        .catch(() => undefined)
         .finally(() => {
           if (statusRequests.get(snapshotId) === request) statusRequests.delete(snapshotId);
         });
       statusRequests.set(snapshotId, request);
       return request;
     },
-    togglePreview: async (projectId, snapshotId, index) => {
-      const current = get().reviews[snapshotId] ?? EMPTY_TURN_REVIEW;
-      const closing = current.open === index;
-      set((state) => ({
-        reviews: patch(state.reviews, snapshotId, () => ({ open: closing ? null : index, previewFailed: null })),
-      }));
-      if (closing || current.previews[index] || current.loadingPreview === index) return;
-      set((state) => ({ reviews: patch(state.reviews, snapshotId, () => ({ loadingPreview: index })) }));
-      try {
-        const preview = await agentTurnPreview(projectId, snapshotId, index);
-        set((state) => ({
-          reviews: patch(state.reviews, snapshotId, (review) => ({
-            previews: { ...review.previews, [index]: preview },
-            loadingPreview: review.loadingPreview === index ? null : review.loadingPreview,
-          })),
-        }));
-      } catch {
-        set((state) => ({
-          reviews: patch(state.reviews, snapshotId, (review) => ({
-            previewFailed: review.open === index ? index : review.previewFailed,
-            loadingPreview: review.loadingPreview === index ? null : review.loadingPreview,
-          })),
-        }));
-      }
-    },
-    run: (projectId, snapshotId, action, indices, pending) =>
+    run: (request, indices, pending) =>
       mutate(
-        projectId,
-        snapshotId,
+        request,
         pending,
-        action,
         "files",
-        (generation) => (action === "undo" ? agentTurnRevert : agentTurnRedo)(projectId, snapshotId, indices, generation),
+        (generation) =>
+          (request.action === "undo" ? agentTurnRevert : agentTurnRedo)(
+            request.projectId,
+            request.snapshotId,
+            indices,
+            generation,
+          ),
         (review, result) => ({
-          outcome: outcomeOf(action, "files", result.reverted.length, result.skipped),
-          states: statesAfter(review.states, action, result.reverted, result.skipped),
+          outcome: outcomeOf(request, "files", result.reverted.length, result.skipped),
+          states: statesAfter(review.states, request.action, result.reverted, result.skipped),
           expired: review.expired || result.skipped.some((entry) => entry.reason === "expired"),
         }),
       ),
-    runChange: (projectId, snapshotId, action, index, id) =>
+    runChange: (request, index, id) =>
       mutate(
-        projectId,
-        snapshotId,
+        request,
         changeKey(index, id),
-        action,
         "changes",
         (generation) =>
-          (action === "undo" ? agentTurnRevertUnits : agentTurnRedoUnits)(projectId, snapshotId, index, [id], generation),
-        (_review, result) => ({ outcome: outcomeOf(action, "changes", result.done.length, result.skipped) }),
+          (request.action === "undo" ? agentTurnRevertUnits : agentTurnRedoUnits)(
+            request.projectId,
+            request.snapshotId,
+            index,
+            [id],
+            generation,
+          ),
+        (_review, result) => ({ outcome: outcomeOf(request, "changes", result.done.length, result.skipped) }),
       ),
+    refresh: async (projectId, snapshotId) => {
+      await get().loadStatus(projectId, snapshotId, true);
+      bump(snapshotId);
+    },
     reset: () => {
       statusRequests.clear();
+      latestStatusRequest.clear();
       loadedStatus.clear();
       set({ reviews: {} });
     },

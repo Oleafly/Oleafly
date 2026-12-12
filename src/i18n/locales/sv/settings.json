@@ -64,7 +64,6 @@
       "sectionLabel": "CLI-agenter",
       "signInCommandLabel": "Inloggningskommando",
       "versionLabel": "Version",
-      "updateBridge": "Uppdatera bryggan",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}}-program",
@@ -190,6 +189,50 @@
           "command": "Använd hermes, eller den fullständiga sökvägen till det som börjar med /.",
           "profile": "Använd små bokstäver, siffror, bindestreck och understreck."
         }
+      },
+      "picker": {
+        "title": "I modellväljaren",
+        "description": "Dolda agenter behåller sina konversationer och inställningar. De försvinner bara från modellväljaren.",
+        "installed_one": "{{count}} installerad",
+        "installed_other": "{{count}} installerade",
+        "show": "Visa i modellväljaren",
+        "reorder": "Flytta {{agent}}"
+      },
+      "performance": {
+        "title": "Prestanda",
+        "lowerPriority": {
+          "label": "Håll Oleafly snabbt",
+          "description": "Agentprogram och kommandona de kör får något lägre CPU-prioritet, så att skrivande och kompilering går smidigt medan en agent arbetar. Gäller agenter som startas efter ändringen."
+        }
+      },
+      "updates": {
+        "title": "Uppdateringar",
+        "automatic": {
+          "label": "Sök efter agentuppdateringar automatiskt",
+          "description": "Söker efter nyare versioner av Claude Code, Codex och de andra kommandoradsverktygen när du öppnar den här sidan, och varje timme medan den är öppen."
+        },
+        "status": {
+          "available_one": "{{count}} uppdatering tillgänglig",
+          "available_other": "{{count}} uppdateringar tillgängliga",
+          "upToDate": "Alla agenter är uppdaterade",
+          "notChecked": "Inte kontrollerat än",
+          "checking": "Söker efter uppdateringar"
+        },
+        "checkNow": "Kontrollera nu",
+        "checkedJustNow": "Kontrollerat nyss",
+        "checked": "Kontrollerat {{time}}",
+        "outdated": "{{agent}} {{installed}}, senaste {{latest}}",
+        "bridgeOutdated": "Bryggan {{agent}} {{installed}}, senaste {{latest}}",
+        "update": "Uppdatera",
+        "updating": "Uppdaterar",
+        "copyCommand": "Kopiera kommandot",
+        "waiting": "Väntar på att en annan agentuppdatering ska bli klar.",
+        "updated": "{{agent}} har uppdaterats till {{version}}.",
+        "unchanged": "Uppdateringen är klar, men {{agent}} rapporterar fortfarande {{version}}."
+      },
+      "mcpServers": {
+        "label": "Läs in mina MCP-servrar från Claude Code",
+        "description": "På: Claude Code startar också de MCP-servrar och kopplingar som du har konfigurerat för det, och en ny konversation väntar på att de ansluter, ofta i flera sekunder. Av: Konversationer startar snabbare och använder bara Oleaflys verktyg. Gäller nya och omstartade konversationer."
       }
     },
     "approvals": {
@@ -360,7 +403,19 @@
       "title": "Modeller",
       "unreachable": "Det gick inte att nå leverantören.",
       "unreadableList": "Leverantören lämnade modeller som Oleafly inte kunde läsa.",
-      "updated": "Uppdaterad {{time}}"
+      "updated": "Uppdaterad {{time}}",
+      "favorites": {
+        "title": "Favoriter som du inte kan använda på den här datorn",
+        "description": "Deras leverantör eller agent är inte konfigurerad här, så modellväljaren döljer dem. Om du synkroniserar inställningarna tas en favorit som du tar bort här också bort från dina andra datorer.",
+        "removeAriaLabel": "Ta bort {{model}} från favoriter",
+        "addAriaLabel": "Lägg till {{model}} i favoriter",
+        "removeOrphanAriaLabel": "Ta bort modellen {{model}} ({{provider}}) från favoriter"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} av {{total}} aktiverade, {{count}} favorit",
+      "enabledAndFavoriteCount_other": "{{enabled}} av {{total}} aktiverade, {{count}} favoriter",
+      "filterLabel": "Filtrera modeller",
+      "noMatch": "Inga modeller matchar filtret.",
+      "showInPickers": "Visa {{model}} i modellväljare"
     },
     "personas": {
       "addStarter": "Lägg till persona",
@@ -500,7 +555,8 @@
         "mcp": "MCP",
         "personas": "Personas",
         "providers": "Leverantörer och nycklar",
-        "skills": "Färdigheter"
+        "skills": "Färdigheter",
+        "dictation": "Diktering"
       }
     },
     "skills": {
@@ -669,6 +725,39 @@
         "saved": "Mathpix-nycklarna har sparats.",
         "removed": "Mathpix-nycklarna har tagits bort.",
         "privacy": "Oleafly ber Mathpix att inte spara dina bilder och raderar varje PDF från Mathpix när resultatet har lästs."
+      }
+    },
+    "dictation": {
+      "description": "Tala in i assistentens meddelanderuta. Talet transkriberas på den här datorn och lämnar den aldrig. Diktering fungerar bäst för löptext. Upplästa ekvationer och LaTeX-kommandon blir dåligt återgivna.",
+      "unsupported": "Diktering kräver macOS 13.3 eller senare.",
+      "unsupportedProcessor": "Diktering kräver en processor med AVX2, och den här datorns processor saknar det.",
+      "model": {
+        "label": "Dikteringsmodell",
+        "description": "Laddas ner en gång från Hugging Face och sparas på den här datorn. Större modeller är mer exakta men långsammare.",
+        "fast": "Snabb (base, {{size}})",
+        "accurate": "Exakt (small, {{size}})",
+        "best": "Bästa kvalitet (large-v3-turbo, {{size}})",
+        "ready": "Nedladdad",
+        "downloading": "Laddar ner {{progress}}",
+        "download": "Ladda ner",
+        "downloadFailed": "Nedladdningen misslyckades: {{message}}"
+      },
+      "language": {
+        "label": "Språk",
+        "description": "Whisper känner igen språket själv. Om du väljer ett blir transkriberingen mer exakt.",
+        "auto": "Identifiera automatiskt",
+        "search": "Sök efter språk"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Mikrofonen som dikteringen spelar in från.",
+        "default": "Systemstandard"
+      },
+      "enter": {
+        "label": "Enter under diktering",
+        "description": "Vad Enter gör medan du dikterar. Esc avbryter.",
+        "insert": "Stoppa och infoga",
+        "send": "Stoppa, infoga och skicka"
       }
     }
   },
@@ -2661,6 +2750,30 @@
       "notesForward": {
         "description": "Gå framåt igen efter att du har gått tillbaka.",
         "label": "Anteckningar: framåt"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Öppna en till terminal bredvid den som du skriver i.",
+        "label": "Dela terminalen sida vid sida"
+      },
+      "splitTerminalStacked": {
+        "description": "Öppna en till terminal under den som du skriver i.",
+        "label": "Dela terminalen under varandra"
+      },
+      "toggleDiffPanel": {
+        "label": "Visa eller dölj jämförelsen",
+        "description": "Visa den aktuella chattens ändringar i fliken Jämförelse, eller stäng fliken när den visas."
+      },
+      "assistantModelPicker": {
+        "label": "Öppna modellväljaren",
+        "description": "Öppna modellväljaren när assistentens meddelanderuta har fokus."
+      },
+      "assistantEffort": {
+        "label": "Ändra ansträngning för resonemang",
+        "description": "Gå till nästa ansträngning för resonemang när assistentens meddelanderuta har fokus."
+      },
+      "startDictation": {
+        "label": "Starta diktering",
+        "description": "Börja diktera i assistentens meddelanderuta. Ingen tangent är inställd förrän du väljer en."
       }
     },
     "application": {
@@ -2671,7 +2784,8 @@
       "recording": "Spelar in",
       "resetAriaLabel": "Återställ {{action}}",
       "recorded": "{{action}}: nu {{shortcut}}",
-      "resetDone": "{{action}}: tillbaka till {{shortcut}}"
+      "resetDone": "{{action}}: tillbaka till {{shortcut}}",
+      "unbound": "Inte angivet"
     },
     "builtIn": {
       "labels": {
@@ -2837,6 +2951,15 @@
         "descriptionMac": "Oleafly öppnas i bakgrunden när du loggar in. När du stänger fönstret finns Oleafly kvar i menyraden, så kortkommandot fungerar alltid. Avsluta det från symbolen i menyraden.",
         "description": "Oleafly öppnas i bakgrunden när du loggar in. När du stänger fönstret finns Oleafly kvar i meddelandefältet, så kortkommandot fungerar alltid. Avsluta det från symbolen i meddelandefältet."
       }
+    },
+    "terminalKeys": {
+      "clear": "Rensa terminalen",
+      "menu": "Öppna terminalmenyn",
+      "copy": "Kopiera från terminalen",
+      "paste": "Klistra in i terminalen",
+      "undo": "Ångra i terminalen",
+      "move": "Flytta markören i terminalen",
+      "delete": "Ta bort text i terminalen"
     }
   },
   "systemIntegration": {
@@ -2964,6 +3087,7 @@
     "levels": {
       "label": "Nivå",
       "all": "Alla",
+      "info": "Info",
       "warning": "Varningar",
       "error": "Fel"
     },
@@ -2975,12 +3099,21 @@
     "actions": {
       "export": "Exportera",
       "openFolder": "Öppna loggmappen",
-      "clear": "Rensa"
+      "clear": {
+        "all": "Rensa alla loggar",
+        "info": "Rensa infoposter",
+        "warning": "Rensa varningar",
+        "error": "Rensa fel"
+      }
     },
     "groups": {
       "today": "I dag",
       "yesterday": "I går"
     },
+    "count_one": "{{count}} post",
+    "count_other": "{{count}} poster",
+    "filteredCount_one": "{{shown}} av {{count}} post",
+    "filteredCount_other": "{{shown}} av {{count}} poster",
     "newestFirst": "Nyast först",
     "privateDetails": "Privat, utelämnas vid export",
     "copyEntry": "Kopiera post",
@@ -3000,10 +3133,16 @@
       "showAll": "Visa alla nivåer"
     },
     "clear": {
-      "title": "Rensa alla loggar?",
-      "confirm": "Rensa loggar",
+      "title": {
+        "all": "Rensa alla loggar?",
+        "info": "Rensa infoposter?",
+        "warning": "Rensa varningar?",
+        "error": "Rensa fel?"
+      },
       "description_one": "Det här raderar {{count}} post och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem.",
-      "description_other": "Det här raderar alla {{count}} poster och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem."
+      "description_other": "Det här raderar alla {{count}} poster och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem.",
+      "levelDescription_one": "Det här raderar {{count}} post på den här nivån. Allt annat ligger kvar.",
+      "levelDescription_other": "Det här raderar alla {{count}} poster på den här nivån. Allt annat ligger kvar."
     },
     "toast": {
       "exported": "Loggarna sparades i {{name}}.",
@@ -3013,11 +3152,7 @@
     },
     "dialog": {
       "filterName": "Zip-arkiv"
-    },
-    "count_one": "{{count}} post",
-    "count_other": "{{count}} poster",
-    "filteredCount_one": "{{shown}} av {{count}} post",
-    "filteredCount_other": "{{shown}} av {{count}} poster"
+    }
   },
   "snippets": {
     "switches": {
@@ -3045,7 +3180,7 @@
       "mine": "Dina",
       "packs": "Paket",
       "builtIn": "Inbyggda",
-      "add": "Lägg till paket eller importera…",
+      "add": "Lägg till paket eller importera",
       "useCollection": "Använd {{name}}",
       "search": "Sök namn, utlösare eller text",
       "language": "Språk",

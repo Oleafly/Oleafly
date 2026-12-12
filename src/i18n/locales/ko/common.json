@@ -50,7 +50,8 @@
     "status": "상태",
     "description": "설명",
     "optional": "선택 사항",
-    "required": "필수"
+    "required": "필수",
+    "about": "{{title}} 정보"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -110,5 +111,30 @@
   "remoteImage": {
     "blocked": "{{host}}의 이미지",
     "load": "이미지 불러오기"
+  },
+  "diffStat": {
+    "added": "추가된 줄: {{lines}}.",
+    "removed": "삭제된 줄: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "분할하려면 패널을 넓히세요",
+    "needsHeight": "분할하려면 패널을 더 높게 만드세요"
+  },
+  "opening": {
+    "notes": "Oleafly Notes를 초기화하는 중…",
+    "settings": "설정을 초기화하는 중…",
+    "diagramComposer": "다이어그램 작성기를 초기화하는 중…",
+    "wordCount": "단어 수를 초기화하는 중…",
+    "versioning": "버전 관리를 초기화하는 중…",
+    "hotkeys": "키보드 단축키를 초기화하는 중…",
+    "renameSymbol": "심볼 이름 바꾸기를 초기화하는 중…",
+    "renameFile": "파일 이름 바꾸기를 초기화하는 중…",
+    "addCitation": "인용 추가를 초기화하는 중…",
+    "zotero": "Zotero를 초기화하는 중…",
+    "tableImport": "표 가져오기를 초기화하는 중…",
+    "chapterImport": "장 가져오기를 초기화하는 중…",
+    "styleRule": "스타일 규칙 편집기를 초기화하는 중…",
+    "figure": "그림 삽입을 초기화하는 중…",
+    "saveSnippet": "스니펫으로 저장을 초기화하는 중…"
   }
 }

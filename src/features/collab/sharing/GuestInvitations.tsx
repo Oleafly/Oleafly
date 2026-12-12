@@ -258,7 +258,7 @@ export function GuestInvitationList({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="hover:bg-destructive/10 hover:text-destructive"
+                  danger
                   disabled={rows.busy.has(entry.id)}
                   aria-label={t(($) => $.collab.guests.list.withdrawNamed, { email: entry.email })}
                   onClick={() => void withdraw(entry)}

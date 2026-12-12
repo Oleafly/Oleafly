@@ -1,22 +1,12 @@
-import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type RefObject } from "react";
 import { lazy } from "@/lib/preloadable";
 import { researchTasksEnabled } from "@/store/research-tasks-flag";
-import { Trans, useTranslation } from "react-i18next";
-import {
-  AlertCircle,
-  AlertTriangle,
-  ChevronRight,
-  ExternalLink,
-  FileDiff,
-  GitMerge,
-  Paperclip,
-  Trash2,
-} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { FileText, MessageSquareText, Pencil, Play, RefreshCw, RotateCcw, Square, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCompactCount } from "@/lib/format";
 import { formatDateTime, formatNumber } from "@/lib/intl";
 import { describeError } from "@/lib/app-error";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -26,38 +16,40 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Markdown } from "@/components/ui/markdown";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { SECTION_HEADING_CLASS } from "@/components/ui/section-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
-import { InlineDiffPreview } from "@/components/editor/diff/InlineDiffPreview";
-import { ResearchToolCard } from "@/components/ai/activity/ResearchToolCard";
+import { AgentLogo } from "@/components/ai/acp/AgentLogo";
+import { ProviderLogo } from "@/components/ai/ProviderLogo";
+import { InterimTextRow } from "@/components/ai/work/reasoning-rows";
+import { WORK_BUTTON, WORK_LABEL, WORK_TRAILING, WorkIcon } from "@/components/ai/work/work-row";
+import { LazySessionTranscriptDialog } from "@/components/ai/conversation-lazy";
 import {
   loadResearchTaskEventsBefore,
   NEWEST_EVENTS,
   previewResearchTaskArtifact,
-  previewResearchTaskFile,
   progressResearchTask,
+  researchTaskSession,
   setResearchTaskKeepRunning,
 } from "@/lib/research-tasks";
 import { getConfig } from "@/lib/tauri";
 import { notifyError } from "@/lib/toast";
+import { openPdfReview } from "@/features/pdf-review/open";
 import type {
   ResearchTask,
   RetryMode,
   RunRecord,
   StopReason,
+  TaskAgentSession,
   TaskArtifact,
   TaskArtifactPreview,
-  TaskFileChange,
-  TaskFilePreview,
-  TaskPreviewContent,
   TaskTranscriptEvent,
 } from "@/lib/research-tasks";
 import { i18n } from "@/i18n";
 import type { ResearchTaskDetailTab } from "@/store/research-tasks";
 import { phaseLabel, relativeTime, statusLabel } from "./task-status";
-import { TaskAgentChip, TaskOwnerBadge, TaskStatusBadge } from "./TaskChips";
+import { TaskOwnerBadge, TaskStatusBadge } from "./TaskChips";
 import {
   buildTaskTimeline,
   buildTaskTimelineIncremental,
@@ -65,10 +57,13 @@ import {
   type TaskTimeline,
   type TaskTimelineCache,
   type TaskTimelineItem,
+  type TaskToolContext,
 } from "./task-timeline";
+import { TaskActivityRows } from "./TaskActivity";
 import { EmptyState, LoadingState } from "@/components/ui/empty";
 import { PendingApprovals } from "./PendingApprovals";
-import { PlanReview } from "./PlanReview";
+import { TaskReviewTab } from "./review/TaskReviewTab";
+import { useTaskReview } from "./review/use-task-review";
 
 const TaskProgressTab = lazy(() =>
   import("./progress/TaskProgressTab").then((module) => ({ default: module.TaskProgressTab })), { warm: researchTasksEnabled });
@@ -103,16 +98,13 @@ export interface TaskDetailDialogProps {
   onApprovePlan?: (editedPlan?: string) => Promise<void>;
   onRefreshEvidence?: () => Promise<void>;
   onEdit: () => void;
-  onApply: (paths: string[]) => Promise<void>;
+  onApply: (paths: string[], units?: Readonly<Record<string, string[]>>) => Promise<void>;
   onAccept: () => Promise<void>;
   onDelete: () => void;
   onLoadMoreEvents: () => Promise<void>;
-  onOpenSession?: (task: ResearchTask) => void;
   error?: string | null;
   onDismissError?: () => void;
 }
-
-const EMPTY_CHANGES: NonNullable<ResearchTask["result"]>["changedFiles"] = [];
 
 const EARLIER_PAGES = 10;
 const EARLIER_PAGE_SIZE = 200;
@@ -128,14 +120,12 @@ const NO_TIMELINE: TaskTimeline = { items: [], usage: { inputTokens: null, outpu
 
 const SHOWN_ITEMS = 200;
 
+const ACTION_CLASS = "text-muted-foreground hover:text-foreground";
+
 function itemSize(item: TaskTimelineItem | undefined): number {
   if (!item) return 0;
   if (item.kind === "tool") return (item.tool.input?.length ?? 0) + (item.tool.output?.length ?? 0);
   return "text" in item ? item.text.length : 0;
-}
-
-function undiffable(side: TaskPreviewContent): boolean {
-  return side.exists && (side.truncated || side.binary || side.text === null);
 }
 
 function waitingDependents(taskId: string, tasks: readonly ResearchTask[]): ResearchTask[] {
@@ -163,94 +153,6 @@ function waitingDependents(taskId: string, tasks: readonly ResearchTask[]): Rese
 
 type StopAction = "stop" | "cancel" | "discard";
 
-function timestamp(value: number): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : formatDateTime(date);
-}
-
-function changedSinceStart(preview: TaskFilePreview | undefined): boolean {
-  return preview?.baseIsCurrent === false;
-}
-
-function blocksApply(preview: TaskFilePreview | undefined): boolean {
-  return changedSinceStart(preview) && preview?.mergesWithShared !== true;
-}
-
-function PreviewSizes({ preview }: Readonly<{ preview: TaskFilePreview }>) {
-  const { t } = useTranslation(["common", "researchTools"]);
-  return (
-    <>
-      {preview.before.truncated || preview.after.truncated ? (
-        <p className="border-b px-3 py-2 text-xs text-muted-foreground" data-testid="research-task-preview-too-large">
-          {t(($) => $.researchTools.tasks.detail.tooLargeToDiff)}
-        </p>
-      ) : null}
-      <div className="grid grid-cols-2 divide-x text-xs text-muted-foreground">
-        <div className="p-3">
-          {preview.before.exists
-            ? t(($) => $.researchTools.tasks.detail.beforeBytes, {
-                size: preview.before.size,
-              })
-            : t(($) => $.researchTools.tasks.detail.beforeAbsent)}
-        </div>
-        <div className="p-3">
-          {preview.after.exists
-            ? t(($) => $.researchTools.tasks.detail.afterBytes, {
-                size: preview.after.size,
-              })
-            : t(($) => $.researchTools.tasks.detail.afterAbsent)}
-        </div>
-      </div>
-    </>
-  );
-}
-
-function FilePreviewBody({ preview }: Readonly<{ preview: TaskFilePreview }>) {
-  return (
-    <div className="mt-3 overflow-hidden rounded-md border">
-      {(preview.before.text !== null || preview.after.text !== null) &&
-      !undiffable(preview.before) &&
-      !undiffable(preview.after) ? (
-        <InlineDiffPreview
-          path={preview.path}
-          oldText={preview.before.text ?? ""}
-          newText={preview.after.text ?? ""}
-        />
-      ) : (
-        <PreviewSizes preview={preview} />
-      )}
-    </div>
-  );
-}
-
-function isErrorMilestone(text: string, error: string | null): boolean {
-  const value = text.trim();
-  if (!value) return false;
-  if (value === error?.trim()) return true;
-  return /^error\b/i.test(value);
-}
-
-function ReasoningRow({ text }: Readonly<{ text: string }>) {
-  const { t } = useTranslation(["common", "researchTools"]);
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="min-w-0 text-xs text-muted-foreground">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
-        className="flex h-6 items-center gap-1 text-left hover:text-foreground"
-      >
-        <ChevronRight className={cn("size-3 shrink-0 transition-transform", open && "rotate-90")} />
-        {t(($) => $.researchTools.tasks.detail.reasoning)}
-      </button>
-      {open ? (
-        <p className="mb-1 select-text whitespace-pre-wrap break-words leading-relaxed">{text}</p>
-      ) : null}
-    </div>
-  );
-}
-
 function autoTabFor(task: ResearchTask): string {
   if (task.status === "awaiting_review" || task.status === "plan_ready") return "review";
   if (task.status === "queued" || task.status === "running") return "activity";
@@ -258,154 +160,8 @@ function autoTabFor(task: ResearchTask): string {
   return "activity";
 }
 
-function timelineDotTone(kind: TaskTimelineItem["kind"]): string {
-  if (kind === "message") return "bg-primary";
-  if (kind === "tool") return "bg-foreground/40";
-  return "bg-muted-foreground/40";
-}
-
-function TimelineDot({
-  item,
-  live,
-  tall,
-  failing,
-}: Readonly<{
-  item: TaskTimelineItem;
-  live: boolean;
-  tall: boolean;
-  failing: boolean;
-}>) {
-  const label = timestamp(item.createdAt);
-  const cell = cn("flex items-center justify-center", tall ? "h-9" : "h-6");
-  const dot = failing ? (
-    <AlertCircle aria-hidden="true" className="size-3.5 text-destructive" />
-  ) : (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "size-2 rounded-full",
-        live
-          ? "animate-pulse bg-primary motion-reduce:animate-none"
-          : timelineDotTone(item.kind),
-      )}
-    />
-  );
-  if (!label) return <span className={cell}>{dot}</span>;
-  return (
-    <Tooltip label={label} side="right" className={cell}>
-      {dot}
-    </Tooltip>
-  );
-}
-
-function shallowEqual(left: object, right: object): boolean {
-  const a = left as Record<string, unknown>;
-  const b = right as Record<string, unknown>;
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
-}
-
-function sameTimelineItem(left: TaskTimelineItem, right: TaskTimelineItem): boolean {
-  if (left.key !== right.key || left.createdAt !== right.createdAt) return false;
-  if (left.kind === "tool") return right.kind === "tool" && shallowEqual(left.tool, right.tool);
-  if (left.kind === "artifact") return right.kind === "artifact" && shallowEqual(left.artifact, right.artifact);
-  return right.kind === left.kind && "text" in right && left.text === right.text;
-}
-
-interface TimelineRowProps {
-  item: TaskTimelineItem;
-  live: boolean;
-  failing: boolean;
-  runKey: string;
-  loadingArtifact: boolean;
-  onOpenArtifact: (artifact: TaskArtifact) => void;
-}
-
-const TimelineRow = memo(
-  function TimelineRow({ item, live, failing, runKey, loadingArtifact, onOpenArtifact }: Readonly<TimelineRowProps>) {
-    const { t } = useTranslation(["common", "researchTools"]);
-    return (
-      <li className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3">
-        <TimelineDot item={item} live={live} tall={item.kind === "tool"} failing={failing} />
-        <div className="min-w-0">
-          {item.kind === "milestone" ? (
-            <p className={cn("break-words text-xs leading-6", failing ? "text-destructive" : "text-muted-foreground")}>
-              {item.text}
-            </p>
-          ) : null}
-          {item.kind === "message" ? (
-            <Markdown className="min-w-0 break-words text-sm leading-6" streaming={live}>
-              {item.text}
-            </Markdown>
-          ) : null}
-          {item.kind === "reasoning" ? <ReasoningRow text={item.text} /> : null}
-          {item.kind === "tool" ? (
-            <div className="min-w-0 [&>div]:max-w-full">
-              <ResearchToolCard tc={item.tool} expansionKey={`research-task:${runKey}:${item.tool.id}`} />
-            </div>
-          ) : null}
-          {item.kind === "artifact" ? (
-            <Button
-              size="xs"
-              variant="outline"
-              className="max-w-full gap-1.5"
-              disabled={loadingArtifact}
-              onClick={() => onOpenArtifact(item.artifact)}
-            >
-              <Paperclip aria-hidden="true" />
-              <span className="min-w-0 truncate">
-                {loadingArtifact
-                  ? t(($) => $.researchTools.tasks.detail.loading)
-                  : t(($) => $.researchTools.tasks.detail.savedArtifact, { label: item.artifact.label })}
-              </span>
-            </Button>
-          ) : null}
-        </div>
-      </li>
-    );
-  },
-  (previous, next) =>
-    previous.live === next.live &&
-    previous.failing === next.failing &&
-    previous.runKey === next.runKey &&
-    previous.loadingArtifact === next.loadingArtifact &&
-    previous.onOpenArtifact === next.onOpenArtifact &&
-    sameTimelineItem(previous.item, next.item),
-);
-
-interface TimelineListProps {
-  items: TaskTimelineItem[];
-  live: boolean;
-  runKey: string;
-  taskError: string | null;
-  previewingPath: string | null;
-  onOpenArtifact: (artifact: TaskArtifact) => void;
-}
-
-type TimelineListShared = Omit<TimelineListProps, "items" | "live">;
-
-function TimelineList({ items, live, runKey, taskError, previewingPath, onOpenArtifact }: Readonly<TimelineListProps>) {
-  return (
-    <div className="relative min-w-0">
-      <span
-        aria-hidden="true"
-        className="absolute bottom-3 left-[0.625rem] top-3 w-px bg-border"
-      />
-      <ol className="relative min-w-0 space-y-3">
-        {items.map((item, index) => (
-          <TimelineRow
-            key={item.key}
-            item={item}
-            live={live && index === items.length - 1}
-            failing={item.kind === "milestone" && isErrorMilestone(item.text, taskError)}
-            runKey={runKey}
-            loadingArtifact={item.kind === "artifact" && previewingPath === item.artifact.path}
-            onOpenArtifact={onOpenArtifact}
-          />
-        ))}
-      </ol>
-    </div>
-  );
+function toolContext(task: ResearchTask): TaskToolContext {
+  return { runtime: task.runtimeId === "acp" ? "acp" : "builtin", root: task.isolation?.executionRoot ?? null };
 }
 
 function TaskStatusNotes({ task, running }: Readonly<{ task: ResearchTask; running: boolean }>) {
@@ -413,19 +169,19 @@ function TaskStatusNotes({ task, running }: Readonly<{ task: ResearchTask; runni
   return (
     <>
       {running && task.phase ? (
-        <p className="mt-1.5 text-xs text-muted-foreground" data-testid="research-task-phase">
+        <p className="mt-1 text-xs text-muted-foreground" data-testid="research-task-phase">
           {phaseLabel(task.phase)}
         </p>
       ) : null}
       {task.status === "queued" && task.runAfter ? (
-        <p className="mt-1.5 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           {t(($) => $.researchTools.tasks.detail.startsAt, {
             time: formatDateTime(new Date(task.runAfter)),
           })}
         </p>
       ) : null}
       {task.stopReason && !running ? (
-        <p className="mt-1.5 text-xs text-muted-foreground" data-testid="research-task-stop-reason">
+        <p className="mt-1 text-xs text-muted-foreground" data-testid="research-task-stop-reason">
           {stopReasonText(task.stopReason)}
         </p>
       ) : null}
@@ -498,31 +254,22 @@ function HeaderAlerts({ task, tasks, error, onDismissError }: Readonly<HeaderAle
         <PendingApprovals projectId={task.projectId} tasks={tasks} taskId={task.id} />
       ) : null}
       {task.error ? (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/5 p-3"
-        >
-          <p className="text-sm font-medium text-destructive">
-            {t(($) => $.researchTools.tasks.detail.needsAttention)}
-          </p>
-          <p className="mt-1 select-text break-words text-sm text-foreground">{describeError(task.error)}</p>
-        </div>
+        <InlineAlert bordered size="sm">
+          <span className="block font-medium">{t(($) => $.researchTools.tasks.detail.needsAttention)}</span>
+          <span className="mt-1 block select-text break-words text-foreground">{describeError(task.error)}</span>
+        </InlineAlert>
       ) : null}
       {error ? (
-        <div
-          role="alert"
-          className="flex items-start justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-3"
-        >
-          <div className="flex min-w-0 items-start gap-2 text-sm">
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
-            <p className="min-w-0 select-text break-words">{error}</p>
-          </div>
-          {onDismissError ? (
-            <Button size="xs" variant="ghost" onClick={onDismissError}>
-              {t(($) => $.researchTools.tasks.detail.dismiss)}
-            </Button>
-          ) : null}
-        </div>
+        <InlineAlert bordered size="sm">
+          <span className="flex items-start justify-between gap-3">
+            <span className="min-w-0 select-text break-words">{error}</span>
+            {onDismissError ? (
+              <Button size="xs" variant="ghost" onClick={onDismissError}>
+                {t(($) => $.researchTools.tasks.detail.dismiss)}
+              </Button>
+            ) : null}
+          </span>
+        </InlineAlert>
       ) : null}
     </>
   );
@@ -536,15 +283,15 @@ function DependencyList({ dependencies }: Readonly<DependencyListProps>) {
   const { t } = useTranslation(["common", "researchTools"]);
   if (dependencies.length === 0) return null;
   return (
-    <section aria-labelledby="research-task-dependencies" className="mb-4">
-      <h4 id="research-task-dependencies" className="text-sm font-medium">
+    <section aria-labelledby="research-task-dependencies" className="mb-3">
+      <h4 id="research-task-dependencies" className={SECTION_HEADING_CLASS}>
         {t(($) => $.researchTools.tasks.detail.dependencies)}
       </h4>
-      <ul className="mt-2 space-y-1 text-sm">
+      <ul className="mt-1 flex flex-col">
         {dependencies.map((dependency) => (
-          <li key={dependency.id} className="flex items-center justify-between gap-3">
+          <li key={dependency.id} className="flex min-h-6 items-center justify-between gap-3 px-0.5 text-sm">
             <span className="min-w-0 truncate">{dependency.title}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">
+            <span className={WORK_TRAILING}>
               {dependency.status
                 ? statusLabel(dependency.status)
                 : t(($) => $.researchTools.tasks.detail.dependencyUnavailable)}
@@ -556,24 +303,32 @@ function DependencyList({ dependencies }: Readonly<DependencyListProps>) {
   );
 }
 
+interface ActivityRowsShared {
+  scope: string;
+  liveLabel: string;
+  taskError: string | null;
+  previewingPath: string | null;
+  onOpenArtifact: (artifact: TaskArtifact) => void;
+}
+
 interface EarlierActivityProps {
   canShow: boolean;
   loading: boolean;
   timelines: Array<EarlierGeneration & { timeline: TaskTimeline }>;
   onShow: () => void;
-  listProps: TimelineListShared;
+  rows: ActivityRowsShared;
 }
 
-function EarlierActivity({ canShow, loading, timelines, onShow, listProps }: Readonly<EarlierActivityProps>) {
+function EarlierActivity({ canShow, loading, timelines, onShow, rows }: Readonly<EarlierActivityProps>) {
   const { t } = useTranslation(["common", "researchTools"]);
   return (
     <>
       {canShow ? (
         <Button
           size="xs"
-          variant="link"
+          variant="ghost"
           data-testid="research-task-earlier"
-          className="mb-2 px-0"
+          className={cn("mb-2", ACTION_CLASS)}
           disabled={loading}
           onClick={onShow}
         >
@@ -585,10 +340,10 @@ function EarlierActivity({ canShow, loading, timelines, onShow, listProps }: Rea
           {timelines.map((entry) => (
             <div key={entry.generation}>
               {entry.timeline.items.length > 0 ? (
-                <TimelineList items={entry.timeline.items} live={false} {...listProps} />
+                <TaskActivityRows items={entry.timeline.items} live={false} {...rows} scope={`${rows.scope}:${entry.generation}`} />
               ) : null}
               {entry.truncated ? (
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-2 px-0.5 text-xs text-muted-foreground">
                   {t(($) => $.researchTools.backgroundHelper.earlierTruncated, {
                     limit: formatNumber(EARLIER_PAGES * EARLIER_PAGE_SIZE),
                   })}
@@ -610,7 +365,7 @@ interface ActivityTimelineProps {
   loading: boolean;
   canLoadMore: boolean;
   onShowOlder: () => void;
-  listProps: TimelineListShared;
+  rows: ActivityRowsShared;
 }
 
 function ActivityTimeline({
@@ -621,18 +376,18 @@ function ActivityTimeline({
   loading,
   canLoadMore,
   onShowOlder,
-  listProps,
+  rows,
 }: Readonly<ActivityTimelineProps>) {
   const { t } = useTranslation(["common", "researchTools"]);
   const items = timeline.items.length > shown ? timeline.items.slice(-shown) : timeline.items;
   const older = canLoadMore || items.length < timeline.items.length;
-  const empty = timeline.items.length === 0 && !loading && !canLoadMore;
+  const empty = timeline.items.length === 0 && !loading && !canLoadMore && !running;
   return (
     <>
       {empty ? (
         <EmptyState
           size="compact"
-          className="rounded-md border border-dashed p-3"
+          className="py-6"
           description={
             executionGeneration > 0
               ? t(($) => $.researchTools.tasks.detail.noActivity)
@@ -643,15 +398,15 @@ function ActivityTimeline({
       {older ? (
         <div
           data-testid="research-task-activity-older"
-          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground"
+          className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b pb-2 text-xs text-muted-foreground"
         >
-          <span>{t(($) => $.researchTools.tasks.detail.olderActivity)}</span>
-          <Button size="xs" variant="outline" disabled={loading} onClick={onShowOlder}>
+          <span className="px-0.5">{t(($) => $.researchTools.tasks.detail.olderActivity)}</span>
+          <Button size="xs" variant="ghost" className={ACTION_CLASS} disabled={loading} onClick={onShowOlder}>
             {t(($) => $.researchTools.tasks.detail.loadMore)}
           </Button>
         </div>
       ) : null}
-      {items.length > 0 ? <TimelineList items={items} live={running} {...listProps} /> : null}
+      {items.length > 0 || running ? <TaskActivityRows items={items} live={running} {...rows} /> : null}
       {loading ? (
         <LoadingState
           size="compact"
@@ -771,6 +526,255 @@ function FollowNewestItem({
   return null;
 }
 
+function useTaskSession(task: ResearchTask, open: boolean): TaskAgentSession | null {
+  const [session, setSession] = useState<TaskAgentSession | null>(null);
+  const acp = task.runtimeId === "acp";
+  useEffect(() => {
+    setSession(null);
+    if (!open || !acp || !task.nativeSessionId) return;
+    let current = true;
+    void Promise.resolve()
+      .then(() => researchTaskSession(task.id))
+      .then(
+        (found) => {
+          if (current) setSession(found ?? null);
+        },
+        () => {},
+      );
+    return () => {
+      current = false;
+    };
+  }, [acp, open, task.id, task.nativeSessionId]);
+  return session;
+}
+
+function TaskLogo({ task }: Readonly<{ task: ResearchTask }>) {
+  return (
+    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center" data-testid="research-task-logo">
+      {task.runtimeId === "acp" ? (
+        <AgentLogo agentId={task.agentId} size={20} />
+      ) : (
+        <ProviderLogo providerId={task.agentId} size={20} />
+      )}
+    </span>
+  );
+}
+
+function ActionButton({
+  icon: Icon,
+  label,
+  className,
+  ...props
+}: Readonly<{ icon: typeof Play; label: string } & Omit<ComponentProps<typeof Button>, "children">>) {
+  return (
+    <Button size="xs" variant="ghost" className={cn(ACTION_CLASS, className)} {...props}>
+      <Icon aria-hidden />
+      {label}
+    </Button>
+  );
+}
+
+interface HeaderActionsProps {
+  task: ResearchTask;
+  busy: boolean;
+  blocked: boolean;
+  session: TaskAgentSession | null;
+  onEdit: () => void;
+  onStart: () => Promise<void>;
+  onRetry: (mode?: RetryMode) => Promise<void>;
+  onAskStop: (action: StopAction) => void;
+  onOpenSession: () => void;
+  onDelete: () => void;
+}
+
+function HeaderActions({
+  task,
+  busy,
+  blocked,
+  session,
+  onEdit,
+  onStart,
+  onRetry,
+  onAskStop,
+  onOpenSession,
+  onDelete,
+}: Readonly<HeaderActionsProps>) {
+  const { t } = useTranslation(["common", "researchTools"]);
+  const running = task.status === "running";
+  const settledBadly = task.status === "failed" || task.status === "cancelled";
+  let startLabel = t(($) => $.researchTools.tasks.detail.start);
+  if (task.startRequested) startLabel = t(($) => $.researchTools.tasks.detail.waiting);
+  else if (blocked) startLabel = t(($) => $.researchTools.tasks.detail.startWhenReady);
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-1" data-testid="research-task-actions">
+      {task.status === "queued" ? (
+        <>
+          <ActionButton icon={Pencil} label={t(($) => $.common.actions.edit)} disabled={busy} onClick={onEdit} />
+          <ActionButton
+            icon={Play}
+            label={startLabel}
+            disabled={busy || task.startRequested}
+            onClick={() => void onStart().catch(() => {})}
+          />
+          <ActionButton
+            icon={X}
+            label={t(($) => $.common.actions.cancel)}
+            disabled={busy}
+            onClick={() => onAskStop("cancel")}
+          />
+        </>
+      ) : null}
+      {running ? (
+        <ActionButton
+          danger
+          icon={Square}
+          label={
+            task.cancelRequested
+              ? t(($) => $.researchTools.tasks.detail.stopping)
+              : t(($) => $.researchTools.tasks.detail.stopTask)
+          }
+          className="text-destructive"
+          disabled={busy || task.cancelRequested}
+          onClick={() => onAskStop("stop")}
+        />
+      ) : null}
+      {settledBadly && task.isolation ? (
+        <>
+          <Tooltip label={t(($) => $.researchTools.tasks.detail.resumeHint)}>
+            <ActionButton
+              icon={RotateCcw}
+              label={t(($) => $.researchTools.tasks.detail.resume)}
+              disabled={busy}
+              onClick={() => void onRetry("resume").catch(() => {})}
+            />
+          </Tooltip>
+          <Tooltip label={t(($) => $.researchTools.tasks.detail.startOverHint)}>
+            <ActionButton
+              icon={RefreshCw}
+              label={t(($) => $.researchTools.tasks.detail.startOver)}
+              disabled={busy}
+              onClick={() => void onRetry("fresh").catch(() => {})}
+            />
+          </Tooltip>
+        </>
+      ) : null}
+      {settledBadly && !task.isolation ? (
+        <ActionButton
+          icon={RotateCcw}
+          label={t(($) => $.common.actions.retry)}
+          disabled={busy}
+          onClick={() => void onRetry("fresh").catch(() => {})}
+        />
+      ) : null}
+      {session ? (
+        <ActionButton
+          icon={MessageSquareText}
+          label={t(($) => $.researchTools.tasks.detail.openSession)}
+          data-testid="research-task-open-session"
+          onClick={onOpenSession}
+        />
+      ) : null}
+      {running ? null : (
+        <ActionButton
+          danger
+          icon={Trash2}
+          label={t(($) => $.common.actions.delete)}
+          aria-label={t(($) => $.researchTools.tasks.detail.deleteAria, { title: task.title })}
+          disabled={busy}
+          onClick={onDelete}
+        />
+      )}
+    </div>
+  );
+}
+
+function OutputTab({
+  task,
+  previewingPath,
+  preview,
+  error,
+  onPreview,
+}: Readonly<{
+  task: ResearchTask;
+  previewingPath: string | null;
+  preview: TaskArtifactPreview | null;
+  error: string | null;
+  onPreview: (artifact: TaskArtifact) => void;
+}>) {
+  const { t } = useTranslation(["common", "researchTools"]);
+  const artifacts = task.result?.artifacts ?? [];
+  const binary = (shown: TaskArtifactPreview) =>
+    shown.content.base64 && shown.content.mediaType ? (
+      <img
+        className="mt-2 max-h-72 max-w-full rounded border object-contain"
+        alt={shown.artifact.label}
+        src={`data:${shown.content.mediaType};base64,${shown.content.base64}`}
+      />
+    ) : (
+      <p className="mt-2 text-xs text-muted-foreground">
+        {t(($) => $.researchTools.tasks.detail.binaryArtifact, { size: shown.content.size ?? 0 })}
+      </p>
+    );
+  return (
+    <>
+      {task.result ? (
+        <section aria-labelledby="research-task-result" className="min-w-0">
+          <h4 id="research-task-result" className={SECTION_HEADING_CLASS}>
+            {t(($) => $.researchTools.tasks.detail.result)}
+          </h4>
+          <InterimTextRow text={task.result.summary || t(($) => $.researchTools.tasks.detail.noSummary)} />
+        </section>
+      ) : (
+        <EmptyState size="compact" className="py-6" description={t(($) => $.researchTools.tasks.detail.noResult)} />
+      )}
+      {artifacts.length > 0 ? (
+        <section aria-labelledby="research-task-artifacts" className="min-w-0">
+          <h5 id="research-task-artifacts" className={SECTION_HEADING_CLASS}>
+            {t(($) => $.researchTools.tasks.detail.artifacts)}
+          </h5>
+          <div className="mt-1 flex min-w-0 flex-col">
+            {artifacts.map((artifact) => (
+              <button
+                key={`${artifact.path}:${artifact.label}`}
+                type="button"
+                disabled={previewingPath === artifact.path}
+                onClick={() => onPreview(artifact)}
+                className={cn(WORK_BUTTON, "disabled:opacity-70")}
+              >
+                <WorkIcon icon={FileText} />
+                <span className={WORK_LABEL}>
+                  {previewingPath === artifact.path ? t(($) => $.researchTools.tasks.detail.loading) : artifact.label}
+                </span>
+                <span className={cn(WORK_TRAILING, "ml-auto max-w-[45%] font-mono")}>{artifact.path}</span>
+              </button>
+            ))}
+          </div>
+          {preview ? (
+            <div className="ml-7 mt-1 min-w-0">
+              <p className="truncate text-xs font-medium">{preview.artifact.label}</p>
+              {preview.content.text !== null ? (
+                <pre
+                  data-select-all-scope
+                  className="mt-1 max-h-80 select-text overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-all rounded-md bg-muted/45 px-2.5 py-1.5 font-mono text-xs leading-relaxed text-muted-foreground"
+                >
+                  {preview.content.text}
+                </pre>
+              ) : (
+                binary(preview)
+              )}
+            </div>
+          ) : null}
+          {error ? (
+            <p role="alert" className="ml-7 mt-1 select-text break-words text-xs text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+    </>
+  );
+}
+
 export function TaskDetailDialog({
   open,
   onOpenChange,
@@ -792,60 +796,46 @@ export function TaskDetailDialog({
   onAccept,
   onDelete,
   onLoadMoreEvents,
-  onOpenSession,
   error,
   onDismissError,
 }: Readonly<TaskDetailDialogProps>) {
   const { t, i18n: instance } = useTranslation(["common", "researchTools"]);
   const language = instance.language;
-  const changeKindLabel = (kind: "added" | "modified" | "deleted"): string => {
-    if (kind === "added") return t(($) => $.researchTools.tasks.detail.changeAdded);
-    if (kind === "modified") return t(($) => $.researchTools.tasks.detail.changeModified);
-    return t(($) => $.researchTools.tasks.detail.changeDeleted);
-  };
   const taskRunKey = `${task.id}:${task.executionGeneration}`;
   const activeTaskRun = useRef(taskRunKey);
   activeTaskRun.current = taskRunKey;
   const running = task.status === "running";
+  const context = useMemo(() => toolContext(task), [task]);
+  const contextKey = `${context.runtime}:${context.root ?? ""}`;
   const timelineUsage = useMemo(() => latestTimelineUsage(events), [events]);
-  const changedFiles = task.result?.changedFiles ?? EMPTY_CHANGES;
-  const changedPathsKey = changedFiles.map((change) => change.path).join("\n");
-  const recordPrefix = task.recordDir ? `${task.recordDir}/` : null;
-  const inRecord = (path: string) => recordPrefix !== null && path.startsWith(recordPrefix);
-  const projectChanges = changedFiles.filter((change) => !inRecord(change.path));
-  const recordChanges = changedFiles.filter((change) => inRecord(change.path));
-  const [selectedPaths, setSelectedPaths] = useState<string[]>(() =>
-    changedFiles.map((change) => change.path),
-  );
-  const [filePreviews, setFilePreviews] = useState<Record<string, TaskFilePreview>>({});
+  const [chosenTab, setChosenTab] = useState<string | null>(initialTab ?? null);
+  const tab = chosenTab ?? autoTabFor(task);
+  const review = useTaskReview({ task, open, active: open && tab === "review", onApply });
+  const session = useTaskSession(task, open);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [previewingPath, setPreviewingPath] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [artifactPreview, setArtifactPreview] = useState<TaskArtifactPreview | null>(null);
-  const [chosenTab, setChosenTab] = useState<string | null>(initialTab ?? null);
   const activityRef = useRef<HTMLDivElement | null>(null);
   const nearBottom = useRef(true);
-
-  useEffect(() => {
-    setSelectedPaths(changedPathsKey ? changedPathsKey.split("\n") : []);
-  }, [changedPathsKey]);
 
   useEffect(() => {
     if (initialTab) setChosenTab(initialTab);
   }, [initialTab]);
 
-  const tab = chosenTab ?? autoTabFor(task);
   const activityShown = open && tab === "activity";
 
-  const timelineCache = useRef<{ language: string; cache: TaskTimelineCache | null }>({ language, cache: null });
+  const timelineCache = useRef<{ key: string; cache: TaskTimelineCache | null }>({ key: "", cache: null });
   const shownTimeline = useRef<TaskTimeline>(NO_TIMELINE);
   const timeline = useMemo(() => {
     if (!activityShown) return shownTimeline.current;
-    const reusable = timelineCache.current.language === language ? timelineCache.current.cache : null;
-    const built = buildTaskTimelineIncremental(events, running, reusable);
-    timelineCache.current = { language, cache: built.cache };
+    const key = `${language}:${contextKey}:${canLoadMoreEvents}`;
+    const reusable = timelineCache.current.key === key ? timelineCache.current.cache : null;
+    const built = buildTaskTimelineIncremental(events, running, reusable, context, canLoadMoreEvents);
+    timelineCache.current = { key, cache: built.cache };
     shownTimeline.current = built.timeline;
     return built.timeline;
-  }, [activityShown, events, running, language]);
+  }, [activityShown, events, running, language, context, contextKey, canLoadMoreEvents]);
   const timelineCount = timeline.items.length;
   const lastItemSize = itemSize(timeline.items.at(-1));
   const [shownItems, setShownItems] = useState(SHOWN_ITEMS);
@@ -889,9 +879,9 @@ export function TaskDetailDialog({
   const earlierTimelines = useMemo(
     () =>
       earlier
-        .map((entry) => ({ ...entry, timeline: buildTaskTimeline(entry.events, false) }))
+        .map((entry) => ({ ...entry, timeline: buildTaskTimeline(entry.events, false, context, entry.truncated) }))
         .filter((entry) => entry.timeline.items.length > 0 || entry.truncated),
-    [earlier, language],
+    [earlier, language, context],
   );
   const oldestShown = earlier.length > 0 ? earlier[0] : null;
   const nextEarlier = oldestShown ? oldestShown.resumedFrom : (task.resumedFrom ?? null);
@@ -916,8 +906,6 @@ export function TaskDetailDialog({
 
   const [confirming, setConfirming] = useState<StopAction | null>(null);
   const [confirmRuns, setConfirmRuns] = useState<RunRecord[]>([]);
-  const [applying, setApplying] = useState(false);
-  const applyRunning = useRef(false);
   const dependentsToFail = useMemo(
     () => (confirming ? waitingDependents(task.id, tasks) : []),
     [confirming, task.id, tasks],
@@ -949,20 +937,6 @@ export function TaskDetailDialog({
     setConfirming(null);
   };
 
-  const apply = async () => {
-    if (applyRunning.current) return;
-    applyRunning.current = true;
-    setApplying(true);
-    try {
-      await onApply(selectedPaths);
-    } catch {
-      // The dialog's error banner says what went wrong.
-    } finally {
-      applyRunning.current = false;
-      setApplying(false);
-    }
-  };
-
   const showEarlierActivity = async () => {
     if (nextEarlier === null) return;
     const generation = nextEarlier;
@@ -992,32 +966,6 @@ export function TaskDetailDialog({
     }
   };
 
-  const toggleChangedPath = (path: string, checked: boolean) => {
-    setSelectedPaths((current) =>
-      checked ? [...current, path] : current.filter((candidate) => candidate !== path),
-    );
-  };
-
-  const previewFile = async (path: string) => {
-    const requestRunKey = taskRunKey;
-    const previewKey = `${requestRunKey}:${path}`;
-    setPreviewingPath(path);
-    setPreviewError(null);
-    try {
-      const preview = await previewResearchTaskFile(task.id, path);
-      if (activeTaskRun.current !== requestRunKey) return;
-      setFilePreviews((current) => ({ ...current, [previewKey]: preview }));
-      if (blocksApply(preview)) {
-        setSelectedPaths((current) => current.filter((candidate) => candidate !== path));
-      }
-    } catch (error_) {
-      if (activeTaskRun.current !== requestRunKey) return;
-      setPreviewError(describeError(error_));
-    } finally {
-      if (activeTaskRun.current === requestRunKey) setPreviewingPath(null);
-    }
-  };
-
   const previewArtifact = async (artifact: TaskArtifact) => {
     const requestRunKey = taskRunKey;
     setPreviewingPath(artifact.path);
@@ -1042,14 +990,10 @@ export function TaskDetailDialog({
     [task.dependencyIds, tasks],
   );
   const blocked = dependencies.some((dependency) => dependency.status !== "completed");
-  const driftedPaths = changedFiles
-    .map((change) => change.path)
-    .filter((path) => blocksApply(filePreviews[`${taskRunKey}:${path}`]));
   const usage = {
     inputTokens: timelineUsage.inputTokens ?? task.result?.inputTokens ?? null,
     outputTokens: timelineUsage.outputTokens ?? task.result?.outputTokens ?? null,
   };
-  const artifacts = task.result?.artifacts ?? [];
 
   const openArtifact = (artifact: TaskArtifact) => {
     setChosenTab("output");
@@ -1059,398 +1003,28 @@ export function TaskDetailDialog({
   openArtifactRef.current = openArtifact;
   const openArtifactFromRow = useCallback((artifact: TaskArtifact) => openArtifactRef.current(artifact), []);
 
-  const startButtonLabel = () => {
-    if (task.startRequested) return t(($) => $.researchTools.tasks.detail.waiting);
-    if (blocked) return t(($) => $.researchTools.tasks.detail.startWhenReady);
-    return t(($) => $.researchTools.tasks.detail.start);
-  };
-
-  const previewButtonLabel = (path: string, hasPreview: boolean) => {
-    if (previewingPath === path) return t(($) => $.researchTools.tasks.detail.loading);
-    if (hasPreview) return t(($) => $.researchTools.tasks.detail.refreshPreview);
-    return t(($) => $.researchTools.tasks.detail.preview);
-  };
-
-  const artifactBinaryPreview = (preview: TaskArtifactPreview) =>
-    preview.content.base64 && preview.content.mediaType ? (
-      <img
-        className="mt-2 max-h-72 max-w-full rounded border object-contain"
-        alt={preview.artifact.label}
-        src={`data:${preview.content.mediaType};base64,${preview.content.base64}`}
-      />
-    ) : (
-      <p className="mt-2 text-xs text-muted-foreground">
-        {t(($) => $.researchTools.tasks.detail.binaryArtifact, {
-          size: preview.content.size ?? 0,
-        })}
-      </p>
-    );
-
-  const reviewEmptyState = () =>
-    task.status === "awaiting_review" ? (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
-        <p className="text-sm text-muted-foreground">
-          {t(($) => $.researchTools.tasks.detail.noFilesChanged)}
-        </p>
-        <Button disabled={busy} onClick={() => void onAccept().catch(() => {})}>
-          {t(($) => $.researchTools.tasks.detail.markReviewed)}
-        </Button>
-      </div>
-    ) : (
-      <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-        {t(($) => $.researchTools.tasks.detail.nothingToReview)}
-      </p>
-    );
-
-  const headerActions = () => (
-  <div className="flex flex-wrap justify-end gap-2">
-    {task.status === "queued" ? (
-      <>
-        <Button size="sm" variant="outline" disabled={busy} onClick={onEdit}>
-          {t(($) => $.common.actions.edit)}
-        </Button>
-        <Button
-          size="sm"
-          disabled={busy || task.startRequested}
-          onClick={() => void onStart().catch(() => {})}
-        >
-          {startButtonLabel()}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => askToStop("cancel")}
-        >
-          {t(($) => $.common.actions.cancel)}
-        </Button>
-      </>
-    ) : null}
-    {running ? (
-      <Button
-        size="sm"
-        variant="destructive"
-        disabled={busy || task.cancelRequested}
-        onClick={() => askToStop("stop")}
-      >
-        {task.cancelRequested
-          ? t(($) => $.researchTools.tasks.detail.stopping)
-          : t(($) => $.researchTools.tasks.detail.stopTask)}
-      </Button>
-    ) : null}
-    {(task.status === "failed" || task.status === "cancelled") && task.isolation ? (
-      <>
-        <Tooltip label={t(($) => $.researchTools.tasks.detail.resumeHint)}>
-          <Button size="sm" disabled={busy} onClick={() => void onRetry("resume").catch(() => {})}>
-            {t(($) => $.researchTools.tasks.detail.resume)}
-          </Button>
-        </Tooltip>
-        <Tooltip label={t(($) => $.researchTools.tasks.detail.startOverHint)}>
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => void onRetry("fresh").catch(() => {})}>
-            {t(($) => $.researchTools.tasks.detail.startOver)}
-          </Button>
-        </Tooltip>
-      </>
-    ) : null}
-    {(task.status === "failed" || task.status === "cancelled") && !task.isolation ? (
-      <Button size="sm" disabled={busy} onClick={() => void onRetry("fresh").catch(() => {})}>
-        {t(($) => $.common.actions.retry)}
-      </Button>
-    ) : null}
-    {task.runtimeId === "acp" && task.nativeSessionId && onOpenSession ? (
-      <Button size="sm" variant="outline" onClick={() => onOpenSession(task)}>
-        {t(($) => $.researchTools.tasks.detail.openSession)}
-        <ExternalLink />
-      </Button>
-    ) : null}
-    {!running ? (
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label={t(($) => $.researchTools.tasks.detail.deleteAria, {
-          title: task.title,
-        })}
-        disabled={busy}
-        onClick={onDelete}
-      >
-        <Trash2 /> {t(($) => $.common.actions.delete)}
-      </Button>
-    ) : null}
-  </div>
-  );
-
-  const sourceRevisionNote = () => (
-    <>
-  {task.sourceRevision ? (
-    <section className="rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
-      <p className="select-text break-all">
-        <Trans
-          ns="researchTools"
-          i18nKey={($) => $.researchTools.tasks.detail.sourceRevision}
-          values={{
-            isolation:
-              task.isolation?.kind === "git_worktree"
-                ? t(($) => $.researchTools.tasks.detail.isolationWorktree)
-                : t(($) => $.researchTools.tasks.detail.isolationStaged),
-            revision: task.sourceRevision.slice(0, 28),
-          }}
-          components={{ revision: <span className="font-mono" /> }}
-        />
-      </p>
-      <p className="mt-1">
-        {t(($) => $.researchTools.tasks.detail.originalUnchanged)}
-      </p>
-    </section>
-  ) : null}
-    </>
-  );
-
-  const changeRow = (change: TaskFileChange) => {
-    const preview = filePreviews[`${taskRunKey}:${change.path}`];
-    const drifted = blocksApply(preview);
-    const merging = changedSinceStart(preview) && !drifted;
-    return (
-      <div key={change.path} className="p-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <Checkbox
-            aria-label={t(($) => $.researchTools.tasks.detail.applyAria, {
-              path: change.path,
-            })}
-            checked={selectedPaths.includes(change.path)}
-            disabled={task.status !== "awaiting_review" || busy || drifted}
-            onCheckedChange={(checked) => toggleChangedPath(change.path, checked === true)}
-          />
-          <Tooltip label={change.path} className="min-w-0 flex-1">
-            <span className="min-w-0 flex-1 truncate font-mono text-xs">{change.path}</span>
-          </Tooltip>
-          {drifted ? (
-            <Badge variant="warning" className="shrink-0 gap-1">
-              <AlertTriangle aria-hidden="true" className="size-3" />
-              {t(($) => $.researchTools.tasks.detail.changedSince)}
-            </Badge>
-          ) : null}
-          <span className="text-xs capitalize text-muted-foreground">
-            {changeKindLabel(change.kind)}
-          </span>
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={previewingPath === change.path}
-            onClick={() => void previewFile(change.path)}
-          >
-            {previewButtonLabel(change.path, Boolean(preview))}
-          </Button>
-        </div>
-        {merging ? (
-          <p className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
-            <GitMerge aria-hidden="true" className="mt-px size-3.5 shrink-0" />
-            <span className="min-w-0 break-words">
-              {t(($) => $.researchTools.tasks.detail.mergesOnApply)}
-            </span>
-          </p>
-        ) : null}
-        {preview ? <FilePreviewBody preview={preview} /> : null}
-      </div>
-    );
-  };
-
-  const selectablePaths = changedFiles.map((change) => change.path).filter((path) => !driftedPaths.includes(path));
-  const allSelected = selectablePaths.length > 0 && selectablePaths.every((path) => selectedPaths.includes(path));
-
-  const changedFilesSection = () => (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="flex items-center gap-2 text-sm font-medium">
-          <FileDiff className="size-4" />
-          {t(($) => $.researchTools.tasks.detail.fileChanges)}
-        </h5>
-        <Button
-          size="xs"
-          variant="link"
-          disabled={selectablePaths.length === 0}
-          onClick={() => setSelectedPaths(allSelected ? [] : selectablePaths)}
-        >
-          {allSelected
-            ? t(($) => $.researchTools.tasks.detail.clearSelection)
-            : t(($) => $.researchTools.tasks.detail.selectAll)}
-        </Button>
-      </div>
-      {projectChanges.length > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t(($) => $.researchTools.tasks.detail.previewBeforeApply)}
-        </p>
-      ) : null}
-      {driftedPaths.length > 0 ? (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs"
-        >
-          <AlertTriangle aria-hidden="true" className="mt-px size-3.5 shrink-0" />
-          <span className="min-w-0 break-words">
-            {driftedPaths.length === 1
-              ? t(($) => $.researchTools.tasks.detail.driftedOne, {
-                  path: driftedPaths[0],
-                })
-              : t(($) => $.researchTools.tasks.detail.driftedMany, {
-                  fileCount: driftedPaths.length,
-                })}
-          </span>
-        </p>
-      ) : null}
-      {projectChanges.length > 0 ? (
-        <div className="divide-y rounded-md border">{projectChanges.map(changeRow)}</div>
-      ) : null}
-      {recordChanges.length > 0 ? (
-        <section aria-labelledby="research-task-record-changes" className="space-y-1.5">
-          <h6 id="research-task-record-changes" className="text-xs font-medium">
-            {t(($) => $.researchTools.tasks.detail.researchRecord)}
-          </h6>
-          <p className="text-xs text-muted-foreground">
-            {t(($) => $.researchTools.tasks.detail.researchRecordHint)}
-          </p>
-          <div className="divide-y rounded-md border">{recordChanges.map(changeRow)}</div>
-        </section>
-      ) : null}
-      {previewError ? (
-        <p role="alert" className="select-text break-words text-xs text-destructive">
-          {previewError}
-        </p>
-      ) : null}
-      {task.status === "awaiting_review" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() => askToStop("discard")}
-          >
-            {t(($) => $.researchTools.tasks.detail.discardChanges)}
-          </Button>
-          <Button
-            disabled={
-              busy ||
-              applying ||
-              selectedPaths.length === 0 ||
-              selectedPaths.some(
-                (path) => !inRecord(path) && !filePreviews[`${taskRunKey}:${path}`],
-              )
-            }
-            onClick={() => void apply()}
-          >
-            {applying
-              ? t(($) => $.researchTools.tasks.detail.applying)
-              : t(($) => $.researchTools.tasks.detail.applySelected, {
-                  selected: selectedPaths.length,
-                })}
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  );
-
   const showEvidence =
     Boolean(task.evidence) || task.phase === "checking_evidence" || task.status === "awaiting_review";
+  const evidence =
+    showEvidence && onRefreshEvidence ? (
+      <Suspense fallback={null}>
+        <EvidenceChecklist
+          report={task.evidence}
+          checking={task.phase === "checking_evidence"}
+          onRefresh={onRefreshEvidence}
+        />
+      </Suspense>
+    ) : null;
 
-  const reviewTab = () =>
-    task.status === "plan_ready" && onApprovePlan ? (
-      <PlanReview
-        task={task}
-        busy={busy}
-        onApprove={onApprovePlan}
-        onDiscard={() => {
-          askToStop("cancel");
-          return Promise.resolve();
-        }}
-      />
-    ) : (
-      <>
-        {sourceRevisionNote()}
-        {changedFiles.length > 0 ? changedFilesSection() : reviewEmptyState()}
-        {showEvidence && onRefreshEvidence ? (
-          <Suspense fallback={null}>
-            <EvidenceChecklist
-              report={task.evidence}
-              checking={task.phase === "checking_evidence"}
-              onRefresh={onRefreshEvidence}
-            />
-          </Suspense>
-        ) : null}
-      </>
-    );
-
-  const outputTab = () => (
-    <>
-      {task.result ? (
-        <section aria-labelledby="research-task-result" className="space-y-3">
-          <div className="min-w-0">
-            <h4 id="research-task-result" className="text-sm font-medium">
-              {t(($) => $.researchTools.tasks.detail.result)}
-            </h4>
-            <div className="mt-1 min-w-0 break-words text-sm text-muted-foreground">
-              <Markdown className="min-w-0 break-words">
-                {task.result.summary || t(($) => $.researchTools.tasks.detail.noSummary)}
-              </Markdown>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-          {t(($) => $.researchTools.tasks.detail.noResult)}
-        </p>
-      )}
-
-      {artifacts.length > 0 ? (
-        <div className="space-y-2">
-          <h5 className={SECTION_HEADING_CLASS}>
-            {t(($) => $.researchTools.tasks.detail.artifacts)}
-          </h5>
-          {artifacts.map((artifact) => (
-            <button
-              key={`${artifact.path}:${artifact.label}`}
-              type="button"
-              disabled={previewingPath === artifact.path}
-              onClick={() => void previewArtifact(artifact)}
-              className="flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm hover:bg-accent disabled:opacity-70"
-            >
-              <span className="min-w-0 truncate">
-                {previewingPath === artifact.path
-                  ? t(($) => $.researchTools.tasks.detail.loading)
-                  : artifact.label}
-              </span>
-              <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-                {artifact.path}
-              </span>
-            </button>
-          ))}
-          {artifactPreview ? (
-            <div className="min-w-0 rounded-md border bg-muted/30 p-3">
-              <p className="truncate text-sm font-medium">
-                {artifactPreview.artifact.label}
-              </p>
-              {artifactPreview.content.text !== null ? (
-                <pre data-select-all-scope className="mt-2 max-h-80 select-text overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-all text-xs">
-                  {artifactPreview.content.text}
-                </pre>
-              ) : (
-                artifactBinaryPreview(artifactPreview)
-              )}
-            </div>
-          ) : null}
-          {previewError ? (
-            <p role="alert" className="select-text break-words text-xs text-destructive">
-              {previewError}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </>
-  );
-
-  const timelineProps: TimelineListShared = {
-    runKey: taskRunKey,
+  const rows: ActivityRowsShared = {
+    scope: `research-task:${taskRunKey}`,
+    liveLabel: task.phase ? phaseLabel(task.phase) : i18n.t(($) => $.ai.chat.timeline.working),
     taskError: task.error,
     previewingPath,
     onOpenArtifact: openArtifactFromRow,
   };
+  const reviewFiles = review.changes.length > 0 && !(task.status === "plan_ready" && onApprovePlan);
+  const agentLine = [agentName?.trim() || task.agentId, task.modelId || null].filter(Boolean).join(" · ");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1466,35 +1040,51 @@ export function TaskDetailDialog({
           aria-labelledby="research-task-detail-title"
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <header className="max-h-[45vh] shrink-0 space-y-3 overflow-y-auto border-b px-5 py-4 pr-14">
+          <header className="max-h-[45vh] shrink-0 space-y-2 overflow-y-auto border-b px-5 py-3 pr-14">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1 basis-64">
-                <DialogTitle
-                  id="research-task-detail-title"
-                  className="break-words text-base font-semibold"
-                >
-                  {task.title}
-                </DialogTitle>
-                <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <TaskStatusBadge status={task.status} />
-                  <TaskOwnerBadge task={task} />
-                  <TaskAgentChip task={task} agentName={agentName} showAgent className="max-w-[22rem]" />
-                  <span className="text-[0.6875rem] tabular-nums text-muted-foreground">
-                    {relativeTime(task.updatedAt)}
-                  </span>
+              <div className="flex min-w-0 flex-1 basis-64 items-start gap-2.5">
+                <TaskLogo task={task} />
+                <div className="min-w-0 flex-1">
+                  <DialogTitle
+                    id="research-task-detail-title"
+                    className="break-words text-base font-semibold"
+                  >
+                    {task.title}
+                  </DialogTitle>
+                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                    <TaskStatusBadge status={task.status} />
+                    <TaskOwnerBadge task={task} />
+                    <Tooltip label={agentLine} className="min-w-0">
+                      <span className="block min-w-0 truncate" data-testid="task-agent-chip">
+                        {agentLine}
+                      </span>
+                    </Tooltip>
+                    <span className="tabular-nums">{relativeTime(task.updatedAt)}</span>
+                  </div>
+                  <TaskStatusNotes task={task} running={running} />
+                  <KeepRunningToggle
+                    task={task}
+                    busy={busy}
+                    saving={savingKeepRunning}
+                    unfinished={unfinished}
+                    backgroundEnabled={backgroundEnabled}
+                    desktopAppsKeepConflict={desktopAppsKeepConflict}
+                    onToggle={(keep) => void toggleKeepRunning(keep)}
+                  />
                 </div>
-                <TaskStatusNotes task={task} running={running} />
-                <KeepRunningToggle
-                  task={task}
-                  busy={busy}
-                  saving={savingKeepRunning}
-                  unfinished={unfinished}
-                  backgroundEnabled={backgroundEnabled}
-                  desktopAppsKeepConflict={desktopAppsKeepConflict}
-                  onToggle={(keep) => void toggleKeepRunning(keep)}
-                />
               </div>
-              {headerActions()}
+              <HeaderActions
+                task={task}
+                busy={busy}
+                blocked={blocked}
+                session={session}
+                onEdit={onEdit}
+                onStart={onStart}
+                onRetry={onRetry}
+                onAskStop={askToStop}
+                onOpenSession={() => setTranscriptOpen(true)}
+                onDelete={onDelete}
+              />
             </div>
             <DialogDescription className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-sm text-muted-foreground">
               {task.prompt}
@@ -1538,7 +1128,7 @@ export function TaskDetailDialog({
                 nearBottom.current =
                   element.scrollHeight - element.scrollTop - element.clientHeight < 100;
               }}
-              className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
+              className="min-h-0 flex-1 overflow-y-auto px-5 py-3"
             >
               <DependencyList dependencies={dependencies} />
 
@@ -1551,7 +1141,7 @@ export function TaskDetailDialog({
                   loading={earlierLoading}
                   timelines={earlierTimelines}
                   onShow={() => void showEarlierActivity()}
-                  listProps={timelineProps}
+                  rows={rows}
                 />
                 <ActivityTimeline
                   timeline={timeline}
@@ -1561,12 +1151,12 @@ export function TaskDetailDialog({
                   loading={eventsLoading}
                   canLoadMore={canLoadMoreEvents}
                   onShowOlder={showOlderActivity}
-                  listProps={timelineProps}
+                  rows={rows}
                 />
               </section>
             </TabsContent>
 
-            <TabsContent value="progress" className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+            <TabsContent value="progress" className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
               <Suspense
                 fallback={
                   <LoadingState size="compact" label={t(($) => $.researchTools.tasks.progress.loading)} />
@@ -1576,16 +1166,41 @@ export function TaskDetailDialog({
               </Suspense>
             </TabsContent>
 
-            <TabsContent value="review" className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
-              {reviewTab()}
+            <TabsContent
+              value="review"
+              className={cn(
+                "flex min-h-0 flex-1 flex-col overflow-hidden",
+                reviewFiles && "mx-5 mb-3 mt-2 rounded-md border",
+              )}
+            >
+              <TaskReviewTab
+                task={task}
+                review={review}
+                busy={busy}
+                onAccept={onAccept}
+                onApprovePlan={onApprovePlan}
+                onCancelPlan={() => askToStop("cancel")}
+                onDiscard={() => askToStop("discard")}
+                onReviewPdf={() => {
+                  onOpenChange(false);
+                  void openPdfReview({ kind: "task", task });
+                }}
+                evidence={evidence}
+              />
             </TabsContent>
 
-            <TabsContent value="output" className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
-              {outputTab()}
+            <TabsContent value="output" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3">
+              <OutputTab
+                task={task}
+                previewingPath={previewingPath}
+                preview={artifactPreview}
+                error={previewError}
+                onPreview={(artifact) => void previewArtifact(artifact)}
+              />
             </TabsContent>
           </Tabs>
 
-          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-5 py-2.5">
+          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-5 py-2">
             <TokenUsage usage={usage} />
           </footer>
         </article>
@@ -1597,6 +1212,12 @@ export function TaskDetailDialog({
           onConfirm={confirmStop}
           onCancel={keepGoing}
         />
+        {transcriptOpen && session ? (
+          <LazySessionTranscriptDialog
+            acp={{ projectId: session.projectId, sessionId: session.sessionId }}
+            onClose={() => setTranscriptOpen(false)}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   );

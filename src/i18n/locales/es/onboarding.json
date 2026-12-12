@@ -184,29 +184,17 @@
       "title": "Asistente de IA",
       "content": "Trabaja con un asistente que conoce tu proyecto sin enviar nada durante este tutorial."
     },
-    "runtime": {
-      "title": "Dos tipos de agente",
-      "content": "El agente de Oleafly funciona con el proveedor de modelos que configures. El agente de línea de comandos usa un agente de programación ya instalado en este equipo."
-    },
     "connectProvider": {
       "title": "Conecta un proveedor",
       "content": "Si no hay ningún proveedor configurado, empieza por aquí. El tutorial nunca pide ni cambia credenciales."
     },
     "providerModel": {
-      "title": "Proveedor y modelo",
-      "content": "Cambia de modelo para esta conversación. Los cambios se aplican solo a esta sesión. Tu modelo predeterminado se define en Ajustes. Los logotipos indican el proveedor de cada modelo."
-    },
-    "prompts": {
-      "title": "Atajos de indicaciones",
-      "content": "Elige una indicación ya preparada para colocarla en el campo del chat."
-    },
-    "persona": {
-      "title": "Perfil",
-      "content": "Elige cómo debe trabajar el asistente. Un perfil activo sustituye a tus instrucciones predeterminadas hasta que lo desactives."
+      "title": "Modelo y agente",
+      "content": "Elige aquí un modelo de Oleafly o un agente de línea de comandos. En este menú también están el modo plan, la búsqueda web y los perfiles, y su información emergente muestra qué parte del contexto usa la conversación."
     },
     "input": {
       "title": "Campo del chat",
-      "content": "Describe lo que necesitas. El asistente puede usar el contexto del proyecto, pero este tutorial nunca envía una petición."
+      "content": "Describe lo que necesitas. Escribe / para ver indicaciones y comandos, $ para habilidades o @ para mencionar un archivo. El tutorial nunca envía una petición."
     },
     "attachments": {
       "title": "Archivos adjuntos",
@@ -216,13 +204,9 @@
       "title": "Historial de conversaciones",
       "content": "Vuelve a abrir los chats recientes y el historial completo, con cada conversación ligada al estado de su proyecto."
     },
-    "usage": {
-      "title": "Uso",
-      "content": "Las conversaciones configuradas muestran aquí el uso de ejecuciones, tokens y coste estimado cuando está disponible."
-    },
     "restore": {
       "title": "Revisa los cambios del agente",
-      "content": "Cuando un turno cambia archivos, abre Revisar para ver cada cambio. Deshacer devuelve un archivo a como estaba y Rehacer vuelve a aplicar el cambio."
+      "content": "Cuando un turno modifica archivos, abre uno para ver cada cambio. Revertir devuelve el archivo a como estaba y Volver a aplicar recupera el cambio."
     }
   },
   "diagram": {

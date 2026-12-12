@@ -324,7 +324,7 @@
   inset: -1px;
   z-index: 1;
   overflow: hidden;
-  border-radius: calc(1.375rem + 1px);
+  border-radius: calc(var(--composer-radius) + 1px);
   pointer-events: none;
   opacity: 0;
   transition: opacity 240ms ease;
@@ -356,11 +356,18 @@
     transparent 320deg
   );
 }
-.note-prompt-glow[data-working] > .note-prompt-glow-ring {
+[data-prompt-state][data-working] .note-prompt-glow > .note-prompt-glow-ring {
   opacity: 1;
 }
-.note-prompt-glow[data-working] > .note-prompt-glow-ring::before {
-  animation: note-glow-spin 2.6s linear infinite;
+[data-prompt-state][data-working] .note-prompt-glow > .note-prompt-glow-ring::before {
+  animation-name: note-glow-spin;
+  animation-duration: 2.6s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+[data-prompt-state="collapsed"] .note-prompt-glow-ring::before,
+[data-prompt-state][data-offscreen] .note-prompt-glow-ring::before {
+  animation-play-state: paused;
 }
 @keyframes note-glow-spin {
   to {
@@ -368,7 +375,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .note-prompt-glow[data-working] > .note-prompt-glow-ring::before {
+  [data-prompt-state][data-working] .note-prompt-glow > .note-prompt-glow-ring::before {
     animation: none;
   }
 }

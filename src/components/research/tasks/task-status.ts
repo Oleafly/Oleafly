@@ -1,13 +1,3 @@
-import {
-  CheckCircle2,
-  CircleDashed,
-  ClipboardCheck,
-  CircleSlash,
-  FlaskConical,
-  Loader2,
-  XCircle,
-} from "lucide-react";
-import type { BadgeVariant } from "@/components/ui/badge";
 import { i18n } from "@/i18n";
 import { formatRelativeTimeFrom } from "@/lib/intl";
 import type { ApprovalStatus, ResearchTaskStatus, RunState, TaskPhase } from "@/lib/research-tasks";
@@ -31,26 +21,6 @@ export function statusLabel(status: ResearchTaskStatus): string {
   }
 }
 
-export const STATUS_ICONS: Record<ResearchTaskStatus, typeof CircleDashed> = {
-  queued: CircleDashed,
-  running: Loader2,
-  awaiting_review: FlaskConical,
-  completed: CheckCircle2,
-  failed: XCircle,
-  cancelled: CircleSlash,
-  plan_ready: ClipboardCheck,
-};
-
-const STATUS_BADGES: Record<ResearchTaskStatus, BadgeVariant> = {
-  queued: "muted",
-  running: "primaryGhost",
-  awaiting_review: "warning",
-  completed: "success",
-  failed: "destructive",
-  cancelled: "warning",
-  plan_ready: "warning",
-};
-
 const STATUS_DOTS: Record<ResearchTaskStatus, string> = {
   queued: "bg-muted-foreground/50",
   running: "bg-primary",
@@ -60,10 +30,6 @@ const STATUS_DOTS: Record<ResearchTaskStatus, string> = {
   cancelled: "bg-amber-500",
   plan_ready: "bg-amber-500",
 };
-
-export function statusBadgeVariant(status: ResearchTaskStatus): BadgeVariant {
-  return STATUS_BADGES[status];
-}
 
 export function statusDotClass(status: ResearchTaskStatus): string {
   return STATUS_DOTS[status];

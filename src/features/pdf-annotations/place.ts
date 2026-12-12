@@ -1,3 +1,4 @@
+import { renderLatexOutlineTitle } from "@oleafly/latex";
 import type { PdfTextRun, SynctexRect } from "@oleafly/preview";
 import type {
   PdfAnnotation,
@@ -15,13 +16,29 @@ export interface CompiledText {
 }
 
 export interface PlaceDeps {
-  compiledText: (path: string) => CompiledText | null;
+  compiledText: (path: string) => CompiledText | null | Promise<CompiledText | null>;
   linesOf: (compiledPath: string, startLine: number, endLine: number) => Promise<SynctexRect[] | null>;
   runsOf: (page: number) => Promise<PdfTextRun[] | null>;
   findQuote: (page: number, runs: readonly PdfTextRun[], quote: PdfAnnotationQuote, near?: { y: number }) => SynctexRect[] | null;
 }
 
 const CONCURRENT_NOTES = 4;
+const LATEX_FILE = /\.(?:latex|ltx|tex)$/iu;
+const LATEX_MARKUP = /[\\~$]/u;
+const LATEX_COMMAND = /\\[A-Za-z@]+\*?(?:\s*\[[^\]]*\])*(?:\s*\{[^{}]*\})*/gu;
+const ENOUGH_WORDS = 3;
+
+export function quoteWordings(annotation: Pick<PdfAnnotation, "quote" | "source">): string[] {
+  const { text } = annotation.quote;
+  if (!annotation.source || !LATEX_FILE.test(annotation.source.path) || !LATEX_MARKUP.test(text)) return [text];
+  const printed = renderLatexOutlineTitle(text);
+  const pieces = printed
+    .split(LATEX_COMMAND)
+    .map((piece) => piece.trim())
+    .filter((piece) => piece.split(/\s+/u).length >= ENOUGH_WORDS)
+    .sort((left, right) => right.length - left.length);
+  return [...new Set([text, printed, ...pieces.slice(0, 1)])];
+}
 
 type PageRuns = Map<number, Promise<PdfTextRun[] | null>>;
 
@@ -75,11 +92,13 @@ async function quoteOn(
   near?: (page: number) => { y: number } | undefined,
 ): Promise<PdfAnnotationBox[] | null> {
   if (!annotation.quote.text.trim()) return null;
-  for (const page of pages) {
-    const runs = await runsOn(page, deps, pageRuns);
-    if (!runs) continue;
-    const found = deps.findQuote(page, runs, annotation.quote, near?.(page));
-    if (found?.length) return found.map(box);
+  for (const text of quoteWordings(annotation)) {
+    for (const page of pages) {
+      const runs = await runsOn(page, deps, pageRuns);
+      if (!runs) continue;
+      const found = deps.findQuote(page, runs, { ...annotation.quote, text }, near?.(page));
+      if (found?.length) return found.map(box);
+    }
   }
   return null;
 }
@@ -99,7 +118,7 @@ export async function placeAnnotation(
   pageRuns: PageRuns = new Map(),
 ): Promise<PdfAnnotationUpdate> {
   const stored = annotation.source;
-  const compiled = stored ? deps.compiledText(stored.path) : null;
+  const compiled = stored ? await deps.compiledText(stored.path) : null;
   const followed = stored && compiled ? followSource(stored, compiled.text) : null;
   const lines = followed && compiled ? await deps.linesOf(compiled.path, followed.startLine, followed.endLine) : null;
   const keep = followed && compiled?.current && stored && !sameLines(followed, stored) ? followed : undefined;
@@ -116,7 +135,10 @@ export async function placeAnnotation(
       return line ? { y: line.y } : undefined;
     };
     const found = await quoteOn(pages, annotation, deps, pageRuns, near);
-    return placed(annotation, build, found ?? [bounds(onFirstPage)], keep);
+    if (found) return placed(annotation, build, found, keep);
+    const rewritten = !stored || !followed || followed.excerpt !== stored.excerpt;
+    if (rewritten && annotation.quote.text.trim()) return lost(annotation, build);
+    return placed(annotation, build, [bounds(onFirstPage)], keep);
   }
   const found = await quoteOn(nearbyPages(annotation.page), annotation, deps, pageRuns);
   if (!found) return lost(annotation, build);

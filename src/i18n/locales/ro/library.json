@@ -18,7 +18,8 @@
     "aqua": "Acvamarin",
     "cyan": "Turcoaz",
     "mint": "Verde mentă",
-    "spring": "Verde crud"
+    "spring": "Verde crud",
+    "custom": "Culoare personalizată"
   },
   "home": {
     "searchLabel": "Caută proiecte",
@@ -411,7 +412,7 @@
         "description": "Oleafly încarcă acest proiect ca proiect Overleaf nou, apoi le păstrează sincronizate pe amândouă cât timp editezi live.",
         "name": "Nume în Overleaf",
         "account": "Cont Overleaf",
-        "submit": "Încarcă în Overleaf",
+        "submit": "Încarcă",
         "working": "Se încarcă",
         "signedOut": "Autentifică-te mai întâi în Overleaf din Setări.",
         "openSettings": "Deschide Setările",

@@ -226,7 +226,7 @@ describe("TaskComposer draft ownership", () => {
     });
   });
 
-  it("shows each CLI agent's own logo instead of a terminal icon", () => {
+  it("shows each CLI agent's own logo instead of a terminal icon", async () => {
     render(
       <TaskComposer
         {...props()}
@@ -235,7 +235,7 @@ describe("TaskComposer draft ownership", () => {
         ]}
       />,
     );
-    expect(document.body.querySelector('svg[aria-label="Claude Code"]')).not.toBeNull();
+    await waitFor(() => expect(document.body.querySelector('svg[aria-label="Claude Code"]')).not.toBeNull());
     expect(document.body.querySelector("svg.lucide-terminal")).toBeNull();
   });
 
@@ -318,18 +318,42 @@ describe("TaskComposer draft ownership", () => {
     expect(page().getByLabelText(enResearchTools.tasks.composer.promptLabel)).toHaveValue("");
   });
 
-  it("shows why an unavailable agent cannot run and refuses to submit against it", () => {
-    const blocked: ResearchTaskAgentOption = {
-      ...agents[1],
-      available: false,
-      unavailableReason: "This CLI agent cannot run isolated tasks on Windows.",
-    };
-    render(<TaskComposer {...props()} agents={[blocked]} />);
-    expect(page().getByText("This CLI agent cannot run isolated tasks on Windows.")).toBeInTheDocument();
+  it("lists each agent that can run tasks once, and says in full why the others are missing", async () => {
+    const reason =
+      "Codex cannot start its child processes under macOS task isolation. Use Codex in the assistant or choose Oleafly Assistant for this task.";
+    const blocked: ResearchTaskAgentOption = { ...agents[1], agentId: "codex", label: "Codex", available: false, unavailableReason: reason };
+    render(<TaskComposer {...props()} agents={[agents[0], blocked, { ...agents[0] }]} />);
+    expect(page().getByText(reason)).toBeInTheDocument();
     fireEvent.keyDown(page().getByLabelText(enResearchTools.tasks.composer.agentLabel), { key: "ArrowDown" });
-    const option = page().getByRole("option", { name: /Second model/ });
-    expect(option).toHaveAttribute("data-disabled");
-    expect(option).toHaveTextContent("This CLI agent cannot run isolated tasks on Windows.");
+    expect(await page().findAllByRole("option")).toHaveLength(1);
+    expect(page().queryByRole("option", { name: /Codex/ })).toBeNull();
+  });
+
+  it("refuses to submit when no agent can run tasks", async () => {
+    const blocked: ResearchTaskAgentOption = { ...agents[1], available: false, unavailableReason: "Not on this system." };
+    render(<TaskComposer {...props()} agents={[blocked]} />);
+    await fill(enResearchTools.tasks.composer.titleLabel, "Title");
+    await fill(enResearchTools.tasks.composer.promptLabel, "Prompt");
+    expect(page().getByText("Not on this system.")).toBeInTheDocument();
+    expect(page().getByLabelText(enResearchTools.tasks.composer.agentLabel)).toBeDisabled();
+    expect(page().getByRole("button", { name: enResearchTools.tasks.composer.createTask })).toBeDisabled();
+  });
+
+  it("finds an agent by its name or model, and Enter picks the first match", async () => {
+    const input = props();
+    render(<TaskComposer {...input} />);
+    await fill(enResearchTools.tasks.composer.titleLabel, "Search");
+    await fill(enResearchTools.tasks.composer.promptLabel, "Pick by typing");
+    fireEvent.keyDown(page().getByLabelText(enResearchTools.tasks.composer.agentLabel), { key: "ArrowDown" });
+    const search = await page().findByRole("searchbox", { name: enResearchTools.tasks.composer.searchAgents });
+    fireEvent.change(search, { target: { value: "nothing like it" } });
+    expect(page().queryAllByRole("option")).toHaveLength(0);
+    expect(page().getByText(enResearchTools.tasks.composer.noAgentMatch)).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "cli SECOND" } });
+    expect(page().getAllByRole("option").map((option) => option.textContent)).toEqual([expect.stringContaining("Second model")]);
+    fireEvent.keyDown(search, { key: "Enter" });
+    fireEvent.click(page().getByRole("button", { name: enResearchTools.tasks.composer.createTask }));
+    expect(input.onCreate).toHaveBeenCalledWith(expect.objectContaining({ agentId: "cli", modelId: "second" }));
   });
 
   it("keeps submitted task edits fixed while saving and leaves cancellation available", async () => {

@@ -3,6 +3,7 @@ import type { Editor } from "@tiptap/core";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode, RefObject } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enEditor from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import type { NoteEditorBridge } from "./NoteAssistant";
@@ -1116,7 +1117,7 @@ describe("changes on disk", () => {
     expect(bodyText(first)).toContain("per pixel");
     expect(bodyText(second)).toContain("per pixel");
     act(() => {
-      fireEvent.click(within(first.view.dom.closest("[data-note-width]") as HTMLElement).getByRole("button", { name: REJECT }));
+      fireEvent.click(within(first.view.dom.closest("[data-composer-panel]") as HTMLElement).getByRole("button", { name: REJECT }));
     });
     await flushSave();
     await settle();
@@ -1135,8 +1136,9 @@ describe("changes on disk", () => {
     await fake.diskChanged();
     expect(fake.loadNote).toHaveBeenLastCalledWith("note-1");
     expect(title.value).toBe("Mask ratio study");
-    const floating = screen.getByRole("button", { name: ACCEPT }).closest("[data-note-review]");
-    expect(screen.getByTestId("note-assistant")).not.toContainElement(floating as HTMLElement);
+    const docked = screen.getByRole("button", { name: ACCEPT }).closest("[data-note-review]");
+    expect(screen.getByTestId("note-assistant")).not.toContainElement(docked as HTMLElement);
+    expect(screen.getByRole("article").closest("[data-note-width]")).not.toContainElement(docked as HTMLElement);
     expect(scrollIntoView).not.toHaveBeenCalledWith({ block: "center" });
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: ACCEPT }));
@@ -1309,7 +1311,7 @@ describe("changes on disk", () => {
     await act(() => vi.advanceTimersByTimeAsync(400));
     expect(disk.text).toContain("really trains");
     expect(bodyText(second)).toContain("quite trains");
-    const view = second.view.dom.closest("[data-note-width]") as HTMLElement;
+    const view = second.view.dom.closest("[data-composer-panel]") as HTMLElement;
     expect(within(view).getByRole("button", { name: ACCEPT })).toBeInTheDocument();
     expect(view.querySelector(".note-diff-insert")?.textContent).toContain("really");
   });
@@ -2167,9 +2169,9 @@ describe("the assistant", () => {
     const position = (current: number) =>
       enNotes.review.position.replace("{{current}}", String(current)).replace("{{total}}", "2");
     expect(screen.getByText(position(1))).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: enEditor.diff.nextChange }));
+    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.next }));
     expect(screen.getByText(position(2))).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: enEditor.diff.previousChange }));
+    fireEvent.click(screen.getByRole("button", { name: enEditor.diff.previous }));
     expect(screen.getByText(position(1))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: enNotes.review.rejectAll }));
     expect(bodyText(editor)).toContain("0.75");

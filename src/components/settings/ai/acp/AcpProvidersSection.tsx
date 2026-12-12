@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { acpError, acpPreferences, acpProviderChoices, type AcpPreferences, type AcpProviderChoice } from "@/lib/acp";
-import { ACP_PREFERENCES_CHANGED, type AgentPreferences } from "./agent-preferences";
+import { acpError, acpProviderChoices, type AcpProviderChoice } from "@/lib/acp";
+import { useAcpPreferences, type AgentPreferences } from "./agent-preferences";
 
 const OFF = "__off__";
 
@@ -12,34 +12,20 @@ export function AcpProvidersSection({
   preferences,
 }: Readonly<{ agentId: string; preferences: AgentPreferences }>) {
   const { t } = useTranslation(["common", "settings"]);
-  const [enabled, setEnabled] = useState(false);
+  const global = useAcpPreferences();
   const [choices, setChoices] = useState<AcpProviderChoice[] | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [choicesError, setChoicesError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
-    let announced = false;
-    const onPreferences = (event: Event) => {
-      const saved = (event as CustomEvent<AcpPreferences>).detail;
-      if (!saved) return;
-      announced = true;
-      setEnabled(saved.experimentalProviders);
-    };
-    window.addEventListener(ACP_PREFERENCES_CHANGED, onPreferences);
-    Promise.all([acpPreferences(), acpProviderChoices(agentId)])
-      .then(([global, available]) => {
-        if (!current) return;
-        if (!announced) setEnabled(global.experimentalProviders);
-        setChoices(available);
-      })
-      .catch((error_: unknown) => { if (current) setLoadError(acpError(error_)); });
-    return () => {
-      current = false;
-      window.removeEventListener(ACP_PREFERENCES_CHANGED, onPreferences);
-    };
+    acpProviderChoices(agentId)
+      .then((available) => { if (current) setChoices(available); })
+      .catch((error_: unknown) => { if (current) setChoicesError(acpError(error_)); });
+    return () => { current = false; };
   }, [agentId]);
 
+  const loadError = global.loadError ?? choicesError;
   const prefs = preferences.prefs;
   if (loadError) {
     return (
@@ -49,7 +35,7 @@ export function AcpProvidersSection({
       </section>
     );
   }
-  if (!enabled || !prefs || !choices) return null;
+  if (!global.prefs?.experimentalProviders || !prefs || !choices) return null;
   const choose = (value: string) => {
     setError(null);
     void preferences.save("provider", value === OFF ? null : value).then(setError);
@@ -64,7 +50,7 @@ export function AcpProvidersSection({
           <SelectTrigger aria-label={t(($) => $.settings.ai.agents.providers.label)} className="h-8 w-64 text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             <SelectItem value={OFF}>{t(($) => $.settings.ai.agents.providers.off)}</SelectItem>
             {choices.map((choice) => (
               <SelectItem key={choice.id} value={choice.id}>{choice.label}</SelectItem>

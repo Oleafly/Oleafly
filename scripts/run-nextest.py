@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import json
 import os
 from pathlib import Path
 import re
@@ -59,6 +60,27 @@ def remove_stale_runs(root):
             shutil.rmtree(entry, ignore_errors=True)
 
 
+def keep_dll_folders(built):
+    meta = built["rust-build-meta"]
+    root = Path(meta["target-directory"])
+    meta["linked-paths"] = [
+        folder for folder in meta["linked-paths"] if any((root / folder).glob("*.dll"))
+    ]
+
+
+# nextest puts every folder a build script links from on PATH, and cmd.exe treats
+# a PATH over 8191 characters as empty. Windows only needs the ones holding DLLs.
+def run_with_short_path(cargo, args, env, scratch):
+    listing = [cargo, "nextest", "list", *args[2:], "--list-type", "binaries-only", "--message-format", "json"]
+    built = json.loads(subprocess.check_output(listing, env=env))
+    keep_dll_folders(built)
+    binaries = Path(scratch) / "binaries.json"
+    binaries.write_text(json.dumps(built), encoding="utf-8")
+    metadata = Path(scratch) / "metadata.json"
+    metadata.write_bytes(subprocess.check_output([cargo, "metadata", "--format-version", "1"], env=env))
+    return ("nextest", "run", "--binaries-metadata", str(binaries), "--cargo-metadata", str(metadata))
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in RUNS:
         print(f"usage: {sys.argv[0]} {{{'|'.join(RUNS)}}}", file=sys.stderr)
@@ -84,11 +106,15 @@ def main():
     env = os.environ.copy()
     if sys.stdout.isatty():
         env.setdefault("CARGO_TERM_COLOR", "always")
+    args = RUNS[sys.argv[1]]
+    scratch = tempfile.TemporaryDirectory()
     run_id = None
     process = None
     try:
+        if os.name == "nt" and args[:2] == ("nextest", "run"):
+            args = run_with_short_path(cargo, args, env, scratch.name)
         process = subprocess.Popen(
-            [cargo, *RUNS[sys.argv[1]]],
+            [cargo, *args],
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -102,6 +128,8 @@ def main():
                 if match:
                     run_id = match.group(1).decode("ascii")
         return process.wait()
+    except subprocess.CalledProcessError as error:
+        return error.returncode
     finally:
         if process is not None and process.poll() is None:
             process.terminate()
@@ -117,6 +145,7 @@ def main():
                 os.rmdir(root)
             except OSError:
                 pass
+        scratch.cleanup()
 
 
 if __name__ == "__main__":

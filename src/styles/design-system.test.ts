@@ -26,7 +26,6 @@ const PLAIN_TEXT_BLOCKS: Record<string, string> = {
   "src/components/settings/ai/AgentProgramField.tsx": "a program check's diagnostic output",
   "src/components/layout/UpdateDialog.tsx": "an update error message",
   "src/components/typst-upgrade/TypstUpgradeDialog.tsx": "a failed build's log",
-  "src/components/ai/ToolConfirm.tsx": "a command or file waiting for approval inside the approval card",
   "src/components/ai/activity/ResearchToolCard.tsx": "a tool result preview",
   "src/components/editor/compile-log-details.tsx": "compile log output",
   "src/components/editor/LogPane.tsx": "compile log output",
@@ -37,22 +36,11 @@ const NATIVE_TITLE_ALLOWED: Record<string, string> = {
   "src/components/editor/MarkdownPreview.tsx": "a previewed image keeps the title its author wrote in the Markdown source",
 };
 const NATIVE_TITLE_BACKLOG: Record<string, number> = {
-  "src/components/ai/AiToolManager.tsx": 1,
-  "src/components/ai/ChatCore.tsx": 4,
-  "src/components/ai/ChatHistoryModal.tsx": 1,
-  "src/components/ai/ChatMinimap.tsx": 1,
-  "src/components/ai/ComposerAttachMenu.tsx": 1,
-  "src/components/ai/ModelSelector.tsx": 1,
-  "src/components/ai/ToolConfirm.tsx": 2,
-  "src/components/ai/chat-parts.tsx": 1,
-  "src/components/ai/home/AssistantHome.tsx": 2,
-  "src/components/ai/home/RecentChats.tsx": 1,
   "src/components/editor/CheckpointsPanel.tsx": 1,
-  "src/components/editor/DocumentInsightsDialog.tsx": 2,
+  "src/components/editor/DocumentInsightsPanel.tsx": 2,
   "src/components/editor/EditorTabStrip.tsx": 1,
   "src/components/editor/FileTabStatus.tsx": 1,
   "src/components/editor/FontFamilyPicker.tsx": 1,
-  "src/components/editor/diff/DiffView.tsx": 2,
   "src/components/files/FileReferencesDialog.tsx": 1,
   "src/components/files/FileTree.tsx": 1,
   "src/components/files/gitStatus.tsx": 2,
@@ -71,7 +59,6 @@ const NATIVE_TITLE_BACKLOG: Record<string, number> = {
   "src/components/preflight/PreflightPanel.tsx": 1,
   "src/components/preview/CompileLogControls.tsx": 1,
   "src/components/preview/PdfOutlinePanel.tsx": 2,
-  "src/components/preview/PreviewPane.tsx": 1,
   "src/components/research/tasks/TaskChips.tsx": 1,
   "src/components/settings/McpServersManager.tsx": 1,
   "src/components/settings/ProofreadingDictionarySection.tsx": 2,
@@ -88,7 +75,7 @@ const NATIVE_TITLE_BACKLOG: Record<string, number> = {
 const INTRINSIC_TAG = /<([a-z][a-z0-9]*)(?=[\s/>])/g;
 const NAMED_BY_TITLE = new Set(["iframe"]);
 const PILL_ALLOWLIST: Record<string, string> = {
-  "src/components/ai/chat-parts.tsx":
+  "src/components/ai/agent-status.tsx":
     "the plan approval pill uses the violet plan tone the rest of the chat uses for plan mode",
 };
 

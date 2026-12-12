@@ -80,7 +80,6 @@ describe("theme presets", () => {
     expect(themePresetStyle(findThemePreset("dark", DEFAULT_THEME_PRESET))).toEqual({
       tokens: {},
       properties: {},
-      radius: null,
       primary: null,
     });
     const style = themePresetStyle(findThemePreset("dark", "one-dark-pro"));
@@ -92,7 +91,7 @@ describe("theme presets", () => {
       "pdf-dark-page": "#2c313a",
     });
     expect(style.properties).toEqual({ "--code-block-bg": "#21252b", "--home-background": "#282c34" });
-    expect(style).toMatchObject({ radius: "0.375rem", primary: "#4570c4" });
+    expect(style.primary).toBe("#4570c4");
   });
 });
 
@@ -108,7 +107,7 @@ describe("applying a theme preset", () => {
     expect(style.getPropertyValue("--background")).toBe("#0d1117");
     expect(style.getPropertyValue("--sidebar")).toBe("#123456");
     expect(style.getPropertyValue("--code-block-bg")).toBe("#161b22");
-    expect(style.getPropertyValue("--radius")).toBe("0.375rem");
+    expect(style.getPropertyValue("--radius")).toBe("");
     expect(document.documentElement.dataset.themePreset).toBe("github-dark");
 
     applyThemeCustomization("light");

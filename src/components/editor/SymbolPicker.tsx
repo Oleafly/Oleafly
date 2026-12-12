@@ -5,6 +5,7 @@ import { Omega } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Popover } from "@/components/ui/popover";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
+import { MENU_ICON } from "@/components/ui/toolbar-overflow";
 import { Tooltip } from "@/components/ui/tooltip";
 import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -444,11 +445,11 @@ export function SymbolPicker({
       ariaLabel={t(($) => $.symbols.picker.trigger)}
       className="w-[34rem] p-0"
       closeOnClick={false}
-      triggerClassName={menuRow ? "w-full justify-start gap-2 px-2 font-normal" : undefined}
+      triggerClassName={menuRow ? "w-full justify-start gap-2 px-2 text-sm font-normal" : undefined}
       trigger={
         menuRow ? (
           <>
-            <Omega className="size-4" />
+            <Omega className={MENU_ICON} />
             <span className="flex-1 text-left">{t(($) => $.symbols.picker.menuLabel)}</span>
           </>
         ) : (

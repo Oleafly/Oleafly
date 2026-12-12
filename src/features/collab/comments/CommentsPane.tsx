@@ -17,6 +17,7 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useNow } from "@/hooks/use-now";
+import { builtInKey } from "@/lib/built-in-keys";
 import { formatNumber } from "@/lib/intl";
 import { overleafProjectUrl } from "@/lib/overleaf-live";
 import { basename } from "@/lib/path-utils";
@@ -457,7 +458,7 @@ function EmptyPane({
   return (
     <CommentsEmpty
       title={t(($) => $.collab.comments.emptyTitle)}
-      description={canWrite ? withKeys(t(($) => $.collab.comments.emptyHint), <CommentKeys />) : undefined}
+      description={canWrite ? withKeys(t(($) => $.collab.comments.emptyHint), <CommentKeys keys={builtInKey("addComment")} />) : undefined}
     />
   );
 }

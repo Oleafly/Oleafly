@@ -34,6 +34,7 @@ vi.mock("@/store/files", () => ({
 }));
 
 import * as api from "@/lib/research-tasks";
+import { defaultReviewSelection, downloadedPaper, reviewSelectionOf, taskRunKey, useTaskReviewSelection } from "@/lib/task-review-selection";
 import { useResearchTasksStore } from "./research-tasks";
 
 function task(id: string, projectId: string, createdAt = 1): ResearchTask {
@@ -641,5 +642,47 @@ describe("research task store", () => {
     const completed = { ...review, status: "completed" as const };
     useResearchTasksStore.getState().receiveTask(completed);
     expect(useResearchTasksStore.getState().tasks).toEqual([completed]);
+  });
+});
+
+describe("the files ticked for a task's review", () => {
+  const reviewed = (paths: string[]) => ({
+    ...task("t", "paper"),
+    executionGeneration: 3,
+    recordDir: "research/t",
+    result: {
+      summary: "",
+      changedFiles: paths.map((path) => ({
+        path,
+        kind: "added" as const,
+        beforeSha256: null,
+        afterSha256: null,
+        beforeSize: null,
+        afterSize: null,
+      })),
+      artifacts: [],
+      nativeSessionId: null,
+      inputTokens: null,
+      outputTokens: null,
+    },
+  });
+
+  it("ticks every file except the papers the task downloaded", () => {
+    const current = reviewed(["main.tex", "research/t/ledger.tsv", "research/t/papers/a.pdf", "research/t/papers/a.txt"]);
+    expect(defaultReviewSelection(current)).toEqual(["main.tex", "research/t/ledger.tsv"]);
+    expect(downloadedPaper(current, "research/t/papers/a.pdf")).toBe(true);
+    expect(downloadedPaper(current, "papers/a.pdf")).toBe(false);
+    expect(downloadedPaper({ recordDir: "" }, "/papers/a.pdf")).toBe(false);
+  });
+
+  it("keeps one shared choice per run and drops repeats", () => {
+    const current = reviewed(["main.tex", "research/t/ledger.tsv"]);
+    expect(taskRunKey(current)).toBe("t:3");
+    useTaskReviewSelection.getState().select("t:3", ["main.tex", "main.tex"]);
+    expect(reviewSelectionOf(useTaskReviewSelection.getState().selections, current)).toEqual(["main.tex"]);
+    expect(reviewSelectionOf(useTaskReviewSelection.getState().selections, { ...current, executionGeneration: 4 })).toEqual([
+      "main.tex",
+      "research/t/ledger.tsv",
+    ]);
   });
 });

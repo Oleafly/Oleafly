@@ -274,7 +274,10 @@
     "noteAsMarkdown": "このノートを Markdown として編集しています。",
     "openInNotes": "ノートで開く",
     "moveIntoProject": "プロジェクトに移動",
-    "copyToMyNotes": "自分のノートにコピー"
+    "copyToMyNotes": "自分のノートにコピー",
+    "splitRight": "右に分割",
+    "splitDown": "下に分割",
+    "resizeGroups": "エディタグループのサイズを変更"
   },
   "projectInfo": {
     "trigger": "プロジェクト情報",
@@ -458,7 +461,9 @@
     "fontPackSealed": "{{family}} は無料のフォントパック「{{pack}}」に入っていますが、このプロジェクトではプロジェクトのフォントだけを使うため、フォントパックは適用されません。フォントのファイルをプロジェクトの fonts フォルダに追加してください。",
     "fontPackAction": "ダウンロードしてコンパイル",
     "fontPackDownloading": "ダウンロード中…",
-    "fontPackFailed": "フォントパックをダウンロードできませんでした。接続を確認して、もう一度お試しください。"
+    "fontPackFailed": "フォントパックをダウンロードできませんでした。接続を確認して、もう一度お試しください。",
+    "compiledIn": "{{seconds}} 秒でコンパイルしました。警告やエラーはありません。",
+    "compiledClean": "コンパイルしました。警告やエラーはありません。"
   },
   "diff": {
     "reloadFailed": "差分を再読み込みできませんでした。このタブを閉じて開き直してください。",
@@ -468,13 +473,18 @@
     "workingHeading": "作業ツリー ↔ インデックス",
     "previousChange": "前の変更",
     "nextChange": "次の変更",
+    "previous": "前へ",
     "splitView": "並べて表示",
     "unifiedView": "1 列で表示",
     "loading": "差分を読み込み中…",
     "previewTooLarge": "ファイルが大きすぎるため、差分をプレビューできません。",
     "diskHeading": "ディスク上 ↔ 自分の編集",
     "sharedReadOnly": "共有プロジェクトでは、この差分は読み取り専用です。ファイルはエディターで編集してください。",
-    "viewerReadOnly": "この共有プロジェクトは閲覧できますが、編集はできません。"
+    "viewerReadOnly": "この共有プロジェクトは閲覧できますが、編集はできません。",
+    "unchangedLines": "変更されていない {{lines}} 行",
+    "showUnchanged": "変更されていない行を表示",
+    "hideUnchanged": "変更されていない行を隠す",
+    "layout": "差分のレイアウト"
   },
   "hotkeys": {
     "title": "キーボードショートカット",
@@ -495,7 +505,8 @@
       "view": "表示",
       "terminal": "ターミナル",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "アシスタント"
     }
   },
   "citations": {
@@ -517,6 +528,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "変更したい内容を書いてください…（Shift+Enter で改行）",
+    "promptPlaceholderShort": "変更したい内容を書いてください…",
     "close": "閉じる",
     "thinking": "考えています…",
     "stop": "停止",
@@ -525,6 +537,9 @@
     "reject": "破棄",
     "retry": "再試行",
     "openInAgent": "プロジェクトのツールをすべて使える AI アシスタントで続ける",
+    "openInChat": "チャットで開く",
+    "resultLabel": "提案された編集",
+    "noChange": "変更はありません。AI は同じテキストを返しました。",
     "generateFailed": "編集を生成できませんでした。{{message}}",
     "dismiss": "閉じる",
     "withdrawn": "他の人がこのテキストを編集したため、この提案は適用できません。",
@@ -1271,6 +1286,10 @@
         "loadFailed": "この画像は読み込めませんでした。",
         "edit": "図を編集"
       },
+      "picture": {
+        "drawing": "図を描画中",
+        "failed": "この図は描画できませんでした。{{error}}"
+      },
       "preamble": {
         "show": "文書のプリアンブルを表示",
         "hide": "文書のプリアンブルを隠す"
@@ -1439,7 +1458,6 @@
     "compileFailed": "Typst が文書をコンパイルできませんでした。図、表、数式を一覧にするには、これらのエラーを修正してください。",
     "noProject": "先に Typst のプロジェクトを開いてください。",
     "tabs": {
-      "overview": "概要",
       "headings": "見出し",
       "figures": "図",
       "tables": "表",
@@ -1456,15 +1474,6 @@
       "abstract": "要旨",
       "date": "日付",
       "missing": "未設定"
-    },
-    "empty": {
-      "headings": "コンパイルされた文書に見出しはありません。",
-      "figures": "コンパイルされた文書に図はありません。",
-      "tables": "コンパイルされた文書に表はありません。",
-      "equations": "コンパイルされた文書にディスプレイ数式はありません。",
-      "labels": "文書にラベルはありません。",
-      "citations": "コンパイルされた文書に引用はありません。",
-      "todos": "TODO や FIXME のメモはありません。"
     },
     "labelKinds": {
       "heading": "見出し",
@@ -1491,14 +1500,7 @@
     "numbersCurrent": "番号とページは前回のコンパイル結果に基づきます。",
     "numbersStale": "前回のコンパイル後にソースが変更されました。番号とページを見るには、もう一度コンパイルしてください。",
     "numbersMissing": "番号とページを見るには、文書をコンパイルしてください。",
-    "sourceOrder": "ソース内の順に並んでいます。",
-    "empty": {
-      "headings": "文書に見出しはありません。",
-      "figures": "文書に図はありません。",
-      "tables": "文書に表はありません。",
-      "equations": "文書にディスプレイ数式はありません。",
-      "citations": "文書に引用はありません。"
-    }
+    "sourceOrder": "ソース内の順に並んでいます。"
   },
   "typstSettings": {
     "title": "文書の設定",
@@ -1684,7 +1686,6 @@
     "installAria": "tlmgr で {{name}} をインストール",
     "insert": "プリアンブルに追加",
     "insertAria": "{{name}} を {{file}} のプリアンブルに追加",
-    "copy": "行をコピー",
     "copyAria": "{{name}} を読み込む行をコピー",
     "ctan": "CTAN",
     "ctanAria": "CTAN で {{name}} を開く",

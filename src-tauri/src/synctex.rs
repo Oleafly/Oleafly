@@ -86,6 +86,28 @@ pub async fn synctex_forward(
 }
 
 #[tauri::command]
+pub async fn synctex_forward_lines(
+    project_id: String,
+    main_doc: String,
+    file: String,
+    lines: Vec<i32>,
+) -> Result<Vec<Option<SynctexForwardHit>>, String> {
+    tauri::async_runtime::spawn_blocking(
+        move || -> Result<Vec<Option<SynctexForwardHit>>, String> {
+            let doc = parsed_synctex(&project_id, &main_doc)?;
+            Ok(crate::pdf_review::forward_lines(
+                &doc,
+                &file,
+                &lines,
+                &project_roots(&project_id),
+            ))
+        },
+    )
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 pub async fn synctex_inverse(
     project_id: String,
     main_doc: String,

@@ -14,6 +14,7 @@ import {
   createTerminalLinkProvider,
   isOpenLinkClick,
   type TerminalLinkActions,
+  type TerminalLinkClicks,
 } from "./terminal-link-provider";
 
 const PROJECT_FILES = new Set([
@@ -53,8 +54,12 @@ function linksAt(provider: ILinkProvider, y: number): Promise<ILink[] | undefine
   return new Promise((resolve) => provider.provideLinks(y, resolve));
 }
 
-function click(modifier: boolean): MouseEvent {
-  return new MouseEvent("mouseup", { button: 0, metaKey: modifier, ctrlKey: modifier });
+function click(modifier: boolean, init: MouseEventInit = {}): MouseEvent {
+  return new MouseEvent("mouseup", { button: 0, metaKey: modifier, ctrlKey: modifier, ...init });
+}
+
+function clicks(plain: boolean, pressedAt: { x: number; y: number } | null = null): TerminalLinkClicks {
+  return { plain: () => plain, pressedAt: () => pressedAt };
 }
 
 describe("createTerminalLinkProvider", () => {
@@ -152,17 +157,42 @@ describe("createTerminalLinkProvider", () => {
     expect(await linksAt(createTerminalLinkProvider(term, actions()), 1)).toBeUndefined();
   });
 
-  it("opens a file only on a modifier click, at its line and column", async () => {
+  it("opens a file on a plain click, at its line and column, but never on a Shift-click", async () => {
     const term = await termWith("main.tex:3:7: oops", 40);
     const handlers = actions();
     const [link] = (await linksAt(createTerminalLinkProvider(term, handlers), 1)) ?? [];
     expect(link.decorations).toEqual({ underline: true, pointerCursor: true });
 
-    link.activate(click(false), link.text);
+    link.activate(click(false, { shiftKey: true }), link.text);
     expect(handlers.openFile).not.toHaveBeenCalled();
 
-    link.activate(click(true), link.text);
+    link.activate(click(false), link.text);
     expect(handlers.openFile).toHaveBeenCalledExactlyOnceWith({ path: "main.tex", line: 3, column: 7 });
+    link.activate(click(true), link.text);
+    expect(handlers.openFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("treats a press that moved more than a few pixels as a selection", async () => {
+    const term = await termWith("main.tex:3:7: oops", 40);
+    const handlers = actions();
+    const provider = createTerminalLinkProvider(term, handlers, clicks(true, { x: 10, y: 10 }));
+    const [link] = (await linksAt(provider, 1)) ?? [];
+
+    link.activate(click(false, { clientX: 20, clientY: 10 }), link.text);
+    expect(handlers.openFile).not.toHaveBeenCalled();
+    link.activate(click(false, { clientX: 13, clientY: 12 }), link.text);
+    expect(handlers.openFile).toHaveBeenCalledOnce();
+  });
+
+  it("wants the modifier while a program reads the mouse", async () => {
+    const term = await termWith("main.tex:3:7: oops", 40);
+    const handlers = actions();
+    const [link] = (await linksAt(createTerminalLinkProvider(term, handlers, clicks(false)), 1)) ?? [];
+
+    link.activate(click(false), link.text);
+    expect(handlers.openFile).not.toHaveBeenCalled();
+    link.activate(click(true), link.text);
+    expect(handlers.openFile).toHaveBeenCalledOnce();
   });
 
   it("reports hover and leave with the project path and location", async () => {
@@ -177,7 +207,7 @@ describe("createTerminalLinkProvider", () => {
     expect(handlers.leave).toHaveBeenCalled();
   });
 
-  it("opens a web URL through the app on a modifier click", async () => {
+  it("opens a web URL through the app on a plain click", async () => {
     const term = await termWith("docs: https://typst.app/docs.", 60);
     const handlers = actions();
     const [link] = (await linksAt(createTerminalLinkProvider(term, handlers), 1)) ?? [];
@@ -188,9 +218,9 @@ describe("createTerminalLinkProvider", () => {
       { label: "https://typst.app/docs", kind: "url" },
       expect.any(MouseEvent),
     );
-    link.activate(click(false), link.text);
+    link.activate(click(false, { altKey: true }), link.text);
     expect(handlers.openUrl).not.toHaveBeenCalled();
-    link.activate(click(true), link.text);
+    link.activate(click(false), link.text);
     expect(handlers.openUrl).toHaveBeenCalledExactlyOnceWith("https://typst.app/docs");
     expect(handlers.resolve).not.toHaveBeenCalled();
   });
@@ -205,9 +235,9 @@ describe("createTerminalLinkHandler (OSC 8)", () => {
     const range = { start: { x: 1, y: 1 }, end: { x: 4, y: 1 } };
 
     expect(handler.allowNonHttpProtocols).toBe(false);
-    handler.activate(click(false), "https://example.org/", range);
+    handler.activate(click(false, { shiftKey: true }), "https://example.org/", range);
     expect(handlers.openUrl).not.toHaveBeenCalled();
-    handler.activate(click(true), "https://example.org/", range);
+    handler.activate(click(false), "https://example.org/", range);
     expect(handlers.openUrl).toHaveBeenCalledExactlyOnceWith("https://example.org/");
     handler.activate(click(true), "https://user:pw@example.org/", range);
     expect(handlers.openUrl).toHaveBeenCalledTimes(1);
@@ -244,18 +274,22 @@ describe("createTerminalLinkProvider outside the buffer", () => {
 });
 
 describe("isOpenLinkClick", () => {
-  it("wants Cmd on macOS, where Ctrl-click is a right click", () => {
-    expect(isOpenLinkClick(new MouseEvent("mouseup", { metaKey: true }), true)).toBe(true);
-    expect(isOpenLinkClick(new MouseEvent("mouseup", { ctrlKey: true }), true)).toBe(false);
-    expect(isOpenLinkClick(new MouseEvent("mouseup"), true)).toBe(false);
+  it("opens on a plain click and on Cmd-click on macOS, where Ctrl-click is a right click", () => {
+    const plain = clicks(true);
+    expect(isOpenLinkClick(new MouseEvent("mouseup"), plain, true)).toBe(true);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { metaKey: true }), clicks(false), true)).toBe(true);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { ctrlKey: true }), plain, true)).toBe(false);
   });
 
-  it("wants Ctrl elsewhere", () => {
-    expect(isOpenLinkClick(new MouseEvent("mouseup", { ctrlKey: true }), false)).toBe(true);
-    expect(isOpenLinkClick(new MouseEvent("mouseup", { metaKey: true }), false)).toBe(false);
+  it("opens on Ctrl-click elsewhere and never on Shift or Alt clicks", () => {
+    const plain = clicks(true);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { ctrlKey: true }), clicks(false), false)).toBe(true);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { metaKey: true }), plain, false)).toBe(false);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { shiftKey: true }), plain, false)).toBe(false);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { altKey: true }), plain, false)).toBe(false);
   });
 
   it("ignores buttons other than the main one", () => {
-    expect(isOpenLinkClick(new MouseEvent("mouseup", { ctrlKey: true, button: 2 }), false)).toBe(false);
+    expect(isOpenLinkClick(new MouseEvent("mouseup", { ctrlKey: true, button: 2 }), clicks(true), false)).toBe(false);
   });
 });

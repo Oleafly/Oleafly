@@ -9,6 +9,7 @@ use super::runtime::{AcpRuntime, LiveSession};
 use super::types::{SessionControls, SessionRecord, SessionSnapshot, SessionStatus};
 
 const BUSY: &str = "Wait for this turn to finish before changing the agent's options.";
+const MODEL_UNAVAILABLE: &str = "This model is not available in the current ACP session.";
 const MAX_MODE_SWITCHES: u32 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -130,6 +131,10 @@ impl AcpRuntime {
         };
         let Ok(mut prefs) = self.store.agent_preferences(&record.agent_id) else {
             return;
+        };
+        let (value, name) = match slot {
+            "model" => plain_model(&record.controls, value, name),
+            _ => (value, name),
         };
         let choice = Some(RememberedChoice::new(value, name, &session.redactor));
         match slot {
@@ -271,6 +276,9 @@ impl AcpRuntime {
     }
 
     async fn change_model(&self, session: &Arc<LiveSession>, model_id: &str) -> Result<(), String> {
+        if self.copy_record(session)?.status != SessionStatus::Ready {
+            return Err(MODEL_UNAVAILABLE.into());
+        }
         self.switch_model(session, model_id).await?;
         self.reapply_effort(session).await;
         Ok(())
@@ -278,14 +286,13 @@ impl AcpRuntime {
 
     async fn switch_model(&self, session: &Arc<LiveSession>, model_id: &str) -> Result<(), String> {
         let record = self.copy_record(session)?;
-        if record.status != SessionStatus::Ready
-            || !record
-                .controls
-                .models
-                .iter()
-                .any(|model| model.model_id == model_id)
+        if !record
+            .controls
+            .models
+            .iter()
+            .any(|model| model.model_id == model_id)
         {
-            return Err("This model is not available in the current ACP session.".into());
+            return Err(MODEL_UNAVAILABLE.into());
         }
         let config_id = record.controls.model_config_id.clone().or_else(|| {
             record
@@ -597,9 +604,6 @@ impl AcpRuntime {
         let Ok(record) = self.copy_record(session) else {
             return;
         };
-        if record.status != SessionStatus::Ready {
-            return;
-        }
         let Ok(prefs) = self.store.agent_preferences(&record.agent_id) else {
             return;
         };
@@ -620,6 +624,42 @@ impl AcpRuntime {
             }
         }
     }
+}
+
+fn without_context_hint(model_id: &str) -> &str {
+    let Some((plain, hint)) = model_id.rsplit_once('[') else {
+        return model_id;
+    };
+    let size = hint
+        .strip_suffix(']')
+        .and_then(|hint| hint.strip_suffix(['m', 'M']));
+    match size {
+        Some(size)
+            if !plain.is_empty()
+                && !size.is_empty()
+                && size.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            plain
+        }
+        _ => model_id,
+    }
+}
+
+fn plain_model<'a>(
+    controls: &'a SessionControls,
+    model_id: &'a str,
+    name: &'a str,
+) -> (&'a str, &'a str) {
+    let plain = without_context_hint(model_id);
+    if plain == model_id {
+        return (model_id, name);
+    }
+    let listed = controls
+        .models
+        .iter()
+        .find(|model| model.model_id == plain)
+        .map_or(plain, |model| model.name.as_str());
+    (plain, listed)
 }
 
 #[derive(Debug, Default)]
@@ -659,4 +699,39 @@ fn effort_values(controls: &SessionControls) -> Vec<(String, String)> {
             _ => None,
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use oleafly_acp::controls::ModelOption;
+
+    #[test]
+    fn a_remembered_model_drops_the_long_context_variant() {
+        let controls = SessionControls {
+            models: vec![
+                ModelOption {
+                    model_id: "opus".into(),
+                    name: "Opus".into(),
+                },
+                ModelOption {
+                    model_id: "opus[1m]".into(),
+                    name: "Opus (1M context)".into(),
+                },
+            ],
+            ..SessionControls::default()
+        };
+        assert_eq!(
+            plain_model(&controls, "opus[1m]", "Opus (1M context)"),
+            ("opus", "Opus")
+        );
+        assert_eq!(
+            plain_model(&controls, "sonnet[1M]", "Sonnet (1M context)"),
+            ("sonnet", "sonnet")
+        );
+        assert_eq!(plain_model(&controls, "opus", "Opus"), ("opus", "Opus"));
+        for kept in ["[1m]", "opus[m]", "opus[1k]", "opus[1m]x", "gpt-5"] {
+            assert_eq!(without_context_hint(kept), kept);
+        }
+    }
 }

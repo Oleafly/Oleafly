@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import { useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ModelSelector, ModelTrustBadge } from "./ModelSelector";
 
@@ -24,7 +24,20 @@ const groups = [
   },
 ];
 
+beforeAll(async () => {
+  render(<ModelSelector providerId="openai" modelId="gpt-5.6-luna" groups={groups} onChange={vi.fn()} />);
+  fireEvent.click(screen.getByRole("combobox", { name: "AI model" }));
+  await screen.findByRole("combobox", { name: "Search models" });
+  cleanup();
+});
+
 describe("ModelSelector", () => {
+  it("loads its list on first open and then opens at once", () => {
+    render(<ModelSelector providerId="openai" modelId="gpt-5.6-luna" groups={groups} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("combobox", { name: "AI model" }));
+    expect(screen.getByRole("combobox", { name: "Search models" })).toHaveFocus();
+  });
+
   it("keeps the selected model name in its tooltip when the label collapses", async () => {
     render(
       <ModelSelector
@@ -75,7 +88,7 @@ describe("ModelSelector", () => {
     expect(screen.queryByRole("combobox", { name: "Search models" })).not.toBeInTheDocument();
   });
 
-  it("centers compact model controls without full-size vertical padding", () => {
+  it("gives the compact trigger readable text by default, centred without full-size padding", () => {
     render(
       <ModelSelector
         compact
@@ -86,11 +99,33 @@ describe("ModelSelector", () => {
       />,
     );
 
-    expect(screen.getByRole("combobox", { name: "AI model" })).toHaveClass(
-      "items-center",
-      "py-0",
-      "leading-none",
-    );
+    const trigger = screen.getByRole("combobox", { name: "AI model" });
+    expect(trigger).toHaveClass("text-xs", "items-center", "py-0", "leading-none");
+    expect(trigger).not.toHaveClass("text-[0.625rem]");
+  });
+
+  it("moves through the list with the arrow keys from the search field and picks with Enter", () => {
+    const onChange = vi.fn();
+    render(<ModelSelector providerId="openai" modelId="gpt-5.6-luna" groups={groups} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole("combobox", { name: "AI model" }));
+    const search = screen.getByRole("combobox", { name: "Search models" });
+    const luna = screen.getByTestId("ai-model-option-openai-gpt-5.6-luna");
+    expect(search).toHaveAttribute("aria-activedescendant", luna.id);
+    expect(luna.querySelector('[data-slot="check-badge"]')).not.toBeNull();
+
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    const sol = screen.getByTestId("ai-model-option-openai-gpt-5.6-sol");
+    expect(sol).toHaveAttribute("aria-selected", "true");
+    expect(search).toHaveAttribute("aria-activedescendant", sol.id);
+
+    fireEvent.keyDown(search, { key: "ArrowUp" });
+    fireEvent.keyDown(search, { key: "ArrowUp" });
+    expect(screen.getByTestId("ai-model-option-anthropic-claude-sonnet")).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("anthropic", "claude-sonnet");
+    expect(screen.queryByRole("combobox", { name: "Search models" })).not.toBeInTheDocument();
   });
 
   it("opens on the model in use and brings it into view", async () => {

@@ -7,10 +7,17 @@ it is not a second document model.
 ## Implemented capabilities
 
 - Read project files and search across the active project.
-- Create, edit, rename, and delete files through an approval-gated diff.
+- Create, edit, rename, and delete files, asking first when the approval mode
+  says to.
 - Compile the project, inspect logs, and extract PDF text.
 - Query project structure, labels, citations, macros, and file relationships.
 - Explain or repair compiler errors.
+- Run a command from a reply. A one-line shell command (a `sh`, `bash`, `zsh`,
+  `fish`, `shell`, `powershell` or `pwsh` block) has Run in terminal next to
+  Copy. It opens the terminal and types the command into an idle terminal, or
+  a new one, but doesn't press Enter, so you can check it first. Press Run in
+  terminal on another block before you touch that line and the new command
+  replaces it.
 - Add citations, and generate or refine editable figures: TikZ in LaTeX,
   CeTZ or fletcher in Typst.
 - Generate a template or figure when a configured provider supports it.
@@ -24,7 +31,8 @@ it is not a second document model.
   assistant you're using, so the CLI assistant gets it while it's the one
   open, and so does Oleafly's assistant when it has no provider and a CLI
   agent is connected. A hand-off with images still goes to Oleafly's
-  assistant.
+  assistant. Before any provider is set up, **Use a CLI agent** on the
+  assistant's start screen, or in a note's assistant, switches to one.
 - Save edit instructions you use often, such as "Keep the original
   formatting", in Settings > AI > Instructions or with **Save instruction** in
   the inline AI box. Pick one or more under **Ask AI** and they go with what
@@ -54,6 +62,90 @@ it is not a second document model.
 </div>
 <p align="center"><em>Choose a working role when the task calls for a different kind of help.</em></p>
 
+## The assistant panel
+
+The assistant button in the title bar shows and hides the panel. Its top line
+holds your chat tabs. Each tab is one conversation with its own model, run,
+draft and diff, and a tab keeps working while you look at another one. A tab
+shows the provider's or agent's logo and the chat's title, a spinner while the
+agent works, and an amber dot when it waits for your approval. Press + for a
+new chat in a new tab. Double-click a tab to rename its chat, or right-click it
+for Rename, Export chat, Delete chat and Close tab. Drag tabs to reorder them.
+Closing a tab asks first while its agent is starting or working, or when its
+message box holds something you haven't sent. The chat stays in
+Chat history. When an approval waits in a tab you can't see, a notice in the
+corner offers Show. The buttons at the right end of the line are Chat history,
+Float the assistant, Tools, Usage report, MCP servers and the assistant's
+settings, and they fold into More when the panel is narrow. When the panel sits
+right next to the sidebar, the sidebar toggle is at the left end of the line.
+
+Above the conversation, Agent and Diff switch between the conversation and the
+files it changed. The switch floats at the top of the panel, and Diff turns on
+once the chat has changed a file.
+
+The message box always sits at the bottom of the panel. In a new chat, the
+suggestions and your recent chats fill the space above it. Type `@` to mention
+a file or folder, `$` to pick a skill, or `/` for prompts and commands. The
+paperclip attaches images, PDFs and text files, and you can paste or drop them
+in too. Drop a file from the file tree on the
+box to mention it. The handle on top of the box resizes it, and a double click
+puts it back. The strip under the box shows the project's cover and name and,
+in a Git project, the branch. Click the branch to find a branch and switch to
+it, or to create one. A branch that another worktree has checked out is tagged
+worktree. You can't switch while an assistant is working in the project or a
+merge is unfinished.
+
+The row under the text holds the model picker, the reasoning effort and the
+approval mode, then Plan, Web and the persona. Plan turns on Plan mode, and Web
+lets the assistant search the web and read pages. Each stays pressed while
+it's on. When the model needs a search key for that, a notice above the box
+offers Add a search key. The persona menu shows up once you've made a persona
+in Settings. The reasoning effort opens a slider with a stop for each level the
+model takes, and its default is marked. Drag it, use the arrow keys, or press
+Control-T in the message box to step to the next level. GLM-5.3 and later offer Low, High and Max, with Max as the
+default. GLM-4.5 to GLM-5.2 can only turn thinking on or off. In a narrow
+panel the labels drop to icons first, then whatever still doesn't fit moves
+into More controls. The model picker has a rail down its left side: Favorites,
+then your providers, then the CLI agents on this computer. Pick one to see its
+models, or type to search every provider at once. The star on a row adds the
+model to Favorites, and a provider's older models fold into Legacy models at
+the end of its list. The picker's tooltip shows how much of the model's
+context the chat has used. [Keyboard shortcuts](KeyboardShortcuts.md#model-picker) lists the
+picker's keys.
+
+At the right end of the row, before the paperclip, a small ring shows how much
+of the model's context window the chat has used. Click it for the tokens used,
+the context left, the project budget and, for a CLI agent, its plan limits. A
+CLI agent shows the ring once it has reported usage.
+
+Enter sends. While the assistant works, the send button turns into Stop, and
+Queue shows up beside it once you type. A queued message waits as a dashed
+bubble at the end of the conversation and goes out when the turn ends. Its
+Send now, Edit and Remove buttons are always there. After you press Stop the
+button reads Stopping, and if the run still hasn't stopped 10 seconds later,
+it offers Stop again.
+
+Each reply starts with the work behind it. While the turn runs, a line reads
+Working for 12s and the steps appear under it as they happen: Thinking, then
+one line per tool call, such as Read main.tex. When the turn ends, the line
+turns into a fold, Worked for 9.6s, which starts closed. Failed and declined
+calls, results such as papers, citations, compiles and figures, and subagents
+stay outside the fold, so you see them without opening it. Click a line to see
+what the tool returned. A checklist the assistant keeps shows as rows in the
+same place, each with its state.
+
+While a run works through a checklist or changes files, a status line sits
+just above the message box. It counts the steps done, such as 2/5 done, and the
+files changed so far. Hover over the file count to list them.
+
+Hover over a reply to see its time, Copy and its other actions. Scroll up and a
+round arrow button appears above the message box and takes you to the end. With two or more prompts in
+a wide panel, a short strip for each prompt runs down the left edge. Point at
+one to preview the prompt, or click it to jump there.
+
+Terminal output can go into a chat too: right click the selected lines and
+choose Add to chat. See [Terminal dock](General.md#terminal-dock).
+
 ## Local Ollama context
 
 Oleafly connects through Ollama's OpenAI-compatible API. The model needs room
@@ -77,61 +169,92 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
 
 ## Change and approval model
 
-- The approval mode in the chat composer decides what asks first. Ask for
+- The approval mode in the message box's row decides what asks first. Ask for
   approval asks before file edits, internet access, and commands. Approve for
   me, the default, asks only before risky actions such as edits and commands.
   Full access never asks. Custom (approvals.toml) follows the project's rules.
   A deny rule in approvals.toml still refuses its tool in every mode, Full
   access included. An allow rule only takes effect in Custom.
-- Except in Full access, a file change shows its diff on an approval card
-  before it is applied. In Custom mode the card also has Always in this
-  project, which saves an allow rule for that tool.
-- When a turn changes files, a line under the reply says how many. Review
-  lists each change with its own Undo and Redo, and Undo all or Redo all
-  covers the whole turn. Oleafly keeps the pre-turn copy in its own data
-  folder, never in your project.
-- With PDF review turned on in Settings > Experimentation, a file you open in
-  Review shows each change in its diff with its own Undo or Redo. In LaTeX a
-  change is a word or phrase of prose, a command with its arguments, a
-  formula, or a whole environment when its `\begin` or `\end` changed. In a
-  `.bib` file it's a whole entry, and in code it's a group of lines. A change
-  that was edited after the turn is marked Edited and left alone, and the
-  others still undo. A file with some changes undone shows Partly undone, and
-  its Undo, or Undo all, puts back the rest.
-- Deletes remain separately visible and can require an explicit confirmation.
+- When the assistant needs your approval, a strip docks on top of the
+  message box. It says what kind of request it is, such as Command approval or
+  File change approval, and shows the command or the file on one line. When
+  that line is too short for the whole command, or for what an MCP tool will
+  be sent, all of it opens above the line. A command that won't run in the open
+  project's own folder also shows its working directory. Decline
+  skips that one step and the assistant carries on. Approve runs it. The …
+  menu has Cancel, which also stops the run, and Always allow this session,
+  which lets the same request through for the rest of the chat until you
+  change the approval mode. Only the exact same command in the same folder
+  counts as the same request, and for an MCP tool the arguments have to match
+  too. With file edits and the other tools, the whole tool is let through. For
+  commands and file edits in Custom mode, the menu also has Always allow in
+  this project, which saves an allow rule for that tool. The
+  arrow opens the whole request with hidden characters spelled out, and Review
+  change opens a changed file at its first changed line. You can keep typing
+  while a request waits, but nothing is sent until you answer it. Requests
+  from CLI agents, subagents and apps connected over MCP use the same strip,
+  one at a time, oldest first. If a CLI agent working on a task for the
+  assistant asks while you can't see the chat, for example with the assistant
+  closed or Notes open, a Subagent needs approval notice shows in the bottom
+  right corner, and Show takes you to the chat.
+- When a turn changes files, a card under the reply says how many and lists
+  them, each with the lines it added and removed. Open diff in the card's
+  header turns the chat's tab to its Diff. Click a file instead and the Diff
+  opens at that file. The Diff shows every file of the turn in one scroll, and
+  its menu switches between Latest turn and earlier turns. Its toolbar folds
+  files, switches between unified and split views, wraps long lines, hides
+  whitespace changes and shows a file tree. Maximize gives the whole window to
+  the assistant until you restore it. Click anywhere on a file's header in the
+  Diff to fold or unfold it. Right-clicking the name offers Open, Copy path,
+  Copy relative path and Show in file manager, a small button beside Copy path
+  opens the file, and each file's header has the same Revert or Reapply as its
+  row in the card. Revert on a file, or
+  Revert all in the card's header, puts back the copy from before the turn,
+  and Reapply brings the turn's version back. While an agent is still working
+  in the project, both wait until it finishes. Oleafly keeps the pre-turn copy
+  in its own data folder, never in your project.
+- With PDF review turned on in Settings > Experimentation, the Diff gives
+  each change its own Revert or Reapply. In LaTeX a change is a word or phrase
+  of prose, a command with its arguments, a formula, or a whole environment
+  when its `\begin` or `\end` changed. In a `.bib` file it's a whole entry,
+  and in code it's a group of lines. A change that was edited after the turn
+  is marked Edited and left alone, and the others can still be reverted. A
+  file with some changes reverted shows Partly reverted, and its Revert, or
+  Revert all, takes out the rest. A file whose changes you all accepted in the
+  PDF review shows Accepted.
+- With PDF review on, **Review on PDF** in the card's header shows the turn's
+  changes on the compiled PDF. You can accept, revert or comment on each one
+  there, then send the assistant your feedback. See
+  [PDF preview](PDFPreview.md#review-changes-on-the-pdf-experimental).
+- Always allow this session never covers a delete, a research task or a new
+  note. Each one asks again unless the approval mode or a project rule lets it
+  through.
 - Tool results are scoped to the project and are not an authorization to read
   unrelated local files.
 
-Plan mode (the Plan button, or the Enable Plan Mode slash command) makes the
-assistant plan first. While it is on, the assistant can read and search the
-project, but no tool that writes a file, compiles, or runs a command is
-offered to it. If the model calls one anyway, the call is refused with a note
-telling it to put that step in the plan instead, so a request that needs an
-edit or a compile still ends up in the checklist rather than in an apology
-about missing tools. The small info icon next to the Plan button says as much,
-and reminds you that turning Plan off gives the assistant every tool directly.
+Plan mode (Plan in the row under the message box, or the Enable Plan Mode
+slash command) makes the assistant plan first. While it is on, the assistant
+can read and search the project, but no tool that writes a file, compiles, or
+runs a command is offered to it. If the model calls one anyway, the call is
+refused with a note telling it to put that step in the plan instead, so a
+request that needs an edit or a compile still ends up in the checklist rather
+than in an apology about missing tools. The switch says as much, and reminds
+you that turning Plan off gives the assistant every tool directly.
 
-While a plan is waiting, or a run is working through one, a pill sits centred
-above the composer. It reads PLAN, then STEP x/N once there is a checklist,
-then REVIEW with the added and removed line counts once files have changed.
-Hover over the pill, or click it (Tab reaches it too), and a panel opens above
-it with the checklist, an Awaiting approval or Approved badge, and the changed
-files. Approve plan and Revise live in that panel while approval is pending,
-and the panel opens on its own the moment a plan or a revision lands so those
-buttons are in view without hovering. Escape, a click on the pill, or a click
-anywhere else closes it, and it stays closed until the next plan arrives.
-Approve plan runs the checklist under whatever approval mode
-the project already uses, so Ask for approval, Approve for me, and Full access
-behave exactly as they do outside plan mode. Revise, or anything you type while
-the plan is waiting, goes back as feedback and produces a fresh plan. Turn Plan
-off and the pending approval is dropped, so the next turn is a normal one.
-If a reply in Plan mode leaves no new plan, a note under it says so. Replies
-that end with a question for you do not get the note.
+While a plan waits for you, the status line above the message box reads
+Awaiting approval and has Revise and Approve plan. Approve plan runs the
+checklist under whatever approval mode the project already uses, so Ask for
+approval, Approve for me, and Full access behave exactly as they do outside
+plan mode. Revise, or anything you type while the plan is waiting, goes back as
+feedback and produces a fresh plan. Turn Plan off and the pending approval is
+dropped, so the next turn is a normal one. If a reply in Plan mode leaves no
+new plan, a note under it says so. Replies that end with a question for you do
+not get the note.
 
-Once every item is done and the run has finished, the pill goes away. A short
-summary such as "Plan · 2/2 done" appears under the last assistant message
-instead. The files the run changed get their own line under the reply, the
-same line a run without a plan gets.
+Once you approve, the line reads Approved and counts the steps as the run works
+through them, and the checklist shows as rows in the reply. When every step is
+done and the run has finished, the line goes away. The files the run changed
+get the same card under the reply that a run without a plan gets.
 
 ## Figures
 
@@ -145,35 +268,132 @@ sketch you already have in the project so it can redraw it.
 
 `preview_figure` and `insert_figure` show up in Typst projects and in LaTeX
 projects whose engine can compile a figure by itself. `load_image` is there in
-every project. All three sit in the Tools popover under Figure, so you can turn
-them off.
+every project. All three are under Figures in the Tools dialog, which the Tools
+button in the assistant's header opens, so you can turn them off.
 
 ## Skills
 
 Skills teach the assistant a repeatable workflow instead of leaving it to
 improvise one. Oleafly ships with a research pack, and you can install more
-from a domain shelf or write your own. Type `/skill-id` at the start of a
-message to use one directly. [Skills](Skills.md) covers the format, the tiers,
-the phase table that routes a research task to the right skill, and how the
-assistant picks one without being told.
+from a domain shelf or write your own. Type `$` in the message box to pick one,
+or `/skill-id` at the start of a message to use one directly.
+[Skills](Skills.md) covers the format, the tiers, the phase table that routes a
+research task to the right skill, and how the assistant picks one without being
+told.
 
 ## Steering a running turn
 
 A message sent while the assistant is mid turn does not have to wait for the
-run to end. **Steer now** on a queued follow-up hands it to the running turn
-at the next safe point. Once it lands it appears in the conversation as a
-"Steered" message, and the assistant starts a fresh reply to it. If the run
-finishes first, nothing is dropped: the message goes out as the next turn and
-the chip says "Sent as the next turn".
+run to end. **Send now** on a queued message, or Command-click (Ctrl-click on
+Windows and Linux) on Queue, hands it to the running turn at the next safe
+point. Once it lands it appears in the conversation as a "Steered" message, and
+the assistant starts a fresh reply to it. If the run finishes first, nothing is
+dropped: the message goes out as the next turn and its bubble says "Sent as the
+next turn".
+
+## CLI agents
+
+Pick a CLI agent in the model picker's rail and the panel switches to it. The
+agent runs on this computer and works in the project folder. The panel itself
+stays the same: the header, the message box, the queue and the approval strip
+work as they do with an Oleafly model. The picker's button shows the agent's
+logo and, once the agent runs, the model it uses. Point at it to see whether
+the agent is ready, working or waiting for you to sign in. An agent that still
+needs setup offers Install bridge or Set up in the picker instead of a list of
+models, and one that can't run on this computer is dimmed in the rail. When the
+agent has them, its reasoning levels, its modes and its other settings sit
+next to the picker. A setting that is on or off is a toggle, and one with
+choices is a small menu. The reasoning effort opens the same slider, starting
+at the model's default when the agent has one, with the agent's Fast switch
+under it. A level you pick while the agent works
+applies when its turn ends. For Claude Code, a model that also comes with a
+long context is listed once, and a **Context window** choice of 200k or 1M
+tokens sits next to the effort. 1M needs a plan or key that allows long
+context, and new conversations start at 200k. **Auto-compact** sets when
+Claude Code or Codex summarizes a long conversation: Automatic, or at 50, 75 or
+90 percent of the context window. Changing it restarts the agent and resumes
+the same conversation, after the current turn if one is running.
+
+The agent's model list is ready as soon as you open the picker, before the
+agent runs. Oleafly starts the agent briefly in an empty folder to read its
+models and settings, and keeps the list for half an hour. If that fails, the
+list says so and offers **Retry**. Pick an Oleafly model in the same picker to go back. Your draft comes
+along either way.
+
+New conversation starts a fresh session with the agent. Chat history lists
+every conversation in the project together: your chats with the Oleafly
+assistant and your CLI agent sessions, newest first under Today, Yesterday,
+Previous 7 days and Older. The line under each title says which assistant it
+was and what's known about it, like how many messages a chat has or which model
+the agent used. Search looks through titles and messages. Hover over a row to
+rename it in place or delete it. From the keyboard, the arrow keys move between
+rows, Enter opens one, F2 renames it and Delete deletes it. It always asks
+before deleting, and for a CLI conversation it can ask the agent to delete its
+own copy too. Opening a conversation shows it in the current tab, or switches
+to the tab where it's already open. A conversation you start in a note linked
+to the project stays in that note's Chat history. If you unlink the note, link it to
+another project or delete it, its conversations move to this list. Click the
+conversation's title for Fork conversation, Export conversation, Sign out and
+Delete, when the agent supports them. The header also has Usage report, MCP
+servers and Agent setup, which opens the agent's card in Settings.
+
+While the agent starts, a Starting row with Cancel shows in the conversation,
+and anything you send waits in the queue until the agent is ready. If the agent
+asks you to sign in, a notice above the message box offers its sign-in
+methods. Stop asks the agent to end the turn. An agent that ignores it gets a
+line saying it hasn't stopped yet, with Disconnect, which ends the agent's
+process. A conversation whose agent isn't running anymore offers Reconnect to
+conversation when the agent can resume it, and a message you send there
+reconnects it first. With no project open, the CLI agent
+panel offers Use Oleafly Agent to go back to the built-in assistant.
+
+Settings > AI Assistant > CLI agents also has these:
+
+- **Show in model picker**, on each agent's card, chooses which agents the
+  picker shows. Drag the handle on a card, or use Alt+Up and Alt+Down on it, to
+  change their order. Hidden agents keep their conversations and settings.
+- **Load my Claude Code MCP servers**, on the Claude Code card, is on by
+  default. Turned off, conversations start sooner and use Oleafly's tools only.
+- **Keep Oleafly responsive** gives agents and the commands they run a slightly
+  lower CPU priority, so typing and compiling stay smooth. It is on by default
+  and applies to agents started after the change.
+- **Updates** looks up newer versions of the installed command line tools on
+  npm or Homebrew when you open the page, and every hour while it stays open. It
+  offers **Update**, or **Copy command** when there is no safe one-click
+  command. An update only runs when you click it, and running conversations keep
+  the version they started with.
+
+## Dictation
+
+**Dictate** in the message box turns speech into text on this computer. No
+audio leaves it. The first time, Oleafly downloads the speech model chosen in
+Settings > AI Assistant > Dictation: Fast (57 MB, the default), Accurate
+(181 MB) or Best (547 MB). While it records, the box shows the level, the time,
+**Cancel** (Escape) and **Insert text** (Enter). The text goes in at the cursor
+and replaces a selection. Under **Enter while dictating** you can make Enter
+send the message as well. Dictation suits prose; spoken mathematics and LaTeX
+commands come out poorly. A recording stops after 10 minutes. On macOS it needs
+macOS 13.3 or later and asks once for access to the microphone. **Start
+dictation** in the command palette does the same, and you can give it a
+shortcut in Keyboard shortcuts.
+
+## In a note
+
+Notes have the same assistant, docked at the bottom of each note, with the
+same message box, model picker and approval strip. It can use a CLI agent as
+well. Hide prompt folds it into a small pill in the corner that names the model
+or agent in use, and Command-J or Ctrl-J brings it back. See
+[Notes](Notes.md#the-assistant).
 
 ## Models: trust, capability data, and refresh
 
-Every model row in Settings, and every entry in the chat picker, has a trust
+Every model row in Settings, the Tools bar and the inline AI box has a trust
 badge. Verified means we have run the assistant on that model and a tool call
 came back. Untested means the provider lists it but nobody has tried it with
 the assistant yet. Blocked means someone did, it failed in a way we can put
-into a sentence, and that sentence is the badge's tooltip. Blocked models stay
-in the picker so you can read why, but you cannot pick them for the assistant.
+into a sentence, and that sentence is the badge's tooltip. The chat's model
+picker leaves blocked models out, except the one you're using, which stays
+there dimmed with the reason. You can't pick a blocked model for the assistant.
 The labels come from a catalog the app also fetches from the CDN, which is how
 a model that breaks can be blocked for everyone the same day, with no release
 in between. No badge at all means the provider has not listed that model since
@@ -188,9 +408,9 @@ app and mirrored on the CDN. The bottom of the providers tab says when it was
 generated and has its own Refresh. Chips attach to a model when its list is
 fetched, so after refreshing the snapshot, refresh the provider too.
 
-A model whose data says it cannot call tools is still fine for plain chat. The
-composer says "Chat only, this model cannot use tools" while it is selected,
-and the request goes out with no tools declared.
+A model whose data says it cannot call tools is still fine for plain chat. A
+notice above the message box says "Chat only, this model cannot use tools"
+while it is selected, and the request goes out with no tools declared.
 
 Refresh on a provider card is limited to one request every thirty seconds per
 provider, and closing the card does not reset that clock. Afterwards the card
@@ -204,15 +424,20 @@ read, the old list stays and the card says so rather than going blank. An empty
 answer leaves the list alone as well. Models you typed in by hand survive every
 refresh.
 
-The first time you send a message to an untested model with tools on, the
-composer shows "Checking this model" and runs one short tool call round trip
-before the real request. If a tool call comes back, the model is marked
-verified on this machine and the run goes ahead. If not, the composer shows the
-reason and your message stays in the box. The verdict is saved in the app
-config, so the check runs once per model per machine. A model blocked this way
-gets a Check again link next to the notice, which is the way out if the failure
-was a bad moment for the provider rather than the model. Chat-only models and
-runs with every tool switched off skip the check.
+If a refresh drops the model you're using, it stays selected with an
+Unavailable badge, and your next message waits. Pick another model, pick the
+same one again, or press Use anyway in the notice above the message box. A
+model you only hid in Settings isn't affected.
+
+The first time you send a message to an untested model with tools on, a notice
+above the message box shows "Checking this model" while one short tool call
+round trip runs before the real request. If a tool call comes back, the model is
+marked verified on this machine and the run goes ahead. If not, the notice
+shows the reason and your message stays in the box. The verdict is saved in the
+app config, so the check runs once per model per machine. A model blocked this
+way gets Check again in the notice, which is the way out if the failure was a
+bad moment for the provider rather than the model. Chat-only models and runs
+with every tool switched off skip the check.
 
 Custom providers have an Edit action next to Remove. It opens the same dialog
 used to add one, with the name and base URL filled in and the ID fixed.
@@ -237,6 +462,10 @@ shared by the built-in assistant and figure-generation flows.
 - `packages/ai-core/`: provider interfaces and model discovery.
 - `packages/ai-tools/`: tool contracts and host boundary.
 - `src/lib/ai-*.ts`, `src/lib/agent-backend.ts`, and `src/store/chats.ts`: assistant orchestration and history.
+- `src/components/ai/AssistantPanel.tsx` and `src/components/ai/assistant-scope.tsx`: the panel every assistant draws, and the parts each one hands it.
+- `src/components/ai/composer/`, `model-picker/`, `work/`, `approvals/` and `header/`: the message box, the model picker, the work rows, the approval strip and the header.
+- `src/components/ai/acp/`: the CLI agent panel. `src/components/notes/NoteDock.tsx`: the assistant in a note.
+- `docs/design-system.md` (Assistant): how these pieces are built and the rules they follow.
 - `src/components/ai/prompt-shortcuts.ts`: chat prompt categories (including Review).
 - `src/lib/document-citation/`: paper-review prompts and document citation scan.
 - `src/contributions/ai-toolsets.ts`: registered tool groups.

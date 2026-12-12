@@ -4,12 +4,33 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 #[cfg(windows)]
 const CREATE_SUSPENDED: u32 = 0x0000_0004;
+#[cfg(windows)]
+const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+#[cfg(unix)]
+const LOWER_NICE_BY: libc::c_int = 5;
+#[cfg(unix)]
+const MAX_NICE: libc::c_int = 19;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ProcessPriority {
+    #[default]
+    Normal,
+    Lower,
+}
 
 pub fn isolate_process_tree(command: &mut tokio::process::Command) {
-    isolate_std_process_tree(command.as_std_mut());
+    isolate_std_process_tree_at(command.as_std_mut(), ProcessPriority::Normal);
+}
+
+pub fn isolate_process_tree_at(command: &mut tokio::process::Command, priority: ProcessPriority) {
+    isolate_std_process_tree_at(command.as_std_mut(), priority);
 }
 
 pub fn isolate_std_process_tree(command: &mut std::process::Command) {
+    isolate_std_process_tree_at(command, ProcessPriority::Normal);
+}
+
+fn isolate_std_process_tree_at(command: &mut std::process::Command, priority: ProcessPriority) {
     #[cfg(unix)]
     unsafe {
         use std::os::unix::process::CommandExt;
@@ -17,13 +38,32 @@ pub fn isolate_std_process_tree(command: &mut std::process::Command) {
             if libc::setpgid(0, 0) != 0 {
                 return Err(std::io::Error::last_os_error());
             }
+            if priority == ProcessPriority::Lower {
+                lower_own_priority();
+            }
             Ok(())
         });
     }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        command.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED);
+        let class = match priority {
+            ProcessPriority::Normal => 0,
+            ProcessPriority::Lower => BELOW_NORMAL_PRIORITY_CLASS,
+        };
+        command
+            .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_SUSPENDED | class);
+    }
+}
+
+#[cfg(unix)]
+fn lower_own_priority() {
+    unsafe {
+        let current = libc::getpriority(libc::PRIO_PROCESS, 0);
+        let lowered = current.saturating_add(LOWER_NICE_BY).min(MAX_NICE);
+        if lowered > current {
+            let _ = libc::setpriority(libc::PRIO_PROCESS, 0, lowered);
+        }
     }
 }
 
@@ -266,6 +306,39 @@ mod tests {
         #[cfg(windows)]
         assert!(guard.process_ids().expect("list the job").is_empty());
         drop(guard);
+    }
+
+    #[cfg(unix)]
+    fn nice_of(pid: u32) -> libc::c_int {
+        unsafe { libc::getpriority(libc::PRIO_PROCESS, pid as libc::id_t) }
+    }
+
+    #[cfg(unix)]
+    fn sleeping_child(priority: ProcessPriority) -> std::process::Child {
+        let mut command = std::process::Command::new("/bin/sleep");
+        command
+            .arg("30")
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        isolate_std_process_tree_at(&mut command, priority);
+        command.spawn().expect("spawn a sleeping child")
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_lower_priority_child_runs_five_nice_steps_above_its_parent() {
+        let parent = nice_of(std::process::id());
+        let mut lowered = sleeping_child(ProcessPriority::Lower);
+        let mut normal = sleeping_child(ProcessPriority::Normal);
+        let lowered_nice = nice_of(lowered.id());
+        let normal_nice = nice_of(normal.id());
+        for child in [&mut lowered, &mut normal] {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        assert_eq!(lowered_nice, (parent + 5).min(19));
+        assert_eq!(normal_nice, parent);
     }
 }
 

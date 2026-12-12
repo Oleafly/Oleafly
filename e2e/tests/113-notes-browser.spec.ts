@@ -420,7 +420,7 @@ test.describe("Notes workspace", () => {
 
     await notes.searchBox();
     await expect(sidebar.locator("kbd")).toHaveText("Esc");
-    const suggestions = sidebar.getByTestId("query-search-menu");
+    const suggestions = page.getByTestId("query-search-menu");
     await expect(suggestions).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(suggestions).toBeHidden();

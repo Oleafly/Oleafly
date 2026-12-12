@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly kon niet stoppen met het omleiden van deze agent via je sleutel voor {{provider}}.",
       "codex_openai_only": "Codex kan alleen een OpenAI-sleutel gebruiken.",
       "no_saved_key": "Er is geen sleutel opgeslagen voor deze provider.",
-      "key_kind_unsupported": "Deze agent kan dit soort sleutel niet gebruiken."
+      "key_kind_unsupported": "Deze agent kan dit soort sleutel niet gebruiken.",
+      "disconnected_turn": "De verbinding is verbroken terwijl de agent bezig was.",
+      "disconnected_turn_advice": "Oleafly heeft de agent gestopt. Wijzigingen die hij al heeft gemaakt, blijven in je bestanden staan."
     },
     "install": {
       "npm_unreachable": "Oleafly kon het npm-register op {{host}} niet bereiken ({{code}}). Controleer je netwerkverbinding, je proxy of je instelling voor het npm-register.",
       "npm_timed_out": "Installeren vanaf {{host}} duurde te lang en is gestopt. Controleer je netwerkverbinding, je proxy of je instelling voor het npm-register."
+    },
+    "steer": {
+      "refused": "De agent heeft dit bericht niet aangenomen ({{outcome}}).",
+      "unanswered": "De agent heeft niet laten weten of hij dit bericht heeft aangenomen."
+    },
+    "launch": {
+      "tokens_invalid": "Kies een limiet boven nul voor automatisch samenvatten.",
+      "tokens_above_window": "Kies een limiet van {{size}} tokens of minder voor automatisch samenvatten, de contextgrootte die dit gesprek meldt.",
+      "unsupported": "Deze agent kan niet aanpassen wanneer hij het gesprek samenvat."
+    },
+    "models": {
+      "sign_in": "Meld je aan bij {{agent}} om de modellen te zien.",
+      "timed_out": "De agent deed er te lang over om zijn modellen op te sommen.",
+      "stopped": "De modelcontrole stopte voordat die klaar was. Probeer het opnieuw."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Kies bestanden op deze computer.",
     "related_missing": "Dit project staat niet meer in je bibliotheek, dus de notitie kan er niet aan worden gekoppeld.",
     "related_is_note": "Een notitie kan alleen aan een project worden gekoppeld, niet aan een andere notitie."
+  },
+  "chat_tree": {
+    "no_git": "Dit project is niet de bovenste map van een Git-repository, dus Oleafly kan er geen worktree voor maken. Kies in plaats daarvan Eigen kopie.",
+    "bare_repository": "De Git-repository van dit project heeft geen werkmap, dus Oleafly kan er geen worktree van maken. Kies in plaats daarvan Eigen kopie.",
+    "no_commits": "De Git-repository van dit project heeft nog geen commits. Commit je bestanden één keer en probeer het opnieuw, of kies Eigen kopie.",
+    "too_large": "Dit project is te groot voor een eigen werkruimte. Een chatwerkruimte kan maximaal {{files}} bestanden en {{gigabytes}} GB bevatten.",
+    "missing": "De werkruimte van deze chat bestaat niet meer. Mogelijk is hij weggegooid."
   }
 }

@@ -1,6 +1,6 @@
 use super::super::hermes::{project_profile_name, HermesMode, HermesSettings};
 use super::super::types::*;
-use super::{fixture_definition, pending_runtime, runtime};
+use super::{fixture_definition, fixture_temp, pending_runtime, runtime};
 use crate::acp::AcpRuntime;
 use crate::test_wait::{self, CHILD_PATIENCE};
 use oleafly_acp::controls::{ConfigKind, ConfigValue};
@@ -422,6 +422,116 @@ async fn an_open_permission_card_waits_for_the_user() {
 }
 
 #[tokio::test]
+async fn a_delegated_request_waits_for_the_parent_chat_like_an_open_card() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    runtime
+        .register(
+            &serde_json::to_string(&fixture_definition(
+                vec![String::new(), "--echo-option".into()],
+                temp.path(),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+    let id = runtime
+        .start(StartSession {
+            project_id: "test-project".into(),
+            project_path: project,
+            agent_id: "fixture-agent".into(),
+            parent_session_id: Some("parent-chat".into()),
+            owner: Some("external:delegated".into()),
+            ..StartSession::default()
+        })
+        .await
+        .unwrap()
+        .session
+        .id;
+    runtime
+        .set_permission_delegate(&id, crate::acp::PermissionDelegate::ParentChat)
+        .await
+        .unwrap();
+    let turn = {
+        let runtime = runtime.clone();
+        let id = id.clone();
+        tokio::spawn(async move { runtime.prompt(&id, "permission".into(), Vec::new()).await })
+    };
+    let request = first_permission(&runtime, &id).await;
+    assert!(request.expires_at > now_ms() + 60 * 60 * 1000);
+    let live = runtime.get_live(&id).await.unwrap();
+    live.state
+        .lock()
+        .unwrap()
+        .permissions
+        .values_mut()
+        .for_each(|pending| pending.request.expires_at = 1);
+    runtime
+        .resolve_delegated_permission(&id, &request.id, Some("yes".into()))
+        .await
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(10), turn)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(texts(&runtime, &id).contains("Permission outcome: selected yes"));
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_child_request_with_no_delegate_is_refused_where_the_child_can_see_it() {
+    let temp = fixture_temp();
+    let project = temp.path().join("project");
+    std::fs::create_dir(&project).unwrap();
+    let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
+    runtime
+        .register(
+            &serde_json::to_string(&fixture_definition(
+                vec![String::new(), "--echo-option".into()],
+                temp.path(),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+    let id = runtime
+        .start(StartSession {
+            project_id: "test-project".into(),
+            project_path: project,
+            agent_id: "fixture-agent".into(),
+            parent_session_id: Some("parent-chat".into()),
+            owner: Some("external:delegated".into()),
+            ..StartSession::default()
+        })
+        .await
+        .unwrap()
+        .session
+        .id;
+    tokio::time::timeout(
+        Duration::from_secs(10),
+        runtime.prompt(&id, "permission".into(), Vec::new()),
+    )
+    .await
+    .unwrap()
+    .unwrap();
+    let resolved = runtime
+        .events(&id, 0, 500)
+        .unwrap()
+        .events
+        .into_iter()
+        .find(|event| event.kind == "permission_resolved")
+        .unwrap();
+    assert_eq!(resolved.data["outcome"], "cancelled");
+    assert!(
+        resolved.data.get("automatic").is_none(),
+        "the refusal stays a visible row in the child's transcript"
+    );
+    assert!(texts(&runtime, &id).contains("Permission outcome: cancelled"));
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
 async fn a_request_outside_the_project_is_rejected_with_one_notice() {
     let (_temp, runtime, snapshot) = runtime(vec![String::new(), "--echo-option".into()]).await;
     let id = snapshot.session.id;
@@ -655,8 +765,16 @@ async fn a_start_stuck_before_the_agent_answers_can_be_cancelled() {
     )
     .await
     .expect("the fixture agent never wrote its PID");
-    assert!(!runtime.cancel_start("other-window", "test-project").await);
-    assert!(runtime.cancel_start("fixture-window", "test-project").await);
+    assert!(
+        !runtime
+            .cancel_start("other-window", "test-project", None)
+            .await
+    );
+    assert!(
+        runtime
+            .cancel_start("fixture-window", "test-project", None)
+            .await
+    );
     let error = tokio::time::timeout(Duration::from_secs(10), start)
         .await
         .expect("the start ends soon after it is cancelled")
@@ -681,5 +799,45 @@ async fn a_start_stuck_before_the_agent_answers_can_be_cancelled() {
     #[cfg(not(unix))]
     let _ = pid;
     assert!(runtime.list("test-project").unwrap().is_empty());
-    assert!(!runtime.cancel_start("fixture-window", "test-project").await);
+    assert!(
+        !runtime
+            .cancel_start("fixture-window", "test-project", None)
+            .await
+    );
+}
+
+#[tokio::test]
+async fn cancelling_a_slot_start_leaves_the_other_slots_of_the_project_starting() {
+    let (temp, runtime, mut options) =
+        pending_runtime(vec!["agent.pid".into(), "--initialize-barrier".into()]);
+    options.slot = Some("test-project#tab-a".into());
+    let starting: Arc<AcpRuntime> = runtime.clone();
+    let start = tokio::spawn(async move { starting.start(options).await });
+    test_wait::read_until(
+        &temp.path().join("agent.pid"),
+        CHILD_PATIENCE,
+        test_wait::pid,
+    )
+    .await
+    .expect("the fixture agent never wrote its PID");
+    assert!(
+        !runtime
+            .cancel_start("fixture-window", "test-project", Some("test-project#tab-b"))
+            .await
+    );
+    assert!(!start.is_finished());
+    assert!(
+        runtime
+            .cancel_start("fixture-window", "test-project", Some("test-project#tab-a"))
+            .await
+    );
+    let error = tokio::time::timeout(Duration::from_secs(10), start)
+        .await
+        .expect("the start ends soon after its slot cancels it")
+        .unwrap()
+        .unwrap_err();
+    assert!(crate::acp::failures::is_code(
+        &error,
+        crate::acp::failures::START_CANCELLED
+    ));
 }

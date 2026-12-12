@@ -64,7 +64,6 @@
       "sectionLabel": "CLI エージェント",
       "signInCommandLabel": "サインインのコマンド",
       "versionLabel": "バージョン",
-      "updateBridge": "ブリッジを更新",
       "program": {
         "label": "プログラム",
         "bridgeLabel": "{{cli}} のプログラム",
@@ -189,6 +188,48 @@
           "command": "hermes、または / で始まる hermes への完全なパスを指定してください。",
           "profile": "小文字、数字、ハイフン、アンダースコアを使ってください。"
         }
+      },
+      "picker": {
+        "title": "モデルメニュー",
+        "description": "非表示にしたエージェントも、会話と設定はそのまま残ります。モデルメニューに表示されなくなるだけです。",
+        "installed_other": "インストール済み {{count}} 件",
+        "show": "モデルメニューに表示",
+        "reorder": "{{agent}} の順序を変更"
+      },
+      "performance": {
+        "title": "パフォーマンス",
+        "lowerPriority": {
+          "label": "Oleafly の応答性を保つ",
+          "description": "エージェントのプログラムと、それが実行するコマンドの CPU 優先度を少し下げます。エージェントの作業中も、入力やコンパイルが滑らかに動きます。変更後に起動したエージェントに適用されます。"
+        }
+      },
+      "updates": {
+        "title": "アップデート",
+        "automatic": {
+          "label": "エージェントのアップデートを自動で確認",
+          "description": "このページを開いたときと、開いている間は 1 時間ごとに、Claude Code、Codex などのコマンドラインツールの新しいバージョンを確認します。"
+        },
+        "status": {
+          "available_other": "{{count}} 件のアップデートがあります",
+          "upToDate": "すべてのエージェントが最新の状態です",
+          "notChecked": "まだ確認していません",
+          "checking": "アップデートを確認しています"
+        },
+        "checkNow": "今すぐ確認",
+        "checkedJustNow": "たった今確認しました",
+        "checked": "{{time}}に確認しました",
+        "outdated": "{{agent}} {{installed}}、最新は {{latest}}",
+        "bridgeOutdated": "{{agent}} のブリッジ {{installed}}、最新は {{latest}}",
+        "update": "アップデート",
+        "updating": "アップデート中",
+        "copyCommand": "コマンドをコピー",
+        "waiting": "別のエージェントのアップデートが終わるのを待っています。",
+        "updated": "{{agent}} を {{version}} にアップデートしました。",
+        "unchanged": "アップデートは完了しましたが、{{agent}} が報告するバージョンは {{version}} のままです。"
+      },
+      "mcpServers": {
+        "label": "Claude Code の MCP サーバーを読み込む",
+        "description": "オン: Claude Code に設定した MCP サーバーとコネクタも起動します。新しい会話はそれらの接続を待つため、数秒かかることがよくあります。オフ: 会話がより早く始まり、Oleafly のツールだけを使います。新しい会話と再起動した会話に適用されます。"
       }
     },
     "approvals": {
@@ -358,7 +399,18 @@
       "title": "モデル",
       "unreachable": "プロバイダに接続できませんでした。",
       "unreadableList": "プロバイダが、Oleafly では読めない形式のモデルを返しました。",
-      "updated": "更新 {{time}}"
+      "updated": "更新 {{time}}",
+      "favorites": {
+        "title": "このコンピュータでは使えないお気に入り",
+        "description": "プロバイダまたはエージェントがここで設定されていないため、モデルメニューには表示されません。設定を同期している場合、ここで外すとほかのコンピュータからも外れます。",
+        "removeAriaLabel": "{{model}} をお気に入りから外す",
+        "addAriaLabel": "{{model}} をお気に入りに追加",
+        "removeOrphanAriaLabel": "{{provider}} のモデル {{model}} をお気に入りから外す"
+      },
+      "enabledAndFavoriteCount_other": "{{total}} 件中 {{enabled}} 件が有効、お気に入り {{count}} 件",
+      "filterLabel": "モデルを絞り込む",
+      "noMatch": "この条件に一致するモデルはありません。",
+      "showInPickers": "{{model}} をモデルメニューに表示"
     },
     "personas": {
       "addStarter": "ペルソナを追加",
@@ -497,7 +549,8 @@
         "mcp": "MCP",
         "personas": "ペルソナ",
         "providers": "プロバイダとキー",
-        "skills": "スキル"
+        "skills": "スキル",
+        "dictation": "音声入力"
       }
     },
     "skills": {
@@ -664,6 +717,39 @@
         "saved": "Mathpix のキーを保存しました。",
         "removed": "Mathpix のキーを削除しました。",
         "privacy": "Oleafly は Mathpix に画像を保持しないよう求め、結果を読み取ったあとは各 PDF を Mathpix から削除します。"
+      }
+    },
+    "dictation": {
+      "description": "アシスタントのメッセージ欄に向かって話します。音声はこのコンピュータ上で文字起こしされ、外部に送られることはありません。音声入力は文章の入力に最も適しています。数式や LaTeX のコマンドを話しても、うまく変換されません。",
+      "unsupported": "音声入力には macOS 13.3 以降が必要です。",
+      "unsupportedProcessor": "音声入力には AVX2 に対応したプロセッサが必要ですが、このコンピュータのプロセッサは対応していません。",
+      "model": {
+        "label": "音声入力のモデル",
+        "description": "Hugging Face から一度だけダウンロードし、このコンピュータに保存します。大きいモデルほど正確ですが、遅くなります。",
+        "fast": "高速（base、{{size}}）",
+        "accurate": "高精度（small、{{size}}）",
+        "best": "最高精度（large-v3-turbo、{{size}}）",
+        "ready": "ダウンロード済み",
+        "downloading": "ダウンロード中 {{progress}}",
+        "download": "ダウンロード",
+        "downloadFailed": "ダウンロードに失敗しました: {{message}}"
+      },
+      "language": {
+        "label": "言語",
+        "description": "Whisper は言語を自動で判別します。言語を選ぶと、文字起こしがより正確になります。",
+        "auto": "自動で判別",
+        "search": "言語を検索"
+      },
+      "microphone": {
+        "label": "マイク",
+        "description": "音声入力で録音に使うマイクです。",
+        "default": "システムの既定"
+      },
+      "enter": {
+        "label": "音声入力中の Enter",
+        "description": "音声入力中に Enter を押したときの動作です。Escape でキャンセルします。",
+        "insert": "停止して挿入",
+        "send": "停止して挿入し、送信"
       }
     }
   },
@@ -2640,6 +2726,30 @@
       "notesForward": {
         "description": "戻った後に、もう一度進みます。",
         "label": "ノート: 進む"
+      },
+      "splitTerminalSideBySide": {
+        "description": "入力中のターミナルの横に、別のターミナルを開きます。",
+        "label": "ターミナルを左右に分割"
+      },
+      "splitTerminalStacked": {
+        "description": "入力中のターミナルの下に、別のターミナルを開きます。",
+        "label": "ターミナルを上下に分割"
+      },
+      "toggleDiffPanel": {
+        "label": "差分の表示を切り替え",
+        "description": "現在のチャットの変更を「差分」タブに表示します。タブが表示されているときは閉じます。"
+      },
+      "assistantModelPicker": {
+        "label": "モデルメニューを開く",
+        "description": "アシスタントのメッセージ欄にフォーカスがあるときに、モデルメニューを開きます。"
+      },
+      "assistantEffort": {
+        "label": "推論レベルを変更",
+        "description": "アシスタントのメッセージ欄にフォーカスがあるときに、次の推論レベルに切り替えます。"
+      },
+      "startDictation": {
+        "label": "音声入力を開始",
+        "description": "アシスタントのメッセージ欄への音声入力を開始します。キーを選ぶまで、ショートカットは割り当てられません。"
       }
     },
     "application": {
@@ -2650,7 +2760,8 @@
       "recording": "記録中",
       "resetAriaLabel": "{{action}} をリセット",
       "recorded": "{{action}} のショートカットを {{shortcut}} に設定しました",
-      "resetDone": "{{action}} のショートカットを {{shortcut}} に戻しました"
+      "resetDone": "{{action}} のショートカットを {{shortcut}} に戻しました",
+      "unbound": "未設定"
     },
     "builtIn": {
       "labels": {
@@ -2816,6 +2927,15 @@
         "descriptionMac": "ログインすると Oleafly がバックグラウンドで開きます。ウィンドウを閉じてもメニューバーに残るので、ショートカットはいつでも使えます。終了するにはメニューバーのアイコンを使います。",
         "description": "ログインすると Oleafly がバックグラウンドで開きます。ウィンドウを閉じてもシステムトレイに残るので、ショートカットはいつでも使えます。終了するにはトレイのアイコンを使います。"
       }
+    },
+    "terminalKeys": {
+      "clear": "ターミナルをクリア",
+      "menu": "ターミナルのメニューを開く",
+      "copy": "ターミナルからコピー",
+      "paste": "ターミナルに貼り付け",
+      "undo": "ターミナルで元に戻す",
+      "move": "ターミナルでカーソルを移動",
+      "delete": "ターミナルでテキストを削除"
     }
   },
   "systemIntegration": {
@@ -2941,6 +3061,7 @@
     "levels": {
       "label": "レベル",
       "all": "すべて",
+      "info": "情報",
       "warning": "警告",
       "error": "エラー"
     },
@@ -2952,12 +3073,19 @@
     "actions": {
       "export": "書き出し",
       "openFolder": "ログフォルダを開く",
-      "clear": "消去"
+      "clear": {
+        "all": "すべてのログを消去",
+        "info": "情報を消去",
+        "warning": "警告を消去",
+        "error": "エラーを消去"
+      }
     },
     "groups": {
       "today": "今日",
       "yesterday": "昨日"
     },
+    "count_other": "{{count}} 件",
+    "filteredCount_other": "{{count}} 件中 {{shown}} 件",
     "newestFirst": "新しい順",
     "privateDetails": "非公開です。書き出しには含まれません",
     "copyEntry": "エントリをコピー",
@@ -2977,9 +3105,14 @@
       "showAll": "すべてのレベルを表示"
     },
     "clear": {
-      "title": "すべてのログを消去しますか？",
-      "confirm": "ログを消去",
-      "description_other": "この操作で、このコンピュータ上の {{count}} 件のエントリとログファイルがすべて削除されます。すでに書き出したログは、保存した場所にそのまま残ります。"
+      "title": {
+        "all": "すべてのログを消去しますか？",
+        "info": "情報を消去しますか？",
+        "warning": "警告を消去しますか？",
+        "error": "エラーを消去しますか？"
+      },
+      "description_other": "この操作で、このコンピュータ上の {{count}} 件のエントリとログファイルがすべて削除されます。すでに書き出したログは、保存した場所にそのまま残ります。",
+      "levelDescription_other": "この操作で、このレベルの {{count}} 件のエントリがすべて削除されます。ほかのエントリはそのまま残ります。"
     },
     "toast": {
       "exported": "ログを {{name}} に保存しました。",
@@ -2989,9 +3122,7 @@
     },
     "dialog": {
       "filterName": "Zip アーカイブ"
-    },
-    "count_other": "{{count}} 件",
-    "filteredCount_other": "{{count}} 件中 {{shown}} 件"
+    }
   },
   "snippets": {
     "switches": {
@@ -3019,7 +3150,7 @@
       "mine": "自分のもの",
       "packs": "パック",
       "builtIn": "組み込み",
-      "add": "パックを追加、または読み込む…",
+      "add": "パックを追加、または読み込む",
       "useCollection": "{{name}} を使う",
       "search": "名前、トリガー、テキストで検索",
       "language": "言語",

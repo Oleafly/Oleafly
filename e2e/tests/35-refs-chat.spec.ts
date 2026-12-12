@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures";
 import {
+  clickAssistantMenuItem,
   ensureAiConnected,
   fillTextarea,
   inProviderCard,
@@ -19,7 +20,7 @@ async function askForConcat(
   a: string,
   b: string,
 ) {
-  const ta = 'textarea[placeholder*="Ask AI"]';
+  const ta = '[data-testid="ai-composer-input"]';
   await fillTextarea(
     page,
     ta,
@@ -62,7 +63,7 @@ test("new chat clears the transcript and history brings it back", async ({ tauri
     10_000,
   );
 
-  await tauriPage.click('[aria-label="Chat history"]');
+  await clickAssistantMenuItem(tauriPage, "Chat history");
   await tauriPage.waitForFunction(
     `document.body.innerText.includes(${JSON.stringify(tag)})`,
     10_000,
@@ -103,7 +104,7 @@ test("custom instructions steer a real reply", async ({ tauriPage }) => {
 
   await ensureAiConnected(tauriPage);
   await newChat(tauriPage);
-  const ta = 'textarea[placeholder*="Ask AI"]';
+  const ta = '[data-testid="ai-composer-input"]';
   await fillTextarea(tauriPage, ta, "Say hello in three words. Do not use any tools.");
   await tauriPage.press(ta, "Enter");
   await waitLong(
@@ -160,7 +161,7 @@ test("the active conversation survives tab switches and sidebar collapse", async
   );
   expect(copied).toBe(true);
   await tauriPage.waitForFunction(
-    `document.querySelector('[aria-label="Copy message"] svg.text-emerald-500') !== null`,
+    `document.querySelector('[aria-label="Copy message"][data-copied]') !== null`,
     5_000,
   );
 });

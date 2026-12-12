@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render as renderWithoutProviders, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as renderWithoutProviders, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -21,7 +21,7 @@ vi.mock("@/lib/skills", async (original) => ({
   useSkills: () => ({ data: [], isPending: false, isFetching: false }),
 }));
 vi.mock("@/components/usage/UsageReport", () => ({
-  UsageReportDialog: ({ trigger }: { trigger: ReactNode }) => trigger,
+  UsageReportDialog: () => null,
 }));
 
 import {
@@ -29,8 +29,8 @@ import {
   type AcpAgentStatus, type AcpSnapshot,
 } from "@/lib/acp";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
-import { AssistantShellAcpActions } from "@/components/ai/AssistantShellAcpActions";
 import { registerTerminalPromptHost, useTerminalPromptStore } from "@/lib/terminal-lifecycle";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
@@ -72,6 +72,7 @@ function activeTerminal() {
 }
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   snapshots = {};
   useAcpSessionsStore.setState({ catalog: [], sessions: {}, events: {}, permissions: {}, activeByProject: {}, composers: {}, errors: {} });
@@ -96,20 +97,14 @@ afterAll(restore);
 describe("CLI agent setup in the assistant", () => {
   it("prefers a usable agent and keeps Pi unstartable while its CLI is missing", async () => {
     vi.mocked(acpCatalog).mockResolvedValue([pi(), agent()]);
-    const ui = render(
-      <>
-        <AssistantShellAcpActions projectId="paper" />
-        <AcpWorkspaceAssistant projectId="paper" />
-      </>,
-    );
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     await waitFor(() => expect(useAcpSessionsStore.getState().composers.paper?.agentId).toBe("fixture"));
-    await waitFor(() => expect(ui.getByTestId("acp-start-conversation")).toBeEnabled());
+    await waitFor(() => expect(ui.getByRole("button", { name: enAi.acp.newConversation })).toBeEnabled());
 
-    fireEvent.click(ui.getByTestId("agent-picker-pi"));
+    act(() => useAcpSessionsStore.getState().setComposer("paper", { agentId: "pi" }));
 
-    await waitFor(() => expect(ui.getByTestId("acp-start-conversation")).toBeDisabled());
-    expect(ui.getByRole("button", { name: enAi.acp.newConversation })).toBeDisabled();
-    const card = ui.getByTestId("acp-bridge-card-pi");
+    await waitFor(() => expect(ui.getByRole("button", { name: enAi.acp.newConversation })).toBeDisabled());
+    const card = await ui.findByTestId("acp-bridge-card-pi");
     expect(card).toHaveTextContent("Oleafly couldn't find Pi on this computer.");
     expect(card).not.toHaveTextContent("PATH");
     fireEvent.click(ui.getByRole("button", { name: "Set up Pi" }));

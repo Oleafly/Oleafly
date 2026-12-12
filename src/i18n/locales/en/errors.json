@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly could not stop routing this agent through your {{provider}} key.",
       "codex_openai_only": "Codex can only use an OpenAI key.",
       "no_saved_key": "There is no saved key for this provider.",
-      "key_kind_unsupported": "This agent cannot use this kind of key."
+      "key_kind_unsupported": "This agent cannot use this kind of key.",
+      "disconnected_turn": "Disconnected while the agent was working.",
+      "disconnected_turn_advice": "Oleafly stopped the agent. Changes it already made stay in your files."
     },
     "install": {
       "npm_unreachable": "Oleafly couldn't reach the npm registry at {{host}} ({{code}}). Check your network connection, proxy or npm registry setting.",
       "npm_timed_out": "Installing from {{host}} took too long and was stopped. Check your network connection, proxy or npm registry setting."
+    },
+    "steer": {
+      "refused": "The agent did not take this message ({{outcome}}).",
+      "unanswered": "The agent did not say whether it took this message."
+    },
+    "launch": {
+      "tokens_invalid": "Choose an auto-compact limit above zero.",
+      "tokens_above_window": "Choose an auto-compact limit of {{size}} tokens or less, the context size this conversation reports.",
+      "unsupported": "This agent can't change when it compacts the conversation."
+    },
+    "models": {
+      "sign_in": "Sign in to {{agent}} to see its models.",
+      "timed_out": "The agent took too long to list its models.",
+      "stopped": "The model check stopped before it finished. Try again."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Choose files on this computer.",
     "related_missing": "This project is no longer in your library, so the note can't be linked to it.",
     "related_is_note": "A note can only be linked to a project, not to another note."
+  },
+  "chat_tree": {
+    "no_git": "This project isn't the top folder of a Git repository, so Oleafly can't make a worktree for it. Choose Own copy instead.",
+    "bare_repository": "This project's Git repository has no working folder, so Oleafly can't make a worktree from it. Choose Own copy instead.",
+    "no_commits": "This project's Git repository has no commits yet. Commit your files once and try again, or choose Own copy.",
+    "too_large": "This project is too large for a workspace of its own. A chat workspace can hold up to {{files}} files and {{gigabytes}} GB.",
+    "missing": "This chat's workspace is gone. It may have been discarded."
   }
 }

@@ -14,15 +14,12 @@ import {
   Italic,
   Link as LinkIcon,
   List,
-  Package,
   PenTool,
   Quote,
   Redo2,
   Rows3,
-  ScanSearch,
   Search,
   Sigma,
-  SlidersHorizontal,
   SquareCode,
   SquareSigma,
   Strikethrough,
@@ -32,12 +29,10 @@ import {
 } from "lucide-react";
 import {
   CodeIntelDropdown,
-  Divider,
   HeadingDropdown,
   IconBtn,
   WysiwygModeSwitch,
   btnControl,
-  dividerControl,
 } from "@/components/editor/EditorToolbar";
 import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { ProjectCitationPicker } from "@/components/editor/ProjectCitationPicker";
@@ -48,9 +43,11 @@ import {
   DROPDOWN_TRIGGER_WIDTH,
   ICON_BUTTON_WIDTH,
   type ToolbarControl,
+  ToolbarDivider,
   ToolbarDropdown,
   ToolbarMenuItem,
   ToolbarOverflow,
+  dividerControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
 import { editorFind, editorRedo, editorUndo } from "@/components/editor/cm/controller";
@@ -83,12 +80,12 @@ import { imageToTypst } from "@/features/image-to-latex";
 import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
-import { openTypstPackages } from "@/components/typst-packages/open";
-import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
+import { TypstPackagesButton } from "@/components/packages/packages-popover";
 import { goToSyncTex } from "@/features/synctex";
 import { openDiagramComposer } from "@/features/open-tool";
 import { useFilesStore } from "@/store/files";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
+import { DocumentPanelButton } from "@/components/editor/DocumentPanelButton";
 
 function TypstListDropdown({ variant }: Readonly<{ variant: "bar" | "menu" }>) {
   const { t } = useTranslation(["common", "editor"]);
@@ -217,7 +214,7 @@ export function TypstToolbar({
   const history = useEditorHistory();
 
   return (
-    <div data-testid="typst-toolbar" className="flex h-9 items-center gap-0.5 border-b px-2">
+    <div data-testid="typst-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
       {onToggleWysiwyg ? (
         <>
           <WysiwygModeSwitch
@@ -226,7 +223,7 @@ export function TypstToolbar({
             secondLabel={t(($) => $.editor.toolbar.visual)}
             data-tour="wysiwyg-toggle"
           />
-          <Divider />
+          <ToolbarDivider />
         </>
       ) : null}
       <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
@@ -236,7 +233,7 @@ export function TypstToolbar({
         <Redo2 className="size-4" />
       </IconBtn>
 
-      <Divider />
+      <ToolbarDivider />
 
       {visionReady && (
         <input
@@ -256,28 +253,16 @@ export function TypstToolbar({
       <ToolbarOverflow controls={controls} label={t(($) => $.editor.toolbar.moreOptions)} />
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
-        <IconBtn onClick={openTypstPackages} title={t(($) => $.editor.toolbar.typstPackages)}>
-          <Package className="size-4" />
-        </IconBtn>
-        <IconBtn
-          onClick={() => useTypstDocumentPanelStore.getState().openPanel("insights")}
-          title={t(($) => $.editor.typstInsights.title)}
-        >
-          <ScanSearch data-testid="typst-insights-button" className="size-4" />
-        </IconBtn>
-        <IconBtn
-          onClick={() => useTypstDocumentPanelStore.getState().openPanel("settings")}
-          title={t(($) => $.editor.typstSettings.title)}
-        >
-          <SlidersHorizontal data-testid="typst-settings-button" className="size-4" />
-        </IconBtn>
+        <TypstPackagesButton label={t(($) => $.editor.toolbar.typstPackages)} loading={t(($) => $.common.state.loading)} />
+        <DocumentPanelButton panel="insights" testId="typst-insights-button" />
+        <DocumentPanelButton panel="settings" testId="typst-settings-button" />
         <ProjectInfoButton surface="source" />
         <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />
         </IconBtn>
         {pdfSyncSupported && (
           <>
-            <Divider />
+            <ToolbarDivider />
             <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdfTypst)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>

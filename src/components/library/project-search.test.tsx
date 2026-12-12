@@ -137,6 +137,24 @@ describe("project search schema", () => {
     expect(ids("colour:blue")).toEqual(["linked", "notes", "thesis"]);
   });
 
+  it("groups every colour outside the named ones as custom", () => {
+    const schema = buildProjectSearchSchema(i18n.t.bind(i18n) as never, {
+      favorites: [],
+      modified: {},
+      colorOf: (item) => item.color ?? "#1982c4",
+      colorLabels: {},
+    });
+    const projects = [...PROJECTS, project("logo", { color: "#3F7FBF" })];
+    const matches = (query: string) => {
+      const compiled = compile(analyze(query, schema, { now: NOW * 1000 }), schema, { now: NOW * 1000 });
+      return projects.filter(compiled.test).map((item) => item.id);
+    };
+    expect(schema.field("color")?.options?.at(-1)?.meta?.label).toBe(enLibrary.colors.custom);
+    expect(matches("color:custom")).toEqual(["logo"]);
+    expect(matches("-color:custom")).toEqual(["thesis", "notes", "poster", "linked"]);
+    expect(matches("custom color")).toEqual(["logo"]);
+  });
+
   it("compares created, updated and opened dates", () => {
     expect(ids("created:<@today-1y")).toEqual(["thesis"]);
     expect(ids("updated:>@today-1w")).toEqual(["linked", "poster", "thesis"]);

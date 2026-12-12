@@ -18,7 +18,8 @@
     "aqua": "Acqua",
     "cyan": "Ciano",
     "mint": "Menta",
-    "spring": "Verde primavera"
+    "spring": "Verde primavera",
+    "custom": "Colore personalizzato"
   },
   "home": {
     "searchLabel": "Cerca tra i progetti",
@@ -411,7 +412,7 @@
         "description": "Oleafly carica questo progetto come nuovo progetto Overleaf, poi mantiene entrambi sincronizzati mentre modifichi dal vivo.",
         "name": "Nome su Overleaf",
         "account": "Account Overleaf",
-        "submit": "Carica su Overleaf",
+        "submit": "Carica",
         "working": "Caricamento in corso",
         "signedOut": "Prima accedi a Overleaf nelle Impostazioni.",
         "openSettings": "Apri le Impostazioni",

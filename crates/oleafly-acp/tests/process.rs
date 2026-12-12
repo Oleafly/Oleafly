@@ -2,18 +2,49 @@ use std::io::{BufRead, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
+use oleafly_acp::launch::PARENT_SESSION_ENV;
 use oleafly_acp::{AcpClient, NullHost};
 use oleafly_sandbox::process::identity::{probe, ProcessProbe};
 
 const ROLE: &str = "OLEAFLY_ACP_FAKE_AGENT";
 const PIDS: &str = "OLEAFLY_ACP_FAKE_PIDS";
+const NAMES: &str = "OLEAFLY_ACP_FAKE_NAMES";
+const CHOSEN: &str = "ELECTRON_RUN_AS_NODE";
 
 fn main() {
     match std::env::var(ROLE).as_deref() {
         Ok("tree") => fake_tree_agent(),
         Ok("stderr") => fake_noisy_agent(),
+        Ok("names") => fake_naming_agent(),
+        Ok("session") => start_an_agent_inside_a_session(),
         _ => run_cases(),
     }
+}
+
+fn fake_naming_agent() {
+    let names: Vec<String> = std::env::vars_os()
+        .map(|(name, _)| name.to_string_lossy().into_owned())
+        .collect();
+    std::fs::write(std::env::var(NAMES).unwrap(), names.join("\n")).unwrap();
+}
+
+fn start_an_agent_inside_a_session() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let mut command = self_command("names");
+        command.env(CHOSEN, "1");
+        let client = AcpClient::spawn(command, Arc::new(NullHost)).await.unwrap();
+        tokio::time::timeout(Duration::from_secs(10), async {
+            while !client.is_closed() {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap();
+    });
 }
 
 #[allow(clippy::zombie_processes)]
@@ -73,6 +104,10 @@ fn run_cases() {
         (
             "stderr_tail_keeps_the_last_lines_without_control_characters",
             stderr_tail_keeps_the_last_lines_without_control_characters,
+        ),
+        (
+            "an_agent_never_inherits_the_session_oleafly_runs_in",
+            an_agent_never_inherits_the_session_oleafly_runs_in,
         ),
     ]
     .into_iter()
@@ -146,4 +181,35 @@ fn stderr_tail_keeps_the_last_lines_without_control_characters() -> Result<(), S
         }
         Ok(())
     })
+}
+
+fn an_agent_never_inherits_the_session_oleafly_runs_in() -> Result<(), String> {
+    let directory = tempfile::tempdir().map_err(|error| error.to_string())?;
+    let names = directory.path().join("names");
+    let mut session = std::process::Command::new(std::env::current_exe().unwrap());
+    session
+        .env(ROLE, "session")
+        .env(NAMES, &names)
+        .env("OLEAFLY_ACP_KEPT", "1");
+    for name in PARENT_SESSION_ENV {
+        session.env(name, "from-the-parent-session");
+    }
+    let status = session.status().map_err(|error| error.to_string())?;
+    if !status.success() {
+        return Err(format!("the session process failed: {status}"));
+    }
+    let names = std::fs::read_to_string(&names).map_err(|error| error.to_string())?;
+    let names: Vec<&str> = names.lines().collect();
+    let leaked: Vec<&str> = PARENT_SESSION_ENV
+        .iter()
+        .copied()
+        .filter(|name| *name != CHOSEN && names.contains(name))
+        .collect();
+    if !leaked.is_empty() {
+        return Err(format!("the agent inherited {leaked:?}"));
+    }
+    if !names.contains(&"OLEAFLY_ACP_KEPT") || !names.contains(&CHOSEN) {
+        return Err("the agent lost a variable it should keep".into());
+    }
+    Ok(())
 }

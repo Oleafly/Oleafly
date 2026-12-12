@@ -12,7 +12,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Button } from "@/components/ui/button";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
@@ -38,6 +38,7 @@ import {
 } from "@/lib/proofreading/lint-profile";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
+import { cn } from "@/lib/utils";
 
 function AddWord({
   label,
@@ -155,7 +156,7 @@ function WordChips({
               onClick={() => onRemove(word)}
               aria-label={t(($) => $.settings.proofreading.words.removeAriaLabel, { word })}
               title={t(($) => $.settings.proofreading.words.removeTitle, { word })}
-              className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+              className={cn("rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground", DANGER_HOVER)}
             >
               <X className="size-3" aria-hidden />
             </button>
@@ -245,10 +246,10 @@ function ProfileRules() {
               <span className="font-mono text-xs text-foreground">
                 {rule}
               </span>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {t(($) => $.settings.proofreading.profileRules.reasons[rule])}
               </p>
-              <p className="mt-0.5 text-[0.6875rem] text-muted-foreground/80">
+              <p className="mt-1 text-[0.6875rem] text-muted-foreground/80">
                 {t(($) => $.settings.proofreading.profileRules.example, { example })}
               </p>
             </div>
@@ -283,7 +284,7 @@ function TurnedOffFindings({
 
   return (
     <section
-      className="space-y-3 rounded-lg border bg-background p-3"
+      className="space-y-3 rounded-lg border bg-card p-3"
       aria-labelledby="proofreading-turned-off"
     >
       <div>
@@ -500,7 +501,7 @@ export function ProofreadingDictionarySection() {
           value={query}
         />
       </div>
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4 rounded-lg border bg-card p-3">
         <TabsList>
           <TabsTrigger
             value="global"
@@ -549,6 +550,7 @@ export function ProofreadingDictionarySection() {
               </Badge>
             </div>
             <Button
+              danger
               type="button"
               variant="ghost"
               size="sm"
@@ -580,7 +582,7 @@ export function ProofreadingDictionarySection() {
             projectEntries.map(({ id, name, words }) => (
               <section
                 key={id}
-                className="space-y-3 rounded-lg border bg-background p-3"
+                className="space-y-3 rounded-md border p-3"
                 aria-labelledby={`dictionary-project-${id}`}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -603,6 +605,7 @@ export function ProofreadingDictionarySection() {
                     </Badge>
                   </div>
                   <Button
+                    danger
                     type="button"
                     variant="ghost"
                     size="sm"

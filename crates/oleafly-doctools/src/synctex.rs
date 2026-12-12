@@ -2,9 +2,10 @@ use std::io::Read;
 use std::path::Path;
 
 pub use oleafly_synctex::{
-    forward, forward_hit, gunzip, infer_roots, inverse, map_source_line, normalized_path, parse,
-    tag_for_file, Doc, Found, GunzipError, SynctexForwardHit, SynctexHit, SynctexLine,
-    SynctexMappedLine, SynctexRect, MAX_SYNCTEX_FILE_BYTES, MAX_SYNCTEX_TEXT_BYTES, SP_TO_BP,
+    forward, forward_hit, forward_hit_exact, gunzip, infer_roots, inverse, map_source_line,
+    normalized_path, parse, tag_for_file, Doc, Found, GunzipError, SynctexForwardHit, SynctexHit,
+    SynctexLine, SynctexMappedLine, SynctexRect, MAX_SYNCTEX_FILE_BYTES, MAX_SYNCTEX_TEXT_BYTES,
+    SP_TO_BP,
 };
 
 use crate::DocError;

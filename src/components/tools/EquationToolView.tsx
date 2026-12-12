@@ -52,6 +52,7 @@ import {
 import { toolName } from "@/lib/tool-catalog";
 import { bytesToBase64 } from "@/lib/base64";
 import { Spinner } from "@/components/ui/spinner";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { useEditorThemeId } from "@/hooks/use-editor-theme";
 
 function pngFileName(value: string): string | null {
@@ -342,8 +343,9 @@ export function EquationToolView() {
 
         <fieldset
           aria-label={t(($) => $.researchTools.equation.mathLanguage)}
-          className="m-0 flex h-7 items-center rounded-full border-0 bg-muted p-0.5 text-xs font-medium"
+          className="relative isolate m-0 flex h-7 items-center rounded-full border-0 bg-muted p-0.5 text-xs font-medium"
         >
+          <SlidingHighlight className="rounded-full bg-background shadow-sm" />
           {(["latex", "typst"] as const).map((option) => (
             <button
               key={option}
@@ -352,7 +354,7 @@ export function EquationToolView() {
               onClick={() => switchLanguage(option)}
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
-                language === option ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
+                language === option ? "text-foreground" : "text-muted-foreground",
               )}
             >
               {option === "typst"

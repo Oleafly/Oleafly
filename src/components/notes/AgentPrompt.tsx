@@ -11,9 +11,11 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { COMPOSER_SHELL_SELECTOR, type ComposerHandleContract } from "@/components/ai/composer/contract";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
+import { watchVisibility } from "@/hooks/use-near-viewport";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
 import { matchesShortcut, useShortcutKey, useShortcutStore } from "@/store/shortcuts";
@@ -29,9 +31,10 @@ interface PromptDockProps {
   handle?: Ref<PromptDockHandle>;
   shortcutScope?: RefObject<HTMLElement | null>;
   detail: string;
+  logo?: ReactNode;
   working: boolean;
   onStop?: () => void;
-  focusComposer: () => void;
+  composer: RefObject<ComposerHandleContract | null>;
   keepMounted?: boolean;
   children: ReactNode;
 }
@@ -50,6 +53,7 @@ const SHELL_DELAY_MS = 50;
 const SHELL_MS = 260;
 const FADE_IN_DELAY_MS = 230;
 const FADE_IN_MS = 140;
+const ON_SCREEN = "0px";
 
 function boxOf(element: Element, origin: DOMRect): Box {
   const rect = element.getBoundingClientRect();
@@ -78,46 +82,63 @@ function shellFrame(box: Box): Keyframe {
   };
 }
 
+function shellOf(panel: HTMLElement, composer: ComposerHandleContract | null): HTMLElement | null {
+  return composer?.shellElement() ?? panel.querySelector<HTMLElement>(COMPOSER_SHELL_SELECTOR);
+}
 
-export function GlowRing() {
-  return <span aria-hidden data-glow-ring className="note-prompt-glow-ring" />;
+function fieldOf(panel: HTMLElement): HTMLTextAreaElement | null {
+  const field = shellOf(panel, null)?.querySelector("textarea");
+  return field instanceof HTMLTextAreaElement ? field : null;
+}
+
+function composerEmpty(panel: HTMLElement, composer: ComposerHandleContract | null): boolean {
+  if (composer) return composer.isEmpty();
+  return (fieldOf(panel)?.value.trim() ?? "") === "";
+}
+
+function focusComposer(panel: HTMLElement | null, composer: ComposerHandleContract | null): void {
+  if (composer) composer.focus();
+  else if (panel) fieldOf(panel)?.focus();
+}
+
+export function GlowFrame({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <div className="note-prompt-glow relative isolate rounded-composer">
+      <span aria-hidden data-glow-ring className="note-prompt-glow-ring" />
+      {children}
+    </div>
+  );
 }
 
 export function CollapsePromptButton({ onCollapse }: Readonly<{ onCollapse: () => void }>) {
   const { t } = useTranslation(["notes"]);
   const askKey = useShortcutKey("notesAskAgent");
   return (
-    <div className="absolute right-2 top-2 z-10">
-      <Tooltip label={t(($) => $.notes.prompt.collapse)} keys={askKey} side="top">
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          aria-label={t(($) => $.notes.prompt.collapse)}
-          aria-keyshortcuts={ariaKeyShortcuts(askKey)}
-          aria-expanded
-          onClick={onCollapse}
-          className="size-6 rounded-full p-0 text-muted-foreground"
-        >
-          <ChevronDown aria-hidden />
-        </Button>
-      </Tooltip>
-    </div>
+    <Tooltip label={t(($) => $.notes.prompt.collapse)} keys={askKey} side="top">
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        aria-label={t(($) => $.notes.prompt.collapse)}
+        aria-keyshortcuts={ariaKeyShortcuts(askKey)}
+        aria-expanded
+        onClick={onCollapse}
+        className="size-6 shrink-0 rounded-full p-0 text-muted-foreground"
+      >
+        <ChevronDown aria-hidden />
+      </Button>
+    </Tooltip>
   );
-}
-
-function composerText(panel: HTMLElement | null): string {
-  const field = panel?.querySelector("textarea");
-  return field instanceof HTMLTextAreaElement ? field.value : "";
 }
 
 export function PromptDock({
   handle,
   shortcutScope,
   detail,
+  logo,
   working,
   onStop,
-  focusComposer,
+  composer,
   keepMounted = false,
   children,
 }: Readonly<PromptDockProps>) {
@@ -125,6 +146,7 @@ export function PromptDock({
   const askKey = useShortcutKey("notesAskAgent");
   const [collapsed, setCollapsed] = useState(() => useNotesPrefsStore.getState().promptCollapsed);
   const [opened, setOpened] = useState(() => !collapsed);
+  const [offscreen, setOffscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -136,8 +158,7 @@ export function PromptDock({
   const awaited = useRef<MutationObserver | null>(null);
   const collapsedRef = useRef(collapsed);
   collapsedRef.current = collapsed;
-  const focusRef = useRef(focusComposer);
-  focusRef.current = focusComposer;
+  const focusNow = useCallback(() => focusComposer(panelRef.current, composer.current), [composer]);
 
   const stopAwaiting = useCallback(() => {
     awaited.current?.disconnect();
@@ -148,18 +169,18 @@ export function PromptDock({
     const root = rootRef.current;
     const panel = panelRef.current;
     stopAwaiting();
-    focusRef.current();
+    focusNow();
     if (!root || !panel || panel.contains(document.activeElement)) return;
     const from = document.activeElement;
     const observer = new MutationObserver(() => {
       const active = document.activeElement;
       const movedOn = active !== from && active !== document.body && !root.contains(active);
-      if (!movedOn) focusRef.current();
+      if (!movedOn) focusNow();
       if (movedOn || panel.contains(document.activeElement)) stopAwaiting();
     });
     observer.observe(panel, { childList: true, subtree: true });
     awaited.current = observer;
-  }, [stopAwaiting]);
+  }, [focusNow, stopAwaiting]);
 
   const change = useCallback(
     (next: boolean, focus: boolean) => {
@@ -194,7 +215,7 @@ export function PromptDock({
     const morph = morphRef.current;
     if (!request || !root || !panel || !pill || !morph) return;
     pending.current = null;
-    const shell = panel.querySelector("[data-chat-composer]")?.lastElementChild ?? panel;
+    const shell = shellOf(panel, composer.current) ?? panel;
     const origin = root.getBoundingClientRect();
     const running = motion.current.length > 0;
     const resting = collapsed ? shell : pill;
@@ -243,7 +264,7 @@ export function PromptDock({
       },
       () => undefined,
     );
-  }, [collapsed, focusWhenMounted, stopAwaiting]);
+  }, [collapsed, composer, focusWhenMounted, stopAwaiting]);
 
   useEffect(
     () => () => {
@@ -254,21 +275,35 @@ export function PromptDock({
   );
 
   useEffect(() => {
-    const scope = shortcutScope?.current;
-    if (!scope) return;
+    const targets = [shortcutScope?.current, rootRef.current].filter((node): node is HTMLElement => node != null);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!matchesShortcut(event, useShortcutStore.getState().bindings.notesAskAgent)) return;
+      if (event.defaultPrevented || !matchesShortcut(event, useShortcutStore.getState().bindings.notesAskAgent)) return;
       event.preventDefault();
+      const panel = panelRef.current;
       if (collapsedRef.current) change(false, true);
-      else if (composerText(panelRef.current).trim() === "") change(true, false);
-      else focusRef.current();
+      else if (panel && composerEmpty(panel, composer.current)) change(true, false);
+      else focusNow();
     };
-    scope.addEventListener("keydown", onKeyDown);
-    return () => scope.removeEventListener("keydown", onKeyDown);
-  }, [change, shortcutScope]);
+    for (const target of targets) target.addEventListener("keydown", onKeyDown);
+    return () => {
+      for (const target of targets) target.removeEventListener("keydown", onKeyDown);
+    };
+  }, [change, composer, focusNow, shortcutScope]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !working) return;
+    return watchVisibility(root, (visible) => setOffscreen(!visible), ON_SCREEN);
+  }, [working]);
 
   return (
-    <div ref={rootRef} data-prompt-state={collapsed ? "collapsed" : "expanded"} className="relative">
+    <div
+      ref={rootRef}
+      data-prompt-state={collapsed ? "collapsed" : "expanded"}
+      data-working={working || undefined}
+      data-offscreen={(working && offscreen) || undefined}
+      className="relative flex min-h-0 flex-col"
+    >
       <div
         ref={morphRef}
         aria-hidden
@@ -279,8 +314,8 @@ export function PromptDock({
         inert={collapsed}
         aria-hidden={collapsed || undefined}
         className={cn(
-          "relative mx-auto max-w-2xl space-y-2",
-          collapsed ? "pointer-events-none opacity-0" : "pointer-events-auto",
+          "mx-auto flex w-full max-w-2xl flex-col space-y-2",
+          collapsed ? "pointer-events-none absolute inset-x-0 bottom-0 opacity-0" : "relative min-h-0",
         )}
       >
         {(opened || keepMounted) && children}
@@ -290,8 +325,8 @@ export function PromptDock({
         inert={!collapsed}
         aria-hidden={!collapsed || undefined}
         className={cn(
-          "absolute bottom-0 right-0 flex h-9 max-w-full items-center gap-0.5 rounded-full border bg-card p-1 shadow-sm",
-          collapsed ? "pointer-events-auto" : "pointer-events-none opacity-0",
+          "flex h-9 max-w-full items-center gap-0.5 rounded-full border bg-card p-1 shadow-sm",
+          collapsed ? "relative ml-auto w-fit" : "pointer-events-none absolute bottom-0 right-0 opacity-0",
         )}
       >
         <Tooltip label={t(($) => $.notes.prompt.expand)} keys={askKey} side="top" className="min-w-0">
@@ -303,9 +338,11 @@ export function PromptDock({
             aria-keyshortcuts={ariaKeyShortcuts(askKey)}
             aria-expanded={false}
             onClick={() => change(false, true)}
-            className="h-7 min-w-0 gap-1.5 rounded-full px-2.5 font-normal [&_svg]:size-3.5"
+            className="h-7 min-w-0 gap-1.5 rounded-full px-2.5 font-normal [&>svg]:size-3.5"
           >
-            {working ? <Spinner size="sm" /> : <Sparkles aria-hidden className="text-primary" />}
+            {working && <Spinner size="sm" />}
+            {!working && logo && <span className="flex shrink-0">{logo}</span>}
+            {!working && !logo && <Sparkles aria-hidden className="text-primary" />}
             <span className="shrink-0 font-medium">{t(($) => $.notes.assistant.label)}</span>
             {detail && <span className="min-w-0 truncate text-muted-foreground">{detail}</span>}
           </Button>

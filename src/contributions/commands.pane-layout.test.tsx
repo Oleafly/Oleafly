@@ -2,10 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandGroup, commandKeywords, commandLabel, commandsFor, registry, type AppContext } from "@oleafly/registry";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { DEFAULT_PANE_LAYOUT, PANES, layoutKey, usePaneLayoutStore } from "@/store/pane-layout";
+import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { useSavedLayoutsStore, type SavedLayout } from "@/store/saved-layouts";
 
 vi.mock("@/lib/zen-mode", () => ({ toggleZenMode: vi.fn() }));
-vi.mock("@/lib/compile-preview", () => ({ togglePreviewPane: vi.fn() }));
+vi.mock("@/lib/compile-preview", () => ({
+  togglePreviewPane: vi.fn(),
+  canDetachPreview: vi.fn(() => true),
+  detachPreview: vi.fn(),
+  showPreviewInWindow: vi.fn(),
+}));
 vi.mock("@/lib/app-zoom", () => ({ zoomApp: vi.fn() }));
 vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => ({ engine: null, engineLoaded: false, activePath: null }) },
@@ -75,6 +81,21 @@ describe("pane layout commands", () => {
     );
   });
 
+  it("moves the terminal under the assistant, and the edge commands take it back", () => {
+    const original = layout();
+    expect(command("palette.move-terminal-under-assistant", library)).toBeUndefined();
+    const move = command("palette.move-terminal-under-assistant");
+    expect(move && commandLabel(move, project)).toBe(enShell.commands.moveTerminalUnderAssistant.label);
+    expect(move && commandKeywords(move, project)).toContain("assistant");
+
+    move?.run(project);
+
+    expect(layout()).toContain("column(assistant,terminal)");
+    expect(command("palette.move-terminal-under-assistant")).toBeUndefined();
+    command("palette.move-terminal-to-bottom")?.run(project);
+    expect(layout()).toBe(original);
+  });
+
   it("swaps the editor and the preview inside a project", () => {
     expect(command("palette.swap-editor-preview", library)).toBeUndefined();
     const swap = command("palette.swap-editor-preview");
@@ -113,5 +134,24 @@ describe("pane layout commands", () => {
     second?.run(project);
     expect(apply).toHaveBeenCalledWith("b");
     useSavedLayoutsStore.setState({ layouts: [], apply: original });
+  });
+});
+
+describe("PDF window commands", () => {
+  it("are listed with the other PDF commands under Compile, and only when they apply", () => {
+    const groupOf = (id: string) => {
+      const entry = registry.commands.find((candidate) => candidate.id === id);
+      return entry && commandGroup(entry, project);
+    };
+    expect(groupOf("palette.export-pdf")).toBe(enShell.commandGroups.compile);
+    expect(groupOf("palette.detach-preview")).toBe(enShell.commandGroups.compile);
+    expect(groupOf("palette.dock-preview")).toBe(enShell.commandGroups.compile);
+    expect(command("palette.dock-preview")).toBeUndefined();
+    usePreviewDetachedStore.setState({ projectId: "thesis-1" });
+    try {
+      expect(command("palette.dock-preview")).toBeDefined();
+    } finally {
+      usePreviewDetachedStore.setState({ projectId: null });
+    }
   });
 });

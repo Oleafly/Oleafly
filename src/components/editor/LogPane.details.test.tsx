@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import type { CompileError, LogDiagnostic } from "@oleafly/backend-port";
@@ -7,6 +7,8 @@ import type { CompileError, LogDiagnostic } from "@oleafly/backend-port";
 vi.mock("@/features/synctex", () => ({ openFileAndGotoLine: vi.fn() }));
 
 import { LogPane } from "./LogPane";
+import { renderInPreviewWindow } from "@/components/preview/preview-test-host";
+import type { PreviewWorkspace } from "@/store/preview-workspace";
 
 const log = en.log;
 
@@ -18,19 +20,12 @@ function pane(
   overrides: Partial<{ log: string; errors: CompileError[]; diagnostics: LogDiagnostic[] | null; status: string; mainDoc: string }>,
   onOpenLocation = vi.fn(),
 ) {
-  render(
-    <LogPane
-      snapshot={{
-        log: "",
-        errors: [],
-        diagnostics: null,
-        status: "error",
-        mainDoc: "main.tex",
-        ...overrides,
-      } as never}
-      onOpenLocation={onOpenLocation}
-    />,
-  );
+  const view = renderInPreviewWindow(<LogPane />, { status: "error", mainDoc: "main.tex", ...overrides } as Partial<PreviewWorkspace>);
+  view.host.send.mockImplementation((command: { action: string; file?: string | null; line?: number; column?: number }) => {
+    if (command.action !== "source-location") return;
+    if (command.column === undefined) onOpenLocation(command.file, command.line);
+    else onOpenLocation(command.file, command.line, command.column);
+  });
   return onOpenLocation;
 }
 
@@ -227,6 +222,23 @@ describe("empty and compiling states", () => {
     expect(screen.queryByRole("button", { name: log.scrollToTop })).not.toBeInTheDocument();
   });
 
+  it("says a clean compile with an empty log finished, with its time", () => {
+    renderInPreviewWindow(<LogPane />, { status: "success", mainDoc: "main.md", compileTimeMs: 1730 });
+    expect(screen.getByText(log.compiledIn.replace("{{seconds}}", "1.7"))).toBeInTheDocument();
+    expect(screen.queryByText(log.empty)).not.toBeInTheDocument();
+  });
+
+  it("leaves the time out when the compile did not report one", () => {
+    pane({ status: "success" });
+    expect(screen.getByText(log.compiledClean)).toBeInTheDocument();
+  });
+
+  it("keeps the cleared text after the log was cleared", () => {
+    renderInPreviewWindow(<LogPane />, { status: "success", mainDoc: "main.md", compileTimeMs: 1730, logCleared: true });
+    expect(screen.getByText(log.cleared)).toBeInTheDocument();
+    expect(screen.queryByText(/Compiled/u)).not.toBeInTheDocument();
+  });
+
   it("holds the summary back while compiling", () => {
     pane({ status: "compiling", log: "! Bad.\nl.1 x", errors: [error({ message: "Bad." })] });
     expect(screen.getByText("Bad.")).toBeInTheDocument();
@@ -274,9 +286,7 @@ describe("scrolling the log", () => {
       frames.push(callback);
       return frames.length;
     });
-    const { rerender } = render(
-      <LogPane snapshot={{ log: "a", errors: [], diagnostics: null, status: "compiling", mainDoc: "main.tex" } as never} />,
-    );
+    const { update } = renderInPreviewWindow(<LogPane />, { log: "a", status: "compiling", mainDoc: "main.tex" });
     const box = screen.getByTestId("compile-log-scroll");
     Object.defineProperty(box, "scrollHeight", { configurable: true, value: 1000 });
     Object.defineProperty(box, "clientHeight", { configurable: true, value: 200 });
@@ -287,9 +297,7 @@ describe("scrolling the log", () => {
 
     box.scrollTop = 100;
     fireEvent.scroll(box);
-    rerender(
-      <LogPane snapshot={{ log: "a\nb", errors: [], diagnostics: null, status: "compiling", mainDoc: "main.tex" } as never} />,
-    );
+    update({ log: "a\nb" });
     act(() => {
       for (const frame of frames.splice(0)) frame(0);
     });

@@ -1,7 +1,6 @@
 import {
   Archive,
   Bot,
-  FolderOpen,
   GitFork,
   Lightbulb,
   Sparkles,
@@ -13,7 +12,6 @@ import { McpBrandIcon } from "./McpBrandIcon";
 
 export interface ComposerCommandActions {
   archiveChat?: () => void;
-  attachFiles?: () => void;
   forkChat?: () => void;
   openGoalEditor?: () => void;
   openMcpSettings: () => void;
@@ -33,6 +31,16 @@ export interface ComposerCommand {
   insertText?: string;
   group?: string;
   keywords?: string;
+}
+
+export type SlashMenuMode = "commands" | "skills";
+
+export function slashMenuId(mode: SlashMenuMode): string {
+  return mode === "skills" ? "ai-skill-menu" : "ai-slash-command-menu";
+}
+
+export function slashOptionId(mode: SlashMenuMode, commandId: string): string {
+  return mode === "skills" ? `ai-skill-${commandId}` : `ai-slash-command-${commandId}`;
 }
 
 export function createSkillCommands(
@@ -94,49 +102,6 @@ export function createSlashCommands(actions: ComposerCommandActions): ComposerCo
       description: i18n.t(($) => $.ai.commands.model.description),
       icon: Bot,
       action: actions.openModelPicker,
-    });
-  }
-  if (actions.togglePlanMode) {
-    commands.push({
-      id: "plan-mode",
-      label: actions.planMode
-        ? i18n.t(($) => $.ai.commands.planMode.disableLabel)
-        : i18n.t(($) => $.ai.commands.planMode.enableLabel),
-      description: i18n.t(($) => $.ai.commands.planMode.description),
-      icon: Lightbulb,
-      action: actions.togglePlanMode,
-    });
-  }
-  if (actions.recordSkill) {
-    commands.push({
-      id: "record-skill",
-      label: i18n.t(($) => $.ai.commands.recordSkill.label),
-      description: i18n.t(($) => $.ai.commands.recordSkill.description),
-      icon: Sparkles,
-      action: actions.recordSkill,
-    });
-  }
-  return commands;
-}
-
-export function createAttachCommands(actions: ComposerCommandActions): ComposerCommand[] {
-  const commands: ComposerCommand[] = [];
-  if (actions.attachFiles) {
-    commands.push({
-      id: "files",
-      label: i18n.t(($) => $.ai.commands.files.label),
-      description: i18n.t(($) => $.ai.commands.files.description),
-      icon: FolderOpen,
-      action: actions.attachFiles,
-    });
-  }
-  if (actions.openGoalEditor) {
-    commands.push({
-      id: "goal",
-      label: i18n.t(($) => $.ai.commands.goal.label),
-      description: i18n.t(($) => $.ai.commands.goal.description),
-      icon: Target,
-      action: actions.openGoalEditor,
     });
   }
   if (actions.togglePlanMode) {

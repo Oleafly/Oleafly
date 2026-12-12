@@ -1,2 +1,3 @@
 CFBundleDisplayName = "Oleafly";
 CFBundleName = "Oleafly";
+NSMicrophoneUsageDescription = "Oleafly 只在你向助手口述时使用麦克风，语音在这台电脑上转写。";

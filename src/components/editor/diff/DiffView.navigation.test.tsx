@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import { acquireEditorMutationLease } from "@/lib/editor-mutation-lease";
 import { useDiffStore } from "@/store/diff";
 import { useFolderAccessStore } from "@/store/folder-access";
+import { useSettingsStore } from "@/store/settings";
 
 const mocks = vi.hoisted(() => ({
   gitShow: vi.fn(),
@@ -31,7 +32,7 @@ const files: FilesState = {
 vi.mock("@/store/files", () => ({
   useFilesStore: Object.assign(
     (selector: (state: FilesState) => unknown) => selector(files),
-    { getState: () => files },
+    { getState: () => files, subscribe: () => () => {} },
   ),
 }));
 vi.mock("@/lib/tauri", () => ({
@@ -264,7 +265,7 @@ describe("change navigation", () => {
 
   it("switches between split and unified layouts", async () => {
     await openSplit();
-    fireEvent.click(screen.getByRole("button", { name: en.diff.unifiedView }));
+    fireEvent.click(screen.getByRole("radio", { name: en.diff.unifiedView }));
     expect(useDiffStore.getState().mode).toBe("unified");
     await waitFor(() => expect(document.querySelector(".cm-merge-b")).toBeNull());
     await waitFor(() => expect(document.querySelector(".cm-deletedChunk")).not.toBeNull());
@@ -272,9 +273,72 @@ describe("change navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: en.diff.nextChange }));
     expect(unified.state.selection.main.head).toBe(2);
 
-    fireEvent.click(screen.getByRole("button", { name: en.diff.splitView }));
+    fireEvent.click(screen.getByRole("radio", { name: en.diff.splitView }));
     expect(useDiffStore.getState().mode).toBe("split");
     await waitFor(() => expect(document.querySelector(".cm-merge-b")).not.toBeNull());
+  });
+});
+
+describe("the header", () => {
+  const LONG_OLD = Array.from({ length: 30 }, (_, index) => `line ${index}`).join("\n");
+  const LONG_NEW = LONG_OLD.replace("line 15", "line fifteen");
+
+  it("folds unchanged lines in both layouts until the person shows them", async () => {
+    mocks.gitShow.mockResolvedValue(LONG_OLD);
+    open("main.tex", "working", LONG_NEW);
+    await waitFor(() => expect(document.querySelectorAll(".cm-merge-b .cm-collapsedLines")).toHaveLength(2));
+    expect(document.querySelector(".cm-collapsedLines")).toHaveTextContent("12 unchanged lines");
+    const editable = editorIn(".cm-merge-b");
+    editable.dispatch({ selection: { anchor: 4 } });
+    const reads = mocks.gitShow.mock.calls.length;
+
+    fireEvent.click(screen.getByRole("button", { name: en.diff.showUnchanged }));
+    await waitFor(() => expect(document.querySelector(".cm-collapsedLines")).toBeNull());
+    expect(screen.getByRole("button", { name: en.diff.hideUnchanged })).toBeInTheDocument();
+    expect(editorIn(".cm-merge-b")).toBe(editable);
+    expect(editable.state.selection.main.anchor).toBe(4);
+    expect(mocks.gitShow).toHaveBeenCalledTimes(reads);
+
+    fireEvent.click(screen.getByRole("radio", { name: en.diff.unifiedView }));
+    await waitFor(() => expect(document.querySelector(".cm-merge-b")).toBeNull());
+    expect(document.querySelector(".cm-collapsedLines")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: en.diff.hideUnchanged }));
+    await waitFor(() => expect(document.querySelectorAll(".cm-collapsedLines")).toHaveLength(2));
+  });
+
+  it("marks the layout in use as checked in the layout group", async () => {
+    mocks.gitShow.mockResolvedValue(OLD);
+    open("main.tex", "working");
+    await waitFor(() => expect(editorIn(".cm-merge-a").state.doc.toString()).toBe(OLD));
+    const group = screen.getByRole("radiogroup", { name: en.diff.layout });
+    expect(within(group).getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual([
+      en.diff.unifiedView,
+      en.diff.splitView,
+    ]);
+    expect(screen.getByRole("radio", { name: en.diff.splitView })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: en.diff.unifiedView })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("wraps lines when the editor does and follows the setting without reloading", async () => {
+    mocks.gitShow.mockResolvedValue(OLD);
+    open("main.tex", "working");
+    await waitFor(() => expect(editorIn(".cm-merge-b").contentDOM).toHaveClass("cm-lineWrapping"));
+    const editable = editorIn(".cm-merge-b");
+    const reads = mocks.gitShow.mock.calls.length;
+    try {
+      act(() => useSettingsStore.setState({ editorLineWrap: false }));
+      expect(editorIn(".cm-merge-b")).toBe(editable);
+      expect(editable.contentDOM).not.toHaveClass("cm-lineWrapping");
+      expect(editorIn(".cm-merge-a").contentDOM).not.toHaveClass("cm-lineWrapping");
+      expect(mocks.gitShow).toHaveBeenCalledTimes(reads);
+      cleanup();
+      useDiffStore.setState({ diffs: [], activeKey: null });
+      open("main.tex", "working");
+      await waitFor(() => expect(editorIn(".cm-merge-a").state.doc.toString()).toBe(OLD));
+      expect(editorIn(".cm-merge-b").contentDOM).not.toHaveClass("cm-lineWrapping");
+    } finally {
+      useSettingsStore.setState({ editorLineWrap: true });
+    }
   });
 });
 

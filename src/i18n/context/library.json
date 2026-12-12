@@ -14,7 +14,8 @@
     "aqua": "Cover colour of a project book on the shelf",
     "cyan": "Cover colour of a project book on the shelf",
     "mint": "Cover colour of a project book on the shelf",
-    "spring": "Cover colour of a project book on the shelf"
+    "spring": "Cover colour of a project book on the shelf",
+    "custom": "Last row of a project's colour menu, which opens a colour picker. Also the cover colour search filter for any colour outside the named ones"
   },
   "home": {
     "resetFilters": "Button that returns every advanced filter to its default",

@@ -380,10 +380,6 @@
         "label": "Beeld",
         "title": "Accepteert afbeeldingen"
       }
-    },
-    "listChange": {
-      "none": "Geen wijzigingen",
-      "summary": "{{added}} toegevoegd, {{removed}} verwijderd"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "TinyTeX verwijderd."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Artikel lezen",
-      "alphaxivSearch": "Artikelen zoeken",
-      "compile": "Document compileren",
-      "getLog": "Compileerlogboek lezen",
-      "insertFigure": "Figuur invoegen",
-      "listFiles": "Projectbestanden opsommen",
-      "literatureSearch": "Literatuur zoeken",
-      "previewFigure": "Figuur bekijken",
-      "projectLibrarySearch": "Projectbronnen doorzoeken",
-      "projectMap": "Project in kaart brengen",
-      "readFile": "Bestand lezen",
-      "readLinkedFile": "Gekoppeld bestand lezen",
-      "readPdfText": "Gecompileerde PDF lezen",
-      "readResearchRootFile": "Gekoppeld bestand lezen",
-      "runCommand": "Opdracht uitvoeren",
-      "searchProject": "Project doorzoeken",
-      "sendMessage": "Gedelegeerde taak bijwerken",
-      "spawnAgent": "Gedelegeerde taak starten",
-      "verifyCitation": "Citatie controleren",
-      "verifyPdfPages": "PDF-pagina's controleren",
-      "waitAgent": "Wachten op gedelegeerde taak"
-    },
     "skillsBudgetNotice": "Codex kon niet al zijn vaardigheden opsommen. Het houdt 2% van de context vrij voor beschrijvingen van vaardigheden, dus maak de map met vaardigheden kleiner of vraag een vaardigheid bij naam.",
     "status": {
       "cancelled": "Gestopt",
-      "declined": "Geweigerd",
-      "done": "Klaar",
-      "failed": "Mislukt",
-      "failedWithCode": "Mislukt met afsluitcode {{code}}",
-      "interrupted": "Onderbroken",
-      "running": "Bezig",
       "timedOut": "Time-out"
     },
     "summary": {
       "citationUnverified": "Geen overeenkomend record gevonden",
       "citationVerified": "Geverifieerd door de citatiedienst",
       "compileFailed": "Compileren mislukt",
+      "compileSkipped": "Compileren overgeslagen",
       "compileSucceeded": "Succesvol gecompileerd",
       "diagnostics_one": "{{count}} diagnose",
       "diagnostics_other": "{{count}} diagnoses",

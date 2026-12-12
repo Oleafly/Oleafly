@@ -3,6 +3,7 @@ use super::*;
 #[cfg(unix)]
 use crate::proc::NoConsole as _;
 use crate::test_wait;
+use std::sync::atomic::AtomicUsize;
 
 #[test]
 fn reload_rejects_an_in_flight_terminal_open() {
@@ -13,10 +14,10 @@ fn reload_rejects_an_in_flight_terminal_open() {
     let result = open_terminal_with_ticket(
         directory.path(),
         ticket,
-        80,
-        24,
-        Channel::new(|_| Ok(())),
+        (80, 24),
+        Some(Channel::new(|_| Ok(()))),
         nonreading_terminal_fixture(),
+        SessionDetails::default(),
     );
     assert!(result.unwrap_err().contains("reloaded"));
     let sessions = SESSIONS.lock().unwrap();
@@ -26,6 +27,50 @@ fn reload_rejects_an_in_flight_terminal_open() {
         .sessions
         .values()
         .any(|record| record.owner == owner));
+}
+
+#[test]
+fn a_first_only_open_starts_one_detached_shell_per_window_and_project() {
+    let directory = tempfile::tempdir().unwrap();
+    let owner = SessionOwner::new("first-only-open", "proj");
+    let open = || {
+        open_terminal_with_ticket(
+            directory.path(),
+            TerminalOpenTicket {
+                first_only: true,
+                ..terminal_open_ticket(owner.clone())
+            },
+            (80, 24),
+            None,
+            nonreading_terminal_fixture(),
+            SessionDetails {
+                slot: 1,
+                ..SessionDetails::default()
+            },
+        )
+    };
+    let id = open().unwrap();
+    let listed = list_terminals(&owner);
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].slot, 1);
+    assert!(!listed[0].attached);
+    assert_eq!(open().unwrap_err(), PROJECT_HAS_TERMINAL);
+    assert_eq!(list_terminals(&owner).len(), 1);
+    let elsewhere = SessionOwner::new("first-only-open", "other");
+    let other = open_terminal_with_ticket(
+        directory.path(),
+        TerminalOpenTicket {
+            first_only: true,
+            ..terminal_open_ticket(elsewhere.clone())
+        },
+        (80, 24),
+        None,
+        nonreading_terminal_fixture(),
+        SessionDetails::default(),
+    )
+    .unwrap();
+    kill_terminal(&owner, &id).unwrap();
+    kill_terminal(&elsewhere, &other).unwrap();
 }
 
 #[test]
@@ -82,8 +127,9 @@ async fn oversized_pastes_are_rejected_whole_and_leave_the_terminal_usable() {
     let error = writer
         .enqueue(&"x".repeat(MAX_PENDING_INPUT_BYTES + 1))
         .unwrap_err();
-    assert!(error.contains("Paste 4 MiB or less"));
-    assert_eq!(writer.pending_bytes.load(Ordering::Acquire), 0);
+    assert_eq!(error, InputFailure::PasteTooLarge);
+    assert_eq!(String::from(error), "paste_too_large");
+    assert_eq!(writer.pending_bytes(), 0);
     writer
         .enqueue("echo ready\n")
         .unwrap()
@@ -133,10 +179,13 @@ async fn blocked_terminal_input_is_bounded_ordered_and_does_not_block_the_caller
         .recv_timeout(std::time::Duration::from_secs(2))
         .unwrap();
     let second = writer.enqueue("second").unwrap();
-    assert!(writer
-        .enqueue(&"x".repeat(MAX_PENDING_INPUT_BYTES))
-        .is_err());
-    assert_eq!(writer.pending_bytes.load(Ordering::Acquire), 11);
+    assert_eq!(
+        writer
+            .enqueue(&"x".repeat(MAX_PENDING_INPUT_BYTES))
+            .unwrap_err(),
+        InputFailure::InputBusy
+    );
+    assert_eq!(writer.pending_bytes(), 11);
     resume.send(()).unwrap();
     first.await.unwrap().unwrap();
     started_rx
@@ -145,7 +194,88 @@ async fn blocked_terminal_input_is_bounded_ordered_and_does_not_block_the_caller
     resume.send(()).unwrap();
     second.await.unwrap().unwrap();
     assert_eq!(*output.lock().unwrap(), b"firstsecond");
-    assert_eq!(writer.pending_bytes.load(Ordering::Acquire), 0);
+    assert_eq!(writer.pending_bytes(), 0);
+}
+
+#[tokio::test]
+async fn an_interrupt_drops_a_queued_paste_and_closes_its_bracket() {
+    struct SlowWriter {
+        started: std::sync::mpsc::Sender<()>,
+        resume: std::sync::mpsc::Receiver<()>,
+        output: Arc<Mutex<Vec<u8>>>,
+        first: bool,
+    }
+    impl Write for SlowWriter {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            if self.first {
+                self.first = false;
+                self.started.send(()).unwrap();
+                self.resume.recv().unwrap();
+            }
+            self.output.lock().unwrap().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let (started, started_rx) = std::sync::mpsc::channel();
+    let (resume, resume_rx) = std::sync::mpsc::channel();
+    let output = Arc::new(Mutex::new(Vec::new()));
+    let writer = TerminalWriter::start(
+        Box::new(SlowWriter {
+            started,
+            resume: resume_rx,
+            output: Arc::clone(&output),
+            first: true,
+        }),
+        None,
+    )
+    .unwrap();
+    let body = "y".repeat(MAX_PENDING_INPUT_BYTES / 2 - 16);
+    let paste = writer
+        .enqueue(&format!("\u{1b}[200~{body}\u{1b}[201~"))
+        .unwrap();
+    started_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    let queued = writer
+        .enqueue(&format!("\u{1b}[200~{body}\u{1b}[201~"))
+        .unwrap();
+    let enter = writer.enqueue("\r").unwrap();
+    let interrupt = writer.enqueue("\u{3}").unwrap();
+    resume.send(()).unwrap();
+    interrupt.await.unwrap().unwrap();
+    assert!(paste.await.unwrap().is_err());
+    assert!(queued.await.unwrap().is_err());
+    assert!(enter.await.unwrap().is_err());
+    let written = output.lock().unwrap().clone();
+    assert!(written.starts_with(PASTE_START));
+    assert!(
+        written.ends_with(b"\x1b[201~\x03"),
+        "{:?}",
+        &written[written.len() - 12..]
+    );
+    assert_eq!(written.len(), INPUT_SLICE_BYTES + PASTE_END.len() + 1);
+    assert_eq!(writer.pending_bytes(), 0);
+    writer.enqueue("ls\r").unwrap().await.unwrap().unwrap();
+}
+
+#[tokio::test]
+async fn an_interrupt_outside_a_paste_is_written_alone() {
+    let output = Arc::new(Mutex::new(Vec::new()));
+    struct Recorder(Arc<Mutex<Vec<u8>>>);
+    impl Write for Recorder {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let writer = TerminalWriter::start(Box::new(Recorder(Arc::clone(&output))), None).unwrap();
+    writer.enqueue("sleep 5\r").unwrap().await.unwrap().unwrap();
+    writer.enqueue("\u{4}").unwrap().await.unwrap().unwrap();
+    assert_eq!(*output.lock().unwrap(), b"sleep 5\r\x04");
 }
 
 #[tokio::test]
@@ -159,9 +289,23 @@ async fn terminal_writer_reports_io_failure_and_rejects_more_input() {
             Ok(())
         }
     }
-    let writer = TerminalWriter::start(Box::new(FailedWriter), None).unwrap();
+    let notices = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&notices);
+    let writer = TerminalWriter::start(
+        Box::new(FailedWriter),
+        Some(Box::new(move |event| {
+            seen.lock()
+                .unwrap()
+                .push(serde_json::to_value(event).unwrap());
+        })),
+    )
+    .unwrap();
     assert!(writer.enqueue("hello").unwrap().await.unwrap().is_err());
-    assert!(writer.enqueue("again").is_err());
+    assert_eq!(writer.enqueue("again").unwrap_err(), InputFailure::Closed);
+    let notices = notices.lock().unwrap();
+    assert_eq!(notices.len(), 1);
+    assert_eq!(notices[0]["event"], "input_error");
+    assert_eq!(notices[0]["code"], "failed");
 }
 
 #[test]
@@ -390,7 +534,11 @@ fn child_exit_sends_a_terminal_exit_event() {
         }
         match events_rx.recv_timeout(remaining) {
             Ok(event) => {
-                let is_exit = event == serde_json::json!({ "event": "exit" });
+                let is_exit = event["event"] == "exit";
+                if is_exit {
+                    assert_eq!(event["code"], 0, "{event:?}");
+                    assert!(event["signal"].is_null(), "{event:?}");
+                }
                 events.push(event);
                 if is_exit {
                     break true;
@@ -487,7 +635,7 @@ fn terminal_sessions_require_the_creating_window_and_project() {
 }
 
 #[test]
-fn a_reload_stops_only_the_reloading_project_window_shells() {
+fn a_reload_detaches_only_the_reloading_project_window_shells() {
     let app = tauri::test::mock_builder()
         .build(tauri::test::mock_context(tauri::test::noop_assets()))
         .unwrap();
@@ -856,8 +1004,10 @@ fn an_ack_that_comes_back_during_the_send_is_counted() {
     queue.send(b"hello".to_vec()).unwrap();
     queue.send(b" world".to_vec()).unwrap();
     drop(queue);
-    emit_output("term-ack-during-send", &chunks, &channel, &flow);
+    let output = SessionOutput::new(Some(channel), Arc::clone(&flow), (80, 24));
+    emit_output("term-ack-during-send", &chunks, &output, &flow);
     assert_eq!(flow.unacked(), 0);
+    assert_eq!(output.lock().history.snapshot(), "hello world");
 }
 
 #[cfg(unix)]
@@ -1040,8 +1190,44 @@ async fn hidden_terminal_starts_and_closes_without_a_cursor_response() {
     .expect("hidden terminal did not finish native teardown");
 }
 
+fn event_channel() -> (
+    Channel<TerminalEvent>,
+    tokio::sync::mpsc::UnboundedReceiver<serde_json::Value>,
+) {
+    let (events, received) = tokio::sync::mpsc::unbounded_channel();
+    let channel = Channel::new(move |body| {
+        let _ = events.send(body.deserialize::<serde_json::Value>().unwrap());
+        Ok(())
+    });
+    (channel, received)
+}
+
+async fn next_event_where(
+    events: &mut tokio::sync::mpsc::UnboundedReceiver<serde_json::Value>,
+    wanted: impl Fn(&serde_json::Value) -> bool,
+) -> serde_json::Value {
+    tokio::time::timeout(test_wait::CHILD_PATIENCE, async {
+        while let Some(event) = events.recv().await {
+            if wanted(&event) {
+                return event;
+            }
+        }
+        panic!("terminal event stream closed");
+    })
+    .await
+    .expect("the terminal event never came")
+}
+
+fn drain_events(events: &mut tokio::sync::mpsc::UnboundedReceiver<serde_json::Value>) -> usize {
+    let mut count = 0;
+    while events.try_recv().is_ok() {
+        count += 1;
+    }
+    count
+}
+
 #[tokio::test]
-async fn disconnecting_output_during_a_large_paste_reaps_the_shell() {
+async fn a_failed_send_detaches_and_the_shell_keeps_running() {
     let project = tempfile::tempdir().unwrap();
     let disconnect = Arc::new(AtomicBool::new(false));
     let close_channel = Arc::clone(&disconnect);
@@ -1056,7 +1242,7 @@ async fn disconnecting_output_during_a_large_paste_reaps_the_shell() {
         let _ = events.send(body.deserialize::<serde_json::Value>().unwrap());
         Ok(())
     });
-    let owner = SessionOwner::new("main", "paste-disconnect");
+    let owner = SessionOwner::new("main", "send-failure-detaches");
     let id = open_terminal(
         project.path(),
         owner.clone(),
@@ -1068,130 +1254,253 @@ async fn disconnecting_output_during_a_large_paste_reaps_the_shell() {
     .unwrap();
     let session = TerminalTestSession { owner, id };
     wait_for_terminal_ready(&mut received).await;
-    let child = {
+    disconnect.store(true, Ordering::Release);
+    tokio::time::timeout(test_wait::CHILD_PATIENCE, async {
+        while !rejected.load(Ordering::Acquire) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("terminal never observed the disconnected output channel");
+
+    let listed = list_terminals(&session.owner);
+    assert_eq!(listed.len(), 1);
+    assert!(!listed[0].attached);
+    assert!(write_terminal(&session.owner, &session.id, "still here").is_ok());
+
+    let (channel, mut events) = event_channel();
+    attach_terminal(&session.owner, &session.id, (100, 30), channel).unwrap();
+    let snapshot = next_event_where(&mut events, |event| event["event"] == "snapshot").await;
+    assert!(
+        snapshot["data"].as_str().unwrap().contains("READY"),
+        "{snapshot:?}"
+    );
+    let listed = list_terminals(&session.owner);
+    assert!(listed[0].attached);
+    assert_eq!((listed[0].cols, listed[0].rows), (100, 30));
+}
+
+#[tokio::test]
+async fn attaching_replays_history_and_moves_the_output_to_the_new_view() {
+    let project = tempfile::tempdir().unwrap();
+    let (first, mut first_events) = event_channel();
+    let owner = SessionOwner::new("main", "attach-moves-output");
+    let id = open_terminal(
+        project.path(),
+        owner.clone(),
+        80,
+        24,
+        first,
+        nonreading_terminal_fixture(),
+    )
+    .unwrap();
+    let session = TerminalTestSession { owner, id };
+    wait_for_terminal_ready(&mut first_events).await;
+
+    let (second, mut second_events) = event_channel();
+    let attached = attach_terminal(&session.owner, &session.id, (0, 0), second).unwrap();
+    assert_eq!(attached.id, session.id);
+    assert_eq!((attached.cols, attached.rows), (80, 24));
+    let first_event = next_event_where(&mut second_events, |_| true).await;
+    assert_eq!(first_event["event"], "snapshot");
+    let data = first_event["data"].as_str().unwrap();
+    assert!(data.contains("READY"), "{data:?}");
+    assert_eq!(first_event["bytes"].as_u64().unwrap() as usize, data.len());
+
+    drain_events(&mut first_events);
+    next_event_where(&mut second_events, |event| event["event"] == "output").await;
+    next_event_where(&mut second_events, |event| event["event"] == "output").await;
+    assert_eq!(
+        drain_events(&mut first_events),
+        0,
+        "the old view still receives output"
+    );
+
+    let stale = 0;
+    detach_terminal(&session.owner, &session.id, Some(stale));
+    next_event_where(&mut second_events, |event| event["event"] == "output").await;
+}
+
+#[tokio::test]
+async fn a_detached_session_keeps_recording_until_the_next_attach() {
+    let project = tempfile::tempdir().unwrap();
+    let (channel, mut events) = event_channel();
+    let channel_id = channel.id();
+    let owner = SessionOwner::new("main", "detached-records");
+    let id = open_terminal(
+        project.path(),
+        owner.clone(),
+        80,
+        24,
+        channel,
+        nonreading_terminal_fixture(),
+    )
+    .unwrap();
+    let session = TerminalTestSession { owner, id };
+    wait_for_terminal_ready(&mut events).await;
+    detach_terminal(&session.owner, &session.id, Some(channel_id));
+    drain_events(&mut events);
+    let recorded = || {
         let sessions = SESSIONS.lock().unwrap();
-        Arc::clone(
+        let output = Arc::clone(
             &sessions
                 .as_ref()
                 .unwrap()
                 .get(&session.id, &session.owner)
                 .unwrap()
-                .child,
-        )
+                .output,
+        );
+        drop(sessions);
+        let snapshot = output.lock().history.snapshot();
+        snapshot.matches('.').count()
     };
-    let receipt = write_terminal(&session.owner, &session.id, &"paste\n".repeat(80_000)).unwrap();
-    disconnect.store(true, Ordering::Release);
-    let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(5);
-    tokio::time::timeout_at(deadline, async {
-        while !rejected.load(Ordering::Acquire) {
-            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .expect("terminal never observed the disconnected output channel");
-    let _ = tokio::time::timeout_at(deadline, receipt)
-        .await
-        .expect("terminal input did not settle after disconnect");
-    tokio::time::timeout_at(deadline, async {
-        loop {
-            let exited = child
-                .try_lock()
-                .ok()
-                .and_then(|mut child| child.try_wait().ok().flatten())
-                .is_some();
-            if exited {
-                break;
-            }
-            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .expect("terminal shell did not exit after disconnect");
-    assert!(write_terminal(&session.owner, &session.id, "more").is_err());
+    let before = recorded();
+    let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
+    while recorded() < before + 3 && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(
+        recorded() >= before + 3,
+        "a detached shell stopped recording"
+    );
+    assert_eq!(
+        drain_events(&mut events),
+        0,
+        "a detached view still receives output"
+    );
 }
 
-#[cfg(unix)]
 #[test]
-fn closed_output_channel_kills_the_login_shell() {
-    use std::os::unix::fs::PermissionsExt;
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    use std::sync::{Arc, Barrier};
-
-    let root = std::env::temp_dir().join(format!(
-        "oleafly-terminal-channel-close-{}",
-        std::process::id()
-    ));
-    std::fs::remove_dir_all(&root).ok();
-    let project = root.join("projects/proj");
-    std::fs::create_dir_all(&project).unwrap();
-    let shell = root.join("test-shell.sh");
-    std::fs::write(
-        &shell,
-        b"#!/bin/sh\ntrap '' HUP\nprintf '%s\\n' \"$$\" > terminal.pid\nprintf ready\nread ignored\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(&shell, std::fs::Permissions::from_mode(0o700)).unwrap();
-    let channel_entered = Arc::new(Barrier::new(2));
-    let close_channel = Arc::new(Barrier::new(2));
-    let send_attempts = Arc::new(AtomicUsize::new(0));
-    let callback_entered = Arc::clone(&channel_entered);
-    let callback_close = Arc::clone(&close_channel);
-    let callback_attempts = Arc::clone(&send_attempts);
-    let channel = Channel::new(move |_| {
-        if callback_attempts.fetch_add(1, Ordering::SeqCst) == 0 {
-            callback_entered.wait();
-            callback_close.wait();
-        }
-        Err(tauri::Error::AssetNotFound("closed".into()))
-    });
-
-    let owner = SessionOwner::new("main", "proj");
-    let session_id = open_terminal(
-        &project,
+fn a_page_load_detaches_the_window_and_keeps_its_shells() {
+    let project = tempfile::tempdir().unwrap();
+    let delivered = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&delivered);
+    let owner = SessionOwner::new("project-detach-on-load", "proj");
+    let id = open_terminal(
+        project.path(),
         owner.clone(),
         80,
         24,
-        channel,
-        CommandBuilder::new(&shell),
+        Channel::new(move |_| {
+            counted.fetch_add(1, Ordering::AcqRel);
+            Ok(())
+        }),
+        nonreading_terminal_fixture(),
     )
     .unwrap();
-    channel_entered.wait();
-    let pid_path = project.join("terminal.pid");
-    let pid = std::fs::read_to_string(&pid_path)
-        .unwrap()
-        .trim()
-        .to_string();
-    close_channel.wait();
+    let session = TerminalTestSession { owner, id };
+    let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
+    while delivered.load(Ordering::Acquire) == 0 && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let generation = || {
+        SESSIONS
+            .lock()
+            .unwrap()
+            .get_or_insert_with(SessionRegistry::default)
+            .generation("project-detach-on-load")
+    };
+    let before = generation();
+    detach_window_sessions("project-detach-on-load");
+    assert_ne!(generation(), before);
+    std::thread::sleep(Duration::from_millis(100));
+    let after_detach = delivered.load(Ordering::Acquire);
+    std::thread::sleep(Duration::from_millis(400));
+    assert_eq!(delivered.load(Ordering::Acquire), after_detach);
+    assert!(write_terminal(&session.owner, &session.id, "x").is_ok());
+    assert!(!list_terminals(&session.owner)[0].attached);
+    kill_terminal(&session.owner, &session.id).unwrap();
+    assert!(list_terminals(&session.owner).is_empty());
+}
 
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
-    let mut stopped = false;
-    while std::time::Instant::now() < deadline {
-        if !std::process::Command::new("kill")
-            .no_console()
-            .args(["-0", &pid])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
-            .is_ok_and(|status| status.success())
-        {
-            stopped = true;
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(20));
+#[cfg(unix)]
+#[tokio::test]
+async fn exits_report_their_code_or_signal() {
+    let project = tempfile::tempdir().unwrap();
+    for (script, field, expected) in [
+        ("exit 3", "code", serde_json::json!(3)),
+        ("kill -TERM $$", "signal", serde_json::json!("SIGTERM")),
+    ] {
+        let (channel, mut events) = event_channel();
+        let mut shell = CommandBuilder::new("/bin/sh");
+        shell.args(["-c", script]);
+        open_terminal(
+            project.path(),
+            SessionOwner::new("main", "exit-status"),
+            80,
+            24,
+            channel,
+            shell,
+        )
+        .unwrap();
+        let exit = next_event_where(&mut events, |event| event["event"] == "exit").await;
+        assert_eq!(exit[field], expected, "{script}: {exit:?}");
     }
-    if !stopped {
-        let _ = std::process::Command::new("kill")
-            .no_console()
-            .args(["-KILL", &pid])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn activity_names_a_running_program_and_goes_idle_after() {
+    let project = tempfile::tempdir().unwrap();
+    let (channel, mut events) = event_channel();
+    let mut shell = CommandBuilder::new("/bin/sh");
+    shell.arg("-i");
+    shell.env("ENV", "/dev/null");
+    shell.env("PS1", "$ ");
+    let owner = SessionOwner::new("main", "activity-labels");
+    let id = open_terminal(project.path(), owner.clone(), 80, 24, channel, shell).unwrap();
+    let session = TerminalTestSession { owner, id };
+    next_event_where(&mut events, |event| {
+        event["event"] == "output"
+            && event["data"]
+                .as_str()
+                .is_some_and(|data| data.contains('$'))
+    })
+    .await;
+    write_terminal(&session.owner, &session.id, "sleep 2\n").unwrap();
+    let busy = next_event_where(&mut events, |event| event["event"] == "activity").await;
+    assert_eq!(busy["busy"], true, "{busy:?}");
+    assert_eq!(busy["program"], "sleep", "{busy:?}");
+    assert!(list_terminals(&session.owner)[0].busy);
+    let idle = next_event_where(&mut events, |event| event["event"] == "activity").await;
+    assert_eq!(idle["busy"], false, "{idle:?}");
+    assert!(idle["program"].is_null(), "{idle:?}");
+}
+
+struct FakeSession(Option<Instant>);
+
+impl Evictable for FakeSession {
+    fn idle_since(&self) -> Option<Instant> {
+        self.0
     }
-    let _ = kill_terminal(&owner, &session_id);
-    std::thread::sleep(std::time::Duration::from_millis(100));
-    std::fs::remove_dir_all(&root).ok();
-    assert!(stopped);
-    assert_eq!(send_attempts.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn a_full_window_evicts_the_longest_detached_idle_shell_of_another_project() {
+    let mut registry = SessionRegistry::<FakeSession>::default();
+    let owner = SessionOwner::new("main", "alpha");
+    let older = Instant::now();
+    let newer = older + Duration::from_secs(1);
+    for _ in 0..MAX_WINDOW_SESSIONS - 3 {
+        registry.insert(owner.clone(), FakeSession(Some(older)));
+    }
+    let busy = registry.insert(SessionOwner::new("main", "beta"), FakeSession(None));
+    let oldest = registry.insert(SessionOwner::new("main", "beta"), FakeSession(Some(older)));
+    let recent = registry.insert(SessionOwner::new("main", "gamma"), FakeSession(Some(newer)));
+    registry.insert(SessionOwner::new("other", "beta"), FakeSession(Some(older)));
+
+    assert!(make_room(&mut registry, &owner).unwrap().is_some());
+    assert!(!registry.sessions.contains_key(&oldest));
+    assert!(registry.sessions.contains_key(&busy));
+    assert!(make_room(&mut registry, &owner).unwrap().is_none());
+
+    registry.insert(owner.clone(), FakeSession(Some(older)));
+    assert!(make_room(&mut registry, &owner).unwrap().is_some());
+    assert!(!registry.sessions.contains_key(&recent));
+
+    registry.insert(owner.clone(), FakeSession(Some(older)));
+    assert!(make_room(&mut registry, &owner).is_err());
+    assert!(registry.sessions.contains_key(&busy));
 }
 
 #[cfg(unix)]
@@ -1331,12 +1640,216 @@ fn an_idle_shell_is_not_busy() {
     .unwrap();
     let session = TerminalTestSession { owner, id };
     std::thread::sleep(Duration::from_millis(200));
-    let jobs: Vec<TerminalJob> =
-        foreground_probes(&session.owner, Some(std::slice::from_ref(&session.id)))
+    let jobs: Vec<TerminalJob> = foreground_probes(
+        &session.owner.window_label,
+        Some(&session.owner.project_id),
+        Some(std::slice::from_ref(&session.id)),
+    )
+    .unwrap()
+    .into_iter()
+    .filter_map(ForegroundProbe::job)
+    .collect();
+    assert_eq!(jobs, Vec::new());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_window_lists_its_shells_whatever_their_project() {
+    use std::collections::BTreeSet;
+
+    let folder = tempfile::tempdir().unwrap();
+    let open = |window: &str, project: &str| {
+        let mut shell = CommandBuilder::new("/bin/sh");
+        shell.args(["-c", "sleep 30"]);
+        let owner = SessionOwner::new(window, project);
+        let id = open_terminal(
+            folder.path(),
+            owner.clone(),
+            80,
+            24,
+            Channel::new(|_| Ok(())),
+            shell,
+        )
+        .unwrap();
+        TerminalTestSession { owner, id }
+    };
+    let paper = open("project-9061", "job-paper");
+    let thesis = open("project-9061", "job-thesis");
+    let elsewhere = open("project-9062", "job-paper");
+    let listed = |project: Option<&str>, ids: Option<&[String]>| -> BTreeSet<String> {
+        foreground_probes("project-9061", project, ids)
+            .unwrap()
+            .into_iter()
+            .map(|probe| probe.id)
+            .collect()
+    };
+
+    assert_eq!(
+        listed(None, None),
+        BTreeSet::from([paper.id.clone(), thesis.id.clone()])
+    );
+    assert_eq!(
+        listed(Some("job-paper"), None),
+        BTreeSet::from([paper.id.clone()])
+    );
+    assert_eq!(
+        listed(None, Some(&[thesis.id.clone(), elsewhere.id.clone()])),
+        BTreeSet::from([thesis.id.clone()])
+    );
+    for label in ["preview", "project-x", ""] {
+        assert_eq!(
+            foreground_probes(label, None, None).err().as_deref(),
+            Some("terminal is unavailable from this window")
+        );
+    }
+    assert!(foreground_probes("project-9061", Some("../job"), None).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shell_no_view_has_shown_never_asks_about_its_job() {
+    let project = tempfile::tempdir().unwrap();
+    let mut shell = CommandBuilder::new("/bin/sh");
+    shell.arg("-i");
+    shell.env("ENV", "/dev/null");
+    let owner = SessionOwner::new("project-9063", "autostarted");
+    let id = open_terminal_with_ticket(
+        project.path(),
+        terminal_open_ticket(owner.clone()),
+        (80, 24),
+        None,
+        shell,
+        SessionDetails::default(),
+    )
+    .unwrap();
+    let session = TerminalTestSession { owner, id };
+    write_terminal(&session.owner, &session.id, "sleep 30\n").unwrap();
+    let jobs = || -> Vec<String> {
+        foreground_probes(&session.owner.window_label, None, None)
+            .unwrap()
             .into_iter()
             .filter_map(ForegroundProbe::job)
-            .collect();
-    assert_eq!(jobs, Vec::new());
+            .map(|job| job.id)
+            .collect()
+    };
+    let running = || {
+        let sessions = SESSIONS.lock().unwrap();
+        let found = sessions
+            .as_ref()
+            .unwrap()
+            .sessions
+            .get(&session.id)
+            .unwrap();
+        found.session.probe(&session.id)
+    };
+    let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
+    while running().job().is_none() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(running().job().is_some());
+    assert_eq!(jobs(), Vec::<String>::new());
+
+    attach_terminal(
+        &session.owner,
+        &session.id,
+        (0, 0),
+        Channel::new(|_| Ok(())),
+    )
+    .unwrap();
+    detach_terminal(&session.owner, &session.id, None);
+    assert_eq!(jobs(), vec![session.id.clone()]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shell_that_exits_out_of_sight_can_still_be_shown_once() {
+    let project = tempfile::tempdir().unwrap();
+    let open = |label: &str| {
+        let mut shell = CommandBuilder::new("/bin/sh");
+        shell.args(["-c", "IFS= read -r line; echo last words; exit 3"]);
+        let owner = SessionOwner::new(label, "exits-hidden");
+        let id = open_terminal(
+            project.path(),
+            owner.clone(),
+            80,
+            24,
+            Channel::new(|_| Ok(())),
+            shell,
+        )
+        .unwrap();
+        detach_terminal(&owner, &id, None);
+        TerminalTestSession { owner, id }
+    };
+    let finished = open("project-9064");
+    let closed = open("project-9064");
+    let wait_until_exited = |id: &str| {
+        let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
+        loop {
+            let listed = list_terminals(&finished.owner);
+            if listed.iter().any(|info| info.id == id && info.exited) {
+                return;
+            }
+            assert!(Instant::now() < deadline, "{listed:?}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    for session in [&finished, &closed] {
+        write_terminal(&session.owner, &session.id, "go\n").unwrap();
+        wait_until_exited(&session.id);
+    }
+    assert!(foreground_probes("project-9064", None, None)
+        .unwrap()
+        .is_empty());
+
+    let (events, received) = std::sync::mpsc::channel();
+    let info = attach_terminal(
+        &finished.owner,
+        &finished.id,
+        (100, 40),
+        Channel::new(move |body| {
+            let _ = events.send(body.deserialize::<serde_json::Value>().unwrap());
+            Ok(())
+        }),
+    )
+    .unwrap();
+    assert!(info.exited);
+    let snapshot = received.recv_timeout(test_wait::CHILD_PATIENCE).unwrap();
+    assert!(snapshot["data"].as_str().unwrap().contains("last words"));
+    let exit = received.recv_timeout(test_wait::CHILD_PATIENCE).unwrap();
+    assert_eq!(exit["event"], "exit");
+    assert_eq!(exit["code"], 3);
+
+    kill_terminal(&closed.owner, &closed.id).unwrap();
+    assert!(list_terminals(&finished.owner).is_empty());
+    assert!(attach_terminal(
+        &finished.owner,
+        &finished.id,
+        (0, 0),
+        Channel::new(|_| Ok(())),
+    )
+    .is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shell_that_was_closed_is_not_kept_after_it_exits() {
+    let project = tempfile::tempdir().unwrap();
+    let mut shell = CommandBuilder::new("/bin/sh");
+    shell.args(["-c", "sleep 30"]);
+    let owner = SessionOwner::new("project-9065", "closed");
+    let id = open_terminal(
+        project.path(),
+        owner.clone(),
+        80,
+        24,
+        Channel::new(|_| Ok(())),
+        shell,
+    )
+    .unwrap();
+    detach_terminal(&owner, &id, None);
+    kill_terminal(&owner, &id).unwrap();
+    std::thread::sleep(HANGUP_GRACE + Duration::from_millis(500));
+    assert!(list_terminals(&owner).is_empty());
 }
 
 #[cfg(windows)]
@@ -1359,7 +1872,8 @@ fn a_running_command_makes_the_terminal_busy() {
     let deadline = Instant::now() + Duration::from_secs(10);
     let mut jobs: Vec<TerminalJob> = Vec::new();
     while Instant::now() < deadline {
-        jobs = foreground_probes(&session.owner, None)
+        jobs = foreground_probes("main", Some(&session.owner.project_id), None)
+            .unwrap()
             .into_iter()
             .filter_map(ForegroundProbe::job)
             .collect();
@@ -1591,6 +2105,7 @@ fn term_open_starts_in_a_project_folder_with_the_launch_env() {
             path: Some(shell.display().to_string()),
         }),
         launch: true,
+        slot: Some(4),
     };
     let opened = tauri::async_runtime::block_on(term_open(
         main.as_ref().clone(),
@@ -1609,6 +2124,11 @@ fn term_open_starts_in_a_project_folder_with_the_launch_env() {
     };
     assert_eq!(opened.shell, ShellKind::Posix);
     assert_eq!(opened.shell_id, ShellId::Custom);
+    let listed = list_terminals(&SessionOwner::new("main", "term-open-folder"));
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].slot, 4);
+    assert_eq!(listed[0].shell_id, ShellId::Custom);
+    assert_eq!(listed[0].root, opened.root);
     let host_root = std::path::PathBuf::from(opened.root.clone().unwrap());
     assert!(host_root.is_absolute());
     assert_eq!(

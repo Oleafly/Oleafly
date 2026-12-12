@@ -1,85 +1,99 @@
 import { Gauge } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import type { EffortLevel } from "@oleafly/ai-core";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import type { ChoiceItem } from "@/components/ai/assistant-contracts";
+import { choicePickerControl } from "@/components/ai/model-picker/ChoicePicker";
+import type { PickerT } from "@/components/ai/model-picker/composer-control";
+import type { ToolbarControl } from "@/components/ui/toolbar-overflow";
 
 const AUTO = "auto";
 
-export function EffortSelector({
-  choices,
+export interface EffortControlInput {
+  readonly t: PickerT;
+  readonly levels: readonly EffortLevel[];
+  readonly defaultLevel?: EffortLevel | null;
+  readonly value: EffortLevel | undefined;
+  readonly onChange: (next: EffortLevel | undefined) => void;
+  readonly disabled?: boolean;
+  readonly reason?: string;
+  readonly foldOrder?: number;
+}
+
+function thinkingSwitch(levels: readonly EffortLevel[]): boolean {
+  return levels.length === 1 && levels[0] === "none";
+}
+
+function levelLabel(t: PickerT, level: EffortLevel, levels: readonly EffortLevel[]): string {
+  if (level === "none" && thinkingSwitch(levels)) return t(($) => $.common.state.off);
+  return t(($) => $.ai.effort.levels[level]);
+}
+
+export function chosenEffortLabel(
+  t: PickerT,
+  value: EffortLevel | undefined,
+  levels: readonly EffortLevel[],
+): string | undefined {
+  return value !== undefined && levels.includes(value) ? levelLabel(t, value, levels) : undefined;
+}
+
+function shownDefault(levels: readonly EffortLevel[], defaultLevel: EffortLevel | null | undefined): EffortLevel | null {
+  return defaultLevel && levels.includes(defaultLevel) ? defaultLevel : null;
+}
+
+function effortItems(t: PickerT, levels: readonly EffortLevel[], defaultLevel: EffortLevel | null): ChoiceItem[] {
+  const badge = t(($) => $.common.state.default);
+  if (thinkingSwitch(levels)) {
+    return [
+      { value: "none", label: levelLabel(t, "none", levels) },
+      { value: AUTO, label: t(($) => $.common.state.on), badge },
+    ];
+  }
+  const rows: ChoiceItem[] = levels.map((level) => ({
+    value: level,
+    label: levelLabel(t, level, levels),
+    ...(level === defaultLevel ? { badge } : {}),
+  }));
+  if (defaultLevel) return rows;
+  return [{ value: AUTO, label: t(($) => $.ai.effort.auto), badge }, ...rows];
+}
+
+function currentValue(
+  levels: readonly EffortLevel[],
+  defaultLevel: EffortLevel | null,
+  value: EffortLevel | undefined,
+): string {
+  if (value !== undefined && levels.includes(value)) return value;
+  return defaultLevel ?? AUTO;
+}
+
+export function effortControl({
+  t,
+  levels,
+  defaultLevel,
   value,
   onChange,
-  disabled = false,
-}: Readonly<{
-  choices: readonly EffortLevel[];
-  value: EffortLevel | undefined;
-  onChange: (next: EffortLevel | undefined) => void;
-  disabled?: boolean;
-}>) {
-  const { t } = useTranslation(["common", "ai"]);
-  if (choices.length === 0) return null;
-  const levelLabel = (level: EffortLevel) => t(($) => $.ai.effort.levels[level]);
-  const current = value !== undefined && choices.includes(value) ? value : undefined;
-  const shown = current ? levelLabel(current) : t(($) => $.ai.effort.auto);
+  disabled,
+  reason,
+  foldOrder,
+}: EffortControlInput): ToolbarControl | null {
+  if (levels.length === 0) return null;
+  const fallback = shownDefault(levels, defaultLevel);
+  const items = effortItems(t, levels, fallback);
+  const current = currentValue(levels, fallback, value);
+  const shown = items.find((item) => item.value === current)?.label ?? "";
   const name = t(($) => $.ai.effort.ariaLabel, { level: shown });
-  return (
-    <span className="ai-composer-effort inline-flex shrink-0">
-      <DropdownMenu>
-        <Tooltip
-          label={
-            <>
-              <span className="block">{name}</span>
-              <span className="block font-normal">{t(($) => $.ai.effort.tooltip)}</span>
-            </>
-          }
-        >
-          <DropdownMenuTrigger asChild disabled={disabled}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-label={name}
-              data-testid="ai-effort-selector"
-              className="ai-composer-effort-trigger h-7 shrink-0 gap-1 px-2 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent"
-            >
-              <Gauge />
-              <span className="ai-composer-effort-value">{shown}</span>
-            </Button>
-          </DropdownMenuTrigger>
-        </Tooltip>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel>{t(($) => $.ai.effort.label)}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuRadioGroup
-            value={current ?? AUTO}
-            onValueChange={(next) => onChange(next === AUTO ? undefined : (next as EffortLevel))}
-          >
-            <DropdownMenuRadioItem value={AUTO}>
-              <span className="flex min-w-0 flex-col">
-                <span>{t(($) => $.ai.effort.auto)}</span>
-                <span className="text-[0.6875rem] text-muted-foreground">
-                  {t(($) => $.ai.effort.autoDescription)}
-                </span>
-              </span>
-            </DropdownMenuRadioItem>
-            {choices.map((level) => (
-              <DropdownMenuRadioItem key={level} value={level}>
-                {levelLabel(level)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </span>
-  );
+  return choicePickerControl({
+    id: "effort",
+    items,
+    value: current,
+    onChange: (next) => onChange(next === AUTO ? undefined : levels.find((level) => level === next)),
+    name,
+    icon: Gauge,
+    heading: t(($) => $.ai.effort.heading),
+    tooltip: [name, t(($) => $.ai.effort.tooltip)],
+    disabled,
+    reason: reason ?? t(($) => $.ai.composer.lockedWhileRunning),
+    card: { shortcut: "assistantEffort" },
+    testId: "ai-effort-selector",
+    foldOrder,
+  });
 }

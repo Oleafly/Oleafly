@@ -389,10 +389,6 @@
         "label": "Visione",
         "title": "Accetta immagini"
       }
-    },
-    "listChange": {
-      "none": "Nessuna modifica",
-      "summary": "{{added}} aggiunti, {{removed}} rimossi"
     }
   },
   "navigation": {
@@ -596,44 +592,16 @@
     "removed": "TinyTeX rimosso."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Leggi l'articolo",
-      "alphaxivSearch": "Cerca articoli",
-      "compile": "Compila il documento",
-      "getLog": "Leggi il log di compilazione",
-      "insertFigure": "Inserisci una figura",
-      "listFiles": "Elenca i file del progetto",
-      "literatureSearch": "Cerca nella letteratura",
-      "previewFigure": "Anteprima della figura",
-      "projectLibrarySearch": "Cerca nelle fonti del progetto",
-      "projectMap": "Mappa il progetto",
-      "readFile": "Leggi il file",
-      "readLinkedFile": "Leggi il file collegato",
-      "readPdfText": "Leggi il PDF compilato",
-      "readResearchRootFile": "Leggi il file collegato",
-      "runCommand": "Esegui il comando",
-      "searchProject": "Cerca nel progetto",
-      "sendMessage": "Aggiorna l'attività delegata",
-      "spawnAgent": "Avvia un'attività delegata",
-      "verifyCitation": "Controlla la citazione",
-      "verifyPdfPages": "Controlla le pagine del PDF",
-      "waitAgent": "Attendi l'attività delegata"
-    },
     "skillsBudgetNotice": "Codex non è riuscito a elencare tutte le sue skill. Riserva il 2% del contesto alle descrizioni delle skill, quindi riduci la cartella delle skill oppure chiedine una per nome.",
     "status": {
       "cancelled": "Fermato",
-      "declined": "Rifiutato",
-      "done": "Completato",
-      "failed": "Non riuscito",
-      "failedWithCode": "Non riuscito con codice di uscita {{code}}",
-      "interrupted": "Interrotto",
-      "running": "In esecuzione",
       "timedOut": "Scaduto"
     },
     "summary": {
       "citationUnverified": "Nessun record corrispondente trovato",
       "citationVerified": "Verificata dal servizio di citazioni",
       "compileFailed": "Compilazione non riuscita",
+      "compileSkipped": "Compilazione saltata",
       "compileSucceeded": "Compilato senza errori",
       "diagnostics_one": "{{count}} diagnostica",
       "diagnostics_many": "{{count}} diagnostiche",

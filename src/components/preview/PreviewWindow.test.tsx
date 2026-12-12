@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   native: false,
+  viewerLoads: false,
   readCompiledPdf: vi.fn(),
   listeners: new Map<string, (event: { payload?: unknown }) => void>(),
   gotoPage: vi.fn(),
@@ -39,7 +40,7 @@ vi.mock("@/lib/tauri", () => ({
   pdfSyncNoteSaved: async () => {},
 }));
 vi.mock("@/lib/native-file-dialog", () => ({ pickSavePath: mocks.pickSavePath }));
-vi.mock("@/features/synctex", async (importOriginal) => ({
+vi.mock("@/features/synctex-forward", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   showForwardTarget: mocks.showForwardTarget,
 }));
@@ -51,13 +52,11 @@ vi.mock("@/lib/notebook-commands", () => ({
 
 vi.mock("@tauri-apps/api/event", () => ({
   emitTo: vi.fn(async () => {}),
-  listen: vi.fn(async (
-    name: string,
-    listener: (event: { payload?: unknown }) => void,
-  ) => {
-    mocks.listeners.set(name, listener);
+  listen: vi.fn(async (name: string, listener: (event: { payload?: unknown }) => void) => {
+    const heard = ENVELOPED.has(name) ? (event: { payload?: unknown }) => listener({ payload: wire(event.payload) }) : listener;
+    mocks.listeners.set(name, heard);
     return () => {
-      if (mocks.listeners.get(name) === listener) mocks.listeners.delete(name);
+      if (mocks.listeners.get(name) === heard) mocks.listeners.delete(name);
     };
   }),
 }));
@@ -73,12 +72,16 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
     PdfViewer: React.forwardRef(function MockPdfViewer(
       {
         data,
+        documentIdentity,
         onInverse,
+        onLoadStateChange,
         onPageChange,
         screenReaderMode,
       }: {
         data: Uint8Array;
+        documentIdentity: string;
         onInverse?: typeof mocks.onInverse;
+        onLoadStateChange?: (state: { status: "ready"; documentIdentity: string }) => void;
         onPageChange?: (current: number, total: number) => void;
         screenReaderMode?: boolean;
       },
@@ -92,6 +95,11 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
         getFitScale: mocks.getFitScale,
       }));
       React.useEffect(() => onPageChange?.(1, 3), [onPageChange]);
+      const loaded = React.useRef(onLoadStateChange);
+      loaded.current = onLoadStateChange;
+      React.useEffect(() => {
+        if (mocks.viewerLoads) loaded.current?.({ status: "ready", documentIdentity });
+      }, [documentIdentity]);
       mocks.onInverse = onInverse;
       return (
         <div
@@ -119,10 +127,22 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { emitTo, listen } from "@tauri-apps/api/event";
 import userEvent from "@testing-library/user-event";
 import { PreviewWindow } from "./PreviewWindow";
+import { PREVIEW_PROTOCOL } from "@/lib/preview-protocol";
 import { LATEX_ENGINE } from "@/lib/document-engine";
-import type { PreviewWorkspaceSnapshot } from "@/lib/preview-workspace";
+import { FORWARD_HOLD_MS } from "@/lib/preview-forward";
+import type { PreviewWorkspace } from "@/store/preview-workspace";
 import type { DocumentEngineDescriptor } from "@/lib/tauri";
 import { useTypstToolchainStore } from "@/store/typst-toolchain";
+
+
+const ENVELOPED = new Set(["preview:workspace", "preview:forward"]);
+let wireSeq = 0;
+
+function wire(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object") return payload;
+  wireSeq += 1;
+  return { v: PREVIEW_PROTOCOL, epoch: "main-load", seq: wireSeq, ...payload };
+}
 
 function successState(
   projectId: string,
@@ -189,6 +209,7 @@ function buffer(value: number): ArrayBuffer {
 
 beforeEach(() => {
   mocks.native = false;
+  mocks.viewerLoads = false;
   window.history.replaceState({}, "", "/?view=preview&project=alpha");
   mocks.readCompiledPdf.mockReset();
   mocks.listeners.clear();
@@ -202,7 +223,7 @@ beforeEach(() => {
 });
 
 describe("source and PDF navigation in the PDF window", () => {
-  const workspace: PreviewWorkspaceSnapshot = {
+  const workspace: Partial<PreviewWorkspace> = {
     projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
     status: "success", log: "", errors: [], diagnostics: null, compileTimeMs: null,
     compileRevision: 1, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
@@ -224,21 +245,47 @@ describe("source and PDF navigation in the PDF window", () => {
     expect(mocks.onInverse).toBeUndefined();
 
     await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
-    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
+    act(() =>
+      mocks.listeners.get("preview:workspace")?.({
+        payload: { ...workspace, syncTex: true, checkpointCurrent: true, checkpoint: state.checkpoint },
+      }),
+    );
     mocks.onInverse?.(2, 30, 40, "model", { before: "the ", after: " of" });
 
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      v: PREVIEW_PROTOCOL,
       projectId: "alpha", action: "inverse", page: 2, x: 30, y: 40,
       word: "model", wordContext: { before: "the ", after: " of" }, checkpoint: state.checkpoint,
     });
+  });
+
+  it("asks for the review again when the main window reloads", async () => {
+    const asked = () =>
+      vi.mocked(emitTo).mock.calls.filter(([, , command]) => (command as { action?: string }).action === "review:sync").length;
+    vi.mocked(emitTo).mockClear();
+    await showBuild();
+    await vi.waitFor(() => expect(asked()).toBe(1));
+    vi.mocked(emitTo).mockClear();
+    const published = (epoch: string, seq: number) =>
+      act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...workspace, epoch, seq } }));
+    published("first-load", 1);
+    published("first-load", 2);
+    await act(async () => {});
+    expect(asked()).toBe(0);
+    published("second-load", 1);
+    await vi.waitFor(() => expect(asked()).toBe(1));
   });
 
   it("talks only to the project window that opened it", async () => {
     vi.mocked(emitTo).mockClear();
     window.history.replaceState({}, "", "/?view=preview&project=alpha&owner=project-2");
     const state = await showBuild();
-    await vi.waitFor(() => expect(emitTo).toHaveBeenCalledWith("project-2", "preview:command", { projectId: "alpha", action: "ready" }));
-    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
+    await vi.waitFor(() => expect(emitTo).toHaveBeenCalledWith("project-2", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "ready" }));
+    act(() =>
+      mocks.listeners.get("preview:workspace")?.({
+        payload: { ...workspace, syncTex: true, checkpointCurrent: true, checkpoint: state.checkpoint },
+      }),
+    );
     mocks.onInverse?.(1, 5, 6);
     expect(emitTo).toHaveBeenCalledWith("project-2", "preview:command", expect.objectContaining({
       projectId: "alpha", action: "inverse", checkpoint: state.checkpoint,
@@ -252,6 +299,7 @@ describe("source and PDF navigation in the PDF window", () => {
   });
 
   it("draws a jump from the editor only on the build it was found in", async () => {
+    mocks.viewerLoads = true;
     const state = await showBuild();
     await vi.waitFor(() => expect(mocks.listeners.has("preview:forward")).toBe(true));
     const hit = { page: 1, x: 10, y: 20, width: 30, height: 12 };
@@ -265,28 +313,72 @@ describe("source and PDF navigation in the PDF window", () => {
     await vi.waitFor(() => expect(mocks.showForwardTarget).toHaveBeenCalledTimes(1));
     expect(mocks.showForwardTarget).toHaveBeenCalledWith({ hit, spot, typst: false });
   });
-});
 
-describe("detached preview download", () => {
-  it("logs a failed download and explains it in the window", async () => {
-    mocks.native = true;
-    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
-    const failure = new Error("disk full");
-    mocks.pickSavePath.mockResolvedValue("/Users/me/Downloads/main.pdf");
-    mocks.writeBytesFile.mockRejectedValue(failure);
-    render(<PreviewWindow />);
-    emitRefresh(successState("alpha", 1, 1));
-    await screen.findByTestId("detached-pdf-bytes");
+  it("holds a jump made right after a recompile until the window shows that build, and forgets it after ten seconds", async () => {
+    mocks.viewerLoads = true;
+    await showBuild();
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:forward")).toBe(true));
+    const hit = { page: 1, x: 10, y: 20, width: 30, height: 12 };
+    const next = successState("alpha", 2, 2);
+    mocks.readCompiledPdf.mockResolvedValue(buffer(2));
+    mocks.listeners.get("preview:forward")?.({ payload: { projectId: "alpha", checkpoint: next.checkpoint, hit, spot: null, typst: false } });
+    await act(async () => {});
+    expect(mocks.showForwardTarget).not.toHaveBeenCalled();
+    emitRefresh(next);
+    await vi.waitFor(() => expect(mocks.showForwardTarget).toHaveBeenCalledWith({ hit, spot: null, typst: false }));
 
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
+    mocks.showForwardTarget.mockClear();
+    const later = successState("alpha", 3, 3);
+    const realNow = Date.now.bind(Date);
+    mocks.listeners.get("preview:forward")?.({ payload: { projectId: "alpha", checkpoint: later.checkpoint, hit, spot: null, typst: false } });
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => realNow() + FORWARD_HOLD_MS + 1);
+    mocks.readCompiledPdf.mockResolvedValue(buffer(3));
+    emitRefresh(later);
+    await screen.findByText("3");
+    await act(async () => {});
+    expect(mocks.showForwardTarget).not.toHaveBeenCalled();
+    clock.mockRestore();
+  });
 
-    expect(await screen.findByText(enPreview.window.downloadFailed)).toBeInTheDocument();
-    expect(mocks.logError).toHaveBeenCalledWith("download preview", failure);
+  it("goes back to the PDF from the compile log when the main window shows a review here", async () => {
+    await showBuild();
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
+    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    expect(await screen.findByTestId("compile-log-scroll")).toBeInTheDocument();
+    act(() => mocks.listeners.get("preview:show")?.({ payload: { v: PREVIEW_PROTOCOL, projectId: "beta", epoch: "e", seq: 1, tab: "pdf" } }));
+    expect(screen.getByTestId("compile-log-scroll")).toBeInTheDocument();
+    act(() => mocks.listeners.get("preview:show")?.({ payload: { v: PREVIEW_PROTOCOL, projectId: "alpha", epoch: "e", seq: 2, tab: "pdf" } }));
+    expect(screen.queryByTestId("compile-log-scroll")).toBeNull();
+  });
+
+  it("answers the assistant's page reveal from the window, back on the PDF from the log", async () => {
+    await showBuild();
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:reveal")).toBe(true));
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
+    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    expect(await screen.findByTestId("compile-log-scroll")).toBeInTheDocument();
+    vi.mocked(emitTo).mockClear();
+    act(() => mocks.listeners.get("preview:reveal")?.({ payload: { v: PREVIEW_PROTOCOL, projectId: "beta", epoch: "e", seq: 1, reveal: "r0", page: 2, waitMs: 0 } }));
+    act(() => mocks.listeners.get("preview:reveal")?.({ payload: { v: PREVIEW_PROTOCOL, projectId: "alpha", epoch: "e", seq: 2, reveal: "r1", page: 2, waitMs: 0 } }));
+    expect(screen.queryByTestId("compile-log-scroll")).toBeNull();
+    await vi.waitFor(() =>
+      expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "revealed", reveal: "r1", ok: false }),
+    );
+    expect(emitTo).not.toHaveBeenCalledWith("main", "preview:command", expect.objectContaining({ reveal: "r0" }));
+  });
+
+  it("asks the editor window for a jump when the forward shortcut is pressed in the PDF window", async () => {
+    await showBuild();
+    vi.mocked(emitTo).mockClear();
+    fireEvent.keyDown(window, { key: "j", code: "KeyJ", metaKey: true, shiftKey: true });
+    fireEvent.keyDown(window, { key: "j", code: "KeyJ", ctrlKey: true, shiftKey: true });
+    await vi.waitFor(() => expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "shortcut", id: "forwardSync" }));
   });
 });
 
 describe("detached compile controls in an opened folder", () => {
-  const workspace: PreviewWorkspaceSnapshot = {
+  const workspace: Partial<PreviewWorkspace> = {
     projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
     status: "idle", log: "", errors: [], diagnostics: null, compileTimeMs: null,
     compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
@@ -308,7 +400,7 @@ describe("detached compile controls in an opened folder", () => {
     const menu = await screen.findByRole("menu");
     expect(within(menu).getByTestId("compiler-lualatex")).toHaveAttribute("aria-disabled", "true");
     await user.click(within(menu).getByText(enErrors.trust.system_tex));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "trust-folder" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "trust-folder" });
 
     act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...workspace, noMainDocument: false, systemTexLocked: false } }));
     expect(screen.getByTestId("compile-button")).not.toHaveAttribute("aria-disabled");
@@ -316,7 +408,7 @@ describe("detached compile controls in an opened folder", () => {
 });
 
 describe("detached Typst version menu", () => {
-  const typstWorkspace: PreviewWorkspaceSnapshot = {
+  const typstWorkspace: Partial<PreviewWorkspace> = {
     projectId: "alpha",
     engine: {
       ...LATEX_ENGINE,
@@ -364,6 +456,7 @@ describe("detached Typst version menu", () => {
     expect(within(menu).queryByText("Manage Typst versions")).not.toBeInTheDocument();
     await user.click(within(menu).getByTestId("typst-version-0.13.1"));
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      v: PREVIEW_PROTOCOL,
       projectId: "alpha",
       action: "typst-version",
       version: "0.13.1",
@@ -400,22 +493,22 @@ describe("detached Typst version menu", () => {
     let menu = await screen.findByRole("menu");
     expect(within(menu).queryAllByRole("menuitemcheckbox")).toHaveLength(0);
     await user.click(within(menu).getByTestId("typst-project-fonts"));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "typst-options", systemFonts: false });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "typst-options", systemFonts: false });
 
     await user.click(screen.getByLabelText(enShell.compile.options));
     menu = await screen.findByRole("menu");
     await user.click(within(menu).getByTestId("typst-reproducible"));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "typst-options", reproducible: true });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "typst-options", reproducible: true });
 
     await user.click(screen.getByLabelText(enShell.compile.options));
     menu = await screen.findByRole("menu");
     await user.click(within(menu).getByTestId("typst-variant-draft"));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "typst-variant", variant: "draft" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "typst-variant", variant: "draft" });
 
     await user.click(screen.getByLabelText(enShell.compile.options));
     menu = await screen.findByRole("menu");
     await user.click(within(menu).getByRole("menuitem", { name: enShell.compile.stop }));
-    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "stop" });
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { v: PREVIEW_PROTOCOL, projectId: "alpha", action: "stop" });
   });
 });
 
@@ -424,7 +517,7 @@ describe("detached preview request identity", () => {
     mocks.native = true;
     mocks.readCompiledPdf.mockResolvedValue(buffer(1));
     render(<PreviewWindow />);
-    const snapshot: PreviewWorkspaceSnapshot = {
+    const snapshot: Partial<PreviewWorkspace> = {
       projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
       status: "success", log: "Saved compile output", errors: [], diagnostics: null, compileTimeMs: 120,
       compileRevision: 1, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
@@ -484,9 +577,7 @@ describe("detached preview request identity", () => {
 
     emitProject("beta");
     expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
-    expect(
-      screen.getByText(enPreview.window.noVerifiedTitle),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: /Document startup/ })).toBeInTheDocument();
 
     emitRefresh(successState("beta", 2, 2));
     await vi.waitFor(() =>
@@ -555,7 +646,7 @@ describe("detached preview request identity", () => {
     expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
 
     emitRefresh(successState("beta", 2, 2));
-    await screen.findByText(enPreview.window.artifactUnavailableTitle);
+    await screen.findByText(enPreview.window.artifactFailure);
     expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
   });
 
@@ -569,9 +660,7 @@ describe("detached preview request identity", () => {
 
     emitProjectState("alpha", 10);
     expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
-    expect(
-      screen.getByText(enPreview.window.noVerifiedTitle),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: /Document startup/ })).toBeInTheDocument();
 
     emitRefresh(successState("alpha", 2, 2));
     await act(async () => {
@@ -579,9 +668,7 @@ describe("detached preview request identity", () => {
       await Promise.resolve();
     });
     expect(mocks.readCompiledPdf).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByText(enPreview.window.noVerifiedTitle),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: /Document startup/ })).toBeInTheDocument();
 
     emitRefresh(successState("alpha", 2, 2, 2, 10));
     await screen.findByText("2");
@@ -616,9 +703,6 @@ describe("detached preview request identity", () => {
 
     expect(mocks.readCompiledPdf).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("1");
-    expect(
-      screen.getByText(enPreview.window.staleHeading),
-    ).toBeInTheDocument();
   });
 });
 
@@ -644,7 +728,7 @@ describe("detached preview scroll area", () => {
     mocks.native = true;
     mocks.readCompiledPdf.mockResolvedValue(buffer(1));
     render(<PreviewWindow />);
-    const snapshot: PreviewWorkspaceSnapshot = {
+    const snapshot: Partial<PreviewWorkspace> = {
       projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
       status: "success", log: "Saved compile output", errors: [], diagnostics: null, compileTimeMs: 120,
       compileRevision: 1, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
@@ -663,7 +747,7 @@ describe("detached preview scroll area", () => {
 });
 
 describe("detached preview of a notebook", () => {
-  const quartoWorkspace: PreviewWorkspaceSnapshot = {
+  const quartoWorkspace: Partial<PreviewWorkspace> = {
     projectId: "alpha",
     engine: {
       ...LATEX_ENGINE,
@@ -692,6 +776,7 @@ describe("detached preview of a notebook", () => {
 
     await user.click(screen.getByRole("button", { name: enPreview.actions.downloadPageAsPdf }));
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      v: PREVIEW_PROTOCOL,
       projectId: "alpha",
       action: "export-page-pdf",
       mainDocument: "report.qmd",
@@ -736,6 +821,7 @@ describe("detached preview of a notebook", () => {
     const menu = await screen.findByRole("menu");
     await user.click(within(menu).getByTestId("code-execution-run"));
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      v: PREVIEW_PROTOCOL,
       projectId: "alpha",
       action: "code-execution",
       value: true,

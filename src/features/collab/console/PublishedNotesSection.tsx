@@ -91,7 +91,7 @@ export function PublishedNotesSection({ serverId, now }: Readonly<{ serverId: st
         type="button"
         variant="ghost"
         size="xs"
-        className="hover:bg-destructive/10 hover:text-destructive"
+        danger
         disabled={busy}
         aria-label={t(($) => $.collab.console.pages.takeDownNamed, { title: note.title })}
         onClick={() => setConfirming(entry)}

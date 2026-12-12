@@ -14,10 +14,10 @@ import type { TurnRecord } from "@oleafly/ai-core";
 import { useAgentTurnsStore } from "@/store/agent-turns";
 import { agentSubagentsStop, agentThreadRead } from "@/lib/agent-backend";
 import { acpEvents, type AcpEvent } from "@/lib/acp";
-import { projectAcpEvents } from "@/components/ai/acp/projection";
 import { splitAgentNotices } from "@/lib/chat-activity";
 import { MessageItem } from "@/components/ai/chat-parts";
-import type { RenderedMessage } from "@/components/ai/MessageList";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
+import { subagentItems } from "@/components/ai/subagent-records";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { Avatar } from "@/components/ui/avatar";
@@ -53,19 +53,6 @@ function agentStatus(kind: string): AgentDisplayStatus {
 
 function isRunning(status: AgentDisplayStatus): boolean {
   return status === "active" || status === "awaiting";
-}
-
-type SubagentItem = Extract<TurnRecord["items"][number]["item"], { type: "subAgentActivity" }>;
-
-const subagentItemsByRecord = new WeakMap<TurnRecord, SubagentItem[]>();
-
-function subagentItems(record: TurnRecord): SubagentItem[] {
-  let items = subagentItemsByRecord.get(record);
-  if (!items) {
-    items = record.items.flatMap(({ item }) => (item.type === "subAgentActivity" ? [item] : []));
-    subagentItemsByRecord.set(record, items);
-  }
-  return items;
 }
 
 function collectAgents(records: TurnRecord[]): AgentState[] {
@@ -153,7 +140,6 @@ export function SubagentActivity({
   chatId,
   streaming,
   activeRunId,
-  onError,
   onOpenSession,
   projectId,
 }: Readonly<{
@@ -174,6 +160,7 @@ export function SubagentActivity({
   });
   const [expanded, setExpanded] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<Transcript | null>(null);
+  const [stopFailed, setStopFailed] = useState(false);
   const transcriptRequestRef = useRef(0);
 
   useEffect(() => {
@@ -181,6 +168,7 @@ export function SubagentActivity({
     transcriptRequestRef.current += 1;
     setExpanded(null);
     setTranscript(null);
+    setStopFailed(false);
   }, [chatId]);
 
   if (agents.length === 0) return null;
@@ -200,7 +188,10 @@ export function SubagentActivity({
       }
       setTranscript({ agent: agent.id, type: "text", text: t(($) => $.ai.subagents.loadingTranscript) });
       try {
-        const result = await readAcpTranscript(projectId, agent.sessionId);
+        const [result, { projectAcpEvents }] = await Promise.all([
+          readAcpTranscript(projectId, agent.sessionId),
+          import("@/components/ai/acp/projection"),
+        ]);
         if (transcriptRequestRef.current !== request) return;
         setTranscript({
           agent: agent.id,
@@ -254,10 +245,11 @@ export function SubagentActivity({
   const stopAll = async () => {
     const runId = activeRunId();
     if (!runId) return;
+    setStopFailed(false);
     try {
       await agentSubagentsStop(runId);
     } catch {
-      onError?.(t(($) => $.ai.subagents.stopFailed));
+      setStopFailed(true);
     }
   };
 
@@ -345,6 +337,10 @@ export function SubagentActivity({
                     key={row.key}
                     msg={row.msg}
                     live={row.live}
+                    turn={row.turn}
+                    todos={row.todos}
+                    latest={row.isLatestAssistant}
+                    assistantName={agents.find((agent) => agent.id === expanded)?.label}
                     expansionScope={`${chatId}:subagent:${expanded}:${row.key}`}
                   />
                 )) : <p>{t(($) => $.ai.subagents.noTranscriptYet)}</p>}
@@ -412,6 +408,16 @@ export function SubagentActivity({
           <XCircle className="size-3" />
           {t(($) => $.ai.subagents.taskFailed)}
         </div>
+      )}
+      {stopFailed && (
+        <p
+          role="alert"
+          data-testid="subagent-stop-failed"
+          className="flex items-center gap-1.5 text-[0.6875rem] text-destructive"
+        >
+          <XCircle aria-hidden className="size-3 shrink-0" />
+          {t(($) => $.ai.subagents.stopFailed)}
+        </p>
       )}
     </div>
   );

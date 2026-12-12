@@ -418,11 +418,27 @@
       "unroute_failed": "Oleafly nemohl zrušit přesměrování požadavků tohoto agenta přes váš klíč pro {{provider}}.",
       "codex_openai_only": "Codex může použít jen klíč OpenAI.",
       "no_saved_key": "Pro tohoto poskytovatele není uložený žádný klíč.",
-      "key_kind_unsupported": "Tento agent nemůže použít tento druh klíče."
+      "key_kind_unsupported": "Tento agent nemůže použít tento druh klíče.",
+      "disconnected_turn": "Spojení se přerušilo, zatímco agent pracoval.",
+      "disconnected_turn_advice": "Oleafly agenta zastavil. Změny, které už provedl, ve vašich souborech zůstanou."
     },
     "install": {
       "npm_unreachable": "Oleafly se nemohl spojit s registrem npm na adrese {{host}} ({{code}}). Zkontrolujte připojení k síti, proxy nebo nastavení registru npm.",
       "npm_timed_out": "Instalace z {{host}} trvala příliš dlouho a byla zastavena. Zkontrolujte připojení k síti, proxy nebo nastavení registru npm."
+    },
+    "steer": {
+      "refused": "Agent tuto zprávu nepřijal ({{outcome}}).",
+      "unanswered": "Agent nesdělil, zda tuto zprávu přijal."
+    },
+    "launch": {
+      "tokens_invalid": "Zvolte limit automatického shrnutí větší než nula.",
+      "tokens_above_window": "Zvolte limit automatického shrnutí nejvýše {{size}} tokenů, tedy velikost kontextu, kterou hlásí tato konverzace.",
+      "unsupported": "Tento agent neumožňuje změnit, kdy konverzaci shrnuje."
+    },
+    "models": {
+      "sign_in": "Přihlaste se do agenta {{agent}}, abyste viděli jeho modely.",
+      "timed_out": "Agentovi trvalo příliš dlouho vypsat své modely.",
+      "stopped": "Kontrola modelů skončila předčasně. Zkuste to znovu."
     }
   },
   "font_pack": {
@@ -679,5 +695,12 @@
     "files_not_local": "Vyberte soubory v tomto počítači.",
     "related_missing": "Tento projekt už ve vaší knihovně není, takže s ním poznámku nelze propojit.",
     "related_is_note": "Poznámku lze propojit jen s projektem, ne s jinou poznámkou."
+  },
+  "chat_tree": {
+    "no_git": "Tento projekt není nejvyšší složkou repozitáře Git, takže pro něj Oleafly nemůže vytvořit pracovní strom. Zvolte místo toho Vlastní kopii.",
+    "bare_repository": "Repozitář Git tohoto projektu nemá pracovní složku, takže z něj Oleafly nemůže vytvořit pracovní strom. Zvolte místo toho Vlastní kopii.",
+    "no_commits": "Repozitář Git tohoto projektu zatím nemá žádné commity. Jednou soubory commitněte a zkuste to znovu, nebo zvolte Vlastní kopii.",
+    "too_large": "Tento projekt je pro vlastní pracovní prostor příliš velký. Pracovní prostor chatu pojme nejvýše {{files}} souborů a {{gigabytes}} GB.",
+    "missing": "Pracovní prostor tohoto chatu už neexistuje. Možná byl zahozen."
   }
 }

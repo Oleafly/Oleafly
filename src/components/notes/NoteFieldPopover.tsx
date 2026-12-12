@@ -152,7 +152,7 @@ export function NoteFieldPopover({ editor }: Readonly<{ editor: Editor }>) {
       )}
       {!dateLike && !priorityLike && <TextFieldForm attrs={attrs} onSave={apply} />}
       <div className="border-t p-1.5">
-        <Button variant="ghost" size="sm" className="w-full justify-start text-destructive" onClick={() => apply(null)}>
+        <Button danger variant="ghost" size="sm" className="w-full justify-start text-destructive" onClick={() => apply(null)}>
           <Trash2 aria-hidden />
           {t(($) => $.notes.fields.editor.remove)}
         </Button>

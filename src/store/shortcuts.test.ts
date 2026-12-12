@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 
 const values = new Map<string, string>();
 
@@ -514,25 +515,69 @@ describe("shortcut bindings", () => {
     }
   });
 
+  it.each([
+    ["MacIntel", { key: "d", mod: true }, { key: "d", mod: true, shift: true }],
+    ["Win32", { key: "d", mod: true, shift: true }, { key: "d", mod: true, shift: true, alt: true }],
+    ["Linux x86_64", { key: "d", mod: true, shift: true }, { key: "d", mod: true, shift: true, alt: true }],
+  ])(
+    "splits terminals with Cmd+D and Cmd+Shift+D on macOS, Ctrl+Shift+D and Ctrl+Shift+Alt+D elsewhere (%s)",
+    async (platform, sideBySide, stacked) => {
+      const originalNavigator = globalThis.navigator;
+      vi.stubGlobal("navigator", { platform });
+      try {
+        const { isValidBinding, useShortcutStore } = await import("@/store/shortcuts");
+        const { bindings } = useShortcutStore.getState();
+        expect(bindings.splitTerminalSideBySide).toEqual(sideBySide);
+        expect(bindings.splitTerminalStacked).toEqual(stacked);
+        expect(isValidBinding(bindings.splitTerminalSideBySide)).toBe(true);
+        expect(isValidBinding(bindings.splitTerminalStacked)).toBe(true);
+      } finally {
+        vi.stubGlobal("navigator", originalNavigator);
+      }
+    },
+  );
+
+  it("scopes the shortcuts that only act inside the terminal dock", async () => {
+    const { SHORTCUT_DEFINITIONS, shortcutScopesOverlap } = await import("@/store/shortcuts");
+    const dock = SHORTCUT_DEFINITIONS.filter(({ scope }) => scope === "dock").map(({ id }) => id);
+    expect(dock).toEqual(["closeTerminal", "nextTerminal", "previousTerminal", "splitTerminalSideBySide", "splitTerminalStacked"]);
+    expect(shortcutScopesOverlap("dock", "notes")).toBe(false);
+    expect(shortcutScopesOverlap("dock", "dock")).toBe(true);
+    expect(shortcutScopesOverlap("dock", undefined)).toBe(true);
+    expect(shortcutScopesOverlap(undefined, "notes")).toBe(true);
+  });
+
+  it("ships Toggle diff and Open model picker with no key", async () => {
+    const { useShortcutStore, shortcutLabel } = await import("@/store/shortcuts");
+    const { bindings } = useShortcutStore.getState();
+    expect(bindings.toggleDiffPanel).toEqual({ key: "" });
+    expect(bindings.assistantModelPicker).toEqual({ key: "" });
+    expect(shortcutLabel(bindings.assistantModelPicker)).toBe(enSettings.shortcuts.application.unbound);
+  });
+
   it("toggles the PDF preview with Cmd or Ctrl+Option or Alt+P by default", async () => {
     const { useShortcutStore } = await import("@/store/shortcuts");
     expect(useShortcutStore.getState().bindings.togglePreview).toEqual({ key: "p", mod: true, alt: true });
   });
 
   it.each(["MacIntel", "Win32", "Linux x86_64"])(
-    "ships defaults that never share a key on %s, apart from the comment toggle the editor keeps",
+    "ships defaults that never share a key where both act on %s, apart from the comment toggle the editor keeps",
     async (platform) => {
       const originalNavigator = globalThis.navigator;
       vi.stubGlobal("navigator", { platform });
       try {
-        const { SHORTCUT_DEFINITIONS, bindingKey, sameShortcutBinding } = await import("@/store/shortcuts");
+        const { SHORTCUT_DEFINITIONS, bindingKey, sameShortcutBinding, shortcutScopesOverlap } = await import(
+          "@/store/shortcuts"
+        );
         const { EDITOR_KEY_DEFINITIONS, sameEditorKey } = await import("@/store/editor-keymap");
         const clashes: string[] = [];
-        SHORTCUT_DEFINITIONS.forEach((shortcut, index) => {
-          for (const other of SHORTCUT_DEFINITIONS.slice(index + 1)) {
+        const bound = SHORTCUT_DEFINITIONS.filter((shortcut) => shortcut.defaultBinding.key !== "");
+        bound.forEach((shortcut, index) => {
+          for (const other of bound.slice(index + 1)) {
+            if (!shortcutScopesOverlap(shortcut.scope, other.scope)) continue;
             if (sameShortcutBinding(shortcut.defaultBinding, other.defaultBinding)) clashes.push(`${shortcut.id}/${other.id}`);
           }
-          if (shortcut.scope === "notes") return;
+          if (shortcut.scope) return;
           for (const editorKey of EDITOR_KEY_DEFINITIONS) {
             if (sameEditorKey(bindingKey(shortcut.defaultBinding), editorKey.defaultKey)) clashes.push(`${shortcut.id}/${editorKey.id}`);
           }

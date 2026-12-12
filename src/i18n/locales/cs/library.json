@@ -18,7 +18,8 @@
     "aqua": "Akvamarínová",
     "cyan": "Azurová",
     "mint": "Mátová",
-    "spring": "Jarní zelená"
+    "spring": "Jarní zelená",
+    "custom": "Vlastní barva"
   },
   "home": {
     "searchLabel": "Hledat projekty",
@@ -421,7 +422,7 @@
         "description": "Oleafly nahraje tento projekt do služby Overleaf jako nový projekt a pak během živých úprav udržuje oba projekty synchronizované.",
         "name": "Název ve službě Overleaf",
         "account": "Účet Overleaf",
-        "submit": "Nahrát do služby Overleaf",
+        "submit": "Nahrát",
         "working": "Nahrává se",
         "signedOut": "Nejdřív se přihlaste ke službě Overleaf v Nastavení.",
         "openSettings": "Otevřít Nastavení",

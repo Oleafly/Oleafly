@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createRef, useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { TREE_DRAG_TYPE } from "@/lib/tree-drag";
 
@@ -21,9 +21,17 @@ vi.mock("@/lib/utils", async (importOriginal) => {
 });
 vi.mock("@/lib/native-drop", () => ({ takeNativeDrop: mocks.takeNativeDrop }));
 
+import { AgentTabFrameContext, focusAgentTabComposer } from "@/components/ai/tabs/agent-tab-frame";
 import { promptHistory, useComposerDrafts } from "@/store/composer-drafts";
 import { useSettingsStore } from "@/store/settings";
-import { ChatComposer, type ChatComposerHandle, type ChatComposerProps } from "./ChatComposer";
+import { useShortcutStore } from "@/store/shortcuts";
+import type { ToolbarControl } from "@/components/ui/toolbar-overflow";
+import { ChatComposer, COMPOSER_SHELL_SELECTOR, type ChatComposerHandle, type ChatComposerProps } from "./ChatComposer";
+import { preloadComposerParts } from "./composer-lazy";
+
+beforeAll(async () => {
+  await preloadComposerParts();
+});
 
 class ObserverStub {
   observe() {}
@@ -54,6 +62,25 @@ function textarea(): HTMLTextAreaElement {
   return screen.getByPlaceholderText("Ask AI") as HTMLTextAreaElement;
 }
 
+function card(): HTMLElement {
+  const shell = document.querySelector<HTMLElement>(COMPOSER_SHELL_SELECTOR);
+  if (!shell) throw new Error("composer card missing");
+  return shell;
+}
+
+function dividers(): Element[] {
+  return Array.from(screen.getByTestId("ai-composer-controls-left").querySelectorAll('span[aria-hidden="true"]'));
+}
+
+function control(id: string, label: string): ToolbarControl {
+  return {
+    id,
+    width: 60,
+    render: () => <button type="button">{label}</button>,
+    renderMenu: () => null,
+  };
+}
+
 function dataTransfer(types: string[], data: Record<string, string> = {}, files: File[] = []) {
   return {
     types,
@@ -78,6 +105,30 @@ afterEach(() => {
 });
 
 describe("ChatComposer", () => {
+  it("takes focus when its agent tab asked for it, once, and only while the tab shows", () => {
+    focusAgentTabComposer("t1");
+    const hidden = render(
+      <AgentTabFrameContext.Provider value={{ tabId: "t1", shown: false }}>
+        <Harness />
+      </AgentTabFrameContext.Provider>,
+    );
+    expect(textarea()).not.toHaveFocus();
+    hidden.rerender(
+      <AgentTabFrameContext.Provider value={{ tabId: "t1", shown: true }}>
+        <Harness />
+      </AgentTabFrameContext.Provider>,
+    );
+    expect(textarea()).toHaveFocus();
+    hidden.unmount();
+
+    render(
+      <AgentTabFrameContext.Provider value={{ tabId: "t1", shown: true }}>
+        <Harness />
+      </AgentTabFrameContext.Provider>,
+    );
+    expect(textarea()).not.toHaveFocus();
+  });
+
   it("sends on Enter and keeps Shift+Enter as a newline", () => {
     const onSubmit = vi.fn();
     render(<Harness initial="hello" onSubmit={onSubmit} />);
@@ -95,15 +146,27 @@ describe("ChatComposer", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("queues on Enter while busy and offers Stop instead of Send", () => {
+  it("queues on Enter while busy and offers Queue beside Stop instead of Send", () => {
     const onQueue = vi.fn();
     const onStop = vi.fn();
     render(<Harness initial="next" busy onQueue={onQueue} onStop={onStop} />);
     fireEvent.keyDown(textarea(), { key: "Enter" });
     expect(onQueue).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: en.composer.queue }));
+    expect(onQueue).toHaveBeenCalledTimes(2);
+    expect(promptHistory("p1:builtin").at(-1)).toBe("next");
     fireEvent.click(screen.getByRole("button", { name: en.composer.stop }));
     expect(onStop).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: en.composer.send })).not.toBeInTheDocument();
+  });
+
+  it("steers the draft into the running turn on a Mod-click on Queue", () => {
+    const onSteer = vi.fn();
+    const onQueue = vi.fn();
+    render(<Harness initial="tighten it" busy onQueue={onQueue} onSteer={onSteer} onStop={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: en.composer.queue }), { ctrlKey: true });
+    expect(onSteer).toHaveBeenCalledOnce();
+    expect(onQueue).not.toHaveBeenCalled();
   });
 
   it("lets the user type while sending is disabled", () => {
@@ -115,6 +178,25 @@ describe("ChatComposer", () => {
     fireEvent.keyDown(textarea(), { key: "Enter" });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: en.composer.send })).toBeDisabled();
+  });
+
+  it("keeps the draft but neither sends, queues nor steers while an approval blocks the run", () => {
+    const onSubmit = vi.fn();
+    const onQueue = vi.fn();
+    const onSteer = vi.fn();
+    const { rerender } = render(<Harness initial="next step" sendBlocked onSubmit={onSubmit} />);
+    fireEvent.change(textarea(), { target: { value: "next step, then compile" } });
+    fireEvent.keyDown(textarea(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(textarea()).toHaveValue("next step, then compile");
+    expect(screen.getByRole("button", { name: en.composer.send })).toBeDisabled();
+
+    rerender(<Harness initial="next step" sendBlocked busy onQueue={onQueue} onSteer={onSteer} onStop={vi.fn()} />);
+    fireEvent.keyDown(textarea(), { key: "Enter" });
+    expect(onQueue).not.toHaveBeenCalled();
+    expect(onSteer).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: en.composer.queue })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.composer.stop })).toBeEnabled();
   });
 
   it("waits for attachments that are still being prepared", () => {
@@ -331,24 +413,260 @@ describe("ChatComposer", () => {
     expect(click).toHaveBeenCalledOnce();
   });
 
-  it("keeps the controls row a size container with the expected test ids", () => {
-    render(<Harness controls={<span>{"left"}</span>} trailingControls={<span>{"right"}</span>} />);
+  it("keeps the row on one line with the expected test ids", () => {
+    render(
+      <Harness
+        leading={<button type="button">{"Model"}</button>}
+        pickers={[control("effort", "Medium"), control("access", "Full access"), control("plan", "Plan")]}
+        showAttach
+        attachTour="ai-attachments"
+        onAddFiles={vi.fn()}
+      />,
+    );
     const row = screen.getByTestId("ai-composer-controls");
-    expect(row.className).toContain("[container-type:inline-size]");
-    expect(screen.getByTestId("ai-composer-controls-left")).toHaveTextContent("left");
-    expect(screen.getByTestId("ai-composer-controls-right")).toHaveTextContent("right");
+    const left = screen.getByTestId("ai-composer-controls-left");
+    const right = screen.getByTestId("ai-composer-controls-right");
+    expect(row).toHaveClass("flex-nowrap");
+    expect(row).toContainElement(left);
+    expect(left).toHaveTextContent("ModelMediumFull accessPlan");
+    expect(within(right).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+      en.acp.attachFile,
+      en.composer.send,
+    ]);
+    expect(within(right).getByTestId("composer-attach")).toHaveAttribute("data-tour", "ai-attachments");
   });
 
-  it("never goes past 60% of the panel or below two lines", () => {
+  it("puts the usage meter on the right, before the attach button", () => {
+    render(
+      <Harness
+        usage={<button type="button">{"Usage meter"}</button>}
+        showAttach
+        onAddFiles={vi.fn()}
+      />,
+    );
+    const right = screen.getByTestId("ai-composer-controls-right");
+    expect(within(right).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent)).toEqual([
+      "Usage meter",
+      en.acp.attachFile,
+      en.composer.send,
+    ]);
+  });
+
+  it("draws one divider after the model, and none without controls after it", () => {
+    const view = render(
+      <Harness
+        leading={<button type="button">{"Model"}</button>}
+        pickers={[control("effort", "Medium"), control("access", "Access"), control("web", "Web")]}
+      />,
+    );
+    expect(dividers()).toHaveLength(1);
+    expect(screen.getByTestId("ai-composer-controls-left")).toHaveTextContent("ModelMediumAccessWeb");
+    view.unmount();
+    render(<Harness leading={<button type="button">{"Model"}</button>} pickers={[]} />);
+    expect(dividers()).toHaveLength(0);
+  });
+
+  it("never tints the message box or its card on focus and draws no outline", () => {
+    render(<Harness />);
+    const prompt = textarea();
+    expect(prompt).toHaveClass("bg-transparent", "focus-visible:bg-transparent", "border-0", "shadow-none");
+    expect(prompt.className).not.toMatch(/focus-visible:bg-accent|focus-visible:border|\bring-|\boutline-/u);
+    const shell = card();
+    for (let node: HTMLElement | null = prompt.parentElement; node && node !== shell.parentElement; node = node.parentElement) {
+      expect(node.className).not.toMatch(/focus-within:|focus-visible:|\bring-|\boutline-/u);
+    }
+    act(() => prompt.focus());
+    expect(prompt).toHaveFocus();
+    expect(shell.className).not.toMatch(/focus/u);
+  });
+
+  it("does not draw the pickers again while the user types", () => {
+    const drawn = vi.fn();
+    const pickers: ToolbarControl[] = [
+      { id: "effort", width: 60, render: () => { drawn(); return <button type="button">{"Medium"}</button>; }, renderMenu: () => null },
+    ];
+    render(<Harness pickers={pickers} />);
+    const before = drawn.mock.calls.length;
+    for (const text of ["a", "ab", "abc"]) fireEvent.change(textarea(), { target: { value: text } });
+    expect(drawn.mock.calls.length).toBe(before);
+  });
+
+  it("opens the model picker from the prompt with its key, which has none until one is set", () => {
+    const onOpenModelPicker = vi.fn();
+    render(<Harness onOpenModelPicker={onOpenModelPicker} />);
+    const chord = { key: "M", ctrlKey: true, shiftKey: true };
+    fireEvent.keyDown(textarea(), chord);
+    expect(onOpenModelPicker).not.toHaveBeenCalled();
+    act(() => useShortcutStore.getState().setBinding("assistantModelPicker", { key: "m", ctrl: true, shift: true }));
+    try {
+      expect(fireEvent.keyDown(textarea(), chord)).toBe(false);
+      expect(onOpenModelPicker).toHaveBeenCalledOnce();
+      fireEvent.keyDown(document.body, chord);
+      expect(onOpenModelPicker).toHaveBeenCalledOnce();
+    } finally {
+      act(() => useShortcutStore.getState().resetBinding("assistantModelPicker"));
+    }
+  });
+
+  it("never goes past 60% of the panel or below three lines", () => {
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
+    useSettingsStore.setState({ aiComposerHeight: 40 });
     render(<Harness />);
     const handle = screen.getByRole("slider", { name: en.composer.resizeHandle });
+    expect(handle).toHaveAttribute("aria-valuemin", "68");
+    expect(handle).toHaveAttribute("aria-valuenow", "68");
     expect(handle).toHaveAttribute("aria-valuemax", "480");
     fireEvent.pointerDown(handle, { button: 0, clientY: 900, pointerId: 1 });
     fireEvent.pointerMove(handle, { clientY: 0, pointerId: 1 });
     fireEvent.pointerUp(handle, { pointerId: 1 });
     expect(useSettingsStore.getState().aiComposerHeight).toBe(480);
     fireEvent.doubleClick(handle);
-    expect(useSettingsStore.getState().aiComposerHeight).toBe(56);
+    expect(useSettingsStore.getState().aiComposerHeight).toBe(68);
+  });
+
+  it("names the prompt with its own test id and keeps it a combobox", () => {
+    render(<Harness labels={{ textarea: "Message Claude" }} />);
+    const prompt = screen.getByTestId("ai-composer-input");
+    expect(prompt).toBe(screen.getByRole("combobox", { name: "Message Claude" }));
+  });
+
+  it("keeps quotes and dashes as typed, so commands and LaTeX reach the agent unchanged", () => {
+    render(<Harness />);
+    expect(screen.getByTestId("ai-composer-input")).toHaveAttribute("spellcheck", "false");
+  });
+
+  it("frosts the card", () => {
+    render(<Harness />);
+    expect(card()).toHaveClass("rounded-composer", "bg-surface-raised/80", "backdrop-blur-lg", "relative");
+  });
+
+  it("shows context chips and attachments inside the card, above the prompt", () => {
+    render(
+      <Harness
+        context={[{ id: "note:1", kind: "note", refId: "1", label: "Note on page 2" }]}
+        onRemoveContext={vi.fn()}
+        attachments={[
+          { id: "a", name: "plot.png", mime: "image/png", size: 10, status: "ready", thumbnailUrl: "data:image/png;base64,AA" },
+          { id: "b", name: "notes.txt", mime: "text/plain", size: 10, status: "ready" },
+        ]}
+        onRemoveAttachment={vi.fn()}
+      />,
+    );
+    const shell = card();
+    const chip = within(shell).getByTestId("composer-context-chip");
+    const [tile, row] = within(shell).getAllByTestId("composer-attachment");
+    for (const part of [chip, tile, row]) {
+      expect(part.compareDocumentPosition(textarea()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it("puts the corner action, the validation line and the wrapper on the card, and the strip under it", () => {
+    const { container } = render(
+      <Harness
+        cornerAction={<button type="button">{"Collapse"}</button>}
+        validation={<p role="alert">{"Too long"}</p>}
+        cardWrapper={(inner) => <div data-testid="glow">{inner}</div>}
+        contextStrip={<div data-testid="strip">{"main"}</div>}
+      />,
+    );
+    const shell = card();
+    expect(within(shell).getByRole("button", { name: "Collapse" })).toBeInTheDocument();
+    expect(within(shell).getByRole("alert")).toHaveTextContent("Too long");
+    expect(textarea().compareDocumentPosition(screen.getByRole("alert")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("glow")).toContainElement(shell);
+    expect(screen.getByTestId("glow")).not.toContainElement(screen.getByTestId("strip"));
+    expect(container.querySelector("[data-chat-composer]")?.lastElementChild).toBe(screen.getByTestId("strip"));
+  });
+
+  it("tells through its handle whether the draft is empty and which element is the card", () => {
+    const ref = createRef<ChatComposerHandle>();
+    const view = render(<Harness handleRef={ref} />);
+    expect(ref.current?.isEmpty()).toBe(true);
+    expect(ref.current?.shellElement()).toBe(card());
+    fireEvent.change(textarea(), { target: { value: "draft" } });
+    expect(ref.current?.isEmpty()).toBe(false);
+    view.unmount();
+    render(<Harness handleRef={ref} context={[{ id: "note:1", kind: "note", refId: "1", label: "Note" }]} />);
+    expect(ref.current?.isEmpty()).toBe(false);
+  });
+
+  it("runs a prompt picked from the slash menu without touching the text itself", async () => {
+    const run = vi.fn();
+    render(<Harness initial="/impr" slashItems={[{ id: "prompt:improve", label: "Improve writing", run }]} />);
+    fireEvent.click(await screen.findByText("Improve writing"));
+    expect(run).toHaveBeenCalledOnce();
+    expect(textarea()).toHaveValue("/impr");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+});
+
+const SKILL_ITEMS = [
+  { id: "skill:lit-sweep", label: "Literature sweep", description: "Find related work", insertText: "/lit-sweep ", command: "lit-sweep", keywords: "lit-sweep" },
+  { id: "skill:peer-review", label: "Peer review", description: "Review a paper", insertText: "/peer-review ", command: "peer-review", keywords: "peer-review" },
+];
+
+function typeText(value: string) {
+  fireEvent.change(textarea(), { target: { value } });
+}
+
+describe("ChatComposer quotes", () => {
+  it("keeps the straight quote the user typed when the system swaps in a curly one", () => {
+    render(<Harness initial="say " />);
+    fireEvent.keyDown(textarea(), { key: '"' });
+    typeText("say “");
+    expect(textarea()).toHaveValue('say "');
+    fireEvent.keyUp(textarea(), { key: '"' });
+    typeText('say "”');
+    expect(textarea()).toHaveValue('say "”');
+  });
+});
+
+describe("ChatComposer skills menu", () => {
+  it("opens the skills list on $ and inserts the picked skill's token with one space", async () => {
+    const onSlashSelect = vi.fn();
+    render(<Harness skillItems={SKILL_ITEMS} onSlashSelect={onSlashSelect} />);
+    typeText("$");
+    const list = await screen.findByRole("listbox", { name: en.commands.groups.skills });
+    expect(within(list).getAllByRole("option")).toHaveLength(2);
+    expect(textarea()).toHaveAttribute("aria-controls", "ai-skill-menu");
+    typeText("$lit");
+    fireEvent.click(await screen.findByText("Literature sweep"));
+    expect(textarea()).toHaveValue("$lit-sweep ");
+    expect(onSlashSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "skill:lit-sweep" }));
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("stays shut for money and inside inline code", () => {
+    render(<Harness skillItems={SKILL_ITEMS} />);
+    for (const text of ["$5", "costs $10k.", "€9.99", "run `$lit"]) {
+      typeText(text);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(screen.queryByRole("status")).toBeNull();
+    }
+  });
+
+  it("says when no skill matches and closes on Escape until the text changes", () => {
+    render(<Harness skillItems={SKILL_ITEMS} />);
+    typeText("$zzz");
+    expect(screen.getByRole("status")).toHaveTextContent(en.composer.noSkills);
+    expect(textarea()).toHaveAttribute("aria-expanded", "false");
+    fireEvent.keyDown(textarea(), { key: "Escape" });
+    expect(screen.queryByRole("status")).toBeNull();
+    typeText("$zz");
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
+  it("leaves skills out of the slash menu once they have their own list", async () => {
+    render(
+      <Harness
+        skillItems={SKILL_ITEMS}
+        slashItems={[{ id: "archive", label: "Archive chat", description: "Move it out of the list" }, ...SKILL_ITEMS]}
+      />,
+    );
+    typeText("/");
+    const list = await screen.findByRole("listbox", { name: en.composer.slashMenuAriaLabel });
+    expect(within(list).getAllByRole("option").map((option) => option.textContent)).toEqual([
+      expect.stringContaining("Archive chat"),
+    ]);
   });
 });

@@ -1,4 +1,7 @@
-import { type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { activeViews, FIRST_GROUP } from "@oleafly/workspace/groups";
+import type { Rect } from "@oleafly/workspace/geometry";
+import { createEditorStateCache } from "@oleafly/editor/CodeMirrorEditor";
+import { type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { Group, Panel, Separator, type GroupImperativeHandle, type Layout } from "react-resizable-panels";
@@ -7,16 +10,12 @@ import { FileText, Settings2 } from "lucide-react";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
 import { EditorContextMenu } from "./EditorContextMenu";
-import { EditorToolbar, WysiwygModeSwitch } from "./EditorToolbar";
+import { EditorToolbar, IconBtn, WysiwygModeSwitch } from "./EditorToolbar";
 import { navigateToProjectRange } from "@/lib/project-intelligence/navigation";
-import { present } from "@/features/presentation/launch";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 import { TypstToolbar } from "./TypstToolbar";
 import { SelectionActionMenu } from "./SelectionActionMenu";
-import { DiffView } from "./diff/DiffView";
-import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
-import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
-import { Tooltip } from "@/components/ui/tooltip";
+import { DockLanding } from "@/components/layout/dock-landing";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getEditorView, wrapSelection } from "./cm/controller";
 import { editorKeyTaken, runMarkdownFormatting } from "./markdown-keymap";
@@ -25,16 +24,17 @@ import { isManagedProjectPath, isReadOnlyLink } from "@/lib/project-paths";
 import { inWidgetControl } from "@/lib/field-history";
 import { ChangedOnDiskBanner } from "./ChangedOnDiskBanner";
 import { NoteMarkdownBanner } from "./NoteMarkdownBanner";
-import { CloseAssistantTabsButton, EditorTabStrip } from "./EditorTabStrip";
+import { CloseAssistantTabsButton, EditorTabRow, EditorTabStrip } from "./EditorTabStrip";
+import { BinaryFileNotice, openFileKind, PersonalNoteTab, ProjectNoteTab, wholeFileView } from "./file-views";
+import { LazyEditorGroupLayers, LazyEditorGroups, loadEditorGroups, loadedEditorGroups } from "./groups/load-editor-groups";
+import { hasStoredEditorGroups, selectEditorGroups, useEditorGroups } from "@/store/editor-groups";
 import { useDiffStore, diffKey } from "@/store/diff";
 import { useSettingsStore } from "@/store/settings";
 import { activeNoteTab, editsAsMarkdown, useNoteTabsStore } from "@/store/note-tabs";
 import { isEditorNoteFile } from "@/lib/project-notes";
 import { fileNoteView, type NoteTabView, personalNoteView, useKeptNoteTabs } from "./kept-note-tabs";
-import { loadNamespace } from "@/i18n";
 import { useZenStore } from "@/store/zen";
-import { isImagePath } from "@/lib/image-mime";
-import { basename } from "@/lib/path-utils";
+import { logError } from "@/lib/log";
 import { cn, isMac } from "@/lib/utils";
 import { CollabRemovedFileSlot } from "@/components/collab/CollabSlots";
 import {
@@ -62,17 +62,10 @@ import {
 } from "@/lib/panel-layout";
 import { flushWysiwygPendingEdits, setWysiwygVisibilityController } from "./wysiwyg/controller";
 import { ProofreadingNotifications } from "./ProofreadingNotifications";
-import { LoadingState } from "@/components/ui/empty";
+import { OpeningIndicator } from "@/components/ui/opening-indicator";
 const WysiwygEditor = lazy(() =>
   import("./wysiwyg/WysiwygEditor").then((m) => ({ default: m.WysiwygEditor })));
 const MarkdownPreview = lazy(() => import("./MarkdownPreview").then((module) => ({ default: module.MarkdownPreview })));
-const noteTabView = () =>
-  import("@/components/notes/NoteTabView").then(async (module) => {
-    await loadNamespace("notes");
-    return module;
-  });
-const ProjectNoteTab = lazy(() => noteTabView().then((module) => ({ default: module.ProjectNoteTab })));
-const PersonalNoteTab = lazy(() => noteTabView().then((module) => ({ default: module.PersonalNoteTab })));
 const MARKDOWN_SOURCE_PANEL = "markdown-source-pane";
 const MARKDOWN_PREVIEW_PANEL = "markdown-preview-pane";
 const MARKDOWN_PANE_LIMITS: PanelLimits = { minSize: 20 };
@@ -90,45 +83,21 @@ const EditorOutlineRail = lazy(
   () => import("./EditorOutlineRail").then((module) => ({ default: module.EditorOutlineRail })),
   { warm: true },
 );
-const BoardFileView = lazy(() => import("./board/BoardFileView").then((module) => ({ default: module.BoardFileView })));
-const PdfFileView = lazy(() => import("./PdfFileView").then((module) => ({ default: module.PdfFileView })));
-const ImageFileView = lazy(() => import("./ImageFileView").then((module) => ({ default: module.ImageFileView })));
-const HtmlFilePreview = lazy(() => import("./HtmlFilePreview").then((module) => ({ default: module.HtmlFilePreview })));
-const BibReferenceList = lazy(() => import("./BibReferenceList").then((module) => ({ default: module.BibReferenceList })));
+const SourcePreview = lazy(() => import("./source-preview"));
+const DiffView = lazy(() => import("./diff/DiffView").then((module) => ({ default: module.DiffView })));
+
+const NO_RECTS: Readonly<Record<string, Rect>> = {};
 
 function keepEditorFocus(event: MouseEvent) {
-  if (!(event.target instanceof Element) || !event.target.classList.contains("cm-scroller")) return;
+  const view = getEditorView();
+  if (!view || event.target !== view.scrollDOM) return;
   event.preventDefault();
-  getEditorView()?.focus();
+  view.focus();
 }
 
 function appearanceTabFor(visual: boolean, markdownFile: boolean, profile: FormattingProfile): "visual" | "editor" {
   return visual && (markdownFile || profile === "latex" || profile === "typst") ? "visual" : "editor";
 }
-
-function openFileKind(activePath: string | null) {
-  return {
-    isPdfFile: activePath?.toLowerCase().endsWith(".pdf"),
-    isImageFile: activePath != null && isImagePath(activePath),
-    isWorkbookFile: activePath != null && /\.(?:xlsx|xls|ods)$/iu.test(activePath),
-    isBoardFile: activePath != null && /\.excalidraw$/iu.test(activePath),
-    isOpaqueFile:
-      activePath != null &&
-      /\.(zip|gz|eps|ttf|otf|woff2?)$/i.test(activePath),
-  };
-}
-
-const DeckView = lazy(() =>
-  Promise.all([loadNamespace("notes"), import("./deck/DeckView")]).then(([, module]) => ({
-    default: module.DeckView,
-  })),
-);
-
-const SheetFilePreview = lazy(() =>
-  Promise.all([loadNamespace("notes"), import("./SheetFilePreview")]).then(([, module]) => ({
-    default: module.SheetFilePreview,
-  })),
-);
 
 function shownNoteView({
   projectId,
@@ -152,8 +121,10 @@ function shownNoteView({
 export function Editor() {
   const { t } = useTranslation(["common", "editor"]);
   const zen = useZenStore((s) => s.active);
-  const paneBar = usePaneBar();
   const interactionRoot = useRef<HTMLDivElement>(null);
+  const [cache] = useState(createEditorStateCache);
+  const [rects, setRects] = useState(NO_RECTS);
+  const [landing, setLanding] = useState<Rect | null>(null);
   useEffect(() => {
     const root = interactionRoot.current;
     if (!zen || !root) return;
@@ -203,8 +174,22 @@ export function Editor() {
   }, []);
 
   const hasOpenFile = activePath !== null;
-  const { isPdfFile, isImageFile, isWorkbookFile, isBoardFile, isOpaqueFile } = openFileKind(activePath);
+  const { isOpaqueFile } = openFileKind(activePath);
   const projectId = useFilesStore((s) => s.projectId);
+  const projectLoading = useFilesStore((s) => s.loading);
+  const groups = useEditorGroups(selectEditorGroups(projectId));
+  if (!groups && rects !== NO_RECTS) setRects(NO_RECTS);
+  useEffect(() => {
+    if (!projectId || projectLoading || groups || !hasStoredEditorGroups(projectId)) return;
+    loadEditorGroups()
+      .then((module) => module.restoreEditorGroups(projectId))
+      .catch((error: unknown) => logError("restore the editor groups", error));
+  }, [groups, projectId, projectLoading]);
+  const dock = useCallback(() => {
+    const root = interactionRoot.current;
+    const module = loadedEditorGroups();
+    return module && root ? module.editorTabDock(root, setLanding) : null;
+  }, []);
   const projectKind = useFilesStore((s) => s.projectKind);
   const mainDoc = useFilesStore((s) => s.mainDoc);
   const isDiagramMainFile = projectKind === "diagram" && activePath === mainDoc;
@@ -224,6 +209,7 @@ export function Editor() {
   );
   const shownNote = shownNoteView({ projectId, activePath, noteTab, noteFile, diffFocused });
   const keptNotes = useKeptNoteTabs(shownNote, projectId, notesOn);
+  const grouped = groups ? new Set(activeViews(groups.layout.root)) : null;
   const toolbarProfile = formattingProfileForPath(engine, engineLoaded, activePath);
   const showLatexToolbar = !zen && toolbarProfile === "latex";
   const markdownIsEngineSource =
@@ -284,38 +270,14 @@ export function Editor() {
     void navigateToProjectRange({ path: activePath, range: { from, to: from }, source: "outline" });
   };
 
-  const loading = <LoadingState className="h-full justify-center" label={t(($) => $.common.state.loading)} />;
+  const loading = <OpeningIndicator />;
 
-  const renderSourcePreview = () => {
-    if (!projectId || !activePath) return null;
-    return (
+  const renderSourcePreview = () =>
+    projectId && activePath ? (
       <Suspense fallback={loading}>
-        {sourcePreview === "html" ? (
-          <HtmlFilePreview projectId={projectId} path={activePath} />
-        ) : sourcePreview === "bib" ? (
-          <BibReferenceList path={activePath} onReveal={revealSource} />
-        ) : sourcePreview === "deck" ? (
-          <DeckView
-            key={activePath}
-            projectId={projectId}
-            path={activePath}
-            onPresent={(mode, page) =>
-              void present({
-                projectId,
-                mode,
-                page: page + 1,
-                mainDoc: null,
-                typst: false,
-                source: { kind: "deck", path: activePath },
-              })
-            }
-          />
-        ) : (
-          <SheetFilePreview projectId={projectId} path={activePath} />
-        )}
+        <SourcePreview kind={sourcePreview} projectId={projectId} path={activePath} onReveal={revealSource} />
       </Suspense>
-    );
-  };
+    ) : null;
 
   const renderTextArea = () => (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -376,7 +338,7 @@ export function Editor() {
           >
             <div className="relative h-full">
               <EditorContextMenu>
-                <CodeMirrorEditor active={!sourceHidden} />
+                <CodeMirrorEditor active={!sourceHidden} cache={cache} />
               </EditorContextMenu>
               <Suspense fallback={null}>
                 <EditorOutlineRail />
@@ -402,7 +364,7 @@ export function Editor() {
               {sourcePreview ? (
                 renderSourcePreview()
               ) : (
-                <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">{t(($) => $.common.state.loading)}</div>}>
+                <Suspense fallback={<OpeningIndicator />}>
                   <MarkdownPreview key={`${projectId}:${activePath}`} />
                 </Suspense>
               )}
@@ -428,36 +390,15 @@ export function Editor() {
       return (
         <div className="min-h-0 flex-1 overflow-hidden">
           <EditorContextMenu>
-            <CodeMirrorEditor />
+            <CodeMirrorEditor cache={cache} />
           </EditorContextMenu>
           <SelectionActionMenu />
         </div>
       );
     }
-    if (isPdfFile && projectId && activePath) {
-      return wholeFile("overflow-auto bg-sidebar", <PdfFileView projectId={projectId} path={activePath} />);
-    }
-    if (isWorkbookFile && projectId && activePath) {
-      return wholeFile("overflow-hidden", <SheetFilePreview projectId={projectId} path={activePath} workbook />);
-    }
-    if (isBoardFile && projectId && activePath) {
-      return wholeFile("overflow-hidden", <BoardFileView projectId={projectId} path={activePath} />);
-    }
-    if (isImageFile && projectId && activePath) {
-      return wholeFile("overflow-hidden bg-sidebar", <ImageFileView projectId={projectId} path={activePath} />);
-    }
-    if (isOpaqueFile && activePath) {
-      return (
-        <div
-          data-testid="binary-file-notice"
-          className="flex flex-1 flex-col items-center justify-center text-center text-muted-foreground"
-        >
-          <FileText className="mb-3 size-10 opacity-30" />
-          <p className="text-sm">{basename(activePath)}</p>
-          <p className="text-xs">{t(($) => $.editor.shell.binaryFile)}</p>
-        </div>
-      );
-    }
+    const whole = projectId && activePath ? wholeFileView(projectId, activePath) : null;
+    if (whole) return wholeFile(whole.className, whole.view);
+    if (isOpaqueFile && activePath) return <BinaryFileNotice path={activePath} />;
     return renderTextArea();
   };
 
@@ -486,7 +427,9 @@ export function Editor() {
             </div>
           }
         >
-          <DiffView />
+          <Suspense fallback={loading}>
+            <DiffView />
+          </Suspense>
         </ErrorBoundary>
       );
     }
@@ -543,42 +486,78 @@ export function Editor() {
     );
   };
 
+  const mainRect = groups ? (rects[groups.focused] ?? null) : null;
+  const actions = (
+    <>
+      <CloseAssistantTabsButton />
+      <IconBtn
+        title={t(($) => $.editor.shell.editorSettings)}
+        onClick={() => useSettingsStore.getState().openSettingsAt("appearance", appearanceTab)}
+      >
+        <Settings2 className="size-4" aria-hidden />
+      </IconBtn>
+    </>
+  );
+
   return (
     <div
       ref={interactionRoot}
       data-tour="project-editor"
-      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
+      data-dock-host=""
+      className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
     >
-      {!zen && (
-        <div {...paneBar} className={cn("flex h-9 shrink-0 items-center border-b", PANE_BAR_CLASS)}>
-          <div className="flex shrink-0 items-center border-r border-border pl-2 pr-1">
-            <SidebarCollapseToggle />
-          </div>
-          <EditorTabStrip diffFocused={diffFocused} />
-          <div className="flex shrink-0 items-center gap-1 border-l border-border pl-1 pr-2">
-            <CloseAssistantTabsButton />
-            <Tooltip label={t(($) => $.editor.shell.editorSettings)} side="bottom">
-              <button
-                type="button"
-                aria-label={t(($) => $.editor.shell.editorSettings)}
-                onClick={() => useSettingsStore.getState().openSettingsAt("appearance", appearanceTab)}
-                className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-              >
-                <Settings2 className="size-4" aria-hidden />
-              </button>
-            </Tooltip>
-          </div>
-        </div>
+      {groups ? (
+        <Suspense fallback={null}>
+          <LazyEditorGroups
+            groups={groups}
+            zen={zen}
+            diffFocused={diffFocused}
+            actions={actions}
+            dock={dock}
+            onRects={setRects}
+          />
+        </Suspense>
+      ) : (
+        !zen && (
+          <EditorTabRow toggle actions={actions}>
+            <EditorTabStrip diffFocused={diffFocused} dock={dock} />
+          </EditorTabRow>
+        )
       )}
-      <CollabRemovedFileSlot />
-      {!diffFocused && !noteTab && !noteFile ? (
-        <ProofreadingNotifications
-          path={activePath}
-          surface={markdownVisual ? "visual" : "source"}
-        />
-      ) : null}
-      {renderBody()}
-      {keptNotes.map(({ view, shown }) => renderNote(view, shown))}
+      <div
+        data-dock-body={groups ? undefined : FIRST_GROUP}
+        className={groups ? "pointer-events-none absolute inset-0" : "flex min-h-0 flex-1 flex-col"}
+      >
+        <div
+          data-editor-main=""
+          style={mainRect ?? undefined}
+          className={cn(
+            "flex min-h-0 min-w-0 flex-col",
+            !groups && "flex-1",
+            groups && (mainRect ? "pointer-events-auto absolute" : "invisible absolute inset-0"),
+          )}
+        >
+          <CollabRemovedFileSlot />
+          {!diffFocused && !noteTab && !noteFile ? (
+            <ProofreadingNotifications
+              path={activePath}
+              surface={markdownVisual ? "visual" : "source"}
+            />
+          ) : null}
+          {renderBody()}
+          {keptNotes.map(({ view, shown }) =>
+            shown || !grouped?.has(view.kind === "personal" ? `n:${view.noteId}` : `f:${view.path}`)
+              ? renderNote(view, shown)
+              : null,
+          )}
+        </div>
+        {groups ? (
+          <Suspense fallback={null}>
+            <LazyEditorGroupLayers groups={groups} rects={rects} cache={cache} />
+          </Suspense>
+        ) : null}
+      </div>
+      <DockLanding rect={landing} />
     </div>
   );
 }

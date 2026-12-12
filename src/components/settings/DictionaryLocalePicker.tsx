@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download } from "lucide-react";
+import { CircleArrowDown } from "lucide-react";
 import type { DictionaryInfo } from "@oleafly/backend-port";
 import {
   Select,
@@ -107,7 +107,7 @@ export function DictionaryLocalePicker() {
         >
           <SelectValue>{selectedLabel}</SelectValue>
         </SelectTrigger>
-        <SelectContent align="end" className="z-[100] max-h-[320px]">
+        <SelectContent align="end" className="max-h-[320px]">
           {groups.map((group) => (
             <SelectGroup key={group.language}>
               <SelectLabel>{group.language}</SelectLabel>
@@ -120,7 +120,7 @@ export function DictionaryLocalePicker() {
                   trailing={
                     entry.state === "available" ? (
                       <span className="inline-flex items-center gap-1 text-[0.6875rem] tabular-nums text-muted-foreground">
-                        <Download className="size-3" />
+                        <CircleArrowDown className="size-3" />
                         {formatDownloadSize(entry.bytes)}
                       </span>
                     ) : (

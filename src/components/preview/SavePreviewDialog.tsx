@@ -55,7 +55,7 @@ export function SavePreviewDialog({ saveOpen, closeSave, isImage = false, webPag
           onChange={(e) => setSaveName(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !saving) submitSavePdf(); }}
           placeholder={webPage ? t(($) => $.preview.save.htmlPlaceholder) : t(($) => $.preview.save.namePlaceholder)}
-          className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
         />
         <Button
           onClick={() => void submitSavePdf()}

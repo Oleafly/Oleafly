@@ -944,6 +944,35 @@ impl TaskStore {
         self.require(id)
     }
 
+    pub fn resume_with_feedback(&self, id: &str) -> Result<ResearchTask, String> {
+        let task = self.require(id)?;
+        if task.status != ResearchTaskStatus::AwaitingReview {
+            return Err("This task is not waiting for review.".into());
+        }
+        let isolation = task
+            .isolation
+            .clone()
+            .ok_or_else(|| "The saved workspace is gone. Start over instead.".to_string())?;
+        let pending = PendingStart::Resume {
+            isolation,
+            reason: ResumeReason::Feedback,
+            previous_native_session_id: task.native_session_id.clone(),
+        };
+        let updated = self
+            .open()?
+            .execute(
+                "UPDATE research_tasks SET status = 'queued', start_requested = 1,
+                   error = NULL, pending_start_json = ?2, updated_at = ?3, finished_at = NULL
+                 WHERE id = ?1 AND status = 'awaiting_review' AND apply_state IS NULL",
+                params![id, encode_json(&pending)?, now_ms()],
+            )
+            .map_err(store_error)?;
+        if updated != 1 {
+            return Err("This task is no longer waiting for review.".into());
+        }
+        self.require(id)
+    }
+
     pub fn hand_off(&self, id: &str, generation: u64, to: OwnerKind) -> Result<bool, String> {
         let task = self.require(id)?;
         let Some(isolation) = task.isolation.clone() else {

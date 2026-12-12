@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contextFraction, usageTone, windowTone } from "./usage-tone";
+import { contextFraction, usageTone, usageTooltipLine, windowTone } from "./usage-tone";
 
 describe("usage tone", () => {
   it("grades context use at 75 and 90 percent", () => {
@@ -24,5 +24,12 @@ describe("usage tone", () => {
     expect(contextFraction({ context: { used: 5, size: Number.NaN } })).toBeNull();
     expect(contextFraction({ context: { used: Number.NaN, size: 200 } })).toBeNull();
     expect(contextFraction({})).toBeNull();
+  });
+
+  it("words the share of the context window for the model trigger's tooltip, or nothing when unknown", () => {
+    expect(usageTooltipLine({ context: { used: 160_000, size: 200_000 } })).toBe("80% of the context window used");
+    expect(usageTooltipLine({ context: { used: 1, size: 3 } })).toBe("33% of the context window used");
+    expect(usageTooltipLine({ context: { used: 5, size: 0 } })).toBeNull();
+    expect(usageTooltipLine({})).toBeNull();
   });
 });

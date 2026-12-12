@@ -1,12 +1,21 @@
 import { JSDOM } from "jsdom";
 import { within, type RenderResult } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ModelPickerModel } from "@/components/ai/assistant-contracts";
+import type { ConversationHistoryDialogProps } from "@/components/ai/history/ConversationHistoryDialog";
 import type { AgentEvent } from "@oleafly/ai-core";
 import type { ApprovalMode } from "@oleafly/ai-tools";
 import type { ModelMessage, ToolSet } from "@/lib/chat-types";
 import type { AppConfig, ModelProbe, StoredModel } from "@/lib/tauri";
 import type { ChatMessage, StoredChat } from "@/store/chats";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
+import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
+
+interface ToolContext {
+  signal: AbortSignal;
+  waiting: () => void;
+  started: () => void;
+}
 
 interface HarnessOptions {
   system: string;
@@ -16,10 +25,12 @@ interface HarnessOptions {
   onRawEvent?: (event: AgentEvent) => void;
   guardToolCall?: (call: { id: string; name: string; args: unknown }) => string | null;
   takePendingImages: () => string[];
+  signal?: AbortSignal;
   handlers: {
     onStep?: (step: number) => void;
     onText: (text: string) => void;
     onToolCall: (call: { id: string; name: string; args: unknown }) => void | Promise<void>;
+    onToolRequest?: (call: { id: string; name: string; args?: unknown }, context?: ToolContext) => void;
     onToolResult: (result: { id: string; output: unknown }) => void;
     onSteered?: (text: string) => void;
   };
@@ -35,6 +46,13 @@ interface PendingRun {
     error: string | null;
   }) => void;
 }
+
+type PickerMockProps = {
+  model: ModelPickerModel;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  dataTour?: string;
+};
 
 const mocks = vi.hoisted(() => ({
   runs: [] as PendingRun[],
@@ -81,11 +99,6 @@ const mocks = vi.hoisted(() => ({
   refetchSkills: vi.fn(),
   skillEntries: [] as Array<Record<string, unknown>>,
   skillsLoaded: true,
-  runSummaryProps: [] as Array<{
-    todos: unknown[];
-    turn: { chatId: string; turnId: string } | null;
-    plan?: boolean;
-  }>,
   planProps: [] as Array<{
     todos: unknown[];
     turn: { chatId: string; turnId: string } | null;
@@ -95,8 +108,6 @@ const mocks = vi.hoisted(() => ({
       onApprove: () => void;
       onRevise: () => void;
     };
-    panelMaxHeight?: number;
-    onPinnedChange?: (pinned: boolean) => void;
   }>,
   textareaProps: null as null | {
     onChange: (event: { target: { value: string } }) => void;
@@ -111,17 +122,25 @@ const mocks = vi.hoisted(() => ({
     onChange: (event: { target: { value: string } }) => void;
   },
   modelSelectorRenders: 0,
-  messageItemProps: [] as Array<{ msg: ChatMessage; live?: boolean }>,
+  messageItemProps: [] as Array<{
+    msg: ChatMessage;
+    live?: boolean;
+    todos?: ReadonlyArray<{ status: string }>;
+    approvalWaitingId?: string;
+  }>,
   modelSelectorProps: null as null | {
+    providerId?: string;
     modelId?: string;
+    groups?: Array<{ id: string; models: ReadonlyArray<{ id: string }> }>;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     onChange?: (providerId: string, modelId: string) => void;
   },
+  pickerModel: null as null | ModelPickerModel,
   historyProps: null as null | {
     open: boolean;
     onClose: () => void;
-    onOpen: (chat: unknown) => void;
+    onOpen: (chat: { id: string } | undefined) => void;
     onDelete: (id: string) => void;
   },
 }));
@@ -277,13 +296,12 @@ vi.mock("@oleafly/registry", () => ({
             }),
           },
           run_command: {
-            execute: async () => ({
+            execute: async ({ command = "echo unsafe" }: { command?: string } = {}) => ({
               approved: await confirm({
                 tool: "run_command",
-                summary: "$ echo unsafe",
+                summary: `$ ${command}`,
                 projectId: "project",
-                command: "echo unsafe",
-                cwd: "/project",
+                command,
               }),
             }),
           },
@@ -340,18 +358,39 @@ vi.mock("@/components/ai/AttachmentChips", async () => {
   };
 });
 
-vi.mock("@/components/ai/ChatHistoryModal", () => ({
-  ChatHistoryModal: (props: NonNullable<typeof mocks.historyProps>) => {
-    mocks.historyProps = props;
+vi.mock("@/components/ai/history/ConversationHistoryDialog", () => ({
+  ConversationHistoryDialog: (props: ConversationHistoryDialogProps) => {
+    mocks.historyProps = {
+      open: props.open,
+      onClose: () => props.onOpenChange(false),
+      onOpen: (chat: { id: string } | undefined) => {
+        if (chat) props.onOpen?.({ kind: "builtin", chatId: chat.id });
+      },
+      onDelete: (chatId: string) => props.onDeleteChat?.(chatId),
+    };
     return null;
   },
 }));
 
-vi.mock("@/components/ai/ModelSelector", async () => {
+vi.mock("@/components/ai/model-picker/AssistantModelPicker", async () => {
   const React = await import("react");
   return {
-    ModelSelector: (props: typeof mocks.modelSelectorProps) => {
-      mocks.modelSelectorProps = props;
+    AssistantModelPicker: ({ model, open, onOpenChange }: PickerMockProps) => {
+      const groups = model.sources.flatMap((source) =>
+        source.entries.map((entry) => {
+          const found = source.groupsFor(entry.id);
+          return { id: entry.id, models: found === "after-start" ? [] : found.flatMap((group) => group.models) };
+        }),
+      );
+      mocks.modelSelectorProps = {
+        providerId: model.selectedEntryId ?? undefined,
+        modelId: model.selectedModelId ?? undefined,
+        groups,
+        open,
+        onOpenChange,
+        onChange: (providerId: string, modelId: string) => model.onPick(providerId, modelId),
+      };
+      mocks.pickerModel = model;
       mocks.modelSelectorRenders += 1;
       return React.createElement(
         React.Fragment,
@@ -361,13 +400,11 @@ vi.mock("@/components/ai/ModelSelector", async () => {
           {
             "aria-label": "AI model",
             type: "button",
-            onClick: () => props?.onOpenChange?.(!props.open),
+            onClick: () => onOpenChange?.(!open),
           },
-          props?.modelId ?? "Select a model",
+          model.selectedModelId || "Select a model",
         ),
-        props?.open
-          ? React.createElement("input", { "aria-label": "Search models", autoFocus: true })
-          : null,
+        open ? React.createElement("input", { "aria-label": "Search models", autoFocus: true }) : null,
       );
     },
   };
@@ -412,22 +449,31 @@ vi.mock("@/store/acp-sessions", () => {
       return mocks.acpCatalog;
     },
     refreshCatalog: async () => true,
+    activeByProject: {} as Record<string, string | null>,
+    composers: {} as Record<string, { agentId: string | null }>,
   };
   const useAcpSessionsStore = Object.assign(
     <T,>(selector: (value: typeof state) => T) => selector(state),
     { getState: () => state },
   );
-  return { useAcpSessionsStore, attachAcpListeners: async () => () => {} };
+  return {
+    useAcpSessionsStore,
+    useAcpSessionView: () => null,
+    acpPickComposerId: (slot: string, agentId: string) => `${slot}:acp:${agentId}`,
+    acpSlot: (projectId: string, owner?: string) => (owner ? `${projectId}#${owner}` : projectId),
+    acpSlotProject: (slot: string) => slot.split("#")[0],
+    attachAcpListeners: async () => () => {},
+  };
 });
 
 vi.mock("@/components/branding/OleaflyAssistantMascot", () => ({
   OleaflyAssistantMascot: () => null,
 }));
 
-vi.mock("@/components/ai/chat-parts", async () => {
+vi.mock("@/components/ai/agent-status", async () => {
   const React = await import("react");
   return {
-  AgentStatusPill: (props: (typeof mocks.planProps)[number]) => {
+  RunStatusLine: (props: (typeof mocks.planProps)[number]) => {
     mocks.planProps.push(props);
     const approval = props.approval;
     return React.createElement(
@@ -461,24 +507,21 @@ vi.mock("@/components/ai/chat-parts", async () => {
         : null,
     );
   },
-  AgentRunSummary: (props: (typeof mocks.runSummaryProps)[number]) => {
-    mocks.runSummaryProps.push(props);
-    return React.createElement("div", {
-      "data-testid": "agent-run-summary",
-      "data-plan": props.plan ? "true" : "false",
-    });
-  },
-  InfoHint: () => null,
+  };
+});
+
+vi.mock("@/components/ai/chat-parts", () => ({
   MessageItem: (props: { msg: ChatMessage; live?: boolean }) => {
     mocks.messageItemProps.push(props);
     return null;
   },
-  Shimmer: () => null,
+}));
+
+vi.mock("@/components/ai/chat-errors", () => ({
   formatError: (error: unknown) => String(error),
   formatToolOutput: (output: unknown) =>
     typeof output === "string" ? output : JSON.stringify(output),
-  };
-});
+}));
 
 vi.mock("@/components/ui/textarea", async () => {
   const React = await import("react");
@@ -529,6 +572,7 @@ let useChatGoalStore: typeof import("@/store/chat-goal").useChatGoalStore;
 let useAiToolSettingsStore: typeof import("@/store/ai-tool-settings").useAiToolSettingsStore;
 let useAssistantRuntimeStore: typeof import("@/store/assistant-runtime").useAssistantRuntimeStore;
 let useAgentHandoffStore: typeof import("@/store/agent-handoff").useAgentHandoffStore;
+let useAgentTabs: typeof import("@/components/ai/tabs/agent-tabs").useAgentTabs;
 let steerRunAlreadyEnded: typeof import("./ChatCore").steerRunAlreadyEnded;
 let activeChatRun: typeof import("./chat-run-registry").activeChatRun;
 let endChatRun: typeof import("./chat-run-registry").endChatRun;
@@ -623,9 +667,11 @@ beforeAll(async () => {
   ({ useAiToolSettingsStore } = await import("@/store/ai-tool-settings"));
   ({ useAssistantRuntimeStore } = await import("@/store/assistant-runtime"));
   ({ useAgentHandoffStore } = await import("@/store/agent-handoff"));
+  ({ useAgentTabs } = await import("@/components/ai/tabs/agent-tabs"));
   ({ activeChatRun, endChatRun } = await import("./chat-run-registry"));
   await import("@/components/usage/UsageReport");
   await import("./usage/UsagePopover");
+  await (await import("./conversation-lazy")).preloadConversation();
 }, 60_000);
 
 afterEach(() => cleanup());
@@ -635,7 +681,6 @@ beforeEach(() => {
   if (active) endChatRun(active);
   resetProviderConfigCache();
   mocks.runs.length = 0;
-  mocks.runSummaryProps.length = 0;
   mocks.planProps.length = 0;
   mocks.textareaProps = null;
   mocks.goalInputProps = null;
@@ -650,7 +695,7 @@ beforeEach(() => {
   mocks.agentSteer.mockReset().mockResolvedValue({ status: "delivered" });
   mocks.agentThreadRead.mockReset().mockResolvedValue([]);
   mocks.acpOpen.mockReset().mockResolvedValue(undefined);
-  useAssistantRuntimeStore.setState({ runtime: "built-in", handoffRuntime: null });
+  useAssistantRuntimeStore.setState({ runtime: "built-in" });
   mocks.acpCatalog = [];
   useAgentHandoffStore.setState({ pendingPrompt: null, autoSend: false, pendingImages: [] });
   mocks.agentThreadArchive.mockReset().mockResolvedValue(true);
@@ -824,6 +869,19 @@ function finishRun(index: number, text: string) {
   });
 }
 
+function seedDelegatedChild() {
+  seedCompletedChat();
+  const turns = useAgentTurnsStore.getState();
+  turns.beginTurn("chat-1", "thread-1", "turn-child", "Delegate the check");
+  turns.applyEvent("chat-1", { kind: "subagentUpdate", id: "child", label: "Check", state: "done", detail: null });
+  turns.finishTurn("chat-1", false);
+}
+
+async function openHistory(rendered: RenderResult) {
+  fireEvent.click(rendered.getByRole("button", { name: enAi.header.chatHistory }));
+  await waitFor(() => expect(mocks.historyProps?.open).toBe(true));
+}
+
 async function renderChat(): Promise<RenderResult> {
   chatQueryClient = createAppQueryClient();
   const rendered = render(
@@ -841,8 +899,16 @@ async function renderChat(): Promise<RenderResult> {
   return rendered;
 }
 
+function followUpChip(rendered: RenderResult, text: string, status = ""): HTMLElement | null {
+  return (
+    rendered
+      .queryAllByTestId("agent-follow-up-chip")
+      .find((chip) => chip.textContent?.includes(text) && chip.textContent.includes(status)) ?? null
+  );
+}
+
 function submit(rendered: RenderResult, text: string) {
-  rendered.getByPlaceholderText("Ask AI to help with your document…");
+  rendered.getByTestId("ai-composer-input");
   act(() => mocks.textareaProps?.onChange({ target: { value: text } }));
   act(() =>
     mocks.textareaProps?.onKeyDown({
@@ -869,11 +935,44 @@ function pressComposerKey(key: string) {
   );
 }
 
-function openAttachMenu(rendered: RenderResult) {
-  fireEvent.pointerDown(rendered.getByRole("button", { name: "Add context" }), {
-    button: 0,
-    ctrlKey: false,
-  });
+function planToggle() {
+  const element = document.querySelector<HTMLElement>('[data-testid="ai-plan-mode"]');
+  if (!element) throw new Error("plan toggle missing");
+  return {
+    element,
+    checked: element.getAttribute("aria-pressed") === "true",
+    disabled: element.getAttribute("aria-disabled") === "true",
+  };
+}
+
+function togglePlanMode() {
+  fireEvent.click(planToggle().element);
+}
+
+function personaPicker(): HTMLElement {
+  const element = document.querySelector<HTMLElement>('[data-testid="ai-persona-picker"]');
+  if (!element) throw new Error("persona picker missing");
+  return element;
+}
+
+async function pickPersona(testId: string) {
+  fireEvent.click(personaPicker());
+  fireEvent.click(await within(document.body).findByTestId(testId));
+}
+
+async function pickAccess(rendered: RenderResult, mode: string) {
+  fireEvent.pointerDown(rendered.getByTestId("ai-access-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(await rendered.findByTestId(`ai-access-${mode}`));
+}
+
+function assistantHeader(rendered: RenderResult): HTMLElement {
+  const header = rendered.container.querySelector('[data-tour="ai-assistant-header"]');
+  if (!(header instanceof HTMLElement)) throw new Error("AI assistant header missing");
+  return header;
+}
+
+function ownerTodos(): ReadonlyArray<{ status: string }> | undefined {
+  return mocks.messageItemProps.filter((props) => props.msg.role === "assistant").at(-1)?.todos;
 }
 
 async function beginApprovalCall(
@@ -947,28 +1046,6 @@ function skillEntry(
   };
 }
 
-function seedCheckpointChat() {
-  useChatsStore.setState((state) => ({
-    chats: state.chats.map((chat) =>
-      chat.id === "chat-1"
-        ? {
-            ...chat,
-            messages: [
-              { id: "edit-user", role: "user", content: "Rename the intro" },
-              {
-                id: "edit-assistant",
-                role: "assistant",
-                content: "Renamed it.",
-                checkpointOid: "checkpoint-oid",
-                toolCalls: [{ id: "t1", name: "write_file", status: "done" }],
-              },
-            ],
-          }
-        : chat,
-    ),
-  }));
-}
-
 function seedCompletedChat() {
   useChatsStore.setState((state) => ({
     chats: state.chats.map((chat) =>
@@ -993,11 +1070,9 @@ describe("ChatCore agent turns", () => {
   it("shows the current project and configured MCP tools in the header", async () => {
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: "Manage agent tools" }));
+    fireEvent.click(within(assistantHeader(rendered)).getByRole("button", { name: /^Tools/ }));
 
-    await waitFor(() =>
-      expect(rendered.getByRole("heading", { name: "Project tools" })).toBeTruthy(),
-    );
+    expect(await rendered.findByRole("heading", { name: "Project tools" }, { timeout: 10_000 })).toBeTruthy();
     expect(rendered.getByRole("heading", { name: "MCP Papers" })).toBeTruthy();
     expect(rendered.getByRole("switch", { name: "Enable write_file" })).toBeChecked();
     expect(
@@ -1020,9 +1095,10 @@ describe("ChatCore agent turns", () => {
         ],
       },
     ]);
+    seedDelegatedChild();
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: "Open built-in child" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Open built-in child" }));
     await waitFor(() => expect(mocks.agentThreadRead).toHaveBeenCalledWith("thread-child"));
     await waitFor(() =>
       expect(document.querySelector('[data-testid="session-transcript-dialog"]')).not.toBeNull(),
@@ -1032,9 +1108,10 @@ describe("ChatCore agent turns", () => {
   }, 20_000);
 
   it("routes a delegated CLI child to the CLI agent view", async () => {
+    seedDelegatedChild();
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: "Open CLI child" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Open CLI child" }));
 
     expect(useAssistantRuntimeStore.getState().runtime).toBe("acp");
     expect(mocks.acpOpen).toHaveBeenCalledWith(useFilesStore.getState().projectId, "acp-child");
@@ -1045,9 +1122,10 @@ describe("ChatCore agent turns", () => {
   it("logs a CLI child that fails to open and leaves the notice to the CLI view", async () => {
     const failure = new Error("session gone");
     mocks.acpOpen.mockRejectedValueOnce(failure);
+    seedDelegatedChild();
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: "Open CLI child" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Open CLI child" }));
 
     await waitFor(() =>
       expect(mocks.logError).toHaveBeenCalledWith("open agent session", failure),
@@ -1057,21 +1135,22 @@ describe("ChatCore agent turns", () => {
     expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
   });
 
-  it("opens assistant MCP settings from the chat header chip", async () => {
+  it("puts every header action on the bar as its own button", async () => {
     const rendered = await renderChat();
-    const header = rendered.container.querySelector('[data-tour="ai-assistant-header"]');
-    if (!(header instanceof HTMLElement)) throw new Error("AI assistant header missing");
+    const header = assistantHeader(rendered);
 
-    const chip = within(header).getByRole("button", { name: "Assistant MCP settings" });
-    expect(within(header).getByRole("button", { name: "Manage agent tools" })).toBeTruthy();
-    expect(within(header).getByRole("button", { name: "Assistant settings" })).toBeTruthy();
-    expect(await within(header).findByRole("button", { name: "Usage report" })).toBeTruthy();
-    expect(within(header).getByRole("button", { name: "New chat" })).toBeTruthy();
-    expect(within(header).getByRole("button", { name: "Chat history" })).toBeTruthy();
-    expect(within(header).getByTestId("ai-chat-float")).toBeTruthy();
+    const actions = within(header).getByTestId("assistant-header-actions");
+    expect(within(actions).getByRole("button", { name: "New chat" })).toBeTruthy();
+    expect(within(actions).getByRole("button", { name: "Chat history" })).toHaveAttribute("data-tour", "ai-history");
     expect(header.dataset.tourReady).toBe("true");
     expect(rendered.container.querySelectorAll('[data-tour="ai-assistant-header"]')).toHaveLength(1);
-    fireEvent.click(chip);
+
+    expect(within(actions).getByRole("button", { name: /^Tools/ })).toBeTruthy();
+    expect(within(actions).getByRole("button", { name: "Usage report" })).toBeTruthy();
+    expect(within(actions).getByRole("button", { name: "Assistant settings" })).toBeTruthy();
+    expect(within(actions).getByTestId("ai-chat-float")).toBeTruthy();
+    expect(within(actions).queryByRole("button", { name: "More actions" })).toBeNull();
+    fireEvent.click(within(actions).getByRole("button", { name: "Assistant MCP settings" }));
 
     expect(useSettingsStore.getState()).toMatchObject({
       settingsInitialSection: "ai",
@@ -1080,75 +1159,31 @@ describe("ChatCore agent turns", () => {
     });
   });
 
-  it("keeps the composer footer on one line with progressively collapsible controls", async () => {
+  it("keeps the composer row on one line with the picker and controls before attach and send", async () => {
     const rendered = await renderChat();
-    const controls = rendered.getByTestId("ai-composer-controls");
     const left = rendered.getByTestId("ai-composer-controls-left");
     const right = rendered.getByTestId("ai-composer-controls-right");
 
-    expect(controls).toHaveClass(
-      "min-w-0",
-      "flex-nowrap",
-      "gap-0.5",
-      "[container-name:ai-composer]",
-      "[container-type:inline-size]",
+    const model = within(left).getByRole("button", { name: "AI model" });
+    const access = within(left).getByRole("button", { name: "Approval mode. Approve for me" });
+    expect(model.compareDocumentPosition(access) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(controls).not.toHaveClass("flex-wrap");
-    expect(left).toHaveClass("min-w-0", "flex-nowrap", "overflow-x-auto");
-    expect(left).not.toHaveClass("flex-1");
-    expect(left).not.toHaveClass("grow");
-    expect(left.className).not.toMatch(/ring|outline/);
-    expect(left).not.toHaveClass("flex-wrap");
-    expect(right).toHaveClass("min-w-0", "shrink-100", "flex-nowrap");
-    const model = rendered.getByRole("button", { name: "AI model" });
-    expect(right).toContainElement(model);
-    expect(rendered.queryByRole("button", { name: "Voice input (coming soon)" })).toBeNull();
-    expect(rendered.getByRole("button", { name: "Send" })).toBeVisible();
-
-    const attach = rendered.getByRole("button", { name: "Add context" });
-    const approval = rendered.getByRole("button", {
-      name: "Approval mode. Approve for me",
-    });
-    const prompts = rendered.getByRole("button", { name: "Prompt shortcuts" });
-    const persona = rendered.getByRole("button", { name: "Choose persona" });
-    const plan = rendered.getByRole("button", { name: "Plan mode" });
-    const leftControls = [attach, approval, prompts, persona, plan];
-    for (const control of leftControls) expect(left).toContainElement(control);
-    for (let index = 0; index < leftControls.length - 1; index += 1) {
-      expect(
-        leftControls[index].compareDocumentPosition(leftControls[index + 1]) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const plan = within(left).getByRole("button", { name: enAi.composer.planModeAriaLabel });
+    const web = within(left).getByRole("button", { name: enAi.web.ariaLabel });
+    expect(access.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(plan.compareDocumentPosition(web) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(right).getByTestId("composer-attach")).toBeTruthy();
+    expect(within(right).getByRole("button", { name: "Send" })).toBeVisible();
+    for (const name of ["Add context", "Prompt shortcuts", "Choose persona"]) {
+      expect(rendered.queryByRole("button", { name })).toBeNull();
     }
 
     fireEvent.click(model);
     expect(rendered.getByRole("textbox", { name: "Search models" })).toBeVisible();
-    fireEvent.click(model);
-
-    expect(prompts.querySelector(".lucide-wallet-cards")).not.toBeNull();
-    const promptsLabel = rendered.getByText("Prompts");
-    expect(promptsLabel).toHaveClass("ai-composer-prompts-value");
-    expect(promptsLabel).not.toHaveClass("hidden");
-    fireEvent.click(prompts);
-    expect(rendered.getByText("Write & edit")).toBeVisible();
-    fireEvent.click(prompts);
-
-    fireEvent.click(persona);
-    expect(rendered.getByRole("button", { name: "Create a persona in Settings" })).toBeVisible();
-    fireEvent.click(persona);
-
-    const approvalLabel = approval.querySelector(".ai-composer-approval-value");
-    expect(approvalLabel).toHaveTextContent("Approve for me");
-    expect(approvalLabel).not.toHaveClass("hidden");
-    fireEvent.click(approval);
-    expect(rendered.getByRole("button", { name: "Full access" })).toBeVisible();
-    fireEvent.click(approval);
-
-    fireEvent.mouseEnter(prompts.parentElement as HTMLElement);
-    expect(await rendered.findByRole("tooltip")).toHaveTextContent("Prompts");
   });
 
-  it("shows the persona label with a dot until a persona is active", async () => {
+  it("lists personas in the row's persona menu and names the active one on its button", async () => {
     mocks.getConfig.mockResolvedValue({
       ai_provider: "openai",
       ai_model: "gpt-4o",
@@ -1166,39 +1201,20 @@ describe("ChatCore agent turns", () => {
         },
       ],
     });
-    const rendered = await renderChat();
+    await renderChat();
 
-    const inactiveTrigger = rendered.getByRole("button", { name: "Choose persona" });
-    expect(inactiveTrigger).toHaveTextContent("Persona");
-    const inactiveValue = inactiveTrigger.querySelector(".ai-composer-persona-value");
-    expect(inactiveValue).toHaveTextContent("Persona");
-    const inactiveDot = rendered.getByTestId("ai-inactive-persona-indicator");
-    expect(inactiveDot).toBeVisible();
-    expect(inactiveDot).toHaveClass(
-      "rounded-full",
-      "border",
-      "border-muted-foreground/50",
+    await waitFor(() => expect(personaPicker()).toHaveTextContent(enAi.composer.persona));
+    expect(personaPicker()).toHaveAccessibleName(
+      enAi.composer.personaAriaLabel.replace("{{name}}", enAi.composer.personaNone),
     );
-    expect(inactiveDot).not.toHaveAttribute("style");
-    expect(inactiveTrigger.querySelector(".lucide-chevron-down")).not.toBeNull();
+    fireEvent.click(personaPicker());
+    const rows = await within(document.body).findAllByRole("menuitemradio");
+    expect(rows.map((row) => row.textContent)).toEqual([enAi.composer.personaNone, "Research Writer"]);
+    expect(within(document.body).getByTestId("ai-persona-none")).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(within(document.body).getByTestId("ai-persona-Research Writer"));
 
-    fireEvent.click(inactiveTrigger);
-    fireEvent.click(rendered.getByTestId("ai-persona-Research Writer"));
-
-    const activeTrigger = rendered.getByRole("button", {
-      name: /Research Writer active/u,
-    });
-    expect(activeTrigger).toHaveTextContent("Research Writer");
-    const activePersonaLabel = activeTrigger.querySelector(".ai-composer-persona-value");
-    expect(activePersonaLabel).toHaveTextContent("Research Writer");
-    expect(activePersonaLabel).not.toHaveClass("hidden");
-    expect(rendered.getByTestId("ai-active-persona-indicator")).toBeVisible();
-    expect(activeTrigger.querySelector(".lucide-chevron-down")).not.toBeNull();
-
-    fireEvent.mouseEnter(activeTrigger.parentElement as HTMLElement);
-    expect(await rendered.findByRole("tooltip")).toHaveTextContent(
-      "Research Writer is active and replaces your default instructions.",
-    );
+    await waitFor(() => expect(personaPicker()).toHaveTextContent("Research Writer"));
+    expect(personaPicker()).toHaveAccessibleName(enAi.composer.personaAriaLabel.replace("{{name}}", "Research Writer"));
   });
 
   it("marks the running step done once the turn ends cleanly", async () => {
@@ -1211,7 +1227,7 @@ describe("ChatCore agent turns", () => {
         { id: "2", content: "Synthesize", status: "in_progress" },
       ]);
     });
-    expect(rendered.getByTestId("agent-status-pill")).toBeInTheDocument();
+    expect(await rendered.findByTestId("agent-status-pill")).toBeInTheDocument();
     expect(mocks.planProps.at(-1)?.todos).toHaveLength(2);
 
     await act(async () => finishRun(0, "Here is the synthesis."));
@@ -1224,10 +1240,8 @@ describe("ChatCore agent turns", () => {
       ]),
     );
     expect(rendered.queryByTestId("agent-status-pill")).toBeNull();
-    await waitFor(() => expect(rendered.getByTestId("agent-run-summary")).toBeInTheDocument());
-    const summaryTodos = (mocks.runSummaryProps.at(-1)?.todos ?? []) as Array<{ status: string }>;
-    expect(summaryTodos).toHaveLength(2);
-    expect(summaryTodos.every((todo) => todo.status === "completed")).toBe(true);
+    await waitFor(() => expect(ownerTodos()).toHaveLength(2));
+    expect(ownerTodos()?.every((todo) => todo.status === "completed")).toBe(true);
   });
 
   it("returns the running step to pending when the turn is stopped", async () => {
@@ -1284,13 +1298,11 @@ describe("ChatCore agent turns", () => {
     submit(rendered, "Keep this queued");
     submit(rendered, "Discard this queued message");
 
-    const discardButtons = rendered.getAllByRole("button", {
-      name: "Discard queued message",
-    });
+    const discardButtons = await rendered.findAllByRole("button", { name: "Discard queued message" });
     fireEvent.click(discardButtons[1]);
 
-    expect(rendered.getByText("Queued for the next turn: Keep this queued")).toBeTruthy();
-    expect(rendered.queryByText("Queued for the next turn: Discard this queued message")).toBeNull();
+    expect(followUpChip(rendered, "Keep this queued")).toHaveTextContent(enAi.chat.queue.status.queued);
+    expect(followUpChip(rendered, "Discard this queued message")).toBeNull();
   });
 
   it("timestamps the user message at send and the assistant message at finalization", async () => {
@@ -1333,13 +1345,13 @@ describe("ChatCore agent turns", () => {
     submit(rendered, "Second follow-up");
 
     expect(mocks.runs).toHaveLength(1);
-    expect(rendered.getByText("Queued for the next turn: First follow-up")).toBeTruthy();
-    expect(rendered.getByText("Queued for the next turn: Second follow-up")).toBeTruthy();
+    expect(followUpChip(rendered, "First follow-up")).toHaveTextContent(enAi.chat.queue.status.queued);
+    expect(followUpChip(rendered, "Second follow-up")).toHaveTextContent(enAi.chat.queue.status.queued);
 
     await act(async () => finishRun(0, "First response"));
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
-    expect(rendered.queryByText("Queued for the next turn: First follow-up")).toBeNull();
-    expect(rendered.getByText("Queued for the next turn: Second follow-up")).toBeTruthy();
+    expect(followUpChip(rendered, "First follow-up")).toBeNull();
+    expect(followUpChip(rendered, "Second follow-up")).toHaveTextContent(enAi.chat.queue.status.queued);
     expect(plainTranscript(mocks.runs[1].options.messages)).toEqual([
       { role: "user", content: "First request" },
       { role: "assistant", content: "First response" },
@@ -1420,7 +1432,7 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.checkProjectBudget).toHaveBeenCalledTimes(2));
 
     expect(mocks.runs).toHaveLength(1);
-    expect(rendered.getByText("Queued for the next turn: Keep this queued")).toBeTruthy();
+    expect(followUpChip(rendered, "Keep this queued", enAi.chat.queue.status.queued)).not.toBeNull();
     expect(useAgentTurnsStore.getState().queuedByChat["chat-1"]).toHaveLength(1);
   });
 
@@ -1437,17 +1449,15 @@ describe("ChatCore agent turns", () => {
     await act(async () => finishRun(0, "First response"));
     await waitFor(() => expect(mocks.checkProjectBudget).toHaveBeenCalledTimes(2));
 
-    const discard = rendered.getByRole("button", {
-      name: "Discard queued message",
-    }) as HTMLButtonElement;
+    const discard = (await rendered.findByRole("button", { name: "Discard queued message" })) as HTMLButtonElement;
     expect(discard.disabled).toBe(true);
     fireEvent.click(discard);
-    expect(rendered.getByText("Sent as the next turn: Reserve this follow-up")).toBeTruthy();
+    expect(followUpChip(rendered, "Reserve this follow-up", enAi.chat.queue.status.sending)).not.toBeNull();
 
     await act(async () => followUpBudget.resolve("blocked"));
     await waitFor(() => expect(discard.disabled).toBe(false));
     fireEvent.click(discard);
-    expect(rendered.queryByText("Queued for the next turn: Reserve this follow-up")).toBeNull();
+    expect(followUpChip(rendered, "Reserve this follow-up")).toBeNull();
   });
 
   it("flushes a debounced chat save on unmount instead of leaving it on a timer", async () => {
@@ -1590,10 +1600,8 @@ describe("ChatCore agent turns", () => {
     submit(rendered, "Use this now");
     submit(rendered, "Use this now");
     const queued = useAgentTurnsStore.getState().queuedByChat["chat-1"];
-    const steerButton = rendered.getAllByRole("button", { name: "Steer now" })[1];
-    const discardButton = rendered.getAllByRole("button", {
-      name: "Discard queued message",
-    })[1] as HTMLButtonElement;
+    const steerButton = (await rendered.findAllByRole("button", { name: "Send now" }))[1];
+    const discardButton = (await rendered.findAllByRole("button", { name: "Discard queued message" }))[1] as HTMLButtonElement;
     fireEvent.click(steerButton);
     fireEvent.click(steerButton);
 
@@ -1607,14 +1615,10 @@ describe("ChatCore agent turns", () => {
     expect(discardButton.disabled).toBe(true);
     expect(
       (
-        rendered.getAllByRole("button", {
-          name: "Discard queued message",
-        })[0] as HTMLButtonElement
+        (await rendered.findAllByRole("button", { name: "Discard queued message" }))[0] as HTMLButtonElement
       ).disabled,
     ).toBe(false);
-    expect(
-      rendered.getByText("Waiting for a safe point in the run: Use this now"),
-    ).toBeTruthy();
+    expect(followUpChip(rendered, "Use this now", enAi.chat.queue.status.waiting)).not.toBeNull();
     expect(useAgentTurnsStore.getState().queuedByChat["chat-1"].map((item) => item.status)).toEqual([
       "pending",
       "pending",
@@ -1632,10 +1636,8 @@ describe("ChatCore agent turns", () => {
         { id: queued[1].id, status: "steered" },
       ]);
     });
-    const steeredChip = rendered
-      .getByText("Steered into the running turn: Use this now")
-      .closest('[data-testid="agent-follow-up-chip"]');
-    expect(steeredChip?.querySelector('[data-testid="agent-follow-up-discard"]')).toBeNull();
+    const steeredChip = followUpChip(rendered, "Use this now", enAi.chat.queue.status.steered);
+    expect(steeredChip?.querySelector('[data-testid="agent-follow-up-discard"]')).toBeDisabled();
 
     await act(async () => finishRun(0, "First response"));
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
@@ -1649,7 +1651,7 @@ describe("ChatCore agent turns", () => {
 
     await attachTextFile(rendered, "steer.txt", "steered attachment");
     submit(rendered, "Use the attachment now");
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
 
     await waitFor(() => {
       expect(mocks.agentSteer).toHaveBeenCalledWith("request-1", {
@@ -1674,9 +1676,9 @@ describe("ChatCore agent turns", () => {
     act(() => mocks.runs[0].options.handlers.onText("Working on it."));
 
     submit(rendered, "Use this direction now");
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
     await waitFor(() =>
-      expect(rendered.getByText("Steered into the running turn: Use this direction now")),
+      expect(followUpChip(rendered, "Use this direction now", enAi.chat.queue.status.steered)).not.toBeNull(),
     );
 
     await act(async () => {
@@ -1718,11 +1720,11 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     submit(rendered, "Apply this instead");
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
 
     await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalledTimes(1));
     await waitFor(() =>
-      expect(rendered.getByText("Queued for the next turn: Apply this instead")),
+      expect(followUpChip(rendered, "Apply this instead", enAi.chat.queue.status.queued)).not.toBeNull(),
     );
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(
@@ -1746,16 +1748,12 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     submit(rendered, "Drop this while it waits");
-    const discard = rendered.getByRole("button", {
-      name: "Discard queued message",
-    }) as HTMLButtonElement;
+    const discard = (await rendered.findByRole("button", { name: "Discard queued message" })) as HTMLButtonElement;
     expect(discard.disabled).toBe(false);
 
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
     await waitFor(() =>
-      expect(
-        rendered.getByText("Waiting for a safe point in the run: Drop this while it waits"),
-      ),
+      expect(followUpChip(rendered, "Drop this while it waits", enAi.chat.queue.status.waiting)).not.toBeNull(),
     );
 
     expect(discard.disabled).toBe(true);
@@ -1764,9 +1762,7 @@ describe("ChatCore agent turns", () => {
 
     await act(async () => steerAck.resolve({ status: "delivered" }));
     await waitFor(() =>
-      expect(
-        rendered.getByText("Steered into the running turn: Drop this while it waits"),
-      ),
+      expect(followUpChip(rendered, "Drop this while it waits", enAi.chat.queue.status.steered)).not.toBeNull(),
     );
 
     await act(async () => finishRun(0, "First response"));
@@ -1789,7 +1785,7 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     submit(rendered, "/proof-review check table 2");
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
 
     await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalledTimes(1));
     expect(mocks.agentSteer).toHaveBeenCalledWith("request-1", {
@@ -1821,7 +1817,7 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     submit(rendered, "/proof-review check table 2");
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
 
     await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalledTimes(1));
     const steered = mocks.agentSteer.mock.calls[0][1] as {
@@ -1850,23 +1846,18 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     submit(rendered, "Steer once the run starts");
-    const steerButton = rendered.getByRole("button", {
-      name: "Steer now",
-    }) as HTMLButtonElement;
+    const steerButton = (await rendered.findByRole("button", { name: "Send now" })) as HTMLButtonElement;
     expect(steerButton.disabled).toBe(true);
-    expect(steerButton.title).toBe("Starting the run");
     fireEvent.click(steerButton);
     expect(mocks.agentSteer).not.toHaveBeenCalled();
 
     act(() => mocks.runs[0].options.onRequestId?.("request-1"));
     expect(steerButton.disabled).toBe(true);
-    expect(steerButton.title).toBe("Starting the run");
     fireEvent.click(steerButton);
     expect(mocks.agentSteer).not.toHaveBeenCalled();
 
     act(() => mocks.runs[0].options.handlers.onStep?.(0));
     await waitFor(() => expect(steerButton.disabled).toBe(false));
-    expect(steerButton.title).toBe("");
 
     await act(async () => finishRun(0, "First response"));
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
@@ -1879,9 +1870,9 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     submit(rendered, "Steer this one");
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
     await waitFor(() =>
-      expect(rendered.getByText("Steered into the running turn: Steer this one")),
+      expect(followUpChip(rendered, "Steer this one", enAi.chat.queue.status.steered)).not.toBeNull(),
     );
     submit(rendered, "Keep this one queued");
 
@@ -2076,39 +2067,39 @@ describe("ChatCore agent turns", () => {
       const { rendered, result } = await beginApprovalCall(mode);
 
       await waitFor(() =>
-        expect(rendered.getByRole("alertdialog", { name: "Confirm AI edit" })).toBeTruthy(),
+        expect(rendered.getByRole("group", { name: enAi.approvalRow.kind.edit })).toBeTruthy(),
       );
-      fireEvent.click(rendered.getByRole("button", { name: "Reject" }));
+      fireEvent.click(rendered.getByTestId("approval-decline"));
       await expect(result).resolves.toEqual({ approved: false });
       await act(async () => finishRun(0, "Not changed"));
     },
   );
 
-  it("auto-approves a risky tool without ToolConfirm in Full access", async () => {
+  it("auto-approves a risky tool without asking in Full access", async () => {
     const { rendered, result } = await beginApprovalCall("full-access");
 
     await expect(result).resolves.toEqual({ approved: true });
-    expect(rendered.queryByRole("alertdialog", { name: "Confirm AI edit" })).toBeNull();
+    expect(rendered.queryByRole("group", { name: enAi.approvalRow.kind.edit })).toBeNull();
     await act(async () => finishRun(0, "Updated"));
   });
 
-  it("uses an explicit Custom allow without ToolConfirm", async () => {
+  it("uses an explicit Custom allow without asking", async () => {
     const { rendered, result } = await beginApprovalCall("custom", "write_file", {
       write_file: "allow",
     });
 
     await expect(result).resolves.toEqual({ approved: true });
-    expect(rendered.queryByRole("alertdialog", { name: "Confirm AI edit" })).toBeNull();
+    expect(rendered.queryByRole("group", { name: enAi.approvalRow.kind.edit })).toBeNull();
     await act(async () => finishRun(0, "Updated"));
   });
 
-  it("denies an explicit Custom rule without ToolConfirm", async () => {
+  it("denies an explicit Custom rule without asking", async () => {
     const { rendered, result } = await beginApprovalCall("custom", "write_file", {
       write_file: "deny",
     });
 
     await expect(result).resolves.toEqual({ approved: false });
-    expect(rendered.queryByRole("alertdialog", { name: "Confirm AI edit" })).toBeNull();
+    expect(rendered.queryByRole("group", { name: enAi.approvalRow.kind.edit })).toBeNull();
     await act(async () => finishRun(0, "Denied"));
   });
 
@@ -2116,15 +2107,15 @@ describe("ChatCore agent turns", () => {
     const { rendered, result } = await beginApprovalCall("custom");
 
     await waitFor(() =>
-      expect(rendered.getByRole("alertdialog", { name: "Confirm AI edit" })).toBeTruthy(),
+      expect(rendered.getByRole("group", { name: enAi.approvalRow.kind.edit })).toBeTruthy(),
     );
-    fireEvent.click(rendered.getByRole("button", { name: "Reject" }));
+    fireEvent.click(rendered.getByTestId("approval-decline"));
     await expect(result).resolves.toEqual({ approved: false });
     await act(async () => finishRun(0, "Not changed"));
   });
 
   it.each(["ask-for-approval", "approve-for-me", "full-access"] as const)(
-    "denies an explicit rule without ToolConfirm in %s mode",
+    "denies an explicit rule without asking in %s mode",
     async (mode) => {
       const { rendered, result } = await beginApprovalCall(mode, "run_command", {
         run_command: "deny",
@@ -2132,7 +2123,7 @@ describe("ChatCore agent turns", () => {
 
       await expect(result).resolves.toEqual({ approved: false });
       expect(mocks.approvalsList).toHaveBeenCalledWith(useFilesStore.getState().projectId);
-      expect(rendered.queryByRole("alertdialog", { name: "Confirm command" })).toBeNull();
+      expect(rendered.queryByRole("group", { name: enAi.approvalRow.kind.command })).toBeNull();
       await act(async () => finishRun(0, "Denied"));
     },
   );
@@ -2143,9 +2134,9 @@ describe("ChatCore agent turns", () => {
     });
 
     await waitFor(() =>
-      expect(rendered.getByRole("alertdialog", { name: "Confirm AI edit" })).toBeTruthy(),
+      expect(rendered.getByRole("group", { name: enAi.approvalRow.kind.edit })).toBeTruthy(),
     );
-    fireEvent.click(rendered.getByRole("button", { name: "Reject" }));
+    fireEvent.click(rendered.getByTestId("approval-decline"));
     await expect(result).resolves.toEqual({ approved: false });
     await act(async () => finishRun(0, "Not changed"));
   });
@@ -2184,11 +2175,273 @@ describe("ChatCore agent turns", () => {
     );
 
     await waitFor(() =>
-      expect(rendered.getByRole("alertdialog", { name: "Confirm internet access" })).toBeTruthy(),
+      expect(rendered.getByRole("group", { name: enAi.approvalRow.kind.internet })).toBeTruthy(),
     );
-    fireEvent.click(rendered.getByRole("button", { name: "Reject" }));
+    fireEvent.click(rendered.getByTestId("approval-decline"));
     await expect(result).resolves.toEqual({ approved: false });
     await act(async () => finishRun(0, "Not searched"));
+  });
+
+  function callTool(
+    tool: "write_file" | "run_command" | "literature_search",
+    id: string,
+    context?: ToolContext,
+    args: { command?: string } = {},
+  ) {
+    const handlers = mocks.runs[0].options.handlers;
+    handlers.onToolCall({ id, name: tool, args });
+    handlers.onToolRequest?.({ id, name: tool, args }, context);
+    return Promise.resolve(mocks.runs[0].options.tools[tool].execute?.(args));
+  }
+
+  function toolContext(signal = new AbortController().signal): ToolContext {
+    return { signal, waiting: vi.fn(), started: vi.fn() };
+  }
+
+  function queueCount(index: number, total: number) {
+    return enAi.approvalRow.count.replace("{{index}}", String(index)).replace("{{total}}", String(total));
+  }
+
+  function openApprovalMenu(rendered: RenderResult) {
+    fireEvent.pointerDown(rendered.getByRole("button", { name: enAi.approvalRow.more }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    });
+  }
+
+  it("asks on a strip docked on the composer and keeps the draft without sending it until the request is answered", async () => {
+    const { rendered, result } = await beginApprovalCall("ask-for-approval", "run_command");
+
+    const strip = await rendered.findByTestId("approval-strip");
+    expect(strip).toHaveAccessibleName(enAi.approvalRow.kind.command);
+    expect(within(strip).getByText("echo unsafe")).toBeInTheDocument();
+    expect(rendered.container.querySelector('[data-composer-dock] [data-testid="approval-strip"]')).not.toBeNull();
+    const input = rendered.getByTestId("ai-composer-input");
+    expect(input).toHaveAttribute("placeholder", enAi.composer.approvalPending);
+    submit(rendered, "then compile");
+    expect(input).toHaveValue("then compile");
+    expect(Object.values(useAgentTurnsStore.getState().queuedByChat).flat()).toEqual([]);
+    expect(mocks.runs).toHaveLength(1);
+
+    fireEvent.click(rendered.getByTestId("approval-approve"));
+    await expect(result).resolves.toEqual({ approved: true });
+    await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
+    expect(input).toHaveAttribute("placeholder", enAi.composer.placeholderDefault);
+    expect(input).toHaveValue("then compile");
+    await act(async () => finishRun(0, "Ran"));
+  });
+
+  it("cancels a request from the strip's menu and stops the run", async () => {
+    const { rendered, result } = await beginApprovalCall("ask-for-approval", "run_command");
+    await rendered.findByTestId("approval-strip");
+
+    openApprovalMenu(rendered);
+    fireEvent.click(await rendered.findByTestId("approval-cancel"));
+
+    await expect(result).resolves.toEqual({ approved: false });
+    expect(mocks.runs[0].options.signal?.aborted).toBe(true);
+    await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
+    await act(async () => finishRun(0, "Stopped"));
+  });
+
+  it("lets a tool allowed for this session through without asking again", async () => {
+    const { rendered, result } = await beginApprovalCall("ask-for-approval", "run_command");
+    await rendered.findByTestId("approval-strip");
+
+    openApprovalMenu(rendered);
+    expect(rendered.getAllByRole("menuitem").map((item) => item.getAttribute("data-testid"))).toEqual([
+      "approval-cancel",
+      "approval-session",
+    ]);
+    fireEvent.click(rendered.getByTestId("approval-session"));
+    await expect(result).resolves.toEqual({ approved: true });
+
+    await expect(callTool("run_command", "call-2")).resolves.toEqual({ approved: true });
+    expect(rendered.queryByTestId("approval-strip")).toBeNull();
+    const search = callTool("literature_search", "call-3");
+    expect(await rendered.findByTestId("approval-strip")).toHaveAccessibleName(enAi.approvalRow.kind.internet);
+    fireEvent.click(rendered.getByTestId("approval-decline"));
+    await expect(search).resolves.toEqual({ approved: false });
+    await act(async () => finishRun(0, "Ran twice"));
+  });
+
+  it("shows requests that arrive together one at a time, the next once the first is answered", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Search twice");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    const first = callTool("literature_search", "call-1");
+    const second = callTool("run_command", "call-2");
+
+    expect(await rendered.findByTestId("approval-strip")).toHaveAccessibleName(enAi.approvalRow.kind.internet);
+    fireEvent.click(rendered.getByTestId("approval-approve"));
+    await expect(first).resolves.toEqual({ approved: true });
+    await waitFor(() => expect(rendered.getByTestId("approval-strip")).toHaveAccessibleName(enAi.approvalRow.kind.command));
+    fireEvent.click(rendered.getByTestId("approval-decline"));
+    await expect(second).resolves.toEqual({ approved: false });
+    await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
+    await act(async () => finishRun(0, "Done"));
+  });
+
+  it("tells the backend an approved tool has started, and drops a request the backend gave up on so it never runs late", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Run it");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const reported: string[] = [];
+    const approved = callTool("run_command", "call-1", {
+      signal: new AbortController().signal,
+      waiting: () => reported.push("waiting"),
+      started: () => reported.push("started"),
+    });
+    await rendered.findByTestId("approval-strip");
+    expect(reported).toEqual(["waiting"]);
+    fireEvent.click(rendered.getByTestId("approval-approve"));
+    await expect(approved).resolves.toEqual({ approved: true });
+    expect(reported).toEqual(["waiting", "started"]);
+
+    const late = new AbortController();
+    const lateContext = toolContext(late.signal);
+    const expired = callTool("run_command", "call-2", lateContext);
+    await rendered.findByTestId("approval-strip");
+    expect(lateContext.waiting).toHaveBeenCalledOnce();
+    act(() => late.abort());
+    await expect(expired).resolves.toEqual({ approved: false });
+    await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
+    expect(lateContext.started).not.toHaveBeenCalled();
+
+    const gone = new AbortController();
+    gone.abort();
+    const goneContext = toolContext(gone.signal);
+    await expect(callTool("run_command", "call-3", goneContext)).resolves.toEqual({ approved: false });
+    expect(rendered.queryByTestId("approval-strip")).toBeNull();
+    expect(goneContext.waiting).not.toHaveBeenCalled();
+    await act(async () => finishRun(0, "Done"));
+  });
+
+  it("counts every waiting request, drops a queued one the backend gave up on and marks each answer on its own call", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Search three times");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const gaveUp = new AbortController();
+    const first = callTool("literature_search", "call-1", toolContext());
+    const second = callTool("literature_search", "call-2", toolContext(gaveUp.signal));
+    const third = callTool("literature_search", "call-3", toolContext());
+    expect(within(await rendered.findByTestId("approval-strip")).getByText(queueCount(1, 3))).toBeInTheDocument();
+
+    act(() => gaveUp.abort());
+    await expect(second).resolves.toEqual({ approved: false });
+    expect(within(rendered.getByTestId("approval-strip")).getByText(queueCount(1, 2))).toBeInTheDocument();
+    fireEvent.click(rendered.getByTestId("approval-decline"));
+    await expect(first).resolves.toEqual({ approved: false });
+    await waitFor(() => expect(within(rendered.getByTestId("approval-strip")).queryByText(queueCount(1, 2))).toBeNull());
+    fireEvent.click(rendered.getByTestId("approval-approve"));
+    await expect(third).resolves.toEqual({ approved: true });
+    await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
+
+    await waitFor(() =>
+      expect(
+        useChatsStore
+          .getState()
+          .liveOrSaved("chat-1")
+          ?.at(-1)
+          ?.toolCalls?.map((call) => [call.id, call.approval, call.interrupted, call.status]),
+      ).toEqual([
+        ["call-1", "rejected", undefined, "done"],
+        ["call-2", undefined, true, "done"],
+        ["call-3", "approved", undefined, "running"],
+      ]),
+    );
+    await act(async () => finishRun(0, "Done"));
+  });
+
+  it("lets a waiting request through once its tool is allowed for this session", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Run twice");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const first = callTool("run_command", "call-1", toolContext());
+    const secondContext = toolContext();
+    const second = callTool("run_command", "call-2", secondContext);
+    await rendered.findByTestId("approval-strip");
+    openApprovalMenu(rendered);
+    fireEvent.click(await rendered.findByTestId("approval-session"));
+
+    await expect(first).resolves.toEqual({ approved: true });
+    await expect(second).resolves.toEqual({ approved: true });
+    expect(secondContext.started).toHaveBeenCalledOnce();
+    await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
+    await act(async () => finishRun(0, "Ran twice"));
+  });
+
+  it("keeps asking about every other command after one is allowed for this session", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Clean up");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const build = callTool("run_command", "call-1", toolContext(), { command: "make pdf" });
+    const remove = callTool("run_command", "call-2", toolContext(), { command: "rm -rf ." });
+    const strip = await rendered.findByTestId("approval-strip");
+    expect(within(strip).getByText("make pdf")).toBeInTheDocument();
+    openApprovalMenu(rendered);
+    fireEvent.click(await rendered.findByTestId("approval-session"));
+    await expect(build).resolves.toEqual({ approved: true });
+
+    await waitFor(() => expect(within(rendered.getByTestId("approval-strip")).getByText("rm -rf .")).toBeInTheDocument());
+    fireEvent.click(rendered.getByTestId("approval-decline"));
+    await expect(remove).resolves.toEqual({ approved: false });
+    await expect(callTool("run_command", "call-3", toolContext(), { command: "make pdf" })).resolves.toEqual({ approved: true });
+    expect(rendered.queryByTestId("approval-strip")).toBeNull();
+    await act(async () => finishRun(0, "Built"));
+  });
+
+  it("records where each note falls between the tools, so the reply reads in order", async () => {
+    const rendered = await renderChat();
+    submit(rendered, "Read both");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    const { handlers } = mocks.runs[0].options;
+    const reply = () => mocks.messageItemProps.filter((props) => props.msg.role === "assistant").at(-1)?.msg;
+    await act(async () => {
+      handlers.onText("Reading the paper.");
+      void handlers.onToolCall({ id: "call-1", name: "read_file", args: { path: "main.tex" } });
+      void handlers.onToolCall({ id: "call-2", name: "read_file", args: { path: "refs.bib" } });
+    });
+    await waitFor(() => expect(reply()?.textMarks).toEqual([{ end: 18, beforeTool: 0 }]));
+    await act(async () => {
+      handlers.onText(" Now compiling.");
+      void handlers.onToolCall({ id: "call-3", name: "read_file", args: { path: "notes.tex" } });
+    });
+    await waitFor(() => expect(reply()?.textMarks).toEqual([{ end: 18, beforeTool: 0 }, { end: 33, beforeTool: 2 }]));
+    await act(async () => finishRun(0, " Done."));
+  });
+
+  it("names the call that waits for approval, not an earlier call that still runs", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Read, then run");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    mocks.runs[0].options.handlers.onToolCall({ id: "call-1", name: "read_file", args: { path: "main.tex" } });
+    const ran = callTool("run_command", "call-2", toolContext());
+    await rendered.findByTestId("approval-strip");
+    const waitingId = () =>
+      mocks.messageItemProps.filter((props) => props.msg.role === "assistant").at(-1)?.approvalWaitingId;
+    await waitFor(() => expect(waitingId()).toBe("call-2"));
+    fireEvent.click(rendered.getByTestId("approval-decline"));
+    await expect(ran).resolves.toEqual({ approved: false });
+    await waitFor(() => expect(waitingId()).toBeUndefined());
+    await act(async () => finishRun(0, "Not run"));
   });
 
   it.each([
@@ -2323,6 +2576,7 @@ describe("ChatCore agent turns", () => {
       "search_papers",
       { query: "project B chart" },
       "request-2",
+      undefined,
     );
     expect(mocks.mcpAgentToolCall).toHaveBeenCalledWith(
       secondProject,
@@ -2367,7 +2621,7 @@ describe("ChatCore agent turns", () => {
     );
     expect(mocks.runs).toHaveLength(0);
     expect(activeChatRun()).toBeNull();
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toHaveValue(
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue(
       "Do not silently truncate tools",
     );
   });
@@ -2580,7 +2834,7 @@ describe("ChatCore agent turns", () => {
     expect(chips).toContain("Recompile and check for errors");
     expect(chips).not.toContain("Draft the related work section");
 
-    fireEvent.click(rendered.getByTitle("Sweep the literature for this project"));
+    fireEvent.click(rendered.getByRole("button", { name: "Sweep the literature for this project" }));
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
     const run = mocks.runs[0].options;
@@ -2743,7 +2997,7 @@ describe("ChatCore agent turns", () => {
     await act(async () => finishRun(0, "Ready"));
   });
 
-  it("inserts a skill token from the slash menu instead of clearing the composer", async () => {
+  it("keeps skills out of the slash menu and inserts one from the skills menu", async () => {
     mocks.skillEntries.push(
       skillEntry({
         id: "paper-lookup",
@@ -2755,17 +3009,13 @@ describe("ChatCore agent turns", () => {
     const rendered = await renderChat();
 
     changeComposer("/paper-look");
-    await waitFor(() =>
-      expect(rendered.getByRole("option", { name: /Paper Lookup/ })).toBeTruthy(),
-    );
-    fireEvent.click(rendered.getByRole("option", { name: /Paper Lookup/ }));
+    expect(rendered.queryByRole("option", { name: /Paper Lookup/ })).toBeNull();
 
-    await waitFor(() =>
-      expect(
-        rendered.getByPlaceholderText("Ask AI to help with your document…"),
-      ).toHaveValue("/paper-lookup "),
-    );
-    expect(rendered.queryByRole("listbox", { name: "Slash commands" })).toBeNull();
+    changeComposer("$paper");
+    fireEvent.click(await rendered.findByRole("option", { name: /Paper Lookup/ }));
+
+    await waitFor(() => expect(rendered.getByTestId("ai-composer-input")).toHaveValue("$paper-lookup "));
+    expect(rendered.queryByRole("listbox")).toBeNull();
   });
 
   it("waits for the initial skills query before assembling a run", async () => {
@@ -2808,7 +3058,7 @@ describe("ChatCore agent turns", () => {
       expect(mocks.approvalsModeGet).toHaveBeenCalledTimes(approvalsBefore + 1),
     );
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toHaveValue(
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue(
       "Second immediate request",
     );
     await act(async () => finishRun(0, "Ready"));
@@ -2843,10 +3093,11 @@ describe("ChatCore agent turns", () => {
     expect(planModeHint()).toBe(enAi.composer.planModeHint);
   });
 
-  it("adds the planning prompt and info icon only after Plan mode is turned on", async () => {
+  it("adds the planning prompt only after Plan mode is turned on in the picker", async () => {
     const rendered = await renderChat();
-    const toggle = rendered.getByRole("button", { name: "Plan mode" });
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(planToggle().checked).toBe(false);
+    expect(planToggle().element).toHaveAccessibleName(enAi.composer.planModeAriaLabel);
+    expect(planToggle().element).toHaveTextContent(enAi.composer.plan);
     expect(rendered.queryByTestId("ai-plan-mode-info")).toBeNull();
 
     submit(rendered, "Run without planning posture");
@@ -2856,19 +3107,8 @@ describe("ChatCore agent turns", () => {
     await act(async () => finishRun(0, "Done"));
     await waitFor(() => expect(activeChatRun()).toBeNull());
 
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
-    expect(toggle).toHaveAttribute("data-state", "on");
-    expect(toggle).toHaveClass("bg-violet-500/15", "text-violet-600");
-    expect(toggle.className).not.toContain("amber-");
-    const info = rendered.getByTestId("ai-plan-mode-info");
-    expect(info).toHaveAccessibleName("About plan mode");
-    expect(info).not.toHaveAttribute("aria-describedby");
-    expect(info.querySelector("svg")).toHaveClass("size-3.5");
-    expect(toggle.parentElement?.nextElementSibling).toContainElement(info);
-    fireEvent.mouseEnter(info.parentElement as HTMLElement);
-    expect(await rendered.findByRole("tooltip")).toHaveTextContent(planModeHint());
-    expect(info).toHaveAccessibleDescription(planModeHint());
+    togglePlanMode();
+    expect(planToggle().checked).toBe(true);
     submit(rendered, "Run with planning posture");
     await waitFor(() => expect(mocks.runs).toHaveLength(2));
     expect(mocks.runs[1].options.system).toContain(PLAN_MODE_PLANNING_PROMPT);
@@ -2897,7 +3137,7 @@ describe("ChatCore agent turns", () => {
   ];
 
   async function planFirstTurn(rendered: RenderResult, text: string) {
-    fireEvent.click(rendered.getByRole("button", { name: "Plan mode" }));
+    togglePlanMode();
     submit(rendered, text);
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     return mocks.runs[0].options;
@@ -2982,15 +3222,10 @@ describe("ChatCore agent turns", () => {
     expect(useAgentTodoStore.getState().todos.every((todo) => todo.status === "completed")).toBe(
       true,
     );
-    expect(rendered.getByRole("button", { name: "Plan mode" })).toHaveAttribute("data-state", "on");
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toBeTruthy();
+    expect(planToggle().checked).toBe(true);
+    expect(rendered.getByTestId("ai-composer-input")).toBeTruthy();
     expect(rendered.queryByTestId("agent-status-pill")).toBeNull();
-    await waitFor(() =>
-      expect(rendered.getByTestId("agent-run-summary")).toHaveAttribute("data-plan", "true"),
-    );
-    expect(mocks.runSummaryProps.at(-1)).toMatchObject({ plan: true, turn: null });
-    expect(rendered.getByTestId("agent-run-summary").closest('[data-message-role="assistant"]'))
-      .not.toBeNull();
+    await waitFor(() => expect(ownerTodos()?.every((todo) => todo.status === "completed")).toBe(true));
   });
 
   it("sends typed feedback as a revision turn that keeps tools gated and the plan awaiting", async () => {
@@ -3061,12 +3296,10 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(activeChatRun()).toBeNull());
     await waitFor(() => expect(rendered.getByRole("button", { name: "Approve plan" })).toBeTruthy());
 
-    const toggle = rendered.getByRole("button", { name: "Plan mode" });
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("data-state", "off");
+    togglePlanMode();
+    expect(planToggle().checked).toBe(false);
     expect(usePlanApprovalStore.getState().status("chat-1")).toBe("planning");
     expect(rendered.queryByRole("button", { name: "Approve plan" })).toBeNull();
-    expect(rendered.queryByTestId("ai-plan-mode-info")).toBeNull();
     expect(useAgentTodoStore.getState().todos).toEqual(PLAN_TODOS);
 
     submit(rendered, "Just do it");
@@ -3075,63 +3308,6 @@ describe("ChatCore agent turns", () => {
     expect(mocks.runs[1].options.system).not.toContain("Plan mode:");
     expect(mocks.runs[1].options.guardToolCall?.({ id: "c1", name: "write_file", args: {} })).toBeNull();
     await act(async () => finishRun(1, "Done"));
-  });
-
-  it("returns a chat to planning when a checkpoint restore wipes the awaiting checklist", async () => {
-    const projectId = useFilesStore.getState().projectId;
-    const originalRestoreFromGit = useFilesStore.getState().restoreFromGit;
-    const restoreFromGit = vi.fn().mockResolvedValue(undefined);
-    useFilesStore.setState({ restoreFromGit });
-    usePlanModeStore.getState().setEnabled(projectId, true);
-    usePlanApprovalStore.getState().setStatus("chat-1", "awaiting");
-    localStorage.setItem("oleafly.agent-todos.chat-1", JSON.stringify(PLAN_TODOS));
-    useChatsStore.setState((state) => ({
-      chats: state.chats.map((chat) =>
-        chat.id === "chat-1"
-          ? {
-              ...chat,
-              messages: [
-                { id: "plan-user", role: "user", content: "Rename the intro" },
-                {
-                  id: "plan-assistant",
-                  role: "assistant",
-                  content: "Renamed it.",
-                  checkpointOid: "checkpoint-oid",
-                  toolCalls: [{ id: "t1", name: "write_file", status: "done" }],
-                },
-              ],
-            }
-          : chat,
-      ),
-    }));
-
-    try {
-      const rendered = await renderChat();
-      await waitFor(() =>
-        expect(rendered.getByPlaceholderText("Describe what to change in the plan")).toBeTruthy(),
-      );
-
-      fireEvent.click(rendered.getByTestId("ai-restore-checkpoint"));
-      await waitFor(() =>
-        expect(restoreFromGit).toHaveBeenCalledWith(projectId, "checkpoint-oid"),
-      );
-      await waitFor(() =>
-        expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toBeTruthy(),
-      );
-      expect(usePlanApprovalStore.getState().status("chat-1")).toBe("planning");
-      expect(useAgentTodoStore.getState().todos).toEqual([]);
-      expect(rendered.queryByRole("button", { name: "Approve plan" })).toBeNull();
-      expect(rendered.getByText(enAi.conversation.checkpointRestored)).toBeTruthy();
-      expect(mocks.toastSuccess).not.toHaveBeenCalled();
-
-      submit(rendered, "Plan the next change");
-      await waitFor(() => expect(mocks.runs).toHaveLength(1));
-      expect(mocks.runs[0].options.system).toContain(PLAN_MODE_PLANNING_PROMPT);
-      expect(mocks.runs[0].options.system).not.toContain(PLAN_MODE_REVISION_LINE);
-      await act(async () => finishRun(0, "Fresh plan."));
-    } finally {
-      useFilesStore.setState({ restoreFromGit: originalRestoreFromGit });
-    }
   });
 
   it("keeps the plan awaiting approval when the approved run cannot start", async () => {
@@ -3165,6 +3341,7 @@ describe("ChatCore agent turns", () => {
   it("restores an awaiting plan with its checklist after a reload", async () => {
     const projectId = useFilesStore.getState().projectId;
     usePlanModeStore.getState().setEnabled(projectId, true);
+    seedCompletedChat();
     localStorage.setItem("oleafly.plan-approval.chat-1", "awaiting");
     localStorage.setItem("oleafly.agent-todos.chat-1", JSON.stringify(PLAN_TODOS));
 
@@ -3177,96 +3354,6 @@ describe("ChatCore agent turns", () => {
     expect(rendered.getByPlaceholderText("Describe what to change in the plan")).toBeTruthy();
     expect(usePlanApprovalStore.getState().status("chat-1")).toBe("awaiting");
     expect(useAgentTodoStore.getState().todos).toEqual(PLAN_TODOS);
-  });
-
-  function recordResizeObservers() {
-    const original = globalThis.ResizeObserver;
-    const records: Array<{ callback: ResizeObserverCallback; targets: Set<Element> }> = [];
-    class RecordingResizeObserver {
-      private readonly record: { callback: ResizeObserverCallback; targets: Set<Element> };
-      constructor(callback: ResizeObserverCallback) {
-        this.record = { callback, targets: new Set() };
-        records.push(this.record);
-      }
-      observe(target: Element) {
-        this.record.targets.add(target);
-      }
-      unobserve(target: Element) {
-        this.record.targets.delete(target);
-      }
-      disconnect() {
-        this.record.targets.clear();
-      }
-    }
-    globalThis.ResizeObserver = RecordingResizeObserver as unknown as typeof ResizeObserver;
-    return {
-      resize(target: Element) {
-        for (const record of records) {
-          if (!record.targets.has(target)) continue;
-          record.callback([{ target } as ResizeObserverEntry], {} as ResizeObserver);
-        }
-      },
-      restore() {
-        globalThis.ResizeObserver = original;
-      },
-    };
-  }
-
-  it("reserves the pinned plan card's height below the reply so the card never covers its end", async () => {
-    const observers = recordResizeObservers();
-    try {
-      const rendered = await renderChat();
-      await planFirstTurn(rendered, "Rename the intro and tighten the abstract");
-      act(() => useAgentTodoStore.getState().setTodos(PLAN_TODOS));
-      await act(async () => finishRun(0, "Here is the plan."));
-      await waitFor(() =>
-        expect(mocks.planProps.at(-1)?.approval).toMatchObject({ status: "awaiting", busy: false }),
-      );
-      const overlay = rendered.getByTestId("agent-status-pill").parentElement as HTMLElement;
-      const scroller = overlay.parentElement?.querySelector<HTMLElement>(":scope > .overflow-auto");
-      expect(scroller).toBeTruthy();
-      Object.defineProperty(overlay, "offsetHeight", { configurable: true, value: 220 });
-      act(() => observers.resize(overlay));
-      expect(scroller?.style.paddingBottom).toBe("");
-
-      act(() => mocks.planProps.at(-1)?.onPinnedChange?.(true));
-      await waitFor(() =>
-        expect(Number.parseFloat(scroller?.style.paddingBottom ?? "")).toBeGreaterThanOrEqual(228),
-      );
-
-      act(() => mocks.planProps.at(-1)?.onPinnedChange?.(false));
-      await waitFor(() => expect(scroller?.style.paddingBottom).toBe(""));
-    } finally {
-      observers.restore();
-    }
-  });
-
-  it("caps the plan card against a short chat panel so the reply end stays in view", async () => {
-    const observers = recordResizeObservers();
-    try {
-      const rendered = await renderChat();
-      await planFirstTurn(rendered, "Rename the intro and tighten the abstract");
-      act(() => useAgentTodoStore.getState().setTodos(PLAN_TODOS));
-      await act(async () => finishRun(0, "Here is the plan."));
-      await waitFor(() =>
-        expect(mocks.planProps.at(-1)?.approval).toMatchObject({ status: "awaiting" }),
-      );
-      const overlay = rendered.getByTestId("agent-status-pill").parentElement as HTMLElement;
-      const scroller = overlay.parentElement?.querySelector<HTMLElement>(":scope > .overflow-auto");
-      if (!scroller) throw new Error("chat scroller not found");
-
-      Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 320 });
-      act(() => observers.resize(scroller));
-      await waitFor(() =>
-        expect(mocks.planProps.at(-1)?.panelMaxHeight).toBeLessThanOrEqual(160),
-      );
-
-      Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 900 });
-      act(() => observers.resize(scroller));
-      await waitFor(() => expect(mocks.planProps.at(-1)?.panelMaxHeight).toBe(288));
-    } finally {
-      observers.restore();
-    }
   });
 
   it("leaves a clarifying question without a plan note", async () => {
@@ -3314,7 +3401,7 @@ describe("ChatCore agent turns", () => {
     );
     expect(localStorage.getItem("oleafly.plan-approval.chat-1")).toBeNull();
     expect(rendered.queryByRole("button", { name: "Approve plan" })).toBeNull();
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toBeTruthy();
+    expect(rendered.getByTestId("ai-composer-input")).toBeTruthy();
   });
 
   it("adds the active project goal to the assembled system prompt", async () => {
@@ -3451,7 +3538,7 @@ describe("ChatCore agent turns", () => {
 
     pressComposerKey("Escape");
     expect(rendered.queryByRole("listbox", { name: "Slash commands" })).toBeNull();
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toHaveValue(
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue(
       "/mod",
     );
 
@@ -3472,7 +3559,7 @@ describe("ChatCore agent turns", () => {
     pressComposerKey("Enter");
 
     expect(mocks.modelSelectorProps?.open).toBe(true);
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toHaveValue("");
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue("");
     expect(rendered.queryByRole("listbox", { name: "Slash commands" })).toBeNull();
     await waitFor(() =>
       expect(rendered.getByRole("textbox", { name: "Search models" })).toHaveFocus(),
@@ -3544,7 +3631,7 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.agentThreadArchive).toHaveBeenCalledWith("thread-source"));
     expect(useChatsStore.getState().byId(chatId)).toBeUndefined();
     expect(useChatsStore.getState().activeId).toBeNull();
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toHaveValue("");
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue("");
   });
 
   it("forks the current chat and binds its native thread", async () => {
@@ -3575,7 +3662,7 @@ describe("ChatCore agent turns", () => {
     expect(useAgentTurnsStore.getState().threadByChat[state.activeId ?? ""]).toBe(
       "thread-forked",
     );
-    expect(rendered.getByPlaceholderText("Ask AI to help with your document…")).toHaveValue("");
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue("");
   });
 
   it("records a disabled skill draft from the current chat through slash", async () => {
@@ -3610,38 +3697,23 @@ describe("ChatCore agent turns", () => {
     });
   });
 
-  it("opens the existing file attachment input from the plus menu", async () => {
+  it("opens the existing file attachment input from the paperclip", async () => {
     const rendered = await renderChat();
     const input = rendered.container.querySelector('input[type="file"]');
     if (!(input instanceof HTMLInputElement)) throw new Error("attachment input missing");
     const click = vi.spyOn(input, "click");
 
-    openAttachMenu(rendered);
-    fireEvent.click(rendered.getByRole("menuitem", { name: /Files/ }));
+    fireEvent.click(rendered.getByTestId("composer-attach"));
 
     expect(click).toHaveBeenCalledOnce();
-  });
-
-  it("offers no browser entry in the plus menu", async () => {
-    const rendered = await renderChat();
-    openAttachMenu(rendered);
-    expect(rendered.queryByRole("menuitem", { name: /Attach browser/ })).toBeNull();
-  });
-
-  it("opens the goal editor from the plus menu", async () => {
-    const rendered = await renderChat();
-    openAttachMenu(rendered);
-    fireEvent.click(rendered.getByRole("menuitem", { name: /Goal/ }));
-
-    await waitFor(() => expect(rendered.getByRole("textbox", { name: "Goal" })).toHaveFocus());
   });
 
   it("closes an unsaved goal draft when the project changes", async () => {
     const initialProjectId = useFilesStore.getState().projectId;
     const rendered = await renderChat();
-    openAttachMenu(rendered);
-    fireEvent.click(rendered.getByRole("menuitem", { name: /Goal/ }));
-    expect(rendered.getByRole("textbox", { name: "Goal" })).toBeTruthy();
+    changeComposer("/goal");
+    pressComposerKey("Enter");
+    expect(await rendered.findByRole("textbox", { name: "Goal" })).toBeTruthy();
 
     act(() => {
       useFilesStore.setState({ projectId: "project-next", projectName: "Next project" });
@@ -3656,20 +3728,22 @@ describe("ChatCore agent turns", () => {
     expect(rendered.queryByRole("textbox", { name: "Goal" })).toBeNull();
   });
 
-  it("toggles the real project plan mode from the plus menu", async () => {
-    const rendered = await renderChat();
+  it("toggles the real project plan mode from the Plan toggle in the row", async () => {
+    await renderChat();
     const projectId = useFilesStore.getState().projectId;
-    openAttachMenu(rendered);
-    fireEvent.click(rendered.getByRole("menuitem", { name: /Plan Mode/ }));
+    expect(planToggle().checked).toBe(false);
+
+    togglePlanMode();
 
     expect(usePlanModeStore.getState().isEnabled(projectId)).toBe(true);
+    expect(planToggle().checked).toBe(true);
   });
 
-  it("records a disabled skill draft from the current chat through the plus menu", async () => {
+  it("records a disabled skill draft from the current chat through the slash menu", async () => {
     seedCompletedChat();
     const rendered = await renderChat();
-    openAttachMenu(rendered);
-    fireEvent.click(rendered.getByRole("menuitem", { name: /Record a skill/ }));
+    changeComposer("/record");
+    fireEvent.click(await rendered.findByRole("option", { name: /Record a skill/ }));
 
     await waitFor(() => expect(mocks.createSkill).toHaveBeenCalledOnce());
     await waitFor(() => expect(mocks.refetchSkills).toHaveBeenCalledOnce());
@@ -3691,9 +3765,7 @@ describe("ChatCore agent turns", () => {
     expect(rendered.queryByRole("option", { name: /Fork chat/ })).toBeNull();
 
     changeComposer("");
-    openAttachMenu(rendered);
-    expect(rendered.queryByRole("menuitem", { name: /Plan Mode/ })).toBeNull();
-    expect(rendered.queryByRole("menuitem", { name: /Record a skill/ })).toBeNull();
+    expect(planToggle().disabled).toBe(true);
 
     await act(async () => finishRun(0, "Done"));
   });
@@ -3713,12 +3785,7 @@ describe("ChatCore agent turns", () => {
     expect(rendered.queryByRole("option", { name: /Record a skill/ })).toBeNull();
 
     changeComposer("");
-    openAttachMenu(rendered);
-    expect(rendered.queryByRole("menuitem", { name: /Files/ })).toBeNull();
-    expect(rendered.queryByRole("menuitem", { name: /^Goal/ })).toBeNull();
-    expect(rendered.queryByRole("menuitem", { name: /Plan Mode/ })).toBeNull();
-    expect(rendered.queryByRole("menuitem", { name: /Attach browser/ })).toBeNull();
-    expect(rendered.queryByRole("menuitem", { name: /Record a skill/ })).toBeNull();
+    expect(rendered.queryByTestId("composer-attach")).toBeNull();
   });
 
   it("clears the previous chat and record action when its project closes", async () => {
@@ -3792,7 +3859,8 @@ describe("ChatCore agent turns", () => {
       ["main.tex"],
     );
     const card = await rendered.findByTestId("turn-changes");
-    expect(card).toHaveTextContent("Changed 1 file");
+    expect(card).toHaveTextContent(enAnnotations.turn.changed_one.replace("{{count}}", "1"));
+    expect(card).toHaveTextContent("main.tex");
     expect(card.closest('[data-message-role="assistant"]')).not.toBeNull();
     expect(rendered.queryByTestId("agent-run-summary")).toBeNull();
     expect(rendered.queryByTestId("agent-status-pill")).toBeNull();
@@ -3821,7 +3889,7 @@ describe("ChatCore agent turns", () => {
 
     const card = await rendered.findByTestId("turn-changes");
     expect(card).toHaveAttribute("data-tour", "ai-turn-changes");
-    expect(card).toHaveTextContent("Changed 2 files");
+    expect(card).toHaveTextContent(enAnnotations.turn.changed_other.replace("{{count}}", "2"));
     expect(rendered.container.querySelector('[data-tour-has-restore="true"]')).not.toBeNull();
     const saved = useChatsStore.getState().byId("chat-1")?.messages.at(-1);
     expect(saved?.turnChanges).toMatchObject({ snapshotId: "snap-1", files: [{ path: "main.tex" }, { path: "refs.bib" }] });
@@ -3866,7 +3934,9 @@ describe("ChatCore agent turns", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     await act(async () => finishRun(0, "Edited."));
     await waitFor(() => expect(activeChatRun()).toBeNull());
-    expect(await rendered.findByTestId("turn-changes")).toHaveTextContent("Changed 1 file");
+    expect(await rendered.findByTestId("turn-changes")).toHaveTextContent(
+      enAnnotations.turn.changed_one.replace("{{count}}", "1"),
+    );
     expect(mocks.agentTurnFinish).toHaveBeenCalledOnce();
   });
 
@@ -3933,7 +4003,7 @@ describe("ChatCore agent turns", () => {
     expect(rendered.container.querySelector('[data-tour-has-restore="false"]')).not.toBeNull();
   });
 
-  it("runs without Undo when open files cannot be saved first", async () => {
+  it("runs without Revert when open files cannot be saved first", async () => {
     mocks.flushOpenFilesToDisk.mockRejectedValue(new Error("disk full"));
     const rendered = await renderChat();
     submit(rendered, "Edit the intro");
@@ -3945,7 +4015,7 @@ describe("ChatCore agent turns", () => {
     expect(rendered.queryByTestId("turn-changes")).toBeNull();
   });
 
-  it("says once per chat when Undo is not available", async () => {
+  it("says once per chat when Revert is not available", async () => {
     mocks.agentTurnBegin.mockResolvedValue({ snapshotId: null, unavailable: "too_large" });
     const rendered = await renderChat();
     submit(rendered, "First edit");
@@ -3960,7 +4030,7 @@ describe("ChatCore agent turns", () => {
       expect(rendered.getAllByTestId("turn-changes-unavailable")).toHaveLength(1),
     );
     expect(rendered.getByTestId("turn-changes-unavailable")).toHaveTextContent(
-      "Undo isn't available for this turn: the project is too large to copy.",
+      "Revert isn't available for this turn. The project is too large to copy.",
     );
     expect(mocks.agentTurnFinish).not.toHaveBeenCalled();
   });
@@ -4000,6 +4070,57 @@ describe("ChatCore agent turns", () => {
     });
     expect(useAssistantOutputsStore.getState().pdfEpoch).toBe(1);
     await act(async () => finishRun(0, "Compiled"));
+  });
+
+  it("records what a created file holds on disk, never the call's arguments", async () => {
+    mocks.readFileContent.mockResolvedValue("on disk\n");
+    const rendered = await renderChat();
+    submit(rendered, "Create a chapter");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    await act(async () => {
+      await mocks.runs[0].options.handlers.onToolCall({
+        id: "create-2",
+        name: "create_file",
+        args: { path: "chapter.tex", content: "one\ntwo\nthree\n" },
+      });
+      mocks.runs[0].options.handlers.onToolResult({
+        id: "create-2",
+        output: { success: true, path: "chapter.tex", is_dir: false },
+      });
+    });
+
+    await waitFor(() =>
+      expect(
+        agentFileChangeTurnForChat(useAgentFileChangesStore.getState(), "chat-1")?.changedFiles["chapter.tex"],
+      ).toMatchObject({ created: true, additions: 1, deletions: 0 }),
+    );
+    expect(mocks.readFileContent).toHaveBeenCalledWith(expect.anything(), "chapter.tex");
+    await act(async () => finishRun(0, "Created"));
+  });
+
+  it("records nothing for a written file it cannot read back", async () => {
+    mocks.readFileContent.mockRejectedValue(new Error("gone"));
+    const rendered = await renderChat();
+    submit(rendered, "Create a chapter");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    await act(async () => {
+      await mocks.runs[0].options.handlers.onToolCall({
+        id: "create-3",
+        name: "create_file",
+        args: { path: "chapter.tex", content: "one\ntwo\n" },
+      });
+      mocks.runs[0].options.handlers.onToolResult({
+        id: "create-3",
+        output: { success: true, path: "chapter.tex", is_dir: false },
+      });
+    });
+    await act(async () => {});
+
+    const turn = agentFileChangeTurnForChat(useAgentFileChangesStore.getState(), "chat-1");
+    expect(turn?.changedFiles["chapter.tex"]).toBeUndefined();
+    await act(async () => finishRun(0, "Created"));
   });
 
   it("reads an unopened file before a replace and does not track a declined write", async () => {
@@ -4138,13 +4259,12 @@ describe("ChatCore agent turns", () => {
     mocks.agentTurnFinish.mockResolvedValue(turnChangesFor(["notes.md"]));
     await act(async () => finishRun(0, "Committed"));
     const card = await rendered.findByTestId("turn-changes");
-    expect(within(card).queryByRole("button", { name: "Undo all" })).toBeNull();
-    fireEvent.click(within(card).getByRole("button", { name: "Review" }));
+    expect(within(card).queryByRole("button", { name: "Revert all" })).toBeNull();
     expect(card).toHaveTextContent("Committed in head-2");
-    expect(within(card).queryByRole("button", { name: "Undo notes.md" })).toBeNull();
+    expect(within(card).queryByRole("button", { name: "Revert notes.md" })).toBeNull();
   });
 
-  it("keeps a commit for a file past the listed ones, so Undo all never asks for every file", async () => {
+  it("keeps a commit for a file past the listed ones, so Revert all never asks for every file", async () => {
     mocks.gitHeadOid.mockResolvedValueOnce("head-0").mockResolvedValue("head-2");
     mocks.gitShow.mockResolvedValue("new\n");
     const rendered = await renderChat();
@@ -4201,10 +4321,7 @@ describe("ChatCore agent turns", () => {
   it("reports an approval mode the backend could not save", async () => {
     mocks.approvalsModeSet.mockRejectedValue(new Error("approvals db locked"));
     const rendered = await renderChat();
-    fireEvent.click(
-      rendered.getByRole("button", { name: "Approval mode. Approve for me" }),
-    );
-    fireEvent.click(rendered.getByRole("button", { name: "Full access" }));
+    await pickAccess(rendered, "full-access");
 
     await waitFor(() =>
       expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(enAi.toasts.approvalModeSaveFailed),
@@ -4213,10 +4330,7 @@ describe("ChatCore agent turns", () => {
 
   it("persists a mode selected from the composer footer", async () => {
     const rendered = await renderChat();
-    fireEvent.click(
-      rendered.getByRole("button", { name: "Approval mode. Approve for me" }),
-    );
-    fireEvent.click(rendered.getByRole("button", { name: "Full access" }));
+    await pickAccess(rendered, "full-access");
 
     await waitFor(() =>
       expect(mocks.approvalsModeSet).toHaveBeenCalledWith(
@@ -4231,18 +4345,19 @@ describe("ChatCore agent turns", () => {
     const rendered = await renderChat();
     submit(rendered, "Keep this mode for the run");
 
-    expect(
-      rendered.getByRole("button", { name: "Approval mode. Ask for approval" }),
-    ).toBeDisabled();
-    expect(rendered.getByRole("button", { name: "Plan mode" })).toBeDisabled();
+    expect(rendered.getByRole("button", { name: "Approval mode. Ask for approval" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(planToggle().disabled).toBe(true);
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     await act(async () => finishRun(0, "Done"));
     await waitFor(() =>
-      expect(
-        rendered.getByRole("button", { name: "Approval mode. Ask for approval" }),
-      ).not.toBeDisabled(),
+      expect(rendered.getByRole("button", { name: "Approval mode. Ask for approval" })).not.toHaveAttribute(
+        "aria-disabled",
+      ),
     );
-    expect(rendered.getByRole("button", { name: "Plan mode" })).not.toBeDisabled();
+    expect(planToggle().disabled).toBe(false);
   });
 
   it("keeps the approval mode locked after remounting on another project chat", async () => {
@@ -4274,9 +4389,10 @@ describe("ChatCore agent turns", () => {
 
     const second = await renderChat();
     await waitFor(() =>
-      expect(
-        second.getByRole("button", { name: "Approval mode. Ask for approval" }),
-      ).toBeDisabled(),
+      expect(second.getByRole("button", { name: "Approval mode. Ask for approval" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      ),
     );
 
     await act(async () => finishRun(0, "Done"));
@@ -4287,16 +4403,10 @@ describe("ChatCore agent turns", () => {
     mocks.approvalsModeGet.mockResolvedValue("custom");
     const rendered = await renderChat();
     await waitFor(() =>
-      expect(
-        rendered.getByRole("button", {
-          name: "Approval mode. Custom (approvals.toml)",
-        }),
-      ).toBeTruthy(),
+      expect(rendered.getByRole("button", { name: "Approval mode. Custom (approvals.toml)" })).toBeTruthy(),
     );
-    fireEvent.click(
-      rendered.getByRole("button", { name: "Approval mode. Custom (approvals.toml)" }),
-    );
-    fireEvent.click(rendered.getByRole("button", { name: "Edit project rules" }));
+    fireEvent.pointerDown(rendered.getByTestId("ai-access-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await rendered.findByTestId("ai-access-project-rules"));
 
     expect(useSettingsStore.getState()).toMatchObject({
       settingsOpen: true,
@@ -4304,6 +4414,7 @@ describe("ChatCore agent turns", () => {
       settingsScrollTarget: "ai-approvals",
     });
   });
+
 });
 
 describe("ChatCore provider readiness", () => {
@@ -4318,7 +4429,6 @@ describe("ChatCore provider readiness", () => {
     ai_personas: [],
   } as unknown as AppConfig;
   const connectPrompt = "Connect an AI provider to continue";
-  const composerPlaceholder = "Ask AI to help with your document…";
 
   function mount(node: ReturnType<typeof createElement>) {
     chatQueryClient = createAppQueryClient();
@@ -4348,7 +4458,7 @@ describe("ChatCore provider readiness", () => {
       expect(assistantRoot(rendered.container)).toHaveAttribute("data-tour-configured", "true"),
     );
     expect(rendered.queryByTestId("ai-provider-loading")).toBeNull();
-    expect(rendered.getByPlaceholderText(composerPlaceholder)).toBeTruthy();
+    expect(rendered.getByTestId("ai-composer-input")).toBeTruthy();
   });
 
   it("shows the connect prompt once a keyless config has loaded", async () => {
@@ -4373,8 +4483,9 @@ describe("ChatCore provider readiness", () => {
 
     await waitFor(() => expect(useAgentHandoffStore.getState().target).toBe("acp"));
     expect(useAgentHandoffStore.getState().pendingPrompt).toBe("Fix the compile errors");
-    expect(useAssistantRuntimeStore.getState().handoffRuntime).toBe("acp");
-    expect(useAssistantRuntimeStore.getState().runtime).toBe("built-in");
+    const tab = useAgentHandoffStore.getState().tab;
+    expect(tab && useAgentTabs.getState().tabs(tab.projectId).find((entry) => entry.id === tab.id)?.runtime).toBe("acp");
+    expect(useAssistantRuntimeStore.getState().runtime).toBe("acp");
   });
 
   it("keeps a hand-off here when there is no CLI agent either", async () => {
@@ -4385,7 +4496,7 @@ describe("ChatCore provider readiness", () => {
     act(() => useAgentHandoffStore.getState().handoff("Fix the compile errors", { autoSend: false }));
 
     await waitFor(() => expect(useAgentHandoffStore.getState().pendingPrompt).toBeNull());
-    expect(useAssistantRuntimeStore.getState().handoffRuntime).toBeNull();
+    expect(useAssistantRuntimeStore.getState().runtime).toBe("built-in");
   });
 
   it("remounts straight into the thread once the config is known", async () => {
@@ -4399,7 +4510,7 @@ describe("ChatCore provider readiness", () => {
     expect(assistantRoot(second.container)).toHaveAttribute("data-tour-configured", "true");
     expect(assistantRoot(second.container)).toHaveAttribute("data-tour-ready", "true");
     expect(second.queryByText(connectPrompt)).toBeNull();
-    expect(second.getByPlaceholderText(composerPlaceholder)).toBeTruthy();
+    expect(second.getByTestId("ai-composer-input")).toBeTruthy();
 
     await act(async () => {
       pending.resolve(keyedConfig);
@@ -4424,7 +4535,7 @@ describe("ChatCore provider readiness", () => {
     expect(assistantRoot(overlay as ParentNode)).toHaveAttribute("data-tour-ready", "true");
     expect(document.body.textContent).not.toContain(connectPrompt);
     expect(
-      overlay?.querySelector(`textarea[placeholder="${composerPlaceholder}"]`),
+      overlay?.querySelector('[data-testid="ai-composer-input"]'),
     ).not.toBeNull();
 
     act(() => useSettingsStore.getState().setChatFloating(false));
@@ -4434,7 +4545,7 @@ describe("ChatCore provider readiness", () => {
     expect(assistantRoot(rendered.container)).toHaveAttribute("data-tour-ready", "true");
     expect(document.body.textContent).not.toContain(connectPrompt);
     expect(
-      rendered.container.querySelector(`textarea[placeholder="${composerPlaceholder}"]`),
+      rendered.container.querySelector('[data-testid="ai-composer-input"]'),
     ).not.toBeNull();
 
     await act(async () => {
@@ -4469,7 +4580,6 @@ describe("ChatCore model trust", () => {
     });
   }
 
-  const composerPlaceholder = "Ask AI to help with your document…";
 
   it("checks an untested model once before its first assistant run", async () => {
     configureStoredModel();
@@ -4500,7 +4610,7 @@ describe("ChatCore model trust", () => {
     await waitFor(() =>
       expect(rendered.getByTestId("ai-model-notice")).toHaveTextContent("Checking this model"),
     );
-    expect(rendered.getByTestId("ai-model-notice")).toHaveAttribute("role", "status");
+    expect(within(rendered.getByTestId("ai-model-notice")).getByRole("status")).toBeInTheDocument();
     expect(mocks.runs).toHaveLength(0);
 
     await act(async () => probe.resolve({ verdict: "verified", reason: "", probedAt: 1 }));
@@ -4524,10 +4634,10 @@ describe("ChatCore model trust", () => {
         "This model is blocked for the assistant: No tool call came back.",
       ),
     );
-    expect(rendered.getByTestId("ai-model-notice")).toHaveAttribute("role", "alert");
+    expect(within(rendered.getByTestId("ai-model-notice")).getByRole("alert")).toBeInTheDocument();
     expect(mocks.runs).toHaveLength(0);
     expect(activeChatRun()).toBeNull();
-    expect(rendered.getByPlaceholderText(composerPlaceholder)).toHaveValue("Hello");
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue("Hello");
 
     submit(rendered, "Hello");
     await act(async () => {
@@ -4552,7 +4662,7 @@ describe("ChatCore model trust", () => {
     );
     expect(mocks.agentProbeModel).not.toHaveBeenCalled();
     expect(mocks.runs).toHaveLength(0);
-    expect(rendered.getByPlaceholderText(composerPlaceholder)).toHaveValue("Hello");
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue("Hello");
   });
 
   it("runs a chat-only model without tools and without a probe", async () => {
@@ -4572,7 +4682,7 @@ describe("ChatCore model trust", () => {
     expect(rendered.getByTestId("ai-model-notice")).toHaveTextContent(
       "Chat only, this model cannot use tools",
     );
-    expect(rendered.getByTestId("ai-model-notice")).toHaveAttribute("role", "status");
+    expect(within(rendered.getByTestId("ai-model-notice")).getByRole("status")).toBeInTheDocument();
 
     submit(rendered, "Hello");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
@@ -4646,10 +4756,10 @@ describe("ChatCore model trust", () => {
         "Could not check this model. The provider did not answer.",
       ),
     );
-    expect(rendered.getByTestId("ai-model-notice")).toHaveAttribute("role", "alert");
+    expect(within(rendered.getByTestId("ai-model-notice")).getByRole("alert")).toBeInTheDocument();
     expect(mocks.runs).toHaveLength(0);
     expect(activeChatRun()).toBeNull();
-    expect(rendered.getByPlaceholderText(composerPlaceholder)).toHaveValue("Hello");
+    expect(rendered.getByTestId("ai-composer-input")).toHaveValue("Hello");
   });
 });
 
@@ -4949,11 +5059,11 @@ describe("ChatCore failure notices, continued", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     submit(rendered, "Use this next");
 
-    fireEvent.click(rendered.getByRole("button", { name: "Steer now" }));
+    fireEvent.click(await rendered.findByRole("button", { name: "Send now" }));
 
     await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalledTimes(1));
     await waitFor(() =>
-      expect(rendered.getByText("Queued for the next turn: Use this next")).toBeTruthy(),
+      expect(followUpChip(rendered, "Use this next", enAi.chat.queue.status.queued)).not.toBeNull(),
     );
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(
@@ -4976,7 +5086,7 @@ describe("ChatCore failure notices, continued", () => {
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
     submit(rendered, "Use this now");
 
-    fireEvent.click(rendered.getAllByRole("button", { name: "Steer now" })[0]);
+    fireEvent.click((await rendered.findAllByRole("button", { name: "Send now" }))[0]);
 
     await waitFor(() =>
       expect(mocks.toastError).toHaveBeenCalledWith(enAi.toasts.steerFailed),
@@ -4999,67 +5109,21 @@ describe("ChatCore failure notices, continued", () => {
     );
   });
 
-  it("reports a failed checkpoint restore with the plain error text", async () => {
-    const originalRestoreFromGit = useFilesStore.getState().restoreFromGit;
-    const restoreFromGit = vi.fn().mockRejectedValue(new Error("index is locked"));
-    useFilesStore.setState({ restoreFromGit });
-    seedCheckpointChat();
-    try {
-      const rendered = await renderChat();
-      fireEvent.click(rendered.getByTestId("ai-restore-checkpoint"));
-
-      await waitFor(() =>
-        expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(
-          enAi.toasts.restoreFailed.replace("{{error}}", "index is locked"),
-        ),
-      );
-      expect(rendered.getByTestId("ai-restore-checkpoint")).not.toBeDisabled();
-      expect(rendered.queryByText(enAi.conversation.checkpointRestored)).toBeNull();
-      expect(mocks.toastSuccess).not.toHaveBeenCalled();
-    } finally {
-      useFilesStore.setState({ restoreFromGit: originalRestoreFromGit });
-    }
-  });
-
-  it("leaves the chat untouched when a project switch cuts a restore short", async () => {
-    const projectId = useFilesStore.getState().projectId;
-    const originalRestoreFromGit = useFilesStore.getState().restoreFromGit;
-    const restoreFromGit = vi.fn(async () => {
-      useFilesStore.setState({ projectId: `${projectId}-other` });
-    });
-    useFilesStore.setState({ restoreFromGit });
-    seedCheckpointChat();
-    const saveMessages = vi.spyOn(useChatsStore.getState(), "saveMessages");
-    try {
-      const rendered = await renderChat();
-      fireEvent.click(rendered.getByTestId("ai-restore-checkpoint"));
-
-      await waitFor(() => expect(restoreFromGit).toHaveBeenCalledWith(projectId, "checkpoint-oid"));
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      });
-      expect(saveMessages).not.toHaveBeenCalled();
-      expect(mocks.toastSuccess).not.toHaveBeenCalled();
-      expect(mocks.toastError).not.toHaveBeenCalled();
-    } finally {
-      saveMessages.mockRestore();
-      useFilesStore.setState({ restoreFromGit: originalRestoreFromGit });
-    }
-  });
-
-  it("reports a project approval rule that could not be saved", async () => {
+  it("shows a project approval rule that could not be saved under the strip's buttons", async () => {
     mocks.approvalsSet.mockRejectedValue(new Error("approvals db locked"));
     const { rendered, result } = await beginApprovalCall("custom");
 
-    await waitFor(() =>
-      expect(rendered.getByTestId("tool-confirm-approve-project")).toBeTruthy(),
-    );
-    fireEvent.click(rendered.getByTestId("tool-confirm-approve-project"));
+    fireEvent.pointerDown(await rendered.findByRole("button", { name: enAi.approvalRow.more }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    });
+    fireEvent.click(await rendered.findByTestId("approval-project"));
 
-    await waitFor(() =>
-      expect(mocks.toastError).toHaveBeenCalledWith(enAi.toasts.approvalRuleSaveFailed),
-    );
-    fireEvent.click(rendered.getByRole("button", { name: "Reject" }));
+    expect(await rendered.findByRole("alert")).toHaveTextContent(enAi.toasts.approvalRuleSaveFailed);
+    expect(mocks.toastError).not.toHaveBeenCalled();
+    expect(rendered.getByTestId("approval-strip")).toBeInTheDocument();
+    fireEvent.click(rendered.getByTestId("approval-decline"));
     await expect(result).resolves.toEqual({ approved: false });
     await act(async () => finishRun(0, "Not changed"));
   });
@@ -5129,7 +5193,6 @@ describe("ChatCore streaming details", () => {
     const handlers = handlersOf(0);
 
     act(() => {
-      handlers.onActivity();
       handlers.onReasoningStart();
       handlers.onReasoningStart();
     });
@@ -5166,10 +5229,7 @@ describe("ChatCore streaming details", () => {
       expect.objectContaining({ id: "s2", state: "running" }),
     ]);
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.usageAriaLabel }));
-    const usage = await rendered.findByTestId("ai-run-usage");
-    expect(usage).toHaveTextContent("1,200");
-    expect(usage).toHaveTextContent("340");
+    expect(mocks.pickerModel?.usage?.snapshot.lastTurn).toMatchObject({ inputTokens: 1200, outputTokens: 340 });
   });
 
   it("keeps reasoning text that reaches the screen before its block opens", async () => {
@@ -5374,29 +5434,29 @@ describe("ChatCore streaming details", () => {
       window.dispatchEvent(new Event("oleafly:chats-quota-exceeded"));
     });
 
-    expect(rendered.getByText(enAi.provider.quotaWarning)).toBeTruthy();
+    expect(await rendered.findByText(enAi.provider.quotaWarning)).toBeTruthy();
   });
 
   it("offers a jump to the latest message after scrolling up a long conversation", async () => {
+    seedCompletedChat();
     const rendered = await renderChat();
-    const scroller = rendered.container.querySelector<HTMLElement>(".overflow-auto.pt-3");
+    await waitFor(() => expect(mocks.messageItemProps.length).toBeGreaterThan(0));
+    const scroller = rendered.container.querySelector<HTMLElement>("[data-keep-scroll]");
     if (!scroller) throw new Error("message scroller missing");
     Object.defineProperties(scroller, {
       scrollHeight: { configurable: true, value: 3000 },
       clientHeight: { configurable: true, value: 500 },
       scrollTop: { configurable: true, writable: true, value: 100 },
     });
-    const scrollTo = vi.mocked(window.HTMLElement.prototype.scrollTo);
-    scrollTo.mockClear();
+    expect(rendered.queryByRole("button", { name: enAi.conversation.scrollToEnd })).toBeNull();
 
+    fireEvent.wheel(scroller, { deltaY: -120 });
     fireEvent.scroll(scroller);
-    fireEvent.click(rendered.getByRole("button", { name: enAi.conversation.scrollToBottom }));
-    expect(scrollTo).toHaveBeenCalledWith({ top: 3000, behavior: "smooth" });
+    fireEvent.click(await rendered.findByRole("button", { name: enAi.conversation.scrollToEnd }));
 
-    (scroller as { scrollTop: number }).scrollTop = 2500;
-    fireEvent.scroll(scroller);
-    expect(rendered.queryByRole("button", { name: enAi.conversation.scrollToBottom })).toBeNull();
+    await waitFor(() => expect(rendered.queryByRole("button", { name: enAi.conversation.scrollToEnd })).toBeNull());
   });
+
 });
 
 describe("ChatCore provider setup", () => {
@@ -5453,18 +5513,17 @@ describe("ChatCore conversation navigation", () => {
     const rendered = await renderChat();
     fireEvent.click(rendered.getByRole("button", { name: new RegExp(enAi.home.recentChats, "i") }));
 
-    fireEvent.click(rendered.getByTitle("Earlier review"));
+    fireEvent.click(rendered.getByRole("button", { name: /^Earlier review/ }));
 
     expect(useChatsStore.getState().activeId).toBe("chat-2");
-    expect(rendered.queryByTitle("Earlier review")).toBeNull();
+    await waitFor(() => expect(rendered.queryByTestId("assistant-home-shelf")).toBeNull());
   });
 
   it("opens, uses and closes the chat history", async () => {
     seedEarlierChat();
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.header.chatHistory }));
-    expect(mocks.historyProps?.open).toBe(true);
+    await openHistory(rendered);
     act(() => mocks.historyProps?.onClose());
     expect(mocks.historyProps?.open).toBe(false);
 
@@ -5482,8 +5541,9 @@ describe("ChatCore conversation navigation", () => {
 
   it("deletes a chat that is not open without leaving the current one", async () => {
     seedEarlierChat();
-    await renderChat();
+    const rendered = await renderChat();
 
+    await openHistory(rendered);
     act(() => mocks.historyProps?.onDelete("chat-2"));
 
     expect(useChatsStore.getState().activeId).toBe("chat-1");
@@ -5495,6 +5555,7 @@ describe("ChatCore conversation navigation", () => {
     submit(rendered, "Keep going");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
 
+    await openHistory(rendered);
     act(() => mocks.historyProps?.onOpen(useChatsStore.getState().byId("chat-2")));
 
     expect(useChatsStore.getState().activeId).toBe("chat-1");
@@ -5511,7 +5572,7 @@ describe("ChatCore composer shortcuts", () => {
       ],
     });
     const rendered = await renderChat();
-    const textarea = rendered.getByPlaceholderText("Ask AI to help with your document…") as HTMLTextAreaElement;
+    const textarea = rendered.getByTestId("ai-composer-input") as HTMLTextAreaElement;
 
     changeComposer("Summarise @intr");
     fireEvent.click(await rendered.findByRole("option", { name: /intro\.tex/ }));
@@ -5523,7 +5584,7 @@ describe("ChatCore composer shortcuts", () => {
   it("closes the mention menu on Escape without inserting anything", async () => {
     useFilesStore.setState({ tree: [{ path: "main.tex", is_dir: false }] });
     const rendered = await renderChat();
-    const textarea = rendered.getByPlaceholderText("Ask AI to help with your document…") as HTMLTextAreaElement;
+    const textarea = rendered.getByTestId("ai-composer-input") as HTMLTextAreaElement;
 
     changeComposer("See @mai");
     await rendered.findByRole("listbox");
@@ -5541,7 +5602,7 @@ describe("ChatCore composer shortcuts", () => {
 
     fireEvent.click(await rendered.findByTestId("assistant-home-card-proofread"));
 
-    expect((rendered.getByPlaceholderText("Ask AI to help with your document…") as HTMLTextAreaElement).value).toBe(
+    expect((rendered.getByTestId("ai-composer-input") as HTMLTextAreaElement).value).toBe(
       "/proofread ",
     );
   });
@@ -5555,7 +5616,7 @@ describe("ChatCore composer shortcuts", () => {
 
     fireEvent.click(await rendered.findByTestId("assistant-home-card-proofread"));
 
-    expect((rendered.getByPlaceholderText("Ask AI to help with your document…") as HTMLTextAreaElement).value).toBe(
+    expect((rendered.getByTestId("ai-composer-input") as HTMLTextAreaElement).value).toBe(
       "/proofread the abstract, please keep it short",
     );
   });
@@ -5563,9 +5624,9 @@ describe("ChatCore composer shortcuts", () => {
   it("fills the composer from a prompt shortcut and sends with the button", async () => {
     const rendered = await renderChat();
 
-    fireEvent.click(rendered.getByRole("button", { name: enAi.composer.promptShortcutsAriaLabel }));
-    fireEvent.click(await rendered.findByRole("button", { name: new RegExp(enAi.shortcuts.fixGrammar.label) }));
-    const textarea = rendered.getByPlaceholderText("Ask AI to help with your document…") as HTMLTextAreaElement;
+    changeComposer("/fix gram");
+    fireEvent.click(await rendered.findByRole("option", { name: new RegExp(enAi.shortcuts.fixGrammar.label) }));
+    const textarea = rendered.getByTestId("ai-composer-input") as HTMLTextAreaElement;
     expect(textarea.value).toBe("Fix grammar and punctuation issues in the current document.");
 
     fireEvent.click(rendered.getByRole("button", { name: enAi.composer.send }));
@@ -5607,7 +5668,7 @@ describe("ChatCore composer shortcuts", () => {
     expect(rendered.queryByText("notes.txt")).toBeNull();
   });
 
-  it("clears the active persona and opens persona settings when there are none", async () => {
+  it("clears the active persona from the picker", async () => {
     mocks.getConfig.mockResolvedValue({
       ai_provider: "openai",
       ai_model: "gpt-4o",
@@ -5618,33 +5679,29 @@ describe("ChatCore composer shortcuts", () => {
       ai_system_prompt: "",
       ai_personas: [{ id: "writer", name: "Writer", color: "ocean", prompt: "Write." }],
     });
-    const rendered = await renderChat();
-    fireEvent.click(rendered.getByRole("button", { name: "Choose persona" }));
-    fireEvent.click(rendered.getByTestId("ai-persona-Writer"));
-    expect(rendered.getByRole("button", { name: /Writer active/u })).toBeTruthy();
+    await renderChat();
+    await waitFor(() => expect(personaPicker()).toBeTruthy());
+    await pickPersona("ai-persona-Writer");
+    await waitFor(() => expect(personaPicker()).toHaveTextContent("Writer"));
 
-    fireEvent.click(rendered.getByRole("button", { name: /Writer active/u }));
-    fireEvent.click(rendered.getByTestId("ai-persona-none"));
-    expect(rendered.getByRole("button", { name: "Choose persona" })).toBeTruthy();
+    await pickPersona("ai-persona-none");
+    await waitFor(() => expect(personaPicker()).toHaveTextContent(enAi.composer.persona));
+    expect(personaPicker()).toHaveAccessibleName(
+      enAi.composer.personaAriaLabel.replace("{{name}}", enAi.composer.personaNone),
+    );
   });
 
-  it("sends the user to persona settings when none exist", async () => {
+  it("leaves Persona out of the row until a persona exists", async () => {
     const rendered = await renderChat();
-
-    fireEvent.click(rendered.getByRole("button", { name: "Choose persona" }));
-    fireEvent.click(rendered.getByTestId("ai-persona-create"));
-
-    expect(useSettingsStore.getState()).toMatchObject({
-      settingsOpen: true,
-      settingsInitialSection: "ai",
-      settingsScrollTarget: "ai-personas",
-    });
+    expect(rendered.getByTestId("ai-plan-mode")).toBeTruthy();
+    expect(rendered.queryByTestId("ai-persona-picker")).toBeNull();
   });
+
 });
 
 
 describe("ChatCore turn snapshot failures", () => {
-  it("marks the turn without Undo when the before-turn copy fails", async () => {
+  it("marks the turn without Revert when the before-turn copy fails", async () => {
     const failure = new Error("snapshot store unavailable");
     mocks.agentTurnBegin.mockRejectedValue(failure);
     const rendered = await renderChat();
@@ -5680,7 +5737,7 @@ describe("ChatCore turn snapshot failures", () => {
     );
   });
 
-  it("marks the turn without Undo when the after-turn comparison fails", async () => {
+  it("marks the turn without Revert when the after-turn comparison fails", async () => {
     const failure = new Error("compare failed");
     mocks.agentTurnFinish.mockRejectedValue(failure);
     const rendered = await renderChat();
@@ -5699,80 +5756,71 @@ describe("ChatCore turn snapshot failures", () => {
   });
 });
 
-describe("ChatCore checkpoints and model checks", () => {
+describe("ChatCore checkpoints of older chats", () => {
+  const edit = (id: string, extra: object = {}) => [{ id, name: "write_file", status: "done" as const, ...extra }];
+
   function seedCheckpoints() {
+    const messages: ChatMessage[] = [
+      { id: "u1", role: "user", content: "Rename the intro" },
+      { id: "a1", role: "assistant", content: "Renamed it.", checkpointOid: "cp-1", toolCalls: edit("t1") },
+      { id: "u2", role: "user", content: "Rename the outro" },
+      { id: "a2", role: "assistant", content: "Renamed that too.", checkpointOid: "cp-2", toolCalls: edit("t2") },
+      { id: "u3", role: "user", content: "And the title" },
+      { id: "a3", role: "assistant", content: "You declined.", checkpointOid: "cp-3", toolCalls: edit("t3", { approval: "rejected" }) },
+    ];
     useChatsStore.setState((state) => ({
-      chats: state.chats.map((chat) =>
-        chat.id === "chat-1"
-          ? {
-              ...chat,
-              messages: [
-                { id: "u1", role: "user", content: "Rename the intro" },
-                {
-                  id: "a1",
-                  role: "assistant",
-                  content: "Renamed it.",
-                  checkpointOid: "cp-1",
-                  toolCalls: [{ id: "t1", name: "write_file", status: "done" }],
-                },
-                { id: "u2", role: "user", content: "Rename the outro" },
-                {
-                  id: "a2",
-                  role: "assistant",
-                  content: "Renamed that too.",
-                  checkpointOid: "cp-2",
-                  toolCalls: [{ id: "t2", name: "write_file", status: "done" }],
-                },
-              ],
-            }
-          : chat,
-      ),
+      chats: state.chats.map((chat) => (chat.id === "chat-1" ? { ...chat, messages } : chat)),
     }));
+  }
+
+  async function withRestore(restoreFromGit: (projectId: string, oid: string) => Promise<void>, check: () => Promise<void>) {
+    const original = useFilesStore.getState().restoreFromGit;
+    useFilesStore.setState({ restoreFromGit });
+    seedCheckpoints();
+    try {
+      await check();
+    } finally {
+      useFilesStore.setState({ restoreFromGit: original });
+    }
   }
 
   it("asks before rolling back past later responses and restores only on yes", async () => {
     const projectId = useFilesStore.getState().projectId;
-    const original = useFilesStore.getState().restoreFromGit;
-    const restoreFromGit = vi.fn().mockResolvedValue(undefined);
-    useFilesStore.setState({ restoreFromGit });
-    seedCheckpoints();
+    const restoreFromGit = vi.fn(async (_projectId: string, _oid: string) => {});
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
-    try {
+    await withRestore(restoreFromGit, async () => {
       const rendered = await renderChat();
-      const [older] = rendered.getAllByTestId("ai-restore-checkpoint");
+      const buttons = await rendered.findAllByTestId("ai-restore-checkpoint");
+      expect(buttons.map((button) => button.textContent)).toEqual([enAi.conversation.restoreCheckpoint, enAi.conversation.restoreCheckpoint]);
 
-      fireEvent.click(older);
-      expect(confirm).toHaveBeenCalledWith(enAi.conversation.restoreConfirm);
+      fireEvent.click(buttons[0]);
+      await waitFor(() => expect(confirm).toHaveBeenCalledWith(enAi.conversation.restoreConfirm));
       expect(restoreFromGit).not.toHaveBeenCalled();
 
-      fireEvent.click(rendered.getAllByTestId("ai-restore-checkpoint")[0]);
+      fireEvent.click(buttons[0]);
       await waitFor(() => expect(restoreFromGit).toHaveBeenCalledExactlyOnceWith(projectId, "cp-1"));
-      await waitFor(() =>
-        expect(useChatsStore.getState().byId("chat-1")?.messages.find((message) => message.id === "a1")?.checkpointRestored).toBe(true),
-      );
-    } finally {
-      confirm.mockRestore();
-      useFilesStore.setState({ restoreFromGit: original });
-    }
+      expect(await rendered.findByText(enAi.conversation.checkpointRestored)).toBeInTheDocument();
+      expect(
+        useChatsStore.getState().byId("chat-1")?.messages.filter((message) => message.checkpointRestored).map((message) => message.id),
+      ).toEqual(["a1"]);
+    });
+    confirm.mockRestore();
   });
 
   it("reports a restore that fails and keeps the restore button", async () => {
-    const original = useFilesStore.getState().restoreFromGit;
-    useFilesStore.setState({ restoreFromGit: vi.fn().mockRejectedValue(new Error("dirty tree")) });
-    seedCheckpoints();
-    try {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    await withRestore(() => Promise.reject(new Error("dirty tree")), async () => {
       const rendered = await renderChat();
-      const buttons = rendered.getAllByTestId("ai-restore-checkpoint");
-
+      const buttons = await rendered.findAllByTestId("ai-restore-checkpoint");
       fireEvent.click(buttons[1]);
-
-      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(expect.stringMatching(/^Could not restore: .*dirty tree/u)));
+      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(expect.stringContaining("dirty tree")));
       await waitFor(() => expect(rendered.getAllByTestId("ai-restore-checkpoint")[1]).toBeEnabled());
-    } finally {
-      useFilesStore.setState({ restoreFromGit: original });
-    }
+    });
+    confirm.mockRestore();
   });
+});
 
+describe("ChatCore model checks", () => {
   it("says when a model re-check could not run", async () => {
     mocks.getConfig.mockResolvedValue({
       ai_provider: "openai",
@@ -5798,7 +5846,7 @@ describe("ChatCore checkpoints and model checks", () => {
     await waitFor(() =>
       expect(rendered.getByTestId("ai-model-notice")).toHaveTextContent("Could not check this model. connection refused"),
     );
-    expect(rendered.getByTestId("ai-model-notice")).toHaveAttribute("role", "alert");
+    expect(within(rendered.getByTestId("ai-model-notice")).getByRole("alert")).toBeInTheDocument();
   });
 
   it("lists the models a running Ollama server reports", async () => {

@@ -1,5 +1,11 @@
-import { Bot } from "lucide-react";
-import { AGENT_MARKS } from "./agent-marks";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { lazy } from "@/lib/preloadable";
+
+const AgentMark = lazy(
+  () => import("./agent-marks").then((module) => ({ default: module.AgentMark })),
+  { warm: true },
+);
 
 export function AgentLogo({
   agentId,
@@ -10,7 +16,15 @@ export function AgentLogo({
   size?: number;
   title?: string;
 }>) {
-  const Mark = AGENT_MARKS[agentId];
-  if (Mark) return <Mark size={size} title={title} />;
-  return <Bot aria-hidden className="shrink-0 text-muted-foreground" style={{ width: size, height: size }} />;
+  return (
+    <Suspense
+      fallback={
+        <span className="block shrink-0" style={{ width: size, height: size }}>
+          <Skeleton className="block size-full" />
+        </span>
+      }
+    >
+      <AgentMark agentId={agentId} size={size} title={title} />
+    </Suspense>
+  );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { InsideModalShell } from "@/components/ui/modal-shell-context";
+import { InsideModal, InsideModalShell, useInsideModal } from "@/components/ui/modal-shell-context";
 import { useModalAccessibility } from "@/components/ui/use-modal-accessibility";
 
 export type ModalLayer = "dialog" | "raised" | "nested";
@@ -83,6 +83,7 @@ export function ModalShell({
   testId,
 }: Readonly<ModalShellProps>) {
   const { dialogRef, onBackdropMouseDown } = useModalAccessibility<HTMLElement>(open, onClose);
+  const inside = useInsideModal();
 
   if (!open) return null;
 
@@ -104,14 +105,19 @@ export function ModalShell({
     className: panelClassName,
   };
 
+  const content = (
+    <InsideModal.Provider value>
+      <InsideModalShell.Provider value>{children}</InsideModalShell.Provider>
+    </InsideModal.Provider>
+  );
   const panel =
     as === "dialog" ? (
       <dialog open ref={dialogRef as RefObject<HTMLDialogElement | null>} {...panelProps}>
-        <InsideModalShell.Provider value>{children}</InsideModalShell.Provider>
+        {content}
       </dialog>
     ) : (
       <div ref={dialogRef as RefObject<HTMLDivElement | null>} role={role} {...panelProps}>
-        <InsideModalShell.Provider value>{children}</InsideModalShell.Provider>
+        {content}
       </div>
     );
 
@@ -129,5 +135,5 @@ export function ModalShell({
     </div>
   );
 
-  return portal ? createPortal(overlay, document.body) : overlay;
+  return portal || (layer === "nested" && !inside) ? createPortal(overlay, document.body) : overlay;
 }

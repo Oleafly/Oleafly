@@ -1,5 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde::Deserialize;
+
 use crate::engine_spec::BUNDLE_FALLBACK_NOTE;
 use crate::tex_errors::CompileError;
 
@@ -21,6 +23,8 @@ const FATAL_PREFIXES: [&str; 6] = [
     "could not find",
     "yaml parse exception",
 ];
+const PDF_ENGINE_COMMAND: &str = "Command line:";
+const PDF_ENGINE_OUTPUT: &str = " output";
 const NOISE_MARKERS: [&str; 11] = [
     "you may need to load the `fontspec` package",
     "choose a different font that covers the unrepresentable",
@@ -291,6 +295,40 @@ pub fn parse_pandoc_diagnostics(log: &str) -> Vec<CompileError> {
     diagnostics
 }
 
+#[derive(Deserialize)]
+struct PandocLogMessage {
+    #[serde(rename = "type", default)]
+    kind: String,
+    #[serde(default)]
+    verbosity: String,
+    #[serde(default)]
+    description: String,
+    #[serde(default)]
+    pretty: String,
+}
+
+impl PandocLogMessage {
+    fn shown(&self) -> bool {
+        self.verbosity == "INFO"
+            && (self.kind != "MakePDFInfo"
+                || self.description == PDF_ENGINE_COMMAND
+                || self.description.ends_with(PDF_ENGINE_OUTPUT))
+    }
+}
+
+pub fn pandoc_log_transcript(json: &str) -> String {
+    let messages: Vec<PandocLogMessage> = serde_json::from_str(json).unwrap_or_default();
+    let mut transcript = String::new();
+    for message in messages.iter().filter(|message| message.shown()) {
+        let text = message.pretty.trim_end();
+        if !text.is_empty() {
+            transcript.push_str(text);
+            transcript.push('\n');
+        }
+    }
+    transcript
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -545,5 +583,35 @@ warning: Failed to load ToUnicode CMap for font \"DejaVuSans.ttf\"\n";
     fn included_pdf_noise_adds_no_cards() {
         let log = "warning: Trying to include PDF file with version (1.7), which is newer than current output PDF setting (1.5).\nwarning: PDF file is tagged... Ignoring tags.\n";
         assert_eq!(parse_pandoc_diagnostics(log), []);
+    }
+
+    const PANDOC_LOG: &str = r#"[
+{"type":"LoadedResource","verbosity":"INFO","pretty":"Loaded figs/plot.png from figs/plot.png"},
+{"type":"MakePDFInfo","verbosity":"INFO","description":"Temp dir:","pretty":"[makePDF] Temp dir:\n/tmp/media-1"},
+{"type":"MakePDFInfo","verbosity":"INFO","description":"Command line:","pretty":"[makePDF] Command line:\ntectonic \"--outdir\" \"/tmp/media-1\" \"-\""},
+{"type":"MakePDFInfo","verbosity":"INFO","description":"Relevant environment variables:","pretty":"[makePDF] Relevant environment variables:\n(\"HOME\",\"/Users/me\")"},
+{"type":"MakePDFInfo","verbosity":"INFO","description":"Source:","pretty":"[makePDF] Source:\n\\documentclass{article} warning: error:"},
+{"type":"MakePDFInfo","verbosity":"INFO","description":"tectonic output","pretty":"[makePDF] tectonic output\nnote: Running TeX ...\nnote: Writing `texput.pdf` (12.4 KiB)\n"},
+{"type":"CiteprocWarning","verbosity":"WARNING","pretty":"Citeproc: citation knuth not found"}
+]"#;
+
+    #[test]
+    fn the_pandoc_log_shows_what_the_tex_engine_ran_and_printed() {
+        assert_eq!(
+            pandoc_log_transcript(PANDOC_LOG),
+            "Loaded figs/plot.png from figs/plot.png\n\
+             [makePDF] Command line:\n\
+             tectonic \"--outdir\" \"/tmp/media-1\" \"-\"\n\
+             [makePDF] tectonic output\n\
+             note: Running TeX ...\n\
+             note: Writing `texput.pdf` (12.4 KiB)\n"
+        );
+    }
+
+    #[test]
+    fn a_missing_or_unreadable_pandoc_log_shows_nothing() {
+        assert_eq!(pandoc_log_transcript(""), "");
+        assert_eq!(pandoc_log_transcript("{\"type\":"), "");
+        assert_eq!(pandoc_log_transcript("[]"), "");
     }
 }

@@ -64,7 +64,6 @@
       "sectionLabel": "Agenti da riga di comando",
       "signInCommandLabel": "Comando di accesso",
       "versionLabel": "Versione",
-      "updateBridge": "Aggiorna il bridge",
       "program": {
         "label": "Programma",
         "bridgeLabel": "Programma {{cli}}",
@@ -191,6 +190,52 @@
           "command": "Usa hermes, oppure il percorso completo che inizia con /.",
           "profile": "Usa lettere minuscole, cifre, trattini e trattini bassi."
         }
+      },
+      "picker": {
+        "title": "Nel selettore dei modelli",
+        "description": "Gli agenti nascosti conservano conversazioni e impostazioni. Spariscono solo dal selettore dei modelli.",
+        "installed_one": "{{count}} installato",
+        "installed_many": "{{count}} installati",
+        "installed_other": "{{count}} installati",
+        "show": "Mostra nel selettore dei modelli",
+        "reorder": "Sposta {{agent}}"
+      },
+      "performance": {
+        "title": "Prestazioni",
+        "lowerPriority": {
+          "label": "Mantieni Oleafly reattivo",
+          "description": "I programmi degli agenti e i comandi che eseguono ricevono una priorità CPU leggermente più bassa, così la digitazione e la compilazione restano fluide mentre un agente lavora. Si applica agli agenti avviati dopo la modifica."
+        }
+      },
+      "updates": {
+        "title": "Aggiornamenti",
+        "automatic": {
+          "label": "Cerca automaticamente gli aggiornamenti degli agenti",
+          "description": "Cerca nuove versioni di Claude Code, Codex e degli altri strumenti da riga di comando quando apri questa pagina, e ogni ora finché resta aperta."
+        },
+        "status": {
+          "available_one": "{{count}} aggiornamento disponibile",
+          "available_many": "{{count}} aggiornamenti disponibili",
+          "available_other": "{{count}} aggiornamenti disponibili",
+          "upToDate": "Tutti gli agenti sono aggiornati",
+          "notChecked": "Non ancora controllato",
+          "checking": "Ricerca di aggiornamenti"
+        },
+        "checkNow": "Controlla ora",
+        "checkedJustNow": "Controllato proprio ora",
+        "checked": "Controllato {{time}}",
+        "outdated": "{{agent}} {{installed}}, ultima versione {{latest}}",
+        "bridgeOutdated": "{{agent}}, bridge {{installed}}, ultima versione {{latest}}",
+        "update": "Aggiorna",
+        "updating": "Aggiornamento",
+        "copyCommand": "Copia il comando",
+        "waiting": "In attesa che finisca l'aggiornamento di un altro agente.",
+        "updated": "{{agent}} aggiornato alla versione {{version}}.",
+        "unchanged": "Aggiornamento completato, ma {{agent}} indica ancora la versione {{version}}."
+      },
+      "mcpServers": {
+        "label": "Carica i miei server MCP di Claude Code",
+        "description": "Attivo: Claude Code avvia anche i server MCP e i connettori che hai configurato per lui, e una nuova conversazione aspetta che si colleghino, spesso per diversi secondi. Disattivo: le conversazioni partono prima e usano solo gli strumenti di Oleafly. Si applica alle conversazioni nuove e a quelle riavviate."
       }
     },
     "approvals": {
@@ -362,7 +407,20 @@
       "title": "Modelli",
       "unreachable": "Non è stato possibile raggiungere il provider.",
       "unreadableList": "Il provider ha restituito modelli che Oleafly non è riuscito a leggere.",
-      "updated": "Aggiornato {{time}}"
+      "updated": "Aggiornato {{time}}",
+      "favorites": {
+        "title": "Preferiti che non puoi usare su questo computer",
+        "description": "Il loro provider o agente non è configurato qui, quindi il selettore dei modelli li nasconde. Se sincronizzi le impostazioni, rimuoverne uno lo rimuove anche dagli altri tuoi computer.",
+        "removeAriaLabel": "Rimuovi {{model}} dai preferiti",
+        "addAriaLabel": "Aggiungi {{model}} ai preferiti",
+        "removeOrphanAriaLabel": "Rimuovi dai preferiti il modello {{provider}} {{model}}"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} di {{total}} abilitati, {{count}} preferito",
+      "enabledAndFavoriteCount_many": "{{enabled}} di {{total}} abilitati, {{count}} preferiti",
+      "enabledAndFavoriteCount_other": "{{enabled}} di {{total}} abilitati, {{count}} preferiti",
+      "filterLabel": "Filtra i modelli",
+      "noMatch": "Nessun modello corrisponde a questo filtro.",
+      "showInPickers": "Mostra {{model}} nei selettori dei modelli"
     },
     "personas": {
       "addStarter": "Aggiungi la persona",
@@ -503,7 +561,8 @@
         "mcp": "MCP",
         "personas": "Persona",
         "providers": "Provider e chiavi",
-        "skills": "Skill"
+        "skills": "Skill",
+        "dictation": "Dettatura"
       }
     },
     "skills": {
@@ -674,6 +733,39 @@
         "saved": "Chiavi Mathpix salvate.",
         "removed": "Chiavi Mathpix rimosse.",
         "privacy": "Oleafly chiede a Mathpix di non conservare le tue immagini ed elimina ogni PDF da Mathpix dopo averne letto il risultato."
+      }
+    },
+    "dictation": {
+      "description": "Parla nella casella del messaggio dell'assistente. La voce viene trascritta su questo computer e non lo lascia mai. La dettatura funziona meglio con la prosa. Le equazioni e i comandi LaTeX dettati vengono trascritti male.",
+      "unsupported": "La dettatura richiede macOS 13.3 o versioni successive.",
+      "unsupportedProcessor": "La dettatura richiede un processore con AVX2, che il processore di questo computer non ha.",
+      "model": {
+        "label": "Modello di dettatura",
+        "description": "Scaricato una sola volta da Hugging Face e conservato su questo computer. I modelli più grandi sono più precisi ma più lenti.",
+        "fast": "Veloce (base, {{size}})",
+        "accurate": "Preciso (small, {{size}})",
+        "best": "Migliore (large-v3-turbo, {{size}})",
+        "ready": "Scaricato",
+        "downloading": "Download {{progress}}",
+        "download": "Scarica",
+        "downloadFailed": "Il download non è riuscito: {{message}}"
+      },
+      "language": {
+        "label": "Lingua",
+        "description": "Whisper rileva la lingua da solo. Sceglierne una rende la trascrizione più precisa.",
+        "auto": "Rileva automaticamente",
+        "search": "Cerca lingue"
+      },
+      "microphone": {
+        "label": "Microfono",
+        "description": "Il microfono da cui registra la dettatura.",
+        "default": "Microfono predefinito di sistema"
+      },
+      "enter": {
+        "label": "Enter durante la dettatura",
+        "description": "Cosa fa Enter mentre detti. Escape annulla.",
+        "insert": "Ferma e inserisci",
+        "send": "Ferma, inserisci e invia"
       }
     }
   },
@@ -2682,6 +2774,30 @@
       "notesForward": {
         "description": "Vai di nuovo avanti dopo un passo indietro.",
         "label": "Note: avanti"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Apri un altro terminale accanto a quello in cui stai scrivendo.",
+        "label": "Dividi il terminale fianco a fianco"
+      },
+      "splitTerminalStacked": {
+        "description": "Apri un altro terminale sotto quello in cui stai scrivendo.",
+        "label": "Dividi il terminale uno sopra l'altro"
+      },
+      "toggleDiffPanel": {
+        "label": "Mostra o nascondi il diff",
+        "description": "Mostra le modifiche della chat attuale nella scheda Diff, oppure chiudi la scheda se è già visibile."
+      },
+      "assistantModelPicker": {
+        "label": "Apri il selettore dei modelli",
+        "description": "Apri il selettore dei modelli quando la casella del messaggio dell'assistente ha il focus."
+      },
+      "assistantEffort": {
+        "label": "Cambia l'impegno di ragionamento",
+        "description": "Passa al livello successivo di impegno di ragionamento quando la casella del messaggio dell'assistente ha il focus."
+      },
+      "startDictation": {
+        "label": "Avvia la dettatura",
+        "description": "Avvia la dettatura nella casella del messaggio dell'assistente. Nessun tasto è impostato finché non ne scegli uno."
       }
     },
     "application": {
@@ -2692,7 +2808,8 @@
       "recording": "Registrazione",
       "resetAriaLabel": "Reimposta {{action}}",
       "recorded": "{{action}}: nuova scorciatoia {{shortcut}}",
-      "resetDone": "{{action}}: torna alla scorciatoia {{shortcut}}"
+      "resetDone": "{{action}}: torna alla scorciatoia {{shortcut}}",
+      "unbound": "Non impostata"
     },
     "builtIn": {
       "labels": {
@@ -2858,6 +2975,15 @@
         "descriptionMac": "Oleafly si apre in background quando accedi. Se chiudi la finestra, resta nella barra dei menu, così la scorciatoia funziona sempre. Per uscire, usa l'icona nella barra dei menu.",
         "description": "Oleafly si apre in background quando accedi. Se chiudi la finestra, resta nell'area di notifica, così la scorciatoia funziona sempre. Per uscire, usa l'icona nell'area di notifica."
       }
+    },
+    "terminalKeys": {
+      "clear": "Pulisci il terminale",
+      "menu": "Apri il menu del terminale",
+      "copy": "Copia dal terminale",
+      "paste": "Incolla nel terminale",
+      "undo": "Annulla nel terminale",
+      "move": "Sposta il cursore nel terminale",
+      "delete": "Elimina testo nel terminale"
     }
   },
   "systemIntegration": {
@@ -2987,6 +3113,7 @@
     "levels": {
       "label": "Livello",
       "all": "Tutti",
+      "info": "Informazioni",
       "warning": "Avvisi",
       "error": "Errori"
     },
@@ -2998,12 +3125,23 @@
     "actions": {
       "export": "Esporta",
       "openFolder": "Apri la cartella dei log",
-      "clear": "Cancella"
+      "clear": {
+        "all": "Cancella tutti i log",
+        "info": "Cancella le informazioni",
+        "warning": "Cancella gli avvisi",
+        "error": "Cancella gli errori"
+      }
     },
     "groups": {
       "today": "Oggi",
       "yesterday": "Ieri"
     },
+    "count_one": "{{count}} voce",
+    "count_many": "{{count}} voci",
+    "count_other": "{{count}} voci",
+    "filteredCount_one": "{{shown}} su {{count}} voce",
+    "filteredCount_many": "{{shown}} su {{count}} voci",
+    "filteredCount_other": "{{shown}} su {{count}} voci",
     "newestFirst": "Prima le più recenti",
     "privateDetails": "Privato, escluso dall'esportazione",
     "copyEntry": "Copia la voce",
@@ -3023,11 +3161,18 @@
       "showAll": "Mostra tutti i livelli"
     },
     "clear": {
-      "title": "Cancellare tutti i log?",
-      "confirm": "Cancella i log",
-      "description_many": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
+      "title": {
+        "all": "Cancellare tutti i log?",
+        "info": "Cancellare le informazioni?",
+        "warning": "Cancellare gli avvisi?",
+        "error": "Cancellare gli errori?"
+      },
       "description_one": "Questa azione elimina {{count}} voce e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
-      "description_other": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati."
+      "description_many": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
+      "description_other": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
+      "levelDescription_one": "Questa azione elimina {{count}} voce di questo livello. Tutto il resto resta.",
+      "levelDescription_many": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta.",
+      "levelDescription_other": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta."
     },
     "toast": {
       "exported": "Log salvati in {{name}}.",
@@ -3037,13 +3182,7 @@
     },
     "dialog": {
       "filterName": "Archivio Zip"
-    },
-    "count_many": "{{count}} voci",
-    "count_one": "{{count}} voce",
-    "count_other": "{{count}} voci",
-    "filteredCount_many": "{{shown}} su {{count}} voci",
-    "filteredCount_one": "{{shown}} su {{count}} voce",
-    "filteredCount_other": "{{shown}} su {{count}} voci"
+    }
   },
   "snippets": {
     "switches": {
@@ -3071,7 +3210,7 @@
       "mine": "Le tue",
       "packs": "Pacchetti",
       "builtIn": "Integrate",
-      "add": "Aggiungi pacchetti o importa…",
+      "add": "Aggiungi pacchetti o importa",
       "useCollection": "Usa {{name}}",
       "search": "Cerca per nome, attivatore o testo",
       "language": "Linguaggio",

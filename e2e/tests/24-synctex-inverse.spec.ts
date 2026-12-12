@@ -10,6 +10,7 @@ import {
   pressGlobal,
   replaceEditorSource,
   revealLibraryProject,
+  shownPreview,
 } from "../helpers";
 
 interface GeometryFixture {
@@ -512,7 +513,6 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
   await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "Zebu");
-  await tauriPage.click('[aria-label="Next match (Enter)"]');
   await expect.poll(async () => (await revealedSelection(tauriPage)).text, { timeout: 5_000 }).toBe("Zebu");
   await expect.poll(async () => (await revealedSelection(tauriPage)).visible, { timeout: 5_000 }).toBe(true);
   const fromSearch = await revealedSelection(tauriPage);
@@ -520,17 +520,15 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   await expectDesktopShellAnchored(tauriPage);
 });
 
-test("the source and a PDF in its own window stay linked both ways", async ({ tauriPage }) => {
+test("the source and a PDF in its own window stay linked both ways, with Cmd+Shift+J pressed in either window", async ({ tauriPage }) => {
   test.setTimeout(240_000);
   await openOrCreateE2eDoc(tauriPage);
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await expect(tauriPage.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", {
     timeout: 90_000,
   });
-  await activatePreviewControl(tauriPage, "Open preview in a new window");
-  const preview = await tauriPage.waitForWindow((window) => window.label === "preview", {
-    timeout: 20_000,
-  });
+  await activatePreviewControl(tauriPage, "Open the PDF in a new window");
+  const preview = await shownPreview(tauriPage);
   try {
     await preview.waitForFunction(
       `Array.from(document.querySelectorAll('.textLayer')).some(t => (t.textContent || '').includes('Introduction'))`,
@@ -554,7 +552,7 @@ test("the source and a PDF in its own window stay linked both ways", async ({ ta
       )
       .toBe("Introduction");
 
-    await caretIn(tauriPage, "Write your");
+    await caretIn(tauriPage, " your \\LaTeX");
     await pressGlobal(tauriPage, "j", { meta: true, shift: true });
     await expect
       .poll(() => preview.evaluate<boolean>(`!!document.querySelector('.ll-synctex-hl')`), {
@@ -562,12 +560,24 @@ test("the source and a PDF in its own window stay linked both ways", async ({ ta
       })
       .toBe(true);
     expect(await tauriPage.evaluate<boolean>(`!!document.querySelector('.ll-synctex-hl')`)).toBe(false);
+
+    await expect
+      .poll(() => preview.evaluate<boolean>(`!document.querySelector('.ll-synctex-hl')`), { timeout: 15_000 })
+      .toBe(true);
+    await pressGlobal(preview as unknown as Parameters<typeof pressGlobal>[0], "j", { meta: true, shift: true });
+    await expect
+      .poll(() => preview.evaluate<boolean>(`!!document.querySelector('.ll-synctex-hl')`), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+    expect(await tauriPage.evaluate<boolean>(`!!document.querySelector('.ll-synctex-hl')`)).toBe(false);
+    expect((await tauriPage.listWindows()).some((window) => window.label === "preview" && window.visible)).toBe(true);
   } finally {
     await preview.evaluate(
       `setTimeout(() => document.querySelector('[data-testid="preview-reattach"]')?.click(), 0)`,
     );
     await expect
-      .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview"))
+      .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview" && window.visible))
       .toBe(false);
   }
 });

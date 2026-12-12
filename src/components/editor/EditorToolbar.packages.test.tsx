@@ -6,9 +6,8 @@ import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { useFilesStore } from "@/store/files";
 
-const opener = vi.hoisted(() => ({ openLatexPackages: vi.fn() }));
-
-vi.mock("@/components/packages/open", () => opener);
+vi.mock("@/components/packages/LatexPackagesDialog", () => ({ LatexPackagesPanel: () => null }));
+vi.mock("@/components/typst-packages/TypstPackagesDialog", () => ({ TypstPackagesPanel: () => null }));
 vi.mock("@oleafly/preview", () => ({
   registerPdfView: vi.fn(),
   clearPdfView: vi.fn(),
@@ -45,7 +44,7 @@ describe("EditorToolbar packages button", () => {
     useFilesStore.setState({ engine: { ...LATEX_ENGINE, id: "latexmk" }, engineLoaded: true });
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: en.toolbar.latexPackages }));
-    expect(opener.openLatexPackages).toHaveBeenCalledOnce();
+    expect(screen.getByRole("dialog", { name: en.toolbar.latexPackages })).toBeInTheDocument();
   });
 
   it("is hidden until a LaTeX engine is loaded", () => {

@@ -13,6 +13,7 @@ set -euo pipefail
 # biblatex 3.17 (the TL2022 bundle Tectonic is pointed at) requires Biber 2.17.
 VERSION="2.17"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/zip.sh"
 BIN_DIR="$ROOT/src-tauri/binaries"
 CACHE_DIR="${OLEAFLY_SIDECAR_CACHE_DIR:-$ROOT/src-tauri/target/e2e-sidecars}"
 mkdir -p "$BIN_DIR"
@@ -150,7 +151,7 @@ fetch() {
       local bin="$tmp/biber"
       ;;
     zip)
-      unzip -oq "$archive" -d "$tmp"
+      zip_extract "$archive" "$tmp"
       local bin=""
       if [[ -f "$tmp/biber.exe" ]]; then
         bin="$tmp/biber.exe"

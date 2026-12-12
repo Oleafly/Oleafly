@@ -4,7 +4,9 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { getChunks } from "@codemirror/merge";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { editorColor } from "@oleafly/editor";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
+import { useSettingsStore } from "@/store/settings";
 
 const mocks = vi.hoisted(() => ({ scroll: vi.fn() }));
 
@@ -25,6 +27,7 @@ function previewView(container: HTMLElement): EditorView {
 
 beforeEach(() => {
   mocks.scroll.mockReset();
+  useSettingsStore.setState({ editorLineWrap: true });
 });
 
 function nextFrame() {
@@ -37,7 +40,8 @@ afterEach(async () => {
 });
 
 describe("InlineDiffPreview", () => {
-  it("shows the new text with the removed lines inline and scrolls to the first change", async () => {
+  it("shows the new text with the removed lines inline and opens at the top of the first change", async () => {
+    const heights = vi.spyOn(EditorView.prototype, "lineBlockAt").mockReturnValue({ top: 500 } as ReturnType<EditorView["lineBlockAt"]>);
     const { container } = render(
       <InlineDiffPreview path="main.tex" oldText={"a\nb\nc\n"} newText={"a\nB\nc\n"} />,
     );
@@ -45,8 +49,33 @@ describe("InlineDiffPreview", () => {
     expect(view.state.doc.toString()).toBe("a\nB\nc\n");
     expect(view.state.readOnly).toBe(true);
     expect(container.querySelector(".cm-deletedChunk")?.textContent).toContain("b");
-    await waitFor(() => expect(mocks.scroll).toHaveBeenCalledWith(view, 2));
+    await waitFor(() => expect(view.scrollDOM.scrollTop).toBe(view.documentPadding.top + 500 - 36));
+    expect(heights).toHaveBeenCalledWith(2);
+    expect(mocks.scroll).not.toHaveBeenCalled();
     expect(view.scrollDOM.getAttribute("aria-label")).toBeNull();
+    heights.mockRestore();
+  });
+
+  it("scrolls on to the changed words when a long line hides them", async () => {
+    const bounds = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return { top: 0, bottom: this.classList.contains("cm-deletedText") ? 340 : 100 } as DOMRect;
+    });
+    const heights = vi.spyOn(EditorView.prototype, "lineBlockAt").mockReturnValue({ top: 0 } as ReturnType<EditorView["lineBlockAt"]>);
+    const { container } = render(<InlineDiffPreview path="main.tex" oldText={"one old word here\n"} newText={"one new word here\n"} />);
+    const view = previewView(container);
+    await waitFor(() => expect(view.scrollDOM.scrollTop).toBe(240 + 36));
+    bounds.mockRestore();
+    heights.mockRestore();
+  });
+
+  it.each([
+    ["a\nb\n", "a\nnew line\nb\n", 0],
+    ["", "a new file\n", 0],
+    ["a\nb\n", "a\n", 0],
+    ["one word here\n", "one other word here now\n", 2],
+  ])("marks words only when a change replaces some: %j to %j", (oldText, newText, marks) => {
+    const { container } = render(<InlineDiffPreview path="main.tex" oldText={oldText} newText={newText} />);
+    expect(container.querySelectorAll(".cm-changedText").length > 0).toBe(marks > 0);
   });
 
   it("keeps unchanged lines out of the change when a large section is written into the file", () => {
@@ -162,6 +191,48 @@ describe("InlineDiffPreview", () => {
       request.mockRestore();
       cancel.mockRestore();
     }
+  });
+
+  it("wraps long lines unless the editor's wrapping is off", () => {
+    const line = "word ".repeat(80);
+    const { container, unmount } = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(previewView(container).contentDOM).toHaveClass("cm-lineWrapping");
+    unmount();
+    useSettingsStore.setState({ editorLineWrap: false });
+    const unwrapped = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(previewView(unwrapped.container).contentDOM).not.toHaveClass("cm-lineWrapping");
+  });
+
+  it("gives the line numbers an opaque gutter when long lines scroll sideways", () => {
+    const line = "word ".repeat(80);
+    const gutterColor = (container: HTMLElement) =>
+      getComputedStyle(container.querySelector(".cm-gutters") as HTMLElement).backgroundColor;
+    const wrapped = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(gutterColor(wrapped.container)).not.toBe(editorColor("background"));
+    wrapped.unmount();
+    useSettingsStore.setState({ editorLineWrap: false });
+    const scrolling = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(gutterColor(scrolling.container)).toBe(editorColor("background"));
+  });
+
+  it("folds long unchanged stretches into a band that counts the hidden lines", () => {
+    const lines = Array.from({ length: 30 }, (_, index) => `line ${index}`);
+    const changed = [...lines];
+    changed[15] = "line fifteen";
+    const { container } = render(
+      <InlineDiffPreview path="main.tex" oldText={lines.join("\n")} newText={changed.join("\n")} />,
+    );
+    const bands = [...container.querySelectorAll(".cm-collapsedLines")].map((band) => band.textContent);
+    expect(bands).toEqual(["12 unchanged lines", "11 unchanged lines"]);
+  });
+
+  it("fits its height to the change, within limits, unless the host sets one", () => {
+    const { container, rerender } = render(<InlineDiffPreview path="main.tex" oldText="a" newText="b" />);
+    const host = container.firstElementChild as HTMLElement;
+    expect(host).toHaveClass("flex", "flex-col", "max-h-96", "min-h-24");
+    rerender(<InlineDiffPreview path="main.tex" oldText="a" newText="b" className="h-full" />);
+    expect(host).toHaveClass("h-full");
+    expect(host).not.toHaveClass("max-h-96");
   });
 
   it("removes the editor when it unmounts", () => {

@@ -184,29 +184,17 @@
       "title": "Tekoälyavustaja",
       "content": "Työskentele projektin tuntevan avustajan kanssa lähettämättä mitään tämän esittelyn aikana."
     },
-    "runtime": {
-      "title": "Kahdenlaisia agentteja",
-      "content": "Oleafly-agentti toimii määritetyllä mallipalvelulla. Komentoriviagentti ohjaa tälle koneelle jo asennettua koodiagenttia."
-    },
     "connectProvider": {
       "title": "Yhdistä palvelu",
       "content": "Jos yhtään palvelua ei ole määritetty, aloita täältä. Esittely ei koskaan kysy eikä muuta tunnistetietoja."
     },
     "providerModel": {
-      "title": "Palvelu ja malli",
-      "content": "Vaihda tämän keskustelun malli. Muutokset koskevat vain tätä istuntoa. Oletusmalli asetetaan asetuksissa. Logot kertovat kunkin mallin palvelun."
-    },
-    "prompts": {
-      "title": "Kehotteiden pikavalinnat",
-      "content": "Valitse valmis kehote, niin se siirtyy keskustelukenttään."
-    },
-    "persona": {
-      "title": "Persoona",
-      "content": "Valitse, miten avustajan tulee työskennellä. Aktiivinen persoona korvaa oletusohjeet, kunnes se otetaan pois käytöstä."
+      "title": "Malli ja agentti",
+      "content": "Valitse tästä Oleafly-malli tai komentoriviagentti. Suunnittelutila, verkkohaku ja persoonat löytyvät myös tästä valikosta, ja sen työkaluvihje näyttää, kuinka suuren osan kontekstista keskustelu käyttää."
     },
     "input": {
       "title": "Keskustelukenttä",
-      "content": "Kuvaile tarve. Avustaja voi käyttää projektin taustatietoja, mutta tämä esittely ei lähetä yhtään pyyntöä."
+      "content": "Kuvaile tarve. Merkillä / saat kehotteet ja komennot, merkillä $ taidot ja merkillä @ voit mainita tiedoston. Esittely ei koskaan lähetä pyyntöä."
     },
     "attachments": {
       "title": "Liitteet",
@@ -216,13 +204,9 @@
       "title": "Keskusteluhistoria",
       "content": "Avaa viimeaikaiset keskustelut ja koko historia uudelleen niin, että jokainen keskustelu pysyy sidottuna projektinsa tilaan."
     },
-    "usage": {
-      "title": "Käyttö",
-      "content": "Määritetyissä keskusteluissa näkyvät täällä ajojen, tokenien ja arvioitujen kustannusten tiedot, kun ne ovat saatavilla."
-    },
     "restore": {
       "title": "Tarkista agentin muutokset",
-      "content": "Kun vuoro muuttaa tiedostoja, avaa Tarkista, niin näet jokaisen muutoksen. Kumoa palauttaa tiedoston ennalleen, ja Tee uudelleen tuo muutoksen takaisin."
+      "content": "Kun vuoro muuttaa tiedostoja, avaa jokin niistä, niin näet jokaisen muutoksen. Peru palauttaa tiedoston ennalleen, ja Käytä uudelleen tuo muutoksen takaisin."
     }
   },
   "diagram": {

@@ -12,6 +12,12 @@ import { formatDateTime } from "@/lib/intl";
 import { taskFieldsSince047 } from "./tests/task-fixtures";
 
 const fileMocks = vi.hoisted(() => ({ transaction: vi.fn() }));
+const reviewDecisions = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/pdf-review", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pdf-review")>()),
+  pdfReviewDecisions: reviewDecisions,
+}));
 
 vi.mock("@/lib/research-tasks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/research-tasks")>()),
@@ -37,9 +43,20 @@ vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => ({ runExternalProjectMutation: fileMocks.transaction }) },
 }));
 
-vi.mock("@/components/editor/diff/InlineDiffPreview", () => ({
-  InlineDiffPreview: ({ oldText, newText }: { oldText: string; newText: string }) => <div>{`${oldText} -> ${newText}`}</div>,
-}));
+vi.mock("@/components/editor/diff/merge-views", async () => {
+  const { EditorState } = await import("@codemirror/state");
+  return {
+    mountDiff: (host: HTMLElement, parts: { oldText: string; newText: string }) => {
+      host.textContent = `${parts.oldText} -> ${parts.newText}`;
+      return {
+        destroy: () => host.replaceChildren(),
+        reconfigure: () => {},
+        nav: { state: EditorState.create({ doc: parts.newText }) },
+        original: null,
+      };
+    },
+  };
+});
 
 vi.mock("@/components/ui/markdown", () => ({
   Markdown: ({ children }: { children: string }) => <p>{children}</p>,
@@ -86,6 +103,10 @@ beforeAll(async () => {
 
 function page() {
   return within(document.body);
+}
+
+function applyReferences() {
+  return page().findByRole("checkbox", { name: "Apply references.bib" }, { timeout: 5_000 });
 }
 
 function selectTab(name: RegExp) {
@@ -141,7 +162,7 @@ function preview(path: string): TaskFilePreview {
   const content = (text: string) => ({ exists: true, text, base64: null, mediaType: "text/plain", binary: false, truncated: false, size: text.length, sha256: text });
   return {
     path, change: "modified", before: content("before"), after: content(path),
-    projectSha256: "before", baseIsCurrent: true, mergesWithShared: false,
+    projectSha256: "before", baseIsCurrent: true, mergesWithShared: false, units: [],
   };
 }
 
@@ -201,11 +222,11 @@ describe("ResearchTasksPanel lifecycle", () => {
     const view = render(<ResearchTasksPanel projectId="paper" agents={[]} customProviders={customProviders} />);
     await page().findByRole("button", { name: /Task lab/ });
     openTask("Task lab");
-    await waitFor(() => expect(within(page().getByRole("dialog")).getByTestId("task-agent-chip")).toHaveAttribute("title", "Lemonade · Qwen3-4B"));
+    await waitFor(() => expect(within(page().getByRole("dialog")).getByTestId("task-agent-chip")).toHaveTextContent(/^Lemonade · Qwen3-4B$/));
     closeDetail();
     view.rerender(<ResearchTasksPanel projectId="paper" agents={[]} />);
     openTask("Task lab");
-    await waitFor(() => expect(within(page().getByRole("dialog")).getByTestId("task-agent-chip")).toHaveAttribute("title", "lemonade · Qwen3-4B"));
+    await waitFor(() => expect(within(page().getByRole("dialog")).getByTestId("task-agent-chip")).toHaveTextContent(/^lemonade · Qwen3-4B$/));
   });
 
   it("passes only previewed selections through the project mutation boundary and reports completion", async () => {
@@ -218,8 +239,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     await page().findByRole("button", { name: new RegExp(current.title) });
     openTask(current.title);
     await page().findByRole("heading", { name: current.title });
-    fireEvent.click(page().getByRole("checkbox", { name: "Apply references.bib" }));
-    fireEvent.click(page().getAllByRole("button", { name: "Preview" })[0]);
+    fireEvent.click(await applyReferences());
     await page().findByText("before -> main.tex");
     fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     await waitFor(() => expect(onApplied).toHaveBeenCalledWith(completed));
@@ -227,6 +247,41 @@ describe("ResearchTasksPanel lifecycle", () => {
     expect(fileMocks.transaction).toHaveBeenCalledWith("paper", expect.any(Function));
     expect(page().queryByRole("button", { name: /Apply \d selected/ })).not.toBeInTheDocument();
     expect(page().getByRole("heading", { name: current.title })).toBeInTheDocument();
+  });
+
+  it("leaves out the changes reverted in the PDF review when it applies", async () => {
+    const current = task("reviewed");
+    const completed = { ...current, status: "completed" as const };
+    const unit = (id: string, line: number) => ({
+      id,
+      kind: "text" as const,
+      fromA: line,
+      toA: line + 1,
+      fromB: line,
+      toB: line + 1,
+      line,
+      beforeLines: [line, line] as [number, number],
+      afterLines: [line, line] as [number, number],
+      currentLines: [line, line] as [number, number],
+      state: "applied" as const,
+    });
+    vi.mocked(api.listResearchTasks).mockResolvedValue([current]);
+    vi.mocked(api.applyResearchTask).mockResolvedValue({ task: completed, projectState: {} as never });
+    vi.mocked(api.previewResearchTaskFile).mockImplementation(async (_id, path) =>
+      path === "main.tex" ? { ...preview(path), units: [unit("u1", 1), unit("u2", 2)] } : preview(path),
+    );
+    reviewDecisions.mockResolvedValue({ version: 1, decisions: { u1: { decision: "revert", at: 4 } } });
+    const onApplied = vi.fn();
+    render(<ResearchTasksPanel projectId="paper" agents={agents} onApplied={onApplied} />);
+    await page().findByRole("button", { name: new RegExp(current.title) });
+    openTask(current.title);
+    await page().findByRole("heading", { name: current.title });
+    await page().findByText("before -> main.tex");
+    await page().findByText("before -> references.bib");
+    expect(await page().findByText("1 change you reverted on the PDF is left out.")).toBeInTheDocument();
+    fireEvent.click(page().getByRole("button", { name: "Apply 2 selected" }));
+    await waitFor(() => expect(onApplied).toHaveBeenCalledWith(completed));
+    expect(api.applyResearchTask).toHaveBeenCalledWith(current.id, 17, ["main.tex", "references.bib"], { "main.tex": ["u2"] });
   });
 
   it("recovers from an apply conflict by discarding and retrying the task", async () => {
@@ -243,8 +298,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     render(<ResearchTasksPanel projectId="paper" agents={agents} onApplied={onApplied} />);
     await page().findByRole("button", { name: new RegExp(current.title) });
     openTask(current.title);
-    fireEvent.click(page().getByRole("checkbox", { name: "Apply references.bib" }));
-    fireEvent.click(page().getAllByRole("button", { name: "Preview" })[0]);
+    fireEvent.click(await applyReferences());
     await page().findByText("before -> main.tex");
     fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     expect(await page().findByRole("alert")).toHaveTextContent("The project changed since this task started");
@@ -521,8 +575,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     const view = render(<ResearchTasksPanel projectId="paper" agents={agents} onApplied={onApplied} />);
     await page().findByRole("button", { name: new RegExp(current.title) });
     openTask(current.title);
-    fireEvent.click(page().getByRole("checkbox", { name: "Apply references.bib" }));
-    fireEvent.click(page().getAllByRole("button", { name: "Preview" })[0]);
+    fireEvent.click(await applyReferences());
     await page().findByText("before -> main.tex");
     fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     await waitFor(() => expect(api.applyResearchTask).toHaveBeenCalledOnce());

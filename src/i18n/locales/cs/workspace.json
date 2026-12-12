@@ -194,21 +194,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Načítá se asistent",
-    "editor": "Načítá se editor",
-    "preview": "Načítá se náhled",
-    "terminal": "Načítá se terminál"
-  },
   "terminal": {
     "activity": "Nová aktivita",
     "clipboard": {
       "blocked": "Program v terminálu chce zkopírovat text."
     },
     "closeCurrent": "Zavřít aktuální",
-    "closeLeft": "Zavřít vše nalevo",
     "closeOthers": "Zavřít ostatní",
-    "closeRight": "Zavřít vše napravo",
     "closeTab": "Zavřít {{title}}",
     "color": "Barva",
     "dropRefused_one": "Název tohoto souboru obsahuje řídicí znak, proto ho terminál nezadá.",
@@ -218,7 +210,10 @@
     "errors": {
       "input": "Prostředí shell nepřijalo vstup",
       "resize": "Velikost terminálu se nepodařilo změnit",
-      "start": "Prostředí shell se nepodařilo spustit"
+      "start": "Prostředí shell se nepodařilo spustit",
+      "pasteTooLarge": "Vkládaný text je příliš velký. Najednou vkládejte nejvýše 4 MiB.",
+      "inputBusy": "Prostředí shell nepřijímá vstup. Počkejte, nebo terminál restartujte.",
+      "closed": "Tento terminál se zavřel."
     },
     "find": {
       "count": "{{current}} z {{total}}",
@@ -237,7 +232,9 @@
     "links": {
       "openFile": "{{modifier}}+kliknutím otevřete",
       "openUrl": "{{modifier}}+kliknutím otevřete v prohlížeči",
-      "openUrlFailed": "Odkaz se nepodařilo otevřít."
+      "openUrlFailed": "Odkaz se nepodařilo otevřít.",
+      "clickToOpen": "Kliknutím otevřete",
+      "clickToOpenInBrowser": "Kliknutím otevřete v prohlížeči"
     },
     "newTerminal": "Nový terminál",
     "openInTerminal": "Otevřít v terminálu",
@@ -255,15 +252,52 @@
       "many_other": "V {{count}} terminálech ještě běží programy.",
       "named": "{{process}} ještě běží v {{title}}.",
       "quit": "Ukončit",
-      "reload": "Znovu načíst",
       "restart": "Restartovat",
-      "switchProject": "Přepnout projekt",
       "titleMany": "Zastavit běžící programy?",
       "titleOne": "Zastavit běžící program?",
       "unnamed": "V {{title}} ještě běží program."
     },
     "tabs": "Terminály",
-    "titleInput": "Název terminálu"
+    "titleInput": "Název terminálu",
+    "closeAbove": "Zavřít vše výše",
+    "closeActive": "Zavřít terminál",
+    "closeBelow": "Zavřít vše níže",
+    "earlyExit": "Prostředí shell skončilo hned po spuštění.",
+    "excerpt_one": "{{title}}, {{count}} řádek",
+    "excerpt_few": "{{title}}, {{count}} řádky",
+    "excerpt_many": "{{title}}, {{count}} řádku",
+    "excerpt_other": "{{title}}, {{count}} řádků",
+    "exited": "{{title}}: ukončeno",
+    "exitedWithCode": "{{title}}: ukončeno s kódem {{code}}",
+    "stoppedBySignal": "{{title}}: zastaveno signálem {{signal}}",
+    "group": {
+      "sideBySide": "Vedle sebe",
+      "sideBySideLabel_one": "Vedle sebe, {{count}} terminál",
+      "sideBySideLabel_few": "Vedle sebe, {{count}} terminály",
+      "sideBySideLabel_many": "Vedle sebe, {{count}} terminálu",
+      "sideBySideLabel_other": "Vedle sebe, {{count}} terminálů",
+      "stacked": "Nad sebou",
+      "stackedLabel_one": "Nad sebou, {{count}} terminál",
+      "stackedLabel_few": "Nad sebou, {{count}} terminály",
+      "stackedLabel_many": "Nad sebou, {{count}} terminálu",
+      "stackedLabel_other": "Nad sebou, {{count}} terminálů"
+    },
+    "menu": {
+      "addToChat": "Přidat do chatu"
+    },
+    "relaid": {
+      "sideBySide": "Terminály jsou teď vedle sebe",
+      "stacked": "Terminály jsou teď nad sebou"
+    },
+    "splitLimit": "Maximální počet terminálů v rozdělení je {{limit}}",
+    "splitSideBySide": "Rozdělit vedle sebe",
+    "splitStacked": "Rozdělit pod sebe",
+    "switcher": "Přepnout terminál",
+    "restart": "Restartovat",
+    "running_one": "Běží {{count}} program v terminálu",
+    "running_few": "Běží {{count}} programy v terminálech",
+    "running_many": "Běží {{count}} programu v terminálech",
+    "running_other": "Běží {{count}} programů v terminálech"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

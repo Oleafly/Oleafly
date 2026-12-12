@@ -416,11 +416,27 @@
       "unroute_failed": "Oleafly non è riuscito a smettere di instradare questo agente tramite la tua chiave {{provider}}.",
       "codex_openai_only": "Codex può usare solo una chiave OpenAI.",
       "no_saved_key": "Non c'è nessuna chiave salvata per questo provider.",
-      "key_kind_unsupported": "Questo agente non può usare questo tipo di chiave."
+      "key_kind_unsupported": "Questo agente non può usare questo tipo di chiave.",
+      "disconnected_turn": "Connessione interrotta mentre l'agente stava lavorando.",
+      "disconnected_turn_advice": "Oleafly ha fermato l'agente. Le modifiche che aveva già fatto restano nei tuoi file."
     },
     "install": {
       "npm_unreachable": "Oleafly non è riuscito a raggiungere il registro npm su {{host}} ({{code}}). Controlla la connessione di rete, il proxy o l'impostazione del registro npm.",
       "npm_timed_out": "L'installazione da {{host}} ha richiesto troppo tempo ed è stata interrotta. Controlla la connessione di rete, il proxy o l'impostazione del registro npm."
+    },
+    "steer": {
+      "refused": "L'agente non ha accettato questo messaggio ({{outcome}}).",
+      "unanswered": "L'agente non ha detto se ha accettato questo messaggio."
+    },
+    "launch": {
+      "tokens_invalid": "Scegli un limite di compattazione automatica maggiore di zero.",
+      "tokens_above_window": "Scegli un limite di compattazione automatica di {{size}} token o meno, cioè la dimensione del contesto indicata da questa conversazione.",
+      "unsupported": "Questo agente non permette di cambiare quando compatta la conversazione."
+    },
+    "models": {
+      "sign_in": "Accedi a {{agent}} per vedere i suoi modelli.",
+      "timed_out": "L'agente ha impiegato troppo tempo a elencare i suoi modelli.",
+      "stopped": "Il controllo dei modelli si è interrotto prima di finire. Riprova."
     }
   },
   "font_pack": {
@@ -675,5 +691,12 @@
     "files_not_local": "Scegli file su questo computer.",
     "related_missing": "Questo progetto non è più nella tua libreria, quindi la nota non può essere collegata.",
     "related_is_note": "Una nota può essere collegata solo a un progetto, non a un'altra nota."
+  },
+  "chat_tree": {
+    "no_git": "Questo progetto non è la cartella principale di un repository Git, quindi Oleafly non può creare un worktree per esso. Scegli invece Copia separata.",
+    "bare_repository": "Il repository Git di questo progetto non ha una cartella di lavoro, quindi Oleafly non può crearne un worktree. Scegli invece Copia separata.",
+    "no_commits": "Il repository Git di questo progetto non ha ancora commit. Esegui il commit dei tuoi file una volta e riprova, oppure scegli Copia separata.",
+    "too_large": "Questo progetto è troppo grande per avere un'area di lavoro propria. L'area di lavoro di una chat può contenere fino a {{files}} file e {{gigabytes}} GB.",
+    "missing": "L'area di lavoro di questa chat non esiste più. Potrebbe essere stata scartata."
   }
 }

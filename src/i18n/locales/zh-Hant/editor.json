@@ -274,7 +274,10 @@
     "noteAsMarkdown": "你正在以 Markdown 編輯這篇筆記。",
     "openInNotes": "在筆記中開啟",
     "moveIntoProject": "移至專案",
-    "copyToMyNotes": "複製到我的筆記"
+    "copyToMyNotes": "複製到我的筆記",
+    "splitRight": "向右分割",
+    "splitDown": "向下分割",
+    "resizeGroups": "調整編輯器群組大小"
   },
   "projectInfo": {
     "trigger": "專案資訊",
@@ -458,7 +461,9 @@
     "fontPackSealed": "{{family}} 在免費字型套件「{{pack}}」中，但這個專案只使用專案字型，因此字型套件在這裡不適用。請將該字型的檔案加入專案的字型資料夾。",
     "fontPackAction": "下載並編譯",
     "fontPackDownloading": "正在下載…",
-    "fontPackFailed": "無法下載字型套件。請檢查網路連線後再試一次。"
+    "fontPackFailed": "無法下載字型套件。請檢查網路連線後再試一次。",
+    "compiledIn": "已在 {{seconds}} 秒內完成編譯，沒有警告或錯誤。",
+    "compiledClean": "編譯完成，沒有警告或錯誤。"
   },
   "diff": {
     "reloadFailed": "無法重新載入差異。請關閉此分頁後重新開啟。",
@@ -468,13 +473,18 @@
     "workingHeading": "工作區 ↔ 暫存區",
     "previousChange": "上一個變更",
     "nextChange": "下一個變更",
+    "previous": "上一個",
     "splitView": "分割檢視",
     "unifiedView": "單欄檢視",
     "loading": "載入差異中…",
     "previewTooLarge": "檔案太大，無法預覽差異。",
     "diskHeading": "磁碟上 ↔ 你的編輯",
     "sharedReadOnly": "在分享的專案中，此差異為唯讀。請在編輯器中編輯檔案。",
-    "viewerReadOnly": "你可以檢視這個分享的專案，但不能編輯。"
+    "viewerReadOnly": "你可以檢視這個分享的專案，但不能編輯。",
+    "unchangedLines": "{{lines}} 行未變更",
+    "showUnchanged": "顯示未變更的行",
+    "hideUnchanged": "隱藏未變更的行",
+    "layout": "差異版面配置"
   },
   "hotkeys": {
     "title": "鍵盤快捷鍵",
@@ -495,7 +505,8 @@
       "view": "檢視",
       "terminal": "終端機",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "助理"
     }
   },
   "citations": {
@@ -517,6 +528,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "描述要做的修改…（Shift+Enter 換行）",
+    "promptPlaceholderShort": "描述要做的修改…",
     "close": "關閉",
     "thinking": "思考中…",
     "stop": "停止",
@@ -525,6 +537,9 @@
     "reject": "拒絕",
     "retry": "重試",
     "openInAgent": "在 AI 助理中繼續，並使用完整的專案工具",
+    "openInChat": "在聊天中開啟",
+    "resultLabel": "建議的編輯",
+    "noChange": "沒有變更。AI 傳回了相同的文字。",
     "generateFailed": "無法產生這項修改。{{message}}",
     "dismiss": "關閉",
     "withdrawn": "其他人編輯了這段文字，因此這項建議無法套用。",
@@ -1271,6 +1286,10 @@
         "loadFailed": "無法載入這張影像。",
         "edit": "編輯圖片"
       },
+      "picture": {
+        "drawing": "繪製圖形中",
+        "failed": "無法繪製此圖形。{{error}}"
+      },
       "preamble": {
         "show": "顯示文件序言區",
         "hide": "隱藏文件序言區"
@@ -1439,7 +1458,6 @@
     "compileFailed": "Typst 無法編譯這份文件。請修正這些錯誤，以列出圖片、表格與方程式。",
     "noProject": "請先開啟 Typst 專案。",
     "tabs": {
-      "overview": "總覽",
       "headings": "標題",
       "figures": "圖片",
       "tables": "表格",
@@ -1456,15 +1474,6 @@
       "abstract": "摘要",
       "date": "日期",
       "missing": "未設定"
-    },
-    "empty": {
-      "headings": "編譯後的文件中沒有標題。",
-      "figures": "編譯後的文件中沒有圖片。",
-      "tables": "編譯後的文件中沒有表格。",
-      "equations": "編譯後的文件中沒有行間公式。",
-      "labels": "文件中沒有標籤。",
-      "citations": "編譯後的文件中沒有引用。",
-      "todos": "沒有 TODO 或 FIXME 註記。"
     },
     "labelKinds": {
       "heading": "標題",
@@ -1491,14 +1500,7 @@
     "numbersCurrent": "編號與頁碼來自上次編譯。",
     "numbersStale": "上次編譯後原始碼已變更。請重新編譯以查看編號與頁碼。",
     "numbersMissing": "編譯文件即可查看編號與頁碼。",
-    "sourceOrder": "依原始碼順序列出。",
-    "empty": {
-      "headings": "文件中沒有標題。",
-      "figures": "文件中沒有圖片。",
-      "tables": "文件中沒有表格。",
-      "equations": "文件中沒有行間公式。",
-      "citations": "文件中沒有引用。"
-    }
+    "sourceOrder": "依原始碼順序列出。"
   },
   "typstSettings": {
     "title": "文件設定",
@@ -1684,7 +1686,6 @@
     "installAria": "以 tlmgr 安裝 {{name}}",
     "insert": "加入序言區",
     "insertAria": "將 {{name}} 加入 {{file}} 的序言區",
-    "copy": "複製這一行",
     "copyAria": "複製載入 {{name}} 的那一行",
     "ctan": "CTAN",
     "ctanAria": "在 CTAN 上開啟 {{name}}",

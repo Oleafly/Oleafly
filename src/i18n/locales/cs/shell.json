@@ -339,6 +339,14 @@
       "keywords": "pdf náhled zobrazit skrýt rozdělit jen editor",
       "label": "Přepnout náhled PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf náhled samostatné nové okno oddělit druhá obrazovka",
+      "label": "Otevřít PDF v novém okně"
+    },
+    "dockPreview": {
+      "keywords": "pdf náhled ukotvit zpět připojit okno",
+      "label": "Ukotvit PDF zpět"
+    },
     "swapEditorPreview": {
       "keywords": "prohodit editor náhled pdf strany panel pořadí rozvržení",
       "label": "Prohodit editor a náhled"
@@ -427,6 +435,18 @@
     "saveSnippet": {
       "keywords": "úryvek snippet šablona uložit výběr znovu použít",
       "label": "Uložit výběr jako úryvek"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "přesunout terminál pod asistent chat sloupec nad sebou ukotvit",
+      "label": "Přesunout terminál pod asistenta"
+    },
+    "showDiff": {
+      "label": "Zobrazit porovnání",
+      "keywords": "porovnání diff změny tah úpravy agent kontrola porovnat"
+    },
+    "startDictation": {
+      "label": "Spustit diktování",
+      "keywords": "diktování diktovat hlas řeč mikrofon přepis"
     }
   },
   "community": {
@@ -552,7 +572,8 @@
   },
   "devMenu": {
     "inspect": "Prozkoumat",
-    "refreshApp": "Obnovit aplikaci"
+    "refreshApp": "Obnovit aplikaci",
+    "queryDevtools": "Query devtools"
   },
   "dock": {
     "assistant": {
@@ -1114,7 +1135,7 @@
         "saveFailed": "Přepínač PhiTeX se nepodařilo uložit. Zkuste to znovu."
       },
       "pdfReview": {
-        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. V seznamu Zkontrolovat u asistenta můžete také vrátit zpět nebo znovu provést jedinou změnu v souboru. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
+        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
         "label": "Revize PDF"
       },
       "researchTasks": {
@@ -1293,7 +1314,7 @@
     "continueMerge": "Dokončit sloučení",
     "copyCommitId": "Kopírovat ID commitu",
     "create": "Vytvořit",
-    "createBranch": "Vytvořit větev…",
+    "createBranch": "Vytvořit větev",
     "credentialRemoved": "Uložený přihlašovací údaj byl z tohoto vzdáleného repozitáře Git odebrán.",
     "credentialWarning": "Starší verze Oleafly uložily do tohoto vzdáleného repozitáře Git přihlašovací údaj.",
     "discard": "Zahodit změny",
@@ -1385,7 +1406,14 @@
     "workingChangeCount_many": "{{count}} pracovní změny",
     "workingChangeCount_other": "{{count}} pracovních změn",
     "useCurrent": "Použít aktuální",
-    "useIncoming": "Použít příchozí"
+    "useIncoming": "Použít příchozí",
+    "openChanges": "Otevřít změny",
+    "searchRefs": "Hledat refy",
+    "searchRefsLabel": "Hledat refy",
+    "currentBranchTag": "aktuální",
+    "worktreeBranchTag": "pracovní strom",
+    "noBranchMatch": "Žádné odpovídající větve",
+    "finishMergeToSwitch": "Před přepnutím větve dokončete sloučení."
   },
   "splash": {
     "initializing": "Inicializuje se Oleafly",

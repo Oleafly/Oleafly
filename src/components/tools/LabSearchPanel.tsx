@@ -628,7 +628,7 @@ export function LabSearchPanel() {
               {t(($) => $.researchTools.labSearch.countryLabel)}
               <Select value={country} onValueChange={chooseCountry}>
                 <SelectTrigger
-                  className="h-9 w-48 bg-background text-sm font-normal normal-case tracking-normal"
+                  className="h-9 w-48 bg-background dark:bg-field text-sm font-normal normal-case tracking-normal"
                   aria-label={t(($) => $.researchTools.labSearch.countryAria)}
                 >
                   <SelectValue />

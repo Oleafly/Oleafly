@@ -398,10 +398,6 @@
         "label": "Зір",
         "title": "Приймає зображення"
       }
-    },
-    "listChange": {
-      "none": "Без змін",
-      "summary": "Додано: {{added}}, вилучено: {{removed}}"
     }
   },
   "navigation": {
@@ -613,44 +609,16 @@
     "removed": "TinyTeX видалено."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Прочитати статтю",
-      "alphaxivSearch": "Шукати статті",
-      "compile": "Скомпілювати документ",
-      "getLog": "Прочитати журнал компіляції",
-      "insertFigure": "Вставити рисунок",
-      "listFiles": "Перелічити файли проєкту",
-      "literatureSearch": "Шукати літературу",
-      "previewFigure": "Переглянути рисунок",
-      "projectLibrarySearch": "Шукати джерела проєкту",
-      "projectMap": "Побудувати карту проєкту",
-      "readFile": "Прочитати файл",
-      "readLinkedFile": "Прочитати пов’язаний файл",
-      "readPdfText": "Прочитати скомпільований PDF",
-      "readResearchRootFile": "Прочитати пов’язаний файл",
-      "runCommand": "Виконати команду",
-      "searchProject": "Шукати в проєкті",
-      "sendMessage": "Оновити делеговане завдання",
-      "spawnAgent": "Почати делеговане завдання",
-      "verifyCitation": "Перевірити цитування",
-      "verifyPdfPages": "Перевірити сторінки PDF",
-      "waitAgent": "Дочекатися делегованого завдання"
-    },
     "skillsBudgetNotice": "Codex не зміг перелічити всі свої навички. Він тримає 2% бюджету контексту на описи навичок, тож скоротіть теку навичок або попросіть навичку за назвою.",
     "status": {
       "cancelled": "Зупинено",
-      "declined": "Відхилено",
-      "done": "Готово",
-      "failed": "Не вдалося",
-      "failedWithCode": "Помилка, код виходу {{code}}",
-      "interrupted": "Перервано",
-      "running": "Виконується",
       "timedOut": "Час вичерпано"
     },
     "summary": {
       "citationUnverified": "Відповідного запису не знайдено",
       "citationVerified": "Перевірено службою цитувань",
       "compileFailed": "Компіляція не вдалася",
+      "compileSkipped": "Компіляцію пропущено",
       "compileSucceeded": "Успішно скомпільовано",
       "diagnostics_one": "{{count}} діагностика",
       "diagnostics_few": "{{count}} діагностики",

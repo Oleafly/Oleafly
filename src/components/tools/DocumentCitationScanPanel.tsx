@@ -660,6 +660,7 @@ export function DocumentCitationScanPanel() {
               ) : null}
               {paragraphs.length > 0 && !scanning && (
                 <Button
+                  danger
                   type="button"
                   variant="ghost"
                   size="sm"

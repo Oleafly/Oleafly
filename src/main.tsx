@@ -19,6 +19,7 @@ import { installSelectAllRouting } from "@/lib/select-all";
 import { installPlainFieldHistory } from "@/lib/field-history";
 import { installFunctionKeyTextGuard } from "@/lib/function-key-text";
 import { installExternalDropGuard } from "@/lib/external-drop-guard";
+import { installScrollReveal } from "@/lib/scroll-reveal";
 import { installStorageSync } from "@/lib/storage-sync";
 import { installContextMenuKey } from "@/lib/context-menu-key";
 import "@/styles/globals.css";
@@ -98,6 +99,7 @@ async function bootstrap(): Promise<void> {
   installSelectAllRouting();
   installPlainFieldHistory();
   installFunctionKeyTextGuard();
+  installScrollReveal();
   installExternalDropGuard();
   installStorageSync();
   installContextMenuKey();

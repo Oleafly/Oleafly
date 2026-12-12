@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const { restore } = await vi.hoisted(async () => {
   vi.resetModules();
@@ -24,7 +24,7 @@ import { writeProjectBytes } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import type { ToolEntry } from "@/store/chats";
 import { useFilesStore } from "@/store/files";
-import { freeFigurePath, ToolPicture } from "./ToolPicture";
+import { freeFigurePath, isPageRender, ToolPicture } from "./ToolPicture";
 
 const picture: ToolEntry = {
   id: "tool-1",
@@ -184,5 +184,32 @@ describe("screenshots kept by reference", () => {
     await waitFor(() =>
       expect(writeProjectBytes).toHaveBeenCalledExactlyOnceWith("paper", "figures/figure.png", "AQID"),
     );
+  });
+});
+
+describe("a tool picture in the conversation", () => {
+  it("shows a compiled page as a thumbnail without saving it to the project", () => {
+    const rendered = render(<ToolPicture tc={{ ...picture, name: "compile" }} />);
+    expect(rendered.getByTestId("tool-image")).toHaveClass("max-h-24");
+    expect(rendered.queryByTestId("tool-picture-save")).toBeNull();
+    expect(rendered.getByRole("button", { name: "Enlarge" })).toHaveTextContent("");
+  });
+
+  it("knows which tools render pages, also through an MCP server prefix", () => {
+    expect(isPageRender({ name: "compile" })).toBe(true);
+    expect(isPageRender({ name: "mcp__oleafly-research__verify_pdf_pages" })).toBe(true);
+    expect(isPageRender({ name: "preview_figure" })).toBe(false);
+    expect(isPageRender({ name: "compile_figure" })).toBe(false);
+  });
+
+  it("opens the picture large from the thumbnail and from Enlarge, and closes again", async () => {
+    const rendered = render(<ToolPicture tc={picture} />);
+    fireEvent.click(rendered.getByTestId("tool-picture-enlarge-image"));
+    const dialog = await screen.findByTestId("attachment-preview");
+    expect(dialog.querySelector("img")).toHaveAttribute("src", picture.image);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByTestId("attachment-preview")).toBeNull());
+    fireEvent.click(rendered.getByTestId("tool-picture-enlarge"));
+    expect(await screen.findByTestId("attachment-preview")).toBeInTheDocument();
   });
 });

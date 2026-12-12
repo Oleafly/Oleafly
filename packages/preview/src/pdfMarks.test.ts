@@ -2,6 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  badgeSlot,
   clientBoxToPageRect,
   describePdfSelection,
   markFraction,
@@ -116,6 +117,33 @@ describe("paintPdfMarks", () => {
     expect(onActivate).toHaveBeenCalledWith("a");
   });
 
+  it("puts each badge in the page margin beside its first line, never over the text, and side by side on a shared line", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const line = { page: 1, x: 300, y: 400, width: 200, height: 12 };
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      [
+        { id: "a", label: "20", rects: [line] },
+        { id: "b", label: "21", rects: [{ ...line, x: 100 }] },
+        { id: "c", label: "22", rects: [{ ...line, y: 100 }] },
+      ],
+      { badgeLabel: () => "" },
+    );
+    const badges = [...wrap.querySelectorAll<HTMLButtonElement>(".pdf-mark-badge")];
+    expect(badges.map((badge) => badge.style.left)).toEqual([
+      "calc(1.2% + 0rem)",
+      "calc(1.2% + 1.5rem)",
+      "calc(1.2% + 0rem)",
+    ]);
+    expect(badges[0].style.transform).toBe("translateY(-50%)");
+    const highlight = wrap.querySelector<HTMLElement>(".pdf-mark");
+    expect(Number.parseFloat(badges[0].style.top)).toBeGreaterThan(Number.parseFloat(highlight?.style.top ?? "0"));
+    expect(badgeSlot([0.5, 0.9], 0.505)).toBe(1);
+    expect(badgeSlot([0.5, 0.9], 0.7)).toBe(0);
+  });
+
   it("keeps a badge click from reaching the page", () => {
     const wrap = pageWrap(1, domRect(0, 0, 612, 792));
     const pageClick = vi.fn();
@@ -135,10 +163,108 @@ describe("paintPdfMarks", () => {
     expect(wrap.querySelector(".pdf-mark-layer")).toBeNull();
   });
 
+  it("tints changes, draws removals as a thin bar, and leaves the badge off when asked", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const rect = { page: 1, x: 10, y: 10, width: 100, height: 12 };
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      [
+        { id: "c", label: "3", rects: [rect], tone: "change", badge: false },
+        { id: "c:removed", label: "3", rects: [rect], tone: "removal", badge: false },
+        { id: "d", label: "4", rects: [rect], tone: "removal", active: true },
+        { id: "e", label: "5", rects: [rect], tone: "change", active: true },
+      ],
+      { badgeLabel: (mark) => `Change ${mark.label}` },
+    );
+    const highlights = [...wrap.querySelectorAll<HTMLElement>(".pdf-mark")];
+    expect(highlights.map((mark) => mark.dataset.markTone)).toEqual(["change", "removal", "removal", "change"]);
+    expect(highlights[0].style.background).toContain("diff-insert-strong");
+    expect(highlights[1].style.width).toBe("2px");
+    expect(highlights[1].style.background).toContain("diff-delete-strong");
+    expect(highlights[2].style.width).toBe("3px");
+    expect(highlights[3].style.borderBottom).toContain("2px");
+    expect(highlights[3].style.boxSizing).toBe("content-box");
+    const badges = [...wrap.querySelectorAll<HTMLButtonElement>(".pdf-mark-badge")];
+    expect(badges.map((badge) => badge.getAttribute("aria-label"))).toEqual(["Change 4", "Change 5"]);
+  });
+
   it("waits for the page geometry", () => {
     const wrap = pageWrap(1, domRect(0, 0, 612, 792));
     paintPdfMarks(wrap, 1, undefined, marks, { badgeLabel: () => "" });
     expect(wrap.querySelector(".pdf-mark-layer")).toBeNull();
+  });
+
+  it("keeps the drawn nodes when only the active mark changes, so a focused badge keeps focus", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const rect = { page: 1, x: 10, y: 10, width: 100, height: 12 };
+    const first: PdfMark[] = [
+      { id: "a", label: "1", rects: [rect], tip: "Tighten this" },
+      { id: "b", label: "2", rects: [{ ...rect, y: 200 }], tone: "finding" },
+      { id: "c", label: "3", rects: [{ ...rect, y: 400 }], tone: "removal" },
+    ];
+    paintPdfMarks(wrap, 1, upright, first, { badgeLabel: () => "" });
+    const layer = wrap.querySelector(".pdf-mark-layer");
+    const badge = wrap.querySelector<HTMLButtonElement>('.pdf-mark-badge[data-mark-id="a"]');
+    expect(badge?.dataset.tooltip).toBe("Tighten this");
+    expect(wrap.querySelector<HTMLButtonElement>('.pdf-mark-badge[data-mark-id="b"]')?.dataset.tooltip).toBeUndefined();
+    badge?.focus();
+
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      first.map((mark) => ({ ...mark, active: mark.id !== "b" })),
+      { badgeLabel: () => "" },
+    );
+    expect(wrap.querySelector(".pdf-mark-layer")).toBe(layer);
+    expect(document.activeElement).toBe(badge);
+    expect(badge?.dataset.active).toBe("true");
+    const band = wrap.querySelector<HTMLElement>('.pdf-mark[data-mark-id="a"]');
+    expect(band?.dataset.active).toBe("true");
+    expect(band?.style.borderBottom).toContain("2px");
+    expect(wrap.querySelector<HTMLElement>('.pdf-mark[data-mark-id="c"]')?.style.width).toBe("3px");
+
+    badge?.blur();
+    const blurred = badge?.style.background;
+    badge?.focus();
+    expect(badge?.style.background).not.toBe(blurred);
+
+    paintPdfMarks(wrap, 1, upright, first, { badgeLabel: () => "" });
+    expect(badge?.dataset.active).toBeUndefined();
+    expect(band?.dataset.active).toBeUndefined();
+
+    paintPdfMarks(wrap, 1, upright, [{ ...first[0], label: "9" }], { badgeLabel: () => "" });
+    expect(wrap.querySelector(".pdf-mark-layer")).not.toBe(layer);
+    expect(wrap.querySelector(".pdf-mark-badge")?.textContent).toBe("9");
+  });
+
+  it("gives your annotations, AI findings and finished ones their own colours, blended under the text", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const rect = { page: 1, x: 10, y: 10, width: 100, height: 12 };
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      [
+        { id: "n", label: "1", rects: [rect], tone: "note" },
+        { id: "f", label: "2", rects: [{ ...rect, y: 100 }], tone: "finding", active: true },
+        { id: "d", label: "3", rects: [{ ...rect, y: 200 }], tone: "done" },
+        { id: "x", label: "4", rects: [{ ...rect, y: 300 }] },
+      ],
+      { badgeLabel: () => "" },
+    );
+    const band = (id: string) => wrap.querySelector<HTMLElement>(`.pdf-mark[data-mark-id="${id}"]`)?.style.background ?? "";
+    const badge = (id: string) => wrap.querySelector<HTMLElement>(`.pdf-mark-badge[data-mark-id="${id}"]`)?.style.background ?? "";
+    expect(band("n")).toContain("--annotation-pin");
+    expect(band("x")).toContain("--annotation-pin");
+    expect(band("f")).toContain("--annotation-finding-pin");
+    expect(band("d")).toContain("--annotation-done-pin");
+    expect(wrap.querySelector<HTMLElement>(".pdf-mark-layer")?.style.mixBlendMode).toBe("var(--pdf-mark-blend, multiply)");
+    expect(badge("n")).toContain("--annotation-pin");
+    expect(badge("f")).toContain("--annotation-finding-deep");
+    expect(badge("d")).toContain("--annotation-done-pin");
   });
 });
 

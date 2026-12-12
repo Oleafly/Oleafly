@@ -184,29 +184,17 @@
       "title": "AI-assistent",
       "content": "Werk met een assistent die je project kent, zonder dat er tijdens deze rondleiding iets wordt verstuurd."
     },
-    "runtime": {
-      "title": "Twee soorten agent",
-      "content": "De Oleafly-agent draait op de modelprovider die je instelt. De CLI-agent bestuurt een codeeragent die al op deze computer staat."
-    },
     "connectProvider": {
       "title": "Een provider verbinden",
       "content": "Als er nog geen provider is ingesteld, begin je hier. De rondleiding vraagt nooit om sleutels en wijzigt ze niet."
     },
     "providerModel": {
-      "title": "Provider en model",
-      "content": "Wissel van model voor dit gesprek. Wijzigingen gelden alleen voor deze sessie. Je standaardmodel stel je in bij Instellingen. Aan het logo zie je bij welke provider elk model hoort."
-    },
-    "prompts": {
-      "title": "Promptsnelkoppelingen",
-      "content": "Kies een kant-en-klare prompt om die in het chatveld te zetten."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Kies hoe de assistent moet werken. Een actieve persona vervangt je standaardinstructies totdat je hem uitzet."
+      "title": "Model en agent",
+      "content": "Kies hier een Oleafly-model of een CLI-agent. Ook de planmodus, zoeken op het web en persona's zitten in dit menu, en de tooltip laat zien hoeveel van de context het gesprek gebruikt."
     },
     "input": {
       "title": "Chatveld",
-      "content": "Beschrijf wat je nodig hebt. De assistent kan de context van je project gebruiken, maar deze rondleiding verstuurt nooit een verzoek."
+      "content": "Beschrijf wat je nodig hebt. Typ / voor prompts en opdrachten, $ voor vaardigheden of @ om een bestand te noemen. De rondleiding verstuurt nooit een verzoek."
     },
     "attachments": {
       "title": "Bijlagen",
@@ -216,13 +204,9 @@
       "title": "Gespreksgeschiedenis",
       "content": "Open recente en volledige chatgeschiedenis opnieuw, terwijl elk gesprek gekoppeld blijft aan de staat van het project."
     },
-    "usage": {
-      "title": "Verbruik",
-      "content": "Bij ingestelde gesprekken zie je hier het verbruik aan runs, tokens en geschatte kosten, als dat beschikbaar is."
-    },
     "restore": {
       "title": "Wijzigingen van de agent bekijken",
-      "content": "Als een beurt bestanden wijzigt, open je “Bekijken” om elke wijziging te zien. “Ongedaan maken” zet een bestand terug en “Opnieuw” brengt de wijziging terug."
+      "content": "Als een beurt bestanden wijzigt, open je er een om elke wijziging te zien. “Terugdraaien” zet een bestand terug en “Opnieuw toepassen” brengt de wijziging terug."
     }
   },
   "diagram": {

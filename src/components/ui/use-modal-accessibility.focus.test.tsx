@@ -8,6 +8,7 @@ import { useModalAccessibility } from "./use-modal-accessibility";
 const DIALOG_LABEL = "Dialog";
 const BACKDROP_LABEL = "Close";
 const NAME_LABEL = "Name";
+const SEARCH_LABEL = "Search";
 
 function Dialog({
   onClose,
@@ -93,6 +94,30 @@ describe("modal focus handling", () => {
     );
     runFrames();
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+  });
+
+  it("leaves focus where it is when a control inside the dialog took it before the first frame", () => {
+    render(
+      <Dialog onClose={vi.fn()}>
+        <input aria-label={SEARCH_LABEL} data-modal-initial-focus="" />
+        <input aria-label={NAME_LABEL} />
+      </Dialog>,
+    );
+    screen.getByRole("textbox", { name: "Name" }).focus();
+    runFrames();
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+  });
+
+  it("still moves focus to the marked control when the control focused at mount is not the one that was marked", () => {
+    render(
+      <Dialog onClose={vi.fn()}>
+        <input aria-label={NAME_LABEL} autoFocus />
+        <input aria-label={SEARCH_LABEL} data-modal-initial-focus="" />
+      </Dialog>,
+    );
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    runFrames();
+    expect(screen.getByRole("textbox", { name: "Search" })).toHaveFocus();
   });
 
   it("focuses the dialog itself when it is marked or has no controls", () => {

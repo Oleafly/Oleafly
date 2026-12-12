@@ -11,7 +11,6 @@ import {
   editorLetterSpacingValue,
   editorLineHeightValue,
   fileTreePathIsHidden,
-  resolveTerminalColorTheme,
   sectionDiffersFromDefaults,
   type SettingsSection,
   useSettingsStore,
@@ -103,7 +102,7 @@ describe("useSettingsStore dock appearance settings", () => {
     useSettingsStore.getState().resetToDefaults();
 
     expect(useSettingsStore.getState()).toMatchObject({
-      terminalFontSize: 14,
+      terminalFontSize: 12,
       terminalFontFamily: DEFAULT_TERMINAL_FONT_FAMILY,
       terminalFontWeight: 500,
       terminalFontWeightBold: 700,
@@ -171,7 +170,7 @@ describe("useSettingsStore dock appearance settings", () => {
     const { useSettingsStore: loadedStore } = await import("./settings");
 
     expect(loadedStore.getState()).toMatchObject({
-      terminalFontSize: 14,
+      terminalFontSize: 12,
       terminalFontWeight: 500,
       terminalFontWeightBold: 700,
       terminalCursorStyle: "block",
@@ -716,18 +715,6 @@ describe("revealEditor", () => {
 });
 
 describe("terminal color themes", () => {
-  it("follows the app theme when set to system", () => {
-    expect(resolveTerminalColorTheme("system", "dark")).toBe(TERMINAL_COLOR_THEMES.dark);
-    expect(resolveTerminalColorTheme("system", "light")).toBe(TERMINAL_COLOR_THEMES.light);
-  });
-
-  it("keeps a fixed palette regardless of the app theme", () => {
-    expect(resolveTerminalColorTheme("dracula", "light")).toBe(TERMINAL_COLOR_THEMES.dracula);
-    expect(resolveTerminalColorTheme("solarized-light", "dark")).toBe(
-      TERMINAL_COLOR_THEMES["solarized-light"],
-    );
-  });
-
   it("gives every palette a full set of ANSI colors and the appearance it is designed for", () => {
     const keys = [
       "background", "foreground", "cursor", "cursorAccent",

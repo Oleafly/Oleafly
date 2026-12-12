@@ -1,5 +1,5 @@
-import { MIN_WEIGHT, type DropZone } from "./layout";
-import type { Edge } from "./tree";
+import type { DropZone } from "./layout";
+import { MIN_WEIGHT, type Edge } from "./tree";
 
 export interface Rect {
   left: number;

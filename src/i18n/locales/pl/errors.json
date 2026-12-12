@@ -418,11 +418,27 @@
       "unroute_failed": "Oleafly nie mógł wyłączyć przekierowania żądań tego agenta przez Twój klucz dla {{provider}}.",
       "codex_openai_only": "Codex może używać tylko klucza OpenAI.",
       "no_saved_key": "Brak zapisanego klucza dla tego dostawcy.",
-      "key_kind_unsupported": "Ten agent nie może używać tego rodzaju klucza."
+      "key_kind_unsupported": "Ten agent nie może używać tego rodzaju klucza.",
+      "disconnected_turn": "Połączenie zostało przerwane podczas pracy agenta.",
+      "disconnected_turn_advice": "Oleafly zatrzymał agenta. Zmiany, które już wprowadził, pozostają w Twoich plikach."
     },
     "install": {
       "npm_unreachable": "Oleafly nie może połączyć się z rejestrem npm pod adresem {{host}} ({{code}}). Sprawdź połączenie z siecią, serwer proxy lub ustawienie rejestru npm.",
       "npm_timed_out": "Instalacja z {{host}} trwała za długo i została zatrzymana. Sprawdź połączenie z siecią, serwer proxy lub ustawienie rejestru npm."
+    },
+    "steer": {
+      "refused": "Agent nie przyjął tej wiadomości ({{outcome}}).",
+      "unanswered": "Agent nie potwierdził, czy przyjął tę wiadomość."
+    },
+    "launch": {
+      "tokens_invalid": "Wybierz próg automatycznego podsumowania większy od zera.",
+      "tokens_above_window": "Wybierz próg automatycznego podsumowania nie większy niż {{size}} tokenów, czyli rozmiar kontekstu zgłaszany przez tę rozmowę.",
+      "unsupported": "Ten agent nie pozwala zmienić, kiedy podsumowuje rozmowę."
+    },
+    "models": {
+      "sign_in": "Zaloguj się do agenta {{agent}}, aby zobaczyć jego modele.",
+      "timed_out": "Agent zbyt długo podawał listę swoich modeli.",
+      "stopped": "Sprawdzanie modeli zatrzymało się przed końcem. Spróbuj ponownie."
     }
   },
   "font_pack": {
@@ -679,5 +695,12 @@
     "files_not_local": "Wybierz pliki na tym komputerze.",
     "related_missing": "Tego projektu nie ma już w bibliotece, więc nie można z nim powiązać notatki.",
     "related_is_note": "Notatkę można powiązać tylko z projektem, a nie z inną notatką."
+  },
+  "chat_tree": {
+    "no_git": "Ten projekt nie jest głównym folderem repozytorium Git, więc Oleafly nie może utworzyć dla niego drzewa roboczego. Zamiast tego wybierz Własna kopia.",
+    "bare_repository": "Repozytorium Git tego projektu nie ma folderu roboczego, więc Oleafly nie może utworzyć z niego drzewa roboczego. Zamiast tego wybierz Własna kopia.",
+    "no_commits": "Repozytorium Git tego projektu nie ma jeszcze commitów. Zatwierdź raz swoje pliki i spróbuj ponownie albo wybierz Własna kopia.",
+    "too_large": "Ten projekt jest za duży na własny obszar roboczy. Obszar roboczy czatu może zawierać maksymalnie {{files}} plików i {{gigabytes}} GB.",
+    "missing": "Obszar roboczy tego czatu już nie istnieje. Możliwe, że został odrzucony."
   }
 }

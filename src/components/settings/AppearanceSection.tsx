@@ -21,13 +21,14 @@ import { cursorThemeFor, editorThemeCursorColor } from "@/lib/editor-cursor-colo
 import { formatNumber } from "@/lib/intl";
 import { PEER_NAME_MODES, type PeerNameMode } from "@/lib/peer-name-modes";
 import { isEditorThemeId, type EditorThemeId } from "@/lib/editor-themes";
-import { applyTheme, currentTheme, useTheme, type Theme } from "@/lib/theme";
+import { applyTheme, currentTheme, useTheme, type Theme, type ThemePreference } from "@/lib/theme";
 import {
   DEFAULT_ACCENT_COLOR,
   THEME_CUSTOMIZATION_CHANGED_EVENT,
   hasThemeCustomization,
   resetThemeCustomization,
 } from "@/lib/theme-customization";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import {
   ACCENTS,
@@ -72,7 +73,8 @@ import {
 import { LAYOUT_OPTIONS } from "@/components/layout/TopToolbar";
 import { intended, lazy } from "@/lib/preloadable";
 import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
-import { ThemeSegmentedControl } from "@/components/layout/ThemeControls";
+import { THEME_ICONS, THEME_PREFERENCES, themePreferenceLabel } from "@/components/layout/ThemeControls";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { SettingsGroup } from "@/components/settings/AppearanceControls";
 import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
@@ -189,6 +191,16 @@ function CommentColorSetting() {
   );
 }
 
+function HomePreview({ pattern, children }: Readonly<{ pattern: string; children?: ReactNode }>) {
+  return (
+    <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]">
+      {pattern === "dots" ? <DotPattern width={10} height={10} radius={0.75} /> : null}
+      {pattern === "grid" ? <GridPattern width={16} height={16} className="home-grid-fade" /> : null}
+      {children}
+    </div>
+  );
+}
+
 function AppAppearanceTab() {
   const { t } = useTranslation(["common", "settings"]);
   const { preference, setPreference, theme } = useTheme();
@@ -234,27 +246,27 @@ function AppAppearanceTab() {
             id: "left",
             label: t(($) => $.settings.appearance.app.dock.left),
             preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-muted">
+              <HomePreview pattern={bgPattern}>
                 <div className="absolute inset-y-1 left-1 w-2 rounded bg-foreground/30" />
-              </div>
+              </HomePreview>
             ),
           },
           {
             id: "bottom",
             label: t(($) => $.settings.appearance.app.dock.bottom),
             preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-muted">
+              <HomePreview pattern={bgPattern}>
                 <div className="absolute inset-x-0 bottom-1 mx-auto h-2 w-10 rounded bg-foreground/30" />
-              </div>
+              </HomePreview>
             ),
           },
           {
             id: "right",
             label: t(($) => $.settings.appearance.app.dock.right),
             preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-muted">
+              <HomePreview pattern={bgPattern}>
                 <div className="absolute inset-y-1 right-1 w-2 rounded bg-foreground/30" />
-              </div>
+              </HomePreview>
             ),
           },
         ]}
@@ -267,48 +279,35 @@ function AppAppearanceTab() {
         onChange={setBgPattern}
         optionTestId={(id) => `settings-bg-pattern-${id}`}
         options={[
-          {
-            id: "dots",
-            label: t(($) => $.settings.appearance.app.bgPattern.dots),
-            preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]">
-                <DotPattern width={10} height={10} radius={0.75} />
-              </div>
-            ),
-          },
-          {
-            id: "grid",
-            label: t(($) => $.settings.appearance.app.bgPattern.grid),
-            preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]">
-                <GridPattern width={16} height={16} className="home-grid-fade" />
-              </div>
-            ),
-          },
-          {
-            id: "none",
-            label: t(($) => $.common.state.none),
-            preview: <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]" />,
-          },
+          { id: "dots", label: t(($) => $.settings.appearance.app.bgPattern.dots), preview: <HomePreview pattern="dots" /> },
+          { id: "grid", label: t(($) => $.settings.appearance.app.bgPattern.grid), preview: <HomePreview pattern="grid" /> },
+          { id: "none", label: t(($) => $.common.state.none), preview: <HomePreview pattern="none" /> },
         ]}
       />
 
-      <div
-        data-testid="settings-row-appearance"
-        className="rounded-lg border bg-card p-3"
-      >
-        <div className="text-sm font-medium">
-          {t(($) => $.settings.appearance.app.theme.label)}
-        </div>
-        <div className="mb-2 text-xs text-muted-foreground">
-          {t(($) => $.settings.appearance.app.theme.description)}
-        </div>
-        <ThemeSegmentedControl
-          preference={preference}
-          onChange={setPreference}
-          testIdPrefix="settings-appearance"
-        />
-      </div>
+      <SettingsRow
+        testId="settings-row-appearance"
+        label={t(($) => $.settings.appearance.app.theme.label)}
+        description={t(($) => $.settings.appearance.app.theme.description)}
+        control={
+          <SegmentedControl<ThemePreference>
+            iconOnly
+            itemClassName="h-8 w-14 [&_svg]:size-4"
+            ariaLabel={t(($) => $.settings.appearance.app.theme.label)}
+            value={preference}
+            onValueChange={setPreference}
+            options={THEME_PREFERENCES.map((value) => {
+              const Icon = THEME_ICONS[value];
+              return {
+                value,
+                label: themePreferenceLabel(value),
+                icon: <Icon aria-hidden />,
+                testId: `settings-appearance-${value}`,
+              };
+            })}
+          />
+        }
+      />
 
       <ThemePresetSetting />
 
@@ -356,7 +355,7 @@ function AppAppearanceTab() {
             <SelectTrigger className="w-[88px]">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {APP_FONT_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {t(($) => $.settings.appearance.fontSizeOption, { size })}
@@ -376,7 +375,7 @@ function AppAppearanceTab() {
             <SelectTrigger className="w-[96px]" data-testid="settings-app-zoom-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {APP_ZOOM_LEVELS.map((level) => (
                 <SelectItem key={level} value={String(level)}>
                   {t(($) => $.settings.appearance.app.zoom.option, { value: level })}
@@ -427,9 +426,9 @@ function AppAppearanceTab() {
                 aria-pressed={active}
                 onClick={() => setAppIcon(option.id)}
                 className={cn(
-                  "flex min-w-0 flex-col items-center gap-2 rounded-md border p-3 text-center text-xs font-medium break-words transition-colors",
+                  "flex min-w-0 flex-col items-center gap-2 rounded-md border bg-card p-3 text-center text-xs font-medium break-words transition-colors",
                   active
-                    ? "border-primary bg-primary/5"
+                    ? cn(SELECTED_BORDER, "bg-primary/5")
                     : "border-border hover:bg-accent",
                 )}
               >
@@ -580,7 +579,7 @@ function EditorLetterSpacingControl() {
         <SelectTrigger className="w-[168px]" data-testid="settings-editor-letter-spacing-trigger">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100]">
+        <SelectContent>
           {EDITOR_LETTER_SPACING_OPTIONS.map((option) => (
             <SelectItem key={option} value={option}>
               {optionLabel(option)}
@@ -752,7 +751,7 @@ function EditorAppearanceTab() {
               <SelectTrigger className="w-[168px]" data-testid={`settings-editor-theme-${mode}-trigger`}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {EDITOR_THEMES.map((editorThemeOption) => (
                   <SelectItem
                     key={editorThemeOption.id}
@@ -781,7 +780,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-editor-keymap-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_KEYMAP_MODES.map((mode) => (
                 <SelectItem key={mode} value={mode}>
                   {t(($) => $.settings.appearance.editor.keymap.options[mode])}
@@ -804,7 +803,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[88px]" data-testid="settings-editor-tab-size-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_TAB_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {String(size)}
@@ -828,7 +827,7 @@ function EditorAppearanceTab() {
               <SelectTrigger className="w-[168px]" data-testid="settings-editor-line-height-trigger">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {EDITOR_LINE_HEIGHT_OPTIONS.map((option) => (
                   <SelectItem key={option} value={option}>
                     {t(($) => $.settings.appearance.editor.lineHeight.options[option])}
@@ -869,7 +868,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[88px]" data-testid="settings-editor-cursor-width-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_CURSOR_WIDTHS.map((width) => (
                 <SelectItem key={width} value={String(width)}>
                   {t(($) => $.settings.appearance.editor.cursorWidth.option, { width })}
@@ -892,7 +891,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[112px]" data-testid="settings-editor-cursor-height-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_CURSOR_HEIGHTS.map((height) => (
                 <SelectItem key={height} value={height}>
                   {t(($) => $.settings.appearance.editor.cursorHeight.options[height])}
@@ -915,7 +914,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-editor-cursor-blinking-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_CURSOR_BLINKING.map((style) => (
                 <SelectItem key={style} value={style}>
                   {t(($) => $.settings.appearance.editor.cursorBlinking.options[style])}
@@ -937,7 +936,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-collaborator-names-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {PEER_NAME_MODES.map((mode) => (
                 <SelectItem key={mode} value={mode}>
                   {t(($) => $.settings.appearance.editor.collaboratorNames.options[mode])}
@@ -1032,7 +1031,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-file-move-references-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {FILE_MOVE_REFERENCE_OPTIONS.map((option) => (
                 <SelectItem key={option} value={option}>
                   {t(($) => $.settings.appearance.editor.fileMove.options[option])}
@@ -1084,7 +1083,7 @@ function TypstEditorSettings() {
             <SelectTrigger className="w-[88px]" data-testid="settings-typst-line-width-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TYPST_FORMATTER_LINE_WIDTHS.map((width) => (
                 <SelectItem key={width} value={String(width)}>
                   {String(width)}
@@ -1106,7 +1105,7 @@ function TypstEditorSettings() {
             <SelectTrigger className="w-[88px]" data-testid="settings-typst-indent-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TYPST_FORMATTER_INDENT_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {String(size)}
@@ -1229,7 +1228,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {[11, 12, 13, 14, 15, 16, 18, 20, 22, 24].map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {t(($) => $.settings.appearance.fontSizeOption, { size })}
@@ -1251,7 +1250,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TERMINAL_FONTS.map((font) => (
                 <SelectItem key={font.name} value={font.value}>
                   {font.name}
@@ -1276,7 +1275,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {[400, 500, 600, 700].map((weight) => (
                 <SelectItem key={weight} value={String(weight)}>
                   {weight}
@@ -1301,7 +1300,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {[600, 700, 800, 900].map((weight) => (
                 <SelectItem key={weight} value={String(weight)}>
                   {weight}
@@ -1328,7 +1327,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="block">
                 {t(($) => $.settings.appearance.terminal.cursorStyle.block)}
               </SelectItem>
@@ -1375,7 +1374,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {Object.values(TERMINAL_COLOR_THEMES).map((theme) => (
                 <SelectItem key={theme.id} value={theme.id}>
                   {terminalThemeLabel(theme)}
@@ -1390,7 +1389,7 @@ function TerminalAppearanceTab() {
         <div className="text-sm font-medium">
           {t(($) => $.settings.appearance.terminal.colors.label)}
         </div>
-        <div className="mb-3 text-xs text-muted-foreground">
+        <div className="mb-3 mt-1 text-xs text-muted-foreground">
           {followsAppTheme
             ? t(($) => $.settings.appearance.terminal.colors.followingAppTheme)
             : t(($) => $.settings.appearance.terminal.colors.description)}
@@ -1483,7 +1482,7 @@ function PdfPreviewTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {PDF_DARK_MODES.map((mode) => (
                 <SelectItem key={mode} value={mode}>
                   {t(($) => $.settings.appearance.preview.darkMode.modes[mode])}
@@ -1513,7 +1512,7 @@ function PdfPreviewTab() {
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {PDF_DARK_MODES.map((mode) => (
                   <SelectItem key={mode} value={mode}>
                     {t(($) => $.settings.appearance.preview.darkMode.modes[mode])}
@@ -1577,7 +1576,7 @@ function FileManagementTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="grid">
                 {t(($) => $.settings.appearance.files.homeView.grid)}
               </SelectItem>
@@ -1601,7 +1600,7 @@ function FileManagementTab() {
             <SelectTrigger className="w-[200px]">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {LAYOUT_OPTIONS.map((option) => (
                 <SelectItem key={option.preset} value={option.preset}>
                   {option.label}
@@ -1628,7 +1627,7 @@ function FileManagementTab() {
             <SelectTrigger className="w-[140px]" aria-label={t(($) => $.settings.appearance.files.markers.label)}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="icons">{t(($) => $.settings.appearance.files.markers.icons)}</SelectItem>
               <SelectItem value="badges">{t(($) => $.settings.appearance.files.markers.badges)}</SelectItem>
             </SelectContent>
@@ -1696,6 +1695,7 @@ function FileManagementTab() {
                 {hiddenPattern}
               </code>
               <Button
+                danger
                 type="button"
                 variant="ghostPrimary"
                 size="xs"

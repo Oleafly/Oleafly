@@ -1,6 +1,7 @@
 mod attachments;
 mod buffers;
 mod catalog;
+pub(crate) mod cli_updates;
 mod coalesce;
 mod codex;
 pub mod commands;
@@ -8,6 +9,8 @@ mod export;
 pub(crate) mod failures;
 pub(crate) mod hermes;
 mod host;
+mod launch_options;
+mod models_refresh;
 mod one_shot;
 mod options;
 mod permission_view;

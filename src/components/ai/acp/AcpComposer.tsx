@@ -1,65 +1,73 @@
-import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, type ReactNode } from "react";
-import { Paperclip } from "lucide-react";
+import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ChatComposer, type ChatComposerHandle, type MentionItem, type SlashItem,
 } from "@/components/ai/composer/ChatComposer";
-import { buildMentionEntries } from "@/components/ai/MentionMenu";
-import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
+import type { ComposerSlots } from "@/components/ai/composer/contract";
+import { buildMentionEntries } from "@/components/ai/mention-entries";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { acpCancel, acpError, acpUsable, type AcpAgentStatus, type AcpSession } from "@/lib/acp";
+import type { ComposerContextItem } from "@/lib/composer-context";
 import { mentionInsertText } from "@/lib/composer-tokens";
 import { logError } from "@/lib/log";
-import { isSkillAvailable, useSkills } from "@/lib/skills";
+import { enabledSkills, parseSkillCommand, useSkills, type SkillEntry } from "@/lib/skills";
+import type { FileEntry } from "@/lib/tauri";
 import { acpComposerId, useAcpSessionsStore, type AcpPromptDraft, type AcpSelection } from "@/store/acp-sessions";
 import { EMPTY_ATTACHMENTS, EMPTY_CONTEXT, useComposerDrafts } from "@/store/composer-drafts";
-import type { FileEntry } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
-import { acpAttachmentKinds, acpMentionItems, acpSlashItems, composerMode } from "./acp-composer";
+import { acpAttachmentKinds, acpMentionItems, acpSkillItems, acpSlashItems, composerMode } from "./acp-composer";
 import { promptMentions } from "./acp-attachments";
 import { settleSelectionQuotes, unsettleSelectionQuote, useSelectionQuote } from "./selection-quote";
+
+export type AcpPlaceholderState = "start" | "ready" | "connecting" | "running" | "idle";
+
+const SELECTION_KIND = "selection";
+const SELECTION_PREFIX = "selection:";
+const NO_SELECTIONS: readonly AcpSelection[] = [];
+const NO_SKILLS: readonly SkillEntry[] = [];
+const NO_SLASH_ITEMS: readonly SlashItem[] = [];
 
 export function acpDraftId(projectId: string, agentId: string | null, session: AcpSession | undefined): string {
   return session ? acpComposerId(projectId, session.agentId, session.id) : acpComposerId(projectId, agentId);
 }
 
-function takeDraft(projectId: string, composerId: string, tree: readonly FileEntry[]): AcpPromptDraft {
+function takeDraft(slot: string, composerId: string, tree: readonly FileEntry[], skills: readonly SkillEntry[]): AcpPromptDraft {
   const draft = useComposerDrafts.getState().drafts[composerId];
-  const composer = useAcpSessionsStore.getState().composers[projectId];
-  const text = draft?.text ?? "";
+  const typed = draft?.text ?? "";
+  const command = parseSkillCommand(typed, enabledSkills(skills));
+  const text = command ? command.text : typed;
   return {
     text,
     attachments: (draft?.attachments ?? EMPTY_ATTACHMENTS).filter((item) => item.status === "ready"),
     mentions: promptMentions(text, tree),
-    selections: [...(composer?.selections ?? [])],
-    skill: composer?.skill ?? null,
+    selections: [...(useAcpSessionsStore.getState().composers[slot]?.selections ?? NO_SELECTIONS)],
+    skill: command ? { id: command.skill.id, name: command.skill.name } : null,
     context: [...(draft?.context ?? EMPTY_CONTEXT)],
   };
 }
 
-function clearDraft(projectId: string, composerId: string): void {
+function clearDraft(slot: string, composerId: string): void {
   const drafts = useComposerDrafts.getState();
   drafts.setText(composerId, "");
   drafts.setAttachments(composerId, []);
   drafts.clearContext(composerId);
-  settleSelectionQuotes(projectId, useAcpSessionsStore.getState().composers[projectId]?.selections ?? []);
-  useAcpSessionsStore.getState().setComposer(projectId, { skill: null, selections: [] });
+  settleSelectionQuotes(slot, useAcpSessionsStore.getState().composers[slot]?.selections ?? NO_SELECTIONS);
+  useAcpSessionsStore.getState().setComposer(slot, { selections: [] });
 }
 
-export function restoreDraft(projectId: string, composerId: string, draft: AcpPromptDraft): void {
+export function restoreDraft(slot: string, composerId: string, draft: AcpPromptDraft): void {
   const drafts = useComposerDrafts.getState();
   const current = drafts.drafts[composerId];
-  if (draft.text && !current?.text) drafts.setText(composerId, draft.text);
-  else if (draft.text) drafts.setText(composerId, `${draft.text}\n\n${current?.text ?? ""}`);
+  const text = draft.skill ? [`/${draft.skill.id}`, draft.text].filter(Boolean).join(" ") : draft.text;
+  if (text && !current?.text) drafts.setText(composerId, text);
+  else if (text) drafts.setText(composerId, `${text}\n\n${current?.text ?? ""}`);
   const known = new Set((current?.attachments ?? EMPTY_ATTACHMENTS).map((item) => item.id));
   drafts.addAttachments(composerId, draft.attachments.filter((item) => !known.has(item.id)));
   drafts.addContext(composerId, draft.context ?? EMPTY_CONTEXT);
-  const composer = useAcpSessionsStore.getState().composers[projectId];
-  if (!composer?.selections?.length && draft.selections.length > 0) unsettleSelectionQuote(projectId);
-  useAcpSessionsStore.getState().setComposer(projectId, {
-    skill: composer?.skill ?? draft.skill,
-    selections: composer?.selections?.length ? composer.selections : draft.selections,
-  });
+  const selections = useAcpSessionsStore.getState().composers[slot]?.selections ?? NO_SELECTIONS;
+  if (selections.length > 0 || draft.selections.length === 0) return;
+  unsettleSelectionQuote(slot);
+  useAcpSessionsStore.getState().setComposer(slot, { selections: draft.selections });
 }
 
 function withContext(draft: AcpPromptDraft, extra?: () => readonly AcpSelection[]): AcpPromptDraft {
@@ -75,20 +83,47 @@ function isEmpty(draft: AcpPromptDraft): boolean {
     && !draft.context?.length;
 }
 
-export interface AcpComposerProps {
+function quoteItems(selections: readonly AcpSelection[]): ComposerContextItem[] {
+  return selections.map((selection) => ({
+    id: `${SELECTION_PREFIX}${selection.id}`,
+    kind: SELECTION_KIND,
+    refId: selection.id,
+    label: selection.label,
+  }));
+}
+
+function placeholderState(mode: ReturnType<typeof composerMode>, session: AcpSession | undefined): AcpPlaceholderState {
+  if (mode === "start") return "start";
+  if (mode === "send" || mode === "resume") return "ready";
+  if (mode === "queue") return session?.status === "connecting" ? "connecting" : "running";
+  return "idle";
+}
+
+export interface AcpComposerProps
+  extends Pick<
+    ComposerSlots,
+    "leading" | "pickers" | "usage" | "cornerAction" | "contextStrip" | "cardWrapper" | "onOpenModelPicker"
+  > {
   projectId: string;
   slot?: string;
   tree?: readonly FileEntry[];
   quoteEditor?: boolean;
   extraSelections?: () => readonly AcpSelection[];
   session: AcpSession | undefined;
+  unstarted?: boolean;
   agent: AcpAgentStatus | undefined;
   agentId: string | null;
+  agentName: string | null;
+  hasMessages: boolean;
+  validation?: string | null;
+  placeholders?: Partial<Record<AcpPlaceholderState, string>>;
+  extraSlashItems?: readonly SlashItem[];
+  onExtraSlash?: (item: SlashItem) => void;
   onStart(draft: AcpPromptDraft): void;
   onSend(): void;
   onError(message: string | null): void;
-  leftControls: ReactNode;
-  trailingControls?: ReactNode;
+  onReconnect?: () => void;
+  approvalPending?: boolean;
 }
 
 export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(function AcpComposer(
@@ -99,13 +134,27 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
     quoteEditor = true,
     extraSelections,
     session,
+    unstarted = false,
     agent,
     agentId,
+    agentName,
+    hasMessages,
+    validation,
+    placeholders,
+    extraSlashItems = NO_SLASH_ITEMS,
+    onExtraSlash,
     onStart,
     onSend,
     onError,
-    leftControls,
-    trailingControls,
+    onReconnect,
+    approvalPending = false,
+    leading,
+    pickers,
+    usage,
+    cornerAction,
+    contextStrip,
+    cardWrapper,
+    onOpenModelPicker,
   },
   ref,
 ) {
@@ -117,17 +166,21 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
     setCaret: (position) => inner.current?.setCaret(position),
     insertText: (text) => inner.current?.insertText(text),
     openFilePicker: () => inner.current?.openFilePicker(),
+    isEmpty: () => inner.current?.isEmpty() ?? true,
+    shellElement: () => inner.current?.shellElement() ?? null,
   }), []);
   const composerId = acpDraftId(key, agentId, session);
   const text = useComposerDrafts((state) => state.drafts[composerId]?.text ?? "");
   const attachments = useComposerDrafts((state) => state.drafts[composerId]?.attachments ?? EMPTY_ATTACHMENTS);
-  const context = useComposerDrafts((state) => state.drafts[composerId]?.context ?? EMPTY_CONTEXT);
+  const draftContext = useComposerDrafts((state) => state.drafts[composerId]?.context ?? EMPTY_CONTEXT);
+  const selections = useAcpSessionsStore((state) => state.composers[key]?.selections ?? NO_SELECTIONS);
   const workspaceTree = useFilesStore((state) => state.tree);
   const tree = scopedTree ?? workspaceTree;
-  const skillsQuery = useSkills(projectId);
+  const skills = useSkills(projectId).data ?? NO_SKILLS;
   const sending = useAcpSessionsStore((state) => (session ? (state.sending[session.id] ?? 0) > 0 : false));
-  const mode = composerMode(session, !!agent && acpUsable(agent), sending);
+  const mode = composerMode(unstarted ? undefined : session, !!agent && acpUsable(agent), sending, onReconnect !== undefined);
   const running = session?.status === "running" || session?.status === "cancelling";
+  const steering = session?.status === "running" && !!session.capabilities.steering;
 
   const setText = useCallback(
     (value: string) => useComposerDrafts.getState().setText(composerId, value),
@@ -135,23 +188,16 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
   );
   const mentionEntries = useMemo(() => buildMentionEntries(tree), [tree]);
   const mentionPaths = useMemo(() => new Set(mentionEntries.map((entry) => entry.path)), [mentionEntries]);
-  const slashItems = useMemo<SlashItem[]>(() => acpSlashItems(
-    session?.availableCommands ?? [],
-    (skillsQuery.data ?? []).map((skill) => ({
-      id: skill.id,
-      name: skill.name,
-      description: skill.description,
-      valid: skill.validation.status === "valid",
-      available: isSkillAvailable(skill),
-    })),
-    { commands: t(($) => $.ai.acp.slash.commands), skills: t(($) => $.ai.acp.slash.skills) },
-  ), [session?.availableCommands, skillsQuery.data, t]);
-
-  const onSlashSelect = useCallback((item: SlashItem) => {
-    if (!item.id.startsWith("skill:")) return;
-    const skillId = item.id.slice("skill:".length);
-    useAcpSessionsStore.getState().setComposer(key, { skill: { id: skillId, name: item.label } });
-  }, [key]);
+  const skillItems = useMemo(() => acpSkillItems(skills), [skills]);
+  const skillIds = useMemo(() => enabledSkills(skills).map((skill) => skill.id), [skills]);
+  const slashItems = useMemo<SlashItem[]>(
+    () => [...acpSlashItems(session?.availableCommands ?? [], t(($) => $.ai.acp.slash.commands)), ...extraSlashItems],
+    [extraSlashItems, session?.availableCommands, t],
+  );
+  const context = useMemo(
+    () => (selections.length > 0 ? [...quoteItems(selections), ...draftContext] : draftContext),
+    [draftContext, selections],
+  );
 
   const mentionItems = useCallback(
     (query: string): MentionItem[] => acpMentionItems(mentionEntries, query),
@@ -159,39 +205,60 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
   );
 
   const submit = useCallback(() => {
-    const draft = takeDraft(key, composerId, tree);
+    const draft = takeDraft(key, composerId, tree, skills);
     if (isEmpty(draft)) return;
-    const store = useAcpSessionsStore.getState();
     if (mode === "start") {
       clearDraft(key, composerId);
       onStart(withContext(draft, extraSelections));
+      return;
+    }
+    if (mode === "resume" && session && onReconnect) {
+      clearDraft(key, composerId);
+      onError(null);
+      onSend();
+      useAcpSessionsStore.getState().enqueue(session.id, withContext(draft, extraSelections));
+      onReconnect();
       return;
     }
     if (mode !== "send" || !session) return;
     clearDraft(key, composerId);
     onError(null);
     onSend();
-    void store.sendPrompt(key, session.id, withContext(draft, extraSelections)).then((sent) => {
+    void useAcpSessionsStore.getState().sendPrompt(key, session.id, withContext(draft, extraSelections)).then((sent) => {
       if (!sent) restoreDraft(key, composerId, draft);
     }).catch((error: unknown) => {
       restoreDraft(key, composerId, draft);
       onError(acpError(error));
     });
-  }, [composerId, extraSelections, key, mode, onError, onSend, onStart, session, tree]);
+  }, [composerId, extraSelections, key, mode, onError, onReconnect, onSend, onStart, session, skills, tree]);
+
+  const enqueue = useCallback((): string | null => {
+    if (!session) return null;
+    const draft = takeDraft(key, composerId, tree, skills);
+    if (isEmpty(draft)) return null;
+    const id = useAcpSessionsStore.getState().enqueue(session.id, withContext(draft, extraSelections));
+    clearDraft(key, composerId);
+    onSend();
+    return id;
+  }, [composerId, extraSelections, key, onSend, session, skills, tree]);
 
   const queue = useCallback(() => {
-    if (!session) return;
-    const draft = takeDraft(key, composerId, tree);
-    if (isEmpty(draft)) return;
-    useAcpSessionsStore.getState().enqueue(session.id, withContext(draft, extraSelections));
-    clearDraft(key, composerId);
-  }, [composerId, extraSelections, key, session, tree]);
+    enqueue();
+  }, [enqueue]);
+
+  const steer = useCallback(() => {
+    const id = enqueue();
+    if (id && session) void useAcpSessionsStore.getState().steerQueued(key, session.id, id);
+  }, [enqueue, key, session]);
 
   const stop = useCallback(() => {
     if (session?.status !== "running") return;
-    void acpCancel(projectId, session.id)
+    return acpCancel(projectId, session.id)
       .then(() => useAcpSessionsStore.getState().resync(projectId, session.id))
-      .catch((error: unknown) => onError(acpError(error)));
+      .catch((error: unknown) => {
+        onError(acpError(error));
+        throw error;
+      });
   }, [onError, projectId, session]);
 
   const addFiles = useCallback((files: File[]) => {
@@ -205,10 +272,17 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
     [composerId],
   );
 
-  const removeContext = useCallback(
-    (id: string) => useComposerDrafts.getState().removeContext(composerId, [id]),
-    [composerId],
-  );
+  const removeContext = useCallback((id: string) => {
+    if (!id.startsWith(SELECTION_PREFIX)) {
+      useComposerDrafts.getState().removeContext(composerId, [id]);
+      return;
+    }
+    const store = useAcpSessionsStore.getState();
+    const current = store.composers[key]?.selections ?? NO_SELECTIONS;
+    const removed = current.filter((selection) => `${SELECTION_PREFIX}${selection.id}` === id);
+    settleSelectionQuotes(key, removed);
+    store.setComposer(key, { selections: current.filter((selection) => !removed.includes(selection)) });
+  }, [composerId, key]);
 
   const dropProjectPaths = useCallback((paths: string[]) => {
     const dirs = new Set(tree.filter((entry) => entry.is_dir).map((entry) => entry.path));
@@ -218,37 +292,29 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
   useSelectionQuote(quoteEditor ? key : null);
 
   const placeholder = (() => {
-    switch (mode) {
-      case "send":
-        return t(($) => $.ai.acp.composerPlaceholderReady);
+    if (approvalPending) return t(($) => $.ai.composer.approvalPending);
+    const state = placeholderState(mode, session);
+    const override = placeholders?.[state];
+    if (override) return override;
+    switch (state) {
       case "start":
-        return t(($) => $.ai.acp.composerPlaceholderStart, { agent: agent?.definition.name ?? agentId ?? "" });
-      case "queue":
-        return session?.status === "connecting"
-          ? t(($) => $.ai.acp.composerPlaceholderConnecting)
-          : t(($) => $.ai.acp.composerPlaceholderRunning);
+        return t(($) => $.ai.composer.placeholderNewThread);
+      case "ready":
+        return hasMessages ? t(($) => $.ai.composer.placeholderDefault) : t(($) => $.ai.composer.placeholderNewThread);
+      case "connecting":
+        return t(($) => $.ai.acp.composerPlaceholderConnecting);
+      case "running":
+        return t(($) => $.ai.acp.composerPlaceholderRunning);
       default:
         return t(($) => $.ai.acp.composerPlaceholderIdle);
     }
   })();
 
-  const controls = (
-    <>
-      {leftControls}
-      <Tooltip label={t(($) => $.ai.acp.attachFile)}>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={t(($) => $.ai.acp.attachFile)}
-          className="ai-composer-attach size-7 shrink-0 rounded-full text-muted-foreground"
-          onClick={() => inner.current?.openFilePicker()}
-        >
-          <Paperclip />
-        </Button>
-      </Tooltip>
-    </>
-  );
+  const labels = useMemo(() => ({
+    textarea: agentName
+      ? t(($) => $.ai.composer.messageAgent, { agent: agentName })
+      : t(($) => $.ai.acp.composerAriaLabel),
+  }), [agentName, t]);
 
   return (
     <ChatComposer
@@ -259,9 +325,12 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
       onSubmit={submit}
       busy={mode === "queue"}
       onQueue={queue}
+      onSteer={steering ? steer : undefined}
       onStop={running ? stop : undefined}
       stopDisabled={session?.status === "cancelling"}
+      runKey={session?.turnId ?? session?.id ?? null}
       disabled={mode === "blocked"}
+      sendBlocked={approvalPending}
       placeholder={placeholder}
       attachments={attachments}
       onAddFiles={addFiles}
@@ -270,18 +339,21 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
       onRemoveContext={removeContext}
       onDropProjectPaths={dropProjectPaths}
       slashItems={slashItems}
-      onSlashSelect={onSlashSelect}
+      skillItems={skillItems}
+      onSlashSelect={onExtraSlash}
       mentionItems={mentionItems}
-      highlight={{ paths: mentionPaths }}
-      labels={{
-        textarea: t(($) => $.ai.acp.composerAriaLabel),
-        send: t(($) => $.ai.acp.send),
-        stop: t(($) => $.ai.acp.stop),
-        stopTitle: t(($) => $.ai.acp.stopTitle),
-      }}
+      highlight={{ skillIds, paths: mentionPaths }}
+      labels={labels}
       controlsTestId="acp-composer-controls"
-      controls={controls}
-      trailingControls={trailingControls}
+      leading={leading}
+      pickers={pickers}
+      usage={usage}
+      showAttach
+      cornerAction={cornerAction}
+      contextStrip={contextStrip}
+      cardWrapper={cardWrapper}
+      onOpenModelPicker={onOpenModelPicker}
+      validation={validation ? <InlineAlert size="sm" className="mt-2">{validation}</InlineAlert> : undefined}
     />
   );
 });

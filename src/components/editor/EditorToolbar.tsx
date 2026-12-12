@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -16,19 +16,16 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
-  Package,
   Pencil,
   PenTool,
   Quote,
   Redo2,
   Rows3,
-  ScanSearch,
   Search,
   SearchCode,
   SeparatorHorizontal,
   SeparatorVertical,
   Sigma,
-  SlidersHorizontal,
   Tag,
   Type,
   Underline,
@@ -37,6 +34,7 @@ import {
 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { EditorMode, MarkdownSplitLayout } from "@/lib/wysiwyg-mode";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import { editorFind, editorRedo, editorUndo, getEditorView } from "./cm/controller";
 import { useEditorHistory } from "./history-signal";
@@ -50,9 +48,8 @@ import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { useFilesStore } from "@/store/files";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
 import { runCiteOleaflyAction } from "@/features/cite-oleafly";
-import { openLatexPackages } from "@/components/packages/open";
+import { LatexPackagesButton } from "@/components/packages/packages-popover";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
-import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
@@ -79,27 +76,24 @@ import { SymbolPicker } from "@/components/editor/SymbolPicker";
 import { TableSizePicker } from "@/components/editor/TableSizePicker";
 import { ProjectCitationPicker } from "@/components/editor/ProjectCitationPicker";
 import {
-  CONTROL_GAP,
-  DIVIDER_WIDTH,
   DROPDOWN_TRIGGER_WIDTH,
   ICON_BUTTON_WIDTH,
   type ToolbarControl,
+  ToolbarDivider,
   ToolbarDropdown,
   type ToolbarDropdownItem,
   ToolbarMenuItem,
   ToolbarOverflow,
+  dividerControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
+import { DocumentPanelButton } from "./DocumentPanelButton";
 
 function withProjectSymbol(
   sourceAction: (view: import("@codemirror/view").EditorView) => void,
 ) {
   const v = getEditorView();
   if (v) sourceAction(v);
-}
-
-export function Divider() {
-  return <span className="mx-1 h-5 w-px shrink-0 bg-border" />;
 }
 
 export function IconBtn({
@@ -148,7 +142,7 @@ function modeSegment(selected: boolean, className?: string): string {
   return cn(
     "rounded-full border-2 border-transparent px-2 py-0.5 transition-colors",
     selected
-      ? "bg-primary text-primary-foreground focus-visible:border-primary-foreground"
+      ? "text-primary-foreground focus-visible:border-primary-foreground"
       : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
     className,
   );
@@ -180,8 +174,9 @@ export function WysiwygModeSwitch({
   return (
     <div
       data-tour={dataTour}
-      className="flex h-7 shrink-0 items-center rounded-full bg-muted p-0.5 text-xs font-medium"
+      className="relative isolate flex h-7 shrink-0 items-center rounded-full bg-muted p-0.5 text-xs font-medium"
     >
+      <SlidingHighlight className="rounded-full bg-primary" />
       <Tooltip label={t(($) => $.editor.toolbar.switchToSource)}>
         <button
           type="button"
@@ -259,40 +254,6 @@ export function btnControl(
         checked={extra.active}
         onSelect={onClick}
       />
-    ),
-  };
-}
-
-export function dividerControl(id: string): ToolbarControl {
-  return {
-    id,
-    width: DIVIDER_WIDTH,
-    render: () => <Divider />,
-    renderMenu: () => null,
-  };
-}
-
-export function groupControl(id: string, controls: readonly ToolbarControl[], divided: boolean): ToolbarControl {
-  const widths = [...(divided ? [DIVIDER_WIDTH] : []), ...controls.map((control) => control.width)];
-  return {
-    id,
-    width: widths.reduce((sum, width) => sum + width, 0) + CONTROL_GAP * Math.max(0, widths.length - 1),
-    tools: controls.reduce((sum, control) => sum + (control.tools ?? 1), 0),
-    active: controls.some((control) => control.active),
-    render: () => (
-      <>
-        {divided && <Divider />}
-        {controls.map((control) => (
-          <Fragment key={control.id}>{control.render()}</Fragment>
-        ))}
-      </>
-    ),
-    renderMenu: () => (
-      <Fragment key={id}>
-        {controls.map((control) => (
-          <Fragment key={control.id}>{control.renderMenu()}</Fragment>
-        ))}
-      </Fragment>
     ),
   };
 }
@@ -501,7 +462,7 @@ export function EditorToolbar({
   const history = useEditorHistory();
 
   return (
-    <div data-testid="editor-toolbar" className="flex h-9 items-center gap-0.5 border-b px-2">
+    <div data-testid="editor-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
       <WysiwygModeSwitch
         wysiwyg={wysiwyg}
         onToggle={onToggleWysiwyg}
@@ -512,7 +473,7 @@ export function EditorToolbar({
         }
         data-tour="wysiwyg-toggle"
       />
-      <Divider />
+      <ToolbarDivider />
 
       <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
         <Undo2 className="size-4" />
@@ -521,7 +482,7 @@ export function EditorToolbar({
         <Redo2 className="size-4" />
       </IconBtn>
 
-      <Divider />
+      <ToolbarDivider />
 
       {visionReady && (
         <input
@@ -550,33 +511,17 @@ export function EditorToolbar({
           </IconBtn>
         )}
         {latexProject && (
-          <IconBtn onClick={openLatexPackages} title={t(($) => $.editor.toolbar.latexPackages)}>
-            <Package className="size-4" />
-          </IconBtn>
+          <LatexPackagesButton label={t(($) => $.editor.toolbar.latexPackages)} loading={t(($) => $.common.state.loading)} />
         )}
-        {latexDocument && (
-          <IconBtn
-            onClick={() => useTypstDocumentPanelStore.getState().openPanel("insights")}
-            title={t(($) => $.editor.typstInsights.title)}
-          >
-            <ScanSearch data-testid="document-insights-button" className="size-4" />
-          </IconBtn>
-        )}
-        {latexDocument && (
-          <IconBtn
-            onClick={() => useTypstDocumentPanelStore.getState().openPanel("settings")}
-            title={t(($) => $.editor.typstSettings.title)}
-          >
-            <SlidersHorizontal data-testid="document-settings-button" className="size-4" />
-          </IconBtn>
-        )}
+        {latexDocument && <DocumentPanelButton panel="insights" testId="document-insights-button" />}
+        {latexDocument && <DocumentPanelButton panel="settings" testId="document-settings-button" />}
         <ProjectInfoButton surface="source" />
         <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />
         </IconBtn>
         {syncTexSupported && (
           <>
-            <Divider />
+            <ToolbarDivider className="mr-0" />
             <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdf)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>

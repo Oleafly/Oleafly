@@ -1,80 +1,63 @@
-import { PdfShowToolbarButton, PdfToolbarControls } from "./PdfToolbarControls";
-import { present } from "@/features/presentation/launch";
-import { CompileLogControls } from "./CompileLogControls";
-import { SavePreviewDialog } from "./SavePreviewDialog";
-import { currentOutputId, usePdfSync } from "./use-pdf-sync";
-import { PdfOutlinePanel } from "./PdfOutlinePanel";
-import { PdfSearchBar } from "./PdfSearchBar";
-import { PdfViewerOverlay } from "./PdfViewerOverlay";
-import {
-  INITIAL_PDF_LOAD_STATE,
-  INITIAL_PDF_OUTLINE_STATE,
-  INITIAL_PDF_SEARCH_STATE,
-  useHtmlDarkMode,
-  usePdfReader,
-} from "./use-pdf-reader";
-import { CompileControlsView } from "@/components/layout/CompileControls";
-import { LogPane } from "@/components/editor/LogPane";
-import { sendPreviewCommand, type PreviewWorkspaceCommand, type PreviewWorkspaceSnapshot } from "@/lib/preview-workspace";
-import { PREVIEW_FORWARD_EVENT, type PreviewForwardJump } from "@/lib/preview-forward";
-import { usesNativeDockMenu } from "@/lib/native-dock-shortcuts";
-import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
-import { LATEX_ENGINE } from "@/lib/document-engine";
-import { logError, logWarning } from "@/lib/log";
-import { downloadBytes } from "@/lib/download-blob";
-import { notifyError, toast } from "@/lib/toast";
-import { decodeAppError } from "@/lib/app-error";
-import { usePreviewGeometry } from "@/lib/preview-geometry";
-import { HtmlOutputPanel } from "./HtmlOutputPanel";
-import { openHtmlInBrowser } from "./open-compiled-html";
-import { copyOutputPath, savePdfToProject, saveWebPage, webPageName } from "./web-page-output";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { listenHere } from "@/lib/window-events";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useTranslation } from "react-i18next";
-import {
-  AlertTriangle,
-  Sparkles,
-  FileText,
-} from "lucide-react";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { i18n, onLocaleApplied } from "@/i18n";
-import { PdfViewer, type PdfLoadState } from "@/components/pdf/PdfViewer";
-import type { PdfViewerProps } from "@oleafly/preview";
+import { CompileControlsView } from "@/components/layout/CompileControls";
 import { Button } from "@/components/ui/button";
+import { mirrorReviewPort, startReviewMirror } from "@/features/pdf-review/mirror";
+import { i18n, loadNamespace, onLocaleApplied } from "@/i18n";
 import {
   fingerprintCompileOutput,
   isCompileSuccessCheckpoint,
+  previewIdentity,
   sameCompileOutput,
-  type CompileSuccessCheckpoint,
 } from "@/lib/compile-checkpoint";
-import { pickSavePath } from "@/lib/native-file-dialog";
-import { exportFileStem } from "@/lib/path-utils";
+import { LATEX_ENGINE } from "@/lib/document-engine";
+import { type HistoryCommand, inPlainField, runFieldHistory } from "@/lib/field-history";
+import { usesNativeDockMenu } from "@/lib/native-dock-shortcuts";
+import { PREVIEW_FORWARD_EVENT, type PreviewForwardJump } from "@/lib/preview-forward";
+import { usePreviewGeometry } from "@/lib/preview-geometry";
+import { type PreviewEnvelope, sendToMain } from "@/lib/preview-protocol";
 import {
-  isPreviewWindowState,
-  type PreviewWindowState,
-} from "@/lib/preview-window";
-import {
-  readCompiledPdf,
-  uint8ToBase64,
-  writeBytesFile,
-} from "@/lib/tauri";
-import { cn } from "@/lib/utils";
+  envelopeGate,
+  PREVIEW_REVEAL_EVENT,
+  PREVIEW_SHOW_EVENT,
+  type PreviewReveal,
+  type PreviewShow,
+  previewRequest,
+  showPageHere,
+} from "@/lib/preview-requests";
+import { isPreviewWindowState, type PreviewWindowState } from "@/lib/preview-window";
+import { lazy } from "@/lib/preloadable";
+import { readCompiledPdf } from "@/lib/tauri";
+import { listenHere } from "@/lib/window-events";
+import { type PreviewLogWire, receivedWorkspace, type SentLog } from "@/lib/preview-workspace-payload";
+import { acceptPreviewState, previewStateKey } from "@/lib/preview-state";
+import { shortcutForMain } from "@/lib/preview-shortcuts";
+import { type PreviewWorkspace, type PreviewWorkspaceCommand, usePreviewWorkspace } from "@/store/preview-workspace";
+import { useSettingsStore } from "@/store/settings";
+import { useShortcutStore } from "@/store/shortcuts";
 import { useTypstToolchainFor, useTypstToolchainStore } from "@/store/typst-toolchain";
-import { Spinner } from "@/components/ui/spinner";
+import type { SurfaceDocument } from "./PdfDocumentSurface";
+import { PreviewBody, type PreviewTab } from "./PreviewBody";
+import { type PreviewHost, PreviewHostContext, useWorkspace } from "./preview-host";
+import { useKeepAbove } from "./use-keep-above";
 
-interface DetachedPreviewDocument {
-  bytes: Uint8Array;
-  checkpoint: CompileSuccessCheckpoint | null;
-  identity: string;
-}
+const MirrorReviewHost = lazy(
+  () =>
+    Promise.all([import("./use-pdf-review"), loadNamespace("annotations")]).then(([host]) => ({
+      default: host.reviewHostFor(mirrorReviewPort),
+    })),
+  { warm: () => useSettingsStore.getState().pdfReview },
+);
+const WindowAnnotationsHost = lazy(
+  () =>
+    Promise.all([import("./use-pdf-annotations"), import("@/features/pdf-annotations/window-port")]).then(([host, port]) => ({
+      default: host.annotationsHostFor(port.windowAnnotationPort),
+    })),
+  { warm: () => useSettingsStore.getState().pdfReview },
+);
 
 interface InitialPreviewContext {
   projectId: string;
@@ -90,14 +73,8 @@ function readInitialPreviewContext(): InitialPreviewContext {
   }
   try {
     const candidate: unknown = JSON.parse(serialized);
-    if (
-      isPreviewWindowState(candidate) &&
-      (!projectId || candidate.identity.projectId === projectId)
-    ) {
-      return {
-        projectId: candidate.identity.projectId,
-        state: candidate,
-      };
+    if (isPreviewWindowState(candidate) && (!projectId || candidate.identity.projectId === projectId)) {
+      return { projectId: candidate.identity.projectId, state: candidate };
     }
   } catch {
     // A malformed query payload is ignored and never used to select a file.
@@ -105,135 +82,14 @@ function readInitialPreviewContext(): InitialPreviewContext {
   return { projectId, state: null };
 }
 
-function checkpointIdentity(
-  checkpoint: CompileSuccessCheckpoint | null,
-  byteLength: number,
-): string {
-  if (!checkpoint) return `preview-harness:${byteLength}`;
-  return JSON.stringify({
-    projectId: checkpoint.projectId,
-    mainDocument: checkpoint.mainDocument,
-    projectRevision: checkpoint.projectRevision,
-    requestGeneration: checkpoint.requestGeneration,
-    outputRevision: checkpoint.outputRevision,
-    outputId: checkpoint.outputId,
-  });
-}
-
-function previewStateKey(state: PreviewWindowState): string {
-  return JSON.stringify({
-    identity: state.identity,
-    status: state.status,
-    outputRevision: state.checkpoint?.outputRevision ?? null,
-    outputId: state.checkpoint?.outputId ?? null,
-  });
-}
-
-function checkpointMatchesCurrentState(
-  checkpoint: CompileSuccessCheckpoint | null,
-  state: PreviewWindowState | null,
-): boolean {
-  return (
-    checkpoint !== null &&
-    state?.status === "success" &&
-    state.checkpoint !== null &&
-    sameCompileOutput(checkpoint, state.checkpoint) &&
-    checkpoint.mainDocument === state.identity.mainDocument &&
-    checkpoint.projectRevision === state.identity.projectRevision &&
-    checkpoint.requestGeneration === state.identity.requestGeneration
-  );
-}
-
-function shouldAcceptPreviewState(
-  candidate: PreviewWindowState,
-  current: PreviewWindowState | null,
-): boolean {
-  if (!current || current.identity.projectId !== candidate.identity.projectId) {
-    return true;
-  }
-  if (
-    candidate.identity.projectRevision <
-    current.identity.projectRevision
-  ) {
-    return false;
-  }
-  if (candidate.status === "success" && candidate.checkpoint) {
-    return (
-      candidate.identity.projectRevision >
-        current.identity.projectRevision ||
-      !current.checkpoint ||
-      candidate.checkpoint.outputRevision >=
-        current.checkpoint.outputRevision
-    );
-  }
-  if (
-    candidate.identity.requestGeneration !==
-    current.identity.requestGeneration
-  ) {
-    return (
-      candidate.identity.requestGeneration >
-      current.identity.requestGeneration
-    );
-  }
-  const currentRevision = current.checkpoint?.outputRevision ?? 0;
-  const candidateRevision = candidate.checkpoint?.outputRevision ?? 0;
-  if (candidateRevision < currentRevision) return false;
-
-  const rank = (status: PreviewWindowState["status"]) => {
-    if (status === "success") return 3;
-    if (status === "error" || status === "unavailable") return 2;
-    if (status === "compiling") return 1;
-    return 0;
+function windowPreviewHost(projectId: string): PreviewHost {
+  return {
+    window: true,
+    send: (command) => {
+      sendToMain(projectId, command).catch(() => {});
+    },
+    ask: async (command, timeoutMs) => (await previewRequest(projectId, command, timeoutMs)).value,
   };
-  return rank(candidate.status) >= rank(current.status);
-}
-
-function previewWindowTitle(title: string): string {
-  return i18n.t(($) => $.shell.windows.preview, { title });
-}
-
-function projectTitleFromWindowTitle(current: string): string {
-  const marker = "\u0000";
-  const [prefix = "", suffix = ""] = previewWindowTitle(marker).split(marker);
-  return current.startsWith(prefix) && current.endsWith(suffix)
-    ? current.slice(prefix.length, current.length - suffix.length)
-    : current;
-}
-
-function PreviewMessage({
-  title,
-  detail,
-  loading = false,
-  onRetry,
-}: Readonly<{
-  title: string;
-  detail: string;
-  loading?: boolean;
-  onRetry?: () => void;
-}>) {
-  const { t } = useTranslation(["common", "preview"]);
-  return (
-    <div
-      className="flex max-w-sm flex-col items-center gap-3 px-6 text-center"
-      role={loading ? "status" : "alert"}
-      aria-live="polite"
-    >
-      {loading ? (
-        <Spinner className="size-8 text-muted-foreground" />
-      ) : (
-        <FileText className="size-9 text-muted-foreground/50" />
-      )}
-      <div>
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
-      </div>
-      {onRetry && (
-        <Button size="sm" variant="outline" onClick={onRetry}>
-          {t(($) => $.common.actions.retry)}
-        </Button>
-      )}
-    </div>
-  );
 }
 
 export interface PreviewWindowProps {
@@ -241,955 +97,337 @@ export interface PreviewWindowProps {
   disableNativeBridge?: boolean;
 }
 
-function inverseHandler(
-  command: (request: PreviewWorkspaceCommand) => Promise<void>,
-  workspace: PreviewWorkspaceSnapshot | null,
-  checkpoint: CompileSuccessCheckpoint | null | undefined,
-): PdfViewerProps["onInverse"] {
-  if (workspace?.engine.capabilities.supports_synctex !== true || !checkpoint) return undefined;
-  return (page, x, y, word, wordContext) =>
-    void command({ action: "inverse", page, x, y, word, wordContext, checkpoint }).catch(() => {});
-}
-
-function useShownWebPage(workspace: PreviewWorkspaceSnapshot | null, projectId: string | null) {
-  const dark = useHtmlDarkMode();
-  const output = workspace?.htmlOutput?.projectId === projectId ? workspace.htmlOutput : null;
-  const savable = output !== null && workspace?.pageSavable === true;
-  return {
-    output,
-    dark,
-    savable,
-    syncable: output === null || (savable && output.mainDocument === workspace?.mainDoc),
-  };
-}
-
-type ShownWebPage = ReturnType<typeof useShownWebPage>;
-
-function pageToolbarProps({
-  page,
-  exportShownPage,
-  downloadDisplayedPdf,
-  downloadLabel,
-  inverted,
-  setInverted,
-  startSave,
-}: Readonly<{
-  page: ShownWebPage;
-  exportShownPage: (() => void) | undefined;
-  downloadDisplayedPdf: () => void;
-  downloadLabel: () => string;
-  inverted: boolean;
-  setInverted: (value: boolean) => void;
-  startSave: (extension: "html" | "pdf") => void;
-}>) {
-  if (page.output === null) {
-    return { exportDisplayedPreview: downloadDisplayedPdf, downloadActionLabel: downloadLabel, inverted, setInverted, onSave: () => startSave("pdf") };
-  }
-  return {
-    exportDisplayedPreview: exportShownPage,
-    downloadActionLabel: undefined,
-    inverted: page.dark.shown,
-    setInverted: page.dark.setShown,
-    onSave: page.savable ? () => startSave("html") : undefined,
-  };
-}
-
-export function PreviewWindow({
-  harnessBytes,
-  disableNativeBridge = false,
-}: Readonly<PreviewWindowProps> = {}) {
-  const { t } = useTranslation(["common", "preview", "shell", "ai"]);
-  const [initialContext] = useState(readInitialPreviewContext);
-  const harnessDocument = harnessBytes
-    ? {
-        bytes: harnessBytes,
-        checkpoint: null,
-        identity: checkpointIdentity(null, harnessBytes.byteLength),
-      }
-    : null;
-  const [projectId, setProjectId] = useState(initialContext.projectId);
-  const [workspaceSnapshot, setWorkspace] = useState<PreviewWorkspaceSnapshot | null>(null);
-  const workspace = workspaceSnapshot?.projectId === projectId ? workspaceSnapshot : null;
-  const [logsOpen, setLogsOpen] = useState(false);
-  const [saveOpen, setSaveOpen] = useState(false);
-  const [saveName, setSaveName] = useState("");
-  const [saving, setSaving] = useState(false);
-  const command = (request: PreviewWorkspaceCommand) => sendPreviewCommand(projectId, request);
-  const typstToolchain = useTypstToolchainFor(disableNativeBridge ? null : workspace?.engine);
+function WindowCompileControls({ projectId, onDockBack }: Readonly<{ projectId: string; onDockBack: () => void }>) {
+  const { t } = useTranslation(["shell", "ai"]);
+  const workspace = useWorkspace((current) => current);
+  const command = (request: PreviewWorkspaceCommand) => sendToMain(projectId, request);
+  const typstToolchain = useTypstToolchainFor(workspace?.engine);
   const refreshTypstToolchain = useTypstToolchainStore((s) => s.refresh);
-  usePreviewGeometry(projectId, !disableNativeBridge && isTauri());
-  const [compileState, setCompileState] =
-    useState<PreviewWindowState | null>(initialContext.state);
-  const [previewDocument, setPreviewDocument] =
-    useState<DetachedPreviewDocument | null>(harnessDocument);
-  const [artifactLoading, setArtifactLoading] = useState(false);
+  return (
+    <div className="flex min-h-12 shrink-0 items-center gap-2 border-b px-2 py-1">
+      <CompileControlsView
+        engine={workspace?.engine ?? LATEX_ENGINE}
+        engineLoaded={workspace?.engineLoaded ?? false}
+        setEngine={(engine, flavor) => command({ action: "engine", engine, flavor })}
+        status={workspace?.status ?? "idle"}
+        compileRevision={workspace?.compileRevision ?? 0}
+        recompile={(options) => command({ action: "compile", fromScratch: options?.fromScratch })}
+        stopCompile={() => command({ action: "stop" })}
+        autoCompile={workspace?.autoCompile ?? false}
+        setAutoCompile={(value) => void command({ action: "auto-compile", value })}
+        compileMode={workspace?.compileMode ?? "normal"}
+        setCompileMode={(value) => void command({ action: "compile-mode", value })}
+        checkSyntaxBeforeCompile={workspace?.checkSyntaxBeforeCompile ?? true}
+        setCheckSyntaxBeforeCompile={(value) => void command({ action: "syntax-check", value })}
+        stopOnFirstError={workspace?.stopOnFirstError ?? false}
+        setStopOnFirstError={(value) => void command({ action: "stop-on-error", value })}
+        blockedReason={workspace?.noMainDocument ? t(($) => $.shell.openedFolder.noMain) : null}
+        systemTexLocked={workspace?.systemTexLocked ?? false}
+        onTrustForSystemTex={() => void command({ action: "trust-folder" })}
+        typstToolchain={typstToolchain}
+        setTypstVersion={(version) => command({ action: "typst-version", version })}
+        setTypstOptions={(update) => command({ action: "typst-options", ...update })}
+        typstVariant={workspace?.typstVariant ?? null}
+        setTypstVariant={(variant) => void command({ action: "typst-variant", variant })}
+        livePreview={workspace?.livePreview}
+        setCodeExecution={(allow) => command({ action: "code-execution", value: allow })}
+        onOptionsOpen={() => {
+          if (workspace?.engine.id === "typst") void refreshTypstToolchain();
+        }}
+      />
+      <Button size="sm" variant="ghost" className="ml-auto" data-testid="preview-reattach" onClick={onDockBack}>
+        {t(($) => $.ai.shell.dockBack)}
+      </Button>
+    </div>
+  );
+}
+
+export function PreviewWindow({ harnessBytes, disableNativeBridge = false }: Readonly<PreviewWindowProps> = {}) {
+  const keepAbove = useKeepAbove();
+  const native = !disableNativeBridge && isTauri();
+  const [initialContext] = useState(readInitialPreviewContext);
+  const [projectId, setProjectId] = useState(initialContext.projectId);
+  const [compileState, setCompileState] = useState<PreviewWindowState | null>(initialContext.state);
+  const [harnessDocument] = useState<SurfaceDocument | null>(() =>
+    harnessBytes ? { bytes: harnessBytes, checkpoint: null, identity: previewIdentity(null, harnessBytes) } : null,
+  );
+  const [document, setDocument] = useState<SurfaceDocument | null>(harnessDocument);
   const [artifactFailure, setArtifactFailure] = useState<string | null>(null);
   const [artifactRetry, setArtifactRetry] = useState(0);
-  const [viewerReload, setViewerReload] = useState(0);
-  const {
-    rootRef,
-    pdfRef,
-    scrollBoxRef,
-    searchInputRef,
-    userAdjustedZoomRef,
-    scale,
-    setScale,
-    setClampedScale,
-    fitPreview,
-    userZoom,
-    layout,
-    setLayout,
-    rotation,
-    setRotation,
-    rotationPending,
-    setRotationPending,
-    rotateClockwise,
-    inverted,
-    setInverted,
-    screenReaderMode,
-    setScreenReaderMode,
-    pdfPageColors,
-    page,
-    setPage,
-    numPages,
-    setNumPages,
-    pageInput,
-    setPageInput,
-    jumpToPage,
-    searchOpen,
-    setSearchOpen,
-    searchInput,
-    setSearchInput,
-    deferredSearch,
-    searchState,
-    setSearchState,
-    outlineOpen,
-    setOutlineOpen,
-    outlineState,
-    setOutlineState,
-    pdfLoadState,
-    setPdfLoadState,
-    pdfPassword,
-    setPdfPassword,
-    passwordDraft,
-    setPasswordDraft,
-    submitPassword: unlockPdf,
-    markLoadState,
-    markPage,
-    isFs,
-    fsToolbarHidden,
-    setFsToolbarHidden,
-    toggleFullscreen,
-  } = usePdfReader({
-    positionKey: projectId,
-    hasDocument: previewDocument !== null,
-    initialLoadState: harnessDocument
-      ? { status: "loading", documentIdentity: harnessDocument.identity }
-      : INITIAL_PDF_LOAD_STATE,
-  });
-  const [retainedLoadFailure, setRetainedLoadFailure] = useState<string | null>(
-    null,
-  );
-  const [hasRendered, setHasRendered] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [exportMessage, setExportMessage] = useState("");
-
-  const submitSavePdf = async () => {
-    const page = workspace?.htmlOutput?.projectId === projectId ? workspace.htmlOutput : null;
-    if (!projectId || (!previewDocument && !page) || saving) return;
-    setSaving(true);
-    try {
-      if (page) await saveWebPage(projectId, page.mainDocument, webPageName(saveName.trim() || "document"));
-      else if (previewDocument) await savePdfToProject(projectId, saveName, "document", previewDocument.bytes);
-      await command({ action: "refresh-files" });
-      setSaveOpen(false);
-      toast.success(page ? t(($) => $.preview.save.htmlSaved) : t(($) => $.preview.save.pdfSaved));
-    } catch (error) {
-      notifyError(
-        "save to project",
-        error,
-        decodeAppError(error) ? undefined : t(($) => $.preview.save.failed),
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  const [resets, setResets] = useState(0);
+  const [mainReloads, setMainReloads] = useState(0);
+  const [tab, setTab] = useState<PreviewTab>("pdf");
+  const host = useMemo(() => windowPreviewHost(projectId), [projectId]);
+  usePreviewGeometry(projectId, native);
   const projectIdRef = useRef(projectId);
   const compileStateRef = useRef(compileState);
-  const previewDocumentRef = useRef(previewDocument);
-  const lastReadyDocumentRef =
-    useRef<DetachedPreviewDocument | null>(harnessDocument);
+  const documentRef = useRef(document);
   const artifactLoadGenerationRef = useRef(0);
-  const projectStateRevisionRef = useRef(
-    initialContext.state?.projectStateRevision ?? 0,
-  );
+  const projectStateRevisionRef = useRef(initialContext.state?.projectStateRevision ?? 0);
+  const holdRef = useRef<((jump: PreviewForwardJump) => void) | null>(null);
   projectIdRef.current = projectId;
   compileStateRef.current = compileState;
-  const compileBlockedRef = useRef(false);
-  compileBlockedRef.current = Boolean(workspace?.noMainDocument) || !(workspace?.engineLoaded ?? false);
-  previewDocumentRef.current = previewDocument;
+  documentRef.current = document;
+  const compileBlocked = usePreviewWorkspace(
+    (state) => Boolean(state.snapshot?.noMainDocument) || !(state.snapshot?.engineLoaded ?? false),
+  );
+  const compileBlockedRef = useRef(compileBlocked);
+  compileBlockedRef.current = compileBlocked;
 
   useEffect(() => {
-    if (disableNativeBridge || !isTauri()) return;
+    if (!native) return;
+    const fieldHistory = (command: HistoryCommand) => () => {
+      if (inPlainField(window.document.activeElement)) runFieldHistory(window.document, command);
+    };
+    const offs = [listenHere("menu://undo", fieldHistory("undo")), listenHere("menu://redo", fieldHistory("redo"))];
+    return () => {
+      for (const off of offs) void off.then((unlisten) => unlisten());
+    };
+  }, [native]);
+
+  useEffect(() => {
+    if (!native) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
-      const { bindings } = useShortcutStore.getState();
-      if (matchesShortcut(event, bindings.recompile)) {
-        event.preventDefault();
-        if (!compileBlockedRef.current) void sendPreviewCommand(projectIdRef.current, { action: "compile" });
-        return;
-      }
-      if (usesNativeDockMenu() || !matchesShortcut(event, bindings.openSettings)) return;
+      const id = shortcutForMain(event, useShortcutStore.getState().bindings, usesNativeDockMenu());
+      if (!id) return;
       event.preventDefault();
-      void sendPreviewCommand(projectIdRef.current, { action: "settings" });
+      if (id === "recompile" && compileBlockedRef.current) return;
+      void sendToMain(projectIdRef.current, { action: "shortcut", id }).catch(() => {});
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [disableNativeBridge]);
+  }, [native]);
 
-  const retargetProject = useCallback((nextProjectId: string) => {
-    const normalized = nextProjectId.trim();
-    if (!normalized || normalized.length > 4_096) return;
+  const clearDocument = useCallback(() => {
     ++artifactLoadGenerationRef.current;
     compileStateRef.current = null;
+    documentRef.current = null;
     setCompileState(null);
-    setArtifactLoading(false);
+    setDocument(null);
     setArtifactFailure(null);
-    setRetainedLoadFailure(null);
-    setExportMessage("");
-    if (projectIdRef.current !== normalized) {
-      projectIdRef.current = normalized;
-      setProjectId(normalized);
-      setLogsOpen(false);
-      setSaveOpen(false);
-      setRotationPending(false);
-      previewDocumentRef.current = null;
-      lastReadyDocumentRef.current = null;
-      userAdjustedZoomRef.current = false;
-      setPreviewDocument(null);
-      setHasRendered(false);
-      setPdfLoadState(INITIAL_PDF_LOAD_STATE);
-      setSearchState(INITIAL_PDF_SEARCH_STATE);
-      setOutlineState(INITIAL_PDF_OUTLINE_STATE);
-      setSearchInput("");
-      setPdfPassword("");
-      setPasswordDraft("");
-      setPage(1);
-      setNumPages(0);
-      setRotation(0);
-      setScreenReaderMode(false);
-    }
-  }, [setRotationPending, setPdfLoadState, setOutlineState, setPdfPassword, setSearchState, setScreenReaderMode, setPage, setSearchInput, setPasswordDraft, setRotation, setNumPages, userAdjustedZoomRef]);
+    setResets((count) => count + 1);
+  }, []);
+
+  const retargetProject = useCallback(
+    (nextProjectId: string) => {
+      const normalized = nextProjectId.trim();
+      if (!normalized || normalized.length > 4_096) return;
+      ++artifactLoadGenerationRef.current;
+      compileStateRef.current = null;
+      setCompileState(null);
+      setArtifactFailure(null);
+      if (projectIdRef.current !== normalized) {
+        projectIdRef.current = normalized;
+        setProjectId(normalized);
+        setTab("pdf");
+        clearDocument();
+      }
+    },
+    [clearDocument],
+  );
 
   const acceptCompileState = useCallback(
     (candidate: unknown) => {
-      if (!isPreviewWindowState(candidate)) return;
-      if (
-        candidate.projectStateRevision <
-        projectStateRevisionRef.current
-      ) {
-        return;
+      const shown = {
+        projectId: projectIdRef.current,
+        state: compileStateRef.current,
+        displayed: documentRef.current?.checkpoint ?? null,
+        projectStateRevision: projectStateRevisionRef.current,
+      };
+      const accepted = acceptPreviewState(candidate, shown);
+      if (isPreviewWindowState(candidate) && candidate.projectStateRevision >= shown.projectStateRevision) {
+        projectStateRevisionRef.current = candidate.projectStateRevision;
       }
-      projectStateRevisionRef.current = candidate.projectStateRevision;
-      if (candidate.identity.projectId !== projectIdRef.current) {
-        retargetProject(candidate.identity.projectId);
-      }
-      const displayedCheckpoint =
-        previewDocumentRef.current?.checkpoint ?? null;
-      if (
-        candidate.status === "success" &&
-        candidate.checkpoint &&
-        displayedCheckpoint &&
-        (candidate.checkpoint.outputRevision <
-          displayedCheckpoint.outputRevision ||
-          (candidate.checkpoint.outputRevision ===
-            displayedCheckpoint.outputRevision &&
-            compileStateRef.current !== null &&
-            compileStateRef.current.status !== "success"))
-      ) {
-        return;
-      }
-      if (
-        !shouldAcceptPreviewState(candidate, compileStateRef.current)
-      ) {
-        return;
-      }
-      compileStateRef.current = candidate;
-      setCompileState(candidate);
+      if (!accepted) return;
+      if (accepted.identity.projectId !== projectIdRef.current) retargetProject(accepted.identity.projectId);
+      compileStateRef.current = accepted;
+      setCompileState(accepted);
       setArtifactFailure(null);
     },
     [retargetProject],
   );
 
   useEffect(() => {
-    if (disableNativeBridge || !isTauri() || !projectId) return;
+    const setWorkspace = (snapshot: PreviewWorkspace | null) => usePreviewWorkspace.setState({ snapshot });
     setWorkspace(null);
+    if (!native || !projectId) return;
     let disposed = false;
-    const off = listenHere<PreviewWorkspaceSnapshot>("preview:workspace", ({ payload }) => {
-      if (!disposed && payload?.projectId === projectId && typeof payload.log === "string" && typeof payload.status === "string" && Array.isArray(payload.errors) && payload.engine) {
-        setWorkspace(payload);
-        if (payload.previewState?.identity?.projectId === projectId) acceptCompileState(payload.previewState);
-      }
+    let held: SentLog | null = null;
+    let resyncing = false;
+    let followed = false;
+    const gate = envelopeGate();
+    const off = listenHere<Partial<PreviewWorkspace & PreviewLogWire>>("preview:workspace", ({ payload }) => {
+      if (disposed || !payload) return;
+      const verdict = gate(payload);
+      if (verdict === "version" || verdict === "stale") return;
+      if (verdict === "reset" && followed) setMainReloads((count) => count + 1);
+      followed = true;
+      const received = receivedWorkspace(payload, projectId, verdict === "reset" ? null : held);
+      held = received.held;
+      if (received.gap && !resyncing) void sendToMain(projectId, { action: "ready" }).catch(() => {});
+      resyncing = received.gap;
+      const { workspace } = received;
+      if (!workspace) return;
+      setWorkspace(workspace);
+      if (workspace.previewState?.identity?.projectId === projectId) acceptCompileState(workspace.previewState);
     });
     void off.then(() => {
-      if (!disposed) void sendPreviewCommand(projectId, { action: "ready" });
+      if (!disposed) void sendToMain(projectId, { action: "ready" }).catch(() => {});
     });
-    return () => { disposed = true; void off.then((unlisten) => unlisten()); };
-  }, [projectId, disableNativeBridge, acceptCompileState]);
+    return () => {
+      disposed = true;
+      setWorkspace(null);
+      void off.then((unlisten) => unlisten());
+    };
+  }, [projectId, native, acceptCompileState]);
+
+  useEffect(() => {
+    void mainReloads;
+    if (!native || !projectId) return;
+    return startReviewMirror(projectId);
+  }, [projectId, native, mainReloads]);
 
   useEffect(() => {
     if (disableNativeBridge) return;
-    const forwardListener = listenHere<Partial<PreviewForwardJump> | null>(PREVIEW_FORWARD_EVENT, ({ payload }) => {
-      const shown = previewDocumentRef.current?.checkpoint;
+    const showGate = envelopeGate();
+    const forwardGate = envelopeGate();
+    const offShow = listenHere<PreviewShow>(PREVIEW_SHOW_EVENT, ({ payload }) => {
+      if (payload?.projectId !== projectIdRef.current) return;
+      const verdict = showGate(payload);
+      if (verdict === "version" || verdict === "stale") return;
+      setTab(payload.tab === "logs" ? "logs" : "pdf");
+    });
+    const revealGate = envelopeGate();
+    const offReveal = listenHere<PreviewReveal>(PREVIEW_REVEAL_EVENT, ({ payload }) => {
+      if (payload?.projectId !== projectIdRef.current || typeof payload.reveal !== "string") return;
+      const verdict = revealGate(payload);
+      if (verdict === "version" || verdict === "stale") return;
+      setTab("pdf");
+      void showPageHere(payload.page, payload.waitMs).then((ok) =>
+        sendToMain(payload.projectId, { action: "revealed", reveal: payload.reveal, ok }).catch(() => {}),
+      );
+    });
+    const offForward = listenHere<Partial<PreviewForwardJump & PreviewEnvelope> | null>(PREVIEW_FORWARD_EVENT, ({ payload }) => {
       if (
         !payload?.hit ||
         !Number.isInteger(payload.hit.page) ||
         payload.projectId !== projectIdRef.current ||
-        !shown ||
-        !isCompileSuccessCheckpoint(payload.checkpoint) ||
-        !sameCompileOutput(shown, payload.checkpoint)
+        !isCompileSuccessCheckpoint(payload.checkpoint)
       ) {
         return;
       }
-      const { hit, spot = null, typst } = payload;
-      void import("@/features/synctex")
-        .then(({ showForwardTarget }) => showForwardTarget({ hit, spot, typst: typst === true }))
-        .catch((error: unknown) => logError("synctex forward", error));
+      const verdict = forwardGate(payload);
+      if (verdict === "version" || verdict === "stale") return;
+      holdRef.current?.({
+        projectId: payload.projectId,
+        checkpoint: payload.checkpoint,
+        hit: payload.hit,
+        spot: payload.spot ?? null,
+        typst: payload.typst === true,
+      });
+    });
+    const offRefresh = listenHere<unknown>("preview:refresh", (event) => acceptCompileState(event.payload));
+    const offProject = listenHere<unknown>("preview:project", ({ payload }) => {
+      if (payload && typeof payload === "object" && "projectId" in payload && typeof payload.projectId === "string") {
+        retargetProject(payload.projectId);
+      }
+    });
+    const offProjectState = listen<{ projectId?: string; revision?: number }>("project-state-changed", (event) => {
+      const revision = event.payload?.revision;
+      if (
+        event.payload?.projectId !== projectIdRef.current ||
+        typeof revision !== "number" ||
+        !Number.isSafeInteger(revision) ||
+        revision <= projectStateRevisionRef.current
+      ) {
+        return;
+      }
+      projectStateRevisionRef.current = revision;
+      clearDocument();
     });
     return () => {
-      void forwardListener.then((unlisten) => unlisten());
-    };
-  }, [disableNativeBridge]);
-
-  useEffect(() => {
-    if (disableNativeBridge) return;
-    const refreshListener = listenHere<unknown>(
-      "preview:refresh",
-      (event) => acceptCompileState(event.payload),
-    );
-    const projectListener = listenHere<unknown>(
-      "preview:project",
-      (event) => {
-        const payload = event.payload;
-        if (
-          payload &&
-          typeof payload === "object" &&
-          "projectId" in payload &&
-          typeof payload.projectId === "string"
-        ) {
-          retargetProject(payload.projectId);
-        }
-      },
-    );
-    const projectStateListener = listen<{ projectId?: string; revision?: number }>(
-      "project-state-changed",
-      (event) => {
-        const revision = event.payload?.revision;
-        if (
-          event.payload?.projectId !== projectIdRef.current ||
-          typeof revision !== "number" ||
-          !Number.isSafeInteger(revision) ||
-          revision <= projectStateRevisionRef.current
-        ) {
-          return;
-        }
-        projectStateRevisionRef.current = revision;
-        ++artifactLoadGenerationRef.current;
-        compileStateRef.current = null;
-        previewDocumentRef.current = null;
-        lastReadyDocumentRef.current = null;
-        setCompileState(null);
-        setPreviewDocument(null);
-        setHasRendered(false);
-        setArtifactLoading(false);
-        setArtifactFailure(null);
-        setRetainedLoadFailure(null);
-        setPdfLoadState(INITIAL_PDF_LOAD_STATE);
-        setSearchState(INITIAL_PDF_SEARCH_STATE);
-        setOutlineState(INITIAL_PDF_OUTLINE_STATE);
-      },
-    );
-    return () => {
       ++artifactLoadGenerationRef.current;
-      void refreshListener.then((unlisten) => unlisten());
-      void projectListener.then((unlisten) => unlisten());
-      void projectStateListener.then((unlisten) => unlisten());
+      for (const off of [offShow, offReveal, offForward, offRefresh, offProject, offProjectState]) void off.then((unlisten) => unlisten());
     };
-  }, [acceptCompileState, disableNativeBridge, retargetProject, setOutlineState, setPdfLoadState, setSearchState]);
+  }, [acceptCompileState, clearDocument, disableNativeBridge, retargetProject]);
 
   useEffect(() => {
     if (disableNativeBridge) return;
     void artifactRetry;
     const checkpoint = compileState?.checkpoint ?? null;
-    if (
-      compileState?.status !== "success" ||
-      !checkpoint ||
-      checkpoint.projectId !== projectId
-    ) {
-      setArtifactLoading(false);
-      return;
-    }
-    if (
-      sameCompileOutput(
-        previewDocumentRef.current?.checkpoint ?? null,
-        checkpoint,
-      )
-    ) {
-      setArtifactLoading(false);
-      return;
-    }
-
+    if (compileState?.status !== "success" || !checkpoint || checkpoint.projectId !== projectId) return;
+    if (sameCompileOutput(documentRef.current?.checkpoint ?? null, checkpoint)) return;
     const generation = ++artifactLoadGenerationRef.current;
     const expectedStateKey = previewStateKey(compileState);
-    setArtifactLoading(true);
+    const stillWanted = () =>
+      generation === artifactLoadGenerationRef.current &&
+      projectIdRef.current === checkpoint.projectId &&
+      compileStateRef.current !== null &&
+      previewStateKey(compileStateRef.current) === expectedStateKey;
     setArtifactFailure(null);
     void (async () => {
       try {
-        const bytes = new Uint8Array(
-          await readCompiledPdf(checkpoint.projectId),
-        );
-        if (
-          generation !== artifactLoadGenerationRef.current ||
-          projectIdRef.current !== checkpoint.projectId ||
-          !compileStateRef.current ||
-          previewStateKey(compileStateRef.current) !== expectedStateKey
-        ) {
-          return;
-        }
+        const bytes = new Uint8Array(await readCompiledPdf(checkpoint.projectId));
+        if (!stillWanted()) return;
         if (fingerprintCompileOutput(bytes) !== checkpoint.outputId) {
-          throw new Error(
-            "The compiled artifact changed before this window could verify it.",
-          );
+          throw new Error("The compiled artifact changed before this window could verify it.");
         }
-        const nextDocument: DetachedPreviewDocument = {
-          bytes,
-          checkpoint,
-          identity: checkpointIdentity(checkpoint, bytes.byteLength),
-        };
-        previewDocumentRef.current = nextDocument;
-        setPreviewDocument(nextDocument);
-        setPdfLoadState({
-          status: "loading",
-          documentIdentity: nextDocument.identity,
-          message: i18n.t(($) => $.preview.window.loadingVerified),
-        });
-        setSearchState(INITIAL_PDF_SEARCH_STATE);
-        setOutlineState({ status: "loading", items: [] });
-        setPdfPassword("");
-        setPasswordDraft("");
-        if (!lastReadyDocumentRef.current) {
-          setPage(1);
-          setNumPages(0);
-        }
-        setRetainedLoadFailure(null);
-        setArtifactFailure(null);
-        setArtifactLoading(false);
+        const next = { bytes, checkpoint, identity: previewIdentity(checkpoint, bytes) };
+        documentRef.current = next;
+        setDocument(next);
       } catch {
-        if (
-          generation !== artifactLoadGenerationRef.current ||
-          projectIdRef.current !== checkpoint.projectId ||
-          !compileStateRef.current ||
-          previewStateKey(compileStateRef.current) !== expectedStateKey
-        ) {
-          return;
-        }
-        setArtifactLoading(false);
-        setArtifactFailure(i18n.t(($) => $.preview.window.artifactFailure));
+        if (stillWanted()) setArtifactFailure(i18n.t(($) => $.preview.window.artifactFailure));
       }
     })();
     return () => {
-      if (generation === artifactLoadGenerationRef.current) {
-        ++artifactLoadGenerationRef.current;
-      }
+      if (generation === artifactLoadGenerationRef.current) ++artifactLoadGenerationRef.current;
     };
-  }, [
-    artifactRetry,
-    compileState,
-    disableNativeBridge,
-    projectId, setPdfPassword, setPage, setPasswordDraft, setOutlineState, setSearchState, setNumPages, setPdfLoadState
-  ]);
+  }, [artifactRetry, compileState, disableNativeBridge, projectId]);
 
-  const autoFitProjectRef = useRef<string | null>(null);
-  const hasDocument = previewDocument !== null;
+  const projectName = usePreviewWorkspace((state) => (state.snapshot?.projectId === projectId ? state.snapshot.projectName : ""));
   useEffect(() => {
-    if (
-      !hasDocument ||
-      numPages < 1 ||
-      autoFitProjectRef.current === projectId ||
-      userAdjustedZoomRef.current
-    ) {
-      return;
-    }
-    const frame = requestAnimationFrame(() => {
-      if (userAdjustedZoomRef.current || !fitPreview("height")) return;
-      autoFitProjectRef.current = projectId;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [fitPreview, hasDocument, numPages, projectId, userAdjustedZoomRef]);
-
-  useEffect(() => {
-    if (!isTauri()) return;
-    let active = true;
-    const projectTitle = getCurrentWindow()
-      .title()
-      .then(projectTitleFromWindowTitle)
-      .catch(() => null);
+    if (!isTauri() || !projectName) return;
     const apply = () => {
-      projectTitle
-        .then((title) =>
-          active && title !== null
-            ? getCurrentWindow().setTitle(previewWindowTitle(title))
-            : undefined,
-        )
+      getCurrentWindow()
+        .setTitle(i18n.t(($) => $.shell.windows.preview, { title: projectName }))
         .catch(() => {});
     };
-    const stop = onLocaleApplied(apply);
-    return () => {
-      active = false;
-      stop();
-    };
+    apply();
+    return onLocaleApplied(apply);
+  }, [projectName]);
+
+  const onForwardHold = useCallback((hold: ((jump: PreviewForwardJump) => void) | null) => {
+    holdRef.current = hold;
   }, []);
-
-  const handlePdfLoadState = (next: PdfLoadState) => {
-    const current = previewDocumentRef.current;
-    if (!current || current.identity !== next.documentIdentity) return;
-    markLoadState(next);
-    if (next.status === "ready") {
-      lastReadyDocumentRef.current = current;
-      setHasRendered(true);
-      setRetainedLoadFailure(null);
-      return;
-    }
-    if (
-      next.status !== "invalid" &&
-      next.status !== "empty" &&
-      next.status !== "unavailable" &&
-      next.status !== "error"
-    ) {
-      return;
-    }
-    const fallback = lastReadyDocumentRef.current;
-    if (
-      !fallback ||
-      fallback.identity === current.identity ||
-      fallback.checkpoint?.projectId !== current.checkpoint?.projectId
-    ) {
-      return;
-    }
-    previewDocumentRef.current = fallback;
-    setPreviewDocument(fallback);
-    setPdfLoadState({
-      status: "loading",
-      documentIdentity: fallback.identity,
-      message: t(($) => $.preview.window.restoringLast),
-    });
-    setRetainedLoadFailure(
-      t(($) => $.preview.viewer.retainedFailure, {
-        detail:
-          next.message ?? t(($) => $.preview.window.retainedFailureDetail),
-      }),
-    );
-    setPdfPassword("");
-    setPasswordDraft("");
-  };
-
-  const retryViewer = () => {
-    const current = previewDocumentRef.current;
-    if (!current) return;
-    setPdfLoadState({
-      status: "loading",
-      documentIdentity: current.identity,
-      message: t(($) => $.preview.window.retryingLoad),
-    });
-    setViewerReload((generation) => generation + 1);
-  };
-
-  const submitPassword = () => {
-    if (previewDocument) unlockPdf(previewDocument.identity, t(($) => $.preview.window.unlocking));
-  };
-
-  const downloadDisplayedPdf = async () => {
-    if (!previewDocument || exporting) return;
-    const stem = compileState?.identity.mainDocument.replace(/\.[^.]+$/u, "");
-    const filename = `${exportFileStem(stem, "document")}.pdf`;
-    setExporting(true);
-    setExportMessage("");
-    try {
-      if (!isTauri()) {
-        downloadBytes(previewDocument.bytes, "application/pdf", filename);
-        setExportMessage(t(($) => $.preview.window.downloadStarted));
-        return;
-      }
-      const destination = await pickSavePath({
-        defaultPath: filename,
-        filters: [{ name: "PDF", extensions: ["pdf"] }],
-      });
-      if (!destination) return;
-      await writeBytesFile(
-        destination,
-        uint8ToBase64(previewDocument.bytes),
-      );
-      setExportMessage(t(($) => $.preview.window.downloadSaved));
-    } catch (error) {
-      void logError("download preview", error);
-      setExportMessage(t(($) => $.preview.window.downloadFailed));
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  const displayedIsCurrent = checkpointMatchesCurrentState(
-    previewDocument?.checkpoint ?? null,
-    compileState,
-  );
-  const displayedIsStale =
-    previewDocument !== null &&
-    !displayedIsCurrent &&
-    !disableNativeBridge;
-  const shownPage = useShownWebPage(workspace, projectId);
-  const htmlBuiltAt = shownPage.output?.builtAt ?? null;
-  const webPage = shownPage.output !== null;
-  const pageMain = shownPage.output?.mainDocument ?? null;
-  const pdfSync = usePdfSync({
-    projectId,
-    available: isTauri() && !disableNativeBridge && shownPage.syncable,
-    outputId: currentOutputId(previewDocument?.checkpoint, displayedIsCurrent),
-    fastCompile: workspace?.compileMode === "fast",
-    page: webPage,
-  });
-  const exportShownPage = () => {
-    if (!pageMain || workspace?.engine.id !== "quarto") return undefined;
-    return () => command({ action: "export-page-pdf", mainDocument: pageMain });
-  };
-  const copyPath = () => {
-    if (disableNativeBridge || !isTauri()) return undefined;
-    if (webPage && pageMain) return () => void copyOutputPath(projectId, pageMain, true);
-    const shownDocument = previewDocument?.checkpoint?.mainDocument;
-    return shownDocument ? () => void copyOutputPath(projectId, shownDocument, false) : undefined;
-  };
-  const placeholderTitle = (): string => {
-    if (compileState?.status === "compiling") return t(($) => $.preview.window.compilingTitle);
-    if (compileState?.status === "error") return t(($) => $.preview.window.compileFailedTitle);
-    if (compileState?.status === "unavailable") {
-      return t(($) => $.preview.window.compileUnavailableTitle);
-    }
-    if (artifactFailure) return t(($) => $.preview.window.artifactUnavailableTitle);
-    return t(($) => $.preview.window.noVerifiedTitle);
-  };
-  const pdfLoadTitle = (): string => {
-    if (pdfLoadState.status === "loading") return t(($) => $.preview.window.loadingTitle);
-    if (pdfLoadState.status === "invalid") return t(($) => $.preview.viewer.invalidTitle);
-    if (pdfLoadState.status === "empty") return t(($) => $.preview.viewer.emptyTitle);
-    if (pdfLoadState.status === "unavailable") {
-      return t(($) => $.preview.viewer.unavailableTitle);
-    }
-    return t(($) => $.preview.viewer.loadFailedTitle);
-  };
-
-  const staleCompileExplanation = () => {
-    if (compileState?.status === "compiling") {
-      return t(($) => $.preview.window.staleCompiling, {
-        revision:
-          previewDocument?.checkpoint?.projectRevision ??
-          t(($) => $.preview.window.staleUnknownRevision),
-      });
-    }
-    if (compileState?.status === "error" || compileState?.status === "unavailable") {
-      return t(($) => $.preview.window.staleCompileFailed, {
-        detail:
-          compileState.message ?? t(($) => $.preview.window.staleCompileFailedDetail),
-      });
-    }
-    return t(($) => $.preview.window.staleIdentity);
-  };
-  const staleExplanation =
-    retainedLoadFailure ?? artifactFailure ?? staleCompileExplanation();
-
-  const renderPreviewScrollArea = () => (
-    <section
-      ref={scrollBoxRef}
-      data-testid="detached-preview-scroll"
-      data-pdf-scroll-root
-      data-select-all-scope
-      aria-label={t(($) => $.preview.viewer.scrollArea)}
-      className="isolate h-full overflow-auto focus-visible:bg-accent/20"
-    >
-      {htmlBuiltAt !== null && (
-        <HtmlOutputPanel
-          projectId={projectId}
-          mainDocument={workspace?.htmlOutput?.mainDocument}
-          builtAt={htmlBuiltAt}
-          inverted={shownPage.dark.shown}
-        />
-      )}
-      {htmlBuiltAt === null && (previewDocument ? (
-        <ErrorBoundary
-          resetKey={`${previewDocument.identity}:${viewerReload}`}
-          fallback={
-            <div className="flex h-full items-center justify-center">
-              <PreviewMessage
-                title={t(($) => $.preview.viewer.crashedTitle)}
-                detail={t(($) => $.preview.window.crashedDetail)}
-                onRetry={retryViewer}
-              />
-            </div>
-          }
-        >
-          <PdfViewer
-            key={viewerReload}
-            ref={pdfRef}
-            data={previewDocument.bytes}
-            documentIdentity={previewDocument.identity}
-            password={pdfPassword || undefined}
-            rotation={rotation}
-            scale={scale}
-            layout={layout}
-            screenReaderMode={screenReaderMode}
-            pageColors={pdfPageColors}
-            reportWarning={logWarning}
-            searchQuery={searchOpen ? deferredSearch : ""}
-            onLoadStateChange={handlePdfLoadState}
-            onSearchStateChange={setSearchState}
-            onOutlineStateChange={setOutlineState}
-            onInverse={inverseHandler(command, disableNativeBridge ? null : workspace, previewDocument?.checkpoint)}
-            onPageChange={(current, total) => {
-              markPage(current, total);
-              if (!disableNativeBridge) void command({ action: "preview-page", page: current }).catch(() => {});
-            }}
-          />
-        </ErrorBoundary>
-      ) : (
-        <div className="flex h-full items-center justify-center">
-          <PreviewMessage
-            loading={
-              artifactLoading || compileState?.status === "compiling"
-            }
-            title={placeholderTitle()}
-            detail={
-              artifactFailure ??
-              compileState?.message ??
-              (compileState?.status === "compiling"
-                ? t(($) => $.preview.window.compilingDetail)
-                : t(($) => $.preview.window.noVerifiedDetail))
-            }
-            onRetry={
-              artifactFailure
-                ? () => setArtifactRetry((value) => value + 1)
-                : undefined
-            }
-          />
-        </div>
-      ))}
-    </section>
-  );
-
-  const renderViewerOverlay = () => (
-    previewDocument &&
-      pdfLoadState.documentIdentity === previewDocument.identity &&
-      pdfLoadState.status !== "ready" &&
-      pdfLoadState.status !== "idle" &&
-      (!hasRendered || pdfLoadState.status !== "loading") && (
-        <PdfViewerOverlay
-          loadState={pdfLoadState}
-          passwordDraft={passwordDraft}
-          onPasswordDraftChange={setPasswordDraft}
-          onSubmitPassword={submitPassword}
-        >
-          <PreviewMessage
-            loading={pdfLoadState.status === "loading"}
-            title={pdfLoadTitle()}
-            detail={
-              pdfLoadState.status === "loading" &&
-              pdfLoadState.progress !== undefined
-                ? `${Math.round(pdfLoadState.progress * 100)}%`
-                : pdfLoadState.message ??
-                  t(($) => $.preview.viewer.loadFailedDetail)
-            }
-            onRetry={
-              pdfLoadState.status === "loading"
-                ? undefined
-                : retryViewer
-            }
-          />
-        </PdfViewerOverlay>
-      )
-  );
-
-  const renderStaleNotice = () => (
-    (displayedIsStale || retainedLoadFailure || artifactFailure) &&
-      previewDocument && (
-        <output
-          className="flex shrink-0 items-start gap-2 border-b border-amber-500/40 bg-amber-500/15 px-3 py-2 text-amber-950 dark:text-amber-100"
-          aria-live="polite"
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          <div className="min-w-0 text-xs">
-            <p className="font-semibold uppercase tracking-wide">
-              {t(($) => $.preview.window.staleHeading)}
-            </p>
-            <p>{staleExplanation}</p>
-          </div>
-          {artifactFailure && (
-            <Button
-              size="xs"
-              variant="ghost"
-              className="ml-auto shrink-0"
-              onClick={() => setArtifactRetry((value) => value + 1)}
-            >
-              {t(($) => $.common.actions.retry)}
-            </Button>
-          )}
-        </output>
-      )
-  );
-
-  const renderPreviewSearchBar = () => (
-    searchOpen && previewDocument && (
-      <PdfSearchBar
-        id="detached-pdf-search"
-        inputRef={searchInputRef}
-        query={searchInput}
-        onQueryChange={setSearchInput}
-        state={searchState}
-        pdfRef={pdfRef}
-        onClose={() => {
-          setSearchOpen(false);
-          setSearchInput("");
-        }}
-      />
-    )
+  const dockBack = () => void getCurrentWindow().close();
+  const source = useMemo(
+    () => ({ failure: artifactFailure, retry: () => setArtifactRetry((value) => value + 1) }),
+    [artifactFailure],
   );
 
   return (
-    <div
-      ref={rootRef}
-      tabIndex={-1}
-      data-testid="detached-preview-window"
-      data-preview-layout={layout}
-      data-preview-page={page}
-      className="flex h-screen flex-col bg-background text-foreground"
-    >
-      {isFs && fsToolbarHidden && <PdfShowToolbarButton onShow={() => setFsToolbarHidden(false)} />}
-      {!disableNativeBridge && <div className={cn("flex min-h-12 shrink-0 items-center gap-2 border-b px-2 py-1", isFs && fsToolbarHidden && "hidden")}>
-        <CompileControlsView
-          engine={workspace?.engine ?? LATEX_ENGINE} engineLoaded={workspace?.engineLoaded ?? false}
-          setEngine={(engine, flavor) => command({ action: "engine", engine, flavor })}
-          status={workspace?.status ?? "idle"} compileRevision={workspace?.compileRevision ?? 0}
-          recompile={(options) => command({ action: "compile", fromScratch: options?.fromScratch })}
-          stopCompile={() => command({ action: "stop" })}
-          autoCompile={workspace?.autoCompile ?? false}
-          setAutoCompile={(value) => { void command({ action: "auto-compile", value }); }}
-          compileMode={workspace?.compileMode ?? "normal"}
-          setCompileMode={(value) => { void command({ action: "compile-mode", value }); }}
-          checkSyntaxBeforeCompile={workspace?.checkSyntaxBeforeCompile ?? true}
-          setCheckSyntaxBeforeCompile={(value) => { void command({ action: "syntax-check", value }); }}
-          stopOnFirstError={workspace?.stopOnFirstError ?? false}
-          setStopOnFirstError={(value) => { void command({ action: "stop-on-error", value }); }}
-          blockedReason={workspace?.noMainDocument ? t(($) => $.shell.openedFolder.noMain) : null}
-          systemTexLocked={workspace?.systemTexLocked ?? false}
-          onTrustForSystemTex={() => { void command({ action: "trust-folder" }); }}
-          typstToolchain={typstToolchain}
-          setTypstVersion={(version) => command({ action: "typst-version", version })}
-          setTypstOptions={(update) => command({ action: "typst-options", ...update })}
-          typstVariant={workspace?.typstVariant ?? null}
-          setTypstVariant={(variant) => { void command({ action: "typst-variant", variant }); }}
-          livePreview={workspace?.livePreview}
-          setCodeExecution={(allow) => command({ action: "code-execution", value: allow })}
-          onOptionsOpen={() => {
-            if (workspace?.engine.id === "typst") void refreshTypstToolchain();
-          }}
-        />
-        <Button size="sm" variant="ghost" className="ml-auto" data-testid="preview-reattach"
-          onClick={() => void getCurrentWindow().close()}>{t(($) => $.ai.shell.dockBack)}</Button>
-      </div>}
-      <div className={cn("flex min-h-10 shrink-0 flex-wrap items-center gap-1 border-b px-2 py-1 [&_button]:shrink-0", isFs && fsToolbarHidden && "hidden")}>
-        {!disableNativeBridge && <CompileLogControls active={logsOpen} onToggle={() => setLogsOpen(!logsOpen)}
-          status={workspace?.status ?? "idle"} errors={workspace?.logCleared ? [] : (workspace?.errors ?? [])} compileTimeMs={workspace?.compileTimeMs ?? null} />}
-        {logsOpen && workspace?.errors.some((error) => error.kind === "error") &&
-          <div className="ml-auto flex items-center">
-            <Button variant="ghostPrimary" size="xs" onClick={() => void command({ action: "ask-ai" })}>
-              <Sparkles data-icon="inline-start" />{t(($) => $.preview.toolbar.askAi)}
-            </Button>
-          </div>}
-        {!logsOpen && <PdfToolbarControls
-          isImage={false} hasDocument={!!previewDocument || webPage} webPage={webPage} numPages={numPages}
-          page={page} pageInput={pageInput} setPageInput={setPageInput} jumpToPage={jumpToPage}
-          pdfRef={pdfRef} layout={layout} setLayout={setLayout}
-          outlineOpen={outlineOpen} setOutlineOpen={setOutlineOpen}
-          searchOpen={searchOpen} setSearchOpen={setSearchOpen} searchInputRef={searchInputRef} setSearchInput={setSearchInput}
-          scale={scale} setScale={setScale} setClampedScale={setClampedScale} userZoom={userZoom} fitPreview={fitPreview}
-          exporting={exporting}
-          {...pageToolbarProps({
-            page: shownPage,
-            exportShownPage: exportShownPage(),
-            downloadDisplayedPdf: () => void downloadDisplayedPdf(),
-            downloadLabel: () =>
-              displayedIsStale ? t(($) => $.preview.actions.downloadStalePdf) : t(($) => $.preview.actions.downloadPdf),
-            inverted,
-            setInverted,
-            startSave: (extension) => {
-              setSaveName(`${exportFileStem(workspace?.projectName, "document")}.${extension}`);
-              setSaveOpen(true);
-            },
-          })}
-          pdfSync={pdfSync}
-          onCopyPath={copyPath()}
-          screenReaderMode={screenReaderMode} setScreenReaderMode={setScreenReaderMode}
-          rotation={rotation} rotationPending={rotationPending} onRotate={rotateClockwise}
-          isFs={isFs} setFsToolbarHidden={setFsToolbarHidden} toggleFullscreen={toggleFullscreen}
-          detached onWindow={() => void getCurrentWindow().close()}
-          onSettings={() => void command({ action: "pdf-settings" })}
-          onOpenInBrowser={
-            htmlBuiltAt === null
-              ? undefined
-              : () => void openHtmlInBrowser(projectId, workspace?.htmlOutput?.mainDocument)
-          }
-          onPresent={(mode) =>
-            void present({
-              projectId,
-              mode,
-              page,
-              mainDoc: workspace?.mainDoc || compileState?.identity.mainDocument || null,
-              typst: workspace?.engine.source_format === "typst",
-            })
-          }
-        />}
-      </div>
-      {logsOpen && workspace && <div className="min-h-0 flex-1" data-testid="detached-compile-log">
-        <LogPane
-          snapshot={workspace}
-          onOpenLocation={(file, line, column) => command({ action: "source-location", file, line, column })}
-          onClearLog={() => void command({ action: "clear-log" })}
-          onRecompileFromScratch={() => void command({ action: "compile", fromScratch: true })}
-        />
-      </div>}
-
-      {renderStaleNotice()}
-
-      <div className={cn("relative min-h-0 flex-1 overflow-hidden bg-sidebar", logsOpen && "hidden")}>
-        {previewDocument && (
-          <PdfOutlinePanel
-            id="detached-pdf-outline"
-            open={outlineOpen}
-            state={outlineState}
-            pdfRef={pdfRef}
-            onClose={() => setOutlineOpen(false)}
-            itemStyle="tree"
-          />
-        )}
-
-        {renderPreviewSearchBar()}
-
-        {renderPreviewScrollArea()}
-
-        {renderViewerOverlay()}
-      </div>
-
-      <SavePreviewDialog saveOpen={saveOpen} closeSave={() => setSaveOpen(false)} pdfIsStale={displayedIsStale} webPage={webPage}
-        saveName={saveName} setSaveName={setSaveName} saving={saving} hasDocument={!!previewDocument || webPage} submitSavePdf={submitSavePdf} />
-      <div className="sr-only" aria-live="polite">
-        {exportMessage}
-      </div>
-    </div>
+    <PreviewHostContext.Provider value={host}>
+      <PreviewBody
+        projectId={projectId || null}
+        candidate={document}
+        resetKey={`${projectId}:${resets}`}
+        tab={tab}
+        setTab={setTab}
+        header={disableNativeBridge ? null : <WindowCompileControls projectId={projectId} onDockBack={dockBack} />}
+        rootProps={{
+          "data-testid": "detached-preview-window",
+          className: "flex h-screen flex-col bg-background text-foreground",
+        }}
+        detached
+        onWindow={dockBack}
+        keepAbove={keepAbove}
+        reviewHost={disableNativeBridge ? null : MirrorReviewHost}
+        annotationsHost={disableNativeBridge ? null : WindowAnnotationsHost}
+        source={source}
+        scrollTestId="detached-preview-scroll"
+        onForwardHold={onForwardHold}
+      />
+    </PreviewHostContext.Provider>
   );
 }

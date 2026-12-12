@@ -345,11 +345,12 @@ function ProjectChat() {
           {canClear ? (
             <Tooltip label={clearLabel}>
               <Button
+                danger
                 type="button"
                 variant="ghost"
                 size="icon"
                 aria-label={clearLabel}
-                className="size-6 text-muted-foreground hover:text-foreground"
+                className="size-6 text-muted-foreground"
                 onClick={() => setClearing(true)}
               >
                 <Eraser aria-hidden className="size-3.5" />

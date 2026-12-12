@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Du redigerer denne note som Markdown.",
     "openInNotes": "Åbn i Noter",
     "moveIntoProject": "Flyt ind i projektet",
-    "copyToMyNotes": "Kopier til mine noter"
+    "copyToMyNotes": "Kopier til mine noter",
+    "splitRight": "Del til højre",
+    "splitDown": "Del nedad",
+    "resizeGroups": "Tilpas størrelsen på editorgrupper"
   },
   "projectInfo": {
     "trigger": "Projektoplysninger",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} findes i den gratis skrifttypepakke {{pack}}, men skrifttypepakker gælder ikke her, fordi dette projekt kun bruger projektets skrifttyper. Læg skrifttypens fil i projektets fonts-mappe.",
     "fontPackAction": "Hent og kompilér",
     "fontPackDownloading": "Henter…",
-    "fontPackFailed": "Skrifttypepakken kunne ikke hentes. Tjek din forbindelse, og prøv igen."
+    "fontPackFailed": "Skrifttypepakken kunne ikke hentes. Tjek din forbindelse, og prøv igen.",
+    "compiledIn": "Kompileret på {{seconds}} s uden advarsler eller fejl.",
+    "compiledClean": "Kompileret uden advarsler eller fejl."
   },
   "diff": {
     "reloadFailed": "Forskellen kunne ikke indlæses igen. Luk denne fane, og åbn den igen.",
@@ -475,13 +480,18 @@
     "workingHeading": "Arbejdstræ ↔ indeks",
     "previousChange": "Forrige ændring",
     "nextChange": "Næste ændring",
+    "previous": "Forrige",
     "splitView": "Delt visning",
     "unifiedView": "Samlet visning",
     "loading": "Indlæser forskellen…",
     "previewTooLarge": "Filen er for stor til at forhåndsvise en forskel.",
     "diskHeading": "På disken ↔ Dine ændringer",
     "sharedReadOnly": "I et delt projekt er forskellen skrivebeskyttet. Rediger filen i editoren.",
-    "viewerReadOnly": "Du kan se dette delte projekt, men ikke redigere det."
+    "viewerReadOnly": "Du kan se dette delte projekt, men ikke redigere det.",
+    "unchangedLines": "{{lines}} uændrede linjer",
+    "showUnchanged": "Vis uændrede linjer",
+    "hideUnchanged": "Skjul uændrede linjer",
+    "layout": "Layout for forskelle"
   },
   "hotkeys": {
     "title": "Tastaturgenveje",
@@ -502,7 +512,8 @@
       "view": "Vis",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistent"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Beskriv ændringen…  (Shift+Enter for ny linje)",
+    "promptPlaceholderShort": "Beskriv ændringen…",
     "close": "Luk",
     "thinking": "Tænker…",
     "stop": "Stop",
@@ -532,6 +544,9 @@
     "reject": "Afvis",
     "retry": "Prøv igen",
     "openInAgent": "Fortsæt i AI-assistenten med alle projektets værktøjer",
+    "openInChat": "Åbn i chat",
+    "resultLabel": "Foreslået ændring",
+    "noChange": "Ingen ændring. AI'en returnerede den samme tekst.",
     "generateFailed": "Kunne ikke generere ændringen. {{message}}",
     "dismiss": "Luk",
     "withdrawn": "En anden har redigeret teksten, så forslaget kan ikke længere bruges.",
@@ -1286,6 +1301,10 @@
         "loadFailed": "Billedet kunne ikke indlæses.",
         "edit": "Rediger figuren"
       },
+      "picture": {
+        "drawing": "Tegner billedet",
+        "failed": "Billedet kunne ikke tegnes. {{error}}"
+      },
       "preamble": {
         "show": "Vis dokumentets præambel",
         "hide": "Skjul dokumentets præambel"
@@ -1454,7 +1473,6 @@
     "compileFailed": "Typst kunne ikke kompilere dokumentet. Ret disse fejl for at få vist figurer, tabeller og ligninger.",
     "noProject": "Åbn et Typst-projekt først.",
     "tabs": {
-      "overview": "Overblik",
       "headings": "Overskrifter",
       "figures": "Figurer",
       "tables": "Tabeller",
@@ -1471,15 +1489,6 @@
       "abstract": "Resumé",
       "date": "Dato",
       "missing": "Ikke angivet"
-    },
-    "empty": {
-      "headings": "Ingen overskrifter i det kompilerede dokument.",
-      "figures": "Ingen figurer i det kompilerede dokument.",
-      "tables": "Ingen tabeller i det kompilerede dokument.",
-      "equations": "Ingen ligninger på egen linje i det kompilerede dokument.",
-      "labels": "Ingen etiketter i dokumentet.",
-      "citations": "Ingen citationer i det kompilerede dokument.",
-      "todos": "Ingen TODO- eller FIXME-noter."
     },
     "labelKinds": {
       "heading": "Overskrift",
@@ -1508,14 +1517,7 @@
     "numbersCurrent": "Numre og sider er fra den seneste kompilering.",
     "numbersStale": "Kilden er ændret efter den seneste kompilering. Kompiler igen for at se numre og sider.",
     "numbersMissing": "Kompiler dokumentet for at se numre og sider.",
-    "sourceOrder": "Vist i samme rækkefølge som i kilden.",
-    "empty": {
-      "headings": "Ingen overskrifter i dokumentet.",
-      "figures": "Ingen figurer i dokumentet.",
-      "tables": "Ingen tabeller i dokumentet.",
-      "equations": "Ingen ligninger på egen linje i dokumentet.",
-      "citations": "Ingen citationer i dokumentet."
-    }
+    "sourceOrder": "Vist i samme rækkefølge som i kilden."
   },
   "typstSettings": {
     "title": "Dokumentindstillinger",
@@ -1705,7 +1707,6 @@
     "installAria": "Installer {{name}} med tlmgr",
     "insert": "Føj til præamblen",
     "insertAria": "Føj {{name}} til præamblen i {{file}}",
-    "copy": "Kopier linjen",
     "copyAria": "Kopier linjen, der indlæser {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Åbn {{name}} på CTAN",

@@ -214,7 +214,7 @@ export function ResearchSettingsSection() {
               <SelectTrigger id="research-time-budget" className="w-40">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {budgetOptions.map((option) => (
                   <SelectItem key={option} value={String(option)}>
                     {durationLabel(option)}

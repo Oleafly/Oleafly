@@ -11,6 +11,7 @@ import {
   type PanelLimits,
 } from "@/lib/panel-layout";
 import { useMediaQuery } from "@/lib/media-query";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -158,7 +159,8 @@ export function ToolSegmentedControl<Value extends string>({ label, value, optio
   onChange: (value: Value) => void;
 }) {
   return (
-    <fieldset aria-label={label} className="flex min-w-0 max-w-full items-center overflow-x-auto rounded-full bg-muted p-0.5 text-xs font-medium">
+    <fieldset aria-label={label} className="relative isolate flex min-w-0 max-w-full items-center overflow-x-auto rounded-full bg-muted p-0.5 text-xs font-medium">
+      <SlidingHighlight className="rounded-full bg-background shadow-sm" />
       {options.map((option) => (
         <button
           key={option.value}
@@ -166,7 +168,7 @@ export function ToolSegmentedControl<Value extends string>({ label, value, optio
           aria-pressed={value === option.value}
           data-testid={option.testId}
           onClick={() => onChange(option.value)}
-          className={cn("shrink-0 rounded-full px-3 py-1 transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground", value === option.value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+          className={cn("shrink-0 rounded-full px-3 py-1 transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground", value === option.value ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
         >
           {option.label}
         </button>

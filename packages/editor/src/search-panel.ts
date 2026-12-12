@@ -1,4 +1,4 @@
-import type { SelectionRange } from "@codemirror/state";
+import { EditorSelection, type EditorState, type SelectionRange } from "@codemirror/state";
 import { type Command, EditorView, type Panel } from "@codemirror/view";
 import {
   search,
@@ -100,6 +100,25 @@ const REPLACE_ESCAPES: Readonly<Record<string, string>> = {
   "\\": "\\",
 };
 
+function literalField(input: HTMLInputElement): HTMLInputElement {
+  input.className = "cm-vs-input";
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  input.setAttribute("autocorrect", "off");
+  input.setAttribute("autocapitalize", "off");
+  return input;
+}
+
+function firstMatchFrom(state: EditorState, query: SearchQuery, from: number): SelectionRange | null {
+  for (const start of [from, 0]) {
+    const cursor = query.getCursor(state, start);
+    for (let next = cursor.next(); !next.done; next = cursor.next()) {
+      if (next.value.to > next.value.from) return EditorSelection.range(next.value.from, next.value.to);
+    }
+  }
+  return null;
+}
+
 function replacementText(query: SearchQuery): string {
   if (query.literal) return query.replace;
   return query.replace.replace(
@@ -159,8 +178,7 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
   expandBtn.setAttribute("aria-controls", replaceRowId);
   expandBtn.setAttribute("aria-expanded", "false");
 
-  const findInput = document.createElement("input");
-  findInput.className = "cm-vs-input";
+  const findInput = literalField(document.createElement("input"));
   findInput.placeholder = t("search.find");
   findInput.setAttribute("aria-label", t("search.find"));
   findInput.value = q0.search;
@@ -168,20 +186,20 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
   const caseBtn = btn("Aa", t("search.matchCase"), () => {
     caseSensitive = !caseSensitive;
     setPressed(caseBtn, caseSensitive);
-    commit();
+    seek();
   });
   setPressed(caseBtn, caseSensitive);
   const wordBtn = btn("ab", t("search.matchWholeWord"), () => {
     wholeWord = !wholeWord;
     setPressed(wordBtn, wholeWord);
-    commit();
+    seek();
   });
   setPressed(wordBtn, wholeWord);
   wordBtn.style.textDecoration = "underline";
   const reBtn = btn(".*", t("search.useRegex"), () => {
     regexp = !regexp;
     setPressed(reBtn, regexp);
-    commit();
+    seek();
   });
   setPressed(reBtn, regexp);
 
@@ -211,8 +229,7 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
   findBox.append(findGlyph, findInput, caseBtn, wordBtn, reBtn);
   findRow.append(findBox, count, prevBtn, nextBtn, selAllBtn, closeBtn);
 
-  const replaceInput = document.createElement("input");
-  replaceInput.className = "cm-vs-input";
+  const replaceInput = literalField(document.createElement("input"));
   replaceInput.placeholder = t("search.replace");
   replaceInput.setAttribute("aria-label", t("search.replace"));
   replaceInput.value = q0.replace;
@@ -306,6 +323,15 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
     refresh();
   }
 
+  function seek() {
+    commit();
+    const query = getSearchQuery(view.state);
+    if (!query.search || !query.valid) return;
+    const match = firstMatchFrom(view.state, query, view.state.selection.main.from);
+    if (!match) return;
+    view.dispatch({ selection: match, effects: scrollToMatch(match, view), userEvent: "select.search" });
+  }
+
   function refresh() {
     const q = getSearchQuery(view.state);
     if (!q.search || !q.valid) {
@@ -331,7 +357,7 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
     }
   }
 
-  findInput.addEventListener("input", commit);
+  findInput.addEventListener("input", seek);
   replaceInput.addEventListener("input", commit);
   findInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {

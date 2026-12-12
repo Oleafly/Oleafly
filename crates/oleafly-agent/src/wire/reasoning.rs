@@ -2,7 +2,7 @@ use serde_json::{json, Map, Value};
 
 use crate::caps::{BudgetRange, ModelCaps};
 use crate::complete::CompletionRequest;
-use crate::effort::{google_budget_model, openai_reasoning_id, Effort};
+use crate::effort::{google_budget_model, openai_reasoning_id, zai_forces_thinking, Effort};
 use crate::message::{ContentPart, Message, Role};
 use crate::provider::{catalog_entry, Resolved};
 
@@ -176,7 +176,7 @@ pub(crate) fn chat_reasoning_fields(
             }
         }
         "deepseek" => deepseek_thinking(req, effort),
-        "zai" if req.effort == Some(Effort::Off) => zai_thinking_off(&resolved.model_id),
+        "zai" => zai_reasoning(&resolved.model_id, req.effort),
         custom if catalog_entry(custom).is_none() => match effort {
             Some(Effort::Off) => custom_thinking_off(),
             Some(effort) => vec![("reasoning_effort", json!(effort.as_str()))],
@@ -186,29 +186,26 @@ pub(crate) fn chat_reasoning_fields(
     }
 }
 
-fn zai_thinking_off(model_id: &str) -> Vec<(&'static str, Value)> {
+fn zai_reasoning(model_id: &str, requested: Option<Effort>) -> Vec<(&'static str, Value)> {
+    let Some(requested) = requested else {
+        return Vec::new();
+    };
     if zai_forces_thinking(model_id) {
-        vec![("reasoning_effort", json!("low"))]
-    } else {
+        return vec![("reasoning_effort", json!(zai_reasoning_effort(requested)))];
+    }
+    if requested == Effort::Off {
         vec![("thinking", json!({ "type": "disabled" }))]
+    } else {
+        Vec::new()
     }
 }
 
-fn zai_forces_thinking(model_id: &str) -> bool {
-    let id = model_id.to_ascii_lowercase();
-    let Some(rest) = id.strip_prefix("glm-") else {
-        return false;
-    };
-    let version = rest
-        .split(|c: char| !c.is_ascii_digit() && c != '.')
-        .next()
-        .unwrap_or_default();
-    let mut numbers = version
-        .split('.')
-        .map(|part| part.parse::<u32>().unwrap_or(0));
-    let major = numbers.next().unwrap_or(0);
-    let minor = numbers.next().unwrap_or(0);
-    (major, minor) >= (5, 3)
+fn zai_reasoning_effort(requested: Effort) -> &'static str {
+    match requested {
+        Effort::Off | Effort::Minimal | Effort::Low => "low",
+        Effort::Medium | Effort::High => "high",
+        Effort::Xhigh | Effort::Max => "max",
+    }
 }
 
 /// Turns thinking off on a self-hosted server: Lemonade reads

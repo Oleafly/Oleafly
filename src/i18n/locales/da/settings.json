@@ -64,7 +64,6 @@
       "sectionLabel": "CLI-agenter",
       "signInCommandLabel": "Login-kommando",
       "versionLabel": "Version",
-      "updateBridge": "Opdater broen",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}}-program",
@@ -190,6 +189,50 @@
           "command": "Brug hermes, eller den fulde sti til den, som starter med /.",
           "profile": "Brug små bogstaver, tal, bindestreger og understregninger."
         }
+      },
+      "picker": {
+        "title": "I modelvælgeren",
+        "description": "Skjulte agenter beholder deres samtaler og indstillinger. De forsvinder kun fra modelvælgeren.",
+        "installed_one": "{{count}} installeret",
+        "installed_other": "{{count}} installerede",
+        "show": "Vis i modelvælgeren",
+        "reorder": "Flyt {{agent}}"
+      },
+      "performance": {
+        "title": "Ydeevne",
+        "lowerPriority": {
+          "label": "Sørg for, at Oleafly reagerer hurtigt",
+          "description": "Agentprogrammer og de kommandoer, de kører, får en lidt lavere CPU-prioritet, så det går glat at skrive og kompilere, mens en agent arbejder. Gælder for agenter, der startes efter ændringen."
+        }
+      },
+      "updates": {
+        "title": "Opdateringer",
+        "automatic": {
+          "label": "Søg automatisk efter opdateringer til agenter",
+          "description": "Søger efter nyere versioner af Claude Code, Codex og de andre kommandolinjeværktøjer, når du åbner denne side, og hver time, mens den er åben."
+        },
+        "status": {
+          "available_one": "{{count}} opdatering tilgængelig",
+          "available_other": "{{count}} opdateringer tilgængelige",
+          "upToDate": "Alle agenter er opdaterede",
+          "notChecked": "Ikke tjekket endnu",
+          "checking": "Søger efter opdateringer"
+        },
+        "checkNow": "Tjek nu",
+        "checkedJustNow": "Tjekket lige nu",
+        "checked": "Tjekket {{time}}",
+        "outdated": "{{agent}} {{installed}}, nyeste {{latest}}",
+        "bridgeOutdated": "{{agent}}-broen {{installed}}, nyeste {{latest}}",
+        "update": "Opdater",
+        "updating": "Opdaterer",
+        "copyCommand": "Kopier kommandoen",
+        "waiting": "Venter på, at en anden agentopdatering bliver færdig.",
+        "updated": "{{agent}} er opdateret til {{version}}.",
+        "unchanged": "Opdateringen er færdig, men {{agent}} melder stadig {{version}}."
+      },
+      "mcpServers": {
+        "label": "Indlæs mine MCP-servere fra Claude Code",
+        "description": "Til: Claude Code starter også de MCP-servere og connectorer, du har sat op til det, og en ny samtale venter på, at de opretter forbindelse, ofte i flere sekunder. Fra: Samtaler starter hurtigere og bruger kun Oleaflys værktøjer. Gælder for nye og genstartede samtaler."
       }
     },
     "approvals": {
@@ -360,7 +403,19 @@
       "title": "Modeller",
       "unreachable": "Der kunne ikke opnås forbindelse til udbyderen.",
       "unreadableList": "Udbyderen returnerede modeller, som Oleafly ikke kunne læse.",
-      "updated": "Opdateret {{time}}"
+      "updated": "Opdateret {{time}}",
+      "favorites": {
+        "title": "Favoritter, du ikke kan bruge på denne computer",
+        "description": "Deres udbyder eller agent er ikke sat op her, så modelvælgeren skjuler dem. Hvis du synkroniserer indstillinger, bliver en favorit, du fjerner her, også fjernet fra dine andre computere.",
+        "removeAriaLabel": "Fjern {{model}} fra favoritter",
+        "addAriaLabel": "Føj {{model}} til favoritter",
+        "removeOrphanAriaLabel": "Fjern modellen {{model}} ({{provider}}) fra favoritter"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} af {{total}} slået til, {{count}} favorit",
+      "enabledAndFavoriteCount_other": "{{enabled}} af {{total}} slået til, {{count}} favoritter",
+      "filterLabel": "Filtrer modeller",
+      "noMatch": "Ingen modeller passer til dette filter.",
+      "showInPickers": "Vis {{model}} i modelvælgerne"
     },
     "personas": {
       "addStarter": "Tilføj persona",
@@ -500,7 +555,8 @@
         "mcp": "MCP",
         "personas": "Personaer",
         "providers": "Udbydere og nøgler",
-        "skills": "Færdigheder"
+        "skills": "Færdigheder",
+        "dictation": "Diktering"
       }
     },
     "skills": {
@@ -669,6 +725,39 @@
         "saved": "Mathpix-nøglerne er gemt.",
         "removed": "Mathpix-nøglerne er fjernet.",
         "privacy": "Oleafly beder Mathpix om ikke at gemme dine billeder og sletter hver PDF hos Mathpix, når resultatet er læst."
+      }
+    },
+    "dictation": {
+      "description": "Tal ind i assistentens beskedfelt. Talen transskriberes på denne computer og forlader den aldrig. Diktering fungerer bedst til prosa. Udtalte ligninger og LaTeX-kommandoer bliver dårligt gengivet.",
+      "unsupported": "Diktering kræver macOS 13.3 eller nyere.",
+      "unsupportedProcessor": "Diktering kræver en processor med AVX2, og denne computers processor har det ikke.",
+      "model": {
+        "label": "Dikteringsmodel",
+        "description": "Hentes én gang fra Hugging Face og gemmes på denne computer. Større modeller er mere præcise, men langsommere.",
+        "fast": "Hurtig (base, {{size}})",
+        "accurate": "Præcis (small, {{size}})",
+        "best": "Bedste kvalitet (large-v3-turbo, {{size}})",
+        "ready": "Downloadet",
+        "downloading": "Henter {{progress}}",
+        "download": "Hent",
+        "downloadFailed": "Download mislykkedes: {{message}}"
+      },
+      "language": {
+        "label": "Sprog",
+        "description": "Whisper genkender selv sproget. Hvis du vælger et, bliver transskriptionen mere præcis.",
+        "auto": "Genkend automatisk",
+        "search": "Søg efter sprog"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Den mikrofon, dikteringen optager fra.",
+        "default": "Systemets standard"
+      },
+      "enter": {
+        "label": "Enter under diktering",
+        "description": "Hvad Enter gør, mens du dikterer. Esc annullerer.",
+        "insert": "Stop og indsæt",
+        "send": "Stop, indsæt og send"
       }
     }
   },
@@ -2661,6 +2750,30 @@
       "notesForward": {
         "description": "Gå frem igen, når du er gået tilbage.",
         "label": "Noter: frem"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Åbn endnu en terminal ved siden af den, du skriver i.",
+        "label": "Opdel terminalen side om side"
+      },
+      "splitTerminalStacked": {
+        "description": "Åbn endnu en terminal under den, du skriver i.",
+        "label": "Opdel terminalen stablet"
+      },
+      "toggleDiffPanel": {
+        "label": "Vis eller skjul forskelle",
+        "description": "Vis ændringerne fra den aktuelle chat på fanen Forskelle, eller luk fanen, når den vises."
+      },
+      "assistantModelPicker": {
+        "label": "Åbn modelvælgeren",
+        "description": "Åbn modelvælgeren, når assistentens beskedfelt har fokus."
+      },
+      "assistantEffort": {
+        "label": "Skift indsats for ræsonnement",
+        "description": "Skift til den næste indsats for ræsonnement, når assistentens beskedfelt har fokus."
+      },
+      "startDictation": {
+        "label": "Start diktering",
+        "description": "Start diktering i assistentens beskedfelt. Der er ingen tast, før du vælger en."
       }
     },
     "application": {
@@ -2671,7 +2784,8 @@
       "recording": "Optager",
       "resetAriaLabel": "Nulstil {{action}}",
       "recorded": "{{action}}: nu {{shortcut}}",
-      "resetDone": "{{action}}: tilbage til {{shortcut}}"
+      "resetDone": "{{action}}: tilbage til {{shortcut}}",
+      "unbound": "Ikke angivet"
     },
     "builtIn": {
       "labels": {
@@ -2837,6 +2951,15 @@
         "descriptionMac": "Oleafly åbner i baggrunden, når du logger ind. Når du lukker vinduet, bliver Oleafly i menulinjen, så genvejen altid virker. Afslut det fra ikonet i menulinjen.",
         "description": "Oleafly åbner i baggrunden, når du logger ind. Når du lukker vinduet, bliver Oleafly i systembakken, så genvejen altid virker. Afslut det fra ikonet i systembakken."
       }
+    },
+    "terminalKeys": {
+      "clear": "Ryd terminalen",
+      "menu": "Åbn terminalens menu",
+      "copy": "Kopier fra terminalen",
+      "paste": "Sæt ind i terminalen",
+      "undo": "Fortryd i terminalen",
+      "move": "Flyt markøren i terminalen",
+      "delete": "Slet tekst i terminalen"
     }
   },
   "systemIntegration": {
@@ -2964,6 +3087,7 @@
     "levels": {
       "label": "Niveau",
       "all": "Alle",
+      "info": "Info",
       "warning": "Advarsler",
       "error": "Fejl"
     },
@@ -2975,12 +3099,21 @@
     "actions": {
       "export": "Eksporter",
       "openFolder": "Åbn logmappen",
-      "clear": "Ryd"
+      "clear": {
+        "all": "Ryd alle logfiler",
+        "info": "Ryd infoposter",
+        "warning": "Ryd advarsler",
+        "error": "Ryd fejl"
+      }
     },
     "groups": {
       "today": "I dag",
       "yesterday": "I går"
     },
+    "count_one": "{{count}} post",
+    "count_other": "{{count}} poster",
+    "filteredCount_one": "{{shown}} af {{count}} post",
+    "filteredCount_other": "{{shown}} af {{count}} poster",
     "newestFirst": "Nyeste først",
     "privateDetails": "Privat, udelades ved eksport",
     "copyEntry": "Kopiér post",
@@ -3000,10 +3133,16 @@
       "showAll": "Vis alle niveauer"
     },
     "clear": {
-      "title": "Ryd alle logfiler?",
-      "confirm": "Ryd logfiler",
+      "title": {
+        "all": "Ryd alle logfiler?",
+        "info": "Ryd infoposter?",
+        "warning": "Ryd advarsler?",
+        "error": "Ryd fejl?"
+      },
       "description_one": "Det sletter {{count}} post og logfilen på denne computer. Logfiler, du allerede har eksporteret, bliver liggende, hvor du gemte dem.",
-      "description_other": "Det sletter alle {{count}} poster og logfilen på denne computer. Logfiler, du allerede har eksporteret, bliver liggende, hvor du gemte dem."
+      "description_other": "Det sletter alle {{count}} poster og logfilen på denne computer. Logfiler, du allerede har eksporteret, bliver liggende, hvor du gemte dem.",
+      "levelDescription_one": "Det sletter {{count}} post på dette niveau. Alt andet bliver liggende.",
+      "levelDescription_other": "Det sletter alle {{count}} poster på dette niveau. Alt andet bliver liggende."
     },
     "toast": {
       "exported": "Logfilerne er gemt i {{name}}.",
@@ -3013,11 +3152,7 @@
     },
     "dialog": {
       "filterName": "Zip-arkiv"
-    },
-    "count_one": "{{count}} post",
-    "count_other": "{{count}} poster",
-    "filteredCount_one": "{{shown}} af {{count}} post",
-    "filteredCount_other": "{{shown}} af {{count}} poster"
+    }
   },
   "snippets": {
     "switches": {
@@ -3045,7 +3180,7 @@
       "mine": "Dine",
       "packs": "Pakker",
       "builtIn": "Indbygget",
-      "add": "Tilføj pakker eller importer…",
+      "add": "Tilføj pakker eller importer",
       "useCollection": "Brug {{name}}",
       "search": "Søg i navn, udløser eller tekst",
       "language": "Sprog",

@@ -389,10 +389,6 @@
         "label": "Visão",
         "title": "Aceita imagens"
       }
-    },
-    "listChange": {
-      "none": "Nenhuma mudança",
-      "summary": "{{added}} adicionados, {{removed}} removidos"
     }
   },
   "navigation": {
@@ -596,44 +592,16 @@
     "removed": "TinyTeX removido."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Ler artigo",
-      "alphaxivSearch": "Buscar artigos",
-      "compile": "Compilar documento",
-      "getLog": "Ler o log de compilação",
-      "insertFigure": "Inserir figura",
-      "listFiles": "Listar os arquivos do projeto",
-      "literatureSearch": "Buscar na literatura",
-      "previewFigure": "Visualizar figura",
-      "projectLibrarySearch": "Buscar nas fontes do projeto",
-      "projectMap": "Mapear o projeto",
-      "readFile": "Ler arquivo",
-      "readLinkedFile": "Ler arquivo vinculado",
-      "readPdfText": "Ler o PDF compilado",
-      "readResearchRootFile": "Ler arquivo vinculado",
-      "runCommand": "Executar comando",
-      "searchProject": "Buscar no projeto",
-      "sendMessage": "Atualizar tarefa delegada",
-      "spawnAgent": "Iniciar tarefa delegada",
-      "verifyCitation": "Conferir citação",
-      "verifyPdfPages": "Conferir páginas do PDF",
-      "waitAgent": "Aguardar a tarefa delegada"
-    },
     "skillsBudgetNotice": "O Codex não conseguiu listar todas as suas habilidades. Ele reserva 2% do contexto para as descrições de habilidades, então reduza a pasta de habilidades ou peça uma habilidade pelo nome.",
     "status": {
       "cancelled": "Interrompida",
-      "declined": "Recusada",
-      "done": "Concluída",
-      "failed": "Falhou",
-      "failedWithCode": "Falhou com o código de saída {{code}}",
-      "interrupted": "Interrompida por outro motivo",
-      "running": "Em execução",
       "timedOut": "Tempo esgotado"
     },
     "summary": {
       "citationUnverified": "Nenhum registro correspondente encontrado",
       "citationVerified": "Verificada pelo serviço de citações",
       "compileFailed": "A compilação falhou",
+      "compileSkipped": "Compilação ignorada",
       "compileSucceeded": "Compilado com sucesso",
       "diagnostics_one": "{{count}} diagnóstico",
       "diagnostics_many": "{{count}} diagnósticos",

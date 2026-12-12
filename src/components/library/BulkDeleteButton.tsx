@@ -123,6 +123,7 @@ export function BulkDeleteButton({
     <>
       <Tooltip label={label} className={className}>
         <Button
+          danger
           data-testid="bulk-delete-button"
           variant="ghost"
           size="icon"
@@ -130,7 +131,7 @@ export function BulkDeleteButton({
           aria-label={label}
           className={cn(
             HOME_CHROME_SURFACE,
-            "size-10 rounded-2xl p-0 text-muted-foreground hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
+            "size-10 rounded-2xl p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
           )}
           onClick={() => setConfirming(true)}
         >

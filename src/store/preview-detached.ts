@@ -3,6 +3,10 @@ import { readString, writeString } from "@/lib/local-storage";
 
 export const usePreviewDetachedStore = create<{ projectId: string | null }>(() => ({ projectId: null }));
 
+export function isPreviewDetached(projectId: string | null): boolean {
+  return projectId !== null && usePreviewDetachedStore.getState().projectId === projectId;
+}
+
 export function wantsDetachedPreview(projectId: string): boolean {
   return readString(`oleafly.preview.detached.${projectId}`) === "true";
 }

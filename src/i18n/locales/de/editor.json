@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Sie bearbeiten diese Notiz als Markdown.",
     "openInNotes": "In Notizen öffnen",
     "moveIntoProject": "In das Projekt verschieben",
-    "copyToMyNotes": "In meine Notizen kopieren"
+    "copyToMyNotes": "In meine Notizen kopieren",
+    "splitRight": "Nach rechts teilen",
+    "splitDown": "Nach unten teilen",
+    "resizeGroups": "Größe der Editorgruppen ändern"
   },
   "projectInfo": {
     "trigger": "Projektinfo",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} ist im kostenlosen Schriftpaket {{pack}} enthalten, aber Schriftpakete gelten hier nicht, weil dieses Projekt nur Projektschriften verwendet. Legen Sie die Datei der Schrift in den Ordner fonts des Projekts.",
     "fontPackAction": "Herunterladen und kompilieren",
     "fontPackDownloading": "Wird heruntergeladen…",
-    "fontPackFailed": "Das Schriftpaket konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    "fontPackFailed": "Das Schriftpaket konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "compiledIn": "In {{seconds}} s ohne Warnungen oder Fehler kompiliert.",
+    "compiledClean": "Ohne Warnungen oder Fehler kompiliert."
   },
   "diff": {
     "reloadFailed": "Der Vergleich konnte nicht neu geladen werden. Schließen Sie diesen Reiter und öffnen Sie ihn erneut.",
@@ -475,13 +480,18 @@
     "workingHeading": "Arbeitskopie ↔ Index",
     "previousChange": "Vorherige Änderung",
     "nextChange": "Nächste Änderung",
+    "previous": "Zurück",
     "splitView": "Geteilte Ansicht",
     "unifiedView": "Zusammengeführte Ansicht",
     "loading": "Vergleich wird geladen…",
     "previewTooLarge": "Die Datei ist zu groß für eine Vergleichsvorschau.",
     "diskHeading": "Auf dem Datenträger ↔ Ihre Änderungen",
     "sharedReadOnly": "In einem geteilten Projekt ist dieser Vergleich schreibgeschützt. Bearbeiten Sie die Datei im Editor.",
-    "viewerReadOnly": "Sie können dieses geteilte Projekt ansehen, aber nicht bearbeiten."
+    "viewerReadOnly": "Sie können dieses geteilte Projekt ansehen, aber nicht bearbeiten.",
+    "unchangedLines": "{{lines}} unveränderte Zeilen",
+    "showUnchanged": "Unveränderte Zeilen anzeigen",
+    "hideUnchanged": "Unveränderte Zeilen ausblenden",
+    "layout": "Layout des Vergleichs"
   },
   "hotkeys": {
     "title": "Tastenkürzel",
@@ -502,7 +512,8 @@
       "view": "Ansicht",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistent"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Beschreiben Sie die Änderung…  (Shift+Enter für eine neue Zeile)",
+    "promptPlaceholderShort": "Beschreiben Sie die Änderung…",
     "close": "Schließen",
     "thinking": "Denkt nach…",
     "stop": "Stoppen",
@@ -532,6 +544,9 @@
     "reject": "Verwerfen",
     "retry": "Erneut versuchen",
     "openInAgent": "Im KI-Assistenten mit allen Projektwerkzeugen fortfahren",
+    "openInChat": "Im Chat öffnen",
+    "resultLabel": "Vorgeschlagene Änderung",
+    "noChange": "Keine Änderung. Die KI hat denselben Text zurückgegeben.",
     "generateFailed": "Die Änderung konnte nicht erzeugt werden. {{message}}",
     "dismiss": "Schließen",
     "withdrawn": "Jemand anderes hat diesen Text bearbeitet, daher kann der Vorschlag nicht übernommen werden.",
@@ -1286,6 +1301,10 @@
         "loadFailed": "Dieses Bild konnte nicht geladen werden.",
         "edit": "Abbildung bearbeiten"
       },
+      "picture": {
+        "drawing": "Bild wird gezeichnet",
+        "failed": "Dieses Bild konnte nicht gezeichnet werden. {{error}}"
+      },
       "preamble": {
         "show": "Präambel des Dokuments anzeigen",
         "hide": "Präambel des Dokuments ausblenden"
@@ -1454,7 +1473,6 @@
     "compileFailed": "Typst konnte das Dokument nicht kompilieren. Beheben Sie diese Fehler, um Abbildungen, Tabellen und Formeln aufzulisten.",
     "noProject": "Öffnen Sie zuerst ein Typst-Projekt.",
     "tabs": {
-      "overview": "Überblick",
       "headings": "Überschriften",
       "figures": "Abbildungen",
       "tables": "Tabellen",
@@ -1471,15 +1489,6 @@
       "abstract": "Zusammenfassung",
       "date": "Datum",
       "missing": "Nicht gesetzt"
-    },
-    "empty": {
-      "headings": "Keine Überschriften im kompilierten Dokument.",
-      "figures": "Keine Abbildungen im kompilierten Dokument.",
-      "tables": "Keine Tabellen im kompilierten Dokument.",
-      "equations": "Keine abgesetzten Formeln im kompilierten Dokument.",
-      "labels": "Keine Labels im Dokument.",
-      "citations": "Keine Zitationen im kompilierten Dokument.",
-      "todos": "Keine TODO- oder FIXME-Notizen."
     },
     "labelKinds": {
       "heading": "Überschrift",
@@ -1508,14 +1517,7 @@
     "numbersCurrent": "Nummern und Seiten stammen aus der letzten Kompilierung.",
     "numbersStale": "Der Quelltext hat sich seit der letzten Kompilierung geändert. Kompilieren Sie erneut, um Nummern und Seiten zu sehen.",
     "numbersMissing": "Kompilieren Sie das Dokument, um Nummern und Seiten zu sehen.",
-    "sourceOrder": "In der Reihenfolge des Quelltexts aufgeführt.",
-    "empty": {
-      "headings": "Keine Überschriften im Dokument.",
-      "figures": "Keine Abbildungen im Dokument.",
-      "tables": "Keine Tabellen im Dokument.",
-      "equations": "Keine abgesetzten Formeln im Dokument.",
-      "citations": "Keine Zitationen im Dokument."
-    }
+    "sourceOrder": "In der Reihenfolge des Quelltexts aufgeführt."
   },
   "typstSettings": {
     "title": "Dokumenteinstellungen",
@@ -1705,7 +1707,6 @@
     "installAria": "{{name}} mit tlmgr installieren",
     "insert": "Zur Präambel hinzufügen",
     "insertAria": "{{name}} zur Präambel von {{file}} hinzufügen",
-    "copy": "Zeile kopieren",
     "copyAria": "Die Zeile kopieren, die {{name}} lädt",
     "ctan": "CTAN",
     "ctanAria": "{{name}} auf CTAN öffnen",

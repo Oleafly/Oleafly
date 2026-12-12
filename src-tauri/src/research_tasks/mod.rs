@@ -2,6 +2,7 @@ mod apply;
 pub(crate) mod host;
 pub(crate) mod pdf_text;
 mod preview;
+pub(crate) mod review;
 #[cfg(test)]
 #[path = "tests/scheduler.rs"]
 mod scheduler_tests;
@@ -13,7 +14,7 @@ use serde::Serialize;
 #[cfg(test)]
 use oleafly_research::model::ResearchTask;
 pub use oleafly_research::model::{
-    ResearchTaskView, TaskRunContext, TaskRuntimeEvent, TaskRuntimeOutcome, ToolPhase,
+    ResearchTaskView, TaskRunContext, TaskRuntimeEvent, TaskRuntimeOutcome,
 };
 pub use oleafly_research::scheduler::{
     ResearchTaskState, TaskEventSink, TaskRuntimeAdapter, TaskRuntimeFuture,
@@ -426,13 +427,20 @@ pub async fn research_task_apply(
     let apply_store = store.clone();
     let apply_task = task.clone();
     let selected_paths = request.selected_paths.clone();
+    let selected_units = request.units.clone();
     let mutation = crate::project::mutate_project_worktree(
         &app_state,
         task.project_id.clone(),
         Some(request.expected_project_generation),
         move |project_root| {
-            apply::apply_review(&apply_store, &apply_task, project_root, &selected_paths)
-                .map(|changed| ((), changed))
+            apply::apply_review_units(
+                &apply_store,
+                &apply_task,
+                project_root,
+                &selected_paths,
+                &selected_units,
+            )
+            .map(|changed| ((), changed))
         },
     )
     .await;
@@ -489,7 +497,10 @@ pub async fn research_task_delete(
     state: tauri::State<'_, ResearchTaskState>,
     task_id: String,
 ) -> Result<(), String> {
-    blocking_task_command(&state, move |state| state.delete(&task_id)).await
+    let removed = task_id.clone();
+    blocking_task_command(&state, move |state| state.delete(&task_id)).await?;
+    review::remove_reviews(&removed);
+    Ok(())
 }
 
 #[tauri::command]
@@ -528,6 +539,20 @@ pub async fn research_task_approve_plan(
     ensure_enabled(&state)?;
     state
         .approve_plan(task_id, edited_plan)
+        .await
+        .map(|task| (&task).into())
+}
+
+#[tauri::command]
+pub async fn research_task_send_feedback(
+    state: tauri::State<'_, ResearchTaskState>,
+    task_id: String,
+    feedback: String,
+) -> Result<ResearchTaskView, String> {
+    ensure_enabled(&state)?;
+    check_task_id(&task_id)?;
+    state
+        .resume_with_feedback(task_id, feedback)
         .await
         .map(|task| (&task).into())
 }
@@ -627,6 +652,48 @@ pub async fn research_task_progress(
     blocking_task_command(&state, move |state| state.progress(&task_id)).await
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskAgentSession {
+    pub project_id: String,
+    pub session_id: String,
+    pub agent_id: String,
+}
+
+fn task_agent_session(
+    runtime: &crate::acp::AcpRuntime,
+    task: &model::ResearchTask,
+) -> Result<Option<TaskAgentSession>, String> {
+    let Some(native) = task.native_session_id.as_deref() else {
+        return Ok(None);
+    };
+    if task.runtime_id != "acp" {
+        return Ok(None);
+    }
+    Ok(runtime
+        .task_session_id(&task.id, &task.agent_id, native)?
+        .map(|session_id| TaskAgentSession {
+            project_id: task.project_id.clone(),
+            session_id,
+            agent_id: task.agent_id.clone(),
+        }))
+}
+
+#[tauri::command]
+pub async fn research_task_session(
+    state: tauri::State<'_, ResearchTaskState>,
+    runtime: tauri::State<'_, Arc<crate::acp::AcpRuntime>>,
+    task_id: String,
+) -> Result<Option<TaskAgentSession>, String> {
+    check_task_id(&task_id)?;
+    let runtime = runtime.inner().clone();
+    blocking_task_command(&state, move |state| {
+        let task = state.store()?.require(&task_id)?;
+        task_agent_session(&runtime, &task)
+    })
+    .await
+}
+
 #[tauri::command]
 pub fn research_task_watch(webview: tauri::Webview, task_id: Option<String>) -> Result<(), String> {
     if let Some(task_id) = &task_id {
@@ -665,6 +732,61 @@ mod tests {
             .await
             .unwrap_err();
         assert_eq!(error, "storage failed");
+    }
+
+    fn acp_task(native: Option<&str>) -> ResearchTask {
+        serde_json::from_value(serde_json::json!({
+            "id": "task-1",
+            "projectId": "paper",
+            "title": "Survey",
+            "prompt": "Survey the field",
+            "runtimeId": "acp",
+            "agentId": "opencode",
+            "modelId": "",
+            "skillIds": [],
+            "dependencyIds": [],
+            "status": "completed",
+            "executionGeneration": 1,
+            "nativeSessionId": native,
+            "startRequested": false,
+            "cancelRequested": false,
+            "createdAt": 0,
+            "updatedAt": 0,
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_task_finds_its_saved_agent_session_by_the_oleafly_record_id() {
+        let temp = tempfile::tempdir().unwrap();
+        let runtime = crate::acp::AcpRuntime::new(temp.path().join("acp")).unwrap();
+        runtime
+            .save_record(&crate::acp::SessionRecord {
+                id: "record-7".into(),
+                project_id: "paper".into(),
+                project_path: temp.path().to_string_lossy().into_owned(),
+                agent_id: "opencode".into(),
+                task_id: Some("task-1".into()),
+                native_session_id: Some("ses_agent".into()),
+                ..crate::acp::SessionRecord::default()
+            })
+            .unwrap();
+        assert_eq!(
+            task_agent_session(&runtime, &acp_task(Some("ses_agent"))).unwrap(),
+            Some(TaskAgentSession {
+                project_id: "paper".into(),
+                session_id: "record-7".into(),
+                agent_id: "opencode".into(),
+            })
+        );
+        assert_eq!(
+            task_agent_session(&runtime, &acp_task(Some("ses_other"))).unwrap(),
+            None
+        );
+        assert_eq!(task_agent_session(&runtime, &acp_task(None)).unwrap(), None);
+        let mut built_in = acp_task(Some("ses_agent"));
+        built_in.runtime_id = "builtin".into();
+        assert_eq!(task_agent_session(&runtime, &built_in).unwrap(), None);
     }
 
     #[test]

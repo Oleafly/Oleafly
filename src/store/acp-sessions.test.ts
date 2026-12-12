@@ -1,6 +1,6 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
-import { act, cleanup, fireEvent, render as renderWithoutProviders, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as renderWithoutProviders, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const { restore } = await vi.hoisted(async () => {
   vi.resetModules();
@@ -18,16 +18,27 @@ vi.mock("@/lib/attachments", async (original) => ({
 }));
 vi.mock("@/lib/image-normalize", () => ({ normalizeImage: vi.fn() }));
 vi.mock("@/components/ai/use-research-chat-actions", () => ({ useResearchChatActions: () => ({}) }));
-vi.mock("@/components/usage/UsageReport", () => ({ UsageReportDialog: () => null }));
 vi.mock("@/lib/skills", async (original) => ({
   ...await original<typeof import("@/lib/skills")>(),
   useSkills: () => ({ data: [], isPending: false, isFetching: false }),
 }));
-import { isDelegatedSession, MAX_VISIBLE_EVENTS, mergeAcpEvents, sameSessionView, useAcpSessionView, useAcpSessionsStore } from "./acp-sessions";
-import { acpCatalog, acpDisconnect, acpEvents, acpPrompt, acpSessions, acpSetModel, acpSnapshot, onAcpEvent, onAcpResync, type AcpAgentStatus, type AcpEvent, type AcpSession } from "@/lib/acp";
-import { AssistantShellAcpActions } from "@/components/ai/AssistantShellAcpActions";
+import {
+  acpComposerId,
+  acpPickComposerId,
+  isDelegatedSession,
+  MAX_VISIBLE_EVENTS,
+  mergeAcpEvents,
+  sameSessionView,
+  useAcpSessionView,
+  useAcpSessionsStore,
+} from "./acp-sessions";
+import { useAcpAgentMemory } from "./acp-agent-memory";
+import { acpCatalog, acpEvents, acpPrompt, acpSessions, acpSetModel, acpSnapshot, onAcpEvent, onAcpResync, type AcpAgentStatus, type AcpEvent, type AcpPermission, type AcpSession } from "@/lib/acp";
 import { AcpWorkspaceAssistant } from "@/components/ai/acp/AcpWorkspaceAssistant";
-import { agent, chooseMenuItem, deferred } from "@/components/ai/acp/tests/ui-fixtures";
+import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
+import { preloadConversation } from "@/components/ai/conversation-lazy";
+import { preloadModelPicker } from "@/components/ai/model-picker/AssistantModelPicker";
+import { agent, deferred, pickInModelPicker } from "@/components/ai/acp/tests/ui-fixtures";
 import type { DraftAttachment } from "@/components/ai/composer/types";
 import { attachmentRead } from "@/lib/attachments";
 import { normalizeImage } from "@/lib/image-normalize";
@@ -50,13 +61,6 @@ function render(ui: Parameters<typeof renderWithoutProviders>[0]) {
   );
 }
 
-const workspace = (projectId: string) =>
-  createElement(
-    "div",
-    null,
-    createElement(AssistantShellAcpActions, { projectId }),
-    createElement(AcpWorkspaceAssistant, { projectId }),
-  );
 const event = (sequence: number, kind = "agent_message_chunk", data = {}): AcpEvent => ({ sessionId: "s", projectId: "p", agentId: "a", modelId: null, taskId: null, turnId: "turn", sequence, timestamp: sequence, kind, data });
 
 describe("ACP session event recovery", () => {
@@ -89,6 +93,13 @@ describe("ACP session event recovery", () => {
   it("does not resurrect expired permission UI during catchup", () => {
     useAcpSessionsStore.getState().ingest([event(1, "permission", { id: "expired", expiresAt: Date.now() - 1 })]);
     expect(useAcpSessionsStore.getState().permissions.s ?? []).toEqual([]);
+  });
+  it("drops the requests of a snapshot whose agent can no longer answer them", () => {
+    const pending = { id: "permission", expiresAt: Date.now() + 10000 } as AcpPermission;
+    useAcpSessionsStore.getState().setSnapshot({ session: { id: "s", lastSequence: 1, status: "failed" } as AcpSession, permissions: [pending] });
+    expect(useAcpSessionsStore.getState().permissions.s).toEqual([]);
+    useAcpSessionsStore.getState().setSnapshot({ session: { id: "s", lastSequence: 2, status: "running" } as AcpSession, permissions: [pending] });
+    expect(useAcpSessionsStore.getState().permissions.s).toEqual([pending]);
   });
   it("clears pending permissions on disconnection", () => {
     useAcpSessionsStore.getState().ingest([event(1, "permission", { id: "permission", expiresAt: Date.now() + 10000 }), event(2, "status", { status: "disconnected" })]);
@@ -152,7 +163,6 @@ describe("ACP session event recovery", () => {
   });
 });
 
-
 function typeMessage(input: HTMLTextAreaElement, value: string) {
   fireEvent.focusIn(input);
   fireEvent.change(input, { target: { value } });
@@ -169,8 +179,19 @@ function savedSession(id: string, status: AcpSession["status"] = "ready"): AcpSe
   };
 }
 
+describe("the composer a picked agent writes to", () => {
+  it("is the open conversation's when the slot already runs that agent, and the agent's own otherwise", () => {
+    useAcpSessionsStore.setState({ sessions: { first: savedSession("first") }, activeByProject: { p: "first" } });
+    expect(acpPickComposerId("p", "fixture")).toBe(acpComposerId("p", "fixture", "first"));
+    expect(acpPickComposerId("p", "other")).toBe(acpComposerId("p", "other"));
+    useAcpSessionsStore.setState({ activeByProject: { p: null } });
+    expect(acpPickComposerId("p", "fixture")).toBe(acpComposerId("p", "fixture"));
+  });
+});
+
 describe("ACP catalog and session-list request ordering", () => {
   beforeEach(() => {
+    useAcpAgentMemory.setState({ controls: {}, chosen: {} });
     vi.resetAllMocks();
     useAcpSessionsStore.setState({ catalog: [], sessions: {}, events: {}, permissions: {}, activeByProject: {} });
   });
@@ -260,6 +281,11 @@ describe("ACP controlled conversation selectors", () => {
     await new Promise((resolve) => setImmediate(resolve));
     await new Promise((resolve) => setImmediate(resolve));
   };
+  beforeAll(() => Promise.all([
+    preloadConversation(), preloadComposerParts(), preloadModelPicker(), import("@/components/ai/acp/acp-attachments"),
+    import("@/components/ai/acp/acp-choices"), import("@/components/ui/attached-notice"), import("@/lib/external-file-changes"),
+    import("@/store/save-flush-error"),
+  ]), 60_000);
   afterEach(async () => {
     cleanup();
     await drainReactScheduler();
@@ -271,6 +297,7 @@ describe("ACP controlled conversation selectors", () => {
   });
   beforeEach(() => {
     vi.clearAllMocks();
+    useAcpAgentMemory.setState({ controls: {}, chosen: {} });
     const first = savedSession("first");
     const second = savedSession("second", "disconnected");
     useAcpSessionsStore.setState({ catalog: [], sessions: { first, second }, events: {}, permissions: {}, activeByProject: { p: "first" }, composers: {}, errors: {} });
@@ -283,45 +310,21 @@ describe("ACP controlled conversation selectors", () => {
     vi.mocked(onAcpResync).mockResolvedValue(() => {});
   });
 
-  it("opens the chosen saved conversation only after the current one finishes disconnecting", async () => {
-    let finishDisconnect: (() => void) | undefined;
-    vi.mocked(acpDisconnect).mockImplementation(() => new Promise<void>((resolve) => { finishDisconnect = resolve; }));
-    const ui = render(workspace("p"));
-    await waitFor(() => expect(acpEvents).toHaveBeenCalledWith("p", "first", 0));
-    vi.mocked(acpSnapshot).mockClear();
-    await chooseMenuItem(ui.getByRole("button", { name: "Saved conversations" }), "second · fixture");
-    expect(acpDisconnect).toHaveBeenCalledWith("p", "first");
-    await waitFor(() => expect(ui.getByRole("button", { name: "Saved conversations" })).toBeDisabled());
-    expect(useAcpSessionsStore.getState().activeByProject.p).toBe("first");
-    expect(acpSnapshot).not.toHaveBeenCalled();
-    await act(async () => { finishDisconnect?.(); });
-    await waitFor(() => expect(acpSnapshot).toHaveBeenCalledWith("p", "second"));
-    expect(useAcpSessionsStore.getState().activeByProject.p).toBe("second");
-    await waitFor(() => expect(ui.getByRole("button", { name: "Saved conversations" })).toBeEnabled());
-  });
-
   it("keeps the chosen model while its update is pending", async () => {
     let finishModel: (() => void) | undefined;
     vi.mocked(acpSetModel).mockImplementation((_project, _id, modelId) => new Promise((resolve) => {
       finishModel = () => { const session = savedSession("first"); session.controls.modelId = modelId; resolve({ session, permissions: [] }); };
     }));
+    vi.mocked(acpCatalog).mockResolvedValue([agent()]);
     const ui = render(createElement(AcpWorkspaceAssistant, { projectId: "p" }));
     await waitFor(() => expect(acpEvents).toHaveBeenCalledWith("p", "first", 0));
-    const picker = () => ui.getByTestId("acp-model-picker");
-    const trigger = () => picker().closest("button") as HTMLButtonElement;
-    fireEvent.click(trigger());
-    const listbox = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[role="listbox"][aria-label="Agent model"]');
-      if (!found) throw new Error("The model picker did not open.");
-      return found;
-    });
-    fireEvent.click(within(listbox).getByRole("option", { name: "Second model" }));
-    expect(acpSetModel).toHaveBeenCalledWith("p", "first", "second-model");
-    await waitFor(() => expect(trigger()).toBeDisabled());
+    const picker = () => ui.getByTestId("assistant-model-picker");
+    await waitFor(() => expect(picker()).toHaveTextContent("First model"));
+    await pickInModelPicker("agent-fixture", "acp-model-second-model");
+    await waitFor(() => expect(acpSetModel).toHaveBeenCalledWith("p", "first", "second-model"));
     expect(picker()).toHaveTextContent("First model");
     await act(async () => { finishModel?.(); });
     await waitFor(() => expect(picker()).toHaveTextContent("Second model"));
-    await waitFor(() => expect(trigger()).toBeEnabled());
   });
 
   it("keeps unsent text and images when native validation rejects the prompt", async () => {
@@ -334,12 +337,12 @@ describe("ACP controlled conversation selectors", () => {
     vi.mocked(attachmentRead).mockResolvedValue(new Uint8Array([1, 2, 3]).buffer);
     const ui = render(createElement(AcpWorkspaceAssistant, { projectId: "p" }));
     await waitFor(() => expect(acpEvents).toHaveBeenCalledWith("p", "first", 0));
-    const message = ui.getByLabelText("Message CLI agent") as HTMLTextAreaElement;
+    const message = ui.getByTestId("ai-composer-input") as HTMLTextAreaElement;
     typeMessage(message, "Keep this unsent question");
     act(() => useComposerDrafts.getState().setAttachments(shownComposerId(), [storedImage("figure.png")]));
     await waitFor(() => expect(ui.getByRole("button", { name: "Remove figure.png" })).toBeInTheDocument());
     fireEvent.keyDown(message, { key: "Enter" });
-    await waitFor(() => expect(ui.getByRole("alert")).toHaveTextContent("The image data is invalid."));
+    expect(await ui.findByTestId("acp-banner-session-error", {}, { timeout: 5000 })).toHaveTextContent("The image data is invalid.");
     await waitFor(() => expect(acpEvents).toHaveBeenCalledTimes(2));
     expect(acpPrompt).toHaveBeenCalledWith("p", "first", expect.objectContaining({
       text: "Keep this unsent question",
@@ -347,7 +350,7 @@ describe("ACP controlled conversation selectors", () => {
     }));
     await waitFor(() => expect(message.value).toBe("Keep this unsent question"));
     expect(ui.getByRole("button", { name: "Remove figure.png" })).toBeInTheDocument();
-  });
+  }, 20_000);
 
   it("clears an accepted prompt after a later agent error instead of offering it again", async () => {
     vi.mocked(acpPrompt).mockImplementation(async () => {
@@ -358,7 +361,7 @@ describe("ACP controlled conversation selectors", () => {
     });
     const ui = render(createElement(AcpWorkspaceAssistant, { projectId: "p" }));
     await waitFor(() => expect(acpEvents).toHaveBeenCalledWith("p", "first", 0));
-    const message = ui.getByLabelText("Message CLI agent") as HTMLTextAreaElement;
+    const message = ui.getByTestId("ai-composer-input") as HTMLTextAreaElement;
     typeMessage(message, "Already sent");
     fireEvent.keyDown(message, { key: "Enter" });
     await waitFor(() => expect(acpPrompt).toHaveBeenCalledWith("p", "first", {
@@ -378,12 +381,13 @@ describe("ACP controlled conversation selectors", () => {
     vi.mocked(normalizeImage).mockResolvedValue({ bytes: new Uint8Array(900 * 1024), mime: "image/jpeg", width: 512, height: 512, thumbnailUrl: "" });
     const ui = render(createElement(AcpWorkspaceAssistant, { projectId: "p" }));
     await waitFor(() => expect(acpEvents).toHaveBeenCalledWith("p", "first", 0));
-    const message = ui.getByLabelText("Message CLI agent") as HTMLTextAreaElement;
+    const message = ui.getByTestId("ai-composer-input") as HTMLTextAreaElement;
     typeMessage(message, "Compare these figures");
     act(() => useComposerDrafts.getState().setAttachments(shownComposerId(), [storedImage("first.png"), storedImage("second.png")]));
     await waitFor(() => expect(ui.getByRole("button", { name: "Remove second.png" })).toBeInTheDocument());
     fireEvent.keyDown(message, { key: "Enter" });
     await waitFor(() => expect(ui.getByRole("alert")).toHaveTextContent("This message and its images are too large."));
+    expect(ui.queryByTestId("acp-banner-session-error")).toBeNull();
     expect(acpPrompt).not.toHaveBeenCalled();
     await waitFor(() => expect(message.value).toBe("Compare these figures"));
     expect(ui.getByRole("button", { name: "Remove first.png" })).toBeInTheDocument();

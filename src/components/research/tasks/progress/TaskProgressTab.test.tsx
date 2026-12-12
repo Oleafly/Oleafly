@@ -151,8 +151,8 @@ describe("TaskProgressTab", () => {
     expect(within(tab).getByText("run r002").closest("li")).toHaveTextContent(enResearchTools.runs.status.failed);
     expect(within(tab).getAllByText("wider model")).toHaveLength(1);
 
-    expect(within(tab).getByText("Measure the baseline")).toHaveClass("line-through");
-    expect(within(tab).getByText("Try dropout 0.1")).not.toHaveClass("line-through");
+    expect(within(tab).getByText("Measure the baseline").closest("li")).toHaveAttribute("data-todo-status", "completed");
+    expect(within(tab).getByText("Try dropout 0.1").closest("li")).toHaveAttribute("data-todo-status", "pending");
     expect(within(tab).getByText("Compare seeds")).toBeInTheDocument();
     expect(within(tab).getByText("Write the report")).toBeInTheDocument();
     expect(within(tab).getByText("Plot the curves")).toBeInTheDocument();
@@ -224,8 +224,8 @@ describe("TaskProgressTab", () => {
 
     const lines = within(tab).getAllByText("Re-run the baseline");
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toHaveClass("line-through");
-    expect(lines[1]).not.toHaveClass("line-through");
+    expect(lines[0].closest("li")).toHaveAttribute("data-todo-status", "completed");
+    expect(lines[1].closest("li")).toHaveAttribute("data-todo-status", "pending");
     expect(within(tab).getByText("Tune the rate")).toBeInTheDocument();
     expect(errors.mock.calls.filter(([message]) => String(message).includes("same key"))).toHaveLength(0);
   });

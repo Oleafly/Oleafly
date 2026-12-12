@@ -5,10 +5,12 @@ import {
   readThemeCustomization,
   writeThemeCustomization,
 } from "@/lib/theme-customization";
-import { getConfig, setConfig, type AppConfig } from "@/lib/tauri";
+import { favoriteChanges } from "@/lib/ai-model-state";
+import { getConfig, setAiModelFavorites, setConfig, type AppConfig } from "@/lib/tauri";
 import { importSnippetSettingsFiles, snippetSettingsFiles, snippetsReady, useSnippetStore } from "@/features/snippets/store";
 import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
+import { useDictationStore } from "@/store/dictation";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
@@ -36,6 +38,7 @@ const PDF_CAPTURE_KEY = "oleafly:ai_pdf_capture";
 const AI_CONFIG_CHANGED_EVENT = "oleafly:ai-config-changed";
 const BYTE_ORDER_MARK = 0xfeff;
 const COMPILE_KEYS = ["autoCompile", "compileMode", "checkSyntaxBeforeCompile", "stopOnFirstError"] as const;
+const DICTATION_KEYS = ["model", "language", "enter"] as const;
 
 const configListeners = new Set<() => void>();
 
@@ -65,6 +68,9 @@ export function watchSettingsSources(listener: () => void): () => void {
     }),
     useCompileRootStore.subscribe((state, previous) => {
       if (state.followOpenFile !== previous.followOpenFile) listener();
+    }),
+    useDictationStore.subscribe((state, previous) => {
+      if (DICTATION_KEYS.some((key) => state[key] !== previous[key])) listener();
     }),
     useSnippetStore.subscribe((state, previous) => {
       if (state.disk !== previous.disk) listener();
@@ -100,6 +106,7 @@ function pickConfig(config: AppConfig): ConfigPreferences {
     ai_reasoning_summaries: config.ai_reasoning_summaries === true,
     ai_personas: config.ai_personas ?? [],
     ai_saved_instructions: config.ai_saved_instructions ?? [],
+    ai_model_favorites: config.ai_model_favorites ?? [],
     checkpoints_enabled: config.checkpoints_enabled !== false,
     checkpoint_notifications: config.checkpoint_notifications !== false,
     research_keep_awake: config.research_keep_awake !== false,
@@ -134,6 +141,7 @@ export function readLocalSnapshot(config: ConfigPreferences | null, theme: Theme
     words: useDictionary.getState().global,
     snippetFiles: snippetSettingsFiles(),
     compile: compilePreferences(),
+    dictation: useDictationStore.getState(),
     config,
   };
 }
@@ -231,7 +239,7 @@ function walk(
 
 
 function emptyPlan(): SettingsPlan {
-  return { preferences: {}, shortcuts: {}, editorKeys: {}, compile: {}, config: {} };
+  return { preferences: {}, shortcuts: {}, editorKeys: {}, compile: {}, dictation: {}, config: {} };
 }
 
 export function readSettingsFile(text: string, snapshot: SettingsSnapshot): SettingsFileRead {
@@ -255,7 +263,8 @@ export function readSettingsFile(text: string, snapshot: SettingsSnapshot): Sett
     setting.write(value, plan);
     const current = setting.read(snapshot);
     const normalized = current === undefined ? null : setting.parse(current);
-    if (!normalized?.ok || !sameSetting(normalized.value, value)) changed.push(setting.path);
+    const same = setting.same ?? sameSetting;
+    if (!normalized?.ok || !same(normalized.value, value)) changed.push(setting.path);
   }
   return { ok: true, plan, changed, ignored };
 }
@@ -283,26 +292,40 @@ function applyCompile(changes: Partial<CompilePreferences>): void {
   }
 }
 
+function announceConfig(saved: AppConfig | null): void {
+  if (!saved) return;
+  window.dispatchEvent(new CustomEvent(AI_CONFIG_CHANGED_EVENT, { detail: saved }));
+  for (const listener of configListeners) listener();
+}
+
 async function applyConfig(changes: Partial<ConfigPreferences>): Promise<void> {
-  const keys = Object.keys(changes) as (keyof ConfigPreferences)[];
-  if (keys.length === 0) return;
+  const { ai_model_favorites: favorites, ...rest } = changes;
+  const keys = Object.keys(rest) as (keyof typeof rest)[];
+  if (keys.length === 0 && favorites === undefined) return;
   const current = await getConfig();
   const next: AppConfig = { ...current };
   let changed = false;
   for (const key of keys) {
-    if (sameSetting(current[key], changes[key])) continue;
-    Object.assign(next, { [key]: changes[key] });
+    if (sameSetting(current[key], rest[key])) continue;
+    Object.assign(next, { [key]: rest[key] });
     changed = true;
   }
-  if (changes.ai_personas && !current.ai_starter_personas_seeded) {
+  if (rest.ai_personas && !current.ai_starter_personas_seeded) {
     next.ai_starter_personas_seeded = true;
     changed = true;
   }
-  if (changes.ai_pdf_capture !== undefined) writeStorage(PDF_CAPTURE_KEY, changes.ai_pdf_capture ? "1" : "0");
-  if (!changed) return;
-  await setConfig(next);
-  window.dispatchEvent(new CustomEvent(AI_CONFIG_CHANGED_EVENT, { detail: next }));
-  for (const listener of configListeners) listener();
+  if (rest.ai_pdf_capture !== undefined) writeStorage(PDF_CAPTURE_KEY, rest.ai_pdf_capture ? "1" : "0");
+  const swap = favorites === undefined ? [] : favoriteChanges(current.ai_model_favorites ?? [], favorites);
+  let saved: AppConfig | null = null;
+  try {
+    if (changed) {
+      await setConfig(next);
+      saved = next;
+    }
+    if (swap.length > 0) saved = await setAiModelFavorites(swap);
+  } finally {
+    announceConfig(saved);
+  }
 }
 
 export interface ThemeControl {
@@ -320,6 +343,7 @@ export async function applySettingsPlan(plan: SettingsPlan, theme: ThemeControl)
   applyEditorKeys(plan.editorKeys);
   if (plan.words) replaceGlobalWords(plan.words);
   applyCompile(plan.compile);
+  if (Object.keys(plan.dictation).length > 0) useDictationStore.getState().setPreference(plan.dictation);
   await applyConfig(plan.config);
   if (plan.snippetFiles && plan.snippetFiles.length > 0) await importSnippetSettingsFiles(plan.snippetFiles);
 }

@@ -338,6 +338,14 @@
       "keywords": "pdf prévia mostrar ocultar dividir só editor",
       "label": "Alternar a prévia do PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf prévia separar nova janela destacar segunda tela",
+      "label": "Abrir o PDF em uma nova janela"
+    },
+    "dockPreview": {
+      "keywords": "pdf prévia encaixar voltar anexar janela",
+      "label": "Encaixar o PDF de volta"
+    },
     "swapEditorPreview": {
       "keywords": "trocar editor prévia pdf lados painel ordem layout",
       "label": "Trocar editor e prévia"
@@ -426,6 +434,18 @@
     "saveSnippet": {
       "keywords": "trecho snippet modelo salvar seleção reutilizar",
       "label": "Salvar a seleção como trecho"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "mover terminal sob abaixo assistente conversa chat coluna empilhar encaixar",
+      "label": "Mover o terminal para baixo do assistente"
+    },
+    "showDiff": {
+      "label": "Mostrar a comparação",
+      "keywords": "diff comparação alterações turno edições agente revisão comparar"
+    },
+    "startDictation": {
+      "label": "Iniciar ditado",
+      "keywords": "ditar ditado voz fala microfone transcrever"
     }
   },
   "community": {
@@ -551,7 +571,8 @@
   },
   "devMenu": {
     "inspect": "Inspecionar",
-    "refreshApp": "Atualizar o aplicativo"
+    "refreshApp": "Atualizar o aplicativo",
+    "queryDevtools": "Devtools de consultas"
   },
   "dock": {
     "assistant": {
@@ -1100,7 +1121,7 @@
         "saveFailed": "Não foi possível salvar o interruptor do PhiTeX. Tente de novo."
       },
       "pdfReview": {
-        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Na lista Revisar do assistente, você também pode desfazer ou refazer uma única alteração dentro de um arquivo. Desativado por padrão enquanto estiver em beta.",
+        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Você também pode aceitar ou reverter cada alteração feita pelo assistente. Desativado por padrão enquanto estiver em beta.",
         "label": "Revisão do PDF"
       },
       "researchTasks": {
@@ -1276,7 +1297,7 @@
     "continueMerge": "Concluir a mesclagem",
     "copyCommitId": "Copiar o ID do commit",
     "create": "Criar",
-    "createBranch": "Criar branch…",
+    "createBranch": "Criar branch",
     "credentialRemoved": "A credencial salva foi removida deste remoto do Git.",
     "credentialWarning": "Versões mais antigas do Oleafly salvavam uma credencial neste remoto do Git.",
     "discard": "Descartar alterações",
@@ -1365,7 +1386,14 @@
     "workingChangeCount_many": "{{count}} alterações na árvore de trabalho",
     "workingChangeCount_other": "{{count}} alterações na árvore de trabalho",
     "useCurrent": "Usar a atual",
-    "useIncoming": "Usar a recebida"
+    "useIncoming": "Usar a recebida",
+    "openChanges": "Abrir as alterações",
+    "searchRefs": "Pesquisar refs",
+    "searchRefsLabel": "Pesquisar refs",
+    "currentBranchTag": "atual",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Nenhum branch correspondente",
+    "finishMergeToSwitch": "Conclua a mesclagem antes de trocar de branch."
   },
   "splash": {
     "initializing": "Inicializando o Oleafly",

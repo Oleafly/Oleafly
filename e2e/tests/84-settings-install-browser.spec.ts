@@ -182,6 +182,37 @@ for (const browserType of [chromium, webkit]) {
       await browser.close();
     }
   });
+  test(`${browserType.name()}: an agent is moved by dragging its handle`, async () => {
+    // Ignored on purpose when that Playwright browser was never downloaded on this runner.
+    test.skip(!existsSync(browserType.executablePath()), "Browser executable is not installed");
+    const browser = await browserType.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1200, height: 950 } });
+      await setup(page);
+      await page.getByTestId("settings-section-ai").click();
+      await page.getByTestId("ai-settings-tab-agents").click();
+      const handle = page.getByRole("button", { name: "Reorder Pi" });
+      await expect(handle).toBeEnabled();
+      const target = await page.getByTestId("acp-agent-card-fixture").boundingBox();
+      await handle.hover();
+      await page.mouse.down();
+      await page.mouse.move(target!.x + 20, target!.y + 10, { steps: 8 });
+      await expect(page.locator("[data-section-drop]")).toBeVisible();
+      await page.mouse.up();
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              (window as any).__settingsInstallTest.calls.findLast((call: any) => call.command === "acp_set_preferences")
+                ?.args.prefs.agentOrder,
+          ),
+        )
+        .toEqual(["pi", "fixture"]);
+      await expect(page.getByTestId("acp-agent-card-pi").getByRole("button", { expanded: true })).toHaveCount(0);
+    } finally {
+      await browser.close();
+    }
+  });
   test(`${browserType.name()}: a chosen Pi program is tested before it is saved`, async () => {
     // Ignored on purpose when that Playwright browser was never downloaded on this runner.
     test.skip(!existsSync(browserType.executablePath()), "Browser executable is not installed");
@@ -215,7 +246,7 @@ for (const browserType of [chromium, webkit]) {
             .filter(
               (command: string) =>
                 command.startsWith("acp_") &&
-                !["acp_catalog", "acp_preferences", "acp_agent_preferences"].includes(command),
+                !["acp_catalog", "acp_preferences", "acp_agent_preferences", "acp_agent_updates"].includes(command),
             ),
         ),
       ).toEqual(["acp_pick_agent_program", "acp_check_agent", "acp_set_agent_program"]);

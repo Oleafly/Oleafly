@@ -336,6 +336,14 @@
       "keywords": "pdf 预览 显示 隐藏 分屏 仅编辑器",
       "label": "切换 PDF 预览"
     },
+    "detachPreview": {
+      "keywords": "pdf 预览 分离 新窗口 弹出 第二屏幕",
+      "label": "在新窗口中打开 PDF"
+    },
+    "dockPreview": {
+      "keywords": "pdf 预览 停靠 放回 附加 窗口",
+      "label": "将 PDF 停靠回去"
+    },
     "swapEditorPreview": {
       "keywords": "交换 编辑器 预览 pdf 两侧 面板 顺序 布局",
       "label": "交换编辑器和预览的位置"
@@ -424,6 +432,18 @@
     "saveSnippet": {
       "keywords": "代码片段 片段 snippet 模板 保存 选区 复用",
       "label": "将选区保存为代码片段"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "移动 终端 下方 底部 助手 聊天 栏 堆叠 停靠",
+      "label": "将终端移到助手下方"
+    },
+    "showDiff": {
+      "label": "显示差异",
+      "keywords": "差异 更改 轮次 编辑 代理 审阅 比较 diff"
+    },
+    "startDictation": {
+      "label": "开始听写",
+      "keywords": "听写 语音 说话 麦克风 转录"
     }
   },
   "community": {
@@ -549,7 +569,8 @@
   },
   "devMenu": {
     "inspect": "检查",
-    "refreshApp": "刷新应用"
+    "refreshApp": "刷新应用",
+    "queryDevtools": "查询 devtools"
   },
   "dock": {
     "assistant": {
@@ -1072,7 +1093,7 @@
         "saveFailed": "无法保存 PhiTeX 开关。请重试。"
       },
       "pdfReview": {
-        "description": "在编译好的 PDF 上做批注：选中文字，或在公式、图片周围拖出一个框，然后写下意见。批注会连同它指向的源码行一起发送给助手。批注只保存在这台电脑上。在助手的“审阅”列表中，还可以撤销或重做文件中的单处更改。仍处于测试阶段，默认关闭。",
+        "description": "在编译好的 PDF 上做批注：选中文字，或在公式、图片周围拖出一个框，然后写下意见。批注会连同它指向的源码行一起发送给助手。批注只保存在这台电脑上。还可以接受或还原助手所做的每一处更改。仍处于测试阶段，默认关闭。",
         "label": "PDF 审阅"
       },
       "researchTasks": {
@@ -1242,7 +1263,7 @@
     "continueMerge": "完成合并",
     "copyCommitId": "复制提交 ID",
     "create": "创建",
-    "createBranch": "创建分支…",
+    "createBranch": "创建分支",
     "credentialRemoved": "已从此 Git 远程仓库中移除保存的凭据。",
     "credentialWarning": "较旧的 Oleafly 版本在此 Git 远程仓库中保存了凭据。",
     "discard": "丢弃更改",
@@ -1325,7 +1346,14 @@
     "unstageAll": "全部取消暂存",
     "workingChangeCount_other": "{{count}} 个工作区更改",
     "useCurrent": "使用当前版本",
-    "useIncoming": "使用传入版本"
+    "useIncoming": "使用传入版本",
+    "openChanges": "打开更改",
+    "searchRefs": "搜索引用",
+    "searchRefsLabel": "搜索引用",
+    "currentBranchTag": "当前",
+    "worktreeBranchTag": "工作树",
+    "noBranchMatch": "没有匹配的分支",
+    "finishMergeToSwitch": "完成合并后再切换分支。"
   },
   "splash": {
     "initializing": "正在初始化 Oleafly",

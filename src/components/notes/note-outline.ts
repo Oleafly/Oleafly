@@ -23,7 +23,18 @@ export interface DomOutline {
 export const HEADING_SELECTOR = [1, 2, 3, 4, 5, 6].map((level) => `:scope > h${level}`).join(", ");
 export const ACTIVE_OFFSET_PX = 72;
 const READ_DELAY_MS = 120;
+const EXCERPT_CHARS = 280;
 const HEADING = "h1, h2, h3, h4, h5, h6";
+
+export function headingExcerpt(heading: Element | undefined): string {
+  let text = "";
+  let block = heading?.nextElementSibling ?? null;
+  while (block && !block.matches(HEADING) && text.length < EXCERPT_CHARS) {
+    text += ` ${block.textContent}`;
+    block = block.nextElementSibling;
+  }
+  return text.replaceAll(/\s+/gu, " ").trim().slice(0, EXCERPT_CHARS);
+}
 
 export function markdownOutline(markdown: string): OutlineHeading[] {
   return noteHeadings(markdown).map((heading, index) => ({ index, ...heading }));

@@ -1,0 +1,86 @@
+{
+  "turn": {
+    "buildFiles": "Row, or card heading when nothing else changed, for TeX build output such as .aux or .log files the agent turn rewrote",
+    "revertAll": "Takes back every file the agent turn changed, except build files, committed files and files the user also edited",
+    "reapplyAll": "Brings back every file that Revert all took back",
+    "reverted": "Status of a file whose agent change was taken back out",
+    "partlyReverted": "Status of a file where some of the agent changes were taken back out",
+    "accepted": "Status of a file whose every change the user accepted in Review on PDF",
+    "alsoEdited": "The user saved this file in Oleafly while the agent turn was running",
+    "committed": "The assistant committed this file to Git during the turn. {{commit}} is a short commit id",
+    "overlapped": "Two agents or conversations changed files in the same project at once, so Revert all is hidden",
+    "expired": "Oleafly deleted the copy it kept for this turn, so nothing can be reverted",
+    "waitForRun": "Tooltip and screen reader hint on an unavailable Revert or Reapply button while an agent turn is still running in the project"
+  },
+  "review": {
+    "preparing": "Shimmering status line at the top of the PDF review's Changes panel while it compiles and finds the changes on the PDF",
+    "thisTurn": "Label in the Changes panel toolbar naming the assistant turn under review when its conversation can't be found",
+    "round": "Label in the Changes panel toolbar naming which run of a research task is under review. {{number}} counts the runs",
+    "counts": {
+      "open_one": "Count chip in the Changes panel toolbar: changes the user hasn't accepted or reverted yet",
+      "open_other": "Count chip in the Changes panel toolbar: changes the user hasn't accepted or reverted yet",
+      "accepted_one": "Count chip in the Changes panel toolbar: changes the user accepted",
+      "accepted_other": "Count chip in the Changes panel toolbar: changes the user accepted",
+      "reverted_one": "Count chip in the Changes panel toolbar: changes the user reverted",
+      "reverted_other": "Count chip in the Changes panel toolbar: changes the user reverted"
+    },
+    "acceptAll": "Toolbar button in the Changes panel: accepts every change the user hasn't decided yet",
+    "revertAll": "Toolbar button in the Changes panel: reverts every change that isn't reverted yet",
+    "decision": {
+      "reapply": "Button on a reverted change of an assistant turn: puts the change back into the file"
+    },
+    "keys": {
+      "reapply": "Tooltip of the Reapply button. A is the keyboard shortcut"
+    },
+    "action": {
+      "reapply": "Screen reader name of the Reapply button on change {{number}}"
+    },
+    "announce": {
+      "acceptedAll_one": "Screen reader announcement after Accept all",
+      "acceptedAll_other": "Screen reader announcement after Accept all",
+      "revertedAll_one": "Screen reader announcement after Revert all",
+      "revertedAll_other": "Screen reader announcement after Revert all"
+    },
+    "feedbackTitle": "Title of the strip at the bottom of the Changes panel that lists what Send feedback will send",
+    "feedbackParts": {
+      "reverted_one": "Part of the list of what Send feedback sends: changes the user reverted",
+      "reverted_other": "Part of the list of what Send feedback sends: changes the user reverted",
+      "comments_one": "Part of the list of what Send feedback sends: the user's comments on changes",
+      "comments_other": "Part of the list of what Send feedback sends: the user's comments on changes",
+      "notes_one": "Part of the list of what Send feedback sends: PDF annotations that are still open",
+      "notes_other": "Part of the list of what Send feedback sends: PDF annotations that are still open",
+      "decisions": "Shown in the feedback strip when nothing was reverted or commented: only the accept and revert decisions are sent"
+    },
+    "applyFiles_one": "Button in a research task's PDF review when every document change is reverted but other files the task changed, such as its notes, are still ticked in the task's Review tab",
+    "applyFiles_other": "Button in a research task's PDF review when every document change is reverted but other files the task changed, such as its notes, are still ticked in the task's Review tab",
+    "applyWith": "Button in a research task's PDF review that applies the document changes plus the other ticked files. {{changes}} and {{files}} are the two parts below, such as 2 changes and 6 other files",
+    "applyParts": {
+      "changes_one": "First part of the apply button: document changes that weren't reverted",
+      "changes_other": "First part of the apply button: document changes that weren't reverted",
+      "files_one": "Second part of the apply button: files outside the PDF, such as the task's notes, that are ticked in the task's Review tab",
+      "files_other": "Second part of the apply button: files outside the PDF, such as the task's notes, that are ticked in the task's Review tab"
+    },
+    "keysLabel": "Screen reader name of the info button whose tooltip lists the PDF review's keyboard keys",
+    "view": {
+      "label": "Screen reader name of the switch in the PDF toolbar that picks how a PDF review is shown: the PDF, the list of changes, or both",
+      "preview": "Option of the review view switch: shows only the PDF, with the changes marked on it",
+      "diff": "Option of the review view switch: shows only the Changes list in place of the PDF",
+      "both": "Option of the review view switch: shows the Changes list and the PDF side by side",
+      "narrow": "Tooltip on the disabled Both option of the review view switch when the preview pane is too narrow for two columns"
+    }
+  },
+  "panel": {
+    "loading": "Shimmering status line in the Annotations list while the project's annotations load",
+    "resolveButton": "Button on an annotation row: marks it resolved",
+    "reopenButton": "Button on a resolved annotation row: marks it open again",
+    "aiReviewHint": "Tooltip on the Review with AI button in the Annotations list: what the AI review does",
+    "aiReviewingPlain": "Status line in the Annotations list while the AI review runs, when the model's name isn't known",
+    "aiTimedOut": "Alert in the Annotations list when the AI model took too long and the review stopped",
+    "aiStopped": "Alert in the Annotations list when the AI review failed. {{reason}} says what went wrong and what to do",
+    "aiRetry": "Second sentence of the AI review failure alert when no more specific advice is known"
+  },
+  "pdfClick": {
+    "starting": "Short status shown after a click on the PDF in a Typst project while the Typst sync service is still starting, so the click is held until it is ready",
+    "notFound": "Shown when a click on the PDF in a Typst project still finds no source line after waiting for the Typst sync service to start"
+  }
+}

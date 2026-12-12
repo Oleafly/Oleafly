@@ -97,7 +97,7 @@ function DeadLinkFixes({ link, links }: Readonly<{ link: DeadLink; links: DeadLi
           <Unlink aria-hidden className="size-4" />
         </TooltipIconButton>
       )}
-      <TooltipIconButton label={t(($) => $.notes.linksSearch.dead.remove)} disabled={pending} onClick={() => links.apply(link, { kind: "remove" })}>
+      <TooltipIconButton danger label={t(($) => $.notes.linksSearch.dead.remove)} disabled={pending} onClick={() => links.apply(link, { kind: "remove" })}>
         <Link2Off aria-hidden className="size-4" />
       </TooltipIconButton>
     </span>

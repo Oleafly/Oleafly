@@ -1,26 +1,14 @@
+import { synctexInverse, synctexMapLine } from "@/lib/tauri";
 import {
-  synctexForward,
-  synctexInverse,
-  synctexMapLine,
-  type SynctexForwardHit,
-  type SynctexRect,
-} from "@/lib/tauri";
-import {
-  findWordOnPages,
   getCurrentLine,
   getEditorView,
   gotoLine,
-  linesFromAnchor,
-  pickForwardLine,
   selectWordAt,
   selectWordNearLine,
-  wordAtCursor,
   type WordContext,
 } from "@/components/editor/cm/controller";
-import { gotoRect, pdfPageText, type PdfTextRun } from "@/components/pdf/pdfController";
 import { useFilesStore } from "@/store/files";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
-import { sendPreviewForward, type PreviewForwardJump } from "@/lib/preview-forward";
 import { useSettingsStore } from "@/store/settings";
 import {
   isCompileCheckpointCurrent,
@@ -36,21 +24,20 @@ import {
   useIndexStore,
 } from "@/store/project-index";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
-import { engineSyncsPath } from "@/lib/document-engine";
 import { resolveCompilePath } from "@/lib/compile-file-path";
 import { logError } from "@/lib/log";
 import { openProjectLocation } from "@/lib/open-location";
 
 const loadTypstSync = () => import("@/features/typst-sync");
 
-function cursorColumn(): number | null {
+export function cursorColumn(): number | null {
   const view = getEditorView();
   if (!view) return null;
   const head = view.state.selection.main.head;
   return head - view.state.doc.lineAt(head).from;
 }
 
-async function typstForward(
+export async function typstForward(
   projectId: string,
   mainDoc: string,
   file: string,
@@ -68,10 +55,11 @@ async function typstInverse(
   page: number,
   x: number,
   y: number,
+  wanted: () => boolean,
 ) {
   const sync = await loadTypstSync();
   sync.watchTypstSyncProject(projectId);
-  return sync.typstInverse({ projectId, mainDoc, page, x, y });
+  return sync.typstInverseHeld({ projectId, mainDoc, page, x, y }, wanted);
 }
 
 type SyncTexContext = readonly [
@@ -79,7 +67,7 @@ type SyncTexContext = readonly [
   CompileSourceSnapshot | null,
 ];
 
-function currentSyncTexContext(
+export function currentSyncTexContext(
   expectedCheckpoint: CompileSuccessCheckpoint | null = null,
 ): SyncTexContext | null {
   const compile = useCompileStore.getState();
@@ -103,11 +91,11 @@ function currentSyncTexContext(
   return [checkpoint, snapshot];
 }
 
-function sameOutputShown(context: SyncTexContext): boolean {
+export function sameOutputShown(context: SyncTexContext): boolean {
   return currentSyncTexContext(context[0]) !== null;
 }
 
-function currentSource(path: string): string | null {
+export function currentSource(path: string): string | null {
   const files = useFilesStore.getState();
   return (
     files.files[path]?.content ??
@@ -123,7 +111,7 @@ type StaleLineMapping = readonly [
   source: string,
 ];
 
-async function mapStaleLine(
+export async function mapStaleLine(
   snapshot: CompileSourceSnapshot,
   path: string,
   line: number,
@@ -151,7 +139,7 @@ export function canUseSyncTexForCheckpoint(
   return currentSyncTexContext(checkpoint) !== null;
 }
 
-function pdfInOwnWindow(projectId: string | null): boolean {
+export function pdfInOwnWindow(projectId: string | null): boolean {
   return projectId !== null && usePreviewDetachedStore.getState().projectId === projectId;
 }
 
@@ -165,118 +153,8 @@ export function goToSyncTex() {
   }
 }
 
-/**
- * The typeset line with the cursor's word in it. SyncTeX maps a source line to
- * every typeset line it fills, and its first box can be many lines from the
- * cursor when one source line holds a paragraph. With no SyncTeX line at all
- * (`\title` text, typeset at `\maketitle`), the word is looked for on the page
- * SyncTeX fell back to. Keeps SyncTeX's box when the word is not found.
- */
-async function pageTexts(pages: readonly number[]): Promise<Map<number, PdfTextRun[]> | null> {
-  const runsByPage = new Map<number, PdfTextRun[]>();
-  try {
-    const fetched = await Promise.all(pages.map(async (page) => [page, await pdfPageText(page)] as const));
-    for (const [page, runs] of fetched) {
-      if (runs) runsByPage.set(page, runs);
-    }
-  } catch (e) {
-    void logError("synctex forward", e);
-    return null;
-  }
-  return runsByPage;
-}
-
-async function lineWithCursorWord(
-  hit: SynctexForwardHit,
-  spot: ReturnType<typeof wordAtCursor>,
-): Promise<SynctexRect> {
-  if (!spot) return hit;
-  const lines = hit.lines ?? [];
-  const pages = lines.length ? [...new Set(lines.map((line) => line.page))] : [hit.page];
-  const runsByPage = await pageTexts(pages);
-  if (!runsByPage) return hit;
-  const found = lines.length
-    ? pickForwardLine(lines, runsByPage, spot)
-    : findWordOnPages(pages, runsByPage, spot);
-  return found ?? hit;
-}
-
-/**
- * The typeset line with the cursor's word in it for Typst. Typst's preview
- * server jumps to the start of the paragraph (or other block) that holds the
- * cursor, whichever word the cursor is on, so the word is looked for in the
- * lines around that point. Keeps the server's point when it is not found.
- */
-async function typstLineWithCursorWord(
-  jump: SynctexRect,
-  spot: ReturnType<typeof wordAtCursor>,
-): Promise<SynctexRect> {
-  if (!spot) return jump;
-  const runsByPage = await pageTexts([jump.page - 1, jump.page, jump.page + 1].filter((page) => page >= 1));
-  if (!runsByPage) return jump;
-  return pickForwardLine(linesFromAnchor(jump, runsByPage), runsByPage, spot) ?? jump;
-}
-
-type ForwardJump = Pick<PreviewForwardJump, "hit" | "spot" | "typst">;
-
-function forwardTarget({ hit, spot, typst }: ForwardJump): Promise<SynctexRect> {
-  return typst ? typstLineWithCursorWord(hit, spot) : lineWithCursorWord(hit, spot);
-}
-
-export async function showForwardTarget(jump: ForwardJump) {
-  gotoRect(await forwardTarget(jump));
-}
-
-export async function forwardFromCursor() {
-  const files = useFilesStore.getState();
-  const { projectId, activePath } = files;
-  const mainDoc = resolveEffectiveMainDoc().mainDoc;
-  if (!files.engineLoaded || !engineSyncsPath(files.engine, activePath)) return;
-  if (!projectId || !activePath) {
-    void logError("synctex forward", "no active project/file");
-    return;
-  }
-  const context = currentSyncTexContext();
-  if (!context) return;
-  const line = getCurrentLine();
-  if (line == null) {
-    void logError("synctex forward", "could not determine cursor line");
-    return;
-  }
-  const typst = files.engine.id === "typst";
-  const column = typst ? cursorColumn() : null;
-  const spot = wordAtCursor();
-  try {
-    let compiledPath = activePath;
-    let compiledLine = line;
-    if (context[1]) {
-      const mapped = await mapStaleLine(context[1], activePath, line, true);
-      if (!mapped) return;
-      compiledPath = mapped[0];
-      compiledLine = mapped[2];
-    }
-    const forwardColumn = context[1] ? null : column;
-    const rect = typst
-      ? await typstForward(projectId, mainDoc, compiledPath, compiledLine, forwardColumn)
-      : await synctexForward(projectId, mainDoc, compiledPath, compiledLine);
-    const stillCurrent = () => sameOutputShown(context);
-    if (!stillCurrent()) return;
-    if (!rect) {
-      void logError(
-        "synctex forward",
-        `no SyncTeX rect for ${compiledPath}:${compiledLine}`,
-      );
-      return;
-    }
-    if (pdfInOwnWindow(projectId)) {
-      await sendPreviewForward({ projectId, checkpoint: context[0], hit: rect, spot, typst });
-      return;
-    }
-    const target = await forwardTarget({ hit: rect, spot, typst });
-    if (stillCurrent()) gotoRect(target);
-  } catch (e) {
-    void logError("synctex forward", e);
-  }
+export function forwardFromCursor(): Promise<void> {
+  return import("@/features/synctex-forward").then(({ forwardFromCursor: jump }) => jump());
 }
 
 function nextFrames(n: number): Promise<void> {
@@ -350,6 +228,8 @@ function placeInverseCursor(line: number, column: number | null, word?: string, 
   gotoLine(line);
 }
 
+let inverseClicks = 0;
+
 interface InverseTarget {
   path: string | null;
   line: number;
@@ -373,8 +253,9 @@ async function resolveInverse(
   const mainDoc = resolveEffectiveMainDoc().mainDoc;
   const typst = store.engine.id === "typst";
   try {
+    const click = ++inverseClicks;
     const hit = typst
-      ? await typstInverse(projectId, mainDoc, page, x, y)
+      ? await typstInverse(projectId, mainDoc, page, x, y, () => click === inverseClicks && sameOutputShown(context))
       : await synctexInverse(projectId, mainDoc, page, x, y);
     const latest = hit && currentSyncTexContext(context[0]);
     if (!hit || !latest) return null;
@@ -421,81 +302,6 @@ export async function inverseFromClick(
   }
 }
 
-const MAX_FORWARD_LINES = 40;
-
-export interface CompiledSource {
-  path: string;
-  text: string;
-  current: boolean;
-}
-
-export function compiledSourceText(
-  path: string,
-  expectedCheckpoint: CompileSuccessCheckpoint | null = null,
-): CompiledSource | null {
-  const context = currentSyncTexContext(expectedCheckpoint);
-  const snapshot = context?.[1] ?? useCompileStore.getState().compiledSources;
-  const compiledPath = snapshot ? resolveCompilePath(path, Object.keys(snapshot.texts)) : null;
-  const current = currentSource(path);
-  if (snapshot && compiledPath) {
-    const text = snapshot.texts[compiledPath];
-    return { path: compiledPath, text, current: current === text };
-  }
-  if (context && !context[1] && current !== null) return { path, text: current, current: true };
-  return null;
-}
-
-export async function typesetLinesOf(
-  compiledPath: string,
-  startLine: number,
-  endLine: number,
-  expectedCheckpoint: CompileSuccessCheckpoint | null = null,
-): Promise<SynctexRect[] | null> {
-  const files = useFilesStore.getState();
-  const { projectId } = files;
-  if (!projectId || !files.engineLoaded || !files.engine.capabilities.supports_synctex) return null;
-  const checkpoint = useCompileStore.getState().lastCompileCheckpoint;
-  if (!checkpoint || (expectedCheckpoint && !sameCompileOutput(checkpoint, expectedCheckpoint))) return null;
-  const sameOutput = () => sameCompileOutput(useCompileStore.getState().lastCompileCheckpoint, checkpoint);
-  const mainDoc = resolveEffectiveMainDoc().mainDoc;
-  if (mainDoc !== checkpoint.mainDocument) return null;
-  const typst = files.engine.id === "typst";
-  const first = Math.min(startLine, endLine);
-  const last = Math.min(Math.max(startLine, endLine), first + MAX_FORWARD_LINES - 1);
-  const rects: SynctexRect[] = [];
-  try {
-    for (let line = first; line <= last; line += 1) {
-      const hit: SynctexForwardHit | null = typst
-        ? await typstForward(projectId, mainDoc, compiledPath, line, null)
-        : await synctexForward(projectId, mainDoc, compiledPath, line);
-      if (!sameOutput()) return null;
-      if (!hit) continue;
-      const lines: readonly SynctexRect[] = hit.lines?.length ? hit.lines : [hit];
-      for (const rect of lines) {
-        if (!rects.some((seen) => seen.page === rect.page && seen.x === rect.x && seen.y === rect.y)) {
-          rects.push({ page: rect.page, x: rect.x, y: rect.y, width: rect.width, height: rect.height });
-        }
-      }
-    }
-  } catch (e) {
-    void logError("synctex forward", e);
-    return null;
-  }
-  return rects;
-}
-
 export function sourceText(path: string): string | null {
   return currentSource(path);
-}
-
-export function sourceTexts(): Record<string, string> {
-  const snapshot = useCompileStore.getState().compiledSources?.texts ?? {};
-  const mainDoc = resolveEffectiveMainDoc().mainDoc;
-  const paths = [...new Set([...(mainDoc ? [mainDoc] : []), ...Object.keys(snapshot)])];
-  const texts: Record<string, string> = {};
-  for (const path of paths) {
-    const text = currentSource(path) ?? snapshot[path];
-    if (text !== undefined && text !== null) texts[path] = text;
-  }
-  return texts;
 }

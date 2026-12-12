@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { i18n } from "@/i18n";
 import { isAltGraphCharacter, isUnbindableKey, keyText } from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
@@ -15,8 +16,14 @@ export type ShortcutId =
   | "closeTerminal"
   | "nextTerminal"
   | "previousTerminal"
+  | "splitTerminalSideBySide"
+  | "splitTerminalStacked"
   | "toggleSidebar"
   | "togglePreview"
+  | "toggleDiffPanel"
+  | "assistantModelPicker"
+  | "assistantEffort"
+  | "startDictation"
   | "toggleZenMode"
   | "openFolder"
   | "newWindow"
@@ -53,13 +60,15 @@ export interface ShortcutBinding {
   alt?: boolean;
 }
 
-type ShortcutScope = "notes";
+type ShortcutScope = "notes" | "dock";
 
 export interface ShortcutDefinition {
   id: ShortcutId;
   defaultBinding: ShortcutBinding;
   scope?: ShortcutScope;
 }
+
+const UNBOUND: ShortcutBinding = { key: "" };
 
 const FUNCTION_KEY = /^F(?:[1-9]|1\d|2[0-4])$/;
 const ALT_ARROW_KEY = /^Arrow(?:Left|Right|Up|Down)$/;
@@ -129,15 +138,25 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   {
     id: "closeTerminal",
     defaultBinding: { key: "w", ctrl: true, shift: true },
+    scope: "dock",
   },
   {
     id: "nextTerminal",
     defaultBinding: { key: "PageDown", ctrl: true },
+    scope: "dock",
   },
   {
     id: "previousTerminal",
     defaultBinding: { key: "PageUp", ctrl: true },
+    scope: "dock",
   },
+  platformDefault("splitTerminalSideBySide", { key: "d", mod: true }, { key: "d", mod: true, shift: true }, "dock"),
+  platformDefault(
+    "splitTerminalStacked",
+    { key: "d", mod: true, shift: true },
+    { key: "d", mod: true, shift: true, alt: true },
+    "dock",
+  ),
   {
     id: "toggleSidebar",
     defaultBinding: { key: "b", mod: true },
@@ -145,6 +164,22 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   {
     id: "togglePreview",
     defaultBinding: { key: "p", mod: true, alt: true },
+  },
+  {
+    id: "toggleDiffPanel",
+    defaultBinding: UNBOUND,
+  },
+  {
+    id: "assistantModelPicker",
+    defaultBinding: UNBOUND,
+  },
+  {
+    id: "assistantEffort",
+    defaultBinding: { key: "t", ctrl: true },
+  },
+  {
+    id: "startDictation",
+    defaultBinding: UNBOUND,
   },
   platformDefault("toggleZenMode", { key: "f", mod: true, ctrl: true, shift: true }, { key: "F11", shift: true }),
   {
@@ -232,6 +267,10 @@ const SHORTCUTS_WITHOUT_NOTES = SHORTCUT_DEFINITIONS.filter((definition) => defi
 
 export function shortcutDefinitionsInEffect(notes: boolean): readonly ShortcutDefinition[] {
   return notes ? SHORTCUT_DEFINITIONS : SHORTCUTS_WITHOUT_NOTES;
+}
+
+export function shortcutScopesOverlap(left?: ShortcutScope, right?: ShortcutScope): boolean {
+  return !left || !right || left === right;
 }
 
 function defaultBindings(): ShortcutBindings {
@@ -352,11 +391,27 @@ function isBackquoteBinding(key: string): boolean {
   return key === "`" || key === "~";
 }
 
-export function matchesShortcut(event: KeyboardEvent, binding: ShortcutBinding): boolean {
-  if (isAltGraphCharacter(event)) return false;
+export interface BindingModifiers {
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}
+
+export function bindingModifiers(binding: ShortcutBinding): BindingModifiers {
   const apple = onApplePlatform();
-  const ctrl = Boolean(binding.ctrl) || (!apple && Boolean(binding.mod));
-  const meta = apple && Boolean(binding.mod);
+  return {
+    ctrlKey: Boolean(binding.ctrl) || (!apple && Boolean(binding.mod)),
+    metaKey: apple && Boolean(binding.mod),
+    shiftKey: Boolean(binding.shift),
+    altKey: Boolean(binding.alt),
+  };
+}
+
+export function matchesShortcut(event: KeyboardEvent, binding: ShortcutBinding): boolean {
+  if (!binding.key || isAltGraphCharacter(event)) return false;
+  const apple = onApplePlatform();
+  const { ctrlKey: ctrl, metaKey: meta } = bindingModifiers(binding);
   const key = binding.key.toLowerCase();
   const physicalBackquote = isBackquoteBinding(key) && event.code === "Backquote";
   return (
@@ -438,17 +493,14 @@ export function reservedShortcutAction(binding: ShortcutBinding): ReservedShortc
 }
 
 export function sameShortcutBinding(left: ShortcutBinding, right: ShortcutBinding): boolean {
-  const apple = onApplePlatform();
-  const leftCtrl = Boolean(left.ctrl) || (!apple && Boolean(left.mod));
-  const rightCtrl = Boolean(right.ctrl) || (!apple && Boolean(right.mod));
-  const leftMeta = apple && Boolean(left.mod);
-  const rightMeta = apple && Boolean(right.mod);
+  const a = bindingModifiers(left);
+  const b = bindingModifiers(right);
   return (
     left.key.toLowerCase() === right.key.toLowerCase() &&
-    leftCtrl === rightCtrl &&
-    leftMeta === rightMeta &&
-    Boolean(left.shift) === Boolean(right.shift) &&
-    Boolean(left.alt) === Boolean(right.alt)
+    a.ctrlKey === b.ctrlKey &&
+    a.metaKey === b.metaKey &&
+    a.shiftKey === b.shiftKey &&
+    a.altKey === b.altKey
   );
 }
 
@@ -471,5 +523,6 @@ export function useShortcutKey(id: ShortcutId): string {
 }
 
 export function shortcutLabel(binding: ShortcutBinding): string {
+  if (!binding.key) return i18n.t(($) => $.settings.shortcuts.application.unbound);
   return keyText(bindingKey(binding));
 }

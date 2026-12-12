@@ -35,6 +35,27 @@ export function sameCompileOutput(
   );
 }
 
+export function previewIdentity(checkpoint: CompileSuccessCheckpoint | null, bytes: Uint8Array): string {
+  if (!checkpoint) {
+    return JSON.stringify({
+      projectId: "unverified",
+      mainDocument: "unknown",
+      projectRevision: -1,
+      requestGeneration: -1,
+      outputRevision: -1,
+      byteLength: bytes.byteLength,
+    });
+  }
+  return JSON.stringify({
+    projectId: checkpoint.projectId,
+    mainDocument: checkpoint.mainDocument,
+    projectRevision: checkpoint.projectRevision,
+    requestGeneration: checkpoint.requestGeneration,
+    outputRevision: checkpoint.outputRevision,
+    outputId: checkpoint.outputId,
+  });
+}
+
 interface CreateCompileSuccessCheckpointInput {
   projectId: string;
   mainDocument: string;

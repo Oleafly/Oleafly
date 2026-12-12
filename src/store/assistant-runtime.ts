@@ -1,33 +1,34 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { isWorkspaceScope } from "@/components/ai/chat-run-registry";
 import { followPersistedStore } from "@/lib/storage-sync";
 
 export type AssistantRuntime = "built-in" | "acp";
 
-export const WORKSPACE_RUNTIME_SCOPE = "workspace";
 const SCOPED_DEFAULT = "scoped-default";
 const MAX_SCOPED_RUNTIMES = 100;
 
 interface AssistantRuntimeState {
   runtime: AssistantRuntime;
-  handoffRuntime: AssistantRuntime | null;
   runtimeByScope: Readonly<Record<string, AssistantRuntime>>;
   setRuntime: (runtime: AssistantRuntime) => void;
   setScopeRuntime: (scope: string, runtime: AssistantRuntime) => void;
-  switchToBuiltInForHandoff: () => boolean;
-  /** Shows the CLI assistant for a hand-off without changing the saved choice. */
-  showCliForHandoff: () => void;
 }
 
-export const selectActiveRuntime = (
-  state: Pick<AssistantRuntimeState, "runtime" | "handoffRuntime">,
-): AssistantRuntime => state.handoffRuntime ?? state.runtime;
+type RuntimeHandler = (runtime: AssistantRuntime) => void;
+
+const scopeHandlers = new Map<string, RuntimeHandler>();
+
+export function handleScopeRuntime(scope: string, handler: RuntimeHandler): () => void {
+  scopeHandlers.set(scope, handler);
+  return () => {
+    if (scopeHandlers.get(scope) === handler) scopeHandlers.delete(scope);
+  };
+}
 
 export function selectScopeRuntime(scope: string) {
-  return (
-    state: Pick<AssistantRuntimeState, "runtime" | "handoffRuntime" | "runtimeByScope">,
-  ): AssistantRuntime => {
-    if (scope === WORKSPACE_RUNTIME_SCOPE) return selectActiveRuntime(state);
+  return (state: Pick<AssistantRuntimeState, "runtime" | "runtimeByScope">): AssistantRuntime => {
+    if (isWorkspaceScope(scope)) return state.runtime;
     return state.runtimeByScope[scope] ?? state.runtimeByScope[SCOPED_DEFAULT] ?? "built-in";
   };
 }
@@ -57,24 +58,22 @@ function withScope(
 
 export const useAssistantRuntimeStore = create<AssistantRuntimeState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       runtime: "built-in",
-      handoffRuntime: null,
       runtimeByScope: {},
-      setRuntime: (runtime) => set({ runtime, handoffRuntime: null }),
+      setRuntime: (runtime) => set({ runtime }),
       setScopeRuntime: (scope, runtime) => {
-        if (scope === WORKSPACE_RUNTIME_SCOPE) {
-          set({ runtime, handoffRuntime: null });
+        const handler = scopeHandlers.get(scope);
+        if (handler) {
+          handler(runtime);
+          return;
+        }
+        if (isWorkspaceScope(scope)) {
+          set({ runtime });
           return;
         }
         set((state) => ({ runtimeByScope: withScope(state.runtimeByScope, scope, runtime) }));
       },
-      switchToBuiltInForHandoff: () => {
-        if (selectActiveRuntime(get()) === "built-in") return false;
-        set({ handoffRuntime: "built-in" });
-        return true;
-      },
-      showCliForHandoff: () => set({ handoffRuntime: get().runtime === "acp" ? null : "acp" }),
     }),
     {
       name: "oleafly.assistant-runtime.v1",

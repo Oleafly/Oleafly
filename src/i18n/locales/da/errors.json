@@ -414,11 +414,27 @@
       "unroute_failed": "Oleafly kunne ikke stoppe omdirigeringen af denne agent gennem din nøgle til {{provider}}.",
       "codex_openai_only": "Codex kan kun bruge en OpenAI-nøgle.",
       "no_saved_key": "Der er ingen gemt nøgle til denne udbyder.",
-      "key_kind_unsupported": "Denne agent kan ikke bruge denne type nøgle."
+      "key_kind_unsupported": "Denne agent kan ikke bruge denne type nøgle.",
+      "disconnected_turn": "Forbindelsen blev afbrudt, mens agenten arbejdede.",
+      "disconnected_turn_advice": "Oleafly stoppede agenten. De ændringer, den allerede har lavet, bliver i dine filer."
     },
     "install": {
       "npm_unreachable": "Oleafly kunne ikke få forbindelse til npm-registret på {{host}} ({{code}}). Tjek din netværksforbindelse, din proxy eller din indstilling for npm-registret.",
       "npm_timed_out": "Installationen fra {{host}} tog for lang tid og blev stoppet. Tjek din netværksforbindelse, din proxy eller din indstilling for npm-registret."
+    },
+    "steer": {
+      "refused": "Agenten tog ikke imod denne besked ({{outcome}}).",
+      "unanswered": "Agenten oplyste ikke, om den tog imod denne besked."
+    },
+    "launch": {
+      "tokens_invalid": "Vælg en grænse over nul for automatisk opsummering.",
+      "tokens_above_window": "Vælg en grænse på {{size}} tokens eller mindre for automatisk opsummering. Det er den kontekststørrelse, samtalen angiver.",
+      "unsupported": "Denne agent kan ikke ændre, hvornår den opsummerer samtalen."
+    },
+    "models": {
+      "sign_in": "Log ind på {{agent}} for at se modellerne.",
+      "timed_out": "Agenten var for længe om at vise sine modeller.",
+      "stopped": "Tjekket af modeller stoppede, før det blev færdigt. Prøv igen."
     }
   },
   "font_pack": {
@@ -671,5 +687,12 @@
     "files_not_local": "Vælg filer på denne computer.",
     "related_missing": "Projektet er ikke længere i dit bibliotek, så noten kan ikke knyttes til det.",
     "related_is_note": "En note kan kun knyttes til et projekt, ikke til en anden note."
+  },
+  "chat_tree": {
+    "no_git": "Dette projekt er ikke den øverste mappe i et Git-repository, så Oleafly kan ikke oprette et arbejdstræ til det. Vælg Egen kopi i stedet.",
+    "bare_repository": "Dette projekts Git-repository har ingen arbejdsmappe, så Oleafly kan ikke oprette et arbejdstræ ud fra det. Vælg Egen kopi i stedet.",
+    "no_commits": "Dette projekts Git-repository har ingen commits endnu. Commit dine filer én gang, og prøv igen, eller vælg Egen kopi.",
+    "too_large": "Dette projekt er for stort til sit eget arbejdsområde. Et chatarbejdsområde kan rumme op til {{files}} filer og {{gigabytes}} GB.",
+    "missing": "Denne chats arbejdsområde findes ikke længere. Det er muligvis blevet kasseret."
   }
 }

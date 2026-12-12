@@ -1458,7 +1458,7 @@ async function preloadBibliographies(
 
 function releaseIdleAgents(projectId: string): void {
   void import("@/store/acp-sessions")
-    .then(({ useAcpSessionsStore }) => useAcpSessionsStore.getState().releaseProject(projectId))
+    .then(({ useAcpSessionsStore }) => useAcpSessionsStore.getState().releaseProject(projectId, () => useFilesStore.getState().projectId !== projectId))
     .catch((error: unknown) => logError("disconnect idle agents", error));
 }
 

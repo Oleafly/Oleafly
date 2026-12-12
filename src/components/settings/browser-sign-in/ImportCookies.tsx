@@ -260,7 +260,7 @@ function ImportCookiesDialog({
                 {chosen ? <ProfileLabel profile={chosen} icon={icons[chosen.browser]} /> : null}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="z-[130]">
+            <SelectContent>
               {profiles.map((profile) => (
                 <SelectItem
                   key={keyOf(profile)}

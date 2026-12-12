@@ -113,7 +113,7 @@ export class NotesPage {
   }
 
   get composer(): Locator {
-    return this.page.getByRole("combobox", { name: "Assistant", exact: true });
+    return this.page.getByRole("combobox", { name: /^Message / });
   }
 
   get conversation(): Locator {

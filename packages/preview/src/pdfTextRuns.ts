@@ -5,12 +5,13 @@ interface TextItemLike {
   transform: number[];
   width: number;
   fontName: string;
+  dir?: string;
   hasEOL?: boolean;
 }
 
 interface TextContentLike {
   items: readonly (TextItemLike | { type: string })[];
-  styles: Record<string, { ascent?: number } | undefined>;
+  styles: Record<string, { ascent?: number; fontFamily?: string } | undefined>;
 }
 
 interface ViewportLike {
@@ -30,8 +31,12 @@ export function pdfTextRuns(content: TextContentLike, unrotated: ViewportLike): 
     if (!("str" in item)) return [];
     const [, , c, d, e, f] = item.transform;
     const height = Math.hypot(c, d);
-    const ascent = content.styles[item.fontName]?.ascent || DEFAULT_ASCENT;
+    const style = content.styles[item.fontName];
+    const ascent = style?.ascent || DEFAULT_ASCENT;
     const [x, baseline] = unrotated.convertToViewportPoint(e, f);
-    return [{ str: item.str, x, top: baseline - height * ascent, width: item.width, height, hasEOL: item.hasEOL }];
+    const run: PdfTextRun = { str: item.str, x, top: baseline - height * ascent, width: item.width, height, hasEOL: item.hasEOL };
+    if (style?.fontFamily) run.fontFamily = style.fontFamily;
+    if (item.dir === "rtl") run.rtl = true;
+    return [run];
   });
 }

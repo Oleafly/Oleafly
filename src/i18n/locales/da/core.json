@@ -380,10 +380,6 @@
         "label": "Syn",
         "title": "Tager imod billeder"
       }
-    },
-    "listChange": {
-      "none": "Ingen ændringer",
-      "summary": "{{added}} tilføjet, {{removed}} fjernet"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "Fjernede TinyTeX."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Læs artikel",
-      "alphaxivSearch": "Søg i artikler",
-      "compile": "Kompiler dokumentet",
-      "getLog": "Læs kompileringsloggen",
-      "insertFigure": "Indsæt figur",
-      "listFiles": "Vis projektets filer",
-      "literatureSearch": "Søg i litteratur",
-      "previewFigure": "Forhåndsvis figur",
-      "projectLibrarySearch": "Søg i projektets kilder",
-      "projectMap": "Kortlæg projektet",
-      "readFile": "Læs fil",
-      "readLinkedFile": "Læs tilknyttet fil",
-      "readPdfText": "Læs den kompilerede PDF",
-      "readResearchRootFile": "Læs tilknyttet fil",
-      "runCommand": "Kør kommando",
-      "searchProject": "Søg i projektet",
-      "sendMessage": "Opdater den uddelegerede opgave",
-      "spawnAgent": "Start en uddelegeret opgave",
-      "verifyCitation": "Kontroller citation",
-      "verifyPdfPages": "Kontroller sider i PDF",
-      "waitAgent": "Vent på den uddelegerede opgave"
-    },
     "skillsBudgetNotice": "Codex kunne ikke vise alle sine færdigheder. Den holder 2 % af kontekstbudgettet til beskrivelser af færdigheder, så skær ned i mappen med færdigheder, eller bed om en færdighed ved navn.",
     "status": {
       "cancelled": "Stoppet",
-      "declined": "Afvist",
-      "done": "Færdig",
-      "failed": "Mislykkedes",
-      "failedWithCode": "Mislykkedes med afslutningskode {{code}}",
-      "interrupted": "Afbrudt",
-      "running": "Kører",
       "timedOut": "Fik timeout"
     },
     "summary": {
       "citationUnverified": "Der blev ikke fundet nogen matchende post",
       "citationVerified": "Bekræftet af citationstjenesten",
       "compileFailed": "Kompileringen mislykkedes",
+      "compileSkipped": "Kompilering sprunget over",
       "compileSucceeded": "Kompileret uden problemer",
       "diagnostics_one": "{{count}} diagnostik",
       "diagnostics_other": "{{count}} diagnostikker",

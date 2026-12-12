@@ -337,6 +337,14 @@
       "keywords": "pdf forhåndsvisning vis skjul delt bare editor",
       "label": "Vis eller skjul PDF-forhåndsvisning"
     },
+    "detachPreview": {
+      "keywords": "pdf forhåndsvisning eget nytt vindu løsne andre skjerm",
+      "label": "Åpne PDF-en i et nytt vindu"
+    },
+    "dockPreview": {
+      "keywords": "pdf forhåndsvisning fest tilbake koble til vindu",
+      "label": "Fest PDF-en tilbake"
+    },
     "swapEditorPreview": {
       "keywords": "bytt om editor forhåndsvisning pdf sider rute rekkefølge oppsett swap preview sides pane order layout",
       "label": "Bytt om editor og forhåndsvisning"
@@ -425,6 +433,18 @@
     "saveSnippet": {
       "keywords": "kodebit snippet mal lagre merket utvalg gjenbruk",
       "label": "Lagre det merkede som kodebit"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "flytt terminal under nedenfor assistent samtale kolonne stable feste move terminal under below assistant chat column stack dock",
+      "label": "Flytt terminalen under assistenten"
+    },
+    "showDiff": {
+      "label": "Vis diffen",
+      "keywords": "diff endringer runde redigeringer agent gjennomgang sammenlign diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Start diktering",
+      "keywords": "dikter diktering stemme tale mikrofon transkriber dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -550,7 +570,8 @@
   },
   "devMenu": {
     "inspect": "Inspiser",
-    "refreshApp": "Oppdater appen"
+    "refreshApp": "Oppdater appen",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1086,7 +1107,7 @@
         "saveFailed": "Bryteren for PhiTeX kunne ikke lagres. Prøv igjen."
       },
       "pdfReview": {
-        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. I assistentens Gå gjennom-liste kan du også angre eller gjøre om én enkelt endring i en fil. Av som standard så lenge funksjonen er i beta.",
+        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Du kan også godta eller tilbakestille hver endring assistenten gjør. Av som standard så lenge funksjonen er i beta.",
         "label": "PDF-gjennomgang"
       },
       "researchTasks": {
@@ -1259,7 +1280,7 @@
     "continueMerge": "Fullfør flettingen",
     "copyCommitId": "Kopier commit-ID-en",
     "create": "Opprett",
-    "createBranch": "Opprett gren…",
+    "createBranch": "Opprett gren",
     "credentialRemoved": "Fjernet den lagrede hemmeligheten fra denne Git-remoten.",
     "credentialWarning": "Eldre versjoner av Oleafly lagret en hemmelighet i denne Git-remoten.",
     "discard": "Forkast endringene",
@@ -1345,7 +1366,14 @@
     "workingChangeCount_one": "{{count}} endring i arbeidstreet",
     "workingChangeCount_other": "{{count}} endringer i arbeidstreet",
     "useCurrent": "Bruk den nåværende",
-    "useIncoming": "Bruk den innkommende"
+    "useIncoming": "Bruk den innkommende",
+    "openChanges": "Åpne endringene",
+    "searchRefs": "Søk i refs",
+    "searchRefsLabel": "Søk i refs",
+    "currentBranchTag": "gjeldende",
+    "worktreeBranchTag": "arbeidstre",
+    "noBranchMatch": "Ingen grener passer",
+    "finishMergeToSwitch": "Fullfør flettingen før du bytter gren."
   },
   "splash": {
     "initializing": "Starter opp Oleafly",

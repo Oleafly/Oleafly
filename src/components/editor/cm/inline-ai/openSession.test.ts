@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import {
@@ -127,5 +127,63 @@ describe("openInlineEditWithInstruction", () => {
       instruction: "Shorten",
       phase: "prompting",
     });
+  });
+});
+
+describe("openInlineEditWithInstruction settling", () => {
+  beforeEach(() => useInlineEditStore.getState().reset());
+
+  function liveEditor(doc: string, anchor: number, head: number) {
+    const editor = { state: EditorState.create({ doc, selection: { anchor, head } }) };
+    const apply = (from: number, to: number, insert: string) => {
+      editor.state = editor.state.update({ changes: { from, to, insert } }).state;
+    };
+    return { view: editor as unknown as EditorView, apply };
+  }
+
+  function review(proposed: string) {
+    const store = useInlineEditStore.getState();
+    store.startStreaming();
+    store.appendProposed(proposed);
+    store.finishReviewing();
+  }
+
+  it("reports an accepted proposal once, with its original and proposed text", () => {
+    const { view, apply } = liveEditor("hello world", 0, 5);
+    const settled = vi.fn();
+    openInlineEditWithInstruction(view, "Shorten", settled);
+    review("hi");
+    apply(0, 5, "hi");
+    useInlineEditStore.getState().reset();
+    expect(settled).toHaveBeenCalledTimes(1);
+    expect(settled).toHaveBeenCalledWith({ accepted: true, original: "hello", proposed: "hi" });
+    useInlineEditStore.getState().open({ from: 0, to: 1, original: "x" });
+    useInlineEditStore.getState().reset();
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a rejected or stopped session as not accepted", () => {
+    const rejected = vi.fn();
+    openInlineEditWithInstruction(liveEditor("hello world", 0, 5).view, "Shorten", rejected);
+    review("hi");
+    useInlineEditStore.getState().reset();
+    expect(rejected).toHaveBeenCalledWith({ accepted: false, original: "hello", proposed: "hi" });
+
+    const stopped = vi.fn();
+    openInlineEditWithInstruction(liveEditor("hello world", 0, 5).view, "Shorten", stopped);
+    useInlineEditStore.getState().startStreaming();
+    useInlineEditStore.getState().reset();
+    expect(stopped).toHaveBeenCalledWith({ accepted: false, original: "hello", proposed: "" });
+  });
+
+  it("keeps waiting through a retry and settles when a withdrawn session is replaced", () => {
+    const settled = vi.fn();
+    openInlineEditWithInstruction(liveEditor("hello world", 0, 5).view, "Shorten", settled);
+    review("hi");
+    useInlineEditStore.setState((state) => (state.session ? { session: { ...state.session, phase: "prompting" } } : state));
+    expect(settled).not.toHaveBeenCalled();
+    useInlineEditStore.getState().withdraw();
+    useInlineEditStore.getState().open({ from: 0, to: 1, original: "x" });
+    expect(settled).toHaveBeenCalledWith({ accepted: false, original: "hello", proposed: "hi" });
   });
 });

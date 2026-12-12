@@ -1,9 +1,13 @@
 import { type ComponentProps, Suspense } from "react";
+import { loadNamespace } from "@/i18n";
 import { lazy } from "@/lib/preloadable";
 import type { TurnChangesCard as Card } from "./TurnChangesCard";
 
 const TurnChangesCard = lazy(
-  () => import("./TurnChangesCard").then((module) => ({ default: module.TurnChangesCard })),
+  () =>
+    Promise.all([import("./TurnChangesCard"), loadNamespace("annotations")]).then(([module]) => ({
+      default: module.TurnChangesCard,
+    })),
   { warm: true },
 );
 

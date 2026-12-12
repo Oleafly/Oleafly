@@ -1,24 +1,23 @@
 import type { CollabDocMessage, CollabDocOpened, CollabTextOperation } from "@oleafly/backend-port";
 import { TextOperation } from "@/features/collab/live/ot";
 import type { RemoteSessionTransport } from "@/features/collab/live/remote-session";
-import {
-  type ClientFrame,
-  type CollabChatMessage,
-  type CollabPresenceActivity,
-  type CollabEditMode,
-  type CollabOutputInfo,
-  type CollabProjectRole,
-  type CompileSettings,
-  parseServerFrame,
-  presenceFrame,
-  type RequestFrame,
-  type ServerFrame,
-  type SuggestionsFrame,
-  type ThreadsFrame,
-  type WebFeatures,
-  type WebFile,
-  type WebPeer,
-  type WebPerson,
+import { parseServerFrame, presenceFrame } from "./frames";
+import type {
+  ClientFrame,
+  CollabChatMessage,
+  CollabPresenceActivity,
+  CollabEditMode,
+  CollabOutputInfo,
+  CollabProjectRole,
+  CompileSettings,
+  RequestFrame,
+  ServerFrame,
+  SuggestionsFrame,
+  ThreadsFrame,
+  WebFeatures,
+  WebFile,
+  WebPeer,
+  WebPerson,
 } from "./protocol";
 
 export interface SocketHandlers {

@@ -1,175 +1,187 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import type { RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { ChatMessage } from "@/store/chats";
-import { cn } from "@/lib/utils";
-import { CHAT_SCROLL_TO_INDEX_EVENT } from "./MessageList";
+import { MarkRail } from "@/components/ui/mark-rail";
+import { CHAT_SCROLL_TO_INDEX_EVENT, prefersReducedMotion } from "@/components/ai/chat-scroll";
 
-function tickWidth(length: number): number {
-  return Math.round(8 + Math.min(20, Math.log2(length + 1) * 2.6));
+const MIN_WIDTH_REM = 40;
+const RAIL_INSET_PX = 236;
+const MIN_RAIL_PX = 64;
+const MIN_PITCH_PX = 5;
+const MAX_PITCH_PX = 10;
+const END_PX = 4;
+const FISHEYE_REM = [1.5, 1, 0.625, 0.5];
+
+interface Prompt {
+  readonly index: number;
+  readonly text: string;
+}
+
+interface Strip {
+  readonly first: number;
+  readonly last: number;
+  readonly index: number;
+  readonly text: string;
 }
 
 function firstLine(text: string): string {
   const trimmed = text.trim();
-  const nl = trimmed.indexOf("\n");
-  return nl === -1 ? trimmed : trimmed.slice(0, nl);
+  const end = trimmed.indexOf("\n");
+  return end === -1 ? trimmed : trimmed.slice(0, end);
 }
 
-function turnPreview(messages: ChatMessage[], index: number): {
-  user: string;
-  assistant: string;
-} {
-  const message = messages[index];
-  if (!message) return { user: "", assistant: "" };
-  const next = messages[index + 1];
-  return {
-    user: message.content,
-    assistant: next?.role === "assistant" ? next.content : "",
-  };
+function replyAfter(messages: readonly ChatMessage[], index: number): string {
+  for (let next = index + 1; next < messages.length && messages[next].role !== "user"; next++) {
+    if (messages[next].content.trim()) return messages[next].content.trim();
+  }
+  return "";
+}
+
+function stripsOf(prompts: readonly Prompt[], capacity: number): Strip[] {
+  const size = Math.max(1, Math.ceil(prompts.length / Math.max(1, capacity)));
+  const strips: Strip[] = [];
+  for (let first = 0; first < prompts.length; first += size) {
+    const last = Math.min(prompts.length, first + size) - 1;
+    strips.push({ first, last, index: prompts[first].index, text: prompts[first].text });
+  }
+  return strips;
+}
+
+function remPixels(): number {
+  return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+}
+
+function atEnd(scroller: HTMLElement): boolean {
+  return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= END_PX;
+}
+
+function visibleIndexes(scroller: HTMLElement): readonly [number, number] | null {
+  const box = scroller.getBoundingClientRect();
+  let first = Number.POSITIVE_INFINITY;
+  let last = -1;
+  for (const row of scroller.querySelectorAll<HTMLElement>("[data-mm-index]")) {
+    const rect = row.getBoundingClientRect();
+    if (rect.bottom <= box.top || rect.top >= box.bottom || rect.height === 0) continue;
+    const index = Number(row.dataset.mmIndex);
+    first = Math.min(first, index);
+    last = Math.max(last, index);
+  }
+  if (last >= 0) return atEnd(scroller) ? [last, last] : [first, last];
+  const reported = Number(scroller.dataset.chatVisibleIndex);
+  return Number.isInteger(reported) ? [reported, reported] : null;
+}
+
+function useScrollerBox(scrollRef: RefObject<HTMLDivElement | null>) {
+  const [box, setBox] = useState({ wide: false, height: 0 });
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const measure = () => {
+      const wide = element.clientWidth >= MIN_WIDTH_REM * remPixels();
+      const height = element.clientHeight;
+      setBox((current) => (current.wide === wide && current.height === height ? current : { wide, height }));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [scrollRef]);
+  return box;
 }
 
 export function ChatMinimap({
   scrollRef,
   messages,
-  visible,
 }: Readonly<{
   scrollRef: RefObject<HTMLDivElement | null>;
   messages: ChatMessage[];
-  visible: boolean;
+  visible?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const prompts = useMemo(
     () =>
-      messages
-        .map((message, index) => ({ message, index }))
-        .filter((entry) => entry.message.role === "user"),
+      messages.flatMap((message, index): Prompt[] => (message.role === "user" ? [{ index, text: message.content }] : [])),
     [messages],
   );
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [hover, setHover] = useState<{ index: number; top: number } | null>(null);
-  const rafRef = useRef(0);
+  const box = useScrollerBox(scrollRef);
+  const [range, setRange] = useState<readonly [number, number] | null>(null);
+  const frameRef = useRef(0);
 
-  const updateActive = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const virtualIndex = Number(el.dataset.chatVisibleIndex);
-    if (Number.isInteger(virtualIndex)) {
-      const active = [...prompts].reverse().find((entry) => entry.index <= virtualIndex);
-      setActiveIndex(active?.index ?? prompts[0]?.index ?? null);
-      return;
-    }
-    const marker = el.scrollTop + el.clientHeight / 2;
-    let active: number | null = null;
-    for (const { index } of prompts) {
-      const node = el.querySelector<HTMLElement>(`[data-mm-index="${index}"]`);
-      if (node && node.offsetTop <= marker) active = index;
-    }
-    setActiveIndex(active ?? prompts[0]?.index ?? null);
-  }, [scrollRef, prompts]);
+  const railHeight = Math.max(MIN_RAIL_PX, box.height - RAIL_INSET_PX);
+  const capacity = Math.floor(railHeight / MIN_PITCH_PX);
+  const strips = useMemo(() => stripsOf(prompts, capacity), [prompts, capacity]);
+  const shown = prompts.length >= 2 && box.wide;
+
+  const measure = useCallback(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const next = visibleIndexes(element);
+    setRange((current) =>
+      current?.[0] === next?.[0] && current?.[1] === next?.[1] ? current : next,
+    );
+  }, [scrollRef]);
 
   useLayoutEffect(() => {
-    if (visible) updateActive();
-  }, [updateActive, visible]);
+    void messages;
+    if (shown) measure();
+  }, [measure, shown, messages]);
 
   useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || !visible) return;
+    const element = scrollRef.current;
+    if (!element || !shown) return;
     const schedule = () => {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(updateActive);
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = requestAnimationFrame(measure);
     };
-    el.addEventListener("scroll", schedule, { passive: true });
-    el.addEventListener("oleafly:chat-visible-index", schedule);
+    element.addEventListener("scroll", schedule, { passive: true });
+    element.addEventListener("oleafly:chat-visible-index", schedule);
     return () => {
-      el.removeEventListener("scroll", schedule);
-      el.removeEventListener("oleafly:chat-visible-index", schedule);
-      cancelAnimationFrame(rafRef.current);
+      element.removeEventListener("scroll", schedule);
+      element.removeEventListener("oleafly:chat-visible-index", schedule);
+      cancelAnimationFrame(frameRef.current);
     };
-  }, [scrollRef, updateActive, visible]);
+  }, [measure, scrollRef, shown]);
 
-  if (!visible || prompts.length < 2) return null;
+  if (!shown) return null;
 
-  const scrollTo = (index: number) => {
-    const el = scrollRef.current;
-    const node = el?.querySelector<HTMLElement>(`[data-mm-index="${index}"]`);
-    if (!el) return;
-    if (node) {
-      el.scrollTo({ top: Math.max(0, node.offsetTop - 12), behavior: "smooth" });
-      return;
-    }
-    el.dispatchEvent(
+  const lit = (strip: Strip) => {
+    if (!range) return false;
+    const start = prompts[strip.first].index;
+    const end = strip.last + 1 < prompts.length ? prompts[strip.last + 1].index : messages.length;
+    return start <= range[1] && end > range[0];
+  };
+  const current = Math.max(0, strips.findIndex(lit));
+  const pitch = Math.min(MAX_PITCH_PX, Math.max(MIN_PITCH_PX, railHeight / strips.length));
+
+  const jump = (index: number) => {
+    scrollRef.current?.dispatchEvent(
       new CustomEvent(CHAT_SCROLL_TO_INDEX_EVENT, {
-        detail: { index, behavior: "smooth" },
+        detail: { index, behavior: prefersReducedMotion() ? "auto" : "smooth" },
       }),
     );
   };
 
-  const preview = hover ? turnPreview(messages, hover.index) : null;
-
   return (
-    <nav
-      className="pointer-events-none absolute inset-y-0 left-0 z-20"
-      aria-label={t(($) => $.ai.minimap.ariaLabel)}
-    >
-      <div className="pointer-events-auto absolute inset-y-0 left-1.5 flex flex-col items-start justify-center gap-2">
-        {prompts.map(({ message, index }) => {
-          const active = index === activeIndex;
-          const width = tickWidth(message.content.length);
-          return (
-            <button
-              type="button"
-              key={index}
-              onClick={() => scrollTo(index)}
-              onMouseEnter={(event) =>
-                setHover({
-                  index,
-                  top:
-                    event.currentTarget.offsetTop +
-                    event.currentTarget.offsetHeight / 2,
-                })
-              }
-              onMouseLeave={() =>
-                setHover((current) => (current?.index === index ? null : current))
-              }
-              aria-label={t(($) => $.ai.minimap.jumpTo, { text: firstLine(message.content) })}
-              className="group flex h-3 items-center"
-              title={firstLine(message.content)}
-            >
-              <span
-                className={cn(
-                  "block h-[2px] rounded-full transition-all duration-150",
-                  active
-                    ? "bg-foreground"
-                    : "bg-muted-foreground/40 group-hover:bg-muted-foreground/75",
-                )}
-                style={{ width: active ? width + 8 : width }}
-              />
-            </button>
-          );
-        })}
-        {hover && preview && (preview.user || preview.assistant) && (
-          <div
-            className="pointer-events-none absolute left-8 z-30 w-72 max-w-[70vw] -translate-y-1/2 rounded-lg border bg-popover p-3 text-xs shadow-xl"
-            style={{ top: hover.top }}
-          >
-            <p className="line-clamp-2 font-semibold text-popover-foreground">
-              {firstLine(preview.user)}
-            </p>
-            {preview.assistant && (
-              <p className="mt-1 line-clamp-3 whitespace-pre-wrap break-words text-muted-foreground">
-                {preview.assistant.trim()}
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-    </nav>
+    <div className="pointer-events-none absolute inset-y-0 left-0 z-20 flex w-12 items-center justify-center">
+      <MarkRail
+        label={t(($) => $.ai.minimap.ariaLabel)}
+        edge="left"
+        marks={strips.map((strip) => ({
+          key: strip.index,
+          label: t(($) => $.ai.minimap.jumpTo, { text: firstLine(strip.text) }),
+        }))}
+        current={current}
+        rowHeight={pitch}
+        width={(mark, lens) => FISHEYE_REM[Math.min(Math.abs(mark - (lens ?? current)), FISHEYE_REM.length - 1)]}
+        preview={(mark) => {
+          const title = firstLine(strips[mark].text);
+          const body = replyAfter(messages, strips[mark].index);
+          return title || body ? { title, body } : null;
+        }}
+        onSelect={(mark) => jump(strips[mark].index)}
+        markClassName="w-8 pl-1"
+      />
+    </div>
   );
 }

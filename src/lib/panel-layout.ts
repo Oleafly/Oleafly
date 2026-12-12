@@ -582,6 +582,24 @@ function sameLayout(a: Layout, b: Layout): boolean {
   return samePanels(a, ids) && ids.every((id) => sameSize(a[id] ?? 0, b[id] ?? 0));
 }
 
+export function handedOver(layout: Layout, gone: string, heir: string): Layout | null {
+  const share = layout[gone];
+  const kept = layout[heir];
+  if (share === undefined || kept === undefined) return null;
+  return Object.fromEntries(
+    Object.entries(layout).flatMap(([id, size]) => {
+      if (id === gone) return [];
+      return [[id, id === heir ? kept + share : size]];
+    }),
+  );
+}
+
+export function layoutToSettle(current: Layout, target: Layout, present: string | null, shown: boolean): Layout | "wait" | null {
+  if (samePanels(current, Object.keys(target))) return sameLayout(current, target) ? null : target;
+  if (present === null) return null;
+  return (current[present] !== undefined) === shown ? null : "wait";
+}
+
 function isCollapsedIn(layout: Layout, panelId: string, collapsedSize: number): boolean {
   const size = layout[panelId];
   return size !== undefined && sameSize(size, collapsedSize);

@@ -5,11 +5,10 @@ import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, ChevronRight, Cop
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { isNullfontMissingCharacter, parseLatexLog, type LogDiagnostic } from "@oleafly/latex";
-import { compileLogCleared, useCompileStore, type CompileState } from "@/store/compile";
-import { useFilesStore } from "@/store/files";
+import type { CompileState } from "@/store/compile";
+import { usePreviewHost, useWorkspace } from "@/components/preview/preview-host";
 import type { CompileError } from "@/lib/tauri";
 import { BUILD_FILE_DAMAGED_CODE, translatedLogNote } from "@/lib/compile-error-codes";
-import { openFileAndGotoLine } from "@/features/synctex";
 import { cn } from "@/lib/utils";
 import { objectKey } from "@/lib/react-key";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -202,12 +201,10 @@ function extractErrorExcerpt(log: string, message: string): string {
   return excerpt.join("\n").trimEnd();
 }
 
-const LogNavigation = createContext(openFileAndGotoLine);
-const LogRecompile = createContext<(() => void) | null>(null);
+type OpenLocation = (file: string | null, line: number, column?: number) => void;
 
-function recompileStoredFromScratch(): void {
-  void useCompileStore.getState().recompile({ fromScratch: true });
-}
+const LogNavigation = createContext<OpenLocation>(() => {});
+const LogRecompile = createContext<(() => void) | null>(null);
 
 const CompileErrorDetails = lazy(() =>
   import("./compile-log-details").then((module) => ({ default: module.CompileErrorDetails })), { warm: true });
@@ -348,7 +345,7 @@ const SEVERITY_DOT: Record<LogDiagnostic["severity"], string> = {
 interface RowContext {
   t: LogT;
   displayText: (text: string) => string;
-  openLocation: typeof openFileAndGotoLine;
+  openLocation: OpenLocation;
 }
 
 const LogRows = createContext<RowContext | null>(null);
@@ -379,7 +376,7 @@ const DiagnosticCard = memo(function DiagnosticCard({ d }: Readonly<{ d: LogDiag
               <button
                 type="button"
                 data-tooltip={t(($) => $.editor.log.goToLocation)}
-                onClick={() => void openLocation(d.file, d.line as number)}
+                onClick={() => openLocation(d.file, d.line as number)}
                 className="mt-0.5 flex items-center gap-0.5 rounded font-mono text-[0.65625rem] text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 {displayText(location)}
@@ -619,35 +616,33 @@ function coversElement(range: Range, element: Element): boolean {
   );
 }
 
-export function LogPane({
-  snapshot,
-  onOpenLocation = openFileAndGotoLine,
-  onClearLog,
-  onRecompileFromScratch = recompileStoredFromScratch,
-}: Readonly<{
-  snapshot?: Pick<CompileState, "log" | "errors" | "status" | "diagnostics"> & { mainDoc: string; logCleared?: boolean };
-  onOpenLocation?: typeof openFileAndGotoLine;
-  onClearLog?: () => void;
-  onRecompileFromScratch?: () => void;
-}> = {}) {
+function emptyLogText(
+  t: LogT,
+  { status, logCleared, compileTimeMs }: Readonly<{ status: CompileState["status"]; logCleared: boolean; compileTimeMs: number | null }>,
+): string {
+  if (logCleared) return t(($) => $.editor.log.cleared);
+  if (status !== "success") return t(($) => $.editor.log.empty);
+  return compileTimeMs
+    ? t(($) => $.editor.log.compiledIn, { seconds: (compileTimeMs / 1000).toFixed(1) })
+    : t(($) => $.editor.log.compiledClean);
+}
+
+export function LogPane() {
   const { t } = useTranslation(["common", "editor"]);
+  const host = usePreviewHost();
   const displayText = useDisplayText();
-  const storedLog = useCompileStore((s) => s.log);
-  const storedErrors = useCompileStore((s) => s.errors);
-  const storedStatus = useCompileStore((s) => s.status);
-  const storedDiagnostics = useCompileStore((s) => s.diagnostics);
-  const storedLogCleared = useCompileStore(compileLogCleared);
-  const clearStoredLog = useCompileStore((s) => s.clearLog);
-  const storedMainDoc = useFilesStore((s) => s.mainDoc);
-  const source = snapshot ?? {
-    log: storedLog, errors: storedErrors, status: storedStatus, diagnostics: storedDiagnostics, mainDoc: storedMainDoc,
-    logCleared: storedLogCleared,
-  };
-  const { status, mainDoc } = source;
-  const logCleared = source.logCleared === true;
-  const log = logCleared ? "" : source.log;
-  const errors = logCleared ? NO_ERRORS : source.errors;
-  const diagnostics = logCleared ? null : source.diagnostics;
+  const status = useWorkspace((workspace) => workspace?.status ?? "idle");
+  const logCleared = useWorkspace((workspace) => workspace?.logCleared === true);
+  const log = useWorkspace((workspace) => (workspace && !workspace.logCleared ? workspace.log : ""));
+  const errors = useWorkspace((workspace) => (workspace && !workspace.logCleared ? workspace.errors : NO_ERRORS));
+  const diagnostics = useWorkspace((workspace) => (workspace && !workspace.logCleared ? workspace.diagnostics : null));
+  const compileTimeMs = useWorkspace((workspace) => workspace?.compileTimeMs ?? null);
+  const mainDoc = useWorkspace((workspace) => workspace?.mainDoc ?? "");
+  const onOpenLocation = useCallback<OpenLocation>(
+    (file, line, column) => host.send({ action: "source-location", file, line, column }),
+    [host],
+  );
+  const onRecompileFromScratch = useCallback(() => host.send({ action: "compile", fromScratch: true }), [host]);
   const scrollBoxRef = useRef<HTMLDivElement>(null);
   const followTailRef = useRef(true);
   const tailFrameRef = useRef<number | null>(null);
@@ -766,7 +761,7 @@ export function LogPane({
           <DiagnosticGroup label={t(($) => $.editor.log.info)} items={groups.infos} scrollRef={scrollBoxRef} />
           {!log && errors.length === 0 && (
             <p className="text-[0.6875rem] text-muted-foreground">
-              {logCleared ? t(($) => $.editor.log.cleared) : t(($) => $.editor.log.empty)}
+              {emptyLogText(t, { status, logCleared, compileTimeMs })}
             </p>
           )}
           {log && (
@@ -775,7 +770,7 @@ export function LogPane({
               log={log}
               defaultOpen={errors.length === 0}
               clearDisabled={status === "compiling"}
-              onClear={onClearLog ?? clearStoredLog}
+              onClear={() => host.send({ action: "clear-log" })}
             />
           )}
         </div>

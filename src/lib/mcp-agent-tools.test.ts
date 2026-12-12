@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConfirmFn, ToolApprovalRequest } from "@/lib/ai-tools";
 import type { McpAgentServer } from "@/lib/tauri";
 import { mcpAgentToolAuthorize, mcpAgentToolCall } from "@/lib/tauri";
-import { createMcpRuntimeToolsets } from "./mcp-agent-tools";
+import { createMcpRuntimeToolsets, mcpAgentToolIdentity } from "./mcp-agent-tools";
 
 vi.mock("@/lib/tauri", () => ({
   mcpAgentToolsList: vi.fn(),
@@ -68,7 +68,8 @@ describe("Assistant MCP tool adapter", () => {
       isActive: () => true,
     })[0].tools.mcp__papers__search_papers;
 
-    await expect(tool.execute?.({ query: "tool managers" })).resolves.toEqual({
+    const execute = tool.execute as (input: unknown, context: { toolCallId: string }) => Promise<unknown>;
+    await expect(execute({ query: "tool managers" }, { toolCallId: "tool-1-0-call_search" })).resolves.toEqual({
       content: [{ type: "text", text: "Found it" }],
     });
     expect(confirm).toHaveBeenCalledWith(
@@ -79,6 +80,7 @@ describe("Assistant MCP tool adapter", () => {
           server: "Papers",
           tool: "search_papers",
           argumentsPreview: '{\n  "query": "tool managers"\n}',
+          argumentsKey: '{"query":"tool managers"}',
         },
       }),
     );
@@ -88,6 +90,7 @@ describe("Assistant MCP tool adapter", () => {
       "search_papers",
       { query: "tool managers" },
       "run-1",
+      "tool-1-0-call_search",
     );
     expect(call).toHaveBeenCalledWith(
       "project-1",
@@ -348,5 +351,33 @@ describe("Assistant MCP tool adapter", () => {
       content: [{ type: "text", text: "Text only" }],
     });
     expect(onImage).not.toHaveBeenCalled();
+  });
+
+  it("hands back a result with no content list as the server sent it", async () => {
+    const onImage = vi.fn();
+    call.mockResolvedValueOnce({ structuredContent: { rows: 2 } }).mockResolvedValueOnce("42 papers");
+    const tool = createMcpRuntimeToolsets(SERVERS, {
+      confirm: vi.fn(async () => true),
+      onImage,
+      projectId: () => "project-1",
+      runId: () => "run-1",
+      isActive: () => true,
+    })[0].tools.mcp__papers__search_papers;
+
+    await expect(tool.execute?.({ query: "rows" })).resolves.toEqual({ structuredContent: { rows: 2 } });
+    await expect(tool.execute?.({ query: "count" })).resolves.toBe("42 papers");
+    expect(onImage).not.toHaveBeenCalled();
+  });
+});
+
+describe("mcpAgentToolIdentity", () => {
+  it("finds the server and tool behind an agent tool name", () => {
+    expect(mcpAgentToolIdentity("mcp__papers__search_papers", SERVERS)).toEqual({ server: "Papers", tool: "search_papers" });
+  });
+
+  it("knows nothing about names no server lists", () => {
+    expect(mcpAgentToolIdentity("mcp__papers__missing", SERVERS)).toBeNull();
+    expect(mcpAgentToolIdentity("read_file", SERVERS)).toBeNull();
+    expect(mcpAgentToolIdentity("mcp__papers__search_papers", [])).toBeNull();
   });
 });

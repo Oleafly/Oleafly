@@ -18,7 +18,8 @@
     "aqua": "Aqua",
     "cyan": "Cyan",
     "mint": "Mint",
-    "spring": "Forårsgrøn"
+    "spring": "Forårsgrøn",
+    "custom": "Tilpasset farve"
   },
   "home": {
     "searchLabel": "Søg i projekter",
@@ -396,12 +397,12 @@
         }
       },
       "put": {
-        "menu": "Læg på Overleaf",
-        "title": "Læg på Overleaf",
+        "menu": "Upload til Overleaf",
+        "title": "Upload til Overleaf",
         "description": "Oleafly uploader dette projekt som et nyt Overleaf-projekt og holder derefter begge synkroniseret, mens du redigerer live.",
         "name": "Navn på Overleaf",
         "account": "Overleaf-konto",
-        "submit": "Læg på Overleaf",
+        "submit": "Upload",
         "working": "Uploader",
         "signedOut": "Log først ind på Overleaf under Indstillinger.",
         "openSettings": "Åbn Indstillinger",

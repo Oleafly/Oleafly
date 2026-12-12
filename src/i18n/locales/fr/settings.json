@@ -64,7 +64,6 @@
       "sectionLabel": "Agents CLI",
       "signInCommandLabel": "Commande de connexion",
       "versionLabel": "Version",
-      "updateBridge": "Mettre à jour le pont",
       "program": {
         "label": "Programme",
         "bridgeLabel": "Programme {{cli}}",
@@ -191,6 +190,52 @@
           "command": "Utilisez hermes, ou son chemin complet commençant par /.",
           "profile": "Utilisez des lettres minuscules, des chiffres, des tirets et des tirets bas."
         }
+      },
+      "picker": {
+        "title": "Dans le sélecteur de modèle",
+        "description": "Les agents masqués conservent leurs conversations et leurs réglages. Ils disparaissent seulement du sélecteur de modèle.",
+        "installed_one": "{{count}} installé",
+        "installed_many": "{{count}} installés",
+        "installed_other": "{{count}} installés",
+        "show": "Afficher dans le sélecteur de modèle",
+        "reorder": "Déplacer {{agent}}"
+      },
+      "performance": {
+        "title": "Performances",
+        "lowerPriority": {
+          "label": "Garder Oleafly réactif",
+          "description": "Les programmes des agents et les commandes qu'ils lancent reçoivent une priorité CPU un peu plus basse, pour que la saisie et la compilation restent fluides pendant qu'un agent travaille. S'applique aux agents démarrés après la modification."
+        }
+      },
+      "updates": {
+        "title": "Mises à jour",
+        "automatic": {
+          "label": "Rechercher automatiquement les mises à jour des agents",
+          "description": "Recherche les nouvelles versions de Claude Code, de Codex et des autres outils en ligne de commande quand vous ouvrez cette page, puis toutes les heures tant qu'elle reste ouverte."
+        },
+        "status": {
+          "available_one": "{{count}} mise à jour disponible",
+          "available_many": "{{count}} mises à jour disponibles",
+          "available_other": "{{count}} mises à jour disponibles",
+          "upToDate": "Tous les agents sont à jour",
+          "notChecked": "Pas encore vérifié",
+          "checking": "Recherche de mises à jour"
+        },
+        "checkNow": "Vérifier maintenant",
+        "checkedJustNow": "Vérifié à l'instant",
+        "checked": "Vérifié {{time}}",
+        "outdated": "{{agent}} {{installed}}, dernière version {{latest}}",
+        "bridgeOutdated": "Pont {{agent}} {{installed}}, dernière version {{latest}}",
+        "update": "Mettre à jour",
+        "updating": "Mise à jour",
+        "copyCommand": "Copier la commande",
+        "waiting": "En attente de la fin d'une autre mise à jour d'agent.",
+        "updated": "{{agent}} est passé à la version {{version}}.",
+        "unchanged": "Mise à jour terminée, mais {{agent}} indique toujours la version {{version}}."
+      },
+      "mcpServers": {
+        "label": "Charger mes serveurs MCP de Claude Code",
+        "description": "Activé : Claude Code démarre aussi les serveurs MCP et les connecteurs que vous avez configurés pour lui, et une nouvelle conversation attend qu'ils se connectent, souvent plusieurs secondes. Désactivé : les conversations démarrent plus vite et n'utilisent que les outils d'Oleafly. S'applique aux nouvelles conversations et à celles qui redémarrent."
       }
     },
     "approvals": {
@@ -362,7 +407,20 @@
       "title": "Modèles",
       "unreachable": "Impossible de joindre le fournisseur.",
       "unreadableList": "Le fournisseur a renvoyé des modèles qu'Oleafly n'a pas su lire.",
-      "updated": "Mis à jour {{time}}"
+      "updated": "Mis à jour {{time}}",
+      "favorites": {
+        "title": "Favoris inutilisables sur cet ordinateur",
+        "description": "Leur fournisseur ou leur agent n'est pas configuré ici, le sélecteur de modèle les masque donc. Si vous synchronisez les paramètres, en retirer un le retire aussi de vos autres ordinateurs.",
+        "removeAriaLabel": "Retirer {{model}} des favoris",
+        "addAriaLabel": "Ajouter {{model}} aux favoris",
+        "removeOrphanAriaLabel": "Retirer des favoris le modèle {{model}} ({{provider}})"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} activés sur {{total}}, {{count}} favori",
+      "enabledAndFavoriteCount_many": "{{enabled}} activés sur {{total}}, {{count}} favoris",
+      "enabledAndFavoriteCount_other": "{{enabled}} activés sur {{total}}, {{count}} favoris",
+      "filterLabel": "Filtrer les modèles",
+      "noMatch": "Aucun modèle ne correspond à ce filtre.",
+      "showInPickers": "Afficher {{model}} dans les sélecteurs de modèle"
     },
     "personas": {
       "addStarter": "Ajouter le persona",
@@ -503,7 +561,8 @@
         "mcp": "MCP",
         "personas": "Personas",
         "providers": "Fournisseurs et clés",
-        "skills": "Compétences"
+        "skills": "Compétences",
+        "dictation": "Dictée"
       }
     },
     "skills": {
@@ -674,6 +733,39 @@
         "saved": "Clés Mathpix enregistrées.",
         "removed": "Clés Mathpix retirées.",
         "privacy": "Oleafly demande à Mathpix de ne pas conserver vos images, et supprime chaque PDF de Mathpix après avoir lu le résultat."
+      }
+    },
+    "dictation": {
+      "description": "Parlez dans la zone de message de l'assistant. La voix est transcrite sur cet ordinateur et ne le quitte jamais. La dictée convient surtout à la prose. Les équations et les commandes LaTeX dictées sont mal transcrites.",
+      "unsupported": "La dictée nécessite macOS 13.3 ou une version ultérieure.",
+      "unsupportedProcessor": "La dictée nécessite un processeur compatible AVX2, ce que n'est pas celui de cet ordinateur.",
+      "model": {
+        "label": "Modèle de dictée",
+        "description": "Téléchargé une seule fois depuis Hugging Face et conservé sur cet ordinateur. Les modèles plus grands sont plus précis mais plus lents.",
+        "fast": "Rapide (base, {{size}})",
+        "accurate": "Précis (small, {{size}})",
+        "best": "Meilleur (large-v3-turbo, {{size}})",
+        "ready": "Téléchargé",
+        "downloading": "Téléchargement {{progress}}",
+        "download": "Télécharger",
+        "downloadFailed": "Le téléchargement a échoué : {{message}}"
+      },
+      "language": {
+        "label": "Langue",
+        "description": "Whisper détecte la langue tout seul. En choisir une rend la transcription plus précise.",
+        "auto": "Détecter automatiquement",
+        "search": "Rechercher une langue"
+      },
+      "microphone": {
+        "label": "Microphone",
+        "description": "Le microphone utilisé pour la dictée.",
+        "default": "Microphone par défaut du système"
+      },
+      "enter": {
+        "label": "Enter pendant la dictée",
+        "description": "Ce que fait Enter pendant que vous dictez. Escape annule.",
+        "insert": "Arrêter et insérer",
+        "send": "Arrêter, insérer et envoyer"
       }
     }
   },
@@ -2682,6 +2774,30 @@
       "notesForward": {
         "description": "Avancer à nouveau après un retour en arrière.",
         "label": "Notes : avancer"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Ouvrir un autre terminal à côté de celui dans lequel vous écrivez.",
+        "label": "Diviser le terminal côte à côte"
+      },
+      "splitTerminalStacked": {
+        "description": "Ouvrir un autre terminal sous celui dans lequel vous écrivez.",
+        "label": "Diviser le terminal en dessous"
+      },
+      "toggleDiffPanel": {
+        "label": "Afficher ou masquer la comparaison",
+        "description": "Afficher les modifications de la discussion en cours dans l'onglet Comparaison, ou fermer l'onglet s'il est affiché."
+      },
+      "assistantModelPicker": {
+        "label": "Ouvrir le sélecteur de modèle",
+        "description": "Ouvrir le sélecteur de modèle quand la zone de message de l'assistant a le focus."
+      },
+      "assistantEffort": {
+        "label": "Changer l'effort de raisonnement",
+        "description": "Passer au niveau d'effort de raisonnement suivant quand la zone de message de l'assistant a le focus."
+      },
+      "startDictation": {
+        "label": "Démarrer la dictée",
+        "description": "Démarrer la dictée dans la zone de message de l'assistant. Aucune touche n'est définie tant que vous n'en choisissez pas une."
       }
     },
     "application": {
@@ -2692,7 +2808,8 @@
       "recording": "Enregistrement",
       "resetAriaLabel": "Réinitialiser {{action}}",
       "recorded": "{{action}} : nouveau raccourci {{shortcut}}",
-      "resetDone": "{{action}} : retour au raccourci {{shortcut}}"
+      "resetDone": "{{action}} : retour au raccourci {{shortcut}}",
+      "unbound": "Non défini"
     },
     "builtIn": {
       "labels": {
@@ -2858,6 +2975,15 @@
         "descriptionMac": "Oleafly s'ouvre en arrière-plan quand vous vous connectez. Si vous fermez sa fenêtre, il reste dans la barre des menus, et le raccourci fonctionne toujours. Quittez-le depuis l'icône de la barre des menus.",
         "description": "Oleafly s'ouvre en arrière-plan quand vous vous connectez. Si vous fermez sa fenêtre, il reste dans la zone de notification, et le raccourci fonctionne toujours. Quittez-le depuis l'icône de la zone de notification."
       }
+    },
+    "terminalKeys": {
+      "clear": "Effacer le terminal",
+      "menu": "Ouvrir le menu du terminal",
+      "copy": "Copier depuis le terminal",
+      "paste": "Coller dans le terminal",
+      "undo": "Annuler dans le terminal",
+      "move": "Déplacer le curseur dans le terminal",
+      "delete": "Supprimer du texte dans le terminal"
     }
   },
   "systemIntegration": {
@@ -2987,6 +3113,7 @@
     "levels": {
       "label": "Niveau",
       "all": "Tous",
+      "info": "Infos",
       "warning": "Avertissements",
       "error": "Erreurs"
     },
@@ -2998,12 +3125,23 @@
     "actions": {
       "export": "Exporter",
       "openFolder": "Ouvrir le dossier des journaux",
-      "clear": "Effacer"
+      "clear": {
+        "all": "Effacer tous les journaux",
+        "info": "Effacer les infos",
+        "warning": "Effacer les avertissements",
+        "error": "Effacer les erreurs"
+      }
     },
     "groups": {
       "today": "Aujourd'hui",
       "yesterday": "Hier"
     },
+    "count_one": "{{count}} entrée",
+    "count_many": "{{count}} entrées",
+    "count_other": "{{count}} entrées",
+    "filteredCount_one": "{{shown}} sur {{count}} entrée",
+    "filteredCount_many": "{{shown}} sur {{count}} entrées",
+    "filteredCount_other": "{{shown}} sur {{count}} entrées",
     "newestFirst": "Les plus récentes d'abord",
     "privateDetails": "Privé, omis à l'exportation",
     "copyEntry": "Copier l'entrée",
@@ -3023,11 +3161,18 @@
       "showAll": "Afficher tous les niveaux"
     },
     "clear": {
-      "title": "Effacer tous les journaux ?",
-      "confirm": "Effacer les journaux",
-      "description_many": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
+      "title": {
+        "all": "Effacer tous les journaux ?",
+        "info": "Effacer les infos ?",
+        "warning": "Effacer les avertissements ?",
+        "error": "Effacer les erreurs ?"
+      },
       "description_one": "Cela supprime {{count}} entrée et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
-      "description_other": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés."
+      "description_many": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
+      "description_other": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
+      "levelDescription_one": "Cela supprime {{count}} entrée de ce niveau. Tout le reste est conservé.",
+      "levelDescription_many": "Cela supprime les {{count}} entrées de ce niveau. Tout le reste est conservé.",
+      "levelDescription_other": "Cela supprime les {{count}} entrées de ce niveau. Tout le reste est conservé."
     },
     "toast": {
       "exported": "Journaux enregistrés : {{name}}",
@@ -3037,13 +3182,7 @@
     },
     "dialog": {
       "filterName": "Archive Zip"
-    },
-    "count_many": "{{count}} entrées",
-    "count_one": "{{count}} entrée",
-    "count_other": "{{count}} entrées",
-    "filteredCount_many": "{{shown}} sur {{count}} entrées",
-    "filteredCount_one": "{{shown}} sur {{count}} entrée",
-    "filteredCount_other": "{{shown}} sur {{count}} entrées"
+    }
   },
   "snippets": {
     "switches": {
@@ -3071,7 +3210,7 @@
       "mine": "Les vôtres",
       "packs": "Packs",
       "builtIn": "Intégrées",
-      "add": "Ajouter des packs ou importer…",
+      "add": "Ajouter des packs ou importer",
       "useCollection": "Utiliser {{name}}",
       "search": "Rechercher un nom, un déclencheur ou du texte",
       "language": "Langage",

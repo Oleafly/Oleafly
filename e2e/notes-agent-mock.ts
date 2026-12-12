@@ -379,6 +379,8 @@ export function installNotesAgentMock(options: MockOptions): NotesAgentMock {
       waiter?.(args.output as AgentToolOutput);
       return null;
     },
+    agent_tool_waiting: () => null,
+    agent_tool_started: () => null,
     agent_cancel: (args) => {
       cancel(String(args.requestId));
       return null;
@@ -395,6 +397,7 @@ export function installNotesAgentMock(options: MockOptions): NotesAgentMock {
     approvals_list: () => ({}),
     approvals_mode_get: () => "approve-for-me",
     acp_catalog: () => [],
+    acp_preferences: () => ({ experimentalV2: false, experimentalProviders: false, inactivityMinutes: 0 }),
     skills_list: () => [],
     mcp_agent_tools_list: () => [],
     list_files: () => [],

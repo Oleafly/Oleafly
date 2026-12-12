@@ -64,7 +64,6 @@
       "sectionLabel": "CLI 代理",
       "signInCommandLabel": "登录命令",
       "versionLabel": "版本",
-      "updateBridge": "更新桥接",
       "program": {
         "label": "程序",
         "bridgeLabel": "{{cli}} 程序",
@@ -189,6 +188,48 @@
           "command": "请使用 hermes，或以 / 开头的完整路径。",
           "profile": "只能使用小写字母、数字、短横线和下划线。"
         }
+      },
+      "picker": {
+        "title": "模型选择器",
+        "description": "隐藏的代理会保留其对话和设置，只是不再出现在模型选择器中。",
+        "installed_other": "已安装 {{count}} 个",
+        "show": "在模型选择器中显示",
+        "reorder": "调整 {{agent}} 的顺序"
+      },
+      "performance": {
+        "title": "性能",
+        "lowerPriority": {
+          "label": "保持 Oleafly 流畅响应",
+          "description": "代理及其运行的命令会使用略低的 CPU 优先级，让代理工作时打字和编译依然流畅。对更改后启动的代理生效。"
+        }
+      },
+      "updates": {
+        "title": "更新",
+        "automatic": {
+          "label": "自动检查代理更新",
+          "description": "在你打开此页面时，以及页面保持打开期间每小时，检查 Claude Code、Codex 和其他命令行工具是否有新版本。"
+        },
+        "status": {
+          "available_other": "有 {{count}} 个可用更新",
+          "upToDate": "所有代理均已是最新版本",
+          "notChecked": "尚未检查",
+          "checking": "正在检查更新"
+        },
+        "checkNow": "立即检查",
+        "checkedJustNow": "刚刚检查过",
+        "checked": "{{time}}检查过",
+        "outdated": "{{agent}} {{installed}}，最新版本 {{latest}}",
+        "bridgeOutdated": "{{agent}} 桥接程序 {{installed}}，最新版本 {{latest}}",
+        "update": "更新",
+        "updating": "正在更新",
+        "copyCommand": "复制命令",
+        "waiting": "正在等待另一个代理更新完成。",
+        "updated": "已将 {{agent}} 更新到 {{version}}。",
+        "unchanged": "更新已完成，但 {{agent}} 报告的版本仍为 {{version}}。"
+      },
+      "mcpServers": {
+        "label": "加载我的 Claude Code MCP 服务器",
+        "description": "开启：Claude Code 还会启动你为它设置的 MCP 服务器和连接器，新对话会等待它们连接，通常需要几秒钟。关闭：对话启动更快，且只使用 Oleafly 的工具。对新对话和重新启动的对话生效。"
       }
     },
     "approvals": {
@@ -358,7 +399,18 @@
       "title": "模型",
       "unreachable": "无法连接到提供商。",
       "unreadableList": "提供商返回了 Oleafly 无法读取的模型。",
-      "updated": "更新于 {{time}}"
+      "updated": "更新于 {{time}}",
+      "favorites": {
+        "title": "在这台电脑上无法使用的收藏",
+        "description": "它们的提供商或代理未在这台电脑上设置，因此模型选择器会隐藏它们。如果你同步设置，移除其中一个也会将其从你的其他电脑上移除。",
+        "removeAriaLabel": "从收藏中移除 {{model}}",
+        "addAriaLabel": "将 {{model}} 添加到收藏",
+        "removeOrphanAriaLabel": "从收藏中移除 {{provider}} 模型 {{model}}"
+      },
+      "enabledAndFavoriteCount_other": "已启用 {{enabled}}/{{total}} 个，收藏 {{count}} 个",
+      "filterLabel": "筛选模型",
+      "noMatch": "没有符合此筛选条件的模型。",
+      "showInPickers": "在模型选择器中显示 {{model}}"
     },
     "personas": {
       "addStarter": "添加人设",
@@ -497,7 +549,8 @@
         "mcp": "MCP",
         "personas": "人设",
         "providers": "提供商与密钥",
-        "skills": "技能"
+        "skills": "技能",
+        "dictation": "听写"
       }
     },
     "skills": {
@@ -664,6 +717,39 @@
         "saved": "Mathpix 密钥已保存。",
         "removed": "Mathpix 密钥已移除。",
         "privacy": "Oleafly 会要求 Mathpix 不保留你的图片，并在读取结果后从 Mathpix 删除每个 PDF。"
+      }
+    },
+    "dictation": {
+      "description": "对着助手的消息框说话。语音在这台电脑上转录，不会离开这台电脑。听写最适合普通文字，口述的公式和 LaTeX 命令效果较差。",
+      "unsupported": "听写需要 macOS 13.3 或更高版本。",
+      "unsupportedProcessor": "听写需要支持 AVX2 的处理器，而这台电脑的处理器不支持。",
+      "model": {
+        "label": "听写模型",
+        "description": "从 Hugging Face 下载一次，并保存在这台电脑上。模型越大越准确，但速度越慢。",
+        "fast": "快速（base，{{size}}）",
+        "accurate": "准确（small，{{size}}）",
+        "best": "最佳（large-v3-turbo，{{size}}）",
+        "ready": "已下载",
+        "downloading": "正在下载 {{progress}}",
+        "download": "下载",
+        "downloadFailed": "下载失败：{{message}}"
+      },
+      "language": {
+        "label": "语言",
+        "description": "Whisper 会自行检测语言。选择一种语言可让转录更准确。",
+        "auto": "自动检测",
+        "search": "搜索语言"
+      },
+      "microphone": {
+        "label": "麦克风",
+        "description": "听写时用于录音的麦克风。",
+        "default": "系统默认"
+      },
+      "enter": {
+        "label": "听写时按 Enter",
+        "description": "听写时按 Enter 的作用。按 Escape 取消。",
+        "insert": "停止并插入",
+        "send": "停止、插入并发送"
       }
     }
   },
@@ -2640,6 +2726,30 @@
       "notesForward": {
         "description": "后退之后再次前进。",
         "label": "笔记：前进"
+      },
+      "splitTerminalSideBySide": {
+        "description": "在你正在输入的终端旁边打开另一个终端。",
+        "label": "左右拆分终端"
+      },
+      "splitTerminalStacked": {
+        "description": "在你正在输入的终端下方打开另一个终端。",
+        "label": "上下拆分终端"
+      },
+      "toggleDiffPanel": {
+        "label": "切换差异视图",
+        "description": "在“差异”标签页中显示当前对话的更改，或在该标签页已显示时将其关闭。"
+      },
+      "assistantModelPicker": {
+        "label": "打开模型选择器",
+        "description": "当助手的消息框获得焦点时，打开模型选择器。"
+      },
+      "assistantEffort": {
+        "label": "更改推理强度",
+        "description": "当助手的消息框获得焦点时，切换到下一个推理强度。"
+      },
+      "startDictation": {
+        "label": "开始听写",
+        "description": "开始向助手的消息框听写。在你选择按键之前，不会设置快捷键。"
       }
     },
     "application": {
@@ -2650,7 +2760,8 @@
       "recording": "录制中",
       "resetAriaLabel": "重置{{action}}",
       "recorded": "{{action}}的快捷键已设为 {{shortcut}}",
-      "resetDone": "{{action}}的快捷键已恢复为 {{shortcut}}"
+      "resetDone": "{{action}}的快捷键已恢复为 {{shortcut}}",
+      "unbound": "未设置"
     },
     "builtIn": {
       "labels": {
@@ -2816,6 +2927,15 @@
         "descriptionMac": "登录时 Oleafly 会在后台打开。关闭窗口后它仍留在菜单栏中，因此快捷键始终可用。可从菜单栏图标退出。",
         "description": "登录时 Oleafly 会在后台打开。关闭窗口后它仍留在系统托盘中，因此快捷键始终可用。可从托盘图标退出。"
       }
+    },
+    "terminalKeys": {
+      "clear": "清空终端",
+      "menu": "打开终端菜单",
+      "copy": "从终端复制",
+      "paste": "粘贴到终端",
+      "undo": "在终端中撤销",
+      "move": "在终端中移动光标",
+      "delete": "在终端中删除文本"
     }
   },
   "systemIntegration": {
@@ -2941,6 +3061,7 @@
     "levels": {
       "label": "级别",
       "all": "全部",
+      "info": "信息",
       "warning": "警告",
       "error": "错误"
     },
@@ -2952,12 +3073,19 @@
     "actions": {
       "export": "导出",
       "openFolder": "打开日志文件夹",
-      "clear": "清除"
+      "clear": {
+        "all": "清除所有日志",
+        "info": "清除信息条目",
+        "warning": "清除警告",
+        "error": "清除错误"
+      }
     },
     "groups": {
       "today": "今天",
       "yesterday": "昨天"
     },
+    "count_other": "{{count}} 个条目",
+    "filteredCount_other": "显示 {{shown}} / {{count}} 个条目",
     "newestFirst": "最新的在前",
     "privateDetails": "私密内容，导出时不会包含",
     "copyEntry": "复制条目",
@@ -2977,9 +3105,14 @@
       "showAll": "显示所有级别"
     },
     "clear": {
-      "title": "要清除所有日志吗？",
-      "confirm": "清除日志",
-      "description_other": "这会删除这台电脑上的全部 {{count}} 个条目和日志文件。已导出的日志仍保留在你保存的位置。"
+      "title": {
+        "all": "要清除所有日志吗？",
+        "info": "要清除信息条目吗？",
+        "warning": "要清除警告吗？",
+        "error": "要清除错误吗？"
+      },
+      "description_other": "这会删除这台电脑上的全部 {{count}} 个条目和日志文件。已导出的日志仍保留在你保存的位置。",
+      "levelDescription_other": "这会删除此级别的全部 {{count}} 个条目。其他内容会保留。"
     },
     "toast": {
       "exported": "已将日志保存到 {{name}}。",
@@ -2989,9 +3122,7 @@
     },
     "dialog": {
       "filterName": "Zip 压缩包"
-    },
-    "count_other": "{{count}} 个条目",
-    "filteredCount_other": "显示 {{shown}} / {{count}} 个条目"
+    }
   },
   "snippets": {
     "switches": {
@@ -3019,7 +3150,7 @@
       "mine": "我的",
       "packs": "片段包",
       "builtIn": "内置",
-      "add": "添加片段包或导入…",
+      "add": "添加片段包或导入",
       "useCollection": "使用 {{name}}",
       "search": "搜索名称、触发词或文本",
       "language": "语言",

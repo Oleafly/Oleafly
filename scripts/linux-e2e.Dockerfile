@@ -29,10 +29,13 @@ ENV CARGO_TARGET_DIR=/opt/target
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
       ca-certificates \
+      cmake \
       curl \
       file \
       git \
       libappindicator3-dev \
+      libasound2-dev \
+      libclang-dev \
       librsvg2-dev \
       libwebkit2gtk-4.1-dev \
       libxdo-dev \

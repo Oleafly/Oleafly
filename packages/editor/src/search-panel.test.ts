@@ -55,6 +55,17 @@ function countText(): string {
 }
 
 describe("VS Code-style search panel", () => {
+  it("keeps the find and replace fields literal, without autocorrect, capitals, spelling or autofill", () => {
+    setup("Token");
+    for (const label of ["Find", "Replace"]) {
+      const field = control<HTMLInputElement>(label);
+      expect(field.spellcheck).toBe(false);
+      expect(field).toHaveAttribute("autocorrect", "off");
+      expect(field).toHaveAttribute("autocapitalize", "off");
+      expect(field).toHaveAttribute("autocomplete", "off");
+    }
+  });
+
   it("exposes accessible disclosure, toggle, status, and input semantics", () => {
     setup("Token token Tokenish");
 
@@ -93,22 +104,22 @@ describe("VS Code-style search panel", () => {
   it("combines case, whole-word, and regular-expression filtering", () => {
     setup("Token token Tokenish");
     fill("Find", "Token");
-    expect(countText()).toBe("3 results");
+    expect(countText()).toBe("1 of 3");
 
     click("Match case");
     expect(control("Match case")).toHaveAttribute("aria-pressed", "true");
-    expect(countText()).toBe("2 results");
+    expect(countText()).toBe("1 of 2");
 
     click("Match whole word");
     expect(control("Match whole word")).toHaveAttribute("aria-pressed", "true");
-    expect(countText()).toBe("1 result");
+    expect(countText()).toBe("1 of 1");
 
     click("Match case");
-    expect(countText()).toBe("2 results");
+    expect(countText()).toBe("1 of 2");
     click("Match whole word");
     click("Use regular expression");
     fill("Find", "Token(?:ish)?");
-    expect(countText()).toBe("3 results");
+    expect(countText()).toBe("1 of 3");
 
     fill("Find", "[");
     expect(countText()).toBe("Invalid");
@@ -156,7 +167,6 @@ describe("VS Code-style search panel", () => {
   it("navigates in both directions and replaces only the selected match", () => {
     const editor = setup("first target second target");
     fill("Find", "target");
-    click("Next match (Enter)");
     const first = editor.state.selection.main;
     expect(editor.state.sliceDoc(first.from, first.to)).toBe("target");
 
@@ -165,6 +175,7 @@ describe("VS Code-style search panel", () => {
     expect(second.from).not.toBe(first.from);
     click("Previous match (⇧Enter)");
     expect(editor.state.selection.main.from).toBe(first.from);
+    expect(countText()).toBe("1 of 2");
 
     click("Toggle Replace");
     fill("Replace", "changed");
@@ -218,9 +229,8 @@ describe("search panel keyboard and edge cases", () => {
   it("moves between matches with Enter and Shift+Enter in the find field", () => {
     const editor = setup("a target b target c");
     fill("Find", "target");
-    expect(key("Find", { key: "Enter" }).defaultPrevented).toBe(true);
     const first = editor.state.selection.main.from;
-    key("Find", { key: "Enter" });
+    expect(key("Find", { key: "Enter" }).defaultPrevented).toBe(true);
     expect(editor.state.selection.main.from).toBeGreaterThan(first);
     key("Find", { key: "Enter", shiftKey: true });
     expect(editor.state.selection.main.from).toBe(first);
@@ -253,7 +263,7 @@ describe("search panel keyboard and edge cases", () => {
   it("caps the reported match count", () => {
     setup("x ".repeat(2_100));
     fill("Find", "x");
-    expect(countText()).toBe("2000+ results");
+    expect(countText()).toBe("1 of 2000+");
   });
 
   it("does nothing on replace when the selection is not a match and with preserve case on an empty query", () => {
@@ -261,6 +271,7 @@ describe("search panel keyboard and edge cases", () => {
     click("Toggle Replace");
     fill("Find", "beta");
     fill("Replace", "gamma");
+    editor.dispatch({ selection: { anchor: 0 } });
     click("Preserve case");
     click("Replace next");
     expect(editor.state.doc.toString()).toBe("alpha beta");
@@ -341,9 +352,8 @@ describe("scrolling to a match", () => {
     const scrolls = recordScrolls(editor);
     showLines(editor, 1, 60);
     fill("Find", "\\begin{equation}");
-
-    click("Next match (Enter)");
     expect(currentLine(editor)).toBe(1);
+
     click("Next match (Enter)");
     expect(currentLine(editor)).toBe(41);
     click("Next match (Enter)");
@@ -378,9 +388,9 @@ describe("scrolling to a match", () => {
     const scrolls = recordScrolls(editor);
     caretAt(180);
     fill("Find", "target");
-    click("Next match (Enter)");
     caretAt(500);
-    click("Previous match (⇧Enter)");
+    editor.dispatch({ selection: { anchor: 0 } });
+    fill("Find", "target");
     expect(scrolls).toEqual(["nearest", "center"]);
   });
 
@@ -392,9 +402,37 @@ describe("scrolling to a match", () => {
     vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100, 400, 40));
     caretAt(110);
     fill("Find", "target");
-    click("Next match (Enter)");
     caretAt(150);
-    click("Previous match (⇧Enter)");
+    editor.dispatch({ selection: { anchor: 0 } });
+    fill("Find", "target");
     expect(scrolls).toEqual(["center", "nearest"]);
+  });
+
+  it("selects the first match below the cursor as the query is typed and centres it when it is off screen", () => {
+    const editor = setup(doc);
+    const scrolls = recordScrolls(editor);
+    showLines(editor, 1, 30);
+    editor.dispatch({ selection: { anchor: editor.state.doc.line(50).from } });
+    fill("Find", "\\begin{eq");
+    expect(currentLine(editor)).toBe(81);
+    showLines(editor, 66, 96);
+    fill("Find", "\\begin{equation}");
+    expect(currentLine(editor)).toBe(81);
+    expect(editor.state.sliceDoc(editor.state.selection.main.from, editor.state.selection.main.to)).toBe("\\begin{equation}");
+    expect(countText()).toBe("3 of 3");
+    expect(scrolls).toEqual(["center", "nearest"]);
+  });
+
+  it("wraps to the first match when none is below the cursor, and leaves the selection alone while the replacement is typed", () => {
+    const editor = setup(doc);
+    showLines(editor, 90, 120);
+    editor.dispatch({ selection: { anchor: editor.state.doc.line(100).from } });
+    fill("Find", "\\begin{equation}");
+    expect(currentLine(editor)).toBe(1);
+    click("Toggle Replace");
+    fill("Replace", "\\begin{align}");
+    expect(currentLine(editor)).toBe(1);
+    fill("Find", "no such text");
+    expect(currentLine(editor)).toBe(1);
   });
 });

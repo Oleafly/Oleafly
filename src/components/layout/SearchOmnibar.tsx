@@ -26,8 +26,7 @@ import { useSettingsStore } from "@/store/settings";
 import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
 import { useTourStore } from "@/store/tours";
 import { useFilesStore } from "@/store/files";
-import { useProjectColorsStore } from "@/store/project-colors";
-import { DEFAULT_BOOK_COLOR } from "@/components/library/Book";
+import { useProjectColorOf } from "@/store/project-colors";
 import { useTheme } from "@/lib/theme";
 import type { NoteBlockHit, NoteSearchHit, ProjectInfo, SearchHit } from "@/lib/tauri";
 import { useDocSearch, useSearchResults } from "@/hooks/use-doc-search";
@@ -323,7 +322,7 @@ export function SearchOmnibar() {
   const allProjects = useFilesStore((s) => s.projects);
   const notesOn = useSettingsStore((s) => s.notes);
   const projects = useMemo(() => libraryProjects(allProjects, notesOn), [allProjects, notesOn]);
-  const projectColors = useProjectColorsStore((s) => s.colors);
+  const colorOf = useProjectColorOf();
   const favs = useFavoritesStore((s) => s.favs);
   const projectId = useFilesStore((s) => s.projectId);
   const projectKind = useFilesStore((s) => s.projectKind);
@@ -656,10 +655,7 @@ export function SearchOmnibar() {
                 <span className="flex items-center gap-2">
                   <span
                     className="size-2 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor:
-                        projectColors[p.id] ?? (p.color || DEFAULT_BOOK_COLOR),
-                    }}
+                    style={{ backgroundColor: colorOf(p) }}
                   />
                   <NotebookText className="size-4" />
                 </span>

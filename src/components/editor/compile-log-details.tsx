@@ -12,9 +12,7 @@ import {
 } from "@/lib/typst-font-packs";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { useCompileStore } from "@/store/compile";
-import { useFilesStore } from "@/store/files";
-import { useFontPacksStore } from "@/store/font-packs";
+import { usePreviewHost, useWorkspace } from "@/components/preview/preview-host";
 
 const GLYPH_PACK_CODE = "typst.missing_glyphs_pack";
 
@@ -24,17 +22,19 @@ interface MissingFontPack {
   readonly packsApply: boolean;
 }
 
+const NO_PACKS: ComponentInfo[] = [];
+
 function useMissingFontPack(error: CompileError): MissingFontPack | null {
+  const host = usePreviewHost();
   const family = missingTypstFont(error.message);
   const wanted = error.code === GLYPH_PACK_CODE ? error.params?.pack : undefined;
-  const packs = useFontPacksStore((state) => state.packs);
-  const status = useFontPacksStore((state) => state.status);
-  const load = useFontPacksStore((state) => state.load);
-  const packsApply = useFilesStore((state) => typstPacksApply(state.engine.typst_options));
+  const packs = useWorkspace((workspace) => workspace?.fontPacks?.packs ?? NO_PACKS);
+  const packsApply = useWorkspace((workspace) => typstPacksApply(workspace?.engine.typst_options));
   const lookingForPack = Boolean(family || wanted);
+  const listed = packs.length > 0;
   useEffect(() => {
-    if (lookingForPack && status === "idle") void load();
-  }, [lookingForPack, status, load]);
+    if (lookingForPack && !listed) host.send({ action: "load-stores" });
+  }, [host, lookingForPack, listed]);
   const named = wanted ? packs.find((entry) => entry.id === wanted) : undefined;
   const pack = named ?? (family ? packForFamily(packs, family) : undefined);
   return pack && !pack.installed ? { family, pack, packsApply } : null;
@@ -43,8 +43,8 @@ function useMissingFontPack(error: CompileError): MissingFontPack | null {
 function MissingFontPackHint({ missing }: Readonly<{ missing: MissingFontPack }>) {
   const { t } = useTranslation(["editor", "settings"]);
   const { family, pack, packsApply } = missing;
-  const installing = useFontPacksStore((state) => state.installing);
-  const install = useFontPacksStore((state) => state.install);
+  const host = usePreviewHost();
+  const installing = useWorkspace((workspace) => workspace?.fontPacks?.installing ?? null);
   const label = t(($) => $.settings.downloads.fontPacks[pack.id as FontPackId].label);
   const hint = () => {
     if (!family) return t(($) => $.editor.log.fontPackGlyphs, { pack: label });
@@ -52,12 +52,8 @@ function MissingFontPackHint({ missing }: Readonly<{ missing: MissingFontPack }>
     return t(($) => $.editor.log.fontPack, { family, pack: label });
   };
   const downloadAndCompile = async () => {
-    if (await install(pack.id)) {
-      await useFilesStore.getState().refreshEngine();
-      void useCompileStore.getState().recompile();
-    } else {
-      toast.error(t(($) => $.editor.log.fontPackFailed));
-    }
+    const installed = await host.ask({ action: "install-font-pack", pack: pack.id }, 600_000).catch(() => false);
+    if (installed !== true) toast.error(t(($) => $.editor.log.fontPackFailed));
   };
   return (
     <div

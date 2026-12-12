@@ -1,157 +1,247 @@
 // @vitest-environment jsdom
 
-import { useRef } from "react";
-import { fireEvent, render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { ChatMinimap } from "./ChatMinimap";
-import { CHAT_SCROLL_TO_INDEX_EVENT } from "./MessageList";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import type { ChatMessage } from "@/store/chats";
+import { ChatMinimap } from "./ChatMinimap";
+import { CHAT_SCROLL_TO_INDEX_EVENT } from "./chat-scroll";
 
-function Harness({ visible, count }: { visible: boolean; count: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const messages: ChatMessage[] = Array.from({ length: count }, (_, i) => ({
-    role: i % 2 === 0 ? "user" : "assistant",
-    content: i % 2 === 0 ? `Question number ${i}` : `Answer number ${i}`,
-  }));
-  return (
-    <div>
-      <div ref={ref} data-testid="scroll">
-        {messages.map((message, index) => (
-          <div key={`${message.role}:${message.content}`} data-mm-index={index} />
-        ))}
-      </div>
-      <ChatMinimap scrollRef={ref} messages={messages} visible={visible} />
-    </div>
+let resizeCallbacks: ResizeObserverCallback[] = [];
+
+function turns(count: number): ChatMessage[] {
+  return Array.from({ length: count * 2 }, (_, index) =>
+    index % 2 === 0
+      ? { role: "user" as const, content: `Question ${index / 2}\nwith more detail` }
+      : { role: "assistant" as const, content: `Answer ${(index - 1) / 2}` },
   );
 }
 
-function ticks(container: HTMLElement): HTMLButtonElement[] {
-  return Array.from(container.querySelectorAll("button"));
+function scroller(size = { width: 800, height: 600 }) {
+  const element = document.createElement("div");
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, get: () => size.width },
+    clientHeight: { configurable: true, get: () => size.height },
+  });
+  element.getBoundingClientRect = () => ({ top: 0, bottom: size.height, height: size.height }) as DOMRect;
+  document.body.append(element);
+  return { ref: { current: element }, size };
 }
 
-describe("ChatMinimap", () => {
-  it("renders nothing when not in the full-width layout", () => {
-    const { container } = render(<Harness visible={false} count={6} />);
-    expect(ticks(container)).toHaveLength(0);
+function rows(element: HTMLElement, count: number, visible: (index: number) => boolean) {
+  for (let index = 0; index < count; index++) {
+    const row = document.createElement("div");
+    row.dataset.mmIndex = String(index);
+    row.getBoundingClientRect = () =>
+      (visible(index) ? { top: 100, bottom: 200, height: 100 } : { top: -400, bottom: -300, height: 100 }) as DOMRect;
+    element.append(row);
+  }
+}
+
+function strips(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>("[data-rail-mark]")];
+}
+
+function marked(): number[] {
+  return strips().flatMap((strip, index) => (strip.hasAttribute("aria-current") ? [index] : []));
+}
+
+function jumps(element: HTMLElement) {
+  const listener = vi.fn();
+  element.addEventListener(CHAT_SCROLL_TO_INDEX_EVENT, listener);
+  return () => listener.mock.calls.map(([event]) => (event as CustomEvent).detail);
+}
+
+beforeEach(() => {
+  resizeCallbacks = [];
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    callback(0);
+    return 1;
+  });
+  vi.stubGlobal("cancelAnimationFrame", vi.fn());
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        resizeCallbacks.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+});
+
+describe("ChatMinimap rail", () => {
+  it("shows one strip per prompt in a toolbar, each named by its prompt's first line", () => {
+    const { ref } = scroller();
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+
+    const rail = screen.getByRole("toolbar", { name: enAi.minimap.ariaLabel });
+    expect(rail).toHaveAttribute("aria-orientation", "vertical");
+    expect(strips()).toHaveLength(3);
+    expect(strips()[1]).toHaveAccessibleName(enAi.minimap.jumpTo.replace("{{text}}", "Question 1"));
   });
 
-  it("renders nothing with fewer than two prompts", () => {
-    const { container } = render(<Harness visible count={2} />);
-    expect(ticks(container)).toHaveLength(0);
+  it("shows nothing for a conversation with one prompt", () => {
+    const { ref } = scroller();
+    render(<ChatMinimap scrollRef={ref} messages={turns(1)} />);
+
+    expect(screen.queryByRole("toolbar")).toBeNull();
   });
 
-  it("renders one tick per user prompt, not per message", () => {
-    const { container } = render(<Harness visible count={6} />);
-    expect(ticks(container)).toHaveLength(3);
+  it("hides itself while the conversation is narrower than 40rem", () => {
+    const { ref, size } = scroller({ width: 600, height: 600 });
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+    expect(screen.queryByRole("toolbar")).toBeNull();
+
+    size.width = 700;
+    act(() => {
+      for (const callback of resizeCallbacks) callback([], {} as ResizeObserver);
+    });
+
+    expect(screen.getByRole("toolbar")).toBeInTheDocument();
   });
 
-  it("previews the turn on hover: the user prompt and its assistant reply", () => {
-    const { container, getByText } = render(<Harness visible count={4} />);
-    fireEvent.mouseEnter(ticks(container)[0]);
-    expect(getByText("Question number 0")).toBeInTheDocument();
-    expect(getByText("Answer number 1")).toBeInTheDocument();
+  it("merges strips when the rail is too short to keep them 5px apart", () => {
+    const { ref } = scroller({ width: 800, height: 300 });
+    render(<ChatMinimap scrollRef={ref} messages={turns(30)} />);
+
+    expect(strips()).toHaveLength(10);
+    expect(strips()[1]).toHaveAccessibleName(enAi.minimap.jumpTo.replace("{{text}}", "Question 3"));
   });
 
-  it("requests an index jump when a virtualized row is not mounted", () => {
-    const ref = { current: document.createElement("div") };
-    const listener = vi.fn();
-    ref.current.addEventListener(CHAT_SCROLL_TO_INDEX_EVENT, listener);
-    const messages: ChatMessage[] = [
-      { role: "user", content: "First" },
-      { role: "assistant", content: "Answer" },
-      { role: "user", content: "Second" },
-    ];
-    const { container } = render(
-      <div>
-        <ChatMinimap scrollRef={ref} messages={messages} visible />
-      </div>,
-    );
+  it("never sets a native title", () => {
+    const { ref } = scroller();
+    const { container } = render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+    fireEvent.mouseEnter(strips()[0]);
 
-    fireEvent.click(ticks(container)[1]);
-
-    expect(listener).toHaveBeenCalledTimes(1);
-    const event = listener.mock.calls[0][0] as CustomEvent;
-    expect(event.detail).toEqual({ index: 2, behavior: "smooth" });
+    expect(container.querySelector("[title]")).toBeNull();
   });
 });
 
-function activeTick(container: HTMLElement): number {
-  return ticks(container).findIndex((tick) => tick.querySelector("span")?.classList.contains("bg-foreground"));
-}
+describe("ChatMinimap jumps", () => {
+  it("asks the list to bring a prompt into view", () => {
+    const { ref } = scroller();
+    const detail = jumps(ref.current);
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
 
-function scroller(container: HTMLElement): HTMLElement {
-  return container.querySelector('[data-testid="scroll"]') as HTMLElement;
-}
+    fireEvent.click(strips()[2]);
 
-describe("ChatMinimap navigation", () => {
-  it("scrolls a mounted prompt into view just below the top edge", () => {
-    const { container } = render(<Harness visible count={6} />);
-    const scroll = scroller(container);
-    const scrollTo = vi.fn();
-    scroll.scrollTo = scrollTo as never;
-    Object.defineProperty(scroll.querySelector('[data-mm-index="4"]'), "offsetTop", { configurable: true, value: 500 });
-
-    fireEvent.click(ticks(container)[2]);
-
-    expect(scrollTo).toHaveBeenCalledWith({ top: 488, behavior: "smooth" });
+    expect(detail()).toEqual([{ index: 4, behavior: "smooth" }]);
   });
 
-  it("highlights the prompt whose turn the virtual list reports on screen", async () => {
-    const { container } = render(<Harness visible count={6} />);
-    const scroll = scroller(container);
-    expect(activeTick(container)).toBe(2);
+  it("jumps without animation under reduced motion", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const { ref } = scroller();
+    const detail = jumps(ref.current);
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
 
-    scroll.dataset.chatVisibleIndex = "3";
-    fireEvent(scroll, new Event("oleafly:chat-visible-index"));
+    fireEvent.click(strips()[1]);
 
-    await vi.waitFor(() => expect(activeTick(container)).toBe(1));
+    expect(detail()).toEqual([{ index: 2, behavior: "auto" }]);
   });
 
-  it("highlights the last prompt above the middle of the viewport while scrolling", async () => {
-    const { container } = render(<Harness visible count={6} />);
-    const scroll = scroller(container);
-    Object.defineProperty(scroll, "clientHeight", { configurable: true, value: 400 });
-    for (const [index, top] of [[0, 0], [2, 300], [4, 900]] as const) {
-      Object.defineProperty(scroll.querySelector(`[data-mm-index="${index}"]`), "offsetTop", { configurable: true, value: top });
-    }
-    scroll.scrollTop = 200;
+  it("moves along the rail with the arrow keys, Home and End, and jumps on Enter", async () => {
+    const user = userEvent.setup();
+    const { ref } = scroller();
+    const detail = jumps(ref.current);
+    render(<ChatMinimap scrollRef={ref} messages={turns(4)} />);
 
-    fireEvent.scroll(scroll);
+    await user.tab();
+    expect(strips()[0]).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(strips()[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(strips()[3]).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(strips()[0]).toHaveFocus();
+    await user.keyboard("{ArrowDown}{Enter}");
 
-    await vi.waitFor(() => expect(activeTick(container)).toBe(1));
+    expect(detail().map((jump) => jump.index)).toEqual([2]);
+    expect(strips().map((strip) => strip.tabIndex)).toEqual([-1, 0, -1, -1]);
   });
 
-  it("names a multi-line prompt by its first line and drops the card when the pointer leaves", () => {
-    const ref = { current: document.createElement("div") };
-    const messages: ChatMessage[] = [
-      { role: "user", content: "Fix the abstract\nand tighten the intro" },
-      { role: "assistant", content: "Done." },
-      { role: "user", content: "Now the conclusion" },
-    ];
-    const { container, getByRole, queryByText } = render(
-      <ChatMinimap scrollRef={ref} messages={messages} visible />,
-    );
-    const first = getByRole("button", { name: /Fix the abstract$/u });
+  it("leaves the rail and drops the preview on Escape", async () => {
+    const user = userEvent.setup();
+    const { ref } = scroller();
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
 
-    fireEvent.mouseEnter(ticks(container)[1]);
-    expect(queryByText("Now the conclusion", { selector: "p" })).toBeInTheDocument();
-    expect(container.querySelectorAll("p")).toHaveLength(1);
-    fireEvent.mouseLeave(first);
-    expect(queryByText("Now the conclusion", { selector: "p" })).toBeInTheDocument();
-    fireEvent.mouseLeave(ticks(container)[1]);
-    expect(queryByText("Now the conclusion", { selector: "p" })).toBeNull();
+    await user.tab();
+    expect(screen.getByTestId("rail-preview")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    expect(strips()[0]).not.toHaveFocus();
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
+  });
+});
+
+describe("ChatMinimap strips", () => {
+  it("marks the turn at the top of the screen, and the last one at the end", () => {
+    const { ref, size } = scroller();
+    const height = vi.fn(() => 4_000);
+    Object.defineProperty(ref.current, "scrollHeight", { configurable: true, get: height });
+    rows(ref.current, 6, (index) => index === 3 || index === 4);
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+    expect(marked()).toEqual([1]);
+
+    height.mockReturnValue(size.height);
+    fireEvent.scroll(ref.current);
+    expect(marked()).toEqual([2]);
+  });
+
+  it("falls back to the row the list reports at the top before anything is laid out", () => {
+    const { ref } = scroller();
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+
+    ref.current.dataset.chatVisibleIndex = "3";
+    act(() => {
+      ref.current.dispatchEvent(new Event("oleafly:chat-visible-index"));
+    });
+
+    expect(marked()).toEqual([1]);
+  });
+
+  it("widens the marked turn, then the hovered one, and narrows their neighbours step by step", () => {
+    const { ref } = scroller();
+    render(<ChatMinimap scrollRef={ref} messages={turns(6)} />);
+    const widths = () => strips().map((strip) => (strip.firstElementChild as HTMLElement).style.width);
+    expect(widths()).toEqual(["1.5rem", "1rem", "0.625rem", "0.5rem", "0.5rem", "0.5rem"]);
+
+    fireEvent.mouseEnter(strips()[2]);
+
+    expect(widths()).toEqual(["0.625rem", "1rem", "1.5rem", "1rem", "0.625rem", "0.5rem"]);
+  });
+
+  it("previews the prompt's first line and its reply while hovered", () => {
+    const { ref } = scroller();
+    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+
+    fireEvent.mouseEnter(strips()[1]);
+    const preview = screen.getByTestId("rail-preview");
+    expect(preview).toHaveTextContent("Question 1");
+    expect(preview).not.toHaveTextContent("with more detail");
+    expect(preview).toHaveTextContent("Answer 1");
+
+    fireEvent.mouseLeave(strips()[1]);
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
   });
 
   it("shows no card for an empty prompt with no reply", () => {
-    const ref = { current: document.createElement("div") };
+    const { ref } = scroller();
     const messages: ChatMessage[] = [
       { role: "user", content: "First" },
       { role: "user", content: "" },
     ];
-    const { container } = render(<ChatMinimap scrollRef={ref} messages={messages} visible />);
+    render(<ChatMinimap scrollRef={ref} messages={messages} />);
 
-    fireEvent.mouseEnter(ticks(container)[1]);
+    fireEvent.mouseEnter(strips()[1]);
 
-    expect(container.querySelector("p")).toBeNull();
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
   });
 });

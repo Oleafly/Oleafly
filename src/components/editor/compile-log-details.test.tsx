@@ -1,37 +1,19 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CompileError, ComponentInfo } from "@/lib/tauri";
 
-const mocks = vi.hoisted(() => ({
-  listFontComponents: vi.fn(),
-  installFontComponent: vi.fn(),
-  recompile: vi.fn(),
-  refreshEngine: vi.fn(),
-  error: vi.fn(),
-  engine: vi.fn(),
-}));
+const mocks = vi.hoisted(() => ({ error: vi.fn() }));
 
-vi.mock("@/lib/tauri", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/tauri")>()),
-  listFontComponents: mocks.listFontComponents,
-  installFontComponent: mocks.installFontComponent,
-}));
 vi.mock("@/lib/toast", () => ({ toast: { error: mocks.error } }));
-vi.mock("@/store/compile", () => ({
-  useCompileStore: { getState: () => ({ recompile: mocks.recompile }) },
-}));
-vi.mock("@/store/files", () => {
-  const useFilesStore = (select: (state: unknown) => unknown) => select({ engine: mocks.engine() });
-  useFilesStore.getState = () => ({ refreshEngine: mocks.refreshEngine });
-  return { useFilesStore };
-});
 
 import enEditor from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
-import { useFontPacksStore } from "@/store/font-packs";
+import { renderInPreviewWindow } from "@/components/preview/preview-test-host";
+import { LATEX_ENGINE } from "@/lib/document-engine";
+import type { PreviewWorkspace } from "@/store/preview-workspace";
 import { CompileErrorDetails } from "./compile-log-details";
 
 const warning = (message: string): CompileError => ({
@@ -53,67 +35,69 @@ const textPack = (installed: boolean): ComponentInfo => ({
   families: ["Liberation Sans"],
 });
 
+function workspace(packs: ComponentInfo[] | null, options = { system_fonts: true, reproducible: false }): Partial<PreviewWorkspace> {
+  return {
+    engine: { ...LATEX_ENGINE, id: "typst", typst_options: options } as never,
+    fontPacks: packs ? { packs, installing: null } : null,
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  useFontPacksStore.setState({ packs: [], status: "idle", installing: null });
-  mocks.listFontComponents.mockResolvedValue([textPack(false)]);
-  mocks.installFontComponent.mockResolvedValue(undefined);
-  mocks.refreshEngine.mockResolvedValue(undefined);
-  mocks.engine.mockReturnValue({ typst_options: { system_fonts: true, reproducible: false } });
 });
 
 describe("missing Typst font hint", () => {
-  it("offers the pack with the font and compiles again after downloading it", async () => {
-    render(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />);
+  it("asks the main window to install the pack with the font", async () => {
+    const view = renderInPreviewWindow(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />, workspace([textPack(false)]));
+    view.host.ask.mockResolvedValue(true as never);
     const label = enSettings.downloads.fontPacks["typst-text"].label;
     expect(
-      await screen.findByText(
-        enEditor.log.fontPack.replace("{{family}}", "liberation sans").replace("{{pack}}", label),
-      ),
+      screen.getByText(enEditor.log.fontPack.replace("{{family}}", "liberation sans").replace("{{pack}}", label)),
     ).toBeInTheDocument();
-    mocks.listFontComponents.mockResolvedValue([textPack(true)]);
     await userEvent.click(screen.getByRole("button", { name: enEditor.log.fontPackAction }));
-    await waitFor(() => expect(mocks.recompile).toHaveBeenCalledTimes(1));
-    expect(mocks.installFontComponent).toHaveBeenCalledWith("typst-text");
-    expect(mocks.refreshEngine).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(screen.queryByTestId("font-pack-hint")).not.toBeInTheDocument());
-  });
-
-  it("says so when the download fails and does not compile", async () => {
-    mocks.installFontComponent.mockRejectedValue(new Error("offline"));
-    render(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />);
-    await userEvent.click(await screen.findByRole("button", { name: enEditor.log.fontPackAction }));
-    await waitFor(() => expect(mocks.error).toHaveBeenCalledWith(enEditor.log.fontPackFailed));
-    expect(mocks.recompile).not.toHaveBeenCalled();
-  });
-
-  it("stays quiet for fonts no pack provides and for other warnings", async () => {
-    const { container } = render(<CompileErrorDetails err={warning("unknown font family: simsun")} />);
-    await waitFor(() => expect(mocks.listFontComponents).toHaveBeenCalled());
+    expect(view.host.ask).toHaveBeenCalledWith({ action: "install-font-pack", pack: "typst-text" }, 600_000);
+    expect(mocks.error).not.toHaveBeenCalled();
+    view.update({ fontPacks: { packs: [textPack(true)], installing: null } });
     expect(screen.queryByTestId("font-pack-hint")).not.toBeInTheDocument();
-    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows the download while the main window installs it", () => {
+    renderInPreviewWindow(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />, {
+      ...workspace([textPack(false)]),
+      fontPacks: { packs: [textPack(false)], installing: "typst-text" },
+    });
+    expect(screen.getByRole("button", { name: enEditor.log.fontPackDownloading })).toBeDisabled();
+  });
+
+  it("says so when the download fails", async () => {
+    const view = renderInPreviewWindow(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />, workspace([textPack(false)]));
+    view.host.ask.mockResolvedValue(false as never);
+    await userEvent.click(screen.getByRole("button", { name: enEditor.log.fontPackAction }));
+    await waitFor(() => expect(mocks.error).toHaveBeenCalledWith(enEditor.log.fontPackFailed));
+  });
+
+  it("asks the main window for the pack list once, and stays quiet for fonts no pack provides", () => {
+    const view = renderInPreviewWindow(<CompileErrorDetails err={warning("unknown font family: simsun")} />, workspace(null));
+    expect(view.host.send).toHaveBeenCalledExactlyOnceWith({ action: "load-stores" });
+    view.update(workspace([textPack(false)]));
+    expect(screen.queryByTestId("font-pack-hint")).not.toBeInTheDocument();
+    expect(view.container).toBeEmptyDOMElement();
   });
 
   it.each([
     ["system fonts off", { system_fonts: false, reproducible: false }],
     ["a reproducible build", { system_fonts: true, reproducible: true }],
-  ])("offers no download with %s, because packs cannot reach that compile", async (_name, options) => {
-    mocks.engine.mockReturnValue({ typst_options: options });
-    render(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />);
+  ])("offers no download with %s, because packs cannot reach that compile", (_name, options) => {
+    renderInPreviewWindow(<CompileErrorDetails err={warning("unknown font family: liberation sans")} />, workspace([textPack(false)], options));
     const label = enSettings.downloads.fontPacks["typst-text"].label;
     expect(
-      await screen.findByText(
-        enEditor.log.fontPackSealed.replace("{{family}}", "liberation sans").replace("{{pack}}", label),
-      ),
+      screen.getByText(enEditor.log.fontPackSealed.replace("{{family}}", "liberation sans").replace("{{pack}}", label)),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: enEditor.log.fontPackAction })).not.toBeInTheDocument();
   });
 
   it("offers the pack a missing-glyph warning names", async () => {
-    mocks.listFontComponents.mockResolvedValue([
-      { ...textPack(false), id: "typst-cjk", families: ["Noto Serif CJK SC"] },
-    ]);
-    render(
+    const view = renderInPreviewWindow(
       <CompileErrorDetails
         err={{
           ...warning("no font has these characters: 한 글"),
@@ -121,11 +105,12 @@ describe("missing Typst font hint", () => {
           params: { sample: "한 글", pack: "typst-cjk" },
         }}
       />,
+      workspace([{ ...textPack(false), id: "typst-cjk", families: ["Noto Serif CJK SC"] }]),
     );
     const label = enSettings.downloads.fontPacks["typst-cjk"].label;
-    expect(await screen.findByText(enEditor.log.fontPackGlyphs.replace("{{pack}}", label))).toBeInTheDocument();
+    expect(screen.getByText(enEditor.log.fontPackGlyphs.replace("{{pack}}", label))).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: enEditor.log.fontPackAction }));
-    await waitFor(() => expect(mocks.installFontComponent).toHaveBeenCalledWith("typst-cjk"));
+    expect(view.host.ask).toHaveBeenCalledWith({ action: "install-font-pack", pack: "typst-cjk" }, 600_000);
   });
 });
 
@@ -141,18 +126,18 @@ describe("damaged build file", () => {
 
   it("offers to recompile from scratch and does it", async () => {
     const recompileFromScratch = vi.fn();
-    render(<CompileErrorDetails err={damaged} recompileFromScratch={recompileFromScratch} />);
+    renderInPreviewWindow(<CompileErrorDetails err={damaged} recompileFromScratch={recompileFromScratch} />);
     await userEvent.click(screen.getByRole("button", { name: enShell.compile.fromScratch }));
     expect(recompileFromScratch).toHaveBeenCalledOnce();
   });
 
   it("waits while a compile is running", () => {
-    render(<CompileErrorDetails err={damaged} recompileFromScratch={null} />);
+    renderInPreviewWindow(<CompileErrorDetails err={damaged} recompileFromScratch={null} />);
     expect(screen.getByRole("button", { name: enShell.compile.fromScratch })).toBeDisabled();
   });
 
   it("stays out of every other card", () => {
-    render(<CompileErrorDetails err={{ ...damaged, code: "tex.explain.undefined_control_sequence", hints: ["a hint"] }} />);
+    renderInPreviewWindow(<CompileErrorDetails err={{ ...damaged, code: "tex.explain.undefined_control_sequence", hints: ["a hint"] }} />);
     expect(screen.queryByRole("button", { name: enShell.compile.fromScratch })).not.toBeInTheDocument();
   });
 });

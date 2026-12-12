@@ -1,4 +1,5 @@
 use super::*;
+use oleafly_core::changes::UnitKind;
 use std::path::PathBuf;
 use tauri::test::MockRuntime;
 use tauri::Manager as _;
@@ -365,6 +366,47 @@ async fn files_saved_in_oleafly_during_the_turn_are_kept_out_of_undo_all() {
         .unwrap();
     let changes = finish(&project.id, &snapshot, Some(&["main.tex".to_owned()]));
     assert!(!file(&changes, "main.tex").also_edited_here);
+}
+
+#[test]
+fn a_file_reads_as_accepted_once_every_change_in_it_is() {
+    let project = Project::new("turns-accepted");
+    let before = "alpha beta\n\ngamma delta\n";
+    let after = "alpha BETA\n\ngamma DELTA\n";
+    project.write("chapter.tex", before);
+    let snapshot = project.begin();
+    project.write("chapter.tex", after);
+    let changes = project.finish(&snapshot);
+    let index = file(&changes, "chapter.tex").index;
+    let units: Vec<String> = changes::split("chapter.tex", before, after)
+        .units
+        .into_iter()
+        .map(|unit| unit.id)
+        .collect();
+    assert_eq!(units.len(), 2);
+    let every: BTreeSet<String> = units.iter().cloned().collect();
+    let one: BTreeSet<String> = units.iter().take(1).cloned().collect();
+
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &one),
+        BTreeSet::new()
+    );
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &every),
+        BTreeSet::from([index])
+    );
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &every),
+        BTreeSet::from([index])
+    );
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &one),
+        BTreeSet::new()
+    );
+    assert_eq!(
+        accepted_files(&project.id, "missing", &every),
+        BTreeSet::new()
+    );
 }
 
 #[test]
@@ -1443,4 +1485,173 @@ fn unit_offsets_count_utf16_code_units() {
     let unit = &shown.units[0];
     assert_eq!((unit.from_a, unit.to_a), (8, 11));
     assert_eq!((unit.from_b, unit.to_b), (8, 11));
+}
+
+#[test]
+fn the_version_before_a_turn_undoes_its_changes_on_top_of_later_edits() {
+    let project = Project::new("before-overrides");
+    let paragraph = " starts a paragraph long enough to hold the context.\n\n";
+    project.write("main.tex", format!("Alpha one{paragraph}Beta two.\n"));
+    project.write("old.tex", "to be deleted");
+    let snapshot = project.begin();
+    project.write("main.tex", format!("Alpha ONE{paragraph}Beta two.\n"));
+    project.write("new.tex", "added");
+    project.remove("old.tex");
+    project.finish(&snapshot);
+    project.write(
+        "main.tex",
+        format!("Alpha ONE{paragraph}Beta two, edited later.\n"),
+    );
+
+    let overrides = before_overrides(&project.id, &snapshot).unwrap();
+
+    use crate::pdf_review::Override;
+    assert_eq!(
+        overrides.get("main.tex"),
+        Some(&Override::Text(format!(
+            "Alpha one{paragraph}Beta two, edited later.\n"
+        )))
+    );
+    assert_eq!(overrides.get("new.tex"), Some(&Override::Remove));
+    assert_eq!(
+        overrides.get("old.tex"),
+        Some(&Override::Bytes(b"to be deleted".to_vec()))
+    );
+    assert!(before_overrides(&project.id, "0000000000000-0000abcd").is_err());
+    assert!(before_overrides(&project.id, "../escape").is_err());
+}
+
+#[test]
+fn a_turn_review_folder_lives_and_dies_with_its_snapshot() {
+    let project = Project::new("review-folder");
+    let snapshot = project.begin();
+    let dir = review_dir(&project.id, &snapshot).unwrap();
+    assert!(dir.starts_with(project.store()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("review.json"), "{}").unwrap();
+
+    let store = Store::lock(&project.id, Instant::now() + STORE_WAIT, false)
+        .ok()
+        .flatten()
+        .unwrap();
+    store.remove_snapshot(&snapshot);
+
+    assert!(!dir.exists());
+    assert!(review_dir(&project.id, "../x").is_err());
+}
+
+#[test]
+fn a_turn_that_expired_gets_no_new_review_folder() {
+    let project = Project::new("expired-review");
+    let snapshot = project.begin();
+    let dir = review_dir(&project.id, &snapshot).unwrap();
+    let decide = || {
+        tauri::async_runtime::block_on(crate::pdf_review::pdf_review_decide(
+            project.id.clone(),
+            crate::pdf_review::ReviewRef::Turn {
+                snapshot_id: snapshot.clone(),
+            },
+            Vec::new(),
+        ))
+    };
+    decide().unwrap();
+    assert!(dir.is_dir());
+
+    Store::lock(&project.id, Instant::now() + STORE_WAIT, false)
+        .ok()
+        .flatten()
+        .unwrap()
+        .remove_snapshot(&snapshot);
+
+    assert_eq!(decide().unwrap_err(), EXPIRED);
+    assert!(!dir.exists());
+}
+
+#[test]
+fn kept_review_pdfs_are_dropped_oldest_first_and_never_the_newest_turns() {
+    let project = Project::new("review-budget");
+    let limits = Limits {
+        store_bytes: 100 * 1024,
+        ..Limits::DEFAULT
+    };
+    let keep = |snapshot: &str| {
+        let dir = review_dir(&project.id, snapshot).unwrap();
+        std::fs::create_dir_all(dir.join("build")).unwrap();
+        for file in [
+            "review.pdf",
+            "review.json",
+            "before.pdf",
+            "decisions.json",
+            "build/x",
+        ] {
+            std::fs::write(dir.join(file), [0_u8; 8 * 1024]).unwrap();
+        }
+        dir
+    };
+    let turns: Vec<(String, PathBuf)> = (0..4)
+        .map(|turn| {
+            let began = begin_with(&project.id, "Test agent", &limits, now_ms() + turn);
+            let snapshot = began.snapshot_id.unwrap();
+            let dir = keep(&snapshot);
+            (snapshot, dir)
+        })
+        .collect();
+    let store = Store::lock(&project.id, Instant::now() + STORE_WAIT, false)
+        .ok()
+        .flatten()
+        .unwrap();
+    let (newest, _) = turns.last().unwrap();
+
+    store.trim_reviews(100 * 1024, newest);
+
+    let kept: Vec<bool> = turns
+        .iter()
+        .map(|(_, dir)| dir.join("review.pdf").is_file())
+        .collect();
+    assert_eq!(kept, [false, false, true, true]);
+    for (snapshot, dir) in &turns {
+        assert!(dir.join("decisions.json").is_file());
+        assert_eq!(dir.join("build").exists(), dir.join("review.pdf").exists());
+        assert!(store.load_snapshot(snapshot).is_some());
+    }
+
+    store.trim_reviews(1, newest);
+
+    let kept: Vec<bool> = turns
+        .iter()
+        .map(|(_, dir)| dir.join("review.pdf").is_file())
+        .collect();
+    assert_eq!(kept, [false, false, false, true]);
+}
+
+#[test]
+fn a_turn_keeps_the_shown_pdf_when_every_file_is_older_than_its_compile() {
+    let project = Project::new("pinned-turn");
+    project.write(
+        "project.json",
+        r#"{"name":"Thesis","main_doc":"main.tex","engine":"latexmk"}"#,
+    );
+    in_the_past(&project, "main.tex");
+    in_the_past(&project, "project.json");
+    let started = crate::pdf_review::now_ns();
+    let build = project.root.join(".oleafly").join("build");
+    std::fs::create_dir_all(&build).unwrap();
+    std::fs::write(
+        build.join("_oleafly_entry.pdf"),
+        b"%PDF-1.5\n1 0 obj\n<<>>\nendobj\n%%EOF\n",
+    )
+    .unwrap();
+    crate::pdf_review::note_compile(&project.id, "main.tex", started, true);
+
+    crate::pdf_review::pdf_review_enable(true);
+    let pinned = project.begin();
+    project.write("main.tex", "saved after the compile");
+    let stale = project.begin();
+    crate::pdf_review::pdf_review_enable(false);
+
+    assert!(review_dir(&project.id, &pinned)
+        .unwrap()
+        .join("review.pdf")
+        .is_file());
+    assert!(!review_dir(&project.id, &stale).unwrap().exists());
 }

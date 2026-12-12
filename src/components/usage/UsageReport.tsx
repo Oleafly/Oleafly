@@ -1,8 +1,10 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, Download, RefreshCw } from "lucide-react";
+import type { ConversationUsage } from "@/components/ai/assistant-contracts";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
+import { UsagePopover } from "@/components/ai/usage/UsagePopover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DailyAreaChart, formatUtcDay, type DailyAreaPoint } from "@/components/ui/daily-area-chart";
@@ -68,9 +70,12 @@ import { useFilesStore } from "@/store/files";
 type ReportQuery = (filter: UsageReportFilter) => Promise<UsageReportData>;
 
 type UsageReportDialogProps = {
-  trigger: ReactNode;
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   initialFilter?: Partial<UsageReportFilter>;
   query?: ReportQuery;
+  current?: ConversationUsage;
 };
 
 type UsageFilterDimension = "project" | "runtime" | "provider" | "model" | "session";
@@ -1008,10 +1013,36 @@ function FilterSelect({
   );
 }
 
+function CurrentChatUsage({ usage }: Readonly<{ usage: ConversationUsage }>) {
+  const { t } = useTranslation(["common", "ai"]);
+  const headingId = useId();
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-testid="usage-this-chat"
+      className="max-h-[40%] shrink-0 overflow-y-auto border-b px-6 py-4"
+    >
+      <h3 id={headingId} className="mb-3 text-sm font-medium">
+        {t(($) => $.ai.usage.thisChat)}
+      </h3>
+      <UsagePopover
+        embedded
+        snapshot={usage.snapshot}
+        loadExtras={usage.loadExtras}
+        onRefreshPlan={usage.onRefreshPlan}
+        refreshing={usage.refreshing}
+      />
+    </section>
+  );
+}
+
 export function UsageReportDialog({
   trigger,
+  open: shownFromOutside,
+  onOpenChange,
   initialFilter,
   query = queryUsageReport,
+  current: chatUsage,
 }: Readonly<UsageReportDialogProps>) {
   const { t } = useTranslation(["usage"]);
   const quickRangeLabels: Record<UsageQuickRange, string> = {
@@ -1021,7 +1052,12 @@ export function UsageReportDialog({
     month: t(($) => $.usage.quickRanges.month),
   };
   const initial = useMemo(() => createUsageReportFilter(initialFilter), [initialFilter]);
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = shownFromOutside ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
   const [filter, setFilter] = useState(initial);
   const [draft, setDraft] = useState(() => draftFromFilter(initial));
   const projects = useFilesStore((state) => state.projects);
@@ -1128,12 +1164,14 @@ export function UsageReportDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="flex h-[min(90vh,900px)] max-w-6xl flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
           <DialogTitle>{t(($) => $.usage.dialog.title)}</DialogTitle>
           <DialogDescription>{t(($) => $.usage.dialog.description)}</DialogDescription>
         </DialogHeader>
+
+        {chatUsage && <CurrentChatUsage usage={chatUsage} />}
 
         <form
           className="shrink-0 space-y-3 border-b bg-muted/20 px-6 py-3"

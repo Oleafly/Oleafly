@@ -34,7 +34,7 @@ export function ProjectRolePicker({
       <SelectTrigger aria-label={label} className="h-8 w-[7.5rem] text-xs">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="z-[130] w-64">
+      <SelectContent className="w-64">
         {GRANTABLE_ROLES.map((role) => (
           <SelectItem key={role} value={role} description={t(($) => $.collab.projectRoleDescriptions[role])}>
             {t(($) => $.collab.projectRoles[role])}
