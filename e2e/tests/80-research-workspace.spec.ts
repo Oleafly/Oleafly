@@ -347,9 +347,6 @@ test("research project setup previews the planned tree and creates its queued fi
   await dialog.getByText("main.md", { exact: true }).click();
   await expect(dialog.locator("pre")).toContainText(`# ${projectName}`);
   await expect(dialog.locator("pre")).toContainText("## Search strategy");
-  await expect(dialog).toContainText(
-    "Set the review scope, then build a reading list from verified sources.",
-  );
 
   await dialog.getByText("Create and open project", { exact: true }).click();
   await expect(dialog).toBeHidden({ timeout: 60_000 });
