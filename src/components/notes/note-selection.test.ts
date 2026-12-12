@@ -5,6 +5,7 @@ import { AllSelection, NodeSelection, TextSelection } from "@tiptap/pm/state";
 import { Network } from "lucide-react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { registerNoteBlock } from "./note-blocks";
+import { NOTE_REMOTE } from "./note-live-doc";
 import { serializeNoteMarkdown } from "./note-markdown";
 import {
   COVERED_CLASS,
@@ -289,6 +290,45 @@ describe("selections that leave the note text", () => {
     extra.destroy();
     destroyKbEditors();
     expect(remove.mock.calls.filter(([name, listener]) => name === "selectionchange" && typeof listener === "function" && listener.name === "syncStraySelections")).toHaveLength(1);
+  });
+
+  function heldInWidget(): { editor: Editor; widget: HTMLElement; text: Node } {
+    const editor = build("Text here $x$.");
+    const widget = editor.view.dom.querySelector('[data-type="math-inline"]') as HTMLElement;
+    const text = editor.view.dom.querySelector("p")?.firstChild as Node;
+    selectNode(widget);
+    document.getSelection()?.collapse(text, 2);
+    return { editor, widget, text };
+  }
+
+  it("puts a selection made inside a widget back when an update only redraws the editor", () => {
+    const { editor, widget, text } = heldInWidget();
+    editor.view.dispatch(editor.state.tr.setMeta("unrelated", true));
+    expect(widget.contains(document.getSelection()?.anchorNode ?? null)).toBe(true);
+    expect(document.getSelection()?.toString()).toBe(widget.textContent);
+
+    document.getSelection()?.collapse(text, 2);
+    const remote = editor.state.tr.insertText("Remote ", 1);
+    editor.view.dispatch(remote.setSelection(TextSelection.create(remote.doc, 3)).setMeta(NOTE_REMOTE, true));
+    expect(widget.contains(document.getSelection()?.anchorNode ?? null)).toBe(true);
+  });
+
+  it("lets the editor's own selection win once something in the editor sets it", () => {
+    const { editor, text } = heldInWidget();
+    editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 3)));
+    editor.view.dispatch(editor.state.tr.setMeta("unrelated", true));
+    expect(document.getSelection()?.anchorNode).toBe(text);
+  });
+
+  it("lets the selection go when the text it sat in has shrunk", () => {
+    const { editor, widget, text } = heldInWidget();
+    const inside = document.createTreeWalker(widget, NodeFilter.SHOW_TEXT).nextNode() as Text;
+    document.getSelection()?.setBaseAndExtent(inside, 0, inside, inside.length);
+    document.dispatchEvent(new Event("selectionchange"));
+    document.getSelection()?.collapse(text, 2);
+    inside.data = "";
+    expect(() => editor.view.dispatch(editor.state.tr.setMeta("unrelated", true))).not.toThrow();
+    expect(document.getSelection()?.anchorNode).toBe(text);
   });
 
   it("stops watching and clears the flag when the view goes away", () => {
