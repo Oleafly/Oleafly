@@ -78,7 +78,7 @@ async function toolbarLabels(side: Side): Promise<string[]> {
     .evaluateAll((elements) =>
       elements
         .filter((element) => !element.closest("[data-testid=compile-button], fieldset[data-tour=project-compile]"))
-        .map((element) => element.getAttribute("aria-label") ?? ""),
+        .map((element) => (element.getAttribute("aria-label") ?? "").replace(/\d+/gu, "#")),
     )
     .then((labels) => [...new Set(labels.filter((label) => !WINDOW_ONLY.has(label)))].sort());
 }

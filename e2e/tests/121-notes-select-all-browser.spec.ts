@@ -121,6 +121,7 @@ const CHROME = [
   ".note-embed-head",
 ];
 const WHOLE = '.note-drawn, .note-embed, .note-image, [data-type="math-inline"]';
+const HIGHLIGHTED = ["python", "svg", "html", "jsx"];
 const BUTTON_WORDS = ["Source", "Preview", "Run", "Copy", "Show data", "Filter rows", "2 rows"];
 
 interface SelectionReport {
@@ -164,6 +165,9 @@ async function openEveryBlock(page: Page): Promise<void> {
     await expect(drawn.locator(drawing)).toBeVisible();
   }
   await expect(body.locator(":scope > .note-image img")).toBeVisible();
+  for (const language of HIGHLIGHTED) {
+    await expect(body.locator(`:scope > :is([data-language="${language}"], [data-block="${language}"]) [class*="tok-"]`).first()).toBeAttached();
+  }
 }
 
 function inspectSelection(page: Page): Promise<SelectionReport> {
@@ -324,12 +328,7 @@ async function selectAllInEditor(page: Page, engine: string): Promise<void> {
   const cell = editor(page).locator(':scope > .note-drawn[data-block="csv"] td span').first();
   await cell.scrollIntoViewIfNeeded();
   await cell.evaluate((element) => window.getSelection()?.selectAllChildren(element));
-  await expect
-    .poll(async () => {
-      const report = await inspectSelection(page);
-      return report.stray && report.tinted === 0;
-    })
-    .toBe(true);
+  await expect.poll(async () => (await inspectSelection(page)).stray).toBe(true);
   const inTable = await inspectSelection(page);
   expect(inTable.tinted).toBe(0);
   expect(inTable.painted).toEqual([]);
