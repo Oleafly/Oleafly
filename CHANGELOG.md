@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.15] - 2026-12-12
+
 ### Thanks
 
 - [@ssbodda-powern](https://github.com/ssbodda-powern) for #270, "Search Display", #561, on the comment markers in the margin, #566, "Ignore Rules is not working", #575, "Snippet Expansion", and #584, "PDF to Source".
@@ -5196,7 +5198,8 @@ safer update workflow in this release takes effect after 0.4.0 is installed.
   compilation, SyncTeX, Git integration, GitHub sync, and bring-your-own-key AI
   assistance.
 
-[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.4.14...HEAD
+[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.4.15...HEAD
+[0.4.15]: https://github.com/Oleafly/Oleafly/compare/v0.4.14...v0.4.15
 [0.4.14]: https://github.com/Oleafly/Oleafly/compare/v0.4.13...v0.4.14
 [0.4.13]: https://github.com/Oleafly/Oleafly/compare/v0.4.12...v0.4.13
 [0.4.12]: https://github.com/Oleafly/Oleafly/compare/v0.4.11...v0.4.12
