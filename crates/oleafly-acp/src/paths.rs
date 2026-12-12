@@ -1,4 +1,4 @@
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 
 use serde_json::Value;
 
@@ -77,8 +77,20 @@ pub fn permission_paths(tool: &Value) -> impl Iterator<Item = &str> {
         .chain(raw_input_paths(tool))
 }
 
-pub fn permission_paths_allowed(root: &Path, spelled_root: &Path, tool: &Value) -> bool {
-    permission_paths(tool).all(|path| path_within(root, spelled_root, Path::new(path)))
+pub fn permission_paths_allowed(
+    root: &Path,
+    spelled_root: &Path,
+    folders: &[PathBuf],
+    tool: &Value,
+) -> bool {
+    permission_paths(tool).all(|path| {
+        let path = Path::new(path);
+        path_within(root, spelled_root, path)
+            || (path.is_absolute()
+                && folders
+                    .iter()
+                    .any(|folder| path_within(folder, folder, path)))
+    })
 }
 
 pub fn skill_read_allowed(
@@ -222,12 +234,61 @@ mod tests {
             json!({"rawInput": {"paths": ["a.tex", "/somewhere/else.tex"]}}),
             json!({"rawInput": {"files": ["../up.tex"]}}),
         ] {
-            assert!(!permission_paths_allowed(&root, &root, &tool), "{tool}");
+            assert!(
+                !permission_paths_allowed(&root, &root, &[], &tool),
+                "{tool}"
+            );
         }
         let inside =
             json!({"rawInput": {"notebook_path": "a.ipynb", "paths": ["b.tex", "c/d.tex"]}});
         assert_eq!(permission_paths(&inside).count(), 3);
-        assert!(permission_paths_allowed(&root, &root, &inside));
+        assert!(permission_paths_allowed(&root, &root, &[], &inside));
+    }
+
+    #[test]
+    fn linked_folders_admit_absolute_paths_inside_them_only() {
+        let temp = tempfile::tempdir().unwrap();
+        let temp = temp.path().canonicalize().unwrap();
+        let root = temp.join("project");
+        let linked = temp.join("linked");
+        std::fs::create_dir(&root).unwrap();
+        std::fs::create_dir(&linked).unwrap();
+        let folders = [linked.clone()];
+        let at = |paths: &[&Path]| json!({"locations": paths.iter().map(|path| json!({"path": path})).collect::<Vec<_>>()});
+        let new_file = linked.join("new.py");
+        assert!(permission_paths_allowed(
+            &root,
+            &root,
+            &folders,
+            &at(&[&new_file])
+        ));
+        assert!(!permission_paths_allowed(
+            &root,
+            &root,
+            &[],
+            &at(&[&new_file])
+        ));
+        assert!(permission_paths_allowed(
+            &root,
+            &root,
+            &folders,
+            &at(&[&root.join("main.tex"), &new_file])
+        ));
+        for outside in [
+            temp.join("elsewhere.py"),
+            linked.join("..").join("elsewhere.py"),
+        ] {
+            assert!(
+                !permission_paths_allowed(&root, &root, &folders, &at(&[&outside])),
+                "{outside:?}"
+            );
+        }
+        assert!(!permission_paths_allowed(
+            &root,
+            &root,
+            &folders,
+            &json!({"locations": [{"path": "../linked/new.py"}]})
+        ));
     }
 
     #[cfg(unix)]

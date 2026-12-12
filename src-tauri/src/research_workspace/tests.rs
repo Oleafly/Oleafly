@@ -741,3 +741,86 @@ fn writes_stop_when_a_writable_folder_is_also_open_as_its_own_project() {
         None => std::env::remove_var("OLEAFLY_DATA_DIR"),
     }
 }
+
+#[test]
+fn agents_are_offered_one_safe_folder_and_links_only_gain_access() {
+    let _env_guard = crate::paths::data_dir_env_lock();
+    let temp = tempfile::tempdir().unwrap();
+    let previous = std::env::var_os("OLEAFLY_DATA_DIR");
+    std::env::set_var("OLEAFLY_DATA_DIR", temp.path().join("data"));
+    let projects = crate::paths::projects_root().unwrap();
+    let project_id = "agent-grant";
+    std::fs::create_dir(projects.join(project_id)).unwrap();
+    std::fs::write(projects.join(project_id).join("project.json"), "{}").unwrap();
+    let drive = temp.path().join("outside").join("WorkDrive");
+    std::fs::create_dir_all(&drive).unwrap();
+    std::fs::write(drive.join("file.py"), "x\n").unwrap();
+    let drive = drive.canonicalize().unwrap();
+    let file = drive.join("file.py");
+    let read = roots::agent_grant(project_id, &[&file], false).unwrap();
+    assert_eq!(
+        read,
+        roots::AgentGrant {
+            folder: drive.clone(),
+            access: ResearchRootAccess::ReadOnly,
+        }
+    );
+    for path in [drive.clone(), drive.join("new").join("deep.py")] {
+        assert_eq!(
+            roots::agent_grant(project_id, &[&path], true).map(|grant| grant.folder),
+            Some(drive.clone()),
+            "{path:?}"
+        );
+    }
+    let never: Vec<(&str, Vec<std::path::PathBuf>)> = vec![
+        (
+            "two folders",
+            vec![file.clone(), temp.path().join("outside").join("x.py")],
+        ),
+        ("relative", vec![Path::new("file.py").to_path_buf()]),
+        ("parent step", vec![drive.join("..").join("x.py")]),
+        (
+            "app data",
+            vec![crate::paths::oleafly_root().unwrap().join("x.json")],
+        ),
+        ("holds app data", vec![temp.path().join("x.txt")]),
+        (
+            "the project",
+            vec![projects.join(project_id).join("main.tex")],
+        ),
+    ];
+    for (case, paths) in never {
+        let paths: Vec<&Path> = paths.iter().map(|path| path.as_path()).collect();
+        assert_eq!(roots::agent_grant(project_id, &paths, true), None, "{case}");
+    }
+    assert!(roots::agent_folders(project_id, false).is_empty());
+    roots::link_for_agent(project_id, &read).unwrap();
+    roots::link_for_agent(project_id, &read).unwrap();
+    assert_eq!(roots::agent_folders(project_id, false), vec![drive.clone()]);
+    assert!(roots::agent_folders(project_id, true).is_empty());
+    let write = roots::agent_grant(project_id, &[&file], true).unwrap();
+    roots::link_for_agent(project_id, &write).unwrap();
+    roots::link_for_agent(project_id, &read).unwrap();
+    assert_eq!(roots::agent_folders(project_id, true), vec![drive.clone()]);
+    let twin = temp.path().join("twin").join("WorkDrive");
+    std::fs::create_dir_all(&twin).unwrap();
+    let twin_grant = roots::agent_grant(project_id, &[&twin.join("a.py")], false).unwrap();
+    roots::link_for_agent(project_id, &twin_grant).unwrap();
+    let linked: Vec<(String, ResearchRootAccess)> = roots::get_workspace(project_id)
+        .unwrap()
+        .roots
+        .into_iter()
+        .map(|root| (root.label, root.access))
+        .collect();
+    assert_eq!(
+        linked,
+        vec![
+            ("WorkDrive".to_string(), ResearchRootAccess::ReadWrite),
+            ("WorkDrive 2".to_string(), ResearchRootAccess::ReadOnly),
+        ]
+    );
+    match previous {
+        Some(value) => std::env::set_var("OLEAFLY_DATA_DIR", value),
+        None => std::env::remove_var("OLEAFLY_DATA_DIR"),
+    }
+}

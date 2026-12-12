@@ -536,6 +536,8 @@
     "usageReport": "Informe de uso",
     "permission": {
       "expired": "Esta petición caducó. Pide al agente que lo intente otra vez.",
+      "grantRead": "La carpeta {{folder}} está fuera de este proyecto. Aprueba para enlazarla y los agentes podrán leer sus archivos. Puedes quitar el enlace en Carpetas enlazadas.",
+      "grantWrite": "La carpeta {{folder}} está fuera de este proyecto. Aprueba para enlazarla y los agentes podrán leer y editar sus archivos. Puedes quitar el enlace en Carpetas enlazadas.",
       "diff": {
         "large": "Cambio grande en {{path}}. Revísalo después del turno.",
         "label": "Cambio propuesto en {{path}}",

@@ -545,6 +545,8 @@
     "usageReport": "Raport zużycia",
     "permission": {
       "expired": "To żądanie wygasło. Poproś agenta, aby spróbował ponownie.",
+      "grantRead": "Folder {{folder}} jest poza tym projektem. Zatwierdź, aby go powiązać, a agenci będą mogli czytać w nim pliki. Powiązanie możesz usunąć w sekcji Powiązane foldery.",
+      "grantWrite": "Folder {{folder}} jest poza tym projektem. Zatwierdź, aby go powiązać, a agenci będą mogli czytać i edytować w nim pliki. Powiązanie możesz usunąć w sekcji Powiązane foldery.",
       "diff": {
         "large": "Duża zmiana w {{path}}. Przejrzyj ją po zakończeniu tury.",
         "label": "Proponowana zmiana w {{path}}",

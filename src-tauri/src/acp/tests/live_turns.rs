@@ -85,6 +85,10 @@ async fn ask(
         )
         .await
         .unwrap();
+    outcome_after(harness, before)
+}
+
+fn outcome_after(harness: &Harness, before: usize) -> String {
     let events = harness.events();
     events[before..]
         .iter()
@@ -93,6 +97,102 @@ async fn ask(
         .find_map(|text| text.strip_prefix("Permission outcome: "))
         .unwrap_or("no answer")
         .to_owned()
+}
+
+async fn ask_and_answer(
+    harness: &Harness,
+    kind: &str,
+    path: &Path,
+    answer: &str,
+) -> (PermissionRequest, String) {
+    let before = harness.events().len();
+    let runtime = harness.runtime.clone();
+    let id = harness.id.clone();
+    let text = format!("ask-permission:{}", json!({"kind": kind, "path": path}));
+    let prompt = tokio::spawn(async move {
+        runtime
+            .prompt_input(
+                &id,
+                crate::acp::attachments::PromptInput {
+                    text,
+                    ..Default::default()
+                },
+                None,
+            )
+            .await
+            .unwrap();
+    });
+    let card = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            let snapshot = harness.runtime.snapshot(&harness.id).await.unwrap();
+            if let Some(card) = snapshot.permissions.first() {
+                break card.clone();
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("the agent's request waits on a card");
+    harness
+        .runtime
+        .resolve_permission(&harness.id, &card.id, Some(answer.into()))
+        .await
+        .unwrap();
+    prompt.await.unwrap();
+    (card, outcome_after(harness, before))
+}
+
+fn linked_access(project_id: &str) -> Vec<crate::research_workspace::ResearchRootAccess> {
+    crate::research_workspace::roots::get_workspace(project_id)
+        .unwrap()
+        .roots
+        .into_iter()
+        .map(|root| root.access)
+        .collect()
+}
+
+#[tokio::test]
+async fn an_outside_request_asks_to_link_its_folder_and_the_link_lets_the_agent_in() {
+    use crate::research_workspace::ResearchRootAccess::{ReadOnly, ReadWrite};
+    let _data = super::review::DataDir::new();
+    let harness = start(ReviewHooks::inert()).await;
+    crate::paths::create_project_dir("test-project").unwrap();
+    let drive = harness.temp.path().join("WorkDrive");
+    std::fs::create_dir(&drive).unwrap();
+    std::fs::write(drive.join("file.py"), "x\n").unwrap();
+    let file = drive.canonicalize().unwrap().join("file.py");
+
+    let (card, outcome) = ask_and_answer(&harness, "read", &file, "yes").await;
+    let grant = card.grant.expect("the card offers to link the folder");
+    assert!(!grant.write);
+    assert!(grant.folder.ends_with("WorkDrive"), "{}", grant.folder);
+    assert_eq!(outcome, "selected yes");
+    assert_eq!(linked_access("test-project"), vec![ReadOnly]);
+
+    let (card, outcome) = ask_and_answer(&harness, "read", &file, "yes").await;
+    assert!(card.grant.is_none(), "a linked folder is no longer outside");
+    assert_eq!(outcome, "selected yes");
+
+    let (card, outcome) = ask_and_answer(&harness, "edit", &file, "no").await;
+    assert!(card.grant.expect("an edit asks for write access").write);
+    assert_eq!(outcome, "selected no");
+    assert_eq!(
+        linked_access("test-project"),
+        vec![ReadOnly],
+        "declining links nothing"
+    );
+
+    let (card, outcome) = ask_and_answer(&harness, "edit", &file, "yes").await;
+    assert!(card.grant.is_some());
+    assert_eq!(outcome, "selected yes");
+    assert_eq!(linked_access("test-project"), vec![ReadWrite]);
+
+    let app_data = crate::paths::oleafly_root().unwrap().join("notes.txt");
+    assert_eq!(
+        ask(&harness, None, Some("edit"), &app_data).await,
+        "selected no",
+        "Oleafly's own data is never offered"
+    );
 }
 
 #[tokio::test]

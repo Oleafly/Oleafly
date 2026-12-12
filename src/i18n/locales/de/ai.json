@@ -527,6 +527,8 @@
     "usageReport": "Nutzungsbericht",
     "permission": {
       "expired": "Diese Anfrage ist abgelaufen. Bitten Sie den Agenten, es erneut zu versuchen.",
+      "grantRead": "{{folder}} liegt außerhalb dieses Projekts. Geben Sie den Ordner frei, um ihn zu verknüpfen. Agenten können dann Dateien darin lesen. Unter Verknüpfte Ordner können Sie die Verknüpfung wieder lösen.",
+      "grantWrite": "{{folder}} liegt außerhalb dieses Projekts. Geben Sie den Ordner frei, um ihn zu verknüpfen. Agenten können dann Dateien darin lesen und bearbeiten. Unter Verknüpfte Ordner können Sie die Verknüpfung wieder lösen.",
       "diff": {
         "large": "Große Änderung an {{path}}. Prüfen Sie sie nach dem Beitrag.",
         "label": "Vorgeschlagene Änderung an {{path}}",

@@ -527,6 +527,8 @@
     "usageReport": "Kullanım raporu",
     "permission": {
       "expired": "Bu isteğin süresi doldu. Ajandan yeniden denemesini isteyin.",
+      "grantRead": "{{folder}} bu projenin dışında. Onaylarsanız klasör projeye bağlanır ve ajanlar içindeki dosyaları okuyabilir. Bağlantıyı Bağlı klasörler bölümünden kaldırabilirsiniz.",
+      "grantWrite": "{{folder}} bu projenin dışında. Onaylarsanız klasör projeye bağlanır ve ajanlar içindeki dosyaları okuyup düzenleyebilir. Bağlantıyı Bağlı klasörler bölümünden kaldırabilirsiniz.",
       "diff": {
         "large": "{{path}} dosyasında büyük bir değişiklik var. Tur bittikten sonra inceleyin.",
         "label": "{{path}} dosyası için önerilen değişiklik",

@@ -303,6 +303,15 @@ pub struct PermissionRequest {
     pub locations: Vec<String>,
     #[serde(default)]
     pub diffs: Vec<PermissionDiff>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grant: Option<PermissionGrant>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PermissionGrant {
+    pub folder: String,
+    pub write: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

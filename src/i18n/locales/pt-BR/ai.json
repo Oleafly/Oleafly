@@ -536,6 +536,8 @@
     "usageReport": "Relatório de uso",
     "permission": {
       "expired": "Este pedido expirou. Peça ao agente para tentar de novo.",
+      "grantRead": "A pasta {{folder}} está fora deste projeto. Aprove para vinculá-la, e os agentes poderão ler os arquivos dela. Você pode desvincular em Pastas vinculadas.",
+      "grantWrite": "A pasta {{folder}} está fora deste projeto. Aprove para vinculá-la, e os agentes poderão ler e editar os arquivos dela. Você pode desvincular em Pastas vinculadas.",
       "diff": {
         "large": "Alteração grande em {{path}}. Revise depois do turno.",
         "label": "Alteração proposta em {{path}}",

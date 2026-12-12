@@ -527,6 +527,8 @@
     "usageReport": "Käyttöraportti",
     "permission": {
       "expired": "Tämä pyyntö vanheni. Pyydä agenttia yrittämään uudelleen.",
+      "grantRead": "{{folder}} on tämän projektin ulkopuolella. Hyväksy, niin kansio linkitetään projektiin ja agentit voivat lukea sen tiedostoja. Voit poistaa linkityksen kohdassa Linkitetyt kansiot.",
+      "grantWrite": "{{folder}} on tämän projektin ulkopuolella. Hyväksy, niin kansio linkitetään projektiin ja agentit voivat lukea ja muokata sen tiedostoja. Voit poistaa linkityksen kohdassa Linkitetyt kansiot.",
       "diff": {
         "large": "Suuri muutos tiedostoon {{path}}. Tarkista se vuoron jälkeen.",
         "label": "Ehdotettu muutos tiedostoon {{path}}",

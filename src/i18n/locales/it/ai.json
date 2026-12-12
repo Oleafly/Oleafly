@@ -536,6 +536,8 @@
     "usageReport": "Rapporto di utilizzo",
     "permission": {
       "expired": "Questa richiesta è scaduta. Chiedi all'agente di riprovare.",
+      "grantRead": "La cartella {{folder}} è fuori da questo progetto. Approva per collegarla e gli agenti potranno leggere i suoi file. Puoi scollegarla in Cartelle collegate.",
+      "grantWrite": "La cartella {{folder}} è fuori da questo progetto. Approva per collegarla e gli agenti potranno leggere e modificare i suoi file. Puoi scollegarla in Cartelle collegate.",
       "diff": {
         "large": "Modifica estesa al file {{path}}. Rivedila dopo il turno.",
         "label": "Modifica proposta al file {{path}}",

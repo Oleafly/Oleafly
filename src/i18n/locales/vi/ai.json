@@ -518,6 +518,8 @@
     "usageReport": "Báo cáo sử dụng",
     "permission": {
       "expired": "Yêu cầu này đã hết hạn. Hãy nhờ agent thử lại.",
+      "grantRead": "{{folder}} nằm ngoài dự án này. Phê duyệt để liên kết thư mục, khi đó agent có thể đọc tệp trong đó. Bạn có thể hủy liên kết trong Thư mục đã liên kết.",
+      "grantWrite": "{{folder}} nằm ngoài dự án này. Phê duyệt để liên kết thư mục, khi đó agent có thể đọc và sửa tệp trong đó. Bạn có thể hủy liên kết trong Thư mục đã liên kết.",
       "diff": {
         "large": "Thay đổi lớn ở {{path}}. Hãy xem lại sau lượt này.",
         "label": "Thay đổi đề xuất cho {{path}}",

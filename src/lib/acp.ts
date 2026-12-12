@@ -270,6 +270,7 @@ export interface AcpPermission {
   kind?: string | null;
   locations?: string[];
   diffs?: AcpPermissionDiff[];
+  grant?: { folder: string; write: boolean };
 }
 export interface AcpPermissionDiff { path: string; oldText: string | null; newText: string | null; truncated: boolean }
 export interface AcpSnapshot { session: AcpSession; permissions: AcpPermission[]; elicitations?: AcpElicitation[] }
