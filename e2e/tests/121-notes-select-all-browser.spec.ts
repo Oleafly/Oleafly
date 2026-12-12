@@ -150,7 +150,7 @@ function editor(page: Page) {
   return page.locator('.ProseMirror[contenteditable="true"]:visible');
 }
 
-async function openEveryBlock(page: Page): Promise<void> {
+async function openEveryBlock(page: Page, highlighted = true): Promise<void> {
   await page.evaluate((text) => {
     (window as unknown as { __notes: { writeFromDisk(id: string, text: string): void } }).__notes.writeFromDisk("dataloader", text);
   }, NOTE);
@@ -165,6 +165,7 @@ async function openEveryBlock(page: Page): Promise<void> {
     await expect(drawn.locator(drawing)).toBeVisible();
   }
   await expect(body.locator(":scope > .note-image img")).toBeVisible();
+  if (!highlighted) return;
   for (const language of HIGHLIGHTED) {
     await expect(body.locator(`:scope > :is([data-language="${language}"], [data-block="${language}"]) [class*="tok-"]`).first()).toBeAttached();
   }
@@ -336,6 +337,62 @@ async function selectAllInEditor(page: Page, engine: string): Promise<void> {
   expect(errors).toEqual([]);
 }
 
+function selectedInTable(page: Page): Promise<{ text: string; inTable: boolean }> {
+  return page.evaluate(() => {
+    const selection = window.getSelection();
+    const element = selection?.anchorNode instanceof Element ? selection.anchorNode : selection?.anchorNode?.parentElement;
+    return { text: selection?.toString() ?? "", inTable: Boolean(element?.closest('.note-drawn[data-block="csv"] td')) };
+  });
+}
+
+async function tableSelectionOutlivesUpdates(page: Page, engine: string): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/legacy-modes.*python/u, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const errors = await open(page);
+  await openEveryBlock(page, false);
+  const body = editor(page);
+  await body.locator("p").first().click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await expect.poll(async () => (await inspectSelection(page)).tinted).toBeGreaterThan(0);
+  const cell = body.locator(':scope > .note-drawn[data-block="csv"] td span').first();
+  await cell.scrollIntoViewIfNeeded();
+  await cell.evaluate((element) => window.getSelection()?.selectAllChildren(element));
+  await expect.poll(async () => (await inspectSelection(page)).stray).toBe(true);
+  expect(await body.locator(':scope > [data-language="python"] [class*="tok-"]').count()).toBe(0);
+  const kept = async () => {
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 100))));
+    expect(await selectedInTable(page)).toEqual({ text: "A1", inTable: true });
+    const report = await inspectSelection(page);
+    expect(report.stray).toBe(true);
+    expect(report.tinted).toBe(0);
+  };
+
+  await page.evaluate(`(async () => {
+    const root = [...document.querySelectorAll('.ProseMirror[contenteditable="true"]')].find((element) => element.getClientRects().length > 0);
+    const { setNotePeerMarks } = await import("/src/components/notes/note-presence-decorations.ts");
+    setNotePeerMarks(root.editor, [{ id: "peer", name: "Ada", hue: 200, index: 0 }]);
+  })()`);
+  await expect(body.locator("[data-note-peers]")).toBeAttached();
+  await kept();
+
+  release();
+  await expect(body.locator(':scope > [data-language="python"] [class*="tok-"]').first()).toBeAttached();
+  await kept();
+  await shoot(page, `${engine}-table-selection-after-updates`);
+
+  await body.locator("p", { hasText: "Last paragraph." }).click();
+  await expect.poll(async () => (await inspectSelection(page)).stray).toBe(false);
+  expect((await selectedInTable(page)).inTable).toBe(false);
+  expect(errors).toEqual([]);
+}
+
 async function selectAllOutsideEditor(page: Page, engine: string): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 1000 });
   const errors = await open(page);
@@ -501,6 +558,14 @@ test.describe("Notes select all", () => {
 
   test("Mod+A in a note selects only its content and copies clean Markdown in WebKit", async () => {
     await inWebKit((page) => selectAllInEditor(page, "webkit"));
+  });
+
+  test("a selection inside a table preview outlives highlighting and presence updates in Chromium", async ({ page }) => {
+    await tableSelectionOutlivesUpdates(page, "chromium");
+  });
+
+  test("a selection inside a table preview outlives highlighting and presence updates in WebKit", async () => {
+    await inWebKit((page) => tableSelectionOutlivesUpdates(page, "webkit"));
   });
 
   test("Mod+A outside the note body never selects the page chrome in Chromium", async ({ page }) => {
