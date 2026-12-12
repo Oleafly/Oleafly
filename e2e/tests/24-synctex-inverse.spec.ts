@@ -513,7 +513,6 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
   await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
   await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "Zebu");
-  await tauriPage.click('[aria-label="Next match (Enter)"]');
   await expect.poll(async () => (await revealedSelection(tauriPage)).text, { timeout: 5_000 }).toBe("Zebu");
   await expect.poll(async () => (await revealedSelection(tauriPage)).visible, { timeout: 5_000 }).toBe(true);
   const fromSearch = await revealedSelection(tauriPage);
