@@ -568,7 +568,6 @@ beforeAll(async () => {
   await import("./usage/UsagePopover");
   await import("@/lib/attachments-intake");
   await import("@/lib/chat-attachments");
-  await import("@/lib/ai-tools");
   await (await import("./conversation-lazy")).preloadConversation();
 }, 60_000);
 
