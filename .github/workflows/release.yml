@@ -79,7 +79,7 @@ jobs:
             rust_target: aarch64-unknown-linux-gnu
             args: "--target aarch64-unknown-linux-gnu"
           - name: Windows (x86_64)
-            os: windows-latest
+            os: windows-2022
             rust_target: x86_64-pc-windows-msvc
             args: ""
 
@@ -229,7 +229,7 @@ jobs:
         run: bash scripts/fetch-typst.sh ${{ matrix.rust_target }}
 
       - name: Stage the Microsoft VC++ runtime that Typst and TexLab need
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2022'
         run: node scripts/stage-windows-vcruntime.mjs
 
       # Pandoc powers the ad-hoc document converters. Shipping the pinned
@@ -320,7 +320,7 @@ jobs:
       # secrets exist; otherwise the build stays unsigned. docs/signing.md
       # covers the Azure account, signing account, and app-registration setup.
       - name: Enable Windows signing (when secrets exist)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2022'
         shell: bash
         env:
           SECRET_AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
