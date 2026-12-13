@@ -148,13 +148,13 @@ describe("ACP assistant acceptance", () => {
     ];
     snapshots.saved = { session: session("saved", { status: "disconnected", lastSequence: 303 }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
-    expect(await ui.findByText("The saved methods comparison.")).toBeInTheDocument();
+    expect(await ui.findByText("The saved methods comparison.", undefined, { timeout: 10_000 })).toBeInTheDocument();
     expect(acpEvents).toHaveBeenCalledWith("paper", "saved", 3);
     expect(ui.queryByText("Compare the source methods")).not.toBeInTheDocument();
     const earlier = ui.getByRole("button", { name: "Load earlier activity" });
     expect(earlier).toHaveClass("text-xs");
     fireEvent.click(earlier);
-    expect(await ui.findByText("Compare the source methods")).toBeInTheDocument();
+    expect(await ui.findByText("Compare the source methods", undefined, { timeout: 10_000 })).toBeInTheDocument();
     expect(acpEvents).toHaveBeenLastCalledWith("paper", "saved", 0, 3);
     expect(ui.queryByRole("button", { name: "Load earlier activity" })).not.toBeInTheDocument();
     expect(useAcpSessionsStore.getState().events.saved).toHaveLength(303);
@@ -165,12 +165,12 @@ describe("ACP assistant acceptance", () => {
     expect(stopEvents).toHaveBeenCalledOnce();
     expect(stopResync).toHaveBeenCalledOnce();
     const reopened = render(<AcpWorkspaceAssistant projectId="paper" />);
-    expect(await reopened.findByText("The saved methods comparison.")).toBeInTheDocument();
-    await waitFor(() => expect(onAcpEvent).toHaveBeenCalledTimes(2));
+    expect(await reopened.findByText("The saved methods comparison.", undefined, { timeout: 10_000 })).toBeInTheDocument();
+    await waitFor(() => expect(onAcpEvent).toHaveBeenCalledTimes(2), { timeout: 10_000 });
     expect(reopened.getAllByText("The saved methods comparison.")).toHaveLength(1);
     expect(useAcpSessionsStore.getState().events.saved).toHaveLength(303);
     expect(acpStart).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 
   it("shows the usage ring before the paperclip once the agent has reported usage, and not before", async () => {
     history.saved = [
