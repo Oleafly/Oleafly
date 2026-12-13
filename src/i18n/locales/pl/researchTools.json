@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Foldery badawcze",
-    "description": "Zbiory danych, biblioteki źródeł i foldery analiz zostają w swoich pierwotnych lokalizacjach. Oleafly je odczytuje i nigdy do nich nie zapisuje.",
+    "description": "Zbiory danych, biblioteki źródeł i foldery analiz zostają tam, gdzie są. Agenci mogą edytować pliki tylko w folderach oznaczonych jako Odczyt i zapis.",
     "refreshAria": "Odśwież powiązane foldery",
     "refresh": "Odśwież",
     "linkFolder": "Powiąż folder",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Powiąż folder badawczy",
       "editTitle": "Edytuj powiązany folder",
-      "description": "Trzymaj zbiory danych, biblioteki źródeł i foldery analiz obok tego maszynopisu. Folder zostaje tam, gdzie jest, a Oleafly tylko z niego czyta.",
+      "description": "Trzymaj zbiory danych, biblioteki źródeł i foldery analiz obok tego maszynopisu. Folder zostaje tam, gdzie jest.",
       "pickerTitle": "Powiąż folder badawczy",
       "folderLabel": "Folder",
       "folderPlaceholder": "Wybierz folder",
@@ -41,12 +41,14 @@
       "roleLabel": "Rola",
       "roleAria": "Rola folderu",
       "roleHint": "Rola mówi asystentowi, co zawiera folder. Nie zmienia dostępu.",
-      "readOnlyNote": "Powiązane foldery są tylko do odczytu. Oleafly nigdy do nich nie zapisuje.",
+      "readOnlyNote": "Tylko do odczytu. Agenci mogą czytać pliki w tym folderze, ale nie mogą ich edytować.",
+      "readWriteNote": "Odczyt i zapis. Agenci mogą edytować pliki w tym folderze. Aby to cofnąć, usuń powiązanie folderu.",
       "save": "Zapisz folder",
       "link": "Powiąż folder"
     },
     "card": {
       "readOnly": "Tylko do odczytu",
+      "readWrite": "Odczyt i zapis",
       "browse": "Przeglądaj pliki",
       "moreActions": "Więcej działań dla {{label}}",
       "unlink": "Odłącz",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Powiązane foldery",
-    "readOnly": "Tylko do odczytu",
-    "readOnlyTooltip": "Powiązane foldery są tylko do odczytu. Nie wchodzą do kompilacji, wyszukiwania ani do Git.",
+    "readOnlyTooltip": "Tylko do odczytu. Powiązane foldery nie wchodzą do kompilacji, wyszukiwania ani do Git.",
+    "readWriteTooltip": "Agenci mogą tu czytać i edytować pliki. Powiązane foldery nie wchodzą do kompilacji, wyszukiwania ani do Git.",
     "refresh": "Odśwież powiązane foldery",
     "blockedLink": "Zablokowane dowiązanie",
     "emptyFolder": "Ten folder jest pusty.",

@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Cartelle di ricerca",
-    "description": "Dataset, librerie di fonti e cartelle di analisi restano dove sono. Oleafly le legge e non ci scrive mai.",
+    "description": "Dataset, librerie di fonti e cartelle di analisi restano dove sono. Gli agenti possono modificare file solo nelle cartelle contrassegnate come Lettura e scrittura.",
     "refreshAria": "Aggiorna le cartelle collegate",
     "refresh": "Aggiorna",
     "linkFolder": "Collega una cartella",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Collega una cartella di ricerca",
       "editTitle": "Modifica la cartella collegata",
-      "description": "Tieni dataset, librerie di fonti e cartelle di analisi accanto a questo manoscritto. La cartella resta dove si trova e Oleafly la legge soltanto.",
+      "description": "Tieni dataset, librerie di fonti e cartelle di analisi accanto a questo manoscritto. La cartella resta dove si trova.",
       "pickerTitle": "Collega una cartella di ricerca",
       "folderLabel": "Cartella",
       "folderPlaceholder": "Scegli una cartella",
@@ -41,12 +41,14 @@
       "roleLabel": "Ruolo",
       "roleAria": "Ruolo della cartella",
       "roleHint": "Il ruolo dice all'assistente cosa contiene la cartella. Non cambia i permessi di accesso.",
-      "readOnlyNote": "Le cartelle collegate sono in sola lettura. Oleafly non ci scrive mai.",
+      "readOnlyNote": "Sola lettura. Gli agenti possono leggere i file di questa cartella, ma non modificarli.",
+      "readWriteNote": "Lettura e scrittura. Gli agenti possono modificare i file di questa cartella. Scollega la cartella per annullarlo.",
       "save": "Salva la cartella",
       "link": "Collega la cartella"
     },
     "card": {
       "readOnly": "Sola lettura",
+      "readWrite": "Lettura e scrittura",
       "browse": "Sfoglia i file",
       "moreActions": "Altre azioni per {{label}}",
       "unlink": "Scollega",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Cartelle collegate",
-    "readOnly": "Sola lettura",
-    "readOnlyTooltip": "Le cartelle collegate sono in sola lettura. Restano fuori da compilazioni, ricerca e Git.",
+    "readOnlyTooltip": "Sola lettura. Le cartelle collegate restano fuori da compilazioni, ricerca e Git.",
+    "readWriteTooltip": "Gli agenti possono leggere e modificare i file qui. Le cartelle collegate restano fuori da compilazioni, ricerca e Git.",
     "refresh": "Aggiorna le cartelle collegate",
     "blockedLink": "Collegamento bloccato",
     "emptyFolder": "Questa cartella è vuota.",

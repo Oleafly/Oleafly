@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Forschungsordner",
-    "description": "Datensätze, Quellsammlungen und Analyseordner bleiben an ihrem ursprünglichen Ort. Oleafly liest sie und schreibt nie in sie.",
+    "description": "Datensätze, Quellsammlungen und Analyseordner bleiben, wo sie sind. Agenten können Dateien nur in Ordnern bearbeiten, die als Lesen und schreiben markiert sind.",
     "refreshAria": "Verknüpfte Ordner aktualisieren",
     "refresh": "Aktualisieren",
     "linkFolder": "Ordner verknüpfen",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Einen Forschungsordner verknüpfen",
       "editTitle": "Verknüpften Ordner bearbeiten",
-      "description": "Halten Sie Datensätze, Quellsammlungen und Analyseordner neben diesem Manuskript. Der Ordner bleibt, wo er ist, und Oleafly liest nur daraus.",
+      "description": "Halten Sie Datensätze, Quellsammlungen und Analyseordner neben diesem Manuskript. Der Ordner bleibt, wo er ist.",
       "pickerTitle": "Forschungsordner verknüpfen",
       "folderLabel": "Ordner",
       "folderPlaceholder": "Ordner wählen",
@@ -41,12 +41,14 @@
       "roleLabel": "Rolle",
       "roleAria": "Rolle des Ordners",
       "roleHint": "Die Rolle sagt dem Assistenten, was der Ordner enthält. Sie ändert nichts am Zugriff.",
-      "readOnlyNote": "Verknüpfte Ordner sind schreibgeschützt. Oleafly schreibt nie in sie.",
+      "readOnlyNote": "Nur lesen. Agenten können Dateien hier lesen, aber nicht bearbeiten.",
+      "readWriteNote": "Lesen und schreiben. Agenten können Dateien hier bearbeiten. Lösen Sie die Verknüpfung des Ordners, um das zurückzunehmen.",
       "save": "Ordner speichern",
       "link": "Ordner verknüpfen"
     },
     "card": {
       "readOnly": "Nur lesen",
+      "readWrite": "Lesen und schreiben",
       "browse": "Dateien durchsuchen",
       "moreActions": "Weitere Aktionen für {{label}}",
       "unlink": "Trennen",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Verknüpfte Ordner",
-    "readOnly": "Nur lesen",
-    "readOnlyTooltip": "Verknüpfte Ordner sind schreibgeschützt. Sie bleiben aus Kompilierläufen, Suche und Git heraus.",
+    "readOnlyTooltip": "Nur lesen. Verknüpfte Ordner bleiben aus Kompilierläufen, Suche und Git heraus.",
+    "readWriteTooltip": "Agenten können hier Dateien lesen und bearbeiten. Verknüpfte Ordner bleiben aus Kompilierläufen, Suche und Git heraus.",
     "refresh": "Verknüpfte Ordner aktualisieren",
     "blockedLink": "Blockierte Verknüpfung",
     "emptyFolder": "Dieser Ordner ist leer.",

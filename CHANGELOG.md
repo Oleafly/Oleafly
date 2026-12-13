@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Linked folders show whether agents can change them. Once you approve an agent's change in a folder outside the project, that folder's card in Research workspace > Linked folders says Read and write instead of Read only, and its icon in the file tree turns from a lock into a pencil. Hover the icon to see what agents can do there.
+
 ## [0.4.15] - 2026-12-12
 
 ### Thanks

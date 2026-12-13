@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "研究文件夹",
-    "description": "数据集、原始资料库和分析文件夹保留在原始位置。Oleafly 只读取它们，绝不写入。",
+    "description": "数据集、原始资料库和分析文件夹保留在原始位置。代理只能编辑标记为“读写”的文件夹中的文件。",
     "refreshAria": "刷新已链接的文件夹",
     "refresh": "刷新",
     "linkFolder": "链接文件夹",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "链接研究文件夹",
       "editTitle": "编辑已链接文件夹",
-      "description": "将数据集、原始资料库和分析文件夹链接到此稿件。文件夹保留在原位，Oleafly 只会从中读取。",
+      "description": "将数据集、原始资料库和分析文件夹链接到此稿件。文件夹保留在原位。",
       "pickerTitle": "链接研究文件夹",
       "folderLabel": "文件夹",
       "folderPlaceholder": "选择文件夹",
@@ -41,12 +41,14 @@
       "roleLabel": "角色",
       "roleAria": "文件夹角色",
       "roleHint": "角色会告知助手此文件夹中存放的内容，但不会改变访问权限。",
-      "readOnlyNote": "链接的文件夹为只读，Oleafly 绝不会向其中写入内容。",
+      "readOnlyNote": "只读。代理可以读取此文件夹中的文件，但不能编辑。",
+      "readWriteNote": "读写。代理可以编辑此文件夹中的文件。取消链接此文件夹即可撤回。",
       "save": "保存文件夹",
       "link": "链接文件夹"
     },
     "card": {
       "readOnly": "只读",
+      "readWrite": "读写",
       "browse": "浏览文件",
       "moreActions": "{{label}} 的更多操作",
       "unlink": "取消链接",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "已链接文件夹",
-    "readOnly": "只读",
-    "readOnlyTooltip": "链接的文件夹为只读，不参与编译、搜索和 Git。",
+    "readOnlyTooltip": "只读。链接的文件夹不参与编译、搜索和 Git。",
+    "readWriteTooltip": "代理可以读取和编辑这里的文件。链接的文件夹不参与编译、搜索和 Git。",
     "refresh": "刷新已链接的文件夹",
     "blockedLink": "已阻止的链接",
     "emptyFolder": "此文件夹为空。",

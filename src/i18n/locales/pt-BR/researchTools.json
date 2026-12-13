@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Pastas de pesquisa",
-    "description": "Conjuntos de dados, bibliotecas de fontes e pastas de análise continuam onde estão. O Oleafly lê essas pastas e nunca grava nelas.",
+    "description": "Conjuntos de dados, bibliotecas de fontes e pastas de análise continuam onde estão. Os agentes só podem editar arquivos nas pastas marcadas como Leitura e gravação.",
     "refreshAria": "Atualizar as pastas vinculadas",
     "refresh": "Atualizar",
     "linkFolder": "Vincular pasta",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Vincular uma pasta de pesquisa",
       "editTitle": "Editar pasta vinculada",
-      "description": "Mantenha conjuntos de dados, bibliotecas de fontes e pastas de análise ao lado deste manuscrito. A pasta continua onde está e o Oleafly só lê dela.",
+      "description": "Mantenha conjuntos de dados, bibliotecas de fontes e pastas de análise ao lado deste manuscrito. A pasta continua onde está.",
       "pickerTitle": "Vincular pasta de pesquisa",
       "folderLabel": "Pasta",
       "folderPlaceholder": "Escolha uma pasta",
@@ -41,12 +41,14 @@
       "roleLabel": "Função",
       "roleAria": "Função da pasta",
       "roleHint": "A função diz ao assistente o que a pasta guarda. Ela não muda o acesso.",
-      "readOnlyNote": "As pastas vinculadas são somente leitura. O Oleafly nunca grava nelas.",
+      "readOnlyNote": "Somente leitura. Os agentes podem ler os arquivos desta pasta, mas não editá-los.",
+      "readWriteNote": "Leitura e gravação. Os agentes podem editar os arquivos desta pasta. Desvincule a pasta para desfazer isso.",
       "save": "Salvar a pasta",
       "link": "Vincular pasta"
     },
     "card": {
       "readOnly": "Somente leitura",
+      "readWrite": "Leitura e gravação",
       "browse": "Navegar pelos arquivos",
       "moreActions": "Mais ações para {{label}}",
       "unlink": "Desvincular",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Pastas vinculadas",
-    "readOnly": "Somente leitura",
-    "readOnlyTooltip": "As pastas vinculadas são somente leitura. Elas ficam fora das compilações, da busca e do Git.",
+    "readOnlyTooltip": "Somente leitura. As pastas vinculadas ficam fora das compilações, da busca e do Git.",
+    "readWriteTooltip": "Os agentes podem ler e editar arquivos aqui. As pastas vinculadas ficam fora das compilações, da busca e do Git.",
     "refresh": "Atualizar as pastas vinculadas",
     "blockedLink": "Link bloqueado",
     "emptyFolder": "Esta pasta está vazia.",

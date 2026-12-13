@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Onderzoeksmappen",
-    "description": "Datasets, bronbibliotheken en analysemappen blijven op hun oorspronkelijke plek staan. Oleafly leest ze en schrijft er nooit naartoe.",
+    "description": "Datasets, bronbibliotheken en analysemappen blijven staan waar ze staan. Agents kunnen alleen bestanden bewerken in mappen met Lezen en schrijven.",
     "refreshAria": "Gekoppelde mappen vernieuwen",
     "refresh": "Vernieuwen",
     "linkFolder": "Map koppelen",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Een onderzoeksmap koppelen",
       "editTitle": "Gekoppelde map bewerken",
-      "description": "Houd datasets, bronbibliotheken en analysemappen naast dit manuscript. De map blijft staan waar hij staat en Oleafly leest er alleen uit.",
+      "description": "Houd datasets, bronbibliotheken en analysemappen naast dit manuscript. De map blijft staan waar hij staat.",
       "pickerTitle": "Onderzoeksmap koppelen",
       "folderLabel": "Map",
       "folderPlaceholder": "Kies een map",
@@ -41,12 +41,14 @@
       "roleLabel": "Rol",
       "roleAria": "Rol van de map",
       "roleHint": "De rol vertelt de assistent wat de map bevat. Het verandert niets aan de toegang.",
-      "readOnlyNote": "Gekoppelde mappen zijn alleen-lezen. Oleafly schrijft er nooit naartoe.",
+      "readOnlyNote": "Alleen-lezen. Agents kunnen hier bestanden lezen, maar niet bewerken.",
+      "readWriteNote": "Lezen en schrijven. Agents kunnen hier bestanden bewerken. Hef de koppeling van de map op om dat terug te draaien.",
       "save": "Map opslaan",
       "link": "Map koppelen"
     },
     "card": {
       "readOnly": "Alleen-lezen",
+      "readWrite": "Lezen en schrijven",
       "browse": "Bestanden bekijken",
       "moreActions": "Meer acties voor {{label}}",
       "unlink": "Ontkoppelen",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Gekoppelde mappen",
-    "readOnly": "Alleen-lezen",
-    "readOnlyTooltip": "Gekoppelde mappen zijn alleen-lezen. Ze blijven buiten compilaties, zoekopdrachten en Git.",
+    "readOnlyTooltip": "Alleen-lezen. Gekoppelde mappen blijven buiten compilaties, zoekopdrachten en Git.",
+    "readWriteTooltip": "Agents kunnen hier bestanden lezen en bewerken. Gekoppelde mappen blijven buiten compilaties, zoekopdrachten en Git.",
     "refresh": "Gekoppelde mappen vernieuwen",
     "blockedLink": "Geblokkeerde koppeling",
     "emptyFolder": "Deze map is leeg.",

@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Research folders",
-    "description": "Datasets, source libraries, and analysis folders stay in their original locations. Oleafly reads them and never writes to them.",
+    "description": "Datasets, source libraries, and analysis folders stay where they are. Agents can edit files only in folders marked Read and write.",
     "refreshAria": "Refresh linked folders",
     "refresh": "Refresh",
     "linkFolder": "Link folder",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Link a research folder",
       "editTitle": "Edit linked folder",
-      "description": "Keep datasets, source libraries, and analysis folders beside this manuscript. The folder stays where it is and Oleafly only reads from it.",
+      "description": "Keep datasets, source libraries, and analysis folders beside this manuscript. The folder stays where it is.",
       "pickerTitle": "Link research folder",
       "folderLabel": "Folder",
       "folderPlaceholder": "Choose a folder",
@@ -41,12 +41,14 @@
       "roleLabel": "Role",
       "roleAria": "Folder role",
       "roleHint": "The role tells the assistant what the folder holds. It does not change access.",
-      "readOnlyNote": "Linked folders are read only. Oleafly never writes to them.",
+      "readOnlyNote": "Read only. Agents can read files here but can't edit them.",
+      "readWriteNote": "Read and write. Agents can edit files here. Unlink the folder to take that back.",
       "save": "Save folder",
       "link": "Link folder"
     },
     "card": {
       "readOnly": "Read only",
+      "readWrite": "Read and write",
       "browse": "Browse files",
       "moreActions": "More actions for {{label}}",
       "unlink": "Unlink",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Linked folders",
-    "readOnly": "Read only",
-    "readOnlyTooltip": "Linked folders are read only. They stay out of compiles, search, and Git.",
+    "readOnlyTooltip": "Read only. Linked folders stay out of compiles, search, and Git.",
+    "readWriteTooltip": "Agents can read and edit files here. Linked folders stay out of compiles, search, and Git.",
     "refresh": "Refresh linked folders",
     "blockedLink": "Blocked link",
     "emptyFolder": "This folder is empty.",

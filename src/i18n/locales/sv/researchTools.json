@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Forskningsmappar",
-    "description": "Datamängder, källbibliotek och analysmappar ligger kvar på sina ursprungliga platser. Oleafly läser dem och skriver aldrig till dem.",
+    "description": "Datamängder, källbibliotek och analysmappar ligger kvar där de är. Agenter kan bara redigera filer i mappar som är märkta Läsa och skriva.",
     "refreshAria": "Uppdatera länkade mappar",
     "refresh": "Uppdatera",
     "linkFolder": "Länka mapp",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Länka en forskningsmapp",
       "editTitle": "Redigera länkad mapp",
-      "description": "Håll datamängder, källbibliotek och analysmappar bredvid det här manuset. Mappen ligger kvar där den är och Oleafly läser bara från den.",
+      "description": "Håll datamängder, källbibliotek och analysmappar bredvid det här manuset. Mappen ligger kvar där den är.",
       "pickerTitle": "Länka forskningsmapp",
       "folderLabel": "Mapp",
       "folderPlaceholder": "Välj en mapp",
@@ -41,12 +41,14 @@
       "roleLabel": "Roll",
       "roleAria": "Mappens roll",
       "roleHint": "Rollen talar om för assistenten vad mappen innehåller. Den ändrar inte åtkomsten.",
-      "readOnlyNote": "Länkade mappar är skrivskyddade. Oleafly skriver aldrig till dem.",
+      "readOnlyNote": "Skrivskyddad. Agenter kan läsa filer här men inte redigera dem.",
+      "readWriteNote": "Läsa och skriva. Agenter kan redigera filer här. Ta bort länken till mappen för att ta tillbaka det.",
       "save": "Spara mappen",
       "link": "Länka mapp"
     },
     "card": {
       "readOnly": "Skrivskyddad",
+      "readWrite": "Läsa och skriva",
       "browse": "Bläddra bland filer",
       "moreActions": "Fler åtgärder för {{label}}",
       "unlink": "Ta bort länken",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Länkade mappar",
-    "readOnly": "Skrivskyddad",
-    "readOnlyTooltip": "Länkade mappar är skrivskyddade. De hålls utanför kompileringar, sökning och Git.",
+    "readOnlyTooltip": "Skrivskyddad. Länkade mappar hålls utanför kompileringar, sökning och Git.",
+    "readWriteTooltip": "Agenter kan läsa och redigera filer här. Länkade mappar hålls utanför kompileringar, sökning och Git.",
     "refresh": "Uppdatera länkade mappar",
     "blockedLink": "Blockerad länk",
     "emptyFolder": "Den här mappen är tom.",
