@@ -343,26 +343,6 @@ jobs:
           echo 'TAURI_SIGN_ARGS=--config src-tauri/tauri.windows-signing.conf.json' >> "$GITHUB_ENV"
           echo "Windows signing: enabled"
 
-      # Build the release notes from CHANGELOG.md so both the GitHub Release and
-      # the updater's `notes` say what changed. tauri-action copies
-      # `releaseBody` into `latest.json`.
-      - name: Prepare release notes
-        id: notes
-        shell: bash
-        run: |
-          VERSION="${{ github.event.inputs.tag || github.ref_name }}"
-          {
-            echo 'body<<CHANGELOG_EOF'
-            echo "## What's new in ${VERSION#v}"
-            echo ""
-            bash scripts/changelog-extract.sh "$VERSION"
-            echo ""
-            echo "---"
-            echo ""
-            echo "**Downloads:** grab your platform's installer below (macOS Apple Silicon or Intel \`.dmg\`, Windows x86_64 \`.msi\` / \`-setup.exe\`, Linux x86_64 or ARM64 \`.AppImage\` / \`.deb\` / \`.rpm\`)."
-            echo 'CHANGELOG_EOF'
-          } >> "$GITHUB_OUTPUT"
-
       - name: Leave the RPM out of pre-release Linux builds
         if: startsWith(matrix.os, 'ubuntu-')
         shell: bash
@@ -401,7 +381,12 @@ jobs:
         with:
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
           releaseName: "Oleafly ${{ github.event.inputs.tag || github.ref_name }}"
-          releaseBody: ${{ steps.notes.outputs.body }}
+          # tauri-action gets its inputs as environment variables, and the
+          # build inherits them. MSBuild worker nodes copy that environment and
+          # crash on any value over 32,767 characters, which full release notes
+          # can pass. The finalize job writes the real notes once every
+          # platform has built.
+          releaseBody: "Release notes are added once every platform has built."
           releaseDraft: true
           prerelease: false
           # Matrix jobs concurrently merge latest.json on the draft release.
@@ -609,6 +594,35 @@ jobs:
           sparse-checkout: scripts/update-feed.sh
           sparse-checkout-cone-mode: false
 
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          path: tagged
+          sparse-checkout: |
+            CHANGELOG.md
+            scripts/changelog-extract.sh
+          sparse-checkout-cone-mode: false
+
+      # Build the release notes from the tagged CHANGELOG.md so both the GitHub
+      # Release and the updater's `notes` say what changed.
+      - name: Prepare release notes
+        shell: bash
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## What's new in ${TAG#v}"
+            echo ""
+            bash tagged/scripts/changelog-extract.sh "$TAG"
+            echo ""
+            echo "---"
+            echo ""
+            echo "**Downloads:** grab your platform's installer below (macOS Apple Silicon or Intel \`.dmg\`, Windows x86_64 \`.msi\` / \`-setup.exe\`, Linux x86_64 or ARM64 \`.AppImage\` / \`.deb\` / \`.rpm\`)."
+          } > "$RUNNER_TEMP/release-notes.md"
+          grep -q '^- ' "$RUNNER_TEMP/release-notes.md" \
+            || { echo "no release notes for $TAG in CHANGELOG.md" >&2; exit 1; }
+
       - name: Download per-target updater fragments
         uses: actions/download-artifact@v8
         with:
@@ -641,6 +655,7 @@ jobs:
             exit 1
           }
           jq -n \
+            --rawfile notes "$RUNNER_TEMP/release-notes.md" \
             --slurpfile mac "$mac" \
             --slurpfile mac_x64 "$mac_x64" \
             --slurpfile windows "$windows" \
@@ -651,7 +666,7 @@ jobs:
                 | with_entries(select(.key | startswith($prefix)));
               {
                 version: $mac[0].version,
-                notes: $mac[0].notes,
+                notes: $notes,
                 pub_date: ([$mac[0].pub_date, $mac_x64[0].pub_date, $windows[0].pub_date, $linux_x64[0].pub_date, $linux_arm64[0].pub_date] | max),
                 platforms: (
                   owned($mac[0]; "darwin-aarch64")
@@ -689,6 +704,7 @@ jobs:
               || { echo "merged latest.json is missing platform: $platform" >&2; exit 1; }
           done
           gh release upload "$TAG" latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/release-notes.md"
 
       - name: Attest updater manifest provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
