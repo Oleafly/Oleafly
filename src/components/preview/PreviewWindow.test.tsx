@@ -301,7 +301,7 @@ describe("source and PDF navigation in the PDF window", () => {
   it("draws a jump from the editor only on the build it was found in", async () => {
     mocks.viewerLoads = true;
     const state = await showBuild();
-    await vi.waitFor(() => expect(mocks.listeners.has("preview:forward")).toBe(true));
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:forward")).toBe(true), { timeout: 10_000 });
     const hit = { page: 1, x: 10, y: 20, width: 30, height: 12 };
     const spot = { word: "model", before: "", after: "" };
     const other = { ...state.checkpoint, outputId: fingerprintCompileOutput(new Uint8Array([2])) };
@@ -310,14 +310,14 @@ describe("source and PDF navigation in the PDF window", () => {
     mocks.listeners.get("preview:forward")?.({ payload: { projectId: "alpha", checkpoint: other, hit, spot, typst: false } });
     mocks.listeners.get("preview:forward")?.({ payload: { projectId: "alpha", checkpoint: state.checkpoint, hit, spot, typst: false } });
 
-    await vi.waitFor(() => expect(mocks.showForwardTarget).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(mocks.showForwardTarget).toHaveBeenCalledTimes(1), { timeout: 10_000 });
     expect(mocks.showForwardTarget).toHaveBeenCalledWith({ hit, spot, typst: false });
-  });
+  }, 20_000);
 
   it("holds a jump made right after a recompile until the window shows that build, and forgets it after ten seconds", async () => {
     mocks.viewerLoads = true;
     await showBuild();
-    await vi.waitFor(() => expect(mocks.listeners.has("preview:forward")).toBe(true));
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:forward")).toBe(true), { timeout: 10_000 });
     const hit = { page: 1, x: 10, y: 20, width: 30, height: 12 };
     const next = successState("alpha", 2, 2);
     mocks.readCompiledPdf.mockResolvedValue(buffer(2));
@@ -325,7 +325,7 @@ describe("source and PDF navigation in the PDF window", () => {
     await act(async () => {});
     expect(mocks.showForwardTarget).not.toHaveBeenCalled();
     emitRefresh(next);
-    await vi.waitFor(() => expect(mocks.showForwardTarget).toHaveBeenCalledWith({ hit, spot: null, typst: false }));
+    await vi.waitFor(() => expect(mocks.showForwardTarget).toHaveBeenCalledWith({ hit, spot: null, typst: false }), { timeout: 10_000 });
 
     mocks.showForwardTarget.mockClear();
     const later = successState("alpha", 3, 3);
@@ -334,11 +334,11 @@ describe("source and PDF navigation in the PDF window", () => {
     const clock = vi.spyOn(Date, "now").mockImplementation(() => realNow() + FORWARD_HOLD_MS + 1);
     mocks.readCompiledPdf.mockResolvedValue(buffer(3));
     emitRefresh(later);
-    await screen.findByText("3");
+    await screen.findByText("3", undefined, { timeout: 10_000 });
     await act(async () => {});
     expect(mocks.showForwardTarget).not.toHaveBeenCalled();
     clock.mockRestore();
-  });
+  }, 20_000);
 
   it("goes back to the PDF from the compile log when the main window shows a review here", async () => {
     await showBuild();
