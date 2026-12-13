@@ -527,6 +527,8 @@
     "usageReport": "Verbruiksrapport",
     "permission": {
       "expired": "Dit verzoek is verlopen. Vraag de agent het opnieuw te proberen.",
+      "grantRead": "{{folder}} staat buiten dit project. Keur goed om de map te koppelen, dan kunnen agents er bestanden in lezen. Je kunt de koppeling opheffen onder Gekoppelde mappen.",
+      "grantWrite": "{{folder}} staat buiten dit project. Keur goed om de map te koppelen, dan kunnen agents er bestanden in lezen en bewerken. Je kunt de koppeling opheffen onder Gekoppelde mappen.",
       "diff": {
         "large": "Grote wijziging in {{path}}. Bekijk die na de beurt.",
         "label": "Voorgestelde wijziging in {{path}}",

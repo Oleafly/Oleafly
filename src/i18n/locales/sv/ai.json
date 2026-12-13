@@ -527,6 +527,8 @@
     "usageReport": "Användningsrapport",
     "permission": {
       "expired": "Den här begäran har gått ut. Be agenten försöka igen.",
+      "grantRead": "{{folder}} ligger utanför det här projektet. Godkänn för att länka mappen, så kan agenter läsa filer i den. Du kan ta bort länken under Länkade mappar.",
+      "grantWrite": "{{folder}} ligger utanför det här projektet. Godkänn för att länka mappen, så kan agenter läsa och redigera filer i den. Du kan ta bort länken under Länkade mappar.",
       "diff": {
         "large": "Stor ändring i {{path}}. Granska den efter turen.",
         "label": "Föreslagen ändring i {{path}}",

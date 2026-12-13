@@ -16,6 +16,7 @@ import { useConversationFollow } from "@/components/ai/use-conversation-follow";
 import { UsageMeter } from "@/components/ai/usage/UsageMeter";
 import { useResearchChatActions } from "@/components/ai/use-research-chat-actions";
 import { FILE_PATH_ACTIONS } from "@/components/files/file-path-actions";
+import { useLinkedRootsStore } from "@/components/research/linked-roots-store";
 import {
   acpCancel, acpCommitTurn, acpDisconnect, acpElicitationRespond, acpError, acpPermission, acpReconnect,
   acpStartCancelled, acpUsable, type AcpSession,
@@ -211,11 +212,14 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     } catch (error_) {
       throw new Error(acpError(error_));
     }
+    if (option !== null && permissions.some((request) => request.id === id && request.grant)) {
+      void useLinkedRootsStore.getState().refresh();
+    }
     if (option !== null || useAcpSessionsStore.getState().sessions[sessionId]?.status !== "running") return;
     await acpCancel(projectId, sessionId)
       .then(() => useAcpSessionsStore.getState().resync(projectId, sessionId))
       .catch((error_: unknown) => setError(acpError(error_)));
-  }, [projectId, sessionId, setError]);
+  }, [permissions, projectId, sessionId, setError]);
   const approvalViews = useMemo(
     () => permissions.map((request) => acpApprovalView(request, { onChoose: answerPermission })),
     [answerPermission, permissions],

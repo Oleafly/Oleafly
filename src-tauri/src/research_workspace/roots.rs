@@ -402,6 +402,124 @@ pub fn update_root(request: UpdateResearchRootRequest) -> Result<ResearchWorkspa
     Ok(workspace)
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct AgentGrant {
+    pub(crate) folder: PathBuf,
+    pub(crate) access: ResearchRootAccess,
+}
+
+pub(crate) fn agent_folders(project_id: &str, writes: bool) -> Vec<PathBuf> {
+    let Ok(workspace) = get_workspace(project_id) else {
+        return Vec::new();
+    };
+    workspace
+        .roots
+        .iter()
+        .filter(|root| {
+            !writes
+                || effective_access(root, ResearchRootConsumer::Acp)
+                    == ResearchRootAccess::ReadWrite
+        })
+        .filter_map(|root| inspect_root(project_id, root).ok())
+        .collect()
+}
+
+fn grant_folder(path: &Path) -> Option<PathBuf> {
+    if !path.is_absolute()
+        || path
+            .components()
+            .any(|part| matches!(part, Component::ParentDir))
+    {
+        return None;
+    }
+    let mut existing = path;
+    while existing.symlink_metadata().is_err() {
+        existing = existing.parent()?;
+    }
+    let canonical = existing.canonicalize().ok()?;
+    if canonical.is_dir() {
+        Some(canonical)
+    } else {
+        canonical.parent().map(Path::to_path_buf)
+    }
+}
+
+pub(crate) fn agent_grant(project_id: &str, outside: &[&Path], writes: bool) -> Option<AgentGrant> {
+    let (first, rest) = outside.split_first()?;
+    let folder = grant_folder(first)?;
+    if rest
+        .iter()
+        .any(|path| grant_folder(path).as_deref() != Some(folder.as_path()))
+    {
+        return None;
+    }
+    let access = if writes {
+        ResearchRootAccess::ReadWrite
+    } else {
+        ResearchRootAccess::ReadOnly
+    };
+    let canonical = canonical_root(folder.to_str()?).ok()?;
+    validate_root_separation(project_id, &canonical).ok()?;
+    validate_linked_separation(project_id, &canonical, access).ok()?;
+    let workspace = get_workspace(project_id).ok()?;
+    let linked = workspace
+        .roots
+        .iter()
+        .any(|root| Path::new(&root.canonical_path) == canonical);
+    (linked || workspace.roots.len() < MAX_ROOTS).then_some(AgentGrant {
+        folder: canonical,
+        access,
+    })
+}
+
+pub(crate) fn link_for_agent(project_id: &str, grant: &AgentGrant) -> Result<(), String> {
+    let workspace = get_workspace(project_id)?;
+    if let Some(root) = workspace
+        .roots
+        .iter()
+        .find(|root| Path::new(&root.canonical_path) == grant.folder)
+    {
+        if root.access == ResearchRootAccess::ReadWrite
+            || grant.access == ResearchRootAccess::ReadOnly
+        {
+            return Ok(());
+        }
+        return update_root(UpdateResearchRootRequest {
+            project_id: project_id.to_string(),
+            root_id: root.id.clone(),
+            label: root.label.clone(),
+            role: root.role,
+            access: ResearchRootAccess::ReadWrite,
+        })
+        .map(drop);
+    }
+    let name = grant
+        .folder
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .unwrap_or("Folder");
+    let label = (1..=MAX_ROOTS + 1)
+        .map(|count| match count {
+            1 => name.to_string(),
+            _ => format!("{name} {count}"),
+        })
+        .find(|label| {
+            !workspace
+                .roots
+                .iter()
+                .any(|root| root.label.eq_ignore_ascii_case(label))
+        })
+        .ok_or("This folder or label is already linked.")?;
+    add_root(AddResearchRootRequest {
+        project_id: project_id.to_string(),
+        path: portable_path(&grant.folder)?,
+        label,
+        role: super::model::ResearchRootRole::Data,
+        access: grant.access,
+    })
+    .map(drop)
+}
+
 pub fn remove_root(project_id: &str, root_id: &str) -> Result<ResearchWorkspace, String> {
     let _guard = mutation_lock()
         .lock()

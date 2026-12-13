@@ -267,8 +267,9 @@ Picking a skill in the CLI agent assistant is the third. The skill shows as a
 chip above the message, and when you send it, Oleafly adds the skill's
 instructions and a list of its files to the message itself. That works for
 agents that ignore the MCP bridge, such as Pi. For that turn only, the agent
-may read files inside that skill's folder without asking; any other read
-outside the project is still refused.
+may read files inside that skill's folder without asking. Any other read
+outside the project waits on an approval card that offers to link the folder
+to the project.
 
 There is no slash command in the CLI agent composer. Typing `/some-skill`
 there sends those characters to the agent as text. Pick the skill, ask for it

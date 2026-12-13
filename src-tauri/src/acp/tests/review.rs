@@ -409,13 +409,13 @@ fn next_turn_overlapped(project: &str, root: &std::path::Path, content: &str) ->
     changes.overlapped
 }
 
-struct DataDir {
+pub(super) struct DataDir {
     _data: tempfile::TempDir,
     _env: std::sync::MutexGuard<'static, ()>,
 }
 
 impl DataDir {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let env = crate::paths::data_dir_env_lock();
         let data = tempfile::tempdir().unwrap();
         std::env::set_var("OLEAFLY_DATA_DIR", data.path());

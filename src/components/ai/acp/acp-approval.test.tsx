@@ -95,6 +95,16 @@ describe("a CLI agent's permission request on the approval strip", () => {
     expect(bare).not.toHaveProperty("paths");
   });
 
+  it("says which folder approving links, and whether agents may edit in it", () => {
+    setDisplayHomes(["/Users/ada"]);
+    const folder = "/Users/ada/WorkDrive";
+    const read = acpApprovalView(permission({ grant: { folder, write: false } }), { onChoose: vi.fn() });
+    expect(read.note).toBe(enAi.acp.permission.grantRead.replace("{{folder}}", "~/WorkDrive"));
+    const write = acpApprovalView(permission({ grant: { folder, write: true } }), { onChoose: vi.fn() });
+    expect(write.note).toBe(enAi.acp.permission.grantWrite.replace("{{folder}}", "~/WorkDrive"));
+    expect(acpApprovalView(permission(), { onChoose: vi.fn() })).not.toHaveProperty("note");
+  });
+
   it("leaves an edit's title to the strip when the change itself is shown, and keeps it otherwise", () => {
     const change = { path: "main.tex", oldText: "old", newText: "new", truncated: false };
     const code = (overrides: Partial<AcpPermission>) => acpApprovalView(permission(overrides), { onChoose: vi.fn() }).code;

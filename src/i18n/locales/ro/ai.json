@@ -536,6 +536,8 @@
     "usageReport": "Raport de utilizare",
     "permission": {
       "expired": "Această cerere a expirat. Cere-i agentului să încerce din nou.",
+      "grantRead": "Folderul {{folder}} este în afara acestui proiect. Aprobă ca să-l asociezi, iar agenții vor putea citi fișierele din el. Poți elimina asocierea din Foldere asociate.",
+      "grantWrite": "Folderul {{folder}} este în afara acestui proiect. Aprobă ca să-l asociezi, iar agenții vor putea citi și edita fișierele din el. Poți elimina asocierea din Foldere asociate.",
       "diff": {
         "large": "Modificare mare în {{path}}. Verific-o după acest schimb.",
         "label": "Modificare propusă în {{path}}",

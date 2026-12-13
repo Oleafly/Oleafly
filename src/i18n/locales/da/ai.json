@@ -527,6 +527,8 @@
     "usageReport": "Forbrugsrapport",
     "permission": {
       "expired": "Forespørgslen er udløbet. Bed agenten om at prøve igen.",
+      "grantRead": "{{folder}} ligger uden for dette projekt. Godkend for at tilknytte mappen, så agenter kan læse filer i den. Du kan fjerne tilknytningen under Tilknyttede mapper.",
+      "grantWrite": "{{folder}} ligger uden for dette projekt. Godkend for at tilknytte mappen, så agenter kan læse og redigere filer i den. Du kan fjerne tilknytningen under Tilknyttede mapper.",
       "diff": {
         "large": "Stor ændring i {{path}}. Gennemgå den efter turen.",
         "label": "Foreslået ændring i {{path}}",

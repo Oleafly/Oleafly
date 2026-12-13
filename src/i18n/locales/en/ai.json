@@ -527,6 +527,8 @@
     "usageReport": "Usage report",
     "permission": {
       "expired": "This request expired. Ask the agent to try again.",
+      "grantRead": "{{folder}} is outside this project. Approve to link it, and agents can read files there. You can unlink it in Linked folders.",
+      "grantWrite": "{{folder}} is outside this project. Approve to link it, and agents can read and edit files there. You can unlink it in Linked folders.",
       "diff": {
         "large": "Large change to {{path}}. Review it after the turn.",
         "label": "Proposed change to {{path}}",

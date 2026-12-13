@@ -18,8 +18,9 @@ use super::{
     transcript,
     types::{
         new_id, now_ms, AcpEvent, AgentDefinition, AgentStatus, Capabilities, ElicitationView,
-        EventPage, ImagePrompt, PermissionRequest, RemoteTarget, SessionControls, SessionRecord,
-        SessionSnapshot, SessionStatus, SessionUsage, StartSession, SteerOutcome, UsageCounters,
+        EventPage, ImagePrompt, PermissionGrant, PermissionRequest, RemoteTarget, SessionControls,
+        SessionRecord, SessionSnapshot, SessionStatus, SessionUsage, StartSession, SteerOutcome,
+        UsageCounters,
     },
 };
 use crate::app_error::AppError;
@@ -63,6 +64,7 @@ pub(super) struct PendingPermission {
     /// Answers the agent's request (the SDK keeps its JSON-RPC id).
     pub(super) responder: IncomingRequest,
     pub(super) untimed: bool,
+    pub(super) grant: Option<crate::research_workspace::roots::AgentGrant>,
 }
 
 pub(super) struct PendingElicitation {
@@ -3342,15 +3344,22 @@ impl AcpRuntime {
         let within = if in_project {
             Some(root.clone())
         } else {
-            skill_folder.as_deref().and_then(|folder| {
-                folder.canonicalize().ok().filter(|canonical| {
-                    oleafly_acp::paths::path_within(
-                        canonical,
-                        &crate::program_locator::child_path(folder),
-                        &path,
-                    )
+            skill_folder
+                .as_deref()
+                .and_then(|folder| {
+                    folder.canonicalize().ok().filter(|canonical| {
+                        oleafly_acp::paths::path_within(
+                            canonical,
+                            &crate::program_locator::child_path(folder),
+                            &path,
+                        )
+                    })
                 })
-            })
+                .or_else(|| {
+                    crate::research_workspace::roots::agent_folders(&record.project_id, false)
+                        .into_iter()
+                        .find(|folder| oleafly_acp::paths::path_within(folder, folder, &path))
+                })
         };
         let Some(within) = within else {
             return incoming
@@ -3420,17 +3429,30 @@ impl AcpRuntime {
             && record.status == SessionStatus::Running
             && params["sessionId"].as_str() == record.native_session_id.as_deref();
         let policy = permission_view::policy_view(remembered.as_ref(), &params["toolCall"]);
-        let in_project = in_turn
-            && (record.remote.is_some()
-                || permission_paths_allowed(Path::new(&record.project_path), &policy));
+        let root = Path::new(&record.project_path);
+        let folders = if in_turn && record.remote.is_none() && session.task_temp.is_none() {
+            crate::research_workspace::roots::agent_folders(&record.project_id, writes(&policy))
+        } else {
+            Vec::new()
+        };
+        let in_project =
+            in_turn && (record.remote.is_some() || agent_paths_allowed(root, &folders, &policy));
         let skill_read = in_turn
             && !in_project
             && skill_folder
                 .as_deref()
                 .is_some_and(|folder| skill_read_allowed(folder, policy["kind"].as_str(), &policy));
-        if !in_project && !skill_read {
+        let grant = (in_turn
+            && !in_project
+            && !skill_read
+            && session.task_temp.is_none()
+            && record.parent_session_id.is_none()
+            && record.remote.is_none())
+        .then(|| outside_grant(&record.project_id, root, &folders, &policy))
+        .flatten();
+        if !in_project && !skill_read && grant.is_none() {
             if in_turn && session.task_temp.is_none() {
-                return self.refuse_outside(session, incoming, &record, &policy);
+                return self.refuse_outside(session, incoming, &record, &folders, &policy);
             }
             return incoming
                 .respond(json!({"outcome":{"outcome":"cancelled"}}))
@@ -3472,6 +3494,13 @@ impl AcpRuntime {
             kind,
             locations,
             diffs,
+            grant: grant.as_ref().map(|grant| PermissionGrant {
+                folder: session.redactor.text(&permission_view::shown_outside(
+                    &grant.folder.to_string_lossy(),
+                    crate::paths::home_dir().ok().as_deref(),
+                )),
+                write: grant.access == crate::research_workspace::ResearchRootAccess::ReadWrite,
+            }),
         };
         let delegate = session
             .delegate
@@ -3538,6 +3567,7 @@ impl AcpRuntime {
                     request,
                     responder: incoming,
                     untimed: task_queue || interactive,
+                    grant,
                 },
             );
             self.update_hold(session, &state);
@@ -3566,6 +3596,7 @@ impl AcpRuntime {
         session: &LiveSession,
         incoming: IncomingRequest,
         record: &SessionRecord,
+        folders: &[PathBuf],
         policy: &Value,
     ) -> Result<(), String> {
         let reject = incoming.params()["options"]
@@ -3588,7 +3619,7 @@ impl AcpRuntime {
         let path = permission_view::refused_path(
             root,
             policy,
-            |path| permission_paths_allowed(root, &json!({"locations": [{"path": path}]})),
+            |path| agent_paths_allowed(root, folders, &json!({"locations": [{"path": path}]})),
             home.as_deref(),
         )
         .map(|path| session.redactor.text(&path));
@@ -3656,6 +3687,7 @@ impl AcpRuntime {
         option_id: Option<String>,
         automatic: bool,
     ) -> Result<(), String> {
+        let option_id = self.link_granted_folder(session, permission_id, option_id);
         let (pending, outcome) = {
             let mut state = session
                 .state
@@ -3702,6 +3734,52 @@ impl AcpRuntime {
             .responder
             .respond(json!({"outcome":outcome}))
             .map_err(|e| e.to_string())
+    }
+
+    fn link_granted_folder(
+        &self,
+        session: &LiveSession,
+        permission_id: &str,
+        option_id: Option<String>,
+    ) -> Option<String> {
+        let found = session.state.lock().ok().and_then(|state| {
+            let pending = state.permissions.get(permission_id)?;
+            let grant = pending.grant.clone()?;
+            if state.record.status != SessionStatus::Running
+                || state.record.turn_id.as_deref() != Some(&pending.request.turn_id)
+            {
+                return None;
+            }
+            let options = &pending.request.options;
+            options
+                .iter()
+                .find(|option| Some(&option.option_id) == option_id.as_ref())
+                .filter(|option| option.kind.starts_with("allow"))?;
+            let reject = options
+                .iter()
+                .find(|option| option.kind == "reject_once")
+                .map(|option| option.option_id.clone());
+            Some((grant, state.record.project_id.clone(), reject))
+        });
+        let Some((grant, project_id, reject)) = found else {
+            return option_id;
+        };
+        match crate::research_workspace::roots::link_for_agent(&project_id, &grant) {
+            Ok(()) => option_id,
+            Err(error) => {
+                if let Ok(mut state) = session.state.lock() {
+                    let _ = self.emit_locked(
+                        session,
+                        &mut state,
+                        "notice",
+                        json!({"severity": "warning",
+                            "title": coded(failures::OUTSIDE_PROJECT),
+                            "description": redacted(&session.redactor, &error)}),
+                    );
+                }
+                reject
+            }
+        }
     }
 
     pub(super) async fn expire_permissions(&self, session: &LiveSession) {
@@ -4188,9 +4266,31 @@ pub(super) fn launch_root_for(canonical: &Path) -> PathBuf {
 #[cfg(test)]
 pub(super) use oleafly_acp::paths::equivalent_path_prefixes;
 
-pub fn permission_paths_allowed(root: &Path, tool: &Value) -> bool {
+#[cfg(test)]
+pub(super) fn permission_paths_allowed(root: &Path, tool: &Value) -> bool {
+    agent_paths_allowed(root, &[], tool)
+}
+
+fn agent_paths_allowed(root: &Path, folders: &[PathBuf], tool: &Value) -> bool {
     let spelled = launch_root_for(root);
-    oleafly_acp::paths::permission_paths_allowed(root, &spelled, tool)
+    oleafly_acp::paths::permission_paths_allowed(root, &spelled, folders, tool)
+}
+
+fn writes(policy: &Value) -> bool {
+    !matches!(policy["kind"].as_str(), Some("read" | "search"))
+}
+
+fn outside_grant(
+    project_id: &str,
+    root: &Path,
+    folders: &[PathBuf],
+    policy: &Value,
+) -> Option<crate::research_workspace::roots::AgentGrant> {
+    let outside: Vec<&Path> = oleafly_acp::paths::permission_paths(policy)
+        .filter(|path| !agent_paths_allowed(root, folders, &json!({"locations": [{"path": path}]})))
+        .map(Path::new)
+        .collect();
+    crate::research_workspace::roots::agent_grant(project_id, &outside, writes(policy))
 }
 
 pub(super) fn skill_read_allowed(folder: &Path, kind: Option<&str>, tool: &Value) -> bool {

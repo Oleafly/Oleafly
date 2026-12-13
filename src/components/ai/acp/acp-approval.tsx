@@ -73,6 +73,13 @@ function optionOf(id: string): string | null {
   return id.startsWith(OPTION) ? id.slice(OPTION.length) : null;
 }
 
+function grantNote(grant: NonNullable<AcpPermission["grant"]>): string {
+  const folder = displayText(grant.folder);
+  return grant.write
+    ? i18n.t(($) => $.ai.acp.permission.grantWrite, { folder })
+    : i18n.t(($) => $.ai.acp.permission.grantRead, { folder });
+}
+
 export function acpApprovalView(permission: AcpPermission, ctx: AcpApprovalContext): ApprovalRequestView {
   const kind = KINDS[permission.kind ?? ""] ?? "permission";
   const agent = ctx.delegatedBy;
@@ -86,6 +93,7 @@ export function acpApprovalView(permission: AcpPermission, ctx: AcpApprovalConte
     title: approvalTitle(kind, agent),
     summary,
     ...(shownByDiff ? {} : { code: permission.title }),
+    ...(permission.grant ? { note: grantNote(permission.grant) } : {}),
     ...(agent ? { agentName: agent } : {}),
     ...(changes.length > 0 ? { changes } : {}),
     ...(paths.length > 0 ? { paths } : {}),

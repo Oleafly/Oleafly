@@ -195,8 +195,11 @@ pub(super) fn refused_path(
     if shown != raw {
         return Some(shown);
     }
-    let from_home = home
-        .and_then(|home| Path::new(raw).strip_prefix(home).ok())
+    Some(shown_outside(raw, home))
+}
+
+pub(super) fn shown_outside(raw: &str, home: Option<&Path>) -> String {
+    home.and_then(|home| Path::new(raw).strip_prefix(home).ok())
         .and_then(slash_path)
         .map(|rest| {
             if rest == "." {
@@ -204,8 +207,8 @@ pub(super) fn refused_path(
             } else {
                 format!("~/{rest}")
             }
-        });
-    Some(from_home.unwrap_or_else(|| raw.to_owned()))
+        })
+        .unwrap_or_else(|| raw.to_owned())
 }
 
 pub(super) fn display_path(root: &Path, raw: &str) -> String {
@@ -547,7 +550,10 @@ mod tests {
         );
         let policy = policy_view(calls.get("many"), &json!({"toolCallId": "many"}));
         assert!(!oleafly_acp::paths::permission_paths_allowed(
-            &root, &root, &policy
+            &root,
+            &root,
+            &[],
+            &policy
         ));
         let (_, shown, _) = permission_view(
             &root,

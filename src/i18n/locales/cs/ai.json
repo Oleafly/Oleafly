@@ -545,6 +545,8 @@
     "usageReport": "Přehled využití",
     "permission": {
       "expired": "Tento požadavek vypršel. Požádejte agenta, ať to zkusí znovu.",
+      "grantRead": "{{folder}} je mimo tento projekt. Po schválení se složka propojí s projektem a agenti v ní budou moct číst soubory. Propojení můžete zrušit v sekci Propojené složky.",
+      "grantWrite": "{{folder}} je mimo tento projekt. Po schválení se složka propojí s projektem a agenti v ní budou moct číst a upravovat soubory. Propojení můžete zrušit v sekci Propojené složky.",
       "diff": {
         "large": "Velká změna v souboru {{path}}. Projděte si ji po skončení tahu.",
         "label": "Navrhovaná změna v souboru {{path}}",

@@ -536,6 +536,8 @@
     "usageReport": "Rapport d'utilisation",
     "permission": {
       "expired": "Cette demande a expiré. Demandez à l'agent de réessayer.",
+      "grantRead": "Le dossier {{folder}} est en dehors de ce projet. Autorisez pour le lier au projet, et les agents pourront lire ses fichiers. Vous pourrez le délier dans Dossiers liés.",
+      "grantWrite": "Le dossier {{folder}} est en dehors de ce projet. Autorisez pour le lier au projet, et les agents pourront lire et modifier ses fichiers. Vous pourrez le délier dans Dossiers liés.",
       "diff": {
         "large": "Modification importante du fichier {{path}}. Relisez-la après le tour.",
         "label": "Modification proposée pour {{path}}",
