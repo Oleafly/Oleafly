@@ -343,6 +343,24 @@ jobs:
           echo 'TAURI_SIGN_ARGS=--config src-tauri/tauri.windows-signing.conf.json' >> "$GITHUB_ENV"
           echo "Windows signing: enabled"
 
+      # whisper.cpp's Metal code, built only for Apple silicon, calls
+      # __isPlatformVersionAtLeast for its @available checks. Rust's std defines
+      # it, but the release profile's fat LTO drops std's copy because no Rust
+      # code calls it, and rustc links with -nodefaultlibs, so clang's runtime
+      # library that also has it is left out. Linking that library supplies it.
+      - name: Link clang's runtime for whisper.cpp's Metal code (Apple silicon)
+        if: matrix.rust_target == 'aarch64-apple-darwin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$(xcrun clang --print-resource-dir)/lib/darwin/libclang_rt.osx.a"
+          test -f "$runtime"
+          case "$runtime" in
+            *" "*) echo "clang runtime path has a space: $runtime" >&2; exit 1 ;;
+          esac
+          echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS=-C link-arg=$runtime" >> "$GITHUB_ENV"
+          echo "Linking $runtime"
+
       - name: Leave the RPM out of pre-release Linux builds
         if: startsWith(matrix.os, 'ubuntu-')
         shell: bash
