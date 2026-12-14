@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use crate::project::{APP_LOG_FILE, PREVIOUS_APP_LOG_FILE};
 
-const RING_CAPACITY: usize = 2000;
+const RING_CAPACITY: usize = 1000;
 const PERSISTED_FILE: &str = "logs.jsonl";
 const PERSISTED_TRIM_BYTES: u64 = 1_048_576;
 
