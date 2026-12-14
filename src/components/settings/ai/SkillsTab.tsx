@@ -634,6 +634,30 @@ function SkillCard({
   );
 }
 
+function SkillsLoadState({
+  query,
+  empty,
+}: Readonly<{ query: { isPending: boolean; isError: boolean; error: unknown }; empty: boolean }>) {
+  const { t } = useTranslation(["settings"]);
+  if (query.isPending) {
+    return (
+      <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
+        <Spinner size="sm" />
+        {t(($) => $.settings.ai.skills.loading)}
+      </div>
+    );
+  }
+  if (!query.isError || !empty) return null;
+  return (
+    <div
+      role="alert"
+      className="select-text rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive"
+    >
+      {t(($) => $.settings.ai.skills.loadFailed, { message: describeError(query.error) })}
+    </div>
+  );
+}
+
 function skillTabState({
   groups,
   search,
@@ -912,20 +936,7 @@ export function SkillsTab() {
 
       <SkillShareCard />
 
-      {query.isPending ? (
-        <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
-          <Spinner size="sm" />
-          {t(($) => $.settings.ai.skills.loading)}
-        </div>
-      ) : null}
-      {!query.isPending && query.isError && skills.length === 0 ? (
-        <div
-          role="alert"
-          className="select-text rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive"
-        >
-          {t(($) => $.settings.ai.skills.loadFailed, { message: describeError(query.error) })}
-        </div>
-      ) : null}
+      <SkillsLoadState query={query} empty={skills.length === 0} />
 
       {query.isPending ? null : (
         <Tabs value={activeTab} onValueChange={(value) => setTab(value as SkillTabKey)} className="space-y-3">
