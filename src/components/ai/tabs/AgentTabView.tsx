@@ -7,7 +7,7 @@ import { OpeningIndicator } from "@/components/ui/opening-indicator";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { rootFontSize } from "@/components/ui/text-width";
 import { lazy } from "@/lib/preloadable";
-import { cn } from "@/lib/utils";
+import { CHROME_GLASS, cn } from "@/lib/utils";
 import { AgentTabFrameContext, agentTabChrome, useAgentTabChrome } from "./agent-tab-frame";
 import { type AgentTab, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
 import { AgentTabContent } from "./AgentTabContent";
@@ -83,7 +83,7 @@ export function AgentTabView({ tab, shown }: Readonly<{ tab: AgentTab; shown: bo
               value={diffOpen ? "diff" : "chat"}
               options={views}
               onValueChange={show}
-              className="pointer-events-auto"
+              className={cn("pointer-events-auto", CHROME_GLASS)}
             />
           ) : null}
           {badge ? <div className="pointer-events-auto absolute right-2 flex min-w-0 items-center">{badge}</div> : null}

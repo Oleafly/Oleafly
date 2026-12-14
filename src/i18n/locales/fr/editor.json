@@ -476,7 +476,7 @@
     "fontPackFailed": "Le pack de polices n'a pas pu être téléchargé. Vérifiez votre connexion et réessayez.",
     "compiledIn": "Compilé en {{seconds}} s sans avertissement ni erreur.",
     "compiledClean": "Compilé sans avertissement ni erreur.",
-    "clearedTitle": "Journal effacé",
+    "clearedTitle": "Aucun journal de compilation",
     "clearedHint": "La prochaine compilation en écrit un nouveau"
   },
   "diff": {

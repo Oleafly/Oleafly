@@ -41,6 +41,7 @@ const OPEN_BY_DEFAULT = 5;
 const WIDE_CHARACTER = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/u;
 const BUTTON_CHROME = 18;
 const ICON_ROOM = 20;
+const ICON_BUTTON = 24;
 const GIT_STATUS: Readonly<Record<TurnChangeKind, string>> = { added: "A", modified: "M", deleted: "D" };
 const CHEVRON = "size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none";
 const ROW_ACTION = "text-muted-foreground group-hover:text-foreground group-focus-within:text-foreground";
@@ -168,6 +169,22 @@ function revertToolbarControl(control: RevertControl, review: TurnReview, waitId
         onRun={run}
       />
     ),
+    collapsed: {
+      width: ICON_BUTTON,
+      render: () => (
+        <RevertButton
+          label={control.label}
+          name={control.name}
+          variant="secondary"
+          icon={Icon}
+          waitId={waitId}
+          held={held}
+          pendingHere={pendingHere}
+          iconOnly
+          onRun={run}
+        />
+      ),
+    },
     renderMenu: () => (
       <ToolbarMenuItem
         icon={Icon}
@@ -199,6 +216,24 @@ function plainToolbarControl(
         {label}
       </Button>
     ),
+    collapsed: {
+      width: ICON_BUTTON,
+      render: () => (
+        <Button
+          type="button"
+          variant="secondary"
+          size="xs"
+          data-testid={testId}
+          aria-label={label}
+          data-tooltip={label}
+          disabled={disabled}
+          onClick={onSelect}
+          className="w-6 px-0"
+        >
+          <Icon aria-hidden />
+        </Button>
+      ),
+    },
     renderMenu: () => <ToolbarMenuItem icon={icon} label={label} disabled={disabled} onSelect={onSelect} />,
   };
 }

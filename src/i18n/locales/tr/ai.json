@@ -94,7 +94,9 @@
     "skipped": "{{name}} gönderilmedi.",
     "dropUnreadable": "{{names}} okunamadı.",
     "notReplayed": "Eski bir sürümün dosyaları yeniden gönderilemez: {{names}}.",
-    "preview": "{{name}} dosyasını önizle"
+    "preview": "{{name}} dosyasını önizle",
+    "previousImage": "Önceki görsel",
+    "nextImage": "Sonraki görsel"
   },
   "chat": {
     "plan": {

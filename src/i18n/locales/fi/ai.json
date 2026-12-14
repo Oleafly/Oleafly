@@ -94,7 +94,9 @@
     "skipped": "Tiedostoa {{name}} ei lähetetty.",
     "dropUnreadable": "Kohteita {{names}} ei voitu lukea.",
     "notReplayed": "Vanhan version tallentamia tiedostoja ei voi lähettää uudelleen: {{names}}.",
-    "preview": "Esikatsele {{name}}"
+    "preview": "Esikatsele {{name}}",
+    "previousImage": "Edellinen kuva",
+    "nextImage": "Seuraava kuva"
   },
   "chat": {
     "plan": {

@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
-import { MODAL_PANEL_SURFACE, ModalShell, modalOverlayClassName } from "./modal-shell";
+import { MODAL_PANEL_GLASS, MODAL_PANEL_SURFACE, ModalShell, modalOverlayClassName } from "./modal-shell";
 
 const CLOSE = "Close dialog";
 const TITLE = "Dialog title";
@@ -224,5 +224,19 @@ describe("ModalShell", () => {
       expect(panel).not.toHaveClass(surfaceClass);
     }
     expect(overlayOf(panel)).toHaveClass("z-[90]");
+  });
+
+  it("draws a glass panel that the dark theme's opaque surfaces leave alone", () => {
+    render(
+      <ModalShell open onClose={vi.fn()} closeLabel={CLOSE} label={TITLE} glass>
+        <p>{ACTION}</p>
+      </ModalShell>,
+    );
+
+    const panel = screen.getByRole("dialog", { name: TITLE });
+    expect(panel).toHaveAttribute("data-glass");
+    expect(panel).not.toHaveAttribute("data-modal-surface");
+    expect(panel).toHaveClass(...MODAL_PANEL_GLASS.split(" "));
+    expect(panel).not.toHaveClass("bg-background");
   });
 });

@@ -469,7 +469,7 @@
     "fontPackFailed": "Typsnittspaketet kunde inte laddas ned. Kontrollera anslutningen och försök igen.",
     "compiledIn": "Kompilerades på {{seconds}} s utan varningar eller fel.",
     "compiledClean": "Kompilerades utan varningar eller fel.",
-    "clearedTitle": "Loggen rensades",
+    "clearedTitle": "Inga kompileringsloggar",
     "clearedHint": "Nästa kompilering skriver en ny"
   },
   "diff": {

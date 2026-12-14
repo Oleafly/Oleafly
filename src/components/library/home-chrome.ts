@@ -1,2 +1,3 @@
-export const HOME_CHROME_SURFACE =
-  "border border-foreground/15 bg-background/75 shadow-none backdrop-blur-2xl backdrop-saturate-150 dark:bg-background/65";
+import { CHROME_GLASS } from "@/lib/utils";
+
+export const HOME_CHROME_SURFACE = CHROME_GLASS;

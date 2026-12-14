@@ -23,6 +23,7 @@ export function CollapsibleSection({
   icon: Icon,
   leading,
   trailing,
+  trailingAlign = "center",
   defaultOpen = false,
   open: controlledOpen,
   onOpenChange,
@@ -37,6 +38,7 @@ export function CollapsibleSection({
   icon?: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
+  trailingAlign?: "center" | "title";
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -62,7 +64,13 @@ export function CollapsibleSection({
       data-state={open ? "open" : "closed"}
       className={cn(!group && "overflow-hidden rounded-lg border bg-card", className)}
     >
-      <div className={cn("relative flex items-center", group ? "gap-1.5 px-3 pb-1 pt-2.5" : "gap-2 p-3")}>
+      <div
+        className={cn(
+          "relative flex",
+          trailingAlign === "title" ? "items-start" : "items-center",
+          group ? "gap-1.5 px-3 pb-1 pt-2.5" : "gap-2 p-3",
+        )}
+      >
         <button
           type="button"
           data-testid={`${id}-toggle`}
@@ -89,7 +97,7 @@ export function CollapsibleSection({
           </span>
         </button>
         {trailing ? <div className="relative flex shrink-0 items-center gap-2">{trailing}</div> : null}
-        {group ? null : chevron(open, "size-4")}
+        {group ? null : chevron(open, cn("size-4", trailingAlign === "title" && "mt-0.5"))}
       </div>
       <div id={contentId} hidden={!open} className={group ? undefined : "space-y-3 px-3 pb-3"}>
         {open ? children : null}

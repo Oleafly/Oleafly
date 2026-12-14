@@ -469,7 +469,7 @@
     "fontPackFailed": "The font pack couldn't be downloaded. Check your connection and try again.",
     "compiledIn": "Compiled in {{seconds}}s with no warnings or errors.",
     "compiledClean": "Compiled with no warnings or errors.",
-    "clearedTitle": "Log cleared",
+    "clearedTitle": "No compile logs",
     "clearedHint": "The next compile writes a new one"
   },
   "diff": {

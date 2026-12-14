@@ -469,7 +469,7 @@
     "fontPackFailed": "Yazı tipi paketi indirilemedi. Bağlantını kontrol edip yeniden dene.",
     "compiledIn": "{{seconds}} sn içinde uyarı veya hata olmadan derlendi.",
     "compiledClean": "Uyarı veya hata olmadan derlendi.",
-    "clearedTitle": "Günlük temizlendi",
+    "clearedTitle": "Derleme günlüğü yok",
     "clearedHint": "Sonraki derleme yeni bir günlük yazar"
   },
   "diff": {

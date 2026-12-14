@@ -476,7 +476,7 @@
     "fontPackFailed": "Non è stato possibile scaricare il pacchetto di font. Controlla la connessione e riprova.",
     "compiledIn": "Compilato in {{seconds}} s senza avvisi né errori.",
     "compiledClean": "Compilato senza avvisi né errori.",
-    "clearedTitle": "Log cancellato",
+    "clearedTitle": "Nessun log di compilazione",
     "clearedHint": "La prossima compilazione ne scrive uno nuovo"
   },
   "diff": {

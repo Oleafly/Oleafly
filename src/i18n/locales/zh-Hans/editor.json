@@ -462,7 +462,7 @@
     "fontPackFailed": "无法下载字体包。请检查网络连接后重试。",
     "compiledIn": "已在 {{seconds}} 秒内完成编译，没有警告或错误。",
     "compiledClean": "编译完成，没有警告或错误。",
-    "clearedTitle": "日志已清除",
+    "clearedTitle": "没有编译日志",
     "clearedHint": "下次编译会生成新的日志"
   },
   "diff": {

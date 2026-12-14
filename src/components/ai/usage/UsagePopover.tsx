@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { Fragment, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -336,7 +337,10 @@ export function UsagePopover({
           className="space-y-1 border-t pt-2 text-[0.625rem] leading-relaxed text-muted-foreground"
         >
           {usage.notes.map((note) => (
-            <li key={note}>{note}</li>
+            <li key={note} className="flex items-start gap-1.5">
+              <Info aria-hidden className="mt-[0.1875rem] size-3 shrink-0" />
+              <span className="min-w-0">{note}</span>
+            </li>
           ))}
         </ul>
       )}

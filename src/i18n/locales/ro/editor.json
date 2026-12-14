@@ -476,7 +476,7 @@
     "fontPackFailed": "Pachetul de fonturi nu a putut fi descărcat. Verifică conexiunea și încearcă din nou.",
     "compiledIn": "Compilat în {{seconds}} s, fără avertismente sau erori.",
     "compiledClean": "Compilat fără avertismente sau erori.",
-    "clearedTitle": "Jurnalul a fost golit",
+    "clearedTitle": "Niciun jurnal de compilare",
     "clearedHint": "Următoarea compilare scrie unul nou"
   },
   "diff": {

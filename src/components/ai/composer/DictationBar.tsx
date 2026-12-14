@@ -149,7 +149,7 @@ function ModelDownload({ onDone }: Readonly<{ onDone: () => void }>) {
       align="right"
       side="top"
       closeOnClick={false}
-      className="w-[min(34rem,calc(100vw-2rem))] p-2"
+      className="w-[min(40rem,calc(100vw-2rem))] p-2"
       triggerClassName="h-7 gap-1.5 bg-secondary px-2.5 text-xs text-secondary-foreground hover:bg-secondary/80 [&_svg]:size-3.5"
       contentAriaLabel={t(($) => $.ai.composer.dictation.chooseModel)}
     >
@@ -180,26 +180,33 @@ export function DictationNotice({
 }: Readonly<{ problem: DictationProblem; privacySettings: boolean; onDismiss: () => void }>) {
   const { t } = useTranslation(["common", "ai"]);
   return (
-    <div data-testid="ai-composer-dictation-notice" className="mx-3 mb-2 flex flex-wrap items-center gap-2">
-      <InlineAlert icon={MicOff} className="min-w-0 flex-1">
+    <div data-testid="ai-composer-dictation-notice" className="mx-3 mb-2">
+      <InlineAlert
+        icon={MicOff}
+        tone={problem.code === "noSpeech" ? "warning" : "destructive"}
+        actions={
+          <>
+            {problem.code === "microphoneDenied" && privacySettings && (
+              <Button size="compact" variant="secondary" onClick={openPrivacySettings} data-testid="dictation-privacy">
+                {t(($) => $.ai.composer.dictation.openPrivacy)}
+              </Button>
+            )}
+            {problem.code === "modelMissing" && <ModelDownload onDone={onDismiss} />}
+            <TooltipIconButton
+              label={t(($) => $.common.actions.close)}
+              side="top"
+              tone="muted"
+              onClick={onDismiss}
+              className="size-7"
+              data-testid="dictation-dismiss"
+            >
+              <X />
+            </TooltipIconButton>
+          </>
+        }
+      >
         {noticeText(problem, t)}
       </InlineAlert>
-      {problem.code === "microphoneDenied" && privacySettings && (
-        <Button size="compact" variant="secondary" onClick={openPrivacySettings} data-testid="dictation-privacy">
-          {t(($) => $.ai.composer.dictation.openPrivacy)}
-        </Button>
-      )}
-      {problem.code === "modelMissing" && <ModelDownload onDone={onDismiss} />}
-      <TooltipIconButton
-        label={t(($) => $.common.actions.close)}
-        side="top"
-        tone="muted"
-        onClick={onDismiss}
-        className="size-6"
-        data-testid="dictation-dismiss"
-      >
-        <X />
-      </TooltipIconButton>
     </div>
   );
 }

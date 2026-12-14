@@ -98,7 +98,9 @@
     "skipped": "{{name}} se neodeslal.",
     "dropUnreadable": "{{names}} se nepodařilo přečíst.",
     "notReplayed": "Soubory ze starší verze nelze odeslat znovu: {{names}}.",
-    "preview": "Zobrazit náhled {{name}}"
+    "preview": "Zobrazit náhled {{name}}",
+    "previousImage": "Předchozí obrázek",
+    "nextImage": "Další obrázek"
   },
   "chat": {
     "plan": {

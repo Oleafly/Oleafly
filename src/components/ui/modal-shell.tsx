@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
-import { cn } from "@/lib/utils";
+import { cn, GLASS_PANEL } from "@/lib/utils";
 import { InsideModal, InsideModalShell, useInsideModal } from "@/components/ui/modal-shell-context";
 import { useModalAccessibility } from "@/components/ui/use-modal-accessibility";
 
@@ -32,6 +32,8 @@ const PANEL_ANIMATION = "animate-in fade-in zoom-in-95 duration-200 motion-reduc
 export const MODAL_PANEL_SURFACE =
   "rounded-xl border bg-background text-foreground shadow-2xl";
 
+export const MODAL_PANEL_GLASS = cn("rounded-xl", GLASS_PANEL, "bg-background/25 backdrop-blur-md dark:bg-background/20");
+
 export function modalOverlayClassName(
   layer: ModalLayer = "dialog",
   align: ModalAlign = "center",
@@ -54,6 +56,7 @@ export interface ModalShellProps {
   role?: "dialog" | "alertdialog";
   as?: "div" | "dialog";
   surface?: boolean;
+  glass?: boolean;
   portal?: boolean;
   animated?: boolean;
   label?: string;
@@ -74,6 +77,7 @@ export function ModalShell({
   role = "dialog",
   as = "div",
   surface = true,
+  glass = false,
   portal = false,
   animated = false,
   label,
@@ -89,7 +93,7 @@ export function ModalShell({
 
   const panelClassName = cn(
     "relative",
-    surface && MODAL_PANEL_SURFACE,
+    surface && (glass ? MODAL_PANEL_GLASS : MODAL_PANEL_SURFACE),
     width && WIDTH_CLASS[width],
     animated && PANEL_ANIMATION,
     className,
@@ -100,7 +104,8 @@ export function ModalShell({
     "aria-labelledby": labelledBy,
     "aria-describedby": describedBy,
     "data-testid": testId,
-    "data-modal-surface": surface ? "" : undefined,
+    "data-modal-surface": surface && !glass ? "" : undefined,
+    "data-glass": surface && glass ? "" : undefined,
     tabIndex: -1,
     className: panelClassName,
   };

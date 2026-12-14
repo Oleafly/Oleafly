@@ -1,7 +1,8 @@
-import { Suspense, useState } from "react";
+import { Suspense, useContext, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { FileCode2, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AttachmentGalleryContext, attachmentKind, galleryImages, useGallery } from "@/components/ai/attachment-gallery";
 import type { StoredAttachmentRef } from "@/components/ai/composer/types";
 import { useAttachmentUrl } from "@/components/ai/composer/use-attachment-url";
 import { Button } from "@/components/ui/button";
@@ -20,20 +21,32 @@ import { useFilesStore } from "@/store/files";
 
 const AttachmentPreviewDialog = lazy(() => import("@/components/ai/composer/AttachmentPreviewDialog"), { warm: true });
 
-function kindOf(meta: AttachmentMeta) {
-  if (meta.kind) return meta.kind;
-  if (meta.mediaType.startsWith("image/")) return "image";
-  if (meta.mediaType === "application/pdf") return "pdf";
-  return "text";
+function AttachmentGallery({
+  images,
+  start,
+  scope,
+  onClose,
+}: Readonly<{ images: readonly AttachmentMeta[]; start: number; scope: string | null; onClose: () => void }>) {
+  const { index, nav } = useGallery(images.length, start);
+  const meta = images[index];
+  const ref: StoredAttachmentRef | undefined = meta.sha256 ? { sha256: meta.sha256, mime: meta.mediaType } : undefined;
+  const { url } = useAttachmentUrl(scope, ref);
+  return <AttachmentPreviewDialog open name={meta.name} url={url} nav={nav} onClose={onClose} />;
 }
 
-function ImageChip({ meta, scope }: Readonly<{ meta: AttachmentMeta; scope: string | null }>) {
+function ImageChip({
+  meta,
+  scope,
+  siblings,
+}: Readonly<{ meta: AttachmentMeta; scope: string | null; siblings: readonly AttachmentMeta[] }>) {
   const { t } = useTranslation(["common", "ai"]);
   const ref: StoredAttachmentRef | undefined = meta.sha256
     ? { sha256: meta.sha256, mime: meta.mediaType }
     : undefined;
   const { url, failed } = useAttachmentUrl(scope, ref);
-  const [open, setOpen] = useState(false);
+  const gallery = useContext(AttachmentGalleryContext);
+  const images = gallery?.includes(meta) ? gallery : siblings;
+  const [openAt, setOpenAt] = useState<number | null>(null);
   const chip = (
     <Button
       type="button"
@@ -41,7 +54,7 @@ function ImageChip({ meta, scope }: Readonly<{ meta: AttachmentMeta; scope: stri
       data-testid="message-attachment"
       data-state={failed ? "missing" : "ready"}
       disabled={!url}
-      onClick={() => setOpen(true)}
+      onClick={() => setOpenAt(Math.max(0, images.indexOf(meta)))}
       aria-label={t(($) => $.ai.attachments.open, { name: meta.name })}
       className={cn(
         "h-auto gap-1.5 bg-background/60 p-0.5 pr-2 text-xs font-normal disabled:pointer-events-auto disabled:cursor-default disabled:opacity-100",
@@ -59,9 +72,9 @@ function ImageChip({ meta, scope }: Readonly<{ meta: AttachmentMeta; scope: stri
   return (
     <>
       {failed ? <Tooltip label={t(($) => $.ai.attachments.missing, { name: meta.name })}>{chip}</Tooltip> : chip}
-      {open && url && (
+      {openAt !== null && url && (
         <Suspense fallback={null}>
-          <AttachmentPreviewDialog open name={meta.name} url={url} onClose={() => setOpen(false)} />
+          <AttachmentGallery images={images.length > 0 ? images : [meta]} start={openAt} scope={scope} onClose={() => setOpenAt(null)} />
         </Suspense>
       )}
     </>
@@ -71,7 +84,7 @@ function ImageChip({ meta, scope }: Readonly<{ meta: AttachmentMeta; scope: stri
 function FileChip({ meta, scope }: Readonly<{ meta: AttachmentMeta; scope: string | null }>) {
   const { t } = useTranslation(["common", "ai"]);
   const [missing, setMissing] = useState(false);
-  const pdf = kindOf(meta) === "pdf";
+  const pdf = attachmentKind(meta) === "pdf";
   const Icon = pdf ? FileText : FileCode2;
   const detail = [
     meta.size !== undefined ? formatBytes(meta.size) : null,
@@ -124,11 +137,12 @@ export default function MessageAttachments({
   attachments,
 }: Readonly<{ attachments: readonly AttachmentMeta[] }>) {
   const scope = useFilesStore((state) => state.projectId);
+  const siblings = galleryImages([attachments]);
   return (
     <div className="mt-1.5 flex flex-wrap gap-1.5">
       {withOccurrenceKeys(attachments, (meta) => meta.sha256 ?? meta.name).map(({ item: meta, key }) =>
-        kindOf(meta) === "image" ? (
-          <ImageChip key={key} meta={meta} scope={scope} />
+        attachmentKind(meta) === "image" ? (
+          <ImageChip key={key} meta={meta} scope={scope} siblings={siblings} />
         ) : (
           <FileChip key={key} meta={meta} scope={scope} />
         ),

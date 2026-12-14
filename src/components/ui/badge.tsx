@@ -26,6 +26,7 @@ const badgeVariants = cva(
           "border-transparent bg-amber-500/10 text-amber-700 dark:text-amber-300",
         destructive: "border-transparent bg-destructive/10 text-destructive",
         info: "border-transparent bg-sky-500/10 text-sky-700 dark:text-sky-300",
+        cyan: "border-transparent bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
         comment: "border-transparent bg-comment-active text-comment-ink",
         onPrimary: "border-transparent bg-primary-foreground/20 text-primary-foreground",
         tag: "border-[color-mix(in_srgb,var(--tag-ink)_14%,transparent)] bg-[color-mix(in_srgb,var(--tag)_50%,transparent)] text-(--tag-ink) dark:border-transparent dark:bg-[color-mix(in_srgb,var(--tag)_16%,transparent)] dark:text-(--tag)",

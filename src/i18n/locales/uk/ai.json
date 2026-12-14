@@ -98,7 +98,9 @@
     "skipped": "{{name}} не надіслано.",
     "dropUnreadable": "Не вдалося прочитати: {{names}}.",
     "notReplayed": "Файли зі старішої версії не можна надіслати знову: {{names}}.",
-    "preview": "Переглянути {{name}}"
+    "preview": "Переглянути {{name}}",
+    "previousImage": "Попереднє зображення",
+    "nextImage": "Наступне зображення"
   },
   "chat": {
     "plan": {

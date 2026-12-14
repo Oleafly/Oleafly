@@ -94,7 +94,9 @@
     "skipped": "{{name}} blev ikke sendt.",
     "dropUnreadable": "{{names}} kunne ikke læses.",
     "notReplayed": "Filer fra en ældre version kan ikke sendes igen: {{names}}.",
-    "preview": "Forhåndsvis {{name}}"
+    "preview": "Forhåndsvis {{name}}",
+    "previousImage": "Forrige billede",
+    "nextImage": "Næste billede"
   },
   "chat": {
     "plan": {

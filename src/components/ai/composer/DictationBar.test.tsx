@@ -138,9 +138,11 @@ describe("DictationNotice", () => {
     unmount();
     const silent = render(<DictationNotice problem={{ code: "noSpeech" }} privacySettings onDismiss={vi.fn()} />);
     expect(screen.getByRole("alert")).toHaveTextContent(text.noSpeech);
+    expect(screen.getByRole("alert").parentElement).toHaveClass("bg-amber-500/10");
     silent.unmount();
     render(<DictationNotice problem={{ code: "failed", message: "Whisper failed" }} privacySettings onDismiss={vi.fn()} />);
     expect(screen.getByRole("alert")).toHaveTextContent("Dictation failed: Whisper failed");
+    expect(screen.getByRole("alert").parentElement).toHaveClass("bg-destructive/10");
   });
 
   it("lets you choose a model to download and closes once the chosen one is ready", async () => {

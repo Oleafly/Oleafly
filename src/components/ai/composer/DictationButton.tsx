@@ -11,7 +11,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuItemText,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -27,9 +26,7 @@ import { currentLocale } from "@/i18n";
 import {
   AUTO_LANGUAGE,
   DEFAULT_MICROPHONE,
-  DICTATION_MODELS,
   type DictationDevice,
-  type DictationModelId,
   dictationDevices,
   WHISPER_LANGUAGES,
   whisperLanguageName,
@@ -39,12 +36,13 @@ import { logError } from "@/lib/log";
 import { cn } from "@/lib/utils";
 import { useDictationStore } from "@/store/dictation";
 import { useSettingsStore } from "@/store/settings";
-import { useDictationModelNames } from "./DictationModelTable";
+import { DictationModelTable, useDictationModelNames } from "./DictationModelTable";
 
 interface DictationButtonProps {
   readonly label: string;
   readonly keys: string;
   readonly onStart: () => void;
+  readonly onRelease: () => void;
 }
 
 function openDictationSettings() {
@@ -60,7 +58,6 @@ function DictationMenu() {
   const language = useDictationStore((state) => state.language);
   const model = useDictationStore((state) => state.model);
   const hold = useDictationStore((state) => state.hold);
-  const models = useDictationStore((state) => state.models);
   const setPreference = useDictationStore((state) => state.setPreference);
   const refreshModels = useDictationStore((state) => state.refreshModels);
   const names = useDictationModelNames();
@@ -130,24 +127,8 @@ function DictationMenu() {
             <span className="min-w-0 flex-1 truncate">{t(($) => $.ai.composer.dictation.model)}</span>
             <span className="ml-2 max-w-28 truncate text-xs text-muted-foreground">{names[model]}</span>
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-60">
-            <DropdownMenuRadioGroup
-              value={model}
-              onValueChange={(value) => setPreference({ model: value as DictationModelId })}
-            >
-              {DICTATION_MODELS.map((id) => (
-                <DropdownMenuRadioItem key={id} value={id}>
-                  <DropdownMenuItemText
-                    label={names[id]}
-                    detail={
-                      models?.find((entry) => entry.id === id)?.state === "ready"
-                        ? undefined
-                        : t(($) => $.ai.composer.dictation.notDownloaded)
-                    }
-                  />
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+          <DropdownMenuSubContent className="w-[min(40rem,calc(100vw-2rem))] p-2">
+            <DictationModelTable removable />
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuItem
@@ -170,7 +151,9 @@ function DictationMenu() {
   );
 }
 
-export function DictationButton({ label, keys, onStart }: DictationButtonProps) {
+export function DictationButton({ label, keys, onStart, onRelease }: DictationButtonProps) {
+  const hold = useDictationStore((state) => state.hold);
+  const holdKey = (key: string) => key === " " || key === "Enter";
   return (
     <span className="flex shrink-0 items-center">
       <Tooltip label={label} keys={keys} side="top">
@@ -179,7 +162,25 @@ export function DictationButton({ label, keys, onStart }: DictationButtonProps) 
           aria-label={label}
           aria-keyshortcuts={ariaKeyShortcuts(keys)}
           data-testid="composer-dictate"
-          onClick={onStart}
+          data-hold={hold || undefined}
+          onClick={hold ? undefined : onStart}
+          onPointerDown={(event) => {
+            if (!hold || event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            onStart();
+          }}
+          onPointerUp={hold ? onRelease : undefined}
+          onPointerCancel={hold ? onRelease : undefined}
+          onKeyDown={(event) => {
+            if (!hold || !holdKey(event.key)) return;
+            event.preventDefault();
+            if (!event.repeat) onStart();
+          }}
+          onKeyUp={(event) => {
+            if (!hold || !holdKey(event.key)) return;
+            event.preventDefault();
+            onRelease();
+          }}
           className={cn(COMPOSER_CONTROL, COMPOSER_ICON_CONTROL)}
         >
           <Mic aria-hidden className={COMPOSER_ICON} />

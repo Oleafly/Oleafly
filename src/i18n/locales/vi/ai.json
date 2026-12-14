@@ -92,7 +92,9 @@
     "skipped": "{{name}} không được gửi.",
     "dropUnreadable": "Không đọc được {{names}}.",
     "notReplayed": "Không thể gửi lại tệp từ phiên bản cũ: {{names}}.",
-    "preview": "Xem trước {{name}}"
+    "preview": "Xem trước {{name}}",
+    "previousImage": "Ảnh trước",
+    "nextImage": "Ảnh tiếp theo"
   },
   "chat": {
     "plan": {

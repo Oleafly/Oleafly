@@ -1,12 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Link2, Plus, RefreshCw } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FittedTabs } from "@/components/ui/fitted-tabs";
 import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
@@ -404,49 +402,21 @@ export function ResearchTasksPanel({
         aria-label={t(($) => $.researchTools.tasks.panel.listLabel)}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="@container shrink-0 px-3 pt-3">
-          <Tabs value={filter} onValueChange={(next) => setFilter(next as TaskFilter)}>
-            <TabsList size="sm" className="hidden w-full @[18rem]:flex">
-              {FILTERS.map((entry) => (
-                <TabsTrigger
-                  key={entry.id}
-                  value={entry.id}
-                  size="sm"
-                  className="min-w-0 flex-1 gap-1 px-1.5"
-                >
-                  <span className="min-w-0 truncate">{entry.label()}</span>
-                  <Badge
-                    variant="quiet"
-                    data-testid={`research-task-filter-count-${entry.id}`}
-                    className={cn(
-                      "min-w-[1.125rem] border-transparent px-1 py-0 text-[0.625rem] tabular-nums",
-                      filter === entry.id
-                        ? "bg-primary/15 text-primary"
-                        : "bg-muted-foreground/10 text-muted-foreground",
-                    )}
-                  >
-                    {counts[entry.id]}
-                  </Badge>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Select value={filter} onValueChange={(next) => setFilter(next as TaskFilter)}>
-            <SelectTrigger
-              aria-label={t(($) => $.researchTools.tasks.panel.listLabel)}
-              data-testid="research-task-filter-select"
-              className="h-8 w-full text-xs @[18rem]:hidden"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {FILTERS.map((entry) => (
-                <SelectItem key={entry.id} value={entry.id} className="text-xs">
-                  {entry.label()} · {counts[entry.id]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="shrink-0 px-3 pt-3">
+          <FittedTabs
+            value={filter}
+            onValueChange={setFilter}
+            size="sm"
+            label={t(($) => $.researchTools.tasks.panel.listLabel)}
+            tabClassName="px-1.5"
+            testId="research-task-filter"
+            tabs={FILTERS.map((entry) => ({
+              value: entry.id,
+              label: entry.label(),
+              count: counts[entry.id],
+              countTestId: `research-task-filter-count-${entry.id}`,
+            }))}
+          />
         </div>
         {projectId && !detailOpen && tasks.some((task) => task.pendingApprovals > 0) ? (
           <div className="shrink-0 px-3 pt-3">

@@ -98,7 +98,9 @@
     "skipped": "Nie wysłano {{name}}.",
     "dropUnreadable": "Nie udało się odczytać: {{names}}.",
     "notReplayed": "Nie można ponownie wysłać plików zapisanych przez starszą wersję: {{names}}.",
-    "preview": "Podgląd {{name}}"
+    "preview": "Podgląd {{name}}",
+    "previousImage": "Poprzedni obraz",
+    "nextImage": "Następny obraz"
   },
   "chat": {
     "plan": {

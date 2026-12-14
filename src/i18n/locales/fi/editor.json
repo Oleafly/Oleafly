@@ -469,7 +469,7 @@
     "fontPackFailed": "Fonttipakettia ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
     "compiledIn": "Käännetty {{seconds}} sekunnissa ilman varoituksia tai virheitä.",
     "compiledClean": "Käännetty ilman varoituksia tai virheitä.",
-    "clearedTitle": "Loki tyhjennetty",
+    "clearedTitle": "Ei käännöslokeja",
     "clearedHint": "Seuraava käännös kirjoittaa uuden"
   },
   "diff": {

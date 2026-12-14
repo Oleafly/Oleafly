@@ -1529,6 +1529,7 @@ function FileManagementTab() {
             value={homeProjectLayout}
             onChange={setHomeProjectLayout}
             groupLabel={t(($) => $.settings.appearance.files.homeView.label)}
+            tone="primary"
             className="bg-muted"
           />
         }

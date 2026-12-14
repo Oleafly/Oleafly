@@ -41,7 +41,11 @@ A count on a tab is `TabCount` from `ui/tabs.tsx`. It uses
 `variant="countTint"`: the accent tint in light mode and a dark grey fill in
 dark mode, and on the chosen tab a dark bubble with light text. A
 `SegmentedControl` option takes `count` and draws the same `TabCount`, so never
-write the number into the label. A count beside
+write the number into the label. Tabs in a panel that can get narrow are `FittedTabs`
+from `ui/fitted-tabs.tsx`: while every tab fits, the tabs share the row
+equally; when one would be cut off, each tab keeps its natural width and the
+strip scrolls sideways with faded edges, like the settings tabs
+(`TabsList scrollable`). A count beside
 a sidebar section title is `SidebarCount`, which keeps the accent tint
 (`primaryGhost`) in both themes. Never give a badge `text-primary` when a
 variant changes its colour: the unlayered `.text-primary` rules in
@@ -177,8 +181,11 @@ Empty states don't use icons. They show a drawing from `EmptyArt` in
 `ui/empty-art.tsx`, passed as the `icon` of `EmptyState` (or the `art` of
 `PanelState` in the editor sidebar). Each `name` is one scene: `settings`,
 `dictionary`, `snippets`, `skills`, `servers`, `packs`, `languages`, `logs`,
-`commands`, `templates`, `projects`, `search` and `outline`, plus the larger
-`file` (no file open), `annotations`, `logCleared` and `share` scenes. `share`
+`commands`, `templates`, `projects`, `search`, `noMatches` (global search),
+`outline`, `recycleBin` and `gitAccounts`, plus the larger `file` (no file
+open), `compileLog` (the empty compile log), `annotations`, `logCleared` (app
+logs) and `share` scenes. `file` and `compileLog` share `FannedPages`, the same
+three fanned pages, so the editor and the log pane line up side by side. `share`
 is a live document with people's carets: its photos are the website's people
 in `public/people/`, and the caret colours come from `remoteLabelColor`, as in
 the editor. The
@@ -339,7 +346,9 @@ Hand-built menus and overflow lists use `MenuRow` from `ui/menu-row.tsx` for
 an icon and a label. Radix menus have their own items in
 `ui/dropdown-menu.tsx`. `DropdownMenuItemText` puts a small grey line under an
 item's label, for what the action applies to or why it is greyed out, and
-works inside a `ContextMenuItem` too. A `DropdownMenuCheckboxItem` that sits
+works inside a `ContextMenuItem` too. The line is cut to one line by default,
+since menu items never wrap; pass `wrap` when it is a sentence that must be read
+in full, as in the search mode and model choice menus. A `DropdownMenuCheckboxItem` that sits
 among rows led by an icon takes `indicator="end"`, so its icon lines up with
 theirs and the check shows at the right end. A menu
 that opens from the right edge of the window takes `submenuSide="left"`, so its
@@ -1045,6 +1054,10 @@ Every modal has the same surface. `DialogContent`, `ModalShell` and the New
 Project dialog carry `data-modal-surface`, which is `#181818` in the dark
 theme. Popovers and menus are frosted instead. A new modal that
 draws its own panel adds the attribute. Don't tint the panel underneath it.
+A viewer that should let the page show through, such as the image preview,
+passes `glass` to `ModalShell`: the panel takes `GLASS_PANEL` and carries
+`data-glass` in place of `data-modal-surface`, so the dark theme keeps it
+translucent.
 
 A `Dialog` is on the same modal stack as `ModalShell`. A dialog opened from
 Settings, or from another dialog, gets Escape, Tab and outside clicks to

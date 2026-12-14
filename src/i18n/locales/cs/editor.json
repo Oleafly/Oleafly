@@ -483,7 +483,7 @@
     "fontPackFailed": "Balíček písem se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.",
     "compiledIn": "Zkompilováno za {{seconds}} s bez varování a chyb.",
     "compiledClean": "Zkompilováno bez varování a chyb.",
-    "clearedTitle": "Protokol byl vymazán",
+    "clearedTitle": "Žádné protokoly kompilace",
     "clearedHint": "Další kompilace zapíše nový"
   },
   "diff": {

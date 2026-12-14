@@ -476,7 +476,7 @@
     "fontPackFailed": "No se pudo descargar el paquete de fuentes. Revisa tu conexión y vuelve a intentarlo.",
     "compiledIn": "Compilado en {{seconds}} s sin advertencias ni errores.",
     "compiledClean": "Compilado sin advertencias ni errores.",
-    "clearedTitle": "Registro borrado",
+    "clearedTitle": "No hay registros de compilación",
     "clearedHint": "La próxima compilación escribe uno nuevo"
   },
   "diff": {

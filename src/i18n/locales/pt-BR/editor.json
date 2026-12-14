@@ -476,7 +476,7 @@
     "fontPackFailed": "Não foi possível baixar o pacote de fontes. Verifique sua conexão e tente de novo.",
     "compiledIn": "Compilado em {{seconds}} s sem avisos nem erros.",
     "compiledClean": "Compilado sem avisos nem erros.",
-    "clearedTitle": "Log limpo",
+    "clearedTitle": "Nenhum log de compilação",
     "clearedHint": "A próxima compilação grava um novo"
   },
   "diff": {

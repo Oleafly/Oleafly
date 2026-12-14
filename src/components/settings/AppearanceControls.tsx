@@ -152,6 +152,7 @@ export function AppearancePreviewFrame({
   boxRef,
   boxTestId,
   boxClassName,
+  note,
   children,
 }: Readonly<{
   label: string;
@@ -159,6 +160,7 @@ export function AppearancePreviewFrame({
   boxRef?: Ref<HTMLDivElement>;
   boxTestId?: string;
   boxClassName?: string;
+  note?: ReactNode;
   children: ReactNode;
 }>) {
   return (
@@ -182,6 +184,7 @@ export function AppearancePreviewFrame({
       >
         {children}
       </div>
+      {note ? <figcaption className="mt-3 hidden @min-[52rem]:block">{note}</figcaption> : null}
     </figure>
   );
 }

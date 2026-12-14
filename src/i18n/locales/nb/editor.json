@@ -469,7 +469,7 @@
     "fontPackFailed": "Skriftpakken kunne ikke lastes ned. Sjekk tilkoblingen og prøv igjen.",
     "compiledIn": "Kompilert på {{seconds}} s uten advarsler eller feil.",
     "compiledClean": "Kompilert uten advarsler eller feil.",
-    "clearedTitle": "Loggen er tømt",
+    "clearedTitle": "Ingen kompileringslogger",
     "clearedHint": "Neste kompilering skriver en ny"
   },
   "diff": {

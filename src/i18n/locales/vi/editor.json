@@ -462,7 +462,7 @@
     "fontPackFailed": "Không thể tải bộ phông. Hãy kiểm tra kết nối và thử lại.",
     "compiledIn": "Đã biên dịch trong {{seconds}} giây, không có cảnh báo hay lỗi.",
     "compiledClean": "Đã biên dịch, không có cảnh báo hay lỗi.",
-    "clearedTitle": "Đã xoá nhật ký",
+    "clearedTitle": "Không có nhật ký biên dịch",
     "clearedHint": "Lần biên dịch tiếp theo sẽ ghi một nhật ký mới"
   },
   "diff": {

@@ -469,7 +469,7 @@
     "fontPackFailed": "Het lettertypepakket kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.",
     "compiledIn": "Gecompileerd in {{seconds}} s zonder waarschuwingen of fouten.",
     "compiledClean": "Gecompileerd zonder waarschuwingen of fouten.",
-    "clearedTitle": "Logboek gewist",
+    "clearedTitle": "Geen compileerlogboeken",
     "clearedHint": "Bij het volgende compileren wordt een nieuw logboek geschreven"
   },
   "diff": {

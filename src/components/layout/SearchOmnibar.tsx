@@ -3,7 +3,6 @@ import { Command } from "cmdk";
 import {
   Bookmark,
   FileText,
-  Ghost,
   Link2,
   Moon,
   NotebookText,
@@ -53,6 +52,7 @@ import { useFavoritesStore } from "@/store/favorites";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { basename } from "@/lib/path-utils";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { EmptyState } from "@/components/ui/empty";
 import { NoteSnippet } from "@/components/notes/NoteSnippet";
 import { snippetLanguageForPath } from "@/features/snippets/language";
@@ -775,7 +775,7 @@ export function SearchOmnibar() {
         commands.length === 0 && (
           <EmptyState
             className="px-3 py-6"
-            icon={<Ghost aria-hidden className="size-6 text-muted-foreground" />}
+            icon={<EmptyArt name="noMatches" />}
             title={t(($) => $.shell.omnibar.noMatches)}
             testId="omnibar-no-matches"
           />

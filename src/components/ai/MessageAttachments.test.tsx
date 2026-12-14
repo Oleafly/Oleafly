@@ -27,6 +27,7 @@ vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 
 import { useFilesStore } from "@/store/files";
 import MessageAttachments from "./MessageAttachments";
+import { AttachmentGalleryContext, galleryImages } from "./attachment-gallery";
 
 beforeAll(async () => {
   const { initTestI18n } = await import("@/components/ai/acp/tests/ui-fixtures");
@@ -70,5 +71,54 @@ describe("MessageAttachments", () => {
     mocks.attachmentObjectUrl.mockRejectedValue(new Error("gone"));
     render(<MessageAttachments attachments={[{ name: "plot.png", mediaType: "image/png", sha256: "s", kind: "image" }]} />);
     await waitFor(() => expect(screen.getByTestId("message-attachment")).toHaveAttribute("data-state", "missing"));
+  });
+
+  it("steps through every image in the conversation from the preview and stops at both ends", async () => {
+    mocks.attachmentObjectUrl.mockImplementation(async (_scope: string, sha: string) => `blob:${sha}`);
+    const first = [{ name: "one.png", mediaType: "image/png", sha256: "a", kind: "image" as const }];
+    const second = [
+      { name: "two.png", mediaType: "image/png", sha256: "b", kind: "image" as const },
+      { name: "notes.txt", mediaType: "text/plain", sha256: "t", kind: "text" as const },
+      { name: "three.png", mediaType: "image/png", sha256: "c", kind: "image" as const },
+    ];
+    render(
+      <AttachmentGalleryContext.Provider value={galleryImages([first, second])}>
+        <MessageAttachments attachments={first} />
+        <MessageAttachments attachments={second} />
+      </AttachmentGalleryContext.Provider>,
+    );
+    const open = screen.getByRole("button", { name: en.attachments.open.replace("{{name}}", "two.png") });
+    await waitFor(() => expect(open).toBeEnabled());
+    fireEvent.click(open);
+    const dialog = await screen.findByTestId("attachment-preview");
+    const position = () => screen.getByTestId("attachment-preview-position").textContent;
+    expect(position()).toBe("2 of 3");
+    await waitFor(() => expect(screen.getByRole("img", { name: "two.png" })).toHaveAttribute("src", "blob:b"));
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(position()).toBe("3 of 3");
+    await waitFor(() => expect(screen.getByRole("img", { name: "three.png" })).toHaveAttribute("src", "blob:c"));
+    expect(screen.queryByRole("button", { name: en.attachments.nextImage })).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(position()).toBe("3 of 3");
+    fireEvent.click(screen.getByRole("button", { name: en.attachments.previousImage }));
+    fireEvent.click(screen.getByRole("button", { name: en.attachments.previousImage }));
+    expect(position()).toBe("1 of 3");
+    expect(screen.queryByRole("button", { name: en.attachments.previousImage })).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(position()).toBe("1 of 3");
+    fireEvent.click(screen.getByRole("button", { name: en.attachments.nextImage }));
+    expect(position()).toBe("2 of 3");
+    expect(dialog).toBeInTheDocument();
+  });
+
+  it("shows no stepping controls for a single image", async () => {
+    mocks.attachmentObjectUrl.mockResolvedValue("blob:solo");
+    render(<MessageAttachments attachments={[{ name: "solo.png", mediaType: "image/png", sha256: "s", kind: "image" }]} />);
+    const open = screen.getByRole("button", { name: en.attachments.open.replace("{{name}}", "solo.png") });
+    await waitFor(() => expect(open).toBeEnabled());
+    fireEvent.click(open);
+    await screen.findByTestId("attachment-preview");
+    expect(screen.queryByTestId("attachment-preview-next")).toBeNull();
+    expect(screen.queryByTestId("attachment-preview-position")).toBeNull();
   });
 });

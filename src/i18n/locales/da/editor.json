@@ -469,7 +469,7 @@
     "fontPackFailed": "Skrifttypepakken kunne ikke hentes. Tjek din forbindelse, og prøv igen.",
     "compiledIn": "Kompileret på {{seconds}} s uden advarsler eller fejl.",
     "compiledClean": "Kompileret uden advarsler eller fejl.",
-    "clearedTitle": "Loggen er ryddet",
+    "clearedTitle": "Ingen kompileringslogge",
     "clearedHint": "Næste kompilering skriver en ny"
   },
   "diff": {

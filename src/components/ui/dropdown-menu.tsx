@@ -204,11 +204,17 @@ const DropdownMenuRadioItem = React.forwardRef<
 ));
 DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName;
 
-function DropdownMenuItemText({ label, detail }: Readonly<{ label: React.ReactNode; detail?: React.ReactNode }>) {
+function DropdownMenuItemText({
+  label,
+  detail,
+  wrap = false,
+}: Readonly<{ label: React.ReactNode; detail?: React.ReactNode; wrap?: boolean }>) {
   return (
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="truncate">{label}</span>
-      {detail && <span className="truncate text-xs text-muted-foreground">{detail}</span>}
+      {detail && (
+        <span className={cn("text-xs text-muted-foreground", wrap ? "whitespace-normal" : "truncate")}>{detail}</span>
+      )}
     </span>
   );
 }

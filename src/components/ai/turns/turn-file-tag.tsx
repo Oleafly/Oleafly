@@ -6,7 +6,7 @@ export type TurnFileTagKind = "committed" | "edited" | "reverted" | "partlyRever
 
 const VARIANT: Readonly<Record<TurnFileTagKind, BadgeVariant>> = {
   committed: "info",
-  edited: "warning",
+  edited: "cyan",
   reverted: "muted",
   partlyReverted: "muted",
   accepted: "success",

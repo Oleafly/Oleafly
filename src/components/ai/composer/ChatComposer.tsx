@@ -617,7 +617,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       <div data-testid="ai-composer-controls-right" className="flex shrink-0 flex-nowrap items-center gap-2">
         {usage}
         {attach}
-        {dictation.available && <DictationButton label={dictateLabel} keys={dictateKeys} onStart={dictation.start} />}
+        {dictation.available && <DictationButton label={dictateLabel} keys={dictateKeys} onStart={dictation.start} onRelease={dictation.release} />}
         {primary}
       </div>
     </div>

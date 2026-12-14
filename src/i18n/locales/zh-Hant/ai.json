@@ -92,7 +92,9 @@
     "skipped": "未傳送 {{name}}。",
     "dropUnreadable": "無法讀取 {{names}}。",
     "notReplayed": "來自舊版本的檔案無法再次傳送：{{names}}。",
-    "preview": "預覽 {{name}}"
+    "preview": "預覽 {{name}}",
+    "previousImage": "上一張圖片",
+    "nextImage": "下一張圖片"
   },
   "chat": {
     "plan": {

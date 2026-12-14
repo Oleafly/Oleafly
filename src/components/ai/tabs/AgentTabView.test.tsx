@@ -113,7 +113,7 @@ describe("AgentTabView", () => {
     expect(switcher).toHaveClass("pointer-events-auto");
     expect(panel("chat")).not.toHaveClass("pt-11");
     expect(panel("chat")).toHaveClass("[--assistant-top-inset:2.75rem]");
-    expect(switcher).toHaveClass("bg-muted", "rounded-full", "h-9", "p-1");
+    expect(switcher).toHaveClass("bg-background/75", "backdrop-blur-2xl", "rounded-full", "h-9", "p-1");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("data-state", "active");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByTestId("diff")).toBeNull();

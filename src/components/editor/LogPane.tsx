@@ -746,7 +746,7 @@ export function LogPane() {
         className="isolate min-h-0 flex-1 overflow-auto p-3"
         onScroll={onScroll}
       >
-        <div className="space-y-3">
+        <div className={cn("space-y-3", logCleared && "flex min-h-full flex-col")}>
           {status !== "compiling" && (summary.errors > 0 || summary.warnings > 0) && (
             <Suspense fallback={null}>
               <CompileLogSummary {...summary} />
@@ -762,8 +762,8 @@ export function LogPane() {
           <DiagnosticGroup label={t(($) => $.editor.log.info)} items={groups.infos} scrollRef={scrollBoxRef} />
           {logCleared ? (
             <EmptyState
-              className="py-16"
-              icon={<EmptyArt name="logCleared" />}
+              className="flex-1"
+              icon={<EmptyArt name="compileLog" className="max-w-[18rem]" />}
               title={t(($) => $.editor.log.clearedTitle)}
               description={t(($) => $.editor.log.clearedHint)}
             />

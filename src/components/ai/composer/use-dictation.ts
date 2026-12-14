@@ -105,6 +105,7 @@ export interface DictationController {
   readonly meter: DictationMeter;
   start(): void;
   finish(send: boolean): void;
+  release(): void;
   cancel(): void;
   dismiss(): void;
   handleKey(event: KeyboardEvent<HTMLElement>): boolean;
@@ -223,6 +224,11 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
     [cancel, finish],
   );
 
+  const finishHeld = useCallback(() => {
+    if (phaseRef.current === "starting") releaseWhenReady.current = true;
+    else void finishRef.current(false);
+  }, []);
+
   useEffect(() => {
     if (!available) return;
     const element = shell();
@@ -230,17 +236,14 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
     element?.addEventListener("focusin", mark);
     const unregister = registerDictationTarget(composerId, {
       start: () => void startRef.current(),
-      finish: () => {
-        if (phaseRef.current === "starting") releaseWhenReady.current = true;
-        else void finishRef.current(false);
-      },
+      finish: finishHeld,
       shell,
     });
     return () => {
       element?.removeEventListener("focusin", mark);
       unregister();
     };
-  }, [available, composerId, shell]);
+  }, [available, composerId, finishHeld, shell]);
 
   useEffect(
     () => () => {
@@ -264,10 +267,11 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
       meter,
       start: startNow,
       finish: finishNow,
+      release: finishHeld,
       cancel,
       dismiss,
       handleKey,
     }),
-    [available, cancel, dismiss, finishNow, handleKey, meter, phase, privacySettings, problem, startNow],
+    [available, cancel, dismiss, finishNow, handleKey, meter, phase, privacySettings, problem, finishHeld, startNow],
   );
 }

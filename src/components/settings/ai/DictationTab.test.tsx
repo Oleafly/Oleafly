@@ -105,9 +105,18 @@ describe("DictationTab", () => {
     expect(screen.getByText("The download failed: offline")).toBeInTheDocument();
   });
 
-  it("chooses the model", async () => {
+  it("chooses only a model that is downloaded", async () => {
     render(<DictationTab />);
     await screen.findByText(text.model.names.small);
+    expect(screen.getByLabelText(text.model.names.small)).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(text.model.names.small));
+    fireEvent.click(screen.getByTestId("dictation-model-small"));
+    expect(useDictationStore.getState().model).toBe("base");
+    act(() =>
+      useDictationStore.setState((state) => ({
+        models: (state.models ?? []).map((model) => (model.id === "small" ? { ...model, state: "ready" as const } : model)),
+      })),
+    );
     fireEvent.click(screen.getByLabelText(text.model.names.small));
     expect(useDictationStore.getState().model).toBe("small");
   });

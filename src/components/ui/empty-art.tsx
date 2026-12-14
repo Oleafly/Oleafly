@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 const LINE = "stroke-muted-foreground/25 dark:stroke-border";
 const SHAPE = cn("fill-muted/70", LINE);
+const SHEET = cn("fill-muted", LINE);
 const OUTLINE = cn("fill-none", LINE);
 const BAR = "fill-muted-foreground/15";
 const INK = "fill-muted-foreground/60";
@@ -43,13 +44,14 @@ function Sparkle({ x, y, s, className }: Readonly<{ x: number; y: number; s: num
   );
 }
 
-function SearchBar({ y }: Readonly<{ y: number }>) {
+function SearchBar({ y, typed = 0 }: Readonly<{ y: number; typed?: number }>) {
   return (
     <>
       <rect className={SHAPE} x={39} y={y} width={122} height={22} rx={11} />
       <circle className={INK_LINE} cx={53} cy={y + 11} r={4} />
       <line className={INK_LINE} x1={56} y1={y + 14} x2={59} y2={y + 17} />
-      <rect className={ACCENT} x={65} y={y + 5} width={2} height={12} rx={1} />
+      {typed > 0 ? <Bar x={64} y={y + 9} w={typed} h={4} /> : null}
+      <rect className={ACCENT} x={typed > 0 ? 67 + typed : 65} y={y + 5} width={2} height={12} rx={1} />
     </>
   );
 }
@@ -160,12 +162,6 @@ function LiveShare() {
 }
 
 const GLYPHS = {
-  doc: "M-4.5 -7h6l3.5 3.5v10.5h-9.5zM1.5 -7v3.5h3.5M-2.5 0h5M-2.5 2.8h5M-2.5 5.6h3",
-  folder: "M-7 -4.5a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 2h6a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5z",
-  image: "M-7 -6h14v12h-14zM-7 3.5l4-4l3 3l2-2l5 4M4.4 -2.5a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0",
-  table: "M-6.5 -6.5h13v13h-13zM0 -6.5v13M-6.5 0h13",
-  sigma: "M4.5 -6.5h-9l5 6.5l-5 6.5h9",
-  code: "M-3 -7c-2 0-2 1.5-2 3.5c0 1.5-1 2.5-2.5 3.5c1.5 1 2.5 2 2.5 3.5c0 2 0 3.5 2 3.5M3 -7c2 0 2 1.5 2 3.5c0 1.5 1 2.5 2.5 3.5c-1.5 1-2.5 2-2.5 3.5c0 2 0 3.5-2 3.5",
   comment:
     "M-6 -6h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3.5v-3.5h-2a1.5 1.5 0 0 1-1.5-1.5v-7a1.5 1.5 0 0 1 1.5-1.5zM-3.5 -2h7M-3.5 1h4.5",
   caret: "M-5 4l5-8l5 8M-7 6.5h14",
@@ -204,13 +200,50 @@ function Tile({
   );
 }
 
-function Rings() {
+function pagePath(x: number, y: number, w: number, h: number, r = 4, fold = 12): string {
+  return `M${x} ${y + r}a${r} ${r} 0 0 1 ${r}-${r}h${w - fold - r}l${fold} ${fold}v${h - fold - r}a${r} ${r} 0 0 1-${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1-${r}-${r}z`;
+}
+
+function PdfTag({ x, y }: Readonly<{ x: number; y: number }>) {
   return (
     <>
-      {[30, 50, 70, 90].map((r) => (
-        <circle key={r} className={cn(OUTLINE, "opacity-60")} cx={120} cy={76} r={r} />
-      ))}
+      <rect className="fill-destructive" x={x} y={y} width={22} height={11} rx={3} />
+      <text className="fill-white" x={x + 11} y={y + 8} fontSize={6.5} fontWeight={600} textAnchor="middle">
+        PDF
+      </text>
     </>
+  );
+}
+
+function FannedPages({ left, right, front }: Readonly<{ left: ReactNode; right: ReactNode; front: ReactNode }>) {
+  return (
+    <>
+      <ellipse className={BAR} cx={120} cy={146} rx={58} ry={3.5} />
+      <g transform="rotate(-14 120 138)">
+        <path className={SHEET} d={pagePath(70, 38, 60, 78)} />
+        <path className={OUTLINE} d="M118 38v9a3 3 0 0 0 3 3h9" />
+        {left}
+      </g>
+      <g transform="rotate(14 120 138)">
+        <path className={SHEET} d={pagePath(110, 38, 60, 78)} />
+        <path className={OUTLINE} d="M158 38v9a3 3 0 0 0 3 3h9" />
+        {right}
+      </g>
+      <path className={ACCENT} d={pagePath(90, 26, 60, 80, 5, 14)} />
+      <path className="fill-primary-foreground/45" d="M136 26v11a3 3 0 0 0 3 3h11z" />
+      {front}
+    </>
+  );
+}
+
+function Pointer({ x, y }: Readonly<{ x: number; y: number }>) {
+  return (
+    <path
+      className={SURFACE}
+      style={{ strokeWidth: 1.3 }}
+      transform={`translate(${x} ${y})`}
+      d="M0 0v13l3.4-3.2l2.6 5.6l2.4-1.1l-2.6-5.5h4.6z"
+    />
   );
 }
 
@@ -378,6 +411,24 @@ const ART = {
       <Lens x={138} y={58} r={18} />
     </>
   ),
+  noMatches: (
+    <>
+      <SearchBar y={12} typed={30} />
+      {(
+        [
+          [44, ""],
+          [62, "opacity-70"],
+          [80, "opacity-40"],
+        ] as const
+      ).map(([y, fade]) => (
+        <g key={y} className={fade}>
+          <rect className={BAR} x={39} y={y} width={122} height={12} rx={6} />
+          <rect className={OUTLINE} x={44} y={y + 2.5} width={7} height={7} rx={2} />
+        </g>
+      ))}
+      <Floor rx={56} />
+    </>
+  ),
   outline: (
     <>
       {[24, 50, 76].map((y, index) => (
@@ -440,18 +491,58 @@ const ART = {
 const LARGE_ART = {
   share: <LiveShare />,
   file: (
-    <>
-      <Rings />
-      <Tile x={72} y={34} size={24} glyph="doc" />
-      <Tile x={34} y={78} size={20} glyph="table" />
-      <Tile x={80} y={122} size={26} glyph="folder" strong />
-      <Tile x={168} y={30} size={28} glyph="sigma" strong />
-      <Tile x={208} y={80} size={20} glyph="image" />
-      <Tile x={170} y={124} size={22} glyph="code" />
-      <path className={ACCENT} d="M104 60a4 4 0 0 1 4-4h16l9 9v25a4 4 0 0 1-4 4h-21a4 4 0 0 1-4-4z" />
-      <path className="fill-primary-foreground/45" d="M124 56v6a3 3 0 0 0 3 3h6z" />
-      <path className={ON_ACCENT} d="M111 74h15M111 80h15M111 86h9" />
-    </>
+    <FannedPages
+      left={
+        <>
+          <rect className={OUTLINE} x={80} y={60} width={40} height={28} rx={3} />
+          <path className={INK_LINE} d="M84 84l10-10l7 7l5-4l10 7" />
+          <circle className={INK_LINE} cx={110} cy={68} r={3} />
+          <Bar x={80} y={96} w={34} h={4} />
+          <Bar x={80} y={104} w={24} h={4} />
+        </>
+      }
+      right={
+        <>
+          <path
+            className={INK_LINE}
+            d="M126 60c-4 0-4 2-4 5s-2 4-4 5c2 1 4 2 4 5s0 5 4 5M150 60c4 0 4 2 4 5s2 4 4 5c-2 1-4 2-4 5s0 5-4 5"
+          />
+          <Bar x={130} y={66} w={16} h={4} />
+          <Bar x={130} y={74} w={12} h={4} />
+          <Bar x={120} y={96} w={38} h={4} />
+          <Bar x={120} y={104} w={26} h={4} />
+        </>
+      }
+      front={
+        <>
+          <path className={ON_ACCENT} d="M100 54h34M100 63h40M100 72h28M100 81h36M100 90h22" />
+          <Pointer x={140} y={96} />
+        </>
+      }
+    />
+  ),
+  compileLog: (
+    <FannedPages
+      left={
+        <>
+          <path className={INK_LINE} d="M82 58l-4 4l4 4M90 58l4 4l-4 4" />
+          <Bar x={98} y={60} w={20} h={4} />
+          <Bar x={78} y={74} w={40} h={4} />
+          <Bar x={78} y={84} w={30} h={4} />
+          <Bar x={84} y={94} w={32} h={4} />
+          <Bar x={78} y={104} w={24} h={4} />
+        </>
+      }
+      right={
+        <>
+          <PdfTag x={144} y={54} />
+          <Bar x={118} y={74} w={40} h={4} />
+          <Bar x={118} y={84} w={30} h={4} />
+          <rect className={OUTLINE} x={118} y={92} width={40} height={14} rx={2} />
+        </>
+      }
+      front={<path className={ON_ACCENT} style={{ strokeWidth: 2.6 }} d="M107 60l8 6l-8 6M121 72h12" />}
+    />
   ),
   annotations: (
     <>

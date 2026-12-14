@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2 } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/ui/download-button";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { RatingBars } from "@/components/ui/rating-bars";
@@ -38,13 +37,19 @@ function ModelAction({ id, removable }: Readonly<{ id: DictationModelId; removab
   const remove = useDictationStore((state) => state.remove);
   if (progress !== undefined) {
     return (
-      <span className="flex items-center justify-end gap-2">
+      <span className="flex items-center justify-end gap-1">
         <span className="text-muted-foreground tabular-nums">
           {formatNumber(progress, { style: "percent", maximumFractionDigits: 0 })}
         </span>
-        <Button size="xs" variant="secondary" onClick={() => cancelDownload(id)} data-testid={`dictation-model-cancel-${id}`}>
-          {t(($) => $.common.actions.cancel)}
-        </Button>
+        <TooltipIconButton
+          label={t(($) => $.common.actions.cancel)}
+          side="top"
+          tone="muted"
+          onClick={() => cancelDownload(id)}
+          data-testid={`dictation-model-cancel-${id}`}
+        >
+          <X />
+        </TooltipIconButton>
       </span>
     );
   }
@@ -116,6 +121,7 @@ export function DictationModelTable({
         <TableBody>
           {DICTATION_MODELS.map((id) => {
             const info = models?.find((model) => model.id === id);
+            const ready = info?.state === "ready";
             const selected = id === chosen;
             const ratings = DICTATION_MODEL_RATINGS[id];
             return (
@@ -123,16 +129,19 @@ export function DictationModelTable({
                 key={id}
                 data-testid={`dictation-model-${id}`}
                 aria-selected={selected}
-                className={cn("cursor-pointer", selected && "bg-primary/5")}
+                className={cn(ready && "cursor-pointer", selected && "bg-primary/5")}
                 onClick={(event) => {
-                  if ((event.target as HTMLElement).closest("button, label")) return;
+                  if (!ready || (event.target as HTMLElement).closest("button, label")) return;
                   setPreference({ model: id });
                 }}
               >
                 <TableCell>
                   <span className="flex items-center gap-2">
-                    <RadioGroupItem id={`dictation-model-choose-${id}`} value={id} />
-                    <label htmlFor={`dictation-model-choose-${id}`} className="cursor-pointer whitespace-nowrap text-sm font-medium">
+                    <RadioGroupItem id={`dictation-model-choose-${id}`} value={id} disabled={!ready} />
+                    <label
+                      htmlFor={`dictation-model-choose-${id}`}
+                      className={cn("whitespace-nowrap text-sm font-medium", ready ? "cursor-pointer" : "text-muted-foreground")}
+                    >
                       {names[id]}
                     </label>
                   </span>

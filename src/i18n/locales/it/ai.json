@@ -96,7 +96,9 @@
     "skipped": "{{name}} non è stato inviato.",
     "dropUnreadable": "Impossibile leggere {{names}}.",
     "notReplayed": "I file di una versione precedente non possono essere inviati di nuovo: {{names}}.",
-    "preview": "Visualizza in anteprima {{name}}"
+    "preview": "Visualizza in anteprima {{name}}",
+    "previousImage": "Immagine precedente",
+    "nextImage": "Immagine successiva"
   },
   "chat": {
     "plan": {

@@ -469,7 +469,7 @@
     "fontPackFailed": "Das Schriftpaket konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "compiledIn": "In {{seconds}} s ohne Warnungen oder Fehler kompiliert.",
     "compiledClean": "Ohne Warnungen oder Fehler kompiliert.",
-    "clearedTitle": "Protokoll geleert",
+    "clearedTitle": "Keine Kompilierprotokolle",
     "clearedHint": "Das nächste Kompilieren schreibt ein neues"
   },
   "diff": {

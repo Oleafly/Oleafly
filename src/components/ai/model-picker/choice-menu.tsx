@@ -6,6 +6,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuItemText,
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
@@ -46,10 +47,7 @@ function ChoiceRow({
       className={cn("items-start gap-2", checked && MENU_ACTIVE)}
     >
       {leadingMark(item)}
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate">{item.label}</span>
-        {item.description && <span className="text-xs text-muted-foreground">{item.description}</span>}
-      </span>
+      <DropdownMenuItemText wrap label={item.label} detail={item.description} />
       {item.badge && (
         <Badge variant="muted" size="sm" className="ml-auto self-center">
           {item.badge}

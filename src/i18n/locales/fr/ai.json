@@ -96,7 +96,9 @@
     "skipped": "{{name}} n'a pas été envoyé.",
     "dropUnreadable": "Impossible de lire {{names}}.",
     "notReplayed": "Les fichiers d'une version plus ancienne ne peuvent pas être renvoyés : {{names}}.",
-    "preview": "Prévisualiser {{name}}"
+    "preview": "Prévisualiser {{name}}",
+    "previousImage": "Image précédente",
+    "nextImage": "Image suivante"
   },
   "chat": {
     "plan": {

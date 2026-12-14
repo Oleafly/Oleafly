@@ -92,7 +92,9 @@
     "skipped": "{{name}}을(를) 보내지 않았습니다.",
     "dropUnreadable": "{{names}}을(를) 읽지 못했습니다.",
     "notReplayed": "이전 버전에서 저장한 파일은 다시 보낼 수 없습니다: {{names}}.",
-    "preview": "{{name}} 미리보기"
+    "preview": "{{name}} 미리보기",
+    "previousImage": "이전 이미지",
+    "nextImage": "다음 이미지"
   },
   "chat": {
     "plan": {

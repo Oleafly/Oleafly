@@ -115,10 +115,11 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, TAB_HIGHLIGHT, tabsListVariants, tabsTriggerVariants };
 
-export function TabCount({ value }: Readonly<{ value: string | number }>) {
+export function TabCount({ value, testId }: Readonly<{ value: string | number; testId?: string }>) {
   return (
     <Badge
       aria-hidden
+      data-testid={testId}
       variant="countTint"
       className="min-w-5 px-1.5 text-[0.625rem] tabular-nums dark:bg-background/70 group-data-[state=active]:border-transparent group-data-[state=active]:bg-black/25 group-data-[state=active]:text-primary-foreground dark:group-data-[state=active]:bg-black/25 dark:group-data-[state=active]:text-primary-foreground"
     >

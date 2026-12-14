@@ -462,7 +462,7 @@
     "fontPackFailed": "無法下載字型套件。請檢查網路連線後再試一次。",
     "compiledIn": "已在 {{seconds}} 秒內完成編譯，沒有警告或錯誤。",
     "compiledClean": "編譯完成，沒有警告或錯誤。",
-    "clearedTitle": "記錄檔已清除",
+    "clearedTitle": "沒有編譯記錄檔",
     "clearedHint": "下次編譯會寫入新的記錄檔"
   },
   "diff": {

@@ -483,7 +483,7 @@
     "fontPackFailed": "Nie udało się pobrać pakietu czcionek. Sprawdź połączenie i spróbuj ponownie.",
     "compiledIn": "Skompilowano w {{seconds}} s bez ostrzeżeń i błędów.",
     "compiledClean": "Skompilowano bez ostrzeżeń i błędów.",
-    "clearedTitle": "Dziennik wyczyszczony",
+    "clearedTitle": "Brak dzienników kompilacji",
     "clearedHint": "Następna kompilacja zapisze nowy"
   },
   "diff": {
