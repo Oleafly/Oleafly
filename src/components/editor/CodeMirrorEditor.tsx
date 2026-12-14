@@ -265,6 +265,10 @@ export const EDITOR_HOST: EditorHost = {
   setContent: (path, content) => useFilesStore.getState().setContent(path, content),
   documentSession: collabDocumentSession,
   saveActive: saveActiveFromKeymap,
+  closeActive: () => {
+    const { activePath, closeTab } = useFilesStore.getState();
+    if (activePath) closeTab(activePath);
+  },
   isEditLocked: () =>
     isEditorMutationLocked(useFilesStore.getState().projectId) || activeFileReadOnly(),
   useEditLocked: useActiveFileReadOnly,

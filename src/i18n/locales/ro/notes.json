@@ -1509,9 +1509,7 @@
       },
       "fontSize": {
         "label": "Dimensiunea textului din notițe",
-        "description": "Setează dimensiunea textului din notițe.",
-        "custom": "Personalizată",
-        "customLabel": "Dimensiune personalizată a textului din notițe, în pixeli"
+        "description": "Setează dimensiunea textului din notițe."
       },
       "lineHeight": {
         "label": "Înălțimea liniei în notițe",

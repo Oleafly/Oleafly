@@ -177,7 +177,8 @@ test("the document outline floats over the page and leaves with its close button
     .toBe(true);
 
   await page.getByRole("button", { name: "Close document outline" }).click();
-  await expect(outline).toHaveCount(0);
+  await expect(outline).toHaveAttribute("data-state", "closed");
+  await expect(outline).toHaveAttribute("inert", "");
 });
 
 test("paging scrolls the preview pane, not the page around it", async ({ page }) => {

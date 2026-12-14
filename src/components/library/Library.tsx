@@ -1,14 +1,8 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
-import {
-  BookmarkX,
-  Clock3,
-  FolderInput,
-  SearchX,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Clock3, FolderInput, SlidersHorizontal, X } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
@@ -946,13 +940,7 @@ export function Library() {
     projects.length > 0 && visibleProjects.length === 0 ? (
       <Empty className="min-h-[60vh]">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            {bookmarkIsOnlyActiveFilter ? (
-              <BookmarkX className="size-6" />
-            ) : (
-              <SearchX className="size-6" />
-            )}
-          </EmptyMedia>
+          <EmptyArt name="projects" className="mb-2 max-w-[15rem]" />
           <EmptyTitle>
             {bookmarkIsOnlyActiveFilter
               ? t(($) => $.library.home.noBookmarksTitle)

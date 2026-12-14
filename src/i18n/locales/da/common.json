@@ -137,5 +137,13 @@
     "styleRule": "Initialiserer editoren til stilregler…",
     "figure": "Initialiserer Indsæt figur…",
     "saveSnippet": "Initialiserer Gem som kodestump…"
+  },
+  "colorPicker": {
+    "area": "Mætning og lysstyrke",
+    "areaValue": "Mætning {{saturation}} %, lysstyrke {{brightness}} %",
+    "hue": "Farvetone",
+    "eyedropper": "Vælg en farve fra skærmen",
+    "format": "Farveformat",
+    "value": "Farveværdi"
   }
 }

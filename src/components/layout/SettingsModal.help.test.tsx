@@ -143,14 +143,15 @@ describe("Settings Help & About support callout", () => {
     await waitFor(() => expect(mocks.open).toHaveBeenCalledWith(DISCORD_URL));
   });
 
-  it("slides a bordered highlight, with no shadow, to the active section", () => {
+  it("slides the solid accent, with no border or shadow, to the active section", () => {
     render(<SettingsModal />);
 
     const active = screen.getByTestId("settings-section-help");
     expect(active).toHaveAttribute("aria-current", "page");
+    expect(active).toHaveClass("text-primary-foreground");
     const highlight = active.parentElement?.querySelector("[data-sliding-highlight]");
-    expect(highlight).toHaveClass("border", "border-border", "bg-background");
-    expect(highlight?.className).not.toMatch(/(^|\s)shadow/);
+    expect(highlight).toHaveClass("bg-primary");
+    expect(highlight?.className).not.toMatch(/(^|\s)(shadow|border)/);
     expect(screen.getByTestId("settings-section-appearance")).toHaveClass("border", "border-transparent");
   });
 

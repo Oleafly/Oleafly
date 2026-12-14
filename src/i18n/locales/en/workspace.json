@@ -63,7 +63,10 @@
     "copyPathFailed": "The path wasn't copied. Check clipboard access and try again."
   },
   "explorer": {
-    "resizeSections": "Resize {{first}} and {{second}}"
+    "resizeSections": "Resize {{first}} and {{second}}",
+    "sectionViews": "Section views",
+    "sectionViewsHint": "A ticked section shows up here once it has something to show. {{explorer}}, {{outline}} and {{structure}} start ticked.",
+    "sectionViewsAbout": "About section views"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Document outline",
     "collapseHeading": "Collapse {{title}}",
     "collapseAll": "Collapse all headings",
-    "empty": "No sections or includes in this document.",
-    "emptyDetail": "Add a section heading to build a navigable outline.",
+    "empty": "No sections or includes in this document",
+    "emptyDetail": "Add a section heading to build a navigable outline",
     "entryCount_one": "{{count}} outline entry",
     "entryCount_other": "{{count}} outline entries",
     "expandHeading": "Expand {{title}}",
@@ -195,6 +198,7 @@
     "closeOthers": "Close others",
     "closeTab": "Close {{title}}",
     "color": "Color",
+    "customColor": "Custom color",
     "dropRefused_one": "This file's name has a control character, so the terminal won't type it.",
     "dropRefused_other": "{{count}} file names have control characters, so the terminal won't type them.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "New terminal",
     "openInTerminal": "Open in terminal",
     "settings": "Terminal settings",
+    "minimize": "Minimize terminal",
     "starting": "Starting the project shell…",
     "stop": {
       "closeMany": "Close terminals",

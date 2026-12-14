@@ -2,6 +2,7 @@ import * as React from "react";
 import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
 import { ChevronRight } from "lucide-react";
 
+import { CheckBadge } from "@/components/ui/check-badge";
 import { MenuKeys } from "@/components/ui/kbd";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { cn, FROSTED } from "@/lib/utils";
@@ -22,7 +23,7 @@ const ContextMenuSubTrigger = React.forwardRef<
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex select-none items-center rounded-sm px-2 py-1.5 text-sm focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+      "flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
       inset && "pl-8",
       className
     )}
@@ -85,7 +86,7 @@ const ContextMenuItem = React.forwardRef<
     ref={ref}
     aria-keyshortcuts={ariaKeyShortcuts(keys)}
     className={cn(
-      "relative flex select-none items-center rounded-sm px-2 py-1.5 text-sm focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm [&_svg]:shrink-0 focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       className
     )}
@@ -115,6 +116,30 @@ const ContextMenuLabel = React.forwardRef<
 ));
 ContextMenuLabel.displayName = ContextMenuPrimitive.Label.displayName;
 
+const ContextMenuCheckboxItem = React.forwardRef<
+  React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>,
+  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem> & { indicator?: "start" | "end" }
+>(({ className, children, checked, indicator = "start", ...props }, ref) => (
+  <ContextMenuPrimitive.CheckboxItem
+    ref={ref}
+    checked={checked}
+    className={cn(
+      "relative flex cursor-pointer select-none items-center whitespace-nowrap rounded-sm py-1.5 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      indicator === "start" ? "pl-8 pr-2" : "pl-2 pr-8",
+      className,
+    )}
+    {...props}
+  >
+    <span className={cn("absolute flex size-3.5 items-center justify-center", indicator === "start" ? "left-2" : "right-2")}>
+      <ContextMenuPrimitive.ItemIndicator>
+        <CheckBadge />
+      </ContextMenuPrimitive.ItemIndicator>
+    </span>
+    {children}
+  </ContextMenuPrimitive.CheckboxItem>
+));
+ContextMenuCheckboxItem.displayName = ContextMenuPrimitive.CheckboxItem.displayName;
+
 const ContextMenuSeparator = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>
@@ -132,6 +157,7 @@ export {
   ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuCheckboxItem,
   ContextMenuSub,
   ContextMenuSubTrigger,
   ContextMenuSubContent,

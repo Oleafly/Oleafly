@@ -63,7 +63,10 @@
     "copyPathFailed": "未能复制路径。请检查剪贴板权限后重试。"
   },
   "explorer": {
-    "resizeSections": "调整 {{first}} 与 {{second}} 的大小"
+    "resizeSections": "调整 {{first}} 与 {{second}} 的大小",
+    "sectionViews": "分区视图",
+    "sectionViewsHint": "勾选的分区有内容时会显示在这里。{{explorer}}、{{outline}}和{{structure}}默认已勾选。",
+    "sectionViewsAbout": "关于分区视图"
   },
   "intelligence": {
     "badges": {
@@ -123,8 +126,8 @@
     "ariaLabel": "文档大纲",
     "collapseHeading": "折叠 {{title}}",
     "collapseAll": "折叠所有标题",
-    "empty": "此文档中没有章节或包含文件。",
-    "emptyDetail": "添加章节标题即可生成可导航的大纲。",
+    "empty": "此文档中没有章节或包含文件",
+    "emptyDetail": "添加章节标题即可生成可导航的大纲",
     "entryCount_other": "{{count}} 个大纲条目",
     "expandHeading": "展开 {{title}}",
     "expandAll": "展开所有标题",
@@ -191,6 +194,7 @@
     "closeOthers": "关闭其他标签页",
     "closeTab": "关闭 {{title}}",
     "color": "颜色",
+    "customColor": "自定义颜色",
     "dropRefused_other": "{{count}} 个文件名包含控制字符，因此不会在终端中输入。",
     "errors": {
       "input": "shell 无法接受输入。",
@@ -224,6 +228,7 @@
     "newTerminal": "新建终端",
     "openInTerminal": "在终端中打开",
     "settings": "终端设置",
+    "minimize": "最小化终端",
     "starting": "正在启动项目 shell…",
     "stop": {
       "closeMany": "关闭终端",

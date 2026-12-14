@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import { ArrowRight, ChevronLeft, ChevronRight, CircleArrowDown, ExternalLink, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,7 +21,6 @@ import {
   useTemplatePacksStore,
 } from "@/store/template-packs";
 import { openTemplateInNewProject } from "@/store/template-request";
-import { OUTLINE_BUTTON, PRIMARY_BUTTON } from "./PackList";
 import { LazyImage, PAGE_ASPECT, PagePlaceholder } from "./pack-images";
 
 const TYPING_TARGETS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
@@ -123,16 +123,17 @@ function PrimaryAction({
 
   if (template.installed) {
     return (
-      <button
+      <Button
         type="button"
+        size="sm"
+        className="min-w-24"
         data-testid="template-preview-use"
         data-modal-initial-focus
         onClick={() => openTemplateInNewProject(template.id)}
-        className={PRIMARY_BUTTON}
       >
         {t(($) => $.settings.downloads.packs.preview.useTemplate)}
         <ArrowRight className="size-3.5" />
-      </button>
+      </Button>
     );
   }
 
@@ -142,19 +143,20 @@ function PrimaryAction({
     });
   };
   return (
-    <button
+    <Button
       type="button"
+      size="sm"
+      className="min-w-24"
       data-testid={linked ? "template-preview-get-and-create" : "template-preview-get"}
       data-modal-initial-focus
       onClick={get}
       disabled={busy !== null}
-      className={PRIMARY_BUTTON}
     >
       {busy === templateBusyKey(packId, template.id) ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
       {linked
         ? t(($) => $.settings.downloads.packs.preview.getAndCreate)
         : t(($) => $.settings.downloads.packs.preview.getTemplate)}
-    </button>
+    </Button>
   );
 }
 
@@ -258,7 +260,7 @@ export function TemplatePreviewDialog({
             </p>
             <h2 id={titleId} className="mt-1 flex items-center gap-2 text-base font-semibold leading-snug">
               <span className="min-w-0 break-words">{template.name}</span>
-              {template.installed && <CheckBadge tone="success" />}
+              {template.installed && <CheckBadge />}
             </h2>
           </div>
           <button
@@ -299,16 +301,15 @@ export function TemplatePreviewDialog({
           ) : null}
           <div className="flex flex-wrap items-center justify-end gap-2">
             {!pack.installed && (
-              <button
+              <Button variant="secondary" size="sm"
                 type="button"
                 data-testid="template-preview-download-pack"
                 onClick={() => void installPack(pack.id)}
                 disabled={busy !== null}
-                className={OUTLINE_BUTTON}
               >
                 {packBusy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
                 {t(($) => $.settings.downloads.packs.downloadPack)}
-              </button>
+              </Button>
             )}
             <PrimaryAction key={template.id} packId={pack.id} template={template} linked={linked} />
           </div>

@@ -238,10 +238,10 @@
         "discard": "변경 사항 버리기",
         "emptyFile": "아직 파일이 비어 있습니다.",
         "help": {
-          "comments": "여기에서 저장할 때 #으로 시작하는 주석은 유지되지만, 승인 카드에서 \"이 프로젝트에서는 항상\"을 선택하면 주석 없이 파일을 다시 씁니다.",
+          "comments": "여기에서 저장할 때 <hash>#</hash>으로 시작하는 주석은 유지되지만, 승인 카드에서 \"이 프로젝트에서는 항상\"을 선택하면 주석 없이 파일을 다시 씁니다.",
           "modes": "첫 번째 테이블인 <modesTable>[\"$approval_modes\"]</modesTable>은 프로젝트별 승인 모드를 정합니다. <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> 또는 <custom>\"custom\"</custom>을 쓸 수 있습니다. 목록에 없는 프로젝트는 알아서 승인을 씁니다.",
           "openProject": "열려 있는 프로젝트 {{name}}의 아이디는 <projectId>{{id}}</projectId>입니다.",
-          "projectIds": "프로젝트 아이디는 ~/.oleafly/projects 아래의 폴더 이름입니다.",
+          "projectIds": "프로젝트 아이디는 <path>~/.oleafly/projects</path> 아래의 폴더 이름입니다.",
           "rules": "그다음에는 프로젝트 아이디마다 테이블이 하나씩 있고, 도구별 규칙을 담습니다. <allow>\"allow\"</allow>는 묻지 않고 도구를 실행하고 <deny>\"deny\"</deny>는 거부합니다. 거부 규칙은 전체 접근 권한을 포함한 모든 모드에서 적용됩니다. 허용 규칙은 사용자 지정 모드에서만 적용됩니다.",
           "toolNames": "쓸 수 있는 도구 이름: <names>{{names}}</names>과(와) 도구 목록에 있는 모든 MCP 도구의 전체 이름."
         },
@@ -651,7 +651,7 @@
       },
       "search": {
         "ariaLabel": "스킬과 분야별 모음 검색",
-        "empty": "일치하는 스킬 없음",
+        "empty": "검색과 일치하는 스킬이 없습니다",
         "placeholder": "스킬 검색"
       },
       "share": {
@@ -721,16 +721,27 @@
     },
     "dictation": {
       "description": "어시스턴트 메시지 입력란에 말로 입력합니다. 음성은 이 컴퓨터에서 텍스트로 변환되며 컴퓨터 밖으로 나가지 않습니다. 받아쓰기는 일반 문장에 가장 잘 맞습니다. 말로 한 수식과 LaTeX 명령은 제대로 변환되지 않습니다.",
+      "about": "받아쓰기 정보",
       "unsupported": "받아쓰기를 사용하려면 macOS 13.3 이상이 필요합니다.",
       "unsupportedProcessor": "받아쓰기를 사용하려면 AVX2를 지원하는 프로세서가 필요하지만 이 컴퓨터의 프로세서는 지원하지 않습니다.",
       "model": {
         "label": "받아쓰기 모델",
         "description": "Hugging Face에서 한 번 다운로드해 이 컴퓨터에 보관합니다. 모델이 클수록 정확하지만 느립니다.",
-        "fast": "빠름(base, {{size}})",
-        "accurate": "정확함(small, {{size}})",
-        "best": "최상(large-v3-turbo, {{size}})",
+        "names": {
+          "base": "빠름(base)",
+          "small": "정확함(small)",
+          "best": "최상(large-v3-turbo)"
+        },
+        "columns": {
+          "model": "모델",
+          "speed": "속도",
+          "accuracy": "정확도",
+          "size": "크기",
+          "status": "상태"
+        },
+        "speedRating": "속도: 5 중 {{value}}",
+        "accuracyRating": "정확도: 5 중 {{value}}",
         "ready": "다운로드됨",
-        "downloading": "다운로드 중 {{progress}}",
         "download": "다운로드",
         "downloadFailed": "다운로드하지 못했습니다: {{message}}"
       },
@@ -750,6 +761,10 @@
         "description": "받아쓰는 동안 Enter를 눌렀을 때의 동작입니다. Escape를 누르면 취소됩니다.",
         "insert": "중지하고 삽입",
         "send": "중지하고 삽입한 뒤 보내기"
+      },
+      "hold": {
+        "label": "누르고 있는 동안 녹음",
+        "description": "말하는 동안 받아쓰기 단축키를 누르고 있으세요. 손을 떼면 녹음이 멈추고 텍스트가 입력됩니다."
       }
     }
   },
@@ -926,9 +941,7 @@
       },
       "fontSize": {
         "description": "소스 편집기의 글자 크기를 정합니다.",
-        "label": "편집기 글꼴 크기",
-        "custom": "사용자 지정",
-        "customLabel": "사용자 지정 편집기 글꼴 크기(픽셀)"
+        "label": "편집기 글꼴 크기"
       },
       "ghostCompletion": {
         "description": "커서 뒤에 예상되는 완성을 표시합니다. Tab을 누르면 적용됩니다.",
@@ -1118,9 +1131,7 @@
       },
       "homeView": {
         "description": "라이브러리에서 프로젝트를 어떻게 배열할지 고르세요.",
-        "grid": "격자",
-        "label": "기본 홈 보기",
-        "list": "목록"
+        "label": "기본 홈 보기"
       },
       "markers": {
         "badges": "유형 배지",
@@ -1342,8 +1353,8 @@
       },
       "fontSize": {
         "label": "글자 크기",
-        "description": "비주얼 모드 본문의 글자 크기를 정합니다. “편집기와 같게”는 편집기의 글자 크기를 따릅니다.",
-        "customLabel": "사용자 지정 비주얼 모드 글자 크기(픽셀)"
+        "description": "비주얼 모드의 글자 크기를 설정합니다.",
+        "matchDescription": "비주얼 모드의 글자는 편집기 글꼴 크기를 따릅니다."
       },
       "lineHeight": {
         "label": "줄 높이",
@@ -1498,9 +1509,9 @@
     "fontAddedToProject": "이 프로젝트에 {{family}} 글꼴을 추가했습니다. {{example}}처럼 이름으로 지정해 쓸 수 있습니다.",
     "fontAlreadyInProject": "{{family}} 글꼴은 이미 이 프로젝트에 있습니다.",
     "yourTemplates": {
-      "toggle": "내 템플릿 관리",
+      "toggle": "사용자 지정 템플릿 관리",
       "import": "템플릿 가져오기",
-      "empty": "아직 내 템플릿이 없습니다. 여기에서 가져오거나, 프로젝트 메뉴에서 템플릿으로 저장하거나, 템플릿 갤러리에서 생성해 보세요.",
+      "empty": "아직 내 템플릿이 없습니다. 여기에서 가져오거나, 프로젝트 메뉴에서 템플릿으로 저장하거나, 템플릿 갤러리에서 생성해 보세요",
       "aiDescription": "AI 생성 템플릿",
       "customDescription": "내 템플릿",
       "deleteTitle": "템플릿 삭제",
@@ -1566,7 +1577,7 @@
       "tooltip": "Oleafly를 가볍게 유지하기 위해 추가 템플릿 팩은 필요할 때 내려받습니다. 여기에서 팩을 받아 오프라인에서 템플릿을 쓰거나, 나중에 제거해 공간을 확보하세요."
     },
     "dictionaries": {
-      "empty": "아직 내려받은 추가 언어가 없습니다.",
+      "empty": "아직 내려받은 추가 언어가 없습니다",
       "heading": "맞춤법 사전",
       "note": "일반 항목에서 언어를 고르면 내려받습니다. 기본 제공 다섯 개 팩은 언제나 쓸 수 있으며 여기에 표시되지 않습니다.",
       "tooltip": "Oleafly에는 언어 팩 다섯 개가 들어 있습니다. 다른 언어는 맞춤법 사전으로 고를 때 내려받아 여기에 보관되므로 이후에는 오프라인에서도 동작합니다. 제거하면 공간이 확보되고 앱 설정으로 되돌아갑니다."
@@ -1595,7 +1606,7 @@
       "refresh": "새 팩 확인",
       "searchPacks": "팩 검색",
       "searchTemplates": "템플릿 검색",
-      "noPacks": "일치하는 팩이 없습니다",
+      "noPacks": "검색과 일치하는 팩이 없습니다",
       "noTemplates": "일치하는 템플릿이 없습니다",
       "loading": "템플릿을 불러오는 중",
       "loadFailed": "이 팩을 불러오지 못했습니다.",
@@ -1863,7 +1874,7 @@
           "python": "패키지 관리자로 Python 3을 설치하세요. 예: sudo apt install python3 python3-venv. 그런 다음 다시 확인하세요."
         },
         "installYourself": "웹사이트에서 {{name}}을(를) 설치한 다음 다시 확인하세요.",
-        "packagesMissing": "설치되지 않음: {{packages}}",
+        "packageMissing": "설치되지 않음",
         "installPackages": "{{packages}} 설치"
       },
       "codeNote": "문서의 코드는 컴파일 메뉴에서 해당 프로젝트의 코드를 허용한 뒤에만 실행됩니다.",
@@ -1946,7 +1957,8 @@
       "title": "{{host}}에서 이 코드를 입력하세요",
       "waiting": "브라우저에서 마칠 때까지 기다리는 중…"
     },
-    "empty": "아직 계정이 없습니다. 주소로 연결한 프로젝트는 계속 직접 설정한 Git 로그인 정보나 SSH 키로 푸시하고 풀합니다.",
+    "emptyTitle": "아직 계정이 없습니다",
+    "empty": "주소로 연결한 프로젝트는 계속 직접 설정한 Git 로그인 정보나 SSH 키로 푸시하고 풀합니다",
     "notice": {
       "signedIn": "{{login}}(으)로 {{host}}에 로그인했습니다.",
       "signedOut": "{{host}}에서 로그아웃했습니다."
@@ -2393,7 +2405,7 @@
         "viewSwitchLabel": "구성 편집기"
       },
       "empty": {
-        "description": "서버를 추가해 어시스턴트에 새 도구를 주거나, 다른 편집기에서 이미 쓰고 있는 서버를 가져오세요.",
+        "description": "서버를 추가해 어시스턴트에 새 도구를 주거나, 다른 편집기에서 이미 쓰고 있는 서버를 가져오세요",
         "title": "추가된 서버가 없습니다"
       },
       "hideRegistry": "레지스트리 숨기기",
@@ -2451,7 +2463,7 @@
       "titleInProject": "{{project}}에서 무시한 결과"
     },
     "global": {
-      "emptyDescription": "여기에 추가한 단어는 모든 프로젝트에서 교정기가 건너뜁니다.",
+      "emptyDescription": "여기에 추가한 단어는 모든 프로젝트에서 교정기가 건너뜁니다",
       "overleafSynced": "Overleaf에서 프로젝트를 실시간 편집하는 동안 Overleaf 계정의 학습된 단어와 동기화됩니다.",
       "scope": "모든 프로젝트에 적용됩니다"
     },
@@ -2493,7 +2505,7 @@
     },
     "projects": {
       "empty": "프로젝트별 용어를 추가하려면 프로젝트를 여세요.",
-      "emptyDescription": "이 프로젝트에 추가한 단어는 여기서만 교정기가 건너뜁니다.",
+      "emptyDescription": "이 프로젝트에 추가한 단어는 여기서만 교정기가 건너뜁니다",
       "terms_other": "용어 {{used}} / {{limit}}개"
     },
     "reset": {
@@ -2749,7 +2761,7 @@
       },
       "startDictation": {
         "label": "받아쓰기 시작",
-        "description": "어시스턴트 메시지 입력란에 받아쓰기를 시작합니다. 키를 직접 고르기 전에는 단축키가 지정되지 않습니다."
+        "description": "어시스턴트 메시지 상자에 받아쓰기를 시작하고, 어시스턴트가 닫혀 있으면 엽니다. 누르고 있는 동안 녹음이 켜져 있으면 말하는 동안 키를 누르고 있으세요."
       }
     },
     "application": {
@@ -3084,23 +3096,20 @@
       "today": "오늘",
       "yesterday": "어제"
     },
-    "count_other": "항목 {{count}}개",
-    "filteredCount_other": "항목 {{count}}개 중 {{shown}}개",
-    "newestFirst": "최신순",
     "privateDetails": "비공개 항목이며 내보낼 때 제외됩니다",
-    "copyEntry": "항목 복사",
+    "copyEntry": "로그 복사",
     "copied": "복사됨",
     "loading": "로그를 읽는 중",
     "loadFailed": "로그를 읽지 못했습니다.",
     "retry": "다시 시도",
     "empty": {
       "title": "로그 항목 없음",
-      "description": "빌드와 오류가 발생하면 여기에 표시됩니다."
+      "description": "빌드와 오류가 발생하면 여기에 표시됩니다"
     },
     "noMatch": {
       "title": "\"{{query}}\"에 해당하는 항목이 없습니다",
       "levelTitle": "이 수준의 항목이 없습니다",
-      "description": "다른 검색어나 수준을 시도해 보세요.",
+      "description": "다른 검색어나 수준을 시도해 보세요",
       "clearSearch": "검색 지우기",
       "showAll": "모든 수준 표시"
     },
@@ -3122,7 +3131,9 @@
     },
     "dialog": {
       "filterName": "Zip 압축 파일"
-    }
+    },
+    "viewFull": "전체 로그 보기",
+    "windowTitle": "Oleafly 로그"
   },
   "snippets": {
     "switches": {
@@ -3154,7 +3165,7 @@
       "useCollection": "{{name}} 사용",
       "search": "이름, 트리거, 텍스트 검색",
       "language": "언어",
-      "allLanguages": "모든 언어",
+      "allLanguages": "전체",
       "expands": "확장 방식",
       "anyExpand": "모든 방식",
       "newSnippet": "새 스니펫",
@@ -3171,7 +3182,7 @@
       "restoreLabel": "{{name}} 복원",
       "wraps": "선택 영역 감싸기",
       "noTrigger": "없음",
-      "noMatches": "일치하는 스니펫이 없습니다.",
+      "noMatches": "일치하는 스니펫이 없습니다",
       "shown": "{{total}}개 중 {{shown}}개"
     },
     "problems": {
@@ -3196,7 +3207,8 @@
       },
       "useOn": "{{name}} 사용",
       "importIntro": "VS Code 스니펫 파일(.json 또는 .code-snippets)을 고르세요. 별도의 컬렉션이 되며, 끄거나 바꿀 수 있습니다.",
-      "choose": "파일 고르기",
+      "dropHere": "스니펫 파일을 여기에 놓으세요",
+      "dropHint": "또는 클릭해서 파일 고르기",
       "fileLabel": "스니펫 파일",
       "imported_other": "스니펫 {{count}}개를 {{collection}}에 가져왔습니다.",
       "nothing": "{{file}}에서 스니펫을 찾지 못했습니다.",

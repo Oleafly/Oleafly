@@ -1509,9 +1509,7 @@
       },
       "fontSize": {
         "label": "Tamaño del texto de las notas",
-        "description": "Define el tamaño del texto de las notas.",
-        "custom": "Personalizado",
-        "customLabel": "Tamaño personalizado del texto de las notas, en píxeles"
+        "description": "Define el tamaño del texto de las notas."
       },
       "lineHeight": {
         "label": "Interlineado de las notas",

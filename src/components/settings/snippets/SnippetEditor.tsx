@@ -342,7 +342,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
           <div className="ml-auto flex flex-wrap items-center gap-1">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="xs"
               onClick={() =>
                 insert((index, selected) => (selected ? `\${${index}:${escapeBodyText(selected, "placeholder")}}` : `\${${index}}`))
@@ -350,12 +350,12 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
             >
               {t(($) => $.settings.snippets.editor.addField)}
             </Button>
-            <Button type="button" variant="outline" size="xs" onClick={() => insert((index) => `\${${index}|${t(($) => $.settings.snippets.editor.choiceText)}|}`)}>
+            <Button type="button" variant="secondary" size="xs" onClick={() => insert((index) => `\${${index}|${t(($) => $.settings.snippets.editor.choiceText)}|}`)}>
               {t(($) => $.settings.snippets.editor.addChoice)}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="xs" className="bg-transparent">
+                <Button type="button" variant="secondary" size="xs">
                   {t(($) => $.settings.snippets.editor.variable)}
                   <ChevronDown aria-hidden />
                 </Button>
@@ -370,7 +370,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
             </DropdownMenu>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="xs" className="bg-transparent">
+                <Button type="button" variant="secondary" size="xs">
                   {t(($) => $.settings.snippets.editor.projectField)}
                   <ChevronDown aria-hidden />
                 </Button>

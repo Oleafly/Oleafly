@@ -229,7 +229,7 @@ export function PopoverItem({
         type="button"
         variant="ghost"
         onClick={onClick}
-        className={cn("h-auto w-full justify-start px-2 py-1.5 text-left font-normal", className)}
+        className={cn("flex h-auto w-full justify-start px-2 py-1.5 text-left font-normal", className)}
       >
         {children}
       </Button>

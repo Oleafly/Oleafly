@@ -243,7 +243,6 @@
     "importExport": "読み込みと書き出し"
   },
   "shell": {
-    "noFileOpenTab": "ファイルが開かれていません",
     "closeFile": "{{name}} を閉じる",
     "closeDiffTab": "差分 {{name}} を閉じる",
     "diffIndex": "インデックス",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "ページをプレビューできませんでした: {{detail}}",
     "binaryFile": "バイナリファイルです。プレビューはできません。",
     "managedFileReadOnly": "{{file}} は Oleafly が管理しているため、ここでは読み取り専用です。プロジェクトの設定は、このファイルを編集するのではなく Oleafly 上で変更してください。",
-    "noFileOpen": "ファイルが開かれていません。",
-    "noFileOpenHint": "ツリーからファイルを選ぶと編集を始められます。",
+    "noFileOpen": "ファイルが開かれていません",
+    "noFileOpenHint": "ツリーからファイルを選ぶと編集を始められます",
     "linkedFileReadOnly": "{{file}} はこのフォルダ外のファイルへのリンクのため、ここでは編集できません。Zotero など、ファイルがある場所で変更してください。",
     "diffOnDisk": "ディスク上",
     "assistantTab": "アシスタントが開いたファイル",
@@ -445,7 +444,6 @@
     "clear": "消去",
     "clearAria": "コンパイルログを消去",
     "clearHint": "次にコンパイルするまで、このログとエラーを非表示にします。ビルドファイルは残ります。",
-    "cleared": "ログを消去しました。次のコンパイルで新しいログが作成されます。",
     "empty": "コンパイルの出力がここに表示されます。",
     "scrollToTop": "いちばん上へ",
     "scrollToBottom": "いちばん下へ",
@@ -463,7 +461,9 @@
     "fontPackDownloading": "ダウンロード中…",
     "fontPackFailed": "フォントパックをダウンロードできませんでした。接続を確認して、もう一度お試しください。",
     "compiledIn": "{{seconds}} 秒でコンパイルしました。警告やエラーはありません。",
-    "compiledClean": "コンパイルしました。警告やエラーはありません。"
+    "compiledClean": "コンパイルしました。警告やエラーはありません。",
+    "clearedTitle": "ログを消去しました",
+    "clearedHint": "次のコンパイルで新しいログが作成されます"
   },
   "diff": {
     "reloadFailed": "差分を再読み込みできませんでした。このタブを閉じて開き直してください。",

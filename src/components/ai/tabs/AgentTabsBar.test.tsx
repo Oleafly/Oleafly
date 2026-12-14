@@ -105,8 +105,9 @@ describe("AgentTabsBar", () => {
     expect(tabs[1]).toHaveAttribute("aria-controls", `agent-tab-panel-${second}`);
     expect(within(tabs[0]).getByTestId(`logo-${first}`)).toBeInTheDocument();
     expect(tabs[1].querySelector("svg.lucide-bot")).not.toBeNull();
-    expect(tabs[0].parentElement).toHaveClass("rounded-full", "h-7");
-    expect(tabs[1].parentElement).toHaveClass("bg-accent");
+    expect(tabs[0].parentElement).toHaveClass("rounded-md", "h-7");
+    expect(tabs[1].parentElement).not.toHaveClass("bg-accent");
+    expect(tablist.querySelector('[data-slot="tab-indicator"]')).not.toBeNull();
   });
 
   it("falls back to the saved title and the agent's logo for a tab that is not mounted", () => {

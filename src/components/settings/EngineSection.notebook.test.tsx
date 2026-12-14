@@ -111,7 +111,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetDisplayHomes();
   backend();
-  useEngineStore.setState({ info: null, loaded: true, installing: false, installPhase: null, progress: null });
+  useEngineStore.setState({
+    distributions: null,
+    packagesLoaded: false, info: null, loaded: false, installing: false, installPhase: null, progress: null });
   useSettingsStore.setState({ settingsScrollTarget: null });
   useTypstToolchainStore.setState({ status: null, loading: false, loadFailed: false, install: null, busy: false });
   useNotebookToolchainStore.setState({ status: null, loading: false, loadFailed: false, installs: {}, removing: null });
@@ -176,7 +178,7 @@ describe("Quarto tab", () => {
     await waitFor(() => expect(active).toHaveTextContent("Quarto 1.10.19"));
     expect(active).toHaveTextContent(enSettings.engine.quarto.detail);
     expect(active).toHaveTextContent(managedQuarto.path);
-    expect(active.querySelector("[data-slot=check-badge][data-tone=success]")).not.toBeNull();
+    expect(active.querySelector("[data-slot=check-badge]")).not.toBeNull();
     await user.click(within(active).getByRole("button", { name: fill(copy.removeAria, { tool: "Quarto" }) }));
     await waitFor(() => expect(calls("remove_notebook_tool")).toEqual([["remove_notebook_tool", { tool: "quarto" }]]));
     expect(await screen.findByTestId("quarto-engine-download")).toBeInTheDocument();
@@ -242,7 +244,7 @@ describe("Quarto tab", () => {
     expect(r).toHaveTextContent("R");
     expect(r).toHaveTextContent("4.5.1");
     expect(r).toHaveTextContent("/usr/local/bin/R");
-    expect(r.querySelector("[data-slot=check-badge][data-tone=success]")).not.toBeNull();
+    expect(r.querySelector("[data-slot=check-badge]")).not.toBeNull();
     const julia = within(languages).getByTestId("notebook-language-julia");
     expect(julia).toHaveTextContent(copy.languages.notFound);
     expect(julia.querySelector("[data-slot=check-badge]")).toBeNull();

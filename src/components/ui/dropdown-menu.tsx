@@ -72,7 +72,7 @@ const DropdownMenuItem = React.forwardRef<
     ref={ref}
     aria-keyshortcuts={ariaKeyShortcuts(keys)}
     className={cn(
-      "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      "relative flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
       inset && "pl-8",
       className,
     )}
@@ -121,7 +121,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
       ref={ref}
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent not-focus-visible:data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+        "flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent not-focus-visible:data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
         inset && "pl-8",
         className,
       )}
@@ -160,18 +160,19 @@ DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayNam
 
 const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
->(({ className, children, checked, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & { indicator?: "start" | "end" }
+>(({ className, children, checked, indicator = "start", ...props }, ref) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     checked={checked}
     className={cn(
-      "relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      "relative flex cursor-pointer select-none items-center whitespace-nowrap rounded-sm py-1.5 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      indicator === "start" ? "pl-8 pr-2" : "pl-2 pr-8",
       className,
     )}
     {...props}
   >
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
+    <span className={cn("absolute flex size-3.5 items-center justify-center", indicator === "start" ? "left-2" : "right-2")}>
       <DropdownMenuPrimitive.ItemIndicator>
         <CheckBadge />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -188,7 +189,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      "relative flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
       className,
     )}
     {...props}

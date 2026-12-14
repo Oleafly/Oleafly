@@ -135,12 +135,22 @@ describe("CollaborationSection", () => {
     );
   });
 
-  it("shows what to do when there are no servers", async () => {
+  it("guides a first server step by step, with one Add server button", async () => {
     mocks.collabServersList.mockResolvedValue([]);
+    const user = userEvent.setup();
     render(<CollaborationSection />);
     expect(screen.getByText(copy.servers.loading)).toBeInTheDocument();
-    expect(await screen.findByText(copy.servers.empty.title)).toBeInTheDocument();
-    expect(screen.getByText(copy.servers.empty.description)).toBeInTheDocument();
+    const guide = await screen.findByTestId("collab-setup-guide");
+    expect(within(guide).getByRole("heading", { name: copy.setup.title })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: copy.servers.add })).toHaveLength(1);
+    expect(within(guide).getByTestId("collab-setup-path-join")).toHaveAttribute("aria-checked", "true");
+    expect(within(guide).getByText(copy.setup.stepNext.join.title)).toBeInTheDocument();
+    await user.click(within(guide).getByTestId("collab-setup-path-local"));
+    expect(within(guide).getByTestId("collab-setup-local")).toHaveTextContent("docker logs oleafly-server");
+    expect(within(guide).getByText(copy.setup.stepNext.local.title)).toBeInTheDocument();
+    await user.click(within(guide).getByTestId("collab-setup-path-host"));
+    expect(within(guide).getByTestId("collab-setup-host")).toHaveTextContent("curl -fsSL https://oleafly.com/server/install.sh | sudo sh");
+    expect(within(guide).getByText(copy.setup.stepNext.host.title)).toBeInTheDocument();
   });
 
   it("explains a failed load and tries again", async () => {
@@ -156,7 +166,7 @@ describe("CollaborationSection", () => {
   it("reloads when the backend says a server changed", async () => {
     mocks.collabServersList.mockResolvedValueOnce([]).mockResolvedValueOnce([server()]);
     render(<CollaborationSection />);
-    await screen.findByText(copy.servers.empty.title);
+    await screen.findByTestId("collab-setup-guide");
     await waitFor(() => expect(mocks.serverChanged).not.toBeNull());
     act(() => mocks.serverChanged?.());
     expect(await screen.findByRole("heading", { name: "Smith Lab" })).toBeInTheDocument();
@@ -206,7 +216,7 @@ describe("CollaborationSection", () => {
     act(() => useCollabStore.setState({ servers: [] }));
     expect(await screen.findByTestId("collaboration-section")).toBeInTheDocument();
     expect(screen.queryByTestId("collab-manage-server")).toBeNull();
-    expect(screen.getByText(copy.servers.empty.title)).toBeInTheDocument();
+    expect(screen.getByTestId("collab-setup-guide")).toBeInTheDocument();
   });
 
   it("checks each signed-in server's current role when it opens", async () => {
@@ -220,8 +230,8 @@ describe("CollaborationSection", () => {
   it("offers no way to hide from collaborators, since edits from someone nobody can see are a surprise", async () => {
     mocks.collabServersList.mockResolvedValue([]);
     render(<CollaborationSection />);
-    await screen.findByText(copy.servers.empty.title);
+    const guide = await screen.findByTestId("collab-setup-guide");
     expect(screen.queryByTestId("settings-row-collab-presence")).toBeNull();
-    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.queryAllByRole("radiogroup").filter((group) => !guide.contains(group))).toHaveLength(0);
   });
 });

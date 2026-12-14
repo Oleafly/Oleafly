@@ -18,6 +18,7 @@ export const OVERLAY_SCROLLBAR_ATTRIBUTE = "data-overlay-scrollbar";
 export const NATIVE_SCROLLBAR_HIDDEN_CLASS = "ofl-native-scrollbar-hidden";
 
 const BAR_SIZE = 10;
+const ROUNDING_SLACK = 2;
 const THUMB_SIZE = 4;
 const THUMB_SIZE_ACTIVE = 6;
 const THUMB_INSET = 2;
@@ -43,7 +44,7 @@ export function axisMetrics(
   track: number,
 ): AxisMetrics {
   const maxScroll = Math.max(0, content - viewport);
-  if (maxScroll <= 0.5 || track <= 0) {
+  if (maxScroll <= ROUNDING_SLACK || track <= 0) {
     return { viewport, content, position, track, thumb: 0, offset: 0, maxScroll: 0 };
   }
   const thumb = Math.min(track, Math.max(MIN_THUMB, Math.round((track * viewport) / content)));

@@ -17,7 +17,7 @@ import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { groupSkills, type SkillGroup } from "@/lib/skill-groups";
 import { isSkillAvailable, type SkillEntry } from "@/lib/skills";
 import { SIDEWAYS_FADE, useScrollEdges } from "@/hooks/use-sideways-scroll";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { useMarquee } from "./use-marquee";
 
@@ -25,6 +25,8 @@ type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean
 
 interface ShelfEntry {
   key: string;
+  shown?: string;
+  tone: number;
   testId: string;
   label: string;
   title: string;
@@ -52,22 +54,39 @@ const GROUP_ICONS: Record<string, IconComponent> = {
   shelf: Library,
 };
 
+const HOVER_EDGE =
+  "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:opacity-0 after:transition-opacity hover:after:opacity-100 focus-visible:after:opacity-100";
+
 const TONES = [
-  { icon: "text-amber-500", border: "border-amber-500/60", glow: "from-amber-500/10" },
-  { icon: "text-rose-500", border: "border-rose-500/60", glow: "from-rose-500/10" },
-  { icon: "text-violet-500", border: "border-violet-500/60", glow: "from-violet-500/10" },
-  { icon: "text-sky-500", border: "border-sky-500/60", glow: "from-sky-500/10" },
-  { icon: "text-emerald-500", border: "border-emerald-500/60", glow: "from-emerald-500/10" },
-  { icon: "text-orange-500", border: "border-orange-500/60", glow: "from-orange-500/10" },
-  { icon: "text-teal-500", border: "border-teal-500/60", glow: "from-teal-500/10" },
-  { icon: "text-fuchsia-500", border: "border-fuchsia-500/60", glow: "from-fuchsia-500/10" },
+  { icon: "text-amber-500", border: "border-amber-500/60 after:border-amber-500/60", glow: "from-amber-500/10" },
+  { icon: "text-rose-500", border: "border-rose-500/60 after:border-rose-500/60", glow: "from-rose-500/10" },
+  { icon: "text-violet-500", border: "border-violet-500/60 after:border-violet-500/60", glow: "from-violet-500/10" },
+  { icon: "text-sky-500", border: "border-sky-500/60 after:border-sky-500/60", glow: "from-sky-500/10" },
+  { icon: "text-emerald-500", border: "border-emerald-500/60 after:border-emerald-500/60", glow: "from-emerald-500/10" },
+  { icon: "text-orange-500", border: "border-orange-500/60 after:border-orange-500/60", glow: "from-orange-500/10" },
+  { icon: "text-teal-500", border: "border-teal-500/60 after:border-teal-500/60", glow: "from-teal-500/10" },
+  { icon: "text-fuchsia-500", border: "border-fuchsia-500/60 after:border-fuchsia-500/60", glow: "from-fuchsia-500/10" },
 ];
 
 function tone(index: number) {
   return TONES[index % TONES.length];
 }
 
-const CARD_COUNT = 3;
+const WIDE_CARDS = 3;
+
+function cardCounts(total: number) {
+  const wide = Math.min(WIDE_CARDS, total);
+  const narrow = total >= 4 ? 4 : total - (total % 2 === 1 && total > 1 ? 1 : 0);
+  return { wide, narrow, most: Math.max(wide, narrow), least: Math.min(wide, narrow) };
+}
+
+function shownAt(index: number, narrowVisible: (index: number) => boolean, wideVisible: (index: number) => boolean) {
+  const narrow = narrowVisible(index);
+  const wide = wideVisible(index);
+  if (narrow && !wide) return "@2xl:hidden";
+  if (!narrow && wide) return "hidden @2xl:flex";
+  return undefined;
+}
 
 function skillLocked(skill: SkillEntry): boolean {
   return !isSkillAvailable(skill);
@@ -146,8 +165,13 @@ function HomeShelf({
     );
   }, [groups]);
   const active = groups.find((group) => group.key === activeKey) ?? groups[0] ?? null;
-  const cards = active ? active.skills.slice(0, CARD_COUNT) : [];
-  const chips = active ? active.skills.slice(CARD_COUNT) : [];
+  const counts = cardCounts(active?.skills.length ?? 0);
+  const cards = active ? active.skills.slice(0, counts.most) : [];
+  const chips = active ? active.skills.slice(counts.least) : [];
+  const cardShown = (index: number) =>
+    shownAt(index, (at) => at < counts.narrow, (at) => at < counts.wide);
+  const chipShown = (index: number) =>
+    shownAt(index + counts.least, (at) => at >= counts.narrow, (at) => at >= counts.wide);
   const pick = (skill: SkillEntry) => {
     if (skillLocked(skill)) {
       onOpenSkills?.();
@@ -159,8 +183,10 @@ function HomeShelf({
   const [slider, setSlider] = useState<HTMLDivElement | null>(null);
   const groupIcon = GROUP_ICONS[active?.key ?? "user"] ?? Sparkles;
   const shelf: ShelfEntry[] = [
-    ...(showSkills ? chips : []).map((skill) => ({
+    ...(showSkills ? chips : []).map((skill, index) => ({
       key: `skill:${skill.id}`,
+      shown: chipShown(index),
+      tone: counts.least + index,
       testId: `assistant-home-chip-${skill.id}`,
       label: skill.name,
       title: skillLocked(skill)
@@ -170,8 +196,9 @@ function HomeShelf({
       locked: skillLocked(skill),
       onSelect: () => pick(skill),
     })),
-    ...(showQuickStarts ? quickStarts ?? [] : []).map((start) => ({
+    ...(showQuickStarts ? quickStarts ?? [] : []).map((start, index) => ({
       key: `start:${start.id}`,
+      tone: counts.least + (showSkills ? chips.length : 0) + index,
       testId: quickStartTestId,
       label: start.label,
       title: start.label,
@@ -192,7 +219,7 @@ function HomeShelf({
           aria-label={t(($) => $.ai.home.skillCategories)}
           className="no-scrollbar relative isolate flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-muted/60 p-1"
         >
-          <SlidingHighlight className="rounded-full bg-background shadow-sm" />
+          <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
           {groups.map((group) => {
             const selected = group.key === active?.key;
             return (
@@ -206,7 +233,7 @@ function HomeShelf({
                 className={cn(
                   "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors",
                   selected
-                    ? "text-foreground"
+                    ? ACCENT_HIGHLIGHT_TEXT
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -236,7 +263,9 @@ function HomeShelf({
                 onClick={() => pick(skill)}
                 className={cn(
                   "group relative flex min-h-[6.5rem] flex-col items-start gap-1.5 overflow-hidden rounded-xl border bg-card p-3.5 text-left shadow-sm transition-shadow hover:shadow-md",
+                  HOVER_EDGE,
                   cardTone.border,
+                  cardShown(index),
                 )}
               >
                 <span
@@ -277,8 +306,8 @@ function HomeShelf({
           className={cn("no-scrollbar flex w-full items-center gap-2 overflow-x-auto px-0.5 py-1", SIDEWAYS_FADE)}
           {...marquee.handlers}
         >
-          {shelf.map((entry, index) => {
-            const chipTone = tone(cards.length + index);
+          {shelf.map((entry) => {
+            const chipTone = tone(entry.tone);
             const Icon = entry.icon;
             return (
               <button
@@ -289,8 +318,10 @@ function HomeShelf({
                 data-tooltip={entry.title && entry.title !== entry.label ? entry.title : undefined}
                 onClick={entry.onSelect}
                 className={cn(
-                  "flex shrink-0 items-center gap-2 rounded-xl border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-sm transition-shadow hover:shadow-md",
+                  "relative flex shrink-0 items-center gap-2 rounded-xl border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-sm transition-shadow hover:shadow-md",
+                  HOVER_EDGE,
                   chipTone.border,
+                  entry.shown,
                 )}
               >
                 {Icon ? <Icon aria-hidden className={cn("size-3.5", chipTone.icon)} /> : null}

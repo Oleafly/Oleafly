@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { KeyRound, SquareTerminal } from "lucide-react";
+import { KeyRound, LogIn, RefreshCw, SquareTerminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -166,24 +166,24 @@ export function AcpSignIn({
             className="h-7 min-w-0 flex-1 text-xs"
             disabled={busy}
           />
-          <Button type="submit" variant="outline" size="sm" disabled={busy}>
-            <KeyRound className="size-3.5" /> {apiMethod.name}
+          <Button type="submit" variant="secondary" size="sm" disabled={busy}>
+            <KeyRound aria-hidden className="size-3.5" /> {apiMethod.name}
           </Button>
         </form>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 [&>button]:grow">
         {session.authMethods
           .filter((method) => !method.apiKeyProvider && !(remote && isTerminalMethod(method)))
           .map((method) =>
             isTerminalMethod(method) ? (
-              <Button key={method.id} variant="outline" size="sm" type="button" disabled={busy} onClick={() => openTerminal(method)}>
-                <SquareTerminal className="size-3.5" />
+              <Button key={method.id} variant="secondary" size="sm" type="button" disabled={busy} onClick={() => openTerminal(method)}>
+                <SquareTerminal aria-hidden className="size-3.5" />
                 {t(($) => $.ai.acp.signIn.inTerminal, { name: method.terminalCommand?.label ?? method.name })}
               </Button>
             ) : (
               <Button
                 key={method.id}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 type="button"
                 disabled={busy}
@@ -191,12 +191,13 @@ export function AcpSignIn({
                   useAcpSessionsStore.getState().setSnapshot(await acpAuthenticate(projectId, session.id, method.id));
                 })}
               >
+                <LogIn aria-hidden className="size-3.5" />
                 {method.name}
               </Button>
             ),
           )}
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           type="button"
           disabled={busy}
@@ -205,6 +206,7 @@ export function AcpSignIn({
             reconnect();
           }}
         >
+          <RefreshCw aria-hidden className="size-3.5" />
           {t(($) => $.ai.acp.reconnectAfterSignIn)}
         </Button>
       </div>

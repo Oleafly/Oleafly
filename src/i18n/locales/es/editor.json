@@ -243,7 +243,6 @@
     "importExport": "Importar y exportar"
   },
   "shell": {
-    "noFileOpenTab": "Ningún archivo abierto",
     "closeFile": "Cerrar {{name}}",
     "closeDiffTab": "Cerrar la comparación de {{name}}",
     "diffIndex": "Índice",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "No se pudo previsualizar la página: {{detail}}",
     "binaryFile": "Archivo binario. No hay vista previa disponible.",
     "managedFileReadOnly": "{{file}} lo gestiona Oleafly y aquí es de solo lectura. Los ajustes del proyecto se cambian desde Oleafly, no editando este archivo.",
-    "noFileOpen": "Ningún archivo abierto.",
-    "noFileOpenHint": "Elige un archivo del árbol para empezar a editar.",
+    "noFileOpen": "Ningún archivo abierto",
+    "noFileOpenHint": "Elige un archivo del árbol para empezar a editar",
     "linkedFileReadOnly": "{{file}} enlaza con un archivo fuera de esta carpeta, así que no puedes editarlo aquí. Cámbialo donde está guardado, por ejemplo en Zotero.",
     "diffOnDisk": "En disco",
     "assistantTab": "Abierto por el asistente",
@@ -453,7 +452,6 @@
     "clear": "Borrar",
     "clearAria": "Borrar el registro de compilación",
     "clearHint": "Oculta este registro y sus errores hasta la próxima compilación. Los archivos de compilación se conservan.",
-    "cleared": "Registro borrado. La próxima compilación escribe uno nuevo.",
     "empty": "Aquí aparecerá la salida de la compilación.",
     "scrollToTop": "Ir arriba",
     "scrollToBottom": "Ir abajo",
@@ -477,7 +475,9 @@
     "fontPackDownloading": "Descargando…",
     "fontPackFailed": "No se pudo descargar el paquete de fuentes. Revisa tu conexión y vuelve a intentarlo.",
     "compiledIn": "Compilado en {{seconds}} s sin advertencias ni errores.",
-    "compiledClean": "Compilado sin advertencias ni errores."
+    "compiledClean": "Compilado sin advertencias ni errores.",
+    "clearedTitle": "Registro borrado",
+    "clearedHint": "La próxima compilación escribe uno nuevo"
   },
   "diff": {
     "reloadFailed": "No se pudo volver a cargar la comparación. Cierra esta pestaña y vuelve a abrirla.",

@@ -243,7 +243,6 @@
     "importExport": "Nhập và xuất"
   },
   "shell": {
-    "noFileOpenTab": "Không có tệp đang mở",
     "closeFile": "Đóng {{name}}",
     "closeDiffTab": "Đóng diff {{name}}",
     "diffIndex": "Chỉ mục",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Không xem trước được trang: {{detail}}",
     "binaryFile": "Tệp nhị phân. Không có bản xem trước.",
     "managedFileReadOnly": "{{file}} do Oleafly quản lý và chỉ đọc ở đây. Cài đặt dự án đổi qua chính Oleafly, không bằng sửa tệp này.",
-    "noFileOpen": "Không có tệp đang mở.",
-    "noFileOpenHint": "Chọn một tệp trong cây để bắt đầu sửa.",
+    "noFileOpen": "Không có tệp đang mở",
+    "noFileOpenHint": "Chọn một tệp trong cây để bắt đầu sửa",
     "linkedFileReadOnly": "{{file}} liên kết tới tệp ngoài thư mục này, nên không sửa được ở đây. Hãy sửa nơi nó nằm, ví dụ trong Zotero.",
     "diffOnDisk": "Trên đĩa",
     "assistantTab": "Do trợ lý mở",
@@ -445,7 +444,6 @@
     "clear": "Xoá",
     "clearAria": "Xoá nhật ký biên dịch",
     "clearHint": "Ẩn nhật ký này và các lỗi của nó cho đến lần biên dịch tiếp theo. Các tệp dựng vẫn được giữ.",
-    "cleared": "Đã xoá nhật ký. Lần biên dịch tiếp theo sẽ ghi một nhật ký mới.",
     "empty": "Đầu ra biên dịch sẽ hiện ở đây.",
     "scrollToTop": "Cuộn lên đầu",
     "scrollToBottom": "Cuộn xuống cuối",
@@ -463,7 +461,9 @@
     "fontPackDownloading": "Đang tải xuống…",
     "fontPackFailed": "Không thể tải bộ phông. Hãy kiểm tra kết nối và thử lại.",
     "compiledIn": "Đã biên dịch trong {{seconds}} giây, không có cảnh báo hay lỗi.",
-    "compiledClean": "Đã biên dịch, không có cảnh báo hay lỗi."
+    "compiledClean": "Đã biên dịch, không có cảnh báo hay lỗi.",
+    "clearedTitle": "Đã xoá nhật ký",
+    "clearedHint": "Lần biên dịch tiếp theo sẽ ghi một nhật ký mới"
   },
   "diff": {
     "reloadFailed": "Không thể tải lại diff. Hãy đóng tab này và mở lại.",

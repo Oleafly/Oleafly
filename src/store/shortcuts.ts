@@ -179,7 +179,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   },
   {
     id: "startDictation",
-    defaultBinding: UNBOUND,
+    defaultBinding: { key: " ", mod: true, shift: true },
   },
   platformDefault("toggleZenMode", { key: "f", mod: true, ctrl: true, shift: true }, { key: "F11", shift: true }),
   {

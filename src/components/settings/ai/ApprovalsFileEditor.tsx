@@ -9,6 +9,7 @@ import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { recompileShortcutBinding } from "@/components/editor/cm/recompile-shortcut";
 import { editorTheme } from "@/components/editor/cm/theme";
+import { INLINE_CODE } from "@/components/ui/inline-token";
 import { cn } from "@/lib/utils";
 import { describeError } from "@/lib/app-error";
 import { functionKeyTextInput } from "@/lib/function-key-text";
@@ -28,6 +29,20 @@ const TOOL_NAMES = [
   "insert_figure",
   "set_main_doc",
 ];
+
+const CODE = `${INLINE_CODE} py-0.5 text-foreground`;
+
+function ToolNames() {
+  return (
+    <span className="mt-1.5 flex flex-wrap gap-1">
+      {TOOL_NAMES.map((name) => (
+        <code key={name} className={CODE}>
+          {name}
+        </code>
+      ))}
+    </span>
+  );
+}
 
 export function approvalsExample(projectId: string | null): string {
   const id = projectId ?? "my-project";
@@ -152,32 +167,41 @@ export function ApprovalsFileEditor() {
           <ChevronRight className={cn("size-3 transition-transform", helpOpen && "rotate-90")} />
           {t(($) => $.settings.ai.approvals.file.helpToggle)}
         </button>
-        <div className={cn("mt-2 min-w-0 space-y-2 break-words text-muted-foreground", !helpOpen && "hidden")}>
-          <p>
+        <ul
+          className={cn(
+            "mt-2 min-w-0 list-disc space-y-2 break-words pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground/60",
+            !helpOpen && "hidden",
+          )}
+        >
+          <li>
             <Trans
               ns="settings"
               i18nKey={($) => $.settings.ai.approvals.file.help.modes}
               components={{
-                modesTable: <code className="font-mono" />,
-                ask: <code className="font-mono" />,
-                approve: <code className="font-mono" />,
-                full: <code className="font-mono" />,
-                custom: <code className="font-mono" />,
+                modesTable: <code className={CODE} />,
+                ask: <code className={CODE} />,
+                approve: <code className={CODE} />,
+                full: <code className={CODE} />,
+                custom: <code className={CODE} />,
               }}
             />
-          </p>
-          <p>
+          </li>
+          <li>
             <Trans
               ns="settings"
               i18nKey={($) => $.settings.ai.approvals.file.help.rules}
               components={{
-                allow: <code className="font-mono" />,
-                deny: <code className="font-mono" />,
+                allow: <code className={CODE} />,
+                deny: <code className={CODE} />,
               }}
             />
-          </p>
-          <p>
-            {t(($) => $.settings.ai.approvals.file.help.projectIds)}
+          </li>
+          <li>
+            <Trans
+              ns="settings"
+              i18nKey={($) => $.settings.ai.approvals.file.help.projectIds}
+              components={{ path: <code className={CODE} /> }}
+            />
             {projectId ? (
               <>
                 {" "}
@@ -189,21 +213,27 @@ export function ApprovalsFileEditor() {
                       projectName || t(($) => $.settings.ai.approvals.project.thisProject),
                     id: projectId,
                   }}
-                  components={{ projectId: <code className="font-mono" /> }}
+                  components={{ projectId: <code className={CODE} /> }}
                 />
               </>
             ) : null}
-          </p>
-          <p className="break-words">
+          </li>
+          <li>
             <Trans
               ns="settings"
               i18nKey={($) => $.settings.ai.approvals.file.help.toolNames}
               values={{ names: TOOL_NAMES.join(" ") }}
-              components={{ names: <code className="font-mono" /> }}
+              components={{ names: <ToolNames /> }}
             />
-          </p>
-          <p>{t(($) => $.settings.ai.approvals.file.help.comments)}</p>
-        </div>
+          </li>
+          <li>
+            <Trans
+              ns="settings"
+              i18nKey={($) => $.settings.ai.approvals.file.help.comments}
+              components={{ hash: <code className={CODE} /> }}
+            />
+          </li>
+        </ul>
       </div>
       <div
         ref={hostRef}

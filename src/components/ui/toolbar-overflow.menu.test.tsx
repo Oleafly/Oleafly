@@ -44,6 +44,21 @@ describe("ToolbarOverflow", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("puts the More button before the shown controls when asked to lead with it", () => {
+    const { container } = render(
+      <ToolbarOverflow
+        moreFirst
+        showAllUntilMeasured
+        label={MORE}
+        menuTail={<ToolbarMenuItem icon={Type} label={HEADING} onSelect={vi.fn()} />}
+        controls={[control("bold", BOLD, vi.fn())]}
+      />,
+    );
+    const buttons = [...container.querySelectorAll("button")];
+    expect(buttons[0]).toHaveAccessibleName(MORE);
+    expect(buttons.at(-1)).toHaveTextContent(BOLD);
+  });
+
   it("greys out a disabled menu item and ignores picking it", () => {
     const bold = vi.fn();
     const italic = vi.fn();

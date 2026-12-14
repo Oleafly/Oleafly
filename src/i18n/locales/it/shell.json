@@ -72,7 +72,7 @@
     "tools": "Strumenti"
   },
   "commandPalette": {
-    "empty": "Nessun risultato trovato.",
+    "empty": "Nessun risultato trovato",
     "label": "Riquadro comandi",
     "placeholder": "Scrivi un comando o cerca…"
   },
@@ -909,8 +909,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Cerca in tutti i file di questo progetto.",
-    "noResults": "Nessun risultato.",
+    "hint": "Cerca in tutti i file di questo progetto",
+    "noResults": "Nessun risultato",
     "placeholder": "Trova nel progetto…",
     "title": "Cerca"
   },
@@ -1011,7 +1011,7 @@
       "localFirst": "Oleafly è local-first. Tutti i progetti stanno sul tuo disco:",
       "plainFolders": "Ogni progetto è una normale cartella. La cronologia Git è facoltativa, e niente lascia la tua macchina a meno che tu non lo invii a un server Git.",
       "recycleBin": {
-        "clearAll": "Svuota tutto",
+        "clearAll": "Svuota il cestino",
         "clearFailed": "Non è stato possibile svuotare il cestino.",
         "clearPartial_one": "Eliminato definitivamente {{count}} progetto. Gli altri sono ancora nel cestino.",
         "clearPartial_many": "Eliminati definitivamente {{count}} progetti. Gli altri sono ancora nel cestino.",
@@ -1032,7 +1032,7 @@
         "deleteOne": "Elimina definitivamente {{name}}",
         "deleted": "\"{{name}}\" eliminato definitivamente.",
         "deletedAt": "Eliminato il {{date}} · {{size}}",
-        "empty": "Il cestino è vuoto.",
+        "empty": "Il cestino è vuoto",
         "loading": "Caricamento del cestino…",
         "restore": "Ripristina",
         "restoreFailed": "Non è stato possibile ripristinare \"{{name}}\".",

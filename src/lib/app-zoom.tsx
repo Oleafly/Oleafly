@@ -17,9 +17,9 @@ const AppZoomIndicator = lazy(
 );
 
 export function steppedAppZoom(current: number, direction: 1 | -1): number {
-  const index = APP_ZOOM_LEVELS.indexOf(appZoomLevel(current));
-  const next = Math.min(APP_ZOOM_LEVELS.length - 1, Math.max(0, index + direction));
-  return APP_ZOOM_LEVELS[next];
+  const level = appZoomLevel(current);
+  const stops = direction === 1 ? APP_ZOOM_LEVELS : [...APP_ZOOM_LEVELS].reverse();
+  return stops.find((stop) => (direction === 1 ? stop > level : stop < level)) ?? level;
 }
 
 let webviewModule: Promise<typeof import("@tauri-apps/api/webview")> | null = null;

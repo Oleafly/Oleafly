@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown,
   ChevronRight,
+  CircleArrowDown,
   FolderPlus,
   Pencil,
   Plus,
@@ -29,7 +30,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
 import { formatBytes } from "@/lib/format-bytes";
-import { formatList } from "@/lib/intl";
+import { formatList, formatNumber } from "@/lib/intl";
 import { logWarning } from "@/lib/log";
 import { pickOpenPath } from "@/lib/native-file-dialog";
 import { previewSkillId } from "@/lib/tauri";
@@ -57,14 +58,13 @@ import {
   type SkillProjectOverride,
   type SkillToggleScope,
 } from "@/lib/skills";
-import { groupSkills, matchesSkillSearch } from "@/lib/skill-groups";
-import { cn } from "@/lib/utils";
+import { groupSkills, matchesSkillSearch, SKILL_PHASE_ORDER, skillGroupKey } from "@/lib/skill-groups";
+import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SkillCatalogList, SkillResultMessage, SkillsNoMatch } from "./SkillCatalogList";
 import { SkillShareCard } from "./SkillShareCard";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 type EditorTarget = "create" | SkillEntry | null;
 
@@ -325,51 +325,27 @@ function filterSkillGroups(
     .filter((group) => group.skills.length > 0);
 }
 
-function installedListState(
-  skillCount: number,
-  showNoMatch: boolean,
-  visibleGroupCount: number,
-): "empty" | "list" | null {
-  if (skillCount === 0) return "empty";
-  if (showNoMatch || visibleGroupCount > 0) return "list";
-  return null;
-}
+const SKILL_TABS = [...SKILL_PHASE_ORDER, "user", "shelf"] as const;
 
-const SCOPE_SEGMENT =
-  "rounded border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:border-primary/50";
-const SCOPE_SEGMENT_ACTIVE = "border-transparent text-foreground";
-const SCOPE_SEGMENT_IDLE =
-  "border-transparent text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground";
+type SkillTabKey = (typeof SKILL_TABS)[number];
 
 function SkillScopeControl({
   scope,
   onChange,
 }: Readonly<{ scope: SkillScope; onChange: (scope: SkillScope) => void }>) {
   const { t } = useTranslation(["settings"]);
-  const labels: Record<SkillScope, string> = {
-    device: t(($) => $.settings.ai.skills.scope.device),
-    project: t(($) => $.settings.ai.skills.scope.project),
-  };
   return (
-    <fieldset
-      aria-label={t(($) => $.settings.ai.skills.scope.label)}
-      data-testid="skills-scope"
-      className="relative isolate m-0 flex min-w-0 shrink-0 items-center rounded-md border-0 bg-muted p-0.5"
-    >
-      <SlidingHighlight className="rounded border border-border bg-background" />
-      {(["device", "project"] as const).map((value) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={scope === value}
-          data-testid={`skills-scope-${value}`}
-          onClick={() => onChange(value)}
-          className={cn(SCOPE_SEGMENT, scope === value ? SCOPE_SEGMENT_ACTIVE : SCOPE_SEGMENT_IDLE)}
-        >
-          {labels[value]}
-        </button>
-      ))}
-    </fieldset>
+    <div data-testid="skills-scope" className="shrink-0">
+      <SegmentedControl<SkillScope>
+        ariaLabel={t(($) => $.settings.ai.skills.scope.label)}
+        value={scope}
+        onValueChange={onChange}
+        options={[
+          { value: "device", label: t(($) => $.settings.ai.skills.scope.device), testId: "skills-scope-device" },
+          { value: "project", label: t(($) => $.settings.ai.skills.scope.project), testId: "skills-scope-project" },
+        ]}
+      />
+    </div>
   );
 }
 
@@ -436,7 +412,7 @@ function SkillCard({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 data-testid={`skill-replace-${skill.id}`}
                 disabled={busy}
                 onClick={() => onReplace(skill)}
@@ -452,7 +428,7 @@ function SkillCard({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 data-testid={`skill-rename-${skill.id}`}
                 disabled={busy}
                 onClick={() => onRename(skill)}
@@ -470,12 +446,12 @@ function SkillCard({
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           data-testid={`skill-update-${skill.id}`}
           disabled={busy}
           onClick={() => onUpdate(skill)}
         >
-          {busy ? <Spinner size="sm" /> : null}
+          {busy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
           {t(($) => $.settings.ai.skills.updateAction)}
         </Button>
       ) : null}
@@ -673,6 +649,7 @@ export function SkillsTab() {
   const [expandedFiles, setExpandedFiles] = useState<Set<string>>(new Set());
   const [scope, setScope] = useState<SkillScope>("device");
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<SkillTabKey>("research");
   const [shelfMatches, setShelfMatches] = useState<number | null>(null);
   const projectScope = projectId !== null && scope === "project";
 
@@ -759,6 +736,7 @@ export function SkillsTab() {
     if (!selected || Array.isArray(selected)) return;
     const record = await runRecordMutation("add", () => addSkill(selected));
     if (record) {
+      setTab(skillGroupKey(record));
       setMessage({
         ok: true,
         text: t(($) => $.settings.ai.skills.messages.added, { name: record.name }),
@@ -785,6 +763,7 @@ export function SkillsTab() {
         return t(($) => $.settings.ai.skills.messages.editorClosed);
       }
       cacheRecord(record);
+      setTab(skillGroupKey(record));
       setMessage({
         ok: true,
         text:
@@ -873,17 +852,13 @@ export function SkillsTab() {
     shelf: t(($) => $.settings.ai.skills.groups.shelf),
   };
   const searching = search.trim().length > 0;
-  const visibleGroups = filterSkillGroups(groups, search, phaseLabels, groupLabels);
-  const installedMatches = visibleGroups.reduce(
-    (count, group) => count + group.skills.length,
-    0,
-  );
+  const groupSize = (key: SkillTabKey) => groups.find((group) => group.key === key)?.skills.length ?? 0;
+  const tabs = SKILL_TABS.filter((key) => key === "user" || key === "shelf" || groupSize(key) > 0);
+  const activeTab = tabs.includes(tab) ? tab : tabs[0];
+  const tabSkills =
+    filterSkillGroups(groups, search, phaseLabels, groupLabels).find((group) => group.key === activeTab)?.skills ?? [];
   const showNoMatch =
-    searching && skills.length > 0 && installedMatches === 0 && shelfMatches === 0;
-  const listState =
-    query.isPending || (query.isError && skills.length === 0)
-      ? null
-      : installedListState(skills.length, showNoMatch, visibleGroups.length);
+    searching && tabSkills.length === 0 && (activeTab !== "shelf" || shelfMatches === 0);
 
   return (
     <div className="space-y-3">
@@ -895,7 +870,7 @@ export function SkillsTab() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => void addFolder()}>
+          <Button type="button" size="sm" variant="secondary" onClick={() => void addFolder()}>
             {busyId === "add" ? (
               <Spinner size="sm" />
             ) : (
@@ -912,25 +887,6 @@ export function SkillsTab() {
 
       <SkillShareCard />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-48 flex-1">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            data-testid="skills-search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label={t(($) => $.settings.ai.skills.search.ariaLabel)}
-            placeholder={t(($) => $.settings.ai.skills.search.placeholder)}
-            className="h-8 pl-8 text-xs"
-          />
-        </div>
-        {projectId ? <SkillScopeControl scope={scope} onChange={setScope} /> : null}
-      </div>
-
       {query.isPending ? (
         <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
           <Spinner size="sm" />
@@ -945,50 +901,71 @@ export function SkillsTab() {
           {t(($) => $.settings.ai.skills.loadFailed, { message: describeError(query.error) })}
         </div>
       ) : null}
-      {listState === "empty" ? (
-        <div className="rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
-          {t(($) => $.settings.ai.skills.empty)}
-        </div>
-      ) : null}
-      {listState === "list" ? (
-        <div className="space-y-4">
-          {showNoMatch ? <SkillsNoMatch /> : null}
-          {visibleGroups.map((group) => (
-            <div key={group.key} data-testid={`skills-phase-${group.key}`} className="space-y-2">
-              <SectionHeading>
-                {groupLabels[group.key] ?? group.label}
-              </SectionHeading>
-              <div className="space-y-2">
-                {group.skills.map((skill) => (
-                  <SkillCard
-                    key={skill.id}
-                    skill={skill}
-                    busy={busyId === skill.id}
-                    filesExpanded={expandedFiles.has(skill.id)}
-                    projectScope={projectScope}
-                    phaseLabels={phaseLabels}
-                    onToggle={toggleSkill}
-                    onResetProject={(skillId) => applyProjectScope(skillId, null)}
-                    onToggleFiles={toggleFiles}
-                    onUpdate={setUpdateTarget}
-                    onReplace={setReplaceTarget}
-                    onRename={(skill) => void renameSkill(skill)}
-                    onValidate={runSkillValidation}
-                    onEdit={setEditor}
-                    onRemove={setRemoveTarget}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
 
-      <SkillCatalogList
-        search={search}
-        hideNoMatch={showNoMatch}
-        onMatchCountChange={setShelfMatches}
-      />
+      {query.isPending ? null : (
+        <Tabs value={activeTab} onValueChange={(value) => setTab(value as SkillTabKey)} className="space-y-3">
+          <TabsList scrollable aria-label={t(($) => $.settings.ai.skills.title)}>
+            {tabs.map((key) => (
+              <TabsTrigger key={key} value={key} data-testid={`skills-tab-${key}`} className="gap-1.5">
+                {groupLabels[key]}
+                <TabCount value={formatNumber(groupSize(key))} />
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-48 flex-1">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="search"
+                data-testid="skills-search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label={t(($) => $.settings.ai.skills.search.ariaLabel)}
+                placeholder={t(($) => $.settings.ai.skills.search.placeholder)}
+                className="h-8 pl-8 text-xs"
+              />
+            </div>
+            {projectId ? <SkillScopeControl scope={scope} onChange={setScope} /> : null}
+          </div>
+          <TabsContent value={activeTab} className="mt-0 space-y-2" data-testid={`skills-phase-${activeTab}`}>
+            {showNoMatch ? <SkillsNoMatch /> : null}
+            {!searching && tabSkills.length === 0 && activeTab !== "shelf" ? (
+              <div className="rounded-md border bg-card px-3 py-4 text-xs text-muted-foreground">
+                {t(($) => $.settings.ai.skills.empty)}
+              </div>
+            ) : null}
+            {tabSkills.map((skill) => (
+              <SkillCard
+                key={skill.id}
+                skill={skill}
+                busy={busyId === skill.id}
+                filesExpanded={expandedFiles.has(skill.id)}
+                projectScope={projectScope}
+                phaseLabels={phaseLabels}
+                onToggle={toggleSkill}
+                onResetProject={(skillId) => applyProjectScope(skillId, null)}
+                onToggleFiles={toggleFiles}
+                onUpdate={setUpdateTarget}
+                onReplace={setReplaceTarget}
+                onRename={(skill) => void renameSkill(skill)}
+                onValidate={runSkillValidation}
+                onEdit={setEditor}
+                onRemove={setRemoveTarget}
+              />
+            ))}
+            {activeTab === "shelf" ? (
+              <SkillCatalogList
+                search={search}
+                hideNoMatch={showNoMatch}
+                onMatchCountChange={setShelfMatches}
+              />
+            ) : null}
+          </TabsContent>
+        </Tabs>
+      )}
 
       {message ? <SkillResultMessage ok={message.ok} text={message.text} /> : null}
 

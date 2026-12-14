@@ -32,9 +32,8 @@ import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
 import { readSidebarView } from "@/store/sidebar-view-state";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { runCiteOleaflyAction } from "@/features/cite-oleafly";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabCount, Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { CleanLibraryDialog } from "@/components/layout/CleanLibraryDialog";
 import { TypstBibliographyStylePicker } from "@/components/layout/TypstBibliographyStylePicker";
@@ -598,15 +597,7 @@ export function ReferencesPanel() {
               >
                 <Icon aria-hidden />
                 <span className="truncate">{label}</span>
-                {count !== undefined && count > 0 ? (
-                  <Badge
-                    aria-hidden
-                    variant="secondary"
-                    className="h-4 min-w-4 px-1 text-[0.625rem] tabular-nums"
-                  >
-                    {count}
-                  </Badge>
-                ) : null}
+                {count !== undefined && count > 0 ? <TabCount value={count} /> : null}
               </TabsTrigger>
             ))}
           </TabsList>

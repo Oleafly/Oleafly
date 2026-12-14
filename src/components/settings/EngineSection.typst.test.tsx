@@ -88,7 +88,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetDisplayHomes();
   backend();
-  useEngineStore.setState({ info: null, loaded: true, installing: false, installPhase: null, progress: null });
+  useEngineStore.setState({
+    distributions: null,
+    packagesLoaded: false, info: null, loaded: false, installing: false, installPhase: null, progress: null });
   useSettingsStore.setState({ settingsScrollTarget: null });
   useTypstToolchainStore.setState({ status: null, loading: false, loadFailed: false, install: null, busy: false });
 });

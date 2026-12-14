@@ -63,7 +63,10 @@
     "copyPathFailed": "Het pad is niet gekopieerd. Controleer de toegang tot het klembord en probeer het opnieuw."
   },
   "explorer": {
-    "resizeSections": "Formaat van {{first}} en {{second}} wijzigen"
+    "resizeSections": "Formaat van {{first}} en {{second}} wijzigen",
+    "sectionViews": "Sectieweergaven",
+    "sectionViewsHint": "Een aangevinkte sectie verschijnt hier zodra er iets in staat. {{explorer}}, {{outline}} en {{structure}} zijn standaard aangevinkt.",
+    "sectionViewsAbout": "Over sectieweergaven"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Documentoverzicht",
     "collapseHeading": "{{title}} inklappen",
     "collapseAll": "Alle koppen inklappen",
-    "empty": "Geen secties of includes in dit document.",
-    "emptyDetail": "Voeg een sectiekop toe om een navigeerbaar overzicht op te bouwen.",
+    "empty": "Geen secties of includes in dit document",
+    "emptyDetail": "Voeg een sectiekop toe om een navigeerbaar overzicht op te bouwen",
     "entryCount_one": "{{count}} item in het overzicht",
     "entryCount_other": "{{count}} items in het overzicht",
     "expandHeading": "{{title}} uitklappen",
@@ -195,6 +198,7 @@
     "closeOthers": "Andere sluiten",
     "closeTab": "{{title}} sluiten",
     "color": "Kleur",
+    "customColor": "Eigen kleur",
     "dropRefused_one": "Deze bestandsnaam bevat een stuurteken, dus de terminal typt die niet.",
     "dropRefused_other": "{{count}} bestandsnamen bevatten stuurtekens, dus de terminal typt die niet.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Nieuwe terminal",
     "openInTerminal": "Openen in terminal",
     "settings": "Terminalinstellingen",
+    "minimize": "Terminal minimaliseren",
     "starting": "De projectshell starten…",
     "stop": {
       "closeMany": "Terminals sluiten",

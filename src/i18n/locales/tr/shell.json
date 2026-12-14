@@ -71,7 +71,7 @@
     "tools": "Araçlar"
   },
   "commandPalette": {
-    "empty": "Sonuç bulunamadı.",
+    "empty": "Sonuç bulunamadı",
     "label": "Komut Paleti",
     "placeholder": "Bir komut yazın veya arayın…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Bu projenin dosyalarında arayın.",
-    "noResults": "Sonuç yok.",
+    "hint": "Bu projenin dosyalarında arayın",
+    "noResults": "Sonuç yok",
     "placeholder": "Projede bul…",
     "title": "Ara"
   },
@@ -1003,14 +1003,14 @@
       "localFirst": "Oleafly yerel önceliklidir. Tüm projeler diskinizde durur:",
       "plainFolders": "Her proje sıradan bir klasördür. Git geçmişi isteğe bağlıdır ve bir Git sunucusuna göndermediğiniz sürece hiçbir şey makinenizden çıkmaz.",
       "recycleBin": {
-        "clearAll": "Tümünü temizle",
+        "clearAll": "Çöp Kutusunu Boşalt",
         "clearFailed": "Geri Dönüşüm Kutusu temizlenemedi.",
         "clearPartial_one": "{{count}} proje kalıcı olarak silindi. Diğerleri hâlâ Geri Dönüşüm Kutusu'nda.",
         "clearPartial_other": "{{count}} proje kalıcı olarak silindi. Diğerleri hâlâ Geri Dönüşüm Kutusu'nda.",
         "clearedCount_one": "{{count}} proje kalıcı olarak silindi.",
         "clearedCount_other": "{{count}} proje kalıcı olarak silindi.",
-        "clearing": "Temizleniyor…",
-        "confirmClearAction": "Geri Dönüşüm Kutusu'nu temizle",
+        "clearing": "Boşaltılıyor…",
+        "confirmClearAction": "Çöp Kutusunu Boşalt",
         "confirmClearDescription": "Bu işlem, Geri Dönüşüm Kutusu'ndaki her projeyi dosyaları ve Git geçmişiyle birlikte kalıcı olarak siler. Bu işlem geri alınamaz.",
         "confirmClearTitle_one": "Geri Dönüşüm Kutusu'ndaki {{count}} proje temizlensin mi?",
         "confirmClearTitle_other": "Geri Dönüşüm Kutusu'ndaki {{count}} proje temizlensin mi?",
@@ -1021,7 +1021,7 @@
         "deleteOne": "{{name}} projesini kalıcı olarak sil",
         "deleted": "\"{{name}}\" kalıcı olarak silindi.",
         "deletedAt": "{{date}} tarihinde silindi · {{size}}",
-        "empty": "Geri Dönüşüm Kutusu boş.",
+        "empty": "Geri Dönüşüm Kutusu boş",
         "loading": "Geri Dönüşüm Kutusu yükleniyor…",
         "restore": "Geri yükle",
         "restoreFailed": "\"{{name}}\" geri yüklenemedi.",

@@ -84,22 +84,22 @@
   "panel": {
     "title": "批注",
     "close": "关闭批注",
-    "empty": "在 PDF 上选中文字，然后选择“意见”“删除”“替换”或“插入”。也可以打开“批注区域”，在公式或图片周围拖出一个框。“用 AI 审阅”会读取你的源文件，并为发现的每个问题添加一条批注。",
+    "empty": "在 PDF 上选中文字，然后选择“意见”“删除”“替换”或“插入”。也可以打开“批注区域”，在公式或图片周围拖出一个框。“用 AI 审阅”会读取你的源文件，并为发现的每个问题添加一条批注",
     "failed": "无法保存批注。{{error}}",
     "readOnly": "由较新版本的 Oleafly 保存，更新后才能编辑。",
     "setAside": "无法读取批注文件，已新建一个。",
     "page": "第 {{page}} 页",
     "quoted": "“{{quote}}”",
     "groups": {
-      "ai": "AI 审阅 · {{count}}",
-      "mine": "你的批注 · {{count}}",
-      "placing": "待放置 · {{count}}",
-      "done": "已完成 · {{count}}"
+      "ai": "AI 审阅",
+      "mine": "你的批注",
+      "placing": "待放置",
+      "done": "已完成"
     },
     "filter": {
       "label": "要显示的批注",
-      "open": "未解决 {{n}}",
-      "done": "已完成 {{n}}",
+      "open": "未解决",
+      "done": "已完成",
       "all": "全部"
     },
     "notFound": "在新的 PDF 中找不到这段内容。",
@@ -128,8 +128,8 @@
     "loading": "正在加载批注",
     "resolveButton": "解决",
     "reopenButton": "重新打开",
-    "noneOpen": "没有未解决的批注。",
-    "noneDone": "还没有已完成的批注。",
+    "noneOpen": "没有未解决的批注",
+    "noneDone": "还没有已完成的批注",
     "more": "更多",
     "revise": "修改",
     "apply": "应用",
@@ -164,7 +164,9 @@
       "acceptAll": "接受全部建议（{{n}}）",
       "revertAll": "全部还原",
       "rejectAll": "全部拒绝"
-    }
+    },
+    "emptyTitle": "还没有批注",
+    "actionsFor": "批注 {{number}} 的操作"
   },
   "export": {
     "delete": "删除“{{quote}}”。{{comment}}",

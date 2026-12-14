@@ -241,10 +241,10 @@
         "discard": "Forkast endringene",
         "emptyFile": "Filen er tom så langt.",
         "help": {
-          "comments": "Kommentarer som begynner med #, beholdes når du lagrer her, men et valg om \"Alltid i dette prosjektet\" på et godkjenningskort skriver filen på nytt uten dem.",
+          "comments": "Kommentarer som begynner med <hash>#</hash>, beholdes når du lagrer her, men et valg om \"Alltid i dette prosjektet\" på et godkjenningskort skriver filen på nytt uten dem.",
           "modes": "Den første tabellen, <modesTable>[\"$approval_modes\"]</modesTable>, setter godkjenningsmodus per prosjekt: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> eller <custom>\"custom\"</custom>. Et prosjekt som ikke står i listen, bruker Godkjenn for meg.",
           "openProject": "Det åpne prosjektet, {{name}}, har id-en <projectId>{{id}}</projectId>.",
-          "projectIds": "Prosjekt-id-ene er mappenavnene under ~/.oleafly/projects.",
+          "projectIds": "Prosjekt-id-ene er mappenavnene under <path>~/.oleafly/projects</path>.",
           "rules": "Deretter én tabell per prosjekt-id, med en regel per verktøy: <allow>\"allow\"</allow> kjører verktøyet uten å spørre, og <deny>\"deny\"</deny> nekter det. Deny-regler gjelder i alle moduser, også Full tilgang. Allow-regler gjelder bare i Egendefinert modus.",
           "toolNames": "Verktøynavn du kan bruke: <names>{{names}}</names> og alle MCP-verktøy med det fulle navnet fra verktøylisten."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Søk i ferdigheter og i fagbiblioteket",
-        "empty": "Ingen ferdigheter samsvarer",
+        "empty": "Ingen ferdigheter samsvarte med søket ditt",
         "placeholder": "Søk i ferdigheter"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Snakk inn i meldingsfeltet til assistenten. Talen transkriberes på denne datamaskinen og forlater den aldri. Diktering fungerer best for løpende tekst. Ligninger og LaTeX-kommandoer som leses opp, blir dårlig gjengitt.",
+      "about": "Om diktering",
       "unsupported": "Diktering krever macOS 13.3 eller nyere.",
       "unsupportedProcessor": "Diktering krever en prosessor med AVX2, og prosessoren i denne datamaskinen har det ikke.",
       "model": {
         "label": "Dikteringsmodell",
         "description": "Lastes ned én gang fra Hugging Face og lagres på denne datamaskinen. Større modeller er mer nøyaktige, men tregere.",
-        "fast": "Rask (base, {{size}})",
-        "accurate": "Nøyaktig (small, {{size}})",
-        "best": "Beste kvalitet (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Rask (base)",
+          "small": "Nøyaktig (small)",
+          "best": "Beste kvalitet (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Modell",
+          "speed": "Hastighet",
+          "accuracy": "Nøyaktighet",
+          "size": "Størrelse",
+          "status": "Status"
+        },
+        "speedRating": "Hastighet: {{value}} av 5",
+        "accuracyRating": "Nøyaktighet: {{value}} av 5",
         "ready": "Lastet ned",
-        "downloading": "Laster ned {{progress}}",
         "download": "Last ned",
         "downloadFailed": "Nedlastingen mislyktes: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "Hva Enter gjør mens du dikterer. Esc avbryter.",
         "insert": "Stopp og sett inn",
         "send": "Stopp, sett inn og send"
+      },
+      "hold": {
+        "label": "Hold for å ta opp",
+        "description": "Hold inne snarveien for diktering mens du snakker. Når du slipper, stopper opptaket og teksten settes inn."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Sett tekststørrelsen i kildeeditoren.",
-        "label": "Skriftstørrelse i editoren",
-        "custom": "Egendefinert",
-        "customLabel": "Egendefinert skriftstørrelse i editoren i piksler"
+        "label": "Skriftstørrelse i editoren"
       },
       "ghostCompletion": {
         "description": "Vis den sannsynlige fullføringen etter markøren. Trykk Tab for å godta den.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Velg hvordan prosjektene skal ordnes i biblioteket.",
-        "grid": "Rutenett",
-        "label": "Standardvisning på startsiden",
-        "list": "Liste"
+        "label": "Standardvisning på startsiden"
       },
       "markers": {
         "badges": "Typemerker",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Tekststørrelse",
-        "description": "Angi størrelsen på tekst i Visuell modus. Samme som editoren følger skriftstørrelsen i editoren.",
-        "customLabel": "Egendefinert tekststørrelse i Visuell modus i piksler"
+        "description": "Angi tekststørrelsen i visuell modus.",
+        "matchDescription": "Tekst i visuell modus følger skriftstørrelsen i redigeringsprogrammet."
       },
       "lineHeight": {
         "label": "Linjeavstand",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "La til {{family}} i dette prosjektet. Bruk skriften ved å oppgi navnet, for eksempel {{example}}.",
     "fontAlreadyInProject": "{{family}} ligger allerede i dette prosjektet.",
     "yourTemplates": {
-      "toggle": "Administrer malene dine",
+      "toggle": "Administrer egne maler",
       "import": "Importer mal",
-      "empty": "Du har ingen egne maler ennå. Importer en her, lagre et prosjekt som mal fra menyen til prosjektet, eller generer en i malgalleriet.",
+      "empty": "Du har ingen egne maler ennå. Importer en her, lagre et prosjekt som mal fra menyen til prosjektet, eller generer en i malgalleriet",
       "aiDescription": "AI-generert mal",
       "customDescription": "Egen mal",
       "deleteTitle": "Slett mal",
@@ -1577,7 +1588,7 @@
       "tooltip": "Ekstra malpakker lastes ned ved behov, slik at Oleafly holder seg liten. Last ned en pakke her for å bruke malene uten nett, eller fjern dem senere for å frigjøre plass."
     },
     "dictionaries": {
-      "empty": "Ingen ekstra språk er lastet ned ennå.",
+      "empty": "Ingen ekstra språk er lastet ned ennå",
       "heading": "Stavekontrollordlister",
       "note": "Velg et språk under Generelt for å laste det ned. De fem pakkene som følger med, er alltid tilgjengelige og står ikke i listen her.",
       "tooltip": "Fem språkpakker følger med Oleafly. Alle andre språk lastes ned ved behov når du velger dem som stavekontrollordliste, og blir liggende her så de virker uten nett etterpå. Fjerner du en, frigjøres plassen, og appinnstillingen brukes i stedet."
@@ -1607,7 +1618,7 @@
       "refresh": "Se etter nye pakker",
       "searchPacks": "Søk i pakker",
       "searchTemplates": "Søk i maler",
-      "noPacks": "Ingen pakker passer",
+      "noPacks": "Ingen pakker samsvarte med søket ditt",
       "noTemplates": "Ingen maler passer",
       "loading": "Laster inn maler",
       "loadFailed": "Kunne ikke laste inn denne pakken.",
@@ -1878,7 +1889,7 @@
           "python": "Installer Python 3 med pakkebehandleren, for eksempel sudo apt install python3 python3-venv. Sjekk så på nytt."
         },
         "installYourself": "Installer {{name}} fra nettstedet, og sjekk så på nytt.",
-        "packagesMissing": "Ikke installert: {{packages}}",
+        "packageMissing": "Ikke installert",
         "installPackages": "Installer {{packages}}"
       },
       "codeNote": "Kode i et dokument kjøres bare etter at du har tillatt kode for prosjektet i kompileringsmenyen.",
@@ -1961,7 +1972,8 @@
       "title": "Skriv inn denne koden på {{host}}",
       "waiting": "Venter på at du blir ferdig i nettleseren…"
     },
-    "empty": "Ingen kontoer ennå. Prosjekter du kobler til via adresse, pusher og puller fortsatt med din egen Git-innlogging eller SSH-nøkkel.",
+    "emptyTitle": "Ingen kontoer ennå",
+    "empty": "Prosjekter du kobler til via adresse, pusher og puller fortsatt med din egen Git-innlogging eller SSH-nøkkel",
     "notice": {
       "signedIn": "Logget inn på {{host}} som {{login}}.",
       "signedOut": "Logget ut av {{host}}."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Editor for oppsettet"
       },
       "empty": {
-        "description": "Legg til en server for å gi assistenten nye verktøy, eller importer dem du allerede bruker i en annen editor.",
+        "description": "Legg til en server for å gi assistenten nye verktøy, eller importer dem du allerede bruker i en annen editor",
         "title": "Ingen servere er lagt til"
       },
       "hideRegistry": "Skjul registeret",
@@ -2474,7 +2486,7 @@
       "titleInProject": "Lukkede funn i {{project}}"
     },
     "global": {
-      "emptyDescription": "Ord du legger inn her, hoppes over av korrekturlesingen i alle prosjekter.",
+      "emptyDescription": "Ord du legger inn her, hoppes over av korrekturlesingen i alle prosjekter",
       "overleafSynced": "Synkroniseres med de lærte ordene på Overleaf-kontoen din mens et prosjekt er live på Overleaf.",
       "scope": "Gjelder alle prosjekter"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Åpne et prosjekt for å legge inn uttrykk for det prosjektet.",
-      "emptyDescription": "Ord du legger inn for dette prosjektet, hoppes over av korrekturlesingen bare her.",
+      "emptyDescription": "Ord du legger inn for dette prosjektet, hoppes over av korrekturlesingen bare her",
       "terms_one": "{{used}} / {{limit}} uttrykk",
       "terms_other": "{{used}} / {{limit}} uttrykk"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Start diktering",
-        "description": "Start diktering i meldingsfeltet til assistenten. Ingen tast er satt før du velger en."
+        "description": "Start diktering i assistentens meldingsfelt, og åpne assistenten hvis den er lukket. Når Hold for å ta opp er på, holder du tastene inne mens du snakker."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "I dag",
       "yesterday": "I går"
     },
-    "count_one": "{{count}} oppføring",
-    "count_other": "{{count}} oppføringer",
-    "filteredCount_one": "{{shown}} av {{count}} oppføring",
-    "filteredCount_other": "{{shown}} av {{count}} oppføringer",
-    "newestFirst": "Nyeste først",
     "privateDetails": "Privat, utelatt ved eksport",
-    "copyEntry": "Kopier oppføring",
+    "copyEntry": "Kopier logg",
     "copied": "Kopiert",
     "loading": "Leser loggene",
     "loadFailed": "Kunne ikke lese loggene.",
     "retry": "Prøv igjen",
     "empty": {
       "title": "Ingen loggoppføringer",
-      "description": "Bygg og feil vises her etter hvert som de skjer."
+      "description": "Bygg og feil vises her etter hvert som de skjer"
     },
     "noMatch": {
       "title": "Ingen oppføringer samsvarer med \"{{query}}\"",
       "levelTitle": "Ingen oppføringer på dette nivået",
-      "description": "Prøv et annet søk eller nivå.",
+      "description": "Prøv et annet søk eller nivå",
       "clearSearch": "Tøm søket",
       "showAll": "Vis alle nivåer"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "Zip-arkiv"
-    }
+    },
+    "viewFull": "Vis hele loggen",
+    "windowTitle": "Oleafly-logg"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "Bruk {{name}}",
       "search": "Søk i navn, utløser eller tekst",
       "language": "Språk",
-      "allLanguages": "Alle språk",
+      "allLanguages": "Alle",
       "expands": "Aktivering",
       "anyExpand": "Alle måter",
       "newSnippet": "Ny kodebit",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "Gjenopprett {{name}}",
       "wraps": "omslutter",
       "noTrigger": "ingen",
-      "noMatches": "Ingen kodebiter passer.",
+      "noMatches": "Ingen kodebiter passer",
       "shown": "{{shown}} av {{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "Bruk {{name}}",
       "importIntro": "Velg en fil med kodebiter fra VS Code (.json eller .code-snippets). Den blir en egen samling, som du kan slå av eller endre.",
-      "choose": "Velg en fil",
+      "dropHere": "Slipp en fil med kodebiter her",
+      "dropHint": "eller klikk for å velge en",
       "fileLabel": "Fil med kodebiter",
       "imported_one": "Importerte {{count}} kodebit til {{collection}}.",
       "imported_other": "Importerte {{count}} kodebiter til {{collection}}.",

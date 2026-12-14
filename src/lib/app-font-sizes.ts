@@ -1,1 +1,8 @@
-export const APP_FONT_SIZES: readonly number[] = [13, 14, 15, 16, 17, 18, 20];
+export const APP_FONT_SIZE_RANGE = { min: 13, max: 20, step: 0.5 } as const;
+
+export function appFontSizeOf(value: unknown, fallback = 16): number {
+  const size = Number(value);
+  if (!Number.isFinite(size) || size <= 0) return fallback;
+  const { min, max, step } = APP_FONT_SIZE_RANGE;
+  return Math.round(Math.min(max, Math.max(min, size)) / step) * step;
+}

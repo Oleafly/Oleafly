@@ -1,13 +1,15 @@
+import { EmptyArt } from "@/components/ui/empty-art";
+import { openLogWindow } from "@/features/logs/log-window";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Copy, Download, FolderOpen, Lock, Logs, Trash2 } from "lucide-react";
+import { ChevronRight, Copy, Download, FolderOpen, Lock, Trash2 } from "lucide-react";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { EmptyMedia, EmptyState, LoadingState } from "@/components/ui/empty";
+import { EmptyState, LoadingState } from "@/components/ui/empty";
 import { Highlighted } from "@/components/ui/highlighted";
 import { SearchField } from "@/components/ui/search-field";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -179,7 +181,7 @@ function LogDetails({ row }: Readonly<{ row: LogRow }>) {
             <FieldList fields={row.privateFields} />
           </div>
         ) : null}
-        <Button type="button" variant="outline" size="xs" onClick={() => void copy(entryText(row))}>
+        <Button type="button" variant="secondary" size="xs" onClick={() => void copy(entryText(row))}>
           <Copy aria-hidden />
           {copied ? t(($) => $.settings.logs.copied) : t(($) => $.settings.logs.copyEntry)}
         </Button>
@@ -433,7 +435,7 @@ export function LogsSection() {
     if (state.status === "failed") {
       return (
         <EmptyState title={t(($) => $.settings.logs.loadFailed)} className="flex-1 p-8">
-          <Button type="button" variant="outline" size="sm" onClick={() => setState({ status: "loading" })}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setState({ status: "loading" })}>
             {t(($) => $.settings.logs.retry)}
           </Button>
         </EmptyState>
@@ -443,11 +445,7 @@ export function LogsSection() {
       return (
         <EmptyState
           className="flex-1 p-8"
-          icon={
-            <EmptyMedia>
-              <Logs aria-hidden className="size-5" />
-            </EmptyMedia>
-          }
+          icon={<EmptyArt name="logCleared" />}
           title={t(($) => $.settings.logs.empty.title)}
           description={t(($) => $.settings.logs.empty.description)}
         />
@@ -457,6 +455,7 @@ export function LogsSection() {
       return (
         <EmptyState
           className="flex-1 p-8"
+          icon={<EmptyArt name="logs" />}
           title={
             needle
               ? t(($) => $.settings.logs.noMatch.title, { query: query.trim() })
@@ -464,7 +463,7 @@ export function LogsSection() {
           }
           description={t(($) => $.settings.logs.noMatch.description)}
         >
-          <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
+          <Button type="button" variant="secondary" size="sm" onClick={resetFilters}>
             {needle ? t(($) => $.settings.logs.noMatch.clearSearch) : t(($) => $.settings.logs.noMatch.showAll)}
           </Button>
         </EmptyState>
@@ -493,14 +492,14 @@ export function LogsSection() {
           {LEVEL_FILTERS.map((filter) => (
             <TabsTrigger key={filter} value={filter} className="gap-2">
               {t(($) => $.settings.logs.levels[filter])}
-              <span className="font-mono text-xs text-muted-foreground">{formatNumber(counts[filter])}</span>
+              <TabCount value={formatNumber(counts[filter])} />
             </TabsTrigger>
           ))}
         </TabsList>
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
         <TooltipIconButton
           label={t(($) => $.settings.logs.actions.export)}
-          variant="outline"
+          variant="secondary"
           className="size-9"
           disabled={!hasEntries}
           onClick={() => void exportLogs()}
@@ -509,7 +508,7 @@ export function LogsSection() {
         </TooltipIconButton>
         <TooltipIconButton
           label={t(($) => $.settings.logs.actions.openFolder)}
-          variant="outline"
+          variant="secondary"
           className="size-9"
           onClick={() => void openFolder()}
         >
@@ -518,7 +517,7 @@ export function LogsSection() {
         <TooltipIconButton
           danger
           label={t(($) => $.settings.logs.actions.clear[level])}
-          variant="outline"
+          variant="secondary"
           className="size-9"
           disabled={totals[level] === 0}
           onClick={() => setConfirmClear(true)}
@@ -532,13 +531,17 @@ export function LogsSection() {
       >
         {renderBody()}
         {state.status === "ready" && hasEntries ? (
-          <div className="flex shrink-0 justify-between border-t px-3 py-2 text-[0.6875rem] text-muted-foreground">
-            <span>
-              {visible.length === total
-                ? t(($) => $.settings.logs.count, { count: total })
-                : t(($) => $.settings.logs.filteredCount, { count: total, shown: visible.length })}
-            </span>
-            <span>{t(($) => $.settings.logs.newestFirst)}</span>
+          <div className="flex shrink-0 justify-center border-t px-3 py-1.5">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-7 px-1 text-xs"
+              data-testid="logs-view-full"
+              onClick={() => void openLogWindow()}
+            >
+              {t(($) => $.settings.logs.viewFull)}
+            </Button>
           </div>
         ) : null}
       </TabsContent>

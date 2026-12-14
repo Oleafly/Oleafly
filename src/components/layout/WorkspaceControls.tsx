@@ -39,6 +39,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
   DropdownMenuRadioItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import type { ThemePreference } from "@/lib/theme";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TabIndicator } from "@/components/ui/tab-indicator";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
@@ -218,7 +219,9 @@ export function SidebarViews() {
 
   return (
     <div {...reorder.strip} data-tour="project-sidebar" className="relative isolate flex h-full min-w-0 flex-1 items-center">
-      <SlidingHighlight className="rounded-md bg-primary/10" />
+      <SlidingHighlight column>
+        <TabIndicator />
+      </SlidingHighlight>
       <ToolbarOverflow
         controls={controls}
         label={t(($) => $.shell.rail.more)}

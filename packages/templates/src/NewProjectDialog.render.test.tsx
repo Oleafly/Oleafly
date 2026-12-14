@@ -43,6 +43,7 @@ const kit: TemplatesKit = {
     </button>
   ),
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
+  LanguageTag: ({ label, language }: { language: string; label?: string }) => <span>{label ?? language}</span>,
   Select: ({
     value,
     onValueChange,
@@ -195,8 +196,9 @@ describe("NewProjectDialog", () => {
     expect(screen.getByTestId("template-card-poster")).toHaveTextContent("dialog.needsSetup");
     expect(screen.getByTestId("template-card-poster")).toHaveTextContent("Typst");
     expect(screen.getByTestId("template-card-ai-flow")).toHaveTextContent("dialog.aiBadge");
-    expect(screen.getByTestId("template-card-ai-flow")).toHaveTextContent("Pandoc");
-    expect(screen.getByTestId("template-card-blank")).toHaveTextContent("Tectonic");
+    expect(screen.getByTestId("template-card-ai-flow")).toHaveTextContent("Markdown");
+    expect(screen.getByTestId("template-card-blank")).toHaveTextContent("LaTeX");
+    expect(screen.getByTestId("template-card-blank")).not.toHaveTextContent("Tectonic");
   });
 
   it("filters by search, category, engine, ats and offline", () => {
@@ -894,7 +896,7 @@ describe("NewProjectDialog previews", () => {
     await act(async () => {});
 
     expect(screen.queryByAltText("dialog.previewAlt Broken")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Tectonic").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("LaTeX").length).toBeGreaterThan(0);
     expect(host.loadPreview).toHaveBeenCalledOnce();
   });
 

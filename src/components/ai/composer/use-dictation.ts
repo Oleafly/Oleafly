@@ -126,6 +126,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
   const [meter] = useState(createDictationMeter);
   const phaseRef = useRef<DictationPhase>("idle");
   const cancelled = useRef(false);
+  const releaseWhenReady = useRef(false);
   const detach = useRef<(() => void) | null>(null);
   const insertRef = useRef(insert);
   insertRef.current = insert;
@@ -166,6 +167,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
   const start = useCallback(async () => {
     if (phaseRef.current !== "idle") return;
     cancelled.current = false;
+    releaseWhenReady.current = false;
     setProblem(null);
     meter.reset();
     setPhase("starting");
@@ -184,6 +186,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
         return;
       }
       setPhase("recording");
+      if (releaseWhenReady.current) void finishRef.current(false);
     } catch (error) {
       setPhase("idle");
       report(error);
@@ -225,7 +228,14 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
     const element = shell();
     const mark = () => markDictationTarget(composerId);
     element?.addEventListener("focusin", mark);
-    const unregister = registerDictationTarget(composerId, { start: () => void startRef.current(), shell });
+    const unregister = registerDictationTarget(composerId, {
+      start: () => void startRef.current(),
+      finish: () => {
+        if (phaseRef.current === "starting") releaseWhenReady.current = true;
+        else void finishRef.current(false);
+      },
+      shell,
+    });
     return () => {
       element?.removeEventListener("focusin", mark);
       unregister();

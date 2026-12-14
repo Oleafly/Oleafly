@@ -310,7 +310,7 @@ export function HermesSection({ projectId }: Readonly<{ projectId: string }>) {
             <Input {...LITERAL_INPUT} {...profile.props} value={remote.profile ?? ""} onChange={(event) => setRemote({ ...remote, profile: event.target.value.trim() || null })} />
           </RemoteInput>
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-            <Button type="button" size="sm" variant="outline" disabled={busy || invalidRemote} aria-describedby={invalidRemote ? needsId : undefined} onClick={test}>
+            <Button type="button" size="sm" variant="secondary" disabled={busy || invalidRemote} aria-describedby={invalidRemote ? needsId : undefined} onClick={test}>
               {t(($) => $.settings.ai.agents.hermes.test)}
             </Button>
             <Button type="button" size="sm" disabled={busy || invalidRemote} aria-describedby={invalidRemote ? needsId : undefined} onClick={saveRemote}>

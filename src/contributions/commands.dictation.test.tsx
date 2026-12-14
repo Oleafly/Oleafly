@@ -7,6 +7,8 @@ import { bindingKey, useShortcutStore } from "@/store/shortcuts";
 const mocks = vi.hoisted(() => ({
   tauri: true,
   request: vi.fn(),
+  release: vi.fn(),
+  hold: false,
   reveal: vi.fn(),
   logError: vi.fn(),
 }));
@@ -15,7 +17,8 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),
   isTauri: () => mocks.tauri,
 }));
-vi.mock("@/lib/dictation", () => ({ requestDictation: mocks.request }));
+vi.mock("@/lib/dictation", () => ({ requestDictation: mocks.request, releaseDictation: mocks.release }));
+vi.mock("@/store/dictation", () => ({ useDictationStore: { getState: () => ({ hold: mocks.hold }) } }));
 vi.mock("@/features/assistant-handoff", () => ({ handoffToAssistant: vi.fn(), revealAssistant: mocks.reveal }));
 vi.mock("@/lib/log", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/log")>()),
@@ -47,8 +50,8 @@ function dictationCommand() {
 const BINDING = { key: "F8" };
 const original = useShortcutStore.getState().bindings;
 
-function press(init: KeyboardEventInit) {
-  const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
+function press(init: KeyboardEventInit, type: "keydown" | "keyup" = "keydown") {
+  const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init });
   document.body.dispatchEvent(event);
   return event;
 }
@@ -57,6 +60,8 @@ beforeEach(() => {
   registry.commands.length = 0;
   mocks.tauri = true;
   mocks.request.mockReset();
+  mocks.release.mockReset();
+  mocks.hold = false;
   mocks.reveal.mockReset();
   mocks.logError.mockReset();
   registerPaletteCommands();
@@ -68,11 +73,11 @@ afterEach(() => {
 });
 
 describe("Start dictation", () => {
-  it("is a palette command with no key until one is chosen", () => {
+  it("is a palette command on Mod-Shift-Space that follows a key the person chooses", () => {
     const command = dictationCommand();
     expect(command && commandLabel(command, project)).toBe(enShell.commands.startDictation.label);
     expect(command && commandKeywords(command, project)).toContain("microphone");
-    expect(command && commandKeys(command, project)).toBeFalsy();
+    expect(command && commandKeys(command, project)).toBe(bindingKey({ key: " ", mod: true, shift: true }));
     useShortcutStore.setState((state) => ({ bindings: { ...state.bindings, startDictation: BINDING } }));
     expect(command && commandKeys(command, project)).toBe(bindingKey(BINDING));
   });
@@ -108,6 +113,22 @@ describe("Start dictation", () => {
     const pressed = press({ key: "F8" });
     expect(pressed.defaultPrevented).toBe(true);
     await vi.waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+  });
+
+  it("stops when the held keys are let go with Hold to record on, and not otherwise", async () => {
+    useShortcutStore.setState((state) => ({ bindings: { ...state.bindings, startDictation: BINDING } }));
+    mocks.request.mockReturnValue(true);
+    press({ key: "F8" });
+    press({ key: "F8" }, "keyup");
+    await vi.waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+    expect(mocks.release).not.toHaveBeenCalled();
+    mocks.hold = true;
+    press({ key: "F8" });
+    press({ key: "Shift" }, "keyup");
+    press({ key: "F8" }, "keyup");
+    await vi.waitFor(() => expect(mocks.release).toHaveBeenCalledTimes(1));
+    press({ key: "F8" }, "keyup");
+    expect(mocks.release).toHaveBeenCalledTimes(1);
   });
 
   it("leaves a key alone that something else already handled", () => {

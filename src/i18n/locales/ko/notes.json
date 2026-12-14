@@ -1447,9 +1447,7 @@
       },
       "fontSize": {
         "label": "노트 글자 크기",
-        "description": "노트 본문의 글자 크기를 정합니다.",
-        "custom": "사용자 지정",
-        "customLabel": "사용자 지정 노트 글자 크기(픽셀)"
+        "description": "노트 본문의 글자 크기를 정합니다."
       },
       "lineHeight": {
         "label": "노트 줄 높이",

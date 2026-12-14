@@ -5,11 +5,7 @@
       "title": "Servers",
       "add": "Add server",
       "loading": "Loading your servers…",
-      "loadFailed": "Oleafly couldn't load your servers.",
-      "empty": {
-        "title": "No servers yet",
-        "description": "Ask the person who runs your group's server for its address, then add it here."
-      }
+      "loadFailed": "Oleafly couldn't load your servers."
     },
     "server": {
       "signedIn": "Signed in",
@@ -133,6 +129,83 @@
           "fail": "Your clock and the server's clock are far apart. Check the date and time on this computer.",
           "info": "Your clock is a little off from the server's.",
           "skipped": "Not checked because an earlier check failed."
+        }
+      }
+    },
+    "setup": {
+      "title": "Set up collaboration",
+      "intro": "A server passes edits, comments and files between the people on a project. Each person keeps the project as real files on their own computer and compiles it there. Changes made offline catch up later. People sign in with an account they already have, such as GitHub or their university login.",
+      "needs": "You need",
+      "stepGet": {
+        "title": "Get a server",
+        "hint": "Pick the way that fits you."
+      },
+      "paths": {
+        "join": {
+          "name": "Join a server",
+          "hint": "Someone in your group runs one and can give you its address."
+        },
+        "local": {
+          "name": "Try it on this computer",
+          "hint": "Only you can reach it. Good for a first look."
+        },
+        "host": {
+          "name": "Run one for your group",
+          "hint": "Needs a Linux machine that stays on and a domain name."
+        }
+      },
+      "join": {
+        "ask": "Ask the person who runs the server for two things.",
+        "address": "Its address, such as {{example}}.",
+        "wayIn": "A way in. They add you by email address, GitHub user name or your institution's domain.",
+        "link": "If the server emailed you, its Add to Oleafly link adds the server for you."
+      },
+      "local": {
+        "docker": "Docker Desktop on this computer, or Docker on Linux.",
+        "github": "A GitHub account, to make a sign-in app for the server. The server doesn't start without a way to sign in.",
+        "appTitle": "Make a GitHub sign-in app.",
+        "appBody": "On GitHub, open Settings, then Developer settings, then OAuth apps, and choose New OAuth App. Enter these two addresses. Then copy the client ID and generate a client secret.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Open GitHub developer settings",
+        "startTitle": "Start the server.",
+        "startBody": "Run this in a terminal, with your client ID and secret in place of the placeholders.",
+        "codeTitle": "Find the setup code.",
+        "codeBody": "Run this and look for the line that starts with Setup code.",
+        "note": "The test server stops when this computer sleeps, and nobody else can reach it."
+      },
+      "host": {
+        "machineTitle": "A Linux machine that stays on.",
+        "machineBody": "A small virtual machine from a hosting company is enough to start. From a Mac or a Windows PC, connect to it over SSH.",
+        "domain": "A domain name, such as {{example}}, that points at the machine, with ports 80 and 443 open.",
+        "signInTitle": "A way for people to sign in.",
+        "signInBody": "A GitHub OAuth app, or your university's login through OpenID Connect. Email is optional. With it, the server can send invitations.",
+        "installTitle": "Run the installer on that machine.",
+        "installBody": "It installs Docker if needed and sets up HTTPS. It asks for your domain, a name for the server and how people sign in, and it shows the callback address to give GitHub or your university.",
+        "codeTitle": "Keep the setup code.",
+        "codeBody": "The installer prints a one-time setup code when it finishes. To see it again, run this on the machine.",
+        "note": "Projects aren't encrypted on the server, so run it on a machine your group trusts.",
+        "guide": "Read the server guide",
+        "guideHint": "Also covers Docker Compose, Coolify, Render, Railway and Linux without Docker."
+      },
+      "stepAdd": {
+        "title": "Add it here",
+        "join": "Choose Add server, enter the address and sign in with an option the server offers. Your browser opens for the sign-in. Oleafly never sees your password.",
+        "local": "Choose Add server and enter {{address}}, with the http part, because Oleafly uses https otherwise. Enter the setup code, then sign in with GitHub. You become the server's admin.",
+        "host": "Choose Add server, enter your server's address and the setup code, then sign in. The first person to use the code becomes the server's admin, so only paste it into Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Open what's shared with you",
+          "body": "Projects shared with you appear in your library under Shared with you. If the server says you're not on its list yet, ask its admin to add you."
+        },
+        "local": {
+          "title": "Share a project",
+          "body": "Share one of your projects on the test server to see how it works. To write with other people, set up a server they can reach."
+        },
+        "host": {
+          "title": "Let your group in",
+          "body": "Under Manage Server, add people by email address, GitHub user name or your institution's domain. Then send them the server's address. They add it the same way you did."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "This project is a folder outside Oleafly. Oleafly copies it into your library and shares that copy. The original folder isn't touched.",
     "editCopy": "This is the shared copy. Edit this one from now on, not the original folder.",
     "serverLabel": "Server",
-    "noServers": "Sign in to a collaboration server first, then come back to share.",
-    "noServersYet": "Add a collaboration server and sign in to share this project.",
+    "noServers": "Sign in to a collaboration server first, then come back to share",
+    "noServersYet": "Add a collaboration server and sign in to share this project",
     "addOleafly": "Add the Oleafly server",
     "openSettings": "Open Collaboration settings",
     "checking": "Checking the project…",
@@ -565,8 +638,8 @@
     "uploading": "Uploading figures and other files: {{done}} of {{total}}",
     "saving": "Saving the project on the server…",
     "failed": "Sharing didn't finish, so nothing was shared.",
-    "projectNotesShared": "The project's notes are shared with everyone on this project. Personal notes stay private.",
-    "personalNotesPrivate": "Personal notes stay private. Only notes in the project's notes folder are shared.",
+    "projectNotesShared": "The project's notes are shared with everyone on this project. Personal notes stay private",
+    "personalNotesPrivate": "Personal notes stay private. Only notes in the project's notes folder are shared",
     "unlinkOverleaf": "Unlink from Overleaf",
     "unlinkOverleafDescription": "Live editing stops for this project. Your copy stays on this computer, and your coauthors keep the online project as it is."
   },

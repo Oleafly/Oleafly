@@ -460,17 +460,17 @@ describe("DocumentOutline", () => {
     );
     fireEvent.click(outlineToggle);
     expect(
-      screen.getByText("No sections or includes in this document."),
+      screen.getByText("No sections or includes in this document"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Add a section heading to build a navigable outline."),
+      screen.getByText("Add a section heading to build a navigable outline"),
     ).toBeInTheDocument();
     expect(screen.getByRole("status").parentElement).toHaveClass(
       "flex-col",
       "overflow-auto",
     );
     expect(screen.getByRole("status")).toHaveClass("my-auto", "shrink-0");
-    expect(screen.getByRole("status").querySelector("svg.lucide-list")).toBeInTheDocument();
+    expect(screen.getByRole("status").querySelector('[data-empty-art="outline"]')).toBeInTheDocument();
   });
 
   it("reopens when the active empty document gains its first heading", async () => {
@@ -520,7 +520,7 @@ describe("DocumentOutline", () => {
 
     expect(outlineToggle).toHaveAttribute("aria-expanded", "true");
     expect(
-      screen.getByText("No sections or includes in this document."),
+      screen.getByText("No sections or includes in this document"),
     ).toBeInTheDocument();
   });
 

@@ -1,55 +1,72 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { COMPOSER_ICON_WIDTH } from "@/components/ai/model-picker/composer-control";
-import { DICTATION_FOLD, DictationButton, dictationControl } from "./DictationButton";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
+import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
+
+vi.mock("@/lib/dictation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/dictation")>()),
+  dictationDevices: vi.fn(async () => [{ id: "usb", name: "USB Microphone" }]),
+  dictationModels: vi.fn(async () => [
+    { id: "base", bytes: 57 * 1024 * 1024, state: "ready" },
+    { id: "small", bytes: 190 * 1024 * 1024, state: "missing" },
+    { id: "large-v3-turbo", bytes: 800 * 1024 * 1024, state: "missing" },
+  ]),
+}));
+
+import { dictationDevices } from "@/lib/dictation";
+import { useDictationStore } from "@/store/dictation";
+import { useSettingsStore } from "@/store/settings";
+import { DictationButton } from "./DictationButton";
+
+beforeEach(() => {
+  useDictationStore.setState({ device: "default", hold: false, model: "base", models: null });
+});
 
 describe("DictationButton", () => {
-  it("shows its label beside the microphone", () => {
+  it("is a named microphone icon with no text that starts dictation", () => {
     const start = vi.fn();
-    render(<DictationButton label={"Dictate"} keys="" onStart={start} />);
-    const button = screen.getByTestId("composer-dictate");
-    expect(button).toHaveTextContent("Dictate");
-    expect(button).not.toHaveAttribute("aria-label");
-    expect(button).not.toHaveAttribute("aria-keyshortcuts");
+    render(<DictationButton label={enAi.composer.dictation.dictate} keys="Mod-Shift- " onStart={start} />);
+    const button = screen.getByRole("button", { name: enAi.composer.dictation.dictate });
+    expect(button).toHaveTextContent("");
+    expect(button).toHaveAttribute("aria-keyshortcuts");
     fireEvent.click(button);
     expect(start).toHaveBeenCalledTimes(1);
   });
 
-  it("folds to the icon and keeps its name and key", () => {
-    render(<DictationButton label={"Dictate"} keys="Mod-Shift-d" onStart={vi.fn()} iconOnly />);
-    const button = screen.getByRole("button", { name: "Dictate" });
-    expect(button).toHaveTextContent("");
-    expect(button.getAttribute("aria-keyshortcuts")).toMatch(/D$/i);
-  });
-});
+  it("chooses the microphone and turns on hold to record from its menu", async () => {
+    const user = userEvent.setup();
+    render(<DictationButton label={enAi.composer.dictation.dictate} keys="" onStart={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: enAi.composer.dictation.settingsMenu }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "USB Microphone" }));
+    expect(useDictationStore.getState().device).toBe("usb");
 
-describe("dictationControl", () => {
-  it("is a toolbar control that folds to the icon, then into the menu", () => {
-    const start = vi.fn();
-    const control = dictationControl({ label: "Dictate", keys: "", onStart: start });
-    expect(control.id).toBe("dictation");
-    expect(control.foldOrder).toBe(DICTATION_FOLD);
-    expect(control.width).toBeGreaterThan(COMPOSER_ICON_WIDTH);
-    expect(control.collapsed?.width).toBe(COMPOSER_ICON_WIDTH);
-    const { unmount } = render(<div>{control.collapsed?.render()}</div>);
-    expect(screen.getByRole("button", { name: "Dictate" })).toHaveTextContent("");
-    unmount();
-    render(<div>{control.render()}</div>);
-    expect(screen.getByTestId("composer-dictate")).toHaveTextContent("Dictate");
+    await user.click(screen.getByRole("button", { name: enAi.composer.dictation.settingsMenu }));
+    await user.click(await screen.findByTestId("composer-dictate-hold"));
+    expect(useDictationStore.getState().hold).toBe(true);
+    expect(screen.getByRole("menu")).toHaveTextContent(enSettings.ai.dictation.hold.label);
+    await waitFor(() => expect(useDictationStore.getState().models).not.toBeNull());
   });
 
-  it("starts from the overflow menu", () => {
-    const start = vi.fn();
-    const control = dictationControl({ label: "Dictate", keys: "", onStart: start });
-    render(
-      <DropdownMenu open>
-        <DropdownMenuTrigger>{"More"}</DropdownMenuTrigger>
-        <DropdownMenuContent>{control.renderMenu()}</DropdownMenuContent>
-      </DropdownMenu>,
-    );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Dictate" }));
-    expect(start).toHaveBeenCalledTimes(1);
+  it("opens the dictation settings from its menu", async () => {
+    const user = userEvent.setup();
+    useSettingsStore.setState({ settingsOpen: false });
+    render(<DictationButton label={enAi.composer.dictation.dictate} keys="" onStart={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: enAi.composer.dictation.settingsMenu }));
+    await user.click(await screen.findByRole("menuitem", { name: enAi.composer.dictation.moreSettings }));
+    expect(useSettingsStore.getState()).toMatchObject({
+      settingsOpen: true,
+      settingsInitialSection: "ai",
+      settingsScrollTarget: "ai-dictation",
+    });
+  });
+
+  it("still opens its menu when the microphones cannot be listed", async () => {
+    vi.mocked(dictationDevices).mockRejectedValueOnce(new Error("no audio service"));
+    const user = userEvent.setup();
+    render(<DictationButton label={enAi.composer.dictation.dictate} keys="" onStart={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: enAi.composer.dictation.settingsMenu }));
+    expect(await screen.findByTestId("composer-dictate-hold")).toBeInTheDocument();
   });
 });

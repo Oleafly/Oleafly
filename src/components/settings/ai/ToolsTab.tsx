@@ -89,7 +89,7 @@ function MathpixCard() {
         configured ? (
           <IntegrationBusyButton
             busy={busy}
-            variant="outline"
+            variant="secondary"
             testId="mathpix-remove"
             onClick={() => void remove()}
           >

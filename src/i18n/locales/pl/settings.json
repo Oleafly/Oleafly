@@ -247,10 +247,10 @@
         "discard": "Odrzuć zmiany",
         "emptyFile": "Plik jest na razie pusty.",
         "help": {
-          "comments": "Komentarze zaczynające się od # są zachowywane przy zapisie tutaj, ale wybór \"Zawsze w tym projekcie\" na karcie zatwierdzania przepisuje plik bez nich.",
+          "comments": "Komentarze zaczynające się od <hash>#</hash> są zachowywane przy zapisie tutaj, ale wybór \"Zawsze w tym projekcie\" na karcie zatwierdzania przepisuje plik bez nich.",
           "modes": "Pierwsza tabela, <modesTable>[\"$approval_modes\"]</modesTable>, ustawia tryb zatwierdzania dla każdego projektu: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> albo <custom>\"custom\"</custom>. Projekt, którego nie ma na liście, używa trybu Zatwierdzaj automatycznie.",
           "openProject": "Otwarty projekt, {{name}}, ma identyfikator <projectId>{{id}}</projectId>.",
-          "projectIds": "Identyfikatory projektów to nazwy folderów w ~/.oleafly/projects.",
+          "projectIds": "Identyfikatory projektów to nazwy folderów w <path>~/.oleafly/projects</path>.",
           "rules": "Dalej po jednej tabeli na identyfikator projektu, z regułą na narzędzie: <allow>\"allow\"</allow> uruchamia narzędzie bez pytania, a <deny>\"deny\"</deny> je odrzuca. Reguły deny obowiązują w każdym trybie, także w trybie Pełny dostęp. Reguły allow działają tylko w trybie Własny.",
           "toolNames": "Nazwy narzędzi, których można użyć: <names>{{names}}</names> oraz dowolne narzędzie MCP pod pełną nazwą z listy Narzędzia."
         },
@@ -672,7 +672,7 @@
       },
       "search": {
         "ariaLabel": "Szukaj w umiejętnościach i na półce dziedzinowej",
-        "empty": "Brak pasujących umiejętności",
+        "empty": "Żadne umiejętności nie pasują do wyszukiwania",
         "placeholder": "Szukaj umiejętności"
       },
       "share": {
@@ -745,16 +745,27 @@
     },
     "dictation": {
       "description": "Mów do pola wiadomości asystenta. Mowa jest rozpoznawana na tym komputerze i nigdy go nie opuszcza. Dyktowanie najlepiej sprawdza się przy zwykłym tekście. Dyktowane równania i polecenia LaTeX wychodzą słabo.",
+      "about": "Informacje o dyktowaniu",
       "unsupported": "Dyktowanie wymaga systemu macOS 13.3 lub nowszego.",
       "unsupportedProcessor": "Dyktowanie wymaga procesora z AVX2, a procesor tego komputera go nie ma.",
       "model": {
         "label": "Model dyktowania",
         "description": "Pobierany raz z Hugging Face i przechowywany na tym komputerze. Większe modele są dokładniejsze, ale wolniejsze.",
-        "fast": "Szybki (base, {{size}})",
-        "accurate": "Dokładny (small, {{size}})",
-        "best": "Najlepszy (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Szybki (base)",
+          "small": "Dokładny (small)",
+          "best": "Najlepszy (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Model",
+          "speed": "Szybkość",
+          "accuracy": "Dokładność",
+          "size": "Rozmiar",
+          "status": "Stan"
+        },
+        "speedRating": "Szybkość: {{value}} z 5",
+        "accuracyRating": "Dokładność: {{value}} z 5",
         "ready": "Pobrany",
-        "downloading": "Pobieranie {{progress}}",
         "download": "Pobierz",
         "downloadFailed": "Pobieranie nie powiodło się: {{message}}"
       },
@@ -774,6 +785,10 @@
         "description": "Co robi Enter podczas dyktowania. Escape anuluje dyktowanie.",
         "insert": "Zatrzymaj i wstaw",
         "send": "Zatrzymaj, wstaw i wyślij"
+      },
+      "hold": {
+        "label": "Przytrzymaj, aby nagrywać",
+        "description": "Przytrzymaj skrót dyktowania, gdy mówisz. Po puszczeniu nagrywanie się kończy, a tekst zostaje wstawiony."
       }
     }
   },
@@ -956,9 +971,7 @@
       },
       "fontSize": {
         "description": "Ustal rozmiar tekstu w edytorze kodu źródłowego.",
-        "label": "Rozmiar pisma edytora",
-        "custom": "Niestandardowy",
-        "customLabel": "Niestandardowy rozmiar pisma edytora w pikselach"
+        "label": "Rozmiar pisma edytora"
       },
       "ghostCompletion": {
         "description": "Pokazuj prawdopodobne uzupełnienie za kursorem. Naciśnij Tab, aby je przyjąć.",
@@ -1148,9 +1161,7 @@
       },
       "homeView": {
         "description": "Wybierz sposób ułożenia projektów w bibliotece.",
-        "grid": "Siatka",
-        "label": "Domyślny widok biblioteki",
-        "list": "Lista"
+        "label": "Domyślny widok biblioteki"
       },
       "markers": {
         "badges": "Etykiety typu",
@@ -1375,8 +1386,8 @@
       },
       "fontSize": {
         "label": "Rozmiar tekstu",
-        "description": "Ustaw rozmiar tekstu w trybie wizualnym. Opcja Taki jak w edytorze używa rozmiaru pisma edytora.",
-        "customLabel": "Niestandardowy rozmiar tekstu w trybie wizualnym w pikselach"
+        "description": "Ustaw rozmiar tekstu w trybie wizualnym.",
+        "matchDescription": "Tekst w trybie wizualnym ma rozmiar czcionki edytora."
       },
       "lineHeight": {
         "label": "Wysokość wiersza",
@@ -1531,9 +1542,9 @@
     "fontAddedToProject": "Dodano krój {{family}} do tego projektu. Używaj go po nazwie, na przykład {{example}}.",
     "fontAlreadyInProject": "Krój {{family}} jest już w tym projekcie.",
     "yourTemplates": {
-      "toggle": "Zarządzaj swoimi szablonami",
+      "toggle": "Zarządzaj własnymi szablonami",
       "import": "Importuj szablon",
-      "empty": "Nie masz jeszcze własnych szablonów. Zaimportuj szablon tutaj, zapisz projekt jako szablon z jego menu albo wygeneruj nowy w galerii szablonów.",
+      "empty": "Nie masz jeszcze własnych szablonów. Zaimportuj szablon tutaj, zapisz projekt jako szablon z jego menu albo wygeneruj nowy w galerii szablonów",
       "aiDescription": "Szablon wygenerowany przez AI",
       "customDescription": "Twój szablon",
       "deleteTitle": "Usuń szablon",
@@ -1599,7 +1610,7 @@
       "tooltip": "Dodatkowe pakiety szablonów pobierane są na żądanie, aby Oleafly pozostał mały. Pobierz tutaj pakiet, aby korzystać z jego szablonów bez internetu, albo usuń go później, by zwolnić miejsce."
     },
     "dictionaries": {
-      "empty": "Nie pobrano jeszcze żadnych dodatkowych języków.",
+      "empty": "Nie pobrano jeszcze żadnych dodatkowych języków",
       "heading": "Słowniki pisowni",
       "note": "Wybierz język w sekcji Ogólne, aby go pobrać. Pięć dołączonych pakietów jest zawsze dostępnych i nie jest tu wymienionych.",
       "tooltip": "Pięć pakietów językowych jest dołączonych do Oleafly. Każdy inny język pobierany jest na żądanie, gdy wybierzesz go jako słownik pisowni, i zostaje tutaj, aby działać później bez internetu. Usunięcie zwalnia miejsce i przywraca ustawienie aplikacji."
@@ -1631,7 +1642,7 @@
       "refresh": "Sprawdź nowe pakiety",
       "searchPacks": "Szukaj pakietów",
       "searchTemplates": "Szukaj szablonów",
-      "noPacks": "Brak pasujących pakietów",
+      "noPacks": "Żadne pakiety nie pasują do wyszukiwania",
       "noTemplates": "Brak pasujących szablonów",
       "loading": "Wczytywanie szablonów",
       "loadFailed": "Nie udało się wczytać tego pakietu.",
@@ -1908,7 +1919,7 @@
           "python": "Zainstaluj Python 3 menedżerem pakietów, na przykład sudo apt install python3 python3-venv. Potem sprawdź ponownie."
         },
         "installYourself": "Zainstaluj {{name}} ze strony projektu, a potem sprawdź ponownie.",
-        "packagesMissing": "Nie zainstalowano: {{packages}}",
+        "packageMissing": "Nie zainstalowano",
         "installPackages": "Zainstaluj {{packages}}"
       },
       "codeNote": "Kod w dokumencie jest uruchamiany dopiero wtedy, gdy zezwolisz na kod w jego projekcie w menu kompilacji.",
@@ -1991,7 +2002,8 @@
       "title": "Wpisz ten kod w {{host}}",
       "waiting": "Czekamy, aż skończysz w przeglądarce…"
     },
-    "empty": "Nie ma jeszcze kont. Projekty powiązane po adresie nadal wypychają i pobierają zmiany przy użyciu Twojego własnego logowania do Git lub klucza SSH.",
+    "emptyTitle": "Nie ma jeszcze kont",
+    "empty": "Projekty powiązane po adresie nadal wypychają i pobierają zmiany przy użyciu Twojego własnego logowania do Git lub klucza SSH",
     "notice": {
       "signedIn": "Zalogowano do {{host}} jako {{login}}.",
       "signedOut": "Wylogowano z {{host}}."
@@ -2453,7 +2465,7 @@
         "viewSwitchLabel": "Edytor konfiguracji"
       },
       "empty": {
-        "description": "Dodaj serwer, aby dać asystentowi nowe narzędzia, albo zaimportuj te, z których korzystasz już w innym edytorze.",
+        "description": "Dodaj serwer, aby dać asystentowi nowe narzędzia, albo zaimportuj te, z których korzystasz już w innym edytorze",
         "title": "Nie dodano serwerów"
       },
       "hideRegistry": "Ukryj rejestr",
@@ -2520,7 +2532,7 @@
       "titleInProject": "Ukryte uwagi w projekcie {{project}}"
     },
     "global": {
-      "emptyDescription": "Słowa dodane tutaj są pomijane przez korektę we wszystkich projektach.",
+      "emptyDescription": "Słowa dodane tutaj są pomijane przez korektę we wszystkich projektach",
       "overleafSynced": "Synchronizowane z nauczonymi słowami na Twoim koncie Overleaf, gdy projekt jest edytowany na żywo w Overleaf.",
       "scope": "Dotyczy każdego projektu"
     },
@@ -2562,7 +2574,7 @@
     },
     "projects": {
       "empty": "Otwórz projekt, aby dodać terminy właściwe dla projektu.",
-      "emptyDescription": "Słowa dodane dla tego projektu są pomijane przez korektę tylko tutaj.",
+      "emptyDescription": "Słowa dodane dla tego projektu są pomijane przez korektę tylko tutaj",
       "terms_one": "{{used}} / {{limit}} termin",
       "terms_few": "{{used}} / {{limit}} terminy",
       "terms_many": "{{used}} / {{limit}} terminów",
@@ -2821,7 +2833,7 @@
       },
       "startDictation": {
         "label": "Rozpocznij dyktowanie",
-        "description": "Rozpocznij dyktowanie do pola wiadomości asystenta. Klawisz nie jest przypisany, dopóki go nie wybierzesz."
+        "description": "Rozpocznij dyktowanie do pola wiadomości asystenta i otwórz asystenta, jeśli jest zamknięty. Gdy opcja Przytrzymaj, aby nagrywać jest włączona, trzymaj klawisze, dopóki mówisz."
       }
     },
     "application": {
@@ -3162,29 +3174,20 @@
       "today": "Dzisiaj",
       "yesterday": "Wczoraj"
     },
-    "count_one": "{{count}} wpis",
-    "count_few": "{{count}} wpisy",
-    "count_many": "{{count}} wpisów",
-    "count_other": "{{count}} wpisu",
-    "filteredCount_one": "{{shown}} z {{count}} wpisu",
-    "filteredCount_few": "{{shown}} z {{count}} wpisów",
-    "filteredCount_many": "{{shown}} z {{count}} wpisów",
-    "filteredCount_other": "{{shown}} z {{count}} wpisu",
-    "newestFirst": "Najnowsze na górze",
     "privateDetails": "Prywatne, pomijane przy eksporcie",
-    "copyEntry": "Skopiuj wpis",
+    "copyEntry": "Skopiuj dziennik",
     "copied": "Skopiowano",
     "loading": "Wczytywanie dzienników",
     "loadFailed": "Nie udało się wczytać dzienników.",
     "retry": "Spróbuj ponownie",
     "empty": {
       "title": "Brak wpisów w dzienniku",
-      "description": "Kompilacje i błędy pojawiają się tutaj na bieżąco."
+      "description": "Kompilacje i błędy pojawiają się tutaj na bieżąco"
     },
     "noMatch": {
       "title": "Brak wpisów pasujących do „{{query}}”",
       "levelTitle": "Brak wpisów na tym poziomie",
-      "description": "Spróbuj innego wyszukiwania lub poziomu.",
+      "description": "Spróbuj innego wyszukiwania lub poziomu",
       "clearSearch": "Wyczyść wyszukiwanie",
       "showAll": "Pokaż wszystkie poziomy"
     },
@@ -3212,7 +3215,9 @@
     },
     "dialog": {
       "filterName": "Archiwum ZIP"
-    }
+    },
+    "viewFull": "Pokaż cały dziennik",
+    "windowTitle": "Dziennik Oleafly"
   },
   "snippets": {
     "switches": {
@@ -3244,7 +3249,7 @@
       "useCollection": "Używaj kolekcji {{name}}",
       "search": "Szukaj według nazwy, wyzwalacza lub tekstu",
       "language": "Język",
-      "allLanguages": "Wszystkie języki",
+      "allLanguages": "Wszystkie",
       "expands": "Rozwijanie",
       "anyExpand": "Dowolne",
       "newSnippet": "Nowy fragment",
@@ -3261,7 +3266,7 @@
       "restoreLabel": "Przywróć: {{name}}",
       "wraps": "otacza",
       "noTrigger": "brak",
-      "noMatches": "Brak pasujących fragmentów.",
+      "noMatches": "Brak pasujących fragmentów",
       "shown": "{{shown}} z {{total}}"
     },
     "problems": {
@@ -3292,7 +3297,8 @@
       },
       "useOn": "Używaj pakietu {{name}}",
       "importIntro": "Wybierz plik fragmentów VS Code (.json lub .code-snippets). Stanie się osobną kolekcją, którą możesz wyłączyć lub zmienić.",
-      "choose": "Wybierz plik",
+      "dropHere": "Upuść tutaj plik fragmentów",
+      "dropHint": "lub kliknij, aby go wybrać",
       "fileLabel": "Plik fragmentów",
       "imported_one": "Zaimportowano {{count}} fragment do kolekcji {{collection}}.",
       "imported_few": "Zaimportowano {{count}} fragmenty do kolekcji {{collection}}.",

@@ -67,6 +67,7 @@ describe("dictation preferences", () => {
       language: "auto",
       device: "default",
       enter: "send",
+      hold: false,
     });
     const { installStorageSync } = await import("@/lib/storage-sync");
     const uninstall = installStorageSync();

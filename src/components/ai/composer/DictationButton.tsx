@@ -1,55 +1,191 @@
-import { Mic } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ChevronDown, Mic, Settings2 } from "lucide-react";
 import {
+  COMPOSER_CHEVRON,
   COMPOSER_CONTROL,
   COMPOSER_ICON,
   COMPOSER_ICON_CONTROL,
-  COMPOSER_ICON_WIDTH,
-  composerControlWidth,
 } from "@/components/ai/model-picker/composer-control";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuItemText,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
-import { type ToolbarControl, ToolbarMenuItem } from "@/components/ui/toolbar-overflow";
+import { currentLocale } from "@/i18n";
+import {
+  AUTO_LANGUAGE,
+  DEFAULT_MICROPHONE,
+  DICTATION_MODELS,
+  type DictationDevice,
+  type DictationModelId,
+  dictationDevices,
+  WHISPER_LANGUAGES,
+  whisperLanguageName,
+} from "@/lib/dictation";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { logError } from "@/lib/log";
 import { cn } from "@/lib/utils";
-
-export const DICTATION_FOLD = 5;
+import { useDictationStore } from "@/store/dictation";
+import { useSettingsStore } from "@/store/settings";
+import { useDictationModelNames } from "./DictationModelTable";
 
 interface DictationButtonProps {
   readonly label: string;
   readonly keys: string;
-  readonly iconOnly?: boolean;
   readonly onStart: () => void;
 }
 
-export function DictationButton({ label, keys, iconOnly = false, onStart }: DictationButtonProps) {
+function openDictationSettings() {
+  const settings = useSettingsStore.getState();
+  settings.setSettingsInitialSection("ai");
+  settings.setSettingsScrollTarget("ai-dictation");
+  settings.setSettingsOpen(true);
+}
+
+function DictationMenu() {
+  const { t } = useTranslation(["common", "ai", "settings"]);
+  const device = useDictationStore((state) => state.device);
+  const language = useDictationStore((state) => state.language);
+  const model = useDictationStore((state) => state.model);
+  const hold = useDictationStore((state) => state.hold);
+  const models = useDictationStore((state) => state.models);
+  const setPreference = useDictationStore((state) => state.setPreference);
+  const refreshModels = useDictationStore((state) => state.refreshModels);
+  const names = useDictationModelNames();
+  const [devices, setDevices] = useState<DictationDevice[] | null>(null);
+  const locale = currentLocale();
+  const languages = useMemo(
+    () =>
+      WHISPER_LANGUAGES.map((code) => ({ code, name: whisperLanguageName(code, locale) })).sort((left, right) =>
+        left.name.localeCompare(right.name, locale),
+      ),
+    [locale],
+  );
+  const auto = t(($) => $.settings.ai.dictation.language.auto);
+  const languageName = language === AUTO_LANGUAGE ? auto : whisperLanguageName(language, locale);
+  const load = (open: boolean) => {
+    if (!open) return;
+    void refreshModels();
+    dictationDevices()
+      .then(setDevices)
+      .catch((error: unknown) => void logError("list dictation microphones", error));
+  };
   return (
-    <Tooltip label={label} keys={keys} side="top" className="ml-auto shrink-0">
-      <button
-        type="button"
-        aria-label={iconOnly ? label : undefined}
-        aria-keyshortcuts={ariaKeyShortcuts(keys)}
-        data-testid="composer-dictate"
-        onClick={onStart}
-        className={cn(COMPOSER_CONTROL, iconOnly && COMPOSER_ICON_CONTROL)}
-      >
-        <Mic aria-hidden className={COMPOSER_ICON} />
-        {!iconOnly && <span>{label}</span>}
-      </button>
-    </Tooltip>
+    <DropdownMenu onOpenChange={load}>
+      <Tooltip label={t(($) => $.ai.composer.dictation.settingsMenu)} side="top">
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={t(($) => $.ai.composer.dictation.settingsMenu)}
+            data-testid="composer-dictate-menu"
+            className={cn(COMPOSER_CONTROL, "w-4 justify-center px-0")}
+          >
+            <ChevronDown aria-hidden className={COMPOSER_CHEVRON} />
+          </button>
+        </DropdownMenuTrigger>
+      </Tooltip>
+      <DropdownMenuContent align="end" side="top" className="w-72">
+        <DropdownMenuLabel>{t(($) => $.settings.ai.dictation.microphone.label)}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={device} onValueChange={(value) => setPreference({ device: value })}>
+          <DropdownMenuRadioItem value={DEFAULT_MICROPHONE}>
+            {t(($) => $.settings.ai.dictation.microphone.default)}
+          </DropdownMenuRadioItem>
+          {(devices ?? []).map((entry) => (
+            <DropdownMenuRadioItem key={entry.id} value={entry.id}>
+              {entry.name}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <span className="min-w-0 flex-1 truncate">{t(($) => $.settings.ai.dictation.language.label)}</span>
+            <span className="ml-2 max-w-28 truncate text-xs text-muted-foreground">{languageName}</span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="max-h-80 w-56 overflow-y-auto">
+            <DropdownMenuRadioGroup value={language} onValueChange={(value) => setPreference({ language: value })}>
+              <DropdownMenuRadioItem value={AUTO_LANGUAGE}>{auto}</DropdownMenuRadioItem>
+              {languages.map((entry) => (
+                <DropdownMenuRadioItem key={entry.code} value={entry.code}>
+                  {entry.name}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <span className="min-w-0 flex-1 truncate">{t(($) => $.ai.composer.dictation.model)}</span>
+            <span className="ml-2 max-w-28 truncate text-xs text-muted-foreground">{names[model]}</span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-60">
+            <DropdownMenuRadioGroup
+              value={model}
+              onValueChange={(value) => setPreference({ model: value as DictationModelId })}
+            >
+              {DICTATION_MODELS.map((id) => (
+                <DropdownMenuRadioItem key={id} value={id}>
+                  <DropdownMenuItemText
+                    label={names[id]}
+                    detail={
+                      models?.find((entry) => entry.id === id)?.state === "ready"
+                        ? undefined
+                        : t(($) => $.ai.composer.dictation.notDownloaded)
+                    }
+                  />
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuItem
+          onSelect={(event) => {
+            event.preventDefault();
+            setPreference({ hold: !hold });
+          }}
+          data-testid="composer-dictate-hold"
+        >
+          <span className="min-w-0 flex-1">{t(($) => $.settings.ai.dictation.hold.label)}</span>
+          <Switch checked={hold} tabIndex={-1} aria-hidden className="pointer-events-none" />
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={openDictationSettings}>
+          <Settings2 aria-hidden className="size-4 text-muted-foreground" />
+          {t(($) => $.ai.composer.dictation.moreSettings)}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-export function dictationControl({ label, keys, onStart }: Omit<DictationButtonProps, "iconOnly">): ToolbarControl {
-  return {
-    id: "dictation",
-    width: composerControlWidth({ label, icon: true, chevron: false }),
-    foldOrder: DICTATION_FOLD,
-    render: () => <DictationButton label={label} keys={keys} onStart={onStart} />,
-    collapsed: {
-      width: COMPOSER_ICON_WIDTH,
-      render: () => <DictationButton label={label} keys={keys} onStart={onStart} iconOnly />,
-    },
-    renderMenu: () => (
-      <ToolbarMenuItem key="dictation" icon={Mic} label={label} keys={keys} onSelect={onStart} />
-    ),
-  };
+export function DictationButton({ label, keys, onStart }: DictationButtonProps) {
+  return (
+    <span className="flex shrink-0 items-center">
+      <Tooltip label={label} keys={keys} side="top">
+        <button
+          type="button"
+          aria-label={label}
+          aria-keyshortcuts={ariaKeyShortcuts(keys)}
+          data-testid="composer-dictate"
+          onClick={onStart}
+          className={cn(COMPOSER_CONTROL, COMPOSER_ICON_CONTROL)}
+        >
+          <Mic aria-hidden className={COMPOSER_ICON} />
+        </button>
+      </Tooltip>
+      <DictationMenu />
+    </span>
+  );
 }

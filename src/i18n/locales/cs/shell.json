@@ -73,7 +73,7 @@
     "tools": "Nástroje"
   },
   "commandPalette": {
-    "empty": "Nebyly nalezeny žádné výsledky.",
+    "empty": "Nebyly nalezeny žádné výsledky",
     "label": "Paleta příkazů",
     "placeholder": "Napište příkaz nebo hledejte…"
   },
@@ -911,8 +911,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Hledejte napříč soubory tohoto projektu.",
-    "noResults": "Žádné výsledky.",
+    "hint": "Hledejte napříč soubory tohoto projektu",
+    "noResults": "Žádné výsledky",
     "placeholder": "Najít v projektu…",
     "title": "Hledání"
   },
@@ -1029,7 +1029,7 @@
         "clearedCount_few": "Trvale byly smazány {{count}} projekty.",
         "clearedCount_many": "Trvale bylo smazáno {{count}} projektu.",
         "clearedCount_other": "Trvale bylo smazáno {{count}} projektů.",
-        "clearing": "Vysypává se…",
+        "clearing": "Vysypávání…",
         "confirmClearAction": "Vysypat koš",
         "confirmClearDescription": "Trvale se smaže každý projekt, který je právě v koši, včetně jeho souborů a historie Git. Tuto akci nelze vrátit zpět.",
         "confirmClearTitle_one": "Odstranit {{count}} projekt z koše?",
@@ -1043,7 +1043,7 @@
         "deleteOne": "Trvale smazat {{name}}",
         "deleted": "Projekt „{{name}}“ byl trvale smazán.",
         "deletedAt": "Smazáno {{date}} · {{size}}",
-        "empty": "Koš je prázdný.",
+        "empty": "Koš je prázdný",
         "loading": "Načítá se koš…",
         "restore": "Obnovit",
         "restoreFailed": "Projekt „{{name}}“ se nepodařilo obnovit.",

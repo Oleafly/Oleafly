@@ -139,5 +139,13 @@
     "styleRule": "Inicializuje se editor pravidel stylu…",
     "figure": "Inicializuje se Vložit obrázek…",
     "saveSnippet": "Inicializuje se Uložit jako úryvek…"
+  },
+  "colorPicker": {
+    "area": "Sytost a jas",
+    "areaValue": "Sytost {{saturation}} %, jas {{brightness}} %",
+    "hue": "Odstín",
+    "eyedropper": "Vybrat barvu z obrazovky",
+    "format": "Formát barvy",
+    "value": "Hodnota barvy"
   }
 }

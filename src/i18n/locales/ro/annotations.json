@@ -84,22 +84,22 @@
   "panel": {
     "title": "Adnotări",
     "close": "Închide adnotările",
-    "empty": "Selectează text în PDF și alege Comentează, Șterge, Înlocuiește sau Inserează. Sau activează Adnotează o zonă și trage un chenar în jurul unei ecuații ori figuri. Verifică cu AI citește fișierele sursă și adaugă o adnotare pentru fiecare problemă găsită.",
+    "empty": "Selectează text în PDF și alege Comentează, Șterge, Înlocuiește sau Inserează. Sau activează Adnotează o zonă și trage un chenar în jurul unei ecuații ori figuri. Verifică cu AI citește fișierele sursă și adaugă o adnotare pentru fiecare problemă găsită",
     "failed": "Adnotările nu au putut fi salvate. {{error}}",
     "readOnly": "Salvate de o versiune mai nouă de Oleafly. Actualizează ca să editezi.",
     "setAside": "Fișierul cu adnotări nu a putut fi citit, așa că s-a început unul nou.",
     "page": "p. {{page}}",
     "quoted": "„{{quote}}”",
     "groups": {
-      "ai": "Verificare cu AI · {{count}}",
-      "mine": "Adnotările tale · {{count}}",
-      "placing": "De plasat · {{count}}",
-      "done": "Terminate · {{count}}"
+      "ai": "Verificare cu AI",
+      "mine": "Adnotările tale",
+      "placing": "De plasat",
+      "done": "Terminate"
     },
     "filter": {
       "label": "Adnotări de afișat",
-      "open": "Deschise {{n}}",
-      "done": "Terminate {{n}}",
+      "open": "Deschise",
+      "done": "Terminate",
       "all": "Toate"
     },
     "notFound": "Acest pasaj nu a fost găsit în noul PDF.",
@@ -121,15 +121,15 @@
     "aiStopped": "Verificarea cu AI nu s-a terminat. {{reason}}",
     "aiRetry": "Încearcă din nou sau alege alt model în Setări, Asistentul AI.",
     "aiBusy": "O verificare cu AI este deja în curs.",
-    "export": "Exportă PDF-ul cu adnotări",
+    "export": "Exportă PDF cu adnotări",
     "exported": "PDF-ul cu adnotări a fost exportat.",
     "exportFailed": "PDF-ul nu a putut fi exportat.",
     "exportStale": "Acesta nu este cel mai recent PDF, așa că nu a fost exportat. Recompilează și încearcă din nou.",
     "loading": "Se încarcă adnotările",
     "resolveButton": "Rezolvă",
     "reopenButton": "Redeschide",
-    "noneOpen": "Nicio adnotare deschisă.",
-    "noneDone": "Încă nicio adnotare terminată.",
+    "noneOpen": "Nicio adnotare deschisă",
+    "noneDone": "Încă nicio adnotare terminată",
     "more": "Mai mult",
     "revise": "Revizuiește",
     "apply": "Aplică",
@@ -172,7 +172,9 @@
       "acceptAll": "Acceptă toate propunerile ({{n}})",
       "revertAll": "Revocă tot",
       "rejectAll": "Respinge tot"
-    }
+    },
+    "emptyTitle": "Încă nu există adnotări",
+    "actionsFor": "Acțiuni pentru adnotarea {{number}}"
   },
   "export": {
     "delete": "Șterge „{{quote}}”. {{comment}}",

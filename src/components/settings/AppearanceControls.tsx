@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, type LucideIcon } from "lucide-react";
@@ -119,18 +119,25 @@ function Controls({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="flex shrink-0 items-center gap-2">{children}</div>;
 }
 
+const PREVIEW_HIDDEN_ZOOM = 150;
+
 export function AppearanceTabLayout({
   testId,
   preview,
   children,
 }: Readonly<{ testId: string; preview: ReactNode; children: ReactNode }>) {
+  const showPreview = useSettingsStore((state) => state.appZoom < PREVIEW_HIDDEN_ZOOM);
   return (
     <div data-testid={testId} className="@container">
       <div
         data-testid={`${testId}-layout`}
-        className="space-y-3 @min-[52rem]:grid @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem] @min-[52rem]:items-start @min-[52rem]:gap-x-5 @min-[52rem]:space-y-0"
+        className={cn(
+          "space-y-3",
+          showPreview &&
+            "@min-[52rem]:grid @min-[52rem]:grid-cols-[minmax(0,1fr)_20rem] @min-[52rem]:items-start @min-[52rem]:gap-x-5 @min-[52rem]:space-y-0",
+        )}
       >
-        {preview}
+        {showPreview ? preview : null}
         <div data-testid={`${testId}-options`} className="space-y-3 @min-[52rem]:col-start-1 @min-[52rem]:row-start-1">
           {children}
         </div>
@@ -324,8 +331,6 @@ export function FontSizeRow({
   testId,
   label,
   description,
-  customOption,
-  customLabel,
   clamp,
   automatic,
 }: Readonly<{
@@ -333,38 +338,40 @@ export function FontSizeRow({
   testId: string;
   label: string;
   description: string;
-  customOption: string;
-  customLabel: string;
   clamp: (value: number) => number;
   automatic?: FontSizeAutomatic;
 }>) {
   const [size, setSize] = useAppearanceSetting(settingKey);
-  const [resets, setResets] = useState(0);
+  const matching = automatic !== undefined && size === automatic.value;
   return (
-    <SettingsRow
-      testId={`settings-row-${testId}`}
-      label={label}
-      description={description}
-      control={
-        <Controls>
-          <ResetSetting setting={label} settingKey={settingKey} onReset={() => setResets((count) => count + 1)} />
+    <>
+      {automatic ? (
+        <SettingsToggleRow
+          testId={`settings-row-${testId}-match`}
+          label={automatic.label}
+          description={automatic.description}
+          checked={matching}
+          onChange={(on) => setSize(on ? automatic.value : clamp(automatic.size))}
+        />
+      ) : null}
+      <SettingsRow
+        testId={`settings-row-${testId}`}
+        label={label}
+        description={description}
+        control={
           <FontSizeControl
-            key={resets}
-            value={size}
+            value={matching ? automatic.size : size}
             onChange={setSize}
             presets={TEXT_FONT_SIZES}
             range={TEXT_FONT_SIZE_RANGE}
             clamp={clamp}
-            customOption={customOption}
-            customLabel={customLabel}
-            automatic={automatic}
+            disabled={matching}
             ariaLabel={label}
-            triggerTestId={`settings-${testId}-trigger`}
-            customTestId={`settings-${testId}-custom`}
+            testId={`settings-${testId}`}
           />
-        </Controls>
-      }
-    />
+        }
+      />
+    </>
   );
 }
 

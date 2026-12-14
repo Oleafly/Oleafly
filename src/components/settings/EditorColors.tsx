@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTranslation } from "react-i18next";
 import { EditorState } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
@@ -183,23 +184,17 @@ export function EditorColors() {
       title={t(($) => $.settings.appearance.editor.colors.title)}
       description={t(($) => $.settings.appearance.editor.colors.description)}
     >
-      <fieldset
-        className="flex select-none flex-wrap items-center gap-2"
-        aria-label={t(($) => $.settings.appearance.editor.colors.modeAriaLabel)}
-      >
-        {MODES.map((option) => (
-          <Button
-            key={option}
-            type="button"
-            size="xs"
-            variant={mode === option ? "default" : "outline"}
-            aria-pressed={mode === option}
-            data-testid={`settings-editor-colors-mode-${option}`}
-            onClick={() => setMode(option)}
-          >
-            {t(($) => $.settings.appearance.editor.colors.mode[option])}
-          </Button>
-        ))}
+      <div className="flex select-none flex-wrap items-center gap-2">
+        <SegmentedControl<Theme>
+          value={mode}
+          onValueChange={setMode}
+          ariaLabel={t(($) => $.settings.appearance.editor.colors.modeAriaLabel)}
+          options={MODES.map((option) => ({
+            value: option,
+            label: t(($) => $.settings.appearance.editor.colors.mode[option]),
+            testId: `settings-editor-colors-mode-${option}`,
+          }))}
+        />
         {customized ? (
           <Button
             type="button"
@@ -215,26 +210,19 @@ export function EditorColors() {
         <span className="text-xs text-muted-foreground" data-testid="settings-editor-colors-theme">
           {t(($) => $.settings.appearance.editor.colors.editing, { theme: themeName })}
         </span>
-      </fieldset>
+      </div>
 
-      <fieldset
-        className="flex select-none flex-wrap gap-1"
-        aria-label={t(($) => $.settings.appearance.editor.colors.previewAriaLabel)}
-      >
-        {PREVIEW_ORDER.map((option) => (
-          <Button
-            key={option}
-            type="button"
-            size="xs"
-            variant={sample === option ? "secondary" : "ghost"}
-            aria-pressed={sample === option}
-            data-testid={`settings-editor-colors-sample-${option}`}
-            onClick={() => setSample(option)}
-          >
-            {PREVIEW_SAMPLES[option].label}
-          </Button>
-        ))}
-      </fieldset>
+      <SegmentedControl<PreviewSample>
+        value={sample}
+        onValueChange={setSample}
+        ariaLabel={t(($) => $.settings.appearance.editor.colors.previewAriaLabel)}
+        className="self-start"
+        options={PREVIEW_ORDER.map((option) => ({
+          value: option,
+          label: PREVIEW_SAMPLES[option].label,
+          testId: `settings-editor-colors-sample-${option}`,
+        }))}
+      />
 
       <EditorColorPreview sample={sample} theme={theme} style={previewStyle} mode={mode} />
 

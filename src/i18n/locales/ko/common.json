@@ -136,5 +136,13 @@
     "styleRule": "스타일 규칙 편집기를 초기화하는 중…",
     "figure": "그림 삽입을 초기화하는 중…",
     "saveSnippet": "스니펫으로 저장을 초기화하는 중…"
+  },
+  "colorPicker": {
+    "area": "채도와 밝기",
+    "areaValue": "채도 {{saturation}}%, 밝기 {{brightness}}%",
+    "hue": "색조",
+    "eyedropper": "화면에서 색 고르기",
+    "format": "색 형식",
+    "value": "색 값"
   }
 }

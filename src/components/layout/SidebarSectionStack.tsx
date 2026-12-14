@@ -21,6 +21,7 @@ import {
 import {
   PANEL_STYLE,
   collapsePanel,
+  rememberExpandSize,
   expandPanel,
   panelLimitProps,
   percent,
@@ -69,6 +70,44 @@ export function reclaimExplorerFillerLayout(
   return nextLayout;
 }
 
+export function keepCollapsedLayout(
+  layout: readonly number[],
+  collapsed: readonly boolean[],
+  shut: number,
+  open: number,
+): number[] | null {
+  const next = [...layout];
+  const filler = layout.length - 1;
+  let pool = 0;
+  collapsed.forEach((closed, at) => {
+    const size = next[at] ?? 0;
+    if (closed && size > shut + 0.1) {
+      pool += size - shut;
+      next[at] = shut;
+    } else if (!closed && size <= shut + 0.1) {
+      pool -= open - size;
+      next[at] = open;
+    }
+  });
+  if (Math.abs(pool) < 0.1) return null;
+  if (pool > 0) {
+    const roomy = collapsed.findIndex((closed, at) => !closed && (next[at] ?? 0) > shut + 0.1);
+    const receiver = roomy >= 0 ? roomy : filler;
+    next[receiver] = (next[receiver] ?? 0) + pool;
+    return next;
+  }
+  let owed = -pool;
+  const donors = [filler, ...collapsed.map((_, at) => at).sort((left, right) => (next[right] ?? 0) - (next[left] ?? 0))];
+  for (const at of donors) {
+    const floor = at === filler ? 0 : collapsed[at] ? shut : open;
+    const give = Math.min(owed, Math.max(0, (next[at] ?? 0) - floor));
+    next[at] = (next[at] ?? 0) - give;
+    owed -= give;
+    if (owed < 0.1) break;
+  }
+  return next;
+}
+
 function defaultSizes(collapsed: readonly boolean[], collapsedSize: number): number[] {
   const closed = collapsed.filter(Boolean).length;
   const open = collapsed.length - closed;
@@ -94,7 +133,7 @@ function SectionHandle({
       style={{ cursor: "row-resize" }}
       className="resize-handle-row group relative z-10 -my-[5px] flex h-2.5 select-none items-center justify-center"
     >
-      <span className="h-0.5 w-8 rounded-full bg-transparent opacity-0 transition-[background-color,opacity] group-hover:bg-ring group-hover:opacity-100 group-focus-visible:bg-ring group-focus-visible:opacity-100 group-data-[separator=active]:bg-ring group-data-[separator=active]:opacity-100" />
+      <span className="h-0.5 w-8 rounded-full bg-transparent opacity-0 transition-[background-color,opacity] group-hover:bg-primary group-hover:opacity-100 group-focus-visible:bg-primary group-focus-visible:opacity-100 group-data-[separator=active]:bg-primary group-data-[separator=active]:opacity-100" />
     </Separator>
   );
 }
@@ -241,15 +280,45 @@ function SectionGroup({
     [groupId, minExpandedSize, panelRef],
   );
 
+  const collapse = useCallback(
+    (index: number) => {
+      const section = sectionsRef.current[index];
+      const panel = section ? panelRef(section.id).current : null;
+      const group = groupRef.current;
+      if (!section || !panel || panel.isCollapsed()) return;
+      const layout = group?.getLayout();
+      const sizes = layout ? panelIds.map((id) => layout[id]) : [];
+      if (!group || !sizes.every((size): size is number => size !== undefined)) {
+        collapsePanel(groupId, section.id, panel);
+        return;
+      }
+      const next = [...sizes];
+      const freed = (next[index] ?? 0) - collapsedSizeRef.current;
+      next[index] = collapsedSizeRef.current;
+      rememberExpandSize(groupId, section.id, sizes[index] ?? 0);
+      const isOpen = (at: number) => at !== index && sectionsRef.current[at] !== undefined && !sectionsRef.current[at].collapsed;
+      let receiver = panelIds.length - 1;
+      for (let at = index - 1; at >= 0; at -= 1) {
+        if (isOpen(at)) {
+          receiver = at;
+          break;
+        }
+      }
+      const below = sectionsRef.current.findIndex((_, at) => at > index && isOpen(at));
+      if (below >= 0) receiver = below;
+      next[receiver] = (next[receiver] ?? 0) + freed;
+      group.setLayout(Object.fromEntries(panelIds.map((id, at) => [id, next[at] ?? 0])));
+    },
+    [groupId, panelIds, panelRef],
+  );
+
   const changeRef = useRef<(next: boolean, id: string) => void>(() => undefined);
   changeRef.current = (next, id) => {
     const index = sectionsRef.current.findIndex((section) => section.id === id);
     const section = sectionsRef.current[index];
     if (!section) return;
     section.onCollapsedChange(next);
-    const panel = panelRef(id).current;
-    if (!panel) return;
-    if (next) collapsePanel(groupId, id, panel);
+    if (next) collapse(index);
     else expand(index);
   };
 
@@ -271,12 +340,33 @@ function SectionGroup({
       if (before === undefined || before === section.collapsed) return;
       const panel = panelRef(section.id).current;
       if (!panel) return;
-      if (section.collapsed && !panel.isCollapsed()) collapsePanel(groupId, section.id, panel);
+      if (section.collapsed && !panel.isCollapsed()) collapse(index);
       else if (!section.collapsed) expand(index);
     });
-  }, [expand, groupId, panelRef, sections]);
+  }, [collapse, expand, panelRef, sections]);
+
+  const settledIds = useRef(ids.join("\n"));
+  const restoreCollapsed = (layout: Layout): boolean => {
+    const group = groupRef.current;
+    const sizes = panelIds.map((id) => layout[id]);
+    if (!group || !sizes.every((size): size is number => size !== undefined)) return false;
+    const next = keepCollapsedLayout(
+      sizes,
+      sectionsRef.current.map((section) => section.collapsed),
+      collapsedSizeRef.current,
+      minExpandedSize,
+    );
+    if (!next) return false;
+    group.setLayout(Object.fromEntries(panelIds.map((id, at) => [id, next[at] ?? 0])));
+    return true;
+  };
 
   const onLayoutChange = (layout: Layout) => {
+    const key = ids.join("\n");
+    if (key !== settledIds.current) {
+      settledIds.current = key;
+      if (restoreCollapsed(layout)) return;
+    }
     const watches: Record<string, CollapseWatch> = {};
     for (const section of sectionsRef.current) {
       watches[section.id] = {

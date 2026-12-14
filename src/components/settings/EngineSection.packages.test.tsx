@@ -60,12 +60,14 @@ beforeEach(() => {
     return null;
   });
   useEngineStore.setState({
+    distributions: null,
+    packagesLoaded: false,
     info: engine,
     installed: [],
     userInstalled: [],
     systemInstalled: [],
     busyPkg: null,
-    loaded: true,
+    loaded: false,
     installing: false,
     packageError: null,
   });

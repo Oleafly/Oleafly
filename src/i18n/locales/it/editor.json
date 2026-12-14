@@ -243,7 +243,6 @@
     "importExport": "Importa ed esporta"
   },
   "shell": {
-    "noFileOpenTab": "Nessun file aperto",
     "closeFile": "Chiudi {{name}}",
     "closeDiffTab": "Chiudi il diff di {{name}}",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Anteprima della pagina non riuscita: {{detail}}",
     "binaryFile": "File binario. Nessuna anteprima disponibile.",
     "managedFileReadOnly": "{{file}} è gestito da Oleafly ed è in sola lettura qui. Le impostazioni del progetto si cambiano da Oleafly stesso, non modificando questo file.",
-    "noFileOpen": "Nessun file aperto.",
-    "noFileOpenHint": "Scegli un file dall'albero per iniziare a scrivere.",
+    "noFileOpen": "Nessun file aperto",
+    "noFileOpenHint": "Scegli un file dall'albero per iniziare a scrivere",
     "linkedFileReadOnly": "{{file}} rimanda a un file fuori da questa cartella, quindi non puoi modificarlo qui. Modificalo dove si trova, per esempio in Zotero.",
     "diffOnDisk": "Su disco",
     "assistantTab": "Aperto dall'assistente",
@@ -453,7 +452,6 @@
     "clear": "Cancella",
     "clearAria": "Cancella il log di compilazione",
     "clearHint": "Nasconde questo log e i suoi errori fino alla prossima compilazione. I file di compilazione restano.",
-    "cleared": "Log cancellato. La prossima compilazione ne scrive uno nuovo.",
     "empty": "L'output della compilazione comparirà qui.",
     "scrollToTop": "Scorri in cima",
     "scrollToBottom": "Scorri in fondo",
@@ -477,7 +475,9 @@
     "fontPackDownloading": "Download in corso…",
     "fontPackFailed": "Non è stato possibile scaricare il pacchetto di font. Controlla la connessione e riprova.",
     "compiledIn": "Compilato in {{seconds}} s senza avvisi né errori.",
-    "compiledClean": "Compilato senza avvisi né errori."
+    "compiledClean": "Compilato senza avvisi né errori.",
+    "clearedTitle": "Log cancellato",
+    "clearedHint": "La prossima compilazione ne scrive uno nuovo"
   },
   "diff": {
     "reloadFailed": "Non è stato possibile ricaricare il diff. Chiudi questa scheda e riaprila.",

@@ -28,6 +28,7 @@ import {
   modelMegabytes,
   openMicrophonePrivacySettings,
   registerDictationTarget,
+  releaseDictation,
   removeDictationModel,
   requestDictation,
   startDictation,
@@ -192,8 +193,8 @@ describe("dictation targets", () => {
     const second = composer();
     const startFirst = vi.fn();
     const startSecond = vi.fn();
-    const stopFirst = registerDictationTarget("one", { start: startFirst, shell: () => first });
-    const stopSecond = registerDictationTarget("two", { start: startSecond, shell: () => second });
+    const stopFirst = registerDictationTarget("one", { start: startFirst, finish: vi.fn(), shell: () => first });
+    const stopSecond = registerDictationTarget("two", { start: startSecond, finish: vi.fn(), shell: () => second });
     second.querySelector("textarea")?.focus();
     expect(requestDictation()).toBe(true);
     expect(startSecond).toHaveBeenCalledTimes(1);
@@ -207,8 +208,8 @@ describe("dictation targets", () => {
     const second = composer();
     const startFirst = vi.fn();
     const startSecond = vi.fn();
-    const stopFirst = registerDictationTarget("one", { start: startFirst, shell: () => first });
-    const stopSecond = registerDictationTarget("two", { start: startSecond, shell: () => second });
+    const stopFirst = registerDictationTarget("one", { start: startFirst, finish: vi.fn(), shell: () => first });
+    const stopSecond = registerDictationTarget("two", { start: startSecond, finish: vi.fn(), shell: () => second });
     markDictationTarget("two");
     expect(requestDictation()).toBe(true);
     expect(startSecond).toHaveBeenCalledTimes(1);
@@ -221,7 +222,7 @@ describe("dictation targets", () => {
   it("skips composers that are not on screen", () => {
     const detached = document.createElement("div");
     const start = vi.fn();
-    const stop = registerDictationTarget("gone", { start, shell: () => detached });
+    const stop = registerDictationTarget("gone", { start, finish: vi.fn(), shell: () => detached });
     expect(requestDictation()).toBe(false);
     expect(start).not.toHaveBeenCalled();
     stop();
@@ -234,7 +235,7 @@ describe("dictation targets", () => {
     vi.advanceTimersByTime(250);
     const start = vi.fn();
     const element = composer();
-    const stop = registerDictationTarget("late", { start, shell: () => element });
+    const stop = registerDictationTarget("late", { start, finish: vi.fn(), shell: () => element });
     expect(start).not.toHaveBeenCalled();
     vi.advanceTimersByTime(100);
     expect(start).toHaveBeenCalledTimes(1);
@@ -244,7 +245,7 @@ describe("dictation targets", () => {
     expect(requestDictation()).toBe(false);
     vi.advanceTimersByTime(6_000);
     const later = vi.fn();
-    const stopLater = registerDictationTarget("later", { start: later, shell: () => element });
+    const stopLater = registerDictationTarget("later", { start: later, finish: vi.fn(), shell: () => element });
     vi.advanceTimersByTime(500);
     expect(later).not.toHaveBeenCalled();
     stopLater();
@@ -253,14 +254,38 @@ describe("dictation targets", () => {
   it("forgets the last composer once it unregisters", () => {
     const element = composer();
     const replaced = vi.fn();
-    const stop = registerDictationTarget("same", { start: replaced, shell: () => element });
+    const stop = registerDictationTarget("same", { start: replaced, finish: vi.fn(), shell: () => element });
     const current = vi.fn();
-    const stopCurrent = registerDictationTarget("same", { start: current, shell: () => element });
+    const stopCurrent = registerDictationTarget("same", { start: current, finish: vi.fn(), shell: () => element });
     markDictationTarget("same");
     stop();
     expect(requestDictation()).toBe(true);
     expect(current).toHaveBeenCalledTimes(1);
     stopCurrent();
     expect(requestDictation()).toBe(false);
+  });
+
+  it("finishes the composer it started when the held keys are let go", () => {
+    const element = composer();
+    const start = vi.fn();
+    const finish = vi.fn();
+    const stop = registerDictationTarget("held", { start, finish, shell: () => element });
+    expect(requestDictation()).toBe(true);
+    releaseDictation();
+    expect(finish).toHaveBeenCalledTimes(1);
+    releaseDictation();
+    expect(finish).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("drops a waiting request when the keys are let go before a composer appears", () => {
+    expect(requestDictation()).toBe(false);
+    releaseDictation();
+    const start = vi.fn();
+    const element = composer();
+    const stop = registerDictationTarget("late", { start, finish: vi.fn(), shell: () => element });
+    vi.advanceTimersByTime(1_000);
+    expect(start).not.toHaveBeenCalled();
+    stop();
   });
 });

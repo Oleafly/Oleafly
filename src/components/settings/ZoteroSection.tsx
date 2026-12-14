@@ -144,14 +144,14 @@ function LocalPanel({ t }: Readonly<{ t: Translate }>) {
         {error ? <IntegrationError>{error}</IntegrationError> : null}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant="outline" disabled={testing} onClick={() => void test()} data-testid="zotero-test">
+        <Button type="button" size="sm" variant="secondary" disabled={testing} onClick={() => void test()} data-testid="zotero-test">
           {testing && <Spinner />}
           {t(($) => $.settings.integrations.zotero.test)}
         </Button>
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={status?.syncing === true}
           onClick={() => void sync({ force: true })}
           data-testid="zotero-sync"
@@ -229,7 +229,7 @@ function AccountPanel({ t }: Readonly<{ t: Translate }>) {
           )}
         </div>
         {connected && (
-          <Button danger variant="outline" size="sm" onClick={() => void disconnect()} disabled={loading}>
+          <Button danger variant="secondary" size="sm" onClick={() => void disconnect()} disabled={loading}>
             {t(($) => $.settings.integrations.actions.disconnect)}
           </Button>
         )}

@@ -355,7 +355,7 @@ describe("ACP assistant acceptance", () => {
     vi.mocked(acpPrompt).mockResolvedValue({ session: session("new", { status: "running", lastSequence: 1 }), permissions: [] });
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
     expect(await ui.findByTestId("assistant-home")).toHaveTextContent("What would you like to do today?");
-    expect(ui.queryByTestId("assistant-home-cards")).not.toBeInTheDocument();
+    expect(ui.getByTestId("assistant-home-card-fixture-skill")).toBeInTheDocument();
     await waitFor(() => expect(ui.getAllByTestId("acp-quick-start")[0]).toHaveTextContent("Literature sweep"));
     expect(ui.queryByTestId("acp-start-conversation")).not.toBeInTheDocument();
     expect(ui.queryByTestId("agent-picker-row")).not.toBeInTheDocument();
@@ -451,7 +451,8 @@ describe("ACP assistant acceptance", () => {
     });
     await waitFor(() => expect(ui.queryByTestId("acp-connecting")).not.toBeInTheDocument());
     expect(trigger(ui)).toHaveAttribute("data-acp-status", "ready");
-    expect(ui.getByTestId("assistant-home")).toHaveTextContent("Research CLI is ready in this project");
+    expect(ui.getByTestId("assistant-home")).toHaveTextContent("What would you like to do today?");
+    expect(ui.getByTestId("assistant-home")).not.toHaveTextContent("ready in this project");
   });
 
   it("goes back quietly when a start from the header is cancelled", async () => {

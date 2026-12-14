@@ -18,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import type {
   CollabCapabilities,
+  CollabConnectionCheck,
   CollabProvider,
   CollabServer,
   CollabSignInCode,
@@ -54,6 +55,7 @@ export const CODE_OFFER_DELAY_MS = 20_000;
 
 const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
 const ADD_LINK = /^oleafly:\/\/server\/add\/?\?/i;
+const NO_CHECKS: readonly CollabConnectionCheck[] = [];
 
 function addLinkTarget(link: string): string | null {
   if (!ADD_LINK.test(link)) return null;
@@ -238,23 +240,31 @@ export function AddServerDialog({
       );
     }
     return (
-      <div className="space-y-2">
-        <InlineAlert>{collabErrorMessage("unreachable")}</InlineAlert>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={connectionTest.state === "running"}
-          onClick={() => void runConnectionTest()}
-        >
-          {t(($) => $.collab.section.server.test)}
-        </Button>
+      <ConnectionChecks
+        checks={connectionTest.state === "done" ? connectionTest.checks : NO_CHECKS}
+        lead={
+          <div className="flex items-center gap-2 bg-destructive/10 py-1.5 pl-3 pr-1.5">
+            <InlineAlert className="flex-1 rounded-none bg-transparent p-0">{collabErrorMessage("unreachable")}</InlineAlert>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="shrink-0 bg-background"
+              disabled={connectionTest.state === "running"}
+              onClick={() => void runConnectionTest()}
+            >
+              {t(($) => $.collab.section.server.test)}
+            </Button>
+          </div>
+        }
+      >
         {connectionTest.state === "running" ? (
-          <LoadingState size="compact" label={t(($) => $.collab.section.checks.running)} />
+          <LoadingState size="compact" className="border-t px-3 py-2" label={t(($) => $.collab.section.checks.running)} />
         ) : null}
-        {connectionTest.state === "done" ? <ConnectionChecks checks={connectionTest.checks} /> : null}
-        {connectionTest.state === "failed" ? <InlineAlert>{connectionTest.message}</InlineAlert> : null}
-      </div>
+        {connectionTest.state === "failed" ? (
+          <InlineAlert className="rounded-none border-t">{connectionTest.message}</InlineAlert>
+        ) : null}
+      </ConnectionChecks>
     );
   };
 
@@ -658,7 +668,7 @@ export function AddServerDialog({
       }}
     >
       <DialogContent
-        className="z-[120] max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-md"
+        className="z-[120] max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-xl"
         overlayClassName="z-[120]"
       >
         <DialogHeader>

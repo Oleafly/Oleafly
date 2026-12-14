@@ -138,5 +138,13 @@
     "styleRule": "Inizializzazione dell'editor delle regole di stile…",
     "figure": "Inizializzazione di Inserisci figura…",
     "saveSnippet": "Inizializzazione di Salva come frammento…"
+  },
+  "colorPicker": {
+    "area": "Saturazione e luminosità",
+    "areaValue": "Saturazione {{saturation}}%, luminosità {{brightness}}%",
+    "hue": "Tonalità",
+    "eyedropper": "Preleva un colore dallo schermo",
+    "format": "Formato colore",
+    "value": "Valore del colore"
   }
 }

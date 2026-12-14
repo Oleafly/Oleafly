@@ -63,7 +63,10 @@
     "copyPathFailed": "Cesta nebyla zkopírována. Zkontrolujte přístup ke schránce a zkuste to znovu."
   },
   "explorer": {
-    "resizeSections": "Změnit velikost sekcí {{first}} a {{second}}"
+    "resizeSections": "Změnit velikost sekcí {{first}} a {{second}}",
+    "sectionViews": "Zobrazení sekcí",
+    "sectionViewsHint": "Zaškrtnutá sekce se tu objeví, jakmile v ní něco bude. {{explorer}}, {{outline}} a {{structure}} jsou zaškrtnuté od začátku.",
+    "sectionViewsAbout": "O zobrazení sekcí"
   },
   "intelligence": {
     "badges": {
@@ -129,8 +132,8 @@
     "ariaLabel": "Osnova dokumentu",
     "collapseHeading": "Sbalit {{title}}",
     "collapseAll": "Sbalit všechny nadpisy",
-    "empty": "V tomto dokumentu nejsou žádné kapitoly ani vložené soubory.",
-    "emptyDetail": "Přidejte nadpis kapitoly a vznikne osnova, kterou lze procházet.",
+    "empty": "V tomto dokumentu nejsou žádné kapitoly ani vložené soubory",
+    "emptyDetail": "Přidejte nadpis kapitoly a vznikne osnova, kterou lze procházet",
     "entryCount_one": "{{count}} položka osnovy",
     "entryCount_few": "{{count}} položky osnovy",
     "entryCount_many": "{{count}} položky osnovy",
@@ -203,6 +206,7 @@
     "closeOthers": "Zavřít ostatní",
     "closeTab": "Zavřít {{title}}",
     "color": "Barva",
+    "customColor": "Vlastní barva",
     "dropRefused_one": "Název tohoto souboru obsahuje řídicí znak, proto ho terminál nezadá.",
     "dropRefused_few": "Názvy {{count}} souborů obsahují řídicí znaky, proto je terminál nezadá.",
     "dropRefused_many": "Názvy {{count}} souboru obsahují řídicí znaky, proto je terminál nezadá.",
@@ -239,6 +243,7 @@
     "newTerminal": "Nový terminál",
     "openInTerminal": "Otevřít v terminálu",
     "settings": "Nastavení terminálu",
+    "minimize": "Minimalizovat terminál",
     "starting": "Spouští se prostředí shell projektu…",
     "stop": {
       "closeMany": "Zavřít terminály",

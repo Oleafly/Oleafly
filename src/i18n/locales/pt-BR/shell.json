@@ -72,7 +72,7 @@
     "tools": "Ferramentas"
   },
   "commandPalette": {
-    "empty": "Nenhum resultado encontrado.",
+    "empty": "Nenhum resultado encontrado",
     "label": "Paleta de comandos",
     "placeholder": "Digite um comando ou busque…"
   },
@@ -909,8 +909,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Busque em todos os arquivos deste projeto.",
-    "noResults": "Nenhum resultado.",
+    "hint": "Busque em todos os arquivos deste projeto",
+    "noResults": "Nenhum resultado",
     "placeholder": "Localizar no projeto…",
     "title": "Busca"
   },
@@ -1011,7 +1011,7 @@
       "localFirst": "O Oleafly é local-first. Todos os projetos ficam no seu disco:",
       "plainFolders": "Cada projeto é uma pasta comum. O histórico Git é opcional, e nada sai da sua máquina a menos que você envie para um servidor Git.",
       "recycleBin": {
-        "clearAll": "Esvaziar",
+        "clearAll": "Esvaziar lixeira",
         "clearFailed": "Não foi possível esvaziar a Lixeira.",
         "clearPartial_one": "{{count}} projeto excluído em definitivo. Os demais continuam na Lixeira.",
         "clearPartial_many": "{{count}} projetos excluídos em definitivo. Os demais continuam na Lixeira.",
@@ -1020,7 +1020,7 @@
         "clearedCount_many": "{{count}} projetos excluídos em definitivo.",
         "clearedCount_other": "{{count}} projetos excluídos em definitivo.",
         "clearing": "Esvaziando…",
-        "confirmClearAction": "Esvaziar a Lixeira",
+        "confirmClearAction": "Esvaziar lixeira",
         "confirmClearDescription": "Isso exclui em definitivo todos os projetos que estão na Lixeira, com os arquivos e o histórico do Git. Esta ação não pode ser desfeita.",
         "confirmClearTitle_one": "Remover {{count}} projeto da Lixeira?",
         "confirmClearTitle_many": "Remover {{count}} projetos da Lixeira?",
@@ -1032,7 +1032,7 @@
         "deleteOne": "Excluir {{name}} em definitivo",
         "deleted": "\"{{name}}\" excluído em definitivo.",
         "deletedAt": "Excluído em {{date}} · {{size}}",
-        "empty": "A Lixeira está vazia.",
+        "empty": "A Lixeira está vazia",
         "loading": "Carregando a Lixeira…",
         "restore": "Restaurar",
         "restoreFailed": "Não foi possível restaurar \"{{name}}\".",

@@ -133,7 +133,7 @@ function BackupRow({
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant="secondary"
         aria-label={t(($) => $.cloud.backups.row.restoreLabel, { date })}
         onClick={() => onRestore(backup)}
       >
@@ -159,7 +159,7 @@ function BackupList({ provider }: Readonly<{ provider: string }>) {
   if (listError && !backups) {
     body = (
       <ErrorState size="compact" message={t(($) => $.cloud.backups.list.failed, { reason: describeError(listError) })}>
-        <Button type="button" size="sm" variant="outline" onClick={() => void loadBackups()}>
+        <Button type="button" size="sm" variant="secondary" onClick={() => void loadBackups()}>
           {t(($) => $.cloud.tryAgain)}
         </Button>
       </ErrorState>
@@ -224,7 +224,7 @@ function BackupsCard() {
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={running}
           data-testid="cloud-backup-now"
           onClick={() => void runNow(false)}

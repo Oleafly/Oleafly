@@ -18,6 +18,7 @@ const kit: TemplatesKit = {
     </button>
   ),
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
+  LanguageTag: ({ label, language }: { language: string; label?: string }) => <span>{label ?? language}</span>,
   Select: () => null,
   useRowWindow,
   t: (key) => key,

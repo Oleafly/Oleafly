@@ -239,7 +239,7 @@ export function WebSearchIntegrationSection() {
             actions={
               saved[connector] && (
                 <IntegrationBusyButton
-                  variant="outline"
+                  variant="secondary"
                   busy={busy[connector]}
                   onClick={() => void removeKey(card)}
                 >

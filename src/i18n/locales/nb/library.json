@@ -39,9 +39,9 @@
     "welcomeDescription": "Skriv, kompiler og korrekturles LaTeX, Typst og Markdown. Hold styr på siteringer, gå gjennom PDF-er, spor endringer i Git, og jobb med AI-modellene du selv velger.",
     "loading": "Leser biblioteket ditt…",
     "noBookmarksTitle": "Ingen bokmerker ennå",
-    "noBookmarksDescription": "Hold pekeren over en bok og klikk på bokmerket for å legge til ett.",
+    "noBookmarksDescription": "Hold pekeren over en bok og klikk på bokmerket for å legge til ett",
     "noMatchesTitle": "Ingen treff",
-    "noMatchesDescription": "Ingen prosjekter passer filtrene som er valgt.",
+    "noMatchesDescription": "Ingen prosjekter passer filtrene som er valgt",
     "columns": {
       "name": "Navn",
       "type": "Type",

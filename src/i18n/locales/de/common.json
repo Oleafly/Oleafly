@@ -137,5 +137,13 @@
     "styleRule": "Editor für Stilregeln wird vorbereitet…",
     "figure": "Abbildung einfügen wird vorbereitet…",
     "saveSnippet": "Als Textbaustein speichern wird vorbereitet…"
+  },
+  "colorPicker": {
+    "area": "Sättigung und Helligkeit",
+    "areaValue": "Sättigung {{saturation}} %, Helligkeit {{brightness}} %",
+    "hue": "Farbton",
+    "eyedropper": "Farbe vom Bildschirm aufnehmen",
+    "format": "Farbformat",
+    "value": "Farbwert"
   }
 }

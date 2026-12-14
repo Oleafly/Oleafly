@@ -63,7 +63,10 @@
     "copyPathFailed": "Ścieżka nie została skopiowana. Sprawdź dostęp do schowka i spróbuj ponownie."
   },
   "explorer": {
-    "resizeSections": "Zmień rozmiar sekcji {{first}} i {{second}}"
+    "resizeSections": "Zmień rozmiar sekcji {{first}} i {{second}}",
+    "sectionViews": "Widoki sekcji",
+    "sectionViewsHint": "Zaznaczona sekcja pojawia się tutaj, gdy coś w niej jest. {{explorer}}, {{outline}} i {{structure}} są zaznaczone od początku.",
+    "sectionViewsAbout": "Informacje o widokach sekcji"
   },
   "intelligence": {
     "badges": {
@@ -129,8 +132,8 @@
     "ariaLabel": "Konspekt dokumentu",
     "collapseHeading": "Zwiń {{title}}",
     "collapseAll": "Zwiń wszystkie nagłówki",
-    "empty": "W tym dokumencie nie ma sekcji ani dołączonych plików.",
-    "emptyDetail": "Dodaj nagłówek sekcji, aby zbudować konspekt do nawigacji.",
+    "empty": "W tym dokumencie nie ma sekcji ani dołączonych plików",
+    "emptyDetail": "Dodaj nagłówek sekcji, aby zbudować konspekt do nawigacji",
     "entryCount_one": "{{count}} pozycja konspektu",
     "entryCount_few": "{{count}} pozycje konspektu",
     "entryCount_many": "{{count}} pozycji konspektu",
@@ -203,6 +206,7 @@
     "closeOthers": "Zamknij pozostałe",
     "closeTab": "Zamknij {{title}}",
     "color": "Kolor",
+    "customColor": "Własny kolor",
     "dropRefused_one": "Nazwa tego pliku zawiera znak sterujący, więc terminal go nie wpisze.",
     "dropRefused_few": "Nazwy {{count}} plików zawierają znaki sterujące, więc terminal ich nie wpisze.",
     "dropRefused_many": "Nazwy {{count}} plików zawierają znaki sterujące, więc terminal ich nie wpisze.",
@@ -239,6 +243,7 @@
     "newTerminal": "Nowy terminal",
     "openInTerminal": "Otwórz w terminalu",
     "settings": "Ustawienia terminala",
+    "minimize": "Zminimalizuj terminal",
     "starting": "Uruchamianie powłoki shell projektu…",
     "stop": {
       "closeMany": "Zamknij terminale",

@@ -17,6 +17,7 @@ import type { AcpAgentStatus } from "@/lib/acp";
 import { cn } from "@/lib/utils";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { AgentImportPanel } from "./AgentImportPanel";
+import { HistoryIcon } from "./HistoryIcon";
 import {
   groupHistory, historyDetail, historyGroupLabel, historyTime, historyTitle, type HistoryEntry,
 } from "./conversation-history";
@@ -84,9 +85,7 @@ function HistoryRow({
   const detailId = useId();
   const timeId = useId();
   const title = historyTitle(entry);
-  const icon = (
-    <MessageCircleMore aria-hidden className={cn("mt-0.5 size-4 shrink-0", current ? "text-primary" : "text-muted-foreground")} />
-  );
+  const icon = <HistoryIcon entry={entry} current={current} />;
   return (
     <li
       data-kind={entry.kind}

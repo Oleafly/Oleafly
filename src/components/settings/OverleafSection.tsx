@@ -90,7 +90,7 @@ export function OverleafSection() {
       actions={
         signedIn && !adding ? (
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             data-testid="overleaf-add-account"
             disabled={signing}
@@ -321,7 +321,7 @@ function GitTokenField({
             danger
             type="button"
             size="sm"
-            variant="outline"
+            variant="secondary"
             data-testid="overleaf-git-token-clear"
             disabled={busy}
             onClick={() => void run(() => overleafGitTokenClear(server, account), false)}

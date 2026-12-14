@@ -33,7 +33,7 @@ function ReviewCard({ review, onReview }: Readonly<{ review: McpRegistryReview; 
         <output className="block text-destructive">{review.unsupportedReason}</output>
       ) : null}
       {!review.unsupportedReason && config ? (
-        <Button type="button" size="xs" variant="outline" onClick={() => onReview(config)}>
+        <Button type="button" size="xs" variant="secondary" onClick={() => onReview(config)}>
           {t(($) => $.settings.mcp.registry.review)}
           <ChevronRight aria-hidden />
         </Button>
@@ -103,7 +103,7 @@ export function McpRegistryBrowser({ onReview }: Readonly<McpRegistryBrowserProp
           {server.reviews.length > 0 ? <div className="space-y-2">{server.reviews.map((review) => <ReviewCard key={review.label} review={review} onReview={onReview} />)}</div> : <p className="text-xs text-muted-foreground">{t(($) => $.settings.mcp.registry.unsupportedEntry)}</p>}
         </article>
       ))}
-      {result?.nextCursor ? <Button type="button" size="xs" variant="outline" disabled={loading} onClick={() => void search(result.nextCursor)}>{loading ? <Spinner /> : null}{t(($) => $.settings.mcp.registry.loadMore)}</Button> : null}
+      {result?.nextCursor ? <Button type="button" size="xs" variant="secondary" disabled={loading} onClick={() => void search(result.nextCursor)}>{loading ? <Spinner /> : null}{t(($) => $.settings.mcp.registry.loadMore)}</Button> : null}
     </section>
   );
 }

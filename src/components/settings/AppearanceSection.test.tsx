@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
+import { pickColor, slide } from "@/lib/test-utils";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -294,20 +296,13 @@ describe("Appearance settings tabs", () => {
     render(<AppearanceSection />);
     await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
 
-    await user.click(screen.getByTestId("settings-editor-keymap-trigger"));
-    await user.click(
-      await screen.findByRole("option", { name: appearance.editor.keymap.options.emacs }),
-    );
+    await user.click(screen.getByTestId("settings-editor-keymap-emacs"));
     expect(useSettingsStore.getState()).toMatchObject({ editorKeymap: "emacs", vim: false });
 
-    await user.click(screen.getByTestId("settings-editor-keymap-trigger"));
-    await user.click(
-      await screen.findByRole("option", { name: appearance.editor.keymap.options.vim }),
-    );
+    await user.click(screen.getByTestId("settings-editor-keymap-vim"));
     expect(useSettingsStore.getState()).toMatchObject({ editorKeymap: "vim", vim: true });
 
-    await user.click(screen.getByTestId("settings-editor-tab-size-trigger"));
-    await user.click(await screen.findByRole("option", { name: "2" }));
+    slide(screen.getByTestId("settings-editor-tab-size"), 2);
     expect(useSettingsStore.getState().editorTabSize).toBe(2);
 
     await user.click(screen.getByTestId("settings-editor-line-height-trigger"));
@@ -357,15 +352,21 @@ describe("Appearance settings tabs", () => {
     expect(useSettingsStore.getState().appIcon).toBe("blue");
   });
 
-  it("sets the app zoom from its list", async () => {
-    const user = userEvent.setup();
-    useSettingsStore.setState({ appZoom: 100 });
+  it("slides the app zoom in 5% steps and the app font size in half pixels", () => {
+    useSettingsStore.setState({ appZoom: 100, appFontSize: 16 });
     render(<AppearanceSection />);
-    await user.click(screen.getByTestId("settings-app-zoom-trigger"));
-    await user.click(await screen.findByRole("option", { name: appearance.app.zoom.option.replace("{{value}}", "125") }));
-    expect(useSettingsStore.getState().appZoom).toBe(125);
-    expect(localStorage.getItem("oleafly.appZoom")).toBe("125");
-    act(() => useSettingsStore.getState().setAppZoom(100));
+    const zoom = screen.getByTestId("settings-app-zoom");
+    expect(zoom).toHaveAttribute("step", "5");
+    slide(zoom, 135);
+    expect(useSettingsStore.getState().appZoom).toBe(135);
+    expect(localStorage.getItem("oleafly.appZoom")).toBe("135");
+
+    slide(screen.getByTestId("settings-app-font-size"), 16.5);
+    expect(useSettingsStore.getState().appFontSize).toBe(16.5);
+    act(() => {
+      useSettingsStore.getState().setAppZoom(100);
+      useSettingsStore.getState().setAppFontSize(16);
+    });
   });
 
   it("locks the editor font and size while the editor uses the app font, and says why", async () => {
@@ -373,13 +374,13 @@ describe("Appearance settings tabs", () => {
     useSettingsStore.setState({ editorUsesAppFont: false });
     render(<AppearanceSection />);
     await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
-    expect(screen.getByTestId("settings-editor-font-size-trigger")).toBeEnabled();
+    expect(screen.getByTestId("settings-editor-font-size")).toBeEnabled();
     expect(screen.getByRole("combobox", { name: appearance.editor.font.label })).toBeEnabled();
     expect(screen.getByRole("combobox", { name: appearance.editor.cjkFont.label })).toBeEnabled();
 
     await user.click(screen.getByRole("switch", { name: appearance.editor.useAppFont.label }));
     expect(useSettingsStore.getState().editorUsesAppFont).toBe(true);
-    expect(screen.getByTestId("settings-editor-font-size-trigger")).toBeDisabled();
+    expect(screen.getByTestId("settings-editor-font-size")).toBeDisabled();
     const font = screen.getByRole("combobox", { name: appearance.editor.font.label });
     expect(font).toBeDisabled();
     expect(screen.getByRole("combobox", { name: appearance.editor.cjkFont.label })).toBeDisabled();
@@ -387,7 +388,7 @@ describe("Appearance settings tabs", () => {
     expect(await screen.findAllByText(appearance.editor.useAppFont.disabledHint)).not.toHaveLength(0);
 
     await user.click(screen.getByRole("switch", { name: appearance.editor.useAppFont.label }));
-    expect(screen.getByTestId("settings-editor-font-size-trigger")).toBeEnabled();
+    expect(screen.getByTestId("settings-editor-font-size")).toBeEnabled();
   });
 
   it("offers letter spacing presets and an exact custom value", async () => {
@@ -416,27 +417,22 @@ describe("Appearance settings tabs", () => {
     act(() => useSettingsStore.setState({ editorLetterSpacing: "normal", editorCustomLetterSpacing: 0 }));
   });
 
-  it("takes an exact editor font size beyond the list", async () => {
+  it("slides the editor font size in half steps and keeps a size saved beyond the presets", async () => {
     const user = userEvent.setup();
     useSettingsStore.setState({ editorFontSize: 13 });
+    const view = render(<AppearanceSection />);
+    await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
+    const slider = screen.getByTestId("settings-editor-font-size");
+    expect(slider).toHaveAttribute("step", "0.5");
+
+    slide(slider, 15.5);
+    expect(useSettingsStore.getState().editorFontSize).toBe(15.5);
+    view.unmount();
+
+    act(() => useSettingsStore.setState({ editorFontSize: 32 }));
     render(<AppearanceSection />);
     await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
-    expect(screen.queryByTestId("settings-editor-font-size-custom")).not.toBeInTheDocument();
-
-    await user.click(screen.getByTestId("settings-editor-font-size-trigger"));
-    await user.click(await screen.findByRole("option", { name: appearance.editor.fontSize.custom }));
-    const field = screen.getByRole("spinbutton", { name: appearance.editor.fontSize.customLabel });
-    expect(field).toHaveValue(13);
-    fireEvent.change(field, { target: { value: "32" } });
-    expect(useSettingsStore.getState().editorFontSize).toBe(32);
-    fireEvent.change(field, { target: { value: "400" } });
-    fireEvent.keyDown(field, { key: "Enter" });
-    expect(useSettingsStore.getState().editorFontSize).toBe(100);
-
-    await user.click(screen.getByTestId("settings-editor-font-size-trigger"));
-    await user.click(await screen.findByRole("option", { name: "14px" }));
-    expect(useSettingsStore.getState().editorFontSize).toBe(14);
-    expect(screen.queryByTestId("settings-editor-font-size-custom")).not.toBeInTheDocument();
+    expect(screen.getByTestId("settings-editor-font-size")).toHaveAttribute("max", "32");
   });
 
   it("shows an exact line height field only for the custom choice", async () => {
@@ -491,10 +487,13 @@ describe("Appearance settings tabs", () => {
     const cursorColor = appearance.editor.cursorColor;
     expect(within(row).queryByRole("button", { name: cursorColor.useTheme })).toBeNull();
     expect(screen.getByTestId("settings-editor-cursor-color-dark")).toHaveAttribute("data-custom", "false");
-    expect(within(row).getByLabelText(cursorColor.pickDark)).toHaveValue("#f8f8f2");
+    expect(within(row).getByRole("button", { name: cursorColor.pickDark }).firstElementChild).toHaveStyle({
+      backgroundColor: "#f8f8f2",
+    });
 
-    fireEvent.change(within(row).getByLabelText(cursorColor.pickLight), { target: { value: "#ff8800" } });
-    fireEvent.change(within(row).getByLabelText(cursorColor.pickDark), { target: { value: "#88ccff" } });
+    pickColor(within(row).getByRole("button", { name: cursorColor.pickLight }), "#ff8800");
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    pickColor(within(row).getByRole("button", { name: cursorColor.pickDark }), "#88ccff");
     expect(useSettingsStore.getState()).toMatchObject({
       editorCursorColorLight: "#ff8800",
       editorCursorColorDark: "#88ccff",
@@ -530,11 +529,10 @@ describe("Appearance settings tabs", () => {
     await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
     const row = screen.getByTestId("settings-row-editor-cursor-width");
     expect(row).toHaveTextContent(appearance.editor.cursorWidth.label);
-    await user.click(screen.getByTestId("settings-editor-cursor-width-trigger"));
-    await user.click(
-      await screen.findByRole("option", { name: fill(appearance.fontSizeOption, { size: "3" }) }),
-    );
+    const slider = screen.getByRole("slider", { name: appearance.editor.cursorWidth.label });
+    slide(slider, 3);
     expect(useSettingsStore.getState().editorCursorWidth).toBe(3);
+    expect(row).toHaveTextContent(fill(appearance.editor.cursorWidth.option, { width: "3" }));
   });
 
   it("changes the editor cursor height", async () => {
@@ -545,10 +543,7 @@ describe("Appearance settings tabs", () => {
     const row = screen.getByTestId("settings-row-editor-cursor-height");
     expect(row).toHaveTextContent(appearance.editor.cursorHeight.label);
     expect(row).toHaveTextContent(appearance.editor.cursorHeight.options.text);
-    await user.click(screen.getByTestId("settings-editor-cursor-height-trigger"));
-    await user.click(
-      await screen.findByRole("option", { name: appearance.editor.cursorHeight.options.line }),
-    );
+    await user.click(within(row).getByRole("radio", { name: appearance.editor.cursorHeight.options.line }));
     expect(useSettingsStore.getState().editorCursorHeight).toBe("line");
   });
 
@@ -695,12 +690,9 @@ describe("Appearance settings tabs", () => {
     render(<AppearanceSection />);
     await user.click(screen.getByRole("tab", { name: appearance.tabs.files }));
 
-    const homeView = screen.getByLabelText(appearance.files.homeView.label);
-    expect(homeView).toHaveTextContent(appearance.files.homeView.grid);
-    await user.click(homeView);
-    await user.click(
-      await screen.findByRole("option", { name: appearance.files.homeView.list }),
-    );
+    const homeView = screen.getByRole("group", { name: appearance.files.homeView.label });
+    expect(within(homeView).getByRole("button", { name: enLibrary.home.gridView })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(homeView).getByRole("button", { name: enLibrary.home.listView }));
     expect(useSettingsStore.getState().homeProjectLayout).toBe("list");
 
     await user.click(
@@ -795,12 +787,7 @@ describe("Appearance settings tabs", () => {
       screen.getByLabelText(appearance.terminal.colors.cursorAriaLabel),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByLabelText(appearance.terminal.fontSize.label));
-    await user.click(
-      await screen.findByRole("option", {
-        name: fill(appearance.fontSizeOption, { size: "16" }),
-      }),
-    );
+    slide(screen.getByTestId("settings-terminal-font-size"), 16);
     await user.click(
       screen.getByLabelText(appearance.terminal.cursorStyle.ariaLabel),
     );
@@ -827,10 +814,7 @@ describe("Appearance settings tabs", () => {
         }),
       }),
     );
-    fireEvent.change(
-      screen.getByLabelText(appearance.terminal.colors.backgroundAriaLabel),
-      { target: { value: "#f8f8f8" } },
-    );
+    pickColor(screen.getByRole("button", { name: appearance.terminal.colors.backgroundAriaLabel }), "#f8f8f8");
 
     expect(useSettingsStore.getState()).toMatchObject({
       terminalFontSize: 16,

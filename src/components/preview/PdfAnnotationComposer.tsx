@@ -109,7 +109,7 @@ function IntentChips({
 }: Readonly<{ intent: PdfAnnotationIntent | null; onIntent: (intent: PdfAnnotationIntent | null) => void }>) {
   const { t } = useTranslation(["annotations"]);
   return (
-    <fieldset aria-label={t(($) => $.annotations.composer.intentLabel)} className="m-0 min-w-0 border-0 p-0">
+    <fieldset aria-label={t(($) => $.annotations.composer.intentLabel)} className="mx-0 min-w-0 border-0 p-0">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         {INTENTS.map((option) => (
           <Chip
@@ -354,7 +354,7 @@ export function PdfAnnotationComposer({
       align="start"
       sideOffset={6}
       ariaLabel={t(($) => $.annotations.composer.title)}
-      className={editing ? "w-90 rounded-composer p-2" : "w-auto p-1"}
+      className={editing ? "w-100 rounded-composer p-2" : "w-auto p-1"}
       onOpenAutoFocus={(event) => {
         if (!editing) event.preventDefault();
       }}

@@ -344,7 +344,7 @@ describe("reading a settings file", () => {
         general: { spellcheck: "yes", language: "klingon" },
         appearance: {
           app: { fontSize: 15, zoom: 133, accentColor: "blue" },
-          editor: { fontSize: 1000, tabSize: 3, colors: { dracula: { background: "red", sparkle: "#000000" } } },
+          editor: { fontSize: 1000, tabSize: 9, colors: { dracula: { background: "red", sparkle: "#000000" } } },
           terminal: { fontWeight: 450 },
           files: "grid",
         },
@@ -359,10 +359,10 @@ describe("reading a settings file", () => {
     expect(read.problems).toEqual([
       { path: "general.spellcheck", issue: { kind: "boolean" } },
       { path: "general.language", issue: expect.objectContaining({ kind: "oneOf" }) },
-      { path: "appearance.app.zoom", issue: expect.objectContaining({ kind: "oneOf" }) },
+      { path: "appearance.app.zoom", issue: { kind: "wholeRange", min: 80, max: 200, step: 5 } },
       { path: "appearance.app.accentColor", issue: { kind: "hexColorOrEmpty" } },
       { path: "appearance.editor.fontSize", issue: { kind: "range", min: 6, max: 100 } },
-      { path: "appearance.editor.tabSize", issue: { kind: "oneOf", values: [2, 4, 8] } },
+      { path: "appearance.editor.tabSize", issue: { kind: "wholeRange", min: 1, max: 8, step: 1 } },
       { path: "appearance.editor.colors.dracula.background", issue: { kind: "hexColor" } },
       { path: "appearance.terminal.fontWeight", issue: { kind: "wholeRange", min: 100, max: 900, step: 100 } },
       { path: "appearance.files", issue: { kind: "object" } },

@@ -1,7 +1,7 @@
 import { type ComponentProps, type CSSProperties, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useDismiss } from "@/components/ui/use-dismiss";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
 type EditorPopoverProps = Readonly<
   { label: string; style: CSSProperties; onClose: () => void } & Omit<ComponentProps<"div">, "ref" | "role" | "aria-label" | "style">
@@ -17,7 +17,7 @@ export function EditorPopover({ label, style, onClose, className, children, ...r
       role="dialog"
       aria-label={label}
       style={style}
-      className={cn("fixed z-50 rounded-lg border bg-popover text-popover-foreground shadow-xl", className)}
+      className={cn("fixed z-50 rounded-lg border text-popover-foreground shadow-xl", FROSTED, className)}
     >
       {children}
     </div>,

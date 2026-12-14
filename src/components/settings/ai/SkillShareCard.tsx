@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AgentLogo } from "@/components/ai/acp/AgentLogo";
 import { useTranslation } from "react-i18next";
 
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
@@ -107,9 +108,10 @@ export function SkillShareCard() {
               data-testid={`skills-share-target-${target.agent}`}
               className="flex items-center justify-between gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs"
             >
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
+                <AgentLogo agentId={target.agent} size={16} />
                 <span className="font-medium">{target.label}</span>
-                <SettingsPath className="ml-1.5 text-muted-foreground" path={target.root} />
+                <SettingsPath className="min-w-0 text-muted-foreground" path={target.root} />
               </div>
               <span className="shrink-0 text-muted-foreground">{statusFor(target)}</span>
             </li>

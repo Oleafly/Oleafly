@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
 const ICON = "shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-3.5";
 const PRESSED = "bg-primary/20 text-foreground hover:bg-primary/25";
@@ -126,7 +126,7 @@ export function FindBar({
     <div
       role="search"
       {...rest}
-      className={cn("flex w-fit items-start gap-1 rounded-lg border bg-popover p-1.5 text-xs text-popover-foreground shadow-xl", className)}
+      className={cn("flex w-fit items-start gap-1 rounded-lg border p-1.5 text-xs text-popover-foreground shadow-xl", FROSTED, className)}
     >
       {replace && (
         <TooltipIconButton

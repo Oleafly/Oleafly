@@ -196,7 +196,7 @@ describe("AvatarStack", () => {
       fireEvent.mouseEnter(avatars[0]?.parentElement as Element);
       act(() => vi.advanceTimersByTime(400));
       const tip = screen.getByRole("tooltip");
-      expect(tip).toHaveClass("max-w-xs");
+      expect(tip).toHaveClass("max-w-md");
       expect(within(tip).getByTestId("card")).toHaveTextContent("Alice Chen card");
     } finally {
       vi.useRealTimers();

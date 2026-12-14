@@ -143,26 +143,34 @@ describe("DictationNotice", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Dictation failed: Whisper failed");
   });
 
-  it("downloads a missing model with its size and closes once it is ready", async () => {
+  it("lets you choose a model to download and closes once the chosen one is ready", async () => {
     const dismiss = vi.fn();
-    const download = vi.fn(async () => {
-      useDictationStore.setState({ progress: { base: 0.42 } });
+    const missing = [
+      { id: "base" as const, bytes: 59_707_625, state: "missing" as const },
+      { id: "small" as const, bytes: 190_085_487, state: "missing" as const },
+      { id: "large-v3-turbo" as const, bytes: 809_000_000, state: "missing" as const },
+    ];
+    const download = vi.fn(async (id: string) => {
+      useDictationStore.setState((state) => ({
+        models: (state.models ?? []).map((model) => (model.id === id ? { ...model, state: "ready" as const } : model)),
+      }));
       return true;
     });
-    useDictationStore.setState({ download });
+    useDictationStore.setState({ model: "small", models: missing, refreshModels: vi.fn(async () => {}), download });
     render(
       <DictationNotice
-        problem={{ code: "modelMissing", model: "base", bytes: 59_707_625 }}
+        problem={{ code: "modelMissing", model: "small", bytes: 190_085_487 }}
         privacySettings
         onDismiss={dismiss}
       />,
     );
     expect(screen.getByRole("alert")).toHaveTextContent(text.modelMissing);
-    fireEvent.click(screen.getByRole("button", { name: "Download model (57 MB)" }));
+    fireEvent.click(screen.getByRole("button", { name: text.chooseModel }));
+    fireEvent.click(await screen.findByTestId("dictation-model-download-base"));
     expect(download).toHaveBeenCalledWith("base");
+    expect(dismiss).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("dictation-model-download-small"));
     await waitFor(() => expect(dismiss).toHaveBeenCalledTimes(1));
-    expect(screen.getByTestId("dictation-download")).toHaveTextContent("Downloading model (42%)");
-    expect(screen.getByTestId("dictation-download")).toBeDisabled();
   });
 
   it("keeps the notice and shows why a download failed", async () => {
@@ -171,7 +179,12 @@ describe("DictationNotice", () => {
       useDictationStore.setState({ failures: { small: "disk full" } });
       return false;
     });
-    useDictationStore.setState({ download });
+    useDictationStore.setState({
+      model: "small",
+      models: [{ id: "small", bytes: 190_085_487, state: "missing" }],
+      refreshModels: vi.fn(async () => {}),
+      download,
+    });
     render(
       <DictationNotice
         problem={{ code: "modelMissing", model: "small", bytes: 190_085_487 }}
@@ -179,7 +192,8 @@ describe("DictationNotice", () => {
         onDismiss={dismiss}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Download model (181 MB)" }));
+    fireEvent.click(screen.getByRole("button", { name: text.chooseModel }));
+    fireEvent.click(await screen.findByTestId("dictation-model-download-small"));
     expect(await screen.findByText("The download failed: disk full")).toBeInTheDocument();
     expect(dismiss).not.toHaveBeenCalled();
   });

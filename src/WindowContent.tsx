@@ -30,7 +30,7 @@ import { AppIcon } from "@/lib/app-icon";
 import { AppAppearance } from "@/lib/app-appearance";
 import { AdminConsoleSlot } from "@/components/collab/CollabSlots";
 
-export type WindowView = "main" | "update" | "preview" | "present" | "presenter" | "admin" | "capture";
+export type WindowView = "main" | "update" | "preview" | "present" | "presenter" | "admin" | "capture" | "log";
 
 const queryClient = appQueryClient();
 
@@ -126,6 +126,7 @@ const SaveSnippetDialog = mountOnFirstOpen(
   () => useSaveSnippetDialog.getState().close(),
   { loading: <OpeningIndicator surface="saveSnippet" /> },
 );
+const LogWindow = lazy(() => import("@/features/logs/LogWindow").then((module) => ({ default: module.LogWindow })));
 const PresentationWindow = lazy(() =>
   import("@/components/presentation/PresentationWindow").then((module) => ({ default: module.PresentationWindow })),
 );
@@ -204,6 +205,17 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
           <QuickCaptureWindow />
         </Suspense>
         <Announcer />
+      </ThemeProvider>
+    );
+  }
+  if (view === "log") {
+    return (
+      <ThemeProvider>
+        <StoredAppTypography />
+        <AppZoom />
+        <Suspense fallback={null}>
+          <LogWindow />
+        </Suspense>
       </ThemeProvider>
     );
   }

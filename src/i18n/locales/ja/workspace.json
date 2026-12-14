@@ -63,7 +63,10 @@
     "copyPathFailed": "パスはコピーされませんでした。クリップボードへのアクセスを確認してもう一度お試しください。"
   },
   "explorer": {
-    "resizeSections": "{{first}} と {{second}} のサイズを変更"
+    "resizeSections": "{{first}} と {{second}} のサイズを変更",
+    "sectionViews": "セクションの表示",
+    "sectionViewsHint": "チェックしたセクションは、内容があるときにここに表示されます。{{explorer}}、{{outline}}、{{structure}} は最初からチェックされています。",
+    "sectionViewsAbout": "セクションの表示について"
   },
   "intelligence": {
     "badges": {
@@ -123,8 +126,8 @@
     "ariaLabel": "文書のアウトライン",
     "collapseHeading": "{{title}} を折りたたむ",
     "collapseAll": "すべての見出しを折りたたむ",
-    "empty": "この文書にセクションやインクルードはありません。",
-    "emptyDetail": "セクション見出しを追加すると、たどれるアウトラインができます。",
+    "empty": "この文書にセクションやインクルードはありません",
+    "emptyDetail": "セクション見出しを追加すると、たどれるアウトラインができます",
     "entryCount_other": "アウトラインの項目 {{count}} 件",
     "expandHeading": "{{title}} を展開",
     "expandAll": "すべての見出しを展開",
@@ -191,6 +194,7 @@
     "closeOthers": "ほかを閉じる",
     "closeTab": "{{title}} を閉じる",
     "color": "色",
+    "customColor": "カスタムカラー",
     "dropRefused_other": "ファイル名 {{count}} 件に制御文字が含まれているため、ターミナルには入力しません。",
     "errors": {
       "input": "shell が入力を受け付けられませんでした",
@@ -224,6 +228,7 @@
     "newTerminal": "新規ターミナル",
     "openInTerminal": "ターミナルで開く",
     "settings": "ターミナルの設定",
+    "minimize": "ターミナルを最小化",
     "starting": "プロジェクトの shell を起動しています…",
     "stop": {
       "closeMany": "ターミナルを閉じる",

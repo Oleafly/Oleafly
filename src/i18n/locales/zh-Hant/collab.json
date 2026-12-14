@@ -5,11 +5,7 @@
       "title": "伺服器",
       "add": "新增伺服器",
       "loading": "正在載入你的伺服器…",
-      "loadFailed": "Oleafly 無法載入你的伺服器。",
-      "empty": {
-        "title": "尚未新增伺服器",
-        "description": "請向負責你團隊伺服器的人索取位址，然後在這裡新增。"
-      }
+      "loadFailed": "Oleafly 無法載入你的伺服器。"
     },
     "server": {
       "signedIn": "已登入",
@@ -133,6 +129,83 @@
           "fail": "你的時鐘與伺服器的時鐘相差太多。請檢查這台電腦的日期與時間。",
           "info": "你的時鐘與伺服器的時鐘略有差距。",
           "skipped": "先前的檢查失敗，因此未檢查。"
+        }
+      }
+    },
+    "setup": {
+      "title": "設定協作",
+      "intro": "伺服器會在專案成員之間傳遞編輯、評論和檔案。每個人都把專案以真實檔案的形式保存在自己的電腦上，並在本機編譯。離線時做的變更會在之後同步。大家用已有的帳戶登入，例如 GitHub 或學校的登入帳號。",
+      "needs": "你需要",
+      "stepGet": {
+        "title": "準備伺服器",
+        "hint": "選擇適合你的方式。"
+      },
+      "paths": {
+        "join": {
+          "name": "加入伺服器",
+          "hint": "你團隊中有人在架設伺服器，可以告訴你位址。"
+        },
+        "local": {
+          "name": "在這台電腦上試用",
+          "hint": "只有你能連線。適合初次體驗。"
+        },
+        "host": {
+          "name": "為團隊架設伺服器",
+          "hint": "需要一台一直開機的 Linux 機器和一個網域名稱。"
+        }
+      },
+      "join": {
+        "ask": "向管理伺服器的人索取兩樣東西。",
+        "address": "伺服器位址，例如 {{example}}。",
+        "wayIn": "存取權限。對方會用你的電子郵件地址、GitHub 使用者名稱或你所屬機構的網域加入你。",
+        "link": "如果伺服器寄了郵件給你，郵件中的「Add to Oleafly」連結會幫你新增伺服器。"
+      },
+      "local": {
+        "docker": "這台電腦上的 Docker Desktop，或 Linux 上的 Docker。",
+        "github": "一個 GitHub 帳戶，用來為伺服器建立登入應用程式。沒有登入方式，伺服器就無法啟動。",
+        "appTitle": "在 GitHub 上建立登入應用程式。",
+        "appBody": "在 GitHub 上依序開啟「Settings」、「Developer settings」、「OAuth apps」，然後選擇「New OAuth App」。填入下面兩個位址。接著複製用戶端 ID，並產生用戶端密鑰。",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "開啟 GitHub 的 Developer settings",
+        "startTitle": "啟動伺服器。",
+        "startBody": "在終端機中執行以下指令，並把預留位置換成你的用戶端 ID 和密鑰。",
+        "codeTitle": "找到設定碼。",
+        "codeBody": "執行以下指令，找到以「Setup code」開頭的那一行。",
+        "note": "這台電腦進入睡眠時，測試伺服器會停止，其他人也無法連線。"
+      },
+      "host": {
+        "machineTitle": "一台一直開機的 Linux 機器。",
+        "machineBody": "剛開始時，向主機代管業者租用一台小型虛擬機器就夠了。在 Mac 或 Windows 電腦上，透過 SSH 連線到它。",
+        "domain": "一個指向該機器的網域名稱，例如 {{example}}，並開放 80 和 443 連接埠。",
+        "signInTitle": "讓大家登入的方式。",
+        "signInBody": "GitHub OAuth 應用程式，或透過 OpenID Connect 使用你學校的登入。電子郵件是選用的。設定後，伺服器就能寄送邀請。",
+        "installTitle": "在該機器上執行安裝程式。",
+        "installBody": "它會視需要安裝 Docker 並設定 HTTPS。它會詢問你的網域、伺服器名稱以及大家的登入方式，並顯示要提供給 GitHub 或學校的回呼位址。",
+        "codeTitle": "保存好設定碼。",
+        "codeBody": "安裝程式完成時會顯示一組一次性的設定碼。如需再次查看，請在該機器上執行以下指令。",
+        "note": "專案在伺服器上不會加密，所以請在團隊信任的機器上執行它。",
+        "guide": "閱讀伺服器指南",
+        "guideHint": "也涵蓋 Docker Compose、Coolify、Render、Railway，以及不使用 Docker 的 Linux 架設方式。"
+      },
+      "stepAdd": {
+        "title": "在這裡新增",
+        "join": "選擇「新增伺服器」，輸入位址，然後用伺服器提供的方式登入。登入時會開啟瀏覽器。Oleafly 絕不會看到你的密碼。",
+        "local": "選擇「新增伺服器」並輸入 {{address}}，要包含 http 部分，否則 Oleafly 會使用 https。輸入設定碼，然後用 GitHub 登入。你會成為伺服器的管理員。",
+        "host": "選擇「新增伺服器」，輸入伺服器位址和設定碼，然後登入。第一個使用設定碼的人會成為伺服器的管理員，所以只把它貼到 Oleafly 中。"
+      },
+      "stepNext": {
+        "join": {
+          "title": "開啟與你分享的內容",
+          "body": "與你分享的專案會顯示在你的專案庫的「與你分享的專案」中。如果伺服器提示你還不在名單上，請聯絡管理員把你加入。"
+        },
+        "local": {
+          "title": "分享一個專案",
+          "body": "在測試伺服器上分享你的一個專案，看看它如何運作。若要和其他人一起寫作，請架設一個他們能連線的伺服器。"
+        },
+        "host": {
+          "title": "讓團隊成員加入",
+          "body": "在「管理伺服器」中，用電子郵件地址、GitHub 使用者名稱或你所屬機構的網域加入成員。接著把伺服器位址傳給他們。他們會用和你一樣的方式新增伺服器。"
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "這個專案是位於 Oleafly 之外的資料夾。Oleafly 會將它複製到你的專案庫，並分享該副本。原本的資料夾不會被更動。",
     "editCopy": "這是分享的副本。從現在起請編輯這份副本，而不是原本的資料夾。",
     "serverLabel": "伺服器",
-    "noServers": "請先登入協作伺服器，再回到這裡分享。",
-    "noServersYet": "新增協作伺服器並登入後，即可分享這個專案。",
+    "noServers": "請先登入協作伺服器，再回到這裡分享",
+    "noServersYet": "新增協作伺服器並登入後，即可分享這個專案",
     "addOleafly": "新增 Oleafly 伺服器",
     "openSettings": "開啟協作設定",
     "checking": "正在檢查專案…",
@@ -565,8 +638,8 @@
     "uploading": "正在上傳圖片和其他檔案：{{done}}/{{total}}",
     "saving": "正在把專案儲存到伺服器…",
     "failed": "分享未完成，因此沒有分享任何內容。",
-    "projectNotesShared": "專案筆記會分享給這個專案的每個人，個人筆記則只有你看得到。",
-    "personalNotesPrivate": "個人筆記只有你看得到。只有專案筆記資料夾中的筆記會被分享。",
+    "projectNotesShared": "專案筆記會分享給這個專案的每個人，個人筆記則只有你看得到",
+    "personalNotesPrivate": "個人筆記只有你看得到。只有專案筆記資料夾中的筆記會被分享",
     "unlinkOverleaf": "取消與 Overleaf 的連結",
     "unlinkOverleafDescription": "這個專案的即時編輯將會停止。你的副本會保留在這台電腦上，共同作者的線上專案維持不變。"
   },

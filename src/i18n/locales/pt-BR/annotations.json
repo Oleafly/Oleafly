@@ -84,22 +84,22 @@
   "panel": {
     "title": "Anotações",
     "close": "Fechar anotações",
-    "empty": "Selecione um texto no PDF e escolha Comentar, Excluir, Substituir ou Inserir. Ou ative Anotar uma área e arraste um quadro em volta de uma equação ou figura. Revisar com IA lê seus arquivos-fonte e adiciona uma anotação para cada problema que encontra.",
+    "empty": "Selecione um texto no PDF e escolha Comentar, Excluir, Substituir ou Inserir. Ou ative Anotar uma área e arraste um quadro em volta de uma equação ou figura. Revisar com IA lê seus arquivos-fonte e adiciona uma anotação para cada problema que encontra",
     "failed": "Não foi possível salvar as anotações. {{error}}",
     "readOnly": "Salvas por um Oleafly mais recente. Atualize para editar.",
     "setAside": "Não foi possível ler o arquivo de anotações, então um novo foi iniciado.",
     "page": "p. {{page}}",
     "quoted": "“{{quote}}”",
     "groups": {
-      "ai": "Revisão com IA · {{count}}",
-      "mine": "Suas anotações · {{count}}",
-      "placing": "A posicionar · {{count}}",
-      "done": "Concluídas · {{count}}"
+      "ai": "Revisão com IA",
+      "mine": "Suas anotações",
+      "placing": "A posicionar",
+      "done": "Concluídas"
     },
     "filter": {
       "label": "Anotações a mostrar",
-      "open": "Abertas {{n}}",
-      "done": "Concluídas {{n}}",
+      "open": "Abertas",
+      "done": "Concluídas",
       "all": "Todas"
     },
     "notFound": "Este trecho não foi encontrado no novo PDF.",
@@ -121,15 +121,15 @@
     "aiStopped": "A revisão com IA não terminou. {{reason}}",
     "aiRetry": "Tente de novo ou escolha outro modelo em Configurações, Assistente de IA.",
     "aiBusy": "Já há uma revisão com IA em andamento.",
-    "export": "Exportar o PDF com anotações",
+    "export": "Exportar PDF com anotações",
     "exported": "PDF com anotações exportado.",
     "exportFailed": "Não foi possível exportar o PDF.",
     "exportStale": "Este não é o PDF mais recente, por isso não foi exportado. Compile de novo e tente outra vez.",
     "loading": "Carregando anotações",
     "resolveButton": "Resolver",
     "reopenButton": "Reabrir",
-    "noneOpen": "Nenhuma anotação aberta.",
-    "noneDone": "Ainda não há anotações concluídas.",
+    "noneOpen": "Nenhuma anotação aberta",
+    "noneDone": "Ainda não há anotações concluídas",
     "more": "Mais",
     "revise": "Revisar",
     "apply": "Aplicar",
@@ -172,7 +172,9 @@
       "acceptAll": "Aceitar todas as propostas ({{n}})",
       "revertAll": "Reverter tudo",
       "rejectAll": "Recusar tudo"
-    }
+    },
+    "emptyTitle": "Nenhuma anotação ainda",
+    "actionsFor": "Ações da anotação {{number}}"
   },
   "export": {
     "delete": "Excluir “{{quote}}”. {{comment}}",

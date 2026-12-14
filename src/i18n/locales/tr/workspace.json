@@ -63,7 +63,10 @@
     "copyPathFailed": "Yol kopyalanmadı. Pano erişimini denetleyip yeniden deneyin."
   },
   "explorer": {
-    "resizeSections": "{{first}} ve {{second}} bölümlerini yeniden boyutlandır"
+    "resizeSections": "{{first}} ve {{second}} bölümlerini yeniden boyutlandır",
+    "sectionViews": "Bölüm görünümleri",
+    "sectionViewsHint": "İşaretli bir bölüm, içinde bir şey olduğunda burada görünür. {{explorer}}, {{outline}} ve {{structure}} başta işaretlidir.",
+    "sectionViewsAbout": "Bölüm görünümleri hakkında"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Belge anahattı",
     "collapseHeading": "{{title}} başlığını daralt",
     "collapseAll": "Tüm başlıkları daralt",
-    "empty": "Bu belgede bölüm veya dahil etme yok.",
-    "emptyDetail": "Gezilebilir bir anahat oluşturmak için bir bölüm başlığı ekleyin.",
+    "empty": "Bu belgede bölüm veya dahil etme yok",
+    "emptyDetail": "Gezilebilir bir anahat oluşturmak için bir bölüm başlığı ekleyin",
     "entryCount_one": "{{count}} anahat ögesi",
     "entryCount_other": "{{count}} anahat ögesi",
     "expandHeading": "{{title}} başlığını genişlet",
@@ -195,6 +198,7 @@
     "closeOthers": "Diğerlerini kapat",
     "closeTab": "{{title}} sekmesini kapat",
     "color": "Renk",
+    "customColor": "Özel renk",
     "dropRefused_one": "Bu dosyanın adında bir denetim karakteri var, bu yüzden terminal onu yazmaz.",
     "dropRefused_other": "{{count}} dosyanın adında denetim karakterleri var, bu yüzden terminal bunları yazmaz.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Yeni terminal",
     "openInTerminal": "Terminalde aç",
     "settings": "Terminal ayarları",
+    "minimize": "Terminali simge durumuna küçült",
     "starting": "Proje shell'i başlatılıyor…",
     "stop": {
       "closeMany": "Terminalleri kapat",

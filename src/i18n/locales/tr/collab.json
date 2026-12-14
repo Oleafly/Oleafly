@@ -5,11 +5,7 @@
       "title": "Sunucular",
       "add": "Sunucu ekle",
       "loading": "Sunucularınız yükleniyor…",
-      "loadFailed": "Oleafly sunucularınızı yükleyemedi.",
-      "empty": {
-        "title": "Henüz sunucu yok",
-        "description": "Grubunuzun sunucusunu çalıştıran kişiden sunucunun adresini isteyin, ardından buraya ekleyin."
-      }
+      "loadFailed": "Oleafly sunucularınızı yükleyemedi."
     },
     "server": {
       "signedIn": "Oturum açık",
@@ -133,6 +129,83 @@
           "fail": "Sizin saatinizle sunucunun saati arasında büyük bir fark var. Bu bilgisayarın tarih ve saatini kontrol edin.",
           "info": "Saatiniz sunucunun saatinden biraz farklı.",
           "skipped": "Önceki bir denetim başarısız olduğu için denetlenmedi."
+        }
+      }
+    },
+    "setup": {
+      "title": "İş birliğini ayarlayın",
+      "intro": "Sunucu, bir projedeki kişiler arasında düzenlemeleri, yorumları ve dosyaları taşır. Herkes projeyi kendi bilgisayarında gerçek dosyalar olarak tutar ve orada derler. Çevrimdışıyken yapılan değişiklikler daha sonra eşitlenir. Kişiler, GitHub ya da üniversite girişi gibi zaten sahip oldukları bir hesapla oturum açar.",
+      "needs": "Gerekenler",
+      "stepGet": {
+        "title": "Bir sunucu edinin",
+        "hint": "Size uyan yolu seçin."
+      },
+      "paths": {
+        "join": {
+          "name": "Bir sunucuya katılın",
+          "hint": "Grubunuzdan biri bir sunucu çalıştırıyor ve size adresini verebilir."
+        },
+        "local": {
+          "name": "Bu bilgisayarda deneyin",
+          "hint": "Ona yalnızca siz erişebilirsiniz. İlk bakış için uygundur."
+        },
+        "host": {
+          "name": "Grubunuz için bir sunucu çalıştırın",
+          "hint": "Sürekli açık kalan bir Linux makinesi ve bir alan adı gerekir."
+        }
+      },
+      "join": {
+        "ask": "Sunucuyu çalıştıran kişiden iki şey isteyin.",
+        "address": "Sunucunun adresi, örneğin {{example}}.",
+        "wayIn": "Bir giriş yolu. Sizi e-posta adresinizle, GitHub kullanıcı adınızla ya da kurumunuzun alan adıyla eklerler.",
+        "link": "Sunucu size e-posta gönderdiyse, içindeki Add to Oleafly bağlantısı sunucuyu sizin için ekler."
+      },
+      "local": {
+        "docker": "Bu bilgisayarda Docker Desktop ya da Linux'ta Docker.",
+        "github": "Sunucu için bir oturum açma uygulaması oluşturmak üzere bir GitHub hesabı. Sunucu, oturum açma yolu olmadan başlamaz.",
+        "appTitle": "GitHub'da bir oturum açma uygulaması oluşturun.",
+        "appBody": "GitHub'da sırayla Settings, Developer settings ve OAuth apps sayfalarını açın, ardından New OAuth App seçeneğini seçin. Bu iki adresi girin. Sonra istemci kimliğini kopyalayın ve bir istemci gizli anahtarı oluşturun.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "GitHub Developer settings sayfasını aç",
+        "startTitle": "Sunucuyu başlatın.",
+        "startBody": "Bunu bir terminalde çalıştırın ve yer tutucuların yerine kendi istemci kimliğinizi ve gizli anahtarınızı yazın.",
+        "codeTitle": "Kurulum kodunu bulun.",
+        "codeBody": "Bunu çalıştırın ve Setup code ile başlayan satırı arayın.",
+        "note": "Test sunucusu bu bilgisayar uyku moduna geçtiğinde durur ve başka kimse ona erişemez."
+      },
+      "host": {
+        "machineTitle": "Sürekli açık kalan bir Linux makinesi.",
+        "machineBody": "Başlangıç için bir barındırma şirketinden alınan küçük bir sanal makine yeterlidir. Mac'ten ya da Windows PC'den makineye SSH ile bağlanın.",
+        "domain": "Makineyi gösteren, {{example}} gibi bir alan adı ve açık 80 ile 443 numaralı bağlantı noktaları.",
+        "signInTitle": "Kişilerin oturum açması için bir yol.",
+        "signInBody": "Bir GitHub OAuth uygulaması ya da OpenID Connect üzerinden üniversitenizin girişi. E-posta isteğe bağlıdır. E-posta ile sunucu davet gönderebilir.",
+        "installTitle": "Yükleyiciyi o makinede çalıştırın.",
+        "installBody": "Gerekirse Docker'ı yükler ve HTTPS'yi ayarlar. Alan adınızı, sunucu için bir adı ve kişilerin nasıl oturum açacağını sorar, ardından GitHub'a ya da üniversitenize vereceğiniz geri çağırma adresini gösterir.",
+        "codeTitle": "Kurulum kodunu saklayın.",
+        "codeBody": "Yükleyici bittiğinde tek kullanımlık bir kurulum kodu yazdırır. Kodu yeniden görmek için bunu makinede çalıştırın.",
+        "note": "Projeler sunucuda şifrelenmez, bu yüzden sunucuyu grubunuzun güvendiği bir makinede çalıştırın.",
+        "guide": "Sunucu kılavuzunu okuyun",
+        "guideHint": "Docker Compose, Coolify, Render, Railway ve Docker olmadan Linux da anlatılır."
+      },
+      "stepAdd": {
+        "title": "Buraya ekleyin",
+        "join": "Sunucu ekle seçeneğini seçin, adresi girin ve sunucunun sunduğu seçeneklerden biriyle oturum açın. Oturum açmak için tarayıcınız açılır. Oleafly parolanızı hiçbir zaman görmez.",
+        "local": "Sunucu ekle seçeneğini seçin ve {{address}} adresini http kısmıyla birlikte girin, aksi halde Oleafly https kullanır. Kurulum kodunu girin, ardından GitHub ile oturum açın. Sunucunun yöneticisi siz olursunuz.",
+        "host": "Sunucu ekle seçeneğini seçin, sunucunuzun adresini ve kurulum kodunu girin, ardından oturum açın. Kodu ilk kullanan kişi sunucunun yöneticisi olur, bu yüzden kodu yalnızca Oleafly'ye yapıştırın."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Sizinle paylaşılanları açın",
+          "body": "Sizinle paylaşılan projeler kitaplığınızda Sizinle paylaşılanlar altında görünür. Sunucu henüz listesinde olmadığınızı söylerse yöneticisinden sizi eklemesini isteyin."
+        },
+        "local": {
+          "title": "Bir proje paylaşın",
+          "body": "Nasıl çalıştığını görmek için projelerinizden birini test sunucusunda paylaşın. Başkalarıyla birlikte yazmak için onların erişebileceği bir sunucu kurun."
+        },
+        "host": {
+          "title": "Grubunuzu içeri alın",
+          "body": "Sunucuyu yönet bölümünde kişileri e-posta adresi, GitHub kullanıcı adı ya da kurumunuzun alan adıyla ekleyin. Ardından onlara sunucunun adresini gönderin. Onlar da sunucuyu sizin eklediğiniz gibi ekler."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Bu proje, Oleafly dışındaki bir klasör. Oleafly onu kitaplığınıza kopyalar ve bu kopyayı paylaşır. Özgün klasöre dokunulmaz.",
     "editCopy": "Bu, paylaşılan kopyadır. Bundan sonra özgün klasörü değil, bu kopyayı düzenleyin.",
     "serverLabel": "Sunucu",
-    "noServers": "Önce bir iş birliği sunucusunda oturum açın, ardından paylaşmak için buraya dönün.",
-    "noServersYet": "Bu projeyi paylaşmak için bir iş birliği sunucusu ekleyin ve oturum açın.",
+    "noServers": "Önce bir iş birliği sunucusunda oturum açın, ardından paylaşmak için buraya dönün",
+    "noServersYet": "Bu projeyi paylaşmak için bir iş birliği sunucusu ekleyin ve oturum açın",
     "addOleafly": "Oleafly sunucusunu ekle",
     "openSettings": "İş Birliği ayarlarını aç",
     "checking": "Proje denetleniyor…",
@@ -565,8 +638,8 @@
     "uploading": "Şekiller ve diğer dosyalar yükleniyor: {{done}} / {{total}}",
     "saving": "Proje sunucuya kaydediliyor…",
     "failed": "Paylaşım tamamlanmadı, bu yüzden hiçbir şey paylaşılmadı.",
-    "projectNotesShared": "Projenin notları bu projedeki herkesle paylaşılır. Kişisel notlar gizli kalır.",
-    "personalNotesPrivate": "Kişisel notlar gizli kalır. Yalnızca projenin notlar klasöründeki notlar paylaşılır.",
+    "projectNotesShared": "Projenin notları bu projedeki herkesle paylaşılır. Kişisel notlar gizli kalır",
+    "personalNotesPrivate": "Kişisel notlar gizli kalır. Yalnızca projenin notlar klasöründeki notlar paylaşılır",
     "unlinkOverleaf": "Overleaf bağlantısını kaldır",
     "unlinkOverleafDescription": "Bu projede canlı düzenleme durur. Kopyanız bu bilgisayarda kalır, ortak yazarlarınız da çevrimiçi projeyi olduğu gibi kullanmaya devam eder."
   },

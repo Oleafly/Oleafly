@@ -79,6 +79,20 @@ async function chooseEditorSetting(page: Page, testId: string, optionLabel: stri
   await closeSettings(page);
 }
 
+async function pickEditorSetting(page: Page, testId: string) {
+  await openEditorAppearanceTab(page);
+  await page.click(`[data-testid="${testId}"]`);
+  await closeSettings(page);
+}
+
+async function stepEditorSlider(page: Page, testId: string, key: "ArrowLeft" | "ArrowRight", times: number) {
+  await openEditorAppearanceTab(page);
+  for (let step = 0; step < times; step += 1) {
+    await page.press(`[data-testid="${testId}"]`, key);
+  }
+  await closeSettings(page);
+}
+
 async function pressInEditor(
   page: Page,
   key: string,
@@ -465,7 +479,7 @@ test("the keybinding mode switches between Default, Emacs and Vim", async ({
   test.setTimeout(240_000);
   await openPrefsProject(tauriPage);
 
-  await chooseEditorSetting(tauriPage, "settings-editor-keymap-trigger", "Emacs");
+  await pickEditorSetting(tauriPage, "settings-editor-keymap-emacs");
   await waitLong(
     tauriPage,
     `!!document.querySelector('.cm-scroller.cm-emacsMode')`,
@@ -482,7 +496,7 @@ test("the keybinding mode switches between Default, Emacs and Vim", async ({
     .poll(async () => await selectionSummary(tauriPage), { timeout: 10_000 })
     .toEqual({ anchor: 0, head: 0, emacs: true, editors: 1, handled: true, errors: [] });
 
-  await chooseEditorSetting(tauriPage, "settings-editor-keymap-trigger", "Vim");
+  await pickEditorSetting(tauriPage, "settings-editor-keymap-vim");
   await waitLong(tauriPage, `!!document.querySelector('.cm-vim-panel')`, 10_000);
   expect(
     await tauriPage.evaluate<boolean>(
@@ -490,7 +504,7 @@ test("the keybinding mode switches between Default, Emacs and Vim", async ({
     ),
   ).toBe(false);
 
-  await chooseEditorSetting(tauriPage, "settings-editor-keymap-trigger", "Default");
+  await pickEditorSetting(tauriPage, "settings-editor-keymap-default");
   await settle(tauriPage, 500);
   expect(
     await tauriPage.evaluate<boolean>(
@@ -505,7 +519,7 @@ test("tab size, line wrapping and line height follow their settings", async ({
   test.setTimeout(240_000);
   await openPrefsProject(tauriPage);
 
-  await chooseEditorSetting(tauriPage, "settings-editor-tab-size-trigger", "2");
+  await stepEditorSlider(tauriPage, "settings-editor-tab-size", "ArrowLeft", 2);
   await replaceEditorSource(tauriPage, "\\documentclass{article}\n");
   await caretToEnd(tauriPage);
   await tauriPage.press(".cm-content", "Tab");
@@ -547,7 +561,7 @@ test("tab size, line wrapping and line height follow their settings", async ({
   expect(wide).toBeGreaterThan(compact);
 
   await chooseEditorSetting(tauriPage, "settings-editor-line-height-trigger", "Normal");
-  await chooseEditorSetting(tauriPage, "settings-editor-tab-size-trigger", "4");
+  await stepEditorSlider(tauriPage, "settings-editor-tab-size", "ArrowRight", 2);
 });
 
 interface CaretLook {

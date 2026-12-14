@@ -63,7 +63,10 @@
     "copyPathFailed": "La ruta no se copió. Revisa el acceso al portapapeles e inténtalo de nuevo."
   },
   "explorer": {
-    "resizeSections": "Redimensionar {{first}} y {{second}}"
+    "resizeSections": "Redimensionar {{first}} y {{second}}",
+    "sectionViews": "Vistas de secciones",
+    "sectionViewsHint": "Una sección marcada aparece aquí en cuanto tiene contenido. {{explorer}}, {{outline}} y {{structure}} vienen marcadas de inicio.",
+    "sectionViewsAbout": "Acerca de las vistas de secciones"
   },
   "intelligence": {
     "badges": {
@@ -127,8 +130,8 @@
     "ariaLabel": "Esquema del documento",
     "collapseHeading": "Contraer {{title}}",
     "collapseAll": "Contraer todos los títulos",
-    "empty": "No hay secciones ni archivos incluidos en este documento.",
-    "emptyDetail": "Añade un título de sección para construir un esquema navegable.",
+    "empty": "No hay secciones ni archivos incluidos en este documento",
+    "emptyDetail": "Añade un título de sección para construir un esquema navegable",
     "entryCount_one": "{{count}} entrada del esquema",
     "entryCount_many": "{{count}} entradas del esquema",
     "entryCount_other": "{{count}} entradas del esquema",
@@ -199,6 +202,7 @@
     "closeOthers": "Cerrar los demás",
     "closeTab": "Cerrar {{title}}",
     "color": "Color",
+    "customColor": "Color personalizado",
     "dropRefused_one": "El nombre de este archivo tiene un carácter de control, así que el terminal no lo escribirá.",
     "dropRefused_many": "{{count}} nombres de archivo tienen caracteres de control, así que el terminal no los escribirá.",
     "dropRefused_other": "{{count}} nombres de archivo tienen caracteres de control, así que el terminal no los escribirá.",
@@ -234,6 +238,7 @@
     "newTerminal": "Terminal nuevo",
     "openInTerminal": "Abrir en el terminal",
     "settings": "Ajustes del terminal",
+    "minimize": "Minimizar terminal",
     "starting": "Iniciando el shell del proyecto…",
     "stop": {
       "closeMany": "Cerrar los terminales",

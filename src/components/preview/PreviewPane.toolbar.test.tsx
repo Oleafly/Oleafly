@@ -341,7 +341,9 @@ describe("PreviewPane toolbar", () => {
     expect(await screen.findByRole("complementary", { name: enPreview.outline.panel })).not.toHaveAttribute("data-docked");
     await user.click(await screen.findByRole("button", { name: "Method" }));
     expect(viewerStub.activateOutlineItem).toHaveBeenCalledWith("sec-1");
-    expect(screen.queryByRole("complementary", { name: enPreview.outline.panel })).toBeNull();
+    const closed = screen.getByRole("complementary", { name: enPreview.outline.panel });
+    expect(closed).toHaveAttribute("data-state", "closed");
+    expect(closed).toHaveAttribute("inert");
   });
 
   it("keeps the outline after the layout hides the preview and shows it again", async () => {
@@ -477,7 +479,7 @@ describe("PreviewPane PDF review", () => {
     await waitFor(() => expect(viewerStub.lastProps?.documentIdentity).toBe(shownBuild));
   });
 
-  it("keeps the switch at the right end of the toolbar in every view and over the compile log, and drops the page tools in Diff", async () => {
+  it("keeps the switch at the right end of the toolbar, just before PDF settings, in every view and over the compile log, and drops the page tools in Diff", async () => {
     useSettingsStore.setState({ pdfReview: true });
     await renderWithPdf();
     await waitFor(() => expect(lastReview()?.build).toBeTruthy());
@@ -485,8 +487,12 @@ describe("PreviewPane PDF review", () => {
     const dock = { fill: false, size: 352, min: "18rem", max: "32rem", pageMin: "30rem", collapsible: true, label: "Resize", onLayout: () => {}, onSeparatorKey: () => {} };
     const atRightEnd = () => {
       const slot = screen.getByRole("button", { name: SWITCH }).parentElement;
-      expect(slot?.nextElementSibling).toBeNull();
       expect(slot).toHaveClass("shrink-0");
+      const after = slot?.nextElementSibling;
+      if (after) {
+        expect(after.querySelector("button")).toHaveAccessibleName(enPreview.actions.settings);
+        expect(after.nextElementSibling).toBeNull();
+      }
     };
     act(() => lastReview().onView({ marks: [], annotationLayer: null, document: null, dock, toolbar }));
     expect(await screen.findByRole("button", { name: SWITCH })).toBeInTheDocument();

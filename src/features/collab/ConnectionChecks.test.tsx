@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 import enCollab from "@/i18n/locales/en/collab.json" with { type: "json" };
 import { loadNamespace } from "@/i18n";
@@ -20,8 +20,17 @@ function row(key: string): HTMLElement {
   return element;
 }
 
+function toggle(key: string): HTMLElement {
+  return within(row(key)).getByRole("button");
+}
+
+function open(key: string): HTMLElement {
+  if (toggle(key).getAttribute("aria-expanded") !== "true") fireEvent.click(toggle(key));
+  return row(key);
+}
+
 describe("ConnectionChecks", () => {
-  it("gives every check an icon, a status word and a plain sentence", () => {
+  it("lists every check on one line and opens only the first failure", () => {
     render(
       <ConnectionChecks
         checks={[
@@ -37,22 +46,54 @@ describe("ConnectionChecks", () => {
     );
     expect(screen.getByRole("heading", { name: checks.title })).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
-    expect(row("reachable")).toHaveTextContent(`${checks.items.reachable.label} · ${checks.status.pass}`);
-    expect(row("reachable")).toHaveTextContent(checks.items.reachable.pass);
-    expect(row("reachable").querySelector('[data-slot="check-badge"]')).not.toBeNull();
-    expect(row("https")).toHaveTextContent(`${checks.items.https.label} · ${checks.status.fail}`);
-    expect(row("https")).toHaveTextContent(checks.items.https.fail);
-    expect(row("https")).toHaveTextContent("invalid peer certificate: Expired");
-    expect(row("protocol").textContent).not.toMatch(/\d/);
-    expect(row("webSocket")).toHaveTextContent(`${checks.items.webSocket.label} · ${checks.status.skipped}`);
-    expect(row("signInProviders")).toHaveTextContent("GitHub, University login");
-    expect(row("email")).toHaveTextContent(checks.items.email.info);
-    expect(row("email")).not.toHaveTextContent("not_configured");
-    expect(row("clock")).toHaveTextContent(checks.items.clock.fail);
-    expect(row("clock")).toHaveTextContent(fill(checks.clockSkew, { seconds: "312" }));
     for (const item of screen.getAllByRole("listitem")) {
       expect(item.querySelector("svg, [data-slot='check-badge']")).not.toBeNull();
     }
+    expect(toggle("reachable")).toHaveTextContent(`${checks.items.reachable.label}${checks.status.pass}`);
+    expect(toggle("reachable")).toHaveAttribute("aria-expanded", "false");
+    expect(row("reachable")).not.toHaveTextContent(checks.items.reachable.pass);
+    expect(row("reachable").querySelector('[data-slot="check-badge"]')).not.toBeNull();
+    expect(toggle("https")).toHaveAttribute("aria-expanded", "true");
+    expect(row("https")).toHaveTextContent(checks.items.https.fail);
+    expect(row("https")).toHaveTextContent("invalid peer certificate: Expired");
+    expect(toggle("clock")).toHaveAttribute("aria-expanded", "false");
+    expect(toggle("webSocket")).toHaveTextContent(`${checks.items.webSocket.label}${checks.status.skipped}`);
+
+    expect(open("reachable")).toHaveTextContent(checks.items.reachable.pass);
+    expect(open("protocol").textContent).not.toMatch(/\d/);
+    expect(open("signInProviders")).toHaveTextContent("GitHub, University login");
+    expect(open("email")).toHaveTextContent(checks.items.email.info);
+    expect(row("email")).not.toHaveTextContent("not_configured");
+    expect(open("clock")).toHaveTextContent(checks.items.clock.fail);
+    expect(row("clock")).toHaveTextContent(fill(checks.clockSkew, { seconds: "312" }));
+
+    fireEvent.click(toggle("https"));
+    expect(toggle("https")).toHaveAttribute("aria-expanded", "false");
+    expect(row("https")).not.toHaveTextContent("invalid peer certificate: Expired");
+  });
+
+  it("opens the first failure of a new run again", () => {
+    const view = render(<ConnectionChecks checks={[check("reachable", "fail", "first"), check("https", "skipped")]} />);
+    fireEvent.click(toggle("reachable"));
+    expect(toggle("reachable")).toHaveAttribute("aria-expanded", "false");
+    view.rerender(<ConnectionChecks checks={[check("reachable", "pass"), check("https", "fail", "second")]} />);
+    expect(toggle("reachable")).toHaveAttribute("aria-expanded", "false");
+    expect(toggle("https")).toHaveAttribute("aria-expanded", "true");
+    expect(row("https")).toHaveTextContent("second");
+  });
+
+  it("shows a lead row in place of the title and keeps extra rows below the list", () => {
+    const lead = "Couldn't reach the server";
+    const extra = "Testing";
+    render(
+      <ConnectionChecks checks={[]} lead={<p>{lead}</p>}>
+        <p>{extra}</p>
+      </ConnectionChecks>,
+    );
+    expect(screen.getByRole("heading", { name: checks.title })).toHaveClass("sr-only");
+    expect(screen.queryByRole("list")).toBeNull();
+    expect(screen.getByText(lead)).toBeInTheDocument();
+    expect(screen.getByText(extra)).toBeInTheDocument();
   });
 
   it("turns detail codes into words instead of showing them", () => {
@@ -65,19 +106,19 @@ describe("ConnectionChecks", () => {
         ]}
       />,
     );
-    expect(row("https")).toHaveTextContent(checks.items.https.info);
+    expect(open("https")).toHaveTextContent(checks.items.https.info);
     expect(row("https")).not.toHaveTextContent("loopback");
     expect(row("protocol")).toHaveTextContent(enCollab.errors.client_too_old);
     expect(row("protocol")).not.toHaveTextContent("client_too_old");
-    expect(row("email")).toHaveTextContent(`${checks.items.email.label} · ${checks.status.info}`);
-    expect(row("email")).toHaveTextContent(checks.items.email.pass);
+    expect(toggle("email")).toHaveTextContent(`${checks.items.email.label}${checks.status.info}`);
+    expect(open("email")).toHaveTextContent(checks.items.email.pass);
   });
 
   it("says when live edits take the slower route instead of calling the check a failure", () => {
     render(<ConnectionChecks checks={[check("websocket", "info", "fallback")]} />);
     expect(row("webSocket")).toHaveAttribute("data-status", "info");
-    expect(row("webSocket").textContent).toBe(
-      `${checks.items.webSocket.label} · ${checks.status.info}${checks.items.webSocket.info}`,
+    expect(open("webSocket").textContent).toBe(
+      `${checks.items.webSocket.label}${checks.status.info}${checks.items.webSocket.info}`,
     );
   });
 

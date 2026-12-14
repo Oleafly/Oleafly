@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Muistiinpanojen tekstikoko",
-        "description": "Aseta muistiinpanojen tekstin koko.",
-        "custom": "Mukautettu",
-        "customLabel": "Mukautettu muistiinpanojen tekstikoko pikseleinä"
+        "description": "Aseta muistiinpanojen tekstin koko."
       },
       "lineHeight": {
         "label": "Muistiinpanojen riviväli",

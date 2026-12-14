@@ -137,5 +137,13 @@
     "styleRule": "Initierar redigeraren för stilregler…",
     "figure": "Initierar Infoga figur…",
     "saveSnippet": "Initierar Spara som kodsnutt…"
+  },
+  "colorPicker": {
+    "area": "Mättnad och ljusstyrka",
+    "areaValue": "Mättnad {{saturation}} %, ljusstyrka {{brightness}} %",
+    "hue": "Nyans",
+    "eyedropper": "Välj en färg från skärmen",
+    "format": "Färgformat",
+    "value": "Färgvärde"
   }
 }

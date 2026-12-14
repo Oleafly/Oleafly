@@ -252,11 +252,13 @@
       "noMicrophone": "Er is geen microfoon gevonden.",
       "noSpeech": "Er werd geen spraak gehoord. Controleer of de juiste microfoon is gekozen in de instellingen voor dicteren.",
       "modelMissing": "Het dicteermodel is niet gedownload.",
-      "download": "Model downloaden ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Model downloaden ({{progress}})",
       "downloadFailed": "Het downloaden is mislukt: {{message}}",
-      "failed": "Dicteren is mislukt: {{message}}"
+      "failed": "Dicteren is mislukt: {{message}}",
+      "settingsMenu": "Dicteerinstellingen",
+      "model": "Model",
+      "notDownloaded": "Niet gedownload",
+      "moreSettings": "Meer dicteerinstellingen",
+      "chooseModel": "Kies een model"
     }
   },
   "commands": {
@@ -552,8 +554,6 @@
     "loadEarlier": "Eerdere activiteit laden",
     "starting": "{{agent}} starten",
     "startingFallback": "de agent",
-    "readySubtitle": "{{agent}} is klaar in dit project",
-    "projectSubtitle": "Bezig met \"{{project}}\"",
     "signInFallback": "Meld je aan met de CLI van deze agent en verbind daarna opnieuw.",
     "reconnectAfterSignIn": "Opnieuw verbinden na het aanmelden",
     "reconnect": "Opnieuw verbinden met het gesprek",
@@ -1154,8 +1154,8 @@
     },
     "view": {
       "label": "Weergeven",
-      "chat": "Agent",
-      "diff": "Diff"
+      "chat": "Agentchat",
+      "diff": "Diff-weergave"
     },
     "approvalNotice": "{{title}} wacht op je goedkeuring",
     "splitRight": "Rechts splitsen",

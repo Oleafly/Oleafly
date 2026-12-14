@@ -63,7 +63,10 @@
     "copyPathFailed": "Der Pfad wurde nicht kopiert. Prüfen Sie den Zugriff auf die Zwischenablage und versuchen Sie es erneut."
   },
   "explorer": {
-    "resizeSections": "{{first}} und {{second}} in der Größe ändern"
+    "resizeSections": "{{first}} und {{second}} in der Größe ändern",
+    "sectionViews": "Abschnittsansichten",
+    "sectionViewsHint": "Ein angehakter Abschnitt erscheint hier, sobald er Inhalt hat. {{explorer}}, {{outline}} und {{structure}} sind von Anfang an angehakt.",
+    "sectionViewsAbout": "Über Abschnittsansichten"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Dokumentgliederung",
     "collapseHeading": "{{title}} zuklappen",
     "collapseAll": "Alle Überschriften zuklappen",
-    "empty": "Keine Abschnitte oder Einbindungen in diesem Dokument.",
-    "emptyDetail": "Fügen Sie eine Abschnittsüberschrift hinzu, um eine navigierbare Gliederung aufzubauen.",
+    "empty": "Keine Abschnitte oder Einbindungen in diesem Dokument",
+    "emptyDetail": "Fügen Sie eine Abschnittsüberschrift hinzu, um eine navigierbare Gliederung aufzubauen",
     "entryCount_one": "{{count}} Gliederungseintrag",
     "entryCount_other": "{{count}} Gliederungseinträge",
     "expandHeading": "{{title}} aufklappen",
@@ -195,6 +198,7 @@
     "closeOthers": "Andere schließen",
     "closeTab": "{{title}} schließen",
     "color": "Farbe",
+    "customColor": "Eigene Farbe",
     "dropRefused_one": "Der Name dieser Datei enthält ein Steuerzeichen, deshalb tippt das Terminal ihn nicht ein.",
     "dropRefused_other": "{{count}} Dateinamen enthalten Steuerzeichen, deshalb tippt das Terminal sie nicht ein.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Neues Terminal",
     "openInTerminal": "Im Terminal öffnen",
     "settings": "Terminal-Einstellungen",
+    "minimize": "Terminal minimieren",
     "starting": "Die shell des Projekts wird gestartet…",
     "stop": {
       "closeMany": "Terminals schließen",

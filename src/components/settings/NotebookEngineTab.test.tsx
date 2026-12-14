@@ -157,10 +157,14 @@ describe("NotebookEngineTab languages", () => {
     });
     render(<NotebookEngineTab tool="quarto" />);
     const row = await screen.findByTestId("notebook-language-r");
-    expect(row).toHaveTextContent(languages.packagesMissing.replace("{{packages}}", "knitr and rmarkdown"));
+    expect(within(row).getByTestId("notebook-package-knitr")).toHaveTextContent(languages.packageMissing);
+    expect(within(row).getByTestId("notebook-package-rmarkdown")).toHaveTextContent(languages.packageMissing);
     await user.click(within(row).getByTestId("notebook-language-r-packages"));
     expect(mocks.invoke).toHaveBeenCalledWith("install_r_packages", { projectId: null, packages: ["knitr", "rmarkdown"] });
     await waitFor(() => expect(within(row).queryByTestId("notebook-language-r-packages")).toBeNull());
+    const knitr = within(row).getByTestId("notebook-package-knitr");
+    expect(knitr).not.toHaveTextContent(languages.packageMissing);
+    expect(knitr.querySelector('[data-slot="check-badge"]')).not.toBeNull();
   });
 
   it("offers Jupyter for a Python that lacks it", async () => {

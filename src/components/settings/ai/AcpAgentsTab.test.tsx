@@ -396,8 +396,9 @@ describe("ACP agent setup acceptance", () => {
     expect(useAcpSessionsStore.getState().sessions.saved).toEqual(session());
   });
 
-  it("opens the current project's sign-in terminal without starting an agent", async () => {
+  it("opens the current project's sign-in terminal in view, closing Settings, without starting an agent", async () => {
     useTerminalsStore.getState().setProject("paper");
+    useSettingsStore.getState().setSettingsOpen(true);
     const initial = useTerminalsStore.getState().tabs;
     const ui = render(<AcpAgentsTab projectId="paper" />);
     fireEvent.click(ui.getByRole("button", { name: copy.openSignInTerminal }));
@@ -405,6 +406,7 @@ describe("ACP agent setup acceptance", () => {
     expect(useTerminalsStore.getState().tabs).toHaveLength(initial.length + 1);
     expect(useTerminalsStore.getState().activeId).not.toBe(initial[0].id);
     expect(useSettingsStore.getState().terminalOpen).toBe(true);
+    expect(useSettingsStore.getState().settingsOpen).toBe(false);
     expect(acpStart).not.toHaveBeenCalled();
     ui.rerender(<AcpAgentsTab />);
     expect(

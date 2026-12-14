@@ -119,7 +119,7 @@ export function ComposerResizeHandle({
         onKeyDown={onKeyDown}
         className="group flex h-full w-full cursor-ns-resize touch-none items-center justify-center"
       >
-        <span className="h-1 w-8 rounded-full bg-transparent transition-colors group-hover:bg-border group-focus-visible:bg-primary/50 group-active:bg-primary/50" />
+        <span className="h-1 w-8 rounded-full bg-transparent transition-colors group-hover:bg-primary group-focus-visible:bg-primary group-active:bg-primary" />
       </div>
     </Tooltip>
   );

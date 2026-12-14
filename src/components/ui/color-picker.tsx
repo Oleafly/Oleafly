@@ -1,44 +1,42 @@
-import type { Ref } from "react";
+import { ColorPickerPanel } from "@/components/ui/color-picker-panel";
 import { SWATCH_EDGE } from "@/components/ui/color-swatch";
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const RAINBOW =
+  "bg-[radial-gradient(circle,#fff_0%,rgb(255_255_255/0)_70%),conic-gradient(from_90deg,#f00,#f0f,#00f,#0ff,#0f0,#ff0,#f00)]";
+
+export function CustomSwatch({ value, className }: Readonly<{ value: string; className?: string }>) {
+  return (
+    <span
+      aria-hidden
+      className={cn("block size-4 shrink-0 rounded-full", SWATCH_EDGE, !value && RAINBOW, className)}
+      style={value ? { backgroundColor: value } : undefined}
+    />
+  );
+}
 
 export function ColorPicker({
   value,
   onChange,
   ariaLabel,
   disabled = false,
-  inputRef,
 }: Readonly<{
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
   disabled?: boolean;
-  inputRef?: Ref<HTMLInputElement>;
 }>) {
   return (
-    <span
-      className={cn(
-        "relative block size-4 shrink-0 overflow-hidden rounded-full transition-colors",
-        SWATCH_EDGE,
-        disabled
-          ? "opacity-40"
-          : "focus-within:border-foreground/70 hover:border-foreground/50",
-        !value &&
-          "bg-[length:4px_4px] bg-[linear-gradient(45deg,#ccc_25%,transparent_25%,transparent_75%,#ccc_75%,#ccc),linear-gradient(45deg,#ccc_25%,#fff_25%,#fff_75%,#ccc_75%,#ccc)] bg-[position:0_0,2px_2px]",
-      )}
-      style={value ? { backgroundColor: value } : undefined}
+    <Popover
+      ariaLabel={ariaLabel}
+      contentAriaLabel={ariaLabel}
+      disabled={disabled}
+      closeOnClick={false}
+      triggerClassName="size-6 shrink-0 rounded-full p-0 disabled:opacity-40"
+      trigger={<CustomSwatch value={value} />}
     >
-      <input
-        ref={inputRef}
-        type="color"
-        aria-label={ariaLabel}
-        disabled={disabled}
-        value={HEX_COLOR.test(value) ? value : "#ffffff"}
-        onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-      />
-    </span>
+      <ColorPickerPanel value={value} onChange={onChange} />
+    </Popover>
   );
 }

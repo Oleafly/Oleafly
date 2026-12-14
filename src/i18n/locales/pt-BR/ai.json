@@ -258,11 +258,13 @@
       "noMicrophone": "Nenhum microfone foi encontrado.",
       "noSpeech": "Nenhuma fala foi ouvida. Verifique se o microfone certo está escolhido nas configurações de ditado.",
       "modelMissing": "O modelo de ditado não foi baixado.",
-      "download": "Baixar o modelo ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Baixando o modelo ({{progress}})",
       "downloadFailed": "O download falhou: {{message}}",
-      "failed": "O ditado falhou: {{message}}"
+      "failed": "O ditado falhou: {{message}}",
+      "settingsMenu": "Configurações de ditado",
+      "model": "Modelo",
+      "notDownloaded": "Não baixado",
+      "moreSettings": "Mais configurações de ditado",
+      "chooseModel": "Escolher um modelo"
     }
   },
   "commands": {
@@ -561,8 +563,6 @@
     "loadEarlier": "Carregar a atividade anterior",
     "starting": "Iniciando o {{agent}}",
     "startingFallback": "o agente",
-    "readySubtitle": "O {{agent}} está pronto neste projeto",
-    "projectSubtitle": "Trabalhando em \"{{project}}\"",
     "signInFallback": "Faça login pela CLI deste agente e depois reconecte.",
     "reconnectAfterSignIn": "Reconectar depois do login",
     "reconnect": "Reconectar à conversa",
@@ -1168,8 +1168,8 @@
     },
     "view": {
       "label": "Mostrar",
-      "chat": "Agente",
-      "diff": "Comparação"
+      "chat": "Chat do agente",
+      "diff": "Visualizador de comparação"
     },
     "approvalNotice": "{{title}} precisa da sua aprovação",
     "splitRight": "Dividir à direita",

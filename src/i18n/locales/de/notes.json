@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Textgröße in Notizen",
-        "description": "Legen Sie die Größe des Notiztexts fest.",
-        "custom": "Benutzerdefiniert",
-        "customLabel": "Benutzerdefinierte Textgröße in Notizen in Pixeln"
+        "description": "Legen Sie die Größe des Notiztexts fest."
       },
       "lineHeight": {
         "label": "Zeilenhöhe in Notizen",

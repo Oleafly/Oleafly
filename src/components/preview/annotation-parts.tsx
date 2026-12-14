@@ -9,13 +9,11 @@ import { ADDED_WORDS, WordChanges } from "./word-diff";
 
 export type AnnotationState = "open" | "proposed" | "accepted" | "rejected" | "revising" | "addressed" | "resolved";
 
-const STATE_TONES: Readonly<Record<Exclude<AnnotationState, "open">, BadgeVariant>> = {
+const STATE_TONES: Readonly<Partial<Record<AnnotationState, BadgeVariant>>> = {
   proposed: "info",
   accepted: "success",
   rejected: "muted",
   revising: "warning",
-  addressed: "success",
-  resolved: "muted",
 };
 
 export function annotationState(item: PdfAnnotation, revising = false): AnnotationState {
@@ -29,14 +27,66 @@ export function proposes(item: PdfAnnotation): boolean {
   return item.kind === "delete" || item.kind === "replace" || item.kind === "insert";
 }
 
-export const TONE_CLASSES: Readonly<Record<AnnotationTone, { pin: string; tint: string; ink: string }>> = {
-  note: { pin: "bg-annotation-pin", tint: "bg-annotation-tint", ink: "text-annotation-ink" },
-  delete: { pin: "bg-annotation-delete-pin", tint: "bg-annotation-delete-tint", ink: "text-annotation-delete-ink" },
-  replace: { pin: "bg-annotation-replace-pin", tint: "bg-annotation-replace-tint", ink: "text-annotation-replace-ink" },
-  insert: { pin: "bg-annotation-insert-pin", tint: "bg-annotation-insert-tint", ink: "text-annotation-insert-ink" },
-  finding: { pin: "bg-annotation-finding-pin", tint: "bg-annotation-finding-tint", ink: "text-annotation-finding-ink" },
-  done: { pin: "bg-annotation-done-pin", tint: "bg-annotation-done-tint", ink: "text-annotation-done-ink" },
+export const TONE_CLASSES: Readonly<Record<AnnotationTone, { pin: string; tint: string; ink: string; selected: string }>> = {
+  note: { pin: "bg-annotation-pin", tint: "bg-annotation-tint", ink: "text-annotation-ink", selected: "bg-annotation-tint" },
+  delete: {
+    pin: "bg-annotation-delete-pin",
+    tint: "bg-annotation-delete-tint",
+    ink: "text-annotation-delete-ink",
+    selected: "bg-annotation-delete-tint",
+  },
+  replace: {
+    pin: "bg-annotation-replace-pin",
+    tint: "bg-annotation-replace-tint",
+    ink: "text-annotation-replace-ink",
+    selected: "bg-annotation-replace-tint",
+  },
+  insert: {
+    pin: "bg-annotation-insert-pin",
+    tint: "bg-annotation-insert-tint",
+    ink: "text-annotation-insert-ink",
+    selected: "bg-annotation-insert-tint",
+  },
+  finding: {
+    pin: "bg-annotation-finding-pin",
+    tint: "bg-annotation-finding-tint",
+    ink: "text-annotation-finding-ink",
+    selected: "bg-annotation-finding-tint",
+  },
+  done: {
+    pin: "bg-annotation-done-pin",
+    tint: "bg-annotation-done-tint",
+    ink: "text-annotation-done-ink",
+    selected: "bg-annotation-done-tint",
+  },
 };
+
+export const PANEL_LIGHT_TONES = [
+  "dark:[--annotation-tint:color-mix(in_srgb,#a9def9_60%,white)]",
+  "dark:[--annotation-delete-tint:color-mix(in_srgb,#ffadad_60%,white)]",
+  "dark:[--annotation-replace-tint:color-mix(in_srgb,#ffd6a5_60%,white)]",
+  "dark:[--annotation-insert-tint:color-mix(in_srgb,#fcf6bd_60%,white)]",
+  "dark:[--annotation-finding-tint:color-mix(in_srgb,#e4c1f9_60%,white)]",
+  "dark:[--annotation-done-tint:color-mix(in_srgb,#d0f4de_60%,white)]",
+  "dark:[--annotation-ink:#0c4a6e]",
+  "dark:[--annotation-delete-ink:#9f1239]",
+  "dark:[--annotation-replace-ink:#9a3412]",
+  "dark:[--annotation-insert-ink:#713f12]",
+  "dark:[--annotation-finding-ink:#581c87]",
+  "dark:[--annotation-done-ink:#14532d]",
+].join(" ");
+
+export const SELECTED_CARD_INK = [
+  "dark:text-foreground",
+  "dark:[--foreground:var(--annotation-pin-ink)]",
+  "dark:[--muted-foreground:color-mix(in_srgb,var(--annotation-pin-ink)_68%,transparent)]",
+  "dark:[--accent:rgb(0_0_0/0.08)]",
+  "dark:[--border:rgb(0_0_0/0.14)]",
+  "dark:[--diff-insert:#b6efc8]",
+  "dark:[--diff-delete:#ffc2ca]",
+  "dark:[--diff-insert-text:oklch(0.508_0.118_165.612)]",
+  "dark:[--diff-delete-text:oklch(0.505_0.213_27.518)]",
+].join(" ");
 
 export function NumberPill({ item, className }: Readonly<{ item: PdfAnnotation; className?: string }>) {
   const tone = TONE_CLASSES[annotationTone(item)].pin;
@@ -53,10 +103,47 @@ export function NumberPill({ item, className }: Readonly<{ item: PdfAnnotation; 
   );
 }
 
-export function KindTag({ item }: Readonly<{ item: PdfAnnotation }>) {
+const BUTTON_TONES: Readonly<Record<AnnotationTone, { rest: string; picked: string }>> = {
+  note: {
+    rest: "bg-annotation-tint text-annotation-ink hover:bg-annotation-tint hover:text-annotation-ink",
+    picked: "bg-annotation-pin text-annotation-pin-ink hover:bg-annotation-pin hover:text-annotation-pin-ink",
+  },
+  delete: {
+    rest: "bg-annotation-delete-tint text-annotation-delete-ink hover:bg-annotation-delete-tint hover:text-annotation-delete-ink",
+    picked: "bg-annotation-delete-pin text-annotation-pin-ink hover:bg-annotation-delete-pin hover:text-annotation-pin-ink",
+  },
+  replace: {
+    rest: "bg-annotation-replace-tint text-annotation-replace-ink hover:bg-annotation-replace-tint hover:text-annotation-replace-ink",
+    picked: "bg-annotation-replace-pin text-annotation-pin-ink hover:bg-annotation-replace-pin hover:text-annotation-pin-ink",
+  },
+  insert: {
+    rest: "bg-annotation-insert-tint text-annotation-insert-ink hover:bg-annotation-insert-tint hover:text-annotation-insert-ink",
+    picked: "bg-annotation-insert-pin text-annotation-pin-ink hover:bg-annotation-insert-pin hover:text-annotation-pin-ink",
+  },
+  finding: {
+    rest: "bg-annotation-finding-tint text-annotation-finding-ink hover:bg-annotation-finding-tint hover:text-annotation-finding-ink",
+    picked: "bg-annotation-finding-pin text-annotation-pin-ink hover:bg-annotation-finding-pin hover:text-annotation-pin-ink",
+  },
+  done: {
+    rest: "bg-annotation-done-tint text-annotation-done-ink hover:bg-annotation-done-tint hover:text-annotation-done-ink",
+    picked: "bg-annotation-done-pin text-annotation-pin-ink hover:bg-annotation-done-pin hover:text-annotation-pin-ink",
+  },
+};
+
+export function kindButtonTone(item: PdfAnnotation, selected: boolean): string {
+  const tone = BUTTON_TONES[kindTone(item.kind)];
+  return selected ? tone.picked : tone.rest;
+}
+
+export function kindTagTone(item: PdfAnnotation, selected: boolean): string {
+  const tone = TONE_CLASSES[kindTone(item.kind)];
+  return selected ? cn(tone.pin, "text-annotation-pin-ink") : cn(tone.tint, tone.ink);
+}
+
+export function KindTag({ item, selected = false }: Readonly<{ item: PdfAnnotation; selected?: boolean }>) {
   const { t } = useTranslation(["annotations"]);
   return (
-    <Badge size="sm" variant="quiet" className={cn("border-transparent", TONE_CLASSES[kindTone(item.kind)].tint, TONE_CLASSES[kindTone(item.kind)].ink)}>
+    <Badge size="sm" variant="quiet" className={cn("border-transparent", kindTagTone(item, selected))}>
       {t(($) => $.annotations.kind[item.kind])}
     </Badge>
   );
@@ -64,9 +151,10 @@ export function KindTag({ item }: Readonly<{ item: PdfAnnotation }>) {
 
 export function StateBadge({ state }: Readonly<{ state: AnnotationState }>) {
   const { t } = useTranslation(["annotations"]);
-  if (state === "open") return null;
+  const variant = STATE_TONES[state];
+  if (state === "open" || !variant) return null;
   return (
-    <Badge size="sm" variant={STATE_TONES[state]}>
+    <Badge size="sm" variant={variant}>
       {t(($) => $.annotations.state[state])}
     </Badge>
   );

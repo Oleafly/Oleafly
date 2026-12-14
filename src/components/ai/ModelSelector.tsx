@@ -82,7 +82,7 @@ export function ModelSelector({
         label={t(($) => $.ai.models.triggerTooltip, {
           model: selectedModel?.name || modelId || t(($) => $.ai.models.placeholder),
         })}
-        className="min-w-0"
+        className={cn("min-w-0", !compact && "w-full")}
       >
         <PopoverPrimitive.Trigger asChild>
           <button
@@ -95,11 +95,11 @@ export function ModelSelector({
             onPointerEnter={preloadList}
             onFocus={preloadList}
             className={cn(
-              "ai-model-selector-trigger flex h-9 w-full cursor-pointer items-center justify-between whitespace-nowrap rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring",
+              "ai-model-selector-trigger flex h-9 w-full cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-field px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-focus focus-visible:bg-accent/40",
               compact
-                ? "h-6 max-w-44 border-0 bg-transparent dark:bg-transparent px-1.5 py-0 text-xs leading-none text-muted-foreground shadow-none hover:bg-accent hover:text-foreground"
+                ? "h-6 max-w-44 border-0 bg-transparent px-1.5 py-0 text-xs leading-none text-muted-foreground shadow-none hover:bg-accent hover:text-foreground"
                 : "w-48",
-              open && "bg-accent text-foreground",
+              compact && open && "bg-accent text-foreground",
               className,
             )}
           >
@@ -125,7 +125,10 @@ export function ModelSelector({
           sideOffset={4}
           collisionPadding={12}
           className={cn(
-            "z-[80] w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-md border text-popover-foreground shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+            "z-[80] overflow-hidden rounded-md border text-popover-foreground shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+            compact
+              ? "w-[min(20rem,calc(100vw-1.5rem))]"
+              : "w-[var(--radix-popover-trigger-width)] min-w-[min(20rem,calc(100vw-1.5rem))]",
             FROSTED,
             contentClassName,
           )}
@@ -139,7 +142,7 @@ export function ModelSelector({
           >
             <ModelSearchList
               groups={groups}
-              current={providerId && modelId ? { groupId: providerId, modelId } : null}
+              current={providerId ? { groupId: providerId, modelId } : null}
               onPick={(pick) => {
                 onChange(pick.groupId, pick.modelId);
                 setOpen(false);

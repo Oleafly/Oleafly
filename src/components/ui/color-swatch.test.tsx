@@ -45,7 +45,7 @@ describe("swatch edge", () => {
     const chosen = screen.getByRole("button", { name: "Chosen" });
     expect(chosen).toHaveClass("border-foreground");
     expect(chosen).not.toHaveClass("border-foreground/30");
-    const picker = screen.getByLabelText("Dark PDF page").parentElement as HTMLElement;
+    const picker = screen.getByRole("button", { name: "Dark PDF page" }).firstElementChild as HTMLElement;
     expect(picker).toHaveClass("border", "border-foreground/30", "bg-clip-padding");
     expect(picker.style.backgroundColor).toBe("rgb(23, 23, 23)");
   });

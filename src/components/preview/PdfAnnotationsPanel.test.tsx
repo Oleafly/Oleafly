@@ -93,7 +93,11 @@ beforeAll(async () => {
   await loadNamespace("annotations");
 });
 
-const group = (title: string, count: number) => screen.getByRole("region", { name: label(title, { count }) });
+const group = (title: string, count: number) => {
+  const region = screen.getByRole("region", { name: title });
+  expect(region.querySelector("output")?.textContent).toBe(String(count));
+  return region;
+};
 function press(key: string, init: KeyboardEventInit = {}) {
   const target = document.activeElement && document.activeElement !== document.body ? document.activeElement : (document.querySelector("[data-annotation-list]") as HTMLElement);
   fireEvent.keyDown(target, { key, bubbles: true, ...init });
@@ -129,7 +133,7 @@ describe("PdfAnnotationsPanel", () => {
       finding(),
     ]);
     renderPanel();
-    expect(screen.getByRole("radio", { name: label(strings.panel.filter.open, { n: 4 }) })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /^All/u })).toHaveAttribute("aria-checked", "true");
     const ai = group(strings.panel.groups.ai, 1);
     expect(within(ai).getByText(strings.category.unsupportedClaim)).toBeTruthy();
     expect(within(ai).getByText(strings.state.proposed)).toBeTruthy();
@@ -141,12 +145,14 @@ describe("PdfAnnotationsPanel", () => {
     expect(within(mine).getByText("Say what the bound depends on.")).toBeTruthy();
     expect(within(mine).getByRole("button", { name: /^Show annotation 2 on the PDF/u })).toHaveTextContent("p. 2");
     expect(group(strings.panel.groups.placing, 1)).toBeTruthy();
-    expect(screen.queryByRole("region", { name: label(strings.panel.groups.done, { count: 1 }) })).toBeNull();
+    expect(group(strings.panel.groups.done, 1)).toBeTruthy();
 
+    await filterTo(/^Open/u);
+    expect(screen.queryByRole("region", { name: strings.panel.groups.done })).toBeNull();
     await filterTo(/^Done/u);
-    expect(screen.queryByRole("region", { name: label(strings.panel.groups.mine, { count: 2 }) })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
-    expect(within(group(strings.panel.groups.done, 1)).getByText(strings.state.addressed)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: strings.panel.groups.mine })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.groups.done }));
+    expect(within(group(strings.panel.groups.done, 1)).queryByText(strings.state.addressed)).toBeNull();
     await filterTo(/^All/u);
     expect(group(strings.panel.groups.mine, 2)).toBeTruthy();
     expect(group(strings.panel.groups.done, 1)).toBeTruthy();
@@ -155,6 +161,7 @@ describe("PdfAnnotationsPanel", () => {
   it("says when a filter has nothing to show", async () => {
     seed([note({ status: "resolved" })]);
     renderPanel();
+    await filterTo(/^Open/u);
     expect(screen.getByText(strings.panel.noneOpen)).toBeTruthy();
     await filterTo(/^Done/u);
     expect(screen.queryByText(strings.panel.noneDone)).toBeNull();
@@ -207,7 +214,7 @@ describe("PdfAnnotationsPanel", () => {
     );
     await filterTo(/^Done/u);
     expect(screen.queryByText("Done already.")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.groups.done }));
     expect(screen.getByText("Done already.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("oleafly.pdfAnnotations.folded") ?? "{}")).toEqual({ p: { done: false } });
     unmount();
@@ -230,6 +237,8 @@ describe("PdfAnnotationsPanel", () => {
   it("stays on Open when the active note is finished there, and lets Open be chosen again", async () => {
     seed([note(), note({ id: "b", number: 2, comment: "Still open." })]);
     const { onShow } = renderPanel();
+    await filterTo(/^Open/u);
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
     act(() => usePdfAnnotationsStore.setState({ activeId: "a" }));
     act(() => seed([note({ status: "resolved", comment: "Done already." }), note({ id: "b", number: 2, comment: "Still open." })]));
     act(() => usePdfAnnotationsStore.setState({ activeId: "a" }));
@@ -242,6 +251,25 @@ describe("PdfAnnotationsPanel", () => {
     expect(screen.getByText("Done already.")).toBeTruthy();
     await filterTo(/^Open/u);
     expect(screen.getByRole("radio", { name: /^Open/u })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("shows a note when its card is clicked anywhere, but not while text in it is selected", () => {
+    seed([note()]);
+    const { onShow } = renderPanel();
+    fireEvent.click(screen.getByText("Say what the bound depends on."));
+    expect(onShow).toHaveBeenCalledTimes(1);
+
+    const selection = vi.spyOn(window, "getSelection").mockReturnValue({ toString: () => "bound" } as Selection);
+    fireEvent.click(screen.getByText("Say what the bound depends on."));
+    expect(onShow).toHaveBeenCalledTimes(1);
+    selection.mockRestore();
+
+    const tray = card("a").querySelector<HTMLElement>("[data-tray]") as HTMLElement;
+    fireEvent.click(within(tray).getAllByRole("button")[0]);
+    expect(tray).toHaveAttribute("data-open");
+    fireEvent.pointerLeave(tray);
+    expect(tray).not.toHaveAttribute("data-open");
+    expect(onShow).toHaveBeenCalledTimes(1);
   });
 
   it("scrolls the active note into its list without scrolling anything around the panel", () => {
@@ -282,7 +310,7 @@ describe("PdfAnnotationsPanel", () => {
     seed([note({ status: "resolved" })]);
     renderPanel();
     await filterTo(/^Done/u);
-    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.groups.done }));
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.reopen, { number: 1 }) }));
     expect(mocks.update).toHaveBeenLastCalledWith("p", [{ id: "a", status: "draft", decision: null }]);
     cleanup();
@@ -314,7 +342,7 @@ describe("PdfAnnotationsPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.applyOne, { number: 2 }) }));
     expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "r" }), "apply");
     await filterTo(/^All/u);
-    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 1 }) }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.groups.done }));
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.revertOne, { number: 3 }) }));
     expect(onEdit).toHaveBeenLastCalledWith(expect.objectContaining({ id: "z" }), "revert");
     expect(within(card("z")).queryByRole("button", { name: label(strings.panel.reopen, { number: 3 }) })).toBeNull();
@@ -323,7 +351,7 @@ describe("PdfAnnotationsPanel", () => {
   it("accepts, rejects and revises AI findings, and offers a way back after each", async () => {
     seed([finding(), finding({ id: "g", number: 6, kind: "comment", comment: "Unclear subject.", rationale: undefined })]);
     const { onEdit } = renderPanel();
-    expect(screen.getByText(label(strings.panel.groups.ai, { count: 2 }))).toBeTruthy();
+    expect(screen.getByText(strings.panel.groups.ai)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.action.accept, { number: 5 }) }));
     expect(onEdit).toHaveBeenCalledWith(finding(), "apply");
     await userEvent.click(screen.getByRole("button", { name: label(strings.panel.action.reject, { number: 5 }) }));
@@ -342,7 +370,7 @@ describe("PdfAnnotationsPanel", () => {
     ]);
     renderPanel();
     await filterTo(/^Done/u);
-    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.groups.done, { count: 2 }) }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.groups.done }));
     expect(within(card("f")).getByText(strings.state.accepted)).toBeTruthy();
     expect(within(card("f")).getByRole("button", { name: label(strings.panel.revertOne, { number: 5 }) })).toBeTruthy();
     expect(within(card("h")).getByText(strings.state.rejected)).toBeTruthy();
@@ -365,12 +393,23 @@ describe("PdfAnnotationsPanel", () => {
     expect(onEdit).toHaveBeenCalledWith(note(), "follow");
   });
 
+  it("keeps a card's actions in a tray beside its kind, opened by the tray button", async () => {
+    seed([note()]);
+    renderPanel();
+    const trigger = within(card("a")).getByRole("button", { name: label(strings.panel.actionsFor, { number: 1 }) });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(trigger.parentElement).toHaveAttribute("data-open", "true");
+    expect(within(card("a")).getByRole("button", { name: label(strings.panel.edit, { number: 1 }) })).toBeInTheDocument();
+  });
+
   it("expands a long note on click", async () => {
     const long = "word ".repeat(60).trim();
     seed([note({ comment: long, intent: "cite" })]);
     renderPanel();
     expect(screen.getByText(strings.composer.intent.cite)).toBeTruthy();
-    const toggle = within(card("a")).getByRole("button", { expanded: false });
+    const toggle = within(card("a")).getByRole("button", { expanded: false, name: /word word/ });
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     cleanup();
@@ -424,18 +463,17 @@ describe("PdfAnnotationsPanel", () => {
     expect(review.closest(".border-y")).toBe(screen.getByRole("radiogroup").closest(".border-y"));
   });
 
-  it("asks before deleting all notes from the more menu, and offers to restore them", async () => {
+  it("asks before deleting all notes from their own button, and offers to restore them", async () => {
     seed([note(), note({ id: "b", number: 2 })]);
     renderPanel();
-    await userEvent.click(screen.getByRole("button", { name: strings.panel.more }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: strings.panel.clear }));
+    expect(screen.queryByRole("button", { name: strings.panel.more })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.clear }));
     expect(mocks.confirmAction).toHaveBeenCalled();
     expect(mocks.remove).toHaveBeenCalledWith("p", ["a", "b"]);
     expect(mocks.toastInfo).toHaveBeenCalledWith("2 annotations deleted.", expect.anything());
     mocks.confirmAction.mockResolvedValueOnce(false);
     seed([note()]);
-    await userEvent.click(screen.getByRole("button", { name: strings.panel.more }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: strings.panel.clear }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.clear }));
     expect(mocks.remove).toHaveBeenCalledTimes(1);
   });
 });

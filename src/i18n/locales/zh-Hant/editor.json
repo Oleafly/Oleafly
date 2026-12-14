@@ -243,7 +243,6 @@
     "importExport": "匯入與匯出"
   },
   "shell": {
-    "noFileOpenTab": "未開啟檔案",
     "closeFile": "關閉 {{name}}",
     "closeDiffTab": "關閉差異 {{name}}",
     "diffIndex": "暫存區",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "無法預覽頁面：{{detail}}",
     "binaryFile": "二進位檔案。無法預覽。",
     "managedFileReadOnly": "{{file}} 由 Oleafly 管理，在這裡是唯讀的。專案設定要透過 Oleafly 本身修改，而不是編輯這個檔案。",
-    "noFileOpen": "未開啟任何檔案。",
-    "noFileOpenHint": "從檔案樹選一個檔案即可開始編輯。",
+    "noFileOpen": "未開啟任何檔案",
+    "noFileOpenHint": "從檔案樹選一個檔案即可開始編輯",
     "linkedFileReadOnly": "{{file}} 連結到此資料夾以外的檔案，因此無法在這裡編輯。請到檔案所在的位置修改，例如在 Zotero 中。",
     "diffOnDisk": "磁碟上",
     "assistantTab": "由助理開啟",
@@ -445,7 +444,6 @@
     "clear": "清除",
     "clearAria": "清除編譯記錄檔",
     "clearHint": "隱藏這份記錄檔與其中的錯誤，直到下次編譯。建置檔案會保留。",
-    "cleared": "記錄檔已清除。下次編譯會寫入新的記錄檔。",
     "empty": "編譯輸出會顯示在這裡。",
     "scrollToTop": "捲動至頂端",
     "scrollToBottom": "捲動至底端",
@@ -463,7 +461,9 @@
     "fontPackDownloading": "正在下載…",
     "fontPackFailed": "無法下載字型套件。請檢查網路連線後再試一次。",
     "compiledIn": "已在 {{seconds}} 秒內完成編譯，沒有警告或錯誤。",
-    "compiledClean": "編譯完成，沒有警告或錯誤。"
+    "compiledClean": "編譯完成，沒有警告或錯誤。",
+    "clearedTitle": "記錄檔已清除",
+    "clearedHint": "下次編譯會寫入新的記錄檔"
   },
   "diff": {
     "reloadFailed": "無法重新載入差異。請關閉此分頁後重新開啟。",

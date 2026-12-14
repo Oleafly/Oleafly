@@ -69,6 +69,21 @@ describe("terminal titles and colors", () => {
     });
   });
 
+  it("keeps a custom hex color across a reload and refuses anything that is not a color", () => {
+    const store = useTerminalsStore.getState();
+    store.setProject("project-1");
+    const [first] = useTerminalsStore.getState().tabs;
+
+    setTerminalColor(first.id, "#12abef");
+    expect(useTerminalsStore.getState().tabs[0].color).toBe("#12abef");
+    useTerminalsStore.setState({ projectId: null, tabs: [], activeId: null, counters: {} });
+    store.setProject("project-1");
+    expect(useTerminalsStore.getState().tabs[0].color).toBe("#12abef");
+
+    setTerminalColor(useTerminalsStore.getState().tabs[0].id, "#12ab" as never);
+    expect(useTerminalsStore.getState().tabs[0].color).toBeNull();
+  });
+
   it("drops the color from storage when it is cleared and keeps the plain title shape", () => {
     const store = useTerminalsStore.getState();
     store.setProject("project-1");

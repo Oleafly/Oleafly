@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { compilerLabel, orderedCategories, wrappedModalFocus } from "./NewProjectDialog";
+import { orderedCategories, pinnedCompiler, templateLanguage, wrappedModalFocus } from "./NewProjectDialog";
 import { visibleFocusable } from "./modal-coordinator";
 import type { TemplateInfo } from "./types";
 import type { TemplatesMessageKey } from "./messages";
@@ -40,27 +40,30 @@ describe("modal focus wrapping", () => {
   });
 });
 
-describe("compilerLabel", () => {
-  it("labels every engine honestly", () => {
-    expect(compilerLabel(template("latex", "xetex"), stubT)).toBe("Tectonic");
-    expect(compilerLabel(template("latex", "luatex"), stubT)).toBe("LuaLaTeX");
-    expect(compilerLabel(template("typst", "typst"), stubT)).toBe("Typst");
-    expect(compilerLabel(template("markdown", "markdown"), stubT)).toBe("Pandoc");
-    expect(compilerLabel(template("quarto", "quarto"), stubT)).toBe("Quarto");
-    expect(compilerLabel(template("calepin", "calepin"), stubT)).toBe("Calepin");
-    expect(compilerLabel(template("unknown", "unknown"), stubT)).toBe("compiler.unknown");
+describe("templateLanguage", () => {
+  it("names the language, never the engine", () => {
+    expect(templateLanguage(template("latex", "xetex"), stubT)).toEqual({ language: "latex", label: "LaTeX" });
+    expect(templateLanguage(template("latex", "tectonic"), stubT)).toEqual({ language: "latex", label: "LaTeX" });
+    expect(templateLanguage(template("typst", "typst"), stubT)).toEqual({ language: "typst", label: "Typst" });
+    expect(templateLanguage(template("markdown", "markdown"), stubT)).toEqual({ language: "markdown", label: "Markdown" });
+    expect(templateLanguage(template("quarto", "quarto"), stubT)).toEqual({ language: "quarto", label: "Quarto" });
+    expect(templateLanguage(template("calepin", "calepin"), stubT)).toEqual({ language: "calepin", label: "Calepin" });
+    expect(templateLanguage(template("unknown", "unknown"), stubT).label).toBe("compiler.unknown");
   });
+});
 
-  it("names the compiler a LaTeX template was made for", () => {
+describe("pinnedCompiler", () => {
+  it("names only a compiler a LaTeX template was made for", () => {
     const pinned = (tex_flavor: string | null) => ({ ...template("latex", "xetex"), tex_flavor });
-    expect(compilerLabel(pinned("pdflatex"), stubT)).toBe("pdfLaTeX");
-    expect(compilerLabel(pinned("xelatex"), stubT)).toBe("XeLaTeX");
-    expect(compilerLabel(pinned("lualatex"), stubT)).toBe("LuaLaTeX");
-    expect(compilerLabel(pinned("uplatex"), stubT)).toBe("upLaTeX");
-    expect(compilerLabel(pinned("platex"), stubT)).toBe("pLaTeX");
-    expect(compilerLabel(pinned("bogus"), stubT)).toBe("Tectonic");
-    expect(compilerLabel(pinned(null), stubT)).toBe("Tectonic");
-    expect(compilerLabel({ ...template("typst", "typst"), tex_flavor: "pdflatex" }, stubT)).toBe("Typst");
+    expect(pinnedCompiler(pinned("pdflatex"))).toBe("pdfLaTeX");
+    expect(pinnedCompiler(pinned("xelatex"))).toBe("XeLaTeX");
+    expect(pinnedCompiler(pinned("lualatex"))).toBe("LuaLaTeX");
+    expect(pinnedCompiler(pinned("uplatex"))).toBe("upLaTeX");
+    expect(pinnedCompiler(pinned("platex"))).toBe("pLaTeX");
+    expect(pinnedCompiler(pinned("bogus"))).toBeNull();
+    expect(pinnedCompiler(pinned(null))).toBeNull();
+    expect(pinnedCompiler(template("latex", "luatex"))).toBe("LuaLaTeX");
+    expect(pinnedCompiler({ ...template("typst", "typst"), tex_flavor: "pdflatex" })).toBeNull();
   });
 });
 

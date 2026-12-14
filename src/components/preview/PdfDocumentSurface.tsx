@@ -1,5 +1,6 @@
 import { type ComponentType, type ReactNode, type RefObject, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { Group, type GroupImperativeHandle, Panel, Separator } from "react-resizable-panels";
+import { useSlidingPanel } from "./use-sliding-panel";
 import { useTranslation } from "react-i18next";
 import type { PdfViewerProps } from "@oleafly/preview";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -94,8 +95,19 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
     [scrollBoxRef],
   );
   const outlineShown = outlineOpen && !isImage;
+  const [outlineMounted, setOutlineMounted] = useState(outlineShown);
+  if (outlineShown && !outlineMounted) setOutlineMounted(true);
   const notesShown = annotations?.toolbar?.panelOpen === true;
-  const notesLayout = usePersistentPanelLayout(NOTES_GROUP, NOTES_ORDER, notesShown ? NOTES_ORDER : PAGE_ONLY);
+  const notesSlide = useSlidingPanel(notesShown, NOTES_PAGE, NOTES_PANEL);
+  const notesLayout = usePersistentPanelLayout(NOTES_GROUP, NOTES_ORDER, notesSlide.mounted ? NOTES_ORDER : PAGE_ONLY);
+  const saveNotesLayout = notesLayout.onLayoutChanged;
+  const onNotesLayoutChanged = useCallback<typeof saveNotesLayout>(
+    (layout, meta) => {
+      if (notesSlide.settling(layout)) return;
+      saveNotesLayout(layout, meta);
+    },
+    [notesSlide, saveNotesLayout],
+  );
   const hitArea = useSeparatorHitArea(0.25);
   const reviewDocument = props.reviewHost ? (review?.document ?? null) : null;
   const marks = useMemo(() => {
@@ -119,18 +131,20 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
           <Group
             id={NOTES_GROUP}
             orientation="horizontal"
+            groupRef={notesSlide.groupRef}
             defaultLayout={notesLayout.defaultLayout}
-            onLayoutChanged={notesLayout.onLayoutChanged}
+            onLayoutChanged={onNotesLayoutChanged}
             resizeTargetMinimumSize={hitArea}
-            className="min-h-0 min-w-0 flex-1"
+            data-sliding={notesSlide.sliding || undefined}
+            className="min-h-0 min-w-0 flex-1 data-[sliding]:[&>[data-panel]]:transition-[flex-grow] data-[sliding]:[&>[data-panel]]:duration-200 data-[sliding]:[&>[data-panel]]:ease-in-out motion-reduce:data-[sliding]:[&>[data-panel]]:transition-none"
           >
           <Panel id={NOTES_PAGE} minSize={outlineShown ? "60%" : "50%"} style={PANEL_STYLE}>
           <div ref={layerRef} className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-            {outlineShown ? (
+            {outlineMounted ? (
               <Suspense fallback={null}>
                 <PdfOutlinePanel
                   id="pdf-outline-panel"
-                  open
+                  open={outlineShown}
                   state={reader.outlineState}
                   pdfRef={pdfRef}
                   onClose={() => reader.setOutlineOpen(false)}
@@ -205,15 +219,23 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
               )}
           </div>
           </Panel>
-          {notesShown ? (
+          {notesSlide.mounted ? (
             <>
               <Separator
                 id={`${NOTES_GROUP}-handle`}
                 disableDoubleClick
                 aria-label={t(($) => $.preview.viewer.resizeAnnotations)}
-                className="resize-handle-col w-1 shrink-0 select-none hover:bg-border focus-visible:bg-focus"
+                className="resize-handle-col relative w-1 shrink-0 select-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 hover:after:bg-primary focus-visible:after:bg-primary data-[separator=active]:after:bg-primary"
               />
-              <Panel id={NOTES_PANEL} defaultSize="20rem" minSize="14rem" maxSize={outlineShown ? "40%" : "50%"} style={PANEL_STYLE}>
+              <Panel
+                id={NOTES_PANEL}
+                defaultSize="20rem"
+                minSize="16.5rem"
+                maxSize={outlineShown ? "40%" : "50%"}
+                collapsible={notesSlide.sliding}
+                collapsedSize="0"
+                style={PANEL_STYLE}
+              >
                 <div ref={setNotes} tabIndex={-1} data-testid="pdf-annotations-dock" className="h-full" />
               </Panel>
             </>

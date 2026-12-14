@@ -626,7 +626,7 @@ test("every annotation action works in the detached window", async ({ page }, in
   await preview.getByRole("button", { name: "Hide annotations" }).click();
   await expect.poll(() => preview.locator(".pdf-mark").count()).toBeGreaterThan(0);
 
-  await panel.getByRole("button", { name: "Export the PDF with annotations" }).click();
+  await panel.getByRole("button", { name: "Export PDF with annotations" }).click();
   await expect.poll(async () => (await harnessState<{ dest: string }[]>(page, "exported")).map((call) => call.dest)).toEqual([
     "/exports/angiogenesis-annotated.pdf",
   ]);

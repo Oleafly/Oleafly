@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, FlaskConical, Paperclip } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { FlaskConical, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +28,7 @@ import { useResearchTasksEnabled } from "@/store/research-tasks-flag";
 import { useSettingsStore } from "@/store/settings";
 import { readSidebarView } from "@/store/sidebar-view-state";
 import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
-import { SIDEBAR_TITLE_CLASS } from "@/components/layout/SidebarSection";
+import { SidebarSection } from "@/components/layout/SidebarSection";
 import { useTauriSubscription } from "@/hooks/use-tauri-event";
 import { cn } from "@/lib/utils";
 import { describeError } from "@/lib/app-error";
@@ -71,49 +70,74 @@ function awaitsAttention(task: ResearchTask): boolean {
   return task.status === "running" || task.status === "awaiting_review" || task.status === "failed";
 }
 
-export function TaskOutputsSection() {
+export function useTaskOutputs(): readonly ResearchTask[] {
   const enabled = useResearchTasksEnabled();
-  return enabled ? <TaskOutputs /> : null;
-}
-
-function TaskOutputs() {
-  const { t } = useTranslation(["common", "researchTools"]);
   const projectId = useFilesStore((state) => state.projectId);
   const tasks = useResearchTasksStore((state) => state.tasks);
+  const boundId = enabled ? projectId : null;
+
+  useEffect(() => {
+    if (!boundId) return;
+    const state = useResearchTasksStore.getState();
+    if (state.projectId !== boundId) void state.bindProject(boundId);
+  }, [boundId]);
+
+  useTauriSubscription(boundId ? mountResearchTaskSubscriptions : null, "listen for research tasks");
+
+  return useMemo(
+    () =>
+      boundId
+        ? tasks.filter((task) => task.projectId === boundId && hasOutputs(task) && awaitsAttention(task))
+        : [],
+    [boundId, tasks],
+  );
+}
+
+export function TaskOutputsSection({
+  outputs,
+  collapsed,
+  onCollapsedChange,
+}: Readonly<{
+  outputs: readonly ResearchTask[];
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+}>) {
+  return outputs.length > 0 ? (
+    <TaskOutputs groups={outputs} collapsed={collapsed} onCollapsedChange={onCollapsedChange} />
+  ) : null;
+}
+
+function TaskOutputs({
+  groups,
+  collapsed,
+  onCollapsedChange,
+}: Readonly<{
+  groups: readonly ResearchTask[];
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+}>) {
+  const { t } = useTranslation(["common", "researchTools"]);
+  const projectId = useFilesStore((state) => state.projectId);
   const openTaskDetail = useResearchTasksStore((state) => state.openTaskDetail);
-  const [open, setOpen] = useState(
+  const [ownOpen, setOwnOpen] = useState(
     () => readSidebarView(projectId, "taskOutputs")?.open ?? true,
   );
+  const open = collapsed === undefined ? ownOpen : !collapsed;
+  const setOpen = (next: boolean) => {
+    if (onCollapsedChange) onCollapsedChange(!next);
+    else setOwnOpen(next);
+  };
   useSidebarViewMemory(projectId, "taskOutputs", { open });
   const previousProjectId = useRef(projectId);
   useEffect(() => {
     if (previousProjectId.current === projectId) return;
     previousProjectId.current = projectId;
-    setOpen(readSidebarView(projectId, "taskOutputs")?.open ?? true);
+    setOwnOpen(readSidebarView(projectId, "taskOutputs")?.open ?? true);
   }, [projectId]);
   const [preview, setPreview] = useState<OpenPreview | null>(null);
   const previewRequest = useRef(0);
 
-  useEffect(() => {
-    if (!projectId) return;
-    const state = useResearchTasksStore.getState();
-    if (state.projectId !== projectId) void state.bindProject(projectId);
-  }, [projectId]);
-
-  useTauriSubscription(
-    projectId ? mountResearchTaskSubscriptions : null,
-    "listen for research tasks",
-  );
-
-  const groups = useMemo(
-    () =>
-      tasks.filter(
-        (task) => task.projectId === projectId && hasOutputs(task) && awaitsAttention(task),
-      ),
-    [projectId, tasks],
-  );
-
-  if (!projectId || groups.length === 0) return null;
+  if (!projectId) return null;
 
   const start = (task: ResearchTask, label: string, path: string) => {
     const request = ++previewRequest.current;
@@ -189,34 +213,16 @@ function TaskOutputs() {
   };
 
   return (
-    <section
-      aria-label={t(($) => $.researchTools.outputs.title)}
-      data-testid="task-outputs-section"
-      className="shrink-0 border-t border-sidebar-border"
+    <SidebarSection
+      id="task-outputs-section"
+      title={t(($) => $.researchTools.outputs.title)}
+      icon={<FlaskConical aria-hidden className="size-3.5" />}
+      count={groups.length}
+      open={open}
+      onOpenChange={setOpen}
+      className={open ? "h-full flex-1" : "shrink-0"}
+      contentClassName="min-h-0 flex-1 overflow-auto p-1.5"
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        className="flex h-8 w-full items-center gap-1.5 px-3 text-left hover:bg-sidebar-accent"
-        onClick={() => setOpen((current) => !current)}
-      >
-        <ChevronRight
-          aria-hidden="true"
-          className={cn(
-            "size-3.5 shrink-0 text-muted-foreground transition-transform",
-            open && "rotate-90",
-          )}
-        />
-        <FlaskConical aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className={cn("flex-1", SIDEBAR_TITLE_CLASS)}>
-          {t(($) => $.researchTools.outputs.title)}
-        </span>
-        <Badge variant="quiet" className="px-1.5 text-[0.625rem] tabular-nums">
-          {groups.length}
-        </Badge>
-      </button>
-      {open ? (
-        <div className="max-h-56 overflow-auto p-1.5 pt-0">
           {groups.map((task) => (
             <div key={task.id} className="min-w-0">
               <div className="flex min-w-0 items-center gap-1.5 rounded-md py-1 pl-2 pr-1">
@@ -270,8 +276,6 @@ function TaskOutputs() {
               ))}
             </div>
           ))}
-        </div>
-      ) : null}
 
       <Dialog
         open={preview !== null}
@@ -312,6 +316,6 @@ function TaskOutputs() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </SidebarSection>
   );
 }

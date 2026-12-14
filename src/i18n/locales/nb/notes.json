@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Tekststørrelse i notater",
-        "description": "Angi størrelsen på notattekst.",
-        "custom": "Egendefinert",
-        "customLabel": "Egendefinert tekststørrelse i notater i piksler"
+        "description": "Angi størrelsen på notattekst."
       },
       "lineHeight": {
         "label": "Linjeavstand i notater",

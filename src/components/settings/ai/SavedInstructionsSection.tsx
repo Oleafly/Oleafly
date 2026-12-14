@@ -199,7 +199,7 @@ export function SavedInstructionsSection({
           onCancel={() => setEditing(null)}
         />
       ) : (
-        <Button size="sm" variant="outline" disabled={!configLoaded || !room} onClick={() => setEditing(ADDING)}>
+        <Button size="sm" variant="secondary" disabled={!configLoaded || !room} onClick={() => setEditing(ADDING)}>
           <Plus className="size-3.5" />
           {t(($) => $.settings.ai.instructions.savedInstructions.add)}
         </Button>

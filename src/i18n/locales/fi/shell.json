@@ -71,7 +71,7 @@
     "tools": "Työkalut"
   },
   "commandPalette": {
-    "empty": "Tuloksia ei löytynyt.",
+    "empty": "Tuloksia ei löytynyt",
     "label": "Komentopaletti",
     "placeholder": "Kirjoita komento tai hae…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Hae tämän projektin tiedostoista.",
-    "noResults": "Ei tuloksia.",
+    "hint": "Hae tämän projektin tiedostoista",
+    "noResults": "Ei tuloksia",
     "placeholder": "Etsi projektista…",
     "title": "Haku"
   },
@@ -1003,7 +1003,7 @@
       "localFirst": "Oleafly on paikallisuutta korostava. Kaikki projektit ovat omalla levylläsi:",
       "plainFolders": "Jokainen projekti on tavallinen kansio. Git-historia on valinnainen, eikä mikään lähde koneeltasi, ellet työnnä sitä Git-palvelimelle.",
       "recycleBin": {
-        "clearAll": "Tyhjennä kaikki",
+        "clearAll": "Tyhjennä roskakori",
         "clearFailed": "Roskakoria ei voitu tyhjentää.",
         "clearPartial_one": "{{count}} projekti poistettiin pysyvästi. Loput ovat yhä roskakorissa.",
         "clearPartial_other": "{{count}} projektia poistettiin pysyvästi. Loput ovat yhä roskakorissa.",
@@ -1021,7 +1021,7 @@
         "deleteOne": "Poista {{name}} pysyvästi",
         "deleted": "\"{{name}}\" poistettiin pysyvästi.",
         "deletedAt": "Poistettu {{date}} · {{size}}",
-        "empty": "Roskakori on tyhjä.",
+        "empty": "Roskakori on tyhjä",
         "loading": "Ladataan roskakoria…",
         "restore": "Palauta",
         "restoreFailed": "Kohdetta \"{{name}}\" ei voitu palauttaa.",

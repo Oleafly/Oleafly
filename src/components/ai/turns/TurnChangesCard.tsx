@@ -4,6 +4,7 @@ import {
   ChevronRight,
   FileDiff,
   GitCommitHorizontal,
+  GitCompareArrows,
   type LucideIcon,
   RotateCcw,
   RotateCw,
@@ -159,7 +160,8 @@ function revertToolbarControl(control: RevertControl, review: TurnReview, waitId
       <RevertButton
         label={control.label}
         name={control.name}
-        variant="outline"
+        variant="secondary"
+        icon={Icon}
         waitId={waitId}
         held={held}
         pendingHere={pendingHere}
@@ -186,15 +188,14 @@ function plainToolbarControl(
   disabled: boolean,
   onSelect: () => void,
   testId: string,
-  withIcon = false,
 ): ToolbarControl {
   const Icon = icon;
   return {
     id,
-    width: textWidth(label) + BUTTON_CHROME + (withIcon ? ICON_ROOM : 0),
+    width: textWidth(label) + BUTTON_CHROME + ICON_ROOM,
     render: () => (
-      <Button type="button" variant="ghost" size="xs" data-testid={testId} disabled={disabled} onClick={onSelect}>
-        {withIcon ? <Icon aria-hidden /> : null}
+      <Button type="button" variant="secondary" size="xs" data-testid={testId} disabled={disabled} onClick={onSelect}>
+        <Icon aria-hidden />
         {label}
       </Button>
     ),
@@ -211,6 +212,7 @@ function HeaderActions({ controls }: Readonly<{ controls: readonly ToolbarContro
       controls={controls}
       label={t(($) => $.shell.toolbar.moreActions)}
       showAllUntilMeasured
+      moreFirst
       data-testid="turn-changes-actions"
       className="justify-end"
       style={{ flex: `0 1 ${preferred / 16}rem` }}
@@ -459,7 +461,8 @@ function ListHeader({
       </button>
       <HeaderActions controls={controls} />
       {openDiff ? (
-        <Button type="button" variant="ghost" size="xs" data-testid="turn-changes-open-diff" onClick={openDiff}>
+        <Button type="button" variant="secondary" size="xs" data-testid="turn-changes-open-diff" onClick={openDiff}>
+          <GitCompareArrows aria-hidden />
           {t(($) => $.ai.chat.timeline.openDiff)}
         </Button>
       ) : null}
@@ -622,7 +625,6 @@ export function TurnChangesCard({
         held,
         () => void openPdfReview({ kind: "turn", projectId, snapshotId, files: changes.files, conversation }),
         "turn-changes-review-pdf",
-        true,
       ),
     );
   }
@@ -635,7 +637,6 @@ export function TurnChangesCard({
         held,
         () => setCommitting(true),
         "turn-changes-commit",
-        true,
       ),
     );
   }

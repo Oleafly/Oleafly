@@ -19,9 +19,8 @@ const TABLE_SIZES = Array.from({ length: MAX_ROWS }, (_, row) =>
 
 export function TableSizePicker({
   menuRow,
-  inset = false,
   onPick = insertTable,
-}: Readonly<{ menuRow?: boolean; inset?: boolean; onPick?: (rows: number, cols: number) => void }>) {
+}: Readonly<{ menuRow?: boolean; onPick?: (rows: number, cols: number) => void }>) {
   const { t } = useTranslation(["common", "editor"]);
   const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
 
@@ -29,7 +28,7 @@ export function TableSizePicker({
     <Popover
       ariaLabel={t(($) => $.editor.table.trigger)}
       className="w-auto p-3"
-      triggerClassName={menuRow ? cn("w-full justify-start gap-2 pr-2 text-sm font-normal", inset ? "pl-8" : "pl-2") : undefined}
+      triggerClassName={menuRow ? "w-full justify-start gap-2 pl-2 pr-2 text-sm font-normal" : undefined}
       trigger={
         menuRow ? (
           <>

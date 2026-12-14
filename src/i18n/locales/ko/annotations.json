@@ -84,22 +84,22 @@
   "panel": {
     "title": "주석",
     "close": "주석 닫기",
-    "empty": "PDF에서 텍스트를 선택하고 의견, 삭제, 바꾸기, 삽입 중 하나를 고르세요. 또는 영역에 주석 달기를 켜고 수식이나 그림 주위로 상자를 그리세요. AI로 검토는 소스 파일을 읽고 찾은 문제마다 주석을 추가합니다.",
+    "empty": "PDF에서 텍스트를 선택하고 의견, 삭제, 바꾸기, 삽입 중 하나를 고르세요. 또는 영역에 주석 달기를 켜고 수식이나 그림 주위로 상자를 그리세요. AI로 검토는 소스 파일을 읽고 찾은 문제마다 주석을 추가합니다",
     "failed": "주석을 저장하지 못했습니다. {{error}}",
     "readOnly": "최신 Oleafly에서 저장되었습니다. 편집하려면 업데이트하세요.",
     "setAside": "주석 파일을 읽을 수 없어 새 파일을 만들었습니다.",
     "page": "{{page}}쪽",
     "quoted": "“{{quote}}”",
     "groups": {
-      "ai": "AI 검토 · {{count}}",
-      "mine": "내 주석 · {{count}}",
-      "placing": "배치 필요 · {{count}}",
-      "done": "완료 · {{count}}"
+      "ai": "AI 검토",
+      "mine": "내 주석",
+      "placing": "배치 필요",
+      "done": "완료"
     },
     "filter": {
       "label": "표시할 주석",
-      "open": "열림 {{n}}",
-      "done": "완료 {{n}}",
+      "open": "열림",
+      "done": "완료",
       "all": "전체"
     },
     "notFound": "새 PDF에서 이 부분을 찾지 못했습니다.",
@@ -128,8 +128,8 @@
     "loading": "주석을 불러오는 중",
     "resolveButton": "해결",
     "reopenButton": "다시 열기",
-    "noneOpen": "열린 주석이 없습니다.",
-    "noneDone": "아직 완료된 주석이 없습니다.",
+    "noneOpen": "열린 주석이 없습니다",
+    "noneDone": "아직 완료된 주석이 없습니다",
     "more": "더 보기",
     "revise": "수정",
     "apply": "적용",
@@ -164,7 +164,9 @@
       "acceptAll": "제안 모두 수락 ({{n}})",
       "revertAll": "모두 되돌리기",
       "rejectAll": "모두 거절"
-    }
+    },
+    "emptyTitle": "아직 주석이 없습니다",
+    "actionsFor": "주석 {{number}} 작업"
   },
   "export": {
     "delete": "“{{quote}}” 삭제. {{comment}}",

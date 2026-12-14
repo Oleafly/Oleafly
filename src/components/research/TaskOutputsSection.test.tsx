@@ -41,6 +41,7 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enResearchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
 
 let TaskOutputsSection: typeof import("./TaskOutputsSection").TaskOutputsSection;
+let useTaskOutputs: typeof import("./TaskOutputsSection").useTaskOutputs;
 let useFilesStore: typeof import("@/store/files").useFilesStore;
 let useSettingsStore: typeof import("@/store/settings").useSettingsStore;
 let cleanup: typeof import("@testing-library/react").cleanup;
@@ -68,7 +69,7 @@ beforeAll(async () => {
   ({ cleanup, fireEvent, render, waitFor, within } = await import("@testing-library/react"));
   ({ useFilesStore } = await import("@/store/files"));
   ({ useSettingsStore } = await import("@/store/settings"));
-  ({ TaskOutputsSection } = await import("./TaskOutputsSection"));
+  ({ TaskOutputsSection, useTaskOutputs } = await import("./TaskOutputsSection"));
 });
 
 function page() {
@@ -163,12 +164,16 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
+function Outputs() {
+  return <TaskOutputsSection outputs={useTaskOutputs()} />;
+}
+
 describe("TaskOutputsSection", () => {
   it("stays out of the tree while research tasks are off, whatever the tasks hold", () => {
     flag.enabled = false;
     try {
       seed([task("review")]);
-      render(<TaskOutputsSection />);
+      render(<Outputs />);
       expect(page().queryByTestId("task-outputs-section")).not.toBeInTheDocument();
     } finally {
       flag.enabled = true;
@@ -181,7 +186,7 @@ describe("TaskOutputsSection", () => {
       { ...task("applied", "completed") },
       { ...task("discarded", "cancelled") },
     ]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
     expect(page().queryByTestId("task-outputs-section")).not.toBeInTheDocument();
   });
 
@@ -192,7 +197,7 @@ describe("TaskOutputsSection", () => {
       { ...task("applied", "completed") },
       { ...task("other"), projectId: "other-project" },
     ]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     const section = page().getByTestId("task-outputs-section");
     expect(within(section).getByText(enResearchTools.outputs.title)).toBeInTheDocument();
@@ -207,7 +212,7 @@ describe("TaskOutputsSection", () => {
 
   it("previews a changed file without touching the project tree", async () => {
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: /review\.tex/ }));
     await waitFor(() =>
@@ -224,7 +229,7 @@ describe("TaskOutputsSection", () => {
   it("opens the Research panel with the task, because the review dialog lives there", () => {
     useSettingsStore.setState({ railTab: "files" });
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: "Review" }));
 
@@ -234,7 +239,7 @@ describe("TaskOutputsSection", () => {
 
   it("opens the task detail on the review tab", () => {
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: "Review" }));
 
@@ -251,7 +256,7 @@ describe("TaskOutputsSection", () => {
       content: { text: "# Findings", truncated: true },
     } as never);
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: /Report review/ }));
 
@@ -266,7 +271,7 @@ describe("TaskOutputsSection", () => {
       content: { text: null, truncated: false },
     } as never);
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: /Report review/ }));
     await waitFor(() => expect(page().getByText(enResearchTools.outputs.binaryArtifact)).toBeInTheDocument());
@@ -294,7 +299,7 @@ describe("TaskOutputsSection", () => {
     vi.mocked(api.previewResearchTaskFile).mockRejectedValueOnce(new Error("snapshot missing"));
     vi.mocked(api.previewResearchTaskArtifact).mockRejectedValueOnce("artifact gone");
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: /review\.tex/ }));
     await waitFor(() => expect(page().getByRole("alert")).toHaveTextContent("snapshot missing"));
@@ -313,7 +318,7 @@ describe("TaskOutputsSection", () => {
       () => new Promise<TaskFilePreview>((resolve) => (finish = resolve)),
     );
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     fireEvent.click(page().getByRole("button", { name: /review\.tex/ }));
     await waitFor(() => expect(page().getByRole("dialog")).toBeInTheDocument());
@@ -329,7 +334,7 @@ describe("TaskOutputsSection", () => {
 
   it("collapses and expands the output list", () => {
     seed([task("review")]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
     const header = page().getByRole("button", { name: new RegExp(enResearchTools.outputs.title) });
 
     fireEvent.click(header);
@@ -341,8 +346,9 @@ describe("TaskOutputsSection", () => {
 
   it("leaves out tasks that were already reviewed", () => {
     seed([{ ...task("done"), review: { decision: "accepted" } as never }]);
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
+    expect(page().queryByRole("button", { name: "Review" })).not.toBeInTheDocument();
     expect(page().queryByTestId("task-outputs-section")).not.toBeInTheDocument();
   });
 });

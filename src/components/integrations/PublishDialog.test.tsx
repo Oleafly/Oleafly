@@ -268,7 +268,7 @@ describe("PublishDialog", () => {
     renderDialog();
 
     const tabs = screen.getByRole("tablist");
-    expect(tabs).toHaveClass("rounded-lg", "bg-muted", "p-1");
+    expect(tabs).toHaveClass("rounded-full", "bg-muted", "p-1");
     expect(tabs.parentElement).toHaveClass("py-2");
 
     await user.click(screen.getByRole("tab", { name: "Link existing" }));

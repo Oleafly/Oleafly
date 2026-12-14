@@ -93,7 +93,8 @@ import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./s
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
 import { editorCommandKeymap, type EditorCommandId } from "./editor-commands";
-import { registerHostSave, runHostSave, unregisterHostSave } from "./host-save";
+import { registerHostActions, unregisterHostActions } from "./host-save";
+import "./vim-commands";
 import type { VisualPorts } from "./visual/types";
 import { changesToUtf16Edits, documentLoad, localOrigin, remoteChange, sessionLineBreaks } from "./collaboration";
 import {
@@ -132,6 +133,7 @@ export interface EditorHost {
   setContent(path: string, content: string): void;
   documentSession?(path: string): DocumentSession | null;
   saveActive?(): void;
+  closeActive?(): void;
   isEditLocked?(): boolean;
   useEditLocked?(): boolean;
   registerMutationOwner?(owner: {
@@ -165,13 +167,6 @@ export interface EditorHost {
   visualPorts?: VisualPorts;
   setMathPreview?(enabled: boolean): void;
 }
-
-// codemirror-vim's built-in :write/:w command calls this CM5-compatible save
-// hook. Route it back to the host that owns the EditorView so the reusable
-// editor package does not need to know about the app's file store.
-CodeMirror.commands.save = (cm: CodeMirror) => {
-  runHostSave(cm.cm6);
-};
 
 const runVimHistory = (
   view: EditorView,
@@ -1183,7 +1178,7 @@ export function CodeMirrorEditor({
         );
       },
     );
-    if (host.saveActive) registerHostSave(view, host.saveActive);
+    registerHostActions(view, { save: host.saveActive, close: host.closeActive });
     const unregisterBackgroundEditor = passive ? () => {} : registerBackgroundDocumentEditor((path, base, changes) => {
       const saved = pathStatesRef.current.get(path);
       if (!saved || !holdsText(saved, base) || prevPathRef.current === path || sessionsRef.current.hasBackground(path)) {
@@ -1221,7 +1216,7 @@ export function CodeMirrorEditor({
       }
       detachVimModeBridge();
       view.setTabFocusMode(false);
-      unregisterHostSave(view);
+      unregisterHostActions(view);
       view.destroy();
       if (!passive) setEditorView(null);
       viewRef.current = null;

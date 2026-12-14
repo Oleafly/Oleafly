@@ -244,7 +244,7 @@ test("the library header search filters projects and clears cleanly", async ({
   await search.fill("a project name that cannot exist in this test");
   await expect(tauriPage.getByText("No matches", { exact: true })).toBeVisible();
   await expect(
-    tauriPage.getByText("No projects match the current filters.", { exact: true }),
+    tauriPage.getByText("No projects match the current filters", { exact: true }),
   ).toBeVisible();
 
   await tauriPage.click('[aria-label="Clear project search"]');

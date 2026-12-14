@@ -1,7 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-const CHOSEN = '[data-state="active"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current="page"]';
+export const ACCENT_HIGHLIGHT = "bg-primary";
+
+export const ACCENT_HIGHLIGHT_TEXT = "text-primary-foreground";
+
+const CHOSEN = '[data-state="active"], [aria-pressed="true"], [aria-checked="true"]:not([role="switch"]), [aria-selected="true"], [aria-current="page"]';
 const WATCHED = ["data-state", "aria-pressed", "aria-checked", "aria-selected", "aria-current"];
 
 function offsetIn(list: HTMLElement, item: HTMLElement): { x: number; y: number } {
@@ -14,7 +18,12 @@ function offsetIn(list: HTMLElement, item: HTMLElement): { x: number; y: number 
   return { x, y };
 }
 
-export function SlidingHighlight({ className }: Readonly<{ className?: string }>) {
+export function SlidingHighlight({
+  className,
+  column = false,
+  chosen = CHOSEN,
+  children,
+}: Readonly<{ className?: string; column?: boolean; chosen?: string; children?: ReactNode }>) {
   const highlight = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const own = highlight.current;
@@ -23,24 +32,24 @@ export function SlidingHighlight({ className }: Readonly<{ className?: string }>
     let watched: Element | null = null;
     let placed = false;
     const place = () => {
-      const chosen = list.querySelector<HTMLElement>(CHOSEN);
-      if (chosen !== watched) {
+      const item = list.querySelector<HTMLElement>(chosen);
+      if (item !== watched) {
         sizes?.disconnect();
         sizes?.observe(list);
-        if (chosen) sizes?.observe(chosen);
-        watched = chosen;
+        if (item) sizes?.observe(item);
+        watched = item;
       }
-      const shown = chosen !== null && chosen.offsetWidth > 0;
+      const shown = item !== null && item.offsetWidth > 0;
       own.style.opacity = shown ? "1" : "0";
       if (!shown) {
         placed = false;
         return;
       }
-      const { x, y } = offsetIn(list, chosen);
+      const { x, y } = offsetIn(list, item);
       if (!placed) own.style.transitionDuration = "0s";
-      own.style.width = `${chosen.offsetWidth}px`;
-      own.style.height = `${chosen.offsetHeight}px`;
-      own.style.transform = `translate(${x}px, ${y}px)`;
+      own.style.width = `${item.offsetWidth}px`;
+      own.style.height = column ? "" : `${item.offsetHeight}px`;
+      own.style.transform = `translate(${x}px, ${column ? 0 : y}px)`;
       if (!placed) {
         own.getBoundingClientRect();
         own.style.transitionDuration = "";
@@ -50,13 +59,14 @@ export function SlidingHighlight({ className }: Readonly<{ className?: string }>
     const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
     sizes?.observe(list);
     const choices = new MutationObserver(place);
-    choices.observe(list, { subtree: true, childList: true, attributeFilter: WATCHED });
+    const named = [...chosen.matchAll(/\[([\w-]+)/g)].map((match) => match[1]);
+    choices.observe(list, { subtree: true, childList: true, attributeFilter: [...new Set([...WATCHED, ...named])] });
     place();
     return () => {
       sizes?.disconnect();
       choices.disconnect();
     };
-  }, []);
+  }, [column, chosen]);
   return (
     <span
       ref={highlight}
@@ -64,8 +74,11 @@ export function SlidingHighlight({ className }: Readonly<{ className?: string }>
       data-sliding-highlight=""
       className={cn(
         "pointer-events-none absolute left-0 top-0 -z-10 opacity-0 transition-[transform,width,height] duration-250 ease-drawer motion-reduce:transition-none",
+        column && "h-full",
         className,
       )}
-    />
+    >
+      {children}
+    </span>
   );
 }

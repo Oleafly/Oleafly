@@ -93,7 +93,7 @@ describe("AgentTabView", () => {
 
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(panel("chat").parentElement?.firstElementChild).toBe(panel("chat"));
-    expect(panel("chat")).not.toHaveClass("pt-9");
+    expect(panel("chat")).not.toHaveClass("pt-11");
     expect(screen.getByTestId("chat")).toHaveAttribute("data-visible", "true");
     expect(screen.queryByTestId("diff")).toBeNull();
   });
@@ -103,16 +103,17 @@ describe("AgentTabView", () => {
 
     const switcher = screen.getByRole("radiogroup", { name: enAi.tabs.view.label });
     const radios = screen.getAllByRole("radio");
-    expect(radios.map((radio) => radio.textContent)).toEqual([enAi.tabs.view.chat, enAi.tabs.view.diff]);
+    expect(radios.map((radio) => radio.getAttribute("aria-label"))).toEqual([enAi.tabs.view.chat, enAi.tabs.view.diff]);
+    expect(radios.map((radio) => radio.textContent)).toEqual(["", ""]);
     expect(radios[0].querySelector("svg.lucide-bot-message-square")).not.toBeNull();
     expect(radios[1].querySelector("svg.lucide-file-diff")).not.toBeNull();
     expect(switcher).not.toHaveClass("w-full");
     const holder = switcher.parentElement as HTMLElement;
-    expect(holder).toHaveClass("absolute", "inset-x-0", "top-0", "justify-center", "pointer-events-none");
+    expect(holder).toHaveClass("absolute", "inset-x-0", "top-2", "justify-center", "pointer-events-none");
     expect(switcher).toHaveClass("pointer-events-auto");
-    expect(panel("chat")).not.toHaveClass("pt-9");
-    expect(panel("chat")).toHaveClass("[--assistant-top-inset:2.25rem]");
-    expect(switcher).toHaveClass("bg-muted", "rounded-lg");
+    expect(panel("chat")).not.toHaveClass("pt-11");
+    expect(panel("chat")).toHaveClass("[--assistant-top-inset:2.75rem]");
+    expect(switcher).toHaveClass("bg-muted", "rounded-full", "h-9", "p-1");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("data-state", "active");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByTestId("diff")).toBeNull();
@@ -121,7 +122,7 @@ describe("AgentTabView", () => {
     expect(tab().view).toBe("diff");
     await screen.findByTestId("diff");
     expect(panel("diff")).not.toHaveAttribute("aria-hidden");
-    expect(panel("diff")).toHaveClass("pt-9");
+    expect(panel("diff")).toHaveClass("pt-11");
     expect(panel("chat")).toHaveAttribute("aria-hidden", "true");
     expect(panel("chat")).toHaveAttribute("inert");
     expect(screen.getByTestId("chat")).toHaveAttribute("data-visible", "false");
@@ -139,7 +140,7 @@ describe("AgentTabView", () => {
     render(<View />);
 
     expect(screen.queryByRole("radiogroup")).toBeNull();
-    expect(panel("chat")).not.toHaveClass("pt-9");
+    expect(panel("chat")).not.toHaveClass("pt-11");
     expect(panel("chat")).not.toHaveAttribute("aria-hidden");
     expect(screen.queryByTestId("diff")).toBeNull();
 

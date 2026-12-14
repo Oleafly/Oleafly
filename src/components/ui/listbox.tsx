@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
-export const LISTBOX_CLASS = "overflow-y-auto rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl";
+export const LISTBOX_CLASS = `overflow-y-auto rounded-lg border p-1.5 text-popover-foreground shadow-xl ${FROSTED}`;
 
 export function Listbox({ className, ...props }: Readonly<Omit<ComponentProps<"div">, "role">>) {
   return <div role="listbox" {...props} className={cn(LISTBOX_CLASS, className)} />;

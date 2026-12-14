@@ -1,3 +1,4 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import {
   useCallback,
   useEffect,
@@ -9,7 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Ghost, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   bestSettingsHit,
   buildSettingsIndex,
@@ -487,7 +488,7 @@ export function SettingsSearchStatus({ count }: Readonly<{ count: number | null 
           aria-hidden="true"
           className="flex flex-col items-center gap-2 px-2.5 py-8 text-center text-xs text-muted-foreground"
         >
-          <Ghost className="size-5" />
+          <EmptyArt name="settings" className="max-w-[9rem]" />
           {empty}
         </p>
       ) : null}

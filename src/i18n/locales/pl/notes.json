@@ -1540,9 +1540,7 @@
       },
       "fontSize": {
         "label": "Rozmiar tekstu notatek",
-        "description": "Ustaw rozmiar tekstu notatek.",
-        "custom": "Niestandardowy",
-        "customLabel": "Niestandardowy rozmiar tekstu notatek w pikselach"
+        "description": "Ustaw rozmiar tekstu notatek."
       },
       "lineHeight": {
         "label": "Wysokość wiersza notatek",

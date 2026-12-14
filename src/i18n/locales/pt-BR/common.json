@@ -138,5 +138,13 @@
     "styleRule": "Inicializando o editor de regras de estilo…",
     "figure": "Inicializando Inserir figura…",
     "saveSnippet": "Inicializando Salvar como trecho…"
+  },
+  "colorPicker": {
+    "area": "Saturação e brilho",
+    "areaValue": "Saturação {{saturation}}%, brilho {{brightness}}%",
+    "hue": "Matiz",
+    "eyedropper": "Pegar uma cor da tela",
+    "format": "Formato da cor",
+    "value": "Valor da cor"
   }
 }

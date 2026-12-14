@@ -167,7 +167,7 @@ export function ResearchSettingsSection() {
       >
         {loadFailed ? (
           <ErrorState size="compact" message={t(($) => $.researchTools.tasks.settings.loadFailed)}>
-            <Button size="xs" variant="outline" onClick={loadConfig}>
+            <Button size="xs" variant="secondary" onClick={loadConfig}>
               {t(($) => $.common.actions.retry)}
             </Button>
           </ErrorState>
@@ -191,7 +191,7 @@ export function ResearchSettingsSection() {
             <span className="text-muted-foreground">
               {t(($) => $.researchTools.tasks.settings.notificationsBlocked)}
             </span>
-            <Button size="xs" variant="outline" onClick={() => void askPermission()}>
+            <Button size="xs" variant="secondary" onClick={() => void askPermission()}>
               {t(($) => $.researchTools.tasks.settings.allowNotifications)}
             </Button>
           </div>
@@ -231,7 +231,7 @@ export function ResearchSettingsSection() {
           </p>
           {serversFailed ? (
             <ErrorState size="compact" message={t(($) => $.settings.research.mcpServers.loadFailed)}>
-              <Button size="xs" variant="outline" onClick={loadServers}>
+              <Button size="xs" variant="secondary" onClick={loadServers}>
                 {t(($) => $.common.actions.retry)}
               </Button>
             </ErrorState>

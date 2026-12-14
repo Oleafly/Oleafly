@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TurnAction } from "@/components/ai/turns/turn-review-store";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export function RevertButton({
   label,
   name,
   variant,
+  icon: Icon,
   waitId,
   held,
   pendingHere,
@@ -31,7 +33,8 @@ export function RevertButton({
 }: Readonly<{
   label: string;
   name?: string;
-  variant: "outline" | "ghost";
+  variant: "secondary" | "ghost";
+  icon?: LucideIcon;
   waitId: string | null;
   held: boolean;
   pendingHere: boolean;
@@ -56,7 +59,7 @@ export function RevertButton({
         if (!waiting && !pendingHere) onRun();
       }}
     >
-      {pendingHere ? <Spinner size="xs" /> : null}
+      {pendingHere ? <Spinner size="xs" /> : Icon ? <Icon aria-hidden /> : null}
       {label}
     </Button>
   );

@@ -125,7 +125,7 @@ function AddressForm({
         />
         <Button
           type="submit"
-          variant="outline"
+          variant="secondary"
           size="sm"
           disabled={disabled || busy || value.trim().length === 0}
           data-testid={`${testId}-save`}

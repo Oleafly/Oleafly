@@ -1,3 +1,4 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useTranslation } from "react-i18next";
 import {
   CopyMinus,
@@ -270,7 +271,7 @@ export function DocumentOutline({
           <div className="flex min-h-0 flex-1 flex-col overflow-auto">
             <PanelState
               state="empty"
-              icon={<List aria-hidden className="size-4" />}
+              art={<EmptyArt name="outline" className="max-w-[9rem]" />}
               className="my-auto shrink-0"
               title={t(($) => $.workspace.outline.empty)}
               detail={t(($) => $.workspace.outline.emptyDetail)}

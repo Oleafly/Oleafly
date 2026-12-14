@@ -779,7 +779,6 @@ export function PdfReviewPanel({
       open
       side="left"
       docked
-      icon={<FileDiff />}
       title={title}
       className={fill ? "border-r-0" : undefined}
       headerActions={

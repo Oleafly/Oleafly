@@ -166,7 +166,7 @@ export default function AppPickerDialog({ open, onOpenChange, existing, onPick }
           />
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             disabled={apps.isFetching}
             onClick={() => void apps.refetch()}
           >

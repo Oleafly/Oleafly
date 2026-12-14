@@ -258,11 +258,13 @@
       "noMicrophone": "Aucun microphone n'a été trouvé.",
       "noSpeech": "Aucune parole n'a été entendue. Vérifiez que le bon microphone est choisi dans les réglages de dictée.",
       "modelMissing": "Le modèle de dictée n'est pas téléchargé.",
-      "download": "Télécharger le modèle ({{size}})",
-      "size": "{{value}} Mo",
-      "downloading": "Téléchargement du modèle ({{progress}})",
       "downloadFailed": "Le téléchargement a échoué : {{message}}",
-      "failed": "La dictée a échoué : {{message}}"
+      "failed": "La dictée a échoué : {{message}}",
+      "settingsMenu": "Réglages de la dictée",
+      "model": "Modèle",
+      "notDownloaded": "Non téléchargé",
+      "moreSettings": "Plus de réglages de dictée",
+      "chooseModel": "Choisir un modèle"
     }
   },
   "commands": {
@@ -561,8 +563,6 @@
     "loadEarlier": "Charger l'activité antérieure",
     "starting": "Démarrage de {{agent}}",
     "startingFallback": "l'agent",
-    "readySubtitle": "{{agent}} est prêt dans ce projet",
-    "projectSubtitle": "Travail sur « {{project}} »",
     "signInFallback": "Connectez-vous avec la CLI de cet agent, puis reconnectez-vous.",
     "reconnectAfterSignIn": "Se reconnecter après la connexion",
     "reconnect": "Se reconnecter à la conversation",
@@ -1168,8 +1168,8 @@
     },
     "view": {
       "label": "Afficher",
-      "chat": "Agent",
-      "diff": "Comparaison"
+      "chat": "Discussion avec l'agent",
+      "diff": "Visionneuse des différences"
     },
     "approvalNotice": "{{title}} attend votre autorisation",
     "splitRight": "Diviser à droite",

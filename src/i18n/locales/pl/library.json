@@ -41,9 +41,9 @@
     "welcomeDescription": "Pisz, kompiluj i sprawdzaj teksty w LaTeX, Typst i Markdown. Zarządzaj cytowaniami, przeglądaj pliki PDF, śledź zmiany w Git i pracuj z wybranymi przez siebie modelami AI.",
     "loading": "Wczytywanie biblioteki…",
     "noBookmarksTitle": "Nie ma jeszcze zakładek",
-    "noBookmarksDescription": "Najedź na książkę i kliknij jej zakładkę, aby ją dodać.",
+    "noBookmarksDescription": "Najedź na książkę i kliknij jej zakładkę, aby ją dodać",
     "noMatchesTitle": "Brak dopasowań",
-    "noMatchesDescription": "Żaden projekt nie pasuje do bieżących filtrów.",
+    "noMatchesDescription": "Żaden projekt nie pasuje do bieżących filtrów",
     "columns": {
       "name": "Nazwa",
       "type": "Rodzaj",

@@ -1,3 +1,4 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Command, defaultFilter } from "cmdk";
 import { useTranslation } from "react-i18next";
@@ -147,7 +148,8 @@ export function CommandPalette() {
       placeholder={t(($) => $.shell.commandPalette.placeholder)}
       listRef={listRef}
     >
-      <Command.Empty className="py-6 text-center text-sm text-muted-foreground">
+      <Command.Empty className="flex flex-col items-center gap-3 py-6 text-center text-sm text-muted-foreground">
+        <EmptyArt name="commands" className="max-w-[10rem]" />
         {t(($) => $.shell.commandPalette.empty)}
       </Command.Empty>
 

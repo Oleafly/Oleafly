@@ -243,7 +243,6 @@
     "importExport": "Import and export"
   },
   "shell": {
-    "noFileOpenTab": "No file open",
     "closeFile": "Close {{name}}",
     "closeDiffTab": "Close diff {{name}}",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Failed to preview the page: {{detail}}",
     "binaryFile": "Binary file. No preview available.",
     "managedFileReadOnly": "{{file}} is managed by Oleafly and is read-only here. Project settings change through Oleafly itself, not by editing this file.",
-    "noFileOpen": "No file open.",
-    "noFileOpenHint": "Pick a file from the tree to start editing.",
+    "noFileOpen": "No file open",
+    "noFileOpenHint": "Pick a file from the tree to start editing",
     "linkedFileReadOnly": "{{file}} links to a file outside this folder, so you can't edit it here. Change it where it lives, for example in Zotero.",
     "diffOnDisk": "On Disk",
     "assistantTab": "Opened by the assistant",
@@ -449,7 +448,6 @@
     "clear": "Clear",
     "clearAria": "Clear compile log",
     "clearHint": "Hide this log and its errors until the next compile. Build files stay.",
-    "cleared": "Log cleared. The next compile writes a new one.",
     "empty": "Compile output will appear here.",
     "scrollToTop": "Scroll to top",
     "scrollToBottom": "Scroll to bottom",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "Downloading…",
     "fontPackFailed": "The font pack couldn't be downloaded. Check your connection and try again.",
     "compiledIn": "Compiled in {{seconds}}s with no warnings or errors.",
-    "compiledClean": "Compiled with no warnings or errors."
+    "compiledClean": "Compiled with no warnings or errors.",
+    "clearedTitle": "Log cleared",
+    "clearedHint": "The next compile writes a new one"
   },
   "diff": {
     "reloadFailed": "The diff could not be reloaded. Close this tab and open it again.",

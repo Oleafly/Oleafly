@@ -1447,9 +1447,7 @@
       },
       "fontSize": {
         "label": "ノートの文字サイズ",
-        "description": "ノートの本文の文字サイズを設定します。",
-        "custom": "カスタム",
-        "customLabel": "ノートの文字サイズ（カスタム、ピクセル）"
+        "description": "ノートの本文の文字サイズを設定します。"
       },
       "lineHeight": {
         "label": "ノートの行の高さ",

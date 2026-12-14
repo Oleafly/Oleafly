@@ -84,22 +84,22 @@
   "panel": {
     "title": "Kommentarer",
     "close": "Luk kommentarer",
-    "empty": "Markér tekst i PDF'en, og vælg Kommentér, Slet, Erstat eller Indsæt. Eller slå Kommentér et område til, og træk en boks omkring en ligning eller figur. Gennemgå med AI læser dine kildefiler og tilføjer en kommentar for hvert problem, den finder.",
+    "empty": "Markér tekst i PDF'en, og vælg Kommentér, Slet, Erstat eller Indsæt. Eller slå Kommentér et område til, og træk en boks omkring en ligning eller figur. Gennemgå med AI læser dine kildefiler og tilføjer en kommentar for hvert problem, den finder",
     "failed": "Kommentarerne kunne ikke gemmes. {{error}}",
     "readOnly": "Gemt af en nyere Oleafly. Opdater for at ændre kommentarerne.",
     "setAside": "Kommentarfilen kunne ikke læses, så der blev startet en ny.",
     "page": "s. {{page}}",
     "quoted": "»{{quote}}«",
     "groups": {
-      "ai": "AI-gennemgang · {{count}}",
-      "mine": "Dine kommentarer · {{count}}",
-      "placing": "Skal placeres · {{count}}",
-      "done": "Færdige · {{count}}"
+      "ai": "AI-gennemgang",
+      "mine": "Dine kommentarer",
+      "placing": "Skal placeres",
+      "done": "Færdige"
     },
     "filter": {
       "label": "Kommentarer, der skal vises",
-      "open": "Åbne {{n}}",
-      "done": "Færdige {{n}}",
+      "open": "Åbne",
+      "done": "Færdige",
       "all": "Alle"
     },
     "notFound": "Passagen blev ikke fundet i den nye PDF.",
@@ -121,15 +121,15 @@
     "aiStopped": "AI-gennemgangen blev ikke færdig. {{reason}}",
     "aiRetry": "Prøv igen, eller vælg en anden model i Indstillinger, AI-assistent.",
     "aiBusy": "En AI-gennemgang er allerede i gang.",
-    "export": "Eksportér PDF'en med kommentarer",
+    "export": "Eksportér PDF med kommentarer",
     "exported": "PDF'en med kommentarer blev eksporteret.",
     "exportFailed": "PDF'en kunne ikke eksporteres.",
     "exportStale": "Dette er ikke den nyeste PDF, så den blev ikke eksporteret. Kompiler igen, og prøv så igen.",
     "loading": "Indlæser kommentarer",
     "resolveButton": "Løs",
     "reopenButton": "Genåbn",
-    "noneOpen": "Ingen åbne kommentarer.",
-    "noneDone": "Ingen færdige kommentarer endnu.",
+    "noneOpen": "Ingen åbne kommentarer",
+    "noneDone": "Ingen færdige kommentarer endnu",
     "more": "Mere",
     "revise": "Revidér",
     "apply": "Anvend",
@@ -168,7 +168,9 @@
       "acceptAll": "Accepter alle forslag ({{n}})",
       "revertAll": "Tilbagefør alle",
       "rejectAll": "Afvis alle"
-    }
+    },
+    "emptyTitle": "Ingen kommentarer endnu",
+    "actionsFor": "Handlinger for kommentar {{number}}"
   },
   "export": {
     "delete": "Slet »{{quote}}«. {{comment}}",

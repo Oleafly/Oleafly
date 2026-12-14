@@ -95,7 +95,7 @@ interface HandleProps {
 
 const HANDLE_TINT = cn(
   "pointer-events-none absolute opacity-0 transition-opacity",
-  "bg-[color-mix(in_srgb,var(--ring)_40%,var(--background))]",
+  "bg-primary",
   "group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[separator=hover]:opacity-100 group-data-[separator=active]:opacity-100",
 );
 
@@ -112,7 +112,7 @@ function VHandle({ id, label, onKeyDownCapture }: Readonly<HandleProps>) {
         "before:absolute before:inset-y-0 before:-inset-x-1 before:content-['']",
       )}
     >
-      <span className={cn(HANDLE_TINT, "inset-y-0 left-1/2 w-1 -translate-x-1/2")} />
+      <span className={cn(HANDLE_TINT, "inset-y-0 left-1/2 w-0.5 -translate-x-1/2")} />
     </Separator>
   );
 }
@@ -130,7 +130,7 @@ function HHandle({ id, label, onKeyDownCapture }: Readonly<HandleProps>) {
         "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
       )}
     >
-      <span className={cn(HANDLE_TINT, "inset-x-0 top-1/2 h-1 -translate-y-1/2")} />
+      <span className={cn(HANDLE_TINT, "inset-x-0 top-1/2 h-0.5 -translate-y-1/2")} />
     </Separator>
   );
 }
@@ -144,11 +144,20 @@ function assistantMaxSize(workspaceHidden: boolean, row: boolean): number {
   return row ? 55 : 85;
 }
 
+const SIDEBAR_MAX_WIDTHS = 2.5;
+const SIDEBAR_MAX_SHARE = 40;
+
+function sidebarMaximumPercent(groupPx: number, appFontSize: number): number {
+  const minimum = sidebarMinimumPercent(groupPx, false, appFontSize);
+  return Math.max(minimum, share(fileSidebarWidth(appFontSize) * SIDEBAR_MAX_WIDTHS, groupPx, SIDEBAR_MAX_SHARE, SIDEBAR_MAX_SHARE));
+}
+
 function limitsFor(node: PaneNode, row: boolean, groupPx: number, config: PaneTreeConfig): PanelLimits {
   if (!isLeaf(node)) return SPLIT_LIMITS[node.id] ?? { minSize: 10 };
   switch (node.pane) {
     case "sidebar":
-      return row ? { minSize: sidebarMinimumPercent(groupPx, false, config.appFontSize), maxSize: 65 } : { minSize: 10 };
+      if (!row) return { minSize: 10 };
+      return { minSize: sidebarMinimumPercent(groupPx, false, config.appFontSize), maxSize: sidebarMaximumPercent(groupPx, config.appFontSize) };
     case "assistant":
       return {
         minSize: row ? share(assistantMinimumWidth(config.appFontSize), groupPx, 22, 55) : 15,

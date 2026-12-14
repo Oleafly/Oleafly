@@ -1509,9 +1509,7 @@
       },
       "fontSize": {
         "label": "Dimensione del testo delle note",
-        "description": "Imposta la dimensione del testo delle note.",
-        "custom": "Personalizzata",
-        "customLabel": "Dimensione personalizzata del testo delle note, in pixel"
+        "description": "Imposta la dimensione del testo delle note."
       },
       "lineHeight": {
         "label": "Altezza della riga delle note",

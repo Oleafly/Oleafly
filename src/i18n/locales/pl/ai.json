@@ -264,11 +264,13 @@
       "noMicrophone": "Nie znaleziono mikrofonu.",
       "noSpeech": "Nie usłyszano mowy. Sprawdź, czy w ustawieniach dyktowania wybrano właściwy mikrofon.",
       "modelMissing": "Model dyktowania nie jest pobrany.",
-      "download": "Pobierz model ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Pobieranie modelu ({{progress}})",
       "downloadFailed": "Pobieranie nie powiodło się: {{message}}",
-      "failed": "Dyktowanie nie powiodło się: {{message}}"
+      "failed": "Dyktowanie nie powiodło się: {{message}}",
+      "settingsMenu": "Ustawienia dyktowania",
+      "model": "Model",
+      "notDownloaded": "Nie pobrano",
+      "moreSettings": "Więcej ustawień dyktowania",
+      "chooseModel": "Wybierz model"
     }
   },
   "commands": {
@@ -570,8 +572,6 @@
     "loadEarlier": "Wczytaj wcześniejszą aktywność",
     "starting": "Uruchamianie {{agent}}",
     "startingFallback": "agenta",
-    "readySubtitle": "{{agent}} jest gotowy w tym projekcie",
-    "projectSubtitle": "Praca nad projektem \"{{project}}\"",
     "signInFallback": "Zaloguj się w CLI tego agenta, a potem połącz ponownie.",
     "reconnectAfterSignIn": "Połącz ponownie po zalogowaniu",
     "reconnect": "Połącz ponownie z rozmową",
@@ -1182,8 +1182,8 @@
     },
     "view": {
       "label": "Pokaż",
-      "chat": "Agent",
-      "diff": "Porównanie"
+      "chat": "Czat z agentem",
+      "diff": "Podgląd porównania"
     },
     "approvalNotice": "{{title}} czeka na Twoje zatwierdzenie",
     "splitRight": "Podziel w prawo",

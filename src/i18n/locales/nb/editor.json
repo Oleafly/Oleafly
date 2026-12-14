@@ -243,7 +243,6 @@
     "importExport": "Import og eksport"
   },
   "shell": {
-    "noFileOpenTab": "Ingen filer er åpne",
     "closeFile": "Lukk {{name}}",
     "closeDiffTab": "Lukk diffen {{name}}",
     "diffIndex": "Indeks",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Kunne ikke forhåndsvise siden: {{detail}}",
     "binaryFile": "Binærfil. Ingen forhåndsvisning tilgjengelig.",
     "managedFileReadOnly": "{{file}} styres av Oleafly og er skrivebeskyttet her. Prosjektinnstillinger endrer du i Oleafly, ikke ved å redigere denne filen.",
-    "noFileOpen": "Ingen filer er åpne.",
-    "noFileOpenHint": "Velg en fil fra treet for å begynne å redigere.",
+    "noFileOpen": "Ingen filer er åpne",
+    "noFileOpenHint": "Velg en fil fra treet for å begynne å redigere",
     "linkedFileReadOnly": "{{file}} lenker til en fil utenfor mappen, så du kan ikke redigere den her. Endre den der den ligger, for eksempel i Zotero.",
     "diffOnDisk": "På disken",
     "assistantTab": "Åpnet av assistenten",
@@ -449,7 +448,6 @@
     "clear": "Tøm",
     "clearAria": "Tøm kompileringsloggen",
     "clearHint": "Skjul denne loggen og feilene i den til neste kompilering. Byggefilene blir værende.",
-    "cleared": "Loggen er tømt. Neste kompilering skriver en ny.",
     "empty": "Resultatet av kompileringen dukker opp her.",
     "scrollToTop": "Rull til toppen",
     "scrollToBottom": "Rull til bunnen",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "Laster ned…",
     "fontPackFailed": "Skriftpakken kunne ikke lastes ned. Sjekk tilkoblingen og prøv igjen.",
     "compiledIn": "Kompilert på {{seconds}} s uten advarsler eller feil.",
-    "compiledClean": "Kompilert uten advarsler eller feil."
+    "compiledClean": "Kompilert uten advarsler eller feil.",
+    "clearedTitle": "Loggen er tømt",
+    "clearedHint": "Neste kompilering skriver en ny"
   },
   "diff": {
     "reloadFailed": "Diffen kunne ikke lastes på nytt. Lukk denne fanen og åpne den igjen.",

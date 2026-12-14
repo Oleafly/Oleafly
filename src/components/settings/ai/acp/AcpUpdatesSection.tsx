@@ -165,7 +165,7 @@ export function AcpUpdatesSection({
         label={<span aria-live="polite">{status}</span>}
         description={checkedNote()}
         control={
-          <Button type="button" variant="outline" size="sm" disabled={checking} onClick={() => void check(true)}>
+          <Button type="button" variant="secondary" size="sm" disabled={checking} onClick={() => void check(true)}>
             {checking ? <Spinner size="sm" /> : <RefreshCw aria-hidden />}
             {t(($) => $.settings.ai.agents.updates.checkNow)}
           </Button>
@@ -184,7 +184,7 @@ export function AcpUpdatesSection({
             </span>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="xs"
               data-testid={`acp-bridge-update-${agent.definition.id}`}
               disabled={busy}
@@ -210,7 +210,7 @@ export function AcpUpdatesSection({
                   })}
                 </span>
                 {item.oneClick ? (
-                  <Button type="button" variant="outline" size="xs" disabled={at >= 0} onClick={() => void update(item)}>
+                  <Button type="button" variant="secondary" size="xs" disabled={at >= 0} onClick={() => void update(item)}>
                     {at >= 0 ? <Spinner size="sm" /> : <CircleArrowDown aria-hidden />}
                     {at >= 0 ? t(($) => $.settings.ai.agents.updates.updating) : t(($) => $.settings.ai.agents.updates.update)}
                   </Button>

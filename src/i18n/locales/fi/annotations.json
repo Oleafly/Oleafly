@@ -84,22 +84,22 @@
   "panel": {
     "title": "Merkinnät",
     "close": "Sulje merkinnät",
-    "empty": "Valitse tekstiä PDF:stä ja valitse Kommentoi, Poista, Korvaa tai Lisää teksti. Tai ota Merkitse alue käyttöön ja vedä laatikko kaavan tai kuvan ympärille. Tarkista tekoälyllä lukee lähdetiedostosi ja lisää merkinnän jokaisesta löytämästään ongelmasta.",
+    "empty": "Valitse tekstiä PDF:stä ja valitse Kommentoi, Poista, Korvaa tai Lisää teksti. Tai ota Merkitse alue käyttöön ja vedä laatikko kaavan tai kuvan ympärille. Tarkista tekoälyllä lukee lähdetiedostosi ja lisää merkinnän jokaisesta löytämästään ongelmasta",
     "failed": "Merkintöjä ei voitu tallentaa. {{error}}",
     "readOnly": "Tallennettu uudemmalla Oleaflylla. Päivitä muokataksesi.",
     "setAside": "Merkintätiedostoa ei voitu lukea, joten aloitettiin uusi.",
     "page": "s. {{page}}",
     "quoted": "”{{quote}}”",
     "groups": {
-      "ai": "Tekoälytarkistus · {{count}}",
-      "mine": "Omat merkintäsi · {{count}}",
-      "placing": "Odottaa sijoitusta · {{count}}",
-      "done": "Valmiit · {{count}}"
+      "ai": "Tekoälytarkistus",
+      "mine": "Omat merkintäsi",
+      "placing": "Odottaa sijoitusta",
+      "done": "Valmiit"
     },
     "filter": {
       "label": "Näytettävät merkinnät",
-      "open": "Avoimet {{n}}",
-      "done": "Valmiit {{n}}",
+      "open": "Avoimet",
+      "done": "Valmiit",
       "all": "Kaikki"
     },
     "notFound": "Tätä kohtaa ei löytynyt uudesta PDF:stä.",
@@ -128,8 +128,8 @@
     "loading": "Ladataan merkintöjä",
     "resolveButton": "Ratkaise",
     "reopenButton": "Avaa uudelleen",
-    "noneOpen": "Ei avoimia merkintöjä.",
-    "noneDone": "Valmiita merkintöjä ei vielä ole.",
+    "noneOpen": "Ei avoimia merkintöjä",
+    "noneDone": "Valmiita merkintöjä ei vielä ole",
     "more": "Lisää",
     "revise": "Muotoile uudelleen",
     "apply": "Ota käyttöön",
@@ -168,7 +168,9 @@
       "acceptAll": "Hyväksy kaikki ehdotetut ({{n}})",
       "revertAll": "Peru kaikki",
       "rejectAll": "Hylkää kaikki"
-    }
+    },
+    "emptyTitle": "Ei vielä merkintöjä",
+    "actionsFor": "Merkinnän {{number}} toiminnot"
   },
   "export": {
     "delete": "Poista ”{{quote}}”. {{comment}}",

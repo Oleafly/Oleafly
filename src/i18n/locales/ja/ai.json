@@ -246,11 +246,13 @@
       "noMicrophone": "マイクが見つかりませんでした。",
       "noSpeech": "音声が聞き取れませんでした。音声入力の設定で正しいマイクが選ばれているか確認してください。",
       "modelMissing": "音声入力のモデルがダウンロードされていません。",
-      "download": "モデルをダウンロード（{{size}}）",
-      "size": "{{value}} MB",
-      "downloading": "モデルをダウンロード中（{{progress}}）",
       "downloadFailed": "ダウンロードに失敗しました: {{message}}",
-      "failed": "音声入力に失敗しました: {{message}}"
+      "failed": "音声入力に失敗しました: {{message}}",
+      "settingsMenu": "音声入力の設定",
+      "model": "モデル",
+      "notDownloaded": "未ダウンロード",
+      "moreSettings": "その他の音声入力の設定",
+      "chooseModel": "モデルを選択"
     }
   },
   "commands": {
@@ -543,8 +545,6 @@
     "loadEarlier": "以前のやり取りを読み込む",
     "starting": "{{agent}} を起動中",
     "startingFallback": "エージェント",
-    "readySubtitle": "{{agent}} はこのプロジェクトで使えます",
-    "projectSubtitle": "「{{project}}」で作業中",
     "signInFallback": "このエージェントの CLI でサインインしてから、接続し直してください。",
     "reconnectAfterSignIn": "サインイン後に再接続",
     "reconnect": "会話に再接続",
@@ -1140,8 +1140,8 @@
     },
     "view": {
       "label": "表示",
-      "chat": "エージェント",
-      "diff": "差分"
+      "chat": "エージェントチャット",
+      "diff": "差分ビューア"
     },
     "approvalNotice": "「{{title}}」で承認が必要です",
     "splitRight": "右に分割",

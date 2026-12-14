@@ -252,11 +252,13 @@
       "noMicrophone": "Mikrofon bulunamadı.",
       "noSpeech": "Konuşma duyulmadı. Dikte ayarlarında doğru mikrofonun seçildiğinden emin olun.",
       "modelMissing": "Dikte modeli indirilmemiş.",
-      "download": "Modeli indir ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Model indiriliyor ({{progress}})",
       "downloadFailed": "İndirme başarısız oldu: {{message}}",
-      "failed": "Dikte başarısız oldu: {{message}}"
+      "failed": "Dikte başarısız oldu: {{message}}",
+      "settingsMenu": "Dikte ayarları",
+      "model": "Model",
+      "notDownloaded": "İndirilmedi",
+      "moreSettings": "Diğer dikte ayarları",
+      "chooseModel": "Model seç"
     }
   },
   "commands": {
@@ -552,8 +554,6 @@
     "loadEarlier": "Daha eski etkinliği yükle",
     "starting": "{{agent}} başlatılıyor",
     "startingFallback": "ajan",
-    "readySubtitle": "{{agent}} bu projede hazır",
-    "projectSubtitle": "\"{{project}}\" üzerinde çalışılıyor",
     "signInFallback": "Bu ajanın CLI aracıyla oturum açın, sonra yeniden bağlanın.",
     "reconnectAfterSignIn": "Oturum açtıktan sonra yeniden bağlan",
     "reconnect": "Konuşmaya yeniden bağlan",
@@ -1154,8 +1154,8 @@
     },
     "view": {
       "label": "Göster",
-      "chat": "Ajan",
-      "diff": "Fark"
+      "chat": "Ajan sohbeti",
+      "diff": "Fark görüntüleyici"
     },
     "approvalNotice": "{{title}} onayınızı bekliyor",
     "splitRight": "Sağa böl",

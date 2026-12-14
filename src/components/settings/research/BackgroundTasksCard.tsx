@@ -107,7 +107,7 @@ export function BackgroundTasksCard() {
     >
       {statusFailed && !status ? (
         <ErrorState size="compact" message={t(($) => $.settings.research.background.statusFailed)}>
-          <Button size="xs" variant="outline" onClick={() => void refresh()}>
+          <Button size="xs" variant="secondary" onClick={() => void refresh()}>
             {t(($) => $.common.actions.retry)}
           </Button>
         </ErrorState>
@@ -156,7 +156,7 @@ export function BackgroundTasksCard() {
             <Tooltip label={t(($) => $.settings.research.background.stopHint)}>
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 disabled={!status?.running || busy !== null}
                 onClick={() => {
                   if (status && status.taskCount > 0) setConfirmStop(status.taskCount);

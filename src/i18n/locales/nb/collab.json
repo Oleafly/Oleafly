@@ -5,11 +5,7 @@
       "title": "Servere",
       "add": "Legg til server",
       "loading": "Laster serverne dine…",
-      "loadFailed": "Oleafly kunne ikke laste serverne dine.",
-      "empty": {
-        "title": "Ingen servere ennå",
-        "description": "Be den som drifter serveren til gruppen din om adressen, og legg den til her."
-      }
+      "loadFailed": "Oleafly kunne ikke laste serverne dine."
     },
     "server": {
       "signedIn": "Logget inn",
@@ -133,6 +129,83 @@
           "fail": "Klokken din og klokken på serveren går langt fra hverandre. Sjekk dato og klokkeslett på denne maskinen.",
           "info": "Klokken din avviker litt fra klokken på serveren.",
           "skipped": "Ikke sjekket fordi en tidligere sjekk mislyktes."
+        }
+      }
+    },
+    "setup": {
+      "title": "Sett opp samarbeid",
+      "intro": "En server sender endringer, kommentarer og filer mellom personene i et prosjekt. Hver person har prosjektet som ekte filer på sin egen datamaskin og kompilerer det der. Endringer som gjøres frakoblet, kommer med senere. Man logger inn med en konto man allerede har, for eksempel GitHub eller innloggingen til universitetet sitt.",
+      "needs": "Du trenger",
+      "stepGet": {
+        "title": "Skaff en server",
+        "hint": "Velg måten som passer deg."
+      },
+      "paths": {
+        "join": {
+          "name": "Bli med på en server",
+          "hint": "Noen i gruppen din drifter en og kan gi deg adressen."
+        },
+        "local": {
+          "name": "Prøv på denne datamaskinen",
+          "hint": "Bare du kan nå den. Fint for en første titt."
+        },
+        "host": {
+          "name": "Drift en for gruppen din",
+          "hint": "Krever en Linux-maskin som alltid er på, og et domenenavn."
+        }
+      },
+      "join": {
+        "ask": "Be den som drifter serveren, om to ting.",
+        "address": "Adressen, for eksempel {{example}}.",
+        "wayIn": "Tilgang. De legger deg til med e-postadresse, GitHub-brukernavn eller domenet til institusjonen din.",
+        "link": "Hvis serveren har sendt deg en e-post, legger lenken Add to Oleafly i den til serveren for deg."
+      },
+      "local": {
+        "docker": "Docker Desktop på denne datamaskinen, eller Docker på Linux.",
+        "github": "En GitHub-konto, for å lage en innloggingsapp for serveren. Serveren starter ikke uten en måte å logge inn på.",
+        "appTitle": "Lag en innloggingsapp på GitHub.",
+        "appBody": "Åpne Settings på GitHub, deretter Developer settings og så OAuth apps, og velg New OAuth App. Skriv inn disse to adressene. Kopier deretter klient-ID-en og generer en klienthemmelighet.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Åpne Developer settings på GitHub",
+        "startTitle": "Start serveren.",
+        "startBody": "Kjør dette i en terminal, med klient-ID-en og hemmeligheten din i stedet for plassholderne.",
+        "codeTitle": "Finn oppsettskoden.",
+        "codeBody": "Kjør dette, og se etter linjen som starter med Setup code.",
+        "note": "Testserveren stopper når denne datamaskinen går i dvale, og ingen andre kan nå den."
+      },
+      "host": {
+        "machineTitle": "En Linux-maskin som alltid er på.",
+        "machineBody": "En liten virtuell maskin fra et vertsselskap er nok til å begynne med. Fra en Mac eller en Windows-PC kobler du til den over SSH.",
+        "domain": "Et domenenavn, for eksempel {{example}}, som peker på maskinen, med port 80 og 443 åpne.",
+        "signInTitle": "En måte folk kan logge inn på.",
+        "signInBody": "En GitHub OAuth-app, eller universitetets innlogging via OpenID Connect. E-post er valgfritt. Med e-post kan serveren sende invitasjoner.",
+        "installTitle": "Kjør installasjonsprogrammet på maskinen.",
+        "installBody": "Det installerer Docker om nødvendig og setter opp HTTPS. Det spør om domenet ditt, et navn på serveren og hvordan folk skal logge inn, og viser callback-adressen du skal gi til GitHub eller universitetet.",
+        "codeTitle": "Ta vare på oppsettskoden.",
+        "codeBody": "Installasjonsprogrammet skriver ut en oppsettskode til engangsbruk når det er ferdig. Kjør dette på maskinen for å se den igjen.",
+        "note": "Prosjektene er ikke kryptert på serveren, så kjør den på en maskin gruppen din stoler på.",
+        "guide": "Les serverveiledningen",
+        "guideHint": "Dekker også Docker Compose, Coolify, Render, Railway og Linux uten Docker."
+      },
+      "stepAdd": {
+        "title": "Legg den til her",
+        "join": "Velg Legg til server, skriv inn adressen og logg inn med et av alternativene serveren tilbyr. Nettleseren åpnes for innloggingen. Oleafly ser aldri passordet ditt.",
+        "local": "Velg Legg til server og skriv inn {{address}} med http-delen, for ellers bruker Oleafly https. Skriv inn oppsettskoden, og logg deretter inn med GitHub. Du blir administrator for serveren.",
+        "host": "Velg Legg til server, skriv inn adressen til serveren din og oppsettskoden, og logg deretter inn. Den første som bruker koden, blir administrator for serveren, så lim den bare inn i Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Åpne det som er delt med deg",
+          "body": "Prosjekter som deles med deg, vises i biblioteket ditt under Delt med deg. Hvis serveren sier at du ikke står på listen ennå, ber du administratoren om å legge deg til."
+        },
+        "local": {
+          "title": "Del et prosjekt",
+          "body": "Del et av prosjektene dine på testserveren for å se hvordan det fungerer. For å skrive sammen med andre må du sette opp en server de kan nå."
+        },
+        "host": {
+          "title": "Slipp inn gruppen din",
+          "body": "Under Administrer serveren legger du til personer med e-postadresse, GitHub-brukernavn eller domenet til institusjonen din. Send dem deretter adressen til serveren. De legger den til på samme måte som du gjorde."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Dette prosjektet er en mappe utenfor Oleafly. Oleafly kopierer den til biblioteket ditt og deler kopien. Den opprinnelige mappen røres ikke.",
     "editCopy": "Dette er den delte kopien. Rediger denne fra nå av, ikke den opprinnelige mappen.",
     "serverLabel": "Server",
-    "noServers": "Logg inn på en samarbeidsserver først, og kom så tilbake for å dele.",
-    "noServersYet": "Legg til en samarbeidsserver og logg inn for å dele dette prosjektet.",
+    "noServers": "Logg inn på en samarbeidsserver først, og kom så tilbake for å dele",
+    "noServersYet": "Legg til en samarbeidsserver og logg inn for å dele dette prosjektet",
     "addOleafly": "Legg til Oleafly-serveren",
     "openSettings": "Åpne samarbeidsinnstillingene",
     "checking": "Sjekker prosjektet…",
@@ -565,8 +638,8 @@
     "uploading": "Laster opp figurer og andre filer: {{done}} av {{total}}",
     "saving": "Lagrer prosjektet på serveren…",
     "failed": "Delingen ble ikke fullført, så ingenting ble delt.",
-    "projectNotesShared": "Prosjektets notater deles med alle i dette prosjektet. Personlige notater forblir private.",
-    "personalNotesPrivate": "Personlige notater forblir private. Bare notater i prosjektets notatmappe deles.",
+    "projectNotesShared": "Prosjektets notater deles med alle i dette prosjektet. Personlige notater forblir private",
+    "personalNotesPrivate": "Personlige notater forblir private. Bare notater i prosjektets notatmappe deles",
     "unlinkOverleaf": "Fjern koblingen til Overleaf",
     "unlinkOverleafDescription": "Live-redigeringen stopper for dette prosjektet. Kopien din blir på denne datamaskinen, og medforfatterne dine beholder nettprosjektet slik det er."
   },

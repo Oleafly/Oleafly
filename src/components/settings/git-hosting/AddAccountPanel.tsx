@@ -214,7 +214,7 @@ export function AddAccountPanel({
       {FORGE_PRESETS.map((preset) => (
         <Button
           key={preset.id}
-          variant="outline"
+          variant="secondary"
           className="justify-start"
           data-testid={`git-hosting-preset-${preset.id}`}
           disabled={busy}
@@ -228,7 +228,7 @@ export function AddAccountPanel({
         </Button>
       ))}
       <Button
-        variant="outline"
+        variant="secondary"
         className="justify-start"
         data-testid="git-hosting-preset-other"
         disabled={busy}
@@ -284,13 +284,13 @@ export function AddAccountPanel({
             {t(($) => $.settings.gitHosting.add.chooseKind)}
           </legend>
           <div className="flex flex-wrap gap-2" data-testid="git-hosting-kind">
-            <Button size="sm" variant="outline" data-testid="git-hosting-kind-gitlab" onClick={() => chooseKind("gitlab")}>
+            <Button size="sm" variant="secondary" data-testid="git-hosting-kind-gitlab" onClick={() => chooseKind("gitlab")}>
               {"GitLab"}
             </Button>
-            <Button size="sm" variant="outline" data-testid="git-hosting-kind-gitea" onClick={() => chooseKind("gitea")}>
+            <Button size="sm" variant="secondary" data-testid="git-hosting-kind-gitea" onClick={() => chooseKind("gitea")}>
               {t(($) => $.settings.gitHosting.add.kindGitea)}
             </Button>
-            <Button size="sm" variant="outline" data-testid="git-hosting-kind-github" onClick={() => chooseKind("github")}>
+            <Button size="sm" variant="secondary" data-testid="git-hosting-kind-github" onClick={() => chooseKind("github")}>
               {t(($) => $.settings.gitHosting.add.kindGithub)}
             </Button>
           </div>
@@ -395,7 +395,7 @@ export function AddAccountPanel({
           <p className="text-xs text-muted-foreground">{t(($) => $.settings.gitHosting.add.caHint)}</p>
           {caFile ? <p className="break-all text-xs">{caFile}</p> : null}
           <div className="flex gap-2">
-            <Button size="xs" variant="outline" data-testid="git-hosting-ca-choose" disabled={busy} onClick={() => void chooseCa()}>
+            <Button size="xs" variant="secondary" data-testid="git-hosting-ca-choose" disabled={busy} onClick={() => void chooseCa()}>
               {t(($) => $.settings.gitHosting.add.caChoose)}
             </Button>
             {caFile ? (

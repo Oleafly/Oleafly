@@ -182,11 +182,16 @@ beforeEach(() => {
   useTourStore.setState({ activeTourId: null });
 });
 
+async function openRecycleBin() {
+  fireEvent.click(await screen.findByTestId("recycle-bin-toggle"));
+}
+
 describe("Settings recycle bin failures", () => {
   it("reports a restore that failed", async () => {
     mocks.restoreRecycledProject.mockRejectedValue(new Error("locked"));
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     fireEvent.click(screen.getByRole("button", { name: "Restore" }));
     await waitFor(() =>
@@ -202,6 +207,7 @@ describe("Settings recycle bin failures", () => {
     mocks.permanentlyDeleteRecycledProject.mockRejectedValue(new Error("busy"));
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     fireEvent.click(
       screen.getByRole("button", {
@@ -224,10 +230,11 @@ describe("Settings recycle bin failures", () => {
     mocks.permanentlyDeleteRecycledProject.mockRejectedValue(new Error("busy"));
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     fireEvent.click(screen.getByRole("button", { name: data.recycleBin.clearAll }));
     fireEvent.click(
-      screen.getByRole("button", { name: data.recycleBin.confirmClearAction }),
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: data.recycleBin.confirmClearAction }),
     );
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
@@ -248,10 +255,11 @@ describe("Settings recycle bin failures", () => {
       .mockRejectedValueOnce(new Error("busy"));
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     fireEvent.click(screen.getByRole("button", { name: data.recycleBin.clearAll }));
     fireEvent.click(
-      screen.getByRole("button", { name: data.recycleBin.confirmClearAction }),
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: data.recycleBin.confirmClearAction }),
     );
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
@@ -267,6 +275,7 @@ describe("Settings recycle bin failures", () => {
     mocks.refreshProjects.mockRejectedValue(failure);
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     fireEvent.click(screen.getByRole("button", { name: data.recycleBin.restore }));
     await waitFor(() =>
@@ -278,15 +287,16 @@ describe("Settings recycle bin failures", () => {
     expect(mocks.notifyError).not.toHaveBeenCalled();
   });
 
-  it("keeps Clear all busy after a remount until the first run ends", async () => {
+  it("keeps Empty Trash busy after a remount until the first run ends", async () => {
     const pending = deferred();
     mocks.permanentlyDeleteRecycledProject.mockReturnValue(pending.promise);
     openSettings("data");
     const first = render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     fireEvent.click(screen.getByRole("button", { name: data.recycleBin.clearAll }));
     fireEvent.click(
-      screen.getByRole("button", { name: data.recycleBin.confirmClearAction }),
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: data.recycleBin.confirmClearAction }),
     );
     await waitFor(() =>
       expect(mocks.permanentlyDeleteRecycledProject).toHaveBeenCalledOnce(),
@@ -294,6 +304,8 @@ describe("Settings recycle bin failures", () => {
     first.unmount();
 
     render(<SettingsModal />);
+
+    await openRecycleBin();
     await screen.findByText(recycled.name);
     expect(screen.getByRole("button", { name: data.recycleBin.clearing })).toBeDisabled();
 
@@ -513,6 +525,7 @@ describe("Settings confirmations that are cancelled", () => {
   it("keeps a recycled project when its permanent deletion is cancelled", async () => {
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
 
     fireEvent.click(screen.getByRole("button", { name: data.recycleBin.deleteOne.replace("{{name}}", recycled.name) }));
@@ -524,6 +537,7 @@ describe("Settings confirmations that are cancelled", () => {
   it("keeps the Recycle Bin when clearing it is cancelled", async () => {
     openSettings("data");
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText(recycled.name);
 
     fireEvent.click(screen.getByRole("button", { name: data.recycleBin.clearAll }));

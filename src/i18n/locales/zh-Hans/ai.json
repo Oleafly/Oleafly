@@ -246,11 +246,13 @@
       "noMicrophone": "未找到麦克风。",
       "noSpeech": "没有听到语音。请检查听写设置中是否选择了正确的麦克风。",
       "modelMissing": "听写模型尚未下载。",
-      "download": "下载模型（{{size}}）",
-      "size": "{{value}} MB",
-      "downloading": "正在下载模型（{{progress}}）",
       "downloadFailed": "下载失败：{{message}}",
-      "failed": "听写失败：{{message}}"
+      "failed": "听写失败：{{message}}",
+      "settingsMenu": "听写设置",
+      "model": "模型",
+      "notDownloaded": "未下载",
+      "moreSettings": "更多听写设置",
+      "chooseModel": "选择模型"
     }
   },
   "commands": {
@@ -543,8 +545,6 @@
     "loadEarlier": "加载更早的活动",
     "starting": "正在启动 {{agent}}",
     "startingFallback": "该代理",
-    "readySubtitle": "{{agent}} 已在此项目中就绪",
-    "projectSubtitle": "正在处理“{{project}}”",
     "signInFallback": "请使用该代理的 CLI 登录，然后重新连接。",
     "reconnectAfterSignIn": "登录后重新连接",
     "reconnect": "重新连接对话",
@@ -1140,8 +1140,8 @@
     },
     "view": {
       "label": "显示",
-      "chat": "代理",
-      "diff": "差异"
+      "chat": "代理聊天",
+      "diff": "差异查看器"
     },
     "approvalNotice": "{{title}} 需要你批准",
     "splitRight": "向右拆分",

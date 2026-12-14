@@ -63,7 +63,10 @@
     "copyPathFailed": "路徑未複製。請檢查剪貼簿存取權後再試一次。"
   },
   "explorer": {
-    "resizeSections": "調整 {{first}} 與 {{second}} 的大小"
+    "resizeSections": "調整 {{first}} 與 {{second}} 的大小",
+    "sectionViews": "區段檢視",
+    "sectionViewsHint": "勾選的區段有內容時會顯示在這裡。{{explorer}}、{{outline}}和{{structure}}預設已勾選。",
+    "sectionViewsAbout": "關於區段檢視"
   },
   "intelligence": {
     "badges": {
@@ -123,8 +126,8 @@
     "ariaLabel": "文件大綱",
     "collapseHeading": "收合 {{title}}",
     "collapseAll": "收合所有標題",
-    "empty": "這份文件沒有章節或引入的檔案。",
-    "emptyDetail": "加入章節標題，就能建立可瀏覽的大綱。",
+    "empty": "這份文件沒有章節或引入的檔案",
+    "emptyDetail": "加入章節標題，就能建立可瀏覽的大綱",
     "entryCount_other": "{{count}} 個大綱項目",
     "expandHeading": "展開 {{title}}",
     "expandAll": "展開所有標題",
@@ -191,6 +194,7 @@
     "closeOthers": "關閉其他分頁",
     "closeTab": "關閉 {{title}}",
     "color": "顏色",
+    "customColor": "自訂顏色",
     "dropRefused_other": "{{count}} 個檔名包含控制字元，因此不會在終端機中輸入。",
     "errors": {
       "input": "shell 無法接受輸入",
@@ -224,6 +228,7 @@
     "newTerminal": "新增終端機",
     "openInTerminal": "在終端機中開啟",
     "settings": "終端機設定",
+    "minimize": "最小化終端機",
     "starting": "正在啟動專案 shell…",
     "stop": {
       "closeMany": "關閉終端機",

@@ -1,14 +1,15 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { Badge } from "@/components/ui/badge";
+import { ACCENT_HIGHLIGHT, SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { useSidewaysScroll, type SidewaysScrollActive } from "@/hooks/use-sideways-scroll";
 import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
 
 const tabsListVariants = cva(
-  "relative isolate inline-flex items-center justify-center rounded-lg bg-muted text-muted-foreground",
+  "relative isolate inline-flex items-center justify-center rounded-full bg-muted text-muted-foreground",
   {
     variants: {
       size: {
@@ -21,7 +22,7 @@ const tabsListVariants = cva(
 );
 
 const tabsTriggerVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=active]:focus-visible:bg-focus data-[state=active]:focus-visible:text-focus-foreground",
+  "group inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-primary-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=active]:focus-visible:bg-focus data-[state=active]:focus-visible:text-focus-foreground",
   {
     variants: {
       size: {
@@ -35,7 +36,7 @@ const tabsTriggerVariants = cva(
 
 type TabsSize = NonNullable<VariantProps<typeof tabsListVariants>["size"]>;
 
-const TAB_HIGHLIGHT = "rounded-md bg-background shadow-sm";
+const TAB_HIGHLIGHT = `rounded-full ${ACCENT_HIGHLIGHT}`;
 
 const TabsSizeContext = React.createContext<TabsSize>("default");
 
@@ -113,3 +114,15 @@ const TabsContent = React.forwardRef<
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, TAB_HIGHLIGHT, tabsListVariants, tabsTriggerVariants };
+
+export function TabCount({ value }: Readonly<{ value: string | number }>) {
+  return (
+    <Badge
+      aria-hidden
+      variant="countTint"
+      className="min-w-5 px-1.5 text-[0.625rem] tabular-nums dark:bg-background/70 group-data-[state=active]:border-transparent group-data-[state=active]:bg-black/25 group-data-[state=active]:text-primary-foreground dark:group-data-[state=active]:bg-black/25 dark:group-data-[state=active]:text-primary-foreground"
+    >
+      {value}
+    </Badge>
+  );
+}

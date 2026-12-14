@@ -238,10 +238,10 @@
         "discard": "変更を破棄",
         "emptyFile": "ファイルはまだ空です。",
         "help": {
-          "comments": "# で始まるコメントは、ここで保存しても残ります。ただし承認カードで「このプロジェクトでは常に許可」を選ぶと、コメントなしでファイルが書き直されます。",
+          "comments": "<hash>#</hash> で始まるコメントは、ここで保存しても残ります。ただし承認カードで「このプロジェクトでは常に許可」を選ぶと、コメントなしでファイルが書き直されます。",
           "modes": "最初のテーブル <modesTable>[\"$approval_modes\"]</modesTable> は、プロジェクトごとの承認モードを設定します。<ask>\"ask-for-approval\"</ask>、<approve>\"approve-for-me\"</approve>、<full>\"full-access\"</full>、<custom>\"custom\"</custom> のいずれかです。記載のないプロジェクトは「自動で承認する」を使います。",
           "openProject": "開いているプロジェクト {{name}} の ID は <projectId>{{id}}</projectId> です。",
-          "projectIds": "プロジェクトの ID は、~/.oleafly/projects 以下のフォルダ名です。",
+          "projectIds": "プロジェクトの ID は、<path>~/.oleafly/projects</path> 以下のフォルダ名です。",
           "rules": "続いて、プロジェクトの ID ごとにテーブルを 1 つ置き、ツールごとにルールを書きます。<allow>\"allow\"</allow> は確認なしでツールを実行し、<deny>\"deny\"</deny> は拒否します。deny のルールは「フルアクセス」を含むすべてのモードで有効です。allow のルールが効くのはカスタムモードのときだけです。",
           "toolNames": "使えるツール名: <names>{{names}}</names>。MCP のツールは、「ツール」の一覧にある正式名で指定できます。"
         },
@@ -651,7 +651,7 @@
       },
       "search": {
         "ariaLabel": "スキルと分野別の棚を検索",
-        "empty": "一致するスキルはありません",
+        "empty": "検索に一致するスキルはありません",
         "placeholder": "スキルを検索"
       },
       "share": {
@@ -721,16 +721,27 @@
     },
     "dictation": {
       "description": "アシスタントのメッセージ欄に向かって話します。音声はこのコンピュータ上で文字起こしされ、外部に送られることはありません。音声入力は文章の入力に最も適しています。数式や LaTeX のコマンドを話しても、うまく変換されません。",
+      "about": "音声入力について",
       "unsupported": "音声入力には macOS 13.3 以降が必要です。",
       "unsupportedProcessor": "音声入力には AVX2 に対応したプロセッサが必要ですが、このコンピュータのプロセッサは対応していません。",
       "model": {
         "label": "音声入力のモデル",
         "description": "Hugging Face から一度だけダウンロードし、このコンピュータに保存します。大きいモデルほど正確ですが、遅くなります。",
-        "fast": "高速（base、{{size}}）",
-        "accurate": "高精度（small、{{size}}）",
-        "best": "最高精度（large-v3-turbo、{{size}}）",
+        "names": {
+          "base": "高速（base）",
+          "small": "高精度（small）",
+          "best": "最高精度（large-v3-turbo）"
+        },
+        "columns": {
+          "model": "モデル",
+          "speed": "速度",
+          "accuracy": "精度",
+          "size": "サイズ",
+          "status": "状態"
+        },
+        "speedRating": "速度: 5 段階中 {{value}}",
+        "accuracyRating": "精度: 5 段階中 {{value}}",
         "ready": "ダウンロード済み",
-        "downloading": "ダウンロード中 {{progress}}",
         "download": "ダウンロード",
         "downloadFailed": "ダウンロードに失敗しました: {{message}}"
       },
@@ -750,6 +761,10 @@
         "description": "音声入力中に Enter を押したときの動作です。Escape でキャンセルします。",
         "insert": "停止して挿入",
         "send": "停止して挿入し、送信"
+      },
+      "hold": {
+        "label": "押している間だけ録音",
+        "description": "話している間は音声入力のショートカットを押したままにします。離すと録音が止まり、テキストが挿入されます。"
       }
     }
   },
@@ -926,9 +941,7 @@
       },
       "fontSize": {
         "description": "ソースエディタの文字の大きさを設定します。",
-        "label": "エディタの文字サイズ",
-        "custom": "カスタム",
-        "customLabel": "エディタの文字サイズ (カスタム、ピクセル)"
+        "label": "エディタの文字サイズ"
       },
       "ghostCompletion": {
         "description": "カーソルの後ろに、候補となる補完を表示します。Tab で確定します。",
@@ -1118,9 +1131,7 @@
       },
       "homeView": {
         "description": "ライブラリでのプロジェクトの並べ方を選びます。",
-        "grid": "グリッド",
-        "label": "既定のホーム表示",
-        "list": "リスト"
+        "label": "既定のホーム表示"
       },
       "markers": {
         "badges": "種類バッジ",
@@ -1342,8 +1353,8 @@
       },
       "fontSize": {
         "label": "文字サイズ",
-        "description": "ビジュアルモードの文字サイズを設定します。「エディタに合わせる」はエディタの文字サイズに従います。",
-        "customLabel": "ビジュアルモードの文字サイズ（カスタム、ピクセル）"
+        "description": "ビジュアルモードの文字サイズを設定します。",
+        "matchDescription": "ビジュアルモードの文字はエディタのフォントサイズに合わせます。"
       },
       "lineHeight": {
         "label": "行の高さ",
@@ -1498,9 +1509,9 @@
     "fontAddedToProject": "{{family}} をこのプロジェクトに追加しました。{{example}} のように名前で指定して使えます。",
     "fontAlreadyInProject": "{{family}} はすでにこのプロジェクトにあります。",
     "yourTemplates": {
-      "toggle": "自分のテンプレートを管理",
+      "toggle": "カスタムテンプレートを管理",
       "import": "テンプレートを読み込む",
-      "empty": "自分のテンプレートはまだありません。ここで読み込むか、プロジェクトのメニューからテンプレートとして保存するか、テンプレートギャラリーで生成してください。",
+      "empty": "自分のテンプレートはまだありません。ここで読み込むか、プロジェクトのメニューからテンプレートとして保存するか、テンプレートギャラリーで生成してください",
       "aiDescription": "AI 生成のテンプレート",
       "customDescription": "自分のテンプレート",
       "deleteTitle": "テンプレートを削除",
@@ -1566,7 +1577,7 @@
       "tooltip": "Oleafly を小さく保つため、追加のテンプレートパックは必要になったときにダウンロードします。ここでパックをダウンロードするとオフラインでもテンプレートを使え、あとから削除して容量を空けることもできます。"
     },
     "dictionaries": {
-      "empty": "追加の言語はまだダウンロードされていません。",
+      "empty": "追加の言語はまだダウンロードされていません",
       "heading": "スペル辞書",
       "note": "ダウンロードするには、「一般」のセクションで言語を選んでください。同梱の 5 つのパックは常に使えるため、ここには表示されません。",
       "tooltip": "Oleafly には 5 つの言語パックが同梱されています。それ以外の言語は、スペル辞書として選んだときにダウンロードされ、その後オフラインでも使えるようにここへ保存されます。削除すると容量が空き、アプリの設定に戻ります。"
@@ -1595,7 +1606,7 @@
       "refresh": "新しいパックを確認",
       "searchPacks": "パックを検索",
       "searchTemplates": "テンプレートを検索",
-      "noPacks": "一致するパックはありません",
+      "noPacks": "検索に一致するパックはありません",
       "noTemplates": "一致するテンプレートはありません",
       "loading": "テンプレートを読み込み中",
       "loadFailed": "このパックを読み込めませんでした。",
@@ -1863,7 +1874,7 @@
           "python": "パッケージマネージャで Python 3 をインストールしてください。例: sudo apt install python3 python3-venv。その後、もう一度確認してください。"
         },
         "installYourself": "{{name}} を公式サイトからインストールしてから、もう一度確認してください。",
-        "packagesMissing": "未インストール: {{packages}}",
+        "packageMissing": "未インストール",
         "installPackages": "{{packages}} をインストール"
       },
       "codeNote": "文書内のコードは、コンパイルメニューでそのプロジェクトのコードを許可した後にのみ実行されます。",
@@ -1946,7 +1957,8 @@
       "title": "{{host}} でこのコードを入力してください",
       "waiting": "ブラウザでの操作が終わるのを待っています…"
     },
-    "empty": "アカウントはまだありません。アドレスでリンクしたプロジェクトは、引き続きご自身の Git のサインイン情報か SSH キーでプッシュとプルを行います。",
+    "emptyTitle": "アカウントはまだありません",
+    "empty": "アドレスでリンクしたプロジェクトは、引き続きご自身の Git のサインイン情報か SSH キーでプッシュとプルを行います",
     "notice": {
       "signedIn": "{{login}} として {{host}} にサインインしました。",
       "signedOut": "{{host}} からサインアウトしました。"
@@ -2393,7 +2405,7 @@
         "viewSwitchLabel": "設定のエディタ"
       },
       "empty": {
-        "description": "サーバーを追加するとアシスタントが新しいツールを使えるようになります。ほかのエディタで使っているものを読み込むこともできます。",
+        "description": "サーバーを追加するとアシスタントが新しいツールを使えるようになります。ほかのエディタで使っているものを読み込むこともできます",
         "title": "サーバーが追加されていません"
       },
       "hideRegistry": "レジストリを隠す",
@@ -2451,7 +2463,7 @@
       "titleInProject": "{{project}} で非表示にした指摘"
     },
     "global": {
-      "emptyDescription": "ここに追加した単語は、すべてのプロジェクトで校正の対象から外れます。",
+      "emptyDescription": "ここに追加した単語は、すべてのプロジェクトで校正の対象から外れます",
       "overleafSynced": "Overleaf でプロジェクトをライブ編集している間は、Overleaf アカウントの学習済みの単語と同期されます。",
       "scope": "すべてのプロジェクトに適用されます"
     },
@@ -2493,7 +2505,7 @@
     },
     "projects": {
       "empty": "プロジェクト固有の用語を追加するには、プロジェクトを開いてください。",
-      "emptyDescription": "このプロジェクト向けに追加した単語は、ここでのみ校正の対象から外れます。",
+      "emptyDescription": "このプロジェクト向けに追加した単語は、ここでのみ校正の対象から外れます",
       "terms_other": "{{used}} / {{limit}} 語"
     },
     "reset": {
@@ -2749,7 +2761,7 @@
       },
       "startDictation": {
         "label": "音声入力を開始",
-        "description": "アシスタントのメッセージ欄への音声入力を開始します。キーを選ぶまで、ショートカットは割り当てられません。"
+        "description": "アシスタントのメッセージ欄への音声入力を始めます。アシスタントが閉じていれば開きます。「押している間だけ録音」がオンのときは、話している間キーを押したままにしてください。"
       }
     },
     "application": {
@@ -3084,23 +3096,20 @@
       "today": "今日",
       "yesterday": "昨日"
     },
-    "count_other": "{{count}} 件",
-    "filteredCount_other": "{{count}} 件中 {{shown}} 件",
-    "newestFirst": "新しい順",
     "privateDetails": "非公開です。書き出しには含まれません",
-    "copyEntry": "エントリをコピー",
+    "copyEntry": "ログをコピー",
     "copied": "コピーしました",
     "loading": "ログを読み込み中",
     "loadFailed": "ログを読み込めませんでした。",
     "retry": "再試行",
     "empty": {
       "title": "ログのエントリはありません",
-      "description": "ビルドやエラーが発生すると、ここに表示されます。"
+      "description": "ビルドやエラーが発生すると、ここに表示されます"
     },
     "noMatch": {
       "title": "「{{query}}」に一致するエントリはありません",
       "levelTitle": "このレベルのエントリはありません",
-      "description": "別の検索語かレベルをお試しください。",
+      "description": "別の検索語かレベルをお試しください",
       "clearSearch": "検索をクリア",
       "showAll": "すべてのレベルを表示"
     },
@@ -3122,7 +3131,9 @@
     },
     "dialog": {
       "filterName": "Zip アーカイブ"
-    }
+    },
+    "viewFull": "ログ全体を表示",
+    "windowTitle": "Oleafly のログ"
   },
   "snippets": {
     "switches": {
@@ -3154,7 +3165,7 @@
       "useCollection": "{{name}} を使う",
       "search": "名前、トリガー、テキストで検索",
       "language": "言語",
-      "allLanguages": "すべての言語",
+      "allLanguages": "すべて",
       "expands": "展開方法",
       "anyExpand": "すべての方法",
       "newSnippet": "新しいスニペット",
@@ -3171,7 +3182,7 @@
       "restoreLabel": "{{name}} を復元",
       "wraps": "選択範囲を囲む",
       "noTrigger": "なし",
-      "noMatches": "一致するスニペットはありません。",
+      "noMatches": "一致するスニペットはありません",
       "shown": "{{shown}} / {{total}} 件"
     },
     "problems": {
@@ -3196,7 +3207,8 @@
       },
       "useOn": "{{name}} を使う",
       "importIntro": "VS Code のスニペットファイル（.json または .code-snippets）を選んでください。独立したコレクションになり、オフにしたり変更したりできます。",
-      "choose": "ファイルを選ぶ",
+      "dropHere": "スニペットファイルをここにドロップ",
+      "dropHint": "またはクリックしてファイルを選ぶ",
       "fileLabel": "スニペットファイル",
       "imported_other": "{{count}} 個のスニペットを {{collection}} に読み込みました。",
       "nothing": "{{file}} にスニペットが見つかりませんでした。",

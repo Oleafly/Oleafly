@@ -142,15 +142,28 @@ const TEX_FLAVOR_LABELS: Record<string, string> = {
   platex: "pLaTeX",
 };
 
-export function compilerLabel(template: TemplateInfo, t: TemplatesTranslator): string {
-  if (template.document_engine === "unknown") return t("compiler.unknown");
-  if (template.document_engine === "typst") return "Typst";
-  if (template.document_engine === "markdown") return "Pandoc";
-  if (template.document_engine === "quarto") return "Quarto";
-  if (template.document_engine === "calepin") return "Calepin";
+export function templateLanguage(template: TemplateInfo, t: TemplatesTranslator): { language: string; label: string } {
+  switch (template.document_engine) {
+    case "unknown":
+      return { language: "unknown", label: t("compiler.unknown") };
+    case "typst":
+      return { language: "typst", label: "Typst" };
+    case "markdown":
+      return { language: "markdown", label: "Markdown" };
+    case "quarto":
+      return { language: "quarto", label: "Quarto" };
+    case "calepin":
+      return { language: "calepin", label: "Calepin" };
+    default:
+      return { language: "latex", label: "LaTeX" };
+  }
+}
+
+export function pinnedCompiler(template: TemplateInfo): string | null {
+  if (template.document_engine !== "latex") return null;
   const pinned = template.tex_flavor ? TEX_FLAVOR_LABELS[template.tex_flavor] : undefined;
   if (pinned) return pinned;
-  return template.engine === "luatex" ? "LuaLaTeX" : "Tectonic";
+  return template.engine === "luatex" ? "LuaLaTeX" : null;
 }
 export function wrappedModalFocus(
   active: unknown,
@@ -285,11 +298,13 @@ function Preview({
   host,
   className,
   t,
+  Tag,
 }: Readonly<{
   template: TemplateInfo;
   host: TemplatesHost;
   className?: string;
   t: TemplatesTranslator;
+  Tag: TemplatesKit["LanguageTag"];
 }>) {
   const uri = useTemplatePreview(template, host);
   if (uri) {
@@ -326,12 +341,7 @@ function Preview({
       >
         <Icon className="size-6" />
       </div>
-      <span
-        className="rounded-full px-2 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-wide"
-        style={{ color: tint ?? "#737373", backgroundColor: tint ? `${tint}14` : "#f5f5f5" }}
-      >
-        {compilerLabel(template, t)}
-      </span>
+      <Tag {...templateLanguage(template, t)} />
       <span className="line-clamp-2 px-3 text-center text-[0.625rem] font-medium text-neutral-500">
         {template.name}
       </span>
@@ -365,11 +375,13 @@ const TemplateCard = memo(function TemplateCard({
   entry,
   host,
   t,
+  Tag,
   onChoose,
 }: Readonly<{
   entry: TemplateInfo;
   host: TemplatesHost;
   t: TemplatesTranslator;
+  Tag: TemplatesKit["LanguageTag"];
   onChoose: (template: TemplateInfo) => void;
 }>) {
   return (
@@ -383,7 +395,7 @@ const TemplateCard = memo(function TemplateCard({
       className="group flex flex-col pb-5 text-left"
     >
       <div className="relative aspect-[17/22] overflow-hidden rounded-md border border-black/10 bg-white shadow-sm transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-primary/50 group-hover:shadow-md group-focus-visible:border-primary">
-        <Preview template={entry} host={host} t={t} />
+        <Preview template={entry} host={host} t={t} Tag={Tag} />
         {(entry.category || "") === "AI Generated" && (
           <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[0.5625rem] font-semibold text-white shadow-md">
             <Sparkles className="size-2.5" /> {t("dialog.aiBadge")}
@@ -407,9 +419,7 @@ const TemplateCard = memo(function TemplateCard({
         )}
       </div>
       <div className="mt-0.5 flex min-w-0 items-center gap-1.5 whitespace-nowrap px-0.5">
-        <span className="shrink-0 text-[0.5625rem] font-medium uppercase tracking-wide text-muted-foreground/70">
-          {compilerLabel(entry, t)}
-        </span>
+        <Tag {...templateLanguage(entry, t)} className="shrink-0" />
         {!entry.assets_ready && (
           <span className="min-w-0 truncate text-[0.5625rem] font-medium text-amber-600 dark:text-amber-400">
             {t("dialog.needsSetup")}
@@ -452,7 +462,7 @@ function TemplateGrid({
       style={{ paddingTop: rows.paddingTop, paddingBottom: rows.paddingBottom }}
     >
       {templates.slice(first, rows.end * columns).map((entry) => (
-        <TemplateCard key={entry.id} entry={entry} host={host} t={t} onChoose={onChoose} />
+        <TemplateCard key={entry.id} entry={entry} host={host} t={t} Tag={kit.LanguageTag} onChoose={onChoose} />
       ))}
     </div>
   );
@@ -859,7 +869,7 @@ export function NewProjectDialog({
       <div className="flex min-h-0 flex-1">
         <div className="hidden w-64 shrink-0 flex-col gap-3 border-r p-5 sm:flex">
           <div className="aspect-[17/22] overflow-hidden rounded-md border border-black/10 bg-white shadow-sm">
-            <Preview template={selected} host={host} t={t} />
+            <Preview template={selected} host={host} t={t} Tag={kit.LanguageTag} />
           </div>
           <div>
             <div className="text-sm font-semibold">{selected.name}</div>
@@ -867,9 +877,12 @@ export function NewProjectDialog({
           </div>
           <div className="flex flex-wrap items-center gap-1">
             <AtsBadge profile={selected.ats_profile} t={t} />
-            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[0.625rem] font-medium text-muted-foreground">
-              {compilerLabel(selected, t)}
-            </span>
+            <kit.LanguageTag {...templateLanguage(selected, t)} />
+            {pinnedCompiler(selected) && (
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[0.625rem] font-medium text-muted-foreground">
+                {pinnedCompiler(selected)}
+              </span>
+            )}
           </div>
           {selected.license && (
             <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">

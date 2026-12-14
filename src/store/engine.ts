@@ -8,6 +8,8 @@ import {
   cancelTinytexInstall,
   deleteTinytex,
   setPhitexEnabled,
+  texDistributions,
+  type TexDistribution,
   tinytexInstallState,
   tlmgrInstalled,
   tlmgrInstall,
@@ -131,6 +133,9 @@ interface EngineStore {
   packageOperations: number;
   packageError: PackageError | null;
   loaded: boolean;
+  distributions: TexDistribution[] | null;
+  packagesLoaded: boolean;
+  loadDistributions: (force?: boolean) => Promise<void>;
   refresh: (options?: { rescan?: EngineRescan }) => Promise<void>;
   ensureLoaded: () => Promise<void>;
   setPhitex: (enabled: boolean) => Promise<void>;
@@ -164,6 +169,17 @@ export const useEngineStore = create<EngineStore>((set, get) => ({
   packageOperations: 0,
   packageError: null,
   loaded: false,
+  distributions: null,
+  packagesLoaded: false,
+
+  loadDistributions: async (force = false) => {
+    if (!isTauri() || (!force && get().distributions !== null)) return;
+    try {
+      set({ distributions: await texDistributions() });
+    } catch (e) {
+      void logError("tex distributions", e);
+    }
+  },
 
   refresh: async (options) => {
     if (!isTauri()) return;
@@ -197,7 +213,7 @@ export const useEngineStore = create<EngineStore>((set, get) => ({
     const request = ++packageReadRequest;
     const manager = get().info?.tlmgr;
     if (!manager) {
-      set({ installed: [], userInstalled: [], systemInstalled: [], packageError: null });
+      set({ installed: [], userInstalled: [], systemInstalled: [], packageError: null, packagesLoaded: true });
       return;
     }
     try {
@@ -211,6 +227,7 @@ export const useEngineStore = create<EngineStore>((set, get) => ({
           userInstalled: [...new Set(user)],
           systemInstalled: [...new Set(system)],
           packageError: null,
+          packagesLoaded: true,
         });
       }
     } catch (error) {

@@ -24,12 +24,14 @@ import {
   TERMINAL_TITLE_MAX_LENGTH,
   isTerminalColorKey,
   useTerminalsStore,
+  type TerminalColor,
   type TerminalColorKey,
   type TerminalTab,
 } from "@/store/terminals";
 import { terminalPaneId, type TerminalGroup, type TerminalSplit } from "./terminal-groups";
 import { TerminalActions } from "./TerminalActions";
 import { renameTerminal, setTerminalColor, terminalLabel, terminalTooltip } from "./terminal-titles";
+import { CustomColorItem } from "@/components/ui/custom-color-item";
 
 export const TERMINAL_SWATCHES: { key: TerminalColorKey; name: string; hex: string }[] =
   BOOK_COLOR_OPTIONS.flatMap((option) => {
@@ -37,8 +39,9 @@ export const TERMINAL_SWATCHES: { key: TerminalColorKey; name: string; hex: stri
     return isTerminalColorKey(key) ? [{ key, name: option.name, hex: option.hex }] : [];
   });
 
-function terminalColorHex(color: TerminalColorKey | null): string | null {
+function terminalColorHex(color: TerminalColor | null): string | null {
   if (!color) return null;
+  if (color.startsWith("#")) return color;
   return TERMINAL_SWATCHES.find((swatch) => swatch.key === color)?.hex ?? null;
 }
 
@@ -126,10 +129,10 @@ export function TerminalRowMenu({
   const closeKey = useShortcutKey("closeTerminal");
   const active = useTerminalsStore((state) => state.activeId === tab.id);
   const around = (which: TerminalsAround) => () => closeTerminalsAround(tab.id, which);
-  const setColor = (color: TerminalColorKey | null) => setTerminalColor(tab.id, color);
+  const setColor = (color: TerminalColor | null) => setTerminalColor(tab.id, color);
   return (
     <ContextMenuContent
-      className="w-52"
+      className="w-44"
       data-testid="dock-terminal-tab-menu"
       onCloseAutoFocus={(event) => {
         event.preventDefault();
@@ -151,6 +154,13 @@ export function TerminalRowMenu({
               {tab.color === swatch.key && <CheckBadge className="ml-auto" />}
             </ContextMenuItem>
           ))}
+          <CustomColorItem
+            kit={{ Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent }}
+            color={terminalColorHex(tab.color) ?? ""}
+            custom={tab.color?.startsWith("#") ?? false}
+            label={t(($) => $.workspace.terminal.customColor)}
+            onPick={(hex) => setColor(hex as TerminalColor)}
+          />
           <ContextMenuSeparator />
           <ContextMenuItem onClick={() => setColor(null)}>
             <span aria-hidden className={cn(SWATCH_CLASS, "mr-2 size-3.5 bg-transparent")} />
@@ -191,7 +201,7 @@ export function TerminalRowMenu({
   );
 }
 
-export function TerminalSwatch({ color }: Readonly<{ color: TerminalColorKey | null }>) {
+export function TerminalSwatch({ color }: Readonly<{ color: TerminalColor | null }>) {
   const hex = terminalColorHex(color);
   if (!hex) return null;
   return (

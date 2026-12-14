@@ -53,7 +53,7 @@ export function HighlightMenu({
   );
   if (inMenu) {
     return (
-      <ToolbarSubMenu inset icon={Highlighter} label={label} active={color !== null}>
+      <ToolbarSubMenu icon={Highlighter} label={label} active={color !== null}>
         {items}
       </ToolbarSubMenu>
     );

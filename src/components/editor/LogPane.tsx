@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { createContext, memo, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
@@ -618,9 +620,8 @@ function coversElement(range: Range, element: Element): boolean {
 
 function emptyLogText(
   t: LogT,
-  { status, logCleared, compileTimeMs }: Readonly<{ status: CompileState["status"]; logCleared: boolean; compileTimeMs: number | null }>,
+  { status, compileTimeMs }: Readonly<{ status: CompileState["status"]; compileTimeMs: number | null }>,
 ): string {
-  if (logCleared) return t(($) => $.editor.log.cleared);
   if (status !== "success") return t(($) => $.editor.log.empty);
   return compileTimeMs
     ? t(($) => $.editor.log.compiledIn, { seconds: (compileTimeMs / 1000).toFixed(1) })
@@ -759,10 +760,16 @@ export function LogPane() {
           <DiagnosticGroup label={t(($) => $.editor.log.missingCharacters)} items={groups.missing} scrollRef={scrollBoxRef} />
           <DiagnosticGroup label={t(($) => $.editor.log.typesetting)} items={groups.boxes} scrollRef={scrollBoxRef} />
           <DiagnosticGroup label={t(($) => $.editor.log.info)} items={groups.infos} scrollRef={scrollBoxRef} />
-          {!log && errors.length === 0 && (
-            <p className="text-[0.6875rem] text-muted-foreground">
-              {emptyLogText(t, { status, logCleared, compileTimeMs })}
-            </p>
+          {logCleared ? (
+            <EmptyState
+              className="py-16"
+              icon={<EmptyArt name="logCleared" />}
+              title={t(($) => $.editor.log.clearedTitle)}
+              description={t(($) => $.editor.log.clearedHint)}
+            />
+          ) : null}
+          {!logCleared && !log && errors.length === 0 && (
+            <p className="text-[0.6875rem] text-muted-foreground">{emptyLogText(t, { status, compileTimeMs })}</p>
           )}
           {log && (
             <RawLogSection

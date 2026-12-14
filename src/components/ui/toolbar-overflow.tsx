@@ -116,28 +116,68 @@ export function groupControl(id: string, controls: readonly ToolbarControl[], di
   };
 }
 
-export function useAvailableWidth() {
+interface MeasuredSpace {
+  readonly availableWidth: number;
+  readonly fullWidth: number;
+  readonly insetLeft: number;
+  readonly insetRight: number;
+}
+
+function measure(container: HTMLElement, centered: boolean): MeasuredSpace {
+  const width = container.clientWidth;
+  const row = centered ? container.parentElement?.getBoundingClientRect() : undefined;
+  if (!row || row.width === 0 || width === 0) return { availableWidth: width, fullWidth: width, insetLeft: 0, insetRight: 0 };
+  const own = container.getBoundingClientRect();
+  const before = own.left - row.left;
+  const after = row.right - own.right;
+  const edge = Math.max(before, after);
+  return {
+    availableWidth: Math.max(0, row.width - 2 * edge),
+    fullWidth: width,
+    insetLeft: edge - before,
+    insetRight: edge - after,
+  };
+}
+
+export function useAvailableWidth({ centered = false }: { readonly centered?: boolean } = {}) {
   const observerRef = useRef<ResizeObserver | null>(null);
-  const [availableWidth, setAvailableWidth] = useState(
-    Number.POSITIVE_INFINITY,
+  const [space, setSpace] = useState<MeasuredSpace>({
+    availableWidth: Number.POSITIVE_INFINITY,
+    fullWidth: Number.POSITIVE_INFINITY,
+    insetLeft: 0,
+    insetRight: 0,
+  });
+
+  const containerRef = useCallback(
+    (container: HTMLDivElement | null) => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+      if (!container) return;
+
+      const recompute = () => {
+        const next = measure(container, centered);
+        setSpace((current) =>
+          current.availableWidth === next.availableWidth &&
+          current.fullWidth === next.fullWidth &&
+          current.insetLeft === next.insetLeft &&
+          current.insetRight === next.insetRight
+            ? current
+            : next,
+        );
+      };
+      recompute();
+      // Non-browser runtimes (jsdom under test) have no ResizeObserver. The
+      // measurement above still ran, so the toolbar lays out rather than throwing.
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(recompute);
+      observer.observe(container);
+      if (centered && container.parentElement) observer.observe(container.parentElement);
+      observerRef.current = observer;
+    },
+    [centered],
   );
 
-  const containerRef = useCallback((container: HTMLDivElement | null) => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
-    if (!container) return;
-
-    const recompute = () => setAvailableWidth(container.clientWidth);
-    recompute();
-    // Non-browser runtimes (jsdom under test) have no ResizeObserver. The
-    // measurement above still ran, so the toolbar lays out rather than throwing.
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(recompute);
-    observer.observe(container);
-    observerRef.current = observer;
-  }, []);
-
-  return { containerRef, availableWidth };
+  return { containerRef, ...space };
 }
 
 function shownForm(item: ToolbarFitItem, step: ToolbarFit): { readonly width: number; readonly tools?: number } {
@@ -480,7 +520,6 @@ export function ToolbarMenuItem({
   label,
   keys,
   checked,
-  inset,
   disabled,
   waiting,
   describedBy,
@@ -490,7 +529,6 @@ export function ToolbarMenuItem({
   label: string;
   keys?: string;
   checked?: boolean;
-  inset?: boolean;
   disabled?: boolean;
   waiting?: boolean;
   describedBy?: string;
@@ -506,7 +544,6 @@ export function ToolbarMenuItem({
   return (
     <ToolbarMenuRow
       checked={checked}
-      inset={inset}
       disabled={disabled}
       waiting={waiting}
       describedBy={describedBy}
@@ -520,7 +557,6 @@ export function ToolbarMenuItem({
 
 function ToolbarMenuRow({
   checked,
-  inset,
   disabled,
   waiting,
   describedBy,
@@ -529,7 +565,6 @@ function ToolbarMenuRow({
   children,
 }: Readonly<{
   checked?: boolean;
-  inset?: boolean;
   disabled?: boolean;
   waiting?: boolean;
   describedBy?: string;
@@ -545,11 +580,11 @@ function ToolbarMenuRow({
   };
   const row =
     checked === undefined ? (
-      <DropdownMenuItem {...shared} inset={inset} className={cn(waiting && MENU_WAITING)}>
+      <DropdownMenuItem {...shared} className={cn(waiting && MENU_WAITING)}>
         {children}
       </DropdownMenuItem>
     ) : (
-      <DropdownMenuCheckboxItem {...shared} checked={checked} className={cn("gap-2", checked && MENU_ACTIVE, waiting && MENU_WAITING)}>
+      <DropdownMenuCheckboxItem {...shared} checked={checked} indicator="end" className={cn("gap-2", checked && MENU_ACTIVE, waiting && MENU_WAITING)}>
         {children}
       </DropdownMenuCheckboxItem>
     );
@@ -565,7 +600,6 @@ export function ToolbarSubMenu({
   icon: Icon,
   label,
   ariaLabel,
-  inset,
   active,
   onContentFocus,
   children,
@@ -573,14 +607,13 @@ export function ToolbarSubMenu({
   icon: LucideIcon;
   label: string;
   ariaLabel?: string;
-  inset?: boolean;
   active?: boolean;
   onContentFocus?: ContentFocus;
   children: ReactNode;
 }>) {
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger inset={inset} aria-label={ariaLabel} className={cn(active && MENU_ACTIVE)}>
+      <DropdownMenuSubTrigger aria-label={ariaLabel} className={cn(active && MENU_ACTIVE)}>
         <Icon aria-hidden className={MENU_ICON} />
         {label}
       </DropdownMenuSubTrigger>
@@ -711,6 +744,7 @@ export function ToolbarOverflow({
   showAllUntilMeasured,
   side,
   menuTail,
+  moreFirst = false,
   className,
   ...rest
 }: Readonly<
@@ -718,6 +752,7 @@ export function ToolbarOverflow({
     controls: readonly ToolbarControl[];
     label: string;
     menuTail?: ReactNode;
+    moreFirst?: boolean;
     moreBadge?: (hidden: readonly ToolbarControl[]) => ReactNode;
     separated?: boolean;
     open?: boolean;
@@ -733,25 +768,27 @@ export function ToolbarOverflow({
     metrics: menuTail ? TAIL_METRICS : undefined,
   });
   const more = hidden.length > 0 || Boolean(menuTail);
+  const moreButton = more && (
+    <ToolbarMore
+      label={label}
+      hidden={hidden}
+      separated={separated}
+      side={side}
+      badge={moreBadge?.(hidden)}
+      open={open}
+      onOpenChange={onOpenChange}
+      onCloseAutoFocus={onCloseAutoFocus}
+      tail={menuTail}
+      className={cn(pushMenu?.(shown) && "ml-auto")}
+    />
+  );
   return (
     <div ref={containerRef} {...rest} className={cn("flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-hidden", className)}>
+      {moreFirst ? moreButton : null}
       {shown.map((control) => (
         <Fragment key={control.id}>{collapsed && control.collapsed ? control.collapsed.render() : control.render()}</Fragment>
       ))}
-      {more && (
-        <ToolbarMore
-          label={label}
-          hidden={hidden}
-          separated={separated}
-          side={side}
-          badge={moreBadge?.(hidden)}
-          open={open}
-          onOpenChange={onOpenChange}
-          onCloseAutoFocus={onCloseAutoFocus}
-          tail={menuTail}
-          className={cn(pushMenu?.(shown) && "ml-auto")}
-        />
-      )}
+      {moreFirst ? null : moreButton}
     </div>
   );
 }

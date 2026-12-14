@@ -590,7 +590,7 @@ describe("project dock layout", { timeout: 60_000 }, () => {
     expect(Array.from(tint?.classList ?? [])).toEqual(
       expect.arrayContaining([
         "opacity-0",
-        "bg-[color-mix(in_srgb,var(--ring)_40%,var(--background))]",
+        "bg-primary",
         "group-hover:opacity-100",
         "group-data-[separator=active]:opacity-100",
       ]),

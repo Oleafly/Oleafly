@@ -107,11 +107,10 @@ function VisualFontSizeRow() {
       testId="visual-font-size"
       label={t(($) => $.settings.appearance.visual.fontSize.label)}
       description={t(($) => $.settings.appearance.visual.fontSize.description)}
-      customOption={t(($) => $.settings.appearance.editor.fontSize.custom)}
-      customLabel={t(($) => $.settings.appearance.visual.fontSize.customLabel)}
       clamp={clampVisualFontSize}
       automatic={{
         label: t(($) => $.settings.appearance.visual.matchEditor),
+        description: t(($) => $.settings.appearance.visual.fontSize.matchDescription),
         value: VISUAL_MATCH_EDITOR_SIZE,
         size: Math.round(editorSize * VISUAL_TEXT_SCALE),
       }}
