@@ -1,6 +1,7 @@
 import type { TauriPage } from "@srsholmes/tauri-playwright";
 import { test, expect } from "../fixtures";
 import {
+  clickButton,
   createBlankProject,
   fillTextarea,
   openProject,
@@ -93,6 +94,18 @@ async function press(target: TauriPage, scope: string, label: string) {
   await target.evaluate(`${button}.click()`);
 }
 
+async function reviewTurnOnPdf(page: TauriPage) {
+  const actions = '[data-testid="turn-changes-actions"]';
+  const button = `document.querySelector('[data-testid="turn-changes-review-pdf"]')`;
+  await waitLong(page, `!!${button} || !!document.querySelector('${actions} [aria-label="More actions"]')`, 30_000);
+  if (await page.evaluate<boolean>(`!!${button}`)) {
+    await page.getByTestId("turn-changes-review-pdf").click();
+    return;
+  }
+  await clickButton(page, actions, "More actions", 10_000, { press: "enter" });
+  await clickButton(page, '[role="menu"]', "Review on PDF", 10_000);
+}
+
 async function giveThePdfRoom(page: TauriPage, room: boolean) {
   await page.evaluate(
     `import("/src/store/settings.ts").then(({ useSettingsStore }) => { useSettingsStore.setState({ viewMode: ${room ? '"pdf"' : '"split"'}, assistantOpen: ${!room} }); return true; })`,
@@ -150,7 +163,10 @@ test("a review, a half-written annotation and an AI review run all survive a ful
   const page = tauriPage as TauriPage;
   await openCycleProject(page);
   const source = await readProjectText(page, "main.tex");
-  const changed = source.replace(/Write your[^\n]*/u, "Write your introduction here, and cite the 1971 hypothesis.");
+  const changed = source.replace(
+    /Write your[^\n]*/u,
+    `Write your introduction here, and cite the 1971 hypothesis (attempt ${test.info().retry + 1}).`,
+  );
   expect(changed).not.toBe(source);
   server.setToolCall({ name: "write_file", args: { path: "main.tex", content: changed }, then: "TURNWROTE58" });
   await openRailTab(page, "Research Assistant");
@@ -163,7 +179,7 @@ test("a review, a half-written annotation and an AI review run all survive a ful
   server.setToolCall(null);
   await expect(page.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", { timeout: 90_000 });
 
-  await page.getByTestId("turn-changes-review-pdf").click();
+  await reviewTurnOnPdf(page);
   await expect(page.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(`document.querySelectorAll(".pdf-mark").length > 0`, 30_000);
 
