@@ -6,6 +6,7 @@ import {
   openProject,
   openSettings,
   replaceEditorSource,
+  setSliderValue,
   typeAtCaret,
   waitLong,
   type Page,
@@ -85,11 +86,9 @@ async function pickEditorSetting(page: Page, testId: string) {
   await closeSettings(page);
 }
 
-async function stepEditorSlider(page: Page, testId: string, key: "ArrowLeft" | "ArrowRight", times: number) {
+async function setEditorSlider(page: Page, testId: string, value: number) {
   await openEditorAppearanceTab(page);
-  for (let step = 0; step < times; step += 1) {
-    await page.press(`[data-testid="${testId}"]`, key);
-  }
+  await setSliderValue(page, testId, value);
   await closeSettings(page);
 }
 
@@ -519,7 +518,7 @@ test("tab size, line wrapping and line height follow their settings", async ({
   test.setTimeout(240_000);
   await openPrefsProject(tauriPage);
 
-  await stepEditorSlider(tauriPage, "settings-editor-tab-size", "ArrowLeft", 2);
+  await setEditorSlider(tauriPage, "settings-editor-tab-size", 2);
   await replaceEditorSource(tauriPage, "\\documentclass{article}\n");
   await caretToEnd(tauriPage);
   await tauriPage.press(".cm-content", "Tab");
@@ -561,7 +560,7 @@ test("tab size, line wrapping and line height follow their settings", async ({
   expect(wide).toBeGreaterThan(compact);
 
   await chooseEditorSetting(tauriPage, "settings-editor-line-height-trigger", "Normal");
-  await stepEditorSlider(tauriPage, "settings-editor-tab-size", "ArrowRight", 2);
+  await setEditorSlider(tauriPage, "settings-editor-tab-size", 4);
 });
 
 interface CaretLook {

@@ -1575,6 +1575,18 @@ export async function openVersioning(page: Page) {
   await clickWorkspaceAction(page, 'button[aria-label="Versioning"]', "Versioning");
 }
 
+export async function setSliderValue(page: Page, testId: string, value: number) {
+  const slider = `document.querySelector(${JSON.stringify(`[data-testid="${testId}"]`)})`;
+  await page.waitForFunction(`${slider} instanceof HTMLInputElement && !${slider}.disabled`, 10_000);
+  await page.evaluate(`(() => {
+    const slider = ${slider};
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(slider, ${JSON.stringify(String(value))});
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  })()`);
+}
+
 export async function openSettings(page: Page, section?: string) {
   const appearance = page.locator(
     '[data-testid="settings-section-appearance"]',
