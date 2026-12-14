@@ -333,10 +333,10 @@ function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; run
           </li>
         ))}
       </ul>
-      {missing.length > 0 ? (
-        task ? (
-          <RuntimeTaskProgress task={task} testId={`notebook-language-${name}-packages-progress`} />
-        ) : (
+      {missing.length > 0 && task ? (
+        <RuntimeTaskProgress task={task} testId={`notebook-language-${name}-packages-progress`} />
+      ) : null}
+      {missing.length > 0 && !task ? (
           <Button
             type="button"
             size="sm"
@@ -349,7 +349,6 @@ function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; run
               packages: formatList(missing.map(packageLabel)),
             })}
           </Button>
-        )
       ) : null}
     </div>
   );

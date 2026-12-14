@@ -74,9 +74,14 @@ function tone(index: number) {
 
 const WIDE_CARDS = 3;
 
+function narrowCount(total: number): number {
+  if (total >= 4) return 4;
+  return total > 1 && total % 2 === 1 ? total - 1 : total;
+}
+
 function cardCounts(total: number) {
   const wide = Math.min(WIDE_CARDS, total);
-  const narrow = total >= 4 ? 4 : total - (total % 2 === 1 && total > 1 ? 1 : 0);
+  const narrow = narrowCount(total);
   return { wide, narrow, most: Math.max(wide, narrow), least: Math.min(wide, narrow) };
 }
 

@@ -434,7 +434,7 @@ function AnnotationCard({
   const done = isDone(item);
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the page button in the card is the keyboard path to the same action
-    <li
+    <li // NOSONAR - the page button in the card is the keyboard path; a tab stop on the card would duplicate it
       ref={active ? activeRef : undefined}
       data-annotation-id={item.id}
       aria-current={active || undefined}

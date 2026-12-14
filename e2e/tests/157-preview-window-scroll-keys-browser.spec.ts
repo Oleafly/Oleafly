@@ -155,13 +155,14 @@ for (const width of [640, 900]) {
       await expect(side.frame.locator("#pdf-outline-panel"), side.name).toBeVisible();
       await expect(side.frame.getByText("This PDF does not contain a document outline."), side.name).toBeVisible();
       expect(await zoomOf(side), side.name).toBe(fitted);
-      const layout = await side.handle().evaluate(() => {
-        const scroller = document.querySelector("[data-pdf-scroll-root]") as HTMLElement;
-        const box = scroller.getBoundingClientRect();
-        const outline = document.querySelector("#pdf-outline-panel")?.getBoundingClientRect();
-        return { over: outline !== undefined && outline.left < box.right && outline.right > box.left, sideways: scroller.scrollWidth > scroller.clientWidth };
-      });
-      expect(layout, side.name).toEqual({ over: true, sideways: false });
+      const layout = () =>
+        side.handle().evaluate(() => {
+          const scroller = document.querySelector("[data-pdf-scroll-root]") as HTMLElement;
+          const box = scroller.getBoundingClientRect();
+          const outline = document.querySelector("#pdf-outline-panel")?.getBoundingClientRect();
+          return { over: outline !== undefined && outline.left < box.right && outline.right > box.left, sideways: scroller.scrollWidth > scroller.clientWidth };
+        });
+      await expect.poll(layout, { message: side.name }).toEqual({ over: true, sideways: false });
     }
     await expect.poll(() => zoomOf(win)).toBe(await zoomOf(pane));
     await shot(page, info, `outline-${width}`);

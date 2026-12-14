@@ -1,6 +1,6 @@
 import { type ComponentType, type ReactNode, type RefObject, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { Group, type GroupImperativeHandle, Panel, Separator } from "react-resizable-panels";
-import { useSlidingPanel } from "./use-sliding-panel";
+import { useShownOnce, useSlidingPanel } from "./use-sliding-panel";
 import { useTranslation } from "react-i18next";
 import type { PdfViewerProps } from "@oleafly/preview";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -74,6 +74,15 @@ const NOTES_PANEL = "oleafly.pdf.notes";
 const NOTES_ORDER = [NOTES_PAGE, NOTES_PANEL];
 const PAGE_ONLY = [NOTES_PAGE];
 
+type SurfaceMarks = NonNullable<PdfViewerProps["marks"]>;
+
+function surfaceMarks(own: SurfaceMarks | undefined, notes: SurfaceMarks | undefined, reviewing: boolean): SurfaceMarks {
+  const ownMarks = own ?? [];
+  if (reviewing) return ownMarks;
+  const noteMarks = notes ?? [];
+  return ownMarks.length === 0 ? noteMarks : [...noteMarks, ...ownMarks];
+}
+
 export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
   const { reader, document, isImage = false, review, annotationsView: annotations, reloadKey } = props;
   const { t } = useTranslation(["preview"]);
@@ -95,8 +104,7 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
     [scrollBoxRef],
   );
   const outlineShown = outlineOpen && !isImage;
-  const [outlineMounted, setOutlineMounted] = useState(outlineShown);
-  if (outlineShown && !outlineMounted) setOutlineMounted(true);
+  const outlineMounted = useShownOnce(outlineShown);
   const notesShown = annotations?.toolbar?.panelOpen === true;
   const notesSlide = useSlidingPanel(notesShown, NOTES_PAGE, NOTES_PANEL);
   const notesLayout = usePersistentPanelLayout(NOTES_GROUP, NOTES_ORDER, notesSlide.mounted ? NOTES_ORDER : PAGE_ONLY);
@@ -110,12 +118,10 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
   );
   const hitArea = useSeparatorHitArea(0.25);
   const reviewDocument = props.reviewHost ? (review?.document ?? null) : null;
-  const marks = useMemo(() => {
-    const own = review?.marks ?? [];
-    if (reviewDocument) return own;
-    const notes = annotations?.viewerProps.marks ?? [];
-    return own.length === 0 ? notes : [...notes, ...own];
-  }, [annotations?.viewerProps.marks, review?.marks, reviewDocument]);
+  const marks = useMemo(
+    () => surfaceMarks(review?.marks, annotations?.viewerProps.marks, reviewDocument !== null),
+    [annotations?.viewerProps.marks, review?.marks, reviewDocument],
+  );
   const hosted = !isImage && (props.reviewHost || props.annotations?.annotate || props.annotations?.comment);
 
   return (

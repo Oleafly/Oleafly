@@ -342,7 +342,7 @@ export function FontSizeRow({
   automatic?: FontSizeAutomatic;
 }>) {
   const [size, setSize] = useAppearanceSetting(settingKey);
-  const matching = automatic !== undefined && size === automatic.value;
+  const matching = size === automatic?.value;
   return (
     <>
       {automatic ? (

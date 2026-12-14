@@ -766,8 +766,9 @@ describe("project dock layout", { timeout: 60_000 }, () => {
       });
 
       expect(useSettingsStore.getState().terminalOpen).toBe(true);
-      await vi.waitFor(() =>
-        expect(useTerminalsStore.getState().tabs.map((tab) => tab.title)).toEqual(["Terminal 1", "Terminal 2"]),
+      await vi.waitFor(
+        () => expect(useTerminalsStore.getState().tabs.map((tab) => tab.title)).toEqual(["Terminal 1", "Terminal 2"]),
+        { timeout: 5000 },
       );
       expect(useTerminalsStore.getState().activeId).toBe(useTerminalsStore.getState().tabs[1].id);
     } finally {

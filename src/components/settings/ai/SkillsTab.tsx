@@ -634,6 +634,31 @@ function SkillCard({
   );
 }
 
+function skillTabState({
+  groups,
+  search,
+  tab,
+  shelfMatches,
+  phaseLabels,
+  groupLabels,
+}: Readonly<{
+  groups: ReturnType<typeof groupSkills>;
+  search: string;
+  tab: SkillTabKey;
+  shelfMatches: number | null;
+  phaseLabels: Record<string, string>;
+  groupLabels: Record<string, string>;
+}>) {
+  const searching = search.trim().length > 0;
+  const groupSize = (key: SkillTabKey) => groups.find((group) => group.key === key)?.skills.length ?? 0;
+  const tabs = SKILL_TABS.filter((key) => key === "user" || key === "shelf" || groupSize(key) > 0);
+  const activeTab = tabs.includes(tab) ? tab : tabs[0];
+  const tabSkills =
+    filterSkillGroups(groups, search, phaseLabels, groupLabels).find((group) => group.key === activeTab)?.skills ?? [];
+  const showNoMatch = searching && tabSkills.length === 0 && (activeTab !== "shelf" || shelfMatches === 0);
+  return { searching, groupSize, tabs, activeTab, tabSkills, showNoMatch };
+}
+
 export function SkillsTab() {
   const { t } = useTranslation(["common", "settings"]);
   const projectId = useFilesStore((s) => s.projectId);
@@ -851,14 +876,14 @@ export function SkillsTab() {
     user: t(($) => $.settings.ai.skills.groups.user),
     shelf: t(($) => $.settings.ai.skills.groups.shelf),
   };
-  const searching = search.trim().length > 0;
-  const groupSize = (key: SkillTabKey) => groups.find((group) => group.key === key)?.skills.length ?? 0;
-  const tabs = SKILL_TABS.filter((key) => key === "user" || key === "shelf" || groupSize(key) > 0);
-  const activeTab = tabs.includes(tab) ? tab : tabs[0];
-  const tabSkills =
-    filterSkillGroups(groups, search, phaseLabels, groupLabels).find((group) => group.key === activeTab)?.skills ?? [];
-  const showNoMatch =
-    searching && tabSkills.length === 0 && (activeTab !== "shelf" || shelfMatches === 0);
+  const { searching, groupSize, tabs, activeTab, tabSkills, showNoMatch } = skillTabState({
+    groups,
+    search,
+    tab,
+    shelfMatches,
+    phaseLabels,
+    groupLabels,
+  });
 
   return (
     <div className="space-y-3">

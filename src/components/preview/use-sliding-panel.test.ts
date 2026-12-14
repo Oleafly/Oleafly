@@ -7,8 +7,8 @@ import { SLIDE_MS, useSlidingPanel } from "./use-sliding-panel";
 const PAGE = "page";
 const PANEL = "panel";
 
-function fakeGroup(size: number) {
-  let layout: Record<string, number> = { [PAGE]: 100 - size, [PANEL]: size };
+function fakeGroup(size: number, registered = true) {
+  let layout: Record<string, number> = registered ? { [PAGE]: 100 - size, [PANEL]: size } : { [PAGE]: 100 };
   const setLayout = vi.fn((next: Record<string, number>) => {
     layout = next;
     return next;
@@ -72,6 +72,34 @@ describe("useSlidingPanel", () => {
     view.rerender({ open: true });
     finishSlide();
     expect(setLayout).toHaveBeenLastCalledWith({ [PAGE]: 72, [PANEL]: 28 });
+  });
+
+  it("waits for the panel to register before it sets a layout that names it", () => {
+    const view = mount(true);
+    const { group, setLayout } = fakeGroup(30);
+    view.result.current.groupRef.current = group;
+    view.rerender({ open: false });
+    finishSlide();
+    expect(view.result.current.mounted).toBe(false);
+
+    const late = fakeGroup(30, false);
+    view.result.current.groupRef.current = late.group;
+    view.rerender({ open: true });
+    expect(late.setLayout).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(late.setLayout).not.toHaveBeenCalled();
+
+    late.group.setLayout({ [PAGE]: 80, [PANEL]: 20 });
+    late.setLayout.mockClear();
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(late.setLayout).toHaveBeenCalledWith({ [PAGE]: 100, [PANEL]: 0 });
+    finishSlide();
+    expect(late.setLayout).toHaveBeenLastCalledWith({ [PAGE]: 70, [PANEL]: 30 });
+    expect(setLayout).toHaveBeenCalled();
   });
 
   it("stays put when there is no open size to slide to", () => {

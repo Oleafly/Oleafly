@@ -63,6 +63,11 @@ function barActions(actions: readonly HeaderAction[] | undefined): readonly Head
   return actions?.filter((action) => !NEW_CHAT_ACTIONS.has(action.id)) ?? NO_ACTIONS;
 }
 
+function tabTone(dragging: boolean, active: boolean): string {
+  if (dragging) return "bg-accent text-foreground";
+  return active ? "text-foreground hover:bg-accent/60" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
+}
+
 export function openNewAgentTab(projectId: string | null, groupId?: string): void {
   const tabs = useAgentTabs.getState();
   if (groupId) tabs.focusGroup(projectId, groupId);
@@ -170,7 +175,7 @@ const AgentTabPill = memo(function AgentTabPill({
         onAuxClick={onAuxClick}
         className={cn(
           "group/tab relative flex h-7 min-w-32 max-w-48 shrink-0 items-center rounded-md text-xs transition-colors",
-          dragging ? "bg-accent text-foreground" : active ? "text-foreground hover:bg-accent/60" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+          tabTone(dragging, active),
         )}
       >
         <DropdownMenuTrigger asChild>

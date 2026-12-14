@@ -59,7 +59,8 @@ export function RevertButton({
         if (!waiting && !pendingHere) onRun();
       }}
     >
-      {pendingHere ? <Spinner size="xs" /> : Icon ? <Icon aria-hidden /> : null}
+      {pendingHere ? <Spinner size="xs" /> : null}
+      {!pendingHere && Icon ? <Icon aria-hidden /> : null}
       {label}
     </Button>
   );

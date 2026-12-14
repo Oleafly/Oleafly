@@ -53,11 +53,12 @@ function FilterMenu<Value extends string>({
   optionLabel: (value: Value) => string;
   onChange: (value: Value | null) => void;
 }>) {
+  const emptyLabel = anyInTrigger ? anyLabel : label;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" className="h-[2.375rem] bg-transparent px-3" aria-label={label}>
-          {value === null ? (anyInTrigger ? anyLabel : label) : optionLabel(value)}
+          {value === null ? emptyLabel : optionLabel(value)}
           <ChevronDown aria-hidden />
         </Button>
       </DropdownMenuTrigger>

@@ -99,7 +99,8 @@ export function keepCollapsedLayout(
   let owed = -pool;
   const donors = [filler, ...collapsed.map((_, at) => at).sort((left, right) => (next[right] ?? 0) - (next[left] ?? 0))];
   for (const at of donors) {
-    const floor = at === filler ? 0 : collapsed[at] ? shut : open;
+    const sectionFloor = collapsed[at] ? shut : open;
+    const floor = at === filler ? 0 : sectionFloor;
     const give = Math.min(owed, Math.max(0, (next[at] ?? 0) - floor));
     next[at] = (next[at] ?? 0) - give;
     owed -= give;

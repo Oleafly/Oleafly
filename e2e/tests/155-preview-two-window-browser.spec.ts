@@ -563,7 +563,7 @@ for (const theme of ["light", "dark"] as const) {
     await openAnnotations(preview);
     const panel = annotationsPanel(preview);
     await panel.getByRole("radio", { name: /^Done/ }).click();
-    await panel.getByRole("button", { name: /Done · / }).click();
+    await panel.getByRole("button", { name: "Done", exact: true }).click();
     await expect(panel.getByText("Define angiogenesis in one plain sentence.")).toBeVisible();
     await shot(page, info, `answered-note-resolved-${theme}`);
   });
@@ -597,22 +597,35 @@ test("every annotation action works in the detached window", async ({ page }, in
   await openAnnotations(preview);
   const panel = annotationsPanel(preview);
   const choose = (number: number) => panel.getByRole("button", { name: new RegExp(`^Show annotation ${number} on the PDF`) }).click();
+  const panelAction = async (name: string) => {
+    const direct = panel.getByRole("button", { name, exact: true });
+    if (await direct.isVisible()) {
+      await direct.click();
+      return;
+    }
+    await panel.getByRole("button", { name: "More", exact: true }).click();
+    await preview.getByRole("menuitem", { name }).click();
+  };
+  const act = async (number: number, name: string) => {
+    await panel.getByRole("button", { name: `Actions for annotation ${number}` }).click();
+    await panel.getByRole("button", { name }).click();
+  };
   await choose(1);
-  await panel.getByRole("button", { name: "Mark annotation 1 resolved" }).click();
+  await act(1, "Mark annotation 1 resolved");
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a1")?.status).toBe("resolved");
   await panel.getByRole("radio", { name: /^Done/ }).click();
-  await panel.getByRole("button", { name: /Done · / }).click();
+  await panel.getByRole("button", { name: "Done", exact: true }).click();
   await choose(1);
-  await panel.getByRole("button", { name: "Reopen annotation 1" }).click();
+  await act(1, "Reopen annotation 1");
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a1")?.status).toBe("draft");
   await panel.getByRole("radio", { name: /^Open/ }).click();
   await choose(2);
-  await panel.getByRole("button", { name: "Edit annotation 2" }).click();
+  await act(2, "Edit annotation 2");
   await panel.getByRole("textbox", { name: "Edit the comment on annotation 2" }).fill("the shared repair program");
   await panel.getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a2")?.comment).toBe("the shared repair program");
   await choose(3);
-  await panel.getByRole("button", { name: "Delete annotation 3" }).click();
+  await act(3, "Delete annotation 3");
   await expect.poll(async () => (await annotationRows(page)).some((row) => row.id === "a3")).toBe(false);
 
   await panel.getByRole("button", { name: "Place again" }).click();
@@ -626,7 +639,7 @@ test("every annotation action works in the detached window", async ({ page }, in
   await preview.getByRole("button", { name: "Hide annotations" }).click();
   await expect.poll(() => preview.locator(".pdf-mark").count()).toBeGreaterThan(0);
 
-  await panel.getByRole("button", { name: "Export PDF with annotations" }).click();
+  await panelAction("Export PDF with annotations");
   await expect.poll(async () => (await harnessState<{ dest: string }[]>(page, "exported")).map((call) => call.dest)).toEqual([
     "/exports/angiogenesis-annotated.pdf",
   ]);
@@ -646,8 +659,7 @@ test("every annotation action works in the detached window", async ({ page }, in
     .toEqual(expect.objectContaining({ path: "main.tex", quote: "through VEGF biology" }));
   await expect(composer(preview)).toBeHidden();
 
-  await panel.getByRole("button", { name: "More", exact: true }).click();
-  await preview.getByRole("menuitem", { name: "Delete all" }).click();
+  await panelAction("Delete all");
   const confirm = preview.getByRole("alertdialog");
   await expect(confirm).toContainText("Delete all annotations in this project?");
   await shot(page, info, "annotation-actions-3-delete-all");
