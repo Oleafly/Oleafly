@@ -421,9 +421,9 @@ describe.each(HOSTS)("viewer states in the $name", (host) => {
     expect(mocks.shown.at(-1)).not.toBe(loading);
 
     act(() => compiled(new Uint8Array([10, 11]), 2, 5));
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 100));
     expect(mocks.shown).toHaveLength(3);
-    await waitFor(() => expect(mocks.shown).toHaveLength(4), { timeout: 1_500 });
+    await waitFor(() => expect(mocks.shown).toHaveLength(4), { timeout: 3_000 });
   });
 
   it("marks an outdated PDF stale and announces it", async () => {

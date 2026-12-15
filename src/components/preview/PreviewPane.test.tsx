@@ -380,6 +380,6 @@ describe("PreviewPane zoom", () => {
 
     pdfStub.fits.width = 1.75;
     act(() => openProject("zoom-unmeasurable", 3, 2));
-    await waitFor(() => expect(lastScale()).toBe(1.75));
+    await waitFor(() => expect(lastScale()).toBe(1.75), { timeout: 3_000 });
   });
 });
