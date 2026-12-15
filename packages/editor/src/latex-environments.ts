@@ -17,7 +17,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { isBackslashEscaped } from "@oleafly/latex";
-import { endingMatch } from "./completion-trigger";
+import { commandWithOptionsEndsAt, hyperrefOptionEndsAt } from "./completion-trigger";
 import { isLatexDocument, vimOwnsInput } from "./latex-structure-commands";
 import { inLatexIgnoredRegion, latexMaskedSlice } from "./latex-lexical";
 import { loadedSnippetRuntime } from "./snippets/loader";
@@ -32,8 +32,6 @@ const BEGIN_ON_LINE = /\\begin\s*\{([^{}]*)\}/gu;
 const ENVIRONMENT_EDGE = /\\(begin|end)\s*\{([^{}]*)\}/gu;
 
 const ARGUMENT_PREFIX_LIMIT = 200;
-
-const ARGUMENT_OPENER = /\\([A-Za-z]+)\*?(?:\[[^\]\n]*\])*\{$|\\hyperref\s*\[$/gu;
 
 const LISTED_ARGUMENT_COMMANDS: ReadonlySet<string> = new Set([
   "begin",
@@ -50,15 +48,15 @@ const LISTED_ARGUMENT_COMMANDS: ReadonlySet<string> = new Set([
   "bibliographystyle",
 ]);
 
-function opensListedArgument(name: string | undefined): boolean {
-  return name === undefined || LISTED_ARGUMENT_COMMANDS.has(name) || name.includes("cite") || name.endsWith("ref");
+function opensListedArgument(name: string): boolean {
+  return LISTED_ARGUMENT_COMMANDS.has(name) || name.includes("cite") || name.endsWith("ref");
 }
 
 function completedArgumentOpener(text: string): boolean {
-  return (
-    endingMatch(ARGUMENT_OPENER, text, (match) => !isBackslashEscaped(text, match.index) && opensListedArgument(match[1])) !==
-    null
-  );
+  const unescaped = (backslash: number) => !isBackslashEscaped(text, backslash);
+  if (text.endsWith("[")) return hyperrefOptionEndsAt(text, text.length - 1, unescaped);
+  if (!text.endsWith("{")) return false;
+  return commandWithOptionsEndsAt(text, text.length - 1, false, (backslash, name) => unescaped(backslash) && opensListedArgument(name));
 }
 
 const OPEN_BEGIN_PREFIX = String.raw`\begin`;

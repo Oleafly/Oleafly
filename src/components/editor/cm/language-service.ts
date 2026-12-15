@@ -49,7 +49,8 @@ import {
   editorColor,
   insertSnippetTemplate,
   editorLatexCommandNames,
-  endingMatch,
+  commandWithOptionsEndsAt,
+  hyperrefOptionEndsAt,
   inLatexIgnoredRegion,
   latexCommandBefore,
   latexDelimiterFamilyBefore,
@@ -552,17 +553,27 @@ async function synchronizedDocument(path: string, text: string, signal: AbortSig
   }
 }
 const LATEX_COMMAND_TOKEN = /^[\p{L}@]*$/u;
-const OPEN_ARGUMENT = /\\([A-Za-z]+)\*?\s*(?:\[[^\]\n]*\]\s*)*\{[^{}]*$|\\hyperref\s*\[[^\]\n]*$/gu;
 const PROJECT_OWNED_COMMANDS: ReadonlySet<string> = new Set(["begin", "end", "label"]);
 const TYPST_WORD_BEFORE = /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]*$/u;
 const LATEX_WORD_BEFORE = /(?:[\\#<]|(?<![\p{L}\p{M}\p{N}_:./@-]))[\p{L}\p{M}\p{N}_:./@-]*$/u;
 
+function projectOwnsCommand(name: string): boolean {
+  return PROJECT_OWNED_COMMANDS.has(name) || name.includes("cite") || name.includes("ref");
+}
+
+function insideHyperrefOption(before: string): boolean {
+  for (let cursor = before.length - 1; cursor >= 0 && before[cursor] !== "]" && before[cursor] !== "\n"; cursor -= 1) {
+    if (before[cursor] === "[" && hyperrefOptionEndsAt(before, cursor, () => true)) return true;
+  }
+  return false;
+}
+
 function projectOwnsArgument(before: string): boolean {
-  return (
-    endingMatch(OPEN_ARGUMENT, before, ([, name]) =>
-      name === undefined || PROJECT_OWNED_COMMANDS.has(name) || name.includes("cite") || name.includes("ref"),
-    ) !== null
-  );
+  const brace = before.lastIndexOf("{");
+  if (brace >= 0 && before.indexOf("}", brace) < 0) {
+    if (commandWithOptionsEndsAt(before, brace, true, (_backslash, name) => projectOwnsCommand(name))) return true;
+  }
+  return insideHyperrefOption(before);
 }
 const LATEX_ARGUMENT_TOKEN = /^[\p{L}\p{M}\p{N}_:./@-]*$/u;
 const TYPST_TOKEN = /^[\p{L}\p{M}\p{N}_-]*$/u;

@@ -63,8 +63,9 @@ export {
   type LatexPairOptions,
 } from "./latex-pairs";
 export {
-  endingMatch,
+  commandWithOptionsEndsAt,
   gateCompletionSource,
+  hyperrefOptionEndsAt,
   latexCommandBefore,
   shouldRunCompletionSource,
   type CompletionSyntax,

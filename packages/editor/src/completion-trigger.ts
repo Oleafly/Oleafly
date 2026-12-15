@@ -134,17 +134,40 @@ export function latexCommandMatch(context: CompletionContext): { from: number; t
   return typed === null ? null : { from: context.pos - typed.length, to: context.pos, text: typed };
 }
 
-export function endingMatch(
-  pattern: RegExp,
-  text: string,
-  accept: (match: RegExpExecArray) => boolean,
-): RegExpExecArray | null {
-  pattern.lastIndex = 0;
-  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    if (accept(match)) return match;
-    pattern.lastIndex = match.index + 1;
+export type CommandAccept = (backslash: number, name: string) => boolean;
+
+function isAsciiLetter(character: string | undefined): boolean {
+  return character !== undefined && ((character >= "A" && character <= "Z") || (character >= "a" && character <= "z"));
+}
+
+function namedCommandEndsAt(text: string, end: number, spaced: boolean, accept: CommandAccept): boolean {
+  let at = spaced ? trimWhitespaceBackward(text, end) : end;
+  if (text[at - 1] === "*") at -= 1;
+  let start = at;
+  while (isAsciiLetter(text[start - 1])) start -= 1;
+  return start < at && text[start - 1] === "\\" && accept(start - 1, text.slice(start, at));
+}
+
+export function commandWithOptionsEndsAt(text: string, end: number, spaced: boolean, accept: CommandAccept): boolean {
+  let at = end;
+  for (;;) {
+    const close = spaced ? trimWhitespaceBackward(text, at) : at;
+    if (text[close - 1] !== "]") return namedCommandEndsAt(text, at, spaced, accept);
+    let earlierGroup = -1;
+    for (let cursor = close - 2; cursor >= 0 && text[cursor] !== "]" && text[cursor] !== "\n"; cursor -= 1) {
+      if (text[cursor] !== "[") continue;
+      const before = spaced ? trimWhitespaceBackward(text, cursor) : cursor;
+      if (text[before - 1] === "]") earlierGroup = cursor;
+      else if (namedCommandEndsAt(text, cursor, spaced, accept)) return true;
+    }
+    if (earlierGroup < 0) return false;
+    at = earlierGroup;
   }
-  return null;
+}
+
+export function hyperrefOptionEndsAt(text: string, end: number, accept: CommandAccept): boolean {
+  const at = trimWhitespaceBackward(text, end);
+  return text.slice(at - 9, at) === "\\hyperref" && accept(at - 9, "hyperref");
 }
 
 function latexTriggered(before: string): boolean {
