@@ -12,6 +12,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/tauri", () => ({ readAppLog: mocks.readAppLog }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 
+if (!("getClientRects" in Range.prototype)) {
+  Object.defineProperty(Range.prototype, "getClientRects", { configurable: true, value: () => [] });
+}
+
 describe("LogWindow", () => {
   beforeEach(() => {
     mocks.readAppLog.mockClear();
