@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [@Synismusist](https://github.com/Synismusist) for #626, "Windows updating quirk".
 
+### Added
+
+- GitHub Copilot is now a built-in agent. Oleafly runs `copilot --acp` from your
+  own install of GitHub Copilot CLI, and you sign in with your GitHub account
+  through `copilot login`. You get the models your Copilot plan includes. Pick
+  Agent, Plan or Autopilot mode in the assistant. Research tasks stay off for it
+  until a test run passes.
+- You can now pick a CLI agent that chooses its own model before it has
+  started. Its row in the model picker used to be empty, so there was nothing
+  to click.
+
 ### Fixed
 
 - The `.msi` installer can update Oleafly again. From 0.4.8 on, installing a newer `.msi` over an earlier one stopped with error 2613, and an update from inside Oleafly closed the app and left the old version in place. The `.exe` installer was not affected.

@@ -182,6 +182,9 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
     <td align="center" valign="top" width="135"><img src="../assets/readme/agents/qoder.svg" alt="" width="40" height="40" /><br />Qoder</td>
     <td align="center" valign="top" width="135"><img src="../assets/readme/agents/antigravity.svg" alt="" width="40" height="40" /><br />Antigravity&nbsp;CLI</td>
   </tr>
+  <tr>
+    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/github-copilot.svg" alt="" width="40" height="40" /><br />GitHub&nbsp;Copilot</td>
+  </tr>
 </table>
 </div>
 

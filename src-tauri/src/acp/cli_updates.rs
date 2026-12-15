@@ -107,6 +107,7 @@ const TOOLS: &[Tool] = &[
     npm_tool("cline", "cline"),
     npm_tool("codebuddy", "@tencent-ai/codebuddy-code"),
     npm_tool("qoder", "@qoder-ai/qodercli"),
+    npm_tool("copilot", "@github/copilot"),
     Tool {
         agent: "cursor",
         release: Release::Cask("cursor-cli"),
