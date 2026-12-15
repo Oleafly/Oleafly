@@ -2,9 +2,10 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Instant;
 
+use tauri::Manager;
 use webkit2gtk::{WebProcessTerminationReason, WebViewExt};
 
-use super::ReloadBudget;
+use super::{ended_line, report, ReloadBudget, RestoreAfterReload};
 
 pub(crate) fn plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("oleafly-web-process")
@@ -17,6 +18,7 @@ fn watch<R: tauri::Runtime>(webview: &tauri::Webview<R>) {
         return;
     }
     let label = webview.label().to_owned();
+    let app = webview.app_handle().clone();
     let _ = webview.with_webview(move |platform| {
         let budget = Rc::new(RefCell::new(ReloadBudget::default()));
         platform
@@ -27,11 +29,20 @@ fn watch<R: tauri::Runtime>(webview: &tauri::Webview<R>) {
                     WebProcessTerminationReason::ExceededMemoryLimit => "ran out of memory",
                     _ => return,
                 };
-                if budget.borrow_mut().spend(Instant::now()) {
-                    eprintln!("webview: the {label} web process {cause}; reloading the page");
-                    view.reload();
+                let now = Instant::now();
+                let reload = budget.borrow_mut().spend(now);
+                let plan = if reload {
+                    app.try_state::<RestoreAfterReload>()
+                        .and_then(|restore| restore.arm_after_crash(&label, now))
                 } else {
-                    eprintln!("webview: the {label} web process {cause} again; not reloading");
+                    None
+                };
+                report(
+                    crate::logsafe::warning,
+                    ended_line(&label, cause, reload, plan),
+                );
+                if reload {
+                    view.reload();
                 }
             });
     });
