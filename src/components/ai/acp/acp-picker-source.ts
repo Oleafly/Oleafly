@@ -181,7 +181,9 @@ export function useAcpPickerSource(slot: string | null, remembered?: (agent: Acp
         const agent = agentOf(id);
         const controls = controlsOf(agent);
         if (!agent || !controls) return "after-start";
-        return modelGroups(agent.definition.id, sessionModelChoices(controls).filter((choice) => !choice.blocked));
+        const choices = sessionModelChoices(controls);
+        if (choices.length === 0 && !runs(agent)) return "after-start";
+        return modelGroups(agent.definition.id, choices.filter((choice) => !choice.blocked));
       },
       noteFor: (id) => {
         const agent = agentOf(id);

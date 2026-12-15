@@ -1339,7 +1339,7 @@ fn task_availability_distinguishes_platform_and_agent_family() {
             )
             .is_some());
         }
-        if !["codex", "hermes", "pi", "antigravity"].contains(&definition.id.as_str()) {
+        if !["codex", "hermes", "pi", "antigravity", "copilot"].contains(&definition.id.as_str()) {
             assert!(catalog::task_unavailable_reason_for(
                 &definition,
                 "macos",
@@ -1464,6 +1464,25 @@ fn antigravity_tasks_wait_for_a_verified_run() {
         )
         .unwrap()
         .starts_with("Antigravity CLI tasks stay off"));
+    }
+}
+
+#[test]
+fn copilot_tasks_wait_for_a_verified_run() {
+    let copilot = catalog::builtins()
+        .into_iter()
+        .find(|definition| definition.id == "copilot")
+        .unwrap();
+    for os in ["linux", "macos"] {
+        assert_eq!(
+            catalog::task_unavailable_reason_for(
+                &copilot,
+                os,
+                &catalog::WindowsTaskSupport::default()
+            )
+            .as_deref(),
+            Some("GitHub Copilot tasks stay off until a test run passes on this system. Use GitHub Copilot in the assistant.")
+        );
     }
 }
 

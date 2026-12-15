@@ -248,6 +248,17 @@ describe("the model list before an agent runs", () => {
     ]);
   });
 
+  it("offers the start row for an agent whose probe found options but no models", async () => {
+    client.setQueryData(["acp", "models", "other"], probed("other", {
+      models: [],
+      options: [selectOption("mode", "Mode", "mode", "agent", [choice("agent", "Agent"), choice("plan", "Plan")])],
+    }));
+    const { result } = renderHook(() => useAcpPickerSource("paper"), { wrapper });
+    await waitFor(() => expect(result.current.state).toBe("ready"));
+    await waitFor(() => expect(result.current.noteFor?.("acp:other")).toBe("Model managed by the agent"));
+    expect(result.current.groupsFor("acp:other")).toBe("after-start");
+  });
+
   it("keeps the remembered choice over the catalog's default", async () => {
     client.setQueryData(["acp", "models", "other"], probed("other", { checkedAt: null }));
     const remembered = () => ({ models: [{ modelId: "haiku", name: "Haiku" }], modelId: "haiku", modelConfigId: null });

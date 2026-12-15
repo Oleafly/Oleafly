@@ -1563,6 +1563,13 @@ fn cli_version_parses_vendor_output_shapes() {
         Some("0.104.0")
     );
     assert_eq!(parse_cli_version("v0.19.4").as_deref(), Some("0.19.4"));
+    assert_eq!(
+        parse_cli_version(
+            "GitHub Copilot CLI 1.0.122.\nRun 'copilot update' to check for updates.\n"
+        )
+        .as_deref(),
+        Some("1.0.122")
+    );
     assert_eq!(parse_cli_version("no version here"), None);
     assert_eq!(parse_cli_version(""), None);
 }
@@ -2656,6 +2663,7 @@ fn registry_agents_that_ship_as_built_ins_are_linked_to_them() {
         ("cursor", "cursor"),
         ("codebuddy-code", "codebuddy"),
         ("grok-build", "grok"),
+        ("github-copilot-cli", "copilot"),
     ] {
         assert_eq!(registry_builtin_id(registry).as_deref(), Some(builtin));
         assert!(builtins().iter().any(|agent| agent.id == builtin));

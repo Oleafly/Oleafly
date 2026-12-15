@@ -1196,8 +1196,8 @@ pub(crate) fn runs_on_node(definition: &AgentDefinition) -> bool {
 }
 
 const CODEX_TASKS_VERIFIED_ON: &[&str] = &["linux"];
-const PI_TASKS_VERIFIED_ON: &[&str] = &[];
-const ANTIGRAVITY_TASKS_VERIFIED_ON: &[&str] = &[];
+const TASKS_VERIFIED_ON: &[(&str, &[&str])] =
+    &[("pi", &[]), ("antigravity", &[]), ("copilot", &[])];
 
 pub(crate) fn is_claude(definition: &AgentDefinition) -> bool {
     definition.id == "claude"
@@ -1250,16 +1250,13 @@ pub(super) fn task_unavailable_reason_for(
         }
         return Some("Codex tasks stay off until a test run passes on this system. Use Codex in the assistant.".into());
     }
-    if definition.id == "pi" && !PI_TASKS_VERIFIED_ON.contains(&os) {
-        return Some(
-            "Pi tasks stay off until a test run passes on this system. Use Pi in the assistant."
-                .into(),
-        );
-    }
-    if definition.id == "antigravity" && !ANTIGRAVITY_TASKS_VERIFIED_ON.contains(&os) {
-        return Some("Antigravity CLI tasks stay off until a test run passes on this system. Use Antigravity CLI in the assistant.".into());
-    }
-    None
+    TASKS_VERIFIED_ON
+        .iter()
+        .find(|(id, verified)| *id == definition.id && !verified.contains(&os))
+        .map(|_| {
+            let name = &definition.name;
+            format!("{name} tasks stay off until a test run passes on this system. Use {name} in the assistant.")
+        })
 }
 
 #[derive(Clone, Debug)]
@@ -1412,6 +1409,10 @@ const VENDOR_CLIS: &[(&str, VendorCli)] = &[
             }),
             ..VendorCli::shared("agy", "Antigravity CLI", "agy acp --login")
         },
+    ),
+    (
+        "copilot",
+        VendorCli::shared("copilot", "GitHub Copilot CLI", "copilot login"),
     ),
 ];
 
@@ -3047,6 +3048,7 @@ const REGISTRY_BUILTINS: &[(&str, &str)] = &[
     ("cursor", "cursor"),
     ("codebuddy-code", "codebuddy"),
     ("grok-build", "grok"),
+    ("github-copilot-cli", "copilot"),
 ];
 
 pub(crate) fn registry_builtin_id(id: &str) -> Option<String> {

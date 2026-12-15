@@ -58,6 +58,7 @@ describe("agent marks", () => {
         "deepseek",
         "qoder",
         "antigravity",
+        "copilot",
       ]),
     );
     for (const id of AGENT_MARK_IDS) {

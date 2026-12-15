@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Copilot is now a built-in agent. Oleafly runs `copilot --acp` from your
+  own install of GitHub Copilot CLI, and you sign in with your GitHub account
+  through `copilot login`. You get the models your Copilot plan includes. Pick
+  Agent, Plan or Autopilot mode in the assistant. Research tasks stay off for it
+  until a test run passes.
+- You can now pick a CLI agent that chooses its own model before it has
+  started. Its row in the model picker used to be empty, so there was nothing
+  to click.
+
 ## [0.4.15] - 2026-12-12
 
 ### Thanks

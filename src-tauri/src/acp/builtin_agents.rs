@@ -193,4 +193,15 @@ pub(super) const BUILTINS: &[Builtin] = &[
             alt_cmds: &[],
         },
     },
+    Builtin {
+        id: "copilot",
+        name: "GitHub Copilot",
+        description: "Serves ACP from the installed CLI.",
+        version: "1.0.122",
+        dist: BuiltinDist::Native {
+            cmd: "copilot",
+            args: &["--acp"],
+            alt_cmds: &[],
+        },
+    },
 ];
