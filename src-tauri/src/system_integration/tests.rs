@@ -1140,11 +1140,8 @@ fn the_msi_removes_only_this_installs_verbs_and_keeps_them_across_upgrades() {
     assert!(remove_run
         .text
         .contains("OLEAFLY_BACKGROUND_RUN ~<< OLEAFLY_INSTALL_PREFIX"));
-    for id in [
-        "StopOleaflyHelper",
-        "RemoveOleaflyCommandLineTool",
-        "RemoveOleaflyBackgroundRun",
-    ] {
+    // StopOleaflyHelper runs immediately, as checked above.
+    for id in ["RemoveOleaflyCommandLineTool", "RemoveOleaflyBackgroundRun"] {
         let action = element("CustomAction", id);
         assert_eq!(action.attribute("Execute"), Some("deferred"), "{id}");
         assert_eq!(action.attribute("Impersonate"), Some("yes"), "{id}");
