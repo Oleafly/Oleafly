@@ -155,11 +155,11 @@ function TargetRow({
       control={
         <div className="flex shrink-0 items-center gap-1">
           {report?.hostKey && !testing ? (
-            <Button size="xs" variant="outline" onClick={onReviewHostKey} data-testid={`compute-host-key-${target.id}`}>
+            <Button size="xs" variant="secondary" onClick={onReviewHostKey} data-testid={`compute-host-key-${target.id}`}>
               {t(($) => $.researchTools.compute.targets.reviewHostKey)}
             </Button>
           ) : null}
-          <Button size="xs" variant="outline" disabled={testing} onClick={onTest}>
+          <Button size="xs" variant="secondary" disabled={testing} onClick={onTest}>
             {testing ? <Spinner size="xs" aria-hidden /> : null}
             {testing
               ? t(($) => $.researchTools.compute.targets.testing)
@@ -399,13 +399,13 @@ export function ComputeSection() {
           </div>
           <div className="flex items-center gap-2">
             {view?.sshAvailable ? (
-              <Button size="xs" variant="outline" onClick={() => setImportOpen(true)} data-testid="compute-import">
+              <Button size="xs" variant="secondary" onClick={() => setImportOpen(true)} data-testid="compute-import">
                 {t(($) => $.researchTools.compute.targets.import)}
               </Button>
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="xs" variant="outline" disabled={!view} data-testid="compute-add">
+                <Button size="xs" variant="secondary" disabled={!view} data-testid="compute-add">
                   <Plus aria-hidden />
                   {t(($) => $.researchTools.compute.targets.add)}
                 </Button>
@@ -429,7 +429,7 @@ export function ComputeSection() {
         </div>
         {loadError ? (
           <ErrorState size="compact" message={loadError}>
-            <Button size="xs" variant="outline" onClick={load}>
+            <Button size="xs" variant="secondary" onClick={load}>
               {t(($) => $.common.actions.retry)}
             </Button>
           </ErrorState>

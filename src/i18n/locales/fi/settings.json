@@ -241,10 +241,10 @@
         "discard": "Hylkää muutokset",
         "emptyFile": "Tiedosto on toistaiseksi tyhjä.",
         "help": {
-          "comments": "Merkillä # alkavat kommentit säilyvät, kun tallennat täällä, mutta hyväksyntäkortin valinta \"Aina tässä projektissa\" kirjoittaa tiedoston uudelleen ilman niitä.",
+          "comments": "Merkillä <hash>#</hash> alkavat kommentit säilyvät, kun tallennat täällä, mutta hyväksyntäkortin valinta \"Aina tässä projektissa\" kirjoittaa tiedoston uudelleen ilman niitä.",
           "modes": "Ensimmäinen taulu, <modesTable>[\"$approval_modes\"]</modesTable>, asettaa hyväksyntätilan projektikohtaisesti: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> tai <custom>\"custom\"</custom>. Projekti, jota ei ole listattu, käyttää tilaa Hyväksy puolestani.",
           "openProject": "Avoimen projektin {{name}} tunnus on <projectId>{{id}}</projectId>.",
-          "projectIds": "Projektien tunnukset ovat kansionimiä polussa ~/.oleafly/projects.",
+          "projectIds": "Projektien tunnukset ovat kansionimiä polussa <path>~/.oleafly/projects</path>.",
           "rules": "Sen jälkeen yksi taulu projektitunnusta kohden, ja siinä yksi sääntö työkalua kohden: <allow>\"allow\"</allow> ajaa työkalun kysymättä ja <deny>\"deny\"</deny> estää sen. Deny-sääntöjä noudatetaan joka tilassa, myös tilassa Täysi käyttöoikeus. Allow-säännöt vaikuttavat vain mukautetussa tilassa.",
           "toolNames": "Käytettävissä olevat työkalunimet: <names>{{names}}</names> sekä mikä tahansa MCP-työkalu koko nimellään Työkalut-luettelosta."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Hae taidoista ja aihealueen hyllystä",
-        "empty": "Ei vastaavia taitoja",
+        "empty": "Haullasi ei löytynyt taitoja",
         "placeholder": "Hae taitoja"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Puhu avustajan viestikenttään. Puhe litteroidaan tällä tietokoneella, eikä se koskaan poistu siltä. Sanelu toimii parhaiten leipätekstille. Sanellut kaavat ja LaTeX-komennot tunnistuvat huonosti.",
+      "about": "Tietoa sanelusta",
       "unsupported": "Sanelu vaatii macOS-version 13.3 tai uudemman.",
       "unsupportedProcessor": "Sanelu vaatii AVX2-tuen sisältävän suorittimen, eikä tämän tietokoneen suorittimessa ole sitä.",
       "model": {
         "label": "Sanelumalli",
         "description": "Ladataan kerran Hugging Face -palvelusta ja säilytetään tällä tietokoneella. Suuremmat mallit ovat tarkempia mutta hitaampia.",
-        "fast": "Nopea (base, {{size}})",
-        "accurate": "Tarkka (small, {{size}})",
-        "best": "Paras (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Nopea (base)",
+          "small": "Tarkka (small)",
+          "best": "Paras (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Malli",
+          "speed": "Nopeus",
+          "accuracy": "Tarkkuus",
+          "size": "Koko",
+          "status": "Tila"
+        },
+        "speedRating": "Nopeus: {{value}}/5",
+        "accuracyRating": "Tarkkuus: {{value}}/5",
         "ready": "Ladattu",
-        "downloading": "Ladataan {{progress}}",
         "download": "Lataa",
         "downloadFailed": "Lataus epäonnistui: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "Mitä Enter tekee, kun sanelet. Escape peruuttaa.",
         "insert": "Lopeta ja lisää",
         "send": "Lopeta, lisää ja lähetä"
+      },
+      "hold": {
+        "label": "Pidä painettuna nauhoittaaksesi",
+        "description": "Pidä sanelun pikanäppäintä painettuna puhuessasi. Kun päästät irti, nauhoitus loppuu ja teksti lisätään."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Aseta lähdekoodieditorin tekstikoko.",
-        "label": "Editorin fonttikoko",
-        "custom": "Mukautettu",
-        "customLabel": "Mukautettu editorin fonttikoko pikseleinä"
+        "label": "Editorin fonttikoko"
       },
       "ghostCompletion": {
         "description": "Näytä todennäköinen täydennys kohdistimen jälkeen. Hyväksy se painamalla Tab.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Valitse, miten projektit järjestetään kirjastossa.",
-        "grid": "Ruudukko",
-        "label": "Aloitusnäkymän oletus",
-        "list": "Luettelo"
+        "label": "Aloitusnäkymän oletus"
       },
       "markers": {
         "badges": "Tyyppimerkkeinä",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Tekstin koko",
-        "description": "Aseta visuaalisen tilan tekstin koko. Sama kuin editorissa seuraa editorin fonttikokoa.",
-        "customLabel": "Mukautettu visuaalisen tilan tekstikoko pikseleinä"
+        "description": "Aseta tekstin koko visuaalisessa tilassa.",
+        "matchDescription": "Visuaalisen tilan teksti noudattaa editorin fonttikokoa."
       },
       "lineHeight": {
         "label": "Riviväli",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "Fontti {{family}} lisättiin tähän projektiin. Viittaa siihen nimellä, esimerkiksi {{example}}.",
     "fontAlreadyInProject": "Fontti {{family}} on jo tässä projektissa.",
     "yourTemplates": {
-      "toggle": "Hallitse mallipohjiasi",
+      "toggle": "Hallitse omia mallipohjia",
       "import": "Tuo mallipohja",
-      "empty": "Sinulla ei ole vielä omia mallipohjia. Tuo sellainen tästä, tallenna projekti mallipohjaksi sen valikosta tai luo sellainen mallipohjagalleriassa.",
+      "empty": "Sinulla ei ole vielä omia mallipohjia. Tuo sellainen tästä, tallenna projekti mallipohjaksi sen valikosta tai luo sellainen mallipohjagalleriassa",
       "aiDescription": "Tekoälyn luoma mallipohja",
       "customDescription": "Oma mallipohja",
       "deleteTitle": "Poista mallipohja",
@@ -1577,7 +1588,7 @@
       "tooltip": "Lisämallipohjapaketit ladataan tarvittaessa, jotta Oleafly pysyy pienenä. Lataa paketti täällä, niin sen mallipohjia voi käyttää ilman verkkoa, tai poista ne myöhemmin tilan vapauttamiseksi."
     },
     "dictionaries": {
-      "empty": "Lisäkieliä ei ole vielä ladattu.",
+      "empty": "Lisäkieliä ei ole vielä ladattu",
       "heading": "Oikolukusanakirjat",
       "note": "Valitse kieli Yleiset-osiossa, niin se ladataan. Viisi mukana tulevaa pakettia ovat aina käytettävissä eikä niitä listata tässä.",
       "tooltip": "Oleaflyn mukana tulee viisi kielipakettia. Mikä tahansa muu kieli ladataan tarvittaessa, kun valitset sen oikolukusanakirjaksi, ja se säilytetään täällä, jotta se toimii jatkossa ilman verkkoa. Poistaminen vapauttaa tilan ja palaa sovelluksen asetukseen."
@@ -1607,7 +1618,7 @@
       "refresh": "Tarkista uudet paketit",
       "searchPacks": "Hae paketteja",
       "searchTemplates": "Hae mallipohjia",
-      "noPacks": "Ei osuvia paketteja",
+      "noPacks": "Haullasi ei löytynyt paketteja",
       "noTemplates": "Ei osuvia mallipohjia",
       "loading": "Ladataan mallipohjia",
       "loadFailed": "Pakettia ei voitu ladata.",
@@ -1878,7 +1889,7 @@
           "python": "Asenna Python 3 paketinhallinnalla, esimerkiksi sudo apt install python3 python3-venv. Tarkista sitten uudelleen."
         },
         "installYourself": "Asenna {{name}} sen verkkosivustolta ja tarkista sitten uudelleen.",
-        "packagesMissing": "Ei asennettu: {{packages}}",
+        "packageMissing": "Ei asennettu",
         "installPackages": "Asenna {{packages}}"
       },
       "codeNote": "Dokumentin koodi suoritetaan vasta, kun sallit koodin sen projektille käännösvalikossa.",
@@ -1961,7 +1972,8 @@
       "title": "Syötä tämä koodi palvelussa {{host}}",
       "waiting": "Odotetaan, että viimeistelet kirjautumisen selaimessa…"
     },
-    "empty": "Ei vielä tilejä. Osoitteella linkitetyt projektit työntävät ja noutavat yhä omalla Git-kirjautumisellasi tai SSH-avaimellasi.",
+    "emptyTitle": "Ei vielä tilejä",
+    "empty": "Osoitteella linkitetyt projektit työntävät ja noutavat yhä omalla Git-kirjautumisellasi tai SSH-avaimellasi",
     "notice": {
       "signedIn": "Kirjauduttiin palveluun {{host}} käyttäjänä {{login}}.",
       "signedOut": "Kirjauduttiin ulos palvelusta {{host}}."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Määrityksen editori"
       },
       "empty": {
-        "description": "Lisää palvelin, niin avustaja saa uusia työkaluja, tai tuo ne, joita jo käytät toisessa editorissa.",
+        "description": "Lisää palvelin, niin avustaja saa uusia työkaluja, tai tuo ne, joita jo käytät toisessa editorissa",
         "title": "Palvelimia ei ole lisätty"
       },
       "hideRegistry": "Piilota rekisteri",
@@ -2474,7 +2486,7 @@
       "titleInProject": "Projektissa {{project}} ohitetut huomiot"
     },
     "global": {
-      "emptyDescription": "Tähän lisätyt sanat ohitetaan kielentarkistuksessa jokaisessa projektissa.",
+      "emptyDescription": "Tähän lisätyt sanat ohitetaan kielentarkistuksessa jokaisessa projektissa",
       "overleafSynced": "Synkronoidaan Overleaf-tilisi opittujen sanojen kanssa, kun projekti on reaaliaikaisessa muokkauksessa Overleaf-palvelussa.",
       "scope": "Koskee jokaista projektia"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Avaa projekti, niin projektikohtaisia termejä voi lisätä.",
-      "emptyDescription": "Tälle projektille lisätyt sanat ohitetaan kielentarkistuksessa vain täällä.",
+      "emptyDescription": "Tälle projektille lisätyt sanat ohitetaan kielentarkistuksessa vain täällä",
       "terms_one": "{{used}} / {{limit}} termi",
       "terms_other": "{{used}} / {{limit}} termiä"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Aloita sanelu",
-        "description": "Aloita sanelu avustajan viestikenttään. Näppäintä ei ole asetettu, ennen kuin valitset sellaisen."
+        "description": "Aloita sanelu avustajan viestikenttään ja avaa avustaja, jos se on suljettu. Kun Pidä painettuna nauhoittaaksesi on käytössä, pidä näppäimiä painettuna puhuessasi."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "Tänään",
       "yesterday": "Eilen"
     },
-    "count_one": "{{count}} merkintä",
-    "count_other": "{{count}} merkintää",
-    "filteredCount_one": "{{shown}} / {{count}} merkintä",
-    "filteredCount_other": "{{shown}} / {{count}} merkintää",
-    "newestFirst": "Uusimmat ensin",
     "privateDetails": "Yksityinen, jätetään pois viennistä",
-    "copyEntry": "Kopioi merkintä",
+    "copyEntry": "Kopioi loki",
     "copied": "Kopioitu",
     "loading": "Luetaan lokeja",
     "loadFailed": "Lokien lukeminen epäonnistui.",
     "retry": "Yritä uudelleen",
     "empty": {
       "title": "Ei lokimerkintöjä",
-      "description": "Käännökset ja virheet näkyvät tässä sitä mukaa kuin niitä tapahtuu."
+      "description": "Käännökset ja virheet näkyvät tässä sitä mukaa kuin niitä tapahtuu"
     },
     "noMatch": {
       "title": "Ei merkintöjä haulle \"{{query}}\"",
       "levelTitle": "Ei merkintöjä tällä tasolla",
-      "description": "Kokeile toista hakua tai tasoa.",
+      "description": "Kokeile toista hakua tai tasoa",
       "clearSearch": "Tyhjennä haku",
       "showAll": "Näytä kaikki tasot"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "Zip-arkisto"
-    }
+    },
+    "viewFull": "Näytä koko loki",
+    "windowTitle": "Oleaflyn loki"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "Käytä kokoelmaa {{name}}",
       "search": "Hae nimellä, laukaisimella tai tekstillä",
       "language": "Kieli",
-      "allLanguages": "Kaikki kielet",
+      "allLanguages": "Kaikki",
       "expands": "Laajenee",
       "anyExpand": "Miten tahansa",
       "newSnippet": "Uusi katkelma",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "Palauta katkelma {{name}}",
       "wraps": "ympäröi",
       "noTrigger": "ei mitään",
-      "noMatches": "Ei osuvia katkelmia.",
+      "noMatches": "Ei osuvia katkelmia",
       "shown": "{{shown}}/{{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "Käytä pakettia {{name}}",
       "importIntro": "Valitse VS Code -katkelmatiedosto (.json tai .code-snippets). Siitä tulee oma kokoelmansa, jonka voit poistaa käytöstä tai jota voit muuttaa.",
-      "choose": "Valitse tiedosto",
+      "dropHere": "Pudota katkelmatiedosto tähän",
+      "dropHint": "tai valitse tiedosto napsauttamalla",
       "fileLabel": "Katkelmatiedosto",
       "imported_one": "Tuotiin {{count}} katkelma kokoelmaan {{collection}}.",
       "imported_other": "Tuotiin {{count}} katkelmaa kokoelmaan {{collection}}.",

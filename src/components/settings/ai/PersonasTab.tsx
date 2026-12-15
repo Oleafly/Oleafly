@@ -192,7 +192,7 @@ export function PersonasTab({ cfg, persist, setMsg }: Readonly<PersonasTabProps>
                   <Button
                     type="button"
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     aria-label={t(($) => $.settings.ai.personas.addStarterNamed, {
                       name: starter.name,
                     })}

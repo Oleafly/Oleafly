@@ -18,12 +18,14 @@ export function BlockFrame({
   message,
   framed = true,
   className,
+  actionsClassName,
   children,
   ...rest
 }: Readonly<
   {
     label?: ReactNode;
     actions?: ReactNode;
+    actionsClassName?: string;
     message?: ReactNode;
     framed?: boolean;
     children?: ReactNode;
@@ -33,7 +35,7 @@ export function BlockFrame({
     <div {...rest} className={cn(framed ? BLOCK_FRAME : BLOCK_ROOT, className)}>
       {label ? <span className={BLOCK_LABEL}>{label}</span> : null}
       {message ? <p className={BLOCK_MESSAGE}>{message}</p> : children}
-      {actions ? <div className={BLOCK_ACTIONS}>{actions}</div> : null}
+      {actions ? <div className={cn(BLOCK_ACTIONS, actionsClassName)}>{actions}</div> : null}
     </div>
   );
 }

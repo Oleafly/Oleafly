@@ -243,7 +243,6 @@
     "importExport": "Import a export"
   },
   "shell": {
-    "noFileOpenTab": "Není otevřený soubor",
     "closeFile": "Zavřít {{name}}",
     "closeDiffTab": "Zavřít porovnání {{name}}",
     "diffIndex": "index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Náhled stránky selhal: {{detail}}",
     "binaryFile": "Binární soubor. Náhled není k dispozici.",
     "managedFileReadOnly": "{{file}} spravuje Oleafly a je tu jen ke čtení. Nastavení projektu se mění přímo v Oleafly, ne úpravou tohoto souboru.",
-    "noFileOpen": "Není otevřený žádný soubor.",
-    "noFileOpenHint": "Vyberte ve stromu soubor a začněte psát.",
+    "noFileOpen": "Není otevřený žádný soubor",
+    "noFileOpenHint": "Vyberte ve stromu soubor a začněte psát",
     "linkedFileReadOnly": "{{file}} odkazuje na soubor mimo tuto složku, proto ho tu nelze upravit. Změňte ho tam, kde je uložený, například v Zotero.",
     "diffOnDisk": "Na disku",
     "assistantTab": "Otevřel asistent",
@@ -457,7 +456,6 @@
     "clear": "Vymazat",
     "clearAria": "Vymazat protokol kompilace",
     "clearHint": "Skryje tento protokol a jeho chyby do další kompilace. Soubory sestavení zůstanou.",
-    "cleared": "Protokol byl vymazán. Další kompilace zapíše nový.",
     "empty": "Tady se objeví výstup kompilace.",
     "scrollToTop": "Přejít nahoru",
     "scrollToBottom": "Přejít dolů",
@@ -484,7 +482,9 @@
     "fontPackDownloading": "Stahování…",
     "fontPackFailed": "Balíček písem se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.",
     "compiledIn": "Zkompilováno za {{seconds}} s bez varování a chyb.",
-    "compiledClean": "Zkompilováno bez varování a chyb."
+    "compiledClean": "Zkompilováno bez varování a chyb.",
+    "clearedTitle": "Žádné protokoly kompilace",
+    "clearedHint": "Další kompilace zapíše nový"
   },
   "diff": {
     "reloadFailed": "Porovnání se nepodařilo znovu načíst. Zavřete tuto kartu a otevřete ji znovu.",
@@ -1085,6 +1085,7 @@
       "completion": {
         "environment": "standardní prostředí LaTeX",
         "documentEnvironment": "prostředí dokumentu",
+        "openEnvironment": "otevřené prostředí",
         "package": "balíček LaTeX",
         "documentClass": "třída dokumentu LaTeX",
         "label": "návěští",

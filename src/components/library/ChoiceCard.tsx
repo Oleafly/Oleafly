@@ -38,9 +38,10 @@ export function ChoiceCard({
       aria-describedby={descriptionId}
       onClick={onClick}
       className={cn(
-        "group flex h-full select-none flex-col overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all",
-        "enabled:hover:-translate-y-0.5 enabled:hover:border-primary/50 enabled:hover:shadow-md",
-        "focus-visible:border-primary disabled:cursor-default disabled:opacity-60",
+        "group relative flex h-full select-none flex-col overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-all",
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-primary after:opacity-0 after:transition-opacity",
+        "enabled:hover:-translate-y-0.5 enabled:hover:border-primary enabled:hover:shadow-md enabled:hover:after:opacity-100",
+        "focus-visible:border-primary focus-visible:after:opacity-100 disabled:cursor-default disabled:opacity-60",
       )}
     >
       <img

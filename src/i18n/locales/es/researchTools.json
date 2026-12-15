@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Carpetas de investigación",
-    "description": "Los conjuntos de datos, las bibliotecas de fuentes y las carpetas de análisis se quedan donde están. Oleafly las lee y nunca escribe en ellas.",
+    "description": "Los conjuntos de datos, las bibliotecas de fuentes y las carpetas de análisis se quedan donde están. Los agentes solo pueden editar archivos en las carpetas marcadas como Lectura y escritura.",
     "refreshAria": "Actualizar las carpetas enlazadas",
     "refresh": "Actualizar",
     "linkFolder": "Enlazar una carpeta",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Enlazar una carpeta de investigación",
       "editTitle": "Editar la carpeta enlazada",
-      "description": "Ten los conjuntos de datos, las bibliotecas de fuentes y las carpetas de análisis junto a este manuscrito. La carpeta se queda donde está y Oleafly solo lee de ella.",
+      "description": "Ten los conjuntos de datos, las bibliotecas de fuentes y las carpetas de análisis junto a este manuscrito. La carpeta se queda donde está.",
       "pickerTitle": "Enlazar una carpeta de investigación",
       "folderLabel": "Carpeta",
       "folderPlaceholder": "Elige una carpeta",
@@ -41,12 +41,14 @@
       "roleLabel": "Función",
       "roleAria": "Función de la carpeta",
       "roleHint": "La función le dice al asistente qué contiene la carpeta. No cambia el acceso.",
-      "readOnlyNote": "Las carpetas enlazadas son de solo lectura. Oleafly nunca escribe en ellas.",
+      "readOnlyNote": "Solo lectura. Los agentes pueden leer los archivos de esta carpeta, pero no editarlos.",
+      "readWriteNote": "Lectura y escritura. Los agentes pueden editar archivos aquí. Quita el enlace de la carpeta para revertirlo.",
       "save": "Guardar la carpeta",
       "link": "Enlazar la carpeta"
     },
     "card": {
       "readOnly": "Solo lectura",
+      "readWrite": "Lectura y escritura",
       "browse": "Explorar los archivos",
       "moreActions": "Más acciones para {{label}}",
       "unlink": "Desenlazar",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Carpetas enlazadas",
-    "readOnly": "Solo lectura",
-    "readOnlyTooltip": "Las carpetas enlazadas son de solo lectura. Quedan fuera de las compilaciones, la búsqueda y Git.",
+    "readOnlyTooltip": "Solo lectura. Las carpetas enlazadas quedan fuera de las compilaciones, la búsqueda y Git.",
+    "readWriteTooltip": "Los agentes pueden leer y editar archivos aquí. Las carpetas enlazadas quedan fuera de las compilaciones, la búsqueda y Git.",
     "refresh": "Actualizar las carpetas enlazadas",
     "blockedLink": "Enlace bloqueado",
     "emptyFolder": "Esta carpeta está vacía.",

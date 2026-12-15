@@ -162,6 +162,7 @@ export function modelMegabytes(bytes: number): number {
 
 interface DictationTarget {
   start(): void;
+  finish(): void;
   shell(): HTMLElement | null;
 }
 
@@ -169,6 +170,7 @@ const PENDING_MS = 5_000;
 const RETRY_MS = 100;
 const targets = new Map<string, DictationTarget>();
 let lastActive: string | null = null;
+let started: DictationTarget | null = null;
 let pendingUntil = 0;
 let retrying = false;
 
@@ -204,6 +206,7 @@ function startChosen(): boolean {
   const target = chosenTarget();
   if (!target) return false;
   pendingUntil = 0;
+  started = target;
   target.start();
   return true;
 }
@@ -214,6 +217,13 @@ function retryPending() {
     return;
   }
   setTimeout(retryPending, RETRY_MS);
+}
+
+export function releaseDictation(): void {
+  pendingUntil = 0;
+  const target = started;
+  started = null;
+  target?.finish();
 }
 
 export function requestDictation(): boolean {

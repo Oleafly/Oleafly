@@ -10,7 +10,8 @@
     "body": "= $1",
     "expand": "list",
     "languages": ["typst"],
-    "where": "text"
+    "where": "text",
+    "lineStart": true
   },
   "typst.slash.figure": {
     "name": "Figure with image",
@@ -190,7 +191,8 @@
     "body": "- $1",
     "expand": "list",
     "languages": ["typst"],
-    "where": "text"
+    "where": "text",
+    "lineStart": true
   },
   "typst.slash.enum": {
     "name": "Numbered list",
@@ -199,7 +201,8 @@
     "body": "+ $1",
     "expand": "list",
     "languages": ["typst"],
-    "where": "text"
+    "where": "text",
+    "lineStart": true
   },
   "typst.slash.terms": {
     "name": "Term list",
@@ -208,6 +211,7 @@
     "body": "/ $1: $2",
     "expand": "list",
     "languages": ["typst"],
-    "where": "text"
+    "where": "text",
+    "lineStart": true
   }
 }

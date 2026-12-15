@@ -1,8 +1,18 @@
+// @vitest-environment jsdom
+
 import { ensureSyntaxTree, type LanguageSupport } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { classHighlighter, highlightTree } from "@lezer/highlight";
-import { describe, expect, it } from "vitest";
-import { markdownLanguage, quartoLanguage } from "./markdown";
+import { afterEach, describe, expect, it } from "vitest";
+import { markdownLanguage, markdownMathPairing, quartoLanguage } from "./markdown";
+import { destroyViews, press, snippetEditor, type, withCursor } from "./snippets/tests/editor";
+import { stubRangeGeometry } from "./test-geometry";
+
+stubRangeGeometry();
+
+afterEach(() => {
+  destroyViews();
+});
 
 function math(doc: string): string[] {
   const state = EditorState.create({ doc, extensions: [markdownLanguage()] });
@@ -109,5 +119,73 @@ describe("Quarto shortcodes", () => {
   it("leaves an unclosed shortcode and plain Markdown braces alone", () => {
     expect(nodeTexts("Open {{< pagebreak here", "QuartoShortcode", quartoLanguage())).toEqual([]);
     expect(nodeTexts("See {{< pagebreak >}}", "QuartoShortcode")).toEqual([]);
+  });
+});
+
+function editor(marked: string) {
+  return snippetEditor(marked, {
+    port: null,
+    session: false,
+    extensions: [markdownLanguage(), markdownMathPairing()],
+  });
+}
+
+function typed(marked: string, text: string): string {
+  return withCursor(type(editor(marked), text));
+}
+
+function pressed(marked: string, key: string): string {
+  const view = editor(marked);
+  press(view, key);
+  return withCursor(view);
+}
+
+describe("Markdown math pairing", () => {
+  it("pairs a dollar in prose and steps over the closer", () => {
+    expect(typed("Text |", "$")).toBe("Text $|$");
+    expect(typed("Text |", "$x$")).toBe("Text $x$|");
+    expect(typed("Text $x|$", "$")).toBe("Text $x$|");
+  });
+
+  it("types a plain dollar next to a word, after an escape, in code and after math", () => {
+    expect(typed("US|", "$")).toBe("US$|");
+    expect(typed("|5", "$")).toBe("$|5");
+    expect(typed("\\|", "$")).toBe("\\$|");
+    expect(typed("`a |`", "$")).toBe("`a $|`");
+    expect(typed("```\n|\n```", "$")).toBe("```\n$|\n```");
+    expect(typed("A $x$|", "$")).toBe("A $x$$|");
+  });
+
+  it("wraps a selection and deletes an empty pair", () => {
+    const view = editor("Text x|");
+    view.dispatch({ selection: { anchor: 5, head: 6 } });
+    type(view, "$");
+    expect(view.state.doc.toString()).toBe("Text $x$");
+    const pair = type(editor("Text |"), "$");
+    press(pair, "Backspace");
+    expect(withCursor(pair)).toBe("Text |");
+  });
+});
+
+describe("Markdown bracket closing", () => {
+  it("leaves an apostrophe unpaired", () => {
+    expect(typed("Text |", "'90s")).toBe("Text '90s|");
+    expect(typed("|", "don't")).toBe("don't|");
+  });
+
+  it("pairs a bracket typed straight after a paired dollar", () => {
+    expect(typed("Text |", "$(")).toBe("Text $(|)$");
+  });
+});
+
+describe("Markdown list continuation", () => {
+  it("does not split inline math into a new item", () => {
+    expect(pressed("- $x|$", "Enter")).not.toContain("\n- ");
+    expect(pressed("- $a + b|$ end", "Enter")).not.toContain("\n- ");
+  });
+
+  it("still continues the item before and after the math", () => {
+    expect(pressed("- $x$|", "Enter")).toBe("- $x$\n- |");
+    expect(pressed("- see $x$ here|", "Enter")).toBe("- see $x$ here\n- |");
   });
 });

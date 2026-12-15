@@ -217,6 +217,10 @@ function renderTab() {
   );
 }
 
+async function openTab(key: string) {
+  fireEvent.mouseDown(await screen.findByTestId(`skills-tab-${key}`), { button: 0 });
+}
+
 describe("SkillsTab", () => {
   beforeEach(() => {
     mocks.projectId = null;
@@ -344,12 +348,11 @@ describe("SkillsTab", () => {
     renderTab();
 
     expect(await screen.findByText("Paper Lookup")).toBeInTheDocument();
-    expect(screen.getByTestId("skills-phase-research")).toBeInTheDocument();
     expect(within(screen.getByTestId("skills-phase-research")).getByText("Paper Lookup")).toBeInTheDocument();
-    expect(screen.getByTestId("skills-phase-user")).toBeInTheDocument();
-    expect(within(screen.getByTestId("skills-phase-user")).getByText("Methods Coach")).toBeInTheDocument();
+    expect(screen.getByTestId("skills-tab-research")).toHaveTextContent("1");
+    expect(screen.getByTestId("skills-tab-user")).toHaveTextContent("2");
+    expect(screen.queryByTestId("skills-tab-figures")).not.toBeInTheDocument();
     expect(screen.getByText(copy.source.bundled)).toBeInTheDocument();
-    expect(screen.getAllByText(copy.source.added)).toHaveLength(2);
     expect(
       screen.getByText(
         new RegExp(
@@ -358,6 +361,11 @@ describe("SkillsTab", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: enableName("Paper Lookup") })).toBeChecked();
+
+    await openTab("user");
+    expect(within(await screen.findByTestId("skills-phase-user")).getByText("Methods Coach")).toBeInTheDocument();
+    expect(screen.queryByText("Paper Lookup")).not.toBeInTheDocument();
+    expect(screen.getAllByText(copy.source.added)).toHaveLength(2);
     expect(screen.getByRole("switch", { name: enableName("Methods Coach") })).not.toBeChecked();
     expect(screen.getByRole("switch", { name: enableName("broken") })).toBeDisabled();
     expect(
@@ -369,14 +377,14 @@ describe("SkillsTab", () => {
     records = [...records, SHELF_SKILL];
     renderTab();
 
-    await screen.findByText("Genomics Toolkit");
-    expect(screen.getByTestId("skills-phase-shelf")).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId("skills-phase-shelf")).getByText("Genomics Toolkit"),
-    ).toBeInTheDocument();
+    await screen.findByText("Paper Lookup");
     expect(
       within(screen.getByTestId("skills-phase-research")).queryByText("Genomics Toolkit"),
     ).not.toBeInTheDocument();
+    await openTab("shelf");
+    expect(
+      within(await screen.findByTestId("skills-phase-shelf")).getByText("Genomics Toolkit"),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         new RegExp(escapeRegExp(fill(copy.tier.shelfWithLicense, { license: "MIT" }))),
@@ -399,6 +407,7 @@ describe("SkillsTab", () => {
 
   it("persists a device-wide skill toggle", async () => {
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     fireEvent.click(screen.getByRole("switch", { name: enableName("Methods Coach") }));
@@ -426,9 +435,10 @@ describe("SkillsTab", () => {
   it("changes the device setting from All projects while a project is open", async () => {
     mocks.projectId = "proj-1";
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
-    expect(screen.getByTestId("skills-scope-device")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("skills-scope-device")).toHaveAttribute("aria-checked", "true");
     fireEvent.click(screen.getByRole("switch", { name: enableName("Methods Coach") }));
 
     await waitFor(() =>
@@ -443,10 +453,11 @@ describe("SkillsTab", () => {
   it("switches the toggles to this project and marks a project change", async () => {
     mocks.projectId = "proj-1";
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     fireEvent.click(screen.getByTestId("skills-scope-project"));
-    expect(screen.getByTestId("skills-scope-project")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("skills-scope-project")).toHaveAttribute("aria-checked", "true");
     const toggle = screen.getByRole("switch", { name: projectName("Methods Coach") });
     expect(toggle).not.toBeChecked();
     expect(screen.queryByTestId("skill-project-changed-methods-coach")).not.toBeInTheDocument();
@@ -531,6 +542,7 @@ describe("SkillsTab", () => {
   it("re-reads the project scope after a device toggle", async () => {
     mocks.projectId = "proj-1";
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
     const listCalls = () =>
       mockInvoke.mock.calls.filter(([command]) => command === "skills_list").length;
@@ -541,44 +553,46 @@ describe("SkillsTab", () => {
     await waitFor(() => expect(listCalls()).toBeGreaterThan(before));
   });
 
-  it("searches installed skills by name, phase and source", async () => {
+  it("searches the open tab's skills by name, phase and source", async () => {
     renderTab();
     await screen.findByText("Paper Lookup");
     const search = screen.getByRole("searchbox", { name: copy.search.ariaLabel });
 
-    fireEvent.change(search, { target: { value: "methods" } });
-    expect(screen.getByText("Methods Coach")).toBeInTheDocument();
-    expect(screen.queryByText("Paper Lookup")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("skills-phase-research")).not.toBeInTheDocument();
-
     fireEvent.change(search, { target: { value: copy.phases.research } });
     expect(screen.getByText("Paper Lookup")).toBeInTheDocument();
-    expect(screen.queryByText("Methods Coach")).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: copy.source.bundled } });
     expect(screen.getByText("Paper Lookup")).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "methods" } });
+    expect(screen.queryByText("Paper Lookup")).not.toBeInTheDocument();
+    expect(screen.getByTestId("skills-no-match")).toBeInTheDocument();
+
+    await openTab("user");
+    expect(await screen.findByText("Methods Coach")).toBeInTheDocument();
     expect(screen.queryByText("broken")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("skills-no-match")).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "" } });
     expect(screen.getByText("Methods Coach")).toBeInTheDocument();
-    expect(screen.getByText("Paper Lookup")).toBeInTheDocument();
+    expect(screen.getByText("broken")).toBeInTheDocument();
   });
 
   it("searches the domain shelf too and shows one no-match message", async () => {
     catalog = { ...EMPTY_CATALOG, skills: [SHELF_ENTRY] };
     renderTab();
+    await openTab("shelf");
     await screen.findByTestId("skill-shelf-row-genomics-toolkit");
     const search = screen.getByRole("searchbox", { name: copy.search.ariaLabel });
 
     fireEvent.change(search, { target: { value: "genomics" } });
     expect(screen.getByTestId("skill-shelf-row-genomics-toolkit")).toBeInTheDocument();
-    expect(screen.queryByText("Paper Lookup")).not.toBeInTheDocument();
     expect(screen.queryByTestId("skills-no-match")).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "paper" } });
-    expect(screen.getByText("Paper Lookup")).toBeInTheDocument();
+    expect(screen.queryByText("Paper Lookup")).not.toBeInTheDocument();
     expect(screen.queryByTestId("skill-shelf-row-genomics-toolkit")).not.toBeInTheDocument();
-    expect(screen.getAllByTestId("skills-no-match")).toHaveLength(1);
+    await waitFor(() => expect(screen.getAllByTestId("skills-no-match")).toHaveLength(1));
 
     fireEvent.change(search, { target: { value: "nothing like this" } });
     await waitFor(() => expect(screen.getAllByTestId("skills-no-match")).toHaveLength(1));
@@ -706,6 +720,7 @@ describe("SkillsTab", () => {
 
   it("offers to rename a user skill whose name other agents reject", async () => {
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     expect(screen.getByTestId("skill-name-note-methods-coach")).toHaveTextContent(copy.nameNote);
@@ -727,6 +742,7 @@ describe("SkillsTab", () => {
   it("stacks each note with its own action when a skill needs a rename and has a newer Oleafly version", async () => {
     records = [{ ...METHODS_COACH, shadowsBundled: true }];
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     const shadow = screen.getByTestId("skill-shadow-note-methods-coach");
@@ -749,6 +765,7 @@ describe("SkillsTab", () => {
 
   it("validates an invalid user skill and edits it in place", async () => {
     renderTab();
+    await openTab("user");
     await screen.findByText("broken");
 
     fireEvent.click(
@@ -794,6 +811,7 @@ describe("SkillsTab", () => {
 
   it("removes a user skill after confirmation", async () => {
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     fireEvent.click(
@@ -811,6 +829,7 @@ describe("SkillsTab", () => {
   it("installs a domain shelf skill from the catalog", async () => {
     catalog = { ...EMPTY_CATALOG, source: "cached", fetchedAt: "2026-09-01T00:00:00Z", skills: [SHELF_ENTRY] };
     renderTab();
+    await openTab("shelf");
 
     await screen.findByText("Genomics Toolkit");
     fireEvent.click(screen.getByTestId("skill-shelf-install-genomics-toolkit"));
@@ -824,6 +843,7 @@ describe("SkillsTab", () => {
   it("refreshes the catalog and shows the network fallback line", async () => {
     catalog = { ...EMPTY_CATALOG, error: "offline" };
     renderTab();
+    await openTab("shelf");
 
     await screen.findByText(copy.catalog.source.bundledOffline);
     fireEvent.click(screen.getByTestId("skills-catalog-refresh"));
@@ -842,6 +862,7 @@ describe("SkillsTab", () => {
       skills: [SHELF_ENTRY],
     };
     renderTab();
+    await openTab("shelf");
 
     await screen.findByText(
       new RegExp(`^${escapeRegExp(copy.catalog.source.cached.replace("{{when}}", ""))}`),
@@ -873,6 +894,7 @@ describe("SkillsTab", () => {
 
   it("asks for the missing fields before creating or saving", async () => {
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     fireEvent.click(screen.getByRole("button", { name: copy.createSkill }));
@@ -916,6 +938,7 @@ describe("SkillsTab", () => {
       return base?.(command, args);
     });
     renderTab();
+    await openTab("user");
     await screen.findByText("Methods Coach");
 
     fireEvent.click(screen.getByRole("switch", { name: enableName("Methods Coach") }));
@@ -935,15 +958,16 @@ describe("SkillsTab", () => {
     renderTab();
     await screen.findByText("Research Loop");
 
-    fireEvent.click(screen.getByRole("button", { name: fill(copy.removeAria, { name: "Methods Coach" }) }));
-    fireEvent.click(
-      within(screen.getByRole("alertdialog", { name: copy.removeDialog.title })).getByRole("button", {
-        name: new RegExp(`^${enCommon.actions.cancel}`),
-      }),
-    );
     fireEvent.click(screen.getByTestId("skill-update-oleafly-research-loop"));
     fireEvent.click(
       within(screen.getByRole("alertdialog", { name: copy.updateDialog.title })).getByRole("button", {
+        name: new RegExp(`^${enCommon.actions.cancel}`),
+      }),
+    );
+    await openTab("user");
+    fireEvent.click(await screen.findByRole("button", { name: fill(copy.removeAria, { name: "Methods Coach" }) }));
+    fireEvent.click(
+      within(screen.getByRole("alertdialog", { name: copy.removeDialog.title })).getByRole("button", {
         name: new RegExp(`^${enCommon.actions.cancel}`),
       }),
     );
@@ -965,11 +989,12 @@ describe("SkillsTab", () => {
     await screen.findByText("Paper Lookup");
 
     expect(screen.getByText(new RegExp(escapeRegExp(copy.tier.vendored)))).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(escapeRegExp(copy.tier.shelf)))).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("skill-files-toggle-paper-lookup"));
     expect(await screen.findByText("SKILL.md")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("skill-files-toggle-paper-lookup"));
     await waitFor(() => expect(screen.queryByText("SKILL.md")).not.toBeInTheDocument());
+    await openTab("shelf");
+    expect(await screen.findByText(new RegExp(escapeRegExp(copy.tier.shelf)))).toBeInTheDocument();
   });
 
   it("says when there are no skills and when they cannot be loaded", async () => {

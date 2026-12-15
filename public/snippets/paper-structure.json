@@ -9,7 +9,7 @@
     "prefix": "fig",
     "body": {
       "latex": ["\\begin{figure}[${1|htbp,t,b,H|}]", "\t\\centering", "\t\\includegraphics[width=${2:0.8}\\linewidth]{${3@image}}", "\t\\caption{${4:Caption}}", "\t\\label{fig:${4/slug}}", "\\end{figure}$0"],
-      "typst": ["#figure(", "\timage(\"${3@image}\", width: ${2:80%}),", "\tcaption: [${4:Caption}],", ") <fig:${4/slug}>$0"]
+      "typst": ["#figure(", "\timage(\"${1@image}\", width: ${2:80%}),", "\tcaption: [${3:Caption}],", ") <fig:${3/slug}>$0"]
     },
     "expand": "tab",
     "languages": ["latex", "typst"],
@@ -48,7 +48,7 @@
     "prefix": "eq",
     "body": {
       "latex": ["\\begin{equation}", "\t$1", "\t\\label{eq:${2:name}}", "\\end{equation}$0"],
-      "typst": "\\$ $1 \\$ <eq:${2:name}>$0"
+      "typst": "#math.equation(block: true, numbering: \"(1)\", \\$ $1 \\$) <eq:${2:name}>$0"
     },
     "expand": "tab",
     "languages": ["latex", "typst"],

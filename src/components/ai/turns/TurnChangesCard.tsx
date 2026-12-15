@@ -4,6 +4,7 @@ import {
   ChevronRight,
   FileDiff,
   GitCommitHorizontal,
+  GitCompareArrows,
   type LucideIcon,
   RotateCcw,
   RotateCw,
@@ -40,6 +41,7 @@ const OPEN_BY_DEFAULT = 5;
 const WIDE_CHARACTER = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/u;
 const BUTTON_CHROME = 18;
 const ICON_ROOM = 20;
+const ICON_BUTTON = 24;
 const GIT_STATUS: Readonly<Record<TurnChangeKind, string>> = { added: "A", modified: "M", deleted: "D" };
 const CHEVRON = "size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none";
 const ROW_ACTION = "text-muted-foreground group-hover:text-foreground group-focus-within:text-foreground";
@@ -159,13 +161,30 @@ function revertToolbarControl(control: RevertControl, review: TurnReview, waitId
       <RevertButton
         label={control.label}
         name={control.name}
-        variant="outline"
+        variant="secondary"
+        icon={Icon}
         waitId={waitId}
         held={held}
         pendingHere={pendingHere}
         onRun={run}
       />
     ),
+    collapsed: {
+      width: ICON_BUTTON,
+      render: () => (
+        <RevertButton
+          label={control.label}
+          name={control.name}
+          variant="secondary"
+          icon={Icon}
+          waitId={waitId}
+          held={held}
+          pendingHere={pendingHere}
+          iconOnly
+          onRun={run}
+        />
+      ),
+    },
     renderMenu: () => (
       <ToolbarMenuItem
         icon={Icon}
@@ -186,18 +205,35 @@ function plainToolbarControl(
   disabled: boolean,
   onSelect: () => void,
   testId: string,
-  withIcon = false,
 ): ToolbarControl {
   const Icon = icon;
   return {
     id,
-    width: textWidth(label) + BUTTON_CHROME + (withIcon ? ICON_ROOM : 0),
+    width: textWidth(label) + BUTTON_CHROME + ICON_ROOM,
     render: () => (
-      <Button type="button" variant="ghost" size="xs" data-testid={testId} disabled={disabled} onClick={onSelect}>
-        {withIcon ? <Icon aria-hidden /> : null}
+      <Button type="button" variant="secondary" size="xs" data-testid={testId} disabled={disabled} onClick={onSelect}>
+        <Icon aria-hidden />
         {label}
       </Button>
     ),
+    collapsed: {
+      width: ICON_BUTTON,
+      render: () => (
+        <Button
+          type="button"
+          variant="secondary"
+          size="xs"
+          data-testid={testId}
+          aria-label={label}
+          data-tooltip={label}
+          disabled={disabled}
+          onClick={onSelect}
+          className="w-6 px-0"
+        >
+          <Icon aria-hidden />
+        </Button>
+      ),
+    },
     renderMenu: () => <ToolbarMenuItem icon={icon} label={label} disabled={disabled} onSelect={onSelect} />,
   };
 }
@@ -211,6 +247,7 @@ function HeaderActions({ controls }: Readonly<{ controls: readonly ToolbarContro
       controls={controls}
       label={t(($) => $.shell.toolbar.moreActions)}
       showAllUntilMeasured
+      moreFirst
       data-testid="turn-changes-actions"
       className="justify-end"
       style={{ flex: `0 1 ${preferred / 16}rem` }}
@@ -459,7 +496,8 @@ function ListHeader({
       </button>
       <HeaderActions controls={controls} />
       {openDiff ? (
-        <Button type="button" variant="ghost" size="xs" data-testid="turn-changes-open-diff" onClick={openDiff}>
+        <Button type="button" variant="secondary" size="xs" data-testid="turn-changes-open-diff" onClick={openDiff}>
+          <GitCompareArrows aria-hidden />
           {t(($) => $.ai.chat.timeline.openDiff)}
         </Button>
       ) : null}
@@ -622,7 +660,6 @@ export function TurnChangesCard({
         held,
         () => void openPdfReview({ kind: "turn", projectId, snapshotId, files: changes.files, conversation }),
         "turn-changes-review-pdf",
-        true,
       ),
     );
   }
@@ -635,7 +672,6 @@ export function TurnChangesCard({
         held,
         () => setCommitting(true),
         "turn-changes-commit",
-        true,
       ),
     );
   }

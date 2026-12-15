@@ -52,7 +52,8 @@ function currentWindowView(): WindowView {
     view === "present" ||
     view === "presenter" ||
     view === "admin" ||
-    view === "capture"
+    view === "capture" ||
+    view === "log"
   ) {
     return view;
   }
@@ -74,7 +75,7 @@ function prepareWindow(view: WindowView): void {
     document.documentElement.style.background = "transparent";
     document.body.style.background = "transparent";
   }
-  if (view === "present" || view === "presenter" || view === "admin") {
+  if (view === "present" || view === "presenter" || view === "admin" || view === "log") {
     document.documentElement.style.setProperty("--app-surface", "var(--background)");
   }
   dismissBootSplash();

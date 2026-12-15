@@ -167,7 +167,7 @@ describe("SettingsFileCard", () => {
       "The settings config you tried to import is invalid, please fix these errors and try importing again:",
     );
     expect(within(problem).getAllByRole("listitem")).toHaveLength(2);
-    expect(problem).toHaveTextContent("appearance.app.fontSize must be one of: 13, 14, 15, 16, 17, 18, 20");
+    expect(problem).toHaveTextContent("appearance.app.fontSize must be a number from 13 to 20");
     expect(problem).toHaveTextContent("appearance.editor.lineWrap must be true or false");
     expect(useSettingsStore.getState().appFontSize).toBe(16);
     await userEvent.click(within(problem).getByRole("button", { name: "Close" }));

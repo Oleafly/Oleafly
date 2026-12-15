@@ -431,7 +431,7 @@ export function ProvidersTab({
                 />
               ) : (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   data-testid={`ai-provider-replace-${p.id}`}
                   disabled={saving === p.id}

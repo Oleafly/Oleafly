@@ -39,9 +39,9 @@
     "welcomeDescription": "Schrijf, compileer en proeflees LaTeX, Typst en Markdown. Beheer citaties, bekijk PDF's, volg wijzigingen in Git en werk met de AI-modellen die jij kiest.",
     "loading": "Je bibliotheek lezen…",
     "noBookmarksTitle": "Nog geen bladwijzers",
-    "noBookmarksDescription": "Beweeg over een boek en klik op de bladwijzer om er een toe te voegen.",
+    "noBookmarksDescription": "Beweeg over een boek en klik op de bladwijzer om er een toe te voegen",
     "noMatchesTitle": "Geen resultaten",
-    "noMatchesDescription": "Geen projecten voldoen aan de huidige filters.",
+    "noMatchesDescription": "Geen projecten voldoen aan de huidige filters",
     "columns": {
       "name": "Naam",
       "type": "Soort",

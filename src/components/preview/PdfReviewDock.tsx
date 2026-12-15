@@ -51,7 +51,7 @@ export function PdfReviewDock({
               disableDoubleClick
               aria-label={dock.label}
               onKeyDownCapture={dock.onSeparatorKey}
-              className="resize-handle-col w-1 shrink-0 select-none hover:bg-border focus-visible:bg-focus"
+              className="resize-handle-col relative w-1 shrink-0 select-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 hover:after:bg-primary focus-visible:after:bg-primary data-[separator=active]:after:bg-primary"
             />
           )}
         </>

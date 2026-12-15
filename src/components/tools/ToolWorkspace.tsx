@@ -11,7 +11,7 @@ import {
   type PanelLimits,
 } from "@/lib/panel-layout";
 import { useMediaQuery } from "@/lib/media-query";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -97,7 +97,7 @@ function ToolSplitGroup({
         onKeyDownCapture={onSeparatorKeyDown}
         className="group relative flex w-2 shrink-0 cursor-col-resize select-none items-center justify-center border-x border-border/70 bg-background transition-colors hover:bg-accent/50"
       >
-        <span className="pointer-events-none h-10 w-1 rounded-full bg-border opacity-0 transition-[opacity,background-color] group-hover:bg-ring group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[separator=active]:bg-ring group-data-[separator=active]:opacity-100" />
+        <span className="pointer-events-none h-10 w-0.5 rounded-full bg-border opacity-0 transition-[opacity,background-color] group-hover:bg-primary group-hover:opacity-100 group-focus-visible:bg-primary group-focus-visible:opacity-100 group-data-[separator=active]:bg-primary group-data-[separator=active]:opacity-100" />
       </Separator>
       <Panel
         id={endId}
@@ -160,7 +160,7 @@ export function ToolSegmentedControl<Value extends string>({ label, value, optio
 }) {
   return (
     <fieldset aria-label={label} className="relative isolate flex min-w-0 max-w-full items-center overflow-x-auto rounded-full bg-muted p-0.5 text-xs font-medium">
-      <SlidingHighlight className="rounded-full bg-background shadow-sm" />
+      <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
       {options.map((option) => (
         <button
           key={option.value}
@@ -168,7 +168,7 @@ export function ToolSegmentedControl<Value extends string>({ label, value, optio
           aria-pressed={value === option.value}
           data-testid={option.testId}
           onClick={() => onChange(option.value)}
-          className={cn("shrink-0 rounded-full px-3 py-1 transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground", value === option.value ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+          className={cn("shrink-0 rounded-full px-3 py-1 transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground", value === option.value ? ACCENT_HIGHLIGHT_TEXT : "text-muted-foreground hover:text-foreground")}
         >
           {option.label}
         </button>

@@ -237,6 +237,10 @@ export function usePersistentPanelLayout(
   return { defaultLayout: groupId ? defaultLayout : undefined, onLayoutChanged };
 }
 
+export function rememberExpandSize(groupId: string, panelId: string, size: number): void {
+  writeExpandSizes(groupId, { ...readExpandSizes(groupId), [panelId]: size });
+}
+
 export function collapsePanel(
   groupId: string,
   panelId: string,

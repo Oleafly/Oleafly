@@ -335,7 +335,7 @@ describe("CollabToolbarItem", () => {
       const { container } = render(<CollabToolbarItem />);
       const avatar = container.querySelector('[data-slot="avatar"]') as HTMLElement;
       const tip = hover(avatar.parentElement as Element);
-      expect(tip).toHaveClass("max-w-xs");
+      expect(tip).toHaveClass("max-w-md");
       const card = tip.querySelector('[data-slot="person-tip"]') as HTMLElement;
       expect(card).toHaveClass("w-72");
       const place = card.lastElementChild?.children[2] as HTMLElement;
@@ -380,7 +380,7 @@ describe("CollabToolbarItem", () => {
       expect(tip).toHaveTextContent("Eli.tex");
       expect(tip).toHaveTextContent("Fay");
       expect(tip).toHaveTextContent("Fay.tex");
-      expect(tip).toHaveClass("max-w-xs");
+      expect(tip).toHaveClass("max-w-md");
       const rows = [...(tip?.querySelectorAll('[data-slot="hidden-person"]') ?? [])];
       expect(rows).toHaveLength(2);
       expect(rows[0]).toHaveTextContent(/^Eli.*Eli\.tex$/);

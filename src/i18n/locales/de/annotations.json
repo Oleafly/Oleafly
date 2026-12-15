@@ -84,22 +84,22 @@
   "panel": {
     "title": "Anmerkungen",
     "close": "Anmerkungen schließen",
-    "empty": "Markieren Sie Text im PDF und wählen Sie „Kommentieren“, „Löschen“, „Ersetzen“ oder „Einfügen“. Oder schalten Sie „Bereich anmerken“ ein und ziehen Sie einen Rahmen um eine Formel oder Abbildung. „Mit KI prüfen“ liest Ihre Quelldateien und fügt für jedes gefundene Problem eine Anmerkung hinzu.",
+    "empty": "Markieren Sie Text im PDF und wählen Sie „Kommentieren“, „Löschen“, „Ersetzen“ oder „Einfügen“. Oder schalten Sie „Bereich anmerken“ ein und ziehen Sie einen Rahmen um eine Formel oder Abbildung. „Mit KI prüfen“ liest Ihre Quelldateien und fügt für jedes gefundene Problem eine Anmerkung hinzu",
     "failed": "Anmerkungen konnten nicht gespeichert werden. {{error}}",
     "readOnly": "Mit einer neueren Oleafly-Version gespeichert. Zum Bearbeiten aktualisieren.",
     "setAside": "Die Anmerkungsdatei war nicht lesbar, daher wurde eine neue angelegt.",
     "page": "S. {{page}}",
     "quoted": "„{{quote}}“",
     "groups": {
-      "ai": "KI-Prüfung · {{count}}",
-      "mine": "Ihre Anmerkungen · {{count}}",
-      "placing": "Zu platzieren · {{count}}",
-      "done": "Erledigt · {{count}}"
+      "ai": "KI-Prüfung",
+      "mine": "Ihre Anmerkungen",
+      "placing": "Zu platzieren",
+      "done": "Erledigt"
     },
     "filter": {
       "label": "Anzuzeigende Anmerkungen",
-      "open": "Offen {{n}}",
-      "done": "Erledigt {{n}}",
+      "open": "Offen",
+      "done": "Erledigt",
       "all": "Alle"
     },
     "notFound": "Diese Stelle wurde im neuen PDF nicht gefunden.",
@@ -128,8 +128,8 @@
     "loading": "Anmerkungen werden geladen",
     "resolveButton": "Erledigen",
     "reopenButton": "Wieder öffnen",
-    "noneOpen": "Keine offenen Anmerkungen.",
-    "noneDone": "Noch keine erledigten Anmerkungen.",
+    "noneOpen": "Keine offenen Anmerkungen",
+    "noneDone": "Noch keine erledigten Anmerkungen",
     "more": "Mehr",
     "revise": "Überarbeiten",
     "apply": "Übernehmen",
@@ -168,7 +168,9 @@
       "acceptAll": "Alle Vorschläge annehmen ({{n}})",
       "revertAll": "Alle zurücksetzen",
       "rejectAll": "Alle ablehnen"
-    }
+    },
+    "emptyTitle": "Noch keine Anmerkungen",
+    "actionsFor": "Aktionen für Anmerkung {{number}}"
   },
   "export": {
     "delete": "„{{quote}}“ löschen. {{comment}}",

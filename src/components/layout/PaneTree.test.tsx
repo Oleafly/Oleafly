@@ -117,7 +117,7 @@ describe("PaneTreeGroup", () => {
 
   it("gives the default panels their sizes and limits and lets the document take the rest", () => {
     renderTree(DEFAULT_PANE_LAYOUT);
-    expect(panel("sidebar").dataset).toMatchObject({ min: "266px", max: "65%", size: "15%", behavior: "preserve-pixel-size" });
+    expect(panel("sidebar").dataset).toMatchObject({ min: "266px", max: "40%", size: "15%", behavior: "preserve-pixel-size" });
     expect(panel("assistant").dataset).toMatchObject({ min: "22%", max: "55%", collapsible: "true", size: "28%" });
     expect(panel("editorpdf").dataset).toMatchObject({ size: "", behavior: "" });
     expect(panel("editor").dataset).toMatchObject({ min: "15%", size: "" });
@@ -195,7 +195,7 @@ describe("PaneTreeGroup", () => {
     for (const tint of tints) {
       expect(tint).toHaveClass(
         "opacity-0",
-        "bg-[color-mix(in_srgb,var(--ring)_40%,var(--background))]",
+        "bg-primary",
         "group-hover:opacity-100",
         "group-focus-visible:opacity-100",
         "group-data-[separator=active]:opacity-100",

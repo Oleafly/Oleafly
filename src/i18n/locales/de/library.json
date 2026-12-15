@@ -39,9 +39,9 @@
     "welcomeDescription": "Schreiben, kompilieren und korrigieren Sie LaTeX, Typst und Markdown. Verwalten Sie Zitationen, prüfen Sie PDFs, verfolgen Sie Änderungen in Git und arbeiten Sie mit den KI-Modellen Ihrer Wahl.",
     "loading": "Ihre Bibliothek wird gelesen…",
     "noBookmarksTitle": "Noch keine Lesezeichen",
-    "noBookmarksDescription": "Fahren Sie über ein Buch und klicken Sie auf sein Lesezeichen, um eines zu setzen.",
+    "noBookmarksDescription": "Fahren Sie über ein Buch und klicken Sie auf sein Lesezeichen, um eines zu setzen",
     "noMatchesTitle": "Keine Treffer",
-    "noMatchesDescription": "Keine Projekte passen zu den aktuellen Filtern.",
+    "noMatchesDescription": "Keine Projekte passen zu den aktuellen Filtern",
     "columns": {
       "name": "Name",
       "type": "Art",

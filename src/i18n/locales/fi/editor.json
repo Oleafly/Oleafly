@@ -243,7 +243,6 @@
     "importExport": "Tuonti ja vienti"
   },
   "shell": {
-    "noFileOpenTab": "Ei avointa tiedostoa",
     "closeFile": "Sulje {{name}}",
     "closeDiffTab": "Sulje vertailu {{name}}",
     "diffIndex": "Indeksi",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Sivun esikatselu epäonnistui: {{detail}}",
     "binaryFile": "Binääritiedosto. Esikatselua ei ole.",
     "managedFileReadOnly": "Oleafly hallinnoi tiedostoa {{file}}, joten se on täällä vain luettavissa. Projektin asetuksia muutetaan Oleaflyn kautta, ei tätä tiedostoa muokkaamalla.",
-    "noFileOpen": "Ei avointa tiedostoa.",
-    "noFileOpenHint": "Aloita muokkaus valitsemalla tiedosto puusta.",
+    "noFileOpen": "Ei avointa tiedostoa",
+    "noFileOpenHint": "Aloita muokkaus valitsemalla tiedosto puusta",
     "linkedFileReadOnly": "{{file}} on linkki tämän kansion ulkopuoliseen tiedostoon, joten et voi muokata sitä täällä. Muuta sitä sen omassa sijainnissa, esimerkiksi Zoterossa.",
     "diffOnDisk": "Levyllä",
     "assistantTab": "Avustajan avaama",
@@ -449,7 +448,6 @@
     "clear": "Tyhjennä",
     "clearAria": "Tyhjennä käännösloki",
     "clearHint": "Piilota tämä loki ja sen virheet seuraavaan käännökseen asti. Käännöstiedostot säilyvät.",
-    "cleared": "Loki tyhjennetty. Seuraava käännös kirjoittaa uuden.",
     "empty": "Käännöksen tuloste näkyy tässä.",
     "scrollToTop": "Vieritä ylös",
     "scrollToBottom": "Vieritä alas",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "Ladataan…",
     "fontPackFailed": "Fonttipakettia ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
     "compiledIn": "Käännetty {{seconds}} sekunnissa ilman varoituksia tai virheitä.",
-    "compiledClean": "Käännetty ilman varoituksia tai virheitä."
+    "compiledClean": "Käännetty ilman varoituksia tai virheitä.",
+    "clearedTitle": "Ei käännöslokeja",
+    "clearedHint": "Seuraava käännös kirjoittaa uuden"
   },
   "diff": {
     "reloadFailed": "Vertailua ei voitu ladata uudelleen. Sulje tämä välilehti ja avaa se uudestaan.",
@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "LaTeXin vakioympäristö",
         "documentEnvironment": "dokumentin ympäristö",
+        "openEnvironment": "avoin ympäristö",
         "package": "LaTeX-paketti",
         "documentClass": "LaTeX-dokumenttiluokka",
         "label": "nimike",

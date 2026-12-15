@@ -84,22 +84,22 @@
   "panel": {
     "title": "Annotaties",
     "close": "Annotaties sluiten",
-    "empty": "Selecteer tekst in de PDF en kies Opmerking, Verwijderen, Vervangen of Invoegen. Of zet Gebied annoteren aan en sleep een kader om een vergelijking of figuur. Nakijken met AI leest je bronbestanden en voegt een annotatie toe voor elk probleem dat het vindt.",
+    "empty": "Selecteer tekst in de PDF en kies Opmerking, Verwijderen, Vervangen of Invoegen. Of zet Gebied annoteren aan en sleep een kader om een vergelijking of figuur. Nakijken met AI leest je bronbestanden en voegt een annotatie toe voor elk probleem dat het vindt",
     "failed": "Annotaties konden niet worden opgeslagen. {{error}}",
     "readOnly": "Opgeslagen met een nieuwere Oleafly. Werk bij om te bewerken.",
     "setAside": "Het annotatiebestand was onleesbaar, dus er is een nieuw begonnen.",
     "page": "p. {{page}}",
     "quoted": "“{{quote}}”",
     "groups": {
-      "ai": "AI-controle · {{count}}",
-      "mine": "Jouw annotaties · {{count}}",
-      "placing": "Nog plaatsen · {{count}}",
-      "done": "Afgerond · {{count}}"
+      "ai": "AI-controle",
+      "mine": "Jouw annotaties",
+      "placing": "Nog plaatsen",
+      "done": "Afgerond"
     },
     "filter": {
       "label": "Te tonen annotaties",
-      "open": "Open {{n}}",
-      "done": "Afgerond {{n}}",
+      "open": "Open",
+      "done": "Afgerond",
       "all": "Alle"
     },
     "notFound": "Deze passage is niet gevonden in de nieuwe PDF.",
@@ -128,8 +128,8 @@
     "loading": "Annotaties laden",
     "resolveButton": "Oplossen",
     "reopenButton": "Heropenen",
-    "noneOpen": "Geen open annotaties.",
-    "noneDone": "Nog geen afgeronde annotaties.",
+    "noneOpen": "Geen open annotaties",
+    "noneDone": "Nog geen afgeronde annotaties",
     "more": "Meer",
     "revise": "Herzien",
     "apply": "Toepassen",
@@ -168,7 +168,9 @@
       "acceptAll": "Alle voorstellen accepteren ({{n}})",
       "revertAll": "Alles terugdraaien",
       "rejectAll": "Alles afwijzen"
-    }
+    },
+    "emptyTitle": "Nog geen annotaties",
+    "actionsFor": "Acties voor annotatie {{number}}"
   },
   "export": {
     "delete": "“{{quote}}” verwijderen. {{comment}}",

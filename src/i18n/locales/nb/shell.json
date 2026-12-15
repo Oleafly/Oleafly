@@ -71,7 +71,7 @@
     "tools": "Verktøy"
   },
   "commandPalette": {
-    "empty": "Fant ingen treff.",
+    "empty": "Fant ingen treff",
     "label": "Kommandopalett",
     "placeholder": "Skriv en kommando eller søk…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Søk på tvers av filene i dette prosjektet.",
-    "noResults": "Ingen treff.",
+    "hint": "Søk på tvers av filene i dette prosjektet",
+    "noResults": "Ingen treff",
     "placeholder": "Finn i prosjektet…",
     "title": "Søk"
   },
@@ -1003,7 +1003,7 @@
       "localFirst": "Oleafly er lokal-først. Alle prosjekter ligger på disken din:",
       "plainFolders": "Hvert prosjekt er en helt vanlig mappe. Git-historikk er valgfritt, og ingenting forlater maskinen din med mindre du pusher det til en Git-server.",
       "recycleBin": {
-        "clearAll": "Tøm alt",
+        "clearAll": "Tøm papirkurven",
         "clearFailed": "Kunne ikke tømme papirkurven.",
         "clearPartial_one": "Slettet {{count}} prosjekt for godt. Resten ligger fortsatt i papirkurven.",
         "clearPartial_other": "Slettet {{count}} prosjekter for godt. Resten ligger fortsatt i papirkurven.",
@@ -1021,7 +1021,7 @@
         "deleteOne": "Slett {{name}} for godt",
         "deleted": "Slettet \"{{name}}\" for godt.",
         "deletedAt": "Slettet {{date}} · {{size}}",
-        "empty": "Papirkurven er tom.",
+        "empty": "Papirkurven er tom",
         "loading": "Laster papirkurven…",
         "restore": "Gjenopprett",
         "restoreFailed": "Kunne ikke gjenopprette \"{{name}}\".",

@@ -276,7 +276,7 @@ function SettingsNotice({ provider }: Readonly<{ provider: string }>) {
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 disabled={busy}
                 data-testid="cloud-settings-waiting-local"
                 onClick={() => void chooseSettings("local")}
@@ -317,7 +317,7 @@ function SettingsNotice({ provider }: Readonly<{ provider: string }>) {
             <Button
               type="button"
               size="sm"
-              variant="outline"
+              variant="secondary"
               disabled={busy}
               onClick={() => void chooseSettings("local")}
             >

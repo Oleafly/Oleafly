@@ -73,7 +73,7 @@
     "tools": "Narzędzia"
   },
   "commandPalette": {
-    "empty": "Nie znaleziono wyników.",
+    "empty": "Nie znaleziono wyników",
     "label": "Paleta poleceń",
     "placeholder": "Wpisz polecenie lub szukaj…"
   },
@@ -911,8 +911,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Szukaj we wszystkich plikach tego projektu.",
-    "noResults": "Brak wyników.",
+    "hint": "Szukaj we wszystkich plikach tego projektu",
+    "noResults": "Brak wyników",
     "placeholder": "Znajdź w projekcie…",
     "title": "Szukaj"
   },
@@ -1019,7 +1019,7 @@
       "localFirst": "Oleafly działa lokalnie. Wszystkie projekty są na Twoim dysku:",
       "plainFolders": "Każdy projekt to zwykły folder. Historia Git jest opcjonalna i nic nie opuszcza Twojego komputera, dopóki nie wypchniesz tego na serwer Git.",
       "recycleBin": {
-        "clearAll": "Wyczyść wszystko",
+        "clearAll": "Opróżnij kosz",
         "clearFailed": "Nie udało się opróżnić Kosza.",
         "clearPartial_one": "Trwale usunięto {{count}} projekt. Pozostałe są nadal w Koszu.",
         "clearPartial_few": "Trwale usunięto {{count}} projekty. Pozostałe są nadal w Koszu.",
@@ -1029,8 +1029,8 @@
         "clearedCount_few": "Trwale usunięto {{count}} projekty.",
         "clearedCount_many": "Trwale usunięto {{count}} projektów.",
         "clearedCount_other": "Trwale usunięto {{count}} projektu.",
-        "clearing": "Czyszczenie…",
-        "confirmClearAction": "Opróżnij Kosz",
+        "clearing": "Opróżnianie…",
+        "confirmClearAction": "Opróżnij kosz",
         "confirmClearDescription": "Spowoduje to trwałe usunięcie każdego projektu znajdującego się obecnie w Koszu, razem z plikami i historią Git. Tej operacji nie można cofnąć.",
         "confirmClearTitle_one": "Usunąć {{count}} projekt z Kosza?",
         "confirmClearTitle_few": "Usunąć {{count}} projekty z Kosza?",
@@ -1043,7 +1043,7 @@
         "deleteOne": "Usuń trwale {{name}}",
         "deleted": "Trwale usunięto \"{{name}}\".",
         "deletedAt": "Usunięto {{date}} · {{size}}",
-        "empty": "Kosz jest pusty.",
+        "empty": "Kosz jest pusty",
         "loading": "Wczytywanie Kosza…",
         "restore": "Przywróć",
         "restoreFailed": "Nie udało się przywrócić \"{{name}}\".",

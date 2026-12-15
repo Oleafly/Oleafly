@@ -691,17 +691,36 @@ export function registerOmnibarCommands() {
   });
 }
 
-const startDictationCommand = () =>
-  void import("@/lib/dictation")
-    .then((dictation) => {
+const startDictation = () =>
+  Promise.all([import("@/lib/dictation"), import("@/store/dictation")])
+    .then(([dictation, { useDictationStore }]) => {
       if (!dictation.requestDictation()) revealAssistant();
+      return useDictationStore.getState().hold ? dictation.releaseDictation : null;
     })
-    .catch((error: unknown) => logError("start dictation", error));
+    .catch((error: unknown) => {
+      void logError("start dictation", error);
+      return null;
+    });
+const startDictationCommand = () => void startDictation();
+let heldDictation: Promise<(() => void) | null> | null = null;
 const startDictationKey = (event: KeyboardEvent) => {
   if (event.defaultPrevented || event.repeat) return;
   if (!matchesShortcut(event, useShortcutStore.getState().bindings.startDictation)) return;
   event.preventDefault();
-  startDictationCommand();
+  heldDictation = startDictation();
+};
+const HELD_MODIFIERS = { Meta: "mod", Control: "ctrl", Shift: "shift", Alt: "alt" } as const;
+const releaseDictationKey = (event: KeyboardEvent) => {
+  if (!heldDictation) return;
+  const binding = useShortcutStore.getState().bindings.startDictation;
+  const modifier = HELD_MODIFIERS[event.key as keyof typeof HELD_MODIFIERS];
+  const released = modifier
+    ? Boolean(binding[modifier]) || (modifier === "ctrl" && Boolean(binding.mod))
+    : event.key.toLowerCase() === binding.key.toLowerCase();
+  if (!released) return;
+  const held = heldDictation;
+  heldDictation = null;
+  void held.then((release) => release?.());
 };
 
 export function registerPaletteCommands() {
@@ -719,6 +738,7 @@ export function registerPaletteCommands() {
   const sourceEditing = onEditor(palette, sourceEditorShown);
   globalThis.document?.addEventListener("focusin", rememberFocus, true);
   globalThis.document?.addEventListener("keydown", startDictationKey, true);
+  globalThis.document?.addEventListener("keyup", releaseDictationKey, true);
 
   palette({
     id: "palette.new-project",

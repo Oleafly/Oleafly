@@ -214,7 +214,7 @@ describe("Package-aware completion scenarios", () => {
     expect(option(result, "aboverulesep")).toBeFalsy();
   });
 
-  it("merges project, package and core environments in \\begin{}", () => {
+  it("merges project and package environments in \\begin{} and leaves standard ones to the editor", () => {
     const result = complete(
       "\\usepackage{siunitx}\nanchor \\begin{",
       {
@@ -223,7 +223,7 @@ describe("Package-aware completion scenarios", () => {
     );
     const found = labels(result);
     expect(found).toContain("projectenv");
-    expect(found).toContain("itemize");
+    expect(found).not.toContain("itemize");
   });
 
   it("completes the second citation key in multicite syntax", () => {

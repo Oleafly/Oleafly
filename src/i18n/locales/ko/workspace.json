@@ -63,7 +63,10 @@
     "copyPathFailed": "경로를 복사하지 못했습니다. 클립보드 접근 권한을 확인하고 다시 시도하세요."
   },
   "explorer": {
-    "resizeSections": "{{first}}와(과) {{second}} 크기 조절"
+    "resizeSections": "{{first}}와(과) {{second}} 크기 조절",
+    "sectionViews": "섹션 보기",
+    "sectionViewsHint": "선택한 섹션은 내용이 생기면 여기에 표시됩니다. {{explorer}}, {{outline}}, {{structure}}는 처음부터 선택되어 있습니다.",
+    "sectionViewsAbout": "섹션 보기 정보"
   },
   "intelligence": {
     "badges": {
@@ -123,8 +126,8 @@
     "ariaLabel": "문서 개요",
     "collapseHeading": "{{title}} 접기",
     "collapseAll": "모든 제목 접기",
-    "empty": "이 문서에 절이나 포함 파일이 없습니다.",
-    "emptyDetail": "이동할 수 있는 개요를 만들려면 절 제목을 추가하세요.",
+    "empty": "이 문서에 절이나 포함 파일이 없습니다",
+    "emptyDetail": "이동할 수 있는 개요를 만들려면 절 제목을 추가하세요",
     "entryCount_other": "개요 항목 {{count}}개",
     "expandHeading": "{{title}} 펼치기",
     "expandAll": "모든 제목 펼치기",
@@ -191,6 +194,7 @@
     "closeOthers": "다른 탭 닫기",
     "closeTab": "{{title}} 닫기",
     "color": "색상",
+    "customColor": "사용자 지정 색상",
     "dropRefused_other": "파일 이름 {{count}}개에 제어 문자가 있어 터미널에 입력하지 않습니다.",
     "errors": {
       "input": "shell이 입력을 받지 못했습니다",
@@ -224,6 +228,7 @@
     "newTerminal": "새 터미널",
     "openInTerminal": "터미널에서 열기",
     "settings": "터미널 설정",
+    "minimize": "터미널 최소화",
     "starting": "프로젝트 shell을 시작하는 중…",
     "stop": {
       "closeMany": "터미널 닫기",

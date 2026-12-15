@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Araştırma klasörleri",
-    "description": "Veri kümeleri, kaynak kitaplıkları ve çözümleme klasörleri özgün konumlarında kalır. Oleafly onları okur ve asla onlara yazmaz.",
+    "description": "Veri kümeleri, kaynak kitaplıkları ve çözümleme klasörleri oldukları yerde kalır. Ajanlar yalnızca Okuma ve yazma olarak işaretli klasörlerdeki dosyaları düzenleyebilir.",
     "refreshAria": "Bağlı klasörleri yenile",
     "refresh": "Yenile",
     "linkFolder": "Klasör bağla",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Bir araştırma klasörü bağla",
       "editTitle": "Bağlı klasörü düzenle",
-      "description": "Veri kümelerini, kaynak kitaplıklarını ve çözümleme klasörlerini bu metnin yanında tutun. Klasör olduğu yerde kalır ve Oleafly ondan yalnızca okur.",
+      "description": "Veri kümelerini, kaynak kitaplıklarını ve çözümleme klasörlerini bu metnin yanında tutun. Klasör olduğu yerde kalır.",
       "pickerTitle": "Araştırma klasörünü bağla",
       "folderLabel": "Klasör",
       "folderPlaceholder": "Bir klasör seçin",
@@ -41,12 +41,14 @@
       "roleLabel": "Rol",
       "roleAria": "Klasör rolü",
       "roleHint": "Rol, asistana klasörün ne içerdiğini söyler. Erişimi değiştirmez.",
-      "readOnlyNote": "Bağlı klasörler salt okunurdur. Oleafly onlara asla yazmaz.",
+      "readOnlyNote": "Salt okunur. Ajanlar bu klasördeki dosyaları okuyabilir ama düzenleyemez.",
+      "readWriteNote": "Okuma ve yazma. Ajanlar bu klasördeki dosyaları düzenleyebilir. Bunu geri almak için klasörün bağlantısını kaldırın.",
       "save": "Klasörü kaydet",
       "link": "Klasörü bağla"
     },
     "card": {
       "readOnly": "Salt okunur",
+      "readWrite": "Okuma ve yazma",
       "browse": "Dosyalara göz at",
       "moreActions": "{{label}} için diğer eylemler",
       "unlink": "Bağlantıyı kaldır",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Bağlı klasörler",
-    "readOnly": "Salt okunur",
-    "readOnlyTooltip": "Bağlı klasörler salt okunurdur. Derlemelerin, aramanın ve Git'in dışında kalırlar.",
+    "readOnlyTooltip": "Salt okunur. Bağlı klasörler derlemelerin, aramanın ve Git'in dışında kalır.",
+    "readWriteTooltip": "Ajanlar buradaki dosyaları okuyup düzenleyebilir. Bağlı klasörler derlemelerin, aramanın ve Git'in dışında kalır.",
     "refresh": "Bağlı klasörleri yenile",
     "blockedLink": "Engellenen bağ",
     "emptyFolder": "Bu klasör boş.",

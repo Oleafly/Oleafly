@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { LayoutToggle } from "@/components/library/LayoutToggle";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Plus, RotateCcw } from "lucide-react";
 import { DotPattern } from "@/components/ui/dot-pattern";
@@ -33,10 +34,10 @@ import { cn } from "@/lib/utils";
 import {
   ACCENTS,
   APP_ICONS,
-  APP_ZOOM_LEVELS,
+  APP_ZOOM_RANGE,
   EDITOR_CURSOR_BLINKING,
   EDITOR_CURSOR_HEIGHTS,
-  EDITOR_CURSOR_WIDTHS,
+  EDITOR_CURSOR_WIDTH_RANGE,
   EDITOR_SURFACES,
   EDITOR_CUSTOM_LETTER_SPACING,
   EDITOR_CUSTOM_LINE_HEIGHT,
@@ -46,7 +47,7 @@ import {
   EDITOR_LETTER_SPACINGS,
   EDITOR_KEYMAP_MODES,
   EDITOR_LINE_HEIGHT_OPTIONS,
-  EDITOR_TAB_SIZES,
+  EDITOR_TAB_SIZE_RANGE,
   FILE_MOVE_REFERENCE_OPTIONS,
   type EditorCursorBlinking,
   type EditorCursorHeight,
@@ -55,8 +56,8 @@ import {
   PDF_DARK_MODES,
   TERMINAL_COLOR_THEMES,
   TERMINAL_FONTS,
-  TYPST_FORMATTER_INDENT_SIZES,
-  TYPST_FORMATTER_LINE_WIDTHS,
+  TYPST_FORMATTER_INDENT_RANGE,
+  TYPST_FORMATTER_LINE_WIDTH_RANGE,
   appIconSource,
   clampEditorFontSize,
   clampEditorLetterSpacing,
@@ -72,7 +73,8 @@ import {
 } from "@/store/settings";
 import { LAYOUT_OPTIONS } from "@/components/layout/TopToolbar";
 import { intended, lazy } from "@/lib/preloadable";
-import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
+import { APP_FONT_SIZE_RANGE } from "@/lib/app-font-sizes";
+import { TickSlider } from "@/components/ui/tick-slider";
 import { THEME_ICONS, THEME_PREFERENCES, themePreferenceLabel } from "@/components/layout/ThemeControls";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SettingsRow } from "@/components/settings/SettingsRow";
@@ -348,21 +350,17 @@ function AppAppearanceTab() {
         label={t(($) => $.settings.appearance.app.fontSize.label)}
         description={t(($) => $.settings.appearance.app.fontSize.description)}
         control={
-          <Select
-            value={String(appFontSize)}
-            onValueChange={(value) => setAppFontSize(Number(value))}
-          >
-            <SelectTrigger className="w-[88px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {APP_FONT_SIZES.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {t(($) => $.settings.appearance.fontSizeOption, { size })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.app.fontSize.label)}
+            testId="settings-app-font-size"
+            min={APP_FONT_SIZE_RANGE.min}
+            max={APP_FONT_SIZE_RANGE.max}
+            step={APP_FONT_SIZE_RANGE.step}
+            labelEvery={1}
+            value={appFontSize}
+            onValueChange={setAppFontSize}
+            format={(size) => t(($) => $.settings.appearance.fontSizeOption, { size })}
+          />
         }
       />
 
@@ -371,18 +369,17 @@ function AppAppearanceTab() {
         label={t(($) => $.settings.appearance.app.zoom.label)}
         description={t(($) => $.settings.appearance.app.zoom.description)}
         control={
-          <Select value={String(appZoom)} onValueChange={(value) => setAppZoom(Number(value))}>
-            <SelectTrigger className="w-[96px]" data-testid="settings-app-zoom-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {APP_ZOOM_LEVELS.map((level) => (
-                <SelectItem key={level} value={String(level)}>
-                  {t(($) => $.settings.appearance.app.zoom.option, { value: level })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.app.zoom.label)}
+            testId="settings-app-zoom"
+            min={APP_ZOOM_RANGE.min}
+            max={APP_ZOOM_RANGE.max}
+            step={APP_ZOOM_RANGE.step}
+            labelEvery={20}
+            value={appZoom}
+            onValueChange={setAppZoom}
+            format={(value) => t(($) => $.settings.appearance.app.zoom.option, { value })}
+          />
         }
       />
 
@@ -550,10 +547,8 @@ function EditorFontSizeControl({ disabled }: Readonly<{ disabled: boolean }>) {
       presets={EDITOR_FONT_SIZES}
       range={EDITOR_FONT_SIZE_RANGE}
       clamp={clampEditorFontSize}
-      customOption={t(($) => $.settings.appearance.editor.fontSize.custom)}
-      customLabel={t(($) => $.settings.appearance.editor.fontSize.customLabel)}
-      triggerTestId="settings-editor-font-size-trigger"
-      customTestId="settings-editor-font-size-custom"
+      ariaLabel={t(($) => $.settings.appearance.editor.fontSize.label)}
+      testId="settings-editor-font-size"
       disabled={disabled}
     />
   );
@@ -773,21 +768,16 @@ function EditorAppearanceTab() {
         label={t(($) => $.settings.appearance.editor.keymap.label)}
         description={t(($) => $.settings.appearance.editor.keymap.description)}
         control={
-          <Select
+          <SegmentedControl<typeof editorKeymap>
             value={editorKeymap}
-            onValueChange={(value) => setEditorKeymap(value as typeof editorKeymap)}
-          >
-            <SelectTrigger className="w-[168px]" data-testid="settings-editor-keymap-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {EDITOR_KEYMAP_MODES.map((mode) => (
-                <SelectItem key={mode} value={mode}>
-                  {t(($) => $.settings.appearance.editor.keymap.options[mode])}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onValueChange={setEditorKeymap}
+            ariaLabel={t(($) => $.settings.appearance.editor.keymap.label)}
+            options={EDITOR_KEYMAP_MODES.map((mode) => ({
+              value: mode,
+              label: t(($) => $.settings.appearance.editor.keymap.options[mode]),
+              testId: `settings-editor-keymap-${mode}`,
+            }))}
+          />
         }
       />
 
@@ -796,21 +786,17 @@ function EditorAppearanceTab() {
         label={t(($) => $.settings.appearance.editor.tabSize.label)}
         description={t(($) => $.settings.appearance.editor.tabSize.description)}
         control={
-          <Select
-            value={String(editorTabSize)}
-            onValueChange={(value) => setEditorTabSize(Number(value))}
-          >
-            <SelectTrigger className="w-[88px]" data-testid="settings-editor-tab-size-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {EDITOR_TAB_SIZES.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {String(size)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.editor.tabSize.label)}
+            testId="settings-editor-tab-size"
+            min={EDITOR_TAB_SIZE_RANGE.min}
+            max={EDITOR_TAB_SIZE_RANGE.max}
+            step={EDITOR_TAB_SIZE_RANGE.step}
+            labelEvery={1}
+            value={editorTabSize}
+            onValueChange={setEditorTabSize}
+            format={String}
+          />
         }
       />
 
@@ -861,21 +847,17 @@ function EditorAppearanceTab() {
         label={t(($) => $.settings.appearance.editor.cursorWidth.label)}
         description={t(($) => $.settings.appearance.editor.cursorWidth.description)}
         control={
-          <Select
-            value={String(editorCursorWidth)}
-            onValueChange={(value) => setEditorCursorWidth(Number(value))}
-          >
-            <SelectTrigger className="w-[88px]" data-testid="settings-editor-cursor-width-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {EDITOR_CURSOR_WIDTHS.map((width) => (
-                <SelectItem key={width} value={String(width)}>
-                  {t(($) => $.settings.appearance.editor.cursorWidth.option, { width })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.editor.cursorWidth.label)}
+            testId="settings-editor-cursor-width"
+            min={EDITOR_CURSOR_WIDTH_RANGE.min}
+            max={EDITOR_CURSOR_WIDTH_RANGE.max}
+            step={EDITOR_CURSOR_WIDTH_RANGE.step}
+            labelEvery={1}
+            value={editorCursorWidth}
+            onValueChange={setEditorCursorWidth}
+            format={(width) => t(($) => $.settings.appearance.editor.cursorWidth.option, { width })}
+          />
         }
       />
 
@@ -884,21 +866,15 @@ function EditorAppearanceTab() {
         label={t(($) => $.settings.appearance.editor.cursorHeight.label)}
         description={t(($) => $.settings.appearance.editor.cursorHeight.description)}
         control={
-          <Select
+          <SegmentedControl<EditorCursorHeight>
             value={editorCursorHeight}
-            onValueChange={(value) => setEditorCursorHeight(value as EditorCursorHeight)}
-          >
-            <SelectTrigger className="w-[112px]" data-testid="settings-editor-cursor-height-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {EDITOR_CURSOR_HEIGHTS.map((height) => (
-                <SelectItem key={height} value={height}>
-                  {t(($) => $.settings.appearance.editor.cursorHeight.options[height])}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onValueChange={setEditorCursorHeight}
+            ariaLabel={t(($) => $.settings.appearance.editor.cursorHeight.label)}
+            options={EDITOR_CURSOR_HEIGHTS.map((height) => ({
+              value: height,
+              label: t(($) => $.settings.appearance.editor.cursorHeight.options[height]),
+            }))}
+          />
         }
       />
 
@@ -1076,21 +1052,17 @@ function TypstEditorSettings() {
         label={t(($) => $.settings.appearance.editor.typst.lineWidth.label)}
         description={t(($) => $.settings.appearance.editor.typst.lineWidth.description)}
         control={
-          <Select
-            value={String(lineWidth)}
-            onValueChange={(value) => setLineWidth(Number(value))}
-          >
-            <SelectTrigger className="w-[88px]" data-testid="settings-typst-line-width-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {TYPST_FORMATTER_LINE_WIDTHS.map((width) => (
-                <SelectItem key={width} value={String(width)}>
-                  {String(width)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.editor.typst.lineWidth.label)}
+            testId="settings-typst-line-width"
+            min={TYPST_FORMATTER_LINE_WIDTH_RANGE.min}
+            max={TYPST_FORMATTER_LINE_WIDTH_RANGE.max}
+            step={TYPST_FORMATTER_LINE_WIDTH_RANGE.step}
+            labelEvery={40}
+            value={lineWidth}
+            onValueChange={setLineWidth}
+            format={String}
+          />
         }
       />
       <SettingsRow
@@ -1098,21 +1070,17 @@ function TypstEditorSettings() {
         label={t(($) => $.settings.appearance.editor.typst.indent.label)}
         description={t(($) => $.settings.appearance.editor.typst.indent.description)}
         control={
-          <Select
-            value={String(indent)}
-            onValueChange={(value) => setIndent(Number(value))}
-          >
-            <SelectTrigger className="w-[88px]" data-testid="settings-typst-indent-trigger">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {TYPST_FORMATTER_INDENT_SIZES.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {String(size)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.editor.typst.indent.label)}
+            testId="settings-typst-indent"
+            min={TYPST_FORMATTER_INDENT_RANGE.min}
+            max={TYPST_FORMATTER_INDENT_RANGE.max}
+            step={TYPST_FORMATTER_INDENT_RANGE.step}
+            labelEvery={1}
+            value={indent}
+            onValueChange={setIndent}
+            format={String}
+          />
         }
       />
       <SettingsToggleRow
@@ -1218,24 +1186,17 @@ function TerminalAppearanceTab() {
         label={t(($) => $.settings.appearance.terminal.fontSize.label)}
         description={t(($) => $.settings.appearance.terminal.fontSize.description)}
         control={
-          <Select
-            value={String(terminalFontSize)}
-            onValueChange={(value) => setTerminalFontSize(Number(value))}
-          >
-            <SelectTrigger
-              className="w-[88px]"
-              aria-label={t(($) => $.settings.appearance.terminal.fontSize.label)}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {[11, 12, 13, 14, 15, 16, 18, 20, 22, 24].map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {t(($) => $.settings.appearance.fontSizeOption, { size })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TickSlider
+            label={t(($) => $.settings.appearance.terminal.fontSize.label)}
+            testId="settings-terminal-font-size"
+            min={8}
+            max={32}
+            step={1}
+            labelEvery={4}
+            value={terminalFontSize}
+            onValueChange={setTerminalFontSize}
+            format={(size) => t(($) => $.settings.appearance.fontSizeOption, { size })}
+          />
         }
       />
 
@@ -1564,27 +1525,13 @@ function FileManagementTab() {
         label={t(($) => $.settings.appearance.files.homeView.label)}
         description={t(($) => $.settings.appearance.files.homeView.description)}
         control={
-          <Select
+          <LayoutToggle
             value={homeProjectLayout}
-            onValueChange={(value) =>
-              setHomeProjectLayout(value as typeof homeProjectLayout)
-            }
-          >
-            <SelectTrigger
-              className="w-[140px]"
-              aria-label={t(($) => $.settings.appearance.files.homeView.label)}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="grid">
-                {t(($) => $.settings.appearance.files.homeView.grid)}
-              </SelectItem>
-              <SelectItem value="list">
-                {t(($) => $.settings.appearance.files.homeView.list)}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+            onChange={setHomeProjectLayout}
+            groupLabel={t(($) => $.settings.appearance.files.homeView.label)}
+            tone="primary"
+            className="bg-muted"
+          />
         }
       />
 
@@ -1675,7 +1622,7 @@ function FileManagementTab() {
           />
           <Button
             type="submit"
-            variant="outline"
+            variant="secondary"
             size="icon"
             aria-label={t(($) => $.settings.appearance.files.hidden.addAriaLabel)}
             disabled={!pattern.trim()}

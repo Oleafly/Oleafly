@@ -1,4 +1,6 @@
+import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
+import { AgentLogo } from "@/components/ai/acp/AgentLogo";
 import { useTranslation } from "react-i18next";
 
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
@@ -78,25 +80,28 @@ export function SkillShareCard() {
     <CollapsibleSection
       id="skills-share-card"
       headingLevel="h4"
-      title={t(($) => $.settings.ai.skills.share.title)}
-      description={t(($) => $.settings.ai.skills.share.description)}
-      trailing={
-        <>
-          <span data-testid="skills-share-summary" className="hidden text-[0.6875rem] text-muted-foreground sm:inline">
+      title={
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          {t(($) => $.settings.ai.skills.share.title)}
+          <Badge data-testid="skills-share-summary" variant={linkedCount > 0 ? "success" : "muted"} size="sm">
             {summary}
-          </span>
-          {loading ? (
-            <Spinner size="sm" className="text-muted-foreground" />
-          ) : (
-            <Switch
-              data-testid="skills-share-toggle"
-              checked={enabled}
-              disabled={busy || !loaded}
-              aria-label={t(($) => $.settings.ai.skills.share.title)}
-              onCheckedChange={(checked) => void toggle(checked)}
-            />
-          )}
-        </>
+          </Badge>
+        </span>
+      }
+      description={t(($) => $.settings.ai.skills.share.description)}
+      trailingAlign="title"
+      trailing={
+        loading ? (
+          <Spinner size="sm" className="text-muted-foreground" />
+        ) : (
+          <Switch
+            data-testid="skills-share-toggle"
+            checked={enabled}
+            disabled={busy || !loaded}
+            aria-label={t(($) => $.settings.ai.skills.share.title)}
+            onCheckedChange={(checked) => void toggle(checked)}
+          />
+        )
       }
     >
       {!loading && targets.length > 0 ? (
@@ -105,13 +110,14 @@ export function SkillShareCard() {
             <li
               key={target.agent}
               data-testid={`skills-share-target-${target.agent}`}
-              className="flex items-center justify-between gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs"
+              className="flex select-none items-center justify-between gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs [transform:translate(0)]"
             >
-              <div className="min-w-0">
-                <span className="font-medium">{target.label}</span>
-                <SettingsPath className="ml-1.5 text-muted-foreground" path={target.root} />
+              <div className="flex min-w-0 items-center gap-2">
+                <AgentLogo agentId={target.agent} size={16} />
+                <span className="select-text font-medium">{target.label}</span>
+                <SettingsPath className="min-w-0 select-text text-muted-foreground" path={target.root} />
               </div>
-              <span className="shrink-0 text-muted-foreground">{statusFor(target)}</span>
+              <span className="shrink-0 select-text text-muted-foreground">{statusFor(target)}</span>
             </li>
           ))}
         </ul>

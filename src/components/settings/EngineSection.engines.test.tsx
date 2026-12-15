@@ -78,12 +78,14 @@ beforeEach(() => {
   backend();
   mocks.ensurePandoc.mockResolvedValue(true);
   useEngineStore.setState({
+    distributions: null,
+    packagesLoaded: false,
     info: systemEngine,
     installed: [],
     userInstalled: [],
     systemInstalled: [],
     busyPkg: null,
-    loaded: true,
+    loaded: false,
     installing: false,
     packageError: null,
     installPhase: null,
@@ -136,6 +138,21 @@ describe("EngineSection LaTeX tab", () => {
     expect(screen.getByText("/usr/local/texlive/2026/bin")).toBeInTheDocument();
     expect(screen.getByText("latexmk")).toBeInTheDocument();
     expect(screen.getByText("tlmgr")).toBeInTheDocument();
+  });
+
+  it("shows the distributions it found before when Engines opens again, without looking again", async () => {
+    backend({ tex_distributions: [distro()] });
+    const first = render(<EngineSection />);
+    expect((await screen.findAllByText("TeX Live 2026")).length).toBeGreaterThan(0);
+    first.unmount();
+    const looked = () => mocks.invoke.mock.calls.filter(([command]) => command === "tex_distributions").length;
+    const before = looked();
+
+    render(<EngineSection />);
+
+    expect(screen.getAllByText("TeX Live 2026").length).toBeGreaterThan(0);
+    expect(screen.queryByText(enSettings.engine.distributions.empty)).not.toBeInTheDocument();
+    expect(looked()).toBe(before);
   });
 
   it("describes a distribution with neither tool", async () => {

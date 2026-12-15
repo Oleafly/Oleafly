@@ -5,11 +5,7 @@
       "title": "Servers",
       "add": "Server toevoegen",
       "loading": "Je servers laden…",
-      "loadFailed": "Oleafly kon je servers niet laden.",
-      "empty": {
-        "title": "Nog geen servers",
-        "description": "Vraag het adres aan de persoon die de server van je groep beheert en voeg het daarna hier toe."
-      }
+      "loadFailed": "Oleafly kon je servers niet laden."
     },
     "server": {
       "signedIn": "Aangemeld",
@@ -133,6 +129,83 @@
           "fail": "Je klok en die van de server lopen ver uit elkaar. Controleer de datum en tijd op deze computer.",
           "info": "Je klok wijkt een beetje af van die van de server.",
           "skipped": "Niet gecontroleerd omdat een eerdere controle is mislukt."
+        }
+      }
+    },
+    "setup": {
+      "title": "Samenwerking instellen",
+      "intro": "Een server geeft bewerkingen, opmerkingen en bestanden door tussen de mensen in een project. Iedereen heeft het project als echte bestanden op de eigen computer en compileert het daar. Wijzigingen die offline zijn gemaakt, komen later bij. Je meldt je aan met een account dat je al hebt, zoals GitHub of de login van je universiteit.",
+      "needs": "Wat je nodig hebt",
+      "stepGet": {
+        "title": "Een server regelen",
+        "hint": "Kies de manier die bij je past."
+      },
+      "paths": {
+        "join": {
+          "name": "Aansluiten bij een server",
+          "hint": "Iemand in je groep beheert er een en kan je het adres geven."
+        },
+        "local": {
+          "name": "Uitproberen op deze computer",
+          "hint": "Alleen jij kunt erbij. Handig om eerst rond te kijken."
+        },
+        "host": {
+          "name": "Er een beheren voor je groep",
+          "hint": "Hiervoor heb je een Linux-machine nodig die altijd aan staat, en een domeinnaam."
+        }
+      },
+      "join": {
+        "ask": "Vraag de persoon die de server beheert om twee dingen.",
+        "address": "Het adres, zoals {{example}}.",
+        "wayIn": "Toegang. Diegene voegt je toe op e-mailadres, GitHub-gebruikersnaam of het domein van je instelling.",
+        "link": "Als de server je een e-mail heeft gestuurd, voegt de link Add to Oleafly daarin de server voor je toe."
+      },
+      "local": {
+        "docker": "Docker Desktop op deze computer, of Docker op Linux.",
+        "github": "Een GitHub-account, om een aanmeldapp voor de server te maken. Zonder manier om aan te melden start de server niet.",
+        "appTitle": "Maak een aanmeldapp op GitHub.",
+        "appBody": "Open op GitHub Settings, dan Developer settings, dan OAuth apps, en kies New OAuth App. Vul deze twee adressen in. Kopieer daarna de client-ID en maak een clientgeheim aan.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Developer settings op GitHub openen",
+        "startTitle": "Start de server.",
+        "startBody": "Voer dit uit in een terminal, met je client-ID en geheim in plaats van de plaatshouders.",
+        "codeTitle": "Zoek de installatiecode.",
+        "codeBody": "Voer dit uit en zoek de regel die begint met Setup code.",
+        "note": "De testserver stopt als deze computer in slaapstand gaat, en niemand anders kan erbij."
+      },
+      "host": {
+        "machineTitle": "Een Linux-machine die altijd aan staat.",
+        "machineBody": "Een kleine virtuele machine bij een hostingbedrijf is genoeg om mee te beginnen. Vanaf een Mac of Windows-pc maak je er verbinding mee via SSH.",
+        "domain": "Een domeinnaam, zoals {{example}}, die naar de machine verwijst, met poort 80 en 443 open.",
+        "signInTitle": "Een manier om je aan te melden.",
+        "signInBody": "Een GitHub OAuth-app, of de login van je universiteit via OpenID Connect. E-mail is optioneel. Daarmee kan de server uitnodigingen versturen.",
+        "installTitle": "Voer het installatieprogramma uit op die machine.",
+        "installBody": "Het installeert zo nodig Docker en stelt HTTPS in. Het vraagt naar je domein, een naam voor de server en hoe mensen zich aanmelden, en toont het callbackadres dat je aan GitHub of je universiteit geeft.",
+        "codeTitle": "Bewaar de installatiecode.",
+        "codeBody": "Het installatieprogramma toont aan het eind een eenmalige installatiecode. Voer dit uit op de machine om hem opnieuw te zien.",
+        "note": "Projecten worden niet versleuteld op de server, dus draai hem op een machine die je groep vertrouwt.",
+        "guide": "Lees de serverhandleiding",
+        "guideHint": "Behandelt ook Docker Compose, Coolify, Render, Railway en Linux zonder Docker."
+      },
+      "stepAdd": {
+        "title": "Hier toevoegen",
+        "join": "Kies Server toevoegen, vul het adres in en meld je aan met een optie die de server aanbiedt. Je browser opent voor het aanmelden. Oleafly ziet je wachtwoord nooit.",
+        "local": "Kies Server toevoegen en vul {{address}} in, met het http-deel erbij, want anders gebruikt Oleafly https. Vul de installatiecode in en meld je daarna aan met GitHub. Jij wordt beheerder van de server.",
+        "host": "Kies Server toevoegen, vul het adres van je server en de installatiecode in en meld je daarna aan. Wie de code als eerste gebruikt, wordt beheerder van de server, dus plak hem alleen in Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Openen wat met jou gedeeld is",
+          "body": "Projecten die met je gedeeld zijn, staan in je bibliotheek onder Met jou gedeeld. Zegt de server dat je nog niet op de lijst staat, vraag dan de beheerder om je toe te voegen."
+        },
+        "local": {
+          "title": "Een project delen",
+          "body": "Deel een van je projecten op de testserver om te zien hoe het werkt. Om met anderen te schrijven, zet je een server op die zij kunnen bereiken."
+        },
+        "host": {
+          "title": "Je groep binnenlaten",
+          "body": "Voeg onder Server beheren mensen toe op e-mailadres, GitHub-gebruikersnaam of het domein van je instelling. Stuur ze daarna het adres van de server. Ze voegen hem op dezelfde manier toe als jij."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Dit project is een map buiten Oleafly. Oleafly kopieert hem naar je bibliotheek en deelt die kopie. De oorspronkelijke map blijft ongemoeid.",
     "editCopy": "Dit is de gedeelde kopie. Bewerk vanaf nu deze en niet de oorspronkelijke map.",
     "serverLabel": "Server",
-    "noServers": "Meld je eerst aan bij een samenwerkingsserver en kom dan terug om te delen.",
-    "noServersYet": "Voeg een samenwerkingsserver toe en meld je aan om dit project te delen.",
+    "noServers": "Meld je eerst aan bij een samenwerkingsserver en kom dan terug om te delen",
+    "noServersYet": "Voeg een samenwerkingsserver toe en meld je aan om dit project te delen",
     "addOleafly": "Oleafly-server toevoegen",
     "openSettings": "Samenwerkingsinstellingen openen",
     "checking": "Het project controleren…",
@@ -565,8 +638,8 @@
     "uploading": "Figuren en andere bestanden uploaden: {{done}} van {{total}}",
     "saving": "Het project wordt op de server opgeslagen…",
     "failed": "Het delen is niet afgerond, dus er is niets gedeeld.",
-    "projectNotesShared": "De notities van het project worden gedeeld met iedereen in dit project. Persoonlijke notities blijven privé.",
-    "personalNotesPrivate": "Persoonlijke notities blijven privé. Alleen notities in de notitiemap van het project worden gedeeld.",
+    "projectNotesShared": "De notities van het project worden gedeeld met iedereen in dit project. Persoonlijke notities blijven privé",
+    "personalNotesPrivate": "Persoonlijke notities blijven privé. Alleen notities in de notitiemap van het project worden gedeeld",
     "unlinkOverleaf": "Ontkoppelen van Overleaf",
     "unlinkOverleafDescription": "Live bewerken stopt voor dit project. Je kopie blijft op deze computer staan en je medeauteurs houden het online project zoals het is."
   },

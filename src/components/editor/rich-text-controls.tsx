@@ -281,7 +281,7 @@ export function ToolbarPopover({
       closeOnClick={false}
       className={className}
       onOpenChange={onOpenChange}
-      triggerClassName={menuRow ? "w-full justify-start gap-2 pr-2 pl-8 text-sm font-normal" : undefined}
+      triggerClassName={menuRow ? "w-full justify-start gap-2 pl-2 pr-2 text-sm font-normal" : undefined}
       trigger={
         <>
           <Icon aria-hidden className={menuRow ? MENU_ICON : "size-4"} />
@@ -357,7 +357,7 @@ export function TextColorMenu({
   );
   if (inMenu) {
     return (
-      <ToolbarSubMenu inset icon={Baseline} label={label} active={color !== null}>
+      <ToolbarSubMenu icon={Baseline} label={label} active={color !== null}>
         {items}
       </ToolbarSubMenu>
     );

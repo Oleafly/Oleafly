@@ -48,6 +48,7 @@ export interface GhostSuggestion {
   label?: string;
   recordId?: string;
   from?: number;
+  source?: CompletionSource;
 }
 
 export type GhostHint = (state: EditorState) => Omit<GhostSuggestion, "kind"> | null;
@@ -180,14 +181,14 @@ function overlapLength(before: string, label: string): number {
   return 0;
 }
 
-const WORD_END_PUNCTUATION = new Set(["}", "]", ")", ",", ".", ":", "$", "&"]);
+const WORD_CHARACTER = /[\p{L}\p{N}_]/u;
 
-function atWordEnd(view: EditorView, pos: number): boolean {
-  const after = view.state.sliceDoc(
-    pos,
-    Math.min(view.state.doc.length, pos + 1),
-  );
-  return after === "" || after.trim() === "" || WORD_END_PUNCTUATION.has(after);
+export function atWordEnd(state: EditorState, pos: number): boolean {
+  return !WORD_CHARACTER.test(state.sliceDoc(pos, Math.min(state.doc.length, pos + 1)));
+}
+
+export function dismissedSnippetHint(state: EditorState): number | null {
+  return state.field(dismissedHintField, false) ?? null;
 }
 
 function previewLabel(option: Completion, prefix: string): string | null {
@@ -200,19 +201,22 @@ function optionText(option: Completion): string {
   return typeof option.apply === "string" ? option.apply : option.label;
 }
 
-function bestOption(options: readonly Completion[], prefix: string): string | null {
-  let best: string | null = null;
+function bestOption(
+  options: readonly Completion[],
+  prefix: string,
+): { option: Completion; text: string } | null {
+  let best: { option: Completion; text: string } | null = null;
   let bestBoost = Number.NEGATIVE_INFINITY;
   const scanned = Math.min(options.length, MAX_OPTIONS_SCANNED);
   for (let index = 0; index < scanned; index++) {
-    const label = previewLabel(options[index], prefix);
-    if (!label) continue;
+    const text = previewLabel(options[index], prefix);
+    if (!text) continue;
     const boost = options[index].boost ?? 0;
     if (
       boost > bestBoost ||
-      (boost === bestBoost && best !== null && label.length < best.length)
+      (boost === bestBoost && best !== null && text.length < best.text.length)
     ) {
-      best = label;
+      best = { option: options[index], text };
       bestBoost = boost;
     }
   }
@@ -237,7 +241,7 @@ function ghostAnchor(view: EditorView): number | null {
   if (!selection.empty || view.state.readOnly) return null;
   const pos = selection.head;
   if (view.state.field(dismissedField, false) === pos) return null;
-  return atWordEnd(view, pos) ? pos : null;
+  return atWordEnd(view.state, pos) ? pos : null;
 }
 
 function popupGhost(
@@ -265,10 +269,27 @@ function sourceGhost(
     if (!result) continue;
     const prefix = typedPrefix(before, pos - result.from);
     if (!prefix) continue;
-    const label = bestOption(result.options, prefix);
-    if (label) return { pos, text: label.slice(prefix.length), kind: "word" };
+    const best = bestOption(result.options, prefix);
+    if (best) {
+      return {
+        pos,
+        text: best.text.slice(prefix.length),
+        kind: "word",
+        label: best.option.label,
+        source,
+      };
+    }
   }
   return null;
+}
+
+function applySourceOption(view: EditorView, ghost: GhostSuggestion): boolean {
+  if (!ghost.source || ghost.label === undefined) return false;
+  const result = syncResult(ghost.source, new CompletionContext(view.state, ghost.pos, false));
+  const option = result?.options.find((candidate) => candidate.label === ghost.label);
+  if (!result || typeof option?.apply !== "function") return false;
+  option.apply(view, option, result.from, ghost.pos);
+  return true;
 }
 
 function hintStart(ghost: Omit<GhostSuggestion, "kind">): number {
@@ -278,7 +299,7 @@ function hintStart(ghost: Omit<GhostSuggestion, "kind">): number {
 function hintGhost(state: EditorState, hint: GhostHint, pos: number): GhostSuggestion | null {
   const found = hint(state);
   if (!found || found.pos !== pos) return null;
-  if (state.field(dismissedHintField, false) === hintStart(found)) return null;
+  if (dismissedSnippetHint(state) === hintStart(found)) return null;
   return { ...found, kind: "snippet" };
 }
 
@@ -317,6 +338,7 @@ export function acceptGhostSuggestion(view: EditorView, kind: "snippet" | "ai-or
   if (!ghost || ghost.pos !== main.head || !main.empty) return false;
   if (kind === "snippet") return acceptSnippetGhost(view, ghost);
   if (ghost.kind === "snippet") return false;
+  if (applySourceOption(view, ghost)) return true;
   view.dispatch({
     changes: { from: ghost.pos, insert: ghost.text },
     selection: { anchor: ghost.pos + ghost.text.length },
@@ -460,7 +482,7 @@ function requestAnchor(state: EditorState): number | null {
   if (completionStatus(state) === "active" || state.field(ghostField, false)) return null;
   const pos = selection.main.head;
   if (state.field(dismissedField, false) === pos) return null;
-  if (state.field(dismissedHintField, false) == null && snippetHintBlocksAi(state)) return null;
+  if (dismissedSnippetHint(state) === null && snippetHintBlocksAi(state)) return null;
   const line = state.doc.lineAt(pos);
   if (!/\S/u.test(state.sliceDoc(line.from, pos))) return null;
   return CLOSING_TAIL.test(state.sliceDoc(pos, line.to)) ? pos : null;

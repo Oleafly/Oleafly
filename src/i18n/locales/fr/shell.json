@@ -72,7 +72,7 @@
     "tools": "Outils"
   },
   "commandPalette": {
-    "empty": "Aucun résultat.",
+    "empty": "Aucun résultat",
     "label": "Palette de commandes",
     "placeholder": "Saisissez une commande ou une recherche…"
   },
@@ -909,8 +909,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Recherchez dans les fichiers de ce projet.",
-    "noResults": "Aucun résultat.",
+    "hint": "Recherchez dans les fichiers de ce projet",
+    "noResults": "Aucun résultat",
     "placeholder": "Rechercher dans le projet…",
     "title": "Recherche"
   },
@@ -1011,7 +1011,7 @@
       "localFirst": "Oleafly fonctionne d'abord en local. Tous les projets vivent sur votre disque :",
       "plainFolders": "Chaque projet est un simple dossier. L'historique Git est facultatif, et rien ne quitte votre machine tant que vous ne le poussez pas vers un serveur Git.",
       "recycleBin": {
-        "clearAll": "Tout vider",
+        "clearAll": "Vider la corbeille",
         "clearFailed": "Impossible de vider la corbeille.",
         "clearPartial_one": "{{count}} projet supprimé définitivement. Les autres sont toujours dans la corbeille.",
         "clearPartial_many": "{{count}} projets supprimés définitivement. Les autres sont toujours dans la corbeille.",
@@ -1032,7 +1032,7 @@
         "deleteOne": "Supprimer définitivement {{name}}",
         "deleted": "« {{name}} » supprimé définitivement.",
         "deletedAt": "Supprimé le {{date}} · {{size}}",
-        "empty": "La corbeille est vide.",
+        "empty": "La corbeille est vide",
         "loading": "Chargement de la corbeille…",
         "restore": "Restaurer",
         "restoreFailed": "Impossible de restaurer « {{name}} ».",

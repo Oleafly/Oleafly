@@ -1,7 +1,6 @@
 import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
-import { HOME_CHROME_SURFACE } from "@/components/library/home-chrome";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Spinner } from "@/components/ui/spinner";
@@ -11,7 +10,7 @@ import { logError } from "@/lib/log";
 import { shortProjectName } from "@/lib/project-format";
 import { type ProjectInfo, recycleProject, removeLinkedProject } from "@/lib/tauri";
 import { notifyError, toast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
+import { CHROME_GLASS, cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { useLibrarySelectionStore } from "@/store/library-selection";
 
@@ -130,7 +129,7 @@ export function BulkDeleteButton({
           disabled={busy || count === 0}
           aria-label={label}
           className={cn(
-            HOME_CHROME_SURFACE,
+            CHROME_GLASS,
             "size-10 rounded-2xl p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
           )}
           onClick={() => setConfirming(true)}

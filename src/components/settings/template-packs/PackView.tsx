@@ -43,10 +43,9 @@ import {
   templateBusyKey,
   useTemplatePacksStore,
 } from "@/store/template-packs";
-import { OUTLINE_BUTTON } from "./PackList";
 import { LazyImage, PAGE_ASPECT, PagePlaceholder } from "./pack-images";
 import { TemplatePreviewDialog } from "./TemplatePreviewDialog";
-import { DANGER_HOVER } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/ui/download-button";
 
 const ANY = "__any__";
@@ -90,7 +89,7 @@ const TemplateCard = memo(function TemplateCard({
           )}
           {template.installed && (
             <span className="absolute right-1.5 top-1.5">
-              <CheckBadge tone="success" />
+              <CheckBadge />
               <span className="sr-only">{t(($) => $.settings.downloads.packs.installed)}</span>
             </span>
           )}
@@ -218,7 +217,7 @@ function PackHeader({ pack, onBack }: Readonly<{ pack: PackInfo; onBack: () => v
             <h3 className="truncate text-base font-semibold" data-testid="pack-title">
               {pack.label}
             </h3>
-            {pack.installed && <CheckBadge tone="success" />}
+            {pack.installed && <CheckBadge />}
           </div>
           {pack.description ? (
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{pack.description}</p>
@@ -238,16 +237,15 @@ function PackHeader({ pack, onBack }: Readonly<{ pack: PackInfo; onBack: () => v
         <div className="flex shrink-0 flex-col items-end gap-1">
           <div className="flex items-center gap-2">
             {pack.installed_count > 0 && (
-              <button
+              <Button variant="secondary" size="sm" danger
                 type="button"
                 data-testid={`pack-view-remove-${pack.id}`}
                 onClick={() => void removePack(pack.id)}
                 disabled={busy !== null}
-                className={cn(OUTLINE_BUTTON, DANGER_HOVER)}
               >
                 <Trash2 className="size-3.5" />
                 {t(($) => $.common.actions.remove)}
-              </button>
+              </Button>
             )}
             {!pack.installed && (
               <DownloadButton
@@ -409,13 +407,12 @@ export function PackView({
       {entry?.status === "error" ? (
         <div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-3 text-sm text-muted-foreground" data-testid="pack-load-failed">
           <span className="flex-1">{t(($) => $.settings.downloads.packs.loadFailed)}</span>
-          <button
+          <Button variant="secondary" size="sm"
             type="button"
             onClick={() => void ensurePackIndex(packId, { force: true })}
-            className={OUTLINE_BUTTON}
           >
             {t(($) => $.settings.downloads.packs.retry)}
-          </button>
+          </Button>
         </div>
       ) : null}
       {ready && filtered.length === 0 ? (

@@ -83,14 +83,15 @@ afterEach(() => {
 });
 
 describe("ChatComposer dictation", () => {
-  it("offers Dictate beside the toolbar without a divider of its own", async () => {
+  it("puts the microphone after attach on the right, as an icon with its menu", async () => {
     render(<Harness leading={<span>{"lead"}</span>} />);
     const button = await screen.findByTestId("composer-dictate");
-    expect(button).toHaveTextContent(text.dictate);
-    expect(screen.getByTestId("ai-composer-controls-left")).toContainElement(button);
-    expect(
-      screen.getByTestId("ai-composer-controls-left").querySelectorAll('span[aria-hidden="true"].bg-border'),
-    ).toHaveLength(0);
+    expect(button).toHaveTextContent("");
+    expect(button).toHaveAccessibleName(text.dictate);
+    const right = screen.getByTestId("ai-composer-controls-right");
+    expect(right).toContainElement(button);
+    expect(right).toContainElement(screen.getByTestId("composer-dictate-menu"));
+    expect(screen.getByTestId("ai-composer-controls-left")).not.toContainElement(button);
   });
 
   it("keeps the pickers' divider when there are pickers", async () => {

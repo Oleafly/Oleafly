@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, Check, MessageSquareShare, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
-const DIFF_BAR = "flex flex-wrap items-center gap-1 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md";
+const DIFF_BAR = `flex flex-wrap items-center gap-1 rounded-lg border p-1 text-popover-foreground shadow-md ${FROSTED}`;
 
 export function DiffBar({
   label,

@@ -2,12 +2,12 @@ import { i18n } from "@/i18n";
 import type { TerminalExit } from "@/lib/terminal-ipc";
 import {
   defaultTerminalTitle,
-  isTerminalColorKey,
+  isTerminalColor,
   normalizeTerminalTitle,
   readTerminalSlots,
   terminalTitlesKey,
   useTerminalsStore,
-  type TerminalColorKey,
+  type TerminalColor,
   type TerminalSlot,
   type TerminalTab,
 } from "@/store/terminals";
@@ -72,9 +72,9 @@ export function renameTerminal(id: string, title: string): void {
   });
 }
 
-export function setTerminalColor(id: string, color: TerminalColorKey | null): void {
+export function setTerminalColor(id: string, color: TerminalColor | null): void {
   const projectId = useTerminalsStore.getState().projectId;
-  const tab = updateTab(id, () => ({ color: isTerminalColorKey(color) ? color : null }));
+  const tab = updateTab(id, () => ({ color: isTerminalColor(color) ? color : null }));
   if (!projectId || !tab) return;
   updateSlot(projectId, tab, (slot) => {
     if (tab.color) slot.color = tab.color;

@@ -103,15 +103,20 @@ export function recognizeImportPath(
 }
 
 const FILE_TARGET_RE =
-  /\\(input|include|subfile|includegraphics|includesvg|includepdf|bibliography|addbibresource)\*?\s*(?:\[[^\]]*\]\s*)?\{([^{}]*)$/u;
+  /\\(input|include|includeonly|subfile|includegraphics|includesvg|includepdf|bibliography|addbibresource)\*?\s*(?:\[[^\]]*\]\s*)?\{([^{}]*)$/u;
+
+const FILE_LIST_COMMANDS: ReadonlySet<string> = new Set(["bibliography", "includeonly"]);
 
 export function recognizeFileTarget(
   before: string,
 ): FileTargetContext | null {
   const match = FILE_TARGET_RE.exec(before);
-  return match
-    ? { command: match[1], query: match[2] ?? "" }
-    : null;
+  if (!match) return null;
+  const argument = match[2] ?? "";
+  const query = FILE_LIST_COMMANDS.has(match[1])
+    ? argument.slice(argument.lastIndexOf(",") + 1).trimStart()
+    : argument;
+  return { command: match[1], query };
 }
 
 const BIB_TARGET_RE = /\.bib$/iu;

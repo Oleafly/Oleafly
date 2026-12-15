@@ -1,6 +1,7 @@
 import { stexMath } from "@codemirror/legacy-modes/mode/stex";
 import { LanguageSupport, StreamLanguage } from "@codemirror/language";
-import { type EditorState } from "@codemirror/state";
+import { type EditorState, type Text } from "@codemirror/state";
+import { getEditorDocumentPath } from "./controller";
 import {
   closeCompletion,
   type Completion,
@@ -9,12 +10,12 @@ import {
   insertCompletionText,
 } from "@codemirror/autocomplete";
 import {
-  isLatexCompletionPosition,
+  inLatexIgnoredRegion,
   latexBalancedGroupEnd,
   latexIgnoredRangesField,
   maskLatexIgnoredRegions,
 } from "./latex-lexical";
-import { environmentSnippet } from "./latex-environments";
+import { applyEnvironmentName, innermostOpenEnvironment } from "./latex-environments";
 import { insertTemplate, templateApply } from "./snippets/template";
 import { latexStreamParser } from "./latex-stream";
 import {
@@ -37,6 +38,7 @@ import {
 import { editorMessage, type EditorMessageKey } from "./messages";
 import {
   boundedCompletionContext,
+  latexCommandMatch,
   shouldRunCompletionSource,
 } from "./completion-trigger";
 
@@ -73,15 +75,56 @@ export const latexLanguage = () =>
 export const latexMathLanguage = () =>
   new LanguageSupport(StreamLanguage.define(stexMath));
 
-function labelsInDocument(state: { doc: { toString: () => string } }): string[] {
+function labelsInDocument(state: { doc: Text }): string[] {
   return latexCatalog(state).labels;
 }
 
-let standardEnvironmentNames: Set<string> | null = null;
 
-export function isStandardLatexEnvironment(name: string): boolean {
-  standardEnvironmentNames ??= new Set<string>(STANDARD_ENVIRONMENTS);
-  return standardEnvironmentNames.has(name);
+const commandNameCache = new WeakMap<LocalLatexCatalog, { corpus: LatexCorpusProvider | null; names: Set<string> }>();
+
+const environmentNameCache = new WeakMap<LocalLatexCatalog, Set<string>>();
+
+function bareName(label: string): string {
+  const name = label.startsWith("\\") ? label.slice(1) : label;
+  const signature = name.search(/[[{]/u);
+  return signature < 0 ? name : name.slice(0, signature);
+}
+
+function withoutBareSignatureVariants(options: Completion[]): Completion[] {
+  const plain = new Set(options.filter((option) => option.displayLabel === undefined).map((option) => option.label));
+  return options.filter(
+    (option) =>
+      option.displayLabel === undefined ||
+      !/^\\[A-Za-z@]+(?:\{\})+$/u.test(option.displayLabel) ||
+      !plain.has(option.label),
+  );
+}
+
+export function editorLatexCommandNames(state: { doc: Text }): ReadonlySet<string> {
+  const catalog = latexCatalog(state);
+  const cached = commandNameCache.get(catalog);
+  if (cached?.corpus === corpusProvider) return cached.names;
+  const table = packageCommands();
+  const names = new Set(
+    [
+      ...latexCommands(),
+      ...catalog.commands,
+      ...catalog.packages.flatMap((name) => table[name] ?? []),
+      ...(corpusProvider?.coreCommands() ?? []),
+    ].map((option) => bareName(option.label)),
+  );
+  commandNameCache.set(catalog, { corpus: corpusProvider, names });
+  return names;
+}
+
+export function editorLatexEnvironmentNames(state: { doc: Text }): ReadonlySet<string> {
+  const catalog = latexCatalog(state);
+  let names = environmentNameCache.get(catalog);
+  if (!names) {
+    names = new Set([...STANDARD_ENVIRONMENTS, ...catalog.environments]);
+    environmentNameCache.set(catalog, names);
+  }
+  return names;
 }
 
 const BIBTEX_DIRECTIVES = new Set(["string", "comment", "preamble"]);
@@ -108,6 +151,7 @@ function cmd(
     label,
     type: "function",
     detail: editorMessage(detail),
+    boost: CURATED_COMMAND_BOOST,
     apply: template ? templateApply(template) : undefined,
   };
 }
@@ -190,6 +234,12 @@ function latexCommands(): Completion[] {
 }
 
 const STANDARD_ENVIRONMENT_BOOST = 1;
+
+const OPEN_ENVIRONMENT_BOOST = 99;
+
+const CURATED_COMMAND_BOOST = 50;
+
+const COMMAND_TOKEN = /^\\[A-Za-z@]*$/u;
 
 export const STANDARD_ENVIRONMENTS = [
   "document",
@@ -318,7 +368,15 @@ interface LocalLatexCatalog {
   packages: string[];
 }
 
-const catalogCache = new WeakMap<object, LocalLatexCatalog>();
+const catalogCache = new WeakMap<Text, LocalLatexCatalog>();
+
+const LARGE_CATALOG_DOCUMENT = 200_000;
+
+const CATALOG_REFRESH_MS = 400;
+
+let latestCatalog: { path: string | null; catalog: LocalLatexCatalog } | null = null;
+
+let catalogRefresh: ReturnType<typeof setTimeout> | null = null;
 
 function commandArgumentCount(parameterText: string): number {
   let highest = 0;
@@ -732,14 +790,27 @@ function collectLabelNames(catalogText: string, labels: Set<string>): void {
   }
 }
 
-function latexCatalog(state: {
-  doc: { toString: () => string };
-}): LocalLatexCatalog {
-  const cacheKey = state.doc as object;
-  const cached = catalogCache.get(cacheKey);
+function latexCatalog(state: { doc: Text }): LocalLatexCatalog {
+  const cached = catalogCache.get(state.doc);
   if (cached) return cached;
+  const path = getEditorDocumentPath();
+  if (state.doc.length >= LARGE_CATALOG_DOCUMENT && latestCatalog?.path === path) {
+    refreshCatalogLater(state.doc, path);
+    return latestCatalog.catalog;
+  }
+  return buildCatalog(state.doc, path);
+}
 
-  const text = state.doc.toString();
+function refreshCatalogLater(doc: Text, path: string | null): void {
+  if (catalogRefresh !== null) clearTimeout(catalogRefresh);
+  catalogRefresh = setTimeout(() => {
+    catalogRefresh = null;
+    if (getEditorDocumentPath() === path) buildCatalog(doc, path);
+  }, CATALOG_REFRESH_MS);
+}
+
+function buildCatalog(doc: Text, path: string | null): LocalLatexCatalog {
+  const text = doc.toString();
   const catalogText = maskLatexIgnoredRegions(text);
   const commands = new Map<string, LocalCommand>();
   const environments = new Set<string>();
@@ -759,7 +830,8 @@ function latexCatalog(state: {
     labels: [...labels],
     packages: [...packages],
   };
-  catalogCache.set(cacheKey, catalog);
+  catalogCache.set(doc, catalog);
+  latestCatalog = { path, catalog };
   return catalog;
 }
 
@@ -803,12 +875,7 @@ function guardedEnvironmentCompletion(
         closeCompletion(view);
         return;
       }
-      if (view.state.selection.ranges.length > 1) {
-        view.dispatch(insertCompletionText(view.state, name, from, to));
-        return;
-      }
-      const end = view.state.sliceDoc(to, to + 1) === "}" ? to + 1 : to;
-      insertTemplate(view, environmentSnippet(name), from, end, completion);
+      applyEnvironmentName(view, name, from, to, completion);
     },
   };
 }
@@ -896,11 +963,17 @@ function packageCompletions(
 function uniqueCompletions(options: Completion[]): Completion[] {
   const seen = new Set<string>();
   return options.filter((option) => {
-    const key = String(option.label);
+    const key = option.displayLabel ?? option.label;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+}
+
+function referenceQuery(text: string): string {
+  if (text.endsWith("[")) return "";
+  if (text.includes("{")) return currentArgumentQuery(text);
+  return text.slice(text.lastIndexOf("[") + 1).trimStart();
 }
 
 function currentArgumentQuery(text: string): string {
@@ -1040,6 +1113,9 @@ function structuralArgumentCompletions(
   if (environmentMatch) {
     const opening = environmentMatch.text.startsWith(String.raw`\begin`);
     const query = currentArgumentQuery(environmentMatch.text);
+    const closing = opening
+      ? null
+      : innermostOpenEnvironment(context.state, environmentMatch.from);
     const local = latexCatalog(context.state).environments.map((name) =>
       opening
         ? guardedEnvironmentCompletion(
@@ -1057,6 +1133,16 @@ function structuralArgumentCompletions(
     return {
       from: context.pos - query.length,
       options: uniqueCompletions([
+        ...(closing
+          ? [
+              guardCompletionForSource(guard, {
+                label: closing,
+                type: "type",
+                detail: editorMessage("latex.completion.openEnvironment"),
+                boost: OPEN_ENVIRONMENT_BOOST,
+              }),
+            ]
+          : []),
         ...local,
         ...STANDARD_ENVIRONMENTS.map((name) =>
           opening
@@ -1118,9 +1204,13 @@ function structuralArgumentCompletions(
 }
 
 export const REFERENCE_COMPLETION_COMMANDS = [
-  "ref", "eqref", "pageref", "vpageref", "fullref", "autoref", "cref", "Cref", "cpageref",
-  "Cpageref", "vref", "Vref", "labelcref", "nameref", "namecref", "fref", "sref", "labelref",
+  "ref", "eqref", "pageref", "vpageref", "fullref", "autoref", "Autoref", "cref", "Cref", "cpageref",
+  "Cpageref", "vref", "Vref", "vrefrange", "labelcref", "labelcpageref", "nameref", "namecref", "nameCref",
+  "lcnamecref", "crefrange", "Crefrange", "cpagerefrange", "Cpagerefrange", "fref", "sref", "labelref",
+  "subref", "zref", "zcref", "zcpageref",
 ];
+
+const HYPERREF_LABEL = /\\hyperref\s*\[[^\][\n]{0,500}$/u;
 const REFERENCE_ARGUMENT = new RegExp(
   String.raw`\\(?:${REFERENCE_COMPLETION_COMMANDS.join("|")})\*?\s*\{[^}]{0,500}$`,
   "u",
@@ -1130,10 +1220,10 @@ function referenceCitationCompletions(
   context: CompletionContext,
   guard: CompletionRequestGuard,
 ): CompletionResult | null {
-  const refMatch = context.matchBefore(REFERENCE_ARGUMENT);
+  const refMatch = context.matchBefore(REFERENCE_ARGUMENT) ?? context.matchBefore(HYPERREF_LABEL);
   if (refMatch) {
     const labels = labelsInDocument(context.state);
-    const query = currentArgumentQuery(refMatch.text);
+    const query = referenceQuery(refMatch.text);
     return {
       from: context.pos - query.length,
       options: labels.map((label) =>
@@ -1172,8 +1262,7 @@ export function latexReferenceCitationCompletions(
   context: CompletionContext,
 ): CompletionResult | null {
   if (!shouldRunCompletionSource(context, "latex")) return null;
-  const source = context.state.doc.toString();
-  if (!isLatexCompletionPosition(source, context.pos)) return null;
+  if (inLatexIgnoredRegion(context.state, context.pos)) return null;
   return referenceCitationCompletions(
     context,
     createCompletionRequestGuard(context),
@@ -1184,8 +1273,7 @@ export function latexCompletions(
   context: CompletionContext
 ): CompletionResult | null {
   if (!shouldRunCompletionSource(context, "latex")) return null;
-  const source = context.state.doc.toString();
-  if (!isLatexCompletionPosition(source, context.pos)) return null;
+  if (inLatexIgnoredRegion(context.state, context.pos)) return null;
   const guard = createCompletionRequestGuard(context);
   return (
     referenceCitationCompletions(context, guard) ??
@@ -1210,22 +1298,29 @@ function delimiterSpecCompletion(
   });
 }
 
+function delimiterFamilyBefore(before: string) {
+  const match = DELIMITER_FAMILY_BEFORE.exec(before);
+  if (!match) return null;
+  const prefix = latexDelimiterPrefixBefore(before.slice(0, before.length - match[1].length));
+  if (!prefix || prefix.escapedSlash) return null;
+  const specs = latexDelimiterFamilySpecs(prefix);
+  return specs.length > 0 ? { length: match[0].length, specs } : null;
+}
+
+export function latexDelimiterFamilyBefore(before: string): boolean {
+  return delimiterFamilyBefore(before) !== null;
+}
+
 function delimiterFamilyCompletions(
   context: CompletionContext,
   guard: CompletionRequestGuard,
 ): CompletionResult | null {
-  const before = boundedCompletionContext(context.state, context.pos);
-  const match = DELIMITER_FAMILY_BEFORE.exec(before);
-  if (!match) return null;
-  const prefix = latexDelimiterPrefixBefore(
-    before.slice(0, before.length - match[1].length),
-  );
-  if (!prefix || prefix.escapedSlash) return null;
-  const options = latexDelimiterFamilySpecs(prefix).map((spec) =>
-    delimiterSpecCompletion(guard, spec),
-  );
-  if (options.length === 0) return null;
-  return { from: context.pos - match[0].length, options };
+  const family = delimiterFamilyBefore(boundedCompletionContext(context.state, context.pos));
+  if (!family) return null;
+  return {
+    from: context.pos - family.length,
+    options: family.specs.map((spec) => delimiterSpecCompletion(guard, spec)),
+  };
 }
 
 function commandCompletions(
@@ -1233,11 +1328,12 @@ function commandCompletions(
   guard: CompletionRequestGuard,
   explicitFallback: boolean,
 ): CompletionResult | null {
-  const cmdMatch = context.matchBefore(/\\[a-zA-Z@]*$/);
+  const cmdMatch = latexCommandMatch(context);
   if (!cmdMatch && !(explicitFallback && context.explicit)) return null;
   return {
     from: cmdMatch ? cmdMatch.from : context.pos,
-    options: uniqueCompletions([
+    validFor: COMMAND_TOKEN,
+    options: withoutBareSignatureVariants(uniqueCompletions([
       ...localCommandCompletions(context.state, guard),
       ...latexCommands().map((option) =>
         guardCompletionForSource(guard, option),
@@ -1249,7 +1345,7 @@ function commandCompletions(
       ...(corpusProvider?.coreCommands() ?? []).map((option) =>
         guardCompletionForSource(guard, option),
       ),
-    ]),
+    ])),
   };
 }
 
@@ -1257,8 +1353,7 @@ export function latexCommandCompletions(
   context: CompletionContext,
 ): CompletionResult | null {
   if (!shouldRunCompletionSource(context, "latex")) return null;
-  const source = context.state.doc.toString();
-  if (!isLatexCompletionPosition(source, context.pos)) return null;
+  if (inLatexIgnoredRegion(context.state, context.pos)) return null;
   const guard = createCompletionRequestGuard(context);
   return (
     structuralArgumentCompletions(context, guard) ??

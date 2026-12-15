@@ -4,7 +4,7 @@ import { Upload } from "lucide-react";
 import type { ParsedSnippetFile, SnippetProblem } from "@oleafly/snippets";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { FilePickerButton } from "@/components/ui/file-picker-button";
+import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,7 +34,7 @@ function PackCard({ file, enabled, onError }: Readonly<{ file: ParsedSnippetFile
     <div className="space-y-1.5 rounded-lg border p-3" data-testid={`snippet-pack-${file.collection}`}>
       <div className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
-        <Badge variant="muted" size="sm">
+        <Badge variant="primaryGhost" size="sm">
           {t(($) => $.settings.snippets.addDialog.count, { count: file.records.length })}
         </Badge>
         <Switch
@@ -129,27 +129,37 @@ export function AddSnippetsDialog({ open, onOpenChange }: Readonly<{ open: boole
           <DialogDescription>{t(($) => $.settings.snippets.addDialog.packNote)}</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="packs" className="space-y-3">
-          <TabsList size="sm">
+          <TabsList>
             <TabsTrigger value="packs">{t(($) => $.settings.snippets.addDialog.packsTab)}</TabsTrigger>
             <TabsTrigger value="import">{t(($) => $.settings.snippets.addDialog.importTab)}</TabsTrigger>
           </TabsList>
-          <TabsContent value="packs" className="max-h-[50vh] space-y-2 overflow-auto">
-            {(packs?.files ?? []).map((file) => (
-              <PackCard key={file.collection} file={file} enabled={!disabled.includes(file.collection)} onError={setPackError} />
-            ))}
-            {packError ? <InlineAlert>{packError}</InlineAlert> : null}
-          </TabsContent>
-          <TabsContent value="import" className="space-y-3">
-            <p className="text-sm text-muted-foreground">{t(($) => $.settings.snippets.addDialog.importIntro)}</p>
-            <FilePickerButton
-              accept=".json,.code-snippets,application/json"
-              icon={<Upload aria-hidden />}
-              label={t(($) => $.settings.snippets.addDialog.choose)}
-              inputLabel={t(($) => $.settings.snippets.addDialog.fileLabel)}
-              onFile={importFile}
-            />
-            {outcome ? <ImportOutcome outcome={outcome} /> : null}
-          </TabsContent>
+          <div className="grid [&>*]:[grid-area:1/1]">
+            <TabsContent
+              forceMount
+              value="packs"
+              className="max-h-[50vh] space-y-2 overflow-auto data-[state=inactive]:invisible"
+            >
+              {(packs?.files ?? []).map((file) => (
+                <PackCard key={file.collection} file={file} enabled={!disabled.includes(file.collection)} onError={setPackError} />
+              ))}
+              {packError ? <InlineAlert>{packError}</InlineAlert> : null}
+            </TabsContent>
+            <TabsContent forceMount value="import" className="flex flex-col gap-3 data-[state=inactive]:invisible">
+              <p className="text-sm text-muted-foreground">{t(($) => $.settings.snippets.addDialog.importIntro)}</p>
+              <FileDropZone
+                accept=".json,.code-snippets,application/json"
+                icon={<Upload />}
+                title={t(($) => $.settings.snippets.addDialog.dropHere)}
+                hint={t(($) => $.settings.snippets.addDialog.dropHint)}
+                inputLabel={t(($) => $.settings.snippets.addDialog.fileLabel)}
+                onFile={(file) => {
+                  if (file) void importFile(file);
+                }}
+                className="min-h-40 flex-1"
+              />
+              {outcome ? <ImportOutcome outcome={outcome} /> : null}
+            </TabsContent>
+          </div>
         </Tabs>
       </DialogContent>
     </Dialog>

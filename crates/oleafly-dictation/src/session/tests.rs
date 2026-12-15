@@ -222,6 +222,39 @@ fn a_long_recording_keeps_its_finished_windows_and_only_rereads_the_rest() {
 }
 
 #[test]
+fn stopping_keeps_the_windows_the_live_pass_finished_and_reads_only_the_rest() {
+    let rig = live_rig(
+        counted,
+        None,
+        None,
+        Some(std::time::Duration::from_millis(10)),
+    );
+    rig.session.start(base(), rig.sink()).unwrap();
+    rig.speak(&speech(35));
+    until(|| {
+        partials(&rig)
+            .iter()
+            .any(|text| text.split("part").count() == 3)
+    });
+    let shown = partials(&rig)
+        .into_iter()
+        .find(|text| text.split("part").count() == 3)
+        .unwrap();
+    let finished = shown.split(" part").next().unwrap().to_string();
+    let text = rig.session.stop().unwrap();
+    assert!(
+        text.starts_with(&format!("{finished} ")),
+        "{text} / {finished}"
+    );
+    assert_eq!(text.split("part").count(), 3, "{text}");
+    assert!(!rig
+        .events()
+        .iter()
+        .any(|event| matches!(event, DictationEvent::Transcribing { .. })));
+    assert_eq!(rig.session.phase(), Phase::Idle);
+}
+
+#[test]
 fn silence_shows_no_words_and_cancel_stops_listening() {
     let rig = live_rig(
         hello,

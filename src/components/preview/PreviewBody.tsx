@@ -675,6 +675,9 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           onWindow={props.onWindow}
           keepAbove={props.keepAbove}
           onSettings={() => host.send({ action: "pdf-settings" })}
+          trailing={
+            review?.toolbar ? <div className="flex shrink-0 items-center">{review.toolbar.viewSwitch}</div> : null
+          }
           onOpenInBrowser={
             showHtmlOutput && htmlBuiltAt !== null && projectId
               ? () => void openHtmlInBrowser(projectId, shownHtml?.mainDocument)
@@ -691,7 +694,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           }
         />
       )}
-      {review?.toolbar ? (
+      {review?.toolbar && tab !== "pdf" ? (
         <div className={cn("flex shrink-0 items-center", !logActions && "ml-auto")}>{review.toolbar.viewSwitch}</div>
       ) : null}
     </div>

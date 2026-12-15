@@ -1,101 +1,26 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { DownloadButton } from "@/components/ui/download-button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SettingsNote } from "@/components/settings/SettingsNote";
+import { InfoHint } from "@/components/ui/info-hint";
 import { SettingsRow } from "@/components/settings/SettingsRow";
+import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
+import { DictationModelTable } from "@/components/ai/composer/DictationModelTable";
 import { currentLocale } from "@/i18n";
 import {
   AUTO_LANGUAGE,
   DEFAULT_MICROPHONE,
-  DICTATION_MODELS,
   type DictationDevice,
-  type DictationModelId,
   dictationDevices,
   dictationStatus,
-  modelMegabytes,
   WHISPER_LANGUAGES,
   whisperLanguageName,
 } from "@/lib/dictation";
-import { formatNumber } from "@/lib/intl";
 import { logError } from "@/lib/log";
 import { type DictationEnterAction, useDictationStore } from "@/store/dictation";
 
 const TRIGGER = "w-56";
-
-function ModelRow({ id }: Readonly<{ id: DictationModelId }>) {
-  const { t } = useTranslation(["common", "settings"]);
-  const info = useDictationStore((state) => state.models?.find((model) => model.id === id));
-  const progress = useDictationStore((state) => state.progress[id]);
-  const failure = useDictationStore((state) => state.failures[id]);
-  const download = useDictationStore((state) => state.download);
-  const cancelDownload = useDictationStore((state) => state.cancelDownload);
-  const remove = useDictationStore((state) => state.remove);
-  const radio = useId();
-  const size = info
-    ? t(($) => $.settings.downloads.size.megabytes, { value: formatNumber(modelMegabytes(info.bytes)) })
-    : "";
-  const names = {
-    base: t(($) => $.settings.ai.dictation.model.fast, { size }),
-    small: t(($) => $.settings.ai.dictation.model.accurate, { size }),
-    "large-v3-turbo": t(($) => $.settings.ai.dictation.model.best, { size }),
-  } satisfies Record<DictationModelId, string>;
-  const downloading = progress !== undefined;
-  const ready = !downloading && info?.state === "ready";
-  return (
-    <div data-testid={`dictation-model-${id}`} className="flex flex-wrap items-center gap-3 border-b px-3 py-2.5 last:border-b-0">
-      <RadioGroupItem id={radio} value={id} />
-      <label htmlFor={radio} className="min-w-0 flex-1 cursor-pointer text-sm font-medium">
-        {names[id]}
-      </label>
-      {(downloading || ready) && (
-        <Badge variant={ready ? "success" : "muted"} size="sm">
-          {downloading
-            ? t(($) => $.settings.ai.dictation.model.downloading, {
-                progress: formatNumber(progress, { style: "percent", maximumFractionDigits: 0 }),
-              })
-            : t(($) => $.settings.ai.dictation.model.ready)}
-        </Badge>
-      )}
-      {downloading ? (
-        <Button size="xs" variant="outline" onClick={() => cancelDownload(id)} data-testid={`dictation-model-cancel-${id}`}>
-          {t(($) => $.common.actions.cancel)}
-        </Button>
-      ) : ready ? (
-        <TooltipIconButton
-          label={t(($) => $.common.actions.remove)}
-          side="top"
-          tone="muted"
-          danger
-          onClick={() => void remove(id)}
-          data-testid={`dictation-model-remove-${id}`}
-        >
-          <Trash2 />
-        </TooltipIconButton>
-      ) : (
-        info && (
-          <DownloadButton
-            label={t(($) => $.settings.ai.dictation.model.download)}
-            onClick={() => void download(id)}
-            data-testid={`dictation-model-download-${id}`}
-          />
-        )
-      )}
-      {failure && (
-        <InlineAlert className="basis-full">
-          {t(($) => $.settings.ai.dictation.model.downloadFailed, { message: failure })}
-        </InlineAlert>
-      )}
-    </div>
-  );
-}
 
 function LanguageSelect() {
   const { t } = useTranslation(["common", "settings"]);
@@ -206,9 +131,8 @@ function EnterSelect() {
 
 export function DictationTab() {
   const { t } = useTranslation(["common", "settings"]);
-  const model = useDictationStore((state) => state.model);
+  const hold = useDictationStore((state) => state.hold);
   const setPreference = useDictationStore((state) => state.setPreference);
-  const refreshModels = useDictationStore((state) => state.refreshModels);
   const [unsupported, setUnsupported] = useState<"system" | "processor" | null>(null);
   const heading = useId();
   useEffect(() => {
@@ -216,14 +140,12 @@ export function DictationTab() {
     void dictationStatus().then((status) => {
       if (live) setUnsupported(status.supported ? null : (status.unsupported ?? "system"));
     });
-    void refreshModels();
     return () => {
       live = false;
     };
-  }, [refreshModels]);
+  }, []);
   return (
     <div data-testid="ai-dictation-settings" className="space-y-4">
-      <SettingsNote>{t(($) => $.settings.ai.dictation.description)}</SettingsNote>
       {unsupported && (
         <InlineAlert tone="warning" live={false}>
           {unsupported === "processor"
@@ -232,18 +154,14 @@ export function DictationTab() {
         </InlineAlert>
       )}
       <div className="space-y-2">
-        <SectionHeading id={heading}>{t(($) => $.settings.ai.dictation.model.label)}</SectionHeading>
+        <div className="flex items-center gap-1">
+          <SectionHeading id={heading}>{t(($) => $.settings.ai.dictation.model.label)}</SectionHeading>
+          <InfoHint label={t(($) => $.settings.ai.dictation.about)} side="right">
+            {t(($) => $.settings.ai.dictation.description)}
+          </InfoHint>
+        </div>
         <p className="text-xs text-muted-foreground">{t(($) => $.settings.ai.dictation.model.description)}</p>
-        <RadioGroup
-          aria-labelledby={heading}
-          value={model}
-          onValueChange={(value) => setPreference({ model: value as DictationModelId })}
-          className="gap-0 overflow-hidden rounded-lg border bg-card"
-        >
-          {DICTATION_MODELS.map((id) => (
-            <ModelRow key={id} id={id} />
-          ))}
-        </RadioGroup>
+        <DictationModelTable />
       </div>
       <SettingsRow
         label={t(($) => $.settings.ai.dictation.language.label)}
@@ -259,6 +177,13 @@ export function DictationTab() {
         label={t(($) => $.settings.ai.dictation.enter.label)}
         description={t(($) => $.settings.ai.dictation.enter.description)}
         control={<EnterSelect />}
+      />
+      <SettingsToggleRow
+        label={t(($) => $.settings.ai.dictation.hold.label)}
+        description={t(($) => $.settings.ai.dictation.hold.description)}
+        checked={hold}
+        onChange={(value) => setPreference({ hold: value })}
+        testId="dictation-hold"
       />
     </div>
   );

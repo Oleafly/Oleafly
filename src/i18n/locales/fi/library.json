@@ -39,9 +39,9 @@
     "welcomeDescription": "Kirjoita, käännä ja oikolue LaTeX-, Typst- ja Markdown-dokumentteja. Hallitse viittauksia, tarkista PDF-tiedostoja, seuraa muutoksia Git-versionhallinnassa ja työskentele valitsemiesi tekoälymallien kanssa.",
     "loading": "Luetaan kirjastoa…",
     "noBookmarksTitle": "Ei vielä kirjanmerkkejä",
-    "noBookmarksDescription": "Vie osoitin kirjan päälle ja napsauta sen kirjanmerkkiä.",
+    "noBookmarksDescription": "Vie osoitin kirjan päälle ja napsauta sen kirjanmerkkiä",
     "noMatchesTitle": "Ei osumia",
-    "noMatchesDescription": "Mikään projekti ei vastaa nykyisiä suodattimia.",
+    "noMatchesDescription": "Mikään projekti ei vastaa nykyisiä suodattimia",
     "columns": {
       "name": "Nimi",
       "type": "Tyyppi",

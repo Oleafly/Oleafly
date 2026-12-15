@@ -10,8 +10,7 @@
     "body": "\\section{$1}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.subsection": {
     "name": "Subsection",
@@ -20,8 +19,7 @@
     "body": "\\subsection{$1}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.itemize": {
     "name": "Bulleted list",
@@ -34,8 +32,7 @@
     ],
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.enumerate": {
     "name": "Numbered list",
@@ -48,8 +45,7 @@
     ],
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.equation": {
     "name": "Display equation",
@@ -62,8 +58,7 @@
     ],
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.align": {
     "name": "Aligned equations",
@@ -76,8 +71,7 @@
     ],
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.figure": {
     "name": "Figure float",
@@ -92,8 +86,7 @@
     ],
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.table": {
     "name": "Table float",
@@ -109,8 +102,7 @@
     ],
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.item": {
     "name": "List item",
@@ -119,8 +111,7 @@
     "body": "\\item $1",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.frac": {
     "name": "Fraction",
@@ -129,8 +120,7 @@
     "body": "\\frac{$1}{$2}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.bold": {
     "name": "Bold",
@@ -139,8 +129,7 @@
     "body": "\\textbf{$1}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.italic": {
     "name": "Italic",
@@ -149,8 +138,7 @@
     "body": "\\textit{$1}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.label": {
     "name": "Label",
@@ -159,8 +147,7 @@
     "body": "\\label{$1}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   },
   "latex.slash.usepackage": {
     "name": "Use package",
@@ -169,7 +156,6 @@
     "body": "\\usepackage{$1}",
     "expand": "list",
     "languages": ["latex"],
-    "where": "text",
-    "inWord": true
+    "where": "text"
   }
 }

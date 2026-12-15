@@ -96,7 +96,9 @@
     "skipped": "{{name}} non è stato inviato.",
     "dropUnreadable": "Impossibile leggere {{names}}.",
     "notReplayed": "I file di una versione precedente non possono essere inviati di nuovo: {{names}}.",
-    "preview": "Visualizza in anteprima {{name}}"
+    "preview": "Visualizza in anteprima {{name}}",
+    "previousImage": "Immagine precedente",
+    "nextImage": "Immagine successiva"
   },
   "chat": {
     "plan": {
@@ -258,11 +260,13 @@
       "noMicrophone": "Nessun microfono trovato.",
       "noSpeech": "Non è stata sentita nessuna voce. Controlla che nelle impostazioni della dettatura sia scelto il microfono giusto.",
       "modelMissing": "Il modello di dettatura non è stato scaricato.",
-      "download": "Scarica il modello ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Download del modello ({{progress}})",
       "downloadFailed": "Il download non è riuscito: {{message}}",
-      "failed": "La dettatura non è riuscita: {{message}}"
+      "failed": "La dettatura non è riuscita: {{message}}",
+      "settingsMenu": "Impostazioni dettatura",
+      "model": "Modello",
+      "notDownloaded": "Non scaricato",
+      "moreSettings": "Altre impostazioni di dettatura",
+      "chooseModel": "Scegli un modello"
     }
   },
   "commands": {
@@ -561,8 +565,6 @@
     "loadEarlier": "Carica l'attività precedente",
     "starting": "Avvio di {{agent}}",
     "startingFallback": "l'agente",
-    "readySubtitle": "{{agent}} è pronto in questo progetto",
-    "projectSubtitle": "Stai lavorando su \"{{project}}\"",
     "signInFallback": "Accedi tramite la CLI di questo agente, poi ricollegati.",
     "reconnectAfterSignIn": "Ricollegati dopo l'accesso",
     "reconnect": "Ricollegati alla conversazione",
@@ -1168,8 +1170,8 @@
     },
     "view": {
       "label": "Mostra",
-      "chat": "Agente",
-      "diff": "Diff"
+      "chat": "Chat dell'agente",
+      "diff": "Visualizzatore diff"
     },
     "approvalNotice": "{{title}} richiede la tua approvazione",
     "splitRight": "Dividi a destra",

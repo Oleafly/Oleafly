@@ -309,7 +309,7 @@ describe("PdfReviewPanel", () => {
     expect(screen.getAllByText("Accepted")).toHaveLength(1);
     expect(screen.getByText("Accepted").closest('[data-review-change="d"]')).not.toBeNull();
     expect(screen.getByText("Accepted")).toHaveClass("rounded-full", "bg-emerald-500/10");
-    expect(screen.getByText("Edited after this turn")).toHaveClass("rounded-full", "bg-amber-500/10");
+    expect(screen.getByText("Edited after this turn")).toHaveClass("rounded-full", "bg-cyan-500/10");
     expect(screen.getByText("Partly reverted")).toHaveClass("rounded-full", "bg-muted");
     expect(screen.getByText("Reverted")).toHaveClass("rounded-full", "bg-muted");
     expect(screen.getByText("New file")).toHaveClass("rounded-full", "bg-muted");

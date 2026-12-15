@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Columns2, Plus, Rows2, Settings2, Trash2, type LucideIcon } from "lucide-react";
+import { Columns2, type LucideIcon, Minus, Plus, Rows2, Settings2, Trash2 } from "lucide-react";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { GROUP_BUTTON, GROUP_BUTTON_WIDTH, ToolbarGroup } from "@/components/ui/toolbar-group";
 import { ToolbarMenuItem, type ToolbarControl } from "@/components/ui/toolbar-overflow";
@@ -95,6 +95,12 @@ export function TerminalActions({ withClose, lead }: Readonly<{ withClose: boole
       label: t(($) => $.workspace.terminal.settings),
       foldOrder: 1,
       run: () => useSettingsStore.getState().openSettingsAt("appearance", "terminal"),
+    },
+    {
+      id: "minimize",
+      icon: Minus,
+      label: t(($) => $.workspace.terminal.minimize),
+      run: () => useSettingsStore.getState().setTerminalOpen(false),
     },
   ];
   const controls: ToolbarControl[] = actions.map((action) => ({

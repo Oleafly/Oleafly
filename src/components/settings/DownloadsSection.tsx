@@ -1,4 +1,7 @@
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { intended, lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
@@ -39,9 +42,8 @@ import { useFilesStore } from "@/store/files";
 import { useFontPacksStore } from "@/store/font-packs";
 import { loadPacks, refreshPackCatalogInBackground } from "@/store/template-packs";
 import { takeTemplateLink, useTemplateLinkStore, type PendingTemplateLink } from "@/store/template-link";
-import { Button, DANGER_HOVER } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/ui/download-button";
-import { cn } from "@/lib/utils";
 
 function refreshFontUsers() {
   void useFontPacksStore.getState().load();
@@ -275,9 +277,11 @@ export function DownloadsSection() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">{packText(c, "label")}</span>
-            {c.installed && <CheckBadge tone="success" />}
+            {c.installed && <CheckBadge />}
             {c.approx_bytes > 0 && (
-              <span className="text-[0.6875rem] text-muted-foreground">{formatDownloadSize(c.approx_bytes)}</span>
+              <Badge variant="countTint" size="sm" className="tabular-nums">
+                {formatDownloadSize(c.approx_bytes)}
+              </Badge>
             )}
           </div>
           <p className="mt-1 truncate text-[0.6875rem] text-muted-foreground">
@@ -286,25 +290,23 @@ export function DownloadsSection() {
           </p>
         </div>
         {c.installed && canAddToProject && isTemplateFontPackId(c.id) && (
-          <button type="button"
+          <Button variant="secondary" size="sm" type="button"
             onClick={() => void addToProject(c)}
             disabled={anyBusy}
             data-testid={`font-pack-add-to-project-${c.id}`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50"
           >
             {addingId === c.id ? <Spinner size="sm" /> : <FolderPlus className="size-3.5" />}
             {t(($) => $.settings.downloads.actions.addToProject)}
-          </button>
+          </Button>
         )}
         {c.installed ? (
-          <button type="button"
+          <Button variant="secondary" size="sm" danger type="button"
             data-testid={`font-pack-remove-${c.id}`}
             onClick={() => void remove(c.id)}
             disabled={anyBusy}
-            className={cn("inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50", DANGER_HOVER)}
           >
             <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
-          </button>
+          </Button>
         ) : (
           <DownloadButton
             label={t(($) => $.settings.downloads.actions.download)}
@@ -370,7 +372,7 @@ export function DownloadsSection() {
         </div>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={() => void downloadAll()}
           disabled={anyBusy || allInstalled}
@@ -444,21 +446,23 @@ export function DownloadsSection() {
               <ChevronRight className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
             )}
           </button>
-          <button
+          <Button variant="secondary" size="sm" className="shrink-0"
             type="button"
             data-testid="settings-import-template"
             onClick={() => setImportOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <FileUp className="size-3.5" /> {t(($) => $.settings.downloads.yourTemplates.import)}
-          </button>
+          </Button>
         </div>
         {ownOpen && (
           <div className="border-t">
             {ownTemplates.length === 0 ? (
-              <p className="px-3 py-4 text-sm text-muted-foreground">
-                {t(($) => $.settings.downloads.yourTemplates.empty)}
-              </p>
+              <EmptyState
+                size="compact"
+                className="px-3 py-6"
+                icon={<EmptyArt name="templates" className="max-w-[10rem]" />}
+                description={t(($) => $.settings.downloads.yourTemplates.empty)}
+              />
             ) : (
               ownTemplates.map((template) => (
                 <div
@@ -486,15 +490,14 @@ export function DownloadsSection() {
                           : t(($) => $.settings.downloads.yourTemplates.customDescription))}
                     </p>
                   </div>
-                  <button
+                  <Button variant="secondary" size="sm" danger
                     type="button"
                     data-testid={`your-template-delete-${template.id}`}
                     onClick={() => setOwnConfirm(template)}
                     disabled={ownBusy}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                   >
                     <Trash2 className="size-3.5" /> {t(($) => $.common.actions.delete)}
-                  </button>
+                  </Button>
                 </div>
               ))
             )}

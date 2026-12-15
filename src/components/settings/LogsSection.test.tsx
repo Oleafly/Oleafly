@@ -16,7 +16,9 @@ const mocks = vi.hoisted(() => ({
   writeText: vi.fn(async (_text: string) => undefined),
   toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
   highlighted: vi.fn(),
+  openLogWindow: vi.fn(async () => undefined),
 }));
+vi.mock("@/features/logs/log-window", () => ({ openLogWindow: mocks.openLogWindow }));
 
 vi.mock("@/lib/tauri", () => ({
   readLogEntries: mocks.readLogEntries,
@@ -123,19 +125,24 @@ describe("LogsSection", () => {
     expect(today[1]).toHaveTextContent("Error");
     expect(within(groups[1]).getByRole("button")).toHaveTextContent("Warning");
     expect(within(groups[1]).getByRole("button")).toHaveTextContent("reason=unreachable");
-    expect(screen.getByText("5 entries")).toBeInTheDocument();
-    expect(screen.getByText("Newest first")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View full log" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("5");
     expect(screen.getByRole("tab", { name: /Info/ })).toHaveTextContent("2");
     expect(screen.getByRole("tab", { name: /Warnings/ })).toHaveTextContent("1");
     expect(screen.getByRole("tab", { name: /Errors/ })).toHaveTextContent("2");
   });
 
+  it("opens the full log in its own window from the link under the list", async () => {
+    const { user } = renderSection();
+    await user.click(await screen.findByRole("button", { name: "View full log" }));
+    expect(mocks.openLogWindow).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves out the inline fields of an entry that has none", async () => {
     renderSection([entry({ ts_ms: TODAY + HOUR, message: "quiet entry" })]);
     const button = await rowButton("quiet entry");
     expect(button.textContent).not.toContain("=");
-    expect(screen.getByText("1 entry")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("1");
   });
 
   it("filters by level with the tabs", async () => {
@@ -145,7 +152,7 @@ describe("LogsSection", () => {
     await user.click(screen.getByRole("tab", { name: /Errors/ }));
     expect(screen.queryByText("build succeeded")).not.toBeInTheDocument();
     expect(screen.getByText("build failed")).toBeInTheDocument();
-    expect(screen.getByText("2 of 5 entries")).toBeInTheDocument();
+    expect(screen.getAllByText("build failed")).toHaveLength(1);
 
     await user.click(screen.getByRole("tab", { name: /Warnings/ }));
     expect(screen.getByText("compiled output not shared")).toBeInTheDocument();
@@ -162,14 +169,14 @@ describe("LogsSection", () => {
     await screen.findByText("build failed");
 
     await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "BUILD");
-    expect(await screen.findByText("2 of 5 entries")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("2"));
     const marks = document.querySelectorAll("mark");
     expect([...marks].map((mark) => mark.textContent)).toEqual(["build", "build"]);
     expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("2");
 
     await user.clear(screen.getByRole("searchbox", { name: "Search logs" }));
     await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "8f2c");
-    expect(await screen.findByText("1 of 5 entries")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("1"));
     expect(screen.getByText("compiled output not shared")).toBeInTheDocument();
     expect(document.querySelectorAll("mark")).toHaveLength(0);
   });
@@ -180,10 +187,9 @@ describe("LogsSection", () => {
 
     await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "zotero");
     expect(await screen.findByText('No entries match "zotero"')).toBeInTheDocument();
-    expect(screen.getByText("0 of 5 entries")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.getByRole("searchbox", { name: "Search logs" })).toHaveValue("");
-    expect(screen.getByText("5 entries")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("5"));
   });
 
   it("offers all levels when a level has no entries", async () => {
@@ -206,7 +212,7 @@ describe("LogsSection", () => {
     expect(screen.getByText("main_file")).toBeInTheDocument();
     expect(screen.getByText("main.tex")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Copy entry" }));
+    await user.click(screen.getByRole("button", { name: "Copy log" }));
     expect(mocks.writeText).toHaveBeenCalledWith(
       `${new Date(TODAY + 2 * HOUR).toISOString()} error build failed\nengine=tectonic\nerrors=3`,
     );
@@ -287,7 +293,7 @@ describe("LogsSection", () => {
     expect(mocks.clearLogs).toHaveBeenCalledWith(undefined);
     expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Clear all logs" })).toBeDisabled();
-    expect(screen.queryByText("Newest first")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View full log" })).not.toBeInTheDocument();
   });
 
   it("clears only the entries of the chosen level, whatever the search shows", async () => {
@@ -296,7 +302,7 @@ describe("LogsSection", () => {
 
     await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "pdf preview");
     await user.click(screen.getByRole("tab", { name: /Errors/ }));
-    expect(await screen.findByText("1 of 5 entries")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("tab", { name: /Errors/ })).toHaveTextContent("1"));
     await user.click(screen.getByRole("button", { name: "Clear errors" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Clear errors?")).toBeInTheDocument();
@@ -308,7 +314,7 @@ describe("LogsSection", () => {
     expect(screen.getByRole("button", { name: "Clear errors" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Clear search" }));
     await user.click(screen.getByRole("tab", { name: /All/ }));
-    expect(screen.getByText("3 entries")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("3");
     expect(screen.queryByText("build failed")).not.toBeInTheDocument();
     expect(screen.getByText("compiled output not shared")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Clear all logs" })).toBeEnabled();
@@ -329,7 +335,8 @@ describe("LogsSection", () => {
   it("shows an empty state with the actions turned off when there are no entries", async () => {
     renderSection([]);
     expect(await screen.findByText("No log entries")).toBeInTheDocument();
-    expect(screen.getByText("Builds and errors show up here as they happen.")).toBeInTheDocument();
+    expect(screen.getByText("Builds and errors show up here as they happen")).toBeInTheDocument();
+    expect(document.querySelector('[data-empty-art="logCleared"]')).not.toBeNull();
     expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Open log folder" })).toBeEnabled();
   });
@@ -378,24 +385,24 @@ function withTimers(toFake: ("setTimeout" | "clearTimeout" | "setInterval" | "cl
 }
 
 describe("LogsSection with a full log", () => {
-  it("renders a bounded window of rows out of 2,000 entries", async () => {
-    renderSection(manyEntries(2_000));
-    expect(await screen.findByText(/^2,?000 entries$/)).toBeInTheDocument();
+  it("renders a bounded window of rows out of the 1,000 entries the log keeps", async () => {
+    renderSection(manyEntries(1_000));
+    await waitFor(() => expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent(/1,?000/));
     const rows = screen.getAllByRole("button", { expanded: false });
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.length).toBeLessThanOrEqual(UNMEASURED_ROW_COUNT);
-    expect(rows[0]).toHaveTextContent("step 1999");
+    expect(rows[0]).toHaveTextContent("step 999");
   });
 
   it("leaves the rows alone while the search is typed and filters once it settles", async () => {
     const restore = withTimers(["setTimeout", "clearTimeout"]);
     try {
-      mocks.readLogEntries.mockResolvedValue(manyEntries(2_000));
+      mocks.readLogEntries.mockResolvedValue(manyEntries(1_000));
       render(<LogsSection />);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(0);
       });
-      expect(screen.getByText(/^2,?000 entries$/)).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent(/1,?000/);
       mocks.highlighted.mockClear();
 
       const search = screen.getByRole("searchbox", { name: "Search logs" });
@@ -404,12 +411,12 @@ describe("LogsSection with a full log", () => {
       }
       expect(search).toHaveValue("step 19");
       expect(mocks.highlighted).not.toHaveBeenCalled();
-      expect(screen.getByText(/^2,?000 entries$/)).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent(/1,?000/);
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(200);
       });
-      expect(screen.getByText(/^111 of 2,?000 entries$/)).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("11");
       expect(mocks.highlighted.mock.calls.length).toBeLessThanOrEqual(UNMEASURED_ROW_COUNT);
       expect(mocks.highlighted.mock.calls.every(([text]) => String(text).includes("step 19"))).toBe(true);
     } finally {
@@ -448,7 +455,7 @@ describe("LogsSection refresh", () => {
         await vi.advanceTimersByTimeAsync(5_000);
       });
       expect(screen.getByText("build failed")).toBeInTheDocument();
-      expect(screen.getByText("2 entries")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("2");
     } finally {
       restore();
     }

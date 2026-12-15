@@ -37,8 +37,46 @@ the small number bubble pinned to the top right corner of an icon button (the
 button needs `relative`). With `asChild` the badge styles its child instead of
 a `span`, so a clickable or removable tag is a `<Badge asChild><button>` and a
 count that screen readers announce is a `<Badge asChild size="count"><output>`. A count inside a primary button is `variant="onPrimary"`.
+A count on a tab is `TabCount` from `ui/tabs.tsx`. It uses
+`variant="countTint"`: the accent tint in light mode and a dark grey fill in
+dark mode, and on the chosen tab a dark bubble with light text. A
+`SegmentedControl` option takes `count` and draws the same `TabCount`, so never
+write the number into the label. Tabs in a panel that can get narrow are `FittedTabs`
+from `ui/fitted-tabs.tsx`: while every tab fits, the tabs share the row
+equally; when one would be cut off, each tab keeps its natural width and the
+strip scrolls sideways with faded edges, like the settings tabs
+(`TabsList scrollable`). A count beside
+a sidebar section title is `SidebarCount`, which keeps the accent tint
+(`primaryGhost`) in both themes. Never give a badge `text-primary` when a
+variant changes its colour: the unlayered `.text-primary` rules in
+`globals.css` win over any Tailwind variant.
+A tag that names a kind, such as a document language, is `variant="tag"` with
+`style={tagStyle(color)}`. The colours are the nine pastels in `TAG_COLORS`
+(red, orange, yellow, green, cyan, blue, violet, pink, white). Both themes
+tint: light mode lays a half-strength wash of the pastel under a deep ink of
+the same hue, and dark mode a 16% wash under the pastel itself. A language
+uses `LanguageTag` from `ui/language-tag.tsx`, which keeps one colour per
+language (LaTeX blue, Typst orange, Markdown green, Quarto violet, BibTeX
+pink) everywhere it appears. Languages that show side by side never share a
+hue family, so blue and cyan never sit together.
 If a component keeps a map from its own states to a tone, map to
 `BadgeVariant` names, not colour classes.
+
+A setting that is a number on a scale, like the app font size, zoom, the
+editor and terminal font sizes, a text size, the tab size, the cursor width or
+the Typst formatter's line width and indent, is a `TickSlider` from
+`ui/tick-slider.tsx`: a thin accent track over labelled ticks, with the current
+value printed beside it. It saves
+once, when the thumb is let go or an arrow key moves it, and snaps to its `step`
+(half a pixel for font sizes, 5% for zoom, 10 columns for the line width). A
+size that can also follow another setting (Visual mode's Match editor) gets its
+own switch card above the slider's card, and the slider is disabled while the
+switch is on. A choice between two or three words, like the cursor height, is a
+`SegmentedControl`, not a select.
+
+A score out of five, like a model's speed or accuracy, is `RatingBars` from
+`ui/rating-bars.tsx`: short bars whose filled part is green at 4 or 5, amber
+at 3 and red below, with the score in its `aria-label`.
 
 A pill you press is a `Chip` from `ui/chip.tsx`, such as a preset in the
 inline AI box or a saved instruction. It tints on hover and focus, which a
@@ -49,8 +87,9 @@ colour. A chip that just runs something leaves `pressed` out.
 A box you tick is a `Checkbox` from `ui/checkbox.tsx`. It is round, like every
 other check in the app: an outlined circle, filled with the primary colour and
 a small bold tick once checked. A check that only shows a state, with nothing
-to press, is a `CheckBadge` from `ui/check-badge.tsx`, `primary` for what is
-selected and `success` for what is installed or connected.
+to press, is a `CheckBadge` from `ui/check-badge.tsx`. It is always green,
+whether it marks the chosen engine or an installed pack, so a screen never
+shows ticks in two colours. The chosen card also gets `SELECTED_BORDER`.
 
 A small set of controls floating over content, such as the zoom controls on an
 image or the app zoom level, is a `FloatingBar` from `ui/floating-bar.tsx`: a
@@ -75,14 +114,15 @@ default.
 
 A panel that slides in over a preview from its left or right edge, such as
 the PDF outline or the annotation list, is a `FloatingSidePanel` from
-`ui/floating-side-panel.tsx`. It brings the frosted card, the header with an
-icon, a title and a close button, and a body that scrolls. Give it `open`,
-`side`, `title`, `closeLabel` and `onClose`. `icon` sits before the title and
+`ui/floating-side-panel.tsx`. It brings the frosted card, the header with a
+title in the explorer's small capitals and a close button, and a body that
+scrolls. Give it `open`, `side`, `title`, `closeLabel` and `onClose`.
 `headerActions` sit before the close button. `ariaLabel` names the panel when
 the title alone is not enough. `width` is a CSS length and defaults to
 `19rem`, and the panel never grows wider than its container. A closed panel
 slides off towards its own edge and turns `inert`, so focus and clicks skip
-it. Its parent needs `relative`. `bodyClassName` changes the body padding.
+it, and a panel that mounts open slides in from that edge. Keep it mounted and
+switch `open`, so it can slide out too. Its parent needs `relative`. `bodyClassName` changes the body padding.
 `toolbar` holds rows that sit between the header and the body and never scroll,
 such as the PDF review's scope, counts and batch actions. `footer` holds actions
 that stay below the body while the body scrolls. Pass
@@ -136,6 +176,28 @@ button. All three take `size="compact"` for sidebars and cards. The same file
 has `EmptyIntro`, the eyebrow, heading and body that the research tools show
 before the first search, and the older `Empty`, `EmptyMedia`, `EmptyTitle` and
 `EmptyDescription` pieces for large empty pages.
+
+Empty states don't use icons. They show a drawing from `EmptyArt` in
+`ui/empty-art.tsx`, passed as the `icon` of `EmptyState` (or the `art` of
+`PanelState` in the editor sidebar). Each `name` is one scene: `settings`,
+`dictionary`, `snippets`, `skills`, `servers`, `packs`, `languages`, `logs`,
+`commands`, `templates`, `projects`, `search`, `noMatches` (global search),
+`outline`, `recycleBin` and `gitAccounts`, plus the larger `file` (no file
+open), `compileLog` (the empty compile log), `annotations`, `logCleared` (app
+logs) and `share` scenes. `file` and `compileLog` share `FannedPages`, the same
+three fanned pages, so the editor and the log pane line up side by side. `share`
+is a live document with people's carets: its photos are the website's people
+in `public/people/`, and the caret colours come from `remoteLabelColor`, as in
+the editor. The
+drawings use the theme tokens, so they follow light, dark and the accent
+colour, with the accent kept to one detail per scene. A new empty state gets a
+new scene in the same style: soft grey shapes, dashed outlines for what is
+missing, and one accent mark. Pass `className="max-w-[9rem]"` in sidebars and
+narrow panels. The scenes themselves live in `ui/empty-art-scenes.tsx` and load
+just after startup, so they stay out of the first bundle. `EmptyArt` draws its
+frame straight away, so nothing moves when a scene arrives. A new large scene
+also needs its name in `LARGE_EMPTY_ART` in `ui/empty-art.tsx`; the compiler
+flags a mismatch.
 
 An error line under a form or an action is an `InlineAlert` from
 `ui/inline-alert.tsx`: red text on a red tint that screen readers announce as
@@ -227,13 +289,16 @@ description and `icon` for a leading icon. `SettingsToggleRow` is a
 
 An Appearance tab that styles text, such as Notes or Visual mode, is built
 from `settings/AppearanceControls.tsx`. `AppearanceTabLayout` puts the options
-beside a sticky `AppearancePreviewFrame` and stacks them on narrow windows.
+beside a sticky `AppearancePreviewFrame` and stacks them on narrow windows. At
+150% app zoom and above it leaves the preview out, so the options start at the
+top.
 `SettingsGroup` is a titled block of rows. `TypefaceCards`, `FontRow`,
 `FontSizeRow`, `LineHeightRow`, `ChoiceRow`, `WidthCards`, `ToggleRow` and
 `ColorChoiceRow` read and write one setting by its key through
 `useAppearanceSetting`, and each shows a `ResetSetting` button once the value
-differs from its default. A font size list with a "follow another setting"
-choice passes `automatic` to `FontSizeControl`.
+differs from its default. A font size with a "follow another setting" choice
+passes `automatic` to `FontSizeRow`, which shows that choice as its own switch
+card above the slider.
 
 A tab strip inside a Settings section remembers its tab through
 `useSettingsTab` from `settings/use-settings-tab.ts`. Open Settings without a
@@ -274,7 +339,8 @@ window until it has one. `size="sm"` fits a menu row.
 A Lucide icon that is newer than the pinned lucide-react goes in
 `ui/extra-icons.ts`, made with `createLucideIcon` from the upstream SVG so it
 takes the same props and class names as the others. Delete it there once
-lucide-react ships it. Chat uses `MessagesCircle` from there.
+lucide-react ships it. Chat uses `MessagesCircle` from there, and the
+annotation review button uses `PencilSparkles`.
 
 A tile that starts something, with an icon, a name and a short hint, is a
 `TileButton` from `ui/tile-button.tsx`, such as a new note's starters or the
@@ -284,7 +350,11 @@ Hand-built menus and overflow lists use `MenuRow` from `ui/menu-row.tsx` for
 an icon and a label. Radix menus have their own items in
 `ui/dropdown-menu.tsx`. `DropdownMenuItemText` puts a small grey line under an
 item's label, for what the action applies to or why it is greyed out, and
-works inside a `ContextMenuItem` too. A menu
+works inside a `ContextMenuItem` too. The line is cut to one line by default,
+since menu items never wrap; pass `wrap` when it is a sentence that must be read
+in full, as in the search mode and model choice menus. A `DropdownMenuCheckboxItem` that sits
+among rows led by an icon takes `indicator="end"`, so its icon lines up with
+theirs and the check shows at the right end. A menu
 that opens from the right edge of the window takes `submenuSide="left"`, so its
 submenus open to the left and their chevrons sit on the left and point that way.
 A menu item's key goes in the `keys` prop of `DropdownMenuItem`,
@@ -399,6 +469,14 @@ last, from the end of the row. Every toolbar shares one fit:
 `useToolbarFit(controls, { metrics, showAllUntilMeasured })` returns the
 container ref, the `shown` and `hidden` controls and the `collapsed` flag, and
 `ToolbarMore` draws the More button and its menu.
+
+A tool group that should sit in the middle of a toolbar row, like the PDF
+preview's, measures with `useAvailableWidth({ centered: true })`. Its slot
+stays `flex-1` between the row's left and right ends, and the hook returns the
+width left once the wider side is mirrored on the other, plus `insetLeft` and
+`insetRight` padding that centres the slot on the row. When every control fits
+in that width the group is centred; when it doesn't, use `fullWidth` instead so
+no space is left empty while controls fold into More.
 
 A small action group, like the terminal's Split, New, Close and Settings
 buttons, is a `ToolbarGroup` from `ui/toolbar-group.tsx`. It's one bordered
@@ -523,7 +601,10 @@ or the margin is too small (Notes).
 
 Menus, dropdowns and popovers use the `FROSTED` surface from `lib/utils.ts`, the
 same one as the assistant's input. It is solid on Linux, and wherever the
-system can't blur or the reader asks for less transparency.
+system can't blur or the reader asks for less transparency. Every menu takes
+it, hand-built ones too: selection menus, listboxes, floating toolbars and
+context menus. None uses a solid `bg-popover`. Toolbar menu rows all start at
+the same left edge, with no inset, so their icons line up. Menu item labels stay on one line; the menu widens to fit the longest one.
 
 A download is a `DownloadButton` from `ui/download-button.tsx`, a round primary
 arrow with the action in its tooltip. A button with words, such as Download
@@ -544,12 +625,56 @@ the same 2 px border from `SELECTED_BORDER` in `ui/selected-border.ts`.
 A tab strip or switch shows its choice with a `SlidingHighlight` from
 `ui/sliding-highlight.tsx`, which slides to the chosen item. Put it first in a
 `relative isolate` row. `TabsList` and `SegmentedControl` already have one.
+The highlight under the chosen tab or segment is `ACCENT_HIGHLIGHT`, the solid
+accent in both themes, like the editor's Code, Visual and Both switch. The
+chosen label takes `ACCENT_HIGHLIGHT_TEXT`, so it stays readable on the accent.
+
+A resize line between panels, in any direction, turns the accent colour
+(`bg-primary`) while it is hovered, focused or dragged, and is the border colour
+otherwise. The accent line is 2 px (`w-0.5` or `h-0.5`) even when the grab area
+around it is wider.
 
 A list of sections down the side of a window, like the one in Settings or in
 the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`, with a
 `SlidingHighlight` in `NAV_HIGHLIGHT`'s colours behind them. The current item
-gets `aria-current="page"` and the highlight. The others tint on hover
-and on keyboard focus.
+gets `aria-current="page"` and the same highlight as a chosen tab: the solid
+accent, with its label and icon in the accent's foreground colour. The others tint on hover and on
+keyboard focus.
+
+The row of view icons across the top of the sidebar marks the chosen view
+with a `TabIndicator` from `ui/tab-indicator.tsx` instead of a filled
+background: a 3 px accent bar, 20 px wide, with rounded top corners and a flat
+bottom that sits on the row's bottom border, centred under the icon. The
+chosen icon keeps the foreground colour. It rides
+in a `SlidingHighlight` with `column` set, which follows the chosen item across
+and spans the row's full height, so the bar slides between views and always
+stands on the bottom line. The assistant's tab bar marks its open tab the same
+way, with the bar stretched under the tab's icon and title instead of a filled
+pill.
+
+Every colour choice uses Oleafly's own picker, never the system one.
+`ColorPickerPanel` from `ui/color-picker-panel.tsx` is the picker itself: a
+saturation and brightness area, a hue track, an eyedropper where the webview
+offers one, and a HEX, RGB or HSL field that takes typed values on Enter. Both
+sliders move with the arrow keys. A field that needs a colour uses
+`ColorPicker` from `ui/color-picker.tsx`: a round swatch (`CustomSwatch`,
+rainbow while empty) that opens the panel in a popover. A colour submenu, like
+a project's or a terminal's, ends its named swatches with a `CustomColorItem`
+from `ui/custom-color-item.tsx`: a Custom color submenu that holds the panel,
+since a popover would close with the menu, and ticks itself when the current
+colour is a custom one.
+
+A side list of resizable sections, like the files panel's Explorer, Task
+outputs, Outline and Structure, has a right-click menu of
+`ContextMenuCheckboxItem`s that show or hide each section. A section the view
+can't show right now stays in the list, greyed out.
+
+A side list whose rows each carry their own switch, like the snippet
+collections in Settings, uses card rows instead: a bordered `h-10` row with the
+icon, name and count in one button and the `Switch` in a fixed slot on the
+right. The chosen row gets `SELECTED_BORDER` and a `bg-primary/15` tint, so the
+switch stays visible on it. A row with no switch keeps the empty slot, so the
+counts line up, and the add action below is a dashed row of the same height.
 
 A row that shows where the current page sits, like the bar over an open note,
 is a `Breadcrumb` from `ui/breadcrumb.tsx`. Give it an `aria-label`, put a
@@ -707,7 +832,10 @@ the DOM itself, like an editor node view, uses the same classes through
 `BLOCK_FRAME`, `BLOCK_SURFACE`, `BLOCK_LABEL`, `BLOCK_ACTIONS`,
 `BLOCK_MESSAGE`, `BLOCK_CARD` and `BLOCK_REVEAL` (shown while the block is
 hovered or focused). A copy button built that way takes `COPY_BUTTON_CLASS`
-and `COPIED_FEEDBACK_MS` from `ui/copyable-block.tsx`.
+and `COPIED_FEEDBACK_MS` from `ui/copyable-block.tsx`. A one-line block, like a
+shell command to copy, passes `centered` to `CopyableBlock`, which centres a
+slightly smaller copy button on the line instead of hanging it from the top
+corner.
 
 Chat code blocks can carry more actions next to Copy. Wrap the conversation in
 `CodeBlockActionsProvider` from `ui/markdown.tsx` and pass it a component. The
@@ -846,12 +974,9 @@ Every swatch has an edge from `SWATCH_EDGE`, including the `ColorPicker` in a
 theme field. It is a border in 30% foreground, drawn outside the colour, so a
 swatch that matches the card behind it still shows up in light and dark mode.
 
-A menu row that opens the system colour picker, like Custom color under a
-project's colours, holds a `ColorPicker` and passes it `inputRef`. Its
-`onSelect` calls `preventDefault()` and clicks the input, so the menu stays
-open while the picker is up. Pass `onChange` through `useSettledValue` from
-`hooks/use-settled-value.ts`, so dragging around the picker saves once, after
-it stops.
+A colour that is saved somewhere slow, like a project's cover, passes the
+picker's `onChange` through `useSettledValue` from `hooks/use-settled-value.ts`,
+so dragging around the picker saves once, after it stops.
 
 A short list of named items, like the projects a dialog asks about, is a
 `DetailList` from `ui/detail-list.tsx`. Each item gets a `key`, a `title` and
@@ -933,6 +1058,10 @@ Every modal has the same surface. `DialogContent`, `ModalShell` and the New
 Project dialog carry `data-modal-surface`, which is `#181818` in the dark
 theme. Popovers and menus are frosted instead. A new modal that
 draws its own panel adds the attribute. Don't tint the panel underneath it.
+A viewer that should let the page show through, such as the image preview,
+passes `glass` to `ModalShell`: the panel takes `GLASS_PANEL` and carries
+`data-glass` in place of `data-modal-surface`, so the dark theme keeps it
+translucent.
 
 A `Dialog` is on the same modal stack as `ModalShell`. A dialog opened from
 Settings, or from another dialog, gets Escape, Tab and outside clicks to

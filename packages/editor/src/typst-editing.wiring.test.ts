@@ -106,6 +106,18 @@ describe("Typst editing inside the editor component", () => {
     mounted.unmount();
   });
 
+  it("pairs dollars in a Markdown file only while auto-closing is on", () => {
+    const paired = mount("notes.md", "Text ");
+    type(paired.view, "$");
+    expect(paired.view.state.doc.toString()).toBe("Text $$");
+    expect(paired.view.state.selection.main.head).toBe(6);
+    paired.mounted.unmount();
+    const plain = mount("notes.md", "Text ", false);
+    type(plain.view, "$");
+    expect(plain.view.state.doc.toString()).toBe("Text $");
+    plain.mounted.unmount();
+  });
+
   it("leaves Typst list markers alone in a LaTeX file", () => {
     const { view, mounted } = mount("main.tex", "- first");
     press(view, "Enter");

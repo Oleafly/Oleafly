@@ -30,6 +30,7 @@ import {
   visualProofreadingIssueGroup,
   visualProofreadingMessage,
 } from "./proofreading";
+import { cn, FROSTED } from "@/lib/utils";
 
 interface ProofreadingPopoverPosition {
   left: number;
@@ -259,7 +260,7 @@ export function ProofreadingPopover({
       aria-label={t(($) => $.editor.visual.proofreadingPanel)}
       data-proofreading-panel-issue={issue.id}
       tabIndex={-1}
-      className="fixed z-[70] m-0 w-80 max-w-[calc(100vw-1rem)] rounded-lg border bg-popover p-2.5 text-popover-foreground shadow-xl"
+      className={cn("fixed z-[70] m-0 w-80 max-w-[calc(100vw-1rem)] rounded-lg border p-2.5 text-popover-foreground shadow-xl", FROSTED)}
       style={
         position
           ? { left: position.left, top: position.top }

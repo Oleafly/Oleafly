@@ -57,9 +57,10 @@ describe("EditorToolbar wysiwyg toggle", () => {
   it("shows a Code/Visual segmented switch and calls onToggleWysiwyg when the Visual segment is clicked while off", () => {
     const onToggleWysiwyg = vi.fn();
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={onToggleWysiwyg} />);
-    expect(screen.getByTestId("editor-mode-code")).toHaveTextContent("Code");
+    expect(screen.getByTestId("editor-mode-code")).toHaveAccessibleName("Code");
     const visualBtn = screen.getByTestId("editor-mode-visual");
-    expect(visualBtn).toHaveTextContent("Visual");
+    expect(visualBtn).toHaveAccessibleName("Visual");
+    expect(visualBtn).toHaveTextContent("");
     expect(screen.queryByRole("button", { name: "Split" })).not.toBeInTheDocument();
     fireEvent.click(visualBtn);
     expect(onToggleWysiwyg).toHaveBeenCalledTimes(1);

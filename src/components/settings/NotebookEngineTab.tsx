@@ -64,7 +64,7 @@ function RemoveManagedButton({ tool }: Readonly<{ tool: NotebookTool }>) {
       danger
       type="button"
       size="sm"
-      variant="outline"
+      variant="secondary"
       className="ml-auto h-7 shrink-0"
       aria-label={t(($) => $.settings.engine.notebook.removeAria, { tool: NOTEBOOK_TOOL_LABELS[tool] })}
       disabled={removing !== null || notebookToolBusy(tool, installs, status)}
@@ -104,7 +104,7 @@ function ActiveToolCard({ tool, status }: Readonly<{ tool: NotebookTool; status:
         )}
         <span className="text-sm">{active ? installName(active) : NOTEBOOK_TOOL_LABELS[tool]}</span>
         {active && sourceBadge(active, sources)}
-        {active && <CheckBadge tone="success" />}
+        {active && <CheckBadge />}
         {active?.source === "managed" && <RemoveManagedButton tool={tool} />}
       </div>
       <p className="mt-1 text-[0.6875rem] text-muted-foreground">
@@ -250,7 +250,7 @@ function CheckAgainButton({ testId }: Readonly<{ testId: string }>) {
   const { t } = useTranslation(["settings"]);
   const recheck = useNotebookToolchainStore((s) => s.recheck);
   return (
-    <Button type="button" size="sm" variant="outline" className="mt-2 h-7" data-testid={testId} onClick={() => void recheck()}>
+    <Button type="button" size="sm" variant="secondary" className="mt-2 h-7" data-testid={testId} onClick={() => void recheck()}>
       {t(($) => $.settings.engine.notebook.languages.checkAgain)}
     </Button>
   );
@@ -312,33 +312,45 @@ function MissingRuntimeActions({
   );
 }
 
-function RuntimePackageActions({ name, runtime }: Readonly<{ name: "r" | "python"; runtime: LanguageRuntime }>) {
+function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; runtime: LanguageRuntime }>) {
   const { t } = useTranslation(["settings"]);
   const task = useNotebookToolchainStore((s) => s.runtimeTasks[name === "r" ? "r-packages" : "python-packages"]);
   const installPackages = useNotebookToolchainStore((s) => s.installRuntimePackages);
+  const entries = runtime.packages ?? [];
+  if (entries.length === 0) return null;
   const missing = missingRuntimePackages(runtime);
-  if (missing.length === 0) return null;
-  const packages = formatList(missing.map(packageLabel));
   return (
-    <>
-      <p className="mt-1 text-[0.6875rem] text-muted-foreground">
-        {t(($) => $.settings.engine.notebook.languages.packagesMissing, { packages })}
-      </p>
-      {task ? (
+    <div className="mt-2 border-l-2 pl-3" data-testid={`notebook-language-${name}-packages-list`}>
+      <ul className="space-y-1">
+        {entries.map((entry) => (
+          <li key={entry.name} data-testid={`notebook-package-${entry.name}`} className="flex items-center gap-2 text-xs">
+            <span>{packageLabel(entry.name)}</span>
+            {entry.installed ? (
+              <CheckBadge className="size-3.5" />
+            ) : (
+              <span className="text-muted-foreground">{t(($) => $.settings.engine.notebook.languages.packageMissing)}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {missing.length > 0 && task ? (
         <RuntimeTaskProgress task={task} testId={`notebook-language-${name}-packages-progress`} />
-      ) : (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="mt-2 h-7"
-          data-testid={`notebook-language-${name}-packages`}
-          onClick={() => void installPackages(name, missing)}
-        >
-          {t(($) => $.settings.engine.notebook.languages.installPackages, { packages })}
-        </Button>
-      )}
-    </>
+      ) : null}
+      {missing.length > 0 && !task ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="mt-2 h-7"
+            data-testid={`notebook-language-${name}-packages`}
+            onClick={() => void installPackages(name, missing)}
+          >
+            {t(($) => $.settings.engine.notebook.languages.installPackages, {
+              packages: formatList(missing.map(packageLabel)),
+            })}
+          </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -368,9 +380,9 @@ function LanguageRow({ name, runtime }: Readonly<{ name: LanguageRuntimeName; ru
           </p>
         )}
         {installable && !path && <MissingRuntimeActions name={installable} runtime={runtime} />}
-        {installable && path && runtime && <RuntimePackageActions name={installable} runtime={runtime} />}
+        {installable && path && runtime && <RuntimePackages name={installable} runtime={runtime} />}
       </div>
-      {path && <CheckBadge tone="success" />}
+      {path && <CheckBadge />}
     </div>
   );
 }
@@ -419,7 +431,7 @@ export function NotebookEngineTab({ tool }: Readonly<{ tool: NotebookTool }>) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs text-muted-foreground">{t(($) => $.settings.engine.notebook.error.load)}</p>
-        <Button type="button" size="sm" variant="outline" className="h-7" onClick={() => void refresh()}>
+        <Button type="button" size="sm" variant="secondary" className="h-7" onClick={() => void refresh()}>
           {t(($) => $.common.actions.retry)}
         </Button>
       </div>

@@ -5,11 +5,7 @@
       "title": "Servidores",
       "add": "Adicionar servidor",
       "loading": "Carregando os seus servidores…",
-      "loadFailed": "O Oleafly não conseguiu carregar os seus servidores.",
-      "empty": {
-        "title": "Nenhum servidor ainda",
-        "description": "Peça o endereço à pessoa que mantém o servidor do seu grupo e depois adicione o servidor aqui."
-      }
+      "loadFailed": "O Oleafly não conseguiu carregar os seus servidores."
     },
     "server": {
       "signedIn": "Conectado",
@@ -133,6 +129,83 @@
           "fail": "O seu relógio e o do servidor estão muito diferentes. Confira a data e a hora neste computador.",
           "info": "O seu relógio está um pouco diferente do relógio do servidor.",
           "skipped": "Não verificado porque uma verificação anterior falhou."
+        }
+      }
+    },
+    "setup": {
+      "title": "Configurar a colaboração",
+      "intro": "Um servidor repassa edições, comentários e arquivos entre as pessoas de um projeto. Cada pessoa mantém o projeto como arquivos de verdade no próprio computador e compila lá mesmo. Alterações feitas offline são sincronizadas depois. As pessoas fazem login com uma conta que já têm, como GitHub ou o login da universidade.",
+      "needs": "Você precisa de",
+      "stepGet": {
+        "title": "Obter um servidor",
+        "hint": "Escolha o caminho que combina com você."
+      },
+      "paths": {
+        "join": {
+          "name": "Entrar em um servidor",
+          "hint": "Alguém do seu grupo mantém um e pode passar o endereço para você."
+        },
+        "local": {
+          "name": "Testar neste computador",
+          "hint": "Só você consegue acessar. Bom para uma primeira olhada."
+        },
+        "host": {
+          "name": "Manter um para o seu grupo",
+          "hint": "Precisa de uma máquina Linux sempre ligada e de um nome de domínio."
+        }
+      },
+      "join": {
+        "ask": "Peça duas coisas à pessoa que mantém o servidor.",
+        "address": "O endereço dele, como {{example}}.",
+        "wayIn": "Uma forma de entrar. Ela adiciona você pelo endereço de e-mail, pelo nome de usuário do GitHub ou pelo domínio da sua instituição.",
+        "link": "Se o servidor enviou um e-mail para você, o link Add to Oleafly nele adiciona o servidor por você."
+      },
+      "local": {
+        "docker": "Docker Desktop neste computador, ou Docker no Linux.",
+        "github": "Uma conta no GitHub, para criar um app de login para o servidor. O servidor não inicia sem uma forma de fazer login.",
+        "appTitle": "Crie um app de login no GitHub.",
+        "appBody": "No GitHub, abra Settings, depois Developer settings, depois OAuth apps, e escolha New OAuth App. Digite estes dois endereços. Depois copie o ID do cliente e gere um segredo do cliente.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Abrir Developer settings no GitHub",
+        "startTitle": "Inicie o servidor.",
+        "startBody": "Execute isto em um terminal, com o seu ID do cliente e o segredo no lugar dos marcadores.",
+        "codeTitle": "Encontre o código de configuração.",
+        "codeBody": "Execute isto e procure a linha que começa com Setup code.",
+        "note": "O servidor de teste para quando este computador entra em suspensão, e ninguém mais consegue acessá-lo."
+      },
+      "host": {
+        "machineTitle": "Uma máquina Linux sempre ligada.",
+        "machineBody": "Uma pequena máquina virtual de uma empresa de hospedagem basta para começar. De um Mac ou de um PC com Windows, conecte-se a ela por SSH.",
+        "domain": "Um nome de domínio, como {{example}}, que aponte para a máquina, com as portas 80 e 443 abertas.",
+        "signInTitle": "Uma forma de as pessoas fazerem login.",
+        "signInBody": "Um app OAuth do GitHub, ou o login da sua universidade via OpenID Connect. O e-mail é opcional. Com ele, o servidor pode enviar convites.",
+        "installTitle": "Execute o instalador nessa máquina.",
+        "installBody": "Ele instala o Docker se precisar e configura o HTTPS. Ele pergunta o seu domínio, um nome para o servidor e como as pessoas fazem login, e mostra o endereço de callback a informar ao GitHub ou à sua universidade.",
+        "codeTitle": "Guarde o código de configuração.",
+        "codeBody": "Ao terminar, o instalador mostra um código de configuração de uso único. Para vê-lo de novo, execute isto na máquina.",
+        "note": "Os projetos não são criptografados no servidor, então rode-o em uma máquina em que o seu grupo confie.",
+        "guide": "Ler o guia do servidor",
+        "guideHint": "Também cobre Docker Compose, Coolify, Render, Railway e Linux sem Docker."
+      },
+      "stepAdd": {
+        "title": "Adicionar aqui",
+        "join": "Escolha Adicionar servidor, digite o endereço e faça login com uma das opções que o servidor oferece. O navegador abre para o login. O Oleafly nunca vê a sua senha.",
+        "local": "Escolha Adicionar servidor e digite {{address}}, com a parte http, porque senão o Oleafly usa https. Digite o código de configuração e depois faça login com o GitHub. Você se torna o administrador do servidor.",
+        "host": "Escolha Adicionar servidor, digite o endereço do seu servidor e o código de configuração, e depois faça login. A primeira pessoa a usar o código se torna o administrador do servidor, então cole-o só no Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Abrir o que foi compartilhado com você",
+          "body": "Projetos compartilhados com você aparecem na sua biblioteca em Compartilhados com você. Se o servidor disser que você ainda não está na lista, peça ao administrador para adicionar você."
+        },
+        "local": {
+          "title": "Compartilhar um projeto",
+          "body": "Compartilhe um dos seus projetos no servidor de teste para ver como funciona. Para escrever com outras pessoas, configure um servidor que elas consigam acessar."
+        },
+        "host": {
+          "title": "Deixar o seu grupo entrar",
+          "body": "Em Gerenciar servidor, adicione pessoas pelo endereço de e-mail, pelo nome de usuário do GitHub ou pelo domínio da sua instituição. Depois envie a elas o endereço do servidor. Elas adicionam o servidor do mesmo jeito que você."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Este projeto é uma pasta fora do Oleafly. O Oleafly copia a pasta para a sua biblioteca e compartilha essa cópia. A pasta original não é alterada.",
     "editCopy": "Esta é a cópia compartilhada. De agora em diante, edite esta, não a pasta original.",
     "serverLabel": "Servidor",
-    "noServers": "Primeiro faça login em um servidor de colaboração e depois volte para compartilhar.",
-    "noServersYet": "Adicione um servidor de colaboração e faça login para compartilhar este projeto.",
+    "noServers": "Primeiro faça login em um servidor de colaboração e depois volte para compartilhar",
+    "noServersYet": "Adicione um servidor de colaboração e faça login para compartilhar este projeto",
     "addOleafly": "Adicionar o servidor do Oleafly",
     "openSettings": "Abrir as configurações de Colaboração",
     "checking": "Verificando o projeto…",
@@ -565,8 +638,8 @@
     "uploading": "Enviando figuras e outros arquivos: {{done}} de {{total}}",
     "saving": "Salvando o projeto no servidor…",
     "failed": "O compartilhamento não terminou, então nada foi compartilhado.",
-    "projectNotesShared": "As notas do projeto são compartilhadas com todos neste projeto. As notas pessoais continuam privadas.",
-    "personalNotesPrivate": "As notas pessoais continuam privadas. Só as notas da pasta de notas do projeto são compartilhadas.",
+    "projectNotesShared": "As notas do projeto são compartilhadas com todos neste projeto. As notas pessoais continuam privadas",
+    "personalNotesPrivate": "As notas pessoais continuam privadas. Só as notas da pasta de notas do projeto são compartilhadas",
     "unlinkOverleaf": "Desvincular do Overleaf",
     "unlinkOverleafDescription": "A edição ao vivo para neste projeto. Sua cópia continua neste computador, e seus coautores mantêm o projeto online como está."
   },

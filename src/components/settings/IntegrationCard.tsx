@@ -45,7 +45,7 @@ export function IntegrationConnected({
       data-testid={testId}
       className="flex items-start gap-1.5 text-xs text-emerald-700 dark:text-emerald-300"
     >
-      <CheckBadge tone="success" className="mt-px" />
+      <CheckBadge className="mt-px" />
       {children}
     </p>
   );
@@ -61,7 +61,7 @@ export function IntegrationBusyButton({
 }: Readonly<{
   busy: boolean;
   disabled?: boolean;
-  variant?: "default" | "outline";
+  variant?: "default" | "secondary";
   testId?: string;
   onClick: () => void;
   children: ReactNode;

@@ -109,7 +109,7 @@ describe("IntegrationBusyButton", () => {
     expect(container.querySelector(".animate-spin")).toBeNull();
 
     rerender(
-      <IntegrationBusyButton busy variant="outline" testId="action" onClick={onClick}>
+      <IntegrationBusyButton busy variant="secondary" testId="action" onClick={onClick}>
         {ACTION}
       </IntegrationBusyButton>,
     );

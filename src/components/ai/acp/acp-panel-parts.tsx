@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next";
 import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { AssistantLayoutParts, AssistantScopeLayout, AssistantScopeWork } from "@/components/ai/assistant-scope";
@@ -10,6 +9,7 @@ import type { SlashItem } from "@/components/ai/composer/types";
 import { useProjectStripItems } from "@/components/ai/composer/use-project-strip";
 import { scrollToEndSlot } from "@/components/ai/conversation-lazy";
 import { AssistantHome } from "@/components/ai/home/AssistantHome";
+import { OleaflyAssistantMascot } from "@/components/branding/OleaflyAssistantMascot";
 import { LazyQueuedPrompts } from "@/components/ai/LazyQueuedPrompts";
 import type { AssistantScopeModelMemory } from "@/components/ai/scope-model-memory";
 import { useConversationFollow } from "@/components/ai/use-conversation-follow";
@@ -82,11 +82,6 @@ export interface AcpWorkspaceAssistantProps {
   turnExtras?: (turnId: string) => ReactNode;
   work?: AssistantScopeWork;
   warm?: boolean;
-}
-
-function homeSubtitle(t: TFunction<["common", "ai"]>, session: AcpSession | undefined, agent: string, project: string | null) {
-  if (session?.status === "ready") return t(($) => $.ai.acp.readySubtitle, { agent });
-  return project ? t(($) => $.ai.acp.projectSubtitle, { project }) : undefined;
 }
 
 function panelPhase(starting: boolean, session: AcpSession | undefined, running: boolean): AssistantLayoutParts["phase"] {
@@ -470,12 +465,8 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     <>
       <AssistantHome
         section="lead"
-        before={agentId ? (
-          <span className="flex size-16 items-center justify-center rounded-2xl border bg-background shadow-sm">
-            <AgentLogo agentId={agentId} size={30} />
-          </span>
-        ) : null}
-        subtitle={homeSubtitle(t, session, shownName, projectName)}
+        before={<OleaflyAssistantMascot />}
+        subtitle={projectName ? t(($) => $.ai.conversation.projectSubtitle, { project: projectName }) : undefined}
         skills={skills}
         onPickSkill={pickSkill}
       />
@@ -548,8 +539,6 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
       <AssistantHome
         section="shelf"
         skills={skills}
-        showSkills={!!session}
-        showQuickStarts={quickStarts.length > 0}
         quickStarts={quickStarts}
         onPickSkill={pickSkill}
         onOpenSkills={openSkillsSettings}

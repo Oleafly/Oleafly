@@ -3,6 +3,7 @@ import { ImageIcon, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cutMiddle } from "@/components/ai/composer/composer-input";
 import type { AttachmentKind, ComposerAttachment } from "@/components/ai/composer/types";
+import { useGallery } from "@/components/ai/attachment-gallery";
 import { useAttachmentUrl } from "@/components/ai/composer/use-attachment-url";
 import { FileIcon } from "@/components/files/fileIcon";
 import { Button } from "@/components/ui/button";
@@ -58,18 +59,27 @@ function RemoveButton({ item, onRemove, className }: Readonly<{ item: ChipItem; 
   );
 }
 
-function TilePreview({ item, thumbnail, onClose }: Readonly<{ item: ChipItem; thumbnail: string; onClose: () => void }>) {
+function TileGallery({
+  items,
+  start,
+  onClose,
+}: Readonly<{ items: readonly ChipItem[]; start: number; onClose: () => void }>) {
+  const { index, nav } = useGallery(items.length, start);
+  const item = items[index];
   const { url } = useAttachmentUrl(item.scope ?? null, storedRef(item));
   return (
     <Suspense fallback={null}>
-      <AttachmentPreviewDialog open name={item.name} url={url ?? thumbnail} onClose={onClose} />
+      <AttachmentPreviewDialog open name={item.name} url={url ?? item.thumbnailUrl ?? null} nav={nav} onClose={onClose} />
     </Suspense>
   );
 }
 
-function ImageTile({ item, onRemove }: Readonly<{ item: ChipItem; onRemove?: (id: string) => void }>) {
+function ImageTile({
+  item,
+  onRemove,
+  onOpen,
+}: Readonly<{ item: ChipItem; onRemove?: (id: string) => void; onOpen: () => void }>) {
   const { t } = useTranslation(["common", "ai"]);
-  const [open, setOpen] = useState(false);
   const stored = useAttachmentUrl(item.scope ?? null, item.thumbnailUrl ? undefined : storedRef(item));
   const thumbnail = item.status === "ready" ? (item.thumbnailUrl ?? stored.url) : null;
   return (
@@ -89,7 +99,7 @@ function ImageTile({ item, onRemove }: Readonly<{ item: ChipItem; onRemove?: (id
           <button
             type="button"
             disabled={!thumbnail}
-            onClick={() => setOpen(true)}
+            onClick={onOpen}
             aria-label={t(($) => $.ai.attachments.preview, { name: item.name })}
             className={cn(
               TILE_FRAME,
@@ -112,7 +122,6 @@ function ImageTile({ item, onRemove }: Readonly<{ item: ChipItem; onRemove?: (id
           />
         )}
       </div>
-      {open && thumbnail && <TilePreview item={item} thumbnail={thumbnail} onClose={() => setOpen(false)} />}
     </WithError>
   );
 }
@@ -162,6 +171,7 @@ export function AttachmentChips({
   items: readonly ChipItem[];
   onRemove?: (id: string) => void;
 }>) {
+  const [openAt, setOpenAt] = useState<number | null>(null);
   if (items.length === 0) return null;
   const images = items.filter(isImage);
   const files = items.filter((item) => !isImage(item));
@@ -169,11 +179,14 @@ export function AttachmentChips({
     <>
       {images.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2">
-          {images.map((item) => (
-            <ImageTile key={item.id} item={item} onRemove={onRemove} />
+          {images.map((item, index) => (
+            <ImageTile key={item.id} item={item} onRemove={onRemove} onOpen={() => setOpenAt(index)} />
           ))}
         </div>
       )}
+      {openAt !== null && images.length > 0 ? (
+        <TileGallery items={images} start={Math.min(openAt, images.length - 1)} onClose={() => setOpenAt(null)} />
+      ) : null}
       {files.length > 0 && (
         <div className="mb-2 flex flex-col gap-1">
           {files.map((item) => (

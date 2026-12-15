@@ -94,7 +94,9 @@
     "skipped": "{{name}} skickades inte.",
     "dropUnreadable": "{{names}} kunde inte läsas.",
     "notReplayed": "Filer från en äldre version kan inte skickas igen: {{names}}.",
-    "preview": "Förhandsvisa {{name}}"
+    "preview": "Förhandsvisa {{name}}",
+    "previousImage": "Föregående bild",
+    "nextImage": "Nästa bild"
   },
   "chat": {
     "plan": {
@@ -252,11 +254,13 @@
       "noMicrophone": "Ingen mikrofon hittades.",
       "noSpeech": "Inget tal hördes. Kontrollera att rätt mikrofon är vald i inställningarna för diktering.",
       "modelMissing": "Dikteringsmodellen är inte nedladdad.",
-      "download": "Ladda ner modell ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Laddar ner modell ({{progress}})",
       "downloadFailed": "Nedladdningen misslyckades: {{message}}",
-      "failed": "Dikteringen misslyckades: {{message}}"
+      "failed": "Dikteringen misslyckades: {{message}}",
+      "settingsMenu": "Dikteringsinställningar",
+      "model": "Modell",
+      "notDownloaded": "Inte nedladdad",
+      "moreSettings": "Fler dikteringsinställningar",
+      "chooseModel": "Välj en modell"
     }
   },
   "commands": {
@@ -552,8 +556,6 @@
     "loadEarlier": "Läs in tidigare aktivitet",
     "starting": "Startar {{agent}}",
     "startingFallback": "agenten",
-    "readySubtitle": "{{agent}} är klar i det här projektet",
-    "projectSubtitle": "Arbetar med \"{{project}}\"",
     "signInFallback": "Logga in via den här agentens CLI och anslut sedan igen.",
     "reconnectAfterSignIn": "Anslut igen efter inloggningen",
     "reconnect": "Anslut till konversationen igen",
@@ -1154,8 +1156,8 @@
     },
     "view": {
       "label": "Visa",
-      "chat": "Agent",
-      "diff": "Jämförelse"
+      "chat": "Agentchatt",
+      "diff": "Jämförelsevy"
     },
     "approvalNotice": "{{title}} väntar på ditt godkännande",
     "splitRight": "Dela åt höger",

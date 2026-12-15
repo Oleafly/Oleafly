@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Note text size",
-        "description": "Set the size of note text.",
-        "custom": "Custom",
-        "customLabel": "Custom note text size in pixels"
+        "description": "Set the size of note text."
       },
       "lineHeight": {
         "label": "Note line height",

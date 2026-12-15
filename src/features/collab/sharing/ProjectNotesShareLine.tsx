@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { NotebookPen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,7 +35,7 @@ export async function hasProjectNotes(projectId: string): Promise<boolean> {
   return batchesDeclareNote(projectId, unread, 0);
 }
 
-export function ProjectNotesShareLine({ projectId }: Readonly<{ projectId: string }>) {
+export function ProjectNotesShareLine({ projectId, className }: Readonly<{ projectId: string; className?: string }>) {
   const { t } = useTranslation(["collab"]);
   const notesOn = useSettingsStore((state) => state.notes);
   const note = useFilesStore((state) => isNoteProject(state.projects.find((entry) => entry.id === projectId)));
@@ -60,8 +61,10 @@ export function ProjectNotesShareLine({ projectId }: Readonly<{ projectId: strin
 
   if (!shown || found === null) return null;
   return (
-    <p data-testid="collab-share-project-notes" className="flex items-start gap-1.5 text-xs text-muted-foreground">
-      <NotebookPen aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+    <p data-testid="collab-share-project-notes" className={cn("flex items-start gap-1.5 text-xs text-muted-foreground", className)}>
+      <span aria-hidden className="flex h-4 shrink-0 items-center">
+        <NotebookPen className="size-3.5" />
+      </span>
       <span>
         {found ? t(($) => $.collab.share.projectNotesShared) : t(($) => $.collab.share.personalNotesPrivate)}
       </span>

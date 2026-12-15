@@ -39,9 +39,9 @@
     "welcomeDescription": "LaTeX, Typst ve Markdown yazın, derleyin ve redaksiyondan geçirin. Atıfları yönetin, PDF'leri inceleyin, değişiklikleri Git ile izleyin ve seçtiğiniz yapay zeka modelleriyle çalışın.",
     "loading": "Kitaplığınız okunuyor…",
     "noBookmarksTitle": "Henüz yer imi yok",
-    "noBookmarksDescription": "Eklemek için bir kitabın üzerine gelip yer imine tıklayın.",
+    "noBookmarksDescription": "Eklemek için bir kitabın üzerine gelip yer imine tıklayın",
     "noMatchesTitle": "Eşleşme yok",
-    "noMatchesDescription": "Geçerli filtrelerle eşleşen proje yok.",
+    "noMatchesDescription": "Geçerli filtrelerle eşleşen proje yok",
     "columns": {
       "name": "Ad",
       "type": "Tür",

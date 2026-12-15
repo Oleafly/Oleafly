@@ -241,10 +241,10 @@
         "discard": "Değişiklikleri at",
         "emptyFile": "Dosya şu ana kadar boş.",
         "help": {
-          "comments": "# ile başlayan açıklamalar burada kaydettiğinizde korunur, ancak bir onay kartındaki \"Bu projede her zaman\" seçimi dosyayı onlar olmadan yeniden yazar.",
+          "comments": "<hash>#</hash> ile başlayan açıklamalar burada kaydettiğinizde korunur, ancak bir onay kartındaki \"Bu projede her zaman\" seçimi dosyayı onlar olmadan yeniden yazar.",
           "modes": "İlk tablo, <modesTable>[\"$approval_modes\"]</modesTable>, proje başına onay kipini belirler: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> veya <custom>\"custom\"</custom>. Listelenmeyen bir proje Benim için onayla kipini kullanır.",
           "openProject": "Açık proje, {{name}}, şu kimliğe sahip: <projectId>{{id}}</projectId>.",
-          "projectIds": "Proje kimlikleri, ~/.oleafly/projects altındaki klasör adlarıdır.",
+          "projectIds": "Proje kimlikleri, <path>~/.oleafly/projects</path> altındaki klasör adlarıdır.",
           "rules": "Sonra proje kimliği başına bir tablo gelir ve her araç için bir kural tutar: <allow>\"allow\"</allow> aracı sormadan çalıştırır, <deny>\"deny\"</deny> ise reddeder. Deny kuralları Tam erişim dahil her kipte geçerlidir. Allow kuralları yalnızca Özel kipte etkilidir.",
           "toolNames": "Kullanabileceğiniz araç adları: <names>{{names}}</names> ve Araçlar listesindeki tam adıyla her MCP aracı."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Becerilerde ve alan rafında ara",
-        "empty": "Eşleşen beceri yok",
+        "empty": "Aramanızla eşleşen beceri yok",
         "placeholder": "Becerilerde ara"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Asistanın ileti kutusuna konuşun. Konuşma bu bilgisayarda yazıya dökülür ve bilgisayardan hiç çıkmaz. Dikte en iyi düz metinde çalışır. Sesli söylenen denklemler ve LaTeX komutları kötü sonuç verir.",
+      "about": "Dikte hakkında",
       "unsupported": "Dikte için macOS 13.3 veya sonrası gerekir.",
       "unsupportedProcessor": "Dikte için AVX2 destekli bir işlemci gerekir ve bu bilgisayarın işlemcisinde bu destek yok.",
       "model": {
         "label": "Dikte modeli",
         "description": "Hugging Face üzerinden bir kez indirilir ve bu bilgisayarda saklanır. Büyük modeller daha doğru ama daha yavaştır.",
-        "fast": "Hızlı (base, {{size}})",
-        "accurate": "Hassas (small, {{size}})",
-        "best": "En iyi (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Hızlı (base)",
+          "small": "Hassas (small)",
+          "best": "En iyi (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Model",
+          "speed": "Hız",
+          "accuracy": "Doğruluk",
+          "size": "Boyut",
+          "status": "Durum"
+        },
+        "speedRating": "Hız: 5 üzerinden {{value}}",
+        "accuracyRating": "Doğruluk: 5 üzerinden {{value}}",
         "ready": "İndirildi",
-        "downloading": "İndiriliyor {{progress}}",
         "download": "İndir",
         "downloadFailed": "İndirme başarısız oldu: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "Dikte ederken Enter tuşunun ne yaptığı. Escape iptal eder.",
         "insert": "Durdur ve ekle",
         "send": "Durdur, ekle ve gönder"
+      },
+      "hold": {
+        "label": "Kaydetmek için basılı tut",
+        "description": "Konuşurken dikte kısayolunu basılı tutun. Bıraktığınızda kayıt durur ve metin eklenir."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Kaynak düzenleyicinin metin boyutunu belirleyin.",
-        "label": "Düzenleyici yazı tipi boyutu",
-        "custom": "Özel",
-        "customLabel": "Piksel cinsinden özel düzenleyici yazı tipi boyutu"
+        "label": "Düzenleyici yazı tipi boyutu"
       },
       "ghostCompletion": {
         "description": "Olası tamamlamayı imlecin ardında gösterir. Kabul etmek için Tab tuşuna basın.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Projelerin kitaplıkta nasıl dizileceğini seçin.",
-        "grid": "Izgara",
-        "label": "Varsayılan ana ekran görünümü",
-        "list": "Liste"
+        "label": "Varsayılan ana ekran görünümü"
       },
       "markers": {
         "badges": "Tür etiketleri",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Metin boyutu",
-        "description": "Görsel kipteki metnin boyutunu ayarlayın. Düzenleyiciyle aynı, düzenleyici yazı tipi boyutunu izler.",
-        "customLabel": "Piksel cinsinden özel Görsel kip metin boyutu"
+        "description": "Görsel moddaki metin boyutunu ayarlayın.",
+        "matchDescription": "Görsel moddaki metin düzenleyicinin yazı tipi boyutunu izler."
       },
       "lineHeight": {
         "label": "Satır yüksekliği",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "{{family}} yazı tipi bu projeye eklendi. Adıyla kullanın, örneğin {{example}}.",
     "fontAlreadyInProject": "{{family}} yazı tipi bu projede zaten var.",
     "yourTemplates": {
-      "toggle": "Şablonlarınızı yönet",
+      "toggle": "Özel şablonları yönet",
       "import": "Şablon içe aktar",
-      "empty": "Henüz kendi şablonunuz yok. Buradan bir şablon içe aktarın, bir projeyi menüsünden şablon olarak kaydedin ya da şablon galerisinde yeni bir şablon oluşturun.",
+      "empty": "Henüz kendi şablonunuz yok. Buradan bir şablon içe aktarın, bir projeyi menüsünden şablon olarak kaydedin ya da şablon galerisinde yeni bir şablon oluşturun",
       "aiDescription": "Yapay zeka ile oluşturulan şablon",
       "customDescription": "Şablonunuz",
       "deleteTitle": "Şablonu sil",
@@ -1577,7 +1588,7 @@
       "tooltip": "Oleafly küçük kalsın diye ek şablon paketleri istendiğinde indirilir. Bir paketin şablonlarını çevrimdışı kullanmak için paketi buradan indirin ya da yer açmak için sonradan kaldırın."
     },
     "dictionaries": {
-      "empty": "Henüz ek dil indirilmedi.",
+      "empty": "Henüz ek dil indirilmedi",
       "heading": "Yazım sözlükleri",
       "note": "Bir dili indirmek için Genel bölümünden seçin. Birlikte gelen beş paket her zaman kullanılabilir ve burada listelenmez.",
       "tooltip": "Oleafly ile beş dil paketi gelir. Diğer diller, yazım sözlüğü olarak seçtiğinizde istendiğinde indirilir ve sonrasında çevrimdışı çalışsın diye burada tutulur. Birini kaldırmak yer açar ve uygulama ayarına döner."
@@ -1607,7 +1618,7 @@
       "refresh": "Yeni paketleri denetle",
       "searchPacks": "Paketlerde ara",
       "searchTemplates": "Şablonlarda ara",
-      "noPacks": "Eşleşen paket yok",
+      "noPacks": "Aramanızla eşleşen paket yok",
       "noTemplates": "Eşleşen şablon yok",
       "loading": "Şablonlar yükleniyor",
       "loadFailed": "Bu paket yüklenemedi.",
@@ -1878,7 +1889,7 @@
           "python": "Python 3'ü paket yöneticinizle kurun, örneğin sudo apt install python3 python3-venv. Sonra yeniden denetleyin."
         },
         "installYourself": "{{name}} uygulamasını web sitesinden kurun, sonra yeniden denetleyin.",
-        "packagesMissing": "Kurulu değil: {{packages}}",
+        "packageMissing": "Yüklü değil",
         "installPackages": "{{packages}} kur"
       },
       "codeNote": "Bir belgedeki kod, yalnızca Derleme menüsünde o proje için kod çalıştırmaya izin verdikten sonra çalışır.",
@@ -1961,7 +1972,8 @@
       "title": "Bu kodu {{host}} üzerinde girin",
       "waiting": "Tarayıcıda işlemi bitirmeniz bekleniyor…"
     },
-    "empty": "Henüz hesap yok. Adresle bağladığınız projeler, gönderim ve çekmeyi yine kendi Git oturum bilgilerinizle veya SSH anahtarınızla yapar.",
+    "emptyTitle": "Henüz hesap yok",
+    "empty": "Adresle bağladığınız projeler, gönderim ve çekmeyi yine kendi Git oturum bilgilerinizle veya SSH anahtarınızla yapar",
     "notice": {
       "signedIn": "{{host}} üzerinde {{login}} olarak oturum açıldı.",
       "signedOut": "{{host}} oturumu kapatıldı."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Yapılandırma düzenleyici"
       },
       "empty": {
-        "description": "Asistana yeni araçlar vermek için bir sunucu ekleyin ya da başka bir düzenleyicide zaten kullandıklarınızı içe aktarın.",
+        "description": "Asistana yeni araçlar vermek için bir sunucu ekleyin ya da başka bir düzenleyicide zaten kullandıklarınızı içe aktarın",
         "title": "Eklenmiş sunucu yok"
       },
       "hideRegistry": "Kayıt defterini gizle",
@@ -2474,7 +2486,7 @@
       "titleInProject": "{{project}} projesinde kapatılan bulgular"
     },
     "global": {
-      "emptyDescription": "Buraya eklediğiniz sözcükler her projede redaksiyon tarafından atlanır.",
+      "emptyDescription": "Buraya eklediğiniz sözcükler her projede redaksiyon tarafından atlanır",
       "overleafSynced": "Bir proje Overleaf üzerinde canlı olduğu sürece Overleaf hesabınızdaki öğrenilmiş sözcüklerle eşitlenir.",
       "scope": "Her projede geçerlidir"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Projeye özel terimler eklemek için bir proje açın.",
-      "emptyDescription": "Bu proje için eklenen sözcükler yalnızca burada redaksiyon tarafından atlanır.",
+      "emptyDescription": "Bu proje için eklenen sözcükler yalnızca burada redaksiyon tarafından atlanır",
       "terms_one": "{{used}} / {{limit}} terim",
       "terms_other": "{{used}} / {{limit}} terim"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Dikteyi başlat",
-        "description": "Asistanın ileti kutusuna dikte etmeye başlar. Siz bir tuş seçene kadar tuş atanmaz."
+        "description": "Asistanın mesaj kutusuna dikte etmeye başlar ve asistan kapalıysa açar. Kaydetmek için basılı tut açıkken konuştuğunuz sürece tuşları basılı tutun."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "Bugün",
       "yesterday": "Dün"
     },
-    "count_one": "{{count}} kayıt",
-    "count_other": "{{count}} kayıt",
-    "filteredCount_one": "{{shown}} / {{count}} kayıt",
-    "filteredCount_other": "{{shown}} / {{count}} kayıt",
-    "newestFirst": "En yeniler önce",
     "privateDetails": "Gizli, dışa aktarırken dahil edilmez",
-    "copyEntry": "Kaydı kopyala",
+    "copyEntry": "Günlüğü kopyala",
     "copied": "Kopyalandı",
     "loading": "Günlükler okunuyor",
     "loadFailed": "Günlükler okunamadı.",
     "retry": "Tekrar dene",
     "empty": {
       "title": "Günlük kaydı yok",
-      "description": "Derlemeler ve hatalar oluştukça burada görünür."
+      "description": "Derlemeler ve hatalar oluştukça burada görünür"
     },
     "noMatch": {
       "title": "\"{{query}}\" ile eşleşen kayıt yok",
       "levelTitle": "Bu düzeyde kayıt yok",
-      "description": "Başka bir arama ya da düzey deneyin.",
+      "description": "Başka bir arama ya da düzey deneyin",
       "clearSearch": "Aramayı temizle",
       "showAll": "Tüm düzeyleri göster"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "Zip arşivi"
-    }
+    },
+    "viewFull": "Günlüğün tamamını göster",
+    "windowTitle": "Oleafly günlüğü"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "{{name}} koleksiyonunu kullan",
       "search": "Ada, tetikleyiciye veya metne göre ara",
       "language": "Dil",
-      "allLanguages": "Tüm diller",
+      "allLanguages": "Tümü",
       "expands": "Genişleme",
       "anyExpand": "Her şekilde",
       "newSnippet": "Yeni parçacık",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "{{name}} parçacığını geri yükle",
       "wraps": "sarar",
       "noTrigger": "yok",
-      "noMatches": "Eşleşen parçacık yok.",
+      "noMatches": "Eşleşen parçacık yok",
       "shown": "{{shown}}/{{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "{{name}} paketini kullan",
       "importIntro": "Bir VS Code parçacık dosyası seçin (.json veya .code-snippets). Dosya, kapatabileceğiniz veya değiştirebileceğiniz ayrı bir koleksiyon olur.",
-      "choose": "Dosya seç",
+      "dropHere": "Parçacık dosyasını buraya bırakın",
+      "dropHint": "ya da seçmek için tıklayın",
       "fileLabel": "Parçacık dosyası",
       "imported_one": "{{count}} parçacık {{collection}} koleksiyonuna aktarıldı.",
       "imported_other": "{{count}} parçacık {{collection}} koleksiyonuna aktarıldı.",

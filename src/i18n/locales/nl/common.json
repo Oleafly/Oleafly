@@ -137,5 +137,13 @@
     "styleRule": "De editor voor stijlregels initialiseren…",
     "figure": "Figuur invoegen initialiseren…",
     "saveSnippet": "Opslaan als fragment initialiseren…"
+  },
+  "colorPicker": {
+    "area": "Verzadiging en helderheid",
+    "areaValue": "Verzadiging {{saturation}}%, helderheid {{brightness}}%",
+    "hue": "Tint",
+    "eyedropper": "Kleur van het scherm kiezen",
+    "format": "Kleurnotatie",
+    "value": "Kleurwaarde"
   }
 }

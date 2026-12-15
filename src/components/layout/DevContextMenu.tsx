@@ -5,6 +5,7 @@ import { MenuRow } from "@/components/ui/menu-row";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { lazy } from "@/lib/preloadable";
 import { openDevtools } from "@/lib/tauri";
+import { cn, FROSTED } from "@/lib/utils";
 
 const QueryDevtools = import.meta.env.DEV
   ? lazy(() =>
@@ -65,7 +66,7 @@ export function DevContextMenu() {
     {devtools}
     <div
       ref={menuRef}
-      className="fixed z-[300] min-w-[160px] overflow-hidden rounded-md border bg-popover p-1 text-sm shadow-lg"
+      className={cn("fixed z-[300] min-w-[160px] overflow-hidden rounded-md border p-1 text-sm shadow-lg", FROSTED)}
       style={{ top, left }}
     >
       <MenuRow

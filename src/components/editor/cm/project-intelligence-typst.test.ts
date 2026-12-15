@@ -368,7 +368,7 @@ describe("Typst completion edge cases", () => {
     expect(labels(completeIn(viewFor(doc))).sort()).toEqual(["deep/plot.png", "figure.png"]);
   });
 
-  it("refuses to insert a path once the document moved on", () => {
+  it("inserts the path over what was typed after the list opened", () => {
     const doc = '#image("';
     install({ "main.typ": doc }, "main.typ", ["figures/a.png"]);
     const view = viewFor(doc);
@@ -376,7 +376,7 @@ describe("Typst completion edge cases", () => {
     view.dispatch({ changes: { from: doc.length, insert: "x" } });
     const option = present(result.options.find((candidate) => candidate.label === "figures/a.png"));
     (option.apply as NonNullable<Exclude<Completion["apply"], string>>)(view, option, result.from, view.state.doc.length);
-    expect(view.state.doc.toString()).toBe(`${doc}x`);
+    expect(view.state.doc.toString()).toBe(`${doc}figures/a.png`);
   });
 
   it("shows a binding whose parameter list never closes as a variable", () => {
@@ -406,6 +406,25 @@ describe("Typst completion edge cases", () => {
     const main = "#cite(<kn";
     install({ "main.typ": main, "refs.bib": bib }, "main.typ");
     expect(labels(completeIn(viewFor(main)))).toEqual(["knuth84"]);
+    expect(labels(completeIn(viewFor('#cite(label("kn')))).toEqual(["knuth84"]);
+  });
+
+  it("offers no citations once the #cite call is closed", () => {
+    install({ "main.typ": "", "refs.bib": "@book{knuth84, title={T}}" }, "main.typ");
+    expect(labels(completeIn(viewFor('#cite(<knuth84>) wrote "kn')))).not.toContain("knuth84");
+    expect(
+      labels(completeIn(viewFor('#cite(<knuth84>)\n\n#figure(image("a.png")) <kn'))),
+    ).not.toContain("knuth84");
+  });
+
+  it("offers no bindings or citations inside a string", () => {
+    install(
+      { "main.typ": "#let accent = red\n", "refs.bib": "@book{knuth84, title={T}}" },
+      "main.typ",
+    );
+    expect(labels(completeIn(viewFor('#let accent = red\n#text(fill: rgb("#ac')))).not.toContain("accent");
+    expect(labels(completeIn(viewFor('#let s = "mail @kn')))).not.toContain("knuth84");
+    expect(labels(completeIn(viewFor("#let accent = red\n#ac")))).toContain("accent");
   });
 
   it("skips the current-file fallback for very large text and reuses it for the same text", () => {

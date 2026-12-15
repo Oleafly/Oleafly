@@ -10,6 +10,9 @@ export const GLASS_PANEL =
 
 export const WINDOW_GLASS = "bg-background/45 dark:bg-background/40";
 
+export const CHROME_GLASS =
+  "border border-foreground/15 bg-background/75 shadow-none backdrop-blur-2xl backdrop-saturate-150 dark:bg-background/65";
+
 export const WHITE_PANEL = "border border-border bg-card shadow-xl";
 
 export const isMac =

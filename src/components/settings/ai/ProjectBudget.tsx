@@ -72,7 +72,7 @@ export function ProjectBudget() {
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={save.isPending || Number.isNaN(Number(value)) || value.trim() === ""}
           onClick={() => save.mutate(Number(value))}
         >

@@ -212,7 +212,7 @@ function EditorKeyRows() {
                     setEditing(definition.id);
                     setError("");
                   }}
-                  className="rounded-md focus-visible:bg-focus focus-visible:text-focus-foreground"
+                  className="rounded-md focus-visible:text-foreground focus-visible:[&_kbd]:border-primary"
                 >
                   {active && <RecordingChip label={t(($) => $.settings.shortcuts.application.recording)} />}
                   {!active && current && <KbdShortcut keys={current} size="lg" />}
@@ -366,7 +366,7 @@ function ApplicationShortcutRow({
               setRecording(true);
               setError("");
             }}
-            className="rounded-md focus-visible:bg-focus focus-visible:text-focus-foreground"
+            className="rounded-md focus-visible:text-foreground focus-visible:[&_kbd]:border-primary"
           >
             {recording ? (
               <RecordingChip label={t(($) => $.settings.shortcuts.application.recording)} />

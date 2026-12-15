@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const KBD_SIZES = {
   sm: "h-4 min-w-4 px-1 text-[0.625rem]",
   default: "h-5 min-w-5 px-1 text-xs",
-  lg: "h-7 min-w-7 rounded-md border bg-background px-2 text-sm text-foreground",
+  lg: "h-7 min-w-7 rounded-md border border-transparent bg-secondary px-2 text-sm text-secondary-foreground",
 } as const;
 
 type KbdSize = keyof typeof KBD_SIZES;

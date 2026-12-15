@@ -63,7 +63,10 @@
     "copyPathFailed": "Không sao chép được đường dẫn. Hãy kiểm tra quyền truy cập bộ nhớ tạm và thử lại."
   },
   "explorer": {
-    "resizeSections": "Đổi kích thước {{first}} và {{second}}"
+    "resizeSections": "Đổi kích thước {{first}} và {{second}}",
+    "sectionViews": "Chế độ xem mục",
+    "sectionViewsHint": "Mục được đánh dấu sẽ hiện ở đây khi có nội dung. {{explorer}}, {{outline}} và {{structure}} được đánh dấu sẵn.",
+    "sectionViewsAbout": "Giới thiệu về chế độ xem mục"
   },
   "intelligence": {
     "badges": {
@@ -123,8 +126,8 @@
     "ariaLabel": "Dàn ý tài liệu",
     "collapseHeading": "Thu gọn {{title}}",
     "collapseAll": "Thu gọn tất cả tiêu đề",
-    "empty": "Không có mục hay include trong tài liệu này.",
-    "emptyDetail": "Thêm tiêu đề mục để tạo dàn ý có thể điều hướng.",
+    "empty": "Không có mục hay include trong tài liệu này",
+    "emptyDetail": "Thêm tiêu đề mục để tạo dàn ý có thể điều hướng",
     "entryCount_other": "{{count}} mục dàn ý",
     "expandHeading": "Mở rộng {{title}}",
     "expandAll": "Mở rộng tất cả tiêu đề",
@@ -191,6 +194,7 @@
     "closeOthers": "Đóng các tab khác",
     "closeTab": "Đóng {{title}}",
     "color": "Màu",
+    "customColor": "Màu tuỳ chỉnh",
     "dropRefused_other": "{{count}} tên tệp có ký tự điều khiển, nên terminal sẽ không gõ chúng.",
     "errors": {
       "input": "shell không thể nhận đầu vào",
@@ -224,6 +228,7 @@
     "newTerminal": "Terminal mới",
     "openInTerminal": "Mở trong terminal",
     "settings": "Cài đặt terminal",
+    "minimize": "Thu nhỏ terminal",
     "starting": "Đang khởi động shell của dự án…",
     "stop": {
       "closeMany": "Đóng các terminal",

@@ -519,9 +519,13 @@ describe("useSettingsStore reset", () => {
     expect(localStorage.getItem("oleafly.editor.fileMoveReferences")).toBe("ask");
   });
 
-  it("rejects a tab size outside the offered set", () => {
+  it("takes a whole tab size from 1 to 8 and rejects anything else", () => {
     const settings = useSettingsStore.getState();
     settings.setEditorTabSize(3);
+    expect(useSettingsStore.getState().editorTabSize).toBe(3);
+    settings.setEditorTabSize(9);
+    expect(useSettingsStore.getState().editorTabSize).toBe(4);
+    settings.setEditorTabSize(2.5);
     expect(useSettingsStore.getState().editorTabSize).toBe(4);
     settings.setEditorTabSize(8);
     expect(useSettingsStore.getState().editorTabSize).toBe(8);
@@ -557,7 +561,7 @@ describe("editor keymap migration", () => {
   it("falls back to the default mode for an unknown stored value", async () => {
     lsValues.clear();
     lsValues.set("oleafly.editor.keymap", "acme");
-    lsValues.set("oleafly.editor.tabSize", "7");
+    lsValues.set("oleafly.editor.tabSize", "12");
     lsValues.set("oleafly.editor.lineHeight", "huge");
     lsValues.set("oleafly.editor.fileMoveReferences", "sometimes");
     vi.resetModules();

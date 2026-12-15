@@ -243,7 +243,6 @@
     "importExport": "Import und Export"
   },
   "shell": {
-    "noFileOpenTab": "Keine Datei geöffnet",
     "closeFile": "{{name}} schließen",
     "closeDiffTab": "Vergleich {{name}} schließen",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Seite konnte nicht angezeigt werden: {{detail}}",
     "binaryFile": "Binärdatei. Keine Vorschau verfügbar.",
     "managedFileReadOnly": "{{file}} wird von Oleafly verwaltet und ist hier schreibgeschützt. Projekteinstellungen ändern Sie über Oleafly selbst, nicht durch Bearbeiten dieser Datei.",
-    "noFileOpen": "Keine Datei geöffnet.",
-    "noFileOpenHint": "Wählen Sie eine Datei aus dem Baum, um mit dem Bearbeiten zu beginnen.",
+    "noFileOpen": "Keine Datei geöffnet",
+    "noFileOpenHint": "Wählen Sie eine Datei aus dem Baum, um mit dem Bearbeiten zu beginnen",
     "linkedFileReadOnly": "{{file}} verweist auf eine Datei außerhalb dieses Ordners und lässt sich hier nicht bearbeiten. Ändern Sie sie dort, wo sie liegt, zum Beispiel in Zotero.",
     "diffOnDisk": "Auf dem Datenträger",
     "assistantTab": "Vom Assistenten geöffnet",
@@ -449,7 +448,6 @@
     "clear": "Leeren",
     "clearAria": "Kompilierprotokoll leeren",
     "clearHint": "Dieses Protokoll und seine Fehler bis zum nächsten Kompilieren ausblenden. Die Ausgabedateien bleiben erhalten.",
-    "cleared": "Protokoll geleert. Das nächste Kompilieren schreibt ein neues.",
     "empty": "Hier erscheint die Ausgabe des Kompilierens.",
     "scrollToTop": "Nach oben scrollen",
     "scrollToBottom": "Nach unten scrollen",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "Wird heruntergeladen…",
     "fontPackFailed": "Das Schriftpaket konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "compiledIn": "In {{seconds}} s ohne Warnungen oder Fehler kompiliert.",
-    "compiledClean": "Ohne Warnungen oder Fehler kompiliert."
+    "compiledClean": "Ohne Warnungen oder Fehler kompiliert.",
+    "clearedTitle": "Keine Kompilierprotokolle",
+    "clearedHint": "Das nächste Kompilieren schreibt ein neues"
   },
   "diff": {
     "reloadFailed": "Der Vergleich konnte nicht neu geladen werden. Schließen Sie diesen Reiter und öffnen Sie ihn erneut.",
@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "Standardumgebung von LaTeX",
         "documentEnvironment": "Umgebung aus dem Dokument",
+        "openEnvironment": "offene Umgebung",
         "package": "LaTeX-Paket",
         "documentClass": "LaTeX-Dokumentklasse",
         "label": "Label",

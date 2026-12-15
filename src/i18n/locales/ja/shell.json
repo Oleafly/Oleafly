@@ -70,7 +70,7 @@
     "tools": "ツール"
   },
   "commandPalette": {
-    "empty": "結果が見つかりません。",
+    "empty": "結果が見つかりません",
     "label": "コマンドパレット",
     "placeholder": "コマンドを入力または検索…"
   },
@@ -905,8 +905,8 @@
     }
   },
   "projectSearch": {
-    "hint": "このプロジェクトのファイル全体を検索します。",
-    "noResults": "結果がありません。",
+    "hint": "このプロジェクトのファイル全体を検索します",
+    "noResults": "結果がありません",
     "placeholder": "プロジェクト内を検索…",
     "title": "検索"
   },
@@ -995,12 +995,12 @@
       "localFirst": "Oleafly はローカルファーストです。すべてのプロジェクトはあなたのディスク上にあります:",
       "plainFolders": "各プロジェクトは普通のフォルダです。Git の履歴は任意で、Git サーバーにプッシュしない限り、何もこのマシンの外には出ません。",
       "recycleBin": {
-        "clearAll": "すべて削除",
+        "clearAll": "ゴミ箱を空にする",
         "clearFailed": "ごみ箱を空にできませんでした。",
         "clearPartial_other": "{{count}} 件のプロジェクトを完全に削除しました。残りはごみ箱に残っています。",
         "clearedCount_other": "{{count}} 件のプロジェクトを完全に削除しました。",
-        "clearing": "削除中…",
-        "confirmClearAction": "ごみ箱を空にする",
+        "clearing": "空にしています…",
+        "confirmClearAction": "ゴミ箱を空にする",
         "confirmClearDescription": "現在ごみ箱にあるすべてのプロジェクトが、ファイルと Git の履歴ごと完全に削除されます。この操作は取り消せません。",
         "confirmClearTitle_other": "ごみ箱から {{count}} 件のプロジェクトを削除しますか？",
         "confirmDeleteAction": "完全に削除",
@@ -1010,7 +1010,7 @@
         "deleteOne": "{{name}} を完全に削除",
         "deleted": "「{{name}}」を完全に削除しました。",
         "deletedAt": "削除日 {{date}} · {{size}}",
-        "empty": "ごみ箱は空です。",
+        "empty": "ごみ箱は空です",
         "loading": "ごみ箱を読み込み中…",
         "restore": "復元",
         "restoreFailed": "「{{name}}」を復元できませんでした。",

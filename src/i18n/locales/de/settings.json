@@ -241,10 +241,10 @@
         "discard": "Änderungen verwerfen",
         "emptyFile": "Die Datei ist bislang leer.",
         "help": {
-          "comments": "Kommentare, die mit # beginnen, bleiben beim Speichern hier erhalten, doch die Wahl „Immer in diesem Projekt“ auf einer Freigabekarte schreibt die Datei ohne sie neu.",
+          "comments": "Kommentare, die mit <hash>#</hash> beginnen, bleiben beim Speichern hier erhalten, doch die Wahl „Immer in diesem Projekt“ auf einer Freigabekarte schreibt die Datei ohne sie neu.",
           "modes": "Die erste Tabelle, <modesTable>[\"$approval_modes\"]</modesTable>, legt den Freigabemodus je Projekt fest: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> oder <custom>\"custom\"</custom>. Ein nicht aufgeführtes Projekt nutzt Für mich freigeben.",
           "openProject": "Das geöffnete Projekt, {{name}}, hat die ID <projectId>{{id}}</projectId>.",
-          "projectIds": "Projekt-IDs sind die Ordnernamen unter ~/.oleafly/projects.",
+          "projectIds": "Projekt-IDs sind die Ordnernamen unter <path>~/.oleafly/projects</path>.",
           "rules": "Danach folgt eine Tabelle je Projekt-ID mit einer Regel pro Werkzeug: <allow>\"allow\"</allow> führt das Werkzeug ohne Nachfrage aus, <deny>\"deny\"</deny> verweigert es. Deny-Regeln gelten in jedem Modus, auch bei Vollzugriff. Allow-Regeln greifen nur im Modus Eigene Regeln.",
           "toolNames": "Werkzeugnamen, die Sie verwenden können: <names>{{names}}</names> sowie jedes MCP-Werkzeug unter seinem vollen Namen aus der Liste Werkzeuge."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Skills und das Fachregal durchsuchen",
-        "empty": "Keine passenden Skills",
+        "empty": "Keine Skills passen zu Ihrer Suche",
         "placeholder": "Skills durchsuchen"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Sprechen Sie in das Nachrichtenfeld des Assistenten. Die Sprache wird auf diesem Computer transkribiert und verlässt ihn nie. Diktieren eignet sich am besten für Fließtext. Gesprochene Formeln und LaTeX-Befehle werden schlecht erkannt.",
+      "about": "Über das Diktieren",
       "unsupported": "Diktieren erfordert macOS 13.3 oder neuer.",
       "unsupportedProcessor": "Diktieren erfordert einen Prozessor mit AVX2, und der Prozessor dieses Computers hat es nicht.",
       "model": {
         "label": "Diktiermodell",
         "description": "Wird einmal von Hugging Face heruntergeladen und auf diesem Computer gespeichert. Größere Modelle sind genauer, aber langsamer.",
-        "fast": "Schnell (base, {{size}})",
-        "accurate": "Genau (small, {{size}})",
-        "best": "Beste Qualität (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Schnell (base)",
+          "small": "Genau (small)",
+          "best": "Beste Qualität (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Modell",
+          "speed": "Geschwindigkeit",
+          "accuracy": "Genauigkeit",
+          "size": "Größe",
+          "status": "Status"
+        },
+        "speedRating": "Geschwindigkeit: {{value}} von 5",
+        "accuracyRating": "Genauigkeit: {{value}} von 5",
         "ready": "Heruntergeladen",
-        "downloading": "Wird heruntergeladen ({{progress}})",
         "download": "Herunterladen",
         "downloadFailed": "Der Download ist fehlgeschlagen: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "Was Enter beim Diktieren tut. Esc bricht ab.",
         "insert": "Beenden und einfügen",
         "send": "Beenden, einfügen und senden"
+      },
+      "hold": {
+        "label": "Zum Aufnehmen halten",
+        "description": "Halten Sie das Diktierkürzel gedrückt, während Sie sprechen. Beim Loslassen endet die Aufnahme und der Text wird eingefügt."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Legen Sie die Textgröße im Quelltexteditor fest.",
-        "label": "Schriftgröße des Editors",
-        "custom": "Benutzerdefiniert",
-        "customLabel": "Benutzerdefinierte Schriftgröße des Editors in Pixeln"
+        "label": "Schriftgröße des Editors"
       },
       "ghostCompletion": {
         "description": "Die wahrscheinliche Vervollständigung hinter dem Cursor anzeigen. Mit Tab übernehmen Sie sie.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Wählen Sie, wie Projekte in der Bibliothek angeordnet werden.",
-        "grid": "Raster",
-        "label": "Standardansicht der Startseite",
-        "list": "Liste"
+        "label": "Standardansicht der Startseite"
       },
       "markers": {
         "badges": "Typ-Etiketten",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Textgröße",
-        "description": "Legen Sie die Größe des Texts im visuellen Modus fest. Wie der Editor übernimmt die Schriftgröße des Editors.",
-        "customLabel": "Benutzerdefinierte Textgröße im visuellen Modus in Pixeln"
+        "description": "Legt die Textgröße im visuellen Modus fest.",
+        "matchDescription": "Text im visuellen Modus folgt der Schriftgröße des Editors."
       },
       "lineHeight": {
         "label": "Zeilenhöhe",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "{{family}} wurde zu diesem Projekt hinzugefügt. Verwenden Sie die Schrift über ihren Namen, zum Beispiel {{example}}.",
     "fontAlreadyInProject": "{{family}} ist bereits in diesem Projekt vorhanden.",
     "yourTemplates": {
-      "toggle": "Ihre Vorlagen verwalten",
+      "toggle": "Eigene Vorlagen verwalten",
       "import": "Vorlage importieren",
-      "empty": "Noch keine eigenen Vorlagen. Importieren Sie hier eine, speichern Sie ein Projekt über sein Menü als Vorlage oder erzeugen Sie eine in der Vorlagengalerie.",
+      "empty": "Noch keine eigenen Vorlagen. Importieren Sie hier eine, speichern Sie ein Projekt über sein Menü als Vorlage oder erzeugen Sie eine in der Vorlagengalerie",
       "aiDescription": "Mit KI erzeugte Vorlage",
       "customDescription": "Ihre Vorlage",
       "deleteTitle": "Vorlage löschen",
@@ -1577,7 +1588,7 @@
       "tooltip": "Zusätzliche Vorlagenpakete werden bei Bedarf geladen, damit Oleafly klein bleibt. Laden Sie hier ein Paket, um seine Vorlagen offline zu nutzen, oder entfernen Sie es später, um Platz zu schaffen."
     },
     "dictionaries": {
-      "empty": "Es sind noch keine zusätzlichen Sprachen geladen.",
+      "empty": "Es sind noch keine zusätzlichen Sprachen geladen",
       "heading": "Rechtschreibwörterbücher",
       "note": "Wählen Sie im Bereich Allgemein eine Sprache, um sie zu laden. Die fünf enthaltenen Pakete sind immer verfügbar und stehen hier nicht.",
       "tooltip": "Fünf Sprachpakete liegen Oleafly bei. Jede andere Sprache wird bei Bedarf geladen, sobald Sie sie als Rechtschreibwörterbuch wählen, und bleibt hier, damit sie danach offline funktioniert. Wer eines entfernt, gewinnt den Platz zurück und fällt auf die Einstellung der App zurück."
@@ -1607,7 +1618,7 @@
       "refresh": "Nach neuen Paketen suchen",
       "searchPacks": "Pakete durchsuchen",
       "searchTemplates": "Vorlagen durchsuchen",
-      "noPacks": "Keine passenden Pakete",
+      "noPacks": "Keine Pakete passen zu Ihrer Suche",
       "noTemplates": "Keine passenden Vorlagen",
       "loading": "Vorlagen werden geladen",
       "loadFailed": "Dieses Paket konnte nicht geladen werden.",
@@ -1878,7 +1889,7 @@
           "python": "Installieren Sie Python 3 mit Ihrer Paketverwaltung, zum Beispiel sudo apt install python3 python3-venv. Prüfen Sie dann erneut."
         },
         "installYourself": "Installieren Sie {{name}} von der Website und prüfen Sie dann erneut.",
-        "packagesMissing": "Nicht installiert: {{packages}}",
+        "packageMissing": "Nicht installiert",
         "installPackages": "{{packages}} installieren"
       },
       "codeNote": "Code in einem Dokument wird erst ausgeführt, nachdem Sie Code für dieses Projekt im Kompiliermenü erlaubt haben.",
@@ -1961,7 +1972,8 @@
       "title": "Geben Sie diesen Code auf {{host}} ein",
       "waiting": "Warten, bis Sie im Browser fertig sind…"
     },
-    "empty": "Noch keine Konten. Projekte, die Sie über eine Adresse verknüpfen, pushen und pullen weiterhin mit Ihrer eigenen Git-Anmeldung oder Ihrem SSH-Schlüssel.",
+    "emptyTitle": "Noch keine Konten",
+    "empty": "Projekte, die Sie über eine Adresse verknüpfen, pushen und pullen weiterhin mit Ihrer eigenen Git-Anmeldung oder Ihrem SSH-Schlüssel",
     "notice": {
       "signedIn": "Bei {{host}} als {{login}} angemeldet.",
       "signedOut": "Von {{host}} abgemeldet."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Editor für die Konfiguration"
       },
       "empty": {
-        "description": "Fügen Sie einen Server hinzu, um dem Assistenten neue Werkzeuge zu geben, oder importieren Sie die, die Sie in einem anderen Editor schon nutzen.",
+        "description": "Fügen Sie einen Server hinzu, um dem Assistenten neue Werkzeuge zu geben, oder importieren Sie die, die Sie in einem anderen Editor schon nutzen",
         "title": "Keine Server hinzugefügt"
       },
       "hideRegistry": "Register ausblenden",
@@ -2474,7 +2486,7 @@
       "titleInProject": "Ausgeblendete Funde in {{project}}"
     },
     "global": {
-      "emptyDescription": "Wörter, die Sie hier hinzufügen, überspringt die Korrekturprüfung in jedem Projekt.",
+      "emptyDescription": "Wörter, die Sie hier hinzufügen, überspringt die Korrekturprüfung in jedem Projekt",
       "overleafSynced": "Wird mit den gelernten Wörtern in Ihrem Overleaf-Konto abgeglichen, solange ein Projekt bei Overleaf live ist.",
       "scope": "Gilt für jedes Projekt"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Öffnen Sie ein Projekt, um projektbezogene Begriffe hinzuzufügen.",
-      "emptyDescription": "Wörter, die für dieses Projekt hinzugefügt werden, überspringt die Korrekturprüfung nur hier.",
+      "emptyDescription": "Wörter, die für dieses Projekt hinzugefügt werden, überspringt die Korrekturprüfung nur hier",
       "terms_one": "{{used}} / {{limit}} Begriff",
       "terms_other": "{{used}} / {{limit}} Begriffe"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Diktat starten",
-        "description": "Das Diktieren in das Nachrichtenfeld des Assistenten starten. Es ist keine Taste festgelegt, bis Sie eine wählen."
+        "description": "Das Diktieren in das Nachrichtenfeld des Assistenten starten und den Assistenten öffnen, falls er geschlossen ist. Ist Zum Aufnehmen halten an, halten Sie die Tasten gedrückt, während Sie sprechen."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "Heute",
       "yesterday": "Gestern"
     },
-    "count_one": "{{count}} Eintrag",
-    "count_other": "{{count}} Einträge",
-    "filteredCount_one": "{{shown}} von {{count}} Eintrag",
-    "filteredCount_other": "{{shown}} von {{count}} Einträgen",
-    "newestFirst": "Neueste zuerst",
     "privateDetails": "Privat, wird beim Export weggelassen",
-    "copyEntry": "Eintrag kopieren",
+    "copyEntry": "Protokoll kopieren",
     "copied": "Kopiert",
     "loading": "Protokolle werden gelesen",
     "loadFailed": "Die Protokolle konnten nicht gelesen werden.",
     "retry": "Erneut versuchen",
     "empty": {
       "title": "Keine Protokolleinträge",
-      "description": "Builds und Fehler erscheinen hier, sobald sie auftreten."
+      "description": "Builds und Fehler erscheinen hier, sobald sie auftreten"
     },
     "noMatch": {
       "title": "Keine Einträge passen zu „{{query}}“",
       "levelTitle": "Keine Einträge auf dieser Stufe",
-      "description": "Versuchen Sie eine andere Suche oder Stufe.",
+      "description": "Versuchen Sie eine andere Suche oder Stufe",
       "clearSearch": "Suche löschen",
       "showAll": "Alle Stufen anzeigen"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "ZIP-Archiv"
-    }
+    },
+    "viewFull": "Ganzes Protokoll anzeigen",
+    "windowTitle": "Oleafly-Protokoll"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "{{name}} verwenden",
       "search": "Name, Auslöser oder Text suchen",
       "language": "Sprache",
-      "allLanguages": "Alle Sprachen",
+      "allLanguages": "Alle",
       "expands": "Auslösung",
       "anyExpand": "Beliebig",
       "newSnippet": "Neuer Textbaustein",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "{{name}} wiederherstellen",
       "wraps": "umschließt",
       "noTrigger": "keiner",
-      "noMatches": "Keine passenden Textbausteine.",
+      "noMatches": "Keine passenden Textbausteine",
       "shown": "{{shown}} von {{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "{{name}} verwenden",
       "importIntro": "Wählen Sie eine Textbausteindatei aus VS Code (.json oder .code-snippets). Sie wird zu einer eigenen Sammlung, die Sie ausschalten oder ändern können.",
-      "choose": "Datei auswählen",
+      "dropHere": "Textbausteindatei hier ablegen",
+      "dropHint": "oder klicken, um eine auszuwählen",
       "fileLabel": "Textbausteindatei",
       "imported_one": "{{count}} Textbaustein in {{collection}} importiert.",
       "imported_other": "{{count}} Textbausteine in {{collection}} importiert.",

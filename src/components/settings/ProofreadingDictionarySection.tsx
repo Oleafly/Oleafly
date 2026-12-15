@@ -1,15 +1,12 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { BookMarked, Plus, RotateCcw, Search, Trash2, X,
-  Eye,
-  CircleHelp,
-} from "lucide-react";
+import { Plus, RotateCcw, Search, Trash2, X, Eye, CircleHelp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Button, DANGER_HOVER } from "@/components/ui/button";
@@ -21,6 +18,7 @@ import { useSettingsTab } from "@/components/settings/use-settings-tab";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { Switch } from "@/components/ui/switch";
 import {
+  TabCount,
   Tabs,
   TabsContent,
   TabsList,
@@ -120,9 +118,7 @@ function WordChips({
     return (
       <Empty className="gap-4 py-8">
         <EmptyHeader>
-          <EmptyMedia variant="icon" className="size-10 rounded-lg">
-            <BookMarked className="size-5" />
-          </EmptyMedia>
+          <EmptyArt name="dictionary" className="max-w-[11rem]" />
           <EmptyTitle className="text-sm">
             {t(($) => $.settings.proofreading.words.emptyTitle)}
           </EmptyTitle>
@@ -367,7 +363,7 @@ function TurnedOffFindings({
         {suppressedCount > 0 && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="shrink-0"
             onClick={onClearSuppressed}
@@ -509,12 +505,7 @@ export function ProofreadingDictionarySection() {
             className="gap-1.5"
           >
             {t(($) => $.settings.proofreading.tabs.global)}
-            <Badge
-              variant="default"
-              className="min-w-5 px-1.5 text-[0.625rem] tabular-nums"
-            >
-              {formatNumber(global.length)}
-            </Badge>
+            <TabCount value={formatNumber(global.length)} />
           </TabsTrigger>
           <TabsTrigger
             value="projects"
@@ -522,12 +513,7 @@ export function ProofreadingDictionarySection() {
             className="gap-1.5"
           >
             {t(($) => $.settings.proofreading.tabs.projects)}
-            <Badge
-              variant="default"
-              className="min-w-5 px-1.5 text-[0.625rem] tabular-nums"
-            >
-              {formatNumber(projectEntries.length)}
-            </Badge>
+            <TabCount value={formatNumber(projectEntries.length)} />
           </TabsTrigger>
         </TabsList>
         <TabsContent value="global" className="space-y-3">

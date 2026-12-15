@@ -85,15 +85,23 @@ pub enum Phase {
     Transcribing,
 }
 
+#[derive(Default)]
+struct Settled {
+    text: String,
+    samples: usize,
+}
+
 struct Live {
     stop: Arc<AtomicBool>,
     worker: JoinHandle<()>,
+    settled: Arc<Mutex<Settled>>,
 }
 
 impl Live {
-    fn end(self) {
+    fn end(self) -> Settled {
         self.stop.store(true, Ordering::SeqCst);
         let _ = self.worker.join();
+        std::mem::take(&mut *lock(&self.settled))
     }
 }
 
@@ -202,7 +210,9 @@ impl Session {
         }
         let live = self.live_every.map(|every| {
             let stop = Arc::new(AtomicBool::new(false));
+            let settled = Arc::new(Mutex::new(Settled::default()));
             let listener = Listener {
+                settled: settled.clone(),
                 cache: self.cache.clone(),
                 capture: capture.clone(),
                 model: request.model.spec().path(&self.models),
@@ -215,7 +225,11 @@ impl Session {
             let worker = std::thread::Builder::new()
                 .name("oleafly-dictation-live".into())
                 .spawn(move || listener.run());
-            worker.ok().map(|worker| Live { stop, worker })
+            worker.ok().map(|worker| Live {
+                stop,
+                worker,
+                settled,
+            })
         });
         *state = State::Recording(Active {
             recording: Some(recording),
@@ -246,15 +260,14 @@ impl Session {
         if let Some(recording) = active.recording {
             recording.stop();
         }
-        if let Some(live) = active.live {
-            live.end();
-        }
+        let settled = active.live.map(Live::end).unwrap_or_default();
         let samples = std::mem::take(&mut *lock(&active.capture)).into_samples();
+        let rest = samples.get(settled.samples..).unwrap_or_default();
         let model = active.request.model.spec().path(&self.models);
         let events = active.events;
         let result = self.cache.transcribe(
             &model,
-            &samples,
+            rest,
             active.request.language.as_deref(),
             active.request.fallback_language.as_deref(),
             &cancelled,
@@ -264,14 +277,21 @@ impl Session {
                 }
             },
         );
+        drop(samples);
         *lock(&self.state) = State::Idle;
         if cancelled.load(Ordering::SeqCst) {
             return Err(DictationFailure::Cancelled);
         }
-        result.map_err(|error| match error {
-            EngineError::Cancelled => DictationFailure::Cancelled,
-            EngineError::Failed(message) => DictationFailure::Failed { message },
-        })
+        result
+            .map(|tail| {
+                let mut text = settled.text;
+                append(&mut text, tail.trim());
+                text
+            })
+            .map_err(|error| match error {
+                EngineError::Cancelled => DictationFailure::Cancelled,
+                EngineError::Failed(message) => DictationFailure::Failed { message },
+            })
     }
 
     pub fn cancel(&self) {
@@ -310,6 +330,7 @@ fn cancel(mut state: MutexGuard<'_, State>) {
 }
 
 struct Listener {
+    settled: Arc<Mutex<Settled>>,
     cache: Arc<ModelCache>,
     capture: Arc<Mutex<Capture>>,
     model: PathBuf,
@@ -361,6 +382,10 @@ impl Listener {
                 append(&mut settled, text.trim());
                 committed += cut;
                 tail.drain(..cut);
+                *lock(&self.settled) = Settled {
+                    text: settled.clone(),
+                    samples: committed,
+                };
             }
             let Some(text) = self.transcribe(&tail) else {
                 return;

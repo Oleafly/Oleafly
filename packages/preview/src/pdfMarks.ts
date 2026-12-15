@@ -214,7 +214,9 @@ function showActive(layer: DrawnLayer, marks: readonly PdfMark[]): void {
       continue;
     }
     const colors = badgeColors(mark);
-    node.style.background = node.ownerDocument.activeElement === node ? colors.focused : colors.resting;
+    const focused = node.ownerDocument.activeElement === node;
+    node.style.background = focused ? colors.focused : colors.resting;
+    node.style.color = focused ? "white" : colors.ink;
   }
 }
 

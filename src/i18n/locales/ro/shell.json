@@ -72,7 +72,7 @@
     "tools": "Instrumente"
   },
   "commandPalette": {
-    "empty": "Nu s-a găsit niciun rezultat.",
+    "empty": "Nu s-a găsit niciun rezultat",
     "label": "Paleta de comenzi",
     "placeholder": "Scrie o comandă sau caută…"
   },
@@ -909,8 +909,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Caută în fișierele acestui proiect.",
-    "noResults": "Niciun rezultat.",
+    "hint": "Caută în fișierele acestui proiect",
+    "noResults": "Niciun rezultat",
     "placeholder": "Caută în proiect…",
     "title": "Căutare"
   },
@@ -1011,7 +1011,7 @@
       "localFirst": "Oleafly funcționează întâi local. Toate proiectele stau pe discul tău:",
       "plainFolders": "Fiecare proiect este un folder obișnuit. Istoricul Git este opțional și nimic nu părăsește computerul tău până nu îl trimiți pe un server Git.",
       "recycleBin": {
-        "clearAll": "Golește tot",
+        "clearAll": "Golește coșul",
         "clearFailed": "Coșul de reciclare nu a putut fi golit.",
         "clearPartial_one": "S-a șters definitiv {{count}} proiect. Celelalte sunt încă în Coșul de reciclare.",
         "clearPartial_few": "S-au șters definitiv {{count}} proiecte. Celelalte sunt încă în Coșul de reciclare.",
@@ -1020,7 +1020,7 @@
         "clearedCount_few": "{{count}} proiecte au fost șterse definitiv.",
         "clearedCount_other": "{{count}} de proiecte au fost șterse definitiv.",
         "clearing": "Se golește…",
-        "confirmClearAction": "Golește Coșul de reciclare",
+        "confirmClearAction": "Golește coșul",
         "confirmClearDescription": "Aceasta șterge definitiv fiecare proiect aflat acum în Coșul de reciclare, împreună cu fișierele și cu istoricul lui Git. Acțiunea nu poate fi anulată.",
         "confirmClearTitle_one": "Golești {{count}} proiect din Coșul de reciclare?",
         "confirmClearTitle_few": "Golești {{count}} proiecte din Coșul de reciclare?",
@@ -1032,7 +1032,7 @@
         "deleteOne": "Șterge definitiv {{name}}",
         "deleted": "„{{name}}” a fost șters definitiv.",
         "deletedAt": "Șters la {{date}} · {{size}}",
-        "empty": "Coșul de reciclare este gol.",
+        "empty": "Coșul de reciclare este gol",
         "loading": "Se încarcă Coșul de reciclare…",
         "restore": "Restabilește",
         "restoreFailed": "„{{name}}” nu a putut fi restabilit.",

@@ -29,6 +29,15 @@ const NO_FIRE_COMMANDS: ReadonlySet<string> = new Set([
   "path",
   "texttt",
   "verb",
+  "input",
+  "include",
+  "includeonly",
+  "includegraphics",
+  "includepdf",
+  "subfile",
+  "bibliography",
+  "addbibresource",
+  "lstinputlisting",
 ]);
 
 const TEXT_IN_MATH_COMMANDS: ReadonlySet<string> = new Set([

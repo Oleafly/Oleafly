@@ -38,9 +38,9 @@
     "welcomeDescription": "LaTeX、Typst、Markdown を書き、コンパイルし、校正できます。引用を管理し、PDF を確認し、Git で変更を追い、好きな AI モデルと一緒に作業できます。",
     "loading": "ライブラリを読み込んでいます…",
     "noBookmarksTitle": "ブックマークはまだありません",
-    "noBookmarksDescription": "本にカーソルを合わせ、しおりをクリックすると追加できます。",
+    "noBookmarksDescription": "本にカーソルを合わせ、しおりをクリックすると追加できます",
     "noMatchesTitle": "一致なし",
-    "noMatchesDescription": "現在の絞り込みに一致するプロジェクトはありません。",
+    "noMatchesDescription": "現在の絞り込みに一致するプロジェクトはありません",
     "columns": {
       "name": "名前",
       "type": "種類",

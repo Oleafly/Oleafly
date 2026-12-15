@@ -243,7 +243,6 @@
     "importExport": "İçe ve dışa aktarma"
   },
   "shell": {
-    "noFileOpenTab": "Açık dosya yok",
     "closeFile": "{{name}} dosyasını kapat",
     "closeDiffTab": "{{name}} farkını kapat",
     "diffIndex": "Dizin",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Sayfa önizlenemedi: {{detail}}",
     "binaryFile": "İkili dosya. Önizleme yok.",
     "managedFileReadOnly": "{{file}} Oleafly tarafından yönetilir ve burada salt okunurdur. Proje ayarları bu dosya düzenlenerek değil, Oleafly üzerinden değişir.",
-    "noFileOpen": "Açık dosya yok.",
-    "noFileOpenHint": "Düzenlemeye başlamak için ağaçtan bir dosya seçin.",
+    "noFileOpen": "Açık dosya yok",
+    "noFileOpenHint": "Düzenlemeye başlamak için ağaçtan bir dosya seçin",
     "linkedFileReadOnly": "{{file}} bu klasörün dışındaki bir dosyaya bağlantı verir, bu yüzden burada düzenleyemezsiniz. Dosyayı bulunduğu yerde değiştirin, örneğin Zotero'da.",
     "diffOnDisk": "Diskte",
     "assistantTab": "Asistan tarafından açıldı",
@@ -449,7 +448,6 @@
     "clear": "Temizle",
     "clearAria": "Derleme günlüğünü temizle",
     "clearHint": "Bu günlüğü ve içindeki hataları sonraki derlemeye kadar gizler. Derleme dosyaları kalır.",
-    "cleared": "Günlük temizlendi. Sonraki derleme yeni bir günlük yazar.",
     "empty": "Derleme çıktısı burada görünecek.",
     "scrollToTop": "En üste kaydır",
     "scrollToBottom": "En alta kaydır",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "İndiriliyor…",
     "fontPackFailed": "Yazı tipi paketi indirilemedi. Bağlantını kontrol edip yeniden dene.",
     "compiledIn": "{{seconds}} sn içinde uyarı veya hata olmadan derlendi.",
-    "compiledClean": "Uyarı veya hata olmadan derlendi."
+    "compiledClean": "Uyarı veya hata olmadan derlendi.",
+    "clearedTitle": "Derleme günlüğü yok",
+    "clearedHint": "Sonraki derleme yeni bir günlük yazar"
   },
   "diff": {
     "reloadFailed": "Fark yeniden yüklenemedi. Bu sekmeyi kapatıp yeniden açın.",
@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "standart LaTeX ortamı",
         "documentEnvironment": "belge ortamı",
+        "openEnvironment": "açık ortam",
         "package": "LaTeX paketi",
         "documentClass": "LaTeX belge sınıfı",
         "label": "etiket",

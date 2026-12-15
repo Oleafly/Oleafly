@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "研究資料夾",
-    "description": "資料集、原始資料庫與分析資料夾都留在原本的位置。Oleafly 只會讀取，絕不寫入。",
+    "description": "資料集、原始資料庫與分析資料夾都留在原本的位置。代理程式只能編輯標示為「讀寫」的資料夾中的檔案。",
     "refreshAria": "重新整理已連結資料夾",
     "refresh": "重新整理",
     "linkFolder": "連結資料夾",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "連結研究資料夾",
       "editTitle": "編輯已連結資料夾",
-      "description": "把資料集、原始資料庫與分析資料夾放在這份稿件旁邊。資料夾留在原處，Oleafly 只會從中讀取。",
+      "description": "把資料集、原始資料庫與分析資料夾放在這份稿件旁邊。資料夾留在原處。",
       "pickerTitle": "連結研究資料夾",
       "folderLabel": "資料夾",
       "folderPlaceholder": "選擇資料夾",
@@ -41,12 +41,14 @@
       "roleLabel": "角色",
       "roleAria": "資料夾角色",
       "roleHint": "角色讓助理知道資料夾裡放的是什麼，並不會改變存取權。",
-      "readOnlyNote": "已連結的資料夾為唯讀，Oleafly 絕不會寫入。",
+      "readOnlyNote": "唯讀。代理程式可以讀取此資料夾中的檔案，但無法編輯。",
+      "readWriteNote": "讀寫。代理程式可以編輯此資料夾中的檔案。取消連結此資料夾即可收回。",
       "save": "儲存資料夾",
       "link": "連結資料夾"
     },
     "card": {
       "readOnly": "唯讀",
+      "readWrite": "讀寫",
       "browse": "瀏覽檔案",
       "moreActions": "{{label}} 的更多操作",
       "unlink": "取消連結",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "已連結資料夾",
-    "readOnly": "唯讀",
-    "readOnlyTooltip": "已連結的資料夾為唯讀，不會納入編譯、搜尋與 Git。",
+    "readOnlyTooltip": "唯讀。已連結的資料夾不會納入編譯、搜尋與 Git。",
+    "readWriteTooltip": "代理程式可以讀取和編輯這裡的檔案。已連結的資料夾不會納入編譯、搜尋與 Git。",
     "refresh": "重新整理已連結資料夾",
     "blockedLink": "已封鎖的連結",
     "emptyFolder": "這個資料夾是空的。",

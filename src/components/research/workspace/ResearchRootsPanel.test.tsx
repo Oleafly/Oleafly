@@ -132,6 +132,7 @@ describe("ResearchRootsPanel", () => {
     fireEvent.click(page().getAllByRole("button", { name: "Link folder" })[0]);
     const dialog = () => within(page().getByRole("dialog"));
     expect(dialog().getByRole("button", { name: "Link folder" })).toBeDisabled();
+    expect(dialog().getByText(enResearchTools.roots.dialog.readOnlyNote)).toBeInTheDocument();
     expect(page().getByLabelText(enResearchTools.roots.dialog.folderLabel)).toHaveAttribute("readonly");
     fireEvent.click(page().getByRole("button", { name: enResearchTools.roots.dialog.chooseFolder }));
     await waitFor(() => expect(page().getByLabelText(enResearchTools.roots.dialog.labelLabel)).toHaveValue("data"));
@@ -164,6 +165,36 @@ describe("ResearchRootsPanel", () => {
     await waitFor(() => expect(page().queryByRole("article")).not.toBeInTheDocument());
     expect(native.invoke).toHaveBeenCalledWith("remove_research_root", { projectId: "paper", rootId: "data-root" });
     expect(native.invoke).not.toHaveBeenCalledWith("write_research_root_file", expect.anything());
+  });
+
+  it("shows a folder an agent may edit as read and write, and keeps that access when the folder is edited", async () => {
+    let saved = workspace([{ ...root(), access: "read_write" }]);
+    native.invoke.mockImplementation(async (command, args) => {
+      if (command === "get_research_workspace") return saved;
+      if (command === "research_root_health") return healthy(saved.roots);
+      if (command === "update_research_root") {
+        saved = workspace([{ ...saved.roots[0], ...args.request }]);
+        return saved;
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+    render(<ResearchRootsPanel projectId="paper" />);
+    await waitFor(() => expect(page().getByRole("article")).toBeInTheDocument());
+    const card = within(page().getByRole("article"));
+    expect(card.getByText(enResearchTools.roots.card.readWrite)).toBeInTheDocument();
+    expect(card.queryByText(enResearchTools.roots.card.readOnly)).not.toBeInTheDocument();
+
+    openMenu(enResearchTools.roots.dialog.labelPlaceholder);
+    fireEvent.click(page().getByRole("menuitem", { name: enCommon.actions.edit }));
+    await waitFor(() => expect(page().getByRole("dialog")).toBeInTheDocument());
+    const dialog = within(page().getByRole("dialog"));
+    expect(dialog.getByText(enResearchTools.roots.dialog.readWriteNote)).toBeInTheDocument();
+    expect(dialog.queryByText(enResearchTools.roots.dialog.readOnlyNote)).not.toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: enResearchTools.roots.dialog.save }));
+    await waitFor(() => expect(page().queryByRole("dialog")).not.toBeInTheDocument());
+    expect(native.invoke).toHaveBeenCalledWith("update_research_root", {
+      request: { projectId: "paper", rootId: "data-root", label: enResearchTools.roots.dialog.labelPlaceholder, role: "data", access: "read_write" },
+    });
   });
 
   it("keeps a linked folder when the unlink confirmation is dismissed", async () => {

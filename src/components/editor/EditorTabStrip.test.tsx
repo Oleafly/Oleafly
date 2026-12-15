@@ -162,7 +162,6 @@ describe("editor tab menu", () => {
     await openMenu("refs.bib");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close-all"));
     expect(visibleTabs()).toEqual([]);
-    expect(screen.getByText(shell.noFileOpenTab)).toBeInTheDocument();
   });
 
   it("disables the close actions that have nothing to close", async () => {

@@ -24,6 +24,8 @@ describe("axisMetrics", () => {
   it("has no thumb when the content fits", () => {
     expect(axisMetrics(200, 200, 0, 200).thumb).toBe(0);
     expect(axisMetrics(200, 150, 0, 200).thumb).toBe(0);
+    expect(axisMetrics(686, 688, 0, 686).thumb).toBe(0);
+    expect(axisMetrics(686, 689, 0, 686).thumb).toBeGreaterThan(0);
   });
 });
 

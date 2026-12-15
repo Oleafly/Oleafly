@@ -417,7 +417,6 @@ export function ShareDialog({ projectId }: Readonly<{ projectId: string }>) {
             <p className="text-xs text-muted-foreground">
               {isNoteProject(project) ? t(($) => $.collab.share.noteDescription) : t(($) => $.collab.share.description)}
             </p>
-            <ProjectNotesShareLine projectId={projectId} />
           </div>
           <Button
             type="button"
@@ -461,6 +460,7 @@ export function ShareDialog({ projectId }: Readonly<{ projectId: string }>) {
         ) : (
           renderBody()
         )}
+        <ProjectNotesShareLine projectId={projectId} className="border-t pt-3" />
       </ModalShell>
       {addingOleafly ? (
         <AddServerDialog open initialUrl={OLEAFLY_SERVER.url} onClose={() => setAddingOleafly(false)} />

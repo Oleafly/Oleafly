@@ -131,6 +131,23 @@ describe("LinkedFoldersSection", () => {
     });
   });
 
+  it("describes each linked folder's access, read only or read and write", async () => {
+    const [data] = workspace().roots;
+    native.invoke.mockImplementation(async (command) => {
+      if (command === "get_research_workspace") {
+        return { ...workspace(), roots: [data, { ...data, id: "drive-root", label: "WorkDrive", access: "read_write" }] };
+      }
+      if (command === "research_root_health") return [];
+      throw new Error(`Unexpected command: ${command}`);
+    });
+    render(<LinkedFoldersSection />);
+    await waitFor(() => expect(page().getByRole("button", { name: "WorkDrive" })).toBeInTheDocument());
+    expect(page().getByRole("button", { name: data.label }))
+      .toHaveAccessibleDescription(enResearchTools.linked.readOnlyTooltip);
+    expect(page().getByRole("button", { name: "WorkDrive" }))
+      .toHaveAccessibleDescription(enResearchTools.linked.readWriteTooltip);
+  });
+
   it("opens a linked file in a read-only preview and never through the project editor", async () => {
     native.invoke.mockImplementation(async (command, args) => {
       if (command === "get_research_workspace") return workspace();

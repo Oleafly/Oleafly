@@ -94,7 +94,9 @@
     "skipped": "{{name}} ble ikke sendt.",
     "dropUnreadable": "{{names}} kunne ikke leses.",
     "notReplayed": "Filer fra en eldre versjon kan ikke sendes på nytt: {{names}}.",
-    "preview": "Forhåndsvis {{name}}"
+    "preview": "Forhåndsvis {{name}}",
+    "previousImage": "Forrige bilde",
+    "nextImage": "Neste bilde"
   },
   "chat": {
     "plan": {
@@ -252,11 +254,13 @@
       "noMicrophone": "Fant ingen mikrofon.",
       "noSpeech": "Ingen tale ble hørt. Sjekk at riktig mikrofon er valgt i innstillingene for diktering.",
       "modelMissing": "Dikteringsmodellen er ikke lastet ned.",
-      "download": "Last ned modell ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Laster ned modell ({{progress}})",
       "downloadFailed": "Nedlastingen mislyktes: {{message}}",
-      "failed": "Dikteringen mislyktes: {{message}}"
+      "failed": "Dikteringen mislyktes: {{message}}",
+      "settingsMenu": "Innstillinger for diktering",
+      "model": "Modell",
+      "notDownloaded": "Ikke lastet ned",
+      "moreSettings": "Flere innstillinger for diktering",
+      "chooseModel": "Velg en modell"
     }
   },
   "commands": {
@@ -552,8 +556,6 @@
     "loadEarlier": "Last inn tidligere aktivitet",
     "starting": "Starter {{agent}}",
     "startingFallback": "agenten",
-    "readySubtitle": "{{agent}} er klar i dette prosjektet",
-    "projectSubtitle": "Jobber med \"{{project}}\"",
     "signInFallback": "Logg inn med CLI-en til denne agenten, og koble til på nytt.",
     "reconnectAfterSignIn": "Koble til på nytt etter innlogging",
     "reconnect": "Koble til samtalen på nytt",
@@ -1154,8 +1156,8 @@
     },
     "view": {
       "label": "Vis",
-      "chat": "Agent",
-      "diff": "Diff"
+      "chat": "Agentchat",
+      "diff": "Diff-visning"
     },
     "approvalNotice": "{{title}} venter på godkjenningen din",
     "splitRight": "Del til høyre",

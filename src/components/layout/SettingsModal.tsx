@@ -1,3 +1,5 @@
+import { EmptyArt } from "@/components/ui/empty-art";
+import { EmptyState } from "@/components/ui/empty";
 import { Fragment, Suspense, useEffect, useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { create } from "zustand";
@@ -153,6 +155,7 @@ import {
   type GitHubRepoStats,
 } from "@/lib/forge";
 import { Badge } from "@/components/ui/badge";
+import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useSlideOnChange } from "@/hooks/use-slide-on-change";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
@@ -772,9 +775,12 @@ export function SettingsModal() {
     }
     if (recycledProjects.length === 0) {
       return (
-        <p className="px-4 py-5 text-sm text-muted-foreground">
-          {t(($) => $.shell.settings.data.recycleBin.empty)}
-        </p>
+        <EmptyState
+          size="compact"
+          className="px-4 py-6"
+          icon={<EmptyArt name="recycleBin" className="max-w-[10rem]" />}
+          description={t(($) => $.shell.settings.data.recycleBin.empty)}
+        />
       );
     }
     return (
@@ -1055,31 +1061,26 @@ export function SettingsModal() {
         </p>
         {renderStorageUsageCard()}
         <CheckpointToggles />
-        <section
-          aria-labelledby="recycle-bin-title"
-          className="overflow-hidden rounded-xl border bg-card/60"
-        >
-          <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Trash2 aria-hidden className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <h3 id="recycle-bin-title" className="font-medium">
-                  {t(($) => $.shell.settings.data.recycleBin.title)}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {storageSummary
-                    ? t(($) => $.shell.settings.data.recycleBin.size, {
-                        size: formatBytes(storageSummary.recycle_bin_bytes),
-                      })
-                    : t(($) => $.shell.settings.data.recycleBin.subtitle)}
-                </p>
-              </div>
-            </div>
-            {recycledProjects.length > 0 ? (
-              <div className="flex shrink-0 items-center gap-2">
-                <Badge variant="muted" size="sm">
+        <CollapsibleSection
+          id="recycle-bin"
+          className="rounded-xl bg-card/60"
+          leading={
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Trash2 aria-hidden className="size-4" />
+            </span>
+          }
+          title={t(($) => $.shell.settings.data.recycleBin.title)}
+          description={
+            storageSummary
+              ? t(($) => $.shell.settings.data.recycleBin.size, {
+                  size: formatBytes(storageSummary.recycle_bin_bytes),
+                })
+              : t(($) => $.shell.settings.data.recycleBin.subtitle)
+          }
+          trailing={
+            recycledProjects.length > 0 ? (
+              <>
+                <Badge variant="countTint" size="sm">
                   {formatNumber(recycledProjects.length)}
                 </Badge>
                 <Button
@@ -1096,11 +1097,12 @@ export function SettingsModal() {
                     ? t(($) => $.shell.settings.data.recycleBin.clearing)
                     : t(($) => $.shell.settings.data.recycleBin.clearAll)}
                 </Button>
-              </div>
-            ) : null}
-          </div>
-          {renderRecycleBin()}
-        </section>
+              </>
+            ) : null
+          }
+        >
+          <div className="-mx-3 -mb-3 border-t">{renderRecycleBin()}</div>
+        </CollapsibleSection>
         {forgeStatus === "ready" && forgeAccountCount === 0 ? (
         <div className="flex items-start gap-2 rounded-lg border border-dashed bg-card p-3 text-xs text-muted-foreground">
           <GitFork className="mt-0.5 size-4 shrink-0" />

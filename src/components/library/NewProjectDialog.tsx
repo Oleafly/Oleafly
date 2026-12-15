@@ -34,6 +34,7 @@ import {
   withAssetProgress,
   type TemplateInfo,
 } from "@/lib/tauri";
+import { LanguageTag } from "@/components/ui/language-tag";
 
 function KitSelect({
   value,
@@ -66,7 +67,7 @@ function KitSelect({
   );
 }
 
-const KIT: Omit<TemplatesKit, "t"> = { Button, Input, Tooltip, Select: KitSelect, useRowWindow };
+const KIT: Omit<TemplatesKit, "t"> = { Button, Input, Tooltip, LanguageTag, Select: KitSelect, useRowWindow };
 
 const HOST: TemplatesHost = {
   loadPreview: templatePreview,

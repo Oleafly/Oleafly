@@ -1,10 +1,14 @@
 import {
+  deleteMarkupBackward,
+  insertNewlineContinueMarkup,
   markdown,
   markdownLanguage as gfmMarkdownLanguage,
 } from "@codemirror/lang-markdown";
-import { StreamLanguage } from "@codemirror/language";
+import { LanguageSupport, StreamLanguage, syntaxTree } from "@codemirror/language";
 import { yaml } from "@codemirror/legacy-modes/mode/yaml";
-import { parseMixed } from "@lezer/common";
+import { type EditorState, type Extension, Prec } from "@codemirror/state";
+import { keymap } from "@codemirror/view";
+import { parseMixed, type SyntaxNode } from "@lezer/common";
 import { styleTags, tags as t } from "@lezer/highlight";
 import type {
   BlockContext,
@@ -15,6 +19,7 @@ import type {
 } from "@lezer/markdown";
 import { codeChunkLanguage } from "./code-chunks";
 import { syntaxTags } from "./syntax-colors";
+import { dollarPairing, type TypstContext } from "./typst-editing";
 
 const DOLLAR = "$".codePointAt(0);
 const AT = "@".codePointAt(0);
@@ -278,23 +283,82 @@ const quartoShortcodes: MarkdownExtension = {
   ],
 };
 
+const LITERAL_NODES: ReadonlySet<string> = new Set([
+  "InlineCode",
+  "FencedCode",
+  "CodeBlock",
+  "HTMLBlock",
+  "HTMLTag",
+  "CommentBlock",
+  "Comment",
+  "URL",
+  "Autolink",
+  "FrontMatter",
+  "QuartoShortcode",
+  "ProcessingInstructionBlock",
+]);
+
+function enclosingSpan(state: EditorState, pos: number): SyntaxNode | null {
+  for (let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, -1); node; node = node.parent) {
+    if (node.name === "PandocMath" || LITERAL_NODES.has(node.name)) return node;
+  }
+  return null;
+}
+
+function markdownContextAt(state: EditorState, pos: number): TypstContext {
+  const span = enclosingSpan(state, pos);
+  if (!span) return "markup";
+  return span.name === "PandocMath" ? "math" : "raw";
+}
+
+function caretInsideMath(state: EditorState): boolean {
+  return state.selection.ranges.some((range) => {
+    const span = enclosingSpan(state, range.head);
+    return span?.name === "PandocMath" && range.head < span.to;
+  });
+}
+
+const markdownKeys = Prec.high(
+  keymap.of([
+    {
+      key: "Enter",
+      run: (view) => !caretInsideMath(view.state) && insertNewlineContinueMarkup(view),
+    },
+    { key: "Backspace", run: deleteMarkupBackward },
+  ]),
+);
+
+const markdownEditingData = {
+  closeBrackets: { brackets: ["(", "[", "{", '"'], before: ")]}:;>$" },
+};
+
+function pandocMarkdown(extensions: MarkdownExtension[]): LanguageSupport {
+  const support = markdown({
+    base: gfmMarkdownLanguage,
+    extensions,
+    codeLanguages: codeChunkLanguage,
+    addKeymap: false,
+  });
+  return new LanguageSupport(support.language, [
+    support.support,
+    support.language.data.of(markdownEditingData),
+    markdownKeys,
+  ]);
+}
+
 /**
  * Oleafly compiles Pandoc Markdown rather than strict CommonMark. The GFM base
  * covers tables, task lists, and strikethrough, while the extension adds
  * Pandoc's dollar-delimited math without decorating escaped currency.
  */
 export function markdownLanguage() {
-  return markdown({
-    base: gfmMarkdownLanguage,
-    extensions: [pandocMarkdownExtensions, pandocFrontMatter],
-    codeLanguages: codeChunkLanguage,
-  });
+  return pandocMarkdown([pandocMarkdownExtensions, pandocFrontMatter]);
 }
 
 export function quartoLanguage() {
-  return markdown({
-    base: gfmMarkdownLanguage,
-    extensions: [pandocMarkdownExtensions, pandocFrontMatter, quartoShortcodes],
-    codeLanguages: codeChunkLanguage,
-  });
+  return pandocMarkdown([pandocMarkdownExtensions, pandocFrontMatter, quartoShortcodes]);
+}
+
+export function markdownMathPairing(): Extension {
+  return dollarPairing(markdownContextAt);
 }

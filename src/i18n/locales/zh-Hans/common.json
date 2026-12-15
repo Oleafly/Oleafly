@@ -136,5 +136,13 @@
     "styleRule": "正在初始化样式规则编辑器…",
     "figure": "正在初始化插入图片…",
     "saveSnippet": "正在初始化保存为代码片段…"
+  },
+  "colorPicker": {
+    "area": "饱和度与亮度",
+    "areaValue": "饱和度 {{saturation}}%，亮度 {{brightness}}%",
+    "hue": "色相",
+    "eyedropper": "从屏幕取色",
+    "format": "颜色格式",
+    "value": "颜色值"
   }
 }

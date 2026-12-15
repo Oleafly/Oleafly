@@ -1,10 +1,12 @@
 import { type ReactNode, useId } from "react";
+import { ShieldCheck } from "lucide-react";
 import type { ChoiceItem } from "@/components/ai/assistant-contracts";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuItemText,
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
@@ -45,10 +47,7 @@ function ChoiceRow({
       className={cn("items-start gap-2", checked && MENU_ACTIVE)}
     >
       {leadingMark(item)}
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate">{item.label}</span>
-        {item.description && <span className="text-xs text-muted-foreground">{item.description}</span>}
-      </span>
+      <DropdownMenuItemText wrap label={item.label} detail={item.description} />
       {item.badge && (
         <Badge variant="muted" size="sm" className="ml-auto self-center">
           {item.badge}
@@ -133,7 +132,18 @@ export default function ChoiceMenu({ input }: Readonly<{ input: ChoiceInput }>) 
   return (
     <>
       {input.card ? <ChoiceCardBody input={input} card={input.card} /> : <ChoiceRows input={input} />}
-      {input.footer && <p className="px-2 pb-1 pt-1.5 text-xs text-muted-foreground">{input.footer}</p>}
+      {input.footer && (
+        <>
+          <DropdownMenuSeparator />
+          <p
+            data-testid="choice-menu-footer"
+            className="m-1 flex items-start gap-2 rounded-md bg-muted/60 px-2 py-1.5 text-xs leading-snug text-muted-foreground"
+          >
+            <ShieldCheck aria-hidden className="mt-px size-3.5 shrink-0" />
+            <span>{input.footer}</span>
+          </p>
+        </>
+      )}
       {input.action && <ChoiceActionRow action={input.action} />}
     </>
   );

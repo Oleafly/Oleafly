@@ -130,7 +130,7 @@ export function TexPackagesSection() {
         />
         <Button
           type="submit"
-          variant="outline"
+          variant="secondary"
           size="sm"
           disabled={!available || searching || !!busyPkg || normalized.length < 2}
         >
@@ -192,7 +192,7 @@ export function TexPackagesSection() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs">{p.name}</span>
-                  {on && <CheckBadge tone="success" className="size-3.5" />}
+                  {on && <CheckBadge className="size-3.5" />}
                   {tree && (
                     <Badge variant="muted" size="sm">
                       {tree}
@@ -214,7 +214,7 @@ export function TexPackagesSection() {
               </div>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="xs"
                 danger={on}
                 onClick={() => {
@@ -222,7 +222,7 @@ export function TexPackagesSection() {
                   void (on ? removePackage(packageName) : addPackage(packageName));
                 }}
                 disabled={!available || !!busyPkg || searching}
-                className="min-w-20 gap-1 bg-transparent text-xs"
+                className="min-w-20 gap-1 text-xs"
               >
                 {busy ? <Spinner size="xs" /> : null}
                 {!busy && on ? <Trash2 aria-hidden /> : null}

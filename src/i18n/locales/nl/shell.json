@@ -71,7 +71,7 @@
     "tools": "Tools"
   },
   "commandPalette": {
-    "empty": "Geen resultaten gevonden.",
+    "empty": "Geen resultaten gevonden",
     "label": "Opdrachtenpalet",
     "placeholder": "Typ een opdracht of zoek…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Doorzoek de bestanden van dit project.",
-    "noResults": "Geen resultaten.",
+    "hint": "Doorzoek de bestanden van dit project",
+    "noResults": "Geen resultaten",
     "placeholder": "Zoeken in project…",
     "title": "Zoeken"
   },
@@ -1003,14 +1003,14 @@
       "localFirst": "Oleafly is local-first. Alle projecten staan op je eigen schijf:",
       "plainFolders": "Elk project is een gewone map. Git-geschiedenis is optioneel, en er verlaat niets je computer tenzij je het naar een Git-server pusht.",
       "recycleBin": {
-        "clearAll": "Alles wissen",
+        "clearAll": "Prullenmand legen",
         "clearFailed": "Kon de Prullenbak niet legen.",
         "clearPartial_one": "{{count}} project definitief verwijderd. De rest staat nog in de Prullenbak.",
         "clearPartial_other": "{{count}} projecten definitief verwijderd. De rest staat nog in de Prullenbak.",
         "clearedCount_one": "{{count}} project definitief verwijderd.",
         "clearedCount_other": "{{count}} projecten definitief verwijderd.",
-        "clearing": "Legen…",
-        "confirmClearAction": "Prullenbak legen",
+        "clearing": "Bezig met legen…",
+        "confirmClearAction": "Prullenmand legen",
         "confirmClearDescription": "Dit verwijdert elk project dat nu in de Prullenbak zit definitief, inclusief de bestanden en de Git-geschiedenis. Dit kan niet ongedaan worden gemaakt.",
         "confirmClearTitle_one": "{{count}} project uit de Prullenbak wissen?",
         "confirmClearTitle_other": "{{count}} projecten uit de Prullenbak wissen?",
@@ -1021,7 +1021,7 @@
         "deleteOne": "{{name}} definitief verwijderen",
         "deleted": "\"{{name}}\" definitief verwijderd.",
         "deletedAt": "Verwijderd op {{date}} · {{size}}",
-        "empty": "De Prullenbak is leeg.",
+        "empty": "De Prullenbak is leeg",
         "loading": "Prullenbak laden…",
         "restore": "Terugzetten",
         "restoreFailed": "Kon \"{{name}}\" niet terugzetten.",

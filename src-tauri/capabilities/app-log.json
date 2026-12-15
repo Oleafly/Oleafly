@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "app-log",
+  "description": "The window that shows the full app log read-only. It reads the log through the app's own command, so it needs only events, its own window and zoom.",
+  "windows": ["app-log"],
+  "permissions": [
+    "core:default",
+    "core:webview:allow-set-webview-zoom",
+    "core:window:allow-close",
+    "core:window:allow-set-focus"
+  ]
+}

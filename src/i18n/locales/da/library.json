@@ -39,9 +39,9 @@
     "welcomeDescription": "Skriv, kompiler og korrekturlæs LaTeX, Typst og Markdown. Hold styr på citationer, gennemgå PDF-filer, følg ændringer i Git, og arbejd med de AI-modeller, du selv vælger.",
     "loading": "Læser dit bibliotek…",
     "noBookmarksTitle": "Ingen bogmærker endnu",
-    "noBookmarksDescription": "Hold musen over en bog, og klik på dens bogmærke for at tilføje et.",
+    "noBookmarksDescription": "Hold musen over en bog, og klik på dens bogmærke for at tilføje et",
     "noMatchesTitle": "Ingen træf",
-    "noMatchesDescription": "Ingen projekter matcher de aktuelle filtre.",
+    "noMatchesDescription": "Ingen projekter matcher de aktuelle filtre",
     "columns": {
       "name": "Navn",
       "type": "Type",

@@ -62,6 +62,35 @@ describe("AttachmentChips", () => {
     expect(screen.getByRole("button", { name: en.attachments.preview.replace("{{name}}", "plot.png") })).toBeInTheDocument();
   });
 
+  it("steps through every image tile from the open preview and stops at the ends", async () => {
+    render(
+      <AttachmentChips
+        items={[
+          item({ thumbnailUrl: "data:image/png;base64,AA" }),
+          item({ id: "b", name: "notes.txt", mime: "text/plain", size: 10 }),
+          item({ id: "c", name: "chart.png", thumbnailUrl: "data:image/png;base64,BB" }),
+          item({ id: "d", name: "photo.png", thumbnailUrl: "data:image/png;base64,CC" }),
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.attachments.preview.replace("{{name}}", "chart.png") }));
+    const preview = await screen.findByTestId("attachment-preview");
+    const shown = () => within(preview).getByRole("img").getAttribute("alt");
+    expect(shown()).toBe("chart.png");
+    expect(within(preview).getByTestId("attachment-preview-position")).toHaveTextContent("2 of 3");
+
+    fireEvent.click(within(preview).getByRole("button", { name: en.attachments.nextImage }));
+    expect(shown()).toBe("photo.png");
+    expect(within(preview).queryByRole("button", { name: en.attachments.nextImage })).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(shown()).toBe("photo.png");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(shown()).toBe("plot.png");
+    expect(within(preview).queryByRole("button", { name: en.attachments.previousImage })).toBeNull();
+    expect(within(preview).getByTestId("attachment-preview-position")).toHaveTextContent("1 of 3");
+  });
+
   it("gives a PDF without a page count only its size", () => {
     render(<AttachmentChips items={[item({ id: "s", name: "scan.pdf", mime: "application/pdf", size: 4096 })]} />);
 

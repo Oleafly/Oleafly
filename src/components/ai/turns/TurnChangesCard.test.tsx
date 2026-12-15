@@ -667,18 +667,17 @@ describe("TurnChangesCard states", () => {
     expect(openPdfReview).toHaveBeenCalledOnce();
   });
 
-  it("keeps a folded Revert all in the menu but inert while an agent runs", () => {
+  it("shrinks a lone Revert all to an icon button that stays inert while an agent runs", () => {
     useAcpSessionsStore.setState({ sessions: { live: session("live", { projectId: "paper", status: "running" }) } });
     narrowActions();
     render(<TurnChangesCard projectId="paper" conversation={CHAT} changes={changes()} />);
-    fireEvent.click(within(card()).getByRole("button", { name: "More actions" }));
-    const item = screen.getByRole("menuitem", { name: "Revert all" });
-    expect(item).toHaveAttribute("aria-disabled", "true");
-    expect(item).not.toHaveAttribute("data-disabled");
-    expect(item).toHaveAccessibleDescription(WAIT);
-    fireEvent.click(item);
+    expect(within(card()).queryByRole("button", { name: "More actions" })).toBeNull();
+    const button = within(card()).getByRole("button", { name: /^Revert all/u });
+    expect(button).toHaveTextContent("");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveAccessibleDescription(WAIT);
+    fireEvent.click(button);
     expect(agentTurnRevert).not.toHaveBeenCalled();
-    expect(screen.getByRole("menuitem", { name: "Revert all" })).toBeInTheDocument();
   });
 });
 

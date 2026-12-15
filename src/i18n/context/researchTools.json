@@ -1,8 +1,12 @@
 {
   "roots": {
     "card": {
+      "readWrite": "Badge on a linked folder card: agents may read and change files there. Other strings refer to this exact label",
       "defaultLabel": "Fallback name for a linked folder whose path has no final segment",
       "blockedLink": "Marks a symlink the app refuses to follow, not a broken hyperlink"
+    },
+    "dialog": {
+      "readWriteNote": "Note in the edit dialog of a linked folder that agents may change. Unlinking the folder removes that permission"
     },
     "health": {
       "available": "The linked folder can be read right now",
@@ -11,7 +15,8 @@
     }
   },
   "linked": {
-    "readOnly": "Badge saying Oleafly only reads the linked folder and never writes to it",
+    "readOnlyTooltip": "Tooltip on the lock icon beside a linked folder in the file tree: agents may only read this folder",
+    "readWriteTooltip": "Tooltip on the pencil icon beside a linked folder in the file tree: agents may read and change files in this folder",
     "blockedLink": "Marks a symlink the app refuses to follow, not a broken hyperlink"
   },
   "outputs": {

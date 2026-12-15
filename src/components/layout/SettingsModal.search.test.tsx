@@ -145,7 +145,7 @@ describe("Settings search", () => {
     expect(shown[0]).not.toHaveAttribute("role");
     expect(shown[0]).toHaveAttribute("aria-hidden", "true");
     expect(shown[0]).toHaveClass("flex-col", "items-center", "text-center");
-    expect(shown[0].querySelector("svg")).toHaveClass("lucide-ghost");
+    expect(shown[0].querySelector("[data-empty-art]")).toHaveAttribute("data-empty-art", "settings");
     expect(search.empty).not.toMatch(/[.。]$/);
   });
 

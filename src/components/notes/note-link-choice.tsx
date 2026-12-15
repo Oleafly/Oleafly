@@ -17,6 +17,7 @@ import { noteBlockName } from "./note-blocks";
 import { bubblePlace } from "./note-bubble";
 import { videoEmbed } from "./note-path";
 import { loadXPost, serializeXPost, X_POST_INFO, xPostLink } from "./x-post-block";
+import { cn, FROSTED } from "@/lib/utils";
 
 interface LinkChoice {
   from: number;
@@ -278,7 +279,7 @@ export function NoteLinkChoice({ editor }: Readonly<{ editor: Editor }>) {
       data-note-link-choice
       aria-label={label}
       style={{ top: place.top, left: place.left }}
-      className="fixed z-50 m-0 flex min-w-0 gap-0.5 rounded-md border bg-popover p-1 text-popover-foreground shadow-xl"
+      className={cn("fixed z-50 m-0 flex min-w-0 gap-0.5 rounded-md border p-1 text-popover-foreground shadow-xl", FROSTED)}
     >
       {choice.kind === "ask" ? (
         <BookmarkAddress editor={editor} choice={choice} />

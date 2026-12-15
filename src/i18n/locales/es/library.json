@@ -40,9 +40,9 @@
     "welcomeDescription": "Escribe, compila y corrige en LaTeX, Typst y Markdown. Gestiona citas, revisa PDF, controla los cambios con Git y trabaja con los modelos de IA que elijas.",
     "loading": "Leyendo tu biblioteca…",
     "noBookmarksTitle": "Todavía no hay marcadores",
-    "noBookmarksDescription": "Pasa el cursor por un libro y haz clic en su marcador para añadir uno.",
+    "noBookmarksDescription": "Pasa el cursor por un libro y haz clic en su marcador para añadir uno",
     "noMatchesTitle": "Sin coincidencias",
-    "noMatchesDescription": "Ningún proyecto coincide con los filtros actuales.",
+    "noMatchesDescription": "Ningún proyecto coincide con los filtros actuales",
     "columns": {
       "name": "Nombre",
       "type": "Tipo",

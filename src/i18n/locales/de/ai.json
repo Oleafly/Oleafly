@@ -94,7 +94,9 @@
     "skipped": "{{name}} wurde nicht gesendet.",
     "dropUnreadable": "{{names}} konnten nicht gelesen werden.",
     "notReplayed": "Dateien aus einer älteren Version können nicht erneut gesendet werden: {{names}}.",
-    "preview": "Vorschau von {{name}}"
+    "preview": "Vorschau von {{name}}",
+    "previousImage": "Vorheriges Bild",
+    "nextImage": "Nächstes Bild"
   },
   "chat": {
     "plan": {
@@ -252,11 +254,13 @@
       "noMicrophone": "Es wurde kein Mikrofon gefunden.",
       "noSpeech": "Es wurde keine Sprache erkannt. Prüfen Sie, ob in den Diktiereinstellungen das richtige Mikrofon ausgewählt ist.",
       "modelMissing": "Das Diktiermodell ist nicht heruntergeladen.",
-      "download": "Modell herunterladen ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Modell wird heruntergeladen ({{progress}})",
       "downloadFailed": "Der Download ist fehlgeschlagen: {{message}}",
-      "failed": "Diktat fehlgeschlagen: {{message}}"
+      "failed": "Diktat fehlgeschlagen: {{message}}",
+      "settingsMenu": "Diktiereinstellungen",
+      "model": "Modell",
+      "notDownloaded": "Nicht geladen",
+      "moreSettings": "Weitere Diktiereinstellungen",
+      "chooseModel": "Modell wählen"
     }
   },
   "commands": {
@@ -552,8 +556,6 @@
     "loadEarlier": "Frühere Aktivität laden",
     "starting": "{{agent}} wird gestartet",
     "startingFallback": "der Agent",
-    "readySubtitle": "{{agent}} ist in diesem Projekt bereit",
-    "projectSubtitle": "Arbeitet an „{{project}}“",
     "signInFallback": "Melden Sie sich über die CLI dieses Agenten an und verbinden Sie erneut.",
     "reconnectAfterSignIn": "Nach der Anmeldung erneut verbinden",
     "reconnect": "Erneut mit dem Gespräch verbinden",
@@ -1154,8 +1156,8 @@
     },
     "view": {
       "label": "Anzeigen",
-      "chat": "Agent",
-      "diff": "Vergleich"
+      "chat": "Agent-Chat",
+      "diff": "Vergleichsansicht"
     },
     "approvalNotice": "{{title}} wartet auf Ihre Freigabe",
     "splitRight": "Nach rechts teilen",

@@ -137,5 +137,13 @@
     "styleRule": "Üslup kuralı düzenleyicisi hazırlanıyor…",
     "figure": "Şekil ekleme hazırlanıyor…",
     "saveSnippet": "Parçacık olarak kaydetme hazırlanıyor…"
+  },
+  "colorPicker": {
+    "area": "Doygunluk ve parlaklık",
+    "areaValue": "Doygunluk %{{saturation}}, parlaklık %{{brightness}}",
+    "hue": "Ton",
+    "eyedropper": "Ekrandan renk seç",
+    "format": "Renk biçimi",
+    "value": "Renk değeri"
   }
 }

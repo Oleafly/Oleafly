@@ -7,7 +7,7 @@ import { OpeningIndicator } from "@/components/ui/opening-indicator";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { rootFontSize } from "@/components/ui/text-width";
 import { lazy } from "@/lib/preloadable";
-import { cn } from "@/lib/utils";
+import { CHROME_GLASS, cn } from "@/lib/utils";
 import { AgentTabFrameContext, agentTabChrome, useAgentTabChrome } from "./agent-tab-frame";
 import { type AgentTab, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
 import { AgentTabContent } from "./AgentTabContent";
@@ -74,16 +74,16 @@ export function AgentTabView({ tab, shown }: Readonly<{ tab: AgentTab; shown: bo
     >
       {inset ? (
         <div
-          className={cn("pointer-events-none absolute left-0 top-0 z-20 flex h-9 items-center justify-center px-2", beside ? "w-1/2" : "inset-x-0")}
+          className={cn("pointer-events-none absolute left-0 top-2 z-20 flex h-9 items-center justify-center px-2", beside ? "w-1/2" : "inset-x-0")}
         >
           {pill ? (
             <SegmentedControl<AgentTab["view"]>
-              size="sm"
+              iconOnly
               ariaLabel={t(($) => $.ai.tabs.view.label)}
               value={diffOpen ? "diff" : "chat"}
               options={views}
               onValueChange={show}
-              className="pointer-events-auto"
+              className={cn("pointer-events-auto", CHROME_GLASS)}
             />
           ) : null}
           {badge ? <div className="pointer-events-auto absolute right-2 flex min-w-0 items-center">{badge}</div> : null}
@@ -93,7 +93,7 @@ export function AgentTabView({ tab, shown }: Readonly<{ tab: AgentTab; shown: bo
         data-agent-tab-view="chat"
         inert={!chatShown}
         aria-hidden={chatShown ? undefined : true}
-        className={cn(panelClass(chatShown, beside), inset && "[--assistant-top-inset:2.25rem]")}
+        className={cn(panelClass(chatShown, beside), inset && "[--assistant-top-inset:2.75rem]")}
       >
         <AgentTabFrameContext.Provider value={frame}>
           <AgentTabContent tab={tab} visible={shown && chatShown} />
@@ -103,7 +103,7 @@ export function AgentTabView({ tab, shown }: Readonly<{ tab: AgentTab; shown: bo
         data-agent-tab-view="diff"
         inert={!diffOpen}
         aria-hidden={diffOpen ? undefined : true}
-        className={cn(panelClass(diffOpen, beside), beside && "border-l", pill && "pt-9")}
+        className={cn(panelClass(diffOpen, beside), beside && "border-l", pill && "pt-11")}
       >
         {beside ? (
           <div className="flex h-9 shrink-0 items-center justify-end px-2">

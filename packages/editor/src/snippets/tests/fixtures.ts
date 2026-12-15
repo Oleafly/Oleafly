@@ -9,7 +9,6 @@ export const SLASH_ENTRIES = {
     body: "\\section{$1}",
     expand: "list",
     where: "text",
-    inWord: true,
   },
   "latex.slash.subsection": {
     ...latex,
@@ -18,7 +17,6 @@ export const SLASH_ENTRIES = {
     body: "\\subsection{$1}",
     expand: "list",
     where: "text",
-    inWord: true,
   },
   "latex.slash.frac": {
     ...latex,
@@ -27,7 +25,6 @@ export const SLASH_ENTRIES = {
     body: "\\frac{$1}{$2}",
     expand: "list",
     where: "text",
-    inWord: true,
   },
 };
 

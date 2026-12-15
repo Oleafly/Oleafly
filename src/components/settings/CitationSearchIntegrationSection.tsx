@@ -244,7 +244,7 @@ export function CitationSearchIntegrationSection() {
         }}
         actions={
           connected && (
-            <IntegrationBusyButton variant="outline" busy={busy} onClick={() => void remove()}>
+            <IntegrationBusyButton variant="secondary" busy={busy} onClick={() => void remove()}>
               {t(($) => $.settings.citations.actions.removeKey)}
             </IntegrationBusyButton>
           )
@@ -280,7 +280,7 @@ export function CitationSearchIntegrationSection() {
           <>
             {openAlexKeyConnected && (
               <IntegrationBusyButton
-                variant="outline"
+                variant="secondary"
                 busy={openAlexKeyBusy}
                 onClick={() => void removeOpenAlexKey()}
               >
@@ -289,7 +289,7 @@ export function CitationSearchIntegrationSection() {
             )}
             {openAlexConnected && (
               <IntegrationBusyButton
-                variant="outline"
+                variant="secondary"
                 busy={openAlexBusy}
                 onClick={() => void removeOpenAlexEmail()}
               >
@@ -340,7 +340,7 @@ export function CitationSearchIntegrationSection() {
         actions={
           serperConnected && (
             <IntegrationBusyButton
-              variant="outline"
+              variant="secondary"
               busy={serperBusy}
               onClick={() => void removeSerper()}
             >

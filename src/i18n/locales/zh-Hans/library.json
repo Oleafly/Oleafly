@@ -38,9 +38,9 @@
     "welcomeDescription": "编写、编译并校对 LaTeX、Typst 和 Markdown 文档。管理引用、审阅 PDF、通过 Git 跟踪更改，并使用你选择的 AI 模型。",
     "loading": "正在读取你的库…",
     "noBookmarksTitle": "暂无收藏",
-    "noBookmarksDescription": "将鼠标悬停在书本上，点击书签图标即可收藏。",
+    "noBookmarksDescription": "将鼠标悬停在书本上，点击书签图标即可收藏",
     "noMatchesTitle": "无匹配结果",
-    "noMatchesDescription": "没有项目符合当前筛选条件。",
+    "noMatchesDescription": "没有项目符合当前筛选条件",
     "columns": {
       "name": "名称",
       "type": "类型",

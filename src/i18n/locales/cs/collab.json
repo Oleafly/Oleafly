@@ -5,11 +5,7 @@
       "title": "Servery",
       "add": "Přidat server",
       "loading": "Načítají se vaše servery…",
-      "loadFailed": "Oleafly nemohl načíst vaše servery.",
-      "empty": {
-        "title": "Zatím žádné servery",
-        "description": "Požádejte člověka, který provozuje server vaší skupiny, o jeho adresu a pak ji přidejte sem."
-      }
+      "loadFailed": "Oleafly nemohl načíst vaše servery."
     },
     "server": {
       "signedIn": "Přihlášeno",
@@ -133,6 +129,83 @@
           "fail": "Vaše hodiny a hodiny serveru se výrazně liší. Zkontrolujte datum a čas v tomto počítači.",
           "info": "Vaše hodiny se mírně liší od hodin serveru.",
           "skipped": "Nezkontrolováno, protože předchozí kontrola selhala."
+        }
+      }
+    },
+    "setup": {
+      "title": "Nastavení spolupráce",
+      "intro": "Server předává úpravy, komentáře a soubory mezi lidmi v projektu. Každý má projekt jako skutečné soubory na vlastním počítači a tam ho i kompiluje. Změny provedené offline se synchronizují později. Lidé se přihlašují účtem, který už mají, například účtem GitHub nebo přihlášením své univerzity.",
+      "needs": "Budete potřebovat",
+      "stepGet": {
+        "title": "Získejte server",
+        "hint": "Vyberte cestu, která vám vyhovuje."
+      },
+      "paths": {
+        "join": {
+          "name": "Připojit se k serveru",
+          "hint": "Někdo ve vaší skupině ho provozuje a může vám dát jeho adresu."
+        },
+        "local": {
+          "name": "Vyzkoušet na tomto počítači",
+          "hint": "Dostanete se k němu jen vy. Hodí se na první seznámení."
+        },
+        "host": {
+          "name": "Provozovat server pro skupinu",
+          "hint": "Potřebujete počítač s Linuxem, který pořád běží, a název domény."
+        }
+      },
+      "join": {
+        "ask": "Požádejte člověka, který server provozuje, o dvě věci.",
+        "address": "Jeho adresu, například {{example}}.",
+        "wayIn": "Přístup. Přidá vás podle e-mailové adresy, uživatelského jména na GitHubu nebo domény vaší instituce.",
+        "link": "Pokud vám server poslal e-mail, odkaz Add to Oleafly v něm server přidá za vás."
+      },
+      "local": {
+        "docker": "Docker Desktop na tomto počítači nebo Docker na Linuxu.",
+        "github": "Účet GitHub, abyste pro server vytvořili přihlašovací aplikaci. Bez možnosti přihlášení se server nespustí.",
+        "appTitle": "Vytvořte přihlašovací aplikaci na GitHubu.",
+        "appBody": "Na GitHubu otevřete Settings, pak Developer settings, pak OAuth apps a zvolte New OAuth App. Zadejte tyto dvě adresy. Potom zkopírujte ID klienta a vygenerujte tajný klíč klienta.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Otevřít Developer settings na GitHubu",
+        "startTitle": "Spusťte server.",
+        "startBody": "Spusťte tento příkaz v terminálu a místo zástupných hodnot doplňte své ID klienta a tajný klíč.",
+        "codeTitle": "Najděte kód pro nastavení.",
+        "codeBody": "Spusťte tento příkaz a najděte řádek, který začíná textem Setup code.",
+        "note": "Testovací server se zastaví, když tento počítač přejde do režimu spánku, a nikdo jiný se k němu nedostane."
+      },
+      "host": {
+        "machineTitle": "Počítač s Linuxem, který pořád běží.",
+        "machineBody": "Na začátek stačí malý virtuální stroj od poskytovatele hostingu. Z Macu nebo počítače s Windows se k němu připojíte přes SSH.",
+        "domain": "Název domény, například {{example}}, který ukazuje na tento počítač, s otevřenými porty 80 a 443.",
+        "signInTitle": "Způsob, jak se lidé přihlásí.",
+        "signInBody": "Aplikace GitHub OAuth nebo přihlášení vaší univerzity přes OpenID Connect. E-mail je volitelný. Když ho nastavíte, server může posílat pozvánky.",
+        "installTitle": "Na tomto počítači spusťte instalační program.",
+        "installBody": "Podle potřeby nainstaluje Docker a nastaví HTTPS. Zeptá se na vaši doménu, název serveru a způsob přihlašování a ukáže adresu pro zpětné volání, kterou zadáte na GitHubu nebo předáte své univerzitě.",
+        "codeTitle": "Uschovejte si kód pro nastavení.",
+        "codeBody": "Instalační program na konci vypíše jednorázový kód pro nastavení. Pokud ho chcete vidět znovu, spusťte na tom počítači tento příkaz.",
+        "note": "Projekty nejsou na serveru šifrované, proto ho provozujte na počítači, kterému vaše skupina důvěřuje.",
+        "guide": "Přečíst si příručku k serveru",
+        "guideHint": "Pokrývá také Docker Compose, Coolify, Render, Railway a Linux bez Dockeru."
+      },
+      "stepAdd": {
+        "title": "Přidejte ho sem",
+        "join": "Zvolte Přidat server, zadejte adresu a přihlaste se jednou z možností, které server nabízí. K přihlášení se otevře prohlížeč. Oleafly vaše heslo nikdy neuvidí.",
+        "local": "Zvolte Přidat server a zadejte {{address}} i s částí http, protože jinak Oleafly použije https. Zadejte kód pro nastavení a pak se přihlaste přes GitHub. Stanete se administrátorem serveru.",
+        "host": "Zvolte Přidat server, zadejte adresu svého serveru a kód pro nastavení a pak se přihlaste. Kdo kód použije jako první, stane se administrátorem serveru, proto ho vkládejte jen do Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Otevřete projekty sdílené s vámi",
+          "body": "Projekty sdílené s vámi se objeví ve vaší knihovně v části Sdíleno s vámi. Pokud server hlásí, že ještě nejste na jeho seznamu, požádejte jeho administrátora, aby vás přidal."
+        },
+        "local": {
+          "title": "Sdílejte projekt",
+          "body": "Sdílejte některý ze svých projektů na testovacím serveru a uvidíte, jak to funguje. Pokud chcete psát s dalšími lidmi, nastavte server, ke kterému se dostanou."
+        },
+        "host": {
+          "title": "Pusťte dovnitř svou skupinu",
+          "body": "V části Spravovat server přidejte lidi podle e-mailové adresy, uživatelského jména na GitHubu nebo domény vaší instituce. Pak jim pošlete adresu serveru. Přidají si ho stejně jako vy."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Tento projekt je složka mimo Oleafly. Oleafly ho zkopíruje do vaší knihovny a bude sdílet tuto kopii. Původní složka zůstane beze změny.",
     "editCopy": "Toto je sdílená kopie. Od teď upravujte ji, ne původní složku.",
     "serverLabel": "Server",
-    "noServers": "Nejdřív se přihlaste k serveru pro spolupráci a pak se sem vraťte, abyste mohli projekt sdílet.",
-    "noServersYet": "Přidejte server pro spolupráci a přihlaste se, abyste mohli tento projekt sdílet.",
+    "noServers": "Nejdřív se přihlaste k serveru pro spolupráci a pak se sem vraťte, abyste mohli projekt sdílet",
+    "noServersYet": "Přidejte server pro spolupráci a přihlaste se, abyste mohli tento projekt sdílet",
     "addOleafly": "Přidat server Oleafly",
     "openSettings": "Otevřít nastavení spolupráce",
     "checking": "Kontroluje se projekt…",
@@ -565,8 +638,8 @@
     "uploading": "Nahrávání obrázků a dalších souborů: {{done}} z {{total}}",
     "saving": "Projekt se ukládá na server…",
     "failed": "Sdílení se nedokončilo, takže se nic nesdílelo.",
-    "projectNotesShared": "Poznámky projektu se sdílejí se všemi, kdo na tomto projektu pracují. Osobní poznámky zůstávají soukromé.",
-    "personalNotesPrivate": "Osobní poznámky zůstávají soukromé. Sdílejí se jen poznámky ve složce s poznámkami projektu.",
+    "projectNotesShared": "Poznámky projektu se sdílejí se všemi, kdo na tomto projektu pracují. Osobní poznámky zůstávají soukromé",
+    "personalNotesPrivate": "Osobní poznámky zůstávají soukromé. Sdílejí se jen poznámky ve složce s poznámkami projektu",
     "unlinkOverleaf": "Odpojit od Overleafu",
     "unlinkOverleafDescription": "Živé úpravy tohoto projektu skončí. Vaše kopie zůstane v tomto počítači a spoluautorům zůstane online projekt tak, jak je."
   },

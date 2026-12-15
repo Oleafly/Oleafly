@@ -63,7 +63,10 @@
     "copyPathFailed": "Polkua ei kopioitu. Tarkista leikepöydän käyttöoikeus ja yritä uudelleen."
   },
   "explorer": {
-    "resizeSections": "Muuta osioiden {{first}} ja {{second}} kokoa"
+    "resizeSections": "Muuta osioiden {{first}} ja {{second}} kokoa",
+    "sectionViews": "Osionäkymät",
+    "sectionViewsHint": "Valittu osio näkyy täällä heti, kun siinä on sisältöä. {{explorer}}, {{outline}} ja {{structure}} ovat valittuina alusta asti.",
+    "sectionViewsAbout": "Tietoa osionäkymistä"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Dokumentin jäsennys",
     "collapseHeading": "Tiivistä {{title}}",
     "collapseAll": "Tiivistä kaikki otsikot",
-    "empty": "Tässä dokumentissa ei ole lukuja eikä sisällytyksiä.",
-    "emptyDetail": "Lisää luvun otsikko, niin jäsennyksestä tulee navigoitava.",
+    "empty": "Tässä dokumentissa ei ole lukuja eikä sisällytyksiä",
+    "emptyDetail": "Lisää luvun otsikko, niin jäsennyksestä tulee navigoitava",
     "entryCount_one": "{{count}} jäsennyskohta",
     "entryCount_other": "{{count}} jäsennyskohtaa",
     "expandHeading": "Laajenna {{title}}",
@@ -195,6 +198,7 @@
     "closeOthers": "Sulje muut",
     "closeTab": "Sulje {{title}}",
     "color": "Väri",
+    "customColor": "Mukautettu väri",
     "dropRefused_one": "Tämän tiedoston nimessä on ohjausmerkki, joten pääte ei kirjoita sitä.",
     "dropRefused_other": "{{count}} tiedostonimessä on ohjausmerkkejä, joten pääte ei kirjoita niitä.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Uusi pääte",
     "openInTerminal": "Avaa päätteessä",
     "settings": "Päätteen asetukset",
+    "minimize": "Pienennä pääte",
     "starting": "Käynnistetään projektin shell-prosessia…",
     "stop": {
       "closeMany": "Sulje päätteet",

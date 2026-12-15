@@ -37,13 +37,18 @@ describe("app zoom levels", () => {
     expect(steppedAppZoom(100, -1)).toBe(90);
     expect(steppedAppZoom(200, 1)).toBe(200);
     expect(steppedAppZoom(80, -1)).toBe(80);
-    expect(steppedAppZoom(137, 1)).toBe(110);
+    expect(steppedAppZoom(135, 1)).toBe(150);
+    expect(steppedAppZoom(135, -1)).toBe(125);
   });
 
-  it("reads only a known level back from storage", () => {
+  it("reads a stored level back to the nearest 5% inside the range", () => {
     localStorage.setItem(APP_ZOOM_STORAGE_KEY, "150");
     expect(storedAppZoom()).toBe(150);
     localStorage.setItem(APP_ZOOM_STORAGE_KEY, "133");
+    expect(storedAppZoom()).toBe(135);
+    localStorage.setItem(APP_ZOOM_STORAGE_KEY, "900");
+    expect(storedAppZoom()).toBe(200);
+    localStorage.setItem(APP_ZOOM_STORAGE_KEY, "big");
     expect(storedAppZoom()).toBe(100);
   });
 

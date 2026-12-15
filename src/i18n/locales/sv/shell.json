@@ -71,7 +71,7 @@
     "tools": "Verktyg"
   },
   "commandPalette": {
-    "empty": "Inga resultat hittades.",
+    "empty": "Inga resultat hittades",
     "label": "Kommandopalett",
     "placeholder": "Skriv ett kommando eller sök…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Sök i det här projektets filer.",
-    "noResults": "Inga resultat.",
+    "hint": "Sök i det här projektets filer",
+    "noResults": "Inga resultat",
     "placeholder": "Sök i projektet…",
     "title": "Sök"
   },
@@ -1003,7 +1003,7 @@
       "localFirst": "Oleafly är lokalt först. Alla projekt ligger på din disk:",
       "plainFolders": "Varje projekt är en vanlig mapp. Git-historik är valfritt, och ingenting lämnar din dator om du inte pushar det till en Git-server.",
       "recycleBin": {
-        "clearAll": "Töm allt",
+        "clearAll": "Töm papperskorgen",
         "clearFailed": "Det gick inte att tömma papperskorgen.",
         "clearPartial_one": "Raderade {{count}} projekt permanent. Resten finns kvar i papperskorgen.",
         "clearPartial_other": "Raderade {{count}} projekt permanent. Resten finns kvar i papperskorgen.",
@@ -1021,7 +1021,7 @@
         "deleteOne": "Radera {{name}} permanent",
         "deleted": "Raderade \"{{name}}\" permanent.",
         "deletedAt": "Raderad {{date}} · {{size}}",
-        "empty": "Papperskorgen är tom.",
+        "empty": "Papperskorgen är tom",
         "loading": "Läser in papperskorgen…",
         "restore": "Återställ",
         "restoreFailed": "Det gick inte att återställa \"{{name}}\".",

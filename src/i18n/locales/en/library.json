@@ -39,9 +39,9 @@
     "welcomeDescription": "Write, compile, and proofread LaTeX, Typst, and Markdown. Manage citations, review PDFs, track changes in Git, and work with the AI models you choose.",
     "loading": "Reading your library…",
     "noBookmarksTitle": "No bookmarks yet",
-    "noBookmarksDescription": "Hover a book and click its bookmark to add one.",
+    "noBookmarksDescription": "Hover a book and click its bookmark to add one",
     "noMatchesTitle": "No matches",
-    "noMatchesDescription": "No projects match the current filters.",
+    "noMatchesDescription": "No projects match the current filters",
     "columns": {
       "name": "Name",
       "type": "Type",

@@ -63,7 +63,10 @@
     "copyPathFailed": "Stien blev ikke kopieret. Tjek adgangen til udklipsholderen, og prøv igen."
   },
   "explorer": {
-    "resizeSections": "Tilpas størrelsen på {{first}} og {{second}}"
+    "resizeSections": "Tilpas størrelsen på {{first}} og {{second}}",
+    "sectionViews": "Sektionsvisninger",
+    "sectionViewsHint": "En markeret sektion vises her, så snart den har indhold. {{explorer}}, {{outline}} og {{structure}} er markeret fra start.",
+    "sectionViewsAbout": "Om sektionsvisninger"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Dokumentets disposition",
     "collapseHeading": "Fold {{title}} sammen",
     "collapseAll": "Fold alle overskrifter sammen",
-    "empty": "Ingen afsnit eller inkluderinger i dette dokument.",
-    "emptyDetail": "Tilføj en afsnitsoverskrift for at få en disposition, du kan navigere i.",
+    "empty": "Ingen afsnit eller inkluderinger i dette dokument",
+    "emptyDetail": "Tilføj en afsnitsoverskrift for at få en disposition, du kan navigere i",
     "entryCount_one": "{{count}} punkt i dispositionen",
     "entryCount_other": "{{count}} punkter i dispositionen",
     "expandHeading": "Fold {{title}} ud",
@@ -195,6 +198,7 @@
     "closeOthers": "Luk de øvrige",
     "closeTab": "Luk {{title}}",
     "color": "Farve",
+    "customColor": "Tilpasset farve",
     "dropRefused_one": "Filens navn indeholder et kontroltegn, så terminalen skriver det ikke.",
     "dropRefused_other": "{{count}} filnavne indeholder kontroltegn, så terminalen skriver dem ikke.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Ny terminal",
     "openInTerminal": "Åbn i terminalen",
     "settings": "Terminalindstillinger",
+    "minimize": "Minimer terminal",
     "starting": "Starter projektets shell…",
     "stop": {
       "closeMany": "Luk terminalerne",

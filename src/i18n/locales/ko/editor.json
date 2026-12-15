@@ -243,7 +243,6 @@
     "importExport": "가져오기와 내보내기"
   },
   "shell": {
-    "noFileOpenTab": "열린 파일 없음",
     "closeFile": "{{name}} 닫기",
     "closeDiffTab": "diff {{name}} 닫기",
     "diffIndex": "인덱스",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "페이지를 미리 보지 못했습니다: {{detail}}",
     "binaryFile": "바이너리 파일입니다. 미리보기를 제공하지 않습니다.",
     "managedFileReadOnly": "{{file}}은(는) Oleafly가 관리하므로 여기에서는 읽기 전용입니다. 프로젝트 설정은 이 파일을 편집하는 대신 Oleafly에서 바꾸세요.",
-    "noFileOpen": "열린 파일이 없습니다.",
-    "noFileOpenHint": "편집을 시작하려면 트리에서 파일을 고르세요.",
+    "noFileOpen": "열린 파일이 없습니다",
+    "noFileOpenHint": "편집을 시작하려면 트리에서 파일을 고르세요",
     "linkedFileReadOnly": "{{file}}은(는) 이 폴더 밖의 파일로 연결되어 있어 여기에서 편집할 수 없습니다. Zotero처럼 파일이 있는 곳에서 바꾸세요.",
     "diffOnDisk": "디스크",
     "assistantTab": "어시스턴트가 연 파일",
@@ -445,7 +444,6 @@
     "clear": "지우기",
     "clearAria": "컴파일 로그 지우기",
     "clearHint": "다음 컴파일까지 이 로그와 오류를 숨깁니다. 빌드 파일은 그대로 남습니다.",
-    "cleared": "로그를 지웠습니다. 다음 컴파일에서 새 로그를 씁니다.",
     "empty": "컴파일 결과가 여기에 표시됩니다.",
     "scrollToTop": "맨 위로 이동",
     "scrollToBottom": "맨 아래로 이동",
@@ -463,7 +461,9 @@
     "fontPackDownloading": "내려받는 중…",
     "fontPackFailed": "글꼴 팩을 내려받지 못했습니다. 연결을 확인하고 다시 시도하세요.",
     "compiledIn": "{{seconds}}초 만에 컴파일했습니다. 경고나 오류가 없습니다.",
-    "compiledClean": "컴파일했습니다. 경고나 오류가 없습니다."
+    "compiledClean": "컴파일했습니다. 경고나 오류가 없습니다.",
+    "clearedTitle": "컴파일 로그 없음",
+    "clearedHint": "다음 컴파일에서 새 로그를 씁니다"
   },
   "diff": {
     "reloadFailed": "diff를 다시 불러오지 못했습니다. 이 탭을 닫고 다시 여세요.",
@@ -1046,6 +1046,7 @@
       "completion": {
         "environment": "표준 LaTeX 환경",
         "documentEnvironment": "문서에 정의된 환경",
+        "openEnvironment": "열려 있는 환경",
         "package": "LaTeX 패키지",
         "documentClass": "LaTeX 문서 클래스",
         "label": "레이블",

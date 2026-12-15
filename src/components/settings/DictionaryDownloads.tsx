@@ -1,4 +1,7 @@
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { useTranslation } from "react-i18next";
 import { BookA, Info, Trash2 } from "lucide-react";
 import type { DictionaryInfo } from "@oleafly/backend-port";
@@ -19,8 +22,7 @@ import { removeDictionary, resetProjectDictionaryLocaleOnDeviceCmd } from "@/lib
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { DANGER_HOVER } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 async function resetOpenProjectLocale(locale: string): Promise<boolean> {
   const { projectId, projectDictionaryLocale } = useFilesStore.getState();
@@ -122,9 +124,12 @@ export function DictionaryDownloads() {
 
       <div className="overflow-hidden rounded-lg border bg-card">
         {installed.length === 0 ? (
-          <p className="px-3 py-4 text-sm text-muted-foreground">
-            {t(($) => $.settings.downloads.dictionaries.empty)}
-          </p>
+          <EmptyState
+            size="compact"
+            className="px-3 py-6"
+            icon={<EmptyArt name="languages" className="max-w-[10rem]" />}
+            description={t(($) => $.settings.downloads.dictionaries.empty)}
+          />
         ) : (
           installed.map((entry) => (
             <div
@@ -139,9 +144,9 @@ export function DictionaryDownloads() {
                     {dictionaryLabel(entry, uiLocale)}
                   </span>
                   {entry.bytes > 0 && (
-                    <span className="text-[0.6875rem] text-muted-foreground">
+                    <Badge variant="countTint" size="sm" className="tabular-nums">
                       {formatDownloadSize(entry.bytes)}
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <p className="truncate text-[0.6875rem] text-muted-foreground">
@@ -149,15 +154,14 @@ export function DictionaryDownloads() {
                   {entry.license.id ? ` · ${entry.license.id}` : ""}
                 </p>
               </div>
-              <button
+              <Button variant="secondary" size="sm" danger
                 type="button"
                 data-testid={`dictionary-remove-${entry.id}`}
                 onClick={() => void remove(entry)}
                 disabled={busyId !== null}
-                className={cn("inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50", DANGER_HOVER)}
               >
                 <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
-              </button>
+              </Button>
             </div>
           ))
         )}

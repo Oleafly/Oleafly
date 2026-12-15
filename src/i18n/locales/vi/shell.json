@@ -70,7 +70,7 @@
     "tools": "Công cụ"
   },
   "commandPalette": {
-    "empty": "Không tìm thấy kết quả.",
+    "empty": "Không tìm thấy kết quả",
     "label": "Bảng lệnh",
     "placeholder": "Nhập lệnh hoặc tìm kiếm…"
   },
@@ -905,8 +905,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Tìm trong các tệp của dự án này.",
-    "noResults": "Không có kết quả.",
+    "hint": "Tìm trong các tệp của dự án này",
+    "noResults": "Không có kết quả",
     "placeholder": "Tìm trong dự án…",
     "title": "Tìm kiếm"
   },
@@ -995,12 +995,12 @@
       "localFirst": "Oleafly ưu tiên cục bộ. Mọi dự án nằm trên đĩa của bạn:",
       "plainFolders": "Mỗi dự án là một thư mục thường. Lịch sử Git là tuỳ chọn, và không gì rời khỏi máy bạn trừ khi bạn push lên máy chủ Git.",
       "recycleBin": {
-        "clearAll": "Xoá sạch",
+        "clearAll": "Dọn sạch thùng rác",
         "clearFailed": "Không xoá sạch được Thùng rác.",
         "clearPartial_other": "Đã xoá vĩnh viễn {{count}} dự án. Số còn lại vẫn trong Thùng rác.",
         "clearedCount_other": "Đã xoá vĩnh viễn {{count}} dự án.",
-        "clearing": "Đang xoá…",
-        "confirmClearAction": "Xoá sạch Thùng rác",
+        "clearing": "Đang dọn…",
+        "confirmClearAction": "Dọn sạch thùng rác",
         "confirmClearDescription": "Thao tác này xoá vĩnh viễn mọi dự án hiện có trong Thùng rác, kể cả tệp và lịch sử Git. Không thể hoàn tác.",
         "confirmClearTitle_other": "Xoá {{count}} dự án khỏi Thùng rác?",
         "confirmDeleteAction": "Xoá vĩnh viễn",
@@ -1010,7 +1010,7 @@
         "deleteOne": "Xoá vĩnh viễn {{name}}",
         "deleted": "Đã xoá vĩnh viễn \"{{name}}\".",
         "deletedAt": "Đã xoá {{date}} · {{size}}",
-        "empty": "Thùng rác đang trống.",
+        "empty": "Thùng rác đang trống",
         "loading": "Đang tải Thùng rác…",
         "restore": "Khôi phục",
         "restoreFailed": "Không khôi phục được \"{{name}}\".",

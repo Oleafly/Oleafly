@@ -235,7 +235,7 @@ describe("empty and compiling states", () => {
 
   it("keeps the cleared text after the log was cleared", () => {
     renderInPreviewWindow(<LogPane />, { status: "success", mainDoc: "main.md", compileTimeMs: 1730, logCleared: true });
-    expect(screen.getByText(log.cleared)).toBeInTheDocument();
+    expect(screen.getByText(log.clearedTitle)).toBeInTheDocument();
     expect(screen.queryByText(/Compiled/u)).not.toBeInTheDocument();
   });
 

@@ -225,7 +225,7 @@ for (const browserType of [chromium, webkit]) {
       });
 
       await page.getByTestId("settings-notes-typeface-serif").click();
-      await choose(page, "settings-notes-font-size-trigger", "18px");
+      await page.getByTestId("settings-notes-font-size").fill("18");
       await choose(page, "settings-row-notes-paragraph-spacing-trigger", "Spacious");
       await choose(page, "settings-row-notes-title-size-trigger", "32px");
       await choose(page, "settings-row-notes-code-theme-trigger", "Dracula");
@@ -360,7 +360,7 @@ for (const browserType of [chromium, webkit]) {
       await page.getByTestId("settings-body").evaluate((body) => body.scrollTo({ top: 240 }));
       const before = await columns(page);
       await page.getByTestId("settings-notes-typeface-serif").click();
-      await choose(page, "settings-notes-font-size-trigger", "18px");
+      await page.getByTestId("settings-notes-font-size").fill("18");
       await choose(page, "settings-row-notes-paragraph-spacing-trigger", "Spacious");
       await choose(page, "settings-row-notes-title-size-trigger", "32px");
       await page.getByTestId("settings-notes-callout-bar").click();

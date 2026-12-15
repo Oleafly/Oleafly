@@ -117,6 +117,12 @@ function useHistorySessions(open: boolean, projectId: string, surface: string | 
   return { page, setPage, loading, error, setError, load };
 }
 
+export function useRecentSessions(projectId: string | null, surface: string | null): readonly AcpSession[] {
+  const { page } = useHistorySessions(projectId !== null && surface !== null, projectId ?? "", surface, "");
+  const live = useAcpSessionsStore((state) => state.sessions);
+  return useMemo(() => page.sessions.map((session) => withListedCount(live[session.id], session)), [live, page.sessions]);
+}
+
 function withListedCount(live: AcpSession | undefined, listed: AcpSession): AcpSession {
   if (!live) return listed;
   return live.messageCount === undefined && listed.messageCount !== undefined

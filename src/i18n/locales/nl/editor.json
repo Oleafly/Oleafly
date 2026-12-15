@@ -243,7 +243,6 @@
     "importExport": "Importeren en exporteren"
   },
   "shell": {
-    "noFileOpenTab": "Geen bestand geopend",
     "closeFile": "{{name}} sluiten",
     "closeDiffTab": "Diff {{name}} sluiten",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Voorbeeld van de pagina is mislukt: {{detail}}",
     "binaryFile": "Binair bestand. Geen voorbeeld beschikbaar.",
     "managedFileReadOnly": "{{file}} wordt door Oleafly beheerd en is hier alleen-lezen. Projectinstellingen wijzig je via Oleafly zelf, niet door dit bestand te bewerken.",
-    "noFileOpen": "Geen bestand geopend.",
-    "noFileOpenHint": "Kies een bestand uit de boom om te beginnen met bewerken.",
+    "noFileOpen": "Geen bestand geopend",
+    "noFileOpenHint": "Kies een bestand uit de boom om te beginnen met bewerken",
     "linkedFileReadOnly": "{{file}} verwijst naar een bestand buiten deze map, dus je kunt het hier niet bewerken. Wijzig het waar het staat, bijvoorbeeld in Zotero.",
     "diffOnDisk": "Op schijf",
     "assistantTab": "Geopend door de assistent",
@@ -449,7 +448,6 @@
     "clear": "Wissen",
     "clearAria": "Compileerlogboek wissen",
     "clearHint": "Dit logboek en de fouten erin verbergen tot het volgende compileren. Buildbestanden blijven bewaard.",
-    "cleared": "Logboek gewist. Bij het volgende compileren wordt een nieuw logboek geschreven.",
     "empty": "Hier verschijnt de uitvoer van het compileren.",
     "scrollToTop": "Naar boven scrollen",
     "scrollToBottom": "Naar beneden scrollen",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "Downloaden…",
     "fontPackFailed": "Het lettertypepakket kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.",
     "compiledIn": "Gecompileerd in {{seconds}} s zonder waarschuwingen of fouten.",
-    "compiledClean": "Gecompileerd zonder waarschuwingen of fouten."
+    "compiledClean": "Gecompileerd zonder waarschuwingen of fouten.",
+    "clearedTitle": "Geen compileerlogboeken",
+    "clearedHint": "Bij het volgende compileren wordt een nieuw logboek geschreven"
   },
   "diff": {
     "reloadFailed": "De diff kon niet opnieuw worden geladen. Sluit dit tabblad en open het opnieuw.",
@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "standaard LaTeX-omgeving",
         "documentEnvironment": "omgeving uit dit document",
+        "openEnvironment": "open omgeving",
         "package": "LaTeX-pakket",
         "documentClass": "LaTeX-documentklasse",
         "label": "label",

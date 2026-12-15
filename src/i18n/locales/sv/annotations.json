@@ -84,22 +84,22 @@
   "panel": {
     "title": "Kommentarer",
     "close": "Stäng kommentarer",
-    "empty": "Markera text i PDF:en och välj Kommentera, Ta bort, Ersätt eller Infoga. Eller slå på Kommentera ett område och dra en ruta runt en ekvation eller figur. Granska med AI läser dina källfiler och lägger till en kommentar för varje problem den hittar.",
+    "empty": "Markera text i PDF:en och välj Kommentera, Ta bort, Ersätt eller Infoga. Eller slå på Kommentera ett område och dra en ruta runt en ekvation eller figur. Granska med AI läser dina källfiler och lägger till en kommentar för varje problem den hittar",
     "failed": "Kommentarerna kunde inte sparas. {{error}}",
     "readOnly": "Sparat av en nyare Oleafly. Uppdatera för att ändra kommentarerna.",
     "setAside": "Kommentarfilen kunde inte läsas, så en ny påbörjades.",
     "page": "s. {{page}}",
     "quoted": "”{{quote}}”",
     "groups": {
-      "ai": "AI-granskning · {{count}}",
-      "mine": "Dina kommentarer · {{count}}",
-      "placing": "Behöver placeras · {{count}}",
-      "done": "Klara · {{count}}"
+      "ai": "AI-granskning",
+      "mine": "Dina kommentarer",
+      "placing": "Behöver placeras",
+      "done": "Klara"
     },
     "filter": {
       "label": "Kommentarer att visa",
-      "open": "Öppna {{n}}",
-      "done": "Klara {{n}}",
+      "open": "Öppna",
+      "done": "Klara",
       "all": "Alla"
     },
     "notFound": "Stycket hittades inte i den nya PDF:en.",
@@ -121,15 +121,15 @@
     "aiStopped": "AI-granskningen blev inte klar. {{reason}}",
     "aiRetry": "Försök igen eller välj en annan modell i Inställningar, AI-assistent.",
     "aiBusy": "En AI-granskning pågår redan.",
-    "export": "Exportera PDF:en med kommentarer",
+    "export": "Exportera PDF med kommentarer",
     "exported": "PDF:en med kommentarer exporterades.",
     "exportFailed": "PDF:en kunde inte exporteras.",
     "exportStale": "Det här är inte den senaste PDF:en, så den exporterades inte. Kompilera om och försök igen.",
     "loading": "Läser in kommentarer",
     "resolveButton": "Lös",
     "reopenButton": "Öppna igen",
-    "noneOpen": "Inga öppna kommentarer.",
-    "noneDone": "Inga klara kommentarer än.",
+    "noneOpen": "Inga öppna kommentarer",
+    "noneDone": "Inga klara kommentarer än",
     "more": "Mer",
     "revise": "Revidera",
     "apply": "Tillämpa",
@@ -168,7 +168,9 @@
       "acceptAll": "Acceptera alla förslag ({{n}})",
       "revertAll": "Återställ alla",
       "rejectAll": "Avvisa alla"
-    }
+    },
+    "emptyTitle": "Inga kommentarer ännu",
+    "actionsFor": "Åtgärder för kommentar {{number}}"
   },
   "export": {
     "delete": "Ta bort ”{{quote}}”. {{comment}}",

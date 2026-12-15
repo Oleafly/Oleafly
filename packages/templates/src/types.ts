@@ -56,6 +56,7 @@ export interface TemplatesKit {
     children?: ReactNode;
   }>;
   Tooltip: ComponentType<{ label: ReactNode; children: ReactNode }>;
+  LanguageTag: ComponentType<{ language: string; label?: string; className?: string }>;
   Select: ComponentType<{
     value: string;
     onValueChange: (value: string) => void;

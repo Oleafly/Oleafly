@@ -202,7 +202,7 @@ export function CopyDetailsButton({
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="secondary"
       size={size}
       className={className}
       data-copied={copied ? "true" : undefined}
@@ -396,7 +396,7 @@ export function AgentProgramField({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           data-testid={`acp-agent-program-choose-${id}`}
           disabled={locked}
@@ -407,7 +407,7 @@ export function AgentProgramField({
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           data-testid={`acp-agent-program-test-${id}`}
           disabled={locked}
@@ -633,7 +633,7 @@ function ProgramResult({
     return (
       <div data-testid={testId} className="space-y-1">
         <output aria-live="polite" className="flex items-start gap-1.5 text-xs leading-relaxed text-emerald-700 dark:text-emerald-400">
-          <CheckBadge tone="success" className="mt-0.5" />
+          <CheckBadge className="mt-0.5" />
           <span>
             <SettingsPathText text={displayText(message)} />
           </span>
@@ -691,7 +691,7 @@ function ProgramResult({
           <>
             <CopyDetailsButton text={details} />
             {onOpenTerminal && (
-              <Button type="button" variant="outline" size="sm" onClick={onOpenTerminal}>
+              <Button type="button" variant="secondary" size="sm" onClick={onOpenTerminal}>
                 <Terminal className="size-3.5" />
                 {t(($) => $.settings.ai.agents.openTerminal)}
               </Button>

@@ -241,10 +241,10 @@
         "discard": "Wijzigingen weggooien",
         "emptyFile": "Het bestand is nog leeg.",
         "help": {
-          "comments": "Commentaar dat met # begint blijft bewaard als je hier opslaat, maar een keuze \"Altijd in dit project\" op een goedkeuringskaart herschrijft het bestand zonder dat commentaar.",
+          "comments": "Commentaar dat met <hash>#</hash> begint blijft bewaard als je hier opslaat, maar een keuze \"Altijd in dit project\" op een goedkeuringskaart herschrijft het bestand zonder dat commentaar.",
           "modes": "De eerste tabel, <modesTable>[\"$approval_modes\"]</modesTable>, stelt de goedkeuringsmodus per project in: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> of <custom>\"custom\"</custom>. Een project dat er niet in staat gebruikt Voor mij goedkeuren.",
           "openProject": "Het geopende project, {{name}}, heeft het id <projectId>{{id}}</projectId>.",
-          "projectIds": "Project-id's zijn de mapnamen onder ~/.oleafly/projects.",
+          "projectIds": "Project-id's zijn de mapnamen onder <path>~/.oleafly/projects</path>.",
           "rules": "Daarna één tabel per project-id, met een regel per tool: <allow>\"allow\"</allow> voert de tool uit zonder te vragen en <deny>\"deny\"</deny> weigert hem. Deny-regels gelden in elke modus, ook bij Volledige toegang. Allow-regels werken alleen in de modus Aangepast.",
           "toolNames": "Toolnamen die je kunt gebruiken: <names>{{names}}</names> en elke MCP-tool onder zijn volledige naam uit de lijst Tools."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Vaardigheden en vakgebieden doorzoeken",
-        "empty": "Geen vaardigheden gevonden",
+        "empty": "Geen vaardigheden komen overeen met je zoekopdracht",
         "placeholder": "Vaardigheden zoeken"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Spreek in het berichtvak van de assistent. Spraak wordt op deze computer getranscribeerd en verlaat die nooit. Dicteren werkt het best voor lopende tekst. Uitgesproken formules en LaTeX-opdrachten komen er slecht uit.",
+      "about": "Over dicteren",
       "unsupported": "Dicteren vereist macOS 13.3 of later.",
       "unsupportedProcessor": "Dicteren vereist een processor met AVX2, en de processor van deze computer heeft dat niet.",
       "model": {
         "label": "Dicteermodel",
         "description": "Wordt eenmalig gedownload van Hugging Face en op deze computer bewaard. Grotere modellen zijn nauwkeuriger maar trager.",
-        "fast": "Snel (base, {{size}})",
-        "accurate": "Nauwkeurig (small, {{size}})",
-        "best": "Beste kwaliteit (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Snel (base)",
+          "small": "Nauwkeurig (small)",
+          "best": "Beste kwaliteit (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Model",
+          "speed": "Snelheid",
+          "accuracy": "Nauwkeurigheid",
+          "size": "Grootte",
+          "status": "Status"
+        },
+        "speedRating": "Snelheid: {{value}} van 5",
+        "accuracyRating": "Nauwkeurigheid: {{value}} van 5",
         "ready": "Gedownload",
-        "downloading": "Downloaden {{progress}}",
         "download": "Downloaden",
         "downloadFailed": "Het downloaden is mislukt: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "Wat Enter doet terwijl je dicteert. Esc annuleert.",
         "insert": "Stoppen en invoegen",
         "send": "Stoppen, invoegen en versturen"
+      },
+      "hold": {
+        "label": "Ingedrukt houden om op te nemen",
+        "description": "Houd de dicteersneltoets ingedrukt terwijl je spreekt. Als je loslaat, stopt de opname en wordt de tekst ingevoegd."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Stel de tekstgrootte van de broncode-editor in.",
-        "label": "Tekstgrootte van de editor",
-        "custom": "Aangepast",
-        "customLabel": "Aangepaste tekstgrootte van de editor in pixels"
+        "label": "Tekstgrootte van de editor"
       },
       "ghostCompletion": {
         "description": "Toon de waarschijnlijke aanvulling achter de cursor. Druk op Tab om die over te nemen.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Kies hoe projecten in de bibliotheek worden gerangschikt.",
-        "grid": "Raster",
-        "label": "Standaardweergave op Start",
-        "list": "Lijst"
+        "label": "Standaardweergave op Start"
       },
       "markers": {
         "badges": "Typelabels",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Tekstgrootte",
-        "description": "Stel de grootte van de tekst in de visuele modus in. Zelfde als editor volgt de tekstgrootte van de editor.",
-        "customLabel": "Aangepaste tekstgrootte in de visuele modus in pixels"
+        "description": "Stel de tekstgrootte in de visuele modus in.",
+        "matchDescription": "Tekst in de visuele modus volgt de lettergrootte van de editor."
       },
       "lineHeight": {
         "label": "Regelhoogte",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "{{family}} is aan dit project toegevoegd. Gebruik het lettertype via de naam, bijvoorbeeld {{example}}.",
     "fontAlreadyInProject": "{{family}} staat al in dit project.",
     "yourTemplates": {
-      "toggle": "Je sjablonen beheren",
+      "toggle": "Eigen sjablonen beheren",
       "import": "Sjabloon importeren",
-      "empty": "Je hebt nog geen eigen sjablonen. Importeer er hier een, sla een project op als sjabloon via het menu van dat project, of maak er een in de sjabloongalerij.",
+      "empty": "Je hebt nog geen eigen sjablonen. Importeer er hier een, sla een project op als sjabloon via het menu van dat project, of maak er een in de sjabloongalerij",
       "aiDescription": "Door AI gemaakt sjabloon",
       "customDescription": "Eigen sjabloon",
       "deleteTitle": "Sjabloon verwijderen",
@@ -1577,7 +1588,7 @@
       "tooltip": "Extra sjabloonpakketten worden op verzoek gedownload zodat Oleafly klein blijft. Download hier een pakket om de sjablonen offline te gebruiken, of haal ze later weg om ruimte vrij te maken."
     },
     "dictionaries": {
-      "empty": "Er zijn nog geen extra talen gedownload.",
+      "empty": "Er zijn nog geen extra talen gedownload",
       "heading": "Spellingwoordenboeken",
       "note": "Kies een taal in de sectie Algemeen om die te downloaden. De vijf meegeleverde pakketten zijn altijd beschikbaar en staan hier niet bij.",
       "tooltip": "Er komen vijf taalpakketten met Oleafly mee. Elke andere taal wordt op verzoek gedownload zodra je die als spellingwoordenboek kiest, en blijft daarna hier staan zodat hij offline werkt. Er een weghalen maakt de ruimte vrij en valt terug op de app-instelling."
@@ -1607,7 +1618,7 @@
       "refresh": "Zoeken naar nieuwe pakketten",
       "searchPacks": "Pakketten zoeken",
       "searchTemplates": "Sjablonen zoeken",
-      "noPacks": "Geen pakketten gevonden",
+      "noPacks": "Geen pakketten komen overeen met je zoekopdracht",
       "noTemplates": "Geen sjablonen gevonden",
       "loading": "Sjablonen laden",
       "loadFailed": "Kon dit pakket niet laden.",
@@ -1878,7 +1889,7 @@
           "python": "Installeer Python 3 met je pakketbeheerder, bijvoorbeeld sudo apt install python3 python3-venv. Controleer daarna opnieuw."
         },
         "installYourself": "Installeer {{name}} via de website en controleer daarna opnieuw.",
-        "packagesMissing": "Niet geïnstalleerd: {{packages}}",
+        "packageMissing": "Niet geïnstalleerd",
         "installPackages": "{{packages}} installeren"
       },
       "codeNote": "Code in een document wordt pas uitgevoerd nadat je code voor dat project hebt toegestaan in het compileermenu.",
@@ -1961,7 +1972,8 @@
       "title": "Vul deze code in op {{host}}",
       "waiting": "Wachten tot je klaar bent in de browser…"
     },
-    "empty": "Nog geen accounts. Projecten die je via een adres koppelt, pushen en pullen nog steeds met je eigen Git-aanmelding of SSH-sleutel.",
+    "emptyTitle": "Nog geen accounts",
+    "empty": "Projecten die je via een adres koppelt, pushen en pullen nog steeds met je eigen Git-aanmelding of SSH-sleutel",
     "notice": {
       "signedIn": "Aangemeld bij {{host}} als {{login}}.",
       "signedOut": "Afgemeld bij {{host}}."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Configuratie-editor"
       },
       "empty": {
-        "description": "Voeg een server toe om de assistent nieuwe tools te geven, of importeer de servers die je al in een andere editor gebruikt.",
+        "description": "Voeg een server toe om de assistent nieuwe tools te geven, of importeer de servers die je al in een andere editor gebruikt",
         "title": "Geen servers toegevoegd"
       },
       "hideRegistry": "Register verbergen",
@@ -2474,7 +2486,7 @@
       "titleInProject": "Gesloten bevindingen in {{project}}"
     },
     "global": {
-      "emptyDescription": "Woorden die je hier toevoegt slaat de proeflezer in elk project over.",
+      "emptyDescription": "Woorden die je hier toevoegt slaat de proeflezer in elk project over",
       "overleafSynced": "Wordt gesynchroniseerd met de geleerde woorden in je Overleaf-account zolang een project live is op Overleaf.",
       "scope": "Geldt voor elk project"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Open een project om projectspecifieke termen toe te voegen.",
-      "emptyDescription": "Woorden die je voor dit project toevoegt slaat de proeflezer alleen hier over.",
+      "emptyDescription": "Woorden die je voor dit project toevoegt slaat de proeflezer alleen hier over",
       "terms_one": "{{used}} / {{limit}} term",
       "terms_other": "{{used}} / {{limit}} termen"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Dicteren starten",
-        "description": "Begin met dicteren in het berichtvak van de assistent. Er is geen toets ingesteld tot je er een kiest."
+        "description": "Begin met dicteren in het berichtvak van de assistent en open de assistent als die dicht is. Met Ingedrukt houden om op te nemen aan houd je de toetsen ingedrukt terwijl je spreekt."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "Vandaag",
       "yesterday": "Gisteren"
     },
-    "count_one": "{{count}} vermelding",
-    "count_other": "{{count}} vermeldingen",
-    "filteredCount_one": "{{shown}} van {{count}} vermelding",
-    "filteredCount_other": "{{shown}} van {{count}} vermeldingen",
-    "newestFirst": "Nieuwste eerst",
     "privateDetails": "Privé, niet meegenomen bij exporteren",
-    "copyEntry": "Vermelding kopiëren",
+    "copyEntry": "Logboek kopiëren",
     "copied": "Gekopieerd",
     "loading": "Logboeken lezen",
     "loadFailed": "Kon de logboeken niet lezen.",
     "retry": "Opnieuw proberen",
     "empty": {
       "title": "Geen logvermeldingen",
-      "description": "Builds en fouten verschijnen hier zodra ze zich voordoen."
+      "description": "Builds en fouten verschijnen hier zodra ze zich voordoen"
     },
     "noMatch": {
       "title": "Geen vermeldingen komen overeen met \"{{query}}\"",
       "levelTitle": "Geen vermeldingen op dit niveau",
-      "description": "Probeer een andere zoekopdracht of een ander niveau.",
+      "description": "Probeer een andere zoekopdracht of een ander niveau",
       "clearSearch": "Zoekopdracht wissen",
       "showAll": "Alle niveaus tonen"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "Zip-archief"
-    }
+    },
+    "viewFull": "Volledig logboek bekijken",
+    "windowTitle": "Oleafly-logboek"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "{{name}} gebruiken",
       "search": "Zoek op naam, trigger of tekst",
       "language": "Taal",
-      "allLanguages": "Alle talen",
+      "allLanguages": "Alle",
       "expands": "Activering",
       "anyExpand": "Elke manier",
       "newSnippet": "Nieuw fragment",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "{{name}} herstellen",
       "wraps": "omsluit",
       "noTrigger": "geen",
-      "noMatches": "Geen fragmenten gevonden.",
+      "noMatches": "Geen fragmenten gevonden",
       "shown": "{{shown}} van {{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "{{name}} gebruiken",
       "importIntro": "Kies een fragmentbestand van VS Code (.json of .code-snippets). Het wordt een eigen verzameling, die je kunt uitzetten of aanpassen.",
-      "choose": "Bestand kiezen",
+      "dropHere": "Zet hier een fragmentbestand neer",
+      "dropHint": "of klik om er een te kiezen",
       "fileLabel": "Fragmentbestand",
       "imported_one": "{{count}} fragment geïmporteerd in {{collection}}.",
       "imported_other": "{{count}} fragmenten geïmporteerd in {{collection}}.",

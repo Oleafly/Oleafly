@@ -71,7 +71,7 @@
     "tools": "Tools"
   },
   "commandPalette": {
-    "empty": "No results found.",
+    "empty": "No results found",
     "label": "Command Palette",
     "placeholder": "Type a command or search…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Search across this project's files.",
-    "noResults": "No results.",
+    "hint": "Search across this project's files",
+    "noResults": "No results",
     "placeholder": "Find in project…",
     "title": "Search"
   },
@@ -1003,14 +1003,14 @@
       "localFirst": "Oleafly is local-first. All projects live on your disk:",
       "plainFolders": "Each project is a plain folder. Git history is optional, and nothing leaves your machine unless you push it to a Git server.",
       "recycleBin": {
-        "clearAll": "Clear all",
+        "clearAll": "Empty Trash",
         "clearFailed": "Couldn't clear the Recycle Bin.",
         "clearPartial_one": "Permanently deleted {{count}} project. The rest are still in the Recycle Bin.",
         "clearPartial_other": "Permanently deleted {{count}} projects. The rest are still in the Recycle Bin.",
         "clearedCount_one": "Permanently deleted {{count}} project.",
         "clearedCount_other": "Permanently deleted {{count}} projects.",
-        "clearing": "Clearing…",
-        "confirmClearAction": "Clear Recycle Bin",
+        "clearing": "Emptying…",
+        "confirmClearAction": "Empty Trash",
         "confirmClearDescription": "This permanently deletes every project currently in the Recycle Bin, including its files and Git history. This action cannot be undone.",
         "confirmClearTitle_one": "Clear {{count}} project from the Recycle Bin?",
         "confirmClearTitle_other": "Clear {{count}} projects from the Recycle Bin?",
@@ -1021,7 +1021,7 @@
         "deleteOne": "Permanently delete {{name}}",
         "deleted": "Permanently deleted \"{{name}}\".",
         "deletedAt": "Deleted {{date}} · {{size}}",
-        "empty": "The Recycle Bin is empty.",
+        "empty": "The Recycle Bin is empty",
         "loading": "Loading Recycle Bin…",
         "restore": "Restore",
         "restoreFailed": "Couldn't restore \"{{name}}\".",

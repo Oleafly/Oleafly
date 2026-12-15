@@ -241,10 +241,10 @@
         "discard": "Discard changes",
         "emptyFile": "The file is empty so far.",
         "help": {
-          "comments": "Comments starting with # are kept when you save here, but an \"Always in this project\" choice on an approval card rewrites the file without them.",
+          "comments": "Comments starting with <hash>#</hash> are kept when you save here, but an \"Always in this project\" choice on an approval card rewrites the file without them.",
           "modes": "The first table, <modesTable>[\"$approval_modes\"]</modesTable>, sets the approval mode per project: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> or <custom>\"custom\"</custom>. A project that is not listed uses Approve for me.",
           "openProject": "The open project, {{name}}, has the id <projectId>{{id}}</projectId>.",
-          "projectIds": "Project ids are the folder names under ~/.oleafly/projects.",
+          "projectIds": "Project ids are the folder names under <path>~/.oleafly/projects</path>.",
           "rules": "Then one table per project id, holding a rule per tool: <allow>\"allow\"</allow> runs the tool without asking, and <deny>\"deny\"</deny> refuses it. Deny rules apply in every mode, Full access included. Allow rules only take effect in Custom mode.",
           "toolNames": "Tool names you can use: <names>{{names}}</names> and any MCP tool by its full name from the Tools list."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Search skills and the domain shelf",
-        "empty": "No skills match",
+        "empty": "No skills matched your search",
         "placeholder": "Search skills"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Speak into the assistant's message box. Speech is transcribed on this computer and never leaves it. Dictation works best for prose. Spoken equations and LaTeX commands come out poorly.",
+      "about": "About dictation",
       "unsupported": "Dictation needs macOS 13.3 or later.",
       "unsupportedProcessor": "Dictation needs a processor with AVX2, and this computer's processor does not have it.",
       "model": {
         "label": "Dictation model",
         "description": "Downloaded once from Hugging Face and kept on this computer. Larger models are more accurate but slower.",
-        "fast": "Fast (base, {{size}})",
-        "accurate": "Accurate (small, {{size}})",
-        "best": "Best (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Fast (base)",
+          "small": "Accurate (small)",
+          "best": "Best (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Model",
+          "speed": "Speed",
+          "accuracy": "Accuracy",
+          "size": "Size",
+          "status": "Status"
+        },
+        "speedRating": "Speed: {{value}} of 5",
+        "accuracyRating": "Accuracy: {{value}} of 5",
         "ready": "Downloaded",
-        "downloading": "Downloading {{progress}}",
         "download": "Download",
         "downloadFailed": "The download failed: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "What Enter does while you dictate. Escape cancels.",
         "insert": "Stop and insert",
         "send": "Stop, insert and send"
+      },
+      "hold": {
+        "label": "Hold to record",
+        "description": "Hold the dictation shortcut while you speak. Letting go stops recording and inserts the text."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Set the source editor's text size.",
-        "label": "Editor font size",
-        "custom": "Custom",
-        "customLabel": "Custom editor font size in pixels"
+        "label": "Editor font size"
       },
       "ghostCompletion": {
         "description": "Show the likely completion after the cursor. Press Tab to accept it.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Choose how projects are arranged in the library.",
-        "grid": "Grid",
-        "label": "Default home view",
-        "list": "List"
+        "label": "Default home view"
       },
       "markers": {
         "badges": "Type badges",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Text size",
-        "description": "Set the size of text in Visual mode. Match editor follows the editor font size.",
-        "customLabel": "Custom Visual mode text size in pixels"
+        "description": "Set the size of text in Visual mode.",
+        "matchDescription": "Text in Visual mode follows the editor font size."
       },
       "lineHeight": {
         "label": "Line height",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "Added {{family}} to this project. Use it by name, for example {{example}}.",
     "fontAlreadyInProject": "{{family}} is already in this project.",
     "yourTemplates": {
-      "toggle": "Manage your templates",
+      "toggle": "Manage custom templates",
       "import": "Import template",
-      "empty": "No templates of your own yet. Import one here, save a project as a template from its menu, or generate one in the template gallery.",
+      "empty": "No templates of your own yet. Import one here, save a project as a template from its menu, or generate one in the template gallery",
       "aiDescription": "AI generated template",
       "customDescription": "Your template",
       "deleteTitle": "Delete template",
@@ -1577,7 +1588,7 @@
       "tooltip": "Extra template packs are downloaded on demand so Oleafly stays small. Download a pack here to use its templates offline, or remove them later to free space."
     },
     "dictionaries": {
-      "empty": "No extra languages are downloaded yet.",
+      "empty": "No extra languages are downloaded yet",
       "heading": "Spelling dictionaries",
       "note": "Pick a language in the General section to download it. The five included packs are always available and are not listed here.",
       "tooltip": "Five language packs are included with Oleafly. Any other language is downloaded on demand when you pick it as your spelling dictionary, and is kept here so it works offline afterwards. Removing one frees the space and falls back to the app setting."
@@ -1607,7 +1618,7 @@
       "refresh": "Check for new packs",
       "searchPacks": "Search packs",
       "searchTemplates": "Search templates",
-      "noPacks": "No packs match",
+      "noPacks": "No packs matched your search",
       "noTemplates": "No templates match",
       "loading": "Loading templates",
       "loadFailed": "Couldn't load this pack.",
@@ -1878,7 +1889,7 @@
           "python": "Install Python 3 with your package manager, for example sudo apt install python3 python3-venv. Then check again."
         },
         "installYourself": "Install {{name}} from its website, then check again.",
-        "packagesMissing": "Not installed: {{packages}}",
+        "packageMissing": "Not installed",
         "installPackages": "Install {{packages}}"
       },
       "codeNote": "Code in a document runs only after you allow code for that project in the Compile menu.",
@@ -1961,7 +1972,8 @@
       "title": "Enter this code on {{host}}",
       "waiting": "Waiting for you to finish in the browser…"
     },
-    "empty": "No accounts yet. Projects you link by address still push and pull with your own Git sign-in or SSH key.",
+    "emptyTitle": "No accounts yet",
+    "empty": "Projects you link by address still push and pull with your own Git sign-in or SSH key",
     "notice": {
       "signedIn": "Signed in to {{host}} as {{login}}.",
       "signedOut": "Signed out of {{host}}."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Configuration editor"
       },
       "empty": {
-        "description": "Add a server to give the assistant new tools, or import the ones you already use in another editor.",
+        "description": "Add a server to give the assistant new tools, or import the ones you already use in another editor",
         "title": "No servers added"
       },
       "hideRegistry": "Hide registry",
@@ -2474,7 +2486,7 @@
       "titleInProject": "Dismissed findings in {{project}}"
     },
     "global": {
-      "emptyDescription": "Words you add here are skipped by the proofreader across every project.",
+      "emptyDescription": "Words you add here are skipped by the proofreader across every project",
       "overleafSynced": "Synced with the learned words on your Overleaf account while a project is live on Overleaf.",
       "scope": "Applies to every project"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Open a project to add project-specific terms.",
-      "emptyDescription": "Words added for this project are skipped by the proofreader only here.",
+      "emptyDescription": "Words added for this project are skipped by the proofreader only here",
       "terms_one": "{{used}} / {{limit}} term",
       "terms_other": "{{used}} / {{limit}} terms"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Start dictation",
-        "description": "Start dictating into the assistant's message box. No key is set until you choose one."
+        "description": "Start dictating into the assistant's message box, and open the assistant if it's closed. With Hold to record on, keep the keys held while you speak."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "Today",
       "yesterday": "Yesterday"
     },
-    "count_one": "{{count}} entry",
-    "count_other": "{{count}} entries",
-    "filteredCount_one": "{{shown}} of {{count}} entry",
-    "filteredCount_other": "{{shown}} of {{count}} entries",
-    "newestFirst": "Newest first",
     "privateDetails": "Private, left out when you export",
-    "copyEntry": "Copy entry",
+    "copyEntry": "Copy log",
     "copied": "Copied",
     "loading": "Reading the logs",
     "loadFailed": "Couldn't read the logs.",
     "retry": "Try again",
     "empty": {
       "title": "No log entries",
-      "description": "Builds and errors show up here as they happen."
+      "description": "Builds and errors show up here as they happen"
     },
     "noMatch": {
       "title": "No entries match \"{{query}}\"",
       "levelTitle": "No entries at this level",
-      "description": "Try another search or level.",
+      "description": "Try another search or level",
       "clearSearch": "Clear search",
       "showAll": "Show all levels"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "Zip archive"
-    }
+    },
+    "viewFull": "View full log",
+    "windowTitle": "Oleafly log"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "Use {{name}}",
       "search": "Search name, trigger or text",
       "language": "Language",
-      "allLanguages": "All languages",
+      "allLanguages": "All",
       "expands": "Expands",
       "anyExpand": "Any way",
       "newSnippet": "New snippet",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "Restore {{name}}",
       "wraps": "wraps",
       "noTrigger": "none",
-      "noMatches": "No snippets match.",
+      "noMatches": "No snippets match",
       "shown": "{{shown}} of {{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "Use {{name}}",
       "importIntro": "Choose a VS Code snippet file (.json or .code-snippets). It becomes a collection of its own, which you can turn off or change.",
-      "choose": "Choose a file",
+      "dropHere": "Drop a snippet file here",
+      "dropHint": "or click to choose one",
       "fileLabel": "Snippet file",
       "imported_one": "Imported {{count}} snippet into {{collection}}.",
       "imported_other": "Imported {{count}} snippets into {{collection}}.",

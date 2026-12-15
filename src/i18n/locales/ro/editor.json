@@ -243,7 +243,6 @@
     "importExport": "Import și export"
   },
   "shell": {
-    "noFileOpenTab": "Niciun fișier deschis",
     "closeFile": "Închide {{name}}",
     "closeDiffTab": "Închide comparația {{name}}",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Pagina nu a putut fi previzualizată: {{detail}}",
     "binaryFile": "Fișier binar. Nu există previzualizare.",
     "managedFileReadOnly": "{{file}} este gestionat de Oleafly și nu poate fi modificat aici. Setările proiectului se schimbă din Oleafly, nu prin editarea acestui fișier.",
-    "noFileOpen": "Niciun fișier deschis.",
-    "noFileOpenHint": "Alege un fișier din arbore ca să începi să editezi.",
+    "noFileOpen": "Niciun fișier deschis",
+    "noFileOpenHint": "Alege un fișier din arbore ca să începi să editezi",
     "linkedFileReadOnly": "{{file}} trimite la un fișier din afara acestui folder, așa că nu îl poți edita aici. Modifică-l acolo unde se află, de exemplu în Zotero.",
     "diffOnDisk": "Pe disc",
     "assistantTab": "Deschis de asistent",
@@ -453,7 +452,6 @@
     "clear": "Golește",
     "clearAria": "Golește jurnalul de compilare",
     "clearHint": "Ascunde acest jurnal și erorile lui până la următoarea compilare. Fișierele de compilare rămân.",
-    "cleared": "Jurnalul a fost golit. Următoarea compilare scrie unul nou.",
     "empty": "Rezultatul compilării va apărea aici.",
     "scrollToTop": "Derulează la început",
     "scrollToBottom": "Derulează la sfârșit",
@@ -477,7 +475,9 @@
     "fontPackDownloading": "Se descarcă…",
     "fontPackFailed": "Pachetul de fonturi nu a putut fi descărcat. Verifică conexiunea și încearcă din nou.",
     "compiledIn": "Compilat în {{seconds}} s, fără avertismente sau erori.",
-    "compiledClean": "Compilat fără avertismente sau erori."
+    "compiledClean": "Compilat fără avertismente sau erori.",
+    "clearedTitle": "Niciun jurnal de compilare",
+    "clearedHint": "Următoarea compilare scrie unul nou"
   },
   "diff": {
     "reloadFailed": "Comparația nu a putut fi reîncărcată. Închide fila și deschide-o din nou.",
@@ -1072,6 +1072,7 @@
       "completion": {
         "environment": "mediu LaTeX standard",
         "documentEnvironment": "mediu din document",
+        "openEnvironment": "mediu deschis",
         "package": "pachet LaTeX",
         "documentClass": "clasă de document LaTeX",
         "label": "etichetă",

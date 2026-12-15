@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Server } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyState, LoadingState } from "@/components/ui/empty";
+import { LoadingState } from "@/components/ui/empty";
 import { useFilesStore } from "@/store/files";
 import { AddServerDialog } from "./AddServerDialog";
+import { CollaborationSetupGuide } from "./CollaborationSetupGuide";
 import { collabErrorMessage } from "./errors";
 import { LoadFailed } from "./feedback";
 import { useAddServerRequest } from "./links/add-server-request";
@@ -40,7 +41,7 @@ function DetachedProjects() {
           </ul>
         </div>
       ))}
-      <Button type="button" variant="outline" size="sm" onClick={dismiss}>
+      <Button type="button" variant="secondary" size="sm" onClick={dismiss}>
         {t(($) => $.common.actions.ok)}
       </Button>
     </div>
@@ -76,6 +77,8 @@ export function CollaborationSection() {
     return <ManageServerPanel server={managed} onBack={() => setManaging(null)} />;
   }
 
+  const guiding = servers.length === 0 && status !== "failed";
+
   const renderServers = () => {
     if (servers.length > 0) {
       return (
@@ -94,14 +97,7 @@ export function CollaborationSection() {
     }
     if (status === "failed") return null;
     if (status === "ready") {
-      return (
-        <EmptyState
-          className="rounded-lg border border-dashed bg-card px-4 py-6"
-          icon={<Server aria-hidden className="size-5 text-muted-foreground" />}
-          title={t(($) => $.collab.section.servers.empty.title)}
-          description={t(($) => $.collab.section.servers.empty.description)}
-        />
-      );
+      return <CollaborationSetupGuide onAddServer={() => setAdding({ url: null })} />;
     }
     return <LoadingState size="compact" label={t(($) => $.collab.section.servers.loading)} />;
   };
@@ -111,10 +107,12 @@ export function CollaborationSection() {
       <p className="text-xs text-muted-foreground">{t(($) => $.collab.section.intro)}</p>
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-medium">{t(($) => $.collab.section.servers.title)}</h3>
-        <Button type="button" size="sm" onClick={() => setAdding({ url: null })}>
-          <Plus aria-hidden />
-          {t(($) => $.collab.section.servers.add)}
-        </Button>
+        {guiding ? null : (
+          <Button type="button" size="sm" onClick={() => setAdding({ url: null })}>
+            <Plus aria-hidden />
+            {t(($) => $.collab.section.servers.add)}
+          </Button>
+        )}
       </div>
       {status === "failed" ? (
         <LoadFailed

@@ -29,6 +29,7 @@ export {
   latexMathLanguage,
   latexCompletions,
   latexCommandCompletions,
+  latexDelimiterFamilyBefore,
   latexReferenceCitationCompletions,
   setBibKeysProvider,
   setLatexCorpusProvider,
@@ -41,9 +42,10 @@ export * from "./prose";
 export { setEditorEndRoom } from "./scroll-surface";
 export { latexFolding } from "./latex-folding";
 export {
+  applyEnvironmentName,
   closeEnvironmentOnEnter,
-  environmentSnippet,
-  openEnvironmentCompletion,
+  innermostOpenEnvironment,
+  openArgumentCompletion,
 } from "./latex-environments";
 export {
   inLatexIgnoredRegion,
@@ -61,7 +63,10 @@ export {
   type LatexPairOptions,
 } from "./latex-pairs";
 export {
+  commandWithOptionsEndsAt,
   gateCompletionSource,
+  hyperrefOptionEndsAt,
+  latexCommandBefore,
   shouldRunCompletionSource,
   type CompletionSyntax,
 } from "./completion-trigger";
@@ -120,7 +125,7 @@ export {
   stickyScopes,
   type StickyScope,
 } from "./sticky-structure";
-export { diagnosticCardSource } from "./diagnostic-card";
+export { attachProofreadingCard, diagnosticCardSource } from "./diagnostic-card";
 export { openReplacePanel, vscodeSearch } from "./search-panel";
 export {
   diagnosticPresentationExtensions,
@@ -137,7 +142,8 @@ export {
   type GrammarSuggestion,
   type ProofreadingActionHost,
 } from "./spellcheck";
-export { isStandardLatexEnvironment } from "./latex";
+export { editorLatexCommandNames, editorLatexEnvironmentNames, REFERENCE_COMPLETION_COMMANDS } from "./latex";
+export { matchesInOrder, narrowOptions, rankedMatches, refinableResult } from "./completion-refine";
 export {
   EDITOR_COMMANDS,
   EDITOR_COMMAND_IDS,

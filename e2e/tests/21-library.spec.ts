@@ -210,6 +210,8 @@ test("move the forked copy to the recycle bin and restore it from Data Storage",
   await openSettings(tauriPage, "data");
   await expect(tauriPage.getByText("Storage usage", { exact: true })).toBeVisible();
   await expect(tauriPage.getByText("Recycle Bin", { exact: true })).toBeVisible();
+  await tauriPage.click('[data-testid="recycle-bin-toggle"]');
+  await expect(tauriPage.locator('[data-testid="recycle-bin"]')).toHaveAttribute("data-state", "open");
   await expect(tauriPage.getByText(forkName, { exact: true })).toBeVisible();
   const restored = await tauriPage.evaluate<boolean>(
     `(() => {
@@ -244,7 +246,7 @@ test("the library header search filters projects and clears cleanly", async ({
   await search.fill("a project name that cannot exist in this test");
   await expect(tauriPage.getByText("No matches", { exact: true })).toBeVisible();
   await expect(
-    tauriPage.getByText("No projects match the current filters.", { exact: true }),
+    tauriPage.getByText("No projects match the current filters", { exact: true }),
   ).toBeVisible();
 
   await tauriPage.click('[aria-label="Clear project search"]');

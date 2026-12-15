@@ -5,11 +5,7 @@
       "title": "Servere",
       "add": "Adaugă server",
       "loading": "Se încarcă serverele tale…",
-      "loadFailed": "Oleafly nu a putut încărca serverele tale.",
-      "empty": {
-        "title": "Niciun server încă",
-        "description": "Cere-i adresa persoanei care administrează serverul grupului tău, apoi adaug-o aici."
-      }
+      "loadFailed": "Oleafly nu a putut încărca serverele tale."
     },
     "server": {
       "signedIn": "Autentificat",
@@ -133,6 +129,83 @@
           "fail": "Ceasul tău și ceasul serverului diferă mult. Verifică data și ora pe acest computer.",
           "info": "Ceasul tău este puțin decalat față de cel al serverului.",
           "skipped": "Neverificat, pentru că o verificare anterioară a eșuat."
+        }
+      }
+    },
+    "setup": {
+      "title": "Configurează colaborarea",
+      "intro": "Un server transmite modificările, comentariile și fișierele între persoanele dintr-un proiect. Fiecare păstrează proiectul ca fișiere reale pe propriul computer și îl compilează acolo. Modificările făcute offline se sincronizează mai târziu. Autentificarea se face cu un cont pe care îl ai deja, de exemplu GitHub sau contul universității.",
+      "needs": "Ai nevoie de",
+      "stepGet": {
+        "title": "Obține un server",
+        "hint": "Alege varianta care ți se potrivește."
+      },
+      "paths": {
+        "join": {
+          "name": "Alătură-te unui server",
+          "hint": "Cineva din grupul tău administrează unul și îți poate da adresa."
+        },
+        "local": {
+          "name": "Încearcă pe acest computer",
+          "hint": "Doar tu îl poți accesa. Bun pentru o primă privire."
+        },
+        "host": {
+          "name": "Administrează unul pentru grupul tău",
+          "hint": "Ai nevoie de o mașină Linux care rămâne pornită și de un nume de domeniu."
+        }
+      },
+      "join": {
+        "ask": "Cere-i persoanei care administrează serverul două lucruri.",
+        "address": "Adresa lui, de exemplu {{example}}.",
+        "wayIn": "Acces. Te adaugă după adresa de e-mail, numele de utilizator GitHub sau domeniul instituției tale.",
+        "link": "Dacă serverul ți-a trimis un e-mail, linkul Add to Oleafly din el adaugă serverul pentru tine."
+      },
+      "local": {
+        "docker": "Docker Desktop pe acest computer sau Docker pe Linux.",
+        "github": "Un cont GitHub, ca să creezi o aplicație de autentificare pentru server. Serverul nu pornește fără o modalitate de autentificare.",
+        "appTitle": "Creează o aplicație de autentificare pe GitHub.",
+        "appBody": "Pe GitHub, deschide Settings, apoi Developer settings, apoi OAuth apps și alege New OAuth App. Introdu aceste două adrese. Apoi copiază ID-ul clientului și generează un secret de client.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Deschide Developer settings pe GitHub",
+        "startTitle": "Pornește serverul.",
+        "startBody": "Rulează asta într-un terminal, cu ID-ul clientului și secretul tău în locul substituenților.",
+        "codeTitle": "Găsește codul de configurare.",
+        "codeBody": "Rulează asta și caută linia care începe cu Setup code.",
+        "note": "Serverul de test se oprește când acest computer intră în repaus și nimeni altcineva nu îl poate accesa."
+      },
+      "host": {
+        "machineTitle": "O mașină Linux care rămâne pornită.",
+        "machineBody": "Pentru început ajunge o mașină virtuală mică de la o firmă de găzduire. De pe un Mac sau un PC cu Windows, conectează-te la ea prin SSH.",
+        "domain": "Un nume de domeniu, de exemplu {{example}}, care indică spre mașină, cu porturile 80 și 443 deschise.",
+        "signInTitle": "O modalitate de autentificare pentru toți.",
+        "signInBody": "O aplicație GitHub OAuth sau contul universității tale prin OpenID Connect. E-mailul este opțional. Cu el, serverul poate trimite invitații.",
+        "installTitle": "Rulează programul de instalare pe acea mașină.",
+        "installBody": "Instalează Docker dacă e nevoie și configurează HTTPS. Îți cere domeniul, un nume pentru server și modul de autentificare, apoi îți arată adresa de callback pe care o dai la GitHub sau universității.",
+        "codeTitle": "Păstrează codul de configurare.",
+        "codeBody": "La final, programul de instalare afișează un cod de configurare de unică folosință. Ca să îl vezi din nou, rulează asta pe mașină.",
+        "note": "Proiectele nu sunt criptate pe server, așa că rulează-l pe o mașină în care grupul tău are încredere.",
+        "guide": "Citește ghidul serverului",
+        "guideHint": "Acoperă și Docker Compose, Coolify, Render, Railway și Linux fără Docker."
+      },
+      "stepAdd": {
+        "title": "Adaugă-l aici",
+        "join": "Alege Adaugă server, introdu adresa și autentifică-te cu una dintre opțiunile oferite de server. Browserul se deschide pentru autentificare. Oleafly nu îți vede niciodată parola.",
+        "local": "Alege Adaugă server și introdu {{address}}, cu tot cu partea http, pentru că altfel Oleafly folosește https. Introdu codul de configurare, apoi autentifică-te cu GitHub. Devii administratorul serverului.",
+        "host": "Alege Adaugă server, introdu adresa serverului tău și codul de configurare, apoi autentifică-te. Prima persoană care folosește codul devine administratorul serverului, așa că lipește-l doar în Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Deschide ce s-a partajat cu tine",
+          "body": "Proiectele partajate cu tine apar în biblioteca ta, la Partajate cu tine. Dacă serverul spune că nu ești încă pe lista lui, cere-i administratorului să te adauge."
+        },
+        "local": {
+          "title": "Partajează un proiect",
+          "body": "Partajează unul dintre proiectele tale pe serverul de test ca să vezi cum funcționează. Ca să scrii împreună cu alte persoane, configurează un server pe care îl pot accesa."
+        },
+        "host": {
+          "title": "Dă acces grupului tău",
+          "body": "În Gestionează serverul, adaugă persoane după adresa de e-mail, numele de utilizator GitHub sau domeniul instituției tale. Apoi trimite-le adresa serverului. Ei îl adaugă la fel cum ai făcut tu."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Acest proiect este un folder din afara Oleafly. Oleafly îl copiază în biblioteca ta și partajează copia. Folderul original nu este modificat.",
     "editCopy": "Aceasta este copia partajată. De acum înainte editează această copie, nu folderul original.",
     "serverLabel": "Server",
-    "noServers": "Autentifică-te mai întâi pe un server de colaborare, apoi revino ca să partajezi.",
-    "noServersYet": "Adaugă un server de colaborare și autentifică-te ca să partajezi acest proiect.",
+    "noServers": "Autentifică-te mai întâi pe un server de colaborare, apoi revino ca să partajezi",
+    "noServersYet": "Adaugă un server de colaborare și autentifică-te ca să partajezi acest proiect",
     "addOleafly": "Adaugă serverul Oleafly",
     "openSettings": "Deschide setările de Colaborare",
     "checking": "Se verifică proiectul…",
@@ -565,8 +638,8 @@
     "uploading": "Se încarcă figurile și celelalte fișiere: {{done}} din {{total}}",
     "saving": "Se salvează proiectul pe server…",
     "failed": "Partajarea nu s-a terminat, așa că nu s-a partajat nimic.",
-    "projectNotesShared": "Notițele proiectului sunt partajate cu toți cei din acest proiect. Notițele personale rămân private.",
-    "personalNotesPrivate": "Notițele personale rămân private. Se partajează doar notițele din folderul de notițe al proiectului.",
+    "projectNotesShared": "Notițele proiectului sunt partajate cu toți cei din acest proiect. Notițele personale rămân private",
+    "personalNotesPrivate": "Notițele personale rămân private. Se partajează doar notițele din folderul de notițe al proiectului",
     "unlinkOverleaf": "Dezleagă de Overleaf",
     "unlinkOverleafDescription": "Editarea live se oprește pentru acest proiect. Copia ta rămâne pe acest computer, iar coautorii tăi păstrează proiectul online așa cum este."
   },

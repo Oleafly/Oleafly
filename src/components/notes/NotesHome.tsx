@@ -11,7 +11,6 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { HOME_CHROME_SURFACE } from "@/components/library/home-chrome";
 import { LayoutToggle } from "@/components/library/LayoutToggle";
 import { Button } from "@/components/ui/button";
 import { CheckBadge } from "@/components/ui/check-badge";
@@ -24,7 +23,7 @@ import { RingsPattern } from "@/components/ui/rings-pattern";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
 import { formatRelativeTimeFrom } from "@/lib/intl";
-import { cn } from "@/lib/utils";
+import { CHROME_GLASS, cn } from "@/lib/utils";
 import { createdAt, HOME_TABS, homeNotes, type HomeTab } from "./home-notes";
 import { type ListColumn, listColumn, NoteCard, NoteListRow } from "./NoteCard";
 import { type NoteActions, useNoteActions } from "./note-actions";
@@ -362,7 +361,7 @@ export function NotesHome({ iconFor, onOpenNote, onOpenNoteInNewTab, onNewNote, 
               clearLabel={t(($) => $.notes.vault.search.clear)}
               onKeyDown={clearOnEscape}
               className={cn(
-                HOME_CHROME_SURFACE,
+                CHROME_GLASS,
                 "h-8 max-w-[22.5rem] flex-1 cursor-text rounded-lg @min-[36rem]:absolute @min-[36rem]:left-1/2 @min-[36rem]:top-2 @min-[36rem]:w-[22.5rem] @min-[36rem]:flex-none @min-[36rem]:-translate-x-1/2",
               )}
             />
@@ -428,7 +427,7 @@ export function NotesHome({ iconFor, onOpenNote, onOpenNoteInNewTab, onNewNote, 
                   groupLabel={t(($) => $.notes.home.layout)}
                   tableLabel={t(($) => $.notes.vault.table.view)}
                   size="sm"
-                  className={cn(HOME_CHROME_SURFACE, "gap-0.5 rounded-lg p-px")}
+                  className={cn(CHROME_GLASS, "gap-0.5 rounded-lg p-px")}
                 />
               )}
             </div>

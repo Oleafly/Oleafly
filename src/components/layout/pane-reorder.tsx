@@ -176,14 +176,14 @@ export function PaneReorderProvider({
             {drag.source && (
               <div
                 data-pane-drag-source={drag.pane}
-                className="pointer-events-none fixed rounded-md border border-dashed border-primary/50 bg-primary/10"
+                className="pointer-events-none fixed rounded-md border-2 border-dashed border-primary/60 bg-primary/10"
                 style={drag.source}
               />
             )}
             {drop && (
               <div
                 data-pane-drop={drop.target.kind === "edge" ? `edge-${drop.target.side}` : `${drop.target.pane}-${drop.target.side}`}
-                className="pointer-events-none fixed rounded-md border border-primary bg-primary/15 transition-[left,top,width,height] duration-100 motion-reduce:transition-none"
+                className="pointer-events-none fixed rounded-md border-2 border-primary bg-primary/15 transition-[left,top,width,height] duration-100 motion-reduce:transition-none"
                 style={drop.box}
               />
             )}

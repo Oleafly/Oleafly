@@ -243,7 +243,6 @@
     "importExport": "Import och export"
   },
   "shell": {
-    "noFileOpenTab": "Ingen fil är öppen",
     "closeFile": "Stäng {{name}}",
     "closeDiffTab": "Stäng jämförelsen {{name}}",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Det gick inte att förhandsgranska sidan: {{detail}}",
     "binaryFile": "Binär fil. Ingen förhandsvisning är tillgänglig.",
     "managedFileReadOnly": "{{file}} hanteras av Oleafly och är skrivskyddad här. Projektinställningar ändras via Oleafly, inte genom att redigera den här filen.",
-    "noFileOpen": "Ingen fil är öppen.",
-    "noFileOpenHint": "Välj en fil i trädet för att börja redigera.",
+    "noFileOpen": "Ingen fil är öppen",
+    "noFileOpenHint": "Välj en fil i trädet för att börja redigera",
     "linkedFileReadOnly": "{{file}} länkar till en fil utanför mappen, så du kan inte redigera den här. Ändra den där den finns, till exempel i Zotero.",
     "diffOnDisk": "På disken",
     "assistantTab": "Öppnad av assistenten",
@@ -449,7 +448,6 @@
     "clear": "Rensa",
     "clearAria": "Rensa kompileringsloggen",
     "clearHint": "Dölj den här loggen och dess fel tills nästa kompilering. Byggfilerna finns kvar.",
-    "cleared": "Loggen rensades. Nästa kompilering skriver en ny.",
     "empty": "Utdata från kompileringen visas här.",
     "scrollToTop": "Rulla högst upp",
     "scrollToBottom": "Rulla längst ner",
@@ -470,7 +468,9 @@
     "fontPackDownloading": "Laddar ned…",
     "fontPackFailed": "Typsnittspaketet kunde inte laddas ned. Kontrollera anslutningen och försök igen.",
     "compiledIn": "Kompilerades på {{seconds}} s utan varningar eller fel.",
-    "compiledClean": "Kompilerades utan varningar eller fel."
+    "compiledClean": "Kompilerades utan varningar eller fel.",
+    "clearedTitle": "Inga kompileringsloggar",
+    "clearedHint": "Nästa kompilering skriver en ny"
   },
   "diff": {
     "reloadFailed": "Jämförelsen kunde inte läsas in på nytt. Stäng fliken och öppna den igen.",
@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "standardmiljö i LaTeX",
         "documentEnvironment": "miljö i dokumentet",
+        "openEnvironment": "öppen miljö",
         "package": "LaTeX-paket",
         "documentClass": "LaTeX-dokumentklass",
         "label": "etikett",

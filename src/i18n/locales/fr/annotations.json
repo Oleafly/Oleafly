@@ -84,22 +84,22 @@
   "panel": {
     "title": "Annotations",
     "close": "Fermer les annotations",
-    "empty": "Sélectionnez du texte dans le PDF et choisissez Commenter, Supprimer, Remplacer ou Insérer. Ou activez Annoter une zone et tracez un cadre autour d'une équation ou d'une figure. Relire avec l'IA lit vos fichiers source et ajoute une annotation pour chaque problème trouvé.",
+    "empty": "Sélectionnez du texte dans le PDF et choisissez Commenter, Supprimer, Remplacer ou Insérer. Ou activez Annoter une zone et tracez un cadre autour d'une équation ou d'une figure. Relire avec l'IA lit vos fichiers source et ajoute une annotation pour chaque problème trouvé",
     "failed": "Impossible d'enregistrer les annotations. {{error}}",
     "readOnly": "Enregistré par un Oleafly plus récent. Mettez-le à jour pour modifier.",
     "setAside": "Le fichier des annotations était illisible, un nouveau a été créé.",
     "page": "p. {{page}}",
     "quoted": "« {{quote}} »",
     "groups": {
-      "ai": "Relecture par l'IA · {{count}}",
-      "mine": "Vos annotations · {{count}}",
-      "placing": "À placer · {{count}}",
-      "done": "Terminées · {{count}}"
+      "ai": "Relecture par l'IA",
+      "mine": "Vos annotations",
+      "placing": "À placer",
+      "done": "Terminées"
     },
     "filter": {
       "label": "Annotations à afficher",
-      "open": "Ouvertes {{n}}",
-      "done": "Terminées {{n}}",
+      "open": "Ouvertes",
+      "done": "Terminées",
       "all": "Toutes"
     },
     "notFound": "Ce passage est introuvable dans le nouveau PDF.",
@@ -121,15 +121,15 @@
     "aiStopped": "La relecture par l'IA n'a pas abouti. {{reason}}",
     "aiRetry": "Réessayez, ou choisissez un autre modèle dans Paramètres, Assistant IA.",
     "aiBusy": "Une relecture par l'IA est déjà en cours.",
-    "export": "Exporter le PDF avec les annotations",
+    "export": "Exporter un PDF avec annotations",
     "exported": "PDF avec annotations exporté.",
     "exportFailed": "Impossible d'exporter le PDF.",
     "exportStale": "Ce PDF n'est pas le plus récent, il n'a donc pas été exporté. Recompilez et réessayez.",
     "loading": "Chargement des annotations",
     "resolveButton": "Résoudre",
     "reopenButton": "Rouvrir",
-    "noneOpen": "Aucune annotation ouverte.",
-    "noneDone": "Aucune annotation terminée pour l'instant.",
+    "noneOpen": "Aucune annotation ouverte",
+    "noneDone": "Aucune annotation terminée pour l'instant",
     "more": "Plus",
     "revise": "Réviser",
     "apply": "Appliquer",
@@ -172,7 +172,9 @@
       "acceptAll": "Accepter toutes les propositions ({{n}})",
       "revertAll": "Tout rejeter",
       "rejectAll": "Tout refuser"
-    }
+    },
+    "emptyTitle": "Aucune annotation pour l'instant",
+    "actionsFor": "Actions de l'annotation {{number}}"
   },
   "export": {
     "delete": "Supprimer « {{quote}} ». {{comment}}",

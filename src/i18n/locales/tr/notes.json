@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Not metni boyutu",
-        "description": "Not metninin boyutunu ayarlayın.",
-        "custom": "Özel",
-        "customLabel": "Piksel cinsinden özel not metni boyutu"
+        "description": "Not metninin boyutunu ayarlayın."
       },
       "lineHeight": {
         "label": "Not satır yüksekliği",

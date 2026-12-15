@@ -109,7 +109,7 @@ import {
   ToolbarSubMenu,
 } from "@/components/ui/toolbar-overflow";
 import { formatNumber } from "@/lib/intl";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import { useFreshZoteroHits, ZoteroHitRow } from "@/components/zotero/fresh-hits";
 import { insertZoteroCitation } from "@/features/zotero-actions";
 import { zoteroSearchable } from "@/lib/zotero/hint";
@@ -519,8 +519,8 @@ export function NoteToolbar({
     extra: { checked?: boolean; keys?: string; disabled?: boolean } = {},
   ) => ({ id, icon, label, onSelect: () => void onSelect(), ...extra });
   type Item = ReturnType<typeof item>;
-  const menuItems = (items: readonly Item[], inset = false) =>
-    items.map(({ id, ...rest }) => <ToolbarMenuItem key={id} inset={inset} {...rest} />);
+  const menuItems = (items: readonly Item[]) =>
+    items.map(({ id, ...rest }) => <ToolbarMenuItem key={id} {...rest} />);
   const barButtons = (items: readonly Item[]) =>
     items.map(({ id, icon: Icon, label, checked, disabled, keys, onSelect }) => (
       <IconBtn key={id} title={label} keys={keys} active={checked} disabled={disabled} onClick={onSelect}>
@@ -664,7 +664,6 @@ export function NoteToolbar({
   const table = (menuRow: boolean) => (
     <TableSizePicker
       menuRow={menuRow}
-      inset={menuRow}
       onPick={(rows, cols) => {
         run().insertTable({ rows, cols, withHeaderRow: true }).run();
         if (menuRow) closeMore();
@@ -689,7 +688,6 @@ export function NoteToolbar({
   );
   const citationSubMenu = citationMenu && (
     <ToolbarSubMenu
-      inset
       icon={BookMarked}
       label={t(($) => $.notes.toolbar.citation)}
       onContentFocus={citationMenu.zotero ? focusCitationSearch : undefined}
@@ -703,20 +701,20 @@ export function NoteToolbar({
     </ToolbarMenuButton>
   );
   const blocksSubMenu = (
-    <ToolbarSubMenu inset icon={Blocks} label={t(($) => $.notes.blocks.insert.label)}>
+    <ToolbarSubMenu icon={Blocks} label={t(($) => $.notes.blocks.insert.label)}>
       {blockMenu()}
     </ToolbarSubMenu>
   );
   const insertItems = () => (
     <>
-      {menuItems([codeBlock, quote, callout, divider], true)}
+      {menuItems([codeBlock, quote, callout, divider])}
       <DropdownMenuSeparator />
       <ToolbarMenuHost>{table(true)}</ToolbarMenuHost>
-      {menuItems(attachments, true)}
+      {menuItems(attachments)}
       {video(true)}
       <EmojiPopover menuRow onPick={insertEmoji} />
       <DropdownMenuSeparator />
-      {menuItems([footnote, ...math], true)}
+      {menuItems([footnote, ...math])}
       {citationSubMenu}
       {blocksSubMenu}
     </>
@@ -742,7 +740,7 @@ export function NoteToolbar({
               </>
             ),
             renderMenu: () => (
-              <ToolbarSubMenu inset icon={Braces} label={t(($) => $.notes.toolbar.codeLanguage)}>
+              <ToolbarSubMenu icon={Braces} label={t(($) => $.notes.toolbar.codeLanguage)}>
                 {menuItems(languages)}
               </ToolbarSubMenu>
             ),
@@ -758,11 +756,11 @@ export function NoteToolbar({
               <>
                 <ToolbarDivider />
                 <ToolbarMenuButton label={t(($) => $.editor.tableToolbar.label)} icon={<Table aria-hidden className="size-4" />} onCloseAutoFocus={back}>
-                  {menuItems(tableTools, true)}
+                  {menuItems(tableTools)}
                 </ToolbarMenuButton>
               </>
             ),
-            renderMenu: () => menuItems(tableTools, true),
+            renderMenu: () => menuItems(tableTools),
           },
         ]
       : []),
@@ -810,10 +808,10 @@ export function NoteToolbar({
       ),
       renderMenu: () => (
         <>
-          <ToolbarSubMenu inset icon={WidthIcon} label={t(($) => $.notes.toolbar.width)}>
+          <ToolbarSubMenu icon={WidthIcon} label={t(($) => $.notes.toolbar.width)}>
             <WidthItems width={width} />
           </ToolbarSubMenu>
-          <ToolbarSubMenu inset icon={ListTree} label={t(($) => $.notes.toolbar.outline)}>
+          <ToolbarSubMenu icon={ListTree} label={t(($) => $.notes.toolbar.outline)}>
             <OutlineItems editor={editor} />
           </ToolbarSubMenu>
         </>
@@ -844,7 +842,7 @@ export function NoteToolbar({
         {barButtons(items)}
       </>
     ),
-    renderMenu: () => menuItems(items, true),
+    renderMenu: () => menuItems(items),
   });
 
   const blockType: ToolbarControl = {
@@ -860,7 +858,7 @@ export function NoteToolbar({
       </>
     ),
     renderMenu: () => (
-      <ToolbarSubMenu inset active={state.heading !== null} icon={Heading} label={t(($) => $.notes.toolbar.blockType)}>
+      <ToolbarSubMenu active={state.heading !== null} icon={Heading} label={t(($) => $.notes.toolbar.blockType)}>
         {menuItems(blockTypes)}
       </ToolbarSubMenu>
     ),
@@ -917,7 +915,7 @@ export function NoteToolbar({
         </ToolbarMenuButton>
       ),
       renderMenu: () => (
-        <ToolbarSubMenu inset icon={Plus} label={t(($) => $.notes.toolbar.insert)}>
+        <ToolbarSubMenu icon={Plus} label={t(($) => $.notes.toolbar.insert)}>
           {insertItems()}
         </ToolbarSubMenu>
       ),
@@ -965,7 +963,7 @@ export function NoteToolbar({
       renderMenu: () => (
         <>
           {link(true)}
-          {menuItems([unlink], true)}
+          {menuItems([unlink])}
         </>
       ),
     },
@@ -1008,7 +1006,7 @@ export function NoteToolbar({
       ),
       renderMenu: () => (
         <>
-          {menuItems([codeBlock], true)}
+          {menuItems([codeBlock])}
           <EmojiPopover menuRow onPick={insertEmoji} />
           {video(true)}
         </>
@@ -1028,7 +1026,7 @@ export function NoteToolbar({
       renderMenu: () => (
         <>
           <ToolbarMenuHost>{table(true)}</ToolbarMenuHost>
-          {menuItems(attachments, true)}
+          {menuItems(attachments)}
         </>
       ),
     },
@@ -1046,7 +1044,7 @@ export function NoteToolbar({
       ),
       renderMenu: () => (
         <>
-          {menuItems([...math, footnote], true)}
+          {menuItems([...math, footnote])}
           {citationSubMenu}
           {blocksSubMenu}
         </>
@@ -1068,7 +1066,7 @@ export function NoteToolbar({
       data-note-toolbar-floating={floating || undefined}
       className={cn(
         "flex min-h-9 items-center gap-0.5 px-2",
-        floating ? "h-9 min-w-0 rounded-full border bg-popover text-popover-foreground shadow-lg" : "sticky top-0 z-10 shrink-0 border-b bg-background",
+        floating ? cn("h-9 min-w-0 rounded-full border text-popover-foreground shadow-lg", FROSTED) : "sticky top-0 z-10 shrink-0 border-b bg-background",
       )}
     >
       <ToolbarOverflow

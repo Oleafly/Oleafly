@@ -247,10 +247,10 @@
         "discard": "Zahodit změny",
         "emptyFile": "Soubor je zatím prázdný.",
         "help": {
-          "comments": "Komentáře začínající znakem # se při uložení odsud zachovají, ale volba „Vždy v tomto projektu“ na kartě schválení přepíše soubor bez nich.",
+          "comments": "Komentáře začínající znakem <hash>#</hash> se při uložení odsud zachovají, ale volba „Vždy v tomto projektu“ na kartě schválení přepíše soubor bez nich.",
           "modes": "První tabulka, <modesTable>[\"$approval_modes\"]</modesTable>, nastavuje režim schvalování pro každý projekt: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> nebo <custom>\"custom\"</custom>. Projekt, který není uveden, používá Schvalovat za mě.",
           "openProject": "Otevřený projekt, {{name}}, má id <projectId>{{id}}</projectId>.",
-          "projectIds": "Id projektů jsou názvy složek v ~/.oleafly/projects.",
+          "projectIds": "Id projektů jsou názvy složek v <path>~/.oleafly/projects</path>.",
           "rules": "Pak jedna tabulka na id projektu, s jedním pravidlem pro každý nástroj: <allow>\"allow\"</allow> nástroj spustí bez dotazu a <deny>\"deny\"</deny> jej odmítne. Pravidla deny platí ve všech režimech včetně režimu Úplný přístup. Pravidla allow se uplatní jen ve vlastním režimu.",
           "toolNames": "Názvy nástrojů, které můžete použít: <names>{{names}}</names> a jakýkoli nástroj MCP pod jeho úplným názvem ze seznamu Nástroje."
         },
@@ -672,7 +672,7 @@
       },
       "search": {
         "ariaLabel": "Hledat dovednosti a v oborové polici",
-        "empty": "Žádné dovednosti neodpovídají",
+        "empty": "Vašemu hledání neodpovídají žádné dovednosti",
         "placeholder": "Hledat dovednosti"
       },
       "share": {
@@ -745,16 +745,27 @@
     },
     "dictation": {
       "description": "Mluvte do pole pro zprávu asistentovi. Řeč se přepisuje v tomto počítači a nikdy ho neopouští. Diktování funguje nejlépe pro běžný text. Diktované rovnice a příkazy LaTeX se přepisují špatně.",
+      "about": "O diktování",
       "unsupported": "Diktování vyžaduje macOS 13.3 nebo novější.",
       "unsupportedProcessor": "Diktování vyžaduje procesor s AVX2, který procesor tohoto počítače nemá.",
       "model": {
         "label": "Model pro diktování",
         "description": "Stáhne se jednou z Hugging Face a zůstane v tomto počítači. Větší modely jsou přesnější, ale pomalejší.",
-        "fast": "Rychlý (base, {{size}})",
-        "accurate": "Přesný (small, {{size}})",
-        "best": "Nejlepší (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Rychlý (base)",
+          "small": "Přesný (small)",
+          "best": "Nejlepší (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Model",
+          "speed": "Rychlost",
+          "accuracy": "Přesnost",
+          "size": "Velikost",
+          "status": "Stav"
+        },
+        "speedRating": "Rychlost: {{value}} z 5",
+        "accuracyRating": "Přesnost: {{value}} z 5",
         "ready": "Staženo",
-        "downloading": "Stahuje se {{progress}}",
         "download": "Stáhnout",
         "downloadFailed": "Stažení se nezdařilo: {{message}}"
       },
@@ -774,6 +785,10 @@
         "description": "Co dělá Enter, když diktujete. Escape diktování zruší.",
         "insert": "Zastavit a vložit",
         "send": "Zastavit, vložit a odeslat"
+      },
+      "hold": {
+        "label": "Podržením nahrávat",
+        "description": "Během mluvení držte zkratku pro diktování. Po puštění se nahrávání zastaví a text se vloží."
       }
     }
   },
@@ -956,9 +971,7 @@
       },
       "fontSize": {
         "description": "Nastavte velikost textu ve zdrojovém editoru.",
-        "label": "Velikost písma editoru",
-        "custom": "Vlastní",
-        "customLabel": "Vlastní velikost písma editoru v pixelech"
+        "label": "Velikost písma editoru"
       },
       "ghostCompletion": {
         "description": "Zobrazovat pravděpodobné doplnění za kurzorem. Přijmete jej klávesou Tab.",
@@ -1148,9 +1161,7 @@
       },
       "homeView": {
         "description": "Zvolte, jak jsou projekty v knihovně uspořádané.",
-        "grid": "Mřížka",
-        "label": "Výchozí zobrazení domovské obrazovky",
-        "list": "Seznam"
+        "label": "Výchozí zobrazení domovské obrazovky"
       },
       "markers": {
         "badges": "Štítky typu",
@@ -1375,8 +1386,8 @@
       },
       "fontSize": {
         "label": "Velikost textu",
-        "description": "Nastavte velikost textu ve vizuálním režimu. Možnost Podle editoru se řídí velikostí písma editoru.",
-        "customLabel": "Vlastní velikost textu vizuálního režimu v pixelech"
+        "description": "Nastavte velikost textu v režimu Vizuální.",
+        "matchDescription": "Text v režimu Vizuální se řídí velikostí písma editoru."
       },
       "lineHeight": {
         "label": "Výška řádku",
@@ -1531,9 +1542,9 @@
     "fontAddedToProject": "Písmo {{family}} bylo přidáno do tohoto projektu. Odkazujte na něj názvem, například {{example}}.",
     "fontAlreadyInProject": "Písmo {{family}} už v tomto projektu je.",
     "yourTemplates": {
-      "toggle": "Spravovat své šablony",
+      "toggle": "Spravovat vlastní šablony",
       "import": "Importovat šablonu",
-      "empty": "Zatím nemáte žádné vlastní šablony. Importujte nějakou tady, uložte projekt jako šablonu z jeho nabídky nebo si šablonu vytvořte v galerii šablon.",
+      "empty": "Zatím nemáte žádné vlastní šablony. Importujte nějakou tady, uložte projekt jako šablonu z jeho nabídky nebo si šablonu vytvořte v galerii šablon",
       "aiDescription": "Šablona vytvořená pomocí AI",
       "customDescription": "Vaše šablona",
       "deleteTitle": "Smazat šablonu",
@@ -1599,7 +1610,7 @@
       "tooltip": "Další balíčky šablon se stahují na vyžádání, aby Oleafly zůstal malý. Stáhněte si balíček tady, abyste jeho šablony mohli používat offline, nebo jej později odeberte a uvolněte místo."
     },
     "dictionaries": {
-      "empty": "Zatím nejsou stažené žádné další jazyky.",
+      "empty": "Zatím nejsou stažené žádné další jazyky",
       "heading": "Slovníky pravopisu",
       "note": "Jazyk vyberte v sekci Obecné a stáhne se. Pět dodávaných balíčků je vždy k dispozici a tady se neuvádí.",
       "tooltip": "S Oleafly se dodává pět jazykových balíčků. Jakýkoli jiný jazyk se stáhne na vyžádání, když si jej zvolíte jako slovník pravopisu, a zůstane tu uložený, aby pak fungoval i offline. Odebráním se uvolní místo a vrátí se nastavení aplikace."
@@ -1631,7 +1642,7 @@
       "refresh": "Zkontrolovat nové balíčky",
       "searchPacks": "Hledat balíčky",
       "searchTemplates": "Hledat šablony",
-      "noPacks": "Žádné balíčky neodpovídají",
+      "noPacks": "Vašemu hledání neodpovídají žádné balíčky",
       "noTemplates": "Žádné šablony neodpovídají",
       "loading": "Načítání šablon",
       "loadFailed": "Tento balíček se nepodařilo načíst.",
@@ -1908,7 +1919,7 @@
           "python": "Nainstalujte Python 3 správcem balíčků, například sudo apt install python3 python3-venv. Pak to zkontrolujte znovu."
         },
         "installYourself": "Nainstalujte {{name}} z jeho webu a pak to zkontrolujte znovu.",
-        "packagesMissing": "Nenainstalováno: {{packages}}",
+        "packageMissing": "Nenainstalováno",
         "installPackages": "Nainstalovat {{packages}}"
       },
       "codeNote": "Kód v dokumentu se spustí až poté, co pro jeho projekt povolíte kód v nabídce kompilace.",
@@ -1991,7 +2002,8 @@
       "title": "Zadejte tento kód na {{host}}",
       "waiting": "Čeká se, až to dokončíte v prohlížeči…"
     },
-    "empty": "Zatím žádné účty. Projekty propojené podle adresy dál odesílají a stahují změny vaším vlastním přihlášením ke Gitu nebo klíčem SSH.",
+    "emptyTitle": "Zatím žádné účty",
+    "empty": "Projekty propojené podle adresy dál odesílají a stahují změny vaším vlastním přihlášením ke Gitu nebo klíčem SSH",
     "notice": {
       "signedIn": "Přihlášeno k {{host}} jako {{login}}.",
       "signedOut": "Odhlášeno z {{host}}."
@@ -2453,7 +2465,7 @@
         "viewSwitchLabel": "Editor konfigurace"
       },
       "empty": {
-        "description": "Přidejte server a dejte asistentovi nové nástroje, nebo importujte ty, které už používáte v jiném editoru.",
+        "description": "Přidejte server a dejte asistentovi nové nástroje, nebo importujte ty, které už používáte v jiném editoru",
         "title": "Nebyly přidány žádné servery"
       },
       "hideRegistry": "Skrýt registr",
@@ -2520,7 +2532,7 @@
       "titleInProject": "Zavřené nálezy v projektu {{project}}"
     },
     "global": {
-      "emptyDescription": "Slova, která tu přidáte, korektura přeskočí ve všech projektech.",
+      "emptyDescription": "Slova, která tu přidáte, korektura přeskočí ve všech projektech",
       "overleafSynced": "Synchronizuje se s naučenými slovy ve vašem účtu Overleaf, když je projekt živě otevřený ve službě Overleaf.",
       "scope": "Platí pro každý projekt"
     },
@@ -2562,7 +2574,7 @@
     },
     "projects": {
       "empty": "Otevřete projekt a můžete přidat termíny pro konkrétní projekt.",
-      "emptyDescription": "Slova přidaná pro tento projekt korektura přeskočí jen tady.",
+      "emptyDescription": "Slova přidaná pro tento projekt korektura přeskočí jen tady",
       "terms_one": "{{used}} / {{limit}} termín",
       "terms_few": "{{used}} / {{limit}} termíny",
       "terms_many": "{{used}} / {{limit}} termínu",
@@ -2821,7 +2833,7 @@
       },
       "startDictation": {
         "label": "Spustit diktování",
-        "description": "Spustit diktování do pole pro zprávu asistentovi. Dokud žádnou klávesu nezvolíte, není nastavena."
+        "description": "Spustit diktování do pole pro zprávu asistentovi a otevřít asistenta, pokud je zavřený. Když je zapnuté Podržením nahrávat, držte klávesy po celou dobu mluvení."
       }
     },
     "application": {
@@ -3162,29 +3174,20 @@
       "today": "Dnes",
       "yesterday": "Včera"
     },
-    "count_one": "{{count}} záznam",
-    "count_few": "{{count}} záznamy",
-    "count_many": "{{count}} záznamu",
-    "count_other": "{{count}} záznamů",
-    "filteredCount_one": "{{shown}} z {{count}} záznamu",
-    "filteredCount_few": "{{shown}} z {{count}} záznamů",
-    "filteredCount_many": "{{shown}} z {{count}} záznamu",
-    "filteredCount_other": "{{shown}} z {{count}} záznamů",
-    "newestFirst": "Nejnovější první",
     "privateDetails": "Soukromé, při exportu se vynechá",
-    "copyEntry": "Kopírovat záznam",
+    "copyEntry": "Kopírovat protokol",
     "copied": "Zkopírováno",
     "loading": "Načítání protokolů",
     "loadFailed": "Protokoly se nepodařilo načíst.",
     "retry": "Zkusit znovu",
     "empty": {
       "title": "Žádné záznamy protokolu",
-      "description": "Sestavení a chyby se tu zobrazí, jakmile nastanou."
+      "description": "Sestavení a chyby se tu zobrazí, jakmile nastanou"
     },
     "noMatch": {
       "title": "Hledání „{{query}}“ neodpovídají žádné záznamy",
       "levelTitle": "Na této úrovni nejsou žádné záznamy",
-      "description": "Zkuste jiné hledání nebo jinou úroveň.",
+      "description": "Zkuste jiné hledání nebo jinou úroveň",
       "clearSearch": "Vymazat hledání",
       "showAll": "Zobrazit všechny úrovně"
     },
@@ -3212,7 +3215,9 @@
     },
     "dialog": {
       "filterName": "Archiv ZIP"
-    }
+    },
+    "viewFull": "Zobrazit celý protokol",
+    "windowTitle": "Protokol Oleafly"
   },
   "snippets": {
     "switches": {
@@ -3244,7 +3249,7 @@
       "useCollection": "Používat kolekci {{name}}",
       "search": "Hledat podle názvu, spouštěče nebo textu",
       "language": "Jazyk",
-      "allLanguages": "Všechny jazyky",
+      "allLanguages": "Vše",
       "expands": "Rozbalení",
       "anyExpand": "Jakékoli",
       "newSnippet": "Nový úryvek",
@@ -3261,7 +3266,7 @@
       "restoreLabel": "Obnovit: {{name}}",
       "wraps": "obaluje",
       "noTrigger": "žádný",
-      "noMatches": "Žádné úryvky neodpovídají.",
+      "noMatches": "Žádné úryvky neodpovídají",
       "shown": "{{shown}} z {{total}}"
     },
     "problems": {
@@ -3292,7 +3297,8 @@
       },
       "useOn": "Používat balíček {{name}}",
       "importIntro": "Vyberte soubor úryvků VS Code (.json nebo .code-snippets). Stane se samostatnou kolekcí, kterou můžete vypnout nebo upravit.",
-      "choose": "Vybrat soubor",
+      "dropHere": "Přetáhněte sem soubor úryvků",
+      "dropHint": "nebo klikněte a vyberte ho",
       "fileLabel": "Soubor úryvků",
       "imported_one": "Do kolekce {{collection}} byl importován {{count}} úryvek.",
       "imported_few": "Do kolekce {{collection}} byly importovány {{count}} úryvky.",

@@ -139,5 +139,13 @@
     "styleRule": "Inicjowanie edytora reguł stylu…",
     "figure": "Inicjowanie wstawiania rysunku…",
     "saveSnippet": "Inicjowanie zapisywania fragmentu…"
+  },
+  "colorPicker": {
+    "area": "Nasycenie i jasność",
+    "areaValue": "Nasycenie {{saturation}}%, jasność {{brightness}}%",
+    "hue": "Odcień",
+    "eyedropper": "Pobierz kolor z ekranu",
+    "format": "Format koloru",
+    "value": "Wartość koloru"
   }
 }

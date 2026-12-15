@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { pickColor, slide } from "@/lib/test-utils";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,7 +59,7 @@ beforeEach(() => {
   Element.prototype.setPointerCapture = vi.fn();
   Element.prototype.releasePointerCapture = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
-  useSettingsStore.setState({ ...NOTES_APPEARANCE_DEFAULTS, accentColor: ACCENTS[0].color });
+  useSettingsStore.setState({ ...NOTES_APPEARANCE_DEFAULTS, accentColor: ACCENTS[0].color, appZoom: 100 });
 });
 
 describe("Notes appearance tab", () => {
@@ -96,28 +97,18 @@ describe("Notes appearance tab", () => {
     expect(useSettingsStore.getState().notesHeadingTypeface).toBe("text");
   });
 
-  it("sets the text size from the list or as a custom number", async () => {
-    const user = userEvent.setup();
+  it("slides the text size, with no reset button beside the slider", () => {
     render(<NotesAppearanceTab />);
-    await pick(user, "settings-notes-font-size-trigger", "18px");
+    slide(screen.getByTestId("settings-notes-font-size"), 18);
     expect(useSettingsStore.getState().notesFontSize).toBe(18);
     expect(variable("--notes-text-size")).toBe("1.125rem");
-
-    await pick(user, "settings-notes-font-size-trigger", notes.fontSize.custom);
-    const custom = screen.getByRole("spinbutton", { name: notes.fontSize.customLabel });
-    fireEvent.change(custom, { target: { value: "21" } });
-    expect(useSettingsStore.getState().notesFontSize).toBe(21);
-
-    await user.click(screen.getByRole("button", { name: reset(notes.fontSize.label) }));
-    expect(useSettingsStore.getState().notesFontSize).toBe(15);
-    expect(screen.queryByRole("spinbutton", { name: notes.fontSize.customLabel })).toBeNull();
-    expect(screen.getByTestId("settings-notes-font-size-trigger")).toHaveTextContent("15px");
+    expect(screen.queryByRole("button", { name: reset(notes.fontSize.label) })).not.toBeInTheDocument();
   });
 
   it("shows a custom size it was given even when no list size matches", () => {
     useSettingsStore.setState({ notesFontSize: 19.5 });
     render(<NotesAppearanceTab />);
-    expect(screen.getByRole("spinbutton", { name: notes.fontSize.customLabel })).toHaveValue(19.5);
+    expect(screen.getByTestId("settings-notes-font-size")).toHaveAttribute("aria-valuetext", "19.5px");
   });
 
   it("sets a custom line height and resets both parts of it", async () => {
@@ -235,8 +226,8 @@ describe("Notes appearance tab", () => {
     expect(screen.getByTestId("settings-notes-accent-custom")).toHaveAttribute("data-active", "false");
 
     const writes = vi.spyOn(useSettingsStore.getState(), "setNotesAppearance");
-    fireEvent.change(screen.getByLabelText(notes.accent.customAriaLabel), { target: { value: "#fde040" } });
-    fireEvent.change(screen.getByLabelText(notes.accent.customAriaLabel), { target: { value: "#fde047" } });
+    pickColor(screen.getByRole("button", { name: notes.accent.customAriaLabel }), "#fde040");
+    pickColor(screen.getByRole("button", { name: notes.accent.customAriaLabel }), "#fde047");
     expect(useSettingsStore.getState().notesAccentColor).toBe(ACCENTS[3].color);
     await waitFor(() => expect(useSettingsStore.getState().notesAccentColor).toBe("#fde047"));
     expect(writes.mock.calls.filter(([key]) => key === "notesAccentColor")).toEqual([["notesAccentColor", "#fde047"]]);
@@ -421,5 +412,14 @@ describe("Notes appearance layout", () => {
     expect(preview).toHaveClass("sticky", "-top-5", "@min-[52rem]:top-0", "@min-[52rem]:self-start", "@min-[52rem]:col-start-2", "@min-[52rem]:row-start-1");
     expect(options).toHaveClass("@min-[52rem]:col-start-1", "@min-[52rem]:row-start-1");
     expect(preview.compareDocumentPosition(options)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("leaves the preview out at 150% zoom and above, so the options start at the top", () => {
+    useSettingsStore.setState({ appZoom: 150 });
+    render(<NotesAppearanceTab />);
+    expect(screen.queryByTestId("settings-notes-preview")).not.toBeInTheDocument();
+    expect(screen.getByTestId("settings-appearance-notes-layout")).not.toHaveClass("@min-[52rem]:grid");
+    act(() => useSettingsStore.setState({ appZoom: 125 }));
+    expect(screen.getByTestId("settings-notes-preview")).toBeInTheDocument();
   });
 });

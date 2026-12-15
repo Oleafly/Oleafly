@@ -30,6 +30,14 @@ export function isTerminalColorKey(value: unknown): value is TerminalColorKey {
   return typeof value === "string" && (TERMINAL_COLOR_KEYS as readonly string[]).includes(value);
 }
 
+export type TerminalColor = TerminalColorKey | `#${string}`;
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+export function isTerminalColor(value: unknown): value is TerminalColor {
+  return isTerminalColorKey(value) || (typeof value === "string" && HEX_COLOR.test(value));
+}
+
 export interface TypedInput {
   text: string;
   seq: number;
@@ -39,7 +47,7 @@ export interface TerminalTab {
   id: string;
   index: number;
   title: string;
-  color: TerminalColorKey | null;
+  color: TerminalColor | null;
   autoStart: boolean;
   typed?: TypedInput;
   cwd?: string;
@@ -68,7 +76,7 @@ export interface AddTerminalOptions {
 
 export interface TerminalSlot {
   title?: string;
-  color?: TerminalColorKey;
+  color?: TerminalColor;
 }
 
 interface TerminalsState {
@@ -106,7 +114,7 @@ function readSlot(value: unknown): TerminalSlot | null {
   const record = value as Record<string, unknown>;
   const slot: TerminalSlot = {};
   if (typeof record.title === "string" && record.title.trim()) slot.title = record.title;
-  if (isTerminalColorKey(record.color)) slot.color = record.color;
+  if (isTerminalColor(record.color)) slot.color = record.color;
   return slot.title || slot.color ? slot : null;
 }
 

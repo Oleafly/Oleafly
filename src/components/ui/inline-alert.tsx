@@ -27,6 +27,7 @@ export interface InlineAlertProps {
   readonly size?: keyof typeof ALERT_SIZE;
   readonly tone?: keyof typeof ALERT_TONE;
   readonly live?: boolean;
+  readonly actions?: ReactNode;
 }
 
 export function InlineAlert({
@@ -38,8 +39,28 @@ export function InlineAlert({
   size = "xs",
   tone = "destructive",
   live = true,
+  actions,
 }: InlineAlertProps) {
   const scale = ALERT_SIZE[size];
+  if (actions) {
+    return (
+      <div
+        className={cn(
+          "flex items-center gap-2 rounded-md py-1 pl-3 pr-1",
+          ALERT_TONE[tone],
+          scale.text,
+          bordered && cn("border pl-2.5", ALERT_BORDER[tone]),
+          className,
+        )}
+      >
+        {Icon ? <Icon aria-hidden className={cn("shrink-0", scale.icon)} /> : null}
+        <span id={id} role={live ? "alert" : undefined} className="min-w-0 flex-1 select-text py-1">
+          {children}
+        </span>
+        <span className="flex shrink-0 items-center gap-1">{actions}</span>
+      </div>
+    );
+  }
   return (
     <p
       id={id}

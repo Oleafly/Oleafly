@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pickColor } from "@/lib/test-utils";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSettingsStore } from "@/store/settings";
@@ -45,9 +46,7 @@ describe("EditorColors", () => {
   it("saves a color for the edited theme, previews it and sets it back to the theme's", () => {
     openSection();
     const row = screen.getByTestId("settings-editor-color-heading");
-    fireEvent.change(within(row).getByLabelText("Pick a color for Headings"), {
-      target: { value: "#123456" },
-    });
+    pickColor(within(row).getByRole("button", { name: "Pick a color for Headings" }), "#123456");
 
     expect(useSettingsStore.getState().editorColors).toEqual({ paper: { heading: "#123456" } });
     expect(row).toHaveAttribute("data-custom", "true");
@@ -75,9 +74,10 @@ describe("EditorColors", () => {
   it("keeps Match app colors for light mode apart from dark mode", () => {
     useSettingsStore.setState({ editorThemeLight: "system", editorThemeDark: "system" });
     openSection();
-    fireEvent.change(screen.getByLabelText("Pick a color for Comments"), { target: { value: "#00aa00" } });
+    pickColor(screen.getByRole("button", { name: "Pick a color for Comments" }), "#00aa00");
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     fireEvent.click(screen.getByTestId("settings-editor-colors-mode-dark"));
-    fireEvent.change(screen.getByLabelText("Pick a color for Comments"), { target: { value: "#aa0000" } });
+    pickColor(screen.getByRole("button", { name: "Pick a color for Comments" }), "#aa0000");
 
     expect(useSettingsStore.getState().editorColors).toEqual({
       "system-light": { comment: "#00aa00" },

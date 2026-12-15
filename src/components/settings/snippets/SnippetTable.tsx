@@ -1,8 +1,10 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { memo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Plus } from "lucide-react";
 import { EXPANDS, type Expand, SNIPPET_LANGUAGES, type SnippetLanguage, type SnippetRecord } from "@oleafly/snippets";
 import { Badge } from "@/components/ui/badge";
+import { LanguageTag } from "@/components/ui/language-tag";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,19 +43,22 @@ function FilterMenu<Value extends string>({
   options,
   optionLabel,
   onChange,
+  anyInTrigger = false,
 }: Readonly<{
   label: string;
   anyLabel: string;
+  anyInTrigger?: boolean;
   value: Value | null;
   options: readonly Value[];
   optionLabel: (value: Value) => string;
   onChange: (value: Value | null) => void;
 }>) {
+  const emptyLabel = anyInTrigger ? anyLabel : label;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" className="h-[2.375rem] bg-transparent px-3" aria-label={label}>
-          {value === null ? label : optionLabel(value)}
+          {value === null ? emptyLabel : optionLabel(value)}
           <ChevronDown aria-hidden />
         </Button>
       </DropdownMenuTrigger>
@@ -79,9 +84,7 @@ function Languages({ record }: Readonly<{ record: SnippetRecord }>) {
   return (
     <span className="flex gap-1 overflow-hidden">
       {languages.map((language) => (
-        <Badge key={language} variant="muted" size="sm">
-          {languageLabel(language)}
-        </Badge>
+        <LanguageTag key={language} language={language} label={languageLabel(language)} />
       ))}
     </span>
   );
@@ -195,6 +198,7 @@ export function SnippetTable({
         <FilterMenu
           label={t(($) => $.settings.snippets.library.language)}
           anyLabel={t(($) => $.settings.snippets.library.allLanguages)}
+          anyInTrigger
           value={filters.language}
           options={SNIPPET_LANGUAGES}
           optionLabel={languageLabel}
@@ -213,7 +217,7 @@ export function SnippetTable({
           {t(($) => $.settings.snippets.library.newSnippet)}
         </Button>
       </div>
-      <Table aria-rowcount={rows.length + 1} className="table-fixed" containerClassName="max-h-[28rem] rounded-md border bg-card">
+      <Table aria-rowcount={Math.max(rows.length, 1) + 1} className="table-fixed" containerClassName="h-[28rem] rounded-md border bg-card">
         <TableHeader>
           <TableRow aria-rowindex={1}>
             <TableHead className="w-[20%]">{t(($) => $.settings.snippets.library.columns.trigger)}</TableHead>
@@ -237,11 +241,16 @@ export function SnippetTable({
             />
           ))}
           {shown.paddingBottom > 0 ? <TableSpacerRow height={shown.paddingBottom} span={COLUMNS} /> : null}
+          {rows.length === 0 ? (
+            <TableRow aria-rowindex={2} className="border-0 hover:bg-transparent">
+              <TableCell colSpan={COLUMNS} className="h-[25rem] text-center align-middle text-muted-foreground">
+                <EmptyArt name="snippets" className="mx-auto mb-3 max-w-[11rem]" />
+                {t(($) => $.settings.snippets.library.noMatches)}
+              </TableCell>
+            </TableRow>
+          ) : null}
         </TableBody>
       </Table>
-      {rows.length === 0 ? (
-        <p className="px-1 text-xs text-muted-foreground">{t(($) => $.settings.snippets.library.noMatches)}</p>
-      ) : null}
       <p className="px-1 text-right text-xs text-muted-foreground">
         {t(($) => $.settings.snippets.library.shown, { shown: rows.length, total })}
       </p>

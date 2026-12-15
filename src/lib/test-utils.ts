@@ -1,6 +1,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, vi } from "vitest";
+import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 
 const SOURCE_FILE = /\.(ts|tsx)$/;
 const TEST_FILE = /\.(test|spec)\.(ts|tsx)$/;
@@ -28,4 +30,22 @@ function sourceFilesIn(directory: string): string[] {
 
 export function sourceFilesUnder(root: string, directories: readonly string[]): string[] {
   return directories.flatMap((directory) => sourceFilesIn(join(root, directory)));
+}
+
+export function pickColor(trigger: HTMLElement, hex: string): void {
+  if (trigger.getAttribute("aria-expanded") !== "true") {
+    if (trigger.getAttribute("aria-haspopup") === "menu") fireEvent.keyDown(trigger, { key: "ArrowRight" });
+    else fireEvent.click(trigger);
+  }
+  const field = screen.getAllByRole("textbox", { name: enCommon.colorPicker.value }).at(-1);
+  if (!field) throw new Error("no color value field");
+  fireEvent.change(field, { target: { value: hex } });
+  fireEvent.keyDown(field, { key: "Enter" });
+}
+
+export function slide(slider: HTMLElement, value: number): void {
+  fireEvent.input(slider, { target: { value: String(value) } });
+  act(() => {
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 }

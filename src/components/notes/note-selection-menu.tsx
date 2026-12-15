@@ -18,6 +18,7 @@ import {
 } from "@/components/editor/rich-text-controls";
 import { useMeasuredBox } from "@/components/ui/selection-placement";
 import { type BubbleAnchor, bubblePlace } from "./note-bubble";
+import { cn, FROSTED } from "@/lib/utils";
 
 const MARKS = [
   { id: "bold", icon: Bold, label: "bold" },
@@ -61,7 +62,7 @@ export function NoteSelectionMenu({
       data-note-selection-bubble
       style={{ top: place.top, left: place.left }}
       onMouseDown={(event) => event.preventDefault()}
-      className="fixed z-50 flex items-center gap-0.5 rounded-lg border bg-popover p-1 text-popover-foreground shadow-xl"
+      className={cn("fixed z-50 flex items-center gap-0.5 rounded-lg border p-1 text-popover-foreground shadow-xl", FROSTED)}
     >
       {state.formatting && (
         <>

@@ -63,7 +63,10 @@
     "copyPathFailed": "Stien ble ikke kopiert. Sjekk tilgangen til utklippstavlen og prøv igjen."
   },
   "explorer": {
-    "resizeSections": "Endre størrelse på {{first}} og {{second}}"
+    "resizeSections": "Endre størrelse på {{first}} og {{second}}",
+    "sectionViews": "Seksjonsvisninger",
+    "sectionViewsHint": "En avkrysset seksjon vises her så snart den har innhold. {{explorer}}, {{outline}} og {{structure}} er avkrysset fra start.",
+    "sectionViewsAbout": "Om seksjonsvisninger"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Dokumentdisposisjon",
     "collapseHeading": "Slå sammen {{title}}",
     "collapseAll": "Slå sammen alle overskrifter",
-    "empty": "Ingen seksjoner eller inkluderinger i dette dokumentet.",
-    "emptyDetail": "Legg til en seksjonsoverskrift for å bygge en disposisjon du kan navigere i.",
+    "empty": "Ingen seksjoner eller inkluderinger i dette dokumentet",
+    "emptyDetail": "Legg til en seksjonsoverskrift for å bygge en disposisjon du kan navigere i",
     "entryCount_one": "{{count}} oppføring i disposisjonen",
     "entryCount_other": "{{count}} oppføringer i disposisjonen",
     "expandHeading": "Utvid {{title}}",
@@ -195,6 +198,7 @@
     "closeOthers": "Lukk de andre",
     "closeTab": "Lukk {{title}}",
     "color": "Farge",
+    "customColor": "Egendefinert farge",
     "dropRefused_one": "Filnavnet inneholder et kontrolltegn, så terminalen skriver det ikke inn.",
     "dropRefused_other": "{{count}} filnavn inneholder kontrolltegn, så terminalen skriver dem ikke inn.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Ny terminal",
     "openInTerminal": "Åpne i terminalen",
     "settings": "Terminalinnstillinger",
+    "minimize": "Minimer terminalen",
     "starting": "Starter prosjektets shell…",
     "stop": {
       "closeMany": "Lukk terminalene",

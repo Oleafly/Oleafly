@@ -40,9 +40,9 @@
     "welcomeDescription": "Scrivi, compila e correggi in LaTeX, Typst e Markdown. Gestisci le citazioni, rivedi i PDF, tieni traccia delle modifiche con Git e lavora con i modelli AI che preferisci.",
     "loading": "Lettura della tua libreria…",
     "noBookmarksTitle": "Ancora nessun segnalibro",
-    "noBookmarksDescription": "Passa sopra un libro e fai clic sul suo segnalibro per aggiungerlo.",
+    "noBookmarksDescription": "Passa sopra un libro e fai clic sul suo segnalibro per aggiungerlo",
     "noMatchesTitle": "Nessuna corrispondenza",
-    "noMatchesDescription": "Nessun progetto corrisponde ai filtri attuali.",
+    "noMatchesDescription": "Nessun progetto corrisponde ai filtri attuali",
     "columns": {
       "name": "Nome",
       "type": "Tipo",

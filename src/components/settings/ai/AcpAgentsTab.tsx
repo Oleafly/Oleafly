@@ -1,4 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "@/lib/toast";
+import { useSettingsStore } from "@/store/settings";
 import { intended, lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import {
@@ -99,13 +101,13 @@ function RegistryResult({
       {entry.reason && !builtIn && <p className="text-xs text-muted-foreground">{entry.reason}</p>}
       <div className="flex flex-wrap gap-2">
         {builtIn ? (
-          <Button type="button" variant="outline" size="sm" onClick={onShow}>
+          <Button type="button" variant="secondary" size="sm" onClick={onShow}>
             {t(($) => $.ai.acp.setup.showAgent)}
           </Button>
         ) : (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={busy || !entry.definition || registered}
             onClick={() => {
@@ -439,7 +441,7 @@ function AgentCard({
                 {projectId && cli && (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     onClick={onOpenTerminal}
                   >
@@ -532,7 +534,7 @@ function AgentCatalogEmptyState({
             </EmptyDescription>
           </div>
         </div>
-        <Button variant="outline" size="sm" type="button" onClick={onRetry}>
+        <Button variant="secondary" size="sm" type="button" onClick={onRetry}>
           <RefreshCw aria-hidden="true" className="size-3.5" />
           {t(($) => $.settings.ai.agents.checkAgain)}
         </Button>
@@ -683,7 +685,8 @@ export function AcpAgentsTab({
   const openTerminal = () => {
     if (!projectId) return;
     openNewTerminal();
-    setNotice(t(($) => $.settings.ai.agents.notice.terminalOpen));
+    useSettingsStore.getState().setSettingsOpen(false);
+    toast.info(t(($) => $.settings.ai.agents.notice.terminalOpen));
   };
   const openReview = (definition: AcpDefinition, opener: HTMLButtonElement) => {
     reviewOpener.current = opener;
@@ -727,7 +730,7 @@ export function AcpAgentsTab({
             )}
           </Button>
           {projectId && (
-            <Button variant="outline" size="sm" type="button" onClick={openTerminal}>
+            <Button variant="secondary" size="sm" type="button" onClick={openTerminal}>
               <Terminal className="size-3.5" /> {t(($) => $.settings.ai.agents.openSignInTerminal)}
             </Button>
           )}
@@ -844,7 +847,7 @@ export function AcpAgentsTab({
               maxLength={200}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <Button variant="outline" size="sm" type="submit" disabled={!!busy}>
+            <Button variant="secondary" size="sm" type="submit" disabled={!!busy}>
               {busy === "search"
                 ? t(($) => $.settings.ai.agents.registry.searching)
                 : t(($) => $.settings.ai.agents.registry.search)}
@@ -909,7 +912,7 @@ export function AcpAgentsTab({
               {t(($) => $.settings.ai.agents.custom.submit)}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               type="button"
               onClick={() => setDefinition(example)}

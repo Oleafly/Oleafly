@@ -3,6 +3,7 @@ import type {
   CompletionSource,
 } from "@codemirror/autocomplete";
 import type { EditorState } from "@codemirror/state";
+import { isBackslashEscaped } from "@oleafly/latex";
 
 export const COMPLETION_CONTEXT_LIMIT = 2_048;
 
@@ -13,13 +14,12 @@ export type CompletionSyntax =
   | "bibtex"
   | "generic";
 
-const LATEX_COMMAND = /\\[A-Za-z@]*$/u;
-const LATEX_SLASH_COMMAND = /\/[A-Za-z]*$/u;
+const LATEX_SLASH_COMMAND = /(?<![\p{L}\p{N}\\])\/[A-Za-z]*$/u;
 const LATEX_AT_SHORTCUT = /@[A-Za-z()[\]{}|<>+\-*=.]*$/u;
 const MARKDOWN_ANCHOR = /\]\(#[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const AT_REFERENCE = /(?:^|[\s[(;,])@[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const TYPST_CITATION =
-  /#cite\s*\([\s\S]{0,500}(?:<|label\s*\(\s*"|")[\p{L}\p{M}\p{N}_:.+/-]*$/u;
+  /#cite\s*\([^)]{0,500}(?:<|label\s*\(\s*"|")[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const TYPST_REFERENCE =
   /(?:#|(?<![\p{L}\p{N}_.-]))(?:ref|link)\s*\(\s*<[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const SLASH_COMMAND_AFTER_SPACE = /(?:^|\s)\/[A-Za-z]*$/u;
@@ -120,9 +120,70 @@ function isLatexCommandCharacter(character: string): boolean {
     (character >= "a" && character <= "z");
 }
 
+export function latexCommandBefore(text: string): string | null {
+  let start = text.length;
+  while (start > 0 && isLatexCommandCharacter(text[start - 1])) start -= 1;
+  const backslash = start - 1;
+  if (backslash < 0 || text[backslash] !== "\\" || isBackslashEscaped(text, backslash)) return null;
+  return text.slice(backslash);
+}
+
+export function latexCommandMatch(context: CompletionContext): { from: number; to: number; text: string } | null {
+  const line = context.state.doc.lineAt(context.pos);
+  const typed = latexCommandBefore(context.state.sliceDoc(Math.max(line.from, context.pos - 250), context.pos));
+  return typed === null ? null : { from: context.pos - typed.length, to: context.pos, text: typed };
+}
+
+export type CommandAccept = (backslash: number, name: string) => boolean;
+
+function isAsciiLetter(character: string | undefined): boolean {
+  return character !== undefined && ((character >= "A" && character <= "Z") || (character >= "a" && character <= "z"));
+}
+
+function namedCommandEndsAt(text: string, end: number, spaced: boolean, accept: CommandAccept): boolean {
+  let at = spaced ? trimWhitespaceBackward(text, end) : end;
+  if (text[at - 1] === "*") at -= 1;
+  let start = at;
+  while (isAsciiLetter(text[start - 1])) start -= 1;
+  return start < at && text[start - 1] === "\\" && accept(start - 1, text.slice(start, at));
+}
+
+interface OptionGroupOpening {
+  readonly command: boolean;
+  readonly earlierGroup: number;
+}
+
+function optionGroupOpening(text: string, close: number, spaced: boolean, accept: CommandAccept): OptionGroupOpening {
+  let earlierGroup = -1;
+  for (let cursor = close - 2; cursor >= 0 && text[cursor] !== "]" && text[cursor] !== "\n"; cursor -= 1) {
+    if (text[cursor] !== "[") continue;
+    const before = spaced ? trimWhitespaceBackward(text, cursor) : cursor;
+    if (text[before - 1] === "]") earlierGroup = cursor;
+    else if (namedCommandEndsAt(text, cursor, spaced, accept)) return { command: true, earlierGroup };
+  }
+  return { command: false, earlierGroup };
+}
+
+export function commandWithOptionsEndsAt(text: string, end: number, spaced: boolean, accept: CommandAccept): boolean {
+  let at = end;
+  for (;;) {
+    const close = spaced ? trimWhitespaceBackward(text, at) : at;
+    if (text[close - 1] !== "]") return namedCommandEndsAt(text, at, spaced, accept);
+    const opening = optionGroupOpening(text, close, spaced, accept);
+    if (opening.command) return true;
+    if (opening.earlierGroup < 0) return false;
+    at = opening.earlierGroup;
+  }
+}
+
+export function hyperrefOptionEndsAt(text: string, end: number, accept: CommandAccept): boolean {
+  const at = trimWhitespaceBackward(text, end);
+  return text.slice(at - 9, at) === String.raw`\hyperref` && accept(at - 9, "hyperref");
+}
+
 function latexTriggered(before: string): boolean {
   if (
-    LATEX_COMMAND.test(before) ||
+    latexCommandBefore(before) !== null ||
     LATEX_SLASH_COMMAND.test(before) ||
     LATEX_AT_SHORTCUT.test(before)
   ) {

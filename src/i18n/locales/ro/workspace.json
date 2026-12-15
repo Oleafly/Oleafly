@@ -63,7 +63,10 @@
     "copyPathFailed": "Calea nu a fost copiată. Verifică accesul la clipboard și încearcă din nou."
   },
   "explorer": {
-    "resizeSections": "Redimensionează {{first}} și {{second}}"
+    "resizeSections": "Redimensionează {{first}} și {{second}}",
+    "sectionViews": "Vizualizări de secțiuni",
+    "sectionViewsHint": "O secțiune bifată apare aici imediat ce are conținut. {{explorer}}, {{outline}} și {{structure}} sunt bifate de la început.",
+    "sectionViewsAbout": "Despre vizualizările de secțiuni"
   },
   "intelligence": {
     "badges": {
@@ -127,8 +130,8 @@
     "ariaLabel": "Cuprinsul documentului",
     "collapseHeading": "Restrânge {{title}}",
     "collapseAll": "Restrânge toate titlurile",
-    "empty": "Documentul nu are secțiuni sau includeri.",
-    "emptyDetail": "Adaugă un titlu de secțiune ca să se formeze un cuprins prin care poți naviga.",
+    "empty": "Documentul nu are secțiuni sau includeri",
+    "emptyDetail": "Adaugă un titlu de secțiune ca să se formeze un cuprins prin care poți naviga",
     "entryCount_one": "{{count}} intrare în cuprins",
     "entryCount_few": "{{count}} intrări în cuprins",
     "entryCount_other": "{{count}} de intrări în cuprins",
@@ -199,6 +202,7 @@
     "closeOthers": "Închide-le pe celelalte",
     "closeTab": "Închide {{title}}",
     "color": "Culoare",
+    "customColor": "Culoare personalizată",
     "dropRefused_one": "Numele acestui fișier conține un caracter de control, așa că terminalul nu îl va scrie.",
     "dropRefused_few": "Numele a {{count}} fișiere conțin caractere de control, așa că terminalul nu le va scrie.",
     "dropRefused_other": "Numele a {{count}} de fișiere conțin caractere de control, așa că terminalul nu le va scrie.",
@@ -234,6 +238,7 @@
     "newTerminal": "Terminal nou",
     "openInTerminal": "Deschide în terminal",
     "settings": "Setările terminalului",
+    "minimize": "Minimizează terminalul",
     "starting": "Pornește shell-ul proiectului…",
     "stop": {
       "closeMany": "Închide terminalele",

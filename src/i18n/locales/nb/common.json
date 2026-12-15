@@ -137,5 +137,13 @@
     "styleRule": "Starter opp redigeringen av stilregler…",
     "figure": "Starter opp Sett inn figur…",
     "saveSnippet": "Starter opp Lagre som kodebit…"
+  },
+  "colorPicker": {
+    "area": "Metning og lysstyrke",
+    "areaValue": "Metning {{saturation}} %, lysstyrke {{brightness}} %",
+    "hue": "Fargetone",
+    "eyedropper": "Velg en farge fra skjermen",
+    "format": "Fargeformat",
+    "value": "Fargeverdi"
   }
 }

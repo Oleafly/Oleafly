@@ -366,11 +366,6 @@ export function EditorTabStrip({
       data-dock-strip={group?.id ?? FIRST_GROUP}
       className={cn("relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-2 no-scrollbar", SIDEWAYS_FADE)}
     >
-      {tabs.length === 0 && (
-        <span className="px-2 text-xs text-muted-foreground">
-          {t(($) => $.editor.shell.noFileOpenTab)}
-        </span>
-      )}
       {tabs.map((tab) => renderTab(tab))}
       {reorder.indicator}
     </div>

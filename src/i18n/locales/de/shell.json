@@ -71,7 +71,7 @@
     "tools": "Tools"
   },
   "commandPalette": {
-    "empty": "Keine Treffer gefunden.",
+    "empty": "Keine Treffer gefunden",
     "label": "Befehlspalette",
     "placeholder": "Befehl tippen oder suchen…"
   },
@@ -907,8 +907,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Durchsucht die Dateien dieses Projekts.",
-    "noResults": "Keine Treffer.",
+    "hint": "Durchsucht die Dateien dieses Projekts",
+    "noResults": "Keine Treffer",
     "placeholder": "Im Projekt suchen…",
     "title": "Suche"
   },
@@ -1003,7 +1003,7 @@
       "localFirst": "Oleafly arbeitet lokal zuerst. Alle Projekte liegen auf Ihrer Festplatte:",
       "plainFolders": "Jedes Projekt ist ein normaler Ordner. Der Git-Verlauf ist optional, und nichts verlässt Ihren Rechner, solange Sie es nicht auf einen Git-Server pushen.",
       "recycleBin": {
-        "clearAll": "Alle leeren",
+        "clearAll": "Papierkorb leeren",
         "clearFailed": "Der Papierkorb konnte nicht geleert werden.",
         "clearPartial_one": "{{count}} Projekt endgültig gelöscht. Die übrigen sind noch im Papierkorb.",
         "clearPartial_other": "{{count}} Projekte endgültig gelöscht. Die übrigen sind noch im Papierkorb.",
@@ -1021,7 +1021,7 @@
         "deleteOne": "{{name}} endgültig löschen",
         "deleted": "„{{name}}“ endgültig gelöscht.",
         "deletedAt": "Gelöscht {{date}} · {{size}}",
-        "empty": "Der Papierkorb ist leer.",
+        "empty": "Der Papierkorb ist leer",
         "loading": "Papierkorb wird geladen…",
         "restore": "Wiederherstellen",
         "restoreFailed": "„{{name}}“ konnte nicht wiederhergestellt werden.",

@@ -1,17 +1,7 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Download,
-  Globe2,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Search,
-  Server,
-  Terminal,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Download, Globe2, Pencil, Plus, RefreshCw, Search, Terminal, Trash2, X } from "lucide-react";
 import {
   McpServerImportDialog,
   type McpServerImportSelection,
@@ -867,7 +857,7 @@ export function McpServersManager() {
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           className="px-4"
           disabled={loading || loadError !== null}
@@ -881,7 +871,7 @@ export function McpServersManager() {
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           disabled={loading || loadError !== null}
           onClick={() => setRegistryOpen((open) => !open)}
@@ -955,9 +945,7 @@ export function McpServersManager() {
 
       {!loading && !loadError && sortedRecords.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-lg border bg-card border-dashed px-6 py-10 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-            <Server className="size-6" aria-hidden />
-          </span>
+          <EmptyArt name="servers" className="max-w-[11rem]" />
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">
               {t(($) => $.settings.mcp.servers.empty.title)}

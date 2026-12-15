@@ -63,7 +63,10 @@
     "copyPathFailed": "Le chemin n'a pas été copié. Vérifiez l'accès au presse-papiers et réessayez."
   },
   "explorer": {
-    "resizeSections": "Redimensionner {{first}} et {{second}}"
+    "resizeSections": "Redimensionner {{first}} et {{second}}",
+    "sectionViews": "Vues des sections",
+    "sectionViewsHint": "Une section cochée s'affiche ici dès qu'elle a du contenu. {{explorer}}, {{outline}} et {{structure}} sont cochées au départ.",
+    "sectionViewsAbout": "À propos des vues des sections"
   },
   "intelligence": {
     "badges": {
@@ -127,8 +130,8 @@
     "ariaLabel": "Plan du document",
     "collapseHeading": "Réduire {{title}}",
     "collapseAll": "Réduire tous les titres",
-    "empty": "Aucune section ni inclusion dans ce document.",
-    "emptyDetail": "Ajoutez un titre de section pour construire un plan navigable.",
+    "empty": "Aucune section ni inclusion dans ce document",
+    "emptyDetail": "Ajoutez un titre de section pour construire un plan navigable",
     "entryCount_one": "{{count}} entrée de plan",
     "entryCount_many": "{{count}} entrées de plan",
     "entryCount_other": "{{count}} entrées de plan",
@@ -199,6 +202,7 @@
     "closeOthers": "Fermer les autres",
     "closeTab": "Fermer {{title}}",
     "color": "Couleur",
+    "customColor": "Couleur personnalisée",
     "dropRefused_one": "Le nom de ce fichier contient un caractère de contrôle, le terminal ne le saisira donc pas.",
     "dropRefused_many": "{{count}} noms de fichiers contiennent des caractères de contrôle, le terminal ne les saisira donc pas.",
     "dropRefused_other": "{{count}} noms de fichiers contiennent des caractères de contrôle, le terminal ne les saisira donc pas.",
@@ -234,6 +238,7 @@
     "newTerminal": "Nouveau terminal",
     "openInTerminal": "Ouvrir dans le terminal",
     "settings": "Paramètres du terminal",
+    "minimize": "Réduire le terminal",
     "starting": "Démarrage du shell du projet…",
     "stop": {
       "closeMany": "Fermer les terminaux",

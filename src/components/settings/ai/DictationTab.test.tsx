@@ -77,13 +77,18 @@ async function open(trigger: HTMLElement) {
 describe("DictationTab", () => {
   it("lists the three models with their sizes and download state", async () => {
     render(<DictationTab />);
-    expect(await screen.findByText("Fast (base, 57 MB)")).toBeInTheDocument();
-    expect(screen.getByText("Accurate (small, 181 MB)")).toBeInTheDocument();
-    expect(screen.getByText("Best (large-v3-turbo, 547 MB)")).toBeInTheDocument();
+    expect(await screen.findByText(text.model.names.base)).toBeInTheDocument();
+    expect(screen.getByText(text.model.names.small)).toBeInTheDocument();
+    expect(screen.getByText(text.model.names.best)).toBeInTheDocument();
     const base = screen.getByTestId("dictation-model-base");
+    await waitFor(() => expect(within(base).getByText("57 MB")).toBeInTheDocument());
+    expect(within(screen.getByTestId("dictation-model-small")).getByText("181 MB")).toBeInTheDocument();
+    expect(within(base).getByRole("img", { name: "Speed: 5 of 5" })).toBeInTheDocument();
+    expect(within(base).getByRole("img", { name: "Accuracy: 3 of 5" })).toBeInTheDocument();
     expect(within(base).getByText(text.model.ready)).toBeInTheDocument();
     expect(within(screen.getByTestId("dictation-model-small")).getByRole("button", { name: text.model.download })).toBeInTheDocument();
-    expect(screen.getByText(text.description)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: text.about })).toBeInTheDocument();
+    expect(screen.queryByText(text.description)).toBeNull();
     expect(screen.queryByText(text.unsupported)).toBeNull();
   });
 
@@ -94,16 +99,25 @@ describe("DictationTab", () => {
     fireEvent.click(screen.getByTestId("dictation-model-remove-base"));
     expect(actions.remove).toHaveBeenCalledWith("base");
     act(() => useDictationStore.setState({ progress: { small: 0.3 }, failures: { "large-v3-turbo": "offline" } }));
-    expect(within(screen.getByTestId("dictation-model-small")).getByText("Downloading 30%")).toBeInTheDocument();
+    expect(within(screen.getByTestId("dictation-model-small")).getByText("30%")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("dictation-model-cancel-small"));
     expect(actions.cancelDownload).toHaveBeenCalledWith("small");
     expect(screen.getByText("The download failed: offline")).toBeInTheDocument();
   });
 
-  it("chooses the model", async () => {
+  it("chooses only a model that is downloaded", async () => {
     render(<DictationTab />);
-    await screen.findByText("Accurate (small, 181 MB)");
-    fireEvent.click(screen.getByLabelText("Accurate (small, 181 MB)"));
+    await screen.findByText(text.model.names.small);
+    expect(screen.getByLabelText(text.model.names.small)).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(text.model.names.small));
+    fireEvent.click(screen.getByTestId("dictation-model-small"));
+    expect(useDictationStore.getState().model).toBe("base");
+    act(() =>
+      useDictationStore.setState((state) => ({
+        models: (state.models ?? []).map((model) => (model.id === "small" ? { ...model, state: "ready" as const } : model)),
+      })),
+    );
+    fireEvent.click(screen.getByLabelText(text.model.names.small));
     expect(useDictationStore.getState().model).toBe("small");
   });
 

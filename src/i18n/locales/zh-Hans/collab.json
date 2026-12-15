@@ -5,11 +5,7 @@
       "title": "服务器",
       "add": "添加服务器",
       "loading": "正在加载你的服务器…",
-      "loadFailed": "Oleafly 无法加载你的服务器。",
-      "empty": {
-        "title": "还没有服务器",
-        "description": "向运行你团队服务器的人索取服务器地址，然后在这里添加。"
-      }
+      "loadFailed": "Oleafly 无法加载你的服务器。"
     },
     "server": {
       "signedIn": "已登录",
@@ -133,6 +129,83 @@
           "fail": "你的时钟与服务器的时钟相差太大。请检查这台电脑上的日期和时间。",
           "info": "你的时钟与服务器的时钟略有偏差。",
           "skipped": "前面的检查失败，因此未检查。"
+        }
+      }
+    },
+    "setup": {
+      "title": "设置协作",
+      "intro": "服务器在项目成员之间传递编辑、评论和文件。每个人都把项目作为真实的文件保存在自己的电脑上，并在本地编译。离线时做的更改会在之后同步。大家用已有的账户登录，例如 GitHub 或所在大学的登录账号。",
+      "needs": "你需要",
+      "stepGet": {
+        "title": "准备服务器",
+        "hint": "选择适合你的方式。"
+      },
+      "paths": {
+        "join": {
+          "name": "加入服务器",
+          "hint": "你团队中有人在运行服务器，可以把地址告诉你。"
+        },
+        "local": {
+          "name": "在这台电脑上试用",
+          "hint": "只有你能访问。适合初次体验。"
+        },
+        "host": {
+          "name": "为团队运行服务器",
+          "hint": "需要一台一直开机的 Linux 机器和一个域名。"
+        }
+      },
+      "join": {
+        "ask": "向运行服务器的人索取两样东西。",
+        "address": "服务器地址，例如 {{example}}。",
+        "wayIn": "访问权限。对方会通过你的电子邮箱地址、GitHub 用户名或你所在机构的域名添加你。",
+        "link": "如果服务器给你发了邮件，邮件中的“Add to Oleafly”链接会帮你添加服务器。"
+      },
+      "local": {
+        "docker": "这台电脑上的 Docker Desktop，或 Linux 上的 Docker。",
+        "github": "一个 GitHub 账户，用来为服务器创建登录应用。没有登录方式，服务器无法启动。",
+        "appTitle": "在 GitHub 上创建登录应用。",
+        "appBody": "在 GitHub 上依次打开“Settings”“Developer settings”“OAuth apps”，然后选择“New OAuth App”。填入下面两个地址。然后复制客户端 ID，并生成客户端密钥。",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "打开 GitHub 的 Developer settings",
+        "startTitle": "启动服务器。",
+        "startBody": "在终端中运行以下命令，并把占位符替换为你的客户端 ID 和密钥。",
+        "codeTitle": "找到设置码。",
+        "codeBody": "运行以下命令，找到以“Setup code”开头的那一行。",
+        "note": "这台电脑睡眠时，测试服务器会停止，其他人也无法访问它。"
+      },
+      "host": {
+        "machineTitle": "一台一直开机的 Linux 机器。",
+        "machineBody": "起步时，托管服务商提供的一台小型虚拟机就够用了。在 Mac 或 Windows 电脑上，通过 SSH 连接到它。",
+        "domain": "一个指向该机器的域名，例如 {{example}}，并开放 80 和 443 端口。",
+        "signInTitle": "让大家登录的方式。",
+        "signInBody": "GitHub OAuth 应用，或通过 OpenID Connect 使用你所在大学的登录。电子邮件是可选的。配置后，服务器可以发送邀请。",
+        "installTitle": "在该机器上运行安装程序。",
+        "installBody": "它会按需安装 Docker 并配置 HTTPS。它会询问你的域名、服务器名称以及大家的登录方式，并显示需要提供给 GitHub 或你所在大学的回调地址。",
+        "codeTitle": "保存好设置码。",
+        "codeBody": "安装程序完成时会显示一个一次性设置码。如需再次查看，请在该机器上运行以下命令。",
+        "note": "项目在服务器上不加密，所以请在团队信任的机器上运行它。",
+        "guide": "阅读服务器指南",
+        "guideHint": "还介绍了 Docker Compose、Coolify、Render、Railway，以及不使用 Docker 的 Linux 部署。"
+      },
+      "stepAdd": {
+        "title": "在这里添加",
+        "join": "选择“添加服务器”，输入地址，然后用服务器提供的方式登录。登录时会打开浏览器。Oleafly 永远不会看到你的密码。",
+        "local": "选择“添加服务器”并输入 {{address}}，要带上 http 部分，否则 Oleafly 会使用 https。输入设置码，然后用 GitHub 登录。你将成为服务器的管理员。",
+        "host": "选择“添加服务器”，输入服务器地址和设置码，然后登录。第一个使用设置码的人会成为服务器的管理员，所以只把它粘贴到 Oleafly 中。"
+      },
+      "stepNext": {
+        "join": {
+          "title": "打开与你共享的内容",
+          "body": "与你共享的项目会显示在你的库中的“与你共享的项目”里。如果服务器提示你还不在它的名单上，请让管理员添加你。"
+        },
+        "local": {
+          "title": "共享一个项目",
+          "body": "在测试服务器上共享你的一个项目，看看它如何运作。要和其他人一起写作，请设置一个他们能访问的服务器。"
+        },
+        "host": {
+          "title": "让团队成员加入",
+          "body": "在“管理服务器”中，通过电子邮箱地址、GitHub 用户名或你所在机构的域名添加成员。然后把服务器地址发给他们。他们会用和你一样的方式添加服务器。"
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "此项目是 Oleafly 之外的文件夹。Oleafly 会将其复制到你的库中，并共享该副本。原文件夹不会被改动。",
     "editCopy": "这是共享的副本。从现在起请编辑这个副本，而不是原文件夹。",
     "serverLabel": "服务器",
-    "noServers": "请先登录协作服务器，然后回到这里共享。",
-    "noServersYet": "添加协作服务器并登录后，即可共享此项目。",
+    "noServers": "请先登录协作服务器，然后回到这里共享",
+    "noServersYet": "添加协作服务器并登录后，即可共享此项目",
     "addOleafly": "添加 Oleafly 服务器",
     "openSettings": "打开协作设置",
     "checking": "正在检查项目…",
@@ -565,8 +638,8 @@
     "uploading": "正在上传图片和其他文件：{{done}}/{{total}}",
     "saving": "正在把项目保存到服务器…",
     "failed": "共享未完成，因此没有共享任何内容。",
-    "projectNotesShared": "项目笔记会与此项目中的所有人共享，个人笔记仍然只有你能看到。",
-    "personalNotesPrivate": "个人笔记仍然只有你能看到。只有项目笔记文件夹中的笔记会被共享。",
+    "projectNotesShared": "项目笔记会与此项目中的所有人共享，个人笔记仍然只有你能看到",
+    "personalNotesPrivate": "个人笔记仍然只有你能看到。只有项目笔记文件夹中的笔记会被共享",
     "unlinkOverleaf": "取消与 Overleaf 的关联",
     "unlinkOverleafDescription": "此项目的实时编辑将停止。你的副本会保留在这台电脑上，合著者的在线项目保持不变。"
   },

@@ -100,15 +100,57 @@ function mapField(field: ActiveField, changes: ChangeDesc, fromAssoc: number, to
   };
 }
 
+function changedSpans(changes: ChangeDesc): FieldRange[] {
+  const spans: FieldRange[] = [];
+  changes.iterChangedRanges((from, to) => spans.push({ from, to }));
+  return spans;
+}
+
+function swallows(span: FieldRange, range: FieldRange): boolean {
+  return range.from === range.to
+    ? span.from < range.from && span.to > range.to
+    : covers(span, range) && (span.from < range.from || span.to > range.to);
+}
+
+function editedInside(range: FieldRange, span: FieldRange): boolean {
+  return span.from === span.to
+    ? range.from < span.from && span.from < range.to
+    : span.from < range.to && span.to > range.from;
+}
+
+function withinActiveField(session: SnippetSession, span: FieldRange): boolean {
+  return session.fields[session.active].ranges.some((range) => covers(range, span));
+}
+
+function withoutOvertyped(session: SnippetSession, spans: readonly FieldRange[]): SnippetSession {
+  const active = session.fields[session.active];
+  const overtyped = spans.filter((span) => withinActiveField(session, span));
+  const fields: ActiveField[] = [];
+  const dropped = new Set<number>();
+  for (const field of session.fields) {
+    const ranges =
+      field === active || field.index === 0
+        ? field.ranges
+        : field.ranges.filter((range) => !overtyped.some((span) => swallows(span, range)));
+    if (ranges.length === 0) dropped.add(field.index);
+    else fields.push(ranges.length === field.ranges.length ? field : { ...field, ranges });
+  }
+  const mirrors = session.mirrors.filter(
+    (mirror) => !dropped.has(mirror.source) && !spans.some((span) => editedInside(mirror, span)),
+  );
+  return { ...session, fields, mirrors, active: fields.indexOf(active) };
+}
+
 export function mapSnippetSession(session: SnippetSession, changes: ChangeDesc): SnippetSession {
   if (changes.empty) return session;
+  const kept = withoutOvertyped(session, changedSpans(changes));
   return {
-    ...session,
-    fields: session.fields.map((field, order) =>
-      order === session.active ? mapField(field, changes, -1, 1) : mapField(field, changes, 1, -1),
+    ...kept,
+    fields: kept.fields.map((field, order) =>
+      order === kept.active ? mapField(field, changes, -1, 1) : mapField(field, changes, 1, -1),
     ),
-    mirrors: session.mirrors.map((mirror) => mapMirror(mirror, changes)),
-    exit: changes.mapPos(session.exit, 1),
+    mirrors: kept.mirrors.map((mirror) => mapMirror(mirror, changes)),
+    exit: changes.mapPos(kept.exit, 1),
   };
 }
 
@@ -141,16 +183,9 @@ function touchedBy(session: SnippetSession, changes: ChangeDesc): boolean {
 
 function swallowedBy(session: SnippetSession, changes: ChangeDesc): boolean {
   const ranges = sessionRanges(session);
-  let swallowed = false;
-  changes.iterChangedRanges((fromA, toA) => {
-    if (swallowed) return;
-    swallowed = ranges.some((range) =>
-      range.from === range.to
-        ? fromA < range.from && toA > range.to
-        : fromA <= range.from && toA >= range.to && (fromA < range.from || toA > range.to),
-    );
-  });
-  return swallowed;
+  return changedSpans(changes).some(
+    (span) => !withinActiveField(session, span) && ranges.some((range) => swallows(span, range)),
+  );
 }
 
 function brokenByRemote(session: SnippetSession, changes: ChangeDesc): boolean {
@@ -165,8 +200,8 @@ function brokenByRemote(session: SnippetSession, changes: ChangeDesc): boolean {
   return broken;
 }
 
-function covers(range: FieldRange, selection: SelectionRange): boolean {
-  return selection.from >= range.from && selection.to <= range.to;
+function covers(range: FieldRange, inner: FieldRange): boolean {
+  return inner.from >= range.from && inner.to <= range.to;
 }
 
 function holds(session: SnippetSession, selection: SelectionRange): boolean {
@@ -216,10 +251,14 @@ function fieldUnder(session: SnippetSession, selection: SelectionRange): number 
 }
 
 function followSelection(stack: Stack, selection: SelectionRange): Stack {
-  const top = stack.at(-1);
-  if (!top) return stack;
+  const held = dropFromTop(stack, (session) => holds(session, selection));
+  const top = held.at(-1);
+  if (!top) return held;
   const field = fieldUnder(top, selection);
-  return field < 0 || field === top.active ? stack : withActive(stack, field);
+  if (field < 0 || field === top.active) return held;
+  return fieldFinishesSession(top, top.fields[field])
+    ? followSelection(held.slice(0, -1), selection)
+    : withActive(held, field);
 }
 
 export const snippetSessionField = StateField.define<Stack>({
@@ -233,8 +272,7 @@ export const snippetSessionField = StateField.define<Stack>({
       else if (effect.is(setActiveField)) next = withActive(next, effect.value);
     }
     if (next.length > 0 && tr.selection && !tr.annotation(remoteChange) && !sessionsChangedOnPurpose(tr)) {
-      const main = tr.newSelection.main;
-      next = followSelection(dropFromTop(next, (session) => holds(session, main)), main);
+      next = followSelection(next, tr.newSelection.main);
     }
     return next.length === 0 ? EMPTY : next;
   },
@@ -251,6 +289,13 @@ export function innermostSnippetSession(state: EditorState): SnippetSession | nu
 export function activeSnippetField(state: EditorState): ActiveField | null {
   const top = innermostSnippetSession(state);
   return top ? (top.fields[top.active] ?? null) : null;
+}
+
+export function mirroredFieldCovers(state: EditorState, from: number, to: number): boolean {
+  const top = innermostSnippetSession(state);
+  const field = top?.fields[top.active];
+  if (!top || !field || !top.mirrors.some((mirror) => mirror.source === field.index)) return false;
+  return field.ranges.some((range) => from >= range.from && to <= range.to);
 }
 
 interface MirrorSync {
@@ -399,6 +444,14 @@ export function endSnippetSession(view: EditorView): boolean {
   return false;
 }
 
+function matchRank(label: string, typed: string): number {
+  if (label === typed) return 0;
+  const lower = label.toLowerCase();
+  const query = typed.toLowerCase();
+  if (lower.startsWith(query)) return 1;
+  return lower.includes(query) ? 2 : -1;
+}
+
 export function snippetFieldCompletions(context: CompletionContext): CompletionResult | null {
   const field = activeSnippetField(context.state);
   if (!field || !fieldOffersList(field)) return null;
@@ -409,10 +462,12 @@ export function snippetFieldCompletions(context: CompletionContext): CompletionR
     : (snippetPort(context.state)?.projectItems(field.project as ProjectFieldKind) ?? []);
   const main = context.state.selection.main;
   const whole = main.from === range.from && main.to === range.to;
-  const query = whole ? "" : context.state.sliceDoc(range.from, context.pos).toLowerCase();
+  const typed = whole ? "" : context.state.sliceDoc(range.from, context.pos);
   const options: Completion[] = items
-    .filter((item) => item.label.toLowerCase().includes(query))
-    .map((item) => ({
+    .map((item) => ({ item, rank: matchRank(item.label, typed) }))
+    .filter((entry) => entry.rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ item }) => ({
       label: item.label,
       ...(item.detail ? { detail: item.detail } : {}),
       type: field.choices ? "enum" : "variable",

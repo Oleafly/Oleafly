@@ -204,7 +204,6 @@ describe("Editor shell", () => {
   it("invites the reader to pick a file when nothing is open", () => {
     render(<Editor />);
 
-    expect(screen.getByText(shell.noFileOpenTab)).toBeInTheDocument();
     expect(screen.getByText(shell.noFileOpen)).toBeInTheDocument();
     expect(screen.getByText(shell.noFileOpenHint)).toBeInTheDocument();
   });

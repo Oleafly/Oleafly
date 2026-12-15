@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Textstorlek i anteckningar",
-        "description": "Ange storleken på anteckningstexten.",
-        "custom": "Anpassad",
-        "customLabel": "Anpassad textstorlek i anteckningar i pixlar"
+        "description": "Ange storleken på anteckningstexten."
       },
       "lineHeight": {
         "label": "Radhöjd i anteckningar",

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { mergeHistory } from "@/components/ai/history/conversation-history";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { SkillEntry } from "@/lib/skills";
@@ -63,7 +64,8 @@ describe("AssistantHome", () => {
 
     expect(screen.getByTestId("assistant-home")).toHaveTextContent("What would you like to do today?");
     expect(screen.getByTestId("assistant-home-tab-research")).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByTestId("assistant-home-cards").children).toHaveLength(3);
+    expect(screen.getByTestId("assistant-home-cards").children).toHaveLength(4);
+    expect(screen.getByTestId("assistant-home-cards").children[3]?.className).toContain("@2xl:hidden");
     expect(screen.getByTestId("assistant-home-chip-writing-skills")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("assistant-home-card-brainstorming"));
@@ -389,7 +391,7 @@ describe("RecentChats", () => {
     const onShowAll = vi.fn();
     render(
       <RecentChats
-        chats={[chat("a"), chat("b", { headOid: "older" }), chat("c"), chat("d")]}
+        entries={mergeHistory([chat("a"), chat("b", { headOid: "older" }), chat("c"), chat("d")], [])}
         currentHead="head"
         onOpen={onOpen}
         onShowAll={onShowAll}
@@ -407,7 +409,7 @@ describe("RecentChats", () => {
     expect(screen.getAllByText("2 msgs")).toHaveLength(3);
 
     fireEvent.click(screen.getByText("Chat a"));
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: "builtin", chat: expect.objectContaining({ id: "a" }) }));
     fireEvent.click(screen.getByText("Show all history (4)"));
     expect(onShowAll).toHaveBeenCalledOnce();
 
@@ -419,7 +421,7 @@ describe("RecentChats", () => {
 
   it("renders nothing without chats", () => {
     const { container } = render(
-      <RecentChats chats={[]} currentHead={null} onOpen={vi.fn()} onShowAll={vi.fn()} />,
+      <RecentChats entries={mergeHistory([], [])} currentHead={null} onOpen={vi.fn()} onShowAll={vi.fn()} />,
     );
     expect(container).toBeEmptyDOMElement();
   });
@@ -432,7 +434,7 @@ describe("RecentChats tooltips", () => {
       render(
         <AssistantHome section="shelf" skills={[]} onPickSkill={vi.fn()}>
           <RecentChats
-            chats={[chat("a"), chat("b", { headOid: "older" })]}
+            entries={mergeHistory([chat("a"), chat("b", { headOid: "older" })], [])}
             currentHead="head"
             defaultOpen
             onOpen={vi.fn()}
@@ -455,7 +457,7 @@ describe("RecentChats tooltips", () => {
 
 describe("RecentChats fallbacks", () => {
   it("calls an untitled chat a new chat in its row and tooltip", () => {
-    render(<RecentChats chats={[chat("x", { title: "" })]} currentHead="head" onOpen={vi.fn()} onShowAll={vi.fn()} />);
+    render(<RecentChats entries={mergeHistory([chat("x", { title: "" })], [])} currentHead="head" onOpen={vi.fn()} onShowAll={vi.fn()} />);
 
     fireEvent.click(screen.getByTestId("recent-chats-toggle"));
 

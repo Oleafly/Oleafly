@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Tekststørrelse i noter",
-        "description": "Indstil størrelsen på tekst i noter.",
-        "custom": "Brugerdefineret",
-        "customLabel": "Brugerdefineret tekststørrelse i noter i pixel"
+        "description": "Indstil størrelsen på tekst i noter."
       },
       "lineHeight": {
         "label": "Linjehøjde i noter",

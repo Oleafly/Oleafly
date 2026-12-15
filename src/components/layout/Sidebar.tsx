@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { memo, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
@@ -22,11 +24,22 @@ import { SidebarPanelHeader } from "@/components/layout/SidebarSection";
 import { SidebarSectionStack, type StackSection } from "@/components/layout/SidebarSectionStack";
 import { objectKey } from "@/lib/react-key";
 import { basename } from "@/lib/path-utils";
+import { InfoHint } from "@/components/ui/info-hint";
 import { cn } from "@/lib/utils";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
+import { TaskOutputsSection, useTaskOutputs } from "@/components/research/TaskOutputsSection";
+import { useResearchTasksEnabled } from "@/store/research-tasks-flag";
 import { useSectionOrder } from "./section-order";
+import { useHiddenSections } from "./hidden-sections";
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuLabel,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { PANE_BAR_CLASS, usePaneBar } from "./pane-reorder";
 
 const DocumentOutline = lazy(() =>
@@ -123,17 +136,26 @@ export function ProjectSearch() {
             </div>
           </button>
         ))}
-        {q.trim() && !loading && shownHits.length === 0 && (
-          <p className={cn("px-2 py-6 text-center text-xs text-muted-foreground", patternError && "whitespace-pre-wrap text-left font-mono")}>
-            {patternError
-              ? t(($) => $.common.searchModes.invalid, { error: patternError })
-              : t(($) => $.shell.projectSearch.noResults)}
+        {q.trim() && !loading && shownHits.length === 0 && patternError ? (
+          <p className="whitespace-pre-wrap px-2 py-6 font-mono text-xs text-muted-foreground">
+            {t(($) => $.common.searchModes.invalid, { error: patternError })}
           </p>
-        )}
+        ) : null}
+        {q.trim() && !loading && shownHits.length === 0 && !patternError ? (
+          <EmptyState
+            size="compact"
+            className="px-2 py-6"
+            icon={<EmptyArt name="search" className="max-w-[9rem]" />}
+            description={t(($) => $.shell.projectSearch.noResults)}
+          />
+        ) : null}
         {!q.trim() && (
-          <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-            {t(($) => $.shell.projectSearch.hint)}
-          </p>
+          <EmptyState
+            size="compact"
+            className="px-2 py-6"
+            icon={<EmptyArt name="search" className="max-w-[9rem]" />}
+            description={t(($) => $.shell.projectSearch.hint)}
+          />
         )}
       </div>
       {truncated && (
@@ -148,15 +170,22 @@ export function ProjectSearch() {
 const SOURCE_PANEL = "source-tree-v";
 const OUTLINE_PANEL = "document-outline-v";
 const STRUCTURE_PANEL = "project-structure-v";
+const TASK_OUTPUTS_PANEL = "task-outputs-v";
 export const EXPLORER_ORDER_KEY = "oleafly.sidebar.explorer.order";
-const EXPLORER_SECTIONS = [SOURCE_PANEL, OUTLINE_PANEL, STRUCTURE_PANEL];
+const EXPLORER_HIDDEN_KEY = "oleafly.sidebar.explorer.hidden";
+const EXPLORER_SECTIONS = [SOURCE_PANEL, TASK_OUTPUTS_PANEL, OUTLINE_PANEL, STRUCTURE_PANEL];
+const EXPLORER_DEFAULT_HIDDEN = [TASK_OUTPUTS_PANEL];
 
 export function FilesPanel() {
-  const { t } = useTranslation(["workspace"]);
+  const { t } = useTranslation(["workspace", "researchTools"]);
   const [sourceCollapsed, setSourceCollapsed] = useState(false);
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   const [structureCollapsed, setStructureCollapsed] = useState(true);
+  const [outputsCollapsed, setOutputsCollapsed] = useState(false);
+  const tasksEnabled = useResearchTasksEnabled();
+  const outputs = useTaskOutputs();
   const [order, setOrder] = useSectionOrder(EXPLORER_ORDER_KEY, EXPLORER_SECTIONS);
+  const [hidden, setHidden] = useHiddenSections(EXPLORER_HIDDEN_KEY, EXPLORER_DEFAULT_HIDDEN);
   const resizeLabel = useCallback(
     (first: string, second: string) => t(($) => $.workspace.explorer.resizeSections, { first, second }),
     [t],
@@ -170,6 +199,20 @@ export function FilesPanel() {
       onCollapsedChange: setSourceCollapsed,
       render: (collapsed, toggle) => <SourceTree collapsed={collapsed} onCollapsedChange={toggle} />,
     },
+    ...(outputs.length > 0
+      ? [
+          {
+            id: TASK_OUTPUTS_PANEL,
+            title: t(($) => $.researchTools.outputs.title),
+            handleId: "task-outputs-resize",
+            collapsed: outputsCollapsed,
+            onCollapsedChange: setOutputsCollapsed,
+            render: (collapsed: boolean, toggle: (next: boolean) => void) => (
+              <TaskOutputsSection outputs={outputs} collapsed={collapsed} onCollapsedChange={toggle} />
+            ),
+          },
+        ]
+      : []),
     {
       id: OUTLINE_PANEL,
       title: t(($) => $.workspace.outline.title),
@@ -195,17 +238,52 @@ export function FilesPanel() {
       ),
     },
   ];
+  const menuSections = [
+    { id: SOURCE_PANEL, title: t(($) => $.workspace.files.title), available: true },
+    { id: TASK_OUTPUTS_PANEL, title: t(($) => $.researchTools.outputs.title), available: tasksEnabled },
+    { id: OUTLINE_PANEL, title: t(($) => $.workspace.outline.title), available: true },
+    { id: STRUCTURE_PANEL, title: t(($) => $.workspace.structure.title), available: true },
+  ];
   return (
-    <SidebarSectionStack
-      groupId={EXPLORER_GROUP_ID}
-      fillerId="explorer-filler-v"
-      fillerHandleId="explorer-filler-resize"
-      sections={order.flatMap((id) => sections.filter((section) => section.id === id))}
-      storageOrder={EXPLORER_SECTIONS}
-      resizeLabel={resizeLabel}
-      testId="explorer-stack"
-      onReorder={setOrder}
-    />
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div className="h-full min-h-0" data-testid="explorer-sections-area">
+          <SidebarSectionStack
+            groupId={EXPLORER_GROUP_ID}
+            fillerId="explorer-filler-v"
+            fillerHandleId="explorer-filler-resize"
+            sections={order.flatMap((id) => sections.filter((section) => section.id === id && !hidden.includes(id)))}
+            storageOrder={EXPLORER_SECTIONS}
+            resizeLabel={resizeLabel}
+            testId="explorer-stack"
+            onReorder={setOrder}
+          />
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-48" data-testid="explorer-sections-menu">
+        <ContextMenuLabel className="flex items-center justify-between gap-2">
+          {t(($) => $.workspace.explorer.sectionViews)}
+          <InfoHint label={t(($) => $.workspace.explorer.sectionViewsAbout)} side="right" className="-my-1">
+            {t(($) => $.workspace.explorer.sectionViewsHint, {
+              explorer: t(($) => $.workspace.files.title),
+              outline: t(($) => $.workspace.outline.title),
+              structure: t(($) => $.workspace.structure.title),
+            })}
+          </InfoHint>
+        </ContextMenuLabel>
+        {order.flatMap((id) => menuSections.filter((section) => section.id === id)).map((section) => (
+          <ContextMenuCheckboxItem
+            key={section.id}
+            indicator="end"
+            checked={section.available && !hidden.includes(section.id)}
+            disabled={!section.available}
+            onCheckedChange={(checked) => setHidden(section.id, !checked)}
+          >
+            {section.title}
+          </ContextMenuCheckboxItem>
+        ))}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

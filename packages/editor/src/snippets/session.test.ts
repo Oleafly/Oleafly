@@ -109,6 +109,18 @@ describe("field navigation", () => {
     expect(withCursor(view)).toBe("\\sum_{k}^{[n]} ");
   });
 
+  it("drops a placeholder nested in the one typed over and moves on to the next field", () => {
+    const view = expand(snippetEditor("|"), snippetRecord("doc", "\\documentclass[${1:a4paper,${2:11pt}}]{${3:article}}$0"));
+    expect(withCursor(view)).toBe("\\documentclass[[a4paper,11pt]]{article}");
+    type(view, "letterpaper");
+    expect(depth(view)).toBe(1);
+    press(view, "Tab");
+    expect(withCursor(view)).toBe("\\documentclass[letterpaper]{[article]}");
+    press(view, "Tab");
+    expect(withCursor(view)).toBe("\\documentclass[letterpaper]{article}|");
+    expect(depth(view)).toBe(0);
+  });
+
   it("ends on an exit field that has a placeholder, selecting it", () => {
     const view = snippetEditor("|");
     insertTemplate(view, "${index} = ${end}", 0, 0);
@@ -214,6 +226,17 @@ describe("mirrors", () => {
     expect(view.state.doc.toString()).toBe("abAB");
     const mirror = innermostSnippetSession(view.state)?.mirrors[0];
     expect(mirror).toMatchObject({ from: 2, to: 4 });
+  });
+
+  it("keeps a hand edit inside a mirror and leaves the caret where it typed", () => {
+    const view = expand(snippetEditor("|"), caption);
+    type(view, "My Plot");
+    const inMirror = view.state.doc.toString().indexOf("my-p") + 4;
+    view.dispatch({ selection: EditorSelection.cursor(inMirror), userEvent: "select.pointer" });
+    type(view, "2");
+    expect(withCursor(view)).toBe("\\caption{My Plot}\\label{fig:my-p2|lot}");
+    type(view, "x");
+    expect(withCursor(view)).toBe("\\caption{My Plot}\\label{fig:my-p2x|lot}");
   });
 
   it("maps a session through changes", () => {
@@ -445,6 +468,20 @@ describe("choice and project fields", () => {
     expect(snippetFieldCompletions(new CompletionContext(view.state, 0, true))).toBeNull();
     press(view, "Tab");
     expect(snippetFieldCompletions(new CompletionContext(view.state, view.state.selection.main.head, true))).toBeNull();
+  });
+
+  it("ranks an exact match first, then prefixes, then the rest", () => {
+    const view = snippetEditor("|");
+    insertSnippet(view, figure, 0, 0, "list");
+    type(view, "t");
+    const choices = snippetFieldCompletions(new CompletionContext(view.state, view.state.selection.main.head, true));
+    expect(choices?.options.map((option) => option.label)).toEqual(["t", "htbp"]);
+    const projectItems = () => [{ label: "sec:fig" }, { label: "fig:map" }, { label: "fig" }];
+    const project = snippetEditor("|", { port: fakePort({ projectItems }) });
+    insertSnippet(project, snippetRecord("ref", "\\ref{${1@label}} $2"), 0, 0, "list");
+    type(project, "fig");
+    const items = snippetFieldCompletions(new CompletionContext(project.state, project.state.selection.main.head, true));
+    expect(items?.options.map((option) => option.label)).toEqual(["fig", "fig:map", "sec:fig"]);
   });
 
   it("offers nothing outside a session or without a port", () => {

@@ -5,11 +5,7 @@
       "title": "Serveurs",
       "add": "Ajouter un serveur",
       "loading": "Chargement de vos serveurs…",
-      "loadFailed": "Oleafly n'a pas pu charger vos serveurs.",
-      "empty": {
-        "title": "Aucun serveur pour l'instant",
-        "description": "Demandez son adresse à la personne qui gère le serveur de votre groupe, puis ajoutez-le ici."
-      }
+      "loadFailed": "Oleafly n'a pas pu charger vos serveurs."
     },
     "server": {
       "signedIn": "Connecté",
@@ -133,6 +129,83 @@
           "fail": "Votre horloge et celle du serveur sont très décalées. Vérifiez la date et l'heure de cet ordinateur.",
           "info": "Votre horloge est légèrement décalée par rapport à celle du serveur.",
           "skipped": "Non vérifié, car une vérification précédente a échoué."
+        }
+      }
+    },
+    "setup": {
+      "title": "Configurer la collaboration",
+      "intro": "Un serveur fait circuler les modifications, les commentaires et les fichiers entre les personnes d'un projet. Chacun garde le projet sous forme de vrais fichiers sur son propre ordinateur et le compile sur place. Les modifications faites hors ligne se synchronisent plus tard. On se connecte avec un compte que l'on a déjà, par exemple GitHub ou l'identifiant de son université.",
+      "needs": "Il vous faut",
+      "stepGet": {
+        "title": "Obtenir un serveur",
+        "hint": "Choisissez la solution qui vous convient."
+      },
+      "paths": {
+        "join": {
+          "name": "Rejoindre un serveur",
+          "hint": "Quelqu'un de votre groupe en gère un et peut vous donner son adresse."
+        },
+        "local": {
+          "name": "Essayer sur cet ordinateur",
+          "hint": "Vous seul pouvez y accéder. Idéal pour une première découverte."
+        },
+        "host": {
+          "name": "En héberger un pour votre groupe",
+          "hint": "Il faut une machine Linux toujours allumée et un nom de domaine."
+        }
+      },
+      "join": {
+        "ask": "Demandez deux choses à la personne qui gère le serveur.",
+        "address": "Son adresse, par exemple {{example}}.",
+        "wayIn": "Un accès. Elle vous ajoute par adresse électronique, nom d'utilisateur GitHub ou domaine de votre établissement.",
+        "link": "Si le serveur vous a envoyé un courriel, son lien Add to Oleafly ajoute le serveur pour vous."
+      },
+      "local": {
+        "docker": "Docker Desktop sur cet ordinateur, ou Docker sous Linux.",
+        "github": "Un compte GitHub, pour créer une application de connexion pour le serveur. Le serveur ne démarre pas sans moyen de connexion.",
+        "appTitle": "Créez une application de connexion sur GitHub.",
+        "appBody": "Sur GitHub, ouvrez Settings, puis Developer settings, puis OAuth apps, et choisissez New OAuth App. Saisissez ces deux adresses. Copiez ensuite l'ID client et générez un secret client.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Ouvrir les Developer settings de GitHub",
+        "startTitle": "Démarrez le serveur.",
+        "startBody": "Exécutez ceci dans un terminal, en remplaçant les valeurs d'exemple par votre ID client et votre secret.",
+        "codeTitle": "Trouvez le code de configuration.",
+        "codeBody": "Exécutez ceci et cherchez la ligne qui commence par Setup code.",
+        "note": "Le serveur de test s'arrête quand cet ordinateur se met en veille, et personne d'autre ne peut y accéder."
+      },
+      "host": {
+        "machineTitle": "Une machine Linux toujours allumée.",
+        "machineBody": "Une petite machine virtuelle chez un hébergeur suffit pour commencer. Depuis un Mac ou un PC Windows, connectez-vous-y en SSH.",
+        "domain": "Un nom de domaine, par exemple {{example}}, qui pointe vers la machine, avec les ports 80 et 443 ouverts.",
+        "signInTitle": "Un moyen de connexion pour tout le monde.",
+        "signInBody": "Une application OAuth GitHub, ou l'identifiant de votre université via OpenID Connect. Le courriel est facultatif. Avec lui, le serveur peut envoyer des invitations.",
+        "installTitle": "Lancez l'installateur sur cette machine.",
+        "installBody": "Il installe Docker si besoin et configure HTTPS. Il vous demande votre domaine, un nom pour le serveur et le mode de connexion, puis affiche l'adresse de rappel à donner à GitHub ou à votre université.",
+        "codeTitle": "Gardez le code de configuration.",
+        "codeBody": "À la fin, l'installateur affiche un code de configuration à usage unique. Pour le revoir, exécutez ceci sur la machine.",
+        "note": "Les projets ne sont pas chiffrés sur le serveur. Installez-le donc sur une machine en laquelle votre groupe a confiance.",
+        "guide": "Lire le guide du serveur",
+        "guideHint": "Couvre aussi Docker Compose, Coolify, Render, Railway et Linux sans Docker."
+      },
+      "stepAdd": {
+        "title": "L'ajouter ici",
+        "join": "Choisissez Ajouter un serveur, saisissez l'adresse et connectez-vous avec une option proposée par le serveur. Votre navigateur s'ouvre pour la connexion. Oleafly ne voit jamais votre mot de passe.",
+        "local": "Choisissez Ajouter un serveur et saisissez {{address}}, avec la partie http, car sinon Oleafly utilise https. Saisissez le code de configuration, puis connectez-vous avec GitHub. Vous devenez l'administrateur du serveur.",
+        "host": "Choisissez Ajouter un serveur, saisissez l'adresse de votre serveur et le code de configuration, puis connectez-vous. La première personne qui utilise le code devient l'administrateur du serveur, alors ne le collez que dans Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Ouvrir ce qui est partagé avec vous",
+          "body": "Les projets partagés avec vous apparaissent dans votre bibliothèque, sous Partagés avec vous. Si le serveur indique que vous n'êtes pas encore sur sa liste, demandez à son administrateur de vous ajouter."
+        },
+        "local": {
+          "title": "Partager un projet",
+          "body": "Partagez l'un de vos projets sur le serveur de test pour voir comment cela fonctionne. Pour écrire avec d'autres personnes, installez un serveur qu'elles peuvent joindre."
+        },
+        "host": {
+          "title": "Faire entrer votre groupe",
+          "body": "Dans Gérer le serveur, ajoutez des personnes par adresse électronique, nom d'utilisateur GitHub ou domaine de votre établissement. Envoyez-leur ensuite l'adresse du serveur. Elles l'ajoutent de la même façon que vous."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Ce projet est un dossier situé hors d'Oleafly. Oleafly le copie dans votre bibliothèque et partage cette copie. Le dossier d'origine n'est pas modifié.",
     "editCopy": "Ceci est la copie partagée. Désormais, modifiez celle-ci et non le dossier d'origine.",
     "serverLabel": "Serveur",
-    "noServers": "Connectez-vous d'abord à un serveur de collaboration, puis revenez ici pour partager.",
-    "noServersYet": "Ajoutez un serveur de collaboration et connectez-vous pour partager ce projet.",
+    "noServers": "Connectez-vous d'abord à un serveur de collaboration, puis revenez ici pour partager",
+    "noServersYet": "Ajoutez un serveur de collaboration et connectez-vous pour partager ce projet",
     "addOleafly": "Ajouter le serveur Oleafly",
     "openSettings": "Ouvrir les paramètres de collaboration",
     "checking": "Vérification du projet…",
@@ -565,8 +638,8 @@
     "uploading": "Envoi des figures et autres fichiers : {{done}} sur {{total}}",
     "saving": "Enregistrement du projet sur le serveur…",
     "failed": "Le partage n'a pas abouti, rien n'a donc été partagé.",
-    "projectNotesShared": "Les notes du projet sont partagées avec tous les membres de ce projet. Les notes personnelles restent privées.",
-    "personalNotesPrivate": "Les notes personnelles restent privées. Seules les notes du dossier de notes du projet sont partagées.",
+    "projectNotesShared": "Les notes du projet sont partagées avec tous les membres de ce projet. Les notes personnelles restent privées",
+    "personalNotesPrivate": "Les notes personnelles restent privées. Seules les notes du dossier de notes du projet sont partagées",
     "unlinkOverleaf": "Supprimer le lien avec Overleaf",
     "unlinkOverleafDescription": "L'édition en direct s'arrête pour ce projet. Votre copie reste sur cet ordinateur, et vos coauteurs gardent le projet en ligne tel quel."
   },

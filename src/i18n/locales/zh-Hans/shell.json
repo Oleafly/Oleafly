@@ -70,7 +70,7 @@
     "tools": "工具"
   },
   "commandPalette": {
-    "empty": "未找到结果。",
+    "empty": "未找到结果",
     "label": "命令面板",
     "placeholder": "输入命令或搜索…"
   },
@@ -905,8 +905,8 @@
     }
   },
   "projectSearch": {
-    "hint": "在本项目的所有文件中搜索。",
-    "noResults": "无结果。",
+    "hint": "在本项目的所有文件中搜索",
+    "noResults": "无结果",
     "placeholder": "在项目中查找…",
     "title": "搜索"
   },
@@ -995,12 +995,12 @@
       "localFirst": "Oleafly 采用本地优先设计。所有项目都保存在你的磁盘上：",
       "plainFolders": "每个项目都是普通文件夹。Git 历史是可选的，除非你推送到 Git 服务器，否则任何内容都不会离开你的计算机。",
       "recycleBin": {
-        "clearAll": "全部清空",
+        "clearAll": "清空废纸篓",
         "clearFailed": "无法清空回收站。",
         "clearPartial_other": "已永久删除 {{count}} 个项目。其余项目仍在回收站中。",
         "clearedCount_other": "已永久删除 {{count}} 个项目。",
         "clearing": "正在清空…",
-        "confirmClearAction": "清空回收站",
+        "confirmClearAction": "清空废纸篓",
         "confirmClearDescription": "这会永久删除回收站中的所有项目，包括其文件和 Git 历史。此操作无法撤销。",
         "confirmClearTitle_other": "清空回收站中的 {{count}} 个项目？",
         "confirmDeleteAction": "永久删除",
@@ -1010,7 +1010,7 @@
         "deleteOne": "永久删除 {{name}}",
         "deleted": "已永久删除“{{name}}”。",
         "deletedAt": "已于 {{date}} 删除 · {{size}}",
-        "empty": "回收站为空。",
+        "empty": "回收站为空",
         "loading": "正在加载回收站…",
         "restore": "恢复",
         "restoreFailed": "无法还原“{{name}}”。",

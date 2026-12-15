@@ -1,3 +1,6 @@
+import { cn, isMac } from "@/lib/utils";
+import { useFullscreen } from "@/lib/use-fullscreen";
+import { SquareArrowDownLeftEnter } from "@/components/ui/extra-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
@@ -103,8 +106,12 @@ function WindowCompileControls({ projectId, onDockBack }: Readonly<{ projectId: 
   const command = (request: PreviewWorkspaceCommand) => sendToMain(projectId, request);
   const typstToolchain = useTypstToolchainFor(workspace?.engine);
   const refreshTypstToolchain = useTypstToolchainStore((s) => s.refresh);
+  const fullscreen = useFullscreen();
   return (
-    <div className="flex min-h-12 shrink-0 items-center gap-2 border-b px-2 py-1">
+    <div
+      data-tauri-drag-region
+      className={cn("flex min-h-12 shrink-0 items-center gap-2 border-b px-2 py-1", isMac && !fullscreen && "pl-[78px]")}
+    >
       <CompileControlsView
         engine={workspace?.engine ?? LATEX_ENGINE}
         engineLoaded={workspace?.engineLoaded ?? false}
@@ -136,6 +143,7 @@ function WindowCompileControls({ projectId, onDockBack }: Readonly<{ projectId: 
         }}
       />
       <Button size="sm" variant="ghost" className="ml-auto" data-testid="preview-reattach" onClick={onDockBack}>
+        <SquareArrowDownLeftEnter aria-hidden />
         {t(($) => $.ai.shell.dockBack)}
       </Button>
     </div>

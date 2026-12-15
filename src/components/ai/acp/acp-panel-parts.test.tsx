@@ -178,7 +178,7 @@ describe("the CLI panel's parts", () => {
     for (const key of ["homeLead", "home", "timeline", "queue", "overlays", "composer", "dialogs"] as const) {
       expect(shown()[key], key).toBeTruthy();
     }
-    await waitFor(() => expect(ui.getByTestId("assistant-home").querySelector(".lucide-bot")).not.toBeNull());
+    expect(ui.getByTestId("assistant-home")).toContainElement(ui.getByRole("img", { name: "Oleafly AI assistant mascot" }));
     expect(ui.getByTestId("assistant-home")).toHaveTextContent("What would you like to do today?");
     expect(ui.getByTestId("assistant-home-shelf")).toBeInTheDocument();
     expect(ui.getByTestId("ai-composer-input")).toHaveAttribute("placeholder", enAi.composer.placeholderNewThread);

@@ -216,6 +216,12 @@ describe("recognizeFileTarget and fileTargetAccepts", () => {
     }
   });
 
+  it("completes the entry after the last comma of a file list", () => {
+    expect(recognizeFileTarget(String.raw`\bibliography{other, re`)).toEqual({ command: "bibliography", query: "re" });
+    expect(recognizeFileTarget(String.raw`\includeonly{ch1,ch`)).toEqual({ command: "includeonly", query: "ch" });
+    expect(recognizeFileTarget(String.raw`\includegraphics{a,b`)).toEqual({ command: "includegraphics", query: "a,b" });
+  });
+
   it("recognizes a target after an optional argument, with or without spaces", () => {
     expect(
       recognizeFileTarget(String.raw`\includegraphics[width=1]{fi`),
