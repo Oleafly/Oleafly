@@ -10,6 +10,7 @@ import { installQuitFallback } from "@/lib/quit-flush";
 import { reapOrphanAgentRuns } from "@/lib/agent-backend";
 import { getSnapshotConfig, getSnapshotPendingOpen, hydrateFromSnapshot } from "@/lib/initial-state";
 import { prepareColdOpen, prepareWindowLaunch } from "@/features/open-folder";
+import { prepareReloadRestore } from "@/lib/reload-restore";
 import { initializeDesktopI18n, syncLocaleFromConfig } from "@/i18n/desktop";
 import { readCachedPreference } from "@/i18n";
 import { useSettingsStore } from "@/store/settings";
@@ -21,7 +22,7 @@ import { installFunctionKeyTextGuard } from "@/lib/function-key-text";
 import { installExternalDropGuard } from "@/lib/external-drop-guard";
 import { installScrollReveal } from "@/lib/scroll-reveal";
 import { installStorageSync } from "@/lib/storage-sync";
-import { installContextMenuKey } from "@/lib/context-menu-key";
+import { installContextMenuKey, installWebViewMenuGuard } from "@/lib/context-menu-key";
 import "@/styles/globals.css";
 import { isTauri } from "@tauri-apps/api/core";
 import { isMac } from "@/lib/utils";
@@ -88,7 +89,7 @@ async function bootstrap(): Promise<void> {
     await syncLocaleFromConfig(getSnapshotConfig()?.ui_locale);
     useSettingsStore.setState({ uiLocalePreference: readCachedPreference() });
     prepareColdOpen(getSnapshotPendingOpen());
-    await prepareWindowLaunch();
+    await Promise.all([prepareWindowLaunch(), prepareReloadRestore()]);
   } else {
     await initializeDesktopI18n();
   }
@@ -103,6 +104,7 @@ async function bootstrap(): Promise<void> {
   installExternalDropGuard();
   installStorageSync();
   installContextMenuKey();
+  installWebViewMenuGuard();
   prepareWindow(view);
   const root = document.getElementById("root");
   if (!root) throw new Error("Oleafly root element is missing");

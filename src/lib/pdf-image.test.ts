@@ -30,7 +30,7 @@ describe("pdfPageToPng cleanup", () => {
     mocks.getDocument.mockReset();
   });
 
-  it("cleans the loaded page and retires the worker without retrying", async () => {
+  it("cleans the loaded page and keeps the shared worker without retrying", async () => {
     vi.stubGlobal("Worker", class {});
     vi.stubGlobal("document", {
       createElement: () => ({ getContext: () => null, width: 0, height: 0 }),
@@ -50,7 +50,7 @@ describe("pdfPageToPng cleanup", () => {
     expect(mocks.getDocument).toHaveBeenCalledWith(
       expect.objectContaining({ ...sharedPdfDocumentOptions(), data: new Uint8Array([1]) }),
     );
-    expect(mocks.destroyWorker).toHaveBeenCalledOnce();
+    expect(mocks.destroyWorker).not.toHaveBeenCalled();
   });
 
   it("passes a transparent background through to the PDF renderer", async () => {

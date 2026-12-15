@@ -1,30 +1,13 @@
 import * as pdfjsLib from "pdfjs-dist";
 import { pdfDocumentOptions } from "@oleafly/preview/pdfDocumentOptions";
 import {
-  destroyPdfWorker,
+  closePdfTask,
   forceMainThreadPdfWorker,
-  waitForPdfWorker,
+  leasePdfWorker,
   withTimeout,
 } from "@oleafly/preview/pdfWorkerRuntime";
 
-let sharedWorker: pdfjsLib.PDFWorker | null = null;
-
 const WORKER_SETUP_TIMEOUT_MS = 5_000;
-
-async function getReadyWorker(): Promise<pdfjsLib.PDFWorker> {
-  if (!sharedWorker) {
-    sharedWorker = new pdfjsLib.PDFWorker();
-  }
-  const worker = sharedWorker;
-  await waitForPdfWorker(worker, WORKER_SETUP_TIMEOUT_MS, "pdf worker setup");
-  return worker;
-}
-
-function resetWorker(): void {
-  if (sharedWorker) destroyPdfWorker(sharedWorker);
-  sharedWorker = null;
-}
-
 const RENDER_TIMEOUT_MS = 30_000;
 
 async function renderLoadedPage(
@@ -55,23 +38,30 @@ async function renderLoadedPage(
   }
 }
 
+function renderPage(
+  doc: pdfjsLib.PDFDocumentProxy,
+  page: number,
+  scale: number,
+  background?: string,
+): Promise<string> {
+  return withTimeout(renderLoadedPage(doc, page, scale, background), RENDER_TIMEOUT_MS, "pdf render");
+}
+
 async function rasterize(
   bytes: Uint8Array,
   page: number,
   scale: number,
   background?: string,
 ): Promise<string> {
-  const loadingTask = pdfjsLib.getDocument(
-    pdfDocumentOptions({ data: bytes.slice(), worker: await getReadyWorker() }),
-  );
+  const loaded = await openPdf(bytes);
+  let workerFailed = false;
   try {
-    return await withTimeout(
-      (async () => renderLoadedPage(await loadingTask.promise, page, scale, background))(),
-      RENDER_TIMEOUT_MS,
-      "pdf render",
-    );
+    return await renderPage(loaded.doc, page, scale, background);
+  } catch (error) {
+    workerFailed = isWorkerFailure(error);
+    throw error;
   } finally {
-    void loadingTask.destroy().catch(() => {});
+    loaded.close(workerFailed);
   }
 }
 
@@ -84,17 +74,14 @@ async function withWorkerRecovery<T>(attempt: () => Promise<T>): Promise<T> {
   try {
     return await attempt();
   } catch (error) {
-    resetWorker();
     if (!isWorkerFailure(error)) throw error;
     try {
       return await attempt();
     } catch (retryError) {
-      resetWorker();
       try {
         await forceMainThreadPdfWorker();
         return await attempt();
       } catch {
-        resetWorker();
         throw retryError;
       }
     }
@@ -125,19 +112,21 @@ export async function pdfPageToPng(
 
 interface LoadedPdf {
   doc: pdfjsLib.PDFDocumentProxy;
-  close: () => Promise<void>;
+  close: (workerFailed?: boolean) => void;
 }
 
 async function openPdf(bytes: Uint8Array): Promise<LoadedPdf> {
-  const loadingTask = pdfjsLib.getDocument(
-    pdfDocumentOptions({ data: bytes.slice(), worker: await getReadyWorker() }),
-  );
-  const close = () => loadingTask.destroy().catch(() => {});
+  const lease = await leasePdfWorker(WORKER_SETUP_TIMEOUT_MS, "pdf worker setup");
+  let task: pdfjsLib.PDFDocumentLoadingTask | null = null;
+  const close = (workerFailed = false) => {
+    if (workerFailed) lease.retire();
+    closePdfTask(task, lease);
+  };
   try {
-    const doc = await withTimeout(loadingTask.promise, RENDER_TIMEOUT_MS, "pdf load");
-    return { doc, close };
+    task = pdfjsLib.getDocument(pdfDocumentOptions({ data: bytes.slice(), worker: lease.worker }));
+    return { doc: await withTimeout(task.promise, RENDER_TIMEOUT_MS, "pdf load"), close };
   } catch (error) {
-    void close();
+    close(isWorkerFailure(error));
     throw error;
   }
 }
@@ -152,26 +141,23 @@ export async function* renderPages(
   scale = 2,
   background?: string,
 ): AsyncGenerator<string, void, undefined> {
-  const render = (doc: pdfjsLib.PDFDocumentProxy, page: number) =>
-    withTimeout(renderLoadedPage(doc, page, scale, background), RENDER_TIMEOUT_MS, "pdf render");
   let loaded: LoadedPdf | null = null;
   try {
     for (const page of pages) {
       loaded ??= await openPdfWithRecovery(bytes);
       let png: string;
       try {
-        png = await render(loaded.doc, page);
+        png = await renderPage(loaded.doc, page, scale, background);
       } catch (error) {
         if (!isWorkerFailure(error)) throw error;
-        await loaded.close();
+        loaded.close(true);
         loaded = null;
-        resetWorker();
         loaded = await openPdfWithRecovery(bytes);
-        png = await render(loaded.doc, page);
+        png = await renderPage(loaded.doc, page, scale, background);
       }
       yield png;
     }
   } finally {
-    await loaded?.close();
+    loaded?.close();
   }
 }

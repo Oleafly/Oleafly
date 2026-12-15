@@ -33,4 +33,21 @@ describe("PDF load strategy", () => {
     expect(enableMainThread).toHaveBeenCalledOnce();
     expect(open).toHaveBeenCalledTimes(2);
   });
+
+  it("tries a fresh worker before the main thread when the load started on a reused one", async () => {
+    const open = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error("reused worker wedged"))
+      .mockRejectedValueOnce(new Error("fresh worker failed too"))
+      .mockResolvedValueOnce("main thread");
+    const enableMainThread = vi.fn(async () => {});
+    const attempts = createPdfLoadAttempts(false, open, vi.fn(), enableMainThread, true);
+
+    expect(attempts).toHaveLength(3);
+    await expect(attempts[0]()).rejects.toThrow("reused worker wedged");
+    await expect(attempts[1]()).rejects.toThrow("fresh worker failed too");
+    expect(enableMainThread).not.toHaveBeenCalled();
+    await expect(attempts[2]()).resolves.toBe("main thread");
+    expect(enableMainThread).toHaveBeenCalledOnce();
+  });
 });

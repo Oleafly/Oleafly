@@ -54,76 +54,156 @@ describe("the shared pdf.js worker runtime", () => {
     await pending;
   });
 
-  it("destroys a worker without throwing when it is already gone", async () => {
-    const { destroyPdfWorker } = await runtime();
-    const destroy = vi.fn(() => {
+  it("lets a worker go quietly when it is already gone", async () => {
+    const { leasePdfWorker } = await runtime();
+    const lease = await leasePdfWorker(100, "pdf worker setup");
+    pdf.state.workers[0].destroy.mockImplementation(() => {
       throw new Error("already destroyed");
     });
-    expect(() => destroyPdfWorker({ destroy } as never)).not.toThrow();
-    expect(destroy).toHaveBeenCalledOnce();
+    lease.retire();
+    expect(() => lease.release()).not.toThrow();
+    expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
   });
 
-  it("hands back a worker once it is ready", async () => {
-    const { createReadyPdfWorker } = await runtime();
-    const worker = await createReadyPdfWorker(100, "PDF worker setup");
-    expect(worker).toBe(pdf.state.workers[0]);
+  it("installs the main-thread worker once per session, again only after a failed install, and holds leases until it is in", async () => {
+    const { forceMainThreadPdfWorker, leasePdfWorker } = await runtime();
+    pdf.state.install.mockRejectedValueOnce(new Error("no main thread"));
+    await expect(forceMainThreadPdfWorker()).rejects.toThrow("no main thread");
+
+    let installed = () => {};
+    pdf.state.install.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          installed = resolve;
+        }),
+    );
+    const switching = forceMainThreadPdfWorker();
+    const leasing = leasePdfWorker(100, "pdf worker setup");
+    await Promise.resolve();
+    expect(pdf.state.workers).toHaveLength(0);
+    installed();
+    await switching;
+    await expect(leasing).resolves.toMatchObject({ worker: pdf.state.workers[0] });
+
+    await forceMainThreadPdfWorker();
+    expect(pdf.state.install).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one worker between leases and keeps it while anyone still uses it", async () => {
+    const { leasePdfWorker, hasSharedPdfWorker } = await runtime();
+    expect(hasSharedPdfWorker()).toBe(false);
+    const first = await leasePdfWorker(100, "pdf worker setup");
+    const second = await leasePdfWorker(100, "pdf worker setup");
+    expect(second.worker).toBe(first.worker);
+    expect(pdf.state.workers).toHaveLength(1);
+    first.release();
+    first.release();
+    second.release();
+    expect(hasSharedPdfWorker()).toBe(true);
     expect(pdf.state.workers[0].destroy).not.toHaveBeenCalled();
   });
 
-  it("destroys a worker that never gets ready and names the step that timed out", async () => {
-    const { createReadyPdfWorker } = await runtime();
+  it("hands out a fresh worker after a retire and destroys the old one when its last user lets go", async () => {
+    const { leasePdfWorker } = await runtime();
+    const wedged = await leasePdfWorker(100, "pdf worker setup");
+    const other = await leasePdfWorker(100, "pdf worker setup");
+    wedged.retire();
+    const fresh = await leasePdfWorker(100, "pdf worker setup");
+    expect(fresh.worker).not.toBe(wedged.worker);
+    wedged.release();
+    expect(pdf.state.workers[0].destroy).not.toHaveBeenCalled();
+    other.release();
+    expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
+    expect(pdf.state.workers[1].destroy).not.toHaveBeenCalled();
+  });
+
+  it("keeps the shared worker when a load is cancelled, and retires one that never gets ready however often loads restart", async () => {
+    const { leasePdfWorker } = await runtime();
     vi.useFakeTimers();
     pdf.state.ready = () => new Promise<void>(() => {});
-    const opening = expect(createReadyPdfWorker(5_000, "pdf worker setup")).rejects.toThrow(
-      "pdf worker setup timed out after 5000ms",
-    );
-    await vi.advanceTimersByTimeAsync(5_000);
-    await opening;
-    expect(pdf.state.workers[0].destroy).toHaveBeenCalled();
-  });
-
-  it("destroys a worker whose setup fails and passes the failure on", async () => {
-    const { createReadyPdfWorker } = await runtime();
-    pdf.state.ready = () => Promise.reject(new Error("worker crashed"));
-    await expect(createReadyPdfWorker(100, "PDF worker setup")).rejects.toThrow("worker crashed");
-    expect(pdf.state.workers[0].destroy).toHaveBeenCalled();
-  });
-
-  it("stops waiting for a worker when the load is cancelled, before or during setup", async () => {
-    const { createReadyPdfWorker } = await runtime();
-    const cancelled = new AbortController();
-    cancelled.abort();
-    await expect(createReadyPdfWorker(100, "PDF worker setup", cancelled.signal)).rejects.toMatchObject({
+    const alreadyCancelled = new AbortController();
+    alreadyCancelled.abort();
+    await expect(leasePdfWorker(1_000, "pdf worker setup", alreadyCancelled.signal)).rejects.toMatchObject({
       name: "AbortError",
     });
-    expect(pdf.state.workers[0].destroy).toHaveBeenCalled();
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const cancelled = new AbortController();
+      const opening = leasePdfWorker(1_000, "pdf worker setup", cancelled.signal);
+      await vi.advanceTimersByTimeAsync(200);
+      cancelled.abort();
+      await expect(opening).rejects.toMatchObject({ name: "AbortError" });
+    }
+    expect(pdf.state.workers).toHaveLength(1);
+    expect(pdf.state.workers[0].destroy).not.toHaveBeenCalled();
+    const waiting = expect(leasePdfWorker(1_000, "pdf worker setup")).rejects.toThrow("timed out after 1000ms");
+    await vi.advanceTimersByTimeAsync(200);
+    await waiting;
+    expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
 
-    pdf.state.ready = () => new Promise<void>(() => {});
-    const later = new AbortController();
-    const opening = createReadyPdfWorker(100_000, "PDF worker setup", later.signal);
-    later.abort();
-    await expect(opening).rejects.toMatchObject({ name: "AbortError" });
-    expect(pdf.state.workers[1].destroy).toHaveBeenCalled();
+    pdf.state.ready = () => Promise.resolve();
+    const fresh = await leasePdfWorker(1_000, "pdf worker setup");
+    expect(fresh.worker).toBe(pdf.state.workers[1]);
   });
 
-  it("waits for a worker it does not own without destroying it on success", async () => {
-    const { waitForPdfWorker } = await runtime();
-    const worker = new pdf.PDFWorker();
-    await expect(waitForPdfWorker(worker as never, 100, "pdf worker setup")).resolves.toBeUndefined();
-    expect(worker.destroy).not.toHaveBeenCalled();
+  it("lets an unused worker go after a minute and right away when asked", async () => {
+    const { leasePdfWorker, disposeIdlePdfWorker, hasSharedPdfWorker } = await runtime();
+    vi.useFakeTimers();
+    const lease = await leasePdfWorker(100, "pdf worker setup");
+    lease.release();
+    await vi.advanceTimersByTimeAsync(59_000);
+    const again = await leasePdfWorker(100, "pdf worker setup");
+    again.release();
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(pdf.state.workers[0].destroy).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
+    expect(hasSharedPdfWorker()).toBe(false);
+
+    const held = await leasePdfWorker(100, "pdf worker setup");
+    disposeIdlePdfWorker();
+    expect(pdf.state.workers[1].destroy).not.toHaveBeenCalled();
+    held.release();
+    disposeIdlePdfWorker();
+    expect(pdf.state.workers[1].destroy).toHaveBeenCalledOnce();
   });
 
-  it("installs the main-thread worker once per session and again only after a failed install", async () => {
-    const { forceMainThreadPdfWorker, pendingMainThreadPdfWorker } = await runtime();
-    expect(pendingMainThreadPdfWorker()).toBeNull();
-
-    pdf.state.install.mockRejectedValueOnce(new Error("no main thread"));
-    await expect(forceMainThreadPdfWorker()).rejects.toThrow("no main thread");
-    expect(pendingMainThreadPdfWorker()).toBeNull();
-
+  it("moves later leases to a new worker once parsing switches to the main thread", async () => {
+    const { leasePdfWorker, forceMainThreadPdfWorker } = await runtime();
+    const lease = await leasePdfWorker(100, "pdf worker setup");
     await forceMainThreadPdfWorker();
-    await forceMainThreadPdfWorker();
-    expect(pdf.state.install).toHaveBeenCalledTimes(2);
-    await expect(pendingMainThreadPdfWorker()).resolves.toBeUndefined();
+    const next = await leasePdfWorker(100, "main-thread PDF worker setup");
+    expect(next.worker).not.toBe(lease.worker);
+    lease.release();
+    expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
+  });
+
+  it("closes a document before letting its worker go, and retires the worker when closing hangs", async () => {
+    const { closePdfTask } = await runtime();
+    const order: string[] = [];
+    const lease = (name: string) => ({
+      worker: {} as never,
+      retire: vi.fn(() => void order.push(`${name} retired`)),
+      release: vi.fn(() => void order.push(`${name} released`)),
+    });
+    closePdfTask({ destroy: async () => void order.push("document closed") } as never, lease("closed"));
+    await vi.waitFor(() => expect(order).toEqual(["document closed", "closed released"]));
+
+    const failed = lease("failed");
+    closePdfTask({ destroy: () => Promise.reject(new Error("worker gone")) } as never, failed);
+    await vi.waitFor(() => expect(failed.release).toHaveBeenCalledOnce());
+    expect(failed.retire).not.toHaveBeenCalled();
+
+    vi.useFakeTimers();
+    const hung = lease("hung");
+    closePdfTask({ destroy: () => new Promise<void>(() => {}) } as never, hung);
+    await vi.advanceTimersByTimeAsync(1_999);
+    expect(hung.release).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(order.slice(-2)).toEqual(["hung retired", "hung released"]);
+
+    const none = lease("none");
+    closePdfTask(null, none);
+    expect(none.release).toHaveBeenCalledOnce();
+    expect(() => closePdfTask(null, null)).not.toThrow();
   });
 });

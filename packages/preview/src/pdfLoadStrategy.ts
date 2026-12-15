@@ -3,13 +3,12 @@ export function createPdfLoadAttempts<T>(
   open: () => Promise<T>,
   openAndProbe: () => Promise<T>,
   enableMainThread: () => Promise<void>,
+  reusesWorker = false,
 ): Array<() => Promise<T>> {
   const primary = expectText ? openAndProbe : open;
-  return [
-    primary,
-    async () => {
-      await enableMainThread();
-      return primary();
-    },
-  ];
+  const onMainThread = async () => {
+    await enableMainThread();
+    return primary();
+  };
+  return reusesWorker ? [primary, primary, onMainThread] : [primary, onMainThread];
 }

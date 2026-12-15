@@ -71,6 +71,24 @@ describe("pdfPageToPng recovery", () => {
     expect(mocks.installMainThread).not.toHaveBeenCalled();
   });
 
+  it("drops the worker and renders again on a fresh one when it dies mid-render, but keeps it for other errors", async () => {
+    const { pdfPageToPng } = await load();
+    const dying = documentWith(1);
+    const page = await (await dying.promise).getPage(1);
+    page.render.mockReturnValueOnce({ promise: Promise.reject(new Error("Worker was terminated")) });
+    mocks.getDocument.mockImplementationOnce(() => dying).mockImplementation(() => documentWith(1));
+    await expect(pdfPageToPng(new Uint8Array([1]))).resolves.toBe("data:image/png;base64,ok");
+    expect(dying.destroy).toHaveBeenCalledOnce();
+    expect(mocks.workers).toBe(2);
+
+    const broken = documentWith(1);
+    (await (await broken.promise).getPage(1)).render.mockReturnValueOnce({ promise: Promise.reject(new Error("bad image data")) });
+    mocks.getDocument.mockImplementationOnce(() => broken);
+    await expect(pdfPageToPng(new Uint8Array([1]))).rejects.toThrow("bad image data");
+    await expect(pdfPageToPng(new Uint8Array([1]))).resolves.toBe("data:image/png;base64,ok");
+    expect(mocks.workers).toBe(2);
+  });
+
   it("falls back to the main-thread worker after two worker failures", async () => {
     const { pdfPageToPng } = await load();
     mocks.getDocument

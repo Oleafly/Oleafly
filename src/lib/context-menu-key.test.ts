@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { installContextMenuKey } from "./context-menu-key";
+import { installContextMenuKey, installWebViewMenuGuard } from "./context-menu-key";
 
 let uninstall: (() => void) | null = null;
 
@@ -84,5 +84,84 @@ describe("opening a context menu from the keyboard", () => {
     uninstall = null;
     press(button, { key: "ContextMenu" });
     expect(opened).toHaveLength(0);
+  });
+});
+
+describe("keeping WebKit's own menu out of the app", () => {
+  function rightClick(target: Element): MouseEvent {
+    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  }
+
+  function mount(html: string): HTMLElement {
+    uninstall = installWebViewMenuGuard(window);
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    document.body.append(root);
+    return root;
+  }
+
+  it("hides the built-in menu, with its Reload item, where the app has no menu of its own", () => {
+    const root = mount('<div class="pdf-page"><canvas></canvas></div><button>Compile</button>');
+    expect(rightClick(root.querySelector("canvas") as Element).defaultPrevented).toBe(true);
+    expect(rightClick(root.querySelector("button") as Element).defaultPrevented).toBe(true);
+  });
+
+  it("keeps the native menu for text fields, the editor, images and links, but not other controls", () => {
+    const root = mount(
+      '<input value="x"><input type="search"><textarea></textarea><input type="checkbox"><input type="range"><select><option>a</option></select><div contenteditable="true"><span>typed</span></div><img alt="figure"><a href="https://example.com">link</a>',
+    );
+    for (const selector of ["input", "input[type=search]", "textarea", "[contenteditable=true] span", "img", "a"]) {
+      expect(rightClick(root.querySelector(selector) as Element).defaultPrevented).toBe(false);
+    }
+    for (const selector of ["input[type=checkbox]", "input[type=range]", "select"]) {
+      expect(rightClick(root.querySelector(selector) as Element).defaultPrevented).toBe(true);
+    }
+  });
+
+  it("keeps the native menu on selected text only when the click lands inside the selection", () => {
+    const root = mount('<p><span id="picked">selected words</span> <span id="other">other words</span></p><div id="margin"></div>');
+    const picked = root.querySelector("#picked") as HTMLElement;
+    const other = root.querySelector("#other") as HTMLElement;
+    document.getSelection()?.selectAllChildren(picked);
+    const at = (node: Node) => {
+      const range = document.createRange();
+      const text = node.firstChild;
+      if (text) range.setStart(text, 2);
+      else range.setStart(node, 0);
+      return range;
+    };
+    const points: Record<string, Node> = { "1": picked, "2": other, "3": root.querySelector("#margin") as Node };
+    Object.defineProperty(document, "caretRangeFromPoint", {
+      configurable: true,
+      value: (x: number) => at(points[String(x)]),
+    });
+    const clickAt = (target: Element, x: number) => {
+      const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: 1 });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(clickAt(picked, 1)).toBe(false);
+    expect(clickAt(other, 2)).toBe(true);
+    expect(clickAt(root.querySelector("#margin") as Element, 3)).toBe(true);
+    Reflect.deleteProperty(document, "caretRangeFromPoint");
+    expect(clickAt(picked, 1)).toBe(true);
+    document.getSelection()?.removeAllRanges();
+  });
+
+  it("leaves menus the app already opened alone, and stops once uninstalled", () => {
+    const root = mount("<div><span>row</span></div>");
+    const row = root.querySelector("span") as HTMLElement;
+    let seen: boolean | null = null;
+    row.addEventListener("contextmenu", (event) => event.preventDefault());
+    window.addEventListener("contextmenu", (event) => (seen = event.defaultPrevented), { once: true });
+    expect(rightClick(row).defaultPrevented).toBe(true);
+    expect(seen).toBe(true);
+    uninstall?.();
+    uninstall = null;
+    const plain = document.createElement("div");
+    document.body.append(plain);
+    expect(rightClick(plain).defaultPrevented).toBe(false);
   });
 });
