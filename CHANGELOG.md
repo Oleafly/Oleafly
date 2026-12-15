@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Thanks
+
+- [@Synismusist](https://github.com/Synismusist) for #626, "Windows updating quirk".
+
+### Fixed
+
+- The `.msi` installer can update Oleafly again. From 0.4.8 on, installing a newer `.msi` over an earlier one stopped with error 2613, and an update from inside Oleafly closed the app and left the old version in place. The `.exe` installer was not affected.
+
 ## [0.4.15] - 2026-12-12
 
 ### Thanks
