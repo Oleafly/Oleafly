@@ -1046,6 +1046,7 @@
       "completion": {
         "environment": "môi trường LaTeX chuẩn",
         "documentEnvironment": "môi trường document",
+        "openEnvironment": "môi trường đang mở",
         "package": "gói LaTeX",
         "documentClass": "lớp tài liệu LaTeX",
         "label": "nhãn",

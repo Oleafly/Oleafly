@@ -10,9 +10,18 @@ import { isMarkdownPath } from "@/lib/wysiwyg-mode";
 import {
   completionRequestIsCurrent,
   createCompletionRequestGuard,
-  environmentSnippet,
+  applyEnvironmentName,
   gateCompletionSource,
   getEditorDocumentPath,
+  inLatexIgnoredRegion,
+  editorLatexCommandNames,
+  editorLatexEnvironmentNames,
+  innermostOpenEnvironment,
+  LATEX_COMMAND_BEFORE,
+  narrowOptions,
+  rankedMatches,
+  REFERENCE_COMPLETION_COMMANDS,
+  refinableResult,
   insertSnippetTemplate,
   latexReferenceCitationCompletions,
   shouldRunCompletionSource,
@@ -99,6 +108,22 @@ import {
 
 const SUPPORTED_SOURCE_RE = /\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i;
 const FILTERED_COMPLETION_LIMIT = 200;
+
+function bestNames(names: readonly string[], query: string): string[] {
+  const lower = query.toLocaleLowerCase();
+  return rankedMatches(
+    names.filter((name) => name.toLocaleLowerCase().includes(lower)),
+    query,
+    (name) => name,
+  ).slice(0, FILTERED_COMPLETION_LIMIT);
+}
+
+function bestOptions(options: readonly Completion[], query: string): Completion[] {
+  return rankedMatches(options, query, (option) => option.label.replace(/^\\/u, "")).slice(
+    0,
+    FILTERED_COMPLETION_LIMIT,
+  );
+}
 const STANDARD_LATEX_ENVIRONMENTS = [
   "document",
   "abstract",
@@ -187,46 +212,45 @@ const STANDARD_LATEX_PACKAGES = [
 
 interface CompletionGuard {
   path: string;
-  snapshot: ProjectIntelligenceSnapshot | null;
   request: CompletionRequestGuard;
-  retained?: boolean;
 }
 
 function completionGuardHolds(
   guard: CompletionGuard,
   state: EditorState,
 ): boolean {
-  if (!completionRequestIsCurrent(guard.request, state)) return false;
-  if (guard.retained) return getEditorDocumentPath() === guard.path;
-  const current = currentSourceProjectIntelligence(state.doc.toString());
-  return current?.path === guard.path && current.snapshot === guard.snapshot;
+  return completionRequestIsCurrent(guard.request, state);
 }
 
 function guardedApply(
   guard: CompletionGuard,
   insert: string,
   asSnippet = false,
-  replaceClosingBrace = false,
-  linkedInsert: string | null = null,
 ): NonNullable<Completion["apply"]> {
   return (view, completion, from, to) => {
     if (!completionGuardHolds(guard, view.state)) {
       closeCompletion(view);
       return;
     }
-    const targetTo =
-      replaceClosingBrace && view.state.sliceDoc(to, to + 1) === "}"
-        ? to + 1
-        : to;
-    if (linkedInsert !== null && view.state.selection.ranges.length > 1) {
-      view.dispatch(insertCompletionText(view.state, linkedInsert, from, to));
-      return;
-    }
     if (asSnippet) {
-      insertSnippetTemplate(view, insert, from, targetTo, completion);
+      insertSnippetTemplate(view, insert, from, to, completion);
       return;
     }
-    view.dispatch(insertCompletionText(view.state, insert, from, targetTo));
+    view.dispatch(insertCompletionText(view.state, insert, from, to));
+  };
+}
+
+function environmentApply(
+  guard: CompletionGuard,
+  name: string,
+  template?: string,
+): NonNullable<Completion["apply"]> {
+  return (view, completion, from, to) => {
+    if (!completionGuardHolds(guard, view.state)) {
+      closeCompletion(view);
+      return;
+    }
+    applyEnvironmentName(view, name, from, to, completion, template);
   };
 }
 
@@ -316,7 +340,7 @@ function definitionOptions(
         definition.kind === "label" || definition.kind === "anchor"
           ? auxNumberForDefinition(definition.name, definition.location.file, scope)
           : null;
-      const auxDetail = auxNumber ? ` · №${auxNumber.number}` : "";
+      const auxDetail = auxNumber?.number ? ` · №${auxNumber.number}` : "";
       const duplicateDetail = `${auxDetail}${
         duplicateCount > 1
           ? ` · ${i18n.t(($) => $.intelligence.completion.duplicateCount, { count: duplicateCount })}`
@@ -337,24 +361,22 @@ function definitionOptions(
         definition.kind === "environment" &&
         includeEnvironmentArguments &&
         argumentsSnippet.length === 0;
-      let insertion = `${definition.name}${argumentsSnippet}`;
+      let apply = guardedApply(
+        guard,
+        `${definition.name}${argumentsSnippet}`,
+        argumentsSnippet.length > 0,
+      );
       if (environmentWithArguments) {
-        insertion = `${definition.name}}${argumentsSnippet}`;
+        apply = environmentApply(guard, definition.name, `${definition.name}}${argumentsSnippet}`);
       } else if (environmentSkeleton) {
-        insertion = environmentSnippet(definition.name);
+        apply = environmentApply(guard, definition.name);
       }
       return {
         label: definition.name,
         type: definitionCompletionType(definition.kind),
         detail: `${kindNoun(definition.kind)}${duplicateDetail} · ${basename(definition.location.file)}:${definition.location.range.startLine}`,
         info: definition.detail,
-        apply: guardedApply(
-          guard,
-          insertion,
-          argumentsSnippet.length > 0 || environmentSkeleton,
-          environmentWithArguments || environmentSkeleton,
-          environmentSkeleton ? definition.name : null,
-        ),
+        apply,
       };
     });
 }
@@ -464,26 +486,9 @@ const CITATION_ARGUMENT_RE =
 const REFERENCE_ARGUMENT_RE =
   /\\([A-Za-z]+)\*?\s*\{(?:[^{}]*,)?([^,{}]*)$/u;
 
-const REFERENCE_COMMANDS: ReadonlySet<string> = new Set([
-  "ref",
-  "eqref",
-  "pageref",
-  "vpageref",
-  "fullref",
-  "autoref",
-  "cref",
-  "Cref",
-  "cpageref",
-  "Cpageref",
-  "vref",
-  "Vref",
-  "labelcref",
-  "nameref",
-  "namecref",
-  "fref",
-  "sref",
-  "labelref",
-]);
+const REFERENCE_COMMANDS: ReadonlySet<string> = new Set(REFERENCE_COMPLETION_COMMANDS);
+
+const HYPERREF_LABEL_RE = /\\hyperref\s*\[([^\][\n]*)$/u;
 
 interface LatexCompletionArgs {
   context: CompletionContext;
@@ -502,13 +507,19 @@ function environmentCompletion(
     /\\(begin|end)\s*\{([^{}]*)$/u.exec(before);
   if (environment) {
     const query = environment[2] ?? "";
+    const closing =
+      environment[1] === "end"
+        ? innermostOpenEnvironment(context.state, context.pos - query.length)
+        : null;
+    const editorEnvironments = editorLatexEnvironmentNames(context.state);
+    const ownedByEditor = (name: string) => editorEnvironments.has(name) || name === closing;
     const project = definitionOptions(
       snapshot,
       guard,
       new Set(["environment"]),
       query,
       environment[1] === "begin",
-    );
+    ).filter((option) => !ownedByEditor(option.label));
     const projectNames = new Set(
       project.map((option) => option.label),
     );
@@ -530,35 +541,19 @@ function environmentCompletion(
           ]),
         ]
       : [...STANDARD_LATEX_ENVIRONMENTS];
-    const standard = standardNames
-      .filter(
-        (name) =>
-          !projectNames.has(name) &&
-          name.toLocaleLowerCase().includes(
-            query.toLocaleLowerCase(),
-          ),
-      )
-      .map((name) => ({
+    const standard = bestNames(
+      standardNames.filter((name) => !projectNames.has(name) && !ownedByEditor(name)),
+      query,
+    ).map((name) => ({
         label: name,
         type: "type",
         detail: i18n.t(($) => $.intelligence.completion.standardEnvironment),
-        boost:
-          environment[1] === "end" &&
-          before.includes(String.raw`\begin{${name}}`)
-            ? 50
-            : undefined,
         apply:
           environment[1] === "begin"
-            ? guardedApply(guard, environmentSnippet(name), true, true, name)
+            ? environmentApply(guard, name)
             : guardedApply(guard, name),
       } satisfies Completion));
-    return completionResult(
-      context.pos - query.length,
-      [...project, ...standard].slice(
-        0,
-        FILTERED_COMPLETION_LIMIT,
-      ),
-    );
+    return completionResult(context.pos - query.length, bestOptions([...project, ...standard], query));
   }
 
   return undefined;
@@ -591,13 +586,7 @@ function packageOptionCompletion(
       ),
     );
     const query = packageOption.query;
-    const filtered = options
-      .filter((option) =>
-        option
-          .toLocaleLowerCase()
-          .includes(query.toLocaleLowerCase()),
-      )
-      .slice(0, FILTERED_COMPLETION_LIMIT)
+    const filtered = bestNames(options, query)
       .map((option) => ({
         label: option,
         type: "property",
@@ -630,13 +619,7 @@ function packageNameCompletion(
     const names = corpusPackageNames();
     return completionResult(
       context.pos - query.length,
-      (names ? names.names : STANDARD_LATEX_PACKAGES)
-        .filter((name) =>
-          name
-            .toLocaleLowerCase()
-            .includes(query.toLocaleLowerCase()),
-        )
-        .slice(0, FILTERED_COMPLETION_LIMIT)
+      bestNames(names ? names.names : STANDARD_LATEX_PACKAGES, query)
         .map((name) => ({
           label: name,
           type: "namespace",
@@ -663,13 +646,7 @@ function documentClassCompletion(
     const names = corpusClassNames();
     return completionResult(
       context.pos - query.length,
-      (names ? names.names : STANDARD_LATEX_CLASSES)
-        .filter((name) =>
-          name
-            .toLocaleLowerCase()
-            .includes(query.toLocaleLowerCase()),
-        )
-        .slice(0, FILTERED_COMPLETION_LIMIT)
+      bestNames(names ? names.names : STANDARD_LATEX_CLASSES, query)
         .map((name) => ({
           label: name,
           type: "type",
@@ -759,8 +736,9 @@ function referenceCompletion(
 ): LatexCompletionOutcome {
   const { context, snapshot, guard, before } = args;
   const reference = REFERENCE_ARGUMENT_RE.exec(before);
-  if (reference && REFERENCE_COMMANDS.has(reference[1])) {
-    const query = (reference[2] ?? "").trimStart();
+  const hyperref = HYPERREF_LABEL_RE.exec(before);
+  if ((reference && REFERENCE_COMMANDS.has(reference[1])) || hyperref) {
+    const query = ((hyperref ? hyperref[1] : reference?.[2]) ?? "").trimStart();
     return completionResult(
       context.pos - query.length,
       definitionOptions(
@@ -837,29 +815,34 @@ function commandCompletion(
   args: LatexCompletionArgs,
 ): LatexCompletionOutcome {
   const { context, snapshot, guard, before } = args;
-  const command = /\\([A-Za-z@]*)$/u.exec(before);
+  const command = LATEX_COMMAND_BEFORE.exec(before);
   if (command) {
-    const query = command[1] ?? "";
+    const query = command[0].slice(1);
+    const editorCommands = editorLatexCommandNames(context.state);
     const project = definitionOptions(
       snapshot,
       guard,
       new Set(["macro"]),
       query,
-    );
+    ).filter((option) => !editorCommands.has(option.label.replace(/^\\/u, "")));
     const projectNames = new Set(
       project.map((option) => option.label),
     );
     const queryLower = query.toLocaleLowerCase();
     const seenMacros = new Set<string>();
-    const packageMacros = [
-      ...loadedCatalogsFor(
-        catalogNamesForSnapshot(snapshot),
-      ).entries(),
-    ].flatMap(([catalogName, catalog]) =>
+    const catalogs = [...loadedCatalogsFor(catalogNamesForSnapshot(snapshot)).entries()];
+    const withArguments = new Set(
+      catalogs.flatMap(([, catalog]) =>
+        catalog.macros.filter((macro) => macro.snippet !== undefined).map((macro) => macro.name),
+      ),
+    );
+    const matching = catalogs.flatMap(([catalogName, catalog]) =>
       catalog.macros
         .filter((macro) => {
           if (
             macro.unusual ||
+            editorCommands.has(macro.name) ||
+            (macro.snippet === undefined && withArguments.has(macro.name)) ||
             projectNames.has(macro.name) ||
             seenMacros.has(macro.name) ||
             !macro.name.toLocaleLowerCase().includes(queryLower)
@@ -869,36 +852,33 @@ function commandCompletion(
           seenMacros.add(macro.name);
           return true;
         })
-        .map((macro) => {
-          const packageName = catalogName.replace(/^class-/, "");
-          const info = completionInfoPanel({
-            description: macro.documentation,
-            meta: `from ${packageName}`,
-            link: {
-              href: `https://ctan.org/pkg/${packageName}`,
-              label: `ctan.org/pkg/${packageName}`,
-            },
-          });
-          return {
-            label: macro.name,
-            type: "function",
-            detail: macro.detail ?? i18n.t(($) => $.intelligence.completion.packageCommand),
-            ...(info ? { info } : {}),
-            apply: guardedApply(
-              guard,
-              macro.snippet ?? macro.name,
-              macro.snippet !== undefined,
-            ),
-          } satisfies Completion;
-        }),
+        .map((macro) => ({ catalogName, macro })),
     );
-    return completionResult(
-      context.pos - query.length,
-      [...project, ...packageMacros].slice(
-        0,
-        FILTERED_COMPLETION_LIMIT,
-      ),
-    );
+    const packageMacros = rankedMatches(matching, query, (entry) => entry.macro.name)
+      .slice(0, FILTERED_COMPLETION_LIMIT)
+      .map(({ catalogName, macro }) => {
+        const packageName = catalogName.replace(/^class-/, "");
+        const info = completionInfoPanel({
+          description: macro.documentation,
+          meta: `from ${packageName}`,
+          link: {
+            href: `https://ctan.org/pkg/${packageName}`,
+            label: `ctan.org/pkg/${packageName}`,
+          },
+        });
+        return {
+          label: macro.name,
+          type: "function",
+          detail: macro.detail ?? i18n.t(($) => $.intelligence.completion.packageCommand),
+          ...(info ? { info } : {}),
+          apply: guardedApply(
+            guard,
+            macro.snippet ?? macro.name,
+            macro.snippet !== undefined,
+          ),
+        } satisfies Completion;
+      });
+    return completionResult(context.pos - query.length, bestOptions([...project, ...packageMacros], query));
   }
   return undefined;
 }
@@ -925,6 +905,7 @@ function latexCompletion(
   guard: CompletionGuard,
   before: string,
 ): CompletionResult | null {
+  if (inLatexIgnoredRegion(context.state, context.pos)) return null;
   const args = { context, snapshot, guard, before };
   for (const step of LATEX_COMPLETION_STEPS) {
     const result = step(args);
@@ -1017,7 +998,7 @@ const TYPST_PATH_EXTENSIONS: ReadonlyMap<string, RegExp | null> = new Map([
 ]);
 
 const TYPST_CITATION_RE =
-  /#cite\s*\([\s\S]{0,500}(?:<|label\s*\(\s*"|")([\p{L}\p{M}\p{N}_:.+/-]*)$/u;
+  /#cite\s*\([^)]{0,500}(?:<|label\s*\(\s*"|")([\p{L}\p{M}\p{N}_:.+/-]*)$/u;
 
 const TYPST_REFERENCE_RE =
   /(?:#|(?<![\p{L}\p{N}_.-]))(?:ref|link)\s*\(\s*<([\p{L}\p{M}\p{N}_:.+/-]*)$/u;
@@ -1475,7 +1456,7 @@ function retainedTypstModel(
   const data = useIndexStore.getState().intelligenceState.data;
   const retained = data?.identity.projectId === files.projectId ? data : null;
   return {
-    guard: { path, snapshot: retained, request, retained: true },
+    guard: { path, request },
     definitions: {
       definitions: [
         ...currentFileDefinitions(path, text),
@@ -1504,9 +1485,10 @@ function typstProjectCompletion(
   const request = createCompletionRequestGuard(context);
   const paths = typstPathCompletion(context, path, before, request);
   if (paths !== undefined) return paths;
+  if (where === "string" && !TYPST_CITATION_RE.test(before)) return null;
   const model: TypstCompletionModel | null = current
     ? {
-        guard: { path: current.path, snapshot: current.snapshot, request },
+        guard: { path: current.path, request },
         definitions: current.snapshot,
         bibliography: current.snapshot,
         textFor: typstTextFor(current.path, text),
@@ -1555,33 +1537,40 @@ export const projectIntelligenceCompletion: CompletionSource = (
   }
   const link = linkDestinationCompletion(context, path);
   if (link !== undefined) return link;
-  if (!current) {
+  const snapshot = current?.snapshot ?? retainedSnapshot(path);
+  if (!snapshot) {
     return /\.(?:tex|latex|ltx|sty|cls)$/i.test(path)
       ? latexReferenceCitationCompletions(context)
       : null;
   }
 
   const guard: CompletionGuard = {
-    path: current.path,
-    snapshot: current.snapshot,
+    path,
     request: createCompletionRequestGuard(context),
   };
   const before = context.state.sliceDoc(
     Math.max(0, context.pos - 1_000),
     context.pos,
   );
-  const normalizedPath = current.path.toLocaleLowerCase();
+  const normalizedPath = path.toLocaleLowerCase();
   if (/\.(?:tex|latex|ltx|sty|cls)$/.test(normalizedPath)) {
-    return latexCompletion(context, current.snapshot, guard, before);
+    return latexCompletion(context, snapshot, guard, before);
   }
-  if (isMarkdownPath(current.path)) {
-    return markdownCompletion(context, current.snapshot, guard, before);
+  if (isMarkdownPath(path)) {
+    return markdownCompletion(context, snapshot, guard, before);
   }
   if (normalizedPath.endsWith(".bib")) {
-    return bibtexCompletion(context, current.snapshot, guard, before);
+    return bibtexCompletion(context, snapshot, guard, before);
   }
   return null;
 };
+
+function retainedSnapshot(path: string): ProjectIntelligenceSnapshot | null {
+  const projectId = useFilesStore.getState().projectId;
+  if (!projectId || getEditorDocumentPath() !== path) return null;
+  const data = useIndexStore.getState().intelligenceState.data;
+  return data?.identity.projectId === projectId && data.fileStates[path] !== undefined ? data : null;
+}
 
 function zoteroCitationActions(
   diagnostic: ProjectDiagnostic,
@@ -2057,6 +2046,17 @@ export function mergeCompletionResults(
 
 const mergedTypstSources = new WeakMap<CompletionSource, CompletionSource>();
 
+const TYPST_IDENTIFIER_TOKEN = /^[\p{L}\p{M}\p{N}_-]*$/u;
+
+function narrowedToTyped(
+  result: CompletionResult | null,
+  context: CompletionContext,
+): CompletionResult | null {
+  if (!result || result.filter === false) return result;
+  const options = narrowOptions(result.options, context.state.sliceDoc(result.from, context.pos));
+  return options.length > 0 ? { ...result, options } : null;
+}
+
 export function typstCompletionWithLanguageService(
   languageService: CompletionSource,
 ): CompletionSource {
@@ -2070,7 +2070,10 @@ export function typstCompletionWithLanguageService(
         ? projectIntelligenceCompletion(context)
         : null);
     const [remote, own] = await Promise.all([languageService(context), local]);
-    return mergeCompletionResults(remote, own);
+    const merged = mergeCompletionResults(narrowedToTyped(remote, context), narrowedToTyped(own, context));
+    return merged && (!remote || remote.update || remote.filter !== false)
+      ? refinableResult(merged, TYPST_IDENTIFIER_TOKEN)
+      : merged;
   };
   mergedTypstSources.set(languageService, source);
   return source;

@@ -54,7 +54,8 @@ import { vscodeSearch } from "./search-panel";
 import { editorTheme } from "./theme";
 import { latexCommandCompletions, latexCompletions } from "./latex";
 import { editorLanguageForPath } from "./languages";
-import { openEnvironmentCompletion } from "./latex-environments";
+import { markdownMathPairing } from "./markdown";
+import { openArgumentCompletion } from "./latex-environments";
 import { latexPairInputHandler, latexPairKeymap } from "./latex-pairs";
 import { lazyExtension } from "./lazy-extension";
 import { typstEditing } from "./typst-editing";
@@ -705,8 +706,9 @@ function latexSourceTools(
       override: overrideSources([...gatedCompletionSources, staticLatexSource], snippets),
       activateOnTyping: autocomplete,
       closeOnBlur: true,
+      activateOnTypingDelay: 0,
     }),
-    ...(autocomplete ? [openEnvironmentCompletion] : []),
+    ...(autocomplete ? [openArgumentCompletion] : []),
     ...mathPreviewExtensions,
     createLatexLinter(),
   ];
@@ -759,6 +761,7 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
         ),
         activateOnTyping: autocomplete,
         closeOnBlur: true,
+        activateOnTypingDelay: 0,
       }),
       createBibtexLinter(),
     ];
@@ -774,6 +777,7 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
         override: overrideSources([...gatedCompletionSources, calepinChunkOptionCompletions], snippets),
         activateOnTyping: autocomplete,
         closeOnBlur: true,
+        activateOnTypingDelay: 0,
       }),
     ];
   }
@@ -793,6 +797,7 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
             override: popupSources,
             activateOnTyping: autocomplete,
             closeOnBlur: true,
+            activateOnTypingDelay: 0,
           }),
         ]
       : []),
@@ -862,6 +867,7 @@ function editorPrefExtensions(
     autoCloseBrackets ? closeBrackets() : [],
     ...latexPairs,
     ...typstPairs,
+    math && isMarkdownDocumentPath(path) ? markdownMathPairing() : [],
     cursorBlinkingExtension(cursorBlinking),
     highlightCurrentLine ? highlightActiveLineWhenCollapsed() : [],
     cursorHeight === "line" ? cursorFillsLine() : [],

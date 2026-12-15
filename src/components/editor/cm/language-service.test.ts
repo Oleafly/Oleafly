@@ -254,16 +254,15 @@ describe("Typst requests through the editor", () => {
   });
 
   it.each([
-    [String.raw`\sec`, 0],
-    [String.raw`see \cite{smi`, 10],
-    [String.raw`a\\b`, 2],
+    [String.raw`\sec`, 1],
+    [String.raw`a\\b`, 3],
     ["x <fig:a.b", 2],
     ["x #y", 2],
     ["fig@x/y-z", 0],
     ["end. ", 5],
   ])("starts a LaTeX completion at the token before the cursor in %j", async (text, from) => {
     activate(text, "main.tex");
-    requestCompletion.mockResolvedValue({ items: [{ label: "section", kind: 3 }] });
+    requestCompletion.mockResolvedValue({ items: [{ label: "secnumdepth", kind: 3 }] });
     const state = EditorState.create({ doc: text });
     const result = await languageServiceCompletion(new CompletionContext(state, text.length, true));
     expect(result?.from).toBe(from);

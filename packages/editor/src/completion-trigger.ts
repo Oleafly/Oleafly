@@ -13,13 +13,13 @@ export type CompletionSyntax =
   | "bibtex"
   | "generic";
 
-const LATEX_COMMAND = /\\[A-Za-z@]*$/u;
-const LATEX_SLASH_COMMAND = /\/[A-Za-z]*$/u;
+export const LATEX_COMMAND_BEFORE = /(?<=(?:^|[^\\])(?:\\\\)*)\\[A-Za-z@]*$/u;
+const LATEX_SLASH_COMMAND = /(?<![\p{L}\p{N}\\])\/[A-Za-z]*$/u;
 const LATEX_AT_SHORTCUT = /@[A-Za-z()[\]{}|<>+\-*=.]*$/u;
 const MARKDOWN_ANCHOR = /\]\(#[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const AT_REFERENCE = /(?:^|[\s[(;,])@[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const TYPST_CITATION =
-  /#cite\s*\([\s\S]{0,500}(?:<|label\s*\(\s*"|")[\p{L}\p{M}\p{N}_:.+/-]*$/u;
+  /#cite\s*\([^)]{0,500}(?:<|label\s*\(\s*"|")[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const TYPST_REFERENCE =
   /(?:#|(?<![\p{L}\p{N}_.-]))(?:ref|link)\s*\(\s*<[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const SLASH_COMMAND_AFTER_SPACE = /(?:^|\s)\/[A-Za-z]*$/u;
@@ -122,7 +122,7 @@ function isLatexCommandCharacter(character: string): boolean {
 
 function latexTriggered(before: string): boolean {
   if (
-    LATEX_COMMAND.test(before) ||
+    LATEX_COMMAND_BEFORE.test(before) ||
     LATEX_SLASH_COMMAND.test(before) ||
     LATEX_AT_SHORTCUT.test(before)
   ) {

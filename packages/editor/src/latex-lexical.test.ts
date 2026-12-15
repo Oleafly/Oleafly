@@ -1,6 +1,7 @@
 import { EditorState, type ChangeSpec } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import {
+  inLatexIgnoredRegion,
   latexIgnoredRanges,
   latexIgnoredRangesField,
   latexInlineVerbatimSpan,
@@ -91,9 +92,19 @@ describe("latexIgnoredRangesField incremental rescans", () => {
         "\\end{verbatim}".length,
       kind: "verbatim-environment",
       complete: true,
+      openingLength: "\\begin{verbatim}".length,
     });
     expect(after[2].kind).toBe("comment");
     expectMatchesFullScan(next);
+  });
+
+  it("reads the name in \\begin{verbatim} as LaTeX and only the body as verbatim", () => {
+    const doc = "\\begin{verbatim}\n\\x\n\\end{verbatim}";
+    const state = stateWith(doc);
+    expect(inLatexIgnoredRegion(state, "\\begin{verb".length)).toBe(false);
+    expect(inLatexIgnoredRegion(state, "\\begin{verbatim".length)).toBe(false);
+    expect(inLatexIgnoredRegion(state, doc.indexOf("\\x") + 2)).toBe(true);
+    expect(inLatexIgnoredRegion(stateWith("\\begin{lstlisting"), "\\begin{lstlisting".length)).toBe(false);
   });
 
   it("restores the ranges below when the environment is closed again", () => {

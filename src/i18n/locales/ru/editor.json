@@ -1085,6 +1085,7 @@
       "completion": {
         "environment": "стандартное окружение LaTeX",
         "documentEnvironment": "окружение документа",
+        "openEnvironment": "открытое окружение",
         "package": "пакет LaTeX",
         "documentClass": "класс документа LaTeX",
         "label": "метка",

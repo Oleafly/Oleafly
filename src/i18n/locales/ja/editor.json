@@ -1046,6 +1046,7 @@
       "completion": {
         "environment": "LaTeX 標準の環境",
         "documentEnvironment": "文書内で定義された環境",
+        "openEnvironment": "開いている環境",
         "package": "LaTeX パッケージ",
         "documentClass": "LaTeX ドキュメントクラス",
         "label": "ラベル",

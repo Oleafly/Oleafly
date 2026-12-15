@@ -299,6 +299,12 @@ describe("typing $", () => {
     expect(typed("$x|$", "$")).toBe("$x$|");
   });
 
+  it("closes the editor's own display dollars without a stray one", () => {
+    const target = editor("see $|$ here");
+    for (const character of "$x$$") type(target, character);
+    expect(marked(target)).toBe("see $$x$$| here");
+  });
+
   it("row 4: stays plain right after a single backslash", () => {
     expect(typed("cost \\|", "$")).toBe("cost \\$|");
   });
@@ -482,6 +488,15 @@ describe("typing $", () => {
 describe("typing brackets after a backslash", () => {
   it("row 12: pairs an inline math delimiter", () => {
     expect(typed("x \\|", "(")).toBe("x \\(|\\)");
+  });
+
+  it("steps over the inserted closer when it is typed out", () => {
+    const inline = editor("see \\(x|\\) here");
+    for (const character of "\\)") type(inline, character);
+    expect(marked(inline)).toBe("see \\(x\\)| here");
+    const display = editor("\\[\n  x|\n\\]");
+    type(display, "\\");
+    expect(marked(display)).toBe("\\[\n  x\\|\n\\]");
   });
 
   it("row 12: opens display math across three lines", () => {

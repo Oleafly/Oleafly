@@ -1085,6 +1085,7 @@
       "completion": {
         "environment": "standardní prostředí LaTeX",
         "documentEnvironment": "prostředí dokumentu",
+        "openEnvironment": "otevřené prostředí",
         "package": "balíček LaTeX",
         "documentClass": "třída dokumentu LaTeX",
         "label": "návěští",

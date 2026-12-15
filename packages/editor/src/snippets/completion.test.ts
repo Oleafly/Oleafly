@@ -10,9 +10,13 @@ import {
   currentCompletions,
   pickedCompletion,
 } from "@codemirror/autocomplete";
-import type { Transaction } from "@codemirror/state";
+import { readFileSync } from "node:fs";
+import { fileURLToPath, URL as NodeUrl } from "node:url";
+import { EditorState, type Transaction } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
+import { buildLibrary, parseSnippetFile } from "@oleafly/snippets";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { isCompletionLexicallyTriggered } from "../completion-trigger";
 import { latexLanguage } from "../latex";
 import { markdownLanguage } from "../markdown";
 import { stubRangeGeometry } from "../test-geometry";
@@ -22,11 +26,13 @@ import { snippetCompletionSource, snippetInfo } from "./completion";
 import { insertSnippet } from "./insert";
 import { loadSnippetRuntime, withSnippetCompletions } from "./loader";
 import { activeSnippetField } from "./session";
-import { destroyViews, input, portWith, snippetEditor, type, withCursor } from "./tests/editor";
+import { destroyViews, fakePort, input, portWith, snippetEditor, type, withCursor } from "./tests/editor";
 import { AT_ENTRIES, FAST_MATH_ENTRIES, PAPER_ENTRIES, SLASH_ENTRIES } from "./tests/fixtures";
 import type { SnippetPort } from "./port";
 
 stubRangeGeometry();
+
+const SLASH_PACK = fileURLToPath(new NodeUrl("../../../../src/features/snippets/packs/builtin-latex-slash.json", import.meta.url));
 
 beforeAll(async () => {
   installEnglishEditorMessages();
@@ -74,10 +80,32 @@ describe("snippetCompletionSource in LaTeX", () => {
     expect(labels(result)).toEqual(["/frac", "/section", "/subsection"]);
   });
 
-  it("narrows the slash records to the typed prefix, even inside a word", () => {
-    const result = complete(latexEditor("word/sec|"));
-    expect(result?.from).toBe(4);
+  it("narrows the slash records to the typed prefix after a space", () => {
+    const result = complete(latexEditor("word /sec|"));
+    expect(result?.from).toBe(5);
     expect(labels(result)).toEqual(["/section"]);
+  });
+
+  it("keeps the bundled slash menu shut right after a word and inside a path argument", () => {
+    const pack = parseSnippetFile(readFileSync(SLASH_PACK, "utf8"), "builtin-latex-slash", "builtin");
+    const library = buildLibrary({ files: [pack], disabledCollections: new Set(), overrides: [], disabledRegex: new Set() });
+    const bundled = (marked: string) =>
+      complete(snippetEditor(marked, { port: fakePort({ library: () => library }), extensions: [latexLanguage()] }));
+    expect(labels(bundled("Speed in /s|"))).toContain("/section");
+    for (const marked of [
+      "The probe moves at 3 km/s|",
+      "\\caption{Speed in km/s|}",
+      "\\input{chapters/s|}",
+      "\\input{/s|}",
+      "\\include{/s|}",
+      "\\includegraphics[width=4cm]{/s|}",
+      "\\bibliography{/s|}",
+      "\\addbibresource{/s|}",
+    ]) {
+      expect({ marked, labels: labels(bundled(marked)) }).toEqual({ marked, labels: [] });
+    }
+    const state = EditorState.create({ doc: "3 km/s" });
+    expect(isCompletionLexicallyTriggered(state, state.doc.length, "latex")).toBe(false);
   });
 
   it("lists no slash records in math", () => {
@@ -158,12 +186,12 @@ describe("snippetCompletionSource in LaTeX", () => {
     expect(transactions.some((tr) => tr.annotation(pickedCompletion)?.label === "/section")).toBe(true);
   });
 
-  it("drops a stale option after the document changed", () => {
+  it("completes the option still shown after more of its trigger was typed", () => {
     const view = latexEditor("/sec|");
     const result = complete(view) as CompletionResult;
     type(view, "t");
     apply(view, result, "/section");
-    expect(view.state.doc.toString()).toBe("/sect");
+    expect(withCursor(view)).toBe("\\section{|}");
   });
 });
 

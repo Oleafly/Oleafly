@@ -21,6 +21,8 @@ describe("completion lexical triggers", () => {
     ["markdown", "Intro /tab"],
     ["typst", "See @knuth"],
     ["typst", "#cite(<knuth"],
+    ["typst", '#cite(label("knu'],
+    ["typst", '#cite(form: "prose", <knu'],
     ["typst", "#ref(<intro"],
     ["bibtex", "crossref = {knuth"],
     ["bibtex", "@art"],
@@ -72,6 +74,8 @@ describe("completion lexical triggers", () => {
     '#image("done") and "x',
     "Text #| ec",
     "#| echo: false",
+    '#cite(<knuth84>) wrote "kn',
+    '#cite(<knuth84>)\n\n#figure(image("a.png")) <kn',
   ])(
     "leaves %j without a Typst trigger",
     (source) => {

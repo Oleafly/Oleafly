@@ -293,6 +293,13 @@ function dollarForRange(
     return { changes: [], range: EditorSelection.cursor(pos + 1) };
   }
 
+  if (before === "$" && after === "$" && runBefore === 1 && runAfter === 1) {
+    const closing = mathContextAt(state, pos - 1);
+    if (closing.inMath && closing.delimiter === "$" && closing.width === 2) {
+      return { changes: [], range: EditorSelection.cursor(pos + 1) };
+    }
+  }
+
   if (
     runBefore > 0 ||
     runAfter > 0 ||
@@ -483,6 +490,28 @@ function semanticDelimiterChange(
   return { ...spec, userEvent: "input.type", scrollIntoView: true };
 }
 
+function escapedCloserOvertype(state: EditorState, text: string): TransactionSpec | null {
+  if (text !== ")" && text !== "]") return null;
+  const closer = `\\${text}`;
+  const ranges = state.selection.ranges;
+  const fits = ranges.every(
+    (range) =>
+      range.empty &&
+      escapedAt(state, range.head) &&
+      !inLatexIgnoredRegion(state, range.head) &&
+      state.sliceDoc(range.head, range.head + closer.length) === closer,
+  );
+  if (!fits) return null;
+  return {
+    ...state.changeByRange((range) => ({
+      changes: { from: range.head - 1, to: range.head + closer.length, insert: closer },
+      range: EditorSelection.cursor(range.head + 1),
+    })),
+    userEvent: "input.type",
+    scrollIntoView: true,
+  };
+}
+
 export function latexPairChange(
   state: EditorState,
   text: string,
@@ -490,6 +519,10 @@ export function latexPairChange(
 ): TransactionSpec | null {
   if (state.readOnly) return null;
   if (options.math && text === "$") return dollarChange(state);
+  if (options.math) {
+    const overtype = escapedCloserOvertype(state, text);
+    if (overtype) return overtype;
+  }
   if (options.math) {
     const semantic = semanticDelimiterChange(state, text);
     if (semantic) return semantic;

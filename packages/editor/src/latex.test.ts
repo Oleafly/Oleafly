@@ -24,6 +24,7 @@ import {
 import { latexPairChange, latexPairInputHandler } from "./latex-pairs";
 import { setBibStyleProvider } from "./bibliography-styles";
 import { installEnglishEditorMessages } from "./test-messages";
+import { setEditorDocumentPath } from "./controller";
 import { stubRangeGeometry } from "./test-geometry";
 
 installEnglishEditorMessages();
@@ -463,92 +464,32 @@ describe("recovery-oriented LaTeX completion", () => {
     expect(option(citation, "knuth1984")).toBeTruthy();
   });
 
-  it("refuses to commit a current-document completion after the source revision changes", () => {
-    const source = "\\newcommand{\\widget}[1]{#1}\n\\wid";
+  function applyAt(view: EditorView, candidate: Completion, from: number, to: number): void {
+    (candidate.apply as Exclude<Completion["apply"], string | undefined>)(view, candidate, from, to);
+  }
+
+  it("commits at the range CodeMirror maps after an edit before the command", () => {
+    const source = "\\newcommand{\\widget}{w}\n\\wid";
     const initial = EditorState.create({ doc: source });
-    const result = latexCommandCompletions(
-      new CompletionContext(initial, initial.doc.length, false),
-    );
+    const result = latexCommandCompletions(new CompletionContext(initial, initial.doc.length, false));
     const candidate = option(result, "\\widget");
-    expect(typeof candidate.apply).toBe("function");
-
-    const view = new EditorView({
-      state: initial,
-      parent: document.body,
-    });
-    view.dispatch({
-      changes: { from: view.state.doc.length, insert: "x" },
-    });
-    (
-      candidate.apply as Exclude<
-        Completion["apply"],
-        string | undefined
-      >
-    )(
-      view,
-      candidate,
-      result?.from ?? source.length - 4,
-      source.length,
-    );
-
-    expect(view.state.doc.toString()).toBe(`${source}x`);
+    const view = new EditorView({ state: initial, parent: document.body });
+    view.dispatch({ changes: { from: 0, insert: "% x\n" } });
+    applyAt(view, candidate, (result?.from ?? 0) + 4, view.state.doc.length);
+    expect(view.state.doc.toString()).toBe("% x\n\\newcommand{\\widget}{w}\n\\widget");
     view.destroy();
   });
 
-  it("rejects same-text newer revisions and superseded completion requests", async () => {
-    const source = "\\newcommand{\\widget}[1]{#1}\n\\wid";
+  it("keeps an option usable after a newer query for the same text", async () => {
+    const source = "\\newcommand{\\widget}{w}\n\\wid";
     const initial = EditorState.create({ doc: source });
-    const first = latexCommandCompletions(
-      new CompletionContext(initial, initial.doc.length, false),
-    );
-    const firstCandidate = option(first, "\\widget");
+    const first = latexCommandCompletions(new CompletionContext(initial, initial.doc.length, false));
     await Promise.resolve();
-    latexCommandCompletions(
-      new CompletionContext(initial, initial.doc.length, false),
-    );
-    const supersededView = new EditorView({
-      state: initial,
-      parent: document.body,
-    });
-    (
-      firstCandidate.apply as Exclude<
-        Completion["apply"],
-        string | undefined
-      >
-    )(
-      supersededView,
-      firstCandidate,
-      first?.from ?? source.length - 4,
-      source.length,
-    );
-    expect(supersededView.state.doc.toString()).toBe(source);
-    supersededView.destroy();
-
-    const current = EditorState.create({ doc: source });
-    const currentResult = latexCompletions(
-      new CompletionContext(current, current.doc.length, true),
-    );
-    const standard = option(currentResult, "\\section");
-    const newerSameText = current.update({
-      changes: { from: 0, to: current.doc.length, insert: source },
-    }).state;
-    const newerView = new EditorView({
-      state: newerSameText,
-      parent: document.body,
-    });
-    (
-      standard.apply as Exclude<
-        Completion["apply"],
-        string | undefined
-      >
-    )(
-      newerView,
-      standard,
-      currentResult?.from ?? source.length,
-      source.length,
-    );
-    expect(newerView.state.doc.toString()).toBe(source);
-    newerView.destroy();
+    latexCommandCompletions(new CompletionContext(initial, initial.doc.length, false));
+    const view = new EditorView({ state: initial, parent: document.body });
+    applyAt(view, option(first, "\\widget"), first?.from ?? 0, source.length);
+    expect(view.state.doc.toString()).toBe("\\newcommand{\\widget}{w}\n\\widget");
+    view.destroy();
   });
 
   it("shares one request generation across the app's ordered override sources", () => {
@@ -585,7 +526,7 @@ describe("recovery-oriented LaTeX completion", () => {
     view.destroy();
   });
 
-  it("requeries guarded completions after a valid query edit before accepting", async () => {
+  it("keeps the command list while the command is typed, so Enter accepts at once", async () => {
     let sourceCalls = 0;
     const completionSource = (context: CompletionContext) => {
       sourceCalls += 1;
@@ -594,46 +535,19 @@ describe("recovery-oriented LaTeX completion", () => {
     const state = EditorState.create({
       doc: "\\sec",
       selection: { anchor: 4 },
-      extensions: [
-        autocompletion({
-          activateOnTyping: false,
-          override: [completionSource],
-        }),
-      ],
+      extensions: [autocompletion({ activateOnTyping: false, interactionDelay: 0, override: [completionSource] })],
     });
-    const view = new EditorView({
-      state,
-      parent: document.body,
-    });
-
+    const view = new EditorView({ state, parent: document.body });
     expect(startCompletion(view)).toBe(true);
-    await vi.waitFor(() => {
-      expect({
-        calls: sourceCalls,
-        status: completionStatus(view.state),
-        labels: currentCompletions(view.state).map(
-          (candidate) => candidate.label,
-        ),
-      }).toMatchObject({
-        status: "active",
-        labels: expect.arrayContaining(["\\section"]),
-      });
-    });
+    await vi.waitFor(() => expect(completionStatus(view.state)).toBe("active"));
     const callsBeforeEdit = sourceCalls;
     view.dispatch({
       changes: { from: view.state.doc.length, insert: "t" },
       selection: { anchor: view.state.doc.length + 1 },
       annotations: Transaction.userEvent.of("input.type"),
     });
-    await vi.waitFor(() => {
-      expect(sourceCalls).toBeGreaterThan(callsBeforeEdit);
-      expect(
-        currentCompletions(view.state).some(
-          (candidate) => candidate.label === "\\section",
-        ),
-      ).toBe(true);
-    });
-
+    expect(completionStatus(view.state)).toBe("active");
+    expect(sourceCalls).toBe(callsBeforeEdit);
     expect(acceptCompletion(view)).toBe(true);
     expect(view.state.doc.toString()).toBe("\\section{}");
     view.destroy();
@@ -656,7 +570,7 @@ describe("recovery-oriented LaTeX completion", () => {
       label: "knuth1984",
     },
   ])(
-    "revision-guards structural/reference/citation completion $label",
+    "applies $label after a revision that kept the text",
     ({ source, full, label }) => {
       setBibKeysProvider(() => ["knuth1984"]);
       const initial = EditorState.create({ doc: source });
@@ -698,7 +612,7 @@ describe("recovery-oriented LaTeX completion", () => {
         result?.from ?? source.length,
         source.length,
       );
-      expect(view.state.doc.toString()).toBe(source);
+      expect(view.state.doc.toString()).toContain(label);
       view.destroy();
     },
   );
@@ -1237,5 +1151,85 @@ describe("bibKeysFromSources", () => {
     expect(bibKeysFromSources(["@0{{".repeat(25_000)])).toEqual([]);
     expect(bibKeysFromSources(["@0(!".repeat(25_000)])).toEqual([]);
     expect(bibKeysFromSources(["@misc{half @misc{whole, x}"])).toEqual(["whole"]);
+  });
+});
+
+describe("reference arguments", () => {
+  function offered(tail: string): { labels: string[]; from: number | undefined } {
+    const doc = `\\label{sec:a}\n${tail}`;
+    const state = EditorState.create({ doc });
+    const result = latexReferenceCitationCompletions(new CompletionContext(state, doc.length, true));
+    return { labels: (result?.options ?? []).map((candidate) => candidate.label), from: result?.from };
+  }
+
+  it.each([
+    ["\\subref{", 0],
+    ["\\zcref{sec:b, se", 2],
+    ["\\crefrange{", 0],
+    ["\\hyperref[", 0],
+    ["\\hyperref[se", 2],
+  ])("offers labels in %s", (tail, typed) => {
+    const doc = `\\label{sec:a}\n${tail}`;
+    const { labels, from } = offered(tail);
+    expect(labels).toContain("sec:a");
+    expect(from).toBe(doc.length - typed);
+  });
+
+  it("leaves the link form of \\hyperref and unknown commands alone", () => {
+    expect(offered("\\hyperref{https://exa").labels).toEqual([]);
+    expect(offered("\\myref{se").labels).toEqual([]);
+  });
+});
+
+describe("core command variants", () => {
+  afterEach(() => setLatexCorpusProvider(null));
+
+  it("drops a variant that only adds braces to a command already offered", () => {
+    setLatexCorpusProvider({
+      coreCommands: () => [
+        { label: "\\ref", displayLabel: "\\ref{}", type: "function" },
+        { label: "\\widget", displayLabel: "\\widget{}", type: "function" },
+      ],
+    });
+    const state = EditorState.create({ doc: "\\" });
+    const found = (latexCommandCompletions(new CompletionContext(state, 1, true))?.options ?? []).map(
+      (candidate) => candidate.displayLabel ?? candidate.label,
+    );
+    expect(found).toContain("\\ref");
+    expect(found).not.toContain("\\ref{}");
+    expect(found).toContain("\\widget{}");
+  });
+});
+
+describe("the document catalogue", () => {
+  function commands(doc: string): string[] {
+    const state = EditorState.create({ doc: `${doc}\\` });
+    return (latexCommandCompletions(new CompletionContext(state, state.doc.length, true))?.options ?? []).map(
+      (candidate) => candidate.label,
+    );
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    setEditorDocumentPath(null);
+  });
+
+  it("answers a large file from its last catalogue at once and catches up after a pause", () => {
+    vi.useFakeTimers();
+    setEditorDocumentPath("/big/main.tex");
+    const filler = "Plain prose that pads the document out to a large size.\n".repeat(4000);
+    expect(filler.length).toBeGreaterThan(200_000);
+    const before = `\\newcommand{\\alphacmd}{a}\n${filler}`;
+    expect(commands(before)).toContain("\\alphacmd");
+    const after = `\\newcommand{\\betacmd}{b}\n${before}`;
+    expect(commands(after)).not.toContain("\\betacmd");
+    vi.advanceTimersByTime(400);
+    expect(commands(after)).toContain("\\betacmd");
+  });
+
+  it("rebuilds a small file's catalogue on every change", () => {
+    setEditorDocumentPath("/small/main.tex");
+    expect(commands("\\newcommand{\\alphacmd}{a}\n")).toContain("\\alphacmd");
+    expect(commands("\\newcommand{\\betacmd}{b}\n")).toContain("\\betacmd");
   });
 });

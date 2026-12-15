@@ -1,4 +1,5 @@
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
+import { attachProofreadingCard } from "@oleafly/editor";
 import { message, requestsTaggedPdf, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
 import { preflightDetail, preflightMessage } from "@/components/preflight/message";
@@ -41,16 +42,14 @@ function ignoreAction(finding: Finding): Action | null {
   };
 }
 
-function findingActions(finding: Finding): Action[] {
-  return [fixAction(finding), ignoreAction(finding)].filter((action): action is Action => action !== null);
-}
-
 function toDiagnostics(findings: readonly Finding[]): Diagnostic[] {
   const diags: Diagnostic[] = [];
   for (const f of findings) {
     if (typeof f.from !== "number" || typeof f.to !== "number") continue;
-    const actions = findingActions(f);
-    diags.push({
+    const fix = fixAction(f);
+    const ignore = ignoreAction(f);
+    const actions = [fix, ignore].filter((action): action is Action => action !== null);
+    const diagnostic: Diagnostic = {
       from: f.from,
       to: f.to,
       severity: f.severity,
@@ -60,7 +59,16 @@ function toDiagnostics(findings: readonly Finding[]): Diagnostic[] {
       }),
       source: "preflight",
       ...(actions.length > 0 ? { actions } : {}),
-    });
+    };
+    diags.push(
+      attachProofreadingCard(diagnostic, {
+        word: "",
+        message: diagnostic.message,
+        severity: diagnostic.severity,
+        suggestions: fix ? [{ label: fix.name, action: fix }] : [],
+        ignores: ignore ? [{ label: ignore.name, icon: "project", action: ignore }] : [],
+      }),
+    );
   }
   return diags;
 }

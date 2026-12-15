@@ -1,6 +1,15 @@
-import { completionStatus, startCompletion } from "@codemirror/autocomplete";
+import {
+  type Completion,
+  completionStatus,
+  insertCompletionText,
+  startCompletion,
+} from "@codemirror/autocomplete";
 import { getIndentUnit, indentString } from "@codemirror/language";
-import { countColumn, type EditorState } from "@codemirror/state";
+import {
+  countColumn,
+  type EditorState,
+  type TransactionSpec,
+} from "@codemirror/state";
 import {
   EditorView,
   ViewPlugin,
@@ -8,9 +17,11 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { isLatexDocument, vimOwnsInput } from "./latex-structure-commands";
-import { latexMaskedSlice } from "./latex-lexical";
+import { inLatexIgnoredRegion, latexMaskedSlice } from "./latex-lexical";
+import { loadedSnippetRuntime } from "./snippets/loader";
+import { insertTemplate } from "./snippets/template";
 
-const ENVIRONMENT_SCAN_LIMIT = 4 * 1024;
+const ENVIRONMENT_SCAN_LIMIT = 64 * 1024;
 
 const LINE_SCAN_LIMIT = 2 * 1024;
 
@@ -18,7 +29,14 @@ const BEGIN_ON_LINE = /\\begin\s*\{([^{}]*)\}/gu;
 
 const ENVIRONMENT_EDGE = /\\(begin|end)\s*\{([^{}]*)\}/gu;
 
-const OPEN_BEGIN = String.raw`\begin{`;
+const ARGUMENT_PREFIX_LIMIT = 200;
+
+const COMPLETED_ARGUMENT_OPENER =
+  /(?<=(?:^|[^\\])(?:\\\\)*)\\(?:(?:begin|end|[A-Za-z]*cite[A-Za-z]*|[A-Za-z]*ref|usepackage|RequirePackage|documentclass|input|include|includeonly|includegraphics|bibliography|addbibresource|bibliographystyle)\*?(?:\[[^\]\n]*\])*\{|hyperref\s*\[)$/u;
+
+const OPEN_BEGIN_PREFIX = String.raw`\begin`;
+
+const NAME_TAIL = /^[^{}\\\s]*/u;
 
 const TRAILING_ARGUMENTS = /^(?:\s*(?:\[[^\]]*\]|\{[^{}]*\}))*\s*$/u;
 
@@ -146,6 +164,113 @@ function closingsAhead(text: string, name: string): number {
   return closings;
 }
 
+function openEnvironmentsBefore(state: EditorState, pos: number): string[] {
+  const text = latexMaskedSlice(state, Math.max(0, pos - ENVIRONMENT_SCAN_LIMIT), pos);
+  const open: string[] = [];
+  ENVIRONMENT_EDGE.lastIndex = 0;
+  for (let match = ENVIRONMENT_EDGE.exec(text); match; match = ENVIRONMENT_EDGE.exec(text)) {
+    const environment = match[2].trim();
+    if (match[1] === "begin") {
+      open.push(environment);
+      continue;
+    }
+    const level = open.lastIndexOf(environment);
+    if (level >= 0) open.length = level;
+  }
+  return open;
+}
+
+export function innermostOpenEnvironment(state: EditorState, pos: number): string | null {
+  return openEnvironmentsBefore(state, pos).at(-1) || null;
+}
+
+interface NameSpan {
+  readonly from: number;
+  readonly to: number;
+}
+
+function firstUnmatchedEnd(state: EditorState, start: number): { name: string; span: NameSpan } | null {
+  const text = latexMaskedSlice(state, start, Math.min(state.doc.length, start + ENVIRONMENT_SCAN_LIMIT));
+  const open: string[] = [];
+  ENVIRONMENT_EDGE.lastIndex = 0;
+  for (let match = ENVIRONMENT_EDGE.exec(text); match; match = ENVIRONMENT_EDGE.exec(text)) {
+    const environment = match[2].trim();
+    if (match[1] === "begin") {
+      open.push(environment);
+      continue;
+    }
+    const level = open.lastIndexOf(environment);
+    if (level >= 0) {
+      open.length = level;
+      continue;
+    }
+    return {
+      name: environment,
+      span: {
+        from: start + match.index + match[0].indexOf("{") + 1,
+        to: start + match.index + match[0].length - 1,
+      },
+    };
+  }
+  return null;
+}
+
+function partnerEnd(state: EditorState, begin: number, afterBrace: number, current: string): NameSpan | null {
+  const end = firstUnmatchedEnd(state, afterBrace);
+  if (!end) return null;
+  if (end.name === current.trim()) return end.span;
+  return openEnvironmentsBefore(state, begin).includes(end.name) ? null : end.span;
+}
+
+function environmentNameSpan(state: EditorState, from: number, to: number): NameSpan {
+  const line = state.doc.lineAt(to);
+  const brace = state.sliceDoc(line.from, from).lastIndexOf("{");
+  const tail = NAME_TAIL.exec(state.sliceDoc(to, line.to))?.[0].length ?? 0;
+  return { from: brace >= 0 ? line.from + brace + 1 : from, to: to + tail };
+}
+
+type EnvironmentNamePlan =
+  | { readonly kind: "edit"; readonly spec: TransactionSpec }
+  | { readonly kind: "skeleton"; readonly from: number; readonly to: number };
+
+export function planEnvironmentName(state: EditorState, name: string, from: number, to: number): EnvironmentNamePlan {
+  if (state.selection.ranges.length > 1) {
+    return { kind: "edit", spec: insertCompletionText(state, name, from, to) };
+  }
+  const span = environmentNameSpan(state, from, to);
+  const closed = state.sliceDoc(span.to, span.to + 1) === "}";
+  const begin = state.sliceDoc(Math.max(0, span.from - 64), span.from).lastIndexOf(OPEN_BEGIN_PREFIX);
+  const beginAt = begin >= 0 ? Math.max(0, span.from - 64) + begin : span.from;
+  const partner = closed ? partnerEnd(state, beginAt, span.to + 1, state.sliceDoc(span.from, span.to)) : null;
+  if (!partner) return { kind: "skeleton", from: span.from, to: closed ? span.to + 1 : to };
+  const body = state.sliceDoc(span.to + 1, partner.from).replace(/\\end\s*\{$/u, "");
+  if (body.trim() === "") return { kind: "skeleton", from: span.from, to: partner.to + 1 };
+  const rename = { from: span.from, to: span.to, insert: name };
+  const mirrored = loadedSnippetRuntime()?.mirroredFieldCovers(state, span.from, span.to) ?? false;
+  return {
+    kind: "edit",
+    spec: {
+      changes: mirrored ? rename : [rename, { ...partner, insert: name }],
+      selection: { anchor: span.from + name.length },
+      scrollIntoView: true,
+      userEvent: "input.complete",
+    },
+  };
+}
+
+export function applyEnvironmentName(
+  view: EditorView,
+  name: string,
+  from: number,
+  to: number,
+  completion?: Completion,
+  template = environmentSnippet(name),
+): void {
+  const plan = planEnvironmentName(view.state, name, from, to);
+  if (plan.kind === "edit") view.dispatch(plan.spec);
+  else insertTemplate(view, template, plan.from, plan.to, completion);
+}
+
 function lastBeginOnLine(
   lineText: string,
 ): { name: string; end: number } | null {
@@ -222,7 +347,7 @@ export const closeEnvironmentOnEnter: Command = (view) => {
   return true;
 };
 
-export const openEnvironmentCompletion = ViewPlugin.fromClass(
+export const openArgumentCompletion = ViewPlugin.fromClass(
   class {
     view: EditorView;
 
@@ -235,10 +360,10 @@ export const openEnvironmentCompletion = ViewPlugin.fromClass(
       if (completionStatus(update.state) !== null) return;
       const range = update.state.selection.main;
       if (!range.empty) return;
-      const start = range.head - OPEN_BEGIN.length;
-      if (start < 0) return;
-      if (update.state.sliceDoc(start, range.head) !== OPEN_BEGIN) return;
-      if (update.state.sliceDoc(range.head, range.head + 1) !== "}") return;
+      const before = update.state.sliceDoc(Math.max(0, range.head - ARGUMENT_PREFIX_LIMIT), range.head);
+      if (!COMPLETED_ARGUMENT_OPENER.test(before)) return;
+      if (inLatexIgnoredRegion(update.state, range.head)) return;
+      if (update.state.sliceDoc(range.head, range.head + 1) !== (before.endsWith("[") ? "]" : "}")) return;
       const view = this.view;
       const at = range.head;
       queueMicrotask(() => {

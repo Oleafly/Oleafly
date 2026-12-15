@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "standart LaTeX ortamı",
         "documentEnvironment": "belge ortamı",
+        "openEnvironment": "açık ortam",
         "package": "LaTeX paketi",
         "documentClass": "LaTeX belge sınıfı",
         "label": "etiket",

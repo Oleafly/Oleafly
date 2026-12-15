@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "standard LaTeX environment",
         "documentEnvironment": "document environment",
+        "openEnvironment": "open environment",
         "package": "LaTeX package",
         "documentClass": "LaTeX document class",
         "label": "label",

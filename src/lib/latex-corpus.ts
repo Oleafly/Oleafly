@@ -145,12 +145,17 @@ export function catalogNamesForSnapshot(snapshot: {
   ];
 }
 
+const SIGNATURE = /^([A-Za-z@]+\*?)((?:\[\]|\{\})+)$/u;
+
 function completionForCorpusMacro(
   macro: CorpusMacro,
   detail: string,
 ): Completion {
+  const signature = SIGNATURE.exec(macro.name);
   return {
-    label: `\\${macro.name}`,
+    label: `\\${signature?.[1] ?? macro.name}`,
+    ...(signature ? { displayLabel: `\\${macro.name}` } : {}),
+    ...(signature?.[2].startsWith("[") ? { boost: -1 } : {}),
     type: "function",
     detail: macro.detail || detail,
     ...(macro.documentation

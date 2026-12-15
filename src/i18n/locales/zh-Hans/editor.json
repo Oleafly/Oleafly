@@ -1046,6 +1046,7 @@
       "completion": {
         "environment": "标准 LaTeX 环境",
         "documentEnvironment": "文档环境",
+        "openEnvironment": "未闭合的环境",
         "package": "LaTeX 宏包",
         "documentClass": "LaTeX 文档类",
         "label": "标签",

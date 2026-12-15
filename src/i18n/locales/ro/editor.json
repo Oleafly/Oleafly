@@ -1072,6 +1072,7 @@
       "completion": {
         "environment": "mediu LaTeX standard",
         "documentEnvironment": "mediu din document",
+        "openEnvironment": "mediu deschis",
         "package": "pachet LaTeX",
         "documentClass": "clasă de document LaTeX",
         "label": "etichetă",

@@ -15,6 +15,24 @@ async function complete(doc: string, languageService: CompletionSource): Promise
 }
 
 describe("Typst multiple bibliography completion in the editor", () => {
+  it("narrows its own parameters to what was typed and keeps narrowing without asking again", async () => {
+    useFilesStore.setState({ activePath: "main.typ", projectId: "typst-project" });
+    setTypstStyleVersionProvider(() => "0.15.1");
+    const doc = '#bibliography("refs.bib", t';
+    const result = await complete(doc, () => null);
+    const labels = result?.options.map((option) => option.label) ?? [];
+    expect(labels).toContain("target");
+    expect(labels).not.toContain("group");
+    const longer = `${doc}a`;
+    const narrowed = result?.update?.(
+      result,
+      result.from,
+      longer.length,
+      new CompletionContext(EditorState.create({ doc: longer }), longer.length, false),
+    );
+    expect(narrowed?.options.map((option) => option.label)).toEqual(["target"]);
+  });
+
   it("offers target values for projects on Typst 0.15", async () => {
     useFilesStore.setState({ activePath: "main.typ", projectId: "typst-project" });
     setTypstStyleVersionProvider(() => "0.15.1");
@@ -42,6 +60,6 @@ describe("Typst multiple bibliography completion in the editor", () => {
     const labels = result?.options.map((option) => option.label) ?? [];
     expect(labels.slice(0, 2)).toEqual(["target", "title"]);
     expect(labels.filter((label) => label === "target")).toHaveLength(1);
-    expect(labels).toContain("group");
+    expect(labels).not.toContain("group");
   });
 });

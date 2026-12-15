@@ -349,6 +349,29 @@ describe("Typst dollar pairing", () => {
     expect(pressed("$ | $", "Backspace")).toBe("$|$");
     expect(pressed("$x|$", "Backspace")).toBe("$|$");
   });
+
+  it("closes display math typed by hand with a single space", () => {
+    expect(typed("Text |", "$ x $")).toBe("Text $ x $|");
+    expect(typed("Text |", "$ x + y $")).toBe("Text $ x + y $|");
+    expect(typed("|", "$ $")).toBe("$  $|");
+  });
+});
+
+describe("Typst bracket closing", () => {
+  it("leaves a prime and an apostrophe unpaired", () => {
+    expect(typed("$(f g)|$", "'")).toBe("$(f g)'|$");
+    expect(typed("Text |", "'90s")).toBe("Text '90s|");
+  });
+
+  it("pairs a bracket typed straight after a paired dollar", () => {
+    expect(typed("Text |", "$(")).toBe("Text $(|)$");
+    expect(typed("Text |", "$[")).toBe("Text $[|]$");
+  });
+
+  it("still pairs brackets and quotes", () => {
+    expect(typed("|", "(")).toBe("(|)");
+    expect(typed("#f|", '("')).toBe('#f("|")');
+  });
 });
 
 describe("Typst selection wrapping", () => {
@@ -402,6 +425,13 @@ describe("Typst list continuation on Enter", () => {
     expect(pressed("```\n- a|\n```", "Enter")).not.toContain("- a\n- ");
     expect(pressed("$\n- a|\n$", "Enter")).not.toContain("- a\n- ");
     expect(pressed("-| foo", "Enter")).toBe("-\n|foo");
+  });
+
+  it("starts no item inside a content block on the item line", () => {
+    expect(pressed("- #strong[foo|]", "Enter")).not.toContain("\n- ");
+    expect(pressed("- #[a #emph[b|] c]", "Enter")).not.toContain("\n- ");
+    expect(pressed("- #strong[foo] bar|", "Enter")).toBe("- #strong[foo] bar\n- |");
+    expect(pressed("#block[\n- foo|\n]", "Enter")).toBe("#block[\n- foo\n- |\n]");
   });
 
   it("continues every caret", () => {

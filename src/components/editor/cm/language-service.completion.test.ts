@@ -74,10 +74,10 @@ function optionsOf(result: CompletionResult | null): readonly Completion[] {
   return result.options;
 }
 
-function apply(view: EditorView, option: Completion) {
+function apply(view: EditorView, option: Completion, from = 0, to = 0) {
   const run = option.apply;
   if (typeof run !== "function") throw new Error("expected an apply function");
-  run(view, option, 0, 0);
+  run(view, option, from, to);
 }
 
 beforeEach(() => {
@@ -109,7 +109,7 @@ describe("when the language service is not asked", () => {
   });
 
   it("asks implicitly inside a command and inside a package argument", async () => {
-    requestCompletion.mockResolvedValue([{ label: "section" }]);
+    requestCompletion.mockResolvedValue([{ label: "secnumdepth" }]);
     activate("\\sec");
     await expect(complete("\\sec", 4, false)).resolves.not.toBeNull();
     deactivate?.();
@@ -117,6 +117,24 @@ describe("when the language service is not asked", () => {
     await complete("\\usepackage[x]{gra", 18, false);
     expect(requestCompletion).toHaveBeenCalledTimes(2);
     expect(requestCompletion.mock.calls[0][0].context).toEqual({ triggerKind: 1 });
+  });
+
+  it("waits for the server's copy of the document to catch up before asking", async () => {
+    activate("\\se");
+    requestCompletion.mockResolvedValue([{ label: "secnumdepth" }]);
+    const pending = complete("\\sec", 4, false);
+    setTimeout(() => {
+      deactivate?.();
+      activate("\\sec");
+    }, 40);
+    await expect(pending).resolves.not.toBeNull();
+    expect(requestCompletion).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up without asking when the server's copy never catches up", async () => {
+    activate("\\se");
+    await expect(complete("\\sec", 4, false)).resolves.toBeNull();
+    expect(requestCompletion).not.toHaveBeenCalled();
   });
 
   it("skips a client that does not support completion", async () => {
@@ -204,15 +222,23 @@ describe("normalising completion items", () => {
     ]);
   });
 
-  it("boosts server-sorted items in order and leaves unsorted ones alone", async () => {
+  it("lets the editor rank server commands with its own, matching after the backslash", async () => {
     activate("\\x");
     requestCompletion.mockResolvedValue([
       { label: "first", sortText: "0" },
       { label: "second", sortText: "1" },
-      { label: "third" },
     ]);
     const result = await complete("\\x");
-    expect(result?.options.map((option) => option.boost)).toEqual([99, 98, undefined]);
+    expect(result?.from).toBe(1);
+    expect(result?.filter).toBeUndefined();
+    expect(result?.options.map((option) => option.boost)).toEqual([undefined, undefined]);
+  });
+
+  it("leaves a command the editor has a template for to the editor", async () => {
+    activate("\\beg");
+    requestCompletion.mockResolvedValue([{ label: "begin" }, { label: "begingroup" }]);
+    const result = await complete("\\beg");
+    expect(result?.options.map((option) => option.label)).toEqual(["begingroup"]);
   });
 
   it("drops unlabelled and duplicate items", async () => {
@@ -245,17 +271,24 @@ describe("normalising completion items", () => {
     expect(result?.options).toHaveLength(500);
   });
 
-  it("hides standard environments inside \\begin and stops boosting there", async () => {
-    const text = "\\begin{ite";
-    activate(text);
-    requestCompletion.mockResolvedValue([
-      { label: "itemize", sortText: "0" },
-      { label: "myenv", sortText: "1" },
-    ]);
-    const result = await complete(text);
-    expect(result?.options.map(({ label, boost }) => ({ label, boost }))).toEqual([
-      { label: "myenv", boost: undefined },
-    ]);
+  it("leaves environments, labels and citations to the editor and the project", async () => {
+    for (const text of ["\\begin{ite", "\\end{my", "\\ref{sec:", "\\cref{a,", "\\citep[p.~3]{kn", "\\hyperref[sec:", "\\label{"]) {
+      activate(text);
+      requestCompletion.mockResolvedValue([{ label: "itemize" }, { label: "myenv" }]);
+      await expect(complete(text)).resolves.toBeNull();
+      deactivate?.();
+    }
+    expect(requestCompletion).not.toHaveBeenCalled();
+  });
+
+  it("asks nothing inside a comment or a verbatim body", async () => {
+    for (const text of ["% see \\sec", "\\begin{verbatim}\nraw \\stu"]) {
+      activate(text);
+      requestCompletion.mockResolvedValue([{ label: "\\section" }]);
+      await expect(complete(text)).resolves.toBeNull();
+      deactivate?.();
+    }
+    expect(requestCompletion).not.toHaveBeenCalled();
   });
 
   it("keeps only project-local packages inside \\usepackage", async () => {
@@ -301,12 +334,12 @@ describe("applying a completion", () => {
     const text = "see \\sec";
     activate(text);
     requestCompletion.mockResolvedValue([
-      { label: "section", textEdit: { newText: "\\section", range: range(0, 4, 8) } },
+      { label: "sectionmark", textEdit: { newText: "\\sectionmark", range: range(0, 4, 8) } },
     ]);
     const result = await complete(text);
     const view = editor(text);
     apply(view, optionsOf(result)[0]);
-    expect(view.state.doc.toString()).toBe("see \\section");
+    expect(view.state.doc.toString()).toBe("see \\sectionmark");
   });
 
   it("accepts an insert/replace edit and falls back for broken ranges", async () => {
@@ -325,13 +358,13 @@ describe("applying a completion", () => {
       { label: "seven", textEdit: { newText: 7, range: range(0, 0, 4) } },
     ]);
     const result = await complete(text);
-    expect(result?.from).toBe(0);
+    expect(result?.from).toBe(1);
     const outcomes = optionsOf(result).map((option) => {
       const view = editor(text);
       apply(view, option);
       return view.state.doc.toString();
     });
-    expect(outcomes).toEqual(["\\one", "two", "three", "four", "five", "six", "seven"]);
+    expect(outcomes).toEqual(["\\one", "\\two", "\\three", "\\four", "\\five", "\\six", "\\seven"]);
   });
 
   it("expands an LSP snippet into a CodeMirror snippet", async () => {
@@ -339,7 +372,7 @@ describe("applying a completion", () => {
     activate(text);
     requestCompletion.mockResolvedValue([
       {
-        label: "frac",
+        label: "fraction",
         insertTextFormat: 2,
         insertText: ["\\frac{", "$", "{1|num,top|}}{", "$", "2}"].join(""),
       },
@@ -402,7 +435,7 @@ describe("applying a completion", () => {
       apply(view, option);
       return view.state.doc.toString();
     });
-    expect(outcomes).toEqual(["%x$", "%y\\"]);
+    expect(outcomes).toEqual(["%\\x$", "%\\y\\"]);
   });
 
   it("refuses overlapping or duplicate edits", async () => {
@@ -428,19 +461,44 @@ describe("applying a completion", () => {
     }
   });
 
-  it("does nothing once the document has changed", async () => {
+  it("follows text typed after the request and refuses once the token itself changed", async () => {
     const text = "\\sec";
     activate(text);
-    requestCompletion.mockResolvedValue([{ label: "section", insertText: "\\section" }]);
-    const result = await complete(text);
-    const changed = editor("\\sect");
-    apply(changed, optionsOf(result)[0]);
-    expect(changed.state.doc.toString()).toBe("\\sect");
+    requestCompletion.mockResolvedValue([{ label: "sectionmark", insertText: "\\sectionmark" }]);
+    const option = optionsOf(await complete(text))[0];
+    const typed = editor("\\sect");
+    apply(typed, option, 1, 5);
+    expect(typed.state.doc.toString()).toBe("\\sectionmark");
+    const shifted = editor("Carol \\sec");
+    apply(shifted, option, 7, 10);
+    expect(shifted.state.doc.toString()).toBe("Carol \\sectionmark");
+    const changed = editor("\\sxc");
+    apply(changed, option, 1, 4);
+    expect(changed.state.doc.toString()).toBe("\\sxc");
+  });
 
-    const view = editor(text);
-    useFilesStore.setState({ files: { "main.tex": { content: "other", dirty: true } } });
-    apply(view, optionsOf(result)[0]);
-    expect(view.state.doc.toString()).toBe(text);
+  it("keeps a complete command list while typing and asks again for an incomplete one", async () => {
+    activate("\\se");
+    requestCompletion.mockResolvedValue([{ label: "setlength" }]);
+    expect((await complete("\\se"))?.validFor).toBeDefined();
+    requestCompletion.mockResolvedValue({ isIncomplete: true, items: [{ label: "setlength" }] });
+    expect((await complete("\\se"))?.validFor).toBeUndefined();
+  });
+
+  it("narrows a server list as more is typed, by filter text and in server order", async () => {
+    const text = "#k";
+    activate(text, "main.typ");
+    requestCompletion.mockResolvedValue([
+      { label: "lamport", sortText: "2", filterText: "knuth lamport" },
+      { label: "knuth", sortText: "1" },
+      { label: "kopka", sortText: "3" },
+    ]);
+    const result = await complete(text);
+    expect(result?.options.map((option) => option.label)).toEqual(["knuth", "lamport", "kopka"]);
+    const narrowed = result?.update?.(result, 1, 4, new CompletionContext(EditorState.create({ doc: "#knu" }), 4, false));
+    expect(narrowed?.options.map((option) => option.label)).toEqual(["knuth", "lamport"]);
+    const none = result?.update?.(result, 1, 5, new CompletionContext(EditorState.create({ doc: "#knuz" }), 5, false));
+    expect(none).toBeNull();
   });
 
   it("inserts at every cursor when several are active", async () => {

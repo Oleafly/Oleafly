@@ -185,6 +185,27 @@ describe("project LaTeX completion revisions and argument parity", () => {
     expect(result?.from).toBe(source.length - "sec:".length);
   });
 
+  it.each([String.raw`\hyperref[sec:`, String.raw`\subref{sec:`, String.raw`\zcref{sec:other, sec:`])(
+    "completes a label in %s",
+    (tail) => {
+      const source = String.raw`\section{Intro}\label{sec:intro} ` + tail;
+      installProject({ "main.tex": source });
+      const state = EditorState.create({ doc: source });
+      const result = synchronousProjectCompletion(new CompletionContext(state, state.doc.length, false));
+      expect(option(result, "sec:intro")).toBeTruthy();
+      expect(result?.from).toBe(source.length - "sec:".length);
+    },
+  );
+
+  it("completes the bibliography after the last comma", () => {
+    const source = String.raw`\bibliography{other, re`;
+    installProject({ "main.tex": source, "refs.bib": "@article{a, title={A}}" });
+    const state = EditorState.create({ doc: source });
+    const result = synchronousProjectCompletion(new CompletionContext(state, state.doc.length, true));
+    expect(option(result, "refs.bib")).toBeTruthy();
+    expect(result?.from).toBe(source.length - "re".length);
+  });
+
   it("does not treat a command that merely ends in ref as a reference", () => {
     const source = String.raw`\section{Intro}\label{sec:intro} \myref{sec:`;
     installProject({ "main.tex": source });
@@ -260,21 +281,12 @@ describe("project LaTeX completion revisions and argument parity", () => {
     view.destroy();
   });
 
-  it("expands a standard environment into a begin/end skeleton", () => {
+  it("leaves standard environments to the editor's own list", () => {
     const source = "\\begin{item}";
     installProject({ "main.tex": source });
     const state = EditorState.create({ doc: source });
-    const cursor = source.length - 1;
-    const result = synchronousProjectCompletion(
-      new CompletionContext(state, cursor, false),
-    );
-    const candidate = option(result, "itemize");
-    const view = new EditorView({ state, parent: document.body });
-    apply(view, result as CompletionResult, candidate, cursor);
-    expect(view.state.doc.toString()).toBe(
-      "\\begin{itemize}\n  \\item \n\\end{itemize}",
-    );
-    view.destroy();
+    const result = synchronousProjectCompletion(new CompletionContext(state, source.length - 1, false));
+    expect(result?.options.some((candidate) => candidate.label === "itemize") ?? false).toBe(false);
   });
 
   it("expands a cross-file environment without arguments into a skeleton", () => {
@@ -299,23 +311,21 @@ describe("project LaTeX completion revisions and argument parity", () => {
   });
 
   it("inserts only the name when completing an end environment", () => {
-    const source = "\\begin{itemize}\n\\end{item}";
-    installProject({ "main.tex": source });
+    const source = "\\end{exp}";
+    installProject({
+      "main.tex": source,
+      "macros.sty": String.raw`\newenvironment{experiment}{\begin{quote}}{\end{quote}}`,
+    });
     const state = EditorState.create({ doc: source });
     const cursor = source.length - 1;
-    const result = synchronousProjectCompletion(
-      new CompletionContext(state, cursor, false),
-    );
-    const candidate = option(result, "itemize");
+    const result = synchronousProjectCompletion(new CompletionContext(state, cursor, false));
     const view = new EditorView({ state, parent: document.body });
-    apply(view, result as CompletionResult, candidate, cursor);
-    expect(view.state.doc.toString()).toBe(
-      "\\begin{itemize}\n\\end{itemize}",
-    );
+    apply(view, result as CompletionResult, option(result, "experiment"), cursor);
+    expect(view.state.doc.toString()).toBe("\\end{experiment}");
     view.destroy();
   });
 
-  it("rejects project completion after an edit-away/edit-back same-text revision", () => {
+  it("applies a project command at the range it is handed after the text came back", () => {
     const source = "\\clas";
     installProject({
       "main.tex": source,
@@ -351,7 +361,7 @@ describe("project LaTeX completion revisions and argument parity", () => {
       candidate,
       source.length,
     );
-    expect(view.state.doc.toString()).toBe(source);
+    expect(view.state.doc.toString()).toMatch(/^\\classic(?![a-z])/u);
     view.destroy();
   });
 

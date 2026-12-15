@@ -1072,6 +1072,7 @@
       "completion": {
         "environment": "ambiente padrão do LaTeX",
         "documentEnvironment": "ambiente do documento",
+        "openEnvironment": "ambiente aberto",
         "package": "pacote LaTeX",
         "documentClass": "classe de documento LaTeX",
         "label": "rótulo",

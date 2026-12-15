@@ -86,8 +86,8 @@
     "name": "Sum",
     "nameKey": "snippets.records.sum",
     "prefix": "sum",
-    "body": "sum_(${1:i=1})^${2:n} $0",
-    "expand": "auto",
+    "body": "sum_(${1:i=1})^(${2:n}) $0",
+    "expand": "tab",
     "languages": ["typst"],
     "where": "math"
   },
@@ -96,7 +96,7 @@
     "nameKey": "snippets.records.lim",
     "prefix": "lim",
     "body": "lim_(${1:n} -> ${2:infinity}) $0",
-    "expand": "auto",
+    "expand": "tab",
     "languages": ["typst"],
     "where": "math"
   },
@@ -104,7 +104,7 @@
     "name": "Definite integral",
     "nameKey": "snippets.records.dint",
     "prefix": "dint",
-    "body": "integral_(${1:a})^${2:b} $3 dif ${4:x}$0",
+    "body": "integral_(${1:a})^(${2:b}) $3 dif ${4:x}$0",
     "expand": "auto",
     "languages": ["typst"],
     "where": "math"
@@ -306,7 +306,7 @@
     "name": "epsilon",
     "nameKey": "snippets.records.epsilon",
     "prefix": "@e",
-    "body": "epsilon",
+    "body": "epsilon.alt",
     "expand": "auto",
     "languages": ["typst"],
     "where": "math"
@@ -315,7 +315,7 @@
     "name": "phi",
     "nameKey": "snippets.records.phi",
     "prefix": "@f",
-    "body": "phi",
+    "body": "phi.alt",
     "expand": "auto",
     "languages": ["typst"],
     "where": "math"
@@ -450,7 +450,7 @@
     "name": "varepsilon",
     "nameKey": "snippets.records.varepsilon",
     "prefix": "@ve",
-    "body": "epsilon.alt",
+    "body": "epsilon",
     "expand": "auto",
     "languages": ["typst"],
     "where": "math"
@@ -459,7 +459,7 @@
     "name": "varphi",
     "nameKey": "snippets.records.varphi",
     "prefix": "@vf",
-    "body": "phi.alt",
+    "body": "phi",
     "expand": "auto",
     "languages": ["typst"],
     "where": "math"
@@ -550,7 +550,7 @@
     "nameKey": "snippets.records.cases",
     "prefix": "cases",
     "body": "cases($1)$0",
-    "expand": "auto",
+    "expand": "tab",
     "languages": ["typst"],
     "where": "math"
   },
@@ -568,7 +568,7 @@
     "nameKey": "snippets.records.sqrt",
     "prefix": "sq",
     "body": "sqrt($1)$0",
-    "expand": "auto",
+    "expand": "tab",
     "languages": ["typst"],
     "where": "math"
   },
@@ -577,7 +577,7 @@
     "nameKey": "snippets.records.norm",
     "prefix": "norm",
     "body": "norm($1)$0",
-    "expand": "auto",
+    "expand": "tab",
     "languages": ["typst"],
     "where": "math"
   }

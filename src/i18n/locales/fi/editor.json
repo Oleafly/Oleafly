@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "LaTeXin vakioympäristö",
         "documentEnvironment": "dokumentin ympäristö",
+        "openEnvironment": "avoin ympäristö",
         "package": "LaTeX-paketti",
         "documentClass": "LaTeX-dokumenttiluokka",
         "label": "nimike",

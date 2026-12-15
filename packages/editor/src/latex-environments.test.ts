@@ -13,13 +13,17 @@ import { defaultKeymap } from "@codemirror/commands";
 import { indentUnit } from "@codemirror/language";
 import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setEditorDocumentPath } from "./controller";
 import {
+  applyEnvironmentName,
   closeEnvironmentOnEnter,
   environmentSnippet,
-  openEnvironmentCompletion,
+  openArgumentCompletion,
 } from "./latex-environments";
+import { latexLanguage } from "./latex";
+import { loadSnippetRuntime } from "./snippets/loader";
+import { insertTemplate } from "./snippets/template";
 import { stubRangeGeometry } from "./test-geometry";
 
 stubRangeGeometry();
@@ -323,16 +327,18 @@ describe("closeEnvironmentOnEnter", () => {
     });
   });
 
-  it("stops looking for the closer at the forward scan bound", () => {
+  it("finds the closer of an environment longer than 4 KB and adds no second one", () => {
     const filler = "padding line\n".repeat(400);
     expect(filler.length).toBeGreaterThan(4 * 1024);
-    const result = pressEnter(
-      `\\begin{quote}|\n${filler}\\end{quote}`,
-    );
+    expect(pressEnter(`\\begin{quote}|\n${filler}\\end{quote}`).handled).toBe(false);
+  });
+
+  it("stops looking for the closer at the forward scan bound", () => {
+    const filler = "padding line\n".repeat(6000);
+    expect(filler.length).toBeGreaterThan(64 * 1024);
+    const result = pressEnter(`\\begin{quote}|\n${filler}\\end{quote}`);
     expect(result.handled).toBe(true);
-    expect(result.text.startsWith("\\begin{quote}\n  |\n\\end{quote}\n")).toBe(
-      true,
-    );
+    expect(result.text.startsWith("\\begin{quote}\n  |\n\\end{quote}\n")).toBe(true);
   });
 
   const completionSource: CompletionSource = (context) => ({
@@ -379,7 +385,81 @@ describe("closeEnvironmentOnEnter", () => {
   });
 });
 
-describe("openEnvironmentCompletion", () => {
+describe("applyEnvironmentName", () => {
+  beforeAll(async () => {
+    await loadSnippetRuntime();
+  });
+
+  function complete(target: EditorView, name: string): string {
+    const head = target.state.selection.main.head;
+    const from = target.state.sliceDoc(0, head).lastIndexOf("{") + 1;
+    applyEnvironmentName(target, name, from, head);
+    return marked(target);
+  }
+
+  it("renames the begin and its end when the environment is already closed", () => {
+    expect(complete(editor("\\begin{equ|}\n  x\n\\end{equ}"), "equation")).toBe(
+      "\\begin{equation|}\n  x\n\\end{equation}",
+    );
+  });
+
+  it("replaces the whole name when the caret sits inside it", () => {
+    expect(complete(editor("\\begin{equ|ation}\n  x = 1\n\\end{equation}"), "equation*")).toBe(
+      "\\begin{equation*|}\n  x = 1\n\\end{equation*}",
+    );
+  });
+
+  it("finds the end of an environment whose name was retyped", () => {
+    expect(complete(editor("\\begin{enu|}\n  \\item a\n\\end{itemize}"), "enumerate")).toBe(
+      "\\begin{enumerate|}\n  \\item a\n\\end{enumerate}",
+    );
+  });
+
+  it("gives an empty environment the full skeleton of its new name", () => {
+    const target = editor("\\begin{tab|}\n\n\\end{tab}");
+    complete(target, "tabular");
+    expect(target.state.doc.toString()).toBe("\\begin{tabular}{ll}\n  \n\\end{tabular}");
+  });
+
+  it("pairs an end that sits more than 4 KB past the begin", () => {
+    const items = Array.from({ length: 120 }, (_, index) => `  \\bibitem{k${index}} Author ${index}, a long enough title.`).join("\n");
+    expect(complete(editor(`\\begin{thebib|}{99}\n${items}\n\\end{thebib}`), "thebibliography")).toContain(
+      "\\end{thebibliography}",
+    );
+  });
+
+  it("pairs the end across nested environments", () => {
+    expect(
+      complete(editor("\\begin{fig|}\n\\begin{center}\n\\end{center}\n\\end{fig}"), "figure"),
+    ).toBe("\\begin{figure|}\n\\begin{center}\n\\end{center}\n\\end{figure}");
+  });
+
+  it("writes a whole environment when no end belongs to it", () => {
+    const target = editor("\\begin{document}\n\\begin{equ|}\n\\end{document}");
+    complete(target, "equation");
+    expect(target.state.doc.toString()).toBe(
+      "\\begin{document}\n\\begin{equation}\n  \n\\end{equation}\n\\end{document}",
+    );
+  });
+
+  it("leaves the end to a snippet field that mirrors it", () => {
+    const target = editor("|");
+    insertTemplate(target, "\\begin{${1}}\n  ${2}\n\\end{${1}}", 0, 0);
+    target.dispatch(target.state.replaceSelection("equ"));
+    expect(complete(target, "equation")).toBe("\\begin{equation}\n  |\n\\end{equation}");
+  });
+
+  it("writes the name at every cursor of a linked edit", () => {
+    const target = editor("\\begin{eq|}\n\\end{eq}");
+    target.dispatch({
+      selection: EditorSelection.create([EditorSelection.cursor(9), EditorSelection.cursor(18)]),
+    });
+    applyEnvironmentName(target, "equation", 7, 9);
+    expect(target.state.doc.toString()).toBe("\\begin{equation}\n\\end{equation}");
+  });
+});
+
+describe("openArgumentCompletion", () => {
   const source: CompletionSource = () => ({
     from: 0,
     options: [{ label: "itemize" }],
@@ -388,7 +468,7 @@ describe("openEnvironmentCompletion", () => {
   it("starts completion when the caret lands in empty begin braces", async () => {
     const target = editor("x|\n\\begin{}", [
       autocompletion({ override: [source] }),
-      openEnvironmentCompletion,
+      openArgumentCompletion,
     ]);
     target.dispatch({
       selection: { anchor: target.state.doc.length - 1 },
@@ -398,10 +478,31 @@ describe("openEnvironmentCompletion", () => {
     );
   });
 
+  it.each(["\\cite{", "\\citep[p.~3]{", "\\eqref{", "\\includegraphics[width=1cm]{", "\\usepackage{", "\\hyperref["])(
+    "opens the argument list once the caret lands in %s",
+    async (opener) => {
+      const closer = opener.endsWith("[") ? "]" : "}";
+      const target = editor(`x|\n${opener}${closer}`, [autocompletion({ override: [source] }), openArgumentCompletion]);
+      target.dispatch({ selection: { anchor: target.state.doc.length - 1 } });
+      await vi.waitFor(() => expect(completionStatus(target.state)).not.toBeNull());
+    },
+  );
+
+  it.each(["\\textbf{", "\\\\cite{", "% \\cite{"])("stays closed in %s}", async (opener) => {
+    const target = editor(`x|\n${opener}}`, [
+      latexLanguage(),
+      autocompletion({ override: [source] }),
+      openArgumentCompletion,
+    ]);
+    target.dispatch({ selection: { anchor: target.state.doc.length - 1 } });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(completionStatus(target.state)).toBeNull();
+  });
+
   it("leaves completion closed elsewhere", async () => {
     const target = editor("\\begin{itemize}|", [
       autocompletion({ override: [source] }),
-      openEnvironmentCompletion,
+      openArgumentCompletion,
     ]);
     target.dispatch({ selection: { anchor: 3 } });
     await new Promise((resolve) => setTimeout(resolve, 20));

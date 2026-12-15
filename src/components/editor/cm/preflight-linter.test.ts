@@ -16,6 +16,7 @@ vi.mock("@/lib/toast", async (importOriginal) => ({
   notifyError: mocks.notifyError,
 }));
 
+import { proofreadingCardFor } from "../../../../packages/editor/src/diagnostic-card";
 import { preflightDiagnostics } from "./preflight-linter";
 
 const TYPST_ENGINE = {
@@ -135,6 +136,15 @@ describe("writing diagnostics", () => {
     const shift = "Moved. ".length;
     writing?.actions?.[0].apply(view, (writing?.from ?? 0) + shift, (writing?.to ?? 0) + shift);
     expect(state.doc.toString()).toBe("Moved. Convolutional neural network (CNN) works.");
+  });
+
+  it("shows the fix as a suggestion and Ignore in the card footer with the project icon", async () => {
+    const text = "Convolutional neural network(CNN) works.";
+    const diagnostics = await preflightDiagnostics(text, "latex");
+    const writing = diagnostics.find((diagnostic) => text.slice(diagnostic.from, diagnostic.to) === "network(CNN)");
+    const card = writing ? proofreadingCardFor(writing) : null;
+    expect(card?.suggestions.map((suggestion) => suggestion.label)).toEqual(["Add a space"]);
+    expect(card?.ignores.map((ignore) => [ignore.label, ignore.icon])).toEqual([["Ignore", "project"]]);
   });
 
   it("offers Ignore on a Preflight hint and remembers it for the project", async () => {

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildLibrary,
   type LayerId,
+  listMatches,
   type ParsedSnippetFile,
   parseSnippetFile,
   renderBody,
@@ -122,12 +123,20 @@ describe("bundled and fetched packs", () => {
     expect(snippets.byId("at.alpha")?.collection).toBe("fast-math-latex");
   });
 
-  it("writes Fast math only as you type and mostly in math", () => {
+  it("writes Fast math as you type and mostly in math, leaving Typst's own math names to Tab", () => {
     for (const collection of ["fast-math-latex", "fast-math-typst"]) {
       const list = records(collection);
-      expect(list.every((record) => record.expand === "auto")).toBe(true);
       expect(list.filter((record) => record.place !== "math").map((record) => record.trigger)).toEqual(["mk", "dm"]);
     }
+    expect(records("fast-math-latex").every((record) => record.expand === "auto")).toBe(true);
+    const typst = records("fast-math-typst").filter((record) => record.expand !== "auto");
+    expect(typst.map((record) => [record.trigger, record.expand])).toEqual([
+      ["sum", "tab"],
+      ["lim", "tab"],
+      ["cases", "tab"],
+      ["sq", "tab"],
+      ["norm", "tab"],
+    ]);
   });
 
   it("renders the Fast math bodies as the spec writes them", () => {
@@ -142,7 +151,12 @@ describe("bundled and fetched packs", () => {
     expect(text(latex, "fm.subscript")).toBe("x_1");
     expect(text(latex, "fm.postfix-fraction")).toBe("\\frac{x}{}");
     expect(text(typst, "fm-typst.display-math")).toBe("$  $");
-    expect(text(typst, "fm-typst.varepsilon")).toBe("epsilon.alt");
+    expect(text(typst, "fm-typst.epsilon")).toBe("epsilon.alt");
+    expect(text(typst, "fm-typst.varepsilon")).toBe("epsilon");
+    expect(text(typst, "fm-typst.phi")).toBe("phi.alt");
+    expect(text(typst, "fm-typst.varphi")).toBe("phi");
+    expect(text(typst, "fm-typst.sum")).toBe("sum_(i=1)^(n) ");
+    expect(text(typst, "fm-typst.dint")).toBe("integral_(a)^(b)  dif x");
     expect(text(typst, "fm-typst.bmatrix")).toBe('mat(delim: "[", )');
     expect(latex.get("fm.subscript")?.regex?.exec("$x1")?.slice(1)).toEqual(["x", "1"]);
     expect(latex.get("fm.postfix-fraction")?.regex?.exec("a+\\alpha/")?.slice(1)).toEqual(["\\alpha"]);
@@ -160,6 +174,27 @@ describe("bundled and fetched packs", () => {
       "\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{}\n  \\caption{Caption}\n  \\label{fig:caption}\n\\end{figure}",
     );
     expect(render(paper[2], "latex")).toContain("Method & Score & Time \\\\\n");
+    for (const language of ["latex", "typst"] as const) {
+      const starts = renderBody(figure.bodies[language] ?? [], ENV)
+        .fields.filter((field) => field.index > 0)
+        .map((field) => field.ranges[0].from);
+      expect(starts).toEqual([...starts].sort((left, right) => left - right));
+    }
+    expect(render(paper[3], "typst")).toBe('#math.equation(block: true, numbering: "(1)", $  $) <eq:name>');
+  });
+
+  it("offers the Typst heading and list snippets only at the start of a line", () => {
+    const typst = buildLibrary({
+      files: [all.get("builtin-typst-slash")] as ParsedSnippetFile[],
+      disabledCollections: new Set(),
+      overrides: [],
+      disabledRegex: new Set(),
+    }).forLanguage("typst");
+    const offered = (line: string) =>
+      listMatches(typst, { language: "typst", lineBefore: line }, "/").map((record) => record.id);
+    const blocks = ["typst.slash.heading", "typst.slash.list", "typst.slash.enum", "typst.slash.terms"];
+    expect(offered("  /")).toEqual(expect.arrayContaining(blocks));
+    expect(offered("Text /").filter((id) => blocks.includes(id))).toEqual([]);
   });
 
   it("lists the fetched packs in the index with their defaults", () => {

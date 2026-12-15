@@ -1059,6 +1059,7 @@
       "completion": {
         "environment": "standardmiljø i LaTeX",
         "documentEnvironment": "miljø i dokumentet",
+        "openEnvironment": "åpent miljø",
         "package": "LaTeX-pakke",
         "documentClass": "LaTeX-dokumentklasse",
         "label": "etikett",

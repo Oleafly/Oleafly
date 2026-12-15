@@ -1046,6 +1046,7 @@
       "completion": {
         "environment": "표준 LaTeX 환경",
         "documentEnvironment": "문서에 정의된 환경",
+        "openEnvironment": "열려 있는 환경",
         "package": "LaTeX 패키지",
         "documentClass": "LaTeX 문서 클래스",
         "label": "레이블",

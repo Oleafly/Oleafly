@@ -1072,6 +1072,7 @@
       "completion": {
         "environment": "ambiente LaTeX standard",
         "documentEnvironment": "ambiente del documento",
+        "openEnvironment": "ambiente aperto",
         "package": "pacchetto LaTeX",
         "documentClass": "classe di documento LaTeX",
         "label": "etichetta",
