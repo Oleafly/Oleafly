@@ -1080,12 +1080,35 @@ fn the_msi_removes_only_this_installs_verbs_and_keeps_them_across_upgrades() {
             element.name == "Custom" && element.attribute("Action") == Some("StopOleaflyHelper")
         })
         .unwrap_or_else(|| panic!("no Custom runs StopOleaflyHelper"));
-    assert_eq!(stop.attribute("Before"), Some("RemoveExistingProducts"));
+    assert_eq!(stop.attribute("Before"), Some("InstallValidate"));
     assert_eq!(stop.text, "Installed OR WIX_UPGRADE_DETECTED");
-    let stop_command = element("SetProperty", "StopOleaflyHelper");
+    let stop_action = element("CustomAction", "StopOleaflyHelper");
+    assert_eq!(stop_action.attribute("BinaryKey"), Some("WixCA"));
+    assert_eq!(stop_action.attribute("DllEntry"), Some("WixQuietExec64"));
+    assert_eq!(stop_action.attribute("Execute"), Some("immediate"));
+    assert_eq!(stop_action.attribute("Return"), Some("ignore"));
+    // An immediate WixQuietExec64 reads its command from this property.
+    let stop_command = element("SetProperty", "WixQuietExec64CmdLine");
     assert!(stop_command
         .attribute("Value")
         .is_some_and(|value| value.contains("daemon stop --wait 60 --force")));
+    assert_eq!(stop_command.attribute("Before"), Some("StopOleaflyHelper"));
+    assert_eq!(stop_command.attribute("Sequence"), Some("execute"));
+
+    // #626: Tauri's MajorUpgrade runs RemoveExistingProducts right after
+    // InstallInitialize, and Windows Installer fails the upgrade with error
+    // 2613 when anything that writes to the install script runs in between.
+    for custom in elements.iter().filter(|element| element.name == "Custom") {
+        let id = custom.attribute("Action").unwrap();
+        if element("CustomAction", id).attribute("Execute") == Some("deferred") {
+            assert_ne!(
+                custom.attribute("Before"),
+                Some("RemoveExistingProducts"),
+                "{id}"
+            );
+            assert_ne!(custom.attribute("After"), Some("InstallInitialize"), "{id}");
+        }
+    }
 
     let remove_tool = elements
         .iter()
@@ -1117,11 +1140,8 @@ fn the_msi_removes_only_this_installs_verbs_and_keeps_them_across_upgrades() {
     assert!(remove_run
         .text
         .contains("OLEAFLY_BACKGROUND_RUN ~<< OLEAFLY_INSTALL_PREFIX"));
-    for id in [
-        "StopOleaflyHelper",
-        "RemoveOleaflyCommandLineTool",
-        "RemoveOleaflyBackgroundRun",
-    ] {
+    // StopOleaflyHelper runs immediately, as checked above.
+    for id in ["RemoveOleaflyCommandLineTool", "RemoveOleaflyBackgroundRun"] {
         let action = element("CustomAction", id);
         assert_eq!(action.attribute("Execute"), Some("deferred"), "{id}");
         assert_eq!(action.attribute("Impersonate"), Some("yes"), "{id}");

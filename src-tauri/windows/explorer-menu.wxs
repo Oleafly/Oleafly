@@ -21,9 +21,16 @@
          Manager can't close it: it is asked to hand its tasks back and exit
          before any file is touched (an upgrade's removal of the old version
          included). Without a command-line tool there is no helper, and the
-         failed run is ignored. -->
-    <SetProperty Id="StopOleaflyHelper" Value="&quot;[INSTALLDIR]oleafly-cli.exe&quot; daemon stop --wait 60 --force" Before="StopOleaflyHelper" Sequence="execute" />
-    <CustomAction Id="StopOleaflyHelper" BinaryKey="WixCA" DllEntry="WixQuietExec64" Execute="deferred" Impersonate="yes" Return="ignore" />
+         failed run is ignored.
+         #626: it runs immediately, before InstallValidate, not deferred.
+         Tauri schedules RemoveExistingProducts right after
+         InstallInitialize, and Windows Installer allows nothing that writes
+         to the install script before it there: 0.4.8 to 0.4.15 put this step
+         there, and every MSI upgrade failed with error 2613. An immediate
+         action reads its command from WixQuietExec64CmdLine, not from
+         CustomActionData. -->
+    <SetProperty Id="WixQuietExec64CmdLine" Value="&quot;[INSTALLDIR]oleafly-cli.exe&quot; daemon stop --wait 60 --force" Before="StopOleaflyHelper" Sequence="execute" />
+    <CustomAction Id="StopOleaflyHelper" BinaryKey="WixCA" DllEntry="WixQuietExec64" Execute="immediate" Return="ignore" />
 
     <!-- 0.4.8 F1: the terminal command and its PATH entry, if this app
          installed them (the tool checks its own record), on a full
@@ -41,7 +48,7 @@
     <CustomAction Id="RemoveOleaflyBackgroundVerb" BinaryKey="WixCA" DllEntry="WixQuietExec64" Execute="deferred" Impersonate="yes" Return="ignore" />
 
     <InstallExecuteSequence>
-      <Custom Action="StopOleaflyHelper" Before="RemoveExistingProducts">Installed OR WIX_UPGRADE_DETECTED</Custom>
+      <Custom Action="StopOleaflyHelper" Before="InstallValidate">Installed OR WIX_UPGRADE_DETECTED</Custom>
       <Custom Action="RemoveOleaflyCommandLineTool" Before="RemoveFiles">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
       <Custom Action="RemoveOleaflyBackgroundRun" Before="InstallFinalize">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE AND OLEAFLY_BACKGROUND_RUN ~&lt;&lt; OLEAFLY_INSTALL_PREFIX</Custom>
       <Custom Action="RemoveOleaflyFolderVerb" Before="InstallFinalize">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE AND OLEAFLY_FOLDER_VERB ~= OLEAFLY_OWN_VERB</Custom>

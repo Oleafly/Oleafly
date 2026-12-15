@@ -1349,7 +1349,7 @@ fn the_windows_installer_stops_the_helper_and_removes_its_sign_in_entry() {
     assert!(uninstall.contains("!insertmacro OLEAFLY_STOP_BACKGROUND_HELPER"));
     let msi = include_str!("../../windows/explorer-menu.wxs");
     assert!(msi.contains(r#"oleafly-cli.exe&quot; daemon stop --wait 60 --force"#));
-    assert!(msi.contains(r#"<Custom Action="StopOleaflyHelper" Before="RemoveExistingProducts">"#));
+    assert!(msi.contains(r#"<Custom Action="StopOleaflyHelper" Before="InstallValidate">"#));
     assert!(msi.contains(r#"oleafly-cli.exe&quot; internal remove-command-line-tool"#));
     assert!(msi.contains(r#"<Custom Action="RemoveOleaflyCommandLineTool" Before="RemoveFiles">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>"#));
     assert!(msi.contains(&format!(r#"/v {} /f"#, login_item::HELPER.run_value)));
