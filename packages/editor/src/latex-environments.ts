@@ -16,6 +16,8 @@ import {
   type Command,
   type ViewUpdate,
 } from "@codemirror/view";
+import { isBackslashEscaped } from "@oleafly/latex";
+import { endingMatch } from "./completion-trigger";
 import { isLatexDocument, vimOwnsInput } from "./latex-structure-commands";
 import { inLatexIgnoredRegion, latexMaskedSlice } from "./latex-lexical";
 import { loadedSnippetRuntime } from "./snippets/loader";
@@ -31,8 +33,33 @@ const ENVIRONMENT_EDGE = /\\(begin|end)\s*\{([^{}]*)\}/gu;
 
 const ARGUMENT_PREFIX_LIMIT = 200;
 
-const COMPLETED_ARGUMENT_OPENER =
-  /(?<=(?:^|[^\\])(?:\\\\)*)\\(?:(?:begin|end|[A-Za-z]*cite[A-Za-z]*|[A-Za-z]*ref|usepackage|RequirePackage|documentclass|input|include|includeonly|includegraphics|bibliography|addbibresource|bibliographystyle)\*?(?:\[[^\]\n]*\])*\{|hyperref\s*\[)$/u;
+const ARGUMENT_OPENER = /\\([A-Za-z]+)\*?(?:\[[^\]\n]*\])*\{$|\\hyperref\s*\[$/gu;
+
+const LISTED_ARGUMENT_COMMANDS: ReadonlySet<string> = new Set([
+  "begin",
+  "end",
+  "usepackage",
+  "RequirePackage",
+  "documentclass",
+  "input",
+  "include",
+  "includeonly",
+  "includegraphics",
+  "bibliography",
+  "addbibresource",
+  "bibliographystyle",
+]);
+
+function opensListedArgument(name: string | undefined): boolean {
+  return name === undefined || LISTED_ARGUMENT_COMMANDS.has(name) || name.includes("cite") || name.endsWith("ref");
+}
+
+function completedArgumentOpener(text: string): boolean {
+  return (
+    endingMatch(ARGUMENT_OPENER, text, (match) => !isBackslashEscaped(text, match.index) && opensListedArgument(match[1])) !==
+    null
+  );
+}
 
 const OPEN_BEGIN_PREFIX = String.raw`\begin`;
 
@@ -361,7 +388,7 @@ export const openArgumentCompletion = ViewPlugin.fromClass(
       const range = update.state.selection.main;
       if (!range.empty) return;
       const before = update.state.sliceDoc(Math.max(0, range.head - ARGUMENT_PREFIX_LIMIT), range.head);
-      if (!COMPLETED_ARGUMENT_OPENER.test(before)) return;
+      if (!completedArgumentOpener(before)) return;
       if (inLatexIgnoredRegion(update.state, range.head)) return;
       if (update.state.sliceDoc(range.head, range.head + 1) !== (before.endsWith("[") ? "]" : "}")) return;
       const view = this.view;

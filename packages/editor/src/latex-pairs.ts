@@ -259,6 +259,11 @@ function promoteToDisplayMath(
   };
 }
 
+function closesDisplayMath(state: EditorState, pos: number): boolean {
+  const closing = mathContextAt(state, pos - 1);
+  return closing.inMath && closing.delimiter === "$" && closing.width === 2;
+}
+
 function dollarForRange(
   state: EditorState,
   range: SelectionRange,
@@ -293,11 +298,8 @@ function dollarForRange(
     return { changes: [], range: EditorSelection.cursor(pos + 1) };
   }
 
-  if (before === "$" && after === "$" && runBefore === 1 && runAfter === 1) {
-    const closing = mathContextAt(state, pos - 1);
-    if (closing.inMath && closing.delimiter === "$" && closing.width === 2) {
-      return { changes: [], range: EditorSelection.cursor(pos + 1) };
-    }
+  if (before === "$" && after === "$" && runBefore === 1 && runAfter === 1 && closesDisplayMath(state, pos)) {
+    return { changes: [], range: EditorSelection.cursor(pos + 1) };
   }
 
   if (

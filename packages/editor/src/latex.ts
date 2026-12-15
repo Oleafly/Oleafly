@@ -38,7 +38,7 @@ import {
 import { editorMessage, type EditorMessageKey } from "./messages";
 import {
   boundedCompletionContext,
-  LATEX_COMMAND_BEFORE,
+  latexCommandMatch,
   shouldRunCompletionSource,
 } from "./completion-trigger";
 
@@ -85,7 +85,9 @@ const commandNameCache = new WeakMap<LocalLatexCatalog, { corpus: LatexCorpusPro
 const environmentNameCache = new WeakMap<LocalLatexCatalog, Set<string>>();
 
 function bareName(label: string): string {
-  return label.replace(/^\\/u, "").replace(/[[{].*$/u, "");
+  const name = label.startsWith("\\") ? label.slice(1) : label;
+  const signature = name.search(/[[{]/u);
+  return signature < 0 ? name : name.slice(0, signature);
 }
 
 function withoutBareSignatureVariants(options: Completion[]): Completion[] {
@@ -101,7 +103,7 @@ function withoutBareSignatureVariants(options: Completion[]): Completion[] {
 export function editorLatexCommandNames(state: { doc: Text }): ReadonlySet<string> {
   const catalog = latexCatalog(state);
   const cached = commandNameCache.get(catalog);
-  if (cached && cached.corpus === corpusProvider) return cached.names;
+  if (cached?.corpus === corpusProvider) return cached.names;
   const table = packageCommands();
   const names = new Set(
     [
@@ -968,6 +970,12 @@ function uniqueCompletions(options: Completion[]): Completion[] {
   });
 }
 
+function referenceQuery(text: string): string {
+  if (text.endsWith("[")) return "";
+  if (text.includes("{")) return currentArgumentQuery(text);
+  return text.slice(text.lastIndexOf("[") + 1).trimStart();
+}
+
 function currentArgumentQuery(text: string): string {
   const open = text.lastIndexOf("{");
   const value = open >= 0 ? text.slice(open + 1) : text;
@@ -1215,11 +1223,7 @@ function referenceCitationCompletions(
   const refMatch = context.matchBefore(REFERENCE_ARGUMENT) ?? context.matchBefore(HYPERREF_LABEL);
   if (refMatch) {
     const labels = labelsInDocument(context.state);
-    const query = refMatch.text.endsWith("[")
-      ? ""
-      : refMatch.text.includes("{")
-        ? currentArgumentQuery(refMatch.text)
-        : refMatch.text.slice(refMatch.text.lastIndexOf("[") + 1).trimStart();
+    const query = referenceQuery(refMatch.text);
     return {
       from: context.pos - query.length,
       options: labels.map((label) =>
@@ -1294,22 +1298,29 @@ function delimiterSpecCompletion(
   });
 }
 
+function delimiterFamilyBefore(before: string) {
+  const match = DELIMITER_FAMILY_BEFORE.exec(before);
+  if (!match) return null;
+  const prefix = latexDelimiterPrefixBefore(before.slice(0, before.length - match[1].length));
+  if (!prefix || prefix.escapedSlash) return null;
+  const specs = latexDelimiterFamilySpecs(prefix);
+  return specs.length > 0 ? { length: match[0].length, specs } : null;
+}
+
+export function latexDelimiterFamilyBefore(before: string): boolean {
+  return delimiterFamilyBefore(before) !== null;
+}
+
 function delimiterFamilyCompletions(
   context: CompletionContext,
   guard: CompletionRequestGuard,
 ): CompletionResult | null {
-  const before = boundedCompletionContext(context.state, context.pos);
-  const match = DELIMITER_FAMILY_BEFORE.exec(before);
-  if (!match) return null;
-  const prefix = latexDelimiterPrefixBefore(
-    before.slice(0, before.length - match[1].length),
-  );
-  if (!prefix || prefix.escapedSlash) return null;
-  const options = latexDelimiterFamilySpecs(prefix).map((spec) =>
-    delimiterSpecCompletion(guard, spec),
-  );
-  if (options.length === 0) return null;
-  return { from: context.pos - match[0].length, options };
+  const family = delimiterFamilyBefore(boundedCompletionContext(context.state, context.pos));
+  if (!family) return null;
+  return {
+    from: context.pos - family.length,
+    options: family.specs.map((spec) => delimiterSpecCompletion(guard, spec)),
+  };
 }
 
 function commandCompletions(
@@ -1317,7 +1328,7 @@ function commandCompletions(
   guard: CompletionRequestGuard,
   explicitFallback: boolean,
 ): CompletionResult | null {
-  const cmdMatch = context.matchBefore(LATEX_COMMAND_BEFORE);
+  const cmdMatch = latexCommandMatch(context);
   if (!cmdMatch && !(explicitFallback && context.explicit)) return null;
   return {
     from: cmdMatch ? cmdMatch.from : context.pos,

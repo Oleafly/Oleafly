@@ -281,6 +281,16 @@ describe("normalising completion items", () => {
     expect(requestCompletion).not.toHaveBeenCalled();
   });
 
+  it("leaves a delimiter family after a size command to the editor", async () => {
+    for (const text of ["$\\left\\", "$\\bigl\\la", "$x \\right\\"]) {
+      activate(text);
+      requestCompletion.mockResolvedValue([{ label: "\\lambda" }]);
+      await expect(complete(text)).resolves.toBeNull();
+      deactivate?.();
+    }
+    expect(requestCompletion).not.toHaveBeenCalled();
+  });
+
   it("asks nothing inside a comment or a verbatim body", async () => {
     for (const text of ["% see \\sec", "\\begin{verbatim}\nraw \\stu"]) {
       activate(text);

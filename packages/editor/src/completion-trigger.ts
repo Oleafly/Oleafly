@@ -3,6 +3,7 @@ import type {
   CompletionSource,
 } from "@codemirror/autocomplete";
 import type { EditorState } from "@codemirror/state";
+import { isBackslashEscaped } from "@oleafly/latex";
 
 export const COMPLETION_CONTEXT_LIMIT = 2_048;
 
@@ -13,7 +14,6 @@ export type CompletionSyntax =
   | "bibtex"
   | "generic";
 
-export const LATEX_COMMAND_BEFORE = /(?<=(?:^|[^\\])(?:\\\\)*)\\[A-Za-z@]*$/u;
 const LATEX_SLASH_COMMAND = /(?<![\p{L}\p{N}\\])\/[A-Za-z]*$/u;
 const LATEX_AT_SHORTCUT = /@[A-Za-z()[\]{}|<>+\-*=.]*$/u;
 const MARKDOWN_ANCHOR = /\]\(#[\p{L}\p{M}\p{N}_:.+/-]*$/u;
@@ -120,9 +120,36 @@ function isLatexCommandCharacter(character: string): boolean {
     (character >= "a" && character <= "z");
 }
 
+export function latexCommandBefore(text: string): string | null {
+  let start = text.length;
+  while (start > 0 && isLatexCommandCharacter(text[start - 1])) start -= 1;
+  const backslash = start - 1;
+  if (backslash < 0 || text[backslash] !== "\\" || isBackslashEscaped(text, backslash)) return null;
+  return text.slice(backslash);
+}
+
+export function latexCommandMatch(context: CompletionContext): { from: number; to: number; text: string } | null {
+  const line = context.state.doc.lineAt(context.pos);
+  const typed = latexCommandBefore(context.state.sliceDoc(Math.max(line.from, context.pos - 250), context.pos));
+  return typed === null ? null : { from: context.pos - typed.length, to: context.pos, text: typed };
+}
+
+export function endingMatch(
+  pattern: RegExp,
+  text: string,
+  accept: (match: RegExpExecArray) => boolean,
+): RegExpExecArray | null {
+  pattern.lastIndex = 0;
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    if (accept(match)) return match;
+    pattern.lastIndex = match.index + 1;
+  }
+  return null;
+}
+
 function latexTriggered(before: string): boolean {
   if (
-    LATEX_COMMAND_BEFORE.test(before) ||
+    latexCommandBefore(before) !== null ||
     LATEX_SLASH_COMMAND.test(before) ||
     LATEX_AT_SHORTCUT.test(before)
   ) {

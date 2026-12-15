@@ -45,7 +45,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { HomeDock } from "@/components/library/HomeDock";
-import { HOME_CHROME_SURFACE } from "@/components/library/home-chrome";
 import { LeafLogo } from "@/components/layout/LeafLogo";
 import { markBootStage } from "@/lib/boot-telemetry";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
@@ -85,7 +84,7 @@ import { notifyError, toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
 import { appIconSource, useSettingsStore } from "@/store/settings";
-import { cn, isLinux, isWindows } from "@/lib/utils";
+import { CHROME_GLASS, cn, isLinux, isWindows } from "@/lib/utils";
 import {
   recycleProject,
   duplicateProject,
@@ -671,7 +670,7 @@ export function Library() {
         <LayoutToggle
           value={projectLayout}
           onChange={setProjectLayout}
-          className={cn(HOME_CHROME_SURFACE, (isWindows || isLinux) && "mr-3")}
+          className={cn(CHROME_GLASS, (isWindows || isLinux) && "mr-3")}
         />
       ) : null}
       <WindowControls />
@@ -978,7 +977,7 @@ export function Library() {
           total: formatNumber(projects.length),
         })}
         clearLabel={t(($) => $.library.home.clearSearch)}
-        className={cn(HOME_CHROME_SURFACE, "h-11 flex-1 rounded-2xl")}
+        className={cn(CHROME_GLASS, "h-11 flex-1 rounded-2xl")}
       />
     ) : (
       <span />
@@ -1001,7 +1000,7 @@ export function Library() {
               disabled={busy}
               aria-label={t(($) => $.library.home.import)}
               className={cn(
-                HOME_CHROME_SURFACE,
+                CHROME_GLASS,
                 "size-10 rounded-2xl p-0 text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
               )}
             >
@@ -1024,7 +1023,7 @@ export function Library() {
             closeOnClick={false}
             className="flex w-96 flex-col gap-3 rounded-2xl p-4"
             triggerClassName={cn(
-              HOME_CHROME_SURFACE,
+              CHROME_GLASS,
               "size-10 rounded-2xl p-0",
             )}
             trigger={

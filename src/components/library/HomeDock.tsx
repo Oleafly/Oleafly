@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ThemeMenu } from "@/components/layout/ThemeControls";
 import { isNoteProject } from "@/lib/library-projects";
-import { cn, isMac } from "@/lib/utils";
+import { CHROME_GLASS, cn, isMac } from "@/lib/utils";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { intentProps } from "@/lib/preloadable";
 import { useFilesStore } from "@/store/files";
@@ -14,7 +14,6 @@ import { useShortcutKey } from "@/store/shortcuts";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { useSettingsStore } from "@/store/settings";
 import { openDiagramComposerChooser, openNotes, openToolsGallery } from "@/features/open-tool";
-import { HOME_CHROME_SURFACE } from "@/components/library/home-chrome";
 import { CLOUD_ATTENTION_HINT_ID } from "@/components/cloud/cloud-attention";
 
 const DOCK_BUTTON_SHAPE = "rounded-full hover:scale-[1.2]";
@@ -170,7 +169,7 @@ export function HomeDock() {
           data-placement="bottom"
           className={cn(
             "pointer-events-auto flex items-center gap-2 rounded-2xl p-1.5",
-            HOME_CHROME_SURFACE,
+            CHROME_GLASS,
           )}
         >
           {items}
@@ -194,7 +193,7 @@ export function HomeDock() {
         data-placement={dockPlacement}
         className={cn(
           "pointer-events-auto flex flex-col items-center gap-2 rounded-2xl p-1.5",
-          HOME_CHROME_SURFACE,
+          CHROME_GLASS,
         )}
       >
         {items}

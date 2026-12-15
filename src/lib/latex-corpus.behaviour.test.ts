@@ -274,6 +274,15 @@ describe("every command the editor offers", () => {
     await catalogsReady(installProject(head));
   });
 
+  it.each(["left", "right", "middle", "bigl", "Biggr"])("keeps the list to delimiters after \\%s\\", async (size) => {
+    const view = editor(head);
+    for (const character of `\\${size}\\`) input(view, character);
+    await vi.waitFor(() => expect(completionStatus(view.state)).toBe("active"), { interval: 1, timeout: 3_000 });
+    const labels = currentCompletions(view.state).map((option) => option.displayLabel ?? option.label);
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels.filter((label) => !label.startsWith(`\\${size}`))).toEqual([]);
+  });
+
   it("loads every core command into the list", () => {
     const labels = new Set(options().map((option) => option.displayLabel ?? option.label));
     const missing = CORE.commands

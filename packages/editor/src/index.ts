@@ -29,6 +29,7 @@ export {
   latexMathLanguage,
   latexCompletions,
   latexCommandCompletions,
+  latexDelimiterFamilyBefore,
   latexReferenceCitationCompletions,
   setBibKeysProvider,
   setLatexCorpusProvider,
@@ -62,8 +63,9 @@ export {
   type LatexPairOptions,
 } from "./latex-pairs";
 export {
+  endingMatch,
   gateCompletionSource,
-  LATEX_COMMAND_BEFORE,
+  latexCommandBefore,
   shouldRunCompletionSource,
   type CompletionSyntax,
 } from "./completion-trigger";

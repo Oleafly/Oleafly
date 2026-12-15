@@ -49,8 +49,10 @@ import {
   editorColor,
   insertSnippetTemplate,
   editorLatexCommandNames,
+  endingMatch,
   inLatexIgnoredRegion,
-  LATEX_COMMAND_BEFORE,
+  latexCommandBefore,
+  latexDelimiterFamilyBefore,
   refinableResult,
 } from "@oleafly/editor";
 import { i18n } from "@/i18n";
@@ -550,8 +552,18 @@ async function synchronizedDocument(path: string, text: string, signal: AbortSig
   }
 }
 const LATEX_COMMAND_TOKEN = /^[\p{L}@]*$/u;
-const PROJECT_OWNED_ARGUMENT =
-  /\\(?:begin|end|label|[A-Za-z]*cite[A-Za-z]*|[A-Za-z]*ref[A-Za-z]*)\*?\s*(?:\[[^\]\n]*\]\s*)*\{[^{}]*$|\\hyperref\s*\[[^\]\n]*$/u;
+const OPEN_ARGUMENT = /\\([A-Za-z]+)\*?\s*(?:\[[^\]\n]*\]\s*)*\{[^{}]*$|\\hyperref\s*\[[^\]\n]*$/gu;
+const PROJECT_OWNED_COMMANDS: ReadonlySet<string> = new Set(["begin", "end", "label"]);
+const TYPST_WORD_BEFORE = /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]*$/u;
+const LATEX_WORD_BEFORE = /(?:[\\#<]|(?<![\p{L}\p{M}\p{N}_:./@-]))[\p{L}\p{M}\p{N}_:./@-]*$/u;
+
+function projectOwnsArgument(before: string): boolean {
+  return (
+    endingMatch(OPEN_ARGUMENT, before, ([, name]) =>
+      name === undefined || PROJECT_OWNED_COMMANDS.has(name) || name.includes("cite") || name.includes("ref"),
+    ) !== null
+  );
+}
 const LATEX_ARGUMENT_TOKEN = /^[\p{L}\p{M}\p{N}_:./@-]*$/u;
 const TYPST_TOKEN = /^[\p{L}\p{M}\p{N}_-]*$/u;
 const TYPST_CONTEXT_CHARS = 20_000;
@@ -563,11 +575,50 @@ function shouldRequestLatexCompletion(context: CompletionContext): boolean {
     context.pos,
   );
   return (
-    LATEX_COMMAND_BEFORE.test(before) ||
+    latexCommandBefore(before) !== null ||
     /\\(?:usepackage|documentclass)\s*(?:\[[^\]]*\])?\{[^{}]*$/u.test(
       before,
     )
   );
+}
+
+function latexLeavesServer(context: CompletionContext): boolean {
+  if (inLatexIgnoredRegion(context.state, context.pos)) return true;
+  if (!shouldRequestLatexCompletion(context)) return true;
+  const before = context.state.sliceDoc(Math.max(0, context.pos - 300), context.pos);
+  return projectOwnsArgument(before) || latexDelimiterFamilyBefore(before);
+}
+
+function requestTrigger(
+  typst: boolean,
+  text: string,
+  context: CompletionContext,
+  triggerCharacters: readonly string[],
+): CompletionRequestTrigger | null {
+  if (!typst) return { triggerKind: 1 };
+  return typstCompletionTrigger(
+    text.slice(Math.max(0, context.pos - TYPST_CONTEXT_CHARS), context.pos),
+    context.explicit,
+    triggerCharacters,
+  );
+}
+
+function withoutPackageArgumentMismatches(options: Completion[], text: string, pos: number): Completion[] {
+  const argumentFilter = packageArgumentLabelFilter(text.slice(Math.max(0, pos - 200), pos));
+  return argumentFilter ? options.filter((option) => argumentFilter(String(option.label))) : options;
+}
+
+function completionResultFor(
+  options: Completion[],
+  from: number,
+  shape: Readonly<{ complete: boolean; latexCommand: boolean; typst: boolean }>,
+): CompletionResult {
+  if (shape.latexCommand) {
+    return { from: from + 1, options, ...(shape.complete ? { validFor: LATEX_COMMAND_TOKEN } : {}) };
+  }
+  const result: CompletionResult = { from, options, filter: false };
+  if (!shape.complete) return result;
+  return refinableResult(result, shape.typst ? TYPST_TOKEN : LATEX_ARGUMENT_TOKEN, matchTextOf);
 }
 
 export const languageServiceCompletion: CompletionSource = async (
@@ -577,11 +628,7 @@ export const languageServiceCompletion: CompletionSource = async (
   const path = files.activePath;
   if (!path || !LANGUAGE_SERVICE_PATH.test(path)) return null;
   const typst = TYPST_PATH.test(path);
-  if (!typst && inLatexIgnoredRegion(context.state, context.pos)) return null;
-  if (!typst && !shouldRequestLatexCompletion(context)) return null;
-  if (!typst && PROJECT_OWNED_ARGUMENT.test(context.state.sliceDoc(Math.max(0, context.pos - 300), context.pos))) {
-    return null;
-  }
+  if (!typst && latexLeavesServer(context)) return null;
   const text = context.state.doc.toString();
   const abort = new AbortController();
   context.addEventListener("abort", () => abort.abort(), {
@@ -591,19 +638,9 @@ export const languageServiceCompletion: CompletionSource = async (
   if (!current?.session.client.supports("completion")) {
     return null;
   }
-  const trigger: CompletionRequestTrigger | null = typst
-    ? typstCompletionTrigger(
-        text.slice(Math.max(0, context.pos - TYPST_CONTEXT_CHARS), context.pos),
-        context.explicit,
-        current.session.client.capabilities.completionTriggerCharacters,
-      )
-    : { triggerKind: 1 };
+  const trigger = requestTrigger(typst, text, context, current.session.client.capabilities.completionTriggerCharacters);
   if (!trigger) return null;
-  const token = context.matchBefore(
-    typst
-      ? /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]*$/u
-      : /(?:[\\#<]|(?<![\p{L}\p{M}\p{N}_:./@-]))[\p{L}\p{M}\p{N}_:./@-]*$/u,
-  );
+  const token = context.matchBefore(typst ? TYPST_WORD_BEFORE : LATEX_WORD_BEFORE);
   const fallbackFrom = token?.from ?? context.pos;
   const latexCommand =
     !typst && /^\\[\p{L}@]*$/u.test(text.slice(fallbackFrom, context.pos));
@@ -646,23 +683,10 @@ export const languageServiceCompletion: CompletionSource = async (
       latexCommand,
       latexCommand ? editorLatexCommandNames(context.state) : null,
     );
-    const argumentFilter = packageArgumentLabelFilter(
-      text.slice(Math.max(0, context.pos - 200), context.pos),
-    );
-    const options = argumentFilter
-      ? normalized.filter((option) =>
-          argumentFilter(String(option.label)),
-        )
-      : normalized;
+    const options = withoutPackageArgumentMismatches(normalized, text, context.pos);
     if (options.length === 0) return null;
     const complete = !(isRecord(response) && response.isIncomplete === true);
-    if (latexCommand) {
-      return { from: fallbackFrom + 1, options, ...(complete ? { validFor: LATEX_COMMAND_TOKEN } : {}) };
-    }
-    const result: CompletionResult = { from: fallbackFrom, options, filter: false };
-    return complete
-      ? refinableResult(result, typst ? TYPST_TOKEN : LATEX_ARGUMENT_TOKEN, matchTextOf)
-      : result;
+    return completionResultFor(options, fallbackFrom, { complete, latexCommand, typst });
   } catch {
     return null;
   }

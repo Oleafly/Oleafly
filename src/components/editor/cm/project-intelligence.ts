@@ -17,7 +17,8 @@ import {
   editorLatexCommandNames,
   editorLatexEnvironmentNames,
   innermostOpenEnvironment,
-  LATEX_COMMAND_BEFORE,
+  latexCommandBefore,
+  latexDelimiterFamilyBefore,
   narrowOptions,
   rankedMatches,
   REFERENCE_COMPLETION_COMMANDS,
@@ -815,9 +816,9 @@ function commandCompletion(
   args: LatexCompletionArgs,
 ): LatexCompletionOutcome {
   const { context, snapshot, guard, before } = args;
-  const command = LATEX_COMMAND_BEFORE.exec(before);
-  if (command) {
-    const query = command[0].slice(1);
+  const command = latexCommandBefore(before);
+  if (command !== null && !latexDelimiterFamilyBefore(before)) {
+    const query = command.slice(1);
     const editorCommands = editorLatexCommandNames(context.state);
     const project = definitionOptions(
       snapshot,

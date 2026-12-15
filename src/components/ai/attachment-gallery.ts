@@ -21,15 +21,15 @@ export function galleryImages(lists: Iterable<readonly AttachmentMeta[] | undefi
 export const AttachmentGalleryContext = createContext<readonly AttachmentMeta[] | null>(null);
 
 export function useGallery(count: number, start: number) {
-  const [chosen, setIndex] = useState(start);
+  const [chosen, setChosen] = useState(start);
   const index = Math.min(chosen, count - 1);
   const nav =
     count > 1
       ? {
           position: index + 1,
           count,
-          onPrevious: index > 0 ? () => setIndex(index - 1) : undefined,
-          onNext: index < count - 1 ? () => setIndex(index + 1) : undefined,
+          onPrevious: index > 0 ? () => setChosen(index - 1) : undefined,
+          onNext: index < count - 1 ? () => setChosen(index + 1) : undefined,
         }
       : undefined;
   return { index, nav };
