@@ -148,26 +148,37 @@ function namedCommandEndsAt(text: string, end: number, spaced: boolean, accept: 
   return start < at && text[start - 1] === "\\" && accept(start - 1, text.slice(start, at));
 }
 
+interface OptionGroupOpening {
+  readonly command: boolean;
+  readonly earlierGroup: number;
+}
+
+function optionGroupOpening(text: string, close: number, spaced: boolean, accept: CommandAccept): OptionGroupOpening {
+  let earlierGroup = -1;
+  for (let cursor = close - 2; cursor >= 0 && text[cursor] !== "]" && text[cursor] !== "\n"; cursor -= 1) {
+    if (text[cursor] !== "[") continue;
+    const before = spaced ? trimWhitespaceBackward(text, cursor) : cursor;
+    if (text[before - 1] === "]") earlierGroup = cursor;
+    else if (namedCommandEndsAt(text, cursor, spaced, accept)) return { command: true, earlierGroup };
+  }
+  return { command: false, earlierGroup };
+}
+
 export function commandWithOptionsEndsAt(text: string, end: number, spaced: boolean, accept: CommandAccept): boolean {
   let at = end;
   for (;;) {
     const close = spaced ? trimWhitespaceBackward(text, at) : at;
     if (text[close - 1] !== "]") return namedCommandEndsAt(text, at, spaced, accept);
-    let earlierGroup = -1;
-    for (let cursor = close - 2; cursor >= 0 && text[cursor] !== "]" && text[cursor] !== "\n"; cursor -= 1) {
-      if (text[cursor] !== "[") continue;
-      const before = spaced ? trimWhitespaceBackward(text, cursor) : cursor;
-      if (text[before - 1] === "]") earlierGroup = cursor;
-      else if (namedCommandEndsAt(text, cursor, spaced, accept)) return true;
-    }
-    if (earlierGroup < 0) return false;
-    at = earlierGroup;
+    const opening = optionGroupOpening(text, close, spaced, accept);
+    if (opening.command) return true;
+    if (opening.earlierGroup < 0) return false;
+    at = opening.earlierGroup;
   }
 }
 
 export function hyperrefOptionEndsAt(text: string, end: number, accept: CommandAccept): boolean {
   const at = trimWhitespaceBackward(text, end);
-  return text.slice(at - 9, at) === "\\hyperref" && accept(at - 9, "hyperref");
+  return text.slice(at - 9, at) === String.raw`\hyperref` && accept(at - 9, "hyperref");
 }
 
 function latexTriggered(before: string): boolean {

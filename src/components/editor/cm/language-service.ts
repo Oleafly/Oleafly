@@ -570,7 +570,7 @@ function insideHyperrefOption(before: string): boolean {
 
 function projectOwnsArgument(before: string): boolean {
   const brace = before.lastIndexOf("{");
-  if (brace >= 0 && before.indexOf("}", brace) < 0) {
+  if (brace >= 0 && !before.includes("}", brace)) {
     if (commandWithOptionsEndsAt(before, brace, true, (_backslash, name) => projectOwnsCommand(name))) return true;
   }
   return insideHyperrefOption(before);
