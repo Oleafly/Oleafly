@@ -17,7 +17,8 @@
     "./pdfDocumentOptions": "./src/pdfDocumentOptions.ts",
     "./pdfWorkerRuntime": "./src/pdfWorkerRuntime.ts",
     "./pdfStandalone": "./src/pdfStandalone.ts",
-    "./pdfWords": "./src/pdfWords.ts"
+    "./pdfWords": "./src/pdfWords.ts",
+    "./caretAtPoint": "./src/caretAtPoint.ts"
   },
   "dependencies": {
     "@oleafly/i18n-contract": "workspace:*",

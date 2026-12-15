@@ -7,6 +7,7 @@ import type {
 } from "pdfjs-dist/web/pdf_viewer.mjs";
 import "pdfjs-dist/web/pdf_viewer.css";
 import { registerPdfView, clearPdfView, pageClickToBp, renderPageClip, type PdfClipRenderer } from "./pdfController";
+import { caretAtPoint } from "./caretAtPoint";
 import { pdfDocumentOptions } from "./pdfDocumentOptions";
 import {
   closePdfTask,
@@ -270,17 +271,6 @@ function wordInSpan(span: HTMLElement, clientX: number): ClickedWord | null {
       ? wordRangeAtHorizontalPosition(text, rect.left, rect.width, clientX)
       : wordRangeInText(text, measured);
   return word ? clickedWord(span, text, word) : null;
-}
-
-function caretAtPoint(clientX: number, clientY: number): { node: Node | null; offset: number } {
-  const d = document as Document & {
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-  };
-  const range = d.caretRangeFromPoint?.(clientX, clientY); // WebKit + Chromium
-  if (range) return { node: range.startContainer, offset: range.startOffset };
-  const pos = d.caretPositionFromPoint?.(clientX, clientY); // Firefox / standard
-  return pos ? { node: pos.offsetNode, offset: pos.offset } : { node: null, offset: 0 };
 }
 
 function wordAtPoint(

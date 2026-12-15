@@ -1,3 +1,5 @@
+import { caretAtPoint } from "@oleafly/preview/caretAtPoint";
+
 interface MenuKeyEvent {
   key: string;
   shiftKey: boolean;
@@ -53,10 +55,10 @@ const KEEPS_NATIVE_MENU = ":read-write, [readonly]:not([type=checkbox]), img, a[
 function clickInsideSelection(event: MouseEvent, document: Document): boolean {
   const selection = document.getSelection();
   if (!selection || selection.isCollapsed) return false;
-  const point = document.caretRangeFromPoint?.(event.clientX, event.clientY);
-  if (!point) return false;
+  const point = caretAtPoint(event.clientX, event.clientY, document);
+  if (!point.node) return false;
   for (let index = 0; index < selection.rangeCount; index += 1) {
-    if (selection.getRangeAt(index).isPointInRange(point.startContainer, point.startOffset)) return true;
+    if (selection.getRangeAt(index).isPointInRange(point.node, point.offset)) return true;
   }
   return false;
 }
