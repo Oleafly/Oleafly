@@ -208,7 +208,7 @@ describe("Typst's own math names typed by hand", () => {
         const host = HOSTS.typst[place] as string;
         const { view, port } = editorFor("typst", host);
         type(view, name);
-        expect(view.state.doc.toString()).toBe(host.replace("|", name));
+        expect(view.state.doc.toString()).toBe(host.replaceAll("|", name));
         expect(vi.mocked(port.onAutoExpanded)).not.toHaveBeenCalled();
         destroyViews();
       }

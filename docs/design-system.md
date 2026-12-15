@@ -193,7 +193,11 @@ drawings use the theme tokens, so they follow light, dark and the accent
 colour, with the accent kept to one detail per scene. A new empty state gets a
 new scene in the same style: soft grey shapes, dashed outlines for what is
 missing, and one accent mark. Pass `className="max-w-[9rem]"` in sidebars and
-narrow panels.
+narrow panels. The scenes themselves live in `ui/empty-art-scenes.tsx` and load
+just after startup, so they stay out of the first bundle. `EmptyArt` draws its
+frame straight away, so nothing moves when a scene arrives. A new large scene
+also needs its name in `LARGE_EMPTY_ART` in `ui/empty-art.tsx`; the compiler
+flags a mismatch.
 
 An error line under a form or an action is an `InlineAlert` from
 `ui/inline-alert.tsx`: red text on a red tint that screen readers announce as

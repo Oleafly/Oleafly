@@ -102,7 +102,7 @@ function resolvePlaceholders(snippet: string): string {
   for (let round = 0; round < 8; round += 1) {
     const next = text
       .replace(/\$\{\}/gu, "")
-      .replace(/\$\{\d+\|([^|}]*)(?:,[^|}]*)*\|\}/gu, "$1")
+      .replace(/\$\{\d+\|([^|},]*)[^|}]*\|\}/gu, "$1")
       .replace(/\$\{\d+:([^${}]*)\}/gu, "$1")
       .replace(/\$\{\d+\}|\$\d+/gu, "");
     if (next === text) break;
