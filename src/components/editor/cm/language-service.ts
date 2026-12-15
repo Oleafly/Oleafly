@@ -59,6 +59,7 @@ import {
 import { i18n } from "@/i18n";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
+import { projectLatexCommandNames } from "./project-intelligence";
 
 const LANGUAGE_SERVICE_PATH =
   /\.(?:tex|latex|ltx|sty|cls|typ)$/i;
@@ -632,6 +633,10 @@ function completionResultFor(
   return refinableResult(result, shape.typst ? TYPST_TOKEN : LATEX_ARGUMENT_TOKEN, matchTextOf);
 }
 
+function commandsListedElsewhere(context: CompletionContext, text: string): ReadonlySet<string> {
+  return new Set([...editorLatexCommandNames(context.state), ...projectLatexCommandNames(context, text)]);
+}
+
 export const languageServiceCompletion: CompletionSource = async (
   context,
 ): Promise<CompletionResult | null> => {
@@ -692,7 +697,7 @@ export const languageServiceCompletion: CompletionSource = async (
       fallbackFrom,
       context.pos,
       latexCommand,
-      latexCommand ? editorLatexCommandNames(context.state) : null,
+      latexCommand ? commandsListedElsewhere(context, text) : null,
     );
     const options = withoutPackageArgumentMismatches(normalized, text, context.pos);
     if (options.length === 0) return null;
