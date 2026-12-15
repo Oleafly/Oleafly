@@ -93,15 +93,18 @@ function captureFreezeDiagnostics(outputDir: string) {
   }
 }
 
+const RELOAD_FRESH = `window.__TAURI_INTERNALS__.invoke("web_process_note_location", { location: null }).then(() => ${
+  productionE2e
+    ? `setTimeout(() => location.reload(), 0)`
+    : `import("/src/lib/tauri.ts").then(({ reloadViews }) => { void reloadViews(); })`
+})`;
+
 export async function reloadNativePage(page: TauriPage) {
   const mainWindow = await page.waitForWindow((window) => window.label === "main", {
     timeout: 20_000,
   });
   await mainWindow.evaluate(`window.__E2E_RELOAD_PENDING__ = true`);
-  const scheduleReload = productionE2e
-    ? `setTimeout(() => location.reload(), 0)`
-    : `import("/src/lib/tauri.ts").then(({ reloadViews }) => { void reloadViews(); })`;
-  await mainWindow.evaluate(scheduleReload);
+  await mainWindow.evaluate(RELOAD_FRESH);
   // 150s: a loaded CI runner (Windows especially) can take well over 20s to
   // tear down and re-create the webview, and macOS content-filter network
   // extensions (Proxyman Guard, Bitdefender) can stall the webview's vite
@@ -139,11 +142,7 @@ export async function reloadNativePage(page: TauriPage) {
       }
       if (parsed.reloadPending && Date.now() >= nextNudge) {
         nextNudge = Date.now() + 20_000;
-        await reloadedWindow.evaluate(
-          productionE2e
-            ? `setTimeout(() => location.reload(), 0)`
-            : `import("/src/lib/tauri.ts").then(({ reloadViews }) => { void reloadViews(); })`,
-        );
+        await reloadedWindow.evaluate(RELOAD_FRESH);
       }
     } catch (error) {
       lastState = String(error);
