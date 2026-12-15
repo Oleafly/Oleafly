@@ -47,7 +47,7 @@ describe("TypstToolbar visual switch", () => {
     expect(toggle).toHaveBeenCalledOnce();
     rerender(<TypstToolbar wysiwyg onToggleWysiwyg={toggle} />);
     expect(screen.getByTestId("editor-mode-visual")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(en.toolbar.visual)).toBeInTheDocument();
+    expect(screen.getByTestId("editor-mode-visual")).toHaveAccessibleName(en.toolbar.visual);
   });
 
   it("has no switch when the host offers no visual mode", () => {

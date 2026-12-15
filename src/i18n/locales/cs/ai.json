@@ -98,7 +98,9 @@
     "skipped": "{{name}} se neodeslal.",
     "dropUnreadable": "{{names}} se nepodařilo přečíst.",
     "notReplayed": "Soubory ze starší verze nelze odeslat znovu: {{names}}.",
-    "preview": "Zobrazit náhled {{name}}"
+    "preview": "Zobrazit náhled {{name}}",
+    "previousImage": "Předchozí obrázek",
+    "nextImage": "Další obrázek"
   },
   "chat": {
     "plan": {
@@ -264,11 +266,13 @@
       "noMicrophone": "Nebyl nalezen žádný mikrofon.",
       "noSpeech": "Nebyla zachycena žádná řeč. Zkontrolujte, zda je v nastavení diktování vybrán správný mikrofon.",
       "modelMissing": "Model pro diktování není stažený.",
-      "download": "Stáhnout model ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Stahuje se model ({{progress}})",
       "downloadFailed": "Stažení se nezdařilo: {{message}}",
-      "failed": "Diktování se nezdařilo: {{message}}"
+      "failed": "Diktování se nezdařilo: {{message}}",
+      "settingsMenu": "Nastavení diktování",
+      "model": "Model",
+      "notDownloaded": "Nestaženo",
+      "moreSettings": "Další nastavení diktování",
+      "chooseModel": "Vybrat model"
     }
   },
   "commands": {
@@ -570,8 +574,6 @@
     "loadEarlier": "Načíst starší aktivitu",
     "starting": "Spouští se {{agent}}",
     "startingFallback": "agent",
-    "readySubtitle": "{{agent}} je v tomto projektu připraven",
-    "projectSubtitle": "Pracuje se na projektu „{{project}}“",
     "signInFallback": "Přihlaste se přes CLI tohoto agenta a pak se znovu připojte.",
     "reconnectAfterSignIn": "Znovu připojit po přihlášení",
     "reconnect": "Znovu se připojit ke konverzaci",
@@ -1182,8 +1184,8 @@
     },
     "view": {
       "label": "Zobrazit",
-      "chat": "Agent",
-      "diff": "Porovnání"
+      "chat": "Chat s agentem",
+      "diff": "Prohlížeč rozdílů"
     },
     "approvalNotice": "{{title}} čeká na vaše schválení",
     "splitRight": "Rozdělit doprava",

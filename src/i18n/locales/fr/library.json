@@ -40,9 +40,9 @@
     "welcomeDescription": "Rédigez, compilez et relisez du LaTeX, du Typst et du Markdown. Gérez vos citations, relisez vos PDF, suivez vos modifications dans Git et travaillez avec les modèles d'IA de votre choix.",
     "loading": "Lecture de votre bibliothèque…",
     "noBookmarksTitle": "Aucun favori pour l'instant",
-    "noBookmarksDescription": "Survolez un livre et cliquez sur son marque-page pour en ajouter un.",
+    "noBookmarksDescription": "Survolez un livre et cliquez sur son marque-page pour en ajouter un",
     "noMatchesTitle": "Aucun résultat",
-    "noMatchesDescription": "Aucun projet ne correspond aux filtres actuels.",
+    "noMatchesDescription": "Aucun projet ne correspond aux filtres actuels",
     "columns": {
       "name": "Nom",
       "type": "Type",

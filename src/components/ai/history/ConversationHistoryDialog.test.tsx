@@ -171,7 +171,7 @@ describe("one list for every conversation of the project", () => {
     expect(rows().map((row) => row.dataset.kind)).toEqual(["builtin", "acp", "acp", "builtin"]);
   });
 
-  it("says what is known about each conversation on its second line, with its time on the right", async () => {
+  it("says what is known about each conversation on its second line, with its time on the right and its agent's logo", async () => {
     const projectId = project();
     seedChats(projectId, [
       { id: "chat", title: "Bibliography fixes", updatedAt: NOW.getTime() - 5 * 60_000, messages: TWO_MESSAGES },
@@ -200,7 +200,10 @@ describe("one list for every conversation of the project", () => {
       `Oleafly · GLM-5.3 · 2 messages ${history.relative.minutes.replace("{{count}}", "6")}`,
     );
     expect(within(rowOf("Bibliography fixes")).getByText(history.relative.minutes.replace("{{count}}", "5")).tagName).toBe("TIME");
-    expect(rowOf("Methods review").querySelector("svg.lucide-message-circle-more")).not.toBeNull();
+    expect(rowOf("Methods review").querySelector("svg.lucide-message-circle-more")).toBeNull();
+    await waitFor(() => expect(rowOf("Methods review").querySelector("button > span[aria-hidden] svg")).not.toBeNull());
+    expect(rowOf("Related work").querySelector("svg.lucide-message-circle-more")).toBeNull();
+    expect(rowOf("Related work").querySelector("button > span[aria-hidden].size-4")).not.toBeNull();
     expect(rowOf("Bibliography fixes").querySelector("svg.lucide-message-circle-more")).not.toBeNull();
   });
 

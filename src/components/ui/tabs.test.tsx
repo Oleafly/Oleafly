@@ -46,13 +46,14 @@ describe("Tabs", () => {
   it("keeps the shared radius, focus tint and active colours at every size", () => {
     renderTabs("sm");
     const list = screen.getByRole("tablist", { name: "Example views" });
-    expect(list.className).toContain("rounded-lg");
+    expect(list.className).toContain("rounded-full");
     expect(list.className).toContain("bg-muted");
     const trigger = screen.getByRole("tab", { name: "One" });
-    expect(trigger.className).toContain("rounded-md");
+    expect(trigger.className).toContain("rounded-full");
     expect(trigger.className).toContain("focus-visible:bg-focus");
     expect(trigger.className).not.toMatch(/(^|\s)\S*ring-/);
-    expect(list.querySelector("[data-sliding-highlight]")).toHaveClass("bg-background", "transition-[transform,width,height]");
+    expect(list.querySelector("[data-sliding-highlight]")).toHaveClass("bg-primary", "transition-[transform,width,height]");
+    expect(trigger.className).toContain("data-[state=active]:text-primary-foreground");
   });
 
   it("lets a trigger override the size it inherits from the list", () => {

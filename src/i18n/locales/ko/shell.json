@@ -70,7 +70,7 @@
     "tools": "도구"
   },
   "commandPalette": {
-    "empty": "결과를 찾지 못했습니다.",
+    "empty": "결과를 찾지 못했습니다",
     "label": "명령 팔레트",
     "placeholder": "명령을 입력하거나 검색하세요…"
   },
@@ -905,8 +905,8 @@
     }
   },
   "projectSearch": {
-    "hint": "이 프로젝트의 파일 전체에서 검색합니다.",
-    "noResults": "결과가 없습니다.",
+    "hint": "이 프로젝트의 파일 전체에서 검색합니다",
+    "noResults": "결과가 없습니다",
     "placeholder": "프로젝트에서 찾기…",
     "title": "검색"
   },
@@ -995,7 +995,7 @@
       "localFirst": "Oleafly는 로컬 우선입니다. 모든 프로젝트는 디스크에 있습니다:",
       "plainFolders": "각 프로젝트는 일반 폴더입니다. Git 기록은 선택 사항이며, Git 서버에 푸시하지 않는 한 아무것도 내 컴퓨터 밖으로 나가지 않습니다.",
       "recycleBin": {
-        "clearAll": "모두 비우기",
+        "clearAll": "휴지통 비우기",
         "clearFailed": "휴지통을 비우지 못했습니다.",
         "clearPartial_other": "프로젝트 {{count}}개를 완전히 삭제했습니다. 나머지는 휴지통에 그대로 있습니다.",
         "clearedCount_other": "프로젝트 {{count}}개를 완전히 삭제했습니다.",
@@ -1010,7 +1010,7 @@
         "deleteOne": "{{name}} 완전히 삭제",
         "deleted": "\"{{name}}\"을(를) 완전히 삭제했습니다.",
         "deletedAt": "{{date}} 삭제됨 · {{size}}",
-        "empty": "휴지통이 비어 있습니다.",
+        "empty": "휴지통이 비어 있습니다",
         "loading": "휴지통을 불러오는 중…",
         "restore": "복원",
         "restoreFailed": "\"{{name}}\"을(를) 복원하지 못했습니다.",

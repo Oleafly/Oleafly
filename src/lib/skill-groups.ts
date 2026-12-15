@@ -29,22 +29,21 @@ export interface SkillGroup {
   skills: SkillEntry[];
 }
 
+export function skillGroupKey(skill: Pick<SkillEntry, "tier" | "phase">): SkillPhase | "user" | "shelf" {
+  if (skill.tier === "shelf") return "shelf";
+  if (skill.phase && SKILL_PHASE_LABELS[skill.phase]) return skill.phase as SkillPhase;
+  return "user";
+}
+
 export function groupSkills(skills: readonly SkillEntry[]): SkillGroup[] {
   const byPhase = new Map<string, SkillEntry[]>();
   const yours: SkillEntry[] = [];
   const shelf: SkillEntry[] = [];
   for (const skill of skills) {
-    if (skill.tier === "shelf") {
-      shelf.push(skill);
-      continue;
-    }
-    if (skill.phase && SKILL_PHASE_LABELS[skill.phase]) {
-      const list = byPhase.get(skill.phase) ?? [];
-      list.push(skill);
-      byPhase.set(skill.phase, list);
-      continue;
-    }
-    yours.push(skill);
+    const key = skillGroupKey(skill);
+    if (key === "shelf") shelf.push(skill);
+    else if (key === "user") yours.push(skill);
+    else byPhase.set(key, [...(byPhase.get(key) ?? []), skill]);
   }
   const byName = (list: SkillEntry[]) => [...list].sort((a, b) => a.name.localeCompare(b.name));
   const groups: SkillGroup[] = [];

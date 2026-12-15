@@ -19,6 +19,7 @@ import { recordSavedInstructionUse } from "@/features/saved-instructions";
 import { pickedInstructions, rankSavedInstructions } from "@/lib/saved-instructions";
 import { logError } from "@/lib/log";
 import { useInlineEditStore } from "@/store/inlineEdit";
+import { cn, FROSTED } from "@/lib/utils";
 
 interface Action {
   id: string;
@@ -253,7 +254,7 @@ export function SelectionActionMenu() {
   return (
     <div ref={containerRef} className="fixed z-50" style={{ top: pos.top, left: pos.left }}>
       {expanded ? (
-        <div className="w-64 rounded-lg border bg-popover p-1 text-popover-foreground shadow-xl">
+        <div className={cn("w-64 rounded-lg border p-1 text-popover-foreground shadow-xl", FROSTED)}>
           <div className="mb-1 flex items-center gap-1 p-1">
             <Input
               ref={instructionRef}

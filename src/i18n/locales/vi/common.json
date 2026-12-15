@@ -136,5 +136,13 @@
     "styleRule": "Đang khởi tạo trình sửa quy tắc văn phong…",
     "figure": "Đang khởi tạo Chèn hình…",
     "saveSnippet": "Đang khởi tạo Lưu thành đoạn mã…"
+  },
+  "colorPicker": {
+    "area": "Độ bão hòa và độ sáng",
+    "areaValue": "Độ bão hòa {{saturation}}%, độ sáng {{brightness}}%",
+    "hue": "Sắc độ",
+    "eyedropper": "Chọn màu từ màn hình",
+    "format": "Định dạng màu",
+    "value": "Giá trị màu"
   }
 }

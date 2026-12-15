@@ -3,7 +3,7 @@ import { readJson, removeKey, writeJson } from "@/lib/local-storage";
 
 export type OrderMerge = (saved: readonly string[] | null, ids: readonly string[]) => string[];
 
-function parseOrder(value: unknown): string[] | null {
+export function parseOrder(value: unknown): string[] | null {
   if (!Array.isArray(value)) return null;
   return [...new Set(value.filter((id): id is string => typeof id === "string" && id !== ""))];
 }

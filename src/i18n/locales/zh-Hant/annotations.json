@@ -84,22 +84,22 @@
   "panel": {
     "title": "註解",
     "close": "關閉註解",
-    "empty": "在 PDF 上選取文字，然後選擇「意見」「刪除」「取代」或「插入」。也可以開啟「註解區域」，在數學式或圖片周圍拖出一個框。「用 AI 審閱」會讀取你的原始檔，並為找到的每個問題新增一則註解。",
+    "empty": "在 PDF 上選取文字，然後選擇「意見」「刪除」「取代」或「插入」。也可以開啟「註解區域」，在數學式或圖片周圍拖出一個框。「用 AI 審閱」會讀取你的原始檔，並為找到的每個問題新增一則註解",
     "failed": "無法儲存註解。{{error}}",
     "readOnly": "由較新版本的 Oleafly 儲存，更新後才能編輯。",
     "setAside": "無法讀取註解檔案，已新建一個。",
     "page": "第 {{page}} 頁",
     "quoted": "「{{quote}}」",
     "groups": {
-      "ai": "AI 審閱 · {{count}}",
-      "mine": "你的註解 · {{count}}",
-      "placing": "待放置 · {{count}}",
-      "done": "已完成 · {{count}}"
+      "ai": "AI 審閱",
+      "mine": "你的註解",
+      "placing": "待放置",
+      "done": "已完成"
     },
     "filter": {
       "label": "要顯示的註解",
-      "open": "未解決 {{n}}",
-      "done": "已完成 {{n}}",
+      "open": "未解決",
+      "done": "已完成",
       "all": "全部"
     },
     "notFound": "在新的 PDF 中找不到這段內容。",
@@ -128,8 +128,8 @@
     "loading": "正在載入註解",
     "resolveButton": "解決",
     "reopenButton": "重新開啟",
-    "noneOpen": "沒有未解決的註解。",
-    "noneDone": "還沒有已完成的註解。",
+    "noneOpen": "沒有未解決的註解",
+    "noneDone": "還沒有已完成的註解",
     "more": "更多",
     "revise": "修改",
     "apply": "套用",
@@ -164,7 +164,9 @@
       "acceptAll": "接受全部建議（{{n}}）",
       "revertAll": "全部還原",
       "rejectAll": "全部拒絕"
-    }
+    },
+    "emptyTitle": "尚無註解",
+    "actionsFor": "註解 {{number}} 的操作"
   },
   "export": {
     "delete": "刪除「{{quote}}」。{{comment}}",

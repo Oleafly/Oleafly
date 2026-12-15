@@ -84,22 +84,22 @@
   "panel": {
     "title": "Notlar",
     "close": "Notları kapat",
-    "empty": "PDF'te metin seçip Yorum, Sil, Değiştir veya Araya ekle'yi seçin. Ya da Bir alana not ekle'yi açıp bir denklemin veya şeklin çevresine kutu çizin. Yapay zekâ ile incele, kaynak dosyalarınızı okur ve bulduğu her sorun için bir not ekler.",
+    "empty": "PDF'te metin seçip Yorum, Sil, Değiştir veya Araya ekle'yi seçin. Ya da Bir alana not ekle'yi açıp bir denklemin veya şeklin çevresine kutu çizin. Yapay zekâ ile incele, kaynak dosyalarınızı okur ve bulduğu her sorun için bir not ekler",
     "failed": "Notlar kaydedilemedi. {{error}}",
     "readOnly": "Daha yeni bir Oleafly ile kaydedildi. Düzenlemek için güncelleyin.",
     "setAside": "Not dosyası okunamadı, bu yüzden yeni bir dosya başlatıldı.",
     "page": "s. {{page}}",
     "quoted": "“{{quote}}”",
     "groups": {
-      "ai": "Yapay zekâ incelemesi · {{count}}",
-      "mine": "Notlarınız · {{count}}",
-      "placing": "Yerleştirilmeli · {{count}}",
-      "done": "Tamamlananlar · {{count}}"
+      "ai": "Yapay zekâ incelemesi",
+      "mine": "Notlarınız",
+      "placing": "Yerleştirilmeli",
+      "done": "Tamamlananlar"
     },
     "filter": {
       "label": "Gösterilecek notlar",
-      "open": "Açık {{n}}",
-      "done": "Tamamlanan {{n}}",
+      "open": "Açık",
+      "done": "Tamamlanan",
       "all": "Tümü"
     },
     "notFound": "Bu bölüm yeni PDF'te bulunamadı.",
@@ -128,8 +128,8 @@
     "loading": "Notlar yükleniyor",
     "resolveButton": "Çöz",
     "reopenButton": "Yeniden aç",
-    "noneOpen": "Açık not yok.",
-    "noneDone": "Henüz tamamlanan not yok.",
+    "noneOpen": "Açık not yok",
+    "noneDone": "Henüz tamamlanan not yok",
     "more": "Diğer",
     "revise": "Revize et",
     "apply": "Uygula",
@@ -168,7 +168,9 @@
       "acceptAll": "Önerilenlerin tümünü kabul et ({{n}})",
       "revertAll": "Tümünü geri döndür",
       "rejectAll": "Tümünü reddet"
-    }
+    },
+    "emptyTitle": "Henüz not yok",
+    "actionsFor": "{{number}} numaralı not için işlemler"
   },
   "export": {
     "delete": "“{{quote}}” silinsin. {{comment}}",

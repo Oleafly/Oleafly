@@ -41,7 +41,11 @@ import * as api from "@/lib/research-tasks";
 import enResearchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
 import { useFilesStore } from "@/store/files";
 import { useResearchTasksStore } from "@/store/research-tasks";
-import { TaskOutputsSection } from "./TaskOutputsSection";
+import { TaskOutputsSection, useTaskOutputs } from "./TaskOutputsSection";
+
+function Outputs() {
+  return <TaskOutputsSection outputs={useTaskOutputs()} />;
+}
 
 function task(projectId: string): ResearchTask {
   return {
@@ -112,29 +116,29 @@ beforeEach(() => {
 
 describe("TaskOutputsSection view memory", () => {
   it("stays collapsed after the panel is closed and reopened", () => {
-    const first = render(<TaskOutputsSection />);
+    const first = render(<Outputs />);
     expect(toggle()).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(toggle());
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
     first.unmount();
 
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
 
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
   });
 
   it("starts another project open and restores the first project's choice on return", () => {
-    const first = render(<TaskOutputsSection />);
+    const first = render(<Outputs />);
     fireEvent.click(toggle());
     first.unmount();
 
     seed("outputs-b");
-    const second = render(<TaskOutputsSection />);
+    const second = render(<Outputs />);
     expect(toggle()).toHaveAttribute("aria-expanded", "true");
     second.unmount();
 
     seed("outputs-a");
-    render(<TaskOutputsSection />);
+    render(<Outputs />);
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
   });
 });

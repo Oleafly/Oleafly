@@ -9,7 +9,7 @@ import { useCopyStatus, type CopyStatus } from "@/components/ui/use-copy-status"
 import { CodeField } from "@/components/tools/CodeField";
 import { ToolSplitView } from "@/components/tools/ToolWorkspace";
 import { latexMathLanguage } from "@/components/editor/cm/latex";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { logError } from "@/lib/log";
 import { i18n } from "@/i18n";
@@ -320,14 +320,14 @@ export function EquationPreviewPanel({
               : t(($) => $.researchTools.equation.sourceHeading)}
           </span>
           <div className="relative isolate flex h-7 items-center rounded-full bg-muted p-0.5 text-xs font-medium">
-            <SlidingHighlight className="rounded-full bg-background shadow-sm" />
+            <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
             <button
               type="button"
               aria-pressed={!display}
               onClick={() => onDisplayChange(false)}
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
-                !display ? "text-foreground" : "text-muted-foreground",
+                !display ? ACCENT_HIGHLIGHT_TEXT : "text-muted-foreground",
               )}
             >
               {t(($) => $.researchTools.equation.inline)}
@@ -338,7 +338,7 @@ export function EquationPreviewPanel({
               onClick={() => onDisplayChange(true)}
               className={cn(
                 "rounded-full px-3 py-1 transition-colors",
-                display ? "text-foreground" : "text-muted-foreground",
+                display ? ACCENT_HIGHLIGHT_TEXT : "text-muted-foreground",
               )}
             >
               {t(($) => $.researchTools.equation.display)}

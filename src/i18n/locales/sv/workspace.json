@@ -63,7 +63,10 @@
     "copyPathFailed": "Sökvägen kopierades inte. Kontrollera åtkomsten till urklipp och försök igen."
   },
   "explorer": {
-    "resizeSections": "Ändra storlek på {{first}} och {{second}}"
+    "resizeSections": "Ändra storlek på {{first}} och {{second}}",
+    "sectionViews": "Avsnittsvyer",
+    "sectionViewsHint": "Ett markerat avsnitt visas här så fort det har innehåll. {{explorer}}, {{outline}} och {{structure}} är markerade från början.",
+    "sectionViewsAbout": "Om avsnittsvyer"
   },
   "intelligence": {
     "badges": {
@@ -125,8 +128,8 @@
     "ariaLabel": "Dokumentets disposition",
     "collapseHeading": "Fäll ihop {{title}}",
     "collapseAll": "Fäll ihop alla rubriker",
-    "empty": "Inga avsnitt eller inkluderingar i det här dokumentet.",
-    "emptyDetail": "Lägg till en avsnittsrubrik för att bygga en disposition att navigera i.",
+    "empty": "Inga avsnitt eller inkluderingar i det här dokumentet",
+    "emptyDetail": "Lägg till en avsnittsrubrik för att bygga en disposition att navigera i",
     "entryCount_one": "{{count}} post i dispositionen",
     "entryCount_other": "{{count}} poster i dispositionen",
     "expandHeading": "Expandera {{title}}",
@@ -195,6 +198,7 @@
     "closeOthers": "Stäng övriga",
     "closeTab": "Stäng {{title}}",
     "color": "Färg",
+    "customColor": "Anpassad färg",
     "dropRefused_one": "Filens namn innehåller ett styrtecken, så terminalen skriver inte in det.",
     "dropRefused_other": "{{count}} filnamn innehåller styrtecken, så terminalen skriver inte in dem.",
     "errors": {
@@ -229,6 +233,7 @@
     "newTerminal": "Ny terminal",
     "openInTerminal": "Öppna i terminalen",
     "settings": "Terminalinställningar",
+    "minimize": "Minimera terminalen",
     "starting": "Startar projektets shell…",
     "stop": {
       "closeMany": "Stäng terminalerna",

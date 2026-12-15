@@ -92,7 +92,9 @@
     "skipped": "{{name}} không được gửi.",
     "dropUnreadable": "Không đọc được {{names}}.",
     "notReplayed": "Không thể gửi lại tệp từ phiên bản cũ: {{names}}.",
-    "preview": "Xem trước {{name}}"
+    "preview": "Xem trước {{name}}",
+    "previousImage": "Ảnh trước",
+    "nextImage": "Ảnh tiếp theo"
   },
   "chat": {
     "plan": {
@@ -246,11 +248,13 @@
       "noMicrophone": "Không tìm thấy micrô nào.",
       "noSpeech": "Không nghe thấy giọng nói. Hãy kiểm tra xem đã chọn đúng micrô trong cài đặt đọc chính tả chưa.",
       "modelMissing": "Chưa tải xuống mô hình đọc chính tả.",
-      "download": "Tải xuống mô hình ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Đang tải xuống mô hình ({{progress}})",
       "downloadFailed": "Tải xuống thất bại: {{message}}",
-      "failed": "Đọc chính tả thất bại: {{message}}"
+      "failed": "Đọc chính tả thất bại: {{message}}",
+      "settingsMenu": "Cài đặt đọc chính tả",
+      "model": "Mô hình",
+      "notDownloaded": "Chưa tải xuống",
+      "moreSettings": "Thêm cài đặt đọc chính tả",
+      "chooseModel": "Chọn mô hình"
     }
   },
   "commands": {
@@ -543,8 +547,6 @@
     "loadEarlier": "Tải hoạt động trước đó",
     "starting": "Đang khởi động {{agent}}",
     "startingFallback": "agent",
-    "readySubtitle": "{{agent}} đã sẵn sàng trong dự án này",
-    "projectSubtitle": "Đang làm việc trên \"{{project}}\"",
     "signInFallback": "Hãy đăng nhập bằng CLI của agent này, rồi kết nối lại.",
     "reconnectAfterSignIn": "Kết nối lại sau khi đăng nhập",
     "reconnect": "Kết nối lại cuộc trò chuyện",
@@ -1140,8 +1142,8 @@
     },
     "view": {
       "label": "Hiện",
-      "chat": "Agent",
-      "diff": "Diff"
+      "chat": "Trò chuyện với agent",
+      "diff": "Trình xem diff"
     },
     "approvalNotice": "{{title}} cần bạn phê duyệt",
     "splitRight": "Chia sang phải",

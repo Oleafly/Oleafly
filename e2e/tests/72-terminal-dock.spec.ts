@@ -9,6 +9,7 @@ import {
   openTerminalDock,
   pressGlobal,
   projectTerminalCount,
+  setSliderValue,
   stopProjectTerminals,
   type Page,
 } from "../helpers";
@@ -496,7 +497,7 @@ test("terminal font size and color theme apply to the open terminal", async ({ t
   try {
     await openSettings(tauriPage, "appearance");
     await selectTerminalAppearanceTab(tauriPage);
-    await pickOption(tauriPage, '[role="combobox"][aria-label="Terminal font size"]', "18px");
+    await setSliderValue(tauriPage, "settings-terminal-font-size", 18);
     await pickOption(
       tauriPage,
       '[role="combobox"][aria-label="Terminal color theme"]',

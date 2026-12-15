@@ -230,8 +230,17 @@ function LinkFolderDialog({
           </div>
 
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Lock aria-hidden="true" className="size-3" />
-            {t(($) => $.researchTools.roots.dialog.readOnlyNote)}
+            {editing?.access === "read_write" ? (
+              <>
+                <Pencil aria-hidden="true" className="size-3" />
+                {t(($) => $.researchTools.roots.dialog.readWriteNote)}
+              </>
+            ) : (
+              <>
+                <Lock aria-hidden="true" className="size-3" />
+                {t(($) => $.researchTools.roots.dialog.readOnlyNote)}
+              </>
+            )}
           </p>
         </div>
 
@@ -345,8 +354,17 @@ function RootCard({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <Badge variant="outline">{ROLE_LABELS[root.role]()}</Badge>
             <Badge variant="quiet" className="gap-1">
-              <Lock aria-hidden="true" className="size-3" />
-              {t(($) => $.researchTools.roots.card.readOnly)}
+              {root.access === "read_write" ? (
+                <>
+                  <Pencil aria-hidden="true" className="size-3" />
+                  {t(($) => $.researchTools.roots.card.readWrite)}
+                </>
+              ) : (
+                <>
+                  <Lock aria-hidden="true" className="size-3" />
+                  {t(($) => $.researchTools.roots.card.readOnly)}
+                </>
+              )}
             </Badge>
             <HealthBadge health={health} />
           </div>

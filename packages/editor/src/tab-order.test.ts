@@ -4,6 +4,7 @@ import {
   autocompletion,
   type CompletionSource,
   completionStatus,
+  currentCompletions,
   moveCompletionSelection,
   startCompletion,
 } from "@codemirror/autocomplete";
@@ -11,15 +12,21 @@ import { indentWithTab } from "@codemirror/commands";
 import { type Extension } from "@codemirror/state";
 import { type EditorView, keymap } from "@codemirror/view";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { type GhostRequest, ghostCompletion, pendingGhostCompletion, requestedGhostCompletion } from "./ghost-completion";
-import { latexLanguage } from "./latex";
+import {
+  type GhostRequest,
+  ghostCompletion,
+  pendingGhostCompletion,
+  requestedGhostCompletion,
+  SNIPPET_CHIP_CLASS,
+} from "./ghost-completion";
+import { latexCommandCompletions, latexLanguage } from "./latex";
 import { snippetAutoExpand } from "./snippets/auto";
 import { loadSnippetRuntime, withSnippetCompletions } from "./snippets/loader";
 import { snippetGhostHint } from "./snippets/hint";
 import { insertSnippet } from "./snippets/insert";
 import type { SnippetPort } from "./snippets/port";
 import { activeSnippetField, snippetSessions } from "./snippets/session";
-import { destroyViews, portWith, press, snippetEditor, type, withCursor } from "./snippets/tests/editor";
+import { destroyViews, portWith, press, snippetEditor, snippetRecord, type, withCursor } from "./snippets/tests/editor";
 import { FAST_MATH_ENTRIES, PAPER_ENTRIES } from "./snippets/tests/fixtures";
 import { expandTabTrigger } from "./snippets/tab";
 import { runTabOrder, tabOrderKeymap } from "./tab-order";
@@ -41,6 +48,7 @@ interface Options {
   port?: Partial<SnippetPort>;
   popup?: CompletionSource[];
   extensions?: Extension[];
+  delay?: number;
 }
 
 function editor(marked: string, options: Options = {}): EditorView {
@@ -60,7 +68,7 @@ function editor(marked: string, options: Options = {}): EditorView {
       autocompletion({
         override: withSnippetCompletions(options.popup ?? []),
         activateOnTyping: false,
-        interactionDelay: 0,
+        interactionDelay: options.delay ?? 0,
       }),
       ...(options.extensions ?? []),
       tabOrderKeymap(),
@@ -78,6 +86,8 @@ const words: CompletionSource = (context) => {
   return word ? { from: word.from, options: [{ label: "alpha" }, { label: "alphabet" }, { label: "alps" }] } : null;
 };
 
+const anywhere: CompletionSource = (context) => ({ from: context.pos, options: [{ label: "alpha" }] });
+
 beforeAll(async () => {
   installEnglishEditorMessages();
   await loadSnippetRuntime();
@@ -91,6 +101,25 @@ beforeEach(() => {
 afterEach(() => {
   destroyViews();
   vi.useRealTimers();
+});
+
+describe("an environment started from \\begin", () => {
+  async function opened(view: EditorView): Promise<void> {
+    startCompletion(view);
+    await vi.waitFor(() => expect(completionStatus(view.state)).toBe("active"));
+  }
+
+  it.each(["Tab", "Enter"])("takes the highlighted name with %s and keeps a single \\end", async (key) => {
+    const view = editor("|", { popup: [latexCommandCompletions] });
+    type(view, "\\beg");
+    await opened(view);
+    press(view, "Tab");
+    expect(withCursor(view)).toBe("\\begin{|}\n  \n\\end{}");
+    type(view, "equat");
+    await opened(view);
+    press(view, key);
+    expect(withCursor(view)).toBe("\\begin{equation}\n  |\n\\end{equation}");
+  });
 });
 
 describe("the Tab order", () => {
@@ -124,7 +153,7 @@ describe("the Tab order", () => {
     expect(activeSnippetField(view.state)?.choices).toBeDefined();
   });
 
-  it("accepts the popup inside a plain field once its selection moved, and moves on otherwise", async () => {
+  it("accepts the popup inside a plain field once something was typed or chosen, and moves on from an untouched one", async () => {
     const view = editor("|", { popup: [words] });
     insertSnippet(view, portWith(ENTRIES).library().byId("paper.theorem") as never, 0, 0, "list");
     type(view, "al");
@@ -134,13 +163,20 @@ describe("the Tab order", () => {
     press(view, "Tab");
     expect(view.state.doc.toString()).toBe("\\begin{theorem}\n  alphabet\n\\end{theorem}");
 
-    const plain = editor("|", { popup: [words] });
-    insertSnippet(plain, portWith(ENTRIES).library().byId("paper.theorem") as never, 0, 0, "list");
-    type(plain, "al");
-    startCompletion(plain);
-    await vi.waitFor(() => expect(completionStatus(plain.state)).toBe("active"));
-    press(plain, "Tab");
-    expect(withCursor(plain)).toBe("\\begin{theorem}\n  al\n\\end{theorem}|");
+    const typed = editor("|", { popup: [words] });
+    insertSnippet(typed, portWith(ENTRIES).library().byId("paper.theorem") as never, 0, 0, "list");
+    type(typed, "al");
+    startCompletion(typed);
+    await vi.waitFor(() => expect(completionStatus(typed.state)).toBe("active"));
+    press(typed, "Tab");
+    expect(typed.state.doc.toString()).toBe("\\begin{theorem}\n  alpha\n\\end{theorem}");
+
+    const untouched = editor("|", { popup: [anywhere] });
+    insertSnippet(untouched, portWith(ENTRIES).library().byId("paper.theorem") as never, 0, 0, "list");
+    startCompletion(untouched);
+    await vi.waitFor(() => expect(completionStatus(untouched.state)).toBe("active"));
+    press(untouched, "Tab");
+    expect(withCursor(untouched)).toBe("\\begin{theorem}\n  \n\\end{theorem}|");
   });
 
   it("accepts the completion popup outside a session", async () => {
@@ -149,6 +185,13 @@ describe("the Tab order", () => {
     await vi.waitFor(() => expect(completionStatus(view.state)).toBe("active"));
     press(view, "Tab");
     expect(view.state.doc.toString()).toBe("alpha");
+  });
+
+  it("expands a trigger that ends right before a command", async () => {
+    const view = type(editor("|\\label{a}"), "th");
+    await flush();
+    press(view, "Tab");
+    expect(view.state.doc.toString()).toBe("\\begin{theorem}\n  \n\\end{theorem}\\label{a}");
   });
 
   it("inserts a snippet hint before an exact trigger", async () => {
@@ -228,5 +271,81 @@ describe("the Tab order", () => {
     Object.defineProperty(locked.state, "readOnly", { get: () => true });
     expect(expandTabTrigger(locked)).toBe(false);
     expect(expandTabTrigger(editor("$thm|$"))).toBe(false);
+  });
+
+  it("indents instead of expanding a trigger that ends inside a word", () => {
+    const view = editor("fig|ure out");
+    expect(expandTabTrigger(view)).toBe(false);
+    press(view, "Tab");
+    expect(view.state.doc.toString()).toBe("  figure out");
+  });
+
+  it("leaves a snippet hint dismissed with Escape alone", async () => {
+    const view = type(editor("Notes\n|"), "thm");
+    await flush();
+    expect(view.dom.querySelector(`.${SNIPPET_CHIP_CLASS}`)).not.toBeNull();
+    press(view, "Escape");
+    press(view, "Tab");
+    expect(view.state.doc.toString()).toBe("Notes\n  thm");
+  });
+
+  it("ends the session when the caret arrows onto the exit, so the next Tab expands again", async () => {
+    const view = editor("|");
+    insertSnippet(view, snippetRecord("frac", "\\frac{$1}{$2}$0"), 0, 0, "tab");
+    type(view, "a");
+    press(view, "Tab");
+    type(view, "b");
+    press(view, "ArrowRight");
+    expect(snippetSessions(view.state)).toHaveLength(0);
+    type(view, " is small");
+    press(view, "Enter");
+    type(view, "thm");
+    await flush();
+    press(view, "Tab");
+    expect(view.state.doc.toString()).toBe("\\frac{a}{b} is small\n\\begin{theorem}\n  \n\\end{theorem}");
+  });
+
+  it("takes the choice typed in full over an earlier one that only contains it", async () => {
+    const view = editor("fig|");
+    insertSnippet(view, portWith(ENTRIES).library().byId("paper.figure") as never, 0, 3, "tab");
+    type(view, "t");
+    startCompletion(view);
+    await vi.waitFor(() => expect(currentCompletions(view.state).map((option) => option.label)).toEqual(["t", "htbp"]));
+    press(view, "Tab");
+    expect(view.state.doc.line(1).text).toBe("\\begin{figure}[t]");
+  });
+
+  it("holds Tab while the popup is inside its interaction delay, in a field and outside one", async () => {
+    const view = editor("|", { popup: [words], delay: 75 });
+    insertSnippet(view, portWith(ENTRIES).library().byId("paper.theorem") as never, 0, 0, "list");
+    type(view, "al");
+    startCompletion(view);
+    await vi.waitFor(() => expect(completionStatus(view.state)).toBe("active"));
+    expect(press(view, "Tab")).toBe(true);
+    expect(withCursor(view)).toBe("\\begin{theorem}\n  al|\n\\end{theorem}");
+    expect(activeSnippetField(view.state)?.index).toBe(1);
+    vi.advanceTimersByTime(100);
+    press(view, "Tab");
+    expect(view.state.doc.toString()).toBe("\\begin{theorem}\n  alpha\n\\end{theorem}");
+
+    const plain = type(editor("|", { popup: [words], delay: 75 }), "alp");
+    startCompletion(plain);
+    await vi.waitFor(() => expect(completionStatus(plain.state)).toBe("active"));
+    expect(press(plain, "Tab")).toBe(true);
+    expect(plain.state.doc.toString()).toBe("alp");
+  });
+
+  it("accepts an AI suggestion shown inside a field before moving on", async () => {
+    const view = editor("|");
+    insertSnippet(view, snippetRecord("sec", "\\section{$1}$0"), 0, 0, "tab");
+    type(view, "Intro");
+    vi.advanceTimersByTime(50);
+    calls[0].onText(" to the method and more");
+    await flush();
+    expect(pendingGhostCompletion(view)).toBe(" to the method and");
+    press(view, "Tab");
+    expect(withCursor(view)).toBe("\\section{Intro to the method and|}");
+    press(view, "Tab");
+    expect(withCursor(view)).toBe("\\section{Intro to the method and}|");
   });
 });

@@ -1540,9 +1540,7 @@
       },
       "fontSize": {
         "label": "Velikost textu poznámek",
-        "description": "Nastavte velikost textu poznámek.",
-        "custom": "Vlastní",
-        "customLabel": "Vlastní velikost textu poznámek v pixelech"
+        "description": "Nastavte velikost textu poznámek."
       },
       "lineHeight": {
         "label": "Výška řádku poznámek",

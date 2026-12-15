@@ -243,6 +243,30 @@ describe("Sidebar", () => {
     );
   });
 
+  it("shows or hides sections from a right-click menu and remembers the choice", async () => {
+    const view = render(<FilesPanel />);
+    expect(await screen.findByTestId("document-outline")).toBeInTheDocument();
+
+    fireEvent.contextMenu(screen.getByTestId("explorer-sections-area"));
+    const menu = await screen.findByTestId("explorer-sections-menu");
+    expect(menu).toHaveTextContent(enWorkspace.explorer.sectionViews);
+    fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: enWorkspace.outline.title }));
+
+    await waitFor(() => expect(screen.queryByTestId("document-outline")).not.toBeInTheDocument());
+    expect(screen.getByTestId("file-tree")).toBeInTheDocument();
+    expect(localStorage.getItem("oleafly.sidebar.explorer.hidden")).toBe(JSON.stringify(["task-outputs-v", "document-outline-v"]));
+    view.unmount();
+
+    render(<FilesPanel />);
+    expect(screen.queryByTestId("document-outline")).not.toBeInTheDocument();
+    fireEvent.contextMenu(screen.getByTestId("explorer-sections-area"));
+    const outline = await screen.findByRole("menuitemcheckbox", { name: enWorkspace.outline.title });
+    expect(outline).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(outline);
+    expect(await screen.findByTestId("document-outline")).toBeInTheDocument();
+    expect(localStorage.getItem("oleafly.sidebar.explorer.hidden")).toBeNull();
+  });
+
   it("keeps the collapsed Structure header clear of the window's bottom edge", async () => {
     render(<FilesPanel />);
     const stack = screen.getByTestId("explorer-stack");

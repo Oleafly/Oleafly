@@ -99,7 +99,7 @@ function expand(view: EditorView, from: number, to: number, text: string, insert
 
 export function restoreAutoTrigger(view: EditorView): boolean {
   const last = view.state.field(lastAutoExpansion, false);
-  if (!last || vimOwnsInput(view) || view.state.readOnly) return false;
+  if (!last || !view.state.selection.main.empty || vimOwnsInput(view) || view.state.readOnly) return false;
   view.dispatch({
     changes: { from: last.from, to: last.to, insert: last.typed },
     selection: EditorSelection.cursor(last.from + last.typed.length),

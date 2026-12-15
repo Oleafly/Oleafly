@@ -226,7 +226,13 @@ const limits = {
   // refusals shown on the live button, the windowed Logs list and five new
   // strings in every locale. macOS measured 27,259,966 bytes before them and
   // 27,300,271 after.
-  totalJavaScript: 28_816_000,
+  // +10 KB, on top of 28,885,000, for typing completions that hold up at full
+  // speed (environment partners, ranked lists, the server sync wait), the new
+  // empty-state scenes and the dictation fixes. CI measured 28,866,570 bytes
+  // before them; macOS measures 28,883,420 after, and Windows builds 2,158
+  // bytes more. The empty-state scenes moved out of the entry at the same
+  // time, which now measures 5,142,205 bytes.
+  totalJavaScript: 28_895_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.

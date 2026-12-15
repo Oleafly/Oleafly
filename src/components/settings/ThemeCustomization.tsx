@@ -331,7 +331,7 @@ export function ThemeCustomization() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="xs" variant="outline" onClick={() => downloadTheme(customization)}>
+        <Button type="button" size="xs" variant="secondary" onClick={() => downloadTheme(customization)}>
           <Download aria-hidden />
           {t(($) => $.settings.appearance.customTheme.exportTheme)}
         </Button>

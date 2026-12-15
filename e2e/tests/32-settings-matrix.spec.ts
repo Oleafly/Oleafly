@@ -4,6 +4,7 @@ import {
   createBlankProject,
   openProject,
   openSettings,
+  setSliderValue,
   type Page,
 } from "../helpers";
 
@@ -57,7 +58,7 @@ test("every editor font size option restyles the editor", async ({ tauriPage }) 
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await openAppearanceTab(tauriPage, "editor");
   for (const px of [11, 12, 14, 16, 18, 20, 15, 13]) {
-    await pickOption(tauriPage, "Editor font size", `${px}px`);
+    await setSliderValue(tauriPage, "settings-editor-font-size", px);
     await tauriPage.waitForFunction(
       `getComputedStyle(document.querySelector('.cm-content')).fontSize === '${px}px'`,
       5_000,
@@ -71,7 +72,7 @@ test("every app font size option rescales the interface", async ({ tauriPage }) 
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await openAppearanceTab(tauriPage, "app");
   for (const px of [13, 14, 15, 17, 18, 20, 16]) {
-    await pickOption(tauriPage, "App font size", `${px}px`);
+    await setSliderValue(tauriPage, "settings-app-font-size", px);
     await tauriPage.waitForFunction(
       `document.documentElement.style.fontSize === '${px}px'`,
       5_000,
@@ -286,7 +287,7 @@ test("reset to defaults restores factory preferences", async ({ tauriPage }) => 
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
 
   await openAppearanceTab(tauriPage, "editor");
-  await pickOption(tauriPage, "Editor font size", "20px");
+  await setSliderValue(tauriPage, "settings-editor-font-size", 20);
   await tauriPage.press('[data-testid="appearance-tab-app"]', "Enter");
   await tauriPage.click('button[aria-label="Teal accent"]');
   await tauriPage.waitForFunction(

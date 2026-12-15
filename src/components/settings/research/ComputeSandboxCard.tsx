@@ -86,7 +86,7 @@ function SandboxSelfTest({ available, checking, check, onRun }: Readonly<Sandbox
     <div className="flex flex-wrap items-center gap-2">
       <Button
         size="xs"
-        variant="outline"
+        variant="secondary"
         disabled={checking || !available}
         onClick={onRun}
         data-testid="compute-sandbox-check"
@@ -154,7 +154,7 @@ function SandboxAccess({
         <Button
           danger
           size="xs"
-          variant="outline"
+          variant="secondary"
           disabled={removing || grants.length === 0}
           onClick={onRemove}
           data-testid="compute-sandbox-remove-access"
@@ -247,7 +247,7 @@ export function ComputeSandboxCard() {
   if (!status) {
     return failure ? (
       <ErrorState size="compact" message={failure}>
-        <Button size="xs" variant="outline" onClick={load}>
+        <Button size="xs" variant="secondary" onClick={load}>
           {t(($) => $.common.actions.retry)}
         </Button>
       </ErrorState>

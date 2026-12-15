@@ -5,11 +5,7 @@
       "title": "Server",
       "add": "Aggiungi un server",
       "loading": "Caricamento dei tuoi server…",
-      "loadFailed": "Oleafly non è riuscito a caricare i tuoi server.",
-      "empty": {
-        "title": "Ancora nessun server",
-        "description": "Chiedi l'indirizzo a chi gestisce il server del tuo gruppo, poi aggiungilo qui."
-      }
+      "loadFailed": "Oleafly non è riuscito a caricare i tuoi server."
     },
     "server": {
       "signedIn": "Accesso eseguito",
@@ -133,6 +129,83 @@
           "fail": "Il tuo orologio e quello del server sono molto distanti. Controlla data e ora su questo computer.",
           "info": "Il tuo orologio è leggermente sfasato rispetto a quello del server.",
           "skipped": "Non verificato perché un controllo precedente non è riuscito."
+        }
+      }
+    },
+    "setup": {
+      "title": "Configura la collaborazione",
+      "intro": "Un server trasmette modifiche, commenti e file tra le persone di un progetto. Ognuno tiene il progetto come file veri sul proprio computer e lo compila lì. Le modifiche fatte offline si sincronizzano più tardi. Si accede con un account che si ha già, per esempio GitHub o le credenziali della propria università.",
+      "needs": "Ti serve",
+      "stepGet": {
+        "title": "Trova un server",
+        "hint": "Scegli la strada che fa per te."
+      },
+      "paths": {
+        "join": {
+          "name": "Unisciti a un server",
+          "hint": "Qualcuno del tuo gruppo ne gestisce uno e può darti l'indirizzo."
+        },
+        "local": {
+          "name": "Provalo su questo computer",
+          "hint": "Solo tu puoi raggiungerlo. Ideale per una prima occhiata."
+        },
+        "host": {
+          "name": "Gestiscine uno per il tuo gruppo",
+          "hint": "Serve una macchina Linux sempre accesa e un nome di dominio."
+        }
+      },
+      "join": {
+        "ask": "Chiedi due cose a chi gestisce il server.",
+        "address": "Il suo indirizzo, per esempio {{example}}.",
+        "wayIn": "Un modo per entrare. Ti aggiunge tramite indirizzo email, nome utente GitHub o il dominio del tuo istituto.",
+        "link": "Se il server ti ha mandato un'email, il link Add to Oleafly al suo interno aggiunge il server per te."
+      },
+      "local": {
+        "docker": "Docker Desktop su questo computer, oppure Docker su Linux.",
+        "github": "Un account GitHub, per creare un'app di accesso per il server. Il server non si avvia senza un modo per accedere.",
+        "appTitle": "Crea un'app di accesso su GitHub.",
+        "appBody": "Su GitHub apri Settings, poi Developer settings, poi OAuth apps, e scegli New OAuth App. Inserisci questi due indirizzi. Poi copia il client ID e genera un client secret.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Apri Developer settings su GitHub",
+        "startTitle": "Avvia il server.",
+        "startBody": "Esegui questo comando in un terminale, sostituendo i segnaposto con il tuo client ID e il tuo secret.",
+        "codeTitle": "Trova il codice di configurazione.",
+        "codeBody": "Esegui questo comando e cerca la riga che inizia con Setup code.",
+        "note": "Il server di prova si ferma quando questo computer va in sospensione, e nessun altro può raggiungerlo."
+      },
+      "host": {
+        "machineTitle": "Una macchina Linux sempre accesa.",
+        "machineBody": "Per iniziare basta una piccola macchina virtuale di un provider di hosting. Da un Mac o da un PC Windows, collegati tramite SSH.",
+        "domain": "Un nome di dominio, per esempio {{example}}, che punta alla macchina, con le porte 80 e 443 aperte.",
+        "signInTitle": "Un modo per far accedere le persone.",
+        "signInBody": "Un'app OAuth di GitHub, oppure le credenziali della tua università tramite OpenID Connect. L'email è facoltativa. Con l'email il server può inviare inviti.",
+        "installTitle": "Esegui il programma di installazione su quella macchina.",
+        "installBody": "Installa Docker se serve e configura HTTPS. Chiede il tuo dominio, un nome per il server e come accedono le persone, poi mostra l'indirizzo di callback da dare a GitHub o alla tua università.",
+        "codeTitle": "Conserva il codice di configurazione.",
+        "codeBody": "Alla fine il programma di installazione mostra un codice di configurazione monouso. Per rivederlo, esegui questo comando sulla macchina.",
+        "note": "I progetti non sono cifrati sul server, quindi installalo su una macchina di cui il tuo gruppo si fida.",
+        "guide": "Leggi la guida del server",
+        "guideHint": "Tratta anche Docker Compose, Coolify, Render, Railway e Linux senza Docker."
+      },
+      "stepAdd": {
+        "title": "Aggiungilo qui",
+        "join": "Scegli Aggiungi un server, inserisci l'indirizzo e accedi con una delle opzioni offerte dal server. Per l'accesso si apre il browser. Oleafly non vede mai la tua password.",
+        "local": "Scegli Aggiungi un server e inserisci {{address}}, con la parte http, perché altrimenti Oleafly usa https. Inserisci il codice di configurazione, poi accedi con GitHub. Diventi l'amministratore del server.",
+        "host": "Scegli Aggiungi un server, inserisci l'indirizzo del tuo server e il codice di configurazione, poi accedi. Chi usa il codice per primo diventa l'amministratore del server, quindi incollalo solo in Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Apri ciò che è condiviso con te",
+          "body": "I progetti condivisi con te compaiono nella tua libreria, in Condivisi con te. Se il server dice che non sei ancora nel suo elenco, chiedi al suo amministratore di aggiungerti."
+        },
+        "local": {
+          "title": "Condividi un progetto",
+          "body": "Condividi uno dei tuoi progetti sul server di prova per vedere come funziona. Per scrivere con altre persone, configura un server che possano raggiungere."
+        },
+        "host": {
+          "title": "Fai entrare il tuo gruppo",
+          "body": "In Gestisci il server, aggiungi le persone tramite indirizzo email, nome utente GitHub o il dominio del tuo istituto. Poi invia loro l'indirizzo del server. Lo aggiungono nello stesso modo in cui l'hai fatto tu."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Questo progetto è una cartella esterna a Oleafly. Oleafly la copia nella tua libreria e condivide quella copia. La cartella originale resta invariata.",
     "editCopy": "Questa è la copia condivisa. D'ora in poi modifica questa, non la cartella originale.",
     "serverLabel": "Server",
-    "noServers": "Prima accedi a un server di collaborazione, poi torna qui per condividere.",
-    "noServersYet": "Aggiungi un server di collaborazione e accedi per condividere questo progetto.",
+    "noServers": "Prima accedi a un server di collaborazione, poi torna qui per condividere",
+    "noServersYet": "Aggiungi un server di collaborazione e accedi per condividere questo progetto",
     "addOleafly": "Aggiungi il server Oleafly",
     "openSettings": "Apri le impostazioni di Collaborazione",
     "checking": "Controllo del progetto…",
@@ -565,8 +638,8 @@
     "uploading": "Caricamento di figure e altri file: {{done}} di {{total}}",
     "saving": "Salvataggio del progetto sul server…",
     "failed": "La condivisione non è stata completata, quindi non è stato condiviso nulla.",
-    "projectNotesShared": "Le note del progetto sono condivise con tutti i membri di questo progetto. Le note personali restano private.",
-    "personalNotesPrivate": "Le note personali restano private. Vengono condivise solo le note nella cartella delle note del progetto.",
+    "projectNotesShared": "Le note del progetto sono condivise con tutti i membri di questo progetto. Le note personali restano private",
+    "personalNotesPrivate": "Le note personali restano private. Vengono condivise solo le note nella cartella delle note del progetto",
     "unlinkOverleaf": "Scollega da Overleaf",
     "unlinkOverleafDescription": "La modifica dal vivo si interrompe per questo progetto. La tua copia resta su questo computer e i tuoi coautori mantengono il progetto online così com'è."
   },

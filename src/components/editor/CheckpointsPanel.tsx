@@ -1,4 +1,5 @@
 import { currentLocale, i18n } from "@/i18n";
+import { CheckBadge } from "@/components/ui/check-badge";
 import {
   memo,
   useCallback,
@@ -684,10 +685,7 @@ function TimelineEntry({
       aria-current={checkpoint.current ? "true" : undefined}
       className="group relative rounded-md py-3 pl-10 pr-2 hover:bg-accent/60"
     >
-      <span
-        aria-hidden
-        className="absolute left-[13px] top-[17px] z-10 size-3 rounded-full border-2 border-popover bg-primary"
-      />
+      <CheckBadge className="absolute left-[9px] top-[13px] z-10 size-5 border-2 border-popover [&_svg]:size-3" />
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1507,14 +1505,14 @@ export function CheckpointsPanel({
           <span
             data-testid="checkpoint-rail"
             aria-hidden
-            className="absolute bottom-6 left-[18px] top-6 w-0.5 rounded-full bg-primary/40"
+            className="absolute bottom-6 left-[18px] top-6 w-0.5 rounded-full bg-emerald-600/40 dark:bg-emerald-500/40"
           />
         ) : null}
         {publishing ? (
           <li data-testid="checkpoint-publishing" className="relative py-3 pl-10 pr-2">
             <span
               aria-hidden
-              className="absolute left-[13px] top-[17px] z-10 size-3 rounded-full border-2 border-dashed border-primary/60 bg-popover"
+              className="absolute left-[9px] top-[13px] z-10 size-5 rounded-full border-2 border-dashed border-emerald-600/60 bg-popover dark:border-emerald-500/60"
             />
             <LoadingState size="compact" label={t(($) => $.editor.checkpoints.panel.publishing)} />
           </li>

@@ -30,7 +30,7 @@ export function FilePickerButton({
       <Button
         type="button"
         size={size}
-        variant="outline"
+        variant="secondary"
         className={className}
         disabled={busy}
         data-testid={testId}

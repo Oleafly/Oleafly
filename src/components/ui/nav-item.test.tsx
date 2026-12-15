@@ -15,7 +15,7 @@ describe("NavItem", () => {
     const item = screen.getByRole("button", { name: "People" });
     expect(item).toHaveAttribute("aria-current", "page");
     expect(item).toHaveAttribute("type", "button");
-    expect(item).toHaveClass("font-medium", "text-foreground");
+    expect(item).toHaveClass("font-medium", "text-primary-foreground");
     expect(item.className).not.toMatch(/\b(outline|ring)-/);
   });
 

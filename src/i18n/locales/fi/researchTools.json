@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Tutkimuskansiot",
-    "description": "Aineistot, lähdekirjastot ja analyysikansiot pysyvät alkuperäisissä sijainneissaan. Oleafly lukee niitä eikä koskaan kirjoita niihin.",
+    "description": "Aineistot, lähdekirjastot ja analyysikansiot pysyvät paikoillaan. Agentit voivat muokata tiedostoja vain kansioissa, joiden merkintä on Luku ja kirjoitus.",
     "refreshAria": "Päivitä linkitetyt kansiot",
     "refresh": "Päivitä",
     "linkFolder": "Linkitä kansio",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Linkitä tutkimuskansio",
       "editTitle": "Muokkaa linkitettyä kansiota",
-      "description": "Pidä aineistot, lähdekirjastot ja analyysikansiot tämän käsikirjoituksen rinnalla. Kansio jää paikoilleen, ja Oleafly vain lukee sitä.",
+      "description": "Pidä aineistot, lähdekirjastot ja analyysikansiot tämän käsikirjoituksen rinnalla. Kansio jää paikoilleen.",
       "pickerTitle": "Linkitä tutkimuskansio",
       "folderLabel": "Kansio",
       "folderPlaceholder": "Valitse kansio",
@@ -41,12 +41,14 @@
       "roleLabel": "Rooli",
       "roleAria": "Kansion rooli",
       "roleHint": "Rooli kertoo avustajalle, mitä kansio sisältää. Se ei muuta käyttöoikeuksia.",
-      "readOnlyNote": "Linkitetyt kansiot ovat vain luettavia. Oleafly ei koskaan kirjoita niihin.",
+      "readOnlyNote": "Vain luku. Agentit voivat lukea tämän kansion tiedostoja mutta eivät muokata niitä.",
+      "readWriteNote": "Luku ja kirjoitus. Agentit voivat muokata tämän kansion tiedostoja. Voit perua tämän poistamalla kansion linkityksen.",
       "save": "Tallenna kansio",
       "link": "Linkitä kansio"
     },
     "card": {
       "readOnly": "Vain luku",
+      "readWrite": "Luku ja kirjoitus",
       "browse": "Selaa tiedostoja",
       "moreActions": "Lisää toimintoja kohteelle {{label}}",
       "unlink": "Poista linkitys",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Linkitetyt kansiot",
-    "readOnly": "Vain luku",
-    "readOnlyTooltip": "Linkitetyt kansiot ovat vain luettavia. Ne jäävät käännösten, haun ja Git-versionhallinnan ulkopuolelle.",
+    "readOnlyTooltip": "Vain luku. Linkitetyt kansiot jäävät käännösten, haun ja Git-versionhallinnan ulkopuolelle.",
+    "readWriteTooltip": "Agentit voivat lukea ja muokata tiedostoja täällä. Linkitetyt kansiot jäävät käännösten, haun ja Git-versionhallinnan ulkopuolelle.",
     "refresh": "Päivitä linkitetyt kansiot",
     "blockedLink": "Estetty linkki",
     "emptyFolder": "Tämä kansio on tyhjä.",

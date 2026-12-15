@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pickColor } from "@/lib/test-utils";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -363,20 +364,16 @@ describe("custom project colour", () => {
     return screen.findByRole("menuitem", { name: enLibrary.colors.custom });
   }
 
-  it("opens the picker without closing the menu and sets the exact colour picked", async () => {
+  it("opens the picker as a submenu of the colour menu and sets the exact colour picked", async () => {
     const setColor = vi.fn();
-    const openPicker = vi.spyOn(HTMLInputElement.prototype, "click");
     render(<Grid color="#1982c4" setColor={setColor} />);
     const custom = await openColors();
     expect(custom.querySelector('[data-slot="check-badge"]')).toBeNull();
 
-    fireEvent.keyDown(custom, { key: "Enter" });
+    pickColor(custom, "#3f7fbf");
 
-    expect(openPicker).toHaveBeenCalled();
     expect(screen.getByRole("menuitem", { name: enLibrary.colors.custom })).toBe(custom);
-    fireEvent.change(screen.getByLabelText(enLibrary.colors.custom, { selector: "input" }), {
-      target: { value: "#3f7fbf" },
-    });
+    expect(await screen.findByTestId("color-picker-panel")).toBeInTheDocument();
     await waitFor(() => expect(setColor).toHaveBeenCalledWith("project-1", "#3f7fbf"));
   });
 
@@ -384,6 +381,6 @@ describe("custom project colour", () => {
     render(<Grid color="#3f7fbf" setColor={vi.fn()} />);
     const custom = await openColors();
     expect(custom.querySelector('[data-slot="check-badge"]')).not.toBeNull();
-    expect(screen.getByLabelText(enLibrary.colors.custom, { selector: "input" })).toHaveValue("#3f7fbf");
+    expect(custom.querySelector("span[aria-hidden]")).toHaveStyle({ backgroundColor: "#3f7fbf" });
   });
 });

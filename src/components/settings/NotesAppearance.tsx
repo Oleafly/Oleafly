@@ -310,7 +310,7 @@ function TextReplacementPairs() {
           onChange={(event) => setTo(event.target.value)}
           className="h-7 w-28 text-xs"
         />
-        <Button type="submit" size="xs" variant="outline" disabled={!addable} aria-describedby={full ? limitId : undefined}>
+        <Button type="submit" size="xs" variant="secondary" disabled={!addable} aria-describedby={full ? limitId : undefined}>
           {t(($) => $.notes.appearance.notes.replacements.add)}
         </Button>
         <ResetSetting setting={t(($) => $.notes.appearance.notes.replacements.list)} settingKey="notesTextReplacements" />
@@ -350,7 +350,7 @@ function RemoteImageHosts() {
               danger
               type="button"
               size="xs"
-              variant="outline"
+              variant="secondary"
               aria-label={t(($) => $.notes.appearance.notes.remoteImages.remove, { host })}
               onClick={(event) => remove(host, event.currentTarget)}
             >
@@ -407,8 +407,6 @@ export function NotesAppearanceTab() {
           testId="notes-font-size"
           label={t(($) => $.notes.appearance.notes.fontSize.label)}
           description={t(($) => $.notes.appearance.notes.fontSize.description)}
-          customOption={t(($) => $.notes.appearance.notes.fontSize.custom)}
-          customLabel={t(($) => $.notes.appearance.notes.fontSize.customLabel)}
           clamp={clampNotesFontSize}
         />
         <LineHeightRow

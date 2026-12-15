@@ -312,7 +312,7 @@ function HeldNotice({ project, onDelete }: Readonly<{ project: CloudProject; onD
       className="mt-2"
       actions={
         <>
-          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void resolveHold(localId, "restore")}>
+          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void resolveHold(localId, "restore")}>
             {busy ? <Spinner /> : null}
             {remote ? t(($) => $.cloud.row.putBackInCloud, { provider }) : t(($) => $.cloud.row.putBack)}
           </Button>
@@ -346,7 +346,7 @@ function UnreadableNotice({ project, onReplace }: Readonly<{ project: CloudProje
       testId="cloud-project-unreadable"
       className="mt-2"
       actions={
-        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onReplace}>
+        <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={onReplace}>
           {busy ? <Spinner /> : null}
           {t(($) => $.cloud.row.replace)}
         </Button>
@@ -390,7 +390,7 @@ function ConflictNotice({ project }: Readonly<{ project: CloudProject }>) {
         testId="cloud-project-conflicts"
         className="mt-2"
         actions={
-          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void dismissConflicts(localId)}>
+          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void dismissConflicts(localId)}>
             {t(($) => $.cloud.row.dismiss)}
           </Button>
         }
@@ -407,7 +407,7 @@ function ConflictNotice({ project }: Readonly<{ project: CloudProject }>) {
                     <Button
                       type="button"
                       size="xs"
-                      variant="outline"
+                      variant="secondary"
                       disabled={busy}
                       aria-label={t(($) => $.cloud.row.compareLabel, { path })}
                       onClick={() => setComparing(path)}
@@ -597,7 +597,7 @@ function RemoteListStatus({ state }: Readonly<{ state: RemoteListState }>) {
       <span className="min-w-0 flex-1 basis-48 text-destructive">
         {t(($) => $.cloud.projects.checkFailed, { provider })}
       </span>
-      <Button type="button" size="sm" variant="outline" onClick={() => void retryDetails()}>
+      <Button type="button" size="sm" variant="secondary" onClick={() => void retryDetails()}>
         {t(($) => $.cloud.tryAgain)}
       </Button>
     </li>
@@ -617,7 +617,7 @@ function ProjectsActions({ downloadable, state }: Readonly<{ downloadable: numbe
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           data-testid="cloud-download-all"
           disabled={progress !== null || anyDownload}
           onClick={() => void downloadAll()}

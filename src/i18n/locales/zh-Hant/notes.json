@@ -1447,9 +1447,7 @@
       },
       "fontSize": {
         "label": "筆記文字大小",
-        "description": "設定筆記內文的文字大小。",
-        "custom": "自訂",
-        "customLabel": "自訂筆記文字大小（像素）"
+        "description": "設定筆記內文的文字大小。"
       },
       "lineHeight": {
         "label": "筆記行高",

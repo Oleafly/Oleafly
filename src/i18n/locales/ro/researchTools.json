@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Foldere de cercetare",
-    "description": "Seturile de date, bibliotecile de surse și folderele de analiză rămân în locurile lor originale. Oleafly le citește și nu scrie niciodată în ele.",
+    "description": "Seturile de date, bibliotecile de surse și folderele de analiză rămân unde sunt. Agenții pot edita fișiere doar în folderele marcate Citire și scriere.",
     "refreshAria": "Reîmprospătează folderele asociate",
     "refresh": "Reîmprospătează",
     "linkFolder": "Asociază un folder",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Asociază un folder de cercetare",
       "editTitle": "Editează folderul asociat",
-      "description": "Ține seturile de date, bibliotecile de surse și folderele de analiză lângă acest manuscris. Folderul rămâne unde este, iar Oleafly doar citește din el.",
+      "description": "Ține seturile de date, bibliotecile de surse și folderele de analiză lângă acest manuscris. Folderul rămâne unde este.",
       "pickerTitle": "Asociază un folder de cercetare",
       "folderLabel": "Folder",
       "folderPlaceholder": "Alege un folder",
@@ -41,12 +41,14 @@
       "roleLabel": "Rol",
       "roleAria": "Rolul folderului",
       "roleHint": "Rolul îi spune asistentului ce conține folderul. Nu schimbă accesul.",
-      "readOnlyNote": "Folderele asociate sunt doar pentru citire. Oleafly nu scrie niciodată în ele.",
+      "readOnlyNote": "Doar citire. Agenții pot citi fișierele din acest folder, dar nu le pot edita.",
+      "readWriteNote": "Citire și scriere. Agenții pot edita fișierele din acest folder. Elimină asocierea folderului ca să anulezi asta.",
       "save": "Salvează folderul",
       "link": "Asociază folderul"
     },
     "card": {
       "readOnly": "Doar citire",
+      "readWrite": "Citire și scriere",
       "browse": "Răsfoiește fișierele",
       "moreActions": "Mai multe acțiuni pentru {{label}}",
       "unlink": "Desfă asocierea",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Foldere asociate",
-    "readOnly": "Doar citire",
-    "readOnlyTooltip": "Folderele asociate sunt doar pentru citire. Ele rămân în afara compilărilor, a căutării și a Git.",
+    "readOnlyTooltip": "Doar citire. Folderele asociate rămân în afara compilărilor, a căutării și a Git.",
+    "readWriteTooltip": "Agenții pot citi și edita fișierele de aici. Folderele asociate rămân în afara compilărilor, a căutării și a Git.",
     "refresh": "Reîmprospătează folderele asociate",
     "blockedLink": "Legătură blocată",
     "emptyFolder": "Acest folder este gol.",

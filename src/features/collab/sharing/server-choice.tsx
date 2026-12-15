@@ -1,3 +1,4 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { useShareDialog } from "@/components/collab/share-dialog";
@@ -16,11 +17,12 @@ export function openCollaborationSettings() {
 export function NoServers({ onAddOleafly }: Readonly<{ onAddOleafly: (() => void) | null }>) {
   const { t } = useTranslation(["collab"]);
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col items-center gap-4 py-2 text-center">
+      <EmptyArt name="share" />
+      <p className="max-w-sm text-sm text-muted-foreground">
         {onAddOleafly ? t(($) => $.collab.share.noServersYet) : t(($) => $.collab.share.noServers)}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {onAddOleafly ? (
           <Button type="button" onClick={onAddOleafly}>
             <Plus aria-hidden />

@@ -243,7 +243,6 @@
     "importExport": "导入和导出"
   },
   "shell": {
-    "noFileOpenTab": "未打开文件",
     "closeFile": "关闭 {{name}}",
     "closeDiffTab": "关闭差异 {{name}}",
     "diffIndex": "暂存区",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "预览页面失败：{{detail}}",
     "binaryFile": "二进制文件，无法预览。",
     "managedFileReadOnly": "{{file}} 由 Oleafly 管理，在此处为只读。项目设置通过 Oleafly 本身修改，而不是编辑此文件。",
-    "noFileOpen": "未打开文件。",
-    "noFileOpenHint": "从文件树中选择一个文件开始编辑。",
+    "noFileOpen": "未打开文件",
+    "noFileOpenHint": "从文件树中选择一个文件开始编辑",
     "linkedFileReadOnly": "{{file}} 链接到此文件夹之外的文件，因此无法在此编辑。请在它所在的位置修改，例如在 Zotero 中。",
     "diffOnDisk": "磁盘上",
     "assistantTab": "由助手打开",
@@ -445,7 +444,6 @@
     "clear": "清除",
     "clearAria": "清除编译日志",
     "clearHint": "在下次编译前隐藏此日志及其中的错误。构建文件会保留。",
-    "cleared": "日志已清除。下次编译会生成新的日志。",
     "empty": "编译输出将显示在这里。",
     "scrollToTop": "滚动到顶部",
     "scrollToBottom": "滚动到底部",
@@ -463,7 +461,9 @@
     "fontPackDownloading": "正在下载…",
     "fontPackFailed": "无法下载字体包。请检查网络连接后重试。",
     "compiledIn": "已在 {{seconds}} 秒内完成编译，没有警告或错误。",
-    "compiledClean": "编译完成，没有警告或错误。"
+    "compiledClean": "编译完成，没有警告或错误。",
+    "clearedTitle": "没有编译日志",
+    "clearedHint": "下次编译会生成新的日志"
   },
   "diff": {
     "reloadFailed": "无法重新加载差异。请关闭此标签页并重新打开。",
@@ -1046,6 +1046,7 @@
       "completion": {
         "environment": "标准 LaTeX 环境",
         "documentEnvironment": "文档环境",
+        "openEnvironment": "未闭合的环境",
         "package": "LaTeX 宏包",
         "documentClass": "LaTeX 文档类",
         "label": "标签",

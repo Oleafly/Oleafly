@@ -57,7 +57,7 @@ function Health({
   if (issues.length === 0) {
     return (
       <SettingsRow
-        icon={<CheckBadge tone="success" className="mt-0.5" />}
+        icon={<CheckBadge className="mt-0.5" />}
         label={t(($) => $.collab.console.overview.health.okLabel)}
         description={t(($) => $.collab.console.overview.health.okDescription)}
       />

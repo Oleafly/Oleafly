@@ -1,11 +1,12 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Layers, type LucideIcon, Package, Plus, User } from "lucide-react";
 import type { LayerId, SnippetRecord } from "@oleafly/snippets";
 import { Button } from "@/components/ui/button";
-import { NAV_HIGHLIGHT, NavItem } from "@/components/ui/nav-item";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 
 export interface SnippetCollection {
   id: string;
@@ -35,38 +36,41 @@ export function collectionsOf(
   return [...found.values()];
 }
 
+const ROW = "relative flex h-10 items-center rounded-lg border bg-card transition-colors hover:bg-muted/55 has-[button:focus-visible]:border-focus";
+
 function CollectionRow({
-  collection,
+  icon: Icon,
+  name,
+  count,
   active,
+  off = false,
   onSelect,
-  onToggle,
+  children,
 }: Readonly<{
-  collection: SnippetCollection;
+  icon: LucideIcon;
+  name: string;
+  count: number;
   active: boolean;
+  off?: boolean;
   onSelect: () => void;
-  onToggle: (enabled: boolean) => void;
+  children?: ReactNode;
 }>) {
-  const { t } = useTranslation(["settings"]);
   return (
-    <div className="flex items-center gap-1.5">
-      <NavItem
-        icon={LAYER_ICONS[collection.layer]}
-        active={active}
+    <div className={cn(ROW, active && cn(SELECTED_BORDER, "bg-primary/15 hover:bg-primary/15"))}>
+      <button
+        type="button"
+        aria-current={active ? "page" : undefined}
         onClick={onSelect}
-        className="min-w-0 flex-1"
-        labelClassName="flex min-w-0 flex-1 items-center gap-2"
-        label={
-          <>
-            <span className="line-clamp-2 break-words">{collection.name}</span>
-            <span className="ml-auto font-mono text-xs text-muted-foreground">{collection.count}</span>
-          </>
-        }
-      />
-      <Switch
-        checked={collection.enabled}
-        onCheckedChange={onToggle}
-        aria-label={t(($) => $.settings.snippets.library.useCollection, { name: collection.name })}
-      />
+        className={cn(
+          "flex h-full min-w-0 flex-1 items-center gap-2.5 whitespace-nowrap rounded-[inherit] px-2.5 text-left text-sm",
+          active && "font-medium",
+        )}
+      >
+        <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <span className={cn("min-w-0 truncate", off && !active && "text-muted-foreground")}>{name}</span>
+        <span className="ml-auto font-mono text-xs text-muted-foreground">{count}</span>
+      </button>
+      <span className="mr-2.5 flex w-9 shrink-0 justify-end">{children}</span>
     </div>
   );
 }
@@ -93,41 +97,48 @@ export function SnippetCollections({
     { key: "builtIn", label: t(($) => $.settings.snippets.library.builtIn), layers: ["builtin"] },
   ] as const;
   return (
-    <nav aria-label={t(($) => $.settings.snippets.library.collections)} className="relative isolate flex flex-col gap-1">
-      <SlidingHighlight className={NAV_HIGHLIGHT} />
-      <NavItem
+    <nav aria-label={t(($) => $.settings.snippets.library.collections)} className="flex flex-col gap-1.5">
+      <CollectionRow
         icon={Layers}
+        name={t(($) => $.settings.snippets.library.all)}
+        count={total}
         active={selected === null}
-        onClick={() => onSelect(null)}
-        labelClassName="flex min-w-0 flex-1 items-center gap-2"
-        label={
-          <>
-            <span className="truncate">{t(($) => $.settings.snippets.library.all)}</span>
-            <span className="ml-auto font-mono text-xs text-muted-foreground">{total}</span>
-          </>
-        }
+        onSelect={() => onSelect(null)}
       />
       {groups.map((group) => {
         const members = collections.filter((collection) => (group.layers as readonly LayerId[]).includes(collection.layer));
         if (members.length === 0) return null;
         return (
-          <div key={group.key} className="flex flex-col gap-1">
+          <div key={group.key} className="flex flex-col gap-1.5">
             <SectionHeading as="h4" className="mt-2 px-2.5">
               {group.label}
             </SectionHeading>
             {members.map((collection) => (
               <CollectionRow
                 key={collection.id}
-                collection={collection}
+                icon={LAYER_ICONS[collection.layer]}
+                name={collection.name}
+                count={collection.count}
                 active={selected === collection.id}
+                off={!collection.enabled}
                 onSelect={() => onSelect(collection.id)}
-                onToggle={(enabled) => onToggle(collection.id, enabled)}
-              />
+              >
+                <Switch
+                  checked={collection.enabled}
+                  onCheckedChange={(enabled) => onToggle(collection.id, enabled)}
+                  aria-label={t(($) => $.settings.snippets.library.useCollection, { name: collection.name })}
+                />
+              </CollectionRow>
             ))}
           </div>
         );
       })}
-      <Button type="button" variant="ghost" size="sm" className="mt-2 justify-start" onClick={onAdd}>
+      <Button
+        type="button"
+        variant="ghost"
+        className="mt-2 h-10 justify-start gap-2.5 rounded-lg border border-dashed border-input px-2.5 text-muted-foreground"
+        onClick={onAdd}
+      >
         <Plus aria-hidden />
         {t(($) => $.settings.snippets.library.add)}
       </Button>

@@ -38,9 +38,9 @@
     "welcomeDescription": "LaTeX, Typst, Markdown으로 쓰고, 컴파일하고, 교정하세요. 인용을 관리하고, PDF를 검토하고, Git으로 변경 이력을 추적하며, 원하는 AI 모델과 함께 작업할 수 있습니다.",
     "loading": "라이브러리를 읽는 중…",
     "noBookmarksTitle": "아직 북마크가 없습니다",
-    "noBookmarksDescription": "책 위에 마우스를 올리고 북마크를 클릭해 추가하세요.",
+    "noBookmarksDescription": "책 위에 마우스를 올리고 북마크를 클릭해 추가하세요",
     "noMatchesTitle": "일치 항목 없음",
-    "noMatchesDescription": "현재 필터와 일치하는 프로젝트가 없습니다.",
+    "noMatchesDescription": "현재 필터와 일치하는 프로젝트가 없습니다",
     "columns": {
       "name": "이름",
       "type": "유형",

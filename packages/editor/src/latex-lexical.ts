@@ -10,6 +10,7 @@ export interface LatexIgnoredRange {
   to: number;
   kind: LatexIgnoredKind;
   complete: boolean;
+  openingLength?: number;
 }
 
 export interface LatexInlineVerbatimSpan {
@@ -251,6 +252,7 @@ function opaqueEnvironmentRange(
       to: base + to,
       kind: "verbatim-environment",
       complete: text.slice(to - closing.length, to) === closing,
+      openingLength: environment.to - cursor,
     },
     to,
   };
@@ -361,6 +363,7 @@ function positionIsIgnored(
   range: LatexIgnoredRange,
   position: number,
 ): boolean {
+  if (range.openingLength !== undefined && position < range.from + range.openingLength) return false;
   return (
     position > range.from &&
     (position < range.to ||

@@ -1,4 +1,4 @@
-import { type ComponentProps, type DragEvent as ReactDragEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { languageForPath } from "@oleafly/editor";
 import {
@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { CodeField } from "@/components/tools/CodeField";
 import { ToolPageShell } from "@/components/tools/ToolPageShell";
@@ -54,9 +55,7 @@ import { pickSavePath } from "@/lib/native-file-dialog";
 import { toolById } from "@/lib/tool-catalog";
 import { logError } from "@/lib/log";
 import { notifyError, toast } from "@/lib/toast";
-import { isNativeFileDrop, takeNativeDrop } from "@/lib/native-drop";
 import { decodeAppError, describeError } from "@/lib/app-error";
-import { cn } from "@/lib/utils";
 import { useAsyncTask } from "@/hooks/use-async-task";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
@@ -82,16 +81,6 @@ function stem(fileName: string): string {
   return basename(fileName).replace(/\.[^.]+$/, "").trim();
 }
 
-async function readNativeDrop(onChange: (file: File | null) => void): Promise<void> {
-  const [dropped] = await takeNativeDrop();
-  if (!dropped) return;
-  try {
-    onChange(await dropped.read());
-  } catch (error) {
-    notifyError("read dropped file", error, i18n.t(($) => $.core.project.importFailed));
-  }
-}
-
 function FileDrop({
   file,
   accept,
@@ -104,62 +93,23 @@ function FileDrop({
   onChange: (file: File | null) => void;
 }) {
   const { t } = useTranslation(["researchTools"]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
-  const acceptDrag = (event: ReactDragEvent) => {
-    event.preventDefault();
-    setDragging(true);
-  };
   return (
     <div className="flex min-h-0 flex-1 flex-col p-4">
-      <button
-        type="button"
-        data-testid="converter-file-drop"
-        onClick={() => inputRef.current?.click()}
-        onDragEnter={acceptDrag}
-        onDragOver={acceptDrag}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          const dropped = event.dataTransfer.files[0];
-          if (dropped || !isNativeFileDrop(event.dataTransfer)) onChange(dropped ?? null);
-          else void readNativeDrop(onChange);
-        }}
-        className={cn(
-          "flex min-h-64 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed px-8 py-12 text-center transition-colors",
-          dragging ? "border-primary bg-primary/5" : "border-border bg-muted/20 hover:border-primary/60",
-        )}
-      >
-        <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          {accept?.startsWith("image/") ? <ImageIcon className="size-5" /> : <Upload className="size-5" />}
-        </span>
-        {file ? (
-          <span>
-            <span className="block text-sm font-semibold text-foreground">{file.name}</span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              {t(($) => $.researchTools.converter.fileDetails, {
-                size: (file.size / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 }),
-              })}
-            </span>
-          </span>
-        ) : (
-          <span>
-            <span className="block text-sm font-semibold text-foreground">{t(($) => $.researchTools.converter.dropHere, { label })}</span>
-            <span className="mt-1 block text-xs text-muted-foreground">{t(($) => $.researchTools.converter.chooseFile)}</span>
-          </span>
-        )}
-      </button>
-      <input
-        ref={inputRef}
-        type="file"
+      <FileDropZone
         accept={accept}
-        className="hidden"
-        data-testid="converter-file-input"
-        onChange={(event) => {
-          onChange(event.target.files?.[0] ?? null);
-          event.target.value = "";
-        }}
+        testId="converter-file-drop"
+        inputTestId="converter-file-input"
+        onFile={onChange}
+        className="min-h-64 flex-1 py-12"
+        icon={accept?.startsWith("image/") ? <ImageIcon /> : <Upload />}
+        title={file ? file.name : t(($) => $.researchTools.converter.dropHere, { label })}
+        hint={
+          file
+            ? t(($) => $.researchTools.converter.fileDetails, {
+                size: (file.size / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 }),
+              })
+            : t(($) => $.researchTools.converter.chooseFile)
+        }
       />
       {file && (
         <Button danger variant="ghost" size="sm" className="mt-2 self-center" onClick={() => onChange(null)}>

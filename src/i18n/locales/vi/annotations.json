@@ -84,22 +84,22 @@
   "panel": {
     "title": "Chú thích",
     "close": "Đóng chú thích",
-    "empty": "Chọn văn bản trong PDF rồi chọn Nhận xét, Xoá, Thay thế hoặc Chèn. Hoặc bật Chú thích một vùng và kéo một khung quanh công thức hay hình. Xem xét bằng AI sẽ đọc các tệp nguồn của bạn và thêm một chú thích cho mỗi vấn đề tìm thấy.",
+    "empty": "Chọn văn bản trong PDF rồi chọn Nhận xét, Xoá, Thay thế hoặc Chèn. Hoặc bật Chú thích một vùng và kéo một khung quanh công thức hay hình. Xem xét bằng AI sẽ đọc các tệp nguồn của bạn và thêm một chú thích cho mỗi vấn đề tìm thấy",
     "failed": "Không lưu được chú thích. {{error}}",
     "readOnly": "Được lưu bằng Oleafly mới hơn. Hãy cập nhật để chỉnh sửa.",
     "setAside": "Không đọc được tệp chú thích nên đã tạo tệp mới.",
     "page": "tr. {{page}}",
     "quoted": "“{{quote}}”",
     "groups": {
-      "ai": "Xem xét bằng AI · {{count}}",
-      "mine": "Chú thích của bạn · {{count}}",
-      "placing": "Cần đặt vị trí · {{count}}",
-      "done": "Đã xong · {{count}}"
+      "ai": "Xem xét bằng AI",
+      "mine": "Chú thích của bạn",
+      "placing": "Cần đặt vị trí",
+      "done": "Đã xong"
     },
     "filter": {
       "label": "Chú thích cần hiển thị",
-      "open": "Đang mở {{n}}",
-      "done": "Đã xong {{n}}",
+      "open": "Đang mở",
+      "done": "Đã xong",
       "all": "Tất cả"
     },
     "notFound": "Không tìm thấy đoạn này trong bản PDF mới.",
@@ -128,8 +128,8 @@
     "loading": "Đang tải chú thích",
     "resolveButton": "Giải quyết",
     "reopenButton": "Mở lại",
-    "noneOpen": "Không có chú thích nào đang mở.",
-    "noneDone": "Chưa có chú thích nào đã xong.",
+    "noneOpen": "Không có chú thích nào đang mở",
+    "noneDone": "Chưa có chú thích nào đã xong",
     "more": "Thêm",
     "revise": "Chỉnh sửa",
     "apply": "Áp dụng",
@@ -164,7 +164,9 @@
       "acceptAll": "Chấp nhận tất cả đề xuất ({{n}})",
       "revertAll": "Hoàn nguyên tất cả",
       "rejectAll": "Từ chối tất cả"
-    }
+    },
+    "emptyTitle": "Chưa có chú thích nào",
+    "actionsFor": "Thao tác cho chú thích {{number}}"
   },
   "export": {
     "delete": "Xóa “{{quote}}”. {{comment}}",

@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TurnAction } from "@/components/ai/turns/turn-review-store";
 import { Button } from "@/components/ui/button";
@@ -19,22 +20,31 @@ export function fileActionText(action: TurnAction, path: string): { label: strin
     : { label: i18n.t(($) => $.annotations.turn.reapply), name: i18n.t(($) => $.annotations.turn.reapplyFile, { path }) };
 }
 
+function revertTooltip(waiting: boolean, iconOnly: boolean, label: string, wait: string): string | undefined {
+  if (waiting) return wait;
+  return iconOnly ? label : undefined;
+}
+
 export function RevertButton({
   label,
   name,
   variant,
+  icon: Icon,
   waitId,
   held,
   pendingHere,
+  iconOnly = false,
   className,
   onRun,
 }: Readonly<{
   label: string;
   name?: string;
-  variant: "outline" | "ghost";
+  variant: "secondary" | "ghost";
+  icon?: LucideIcon;
   waitId: string | null;
   held: boolean;
   pendingHere: boolean;
+  iconOnly?: boolean;
   className?: string;
   onRun: () => void;
 }>) {
@@ -49,15 +59,16 @@ export function RevertButton({
       aria-busy={pendingHere || undefined}
       aria-disabled={waiting || pendingHere || undefined}
       aria-describedby={waitId ?? undefined}
-      aria-label={name}
-      data-tooltip={waiting ? t(($) => $.annotations.turn.waitForRun) : undefined}
-      className={cn(className, waiting && WAITING)}
+      aria-label={name ?? (iconOnly ? label : undefined)}
+      data-tooltip={revertTooltip(waiting, iconOnly, label, t(($) => $.annotations.turn.waitForRun))}
+      className={cn(className, iconOnly && "w-6 px-0", waiting && WAITING)}
       onClick={() => {
         if (!waiting && !pendingHere) onRun();
       }}
     >
       {pendingHere ? <Spinner size="xs" /> : null}
-      {label}
+      {!pendingHere && Icon ? <Icon aria-hidden /> : null}
+      {iconOnly ? null : label}
     </Button>
   );
 }

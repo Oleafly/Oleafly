@@ -98,7 +98,9 @@
     "skipped": "{{name}} не отправлен.",
     "dropUnreadable": "Не удалось прочитать: {{names}}.",
     "notReplayed": "Файлы из более старой версии нельзя отправить снова: {{names}}.",
-    "preview": "Просмотреть {{name}}"
+    "preview": "Просмотреть {{name}}",
+    "previousImage": "Предыдущее изображение",
+    "nextImage": "Следующее изображение"
   },
   "chat": {
     "plan": {
@@ -264,11 +266,13 @@
       "noMicrophone": "Микрофон не найден.",
       "noSpeech": "Речь не услышана. Проверьте, что в настройках диктовки выбран нужный микрофон.",
       "modelMissing": "Модель диктовки не скачана.",
-      "download": "Скачать модель ({{size}})",
-      "size": "{{value}} МБ",
-      "downloading": "Скачивание модели ({{progress}})",
       "downloadFailed": "Не удалось скачать: {{message}}",
-      "failed": "Ошибка диктовки: {{message}}"
+      "failed": "Ошибка диктовки: {{message}}",
+      "settingsMenu": "Настройки диктовки",
+      "model": "Модель",
+      "notDownloaded": "Не загружена",
+      "moreSettings": "Другие настройки диктовки",
+      "chooseModel": "Выбрать модель"
     }
   },
   "commands": {
@@ -570,8 +574,6 @@
     "loadEarlier": "Загрузить более раннюю активность",
     "starting": "Запускаем {{agent}}",
     "startingFallback": "агента",
-    "readySubtitle": "{{agent}} готов в этом проекте",
-    "projectSubtitle": "Работаем над «{{project}}»",
     "signInFallback": "Войдите через CLI этого агента, затем переподключитесь.",
     "reconnectAfterSignIn": "Переподключиться после входа",
     "reconnect": "Переподключиться к беседе",
@@ -1182,8 +1184,8 @@
     },
     "view": {
       "label": "Показать",
-      "chat": "Агент",
-      "diff": "Сравнение"
+      "chat": "Чат с агентом",
+      "diff": "Просмотр сравнения"
     },
     "approvalNotice": "{{title}} ждёт вашего разрешения",
     "splitRight": "Разделить вправо",

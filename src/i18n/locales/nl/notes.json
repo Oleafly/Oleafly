@@ -1478,9 +1478,7 @@
       },
       "fontSize": {
         "label": "Tekstgrootte van notities",
-        "description": "Stel de grootte van de tekst in notities in.",
-        "custom": "Aangepast",
-        "customLabel": "Aangepaste tekstgrootte van notities in pixels"
+        "description": "Stel de grootte van de tekst in notities in."
       },
       "lineHeight": {
         "label": "Regelhoogte van notities",

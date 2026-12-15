@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CustomNumberInput } from "@/components/settings/CustomNumberInput";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TickSlider } from "@/components/ui/tick-slider";
 
 export interface FontSizeControlProps {
   value: number;
@@ -9,29 +7,12 @@ export interface FontSizeControlProps {
   presets: readonly number[];
   range: Readonly<{ min: number; max: number; step: number }>;
   clamp: (value: number) => number;
-  customOption: string;
-  customLabel: string;
-  triggerTestId: string;
-  customTestId: string;
-  ariaLabel?: string;
+  ariaLabel: string;
+  testId: string;
   disabled?: boolean;
-  automatic?: FontSizeAutomatic;
 }
 
-export type FontSizeAutomatic = Readonly<{ label: string; value: number; size: number }>;
-
-const CUSTOM = "custom";
-
-function chosenOption(
-  value: number,
-  presets: readonly number[],
-  automatic: FontSizeAutomatic | undefined,
-  customChosen: boolean,
-): string {
-  if (customChosen) return CUSTOM;
-  if (value === automatic?.value) return String(value);
-  return presets.includes(value) ? String(value) : CUSTOM;
-}
+export type FontSizeAutomatic = Readonly<{ label: string; description: string; value: number; size: number }>;
 
 export function FontSizeControl({
   value,
@@ -39,51 +20,26 @@ export function FontSizeControl({
   presets,
   range,
   clamp,
-  customOption,
-  customLabel,
-  triggerTestId,
-  customTestId,
   ariaLabel,
+  testId,
   disabled = false,
-  automatic,
 }: Readonly<FontSizeControlProps>) {
   const { t } = useTranslation(["settings"]);
-  const [customChosen, setCustomChosen] = useState(false);
-  const choice = chosenOption(value, presets, automatic, customChosen);
+  const min = Math.max(range.min, Math.min(presets[0] ?? range.min, value));
+  const max = Math.min(range.max, Math.max(presets.at(-1) ?? range.max, value));
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <Select
-        disabled={disabled}
-        value={choice}
-        onValueChange={(next) => {
-          setCustomChosen(next === CUSTOM);
-          if (next !== CUSTOM) onChange(Number(next));
-        }}
-      >
-        <SelectTrigger className={automatic ? "w-[168px]" : "w-[112px]"} aria-label={ariaLabel} data-testid={triggerTestId}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {automatic ? <SelectItem value={String(automatic.value)}>{automatic.label}</SelectItem> : null}
-          {presets.map((option) => (
-            <SelectItem key={option} value={String(option)}>
-              {t(($) => $.settings.appearance.fontSizeOption, { size: option })}
-            </SelectItem>
-          ))}
-          <SelectItem value={CUSTOM}>{customOption}</SelectItem>
-        </SelectContent>
-      </Select>
-      {choice === CUSTOM ? (
-        <CustomNumberInput
-          value={value === automatic?.value ? automatic.size : value}
-          onCommit={onChange}
-          range={range}
-          clamp={clamp}
-          ariaLabel={customLabel}
-          testId={customTestId}
-          disabled={disabled}
-        />
-      ) : null}
-    </div>
+    <TickSlider
+      label={ariaLabel}
+      testId={testId}
+      min={min}
+      max={max}
+      step={0.5}
+      tickEvery={1}
+      labelEvery={Math.max(1, Math.ceil((max - min) / 6))}
+      value={value}
+      disabled={disabled}
+      onValueChange={(next) => onChange(clamp(next))}
+      format={(option) => t(($) => $.settings.appearance.fontSizeOption, { size: option })}
+    />
   );
 }

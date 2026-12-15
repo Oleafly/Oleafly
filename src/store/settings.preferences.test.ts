@@ -123,7 +123,7 @@ describe("on/off preferences", () => {
 });
 
 describe("value preferences", () => {
-  it("accepts only the offered Typst formatter widths and indents", () => {
+  it("accepts Typst formatter widths in steps of 10 and whole indents up to 8", () => {
     const settings = useSettingsStore.getState();
 
     settings.setTypstFormatterLineWidth(80);
@@ -132,7 +132,7 @@ describe("value preferences", () => {
     expect(localStorage.getItem("oleafly.typst.formatterLineWidth")).toBe("80");
 
     settings.setTypstFormatterLineWidth(75);
-    settings.setTypstFormatterIndent(3);
+    settings.setTypstFormatterIndent(9);
     expect(useSettingsStore.getState()).toMatchObject({ typstFormatterLineWidth: 120, typstFormatterIndent: 2 });
     expect(localStorage.getItem("oleafly.typst.formatterIndent")).toBe("2");
   });
@@ -254,7 +254,7 @@ describe("loading saved preferences", () => {
       "oleafly.dockPlacement": "",
       "oleafly.bgPattern": "",
       "oleafly.defaultLatexEngine": "pdflatex",
-      "oleafly.typst.formatterLineWidth": "70",
+      "oleafly.typst.formatterLineWidth": "75",
     });
 
     expect(state).toMatchObject({

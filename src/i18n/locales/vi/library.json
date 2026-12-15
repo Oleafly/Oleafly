@@ -38,9 +38,9 @@
     "welcomeDescription": "Viết, biên dịch và hiệu đính LaTeX, Typst và Markdown. Quản lý trích dẫn, xem lại PDF, theo dõi thay đổi trong Git và làm việc với các mô hình AI bạn chọn.",
     "loading": "Đang đọc thư viện của bạn…",
     "noBookmarksTitle": "Chưa có dấu trang",
-    "noBookmarksDescription": "Di chuột lên một dự án và nhấp dấu trang của nó để thêm.",
+    "noBookmarksDescription": "Di chuột lên một dự án và nhấp dấu trang của nó để thêm",
     "noMatchesTitle": "Không có kết quả",
-    "noMatchesDescription": "Không có dự án nào khớp với bộ lọc hiện tại.",
+    "noMatchesDescription": "Không có dự án nào khớp với bộ lọc hiện tại",
     "columns": {
       "name": "Tên",
       "type": "Loại",

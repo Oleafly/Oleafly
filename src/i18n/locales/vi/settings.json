@@ -238,10 +238,10 @@
         "discard": "Huỷ thay đổi",
         "emptyFile": "Tệp hiện đang trống.",
         "help": {
-          "comments": "Chú thích bắt đầu bằng # được giữ khi bạn lưu ở đây, nhưng lựa chọn \"Luôn trong dự án này\" trên thẻ phê duyệt sẽ ghi lại tệp mà không có chúng.",
+          "comments": "Chú thích bắt đầu bằng <hash>#</hash> được giữ khi bạn lưu ở đây, nhưng lựa chọn \"Luôn trong dự án này\" trên thẻ phê duyệt sẽ ghi lại tệp mà không có chúng.",
           "modes": "Bảng đầu tiên, <modesTable>[\"$approval_modes\"]</modesTable>, đặt chế độ phê duyệt cho từng dự án: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> hoặc <custom>\"custom\"</custom>. Dự án không được liệt kê sẽ dùng Phê duyệt thay tôi.",
           "openProject": "Dự án đang mở, {{name}}, có id <projectId>{{id}}</projectId>.",
-          "projectIds": "Id dự án là tên thư mục dưới ~/.oleafly/projects.",
+          "projectIds": "Id dự án là tên thư mục dưới <path>~/.oleafly/projects</path>.",
           "rules": "Sau đó là một bảng cho mỗi id dự án, chứa một quy tắc cho mỗi công cụ: <allow>\"allow\"</allow> chạy công cụ mà không hỏi, còn <deny>\"deny\"</deny> từ chối công cụ. Quy tắc từ chối áp dụng trong mọi chế độ, kể cả Toàn quyền truy cập. Quy tắc cho phép chỉ có hiệu lực ở chế độ Tuỳ chỉnh.",
           "toolNames": "Tên công cụ bạn có thể dùng: <names>{{names}}</names> và mọi công cụ MCP theo tên đầy đủ từ danh sách Công cụ."
         },
@@ -651,7 +651,7 @@
       },
       "search": {
         "ariaLabel": "Tìm kỹ năng và kệ lĩnh vực",
-        "empty": "Không có kỹ năng nào phù hợp",
+        "empty": "Không có kỹ năng nào khớp với tìm kiếm của bạn",
         "placeholder": "Tìm kỹ năng"
       },
       "share": {
@@ -721,16 +721,27 @@
     },
     "dictation": {
       "description": "Nói vào hộp tin nhắn của trợ lý. Giọng nói được chép lời ngay trên máy tính này và không bao giờ rời khỏi máy. Đọc chính tả hoạt động tốt nhất với văn xuôi. Công thức và lệnh LaTeX đọc thành lời sẽ cho kết quả kém.",
+      "about": "Giới thiệu về đọc chính tả",
       "unsupported": "Đọc chính tả cần macOS 13.3 trở lên.",
       "unsupportedProcessor": "Đọc chính tả cần bộ xử lý có AVX2, nhưng bộ xử lý của máy tính này không có.",
       "model": {
         "label": "Mô hình đọc chính tả",
         "description": "Tải xuống một lần từ Hugging Face và lưu trên máy tính này. Mô hình lớn hơn chính xác hơn nhưng chậm hơn.",
-        "fast": "Nhanh (base, {{size}})",
-        "accurate": "Chính xác (small, {{size}})",
-        "best": "Tốt nhất (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Nhanh (base)",
+          "small": "Chính xác (small)",
+          "best": "Tốt nhất (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Mô hình",
+          "speed": "Tốc độ",
+          "accuracy": "Độ chính xác",
+          "size": "Kích thước",
+          "status": "Trạng thái"
+        },
+        "speedRating": "Tốc độ: {{value}}/5",
+        "accuracyRating": "Độ chính xác: {{value}}/5",
         "ready": "Đã tải xuống",
-        "downloading": "Đang tải xuống {{progress}}",
         "download": "Tải xuống",
         "downloadFailed": "Tải xuống thất bại: {{message}}"
       },
@@ -750,6 +761,10 @@
         "description": "Tác dụng của Enter khi bạn đọc chính tả. Escape để huỷ.",
         "insert": "Dừng và chèn",
         "send": "Dừng, chèn và gửi"
+      },
+      "hold": {
+        "label": "Giữ để ghi âm",
+        "description": "Giữ phím tắt đọc chính tả trong khi bạn nói. Khi thả ra, việc ghi âm dừng lại và văn bản được chèn vào."
       }
     }
   },
@@ -926,9 +941,7 @@
       },
       "fontSize": {
         "description": "Đặt cỡ chữ của trình biên tập mã nguồn.",
-        "label": "Cỡ chữ trình biên tập",
-        "custom": "Tuỳ chỉnh",
-        "customLabel": "Cỡ chữ trình biên tập tuỳ chỉnh theo pixel"
+        "label": "Cỡ chữ trình biên tập"
       },
       "ghostCompletion": {
         "description": "Hiện gợi ý hoàn thành khả dĩ sau con trỏ. Nhấn Tab để chấp nhận.",
@@ -1118,9 +1131,7 @@
       },
       "homeView": {
         "description": "Chọn cách sắp xếp dự án trong thư viện.",
-        "grid": "Lưới",
-        "label": "Chế độ xem trang chủ mặc định",
-        "list": "Danh sách"
+        "label": "Chế độ xem trang chủ mặc định"
       },
       "markers": {
         "badges": "Nhãn loại",
@@ -1342,8 +1353,8 @@
       },
       "fontSize": {
         "label": "Cỡ chữ",
-        "description": "Đặt cỡ chữ của văn bản trong chế độ Trực quan. Theo trình biên tập dùng cỡ chữ của trình biên tập.",
-        "customLabel": "Cỡ chữ chế độ Trực quan tuỳ chỉnh theo pixel"
+        "description": "Đặt cỡ chữ trong chế độ Trực quan.",
+        "matchDescription": "Chữ trong chế độ Trực quan theo cỡ chữ của trình soạn thảo."
       },
       "lineHeight": {
         "label": "Chiều cao dòng",
@@ -1498,9 +1509,9 @@
     "fontAddedToProject": "Đã thêm {{family}} vào dự án này. Hãy dùng phông chữ theo tên, ví dụ {{example}}.",
     "fontAlreadyInProject": "{{family}} đã có trong dự án này.",
     "yourTemplates": {
-      "toggle": "Quản lý mẫu của bạn",
+      "toggle": "Quản lý mẫu tùy chỉnh",
       "import": "Nhập mẫu",
-      "empty": "Bạn chưa có mẫu riêng nào. Hãy nhập một mẫu ở đây, lưu một dự án thành mẫu từ menu của dự án hoặc tạo mẫu trong thư viện mẫu.",
+      "empty": "Bạn chưa có mẫu riêng nào. Hãy nhập một mẫu ở đây, lưu một dự án thành mẫu từ menu của dự án hoặc tạo mẫu trong thư viện mẫu",
       "aiDescription": "Mẫu do AI tạo",
       "customDescription": "Mẫu của bạn",
       "deleteTitle": "Xóa mẫu",
@@ -1566,7 +1577,7 @@
       "tooltip": "Các gói mẫu bổ sung được tải khi cần để Oleafly nhỏ gọn. Hãy tải một gói ở đây để dùng mẫu ngoại tuyến, hoặc gỡ sau để giải phóng dung lượng."
     },
     "dictionaries": {
-      "empty": "Chưa tải thêm ngôn ngữ nào.",
+      "empty": "Chưa tải thêm ngôn ngữ nào",
       "heading": "Từ điển chính tả",
       "note": "Hãy chọn một ngôn ngữ trong phần Chung để tải xuống. Năm gói có sẵn luôn dùng được và không được liệt kê ở đây.",
       "tooltip": "Năm gói ngôn ngữ đi kèm Oleafly. Mọi ngôn ngữ khác được tải khi cần lúc bạn chọn làm từ điển chính tả và được giữ ở đây để dùng ngoại tuyến sau đó. Gỡ một gói sẽ giải phóng dung lượng và quay về thiết lập của ứng dụng."
@@ -1595,7 +1606,7 @@
       "refresh": "Kiểm tra gói mới",
       "searchPacks": "Tìm gói",
       "searchTemplates": "Tìm mẫu",
-      "noPacks": "Không có gói nào phù hợp",
+      "noPacks": "Không có gói nào khớp với tìm kiếm của bạn",
       "noTemplates": "Không có mẫu nào phù hợp",
       "loading": "Đang tải mẫu",
       "loadFailed": "Không thể tải gói này.",
@@ -1863,7 +1874,7 @@
           "python": "Hãy cài Python 3 bằng trình quản lý gói, ví dụ sudo apt install python3 python3-venv. Sau đó kiểm tra lại."
         },
         "installYourself": "Hãy cài {{name}} từ trang web của nó, rồi kiểm tra lại.",
-        "packagesMissing": "Chưa cài: {{packages}}",
+        "packageMissing": "Chưa cài đặt",
         "installPackages": "Cài {{packages}}"
       },
       "codeNote": "Mã trong tài liệu chỉ chạy sau khi bạn cho phép mã cho dự án đó trong menu Biên dịch.",
@@ -1946,7 +1957,8 @@
       "title": "Nhập mã này trên {{host}}",
       "waiting": "Đang chờ bạn hoàn tất trong trình duyệt…"
     },
-    "empty": "Chưa có tài khoản nào. Dự án bạn liên kết bằng địa chỉ vẫn push và pull bằng đăng nhập Git hoặc khoá SSH của bạn.",
+    "emptyTitle": "Chưa có tài khoản nào",
+    "empty": "Dự án bạn liên kết bằng địa chỉ vẫn push và pull bằng đăng nhập Git hoặc khoá SSH của bạn",
     "notice": {
       "signedIn": "Đã đăng nhập vào {{host}} với tên {{login}}.",
       "signedOut": "Đã đăng xuất khỏi {{host}}."
@@ -2393,7 +2405,7 @@
         "viewSwitchLabel": "Trình biên tập cấu hình"
       },
       "empty": {
-        "description": "Hãy thêm máy chủ để cấp công cụ mới cho trợ lý, hoặc nhập những máy chủ bạn đã dùng trong trình biên tập khác.",
+        "description": "Hãy thêm máy chủ để cấp công cụ mới cho trợ lý, hoặc nhập những máy chủ bạn đã dùng trong trình biên tập khác",
         "title": "Chưa thêm máy chủ nào"
       },
       "hideRegistry": "Ẩn danh mục",
@@ -2451,7 +2463,7 @@
       "titleInProject": "Phát hiện đã bỏ qua trong {{project}}"
     },
     "global": {
-      "emptyDescription": "Những từ bạn thêm ở đây được trình hiệu đính bỏ qua trong mọi dự án.",
+      "emptyDescription": "Những từ bạn thêm ở đây được trình hiệu đính bỏ qua trong mọi dự án",
       "overleafSynced": "Được đồng bộ với các từ đã học trong tài khoản Overleaf của bạn khi có dự án đang chỉnh sửa trực tiếp trên Overleaf.",
       "scope": "Áp dụng cho mọi dự án"
     },
@@ -2493,7 +2505,7 @@
     },
     "projects": {
       "empty": "Hãy mở một dự án để thêm thuật ngữ riêng cho dự án.",
-      "emptyDescription": "Những từ được thêm cho dự án này chỉ bị trình hiệu đính bỏ qua ở đây.",
+      "emptyDescription": "Những từ được thêm cho dự án này chỉ bị trình hiệu đính bỏ qua ở đây",
       "terms_other": "{{used}} / {{limit}} thuật ngữ"
     },
     "reset": {
@@ -2749,7 +2761,7 @@
       },
       "startDictation": {
         "label": "Bắt đầu đọc chính tả",
-        "description": "Bắt đầu đọc chính tả vào hộp tin nhắn của trợ lý. Chưa có phím nào cho đến khi bạn chọn."
+        "description": "Bắt đầu đọc chính tả vào ô tin nhắn của trợ lý và mở trợ lý nếu đang đóng. Khi bật Giữ để ghi âm, hãy giữ các phím trong lúc nói."
       }
     },
     "application": {
@@ -3084,23 +3096,20 @@
       "today": "Hôm nay",
       "yesterday": "Hôm qua"
     },
-    "count_other": "{{count}} mục",
-    "filteredCount_other": "{{shown}} / {{count}} mục",
-    "newestFirst": "Mới nhất trước",
     "privateDetails": "Riêng tư, không đưa vào khi xuất",
-    "copyEntry": "Sao chép mục",
+    "copyEntry": "Sao chép nhật ký",
     "copied": "Đã sao chép",
     "loading": "Đang đọc nhật ký",
     "loadFailed": "Không thể đọc nhật ký.",
     "retry": "Thử lại",
     "empty": {
       "title": "Chưa có mục nhật ký",
-      "description": "Các bản build và lỗi sẽ hiện ở đây ngay khi xảy ra."
+      "description": "Các bản build và lỗi sẽ hiện ở đây ngay khi xảy ra"
     },
     "noMatch": {
       "title": "Không có mục nào khớp \"{{query}}\"",
       "levelTitle": "Không có mục nào ở mức này",
-      "description": "Hãy thử tìm kiếm khác hoặc chọn mức khác.",
+      "description": "Hãy thử tìm kiếm khác hoặc chọn mức khác",
       "clearSearch": "Xoá tìm kiếm",
       "showAll": "Hiện tất cả các mức"
     },
@@ -3122,7 +3131,9 @@
     },
     "dialog": {
       "filterName": "Tệp zip"
-    }
+    },
+    "viewFull": "Xem toàn bộ nhật ký",
+    "windowTitle": "Nhật ký Oleafly"
   },
   "snippets": {
     "switches": {
@@ -3154,7 +3165,7 @@
       "useCollection": "Dùng {{name}}",
       "search": "Tìm kiếm theo tên, từ kích hoạt hoặc văn bản",
       "language": "Ngôn ngữ",
-      "allLanguages": "Mọi ngôn ngữ",
+      "allLanguages": "Tất cả",
       "expands": "Cách mở rộng",
       "anyExpand": "Mọi cách",
       "newSnippet": "Đoạn mã mới",
@@ -3171,7 +3182,7 @@
       "restoreLabel": "Khôi phục {{name}}",
       "wraps": "bao quanh",
       "noTrigger": "không có",
-      "noMatches": "Không có đoạn mã nào khớp.",
+      "noMatches": "Không có đoạn mã nào khớp",
       "shown": "{{shown}}/{{total}}"
     },
     "problems": {
@@ -3196,7 +3207,8 @@
       },
       "useOn": "Dùng {{name}}",
       "importIntro": "Chọn một tệp đoạn mã VS Code (.json hoặc .code-snippets). Tệp sẽ thành một bộ sưu tập riêng mà bạn có thể tắt hoặc thay đổi.",
-      "choose": "Chọn tệp",
+      "dropHere": "Thả tệp đoạn mã vào đây",
+      "dropHint": "hoặc nhấp để chọn tệp",
       "fileLabel": "Tệp đoạn mã",
       "imported_other": "Đã nhập {{count}} đoạn mã vào {{collection}}.",
       "nothing": "Không tìm thấy đoạn mã nào trong {{file}}.",

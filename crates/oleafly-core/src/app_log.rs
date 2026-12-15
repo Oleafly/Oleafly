@@ -6,7 +6,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const APP_LOG_FILE: &str = "app.log";
 pub const PREVIOUS_APP_LOG_FILE: &str = "app.log.1";
-const LIMIT_BYTES: u64 = 8 * 1024 * 1024;
+const LIMIT_BYTES: u64 = 2 * 1024 * 1024;
 const ROTATION_RETRY: Duration = Duration::from_secs(60);
 
 static WRITING: Mutex<Option<Instant>> = Mutex::new(None);

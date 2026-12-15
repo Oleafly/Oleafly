@@ -144,6 +144,18 @@ describe("paintPdfMarks", () => {
     expect(badgeSlot([0.5, 0.9], 0.7)).toBe(0);
   });
 
+  it("gives a badge back its dark number when it stops being the active one", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const rect = { page: 1, x: 72, y: 72, width: 100, height: 12 };
+    paintPdfMarks(wrap, 1, upright, [{ id: "y", label: "5", rects: [rect], tone: "insert", active: true }], { badgeLabel: () => "" });
+    const badge = wrap.querySelector<HTMLElement>(".pdf-mark-badge");
+    expect(badge?.style.color).toBe("white");
+
+    paintPdfMarks(wrap, 1, upright, [{ id: "y", label: "5", rects: [rect], tone: "insert", active: false }], { badgeLabel: () => "" });
+    expect(wrap.querySelector(".pdf-mark-badge")).toBe(badge);
+    expect(badge?.style.color).toContain("annotation-pin-ink");
+  });
+
   it("keeps a badge click from reaching the page", () => {
     const wrap = pageWrap(1, domRect(0, 0, 612, 792));
     const pageClick = vi.fn();

@@ -196,6 +196,26 @@ describe("LaTeX completion from the package corpus", () => {
     expect(infoDom(option(result, "tikz-cd")).querySelector("p")).toBeNull();
   });
 
+  it("keeps the catalogue entry with arguments when a command is listed twice", () => {
+    corpus.catalogs.set("tikz", {
+      deps: [],
+      macros: [{ name: "widgetfrac" }, { name: "widgetfrac", snippet: ["widgetfrac{", "$", "{1:num}}{", "$", "{2:den}}"].join("") }],
+      envs: [],
+      keys: {},
+      args: [],
+    });
+    const result = completeLatex("$\\widgetf");
+    expect(labels(result).filter((label) => label === "widgetfrac")).toHaveLength(1);
+    const doc = `${PREAMBLE}$\\widgetf`;
+    const target = view(doc);
+    applyOption(target, result as CompletionResult, option(result, "widgetfrac"));
+    expect(target.state.doc.toString()).toBe(`${PREAMBLE}$\\widgetfrac{num}{den}`);
+  });
+
+  it("offers nothing inside a comment", () => {
+    expect(labels(completeLatex("% see \\begin{ite"))).toEqual([]);
+  });
+
   it("offers corpus document classes", () => {
     corpus.classNames = { names: ["article", "amsart"], details: {} };
     const result = completeLatex("\\documentclass{a");
@@ -278,7 +298,7 @@ describe("LaTeX completion from the package corpus", () => {
     expect(editor.state.doc.toString()).toBe(`${PREAMBLE}\\tikzset{}`);
   });
 
-  it("offers core and package environments and boosts the one being closed", () => {
+  it("offers package environments and leaves standard and open ones to the editor", () => {
     corpus.core = { commands: [], environments: [{ name: "itemize" }, { name: "tikzpicture" }] };
     corpus.catalogs.set("tikz", {
       deps: [],
@@ -288,25 +308,25 @@ describe("LaTeX completion from the package corpus", () => {
       args: [],
     });
     const opening = labels(completeLatex("\\begin{"));
-    expect(opening).toEqual(expect.arrayContaining(["tikzpicture", "scope", "itemize"]));
+    expect(opening).toContain("scope");
+    expect(opening).not.toContain("itemize");
+    expect(opening).not.toContain("tikzpicture");
     expect(opening).not.toContain("pgfonlayer");
-    const closing = completeLatex("\\begin{scope}\nx\n\\end{");
-    expect(option(closing, "scope").boost).toBe(50);
-    expect(option(closing, "itemize").boost).toBeUndefined();
+    expect(labels(completeLatex("\\begin{scope}\nx\n\\end{"))).not.toContain("scope");
   });
 });
 
 describe("guarded insertion", () => {
   it("names the environment at every cursor when several are active", () => {
     const doc = "\\begin{ite}\n\\end{ite}";
-    install({ "main.tex": doc }, "main.tex");
+    install({ "main.tex": doc, "envs.sty": "\\newenvironment{itemlist}{}{}" }, "main.tex");
     const editor = view(
       doc,
       EditorSelection.create([EditorSelection.cursor(doc.indexOf("}")), EditorSelection.cursor(doc.lastIndexOf("}"))], 0),
     );
     const result = complete(editor.state, doc.indexOf("}"));
-    applyOption(editor, result as CompletionResult, option(result, "itemize"), doc.indexOf("}"));
-    expect(editor.state.doc.toString()).toBe("\\begin{itemize}\n\\end{itemize}");
+    applyOption(editor, result as CompletionResult, option(result, "itemlist"), doc.indexOf("}"));
+    expect(editor.state.doc.toString()).toBe("\\begin{itemlist}\n\\end{itemlist}");
   });
 });
 

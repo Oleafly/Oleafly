@@ -20,6 +20,7 @@ import { tags as t } from "@lezer/highlight";
 import { editorColor } from "./color-roles";
 
 export const typstLanguageData = defineLanguageFacet({
+  closeBrackets: { brackets: ["(", "[", "{", '"'], before: ")]}:;>$" },
   commentTokens: { line: "//", block: { open: "/*", close: "*/" } },
   indentOnInput: /^\s*[\]})]$/u,
 });

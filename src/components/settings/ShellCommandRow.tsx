@@ -126,7 +126,7 @@ function ShellCommandActions({
       <div className="flex shrink-0 items-center gap-1.5">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           className={FOCUS_TINT}
           disabled={busy !== null}
@@ -154,7 +154,7 @@ function ShellCommandActions({
         <Button
           ref={installRef}
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           className={FOCUS_TINT}
           disabled={busy !== null}
@@ -215,7 +215,7 @@ function PathHint({
         </code>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="xs"
           className={FOCUS_TINT}
           onClick={() => onCopy(hint.line)}

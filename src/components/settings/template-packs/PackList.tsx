@@ -1,6 +1,8 @@
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { memo, useMemo, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { CircleArrowDown, Info, RefreshCw, Search, Trash2 } from "lucide-react";
+import { CircleArrowDown, Info, LayoutGrid, RefreshCw, Search, Trash2 } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { Input } from "@/components/ui/input";
 import { SECTION_HEADING_CLASS, SectionHeading } from "@/components/ui/section-heading";
@@ -21,15 +23,8 @@ import {
   useTemplatePacksStore,
 } from "@/store/template-packs";
 import { PackCollage } from "./pack-images";
-import { Button, DANGER_HOVER } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/ui/download-button";
-
-const OUTLINE_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:border-ring focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
-const PRIMARY_BUTTON =
-  "inline-flex min-w-24 items-center justify-center gap-1.5 rounded-md border-2 border-transparent bg-primary px-2 py-1 text-xs text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:border-primary-foreground disabled:opacity-60";
-
-export { OUTLINE_BUTTON, PRIMARY_BUTTON };
 
 const PackCard = memo(function PackCard({
   pack,
@@ -63,7 +58,7 @@ const PackCard = memo(function PackCard({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium">{pack.label}</span>
-          {pack.installed && <CheckBadge tone="success" />}
+          {pack.installed && <CheckBadge />}
         </div>
         <p className="mt-1 text-[0.6875rem] text-muted-foreground tabular-nums">
           {t(($) => $.settings.downloads.packs.count, { count: pack.count })}
@@ -84,25 +79,24 @@ const PackCard = memo(function PackCard({
           </p>
         ) : null}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2.5">
-          <button
+          <Button size="sm"
             type="button"
             data-testid={`pack-open-${pack.id}`}
             onClick={() => onOpen(pack.id)}
-            className={OUTLINE_BUTTON}
           >
+            <LayoutGrid className="size-3.5" />
             {t(($) => $.settings.downloads.packs.browse)}
-          </button>
+          </Button>
           {pack.installed ? (
-            <button
+            <Button variant="secondary" size="sm" danger
               type="button"
               data-testid={`pack-remove-${pack.id}`}
               onClick={() => void removePack(pack.id)}
               disabled={disabled}
-              className={cn(OUTLINE_BUTTON, DANGER_HOVER)}
             >
               {busy ? <Spinner size="sm" /> : <Trash2 className="size-3.5" />}
               {t(($) => $.common.actions.remove)}
-            </button>
+            </Button>
           ) : (
             <DownloadButton
               label={t(($) => $.settings.downloads.actions.download)}
@@ -185,7 +179,12 @@ export function PackList({
         </p>
       )}
       {packs.length > 0 && sections.length === 0 && (
-        <p className="px-1 py-2 text-sm text-muted-foreground">{t(($) => $.settings.downloads.packs.noPacks)}</p>
+        <EmptyState
+          size="compact"
+          className="py-6"
+          icon={<EmptyArt name="packs" className="max-w-[10rem]" />}
+          description={t(($) => $.settings.downloads.packs.noPacks)}
+        />
       )}
 
       {sections.map((section) => (
@@ -197,7 +196,7 @@ export function PackList({
             {section.group === "curated" && (
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 data-testid="packs-download-curated"
                 onClick={() => void installCuratedPacks()}

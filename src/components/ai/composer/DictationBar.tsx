@@ -1,18 +1,19 @@
 import type { TFunction } from "i18next";
 import type { KeyboardEvent } from "react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { MicOff, X } from "lucide-react";
+import { CircleArrowDown, MicOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { Popover } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
-import { formatDictationTime, modelMegabytes, openMicrophonePrivacySettings } from "@/lib/dictation";
-import { formatNumber } from "@/lib/intl";
+import { formatDictationTime, openMicrophonePrivacySettings } from "@/lib/dictation";
 import { logError } from "@/lib/log";
 import { isMac, isWindows } from "@/lib/utils";
 import { useDictationStore } from "@/store/dictation";
+import { DictationModelTable } from "./DictationModelTable";
 import { type DictationMeter, type DictationPhase, type DictationProblem, METER_BARS } from "./use-dictation";
 
 const BAR_IDS = Array.from({ length: METER_BARS }, (_, position) => `level-${position}`);
@@ -131,40 +132,29 @@ function openPrivacySettings() {
   openMicrophonePrivacySettings().catch((error: unknown) => void logError("open the microphone privacy settings", error));
 }
 
-function ModelDownload({
-  problem,
-  onDone,
-}: Readonly<{ problem: Extract<DictationProblem, { code: "modelMissing" }>; onDone: () => void }>) {
+function ModelDownload({ onDone }: Readonly<{ onDone: () => void }>) {
   const { t } = useTranslation(["common", "ai"]);
-  const progress = useDictationStore((state) => state.progress[problem.model]);
-  const failure = useDictationStore((state) => state.failures[problem.model]);
-  const download = useDictationStore((state) => state.download);
-  const size = t(($) => $.ai.composer.dictation.size, { value: formatNumber(modelMegabytes(problem.bytes)) });
+  const ready = useDictationStore((state) => state.models?.find((model) => model.id === state.model)?.state === "ready");
+  useEffect(() => {
+    if (ready) onDone();
+  }, [onDone, ready]);
   return (
-    <>
-      {failure && (
-        <InlineAlert className="basis-full">
-          {t(($) => $.ai.composer.dictation.downloadFailed, { message: failure })}
-        </InlineAlert>
-      )}
-      <Button
-        size="compact"
-        variant="outline"
-        disabled={progress !== undefined}
-        onClick={() =>
-          void download(problem.model).then((done) => {
-            if (done) onDone();
-          })
-        }
-        data-testid="dictation-download"
-      >
-        {progress === undefined
-          ? t(($) => $.ai.composer.dictation.download, { size })
-          : t(($) => $.ai.composer.dictation.downloading, {
-              progress: formatNumber(progress, { style: "percent", maximumFractionDigits: 0 }),
-            })}
-      </Button>
-    </>
+    <Popover
+      trigger={
+        <>
+          <CircleArrowDown aria-hidden />
+          {t(($) => $.ai.composer.dictation.chooseModel)}
+        </>
+      }
+      align="right"
+      side="top"
+      closeOnClick={false}
+      className="w-[min(40rem,calc(100vw-2rem))] p-2"
+      triggerClassName="h-7 gap-1.5 bg-secondary px-2.5 text-xs text-secondary-foreground hover:bg-secondary/80 [&_svg]:size-3.5"
+      contentAriaLabel={t(($) => $.ai.composer.dictation.chooseModel)}
+    >
+      <DictationModelTable removable={false} />
+    </Popover>
   );
 }
 
@@ -190,26 +180,33 @@ export function DictationNotice({
 }: Readonly<{ problem: DictationProblem; privacySettings: boolean; onDismiss: () => void }>) {
   const { t } = useTranslation(["common", "ai"]);
   return (
-    <div data-testid="ai-composer-dictation-notice" className="mx-3 mb-2 flex flex-wrap items-center gap-2">
-      <InlineAlert icon={MicOff} className="min-w-0 flex-1">
+    <div data-testid="ai-composer-dictation-notice" className="mx-3 mb-2">
+      <InlineAlert
+        icon={MicOff}
+        tone={problem.code === "noSpeech" ? "warning" : "destructive"}
+        actions={
+          <>
+            {problem.code === "microphoneDenied" && privacySettings && (
+              <Button size="compact" variant="secondary" onClick={openPrivacySettings} data-testid="dictation-privacy">
+                {t(($) => $.ai.composer.dictation.openPrivacy)}
+              </Button>
+            )}
+            {problem.code === "modelMissing" && <ModelDownload onDone={onDismiss} />}
+            <TooltipIconButton
+              label={t(($) => $.common.actions.close)}
+              side="top"
+              tone="muted"
+              onClick={onDismiss}
+              className="size-7"
+              data-testid="dictation-dismiss"
+            >
+              <X />
+            </TooltipIconButton>
+          </>
+        }
+      >
         {noticeText(problem, t)}
       </InlineAlert>
-      {problem.code === "microphoneDenied" && privacySettings && (
-        <Button size="compact" variant="outline" onClick={openPrivacySettings} data-testid="dictation-privacy">
-          {t(($) => $.ai.composer.dictation.openPrivacy)}
-        </Button>
-      )}
-      {problem.code === "modelMissing" && <ModelDownload problem={problem} onDone={onDismiss} />}
-      <TooltipIconButton
-        label={t(($) => $.common.actions.close)}
-        side="top"
-        tone="muted"
-        onClick={onDismiss}
-        className="size-6"
-        data-testid="dictation-dismiss"
-      >
-        <X />
-      </TooltipIconButton>
     </div>
   );
 }

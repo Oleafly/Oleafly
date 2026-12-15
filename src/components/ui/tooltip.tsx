@@ -310,7 +310,7 @@ export function Tooltip({
               TOOLTIP_BUBBLE_CLASS,
               "pointer-events-auto",
               wide
-                ? "max-w-xs whitespace-normal font-normal leading-relaxed [overflow-wrap:anywhere]"
+                ? "max-w-md whitespace-normal font-normal leading-relaxed [overflow-wrap:anywhere]"
                 : "w-max max-w-[260px] whitespace-normal font-medium [overflow-wrap:anywhere]",
               bubbleClassName,
               !pos && "opacity-0"

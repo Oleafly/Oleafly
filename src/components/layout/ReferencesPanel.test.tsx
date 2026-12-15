@@ -79,7 +79,7 @@ describe("ReferencesPanel controls", () => {
     render(<ReferencesPanel />);
 
     const tablist = screen.getByRole("tablist", { name: "Reference panel view" });
-    expect(tablist.className).toContain("rounded-lg");
+    expect(tablist.className).toContain("rounded-full");
     expect(tablist.className).toContain("bg-muted");
     expect(tablist.className).toContain("h-auto");
 

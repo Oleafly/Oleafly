@@ -56,7 +56,7 @@ function EntryRow({
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant="secondary"
         disabled={busy || outcome?.kind === "restored"}
         aria-label={t(($) => $.cloud.backups.restore.oneLabel, { name: entry.name })}
         onClick={() => onRestore(entry)}
@@ -128,7 +128,7 @@ export function CloudRestoreDialog({
   if (error && !entries) {
     body = (
       <ErrorState size="compact" message={t(($) => $.cloud.backups.restore.loadFailed, { reason: describeError(error) })}>
-        <Button type="button" size="sm" variant="outline" onClick={load}>
+        <Button type="button" size="sm" variant="secondary" onClick={load}>
           {t(($) => $.cloud.tryAgain)}
         </Button>
       </ErrorState>

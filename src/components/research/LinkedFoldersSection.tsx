@@ -6,9 +6,9 @@ import {
   FolderOpen,
   Link2,
   Lock,
+  Pencil,
   RefreshCw,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -225,12 +225,6 @@ export function LinkedFoldersSection() {
         <span className={cn("flex-1", SIDEBAR_TITLE_CLASS)}>
           {t(($) => $.researchTools.linked.title)}
         </span>
-        <Tooltip label={t(($) => $.researchTools.linked.readOnlyTooltip)}>
-          <Badge variant="quiet" className="gap-1 text-[0.625rem]">
-            <Lock aria-hidden="true" className="size-2.5" />
-            {t(($) => $.researchTools.linked.readOnly)}
-          </Badge>
-        </Tooltip>
         <Button
           variant="ghost"
           size="icon"
@@ -246,12 +240,19 @@ export function LinkedFoldersSection() {
           const key = linkedNodeKey(root.id, "");
           const open = expanded.includes(key);
           const availability = health[root.id]?.availability ?? "available";
+          const writable = root.access === "read_write";
+          const AccessIcon = writable ? Pencil : Lock;
+          const accessLabel = writable
+            ? t(($) => $.researchTools.linked.readWriteTooltip)
+            : t(($) => $.researchTools.linked.readOnlyTooltip);
+          const accessId = `linked-root-access-${root.id}`;
           return (
             <div key={root.id}>
               <button
                 type="button"
                 data-linked-root={root.id}
                 aria-expanded={open}
+                aria-describedby={accessId}
                 className="flex w-full items-center gap-1.5 rounded-md py-1 pl-2 pr-2 text-left text-xs text-sidebar-foreground hover:bg-sidebar-accent"
                 onClick={() => toggle(root.id, "")}
               >
@@ -265,14 +266,24 @@ export function LinkedFoldersSection() {
                   <Folder aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 )}
                 <span className="truncate">{root.label}</span>
-                {availability !== "available" ? (
-                  <span className="ml-auto shrink-0 text-[0.625rem] text-destructive">
-                    {availability === "missing"
-                      ? t(($) => $.researchTools.linked.missing)
-                      : t(($) => $.researchTools.linked.unreadable)}
-                  </span>
-                ) : null}
+                <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                  {availability !== "available" ? (
+                    <span className="text-[0.625rem] text-destructive">
+                      {availability === "missing"
+                        ? t(($) => $.researchTools.linked.missing)
+                        : t(($) => $.researchTools.linked.unreadable)}
+                    </span>
+                  ) : null}
+                  <Tooltip label={accessLabel} wide>
+                    <AccessIcon
+                      aria-hidden="true"
+                      data-access={root.access}
+                      className="size-3 text-muted-foreground"
+                    />
+                  </Tooltip>
+                </span>
               </button>
+              <span id={accessId} className="sr-only">{accessLabel}</span>
               {open ? renderChildren(root, "", 1) : null}
             </div>
           );

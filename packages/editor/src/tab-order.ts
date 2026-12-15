@@ -1,4 +1,4 @@
-import { acceptCompletion } from "@codemirror/autocomplete";
+import { acceptCompletion, selectedCompletionIndex } from "@codemirror/autocomplete";
 import { type Extension, Prec } from "@codemirror/state";
 import { type EditorView, keymap } from "@codemirror/view";
 import { acceptGhostSuggestion } from "./ghost-completion";
@@ -7,9 +7,15 @@ import { loadedSnippetRuntime } from "./snippets/loader";
 
 type TabStep = (view: EditorView) => boolean;
 
+export function acceptSelectedCompletion(view: EditorView): boolean {
+  if (selectedCompletionIndex(view.state) === null) return false;
+  if (!acceptCompletion(view)) acceptGhostSuggestion(view, "ai-or-word");
+  return true;
+}
+
 const TAB_STEPS: readonly TabStep[] = [
   (view) => loadedSnippetRuntime()?.fieldOrPopup(view) ?? false,
-  acceptCompletion,
+  acceptSelectedCompletion,
   (view) => acceptGhostSuggestion(view, "snippet"),
   (view) => loadedSnippetRuntime()?.expandTabTrigger(view) ?? false,
   (view) => acceptGhostSuggestion(view, "ai-or-word"),

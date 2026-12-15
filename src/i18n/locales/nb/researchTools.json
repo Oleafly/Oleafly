@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Forskningsmapper",
-    "description": "Datasett, kildebibliotek og analysemapper blir liggende der de er. Oleafly leser fra dem og skriver aldri til dem.",
+    "description": "Datasett, kildebibliotek og analysemapper blir liggende der de er. Agenter kan bare redigere filer i mapper som er merket Lese og skrive.",
     "refreshAria": "Oppdater lenkede mapper",
     "refresh": "Oppdater",
     "linkFolder": "Lenk mappe",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Lenk til en forskningsmappe",
       "editTitle": "Rediger lenket mappe",
-      "description": "Ha datasett, kildebibliotek og analysemapper ved siden av dette manuset. Mappen blir liggende der den er, og Oleafly bare leser fra den.",
+      "description": "Ha datasett, kildebibliotek og analysemapper ved siden av dette manuset. Mappen blir liggende der den er.",
       "pickerTitle": "Lenk forskningsmappe",
       "folderLabel": "Mappe",
       "folderPlaceholder": "Velg en mappe",
@@ -41,12 +41,14 @@
       "roleLabel": "Rolle",
       "roleAria": "Mapperolle",
       "roleHint": "Rollen forteller assistenten hva mappen inneholder. Den endrer ikke tilgangen.",
-      "readOnlyNote": "Lenkede mapper er skrivebeskyttet. Oleafly skriver aldri til dem.",
+      "readOnlyNote": "Skrivebeskyttet. Agenter kan lese filer her, men ikke redigere dem.",
+      "readWriteNote": "Lese og skrive. Agenter kan redigere filer her. Fjern lenken til mappen for å trekke det tilbake.",
       "save": "Lagre mappen",
       "link": "Lenk mappe"
     },
     "card": {
       "readOnly": "Skrivebeskyttet",
+      "readWrite": "Lese og skrive",
       "browse": "Bla i filene",
       "moreActions": "Flere handlinger for {{label}}",
       "unlink": "Fjern lenken",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Lenkede mapper",
-    "readOnly": "Skrivebeskyttet",
-    "readOnlyTooltip": "Lenkede mapper er skrivebeskyttet. De holdes utenfor kompilering, søk og Git.",
+    "readOnlyTooltip": "Skrivebeskyttet. Lenkede mapper holdes utenfor kompilering, søk og Git.",
+    "readWriteTooltip": "Agenter kan lese og redigere filer her. Lenkede mapper holdes utenfor kompilering, søk og Git.",
     "refresh": "Oppdater lenkede mapper",
     "blockedLink": "Blokkert lenke",
     "emptyFolder": "Denne mappen er tom.",

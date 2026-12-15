@@ -244,10 +244,10 @@
         "discard": "Scarta le modifiche",
         "emptyFile": "Per ora il file è vuoto.",
         "help": {
-          "comments": "I commenti che iniziano con # vengono conservati quando salvi da qui, ma la scelta \"Sempre in questo progetto\" su una richiesta di approvazione riscrive il file senza di essi.",
+          "comments": "I commenti che iniziano con <hash>#</hash> vengono conservati quando salvi da qui, ma la scelta \"Sempre in questo progetto\" su una richiesta di approvazione riscrive il file senza di essi.",
           "modes": "La prima tabella, <modesTable>[\"$approval_modes\"]</modesTable>, imposta la modalità di approvazione per progetto: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> oppure <custom>\"custom\"</custom>. Un progetto non elencato usa Approva al posto mio.",
           "openProject": "Il progetto aperto, {{name}}, ha l'id <projectId>{{id}}</projectId>.",
-          "projectIds": "Gli id dei progetti sono i nomi delle cartelle sotto ~/.oleafly/projects.",
+          "projectIds": "Gli id dei progetti sono i nomi delle cartelle sotto <path>~/.oleafly/projects</path>.",
           "rules": "Poi una tabella per ogni id di progetto, con una regola per strumento: <allow>\"allow\"</allow> esegue lo strumento senza chiedere e <deny>\"deny\"</deny> lo rifiuta. Le regole deny valgono in ogni modalità, compresa Accesso completo. Le regole allow hanno effetto solo nella modalità Personalizzata.",
           "toolNames": "Nomi di strumenti che puoi usare: <names>{{names}}</names> e qualsiasi strumento MCP con il suo nome completo dall'elenco Strumenti."
         },
@@ -665,7 +665,7 @@
       },
       "search": {
         "ariaLabel": "Cerca tra le skill e nello scaffale tematico",
-        "empty": "Nessuna skill corrisponde",
+        "empty": "Nessuna skill corrisponde alla ricerca",
         "placeholder": "Cerca skill"
       },
       "share": {
@@ -737,16 +737,27 @@
     },
     "dictation": {
       "description": "Parla nella casella del messaggio dell'assistente. La voce viene trascritta su questo computer e non lo lascia mai. La dettatura funziona meglio con la prosa. Le equazioni e i comandi LaTeX dettati vengono trascritti male.",
+      "about": "Informazioni sulla dettatura",
       "unsupported": "La dettatura richiede macOS 13.3 o versioni successive.",
       "unsupportedProcessor": "La dettatura richiede un processore con AVX2, che il processore di questo computer non ha.",
       "model": {
         "label": "Modello di dettatura",
         "description": "Scaricato una sola volta da Hugging Face e conservato su questo computer. I modelli più grandi sono più precisi ma più lenti.",
-        "fast": "Veloce (base, {{size}})",
-        "accurate": "Preciso (small, {{size}})",
-        "best": "Migliore (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Veloce (base)",
+          "small": "Preciso (small)",
+          "best": "Migliore (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Modello",
+          "speed": "Velocità",
+          "accuracy": "Precisione",
+          "size": "Dimensione",
+          "status": "Stato"
+        },
+        "speedRating": "Velocità: {{value}} su 5",
+        "accuracyRating": "Precisione: {{value}} su 5",
         "ready": "Scaricato",
-        "downloading": "Download {{progress}}",
         "download": "Scarica",
         "downloadFailed": "Il download non è riuscito: {{message}}"
       },
@@ -766,6 +777,10 @@
         "description": "Cosa fa Enter mentre detti. Escape annulla.",
         "insert": "Ferma e inserisci",
         "send": "Ferma, inserisci e invia"
+      },
+      "hold": {
+        "label": "Tieni premuto per registrare",
+        "description": "Tieni premuta la scorciatoia di dettatura mentre parli. Quando la rilasci, la registrazione si ferma e il testo viene inserito."
       }
     }
   },
@@ -946,9 +961,7 @@
       },
       "fontSize": {
         "description": "Imposta la dimensione del testo nell'editor di codice.",
-        "label": "Dimensione del font dell'editor",
-        "custom": "Personalizzata",
-        "customLabel": "Dimensione del font dell'editor personalizzata, in pixel"
+        "label": "Dimensione del font dell'editor"
       },
       "ghostCompletion": {
         "description": "Mostra il completamento probabile dopo il cursore. Premi Tab per accettarlo.",
@@ -1138,9 +1151,7 @@
       },
       "homeView": {
         "description": "Scegli come sono disposti i progetti nella libreria.",
-        "grid": "Griglia",
-        "label": "Vista Home predefinita",
-        "list": "Elenco"
+        "label": "Vista Home predefinita"
       },
       "markers": {
         "badges": "Etichette del tipo",
@@ -1364,8 +1375,8 @@
       },
       "fontSize": {
         "label": "Dimensione del testo",
-        "description": "Imposta la dimensione del testo in modalità Visuale. Come l'editor segue la dimensione del font dell'editor.",
-        "customLabel": "Dimensione personalizzata del testo in modalità Visuale, in pixel"
+        "description": "Imposta la dimensione del testo nella modalità Visuale.",
+        "matchDescription": "Il testo della modalità Visuale segue la dimensione del carattere dell'editor."
       },
       "lineHeight": {
         "label": "Altezza della riga",
@@ -1520,9 +1531,9 @@
     "fontAddedToProject": "Il font {{family}} è stato aggiunto a questo progetto. Usalo indicandone il nome, ad esempio {{example}}.",
     "fontAlreadyInProject": "Il font {{family}} è già in questo progetto.",
     "yourTemplates": {
-      "toggle": "Gestisci i tuoi modelli",
+      "toggle": "Gestisci i modelli personalizzati",
       "import": "Importa un modello",
-      "empty": "Non hai ancora modelli tuoi. Importane uno qui, salva un progetto come modello dal suo menu oppure generane uno nella galleria dei modelli.",
+      "empty": "Non hai ancora modelli tuoi. Importane uno qui, salva un progetto come modello dal suo menu oppure generane uno nella galleria dei modelli",
       "aiDescription": "Modello generato con l'AI",
       "customDescription": "Il tuo modello",
       "deleteTitle": "Elimina il modello",
@@ -1588,7 +1599,7 @@
       "tooltip": "I pacchetti di modelli aggiuntivi vengono scaricati su richiesta, così Oleafly resta leggero. Scarica qui un pacchetto per usarne i modelli offline, oppure rimuovili in seguito per liberare spazio."
     },
     "dictionaries": {
-      "empty": "Ancora nessuna lingua aggiuntiva scaricata.",
+      "empty": "Ancora nessuna lingua aggiuntiva scaricata",
       "heading": "Dizionari ortografici",
       "note": "Scegli una lingua nella sezione Generali per scaricarla. I cinque pacchetti inclusi sono sempre disponibili e non compaiono qui.",
       "tooltip": "Oleafly include cinque pacchetti linguistici. Qualsiasi altra lingua viene scaricata su richiesta quando la scegli come dizionario ortografico e viene conservata qui, così funziona anche offline. Rimuoverne una libera lo spazio e fa tornare all'impostazione dell'app."
@@ -1619,7 +1630,7 @@
       "refresh": "Cerca nuovi pacchetti",
       "searchPacks": "Cerca pacchetti",
       "searchTemplates": "Cerca modelli",
-      "noPacks": "Nessun pacchetto corrisponde",
+      "noPacks": "Nessun pacchetto corrisponde alla ricerca",
       "noTemplates": "Nessun modello corrisponde",
       "loading": "Caricamento dei modelli",
       "loadFailed": "Impossibile caricare questo pacchetto.",
@@ -1893,7 +1904,7 @@
           "python": "Installa Python 3 con il gestore di pacchetti, per esempio sudo apt install python3 python3-venv. Poi controlla di nuovo."
         },
         "installYourself": "Installa {{name}} dal suo sito web, poi controlla di nuovo.",
-        "packagesMissing": "Non installato: {{packages}}",
+        "packageMissing": "Non installato",
         "installPackages": "Installa {{packages}}"
       },
       "codeNote": "Il codice di un documento viene eseguito solo dopo che hai consentito il codice per quel progetto nel menu di compilazione.",
@@ -1976,7 +1987,8 @@
       "title": "Inserisci questo codice su {{host}}",
       "waiting": "In attesa che tu finisca nel browser…"
     },
-    "empty": "Ancora nessun account. I progetti che colleghi tramite indirizzo continuano a eseguire push e pull con il tuo accesso Git o la tua chiave SSH.",
+    "emptyTitle": "Ancora nessun account",
+    "empty": "I progetti che colleghi tramite indirizzo continuano a eseguire push e pull con il tuo accesso Git o la tua chiave SSH",
     "notice": {
       "signedIn": "Accesso effettuato su {{host}} come {{login}}.",
       "signedOut": "Disconnesso da {{host}}."
@@ -2433,7 +2445,7 @@
         "viewSwitchLabel": "Editor della configurazione"
       },
       "empty": {
-        "description": "Aggiungi un server per dare nuovi strumenti all'assistente, oppure importa quelli che già usi in un altro editor.",
+        "description": "Aggiungi un server per dare nuovi strumenti all'assistente, oppure importa quelli che già usi in un altro editor",
         "title": "Nessun server aggiunto"
       },
       "hideRegistry": "Nascondi il registro",
@@ -2497,7 +2509,7 @@
       "titleInProject": "Segnalazioni ignorate in {{project}}"
     },
     "global": {
-      "emptyDescription": "Le parole che aggiungi qui vengono saltate dal correttore in tutti i progetti.",
+      "emptyDescription": "Le parole che aggiungi qui vengono saltate dal correttore in tutti i progetti",
       "overleafSynced": "Sincronizzato con le parole apprese del tuo account Overleaf mentre un progetto è in modifica dal vivo su Overleaf.",
       "scope": "Vale per tutti i progetti"
     },
@@ -2539,7 +2551,7 @@
     },
     "projects": {
       "empty": "Apri un progetto per aggiungere termini specifici del progetto.",
-      "emptyDescription": "Le parole aggiunte per questo progetto vengono saltate dal correttore solo qui.",
+      "emptyDescription": "Le parole aggiunte per questo progetto vengono saltate dal correttore solo qui",
       "terms_one": "{{used}} / {{limit}} termine",
       "terms_many": "{{used}} / {{limit}} termini",
       "terms_other": "{{used}} / {{limit}} termini"
@@ -2797,7 +2809,7 @@
       },
       "startDictation": {
         "label": "Avvia la dettatura",
-        "description": "Avvia la dettatura nella casella del messaggio dell'assistente. Nessun tasto è impostato finché non ne scegli uno."
+        "description": "Avvia la dettatura nella casella dei messaggi dell'assistente e apre l'assistente se è chiuso. Con Tieni premuto per registrare attivo, tieni premuti i tasti mentre parli."
       }
     },
     "application": {
@@ -3136,27 +3148,20 @@
       "today": "Oggi",
       "yesterday": "Ieri"
     },
-    "count_one": "{{count}} voce",
-    "count_many": "{{count}} voci",
-    "count_other": "{{count}} voci",
-    "filteredCount_one": "{{shown}} su {{count}} voce",
-    "filteredCount_many": "{{shown}} su {{count}} voci",
-    "filteredCount_other": "{{shown}} su {{count}} voci",
-    "newestFirst": "Prima le più recenti",
     "privateDetails": "Privato, escluso dall'esportazione",
-    "copyEntry": "Copia la voce",
+    "copyEntry": "Copia il log",
     "copied": "Copiato",
     "loading": "Lettura dei log",
     "loadFailed": "Non è stato possibile leggere i log.",
     "retry": "Riprova",
     "empty": {
       "title": "Nessuna voce nel log",
-      "description": "Le compilazioni e gli errori compaiono qui man mano che si verificano."
+      "description": "Le compilazioni e gli errori compaiono qui man mano che si verificano"
     },
     "noMatch": {
       "title": "Nessuna voce corrisponde a “{{query}}”",
       "levelTitle": "Nessuna voce a questo livello",
-      "description": "Prova con un'altra ricerca o un altro livello.",
+      "description": "Prova con un'altra ricerca o un altro livello",
       "clearSearch": "Cancella la ricerca",
       "showAll": "Mostra tutti i livelli"
     },
@@ -3182,7 +3187,9 @@
     },
     "dialog": {
       "filterName": "Archivio Zip"
-    }
+    },
+    "viewFull": "Visualizza il log completo",
+    "windowTitle": "Log di Oleafly"
   },
   "snippets": {
     "switches": {
@@ -3214,7 +3221,7 @@
       "useCollection": "Usa {{name}}",
       "search": "Cerca per nome, attivatore o testo",
       "language": "Linguaggio",
-      "allLanguages": "Tutti i linguaggi",
+      "allLanguages": "Tutti",
       "expands": "Espansione",
       "anyExpand": "Qualsiasi",
       "newSnippet": "Nuovo frammento",
@@ -3231,7 +3238,7 @@
       "restoreLabel": "Ripristina {{name}}",
       "wraps": "avvolge",
       "noTrigger": "nessuno",
-      "noMatches": "Nessun frammento corrisponde.",
+      "noMatches": "Nessun frammento corrisponde",
       "shown": "{{shown}} di {{total}}"
     },
     "problems": {
@@ -3260,7 +3267,8 @@
       },
       "useOn": "Usa {{name}}",
       "importIntro": "Scegli un file di frammenti di VS Code (.json o .code-snippets). Diventa una raccolta a sé, che puoi disattivare o modificare.",
-      "choose": "Scegli un file",
+      "dropHere": "Trascina qui un file di frammenti",
+      "dropHint": "oppure fai clic per sceglierne uno",
       "fileLabel": "File di frammenti",
       "imported_one": "{{count}} frammento importato nella raccolta {{collection}}.",
       "imported_many": "{{count}} frammenti importati nella raccolta {{collection}}.",

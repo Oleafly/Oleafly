@@ -62,7 +62,8 @@ describe("EditorToolbar overflow menu", () => {
 
     expect(screen.getByText(toolbar.heading)).toBeInTheDocument();
     expect(screen.getByText(toolbar.list)).toBeInTheDocument();
-    expect(screen.getAllByText(toolbar.code).length).toBeGreaterThan(1);
+    expect(screen.getByText(toolbar.code)).toBeInTheDocument();
+    expect(screen.getByTestId("editor-mode-code")).toHaveAccessibleName(toolbar.code);
   });
 
   it("takes the source editor to a definition, its references and a rename", () => {
@@ -153,6 +154,6 @@ describe("EditorToolbar overflow menu", () => {
     useFilesStore.setState({ projectKind: "diagram" });
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />);
 
-    expect(screen.getByTestId("editor-mode-visual")).toHaveTextContent(toolbar.canvas);
+    expect(screen.getByTestId("editor-mode-visual")).toHaveAccessibleName(toolbar.canvas);
   });
 });

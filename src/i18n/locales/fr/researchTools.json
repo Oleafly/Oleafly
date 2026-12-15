@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Dossiers de recherche",
-    "description": "Les jeux de données, les bibliothèques de sources et les dossiers d'analyse restent à leur emplacement d'origine. Oleafly les lit et n'y écrit jamais.",
+    "description": "Les jeux de données, les bibliothèques de sources et les dossiers d'analyse restent où ils sont. Les agents ne peuvent modifier des fichiers que dans les dossiers marqués Lecture et écriture.",
     "refreshAria": "Actualiser les dossiers liés",
     "refresh": "Actualiser",
     "linkFolder": "Lier un dossier",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Lier un dossier de recherche",
       "editTitle": "Modifier le dossier lié",
-      "description": "Gardez les jeux de données, les bibliothèques de sources et les dossiers d'analyse à côté de ce manuscrit. Le dossier reste où il est et Oleafly se contente de le lire.",
+      "description": "Gardez les jeux de données, les bibliothèques de sources et les dossiers d'analyse à côté de ce manuscrit. Le dossier reste où il est.",
       "pickerTitle": "Lier un dossier de recherche",
       "folderLabel": "Dossier",
       "folderPlaceholder": "Choisir un dossier",
@@ -41,12 +41,14 @@
       "roleLabel": "Rôle",
       "roleAria": "Rôle du dossier",
       "roleHint": "Le rôle indique à l'assistant ce que contient le dossier. Il ne change rien à l'accès.",
-      "readOnlyNote": "Les dossiers liés sont en lecture seule. Oleafly n'y écrit jamais.",
+      "readOnlyNote": "Lecture seule. Les agents peuvent lire les fichiers de ce dossier, mais pas les modifier.",
+      "readWriteNote": "Lecture et écriture. Les agents peuvent modifier les fichiers de ce dossier. Déliez le dossier pour revenir en arrière.",
       "save": "Enregistrer le dossier",
       "link": "Lier le dossier"
     },
     "card": {
       "readOnly": "Lecture seule",
+      "readWrite": "Lecture et écriture",
       "browse": "Parcourir les fichiers",
       "moreActions": "Plus d'actions pour {{label}}",
       "unlink": "Délier",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Dossiers liés",
-    "readOnly": "Lecture seule",
-    "readOnlyTooltip": "Les dossiers liés sont en lecture seule. Ils restent hors des compilations, de la recherche et de Git.",
+    "readOnlyTooltip": "Lecture seule. Les dossiers liés restent hors des compilations, de la recherche et de Git.",
+    "readWriteTooltip": "Les agents peuvent lire et modifier les fichiers de ce dossier. Les dossiers liés restent hors des compilations, de la recherche et de Git.",
     "refresh": "Actualiser les dossiers liés",
     "blockedLink": "Lien bloqué",
     "emptyFolder": "Ce dossier est vide.",

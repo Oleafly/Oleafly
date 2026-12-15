@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { resolvedEditorColor } from "@oleafly/editor/color-roles";
 import { VISUAL_TEXT_SCALE, type VisualTextWidth } from "@oleafly/editor/visual/appearance";
@@ -76,14 +76,18 @@ function useVisualModule(): VisualModule | null {
   return visual;
 }
 
-function VisualAppearancePreview() {
+function VisualAppearancePreview({ note }: Readonly<{ note: ReactNode }>) {
   const { t } = useTranslation(["settings"]);
   const source = usePreviewSource();
   const visual = useVisualModule();
   const language = useMemo(() => visual?.latexTreeSupport(), [visual]);
   const extensions = useMemo(() => (visual ? [visual.visualMode(NO_IMAGES)] : []), [visual]);
   return (
-    <AppearancePreviewFrame label={t(($) => $.settings.appearance.visual.preview.label)} testId="settings-visual-preview">
+    <AppearancePreviewFrame
+      label={t(($) => $.settings.appearance.visual.preview.label)}
+      testId="settings-visual-preview"
+      note={note}
+    >
       <div aria-hidden inert className="pointer-events-none select-none">
         {visual ? (
           <ReadOnlyLatex
@@ -107,11 +111,10 @@ function VisualFontSizeRow() {
       testId="visual-font-size"
       label={t(($) => $.settings.appearance.visual.fontSize.label)}
       description={t(($) => $.settings.appearance.visual.fontSize.description)}
-      customOption={t(($) => $.settings.appearance.editor.fontSize.custom)}
-      customLabel={t(($) => $.settings.appearance.visual.fontSize.customLabel)}
       clamp={clampVisualFontSize}
       automatic={{
         label: t(($) => $.settings.appearance.visual.matchEditor),
+        description: t(($) => $.settings.appearance.visual.fontSize.matchDescription),
         value: VISUAL_MATCH_EDITOR_SIZE,
         size: Math.round(editorSize * VISUAL_TEXT_SCALE),
       }}
@@ -122,8 +125,14 @@ function VisualFontSizeRow() {
 export function VisualAppearanceTab() {
   const { t } = useTranslation(["settings"]);
   return (
-    <AppearanceTabLayout testId="settings-appearance-visual" preview={<VisualAppearancePreview />}>
-      <SettingsNote testId="settings-visual-intro">{t(($) => $.settings.appearance.visual.intro)}</SettingsNote>
+    <AppearanceTabLayout
+      testId="settings-appearance-visual"
+      preview={
+        <VisualAppearancePreview
+          note={<SettingsNote testId="settings-visual-intro">{t(($) => $.settings.appearance.visual.intro)}</SettingsNote>}
+        />
+      }
+    >
       <SettingsGroup title={t(($) => $.settings.appearance.visual.text.title)}>
         <TypefaceCards
           settingKey="visualTypeface"

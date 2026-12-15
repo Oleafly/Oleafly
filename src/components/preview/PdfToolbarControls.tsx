@@ -87,6 +87,7 @@ export interface PdfToolbarControlsProps {
   detached?: boolean;
   onWindow?: () => void;
   onSettings?: () => void;
+  trailing?: ReactNode;
   onPresent?: (mode: PresentMode) => void;
   onOpenInBrowser?: () => void;
   onCopyPath?: () => void;
@@ -157,12 +158,17 @@ const PAGE_LAYOUTS: readonly {
 ];
 
 export function PdfToolbarControls({
-  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
+  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, trailing, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
-  const { containerRef: pdfToolbarRef, availableWidth: pdfToolbarWidth } =
-    useAvailableWidth();
+  const {
+    containerRef: pdfToolbarRef,
+    availableWidth: centeredWidth,
+    fullWidth = centeredWidth,
+    insetLeft,
+    insetRight,
+  } = useAvailableWidth({ centered: true });
   const rem = useRootFontSize();
   const iconControl = (
     id: string,
@@ -585,16 +591,6 @@ export function PdfToolbarControls({
           ),
         );
       }
-      if (onSettings) {
-        windowGroup.push(
-          iconControl(
-            "pdf-settings",
-            Settings2,
-            t(($) => $.preview.actions.settings),
-            onSettings,
-          ),
-        );
-      }
     };
     pushPreviewWindowControls();
     viewGroup.push(
@@ -669,15 +665,22 @@ export function PdfToolbarControls({
       index === 0 ? group : [pdfDivider(`divider-${index}`), ...group],
     );
 
-  const pdfVisibleCount = fitCount(pdfControls, pdfToolbarWidth * 16 / rem);
+  const centered = fitCount(pdfControls, centeredWidth * 16 / rem) >= pdfControls.length;
+  const pdfVisibleCount = centered ? pdfControls.length : fitCount(pdfControls, fullWidth * 16 / rem);
   const pdfVisibleControls = pdfControls.slice(0, pdfVisibleCount);
   const pdfOverflowControls = pdfControls.slice(pdfVisibleCount);
 
+  const settings = onSettings
+    ? iconControl("pdf-settings", Settings2, t(($) => $.preview.actions.settings), onSettings)
+    : null;
+
   return (
+    <>
         <div
           data-tour="project-preview-zoom"
           ref={pdfToolbarRef}
-          className="ml-auto flex min-w-7 flex-1 items-center justify-end gap-0.5 overflow-hidden"
+          style={centered ? { paddingLeft: insetLeft, paddingRight: insetRight } : undefined}
+          className={cn("flex min-w-7 flex-1 items-center gap-0.5 overflow-hidden", centered ? "justify-center" : "justify-end")}
         >
           {pdfVisibleControls.map((control) => (
             <Fragment key={control.id}>{control.render()}</Fragment>
@@ -712,8 +715,12 @@ export function PdfToolbarControls({
             </DropdownMenu>
           )}
         </div>
+      {trailing}
+      {settings ? <div className="flex shrink-0 items-center">{settings.render()}</div> : null}
+    </>
   );
 }
+
 
 export function PdfShowToolbarButton({ onShow }: Readonly<{ onShow: () => void }>) {
   const { t } = useTranslation(["preview"]);

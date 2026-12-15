@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "연구 폴더",
-    "description": "데이터셋, 자료 라이브러리, 분석 폴더는 원래 자리에 그대로 둡니다. Oleafly는 읽기만 하고 절대 쓰지 않습니다.",
+    "description": "데이터셋, 자료 라이브러리, 분석 폴더는 원래 자리에 그대로 둡니다. 에이전트는 읽기 및 쓰기로 표시된 폴더에서만 파일을 편집할 수 있습니다.",
     "refreshAria": "연결된 폴더 새로 고침",
     "refresh": "새로 고침",
     "linkFolder": "폴더 연결",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "연구 폴더 연결",
       "editTitle": "연결된 폴더 편집",
-      "description": "데이터셋, 자료 라이브러리, 분석 폴더를 이 원고 곁에 두세요. 폴더는 있던 자리에 그대로 남고 Oleafly는 읽기만 합니다.",
+      "description": "데이터셋, 자료 라이브러리, 분석 폴더를 이 원고 곁에 두세요. 폴더는 있던 자리에 그대로 남습니다.",
       "pickerTitle": "연구 폴더 연결",
       "folderLabel": "폴더",
       "folderPlaceholder": "폴더를 고르세요",
@@ -41,12 +41,14 @@
       "roleLabel": "역할",
       "roleAria": "폴더 역할",
       "roleHint": "역할은 폴더에 무엇이 들어 있는지 어시스턴트에 알려 줍니다. 접근 권한은 바뀌지 않습니다.",
-      "readOnlyNote": "연결된 폴더는 읽기 전용입니다. Oleafly는 절대 쓰지 않습니다.",
+      "readOnlyNote": "읽기 전용입니다. 에이전트는 이 폴더의 파일을 읽을 수 있지만 편집할 수는 없습니다.",
+      "readWriteNote": "읽기 및 쓰기입니다. 에이전트가 이 폴더의 파일을 편집할 수 있습니다. 되돌리려면 폴더 연결을 해제하세요.",
       "save": "폴더 저장",
       "link": "폴더 연결"
     },
     "card": {
       "readOnly": "읽기 전용",
+      "readWrite": "읽기 및 쓰기",
       "browse": "파일 살펴보기",
       "moreActions": "{{label}}의 추가 작업",
       "unlink": "연결 해제",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "연결된 폴더",
-    "readOnly": "읽기 전용",
-    "readOnlyTooltip": "연결된 폴더는 읽기 전용입니다. 컴파일, 검색, Git에서 제외됩니다.",
+    "readOnlyTooltip": "읽기 전용입니다. 연결된 폴더는 컴파일, 검색, Git에서 제외됩니다.",
+    "readWriteTooltip": "에이전트가 이 폴더의 파일을 읽고 편집할 수 있습니다. 연결된 폴더는 컴파일, 검색, Git에서 제외됩니다.",
     "refresh": "연결된 폴더 새로 고침",
     "blockedLink": "차단된 링크",
     "emptyFolder": "이 폴더는 비어 있습니다.",

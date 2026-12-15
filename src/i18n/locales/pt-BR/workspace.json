@@ -63,7 +63,10 @@
     "copyPathFailed": "O caminho não foi copiado. Verifique o acesso à área de transferência e tente de novo."
   },
   "explorer": {
-    "resizeSections": "Redimensionar {{first}} e {{second}}"
+    "resizeSections": "Redimensionar {{first}} e {{second}}",
+    "sectionViews": "Visualizações de seções",
+    "sectionViewsHint": "Uma seção marcada aparece aqui assim que tiver conteúdo. {{explorer}}, {{outline}} e {{structure}} já vêm marcadas.",
+    "sectionViewsAbout": "Sobre as visualizações de seções"
   },
   "intelligence": {
     "badges": {
@@ -127,8 +130,8 @@
     "ariaLabel": "Sumário do documento",
     "collapseHeading": "Recolher {{title}}",
     "collapseAll": "Recolher todos os títulos",
-    "empty": "Nenhuma seção ou inclusão neste documento.",
-    "emptyDetail": "Adicione um título de seção para montar um sumário navegável.",
+    "empty": "Nenhuma seção ou inclusão neste documento",
+    "emptyDetail": "Adicione um título de seção para montar um sumário navegável",
     "entryCount_one": "{{count}} item no sumário",
     "entryCount_many": "{{count}} itens no sumário",
     "entryCount_other": "{{count}} itens no sumário",
@@ -199,6 +202,7 @@
     "closeOthers": "Fechar os outros",
     "closeTab": "Fechar {{title}}",
     "color": "Cor",
+    "customColor": "Cor personalizada",
     "dropRefused_one": "O nome deste arquivo tem um caractere de controle, então o terminal não o digita.",
     "dropRefused_many": "{{count}} nomes de arquivo têm caracteres de controle, então o terminal não os digita.",
     "dropRefused_other": "{{count}} nomes de arquivo têm caracteres de controle, então o terminal não os digita.",
@@ -234,6 +238,7 @@
     "newTerminal": "Novo terminal",
     "openInTerminal": "Abrir no terminal",
     "settings": "Configurações do terminal",
+    "minimize": "Minimizar terminal",
     "starting": "Iniciando o shell do projeto…",
     "stop": {
       "closeMany": "Fechar os terminais",

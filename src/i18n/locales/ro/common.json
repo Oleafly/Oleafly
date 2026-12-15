@@ -138,5 +138,13 @@
     "styleRule": "Se inițializează editorul de reguli de stil…",
     "figure": "Se inițializează Inserează o figură…",
     "saveSnippet": "Se inițializează Salvează ca fragment…"
+  },
+  "colorPicker": {
+    "area": "Saturație și luminozitate",
+    "areaValue": "Saturație {{saturation}}%, luminozitate {{brightness}}%",
+    "hue": "Nuanță",
+    "eyedropper": "Alege o culoare de pe ecran",
+    "format": "Formatul culorii",
+    "value": "Valoarea culorii"
   }
 }

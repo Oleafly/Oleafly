@@ -61,9 +61,7 @@ async function openChat(page: Page) {
   await waitLong(page, `document.querySelector(${JSON.stringify(TA)})?.value === ""`, 10_000);
 }
 
-async function openSkillsSettings(page: Page) {
-  await openSettings(page, "ai");
-  const tab = '[data-testid="ai-settings-tab-skills"]';
+async function selectTab(page: Page, tab: string) {
   const selectedExpression = `document.querySelector(${JSON.stringify(tab)})?.getAttribute("aria-selected") === "true"`;
   for (let attempt = 0; attempt < 8; attempt++) {
     if (await page.evaluate<boolean>(selectedExpression)) break;
@@ -80,11 +78,15 @@ async function openSkillsSettings(page: Page) {
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
   await waitLong(page, selectedExpression, 10_000);
-  await waitLong(
-    page,
-    `!!document.querySelector('[data-testid="skills-catalog-section"]')`,
-    20_000,
-  );
+}
+
+async function openSkillsSettings(page: Page, group = "research") {
+  await openSettings(page, "ai");
+  await selectTab(page, '[data-testid="ai-settings-tab-skills"]');
+  const groupTab = `[data-testid="skills-tab-${group}"]`;
+  await waitLong(page, `!!document.querySelector(${JSON.stringify(groupTab)})`, 90_000);
+  await selectTab(page, groupTab);
+  await waitLong(page, `!!document.querySelector('[data-testid="skills-phase-${group}"]')`, 20_000);
 }
 
 async function clickWhenEnabled(page: Page, selector: string, timeoutMs = 30_000) {
@@ -269,11 +271,11 @@ test("Settings lists the bundled skill pack grouped by research phase", async ({
     30_000,
   );
 
-  const phases = await tauriPage.evaluate<string[]>(
-    `[...document.querySelectorAll('[data-testid^="skills-phase-"]')].map((group) => group.getAttribute("data-testid"))`,
+  const groups = await tauriPage.evaluate<string[]>(
+    `[...document.querySelectorAll('[data-testid^="skills-tab-"]')].map((tab) => tab.getAttribute("data-testid"))`,
   );
-  expect(phases).toContain("skills-phase-research");
-  expect(phases).toContain("skills-phase-review");
+  expect(groups).toContain("skills-tab-research");
+  expect(groups).toContain("skills-tab-review");
 
   expect(await groupOwning(tauriPage, RESEARCH_LOOP)).toBe("skills-phase-research");
   expect(await groupOwning(tauriPage, PAPER_LOOKUP)).toBe("skills-phase-research");
@@ -395,7 +397,7 @@ test("read_skill_file returns a supporting file from the skill folder", async ({
 test("a shelf skill installs from the catalog and uninstalls again", async ({ tauriPage }) => {
   test.setTimeout(180_000);
   await openSkillsProject(tauriPage);
-  await openSkillsSettings(tauriPage);
+  await openSkillsSettings(tauriPage, "shelf");
 
   await clickWhenEnabled(tauriPage, '[data-testid="skills-catalog-refresh"]', 60_000);
   await waitLong(

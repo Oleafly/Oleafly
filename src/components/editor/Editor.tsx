@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { activeViews, FIRST_GROUP } from "@oleafly/workspace/groups";
 import type { Rect } from "@oleafly/workspace/geometry";
 import { createEditorStateCache } from "@oleafly/editor/CodeMirrorEditor";
@@ -6,7 +8,7 @@ import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { Group, Panel, Separator, type GroupImperativeHandle, type Layout } from "react-resizable-panels";
 import { registerEditorMutationOwner } from "@/lib/editor-mutation-lease";
-import { FileText, Settings2 } from "lucide-react";
+import { Info, Settings2 } from "lucide-react";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
 import { EditorContextMenu } from "./EditorContextMenu";
@@ -284,9 +286,10 @@ export function Editor() {
       {managedFile ? (
         <output
           data-testid="managed-file-notice"
-          className="border-b px-4 py-2 text-sm text-muted-foreground"
+          className="flex items-start gap-2 border-b px-4 py-2 text-sm text-muted-foreground"
         >
-          {t(($) => $.editor.shell.managedFileReadOnly, { file: activePath })}
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{t(($) => $.editor.shell.managedFileReadOnly, { file: activePath })}</span>
         </output>
       ) : null}
       <ChangedOnDiskBanner />
@@ -294,9 +297,10 @@ export function Editor() {
       {linkedFile && !managedFile ? (
         <output
           data-testid="linked-file-notice"
-          className="border-b px-4 py-2 text-sm text-muted-foreground"
+          className="flex items-start gap-2 border-b px-4 py-2 text-sm text-muted-foreground"
         >
-          {t(($) => $.editor.shell.linkedFileReadOnly, { file: activePath })}
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{t(($) => $.editor.shell.linkedFileReadOnly, { file: activePath })}</span>
         </output>
       ) : null}
       {showBreadcrumbs ? <Breadcrumbs visual={wysiwyg} /> : null}
@@ -435,11 +439,12 @@ export function Editor() {
     }
     if (!hasOpenFile) {
       return (
-        <div className="flex flex-1 flex-col items-center justify-center text-center text-muted-foreground">
-          <FileText className="mb-3 size-10 opacity-30" />
-          <p className="text-sm">{t(($) => $.editor.shell.noFileOpen)}</p>
-          <p className="text-xs">{t(($) => $.editor.shell.noFileOpenHint)}</p>
-        </div>
+        <EmptyState
+          className="flex-1 p-8"
+          icon={<EmptyArt name="file" className="max-w-[18rem]" />}
+          title={t(($) => $.editor.shell.noFileOpen)}
+          description={t(($) => $.editor.shell.noFileOpenHint)}
+        />
       );
     }
     return (

@@ -27,7 +27,6 @@ import {
 import {
   currentInteractiveLanguageService,
   subscribeInteractiveLanguageService,
-  type InteractiveLanguageServiceDocument,
   type InteractiveLanguageServiceSession,
 } from "@/lib/analysis/interactive-language-service";
 import {
@@ -46,7 +45,17 @@ import {
   corpusClassNames,
   corpusPackageNames,
 } from "@/lib/latex-corpus";
-import { editorColor, insertSnippetTemplate, isStandardLatexEnvironment } from "@oleafly/editor";
+import {
+  editorColor,
+  insertSnippetTemplate,
+  editorLatexCommandNames,
+  commandWithOptionsEndsAt,
+  hyperrefOptionEndsAt,
+  inLatexIgnoredRegion,
+  latexCommandBefore,
+  latexDelimiterFamilyBefore,
+  refinableResult,
+} from "@oleafly/editor";
 import { i18n } from "@/i18n";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
@@ -311,31 +320,56 @@ function editsDoNotOverlap(edits: readonly TextEdit[]): boolean {
   return true;
 }
 
+interface CompletionOrigin {
+  readonly text: string;
+  readonly position: number;
+  readonly from: number;
+}
+
+function relocatedEdits(
+  origin: CompletionOrigin,
+  edits: readonly TextEdit[],
+  current: string,
+  from: number,
+  to: number,
+): TextEdit[] | null {
+  if (current === origin.text) return [...edits];
+  const shift = from - origin.from;
+  const typed = to - (origin.position + shift);
+  if (typed < 0) return null;
+  const start = (pos: number) => (pos <= origin.position ? pos + shift : pos + shift + typed);
+  const end = (pos: number) => (pos < origin.position ? pos + shift : pos + shift + typed);
+  const relocated: TextEdit[] = [];
+  for (const edit of edits) {
+    if (edit.from < origin.position && edit.to > origin.position) {
+      const head = origin.text.slice(edit.from, origin.position);
+      const tail = origin.text.slice(origin.position, edit.to);
+      const at = origin.position + shift;
+      if (current.slice(start(edit.from), at) !== head || current.slice(at + typed, end(edit.to)) !== tail) return null;
+    } else if (current.slice(start(edit.from), start(edit.to)) !== origin.text.slice(edit.from, edit.to)) {
+      return null;
+    }
+    relocated.push({ from: start(edit.from), to: end(edit.to), insert: edit.insert });
+  }
+  return relocated;
+}
+
 function guardedCompletionApply(
-  session: InteractiveLanguageServiceSession,
-  document: InteractiveLanguageServiceDocument,
-  originalText: string,
+  origin: CompletionOrigin,
   mainEdit: TextEdit,
   additionalEdits: readonly TextEdit[],
   snippetTemplate: string | null,
 ): NonNullable<Completion["apply"]> {
-  return (view, completion) => {
-    if (
-      view.state.doc.toString() !== originalText ||
-      !requestStillCurrent(session, document, originalText)
-    ) {
+  return (view, completion, from, to) => {
+    const edits = relocatedEdits(origin, [mainEdit, ...additionalEdits], view.state.doc.toString(), from, to);
+    if (!edits || !editsDoNotOverlap(edits)) return;
+    const [main, ...extra] = edits;
+    if (snippetTemplate && extra.length === 0) {
+      insertSnippetTemplate(view, snippetTemplate, main.from, main.to, completion);
       return;
     }
-    const edits = [mainEdit, ...additionalEdits];
-    if (!editsDoNotOverlap(edits)) return;
-    if (snippetTemplate && additionalEdits.length === 0) {
-      insertSnippetTemplate(view, snippetTemplate, mainEdit.from, mainEdit.to, completion);
-      return;
-    }
-    if (additionalEdits.length === 0 && view.state.selection.ranges.length > 1) {
-      view.dispatch(
-        insertCompletionText(view.state, mainEdit.insert, mainEdit.from, mainEdit.to),
-      );
+    if (extra.length === 0 && view.state.selection.ranges.length > 1) {
+      view.dispatch(insertCompletionText(view.state, main.insert, main.from, main.to));
       return;
     }
     const orderedEdits = [...edits].sort(
@@ -378,7 +412,8 @@ interface CompletionRequestContext {
   text: string;
   fallbackFrom: number;
   position: number;
-  environmentArgument: boolean;
+  latexCommand: boolean;
+  editorCommands: ReadonlySet<string> | null;
 }
 
 function prepareCompletion(
@@ -388,9 +423,7 @@ function prepareCompletion(
   const { index, session, text, fallbackFrom, position } = request;
   const label = boundedText(raw.label, 500);
   if (!label) return null;
-  if (request.environmentArgument && isStandardLatexEnvironment(label)) {
-    return null;
-  }
+  if (request.editorCommands?.has(label.replace(/^\\/u, ""))) return null;
   const snippetFormat = raw.insertTextFormat === 2;
   const insertedValue =
     boundedText(raw.insertText, MAX_COMPLETION_TEXT) ?? label;
@@ -412,7 +445,10 @@ function prepareCompletion(
       session.positionEncoding,
       snippetFormat,
     ) ?? {
-      from: fallbackFrom,
+      from:
+        request.latexCommand && !inserted.startsWith("\\")
+          ? fallbackFrom + 1
+          : fallbackFrom,
       to: position,
       insert: inserted,
     };
@@ -439,21 +475,41 @@ function prepareCompletion(
   return { label, mainEdit, additionalEdits, snippetTemplate };
 }
 
+const matchTexts = new WeakMap<Completion, string>();
+
+function matchTextOf(option: Completion): string {
+  return matchTexts.get(option) ?? option.label;
+}
+
+function sortKey(item: unknown): string {
+  if (!isRecord(item)) return "";
+  if (typeof item.sortText === "string") return item.sortText;
+  return typeof item.label === "string" ? item.label : "";
+}
+
+function serverOrder(items: unknown[]): unknown[] {
+  if (!items.some((item) => isRecord(item) && typeof item.sortText === "string")) return items;
+  return [...items].sort((left, right) => {
+    const a = sortKey(left);
+    const b = sortKey(right);
+    return a < b ? -1 : Number(a > b);
+  });
+}
+
 function normalizeCompletion(
   value: unknown,
   session: InteractiveLanguageServiceSession,
-  document: InteractiveLanguageServiceDocument,
   text: string,
   fallbackFrom: number,
   position: number,
+  latexCommand: boolean,
+  editorCommands: ReadonlySet<string> | null,
 ): Completion[] {
   const index = new TextPositionIndex(text);
   const seen = new Set<string>();
   const options: Completion[] = [];
-  const environmentArgument = /\\(?:begin|end)\s*\{[^{}]*$/u.test(
-    text.slice(Math.max(0, position - 300), position),
-  );
-  for (const raw of completionItems(value)) {
+  const origin: CompletionOrigin = { text, position, from: latexCommand ? fallbackFrom + 1 : fallbackFrom };
+  for (const raw of serverOrder(completionItems(value))) {
     if (options.length >= MAX_COMPLETION_ITEMS) break;
     if (!isRecord(raw)) continue;
     const prepared = prepareCompletion(raw, {
@@ -462,36 +518,65 @@ function normalizeCompletion(
       text,
       fallbackFrom,
       position,
-      environmentArgument,
+      latexCommand,
+      editorCommands,
     });
     if (!prepared) continue;
     const { label, mainEdit, additionalEdits, snippetTemplate } = prepared;
     const key = `${label}\0${mainEdit.from}\0${mainEdit.to}\0${mainEdit.insert}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    options.push({
+    const option: Completion = {
       label,
       type: completionType(raw.kind),
       detail: completionDetail(raw.detail),
       info: completionDocumentation(raw.documentation),
-      boost:
-        typeof raw.sortText === "string" && !environmentArgument
-          ? Math.max(-99, 99 - options.length)
-          : undefined,
-      apply: guardedCompletionApply(
-        session,
-        document,
-        text,
-        mainEdit,
-        additionalEdits,
-        snippetTemplate,
-      ),
-    });
+      apply: guardedCompletionApply(origin, mainEdit, additionalEdits, snippetTemplate),
+    };
+    const filterText = boundedText(raw.filterText, 500);
+    if (filterText) matchTexts.set(option, filterText);
+    options.push(option);
   }
   return options;
 }
 
 const TYPST_PATH = /\.typ$/i;
+const DOCUMENT_SYNC_WAIT_MS = 500;
+const DOCUMENT_SYNC_POLL_MS = 16;
+
+async function synchronizedDocument(path: string, text: string, signal: AbortSignal) {
+  const deadline = Date.now() + DOCUMENT_SYNC_WAIT_MS;
+  for (;;) {
+    const current = currentDocument(path, text);
+    if (current || signal.aborted || Date.now() >= deadline) return current;
+    await new Promise((resolve) => setTimeout(resolve, DOCUMENT_SYNC_POLL_MS));
+  }
+}
+const LATEX_COMMAND_TOKEN = /^[\p{L}@]*$/u;
+const PROJECT_OWNED_COMMANDS: ReadonlySet<string> = new Set(["begin", "end", "label"]);
+const TYPST_WORD_BEFORE = /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]*$/u;
+const LATEX_WORD_BEFORE = /(?:[\\#<]|(?<![\p{L}\p{M}\p{N}_:./@-]))[\p{L}\p{M}\p{N}_:./@-]*$/u;
+
+function projectOwnsCommand(name: string): boolean {
+  return PROJECT_OWNED_COMMANDS.has(name) || name.includes("cite") || name.includes("ref");
+}
+
+function insideHyperrefOption(before: string): boolean {
+  for (let cursor = before.length - 1; cursor >= 0 && before[cursor] !== "]" && before[cursor] !== "\n"; cursor -= 1) {
+    if (before[cursor] === "[" && hyperrefOptionEndsAt(before, cursor, () => true)) return true;
+  }
+  return false;
+}
+
+function projectOwnsArgument(before: string): boolean {
+  const brace = before.lastIndexOf("{");
+  if (brace >= 0 && !before.includes("}", brace)) {
+    if (commandWithOptionsEndsAt(before, brace, true, (_backslash, name) => projectOwnsCommand(name))) return true;
+  }
+  return insideHyperrefOption(before);
+}
+const LATEX_ARGUMENT_TOKEN = /^[\p{L}\p{M}\p{N}_:./@-]*$/u;
+const TYPST_TOKEN = /^[\p{L}\p{M}\p{N}_-]*$/u;
 const TYPST_CONTEXT_CHARS = 20_000;
 
 function shouldRequestLatexCompletion(context: CompletionContext): boolean {
@@ -501,11 +586,50 @@ function shouldRequestLatexCompletion(context: CompletionContext): boolean {
     context.pos,
   );
   return (
-    /\\[\p{L}@]*$/u.test(before) ||
-    /\\(?:begin|end|usepackage|documentclass)\s*(?:\[[^\]]*\])?\{[^{}]*$/u.test(
+    latexCommandBefore(before) !== null ||
+    /\\(?:usepackage|documentclass)\s*(?:\[[^\]]*\])?\{[^{}]*$/u.test(
       before,
     )
   );
+}
+
+function latexLeavesServer(context: CompletionContext): boolean {
+  if (inLatexIgnoredRegion(context.state, context.pos)) return true;
+  if (!shouldRequestLatexCompletion(context)) return true;
+  const before = context.state.sliceDoc(Math.max(0, context.pos - 300), context.pos);
+  return projectOwnsArgument(before) || latexDelimiterFamilyBefore(before);
+}
+
+function requestTrigger(
+  typst: boolean,
+  text: string,
+  context: CompletionContext,
+  triggerCharacters: readonly string[],
+): CompletionRequestTrigger | null {
+  if (!typst) return { triggerKind: 1 };
+  return typstCompletionTrigger(
+    text.slice(Math.max(0, context.pos - TYPST_CONTEXT_CHARS), context.pos),
+    context.explicit,
+    triggerCharacters,
+  );
+}
+
+function withoutPackageArgumentMismatches(options: Completion[], text: string, pos: number): Completion[] {
+  const argumentFilter = packageArgumentLabelFilter(text.slice(Math.max(0, pos - 200), pos));
+  return argumentFilter ? options.filter((option) => argumentFilter(String(option.label))) : options;
+}
+
+function completionResultFor(
+  options: Completion[],
+  from: number,
+  shape: Readonly<{ complete: boolean; latexCommand: boolean; typst: boolean }>,
+): CompletionResult {
+  if (shape.latexCommand) {
+    return { from: from + 1, options, ...(shape.complete ? { validFor: LATEX_COMMAND_TOKEN } : {}) };
+  }
+  const result: CompletionResult = { from, options, filter: false };
+  if (!shape.complete) return result;
+  return refinableResult(result, shape.typst ? TYPST_TOKEN : LATEX_ARGUMENT_TOKEN, matchTextOf);
 }
 
 export const languageServiceCompletion: CompletionSource = async (
@@ -515,31 +639,23 @@ export const languageServiceCompletion: CompletionSource = async (
   const path = files.activePath;
   if (!path || !LANGUAGE_SERVICE_PATH.test(path)) return null;
   const typst = TYPST_PATH.test(path);
-  if (!typst && !shouldRequestLatexCompletion(context)) return null;
+  if (!typst && latexLeavesServer(context)) return null;
   const text = context.state.doc.toString();
-  const current = currentDocument(path, text);
-  if (!current?.session.client.supports("completion")) {
-    return null;
-  }
-  const trigger: CompletionRequestTrigger | null = typst
-    ? typstCompletionTrigger(
-        text.slice(Math.max(0, context.pos - TYPST_CONTEXT_CHARS), context.pos),
-        context.explicit,
-        current.session.client.capabilities.completionTriggerCharacters,
-      )
-    : { triggerKind: 1 };
-  if (!trigger) return null;
-  const token = context.matchBefore(
-    typst
-      ? /(?<![\p{L}\p{M}\p{N}_-])[\p{L}\p{M}\p{N}_-]*$/u
-      : /(?:[\\#<]|(?<![\p{L}\p{M}\p{N}_:./@-]))[\p{L}\p{M}\p{N}_:./@-]*$/u,
-  );
-  const fallbackFrom = token?.from ?? context.pos;
-  const positions = new TextPositionIndex(text);
   const abort = new AbortController();
   context.addEventListener("abort", () => abort.abort(), {
     onDocChange: true,
   });
+  const current = await synchronizedDocument(path, text, abort.signal);
+  if (!current?.session.client.supports("completion")) {
+    return null;
+  }
+  const trigger = requestTrigger(typst, text, context, current.session.client.capabilities.completionTriggerCharacters);
+  if (!trigger) return null;
+  const token = context.matchBefore(typst ? TYPST_WORD_BEFORE : LATEX_WORD_BEFORE);
+  const fallbackFrom = token?.from ?? context.pos;
+  const latexCommand =
+    !typst && /^\\[\p{L}@]*$/u.test(text.slice(fallbackFrom, context.pos));
+  const positions = new TextPositionIndex(text);
   try {
     const response =
       await current.session.client.requestCompletion(
@@ -572,22 +688,16 @@ export const languageServiceCompletion: CompletionSource = async (
     const normalized = normalizeCompletion(
       response,
       current.session,
-      current.document,
       text,
       fallbackFrom,
       context.pos,
+      latexCommand,
+      latexCommand ? editorLatexCommandNames(context.state) : null,
     );
-    const argumentFilter = packageArgumentLabelFilter(
-      text.slice(Math.max(0, context.pos - 200), context.pos),
-    );
-    const options = argumentFilter
-      ? normalized.filter((option) =>
-          argumentFilter(String(option.label)),
-        )
-      : normalized;
-    return options.length > 0
-      ? { from: fallbackFrom, options, filter: false }
-      : null;
+    const options = withoutPackageArgumentMismatches(normalized, text, context.pos);
+    if (options.length === 0) return null;
+    const complete = !(isRecord(response) && response.isIncomplete === true);
+    return completionResultFor(options, fallbackFrom, { complete, latexCommand, typst });
   } catch {
     return null;
   }

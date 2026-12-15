@@ -94,7 +94,9 @@
     "skipped": "{{name}} was not sent.",
     "dropUnreadable": "{{names}} could not be read.",
     "notReplayed": "Files from an older version can't be sent again: {{names}}.",
-    "preview": "Preview {{name}}"
+    "preview": "Preview {{name}}",
+    "previousImage": "Previous image",
+    "nextImage": "Next image"
   },
   "chat": {
     "plan": {
@@ -252,11 +254,13 @@
       "noMicrophone": "No microphone was found.",
       "noSpeech": "No speech was heard. Check that the right microphone is chosen in the dictation settings.",
       "modelMissing": "The dictation model is not downloaded.",
-      "download": "Download model ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Downloading model ({{progress}})",
       "downloadFailed": "The download failed: {{message}}",
-      "failed": "Dictation failed: {{message}}"
+      "failed": "Dictation failed: {{message}}",
+      "settingsMenu": "Dictation settings",
+      "model": "Model",
+      "notDownloaded": "Not downloaded",
+      "moreSettings": "More dictation settings",
+      "chooseModel": "Choose a model"
     }
   },
   "commands": {
@@ -552,8 +556,6 @@
     "loadEarlier": "Load earlier activity",
     "starting": "Starting {{agent}}",
     "startingFallback": "the agent",
-    "readySubtitle": "{{agent}} is ready in this project",
-    "projectSubtitle": "Working on \"{{project}}\"",
     "signInFallback": "Sign in using this agent's CLI, then reconnect.",
     "reconnectAfterSignIn": "Reconnect after sign-in",
     "reconnect": "Reconnect to conversation",
@@ -1154,8 +1156,8 @@
     },
     "view": {
       "label": "Show",
-      "chat": "Agent",
-      "diff": "Diff"
+      "chat": "Agent Chat",
+      "diff": "Diff Viewer"
     },
     "approvalNotice": "{{title}} needs your approval",
     "splitRight": "Split right",

@@ -38,9 +38,9 @@
     "welcomeDescription": "撰寫、編譯並校對 LaTeX、Typst 與 Markdown。管理引用、審閱 PDF、用 Git 追蹤修改，並搭配你選擇的 AI 模型。",
     "loading": "正在讀取你的專案庫…",
     "noBookmarksTitle": "尚無書籤",
-    "noBookmarksDescription": "把游標移到書本上，點選書籤即可加入。",
+    "noBookmarksDescription": "把游標移到書本上，點選書籤即可加入",
     "noMatchesTitle": "沒有符合的項目",
-    "noMatchesDescription": "沒有專案符合目前的篩選條件。",
+    "noMatchesDescription": "沒有專案符合目前的篩選條件",
     "columns": {
       "name": "名稱",
       "type": "類型",

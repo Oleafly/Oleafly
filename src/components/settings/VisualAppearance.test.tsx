@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { slide } from "@/lib/test-utils";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,6 +39,10 @@ afterEach(() => {
   detach = null;
 });
 
+function matchSwitch() {
+  return screen.getByTestId("settings-row-visual-font-size-match");
+}
+
 describe("Visual mode appearance tab", () => {
   it("starts on the built-in Visual mode look with nothing to reset", () => {
     render(<VisualAppearanceTab />);
@@ -45,7 +50,8 @@ describe("Visual mode appearance tab", () => {
     expect(screen.getByTestId("settings-visual-intro")).toHaveTextContent(visual.intro);
     expect(screen.queryAllByRole("button", { name: /^Reset .* to default$/ })).toEqual([]);
     expect(screen.getByTestId("settings-visual-typeface-serif")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("settings-visual-font-size-trigger")).toHaveTextContent(visual.matchEditor);
+    expect(matchSwitch()).toBeChecked();
+    expect(screen.getByTestId("settings-visual-font-size")).toBeDisabled();
     expect(screen.getByTestId("settings-visual-line-height-trigger")).toHaveTextContent(visual.matchEditor);
     for (const title of [visual.text.title, visual.headings.title, visual.layout.title]) {
       expect(screen.getByRole("region", { name: title })).toBeInTheDocument();
@@ -64,14 +70,17 @@ describe("Visual mode appearance tab", () => {
     expect(useSettingsStore.getState().visualTypeface).toBe("serif");
   });
 
-  it("sets a fixed text size and seeds Custom from the editor size", async () => {
+  it("starts a fixed text size from the editor's size and slides it", async () => {
     const user = userEvent.setup();
     render(<VisualAppearanceTab />);
-    await chooseOption(user, visual.fontSize.label, "18px");
+    await user.click(matchSwitch());
+    const slider = screen.getByTestId("settings-visual-font-size");
+    expect(slider).toBeEnabled();
+    expect(slider).toHaveAttribute("aria-valuetext", "16px");
+    slide(slider, 18);
     expect(rootVariable("--visual-text-size")).toBe("18px");
-    await user.click(screen.getByRole("button", { name: reset(visual.fontSize.label) }));
-    await chooseOption(user, visual.fontSize.label, enSettings.appearance.editor.fontSize.custom);
-    expect(screen.getByRole("spinbutton", { name: visual.fontSize.customLabel })).toHaveValue(16);
+    await user.click(matchSwitch());
+    expect(matchSwitch()).toBeChecked();
   });
 
   it("seeds a custom line height from the editor's line height", async () => {

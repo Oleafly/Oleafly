@@ -300,7 +300,7 @@ function Status({ change, decision }: Readonly<{ change: ReviewChange; decision:
   const chips: { label: string; variant: BadgeVariant }[] = [];
   if (decision === "revert") chips.push({ label: t(($) => $.annotations.review.decision.reverted), variant: "muted" });
   else if (change.state === "partial") chips.push({ label: t(($) => $.annotations.review.state.partlyReverted), variant: "muted" });
-  else if (change.state === "edited") chips.push({ label: t(($) => $.annotations.review.state.edited), variant: "warning" });
+  else if (change.state === "edited") chips.push({ label: t(($) => $.annotations.review.state.edited), variant: "cyan" });
   else if (decision === "accept") chips.push({ label: t(($) => $.annotations.review.decision.accepted), variant: "success" });
   if (change.whole === "added") chips.push({ label: t(($) => $.annotations.review.change.added), variant: "muted" });
   if (change.whole === "deleted") chips.push({ label: t(($) => $.annotations.review.change.deleted), variant: "muted" });
@@ -779,7 +779,6 @@ export function PdfReviewPanel({
       open
       side="left"
       docked
-      icon={<FileDiff />}
       title={title}
       className={fill ? "border-r-0" : undefined}
       headerActions={

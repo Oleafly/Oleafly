@@ -2,7 +2,7 @@ import { EDITOR_COLOR_IDS } from "@oleafly/editor/color-roles";
 import { EDITOR_CURSOR_BLINKING } from "@oleafly/editor/cursor-blink";
 import { EDITOR_CURSOR_HEIGHTS } from "@oleafly/editor/cursor-height";
 import { SUPPORTED_LOCALES, type LocalePreference } from "@oleafly/i18n-contract";
-import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
+import { APP_FONT_SIZE_RANGE, appFontSizeOf } from "@/lib/app-font-sizes";
 import { COMMENT_COLORS } from "@/lib/comment-color";
 import { AUTO_LANGUAGE, DICTATION_MODELS, WHISPER_LANGUAGES } from "@/lib/dictation";
 import { canStoreWord, normalizeDictionaryWord } from "@/lib/dictionary";
@@ -70,15 +70,15 @@ import {
 } from "@/store/editor-keymap";
 import {
   APP_ICON_IDS,
-  APP_ZOOM_LEVELS,
-  EDITOR_CURSOR_WIDTHS,
+  APP_ZOOM_RANGE,
+  EDITOR_CURSOR_WIDTH_RANGE,
   EDITOR_CUSTOM_LETTER_SPACING,
   EDITOR_CUSTOM_LINE_HEIGHT,
   EDITOR_FONT_SIZE_RANGE,
   EDITOR_KEYMAP_MODES,
   EDITOR_LETTER_SPACING_OPTIONS,
   EDITOR_LINE_HEIGHT_OPTIONS,
-  EDITOR_TAB_SIZES,
+  EDITOR_TAB_SIZE_RANGE,
   EDITOR_THEMES,
   FILE_MOVE_REFERENCE_OPTIONS,
   GRAMMAR_DIALECTS,
@@ -90,8 +90,8 @@ import {
   TERMINAL_SHELL_IDS,
   TERMINAL_SHELL_PATH_MAX_LENGTH,
   TERMINAL_SHIFT_ENTER_OPTIONS,
-  TYPST_FORMATTER_INDENT_SIZES,
-  TYPST_FORMATTER_LINE_WIDTHS,
+  TYPST_FORMATTER_INDENT_RANGE,
+  TYPST_FORMATTER_LINE_WIDTH_RANGE,
   clampEditorFontSize,
   clampEditorLetterSpacing,
   clampEditorLineHeight,
@@ -660,8 +660,8 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.app.darkTheme", "appThemeDark", oneOf(themePresetIds("dark"))),
   pref("appearance.app.accentColor", "accentColor", hexColorOrEmpty),
   pref("appearance.app.commentColor", "commentColor", oneOf(COMMENT_COLORS)),
-  pref("appearance.app.fontSize", "appFontSize", numberOf(APP_FONT_SIZES)),
-  pref("appearance.app.zoom", "appZoom", numberOf(APP_ZOOM_LEVELS)),
+  pref("appearance.app.fontSize", "appFontSize", decimal(APP_FONT_SIZE_RANGE.min, APP_FONT_SIZE_RANGE.max, appFontSizeOf)),
+  pref("appearance.app.zoom", "appZoom", wholeNumber(APP_ZOOM_RANGE.min, APP_ZOOM_RANGE.max, APP_ZOOM_RANGE.step)),
   pref("appearance.app.fontFamily", "appFontFamily", fontFamily),
   pref("appearance.app.dockPlacement", "dockPlacement", oneOf(["left", "right", "bottom"] as const)),
   pref("appearance.app.backgroundPattern", "bgPattern", oneOf(["dots", "grid", "none"] as const)),
@@ -687,7 +687,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.editor.cjkFontFamily", "editorCjkFontFamily", fontFamily),
   pref("appearance.editor.useAppFont", "editorUsesAppFont", bool),
   pref("appearance.editor.keymap", "editorKeymap", oneOf(EDITOR_KEYMAP_MODES)),
-  pref("appearance.editor.tabSize", "editorTabSize", numberOf(EDITOR_TAB_SIZES)),
+  pref("appearance.editor.tabSize", "editorTabSize", wholeNumber(EDITOR_TAB_SIZE_RANGE.min, EDITOR_TAB_SIZE_RANGE.max)),
   pref("appearance.editor.lineWrap", "editorLineWrap", bool),
   pref("appearance.editor.lineHeight", "editorLineHeight", oneOf(EDITOR_LINE_HEIGHT_OPTIONS)),
   pref(
@@ -701,7 +701,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
     "editorCustomLetterSpacing",
     decimal(EDITOR_CUSTOM_LETTER_SPACING.min, EDITOR_CUSTOM_LETTER_SPACING.max, clampEditorLetterSpacing),
   ),
-  pref("appearance.editor.cursorWidth", "editorCursorWidth", numberOf(EDITOR_CURSOR_WIDTHS)),
+  pref("appearance.editor.cursorWidth", "editorCursorWidth", wholeNumber(EDITOR_CURSOR_WIDTH_RANGE.min, EDITOR_CURSOR_WIDTH_RANGE.max)),
   pref("appearance.editor.cursorHeight", "editorCursorHeight", oneOf(EDITOR_CURSOR_HEIGHTS)),
   pref("appearance.editor.cursorBlinking", "editorCursorBlinking", oneOf(EDITOR_CURSOR_BLINKING)),
   pref("appearance.editor.cursorColor.light", "editorCursorColorLight", hexColorOrEmpty),
@@ -720,8 +720,8 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.editor.autoCloseEnvironments", "editorAutoCloseEnvironments", bool),
   pref("appearance.editor.updateReferencesOnMove", "fileMoveReferences", oneOf(FILE_MOVE_REFERENCE_OPTIONS)),
   pref("appearance.editor.typst.formatOnSave", "typstFormatOnSave", bool),
-  pref("appearance.editor.typst.formatterLineWidth", "typstFormatterLineWidth", numberOf(TYPST_FORMATTER_LINE_WIDTHS)),
-  pref("appearance.editor.typst.formatterIndent", "typstFormatterIndent", numberOf(TYPST_FORMATTER_INDENT_SIZES)),
+  pref("appearance.editor.typst.formatterLineWidth", "typstFormatterLineWidth", wholeNumber(TYPST_FORMATTER_LINE_WIDTH_RANGE.min, TYPST_FORMATTER_LINE_WIDTH_RANGE.max, TYPST_FORMATTER_LINE_WIDTH_RANGE.step)),
+  pref("appearance.editor.typst.formatterIndent", "typstFormatterIndent", wholeNumber(TYPST_FORMATTER_INDENT_RANGE.min, TYPST_FORMATTER_INDENT_RANGE.max)),
   pref("appearance.editor.typst.inlayHints", "typstInlayHints", bool),
   pref("appearance.editor.typst.lint", "typstLint", bool),
 

@@ -1,4 +1,5 @@
 import { create, type StateCreator } from "zustand";
+import { appFontSizeOf } from "@/lib/app-font-sizes";
 import { readString, removeKey, writeString } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 import type { EditorColorId } from "@oleafly/editor/color-roles";
@@ -784,9 +785,13 @@ export function editorLetterSpacingValue(choice: EditorLetterSpacing, custom: nu
 
 export const APP_ZOOM_LEVELS: readonly number[] = [80, 90, 100, 110, 125, 150, 175, 200];
 
+export const APP_ZOOM_RANGE = { min: 80, max: 200, step: 5 } as const;
+
 export function appZoomLevel(value: unknown): number {
   const level = Number(value);
-  return APP_ZOOM_LEVELS.includes(level) ? level : 100;
+  if (!Number.isFinite(level) || level <= 0) return 100;
+  const { min, max, step } = APP_ZOOM_RANGE;
+  return Math.round(Math.min(max, Math.max(min, level)) / step) * step;
 }
 
 export const APP_ZOOM_STORAGE_KEY = "oleafly.appZoom";
@@ -839,7 +844,7 @@ export function clampEditorFontSize(value: number): number {
   return Math.round(Math.min(max, Math.max(min, value)) * 10) / 10;
 }
 
-export const EDITOR_CURSOR_WIDTHS: readonly number[] = [1, 2, 3];
+export const EDITOR_CURSOR_WIDTH_RANGE = { min: 1, max: 3, step: 1 } as const;
 
 export { EDITOR_CURSOR_BLINKING, EDITOR_CURSOR_HEIGHTS, type EditorCursorBlinking, type EditorCursorHeight };
 
@@ -847,7 +852,13 @@ export type EditorSurface = "light" | "dark";
 
 export const EDITOR_SURFACES: readonly EditorSurface[] = ["light", "dark"];
 
-export const EDITOR_TAB_SIZES: readonly number[] = [2, 4, 8];
+export const EDITOR_TAB_SIZE_RANGE = { min: 1, max: 8, step: 1 } as const;
+
+function wholeIn(range: Readonly<{ min: number; max: number; step: number }>, value: number, fallback: number): number {
+  return Number.isInteger(value) && value >= range.min && value <= range.max && (value - range.min) % range.step === 0
+    ? value
+    : fallback;
+}
 
 export type FileMoveReferences = "ask" | "always" | "never";
 
@@ -857,9 +868,9 @@ export const FILE_MOVE_REFERENCE_OPTIONS: readonly FileMoveReferences[] = [
   "never",
 ];
 
-export const TYPST_FORMATTER_LINE_WIDTHS: readonly number[] = [60, 80, 100, 120, 160];
+export const TYPST_FORMATTER_LINE_WIDTH_RANGE = { min: 40, max: 200, step: 10 } as const;
 
-export const TYPST_FORMATTER_INDENT_SIZES: readonly number[] = [2, 4, 8];
+export const TYPST_FORMATTER_INDENT_RANGE = { min: 1, max: 8, step: 1 } as const;
 
 interface SettingsState {
   editorKeymap: EditorKeymapMode;
@@ -1187,8 +1198,7 @@ function readEditorKeymap(): EditorKeymapMode {
 }
 
 function readEditorTabSize(): number {
-  const stored = Number(ls("oleafly.editor.tabSize", ""));
-  return EDITOR_TAB_SIZES.includes(stored) ? stored : 4;
+  return wholeIn(EDITOR_TAB_SIZE_RANGE, Number(ls("oleafly.editor.tabSize", "")), 4);
 }
 
 function readEditorLineHeight(): EditorLineHeight {
@@ -1239,11 +1249,6 @@ function readEditorCursorBlinking(): EditorCursorBlinking {
 function readEditorCursorHeight(): EditorCursorHeight {
   const stored = ls("oleafly.editor.cursorHeight", "");
   return EDITOR_CURSOR_HEIGHTS.find((height) => height === stored) ?? PREF_DEFAULTS.editorCursorHeight;
-}
-
-function readChoice(key: string, choices: readonly number[], fallback: number): number {
-  const stored = Number(ls(key, ""));
-  return choices.includes(stored) ? stored : fallback;
 }
 
 const PREF_DEFAULTS = {
@@ -1577,7 +1582,7 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   toggleVim: () => get().setEditorKeymap(get().vim ? "default" : "vim"),
   editorTabSize: readEditorTabSize(),
   setEditorTabSize: (v) => {
-    const size = EDITOR_TAB_SIZES.includes(v) ? v : PREF_DEFAULTS.editorTabSize;
+    const size = wholeIn(EDITOR_TAB_SIZE_RANGE, v, PREF_DEFAULTS.editorTabSize);
     saveLs("oleafly.editor.tabSize", String(size));
     set({ editorTabSize: size });
   },
@@ -1622,13 +1627,13 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.editor.letterSpacingCustom", String(value));
     set({ editorCustomLetterSpacing: value });
   },
-  editorCursorWidth: readChoice(
-    "oleafly.editor.cursorWidth",
-    EDITOR_CURSOR_WIDTHS,
+  editorCursorWidth: wholeIn(
+    EDITOR_CURSOR_WIDTH_RANGE,
+    Number(ls("oleafly.editor.cursorWidth", "")),
     PREF_DEFAULTS.editorCursorWidth,
   ),
   setEditorCursorWidth: (v) => {
-    const width = EDITOR_CURSOR_WIDTHS.includes(v) ? v : PREF_DEFAULTS.editorCursorWidth;
+    const width = wholeIn(EDITOR_CURSOR_WIDTH_RANGE, v, PREF_DEFAULTS.editorCursorWidth);
     saveLs("oleafly.editor.cursorWidth", String(width));
     set({ editorCursorWidth: width });
   },
@@ -1765,27 +1770,23 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.typst.formatOnSave", v ? "1" : "0");
     set({ typstFormatOnSave: v });
   },
-  typstFormatterLineWidth: readChoice(
-    "oleafly.typst.formatterLineWidth",
-    TYPST_FORMATTER_LINE_WIDTHS,
+  typstFormatterLineWidth: wholeIn(
+    TYPST_FORMATTER_LINE_WIDTH_RANGE,
+    Number(ls("oleafly.typst.formatterLineWidth", "")),
     PREF_DEFAULTS.typstFormatterLineWidth,
   ),
   setTypstFormatterLineWidth: (v) => {
-    const width = TYPST_FORMATTER_LINE_WIDTHS.includes(v)
-      ? v
-      : PREF_DEFAULTS.typstFormatterLineWidth;
+    const width = wholeIn(TYPST_FORMATTER_LINE_WIDTH_RANGE, v, PREF_DEFAULTS.typstFormatterLineWidth);
     saveLs("oleafly.typst.formatterLineWidth", String(width));
     set({ typstFormatterLineWidth: width });
   },
-  typstFormatterIndent: readChoice(
-    "oleafly.typst.formatterIndent",
-    TYPST_FORMATTER_INDENT_SIZES,
+  typstFormatterIndent: wholeIn(
+    TYPST_FORMATTER_INDENT_RANGE,
+    Number(ls("oleafly.typst.formatterIndent", "")),
     PREF_DEFAULTS.typstFormatterIndent,
   ),
   setTypstFormatterIndent: (v) => {
-    const indent = TYPST_FORMATTER_INDENT_SIZES.includes(v)
-      ? v
-      : PREF_DEFAULTS.typstFormatterIndent;
+    const indent = wholeIn(TYPST_FORMATTER_INDENT_RANGE, v, PREF_DEFAULTS.typstFormatterIndent);
     saveLs("oleafly.typst.formatterIndent", String(indent));
     set({ typstFormatterIndent: indent });
   },
@@ -2145,10 +2146,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.fontSize", String(size));
     set({ editorFontSize: size });
   },
-  appFontSize: Number(ls("oleafly.appFontSize", "16")) || 16,
+  appFontSize: appFontSizeOf(ls("oleafly.appFontSize", "16")),
   setAppFontSize: (v) => {
-    saveLs("oleafly.appFontSize", String(v));
-    set({ appFontSize: v });
+    const size = appFontSizeOf(v);
+    saveLs("oleafly.appFontSize", String(size));
+    set({ appFontSize: size });
   },
   appZoom: storedAppZoom(),
   setAppZoom: (v) => {

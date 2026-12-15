@@ -28,6 +28,7 @@ import {
   setScrollTop,
 } from "@/components/ai/chat-scroll";
 import type { RenderedMessage } from "@/components/ai/message-list-types";
+import { AttachmentGalleryContext, galleryImages } from "@/components/ai/attachment-gallery";
 import type { ConversationFollow, FollowControl } from "@/components/ai/use-conversation-follow";
 import { liveMessageFor, type LiveMessageStore } from "@/components/ai/live-message";
 import { PathResolverProvider, usePathResolver } from "@/components/ui/path-resolver";
@@ -368,6 +369,7 @@ export function MessageList({
   const openFile = paths?.openFile;
   const revealFolder = paths?.revealFolder;
   const outerResolver = usePathResolver();
+  const images = useMemo(() => galleryImages(messages.map((entry) => entry.msg.attachments)), [messages]);
   const ownResolver = useMemo(
     () => (tree ? createChatPathResolver({ tree, projectRoot, openFile, revealFolder }) : null),
     [tree, projectRoot, openFile, revealFolder],
@@ -575,6 +577,7 @@ export function MessageList({
 
   return (
     <PathResolverProvider resolver={ownResolver ?? outerResolver}>
+      <AttachmentGalleryContext.Provider value={images}>
       <div ref={listRef} data-testid="message-window" className="min-w-0">
         {top > 0 && <div data-message-spacer="top" aria-hidden style={{ height: top }} />}
         {messages.slice(start, end).map((entry) => (
@@ -592,6 +595,7 @@ export function MessageList({
         ))}
         {bottom > 0 && <div data-message-spacer="bottom" aria-hidden style={{ height: bottom }} />}
       </div>
+      </AttachmentGalleryContext.Provider>
     </PathResolverProvider>
   );
 }

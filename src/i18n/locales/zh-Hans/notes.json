@@ -1447,9 +1447,7 @@
       },
       "fontSize": {
         "label": "笔记字号",
-        "description": "设置笔记正文的文字大小。",
-        "custom": "自定义",
-        "customLabel": "自定义笔记字号（像素）"
+        "description": "设置笔记正文的文字大小。"
       },
       "lineHeight": {
         "label": "笔记行高",

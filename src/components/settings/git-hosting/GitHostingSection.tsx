@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
@@ -84,6 +86,7 @@ export function GitHostingSection() {
     }
   };
 
+  const empty = accounts.length === 0 && status === "ready" && !adding;
   return (
     <div className="space-y-3 text-sm" data-testid="git-hosting-section">
       <div>
@@ -111,11 +114,13 @@ export function GitHostingSection() {
           ))}
         </div>
       ) : null}
-      {accounts.length === 0 && status === "ready" ? (
+      {empty ? (
         <EmptyState
           size="compact"
-          className="items-start text-left"
+          className="pb-1 pt-6"
           testId="git-hosting-empty"
+          icon={<EmptyArt name="gitAccounts" className="max-w-[10rem]" />}
+          title={t(($) => $.settings.gitHosting.emptyTitle)}
           description={t(($) => $.settings.gitHosting.empty)}
         />
       ) : null}
@@ -128,10 +133,12 @@ export function GitHostingSection() {
           onCancel={() => setAdding(null)}
         />
       ) : (
-        <Button size="sm" variant="outline" data-testid="git-hosting-add" onClick={() => startAdding({})}>
-          <Plus />
-          {t(($) => $.settings.gitHosting.addAccount)}
-        </Button>
+        <div className={cn("flex", empty && "justify-center pb-6")}>
+          <Button size="sm" variant="secondary" data-testid="git-hosting-add" onClick={() => startAdding({})}>
+            <Plus />
+            {t(($) => $.settings.gitHosting.addAccount)}
+          </Button>
+        </div>
       )}
       {notice ? <IntegrationConnected testId="git-hosting-notice">{notice}</IntegrationConnected> : null}
       {error ? <IntegrationError>{error}</IntegrationError> : null}

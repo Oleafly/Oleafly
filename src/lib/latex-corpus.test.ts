@@ -42,7 +42,7 @@ function completion(doc: string): CompletionResult | null {
 
 function option(result: CompletionResult | null, label: string): Completion {
   const found = result?.options.find(
-    (candidate) => String(candidate.label) === label,
+    (candidate) => (candidate.displayLabel ?? candidate.label) === label,
   );
   if (!found) throw new Error(`Missing completion ${label}`);
   return found;
@@ -84,8 +84,8 @@ describe("corpus delimiter snippets", () => {
   });
 
   it("leaves a corpus snippet with plain group braces untouched", () => {
-    expect(accepted("\\frac", String.raw`\frac{}{}`)).toBe(
-      String.raw`\frac{}{}`,
+    expect(accepted("\\addcontentsline", String.raw`\addcontentsline{}{}{}`)).toBe(
+      String.raw`\addcontentsline{file}{secunit}{entry}`,
     );
   });
 

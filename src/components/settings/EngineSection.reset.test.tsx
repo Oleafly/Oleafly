@@ -55,6 +55,8 @@ describe("Engines reset", () => {
     useSettingsStore.getState().setDefaultLatexEngine("tectonic");
     useSettingsStore.getState().setAccentColor("#db2777");
     useEngineStore.setState({
+    distributions: null,
+    packagesLoaded: false,
       info: engineInfo,
       installed: ["biblatex", "fontspec"],
       loaded: true,

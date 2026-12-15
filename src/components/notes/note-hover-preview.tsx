@@ -7,6 +7,7 @@ import { embedSource } from "./note-embeds";
 import type { LinkableNote } from "./note-links";
 import { NoteMarkdown } from "./note-preview";
 import { type AnchorRect, anchoredPlacement, type MenuSize, windowViewport } from "./SuggestionListbox";
+import { cn, FROSTED } from "@/lib/utils";
 
 export const HOVER_DELAY_MS = 400;
 export const HIDE_DELAY_MS = 150;
@@ -137,7 +138,7 @@ export function NoteHoverPreview({ containerRef, getNotes, previewOf, loadText, 
       style={anchoredPlacement(target.rect, CARD, GAP, windowViewport())}
       onMouseEnter={() => clear(hideTimer)}
       onMouseLeave={hideSoon}
-      className="fixed z-50 flex max-h-72 w-[22rem] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-xl"
+      className={cn("fixed z-50 flex max-h-72 w-[22rem] flex-col overflow-hidden rounded-lg border text-popover-foreground shadow-xl", FROSTED)}
     >
       <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
         <NoteChip icon={target.note.icon} color={target.note.color} className="size-5 rounded" />

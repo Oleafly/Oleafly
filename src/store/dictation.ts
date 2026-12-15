@@ -21,6 +21,7 @@ export interface DictationPreferences {
   language: string;
   device: string;
   enter: DictationEnterAction;
+  hold: boolean;
 }
 
 export type SharedDictation = Omit<DictationPreferences, "device">;
@@ -34,6 +35,7 @@ export const DEFAULT_DICTATION: DictationPreferences = {
   language: AUTO_LANGUAGE,
   device: DEFAULT_MICROPHONE,
   enter: "insert",
+  hold: false,
 };
 
 function text(value: unknown, fallback: string): string {
@@ -48,6 +50,7 @@ function parse(value: unknown): DictationPreferences {
     language: text(saved.language, DEFAULT_DICTATION.language),
     device: text(saved.device, DEFAULT_DICTATION.device),
     enter: saved.enter === "send" ? "send" : "insert",
+    hold: saved.hold === true,
   };
 }
 
@@ -56,7 +59,7 @@ function load(): DictationPreferences {
 }
 
 function preferences(state: DictationPreferences): DictationPreferences {
-  return { model: state.model, language: state.language, device: state.device, enter: state.enter };
+  return { model: state.model, language: state.language, device: state.device, enter: state.enter, hold: state.hold };
 }
 
 interface DictationState extends DictationPreferences {

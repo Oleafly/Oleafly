@@ -247,6 +247,8 @@ async function openPreviewWindowNow(
     center: !onScreen,
     focus: true,
     acceptFirstMouse: true,
+    titleBarStyle: "overlay",
+    hiddenTitle: true,
   });
   trackPreview(preview, projectId, false);
   void preview.once("tauri://error", (event) => {

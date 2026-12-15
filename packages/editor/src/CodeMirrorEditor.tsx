@@ -54,7 +54,8 @@ import { vscodeSearch } from "./search-panel";
 import { editorTheme } from "./theme";
 import { latexCommandCompletions, latexCompletions } from "./latex";
 import { editorLanguageForPath } from "./languages";
-import { openEnvironmentCompletion } from "./latex-environments";
+import { markdownMathPairing } from "./markdown";
+import { openArgumentCompletion } from "./latex-environments";
 import { latexPairInputHandler, latexPairKeymap } from "./latex-pairs";
 import { lazyExtension } from "./lazy-extension";
 import { typstEditing } from "./typst-editing";
@@ -93,7 +94,8 @@ import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./s
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
 import { editorCommandKeymap, type EditorCommandId } from "./editor-commands";
-import { registerHostSave, runHostSave, unregisterHostSave } from "./host-save";
+import { registerHostActions, unregisterHostActions } from "./host-save";
+import "./vim-commands";
 import type { VisualPorts } from "./visual/types";
 import { changesToUtf16Edits, documentLoad, localOrigin, remoteChange, sessionLineBreaks } from "./collaboration";
 import {
@@ -132,6 +134,7 @@ export interface EditorHost {
   setContent(path: string, content: string): void;
   documentSession?(path: string): DocumentSession | null;
   saveActive?(): void;
+  closeActive?(): void;
   isEditLocked?(): boolean;
   useEditLocked?(): boolean;
   registerMutationOwner?(owner: {
@@ -165,13 +168,6 @@ export interface EditorHost {
   visualPorts?: VisualPorts;
   setMathPreview?(enabled: boolean): void;
 }
-
-// codemirror-vim's built-in :write/:w command calls this CM5-compatible save
-// hook. Route it back to the host that owns the EditorView so the reusable
-// editor package does not need to know about the app's file store.
-CodeMirror.commands.save = (cm: CodeMirror) => {
-  runHostSave(cm.cm6);
-};
 
 const runVimHistory = (
   view: EditorView,
@@ -710,8 +706,9 @@ function latexSourceTools(
       override: overrideSources([...gatedCompletionSources, staticLatexSource], snippets),
       activateOnTyping: autocomplete,
       closeOnBlur: true,
+      activateOnTypingDelay: 0,
     }),
-    ...(autocomplete ? [openEnvironmentCompletion] : []),
+    ...(autocomplete ? [openArgumentCompletion] : []),
     ...mathPreviewExtensions,
     createLatexLinter(),
   ];
@@ -764,6 +761,7 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
         ),
         activateOnTyping: autocomplete,
         closeOnBlur: true,
+        activateOnTypingDelay: 0,
       }),
       createBibtexLinter(),
     ];
@@ -779,6 +777,7 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
         override: overrideSources([...gatedCompletionSources, calepinChunkOptionCompletions], snippets),
         activateOnTyping: autocomplete,
         closeOnBlur: true,
+        activateOnTypingDelay: 0,
       }),
     ];
   }
@@ -798,6 +797,7 @@ function languageSourceTools(path: string | null, options: SourceToolOptions): E
             override: popupSources,
             activateOnTyping: autocomplete,
             closeOnBlur: true,
+            activateOnTypingDelay: 0,
           }),
         ]
       : []),
@@ -867,6 +867,7 @@ function editorPrefExtensions(
     autoCloseBrackets ? closeBrackets() : [],
     ...latexPairs,
     ...typstPairs,
+    math && isMarkdownDocumentPath(path) ? markdownMathPairing() : [],
     cursorBlinkingExtension(cursorBlinking),
     highlightCurrentLine ? highlightActiveLineWhenCollapsed() : [],
     cursorHeight === "line" ? cursorFillsLine() : [],
@@ -1183,7 +1184,7 @@ export function CodeMirrorEditor({
         );
       },
     );
-    if (host.saveActive) registerHostSave(view, host.saveActive);
+    registerHostActions(view, { save: host.saveActive, close: host.closeActive });
     const unregisterBackgroundEditor = passive ? () => {} : registerBackgroundDocumentEditor((path, base, changes) => {
       const saved = pathStatesRef.current.get(path);
       if (!saved || !holdsText(saved, base) || prevPathRef.current === path || sessionsRef.current.hasBackground(path)) {
@@ -1221,7 +1222,7 @@ export function CodeMirrorEditor({
       }
       detachVimModeBridge();
       view.setTabFocusMode(false);
-      unregisterHostSave(view);
+      unregisterHostActions(view);
       view.destroy();
       if (!passive) setEditorView(null);
       viewRef.current = null;

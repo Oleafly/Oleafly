@@ -243,7 +243,6 @@
     "importExport": "Importer et exporter"
   },
   "shell": {
-    "noFileOpenTab": "Aucun fichier ouvert",
     "closeFile": "Fermer {{name}}",
     "closeDiffTab": "Fermer la comparaison {{name}}",
     "diffIndex": "Index",
@@ -258,8 +257,8 @@
     "htmlPreviewFailed": "Échec de l'aperçu de la page : {{detail}}",
     "binaryFile": "Fichier binaire. Aucun aperçu disponible.",
     "managedFileReadOnly": "{{file}} est géré par Oleafly et reste en lecture seule ici. Les réglages du projet se modifient depuis Oleafly, pas en éditant ce fichier.",
-    "noFileOpen": "Aucun fichier ouvert.",
-    "noFileOpenHint": "Choisissez un fichier dans l'arborescence pour commencer à écrire.",
+    "noFileOpen": "Aucun fichier ouvert",
+    "noFileOpenHint": "Choisissez un fichier dans l'arborescence pour commencer à écrire",
     "linkedFileReadOnly": "{{file}} renvoie vers un fichier situé hors de ce dossier, vous ne pouvez donc pas le modifier ici. Modifiez-le là où il se trouve, par exemple dans Zotero.",
     "diffOnDisk": "Sur le disque",
     "assistantTab": "Ouvert par l'assistant",
@@ -453,7 +452,6 @@
     "clear": "Effacer",
     "clearAria": "Effacer le journal de compilation",
     "clearHint": "Masquer ce journal et ses erreurs jusqu'à la prochaine compilation. Les fichiers de compilation sont conservés.",
-    "cleared": "Journal effacé. La prochaine compilation en écrit un nouveau.",
     "empty": "La sortie de compilation apparaîtra ici.",
     "scrollToTop": "Aller en haut",
     "scrollToBottom": "Aller en bas",
@@ -477,7 +475,9 @@
     "fontPackDownloading": "Téléchargement…",
     "fontPackFailed": "Le pack de polices n'a pas pu être téléchargé. Vérifiez votre connexion et réessayez.",
     "compiledIn": "Compilé en {{seconds}} s sans avertissement ni erreur.",
-    "compiledClean": "Compilé sans avertissement ni erreur."
+    "compiledClean": "Compilé sans avertissement ni erreur.",
+    "clearedTitle": "Aucun journal de compilation",
+    "clearedHint": "La prochaine compilation en écrit un nouveau"
   },
   "diff": {
     "reloadFailed": "La comparaison n'a pas pu être rechargée. Fermez cet onglet et rouvrez-le.",
@@ -1072,6 +1072,7 @@
       "completion": {
         "environment": "environnement LaTeX standard",
         "documentEnvironment": "environnement du document",
+        "openEnvironment": "environnement ouvert",
         "package": "paquet LaTeX",
         "documentClass": "classe de document LaTeX",
         "label": "étiquette",

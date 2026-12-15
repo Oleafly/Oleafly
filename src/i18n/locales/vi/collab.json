@@ -5,11 +5,7 @@
       "title": "Máy chủ",
       "add": "Thêm máy chủ",
       "loading": "Đang tải máy chủ của bạn…",
-      "loadFailed": "Oleafly không thể tải máy chủ của bạn.",
-      "empty": {
-        "title": "Chưa có máy chủ nào",
-        "description": "Hãy hỏi người quản lý máy chủ của nhóm để biết địa chỉ, rồi thêm vào đây."
-      }
+      "loadFailed": "Oleafly không thể tải máy chủ của bạn."
     },
     "server": {
       "signedIn": "Đã đăng nhập",
@@ -133,6 +129,83 @@
           "fail": "Đồng hồ của bạn và của máy chủ lệch nhau nhiều. Hãy kiểm tra ngày giờ trên máy tính này.",
           "info": "Đồng hồ của bạn lệch một chút so với máy chủ.",
           "skipped": "Chưa kiểm tra vì một bước kiểm tra trước đó thất bại."
+        }
+      }
+    },
+    "setup": {
+      "title": "Thiết lập cộng tác",
+      "intro": "Máy chủ chuyển các chỉnh sửa, bình luận và tệp giữa những người trong một dự án. Mỗi người giữ dự án dưới dạng tệp thật trên máy tính của mình và biên dịch ở đó. Các thay đổi thực hiện khi ngoại tuyến sẽ được đồng bộ sau. Mọi người đăng nhập bằng tài khoản họ đã có, chẳng hạn GitHub hoặc tài khoản trường đại học.",
+      "needs": "Bạn cần",
+      "stepGet": {
+        "title": "Chuẩn bị máy chủ",
+        "hint": "Chọn cách phù hợp với bạn."
+      },
+      "paths": {
+        "join": {
+          "name": "Tham gia một máy chủ",
+          "hint": "Có người trong nhóm của bạn đang chạy máy chủ và có thể cho bạn địa chỉ."
+        },
+        "local": {
+          "name": "Dùng thử trên máy tính này",
+          "hint": "Chỉ bạn truy cập được. Phù hợp để xem thử lần đầu."
+        },
+        "host": {
+          "name": "Chạy máy chủ cho nhóm",
+          "hint": "Cần một máy Linux luôn bật và một tên miền."
+        }
+      },
+      "join": {
+        "ask": "Hãy xin người chạy máy chủ hai thứ.",
+        "address": "Địa chỉ máy chủ, chẳng hạn {{example}}.",
+        "wayIn": "Quyền truy cập. Họ thêm bạn bằng địa chỉ email, tên người dùng GitHub hoặc tên miền của cơ quan bạn.",
+        "link": "Nếu máy chủ đã gửi email cho bạn, liên kết Add to Oleafly trong email sẽ thêm máy chủ giúp bạn."
+      },
+      "local": {
+        "docker": "Docker Desktop trên máy tính này, hoặc Docker trên Linux.",
+        "github": "Một tài khoản GitHub để tạo ứng dụng đăng nhập cho máy chủ. Máy chủ không khởi động nếu không có cách đăng nhập.",
+        "appTitle": "Tạo ứng dụng đăng nhập trên GitHub.",
+        "appBody": "Trên GitHub, mở Settings, rồi Developer settings, rồi OAuth apps, và chọn New OAuth App. Nhập hai địa chỉ này. Sau đó sao chép client ID và tạo client secret.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Mở Developer settings trên GitHub",
+        "startTitle": "Khởi động máy chủ.",
+        "startBody": "Chạy lệnh này trong terminal, thay các giá trị giữ chỗ bằng client ID và secret của bạn.",
+        "codeTitle": "Tìm mã thiết lập.",
+        "codeBody": "Chạy lệnh này và tìm dòng bắt đầu bằng Setup code.",
+        "note": "Máy chủ thử nghiệm sẽ dừng khi máy tính này ngủ, và không ai khác truy cập được."
+      },
+      "host": {
+        "machineTitle": "Một máy Linux luôn bật.",
+        "machineBody": "Để bắt đầu, một máy ảo nhỏ của nhà cung cấp hosting là đủ. Từ máy Mac hoặc PC Windows, hãy kết nối tới máy đó qua SSH.",
+        "domain": "Một tên miền, chẳng hạn {{example}}, trỏ tới máy đó, với cổng 80 và 443 được mở.",
+        "signInTitle": "Một cách để mọi người đăng nhập.",
+        "signInBody": "Một ứng dụng GitHub OAuth, hoặc đăng nhập của trường đại học qua OpenID Connect. Email là tuỳ chọn. Có email, máy chủ có thể gửi lời mời.",
+        "installTitle": "Chạy trình cài đặt trên máy đó.",
+        "installBody": "Trình cài đặt cài Docker nếu cần và thiết lập HTTPS. Nó hỏi tên miền, tên máy chủ và cách mọi người đăng nhập, rồi hiển thị địa chỉ callback để bạn cung cấp cho GitHub hoặc trường đại học.",
+        "codeTitle": "Giữ lại mã thiết lập.",
+        "codeBody": "Trình cài đặt in ra một mã thiết lập dùng một lần khi hoàn tất. Để xem lại, hãy chạy lệnh này trên máy đó.",
+        "note": "Dự án không được mã hoá trên máy chủ, vì vậy hãy chạy máy chủ trên một máy mà nhóm bạn tin tưởng.",
+        "guide": "Đọc hướng dẫn máy chủ",
+        "guideHint": "Hướng dẫn cũng nói về Docker Compose, Coolify, Render, Railway và Linux không dùng Docker."
+      },
+      "stepAdd": {
+        "title": "Thêm vào đây",
+        "join": "Chọn Thêm máy chủ, nhập địa chỉ và đăng nhập bằng một tuỳ chọn máy chủ cung cấp. Trình duyệt sẽ mở để đăng nhập. Oleafly không bao giờ thấy mật khẩu của bạn.",
+        "local": "Chọn Thêm máy chủ và nhập {{address}}, kèm cả phần http, vì nếu không Oleafly sẽ dùng https. Nhập mã thiết lập, rồi đăng nhập bằng GitHub. Bạn sẽ trở thành quản trị viên máy chủ.",
+        "host": "Chọn Thêm máy chủ, nhập địa chỉ máy chủ của bạn và mã thiết lập, rồi đăng nhập. Người đầu tiên dùng mã sẽ trở thành quản trị viên máy chủ, vì vậy chỉ dán mã vào Oleafly."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Mở những gì được chia sẻ với bạn",
+          "body": "Các dự án được chia sẻ với bạn xuất hiện trong thư viện ở mục Được chia sẻ với bạn. Nếu máy chủ báo bạn chưa có trong danh sách, hãy nhờ quản trị viên thêm bạn."
+        },
+        "local": {
+          "title": "Chia sẻ một dự án",
+          "body": "Chia sẻ một dự án của bạn trên máy chủ thử nghiệm để xem cách hoạt động. Để viết cùng người khác, hãy thiết lập một máy chủ mà họ truy cập được."
+        },
+        "host": {
+          "title": "Cho nhóm của bạn vào",
+          "body": "Trong Quản lý máy chủ, thêm mọi người bằng địa chỉ email, tên người dùng GitHub hoặc tên miền của cơ quan bạn. Sau đó gửi cho họ địa chỉ máy chủ. Họ thêm máy chủ giống như cách bạn đã làm."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Dự án này là một thư mục bên ngoài Oleafly. Oleafly sao chép nó vào thư viện của bạn và chia sẻ bản sao đó. Thư mục gốc không bị đụng tới.",
     "editCopy": "Đây là bản sao được chia sẻ. Từ giờ hãy chỉnh sửa bản này, không sửa thư mục gốc.",
     "serverLabel": "Máy chủ",
-    "noServers": "Hãy đăng nhập vào một máy chủ cộng tác trước, rồi quay lại để chia sẻ.",
-    "noServersYet": "Hãy thêm một máy chủ cộng tác và đăng nhập để chia sẻ dự án này.",
+    "noServers": "Hãy đăng nhập vào một máy chủ cộng tác trước, rồi quay lại để chia sẻ",
+    "noServersYet": "Hãy thêm một máy chủ cộng tác và đăng nhập để chia sẻ dự án này",
     "addOleafly": "Thêm máy chủ Oleafly",
     "openSettings": "Mở cài đặt Cộng tác",
     "checking": "Đang kiểm tra dự án…",
@@ -565,8 +638,8 @@
     "uploading": "Đang tải hình và các tệp khác: {{done}} trên {{total}}",
     "saving": "Đang lưu dự án trên máy chủ…",
     "failed": "Chia sẻ chưa hoàn tất nên chưa có gì được chia sẻ.",
-    "projectNotesShared": "Ghi chú của dự án được chia sẻ với mọi người trong dự án này. Ghi chú cá nhân vẫn là riêng tư.",
-    "personalNotesPrivate": "Ghi chú cá nhân vẫn là riêng tư. Chỉ những ghi chú trong thư mục ghi chú của dự án mới được chia sẻ.",
+    "projectNotesShared": "Ghi chú của dự án được chia sẻ với mọi người trong dự án này. Ghi chú cá nhân vẫn là riêng tư",
+    "personalNotesPrivate": "Ghi chú cá nhân vẫn là riêng tư. Chỉ những ghi chú trong thư mục ghi chú của dự án mới được chia sẻ",
     "unlinkOverleaf": "Bỏ liên kết khỏi Overleaf",
     "unlinkOverleafDescription": "Chỉnh sửa trực tiếp sẽ dừng cho dự án này. Bản sao của bạn vẫn ở trên máy tính này, còn các đồng tác giả vẫn giữ nguyên dự án trực tuyến."
   },

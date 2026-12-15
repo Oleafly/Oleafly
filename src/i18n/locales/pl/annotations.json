@@ -84,22 +84,22 @@
   "panel": {
     "title": "Adnotacje",
     "close": "Zamknij adnotacje",
-    "empty": "Zaznacz tekst w PDF i wybierz Skomentuj, Usuń, Zastąp lub Wstaw. Albo włącz Dodaj adnotację do obszaru i obrysuj ramką równanie lub rysunek. Sprawdź z AI czyta Twoje pliki źródłowe i dodaje adnotację przy każdym znalezionym problemie.",
+    "empty": "Zaznacz tekst w PDF i wybierz Skomentuj, Usuń, Zastąp lub Wstaw. Albo włącz Dodaj adnotację do obszaru i obrysuj ramką równanie lub rysunek. Sprawdź z AI czyta Twoje pliki źródłowe i dodaje adnotację przy każdym znalezionym problemie",
     "failed": "Nie udało się zapisać adnotacji. {{error}}",
     "readOnly": "Zapisane w nowszej wersji Oleafly. Zaktualizuj, aby edytować.",
     "setAside": "Nie udało się odczytać pliku adnotacji, więc założono nowy.",
     "page": "s. {{page}}",
     "quoted": "„{{quote}}”",
     "groups": {
-      "ai": "Sprawdzenie przez AI · {{count}}",
-      "mine": "Twoje adnotacje · {{count}}",
-      "placing": "Do umieszczenia · {{count}}",
-      "done": "Gotowe · {{count}}"
+      "ai": "Sprawdzenie przez AI",
+      "mine": "Twoje adnotacje",
+      "placing": "Do umieszczenia",
+      "done": "Gotowe"
     },
     "filter": {
       "label": "Które adnotacje pokazać",
-      "open": "Otwarte {{n}}",
-      "done": "Gotowe {{n}}",
+      "open": "Otwarte",
+      "done": "Gotowe",
       "all": "Wszystkie"
     },
     "notFound": "Nie znaleziono tego fragmentu w nowym PDF.",
@@ -128,8 +128,8 @@
     "loading": "Wczytywanie adnotacji",
     "resolveButton": "Rozwiąż",
     "reopenButton": "Otwórz ponownie",
-    "noneOpen": "Brak otwartych adnotacji.",
-    "noneDone": "Nie ma jeszcze gotowych adnotacji.",
+    "noneOpen": "Brak otwartych adnotacji",
+    "noneDone": "Nie ma jeszcze gotowych adnotacji",
     "more": "Więcej",
     "revise": "Popraw",
     "apply": "Zastosuj",
@@ -176,7 +176,9 @@
       "acceptAll": "Przyjmij wszystkie proponowane ({{n}})",
       "revertAll": "Wycofaj wszystkie",
       "rejectAll": "Odrzuć wszystkie"
-    }
+    },
+    "emptyTitle": "Brak adnotacji",
+    "actionsFor": "Działania dla adnotacji {{number}}"
   },
   "export": {
     "delete": "Usuń „{{quote}}”. {{comment}}",

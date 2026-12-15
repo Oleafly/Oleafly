@@ -5,11 +5,7 @@
       "title": "Server",
       "add": "Server hinzufügen",
       "loading": "Ihre Server werden geladen…",
-      "loadFailed": "Oleafly konnte Ihre Server nicht laden.",
-      "empty": {
-        "title": "Noch keine Server",
-        "description": "Fragen Sie die Person, die den Server Ihrer Gruppe betreibt, nach seiner Adresse und fügen Sie ihn dann hier hinzu."
-      }
+      "loadFailed": "Oleafly konnte Ihre Server nicht laden."
     },
     "server": {
       "signedIn": "Angemeldet",
@@ -133,6 +129,83 @@
           "fail": "Ihre Uhr und die Uhr des Servers weichen stark voneinander ab. Prüfen Sie Datum und Uhrzeit auf diesem Computer.",
           "info": "Ihre Uhr weicht ein wenig von der Uhr des Servers ab.",
           "skipped": "Nicht geprüft, weil eine vorherige Prüfung fehlgeschlagen ist."
+        }
+      }
+    },
+    "setup": {
+      "title": "Zusammenarbeit einrichten",
+      "intro": "Ein Server leitet Änderungen, Kommentare und Dateien zwischen den Personen in einem Projekt weiter. Jede Person hat das Projekt als echte Dateien auf dem eigenen Computer und kompiliert es dort. Offline vorgenommene Änderungen werden später nachgeholt. Man meldet sich mit einem Konto an, das man schon hat, etwa bei GitHub oder mit dem Login der eigenen Universität.",
+      "needs": "Sie brauchen",
+      "stepGet": {
+        "title": "Einen Server bekommen",
+        "hint": "Wählen Sie den Weg, der zu Ihnen passt."
+      },
+      "paths": {
+        "join": {
+          "name": "Einem Server beitreten",
+          "hint": "Jemand in Ihrer Gruppe betreibt einen und kann Ihnen die Adresse geben."
+        },
+        "local": {
+          "name": "Auf diesem Computer ausprobieren",
+          "hint": "Nur Sie können ihn erreichen. Gut für einen ersten Eindruck."
+        },
+        "host": {
+          "name": "Einen Server für Ihre Gruppe betreiben",
+          "hint": "Dafür brauchen Sie einen Linux-Rechner, der dauerhaft läuft, und einen Domainnamen."
+        }
+      },
+      "join": {
+        "ask": "Bitten Sie die Person, die den Server betreibt, um zwei Dinge.",
+        "address": "Seine Adresse, etwa {{example}}.",
+        "wayIn": "Zugang. Sie werden über Ihre E-Mail-Adresse, Ihren GitHub-Benutzernamen oder die Domain Ihrer Einrichtung hinzugefügt.",
+        "link": "Wenn der Server Ihnen eine E-Mail geschickt hat, fügt der Link Add to Oleafly darin den Server für Sie hinzu."
+      },
+      "local": {
+        "docker": "Docker Desktop auf diesem Computer oder Docker unter Linux.",
+        "github": "Ein GitHub-Konto, um eine Anmelde-App für den Server anzulegen. Ohne Anmeldemöglichkeit startet der Server nicht.",
+        "appTitle": "Eine Anmelde-App bei GitHub anlegen.",
+        "appBody": "Öffnen Sie auf GitHub Settings, dann Developer settings, dann OAuth apps, und wählen Sie New OAuth App. Tragen Sie diese beiden Adressen ein. Kopieren Sie dann die Client-ID und erzeugen Sie ein Client-Secret.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Developer settings auf GitHub öffnen",
+        "startTitle": "Den Server starten.",
+        "startBody": "Führen Sie dies in einem Terminal aus und setzen Sie Ihre Client-ID und Ihr Secret anstelle der Platzhalter ein.",
+        "codeTitle": "Den Einrichtungscode finden.",
+        "codeBody": "Führen Sie dies aus und suchen Sie die Zeile, die mit Setup code beginnt.",
+        "note": "Der Testserver hält an, wenn dieser Computer in den Ruhezustand geht, und niemand sonst kann ihn erreichen."
+      },
+      "host": {
+        "machineTitle": "Ein Linux-Rechner, der dauerhaft läuft.",
+        "machineBody": "Für den Anfang reicht eine kleine virtuelle Maschine bei einem Hosting-Anbieter. Von einem Mac oder Windows-PC aus verbinden Sie sich per SSH damit.",
+        "domain": "Ein Domainname wie {{example}}, der auf den Rechner zeigt, mit offenen Ports 80 und 443.",
+        "signInTitle": "Eine Anmeldemöglichkeit für alle.",
+        "signInBody": "Eine GitHub-OAuth-App oder der Login Ihrer Universität über OpenID Connect. E-Mail ist optional. Damit kann der Server Einladungen verschicken.",
+        "installTitle": "Das Installationsprogramm auf diesem Rechner ausführen.",
+        "installBody": "Es installiert bei Bedarf Docker und richtet HTTPS ein. Es fragt nach Ihrer Domain, einem Namen für den Server und der Anmeldeart und zeigt die Callback-Adresse an, die Sie GitHub oder Ihrer Universität geben.",
+        "codeTitle": "Den Einrichtungscode aufbewahren.",
+        "codeBody": "Das Installationsprogramm zeigt am Ende einen einmaligen Einrichtungscode an. Um ihn erneut zu sehen, führen Sie dies auf dem Rechner aus.",
+        "note": "Projekte werden auf dem Server nicht verschlüsselt. Betreiben Sie ihn deshalb auf einem Rechner, dem Ihre Gruppe vertraut.",
+        "guide": "Server-Anleitung lesen",
+        "guideHint": "Behandelt auch Docker Compose, Coolify, Render, Railway und Linux ohne Docker."
+      },
+      "stepAdd": {
+        "title": "Hier hinzufügen",
+        "join": "Wählen Sie Server hinzufügen, geben Sie die Adresse ein und melden Sie sich mit einer Option an, die der Server anbietet. Für die Anmeldung öffnet sich Ihr Browser. Oleafly sieht Ihr Passwort nie.",
+        "local": "Wählen Sie Server hinzufügen und geben Sie {{address}} mit dem http-Teil ein, weil Oleafly sonst https verwendet. Geben Sie den Einrichtungscode ein und melden Sie sich dann mit GitHub an. Sie werden Admin des Servers.",
+        "host": "Wählen Sie Server hinzufügen, geben Sie die Adresse Ihres Servers und den Einrichtungscode ein und melden Sie sich dann an. Wer den Code als Erstes verwendet, wird Admin des Servers. Fügen Sie ihn deshalb nur in Oleafly ein."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Öffnen, was mit Ihnen geteilt wurde",
+          "body": "Mit Ihnen geteilte Projekte erscheinen in Ihrer Bibliothek unter Mit Ihnen geteilt. Wenn der Server meldet, dass Sie noch nicht auf seiner Liste stehen, bitten Sie den Admin, Sie hinzuzufügen."
+        },
+        "local": {
+          "title": "Ein Projekt teilen",
+          "body": "Teilen Sie eines Ihrer Projekte auf dem Testserver, um zu sehen, wie es funktioniert. Um mit anderen zu schreiben, richten Sie einen Server ein, den diese erreichen können."
+        },
+        "host": {
+          "title": "Ihre Gruppe hereinlassen",
+          "body": "Fügen Sie unter Server verwalten Personen über ihre E-Mail-Adresse, ihren GitHub-Benutzernamen oder die Domain Ihrer Einrichtung hinzu. Schicken Sie ihnen dann die Adresse des Servers. Die Personen fügen ihn genauso hinzu, wie Sie es getan haben."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Dieses Projekt ist ein Ordner außerhalb von Oleafly. Oleafly kopiert ihn in Ihre Bibliothek und teilt diese Kopie. Der ursprüngliche Ordner bleibt unangetastet.",
     "editCopy": "Dies ist die geteilte Kopie. Bearbeiten Sie ab jetzt diese und nicht den ursprünglichen Ordner.",
     "serverLabel": "Server",
-    "noServers": "Melden Sie sich zuerst bei einem Kollaborationsserver an und kehren Sie dann zum Teilen hierher zurück.",
-    "noServersYet": "Fügen Sie einen Kollaborationsserver hinzu und melden Sie sich an, um dieses Projekt zu teilen.",
+    "noServers": "Melden Sie sich zuerst bei einem Kollaborationsserver an und kehren Sie dann zum Teilen hierher zurück",
+    "noServersYet": "Fügen Sie einen Kollaborationsserver hinzu und melden Sie sich an, um dieses Projekt zu teilen",
     "addOleafly": "Oleafly-Server hinzufügen",
     "openSettings": "Einstellungen für die Zusammenarbeit öffnen",
     "checking": "Das Projekt wird geprüft…",
@@ -565,8 +638,8 @@
     "uploading": "Abbildungen und andere Dateien werden hochgeladen: {{done}} von {{total}}",
     "saving": "Das Projekt wird auf dem Server gespeichert…",
     "failed": "Das Teilen wurde nicht abgeschlossen, daher wurde nichts geteilt.",
-    "projectNotesShared": "Die Notizen des Projekts sind für alle in diesem Projekt freigegeben. Persönliche Notizen bleiben privat.",
-    "personalNotesPrivate": "Persönliche Notizen bleiben privat. Nur Notizen im Notizordner des Projekts werden geteilt.",
+    "projectNotesShared": "Die Notizen des Projekts sind für alle in diesem Projekt freigegeben. Persönliche Notizen bleiben privat",
+    "personalNotesPrivate": "Persönliche Notizen bleiben privat. Nur Notizen im Notizordner des Projekts werden geteilt",
     "unlinkOverleaf": "Verknüpfung mit Overleaf aufheben",
     "unlinkOverleafDescription": "Die Live-Bearbeitung für dieses Projekt wird beendet. Ihre Kopie bleibt auf diesem Computer, und Ihre Mitautoren behalten das Online-Projekt, wie es ist."
   },

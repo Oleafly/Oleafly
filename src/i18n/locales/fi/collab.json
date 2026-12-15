@@ -5,11 +5,7 @@
       "title": "Palvelimet",
       "add": "Lisää palvelin",
       "loading": "Ladataan palvelimiasi…",
-      "loadFailed": "Oleafly ei voinut ladata palvelimiasi.",
-      "empty": {
-        "title": "Ei vielä palvelimia",
-        "description": "Pyydä palvelimen osoite henkilöltä, joka ylläpitää ryhmäsi palvelinta, ja lisää se sitten tähän."
-      }
+      "loadFailed": "Oleafly ei voinut ladata palvelimiasi."
     },
     "server": {
       "signedIn": "Kirjautunut",
@@ -133,6 +129,83 @@
           "fail": "Kellosi ja palvelimen kello eroavat paljon toisistaan. Tarkista tämän koneen päivämäärä ja kellonaika.",
           "info": "Kellosi poikkeaa hieman palvelimen kellosta.",
           "skipped": "Ei tarkistettu, koska aiempi tarkistus epäonnistui."
+        }
+      }
+    },
+    "setup": {
+      "title": "Ota yhteistyö käyttöön",
+      "intro": "Palvelin välittää muokkaukset, kommentit ja tiedostot projektin jäsenten välillä. Jokainen pitää projektin oikeina tiedostoina omalla koneellaan ja kääntää sen siellä. Offline-tilassa tehdyt muutokset siirtyvät myöhemmin. Kirjautumiseen käytetään tiliä, joka on jo olemassa, esimerkiksi GitHubia tai oman yliopiston tunnuksia.",
+      "needs": "Tarvitset",
+      "stepGet": {
+        "title": "Hanki palvelin",
+        "hint": "Valitse itsellesi sopiva tapa."
+      },
+      "paths": {
+        "join": {
+          "name": "Liity palvelimelle",
+          "hint": "Joku ryhmästäsi ylläpitää palvelinta ja voi antaa sinulle sen osoitteen."
+        },
+        "local": {
+          "name": "Kokeile tällä koneella",
+          "hint": "Vain sinä pääset siihen. Sopii ensimmäiseen tutustumiseen."
+        },
+        "host": {
+          "name": "Ylläpidä palvelinta ryhmällesi",
+          "hint": "Tarvitset jatkuvasti päällä olevan Linux-koneen ja verkkotunnuksen."
+        }
+      },
+      "join": {
+        "ask": "Pyydä palvelimen ylläpitäjältä kahta asiaa.",
+        "address": "Sen osoite, esimerkiksi {{example}}.",
+        "wayIn": "Pääsy. Sinut lisätään sähköpostiosoitteen, GitHub-käyttäjänimen tai organisaatiosi verkkotunnuksen perusteella.",
+        "link": "Jos palvelin lähetti sinulle sähköpostia, sen Add to Oleafly -linkki lisää palvelimen puolestasi."
+      },
+      "local": {
+        "docker": "Docker Desktop tällä koneella tai Docker Linuxissa.",
+        "github": "GitHub-tili, jotta voit luoda palvelimelle kirjautumissovelluksen. Palvelin ei käynnisty ilman kirjautumistapaa.",
+        "appTitle": "Luo kirjautumissovellus GitHubissa.",
+        "appBody": "Avaa GitHubissa Settings, sitten Developer settings ja sitten OAuth apps, ja valitse New OAuth App. Anna nämä kaksi osoitetta. Kopioi sitten asiakastunnus ja luo asiakassalaisuus.",
+        "homepage": "Homepage URL",
+        "callback": "Authorization callback URL",
+        "openGithub": "Avaa GitHubin Developer settings",
+        "startTitle": "Käynnistä palvelin.",
+        "startBody": "Suorita tämä päätteessä ja korvaa paikkamerkit omalla asiakastunnuksellasi ja salaisuudellasi.",
+        "codeTitle": "Etsi käyttöönottokoodi.",
+        "codeBody": "Suorita tämä ja etsi rivi, joka alkaa sanoilla Setup code.",
+        "note": "Testipalvelin pysähtyy, kun tämä kone menee lepotilaan, eikä kukaan muu pääse siihen."
+      },
+      "host": {
+        "machineTitle": "Jatkuvasti päällä oleva Linux-kone.",
+        "machineBody": "Aluksi riittää pieni virtuaalikone palveluntarjoajalta. Macilta tai Windows-tietokoneelta yhdistät siihen SSH:lla.",
+        "domain": "Verkkotunnus, esimerkiksi {{example}}, joka osoittaa koneeseen, ja portit 80 ja 443 avoinna.",
+        "signInTitle": "Tapa, jolla ihmiset kirjautuvat.",
+        "signInBody": "GitHub OAuth -sovellus tai yliopistosi kirjautuminen OpenID Connectin kautta. Sähköposti on valinnainen. Sen avulla palvelin voi lähettää kutsuja.",
+        "installTitle": "Suorita asennusohjelma koneella.",
+        "installBody": "Se asentaa tarvittaessa Dockerin ja ottaa HTTPS:n käyttöön. Se kysyy verkkotunnuksesi, palvelimen nimen ja kirjautumistavan ja näyttää paluuosoitteen, joka annetaan GitHubille tai yliopistollesi.",
+        "codeTitle": "Säilytä käyttöönottokoodi.",
+        "codeBody": "Asennusohjelma tulostaa lopuksi kertakäyttöisen käyttöönottokoodin. Jos haluat nähdä sen uudelleen, suorita tämä koneella.",
+        "note": "Projekteja ei salata palvelimella, joten aja sitä koneella, johon ryhmäsi luottaa.",
+        "guide": "Lue palvelinopas",
+        "guideHint": "Kattaa myös Docker Composen, Coolifyn, Renderin, Railwayn ja Linuxin ilman Dockeria."
+      },
+      "stepAdd": {
+        "title": "Lisää se tähän",
+        "join": "Valitse Lisää palvelin, anna osoite ja kirjaudu jollakin palvelimen tarjoamalla tavalla. Selain avautuu kirjautumista varten. Oleafly ei koskaan näe salasanaasi.",
+        "local": "Valitse Lisää palvelin ja anna {{address}} http-osan kanssa, koska muuten Oleafly käyttää https-yhteyttä. Anna käyttöönottokoodi ja kirjaudu sitten GitHubilla. Sinusta tulee palvelimen ylläpitäjä.",
+        "host": "Valitse Lisää palvelin, anna palvelimesi osoite ja käyttöönottokoodi ja kirjaudu sitten. Ensimmäisenä koodia käyttävästä tulee palvelimen ylläpitäjä, joten liitä se vain Oleaflyyn."
+      },
+      "stepNext": {
+        "join": {
+          "title": "Avaa kanssasi jaetut projektit",
+          "body": "Kanssasi jaetut projektit näkyvät kirjastossasi kohdassa Kanssasi jaetut. Jos palvelin kertoo, ettet ole vielä sen listalla, pyydä sen ylläpitäjää lisäämään sinut."
+        },
+        "local": {
+          "title": "Jaa projekti",
+          "body": "Jaa jokin projekteistasi testipalvelimella ja katso, miten se toimii. Jos haluat kirjoittaa muiden kanssa, ota käyttöön palvelin, johon he pääsevät."
+        },
+        "host": {
+          "title": "Päästä ryhmäsi sisään",
+          "body": "Lisää kohdassa Hallitse palvelinta ihmisiä sähköpostiosoitteen, GitHub-käyttäjänimen tai organisaatiosi verkkotunnuksen perusteella. Lähetä heille sitten palvelimen osoite. He lisäävät sen samalla tavalla kuin sinä."
         }
       }
     }
@@ -546,8 +619,8 @@
     "linked": "Tämä projekti on Oleaflyn ulkopuolinen kansio. Oleafly kopioi sen kirjastoosi ja jakaa kopion. Alkuperäiseen kansioon ei kosketa.",
     "editCopy": "Tämä on jaettu kopio. Muokkaa tästä lähtien tätä kopiota, älä alkuperäistä kansiota.",
     "serverLabel": "Palvelin",
-    "noServers": "Kirjaudu ensin yhteistyöpalvelimelle ja palaa sitten jakamaan.",
-    "noServersYet": "Lisää yhteistyöpalvelin ja kirjaudu sisään, niin voit jakaa tämän projektin.",
+    "noServers": "Kirjaudu ensin yhteistyöpalvelimelle ja palaa sitten jakamaan",
+    "noServersYet": "Lisää yhteistyöpalvelin ja kirjaudu sisään, niin voit jakaa tämän projektin",
     "addOleafly": "Lisää Oleafly-palvelin",
     "openSettings": "Avaa Yhteistyö-asetukset",
     "checking": "Tarkistetaan projektia…",
@@ -565,8 +638,8 @@
     "uploading": "Lähetetään kuvia ja muita tiedostoja: {{done}}/{{total}}",
     "saving": "Tallennetaan projektia palvelimelle…",
     "failed": "Jakaminen ei valmistunut, joten mitään ei jaettu.",
-    "projectNotesShared": "Projektin muistiinpanot jaetaan kaikille tämän projektin jäsenille. Henkilökohtaiset muistiinpanot pysyvät yksityisinä.",
-    "personalNotesPrivate": "Henkilökohtaiset muistiinpanot pysyvät yksityisinä. Vain projektin muistiinpanokansiossa olevat muistiinpanot jaetaan.",
+    "projectNotesShared": "Projektin muistiinpanot jaetaan kaikille tämän projektin jäsenille. Henkilökohtaiset muistiinpanot pysyvät yksityisinä",
+    "personalNotesPrivate": "Henkilökohtaiset muistiinpanot pysyvät yksityisinä. Vain projektin muistiinpanokansiossa olevat muistiinpanot jaetaan",
     "unlinkOverleaf": "Poista linkitys Overleafista",
     "unlinkOverleafDescription": "Tämän projektin reaaliaikainen muokkaus päättyy. Kopiosi jää tälle tietokoneelle, ja kanssakirjoittajillasi verkkoprojekti säilyy ennallaan."
   },

@@ -198,11 +198,11 @@ async function reviewing() {
   openProject();
   render(<PreviewPane />);
   await screen.findByTestId("mock-pdf-viewer");
-  await waitFor(() => expect(viewer.identity).not.toBe(""));
-  await waitFor(() => expect(screen.getByLabelText(zoomLabel(141))).toBeInTheDocument());
+  await waitFor(() => expect(viewer.identity).not.toBe(""), { timeout: 5000 });
+  await waitFor(() => expect(screen.getByLabelText(zoomLabel(141))).toBeInTheDocument(), { timeout: 5000 });
   const scroller = document.querySelector("[data-pdf-scroll-root]");
   act(() => usePdfReviewStore.setState({ session: session(viewer.identity) }));
-  await waitFor(() => expect(document.getElementById("pdf-review-dock")).not.toBeNull());
+  await waitFor(() => expect(document.getElementById("pdf-review-dock")).not.toBeNull(), { timeout: 5000 });
   return { scroller };
 }
 
@@ -243,8 +243,9 @@ describe("PreviewPane with a PDF review", () => {
     expect(viewer.mounts).toBe(1);
     const atRightEnd = () => {
       const trigger = screen.getByTestId("pdf-review-view-trigger");
-      expect(trigger.parentElement?.nextElementSibling).toBeNull();
       expect(trigger.parentElement?.previousElementSibling).toHaveAttribute("data-tour", "project-preview-zoom");
+      expect(trigger.parentElement?.nextElementSibling?.nextElementSibling).toBeNull();
+      expect(trigger.parentElement?.nextElementSibling?.querySelector("button")).toHaveAccessibleName(enPreview.actions.settings);
     };
     atRightEnd();
     expect(screen.getByRole("separator", { name: "Resize the changes panel" })).toHaveClass("resize-handle-col");

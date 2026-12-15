@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CircleArrowDown, Cpu, FolderOpen, HardDrive, Info, Trash2 } from "lucide-react";
 import { installPhaseLabel, useEngineStore } from "@/store/engine";
@@ -13,7 +13,6 @@ import {
   removeUnusedTinymistDownloads,
   setCustomTexFolder,
   setTexDistribution,
-  texDistributions,
   type TexDistribution,
   type TypstSource,
   type TypstToolchainStatus,
@@ -26,8 +25,7 @@ import { useDisplayPath } from "@/lib/display-path";
 import { SettingsPath } from "@/components/settings/SettingsPath";
 import { ensurePandoc } from "@/features/pandoc";
 import { Badge } from "@/components/ui/badge";
-import { Button, DANGER_HOVER } from "@/components/ui/button";
-import { isTauri } from "@tauri-apps/api/core";
+import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ResetToDefaults } from "@/components/settings/ResetToDefaults";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -111,9 +109,9 @@ function MarkdownEngineTab() {
         <div className="flex items-center gap-2">
           <Cpu className="size-4 text-muted-foreground" />
           <span className="text-sm">{"pandoc"}</span>
-          {pandoc === "ready" && <CheckBadge tone="success" />}
+          {pandoc === "ready" && <CheckBadge />}
           {pandoc === "missing" && (
-            <Button type="button" size="sm" variant="outline" className="ml-auto h-7" onClick={() => void install()}>
+            <Button type="button" size="sm" variant="secondary" className="ml-auto h-7" onClick={() => void install()}>
               {t(($) => $.settings.engine.markdown.repair)}
             </Button>
           )}
@@ -168,9 +166,6 @@ function typstSourceLabel(source: TypstSource): string {
   return i18n.t(($) => $.settings.engine.typst.versions.source.downloaded);
 }
 
-const ROW_BUTTON =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
-
 function TypstVersionRow({
   entry,
   status,
@@ -198,7 +193,7 @@ function TypstVersionRow({
     if (entry.sources.includes("downloaded")) {
       const removeLabel = t(($) => $.settings.engine.typst.versions.removeAria, { version: entry.version });
       const removeButton = (
-        <button
+        <Button variant="secondary" size="sm" danger={!isDefault} className={isDefault ? "cursor-not-allowed opacity-50 hover:bg-secondary" : undefined}
           type="button"
           aria-label={removeLabel}
           aria-disabled={isDefault || undefined}
@@ -206,10 +201,9 @@ function TypstVersionRow({
           onClick={() => {
             if (!isDefault) void removeVersion(entry.version);
           }}
-          className={cn(ROW_BUTTON, isDefault ? "cursor-not-allowed opacity-50 hover:bg-transparent" : DANGER_HOVER)}
         >
           <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
-        </button>
+        </Button>
       );
       return isDefault ? (
         <Tooltip wide side="left" label={t(($) => $.settings.engine.typst.versions.removeDefault)}>
@@ -221,15 +215,14 @@ function TypstVersionRow({
     }
     if (installed || !entry.inCatalog) return null;
     return (
-      <button
+      <Button variant="secondary" size="sm"
         type="button"
         aria-label={t(($) => $.settings.engine.typst.versions.installAria, { version: entry.version })}
         disabled={held}
         onClick={() => void installVersion(entry.version)}
-        className={ROW_BUTTON}
       >
         <CircleArrowDown className="size-3.5" /> {t(($) => $.settings.engine.typst.versions.install)}
-      </button>
+      </Button>
     );
   };
 
@@ -298,9 +291,9 @@ function TypstVersionList() {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs text-muted-foreground">{t(($) => $.settings.engine.typst.error.load)}</p>
-        <button type="button" onClick={() => void refresh()} className={ROW_BUTTON}>
+        <Button variant="secondary" size="sm" type="button" onClick={() => void refresh()}>
           {t(($) => $.common.actions.retry)}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -361,9 +354,9 @@ function TinymistCleanup() {
       <p className="min-w-0 flex-1 text-[0.6875rem] text-muted-foreground">
         {t(($) => $.settings.engine.typst.languageServer.unused, { count: unused.length })}
       </p>
-      <button type="button" disabled={removing} onClick={() => void remove()} className={cn(ROW_BUTTON, DANGER_HOVER)}>
+      <Button variant="secondary" size="sm" danger type="button" disabled={removing} onClick={() => void remove()}>
         <Trash2 className="size-3.5" /> {t(($) => $.settings.engine.typst.languageServer.remove)}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -382,7 +375,7 @@ function TypstUpgradeEntry() {
         <p className="text-sm">{t(($) => $.settings.engine.typst.upgrade.heading)}</p>
         <p className="mt-1 text-[0.6875rem] text-muted-foreground">{t(($) => $.settings.engine.typst.upgrade.detail)}</p>
       </div>
-      <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => openTypstUpgrade(newer)}>
+      <Button type="button" size="sm" variant="secondary" className="shrink-0" onClick={() => openTypstUpgrade(newer)}>
         {t(($) => $.settings.engine.typst.upgrade.check, { version: newer })}
       </Button>
     </div>
@@ -457,6 +450,8 @@ function TypstEngineTab() {
   );
 }
 
+const NO_DISTRIBUTIONS: TexDistribution[] = [];
+
 export function EngineSection() {
   const { t } = useTranslation(["common", "settings"]);
   const displayPath = useDisplayPath();
@@ -469,7 +464,9 @@ export function EngineSection() {
   const engineChanged = useSettingsStore((s) => sectionDiffersFromDefaults("engine", s));
   const installPhase = useEngineStore((s) => s.installPhase);
   const partialDownloadBytes = useEngineStore((s) => s.partialDownloadBytes);
-  const [distros, setDistros] = useState<TexDistribution[]>([]);
+  const distros = useEngineStore((s) => s.distributions) ?? NO_DISTRIBUTIONS;
+  const loadDistributions = useEngineStore((s) => s.loadDistributions);
+  const ensureLoaded = useEngineStore((s) => s.ensureLoaded);
   const scrollTarget = useSettingsStore((s) => s.settingsScrollTarget);
   const setScrollTarget = useSettingsStore((s) => s.setSettingsScrollTarget);
   const [tab, setTab] = useSettingsTab("engine", () => engineTabForTarget(scrollTarget) ?? "latex", ENGINE_TABS);
@@ -481,14 +478,18 @@ export function EngineSection() {
   }, [scrollTarget, setScrollTarget, setTab]);
 
   useEffect(() => {
-    void refresh().then(() => refreshPackages());
-  }, [refresh, refreshPackages]);
+    void ensureLoaded().then(() => {
+      if (!useEngineStore.getState().packagesLoaded) void refreshPackages();
+    });
+  }, [ensureLoaded, refreshPackages]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: info triggers a reload after remove()
+  const seenInfo = useRef(info);
   useEffect(() => {
-    if (installing || !isTauri()) return;
-    void texDistributions().then(setDistros).catch(() => {});
-  }, [installing, info]);
+    if (installing) return;
+    const changed = seenInfo.current !== info;
+    seenInfo.current = info;
+    void loadDistributions(changed);
+  }, [installing, info, loadDistributions]);
 
   const kind = info?.kind ?? "none";
   const canCancelInstall = installing && installPhase !== "packages";
@@ -498,7 +499,7 @@ export function EngineSection() {
       await save();
       await refresh();
       await refreshPackages();
-      setDistros(await texDistributions());
+      await loadDistributions(true);
     } catch (error) {
       notifyError(context, error);
     }
@@ -518,14 +519,13 @@ export function EngineSection() {
   };
 
   const cancelInstallButton = () => (
-    <button
+    <Button variant="secondary" size="xs"
       type="button"
       onClick={() => void cancelInstall()}
       disabled={cancellingInstall}
-      className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent disabled:opacity-60"
     >
       {t(($) => $.common.actions.cancel)}
-    </button>
+    </Button>
   );
 
   const tinytexActionLabel = () => {
@@ -670,43 +670,39 @@ export function EngineSection() {
               <div className="ml-auto flex shrink-0 items-center gap-1.5">
                 {distro.preferred && (
                   <Tooltip side="left" label={t(($) => $.settings.engine.distributions.automaticTooltip)}>
-                    <button
+                    <Button variant="secondary" size="xs"
                       type="button"
                       onClick={() => void chooseDistribution(null)}
-                      className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent"
                     >
                       {t(($) => $.settings.engine.distributions.automatic)}
-                    </button>
+                    </Button>
                   </Tooltip>
                 )}
                 {!distro.active && distro.latexmk && !distro.needs_perl && (
-                  <button
+                  <Button variant="secondary" size="xs"
                     type="button"
                     onClick={() => void chooseDistribution(distro.bin_dir)}
-                    className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent"
                   >
                     {t(($) => $.settings.engine.distributions.use)}
-                  </button>
+                  </Button>
                 )}
                 {distro.kind === "oleafly-tinytex" && info?.tinytex_outdated && (
-                  <button
+                  <Button variant="secondary" size="xs"
                     type="button"
                     onClick={() => void install()}
                     disabled={installing}
-                    className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent disabled:opacity-60"
                   >
                     <CircleArrowDown className="size-3" /> {t(($) => $.settings.engine.tinytex.update)}
-                  </button>
+                  </Button>
                 )}
                 {distro.kind === "oleafly-tinytex" && canCancelInstall && cancelInstallButton()}
                 {distro.kind === "oleafly-tinytex" && (
-                  <button
+                  <Button variant="secondary" size="xs" danger
                     type="button"
                     onClick={() => void remove()}
-                    className={cn("inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent", DANGER_HOVER)}
                   >
                     <Trash2 className="size-3" /> {t(($) => $.common.actions.remove)}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -716,7 +712,7 @@ export function EngineSection() {
         {!distros.some((d) => d.kind === "oleafly-tinytex") && (
           <div className="rounded-lg border bg-card p-3">
             <div className="flex items-center gap-2">
-              <CircleArrowDown className="size-4 shrink-0 text-muted-foreground" />
+              <HardDrive className="size-4 shrink-0 text-muted-foreground" />
               <span className="text-sm">{"TinyTeX"}</span>
             </div>
             <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
@@ -741,17 +737,13 @@ export function EngineSection() {
             </div>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void chooseTexFolder()}
-            className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent"
-          >
-            <FolderOpen className="size-3" /> {t(($) => $.settings.engine.distributions.chooseFolder)}
-          </button>
+        <div className="flex items-start gap-3 px-3">
           <p className="min-w-0 flex-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
             {t(($) => $.settings.engine.distributions.chooseFolderHint)}
           </p>
+          <Button variant="secondary" size="xs" type="button" className="shrink-0" onClick={() => void chooseTexFolder()}>
+            <FolderOpen className="size-3" /> {t(($) => $.settings.engine.distributions.chooseFolder)}
+          </Button>
         </div>
       </div>
 

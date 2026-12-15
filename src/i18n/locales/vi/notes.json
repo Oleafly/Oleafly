@@ -1447,9 +1447,7 @@
       },
       "fontSize": {
         "label": "Cỡ chữ ghi chú",
-        "description": "Đặt cỡ chữ của văn bản ghi chú.",
-        "custom": "Tuỳ chỉnh",
-        "customLabel": "Cỡ chữ ghi chú tuỳ chỉnh theo pixel"
+        "description": "Đặt cỡ chữ của văn bản ghi chú."
       },
       "lineHeight": {
         "label": "Chiều cao dòng ghi chú",

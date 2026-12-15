@@ -1,7 +1,8 @@
+import { EmptyArt } from "@/components/ui/empty-art";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleArrowDown, Ghost, RefreshCw, Trash2 } from "lucide-react";
+import { CircleArrowDown, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTauriSubscription } from "@/hooks/use-tauri-event";
 import { i18n } from "@/i18n";
@@ -80,7 +81,7 @@ export function SkillsNoMatch() {
       data-testid="skills-no-match"
       className="flex flex-col items-center gap-2 py-6 text-center text-xs text-muted-foreground"
     >
-      <Ghost aria-hidden className="size-5" />
+      <EmptyArt name="skills" className="max-w-[10rem]" />
       <p>{t(($) => $.settings.ai.skills.search.empty)}</p>
     </output>
   );
@@ -200,12 +201,12 @@ function ShelfRow({
             <Button
               type="button"
               size="sm"
-              variant="outline"
+              variant="secondary"
               data-testid={`skill-shelf-update-${entry.id}`}
               onClick={() => onInstall(entry)}
               disabled={busy}
             >
-              {busy ? <Spinner size="sm" /> : null}
+              {busy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
               {t(($) => $.settings.ai.skills.catalog.update)}
             </Button>
           ) : null}
@@ -213,7 +214,7 @@ function ShelfRow({
             danger
             type="button"
             size="sm"
-            variant="outline"
+            variant="secondary"
             data-testid={`skill-shelf-uninstall-${entry.id}`}
             onClick={() => onUninstall(entry)}
             disabled={busy}
@@ -374,7 +375,7 @@ export function SkillCatalogList({
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           data-testid="skills-catalog-refresh"
           onClick={() => void load(true)}
           disabled={loading || refreshing}

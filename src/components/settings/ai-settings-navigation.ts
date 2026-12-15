@@ -28,6 +28,7 @@ export function aiSettingsDestination(
   if (scrollTarget === "ai-skills") return { tab: "skills" };
   if (scrollTarget === "ai-mcp") return { tab: "mcp" };
   if (scrollTarget === "ai-tools") return { tab: "tools" };
+  if (scrollTarget === "ai-dictation") return { tab: "dictation" };
   if (scrollTarget === SAVED_INSTRUCTIONS_TARGET) {
     return { tab: "instructions", elementId: SAVED_INSTRUCTIONS_TARGET };
   }

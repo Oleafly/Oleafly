@@ -256,6 +256,7 @@ describe("TerminalDock", () => {
       enWorkspace.terminal.newTerminal,
       enWorkspace.terminal.closeActive,
       enWorkspace.terminal.settings,
+      enWorkspace.terminal.minimize,
     ]);
     expect(action(enWorkspace.terminal.splitSideBySide)).toHaveAttribute(
       "aria-keyshortcuts",
@@ -647,7 +648,7 @@ describe("TerminalDock", () => {
 
   it("folds Terminal settings first, then Split stacked and Split side by side, keeping New and Close", async () => {
     const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
-    let width = 131;
+    let width = 155;
     Object.defineProperty(HTMLElement.prototype, "clientWidth", {
       configurable: true,
       get(this: HTMLElement) {
@@ -665,6 +666,7 @@ describe("TerminalDock", () => {
         enWorkspace.terminal.splitSideBySide,
         enWorkspace.terminal.newTerminal,
         enWorkspace.terminal.closeActive,
+        enWorkspace.terminal.minimize,
         more,
       ]);
       await userEvent.setup().click(screen.getByRole("button", { name: more }));
@@ -674,9 +676,14 @@ describe("TerminalDock", () => {
       expect(folded[1]).toHaveTextContent(enWorkspace.terminal.settings);
       view.unmount();
 
-      width = 104;
+      width = 128;
       render(<TerminalDock projectId="project-1" visible />);
-      expect(shown()).toEqual([enWorkspace.terminal.newTerminal, enWorkspace.terminal.closeActive, more]);
+      expect(shown()).toEqual([
+        enWorkspace.terminal.newTerminal,
+        enWorkspace.terminal.closeActive,
+        enWorkspace.terminal.minimize,
+        more,
+      ]);
     } finally {
       if (original) Object.defineProperty(HTMLElement.prototype, "clientWidth", original);
       else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;

@@ -16,8 +16,7 @@ import {
   type SystemIntegrationStatus,
 } from "@/lib/tauri";
 import { Spinner } from "@/components/ui/spinner";
-import { DANGER_HOVER } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 type Change = "install" | "remove";
 
@@ -76,9 +75,6 @@ function repairsOnItsOwn(item: SystemIntegrationItem): boolean {
   );
 }
 
-const ACTION =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
-
 function StateBadge({
   state,
   defaultApp,
@@ -101,10 +97,10 @@ function ActionButton({
   onClick,
 }: Readonly<{ busy: boolean; disabled: boolean; label: string; danger?: boolean; onClick: () => void }>) {
   return (
-    <button type="button" className={cn(ACTION, danger && DANGER_HOVER)} disabled={disabled} onClick={onClick}>
+    <Button type="button" variant="secondary" size="sm" danger={danger} disabled={disabled} onClick={onClick}>
       {busy ? <Spinner size="sm" /> : null}
       {label}
-    </button>
+    </Button>
   );
 }
 

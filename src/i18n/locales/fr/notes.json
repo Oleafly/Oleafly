@@ -1509,9 +1509,7 @@
       },
       "fontSize": {
         "label": "Taille du texte des notes",
-        "description": "Définissez la taille du texte des notes.",
-        "custom": "Personnalisée",
-        "customLabel": "Taille personnalisée du texte des notes, en pixels"
+        "description": "Définissez la taille du texte des notes."
       },
       "lineHeight": {
         "label": "Interligne des notes",

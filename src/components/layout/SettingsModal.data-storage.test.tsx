@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useFilesStore } from "@/store/files";
 import { useForgeAccountsStore } from "@/store/forge-accounts";
@@ -86,6 +86,10 @@ const recycledProject = {
   size_bytes: 8,
 };
 
+async function openRecycleBin() {
+  fireEvent.click(await screen.findByTestId("recycle-bin-toggle"));
+}
+
 describe("Settings Data Storage recycle bin", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -135,6 +139,7 @@ describe("Settings Data Storage recycle bin", () => {
 
   it("lists recycled projects and restores them", async () => {
     render(<SettingsModal />);
+    await openRecycleBin();
 
     expect(
       await screen.findByRole("heading", { name: "Recycle Bin" }),
@@ -153,6 +158,7 @@ describe("Settings Data Storage recycle bin", () => {
 
   it("requires confirmation before permanent deletion", async () => {
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText("Research paper");
 
     fireEvent.click(
@@ -185,14 +191,16 @@ describe("Settings Data Storage recycle bin", () => {
     mocks.listRecycledProjects.mockResolvedValue([recycledProject, secondProject]);
 
     render(<SettingsModal />);
+
+    await openRecycleBin();
     await screen.findByText("Research paper");
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    fireEvent.click(screen.getByRole("button", { name: "Empty Trash" }));
     expect(mocks.permanentlyDeleteRecycledProject).not.toHaveBeenCalled();
     expect(screen.getByRole("alertdialog")).toHaveTextContent(
       "This action cannot be undone.",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Clear Recycle Bin" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Empty Trash" }));
 
     await waitFor(() => {
       expect(mocks.permanentlyDeleteRecycledProject).toHaveBeenNthCalledWith(
@@ -341,6 +349,7 @@ describe("Settings Data Storage recycle bin", () => {
     mocks.libraryStorageSummary.mockResolvedValue({ ...storageSummary, unreadable_entries: 3 });
     mocks.listRecycledProjects.mockResolvedValue([{ ...recycledProject, size_bytes: 2048 }]);
     render(<SettingsModal />);
+    await openRecycleBin();
     await screen.findByText("23 B across the Oleafly data folder");
     await screen.findByText(/^Deleted .+ · 2 KB$/);
     await screen.findByText("3 inaccessible items were excluded.");

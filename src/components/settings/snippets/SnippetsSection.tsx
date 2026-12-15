@@ -177,25 +177,12 @@ export function SnippetsSection() {
 
   return (
     <div className="space-y-4 text-sm" data-testid="snippets-settings">
-      <div className="grid gap-2">
-        {SWITCHES.map(({ key, setter, copy }) => (
-          <SettingsToggleRow
-            key={key}
-            testId={`snippets-switch-${copy}`}
-            label={t(($) => $.settings.snippets.switches[copy].label)}
-            description={t(($) => $.settings.snippets.switches[copy].description)}
-            checked={settings[key]}
-            onChange={settings[setter]}
-          />
-        ))}
-      </div>
-
       <section
         aria-label={t(($) => $.settings.snippets.library.title)}
         className="space-y-3 overflow-hidden rounded-xl border bg-card/60 p-3"
       >
         <div className="flex flex-col gap-4 md:flex-row">
-          <div className="md:w-60 md:shrink-0">
+          <div className="md:w-72 md:shrink-0">
             <SnippetCollections
               collections={collections}
               total={library.all.length}
@@ -218,6 +205,19 @@ export function SnippetsSection() {
         {switchesOn ? <SnippetProblems problems={problems} /> : null}
         {error ? <InlineAlert>{error}</InlineAlert> : null}
       </section>
+
+      <div className="grid gap-2">
+        {SWITCHES.map(({ key, setter, copy }) => (
+          <SettingsToggleRow
+            key={key}
+            testId={`snippets-switch-${copy}`}
+            label={t(($) => $.settings.snippets.switches[copy].label)}
+            description={t(($) => $.settings.snippets.switches[copy].description)}
+            checked={settings[key]}
+            onChange={settings[setter]}
+          />
+        ))}
+      </div>
 
       <AddSnippetsDialog open={adding} onOpenChange={setAdding} />
       <ResetToDefaults

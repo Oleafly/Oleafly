@@ -70,7 +70,7 @@
     "tools": "工具"
   },
   "commandPalette": {
-    "empty": "找不到結果。",
+    "empty": "找不到結果",
     "label": "指令面板",
     "placeholder": "輸入指令或搜尋…"
   },
@@ -905,8 +905,8 @@
     }
   },
   "projectSearch": {
-    "hint": "搜尋這個專案的所有檔案。",
-    "noResults": "沒有結果。",
+    "hint": "搜尋這個專案的所有檔案",
+    "noResults": "沒有結果",
     "placeholder": "在專案中尋找…",
     "title": "搜尋"
   },
@@ -995,12 +995,12 @@
       "localFirst": "Oleafly 採用本機優先設計。所有專案都存放在你的磁碟上：",
       "plainFolders": "每個專案都是一般資料夾。Git 歷史記錄是選用的，除非你推送到 Git 伺服器，否則任何內容都不會離開你的電腦。",
       "recycleBin": {
-        "clearAll": "全部清除",
+        "clearAll": "清空垃圾桶",
         "clearFailed": "無法清空資源回收筒。",
         "clearPartial_other": "已永久刪除 {{count}} 個專案。其餘專案仍在資源回收筒中。",
         "clearedCount_other": "已永久刪除 {{count}} 個專案。",
-        "clearing": "清空中…",
-        "confirmClearAction": "清空資源回收筒",
+        "clearing": "正在清空…",
+        "confirmClearAction": "清空垃圾桶",
         "confirmClearDescription": "這會永久刪除目前資源回收筒中的所有專案，包括其中的檔案與 Git 歷史記錄。這個動作無法復原。",
         "confirmClearTitle_other": "要從資源回收筒清除 {{count}} 個專案嗎？",
         "confirmDeleteAction": "永久刪除",
@@ -1010,7 +1010,7 @@
         "deleteOne": "永久刪除 {{name}}",
         "deleted": "已永久刪除「{{name}}」。",
         "deletedAt": "已於 {{date}} 刪除 · {{size}}",
-        "empty": "資源回收筒是空的。",
+        "empty": "資源回收筒是空的",
         "loading": "正在載入資源回收筒…",
         "restore": "還原",
         "restoreFailed": "無法還原「{{name}}」。",

@@ -238,10 +238,10 @@
         "discard": "捨棄變更",
         "emptyFile": "這個檔案目前是空的。",
         "help": {
-          "comments": "在這裡儲存時，以 # 開頭的註解會保留，但在核准卡片上選擇「在此專案中一律套用」時，重寫檔案會把註解移除。",
+          "comments": "在這裡儲存時，以 <hash>#</hash> 開頭的註解會保留，但在核准卡片上選擇「在此專案中一律套用」時，重寫檔案會把註解移除。",
           "modes": "第一個表格 <modesTable>[\"$approval_modes\"]</modesTable> 會為每個專案設定核准模式：<ask>\"ask-for-approval\"</ask>、<approve>\"approve-for-me\"</approve>、<full>\"full-access\"</full> 或 <custom>\"custom\"</custom>。未列出的專案會使用「代我核准」。",
           "openProject": "目前開啟的專案 {{name}} 的 id 是 <projectId>{{id}}</projectId>。",
-          "projectIds": "專案 id 就是 ~/.oleafly/projects 底下的資料夾名稱。",
+          "projectIds": "專案 id 就是 <path>~/.oleafly/projects</path> 底下的資料夾名稱。",
           "rules": "接著每個專案 id 各有一個表格，為每個工具存放一條規則：<allow>\"allow\"</allow> 會直接執行工具而不詢問，<deny>\"deny\"</deny> 則會拒絕執行。拒絕規則在所有模式下都有效，包括「完整存取權」。允許規則只在自訂模式下生效。",
           "toolNames": "可使用的工具名稱：<names>{{names}}</names>，以及「工具」清單中任一 MCP 工具的完整名稱。"
         },
@@ -651,7 +651,7 @@
       },
       "search": {
         "ariaLabel": "搜尋技能與領域技能庫",
-        "empty": "沒有符合的技能",
+        "empty": "沒有符合搜尋的技能",
         "placeholder": "搜尋技能"
       },
       "share": {
@@ -721,16 +721,27 @@
     },
     "dictation": {
       "description": "對著助理的訊息方塊說話。語音會在這台電腦上轉錄，不會離開這台電腦。聽寫最適合一般文字，口述的數學式和 LaTeX 指令效果不佳。",
+      "about": "關於聽寫",
       "unsupported": "聽寫需要 macOS 13.3 或更新版本。",
       "unsupportedProcessor": "聽寫需要支援 AVX2 的處理器，而這台電腦的處理器不支援。",
       "model": {
         "label": "聽寫模型",
         "description": "從 Hugging Face 下載一次，並保存在這台電腦上。模型越大越準確，但速度越慢。",
-        "fast": "快速（base，{{size}}）",
-        "accurate": "準確（small，{{size}}）",
-        "best": "最佳（large-v3-turbo，{{size}}）",
+        "names": {
+          "base": "快速（base）",
+          "small": "準確（small）",
+          "best": "最佳（large-v3-turbo）"
+        },
+        "columns": {
+          "model": "模型",
+          "speed": "速度",
+          "accuracy": "準確度",
+          "size": "大小",
+          "status": "狀態"
+        },
+        "speedRating": "速度：{{value}}/5",
+        "accuracyRating": "準確度：{{value}}/5",
         "ready": "已下載",
-        "downloading": "正在下載 {{progress}}",
         "download": "下載",
         "downloadFailed": "下載失敗：{{message}}"
       },
@@ -750,6 +761,10 @@
         "description": "聽寫時按 Enter 的作用。按 Escape 可取消。",
         "insert": "停止並插入",
         "send": "停止、插入並傳送"
+      },
+      "hold": {
+        "label": "按住錄音",
+        "description": "說話時按住聽寫快速鍵。放開後停止錄音並插入文字。"
       }
     }
   },
@@ -926,9 +941,7 @@
       },
       "fontSize": {
         "description": "設定原始碼編輯器的文字大小。",
-        "label": "編輯器字型大小",
-        "custom": "自訂",
-        "customLabel": "自訂編輯器字型大小（像素）"
+        "label": "編輯器字型大小"
       },
       "ghostCompletion": {
         "description": "在游標後顯示可能的補完內容。按 Tab 即可接受。",
@@ -1118,9 +1131,7 @@
       },
       "homeView": {
         "description": "選擇專案在專案庫中的排列方式。",
-        "grid": "格狀",
-        "label": "預設首頁檢視",
-        "list": "清單"
+        "label": "預設首頁檢視"
       },
       "markers": {
         "badges": "類型標籤",
@@ -1342,8 +1353,8 @@
       },
       "fontSize": {
         "label": "文字大小",
-        "description": "設定視覺化模式中文字的大小。「與編輯器一致」會使用編輯器的文字大小。",
-        "customLabel": "自訂視覺化模式文字大小（像素）"
+        "description": "設定視覺模式中的文字大小。",
+        "matchDescription": "視覺模式中的文字跟隨編輯器字型大小。"
       },
       "lineHeight": {
         "label": "行高",
@@ -1498,9 +1509,9 @@
     "fontAddedToProject": "已將 {{family}} 加入此專案。可以依名稱使用，例如 {{example}}。",
     "fontAlreadyInProject": "{{family}} 已在此專案中。",
     "yourTemplates": {
-      "toggle": "管理你的範本",
+      "toggle": "管理自訂範本",
       "import": "匯入範本",
-      "empty": "你還沒有自己的範本。可以在這裡匯入，從專案選單把專案儲存為範本，或在範本庫中生成一份。",
+      "empty": "你還沒有自己的範本。可以在這裡匯入，從專案選單把專案儲存為範本，或在範本庫中生成一份",
       "aiDescription": "AI 產生的範本",
       "customDescription": "你的範本",
       "deleteTitle": "刪除範本",
@@ -1566,7 +1577,7 @@
       "tooltip": "額外的範本包會在需要時才下載，讓 Oleafly 保持輕巧。在這裡下載範本包就能離線使用其中的範本，之後也可以移除以釋出空間。"
     },
     "dictionaries": {
-      "empty": "目前還沒有下載其他語言。",
+      "empty": "目前還沒有下載其他語言",
       "heading": "拼字字典",
       "note": "在「一般」區段選擇語言即可下載。內建的五個語言包一律可用，不會列在這裡。",
       "tooltip": "Oleafly 內建五個語言包。其他語言會在你選為拼字字典時才下載，並保留在這裡，之後就能離線使用。移除其中一個會釋出空間，並回到應用程式的設定。"
@@ -1595,7 +1606,7 @@
       "refresh": "檢查新的範本包",
       "searchPacks": "搜尋範本包",
       "searchTemplates": "搜尋範本",
-      "noPacks": "沒有相符的範本包",
+      "noPacks": "沒有符合搜尋的範本包",
       "noTemplates": "沒有相符的範本",
       "loading": "正在載入範本",
       "loadFailed": "無法載入此範本包。",
@@ -1863,7 +1874,7 @@
           "python": "請用套件管理工具安裝 Python 3，例如 sudo apt install python3 python3-venv，然後再檢查一次。"
         },
         "installYourself": "請從 {{name}} 官方網站安裝，然後再檢查一次。",
-        "packagesMissing": "未安裝：{{packages}}",
+        "packageMissing": "未安裝",
         "installPackages": "安裝 {{packages}}"
       },
       "codeNote": "只有在編譯選單中為該專案允許程式碼後，文件中的程式碼才會執行。",
@@ -1946,7 +1957,8 @@
       "title": "在 {{host}} 上輸入這組代碼",
       "waiting": "正在等候你在瀏覽器中完成…"
     },
-    "empty": "還沒有帳號。透過位址連結的專案仍會使用你自己的 Git 登入資訊或 SSH 金鑰推送和提取。",
+    "emptyTitle": "還沒有帳號",
+    "empty": "透過位址連結的專案仍會使用你自己的 Git 登入資訊或 SSH 金鑰推送和提取",
     "notice": {
       "signedIn": "已以 {{login}} 身分登入 {{host}}。",
       "signedOut": "已登出 {{host}}。"
@@ -2393,7 +2405,7 @@
         "viewSwitchLabel": "設定編輯器"
       },
       "empty": {
-        "description": "新增伺服器可以給助理新的工具，也可以匯入你在其他編輯器中已經使用的伺服器。",
+        "description": "新增伺服器可以給助理新的工具，也可以匯入你在其他編輯器中已經使用的伺服器",
         "title": "尚未新增伺服器"
       },
       "hideRegistry": "隱藏註冊庫",
@@ -2451,7 +2463,7 @@
       "titleInProject": "{{project}} 中已關閉的檢查結果"
     },
     "global": {
-      "emptyDescription": "你在這裡加入的字詞，校對工具在每個專案中都會略過。",
+      "emptyDescription": "你在這裡加入的字詞，校對工具在每個專案中都會略過",
       "overleafSynced": "當有專案在 Overleaf 上即時編輯時，會與你 Overleaf 帳號中已學習的字詞同步。",
       "scope": "套用於每個專案"
     },
@@ -2493,7 +2505,7 @@
     },
     "projects": {
       "empty": "開啟專案後才能新增專案專屬的詞彙。",
-      "emptyDescription": "為這個專案新增的字詞，校對工具只會在這裡略過。",
+      "emptyDescription": "為這個專案新增的字詞，校對工具只會在這裡略過",
       "terms_other": "{{used}} / {{limit}} 個詞彙"
     },
     "reset": {
@@ -2749,7 +2761,7 @@
       },
       "startDictation": {
         "label": "開始聽寫",
-        "description": "開始在助理的訊息方塊中聽寫。在你選擇按鍵之前，不會設定快捷鍵。"
+        "description": "開始向助理的訊息框聽寫，助理關閉時會將其開啟。開啟「按住錄音」後，說話時請一直按住這些鍵。"
       }
     },
     "application": {
@@ -3084,23 +3096,20 @@
       "today": "今天",
       "yesterday": "昨天"
     },
-    "count_other": "{{count}} 筆條目",
-    "filteredCount_other": "顯示 {{shown}} / {{count}} 筆條目",
-    "newestFirst": "最新的在前",
     "privateDetails": "私密內容，匯出時不會包含",
-    "copyEntry": "複製條目",
+    "copyEntry": "複製記錄檔",
     "copied": "已複製",
     "loading": "正在讀取記錄檔",
     "loadFailed": "無法讀取記錄檔。",
     "retry": "再試一次",
     "empty": {
       "title": "沒有記錄條目",
-      "description": "建置和錯誤發生時會顯示在這裡。"
+      "description": "建置和錯誤發生時會顯示在這裡"
     },
     "noMatch": {
       "title": "沒有符合「{{query}}」的條目",
       "levelTitle": "此層級沒有條目",
-      "description": "試試其他搜尋詞或層級。",
+      "description": "試試其他搜尋詞或層級",
       "clearSearch": "清除搜尋",
       "showAll": "顯示所有層級"
     },
@@ -3122,7 +3131,9 @@
     },
     "dialog": {
       "filterName": "Zip 壓縮檔"
-    }
+    },
+    "viewFull": "檢視完整記錄檔",
+    "windowTitle": "Oleafly 記錄檔"
   },
   "snippets": {
     "switches": {
@@ -3154,7 +3165,7 @@
       "useCollection": "使用 {{name}}",
       "search": "搜尋名稱、觸發詞或文字",
       "language": "語言",
-      "allLanguages": "所有語言",
+      "allLanguages": "全部",
       "expands": "展開方式",
       "anyExpand": "任何方式",
       "newSnippet": "新增程式碼片段",
@@ -3171,7 +3182,7 @@
       "restoreLabel": "還原 {{name}}",
       "wraps": "包覆選取範圍",
       "noTrigger": "無",
-      "noMatches": "沒有相符的程式碼片段。",
+      "noMatches": "沒有相符的程式碼片段",
       "shown": "{{shown}} / {{total}} 個"
     },
     "problems": {
@@ -3196,7 +3207,8 @@
       },
       "useOn": "使用 {{name}}",
       "importIntro": "選擇一個 VS Code 程式碼片段檔案（.json 或 .code-snippets）。它會成為獨立的片段集，你可以關閉或修改它。",
-      "choose": "選擇檔案",
+      "dropHere": "將程式碼片段檔案拖放到這裡",
+      "dropHint": "或點擊選擇檔案",
       "fileLabel": "程式碼片段檔案",
       "imported_other": "已將 {{count}} 個程式碼片段匯入 {{collection}}。",
       "nothing": "在 {{file}} 中找不到程式碼片段。",

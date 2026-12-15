@@ -84,22 +84,22 @@
   "panel": {
     "title": "Anotace",
     "close": "Zavřít anotace",
-    "empty": "Vyberte text v PDF a zvolte Komentovat, Smazat, Nahradit nebo Vložit. Nebo zapněte Anotovat oblast a přetáhněte rámeček kolem rovnice či obrázku. Zkontrolovat pomocí AI přečte vaše zdrojové soubory a ke každému nalezenému problému přidá anotaci.",
+    "empty": "Vyberte text v PDF a zvolte Komentovat, Smazat, Nahradit nebo Vložit. Nebo zapněte Anotovat oblast a přetáhněte rámeček kolem rovnice či obrázku. Zkontrolovat pomocí AI přečte vaše zdrojové soubory a ke každému nalezenému problému přidá anotaci",
     "failed": "Anotace se nepodařilo uložit. {{error}}",
     "readOnly": "Uloženo novější verzí Oleafly. Pro úpravy aktualizujte.",
     "setAside": "Soubor s anotacemi nešlo přečíst, a tak byl založen nový.",
     "page": "s. {{page}}",
     "quoted": "„{{quote}}“",
     "groups": {
-      "ai": "Kontrola AI · {{count}}",
-      "mine": "Vaše anotace · {{count}}",
-      "placing": "Čeká na umístění · {{count}}",
-      "done": "Hotové · {{count}}"
+      "ai": "Kontrola AI",
+      "mine": "Vaše anotace",
+      "placing": "Čeká na umístění",
+      "done": "Hotové"
     },
     "filter": {
       "label": "Které anotace zobrazit",
-      "open": "Otevřené {{n}}",
-      "done": "Hotové {{n}}",
+      "open": "Otevřené",
+      "done": "Hotové",
       "all": "Všechny"
     },
     "notFound": "Tato pasáž se v novém PDF nenašla.",
@@ -128,8 +128,8 @@
     "loading": "Načítají se anotace",
     "resolveButton": "Vyřešit",
     "reopenButton": "Znovu otevřít",
-    "noneOpen": "Žádné otevřené anotace.",
-    "noneDone": "Zatím žádné hotové anotace.",
+    "noneOpen": "Žádné otevřené anotace",
+    "noneDone": "Zatím žádné hotové anotace",
     "more": "Další",
     "revise": "Přepracovat",
     "apply": "Použít",
@@ -176,7 +176,9 @@
       "acceptAll": "Přijmout všechny navržené ({{n}})",
       "revertAll": "Vrátit vše",
       "rejectAll": "Zamítnout vše"
-    }
+    },
+    "emptyTitle": "Zatím žádné anotace",
+    "actionsFor": "Akce pro anotaci {{number}}"
   },
   "export": {
     "delete": "Smazat „{{quote}}“. {{comment}}",

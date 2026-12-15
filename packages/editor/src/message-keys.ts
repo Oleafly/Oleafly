@@ -358,6 +358,7 @@ export const EDITOR_MESSAGE_KEYS = [
   "markdown.snippet.equation",
   "latex.completion.environment",
   "latex.completion.documentEnvironment",
+  "latex.completion.openEnvironment",
   "latex.completion.package",
   "latex.completion.documentClass",
   "latex.completion.label",

@@ -137,5 +137,13 @@
     "styleRule": "Initializing the style rule editor…",
     "figure": "Initializing Insert figure…",
     "saveSnippet": "Initializing Save as snippet…"
+  },
+  "colorPicker": {
+    "area": "Saturation and brightness",
+    "areaValue": "Saturation {{saturation}}%, brightness {{brightness}}%",
+    "hue": "Hue",
+    "eyedropper": "Pick a color from the screen",
+    "format": "Color format",
+    "value": "Color value"
   }
 }

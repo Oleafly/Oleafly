@@ -238,10 +238,10 @@
         "discard": "丢弃更改",
         "emptyFile": "文件目前为空。",
         "help": {
-          "comments": "在此处保存时，以 # 开头的注释会被保留，但在审批卡片上选择“在此项目中始终允许”会重写文件，注释不会保留。",
+          "comments": "在此处保存时，以 <hash>#</hash> 开头的注释会被保留，但在审批卡片上选择“在此项目中始终允许”会重写文件，注释不会保留。",
           "modes": "第一个表 <modesTable>\"$approval_modes\"]</modesTable> 为每个项目设置审批模式：<ask>\"ask-for-approval\"</ask>、<approve>\"approve-for-me\"</approve>、<full>\"full-access\"</full> 或 <custom>\"custom\"</custom>。未列出的项目使用“为我审批”。",
           "openProject": "当前打开的项目是 {{name}}，其 id 为 <projectId>{{id}}</projectId>。",
-          "projectIds": "项目 id 即 ~/.oleafly/projects 下的文件夹名称。",
+          "projectIds": "项目 id 即 <path>~/.oleafly/projects</path> 下的文件夹名称。",
           "rules": "接下来，每个项目 id 各有一个表，为每个工具定义一条规则：<allow>\"allow\"</allow> 表示不经询问直接运行工具，<deny>\"deny\"</deny> 表示拒绝运行。拒绝规则在所有模式下都生效，包括“完全访问权限”。允许规则仅在自定义模式下生效。",
           "toolNames": "可使用的工具名称：<names>{{names}}</names>，以及“工具”列表中任意 MCP 工具的完整名称。"
         },
@@ -651,7 +651,7 @@
       },
       "search": {
         "ariaLabel": "搜索技能和领域技能库",
-        "empty": "没有匹配的技能",
+        "empty": "没有与搜索匹配的技能",
         "placeholder": "搜索技能"
       },
       "share": {
@@ -721,16 +721,27 @@
     },
     "dictation": {
       "description": "对着助手的消息框说话。语音在这台电脑上转录，不会离开这台电脑。听写最适合普通文字，口述的公式和 LaTeX 命令效果较差。",
+      "about": "关于听写",
       "unsupported": "听写需要 macOS 13.3 或更高版本。",
       "unsupportedProcessor": "听写需要支持 AVX2 的处理器，而这台电脑的处理器不支持。",
       "model": {
         "label": "听写模型",
         "description": "从 Hugging Face 下载一次，并保存在这台电脑上。模型越大越准确，但速度越慢。",
-        "fast": "快速（base，{{size}}）",
-        "accurate": "准确（small，{{size}}）",
-        "best": "最佳（large-v3-turbo，{{size}}）",
+        "names": {
+          "base": "快速（base）",
+          "small": "准确（small）",
+          "best": "最佳（large-v3-turbo）"
+        },
+        "columns": {
+          "model": "模型",
+          "speed": "速度",
+          "accuracy": "准确度",
+          "size": "大小",
+          "status": "状态"
+        },
+        "speedRating": "速度：{{value}}/5",
+        "accuracyRating": "准确度：{{value}}/5",
         "ready": "已下载",
-        "downloading": "正在下载 {{progress}}",
         "download": "下载",
         "downloadFailed": "下载失败：{{message}}"
       },
@@ -750,6 +761,10 @@
         "description": "听写时按 Enter 的作用。按 Escape 取消。",
         "insert": "停止并插入",
         "send": "停止、插入并发送"
+      },
+      "hold": {
+        "label": "按住录音",
+        "description": "说话时按住听写快捷键。松开后停止录音并插入文字。"
       }
     }
   },
@@ -926,9 +941,7 @@
       },
       "fontSize": {
         "description": "设置源码编辑器的文字大小。",
-        "label": "编辑器字号",
-        "custom": "自定义",
-        "customLabel": "自定义编辑器字号（像素）"
+        "label": "编辑器字号"
       },
       "ghostCompletion": {
         "description": "在光标后显示可能的补全建议，按 Tab 即可接受。",
@@ -1118,9 +1131,7 @@
       },
       "homeView": {
         "description": "选择项目在库中的排列方式。",
-        "grid": "网格",
-        "label": "默认主页视图",
-        "list": "列表"
+        "label": "默认主页视图"
       },
       "markers": {
         "badges": "类型标签",
@@ -1342,8 +1353,8 @@
       },
       "fontSize": {
         "label": "字号",
-        "description": "设置可视化模式中文字的大小。“跟随编辑器”使用编辑器的字号。",
-        "customLabel": "自定义可视化模式字号（像素）"
+        "description": "设置可视模式中的文字大小。",
+        "matchDescription": "可视模式中的文字跟随编辑器字号。"
       },
       "lineHeight": {
         "label": "行高",
@@ -1498,9 +1509,9 @@
     "fontAddedToProject": "已将 {{family}} 添加到此项目。可以按名称使用，例如 {{example}}。",
     "fontAlreadyInProject": "{{family}} 已在此项目中。",
     "yourTemplates": {
-      "toggle": "管理你的模板",
+      "toggle": "管理自定义模板",
       "import": "导入模板",
-      "empty": "你还没有自己的模板。可以在此导入，从项目菜单将项目保存为模板，或在模板库中生成一个。",
+      "empty": "你还没有自己的模板。可以在此导入，从项目菜单将项目保存为模板，或在模板库中生成一个",
       "aiDescription": "AI 生成的模板",
       "customDescription": "你的模板",
       "deleteTitle": "删除模板",
@@ -1566,7 +1577,7 @@
       "tooltip": "额外的模板包按需下载，让 Oleafly 保持小巧。在此下载模板包即可离线使用其中的模板，之后也可将其删除以释放空间。"
     },
     "dictionaries": {
-      "empty": "尚未下载其他语言。",
+      "empty": "尚未下载其他语言",
       "heading": "拼写词典",
       "note": "在“常规”部分选择语言即可下载。内置的五种语言包始终可用，不在此列出。",
       "tooltip": "Oleafly 内置五种语言包。选择其他语言作为拼写词典时会按需下载，并保存在此处，之后即可离线使用。移除后可释放空间，并回退到应用设置。"
@@ -1595,7 +1606,7 @@
       "refresh": "检查新的模板包",
       "searchPacks": "搜索模板包",
       "searchTemplates": "搜索模板",
-      "noPacks": "没有匹配的模板包",
+      "noPacks": "没有与搜索匹配的模板包",
       "noTemplates": "没有匹配的模板",
       "loading": "正在加载模板",
       "loadFailed": "无法加载此模板包。",
@@ -1863,7 +1874,7 @@
           "python": "请用包管理器安装 Python 3，例如 sudo apt install python3 python3-venv，然后再检查一次。"
         },
         "installYourself": "请从 {{name}} 官网安装，然后再检查一次。",
-        "packagesMissing": "未安装：{{packages}}",
+        "packageMissing": "未安装",
         "installPackages": "安装 {{packages}}"
       },
       "codeNote": "只有在编译菜单中为该项目允许代码后，文档中的代码才会运行。",
@@ -1946,7 +1957,8 @@
       "title": "在 {{host}} 上输入此代码",
       "waiting": "正在等待你在浏览器中完成…"
     },
-    "empty": "还没有账户。通过地址关联的项目仍会使用你自己的 Git 登录信息或 SSH 密钥推送和拉取。",
+    "emptyTitle": "还没有账户",
+    "empty": "通过地址关联的项目仍会使用你自己的 Git 登录信息或 SSH 密钥推送和拉取",
     "notice": {
       "signedIn": "已以 {{login}} 身份登录 {{host}}。",
       "signedOut": "已退出 {{host}}。"
@@ -2393,7 +2405,7 @@
         "viewSwitchLabel": "配置编辑器"
       },
       "empty": {
-        "description": "添加服务器可为助手提供新工具，也可以导入你在其他编辑器中已使用的服务器。",
+        "description": "添加服务器可为助手提供新工具，也可以导入你在其他编辑器中已使用的服务器",
         "title": "尚未添加服务器"
       },
       "hideRegistry": "隐藏注册表",
@@ -2451,7 +2463,7 @@
       "titleInProject": "{{project}} 中已忽略的检查结果"
     },
     "global": {
-      "emptyDescription": "你在这里添加的词语会在所有项目中被校对工具跳过。",
+      "emptyDescription": "你在这里添加的词语会在所有项目中被校对工具跳过",
       "overleafSynced": "当有项目在 Overleaf 上实时编辑时，会与你 Overleaf 账户中已学习的词语同步。",
       "scope": "适用于所有项目"
     },
@@ -2493,7 +2505,7 @@
     },
     "projects": {
       "empty": "打开一个项目以添加项目专属词语。",
-      "emptyDescription": "为此项目添加的词语只会在该项目中被校对工具跳过。",
+      "emptyDescription": "为此项目添加的词语只会在该项目中被校对工具跳过",
       "terms_other": "{{used}} / {{limit}} 个词语"
     },
     "reset": {
@@ -2749,7 +2761,7 @@
       },
       "startDictation": {
         "label": "开始听写",
-        "description": "开始向助手的消息框听写。在你选择按键之前，不会设置快捷键。"
+        "description": "开始向助手的消息框听写，助手关闭时会将其打开。开启“按住录音”后，说话时请一直按住这些键。"
       }
     },
     "application": {
@@ -3084,23 +3096,20 @@
       "today": "今天",
       "yesterday": "昨天"
     },
-    "count_other": "{{count}} 个条目",
-    "filteredCount_other": "显示 {{shown}} / {{count}} 个条目",
-    "newestFirst": "最新的在前",
     "privateDetails": "私密内容，导出时不会包含",
-    "copyEntry": "复制条目",
+    "copyEntry": "复制日志",
     "copied": "已复制",
     "loading": "正在读取日志",
     "loadFailed": "无法读取日志。",
     "retry": "重试",
     "empty": {
       "title": "没有日志条目",
-      "description": "构建和错误发生时会显示在这里。"
+      "description": "构建和错误发生时会显示在这里"
     },
     "noMatch": {
       "title": "没有与“{{query}}”匹配的条目",
       "levelTitle": "此级别没有条目",
-      "description": "试试其他搜索词或级别。",
+      "description": "试试其他搜索词或级别",
       "clearSearch": "清除搜索",
       "showAll": "显示所有级别"
     },
@@ -3122,7 +3131,9 @@
     },
     "dialog": {
       "filterName": "Zip 压缩包"
-    }
+    },
+    "viewFull": "查看完整日志",
+    "windowTitle": "Oleafly 日志"
   },
   "snippets": {
     "switches": {
@@ -3154,7 +3165,7 @@
       "useCollection": "使用 {{name}}",
       "search": "搜索名称、触发词或文本",
       "language": "语言",
-      "allLanguages": "所有语言",
+      "allLanguages": "全部",
       "expands": "展开方式",
       "anyExpand": "任意方式",
       "newSnippet": "新建代码片段",
@@ -3171,7 +3182,7 @@
       "restoreLabel": "恢复 {{name}}",
       "wraps": "包裹选区",
       "noTrigger": "无",
-      "noMatches": "没有匹配的代码片段。",
+      "noMatches": "没有匹配的代码片段",
       "shown": "{{shown}} / {{total}} 个"
     },
     "problems": {
@@ -3196,7 +3207,8 @@
       },
       "useOn": "使用 {{name}}",
       "importIntro": "选择一个 VS Code 代码片段文件（.json 或 .code-snippets）。它会成为一个独立的合集，你可以关闭或修改它。",
-      "choose": "选择文件",
+      "dropHere": "将代码片段文件拖放到这里",
+      "dropHint": "或点击选择文件",
       "fileLabel": "代码片段文件",
       "imported_other": "已将 {{count}} 个代码片段导入 {{collection}}。",
       "nothing": "在 {{file}} 中未找到代码片段。",

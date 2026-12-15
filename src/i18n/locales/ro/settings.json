@@ -244,10 +244,10 @@
         "discard": "Renunță la modificări",
         "emptyFile": "Deocamdată fișierul este gol.",
         "help": {
-          "comments": "Comentariile care încep cu # se păstrează când salvezi de aici, dar o alegere „Întotdeauna în acest proiect” de pe un card de aprobare rescrie fișierul fără ele.",
+          "comments": "Comentariile care încep cu <hash>#</hash> se păstrează când salvezi de aici, dar o alegere „Întotdeauna în acest proiect” de pe un card de aprobare rescrie fișierul fără ele.",
           "modes": "Primul tabel, <modesTable>[\"$approval_modes\"]</modesTable>, stabilește modul de aprobare pentru fiecare proiect: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> sau <custom>\"custom\"</custom>. Un proiect care nu apare în listă folosește Aprobă în locul meu.",
           "openProject": "Proiectul deschis, {{name}}, are identificatorul <projectId>{{id}}</projectId>.",
-          "projectIds": "Identificatorii proiectelor sunt numele folderelor din ~/.oleafly/projects.",
+          "projectIds": "Identificatorii proiectelor sunt numele folderelor din <path>~/.oleafly/projects</path>.",
           "rules": "Apoi câte un tabel pentru fiecare identificator de proiect, cu o regulă pentru fiecare instrument: <allow>\"allow\"</allow> rulează instrumentul fără să întrebe, iar <deny>\"deny\"</deny> îl refuză. Regulile de refuz sunt respectate în orice mod, inclusiv în Acces complet. Regulile de permitere au efect doar în modul Personalizat.",
           "toolNames": "Nume de instrumente pe care le poți folosi: <names>{{names}}</names> și orice instrument MCP, după numele lui complet din lista Instrumente."
         },
@@ -665,7 +665,7 @@
       },
       "search": {
         "ariaLabel": "Caută în abilități și în raftul pe domenii",
-        "empty": "Nicio abilitate nu se potrivește",
+        "empty": "Nicio abilitate nu se potrivește căutării",
         "placeholder": "Caută abilități"
       },
       "share": {
@@ -737,16 +737,27 @@
     },
     "dictation": {
       "description": "Vorbește în caseta de mesaj a asistentului. Vorbirea este transcrisă pe acest computer și nu îl părăsește niciodată. Dictarea funcționează cel mai bine pentru proză. Ecuațiile și comenzile LaTeX dictate sunt transcrise prost.",
+      "about": "Despre dictare",
       "unsupported": "Dictarea necesită macOS 13.3 sau o versiune mai nouă.",
       "unsupportedProcessor": "Dictarea necesită un procesor cu AVX2, iar procesorul acestui computer nu îl are.",
       "model": {
         "label": "Model de dictare",
         "description": "Se descarcă o singură dată de pe Hugging Face și rămâne pe acest computer. Modelele mai mari sunt mai precise, dar mai lente.",
-        "fast": "Rapid (base, {{size}})",
-        "accurate": "Precis (small, {{size}})",
-        "best": "Cel mai bun (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Rapid (base)",
+          "small": "Precis (small)",
+          "best": "Cel mai bun (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Model",
+          "speed": "Viteză",
+          "accuracy": "Precizie",
+          "size": "Dimensiune",
+          "status": "Stare"
+        },
+        "speedRating": "Viteză: {{value}} din 5",
+        "accuracyRating": "Precizie: {{value}} din 5",
         "ready": "Descărcat",
-        "downloading": "Se descarcă {{progress}}",
         "download": "Descarcă",
         "downloadFailed": "Descărcarea a eșuat: {{message}}"
       },
@@ -766,6 +777,10 @@
         "description": "Ce face Enter cât timp dictezi. Escape anulează.",
         "insert": "Oprește și inserează",
         "send": "Oprește, inserează și trimite"
+      },
+      "hold": {
+        "label": "Ține apăsat pentru a înregistra",
+        "description": "Ține apăsată scurtătura de dictare cât timp vorbești. Când o eliberezi, înregistrarea se oprește și textul este inserat."
       }
     }
   },
@@ -946,9 +961,7 @@
       },
       "fontSize": {
         "description": "Stabilește dimensiunea textului din editorul de sursă.",
-        "label": "Dimensiunea fontului din editor",
-        "custom": "Personalizată",
-        "customLabel": "Dimensiune personalizată a fontului din editor, în pixeli"
+        "label": "Dimensiunea fontului din editor"
       },
       "ghostCompletion": {
         "description": "Arată completarea probabilă după cursor. Apasă Tab ca să o accepți.",
@@ -1138,9 +1151,7 @@
       },
       "homeView": {
         "description": "Alege cum sunt aranjate proiectele în bibliotecă.",
-        "grid": "Grilă",
-        "label": "Vizualizarea implicită de pe ecranul principal",
-        "list": "Listă"
+        "label": "Vizualizarea implicită de pe ecranul principal"
       },
       "markers": {
         "badges": "Etichete de tip",
@@ -1364,8 +1375,8 @@
       },
       "fontSize": {
         "label": "Dimensiunea textului",
-        "description": "Setează dimensiunea textului din modul Vizual. La fel ca editorul urmează dimensiunea fontului din editor.",
-        "customLabel": "Dimensiune personalizată a textului din modul Vizual, în pixeli"
+        "description": "Setează dimensiunea textului în modul Vizual.",
+        "matchDescription": "Textul din modul Vizual urmează dimensiunea fontului din editor."
       },
       "lineHeight": {
         "label": "Înălțimea liniei",
@@ -1520,9 +1531,9 @@
     "fontAddedToProject": "Fontul {{family}} a fost adăugat în acest proiect. Folosește-l după nume, de exemplu {{example}}.",
     "fontAlreadyInProject": "Fontul {{family}} este deja în acest proiect.",
     "yourTemplates": {
-      "toggle": "Gestionează șabloanele tale",
+      "toggle": "Gestionează șabloanele personalizate",
       "import": "Importă un șablon",
-      "empty": "Încă nu ai șabloane proprii. Importă unul aici, salvează un proiect ca șablon din meniul lui sau generează unul în galeria de șabloane.",
+      "empty": "Încă nu ai șabloane proprii. Importă unul aici, salvează un proiect ca șablon din meniul lui sau generează unul în galeria de șabloane",
       "aiDescription": "Șablon generat cu AI",
       "customDescription": "Șablonul tău",
       "deleteTitle": "Șterge șablonul",
@@ -1588,7 +1599,7 @@
       "tooltip": "Pachetele suplimentare de șabloane se descarcă la cerere, ca Oleafly să rămână mic. Descarcă un pachet de aici ca să îi folosești șabloanele offline sau elimină-le mai târziu ca să eliberezi spațiu."
     },
     "dictionaries": {
-      "empty": "Încă nu este descărcată nicio limbă suplimentară.",
+      "empty": "Încă nu este descărcată nicio limbă suplimentară",
       "heading": "Dicționare ortografice",
       "note": "Alege o limbă în secțiunea General ca să o descarci. Cele cinci pachete incluse sunt mereu disponibile și nu apar aici.",
       "tooltip": "Cinci pachete de limbă vin cu Oleafly. Orice altă limbă se descarcă la cerere, când o alegi ca dicționar ortografic, și se păstrează aici ca să funcționeze offline după aceea. Eliminarea uneia eliberează spațiul și revine la setarea aplicației."
@@ -1619,7 +1630,7 @@
       "refresh": "Caută pachete noi",
       "searchPacks": "Caută pachete",
       "searchTemplates": "Caută șabloane",
-      "noPacks": "Niciun pachet nu se potrivește",
+      "noPacks": "Niciun pachet nu se potrivește căutării",
       "noTemplates": "Niciun șablon nu se potrivește",
       "loading": "Se încarcă șabloanele",
       "loadFailed": "Pachetul nu a putut fi încărcat.",
@@ -1893,7 +1904,7 @@
           "python": "Instalează Python 3 cu managerul de pachete, de exemplu sudo apt install python3 python3-venv. Apoi verifică din nou."
         },
         "installYourself": "Instalează {{name}} de pe site-ul lui, apoi verifică din nou.",
-        "packagesMissing": "Neinstalat: {{packages}}",
+        "packageMissing": "Neinstalat",
         "installPackages": "Instalează {{packages}}"
       },
       "codeNote": "Codul dintr-un document rulează doar după ce permiți rularea codului pentru acel proiect din meniul Compilare.",
@@ -1976,7 +1987,8 @@
       "title": "Introdu acest cod pe {{host}}",
       "waiting": "Se așteaptă să termini în browser…"
     },
-    "empty": "Încă nu ai conturi. Proiectele legate după adresă trimit și aduc în continuare modificări cu propria ta autentificare Git sau cu cheia SSH.",
+    "emptyTitle": "Încă nu ai conturi",
+    "empty": "Proiectele legate după adresă trimit și aduc în continuare modificări cu propria ta autentificare Git sau cu cheia SSH",
     "notice": {
       "signedIn": "Autentificat pe {{host}} ca {{login}}.",
       "signedOut": "Deconectat de la {{host}}."
@@ -2433,7 +2445,7 @@
         "viewSwitchLabel": "Editor de configurație"
       },
       "empty": {
-        "description": "Adaugă un server ca să îi dai asistentului instrumente noi sau importă-le pe cele pe care le folosești deja în alt editor.",
+        "description": "Adaugă un server ca să îi dai asistentului instrumente noi sau importă-le pe cele pe care le folosești deja în alt editor",
         "title": "Niciun server adăugat"
       },
       "hideRegistry": "Ascunde registrul",
@@ -2497,7 +2509,7 @@
       "titleInProject": "Rezultate ignorate în {{project}}"
     },
     "global": {
-      "emptyDescription": "Cuvintele pe care le adaugi aici sunt sărite de corector în toate proiectele.",
+      "emptyDescription": "Cuvintele pe care le adaugi aici sunt sărite de corector în toate proiectele",
       "overleafSynced": "Sincronizat cu cuvintele învățate din contul tău Overleaf cât timp un proiect este live în Overleaf.",
       "scope": "Se aplică fiecărui proiect"
     },
@@ -2539,7 +2551,7 @@
     },
     "projects": {
       "empty": "Deschide un proiect ca să adaugi termeni specifici lui.",
-      "emptyDescription": "Cuvintele adăugate pentru acest proiect sunt sărite de corector doar aici.",
+      "emptyDescription": "Cuvintele adăugate pentru acest proiect sunt sărite de corector doar aici",
       "terms_one": "{{used}} / {{limit}} termen",
       "terms_few": "{{used}} / {{limit}} termeni",
       "terms_other": "{{used}} / {{limit}} de termeni"
@@ -2797,7 +2809,7 @@
       },
       "startDictation": {
         "label": "Pornește dictarea",
-        "description": "Pornește dictarea în caseta de mesaj a asistentului. Nu este setată nicio tastă până nu alegi una."
+        "description": "Pornește dictarea în caseta de mesaj a asistentului și deschide asistentul dacă este închis. Cu Ține apăsat pentru a înregistra activat, ține tastele apăsate cât timp vorbești."
       }
     },
     "application": {
@@ -3136,27 +3148,20 @@
       "today": "Astăzi",
       "yesterday": "Ieri"
     },
-    "count_one": "{{count}} intrare",
-    "count_few": "{{count}} intrări",
-    "count_other": "{{count}} de intrări",
-    "filteredCount_one": "{{shown}} din {{count}} intrare",
-    "filteredCount_few": "{{shown}} din {{count}} intrări",
-    "filteredCount_other": "{{shown}} din {{count}} de intrări",
-    "newestFirst": "Cele mai noi primele",
     "privateDetails": "Privat, omis la export",
-    "copyEntry": "Copiază intrarea",
+    "copyEntry": "Copiază jurnalul",
     "copied": "Copiat",
     "loading": "Se citesc jurnalele",
     "loadFailed": "Nu s-au putut citi jurnalele.",
     "retry": "Încearcă din nou",
     "empty": {
       "title": "Nicio intrare în jurnal",
-      "description": "Compilările și erorile apar aici pe măsură ce au loc."
+      "description": "Compilările și erorile apar aici pe măsură ce au loc"
     },
     "noMatch": {
       "title": "Nicio intrare nu corespunde cu „{{query}}”",
       "levelTitle": "Nicio intrare la acest nivel",
-      "description": "Încearcă altă căutare sau alt nivel.",
+      "description": "Încearcă altă căutare sau alt nivel",
       "clearSearch": "Șterge căutarea",
       "showAll": "Arată toate nivelurile"
     },
@@ -3182,7 +3187,9 @@
     },
     "dialog": {
       "filterName": "Arhivă Zip"
-    }
+    },
+    "viewFull": "Vezi jurnalul complet",
+    "windowTitle": "Jurnalul Oleafly"
   },
   "snippets": {
     "switches": {
@@ -3214,7 +3221,7 @@
       "useCollection": "Folosește {{name}}",
       "search": "Caută după nume, declanșator sau text",
       "language": "Limbaj",
-      "allLanguages": "Toate limbajele",
+      "allLanguages": "Toate",
       "expands": "Extindere",
       "anyExpand": "Oricare",
       "newSnippet": "Fragment nou",
@@ -3231,7 +3238,7 @@
       "restoreLabel": "Restabilește {{name}}",
       "wraps": "încadrează",
       "noTrigger": "niciunul",
-      "noMatches": "Niciun fragment nu se potrivește.",
+      "noMatches": "Niciun fragment nu se potrivește",
       "shown": "{{shown}} din {{total}}"
     },
     "problems": {
@@ -3260,7 +3267,8 @@
       },
       "useOn": "Folosește {{name}}",
       "importIntro": "Alege un fișier de fragmente VS Code (.json sau .code-snippets). Devine o colecție separată, pe care o poți dezactiva sau modifica.",
-      "choose": "Alege un fișier",
+      "dropHere": "Plasează aici un fișier de fragmente",
+      "dropHint": "sau dă clic ca să alegi unul",
       "fileLabel": "Fișier de fragmente",
       "imported_one": "{{count}} fragment importat în colecția {{collection}}.",
       "imported_few": "{{count}} fragmente importate în colecția {{collection}}.",

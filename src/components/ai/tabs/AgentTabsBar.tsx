@@ -1,4 +1,6 @@
 import { FIRST_GROUP } from "@oleafly/workspace/groups";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TabIndicator } from "@/components/ui/tab-indicator";
 import { Bot, Plus, X } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -59,6 +61,11 @@ const NO_ACTIONS: readonly HeaderAction[] = [];
 
 function barActions(actions: readonly HeaderAction[] | undefined): readonly HeaderAction[] {
   return actions?.filter((action) => !NEW_CHAT_ACTIONS.has(action.id)) ?? NO_ACTIONS;
+}
+
+function tabTone(dragging: boolean, active: boolean): string {
+  if (dragging) return "bg-accent text-foreground";
+  return active ? "text-foreground hover:bg-accent/60" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 }
 
 export function openNewAgentTab(projectId: string | null, groupId?: string): void {
@@ -167,8 +174,8 @@ const AgentTabPill = memo(function AgentTabPill({
         }}
         onAuxClick={onAuxClick}
         className={cn(
-          "group/tab relative flex h-7 min-w-32 max-w-48 shrink-0 items-center rounded-full text-xs transition-colors",
-          active || dragging ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+          "group/tab relative flex h-7 min-w-32 max-w-48 shrink-0 items-center rounded-md text-xs transition-colors",
+          tabTone(dragging, active),
         )}
       >
         <DropdownMenuTrigger asChild>
@@ -178,7 +185,7 @@ const AgentTabPill = memo(function AgentTabPill({
           <Suspense fallback={null}>
             <RenameField
               initial={title ?? ""}
-              className="h-6 w-40 rounded-full text-xs"
+              className="h-6 w-40 rounded-md text-xs"
               onDone={(value, end) => onRenamed(tab, value, end)}
             />
           </Suspense>
@@ -196,7 +203,7 @@ const AgentTabPill = memo(function AgentTabPill({
               if (canRename) onRename(tab);
             }}
             onKeyDown={(event) => onKeyNav(event, tab)}
-            className="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-full pl-2.5 pr-1 focus-visible:bg-focus focus-visible:text-focus-foreground"
+            className="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-md pl-2.5 pr-1 focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <TabIcon tab={tab} chrome={chrome} running={running} />
             <Tooltip label={tooltip ?? label} suppressed={!cut && tooltip === undefined} className="min-w-0 flex-1">
@@ -222,7 +229,7 @@ const AgentTabPill = memo(function AgentTabPill({
             onClose(tab);
           }}
           className={cn(
-            "mr-1 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
+            "mr-1 flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
             active || editing ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
           )}
         >
@@ -390,8 +397,11 @@ export function AgentTabsBar({
         role="tablist"
         aria-label={t(($) => $.ai.tabs.list)}
         aria-orientation="horizontal"
-        className={cn("relative flex min-w-0 shrink items-center gap-1 overflow-x-auto no-scrollbar", SIDEWAYS_FADE)}
+        className={cn("relative isolate flex min-w-0 shrink items-center gap-1 self-stretch overflow-x-auto no-scrollbar", SIDEWAYS_FADE)}
       >
+        <SlidingHighlight column chosen="[data-active-tab]">
+          <TabIndicator className="bottom-0 left-0 right-0 w-auto translate-x-0" />
+        </SlidingHighlight>
         {tabs.map((tab) => (
           <AgentTabPill
             key={tab.id}

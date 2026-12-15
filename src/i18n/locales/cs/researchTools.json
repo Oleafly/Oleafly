@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Výzkumné složky",
-    "description": "Datové sady, knihovny zdrojů a analytické složky zůstávají tam, kde jsou. Oleafly je jen čte a nikdy do nich nezapisuje.",
+    "description": "Datové sady, knihovny zdrojů a analytické složky zůstávají tam, kde jsou. Agenti mohou upravovat soubory jen ve složkách označených Čtení a zápis.",
     "refreshAria": "Obnovit propojené složky",
     "refresh": "Obnovit",
     "linkFolder": "Propojit složku",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Propojení výzkumné složky",
       "editTitle": "Úprava propojené složky",
-      "description": "Mějte datové sady, knihovny zdrojů a analytické složky vedle tohoto rukopisu. Složka zůstane tam, kde je, a Oleafly z ní jen čte.",
+      "description": "Mějte datové sady, knihovny zdrojů a analytické složky vedle tohoto rukopisu. Složka zůstane tam, kde je.",
       "pickerTitle": "Propojit výzkumnou složku",
       "folderLabel": "Složka",
       "folderPlaceholder": "Vyberte složku",
@@ -41,12 +41,14 @@
       "roleLabel": "Role",
       "roleAria": "Role složky",
       "roleHint": "Role říká asistentovi, co složka obsahuje. Nemění přístupová práva.",
-      "readOnlyNote": "Propojené složky jsou jen ke čtení. Oleafly do nich nikdy nezapisuje.",
+      "readOnlyNote": "Jen ke čtení. Agenti tu mohou soubory číst, ale ne upravovat.",
+      "readWriteNote": "Čtení a zápis. Agenti tu mohou upravovat soubory. Chcete-li to vrátit, zrušte propojení složky.",
       "save": "Uložit složku",
       "link": "Propojit složku"
     },
     "card": {
       "readOnly": "Jen ke čtení",
+      "readWrite": "Čtení a zápis",
       "browse": "Procházet soubory",
       "moreActions": "Další akce pro {{label}}",
       "unlink": "Zrušit propojení",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Propojené složky",
-    "readOnly": "Jen ke čtení",
-    "readOnlyTooltip": "Propojené složky jsou jen ke čtení. Nezasahují do kompilace, vyhledávání ani Gitu.",
+    "readOnlyTooltip": "Jen ke čtení. Propojené složky nezasahují do kompilace, vyhledávání ani Gitu.",
+    "readWriteTooltip": "Agenti tu mohou číst a upravovat soubory. Propojené složky nezasahují do kompilace, vyhledávání ani Gitu.",
     "refresh": "Obnovit propojené složky",
     "blockedLink": "Blokovaný odkaz",
     "emptyFolder": "Tato složka je prázdná.",

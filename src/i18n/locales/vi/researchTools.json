@@ -9,7 +9,7 @@
   },
   "roots": {
     "title": "Thư mục nghiên cứu",
-    "description": "Bộ dữ liệu, thư viện nguồn và thư mục phân tích vẫn ở nguyên vị trí gốc. Oleafly chỉ đọc chúng và không bao giờ ghi vào.",
+    "description": "Bộ dữ liệu, thư viện nguồn và thư mục phân tích vẫn ở nguyên vị trí. Agent chỉ có thể sửa tệp trong các thư mục được đánh dấu Đọc và ghi.",
     "refreshAria": "Làm mới thư mục đã liên kết",
     "refresh": "Làm mới",
     "linkFolder": "Liên kết thư mục",
@@ -31,7 +31,7 @@
     "dialog": {
       "addTitle": "Liên kết thư mục nghiên cứu",
       "editTitle": "Sửa thư mục đã liên kết",
-      "description": "Giữ bộ dữ liệu, thư viện nguồn và thư mục phân tích bên cạnh bản thảo này. Thư mục vẫn ở nguyên vị trí và Oleafly chỉ đọc từ đó.",
+      "description": "Giữ bộ dữ liệu, thư viện nguồn và thư mục phân tích bên cạnh bản thảo này. Thư mục vẫn ở nguyên vị trí.",
       "pickerTitle": "Liên kết thư mục nghiên cứu",
       "folderLabel": "Thư mục",
       "folderPlaceholder": "Chọn một thư mục",
@@ -41,12 +41,14 @@
       "roleLabel": "Vai trò",
       "roleAria": "Vai trò thư mục",
       "roleHint": "Vai trò cho trợ lý biết thư mục chứa gì. Vai trò không thay đổi quyền truy cập.",
-      "readOnlyNote": "Thư mục đã liên kết chỉ được đọc. Oleafly không bao giờ ghi vào chúng.",
+      "readOnlyNote": "Chỉ đọc. Agent có thể đọc tệp trong thư mục này nhưng không sửa được.",
+      "readWriteNote": "Đọc và ghi. Agent có thể sửa tệp trong thư mục này. Hủy liên kết thư mục để thu hồi quyền này.",
       "save": "Lưu thư mục",
       "link": "Liên kết thư mục"
     },
     "card": {
       "readOnly": "Chỉ đọc",
+      "readWrite": "Đọc và ghi",
       "browse": "Duyệt tệp",
       "moreActions": "Thêm hành động cho {{label}}",
       "unlink": "Bỏ liên kết",
@@ -99,8 +101,8 @@
   },
   "linked": {
     "title": "Thư mục đã liên kết",
-    "readOnly": "Chỉ đọc",
-    "readOnlyTooltip": "Thư mục đã liên kết chỉ được đọc. Chúng không tham gia biên dịch, tìm kiếm hay Git.",
+    "readOnlyTooltip": "Chỉ đọc. Thư mục đã liên kết không tham gia biên dịch, tìm kiếm hay Git.",
+    "readWriteTooltip": "Agent có thể đọc và sửa tệp ở đây. Thư mục đã liên kết không tham gia biên dịch, tìm kiếm hay Git.",
     "refresh": "Làm mới thư mục đã liên kết",
     "blockedLink": "Liên kết bị chặn",
     "emptyFolder": "Thư mục này trống.",

@@ -137,5 +137,13 @@
     "styleRule": "Alustetaan tyylisääntöjen editoria…",
     "figure": "Alustetaan kuvan lisäämistä…",
     "saveSnippet": "Alustetaan katkelmaksi tallentamista…"
+  },
+  "colorPicker": {
+    "area": "Kylläisyys ja kirkkaus",
+    "areaValue": "Kylläisyys {{saturation}} %, kirkkaus {{brightness}} %",
+    "hue": "Sävy",
+    "eyedropper": "Poimi väri näytöltä",
+    "format": "Värimuoto",
+    "value": "Väriarvo"
   }
 }

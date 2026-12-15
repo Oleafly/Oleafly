@@ -32,9 +32,8 @@ import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
 import { readSidebarView } from "@/store/sidebar-view-state";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { runCiteOleaflyAction } from "@/features/cite-oleafly";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FittedTabs } from "@/components/ui/fitted-tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { CleanLibraryDialog } from "@/components/layout/CleanLibraryDialog";
 import { TypstBibliographyStylePicker } from "@/components/layout/TypstBibliographyStylePicker";
@@ -573,44 +572,25 @@ export function ReferencesPanel() {
         </SidebarPanelHeader>
 
       <div className="shrink-0 border-b border-sidebar-border/65 px-2 py-1.5">
-        <Tabs
+        <FittedTabs
           value={view}
           onValueChange={(next) => {
-            setView(next as ReferencePanelView);
+            setView(next);
             setFilter("");
           }}
-        >
-          <TabsList
-            aria-label={t(($) => $.references.panel.viewTabs)}
-            fill
-          >
-            {tabs.map(({ id, label, icon: Icon, count }) => (
-              <TabsTrigger
-                key={id}
-                value={id}
-                aria-label={
-                  count !== undefined && count > 0
-                    ? t(($) => $.references.panel.tabWithCount, { label, count })
-                    : label
-                }
-                onClick={() => setView(id)}
-                className="gap-1.5 px-2 [&_svg]:size-3.5 [&_svg]:shrink-0"
-              >
-                <Icon aria-hidden />
-                <span className="truncate">{label}</span>
-                {count !== undefined && count > 0 ? (
-                  <Badge
-                    aria-hidden
-                    variant="secondary"
-                    className="h-4 min-w-4 px-1 text-[0.625rem] tabular-nums"
-                  >
-                    {count}
-                  </Badge>
-                ) : null}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          label={t(($) => $.references.panel.viewTabs)}
+          tabClassName="px-2"
+          tabs={tabs.map(({ id, label, icon, count }) => {
+            const shown = count !== undefined && count > 0 ? count : undefined;
+            return {
+              value: id,
+              label,
+              icon,
+              count: shown,
+              ariaLabel: shown === undefined ? label : t(($) => $.references.panel.tabWithCount, { label, count: shown }),
+            };
+          })}
+        />
         <div className="relative mt-2">
           <Search
             aria-hidden

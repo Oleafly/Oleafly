@@ -28,7 +28,7 @@ const ENTRIES = {
   ...FAST_MATH_ENTRIES,
   ...PAPER_ENTRIES,
   "math.alpha": { languages: ["latex"], prefix: "@a", body: "\\alpha", expand: "auto", where: "math", inWord: true },
-  "math.pair": { languages: ["latex"], prefix: "qq", body: "${1:a}=${1/upper}$0", expand: "auto", where: "text" },
+  "math.pair": { languages: ["latex"], prefix: "qq", body: "$1=${1/upper}$0", expand: "auto", where: "text" },
   "math.wide": { languages: ["latex"], prefix: "xx", body: "YYYY", expand: "auto", where: "text", inWord: true },
   "visual.under": { languages: ["latex"], prefix: "U", body: "\\underbrace{${VISUAL}}_{$1}$0", visual: true, where: "math" },
 };
@@ -81,10 +81,18 @@ describe("snippetAutoExpand", () => {
 
   it("keeps an outer field session when Backspace undoes an inner expansion", () => {
     const view = type(mathEditor("$|$"), "//");
-    type(view, "sum");
+    type(view, "//");
     expect(snippetSessions(view.state)).toHaveLength(2);
     press(view, "Backspace");
-    expect(withCursor(view)).toBe("$\\frac{sum|}{}$");
+    expect(withCursor(view)).toBe("$\\frac{//|}{}$");
+    expect(snippetSessions(view.state)).toHaveLength(1);
+  });
+
+  it("deletes a placeholder that is still selected after an expansion instead of giving the trigger back", () => {
+    const view = type(mathEditor("$|$"), "sum");
+    expect(withCursor(view)).toBe("$\\sum_{[i=1]}^{n} $");
+    press(view, "Backspace");
+    expect(withCursor(view)).toBe("$\\sum_{|}^{n} $");
     expect(snippetSessions(view.state)).toHaveLength(1);
   });
 

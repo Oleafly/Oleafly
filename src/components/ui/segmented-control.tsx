@@ -1,6 +1,7 @@
+import { formatNumber } from "@/lib/intl";
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
-import { TAB_HIGHLIGHT, tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
+import { TAB_HIGHLIGHT, TabCount, tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ interface SegmentedOption<Value extends string> {
   icon?: ReactNode;
   keys?: string;
   testId?: string;
+  count?: number;
   disabled?: boolean;
   disabledReason?: string;
 }
@@ -75,7 +77,7 @@ export function SegmentedControl<Value extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={cn(tabsListVariants({ size: "sm" }), "h-auto shrink-0 gap-0.5", className)}
+      className={cn(tabsListVariants({ size }), "shrink-0", size === "sm" && "h-auto gap-0.5", className)}
     >
       <SlidingHighlight className={TAB_HIGHLIGHT} />
       {options.map((option, index) => {
@@ -100,12 +102,12 @@ export function SegmentedControl<Value extends string>({
               if (!disabled) onValueChange(option.value);
             }}
             className={cn(
-              tabsTriggerVariants({ size: "sm" }),
-              "gap-1.5 py-0",
-              size === "sm" ? "h-6" : "h-7",
+              tabsTriggerVariants({ size }),
+              "py-0",
+              size === "sm" ? "h-6 gap-1.5" : "h-7 gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
               iconOnly && size === "sm" && "w-6 px-0",
               iconOnly && size === "default" && "w-7 px-0",
-              !iconOnly && "px-2.5",
+              !iconOnly && size === "sm" && "px-2.5",
               !checked && "hover:text-foreground",
               disabled && "cursor-not-allowed opacity-50 hover:text-muted-foreground",
               itemClassName,
@@ -113,6 +115,7 @@ export function SegmentedControl<Value extends string>({
           >
             {option.icon}
             {iconOnly ? null : option.label}
+            {iconOnly || option.count === undefined ? null : <TabCount value={formatNumber(option.count)} />}
           </button>
         );
         if (disabled && option.disabledReason) {

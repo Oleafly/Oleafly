@@ -825,6 +825,7 @@ export function PanelState({
   detail,
   action,
   icon,
+  art,
   className,
 }: Readonly<{
   state: "pending" | "partial" | "error" | "unsupported" | "empty";
@@ -832,6 +833,7 @@ export function PanelState({
   detail: string;
   action?: ReactNode;
   icon?: ReactNode;
+  art?: ReactNode;
   className?: string;
 }>) {
   const isPending = state === "pending";
@@ -849,9 +851,10 @@ export function PanelState({
       aria-live={isPending ? "polite" : undefined}
       className={cn("flex min-h-36 flex-col items-center justify-center px-6 py-8 text-center", className)}
     >
+      {art ? <div className="mb-3 flex justify-center">{art}</div> : (
       <span
         className={cn(
-          "mb-3 flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground",
+          "mb-3 flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary",
           state === "partial" &&
             "bg-amber-500/10 text-amber-700 dark:text-amber-300",
           state === "error" && "bg-destructive/10 text-destructive",
@@ -860,6 +863,7 @@ export function PanelState({
       >
         {icon ?? <StateIcon aria-hidden className="size-4" />}
       </span>
+      )}
       <p className="text-xs font-medium text-sidebar-foreground">{title}</p>
       <p className="mt-1 max-w-60 text-[0.6875rem] leading-relaxed text-muted-foreground">
         {detail}

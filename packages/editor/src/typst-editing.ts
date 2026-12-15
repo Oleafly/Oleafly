@@ -92,6 +92,10 @@ class TypstScanner {
     return this.contextOf(this.top());
   }
 
+  insideContent(): boolean {
+    return this.stack.some((frame) => frame.kind === "content");
+  }
+
   private top(): Frame {
     return this.stack.at(-1) as Frame;
   }
@@ -435,6 +439,8 @@ export function typstContextAt(state: EditorState, pos: number): TypstContext {
   return treeContextAt(state, safe) ?? scannedContextAt(state, safe);
 }
 
+export type ContextReader = (state: EditorState, pos: number) => TypstContext;
+
 class TrackedDollar extends RangeValue {
   constructor(
     readonly opener: string,
@@ -507,18 +513,21 @@ interface RangeChange {
   effects?: StateEffect<unknown>[];
 }
 
-function pendingCloserAt(
-  state: EditorState,
-  pos: number,
-): { closer: string; to: number } | null {
+interface PendingCloser {
+  readonly closer: string;
+  readonly to: number;
+  readonly bodyFrom: number;
+}
+
+function pendingCloserAt(state: EditorState, pos: number): PendingCloser | null {
   const set = state.field(trackedDollars, false);
   if (!set || set.size === 0) return null;
-  let found: { closer: string; to: number } | null = null;
+  let found: PendingCloser | null = null;
   set.between(pos, pos, (from, to, value) => {
     if (to - value.closer.length !== pos) return;
     if (state.sliceDoc(pos, to) !== value.closer) return;
     if (state.sliceDoc(from, from + value.opener.length) !== value.opener) return;
-    found = { closer: value.closer, to };
+    found = { closer: value.closer, to, bodyFrom: from + value.opener.length };
     return false;
   });
   return found;
@@ -561,32 +570,49 @@ function wrapRange(range: SelectionRange, open: string, close: string): RangeCha
   };
 }
 
-function selectionInMarkup(state: EditorState, range: SelectionRange): boolean {
+function selectionInMarkup(
+  state: EditorState,
+  range: SelectionRange,
+  contextAt: ContextReader = typstContextAt,
+): boolean {
   return (
-    typstContextAt(state, range.from) === "markup" &&
-    typstContextAt(state, range.to) === "markup"
+    contextAt(state, range.from) === "markup" &&
+    contextAt(state, range.to) === "markup"
   );
 }
 
-function overtype(pos: number, closer: string, to: number): RangeChange {
+function overtype(from: number, closer: string, to: number): RangeChange {
+  const end = from + closer.length;
   return {
-    changes: [{ from: pos, to, insert: closer }],
-    range: EditorSelection.cursor(pos + closer.length),
-    effects: [forgetDollar.of(to)],
+    changes: [{ from, to, insert: closer }],
+    range: EditorSelection.cursor(end),
+    effects: [forgetDollar.of(end)],
   };
 }
 
-function dollarForRange(state: EditorState, range: SelectionRange): RangeChange {
+function closerStart(state: EditorState, pos: number, pending: PendingCloser): number {
+  return pending.closer.startsWith(" ") &&
+    pos > pending.bodyFrom &&
+    characterAt(state, pos - 1) === " "
+    ? pos - 1
+    : pos;
+}
+
+function dollarForRange(
+  state: EditorState,
+  range: SelectionRange,
+  contextAt: ContextReader,
+): RangeChange {
   if (!range.empty) {
-    return selectionInMarkup(state, range)
+    return selectionInMarkup(state, range, contextAt)
       ? wrapRange(range, "$", "$")
       : plainInsert(range, "$");
   }
   const pos = range.head;
   const pending = pendingCloserAt(state, pos);
-  if (pending) return overtype(pos, pending.closer, pending.to);
+  if (pending) return overtype(closerStart(state, pos, pending), pending.closer, pending.to);
   if (escapedAt(state, pos)) return plainInsert(range, "$");
-  const context = typstContextAt(state, pos);
+  const context = contextAt(state, pos);
   const after = characterAt(state, pos);
   if (context === "math" && after === "$") return overtype(pos, "$", pos + 1);
   if (context !== "markup") return plainInsert(range, "$");
@@ -605,21 +631,33 @@ function dollarForRange(state: EditorState, range: SelectionRange): RangeChange 
   };
 }
 
-function emptyInlinePairAt(state: EditorState, pos: number): boolean {
+function dollarChange(state: EditorState, contextAt: ContextReader): TransactionSpec {
+  return {
+    ...state.changeByRange((range) => dollarForRange(state, range, contextAt)),
+    userEvent: "input.type",
+    scrollIntoView: true,
+  };
+}
+
+function emptyInlinePairAt(
+  state: EditorState,
+  pos: number,
+  contextAt: ContextReader = typstContextAt,
+): boolean {
   return (
     characterAt(state, pos - 1) === "$" &&
     characterAt(state, pos) === "$" &&
     !escapedAt(state, pos - 1) &&
-    typstContextAt(state, pos) === "math"
+    (contextAt(state, pos) === "math" || pendingCloserAt(state, pos)?.bodyFrom === pos)
   );
 }
 
-function emptyDisplayPairAt(state: EditorState, pos: number): boolean {
+function emptyDisplayPairAt(state: EditorState, pos: number, contextAt: ContextReader): boolean {
   return (
     state.sliceDoc(pos - 2, pos) === "$ " &&
     state.sliceDoc(pos, pos + 2) === " $" &&
     !escapedAt(state, pos - 2) &&
-    typstContextAt(state, pos) === "math"
+    contextAt(state, pos) === "math"
   );
 }
 
@@ -670,13 +708,7 @@ export function typstInputChange(
   options: TypstEditingOptions,
 ): TransactionSpec | null {
   if (state.readOnly) return null;
-  if (options.math && text === "$") {
-    return {
-      ...state.changeByRange((range) => dollarForRange(state, range)),
-      userEvent: "input.type",
-      scrollIntoView: true,
-    };
-  }
+  if (options.math && text === "$") return dollarChange(state, typstContextAt);
   if (options.math && text === " ") {
     return displayPromotion(state);
   }
@@ -716,6 +748,12 @@ interface ContinuationPlan {
   readonly head: number;
 }
 
+function insideLineContent(state: EditorState, from: number, pos: number): boolean {
+  const scanner = new TypstScanner(state.sliceDoc(from, pos), pos - from);
+  scanner.run(0);
+  return scanner.insideContent();
+}
+
 function continuationPlan(state: EditorState, pos: number): ContinuationPlan | null {
   const line = state.doc.lineAt(pos);
   const item = listItemOn(state, line);
@@ -728,6 +766,7 @@ function continuationPlan(state: EditorState, pos: number): ContinuationPlan | n
   }
   if (pos < contentFrom) return null;
   if (typstContextAt(state, pos) !== "markup") return null;
+  if (insideLineContent(state, contentFrom, pos)) return null;
   let end = pos;
   while (end < line.to && /[ \t]/u.test(characterAt(state, end))) end += 1;
   const insert = `\n${item.indent}${nextMarker(item.marker)} `;
@@ -800,22 +839,26 @@ function markerRemovalPlan(state: EditorState, pos: number): ContinuationPlan | 
   };
 }
 
-function mathPairRemovalPlan(state: EditorState, pos: number): ContinuationPlan | null {
-  if (emptyInlinePairAt(state, pos)) {
-    return { changes: [{ from: pos - 1, to: pos + 1 }], head: pos - 1 };
-  }
-  if (emptyDisplayPairAt(state, pos)) {
-    return { changes: [{ from: pos - 1, to: pos + 1 }], head: pos - 1 };
-  }
-  return null;
+function mathPairRemovalPlan(
+  state: EditorState,
+  pos: number,
+  contextAt: ContextReader,
+): ContinuationPlan | null {
+  return emptyInlinePairAt(state, pos, contextAt) || emptyDisplayPairAt(state, pos, contextAt)
+    ? { changes: [{ from: pos - 1, to: pos + 1 }], head: pos - 1 }
+    : null;
 }
 
 function deleteTypstListMarker(view: EditorView): boolean {
   return runPlans(view, markerRemovalPlan, "delete.backward");
 }
 
-function deleteTypstMathPair(view: EditorView): boolean {
-  return runPlans(view, mathPairRemovalPlan, "delete.backward");
+function deleteMathPair(view: EditorView, contextAt: ContextReader): boolean {
+  return runPlans(
+    view,
+    (state, pos) => mathPairRemovalPlan(state, pos, contextAt),
+    "delete.backward",
+  );
 }
 
 function previousNonBlankLine(state: EditorState, line: Line): Line | null {
@@ -918,27 +961,42 @@ function typstEditingKeymap(options: TypstEditingOptions): KeyBinding[] {
       key: "Backspace",
       run: (view) =>
         deleteTypstListMarker(view) ||
-        (options.math && deleteTypstMathPair(view)),
+        (options.math && deleteMathPair(view, typstContextAt)),
     },
     { key: "Tab", run: indentTypstListItem, shift: outdentTypstListItem },
   ];
 }
 
+function typingHandler(
+  change: (state: EditorState, text: string) => TransactionSpec | null,
+): Extension {
+  return Prec.high(
+    EditorView.inputHandler.of((view, from, to, text) => {
+      if (!typedAtSelection(view, from, to)) return false;
+      const spec = change(view.state, text);
+      if (!spec) return false;
+      view.dispatch(spec);
+      return true;
+    }),
+  );
+}
+
 export function typstEditing(options: TypstEditingOptions): Extension {
-  const typing = options.math || options.wrap;
   return [
     trackedDollars,
-    typing
-      ? Prec.high(
-          EditorView.inputHandler.of((view, from, to, text) => {
-            if (!typedAtSelection(view, from, to)) return false;
-            const spec = typstInputChange(view.state, text, options);
-            if (!spec) return false;
-            view.dispatch(spec);
-            return true;
-          }),
-        )
+    options.math || options.wrap
+      ? typingHandler((state, text) => typstInputChange(state, text, options))
       : [],
     keymap.of(typstEditingKeymap(options)),
+  ];
+}
+
+export function dollarPairing(contextAt: ContextReader): Extension {
+  return [
+    trackedDollars,
+    typingHandler((state, text) =>
+      text === "$" && !state.readOnly ? dollarChange(state, contextAt) : null,
+    ),
+    keymap.of([{ key: "Backspace", run: (view) => deleteMathPair(view, contextAt) }]),
   ];
 }

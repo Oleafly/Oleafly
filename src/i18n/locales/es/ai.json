@@ -96,7 +96,9 @@
     "skipped": "No se envió {{name}}.",
     "dropUnreadable": "No se pudo leer: {{names}}.",
     "notReplayed": "Los archivos de una versión anterior no se pueden volver a enviar: {{names}}.",
-    "preview": "Ver {{name}}"
+    "preview": "Ver {{name}}",
+    "previousImage": "Imagen anterior",
+    "nextImage": "Imagen siguiente"
   },
   "chat": {
     "plan": {
@@ -258,11 +260,13 @@
       "noMicrophone": "No se encontró ningún micrófono.",
       "noSpeech": "No se oyó ninguna voz. Comprueba que el micrófono correcto esté elegido en los ajustes de dictado.",
       "modelMissing": "El modelo de dictado no está descargado.",
-      "download": "Descargar el modelo ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Descargando el modelo ({{progress}})",
       "downloadFailed": "La descarga falló: {{message}}",
-      "failed": "El dictado falló: {{message}}"
+      "failed": "El dictado falló: {{message}}",
+      "settingsMenu": "Ajustes de dictado",
+      "model": "Modelo",
+      "notDownloaded": "Sin descargar",
+      "moreSettings": "Más ajustes de dictado",
+      "chooseModel": "Elegir un modelo"
     }
   },
   "commands": {
@@ -561,8 +565,6 @@
     "loadEarlier": "Cargar la actividad anterior",
     "starting": "Iniciando {{agent}}",
     "startingFallback": "el agente",
-    "readySubtitle": "{{agent}} está listo en este proyecto",
-    "projectSubtitle": "Trabajando en \"{{project}}\"",
     "signInFallback": "Inicia sesión con la CLI de este agente y vuelve a conectar.",
     "reconnectAfterSignIn": "Volver a conectar tras iniciar sesión",
     "reconnect": "Volver a conectar con la conversación",
@@ -1168,8 +1170,8 @@
     },
     "view": {
       "label": "Mostrar",
-      "chat": "Agente",
-      "diff": "Comparación"
+      "chat": "Chat del agente",
+      "diff": "Visor de diferencias"
     },
     "approvalNotice": "{{title}} necesita tu aprobación",
     "splitRight": "Dividir a la derecha",

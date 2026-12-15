@@ -613,7 +613,7 @@ function ProjectStatus({
   }
   return (
     <span data-testid={testId} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <CheckBadge tone="success" />
+      <CheckBadge />
       {t(($) => $.library.import.overleaf.imported)}
       <button type="button" aria-label={named(openLabel)} onClick={() => onOpen(imported)} className={LINK_BUTTON}>
         {openLabel}

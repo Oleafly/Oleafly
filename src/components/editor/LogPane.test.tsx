@@ -311,7 +311,7 @@ describe("LogPane", () => {
 
     fireEvent.click(screen.getByRole("button", { name: editorCopy.log.clearAria }));
 
-    expect(await screen.findByText(editorCopy.log.cleared)).toBeInTheDocument();
+    expect(await screen.findByText(editorCopy.log.clearedTitle)).toBeInTheDocument();
     expect(screen.queryByText("Undefined control sequence.")).not.toBeInTheDocument();
     expect(screen.queryByText(REFERENCE_WARNING.message)).not.toBeInTheDocument();
     expect(screen.queryByTestId("compile-log-clear")).not.toBeInTheDocument();
@@ -322,11 +322,11 @@ describe("LogPane", () => {
   it("shows a new log after Clear", () => {
     setCompileState({ status: "success", log: SUCCESS_LOG, clearedLog: SUCCESS_LOG });
     render(<LogPane />);
-    expect(screen.getByText(editorCopy.log.cleared)).toBeInTheDocument();
+    expect(screen.getByText(editorCopy.log.clearedTitle)).toBeInTheDocument();
 
     act(() => useCompileStore.setState({ log: `${SUCCESS_LOG}\nnext run` }));
 
-    expect(screen.queryByText(editorCopy.log.cleared)).not.toBeInTheDocument();
+    expect(screen.queryByText(editorCopy.log.clearedTitle)).not.toBeInTheDocument();
     expect(screen.getByTestId("compile-log-clear")).toBeInTheDocument();
   });
 
@@ -343,7 +343,7 @@ describe("LogPane", () => {
     expect(view.host.send).toHaveBeenCalledExactlyOnceWith({ action: "clear-log" });
 
     view.update({ logCleared: true });
-    expect(screen.getByText(editorCopy.log.cleared)).toBeInTheDocument();
+    expect(screen.getByText(editorCopy.log.clearedTitle)).toBeInTheDocument();
   });
 
   it("still shows Copy log (on the raw logs section) for a failed compile", () => {

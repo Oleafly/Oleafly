@@ -41,9 +41,9 @@
     "welcomeDescription": "Pište, kompilujte a korigujte v LaTeXu, Typstu a Markdownu. Spravujte citace, procházejte PDF, sledujte změny v Gitu a pracujte s modely AI, které si zvolíte.",
     "loading": "Načítá se vaše knihovna…",
     "noBookmarksTitle": "Zatím žádné záložky",
-    "noBookmarksDescription": "Najeďte na knihu a kliknutím na záložku ji přidáte.",
+    "noBookmarksDescription": "Najeďte na knihu a kliknutím na záložku ji přidáte",
     "noMatchesTitle": "Žádné shody",
-    "noMatchesDescription": "Aktuálním filtrům neodpovídá žádný projekt.",
+    "noMatchesDescription": "Aktuálním filtrům neodpovídá žádný projekt",
     "columns": {
       "name": "Název",
       "type": "Druh",

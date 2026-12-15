@@ -283,7 +283,7 @@ export function ComputeBriefFields({
       </Select>
       {loadFailed ? (
         <ErrorState size="compact" message={t(($) => $.researchTools.compute.brief.loadFailed)}>
-          <Button size="xs" variant="outline" onClick={load}>
+          <Button size="xs" variant="secondary" onClick={load}>
             {t(($) => $.common.actions.retry)}
           </Button>
         </ErrorState>
@@ -317,7 +317,7 @@ export function ComputeBriefFields({
           <span className="text-muted-foreground">{t(($) => $.researchTools.compute.brief.windowsOff)}</span>
           <Button
             size="xs"
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               const open = () => useSettingsStore.getState().openSettingsAt("research");
               if (onOpenSettings) onOpenSettings(open);

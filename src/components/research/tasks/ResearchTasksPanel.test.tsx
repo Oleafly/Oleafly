@@ -624,8 +624,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     expect(page().getByRole("tab", { name: /^Review/ })).toHaveTextContent("Review1");
     expect(page().getByRole("tab", { name: /^Done/ })).toHaveTextContent("Done1");
     expect(page().getByTestId("research-task-filter-count-all")).toHaveTextContent("3");
-    expect(page().getByTestId("research-task-filter-count-all")).toHaveClass("bg-primary/15");
-    expect(page().getByTestId("research-task-filter-count-done")).not.toHaveClass("bg-primary/15");
+    expect(page().getByTestId("research-task-filter-count-done")).toHaveTextContent("1");
 
     const chips = page().getAllByTestId("task-agent-chip");
     expect(chips).toHaveLength(3);

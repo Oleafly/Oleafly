@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { SquareArrowOutUpRight, TableOfContents } from "lucide-react";
+import { SquareArrowOutUpRight } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import type { PdfOutlineState, PdfViewerHandle } from "@/components/pdf/PdfViewer";
 import { FloatingSidePanel } from "@/components/ui/floating-side-panel";
@@ -115,7 +115,6 @@ export function PdfOutlinePanel({
       docked={docked}
       ariaLabel={t(($) => $.preview.outline.panel)}
       title={t(($) => $.preview.outline.title)}
-      icon={<TableOfContents />}
       closeLabel={t(($) => $.preview.outline.close)}
       onClose={onClose}
     >

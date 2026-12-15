@@ -112,7 +112,7 @@ function TerminalSwitcher({
             aria-label={t(($) => $.workspace.terminal.switcher)}
             aria-describedby={titleId}
             data-testid="dock-terminal-switcher"
-            className="flex min-w-0 items-center gap-1.5 rounded-sm px-1 text-xs text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent"
+            className="flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-xs text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent"
           >
             <TerminalSwatch color={tab.color} />
             <span id={titleId} className="truncate">
@@ -123,7 +123,7 @@ function TerminalSwitcher({
           </button>
         </DropdownMenuTrigger>
       </Tooltip>
-      <DropdownMenuContent align="start" className="w-56" data-testid="dock-terminal-switcher-menu">
+      <DropdownMenuContent align="start" className="w-44" data-testid="dock-terminal-switcher-menu">
         {groups.map((group) => (
           <DropdownMenuGroup key={group.id}>
             {group.terminalIds.length > 1 && <DropdownMenuLabel>{label(group)}</DropdownMenuLabel>}
@@ -180,7 +180,7 @@ function TerminalTitle({
               tabbable
               onKeyDown={(event) => renameOnF2(event, editor.start)}
               onDoubleClick={editor.start}
-              className="px-1 text-xs text-foreground"
+              className="h-7 rounded-md px-2 text-xs text-foreground"
             >
               <TerminalSwatch color={tab.color} />
               <span className="truncate">{terminalLabel(tab)}</span>

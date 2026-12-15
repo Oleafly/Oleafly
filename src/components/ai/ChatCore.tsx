@@ -10,6 +10,8 @@ import {
   useCallback,
   useMemo,
 } from "react";
+import { mergeHistory } from "@/components/ai/history/conversation-history";
+import { useRecentSessions } from "@/components/ai/history/use-conversation-history";
 import { lazy } from "@/lib/preloadable";
 import { sharedReads } from "@/lib/shared-read";
 import { useLatchedTrue } from "@/hooks/use-latched-true";
@@ -1251,6 +1253,8 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const clearGoal = useChatGoalStore((s) => s.clearGoal);
   const goal = goalForProject(goals, planKey);
   const chats = useChatsStore((s) => shownChats(s, scopeKey).chats);
+  const recentSessions = useRecentSessions(projectId, projectId !== null && tabIdOfScope(scopeKey) !== null ? projectId : null);
+  const recentEntries = useMemo(() => mergeHistory(chats, recentSessions), [chats, recentSessions]);
   const chatsProjectId = useChatsStore((s) => shownChats(s, scopeKey).projectId);
   const activeChatId = useChatsStore((s) => shownChats(s, scopeKey).activeId);
   const planApprovalByChat = usePlanApprovalStore((s) => s.byChat);
@@ -5156,12 +5160,12 @@ ${sandboxedCustom}`;
       quickStarts={homeQuickStarts}
     >
       <RecentChats
-        chats={chats}
+        entries={recentEntries}
         currentHead={currentHead}
-        onOpen={(chat) => {
+        onOpen={(entry) => {
           if (projectId && tabIdOfScope(scopeKey) !== null) {
-            useAgentTabs.getState().showConversation(projectId, { kind: "builtin", chatId: chat.id });
-          } else void openChat(chat);
+            useAgentTabs.getState().showConversation(projectId, entry.ref);
+          } else if (entry.kind === "builtin") void openChat(entry.chat);
         }}
         onShowAll={openHistory}
       />

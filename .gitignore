@@ -1,5 +1,6 @@
 # Logs
 logs
+!src/features/logs/
 *.log
 !crates/oleafly-core/tests/fixtures/**/*.log
 !crates/oleafly-preflight/tests/fixtures/**/*.log

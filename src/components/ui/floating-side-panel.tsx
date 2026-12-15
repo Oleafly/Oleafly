@@ -9,7 +9,6 @@ export interface FloatingSidePanelProps {
   side: "left" | "right";
   title: ReactNode;
   ariaLabel?: string;
-  icon?: ReactNode;
   closeLabel?: string;
   onClose?: () => void;
   width?: string;
@@ -38,6 +37,7 @@ function floatingFrame(side: "left" | "right", open: boolean): string {
     "transition-transform duration-200 ease-out motion-reduce:transition-none",
     side === "left" ? "left-2" : "right-2",
     open ? "translate-x-0" : hidden,
+    open && (side === "left" ? "starting:-translate-x-[calc(100%_+_1rem)]" : "starting:translate-x-[calc(100%_+_1rem)]"),
   );
 }
 
@@ -47,7 +47,6 @@ export function FloatingSidePanel({
   side,
   title,
   ariaLabel,
-  icon,
   closeLabel,
   onClose,
   width = "19rem",
@@ -72,13 +71,8 @@ export function FloatingSidePanel({
       className={cn(frame, className)}
     >
       <div className="flex min-h-11 items-center justify-between gap-2 px-3">
-        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-          {icon ? (
-            <span aria-hidden className="flex shrink-0 text-muted-foreground [&_svg]:size-4">
-              {icon}
-            </span>
-          ) : null}
-          <span className="truncate">{title}</span>
+        <h2 className="min-w-0 truncate text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-foreground/75">
+          {title}
         </h2>
         <div className="flex shrink-0 items-center gap-1">
           {headerActions}

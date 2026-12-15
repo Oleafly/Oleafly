@@ -7,9 +7,11 @@ import {
   Asterisk,
   Bold,
   Braces,
-  ChevronDown,
+  ChevronsDown,
   Code,
+  CodeXml,
   Divide,
+  Eye,
   Image as ImageIcon,
   ImagePlus,
   Italic,
@@ -140,7 +142,7 @@ export function IconBtn({
 
 function modeSegment(selected: boolean, className?: string): string {
   return cn(
-    "rounded-full border-2 border-transparent px-2 py-0.5 transition-colors",
+    "flex size-6 items-center justify-center rounded-full border-2 border-transparent transition-colors [&_svg]:size-4 [&_svg]:shrink-0",
     selected
       ? "text-primary-foreground focus-visible:border-primary-foreground"
       : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
@@ -174,7 +176,7 @@ export function WysiwygModeSwitch({
   return (
     <div
       data-tour={dataTour}
-      className="relative isolate flex h-7 shrink-0 items-center rounded-full bg-muted p-0.5 text-xs font-medium"
+      className="relative isolate flex h-7 shrink-0 items-center gap-2 rounded-full bg-muted px-1 text-xs font-medium"
     >
       <SlidingHighlight className="rounded-full bg-primary" />
       <Tooltip label={t(($) => $.editor.toolbar.switchToSource)}>
@@ -183,9 +185,10 @@ export function WysiwygModeSwitch({
           data-testid="editor-mode-code"
           onClick={() => selectMode("code")}
           aria-pressed={mode === "code"}
+          aria-label={t(($) => $.editor.toolbar.code)}
           className={modeSegment(mode === "code")}
         >
-          {t(($) => $.editor.toolbar.code)}
+          <CodeXml aria-hidden />
         </button>
       </Tooltip>
       <Tooltip label={t(($) => $.editor.toolbar.switchToVisual)}>
@@ -194,22 +197,25 @@ export function WysiwygModeSwitch({
           data-testid="editor-mode-visual"
           onClick={() => selectMode("visual")}
           aria-pressed={mode === "visual"}
+          aria-label={secondLabel ?? t(($) => $.editor.toolbar.visual)}
           className={modeSegment(mode === "visual")}
         >
-          {secondLabel ?? t(($) => $.editor.toolbar.visual)}
+          <Eye aria-hidden />
         </button>
       </Tooltip>
       {onModeChange && <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            aria-pressed={mode === "both"}
-            className={modeSegment(mode === "both", "flex items-center gap-1")}
-          >
-            {t(($) => $.editor.toolbar.both)}
-            <ChevronDown aria-hidden className="size-3" />
-          </button>
-        </DropdownMenuTrigger>
+        <Tooltip label={t(($) => $.editor.toolbar.both)}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-pressed={mode === "both"}
+              aria-label={t(($) => $.editor.toolbar.both)}
+              className={modeSegment(mode === "both")}
+            >
+              <ChevronsDown aria-hidden />
+            </button>
+          </DropdownMenuTrigger>
+        </Tooltip>
         <DropdownMenuContent align="start">
           <DropdownMenuRadioGroup value={mode === "both" ? splitLayout : ""}>
             <DropdownMenuRadioItem value="stacked" className="gap-2" onSelect={() => onModeChange("both", "stacked")}>

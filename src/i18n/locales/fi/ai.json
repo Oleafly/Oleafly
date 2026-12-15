@@ -94,7 +94,9 @@
     "skipped": "Tiedostoa {{name}} ei lähetetty.",
     "dropUnreadable": "Kohteita {{names}} ei voitu lukea.",
     "notReplayed": "Vanhan version tallentamia tiedostoja ei voi lähettää uudelleen: {{names}}.",
-    "preview": "Esikatsele {{name}}"
+    "preview": "Esikatsele {{name}}",
+    "previousImage": "Edellinen kuva",
+    "nextImage": "Seuraava kuva"
   },
   "chat": {
     "plan": {
@@ -252,11 +254,13 @@
       "noMicrophone": "Mikrofonia ei löytynyt.",
       "noSpeech": "Puhetta ei kuulunut. Tarkista, että oikea mikrofoni on valittu sanelun asetuksissa.",
       "modelMissing": "Sanelumallia ei ole ladattu.",
-      "download": "Lataa malli ({{size}})",
-      "size": "{{value}} MB",
-      "downloading": "Ladataan mallia ({{progress}})",
       "downloadFailed": "Lataus epäonnistui: {{message}}",
-      "failed": "Sanelu epäonnistui: {{message}}"
+      "failed": "Sanelu epäonnistui: {{message}}",
+      "settingsMenu": "Sanelun asetukset",
+      "model": "Malli",
+      "notDownloaded": "Ei ladattu",
+      "moreSettings": "Lisää sanelun asetuksia",
+      "chooseModel": "Valitse malli"
     }
   },
   "commands": {
@@ -552,8 +556,6 @@
     "loadEarlier": "Lataa aiemmat tapahtumat",
     "starting": "Käynnistetään {{agent}}",
     "startingFallback": "agentti",
-    "readySubtitle": "{{agent}} on valmiina tässä projektissa",
-    "projectSubtitle": "Työn alla \"{{project}}\"",
     "signInFallback": "Kirjaudu sisään tämän agentin komentorivityökalulla ja yhdistä sitten uudelleen.",
     "reconnectAfterSignIn": "Yhdistä uudelleen kirjautumisen jälkeen",
     "reconnect": "Yhdistä keskusteluun uudelleen",
@@ -1154,8 +1156,8 @@
     },
     "view": {
       "label": "Näytä",
-      "chat": "Agentti",
-      "diff": "Vertailu"
+      "chat": "Agentin keskustelu",
+      "diff": "Vertailunäkymä"
     },
     "approvalNotice": "{{title}} odottaa hyväksyntääsi",
     "splitRight": "Jaa oikealle",

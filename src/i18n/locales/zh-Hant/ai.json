@@ -92,7 +92,9 @@
     "skipped": "未傳送 {{name}}。",
     "dropUnreadable": "無法讀取 {{names}}。",
     "notReplayed": "來自舊版本的檔案無法再次傳送：{{names}}。",
-    "preview": "預覽 {{name}}"
+    "preview": "預覽 {{name}}",
+    "previousImage": "上一張圖片",
+    "nextImage": "下一張圖片"
   },
   "chat": {
     "plan": {
@@ -246,11 +248,13 @@
       "noMicrophone": "找不到麥克風。",
       "noSpeech": "沒有聽到語音。請檢查聽寫設定中是否選擇了正確的麥克風。",
       "modelMissing": "聽寫模型尚未下載。",
-      "download": "下載模型（{{size}}）",
-      "size": "{{value}} MB",
-      "downloading": "正在下載模型（{{progress}}）",
       "downloadFailed": "下載失敗：{{message}}",
-      "failed": "聽寫失敗：{{message}}"
+      "failed": "聽寫失敗：{{message}}",
+      "settingsMenu": "聽寫設定",
+      "model": "模型",
+      "notDownloaded": "未下載",
+      "moreSettings": "更多聽寫設定",
+      "chooseModel": "選擇模型"
     }
   },
   "commands": {
@@ -543,8 +547,6 @@
     "loadEarlier": "載入更早的活動",
     "starting": "正在啟動 {{agent}}",
     "startingFallback": "該代理程式",
-    "readySubtitle": "{{agent}} 已在這個專案中就緒",
-    "projectSubtitle": "正在處理「{{project}}」",
     "signInFallback": "請用這個代理程式的 CLI 登入，然後重新連線。",
     "reconnectAfterSignIn": "登入後重新連線",
     "reconnect": "重新連線到對話",
@@ -1140,8 +1142,8 @@
     },
     "view": {
       "label": "顯示",
-      "chat": "代理程式",
-      "diff": "差異"
+      "chat": "代理程式聊天",
+      "diff": "差異檢視器"
     },
     "approvalNotice": "{{title}} 需要你核准",
     "splitRight": "向右分割",

@@ -241,10 +241,10 @@
         "discard": "Släng ändringarna",
         "emptyFile": "Filen är tom än så länge.",
         "help": {
-          "comments": "Kommentarer som börjar med # behålls när du sparar här, men valet \"Alltid i det här projektet\" på ett godkännandekort skriver om filen utan dem.",
+          "comments": "Kommentarer som börjar med <hash>#</hash> behålls när du sparar här, men valet \"Alltid i det här projektet\" på ett godkännandekort skriver om filen utan dem.",
           "modes": "Den första tabellen, <modesTable>[\"$approval_modes\"]</modesTable>, anger godkännandeläget per projekt: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> eller <custom>\"custom\"</custom>. Ett projekt som inte listas använder Godkänn åt mig.",
           "openProject": "Det öppna projektet, {{name}}, har id <projectId>{{id}}</projectId>.",
-          "projectIds": "Projekt-id är mappnamnen under ~/.oleafly/projects.",
+          "projectIds": "Projekt-id är mappnamnen under <path>~/.oleafly/projects</path>.",
           "rules": "Sedan en tabell per projekt-id, med en regel per verktyg: <allow>\"allow\"</allow> kör verktyget utan att fråga, och <deny>\"deny\"</deny> vägrar det. Deny-regler följs i alla lägen, även Fullständig åtkomst. Allow-regler gäller bara i läget Anpassad.",
           "toolNames": "Verktygsnamn du kan använda: <names>{{names}}</names> och alla MCP-verktyg med sitt fullständiga namn ur listan Verktyg."
         },
@@ -658,7 +658,7 @@
       },
       "search": {
         "ariaLabel": "Sök bland färdigheter och i domänhyllan",
-        "empty": "Inga färdigheter matchar",
+        "empty": "Inga färdigheter matchade din sökning",
         "placeholder": "Sök färdigheter"
       },
       "share": {
@@ -729,16 +729,27 @@
     },
     "dictation": {
       "description": "Tala in i assistentens meddelanderuta. Talet transkriberas på den här datorn och lämnar den aldrig. Diktering fungerar bäst för löptext. Upplästa ekvationer och LaTeX-kommandon blir dåligt återgivna.",
+      "about": "Om diktering",
       "unsupported": "Diktering kräver macOS 13.3 eller senare.",
       "unsupportedProcessor": "Diktering kräver en processor med AVX2, och den här datorns processor saknar det.",
       "model": {
         "label": "Dikteringsmodell",
         "description": "Laddas ner en gång från Hugging Face och sparas på den här datorn. Större modeller är mer exakta men långsammare.",
-        "fast": "Snabb (base, {{size}})",
-        "accurate": "Exakt (small, {{size}})",
-        "best": "Bästa kvalitet (large-v3-turbo, {{size}})",
+        "names": {
+          "base": "Snabb (base)",
+          "small": "Exakt (small)",
+          "best": "Bästa kvalitet (large-v3-turbo)"
+        },
+        "columns": {
+          "model": "Modell",
+          "speed": "Hastighet",
+          "accuracy": "Noggrannhet",
+          "size": "Storlek",
+          "status": "Status"
+        },
+        "speedRating": "Hastighet: {{value}} av 5",
+        "accuracyRating": "Noggrannhet: {{value}} av 5",
         "ready": "Nedladdad",
-        "downloading": "Laddar ner {{progress}}",
         "download": "Ladda ner",
         "downloadFailed": "Nedladdningen misslyckades: {{message}}"
       },
@@ -758,6 +769,10 @@
         "description": "Vad Enter gör medan du dikterar. Esc avbryter.",
         "insert": "Stoppa och infoga",
         "send": "Stoppa, infoga och skicka"
+      },
+      "hold": {
+        "label": "Håll ned för att spela in",
+        "description": "Håll ned kortkommandot för diktering medan du pratar. När du släpper slutar inspelningen och texten infogas."
       }
     }
   },
@@ -936,9 +951,7 @@
       },
       "fontSize": {
         "description": "Ange textstorleken i källkodsredigeraren.",
-        "label": "Redigerarens teckenstorlek",
-        "custom": "Anpassad",
-        "customLabel": "Anpassad teckenstorlek i redigeraren i pixlar"
+        "label": "Redigerarens teckenstorlek"
       },
       "ghostCompletion": {
         "description": "Visa den troliga kompletteringen efter markören. Tryck på Tab för att acceptera den.",
@@ -1128,9 +1141,7 @@
       },
       "homeView": {
         "description": "Välj hur projekten ordnas i biblioteket.",
-        "grid": "Rutnät",
-        "label": "Standardvy på startsidan",
-        "list": "Lista"
+        "label": "Standardvy på startsidan"
       },
       "markers": {
         "badges": "Typetiketter",
@@ -1353,8 +1364,8 @@
       },
       "fontSize": {
         "label": "Textstorlek",
-        "description": "Ange storleken på text i visuellt läge. Samma som redigeraren följer redigerarens teckenstorlek.",
-        "customLabel": "Anpassad textstorlek i visuellt läge i pixlar"
+        "description": "Ställ in textstorleken i visuellt läge.",
+        "matchDescription": "Text i visuellt läge följer redigerarens teckenstorlek."
       },
       "lineHeight": {
         "label": "Radhöjd",
@@ -1509,9 +1520,9 @@
     "fontAddedToProject": "{{family}} har lagts till i det här projektet. Använd typsnittet genom att ange namnet, till exempel {{example}}.",
     "fontAlreadyInProject": "{{family}} finns redan i det här projektet.",
     "yourTemplates": {
-      "toggle": "Hantera dina mallar",
+      "toggle": "Hantera egna mallar",
       "import": "Importera mall",
-      "empty": "Du har inga egna mallar än. Importera en här, spara ett projekt som mall från dess meny eller generera en i mallgalleriet.",
+      "empty": "Du har inga egna mallar än. Importera en här, spara ett projekt som mall från dess meny eller generera en i mallgalleriet",
       "aiDescription": "AI-genererad mall",
       "customDescription": "Egen mall",
       "deleteTitle": "Radera mall",
@@ -1577,7 +1588,7 @@
       "tooltip": "Extra mallpaket laddas ner vid behov så att Oleafly förblir litet. Ladda ner ett paket här för att använda dess mallar offline, eller ta bort dem senare för att frigöra utrymme."
     },
     "dictionaries": {
-      "empty": "Inga extra språk är nedladdade än.",
+      "empty": "Inga extra språk är nedladdade än",
       "heading": "Stavningsordlistor",
       "note": "Välj ett språk i avsnittet Allmänt för att ladda ner det. De fem medföljande paketen är alltid tillgängliga och listas inte här.",
       "tooltip": "Fem språkpaket följer med Oleafly. Alla andra språk laddas ner vid behov när du väljer dem som stavningsordlista, och sparas här så att de fungerar offline efteråt. Att ta bort ett frigör utrymmet och gör att appens inställning används i stället."
@@ -1607,7 +1618,7 @@
       "refresh": "Sök efter nya paket",
       "searchPacks": "Sök paket",
       "searchTemplates": "Sök mallar",
-      "noPacks": "Inga paket matchar",
+      "noPacks": "Inga paket matchade din sökning",
       "noTemplates": "Inga mallar matchar",
       "loading": "Läser in mallar",
       "loadFailed": "Det gick inte att läsa in paketet.",
@@ -1878,7 +1889,7 @@
           "python": "Installera Python 3 med pakethanteraren, till exempel sudo apt install python3 python3-venv. Kontrollera sedan igen."
         },
         "installYourself": "Installera {{name}} från webbplatsen och kontrollera sedan igen.",
-        "packagesMissing": "Inte installerat: {{packages}}",
+        "packageMissing": "Inte installerat",
         "installPackages": "Installera {{packages}}"
       },
       "codeNote": "Kod i ett dokument körs först när du har tillåtit kod för det projektet i kompileringsmenyn.",
@@ -1961,7 +1972,8 @@
       "title": "Ange den här koden på {{host}}",
       "waiting": "Väntar på att du ska bli klar i webbläsaren…"
     },
-    "empty": "Inga konton än. Projekt som du länkar via adress gör fortfarande push och pull med din egen Git-inloggning eller SSH-nyckel.",
+    "emptyTitle": "Inga konton än",
+    "empty": "Projekt som du länkar via adress gör fortfarande push och pull med din egen Git-inloggning eller SSH-nyckel",
     "notice": {
       "signedIn": "Inloggad på {{host}} som {{login}}.",
       "signedOut": "Utloggad från {{host}}."
@@ -2413,7 +2425,7 @@
         "viewSwitchLabel": "Konfigurationsredigerare"
       },
       "empty": {
-        "description": "Lägg till en server för att ge assistenten nya verktyg, eller importera dem du redan använder i en annan redigerare.",
+        "description": "Lägg till en server för att ge assistenten nya verktyg, eller importera dem du redan använder i en annan redigerare",
         "title": "Inga servrar tillagda"
       },
       "hideRegistry": "Dölj registret",
@@ -2474,7 +2486,7 @@
       "titleInProject": "Bortvalda fynd i {{project}}"
     },
     "global": {
-      "emptyDescription": "Ord du lägger till här hoppas över av korrekturläsaren i alla projekt.",
+      "emptyDescription": "Ord du lägger till här hoppas över av korrekturläsaren i alla projekt",
       "overleafSynced": "Synkas med de inlärda orden på ditt Overleaf-konto medan ett projekt är live på Overleaf.",
       "scope": "Gäller alla projekt"
     },
@@ -2516,7 +2528,7 @@
     },
     "projects": {
       "empty": "Öppna ett projekt för att lägga till projektspecifika uttryck.",
-      "emptyDescription": "Ord som läggs till för det här projektet hoppas över av korrekturläsaren bara här.",
+      "emptyDescription": "Ord som läggs till för det här projektet hoppas över av korrekturläsaren bara här",
       "terms_one": "{{used}} / {{limit}} uttryck",
       "terms_other": "{{used}} / {{limit}} uttryck"
     },
@@ -2773,7 +2785,7 @@
       },
       "startDictation": {
         "label": "Starta diktering",
-        "description": "Börja diktera i assistentens meddelanderuta. Ingen tangent är inställd förrän du väljer en."
+        "description": "Börja diktera i assistentens meddelanderuta och öppna assistenten om den är stängd. När Håll ned för att spela in är på håller du ned tangenterna medan du pratar."
       }
     },
     "application": {
@@ -3110,25 +3122,20 @@
       "today": "I dag",
       "yesterday": "I går"
     },
-    "count_one": "{{count}} post",
-    "count_other": "{{count}} poster",
-    "filteredCount_one": "{{shown}} av {{count}} post",
-    "filteredCount_other": "{{shown}} av {{count}} poster",
-    "newestFirst": "Nyast först",
     "privateDetails": "Privat, utelämnas vid export",
-    "copyEntry": "Kopiera post",
+    "copyEntry": "Kopiera logg",
     "copied": "Kopierat",
     "loading": "Läser loggarna",
     "loadFailed": "Det gick inte att läsa loggarna.",
     "retry": "Försök igen",
     "empty": {
       "title": "Inga loggposter",
-      "description": "Byggen och fel visas här när de inträffar."
+      "description": "Byggen och fel visas här när de inträffar"
     },
     "noMatch": {
       "title": "Inga poster matchar \"{{query}}\"",
       "levelTitle": "Inga poster på den här nivån",
-      "description": "Prova en annan sökning eller nivå.",
+      "description": "Prova en annan sökning eller nivå",
       "clearSearch": "Rensa sökningen",
       "showAll": "Visa alla nivåer"
     },
@@ -3152,7 +3159,9 @@
     },
     "dialog": {
       "filterName": "Zip-arkiv"
-    }
+    },
+    "viewFull": "Visa hela loggen",
+    "windowTitle": "Oleafly-logg"
   },
   "snippets": {
     "switches": {
@@ -3184,7 +3193,7 @@
       "useCollection": "Använd {{name}}",
       "search": "Sök namn, utlösare eller text",
       "language": "Språk",
-      "allLanguages": "Alla språk",
+      "allLanguages": "Alla",
       "expands": "Aktivering",
       "anyExpand": "Alla sätt",
       "newSnippet": "Ny kodsnutt",
@@ -3201,7 +3210,7 @@
       "restoreLabel": "Återställ {{name}}",
       "wraps": "omsluter",
       "noTrigger": "ingen",
-      "noMatches": "Inga kodsnuttar matchar.",
+      "noMatches": "Inga kodsnuttar matchar",
       "shown": "{{shown}} av {{total}}"
     },
     "problems": {
@@ -3228,7 +3237,8 @@
       },
       "useOn": "Använd {{name}}",
       "importIntro": "Välj en fil med kodsnuttar från VS Code (.json eller .code-snippets). Den blir en egen samling, som du kan stänga av eller ändra.",
-      "choose": "Välj en fil",
+      "dropHere": "Släpp en fil med kodsnuttar här",
+      "dropHint": "eller klicka för att välja en",
       "fileLabel": "Fil med kodsnuttar",
       "imported_one": "Importerade {{count}} kodsnutt till {{collection}}.",
       "imported_other": "Importerade {{count}} kodsnuttar till {{collection}}.",

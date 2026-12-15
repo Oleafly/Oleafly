@@ -231,7 +231,7 @@ function GnomeHelperRow({
       }
       control={
         status.gnomeHelper ? null : (
-          <Button type="button" variant="outline" size="sm" disabled={checking} onClick={onCheckAgain}>
+          <Button type="button" variant="secondary" size="sm" disabled={checking} onClick={onCheckAgain}>
             {t(($) => $.settings.integrations.desktopApps.install.checkAgain)}
           </Button>
         )
@@ -258,7 +258,7 @@ function AllowedApps({
     <section className="space-y-2" data-testid="desktop-apps-apps">
       <div className="flex items-center justify-between gap-2">
         <SectionHeading as="h4">{t(($) => $.settings.integrations.desktopApps.apps.heading)}</SectionHeading>
-        <Button type="button" variant="outline" size="sm" disabled={saving} onClick={onAdd}>
+        <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={onAdd}>
           <Plus aria-hidden className="size-3.5" />
           {t(($) => $.settings.integrations.desktopApps.apps.add)}
         </Button>
@@ -422,7 +422,7 @@ function DriverTest({ unavailable }: Readonly<{ unavailable: boolean }>) {
     <div className="space-y-2">
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         size="sm"
         data-testid="desktop-apps-test"
         disabled={testing || unavailable}
@@ -521,7 +521,7 @@ function DriverStatus({
         >
           {t(($) => $.settings.integrations.desktopApps.install.run)}
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={onCheckAgain}>
+        <Button type="button" size="sm" variant="secondary" onClick={onCheckAgain}>
           {t(($) => $.settings.integrations.desktopApps.install.checkAgain)}
         </Button>
       </div>
@@ -576,7 +576,7 @@ function PermissionsRow({
                   {t(($) => $.settings.integrations.desktopApps.permissions.grant)}
                 </Button>
               ) : null}
-              <Button type="button" variant="outline" size="sm" disabled={checking} onClick={onCheckAgain}>
+              <Button type="button" variant="secondary" size="sm" disabled={checking} onClick={onCheckAgain}>
                 {t(($) => $.settings.integrations.desktopApps.install.checkAgain)}
               </Button>
             </div>

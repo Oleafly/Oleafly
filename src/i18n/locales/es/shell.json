@@ -72,7 +72,7 @@
     "tools": "Herramientas"
   },
   "commandPalette": {
-    "empty": "No se encontró ningún resultado.",
+    "empty": "No se encontró ningún resultado",
     "label": "Paleta de comandos",
     "placeholder": "Escribe un comando o busca…"
   },
@@ -909,8 +909,8 @@
     }
   },
   "projectSearch": {
-    "hint": "Busca en todos los archivos de este proyecto.",
-    "noResults": "Sin resultados.",
+    "hint": "Busca en todos los archivos de este proyecto",
+    "noResults": "Sin resultados",
     "placeholder": "Buscar en el proyecto…",
     "title": "Buscar"
   },
@@ -1011,7 +1011,7 @@
       "localFirst": "Oleafly funciona en local. Todos los proyectos viven en tu disco:",
       "plainFolders": "Cada proyecto es una carpeta normal. El historial de Git es opcional y nada sale de tu equipo salvo que lo subas a un servidor Git.",
       "recycleBin": {
-        "clearAll": "Vaciar todo",
+        "clearAll": "Vaciar papelera",
         "clearFailed": "No se pudo vaciar la papelera.",
         "clearPartial_one": "Se eliminó definitivamente {{count}} proyecto. El resto sigue en la papelera.",
         "clearPartial_many": "Se eliminaron definitivamente {{count}} proyectos. El resto sigue en la papelera.",
@@ -1020,7 +1020,7 @@
         "clearedCount_many": "Se eliminaron definitivamente {{count}} proyectos.",
         "clearedCount_other": "Se eliminaron definitivamente {{count}} proyectos.",
         "clearing": "Vaciando…",
-        "confirmClearAction": "Vaciar la papelera",
+        "confirmClearAction": "Vaciar papelera",
         "confirmClearDescription": "Esto elimina definitivamente todos los proyectos que hay ahora en la papelera, con sus archivos y su historial de Git. Esta acción no se puede deshacer.",
         "confirmClearTitle_one": "¿Vaciar {{count}} proyecto de la papelera?",
         "confirmClearTitle_many": "¿Vaciar {{count}} proyectos de la papelera?",
@@ -1032,7 +1032,7 @@
         "deleteOne": "Eliminar definitivamente {{name}}",
         "deleted": "Se eliminó definitivamente \"{{name}}\".",
         "deletedAt": "Eliminado el {{date}} · {{size}}",
-        "empty": "La papelera está vacía.",
+        "empty": "La papelera está vacía",
         "loading": "Cargando la papelera…",
         "restore": "Restaurar",
         "restoreFailed": "No se pudo restaurar \"{{name}}\".",

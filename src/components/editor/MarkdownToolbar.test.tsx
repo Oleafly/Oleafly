@@ -87,8 +87,8 @@ describe("MarkdownToolbar", () => {
     widenToolbar(2000);
     await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn() });
 
-    expect(screen.getByTestId("editor-mode-code")).toHaveTextContent(toolbar.code);
-    expect(screen.getByTestId("editor-mode-visual")).toHaveTextContent(toolbar.visual);
+    expect(screen.getByTestId("editor-mode-code")).toHaveAccessibleName(toolbar.code);
+    expect(screen.getByTestId("editor-mode-visual")).toHaveAccessibleName(toolbar.visual);
     expect(screen.queryByLabelText(toolbar.moreOptions)).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(toolbar.bold));
     expect(view.state.doc.toString()).toBe("Hello **world**\n");

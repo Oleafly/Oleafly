@@ -63,7 +63,10 @@
     "copyPathFailed": "Il percorso non è stato copiato. Controlla l'accesso agli appunti e riprova."
   },
   "explorer": {
-    "resizeSections": "Ridimensiona {{first}} e {{second}}"
+    "resizeSections": "Ridimensiona {{first}} e {{second}}",
+    "sectionViews": "Viste delle sezioni",
+    "sectionViewsHint": "Una sezione spuntata compare qui appena ha dei contenuti. {{explorer}}, {{outline}} e {{structure}} sono spuntate fin dall'inizio.",
+    "sectionViewsAbout": "Informazioni sulle viste delle sezioni"
   },
   "intelligence": {
     "badges": {
@@ -127,8 +130,8 @@
     "ariaLabel": "Struttura del documento",
     "collapseHeading": "Comprimi {{title}}",
     "collapseAll": "Comprimi tutti i titoli",
-    "empty": "Nessuna sezione o inclusione in questo documento.",
-    "emptyDetail": "Aggiungi un titolo di sezione per costruire una struttura navigabile.",
+    "empty": "Nessuna sezione o inclusione in questo documento",
+    "emptyDetail": "Aggiungi un titolo di sezione per costruire una struttura navigabile",
     "entryCount_one": "{{count}} voce della struttura",
     "entryCount_many": "{{count}} voci della struttura",
     "entryCount_other": "{{count}} voci della struttura",
@@ -199,6 +202,7 @@
     "closeOthers": "Chiudi gli altri",
     "closeTab": "Chiudi {{title}}",
     "color": "Colore",
+    "customColor": "Colore personalizzato",
     "dropRefused_one": "Il nome di questo file contiene un carattere di controllo, quindi il terminale non lo digiterà.",
     "dropRefused_many": "{{count}} nomi di file contengono caratteri di controllo, quindi il terminale non li digiterà.",
     "dropRefused_other": "{{count}} nomi di file contengono caratteri di controllo, quindi il terminale non li digiterà.",
@@ -234,6 +238,7 @@
     "newTerminal": "Nuovo terminale",
     "openInTerminal": "Apri nel terminale",
     "settings": "Impostazioni del terminale",
+    "minimize": "Riduci il terminale",
     "starting": "Avvio della shell del progetto…",
     "stop": {
       "closeMany": "Chiudi i terminali",

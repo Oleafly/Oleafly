@@ -14,6 +14,20 @@ import { type SectionReorder, useSectionReorder } from "./section-reorder";
 export const SIDEBAR_TITLE_CLASS =
   "text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/75";
 
+export function SidebarCount({ count, label }: Readonly<{ count: number; label?: string }>) {
+  return (
+    <output
+      aria-label={label}
+      className={cn(
+        badgeVariants({ variant: "primaryGhost", size: "sm" }),
+        "font-mono font-normal tabular-nums tracking-normal",
+      )}
+    >
+      {count}
+    </output>
+  );
+}
+
 export function SidebarPanelHeader({
   icon: Icon,
   title,
@@ -130,17 +144,7 @@ export function SidebarSection({
           {title}
         </Tooltip>
       </span>
-      {typeof count === "number" ? (
-        <output
-          aria-label={countLabel}
-          className={cn(
-            badgeVariants({ variant: "primaryGhost", size: "sm" }),
-            "font-mono font-normal tabular-nums tracking-normal",
-          )}
-        >
-          {count}
-        </output>
-      ) : null}
+      {typeof count === "number" ? <SidebarCount count={count} label={countLabel} /> : null}
       {titleAdornment}
     </button>
   );

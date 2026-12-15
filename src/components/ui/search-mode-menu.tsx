@@ -6,6 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
+  DropdownMenuItemText,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -46,10 +47,11 @@ export function SearchModeMenu({
             return (
               <DropdownMenuRadioItem key={mode} value={mode} className="items-start">
                 <ModeIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0">
-                  <span className="block">{t(($) => $.common.searchModes[mode].label)}</span>
-                  <span className="block text-xs text-muted-foreground">{t(($) => $.common.searchModes[mode].description)}</span>
-                </span>
+                <DropdownMenuItemText
+                  wrap
+                  label={t(($) => $.common.searchModes[mode].label)}
+                  detail={t(($) => $.common.searchModes[mode].description)}
+                />
               </DropdownMenuRadioItem>
             );
           })}

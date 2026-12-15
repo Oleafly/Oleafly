@@ -136,5 +136,13 @@
     "styleRule": "スタイルルールのエディタを初期化しています…",
     "figure": "「図を挿入」を初期化しています…",
     "saveSnippet": "「スニペットとして保存」を初期化しています…"
+  },
+  "colorPicker": {
+    "area": "彩度と明るさ",
+    "areaValue": "彩度 {{saturation}}%、明るさ {{brightness}}%",
+    "hue": "色相",
+    "eyedropper": "画面から色を取得",
+    "format": "色の形式",
+    "value": "色の値"
   }
 }
