@@ -23,6 +23,7 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
+import { firstStrongDirection, hasRtlText } from "@oleafly/latex/text-direction";
 import {
   boundedCompletionContext,
   isCompletionTextLexicallyTriggered,
@@ -32,6 +33,7 @@ import { loadedSnippetRuntime, snippetHintBlocksAi } from "./snippets/loader";
 import { snippetPort } from "./snippets/port";
 
 const GHOST_CLASS = "cm-ghostCompletion";
+const GHOST_TAIL_CLASS = "cm-ghostTail";
 export const SNIPPET_CHIP_CLASS = "cm-ghostSnippet";
 
 const MIN_COMMAND_LETTERS = 2;
@@ -128,6 +130,21 @@ function typedAt(tr: Transaction, pos: number): string | null {
   return head.empty && head.head === pos + (inserted as string).length ? inserted : null;
 }
 
+function followsLatinBesideRtl(state: EditorState, pos: number): boolean {
+  const line = state.doc.lineAt(pos);
+  return hasRtlText(line.text) && firstStrongDirection(line.text.slice(0, pos - line.from).slice(-1)) === "ltr";
+}
+
+function ghostDecorations(state: EditorState, ghost: GhostSuggestion | null): DecorationSet {
+  if (!ghost) return Decoration.none;
+  if (ghost.kind !== "snippet" && followsLatinBesideRtl(state, ghost.pos)) {
+    const tail = Decoration.mark({ class: GHOST_TAIL_CLASS, attributes: { "data-ghost": ghost.text } });
+    return Decoration.set(tail.range(ghost.pos - 1, ghost.pos));
+  }
+  const widget = new GhostWidget(ghost.text, ghost.kind === "snippet" ? (ghost.label ?? "") : null);
+  return Decoration.set(Decoration.widget({ widget, side: 1 }).range(ghost.pos));
+}
+
 const ghostField = StateField.define<GhostSuggestion | null>({
   create: () => null,
   update(value, tr) {
@@ -144,16 +161,7 @@ const ghostField = StateField.define<GhostSuggestion | null>({
     return value;
   },
   provide: (field) =>
-    EditorView.decorations.from(field, (ghost): DecorationSet =>
-      ghost
-        ? Decoration.set([
-            Decoration.widget({
-              widget: new GhostWidget(ghost.text, ghost.kind === "snippet" ? (ghost.label ?? "") : null),
-              side: 1,
-            }).range(ghost.pos),
-          ])
-        : Decoration.none,
-    ),
+    EditorView.decorations.compute([field], (state) => ghostDecorations(state, state.field(field))),
 });
 
 function typedPrefix(before: string, length: number): string | null {
@@ -363,10 +371,13 @@ export function clearGhostCompletion(view: EditorView): boolean {
 }
 
 const ghostTheme = EditorView.baseTheme({
-  [`.${GHOST_CLASS}`]: {
+  [`.${GHOST_CLASS}, .${GHOST_TAIL_CLASS}::after`]: {
     opacity: "0.45",
     pointerEvents: "none",
     userSelect: "none",
+  },
+  [`.${GHOST_TAIL_CLASS}::after`]: {
+    content: "attr(data-ghost)",
   },
 });
 

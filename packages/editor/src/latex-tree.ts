@@ -16,6 +16,7 @@ import { latexColorToCss } from "@oleafly/latex";
 import { latexLanguage as packagedLatexLanguage } from "codemirror-lang-latex";
 import { latexIgnoredRangesField } from "./latex-lexical";
 import { syntaxTags } from "./syntax-colors";
+import { textDirection } from "./text-direction";
 
 export type { SyntaxNode, SyntaxNodeRef, Tree } from "@lezer/common";
 
@@ -208,7 +209,7 @@ export const latexTreeLanguage = LRLanguage.define({
 });
 
 export function latexTreeSupport(): LanguageSupport {
-  return new LanguageSupport(latexTreeLanguage, [latexIgnoredRangesField]);
+  return new LanguageSupport(latexTreeLanguage, [latexIgnoredRangesField, textDirection("latex")]);
 }
 
 export interface TextSpan {

@@ -206,7 +206,7 @@ export function NoteCard({
                   onDone={menus.finishRename}
                 />
               ) : (
-                <span className="min-w-0 truncate">{note.title}</span>
+                <span dir="auto" className="min-w-0 truncate text-left">{note.title}</span>
               )}
               {note.shared && <SharedMark className="h-5" />}
               {actions.conflict && <ConflictMark className="h-5" />}
@@ -274,7 +274,7 @@ export function NoteListRow({
             {menus.renaming ? (
               <NoteRenameInput title={note.title} className={cn(TITLE_INPUT, "text-[0.9375rem]/[1.375rem] text-foreground")} onDone={menus.finishRename} />
             ) : (
-              <span className="truncate text-[0.9375rem]/[1.375rem] text-foreground">{note.title}</span>
+              <span dir="auto" className="truncate text-left text-[0.9375rem]/[1.375rem] text-foreground">{note.title}</span>
             )}
             {note.shared && <SharedMark />}
             {actions.conflict && <ConflictMark />}

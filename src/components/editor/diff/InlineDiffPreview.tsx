@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { EditorState } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { getChunks, unifiedMergeView } from "@codemirror/merge";
-import { scrollEditorPositionLocally } from "@oleafly/editor";
+import { deletedLineDirection, scrollEditorPositionLocally } from "@oleafly/editor";
 import { editorTheme } from "../cm/theme";
 import { languageForPath } from "../cm/languages";
 import { i18n } from "@/i18n";
@@ -68,6 +68,7 @@ export function InlineDiffPreview({
           diffConfig: MERGE_DIFF_CONFIG,
           collapseUnchanged: COLLAPSE_UNCHANGED,
         }),
+        deletedLineDirection,
         lineNumbers(),
         editorTheme(),
         unchangedLinesPhrase(),
@@ -85,6 +86,7 @@ export function InlineDiffPreview({
           ".cm-content": { padding: "6px 0" },
           ".cm-line": { padding: "0 10px" },
           ".cm-deletedChunk": { paddingLeft: "10px" },
+          ".cm-deletedLine[dir=rtl]": { paddingRight: "10px" },
           ".cm-gutters": { paddingRight: "4px" },
         }),
       ],

@@ -43,6 +43,7 @@ export function CommentQuote({
       ref={ref}
       id={textId}
       data-quote-text
+      dir="auto"
       className={cn(
         "block whitespace-pre-wrap break-words",
         !expanded && "line-clamp-2",
@@ -58,7 +59,7 @@ export function CommentQuote({
       data-thread-jump
       onClick={onJump}
       onKeyDown={onJumpKeyDown}
-      className={cn("block w-full rounded-sm text-left transition-colors", focusTint)}
+      className={cn("block w-full rounded-sm text-start transition-colors", focusTint)}
     >
       {text}
     </button>

@@ -12,6 +12,7 @@ import {
   type StickySource,
   typstStickySource,
 } from "./sticky-structure";
+import { directElement } from "./text-direction";
 
 const MAX_STICKY_ROWS = 6;
 
@@ -47,7 +48,7 @@ const stickyTheme = EditorView.theme({
     background: "none",
     border: "none",
     padding: "0.25em 0",
-    textAlign: "left",
+    textAlign: "start",
     font: "inherit",
     color: editorColor("text"),
   },
@@ -67,6 +68,9 @@ const stickyTheme = EditorView.theme({
     minWidth: "0",
     whiteSpace: "pre",
     overflow: "hidden",
+  },
+  ".cm-stickyCode[dir=rtl]": {
+    paddingRight: "6px",
   },
 });
 
@@ -238,7 +242,7 @@ class StickyScrollPlugin {
       textStart: Math.round(
         (gutters.getBoundingClientRect().right - left) / view.scaleX +
           padding(view.contentDOM, "paddingLeft") +
-          padding(line, "paddingLeft"),
+          padding(line, line.dir === "rtl" ? "paddingRight" : "paddingLeft"),
       ),
     };
   }
@@ -275,6 +279,7 @@ class StickyScrollPlugin {
     const code = document.createElement("span");
     code.className = "cm-stickyCode";
     this.fillHighlighted(code, line.from, line.to, row.text);
+    directElement(code, this.source.syntax);
     button.appendChild(code);
 
     if (columns) {

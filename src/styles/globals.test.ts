@@ -447,9 +447,9 @@ describe("chat typography", () => {
   });
 
   it("widens the numbered-list gutter to the digits plus two once a list reaches 10 and 100 items", () => {
-    expect(rule(".chat-markdown :is(ul, ol)")).toContain("padding-left: 1.25rem;");
-    expect(declaration(rule('.chat-markdown ol[data-digits="2"]'), "padding-left")).toBe("max(1.25rem, 4ch)");
-    expect(declaration(rule('.chat-markdown ol[data-digits="3"]'), "padding-left")).toBe("max(1.25rem, 5ch)");
+    expect(rule(".chat-markdown :is(ul, ol)")).toContain("padding-inline-start: 1.25rem;");
+    expect(declaration(rule('.chat-markdown ol[data-digits="2"]'), "padding-inline-start")).toBe("max(1.25rem, 4ch)");
+    expect(declaration(rule('.chat-markdown ol[data-digits="3"]'), "padding-inline-start")).toBe("max(1.25rem, 5ch)");
     expect(rule(".chat-markdown ol > li::marker")).toContain("font-variant-numeric: tabular-nums;");
   });
 
@@ -466,7 +466,7 @@ describe("chat typography", () => {
     expect(rule(".dark .chat-markdown a")).toContain("color: var(--color-blue-400);");
     expect(rule(".chat-markdown a:is(:hover, :focus-visible)")).toContain("text-decoration-style: dotted;");
     expect(rule(".chat-markdown a:focus-visible")).toContain("background-color: var(--focus);");
-    expect(rule(".chat-markdown blockquote")).toContain("border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);");
+    expect(rule(".chat-markdown blockquote")).toContain("border-inline-start: 2px solid color-mix(in srgb, currentColor 35%, transparent);");
     const code = rule(".chat-markdown :not(pre) > code");
     expect(code).toContain("font-size: 0.85em;");
     expect(code).toContain("background-color: color-mix(in srgb, transparent 90%, currentColor);");

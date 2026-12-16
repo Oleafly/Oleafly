@@ -1141,6 +1141,7 @@ function NoteEditor({
               />
             )}
             <input
+              dir="auto"
               aria-label={t(($) => $.notes.document.titleLabel)}
               placeholder={t(($) => $.notes.document.untitled)}
               value={title}

@@ -23,6 +23,7 @@ import { RawBlock } from "./raw-block";
 import { RawInline } from "./raw-inline";
 import { Subscript, Superscript } from "./script-marks";
 import { LatexTableAttributes, TableCaption, TableFloat } from "./table-float";
+import { BlockDirection } from "./text-direction";
 import { Theorem } from "./theorem";
 
 const APP_ITEM_LINK = /^oleafly:\/\/(?:note|project)\/[\w-]+\/?(?:#[^\s#]*)?$/iu;
@@ -82,6 +83,7 @@ export function createWysiwygExtensions(options: WysiwygExtensionOptions = {}): 
     Figure.configure({ resolveAssetUrl: options.resolveAssetUrl ?? null }),
     TableCaption,
     TableFloat,
+    BlockDirection,
   ];
 }
 

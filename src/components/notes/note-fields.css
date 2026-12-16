@@ -112,7 +112,7 @@
   box-decoration-break: clone;
 }
 .note-field-inline :is(.note-field-icon, .note-field-key) {
-  margin-right: 0.25rem;
+  margin-inline-end: 0.25rem;
 }
 .note-field-inline .note-field-icon {
   display: inline-block;
@@ -120,7 +120,7 @@
 }
 .note-field-inline[data-priority]::before {
   display: inline-block;
-  margin-right: 0.25rem;
+  margin-inline-end: 0.25rem;
   vertical-align: 0.0625em;
 }
 [data-notes-field-style="underline"] .note-field-inline {

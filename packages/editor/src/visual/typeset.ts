@@ -144,5 +144,6 @@ export function typesetNodeInto(node: SyntaxNode, element: HTMLElement, state: E
   );
 
   flushTo(root.to);
+  element.dir = "auto";
   return element;
 }

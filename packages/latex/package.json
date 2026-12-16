@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./figure-grid": "./src/figure-grid.ts",
-    "./outline-title": "./src/outline-title.ts"
+    "./outline-title": "./src/outline-title.ts",
+    "./text-direction": "./src/text-direction.ts"
   }
 }

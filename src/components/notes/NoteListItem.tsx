@@ -61,7 +61,7 @@ export function NoteListItem({
         <span className="mt-0.5 flex shrink-0">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1">
-            <span id={`${id}-title`} className="truncate text-sm font-medium text-foreground">
+            <span id={`${id}-title`} dir="auto" className="truncate text-left text-sm font-medium text-foreground">
               {title}
             </span>
             {badge}

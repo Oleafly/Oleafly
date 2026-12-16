@@ -11,10 +11,11 @@ import { useActiveContent, useFilesStore } from "@/store/files";
 import { loadAssetThumbnail } from "./cm/hover-asset";
 import { appUrlProjectPath, projectFileForHref } from "@/lib/file-links";
 import { openLinkedProjectFile } from "@/features/file-links";
+import { rehypeTextDirection } from "@/lib/rehype-text-direction";
 import { remarkToolbarMarkup } from "./markdown-preview-markup";
 
 const remarkPlugins = [remarkGfm, remarkMath, remarkToolbarMarkup];
-const rehypePlugins = [rehypeKatex];
+const rehypePlugins = [rehypeTextDirection, rehypeKatex];
 
 // react-markdown blanks URLs with schemes it does not know, which hid links
 // saved with the app's own `tauri://localhost` address before PreviewLink

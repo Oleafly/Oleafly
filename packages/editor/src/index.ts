@@ -18,6 +18,7 @@ export {
 } from "./color-roles";
 export { syntaxTags } from "./syntax-colors";
 export { languageForPath } from "./languages";
+export { deletedLineDirection } from "./text-direction";
 export { lazyExtension, lazyExtensionFilled } from "./lazy-extension";
 export {
   createCompletionRequestGuard,

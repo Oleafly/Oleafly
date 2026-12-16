@@ -29,6 +29,7 @@ const CellInput: FC<{ value: string; onInput: (value: string) => void; onBlur: (
   return (
     <textarea
       ref={ref}
+      dir="auto"
       className="ofl-visual-table-cell-input"
       aria-label={editorMessage("visual.table.cellInput")}
       rows={1}
@@ -117,7 +118,7 @@ export const Cell: FC<{
       {isEditing && editing ? (
         <CellInput value={editing.content} onInput={updateContent} onBlur={() => commitEditing()} />
       ) : (
-        <div className="ofl-visual-table-cell-text">{cell.content.trim()}</div>
+        <div dir="auto" className="ofl-visual-table-cell-text">{cell.content.trim()}</div>
       )}
     </td>
   );

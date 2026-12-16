@@ -102,6 +102,7 @@ const REPLACE_ESCAPES: Readonly<Record<string, string>> = {
 
 function literalField(input: HTMLInputElement): HTMLInputElement {
   input.className = "cm-vs-input";
+  input.dir = "auto";
   input.spellcheck = false;
   input.autocomplete = "off";
   input.setAttribute("autocorrect", "off");

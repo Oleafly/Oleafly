@@ -1,4 +1,5 @@
 import type { EditorView } from "@codemirror/view";
+import { firstStrongDirection } from "@oleafly/latex/text-direction";
 import { selectNodeContent } from "../selection";
 import { typesetNodeInto } from "../typeset";
 import { BlockWidget } from "./base";
@@ -38,12 +39,14 @@ function buildAuthors(view: EditorView, authors: PreambleEntry[]): HTMLElement {
       }
     }
     for (const element of row.querySelectorAll<HTMLElement>(".ofl-visual-author")) {
+      element.dir = "auto";
       if (!element.dataset.bound) {
         element.dataset.bound = "true";
         element.addEventListener("mouseup", () => selectNodeContent(view, author.node));
       }
     }
   }
+  row.dir = firstStrongDirection(row.textContent ?? "") ?? "ltr";
   return row;
 }
 

@@ -136,7 +136,7 @@ export const CommentBody = memo(function CommentBody({
         const key = `${block.kind}-${index}`;
         if (block.kind === "paragraph") {
           return (
-            <p key={key} className="whitespace-pre-wrap">
+            <p key={key} dir="auto" className="whitespace-pre-wrap [unicode-bidi:plaintext]">
               <Inline nodes={block.children} members={members} />
             </p>
           );
@@ -150,11 +150,11 @@ export const CommentBody = memo(function CommentBody({
           );
         });
         return block.kind === "bullet" ? (
-          <ul key={key} className="list-disc space-y-0.5 pl-5">
+          <ul key={key} dir="auto" className="list-disc space-y-0.5 ps-5">
             {items}
           </ul>
         ) : (
-          <ol key={key} start={block.start} className="list-decimal space-y-0.5 pl-5">
+          <ol key={key} dir="auto" start={block.start} className="list-decimal space-y-0.5 ps-5">
             {items}
           </ol>
         );
