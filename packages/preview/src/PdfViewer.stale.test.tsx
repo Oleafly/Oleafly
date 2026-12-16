@@ -249,8 +249,10 @@ vi.mock("pdfjs-dist", () => {
 });
 
 import { PdfViewer } from "./PdfViewer";
+import { disposeIdlePdfWorker } from "./pdfWorkerRuntime";
 
 beforeEach(() => {
+  disposeIdlePdfWorker();
   pdfMock.reset();
   controllerMock.pageClickToBp.mockReset();
   controllerMock.pageClickToBp.mockReturnValue(null);
@@ -288,7 +290,7 @@ describe("PdfViewer stale document rendering", () => {
     expect(pdfMock.oldRenderCancelled).toBe(true);
   });
 
-  it("destroys a worker that becomes ready after the viewer is cancelled", async () => {
+  it("lets go of a worker that becomes ready after the viewer is cancelled", async () => {
     pdfMock.delayWorker = true;
     const view = render(
       <PdfViewer data={new Uint8Array([2])} scale={1} expectText={false} />,
@@ -297,12 +299,15 @@ describe("PdfViewer stale document rendering", () => {
 
     view.unmount();
     pdfMock.resolveWorker();
-    await waitFor(() => expect(pdfMock.workerDestroyed).toBeGreaterThanOrEqual(1));
+    await waitFor(() => {
+      disposeIdlePdfWorker();
+      expect(pdfMock.workerDestroyed).toBe(1);
+    });
 
     expect(pdfMock.getDocumentCalls).toBe(0);
   });
 
-  it("destroys a loading task and worker when cancellation wins the document race", async () => {
+  it("closes the loading task and lets go of the worker when cancellation wins the document race", async () => {
     pdfMock.delayDocument = true;
     const view = render(
       <PdfViewer data={new Uint8Array([2])} scale={1} expectText={false} />,
@@ -311,7 +316,10 @@ describe("PdfViewer stale document rendering", () => {
 
     view.unmount();
     expect(pdfMock.loadingTaskDestroyed).toBeGreaterThanOrEqual(1);
-    expect(pdfMock.workerDestroyed).toBeGreaterThanOrEqual(1);
+    await waitFor(() => {
+      disposeIdlePdfWorker();
+      expect(pdfMock.workerDestroyed).toBe(1);
+    });
     pdfMock.resolveDocument({
       numPages: 1,
       annotationStorage: {},

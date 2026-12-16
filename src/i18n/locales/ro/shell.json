@@ -1837,7 +1837,8 @@
   },
   "stuckWindow": {
     "reloaded": "Oleafly a reîncărcat această fereastră pentru că nu a răspuns timp de 30 de secunde. Este posibil ca modificările făcute chiar înainte să nu fi fost salvate.",
-    "reloadedAgain": "Oleafly a reîncărcat din nou această fereastră pentru că a încetat iar să răspundă. Proiectul tău nu a fost redeschis, în caz că ceva din el a cauzat problema."
+    "reloadedAgain": "Oleafly a reîncărcat din nou această fereastră pentru că a încetat iar să răspundă. Proiectul tău nu a fost redeschis, în caz că ceva din el a cauzat problema.",
+    "crashedAgain": "Oleafly a reîncărcat această fereastră pentru că s-a blocat de două ori la rând. Proiectul tău nu a fost redeschis, în caz că ceva din el a cauzat problema."
   },
   "zoomIndicator": {
     "label": "Zoom",

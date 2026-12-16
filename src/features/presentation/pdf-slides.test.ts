@@ -37,7 +37,9 @@ vi.mock("@oleafly/preview/mainThreadWorker", () => ({
 }));
 
 import { sharedPdfDocumentOptions } from "@oleafly/preview/pdfDocumentOptions";
-import { openSlideDocument } from "./pdf-slides";
+
+let openSlideDocument: typeof import("./pdf-slides").openSlideDocument;
+let runtime: typeof import("@oleafly/preview/pdfWorkerRuntime");
 
 function page(renderPromise: () => Promise<void> = () => Promise.resolve()) {
   const render = vi.fn(() => ({ promise: renderPromise(), cancel: vi.fn() }));
@@ -53,7 +55,10 @@ function pdfDocument(pages: ReturnType<typeof page>[]) {
 
 const drawImage = vi.fn();
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ openSlideDocument } = await import("./pdf-slides"));
+  runtime = await import("@oleafly/preview/pdfWorkerRuntime");
   pdf.state.workers.length = 0;
   pdf.state.loadingTasks.length = 0;
   pdf.state.workerPromise = () => Promise.resolve();
@@ -139,7 +144,7 @@ describe("slide documents", () => {
     expect(cancel).toHaveBeenCalledTimes(1);
   });
 
-  it("stops rendering and releases the worker once destroyed", async () => {
+  it("stops rendering once destroyed and lets the shared worker go", async () => {
     let finish: () => void = () => {};
     pdf.state.documentPromise = () =>
       Promise.resolve(pdfDocument([page(() => new Promise<void>((resolve) => (finish = resolve)))]));
@@ -156,8 +161,11 @@ describe("slide documents", () => {
     await expect(rendering).resolves.toBe(false);
     await expect(slides.render(1, canvas, { width: 10, height: 10 }, 1)).resolves.toBe(false);
     expect(pdf.state.loadingTasks[0].destroy).toHaveBeenCalledTimes(1);
-    expect(pdf.state.workers[0].destroy).toHaveBeenCalledTimes(1);
     expect(drawImage).not.toHaveBeenCalled();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(pdf.state.workers[0].destroy).not.toHaveBeenCalled();
+    runtime.disposeIdlePdfWorker();
+    expect(pdf.state.workers[0].destroy).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to a main-thread worker when the worker cannot load the PDF", async () => {
@@ -171,7 +179,7 @@ describe("slide documents", () => {
 
     expect(slides.numPages).toBe(1);
     expect(pdf.state.installMainThreadPdfWorker).toHaveBeenCalledTimes(1);
-    expect(pdf.state.workers[0].destroy).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(pdf.state.workers[0].destroy).toHaveBeenCalledTimes(1));
     expect(pdf.state.loadingTasks[0].destroy).toHaveBeenCalledTimes(1);
   });
 

@@ -1,9 +1,14 @@
 import * as pdfjsLib from "pdfjs-dist";
-import { installMainThreadPdfWorker } from "./mainThreadWorker";
 import { type PdfTextRun, renderPageClip, type SynctexRect } from "./pdfController";
 import { pdfDocumentOptions } from "./pdfDocumentOptions";
 import { pdfTextRuns } from "./pdfTextRuns";
-import { createReadyPdfWorker, destroyPdfWorker, withTimeout } from "./pdfWorkerRuntime";
+import {
+  closePdfTask,
+  forceMainThreadPdfWorker,
+  leasePdfWorker,
+  type PdfWorkerLease,
+  withTimeout,
+} from "./pdfWorkerRuntime";
 
 const WORKER_SETUP_TIMEOUT_MS = 5_000;
 const LOAD_TIMEOUT_MS = 30_000;
@@ -22,19 +27,18 @@ export interface StandalonePdf {
 interface Loaded {
   readonly document: pdfjsLib.PDFDocumentProxy;
   readonly task: pdfjsLib.PDFDocumentLoadingTask;
-  readonly worker: pdfjsLib.PDFWorker;
+  readonly lease: PdfWorkerLease;
 }
 
 async function loadWithWorker(bytes: Uint8Array): Promise<Loaded> {
-  const worker = await createReadyPdfWorker(WORKER_SETUP_TIMEOUT_MS, "pdf worker setup");
+  const lease = await leasePdfWorker(WORKER_SETUP_TIMEOUT_MS, "pdf worker setup");
   let task: pdfjsLib.PDFDocumentLoadingTask | null = null;
   try {
-    task = pdfjsLib.getDocument(pdfDocumentOptions({ data: bytes.slice(), worker }));
+    task = pdfjsLib.getDocument(pdfDocumentOptions({ data: bytes.slice(), worker: lease.worker }));
     const document = await withTimeout(task.promise, LOAD_TIMEOUT_MS, "pdf load");
-    return { document, task, worker };
+    return { document, task, lease };
   } catch (error) {
-    void task?.destroy().catch(() => {});
-    destroyPdfWorker(worker);
+    closePdfTask(task, lease);
     throw error;
   }
 }
@@ -43,13 +47,13 @@ async function load(bytes: Uint8Array): Promise<Loaded> {
   try {
     return await loadWithWorker(bytes);
   } catch {
-    await installMainThreadPdfWorker();
+    await forceMainThreadPdfWorker();
     return loadWithWorker(bytes);
   }
 }
 
 export async function openStandalonePdf(bytes: Uint8Array): Promise<StandalonePdf> {
-  const { document, task: loading, worker } = await load(bytes);
+  const { document, task: loading, lease } = await load(bytes);
   const texts = new Map<number, Promise<PdfTextRun[] | null>>();
   let destroyed = false;
   const page = (number: number) =>
@@ -90,8 +94,7 @@ export async function openStandalonePdf(bytes: Uint8Array): Promise<StandalonePd
       if (destroyed) return;
       destroyed = true;
       texts.clear();
-      void loading.destroy().catch(() => {});
-      worker.destroy();
+      closePdfTask(loading, lease);
     },
   };
 }

@@ -10,7 +10,9 @@ export type BootStage =
 const PREFIX = "boot:";
 const SPLASH_HOLD_LIMIT_MS = 20_000;
 const reported = new Set<BootStage>();
-let splashHeld = false;
+export type SplashHold = "open" | "reload";
+
+const splashHolds = new Set<SplashHold>();
 let splashHoldTimer: ReturnType<typeof setTimeout> | undefined;
 
 const SPLASH_STAGE_INDEX: Partial<Record<BootStage, number>> = {
@@ -35,16 +37,12 @@ export function markBootStage(stage: BootStage): void {
     /* performance API unavailable: telemetry is best-effort */
   }
   const splashIndex = SPLASH_STAGE_INDEX[stage];
-  if (splashIndex !== undefined && !splashHeld) {
+  if (splashIndex !== undefined && splashHolds.size === 0) {
     window.__oleaflySplashStage?.(splashIndex);
   }
   if (stage === "projects-loaded") {
     reportBootMeasures();
   }
-}
-
-export function bootStageReached(stage: BootStage): boolean {
-  return reported.has(stage);
 }
 
 function measureBetween(
@@ -100,7 +98,14 @@ export function dismissBootSplash(): void {
   document.getElementById("oleafly-splash")?.remove();
 }
 
-export function holdBootSplash(message: string): void {
+function releaseAllSplashHolds(): void {
+  splashHolds.clear();
+  clearTimeout(splashHoldTimer);
+  splashHoldTimer = undefined;
+  dismissBootSplash();
+}
+
+export function holdBootSplash(message: string | null, owner: SplashHold = "open"): void {
   const splash = document.getElementById("oleafly-splash");
   if (!splash) return;
   if (window.__oleaflySplashTimer !== undefined) {
@@ -108,21 +113,20 @@ export function holdBootSplash(message: string): void {
     window.__oleaflySplashTimer = undefined;
   }
   const stage = document.getElementById("oleafly-splash-stage");
-  if (stage) stage.textContent = message;
-  splash.setAttribute("aria-label", message);
-  splashHeld = true;
+  if (message !== null) {
+    if (stage) stage.textContent = message;
+    splash.setAttribute("aria-label", message);
+  }
+  splashHolds.add(owner);
   clearTimeout(splashHoldTimer);
-  splashHoldTimer = setTimeout(releaseBootSplash, SPLASH_HOLD_LIMIT_MS);
+  splashHoldTimer = setTimeout(releaseAllSplashHolds, SPLASH_HOLD_LIMIT_MS);
 }
 
 export function bootSplashHeld(): boolean {
-  return splashHeld;
+  return splashHolds.size > 0;
 }
 
-export function releaseBootSplash(): void {
-  if (!splashHeld) return;
-  splashHeld = false;
-  clearTimeout(splashHoldTimer);
-  splashHoldTimer = undefined;
-  dismissBootSplash();
+export function releaseBootSplash(owner: SplashHold = "open"): void {
+  if (!splashHolds.delete(owner) || splashHolds.size > 0) return;
+  releaseAllSplashHolds();
 }

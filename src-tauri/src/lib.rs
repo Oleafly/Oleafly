@@ -237,6 +237,9 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
         use tauri::Manager;
         folder_watch::release_window(window.label());
         dictation::release_window(window.label());
+        if let Some(restore) = window.try_state::<web_process::RestoreAfterReload>() {
+            restore.forget(window.label());
+        }
         if project_windows::is_project_window(window.label()) {
             if let Some(project_id) = closed_project.filter(|_| other_project_windows(window) > 0) {
                 tauri::async_runtime::spawn(async move {
@@ -614,6 +617,7 @@ pub fn run() {
             dictation::on_page_load(webview, payload);
             folder_watch::on_page_load(webview, payload);
             deep_link::on_page_load(webview, payload);
+            web_process::on_page_load(webview, payload);
         })
         .manage(language_service::LanguageServiceState::default())
         .manage(web_process::RestoreAfterReload::default())

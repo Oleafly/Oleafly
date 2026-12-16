@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { LogWindow } from "@/features/logs/LogWindow";
 
 const mocks = vi.hoisted(() => ({
@@ -17,6 +17,10 @@ if (!("getClientRects" in Range.prototype)) {
 }
 
 describe("LogWindow", () => {
+  beforeAll(() => {
+    if (!("getClientRects" in Range.prototype)) Object.defineProperty(Range.prototype, "getClientRects", { configurable: true, value: () => [] });
+  });
+
   beforeEach(() => {
     mocks.readAppLog.mockClear();
     mocks.logError.mockClear();

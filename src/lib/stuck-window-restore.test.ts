@@ -3,14 +3,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   logError: vi.fn(),
+  releaseBootSplash: vi.fn(),
+  toastInfo: vi.fn(),
   openProject: vi.fn(),
   openFile: vi.fn(),
-  toastInfo: vi.fn(),
+  openProjectLocation: vi.fn(),
+  caret: { line: null as number | null },
+  restore: null as unknown,
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ toast: { info: mocks.toastInfo } }));
+vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.openProjectLocation }));
+vi.mock("@/lib/boot-telemetry", () => ({ holdBootSplash: vi.fn(), releaseBootSplash: mocks.releaseBootSplash }));
+vi.mock("@/components/editor/cm/controller", () => ({
+  getEditorView: () =>
+    mocks.caret.line === null
+      ? null
+      : {
+          state: {
+            selection: { main: { head: 0 } },
+            doc: { lineAt: () => ({ number: mocks.caret.line }) },
+          },
+        },
+}));
 vi.mock("@/store/files", async () => {
   const { create } = await import("zustand");
   return {
@@ -28,137 +45,55 @@ import { i18n } from "@/i18n";
 import { useFilesStore } from "@/store/files";
 import { startStuckWindowRestore } from "./stuck-window-restore";
 
-type Location = { projectId: string; path: string | null; openTabs?: string[] } | null;
-type Restore = { reason: "unresponsive" | "unresponsive_again"; location: Location } | null;
+type Reason = "unresponsive" | "unresponsive_again" | "crashed" | "crashed_again" | "reloaded" | "reloaded_again";
+type Location = { projectId: string; path: string | null; openTabs: string[]; line: number | null } | null;
 
-function answerTake(location: Location, reason: "unresponsive" | "unresponsive_again" = "unresponsive") {
-  answerRestore({ reason, location: location ? { openTabs: [], ...location } : null });
-}
-
-function answerRestore(restore: Restore) {
-  mocks.invoke.mockImplementation(async (command: string) =>
-    command === "web_process_take_restore" ? restore : undefined,
-  );
-}
-
-function notes() {
+function notes(): Location[] {
   return mocks.invoke.mock.calls
     .filter(([command]) => command === "web_process_note_location")
     .map(([, args]) => (args as { location: Location }).location);
 }
 
+function answer(reason: Reason, location: Partial<NonNullable<Location>> & { projectId: string } | null) {
+  mocks.restore = { reason, location: location ? { path: null, openTabs: [], ...location } : null };
+}
+
+async function restoreOnce(): Promise<void> {
+  (await startStuckWindowRestore())();
+}
+
 const reloaded = () => i18n.t(($) => $.shell.stuckWindow.reloaded);
 const reloadedAgain = () => i18n.t(($) => $.shell.stuckWindow.reloadedAgain);
+const crashedAgain = () => i18n.t(($) => $.shell.stuckWindow.crashedAgain);
 
-describe("reopening the work after a stuck window reload", () => {
-  let stop: (() => void) | null = null;
-
-  beforeEach(() => {
-    mocks.invoke.mockReset();
-    mocks.logError.mockReset().mockResolvedValue(undefined);
-    mocks.toastInfo.mockReset();
-    mocks.openProject.mockReset().mockImplementation(async (id: string) => {
-      useFilesStore.setState({ projectId: id, activePath: "main.tex", openTabs: ["main.tex"] });
-    });
-    mocks.openFile.mockReset().mockImplementation(async (path: string) => {
-      const { openTabs } = useFilesStore.getState();
-      useFilesStore.setState({
-        activePath: path,
-        openTabs: openTabs.includes(path) ? openTabs : [...openTabs, path],
-      });
-    });
-    useFilesStore.setState({ projectId: null, activePath: null, openTabs: [] });
+beforeEach(() => {
+  mocks.restore = null;
+  mocks.invoke
+    .mockReset()
+    .mockImplementation(async (command: string) => (command === "web_process_take_restore" ? mocks.restore : undefined));
+  mocks.logError.mockReset().mockResolvedValue(undefined);
+  for (const mock of [mocks.releaseBootSplash, mocks.toastInfo, mocks.openProjectLocation]) mock.mockReset();
+  mocks.openProject.mockReset().mockImplementation(async (id: string) => {
+    useFilesStore.setState({ projectId: id, activePath: "main.tex", openTabs: ["main.tex"] });
   });
+  mocks.openFile.mockReset().mockImplementation(async (path: string) => {
+    const { openTabs } = useFilesStore.getState();
+    useFilesStore.setState({ activePath: path, openTabs: openTabs.includes(path) ? openTabs : [...openTabs, path] });
+  });
+  mocks.caret.line = null;
+  useFilesStore.setState({ projectId: null, activePath: null, openTabs: [] });
+});
+
+describe("telling Rust where the window is", () => {
+  let stop: (() => void) | null = null;
 
   afterEach(() => {
     stop?.();
     stop = null;
+    vi.useRealTimers();
   });
 
-  it("reopens the project and file that were open when the watchdog reloaded the window", async () => {
-    answerTake({ projectId: "p1", path: "chapters/intro.tex" });
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.openProject).toHaveBeenCalledWith("p1");
-    expect(mocks.openFile).toHaveBeenCalledWith("chapters/intro.tex");
-    expect(notes().at(-1)).toEqual({
-      projectId: "p1",
-      path: "chapters/intro.tex",
-      openTabs: ["main.tex", "chapters/intro.tex"],
-    });
-  });
-
-  it("explains the reload once and reopens every tab that was open", async () => {
-    answerTake({ projectId: "p1", path: "refs.bib", openTabs: ["main.tex", "notes.md", "refs.bib"] });
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.toastInfo).toHaveBeenCalledTimes(1);
-    expect(mocks.toastInfo).toHaveBeenCalledWith(reloaded(), undefined, true);
-    expect(reloaded()).toContain("stopped responding for 30 seconds");
-    expect(mocks.openFile.mock.calls.map(([path]) => path)).toEqual(["notes.md", "refs.bib"]);
-    expect(useFilesStore.getState()).toMatchObject({
-      activePath: "refs.bib",
-      openTabs: ["main.tex", "notes.md", "refs.bib"],
-    });
-  });
-
-  it("keeps reopening the other tabs when one of them is gone", async () => {
-    answerTake({ projectId: "p1", path: "main.tex", openTabs: ["deleted.tex", "notes.md"] });
-    mocks.openFile.mockRejectedValueOnce(new Error("file not found"));
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.logError).toHaveBeenCalledWith("reopen a tab after the window was reloaded", expect.any(Error));
-    expect(mocks.openFile).toHaveBeenCalledWith("notes.md");
-    expect(useFilesStore.getState().activePath).toBe("main.tex");
-  });
-
-  it("stops reopening tabs when another project took over the window", async () => {
-    answerTake({ projectId: "p1", path: "b.tex", openTabs: ["a.tex", "b.tex"] });
-    mocks.openFile.mockImplementationOnce(async () => {
-      useFilesStore.setState({ projectId: "other", activePath: null, openTabs: [] });
-    });
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.openFile.mock.calls.map(([path]) => path)).toEqual(["a.tex"]);
-  });
-
-  it("reloads into the library and says why when the window hung again", async () => {
-    answerRestore({ reason: "unresponsive_again", location: null });
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.toastInfo).toHaveBeenCalledWith(reloadedAgain(), undefined, true);
-    expect(reloadedAgain()).toContain("didn't reopen your project");
-    expect(mocks.openProject).not.toHaveBeenCalled();
-    expect(notes()).toEqual([null]);
-  });
-
-  it("leaves a normal start on the library", async () => {
-    answerRestore(null);
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.openProject).not.toHaveBeenCalled();
-    expect(mocks.openFile).not.toHaveBeenCalled();
-    expect(mocks.toastInfo).not.toHaveBeenCalled();
-    expect(notes()).toEqual([null]);
-  });
-
-  it("does not reopen a file when the project came back without one", async () => {
-    answerTake({ projectId: "p1", path: null });
-
-    stop = await startStuckWindowRestore();
-
-    expect(mocks.openProject).toHaveBeenCalledWith("p1");
-    expect(mocks.openFile).not.toHaveBeenCalled();
-  });
-
-  it("tells Rust where the window is each time the project, file or tabs change", async () => {
-    answerRestore(null);
+  it("notes each change of project, file or tabs once", async () => {
     stop = await startStuckWindowRestore();
 
     useFilesStore.setState({ projectId: "p2", activePath: "main.tex", openTabs: ["main.tex"] });
@@ -166,28 +101,125 @@ describe("reopening the work after a stuck window reload", () => {
     useFilesStore.setState({ activePath: "refs.bib", openTabs: ["main.tex", "refs.bib"] });
     useFilesStore.setState({ openTabs: ["refs.bib", "main.tex"] });
     useFilesStore.setState({ projectId: null, activePath: null, openTabs: [] });
-    useFilesStore.setState({ projectId: null, activePath: null, openTabs: [] });
 
     expect(notes()).toEqual([
       null,
-      { projectId: "p2", path: "main.tex", openTabs: ["main.tex"] },
-      { projectId: "p2", path: "refs.bib", openTabs: ["main.tex", "refs.bib"] },
-      { projectId: "p2", path: "refs.bib", openTabs: ["refs.bib", "main.tex"] },
+      { projectId: "p2", path: "main.tex", openTabs: ["main.tex"], line: null },
+      { projectId: "p2", path: "refs.bib", openTabs: ["main.tex", "refs.bib"], line: null },
+      { projectId: "p2", path: "refs.bib", openTabs: ["refs.bib", "main.tex"], line: null },
       null,
     ]);
   });
 
-  it("still tracks the window when reopening fails", async () => {
-    answerTake({ projectId: "gone", path: null });
-    mocks.openProject.mockRejectedValueOnce(new Error("project not found"));
-
+  it("checks the caret line every few seconds and notes it only when it moved", async () => {
+    vi.useFakeTimers();
+    useFilesStore.setState({ projectId: "p1", activePath: "main.typ", openTabs: ["main.typ"] });
+    mocks.caret.line = 3;
     stop = await startStuckWindowRestore();
+    vi.advanceTimersByTime(5_000);
+    mocks.caret.line = 40;
+    vi.advanceTimersByTime(4_999);
+    expect(notes().map((location) => location?.line)).toEqual([3]);
+    vi.advanceTimersByTime(1);
+    expect(notes().map((location) => location?.line)).toEqual([3, 40]);
 
-    expect(mocks.logError).toHaveBeenCalledWith(
-      "reopen the project after the window was reloaded",
-      expect.any(Error),
+    stop();
+    stop = null;
+    mocks.caret.line = 41;
+    vi.advanceTimersByTime(10_000);
+    expect(notes()).toHaveLength(2);
+  });
+
+  it("keeps noting when Rust cannot be told", async () => {
+    mocks.invoke.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("no state"));
+    stop = await startStuckWindowRestore();
+    await vi.waitFor(() =>
+      expect(mocks.logError).toHaveBeenCalledWith("remember where the window is", expect.any(Error)),
     );
     useFilesStore.setState({ projectId: "p3", activePath: null, openTabs: [] });
-    expect(notes().at(-1)).toEqual({ projectId: "p3", path: null, openTabs: [] });
+    expect(notes().at(-1)).toEqual({ projectId: "p3", path: null, openTabs: [], line: null });
+  });
+});
+
+describe("reopening the work after the window was reloaded", () => {
+  it("reopens the project and file that were open when the watchdog reloaded the window", async () => {
+    answer("unresponsive", { projectId: "p1", path: "refs.bib", openTabs: ["main.tex", "notes.md", "refs.bib"] });
+
+    await restoreOnce();
+
+    expect(mocks.toastInfo).toHaveBeenCalledExactlyOnceWith(reloaded(), undefined, true);
+    expect(reloaded()).toContain("stopped responding for 30 seconds");
+    expect(mocks.openProject).toHaveBeenCalledWith("p1");
+    expect(mocks.openFile.mock.calls.map(([path]) => path)).toEqual(["notes.md", "refs.bib"]);
+    expect(useFilesStore.getState()).toMatchObject({ activePath: "refs.bib", openTabs: ["main.tex", "notes.md", "refs.bib"] });
+    expect(mocks.releaseBootSplash).toHaveBeenCalledWith("reload");
+    expect(notes()[0]).toMatchObject({ projectId: "p1", path: "refs.bib" });
+  });
+
+  it("quietly reopens the project, tabs and caret line after a crash or a plain reload", async () => {
+    for (const reason of ["crashed", "reloaded"] as const) {
+      mocks.openProjectLocation.mockReset();
+      answer(reason, { projectId: "p1", path: "chapters/intro.typ", openTabs: ["main.typ", "chapters/intro.typ"], line: 42 });
+
+      await restoreOnce();
+
+      expect(mocks.openProjectLocation).toHaveBeenCalledExactlyOnceWith({ path: "chapters/intro.typ", line: 42 });
+    }
+    expect(mocks.toastInfo).not.toHaveBeenCalled();
+  });
+
+  it("opens the library after a crash loop and offers to open the project from the notice", async () => {
+    answer("crashed_again", { projectId: "p1", path: "main.tex" });
+
+    await restoreOnce();
+
+    expect(mocks.openProject).not.toHaveBeenCalled();
+    const [message, action, sticky] = mocks.toastInfo.mock.calls[0];
+    expect([message, sticky]).toEqual([crashedAgain(), true]);
+    expect(crashedAgain()).toContain("twice in a row");
+    expect(action.label).toBe(i18n.t(($) => $.library.projects.openProject));
+    action.onClick();
+    await vi.waitFor(() => expect(mocks.openProject).toHaveBeenCalledWith("p1"));
+
+    mocks.openProject.mockRejectedValueOnce(new Error("project not found"));
+    action.onClick();
+    await vi.waitFor(() =>
+      expect(mocks.logError).toHaveBeenCalledWith("reopen the project after the window crashed", expect.any(Error)),
+    );
+  });
+
+  it("stays on the library after a hang or reload loop", async () => {
+    answer("unresponsive_again", null);
+    await restoreOnce();
+    expect(mocks.toastInfo).toHaveBeenCalledWith(reloadedAgain(), undefined, true);
+    answer("reloaded_again", { projectId: "p1" });
+    await restoreOnce();
+    expect(mocks.toastInfo).toHaveBeenCalledOnce();
+    expect(mocks.openProject).not.toHaveBeenCalled();
+    expect(mocks.releaseBootSplash).not.toHaveBeenCalled();
+  });
+
+  it("keeps reopening the other tabs when one is gone, and stops when another project takes over", async () => {
+    answer("crashed", { projectId: "p1", path: "main.tex", openTabs: ["deleted.tex", "notes.md"] });
+    mocks.openFile.mockRejectedValueOnce(new Error("file not found"));
+    await restoreOnce();
+    expect(mocks.logError).toHaveBeenCalledWith("reopen a tab after the window was reloaded", expect.any(Error));
+    expect(mocks.openFile).toHaveBeenCalledWith("notes.md");
+
+    mocks.openFile.mockReset().mockImplementationOnce(async () => {
+      useFilesStore.setState({ projectId: "other", activePath: null, openTabs: [] });
+    });
+    answer("crashed", { projectId: "p1", path: "b.tex", openTabs: ["a.tex", "b.tex"] });
+    await restoreOnce();
+    expect(mocks.openFile.mock.calls.map(([path]) => path)).toEqual(["a.tex"]);
+  });
+
+  it("lets the splash go and still notes the window when the project cannot be reopened", async () => {
+    answer("crashed", { projectId: "gone" });
+    mocks.openProject.mockRejectedValueOnce(new Error("project not found"));
+    await restoreOnce();
+    expect(mocks.logError).toHaveBeenCalledWith("reopen the project after the window was reloaded", expect.any(Error));
+    expect(mocks.releaseBootSplash).toHaveBeenCalledWith("reload");
+    expect(notes()).toEqual([null]);
   });
 });

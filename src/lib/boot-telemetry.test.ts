@@ -25,7 +25,7 @@ describe("markBootStage", () => {
   });
 
   it("records a performance mark once per stage", async () => {
-    const { markBootStage, bootStageReached } = await loadModule();
+    const { markBootStage } = await loadModule();
     markBootStage("entry-evaluated");
     markBootStage("entry-evaluated");
     expect(
@@ -33,8 +33,6 @@ describe("markBootStage", () => {
         (call: unknown[]) => call[0] === "boot:entry-evaluated",
       ),
     ).toHaveLength(1);
-    expect(bootStageReached("entry-evaluated")).toBe(true);
-    expect(bootStageReached("react-mounted")).toBe(false);
   });
 
   it("advances the splash narration for staged milestones", async () => {
@@ -124,6 +122,29 @@ describe("holding the splash for a folder that is opening", () => {
 
     mountSplash();
     holdBootSplash("Opening notes…");
+    vi.advanceTimersByTime(20_000);
+    expect(bootSplashHeld()).toBe(false);
+    expect(document.getElementById("oleafly-splash")).toBeNull();
+  });
+
+  it("stays up until every owner lets go, so an open request cannot drop the reload's hold", async () => {
+    vi.useFakeTimers();
+    const { holdBootSplash, releaseBootSplash, bootSplashHeld } = await loadModule();
+    mountSplash();
+    holdBootSplash("Opening thesis…", "reload");
+    holdBootSplash(null);
+    expect(document.getElementById("oleafly-splash-stage")?.textContent).toBe("Opening thesis…");
+    releaseBootSplash();
+    releaseBootSplash();
+    expect(bootSplashHeld()).toBe(true);
+    expect(document.getElementById("oleafly-splash")).not.toBeNull();
+    releaseBootSplash("reload");
+    expect(bootSplashHeld()).toBe(false);
+    expect(document.getElementById("oleafly-splash")).toBeNull();
+
+    mountSplash();
+    holdBootSplash("Opening notes…", "reload");
+    holdBootSplash("Opening thesis…");
     vi.advanceTimersByTime(20_000);
     expect(bootSplashHeld()).toBe(false);
     expect(document.getElementById("oleafly-splash")).toBeNull();

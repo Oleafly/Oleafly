@@ -1872,7 +1872,8 @@
   },
   "stuckWindow": {
     "reloaded": "Oleafly ponownie wczytało to okno, ponieważ nie odpowiadało przez 30 sekund. Zmiany wprowadzone tuż przedtem mogły nie zostać zapisane.",
-    "reloadedAgain": "Oleafly ponownie wczytało to okno, ponieważ znowu przestało odpowiadać. Tym razem Twój projekt nie został otwarty, na wypadek gdyby problem powodowało coś w nim."
+    "reloadedAgain": "Oleafly ponownie wczytało to okno, ponieważ znowu przestało odpowiadać. Tym razem Twój projekt nie został otwarty, na wypadek gdyby problem powodowało coś w nim.",
+    "crashedAgain": "Oleafly ponownie wczytało to okno, ponieważ dwa razy z rzędu uległo awarii. Tym razem Twój projekt nie został otwarty, na wypadek gdyby problem powodowało coś w nim."
   },
   "zoomIndicator": {
     "label": "Powiększenie",

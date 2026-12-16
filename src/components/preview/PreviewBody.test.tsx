@@ -58,6 +58,7 @@ const mocks = vi.hoisted(() => ({
   firstLoad: "ready" as string,
   pages: 3,
   viewerRenders: 0,
+  shown: [] as string[],
   bus: new Map<string, Set<(event: { event: string; payload: unknown }) => void>>(),
 }));
 
@@ -100,6 +101,7 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
   const PdfViewer = react.forwardRef<unknown, StubProps>((props, ref) => {
     mocks.viewer = props as typeof mocks.viewer;
     mocks.viewerRenders++;
+    if (mocks.shown.at(-1) !== props.documentIdentity) mocks.shown.push(props.documentIdentity);
     react.useImperativeHandle(
       ref,
       () => ({
@@ -292,6 +294,7 @@ beforeEach(() => {
   mocks.firstLoad = "ready";
   mocks.pages = 3;
   mocks.viewer = null;
+  mocks.shown = [];
   mocks.pdfPageToPng.mockResolvedValue("data:image/png;base64,aGk=");
   mocks.pickSavePath.mockResolvedValue("/Users/me/Downloads/figure.png");
   mocks.writeBytesFile.mockResolvedValue(undefined);
@@ -399,6 +402,28 @@ describe.each(HOSTS)("viewer states in the $name", (host) => {
     const badge = screen.getByTestId("preview-stale-badge");
     fireEvent.click(badge);
     await waitFor(() => expect(useCompileStore.getState().recompile).toHaveBeenCalled());
+  });
+
+  it("lets a PDF that is still loading finish before showing the newest one, and waits no longer than a moment", async () => {
+    await host.mount();
+    mocks.firstLoad = "loading";
+    act(() => compiled(new Uint8Array([4, 5]), 2, 2));
+    await waitFor(() => expect(mocks.shown).toHaveLength(2));
+    const loading = mocks.viewer?.documentIdentity;
+
+    act(() => compiled(new Uint8Array([6, 7]), 2, 3));
+    act(() => compiled(new Uint8Array([8, 9]), 2, 4));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(mocks.viewer?.documentIdentity).toBe(loading);
+
+    loadState("ready");
+    await waitFor(() => expect(mocks.shown).toHaveLength(3));
+    expect(mocks.shown.at(-1)).not.toBe(loading);
+
+    act(() => compiled(new Uint8Array([10, 11]), 2, 5));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(mocks.shown).toHaveLength(3);
+    await waitFor(() => expect(mocks.shown).toHaveLength(4), { timeout: 3_000 });
   });
 
   it("marks an outdated PDF stale and announces it", async () => {

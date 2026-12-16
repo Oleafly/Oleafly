@@ -1,3 +1,5 @@
+import { caretAtPoint } from "@oleafly/preview/caretAtPoint";
+
 interface MenuKeyEvent {
   key: string;
   shiftKey: boolean;
@@ -46,4 +48,33 @@ export function installContextMenuKey(windowObject: Window = window): () => void
   };
   windowObject.addEventListener("keydown", onKeyDown);
   return () => windowObject.removeEventListener("keydown", onKeyDown);
+}
+
+const KEEPS_NATIVE_MENU = ":read-write, [readonly]:not([type=checkbox]), img, a[href]";
+
+function clickInsideSelection(event: MouseEvent, document: Document): boolean {
+  const selection = document.getSelection();
+  if (!selection || selection.isCollapsed) return false;
+  const point = caretAtPoint(event.clientX, event.clientY, document);
+  if (!point.node) return false;
+  for (let index = 0; index < selection.rangeCount; index += 1) {
+    if (selection.getRangeAt(index).isPointInRange(point.node, point.offset)) return true;
+  }
+  return false;
+}
+
+function keepsNativeMenu(event: MouseEvent, document: Document): boolean {
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest(KEEPS_NATIVE_MENU)) return true;
+  return clickInsideSelection(event, document);
+}
+
+export function installWebViewMenuGuard(windowObject: Window = window): () => void {
+  const onContextMenu = (event: MouseEvent) => {
+    if (event.defaultPrevented) return;
+    if (keepsNativeMenu(event, windowObject.document)) return;
+    event.preventDefault();
+  };
+  windowObject.addEventListener("contextmenu", onContextMenu);
+  return () => windowObject.removeEventListener("contextmenu", onContextMenu);
 }

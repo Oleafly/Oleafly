@@ -10,7 +10,9 @@ use tauri::{AppHandle, Manager, Runtime, Webview};
 use super::watchdog::{
     self, CpuSamples, Observation, UiPulse, Verdict, CPU_WINDOW, PROBE_INTERVAL, TICK,
 };
-use super::{KillBudget, KillPlan, ReloadBudget, RestoreAfterReload, MAX_WATCHDOG_KILLS};
+use super::{
+    ended_line, report, KillBudget, KillPlan, ReloadBudget, RestoreAfterReload, MAX_WATCHDOG_KILLS,
+};
 
 const WEB_CONTENT_PROCESS: &str = "com.apple.WebKit.WebContent";
 
@@ -213,7 +215,7 @@ fn tick<R: Runtime>(app: &AppHandle<R>, label: &str, watch: &Arc<Mutex<Watch>>) 
             } else {
                 ""
             };
-            log(format!(
+            report(crate::logsafe::warning, format!(
                 "webview: the {label} window stopped answering {} s ago and its web content process (pid {pid}) is idle; killing that process so the window reloads{into}",
                 unanswered.as_secs()
             ));
@@ -234,7 +236,7 @@ fn tick<R: Runtime>(app: &AppHandle<R>, label: &str, watch: &Arc<Mutex<Watch>>) 
 }
 
 fn give_up(label: &str) {
-    log(format!(
+    report(crate::logsafe::warning, format!(
         "webview: the {label} window stopped answering again after {MAX_WATCHDOG_KILLS} reloads in ten minutes; leaving it as it is"
     ));
 }
@@ -258,18 +260,21 @@ fn send_probe<R: Runtime>(webview: &Webview<R>, watch: &Arc<Mutex<Watch>>, id: u
 
 pub(crate) fn on_web_content_process_terminate(webview: &Webview) {
     let label = webview.label();
-    let reload = webview
-        .try_state::<Watchdogs>()
-        .is_none_or(|watchdogs| watchdogs.spend(label, Instant::now()));
+    let now = Instant::now();
+    let watchdogs = webview.try_state::<Watchdogs>();
+    let reload = watchdogs
+        .as_ref()
+        .is_none_or(|watchdogs| watchdogs.spend(label, now));
+    let plan = webview
+        .try_state::<RestoreAfterReload>()
+        .filter(|_| reload)
+        .and_then(|restore| restore.arm_after_crash(label, now));
+    report(
+        crate::logsafe::warning,
+        ended_line(label, "ended", reload, plan),
+    );
     if reload {
-        log(format!(
-            "webview: the {label} web content process ended; reloading the page"
-        ));
         let _ = webview.reload();
-    } else {
-        log(format!(
-            "webview: the {label} web content process ended again; not reloading"
-        ));
     }
 }
 
@@ -333,13 +338,6 @@ fn cpu_time(pid: i32) -> Option<Duration> {
         )
     };
     (status == 0).then(|| ticks_to_duration(info.ri_user_time.saturating_add(info.ri_system_time)))
-}
-
-fn log(line: String) {
-    eprintln!("{line}");
-    tauri::async_runtime::spawn_blocking(move || {
-        let _ = crate::project::append_app_log(line);
-    });
 }
 
 #[cfg(feature = "e2e-testing")]

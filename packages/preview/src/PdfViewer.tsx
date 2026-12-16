@@ -7,12 +7,14 @@ import type {
 } from "pdfjs-dist/web/pdf_viewer.mjs";
 import "pdfjs-dist/web/pdf_viewer.css";
 import { registerPdfView, clearPdfView, pageClickToBp, renderPageClip, type PdfClipRenderer } from "./pdfController";
+import { caretAtPoint } from "./caretAtPoint";
 import { pdfDocumentOptions } from "./pdfDocumentOptions";
 import {
-  createReadyPdfWorker,
-  destroyPdfWorker,
+  closePdfTask,
   forceMainThreadPdfWorker,
-  pendingMainThreadPdfWorker,
+  hasSharedPdfWorker,
+  leasePdfWorker,
+  type PdfWorkerLease,
   withTimeout,
 } from "./pdfWorkerRuntime";
 import { PdfTextAccessibilityManager } from "./pdfAccessibility";
@@ -185,18 +187,6 @@ function loadPdfViewerRuntime(): Promise<PdfViewerRuntime> {
   return pdfViewerRuntimePromise;
 }
 
-async function createPdfWorker(signal: AbortSignal): Promise<pdfjsLib.PDFWorker> {
-  const mainThreadInstall = pendingMainThreadPdfWorker();
-  if (mainThreadInstall) {
-    await mainThreadInstall;
-  }
-  return createReadyPdfWorker(
-    PDF_WORKER_LOAD_TIMEOUT_MS,
-    mainThreadInstall ? "main-thread PDF worker setup" : "PDF worker setup",
-    signal,
-  );
-}
-
 type PageTextContent = Awaited<ReturnType<pdfjsLib.PDFPageProxy["getTextContent"]>>;
 const probedPageText = new WeakMap<pdfjsLib.PDFDocumentProxy, PageTextContent>();
 
@@ -281,17 +271,6 @@ function wordInSpan(span: HTMLElement, clientX: number): ClickedWord | null {
       ? wordRangeAtHorizontalPosition(text, rect.left, rect.width, clientX)
       : wordRangeInText(text, measured);
   return word ? clickedWord(span, text, word) : null;
-}
-
-function caretAtPoint(clientX: number, clientY: number): { node: Node | null; offset: number } {
-  const d = document as Document & {
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-  };
-  const range = d.caretRangeFromPoint?.(clientX, clientY); // WebKit + Chromium
-  if (range) return { node: range.startContainer, offset: range.startOffset };
-  const pos = d.caretPositionFromPoint?.(clientX, clientY); // Firefox / standard
-  return pos ? { node: pos.offsetNode, offset: pos.offset } : { node: null, offset: 0 };
 }
 
 function wordAtPoint(
@@ -3172,22 +3151,20 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
     const loadSequence = ++loadSeqRef.current;
     let loadingTask: pdfjsLib.PDFDocumentLoadingTask | null = null;
-    let worker: pdfjsLib.PDFWorker | null = null;
+    let lease: PdfWorkerLease | null = null;
     let cancelled = false;
     const loadAbort = new AbortController();
     documentAbortRef.current = loadAbort;
-    const destroyWorker = () => {
-      const currentWorker = worker;
-      worker = null;
-      if (currentWorker) destroyPdfWorker(currentWorker);
-    };
-    const destroyLoadingTask = () => {
+    const destroyLoadingTask = (failed = false) => {
       const currentTask = loadingTask;
+      const currentLease = lease;
       loadingTask = null;
-      void currentTask?.destroy().catch(() => {});
-      destroyWorker();
+      lease = null;
+      if (failed) currentLease?.retire();
+      closePdfTask(currentTask, currentLease);
     };
-    window.addEventListener("beforeunload", destroyLoadingTask);
+    const closeOnUnload = () => destroyLoadingTask();
+    window.addEventListener("beforeunload", closeOnUnload);
 
     void (async () => {
       const viewerRuntime = await loadPdfViewerRuntime();
@@ -3195,20 +3172,25 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       pdfViewerRuntimeRef.current = viewerRuntime;
       linkServiceRef.current = instantiatePdfLinkService(viewerRuntime);
       downloadManagerRef.current = new viewerRuntime.DownloadManager();
+      const reusesWorker = hasSharedPdfWorker();
       // Worker spawns can wedge silently in occluded WebViews (CI, minimized
       // windows), hanging loadingTask.promise forever with no error. Watchdog
       // the load and retry once on a fresh task before showing an error.
       const open = async () => {
         destroyLoadingTask();
-        const nextWorker = await createPdfWorker(loadAbort.signal);
+        const nextLease = await leasePdfWorker(
+          PDF_WORKER_LOAD_TIMEOUT_MS,
+          "PDF worker setup",
+          loadAbort.signal,
+        );
         if (cancelled || loadAbort.signal.aborted) {
-          destroyPdfWorker(nextWorker);
+          nextLease.release();
           throw new DOMException("PDF load cancelled", "AbortError");
         }
         const nextTask = pdfjsLib.getDocument(
           pdfDocumentOptions({
             data: bytes.slice(),
-            worker: nextWorker,
+            worker: nextLease.worker,
             ...(password ? { password } : {}),
           }),
         );
@@ -3250,11 +3232,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           });
         };
         if (cancelled || loadAbort.signal.aborted) {
-          void nextTask.destroy().catch(() => {});
-          destroyPdfWorker(nextWorker);
+          closePdfTask(nextTask, nextLease);
           throw new DOMException("PDF load cancelled", "AbortError");
         }
-        worker = nextWorker;
+        lease = nextLease;
         loadingTask = nextTask;
         let doc: pdfjsLib.PDFDocumentProxy;
         try {
@@ -3270,11 +3251,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         if (
           cancelled ||
           loadAbort.signal.aborted ||
-          worker !== nextWorker ||
+          lease !== nextLease ||
           loadingTask !== nextTask
         ) {
-          void nextTask.destroy().catch(() => {});
-          destroyPdfWorker(nextWorker);
+          closePdfTask(nextTask, nextLease);
           throw new DOMException("PDF load cancelled", "AbortError");
         }
         return doc;
@@ -3293,23 +3273,26 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         open,
         openAndProbe,
         forceMainThreadPdfWorker,
+        reusesWorker,
       );
       const attemptShouldContinue = (e: unknown): boolean => {
         container.dataset.pdfError = String(e);
         if (cancelled) return false;
         textContentRef.current.clear();
-        destroyLoadingTask();
         const failure = pdfLoadFailure(e, tRef.current);
-        return (
-          failure.status !== "password_required" && failure.status !== "invalid"
-        );
+        const workerFault =
+          failure.status !== "password_required" && failure.status !== "invalid";
+        destroyLoadingTask(workerFault);
+        return workerFault;
       };
       const runLoadAttempts = async () => {
         let doc: pdfjsLib.PDFDocumentProxy | null = null;
         let lastErr: unknown;
         for (const [attemptIndex, attempt] of attempts.entries()) {
           container.dataset.pdfState =
-            attemptIndex === 0 ? "loading-primary" : "loading-fallback";
+            attemptIndex > 0 && attemptIndex === attempts.length - 1
+              ? "loading-fallback"
+              : "loading-primary";
           try {
             doc = await attempt();
             break;
@@ -3406,7 +3389,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     })();
 
     return () => {
-      window.removeEventListener("beforeunload", destroyLoadingTask);
+      window.removeEventListener("beforeunload", closeOnUnload);
       cancelled = true;
       loadAbort.abort();
       loadSeqRef.current++;

@@ -54,6 +54,7 @@ const LogPane = lazy(() => import("@/components/editor/LogPane").then((module) =
 });
 
 const PREVIEW_DOWNLOAD_TOAST_KEY = "preview-download";
+const LOAD_IN_FLIGHT_WAIT_MS = 700;
 
 export type PreviewTab = "pdf" | "logs";
 
@@ -210,6 +211,8 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const lastReadyDocumentRef = useRef<SurfaceDocument | null>(null);
   const rejectedDocumentIdentitiesRef = useRef(new Set<string>());
   const adoptedRef = useRef<{ candidate: SurfaceDocument | null } | null>(null);
+  const waitingSinceRef = useRef<number | null>(null);
+  const [overdue, setOverdue] = useState<SurfaceDocument | null>(null);
 
   useEffect(() => {
     void resetKey;
@@ -233,9 +236,24 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     setSaveOpen(false);
   }, [resetKey, setPasswordDraft, setPdfPassword, setOutlineState, setRotationPending, setRotation, setSearchState, setPdfLoadState, setSearchInput, setScreenReaderMode]);
 
+  const loadInFlight =
+    viewerDocument !== null &&
+    pdfLoadState.status === "loading" &&
+    pdfLoadState.documentIdentity === viewerDocument.identity;
+
   useEffect(() => {
     if (!active) return;
     if (adoptedRef.current?.candidate === candidate) return;
+    if (candidate && loadInFlight && overdue !== candidate) {
+      const now = performance.now();
+      waitingSinceRef.current ??= now;
+      const left = LOAD_IN_FLIGHT_WAIT_MS - (now - waitingSinceRef.current);
+      if (left > 0) {
+        const timer = setTimeout(() => setOverdue(candidate), left);
+        return () => clearTimeout(timer);
+      }
+    }
+    waitingSinceRef.current = null;
     adoptedRef.current = { candidate };
     if (!candidate) {
       if (!lastReadyDocumentRef.current) setViewerDocument(null);
@@ -259,7 +277,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     setPdfPassword("");
     setPasswordDraft("");
     setRetainedLoadFailure(null);
-  }, [active, candidate, setPasswordDraft, setPage, setOutlineState, setPdfLoadState, setSearchState, setPdfPassword, setNumPages]);
+  }, [active, candidate, loadInFlight, overdue, setPasswordDraft, setPage, setOutlineState, setPdfLoadState, setSearchState, setPdfPassword, setNumPages]);
 
   const holdForward = useForwardJumps(viewerDocument, pdfLoadState);
   const { onForwardHold } = props;

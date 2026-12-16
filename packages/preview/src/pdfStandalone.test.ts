@@ -15,7 +15,7 @@ const pdf = vi.hoisted(() => {
     }
   }
   state.getDocument.mockImplementation(() => ({ promise: Promise.resolve(state.document), destroy: vi.fn(async () => {}) }));
-  return { state, PDFWorker };
+  return { state, PDFWorker, installMainThread: vi.fn(async () => {}) };
 });
 
 vi.mock("pdfjs-dist", () => ({
@@ -24,10 +24,10 @@ vi.mock("pdfjs-dist", () => ({
   getDocument: pdf.state.getDocument,
 }));
 vi.mock("./pdf.worker?worker&url", () => ({ default: "pdf.worker.js" }));
-vi.mock("./mainThreadWorker", () => ({ installMainThreadPdfWorker: vi.fn(async () => {}) }));
+vi.mock("./mainThreadWorker", () => ({ installMainThreadPdfWorker: pdf.installMainThread }));
 
-import { installMainThreadPdfWorker } from "./mainThreadWorker";
-import { openStandalonePdf } from "./pdfStandalone";
+let openStandalonePdf: typeof import("./pdfStandalone").openStandalonePdf;
+let runtime: typeof import("./pdfWorkerRuntime");
 
 const viewport = { width: 600, height: 800, convertToViewportPoint: (x: number, y: number) => [x, 800 - y] };
 
@@ -43,10 +43,13 @@ const content = {
   styles: { f: { ascent: 0.8 } },
 };
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ openStandalonePdf } = await import("./pdfStandalone"));
+  runtime = await import("./pdfWorkerRuntime");
   pdf.state.getDocument.mockClear();
   pdf.state.workers = [];
-  vi.mocked(installMainThreadPdfWorker).mockClear();
+  pdf.installMainThread.mockClear();
 });
 
 describe("openStandalonePdf", () => {
@@ -106,9 +109,9 @@ describe("openStandalonePdf", () => {
     expect(pdf.state.getDocument).toHaveBeenCalledTimes(2);
     expect(failed.destroy).toHaveBeenCalledOnce();
     expect(pdf.state.workers).toHaveLength(2);
-    expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce());
     expect(pdf.state.workers[1].destroy).not.toHaveBeenCalled();
-    expect(installMainThreadPdfWorker).toHaveBeenCalledOnce();
+    expect(pdf.installMainThread).toHaveBeenCalledOnce();
   });
 
   it("answers nothing for a page the document can't open", async () => {
@@ -146,13 +149,20 @@ describe("openStandalonePdf", () => {
     }
   });
 
-  it("closes quietly even when its loading task fails to", async () => {
+  it("closes quietly even when its loading task fails to, and keeps the worker for the next document", async () => {
     const destroy = vi.fn(async () => Promise.reject(new Error("worker gone")));
     pdf.state.document = { numPages: 1, getPage: vi.fn() };
     pdf.state.getDocument.mockImplementationOnce(() => ({ promise: Promise.resolve(pdf.state.document), destroy }));
     const standalone = await openStandalonePdf(new Uint8Array([1]));
     standalone.destroy();
     expect(destroy).toHaveBeenCalledOnce();
+    const next = await openStandalonePdf(new Uint8Array([2]));
+    expect(pdf.state.workers).toHaveLength(1);
+    next.destroy();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(runtime.hasSharedPdfWorker()).toBe(true);
+    expect(pdf.state.workers[0].destroy).not.toHaveBeenCalled();
+    runtime.disposeIdlePdfWorker();
     expect(pdf.state.workers[0].destroy).toHaveBeenCalledOnce();
   });
 });

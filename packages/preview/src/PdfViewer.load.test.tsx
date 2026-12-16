@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { testCatalogTranslator } from "@oleafly/i18n-contract/testing";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { PreviewMessageKey } from "./messages";
+import { disposeIdlePdfWorker } from "./pdfWorkerRuntime";
 
 type Item =
   | { str: string; width: number; height: number; fontName: string; transform: number[]; hasEOL?: boolean }
@@ -32,7 +33,9 @@ const harness = vi.hoisted(() => ({
   textContentCalls: [] as number[],
   progressDelivered: 0,
   loadingTaskDestroyed: 0,
+  workersCreated: 0,
   workerDestroyed: 0,
+  hungDestroys: new Set<number>(),
   textLayerCancelled: 0,
   installMainThread: vi.fn<() => Promise<void>>(() => Promise.resolve()),
   reset() {
@@ -49,7 +52,9 @@ const harness = vi.hoisted(() => ({
     this.textContentCalls = [];
     this.progressDelivered = 0;
     this.loadingTaskDestroyed = 0;
+    this.workersCreated = 0;
     this.workerDestroyed = 0;
+    this.hungDestroys = new Set<number>();
     this.textLayerCancelled = 0;
   },
 }));
@@ -146,6 +151,9 @@ vi.mock("pdfjs-dist", () => {
     normalizeUnicode: (value: string) => value,
     PDFWorker: class {
       promise = harness.workerError ? Promise.reject(harness.workerError) : Promise.resolve();
+      constructor() {
+        harness.workersCreated++;
+      }
       destroy() {
         harness.workerDestroyed++;
       }
@@ -160,7 +168,7 @@ vi.mock("pdfjs-dist", () => {
         promise: null as unknown as Promise<unknown>,
         destroy: () => {
           harness.loadingTaskDestroyed++;
-          return Promise.resolve();
+          return harness.hungDestroys.has(call) ? new Promise<void>(() => {}) : Promise.resolve();
         },
       };
       task.promise = (async () => {
@@ -230,6 +238,7 @@ function renderer(): HTMLElement {
 }
 
 beforeEach(() => {
+  disposeIdlePdfWorker();
   harness.reset();
   harness.installMainThread.mockReset();
   harness.installMainThread.mockImplementation(() => Promise.resolve());
@@ -581,17 +590,83 @@ describe("PdfViewer loading", () => {
     expect(harness.loadingTaskDestroyed).toBeGreaterThanOrEqual(1);
   });
 
-  it("tears down the loading task and worker when the window unloads", async () => {
+  it("closes the document and lets go of the shared worker when the window unloads", async () => {
     harness.pages = [page()];
     render(<PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} t={t} />);
     await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
     const destroyedTasks = harness.loadingTaskDestroyed;
-    const destroyedWorkers = harness.workerDestroyed;
 
     window.dispatchEvent(new Event("beforeunload"));
 
     expect(harness.loadingTaskDestroyed).toBe(destroyedTasks + 1);
-    expect(harness.workerDestroyed).toBe(destroyedWorkers + 1);
+    expect(harness.workerDestroyed).toBe(0);
+    await waitFor(() => {
+      disposeIdlePdfWorker();
+      expect(harness.workerDestroyed).toBe(1);
+    });
+  });
+
+  it("keeps one worker for every reload and closes each old document before reusing it", async () => {
+    harness.pages = [page()];
+    const view = render(<PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+    for (const next of [2, 3, 4]) {
+      view.rerender(<PdfViewer data={new Uint8Array([next])} scale={1} expectText={false} t={t} />);
+      await waitFor(() => expect(harness.getDocumentCalls).toHaveLength(next));
+      await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+    }
+
+    expect(harness.workersCreated).toBe(1);
+    expect(harness.workerDestroyed).toBe(0);
+    expect(harness.loadingTaskDestroyed).toBe(3);
+    expect(harness.installMainThread).not.toHaveBeenCalled();
+  });
+
+  it("keeps the shared worker when a document only needs a password", async () => {
+    harness.pages = [page()];
+    const view = render(<PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+    harness.requiredPassword = "secret";
+    view.rerender(<PdfViewer data={new Uint8Array([2])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(harness.getDocumentCalls).toHaveLength(2));
+    await waitFor(() => expect(renderer().dataset.pdfState).not.toMatch(/^loading/));
+    harness.requiredPassword = null;
+    view.rerender(<PdfViewer data={new Uint8Array([3])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+
+    expect(harness.workersCreated).toBe(1);
+    expect(harness.workerDestroyed).toBe(0);
+  });
+
+  it("moves to a fresh worker when an old document never finishes closing", async () => {
+    harness.pages = [page()];
+    harness.hungDestroys = new Set([1]);
+    const view = render(<PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+    view.rerender(<PdfViewer data={new Uint8Array([2])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+    await new Promise((resolve) => setTimeout(resolve, 2_100));
+    view.rerender(<PdfViewer data={new Uint8Array([3])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(harness.getDocumentCalls).toHaveLength(3));
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+
+    expect(harness.workersCreated).toBe(2);
+    expect(harness.workerDestroyed).toBe(1);
+  });
+
+  it("retries on a fresh worker before parsing on the main thread when the reused worker fails", async () => {
+    harness.pages = [page()];
+    const view = render(<PdfViewer data={new Uint8Array([1])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+    harness.loadErrors = [new Error("Worker was terminated")];
+
+    view.rerender(<PdfViewer data={new Uint8Array([2])} scale={1} expectText={false} t={t} />);
+    await waitFor(() => expect(harness.getDocumentCalls).toHaveLength(3));
+    await waitFor(() => expect(renderer().dataset.pdfState).toBe("ready"));
+
+    expect(harness.workersCreated).toBe(2);
+    await waitFor(() => expect(harness.workerDestroyed).toBe(1));
+    expect(harness.installMainThread).not.toHaveBeenCalled();
   });
 });
 
