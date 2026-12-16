@@ -14,10 +14,10 @@ to use.
 `oleafly` comes with Oleafly and has no separate download. This page covers
 the commands in 0.4.8 and later.
 
-- **macOS and Linux:** open Settings › General › Terminal command and choose
+- **macOS and Linux:** open Settings › General › System › Terminal command and choose
   Install. Oleafly links `oleafly` into a folder on your PATH (usually
   `~/.local/bin`). The Linux packages also install `/usr/bin/oleafly`.
-- **Windows:** Settings › General › Terminal command copies `oleafly.exe` to
+- **Windows:** Settings › General › System › Terminal command copies `oleafly.exe` to
   `%LOCALAPPDATA%\Oleafly\bin` and adds that folder to your PATH. Open a
   new terminal afterwards. Remove undoes both, and so does uninstalling
   Oleafly.

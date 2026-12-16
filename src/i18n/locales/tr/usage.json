@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Kullanım raporu",
     "description": "Projeye, ajana, sağlayıcıya, modele ve oturuma göre kaydedilen token etkinliği.",
+    "overall": "Genel",
+    "currentChat": "Geçerli sohbet",
     "from": "Başlangıç",
     "through": "Bitiş",
     "quickRangesLegend": "Hızlı aralıklar",
@@ -13,8 +15,11 @@
     "loadFailed": "Kullanım raporu yüklenemedi.",
     "loadFailedHint": "Birazdan yeniden deneyin.",
     "tryAgain": "Yeniden dene",
-    "emptyTitle": "Bu filtreler için kullanım kaydedilmedi.",
-    "emptyDescription": "Tarih aralığını değiştirin veya bir filtreyi kaldırın."
+    "emptyTitle": "Bu filtreler için kullanım kaydedilmedi",
+    "emptyDescription": "Tarih aralığını değiştirin veya bir filtreyi kaldırın",
+    "clearFilters": "Filtreleri temizle",
+    "noneTitle": "Henüz kullanım yok",
+    "noneDescription": "Token'lar ve maliyet ilk mesajınızdan sonra burada görünür"
   },
   "quickRanges": {
     "days7": "7g",

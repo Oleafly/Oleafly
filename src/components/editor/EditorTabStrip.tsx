@@ -18,6 +18,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/component
 import { Tooltip } from "@/components/ui/tooltip";
 import { type StripDock, useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
+import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { SIDEWAYS_FADE, type SidewaysScrollActive, useSidewaysScroll } from "@/hooks/use-sideways-scroll";
 import { useFilesStore } from "@/store/files";
@@ -378,9 +379,10 @@ export function EditorTabRow({
   children,
 }: Readonly<{ toggle: boolean; actions: ReactNode; children: ReactNode }>) {
   const paneBar = usePaneBar();
+  const togglePane = useSidebarTogglePane();
   return (
     <div {...paneBar} className={cn("flex h-9 shrink-0 items-center border-b", PANE_BAR_CLASS)}>
-      {toggle ? (
+      {toggle && togglePane === "editor" ? (
         <div className="flex shrink-0 items-center border-r border-border pl-2 pr-1">
           <SidebarCollapseToggle />
         </div>

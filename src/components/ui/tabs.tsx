@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 const Tabs = TabsPrimitive.Root;
 
 const tabsListVariants = cva(
-  "relative isolate inline-flex items-center justify-center rounded-full bg-muted text-muted-foreground",
+  "relative isolate inline-flex items-stretch justify-center rounded-full border-transparent bg-muted text-muted-foreground has-[[data-state=active]:focus-visible]:[&>[data-sliding-highlight]]:bg-focus",
   {
     variants: {
       size: {
-        default: "h-9 p-1",
-        sm: "h-8 p-0.5",
+        default: "h-9 border-[0.25rem]",
+        sm: "h-8 border-[0.125rem]",
       },
     },
     defaultVariants: { size: "default" },
@@ -22,7 +22,7 @@ const tabsListVariants = cva(
 );
 
 const tabsTriggerVariants = cva(
-  "group inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-primary-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=active]:focus-visible:bg-focus data-[state=active]:focus-visible:text-focus-foreground",
+  "group inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-primary-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=active]:focus-visible:bg-transparent data-[state=active]:focus-visible:text-focus-foreground",
   {
     variants: {
       size: {
@@ -77,7 +77,7 @@ const TabsList = React.forwardRef<
         )}
         {...props}
       >
-        <SlidingHighlight className={highlight} />
+        <SlidingHighlight column className={highlight} />
         {children}
       </TabsPrimitive.List>
     </TabsSizeContext.Provider>

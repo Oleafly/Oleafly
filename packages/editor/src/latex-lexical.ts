@@ -44,6 +44,7 @@ function skipInlineWhitespace(text: string, start: number): number {
 
 interface LexLimits {
   truncated: boolean;
+  closedOnly?: boolean;
 }
 
 export function latexBalancedGroupEnd(
@@ -213,6 +214,15 @@ function verbatimEnvironmentEnd(
   return closing < 0 ? text.length : closing + close.length;
 }
 
+function leavesBlockOpen(
+  { from, to, complete, openingLength }: LatexIgnoredRange,
+  read: (from: number, to: number) => string,
+): boolean {
+  if (openingLength === undefined) return false;
+  const body = from + openingLength;
+  return !complete || read(body, to).includes(read(from, body));
+}
+
 export function latexIgnoredRanges(text: string): LatexIgnoredRange[] {
   return lexIgnoredRanges(text, 0, true, null).ranges;
 }
@@ -246,16 +256,15 @@ function opaqueEnvironmentRange(
   if (!environment || !OPAQUE_ENVIRONMENTS.has(environment.value)) return null;
   const closing = `\\end{${environment.value}}`;
   const to = verbatimEnvironmentEnd(text, environment.to, environment.value);
-  return {
-    range: {
-      from: base + cursor,
-      to: base + to,
-      kind: "verbatim-environment",
-      complete: text.slice(to - closing.length, to) === closing,
-      openingLength: environment.to - cursor,
-    },
-    to,
+  const range: LatexIgnoredRange = {
+    from: base + cursor,
+    to: base + to,
+    kind: "verbatim-environment",
+    complete: text.slice(to - closing.length, to) === closing,
+    openingLength: environment.to - cursor,
   };
+  if (limits.closedOnly && leavesBlockOpen(range, (start, end) => text.slice(start - base, end - base))) return null;
+  return { range, to };
 }
 
 function lexIgnoredStep(
@@ -319,9 +328,10 @@ function lexIgnoredRanges(
   base: number,
   baseStartsLine: boolean,
   resumable: ((position: number) => boolean) | null,
+  closedOnly = false,
 ): LexPass {
   const ranges: LatexIgnoredRange[] = [];
-  const limits: LexLimits = { truncated: false };
+  const limits: LexLimits = { truncated: false, closedOnly };
   let cursor = 0;
 
   while (cursor < text.length) {
@@ -348,6 +358,17 @@ export function maskLatexIgnoredRegions(
     }
   }
   return characters.join("");
+}
+
+export function maskClosedLatexRegions(
+  text: string,
+  ignored = latexIgnoredRanges(text),
+  masked?: string,
+): string {
+  if (ignored.some((range) => leavesBlockOpen(range, (from, to) => text.slice(from, to)))) {
+    return maskLatexIgnoredRegions(text, lexIgnoredRanges(text, 0, true, null, true).ranges);
+  }
+  return masked ?? maskLatexIgnoredRegions(text, ignored);
 }
 
 export function isLatexCompletionPosition(
@@ -513,6 +534,7 @@ function firstRangeStartingAtOrAfter(
 export function inLatexIgnoredRegion(
   state: EditorState,
   position: number,
+  closedOnly = false,
 ): boolean {
   const ranges = latexIgnoredRangesIn(state);
   for (
@@ -522,7 +544,8 @@ export function inLatexIgnoredRegion(
   ) {
     const range = ranges[index];
     if (range.from >= position) return false;
-    if (positionIsIgnored(range, position)) return true;
+    if (!positionIsIgnored(range, position)) continue;
+    return !closedOnly || !leavesBlockOpen(range, (from, to) => state.sliceDoc(from, to));
   }
   return false;
 }

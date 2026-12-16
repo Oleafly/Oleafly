@@ -3,11 +3,12 @@ import { EmptyArt } from "@/components/ui/empty-art";
 import { memo, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
-import { FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import type { SearchHit, TextSearchHit } from "@/lib/tauri";
 import { useSearchModeStore } from "@/store/search-modes";
+import { Badge } from "@/components/ui/badge";
 import { Highlighted } from "@/components/ui/highlighted";
 import { SearchModeMenu } from "@/components/ui/search-mode-menu";
 import { useDocSearch } from "@/hooks/use-doc-search";
@@ -18,9 +19,10 @@ import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
 import { readSidebarView } from "@/store/sidebar-view-state";
 import { gotoLine } from "@/components/editor/cm/controller";
 import { registry } from "@oleafly/registry";
+import { FileIcon } from "@/components/files/fileIcon";
 import { FileTree } from "@/components/files/FileTree";
 import { SidebarViews } from "@/components/layout/WorkspaceControls";
-import { SidebarPanelHeader } from "@/components/layout/SidebarSection";
+import { SidebarSection } from "@/components/layout/SidebarSection";
 import { SidebarSectionStack, type StackSection } from "@/components/layout/SidebarSectionStack";
 import { objectKey } from "@/lib/react-key";
 import { basename } from "@/lib/path-utils";
@@ -63,6 +65,7 @@ export function ProjectSearch() {
   const [remembered] = useState(() => readSidebarView(projectId, "search"));
   const [q, setQ] = useState(remembered?.query ?? "");
   const [queryEdits, setQueryEdits] = useState(0);
+  const [collapsed, setCollapsed] = useState(false);
   const mode = useSearchModeStore((state) => state.files);
   const { hits, loading, term, error } = useDocSearch(q, { projectId, mode });
   const patternError = invalidPattern(error);
@@ -97,8 +100,16 @@ export function ProjectSearch() {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <SidebarPanelHeader icon={Search} title={t(($) => $.shell.projectSearch.title)} />
+    <SidebarSection
+      id="project-search"
+      title={t(($) => $.shell.projectSearch.title)}
+      icon={<Search aria-hidden className="size-3.5 shrink-0" />}
+      headingLevel="h2"
+      open={!collapsed}
+      onOpenChange={(next) => setCollapsed(!next)}
+      className={collapsed ? "shrink-0" : "h-full"}
+      contentClassName="flex min-h-0 flex-1 flex-col pb-0"
+    >
       <div className="flex items-center gap-1 border-b border-sidebar-border p-2">
         <Input
           {...SEARCH_INPUT}
@@ -110,7 +121,7 @@ export function ProjectSearch() {
           }}
           placeholder={t(($) => $.shell.projectSearch.placeholder)}
           data-testid="project-search-input"
-          className="h-10 w-full rounded-md border border-input bg-background dark:bg-field px-2 text-sm focus-visible:border-input focus-visible:bg-accent/40"
+          className="h-8 text-xs focus-visible:border-input focus-visible:bg-accent/40"
         />
         <SearchModeMenu value={mode} onChange={(next) => useSearchModeStore.getState().setMode("files", next)} />
       </div>
@@ -123,16 +134,20 @@ export function ProjectSearch() {
             className="block w-full cursor-pointer rounded-md px-2 py-1.5 text-left hover:bg-sidebar-accent"
           >
             <div className="flex items-center gap-1.5 text-sm">
-              <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+              <FileIcon name={hit.path} className="size-3.5 shrink-0" />
               <span className="truncate font-medium">{basename(hit.path)}</span>
               {hit.line > 0 && (
-                <span className="ml-auto shrink-0 font-mono text-[0.625rem] text-muted-foreground">
-                  {`:${hit.line}`}
-                </span>
+                <Badge variant="primaryGhost" size="sm" className="ml-auto shrink-0 font-mono font-normal tabular-nums">
+                  {hit.line}
+                </Badge>
               )}
             </div>
             <div className="mt-0.5 truncate font-mono text-[0.6875rem] text-muted-foreground">
-              <Highlighted text={hit.preview} ranges={(hit as Partial<TextSearchHit>).ranges ?? []} />
+              <Highlighted
+                text={hit.preview}
+                ranges={(hit as Partial<TextSearchHit>).ranges ?? []}
+                markClassName="bg-[#f97316]/15 text-[#c2410c] dark:text-[#f97316]"
+              />
             </div>
           </button>
         ))}
@@ -163,7 +178,7 @@ export function ProjectSearch() {
           {t(($) => $.common.querySearch.issues.tooManyBranches)}
         </p>
       )}
-    </div>
+    </SidebarSection>
   );
 }
 

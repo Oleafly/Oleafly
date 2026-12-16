@@ -189,6 +189,13 @@ export function activeQuickRange(
   return null;
 }
 
+const MAX_RANGE_DAYS = 366;
+
+export function longestUsageRange(now = Date.now()): { startMs: number; endMs: number } {
+  const endMs = utcDayStart(now) + DAY_MS;
+  return { startMs: endMs - MAX_RANGE_DAYS * DAY_MS, endMs };
+}
+
 export function createUsageReportFilter(
   overrides: Partial<UsageReportFilter> = {},
   now = Date.now(),

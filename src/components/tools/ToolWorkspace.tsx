@@ -11,7 +11,8 @@ import {
   type PanelLimits,
 } from "@/lib/panel-layout";
 import { useMediaQuery } from "@/lib/media-query";
-import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TAB_HIGHLIGHT, tabsListVariants } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -159,8 +160,8 @@ export function ToolSegmentedControl<Value extends string>({ label, value, optio
   onChange: (value: Value) => void;
 }) {
   return (
-    <fieldset aria-label={label} className="relative isolate flex min-w-0 max-w-full items-center overflow-x-auto rounded-full bg-muted p-0.5 text-xs font-medium">
-      <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
+    <fieldset aria-label={label} className={cn(tabsListVariants({ size: "sm" }), "flex h-auto min-w-0 max-w-full justify-start overflow-x-auto text-xs font-medium")}>
+      <SlidingHighlight column className={TAB_HIGHLIGHT} />
       {options.map((option) => (
         <button
           key={option.value}

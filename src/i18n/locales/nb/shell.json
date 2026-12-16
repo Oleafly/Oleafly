@@ -1163,6 +1163,9 @@
       "preflightHints": {
         "label": "Forhåndssjekk-hint i editoren",
         "description": "Markerer forhåndssjekker i LaTeX- og Typst-kilden, for eksempel manglende alternativ tekst eller farge som eneste signal. Når dette er slått av, viser forhåndssjekkpanelet dem fortsatt. Understrekinger av skrivestil har sin egen bryter i det panelet."
+      },
+      "tabs": {
+        "system": "System"
       }
     },
     "help": {
@@ -1573,7 +1576,7 @@
     "notNow": "Ikke nå",
     "added": "Lagt til. Den ligger nå i Tjenester-menyen i Finder. Vil du også bruke den fra Hurtighandlinger, høyreklikker du på en mappe og slår den på under Hurtighandlinger › Tilpass.",
     "addedInQuickActions": "Lagt til. Høyreklikk på en mappe, så finner du den under Hurtighandlinger.",
-    "failed": "Kunne ikke legge den til. Du kan prøve igjen under Innstillinger › Generelt."
+    "failed": "Kunne ikke legge den til. Du kan prøve igjen under Innstillinger › Generelt › System."
   },
   "typstMigration": {
     "title": "Konverter til et Typst-prosjekt",
@@ -1876,7 +1879,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1887,7 +1890,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Sidepanel",

@@ -76,6 +76,10 @@ function header(id: string) {
   return screen.getByRole("button", { name: `Section ${id}` });
 }
 
+function origin() {
+  return document.querySelector<HTMLElement>('[data-drag-mark="origin"]');
+}
+
 function order() {
   return [...document.querySelectorAll<HTMLElement>("[data-section-header]")].map((element) => element.dataset.sectionHeader);
 }
@@ -130,13 +134,18 @@ describe("reordering sidebar sections", () => {
     fireEvent.pointerMove(window, { clientY: 150 });
     const bar = container.querySelector<HTMLElement>("[data-section-drop]");
     expect(bar).toHaveAttribute("data-section-drop", "1");
-    expect(bar?.style.top).toBe("100px");
-    expect(bar?.style.height).toBe("90px");
+    expect(bar).toHaveClass("border-2", "border-primary");
+    expect(bar?.style.top).toBe("104px");
+    expect(bar?.style.height).toBe("82px");
+    expect(origin()).toHaveClass("border-2", "border-dashed");
+    expect(origin()?.style.top).toBe("4px");
+    expect(origin()?.style.height).toBe("82px");
     fireEvent.pointerUp(window);
     fireEvent.click(header("a"));
     expect(onReorder).toHaveBeenCalledWith(["b", "a", "c"]);
     expect(onOpen).not.toHaveBeenCalled();
     expect(container.querySelector("[data-section-drop]")).toBeNull();
+    expect(origin()).toBeNull();
   });
 
   it("targets the last section when the pointer goes past the end", () => {
@@ -147,7 +156,7 @@ describe("reordering sidebar sections", () => {
     fireEvent.pointerMove(window, { clientY: 295 });
     const bar = container.querySelector<HTMLElement>("[data-section-drop]");
     expect(bar).toHaveAttribute("data-section-drop", "2");
-    expect(bar?.style.top).toBe("200px");
+    expect(bar?.style.top).toBe("204px");
     fireEvent.pointerUp(window);
     expect(onReorder).toHaveBeenCalledWith(["b", "c", "a"]);
   });
@@ -158,7 +167,7 @@ describe("reordering sidebar sections", () => {
     place(container);
     fireEvent.pointerDown(header("c"), { button: 0, clientY: 210 });
     fireEvent.pointerMove(window, { clientY: 5 });
-    expect(container.querySelector<HTMLElement>("[data-section-drop]")?.style.top).toBe("0px");
+    expect(container.querySelector<HTMLElement>("[data-section-drop]")?.style.top).toBe("4px");
     fireEvent.pointerUp(window);
     expect(onReorder).toHaveBeenCalledWith(["c", "a", "b"]);
   });
@@ -171,10 +180,10 @@ describe("reordering sidebar sections", () => {
     fireEvent.pointerMove(window, { clientY: 120 });
     const bar = container.querySelector<HTMLElement>("[data-section-drop]");
     expect(bar).toHaveAttribute("data-section-drop", "0");
-    expect(bar?.style.top).toBe("0px");
-    expect(bar?.style.height).toBe("230px");
+    expect(bar?.style.top).toBe("4px");
+    expect(bar?.style.height).toBe("222px");
     fireEvent.pointerMove(window, { clientY: 229 });
-    expect(container.querySelector<HTMLElement>("[data-section-drop]")?.style.height).toBe("230px");
+    expect(container.querySelector<HTMLElement>("[data-section-drop]")?.style.height).toBe("222px");
     fireEvent.pointerUp(window);
     expect(onReorder).toHaveBeenCalledWith(["b", "a", "c"]);
   });
@@ -185,8 +194,8 @@ describe("reordering sidebar sections", () => {
     fireEvent.pointerDown(header("a"), { button: 0, clientY: 10 });
     fireEvent.pointerMove(window, { clientY: 250 });
     const bar = container.querySelector<HTMLElement>("[data-section-drop]");
-    expect(bar?.style.top).toBe("200px");
-    expect(bar?.style.height).toBe("100px");
+    expect(bar?.style.top).toBe("204px");
+    expect(bar?.style.height).toBe("92px");
     fireEvent.pointerUp(window);
   });
 
@@ -203,6 +212,7 @@ describe("reordering sidebar sections", () => {
     fireEvent.pointerDown(header("b"), { button: 0, clientY: 110 });
     fireEvent.pointerMove(window, { clientY: 140 });
     expect(container.querySelector("[data-section-drop]")).toBeNull();
+    expect(origin()?.style.top).toBe("104px");
     fireEvent.pointerUp(window);
     expect(onReorder).not.toHaveBeenCalled();
   });

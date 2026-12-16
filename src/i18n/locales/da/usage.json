@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Forbrugsrapport",
     "description": "Registreret tokenforbrug fordelt på projekt, agent, udbyder, model og session.",
+    "overall": "Samlet",
+    "currentChat": "Aktuel chat",
     "from": "Fra",
     "through": "Til og med",
     "quickRangesLegend": "Hurtige perioder",
@@ -13,8 +15,11 @@
     "loadFailed": "Forbrugsrapporten kunne ikke indlæses.",
     "loadFailedHint": "Prøv igen om lidt.",
     "tryAgain": "Prøv igen",
-    "emptyTitle": "Der blev ikke registreret forbrug for disse filtre.",
-    "emptyDescription": "Ændr datointervallet, eller fjern et filter."
+    "emptyTitle": "Der blev ikke registreret forbrug for disse filtre",
+    "emptyDescription": "Ændr datointervallet, eller fjern et filter",
+    "clearFilters": "Ryd filtre",
+    "noneTitle": "Intet forbrug endnu",
+    "noneDescription": "Tokens og pris vises her efter din første besked"
   },
   "quickRanges": {
     "days7": "7 d",

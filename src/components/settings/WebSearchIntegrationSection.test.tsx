@@ -136,16 +136,9 @@ describe("WebSearchIntegrationSection", () => {
     expect(picker).toHaveTextContent(webSearch.automatic);
     await waitFor(() => expect(mocks.connectorKeySaved).toHaveBeenCalledWith("parallel"));
     await user.click(picker);
-    await waitFor(async () =>
-      expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
-        webSearch.automatic,
-        "Tavily",
-        "Serper",
-        "Keenable",
-        "Exa",
-        "Parallel",
-      ]),
-    );
+    const names = [webSearch.automatic, "Tavily", "Serper", "Keenable", "Exa", "Parallel"];
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(names.length));
+    for (const [index, option] of screen.getAllByRole("option").entries()) expect(option).toHaveAccessibleName(names[index]);
 
     await user.click(screen.getByRole("option", { name: "Parallel" }));
     expect(mocks.setWebSearchProvider).toHaveBeenCalledWith("parallel");

@@ -194,6 +194,22 @@ describe("LaTeX symbol recovery", () => {
     }
   });
 
+  it("takes nothing from a place the document only shows", () => {
+    const lines = [
+      String.raw`\begin{verbatim}`,
+      String.raw`\section{Shown}`,
+      String.raw`\newcommand{\shown}{x}`,
+      String.raw`\end{verbatim}`,
+      String.raw`\section{Real}`,
+    ];
+    const result = contribute({ "main.tex": lines.join("\n") }, [
+      { name: "Shown", kind: 2, line: 1, from: 0, to: lines[1].length },
+      { name: String.raw`define \shown`, kind: 12, line: 2, from: 0, to: lines[2].length },
+      { name: "Real", kind: 2, line: 4, from: 0, to: lines[4].length },
+    ]);
+    expect(summary(result)).toEqual([["section", "Real", 1]]);
+  });
+
   it("clamps a range whose end precedes its start", () => {
     const result = contribute({ "main.tex": source }, [{ name: "fig:x", kind: 7, line: 2, from: 13, to: 0 }]);
     expect(result.definitions).toEqual([]);

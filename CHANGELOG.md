@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Thanks
 
 - [@Synismusist](https://github.com/Synismusist) for #626, "Windows updating quirk".
+- Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #631, "Outline rail visualization is broken sometimes".
 
 ### Added
 
@@ -21,12 +22,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - You can now pick a CLI agent that chooses its own model before it has
   started. Its row in the model picker used to be empty, so there was nothing
   to click.
+- Settings > General has two tabs. General keeps the everyday options, and System has the file manager entries, default apps and the terminal command.
+- Oleafly loads about 160 KB less code when it starts.
+- The assistant and terminal buttons in the top bar get a blue underline while their pane is open, like the open view in the sidebar.
+- Search in the sidebar folds away from its header, like Explorer, Outline and Structure. Its results are easier to scan: each has its file type's coloured icon, the line number in a blue badge and the matched words in orange.
+- Dragging a file in the Explorer shows where it is going. A dashed outline stays on the file or folder you picked up, and a solid one surrounds the folder it will move into, or the whole list when it will move out to the project folder.
 
 ### Fixed
 
 - The `.msi` installer can update Oleafly again. From 0.4.8 on, installing a newer `.msi` over an earlier one stopped with error 2613, and an update from inside Oleafly closed the app and left the old version in place. The `.exe` installer was not affected.
 - Linked folders show whether agents can change them. Once you approve an agent's change in a folder outside the project, that folder's card in Research workspace > Linked folders says Read and write instead of Read only, and its icon in the file tree turns from a lock into a pencil. Hover the icon to see what agents can do there.
 - LaTeX command suggestions list each command once. While the language server ran, a class or package command such as `\labelenumi` showed up twice, once from the server and once from Oleafly's own package list.
+- The outline rail beside the code editor shows one mark for each heading again. If a project folder had an `.aux` file from another LaTeX build, the language server put the section number in front of each title, and Oleafly took those for extra headings. Every edit then left more marks behind, so pointing at one could light up, preview or open a different section. The Outline and Structure panels listed those headings twice too.
+- Section numbers no longer show raw LaTeX spacing. A style that prints "5." followed by `\enspace` now reads "5." in the outline, in label and reference hovers, and in `\ref` suggestions. Figure captions in those hovers lose their raw commands too.
+- A `\section` you only show, inside `verbatim`, `lstlisting`, `minted` or `\verb`, no longer turns up as a heading in the outline, the outline rail or the breadcrumbs. Headings inside a `comment` block are left out too. Labels and `\bibitem` entries in those places are ignored as well. While you are still typing a block, the headings below it stay where they are.
+- The outline rail scrolls when a document has more headings than fit. It used to run off both ends with no way to reach the rest. It follows the place you are reading, the mouse wheel moves it, and arrows at the top and bottom show when there is more.
+- Attaching something no longer moves the chat. Selecting text in the editor, pasting an image, adding a file or typing several lines made the assistant's message box taller, which pushed the conversation up and flashed its scrollbar. The message box now grows over the chat, and you can scroll to anything it covers.
+- Attached files are compact pills, like a text selection, so several fit on one row of the message box. Each file used to take a whole row. Clicking a pill no longer removes it, only its × does.
+- The starter cards in a new chat sit in two columns at the assistant's usual width instead of one long list.
+- Usage report has two tabs, Overall and Current chat. It used to stack the chat's numbers above the filters and the full report in one long page. The filters sit in a card of their own, and the date fields match the app's other fields in the dark theme.
+- Usage report shows one clear message before you have used any AI, instead of two empty sections and a row of filters. If your filters hide what there is, it says so and offers Clear filters. The chosen range, such as 30d, uses your accent colour like other switches.
+- Chat history has its own drawing when a project has no saved chats.
+- Dragging a tab, a sidebar icon or a sidebar section now marks the exact place it will take. The box used to sit across two tabs, so you couldn't tell which side the tab would land on. Like panes, they show a dashed outline where the thing came from and a thick solid one where it will go.
+- Only the pane next to the sidebar has the button that hides it. With the PDF in between, the assistant showed one as well, and the PDF kept its own when the assistant sat next to the sidebar.
+- The assistant pane keeps its minimum width wherever you move it. Beside or under the PDF, or stacked with the terminal, you could drag it down to a strip too narrow to read.
+- In the light theme a switch that is off has a white thumb on a grey track, instead of a dark grey thumb.
+- The chosen tab sits evenly in its bar. At 110% zoom and other in-between sizes the gap above it was wider than the one beside it, and with keyboard focus a second pill showed at its edge. This covers the tabs in Settings, the usage report, the research tools and the assistant.
+- The outline rail no longer gets a dark background when you point at it.
+- A Preflight check with no score shows a dash in its ring, with "Not scored" underneath. The words used to spill over the ring.
+- When dictation has no model yet, the message is now just "Missing dictation model".
+- You can minimise the sign-in card above the assistant's message box, for every CLI agent. Anything you typed stays there, and opening it on the start screen no longer adds a long scroll. Its Google, Vertex AI and other buttons show the service's logo.
 
 ## [0.4.15] - 2026-12-12
 

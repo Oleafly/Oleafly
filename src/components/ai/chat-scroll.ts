@@ -1,4 +1,4 @@
-import { COMPOSER_SHELL_SELECTOR } from "@/components/ai/composer/contract";
+import { COMPOSER_GROWTH_EVENT, COMPOSER_SHELL_SELECTOR } from "@/components/ai/composer/contract";
 import type { FollowControl, FollowEngine, FollowMode } from "@/components/ai/use-conversation-follow";
 
 export const CHAT_SCROLL_TO_INDEX_EVENT = "oleafly:chat-scroll-to-index";
@@ -135,9 +135,12 @@ export function attachConversationFollow(
   let pageFrame = 0;
   let pageHeldSince = 0;
   let seen = "";
+  let growth = 0;
+  let covered = 0;
+  let measured = { growth: 0, content: 0 };
 
   const maxTop = () => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-  const inBand = () => maxTop() - scroller.scrollTop <= END_BAND_PX;
+  const inBand = () => maxTop() - covered - scroller.scrollTop <= END_BAND_PX;
   const canScrollUp = () => scroller.scrollTop > 0;
   const gliding = () => anchor !== null && now() < anchorGlideUntil;
 
@@ -174,6 +177,7 @@ export function attachConversationFollow(
     thread = threadOf();
     cancelFrame();
     pending = null;
+    covered = 0;
     dropAnchor();
     settleUntil = now() + SETTLE_MS;
     leftEnd = control.mode !== "following" && !control.atEnd;
@@ -183,6 +187,7 @@ export function attachConversationFollow(
 
   const pin = () => {
     if (control.mode !== "following" || pending) return;
+    covered = 0;
     const target = maxTop();
     if (Math.abs(target - scroller.scrollTop) < 1) return;
     const smooth = control.working && now() >= settleUntil && !prefersReducedMotion() && near(target);
@@ -207,6 +212,7 @@ export function attachConversationFollow(
     sync();
     anchor = null;
     const at = inBand();
+    covered = 0;
     if (control.mode !== "released") leftEnd = !at;
     setMode("released", at);
   };
@@ -220,11 +226,15 @@ export function attachConversationFollow(
     release();
   };
 
-  const layoutAnchor = (start: boolean) => {
+  const coverRest = () => {
+    covered = Math.max(0, maxTop() - scroller.scrollTop);
+  };
+
+  const layoutAnchor = (start: boolean, still = false) => {
     if (!anchor) return;
     const target = Math.max(0, contentOffset(anchor, scroller) - ANCHOR_GAP_PX);
     const needed = space + target - maxTop();
-    if (needed < 0) {
+    if (needed < 0 && !still) {
       letGo();
       return;
     }
@@ -234,6 +244,7 @@ export function attachConversationFollow(
     if (start || (!gliding() && Math.abs(scroller.scrollTop - target) > 0.5)) {
       setScrollTop(scroller, target, glide ? "smooth" : undefined);
     }
+    if (still) coverRest();
     setMode("anchored", gliding() || inBand());
   };
 
@@ -288,21 +299,40 @@ export function attachConversationFollow(
     setMode(control.mode, at);
   };
 
+  const onComposerGrowth = (event: Event) => {
+    if (!isLaidOut(scroller)) return;
+    sync();
+    const by = (event as CustomEvent<number>).detail;
+    const cut = scroller.scrollTop - maxTop() - by;
+    if (by < 0 && cut > 0) setSpace(Math.ceil(space + cut));
+    else if (by > 0 && !anchor) setSpace(Math.ceil(space - by));
+    growth += by;
+  };
+
+  const onlyComposerGrew = (): boolean => {
+    const content = scroller.scrollHeight - growth - space;
+    const still = growth !== measured.growth && content <= measured.content + 1;
+    measured = { growth, content };
+    return still;
+  };
+
   const resized = () => {
     if (!isLaidOut(scroller)) return;
     sync();
+    const still = onlyComposerGrew();
     if (pending) {
       tryAnchor();
       return;
     }
     if (anchor) {
       if (!anchor.isConnected || workAfter(anchor)) letGo();
-      else layoutAnchor(false);
+      else layoutAnchor(false, still);
       return;
     }
     shrinkSpace();
-    if (control.mode === "following") pin();
-    else setMode(control.mode, inBand());
+    if (control.mode !== "following") setMode(control.mode, inBand());
+    else if (still) coverRest();
+    else pin();
   };
 
   const scrollToEnd = () => {
@@ -461,6 +491,7 @@ export function attachConversationFollow(
   scroller.addEventListener("pointerdown", onPointerDown);
   scroller.addEventListener("touchmove", onTouchMove, { passive: true });
   scroller.addEventListener(CHAT_SCROLL_TO_INDEX_EVENT, onJump);
+  scroller.addEventListener(COMPOSER_GROWTH_EVENT, onComposerGrowth);
   page.addEventListener("keydown", onPromptKey);
 
   return () => {
@@ -474,6 +505,7 @@ export function attachConversationFollow(
     scroller.removeEventListener("pointerdown", onPointerDown);
     scroller.removeEventListener("touchmove", onTouchMove);
     scroller.removeEventListener(CHAT_SCROLL_TO_INDEX_EVENT, onJump);
+    scroller.removeEventListener(COMPOSER_GROWTH_EVENT, onComposerGrowth);
     page.removeEventListener("keydown", onPromptKey);
     scroller.removeAttribute(FOLLOW_MARK);
     setSpace(0);

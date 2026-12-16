@@ -2,6 +2,7 @@ import { language, syntaxTree } from "@codemirror/language";
 import type { EditorState, Text } from "@codemirror/state";
 import type { ViewUpdate } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
+import { inLatexIgnoredRegion } from "@oleafly/editor";
 import { decodeLatexAccents, latexHeadingTitleBrace } from "@oleafly/latex";
 import { typstTools } from "@oleafly/editor/typst";
 
@@ -174,5 +175,6 @@ export function sectionCrumbsForState(
     if (fromTree.length > 0) return fromTree;
   }
   const cursorLine = state.doc.lineAt(state.selection.main.head).number;
-  return ancestorsAtLine(scanSectionHeadings(state.doc), cursorLine);
+  const headings = scanSectionHeadings(state.doc).filter(({ pos }) => !inLatexIgnoredRegion(state, pos, true));
+  return ancestorsAtLine(headings, cursorLine);
 }

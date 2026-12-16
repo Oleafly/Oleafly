@@ -9,6 +9,7 @@ import { usePdfViewStore } from "@/store/pdf-view";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { useTourStore } from "@/store/tours";
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
+import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 
 const viewerStub = vi.hoisted(() => ({
   loadStatus: "ready" as string,
@@ -104,6 +105,7 @@ vi.mock("./use-pdf-review", () => ({
 vi.mock("@/features/pdf-review/store-port", () => ({ storeReviewPort: {} }));
 
 import { useCommentsRail } from "@/components/collab/comments-rail";
+import { DEFAULT_PANE_LAYOUT, usePaneLayoutStore } from "@/store/pane-layout";
 import { useSettingsStore } from "@/store/settings";
 import { PreviewPane } from "./PreviewPane";
 
@@ -267,6 +269,21 @@ describe("PreviewPane toolbar", () => {
         "true",
       ),
     );
+  });
+
+  it("shows the sidebar toggle only while the PDF itself sits next to the sidebar", async () => {
+    useSettingsStore.setState({ viewMode: "pdf", showTree: true, assistantOpen: true, workspaceHidden: false, chatFloating: false });
+    usePaneLayoutStore.setState({ layout: DEFAULT_PANE_LAYOUT });
+    await renderWithPdf();
+    const toggle = () => screen.queryByLabelText(enShell.dock.sidebar.hide);
+    expect(toggle()).toBeInTheDocument();
+
+    act(() => usePaneLayoutStore.getState().move("assistant", { kind: "pane", pane: "sidebar", side: "right" }));
+    expect(toggle()).toBeNull();
+
+    act(() => usePaneLayoutStore.getState().reset());
+    act(() => useSettingsStore.setState({ viewMode: "split" }));
+    expect(toggle()).toBeNull();
   });
 
   it("presses the invert and reader toggles", async () => {

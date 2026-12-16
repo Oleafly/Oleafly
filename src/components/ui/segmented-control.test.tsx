@@ -87,10 +87,10 @@ describe("SegmentedControl", () => {
     const { rerender } = render(
       <SegmentedControl value="split" onValueChange={vi.fn()} options={OPTIONS} ariaLabel="Diff layout" size="sm" iconOnly />,
     );
-    expect(screen.getByRole("radio", { name: "Split view" })).toHaveClass("h-6", "w-6");
+    expect(screen.getByRole("radio", { name: "Split view" })).toHaveClass("min-h-6", "w-6");
 
     rerender(<SegmentedControl value="split" onValueChange={vi.fn()} options={OPTIONS} ariaLabel="Diff layout" size="sm" />);
-    expect(screen.getByRole("radio", { name: "Split view" })).toHaveClass("h-6", "px-2.5");
+    expect(screen.getByRole("radio", { name: "Split view" })).toHaveClass("min-h-6", "px-2.5");
     expect(screen.getByRole("radio", { name: "Split view" })).not.toHaveClass("w-6");
   });
 

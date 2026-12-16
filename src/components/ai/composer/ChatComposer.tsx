@@ -67,6 +67,8 @@ import {
 import { ComposerPrimaryButton } from "./ComposerPrimaryButton";
 import { ComposerResizeHandle } from "./ComposerResizeHandle";
 import {
+  COMPOSER_ATTACHED,
+  COMPOSER_EXTRA,
   COMPOSER_SHELL_ATTRIBUTE,
   type ComposerHandleContract,
   type ComposerPrimaryActions,
@@ -693,12 +695,14 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
         </Suspense>
       )}
       <div className={cn("px-4 pb-2 pt-4", cornerAction && "pr-9")}>
-        <ComposerContextChips items={context} onRemove={onRemoveContext} />
-        {attachments.length > 0 && (
-          <Suspense fallback={null}>
-            <LazyAttachmentChips items={attachments} onRemove={onRemoveAttachment} />
-          </Suspense>
-        )}
+        <div {...COMPOSER_ATTACHED}>
+          <ComposerContextChips items={context} onRemove={onRemoveContext} />
+          {attachments.length > 0 && (
+            <Suspense fallback={null}>
+              <LazyAttachmentChips items={attachments} onRemove={onRemoveAttachment} />
+            </Suspense>
+          )}
+        </div>
         <div className="relative">
           {highlight && (
             <ComposerHighlight
@@ -746,15 +750,17 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
             )}
           />
         </div>
-        {validation}
+        <div {...COMPOSER_EXTRA}>{validation}</div>
       </div>
-      {dictation.problem && (
-        <DictationNotice
-          problem={dictation.problem}
-          privacySettings={dictation.privacySettings}
-          onDismiss={dictation.dismiss}
-        />
-      )}
+      <div {...COMPOSER_EXTRA}>
+        {dictation.problem && (
+          <DictationNotice
+            problem={dictation.problem}
+            privacySettings={dictation.privacySettings}
+            onDismiss={dictation.dismiss}
+          />
+        )}
+      </div>
       {dictation.phase === "idle" ? (
         row
       ) : (
@@ -769,7 +775,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       {drop.dropKind && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-composer border-2 border-dashed border-primary/60 bg-primary/5 text-xs font-medium text-primary"
+          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-composer border-2 border-primary bg-primary/15 text-xs font-medium text-primary"
         >
           {drop.dropKind === "tree"
             ? t(($) => $.ai.attachments.dropProjectFile)

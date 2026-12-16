@@ -2,6 +2,8 @@
   "dialog": {
     "title": "사용량 보고서",
     "description": "프로젝트, 에이전트, 제공자, 모델, 세션별로 기록된 토큰 활동입니다.",
+    "overall": "전체",
+    "currentChat": "현재 채팅",
     "from": "시작",
     "through": "종료",
     "quickRangesLegend": "빠른 기간 선택",
@@ -13,8 +15,11 @@
     "loadFailed": "사용량 보고서를 불러오지 못했습니다.",
     "loadFailedHint": "잠시 후 다시 시도하세요.",
     "tryAgain": "다시 시도",
-    "emptyTitle": "이 필터로 기록된 사용량이 없습니다.",
-    "emptyDescription": "기간을 바꾸거나 필터를 해제하세요."
+    "emptyTitle": "이 필터로 기록된 사용량이 없습니다",
+    "emptyDescription": "기간을 바꾸거나 필터를 해제하세요",
+    "clearFilters": "필터 지우기",
+    "noneTitle": "아직 사용량이 없습니다",
+    "noneDescription": "첫 메시지를 보내면 토큰과 비용이 여기에 표시됩니다"
   },
   "quickRanges": {
     "days7": "7일",

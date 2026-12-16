@@ -1177,6 +1177,9 @@
       "preflightHints": {
         "label": "Indicii de preverificare în editor",
         "description": "Marchează rezultatele preverificării în sursa LaTeX și Typst, de exemplu text alternativ lipsă sau culoarea folosită ca singur indiciu. Când opțiunea e dezactivată, panoul de preverificare le listează în continuare. Subliniaturile de stil al scrisului au propriul comutator în acel panou."
+      },
+      "tabs": {
+        "system": "Sistem"
       }
     },
     "help": {
@@ -1593,7 +1596,7 @@
     "notNow": "Nu acum",
     "added": "Gata. Acum apare în meniul Servicii din Finder. Ca s-o folosești și din Acțiuni rapide, fă clic dreapta pe un folder și activeaz-o în Acțiuni rapide › Personalizare.",
     "addedInQuickActions": "Gata. Fă clic dreapta pe un folder și o găsești în Acțiuni rapide.",
-    "failed": "Nu s-a putut adăuga. Poți încerca din nou din Setări › General."
+    "failed": "Nu s-a putut adăuga. Poți încerca din nou din Setări › General › Sistem."
   },
   "typstMigration": {
     "title": "Convertește într-un proiect Typst",
@@ -1912,7 +1915,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1923,7 +1926,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Bară laterală",

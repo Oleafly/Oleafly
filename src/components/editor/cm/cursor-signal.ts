@@ -18,6 +18,7 @@ export function bumpEditorCursorRevision(): void {
   cursorMoved.emit();
 }
 
+const BLOCK_EDGE = /\\(?:begin|end)\s*\{/u;
 const TYPED_EVENTS = ["input", "delete", "undo", "redo"] as const;
 
 let selectionRevision = 0;
@@ -59,7 +60,7 @@ export function cursorSignalExtension() {
     const line = update.state.doc.lineAt(head);
     const movedLine = line.number !== lastLine;
     lastLine = line.number;
-    const editedHeading = update.docChanged && SECTION_LINE_RE.test(line.text);
-    if (movedLine || editedHeading || outlineChanged) bumpEditorCursorRevision();
+    const editedOutline = update.docChanged && (SECTION_LINE_RE.test(line.text) || BLOCK_EDGE.test(line.text));
+    if (movedLine || editedOutline || outlineChanged) bumpEditorCursorRevision();
   });
 }

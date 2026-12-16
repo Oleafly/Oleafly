@@ -1149,6 +1149,9 @@
       "preflightHints": {
         "label": "エディタのプリフライトのヒント",
         "description": "LaTeX と Typst のソースにプリフライトの指摘を表示します。たとえば代替テキストの欠落や、色だけが手がかりになっている箇所です。オフにしても、プリフライトパネルには引き続き一覧表示されます。文章スタイルの下線には、同じパネルに専用のスイッチがあります。"
+      },
+      "tabs": {
+        "system": "システム"
       }
     },
     "help": {
@@ -1553,7 +1556,7 @@
     "notNow": "後で",
     "added": "追加しました。Finder の「サービス」メニューから使えます。「クイックアクション」でも使うには、フォルダを右クリックし、「クイックアクション」›「カスタマイズ」でオンにしてください。",
     "addedInQuickActions": "追加しました。フォルダを右クリックすると「クイックアクション」に表示されます。",
-    "failed": "追加できませんでした。「設定」›「一般」からもう一度お試しください。"
+    "failed": "追加できませんでした。「設定」›「一般」›「システム」からもう一度お試しください。"
   },
   "typstMigration": {
     "title": "Typst のプロジェクトに変換",
@@ -1840,7 +1843,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1851,7 +1854,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "サイドバー",

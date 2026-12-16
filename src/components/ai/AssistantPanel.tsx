@@ -1,6 +1,6 @@
 import { type HTMLAttributes, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AssistantLayoutParts, AssistantScopeLayout } from "@/components/ai/assistant-scope";
-import { COMPOSER_SHELL_SELECTOR } from "@/components/ai/composer/contract";
+import { COMPOSER_GROWTH_EVENT, COMPOSER_SHELL_SELECTOR, composerGrowth } from "@/components/ai/composer/contract";
 import { HeaderActions } from "@/components/ai/header/HeaderActions";
 import { type AgentTabBarData, useAgentTabFrame, usePublishedAgentTabChrome } from "@/components/ai/tabs/agent-tab-frame";
 import { Contained } from "@/components/Contained";
@@ -90,6 +90,7 @@ export function AssistantPanel({
   const areaRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const overlayHeight = useRef(0);
+  const grown = useRef(0);
   const [statusHolder, setStatusHolder] = useState<HTMLDivElement | null>(null);
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const { scrollRef } = parts;
@@ -106,19 +107,25 @@ export function AssistantPanel({
     const area = areaRef.current;
     const dock = dockRef.current;
     if (!area || !dock) return;
-    const height = dock.getBoundingClientRect().height;
+    const shell = dock.querySelector(COMPOSER_SHELL_SELECTOR);
+    const box = dock.getBoundingClientRect();
+    const growth = shell ? composerGrowth(shell) : 0;
+    const height = newThread && shell ? box.bottom - shell.getBoundingClientRect().top - growth : box.height;
+    if (growth !== grown.current) {
+      scrollRef.current?.dispatchEvent(new CustomEvent(COMPOSER_GROWTH_EVENT, { detail: growth - grown.current }));
+      grown.current = growth;
+    }
     if (height !== overlayHeight.current || !area.style.getPropertyValue(OVERLAY_HEIGHT)) {
       overlayHeight.current = height;
       area.style.setProperty(OVERLAY_HEIGHT, `${height}px`);
     }
-    const shell = dock.querySelector(COMPOSER_SHELL_SELECTOR);
     if (shell) {
-      const floor = dock.getBoundingClientRect().bottom - shell.getBoundingClientRect().bottom;
+      const floor = box.bottom - shell.getBoundingClientRect().bottom;
       area.style.setProperty(FLOOR_HEIGHT, `${Math.max(0, Math.round(floor))}px`);
     } else area.style.removeProperty(FLOOR_HEIGHT);
     if (statusHolder) area.style.setProperty(STATUS_HEIGHT, `${statusHolder.getBoundingClientRect().height}px`);
     else area.style.removeProperty(STATUS_HEIGHT);
-  }, [statusHolder]);
+  }, [newThread, scrollRef, statusHolder]);
   const hasArea = !parts.setup;
   useLayoutEffect(() => {
     if (!hasArea) return;

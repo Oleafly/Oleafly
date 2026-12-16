@@ -79,6 +79,10 @@ function indicator() {
   return document.querySelector<HTMLElement>("[data-reorder-drop]");
 }
 
+function origin() {
+  return document.querySelector<HTMLElement>('[data-drag-mark="origin"]');
+}
+
 function order() {
   return [...screen.getByTestId("strip").children]
     .filter((child) => child.tagName === "DIV" && child.hasAttribute("data-reorder-item"))
@@ -91,17 +95,20 @@ afterEach(async () => {
 });
 
 describe("useStripReorder", () => {
-  it("drags an item past its neighbour, shows the drop box between them, and swallows the click", () => {
+  it("drags an item onto its neighbour, marks where it came from and where it goes, and swallows the click", () => {
     const onReorder = vi.fn();
     const onClick = vi.fn();
     const { container } = render(<Strip onReorder={onReorder} onClick={onClick} />);
     place(container);
     drag("a", 13);
     expect(indicator()).toBeNull();
-    fireEvent.pointerMove(window, { clientX: 75, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 45, clientY: 10 });
     const drop = indicator();
     expect(drop).toHaveAttribute("data-reorder-drop", "1");
-    expect(drop?.style.left).toBe("60px");
+    expect(drop).toHaveClass("border-2", "border-primary");
+    expect(origin()).toHaveClass("border-2", "border-dashed");
+    expect(origin()?.style.left).toBe("0px");
+    expect(drop?.style.left).toBe("40px");
     expect(drop?.style.top).toBe("4px");
     expect(drop?.style.width).toBe("28px");
     expect(drop?.style.height).toBe("28px");
@@ -111,15 +118,30 @@ describe("useStripReorder", () => {
     expect(onReorder).toHaveBeenCalledWith(["b", "a", "c"]);
     expect(onClick).not.toHaveBeenCalled();
     expect(indicator()).toBeNull();
+    expect(origin()).toBeNull();
     expect(order()).toEqual(["b", "a", "c"]);
   });
 
-  it("drops at the end and at the start, clamping the box inside the strip", () => {
+  it("marks one whole item at a time, wherever the pointer is over it", () => {
+    const { container } = render(<Strip onReorder={vi.fn()} />);
+    place(container);
+    drag("a", 41);
+    for (const [x, left] of [[41, "40px"], [67, "40px"], [81, "80px"], [107, "80px"], [190, "80px"]] as const) {
+      fireEvent.pointerMove(window, { clientX: x, clientY: 10 });
+      expect(indicator()?.style.left).toBe(left);
+    }
+    fireEvent.pointerMove(window, { clientX: 20, clientY: 10 });
+    expect(indicator()).toBeNull();
+    expect(origin()).not.toBeNull();
+    fireEvent.pointerUp(window);
+  });
+
+  it("drops at the end and at the start", () => {
     const onReorder = vi.fn();
     const { container } = render(<Strip onReorder={onReorder} />);
     place(container);
     drag("a", 150);
-    expect(indicator()?.style.left).toBe("94px");
+    expect(indicator()?.style.left).toBe("80px");
     fireEvent.pointerUp(window);
     expect(onReorder).toHaveBeenLastCalledWith(["b", "c", "a"]);
     place(container);
@@ -178,13 +200,14 @@ describe("useStripReorder", () => {
     expect(onReorder).toHaveBeenLastCalledWith(["a", "hidden", "b", "c", "late"]);
   });
 
-  it("offsets the drop box by the strip's scroll position", () => {
+  it("offsets both marks by the strip's scroll position", () => {
     const { container } = render(<Strip onReorder={vi.fn()} />);
     place(container);
     Object.defineProperty(screen.getByTestId("strip"), "scrollLeft", { configurable: true, value: 30 });
     Object.defineProperty(screen.getByTestId("strip"), "scrollWidth", { configurable: true, value: 400 });
-    drag("a", 75);
-    expect(indicator()?.style.left).toBe("90px");
+    drag("a", 45);
+    expect(indicator()?.style.left).toBe("70px");
+    expect(origin()?.style.left).toBe("30px");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(indicator()).toBeNull();
   });
@@ -232,7 +255,8 @@ describe("useStripReorder", () => {
     const lone = render(<Strip initial={["a"]} onReorder={onReorder} />);
     place(lone.container);
     drag("a", 150);
-    expect(indicator()?.style.left).toBe("0px");
+    expect(origin()?.style.left).toBe("0px");
+    expect(indicator()).toBeNull();
     fireEvent.pointerUp(window);
     expect(onReorder).not.toHaveBeenCalled();
   });
@@ -259,9 +283,10 @@ describe("useStripReorder", () => {
     fireEvent.pointerMove(window, { clientX: 10, clientY: 100 });
     expect(start).toHaveBeenCalledWith("a");
     expect(indicator()).toBeNull();
+    expect(origin()?.style.left).toBe("0px");
     expect(screen.getByTestId("strip")).toHaveAttribute("data-dragging", "a");
 
-    fireEvent.pointerMove(window, { clientX: 75, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 45, clientY: 10 });
     expect(indicator()).toHaveAttribute("data-reorder-drop", "1");
     fireEvent.pointerMove(window, { clientX: 75, clientY: 100 });
     expect(indicator()).toBeNull();
@@ -279,10 +304,10 @@ describe("useStripReorder", () => {
     let ready: StripDock | null = null;
     const { container } = render(<Strip onReorder={onReorder} dock={() => ready} />);
     place(container);
-    drag("a", 75);
+    drag("a", 45);
     expect(indicator()).toHaveAttribute("data-reorder-drop", "1");
     ready = { start: () => gesture };
-    fireEvent.pointerMove(window, { clientX: 76, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 46, clientY: 10 });
     expect(gesture.over).toHaveBeenCalledTimes(1);
     fireEvent.pointerUp(window);
     expect(gesture.drop).not.toHaveBeenCalled();

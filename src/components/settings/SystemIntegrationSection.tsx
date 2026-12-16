@@ -399,7 +399,7 @@ export function SystemIntegrationSection({
     <section
       aria-labelledby="settings-system-integration-title"
       data-testid="settings-system-integration"
-      className="space-y-2 pt-3"
+      className="space-y-2"
     >
       <div>
         <SectionHeading id="settings-system-integration-title">

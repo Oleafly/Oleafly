@@ -34,10 +34,26 @@ function useSignature(use: ProjectUse): string {
   ].join("\0");
 }
 
-function deduplicateDefinitions(
-  local: readonly ProjectDefinition[],
+function startsInLocalHeading(
+  { outlines }: ProjectIntelligenceSnapshot,
+  { kind, location: { file, range } }: ProjectDefinition,
+): boolean {
+  return (
+    kind === "section" &&
+    (outlines[file] ?? []).some(
+      (node) =>
+        node.kind === "section" &&
+        node.range.from <= range.from &&
+        range.from < node.range.to,
+    )
+  );
+}
+
+function definitionsOnlyFromServer(
+  snapshot: ProjectIntelligenceSnapshot,
   external: readonly ProjectDefinition[],
 ): ProjectDefinition[] {
+  const local = snapshot.definitions;
   const signatures = new Set(local.map(definitionSignature));
   const localRangesBySymbol = new Map<
     string,
@@ -69,25 +85,18 @@ function deduplicateDefinitions(
           definition.location.range.to,
     );
   };
-  return [
-    ...local,
-    ...external.filter((definition) => {
-      const signature = definitionSignature(definition);
-      if (
-        signatures.has(signature) ||
-        semanticallyLocal(definition)
-      ) {
-        return false;
-      }
-      signatures.add(signature);
-      return true;
-    }),
-  ].sort(
-    (left, right) =>
-      left.location.file.localeCompare(right.location.file) ||
-      left.location.range.from - right.location.range.from ||
-      left.id.localeCompare(right.id),
-  );
+  return external.filter((definition) => {
+    const signature = definitionSignature(definition);
+    if (
+      signatures.has(signature) ||
+      semanticallyLocal(definition) ||
+      startsInLocalHeading(snapshot, definition)
+    ) {
+      return false;
+    }
+    signatures.add(signature);
+    return true;
+  });
 }
 
 function resolveAgainstMergedDefinitions(
@@ -142,7 +151,7 @@ function deduplicateUses(
 
 function mergeOutlines(
   snapshot: ProjectIntelligenceSnapshot,
-  externalDefinitions: readonly ProjectDefinition[],
+  serverDefinitions: readonly ProjectDefinition[],
 ): Readonly<Record<string, readonly OutlineNode[]>> {
   const outlines = Object.fromEntries(
     Object.entries(snapshot.outlines).map(([file, nodes]) => [
@@ -150,7 +159,7 @@ function mergeOutlines(
       [...nodes],
     ]),
   );
-  for (const definition of externalDefinitions) {
+  for (const definition of serverDefinitions) {
     if (
       definition.kind !== "section" &&
       definition.kind !== "macro" &&
@@ -159,13 +168,6 @@ function mergeOutlines(
       continue;
     }
     const nodes = outlines[definition.location.file] ?? [];
-    const duplicate = nodes.some(
-      (node) =>
-        node.kind === definition.kind &&
-        node.title === definition.name &&
-        node.range.from === definition.location.range.from,
-    );
-    if (duplicate) continue;
     nodes.push({
       id: stableId(
         "outline",
@@ -206,18 +208,23 @@ export function mergeLanguageServiceIntelligence(
   ) {
     return snapshot;
   }
-  const acceptedDefinitions = external.definitions.filter(
-    (definition) =>
-      definition.source === "texlab" ||
-      definition.source === "tinymist",
-  );
   const acceptedUses = external.uses.filter(
     (use) =>
       use.source === "texlab" || use.source === "tinymist",
   );
-  const definitions = deduplicateDefinitions(
-    snapshot.definitions,
-    acceptedDefinitions,
+  const serverDefinitions = definitionsOnlyFromServer(
+    snapshot,
+    external.definitions.filter(
+      (definition) =>
+        definition.source === "texlab" ||
+        definition.source === "tinymist",
+    ),
+  );
+  const definitions = [...snapshot.definitions, ...serverDefinitions].sort(
+    (left, right) =>
+      left.location.file.localeCompare(right.location.file) ||
+      left.location.range.from - right.location.range.from ||
+      left.id.localeCompare(right.id),
   );
   const uses = deduplicateUses(
     snapshot.uses,
@@ -253,6 +260,6 @@ export function mergeLanguageServiceIntelligence(
     definitions,
     uses,
     diagnostics,
-    outlines: mergeOutlines(snapshot, acceptedDefinitions),
+    outlines: mergeOutlines(snapshot, serverDefinitions),
   };
 }

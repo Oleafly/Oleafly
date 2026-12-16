@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Informe de uso",
     "description": "Actividad de tokens registrada por proyecto, agente, proveedor, modelo y sesión.",
+    "overall": "General",
+    "currentChat": "Chat actual",
     "from": "Desde",
     "through": "Hasta",
     "quickRangesLegend": "Intervalos rápidos",
@@ -13,8 +15,11 @@
     "loadFailed": "No se pudo cargar el informe de uso.",
     "loadFailedHint": "Inténtalo de nuevo en un momento.",
     "tryAgain": "Volver a intentarlo",
-    "emptyTitle": "No se registró ningún uso con estos filtros.",
-    "emptyDescription": "Cambia el intervalo de fechas o quita algún filtro."
+    "emptyTitle": "No se registró ningún uso con estos filtros",
+    "emptyDescription": "Cambia el intervalo de fechas o quita algún filtro",
+    "clearFilters": "Borrar los filtros",
+    "noneTitle": "Aún no hay uso",
+    "noneDescription": "Los tokens y el coste aparecerán aquí después de tu primer mensaje"
   },
   "quickRanges": {
     "days7": "7 d",

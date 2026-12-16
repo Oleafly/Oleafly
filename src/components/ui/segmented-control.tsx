@@ -79,7 +79,7 @@ export function SegmentedControl<Value extends string>({
       onKeyDown={onKeyDown}
       className={cn(tabsListVariants({ size }), "shrink-0", size === "sm" && "h-auto gap-0.5", className)}
     >
-      <SlidingHighlight className={TAB_HIGHLIGHT} />
+      <SlidingHighlight column className={TAB_HIGHLIGHT} />
       {options.map((option, index) => {
         const checked = index === chosen;
         const disabled = option.disabled === true;
@@ -104,7 +104,7 @@ export function SegmentedControl<Value extends string>({
             className={cn(
               tabsTriggerVariants({ size }),
               "py-0",
-              size === "sm" ? "h-6 gap-1.5" : "h-7 gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
+              size === "sm" ? "min-h-6 gap-1.5" : "min-h-7 gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
               iconOnly && size === "sm" && "w-6 px-0",
               iconOnly && size === "default" && "w-7 px-0",
               !iconOnly && size === "sm" && "px-2.5",

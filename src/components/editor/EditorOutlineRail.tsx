@@ -62,8 +62,6 @@ function useEditorFrame(): EditorFrame {
   return frame;
 }
 
-const itemKey = (item: OutlineItem) => `${item.file}:${item.from}`;
-
 export function EditorOutlineRail() {
   const { t } = useTranslation(["workspace"]);
   const activePath = useFilesStore((state) => state.activePath);
@@ -102,7 +100,6 @@ export function EditorOutlineRail() {
   return (
     <OutlineRail
       items={items}
-      itemKey={itemKey}
       row={row}
       excerpt={(_item, index) => outlineExcerpt(useIndexStore.getState().texts, items, index)}
       onSelect={jumpToOutlineItem}

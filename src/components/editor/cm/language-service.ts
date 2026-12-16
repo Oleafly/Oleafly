@@ -735,6 +735,13 @@ function hoverText(value: unknown): string | null {
   return null;
 }
 
+async function texlabHoverText(contents: unknown): Promise<string | null> {
+  const text = hoverText(contents);
+  if (!isRecord(contents) || contents.kind !== "plaintext" || !text?.includes("\\") || text.includes("\n")) return text;
+  const { renderLatexOutlineTitle } = await import("@oleafly/latex/outline-title");
+  return renderLatexOutlineTitle(text);
+}
+
 const PACKAGE_NAME_CHAR_RE = /[A-Za-z0-9@_+-]/u;
 
 function packageNameBefore(text: string): string {
@@ -864,7 +871,8 @@ const languageServiceHoverSource = async (
     ) {
       return null;
     }
-    const content = isRecord(response) ? hoverText(response.contents) : null;
+    const contents = isRecord(response) ? response.contents : null;
+    const content = current.session.kind === "texlab" ? await texlabHoverText(contents) : hoverText(contents);
     const universe = TYPST_PATH.test(path)
       ? hoverUniverseLink(text, position)
       : null;

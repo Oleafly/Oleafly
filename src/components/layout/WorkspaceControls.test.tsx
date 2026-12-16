@@ -172,6 +172,24 @@ describe("WorkspaceControls", () => {
     expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
+  it.each([
+    ["terminal", "rail-terminal-toggle", "terminalOpen"],
+    ["assistant", "rail-assistant-toggle", "assistantOpen"],
+  ] as const)("underlines the %s toggle only while its pane is open, with no filled box", (_pane, testId, setting) => {
+    useSettingsStore.setState({ terminalOpen: false, assistantOpen: false });
+    render(<ThemeProvider><WorkspaceDockControls /></ThemeProvider>);
+    const bars = () => document.querySelectorAll('[data-slot="tab-indicator"]');
+    expect(bars()).toHaveLength(0);
+
+    act(() => useSettingsStore.setState({ [setting]: true }));
+    const toggle = screen.getByTestId(testId);
+    expect(bars()).toHaveLength(1);
+    expect(toggle).toContainElement(bars()[0] as HTMLElement);
+    expect(toggle).toHaveClass("relative", "text-foreground");
+    expect(toggle).not.toHaveClass("bg-primary/10");
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("pulses the hidden terminal toggle while programs run and says how many", () => {
     const tab = (id: string, busy: boolean): TerminalTab => ({
       id,

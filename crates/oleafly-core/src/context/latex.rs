@@ -97,37 +97,6 @@ const IMPORT_COMMANDS: [&str; 6] = [
     "subincludefrom",
 ];
 
-fn mask_comments_by_line(chars: &[char]) -> Vec<char> {
-    let mut out = chars.to_vec();
-    let mut line_start = 0;
-    let mut index = 0;
-    while index <= out.len() {
-        if index == out.len() || out[index] == '\n' {
-            let mut cursor = line_start;
-            while cursor < index {
-                if out[cursor] == '%' {
-                    let mut slashes = 0;
-                    let mut back = cursor;
-                    while back > line_start && out[back - 1] == '\\' {
-                        slashes += 1;
-                        back -= 1;
-                    }
-                    if slashes % 2 == 0 {
-                        for character in out.iter_mut().take(index).skip(cursor) {
-                            *character = ' ';
-                        }
-                        break;
-                    }
-                }
-                cursor += 1;
-            }
-            line_start = index + 1;
-        }
-        index += 1;
-    }
-    out
-}
-
 fn is_name_letter(character: Option<&char>) -> bool {
     character.is_some_and(|character| is_letter_mark(*character) || *character == '@')
 }
@@ -265,20 +234,36 @@ fn listing_span_end(chars: &[char], command_end: usize, minted: bool) -> Option<
     )
 }
 
-fn opaque_environment_end(chars: &[char], command_end: usize) -> Option<usize> {
+fn opaque_environment_end(
+    chars: &[char],
+    from: usize,
+    command_end: usize,
+    closed_only: bool,
+) -> Option<usize> {
     let (environment, after) = simple_braced_value(chars, command_end)?;
     if !OPAQUE_ENVIRONMENTS.contains(&environment.as_str()) {
         return None;
     }
     let closing: Vec<char> = format!("\\end{{{environment}}}").chars().collect();
-    Some(
-        (after..chars.len())
-            .find(|index| chars[*index..].starts_with(&closing))
-            .map_or(chars.len(), |index| index + closing.len()),
-    )
+    let end = (after..chars.len()).find(|index| chars[*index..].starts_with(&closing));
+    if closed_only {
+        let opening = &chars[from..after];
+        let body = after..end?;
+        if body
+            .clone()
+            .any(|index| chars[index..body.end].starts_with(opening))
+        {
+            return None;
+        }
+    }
+    Some(end.map_or(chars.len(), |index| index + closing.len()))
 }
 
 pub(crate) fn mask_ignored(chars: &[char]) -> Vec<char> {
+    mask_regions(chars, false)
+}
+
+fn mask_regions(chars: &[char], closed_only: bool) -> Vec<char> {
     let mut out = chars.to_vec();
     let mut cursor = 0;
     while cursor < chars.len() {
@@ -312,7 +297,7 @@ pub(crate) fn mask_ignored(chars: &[char]) -> Vec<char> {
             continue;
         }
         if name == "begin" {
-            if let Some(end) = opaque_environment_end(chars, command_end) {
+            if let Some(end) = opaque_environment_end(chars, cursor, command_end, closed_only) {
                 blank_span(&mut out, cursor, end);
                 cursor = end;
                 continue;
@@ -632,15 +617,15 @@ impl Facts<'_> {
     }
 }
 
-fn sections(facts: &mut Facts<'_>, legacy: &[char]) {
-    let bodies = definition_bodies(legacy);
+fn sections(facts: &mut Facts<'_>, masked: &[char]) {
+    let bodies = definition_bodies(masked);
     let mut cursor = 0;
-    while cursor < legacy.len() {
-        if legacy[cursor] != '\\' {
+    while cursor < masked.len() {
+        if masked[cursor] != '\\' {
             cursor += 1;
             continue;
         }
-        let Some((name, end)) = command_at(legacy, cursor) else {
+        let Some((name, end)) = command_at(masked, cursor) else {
             cursor += 2;
             continue;
         };
@@ -653,10 +638,10 @@ fn sections(facts: &mut Facts<'_>, legacy: &[char]) {
             continue;
         };
         let mut open = end;
-        if legacy.get(open) == Some(&'*') {
+        if masked.get(open) == Some(&'*') {
             open += 1;
         }
-        let Some(open) = heading_title_brace(legacy, skip_spaces(legacy, open)) else {
+        let Some(open) = heading_title_brace(masked, skip_spaces(masked, open)) else {
             cursor = end;
             continue;
         };
@@ -667,11 +652,11 @@ fn sections(facts: &mut Facts<'_>, legacy: &[char]) {
             cursor = end;
             continue;
         }
-        let Some(close) = match_brace(legacy, open) else {
+        let Some(close) = match_brace(masked, open) else {
             cursor = end;
             continue;
         };
-        let title = trim_js(&string_of(&legacy[open + 1..close])).to_string();
+        let title = trim_js(&string_of(&masked[open + 1..close])).to_string();
         facts.def(DefKind::Section, title, open + 1, Some(level));
         cursor = close + 1;
     }
@@ -686,28 +671,28 @@ fn simple_group_after(chars: &[char], at: usize) -> Option<(usize, usize)> {
     Some((open + 1, close))
 }
 
-fn legacy_brace_definitions(facts: &mut Facts<'_>, legacy: &[char]) {
-    for (name, start, _) in commands(legacy) {
+fn legacy_brace_definitions(facts: &mut Facts<'_>, masked: &[char]) {
+    for (name, start, _) in commands(masked) {
         let kind = match name.as_str() {
             "newglossaryentry" | "newacronym" => DefKind::Label,
             "bibitem" => DefKind::Bibentry,
             _ => continue,
         };
         let end = start + 1 + name.chars().count();
-        if legacy.get(end) == Some(&'*') {
+        if masked.get(end) == Some(&'*') {
             continue;
         }
-        let mut cursor = skip_spaces(legacy, end);
-        if name != "newglossaryentry" && legacy.get(cursor) == Some(&'[') {
-            match (cursor..legacy.len()).find(|index| legacy[*index] == ']') {
-                Some(close) => cursor = skip_spaces(legacy, close + 1),
+        let mut cursor = skip_spaces(masked, end);
+        if name != "newglossaryentry" && masked.get(cursor) == Some(&'[') {
+            match (cursor..masked.len()).find(|index| masked[*index] == ']') {
+                Some(close) => cursor = skip_spaces(masked, close + 1),
                 None => continue,
             }
         }
-        let Some((from, to)) = simple_group_after(legacy, cursor) else {
+        let Some((from, to)) = simple_group_after(masked, cursor) else {
             continue;
         };
-        let raw = string_of(&legacy[from..to]);
+        let raw = string_of(&masked[from..to]);
         facts.def(kind, trim_js(&raw).to_string(), from, None);
         if kind == DefKind::Label {
             if let Some(def) = facts.facts.defs.last_mut() {
@@ -1103,17 +1088,17 @@ fn package_uses(
 pub(crate) fn analyze(file: &str, text: &str) -> FileFacts {
     let source = Source::new(text);
     let chars = source.chars.clone();
-    let legacy = mask_comments_by_line(&chars);
     let masked = mask_ignored(&chars);
+    let code = mask_regions(&chars, true);
     let closing = group_index(&masked);
     let mut facts = Facts {
         file,
         source: &source,
         facts: FileFacts::default(),
     };
-    sections(&mut facts, &legacy);
-    legacy_brace_definitions(&mut facts, &legacy);
-    legacy_inputs(&mut facts, &masked, &chars);
+    sections(&mut facts, &code);
+    legacy_brace_definitions(&mut facts, &code);
+    legacy_inputs(&mut facts, &code, &chars);
     add_macro_definitions(&mut facts, &masked);
     key_uses(&mut facts, &chars, &masked, &closing);
     edge_uses(&mut facts, &chars, &masked, &closing);

@@ -1149,6 +1149,9 @@
       "preflightHints": {
         "label": "在編輯器中顯示預檢提示",
         "description": "在 LaTeX 和 Typst 原始碼中標示預檢結果，例如缺少替代文字或只用顏色辨識。關閉後，預檢面板仍會列出這些結果。寫作風格底線在該面板中有獨立的開關。"
+      },
+      "tabs": {
+        "system": "系統"
       }
     },
     "help": {
@@ -1553,7 +1556,7 @@
     "notNow": "以後再說",
     "added": "已加入。現在可以從 Finder 的「服務」選單使用它。若也要在「快速動作」中使用，請以右鍵按一下資料夾，然後在「快速動作」›「自訂」中開啟它。",
     "addedInQuickActions": "已加入。以右鍵按一下資料夾，即可在「快速動作」中找到它。",
-    "failed": "無法加入。你可以在「設定」›「一般」中再試一次。"
+    "failed": "無法加入。你可以在「設定」›「一般」›「系統」中再試一次。"
   },
   "typstMigration": {
     "title": "轉換為 Typst 專案",
@@ -1840,7 +1843,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1851,7 +1854,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "側邊欄",

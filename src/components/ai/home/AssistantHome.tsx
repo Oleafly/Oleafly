@@ -17,7 +17,8 @@ import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { groupSkills, type SkillGroup } from "@/lib/skill-groups";
 import { isSkillAvailable, type SkillEntry } from "@/lib/skills";
 import { SIDEWAYS_FADE, useScrollEdges } from "@/hooks/use-sideways-scroll";
-import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TAB_HIGHLIGHT, tabsListVariants } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useMarquee } from "./use-marquee";
 
@@ -54,18 +55,15 @@ const GROUP_ICONS: Record<string, IconComponent> = {
   shelf: Library,
 };
 
-const HOVER_EDGE =
-  "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:opacity-0 after:transition-opacity hover:after:opacity-100 focus-visible:after:opacity-100";
-
 const TONES = [
-  { icon: "text-amber-500", border: "border-amber-500/60 after:border-amber-500/60", glow: "from-amber-500/10" },
-  { icon: "text-rose-500", border: "border-rose-500/60 after:border-rose-500/60", glow: "from-rose-500/10" },
-  { icon: "text-violet-500", border: "border-violet-500/60 after:border-violet-500/60", glow: "from-violet-500/10" },
-  { icon: "text-sky-500", border: "border-sky-500/60 after:border-sky-500/60", glow: "from-sky-500/10" },
-  { icon: "text-emerald-500", border: "border-emerald-500/60 after:border-emerald-500/60", glow: "from-emerald-500/10" },
-  { icon: "text-orange-500", border: "border-orange-500/60 after:border-orange-500/60", glow: "from-orange-500/10" },
-  { icon: "text-teal-500", border: "border-teal-500/60 after:border-teal-500/60", glow: "from-teal-500/10" },
-  { icon: "text-fuchsia-500", border: "border-fuchsia-500/60 after:border-fuchsia-500/60", glow: "from-fuchsia-500/10" },
+  { icon: "text-amber-500", border: "border-amber-500/60 hover:border-amber-500 focus-visible:border-amber-500", glow: "from-amber-500/10" },
+  { icon: "text-rose-500", border: "border-rose-500/60 hover:border-rose-500 focus-visible:border-rose-500", glow: "from-rose-500/10" },
+  { icon: "text-violet-500", border: "border-violet-500/60 hover:border-violet-500 focus-visible:border-violet-500", glow: "from-violet-500/10" },
+  { icon: "text-sky-500", border: "border-sky-500/60 hover:border-sky-500 focus-visible:border-sky-500", glow: "from-sky-500/10" },
+  { icon: "text-emerald-500", border: "border-emerald-500/60 hover:border-emerald-500 focus-visible:border-emerald-500", glow: "from-emerald-500/10" },
+  { icon: "text-orange-500", border: "border-orange-500/60 hover:border-orange-500 focus-visible:border-orange-500", glow: "from-orange-500/10" },
+  { icon: "text-teal-500", border: "border-teal-500/60 hover:border-teal-500 focus-visible:border-teal-500", glow: "from-teal-500/10" },
+  { icon: "text-fuchsia-500", border: "border-fuchsia-500/60 hover:border-fuchsia-500 focus-visible:border-fuchsia-500", glow: "from-fuchsia-500/10" },
 ];
 
 function tone(index: number) {
@@ -222,9 +220,9 @@ function HomeShelf({
         <div
           role="tablist"
           aria-label={t(($) => $.ai.home.skillCategories)}
-          className="no-scrollbar relative isolate flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-muted/60 p-1"
+          className={cn(tabsListVariants(), "no-scrollbar flex h-auto max-w-full justify-start gap-0.5 overflow-x-auto")}
         >
-          <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
+          <SlidingHighlight column className={TAB_HIGHLIGHT} />
           {groups.map((group) => {
             const selected = group.key === active?.key;
             return (
@@ -252,7 +250,7 @@ function HomeShelf({
       {showSkills && cards.length > 0 ? (
         <div
           data-testid="assistant-home-cards"
-          className="grid w-full gap-2.5 @md:grid-cols-2 @2xl:grid-cols-3"
+          className="grid w-full gap-2.5 @sm:grid-cols-2 @2xl:grid-cols-3"
         >
           {cards.map((skill, index) => {
             const cardTone = tone(index);
@@ -267,8 +265,7 @@ function HomeShelf({
                 data-tooltip={locked ? t(($) => $.ai.home.skillLockedTitle, { name: skill.name }) : skill.description}
                 onClick={() => pick(skill)}
                 className={cn(
-                  "group relative flex min-h-[6.5rem] flex-col items-start gap-1.5 overflow-hidden rounded-xl border bg-card p-3.5 text-left shadow-sm transition-shadow hover:shadow-md",
-                  HOVER_EDGE,
+                  "group relative flex min-h-[6.5rem] flex-col items-start gap-1.5 overflow-hidden rounded-xl border-2 bg-card p-3.5 text-left shadow-sm transition-[box-shadow,border-color] hover:shadow-md",
                   cardTone.border,
                   cardShown(index),
                 )}
@@ -323,8 +320,7 @@ function HomeShelf({
                 data-tooltip={entry.title && entry.title !== entry.label ? entry.title : undefined}
                 onClick={entry.onSelect}
                 className={cn(
-                  "relative flex shrink-0 items-center gap-2 rounded-xl border bg-card px-3 py-2 text-xs font-medium text-foreground shadow-sm transition-shadow hover:shadow-md",
-                  HOVER_EDGE,
+                  "relative flex shrink-0 items-center gap-2 rounded-xl border-2 bg-card px-3 py-2 text-xs font-medium text-foreground shadow-sm transition-[box-shadow,border-color] hover:shadow-md",
                   chipTone.border,
                   entry.shown,
                 )}

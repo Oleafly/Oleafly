@@ -3,6 +3,7 @@ export {
   latexBalancedGroupEnd,
   latexIgnoredRanges,
   latexInlineVerbatimSpan,
+  maskClosedLatexRegions,
   maskLatexIgnoredRegions,
   type LatexIgnoredKind,
   type LatexIgnoredRange,

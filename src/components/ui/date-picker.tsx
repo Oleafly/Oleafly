@@ -71,7 +71,7 @@ export function DatePicker({
           data-testid={rest["data-testid"]}
           data-empty={!selected}
           className={cn(
-            "h-9 w-full justify-start gap-2 px-3 text-left font-normal data-[empty=true]:text-muted-foreground",
+            "h-9 w-full justify-start gap-2 bg-field px-3 text-left font-normal data-[empty=true]:text-muted-foreground",
             buttonClassName,
           )}
         >

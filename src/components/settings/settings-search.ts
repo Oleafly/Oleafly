@@ -99,6 +99,11 @@ export const SETTINGS_SEARCH_EXCLUDED: readonly CatalogPath[] = [
 const NOTES_SHORTCUT_ROWS = SHORTCUT_DEFINITIONS.filter(({ scope }) => scope === "notes").map(({ id }) => `shortcuts.actions.${id}`);
 
 export const SETTINGS_SEARCH_TABS: Readonly<Record<string, string>> = {
+  language: "general",
+  "settings.general": "general",
+  settingsFile: "general",
+  shellCommand: "system",
+  systemIntegration: "system",
   "appearance.customTheme": "app",
   "appearance.preview": "pdf",
   "appearance.zen": "files",
@@ -341,8 +346,9 @@ export function buildSettingsIndex(
     const rows: SettingsSearchRow[] = [];
     for (const path of SETTINGS_SEARCH_SOURCES[section]) {
       const node = lookup(path);
-      collectText(node, path.slice(1), parts, context);
-      collectRows(node, path.slice(1), rows, context);
+      const keys = path.length > 1 ? path.slice(1) : path;
+      collectText(node, keys, parts, context);
+      collectRows(node, keys, rows, context);
     }
     const sectionKeywords = lookup(keywords(section));
     index.set(section, {

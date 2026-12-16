@@ -237,6 +237,15 @@ function FannedPages({ left, right, front }: Readonly<{ left: ReactNode; right: 
   );
 }
 
+function Coin({ x, y, className }: Readonly<{ x: number; y: number; className: string }>) {
+  return (
+    <>
+      <path className={className} d={`M${x - 20} ${y}v8a20 7 0 0 0 40 0v-8`} />
+      <ellipse className={className} cx={x} cy={y} rx={20} ry={7} />
+    </>
+  );
+}
+
 function Pointer({ x, y }: Readonly<{ x: number; y: number }>) {
   return (
     <path
@@ -430,6 +439,18 @@ const ART = {
       <Floor rx={56} />
     </>
   ),
+  chats: (
+    <>
+      <path className={SHAPE} d="M42 14h66a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-54l-10 8v-8h-2a8 8 0 0 1-8-8v-20a8 8 0 0 1 8-8z" />
+      <Bar x={46} y={25} w={52} h={4} />
+      <Bar x={46} y={35} w={34} h={4} />
+      <path className={cn(OUTLINE, DASHED)} d="M158 52h-66a8 8 0 0 0-8 8v20a8 8 0 0 0 8 8h54l10 8v-8h2a8 8 0 0 0 8-8v-20a8 8 0 0 0-8-8z" />
+      {[113, 125, 137].map((x, index) => (
+        <circle key={x} className={index === 0 ? ACCENT : BAR} cx={x} cy={70} r={3.4} />
+      ))}
+      <Floor rx={48} />
+    </>
+  ),
   outline: (
     <>
       {[24, 50, 76].map((y, index) => (
@@ -600,6 +621,18 @@ const LARGE_ART = {
       <line className={ACCENT_LINE} style={{ strokeWidth: 2 }} x1={122} y1={38} x2={122} y2={134} />
       <circle className={cn(ACCENT, RING)} cx={122} cy={86} r={11} />
       <path className={cn(ON_ACCENT, "[stroke-width:1.6]")} d="M117 86h-4M113 86l2.2-2.2M113 86l2.2 2.2M127 86h4M131 86l-2.2-2.2M131 86l-2.2 2.2" />
+    </>
+  ),
+  usage: (
+    <>
+      <ellipse className={BAR} cx={120} cy={146} rx={66} ry={3.5} />
+      {[70, 170].flatMap((x) => [124, 110].map((y) => <Coin key={`${x}-${y}`} x={x} y={y} className={cn(OUTLINE, DASHED)} />))}
+      {[124, 110, 96].map((y) => (
+        <Coin key={y} x={120} y={y} className={SHEET} />
+      ))}
+      <Coin x={120} y={82} className={ACCENT} />
+      <ellipse className={cn(OUTLINE, DASHED)} cx={120} cy={62} rx={20} ry={7} />
+      <path className={INK_LINE} d="M120 48v-16M114 38l6-6l6 6" />
     </>
   ),
 } satisfies Record<LargeEmptyArtName, ReactNode>;

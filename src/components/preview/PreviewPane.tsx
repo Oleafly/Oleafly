@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
 import { previewIdentity } from "@/lib/compile-checkpoint";
@@ -45,7 +46,7 @@ function useCompiledCandidate(): SurfaceDocument | null {
 export function PreviewPane({ active = true }: { active?: boolean } = {}) {
   const paneBar = usePaneBar();
   const projectId = useFilesStore((state) => state.projectId);
-  const viewMode = useSettingsStore((state) => state.viewMode);
+  const togglePane = useSidebarTogglePane();
   const activeTourId = useTourStore((state) => state.activeTourId);
   const zen = useZenStore((state) => state.active);
   const zenLogsRequested = useZenStore((state) => state.active && state.logsOpen);
@@ -94,7 +95,7 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
       setTab={setTab}
       holdTab={activeTourId === "workspace"}
       toolbarHidden={zen}
-      toolbarStart={viewMode === "pdf" ? <SidebarCollapseToggle /> : null}
+      toolbarStart={togglePane === "pdf" ? <SidebarCollapseToggle /> : null}
       toolbarProps={{ ...paneBar, className: PANE_BAR_CLASS }}
       rootProps={{
         "data-testid": "preview-pane",

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 export interface HighlightPart {
   text: string;
   start: number;
@@ -22,12 +24,16 @@ export function highlightParts(text: string, ranges: readonly (readonly [number,
   return parts;
 }
 
-export function Highlighted({ text, ranges }: Readonly<{ text: string; ranges: readonly (readonly [number, number])[] }>) {
+export function Highlighted({
+  text,
+  ranges,
+  markClassName,
+}: Readonly<{ text: string; ranges: readonly (readonly [number, number])[]; markClassName?: string }>) {
   return (
     <>
       {highlightParts(text, ranges).map((part) =>
         part.match ? (
-          <mark key={part.start} className="rounded-sm bg-primary/15 px-px text-foreground">
+          <mark key={part.start} className={cn("rounded-sm bg-primary/15 px-px text-foreground", markClassName)}>
             {part.text}
           </mark>
         ) : (

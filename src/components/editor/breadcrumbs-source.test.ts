@@ -100,6 +100,22 @@ describe("sectionCrumbsForState", () => {
     ]);
   });
 
+  it("leaves out a heading the document only shows", () => {
+    const doc = DOC.replace("Intro.", String.raw`\begin{verbatim}
+\section{Shown}
+\end{verbatim}`);
+    const titles = (needle: string) =>
+      sectionCrumbsForState(stateFor(doc, offsetOf(doc, needle)), false).map((crumb) => crumb.title);
+    expect(titles(String.raw`\end{verbatim}`)).toEqual(["Widgets"]);
+    expect(titles("Body.")).toEqual(["Widgets", "Rendering", "Inline and display math"]);
+  });
+
+  it("keeps the headings below a block that is still open", () => {
+    const doc = DOC.replace("Intro.", String.raw`\begin{verbatim}`);
+    const crumbs = sectionCrumbsForState(stateFor(doc, offsetOf(doc, "Body.")), false);
+    expect(crumbs.map((crumb) => crumb.title)).toEqual(["Widgets", "Rendering", "Inline and display math"]);
+  });
+
   it("reports nothing in the preamble", () => {
     expect(sectionCrumbsForState(stateFor(DOC, 2), false)).toEqual([]);
   });

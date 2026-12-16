@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { outlineFromIndex } from "@/lib/index/outline";
 import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
 import { assembleProjectIntelligence } from "@/lib/project-intelligence/assemble";
+import { languageServiceContribution } from "@/lib/project-intelligence/language-service-contribution";
+import { legacyIndexFromProjectIntelligence } from "@/lib/project-intelligence/legacy-index";
 import { mergeLanguageServiceIntelligence } from "@/lib/project-intelligence/merge-language-service";
 import type { ProjectIntelligenceSnapshot } from "@/lib/project-intelligence/types";
 
@@ -48,43 +51,35 @@ describe("structure panel duplication", () => {
     expect(value.hierarchy.roots).not.toContain("references.bib");
   });
 
-  it("does not list a heading twice when a language server reports it too", () => {
-    const base = snapshot({
-      "main.tex": String.raw`\section{Background}
-Prior work is summarised here, at some length, so that the local
-outline node spans considerably more than the command itself.`,
-    });
-    const local = base.outlines["main.tex"] ?? [];
-    const section = local.find((node) => node.kind === "section");
-    expect(section, "fixture must produce a local section").toBeDefined();
-    if (!section) return;
-
-    const merged = mergeLanguageServiceIntelligence(base, {
+  it.each([
+    ["the compiled number in front", "texlab", "main.tex", "\\section{Background}\nText.", String.raw`2.\enspace Background`, 0],
+    ["its comment dropped", "texlab", "main.tex", "\\section{Prior % note\nwork}\nText.", "Prior \nwork", 0],
+    ["only its title as the range", "tinymist", "main.typ", "== Background\nText.", "Background", 3],
+  ] as const)("lists a heading once when the language server reports it with %s", (_how, provider, file, source, name, character) => {
+    const base = snapshot({ [file]: source });
+    const local = base.definitions.filter((definition) => definition.kind === "section");
+    expect(local).toHaveLength(1);
+    const external = languageServiceContribution({
       identity,
-      definitions: [
+      provider,
+      workspaceRoot: "/project",
+      texts: new Map([[file, source]]),
+      symbols: [
         {
-          id: "texlab:section:Background",
-          kind: "section",
-          name: section.title,
-          source: "texlab",
-          engine: "latex",
-          level: section.level,
+          name,
+          kind: 2,
           location: {
-            file: "main.tex",
-            range: {
-              ...section.range,
-              to: section.range.from + 9,
-            },
+            uri: `file:///project/${file}`,
+            range: { start: { line: 0, character }, end: { line: source.split("\n").length - 1, character: 5 } },
           },
         },
       ],
-      uses: [],
-      diagnostics: [],
-    } as never);
+    });
+    expect(external.definitions).toHaveLength(1);
 
-    const titles = (merged.outlines["main.tex"] ?? [])
-      .filter((node) => node.kind === "section")
-      .map((node) => node.title);
-    expect(titles).toEqual([section.title]);
+    const merged = mergeLanguageServiceIntelligence(base, external);
+    expect(merged.definitions.filter((definition) => definition.kind === "section")).toEqual(local);
+    expect(merged.outlines[file]).toEqual(base.outlines[file]);
+    expect(outlineFromIndex(legacyIndexFromProjectIntelligence(merged), file)).toHaveLength(1);
   });
 });

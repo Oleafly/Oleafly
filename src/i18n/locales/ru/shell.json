@@ -1191,6 +1191,9 @@
       "preflightHints": {
         "label": "Подсказки предпроверки в редакторе",
         "description": "Отмечает замечания предпроверки в исходном коде LaTeX и Typst, например отсутствие альтернативного текста или цвет как единственный признак. Если это выключено, панель предпроверки всё равно их показывает. У подчёркивания стиля текста есть свой переключатель в этой панели."
+      },
+      "tabs": {
+        "system": "Система"
       }
     },
     "help": {
@@ -1613,7 +1616,7 @@
     "notNow": "Не сейчас",
     "added": "Готово. Команда уже есть в меню «Службы» в Finder. Чтобы пользоваться ею и из меню «Быстрые действия», щёлкните папку правой кнопкой и включите её в меню «Быстрые действия» › «Настроить».",
     "addedInQuickActions": "Готово. Щёлкните папку правой кнопкой, и вы найдёте команду в меню «Быстрые действия».",
-    "failed": "Не удалось добавить. Попробуйте ещё раз в разделе «Настройки» › «Общие»."
+    "failed": "Не удалось добавить. Попробуйте ещё раз в разделе «Настройки» › «Общие» › «Система»."
   },
   "typstMigration": {
     "title": "Преобразовать в проект Typst",
@@ -1948,7 +1951,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1959,7 +1962,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Боковая панель",

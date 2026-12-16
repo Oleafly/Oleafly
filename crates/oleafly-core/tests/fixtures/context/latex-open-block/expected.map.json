@@ -1,0 +1,40 @@
+{
+  "files": [
+    "main.tex"
+  ],
+  "sections": [
+    {
+      "title": "Usage",
+      "level": 2,
+      "file": "main.tex",
+      "line": 3
+    },
+    {
+      "title": "Options",
+      "level": 2,
+      "file": "main.tex",
+      "line": 6
+    },
+    {
+      "title": "Limits",
+      "level": 2,
+      "file": "main.tex",
+      "line": 10
+    },
+    {
+      "title": "Still being typed",
+      "level": 2,
+      "file": "main.tex",
+      "line": 12
+    }
+  ],
+  "labels": [],
+  "bibKeys": [],
+  "macros": [],
+  "theorems": [],
+  "glossary": [],
+  "inputGraph": [],
+  "unresolvedRefs": [],
+  "unresolvedCites": [],
+  "ambiguousTypstAtUses": []
+}

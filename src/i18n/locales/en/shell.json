@@ -1163,6 +1163,9 @@
       "preflightHints": {
         "label": "Preflight hints in the editor",
         "description": "Mark Preflight checks in LaTeX and Typst source, such as missing alt text or color used as the only cue. When this is off, the Preflight panel still lists them. Writing style underlines have their own switch in that panel."
+      },
+      "tabs": {
+        "system": "System"
       }
     },
     "help": {
@@ -1573,7 +1576,7 @@
     "notNow": "Not now",
     "added": "Added. It's in Finder's Services menu now. To use it from Quick Actions too, right-click a folder and turn it on in Quick Actions › Customize.",
     "addedInQuickActions": "Added. Right-click a folder and you'll find it under Quick Actions.",
-    "failed": "Couldn't add it. You can try again in Settings › General."
+    "failed": "Couldn't add it. You can try again in Settings › General › System."
   },
   "typstMigration": {
     "title": "Convert to a Typst project",
@@ -1876,7 +1879,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1887,7 +1890,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Sidebar",

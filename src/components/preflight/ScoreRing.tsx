@@ -1,3 +1,4 @@
+import { Minus } from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -12,8 +13,7 @@ export const ScoreRing = memo(function ScoreRing({ label, score }: { label: stri
   const { t } = useTranslation(["common", "preflight"]);
   const r = 26;
   const circ = 2 * Math.PI * r;
-  const dash = score === null ? 0 : (Math.max(0, Math.min(100, score)) / 100) * circ;
-  const { stroke, text } = score === null ? { stroke: "stroke-muted", text: "text-muted-foreground" } : band(score);
+  const scored = score === null ? null : { ...band(score), dash: (Math.max(0, Math.min(100, score)) / 100) * circ };
 
   return (
     <div className="flex flex-col items-center gap-1.5">
@@ -29,21 +29,29 @@ export const ScoreRing = memo(function ScoreRing({ label, score }: { label: stri
           }
         >
           <circle cx="34" cy="34" r={r} className="fill-none stroke-border" strokeWidth="6" />
-          <circle
-            cx="34"
-            cy="34"
-            r={r}
-            className={cn("fill-none transition-all", stroke)}
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeDasharray={`${dash} ${circ}`}
-          />
+          {scored && (
+            <circle
+              cx="34"
+              cy="34"
+              r={r}
+              className={cn("fill-none transition-all", scored.stroke)}
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray={`${scored.dash} ${circ}`}
+            />
+          )}
         </svg>
-        <div className={cn("absolute inset-0 flex items-center justify-center text-lg font-semibold tabular-nums", text)}>
-          {score ?? t(($) => $.preflight.score.notScored)}
+        <div
+          className={cn(
+            "absolute inset-0 flex items-center justify-center text-lg font-semibold tabular-nums",
+            scored?.text ?? "text-muted-foreground/60",
+          )}
+        >
+          {score ?? <Minus aria-hidden className="size-5" />}
         </div>
       </div>
       <span className="text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+      {!scored && <span className="-mt-1 text-xs text-muted-foreground/80">{t(($) => $.preflight.score.notScored)}</span>}
     </div>
   );
 });

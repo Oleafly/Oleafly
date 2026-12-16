@@ -303,6 +303,11 @@ describe("latexHeadingMarks", () => {
     expect(numbersFor({ "main.tex": tex }, toc).map(([, number]) => number)).toEqual(["1", "2"]);
   });
 
+  it("shows the number without the spacing a style puts after it", () => {
+    const toc = tocOf([{ level: 2, number: String.raw`5.\enspace  `, title: "Touchdown Planner" }]);
+    expect(numbersFor({ "main.tex": String.raw`\section{Touchdown Planner}` }, toc)).toEqual([["Touchdown Planner", "5."]]);
+  });
+
   it("matches a title with a label, which the table of contents drops", () => {
     const tex = "\\section{Intro\\label{sec:intro}}\n\\section{Added after the compile}";
     const toc = tocOf([{ level: 2, number: "1", title: "Intro" }]);

@@ -214,7 +214,7 @@ export const LATEX_DOCUMENT_SOURCE = /\.(?:latex|ltx|tex)$/iu;
 type FileDefinitions = Readonly<{ source: string; masked: string; definitions: LatexDefinitions }>;
 type FileWrapperSections = Readonly<{ source: string; key: string; sections: readonly LatexWrapperSection[] }>;
 
-export function createLatexWrapperSectionCollector(): (
+export function createLatexWrapperSectionCollector(mask: (source: string) => string = maskComments): (
   files: Readonly<Record<string, string>>,
 ) => ReadonlyMap<string, readonly LatexWrapperSection[]> {
   let definitionCache = new Map<string, FileDefinitions>();
@@ -239,10 +239,12 @@ export function createLatexWrapperSectionCollector(): (
       if (!LATEX_DOCUMENT_SOURCE.test(path)) continue;
       let sections = sectionCache.get(path);
       if (sections?.source !== entry.source || sections.key !== key) {
+        const found = latexWrapperSections(entry.masked, wrappers, entry.definitions.spans);
+        const code = found.length > 0 ? mask(entry.source) : "";
         sections = {
           source: entry.source,
           key,
-          sections: latexWrapperSections(entry.masked, wrappers, entry.definitions.spans),
+          sections: found.filter((section) => code[section.from] === "\\"),
         };
       }
       nextSections.set(path, sections);
@@ -294,6 +296,13 @@ const TEXT_SYMBOLS: Readonly<Record<string, string>> = {
   TeX: "TeX",
   XeLaTeX: "XeLaTeX",
   XeTeX: "XeTeX",
+  enskip: " ",
+  enspace: " ",
+  nobreakspace: " ",
+  qquad: " ",
+  quad: " ",
+  space: " ",
+  thinspace: " ",
   dots: "…",
   ldots: "…",
   textellipsis: "…",
@@ -340,6 +349,7 @@ const TEXT_SYMBOLS: Readonly<Record<string, string>> = {
   Psi: "Ψ",
   Omega: "Ω",
 };
+const HORIZONTAL_SPACE = /\\hspace\*?\s*\{[^{}]*\}/gu;
 const PDF_STRING = "\\texorpdfstring";
 
 function shield(char: string): string {
@@ -384,6 +394,7 @@ function keepPdfStrings(text: string): string {
 function replaceTextSymbols(text: string): string {
   return text
     .replace(TEXT_SYMBOL, (whole, name: string) => TEXT_SYMBOLS[name] ?? whole)
+    .replaceAll(HORIZONTAL_SPACE, " ")
     .replace(/\\(?:centering|protect|relax|xspace)\b/gu, "")
     .replace(/\\(?:,|;|:|!|\s|-)/gu, (control) => (control === String.raw`\-` ? "" : " "))
     .replace(/\\pm\b/gu, "±")

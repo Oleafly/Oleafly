@@ -1321,6 +1321,7 @@ export async function shownPreview(page: TauriPage): Promise<TauriPage> {
 export async function openChatUsage(page: Page) {
   await clickAssistantMenuItem(page, "Usage report");
   await waitLong(page, `!!document.querySelector('[data-testid="usage-this-chat"]')`, 20_000);
+  await clickTabByText(page, '[role="dialog"]', "Current chat");
 }
 
 export async function closeChatUsage(page: Page) {

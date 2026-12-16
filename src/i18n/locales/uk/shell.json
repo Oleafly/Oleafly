@@ -1191,6 +1191,9 @@
       "preflightHints": {
         "label": "Підказки передперевірки в редакторі",
         "description": "Позначає зауваження передперевірки у вихідному коді LaTeX і Typst, наприклад відсутній альтернативний текст або колір як єдину підказку. Коли це вимкнено, панель передперевірки все одно їх показує. Підкреслення стилю тексту має власний перемикач у цій панелі."
+      },
+      "tabs": {
+        "system": "Система"
       }
     },
     "help": {
@@ -1613,7 +1616,7 @@
     "notNow": "Не зараз",
     "added": "Готово. Команда вже є в меню «Служби» у Finder. Щоб користуватися нею і з меню «Швидкі дії», клацніть теку правою кнопкою і ввімкніть її в меню «Швидкі дії» › «Налаштувати».",
     "addedInQuickActions": "Готово. Клацніть теку правою кнопкою, і ви знайдете команду в меню «Швидкі дії».",
-    "failed": "Не вдалося додати. Спробуйте ще раз у розділі «Налаштування» › «Загальні»."
+    "failed": "Не вдалося додати. Спробуйте ще раз у розділі «Налаштування» › «Загальні» › «Система»."
   },
   "typstMigration": {
     "title": "Перетворити на проєкт Typst",
@@ -1948,7 +1951,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1959,7 +1962,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Бічна панель",

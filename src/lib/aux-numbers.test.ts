@@ -125,6 +125,15 @@ describe("refreshAuxNumbers", () => {
     expect(auxNumberFor("sec:intro")).toEqual({ number: "1", page: "2" });
   });
 
+  it("keeps each number as it is printed", async () => {
+    serveAuxFiles({
+      [ENTRY_AUX]: "\\newlabel{sec:planner}{{5.\\enspace  }{12}}\n\\newlabel{fig:x}{{{\\relax 2.1}}{9}}\n\\newlabel{app:b}{{A.1.b}{33}}\n",
+    });
+    seedFilesStore("p1", "main.tex");
+    await refreshAuxNumbers("p1", "main.tex", "out-1");
+    expect(["sec:planner", "fig:x", "app:b"].map((label) => auxNumberFor(label)?.number)).toEqual(["5.", "2.1", "A.1.b"]);
+  });
+
   it("numbers a label only in the document that was compiled", async () => {
     serveAuxFiles({ [ENTRY_AUX]: "\\newlabel{sec:a}{{1}{2}}\n" });
     seedFilesStore("p1", "main.tex");

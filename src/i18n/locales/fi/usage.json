@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Käyttöraportti",
     "description": "Kirjattu token-käyttö projektin, agentin, palvelun, mallin ja istunnon mukaan.",
+    "overall": "Yhteensä",
+    "currentChat": "Nykyinen keskustelu",
     "from": "Alkaen",
     "through": "Päättyen",
     "quickRangesLegend": "Pikavälit",
@@ -13,8 +15,11 @@
     "loadFailed": "Käyttöraporttia ei voitu ladata.",
     "loadFailedHint": "Yritä hetken kuluttua uudelleen.",
     "tryAgain": "Yritä uudelleen",
-    "emptyTitle": "Näillä suodattimilla ei kirjattu käyttöä.",
-    "emptyDescription": "Muuta aikaväliä tai poista jokin suodatin."
+    "emptyTitle": "Näillä suodattimilla ei kirjattu käyttöä",
+    "emptyDescription": "Muuta aikaväliä tai poista jokin suodatin",
+    "clearFilters": "Tyhjennä suodattimet",
+    "noneTitle": "Ei vielä käyttöä",
+    "noneDescription": "Tokenit ja kustannukset näkyvät täällä ensimmäisen viestisi jälkeen"
   },
   "quickRanges": {
     "days7": "7 pv",

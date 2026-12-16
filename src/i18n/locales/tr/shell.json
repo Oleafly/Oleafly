@@ -1163,6 +1163,9 @@
       "preflightHints": {
         "label": "Düzenleyicide ön denetim ipuçları",
         "description": "LaTeX ve Typst kaynağında ön denetim bulgularını işaretler, örneğin eksik alternatif metni ya da tek ipucu olarak kullanılan rengi. Bu kapalıyken ön denetim paneli onları yine de listeler. Yazım stili altı çizgilerinin o panelde kendi anahtarı vardır."
+      },
+      "tabs": {
+        "system": "Sistem"
       }
     },
     "help": {
@@ -1573,7 +1576,7 @@
     "notNow": "Şimdi değil",
     "added": "Eklendi. Artık Finder'ın Servisler menüsünde. Hızlı Eylemler'den de kullanmak için bir klasöre sağ tıklayın ve Hızlı Eylemler › Özelleştir'de açın.",
     "addedInQuickActions": "Eklendi. Bir klasöre sağ tıklayın, komutu Hızlı Eylemler'de bulabilirsiniz.",
-    "failed": "Eklenemedi. Ayarlar › Genel bölümünden yeniden deneyebilirsiniz."
+    "failed": "Eklenemedi. Ayarlar › Genel › Sistem bölümünden yeniden deneyebilirsiniz."
   },
   "typstMigration": {
     "title": "Typst projesine dönüştür",
@@ -1876,7 +1879,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1887,7 +1890,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Kenar çubuğu",

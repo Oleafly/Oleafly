@@ -2,6 +2,8 @@
   "dialog": {
     "title": "用量报告",
     "description": "按项目、代理、提供商、模型和会话记录的 token 活动。",
+    "overall": "总体",
+    "currentChat": "当前对话",
     "from": "开始日期",
     "through": "结束日期",
     "quickRangesLegend": "快捷范围",
@@ -14,7 +16,10 @@
     "loadFailedHint": "请稍后重试。",
     "tryAgain": "重试",
     "emptyTitle": "这些筛选条件下没有记录到任何用量",
-    "emptyDescription": "请更改日期范围或移除筛选条件。"
+    "emptyDescription": "请更改日期范围或移除筛选条件",
+    "clearFilters": "清除筛选",
+    "noneTitle": "还没有用量",
+    "noneDescription": "发送第一条消息后，token 和费用会显示在这里"
   },
   "quickRanges": {
     "days7": "7 天",

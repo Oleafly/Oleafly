@@ -1,4 +1,4 @@
-import { AlertCircle, AlertTriangle, ChevronUp, Ellipsis, Info, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, ChevronDown, ChevronUp, Ellipsis, Info, X } from "lucide-react";
 import { type ComponentType, type ReactElement, type ReactNode, useId, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,7 @@ export interface AttachedNoticeItem {
   readonly stat?: { readonly added: number; readonly removed: number };
   readonly count?: string;
   readonly body?: ReactNode;
+  readonly minimizable?: boolean;
   readonly detail?: AttachedNoticeDetail;
   readonly actions?: readonly AttachedNoticeAction[];
   readonly menu?: AttachedNoticeMenu;
@@ -126,7 +127,7 @@ function actionVariant(action: AttachedNoticeAction, primary: AttachedNoticeActi
 }
 
 function cardShape(separate: boolean): string {
-  return separate ? "rounded-2xl border" : "border-x border-t first:rounded-t-2xl last:pb-5.25";
+  return separate ? "rounded-2xl border-2" : "border-x-2 border-t-2 first:rounded-t-2xl last:pb-5.25";
 }
 
 function NoticeEnd({
@@ -163,13 +164,15 @@ function NoticeEnd({
 function AttachedNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem; separate: boolean }>) {
   const { t } = useTranslation(["common"]);
   const [line, cut] = useOverflowing<HTMLParagraphElement>(`${item.title}\n${item.description ?? ""}`);
+  const [minimized, setMinimized] = useState(false);
+  const bodyId = useId();
   const [border, ink, fallback] = TONE[item.tone];
   const Icon = item.icon ?? fallback;
   return (
     <div
       data-testid={item.testId}
       data-notice-group={item.group}
-      className={cn(CARD, "px-1.5 py-1 text-xs", border, cardShape(separate))}
+      className={cn(CARD, item.body === undefined ? "px-1.5 py-1" : "px-2.5 pt-2.5 pb-1", "text-xs", border, cardShape(separate))}
     >
       <div className="flex min-h-6 flex-wrap items-center gap-1">
         <div
@@ -199,10 +202,28 @@ function AttachedNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
           )}
         </span>
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {item.minimizable && (
+            <TooltipIconButton
+              label={minimized ? t(($) => $.common.actions.showMore) : t(($) => $.common.actions.showLess)}
+              aria-expanded={!minimized}
+              aria-controls={bodyId}
+              onClick={() => setMinimized(!minimized)}
+              className="size-6 shrink-0 [&_svg]:size-3.5"
+            >
+              <ChevronDown
+                aria-hidden
+                className={cn("transition-transform duration-150 motion-reduce:transition-none", minimized && "rotate-180")}
+              />
+            </TooltipIconButton>
+          )}
           <NoticeEnd actions={item.actions} dismissLabel={item.dismissLabel} onDismiss={item.onDismiss} />
         </div>
       </div>
-      {item.body !== undefined && <div className="max-h-[min(24rem,40vh)] overflow-y-auto pb-1 pl-7">{item.body}</div>}
+      {item.body !== undefined && (
+        <div id={bodyId} hidden={minimized} className="max-h-[min(24rem,40vh)] overflow-y-auto pb-1 pl-7">
+          {item.body}
+        </div>
+      )}
     </div>
   );
 }

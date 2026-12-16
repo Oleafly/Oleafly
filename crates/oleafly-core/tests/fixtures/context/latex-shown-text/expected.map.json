@@ -1,0 +1,28 @@
+{
+  "files": [
+    "main.tex"
+  ],
+  "sections": [
+    {
+      "title": "Usage",
+      "level": 2,
+      "file": "main.tex",
+      "line": 3
+    },
+    {
+      "title": "Options",
+      "level": 3,
+      "file": "main.tex",
+      "line": 15
+    }
+  ],
+  "labels": [],
+  "bibKeys": [],
+  "macros": [],
+  "theorems": [],
+  "glossary": [],
+  "inputGraph": [],
+  "unresolvedRefs": [],
+  "unresolvedCites": [],
+  "ambiguousTypstAtUses": []
+}

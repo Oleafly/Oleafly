@@ -182,9 +182,10 @@ Empty states don't use icons. They show a drawing from `EmptyArt` in
 `PanelState` in the editor sidebar). Each `name` is one scene: `settings`,
 `dictionary`, `snippets`, `skills`, `servers`, `packs`, `languages`, `logs`,
 `commands`, `templates`, `projects`, `search`, `noMatches` (global search),
-`outline`, `recycleBin` and `gitAccounts`, plus the larger `file` (no file
-open), `compileLog` (the empty compile log), `annotations`, `logCleared` (app
-logs) and `share` scenes. `file` and `compileLog` share `FannedPages`, the same
+`chats` (chat history), `outline`, `recycleBin` and `gitAccounts`, plus the
+larger `file` (no file open), `compileLog` (the empty compile log),
+`annotations`, `logCleared` (app logs), `usage` (the usage report) and `share`
+scenes. `file` and `compileLog` share `FannedPages`, the same
 three fanned pages, so the editor and the log pane line up side by side. `share`
 is a live document with people's carets: its photos are the website's people
 in `public/people/`, and the caret colours come from `remoteLabelColor`, as in
@@ -230,7 +231,9 @@ name is "About" plus the notice's title, so a stack of notices doesn't end up
 with a row of identical buttons. Its 1.25rem slot is kept empty when the line
 fits, so the button never changes the width of the line that decides whether it
 shows and can't switch itself off and on. `useOverflowing` also ignores a
-rounding pixel sideways, as it does downwards. A `body` scrolls past `min(24rem, 40vh)`
+rounding pixel sideways, as it does downwards. With `minimizable`, a chevron
+folds the card down to its title. The `body` is only hidden, so a half-typed
+key and a sign-in running in the terminal both carry on. A `body` scrolls past `min(24rem, 40vh)`
 and the whole stack past `min(32rem, 50vh)`. Cards fade in over 150 ms on an
 ease-out curve when motion is allowed, and leave at once.
 
@@ -314,8 +317,9 @@ repeat live in the same file: `ConnectedBadge`, `IntegrationConnected`,
 `IntegrationError`, `IntegrationBusyButton` and `IntegrationKeyField`.
 
 Every rail panel starts with `SidebarPanelHeader` from
-`layout/SidebarSection.tsx`, and collapsible sections inside a panel use
-`SidebarSection`. Text that has to look like a sidebar title takes the
+`layout/SidebarSection.tsx`, or is a `SidebarSection` when it can fold away, as
+Explorer and Search do. Collapsible sections inside a panel use
+`SidebarSection` too. Text that has to look like a sidebar title takes the
 exported `SIDEBAR_TITLE_CLASS`.
 
 The small uppercase heading above a group of settings or tool fields is a
@@ -595,9 +599,24 @@ first lines, and clicking it goes there. The assistant uses it for the
 conversation's turns. `OutlineRail` from `ui/outline-rail.tsx` uses it for a
 document's headings, in the code editor and in Notes: a lower heading gets a
 shorter mark. In the code editor the rail has its own column between the text
-and the scrollbar, so it never covers a line. It hides itself with fewer than
-two marks, and the host sets `hidden` when the pane is too narrow (code editor)
-or the margin is too small (Notes).
+and the scrollbar, so it never covers a line. When the marks don't fit, the
+rail scrolls: it keeps the place being read in the middle, the wheel moves it,
+and a chevron at each end shows there is more that way. It returns to the place
+being read when the pointer leaves. It has no background of its own, so the
+page shows through it, hovered or not. It hides itself with fewer than two
+marks, and the host sets `hidden` when the pane is too narrow (code editor) or
+the margin is too small (Notes).
+
+Anything you can drag to a new place shows the same two marks while you drag
+it, both `DragMark` from `@oleafly/workspace/DragMark`. `kind="origin"` is a
+dashed 2px border on the place it came from, and `kind="landing"` is a solid
+2px border on the place it will go. Panes, sidebar sections, sidebar icons,
+tabs and Explorer files all use them. The landing mark sits on one whole thing,
+never between two: the tab or section whose place you are taking, the room
+right after the last tab, the half of a pane a split will fill, or a folder
+with everything shown inside it. When letting go would change nothing, only the
+origin mark shows. `markRect` from `@oleafly/workspace/geometry` insets a mark
+that covers a pane or a section.
 
 Menus, dropdowns and popovers use the `FROSTED` surface from `lib/utils.ts`, the
 same one as the assistant's input. It is solid on Linux, and wherever the
@@ -625,6 +644,11 @@ the same 2 px border from `SELECTED_BORDER` in `ui/selected-border.ts`.
 A tab strip or switch shows its choice with a `SlidingHighlight` from
 `ui/sliding-highlight.tsx`, which slides to the chosen item. Put it first in a
 `relative isolate` row. `TabsList` and `SegmentedControl` already have one.
+A round switch built by hand takes its track from `tabsListVariants` and its
+highlight from `TAB_HIGHLIGHT`, with `column` set. The gap around the chosen tab
+is the track's transparent border, not padding: browsers round a border to whole
+screen pixels, so the gap is the same on every side at any zoom or text size.
+On keyboard focus the highlight itself takes the focus colour.
 The highlight under the chosen tab or segment is `ACCENT_HIGHLIGHT`, the solid
 accent in both themes, like the editor's Code, Visual and Both switch. The
 chosen label takes `ACCENT_HIGHLIGHT_TEXT`, so it stays readable on the accent.
@@ -650,7 +674,8 @@ in a `SlidingHighlight` with `column` set, which follows the chosen item across
 and spans the row's full height, so the bar slides between views and always
 stands on the bottom line. The assistant's tab bar marks its open tab the same
 way, with the bar stretched under the tab's icon and title instead of a filled
-pill.
+pill. In the top bar, the assistant and terminal buttons carry the same bar on
+the toolbar's bottom border while their pane is open.
 
 Every colour choice uses Oleafly's own picker, never the system one.
 `ColorPickerPanel` from `ui/color-picker-panel.tsx` is the picker itself: a
@@ -699,7 +724,8 @@ column, then the other one, and with `clearable` no sort after both. A
 windowed body pads the rows it skips with `TableSpacerRow`.
 
 A month grid is a `Calendar` from `ui/calendar.tsx`, and a date field that
-opens one is a `DatePicker` from `ui/date-picker.tsx`. Pass `components` to
+opens one is a `DatePicker` from `ui/date-picker.tsx`. Its button is `bg-field`,
+like every other field. Pass `components` to
 replace one part of the grid, such as the day button, the week number or the
 caption. The kit keeps its own chevrons. The bar with the month arrows lets
 clicks through everywhere but the arrows, so a caption can be a button. It
@@ -765,7 +791,8 @@ Fuzzy, with its labels in `common.searchModes`. The caller keeps the mode, and
 Matched parts of a result are marked with `Highlighted` from
 `ui/highlighted.tsx`, given the text and `[start, end]` ranges in UTF-16 units,
 which is what the Rust searches return. `highlightParts` in the same file
-gives the pieces without the markup.
+gives the pieces without the markup, and `markClassName` recolours the match, as
+the sidebar's Search does with orange.
 
 Text fields are an `Input` from `ui/input.tsx`. When a field has to keep its
 text exactly as typed (an ID, a path, a URL, a command, code), spread
@@ -1272,7 +1299,12 @@ too. A ResizeObserver writes the composer's height to
 `--assistant-status-height`. The end spacer is the two heights plus 0.75rem, so
 at the end of a conversation the last row and the run status both sit above
 the composer. The run status is drawn at the top of the spacer and never pushes
-rows down. Before the first message the scroller shows the home instead of the
+rows down. The composer is an overlay, so when it grows for a moment the
+conversation stays where it is. Chips, attachments, typed lines, validation and
+the dictation notice all count as growth: wrap anything else that comes and goes
+in the composer in `COMPOSER_EXTRA` from `ai/composer/contract.ts`. The spacer
+still gets taller, so the reader can scroll to a covered row, and the next new
+message scrolls clear of the composer as usual. Before the first message the scroller shows the home instead of the
 timeline: `homeLead` (the mascot or the agent's logo, and the heading), then
 `home` (skills and Recent chats), centred in the space above the composer, with
 any queued messages under them. Notices attach to the top of the composer. The
@@ -1297,8 +1329,8 @@ Notes pill and the agent tabs show.
 
 The assistant pane is `AgentTabsHost` from `ai/tabs/`. Its top line,
 `AgentTabsBar`, is a single row that also works as the pane's drag bar. From
-left to right: the sidebar toggle (only when the pane sits next to the sidebar
-and the editor is hidden), the agent tabs, a + that opens a new tab, and the
+left to right: the sidebar toggle (only when the pane sits next to the
+sidebar), the agent tabs, a + that opens a new tab, and the
 active tab's actions minus its own New chat. Each tab is a rounded pill with the
 provider or agent logo (a bot for a new chat) and the title, cut with an
 ellipsis. A spinner replaces the logo while the agent works, and an amber dot
@@ -1334,8 +1366,8 @@ is on screen at all.
 Agent tabs can also sit in groups, side by side or stacked. Drop a tab on the
 left, right, top or bottom of a chat to split that group there. Drop it on the
 middle of another group's chat or on that group's strip to move it in, or drag
-it along its own strip to reorder. While you drag, a box in the primary tint
-with a primary border shows where the tab will land. Nothing outside the pane
+it along its own strip to reorder. The two drag marks show where the tab came
+from and where it will land. Nothing outside the pane
 takes a drop. Split right and Split down in a tab's menu do the same without
 dragging, and appear only when the group has another tab. A group never gets
 narrower than 18rem or shorter than 12rem, so a drop that would go below that
@@ -1356,6 +1388,12 @@ each group's strip and body and the 1px lines between groups. Startup code reads
 groups through `groups.ts` only, which keeps `layout.ts` out of the startup
 bundle.
 
+One pane at a time shows the sidebar toggle: the one that touches the sidebar,
+on its right, or on its left when nothing is on the right.
+`useSidebarTogglePane()` in `layout/sidebar-toggle-pane.ts` names it from the
+pane layout, and the editor, the PDF and the assistant each draw the toggle only
+when they are it. When no pane touches the sidebar, the top bar shows it.
+
 The editor's file tabs use the same groups. `EditorGroups` in `editor/groups/`
 loads on the first drag or split, or when a project with saved groups opens.
 The layout is saved per project under `oleafly.editor.groups.<project>`,
@@ -1366,7 +1404,7 @@ linting, completion or spelling that never registers as the app's editor. A
 click or focus inside it focuses its group. All editors share one
 `EditorStateCache`, so a file's cursor, undo history, scroll and folds travel
 with it between groups. Both panes take `groupMinimum()` and `splitRoom()` from
-`layout/tab-group-room.ts` and `DockLanding` from `layout/dock-landing.tsx`.
+`layout/tab-group-room.ts`.
 
 `AiToolsDialog` in `ai/header/` lists the tools a scope can use, with Enable
 all and Disable all, and refetches the list every time it opens. Producers
@@ -1567,7 +1605,11 @@ at it while the rows it passes get measured, so it doesn't stop short.
 `ChatComposer` from `ai/composer/` is the prompt for every assistant. The `@`
 mention, `/` command and `$` skill menus and the attachment chips load lazily,
 warmed in the background and again when the prompt gets focus, so the first
-paint carries none of them. The prompt is a combobox, marked expanded only
+paint carries none of them. A selection, quote or file attached to the prompt is
+a `ComposerChip`: an icon, a name, an optional detail such as the size, and a ×
+that is the only part that removes it. They wrap onto shared rows inside
+`COMPOSER_ATTACHED`, with image thumbnails on a row of their own below. The
+prompt is a combobox, marked expanded only
 while a menu actually shows a list. Typing `$` opens the skills menu. A skill
 that runs a command goes to the start of the prompt and the rest of your text
 stays. When nothing matches, the menu says so, and Escape closes it until the

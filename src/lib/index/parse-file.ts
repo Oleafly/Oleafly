@@ -1,3 +1,4 @@
+import { maskClosedLatexRegions } from "@oleafly/editor/latex-analysis";
 import {
   insideLatexDefinition,
   latexHeadingTitleBrace,
@@ -326,15 +327,16 @@ function collectInputEdges(sink: SymSink, dir: string): void {
   }
 }
 
-export function parseFile(path: string, rawText: string): FileSymbols {
+export function parseFile(path: string, rawText: string, latexCode?: string): FileSymbols {
   if (path.toLowerCase().endsWith(".typ")) return parseTypstFile(path, rawText);
   if (/\.(?:md|markdown|qmd|rmd)$/i.test(path)) return parseMarkdownFile(path, rawText);
-  const text = maskComments(rawText);
+  const bibliography = path.endsWith(".bib");
+  const text = bibliography ? maskComments(rawText) : (latexCode ?? maskClosedLatexRegions(rawText));
   const defs: Sym[] = [];
   const uses: Sym[] = [];
   const sink: SymSink = { path, text, defs, uses, lineAt: lineIndex(text) };
 
-  if (path.endsWith(".bib")) {
+  if (bibliography) {
     collectBibEntries(sink);
     return { file: path, defs, uses };
   }

@@ -175,6 +175,20 @@ describe("language service hover", () => {
     expect(dom?.textContent).toBe("Markdown");
   });
 
+  it("shows what a label points at as it is printed", async () => {
+    const text = String.raw`\ref{sec:a}`;
+    const read = async (contents: unknown, active?: string) => {
+      activate(text, active);
+      client.requestHover.mockResolvedValueOnce({ contents });
+      return (await hoverDom(editor(text, []), 6))?.textContent;
+    };
+    const plain = (value: string) => ({ kind: "plaintext", value });
+    expect(await read(plain(String.raw`Section 1\,.\enspace (Introduction)`))).toBe("Section 1 . (Introduction)");
+    expect(await read(plain(String.raw`Figure 1: A \emph{nice} plot`))).toBe("Figure 1: A nice plot");
+    expect(await read({ kind: "markdown", value: String.raw`\emph{x}` })).toBe(String.raw`\emph{x}`);
+    expect(await read(plain(String.raw`\emph{x}`), "main.typ")).toBe(String.raw`\emph{x}`);
+  });
+
   it("links a package hover to its CTAN page", async () => {
     const text = "\\usepackage{amsmath}\n";
     activate(text);

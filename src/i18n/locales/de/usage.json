@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Nutzungsbericht",
     "description": "Erfasste Token-Aktivität nach Projekt, Agent, Anbieter, Modell und Sitzung.",
+    "overall": "Gesamt",
+    "currentChat": "Aktueller Chat",
     "from": "Von",
     "through": "Bis",
     "quickRangesLegend": "Schnellauswahl",
@@ -13,8 +15,11 @@
     "loadFailed": "Der Nutzungsbericht konnte nicht geladen werden.",
     "loadFailedHint": "Versuchen Sie es gleich noch einmal.",
     "tryAgain": "Erneut versuchen",
-    "emptyTitle": "Für diese Filter wurde keine Nutzung erfasst.",
-    "emptyDescription": "Ändern Sie den Zeitraum oder entfernen Sie einen Filter."
+    "emptyTitle": "Für diese Filter wurde keine Nutzung erfasst",
+    "emptyDescription": "Ändern Sie den Zeitraum oder entfernen Sie einen Filter",
+    "clearFilters": "Filter leeren",
+    "noneTitle": "Noch keine Nutzung",
+    "noneDescription": "Token und Kosten erscheinen hier nach Ihrer ersten Nachricht"
   },
   "quickRanges": {
     "days7": "7 T",

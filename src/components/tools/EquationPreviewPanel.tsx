@@ -9,7 +9,8 @@ import { useCopyStatus, type CopyStatus } from "@/components/ui/use-copy-status"
 import { CodeField } from "@/components/tools/CodeField";
 import { ToolSplitView } from "@/components/tools/ToolWorkspace";
 import { latexMathLanguage } from "@/components/editor/cm/latex";
-import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TAB_HIGHLIGHT, tabsListVariants } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { logError } from "@/lib/log";
 import { i18n } from "@/i18n";
@@ -319,8 +320,8 @@ export function EquationPreviewPanel({
               ? t(($) => $.researchTools.equation.sourceHeadingTypst)
               : t(($) => $.researchTools.equation.sourceHeading)}
           </span>
-          <div className="relative isolate flex h-7 items-center rounded-full bg-muted p-0.5 text-xs font-medium">
-            <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
+          <div className={cn(tabsListVariants({ size: "sm" }), "h-7 text-xs font-medium")}>
+            <SlidingHighlight column className={TAB_HIGHLIGHT} />
             <button
               type="button"
               aria-pressed={!display}

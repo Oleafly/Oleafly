@@ -408,6 +408,9 @@ describe("settings search tabs", () => {
     expect(settingsTabFor(["settings", "data", "recycleBin"])).toBe("local");
     expect(settingsTabFor(["settings", "data", "danger"])).toBe("local");
     expect(settingsTabFor(["checkpoints", "afterCompile"])).toBe("local");
+    expect(settingsTabFor(["settings", "general", "spellcheck"])).toBe("general");
+    expect(settingsTabFor(["settingsFile", "view"])).toBe("general");
+    expect(settingsTabFor(["shellCommand"])).toBe("system");
   });
 
   it("points every tab entry at rows the index has", () => {

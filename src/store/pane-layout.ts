@@ -191,7 +191,19 @@ function withIds(root: PaneSplit, legacy = false): PaneSplit {
     const shaped = legacy ? legacyIdOf(children) : null;
     return split(shaped && !used.has(shaped) ? claim(shaped) : fresh(), node.direction, children, node.sizes);
   };
-  return rebuild(root) as PaneSplit;
+  return merged(rebuild(root)) as PaneSplit;
+}
+
+function merged(node: PaneNode): PaneNode {
+  if (isLeaf(node)) return node;
+  const children = node.children.map(merged);
+  const entries = children.flatMap((child, index) => {
+    const size = node.sizes[index] ?? 0;
+    if (isLeaf(child) || child.direction !== node.direction || child.id === DOCUMENT_SPLIT.id) return [{ child, size }];
+    return child.children.map((inner, at) => ({ child: inner, size: (size * (child.sizes[at] ?? 0)) / 100 }));
+  });
+  if (entries.length === children.length) return children.every((child, index) => child === node.children[index]) ? node : { ...node, children };
+  return split(node.id, node.direction, entries.map((entry) => entry.child), normalizeSizes(entries.map((entry) => entry.size), entries.length));
 }
 
 type Path = readonly number[];

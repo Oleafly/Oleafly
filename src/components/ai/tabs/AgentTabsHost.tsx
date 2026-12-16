@@ -1,10 +1,11 @@
+import { DragMark } from "@oleafly/workspace/DragMark";
 import type { Rect } from "@oleafly/workspace/geometry";
 import { FIRST_GROUP, groupHolding } from "@oleafly/workspace/groups";
 import { hiddenViewClass } from "@oleafly/workspace/retention";
 import { memo, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { DockLanding } from "@/components/layout/dock-landing";
+import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { usePruneAgentTabs, useChatTreeSync } from "@/components/ai/trees/use-chat-tree-sync";
 import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
@@ -21,7 +22,6 @@ import {
 } from "./agent-tabs";
 import { AgentTabsBar, agentTabDomId, agentTabPanelId } from "./AgentTabsBar";
 import { AgentTabView } from "./AgentTabView";
-import { useAssistantBesideSidebar } from "./beside-sidebar";
 import { LazyAgentTabGroups, loadedAgentTabGroups } from "./load-agent-tab-groups";
 import { useKeptAgentTabs } from "./use-kept-agent-tabs";
 
@@ -77,9 +77,9 @@ export function AgentTabsHost({ sidebarToggle = false }: Readonly<{ sidebarToggl
   const holds = useCallback((id: string) => held.includes(id), [held]);
   const [pinned, setPinned] = useState<string | null>(null);
   const layers = useKeptAgentTabs(ids, shown, holds, pinned);
-  const besideSidebar = useAssistantBesideSidebar();
+  const togglePane = useSidebarTogglePane();
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
-  const toggle = sidebarToggle && besideSidebar;
+  const toggle = sidebarToggle && togglePane === "assistant";
   const hostRef = useRef<HTMLDivElement>(null);
   const [rects, setRects] = useState(NO_RECTS);
   const [landing, setLanding] = useState<Rect | null>(null);
@@ -144,7 +144,7 @@ export function AgentTabsHost({ sidebarToggle = false }: Readonly<{ sidebarToggl
           );
         })}
       </div>
-      <DockLanding rect={landing} />
+      {landing && <DragMark kind="landing" rect={landing} data-dock-landing="" />}
     </div>
   );
 }

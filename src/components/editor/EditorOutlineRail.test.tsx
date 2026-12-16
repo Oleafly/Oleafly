@@ -135,6 +135,31 @@ describe("EditorOutlineRail", () => {
     expect(screen.queryByTestId("outline-rail")).toBeNull();
   });
 
+  it("keeps one mark for each heading, and the focused one, while text is typed above them", () => {
+    const sections: readonly Section[] = [...THESIS, ["main.tex", 900, 1, "4. Conclusion"]];
+    mount("main.tex", { sections });
+    const before = marks();
+    expect(before).toHaveLength(5);
+    act(() => before[3].focus());
+    for (const typed of [1, 2, 3]) {
+      const moved = sections.map(([file, from, level, title]): Section => [file, from + typed, level, title]);
+      act(() => useIndexStore.setState({ index: indexOf(moved, [["main.tex", 500 + typed, "ch1.tex"]]) as never }));
+    }
+    expect(marks()).toEqual(before);
+    expect(marks()[3]).toHaveFocus();
+  });
+
+  it("marks a heading made by a project command, but not one the document only shows", () => {
+    const source = String.raw`\newcommand{\unit}[1]{\section{#1}}
+\unit{First}
+\begin{verbatim}
+\unit{Shown}
+\end{verbatim}
+\unit{Second}`;
+    mount("main.tex", { sections: [], includes: [], texts: { "main.tex": source } });
+    expect(marks().map((mark) => mark.getAttribute("aria-label"))).toEqual(["First", "Second"]);
+  });
+
   it("takes its own column while it is shown", () => {
     const { unmount } = mount("main.tex");
     const { style } = (editor.view as { dom: HTMLElement }).dom;

@@ -1,11 +1,13 @@
 import type { DragPoint } from "./drag";
-import { contains, relativeRect, slotAlong, zoneAt, zoneRect, type Rect } from "./geometry";
+import { clamp, clipRect, contains, markRect, placeAlong, relativeRect, zoneAt, zoneRect, type Rect } from "./geometry";
 import type { DropTarget, DropZone } from "./layout";
 
-export const DROP_BAR_PX = 2;
 export const DOCK_STRIP = "data-dock-strip";
 export const DOCK_BODY = "data-dock-body";
 const ITEM = "data-reorder-item";
+const TAB_GAP_PX = 4;
+const MIN_TAB_PX = 12;
+const NEW_TAB_PX = 128;
 
 export interface DockSize {
   width: number;
@@ -16,6 +18,7 @@ export interface StripProbe {
   groupId: string;
   box: Rect;
   tabs: Rect[];
+  own: number;
 }
 
 export interface BodyProbe {
@@ -25,7 +28,7 @@ export interface BodyProbe {
 
 export interface DockDrop {
   target: DropTarget;
-  indicator: Rect;
+  indicator: Rect | null;
 }
 
 export interface DockGesture {
@@ -40,30 +43,41 @@ export interface DockOptions {
   land: (target: DropTarget) => void;
 }
 
-function clamp(value: number, low: number, high: number): number {
-  return Math.min(Math.max(value, low), Math.max(low, high));
+export function probeStrip(strip: HTMLElement, groupId: string, attribute: string, id: string, origin: DOMRect): StripProbe {
+  const items = [...strip.querySelectorAll<HTMLElement>(`[${attribute}]`)];
+  const box = relativeRect(strip, origin);
+  const list = items[0]?.parentElement;
+  const shown = list ? clipRect(relativeRect(list, origin), box) : box;
+  return {
+    groupId,
+    box,
+    tabs: items.map((item) => clipRect(relativeRect(item, origin), shown)),
+    own: items.findIndex((item) => item.getAttribute(attribute) === id),
+  };
 }
 
-function insertEdge(tabs: readonly Rect[], index: number, box: Rect): number {
-  if (index < tabs.length) return tabs[index].left;
+function afterLast({ box, tabs }: StripProbe, size: DockSize | undefined): Rect {
+  const end = box.left + box.width;
   const last = tabs.at(-1);
-  return last ? last.left + last.width : box.left;
+  const left = last ? clamp(last.left + last.width + TAB_GAP_PX, box.left, end - MIN_TAB_PX) : box.left;
+  const height = Math.min(size?.height ?? box.height, box.height);
+  return {
+    left,
+    top: last?.top ?? box.top + (box.height - height) / 2,
+    width: Math.min(size?.width ?? NEW_TAB_PX, end - left),
+    height: last?.height ?? height,
+  };
 }
 
-export function stripDrop(probe: StripProbe, x: number, y: number, mark?: DockSize): DockDrop | null {
-  const { groupId, box, tabs } = probe;
+export function stripDrop(probe: StripProbe, x: number, y: number, size?: DockSize): DockDrop | null {
+  const { groupId, box, tabs, own } = probe;
   if (!contains(box, x, y)) return null;
-  const index = slotAlong(tabs, x, "x");
-  const width = mark?.width ?? DROP_BAR_PX;
-  const height = Math.min(mark?.height ?? box.height, box.height);
+  const under = placeAlong(tabs, x);
+  const place = own < 0 ? under : Math.min(under, tabs.length - 1);
+  const index = own >= 0 && place > own ? place + 1 : place;
   return {
     target: { groupId, zone: "center", index },
-    indicator: {
-      left: clamp(insertEdge(tabs, index, box) - width / 2, box.left, box.left + box.width - width),
-      top: box.top + (box.height - height) / 2,
-      width,
-      height,
-    },
+    indicator: place === own ? null : (tabs[place] ?? afterLast(probe, size)),
   };
 }
 
@@ -78,28 +92,15 @@ export function bodyDrop(probe: BodyProbe, x: number, y: number, minimum?: DockS
   if (!contains(box, x, y)) return null;
   const nearest = zoneAt(box, x, y);
   const zone = minimum && !splitFits(box, nearest, minimum) ? "center" : nearest;
-  return { target: { groupId, zone }, indicator: zoneRect(box, zone) };
+  return { target: { groupId, zone }, indicator: markRect(zoneRect(box, zone)) };
 }
 
 export function dockGesture(root: HTMLElement, id: string, options: DockOptions): DockGesture {
   const origin = root.getBoundingClientRect();
-  let own: string | null = null;
-  let ownTabs = 0;
-  let mark: DockSize | undefined;
-  const strips: StripProbe[] = [];
-  for (const strip of root.querySelectorAll<HTMLElement>(`[${DOCK_STRIP}]`)) {
-    const groupId = strip.getAttribute(DOCK_STRIP) ?? "";
-    const items = [...strip.querySelectorAll<HTMLElement>(`[${ITEM}]`)];
-    const dragged = items.find((item) => item.getAttribute(ITEM) === id);
-    if (dragged) {
-      own = groupId;
-      ownTabs = items.length;
-      const { width, height } = dragged.getBoundingClientRect();
-      mark = { width, height };
-    }
-    const tabs = items.filter((item) => item !== dragged).map((item) => relativeRect(item, origin));
-    strips.push({ groupId, box: relativeRect(strip, origin), tabs });
-  }
+  const strips = [...root.querySelectorAll<HTMLElement>(`[${DOCK_STRIP}]`)].map((strip) =>
+    probeStrip(strip, strip.getAttribute(DOCK_STRIP) ?? "", ITEM, id, origin),
+  );
+  const home = strips.find((strip) => strip.own >= 0);
   const bodies: BodyProbe[] = [...root.querySelectorAll<HTMLElement>(`[${DOCK_BODY}]`)].map((body) => ({
     groupId: body.getAttribute(DOCK_BODY) ?? "",
     box: relativeRect(body, origin),
@@ -112,11 +113,11 @@ export function dockGesture(root: HTMLElement, id: string, options: DockOptions)
   const overStrip = (x: number, y: number): boolean | null => {
     const strip = strips.find((candidate) => contains(candidate.box, x, y));
     if (!strip) return null;
-    if (strip.groupId === own) {
+    if (strip === home) {
       place(null);
       return false;
     }
-    place(stripDrop(strip, x, y, mark));
+    place(stripDrop(strip, x, y, home?.tabs[home.own]));
     return true;
   };
   return {
@@ -128,7 +129,7 @@ export function dockGesture(root: HTMLElement, id: string, options: DockOptions)
       for (const body of bodies) {
         const drop = bodyDrop(body, x, y, options.minimum);
         if (!drop) continue;
-        const stays = body.groupId === own && (drop.target.zone === "center" || ownTabs < 2);
+        const stays = body.groupId === home?.groupId && (drop.target.zone === "center" || home.tabs.length < 2);
         place(stays ? null : drop);
         return true;
       }

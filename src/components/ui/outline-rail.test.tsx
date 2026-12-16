@@ -27,7 +27,6 @@ function Rail({
   return (
     <OutlineRail
       items={items}
-      itemKey={(item) => item.title}
       row={(item) => ({ label: item.title, detail: "p.3" })}
       excerpt={(item) => `About ${item.title}`}
       onSelect={(item) => onSelect(item.title)}
@@ -61,6 +60,11 @@ describe("railMarks", () => {
 });
 
 describe("OutlineRail", () => {
+  it("never paints a background behind the marks, hovered or not", () => {
+    render(<Rail items={[heading(1, "A"), heading(1, "B")]} />);
+    expect(screen.getByRole("toolbar", { name: TITLE }).className).not.toMatch(/(?:^|[\s:])bg-/u);
+  });
+
   const items = [heading(1, "Intro"), heading(2, "Methods"), heading(1, "Results")];
 
   it("names each mark, previews the one under the pointer and reports the chosen one", () => {

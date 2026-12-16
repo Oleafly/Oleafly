@@ -6,6 +6,7 @@ import { selectActiveAgentTabId, selectAgentTabs, useAgentTabs } from "@/compone
 import { AgentTabsBar } from "@/components/ai/tabs/AgentTabsBar";
 import { DEFAULT_PANE_LAYOUT, usePaneLayoutStore, type PaneId } from "@/store/pane-layout";
 import { useSettingsStore } from "@/store/settings";
+import { EditorTabRow } from "@/components/editor/EditorTabStrip";
 import { PaneReorderProvider } from "./pane-reorder";
 import { SidebarCollapseToggle } from "./WorkspaceControls";
 
@@ -48,6 +49,22 @@ describe("controls that point at a pane's side", () => {
     expect(toggle().querySelector("svg.lucide-panel-right")).not.toBeNull();
     act(() => usePaneLayoutStore.getState().reset());
     expect(toggle().querySelector("svg.lucide-panel-left")).not.toBeNull();
+  });
+});
+
+describe("the editor's sidebar toggle", () => {
+  it("shows only while the editor itself sits next to the sidebar", () => {
+    useSettingsStore.setState({ viewMode: "split", workspaceHidden: false, chatFloating: false });
+    render(
+      <EditorTabRow toggle actions={null}>
+        {null}
+      </EditorTabRow>,
+    );
+    expect(screen.getByRole("button")).toBeInTheDocument();
+    act(() => usePaneLayoutStore.getState().move("assistant", { kind: "pane", pane: "sidebar", side: "right" }));
+    expect(screen.queryByRole("button")).toBeNull();
+    act(() => useSettingsStore.setState({ assistantOpen: false }));
+    expect(screen.getByRole("button")).toBeInTheDocument();
   });
 });
 

@@ -166,6 +166,12 @@ describe("renderLatexOutlineTitle", () => {
     expect(renderLatexOutlineTitle(String.raw`\nameref{missing}`, new Map(), labels)).toBe("missing");
   });
 
+  it("turns a spacing command into a space", () => {
+    expect(renderLatexOutlineTitle(String.raw`5\,.\enspace Touchdown Planner`)).toBe("5 . Touchdown Planner");
+    expect(renderLatexOutlineTitle(String.raw`A\quad B\qquad{}C\hspace{1em}D\hspace*{2pt}E\thinspace F`)).toBe("A B C D E F");
+    expect(renderLatexOutlineTitle(String.raw`\quadratic forms`)).toBe(String.raw`\quadratic forms`);
+  });
+
   it("turns a non breaking space into a space", () => {
     expect(renderLatexOutlineTitle("a~b~~c")).toBe("a b c");
   });

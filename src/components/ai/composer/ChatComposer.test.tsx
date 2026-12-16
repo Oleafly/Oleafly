@@ -556,6 +556,7 @@ describe("ChatComposer", () => {
     const chip = within(shell).getByTestId("composer-context-chip");
     const [tile, row] = within(shell).getAllByTestId("composer-attachment");
     for (const part of [chip, tile, row]) {
+      expect(part.closest("[data-composer-extra]")).not.toBeNull();
       expect(part.compareDocumentPosition(textarea()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });

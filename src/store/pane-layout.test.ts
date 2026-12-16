@@ -172,6 +172,24 @@ describe("moving a pane", () => {
     expect([document.id, panelIdOf(document)]).toEqual(["document", "editorpdf"]);
   });
 
+  it("puts a pane moved back beside its neighbour in that neighbour's row, not in a group of their own", () => {
+    const under = movePane(DEFAULT_PANE_LAYOUT, "assistant", { kind: "pane", pane: "pdf", side: "bottom" });
+    expect(key(under)).toBe("column(row(sidebar,row(editor,column(pdf,assistant))),terminal)");
+    const beside = movePane(under, "assistant", { kind: "pane", pane: "pdf", side: "right" });
+    expect(key(beside)).toBe("column(row(sidebar,row(editor,pdf,assistant)),terminal)");
+    sizesAddUp(beside);
+  });
+
+  it("merges a saved group into the row around it and keeps every pane's share", () => {
+    const pair = { id: "s1", direction: "row", children: [{ pane: "pdf" }, { pane: "assistant" }], sizes: [50, 50] };
+    const document = { id: "document", direction: "row", children: [{ pane: "editor" }, pair], sizes: [60, 40] };
+    const row = { id: "horizontal", direction: "row", children: [{ pane: "sidebar" }, document], sizes: [20, 80] };
+    const root = { id: "s2", direction: "column", children: [row, { pane: "terminal" }], sizes: [75, 25] };
+    const layout = parsePaneLayout(JSON.stringify({ version: 2, root }));
+    expect(key(layout)).toBe("column(row(sidebar,row(editor,pdf,assistant)),terminal)");
+    expect(parentSplitOf(layout, "assistant")).toMatchObject({ id: "document", sizes: [60, 20, 20] });
+  });
+
   it("tells whether a move would change the arrangement", () => {
     expect(moveChanges(DEFAULT_PANE_LAYOUT, "terminal", { kind: "edge", side: "bottom" })).toBe(false);
     expect(moveChanges(DEFAULT_PANE_LAYOUT, "editor", { kind: "pane", pane: "pdf", side: "left" })).toBe(false);
@@ -234,8 +252,9 @@ describe("reading a saved layout", () => {
       ],
     };
     const layout = parsePaneLayout(JSON.stringify(legacy));
-    expect(key(layout)).toBe("row(sidebar,row(editor,column(pdf,terminal)),assistant)");
-    expect(splitsOf(layout).map((node) => node.id)).toEqual(["s3", "s2", "s1"]);
+    expect(key(layout)).toBe("row(sidebar,editor,column(pdf,terminal),assistant)");
+    expect(layout.sizes).toEqual([20, 26, 26, 28]);
+    expect(splitsOf(layout).map((node) => node.id)).toEqual(["s3", "s1"]);
     const stacked = parsePaneLayout(
       JSON.stringify({
         direction: "column",

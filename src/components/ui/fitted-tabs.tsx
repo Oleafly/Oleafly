@@ -28,7 +28,7 @@ function TabLabel<T extends string>({ tab, probe = false }: Readonly<{ tab: Fitt
 function neededWidth(probe: HTMLElement): number {
   const tabs = [...probe.children] as HTMLElement[];
   const widest = Math.max(0, ...tabs.map((tab) => tab.offsetWidth));
-  const chrome = probe.scrollWidth - tabs.reduce((sum, tab) => sum + tab.offsetWidth, 0);
+  const chrome = probe.offsetWidth - tabs.reduce((sum, tab) => sum + tab.offsetWidth, 0);
   return chrome + widest * tabs.length;
 }
 

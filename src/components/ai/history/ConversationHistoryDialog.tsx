@@ -1,4 +1,4 @@
-import { MessageCircleMore, Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { type KeyboardEvent, type ReactElement, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RenameField } from "@/components/ai/header/RenameField";
@@ -6,6 +6,7 @@ import { type AgentConversationRef, conversationKey, useAgentTabs } from "@/comp
 import { useAcpCatalog } from "@/components/ai/use-agent-targets";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { SearchField } from "@/components/ui/search-field";
@@ -306,9 +307,8 @@ export function ConversationHistoryDialog({
   } else if (entries.length === 0) {
     body = (
       <EmptyState
-        size="compact"
         className="py-10"
-        icon={<MessageCircleMore aria-hidden className="size-6 text-muted-foreground" />}
+        icon={<EmptyArt name={searching ? "noMatches" : "chats"} />}
         title={searching ? t(($) => $.ai.history.emptySearch) : t(($) => $.ai.history.emptyProject)}
       />
     );

@@ -152,8 +152,25 @@ function sidebarMaximumPercent(groupPx: number, appFontSize: number): number {
   return Math.max(minimum, share(fileSidebarWidth(appFontSize) * SIDEBAR_MAX_WIDTHS, groupPx, SIDEBAR_MAX_SHARE, SIDEBAR_MAX_SHARE));
 }
 
+const PANE_WIDTHS: Readonly<Partial<Record<PaneId, (appFontSize: number) => number>>> = {
+  sidebar: fileSidebarWidth,
+  assistant: assistantMinimumWidth,
+};
+
+function neededWidth(node: PaneNode, config: PaneTreeConfig): number {
+  if (isLeaf(node)) return PANE_WIDTHS[node.pane]?.(config.appFontSize) ?? 0;
+  const widths = renderedChildren(node, config.shown).map((child) => neededWidth(child, config));
+  return node.direction === "row" ? widths.reduce((sum, width) => sum + width, 0) : Math.max(0, ...widths);
+}
+
+function splitLimits(node: PaneSplit, row: boolean, groupPx: number, config: PaneTreeConfig): PanelLimits {
+  const limits = SPLIT_LIMITS[node.id] ?? { minSize: 10 };
+  const needed = row ? share(neededWidth(node, config), groupPx, 0, 55) : 0;
+  return needed > (limits.minSize ?? 0) ? { ...limits, minSize: needed } : limits;
+}
+
 function limitsFor(node: PaneNode, row: boolean, groupPx: number, config: PaneTreeConfig): PanelLimits {
-  if (!isLeaf(node)) return SPLIT_LIMITS[node.id] ?? { minSize: 10 };
+  if (!isLeaf(node)) return splitLimits(node, row, groupPx, config);
   switch (node.pane) {
     case "sidebar":
       if (!row) return { minSize: 10 };

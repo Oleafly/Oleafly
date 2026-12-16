@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { KeyRound, LogIn, RefreshCw, SquareTerminal } from "lucide-react";
+import Claude from "@lobehub/icons/es/Claude/components/Color";
+import Gemini from "@lobehub/icons/es/Gemini/components/Color";
+import GithubCopilot from "@lobehub/icons/es/GithubCopilot/components/Mono";
+import Google from "@lobehub/icons/es/Google/components/Color";
+import OpenAI from "@lobehub/icons/es/OpenAI/components/Mono";
+import VertexAI from "@lobehub/icons/es/VertexAI/components/Color";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +17,20 @@ import { describeError } from "@/lib/app-error";
 import { cn } from "@/lib/utils";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useTerminalsStore, type TerminalTab } from "@/store/terminals";
+
+const BRANDS = [
+  [/\bvertex\b/iu, VertexAI],
+  [/\bgoogle\b/iu, Google],
+  [/\bgemini\b/iu, Gemini],
+  [/\bclaude\b|anthropic/iu, Claude],
+  [/chatgpt|openai|codex/iu, OpenAI],
+  [/github|copilot/iu, GithubCopilot],
+] as const;
+
+function MethodIcon({ name, fallback: Fallback }: Readonly<{ name: string; fallback: typeof LogIn }>) {
+  const Brand = BRANDS.find(([pattern]) => pattern.test(name))?.[1];
+  return Brand ? <Brand aria-hidden size={14} /> : <Fallback aria-hidden className="size-3.5" />;
+}
 
 function isTerminalMethod(method: AcpAuthMethod): boolean {
   return method.kind === "terminal" || !!method.terminalCommand;
@@ -177,7 +197,7 @@ export function AcpSignIn({
           .map((method) =>
             isTerminalMethod(method) ? (
               <Button key={method.id} variant="secondary" size="sm" type="button" disabled={busy} onClick={() => openTerminal(method)}>
-                <SquareTerminal aria-hidden className="size-3.5" />
+                <MethodIcon name={method.name} fallback={SquareTerminal} />
                 {t(($) => $.ai.acp.signIn.inTerminal, { name: method.terminalCommand?.label ?? method.name })}
               </Button>
             ) : (
@@ -191,7 +211,7 @@ export function AcpSignIn({
                   useAcpSessionsStore.getState().setSnapshot(await acpAuthenticate(projectId, session.id, method.id));
                 })}
               >
-                <LogIn aria-hidden className="size-3.5" />
+                <MethodIcon name={method.name} fallback={LogIn} />
                 {method.name}
               </Button>
             ),

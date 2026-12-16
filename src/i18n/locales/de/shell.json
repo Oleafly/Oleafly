@@ -1163,6 +1163,9 @@
       "preflightHints": {
         "label": "Preflight-Hinweise im Editor",
         "description": "Markiert Preflight-Prüfungen im LaTeX- und Typst-Quelltext, etwa fehlenden Alternativtext oder Farbe als einziges Unterscheidungsmerkmal. Ist das ausgeschaltet, listet das Preflight-Panel sie weiterhin auf. Unterstreichungen zum Schreibstil haben dort einen eigenen Schalter."
+      },
+      "tabs": {
+        "system": "System"
       }
     },
     "help": {
@@ -1573,7 +1576,7 @@
     "notNow": "Nicht jetzt",
     "added": "Hinzugefügt. Der Befehl ist jetzt im Menü „Dienste“ im Finder. Um ihn auch unter Schnellaktionen zu nutzen, klicken Sie mit der rechten Maustaste auf einen Ordner und aktivieren Sie ihn unter Schnellaktionen › Anpassen.",
     "addedInQuickActions": "Hinzugefügt. Klicken Sie mit der rechten Maustaste auf einen Ordner, dann finden Sie den Befehl unter Schnellaktionen.",
-    "failed": "Das Hinzufügen ist fehlgeschlagen. Sie können es unter Einstellungen › Allgemein erneut versuchen."
+    "failed": "Das Hinzufügen ist fehlgeschlagen. Sie können es unter Einstellungen › Allgemein › System erneut versuchen."
   },
   "typstMigration": {
     "title": "In ein Typst-Projekt umwandeln",
@@ -1876,7 +1879,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1887,7 +1890,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Seitenleiste",

@@ -52,7 +52,8 @@ import {
 import { toolName } from "@/lib/tool-catalog";
 import { bytesToBase64 } from "@/lib/base64";
 import { Spinner } from "@/components/ui/spinner";
-import { ACCENT_HIGHLIGHT, ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { ACCENT_HIGHLIGHT_TEXT, SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TAB_HIGHLIGHT, tabsListVariants } from "@/components/ui/tabs";
 import { useEditorThemeId } from "@/hooks/use-editor-theme";
 
 function pngFileName(value: string): string | null {
@@ -343,9 +344,9 @@ export function EquationToolView() {
 
         <fieldset
           aria-label={t(($) => $.researchTools.equation.mathLanguage)}
-          className="relative isolate m-0 flex h-7 items-center rounded-full border-0 bg-muted p-0.5 text-xs font-medium"
+          className={cn(tabsListVariants({ size: "sm" }), "h-7 text-xs font-medium")}
         >
-          <SlidingHighlight className={`rounded-full ${ACCENT_HIGHLIGHT}`} />
+          <SlidingHighlight column className={TAB_HIGHLIGHT} />
           {(["latex", "typst"] as const).map((option) => (
             <button
               key={option}

@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Rapport d'utilisation",
     "description": "Activité de jetons enregistrée par projet, agent, fournisseur, modèle et session.",
+    "overall": "Global",
+    "currentChat": "Discussion actuelle",
     "from": "Du",
     "through": "Au",
     "quickRangesLegend": "Périodes rapides",
@@ -13,8 +15,11 @@
     "loadFailed": "Le rapport d'utilisation n'a pas pu être chargé.",
     "loadFailedHint": "Réessayez dans un instant.",
     "tryAgain": "Réessayer",
-    "emptyTitle": "Aucune utilisation enregistrée pour ces filtres.",
-    "emptyDescription": "Modifiez la période ou retirez un filtre."
+    "emptyTitle": "Aucune utilisation enregistrée pour ces filtres",
+    "emptyDescription": "Modifiez la période ou retirez un filtre",
+    "clearFilters": "Effacer les filtres",
+    "noneTitle": "Aucune utilisation pour l'instant",
+    "noneDescription": "Les jetons et le coût s'affichent ici après votre premier message"
   },
   "quickRanges": {
     "days7": "7 j",

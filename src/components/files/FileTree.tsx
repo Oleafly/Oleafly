@@ -33,6 +33,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
+import { DragMark } from "@oleafly/workspace/DragMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -212,6 +213,26 @@ function remapTreePath(path: string, from: string, to: string): string {
 }
 
 const ROOT = "__root__";
+const WHOLE_TREE = { left: 4, top: 4, width: "calc(100% - 8px)", height: "calc(100% - 8px)" };
+
+function movedPath(from: string, toDir: string): string | null {
+  const name = from.split("/").pop() ?? from;
+  const to = toDir ? `${toDir}/${name}` : name;
+  return to === from || toDir === from || toDir.startsWith(`${from}/`) ? null : to;
+}
+
+function landingFor(from: string | null, over: string | null): string | null {
+  if (over === null || from === null) return over;
+  const folder = over === ROOT ? "" : over;
+  return movedPath(from, folder) === null ? null : over;
+}
+
+function treeBlock(items: readonly FlatTreeItem[], path: string): { start: number; count: number } | null {
+  const start = items.findIndex((item) => item.kind === "node" && item.node.path === path);
+  if (start < 0) return null;
+  const after = items.findIndex((item, index) => index > start && item.depth <= items[start].depth);
+  return { start, count: (after < 0 ? items.length : after) - start };
+}
 
 function externalDrag(transfer: DataTransfer): boolean {
   return !carriesTreePath(transfer) && (carriesFiles(transfer) || carriesFilePaths(transfer));
@@ -273,7 +294,10 @@ interface TreeCtx {
     renderedParent: string,
   ) => void;
   onCancelNew: () => void;
-  dragOver: string | null;
+  dragFrom: string | null;
+  landing: string | null;
+  onDragBegin: (path: string, row: HTMLElement) => void;
+  onDragEnd: () => void;
   setDragOver: (p: string | null) => void;
   onMove: (from: string, toDir: string) => void;
   git: GitDecorations;
@@ -334,6 +358,7 @@ export function FileTree({
   const [newValue, setNewValue] = useState("");
   const [renamePath, setRenamePath] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [dragFrom, setDragFrom] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState<string | null>(null);
   const interactionRevision = useRef({
     expanded: 0,
@@ -460,6 +485,7 @@ export function FileTree({
       draftIntent.current = { mode: null, parent: "", value: "" };
       setRenamePath(null);
       setRenameValue("");
+      setDragFrom(null);
       setDragOver(null);
       setConflict(null);
       setResolvingConflict(false);
@@ -598,6 +624,15 @@ export function FileTree({
     markInteraction("dragOver");
     setDragOver(path);
   };
+  const endDrag = () => {
+    setDragFrom(null);
+    updateDragOver(null);
+  };
+  const beginDrag = (path: string, row: HTMLElement) => {
+    setDragFrom(path);
+    row.addEventListener("dragend", endDrag, { once: true });
+  };
+  const landing = landingFor(dragFrom, dragOver);
 
   const renameOrPrompt = async (from: string, to: string, action: "rename" | "move") => {
     const previousInteractionPaths = interactionPaths();
@@ -765,10 +800,8 @@ export function FileTree({
   };
 
   const move = async (from: string, toDir: string) => {
-    const base = from.split("/").pop() ?? from;
-    const to = toDir ? `${toDir}/${base}` : base;
-    if (to === from) return;
-    if (toDir === from || toDir.startsWith(`${from}/`)) return;
+    const to = movedPath(from, toDir);
+    if (to === null) return;
     const destination = await renameOrPrompt(from, to, "move");
     if (destination) {
       if (toDir) expand(toDir);
@@ -894,7 +927,10 @@ export function FileTree({
     onChangeNew: changeNewValue,
     onSubmitNew: submitNew,
     onCancelNew: cancelNew,
-    dragOver,
+    dragFrom,
+    landing,
+    onDragBegin: beginDrag,
+    onDragEnd: endDrag,
     setDragOver: updateDragOver,
     onMove: move,
     git,
@@ -1016,15 +1052,12 @@ export function FileTree({
             onContextMenuCapture={(event) => setMenuNode(menuNodeFor(event.target))}
             role="tree"
             aria-label={t(($) => $.workspace.files.treeAriaLabel)}
-            className={cn(
-              "isolate flex-1 overflow-auto p-1.5",
-              dragOver === ROOT && "rounded-md bg-primary/10"
-            )}
+            className="isolate flex-1 overflow-auto p-1.5"
             onDragEnter={onRootDragOver}
             onDragOver={onRootDragOver}
             onDrop={(e) => {
               e.preventDefault();
-              updateDragOver(null);
+              endDrag();
               if (dropExternal(e.dataTransfer, "", ctx)) return;
               const from = carriesTreePath(e.dataTransfer) ? e.dataTransfer.getData(TREE_DRAG_TYPE) : "";
               if (from) void move(from, "");
@@ -1086,6 +1119,7 @@ export function FileTree({
           )}
         </ContextMenuContent>
         </ContextMenu>
+        {landing === ROOT && <DragMark kind="landing" rect={WHOLE_TREE} data-tree-landing="" />}
         </div>
 
         {treeTruncated && (
@@ -1481,12 +1515,11 @@ function TreeRowGitMark({ node, git }: Readonly<{ node: TreeNode; git: GitDecora
   return node.isDir ? <GitFolderDot meta={meta} /> : <GitStatusBadge meta={meta} />;
 }
 
-function treeRowClass(active: boolean, selected: boolean, dropTarget: boolean): string {
+function treeRowClass(active: boolean, selected: boolean): string {
   return cn(
     "group flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
     active && "bg-sidebar-accent",
     selected && !active && "bg-sidebar-accent/60",
-    dropTarget && "bg-primary/15",
   );
 }
 
@@ -1520,7 +1553,6 @@ function TreeRow({
   const isMain = ctx.mainDoc === node.path;
   const compiles = ctx.compileTarget === node.path;
   const isRenaming = ctx.renamePath === node.path;
-  const isDropTarget = ctx.dragOver === node.path && node.isDir;
   const unreadable = node.unreadable;
   const readOnlyLink = node.readOnly && !node.isDir;
   const expandable = node.isDir && !unreadable;
@@ -1575,6 +1607,7 @@ function TreeRow({
     e.dataTransfer.setData("text/plain", node.path);
     e.dataTransfer.setData(TREE_DRAG_TYPE, node.path);
     e.dataTransfer.effectAllowed = "move";
+    ctx.onDragBegin(node.path, e.currentTarget);
   };
   const onDragOver = (e: ReactDragEvent<HTMLDivElement>) => {
     const external = externalDrag(e.dataTransfer);
@@ -1588,7 +1621,7 @@ function TreeRow({
   const onDrop = (e: ReactDragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    ctx.setDragOver(null);
+    ctx.onDragEnd();
     if (dropExternal(e.dataTransfer, dropDir, ctx)) return;
     const from = carriesTreePath(e.dataTransfer) ? e.dataTransfer.getData(TREE_DRAG_TYPE) : "";
     if (from) ctx.onMove(from, dropDir);
@@ -1609,12 +1642,11 @@ function TreeRow({
       aria-selected={isActive || isSelected}
       aria-disabled={unreadable ? true : undefined}
       title={hint}
-      className={treeRowClass(isActive, isSelected, isDropTarget)}
+      className={treeRowClass(isActive, isSelected)}
       style={{ paddingLeft: `${depth * 12 + 8}px` }}
       onClick={activate}
       onKeyDown={onRowKeyDown}
       onDragStart={onDragStart}
-      onDragEnd={() => ctx.setDragOver(null)}
       onDragEnter={onDragOver}
       onDragOver={onDragOver}
       onDrop={onDrop}
@@ -1682,10 +1714,17 @@ function FlatTreeRows({
   const rows = useRowWindow({ count: items.length, scrollRef, listRef });
   useScrollMemoryLayout(scrollMemory);
   scrollToIndexRef.current = rows.scrollToIndex;
+  const around = (path: string | null) => {
+    const block = path === null ? null : treeBlock(items, path);
+    return block && { left: 0, top: block.start * rows.rowHeight, width: "100%", height: block.count * rows.rowHeight };
+  };
+  const origin = around(ctx.dragFrom);
+  const landing = around(ctx.landing);
   return (
     <div
       ref={listRef}
       role="none"
+      className="relative"
       style={{ paddingTop: rows.paddingTop, paddingBottom: rows.paddingBottom }}
     >
       {items.slice(rows.start, rows.end).map((item) => {
@@ -1727,6 +1766,8 @@ function FlatTreeRows({
           </p>
         );
       })}
+      {origin && <DragMark kind="origin" rect={origin} data-tree-origin={ctx.dragFrom ?? undefined} />}
+      {landing && <DragMark kind="landing" rect={landing} data-tree-landing={ctx.landing ?? undefined} />}
     </div>
   );
 }

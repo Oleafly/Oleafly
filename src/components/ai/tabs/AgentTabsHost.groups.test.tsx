@@ -164,10 +164,10 @@ afterEach(async () => {
 
 describe("agent tab groups in the assistant pane", () => {
   const zones: [DropZone, number, number, string, string[][], Box][] = [
-    ["right", 990, 400, "row", [["a"], ["b"]], { left: 500, top: 36, width: 500, height: 664 }],
-    ["left", 10, 400, "row", [["b"], ["a"]], { left: 0, top: 36, width: 500, height: 664 }],
-    ["bottom", 500, 690, "column", [["a"], ["b"]], { left: 0, top: 368, width: 1000, height: 332 }],
-    ["top", 500, 45, "column", [["b"], ["a"]], { left: 0, top: 36, width: 1000, height: 332 }],
+    ["right", 990, 400, "row", [["a"], ["b"]], { left: 504, top: 40, width: 492, height: 656 }],
+    ["left", 10, 400, "row", [["b"], ["a"]], { left: 4, top: 40, width: 492, height: 656 }],
+    ["bottom", 500, 690, "column", [["a"], ["b"]], { left: 4, top: 372, width: 992, height: 324 }],
+    ["top", 500, 45, "column", [["b"], ["a"]], { left: 4, top: 40, width: 992, height: 324 }],
   ];
 
   it.each(zones)("splits the pane when a tab is dropped on the %s of the chat, and shows where it lands first", (_zone, x, y, way, expected, mark) => {
@@ -176,7 +176,8 @@ describe("agent tab groups in the assistant pane", () => {
 
     drag(b, x, y);
     const shown = landing();
-    expect(shown).toHaveClass("border-primary/60", "bg-primary/10");
+    expect(shown).toHaveClass("border-2", "border-primary", "bg-primary/15");
+    expect(document.querySelector('[data-drag-mark="origin"]')).toHaveClass("border-2", "border-dashed");
     expect(shown?.className).not.toMatch(/\b(outline|ring)\b|\b(outline|ring)-/u);
     expect(shown?.style.left).toBe(`${mark.left}px`);
     expect(shown?.style.top).toBe(`${mark.top}px`);
@@ -246,7 +247,7 @@ describe("agent tab groups in the assistant pane", () => {
     render(<AgentTabsHost />);
 
     drag(a, 900, 18);
-    expect(landing()).not.toBeNull();
+    expect(landing()?.style).toMatchObject({ left: "641px", top: "4px", width: "128px", height: "28px" });
     fireEvent.pointerUp(window);
     expect(shape()).toEqual([[b], [c, a]]);
     expect(store().activeTabId(PROJECT)).toBe(a);
@@ -258,7 +259,7 @@ describe("agent tab groups in the assistant pane", () => {
     expect(shape()).toEqual([[b], [a, c]]);
 
     drag(b, 750, 400);
-    expect(landing()?.style.left).toBe("501px");
+    expect(landing()?.style.left).toBe("505px");
     fireEvent.pointerUp(window);
     expect(selectAgentTabGroups(PROJECT)(useAgentTabs.getState())).toBeNull();
     expect(shape()).toEqual([[a, c, b]]);

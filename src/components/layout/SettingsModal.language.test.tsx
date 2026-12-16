@@ -41,6 +41,16 @@ describe("Settings language picker", () => {
     expect(screen.getByRole("button", { name: `About ${enSettings.language.label}` })).toHaveAttribute("data-testid", "info-hint");
   });
 
+  it("keeps the everyday options on the General tab and the system integration on its own", () => {
+    render(<SettingsModal />);
+    expect(screen.getByTestId("general-tab-general")).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByTestId("settings-system-integration")).toBeNull();
+
+    fireEvent.mouseDown(screen.getByTestId("general-tab-system"), { button: 0 });
+    expect(screen.getByTestId("settings-system-integration")).toBeInTheDocument();
+    expect(screen.queryByTestId("settings-language")).toBeNull();
+  });
+
   it("re-renders in the active language without a reload", async () => {
     render(<SettingsModal />);
     await applyLocale("zh-Hans");

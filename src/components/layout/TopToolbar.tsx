@@ -101,7 +101,7 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
-import { useAssistantBesideSidebar } from "@/components/ai/tabs/beside-sidebar";
+import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 
 const OverleafSyncButton = lazy(() =>
   import("@/components/layout/overleaf-sync/OverleafSyncButton").then((module) => ({
@@ -544,7 +544,7 @@ export function TopToolbar() {
   const setViewMode = useSettingsStore((s) => s.setViewMode);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
-  const assistantHasSidebarToggle = useAssistantBesideSidebar();
+  const sidebarToggleHere = useSidebarTogglePane() === null;
   const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
   const paneLayoutMoved = usePaneLayoutStore((s) => !isDefaultPaneLayout(s.layout));
   const fullscreen = useFullscreen();
@@ -950,7 +950,7 @@ export function TopToolbar() {
           <ProjectHistoryActions />
         </ToolbarAction>
         <CollabShareSlot />
-        {workspaceHidden && !assistantHasSidebarToggle && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
+        {sidebarToggleHere && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
         <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} layoutControl={layoutControl}>
           {hideExport && <DropdownMenuSub onOpenChange={(open) => { if (open) prepareExportMenu(); }}>
             <DropdownMenuSubTrigger><Download className="mr-2 size-4" />{t(($) => $.shell.toolbar.export)}</DropdownMenuSubTrigger>
