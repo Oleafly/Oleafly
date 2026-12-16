@@ -38,7 +38,7 @@ function ltrGroupsEnd(text: string, at: number, groups: Readonly<Record<string, 
 
 function closingEnd(text: string, closing: string, from: number): number | null {
   for (let at = text.indexOf(closing, from); at >= 0; at = text.indexOf(closing, at + 1)) {
-    if (text[at - 1] !== "\\" || closing[0] === "\\") return at + closing.length;
+    if (text[at - 1] !== "\\" || closing.startsWith("\\")) return at + closing.length;
   }
   return null;
 }
