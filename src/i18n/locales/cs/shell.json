@@ -1191,6 +1191,9 @@
       "preflightHints": {
         "label": "Nápovědy předletové kontroly v editoru",
         "description": "Označuje v kódu LaTeXu a Typstu nálezy předletové kontroly, například chybějící alternativní text nebo barvu jako jediné vodítko. Když je volba vypnutá, panel předletové kontroly je stále uvádí. Podtržení stylu psaní má v tomto panelu vlastní přepínač."
+      },
+      "tabs": {
+        "system": "Systém"
       }
     },
     "help": {
@@ -1613,7 +1616,7 @@
     "notNow": "Teď ne",
     "added": "Přidáno. Teď ji najdete v nabídce Služby ve Finderu. Pokud ji chcete používat i z nabídky Rychlé akce, klikněte pravým tlačítkem na složku a zapněte ji v nabídce Rychlé akce › Vlastní.",
     "addedInQuickActions": "Přidáno. Klikněte pravým tlačítkem na složku a najdete ji v nabídce Rychlé akce.",
-    "failed": "Přidání se nezdařilo. Můžete to zkusit znovu v Nastavení › Obecné."
+    "failed": "Přidání se nezdařilo. Můžete to zkusit znovu v Nastavení › Obecné › Systém."
   },
   "typstMigration": {
     "title": "Převést na projekt Typst",
@@ -1948,7 +1951,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1959,7 +1962,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Postranní panel",

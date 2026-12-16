@@ -1,10 +1,10 @@
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Download, RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import type { ConversationUsage } from "@/components/ai/assistant-contracts";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
-import { UsagePopover } from "@/components/ai/usage/UsagePopover";
+import { ChatUsage } from "@/components/ai/usage/ChatUsage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DailyAreaChart, formatUtcDay, type DailyAreaPoint } from "@/components/ui/daily-area-chart";
@@ -17,13 +17,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { EmptyState } from "@/components/ui/empty";
+import { EmptyArt } from "@/components/ui/empty-art";
+import { InfoHint } from "@/components/ui/info-hint";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   Select,
   SelectContent,
@@ -40,6 +37,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatCard } from "@/components/ui/stat-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { WeekHourHeatmap, type HeatmapCell } from "@/components/ui/week-hour-heatmap";
 import { i18n } from "@/i18n";
@@ -53,6 +51,7 @@ import {
   DAY_MS,
   fillDailySeries,
   isoDay,
+  longestUsageRange,
   msFromIsoDay,
   queryUsageReport,
   saveUsageReportCsv,
@@ -678,14 +677,11 @@ function SessionsTable({
         <span className="text-xs text-muted-foreground">{sessionsCount(total)}</span>
       </div>
       {items.length === 0 ? (
-        <Empty className="px-6 py-10">
-          <EmptyHeader>
-            <EmptyTitle className="text-base">
-              {t(($) => $.usage.sessions.emptyTitle)}
-            </EmptyTitle>
-            <EmptyDescription>{t(($) => $.usage.sessions.emptyDescription)}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          className="px-6 py-10"
+          title={t(($) => $.usage.sessions.emptyTitle)}
+          description={t(($) => $.usage.sessions.emptyDescription)}
+        />
       ) : (
         <Table containerClassName="max-h-[28rem] overflow-x-auto" className="min-w-[1180px]">
           <TableHeader>
@@ -830,6 +826,7 @@ export function UsageReport({
           type="button"
           variant="outline"
           size="sm"
+          className={LIFTED}
           disabled={exporting}
           onClick={() => void exportReport()}
         >
@@ -1013,28 +1010,9 @@ function FilterSelect({
   );
 }
 
-function CurrentChatUsage({ usage }: Readonly<{ usage: ConversationUsage }>) {
-  const { t } = useTranslation(["common", "ai"]);
-  const headingId = useId();
-  return (
-    <section
-      aria-labelledby={headingId}
-      data-testid="usage-this-chat"
-      className="max-h-[40%] shrink-0 overflow-y-auto border-b px-6 py-4"
-    >
-      <h3 id={headingId} className="mb-3 text-sm font-medium">
-        {t(($) => $.ai.usage.thisChat)}
-      </h3>
-      <UsagePopover
-        embedded
-        snapshot={usage.snapshot}
-        loadExtras={usage.loadExtras}
-        onRefreshPlan={usage.onRefreshPlan}
-        refreshing={usage.refreshing}
-      />
-    </section>
-  );
-}
+const LIFTED = "dark:bg-accent dark:hover:bg-accent/80";
+const PANEL = "flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden";
+const NO_CHAT: ConversationUsage = { snapshot: {} };
 
 export function UsageReportDialog({
   trigger,
@@ -1042,9 +1020,9 @@ export function UsageReportDialog({
   onOpenChange,
   initialFilter,
   query = queryUsageReport,
-  current: chatUsage,
+  current: chatUsage = NO_CHAT,
 }: Readonly<UsageReportDialogProps>) {
-  const { t } = useTranslation(["usage"]);
+  const { t } = useTranslation(["common", "usage"]);
   const quickRangeLabels: Record<UsageQuickRange, string> = {
     "7d": t(($) => $.usage.quickRanges.days7),
     "30d": t(($) => $.usage.quickRanges.days30),
@@ -1078,6 +1056,16 @@ export function UsageReportDialog({
     enabled: open,
     staleTime: 15_000,
   });
+  const nothingFound = reportQuery.data?.totals.recordCount === 0;
+  const anyUsageQuery = useQuery({
+    queryKey: ["usage-report-any"],
+    queryFn: () => query(createUsageReportFilter(longestUsageRange())),
+    enabled: open && nothingFound,
+    staleTime: 15_000,
+  });
+  const nothingRecorded = nothingFound && anyUsageQuery.data?.totals.recordCount === 0;
+  const loading = reportQuery.isPending || (nothingFound && anyUsageQuery.isPending);
+  const narrowed = Object.values(DIMENSION_KEYS).some((key) => filter[key.filter].length > 0);
   const today = isoDay(Date.now());
   const quickRange = activeQuickRange(filter);
 
@@ -1122,6 +1110,12 @@ export function UsageReportDialog({
     setFilter((current) => ({ ...current, [key.filter]: [value], page: 0 }));
   };
 
+  const clearFilters = () => {
+    const cleared = { ...draft, project: "", runtime: "", provider: "", model: "", session: "" };
+    setDraft(cleared);
+    setFilter((current) => filterFromDraft(cleared, current));
+  };
+
   const applyQuickRange = (range: UsageQuickRange) => {
     const bounds = usageQuickRange(range);
     setDraft((current) => ({
@@ -1134,18 +1128,23 @@ export function UsageReportDialog({
 
   const loadedReport = () => {
     const data = reportQuery.data;
-    if (!data) return null;
-    if (data.totals.recordCount === 0) {
+    if (!data || loading) return null;
+    if (nothingFound) {
       return (
-        <Empty className="min-h-56">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BarChart3 className="size-5" />
-            </EmptyMedia>
-            <EmptyTitle>{t(($) => $.usage.dialog.emptyTitle)}</EmptyTitle>
-            <EmptyDescription>{t(($) => $.usage.dialog.emptyDescription)}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          className="grow"
+          icon={<EmptyArt name="usage" />}
+          title={nothingRecorded ? t(($) => $.usage.dialog.noneTitle) : t(($) => $.usage.dialog.emptyTitle)}
+          description={
+            nothingRecorded ? t(($) => $.usage.dialog.noneDescription) : t(($) => $.usage.dialog.emptyDescription)
+          }
+        >
+          {narrowed && !nothingRecorded ? (
+            <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+              {t(($) => $.usage.dialog.clearFilters)}
+            </Button>
+          ) : null}
+        </EmptyState>
       );
     }
     return (
@@ -1165,155 +1164,173 @@ export function UsageReportDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-      <DialogContent className="flex h-[min(90vh,900px)] max-w-6xl flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
-          <DialogTitle>{t(($) => $.usage.dialog.title)}</DialogTitle>
-          <DialogDescription>{t(($) => $.usage.dialog.description)}</DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        className="flex h-[min(90vh,900px)] max-w-6xl flex-col gap-0 overflow-hidden p-0"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
+      >
+        <Tabs defaultValue="overall" className="flex min-h-0 flex-1 flex-col">
+          <DialogHeader className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b px-6 py-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <DialogTitle>{t(($) => $.usage.dialog.title)}</DialogTitle>
+              <InfoHint label={t(($) => $.common.labels.about, { title: t(($) => $.usage.dialog.title) })}>
+                {t(($) => $.usage.dialog.description)}
+              </InfoHint>
+            </div>
+            <TabsList aria-label={t(($) => $.usage.dialog.title)}>
+              <TabsTrigger value="overall">{t(($) => $.usage.dialog.overall)}</TabsTrigger>
+              <TabsTrigger value="chat">{t(($) => $.usage.dialog.currentChat)}</TabsTrigger>
+            </TabsList>
+            <DialogDescription className="sr-only">{t(($) => $.usage.dialog.description)}</DialogDescription>
+          </DialogHeader>
 
-        {chatUsage && <CurrentChatUsage usage={chatUsage} />}
-
-        <form
-          className="shrink-0 space-y-3 border-b bg-muted/20 px-6 py-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setFilter((current) => filterFromDraft(draft, current));
-          }}
-        >
-          <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-            <div className="space-y-1">
-              <span className="block text-[0.6875rem] leading-4 text-muted-foreground">
-                {t(($) => $.usage.dialog.from)}
-              </span>
-              <DatePicker
-                aria-label={t(($) => $.usage.dialog.from)}
-                value={draft.start}
-                max={draft.end || today}
-                buttonClassName="h-8 w-40 text-xs"
-                onChange={(value) => setDraftValue("start", value ?? draft.start)}
-              />
-            </div>
-            <div className="space-y-1">
-              <span className="block text-[0.6875rem] leading-4 text-muted-foreground">
-                {t(($) => $.usage.dialog.through)}
-              </span>
-              <DatePicker
-                aria-label={t(($) => $.usage.dialog.through)}
-                value={draft.end}
-                min={draft.start}
-                max={today}
-                buttonClassName="h-8 w-40 text-xs"
-                onChange={(value) => setDraftValue("end", value ?? draft.end)}
-              />
-            </div>
-            <fieldset className="flex h-8 items-center gap-0.5 rounded-md border bg-background p-0.5">
-              <legend className="sr-only">{t(($) => $.usage.dialog.quickRangesLegend)}</legend>
-              {USAGE_QUICK_RANGES.map((range) => (
-                <Button
-                  key={range.id}
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  aria-pressed={quickRange === range.id}
-                  className={cn(
-                    "h-6.5 rounded-[5px] px-2.5 text-[0.6875rem] font-medium text-muted-foreground hover:text-foreground",
-                    quickRange === range.id && "bg-secondary text-foreground shadow-sm hover:bg-secondary",
-                  )}
-                  onClick={() => applyQuickRange(range.id)}
+          <TabsContent value="overall" forceMount className={PANEL}>
+            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+              {nothingRecorded ? null : (
+                <form
+                  className="shrink-0 space-y-3 rounded-lg border bg-card p-4"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setFilter((current) => filterFromDraft(draft, current));
+                  }}
                 >
-                  {quickRangeLabels[range.id]}
-                </Button>
-              ))}
-            </fieldset>
-            <span className="flex h-8 items-center text-[0.6875rem] text-muted-foreground">
-              {t(($) => $.usage.dialog.utcNote)}
-            </span>
-            <div className="ml-auto flex h-8 items-center gap-2">
-              <Button type="submit" size="sm" className="h-8 px-5">
-                {t(($) => $.usage.dialog.apply)}
-              </Button>
-              <Tooltip label={t(($) => $.usage.dialog.refresh)}>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-8 w-8 px-0"
-                  aria-label={t(($) => $.usage.dialog.refreshLabel)}
-                  onClick={() => void reportQuery.refetch()}
-                >
-                  <RefreshCw aria-hidden="true" className={cn(reportQuery.isFetching && "motion-safe:animate-spin")} />
-                </Button>
-              </Tooltip>
-            </div>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
-            <FilterSelect
-              label={t(($) => $.usage.filters.project)}
-              value={draft.project}
-              options={choices.project}
-              allLabel={t(($) => $.usage.filters.projectAll)}
-              onChange={(value) => setDraftValue("project", value)}
-            />
-            <FilterSelect
-              label={t(($) => $.usage.filters.agent)}
-              value={draft.runtime}
-              options={choices.runtime}
-              allLabel={t(($) => $.usage.filters.agentAll)}
-              onChange={(value) => setDraftValue("runtime", value)}
-            />
-            <FilterSelect
-              label={t(($) => $.usage.filters.provider)}
-              value={draft.provider}
-              options={choices.provider}
-              allLabel={t(($) => $.usage.filters.providerAll)}
-              onChange={(value) => setDraftValue("provider", value)}
-            />
-            <FilterSelect
-              label={t(($) => $.usage.filters.model)}
-              value={draft.model}
-              options={choices.model}
-              allLabel={t(($) => $.usage.filters.modelAll)}
-              onChange={(value) => setDraftValue("model", value)}
-            />
-            <FilterSelect
-              label={t(($) => $.usage.filters.session)}
-              value={draft.session}
-              options={choices.session}
-              allLabel={t(($) => $.usage.filters.sessionAll)}
-              onChange={(value) => setDraftValue("session", value)}
-            />
-          </div>
-        </form>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-          {reportQuery.isPending && (
-            <div role="status" className="grid min-h-56 place-items-center text-sm text-muted-foreground">
-              {t(($) => $.usage.dialog.loading)}
-            </div>
-          )}
-          {reportQuery.isError && (
-            <div role="alert" className="grid min-h-56 place-items-center text-center">
-              <div>
-                <p className="font-medium">{t(($) => $.usage.dialog.loadFailed)}</p>
-                <p className="mt-1 select-text text-sm text-muted-foreground">
-                  {reportQuery.error instanceof Error
-                    ? reportQuery.error.message
-                    : t(($) => $.usage.dialog.loadFailedHint)}
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-3"
-                  onClick={() => void reportQuery.refetch()}
-                >
-                  {t(($) => $.usage.dialog.tryAgain)}
-                </Button>
+                  <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+                    <div className="space-y-1">
+                      <span className="block text-[0.6875rem] leading-4 text-muted-foreground">
+                        {t(($) => $.usage.dialog.from)}
+                      </span>
+                      <DatePicker
+                        aria-label={t(($) => $.usage.dialog.from)}
+                        value={draft.start}
+                        max={draft.end || today}
+                        buttonClassName="h-8 w-40 text-xs"
+                        onChange={(value) => setDraftValue("start", value ?? draft.start)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="block text-[0.6875rem] leading-4 text-muted-foreground">
+                        {t(($) => $.usage.dialog.through)}
+                      </span>
+                      <DatePicker
+                        aria-label={t(($) => $.usage.dialog.through)}
+                        value={draft.end}
+                        min={draft.start}
+                        max={today}
+                        buttonClassName="h-8 w-40 text-xs"
+                        onChange={(value) => setDraftValue("end", value ?? draft.end)}
+                      />
+                    </div>
+                    <div className="flex h-8 items-center">
+                      <SegmentedControl
+                        ariaLabel={t(($) => $.usage.dialog.quickRangesLegend)}
+                        size="sm"
+                        value={quickRange ?? ""}
+                        onValueChange={(range) => {
+                          if (range) applyQuickRange(range);
+                        }}
+                        options={USAGE_QUICK_RANGES.map(({ id }) => ({ value: id, label: quickRangeLabels[id] }))}
+                      />
+                    </div>
+                    <span className="flex h-8 items-center text-[0.6875rem] text-muted-foreground">
+                      {t(($) => $.usage.dialog.utcNote)}
+                    </span>
+                    <div className="ml-auto flex h-8 items-center gap-2">
+                      <Button type="submit" size="sm" className="h-8 px-5">
+                        {t(($) => $.usage.dialog.apply)}
+                      </Button>
+                      <Tooltip label={t(($) => $.usage.dialog.refresh)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className={cn("h-8 w-8 px-0", LIFTED)}
+                          aria-label={t(($) => $.usage.dialog.refreshLabel)}
+                          onClick={() => void reportQuery.refetch()}
+                        >
+                          <RefreshCw aria-hidden="true" className={cn(reportQuery.isFetching && "motion-safe:animate-spin")} />
+                        </Button>
+                      </Tooltip>
+                    </div>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                    <FilterSelect
+                      label={t(($) => $.usage.filters.project)}
+                      value={draft.project}
+                      options={choices.project}
+                      allLabel={t(($) => $.usage.filters.projectAll)}
+                      onChange={(value) => setDraftValue("project", value)}
+                    />
+                    <FilterSelect
+                      label={t(($) => $.usage.filters.agent)}
+                      value={draft.runtime}
+                      options={choices.runtime}
+                      allLabel={t(($) => $.usage.filters.agentAll)}
+                      onChange={(value) => setDraftValue("runtime", value)}
+                    />
+                    <FilterSelect
+                      label={t(($) => $.usage.filters.provider)}
+                      value={draft.provider}
+                      options={choices.provider}
+                      allLabel={t(($) => $.usage.filters.providerAll)}
+                      onChange={(value) => setDraftValue("provider", value)}
+                    />
+                    <FilterSelect
+                      label={t(($) => $.usage.filters.model)}
+                      value={draft.model}
+                      options={choices.model}
+                      allLabel={t(($) => $.usage.filters.modelAll)}
+                      onChange={(value) => setDraftValue("model", value)}
+                    />
+                    <FilterSelect
+                      label={t(($) => $.usage.filters.session)}
+                      value={draft.session}
+                      options={choices.session}
+                      allLabel={t(($) => $.usage.filters.sessionAll)}
+                      onChange={(value) => setDraftValue("session", value)}
+                    />
+                  </div>
+                </form>
+              )}
+              <div className="flex shrink-0 grow flex-col">
+                {loading && (
+                  <div role="status" className="grid min-h-56 place-items-center text-sm text-muted-foreground">
+                    {t(($) => $.usage.dialog.loading)}
+                  </div>
+                )}
+                {reportQuery.isError && (
+                  <div role="alert" className="grid min-h-56 place-items-center text-center">
+                    <div>
+                      <p className="font-medium">{t(($) => $.usage.dialog.loadFailed)}</p>
+                      <p className="mt-1 select-text text-sm text-muted-foreground">
+                        {reportQuery.error instanceof Error
+                          ? reportQuery.error.message
+                          : t(($) => $.usage.dialog.loadFailedHint)}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-3"
+                        onClick={() => void reportQuery.refetch()}
+                      >
+                        {t(($) => $.usage.dialog.tryAgain)}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {loadedReport()}
               </div>
             </div>
-          )}
-          {loadedReport()}
-        </div>
+          </TabsContent>
+
+          <TabsContent value="chat" forceMount data-testid="usage-this-chat" className={PANEL}>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+              <ChatUsage {...chatUsage} />
+            </div>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

@@ -76,7 +76,9 @@ message box holds something you haven't sent. The chat stays in
 Chat history. When an approval waits in a tab you can't see, a notice in the
 corner offers Show. The buttons at the right end of the line are Chat history,
 Float the assistant, Tools, Usage report, MCP servers and the assistant's
-settings, and they fold into More when the panel is narrow. When the panel sits
+settings, and they fold into More when the panel is narrow. Usage report has two
+tabs: Overall covers everything you have used, with filters, and Current chat
+covers the conversation in front of you. When the panel sits
 right next to the sidebar, the sidebar toggle is at the left end of the line.
 
 Above the conversation, Agent and Diff switch between the conversation and the

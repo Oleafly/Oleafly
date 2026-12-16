@@ -1163,6 +1163,9 @@
       "preflightHints": {
         "label": "Esitarkistuksen vihjeet editorissa",
         "description": "Merkitsee esitarkistuksen huomiot LaTeX- ja Typst-lähdekoodiin, esimerkiksi puuttuvan vaihtoehtoisen tekstin tai värin ainoana vihjeenä. Kun tämä on pois käytöstä, esitarkistuksen paneeli listaa ne silti. Kirjoitustyylin alleviivauksilla on oma kytkimensä samassa paneelissa."
+      },
+      "tabs": {
+        "system": "Järjestelmä"
       }
     },
     "help": {
@@ -1573,7 +1576,7 @@
     "notNow": "Ei nyt",
     "added": "Lisätty. Se on nyt Finderin Palvelut-valikossa. Jos haluat käyttää sitä myös Pikatoiminnot-valikosta, napsauta kansiota hiiren oikealla ja ota se käyttöön kohdassa Pikatoiminnot › Muokkaa.",
     "addedInQuickActions": "Lisätty. Napsauta kansiota hiiren oikealla, niin löydät sen Pikatoiminnot-valikosta.",
-    "failed": "Lisääminen epäonnistui. Voit yrittää uudelleen kohdassa Asetukset › Yleiset."
+    "failed": "Lisääminen epäonnistui. Voit yrittää uudelleen kohdassa Asetukset › Yleiset › Järjestelmä."
   },
   "typstMigration": {
     "title": "Muunna Typst-projektiksi",
@@ -1876,7 +1879,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1887,7 +1890,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Sivupalkki",

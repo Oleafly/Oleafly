@@ -354,14 +354,14 @@ vi.mock("@/components/ai/history/ConversationHistoryDialog", () => ({
 
 vi.mock("@/components/usage/UsageReport", async () => {
   const React = await import("react");
-  const { UsagePopover } = await import("@/components/ai/usage/UsagePopover");
+  const { ChatUsage } = await import("@/components/ai/usage/ChatUsage");
   return {
     UsageReportDialog: ({ open, current }: { open?: boolean; current?: ConversationUsage }) =>
       open && current
         ? React.createElement(
             "section",
             { "data-testid": "usage-this-chat" },
-            React.createElement(UsagePopover, { embedded: true, snapshot: current.snapshot, loadExtras: current.loadExtras }),
+            React.createElement(ChatUsage, { snapshot: current.snapshot, loadExtras: current.loadExtras }),
           )
         : null,
   };

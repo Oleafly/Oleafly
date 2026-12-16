@@ -30,40 +30,6 @@ provideTestCatalogs({
 // restores the fetch-based default for the tests that exercise it.
 setCorpusTransport(async () => null);
 
-vi.mock("@lobehub/icons", () => {
-  const stub = () => {
-    const Icon = () => null;
-    Icon.Color = () => null;
-    Icon.Avatar = () => null;
-    Icon.Text = () => null;
-    Icon.Combine = () => null;
-    return Icon;
-  };
-  return {
-    OpenAI: stub(),
-    Anthropic: stub(),
-    Gemini: stub(),
-    Groq: stub(),
-    OpenRouter: stub(),
-    DeepSeek: stub(),
-    Mistral: stub(),
-    Grok: stub(),
-    Ollama: stub(),
-    Perplexity: stub(),
-    ZAI: stub(),
-    Qwen: stub(),
-    Kimi: stub(),
-    Zhipu: stub(),
-    SiliconCloud: stub(),
-    Volcengine: stub(),
-    Brave: stub(),
-    Tavily: stub(),
-    Exa: stub(),
-    MCP: stub(),
-    Browserless: stub(),
-  };
-});
-
 // Testing Library and React DOM check for a DOM once, when they load. A test
 // file in the node environment that sets up its own JSDOM (installUiDom, or a
 // JSDOM in beforeAll) does so after this file runs, so:

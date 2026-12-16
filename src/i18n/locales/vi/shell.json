@@ -1149,6 +1149,9 @@
       "preflightHints": {
         "label": "Gợi ý kiểm tra trước trong trình soạn thảo",
         "description": "Đánh dấu các vấn đề của kiểm tra trước trong mã nguồn LaTeX và Typst, ví dụ thiếu văn bản thay thế hoặc chỉ dùng màu làm tín hiệu. Khi tắt, bảng kiểm tra trước vẫn liệt kê chúng. Gạch chân văn phong có công tắc riêng trong bảng đó."
+      },
+      "tabs": {
+        "system": "Hệ thống"
       }
     },
     "help": {
@@ -1553,7 +1556,7 @@
     "notNow": "Để sau",
     "added": "Đã thêm. Nó đã có trong menu Dịch vụ của Finder. Để dùng cả từ Thao tác nhanh, nhấp chuột phải vào một thư mục và bật trong Thao tác nhanh › Tuỳ chỉnh.",
     "addedInQuickActions": "Đã thêm. Nhấp chuột phải vào một thư mục và bạn sẽ thấy nó dưới Thao tác nhanh.",
-    "failed": "Không thêm được. Bạn có thể thử lại trong Cài đặt › Chung."
+    "failed": "Không thêm được. Bạn có thể thử lại trong Cài đặt › Chung › Hệ thống."
   },
   "typstMigration": {
     "title": "Chuyển thành dự án Typst",
@@ -1840,7 +1843,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1851,7 +1854,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Thanh bên",

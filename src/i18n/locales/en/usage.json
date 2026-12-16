@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Usage report",
     "description": "Recorded token activity by project, agent, provider, model and session.",
+    "overall": "Overall",
+    "currentChat": "Current chat",
     "from": "From",
     "through": "Through",
     "quickRangesLegend": "Quick ranges",
@@ -13,8 +15,11 @@
     "loadFailed": "The usage report could not be loaded.",
     "loadFailedHint": "Try again in a moment.",
     "tryAgain": "Try again",
-    "emptyTitle": "No usage was recorded for these filters.",
-    "emptyDescription": "Change the date range or remove a filter."
+    "emptyTitle": "No usage was recorded for these filters",
+    "emptyDescription": "Change the date range or remove a filter",
+    "clearFilters": "Clear filters",
+    "noneTitle": "No usage yet",
+    "noneDescription": "Tokens and cost show up here after your first message"
   },
   "quickRanges": {
     "days7": "7d",

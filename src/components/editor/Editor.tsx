@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/ui/empty";
 import { EmptyArt } from "@/components/ui/empty-art";
 import { activeViews, FIRST_GROUP } from "@oleafly/workspace/groups";
+import { DragMark } from "@oleafly/workspace/DragMark";
 import type { Rect } from "@oleafly/workspace/geometry";
 import { createEditorStateCache } from "@oleafly/editor/CodeMirrorEditor";
 import { type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -17,7 +18,6 @@ import { navigateToProjectRange } from "@/lib/project-intelligence/navigation";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 import { TypstToolbar } from "./TypstToolbar";
 import { SelectionActionMenu } from "./SelectionActionMenu";
-import { DockLanding } from "@/components/layout/dock-landing";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getEditorView, wrapSelection } from "./cm/controller";
 import { editorKeyTaken, runMarkdownFormatting } from "./markdown-keymap";
@@ -562,7 +562,7 @@ export function Editor() {
           </Suspense>
         ) : null}
       </div>
-      <DockLanding rect={landing} />
+      {landing && <DragMark kind="landing" rect={landing} data-dock-landing="" />}
     </div>
   );
 }

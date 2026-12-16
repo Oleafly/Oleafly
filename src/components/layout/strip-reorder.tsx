@@ -10,7 +10,8 @@ import {
   type RefObject,
 } from "react";
 import type { DockGesture } from "@oleafly/workspace/dock";
-import { slotAlong } from "@oleafly/workspace/geometry";
+import { DragMark } from "@oleafly/workspace/DragMark";
+import { placeAlong, relativeRect, type Rect } from "@oleafly/workspace/geometry";
 import { placeAmong, trackReorderDrag } from "./reorder-drag";
 
 const ITEM = "data-reorder-item";
@@ -19,11 +20,9 @@ const TEXT_ENTRY = "input, textarea, select, [contenteditable]:not([contentedita
 
 interface StripDrop {
   id: string;
+  origin: Rect;
   slot: number;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
+  landing: Rect | null;
   docked?: boolean;
 }
 
@@ -72,22 +71,16 @@ function ownItem(strip: HTMLElement | null, target: HTMLElement, order: readonly
   return strip && own?.closest(`[${STRIP}]`) === strip && order.includes(idOf(own)) ? own : null;
 }
 
+function boxIn(strip: HTMLElement, item: HTMLElement): Rect {
+  const box = relativeRect(item, strip.getBoundingClientRect());
+  return { ...box, left: box.left + strip.scrollLeft, top: box.top + strip.scrollTop };
+}
+
 function dropAt(strip: HTMLElement, own: HTMLElement, order: readonly string[], x: number): StripDrop {
-  const others = itemsOf(strip, order)
-    .filter((item) => item !== own)
-    .map((item) => item.getBoundingClientRect());
-  const slot = slotAlong(others, x, "x");
-  const box = own.getBoundingClientRect();
-  const area = strip.getBoundingClientRect();
-  const before = others[slot - 1];
-  const after = others[slot];
-  let gap = box.left + box.width / 2;
-  if (before && after) gap = (before.right + after.left) / 2;
-  else if (after) gap = after.left;
-  else if (before) gap = before.right;
-  const span = Math.max(strip.scrollWidth, area.width);
-  const left = Math.max(0, Math.min(gap - area.left + strip.scrollLeft - box.width / 2, span - box.width));
-  return { id: idOf(own), slot, left, top: box.top - area.top + strip.scrollTop, width: box.width, height: box.height };
+  const items = itemsOf(strip, order);
+  const slot = Math.min(placeAlong(items.map((item) => item.getBoundingClientRect()), x), items.length - 1);
+  const taken = items[slot];
+  return { id: idOf(own), origin: boxIn(strip, own), slot, landing: taken && taken !== own ? boxIn(strip, taken) : null };
 }
 
 export function useStripReorder(
@@ -127,7 +120,7 @@ export function useStripReorder(
       axis: dockRef.current ? undefined : "x",
       locate: (x, point) => {
         docking ??= dockRef.current?.()?.start(id) ?? null;
-        if (docking?.over(point)) return { id, slot: -1, left: 0, top: 0, width: 0, height: 0, docked: true };
+        if (docking?.over(point)) return { id, origin: boxIn(strip, own), slot: -1, landing: null, docked: true };
         return dropAt(strip, own, orderRef.current, x);
       },
       show: (shown) => {
@@ -174,13 +167,11 @@ export function useStripReorder(
       dragging: drop?.id ?? null,
       strip: { ref: stripRef, "data-reorder-strip": "" },
       item,
-      indicator: drop && !drop.docked ? (
-        <div
-          aria-hidden
-          data-reorder-drop={drop.slot}
-          className="pointer-events-none absolute z-30 rounded-md border border-primary/60 bg-primary/10 transition-[left] duration-100 motion-reduce:transition-none"
-          style={{ left: drop.left, top: drop.top, width: drop.width, height: drop.height }}
-        />
+      indicator: drop ? (
+        <>
+          <DragMark kind="origin" rect={drop.origin} />
+          {drop.landing ? <DragMark kind="landing" rect={drop.landing} data-reorder-drop={drop.slot} /> : null}
+        </>
       ) : null,
     }),
     [item, drop],

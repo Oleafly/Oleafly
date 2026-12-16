@@ -77,14 +77,16 @@ export function AgentTabView({ tab, shown }: Readonly<{ tab: AgentTab; shown: bo
           className={cn("pointer-events-none absolute left-0 top-2 z-20 flex h-9 items-center justify-center px-2", beside ? "w-1/2" : "inset-x-0")}
         >
           {pill ? (
-            <SegmentedControl<AgentTab["view"]>
-              iconOnly
-              ariaLabel={t(($) => $.ai.tabs.view.label)}
-              value={diffOpen ? "diff" : "chat"}
-              options={views}
-              onValueChange={show}
-              className={cn("pointer-events-auto", CHROME_GLASS)}
-            />
+            <div className={cn("pointer-events-auto rounded-full", CHROME_GLASS)}>
+              <SegmentedControl<AgentTab["view"]>
+                iconOnly
+                ariaLabel={t(($) => $.ai.tabs.view.label)}
+                value={diffOpen ? "diff" : "chat"}
+                options={views}
+                onValueChange={show}
+                className="flex bg-transparent"
+              />
+            </div>
           ) : null}
           {badge ? <div className="pointer-events-auto absolute right-2 flex min-w-0 items-center">{badge}</div> : null}
         </div>

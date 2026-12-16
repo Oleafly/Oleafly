@@ -1191,6 +1191,9 @@
       "preflightHints": {
         "label": "Wskazówki kontroli wstępnej w edytorze",
         "description": "Oznacza uwagi kontroli wstępnej w źródle LaTeX i Typst, na przykład brak tekstu alternatywnego albo kolor jako jedyną wskazówkę. Gdy to jest wyłączone, panel kontroli wstępnej nadal je wypisuje. Podkreślenia stylu pisania mają własny przełącznik w tym panelu."
+      },
+      "tabs": {
+        "system": "System"
       }
     },
     "help": {
@@ -1613,7 +1616,7 @@
     "notNow": "Nie teraz",
     "added": "Dodano. Polecenie jest już w menu Usługi w Finderze. Aby używać go też z menu Szybkie czynności, kliknij folder prawym przyciskiem i włącz je w menu Szybkie czynności › Dostosuj.",
     "addedInQuickActions": "Dodano. Kliknij folder prawym przyciskiem, a znajdziesz polecenie w menu Szybkie czynności.",
-    "failed": "Nie udało się dodać. Możesz spróbować ponownie w sekcji Ustawienia › Ogólne."
+    "failed": "Nie udało się dodać. Możesz spróbować ponownie w sekcji Ustawienia › Ogólne › System."
   },
   "typstMigration": {
     "title": "Konwertuj na projekt Typst",
@@ -1948,7 +1951,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1959,7 +1962,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Panel boczny",

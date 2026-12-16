@@ -8,6 +8,7 @@ import {
   restoredPosition,
   TIMELINE_ANCHOR_SPACE,
 } from "./chat-scroll";
+import { COMPOSER_GROWTH_EVENT } from "./composer/contract";
 import { useConversationFollow } from "./use-conversation-follow";
 
 interface Geometry {
@@ -60,6 +61,14 @@ function userRow(element: HTMLElement, key: string, offsetTop: number): HTMLDivE
   Object.defineProperty(row, "offsetTop", { configurable: true, value: offsetTop });
   element.append(row);
   return row;
+}
+
+function composerGrows(element: HTMLElement, values: Geometry, by: number) {
+  act(() => {
+    element.dispatchEvent(new CustomEvent(COMPOSER_GROWTH_EVENT, { detail: by }));
+  });
+  values.scrollHeight += by;
+  resized();
 }
 
 function resized() {
@@ -194,7 +203,7 @@ describe("useConversationFollow", () => {
     expect(values.top).toBe(1_800);
   });
 
-  it("scrolls to the end when the composer or a footer grows while following", () => {
+  it("scrolls to the end when a footer or a notice grows while following", () => {
     const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
     setup(values);
 
@@ -202,6 +211,53 @@ describe("useConversationFollow", () => {
     resized();
 
     expect(values.top).toBe(1_660);
+  });
+
+  it("holds the conversation still while the composer grows over it, then follows the next message", () => {
+    const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
+    const { element, view } = setup(values);
+    resized();
+
+    composerGrows(element, values, 80);
+    expect(values.top).toBe(1_500);
+    expect(view.result.current.following).toBe(true);
+    act(() => {
+      fireEvent.pointerDown(element, { button: 0 });
+    });
+    expect(view.result.current.following).toBe(true);
+
+    composerGrows(element, values, -80);
+    expect(values.top).toBe(1_500);
+    expect(element.style.getPropertyValue(TIMELINE_ANCHOR_SPACE)).toBe("");
+
+    composerGrows(element, values, 80);
+    values.scrollHeight += 100;
+    resized();
+    expect(values.top).toBe(1_680);
+  });
+
+  it("stays still when the composer shrinks back at the very end, and uses up the room left first", () => {
+    const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
+    const { element } = setup(values);
+    resized();
+    composerGrows(element, values, 80);
+    values.scrollHeight += 100;
+    resized();
+
+    composerGrows(element, values, -80);
+    expect(values.top).toBe(1_680);
+    expect(element.style.getPropertyValue(TIMELINE_ANCHOR_SPACE)).toBe("80px");
+    composerGrows(element, values, 30);
+    expect(values.top).toBe(1_680);
+    expect(element.style.getPropertyValue(TIMELINE_ANCHOR_SPACE)).toBe("50px");
+
+    values.scrollHeight += 20;
+    resized();
+    expect(values.top).toBe(1_680);
+    values.scrollHeight += 100;
+    resized();
+    expect(element.style.getPropertyValue(TIMELINE_ANCHOR_SPACE)).toBe("");
+    expect(values.top).toBe(values.scrollHeight - values.height);
   });
 
   it("does not follow growth once the reader has scrolled away", () => {
@@ -370,7 +426,23 @@ describe("useConversationFollow", () => {
     expect(values.top).toBe(2_100);
   });
 
-  it("follows the bottom when the composer grows over an anchored turn", () => {
+  it("keeps an anchored turn where it is while the composer grows over it", () => {
+    const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
+    const { element, view } = setup(values);
+    act(() => view.result.current.followNewTurn());
+    userRow(element, "u2", 1_900);
+    act(() => flushFrames());
+    resized();
+
+    for (const by of [80, 400, -400, -80]) {
+      composerGrows(element, values, by);
+      expect(values.top).toBe(1_880);
+      expect(view.result.current.anchored).toBe(true);
+    }
+    expect(element.style.getPropertyValue(TIMELINE_ANCHOR_SPACE)).toBe("380px");
+  });
+
+  it("follows the bottom when a notice grows over an anchored turn", () => {
     const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
     const { element, view } = setup(values);
     act(() => view.result.current.followNewTurn());

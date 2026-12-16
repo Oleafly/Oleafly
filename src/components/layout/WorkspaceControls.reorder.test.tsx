@@ -70,13 +70,13 @@ describe("reordering the sidebar rail", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
-  it("drags an icon to a new slot, shows the drop box, saves the order and swallows the click", () => {
+  it("drags an icon to a new slot, marks the icon whose place it takes, saves the order and swallows the click", () => {
     renderRail();
     place();
     dragIcon(enShell.rail.files, 100);
     const drop = strip().querySelector<HTMLElement>("[data-reorder-drop]");
     expect(drop).toHaveAttribute("data-reorder-drop", "2");
-    expect(drop?.style.left).toBe("98.5px");
+    expect(drop?.style.left).toBe("80px");
     expect(drop?.style.width).toBe("28px");
     expect(drop?.style.height).toBe("28px");
     fireEvent.pointerUp(window);

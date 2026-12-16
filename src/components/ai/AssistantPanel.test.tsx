@@ -6,6 +6,7 @@ import type { AssistantLayoutParts } from "@/components/ai/assistant-scope";
 import type { AttachedNoticeItem } from "@/components/ui/attached-notice";
 import { installIntersectionObserverStub, type IntersectionObserverStub } from "@/components/ui/test-intersection-observer";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
+import { COMPOSER_GROWTH_EVENT } from "./composer/contract";
 import { AssistantPanel, assistantPanelLayout } from "./AssistantPanel";
 import { AgentTabFrameContext, agentTabChrome, stopAgentTab, useAgentTabChrome } from "./tabs/agent-tab-frame";
 
@@ -187,6 +188,56 @@ describe("AssistantPanel", () => {
       "calc(var(--composer-overlay-height, 0px) + 0.75rem + var(--assistant-status-height, 0px) + var(--timeline-anchor-space, 0px))",
     );
     expect(spacer).toHaveClass("min-h-4");
+  });
+
+  it.each([
+    ["lays a notice over the start screen without adding room to scroll", false, "120px"],
+    ["keeps room for a notice under a conversation, so its last message stays reachable", true, "400px"],
+  ])("%s", (_behaviour, hasMessages, reserved) => {
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const top = this.hasAttribute("data-composer-dock") ? 200 : 480;
+      return { top, bottom: 600, height: 600 - top } as DOMRect;
+    });
+    const composer = (
+      <div data-composer-shell="">
+        <textarea aria-label={MESSAGE} />
+      </div>
+    );
+    render(<AssistantPanel parts={parts({ hasMessages, composer, notices: [NOTICE] })} />);
+    expect(panel().area.style.getPropertyValue("--composer-overlay-height")).toBe(reserved);
+    spy.mockRestore();
+  });
+
+  it.each([
+    ["tells the conversation how much the composer grew before it makes room for it", true, "200px"],
+    ["keeps the start screen's room the same while the composer grows over it", false, "140px"],
+  ])("%s", (_behaviour, hasMessages, reserved) => {
+    let chips = 60;
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.hasAttribute("data-composer-extra")) return { height: chips } as DOMRect;
+      if (this.tagName === "TEXTAREA") return { height: 40 } as DOMRect;
+      const height = 140 + chips;
+      return { top: 600 - height, bottom: 600, height } as DOMRect;
+    });
+    const composer = (
+      <div data-composer-shell="">
+        <div data-composer-extra="" />
+        <textarea aria-label={MESSAGE} style={{ minHeight: 40 }} />
+      </div>
+    );
+    const grew: number[] = [];
+    const listen = (event: Event) => grew.push((event as CustomEvent<number>).detail);
+    document.addEventListener(COMPOSER_GROWTH_EVENT, listen, true);
+    render(<AssistantPanel parts={parts({ hasMessages, composer })} />);
+    const reserve = () => panel().area.style.getPropertyValue("--composer-overlay-height");
+    expect(reserve()).toBe(reserved);
+
+    chips = 0;
+    resize();
+    expect(reserve()).toBe("140px");
+    expect(grew).toEqual([60, -60]);
+    document.removeEventListener(COMPOSER_GROWTH_EVENT, listen, true);
+    spy.mockRestore();
   });
 
   it("grows the end spacer by the status line's height, so the status clears the composer at the end", () => {

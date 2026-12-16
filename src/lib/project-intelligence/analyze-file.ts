@@ -4,10 +4,12 @@ import type { Sym } from "@/lib/index/types";
 import {
   latexBalancedGroupEnd,
   latexIgnoredRanges,
+  maskClosedLatexRegions,
   maskLatexIgnoredRegions,
   maskNovalidateRegions,
   scanLatexNovalidate,
   validateXparseArgumentSpecification,
+  type LatexIgnoredRange,
 } from "@oleafly/editor/latex-analysis";
 import {
   isTypstEscaped,
@@ -3106,13 +3108,6 @@ function legacyUseTarget(
   return symbol.target;
 }
 
-/** An `\\input` shown in verbatim text opens nothing. */
-function withoutShownInputs(uses: readonly Sym[], source: string): readonly Sym[] {
-  if (!uses.some((use) => use.kind === "inputedge")) return uses;
-  const masked = maskLatexIgnoredRegions(source);
-  return uses.filter((use) => use.kind !== "inputedge" || masked[use.from] === "\\");
-}
-
 function legacyUseSyntax(
   engine: ProjectIntelligenceEngine,
   symbol: Sym,
@@ -3151,6 +3146,8 @@ function addLegacyUses(
 
 function analyzeLatexBody(
   context: LegacyContext,
+  ignored: LatexIgnoredRange[],
+  masked: string,
   diagnostics: ProjectDiagnostic[],
 ): {
   partial: boolean;
@@ -3159,8 +3156,6 @@ function analyzeLatexBody(
   unitFacts: LatexUnitFacts | undefined;
 } {
   const { engine, file, source, starts, definitions, uses, edges } = context;
-  const ignored = latexIgnoredRanges(source);
-  const masked = maskLatexIgnoredRegions(source, ignored);
   const unitFacts = latexUnitFacts(file, source, masked);
   latexAdditionalSyntax(
     file,
@@ -3288,7 +3283,9 @@ export function analyzeProjectFile(
   }
 
   const starts = lineStarts(source);
-  const legacy = parseFile(file, source);
+  const ignored = engine === "latex" ? latexIgnoredRanges(source) : [];
+  const masked = maskLatexIgnoredRegions(source, ignored);
+  const legacy = parseFile(file, source, maskClosedLatexRegions(source, ignored, masked));
   const diagnostics: ProjectDiagnostic[] = [];
   const context: LegacyContext = {
     engine,
@@ -3302,14 +3299,14 @@ export function analyzeProjectFile(
   };
 
   addLegacyDefinitions(context, legacy.defs);
-  addLegacyUses(context, engine === "latex" ? withoutShownInputs(legacy.uses, source) : legacy.uses);
+  addLegacyUses(context, legacy.uses);
 
   let partial = false;
   let packageRefs: PackageReference[] = [];
   let searchPaths = NO_SEARCH_PATHS;
   let unitFacts: LatexUnitFacts | undefined;
   if (engine === "latex") {
-    const latex = analyzeLatexBody(context, diagnostics);
+    const latex = analyzeLatexBody(context, ignored, masked, diagnostics);
     partial = latex.partial;
     packageRefs = latex.packageRefs;
     searchPaths = latex.searchPaths;

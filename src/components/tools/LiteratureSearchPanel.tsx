@@ -904,7 +904,7 @@ export function LiteratureSearchPanel() {
       >
         <div className="shrink-0 border-b bg-background">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
-            <TabsList className="h-12 rounded-none bg-transparent p-0" highlight="border-b-2 border-primary">
+            <TabsList className="h-12 rounded-none border-0 bg-transparent" highlight="border-b-2 border-primary">
               <TabsTrigger
                 value="search"
                 className="h-12 rounded-none px-4 text-sm"
@@ -949,7 +949,7 @@ export function LiteratureSearchPanel() {
     >
       <div className="shrink-0 border-b bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
-          <TabsList className="h-12 rounded-none bg-transparent p-0" highlight="border-b-2 border-primary">
+          <TabsList className="h-12 rounded-none border-0 bg-transparent" highlight="border-b-2 border-primary">
             <TabsTrigger
               value="search"
               className="h-12 rounded-none px-4 text-sm"

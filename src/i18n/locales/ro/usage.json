@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Raport de utilizare",
     "description": "Activitatea de tokenuri înregistrată pe proiect, agent, furnizor, model și sesiune.",
+    "overall": "General",
+    "currentChat": "Conversația curentă",
     "from": "De la",
     "through": "Până la",
     "quickRangesLegend": "Intervale rapide",
@@ -13,8 +15,11 @@
     "loadFailed": "Raportul de utilizare nu a putut fi încărcat.",
     "loadFailedHint": "Încearcă din nou peste puțin timp.",
     "tryAgain": "Încearcă din nou",
-    "emptyTitle": "Nu s-a înregistrat nicio utilizare pentru aceste filtre.",
-    "emptyDescription": "Schimbă intervalul de date sau elimină un filtru."
+    "emptyTitle": "Nu s-a înregistrat nicio utilizare pentru aceste filtre",
+    "emptyDescription": "Schimbă intervalul de date sau elimină un filtru",
+    "clearFilters": "Golește filtrele",
+    "noneTitle": "Încă nu există utilizare",
+    "noneDescription": "Tokenurile și costul apar aici după primul tău mesaj"
   },
   "quickRanges": {
     "days7": "7z",

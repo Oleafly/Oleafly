@@ -37,12 +37,24 @@ describe("ComposerContextChips with the context registry", () => {
     expect(chip().querySelector("svg.lucide-quote")).not.toBeNull();
 
     rerender(<ComposerContextChips items={[item("selection")]} />);
-    expect(chip().querySelector("svg.lucide-text-quote")).not.toBeNull();
+    expect(chip().querySelector("svg.lucide-text-quote")).toHaveClass("text-[#06b6d4]");
   });
 
   it("draws the chip as a filled pill", () => {
     render(<ComposerContextChips items={[item("unknown")]} onRemove={vi.fn()} />);
-    expect(chip()).toHaveClass("rounded-md", "bg-surface-sunken", "px-1.5", "py-0.5", "text-xs");
+    expect(chip()).toHaveClass("rounded-md", "bg-surface-sunken", "px-1.5", "text-xs");
+  });
+
+  it("removes a chip from its × only, never from a click on the chip itself", async () => {
+    const onRemove = vi.fn();
+    render(<ComposerContextChips items={[item("unknown")]} onRemove={onRemove} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByText("unknown item"));
+    await user.click(chip());
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(screen.getByRole("button")).toHaveClass("rounded-full");
+    await user.click(screen.getByRole("button"));
+    expect(onRemove).toHaveBeenCalledExactlyOnceWith("unknown:1");
   });
 
   it("gives PDF annotations the annotation icon", () => {
@@ -74,13 +86,14 @@ describe("ComposerContextChips with the context registry", () => {
   it("keeps the same chip, and its focus, when the kind registers after the chip shows", () => {
     render(<ComposerContextChips items={[item("late")]} onRemove={vi.fn()} />);
     const before = chip();
-    before.focus();
+    const remove = screen.getByRole("button");
+    remove.focus();
     expect(before.querySelector("svg.lucide-quote")).not.toBeNull();
 
     act(() => register("late", { icon: FileDiff, preview: () => "now ready" }));
 
     expect(chip()).toBe(before);
-    expect(before).toHaveFocus();
+    expect(remove).toHaveFocus();
     expect(before.querySelector("svg.lucide-file-diff")).not.toBeNull();
   });
 });

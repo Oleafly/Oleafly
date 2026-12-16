@@ -26,6 +26,7 @@ function lookup(path: CatalogPath): unknown {
 
 const SECTION_TABS: readonly (readonly [SettingsSearchSection, readonly string[]])[] = [
   ["appearance", ["app", "editor", "visual", "terminal", "pdf", "files"]],
+  ["general", ["general", "system"]],
   ["data", ["local", "cloud"]],
   ["ai", ["providers", "agents", "instructions", "personas", "skills", "mcp", "tools", "dictation"]],
   ["engine", ["latex", "typst", "markdown", "quarto", "calepin"]],

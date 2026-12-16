@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Relatório de uso",
     "description": "Atividade de tokens registrada por projeto, agente, provedor, modelo e sessão.",
+    "overall": "Geral",
+    "currentChat": "Conversa atual",
     "from": "De",
     "through": "Até",
     "quickRangesLegend": "Períodos rápidos",
@@ -13,8 +15,11 @@
     "loadFailed": "Não foi possível carregar o relatório de uso.",
     "loadFailedHint": "Tente de novo daqui a pouco.",
     "tryAgain": "Tentar de novo",
-    "emptyTitle": "Nenhum uso foi registrado para estes filtros.",
-    "emptyDescription": "Mude o período ou remova um filtro."
+    "emptyTitle": "Nenhum uso foi registrado para estes filtros",
+    "emptyDescription": "Mude o período ou remova um filtro",
+    "clearFilters": "Limpar filtros",
+    "noneTitle": "Ainda não há uso",
+    "noneDescription": "Os tokens e o custo aparecem aqui depois da sua primeira mensagem"
   },
   "quickRanges": {
     "days7": "7d",

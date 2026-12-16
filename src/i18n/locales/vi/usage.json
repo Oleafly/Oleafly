@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Báo cáo sử dụng",
     "description": "Hoạt động token được ghi lại theo dự án, agent, nhà cung cấp, mô hình và phiên.",
+    "overall": "Tổng quan",
+    "currentChat": "Trò chuyện hiện tại",
     "from": "Từ",
     "through": "Đến",
     "quickRangesLegend": "Khoảng nhanh",
@@ -13,8 +15,11 @@
     "loadFailed": "Không thể tải báo cáo sử dụng.",
     "loadFailedHint": "Hãy thử lại sau giây lát.",
     "tryAgain": "Thử lại",
-    "emptyTitle": "Không có mức sử dụng nào được ghi cho các bộ lọc này.",
-    "emptyDescription": "Hãy đổi khoảng ngày hoặc bỏ một bộ lọc."
+    "emptyTitle": "Không có mức sử dụng nào được ghi cho các bộ lọc này",
+    "emptyDescription": "Hãy đổi khoảng ngày hoặc bỏ một bộ lọc",
+    "clearFilters": "Xoá bộ lọc",
+    "noneTitle": "Chưa có mức dùng",
+    "noneDescription": "Token và chi phí sẽ hiện ở đây sau tin nhắn đầu tiên của bạn"
   },
   "quickRanges": {
     "days7": "7 ngày",

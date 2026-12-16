@@ -2,6 +2,8 @@
   "dialog": {
     "title": "使用状況レポート",
     "description": "記録されたトークンの利用状況を、プロジェクト、エージェント、プロバイダ、モデル、セッション別に表示します。",
+    "overall": "全体",
+    "currentChat": "現在のチャット",
     "from": "開始",
     "through": "終了",
     "quickRangesLegend": "期間のショートカット",
@@ -13,8 +15,11 @@
     "loadFailed": "使用状況レポートを読み込めませんでした。",
     "loadFailedHint": "しばらくしてからもう一度お試しください。",
     "tryAgain": "再試行",
-    "emptyTitle": "この条件では使用状況が記録されていません。",
-    "emptyDescription": "期間を変えるか、絞り込みを外してください。"
+    "emptyTitle": "この条件では使用状況が記録されていません",
+    "emptyDescription": "期間を変えるか、絞り込みを外してください",
+    "clearFilters": "絞り込みを解除",
+    "noneTitle": "使用状況はまだありません",
+    "noneDescription": "最初のメッセージを送ると、トークンと費用がここに表示されます"
   },
   "quickRanges": {
     "days7": "7 日",

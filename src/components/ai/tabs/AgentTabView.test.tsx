@@ -108,12 +108,12 @@ describe("AgentTabView", () => {
     expect(radios[0].querySelector("svg.lucide-bot-message-square")).not.toBeNull();
     expect(radios[1].querySelector("svg.lucide-file-diff")).not.toBeNull();
     expect(switcher).not.toHaveClass("w-full");
-    const holder = switcher.parentElement as HTMLElement;
-    expect(holder).toHaveClass("absolute", "inset-x-0", "top-2", "justify-center", "pointer-events-none");
-    expect(switcher).toHaveClass("pointer-events-auto");
+    const glass = switcher.parentElement as HTMLElement;
+    expect(glass.parentElement).toHaveClass("absolute", "inset-x-0", "top-2", "justify-center", "pointer-events-none");
+    expect(glass).toHaveClass("pointer-events-auto", "border", "bg-background/75", "backdrop-blur-2xl", "rounded-full");
     expect(panel("chat")).not.toHaveClass("pt-11");
     expect(panel("chat")).toHaveClass("[--assistant-top-inset:2.75rem]");
-    expect(switcher).toHaveClass("bg-background/75", "backdrop-blur-2xl", "rounded-full", "h-9", "p-1");
+    expect(switcher).toHaveClass("bg-transparent", "rounded-full", "h-9", "border-[0.25rem]");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("data-state", "active");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByTestId("diff")).toBeNull();

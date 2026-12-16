@@ -170,11 +170,17 @@ function project(id: string, name: string): ProjectInfo {
 function renderDialog(
   query: (filter: UsageReportFilter) => Promise<UsageReportData>,
   current?: ComponentProps<typeof UsageReportDialog>["current"],
+  initialFilter?: Partial<UsageReportFilter>,
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <UsageReportDialog trigger={<button type="button">{"Open usage"}</button>} query={query} current={current} />
+      <UsageReportDialog
+        trigger={<button type="button">{"Open usage"}</button>}
+        query={query}
+        current={current}
+        initialFilter={initialFilter}
+      />
     </QueryClientProvider>,
   );
 }
@@ -380,13 +386,13 @@ describe("UsageReportDialog", () => {
     renderDialog(query);
     fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
     await waitFor(() => expect(query).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("button", { name: "30d" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("radio", { name: "30d" })).toHaveAttribute("aria-checked", "true");
 
-    fireEvent.click(screen.getByRole("button", { name: "7d" }));
+    fireEvent.click(screen.getByRole("radio", { name: "7d" }));
     const expected = usageQuickRange("7d");
     await waitFor(() => expect(query.mock.calls.at(-1)?.[0]).toMatchObject(expected));
-    expect(screen.getByRole("button", { name: "7d" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "30d" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("radio", { name: "7d" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "30d" })).toHaveAttribute("aria-checked", "false");
   });
 
   it("pages sessions with buttons and a page-size select", async () => {
@@ -408,12 +414,30 @@ describe("UsageReportDialog", () => {
     );
   });
 
-  it("shows an empty result", async () => {
-    const query = vi.fn(async () => report(0));
-    renderDialog(query);
+  it("shows one message, with no filters, when nothing was ever recorded", async () => {
+    const query = vi.fn(async (_filter: UsageReportFilter) => report(0));
+    renderDialog(query, { snapshot: {} });
     fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
-    expect(await screen.findByText("No usage was recorded for these filters.")).toBeVisible();
-    expect(query).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(enUsage.dialog.noneTitle)).toBeVisible();
+    expect(screen.queryByRole("button", { name: enUsage.dialog.from })).toBeNull();
+    expect(screen.getByTestId("usage-this-chat")).toHaveAttribute("data-state", "inactive");
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    const [{ startMs, endMs }] = query.mock.calls[1];
+    expect((endMs - startMs) / 86_400_000).toBe(366);
+  });
+
+  it("keeps the filters, and clears them, when they hide the usage there is", async () => {
+    const query = vi.fn(async ({ projectIds, startMs, endMs }: UsageReportFilter) =>
+      report(projectIds.length === 0 || endMs - startMs > 100 * 86_400_000 ? undefined : 0),
+    );
+    renderDialog(query, undefined, { projectIds: ["project-x"] });
+    fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
+    expect(await screen.findByText(enUsage.dialog.emptyTitle)).toBeVisible();
+    expect(screen.getByRole("button", { name: enUsage.dialog.from })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: enUsage.dialog.clearFilters }));
+    await screen.findByRole("heading", { name: "Providers" });
+    expect(query.mock.calls.at(-1)?.[0].projectIds).toEqual([]);
   });
 
   it("keeps query failures recoverable", async () => {
@@ -446,16 +470,22 @@ describe("UsageReportDialog opened by its owner", () => {
         <UsageReportDialog open onOpenChange={onOpenChange} query={query} />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText("No usage was recorded for these filters.")).toBeVisible();
+    expect(await screen.findByText(enUsage.dialog.noneTitle)).toBeVisible();
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
 
-describe("UsageReportDialog with the current chat", () => {
-  it("opens with a This chat section above the report, holding the chat's usage", async () => {
-    const query = vi.fn(async (_filter: UsageReportFilter) => report());
-    renderDialog(query, {
+describe("UsageReportDialog tabs", () => {
+  async function openCurrentChat() {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Open usage" }));
+    await user.click(await screen.findByRole("tab", { name: enUsage.dialog.currentChat }));
+    return screen.getByRole("tabpanel", { name: enUsage.dialog.currentChat });
+  }
+
+  it("opens on Overall and keeps the chat's own usage in Current chat, away from the filters", async () => {
+    renderDialog(vi.fn(async (_filter: UsageReportFilter) => report()), {
       snapshot: {
         context: { used: 150_000, size: 200_000 },
         lastTurn: { inputTokens: 1200, outputTokens: 340, steps: 2 },
@@ -463,19 +493,27 @@ describe("UsageReportDialog with the current chat", () => {
       },
     });
     fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
-    const section = await screen.findByTestId("usage-this-chat");
-    expect(within(section).getByRole("heading", { name: "This chat" })).toBeVisible();
-    expect(within(section).getByTestId("ai-run-usage")).toHaveTextContent("1,200");
-    expect(within(section).getByTestId("usage-context")).toHaveTextContent("150,000");
-    expect(within(section).getByTestId("ai-chat-usage")).toHaveTextContent("6,000");
-    expect(within(section).queryByRole("button", { name: "Refresh plan usage" })).toBeNull();
-    const from = screen.getByRole("button", { name: enUsage.dialog.from });
-    expect(section.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const providers = await screen.findByRole("heading", { name: "Providers" });
-    expect(section.compareDocumentPosition(providers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(await screen.findByRole("tab", { name: enUsage.dialog.overall })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: enUsage.dialog.from })).toBeVisible();
+    expect(screen.getByTestId("usage-this-chat")).toHaveAttribute("data-state", "inactive");
+    cleanup();
+
+    renderDialog(vi.fn(async (_filter: UsageReportFilter) => report()), {
+      snapshot: {
+        context: { used: 150_000, size: 200_000 },
+        lastTurn: { inputTokens: 1200, outputTokens: 340, steps: 2 },
+        session: { inputTokens: 5000, outputTokens: 1000, turns: 3 },
+      },
+    });
+    const chat = await openCurrentChat();
+    expect(within(chat).getByTestId("ai-run-usage")).toHaveTextContent("1,200");
+    expect(within(chat).getByTestId("usage-context")).toHaveTextContent("150,000");
+    expect(within(chat).getByTestId("ai-chat-usage")).toHaveTextContent("6,000");
+    expect(within(chat).queryByRole("button", { name: enUsage.dialog.from })).toBeNull();
+    expect(screen.getByRole("tab", { name: enUsage.dialog.overall })).toHaveAttribute("aria-selected", "false");
   });
 
-  it("offers Refresh plan usage only when the chat can refresh it, and loads the extras", async () => {
+  it("offers Refresh plan usage only when the chat can refresh it, and loads the extras once", async () => {
     const onRefreshPlan = vi.fn();
     const loadExtras = vi.fn(async () => ({ budget: { spentUsd: 2, limitUsd: 10 } }));
     renderDialog(vi.fn(async (_filter: UsageReportFilter) => report()), {
@@ -483,18 +521,18 @@ describe("UsageReportDialog with the current chat", () => {
       loadExtras,
       onRefreshPlan,
     });
-    fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
-    const section = await screen.findByTestId("usage-this-chat");
-    fireEvent.click(within(section).getByRole("button", { name: "Refresh plan usage" }));
+    const chat = await openCurrentChat();
+    fireEvent.click(within(chat).getByRole("button", { name: "Refresh plan usage" }));
     expect(onRefreshPlan).toHaveBeenCalledOnce();
-    expect(await within(section).findByTestId("usage-budget")).toBeVisible();
+    expect(await within(chat).findByTestId("usage-budget")).toBeVisible();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: enUsage.dialog.overall }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: enUsage.dialog.currentChat }));
     expect(loadExtras).toHaveBeenCalledOnce();
   });
 
-  it("keeps today's report alone when there is no current chat", async () => {
+  it("says so when the chat has used nothing yet", async () => {
     renderDialog(vi.fn(async (_filter: UsageReportFilter) => report()));
-    fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
-    await screen.findByRole("heading", { name: "Providers" });
-    expect(screen.queryByTestId("usage-this-chat")).toBeNull();
+    const chat = await openCurrentChat();
+    expect(within(chat).getByText("No usage in this chat yet")).toBeVisible();
   });
 });

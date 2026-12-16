@@ -6,7 +6,7 @@ import {
   type Position,
   type PositionEncoding,
 } from "@/lib/language-service";
-import { maskLatexIgnoredRegions } from "@oleafly/editor/latex-analysis";
+import { maskClosedLatexRegions } from "@oleafly/editor/latex-analysis";
 import { TYPST_IDENTIFIER_PATTERN } from "@oleafly/editor/typst-syntax";
 import {
   insideLatexDefinition,
@@ -14,7 +14,6 @@ import {
   latexHeadingTitleBrace,
   scanLatexDefinitions,
 } from "@oleafly/latex";
-import { maskComments } from "@/lib/index/parse-file";
 import {
   lineStarts,
   rangeFromOffsets,
@@ -127,18 +126,19 @@ function lineAtOffset(text: string, offset: number): string {
   return text.slice(from, next < 0 ? text.length : next);
 }
 
-function insideDefinitionBody(
-  cache: Map<string, readonly (readonly [number, number])[]>,
-  path: string,
-  source: string,
-  offset: number,
-): boolean {
-  let spans = cache.get(path);
-  if (!spans) {
-    spans = scanLatexDefinitions(maskComments(source)).spans;
-    cache.set(path, spans);
+interface LatexCode {
+  readonly masked: string;
+  readonly spans: readonly (readonly [number, number])[];
+}
+
+function latexCodeOf(cache: Map<string, LatexCode>, path: string, source: string): LatexCode {
+  let code = cache.get(path);
+  if (!code) {
+    const masked = maskClosedLatexRegions(source);
+    code = { masked, spans: scanLatexDefinitions(masked).spans };
+    cache.set(path, code);
   }
-  return insideLatexDefinition(spans, offset) && !latexDefinitionStartsAt(spans, offset);
+  return code;
 }
 
 const DEFINITION_COMMANDS: ReadonlySet<string> = new Set([
@@ -175,18 +175,20 @@ function latexDefinition(
   source: string,
   from: number,
   to: number,
-  inDefinition: boolean,
+  { masked, spans }: LatexCode,
 ): {
   kind: ProjectDefinitionKind;
   name: string;
   level?: number;
 } | null {
-  const excerpt = source.slice(from, to);
+  if (masked[from] !== source[from]) return null;
+  const code = masked.slice(from, to);
+  const inDefinition = insideLatexDefinition(spans, from) && !latexDefinitionStartsAt(spans, from);
   const head = inDefinition
     ? null
-    : /^\s*\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?\s*(?=[[{])/u.exec(excerpt);
-  const section = head && latexHeadingTitleBrace(excerpt, head[0].indexOf("\\")) ? head : null;
-  const definitionHead = startsWithDefinitionHead(excerpt);
+    : /^\s*\\(part|chapter|section|subsection|subsubsection|paragraph|subparagraph)\*?\s*(?=[[{])/u.exec(code);
+  const section = head && latexHeadingTitleBrace(code, head[0].indexOf("\\")) ? head : null;
+  const definitionHead = startsWithDefinitionHead(code);
   if (section || (symbol.kind === 2 && !inDefinition && !definitionHead)) {
     const levels: Readonly<Record<string, number>> = {
       part: 1,
@@ -203,7 +205,6 @@ function latexDefinition(
       level: section ? levels[section[1]] : 1,
     };
   }
-  const code = maskLatexIgnoredRegions(excerpt);
   const label =
     inDefinition || definitionHead
       ? null
@@ -292,7 +293,7 @@ export function languageServiceContribution({
   const definitions: ProjectDefinition[] = [];
   const startsByPath = new Map<string, readonly number[]>();
   const positionsByPath = new Map<string, TextPositionIndex>();
-  const definitionSpansByPath = new Map<string, readonly (readonly [number, number])[]>();
+  const latexCodeByPath = new Map<string, LatexCode>();
   for (const symbol of symbolsFromValue(rawSymbols)) {
     const path = paths.get(symbol.uri);
     if (!path) continue;
@@ -314,7 +315,7 @@ export function languageServiceContribution({
     );
     const recovered =
       engine === "latex"
-        ? latexDefinition(symbol, source, from, to, insideDefinitionBody(definitionSpansByPath, path, source, from))
+        ? latexDefinition(symbol, source, from, to, latexCodeOf(latexCodeByPath, path, source))
         : typstDefinition(symbol, source, from, to);
     if (!recovered || recovered.name.length === 0) continue;
     let starts = startsByPath.get(path);

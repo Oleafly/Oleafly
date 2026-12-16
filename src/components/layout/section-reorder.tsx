@@ -8,6 +8,8 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { DragMark } from "@oleafly/workspace/DragMark";
+import { clipRect, markRect, relativeRect, type Rect } from "@oleafly/workspace/geometry";
 import { moveSection } from "./section-order";
 import { trackReorderDrag } from "./reorder-drag";
 
@@ -28,14 +30,13 @@ export function useSectionReorder(): SectionReorder | null {
 interface Drop {
   id: string;
   index: number;
-  self: boolean;
-  top: number;
-  height: number;
+  origin: Rect | null;
+  landing: Rect | null;
 }
 
 interface Region {
   stackId: string;
-  rect: DOMRect;
+  rect: Rect;
 }
 
 function stackIdOf(element: Element, id: string, ids: readonly string[]): string | null {
@@ -45,28 +46,26 @@ function stackIdOf(element: Element, id: string, ids: readonly string[]): string
   return ids.includes(id) ? id : null;
 }
 
-function regionOf(header: HTMLElement, ids: readonly string[]): Region | null {
+function regionOf(header: HTMLElement, ids: readonly string[], area: DOMRect): Region | null {
   const stackId = stackIdOf(header, header.dataset.sectionHeader ?? "", ids);
   if (stackId === null) return null;
   const element = header.closest(`[id="${CSS.escape(stackId)}"]`) ?? header.closest("section") ?? header;
-  return { stackId, rect: element.getBoundingClientRect() };
+  return { stackId, rect: relativeRect(element, area) };
 }
 
 function dropAt(root: HTMLElement, id: string, stackId: string, ids: readonly string[], y: number): Drop {
-  const regions = [...root.querySelectorAll<HTMLElement>("[data-section-header]")]
-    .map((header) => regionOf(header, ids))
-    .filter((region): region is Region => region !== null);
-  const target = regions.find((region) => y < region.rect.bottom) ?? regions.at(-1);
-  if (!target) return { id, index: ids.indexOf(stackId), self: true, top: 0, height: 0 };
   const area = root.getBoundingClientRect();
-  const top = Math.max(target.rect.top, area.top);
-  const bottom = Math.min(target.rect.bottom, area.bottom);
+  const regions = [...root.querySelectorAll<HTMLElement>("[data-section-header]")]
+    .map((header) => regionOf(header, ids, area))
+    .filter((region): region is Region => region !== null);
+  const mark = (region: Region) => markRect(clipRect(region.rect, { left: 0, top: 0, width: area.width, height: area.height }));
+  const own = regions.find((region) => region.stackId === stackId);
+  const target = regions.find(({ rect }) => y - area.top < rect.top + rect.height) ?? regions.at(-1);
   return {
     id,
-    index: ids.indexOf(target.stackId),
-    self: target.stackId === stackId,
-    top: top - area.top,
-    height: Math.max(0, bottom - top),
+    index: ids.indexOf(target?.stackId ?? stackId),
+    origin: own ? mark(own) : null,
+    landing: target && target.stackId !== stackId ? mark(target) : null,
   };
 }
 
@@ -120,7 +119,6 @@ export function SectionReorderArea({
           locate: (y) => dropAt(root, id, stackId, idsRef.current, y),
           show: setDrop,
           land: (landed) => {
-            if (landed.self) return;
             const next = moveSection(idsRef.current, stackId, landed.index);
             if (next.join("|") !== idsRef.current.join("|")) onReorderRef.current?.(next);
           },
@@ -133,14 +131,8 @@ export function SectionReorderArea({
     <SectionReorderContext.Provider value={reorder}>
       <div ref={rootRef} data-section-reorder={drop ? "dragging" : undefined} className="relative h-full min-h-0">
         {children}
-        {drop && !drop.self && (
-          <div
-            aria-hidden
-            data-section-drop={drop.index}
-            className="pointer-events-none absolute inset-x-1 z-30 rounded-md border border-primary/60 bg-primary/10 transition-[top,height] duration-100 motion-reduce:transition-none"
-            style={{ top: drop.top, height: drop.height }}
-          />
-        )}
+        {drop?.origin && <DragMark kind="origin" rect={drop.origin} />}
+        {drop?.landing && <DragMark kind="landing" rect={drop.landing} data-section-drop={drop.index} />}
       </div>
     </SectionReorderContext.Provider>
   );

@@ -641,6 +641,7 @@ describe("CLI panel markup inventory", () => {
         'button "Assistant MCP settings"',
         'button "Agent setup"',
         ...QUICK_STARTS,
+        'button "Show less"',
         'button "Sign in in browser"',
         'button "Reconnect after sign-in"',
         'button "Attach files"',

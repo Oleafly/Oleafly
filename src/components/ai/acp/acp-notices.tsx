@@ -83,6 +83,7 @@ function attentionNotices(ctx: AcpNoticeContext): AttachedNoticeItem[] {
       tone: "warning",
       icon: KeyRound,
       title: i18n.t(($) => $.ai.acp.signIn.title, { agent: ctx.agentName }),
+      minimizable: true,
       body: (
         <AcpSignIn projectId={ctx.projectId} session={session} agent={ctx.sessionAgent} busy={ctx.busy} perform={ctx.perform} bare />
       ),

@@ -75,7 +75,7 @@ describe("pane layout commands", () => {
     expect(command("palette.move-pdf-to-right")).toBeUndefined();
 
     command("palette.move-terminal-to-top")?.run(project);
-    expect(layout()).toBe("column(terminal,row(row(sidebar,editor,assistant),pdf))");
+    expect(layout()).toBe("column(terminal,row(sidebar,editor,assistant,pdf))");
     expect(commandLabel(command("palette.move-assistant-to-bottom") as never, project)).toBe(
       "Move the assistant to the bottom edge",
     );

@@ -15,8 +15,9 @@ const TABS = [
 
 function squeeze(room: number, tab: number) {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(room);
-  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(tab);
-  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(tab * 3 + 16);
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.childElementCount === TABS.length ? tab * TABS.length + 16 : tab;
+  });
 }
 
 afterEach(() => {

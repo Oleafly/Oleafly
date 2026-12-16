@@ -13,13 +13,16 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cornerGroup, nodeShown } from "./corners";
-import { bodyDrop, DROP_BAR_PX, stripDrop, type BodyProbe, type StripProbe } from "./dock";
+import { bodyDrop, probeStrip, stripDrop, type BodyProbe, type StripProbe } from "./dock";
+import { DragMark } from "./DragMark";
 import { trackPointerDrag } from "./drag";
 import {
   BAR_PX,
   childrenWith,
+  clamp,
   contains,
   GAP_BAND_PX,
+  markRect,
   MIN_COLUMN_PX,
   MIN_ROW_PX,
   relativeRect,
@@ -85,9 +88,11 @@ export interface WorkspaceProps {
   className?: string;
 }
 
+const DROP_BAR_PX = 2;
+
 interface Found {
   target: MoveTarget;
-  indicator: Rect;
+  indicator: Rect | null;
   bar: boolean;
 }
 
@@ -96,6 +101,7 @@ interface DragState {
   title: string;
   x: number;
   y: number;
+  source: Rect | null;
   found: Found | null;
 }
 
@@ -150,10 +156,6 @@ function containerSize(element: HTMLElement, row: boolean): number {
   return row ? box.width : box.height;
 }
 
-function clamp(value: number, low: number, high: number): number {
-  return Math.min(Math.max(value, low), Math.max(low, high));
-}
-
 function dropKind(target: MoveTarget): string {
   return "stackId" in target ? "stack" : target.zone;
 }
@@ -182,9 +184,15 @@ interface StackProbe {
 
 interface DropProbes {
   origin: DOMRect;
+  source: Rect | null;
   stacks: StackProbe[];
   strips: StripProbe[];
   groups: BodyProbe[];
+}
+
+function sectionMark(root: HTMLElement, id: string, origin: DOMRect): Rect | null {
+  const section = [...root.querySelectorAll<HTMLElement>("[data-section]")].find((element) => element.dataset.section === id);
+  return section ? markRect(relativeRect(section, origin)) : null;
 }
 
 function stackDrop(probe: StackProbe, px: number, py: number): Found | null {
@@ -233,13 +241,14 @@ function findDrop(probes: DropProbes, x: number, y: number): Found | null {
     const found = stackDrop(probe, px, py);
     if (found) return found;
   }
+  const home = probes.strips.find((probe) => probe.own >= 0);
   for (const probe of probes.strips) {
-    const found = stripDrop(probe, px, py);
-    if (found) return { ...found, bar: true };
+    const found = stripDrop(probe, px, py, home?.tabs[home.own]);
+    if (found) return { ...found, bar: false };
   }
   for (const probe of probes.groups) {
     const found = bodyDrop(probe, px, py);
-    if (found) return { ...found, bar: false };
+    if (found) return found.target.zone === "center" && probe.groupId === home?.groupId ? null : { ...found, bar: false };
   }
   return null;
 }
@@ -516,7 +525,7 @@ export function Workspace({
     [change, select, tabId],
   );
 
-  const captureProbes = useCallback((): DropProbes | null => {
+  const captureProbes = useCallback((id: string): DropProbes | null => {
     const root = rootRef.current;
     if (!root) return null;
     const origin = root.getBoundingClientRect();
@@ -543,16 +552,13 @@ export function Workspace({
         })),
       });
     }
-    const stripProbes = [...strips.elements].map(([groupId, strip]) => ({
-      groupId,
-      box: relativeRect(strip, origin),
-      tabs: [...strip.querySelectorAll<HTMLElement>("[data-tab-view]")].map((tab) => relativeRect(tab, origin)),
-    }));
+    const stripProbes = [...strips.elements].map(([groupId, strip]) => probeStrip(strip, groupId, "data-tab-view", id, origin));
+    const home = stripProbes.find((probe) => probe.own >= 0);
     const groups: DropProbes["groups"] = [];
     for (const [key, element] of slots.elements) {
       if (key.startsWith("g:") && element.isConnected) groups.push({ groupId: key.slice(2), box: relativeRect(element, origin) });
     }
-    return { origin, stacks, strips: stripProbes, groups };
+    return { origin, source: home?.tabs[home.own] ?? sectionMark(root, id, origin), stacks, strips: stripProbes, groups };
   }, [slots, stackElements, strips]);
 
   const startDrag = useCallback(
@@ -564,13 +570,13 @@ export function Workspace({
       stopGesture.current = trackPointerDrag(event, {
         perFrame: true,
         start() {
-          probes = captureProbes();
+          probes = captureProbes(id);
         },
         move(point) {
           const found = probes ? findDrop(probes, point.clientX, point.clientY) : null;
           const current = layoutRef.current;
           landing = found && (!canDrop || canDrop(id, found.target)) && moveView(current, id, found.target) !== current ? found : null;
-          setDrag({ id, title, x: point.clientX, y: point.clientY, found: landing });
+          setDrag({ id, title, x: point.clientX, y: point.clientY, source: probes?.source ?? null, found: landing });
         },
         end(dropped) {
           stopGesture.current = null;
@@ -930,18 +936,18 @@ export function Workspace({
           onFocus={onFocusView}
         />
       ))}
-      {drag?.found && (
-        <div
-          aria-hidden
-          data-drop-indicator={dropKind(drag.found.target)}
-          className={
-            drag.found.bar
-              ? "pointer-events-none absolute z-20 rounded-full bg-primary"
-              : "pointer-events-none absolute z-20 rounded-md border border-primary/60 bg-primary/10 transition-[left,top,width,height] duration-100 motion-reduce:transition-none"
-          }
-          style={drag.found.indicator}
-        />
-      )}
+      {drag?.source && <DragMark kind="origin" rect={drag.source} />}
+      {drag?.found?.indicator &&
+        (drag.found.bar ? (
+          <div
+            aria-hidden
+            data-drop-indicator={dropKind(drag.found.target)}
+            className="pointer-events-none absolute z-20 rounded-full bg-primary"
+            style={drag.found.indicator}
+          />
+        ) : (
+          <DragMark kind="landing" rect={drag.found.indicator} data-drop-indicator={dropKind(drag.found.target)} />
+        ))}
       {drag && (
         <div
           aria-hidden

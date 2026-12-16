@@ -1149,6 +1149,9 @@
       "preflightHints": {
         "label": "편집기의 프리플라이트 힌트",
         "description": "LaTeX와 Typst 소스에 프리플라이트 검사 결과를 표시합니다. 예를 들어 대체 텍스트가 없거나 색만으로 구분하는 부분입니다. 꺼도 프리플라이트 패널에는 계속 나열됩니다. 글쓰기 스타일 밑줄은 같은 패널에 별도 스위치가 있습니다."
+      },
+      "tabs": {
+        "system": "시스템"
       }
     },
     "help": {
@@ -1553,7 +1556,7 @@
     "notNow": "나중에",
     "added": "추가했습니다. 이제 Finder의 서비스 메뉴에서 사용할 수 있습니다. 빠른 동작에서도 사용하려면 폴더를 오른쪽 클릭하고 빠른 동작 › 사용자화에서 켜세요.",
     "addedInQuickActions": "추가했습니다. 폴더를 오른쪽 클릭하면 빠른 동작에서 찾을 수 있습니다.",
-    "failed": "추가하지 못했습니다. 설정 › 일반에서 다시 시도할 수 있습니다."
+    "failed": "추가하지 못했습니다. 설정 › 일반 › 시스템에서 다시 시도할 수 있습니다."
   },
   "typstMigration": {
     "title": "Typst 프로젝트로 변환",
@@ -1840,7 +1843,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1851,7 +1854,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "사이드바",

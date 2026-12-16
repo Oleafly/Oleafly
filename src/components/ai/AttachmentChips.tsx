@@ -1,7 +1,8 @@
 import { Suspense, useState, type ReactNode } from "react";
-import { ImageIcon, X } from "lucide-react";
+import { ImageIcon, TriangleAlert, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cutMiddle } from "@/components/ai/composer/composer-input";
+import { ComposerChip } from "@/components/ai/composer/ComposerChip";
 import type { AttachmentKind, ComposerAttachment } from "@/components/ai/composer/types";
 import { useGallery } from "@/components/ai/attachment-gallery";
 import { useAttachmentUrl } from "@/components/ai/composer/use-attachment-url";
@@ -42,7 +43,7 @@ function WithError({ item, children }: Readonly<{ item: ChipItem; children: Reac
   );
 }
 
-function RemoveButton({ item, onRemove, className }: Readonly<{ item: ChipItem; onRemove: (id: string) => void; className: string }>) {
+function RemoveButton({ item, onRemove }: Readonly<{ item: ChipItem; onRemove: (id: string) => void }>) {
   const { t } = useTranslation(["common", "ai"]);
   return (
     <Button
@@ -52,7 +53,7 @@ function RemoveButton({ item, onRemove, className }: Readonly<{ item: ChipItem; 
       size="icon"
       onClick={() => onRemove(item.id)}
       aria-label={t(($) => $.ai.attachments.remove, { name: item.name })}
-      className={cn("size-6", className)}
+      className="absolute right-1 top-1 size-6 rounded-full border border-white/20 bg-black/65 text-white hover:bg-black/80 hover:text-white [&_svg]:size-3.5"
     >
       <X />
     </Button>
@@ -114,21 +115,16 @@ function ImageTile({
             )}
           </button>
         )}
-        {onRemove && (
-          <RemoveButton
-            item={item}
-            onRemove={onRemove}
-            className="absolute right-1 top-1 rounded-md border border-white/20 bg-black/65 text-white hover:bg-black/80 hover:text-white [&_svg]:size-3.5"
-          />
-        )}
+        {onRemove && <RemoveButton item={item} onRemove={onRemove} />}
       </div>
     </WithError>
   );
 }
 
-function FileRow({ item, onRemove }: Readonly<{ item: ChipItem; onRemove?: (id: string) => void }>) {
+function FileChip({ item, onRemove }: Readonly<{ item: ChipItem; onRemove?: (id: string) => void }>) {
   const { t } = useTranslation(["common", "ai"]);
   const processing = item.status === "processing";
+  const failed = item.status === "error";
   const pages = item.mime === "application/pdf" ? (item.pages ?? 0) : 0;
   const name = cutMiddle(item.name, NAME_CHARS, NAME_TAIL);
   const meta = [
@@ -137,30 +133,32 @@ function FileRow({ item, onRemove }: Readonly<{ item: ChipItem; onRemove?: (id: 
   ]
     .filter(Boolean)
     .join(" · ");
-  const limited = pages > PDF_PAGE_LIMIT;
+  const limit =
+    pages > PDF_PAGE_LIMIT ? t(($) => $.ai.attachments.pagesLimited, { limit: PDF_PAGE_LIMIT, count: pages }) : null;
+  const note = failed ? item.error : limit;
   return (
-    <WithError item={item}>
-      <div
-        data-testid="composer-attachment"
-        data-status={item.status}
-        aria-busy={processing || undefined}
-        className={cn("flex min-w-0 items-center gap-2 text-xs", item.status === "error" && "text-destructive")}
-      >
-        {processing ? <Spinner size="sm" /> : <FileIcon name={item.name} className="size-4 shrink-0" />}
-        <span className="min-w-0">
-          <span className="block truncate">
-            {processing ? t(($) => $.ai.attachments.processing, { name }) : name}
-          </span>
-          {limited && (
-            <span className="block text-[0.625rem] text-muted-foreground">
-              {t(($) => $.ai.attachments.pagesLimited, { limit: PDF_PAGE_LIMIT, count: pages })}
+    <Tooltip label={note} wide suppressed={!note}>
+      <ComposerChip
+        icon={processing ? <Spinner size="xs" /> : <FileIcon name={item.name} className="size-3.5 shrink-0" />}
+        label={processing ? t(($) => $.ai.attachments.processing, { name }) : name}
+        detail={
+          limit ? (
+            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+              {meta}
+              <TriangleAlert aria-hidden className="size-3 shrink-0" />
+              <span className="sr-only">{limit}</span>
             </span>
-          )}
-        </span>
-        {meta && <span className="shrink-0 text-[0.625rem] text-muted-foreground">{meta}</span>}
-        {onRemove && <RemoveButton item={item} onRemove={onRemove} className="ml-auto text-muted-foreground [&_svg]:size-3" />}
-      </div>
-    </WithError>
+          ) : (
+            meta
+          )
+        }
+        removeLabel={t(($) => $.ai.attachments.remove, { name: item.name })}
+        onRemove={onRemove ? () => onRemove(item.id) : undefined}
+        testId="composer-attachment"
+        status={item.status}
+        className={failed ? "text-destructive" : undefined}
+      />
+    </Tooltip>
   );
 }
 
@@ -177,8 +175,11 @@ export function AttachmentChips({
   const files = items.filter((item) => !isImage(item));
   return (
     <>
+      {files.map((item) => (
+        <FileChip key={item.id} item={item} onRemove={onRemove} />
+      ))}
       {images.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="flex w-full flex-wrap gap-2 py-0.5">
           {images.map((item, index) => (
             <ImageTile key={item.id} item={item} onRemove={onRemove} onOpen={() => setOpenAt(index)} />
           ))}
@@ -187,13 +188,6 @@ export function AttachmentChips({
       {openAt !== null && images.length > 0 ? (
         <TileGallery items={images} start={Math.min(openAt, images.length - 1)} onClose={() => setOpenAt(null)} />
       ) : null}
-      {files.length > 0 && (
-        <div className="mb-2 flex flex-col gap-1">
-          {files.map((item) => (
-            <FileRow key={item.id} item={item} onRemove={onRemove} />
-          ))}
-        </div>
-      )}
     </>
   );
 }

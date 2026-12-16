@@ -40,7 +40,6 @@ export interface OutlineRailRow {
 
 interface OutlineRailProps<Item extends Leveled> {
   readonly items: readonly Item[];
-  readonly itemKey: (item: Item) => string;
   readonly row: (item: Item, index: number) => OutlineRailRow;
   readonly excerpt: (item: Item, index: number) => string;
   readonly onSelect: (item: Item, index: number) => void;
@@ -54,7 +53,6 @@ interface OutlineRailProps<Item extends Leveled> {
 
 export function OutlineRail<Item extends Leveled>({
   items,
-  itemKey,
   row,
   excerpt,
   onSelect,
@@ -86,7 +84,7 @@ export function OutlineRail<Item extends Leveled>({
         label={title}
         edge="right"
         marks={rows.map((entry, mark) => ({
-          key: itemKey(items[shown[mark]]),
+          key: shown[mark],
           label: entry.ariaLabel ?? entry.label,
         }))}
         current={activeIndex < 0 ? -1 : markOf[activeIndex]}
@@ -98,7 +96,7 @@ export function OutlineRail<Item extends Leveled>({
         })}
         onSelect={(mark) => onSelect(items[shown[mark]], shown[mark])}
         onPointedChange={onPointedChange}
-        className="rounded-md py-2 hover:bg-background/85"
+        className="py-2"
         markClassName="w-5.5 pr-1 transition-[width] duration-150 group-hover/rail:w-7 group-focus-within/rail:w-7 motion-reduce:transition-none"
       />
     </div>

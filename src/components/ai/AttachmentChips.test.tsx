@@ -24,7 +24,7 @@ describe("AttachmentChips", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows images as tiles that preview on click and other files as rows with their size and pages", async () => {
+  it("shows images as tiles that preview on click and other files as pills with their size and pages", async () => {
     const { container } = render(
       <AttachmentChips
         items={[
@@ -165,6 +165,8 @@ describe("AttachmentChips", () => {
         onRemove={onRemove}
       />,
     );
+    fireEvent.click(screen.getByText("notes.txt"));
+    expect(onRemove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Remove notes.txt" }));
     expect(onRemove).toHaveBeenCalledWith("b");
   });
@@ -175,6 +177,6 @@ describe("AttachmentChips", () => {
     expect(button.className).toContain("size-6");
     expect(button.className).toContain("focus-visible:bg-focus");
     expect(button.className).not.toMatch(/outline|ring/);
-    expect(button).toHaveClass("absolute", "right-1", "top-1", "bg-black/65", "text-white");
+    expect(button).toHaveClass("absolute", "right-1", "top-1", "rounded-full", "bg-black/65", "text-white");
   });
 });

@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Přehled využití",
     "description": "Zaznamenaná aktivita tokenů podle projektu, agenta, poskytovatele, modelu a relace.",
+    "overall": "Celkem",
+    "currentChat": "Aktuální chat",
     "from": "Od",
     "through": "Do",
     "quickRangesLegend": "Rychlá období",
@@ -13,8 +15,11 @@
     "loadFailed": "Přehled využití se nepodařilo načíst.",
     "loadFailedHint": "Zkuste to za chvíli znovu.",
     "tryAgain": "Zkusit znovu",
-    "emptyTitle": "Pro tyto filtry nebylo zaznamenáno žádné využití.",
-    "emptyDescription": "Změňte období nebo odeberte některý filtr."
+    "emptyTitle": "Pro tyto filtry nebylo zaznamenáno žádné využití",
+    "emptyDescription": "Změňte období nebo odeberte některý filtr",
+    "clearFilters": "Vymazat filtry",
+    "noneTitle": "Zatím žádné využití",
+    "noneDescription": "Tokeny a náklady se tu objeví po vaší první zprávě"
   },
   "quickRanges": {
     "days7": "7 d",

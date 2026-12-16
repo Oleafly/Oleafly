@@ -1177,6 +1177,9 @@
       "preflightHints": {
         "label": "Indications de prévérification dans l'éditeur",
         "description": "Signale les points de la prévérification dans le source LaTeX et Typst, par exemple un texte alternatif manquant ou une couleur utilisée comme seul repère. Quand cette option est désactivée, le panneau de prévérification les liste toujours. Les soulignements de style d'écriture ont leur propre interrupteur dans ce panneau."
+      },
+      "tabs": {
+        "system": "Système"
       }
     },
     "help": {
@@ -1593,7 +1596,7 @@
     "notNow": "Plus tard",
     "added": "C'est fait. Elle se trouve maintenant dans le menu Services du Finder. Pour l'utiliser aussi depuis Actions rapides, faites un clic droit sur un dossier et activez-la dans Actions rapides › Personnaliser.",
     "addedInQuickActions": "C'est fait. Faites un clic droit sur un dossier et vous la trouverez dans Actions rapides.",
-    "failed": "Impossible de l'ajouter. Vous pouvez réessayer dans Paramètres › Général."
+    "failed": "Impossible de l'ajouter. Vous pouvez réessayer dans Paramètres › Général › Système."
   },
   "typstMigration": {
     "title": "Convertir en projet Typst",
@@ -1912,7 +1915,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1923,7 +1926,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Barre latérale",

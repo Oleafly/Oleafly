@@ -251,6 +251,16 @@ function enqueueAuxInputs(
   }
 }
 
+const LATEX_IN_NUMBER = /[\\{}~$]/u;
+
+async function asPrinted(labels: Map<string, LabelNumber>): Promise<Map<string, LabelNumber>> {
+  const marked = [...labels].filter(([, { number }]) => LATEX_IN_NUMBER.test(number));
+  if (marked.length === 0) return labels;
+  const { renderLatexOutlineTitle } = await import("@oleafly/latex/outline-title");
+  for (const [label, value] of marked) labels.set(label, { ...value, number: renderLatexOutlineTitle(value.number) });
+  return labels;
+}
+
 async function collectAuxChain(projectId: string): Promise<{
   merged: Map<string, LabelNumber>;
   files: Map<string, string>;
@@ -284,7 +294,7 @@ async function collectAuxChain(projectId: string): Promise<{
       `stopped after ${filesRead} files and ${totalChars} characters, so later headings and labels have no numbers`,
     );
   }
-  return { merged, files, entryRead };
+  return { merged: await asPrinted(merged), files, entryRead };
 }
 
 export async function refreshAuxNumbers(

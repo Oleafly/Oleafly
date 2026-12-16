@@ -24,7 +24,7 @@ describe("Tabs", () => {
     renderTabs();
     const list = screen.getByRole("tablist", { name: "Example views" });
     expect(list.className).toContain("h-9");
-    expect(list.className).toContain("p-1");
+    expect(list).toHaveClass("border-[0.25rem]", "border-transparent", "items-stretch");
     const trigger = screen.getByRole("tab", { name: "One" });
     expect(trigger.className).toContain("text-sm");
     expect(trigger.className).toContain("px-3");
@@ -34,7 +34,7 @@ describe("Tabs", () => {
     renderTabs("sm");
     const list = screen.getByRole("tablist", { name: "Example views" });
     expect(list.className).toContain("h-8");
-    expect(list.className).toContain("p-0.5");
+    expect(list).toHaveClass("border-[0.125rem]", "border-transparent", "items-stretch");
     expect(list.className).not.toContain("h-9");
     const trigger = screen.getByRole("tab", { name: "One" });
     expect(trigger.className).toContain("text-xs");
@@ -52,8 +52,10 @@ describe("Tabs", () => {
     expect(trigger.className).toContain("rounded-full");
     expect(trigger.className).toContain("focus-visible:bg-focus");
     expect(trigger.className).not.toMatch(/(^|\s)\S*ring-/);
-    expect(list.querySelector("[data-sliding-highlight]")).toHaveClass("bg-primary", "transition-[transform,width,height]");
+    expect(list.querySelector("[data-sliding-highlight]")).toHaveClass("bg-primary", "h-full", "transition-[left,top,width,height]");
     expect(trigger.className).toContain("data-[state=active]:text-primary-foreground");
+    expect(trigger).toHaveClass("data-[state=active]:focus-visible:bg-transparent");
+    expect(list).toHaveClass("has-[[data-state=active]:focus-visible]:[&>[data-sliding-highlight]]:bg-focus");
   });
 
   it("lets a trigger override the size it inherits from the list", () => {

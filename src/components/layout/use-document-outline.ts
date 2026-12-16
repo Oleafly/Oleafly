@@ -5,6 +5,7 @@ import {
   renderLatexOutlineTitle,
   type LatexWrapperSection,
 } from "@oleafly/latex";
+import { maskClosedLatexRegions } from "@oleafly/editor/latex-analysis";
 import { loadTypstParser, typstTools } from "@oleafly/editor/typst";
 import { useEditorViewportSelection } from "@/components/editor/cm/use-viewport-anchor";
 import { useTypstToc } from "@/features/typst-heading-numbers";
@@ -133,7 +134,7 @@ export function useDocumentOutline(scope: OutlineScope, numbered: boolean): Docu
     () => (index ? outlineSources(useIndexStore.getState().texts, index, activePath) : null),
     [index, activePath],
   );
-  const [collectWrapperSections] = useState(createLatexWrapperSectionCollector);
+  const [collectWrapperSections] = useState(() => createLatexWrapperSectionCollector(maskClosedLatexRegions));
   const wrapperSections = useMemo(
     () => (macroSources ? collectWrapperSections(macroSources) : NO_WRAPPER_SECTIONS),
     [collectWrapperSections, macroSources],

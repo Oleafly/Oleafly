@@ -167,7 +167,6 @@ export function outlineEntryMatches(
 // Older LaTeX writes non-ASCII text to the aux file wrapped in `\IeC`.
 function asTexWrites(text: string): string {
   return text
-    .replace(/\\nobreakspace\s*\{\s*\}/gu, "~")
     .replace(/\\IeC\s*\{([^{}]*)\}/gu, "$1")
     .replace(/\\texorpdfstring\s*\{([^{}]*)\}\s*\{[^{}]*\}/gu, "$1")
     .replace(/\\(?:label|index|glossary)\s*\{[^{}]*\}/gu, "");

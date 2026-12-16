@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Verbruiksrapport",
     "description": "Geregistreerd tokenverbruik per project, agent, provider, model en sessie.",
+    "overall": "Totaal",
+    "currentChat": "Huidige chat",
     "from": "Van",
     "through": "Tot en met",
     "quickRangesLegend": "Snelle periodes",
@@ -13,8 +15,11 @@
     "loadFailed": "Het verbruiksrapport kon niet worden geladen.",
     "loadFailedHint": "Probeer het zo meteen opnieuw.",
     "tryAgain": "Opnieuw proberen",
-    "emptyTitle": "Er is geen verbruik geregistreerd voor deze filters.",
-    "emptyDescription": "Pas de periode aan of haal een filter weg."
+    "emptyTitle": "Er is geen verbruik geregistreerd voor deze filters",
+    "emptyDescription": "Pas de periode aan of haal een filter weg",
+    "clearFilters": "Filters wissen",
+    "noneTitle": "Nog geen verbruik",
+    "noneDescription": "Tokens en kosten verschijnen hier na je eerste bericht"
   },
   "quickRanges": {
     "days7": "7 d",

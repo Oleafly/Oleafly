@@ -192,7 +192,7 @@ describe("AttachedNoticeStack", () => {
     expect(stack).toHaveAttribute("data-notice-placement", "attached");
     for (const name of ["mx-5.5", "-mb-4.25", "rounded-t-2xl"]) expect(classes(stack)).toContain(name);
     for (const card of cards()) {
-      for (const name of ["border-x", "border-t", "first:rounded-t-2xl", "last:pb-5.25"]) expect(classes(card)).toContain(name);
+      for (const name of ["border-x-2", "border-t-2", "first:rounded-t-2xl", "last:pb-5.25"]) expect(classes(card)).toContain(name);
       expect(classes(card)).not.toContain("border");
       expect(classes(card)).not.toContain("rounded-2xl");
     }
@@ -206,9 +206,22 @@ describe("AttachedNoticeStack", () => {
     expect(classes(stack)).toContain("gap-2");
     for (const name of ["mx-5.5", "-mb-4.25", "rounded-t-2xl"]) expect(classes(stack)).not.toContain(name);
     for (const card of cards()) {
-      for (const name of ["rounded-2xl", "border"]) expect(classes(card)).toContain(name);
+      for (const name of ["rounded-2xl", "border-2"]) expect(classes(card)).toContain(name);
       expect(classes(card).some((name) => name.startsWith("last:") || name.startsWith("first:"))).toBe(false);
     }
+  });
+
+  it("minimises to its title and keeps what was typed in the body", () => {
+    render(
+      <AttachedNoticeStack items={[notice({ id: "sign-in", minimizable: true, body: <input aria-label={API_KEY} /> })]} />,
+    );
+    const field = screen.getByLabelText(API_KEY);
+    fireEvent.change(field, { target: { value: "half typed" } });
+    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.showLess }));
+    expect(field).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.showMore }));
+    expect(field).toBeVisible();
+    expect(field).toHaveValue("half typed");
   });
 
   it("caps the whole stack and each body so long content scrolls", () => {
@@ -690,7 +703,7 @@ describe("AttachedNoticeStack approval layout", () => {
       />,
     );
 
-    expect(classes(screen.getByRole("group"))).toEqual(expect.arrayContaining(["rounded-2xl", "border"]));
+    expect(classes(screen.getByRole("group"))).toEqual(expect.arrayContaining(["rounded-2xl", "border-2"]));
     fireEvent.click(screen.getByRole("button", { name: "Show details" }));
     const names = [...document.body.querySelectorAll("[class]")].flatMap((element) => classes(element));
     expect(names.filter((name) => NO_RING.test(name))).toEqual([]);

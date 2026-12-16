@@ -1163,6 +1163,9 @@
       "preflightHints": {
         "label": "Förkontrollstips i redigeraren",
         "description": "Markerar förkontrollens fynd i LaTeX- och Typst-källan, till exempel saknad alt-text eller färg som enda signal. När det här är avstängt listar förkontrollpanelen dem fortfarande. Understrykningar för skrivstil har en egen brytare i den panelen."
+      },
+      "tabs": {
+        "system": "System"
       }
     },
     "help": {
@@ -1573,7 +1576,7 @@
     "notNow": "Inte nu",
     "added": "Tillagd. Den finns nu i menyn Tjänster i Finder. Om du vill använda den från Snabbåtgärder också högerklickar du på en mapp och slår på den under Snabbåtgärder › Anpassa.",
     "addedInQuickActions": "Tillagd. Högerklicka på en mapp så hittar du den under Snabbåtgärder.",
-    "failed": "Det gick inte att lägga till. Du kan försöka igen under Inställningar › Allmänt."
+    "failed": "Det gick inte att lägga till. Du kan försöka igen under Inställningar › Allmänt › System."
   },
   "typstMigration": {
     "title": "Konvertera till ett Typst-projekt",
@@ -1876,7 +1879,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1887,7 +1890,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Sidofält",

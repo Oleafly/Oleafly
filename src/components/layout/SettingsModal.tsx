@@ -332,6 +332,7 @@ function availableNav(researchTasks: boolean) {
 }
 
 const DATA_TABS = ["local", "cloud"] as const;
+const GENERAL_TABS = ["general", "system"] as const;
 
 function openingSection(requested: string | null): Section {
   const wanted = requested ?? useSettingsStore.getState().settingsLastSection;
@@ -421,6 +422,7 @@ export function SettingsModal() {
     openingSection(useSettingsStore.getState().settingsInitialSection),
   );
   const [dataTab, setDataTab] = useSettingsTab("data", "local", DATA_TABS);
+  const [generalTab, setGeneralTab] = useSettingsTab("general", "general", GENERAL_TABS);
   const settingsNavRequest = useCloudStore((s) => s.navRequest);
   const requestSettingsNav = useCloudStore((s) => s.requestNav);
   useEffect(() => {
@@ -1176,256 +1178,268 @@ export function SettingsModal() {
 
   const renderGeneralSection = () => (
     section === "general" && (
-      <div className="space-y-2 [&>[role=switch]]:bg-card">
-        <SettingsRow
-          label={t(($) => $.settings.language.label)}
-          adornment={
-            <InfoHint
-              label={t(($) => $.common.labels.about, { title: t(($) => $.settings.language.label) })}
-              side="right"
-            >
-              {t(($) => $.settings.language.note)}
-            </InfoHint>
-          }
-          description={t(($) => $.settings.language.description)}
-          control={
-            <Select
-              value={uiLocalePreference}
-              onValueChange={(value) => {
-                if (isLocalePreference(value)) setUiLocalePreference(value);
-              }}
-            >
-              <SelectTrigger
-                aria-label={t(($) => $.settings.language.ariaLabel)}
-                className="w-[176px]"
-                data-testid="settings-language"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="system">{t(($) => $.settings.language.system)}</SelectItem>
-                {SUPPORTED_LOCALES.map((locale) => (
-                  <SelectItem key={locale} value={locale}>
-                    {LOCALE_INFO[locale].nativeName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
-        />
-        <SettingsToggleRow
-          label={t(($) => $.shell.settings.general.spellcheck.label)}
-          description={t(($) => $.shell.settings.general.spellcheck.description)}
-          checked={spellcheck}
-          onChange={toggleSpellcheck}
-        />
-        <SettingsToggleRow
-          label={t(($) => $.shell.settings.general.harper.label)}
-          description={t(($) => $.shell.settings.general.harper.description)}
-          checked={harper}
-          onChange={setHarper}
-        />
-        {harper && !isEnglishDictionaryLocale(dictionaryLocale) && (
-          <SettingsNote testId="settings-grammar-english-only">
-            {t(($) => $.shell.settings.general.harper.englishOnly, {
-              name: dictionaryLabel(
-                { id: dictionaryLocale, language: dictionaryLocale, region: null },
-                currentLocale(),
-              ),
-            })}
-          </SettingsNote>
-        )}
-        {harper && (
-          <>
-            <SettingsRow
-              testId="settings-row-grammar-dialect"
-              label={t(($) => $.shell.settings.general.dialect.label)}
-              description={t(($) => $.shell.settings.general.dialect.description)}
-              control={
-                <Select
-                  value={grammarDialect}
-                  onValueChange={(value) =>
-                    setGrammarDialect(value as GrammarDialect)
-                  }
-                >
-                  <SelectTrigger
-                    aria-label={t(($) => $.shell.settings.general.dialect.ariaLabel)}
-                    className="w-[176px]"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {GRAMMAR_DIALECTS.map((dialect) => (
-                      <SelectItem key={dialect.id} value={dialect.id}>
-                        {dialect.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              }
-            />
-            <SettingsToggleRow
-              label={t(($) => $.shell.settings.general.regionalism.label)}
-              description={t(($) => $.shell.settings.general.regionalism.description)}
-              checked={showRegionalism}
-              onChange={setShowRegionalism}
-            />
-            <SettingsToggleRow
-              label={t(($) => $.shell.settings.general.wordChoice.label)}
-              description={t(($) => $.shell.settings.general.wordChoice.description)}
-              checked={showWordChoice}
-              onChange={setShowWordChoice}
-            />
-          </>
-        )}
-        {spellcheck && (
+      <Tabs value={generalTab} onValueChange={setGeneralTab} className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="general" data-testid="general-tab-general">
+            {t(($) => $.shell.settings.nav.general)}
+          </TabsTrigger>
+          <TabsTrigger value="system" data-testid="general-tab-system">
+            {t(($) => $.shell.settings.general.tabs.system)}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="general" className="space-y-2 [&>[role=switch]]:bg-card">
           <SettingsRow
-            label={t(($) => $.shell.settings.general.dictionary.label)}
+            label={t(($) => $.settings.language.label)}
             adornment={
               <InfoHint
-                label={t(($) => $.common.labels.about, { title: t(($) => $.shell.settings.general.dictionary.label) })}
+                label={t(($) => $.common.labels.about, { title: t(($) => $.settings.language.label) })}
                 side="right"
               >
-                {t(($) => $.shell.settings.general.proofreadingNote)}
+                {t(($) => $.settings.language.note)}
               </InfoHint>
             }
-            description={t(($) => $.shell.settings.general.dictionary.description)}
-            control={<DictionaryLocalePicker />}
+            description={t(($) => $.settings.language.description)}
+            control={
+              <Select
+                value={uiLocalePreference}
+                onValueChange={(value) => {
+                  if (isLocalePreference(value)) setUiLocalePreference(value);
+                }}
+              >
+                <SelectTrigger
+                  aria-label={t(($) => $.settings.language.ariaLabel)}
+                  className="w-[176px]"
+                  data-testid="settings-language"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="system">{t(($) => $.settings.language.system)}</SelectItem>
+                  {SUPPORTED_LOCALES.map((locale) => (
+                    <SelectItem key={locale} value={locale}>
+                      {LOCALE_INFO[locale].nativeName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            }
           />
-        )}
-        <SettingsToggleRow
-          label={t(($) => $.shell.settings.general.preflightHints.label)}
-          description={t(($) => $.shell.settings.general.preflightHints.description)}
-          checked={showPreflightHints}
-          onChange={setShowPreflightHints}
-        />
-        <SettingsToggleRow
-          label={t(($) => $.shell.settings.general.offline.label)}
-          description={t(($) => $.shell.settings.general.offline.description)}
-          checked={offline}
-          onChange={setOffline}
-        />
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <div className="relative flex items-center gap-2 p-3">
-            <button
-              type="button"
-              aria-expanded={tourGuidesOpen}
-              aria-controls="tour-guides-panel"
-              onClick={() => setTourGuidesOpen((value) => !value)}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground"
-            >
-              <span className="min-w-0">
-                <span className="block text-sm font-medium">
-                  {t(($) => $.shell.settings.tours.enable)}
-                </span>
-                <span className="block mt-1 text-xs text-muted-foreground">
-                  {t(($) => $.shell.settings.tours.summary, {
-                    completed: completedTours,
-                    dismissed: dismissedTours,
-                    total: AVAILABLE_TOUR_IDS.length,
-                  })}
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={toursEnabled}
-              aria-label={t(($) => $.shell.settings.tours.enableAll)}
-              onClick={() => {
-                if (toursEnabled) {
-                  setTourConfirmation("disable");
-                  return;
-                }
-                useTourStore.getState().resetAll();
-                setOpen(false);
-                window.requestAnimationFrame(() =>
-                  startTour(projectId ? "workspace" : "home"),
-                );
-              }}
-              className="relative -m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
-            >
-              <SettingsSwitchIndicator checked={toursEnabled} />
-            </button>
-            <ChevronRight
-              aria-hidden
-              className={cn(
-                "pointer-events-none size-4 shrink-0 text-muted-foreground motion-safe:transition-transform",
-                tourGuidesOpen && "rotate-90",
-              )}
-            />
-          </div>
-          {tourGuidesOpen && (
-            <div id="tour-guides-panel" className="space-y-2 border-t p-3">
-              {AVAILABLE_TOUR_IDS.map((id) => {
-                const status = tours[id].status;
-                const checked = status === "pending";
-                return (
-                  <div
-                    key={id}
-                    className="flex items-center justify-between gap-3 rounded-md border bg-card px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">
-                        {resolveTourText(tourRegistry[id].label)}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t(($) => $.shell.settings.tours.status[status])}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={checked}
-                      aria-label={t(($) => $.shell.settings.tours.enableOne, {
-                        name: resolveTourText(tourRegistry[id].label),
-                      })}
-                      onClick={() =>
-                        useTourStore.getState().setTourEnabled(id, !checked)
-                      }
-                      className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
-                    >
-                      <SettingsSwitchIndicator checked={checked} />
-                    </button>
-                  </div>
-                );
+          <SettingsToggleRow
+            label={t(($) => $.shell.settings.general.spellcheck.label)}
+            description={t(($) => $.shell.settings.general.spellcheck.description)}
+            checked={spellcheck}
+            onChange={toggleSpellcheck}
+          />
+          <SettingsToggleRow
+            label={t(($) => $.shell.settings.general.harper.label)}
+            description={t(($) => $.shell.settings.general.harper.description)}
+            checked={harper}
+            onChange={setHarper}
+          />
+          {harper && !isEnglishDictionaryLocale(dictionaryLocale) && (
+            <SettingsNote testId="settings-grammar-english-only">
+              {t(($) => $.shell.settings.general.harper.englishOnly, {
+                name: dictionaryLabel(
+                  { id: dictionaryLocale, language: dictionaryLocale, region: null },
+                  currentLocale(),
+                ),
               })}
-              <div className="flex items-center justify-between gap-3 border-t pt-3">
-                <div>
-                  <p className="text-sm font-medium">
-                    {t(($) => $.shell.settings.tours.progress)}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {t(($) => $.shell.settings.tours.progressDetail, {
+            </SettingsNote>
+          )}
+          {harper && (
+            <>
+              <SettingsRow
+                testId="settings-row-grammar-dialect"
+                label={t(($) => $.shell.settings.general.dialect.label)}
+                description={t(($) => $.shell.settings.general.dialect.description)}
+                control={
+                  <Select
+                    value={grammarDialect}
+                    onValueChange={(value) =>
+                      setGrammarDialect(value as GrammarDialect)
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label={t(($) => $.shell.settings.general.dialect.ariaLabel)}
+                      className="w-[176px]"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {GRAMMAR_DIALECTS.map((dialect) => (
+                        <SelectItem key={dialect.id} value={dialect.id}>
+                          {dialect.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                }
+              />
+              <SettingsToggleRow
+                label={t(($) => $.shell.settings.general.regionalism.label)}
+                description={t(($) => $.shell.settings.general.regionalism.description)}
+                checked={showRegionalism}
+                onChange={setShowRegionalism}
+              />
+              <SettingsToggleRow
+                label={t(($) => $.shell.settings.general.wordChoice.label)}
+                description={t(($) => $.shell.settings.general.wordChoice.description)}
+                checked={showWordChoice}
+                onChange={setShowWordChoice}
+              />
+            </>
+          )}
+          {spellcheck && (
+            <SettingsRow
+              label={t(($) => $.shell.settings.general.dictionary.label)}
+              adornment={
+                <InfoHint
+                  label={t(($) => $.common.labels.about, { title: t(($) => $.shell.settings.general.dictionary.label) })}
+                  side="right"
+                >
+                  {t(($) => $.shell.settings.general.proofreadingNote)}
+                </InfoHint>
+              }
+              description={t(($) => $.shell.settings.general.dictionary.description)}
+              control={<DictionaryLocalePicker />}
+            />
+          )}
+          <SettingsToggleRow
+            label={t(($) => $.shell.settings.general.preflightHints.label)}
+            description={t(($) => $.shell.settings.general.preflightHints.description)}
+            checked={showPreflightHints}
+            onChange={setShowPreflightHints}
+          />
+          <SettingsToggleRow
+            label={t(($) => $.shell.settings.general.offline.label)}
+            description={t(($) => $.shell.settings.general.offline.description)}
+            checked={offline}
+            onChange={setOffline}
+          />
+          <div className="overflow-hidden rounded-lg border bg-card">
+            <div className="relative flex items-center gap-2 p-3">
+              <button
+                type="button"
+                aria-expanded={tourGuidesOpen}
+                aria-controls="tour-guides-panel"
+                onClick={() => setTourGuidesOpen((value) => !value)}
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">
+                    {t(($) => $.shell.settings.tours.enable)}
+                  </span>
+                  <span className="block mt-1 text-xs text-muted-foreground">
+                    {t(($) => $.shell.settings.tours.summary, {
                       completed: completedTours,
                       dismissed: dismissedTours,
+                      total: AVAILABLE_TOUR_IDS.length,
                     })}
-                  </p>
-                </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={
-                    !toursEnabled && dismissedTours === AVAILABLE_TOUR_IDS.length
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={toursEnabled}
+                aria-label={t(($) => $.shell.settings.tours.enableAll)}
+                onClick={() => {
+                  if (toursEnabled) {
+                    setTourConfirmation("disable");
+                    return;
                   }
-                  onClick={() => setTourConfirmation("dismiss-all")}
-                >
-                  {t(($) => $.shell.settings.tours.dismissAll)}
-                </Button>
-              </div>
+                  useTourStore.getState().resetAll();
+                  setOpen(false);
+                  window.requestAnimationFrame(() =>
+                    startTour(projectId ? "workspace" : "home"),
+                  );
+                }}
+                className="relative -m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
+              >
+                <SettingsSwitchIndicator checked={toursEnabled} />
+              </button>
+              <ChevronRight
+                aria-hidden
+                className={cn(
+                  "pointer-events-none size-4 shrink-0 text-muted-foreground motion-safe:transition-transform",
+                  tourGuidesOpen && "rotate-90",
+                )}
+              />
             </div>
-          )}
-        </div>
-        <SystemIntegrationSection shellCommandRow={<ShellCommandRow />} />
-        <Suspense fallback={null}>
-          <SettingsFileCard />
-        </Suspense>
-        <ResetToDefaults
-          sectionName={t(($) => $.shell.settings.nav.general)}
-          onReset={resetGeneralPreferences}
-          changed={generalChanged}
-        />
-      </div>
+            {tourGuidesOpen && (
+              <div id="tour-guides-panel" className="space-y-2 border-t p-3">
+                {AVAILABLE_TOUR_IDS.map((id) => {
+                  const status = tours[id].status;
+                  const checked = status === "pending";
+                  return (
+                    <div
+                      key={id}
+                      className="flex items-center justify-between gap-3 rounded-md border bg-card px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">
+                          {resolveTourText(tourRegistry[id].label)}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t(($) => $.shell.settings.tours.status[status])}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={checked}
+                        aria-label={t(($) => $.shell.settings.tours.enableOne, {
+                          name: resolveTourText(tourRegistry[id].label),
+                        })}
+                        onClick={() =>
+                          useTourStore.getState().setTourEnabled(id, !checked)
+                        }
+                        className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
+                      >
+                        <SettingsSwitchIndicator checked={checked} />
+                      </button>
+                    </div>
+                  );
+                })}
+                <div className="flex items-center justify-between gap-3 border-t pt-3">
+                  <div>
+                    <p className="text-sm font-medium">
+                      {t(($) => $.shell.settings.tours.progress)}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {t(($) => $.shell.settings.tours.progressDetail, {
+                        completed: completedTours,
+                        dismissed: dismissedTours,
+                      })}
+                    </p>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={
+                      !toursEnabled && dismissedTours === AVAILABLE_TOUR_IDS.length
+                    }
+                    onClick={() => setTourConfirmation("dismiss-all")}
+                  >
+                    {t(($) => $.shell.settings.tours.dismissAll)}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+          <Suspense fallback={null}>
+            <SettingsFileCard />
+          </Suspense>
+          <ResetToDefaults
+            sectionName={t(($) => $.shell.settings.nav.general)}
+            onReset={resetGeneralPreferences}
+            changed={generalChanged}
+          />
+        </TabsContent>
+        <TabsContent value="system">
+          <SystemIntegrationSection shellCommandRow={<ShellCommandRow />} />
+        </TabsContent>
+      </Tabs>
     )
   );
 

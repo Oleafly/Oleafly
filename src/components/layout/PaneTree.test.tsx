@@ -100,6 +100,19 @@ function panel(id: string): HTMLElement {
   return element;
 }
 
+function measureAs(width: number, height: number): void {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private readonly callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        this.callback([{ target, contentRect: { width, height } } as unknown as ResizeObserverEntry], this as never);
+      }
+      disconnect() {}
+    },
+  );
+}
+
 function separators(): string[] {
   return [...document.querySelectorAll("[data-separator]")].map((element) => element.id);
 }
@@ -167,17 +180,26 @@ describe("PaneTreeGroup", () => {
     expect(panel("assistant").dataset.min).toBe("335px");
   });
 
+  it("keeps the assistant's pixel minimum when it is stacked with another pane, shown or hidden", () => {
+    measureAs(1200, 800);
+    const least = (480 / 1198) * 100;
+    const under = movePane(DEFAULT_PANE_LAYOUT, "assistant", { kind: "pane", pane: "pdf", side: "bottom" });
+    const view = renderTree(under, { shown: { ...ALL, pdf: false } });
+    expect(Number.parseFloat(panel("s1").dataset.min ?? "")).toBeCloseTo(least, 3);
+    view.unmount();
+
+    const withTerminal = movePane(DEFAULT_PANE_LAYOUT, "terminal", { kind: "pane", pane: "assistant", side: "bottom" });
+    const hidden = renderTree(withTerminal);
+    const stack = panel("assistant").parentElement?.closest<HTMLElement>("[data-panel]");
+    expect(Number.parseFloat(stack?.dataset.min ?? "")).toBeCloseTo(least, 3);
+    hidden.unmount();
+
+    renderTree(withTerminal, { shown: { ...ALL, assistant: false } });
+    expect(panel("terminal").parentElement?.closest<HTMLElement>("[data-panel]")?.dataset.min).toBe("10%");
+  });
+
   it("keeps the assistant's pixel minimum in a nested row", () => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(private readonly callback: ResizeObserverCallback) {}
-        observe(target: Element) {
-          this.callback([{ target, contentRect: { width: 1200, height: 800 } } as unknown as ResizeObserverEntry], this as never);
-        }
-        disconnect() {}
-      },
-    );
+    measureAs(1200, 800);
     const nested = movePane(DEFAULT_PANE_LAYOUT, "assistant", { kind: "pane", pane: "pdf", side: "right" });
     renderTree(nested);
     expect(Number.parseFloat(panel("assistant").dataset.min ?? "")).toBeCloseTo((480 / 1198) * 100, 3);

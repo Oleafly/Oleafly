@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Användningsrapport",
     "description": "Registrerad tokenaktivitet per projekt, agent, leverantör, modell och session.",
+    "overall": "Totalt",
+    "currentChat": "Aktuell chatt",
     "from": "Från",
     "through": "Till och med",
     "quickRangesLegend": "Snabbval",
@@ -13,8 +15,11 @@
     "loadFailed": "Användningsrapporten kunde inte läsas in.",
     "loadFailedHint": "Försök igen om en stund.",
     "tryAgain": "Försök igen",
-    "emptyTitle": "Ingen användning registrerades för de här filtren.",
-    "emptyDescription": "Ändra datumintervallet eller ta bort ett filter."
+    "emptyTitle": "Ingen användning registrerades för de här filtren",
+    "emptyDescription": "Ändra datumintervallet eller ta bort ett filter",
+    "clearFilters": "Rensa filtren",
+    "noneTitle": "Ingen användning än",
+    "noneDescription": "Tokens och kostnad visas här efter ditt första meddelande"
   },
   "quickRanges": {
     "days7": "7 d",

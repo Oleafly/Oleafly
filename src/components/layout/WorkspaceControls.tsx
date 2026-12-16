@@ -52,10 +52,12 @@ const ctrlBtn = (active: boolean) =>
       : "text-muted-foreground hover:bg-accent hover:text-foreground",
   );
 
+const ON_TOOLBAR_LINE = "-bottom-[0.65625rem] in-data-toolbar-stacked:-bottom-[0.28125rem]";
+
 const dockBtn = (active: boolean) =>
   cn(
     "size-7 text-muted-foreground hover:text-foreground",
-    active && "bg-primary/10 text-foreground hover:bg-primary/10",
+    active && "text-foreground",
   );
 
 const RAIL_TAB_KEYS: Readonly<Record<string, () => string>> = {
@@ -321,6 +323,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           onClick={() => setTerminalOpen(!terminalOpen)}
           className={cn(dockBtn(terminalOpen), "relative")}
         >
+          {terminalOpen && <TabIndicator className={ON_TOOLBAR_LINE} />}
           <SquareTerminal className={cn("size-4", showRunning && "motion-safe:animate-pulse")} aria-hidden />
           {showRunning && (
             <span id={terminalRunningId} data-testid="rail-terminal-running" className="sr-only">
@@ -353,8 +356,9 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           aria-label={t(($) => $.shell.regions.assistant)}
           aria-pressed={assistantOpen}
           onClick={() => setAssistantOpen(!assistantOpen)}
-          className={dockBtn(assistantOpen)}
+          className={cn(dockBtn(assistantOpen), "relative")}
         >
+          {assistantOpen && <TabIndicator className={ON_TOOLBAR_LINE} />}
           <Sparkles className="size-4" aria-hidden />
         </Button>
       </Tooltip>

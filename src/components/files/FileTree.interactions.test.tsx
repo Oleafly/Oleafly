@@ -104,6 +104,14 @@ function tree() {
   return screen.getByRole("tree", { name: files.treeAriaLabel });
 }
 
+function landing() {
+  return document.querySelector("[data-tree-landing]")?.getAttribute("data-tree-landing") ?? null;
+}
+
+function origin() {
+  return document.querySelector("[data-tree-origin]")?.getAttribute("data-tree-origin") ?? null;
+}
+
 async function renameViaMenu(name: string, value: string) {
   fireEvent.click(screen.getByRole("button", { name: files.moreActions.replace("{{name}}", name) }));
   fireEvent.click(await screen.findByText(enCommon.actions.rename));
@@ -261,7 +269,11 @@ describe("FileTree drag and drop", () => {
     expect(data.effectAllowed).toBe("move");
     expect(fireEvent.dragOver(row("chapters"), { dataTransfer: data })).toBe(false);
     expect(data.dropEffect).toBe("move");
+    expect(origin()).toBe("main.tex");
+    expect(landing()).toBe("chapters");
     fireEvent.drop(row("chapters"), { dataTransfer: data });
+    expect(origin()).toBeNull();
+    expect(landing()).toBeNull();
 
     await waitFor(() =>
       expect(renameCalls()).toEqual([
@@ -279,15 +291,38 @@ describe("FileTree drag and drop", () => {
 
     fireEvent.dragStart(row("intro.tex"), { dataTransfer: data });
     expect(fireEvent.dragOver(tree(), { dataTransfer: data })).toBe(false);
-    expect(tree()).toHaveClass("bg-primary/10");
+    expect(origin()).toBe("chapters/intro.tex");
+    expect(landing()).toBe("");
     fireEvent.drop(tree(), { dataTransfer: data });
 
-    expect(tree()).not.toHaveClass("bg-primary/10");
+    expect(origin()).toBeNull();
+    expect(landing()).toBeNull();
     await waitFor(() =>
       expect(renameCalls()).toEqual([
         expect.objectContaining({ from: "chapters/intro.tex", to: "intro.tex" }),
       ]),
     );
+  });
+
+  it("marks a folder together with what is inside it", () => {
+    const measure = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return { left: 0, top: 0, width: 200, height: this.hasAttribute("data-row-window-item") ? 32 : 0, right: 200, bottom: 0, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    render(<FileTree />);
+    fireEvent.click(row("chapters"));
+    const inside = TREE.filter((entry) => entry.path.startsWith("chapters/")).length;
+    const data = transfer();
+
+    fireEvent.dragStart(row("main.tex"), { dataTransfer: data });
+    fireEvent.dragOver(row("intro.tex"), { dataTransfer: data });
+    const mark = document.querySelector<HTMLElement>("[data-tree-landing]");
+    expect(mark).toHaveAttribute("data-tree-landing", "chapters");
+    expect(mark).toHaveClass("border-2", "border-primary");
+    expect(mark?.style).toMatchObject({ top: "0px", height: `${(1 + inside) * 32}px` });
+    const from = document.querySelector<HTMLElement>("[data-tree-origin]");
+    expect(from).toHaveClass("border-2", "border-dashed");
+    expect(from?.style.height).toBe("32px");
+    measure.mockRestore();
   });
 
   it("ignores drops that would not move anything", async () => {
@@ -296,10 +331,15 @@ describe("FileTree drag and drop", () => {
 
     const folder = transfer();
     fireEvent.dragStart(row("chapters"), { dataTransfer: folder });
+    fireEvent.dragOver(row("intro.tex"), { dataTransfer: folder });
+    expect(origin()).toBe("chapters");
+    expect(landing()).toBeNull();
     fireEvent.drop(row("intro.tex"), { dataTransfer: folder });
 
     const same = transfer();
     fireEvent.dragStart(row("main.tex"), { dataTransfer: same });
+    fireEvent.dragOver(row("notes.tex"), { dataTransfer: same });
+    expect(landing()).toBeNull();
     fireEvent.drop(row("notes.tex"), { dataTransfer: same });
 
     fireEvent.drop(row("chapters"), { dataTransfer: transfer() });
@@ -331,10 +371,10 @@ describe("FileTree drag and drop", () => {
 
     expect(fireEvent.dragOver(row("chapters"), { dataTransfer: data })).toBe(false);
     expect(data.dropEffect).toBe("copy");
-    expect(row("chapters")).toHaveClass("bg-primary/15");
+    expect(landing()).toBe("chapters");
     fireEvent.drop(row("chapters"), { dataTransfer: data });
 
-    expect(row("chapters")).not.toHaveClass("bg-primary/15");
+    expect(landing()).toBeNull();
     await waitFor(() =>
       expect(writes()).toEqual([
         expect.objectContaining({ projectId: "project", relPath: "chapters/figure.png", dataBase64: "cG5n" }),
@@ -386,10 +426,10 @@ describe("FileTree drag and drop", () => {
 
     expect(fireEvent.dragOver(row("chapters"), { dataTransfer: data })).toBe(false);
     expect(data.dropEffect).toBe("copy");
-    expect(row("chapters")).toHaveClass("bg-primary/15");
+    expect(landing()).toBe("chapters");
     fireEvent.drop(row("chapters"), { dataTransfer: data });
 
-    expect(row("chapters")).not.toHaveClass("bg-primary/15");
+    expect(landing()).toBeNull();
     await waitFor(() =>
       expect(imports()).toEqual([
         expect.objectContaining({
@@ -422,7 +462,7 @@ describe("FileTree drag and drop", () => {
 
     const data = osDrop(new File(["png"], "figure.png", { type: "image/png" }));
     expect(fireEvent.dragEnter(tree(), { dataTransfer: data })).toBe(false);
-    expect(tree()).toHaveClass("bg-primary/10");
+    expect(landing()).toBe("");
     fireEvent.drop(tree(), { dataTransfer: data });
     await waitFor(() => expect(writes()).toEqual([expect.objectContaining({ relPath: "figure.png" })]));
   });
@@ -485,23 +525,26 @@ describe("FileTree drag and drop", () => {
     expect(fireEvent.dragOver(row("chapters"), { dataTransfer: empty })).toBe(true);
     expect(fireEvent.dragOver(tree(), { dataTransfer: empty })).toBe(true);
 
+    fireEvent.click(row("chapters"));
     const data = transfer();
-    fireEvent.dragStart(row("main.tex"), { dataTransfer: data });
+    fireEvent.dragStart(row("intro.tex"), { dataTransfer: data });
     fireEvent.dragOver(tree(), { dataTransfer: data });
-    expect(tree()).toHaveClass("bg-primary/10");
+    expect(landing()).toBe("");
     const leave = (relatedTarget: Element) =>
       act(() => {
         tree().dispatchEvent(new MouseEvent("dragleave", { bubbles: true, relatedTarget }));
       });
     leave(row("notes.tex"));
-    expect(tree()).toHaveClass("bg-primary/10");
+    expect(landing()).toBe("");
     leave(document.body);
-    expect(tree()).not.toHaveClass("bg-primary/10");
+    expect(landing()).toBeNull();
+    expect(origin()).toBe("chapters/intro.tex");
 
-    fireEvent.dragOver(row("chapters"), { dataTransfer: data });
-    expect(row("chapters")).toHaveClass("bg-primary/15");
-    fireEvent.dragEnd(row("main.tex"), { dataTransfer: data });
-    expect(row("chapters")).not.toHaveClass("bg-primary/15");
+    fireEvent.dragOver(tree(), { dataTransfer: data });
+    expect(landing()).toBe("");
+    fireEvent.dragEnd(row("intro.tex"), { dataTransfer: data });
+    expect(landing()).toBeNull();
+    expect(origin()).toBeNull();
   });
 });
 

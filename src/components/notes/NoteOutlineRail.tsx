@@ -8,12 +8,9 @@ import {
   scrollToHeading,
   watchHeadings,
   type DomOutline,
-  type OutlineHeading,
 } from "./note-outline";
 
 const NO_OUTLINE: DomOutline = { headings: [], elements: [] };
-
-const headingKey = (heading: OutlineHeading) => `${heading.index}-${heading.slug}`;
 
 function hasRoom(root: HTMLElement, container: HTMLElement): boolean {
   const right = container.getBoundingClientRect().left + container.clientLeft + container.clientWidth;
@@ -49,7 +46,6 @@ export function NoteOutlineRail({ editor }: Readonly<{ editor: Editor }>) {
   return (
     <OutlineRail
       items={outline.headings}
-      itemKey={headingKey}
       row={(heading) => ({ label: heading.text })}
       excerpt={(heading) => headingExcerpt(outline.elements[heading.index])}
       onSelect={(heading) => {

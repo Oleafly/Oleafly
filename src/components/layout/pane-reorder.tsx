@@ -11,10 +11,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { trackPointerDrag } from "@oleafly/workspace/drag";
-import { contains, nearestEdge, zoneAt, zoneRect, type Rect } from "@oleafly/workspace/geometry";
+import { DragMark } from "@oleafly/workspace/DragMark";
+import { contains, markRect, nearestEdge, zoneAt, zoneRect, type Rect } from "@oleafly/workspace/geometry";
 import { PANES, moveChanges, usePaneLayoutStore, type DropTarget, type PaneId } from "@/store/pane-layout";
 
-const DROP_INSET_PX = 4;
 const OUTER_EDGE_PX = 24;
 const EDGE_SHARE = 0.25;
 const OUTER_STRIP_SHARE = 0.25;
@@ -78,15 +78,6 @@ interface PaneDrop {
   box: Rect;
 }
 
-function inset(box: Rect): Rect {
-  return {
-    left: box.left + DROP_INSET_PX,
-    top: box.top + DROP_INSET_PX,
-    width: Math.max(0, box.width - 2 * DROP_INSET_PX),
-    height: Math.max(0, box.height - 2 * DROP_INSET_PX),
-  };
-}
-
 function paneRects(root: HTMLElement, dragged: PaneId): { pane: PaneId; rect: DOMRect }[] {
   return [...root.querySelectorAll<HTMLElement>("[data-panel]")]
     .filter((element) => PANE_IDS.includes(element.id) && element.id !== dragged)
@@ -100,13 +91,13 @@ function zoneUnder(root: HTMLElement, pane: PaneId, x: number, y: number): PaneD
   if (edgeDistance < 0) return null;
   const own = root.querySelector(`[data-panel][id="${pane}"]`)?.getBoundingClientRect();
   if (edgeDistance <= OUTER_EDGE_PX && !(own && contains(own, x, y))) {
-    return { pane, target: { kind: "edge", side: edge }, box: inset(zoneRect(area, edge, OUTER_STRIP_SHARE)) };
+    return { pane, target: { kind: "edge", side: edge }, box: markRect(zoneRect(area, edge, OUTER_STRIP_SHARE)) };
   }
   const hit = paneRects(root, pane).find(({ rect }) => contains(rect, x, y));
   if (!hit) return null;
   const side = zoneAt(hit.rect, x, y, EDGE_SHARE);
   if (side === "center") return null;
-  return { pane, target: { kind: "pane", pane: hit.pane, side }, box: inset(zoneRect(hit.rect, side)) };
+  return { pane, target: { kind: "pane", pane: hit.pane, side }, box: markRect(zoneRect(hit.rect, side)) };
 }
 
 function dropAt(root: HTMLElement, pane: PaneId, x: number, y: number): PaneDrop | null {
@@ -147,7 +138,7 @@ export function PaneReorderProvider({
           start() {
             bar.dataset.paneDragging = "true";
             const own = root.querySelector(`[data-panel][id="${pane}"]`)?.getBoundingClientRect();
-            source = own && own.width > 0 && own.height > 0 ? inset(own) : null;
+            source = own && own.width > 0 && own.height > 0 ? markRect(own) : null;
             setDrag({ pane, source, drop: null });
           },
           move(point) {
@@ -173,18 +164,13 @@ export function PaneReorderProvider({
       {drag &&
         createPortal(
           <div aria-hidden data-pane-reorder="dragging" className="fixed inset-0 z-50 cursor-grabbing select-none">
-            {drag.source && (
-              <div
-                data-pane-drag-source={drag.pane}
-                className="pointer-events-none fixed rounded-md border-2 border-dashed border-primary/60 bg-primary/10"
-                style={drag.source}
-              />
-            )}
+            {drag.source && <DragMark kind="origin" fixed rect={drag.source} data-pane-drag-source={drag.pane} />}
             {drop && (
-              <div
+              <DragMark
+                kind="landing"
+                fixed
+                rect={drop.box}
                 data-pane-drop={drop.target.kind === "edge" ? `edge-${drop.target.side}` : `${drop.target.pane}-${drop.target.side}`}
-                className="pointer-events-none fixed rounded-md border-2 border-primary bg-primary/15 transition-[left,top,width,height] duration-100 motion-reduce:transition-none"
-                style={drop.box}
               />
             )}
           </div>,

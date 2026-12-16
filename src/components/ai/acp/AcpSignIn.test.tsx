@@ -179,6 +179,15 @@ describe("AcpSignIn", () => {
     expect(screen.queryByText(/Signing in with Google/)).toBeNull();
   });
 
+  it("swaps the plain icon for the service's logo on a method that names one", () => {
+    const method = (id: string, name: string): AcpAuthMethod => ({ id, name, description: null });
+    signIn([method("oauth-personal", "Log in with Google"), method("vertex-ai", "Vertex AI"), method("gateway", "AI API Gateway")]);
+    const plainIcon = (name: string) => screen.getByRole("button", { name }).querySelector(".lucide-log-in");
+    expect(plainIcon("Log in with Google")).toBeNull();
+    expect(plainIcon("Vertex AI")).toBeNull();
+    expect(plainIcon("AI API Gateway")).not.toBeNull();
+  });
+
   it("keeps the hint, methods and reconnect when it sits inside a notice", () => {
     const value = session("s", { status: "auth_required", authMethods: [oauthMethod] });
     render(<AcpSignIn projectId="paper" session={value} agent={agent()} busy={false} perform={vi.fn()} bare />);

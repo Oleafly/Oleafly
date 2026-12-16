@@ -22,6 +22,28 @@ describe("parseFile: definitions", () => {
     expect(spanOk(t, d)).toBe(true);
   });
 
+  it.each(["verbatim", "Verbatim*", "lstlisting", "minted", "comment"])("reads nothing out of a %s block", (name) => {
+    const shown = String.raw`\section{Shown}\label{shown}\bibitem{shown}\input{shown}`;
+    const text = `\\section{Before}\n\\begin{${name}}\n${shown}\n\\end{${name}}\n\\section{After}`;
+    const { defs, uses } = parseFile("main.tex", text);
+    expect(defs.map((symbol) => symbol.name)).toEqual(["Before", "After"]);
+    expect(defs.every((symbol) => spanOk(text, symbol))).toBe(true);
+    expect(uses).toEqual([]);
+  });
+
+  it.each([
+    ["never closed", ""],
+    ["opened above another one", "\n\\begin{verbatim}\n\\section{Shown}\n\\end{verbatim}\n\\section{Last}"],
+  ])("keeps the headings below a block that is %s", (_state, rest) => {
+    const text = `\\section{Before}\n\\begin{verbatim}\n% \\section{Commented}\n\\section{After}${rest}`;
+    const names = parseFile("main.tex", text).defs.map((symbol) => symbol.name);
+    expect(names).toEqual(rest ? ["Before", "After", "Last"] : ["Before", "After"]);
+  });
+
+  it("reads nothing out of inline verbatim text", () => {
+    expect(parseFile("main.tex", String.raw`Type \verb|\section{Shown}| or \lstinline{\label{shown}`).defs).toEqual([]);
+  });
+
   it("finds \\newcommand macros (braced and unbraced) without the backslash", () => {
     expect(def("\\newcommand{\\foo}{x}", "macro", "foo")).toBeDefined();
     expect(def("\\newcommand\\bar{x}", "macro", "bar")).toBeDefined();

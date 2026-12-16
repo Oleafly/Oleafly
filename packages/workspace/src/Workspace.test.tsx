@@ -102,7 +102,7 @@ function geometryKey(element: Element): string | null {
   if (tab) return `tab:${tab}`;
   const splitId = element.getAttribute("data-split");
   if (splitId) return `split:${splitId}`;
-  const stripId = element.getAttribute("data-strip");
+  const stripId = (element.getAttribute("role") === "tablist" ? element.parentElement : element)?.getAttribute("data-strip");
   if (stripId) return `strip:${stripId}`;
   const stackId = element.getAttribute("data-stack");
   if (stackId) return `stack:${stackId}`;
@@ -281,6 +281,10 @@ async function release(clientX: number, clientY: number) {
 
 function indicator(): HTMLElement | null {
   return document.querySelector<HTMLElement>("[data-drop-indicator]");
+}
+
+function originMark(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-drag-mark="origin"]');
 }
 
 function ghost(): HTMLElement | null {
@@ -1152,8 +1156,12 @@ describe("Workspace tab drag", () => {
     expect(ghost()).toHaveTextContent("Title a");
     expect(ghost()?.style).toMatchObject({ left: "712px", top: "376px" });
     expect(indicator()).toHaveAttribute("data-drop-indicator", "center");
-    expect(indicator()?.style).toMatchObject({ left: "400px", top: "36px", width: "400px", height: "564px" });
+    expect(indicator()?.style).toMatchObject({ left: "404px", top: "40px", width: "392px", height: "556px" });
+    expect(indicator()).toHaveClass("border-2", "border-primary");
+    expect(originMark()).toHaveClass("border-2", "border-dashed");
+    expect(originMark()?.style).toMatchObject({ left: "0px", top: "0px", width: "80px", height: "36px" });
     await release(700, 368);
+    expect(originMark()).toBeNull();
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(groupOfView(latest(), "a")).toMatchObject({ id: "g2", views: ["c", "a"], active: "a" });
     expect(indicator()).toBeNull();
@@ -1167,10 +1175,10 @@ describe("Workspace tab drag", () => {
     fireEvent.pointerDown(tab("a"), { button: 0, clientX: 120, clientY: 60 });
     dragTo(880, 300);
     expect(indicator()).toHaveAttribute("data-drop-indicator", "right");
-    expect(indicator()?.style).toMatchObject({ left: "600px", width: "200px" });
+    expect(indicator()?.style).toMatchObject({ left: "604px", width: "192px" });
     dragTo(700, 620);
     expect(indicator()).toHaveAttribute("data-drop-indicator", "bottom");
-    expect(indicator()?.style).toMatchObject({ top: "318px", height: "282px" });
+    expect(indicator()?.style).toMatchObject({ top: "322px", height: "274px" });
     await release(700, 620);
     const owner = groupOfView(latest(), "a");
     expect(owner?.views).toEqual(["a"]);
@@ -1178,24 +1186,25 @@ describe("Workspace tab drag", () => {
     expect(screen.getAllByRole("tablist")).toHaveLength(3);
   });
 
-  it("reorders tabs by dropping on the tab strip at the tab midpoint", async () => {
+  it("reorders tabs by dropping on the tab whose place it takes", async () => {
     twoGroupGeometry();
     const { latest } = renderHarness(twoGroups());
     fireEvent.pointerDown(tab("a"), { button: 0, clientX: 120, clientY: 60 });
     dragTo(250, 60);
     expect(indicator()).toHaveAttribute("data-drop-indicator", "center");
-    expect(indicator()?.style).toMatchObject({ left: "159px", top: "0px", width: "2px", height: "36px" });
+    expect(indicator()?.style).toMatchObject({ left: "80px", top: "0px", width: "80px", height: "36px" });
     await release(250, 60);
     expect(groupOfView(latest(), "a")).toMatchObject({ id: "g1", views: ["b", "a"], active: "a" });
     expect(within(strip("g1")).getAllByRole("tab").map((node) => node.textContent)).toEqual(["Title b", "Title a"]);
   });
 
-  it("drops onto another strip before the tab under the pointer's left half", async () => {
+  it("drops onto another strip in the place of the tab under the pointer", async () => {
     twoGroupGeometry();
     const { latest } = renderHarness(twoGroups());
     fireEvent.pointerDown(tab("b"), { button: 0, clientX: 200, clientY: 60 });
-    dragTo(510, 60);
-    await release(510, 60);
+    dragTo(570, 60);
+    expect(indicator()?.style).toMatchObject({ left: "400px", width: "80px" });
+    await release(570, 60);
     expect(groupOfView(latest(), "b")?.views).toEqual(["b", "c"]);
   });
 
@@ -1230,10 +1239,21 @@ describe("Workspace tab drag", () => {
     dragTo(700, 368);
     expect(canDrop).toHaveBeenLastCalledWith("a", { groupId: "g2", zone: "center" });
     expect(indicator()).toBeNull();
-    dragTo(300, 368);
-    expect(indicator()).toHaveAttribute("data-drop-indicator", "center");
+    dragTo(110, 368);
+    expect(indicator()).toHaveAttribute("data-drop-indicator", "left");
     dragTo(700, 368);
     await release(700, 368);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("offers nothing in the middle of the tab's own group", async () => {
+    twoGroupGeometry();
+    const { onChange } = renderHarness(twoGroups());
+    fireEvent.pointerDown(tab("a"), { button: 0, clientX: 120, clientY: 60 });
+    dragTo(300, 368);
+    expect(originMark()).not.toBeNull();
+    expect(indicator()).toBeNull();
+    await release(300, 368);
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -1291,7 +1311,8 @@ describe("Workspace tab drag", () => {
     const { onChange, latest } = renderHarness(createLayout(group("g1", ["a", "b"]), views("a", "b")), { onFocusView });
     fireEvent.pointerDown(tab("b"), { button: 0, clientX: 200, clientY: 60 });
     dragTo(210, 60);
-    expect(indicator()).toHaveAttribute("data-drop-indicator", "center");
+    expect(indicator()).toBeNull();
+    expect(originMark()?.style).toMatchObject({ left: "80px", width: "80px" });
     await act(async () => {
       window.dispatchEvent(new PointerEvent("pointerup", { clientX: 210, clientY: 60, bubbles: true }));
       fireEvent.click(tab("b"));
@@ -1827,10 +1848,11 @@ describe("Workspace section drag", () => {
     dockGeometry();
     const { latest } = renderHarness(dockLayout());
     fireEvent.pointerDown(header("outline"), { button: 0, clientX: 150, clientY: 250 });
-    dragTo(450, 10);
+    dragTo(600, 10);
+    expect(originMark()?.style).toMatchObject({ left: "4px", top: "240px", width: "292px", height: "192px" });
     expect(indicator()).toHaveAttribute("data-drop-indicator", "center");
-    expect(indicator()?.style).toMatchObject({ left: "499px", top: "0px", width: "2px", height: "36px" });
-    await release(450, 10);
+    expect(indicator()?.style).toMatchObject({ left: "504px", top: "0px", width: "128px", height: "36px" });
+    await release(600, 10);
     expect(groupOfView(latest(), "outline")).toMatchObject({ id: "g2", views: ["editor", "preview", "outline"], active: "outline" });
     expect(host("outline")).toHaveAttribute("role", "tabpanel");
     expect(mounts.get("outline")).toBe(1);
@@ -1902,7 +1924,7 @@ describe("Workspace section drag", () => {
     const { latest } = renderHarness(dockLayout());
     fireEvent.pointerDown(tab("preview"), { button: 0, clientX: 450, clientY: 18 });
     dragTo(200, 18);
-    expect(indicator()?.style).toMatchObject({ left: "61px", width: "2px" });
+    expect(indicator()?.style).toMatchObject({ left: "66px", top: "4px", width: "100px", height: "28px" });
     await release(200, 18);
     expect(groupOfView(latest(), "preview")).toMatchObject({ id: "g1", views: ["files", "search", "stack-1"], active: "stack-1" });
     expect(within(strip("g1")).getByRole("tab", { name: "Title preview" })).toBeInTheDocument();
@@ -2312,7 +2334,7 @@ describe("Workspace dock edge cases", () => {
     const { latest } = renderHarness(createLayout(split("s1", "row", [group("g1", ["a", "b"]), group("g2", [])]), views("a", "b"), "g2"));
     fireEvent.pointerDown(tab("a"), { button: 0, clientX: 20, clientY: 18 });
     dragTo(700, 18);
-    expect(indicator()?.style).toMatchObject({ left: "500px", width: "2px" });
+    expect(indicator()?.style).toMatchObject({ left: "500px", width: "80px" });
     await release(700, 18);
     expect(groupOfView(latest(), "a")?.id).toBe("g2");
   });

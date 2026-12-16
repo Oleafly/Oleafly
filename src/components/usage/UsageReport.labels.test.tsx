@@ -350,7 +350,7 @@ describe("UsageReport labels", () => {
     const { unmount } = render(<UsageReport report={withCustom} providerNames={names} />);
     const providers = within(sectionByHeading(enUsage.report.providers));
     expect(providers.getByText("Lemonade (local)")).toBeVisible();
-    expect(providers.getByText("OpenAI")).toBeVisible();
+    expect(providers.getByText("OpenAI", { ignore: "title" })).toBeVisible();
     expect(providers.queryByText("Not the catalog name")).not.toBeInTheDocument();
     expect(providers.getByText("lab-gateway")).toBeVisible();
     unmount();
@@ -640,11 +640,12 @@ describe("UsageReportDialog controls", () => {
     );
   }
 
-  it("names the current chat's section and shows a refresh in progress", async () => {
+  it("names the current chat's tab and shows a refresh in progress", async () => {
     const query = vi.fn(async (_filter: UsageReportFilter) => report());
     renderDialog(query, { snapshot: {}, onRefreshPlan: vi.fn(), refreshing: true });
     fireEvent.click(screen.getByRole("button", { name: "open-usage" }));
-    const section = await screen.findByRole("region", { name: enAi.usage.thisChat });
+    fireEvent.mouseDown(await screen.findByRole("tab", { name: enUsage.dialog.currentChat }));
+    const section = screen.getByRole("tabpanel", { name: enUsage.dialog.currentChat });
     expect(within(section).getByText(enAi.usage.empty)).toBeVisible();
     expect(within(section).getByRole("button", { name: enAi.usage.refreshing })).toBeDisabled();
   });

@@ -80,7 +80,7 @@ describe("SidebarPanelHeader", () => {
 
   it.each(RAIL_PANELS)("is the header of the %s rail panel", (path) => {
     const source = readFileSync(join(process.cwd(), path), "utf8");
-    expect(source).toContain("<SidebarPanelHeader");
+    expect(source).toMatch(/<Sidebar(?:PanelHeader|Section)\b/u);
     expect(source).not.toContain("text-xs font-medium uppercase tracking-wide text-sidebar-foreground/70");
     const copies = [...source.matchAll(/"[^"\n]*"|`[^`]*`/g)].filter(([value]) => {
       const tokens = value.split(/[\s"'`]+/);

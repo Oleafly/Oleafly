@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Raport zużycia",
     "description": "Zarejestrowana aktywność tokenów według projektu, agenta, dostawcy, modelu i sesji.",
+    "overall": "Ogółem",
+    "currentChat": "Bieżący czat",
     "from": "Od",
     "through": "Do",
     "quickRangesLegend": "Szybkie zakresy",
@@ -13,8 +15,11 @@
     "loadFailed": "Nie udało się wczytać raportu zużycia.",
     "loadFailedHint": "Spróbuj ponownie za chwilę.",
     "tryAgain": "Spróbuj ponownie",
-    "emptyTitle": "Dla tych filtrów nie zarejestrowano żadnego zużycia.",
-    "emptyDescription": "Zmień zakres dat albo usuń filtr."
+    "emptyTitle": "Dla tych filtrów nie zarejestrowano żadnego zużycia",
+    "emptyDescription": "Zmień zakres dat albo usuń filtr",
+    "clearFilters": "Wyczyść filtry",
+    "noneTitle": "Nie ma jeszcze zużycia",
+    "noneDescription": "Tokeny i koszt pojawią się tutaj po pierwszej wiadomości"
   },
   "quickRanges": {
     "days7": "7 dni",

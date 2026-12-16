@@ -1,6 +1,9 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Brave, Exa, Perplexity, Tavily } from "@lobehub/icons";
+import Brave from "@lobehub/icons/es/Brave/components/Color";
+import Exa from "@lobehub/icons/es/Exa/components/Color";
+import Perplexity from "@lobehub/icons/es/Perplexity/components/Color";
+import Tavily from "@lobehub/icons/es/Tavily/components/Color";
 import { Globe } from "lucide-react";
 import { GoogleScholarBrandIcon } from "@/components/settings/IntegrationBrandIcons";
 import {
@@ -41,13 +44,13 @@ interface WebSearchCard extends WebSearchProvider {
 const BRAVE: WebSearchCard = {
   connector: "brave-search",
   name: "Brave Search",
-  logo: <Brave.Color size={16} />,
+  logo: <Brave aria-hidden size={16} />,
   docs: "https://brave.com/search/api/",
 };
 const TAVILY: WebSearchCard = {
   connector: "tavily",
   name: "Tavily",
-  logo: <Tavily.Color size={16} />,
+  logo: <Tavily aria-hidden size={16} />,
   docs: "https://docs.tavily.com/",
 };
 const SERPER: WebSearchProvider = {
@@ -64,13 +67,13 @@ const KEENABLE: WebSearchCard = {
 const EXA: WebSearchCard = {
   connector: "exa",
   name: "Exa",
-  logo: <Exa.Color size={16} />,
+  logo: <Exa aria-hidden size={16} />,
   docs: "https://dashboard.exa.ai/api-keys",
 };
 const PERPLEXITY: WebSearchCard = {
   connector: "perplexity-search",
   name: "Perplexity",
-  logo: <Perplexity.Color size={16} />,
+  logo: <Perplexity aria-hidden size={16} />,
   docs: "https://docs.perplexity.ai/docs/search/quickstart",
 };
 const PARALLEL: WebSearchCard = {

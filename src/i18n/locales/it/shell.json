@@ -1177,6 +1177,9 @@
       "preflightHints": {
         "label": "Suggerimenti di Preflight nell'editor",
         "description": "Segnala i controlli di Preflight nel sorgente LaTeX e Typst, come un testo alternativo mancante o il colore usato come unico indizio. Se è disattivato, il pannello Preflight li elenca comunque. Le sottolineature di stile di scrittura hanno un interruttore a parte in quel pannello."
+      },
+      "tabs": {
+        "system": "Sistema"
       }
     },
     "help": {
@@ -1593,7 +1596,7 @@
     "notNow": "Non ora",
     "added": "Fatto. Ora è nel menu Servizi del Finder. Per usarla anche da Azioni rapide, fai clic destro su una cartella e attivala in Azioni rapide › Personalizza.",
     "addedInQuickActions": "Fatto. Fai clic destro su una cartella e la trovi in Azioni rapide.",
-    "failed": "Impossibile aggiungerla. Puoi riprovare in Impostazioni › Generali."
+    "failed": "Impossibile aggiungerla. Puoi riprovare in Impostazioni › Generali › Sistema."
   },
   "typstMigration": {
     "title": "Converti in un progetto Typst",
@@ -1912,7 +1915,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1923,7 +1926,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Barra laterale",

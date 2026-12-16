@@ -15,6 +15,7 @@ export const MIN_ROW_PX = 160;
 export const MIN_COLUMN_PX = 120;
 export const BAR_PX = 36;
 export const GAP_BAND_PX = 8;
+const MARK_INSET_PX = 4;
 
 export function relativeRect(element: Element, origin: DOMRect): Rect {
   const box = element.getBoundingClientRect();
@@ -47,8 +48,34 @@ export function nearestEdge(rect: Rect, x: number, y: number, relative = true): 
   return others.reduce((best, edge) => (edge[1] < best[1] ? edge : best), left);
 }
 
-export function slotAlong(rects: readonly Rect[], position: number, axis: "x" | "y"): number {
-  return rects.filter((rect) => (axis === "x" ? position >= rect.left + rect.width / 2 : position >= rect.top + rect.height / 2)).length;
+export function clamp(value: number, low: number, high: number): number {
+  return Math.min(Math.max(value, low), Math.max(low, high));
+}
+
+export function clipRect(rect: Rect, area: Rect): Rect {
+  const right = area.left + area.width;
+  const bottom = area.top + area.height;
+  const left = clamp(rect.left, area.left, right);
+  const top = clamp(rect.top, area.top, bottom);
+  return {
+    left,
+    top,
+    width: clamp(rect.left + rect.width, left, right) - left,
+    height: clamp(rect.top + rect.height, top, bottom) - top,
+  };
+}
+
+export function markRect(rect: Rect): Rect {
+  return {
+    left: rect.left + MARK_INSET_PX,
+    top: rect.top + MARK_INSET_PX,
+    width: Math.max(0, rect.width - 2 * MARK_INSET_PX),
+    height: Math.max(0, rect.height - 2 * MARK_INSET_PX),
+  };
+}
+
+export function placeAlong(rects: readonly Rect[], x: number): number {
+  return rects.filter((rect) => x >= rect.left + rect.width).length;
 }
 
 export function zoneAt(rect: Rect, x: number, y: number, edgeShare = EDGE): DropZone {

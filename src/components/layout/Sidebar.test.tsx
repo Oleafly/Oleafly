@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -124,6 +124,20 @@ describe("ProjectSearch", () => {
     expect(screen.getByText(copy.hint)).toBeInTheDocument();
   });
 
+  it("folds away like the other sidebar sections and keeps what was typed", () => {
+    render(<ProjectSearch />);
+    const header = screen.getByRole("button", { name: copy.title });
+    expect(header).toHaveAttribute("aria-expanded", "true");
+    fireEvent.change(screen.getByPlaceholderText(copy.placeholder), { target: { value: "matching" } });
+
+    fireEvent.click(header);
+    expect(header).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByPlaceholderText(copy.placeholder)).toBeNull();
+
+    fireEvent.click(header);
+    expect(screen.getByPlaceholderText(copy.placeholder)).toHaveValue("matching");
+  });
+
   it("shows focus in the search field with a tint, never a ring-colored border", () => {
     render(<ProjectSearch />);
     const field = screen.getByPlaceholderText(copy.placeholder);
@@ -144,6 +158,9 @@ describe("ProjectSearch", () => {
       branches: [{ all: [{ kind: "text", value: "matching" }], none: [] }],
     });
     expect(screen.getByText("a matching line")).toBeInTheDocument();
+    const hit = screen.getByTestId("project-search-hit");
+    expect(hit.querySelector("svg")).toHaveAttribute("data-file-kind", "tex");
+    expect(within(hit).getByText(String(HIT.line))).toHaveClass("text-primary");
     await user.click(screen.getByText("intro.tex"));
     await vi.advanceTimersByTimeAsync(150);
     vi.useRealTimers();

@@ -1177,6 +1177,9 @@
       "preflightHints": {
         "label": "Dicas da pré-verificação no editor",
         "description": "Marca as ocorrências da pré-verificação no código LaTeX e Typst, como texto alternativo ausente ou cor usada como única pista. Com isso desativado, o painel de pré-verificação ainda as lista. Os sublinhados de estilo de escrita têm um interruptor próprio nesse painel."
+      },
+      "tabs": {
+        "system": "Sistema"
       }
     },
     "help": {
@@ -1593,7 +1596,7 @@
     "notNow": "Agora não",
     "added": "Pronto. Ela já está no menu Serviços do Finder. Para usá-la também em Ações Rápidas, clique com o botão direito em uma pasta e ative-a em Ações Rápidas › Personalizar.",
     "addedInQuickActions": "Pronto. Clique com o botão direito em uma pasta e você vai encontrá-la em Ações Rápidas.",
-    "failed": "Não foi possível adicionar. Você pode tentar de novo em Configurações › Geral."
+    "failed": "Não foi possível adicionar. Você pode tentar de novo em Configurações › Geral › Sistema."
   },
   "typstMigration": {
     "title": "Converter em um projeto Typst",
@@ -1912,7 +1915,7 @@
   },
   "defaultAppsOffer": {
     "title": "Open your documents with Oleafly?",
-    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General.",
+    "body": "Pick the file types that should open in Oleafly when you double-click them. Oleafly only asks once. You can change this later in Settings › General › System.",
     "types": {
       "latex": "LaTeX (.tex)",
       "typst": "Typst (.typ)",
@@ -1923,7 +1926,7 @@
     "keep": "Keep my apps",
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
-    "failed": "Some file types couldn't be changed. Try again in Settings › General."
+    "failed": "Some file types couldn't be changed. Try again in Settings › General › System."
   },
   "regions": {
     "sidebar": "Barra lateral",

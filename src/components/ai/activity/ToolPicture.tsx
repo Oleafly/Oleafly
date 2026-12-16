@@ -7,6 +7,7 @@ import { TikzSourceView } from "@/components/ai/TikzSourceView";
 import { useAttachmentUrl } from "@/components/ai/composer/use-attachment-url";
 import { Button } from "@/components/ui/button";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TAB_HIGHLIGHT, tabsListVariants } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { attachmentRead } from "@/lib/attachments";
@@ -120,8 +121,8 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
       {hasCode ? (
         <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b px-2 py-1">
           <span />
-          <div className="relative isolate flex h-7 items-center rounded-full bg-muted p-0.5 text-[0.6875rem] font-medium">
-            <SlidingHighlight className="rounded-full bg-primary" />
+          <div className={cn(tabsListVariants({ size: "sm" }), "h-7 text-[0.6875rem] font-medium")}>
+            <SlidingHighlight column className={TAB_HIGHLIGHT} />
             <button
               type="button"
               data-testid="tool-picture-view-image"

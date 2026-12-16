@@ -2,6 +2,8 @@
   "dialog": {
     "title": "用量報告",
     "description": "依專案、代理程式、供應商、模型與工作階段記錄的 token 活動。",
+    "overall": "整體",
+    "currentChat": "目前的聊天",
     "from": "起始",
     "through": "結束",
     "quickRangesLegend": "快速區間",
@@ -13,8 +15,11 @@
     "loadFailed": "無法載入用量報告。",
     "loadFailedHint": "請稍後再試一次。",
     "tryAgain": "再試一次",
-    "emptyTitle": "這些篩選條件沒有記錄到用量。",
-    "emptyDescription": "請調整日期範圍或移除篩選條件。"
+    "emptyTitle": "這些篩選條件沒有記錄到用量",
+    "emptyDescription": "請調整日期範圍或移除篩選條件",
+    "clearFilters": "清除篩選條件",
+    "noneTitle": "還沒有用量",
+    "noneDescription": "傳送第一則訊息後，token 和費用會顯示在這裡"
   },
   "quickRanges": {
     "days7": "7 天",

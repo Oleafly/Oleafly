@@ -2,6 +2,8 @@
   "dialog": {
     "title": "Rapporto di utilizzo",
     "description": "Attività registrata dei token per progetto, agente, provider, modello e sessione.",
+    "overall": "Generale",
+    "currentChat": "Chat attuale",
     "from": "Da",
     "through": "A",
     "quickRangesLegend": "Intervalli rapidi",
@@ -13,8 +15,11 @@
     "loadFailed": "Non è stato possibile caricare il rapporto di utilizzo.",
     "loadFailedHint": "Riprova tra un momento.",
     "tryAgain": "Riprova",
-    "emptyTitle": "Nessun utilizzo registrato per questi filtri.",
-    "emptyDescription": "Cambia l'intervallo di date oppure rimuovi un filtro."
+    "emptyTitle": "Nessun utilizzo registrato per questi filtri",
+    "emptyDescription": "Cambia l'intervallo di date oppure rimuovi un filtro",
+    "clearFilters": "Cancella i filtri",
+    "noneTitle": "Ancora nessun utilizzo",
+    "noneDescription": "Token e costi compaiono qui dopo il tuo primo messaggio"
   },
   "quickRanges": {
     "days7": "7g",
