@@ -5,14 +5,23 @@ import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import type { LanguageServiceClient } from "@/lib/language-service";
 import { activateInteractiveLanguageService } from "@/lib/analysis/interactive-language-service";
+import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
+import { assembleProjectIntelligence } from "@/lib/project-intelligence/assemble";
 import { useFilesStore } from "@/store/files";
+import { useIndexStore } from "@/store/project-index";
+import { setEditorDocumentPath } from "@oleafly/editor";
+import type { PackageCatalog } from "@oleafly/latex-intelligence";
 
 const corpus = vi.hoisted(() => ({
   corpusPackageNames: vi.fn((): { names: string[] } | null => ({ names: ["amsmath"] })),
   corpusClassNames: vi.fn((): { names: string[] } | null => ({ names: ["article"] })),
+  loadedCatalogsFor: vi.fn((_names: readonly string[]) => new Map<string, PackageCatalog>()),
 }));
 
-vi.mock("@/lib/latex-corpus", () => corpus);
+vi.mock("@/lib/latex-corpus", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/latex-corpus")>()),
+  ...corpus,
+}));
 
 import { languageServiceCompletion } from "./language-service";
 
@@ -86,6 +95,7 @@ beforeEach(() => {
   supports.mockReturnValue(true);
   corpus.corpusPackageNames.mockReturnValue({ names: ["amsmath"] });
   corpus.corpusClassNames.mockReturnValue({ names: ["article"] });
+  corpus.loadedCatalogsFor.mockReturnValue(new Map());
 });
 
 afterEach(() => {
@@ -524,5 +534,59 @@ describe("applying a completion", () => {
     );
     apply(view, optionsOf(result)[0]);
     expect(view.state.doc.toString()).toBe("xy\nxy");
+  });
+});
+
+describe("commands the project source already lists", () => {
+  const initialIndex = useIndexStore.getState();
+  const text = "\\documentclass{article}\n\\input{macros}\n\\begin{document}\n\\";
+  const macros = "\\newcommand{\\mymacro}{x}\n";
+
+  function installProject() {
+    const snapshot = assembleProjectIntelligence({
+      identity: { projectId: "project-ls", projectRevision: 1, requestGeneration: 1 },
+      files: {
+        "main.tex": analyzeProjectFile("main.tex", text, 1),
+        "macros.tex": analyzeProjectFile("macros.tex", macros, 1),
+      },
+      knownFiles: ["main.tex", "macros.tex"],
+      mainDocument: "main.tex",
+      stats: { fileCount: 2, characterCount: text.length + macros.length, parsedFileCount: 2, reusedFileCount: 0, durationMs: 0 },
+    });
+    useIndexStore.setState({
+      texts: { "main.tex": text, "macros.tex": macros },
+      intelligenceState: { status: "success", identity: snapshot.identity, data: snapshot, stale: false },
+    });
+    setEditorDocumentPath("main.tex");
+  }
+
+  beforeEach(() => {
+    corpus.loadedCatalogsFor.mockReturnValue(
+      new Map([["class-article", { deps: [], macros: [{ name: "labelenumi" }], envs: [], keys: {}, args: [] }]]),
+    );
+    requestCompletion.mockResolvedValue([
+      { label: "labelenumi", detail: "article.cls" },
+      { label: "mymacro" },
+      { label: "labelwidth", detail: "article.cls" },
+    ]);
+    activate(text);
+  });
+
+  afterEach(() => {
+    setEditorDocumentPath(null);
+    useIndexStore.setState({ texts: initialIndex.texts, intelligenceState: initialIndex.intelligenceState });
+  });
+
+  it("drops the server's copy of a class command and of a macro from another file", async () => {
+    installProject();
+    expect(optionsOf(await complete(text)).map((option) => option.label)).toEqual(["labelwidth"]);
+  });
+
+  it("keeps every server command while the project source has no snapshot", async () => {
+    expect(optionsOf(await complete(text)).map((option) => option.label)).toEqual([
+      "labelenumi",
+      "mymacro",
+      "labelwidth",
+    ]);
   });
 });

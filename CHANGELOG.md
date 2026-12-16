@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `.msi` installer can update Oleafly again. From 0.4.8 on, installing a newer `.msi` over an earlier one stopped with error 2613, and an update from inside Oleafly closed the app and left the old version in place. The `.exe` installer was not affected.
 - Linked folders show whether agents can change them. Once you approve an agent's change in a folder outside the project, that folder's card in Research workspace > Linked folders says Read and write instead of Read only, and its icon in the file tree turns from a lock into a pencil. Hover the icon to see what agents can do there.
+- LaTeX command suggestions list each command once. While the language server ran, a class or package command such as `\labelenumi` showed up twice, once from the server and once from Oleafly's own package list.
 
 ## [0.4.15] - 2026-12-12
 

@@ -7,6 +7,7 @@ import {
   insertCompletionText,
 } from "@codemirror/autocomplete";
 import { isMarkdownPath } from "@/lib/wysiwyg-mode";
+import type { CorpusMacro } from "@oleafly/latex-intelligence";
 import {
   completionRequestIsCurrent,
   createCompletionRequestGuard,
@@ -289,6 +290,29 @@ const UNIT_SCOPED_KINDS: ReadonlySet<ProjectDefinition["kind"]> = new Set([
   "glossary",
 ]);
 
+const MACRO_KIND: ReadonlySet<ProjectDefinition["kind"]> = new Set(["macro"]);
+
+function definitionCandidates(
+  snapshot: Pick<ProjectIntelligenceSnapshot, "definitions" | "latexUnits">,
+  path: string,
+  kinds: ReadonlySet<ProjectDefinition["kind"]>,
+  normalizedQuery: string,
+  scope: ReturnType<typeof latexUnitScope>,
+): ProjectDefinition[] {
+  const engine = engineForPath(path);
+  return snapshot.definitions.filter(
+    (definition) =>
+      kinds.has(definition.kind) &&
+      (!ENGINE_SCOPED_KINDS.has(definition.kind) ||
+        definition.engine === engine) &&
+      (!scope ||
+        !UNIT_SCOPED_KINDS.has(definition.kind) ||
+        scope.reaches(path, definition.location.file)) &&
+      (!normalizedQuery ||
+        completionKey(definition.name).includes(normalizedQuery)),
+  );
+}
+
 function definitionOptions(
   snapshot: Pick<ProjectIntelligenceSnapshot, "definitions" | "latexUnits">,
   guard: CompletionGuard,
@@ -297,19 +321,8 @@ function definitionOptions(
   includeEnvironmentArguments = false,
 ): Completion[] {
   const normalizedQuery = completionKey(query);
-  const engine = engineForPath(guard.path);
   const scope = latexUnitScope(snapshot.latexUnits);
-  const candidates = snapshot.definitions.filter(
-    (definition) =>
-      kinds.has(definition.kind) &&
-      (!ENGINE_SCOPED_KINDS.has(definition.kind) ||
-        definition.engine === engine) &&
-      (!scope ||
-        !UNIT_SCOPED_KINDS.has(definition.kind) ||
-        scope.reaches(guard.path, definition.location.file)) &&
-      (!normalizedQuery ||
-        completionKey(definition.name).includes(normalizedQuery)),
-  );
+  const candidates = definitionCandidates(snapshot, guard.path, kinds, normalizedQuery, scope);
   const sameName = new Map<string, ProjectDefinition[]>();
   for (const candidate of candidates) {
     const named = sameName.get(candidate.name);
@@ -812,6 +825,57 @@ function keyvalCompletion(
   return undefined;
 }
 
+function catalogMacroCandidates(
+  snapshot: ProjectIntelligenceSnapshot,
+  query: string,
+  skip: (name: string) => boolean,
+): { catalogName: string; macro: CorpusMacro }[] {
+  const queryLower = query.toLocaleLowerCase();
+  const seenMacros = new Set<string>();
+  const catalogs = [...loadedCatalogsFor(catalogNamesForSnapshot(snapshot)).entries()];
+  const withArguments = new Set(
+    catalogs.flatMap(([, catalog]) =>
+      catalog.macros.filter((macro) => macro.snippet !== undefined).map((macro) => macro.name),
+    ),
+  );
+  return catalogs.flatMap(([catalogName, catalog]) =>
+    catalog.macros
+      .filter((macro) => {
+        if (
+          macro.unusual ||
+          skip(macro.name) ||
+          (macro.snippet === undefined && withArguments.has(macro.name)) ||
+          seenMacros.has(macro.name) ||
+          !macro.name.toLocaleLowerCase().includes(queryLower)
+        ) {
+          return false;
+        }
+        seenMacros.add(macro.name);
+        return true;
+      })
+      .map((macro) => ({ catalogName, macro })),
+  );
+}
+
+export function projectLatexCommandNames(context: CompletionContext, text: string): ReadonlySet<string> {
+  const names = new Set<string>();
+  if (!shouldRunCompletionSource(context, "latex") || inLatexIgnoredRegion(context.state, context.pos)) return names;
+  const current = currentSourceProjectIntelligence(text);
+  const path = current?.path ?? useFilesStore.getState().activePath;
+  if (!path || !LATEX_SOURCE_RE.test(path)) return names;
+  const snapshot = current?.snapshot ?? retainedSnapshot(path);
+  const before = text.slice(Math.max(0, context.pos - 1_000), context.pos);
+  const command = latexCommandBefore(before);
+  if (!snapshot || command === null || latexDelimiterFamilyBefore(before)) return names;
+  const query = command.slice(1);
+  const scope = latexUnitScope(snapshot.latexUnits);
+  for (const definition of definitionCandidates(snapshot, path, MACRO_KIND, completionKey(query), scope)) {
+    names.add(definition.name);
+  }
+  for (const { macro } of catalogMacroCandidates(snapshot, query, () => false)) names.add(macro.name);
+  return names;
+}
+
 function commandCompletion(
   args: LatexCompletionArgs,
 ): LatexCompletionOutcome {
@@ -823,37 +887,16 @@ function commandCompletion(
     const project = definitionOptions(
       snapshot,
       guard,
-      new Set(["macro"]),
+      MACRO_KIND,
       query,
     ).filter((option) => !editorCommands.has(option.label.replace(/^\\/u, "")));
     const projectNames = new Set(
       project.map((option) => option.label),
     );
-    const queryLower = query.toLocaleLowerCase();
-    const seenMacros = new Set<string>();
-    const catalogs = [...loadedCatalogsFor(catalogNamesForSnapshot(snapshot)).entries()];
-    const withArguments = new Set(
-      catalogs.flatMap(([, catalog]) =>
-        catalog.macros.filter((macro) => macro.snippet !== undefined).map((macro) => macro.name),
-      ),
-    );
-    const matching = catalogs.flatMap(([catalogName, catalog]) =>
-      catalog.macros
-        .filter((macro) => {
-          if (
-            macro.unusual ||
-            editorCommands.has(macro.name) ||
-            (macro.snippet === undefined && withArguments.has(macro.name)) ||
-            projectNames.has(macro.name) ||
-            seenMacros.has(macro.name) ||
-            !macro.name.toLocaleLowerCase().includes(queryLower)
-          ) {
-            return false;
-          }
-          seenMacros.add(macro.name);
-          return true;
-        })
-        .map((macro) => ({ catalogName, macro })),
+    const matching = catalogMacroCandidates(
+      snapshot,
+      query,
+      (name) => editorCommands.has(name) || projectNames.has(name),
     );
     const packageMacros = rankedMatches(matching, query, (entry) => entry.macro.name)
       .slice(0, FILTERED_COMPLETION_LIMIT)
