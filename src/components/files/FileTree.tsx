@@ -221,6 +221,12 @@ function movedPath(from: string, toDir: string): string | null {
   return to === from || toDir === from || toDir.startsWith(`${from}/`) ? null : to;
 }
 
+function landingFor(from: string | null, over: string | null): string | null {
+  if (over === null || from === null) return over;
+  const folder = over === ROOT ? "" : over;
+  return movedPath(from, folder) === null ? null : over;
+}
+
 function treeBlock(items: readonly FlatTreeItem[], path: string): { start: number; count: number } | null {
   const start = items.findIndex((item) => item.kind === "node" && item.node.path === path);
   if (start < 0) return null;
@@ -626,8 +632,7 @@ export function FileTree({
     setDragFrom(path);
     row.addEventListener("dragend", endDrag, { once: true });
   };
-  const lands = dragOver !== null && (dragFrom === null || movedPath(dragFrom, dragOver === ROOT ? "" : dragOver) !== null);
-  const landing = lands ? dragOver : null;
+  const landing = landingFor(dragFrom, dragOver);
 
   const renameOrPrompt = async (from: string, to: string, action: "rename" | "move") => {
     const previousInteractionPaths = interactionPaths();

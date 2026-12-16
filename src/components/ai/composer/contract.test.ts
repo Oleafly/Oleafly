@@ -28,4 +28,11 @@ describe("composerGrowth", () => {
     expect(composerGrowth(shell(0, []))).toBe(0);
     expect(composerGrowth(document.createElement("div"))).toBe(0);
   });
+
+  it("counts nothing for an input whose own height is not known yet", () => {
+    const unsized = shell(90, [28]);
+    const input = unsized.querySelector("textarea");
+    if (input) input.style.minHeight = "";
+    expect(composerGrowth(unsized)).toBe(28);
+  });
 });

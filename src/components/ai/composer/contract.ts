@@ -12,8 +12,8 @@ export const COMPOSER_ATTACHED = {
 
 export function composerGrowth(shell: Element): number {
   const input = shell.querySelector("textarea");
-  const typed = input ? input.getBoundingClientRect().height - Number.parseFloat(input.style.minHeight) : 0;
-  let growth = typed > 0 ? typed : 0;
+  const least = Number.parseFloat(input?.style.minHeight ?? "");
+  let growth = input && least ? Math.max(0, input.getBoundingClientRect().height - least) : 0;
   for (const extra of shell.querySelectorAll("[data-composer-extra]")) growth += extra.getBoundingClientRect().height;
   return growth;
 }
