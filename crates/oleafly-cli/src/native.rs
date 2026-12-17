@@ -46,10 +46,11 @@ use oleafly_core::typst_toolchain::{
 };
 use oleafly_core::{
     bibtex_search_entry, bibtex_search_environment, image_failure_evidence, image_failure_notes,
-    parse_latex_log, place_image_findings, plain_path, project_search_environment,
-    project_tex_flavor, slash_path, Engine, EngineScratch, EngineScratchBases, Error, ErrorKind,
-    ImageFinding, LogCategory, LogDiagnostic, LogSeverity, MissingCharacterPlaces, PreparedBuild,
-    Result, TexFlavor, Utf8StreamDecoder, Workspace, ENGINE_TEMP_DIR, TEMP_DIRECTORY_VARIABLES,
+    parse_latex_log, place_image_findings, plain_path, project_tex_flavor, search_from_compile_dir,
+    search_from_project_root, slash_path, Engine, EngineScratch, EngineScratchBases, Error,
+    ErrorKind, ImageFinding, LogCategory, LogDiagnostic, LogSeverity, MissingCharacterPlaces,
+    PreparedBuild, Result, TexFlavor, Utf8StreamDecoder, Workspace, ENGINE_TEMP_DIR,
+    TEMP_DIRECTORY_VARIABLES,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -1163,8 +1164,7 @@ impl NativeCompiler {
                 // latexmk can't write `\include` aux files into build subfolders
                 // that don't exist yet. If this fails, latexmk makes them itself
                 // as before, so the build goes on.
-                let _ =
-                    engine_spec::create_include_output_dirs(build.compile_directory(), build_dir);
+                let _ = engine_spec::create_include_output_dirs(working_folder(build), build_dir);
                 environment.extend(latexmk_environment(build));
                 environment.extend(self.latexmk_tex_environment(&executable, build.project_root()));
                 if let Some(output) = texmf_output {
@@ -1174,7 +1174,7 @@ impl NativeCompiler {
                 (
                     arguments,
                     build_dir.join(format!("{ENTRY_STEM}.pdf")),
-                    build.compile_directory().to_path_buf(),
+                    working_folder(build).to_path_buf(),
                 )
             }
             Engine::Typst => {
@@ -1355,13 +1355,13 @@ impl NativeCompiler {
         }
         let input = build
             .source_path()
-            .strip_prefix(build.compile_directory())
+            .strip_prefix(working_folder(build))
             .map_err(|_| Error::new(ErrorKind::UnsafePath, "main document escaped the project"))?;
         let entry = format!("./{}", slash_path(input));
         engine_spec::validate_latexmk_path_characters(&entry)?;
         let build_dir = build.build_directory();
         let (out_dir, texmf_output) = if build_dir.starts_with(build.project_root()) {
-            let relative = relative_to(build.compile_directory(), build_dir).ok_or_else(|| {
+            let relative = relative_to(working_folder(build), build_dir).ok_or_else(|| {
                 Error::new(ErrorKind::UnsafePath, "build directory escaped the project")
             })?;
             let out_dir = dotted(&relative);
@@ -1511,13 +1511,13 @@ fn diagnostics_for(
                 .unwrap_or_default();
             lost_characters.apply(
                 &mut diagnostics,
-                &[build.compile_directory(), build.project_root()],
+                &[working_folder(build), build.project_root()],
             );
             let mut compile_errors: Vec<CompileError> =
                 errors.iter().map(BuildError::to_compile_error).collect();
             rebase_log_files(
                 build.project_root(),
-                build.compile_directory(),
+                working_folder(build),
                 Some(build.main_document()),
                 &mut compile_errors,
                 &mut diagnostics,
@@ -1535,7 +1535,7 @@ fn diagnostics_for(
             place_in_sources(
                 BuildFolders {
                     project_dir: build.project_root(),
-                    compile_dir: build.compile_directory(),
+                    compile_dir: working_folder(build),
                     out_dir: build.build_directory(),
                 },
                 build_before,
@@ -2121,19 +2121,40 @@ fn reject_project_local_tool(tool: &Path, root: &Path) -> Result<()> {
 }
 
 fn latexmk_environment(build: &PreparedBuild) -> Vec<(&'static str, OsString)> {
-    let nested = build.compile_directory() != build.project_root();
-    let mut environment: Vec<(&'static str, String)> = if nested {
-        project_search_environment(build.project_root())
-    } else {
-        Vec::new()
-    };
-    if let Some(entry) = bibtex_search_entry(build.compile_directory(), build.build_directory()) {
+    if working_folder(build) != build.compile_directory() {
+        return owned_variables(search_from_project_root(
+            build.project_root(),
+            build.compile_directory(),
+        ));
+    }
+    let mut environment = search_from_compile_dir(build.project_root(), build.compile_directory());
+    if let Some(entry) = bibtex_search_entry(
+        build.project_root(),
+        build.compile_directory(),
+        build.build_directory(),
+    ) {
         environment.extend(bibtex_search_environment(&entry));
     }
-    environment
+    owned_variables(environment)
+}
+
+fn owned_variables(variables: Vec<(&'static str, String)>) -> Vec<(&'static str, OsString)> {
+    variables
         .into_iter()
         .map(|(name, value)| (name, value.into()))
         .collect()
+}
+
+fn working_folder(build: &PreparedBuild) -> &Path {
+    let build_dir = build.build_directory();
+    let reachable = build.engine() != Engine::Latexmk
+        || !build_dir.starts_with(build.project_root())
+        || engine_spec::latexmk_in_tree_build_path(build_dir, cfg!(windows)).is_some();
+    if reachable {
+        build.compile_directory()
+    } else {
+        build.project_root()
+    }
 }
 
 fn relative_to(base: &Path, target: &Path) -> Option<PathBuf> {
@@ -2203,7 +2224,7 @@ fn apply_tex_output_notes(
             BibtexRun {
                 folders: BuildFolders {
                     project_dir: build.project_root(),
-                    compile_dir: build.compile_directory(),
+                    compile_dir: working_folder(build),
                     out_dir,
                 },
                 before,

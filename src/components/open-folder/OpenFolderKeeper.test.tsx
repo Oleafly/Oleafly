@@ -96,7 +96,6 @@ function detection(decision: FolderDetection["decision"], main: string | null): 
       },
     ],
     truncated: false,
-    compile_dir: null,
   };
 }
 

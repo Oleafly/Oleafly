@@ -340,12 +340,21 @@ fn unique_directories<const N: usize>(directories: [&str; N]) -> Vec<String> {
     unique
 }
 
-/// Where an `\\input` or a figure in `file` is looked for, in order. TeX searches
-/// the folder it compiles in and then the project root. The main document's
-/// folder and the including file's folder are for a project TeX cannot compile
-/// yet, so a link still opens the file the author meant.
+fn compile_folder_of<'a>(document: &'a str, chosen: &'a str) -> &'a str {
+    if chosen.is_empty() {
+        dirname(document)
+    } else {
+        chosen
+    }
+}
+
 pub fn latex_search_folders(compile_folder: &str, main_document: &str, file: &str) -> Vec<String> {
-    unique_directories([compile_folder, "", dirname(main_document), dirname(file)])
+    unique_directories([
+        compile_folder_of(main_document, compile_folder),
+        "",
+        dirname(main_document),
+        dirname(file),
+    ])
 }
 
 fn resolve_inputs(
@@ -902,8 +911,6 @@ pub fn scan_project(
     scan_project_in(root, main_document, None, limits)
 }
 
-/// `compile_folder` is the manifest's: the folder TeX runs in when it is not
-/// the project root.
 pub fn scan_project_in(
     root: &Path,
     main_document: &str,
@@ -1442,10 +1449,12 @@ mod tests {
         let sources = BTreeMap::from([
             (main.to_string(), "\\input{intro}\n".to_string()),
             ("intro.tex".to_string(), "Root\n".to_string()),
+            ("papers/intro.tex".to_string(), "Chosen\n".to_string()),
             ("papers/a/intro.tex".to_string(), "Local\n".to_string()),
         ]);
         let all: Vec<String> = sources.keys().cloned().collect();
-        for (compile_folder, target) in [("", "intro.tex"), ("papers/a", "papers/a/intro.tex")] {
+        for (compile_folder, target) in [("", "papers/a/intro.tex"), ("papers", "papers/intro.tex")]
+        {
             let scan = scan_sources_with(&sources, &all, main, compile_folder, &|_| false);
             assert_eq!(
                 input_edges(&scan),

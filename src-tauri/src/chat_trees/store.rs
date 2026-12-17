@@ -29,8 +29,6 @@ pub(super) struct Record {
     pub(super) base_ref: Option<String>,
     pub(super) created_at: u64,
     #[serde(default)]
-    pub(super) compile_dir: Option<String>,
-    #[serde(default)]
     pub(super) managed_manifest: bool,
 }
 
@@ -50,7 +48,6 @@ impl Record {
             branch: None,
             base_ref: None,
             created_at: now_ms(),
-            compile_dir: None,
             managed_manifest: false,
         }
     }
@@ -60,10 +57,6 @@ impl Record {
             && self.id == tree
             && crate::paths::validate_plain_project_id(&self.project_id).is_ok()
             && valid_conversation_key(&self.conversation_key)
-            && self.compile_dir.as_deref().is_none_or(|relative| {
-                !relative.contains('\\')
-                    && super::files::portable(Path::new(relative)).as_deref() == Some(relative)
-            })
     }
 }
 

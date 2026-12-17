@@ -75,3 +75,15 @@ sub oleafly_bib2gls {
     }
     return $code;
 }
+
+if (defined $ENV{OLEAFLY_DOCUMENT_FOLDER} && defined &path_fudge) {
+    my $folder = $ENV{OLEAFLY_DOCUMENT_FOLDER};
+    $biber = qq/biber --input-directory "$folder" %O %S/;
+    my $fudge = \&path_fudge;
+    no warnings q/redefine/;
+    *path_fudge = sub {
+        $fudge->(@_);
+        my @folders = map { File::Spec->abs2rel($_, $aux_dir) } ($folder, q/./);
+        $ENV{$_} = join($search_path_separator, @folders, $ENV{$_}) for @_;
+    };
+}

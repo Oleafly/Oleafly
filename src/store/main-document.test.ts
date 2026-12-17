@@ -110,7 +110,6 @@ describe("changing the main document", () => {
     source: "quarto_project",
     candidates: [candidate("paper.qmd", "quarto"), candidate("main.tex", "latex")],
     truncated: false,
-    compile_dir: null,
   };
 
   it("lists every document and starts on the current main", async () => {

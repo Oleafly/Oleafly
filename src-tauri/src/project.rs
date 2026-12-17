@@ -1037,12 +1037,15 @@ fn compile_dir_change(
     main_doc: &str,
 ) -> Option<crate::project_manifest::FieldChange> {
     use crate::project_manifest::FieldChange;
-    let real = |directory: &str| {
-        std::fs::symlink_metadata(root.join(directory)).is_ok_and(|metadata| metadata.is_dir())
-    };
-    let holds_main =
-        |directory: &str| Path::new(main_doc).starts_with(directory) && real(directory);
-    if let Some(directory) = declared_dir {
+    let directory = declared_dir?;
+    let renamed = !root.join(declared_main).exists();
+    let automatic = oleafly_core::compile_dir_for(declared_main).as_deref() == Some(directory);
+    if renamed && !automatic {
+        let real = |directory: &str| {
+            std::fs::symlink_metadata(root.join(directory)).is_ok_and(|metadata| metadata.is_dir())
+        };
+        let holds_main =
+            |directory: &str| Path::new(main_doc).starts_with(directory) && real(directory);
         if holds_main(directory) {
             return None;
         }
@@ -1055,14 +1058,7 @@ fn compile_dir_change(
             return Some(FieldChange::Set("compile_dir", moved.to_owned()));
         }
     }
-    Some(
-        match oleafly_core::compile_dir_for(root, main_doc)
-            .filter(|directory| holds_main(directory))
-        {
-            Some(directory) => FieldChange::Set("compile_dir", directory),
-            None => FieldChange::Remove("compile_dir"),
-        },
-    )
+    Some(FieldChange::Remove("compile_dir"))
 }
 
 fn shared_field_changes(
@@ -4763,7 +4759,6 @@ fn save_project_settings_to_folder_blocking(
             if !project_main_file_is_usable(project_id, &meta.main_doc) {
                 return Err(crate::app_error::AppError::new("project.settings_need_main").into());
             }
-            let compile_dir = location.compile_search_relative(&meta.main_doc);
             crate::project_manifest::create_folder_manifest(
                 &location.root,
                 &crate::project_manifest::FolderSettings {
@@ -4773,7 +4768,6 @@ fn save_project_settings_to_folder_blocking(
                     tex_flavor: meta.tex_flavor.as_deref(),
                     typst: meta.typst.as_ref(),
                     dictionary_locale: meta.dictionary_locale.as_deref(),
-                    compile_dir: compile_dir.as_deref(),
                 },
             )
             .map_err(|failure| settings_write_failure(location, failure))?;
@@ -4795,8 +4789,6 @@ fn settings_write_failure(
     )
 }
 
-/// The folder a LaTeX compile of `main_doc` runs in, when it is not the
-/// project root, so the editor can search includes in the same order.
 #[tauri::command]
 pub async fn project_compile_folder(
     project_id: String,
@@ -10128,7 +10120,7 @@ mod tests {
     }
 
     #[test]
-    fn main_document_changes_keep_the_folder_compile_dir_usable_by_the_cli() {
+    fn choosing_a_main_document_compiles_in_its_folder() {
         let fixture = crate::trust::testing::LinkedFixture::new();
         let (project_id, folder) = fixture.link("repo");
         write_nested_paper(&folder);
@@ -10164,10 +10156,8 @@ mod tests {
                 .map(|workspace| workspace.compile_directory())
                 .map_err(|error| error.to_string())
         };
-        assert_eq!(
-            declared(),
-            (Some("paper/main.tex".into()), Some("paper".into()))
-        );
+        assert_eq!(declared(), (Some("paper/main.tex".into()), None));
+        assert_eq!(cli_opens(), Ok(folder.join("paper")));
 
         super::rename_file_blocking(
             project_id.clone(),
@@ -10177,10 +10167,7 @@ mod tests {
             None,
         )
         .unwrap();
-        assert_eq!(
-            declared(),
-            (Some("thesis/main.tex".into()), Some("thesis".into()))
-        );
+        assert_eq!(declared(), (Some("thesis/main.tex".into()), None));
         assert_eq!(cli_opens(), Ok(folder.join("thesis")));
 
         set_main_doc_unlocked(project_id.clone(), "top.tex".into()).unwrap();
@@ -10188,27 +10175,46 @@ mod tests {
         assert_eq!(cli_opens(), Ok(folder.clone()));
 
         set_main_doc_unlocked(project_id.clone(), "thesis/main.tex".into()).unwrap();
-        assert_eq!(
-            declared(),
-            (Some("thesis/main.tex".into()), Some("thesis".into()))
-        );
+        assert_eq!(declared(), (Some("thesis/main.tex".into()), None));
         assert_eq!(cli_opens(), Ok(folder.join("thesis")));
 
-        std::fs::write(
-            folder.join("thesis/appendix.tex"),
-            "\\documentclass{article}\n\\begin{document}\nA.\n\\end{document}\n",
+        std::fs::create_dir(folder.join("thesis/v2")).unwrap();
+        std::fs::copy(
+            folder.join("thesis/main.tex"),
+            folder.join("thesis/v2/main.tex"),
         )
         .unwrap();
-        set_main_doc_unlocked(project_id.clone(), "thesis/appendix.tex".into()).unwrap();
+        let choose = |compile_dir: &str| {
+            let mut value = manifest();
+            value["compile_dir"] = compile_dir.into();
+            std::fs::write(folder.join("project.json"), value.to_string()).unwrap();
+        };
+        choose("thesis");
+        set_main_doc_unlocked(project_id.clone(), "thesis/v2/main.tex".into()).unwrap();
+        assert_eq!(declared(), (Some("thesis/v2/main.tex".into()), None));
+        assert_eq!(cli_opens(), Ok(folder.join("thesis/v2")));
+
+        choose("thesis");
+        super::rename_file_blocking(
+            project_id.clone(),
+            "thesis".into(),
+            "book".into(),
+            None,
+            None,
+        )
+        .unwrap();
         assert_eq!(
             declared(),
-            (Some("thesis/appendix.tex".into()), Some("thesis".into()))
+            (Some("book/v2/main.tex".into()), Some("book".into()))
         );
-        assert_eq!(cli_opens(), Ok(folder.join("thesis")));
+        assert_eq!(cli_opens(), Ok(folder.join("book")));
+        set_main_doc_unlocked(project_id.clone(), "book/main.tex".into()).unwrap();
+        assert_eq!(cli_opens(), Ok(folder.join("book")));
+        assert_eq!(declared(), (Some("book/main.tex".into()), None));
     }
 
     #[test]
-    fn saving_project_settings_records_the_compile_dir_of_a_nested_main() {
+    fn saving_project_settings_leaves_out_the_automatic_compile_dir() {
         let fixture = crate::trust::testing::LinkedFixture::new();
         let (project_id, folder) = fixture.link("repo");
         write_nested_paper(&folder);
@@ -10218,7 +10224,7 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(folder.join("project.json")).unwrap())
                 .unwrap();
         assert_eq!(saved["main_doc"], "paper/main.tex");
-        assert_eq!(saved["compile_dir"], "paper");
+        assert!(saved.get("compile_dir").is_none());
         assert_eq!(
             oleafly_core::Workspace::open(&folder)
                 .unwrap()
@@ -10228,7 +10234,7 @@ mod tests {
     }
 
     #[test]
-    fn a_library_main_document_change_keeps_an_imported_compile_dir_usable_by_the_cli() {
+    fn a_library_main_document_change_drops_an_imported_compile_dir() {
         let _env_guard = crate::paths::data_dir_env_lock();
         let data = test_dir("library-compile-dir");
         std::env::set_var("OLEAFLY_DATA_DIR", &data);
@@ -10295,11 +10301,14 @@ mod tests {
                     Ok(project.join("paper"))
                 ),
                 (
-                    (Some("thesis/main.tex".into()), Some("thesis".into())),
+                    (Some("thesis/main.tex".into()), None),
                     Ok(project.join("thesis"))
                 ),
                 ((Some("top.tex".into()), None), Ok(project.clone())),
-                ((Some("thesis/main.tex".into()), None), Ok(project.clone())),
+                (
+                    (Some("thesis/main.tex".into()), None),
+                    Ok(project.join("thesis"))
+                ),
             ]
         );
     }
@@ -11650,7 +11659,6 @@ mod tests {
             root: folder.path().to_path_buf(),
             state_dir: folder.path().join("unused-state"),
             manifest: crate::project_location::ManifestSource::Sidecar,
-            compile_dir: folder.path().to_path_buf(),
         };
         let denied = || std::io::Error::from_raw_os_error(libc::EACCES);
         let failure = || {

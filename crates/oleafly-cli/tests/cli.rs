@@ -988,7 +988,7 @@ fn latexmk_builds_a_nested_main_from_its_own_folder() {
         serde_json::from_slice(&std::fs::read(project.path().join("project.json")).unwrap())
             .unwrap();
     assert_eq!(manifest["main_doc"], "paper/main.tex");
-    assert_eq!(manifest["compile_dir"], "paper");
+    assert!(manifest.get("compile_dir").is_none());
     let output = Command::new(env!("CARGO_BIN_EXE_oleaflyc"))
         .args(["--json", "build"])
         .current_dir(project.path())
@@ -1013,6 +1013,7 @@ fn latexmk_builds_a_nested_main_from_its_own_folder() {
 
     let mut moved = manifest.clone();
     moved["main_doc"] = "main.tex".into();
+    moved["compile_dir"] = "paper".into();
     std::fs::write(project.path().join("project.json"), moved.to_string()).unwrap();
     std::fs::write(project.path().join("main.tex"), ARTICLE).unwrap();
     let stale = Command::new(env!("CARGO_BIN_EXE_oleaflyc"))

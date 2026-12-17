@@ -4919,8 +4919,9 @@ mod tests {
         let project = project("stats-compile-folder");
         write(&project, "papers/a/main.tex", b"\\input{intro}\n");
         write(&project, "intro.tex", b"One.\n");
-        write(&project, "papers/a/intro.tex", b"Two words here.\n");
-        for (compile_folder, words) in [(None, 1), (Some("papers/a"), 3)] {
+        write(&project, "papers/intro.tex", b"Two words.\n");
+        write(&project, "papers/a/intro.tex", b"Three words here.\n");
+        for (compile_folder, words) in [(None, 3), (Some("papers"), 2)] {
             let result = stats_for(
                 &project,
                 DocumentStatsRequest {

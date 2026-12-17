@@ -803,7 +803,6 @@ export interface LatexUnitsInput {
   /** Every path in the project, read or not. */
   readonly known: Iterable<string>;
   readonly mainDocument?: string;
-  /** The folder TeX runs in when it is not the project root. */
   readonly compileFolder?: string;
   readonly maxSteps?: number;
 }
@@ -886,27 +885,18 @@ interface RootFolders {
   readonly own: string;
 }
 
-/**
- * The project's compile folder holds only the documents inside it. Any other
- * document compiles from the project root.
- */
-function rootFolders(root: string, compileFolder: string): RootFolders {
-  const inside = compileFolder !== "" && root.startsWith(`${compileFolder}/`);
-  return { compile: inside ? compileFolder : "", own: dirname(root) };
+function rootFolders(root: string, { mainDocument, compileFolder }: LatexUnitsInput): RootFolders {
+  const own = dirname(root);
+  return { compile: (root === mainDocument && compileFolder) || own, own };
 }
 
-/**
- * Where an `\\input` or a figure in `file` is looked for, in order. TeX searches
- * the folder it compiles in and then the project root. The main document's
- * folder and the including file's folder are for a project TeX cannot compile
- * yet, so a link still opens the file the author meant.
- */
 export function latexSearchFolders(
   compileFolder: string,
   mainDocument: string,
   file: string,
 ): string[] {
-  return [...new Set([compileFolder, "", dirname(mainDocument), dirname(file)])];
+  const own = dirname(mainDocument);
+  return [...new Set([compileFolder || own, "", own, dirname(file)])];
 }
 
 interface WalkStep {
@@ -928,7 +918,7 @@ class UnitWalker {
   /** Null once the project has used up the step budget. */
   walk(root: string): Walked | null {
     this.walkId += 1;
-    const folders = rootFolders(root, this.input.compileFolder ?? "");
+    const folders = rootFolders(root, this.input);
     const files: string[] = [];
     const stack: WalkStep[] = [];
     const declared: WalkStep[] = [];

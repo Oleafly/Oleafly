@@ -308,6 +308,23 @@ fn latexmk_absolute_paths_refuse_what_latexmk_would_hand_to_a_shell() {
 }
 
 #[test]
+fn an_in_tree_build_path_reaches_latexmk_only_when_its_shell_and_perl_can_read_it() {
+    for (path, windows, reaches) in [
+        ("C:/Users/ana/thesis/.oleafly/build", true, true),
+        ("C:/Users/李华/thesis/.oleafly/build", true, false),
+        (r"\\server\share\thesis\.oleafly\build", true, false),
+        ("/home/李华/thesis/.oleafly/build", false, true),
+        ("/home/ana/co$t/.oleafly/build", false, false),
+    ] {
+        assert_eq!(
+            latexmk_in_tree_build_path(Path::new(path), windows).is_some(),
+            reaches,
+            "{path}"
+        );
+    }
+}
+
+#[test]
 fn the_entry_shim_neutralizes_pdftex_primitives_and_inputs_the_main_document() {
     assert_eq!(
         latex_entry_source("chapters/my paper.tex").unwrap(),

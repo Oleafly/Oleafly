@@ -2534,6 +2534,7 @@ struct TaggedCompilePlan {
     meta: crate::project::ProjectMeta,
     lualatex: PathBuf,
     working_dir: PathBuf,
+    search: Vec<(&'static str, String)>,
     pdf: PathBuf,
     args: Vec<String>,
 }
@@ -2586,12 +2587,14 @@ async fn prepare_tagged_compile(
     remove_stale_tagged_pdf(&pdf)?;
     let (working_dir, entry) = tagged_entry(&location, &main_doc);
     let args = tagged_lualatex_args(&tagged_output_dir(&build_dir), &entry);
+    let search = oleafly_core::search_from_compile_dir(&location.root, &working_dir);
     Ok(TaggedCompilePlan {
         project_id,
         main_doc,
         meta,
         lualatex: PathBuf::from(lualatex),
         working_dir,
+        search,
         pdf,
         args,
     })
@@ -2627,6 +2630,7 @@ async fn run_tagged_compile(
             &plan.lualatex,
             &plan.args,
             &plan.working_dir,
+            &plan.search,
             cancel,
         )
         .await
@@ -3096,7 +3100,6 @@ mod tests {
             root: root.clone(),
             state_dir: root.join("unused-state"),
             manifest: crate::project_location::ManifestSource::Sidecar,
-            compile_dir: root.clone(),
         };
         assert_eq!(
             tagged_entry(&linked, "paper/main.tex"),
@@ -3138,7 +3141,6 @@ mod tests {
             root: root.clone(),
             state_dir: base.join("state"),
             manifest: crate::project_location::ManifestSource::Sidecar,
-            compile_dir: root.clone(),
         };
         let (working_dir, entry) = tagged_entry(&linked, "paper/main.tex");
         let args = tagged_lualatex_args(&out.to_string_lossy(), &entry);

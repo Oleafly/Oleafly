@@ -10,8 +10,8 @@ use oleafly_core::typst_toolchain::{
     bundled_typst_version, typst_version_of, TYPST_VERSION_TIMEOUT,
 };
 use oleafly_core::{
-    compile_dir_for, source_tex_flavor, tex_program_flavor, BuildLocation, Engine,
-    ErrorKind as CoreKind, ProjectManifest, TexFlavor, Workspace,
+    source_tex_flavor, tex_program_flavor, BuildLocation, Engine, ErrorKind as CoreKind,
+    ProjectManifest, TexFlavor, Workspace,
 };
 
 use crate::commands::common::{appimage_engines_note, engine_install_hint, tectonic_fallback};
@@ -147,11 +147,6 @@ fn manifest_from_sidecar(
                 .filter(|flavor| TexFlavor::parse(flavor).is_some())
         })
         .flatten();
-    let compile_dir = link
-        .compile_dir
-        .clone()
-        .filter(|directory| Path::new(&main).starts_with(directory))
-        .or_else(|| compile_dir_for(root, &main));
     Ok(ProjectManifest {
         name: link
             .display_name
@@ -162,7 +157,6 @@ fn manifest_from_sidecar(
         engine: engine.manifest_name().to_string(),
         tex_flavor,
         typst: saved.typst.clone(),
-        compile_dir,
         ..ProjectManifest::default()
     })
 }
@@ -379,7 +373,9 @@ fn open_project_unchecked(
             }
         };
         manifest.engine = engine.manifest_name().to_string();
-        manifest.compile_dir = compile_dir_for(&root, &main);
+        if main != manifest.main_doc {
+            manifest.compile_dir = None;
+        }
         manifest.main_doc = main;
         if engine != Engine::Latexmk {
             manifest.tex_flavor = None;
@@ -676,13 +672,10 @@ pub async fn build_opened(
 mod tests {
     use super::*;
 
-    fn link(data: &Path, id: &str, folder: &Path, compile_dir: Option<&str>) -> PathBuf {
+    fn link(data: &Path, id: &str, folder: &Path) -> PathBuf {
         let state = data.join("linked").join(id);
         std::fs::create_dir_all(&state).unwrap();
-        let mut record = serde_json::json!({"version": 1, "id": id, "canonical_path": folder.canonicalize().unwrap()});
-        if let Some(compile_dir) = compile_dir {
-            record["compile_dir"] = compile_dir.into();
-        }
+        let record = serde_json::json!({"version": 1, "id": id, "canonical_path": folder.canonicalize().unwrap()});
         std::fs::write(state.join("link.json"), record.to_string()).unwrap();
         state
     }
@@ -1053,7 +1046,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let _env = data_dir(data.path());
         Workspace::init(folder.path(), Default::default()).unwrap();
-        let state = link(data.path(), "linked-abc", folder.path(), None);
+        let state = link(data.path(), "linked-abc", folder.path());
         let opened = open_project(folder.path(), None, None).unwrap();
         assert_eq!(
             opened.origin,
@@ -1083,7 +1076,7 @@ mod tests {
             "\\documentclass{article}",
         )
         .unwrap();
-        let state = link(data.path(), "linked-xyz", folder.path(), Some("paper"));
+        let state = link(data.path(), "linked-xyz", folder.path());
         std::fs::write(
             state.join("project.json"),
             r#"{"name":"Thesis","main_doc":"paper/main.tex","engine":"latexmk","tex_flavor":"lualatex","color":7}"#,
@@ -1095,7 +1088,10 @@ mod tests {
             (manifest.engine.as_str(), manifest.tex_flavor.as_deref()),
             ("latexmk", Some("lualatex"))
         );
-        assert_eq!(manifest.compile_dir.as_deref(), Some("paper"));
+        assert_eq!(
+            opened.workspace.compile_directory(),
+            opened.workspace.root().join("paper")
+        );
         assert!(!folder.path().join(".oleafly").exists());
     }
 
@@ -1110,7 +1106,7 @@ mod tests {
             std::fs::create_dir(root.join("thesis")).unwrap();
             std::fs::write(root.join("thesis/main.tex"), "\\documentclass{article}").unwrap();
         }
-        let state = link(data.path(), "linked-task", folder.path(), None);
+        let state = link(data.path(), "linked-task", folder.path());
         std::fs::write(
             state.join("project.json"),
             r#"{"name":"Thesis","main_doc":"thesis/main.tex","engine":"latexmk","tex_flavor":"lualatex"}"#,
@@ -1141,7 +1137,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let _env = data_dir(data.path());
         std::fs::write(folder.path().join("main.typ"), "= Paper\n").unwrap();
-        let state = link(data.path(), "linked-typ", folder.path(), None);
+        let state = link(data.path(), "linked-typ", folder.path());
         let saved = serde_json::json!({
             "version": "0.13.1",
             "vendor_packages": true,
