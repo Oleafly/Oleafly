@@ -27,7 +27,6 @@ pub(crate) struct ProjectLocation {
     pub(crate) root: PathBuf,
     pub(crate) state_dir: PathBuf,
     pub(crate) manifest: ManifestSource,
-    pub(crate) compile_dir: PathBuf,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,7 +74,6 @@ impl ProjectLocation {
             kind: ProjectKind::Library,
             state_dir: root.join(LIBRARY_STATE_DIR),
             manifest: ManifestSource::InFolder,
-            compile_dir: root.clone(),
             root,
         }
     }
@@ -112,20 +110,16 @@ impl ProjectLocation {
 
     pub(crate) fn compile_search_dir(&self, main_doc: &str) -> Option<PathBuf> {
         let declared = match crate::project_manifest::inspect_folder_manifest(&self.root) {
-            crate::project_manifest::FolderManifest::Oleafly(folder) => folder
-                .compile_dir
-                .filter(|directory| Path::new(main_doc).starts_with(directory)),
+            crate::project_manifest::FolderManifest::Oleafly(folder)
+                if folder.main_doc == main_doc =>
+            {
+                folder
+                    .compile_dir
+                    .filter(|directory| Path::new(main_doc).starts_with(directory))
+            }
             _ => None,
         };
-        let recorded = self
-            .compile_dir
-            .strip_prefix(&self.root)
-            .ok()
-            .map(|relative| relative.to_string_lossy().replace('\\', "/"))
-            .filter(|relative| !relative.is_empty());
-        let relative = declared
-            .or(recorded)
-            .or_else(|| oleafly_core::compile_dir_for(&self.root, main_doc))?;
+        let relative = declared.or_else(|| oleafly_core::compile_dir_for(main_doc))?;
         let directory = relative
             .split('/')
             .filter(|part| !part.is_empty())
@@ -380,17 +374,12 @@ fn linked_location(record: LinkRecord, state_dir: PathBuf) -> Result<ProjectLoca
                 .into(),
         ));
     }
-    let compile_dir = record
-        .compile_dir
-        .as_deref()
-        .map_or_else(|| canonical.clone(), |relative| canonical.join(relative));
     Ok(ProjectLocation {
         id: record.id,
         kind: ProjectKind::Linked,
         root: canonical,
         state_dir,
         manifest: ManifestSource::Sidecar,
-        compile_dir,
     })
 }
 
@@ -559,7 +548,6 @@ mod tests {
                 root: root.clone(),
                 state_dir: root.join(".oleafly"),
                 manifest: ManifestSource::InFolder,
-                compile_dir: root.clone(),
             }
         );
         assert_eq!(location.build_dir(), root.join(".oleafly").join("build"));
@@ -616,7 +604,6 @@ mod tests {
         assert_eq!(location.root, folder);
         assert_eq!(location.state_dir, state);
         assert_eq!(location.manifest, ManifestSource::Sidecar);
-        assert_eq!(location.compile_dir, folder);
         assert_eq!(location.build_dir(), state.join("build"));
         assert_eq!(location.manifest_path(), state.join("project.json"));
         assert_eq!(
@@ -629,21 +616,6 @@ mod tests {
         );
         assert_eq!(crate::paths::project_dir(&record.id).unwrap(), folder);
         assert_eq!(folder_snapshot_for_test(&folder), before);
-    }
-
-    #[test]
-    fn a_recorded_compile_directory_is_resolved_inside_the_folder() {
-        let fixture = Fixture::new();
-        let folder = fixture.folder("thesis");
-        let record = register_folder_for_test(&folder);
-        update(&record.id, |next| {
-            next.compile_dir = Some("paper".into());
-            Ok(())
-        })
-        .unwrap();
-        let location = locate(&record.id).unwrap();
-        assert_eq!(location.root, folder);
-        assert_eq!(location.compile_dir, folder.join("paper"));
     }
 
     #[test]
@@ -670,7 +642,7 @@ mod tests {
     }
 
     #[test]
-    fn linked_and_library_projects_search_a_nested_compile_directory() {
+    fn every_document_compiles_in_its_own_folder() {
         let fixture = Fixture::new();
         let folder = fixture.folder("repo");
         std::fs::create_dir_all(folder.join("paper/sections")).unwrap();
@@ -688,16 +660,6 @@ mod tests {
             Some(folder.join("paper"))
         );
         assert_eq!(location.compile_search_dir("top.tex"), None);
-
-        update(&record.id, |next| {
-            next.compile_dir = Some("paper".into());
-            Ok(())
-        })
-        .unwrap();
-        assert_eq!(
-            locate(&record.id).unwrap().compile_search_dir("top.tex"),
-            Some(folder.join("paper"))
-        );
 
         let library = crate::paths::create_project_dir("library").unwrap();
         std::fs::create_dir_all(library.join("paper/sections")).unwrap();
@@ -721,48 +683,34 @@ mod tests {
     }
 
     #[test]
-    fn a_compile_dir_declared_in_the_folder_manifest_is_searched() {
+    fn a_declared_compile_dir_covers_only_the_declared_main_document() {
         let fixture = Fixture::new();
         let folder = fixture.folder("repo");
-        std::fs::create_dir_all(folder.join("paper/sections")).unwrap();
-        std::fs::create_dir_all(folder.join("shared")).unwrap();
-        std::fs::write(
-            folder.join("paper/main.tex"),
-            "\\documentclass{article}\n\\input{shared/macros}\n\\input{shared/more}\n\\begin{document}\n\\input{sections/intro}\n\\end{document}\n",
-        )
-        .unwrap();
-        std::fs::write(folder.join("paper/sections/intro.tex"), "Intro.").unwrap();
-        std::fs::write(folder.join("shared/macros.tex"), "").unwrap();
-        std::fs::write(folder.join("shared/more.tex"), "").unwrap();
-        std::fs::write(folder.join("top.tex"), "\\documentclass{article}\n").unwrap();
+        std::fs::create_dir_all(folder.join("paper/tex")).unwrap();
+        std::fs::create_dir_all(folder.join("paper/v2")).unwrap();
         let record = register_folder_for_test(&folder);
+        let searched = |compile_dir: &str, document: &str| {
+            std::fs::write(
+                folder.join(MANIFEST_FILE),
+                format!(
+                    "{{\"main_doc\":\"paper/tex/main.tex\",\"compile_dir\":\"{compile_dir}\"}}"
+                ),
+            )
+            .unwrap();
+            locate(&record.id).unwrap().compile_search_dir(document)
+        };
         assert_eq!(
-            locate(&record.id)
-                .unwrap()
-                .compile_search_dir("paper/main.tex"),
-            None
-        );
-        std::fs::write(
-            folder.join(MANIFEST_FILE),
-            "{\"main_doc\":\"paper/main.tex\",\"compile_dir\":\"paper\"}",
-        )
-        .unwrap();
-        let location = locate(&record.id).unwrap();
-        assert_eq!(
-            location.compile_search_dir("paper/main.tex"),
+            searched("paper", "paper/tex/main.tex"),
             Some(folder.join("paper"))
         );
-        assert_eq!(location.compile_search_dir("top.tex"), None);
-        std::fs::write(
-            folder.join(MANIFEST_FILE),
-            "{\"main_doc\":\"paper/main.tex\",\"compile_dir\":\"../outside\"}",
-        )
-        .unwrap();
         assert_eq!(
-            locate(&record.id)
-                .unwrap()
-                .compile_search_dir("paper/main.tex"),
-            None
+            searched("paper", "paper/v2/main.tex"),
+            Some(folder.join("paper/v2"))
+        );
+        assert_eq!(searched("paper", "top.tex"), None);
+        assert_eq!(
+            searched("../outside", "paper/tex/main.tex"),
+            Some(folder.join("paper/tex"))
         );
     }
 
@@ -774,13 +722,10 @@ mod tests {
         let outside = fixture.folder("outside");
         std::os::unix::fs::symlink(&outside, folder.join("paper")).unwrap();
         let record = register_folder_for_test(&folder);
-        update(&record.id, |next| {
-            next.compile_dir = Some("paper".into());
-            Ok(())
-        })
-        .unwrap();
         assert_eq!(
-            locate(&record.id).unwrap().compile_search_dir("main.tex"),
+            locate(&record.id)
+                .unwrap()
+                .compile_search_dir("paper/main.tex"),
             None
         );
     }

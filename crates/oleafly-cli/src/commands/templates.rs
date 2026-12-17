@@ -764,7 +764,6 @@ async fn run_new(ctx: &Context, args: NewArgs) -> Result<Outcome, CliError> {
             typst,
             color: manifest.default_color.clone().unwrap_or_default(),
             kind: manifest.kind.clone().unwrap_or_default(),
-            compile_dir: oleafly_core::compile_dir_for(&dir, &manifest.main_doc),
             ..ProjectManifest::default()
         };
         let workspace = Workspace::from_manifest(&dir, project.clone())?;

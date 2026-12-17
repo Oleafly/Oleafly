@@ -133,13 +133,14 @@ fn real_latexmk_builds_a_nested_main_with_lualatex() {
     }
     let (_scratch, root) = project(
         "nested",
-        serde_json::json!({"name": "nested", "main_doc": "paper/main.tex", "engine": "latexmk", "tex_flavor": "lualatex", "compile_dir": "paper"}),
+        serde_json::json!({"name": "nested", "main_doc": "paper/main.tex", "engine": "latexmk", "tex_flavor": "lualatex"}),
         &[
             (
                 "paper/main.tex",
                 "\\documentclass{article}\n\\usepackage{makeidx}\n\\makeindex\n\\begin{document}\n\\input{sections/intro}\n\\printindex\n\\end{document}\n",
             ),
             ("paper/sections/intro.tex", "Intro.\\index{intro}\n"),
+            ("sections/intro.tex", "No index entry here.\n"),
         ],
     );
     build(&root);

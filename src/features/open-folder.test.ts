@@ -93,7 +93,6 @@ function opened(project_id: string, decision: "auto" | "ask" = "auto"): OpenedFo
       source: "scan",
       candidates: [],
       truncated: false,
-      compile_dir: null,
     },
     file: null,
   };

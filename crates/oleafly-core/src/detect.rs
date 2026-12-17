@@ -174,7 +174,6 @@ pub struct Detection {
     pub source: DetectionSource,
     pub candidates: Vec<Candidate>,
     pub truncated: bool,
-    pub compile_dir: Option<String>,
 }
 
 impl Detection {
@@ -264,10 +263,10 @@ pub fn detect_main_document(root: &Path, options: &DetectOptions<'_>) -> Result<
         .and_then(|saved| existing_source(&root, saved, None))
         .map(|saved| disk_spelling(&root, None, saved))
     {
-        return Ok(settled(&root, saved, DetectionSource::SavedChoice, options));
+        return Ok(settled(saved, DetectionSource::SavedChoice));
     }
     if let Some(main) = manifest_main(&root, options) {
-        return Ok(settled(&root, main, DetectionSource::Manifest, options));
+        return Ok(settled(main, DetectionSource::Manifest));
     }
     scan_folder(&root, options, false)
 }
@@ -297,14 +296,7 @@ fn scan_folder(root: &Path, options: &DetectOptions<'_>, list_all: bool) -> Resu
     if !declarations.is_empty() {
         let decisive = decisive(&declarations, &ranked);
         return Ok(match declarations.as_slice() {
-            [only] if decisive => automatic(
-                &root,
-                only.path.clone(),
-                only.source,
-                &ranked,
-                &scan,
-                options,
-            ),
+            [only] if decisive => automatic(only.path.clone(), only.source, &ranked, &scan),
             _ => declared_choice(
                 &root,
                 &scan,
@@ -317,14 +309,7 @@ fn scan_folder(root: &Path, options: &DetectOptions<'_>, list_all: bool) -> Resu
         });
     }
     if let Some(main) = root_main(&root, &scan, &graph, options) {
-        return Ok(automatic(
-            &root,
-            main,
-            DetectionSource::RootMain,
-            &ranked,
-            &scan,
-            options,
-        ));
+        return Ok(automatic(main, DetectionSource::RootMain, &ranked, &scan));
     }
     let choice = automatic_choice(&ranked).filter(|&index| {
         !scan.truncated
@@ -332,12 +317,10 @@ fn scan_folder(root: &Path, options: &DetectOptions<'_>, list_all: bool) -> Resu
     });
     Ok(match choice {
         Some(index) => automatic(
-            &root,
             ranked[index].candidate.path.clone(),
             DetectionSource::Scan,
             &ranked,
             &scan,
-            options,
         ),
         None => Detection {
             main: None,
@@ -349,29 +332,17 @@ fn scan_folder(root: &Path, options: &DetectOptions<'_>, list_all: bool) -> Resu
             source: DetectionSource::Scan,
             candidates: ranked.into_iter().map(|ranked| ranked.candidate).collect(),
             truncated: scan.truncated,
-            compile_dir: None,
         },
     })
 }
 
-pub fn compile_dir_for(root: &Path, main: &str) -> Option<String> {
+pub fn compile_dir_for(main: &str) -> Option<String> {
     if SourceFamily::of(main) != Some(SourceFamily::Latex) {
         return None;
     }
     let main = normalize_project_path(main)?;
     let (directory, _) = main.rsplit_once('/')?;
-    let head = read_head(&root.join(&main))?;
-    let references = latex_references(&mask_latex_comments(&head));
-    let mut from_root = 0usize;
-    let mut only_local = 0usize;
-    for (raw, suffixes) in reference_targets(references) {
-        if exists_under(root, "", &raw, suffixes) {
-            from_root += 1;
-        } else if exists_under(root, directory, &raw, suffixes) {
-            only_local += 1;
-        }
-    }
-    (only_local > from_root).then(|| directory.to_owned())
+    Some(directory.to_owned())
 }
 
 fn reference_targets(references: parse::LatexReferences) -> Vec<(String, &'static [&'static str])> {
@@ -395,10 +366,6 @@ fn reference_targets(references: parse::LatexReferences) -> Vec<(String, &'stati
                 .map(|raw| (raw, &[][..])),
         )
         .collect()
-}
-
-fn exists_under(root: &Path, directory: &str, raw: &str, suffixes: &[&str]) -> bool {
-    existing_reference(root, directory, raw, suffixes).is_some()
 }
 
 fn existing_reference(
@@ -511,23 +478,8 @@ fn followed_tex_flavor(root: &Path, directory: &str, head: &str) -> Option<TexFl
     None
 }
 
-fn resident_compile_dir(root: &Path, main: &str, options: &DetectOptions<'_>) -> Option<String> {
-    let path = root.join(main);
-    let metadata = std::fs::symlink_metadata(&path).ok()?;
-    if (options.placeholder)(&path, &metadata) {
-        return None;
-    }
-    compile_dir_for(root, main)
-}
-
-fn settled(
-    root: &Path,
-    main: String,
-    source: DetectionSource,
-    options: &DetectOptions<'_>,
-) -> Detection {
+fn settled(main: String, source: DetectionSource) -> Detection {
     Detection {
-        compile_dir: resident_compile_dir(root, &main, options),
         main: Some(main),
         decision: Decision::Auto,
         source,
@@ -536,16 +488,8 @@ fn settled(
     }
 }
 
-fn automatic(
-    root: &Path,
-    main: String,
-    source: DetectionSource,
-    ranked: &[Ranked],
-    scan: &Scan,
-    options: &DetectOptions<'_>,
-) -> Detection {
+fn automatic(main: String, source: DetectionSource, ranked: &[Ranked], scan: &Scan) -> Detection {
     Detection {
-        compile_dir: resident_compile_dir(root, &main, options),
         main: Some(main),
         decision: Decision::Auto,
         source,
@@ -1670,6 +1614,5 @@ fn declared_choice(
             )
             .collect(),
         truncated: scan.truncated,
-        compile_dir: None,
     }
 }

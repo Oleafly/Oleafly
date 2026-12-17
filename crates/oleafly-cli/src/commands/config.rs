@@ -399,11 +399,9 @@ fn apply_project_setting(
                     format!("{main} doesn't exist in this project."),
                 ));
             }
-            fields.insert("main_doc".into(), json!(main));
-            match oleafly_core::compile_dir_for(root, main) {
-                Some(dir) => fields.insert("compile_dir".into(), json!(dir)),
-                None => fields.remove("compile_dir"),
-            };
+            if fields.insert("main_doc".into(), json!(main)) != Some(json!(main)) {
+                fields.remove("compile_dir");
+            }
         }
         "engine" => {
             let engine = value.and_then(Engine::named).ok_or_else(|| {
@@ -1028,12 +1026,15 @@ mod tests {
         .unwrap();
         let ctx = context(project.path(), data.path());
         config_set(&ctx, "main", Some("chapters/a.tex"), false).unwrap();
+        config_set(&ctx, "compile_dir", Some("chapters"), false).unwrap();
+        config_set(&ctx, "main", Some("main.tex"), false).unwrap();
+        config_set(&ctx, "main", Some("chapters/a.tex"), false).unwrap();
         config_set(&ctx, "compiler", Some("lualatex"), false).unwrap();
         let saved: Value =
             serde_json::from_slice(&std::fs::read(project.path().join("project.json")).unwrap())
                 .unwrap();
         assert_eq!(saved["main_doc"], "chapters/a.tex");
-        assert_eq!(saved["compile_dir"], "chapters");
+        assert!(saved.get("compile_dir").is_none());
         assert_eq!(saved["tex_flavor"], "lualatex");
         assert_eq!(saved["custom"], json!({"x": 1}));
         assert_eq!(

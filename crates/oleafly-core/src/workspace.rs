@@ -133,8 +133,9 @@ impl Workspace {
     fn assemble(root: PathBuf, manifest: ProjectManifest, build: BuildLocation) -> Result<Self> {
         manifest.validate()?;
         let compile_dir = match manifest.compile_dir.as_deref() {
-            Some(relative) => compile_directory_within(&root, relative)?,
-            None => None,
+            Some(relative) => Some(compile_directory_within(&root, relative)?),
+            None => compile_dir_for(&manifest.main_doc)
+                .and_then(|relative| compile_directory_within(&root, &relative).ok()),
         };
         if let Some(directory) = &compile_dir {
             let main = normalize_relative(&manifest.main_doc)?;
@@ -192,7 +193,6 @@ impl Workspace {
             root.clone(),
             ProjectManifest {
                 name: folder_name(&root),
-                compile_dir: compile_dir_for(&root, &main_document),
                 main_doc: main_document,
                 engine: engine.manifest_name().to_string(),
                 ..ProjectManifest::default()
@@ -269,7 +269,6 @@ impl Workspace {
         }
         let manifest = ProjectManifest {
             name: options.name.unwrap_or_else(|| folder_name(&root)),
-            compile_dir: compile_dir_for(&root, &main_document),
             main_doc: main_document,
             engine: engine.manifest_name().to_string(),
             ..ProjectManifest::default()
@@ -589,11 +588,11 @@ fn names_a_main_document(content: &[u8]) -> bool {
     content.windows(KEY.len()).any(|window| window == KEY)
 }
 
-fn compile_directory_within(root: &Path, relative: &str) -> Result<Option<String>> {
+fn compile_directory_within(root: &Path, relative: &str) -> Result<String> {
     let normalized = normalize_relative(relative)?;
     let path = resolve_within(root, &normalized)?;
     match std::fs::symlink_metadata(&path) {
-        Ok(metadata) if metadata_is_real_directory(&metadata) => Ok(Some(normalized)),
+        Ok(metadata) if metadata_is_real_directory(&metadata) => Ok(normalized),
         Ok(_) => Err(unsafe_directory("compile directory", &path)),
         Err(error) => Err(Error::new(
             ErrorKind::InvalidManifest,
@@ -865,8 +864,11 @@ mod tests {
         }
         let nested = Workspace::from_manifest(directory.path(), manifest(Some("./paper"))).unwrap();
         assert_eq!(nested.compile_directory(), nested.root().join("paper"));
-        let flat = Workspace::from_manifest(directory.path(), manifest(None)).unwrap();
-        assert_eq!(flat.compile_directory(), flat.root());
+        let automatic = Workspace::from_manifest(directory.path(), manifest(None)).unwrap();
+        assert_eq!(
+            automatic.compile_directory(),
+            automatic.root().join("paper")
+        );
 
         std::fs::write(directory.path().join("main.tex"), ARTICLE).unwrap();
         std::fs::create_dir(directory.path().join("paper/sub")).unwrap();
@@ -887,7 +889,7 @@ mod tests {
     }
 
     #[test]
-    fn init_records_a_nested_compile_directory_in_the_manifest() {
+    fn a_nested_main_compiles_in_its_folder_without_a_setting() {
         let directory = TempDir::new().unwrap();
         std::fs::create_dir_all(directory.path().join("paper/sections")).unwrap();
         std::fs::write(
@@ -897,18 +899,14 @@ mod tests {
         .unwrap();
         std::fs::write(directory.path().join("paper/sections/intro.tex"), "Intro.").unwrap();
         let workspace = Workspace::init(directory.path(), InitOptions::default()).unwrap();
-        assert_eq!(workspace.manifest().compile_dir.as_deref(), Some("paper"));
-        let stored: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(directory.path().join(MANIFEST_NAME)).unwrap())
-                .unwrap();
-        assert_eq!(stored["compile_dir"], "paper");
+        assert_eq!(
+            workspace.compile_directory(),
+            workspace.root().join("paper")
+        );
+        let stored = std::fs::read_to_string(directory.path().join(MANIFEST_NAME)).unwrap();
+        assert!(!stored.contains("compile_dir"));
         let reopened = Workspace::open(directory.path()).unwrap();
         assert_eq!(reopened.compile_directory(), reopened.root().join("paper"));
-
-        let flat = TempDir::new().unwrap();
-        Workspace::init(flat.path(), InitOptions::default()).unwrap();
-        let stored = std::fs::read_to_string(flat.path().join(MANIFEST_NAME)).unwrap();
-        assert!(!stored.contains("compile_dir"));
     }
 
     #[cfg(windows)]
@@ -948,7 +946,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn init_writes_no_manifest_when_the_compile_directory_is_refused() {
+    fn a_linked_folder_is_never_a_compile_directory() {
         let directory = TempDir::new().unwrap();
         std::fs::create_dir_all(directory.path().join("real/sections")).unwrap();
         std::fs::write(
@@ -962,16 +960,16 @@ mod tests {
             directory.path().join("paper"),
         )
         .unwrap();
-        let error = Workspace::init(
-            directory.path(),
-            InitOptions {
-                main_document: Some("paper/main.tex".into()),
-                ..InitOptions::default()
-            },
-        )
-        .unwrap_err();
+        let manifest = |compile_dir: Option<&str>| ProjectManifest {
+            main_doc: "paper/main.tex".into(),
+            compile_dir: compile_dir.map(str::to_owned),
+            ..ProjectManifest::default()
+        };
+        let automatic = Workspace::from_manifest(directory.path(), manifest(None)).unwrap();
+        assert_eq!(automatic.compile_directory(), automatic.root());
+        let error =
+            Workspace::from_manifest(directory.path(), manifest(Some("paper"))).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::UnsafePath, "{error}");
-        assert!(!directory.path().join(MANIFEST_NAME).exists());
     }
 
     #[test]

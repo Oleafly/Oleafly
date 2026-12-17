@@ -291,7 +291,9 @@ oleafly skills path [ID]
 ```
 
 Project settings (in `project.json`): `name`, `main`, `engine`, `compiler`,
-`typst.version`, `compile_dir`. App settings (`--global`):
+`typst.version`, `compile_dir`. A build starts paths from the main document's
+folder, and `compile_dir` is only for a document that expects another one.
+Setting `main` to a different document clears it. App settings (`--global`):
 `typst.default_version`, `latex.default_engine`, `checkpoints.enabled`,
 `checkpoints.notifications`, `git.auto_init`, `skills.share_with_agents` and
 `ui.locale`; the MCP settings are shown but change only in the app. Keys and tokens are never shown or changed here. If the app

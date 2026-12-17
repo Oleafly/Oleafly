@@ -21,8 +21,6 @@ struct Link {
     #[serde(default)]
     displaced: Option<serde_json::Value>,
     #[serde(default)]
-    compile_dir: Option<serde_json::Value>,
-    #[serde(default)]
     display_name: Option<serde_json::Value>,
     #[serde(default)]
     last_opened_at: Option<serde_json::Value>,
@@ -53,7 +51,6 @@ fn text(value: Option<serde_json::Value>) -> Option<String> {
 pub(crate) struct LinkInfo {
     pub id: String,
     pub state_dir: PathBuf,
-    pub compile_dir: Option<String>,
     pub display_name: Option<String>,
     pub last_opened_at: Option<u64>,
 }
@@ -138,7 +135,6 @@ fn current_links(linked: &Path) -> Vec<(LinkInfo, PathBuf)> {
             let info = LinkInfo {
                 id: link.id,
                 state_dir: directory,
-                compile_dir: text(link.compile_dir),
                 display_name: text(link.display_name),
                 last_opened_at: link.last_opened_at.and_then(|value| value.as_u64()),
             };
@@ -379,7 +375,7 @@ mod tests {
         assert_eq!(saved.engine.as_deref(), Some("latexmk"));
         assert_eq!(saved.tex_flavor.as_deref(), Some("lualatex"));
         assert_eq!(saved.name.as_deref(), Some("Thesis"));
-        assert_eq!(saved.link.unwrap().compile_dir.as_deref(), Some("paper"));
+        assert_eq!(saved.link.unwrap().id, id);
 
         std::fs::write(
             linked.join(&id).join(SIDECAR_FILE),

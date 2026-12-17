@@ -500,6 +500,10 @@ pub fn latexmk_absolute_path_text(path: &Path, windows: bool) -> Option<String> 
     (rooted && shell_safe && !text.split('/').any(|part| part == "..")).then_some(text)
 }
 
+pub fn latexmk_in_tree_build_path(build_dir: &Path, windows: bool) -> Option<String> {
+    latexmk_absolute_path_text(build_dir, windows).filter(|text| !windows || text.is_ascii())
+}
+
 /// latexmk's dependency database is not portable across TeX distributions:
 /// after a switch it can report "Nothing to do" while replaying the old
 /// error, so a changed latexmk binary means one full rebuild (`-gg`).

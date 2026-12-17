@@ -90,7 +90,6 @@ fn a_thesis_with_chapters_follows_the_root_comment_consensus() {
     ]);
     let detection = detect(&directory);
     auto(&detection, "thesis.tex", DetectionSource::TexRoot);
-    assert_eq!(detection.compile_dir, None);
     let thesis = candidate(&detection, "thesis.tex");
     assert_eq!((thesis.tier, thesis.kind), (Tier::S, DocumentKind::Book));
     assert_eq!(thesis.title.as_deref(), Some("Lattice Methods"));
@@ -202,7 +201,6 @@ fn a_zipped_project_compiles_from_its_wrapper_folder() {
     ]);
     let detection = detect(&directory);
     auto(&detection, "My Paper/main.tex", DetectionSource::Scan);
-    assert_eq!(detection.compile_dir.as_deref(), Some("My Paper"));
 }
 
 #[test]
@@ -267,7 +265,6 @@ fn a_code_repository_opens_its_paper_subfolder() {
     ]);
     let detection = detect(&directory);
     auto(&detection, "paper/main.tex", DetectionSource::Scan);
-    assert_eq!(detection.compile_dir.as_deref(), Some("paper"));
     assert_eq!(paths(&detection), ["paper/main.tex"]);
 }
 
@@ -993,11 +990,6 @@ fn evicted_metadata_files_and_mains_are_never_read() {
         "paper/cloud-main.tex",
         DetectionSource::SavedChoice,
     );
-    assert_eq!(detection.compile_dir, None);
-    assert_eq!(
-        compile_dir_for(saved.path(), "paper/cloud-main.tex").as_deref(),
-        Some("paper")
-    );
 }
 
 #[test]
@@ -1533,111 +1525,18 @@ fn a_folder_of_fragments_has_no_main_document() {
 }
 
 #[test]
-fn the_compile_directory_follows_where_the_includes_resolve() {
-    let directory = tree(&[
-        (
-            "paper/local.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\input{sections/a}\n\\input{sections/b}\n\\end{document}\n",
-        ),
-        ("paper/sections/a.tex", ""),
-        ("paper/sections/b.tex", ""),
-        (
-            "paper/rooted.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\input{paper/sections/a}\n\\end{document}\n",
-        ),
-        (
-            "paper/upward.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\input{sections/a}\n\\input{../shared/macros}\n\\end{document}\n",
-        ),
-        ("shared/macros.tex", ""),
-        (
-            "paper/figures.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\includegraphics{plots/one}\n\\addbibresource{refs.bib}\n\\end{document}\n",
-        ),
-        ("paper/plots/one.pdf", ""),
-        ("paper/refs.bib", ""),
-        ("top.tex", ARTICLE),
-        ("notes.md", "x"),
-    ]);
-    let root = directory.path();
-    assert_eq!(
-        compile_dir_for(root, "paper/local.tex").as_deref(),
-        Some("paper")
-    );
-    assert_eq!(compile_dir_for(root, "paper/rooted.tex"), None);
-    assert_eq!(
-        compile_dir_for(root, "paper/upward.tex").as_deref(),
-        Some("paper")
-    );
-    assert_eq!(
-        compile_dir_for(root, "paper/figures.tex").as_deref(),
-        Some("paper")
-    );
-    assert_eq!(compile_dir_for(root, "top.tex"), None);
-    assert_eq!(compile_dir_for(root, "notes.md"), None);
-    assert_eq!(compile_dir_for(root, "missing/main.tex"), None);
-}
-
-#[test]
-fn a_parent_reference_counts_only_when_it_stays_in_the_project() {
-    let directory = tree(&[
-        (
-            "paper/inside.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\input{../shared/macros}\n\\end{document}\n",
-        ),
-        (
-            "paper/outside.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\input{../../outside/macros}\n\\end{document}\n",
-        ),
-        (
-            "paper/missing.tex",
-            "\\documentclass{article}\n\\begin{document}\n\\input{../shared/nothing}\n\\end{document}\n",
-        ),
-        ("shared/macros.tex", ""),
-    ]);
-    let root = directory.path();
-    assert_eq!(
-        compile_dir_for(root, "paper/inside.tex").as_deref(),
-        Some("paper")
-    );
-    assert_eq!(compile_dir_for(root, "paper/outside.tex"), None);
-    assert_eq!(compile_dir_for(root, "paper/missing.tex"), None);
-}
-
-#[test]
-fn local_classes_and_packages_vote_for_the_compile_directory() {
-    let directory = tree(&[
-        (
-            "paper/class.tex",
-            "\\documentclass[a4paper]{thesis}\n\\begin{document}\n\\end{document}\n",
-        ),
-        ("paper/thesis.cls", ""),
-        (
-            "paper/package.tex",
-            "\\documentclass{article}\n\\usepackage{amsmath, mymacros}\n\\begin{document}\n\\end{document}\n",
-        ),
-        ("paper/mymacros.sty", ""),
-        (
-            "paper/shipped.tex",
-            "\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\n\\end{document}\n",
-        ),
-        (
-            "paper/rooted.tex",
-            "\\documentclass{sharedclass}\n\\begin{document}\n\\end{document}\n",
-        ),
-        ("sharedclass.cls", ""),
-    ]);
-    let root = directory.path();
-    assert_eq!(
-        compile_dir_for(root, "paper/class.tex").as_deref(),
-        Some("paper")
-    );
-    assert_eq!(
-        compile_dir_for(root, "paper/package.tex").as_deref(),
-        Some("paper")
-    );
-    assert_eq!(compile_dir_for(root, "paper/shipped.tex"), None);
-    assert_eq!(compile_dir_for(root, "paper/rooted.tex"), None);
+fn a_document_compiles_in_its_own_folder() {
+    for (main, expected) in [
+        ("paper/main.tex", Some("paper")),
+        ("papers/v2/main.ltx", Some("papers/v2")),
+        ("./My Paper/main.tex", Some("My Paper")),
+        ("main.tex", None),
+        ("notes/main.md", None),
+        ("notes/main.typ", None),
+        ("../outside/main.tex", None),
+    ] {
+        assert_eq!(compile_dir_for(main).as_deref(), expected, "{main}");
+    }
 }
 
 #[test]

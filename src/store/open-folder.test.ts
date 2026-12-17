@@ -22,7 +22,6 @@ const opened: OpenedFolder = {
       },
     ],
     truncated: false,
-    compile_dir: null,
   },
 };
 

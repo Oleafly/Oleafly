@@ -986,7 +986,6 @@ fn nested_mains_search_the_compile_directory_first() {
         ProjectManifest {
             main_doc: "paper/main.tex".into(),
             engine: "tectonic".into(),
-            compile_dir: Some("paper".into()),
             ..ProjectManifest::default()
         },
     )
@@ -3802,13 +3801,14 @@ fn latexmk_runs_in_the_compile_directory_and_writes_to_the_build_directory() {
     let directory = TempDir::new().unwrap();
     std::fs::create_dir(directory.path().join("paper")).unwrap();
     std::fs::write(directory.path().join("paper/main.tex"), "document").unwrap();
-    let manifest = ProjectManifest {
-        main_doc: "paper/main.tex".into(),
+    std::fs::write(directory.path().join("top.tex"), "document").unwrap();
+    let manifest = |main_doc: &str| ProjectManifest {
+        main_doc: main_doc.into(),
         engine: "latexmk".into(),
         tex_flavor: Some("pdflatex".into()),
         ..ProjectManifest::default()
     };
-    let root = Workspace::from_manifest(directory.path(), manifest.clone()).unwrap();
+    let root = Workspace::from_manifest(directory.path(), manifest("top.tex")).unwrap();
     let root_command = compiler
         .command(
             &root.prepare_build().unwrap(),
@@ -3818,18 +3818,11 @@ fn latexmk_runs_in_the_compile_directory_and_writes_to_the_build_directory() {
         .unwrap();
     let root_arguments = arguments(&root_command);
     assert!(root_arguments.contains(&"-outdir=./.oleafly/build".to_string()));
-    assert_eq!(root_arguments.last().unwrap(), "./paper/main.tex");
+    assert_eq!(root_arguments.last().unwrap(), "./top.tex");
     assert_eq!(root_command.working_directory, root.root());
     assert!(!environment(&root_command).contains_key("TEXMFOUTPUT"));
 
-    let nested = Workspace::from_manifest(
-        directory.path(),
-        ProjectManifest {
-            compile_dir: Some("paper".into()),
-            ..manifest
-        },
-    )
-    .unwrap();
+    let nested = Workspace::from_manifest(directory.path(), manifest("paper/main.tex")).unwrap();
     let nested_command = compiler
         .command(
             &nested.prepare_build().unwrap(),
@@ -3844,6 +3837,31 @@ fn latexmk_runs_in_the_compile_directory_and_writes_to_the_build_directory() {
         nested_command.working_directory,
         nested.root().join("paper")
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn latexmk_starts_in_the_project_root_when_it_cannot_read_the_build_path() {
+    let tools = TempDir::new().unwrap();
+    let compiler = NativeCompiler::new(BuildTools {
+        latexmk: Some(tool_in(tools.path(), "latexmk")),
+        ..BuildTools::default()
+    });
+    let directory = TempDir::new().unwrap();
+    let project = directory.path().join("co$t");
+    std::fs::create_dir(&project).unwrap();
+    let workspace = tex_project(&project, "paper/main.tex", Engine::Latexmk, None);
+    let build = workspace.prepare_build().unwrap();
+    let command = compiler
+        .command(&build, BuildOptions::default(), true)
+        .unwrap();
+    assert_eq!(command.working_directory, build.project_root());
+    let arguments = arguments(&command);
+    assert_eq!(arguments.last().unwrap(), "./paper/main.tex");
+    assert!(arguments.contains(&"-outdir=./.oleafly/build".to_string()));
+    let environment = environment(&command);
+    assert!(environment["TEXINPUTS"].starts_with("paper:.:"));
+    assert_eq!(environment["OLEAFLY_DOCUMENT_FOLDER"], "paper");
 }
 
 #[cfg(unix)]

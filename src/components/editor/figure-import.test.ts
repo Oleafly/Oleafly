@@ -84,6 +84,8 @@ describe("naming", () => {
     expect(figureDirectory(TREE, "main.tex")).toBe("figures");
     expect(figureDirectory([{ path: "src/main.tex", is_dir: false }], "src/main.tex")).toBe("src");
     expect(figureDirectory([], "main.tex")).toBe("");
+    expect(figureDirectory(TREE, "v2/main.tex")).toBe("figures");
+    expect(figureDirectory([...TREE, { path: "v2/figures", is_dir: true }], "v2/main.tex")).toBe("v2/figures");
   });
 
   it("keeps meaningful clipboard names, sanitized, and stamps generic ones", () => {

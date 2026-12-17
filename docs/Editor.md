@@ -221,9 +221,10 @@ switch it off entirely. Settings > Appearance > Editor > Math preview brings
 it back.
 
 Pasting formatted text from a browser or an office suite converts it to
-LaTeX. Pasting or dropping an image file saves it into the project
-(`figures/` when that folder exists, otherwise next to the main document) and
-inserts a figure snippet.
+LaTeX. Pasting or dropping an image file saves it into the project and inserts
+a figure snippet. The image goes in the `figures/` folder beside the main
+document, or the one in the project root, or next to the main document when
+neither exists.
 
 Every toolbar action writes ordinary LaTeX into the document, in Visual mode
 exactly as in Code mode. Insert figure opens a dialog to choose an image from

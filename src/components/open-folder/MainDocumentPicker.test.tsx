@@ -64,7 +64,6 @@ const ambiguous: FolderDetection = {
     candidate("notes/index.md", { family: "markdown", tier: "m", kind: "markdown", class: null }),
   ],
   truncated: false,
-  compile_dir: null,
 };
 
 function present(detection: FolderDetection = ambiguous, projectId = "linked-a") {

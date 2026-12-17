@@ -256,7 +256,6 @@ mod tests {
             changed_at: None,
             removed_at: None,
             volume_kind: VolumeKind::Local,
-            compile_dir: None,
             displaced: None,
             reattach: None,
             loose_file: false,

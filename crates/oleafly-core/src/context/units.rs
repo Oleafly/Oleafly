@@ -20,7 +20,7 @@ use std::rc::Rc;
 
 use super::latex::mask_ignored;
 use super::text::{dirname, has_extension, is_js_space, starts_with_at, trim_js};
-use super::{engine_for, path_fold_key, Engine};
+use super::{compile_folder_of, engine_for, path_fold_key, Engine};
 use crate::detect::tex_magic_comments;
 
 const LATEXDIFF_BANNER: &str = "%DIF LATEXDIFF DIFFERENCE FILE";
@@ -1062,15 +1062,14 @@ struct RootFolders {
 }
 
 impl RootFolders {
-    /// The project's compile folder holds only the documents inside it. Any
-    /// other document compiles from the project root.
-    fn of(root: &str, compile_folder: &str) -> Self {
-        let inside = !compile_folder.is_empty()
-            && root
-                .strip_prefix(compile_folder)
-                .is_some_and(|rest| rest.starts_with('/'));
+    fn of(root: &str, main_document: &str, compile_folder: &str) -> Self {
+        let chosen = if root == main_document {
+            compile_folder
+        } else {
+            ""
+        };
         RootFolders {
-            compile: if inside { compile_folder } else { "" }.to_string(),
+            compile: compile_folder_of(root, chosen).to_string(),
             own: dirname(root).to_string(),
         }
     }
@@ -1080,6 +1079,7 @@ struct Walker<'a> {
     facts: &'a HashMap<String, Facts>,
     read: &'a HashSet<String>,
     children: &'a HashMap<String, Vec<String>>,
+    main_document: &'a str,
     compile_folder: &'a str,
     resolver: Resolver,
     last_walk: HashMap<String, usize>,
@@ -1098,7 +1098,7 @@ impl Walker<'_> {
 
     fn walk(&mut self, root: &str) -> Option<Walked> {
         self.walk_id += 1;
-        let folders = RootFolders::of(root, self.compile_folder);
+        let folders = RootFolders::of(root, self.main_document, self.compile_folder);
         let mut files = Vec::new();
         let mut stack = Vec::new();
         let mut declared = Vec::new();
@@ -1218,7 +1218,6 @@ impl LatexUnits {
         Self::build_within(sources, known, main_document, "", MAX_STEPS)
     }
 
-    /// `compile_folder` is where TeX runs when that is not the project root.
     pub fn build_in<'a>(
         sources: impl Iterator<Item = (&'a str, &'a str)>,
         known: &[String],
@@ -1297,6 +1296,7 @@ impl LatexUnits {
         let mut walker = Walker {
             facts: &facts,
             read: &read,
+            main_document,
             compile_folder,
             children: &children,
             resolver,

@@ -81,7 +81,8 @@ pub use image_check::{
 };
 pub use latexmk_env::{
     bibtex_search_entry, bibtex_search_environment, breaks_tex_search_path, has_unmatched_brace,
-    project_search_environment, BIBTEX_SEARCH_VARIABLES,
+    linked_bibtex_search_entry, search_from_compile_dir, search_from_project_root,
+    BIBTEX_SEARCH_VARIABLES,
 };
 pub use manifest::valid_typst_input_key;
 pub use manifest::{

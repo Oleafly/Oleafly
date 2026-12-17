@@ -45,10 +45,19 @@ and [Calepin](#calepin) for documents that run R, Python or Julia code.
   the `% !TEX root` rule. The choice is saved on this computer and exported in
   the settings file as `engine.compile.followOpenFile`. The code is in
   `src/lib/tex-root.ts`.
-- For a main document in a subfolder, Tectonic searches that folder first and
-  latexmk runs from it when more of the document's references exist only there
-  than from the project root. Library projects and linked folders work the same
-  way, and `../` references count as long as they stay inside the project.
+- **Where paths start:** LaTeX, Typst and Markdown resolve a document's files
+  from the folder that document is in. With `v2/main.tex` as the main document,
+  `\input{sections/intro}` opens `v2/sections/intro.tex`, even when the project
+  root has a `sections/intro.tex` too. Tectonic searches that folder first.
+  latexmk, PhiTeX and the tagged LuaLaTeX build run from it. LaTeX and Markdown
+  then try the project root, so `\input{v2/sections/intro}` and a `refs.bib` kept
+  in the root still work. `../` paths work while they stay inside the project.
+  Quarto runs in the document's folder, or in the folder that holds its
+  `_quarto.yml`.
+  `compile_dir` in `project.json` picks another folder for the main document it
+  is saved with, and choosing a different main document clears it. If the main
+  document's folder is a symbolic link, paths start from the project root. The
+  rule is `compile_dir_for` in `crates/oleafly-core/src/detect.rs`.
 - **biblatex / Biber:** Tectonic's bundle ships biblatex 3.17, which requires
   Biber 2.17. Oleafly packages a pinned `tectonic-biber` sidecar (see
   `scripts/fetch-biber.sh`) and puts its directory on `PATH` for the compile

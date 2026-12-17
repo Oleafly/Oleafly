@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [@Synismusist](https://github.com/Synismusist) for #626, "Windows updating quirk".
 - Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #631, "Outline rail visualization is broken sometimes".
 - Mr_World_AR ([@MrWorldAr](https://github.com/MrWorldAr)) for #634, "Dynamic RTL for text editor".
+- [@zhenghy-SDU](https://github.com/zhenghy-SDU) for #619, "多级文件夹多版本项目编译报错".
 
 ### Added
 
@@ -32,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A LaTeX document in a subfolder now reads the files beside it. If you kept a copy of a paper in `v2`, compiling `v2/main.tex` could put the original's chapters and figures in the PDF without saying so, or stop with "File not found" for a chapter only the copy had. Paths now start from the folder of the document you compile, with Tectonic, latexmk and PhiTeX, and the project root is tried second. Typst and Markdown already worked this way.
+- Compile builds the copy when one of the copy's chapters is open. It used to build the original, because Oleafly took the chapter for the original's.
+- A pasted or dropped image goes in the `figures` folder beside the main document when there is one, instead of the one in the project root.
 - Selecting part of a line that mixes English with Persian, Arabic or Hebrew no longer highlights words you didn't select.
 - The `.msi` installer can update Oleafly again. From 0.4.8 on, installing a newer `.msi` over an earlier one stopped with error 2613, and an update from inside Oleafly closed the app and left the old version in place. The `.exe` installer was not affected.
 - Linked folders show whether agents can change them. Once you approve an agent's change in a folder outside the project, that folder's card in Research workspace > Linked folders says Read and write instead of Read only, and its icon in the file tree turns from a lock into a pencil. Hover the icon to see what agents can do there.

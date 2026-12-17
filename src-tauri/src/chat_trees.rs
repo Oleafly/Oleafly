@@ -205,23 +205,18 @@ pub async fn chat_tree_discard(tree_id: String) -> Result<(), String> {
 pub(crate) fn locate(base: &str, tree: &str) -> Result<ProjectLocation, LocateError> {
     let id = crate::paths::tree_project_id(base, tree);
     let missing = || LocateError::NotFound(format!("project does not exist: {id}"));
-    let record = store::read(tree)
+    store::read(tree)
         .map_err(LocateError::Invalid)?
         .filter(|record| record.project_id == base)
         .ok_or_else(missing)?;
     let dirs = store::existing_dirs(tree)
         .map_err(LocateError::Invalid)?
         .ok_or_else(missing)?;
-    let compile_dir = record.compile_dir.as_deref().map_or_else(
-        || dirs.root.clone(),
-        |relative| files::join(&dirs.root, relative),
-    );
     Ok(ProjectLocation {
         id,
         kind: ProjectKind::Library,
         state_dir: dirs.root.join(LIBRARY_STATE_DIR),
         manifest: ManifestSource::Sidecar,
-        compile_dir,
         root: dirs.root,
     })
 }
@@ -376,11 +371,6 @@ fn create(
     }
     create_missing_dir(&pending.dirs.base)?;
     create_missing_dir(&pending.dirs.root)?;
-    record.compile_dir = location
-        .compile_dir
-        .strip_prefix(&location.root)
-        .ok()
-        .and_then(files::portable);
     record.managed_manifest =
         crate::project_manifest::location_root_file_is_managed(&location, MANIFEST_FILE);
     meta.pdf_sync = None;

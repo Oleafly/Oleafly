@@ -53,13 +53,43 @@ fn relative_route(from: &Path, to: &Path) -> Option<PathBuf> {
     })
 }
 
-pub fn bibtex_search_entry(compile_dir: &Path, aux_dir: &Path) -> Option<String> {
+fn latex_route(from: &Path, to: &Path) -> Option<String> {
+    let route = relative_route(from, to)?
+        .to_string_lossy()
+        .replace('\\', "/");
+    (!has_search_path_syntax(&route)).then_some(route)
+}
+
+fn search_in_order<const COUNT: usize>(folders: [&str; COUNT]) -> String {
+    folders.join(&TEX_SEARCH_PATH_SEPARATOR.to_string())
+}
+
+pub fn bibtex_search_entry(
+    project_root: &Path,
+    compile_dir: &Path,
+    aux_dir: &Path,
+) -> Option<String> {
     if !breaks_tex_search_path(compile_dir) {
         return None;
     }
-    let route = relative_route(aux_dir, compile_dir)?;
-    let entry = route.to_string_lossy().replace('\\', "/");
-    (!has_search_path_syntax(&entry)).then_some(entry)
+    let mut routes = vec![latex_route(aux_dir, compile_dir)?];
+    let others = [
+        latex_route(aux_dir, project_root),
+        latex_route(compile_dir, project_root),
+    ];
+    for route in others.into_iter().flatten() {
+        if route != "." && !routes.contains(&route) {
+            routes.push(route);
+        }
+    }
+    Some(routes.join(&TEX_SEARCH_PATH_SEPARATOR.to_string()))
+}
+
+pub fn linked_bibtex_search_entry(link: &str, project_root: &Path, compile_dir: &Path) -> String {
+    match latex_route(compile_dir, project_root).filter(|up| up != ".") {
+        Some(up) => search_in_order([link, &format!("{link}/{up}"), &up]),
+        None => link.to_owned(),
+    }
 }
 
 fn prepend_search_entry(entry: &str, existing: Option<&str>) -> String {
@@ -69,34 +99,57 @@ fn prepend_search_entry(entry: &str, existing: Option<&str>) -> String {
     }
 }
 
-const PROJECT_SEARCH_VARIABLES: [&str; 2] = ["TEXINPUTS", "BIBINPUTS"];
+const PROJECT_SEARCH_VARIABLES: [&str; 5] = [
+    "TEXINPUTS",
+    "BIBINPUTS",
+    "BSTINPUTS",
+    "OPENTYPEFONTS",
+    "TTFONTS",
+];
 
-pub fn project_search_environment(project_root: &Path) -> Vec<(&'static str, String)> {
-    let root = crate::engine_spec::latexmk_absolute_path_text(project_root, cfg!(windows))
-        .filter(|_| !breaks_tex_search_path(project_root));
-    let Some(root) = root else {
-        return Vec::new();
-    };
-    let entry = format!(".{TEX_SEARCH_PATH_SEPARATOR}{root}");
-    PROJECT_SEARCH_VARIABLES
-        .iter()
-        .map(|name| {
-            let existing = std::env::var(name).ok();
-            (*name, prepend_search_entry(&entry, existing.as_deref()))
-        })
-        .collect()
-}
+const DOCUMENT_FOLDER_VARIABLE: &str = "OLEAFLY_DOCUMENT_FOLDER";
 
 pub const BIBTEX_SEARCH_VARIABLES: [&str; 2] = ["BIBINPUTS", "BSTINPUTS"];
 
-pub fn bibtex_search_environment(entry: &str) -> Vec<(&'static str, String)> {
-    BIBTEX_SEARCH_VARIABLES
+fn search_environment(names: &[&'static str], entry: &str) -> Vec<(&'static str, String)> {
+    names
         .iter()
         .map(|name| {
             let existing = std::env::var(name).ok();
             (*name, prepend_search_entry(entry, existing.as_deref()))
         })
         .collect()
+}
+
+pub fn search_from_compile_dir(
+    project_root: &Path,
+    compile_dir: &Path,
+) -> Vec<(&'static str, String)> {
+    if compile_dir == project_root {
+        return Vec::new();
+    }
+    crate::engine_spec::latexmk_absolute_path_text(project_root, cfg!(windows))
+        .filter(|_| !breaks_tex_search_path(project_root))
+        .or_else(|| latex_route(compile_dir, project_root))
+        .map(|root| search_environment(&PROJECT_SEARCH_VARIABLES, &search_in_order([".", &root])))
+        .unwrap_or_default()
+}
+
+pub fn search_from_project_root(
+    project_root: &Path,
+    compile_dir: &Path,
+) -> Vec<(&'static str, String)> {
+    let Some(folder) = latex_route(project_root, compile_dir).filter(|folder| folder != ".") else {
+        return Vec::new();
+    };
+    let mut environment =
+        search_environment(&PROJECT_SEARCH_VARIABLES, &search_in_order([&folder, "."]));
+    environment.push((DOCUMENT_FOLDER_VARIABLE, folder));
+    environment
+}
+
+pub fn bibtex_search_environment(entry: &str) -> Vec<(&'static str, String)> {
+    search_environment(&BIBTEX_SEARCH_VARIABLES, entry)
 }
 
 #[cfg(test)]
@@ -135,27 +188,52 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_project_root_joins_the_search_path_after_the_working_folder() {
-        let root = tempfile::tempdir().unwrap();
-        let environment = project_search_environment(root.path());
-        let text = crate::engine_spec::latexmk_absolute_path_text(root.path(), cfg!(windows));
+    fn values(environment: Vec<(&'static str, String)>, names: &[&str]) -> Vec<String> {
         assert_eq!(
             environment
                 .iter()
                 .map(|(name, _)| *name)
                 .collect::<Vec<_>>(),
-            ["TEXINPUTS", "BIBINPUTS"]
+            names
         );
-        for (_, value) in environment {
-            let expected = format!(
-                ".{TEX_SEARCH_PATH_SEPARATOR}{}{TEX_SEARCH_PATH_SEPARATOR}",
-                text.as_deref().unwrap()
-            );
-            assert!(value.starts_with(&expected), "{value}");
+        environment.into_iter().map(|(_, value)| value).collect()
+    }
+
+    #[test]
+    fn the_documents_folder_is_searched_before_the_project_root() {
+        let folder = tempfile::tempdir().unwrap();
+        let root = folder.path();
+        let text = crate::engine_spec::latexmk_absolute_path_text(root, cfg!(windows)).unwrap();
+        let odd = root.join("Thesis {draft}");
+        for (environment, second) in [
+            (
+                search_from_compile_dir(root, &root.join("v2")),
+                text.as_str(),
+            ),
+            (
+                search_from_compile_dir(&odd, &odd.join("papers").join("v2")),
+                "../..",
+            ),
+        ] {
+            let expected = search_in_order([".", second, ""]);
+            for value in values(environment, &PROJECT_SEARCH_VARIABLES) {
+                assert!(value.starts_with(&expected), "{value}");
+            }
         }
-        assert!(project_search_environment(&root.path().join("Thesis {draft}")).is_empty());
-        assert!(project_search_environment(Path::new("relative")).is_empty());
+        assert!(search_from_compile_dir(root, root).is_empty());
+
+        let mut from_root = search_from_project_root(root, &root.join("papers").join("v2"));
+        assert_eq!(
+            from_root.pop(),
+            Some((DOCUMENT_FOLDER_VARIABLE, "papers/v2".to_string()))
+        );
+        for value in values(from_root, &PROJECT_SEARCH_VARIABLES) {
+            assert!(
+                value.starts_with(&search_in_order(["papers/v2", ".", ""])),
+                "{value}"
+            );
+        }
+        assert!(search_from_project_root(root, root).is_empty());
     }
 
     #[test]
@@ -172,11 +250,15 @@ mod tests {
     fn the_route_for_a_folder_with_kpathsea_syntax_stays_inside_it() {
         let project = Path::new("base").join("Thesis {draft}, $HOME");
         assert_eq!(
-            bibtex_search_entry(&project, &project.join(".oleafly").join("build")),
+            bibtex_search_entry(&project, &project, &project.join(".oleafly").join("build")),
             Some("../..".to_string())
         );
         assert_eq!(
-            bibtex_search_entry(&project, &Path::new("base").join("outside").join("build")),
+            bibtex_search_entry(
+                &project,
+                &project,
+                &Path::new("base").join("outside").join("build")
+            ),
             None
         );
     }
@@ -203,19 +285,29 @@ mod tests {
     fn the_entry_avoids_the_folder_name_with_the_separator() {
         let project = Path::new("/Users/a/Thesis 2024:25");
         assert_eq!(
-            bibtex_search_entry(project, &project.join(".oleafly/build")),
+            bibtex_search_entry(project, project, &project.join(".oleafly/build")),
             Some("../..".to_string())
         );
         assert_eq!(
-            bibtex_search_entry(&project.join("paper"), &project.join(".oleafly/build")),
-            Some("../../paper".to_string())
+            bibtex_search_entry(
+                project,
+                &project.join("paper"),
+                &project.join(".oleafly/build")
+            ),
+            Some("../../paper:../..:..".to_string())
         );
         assert_eq!(
-            bibtex_search_entry(project, Path::new("/Users/a/.oleafly/builds/x")),
+            linked_bibtex_search_entry("link", project, &project.join("papers/v2")),
+            "link:link/../..:../.."
+        );
+        assert_eq!(linked_bibtex_search_entry("link", project, project), "link");
+        assert_eq!(
+            bibtex_search_entry(project, project, Path::new("/Users/a/.oleafly/builds/x")),
             None
         );
         assert_eq!(
             bibtex_search_entry(
+                Path::new("/Users/a/Thesis"),
                 Path::new("/Users/a/Thesis"),
                 Path::new("/Users/a/Thesis/.oleafly/build")
             ),

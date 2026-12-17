@@ -4077,8 +4077,7 @@
    ],
    "orphans": [
     "paper/b.tex"
-   ],
-   "compileFolder": "paper"
+   ]
   },
   {
    "name": "an end in a skipped branch keeps reading past text before the close",
@@ -5253,37 +5252,36 @@
    ]
   },
   {
-   "name": "a main in a subfolder compiles from the project root",
+   "name": "a copy in a subfolder keeps its own files while the original is the main document",
    "files": {
-    "papers/a/main.tex": "\\documentclass{article}\n\\input{intro}\n",
-    "intro.tex": "",
-    "papers/a/intro.tex": "",
-    "other.tex": "\\documentclass{article}\n\\begin{document}\n\\end{document}\n"
+    "main.tex": "\\documentclass{article}\n\\input{sections/intro}\n",
+    "sections/intro.tex": "",
+    "v2/main.tex": "\\documentclass{article}\n\\input{sections/intro}\n",
+    "v2/sections/intro.tex": ""
    },
-   "main": "papers/a/main.tex",
+   "main": "main.tex",
    "units": [
     {
-     "root": "other.tex",
+     "root": "main.tex",
      "files": [
-      "other.tex"
+      "main.tex",
+      "sections/intro.tex"
      ],
      "open": false
     },
     {
-     "root": "papers/a/main.tex",
+     "root": "v2/main.tex",
      "files": [
-      "intro.tex",
-      "papers/a/main.tex"
+      "v2/main.tex",
+      "v2/sections/intro.tex"
      ],
      "open": false
     }
    ],
-   "orphans": [
-    "papers/a/intro.tex"
-   ]
+   "orphans": []
   },
   {
-   "name": "the compile folder comes before the project root",
+   "name": "a main in a subfolder keeps its own files",
    "files": {
     "papers/a/main.tex": "\\documentclass{article}\n\\input{intro}\n",
     "intro.tex": "",
@@ -5291,7 +5289,6 @@
     "other.tex": "\\documentclass{article}\n\\begin{document}\n\\end{document}\n"
    },
    "main": "papers/a/main.tex",
-   "compileFolder": "papers/a",
    "units": [
     {
      "root": "other.tex",
@@ -5314,14 +5311,13 @@
    ]
   },
   {
-   "name": "the project root still answers under a compile folder",
+   "name": "the project root still answers for a main in a subfolder",
    "files": {
     "papers/a/main.tex": "\\documentclass{article}\n\\input{intro}\n",
     "intro.tex": "",
     "other.tex": "\\documentclass{article}\n\\begin{document}\n\\end{document}\n"
    },
    "main": "papers/a/main.tex",
-   "compileFolder": "papers/a",
    "units": [
     {
      "root": "other.tex",
@@ -5429,7 +5425,7 @@
    "orphans": []
   },
   {
-   "name": "a document outside the compile folder keeps its own files",
+   "name": "documents in sibling folders keep their own files",
    "files": {
     "papers/a/main.tex": "\\documentclass{article}\n\\input{intro}\n",
     "papers/a/intro.tex": "",
@@ -5437,7 +5433,6 @@
     "papers/b/intro.tex": ""
    },
    "main": "papers/a/main.tex",
-   "compileFolder": "papers/a",
    "units": [
     {
      "root": "papers/a/main.tex",
@@ -5459,7 +5454,7 @@
    "orphans": []
   },
   {
-   "name": "a document inside the compile folder compiles from it",
+   "name": "a copy in a deeper folder keeps its own files",
    "files": {
     "paper/main.tex": "\\documentclass{article}\n\\input{intro}\n",
     "paper/v1/main.tex": "\\documentclass{article}\n\\input{intro}\n",
@@ -5467,7 +5462,6 @@
     "paper/v1/intro.tex": ""
    },
    "main": "paper/main.tex",
-   "compileFolder": "paper",
    "units": [
     {
      "root": "paper/main.tex",
@@ -5480,40 +5474,8 @@
     {
      "root": "paper/v1/main.tex",
      "files": [
-      "paper/intro.tex",
+      "paper/v1/intro.tex",
       "paper/v1/main.tex"
-     ],
-     "open": false
-    }
-   ],
-   "orphans": [
-    "paper/v1/intro.tex"
-   ]
-  },
-  {
-   "name": "a compile folder is a folder, not a prefix of a name",
-   "files": {
-    "paper/main.tex": "\\documentclass{article}\n\\input{intro}\n",
-    "paper-v1/main.tex": "\\documentclass{article}\n\\input{intro}\n",
-    "paper/intro.tex": "",
-    "paper-v1/intro.tex": ""
-   },
-   "main": "paper/main.tex",
-   "compileFolder": "paper",
-   "units": [
-    {
-     "root": "paper-v1/main.tex",
-     "files": [
-      "paper-v1/intro.tex",
-      "paper-v1/main.tex"
-     ],
-     "open": false
-    },
-    {
-     "root": "paper/main.tex",
-     "files": [
-      "paper/intro.tex",
-      "paper/main.tex"
      ],
      "open": false
     }

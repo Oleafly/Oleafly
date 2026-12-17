@@ -3,7 +3,7 @@ use oleafly_core::locking::{lock_file, lock_mutex, STORAGE_LOCK_TIMEOUT};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::io::Read;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, RwLock};
 use std::time::SystemTime;
 
@@ -29,8 +29,6 @@ pub(crate) struct LinkRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) removed_at: Option<u64>,
     pub(crate) volume_kind: VolumeKind,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) compile_dir: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) displaced: Option<Displacement>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -196,20 +194,6 @@ fn link_stamp(directory: &Path) -> Result<Option<FileStamp>, String> {
     }
 }
 
-fn validate_compile_dir(value: &str) -> Result<(), String> {
-    let path = Path::new(value);
-    if value.is_empty()
-        || value.contains('\\')
-        || path.is_absolute()
-        || path
-            .components()
-            .any(|component| !matches!(component, Component::Normal(_)))
-    {
-        return Err("folder link compile directory is invalid".into());
-    }
-    Ok(())
-}
-
 fn validate_record(record: &LinkRecord, project_id: &str) -> Result<(), String> {
     if record.version != LINK_VERSION {
         return Err(format!(
@@ -222,9 +206,6 @@ fn validate_record(record: &LinkRecord, project_id: &str) -> Result<(), String> 
     }
     if !Path::new(&record.canonical_path).is_absolute() {
         return Err("folder link path is not absolute".into());
-    }
-    if let Some(compile_dir) = &record.compile_dir {
-        validate_compile_dir(compile_dir)?;
     }
     Ok(())
 }
@@ -973,7 +954,6 @@ mod management {
                 changed_at: None,
                 removed_at: None,
                 volume_kind: link.volume_kind,
-                compile_dir: None,
                 displaced: None,
                 reattach,
                 loose_file: false,
@@ -1108,7 +1088,6 @@ mod tests {
             changed_at: None,
             removed_at: None,
             volume_kind: observed.volume_kind,
-            compile_dir: None,
             displaced: None,
             reattach: None,
             loose_file: false,
@@ -1148,7 +1127,6 @@ mod tests {
         std::fs::create_dir(&directory).unwrap();
         let mut record = record_for(folder.path(), &id);
         record.display_name = Some("Thesis".into());
-        record.compile_dir = Some("paper".into());
         record
             .extra
             .insert("lens".into(), serde_json::json!({ "pinned": true }));
@@ -1236,10 +1214,6 @@ mod tests {
         assert!(read_record(&directory, &id)
             .unwrap_err()
             .contains("too large"));
-        for invalid in ["../up", "/abs", "a\\b", ""] {
-            assert!(validate_compile_dir(invalid).is_err(), "{invalid}");
-        }
-        validate_compile_dir("paper/chapters").unwrap();
     }
 
     #[cfg(unix)]
@@ -1627,11 +1601,6 @@ mod tests {
         );
         assert!(update(&record.id, |next| {
             next.id = format!("{LINKED_ID_PREFIX}{:032x}", 5);
-            Ok(())
-        })
-        .is_err());
-        assert!(update(&record.id, |next| {
-            next.compile_dir = Some("../outside".into());
             Ok(())
         })
         .is_err());

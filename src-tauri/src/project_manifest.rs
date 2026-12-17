@@ -425,8 +425,6 @@ pub(crate) struct FolderSettings<'a> {
     pub(crate) typst: Option<&'a oleafly_core::TypstSpec>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) dictionary_locale: Option<&'a str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) compile_dir: Option<&'a str>,
 }
 
 fn settings_write_failed(detail: impl ToString) -> String {
@@ -484,7 +482,6 @@ mod tests {
             root: root.to_path_buf(),
             state_dir: root.join("unused-state"),
             manifest: ManifestSource::Sidecar,
-            compile_dir: root.to_path_buf(),
         }
     }
 
@@ -775,7 +772,6 @@ mod tests {
             tex_flavor: None,
             typst: None,
             dictionary_locale: Some("en-GB"),
-            compile_dir: None,
         };
         create_folder_manifest(folder.path(), &settings).unwrap();
         assert_eq!(
@@ -818,7 +814,6 @@ mod tests {
                 tex_flavor: None,
                 typst: None,
                 dictionary_locale: None,
-                compile_dir: None,
             },
         );
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();

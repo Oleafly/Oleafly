@@ -1136,8 +1136,10 @@ describe("the folder a compile runs in", () => {
   const sources = {
     "papers/a/main.tex": paper("\\input{intro}\\includegraphics{plot}"),
     "intro.tex": "Root\n",
+    "papers/intro.tex": "Chosen\n",
     "papers/a/intro.tex": "Local\n",
     "plot.png": "",
+    "papers/plot.png": "",
     "papers/a/plot.png": "",
   };
   const compiled = (compileFolder?: string) =>
@@ -1156,17 +1158,14 @@ describe("the folder a compile runs in", () => {
   const target = (snapshot: ProjectIntelligenceSnapshot, kind: string) =>
     snapshot.hierarchy.edges.find((edge) => edge.kind === kind && edge.fromFile === "papers/a/main.tex")?.targetFile;
 
-  it("opens an input from the project root by default", () => {
-    expect(target(compiled(), "include")).toBe("intro.tex");
-  });
-
-  it("opens an input from the compile folder first", () => {
-    expect(target(compiled("papers/a"), "include")).toBe("papers/a/intro.tex");
+  it("opens an input from the main document's folder first", () => {
+    expect(target(compiled(), "include")).toBe("papers/a/intro.tex");
+    expect(target(compiled("papers"), "include")).toBe("papers/intro.tex");
   });
 
   it("finds a figure in the same order", () => {
-    expect(target(compiled(), "asset")).toBe("plot.png");
-    expect(target(compiled("papers/a"), "asset")).toBe("papers/a/plot.png");
+    expect(target(compiled(), "asset")).toBe("papers/a/plot.png");
+    expect(target(compiled("papers"), "asset")).toBe("papers/plot.png");
   });
 
   it("still opens a file only the main document's folder has", () => {

@@ -57,7 +57,6 @@ export interface FolderDetection {
   source: DetectionSource;
   candidates: DetectionCandidate[];
   truncated: boolean;
-  compile_dir: string | null;
 }
 
 export interface OpenedFolder {

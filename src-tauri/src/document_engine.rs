@@ -269,12 +269,18 @@ impl EngineEnvironment {
         &self.variables
     }
 
+    fn extend(&mut self, variables: impl IntoIterator<Item = (&'static str, String)>) {
+        self.variables.extend(
+            variables
+                .into_iter()
+                .map(|(name, value)| (name.to_owned(), value)),
+        );
+    }
+
     fn set_bibtex_search_entry(&mut self, entry: &str) {
         self.variables
             .retain(|(name, _)| !oleafly_core::BIBTEX_SEARCH_VARIABLES.contains(&name.as_str()));
-        for (name, value) in oleafly_core::bibtex_search_environment(entry) {
-            self.variables.push((name.to_owned(), value));
-        }
+        self.extend(oleafly_core::bibtex_search_environment(entry));
     }
 }
 
@@ -585,11 +591,6 @@ fn pythontex_args(
     ])
 }
 
-fn latexmk_absolute_path_arg(path: &Path) -> Result<String, String> {
-    latexmk_absolute_path_text(path, cfg!(windows))
-        .ok_or_else(|| crate::app_error::AppError::new("tex.latexmk_build_path").into())
-}
-
 /// latexmk runs on Perl, which opens paths through the ANSI code page on
 /// Windows, so a build folder outside the project whose path isn't ASCII (Oleafly
 /// data under C:\Users\Jörg) came out mangled and every compile stopped. The
@@ -678,9 +679,9 @@ fn latexmk_relative_path_arg(path: &Path) -> Result<String, String> {
     })
 }
 
+use oleafly_core::engine_spec::latexmk_owned_path_text;
 #[cfg(test)]
 use oleafly_core::engine_spec::shell_escape_arg;
-use oleafly_core::engine_spec::{latexmk_absolute_path_text, latexmk_owned_path_text};
 
 fn latexmk_invocation(
     project_dir: &Path,
@@ -710,17 +711,26 @@ fn latexmk_invocation(
 #[cfg(unix)]
 const BIBTEX_PROJECT_LINK: &str = "oleafly-project";
 
-fn with_bibtex_search_path(mut spec: EngineCompileSpec) -> EngineCompileSpec {
-    let working_dir = &spec.working_dir;
+fn with_bibtex_search_path(
+    mut spec: EngineCompileSpec,
+    project_dir: &Path,
+    compile_dir: &Path,
+) -> EngineCompileSpec {
     let out_dir = &spec.artifacts.output_dir;
-    if !oleafly_core::breaks_tex_search_path(working_dir) {
+    if !oleafly_core::breaks_tex_search_path(compile_dir) {
         return spec;
     }
-    let entry = oleafly_core::bibtex_search_entry(working_dir, out_dir).or_else(|| {
-        (!out_dir.starts_with(working_dir))
-            .then(|| link_for_bibtex(out_dir, working_dir))
-            .flatten()
-    });
+    let entry =
+        oleafly_core::bibtex_search_entry(project_dir, compile_dir, out_dir).or_else(|| {
+            let link = (!out_dir.starts_with(compile_dir))
+                .then(|| link_for_bibtex(out_dir, compile_dir))
+                .flatten()?;
+            Some(oleafly_core::linked_bibtex_search_entry(
+                &link,
+                project_dir,
+                compile_dir,
+            ))
+        });
     if let Some(entry) = entry {
         spec.environment.set_bibtex_search_entry(&entry);
     }
@@ -823,7 +833,8 @@ impl DocumentEngine for LatexmkEngine {
                 flavor,
                 artifacts: self.artifacts(out_dir, target),
             };
-            return phitex::compile_spec(job, &options).map(with_bibtex_search_path);
+            return phitex::compile_spec(job, &options)
+                .map(|spec| with_bibtex_search_path(spec, project_dir, project_dir));
         }
         let latexmk = usable_latexmk()?;
         quarto::reject_project_local(&latexmk, project_dir)?;
@@ -849,14 +860,18 @@ impl DocumentEngine for LatexmkEngine {
         if latexmk_binary_changed(out_dir, &latexmk) {
             args.insert(0, "-gg".into());
         }
-        Ok(with_bibtex_search_path(EngineCompileSpec {
-            executable: EngineExecutable::ExternalPath(latexmk),
-            args,
-            input: EngineInput::Direct(input_path),
-            artifacts,
-            working_dir: project_dir.to_owned(),
-            environment,
-        }))
+        Ok(with_bibtex_search_path(
+            EngineCompileSpec {
+                executable: EngineExecutable::ExternalPath(latexmk),
+                args,
+                input: EngineInput::Direct(input_path),
+                artifacts,
+                working_dir: project_dir.to_owned(),
+                environment,
+            },
+            project_dir,
+            project_dir,
+        ))
     }
 
     fn parse_errors(&self, log: &str) -> Vec<CompileError> {
@@ -3807,9 +3822,21 @@ pub(crate) async fn run_supervised_external_cancellable(
     path: &Path,
     args: &[String],
     working_dir: &Path,
+    variables: &[(&'static str, String)],
     cancel: &crate::state::CompileCancel,
 ) -> Result<(String, Option<i32>), String> {
-    run_supervised_process(path, args, working_dir, None, COMPILE_TIMEOUT, Some(cancel)).await
+    let mut environment = EngineEnvironment::default();
+    environment.extend(variables.iter().cloned());
+    run_supervised_process_with_environment(
+        path,
+        args,
+        working_dir,
+        None,
+        COMPILE_TIMEOUT,
+        Some(cancel),
+        &environment,
+    )
+    .await
 }
 
 struct CompileChildRegistration<'a> {
@@ -4288,47 +4315,56 @@ fn run_latexmk_from_compile_directory(
     if !compile_dir.starts_with(project_dir) {
         return Ok(spec);
     }
+    if spec.environment.produced_stem().is_some() {
+        return Ok(start_in_compile_directory(spec, project_dir, compile_dir));
+    }
     let from_root = latexmk_path_arg(project_dir, input, None, "input")?;
     let from_compile_dir = latexmk_relative_path_arg(entry)?;
     if spec.args.last() != Some(&from_root) {
         return Ok(spec);
     }
     if spec.artifacts.output_dir.starts_with(project_dir)
-        && !write_in_tree_build_by_absolute_path(&mut spec, project_dir)
+        && !write_in_tree_build_by_absolute_path(&mut spec)
     {
+        spec.environment
+            .extend(oleafly_core::search_from_project_root(
+                project_dir,
+                compile_dir,
+            ));
         return Ok(spec);
     }
     if let Some(last) = spec.args.last_mut() {
         *last = from_compile_dir;
     }
-    spec.working_dir = compile_dir.to_owned();
-    Ok(with_bibtex_search_path(spec))
+    Ok(start_in_compile_directory(spec, project_dir, compile_dir))
 }
 
-fn write_in_tree_build_by_absolute_path(spec: &mut EngineCompileSpec, project_dir: &Path) -> bool {
-    if cfg!(windows) && windows_network_path(project_dir) {
-        return false;
-    }
-    let Ok(absolute) = latexmk_absolute_path_arg(&spec.artifacts.output_dir) else {
+fn start_in_compile_directory(
+    mut spec: EngineCompileSpec,
+    project_dir: &Path,
+    compile_dir: &Path,
+) -> EngineCompileSpec {
+    spec.working_dir = compile_dir.to_owned();
+    spec.environment
+        .extend(oleafly_core::search_from_compile_dir(
+            project_dir,
+            compile_dir,
+        ));
+    with_bibtex_search_path(spec, project_dir, compile_dir)
+}
+
+fn write_in_tree_build_by_absolute_path(spec: &mut EngineCompileSpec) -> bool {
+    let Some(absolute) = oleafly_core::engine_spec::latexmk_in_tree_build_path(
+        &spec.artifacts.output_dir,
+        cfg!(windows),
+    ) else {
         return false;
     };
-    if !in_tree_absolute_path_reaches_latexmk(&absolute, cfg!(windows)) {
-        return false;
-    }
     if !oleafly_core::engine_spec::set_latexmk_out_dir(&mut spec.args, &absolute) {
         return false;
     }
-    let mut environment =
-        std::mem::take(&mut spec.environment).with_variable("TEXMFOUTPUT", absolute);
-    for (name, value) in oleafly_core::project_search_environment(project_dir) {
-        environment = environment.with_variable(name, value);
-    }
-    spec.environment = environment;
+    spec.environment.extend([("TEXMFOUTPUT", absolute)]);
     true
-}
-
-fn in_tree_absolute_path_reaches_latexmk(absolute: &str, windows: bool) -> bool {
-    !windows || absolute.is_ascii()
 }
 
 pub(crate) fn search_compile_directory_first(
@@ -4376,6 +4412,9 @@ pub fn existing_compiled_pdf_path(
 mod tests {
     use super::*;
     use oleafly_core::engine_spec::{MERMAID_FIGURES_FILTER, MERMAID_FIGURES_FILTER_NAME};
+
+    #[cfg(unix)]
+    mod real_copies;
 
     #[test]
     fn only_a_pdf_that_was_written_to_the_end_counts_as_output() {
@@ -9385,25 +9424,32 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
             "texlive",
         )
         .unwrap();
-        let library = with_bibtex_search_path(EngineCompileSpec {
-            executable: EngineExecutable::ExternalPath(PathBuf::from("latexmk")),
-            args,
-            input: EngineInput::Direct(project.join("main.tex")),
-            artifacts: LATEX_ENGINE.artifacts(
-                &in_tree,
-                CompileTarget::Main {
-                    main_document: "main.tex",
-                },
-            ),
-            working_dir: project.clone(),
-            environment,
-        });
+        let library = with_bibtex_search_path(
+            EngineCompileSpec {
+                executable: EngineExecutable::ExternalPath(PathBuf::from("latexmk")),
+                args,
+                input: EngineInput::Direct(project.join("main.tex")),
+                artifacts: LATEX_ENGINE.artifacts(
+                    &in_tree,
+                    CompileTarget::Main {
+                        main_document: "main.tex",
+                    },
+                ),
+                working_dir: project.clone(),
+                environment,
+            },
+            &project,
+            &project,
+        );
         assert_eq!(first_entries(&library), expected("../.."));
         assert!(std::fs::symlink_metadata(in_tree.join(BIBTEX_PROJECT_LINK)).is_err());
 
         let build = home.path().join("linked").join("build");
-        let linked =
-            with_bibtex_search_path(latexmk_spec_for_test(&project, &build, "paper/main.tex"));
+        let linked = with_bibtex_search_path(
+            latexmk_spec_for_test(&project, &build, "paper/main.tex"),
+            &project,
+            &project,
+        );
         let link = build.join(BIBTEX_PROJECT_LINK);
         assert_eq!(first_entries(&linked), expected(BIBTEX_PROJECT_LINK));
         assert_eq!(std::fs::read_link(&link).unwrap(), project);
@@ -9415,8 +9461,12 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         assert_eq!(first_entries(&nested), expected(BIBTEX_PROJECT_LINK));
         assert_eq!(std::fs::read_link(&link).unwrap(), paper);
 
-        let plain = latexmk_spec_for_test(&home.path().join("Thesis 2024-25"), &build, "main.tex");
-        assert_eq!(with_bibtex_search_path(plain.clone()), plain);
+        let dated = home.path().join("Thesis 2024-25");
+        let plain = latexmk_spec_for_test(&dated, &build, "main.tex");
+        assert_eq!(
+            with_bibtex_search_path(plain.clone(), &dated, &dated),
+            plain
+        );
     }
 
     fn latexmk_spec_for_test(
@@ -9448,6 +9498,31 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         }
     }
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_cancellable_run_gets_the_search_paths_of_its_document() {
+        let project = tempfile::tempdir().unwrap();
+        let paper = project.path().join("paper");
+        std::fs::create_dir(&paper).unwrap();
+        let search = oleafly_core::search_from_compile_dir(project.path(), &paper);
+        let cancel = crate::state::CompileCancel::default();
+        cancel.begin();
+        let (log, code) = run_supervised_external_cancellable(
+            Path::new("/bin/sh"),
+            &["-c".into(), "printf %s \"$TEXINPUTS\"".into()],
+            &paper,
+            &search,
+            &cancel,
+        )
+        .await
+        .unwrap();
+        assert_eq!(code, Some(0), "{log}");
+        assert!(
+            log.contains(&format!(".:{}:", project.path().display())),
+            "{log}"
+        );
+    }
+
     #[test]
     fn a_nested_compile_directory_becomes_the_latexmk_working_directory() {
         let home = latexmk_test_home();
@@ -9472,7 +9547,27 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
             oleafly_core::engine_spec::latexmk_rc_file(LatexmkFlavor::Pdflatex)
         )));
         assert_eq!(placed.args.len(), spec.args.len());
-        assert_eq!(placed.environment, spec.environment);
+        for (name, value) in oleafly_core::search_from_compile_dir(&project, &paper) {
+            assert!(placed
+                .environment
+                .variables()
+                .contains(&(name.to_owned(), value)));
+        }
+
+        let phitex = EngineCompileSpec {
+            environment: EngineEnvironment::default().with_produced_stem("main".into()),
+            args: vec!["build".into(), "/repo/paper/main.tex".into()],
+            ..spec.clone()
+        };
+        let placed =
+            place_in_compile_directory(DocumentEngineId::Latexmk, phitex.clone(), &project, &paper)
+                .unwrap();
+        assert_eq!((&placed.working_dir, &placed.args), (&paper, &phitex.args));
+        assert!(placed
+            .environment
+            .variables()
+            .iter()
+            .any(|(name, _)| name == "TEXINPUTS"));
 
         let outside = latexmk_spec_for_test(&project, &build, "top.tex");
         let kept = place_in_compile_directory(
@@ -9550,25 +9645,9 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         }
     }
 
-    #[test]
-    fn windows_keeps_a_non_ascii_in_tree_build_on_the_project_root() {
-        assert!(in_tree_absolute_path_reaches_latexmk(
-            "C:/Users/ana/thesis/.oleafly/build",
-            true
-        ));
-        assert!(!in_tree_absolute_path_reaches_latexmk(
-            "C:/Users/李华/thesis/.oleafly/build",
-            true
-        ));
-        assert!(in_tree_absolute_path_reaches_latexmk(
-            "/home/李华/thesis/.oleafly/build",
-            false
-        ));
-    }
-
     #[cfg(unix)]
     #[test]
-    fn a_library_path_latexmk_cannot_take_keeps_the_project_root_as_working_directory() {
+    fn a_library_path_latexmk_cannot_take_still_searches_the_documents_folder_first() {
         let project = latexmk_test_home().join("co$t");
         let paper = project.join("paper");
         let in_tree = project.join(".oleafly").join("build");
@@ -9603,7 +9682,13 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
             &paper,
         )
         .unwrap();
-        assert_eq!(kept, library);
+        assert_eq!((&kept.working_dir, &kept.args), (&project, &library.args));
+        for (name, value) in oleafly_core::search_from_project_root(&project, &paper) {
+            assert!(kept
+                .environment
+                .variables()
+                .contains(&(name.to_owned(), value)));
+        }
     }
 
     #[test]
