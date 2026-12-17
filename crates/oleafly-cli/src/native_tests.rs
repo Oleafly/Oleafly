@@ -3841,6 +3841,31 @@ fn latexmk_runs_in_the_compile_directory_and_writes_to_the_build_directory() {
 
 #[cfg(unix)]
 #[test]
+fn latexmk_starts_in_the_project_root_when_it_cannot_read_the_build_path() {
+    let tools = TempDir::new().unwrap();
+    let compiler = NativeCompiler::new(BuildTools {
+        latexmk: Some(tool_in(tools.path(), "latexmk")),
+        ..BuildTools::default()
+    });
+    let directory = TempDir::new().unwrap();
+    let project = directory.path().join("co$t");
+    std::fs::create_dir(&project).unwrap();
+    let workspace = tex_project(&project, "paper/main.tex", Engine::Latexmk, None);
+    let build = workspace.prepare_build().unwrap();
+    let command = compiler
+        .command(&build, BuildOptions::default(), true)
+        .unwrap();
+    assert_eq!(command.working_directory, build.project_root());
+    let arguments = arguments(&command);
+    assert_eq!(arguments.last().unwrap(), "./paper/main.tex");
+    assert!(arguments.contains(&"-outdir=./.oleafly/build".to_string()));
+    let environment = environment(&command);
+    assert!(environment["TEXINPUTS"].starts_with("paper:.:"));
+    assert_eq!(environment["OLEAFLY_DOCUMENT_FOLDER"], "paper");
+}
+
+#[cfg(unix)]
+#[test]
 fn latexmk_writes_a_linked_folders_build_through_texmfoutput() {
     let tools_directory = TempDir::new().unwrap();
     let latexmk = tools_directory.path().join(executable_name("latexmk"));

@@ -1096,6 +1096,38 @@ mod tests {
     }
 
     #[test]
+    fn a_chosen_compile_dir_stays_with_its_main_document() {
+        let data = tempfile::tempdir().unwrap();
+        let folder = tempfile::tempdir().unwrap();
+        let _env = data_dir(data.path());
+        for name in ["thesis/tex", "thesis/v2"] {
+            std::fs::create_dir_all(folder.path().join(name)).unwrap();
+            std::fs::write(
+                folder.path().join(name).join("main.tex"),
+                "\\documentclass{article}",
+            )
+            .unwrap();
+        }
+        std::fs::write(
+            folder.path().join("project.json"),
+            r#"{"name":"T","main_doc":"thesis/tex/main.tex","engine":"latexmk","compile_dir":"thesis"}"#,
+        )
+        .unwrap();
+        for (main, expected) in [
+            (None, "thesis"),
+            (Some("thesis/tex/main.tex"), "thesis"),
+            (Some("thesis/v2/main.tex"), "thesis/v2"),
+        ] {
+            let opened = open_project(folder.path(), main, None).unwrap();
+            assert_eq!(
+                opened.workspace.compile_directory(),
+                opened.workspace.root().join(expected),
+                "{main:?}"
+            );
+        }
+    }
+
+    #[test]
     fn a_task_copy_of_a_linked_folder_builds_with_the_folders_settings() {
         use crate::agent::tools::build::opened_for_task_copy;
         let data = tempfile::tempdir().unwrap();
