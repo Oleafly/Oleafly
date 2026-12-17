@@ -14,13 +14,14 @@ async fn real_latex_engines_read_a_copied_paper_from_its_own_folder() {
             .join(format!("tectonic-{triple}"))
     });
     let latexmk = crate::tex_distro::find_tex_tool("latexmk").is_some();
-    let biber = latexmk
-        && crate::tex_distro::find_tex_tool("biber").is_some_and(|biber| {
-            std::process::Command::new(biber)
-                .arg("--version")
-                .output()
-                .is_ok_and(|output| output.status.success())
-        });
+    let biber = match crate::tex_distro::find_tex_tool("biber") {
+        Some(biber) if latexmk => tokio::process::Command::new(biber)
+            .arg("--version")
+            .output()
+            .await
+            .is_ok_and(|output| output.status.success()),
+        _ => false,
+    };
     for (engine, biblatex, available) in [
         (DocumentEngineId::Latexmk, false, latexmk),
         (DocumentEngineId::Latexmk, true, biber),
