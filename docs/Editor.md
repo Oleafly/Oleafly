@@ -144,6 +144,18 @@ are exercised by `src/lib/editor-support-contract.test.ts`.
   project index reads the same markers, so the LaTeX syntax findings it
   contributes go quiet along with the editor's. Compile errors, spelling,
   grammar and the reference and citation checks carry on as before.
+- Right-to-left text: a line written in Persian, Arabic, Hebrew or another
+  right-to-left script starts at the right edge on its own. There is nothing
+  to turn on. Each line goes by its first letter, and commands, math, code,
+  citation keys and links don't count, so `\section{مقدمه}` and
+  `\item مورد` start at the right too. Those parts still read left to right
+  inside the line. Display math, verbatim text and code blocks stay at the
+  left, and a blank line follows the line above it. If a sentence starts with
+  an English word and lands on the wrong side, put a right-to-left mark
+  (U+200F) in front of it. This covers LaTeX, Typst and Markdown in Code and
+  Visual view, diffs, notes, comments and the assistant's chat. Tables keep
+  their first column on the left. Oleafly's own menus and panels stay
+  left to right.
 - Rich hovers: references whose label sits in a math environment render the
   equation (KaTeX), `\includegraphics` targets show a thumbnail, and labels
   display their number and page from the last successful compile. Label

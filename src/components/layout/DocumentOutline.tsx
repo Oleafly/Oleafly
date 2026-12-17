@@ -314,7 +314,7 @@ export function DocumentOutline({
                   ariaLabel={label}
                   tooltip={`${label} · ${item.file}:${item.line}`}
                   label={
-                    <span className={cn("truncate", item.kind === "file" && "text-muted-foreground")}>
+                    <span dir="auto" className={cn("truncate text-left", item.kind === "file" && "text-muted-foreground")}>
                       {number === null ? null : (
                         <span className="mr-1.5 tabular-nums text-muted-foreground">{number}</span>
                       )}

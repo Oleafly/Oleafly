@@ -110,7 +110,7 @@ export const visualTheme: Extension = EditorView.theme({
     gap: "0.2em",
     color: "var(--ofl-visual-muted)",
     verticalAlign: "-0.1em",
-    marginRight: "0.15em",
+    marginInlineEnd: "0.15em",
   },
   ".ofl-visual-icon": {
     width: "0.95em",
@@ -299,8 +299,8 @@ export const visualTheme: Extension = EditorView.theme({
       boxShadow: "0 2px 5px -3px var(--ofl-visual-shadow)",
     },
   ".ofl-visual-environment-quote-block.ofl-visual-environment-line": {
-    borderLeft: "4px solid var(--ofl-visual-rule)",
-    paddingLeft: "1em",
+    borderInlineStart: "4px solid var(--ofl-visual-rule)",
+    paddingInlineStart: "1em",
     borderRadius: "0",
   },
   ".ofl-visual-environment-verbatim, .ofl-visual-environment-lstlisting": {
@@ -314,7 +314,7 @@ export const visualTheme: Extension = EditorView.theme({
     padding: "0 10%",
   },
   ".ofl-visual-caption-line .ofl-visual-chip-label": {
-    marginRight: "1ch",
+    marginInlineEnd: "1ch",
   },
   ".ofl-visual-environment-figure": {
     position: "relative",
@@ -471,7 +471,7 @@ export const visualTheme: Extension = EditorView.theme({
     verticalAlign: "middle",
   },
   ".ofl-visual-bibitem": {
-    paddingRight: "0.5em",
+    paddingInlineEnd: "0.5em",
   },
   ".ofl-visual-author-name": {
     fontWeight: 550,

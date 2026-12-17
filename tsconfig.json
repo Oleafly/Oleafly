@@ -25,6 +25,7 @@
       "@oleafly/latex": ["./packages/latex/src/index.ts"],
       "@oleafly/latex/figure-grid": ["./packages/latex/src/figure-grid.ts"],
       "@oleafly/latex/outline-title": ["./packages/latex/src/outline-title.ts"],
+      "@oleafly/latex/text-direction": ["./packages/latex/src/text-direction.ts"],
       "@oleafly/wysiwyg": ["./packages/wysiwyg/src/index.ts"],
       "@oleafly/wysiwyg/block-id-marker": ["./packages/wysiwyg/src/block-id-marker.ts"],
       "@oleafly/wysiwyg/link-destination": ["./packages/wysiwyg/src/link-destination.ts"],

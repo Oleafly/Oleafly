@@ -194,7 +194,7 @@ function UserBubble({ msg }: Readonly<{ msg: ChatMessage }>) {
     >
       <div id={bodyId} ref={bodyRef} data-message-body data-folded={folded ? "true" : undefined} className={body}>
         {tokens ? (
-          <p className="whitespace-pre-wrap break-words leading-relaxed">
+          <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed [unicode-bidi:plaintext]">
             {tokens.map((token) => (
               <UserToken key={`${token.kind}-${token.start}`} token={token} text={msg.content.slice(token.start, token.end)} />
             ))}

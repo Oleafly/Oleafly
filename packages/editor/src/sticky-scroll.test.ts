@@ -33,12 +33,12 @@ const DOC = [
  * jsdom reports zero for every measurement, so the plugin has to be told where
  * the viewport is. These stubs stand in for the two geometry reads it makes.
  */
-function mount(topLine: number, extensions: Extension[] = []) {
+function mount(topLine: number, extensions: Extension[] = [], doc = DOC) {
   const parent = document.createElement("div");
   document.body.append(parent);
   view = new EditorView({
     parent,
-    state: EditorState.create({ doc: DOC, extensions: [...extensions, stickyScroll()] }),
+    state: EditorState.create({ doc, extensions: [...extensions, stickyScroll()] }),
   });
   vi.spyOn(view.scrollDOM, "getBoundingClientRect").mockReturnValue({
     top: 0,
@@ -79,6 +79,16 @@ beforeAll(async () => {
 });
 
 describe("stickyScroll", () => {
+  it("pins a right-to-left heading with its command isolated", async () => {
+    const heading = String.raw`\section{مقدمه}`;
+    const mounted = mount(3, [], [heading, "a", "b", "c"].join("\n"));
+    await vi.waitFor(() => expect(mounted.dom.querySelector(".cm-stickyCode")).not.toBeNull());
+    const code = mounted.dom.querySelector<HTMLElement>(".cm-stickyCode");
+    expect(code?.dir).toBe("rtl");
+    expect(code?.textContent).toBe(heading);
+    expect(code?.querySelector(".cm-ltr-markup")?.textContent).toBe(String.raw`\section`);
+  });
+
   it("mounts an overlay into the editor and removes it on destroy", () => {
     const mounted = mount(1);
     const container = mounted.dom.querySelector(".cm-stickyScroll");

@@ -23,6 +23,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     <input
       ref={ref}
       type={type}
+      dir="auto"
       className={cn(INPUT_CLASS_NAME, className)}
       {...literalProps(type)}
       {...props}

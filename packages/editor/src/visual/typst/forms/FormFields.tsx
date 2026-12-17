@@ -273,6 +273,7 @@ const DraftControl: FC<ControlProps & { readonly multiline: boolean; readonly dr
       element.current = node;
     },
     className: "ofl-visual-form-input",
+    dir: "auto",
     value,
     disabled,
     placeholder: field.placeholder ?? defaultText(field) ?? undefined,

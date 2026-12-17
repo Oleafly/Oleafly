@@ -252,7 +252,7 @@
 }
 [data-note-preview] .contains-task-list {
   list-style: none;
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 .wysiwyg-content .ProseMirror a[href^="oleafly://note/" i],
 .wysiwyg-content .ProseMirror a[href^="oleafly://project/" i] {
@@ -457,7 +457,8 @@
   border-radius: 0.625rem;
   border: 1px solid color-mix(in oklch, var(--callout) 28%, transparent);
   background: color-mix(in oklch, var(--callout) 9%, transparent);
-  padding: 0.625em 0.75em 0.625em 2.5em;
+  padding-block: 0.625em;
+  padding-inline: 2.5em 0.75em;
   --callout-line: 1.6em;
 }
 .note-callout[data-tone="cyan"] {
@@ -507,7 +508,7 @@
 }
 .note-callout-content > .note-callout-title {
   margin-top: 0;
-  padding-right: calc(var(--callout-line) + 0.25em);
+  padding-inline-end: calc(var(--callout-line) + 0.25em);
   min-height: var(--callout-line);
   line-height: var(--callout-line);
   font-weight: 600;
@@ -515,7 +516,7 @@
 }
 .note-callout-title.is-empty::before {
   content: attr(data-default);
-  float: left;
+  float: inline-start;
   height: 0;
   pointer-events: none;
 }
@@ -527,7 +528,10 @@
 }
 .wysiwyg-content .ProseMirror ul.note-tasks {
   list-style: none;
-  padding-left: 0.25rem;
+  padding-inline-start: 0.25rem;
+}
+.wysiwyg-content .ProseMirror .note-task[dir] {
+  margin-inline: 0;
 }
 .note-task {
   display: flex;
@@ -535,13 +539,13 @@
   gap: 0.5rem;
 }
 .note-task[data-checked="none"] {
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
   position: relative;
 }
 .note-task[data-checked="none"]::before {
   content: "";
   position: absolute;
-  left: 0.5rem;
+  inset-inline-start: 0.5rem;
   top: 0.7em;
   width: 0.3125rem;
   height: 0.3125rem;

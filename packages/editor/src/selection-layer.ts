@@ -1,13 +1,18 @@
 import type { Extension, SelectionRange } from "@codemirror/state";
 import { type BlockInfo, BlockType, Direction, EditorView, RectangleMarker, layer } from "@codemirror/view";
+import { hasRtlText } from "@oleafly/latex/text-direction";
 
 const NEWLINE_PX = 8;
 const CORNER = "4px";
 const SAME_EDGE_PX = 1;
 
-interface Row {
+interface Run {
   left: number;
   right: number;
+}
+
+interface Row {
+  runs: Run[];
   top: number;
   bottom: number;
 }
@@ -20,7 +25,16 @@ const selectionTheme = EditorView.baseTheme({
   ".cm-selectionBottomRight": { borderBottomRightRadius: CORNER },
 });
 
-function textRows(view: EditorView, from: number, to: number): Row[] {
+function withBox(runs: Run[], box: Run, split: boolean): Run[] {
+  const joins = (run: Run) =>
+    !split || (box.left <= run.right + SAME_EDGE_PX && box.right >= run.left - SAME_EDGE_PX);
+  const joined = runs.filter(joins);
+  const left = Math.min(box.left, ...joined.map((run) => run.left));
+  const right = Math.max(box.right, ...joined.map((run) => run.right));
+  return [...runs.filter((run) => !joins(run)), { left, right }];
+}
+
+function textRows(view: EditorView, from: number, to: number, split: boolean): Row[] {
   const range = view.dom.ownerDocument.createRange();
   const start = view.domAtPos(from);
   const end = view.domAtPos(to);
@@ -31,10 +45,9 @@ function textRows(view: EditorView, from: number, to: number): Row[] {
   for (const { left, right, top, bottom } of boxes) {
     const row = rows.at(-1);
     if (row && (top + bottom) / 2 < row.bottom) {
-      row.left = Math.min(row.left, left);
-      row.right = Math.max(row.right, right);
+      row.runs = withBox(row.runs, { left, right }, split);
       row.bottom = Math.max(row.bottom, bottom);
-    } else rows.push({ left, right, top, bottom });
+    } else rows.push({ runs: [{ left, right }], top, bottom });
   }
   return rows;
 }
@@ -48,27 +61,34 @@ function fillHeight(rows: Row[], top: number, bottom: number): Row[] {
 }
 
 function partRows(view: EditorView, from: number, to: number, lines: readonly Row[]): Row[] {
-  return textRows(view, from, to).map((part) => {
+  return textRows(view, from, to, hasRtlText(view.state.sliceDoc(from, to))).map((part) => {
     const middle = (part.top + part.bottom) / 2;
     const line = lines.find((row) => middle >= row.top && middle < row.bottom) ?? part;
     return { ...part, top: line.top, bottom: line.bottom };
   });
 }
 
+function newlineRun(rtl: boolean, left: number, right: number): Run {
+  return rtl ? { left: left - NEWLINE_PX, right: left } : { left: right, right: right + NEWLINE_PX };
+}
+
 function lineRows(view: EditorView, block: BlockInfo, top: number, bottom: number, range: SelectionRange): Row[] {
   const from = Math.max(range.from, block.from);
   const to = Math.min(range.to, block.to);
-  const lines = block.from < block.to ? fillHeight(textRows(view, block.from, block.to), top, bottom) : [];
+  const lines = block.from < block.to ? fillHeight(textRows(view, block.from, block.to, false), top, bottom) : [];
   const rows = to - from === block.to - block.from ? lines : partRows(view, from, to, lines);
   if (range.to <= block.to) return rows;
+  const rtl = view.textDirectionAt(block.from) === Direction.RTL;
   const last = rows.at(-1);
   if (last) {
-    last.right += NEWLINE_PX;
+    const left = Math.min(...last.runs.map((run) => run.left));
+    const right = Math.max(...last.runs.map((run) => run.right));
+    last.runs = withBox(last.runs, newlineRun(rtl, left, right), true);
     return rows;
   }
   const end = view.coordsAtPos(to, -1) ?? view.coordsAtPos(to, 1);
   if (!end) return rows;
-  return [{ left: end.right, right: end.right + NEWLINE_PX, top: lines.at(-1)?.top ?? top, bottom }];
+  return [{ runs: [newlineRun(rtl, end.left, end.right)], top: lines.at(-1)?.top ?? top, bottom }];
 }
 
 function selectedRows(view: EditorView, range: SelectionRange): Row[] {
@@ -83,20 +103,20 @@ function selectedRows(view: EditorView, range: SelectionRange): Row[] {
       const bottom = y(block.bottom);
       if (block.type === BlockType.Text) rows.push(...lineRows(view, block, top, bottom, range));
       else if (range.from <= block.from && range.to >= block.to) {
-        rows.push({ left: content.left, right: content.right, top, bottom });
+        rows.push({ runs: [{ left: content.left, right: content.right }], top, bottom });
       }
     }
   }
   return rows;
 }
 
-function cornersOf(row: Row, above: Row | undefined, below: Row | undefined): string[] {
-  const over = above && Math.abs(above.bottom - row.top) <= SAME_EDGE_PX ? above : undefined;
-  const under = below && Math.abs(below.top - row.bottom) <= SAME_EDGE_PX ? below : undefined;
-  const leftOut = (other: Row | undefined) =>
-    !other || other.left > row.left + SAME_EDGE_PX || other.right <= row.left;
-  const rightOut = (other: Row | undefined) =>
-    !other || other.right < row.right - SAME_EDGE_PX || other.left >= row.right;
+function cornersOf(run: Run, row: Row, above: Row | undefined, below: Row | undefined): string[] {
+  const over = above && Math.abs(above.bottom - row.top) <= SAME_EDGE_PX ? above.runs : [];
+  const under = below && Math.abs(below.top - row.bottom) <= SAME_EDGE_PX ? below.runs : [];
+  const leftOut = (others: readonly Run[]) =>
+    others.every((other) => other.left > run.left + SAME_EDGE_PX || other.right <= run.left);
+  const rightOut = (others: readonly Run[]) =>
+    others.every((other) => other.right < run.right - SAME_EDGE_PX || other.left >= run.right);
   const classes: string[] = [];
   if (leftOut(over)) classes.push("cm-selectionTopLeft");
   if (rightOut(over)) classes.push("cm-selectionTopRight");
@@ -106,20 +126,21 @@ function cornersOf(row: Row, above: Row | undefined, below: Row | undefined): st
 }
 
 function rangeMarkers(view: EditorView, range: SelectionRange): readonly RectangleMarker[] {
-  if (view.textDirection === Direction.RTL) return RectangleMarker.forRange(view, "cm-selectionBackground", range);
   const scroller = view.scrollDOM.getBoundingClientRect();
   const baseLeft = scroller.left - view.scrollDOM.scrollLeft * view.scaleX;
   const baseTop = scroller.top - view.scrollDOM.scrollTop * view.scaleY;
   const rows = selectedRows(view, range);
-  return rows.map(
-    (row, index) =>
-      new RectangleMarker(
-        ["cm-selectionBackground", ...cornersOf(row, rows[index - 1], rows[index + 1])].join(" "),
-        row.left - baseLeft,
-        row.top - baseTop,
-        Math.max(0, row.right - row.left),
-        Math.max(0, row.bottom - row.top),
-      ),
+  return rows.flatMap((row, index) =>
+    row.runs.map(
+      (run) =>
+        new RectangleMarker(
+          ["cm-selectionBackground", ...cornersOf(run, row, rows[index - 1], rows[index + 1])].join(" "),
+          run.left - baseLeft,
+          row.top - baseTop,
+          Math.max(0, run.right - run.left),
+          Math.max(0, row.bottom - row.top),
+        ),
+    ),
   );
 }
 

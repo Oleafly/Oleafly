@@ -18,6 +18,7 @@ import {
 import { applyEnvironmentName, innermostOpenEnvironment } from "./latex-environments";
 import { insertTemplate, templateApply } from "./snippets/template";
 import { latexStreamParser } from "./latex-stream";
+import { textDirection } from "./text-direction";
 import {
   LATEX_DELIMITER_COMPLETIONS,
   latexDelimiterFamilySpecs,
@@ -69,7 +70,7 @@ const latexLanguageData = {
 export const latexLanguage = () =>
   new LanguageSupport(
     StreamLanguage.define({ ...latexStreamParser, languageData: latexLanguageData }),
-    [latexIgnoredRangesField],
+    [latexIgnoredRangesField, textDirection("latex")],
   );
 
 export const latexMathLanguage = () =>

@@ -18,6 +18,7 @@ import {
 } from "@lezer/common";
 import { tags as t } from "@lezer/highlight";
 import { editorColor } from "./color-roles";
+import { textDirection } from "./text-direction";
 
 export const typstLanguageData = defineLanguageFacet({
   closeBrackets: { brackets: ["(", "[", "{", '"'], before: ")]}:;>$" },
@@ -111,5 +112,5 @@ const typstHeadingFolding = foldService.of(
 
 export function typstLanguage(): LanguageSupport {
   loadTypstParser().catch(() => undefined);
-  return new LanguageSupport(typstLanguageDefinition, [typstHeadingFolding, typstMarkupStyle]);
+  return new LanguageSupport(typstLanguageDefinition, [typstHeadingFolding, typstMarkupStyle, textDirection("typst")]);
 }

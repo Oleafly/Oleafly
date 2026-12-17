@@ -26,9 +26,10 @@ export const ComposerHighlight = forwardRef<HTMLDivElement, ComposerHighlightPro
       <div
         ref={ref}
         aria-hidden="true"
+        dir="auto"
         data-testid="ai-composer-highlight"
         className={cn(
-          "pointer-events-none absolute inset-0 select-none overflow-hidden whitespace-pre-wrap break-words text-foreground",
+          "pointer-events-none absolute inset-0 select-none overflow-hidden whitespace-pre-wrap break-words text-foreground [unicode-bidi:plaintext]",
           className,
         )}
       >

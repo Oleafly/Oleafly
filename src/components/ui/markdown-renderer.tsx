@@ -14,6 +14,7 @@ import ReactMarkdown, { type Components, type ExtraProps, type Options } from "r
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { allowRemoteImage, remoteImage, remoteImageAllowed, subscribeRemoteImages } from "@/lib/remote-image";
+import { rehypeTextDirection } from "@/lib/rehype-text-direction";
 import { cn } from "@/lib/utils";
 import { HighlightedCode } from "./code-highlighter";
 import { CopyableBlock } from "./copyable-block";
@@ -175,15 +176,15 @@ function listDigits(start: number | undefined, children: ReactNode): string | un
 }
 
 export const markdownComponents: Components = {
-  p: ({ children }) => <p className="mb-2 leading-relaxed last:mb-0">{children}</p>,
-  ul: ({ children }) => <ul className="mb-2 ml-4 list-disc space-y-1">{children}</ul>,
-  ol: ({ children, start }) => (
-    <ol start={start} data-digits={listDigits(start, children)} className="mb-2 ml-4 list-decimal space-y-1">
+  p: ({ children, dir }) => <p dir={dir} className="mb-2 leading-relaxed last:mb-0">{children}</p>,
+  ul: ({ children, dir }) => <ul dir={dir} className="mb-2 ms-4 list-disc space-y-1">{children}</ul>,
+  ol: ({ children, start, dir }) => (
+    <ol dir={dir} start={start} data-digits={listDigits(start, children)} className="mb-2 ms-4 list-decimal space-y-1">
       {children}
     </ol>
   ),
-  li: ({ children, className }) => (
-    <li className={cn("leading-relaxed marker:text-muted-foreground", className)}>{children}</li>
+  li: ({ children, className, dir }) => (
+    <li dir={dir} className={cn("leading-relaxed marker:text-muted-foreground", dir && "ms-4 -me-4 text-start", className)}>{children}</li>
   ),
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
   em: ({ children }) => <em className="italic">{children}</em>,
@@ -193,12 +194,12 @@ export const markdownComponents: Components = {
       {children}
     </MarkdownLink>
   ),
-  h1: ({ children }) => <h1 className="mb-1 text-base font-semibold">{children}</h1>,
-  h2: ({ children }) => <h2 className="mb-1 text-[0.95em] font-semibold">{children}</h2>,
-  h3: ({ children }) => <h3 className="mb-1 text-[0.9em] font-semibold">{children}</h3>,
+  h1: ({ children, dir }) => <h1 dir={dir} className="mb-1 text-base font-semibold">{children}</h1>,
+  h2: ({ children, dir }) => <h2 dir={dir} className="mb-1 text-[0.95em] font-semibold">{children}</h2>,
+  h3: ({ children, dir }) => <h3 dir={dir} className="mb-1 text-[0.9em] font-semibold">{children}</h3>,
   hr: () => <hr className="my-2 border-border" />,
-  blockquote: ({ children }) => (
-    <blockquote className="my-2 border-l-2 border-border pl-2 italic text-muted-foreground">{children}</blockquote>
+  blockquote: ({ children, dir }) => (
+    <blockquote dir={dir} className="my-2 border-s-2 border-border ps-2 italic text-muted-foreground">{children}</blockquote>
   ),
   pre: ({ children }) => {
     const childNodes = Children.toArray(children);
@@ -249,8 +250,8 @@ export const markdownComponents: Components = {
       <table className="w-full border-collapse text-[0.85em]">{children}</table>
     </div>
   ),
-  th: ({ children }) => <th className="border border-border px-2 py-1 text-left font-semibold">{children}</th>,
-  td: ({ children }) => <td className="border border-border px-2 py-1 align-top">{children}</td>,
+  th: ({ children, dir }) => <th dir={dir} className="border border-border px-2 py-1 text-start font-semibold">{children}</th>,
+  td: ({ children, dir }) => <td dir={dir} className="border border-border px-2 py-1 align-top">{children}</td>,
   img: ({ src, alt }) => <MarkdownImage src={typeof src === "string" ? src : undefined} alt={alt} />,
 };
 
@@ -284,6 +285,7 @@ export function renderMarkdownDocument(source: string, cache = true, options: Ma
     remarkPlugins,
     rehypePlugins: [
       ...(options.rehypePlugins ?? []),
+      rehypeTextDirection,
       rehypeKatex,
       ...(options.components ? [] : [rehypeTrailingPunctuation]),
     ],

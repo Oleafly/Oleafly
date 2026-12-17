@@ -78,7 +78,7 @@ function QueuedBubble({
           failed ? "border-destructive/60" : "border-muted-foreground/40",
         )}
       >
-        {item.text ? <p className="line-clamp-4 whitespace-pre-wrap [overflow-wrap:anywhere]">{item.text}</p> : null}
+        {item.text ? <p dir="auto" className="line-clamp-4 whitespace-pre-wrap [overflow-wrap:anywhere] [unicode-bidi:plaintext]">{item.text}</p> : null}
         {item.attachments > 0 ? (
           <p className={cn("flex items-center gap-1 text-xs", item.text && "mt-1")}>
             <Paperclip aria-hidden className="size-3 shrink-0" />

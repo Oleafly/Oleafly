@@ -357,6 +357,7 @@ export function CommentComposer({
       >
         <textarea
           ref={field}
+          dir="auto"
           value={body}
           aria-label={label}
           aria-describedby={failure ? errorId : undefined}

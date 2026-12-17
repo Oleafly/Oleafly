@@ -66,6 +66,18 @@ function caretToEnd(view: EditorView) {
 const settle = () => new Promise((resolve) => queueMicrotask(() => resolve(null)));
 
 describe("ghost completion suggestions", () => {
+  it("keeps the rest of a command beside it on a right-to-left line", async () => {
+    const doc = String.raw`سلام \textb`;
+    const view = mount(doc, [sourceOf([String.raw`\textbf`])], doc.length);
+    await settle();
+    expect(pendingGhostCompletion(view)).toBe("f");
+    const tail = view.contentDOM.querySelector<HTMLElement>(".cm-ghostTail");
+    expect(tail?.textContent).toBe("b");
+    expect(tail?.dataset.ghost).toBe("f");
+    expect(view.contentDOM.querySelector(".cm-ghostCompletion")).toBeNull();
+    view.destroy();
+  });
+
   it("does not materialize a large prose document for a non-trigger token", async () => {
     const doc = `${"ordinary prose ".repeat(100_000)}typing`;
     const source = vi.fn<CompletionSource>((context) => {

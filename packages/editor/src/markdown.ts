@@ -19,6 +19,7 @@ import type {
 } from "@lezer/markdown";
 import { codeChunkLanguage } from "./code-chunks";
 import { syntaxTags } from "./syntax-colors";
+import { textDirection } from "./text-direction";
 import { dollarPairing, type TypstContext } from "./typst-editing";
 
 const DOLLAR = "$".codePointAt(0);
@@ -343,6 +344,7 @@ function pandocMarkdown(extensions: MarkdownExtension[]): LanguageSupport {
     support.support,
     support.language.data.of(markdownEditingData),
     markdownKeys,
+    textDirection("markdown"),
   ]);
 }
 

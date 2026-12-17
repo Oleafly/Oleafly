@@ -1,4 +1,5 @@
 import type { EditorState, Text } from "@codemirror/state";
+import type { MarkupSyntax } from "./markup-spans";
 import { typstTools } from "./typst";
 
 export interface StickyScope {
@@ -118,15 +119,18 @@ export function scopesAtLine(
 }
 
 export interface StickySource {
+  syntax: MarkupSyntax;
   scopes(state: EditorState): StickyScope[];
   followsTree?: boolean;
 }
 
 export const latexStickySource: StickySource = {
+  syntax: "latex",
   scopes: (state) => stickyScopes(state.doc),
 };
 
 export const typstStickySource: StickySource = {
+  syntax: "typst",
   scopes: (state) => typstTools()?.typstStickyScopes(state) ?? [],
   followsTree: true,
 };

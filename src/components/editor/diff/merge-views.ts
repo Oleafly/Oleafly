@@ -1,7 +1,7 @@
 import { Compartment, EditorState, type Extension, Prec, type Text } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { type DiffConfig, getOriginalDoc, MergeView, unifiedMergeView } from "@codemirror/merge";
-import { editorColor } from "@oleafly/editor";
+import { deletedLineDirection, editorColor } from "@oleafly/editor";
 import { i18n } from "@/i18n";
 import type { DiffMode } from "@/store/diff";
 import { editorTheme } from "../cm/theme";
@@ -95,7 +95,12 @@ export function mountDiff(host: HTMLElement, parts: DiffParts): MountedDiff {
     unifiedMergeView({ original, mergeControls: false, diffConfig, collapseUnchanged: collapsing(collapse) });
   const view = new EditorView({
     doc: parts.newText,
-    extensions: [unified.of(unifiedFor(parts.oldText, parts.collapse)), ...base, ...parts.newExtensions],
+    extensions: [
+      unified.of(unifiedFor(parts.oldText, parts.collapse)),
+      deletedLineDirection,
+      ...base,
+      ...parts.newExtensions,
+    ],
     parent: host,
   });
   return {

@@ -86,6 +86,7 @@ function textareaRows(value: string): number {
 
 function createInput(options: SourceEditorOptions): SourceInput {
   const input = options.multiline ? document.createElement("textarea") : document.createElement("input");
+  input.dir = "auto";
   input.className = options.className;
   input.value = options.read();
   input.spellcheck = false;
