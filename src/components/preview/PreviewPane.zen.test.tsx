@@ -76,13 +76,12 @@ vi.mock("@/features/ask-ai-compile-errors", () => ({
 const openPreviewWindow = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
 const logError = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
 vi.mock("@/lib/log", () => ({ logError, logWarning: vi.fn() }));
-const toolbarMeasurement = vi.hoisted(() => ({ width: Number.POSITIVE_INFINITY }));
 vi.mock("@/lib/preview-window", () => ({ openPreviewWindow }));
 vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useAvailableWidth: () => ({
     containerRef: () => {},
-    availableWidth: toolbarMeasurement.width,
+    availableWidth: Number.POSITIVE_INFINITY,
   }),
 }));
 
@@ -150,7 +149,6 @@ function beginZen() {
 }
 
 beforeEach(() => {
-  toolbarMeasurement.width = Number.POSITIVE_INFINITY;
   viewerStub.loadStatus = "ready";
   viewerStub.outlineItems = [];
   viewerStub.pages = 3;
@@ -165,12 +163,12 @@ describe("PreviewPane in Zen mode", () => {
     openProject();
     render(<PreviewPane />);
     await screen.findByTestId("mock-pdf-viewer");
-    expect(await screen.findByRole("button", { name: enPreview.toolbar.showLogs })).toBeInTheDocument();
+    expect(await screen.findByTestId("preview-mode-logs")).toBeInTheDocument();
     expect(screen.getByLabelText(enPreview.zoom.in)).toBeInTheDocument();
 
     beginZen();
 
-    expect(screen.queryByRole("button", { name: enPreview.toolbar.showLogs })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("preview-mode-logs")).not.toBeInTheDocument();
     expect(screen.getByTestId("mock-pdf-viewer")).toBeInTheDocument();
   });
 
@@ -223,7 +221,7 @@ describe("PreviewPane in Zen mode", () => {
     openProject();
     render(<PreviewPane />);
     await screen.findByTestId("mock-pdf-viewer");
-    await userEvent.setup().click(await screen.findByRole("button", { name: enPreview.toolbar.showLogs }));
+    await userEvent.setup().click(await screen.findByTestId("preview-mode-logs"));
     expect(screen.getByTestId("mock-log-pane")).toBeInTheDocument();
     act(() => useZenStore.getState().setLogsOpen(false));
     expect(screen.getByTestId("mock-log-pane")).toBeInTheDocument();

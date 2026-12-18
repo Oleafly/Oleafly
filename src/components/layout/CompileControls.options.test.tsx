@@ -258,7 +258,7 @@ describe("CompileControls options menu", () => {
       engine: {
         ...LATEX_ENGINE,
         id: "markdown",
-        label: "Markdown / Pandoc",
+        label: "Markdown (Pandoc)",
         source_format: "markdown",
         capabilities: {
           ...LATEX_ENGINE.capabilities,

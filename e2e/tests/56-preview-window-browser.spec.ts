@@ -133,7 +133,7 @@ test("detached preview two-page layout, previous/input/next, and invalid bounds 
   await expect(page.getByLabel("Two-page view")).toBeVisible();
 
   await page.getByLabel("Two-page view").click();
-  await expect(page.getByLabel("Two-page view")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel("Two-page view")).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Next page").click();
   await expect(input).toHaveValue("3");
   await expect(page.getByLabel("Next page")).toBeDisabled();
@@ -154,7 +154,7 @@ test("detached preview two-page layout, previous/input/next, and invalid bounds 
     "double",
   );
   await page.getByLabel("Single page view").click();
-  await expect(page.getByLabel("Single page view")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel("Single page view")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("detached-preview-window")).toHaveAttribute(
     "data-preview-layout",
     "single",

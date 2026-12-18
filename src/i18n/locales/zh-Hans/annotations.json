@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "批注区域",
-    "list": "批注（{{n}}）",
-    "hide": "隐藏批注"
+    "region": "批注区域"
   },
   "markBadge": "批注 {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "此项目目前无法使用评论。",
     "cancel": "取消",
     "save": "保存",
-    "saveRevise": "保存并修改",
+    "discard": "丢弃",
     "saveApply": "保存并应用",
     "saving": "正在保存",
     "notSaved": "未保存。",

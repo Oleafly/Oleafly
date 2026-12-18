@@ -1,5 +1,7 @@
 const BASE_APP_FONT_SIZE = 16;
 export const ASSISTANT_MIN_WIDTH = 480;
+export const EDITOR_MIN_WIDTH = 336;
+export const PREVIEW_MIN_WIDTH = 256;
 const SIDEBAR_HANDLES_PX = 2;
 const RAIL_SLOTS = 7;
 const RAIL_BAR_PADDING_REM = 0.75;
@@ -14,12 +16,20 @@ function normalizedFontSize(appFontSize: number): number {
     : BASE_APP_FONT_SIZE;
 }
 
+function scaledWidth(width: number, appFontSize: number): number {
+  return Math.max(width, Math.ceil((width * normalizedFontSize(appFontSize)) / BASE_APP_FONT_SIZE));
+}
+
 export function assistantMinimumWidth(appFontSize: number): number {
-  const fontSize = normalizedFontSize(appFontSize);
-  return Math.max(
-    ASSISTANT_MIN_WIDTH,
-    Math.ceil((ASSISTANT_MIN_WIDTH * fontSize) / BASE_APP_FONT_SIZE),
-  );
+  return scaledWidth(ASSISTANT_MIN_WIDTH, appFontSize);
+}
+
+export function editorMinimumWidth(appFontSize: number): number {
+  return scaledWidth(EDITOR_MIN_WIDTH, appFontSize);
+}
+
+export function previewMinimumWidth(appFontSize: number): number {
+  return scaledWidth(PREVIEW_MIN_WIDTH, appFontSize);
 }
 
 export function fileSidebarWidth(appFontSize: number): number {
@@ -31,6 +41,10 @@ export function fileSidebarWidth(appFontSize: number): number {
 
 export function sidebarPanelGroupWidth(panelAreaWidth: number): number {
   return Math.max(0, panelAreaWidth - SIDEBAR_HANDLES_PX);
+}
+
+export function panelAreaWidth(panelGroupWidth: number): number {
+  return panelGroupWidth + SIDEBAR_HANDLES_PX;
 }
 
 export function sidebarMinimumPercent(

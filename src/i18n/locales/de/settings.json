@@ -349,9 +349,7 @@
         "uses_one": "{{count}}-mal verwendet",
         "uses_other": "{{count}}-mal verwendet",
         "limit": "Sie können bis zu {{max}} Anweisungen speichern. Löschen Sie eine, um eine neue hinzuzufügen."
-      },
-      "toolsHint": "Bitten Sie ihn um Dinge wie „behebe die LaTeX-Fehler“, „ergänze einen Abschnitt Publikationen“ oder „kompiliere neu und prüfe das PDF“.",
-      "toolsTitle": "Der Assistent unterstützt derzeit diese Werkzeuge"
+      }
     },
     "limits": {
       "description": "Wie viel der Oleafly Agent in einem Durchgang erledigen darf, bevor er anhält und auf Sie wartet. Lassen Sie ein Feld leer, um den Standardwert zu behalten.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Tools",
       "loading": "Tools-Einstellungen werden geladen…",
+      "assistant": {
+        "title": "Werkzeuge des Assistenten",
+        "description": "Was der Assistent in einem Chat verwenden kann. Ein ausgeschaltetes Werkzeug bleibt in jedem Projekt aus. Das Etikett zeigt, wann ein Werkzeug vor dem Ausführen nachfragt.",
+        "filter": "Werkzeuge filtern",
+        "groupSwitch": "Alle Werkzeuge in {{group}}",
+        "noMatch": "Kein Werkzeug passt zu diesem Filter"
+      },
       "modelTitle": "Modell für Tools",
       "modelDescription": "Bild zu LaTeX, Formelbilder und gescannte PDFs verwenden dieses Modell. Die automatische Auswahl verwendet Ollama, damit Bilder auf diesem Computer bleiben. Wenn Ollama nicht läuft oder kein Modell hat, das Bilder liest, senden Bild zu LaTeX und Bild zu Typst im Editor das Bild stattdessen an das Modell des Assistenten. Sie können auch einen verbundenen Kommandozeilenagenten wie Claude Code wählen. Er verwendet Ihre eigene Anmeldung und braucht daher keinen API-Schlüssel.",
       "ocrHint": "Für die besten lokalen Ergebnisse laden Sie in Ollama ein OCR-Modell herunter:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Die zuletzt kompilierte Seite anzeigen, wenn Sie in der Bibliothek über ein Projekt fahren.",
         "label": "PDF beim Überfahren anzeigen"
+      },
+      "review": {
+        "label": "PDF-Durchsicht",
+        "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen."
       },
       "html": {
         "title": "Webseiten-Vorschau",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "{{rule}} einschalten"
     },
     "projects": {
-      "empty": "Öffnen Sie ein Projekt, um projektbezogene Begriffe hinzuzufügen.",
+      "empty": "Öffnen Sie ein Projekt, um projektbezogene Begriffe hinzuzufügen",
       "emptyDescription": "Wörter, die für dieses Projekt hinzugefügt werden, überspringt die Korrekturprüfung nur hier",
       "terms_one": "{{used}} / {{limit}} Begriff",
       "terms_other": "{{used}} / {{limit}} Begriffe"
@@ -2554,7 +2563,6 @@
       "title": "Grammatikregeln und ausgeblendete Funde"
     },
     "words": {
-      "emptyCompact": "Noch nichts ignoriert.",
       "emptyTitle": "Noch nichts ignoriert",
       "listAriaLabel": "Ignorierte Wörter",
       "noMatches": "Keine ignorierten Wörter passen zu dieser Suche.",

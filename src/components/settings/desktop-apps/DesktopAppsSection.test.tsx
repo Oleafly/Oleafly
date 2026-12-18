@@ -128,8 +128,8 @@ describe("DesktopAppsSection", () => {
       confirmText: copy.install.confirm,
     });
     await waitFor(() => expect(useSettingsStore.getState().settingsOpen).toBe(false));
-    expect(useSettingsStore.getState().settingsInitialSection).toBe("integrations");
-    expect(useSettingsStore.getState().settingsScrollTarget).toBe("desktop-apps");
+    expect(useSettingsStore.getState().settingsInitialSection).toBe("ai");
+    expect(useSettingsStore.getState().settingsScrollTarget).toBe("ai-desktop-apps");
   });
 
   it("keeps Settings open when the terminal confirmation is declined", async () => {

@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Legg til en samarbeidsserver",
-    "description": "Skriv inn adressen gruppen din ga deg. Oleafly sjekker serveren før du logger inn.",
+    "description": "Skriv inn adressen til en samarbeidsserver, din egen eller en du er invitert til. Oleafly sjekker serveren før du logger inn.",
     "oleaflyDescription": "Den offentlige Oleafly-serveren",
     "addressLabel": "Serveradresse",
     "addressPlaceholder": "collab.example.edu",

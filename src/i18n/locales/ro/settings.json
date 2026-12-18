@@ -353,9 +353,7 @@
         "uses_few": "{{count}} utilizări",
         "uses_other": "{{count}} de utilizări",
         "limit": "Poți salva cel mult {{max}} de instrucțiuni. Șterge una ca să adaugi alta."
-      },
-      "toolsHint": "Cere-i lucruri precum „repară erorile LaTeX”, „adaugă o secțiune Publicații” sau „recompilează și verifică PDF-ul”.",
-      "toolsTitle": "Asistentul acceptă momentan aceste instrumente"
+      }
     },
     "limits": {
       "description": "Cât poate face agentul Oleafly într-un schimb înainte să se oprească și să te aștepte. Lasă un câmp gol ca să păstrezi valoarea implicită.",
@@ -718,6 +716,13 @@
     "tools": {
       "tabLabel": "Instrumente",
       "loading": "Se încarcă setările Instrumentelor…",
+      "assistant": {
+        "title": "Instrumentele asistentului",
+        "description": "Ce poate folosi asistentul într-o conversație. Un instrument dezactivat rămâne dezactivat în toate proiectele. Eticheta arată când un instrument întreabă înainte de a rula.",
+        "filter": "Filtrează instrumentele",
+        "groupSwitch": "Toate instrumentele din {{group}}",
+        "noMatch": "Niciun instrument nu se potrivește filtrului"
+      },
       "modelTitle": "Model pentru Instrumente",
       "modelDescription": "Conversia din imagine în LaTeX, imaginile cu ecuații și fișierele PDF scanate folosesc acest model. Alegerea automată folosește Ollama, așa că imaginile rămân pe acest computer. Dacă Ollama nu rulează sau nu are niciun model care citește imagini, conversiile din imagine în LaTeX și în Typst din editor trimit imaginea la modelul asistentului. Poți alege și un agent din linia de comandă conectat, cum ar fi Claude Code. Folosește propria ta autentificare, deci nu are nevoie de cheie API.",
       "ocrHint": "Pentru cele mai bune rezultate locale, descarcă un model OCR în Ollama:",
@@ -1187,6 +1192,10 @@
       "hoverPreview": {
         "description": "Arată ultima pagină compilată atunci când treci cu mouse-ul peste un proiect din bibliotecă.",
         "label": "Previzualizează PDF-ul la trecerea cu mouse-ul"
+      },
+      "review": {
+        "label": "Revizuirea PDF-ului",
+        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. De asemenea, puteți accepta sau revoca fiecare modificare făcută de asistent."
       },
       "html": {
         "title": "Previzualizarea paginilor web",
@@ -2550,7 +2559,7 @@
       "toggleAriaLabel": "Activează {{rule}}"
     },
     "projects": {
-      "empty": "Deschide un proiect ca să adaugi termeni specifici lui.",
+      "empty": "Deschide un proiect ca să adaugi termeni specifici lui",
       "emptyDescription": "Cuvintele adăugate pentru acest proiect sunt sărite de corector doar aici",
       "terms_one": "{{used}} / {{limit}} termen",
       "terms_few": "{{used}} / {{limit}} termeni",
@@ -2578,7 +2587,6 @@
       "title": "Reguli gramaticale și rezultate ignorate"
     },
     "words": {
-      "emptyCompact": "Încă nu este nimic ignorat.",
       "emptyTitle": "Încă nu este nimic ignorat",
       "listAriaLabel": "Cuvinte ignorate",
       "noMatches": "Niciun cuvânt ignorat nu corespunde acestei căutări.",

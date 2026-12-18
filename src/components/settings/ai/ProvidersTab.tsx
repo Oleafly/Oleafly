@@ -31,6 +31,7 @@ import { OrphanedFavorites } from "./OrphanedFavorites";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { CheckBadge } from "@/components/ui/check-badge";
+import { Collapse } from "@/components/ui/collapse";
 
 export type ProviderStatus = "idle" | "validating" | "valid" | "error";
 
@@ -503,7 +504,7 @@ export function ProvidersTab({
           );
 
           const renderProviderBody = () => (
-            isOpen && (p.id === "ollama" ? (
+            (p.id === "ollama" ? (
               <div className="px-3 pb-3">
                 <OllamaSetup
                   active={isActive}
@@ -660,7 +661,7 @@ export function ProvidersTab({
                 />
               </div>
 
-              {renderProviderBody()}
+              <Collapse open={isOpen}>{renderProviderBody()}</Collapse>
             </div>
           );
         })}

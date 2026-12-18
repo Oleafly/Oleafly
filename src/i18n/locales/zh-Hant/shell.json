@@ -1092,10 +1092,6 @@
         "notFound": "Oleafly 在這台電腦上找不到 PhiTeX，因此 latexmk 專案仍使用 latexmk 編譯。",
         "saveFailed": "無法儲存 PhiTeX 開關。請再試一次。"
       },
-      "pdfReview": {
-        "description": "在編譯好的 PDF 上做註解：選取文字，或在數學式、圖片周圍拖出一個框，然後寫下意見。註解會連同它指向的原始碼行一起傳送給助理。註解只儲存在這台電腦上。也可以接受或還原助理所做的每一處變更。仍在 beta 階段，預設為關閉。",
-        "label": "PDF 審閱"
-      },
       "researchTasks": {
         "description": "代理程式會在專案的副本中自行運作，並把修改留給你審閱。極不穩定：執行可能卡住、失敗，或留下需要手動處理的修改，而且全程都會用掉你的供應商額度。會在「設定」中新增「研究」分區。關閉後會停止所有執行中的任務。預設為關閉，開啟後風險自負。",
         "label": "研究任務",
@@ -1198,7 +1194,7 @@
     "search": {
       "empty": "沒有相符的設定",
       "keywords": {
-        "ai": "助理，聊天，模型，供應商，API 金鑰，代理程式，提示詞，預算，MCP 伺服器",
+        "ai": "助理，聊天，模型，供應商，API 金鑰，代理程式，提示詞，預算，MCP 伺服器，Computer Use，桌面應用程式，Cua",
         "appearance": "主題，深色模式，淺色模式，顏色，色彩，字型，文字大小，縮放，版面配置，視覺化模式，字型類型，段落縮排，左右對齊",
         "collaboration": "伺服器，登入，裝置，成員，維護者，分享，團隊，實驗室，即時編輯，共同編輯，即時，安全性記錄",
         "data": "備份，專案庫資料夾，專案資料夾，儲存空間，磁碟空間，垃圾桶，資源回收筒，刪除專案，檢查點",
@@ -1208,7 +1204,7 @@
         "experimentation": "實驗室，測試版，beta，搶先體驗功能",
         "general": "偏好設定，語言，地區，拼字檢查，拼字，錯字，離線，導覽，終端機指令",
         "help": "關於，版本，更新，更新記錄，新功能，說明文件，支援，社群，Discord，授權條款，當機報告",
-        "integrations": "Zotero，GitHub，GitLab，Gitea，Forgejo，Codeberg，Git 代管，Computer Use，桌面應用程式，Cua，MCP，引用，帳號，連線",
+        "integrations": "Zotero，GitHub，GitLab，Gitea，Forgejo，Codeberg，Git 代管，MCP，引用，帳號，連線",
         "shortcuts": "按鍵綁定，快捷鍵，熱鍵，按鍵，鍵盤",
         "research": "研究 任務 預算 通知 保持喚醒 實驗 執行 research tasks",
         "logs": "記錄檔，錯誤，警告，當機，建置，診斷，疑難排解，匯出記錄檔，偵錯，log，logs，app.log",
@@ -1439,6 +1435,7 @@
     "versioning": "版本管理",
     "viewFile": "檢視檔案",
     "views": {
+      "label": "檢視",
       "editor": "原始碼檢視",
       "pdf": "PDF 檢視",
       "split": "分割檢視"

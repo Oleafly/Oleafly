@@ -1678,6 +1678,44 @@ describe("LanguageServiceClient change pacing", () => {
     await vi.advanceTimersByTimeAsync(300);
     expect(client.state).toBe("error");
   });
+
+  it("counts quiet time from the last thing it asked or told the server", async () => {
+    const { client } = await pacedClient({ hoverProvider: true });
+    await vi.advanceTimersByTimeAsync(90_000);
+    expect(client.quietFor()).toBeGreaterThanOrEqual(90_000);
+
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a");
+    expect(client.quietFor()).toBe(0);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(client.quietFor()).toBe(0);
+    await vi.advanceTimersByTimeAsync(50_000);
+    expect(client.quietFor()).toBe(50_000);
+
+    void client
+      .requestHover({ textDocument: { uri: MAIN_URI }, position: { line: 0, character: 1 } })
+      .catch(() => {});
+    expect(client.quietFor()).toBe(0);
+    vi.setSystemTime(Date.now() - 5_000);
+    expect(client.quietFor()).toBe(0);
+  });
+
+  it("asks how long it may stay quiet only while it is ready, and takes a failed answer as no limit", async () => {
+    const { transport, client } = await pacedClient();
+    const refresh = vi.spyOn(transport, "refreshStatus");
+    refresh.mockResolvedValueOnce({ ...transport.status(), letGoAfterMs: 120_000 });
+    await expect(client.letGoAfter()).resolves.toBe(120_000);
+    await expect(client.letGoAfter()).resolves.toBeNull();
+    refresh.mockRejectedValueOnce(new Error("backend gone"));
+    await expect(client.letGoAfter()).resolves.toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(3);
+
+    vi.useRealTimers();
+    const stopping = client.stop();
+    transport.respond(await requestAt(transport, "shutdown"), null);
+    await stopping;
+    await expect(client.letGoAfter()).resolves.toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe("LanguageServiceClient analysis requests", () => {

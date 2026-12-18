@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Loggar",
-    "showLogs": "Visa kompileringsloggar",
-    "showPdf": "Visa PDF-förhandsvisning",
     "askAi": "Fråga AI",
     "more": "Fler reglage för förhandsvisningen",
     "duration": "{{seconds}} s",
     "failed": "Misslyckades",
     "compiledWithErrors": "Kompilerad med fel",
     "compiledWithWarnings": "Kompilerad med varningar",
-    "compiledSuccessfully": "Kompilerad utan problem"
+    "compiledSuccessfully": "Kompilerad utan problem",
+    "resultIn": "{{result}} på {{time}}",
+    "export": "Exportera"
   },
   "pageLayout": {
     "group": "Sidlayout",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Ladda ner bild",
     "downloadPdf": "Ladda ner PDF",
-    "downloadDisplayedPdf": "Ladda ner den visade PDF:en",
     "downloadStalePdf": "Ladda ner den inaktuella PDF:en",
     "saveImage": "Spara bilden i projektet",
     "savePdf": "Spara PDF:en i projektet",
     "invert": "Invertera färgerna i PDF-förhandsvisningen",
-    "restoreColors": "Återställ färgerna",
     "readerView": "Läsvy",
-    "exitReaderView": "Lämna läsvyn",
     "rotate": "Rotera medurs",
-    "rotateTooltip": "Rotera PDF:en medurs (90°). Just nu {{degrees}}°",
     "openWindow": "Öppna PDF:en i ett nytt fönster",
     "keepAbove": "Håll ovanför huvudfönstret",
     "hideToolbar": "Dölj verktygsfältet",
@@ -308,5 +304,9 @@
     "end": "Avsluta presentationen",
     "blank": "Publikens skärm är tom. Tryck på B för att visa bilderna.",
     "toggleBlank": "Töm publikens skärm"
+  },
+  "modes": {
+    "label": "Förhandsvisningsläge",
+    "pdf": "PDF"
   }
 }

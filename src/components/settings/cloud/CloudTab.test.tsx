@@ -998,3 +998,61 @@ describe("CloudTab providers", () => {
     expect(await screen.findByRole("group", { name: "Choose where to sync" })).toBeInTheDocument();
   });
 });
+
+describe("CloudTab account card", () => {
+  it("shows the sign-in steps under the notice while connecting again", async () => {
+    serve(cloudState({ status: "revoked" }));
+    mocks.cloud.cloudConnectBegin.mockResolvedValue({ flowId: "f2", authUrl: "https://www.dropbox.com/oauth2/authorize", paste: false });
+    mocks.cloud.cloudConnectWait.mockReturnValue(new Promise(() => {}));
+    render(<CloudTab />);
+    const banner = await screen.findByTestId("cloud-revoked");
+    await userEvent.click(within(banner).getByRole("button", { name: "Connect again" }));
+    expect(await screen.findByTestId("cloud-connect-panel")).toBeInTheDocument();
+    expect(within(banner).queryByRole("button", { name: "Connect again" })).toBeNull();
+  });
+
+  it("says why connecting again failed and offers it again", async () => {
+    serve(cloudState({ status: "revoked" }));
+    mocks.cloud.cloudConnectBegin.mockRejectedValue("The browser could not be opened.");
+    render(<CloudTab />);
+    const banner = await screen.findByTestId("cloud-revoked");
+    await userEvent.click(within(banner).getByRole("button", { name: "Connect again" }));
+    expect(await screen.findByText("The browser could not be opened.")).toBeInTheDocument();
+    expect(screen.queryByTestId("cloud-connect-panel")).toBeNull();
+    expect(within(banner).getByRole("button", { name: "Connect again" })).toBeEnabled();
+  });
+
+  it("closes the S3 keys form for ended access when it is cancelled", async () => {
+    serve(cloudState({ status: "revoked", provider: "s3", email: S3_LABEL }));
+    render(<CloudTab />);
+    const banner = await screen.findByTestId("cloud-revoked");
+    await userEvent.click(within(banner).getByRole("button", { name: "Connect again" }));
+    const form = screen.getByTestId("cloud-s3-form");
+    await userEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByTestId("cloud-s3-form")).toBeNull();
+    expect(within(banner).getByRole("button", { name: "Connect again" })).toBeInTheDocument();
+  });
+
+  it("keeps this computer's settings from the put-off choice", async () => {
+    serve(cloudState());
+    useCloudStore.setState({ settingsChoice: { values: { a: 1 }, stamp: "6", deferred: true } });
+    render(<CloudTab />);
+    const notice = await screen.findByTestId("cloud-settings-waiting");
+    await userEvent.click(within(notice).getByRole("button", { name: "Keep this computer's settings" }));
+    expect(mocks.cloud.cloudSettingsKeepLocal).toHaveBeenCalledWith({});
+    expect(mocks.cloud.cloudSettingsApplied).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByTestId("cloud-settings-waiting")).toBeNull());
+  });
+
+  it("stays connected when the disconnect is cancelled", async () => {
+    serve(cloudState());
+    render(<CloudTab />);
+    await userEvent.click(await screen.findByTestId("cloud-advanced-toggle"));
+    await userEvent.click(within(await screen.findByTestId("cloud-disconnect-row")).getByTestId("cloud-disconnect"));
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Cancel/ }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(mocks.cloud.cloudDisconnect).not.toHaveBeenCalled();
+    expect(screen.getByTestId("cloud-provider-dropbox")).toBeInTheDocument();
+  });
+});

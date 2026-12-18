@@ -73,6 +73,7 @@ import { PaperReviewPanel } from "@/components/tools/PaperReviewPanel";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { EmptyIntro } from "@/components/ui/empty";
+import { Collapse } from "@/components/ui/collapse";
 
 const SUGGESTIONS = [
   {
@@ -804,81 +805,79 @@ export function LiteratureSearchPanel() {
         </div>
       </div>
 
-      {filtersOpen && (
-        <div className="mt-3 space-y-3 rounded-md border bg-background/80 p-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <label
-              htmlFor="literature-year-from"
-              className="grid gap-1.5 text-xs font-medium text-muted-foreground"
-            >
-              {t(($) => $.researchTools.literature.yearFrom)}
-              <PublicationYearSelect
-                id="literature-year-from"
-                value={yearFrom}
-                onValueChange={setYearFrom}
-                maximum={
-                  yearTo === ANY_PUBLICATION_YEAR
-                    ? undefined
-                    : Number(yearTo)
-                }
-              />
-            </label>
-            <label
-              htmlFor="literature-year-to"
-              className="grid gap-1.5 text-xs font-medium text-muted-foreground"
-            >
-              {t(($) => $.researchTools.literature.yearTo)}
-              <PublicationYearSelect
-                id="literature-year-to"
-                value={yearTo}
-                onValueChange={setYearTo}
-                minimum={
-                  yearFrom === ANY_PUBLICATION_YEAR
-                    ? undefined
-                    : Number(yearFrom)
-                }
-              />
-            </label>
-            <label
-              htmlFor="literature-result-limit"
-              className="grid gap-1.5 text-xs font-medium text-muted-foreground"
-            >
-              {t(($) => $.researchTools.literature.resultsPerSource)}
-              <Select value={limit} onValueChange={setLimit}>
-                <SelectTrigger
-                  id="literature-result-limit"
-                  className="h-9 w-32 text-sm"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="8">
-                    {t(($) => $.researchTools.literature.resultOption, { results: 8 })}
-                  </SelectItem>
-                  <SelectItem value="12">
-                    {t(($) => $.researchTools.literature.resultOption, { results: 12 })}
-                  </SelectItem>
-                  <SelectItem value="20">
-                    {t(($) => $.researchTools.literature.resultOption, { results: 20 })}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </label>
-            <label
-              htmlFor="literature-open-access"
-              className="mb-0.5 flex h-9 items-center gap-2.5 rounded-md border px-3 text-xs font-medium text-muted-foreground"
-            >
-              <Switch
-                id="literature-open-access"
-                checked={openAccessOnly}
-                onCheckedChange={setOpenAccessOnly}
-                aria-label={t(($) => $.researchTools.literature.openAccessOnly)}
-              />
-              {t(($) => $.researchTools.literature.openAccessOnly)}
-            </label>
-          </div>
+      <Collapse open={filtersOpen} className="mt-3 space-y-3 rounded-md border bg-background/80 p-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <label
+            htmlFor="literature-year-from"
+            className="grid gap-1.5 text-xs font-medium text-muted-foreground"
+          >
+            {t(($) => $.researchTools.literature.yearFrom)}
+            <PublicationYearSelect
+              id="literature-year-from"
+              value={yearFrom}
+              onValueChange={setYearFrom}
+              maximum={
+                yearTo === ANY_PUBLICATION_YEAR
+                  ? undefined
+                  : Number(yearTo)
+              }
+            />
+          </label>
+          <label
+            htmlFor="literature-year-to"
+            className="grid gap-1.5 text-xs font-medium text-muted-foreground"
+          >
+            {t(($) => $.researchTools.literature.yearTo)}
+            <PublicationYearSelect
+              id="literature-year-to"
+              value={yearTo}
+              onValueChange={setYearTo}
+              minimum={
+                yearFrom === ANY_PUBLICATION_YEAR
+                  ? undefined
+                  : Number(yearFrom)
+              }
+            />
+          </label>
+          <label
+            htmlFor="literature-result-limit"
+            className="grid gap-1.5 text-xs font-medium text-muted-foreground"
+          >
+            {t(($) => $.researchTools.literature.resultsPerSource)}
+            <Select value={limit} onValueChange={setLimit}>
+              <SelectTrigger
+                id="literature-result-limit"
+                className="h-9 w-32 text-sm"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="8">
+                  {t(($) => $.researchTools.literature.resultOption, { results: 8 })}
+                </SelectItem>
+                <SelectItem value="12">
+                  {t(($) => $.researchTools.literature.resultOption, { results: 12 })}
+                </SelectItem>
+                <SelectItem value="20">
+                  {t(($) => $.researchTools.literature.resultOption, { results: 20 })}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </label>
+          <label
+            htmlFor="literature-open-access"
+            className="mb-0.5 flex h-9 items-center gap-2.5 rounded-md border px-3 text-xs font-medium text-muted-foreground"
+          >
+            <Switch
+              id="literature-open-access"
+              checked={openAccessOnly}
+              onCheckedChange={setOpenAccessOnly}
+              aria-label={t(($) => $.researchTools.literature.openAccessOnly)}
+            />
+            {t(($) => $.researchTools.literature.openAccessOnly)}
+          </label>
         </div>
-      )}
+      </Collapse>
 
       {offline && (
         <div className="mt-3 flex items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-800 dark:text-amber-300">

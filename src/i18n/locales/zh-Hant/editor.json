@@ -1919,5 +1919,36 @@
       "info": "資訊：{{message}}",
       "hint": "提示：{{message}}"
     }
+  },
+  "statusLine": {
+    "label": "編輯器狀態",
+    "position": "第 <n>{{line}}</n> 行，第 <n>{{column}}</n> 欄",
+    "positionSelected_other": "第 <n>{{line}}</n> 行，第 <n>{{column}}</n> 欄（已選取 <n>{{selected}}</n>）",
+    "positionLabel": "第 {{line}} 行，第 {{column}} 欄",
+    "positionLabelSelected_other": "第 {{line}} 行，第 {{column}} 欄，已選取 {{selected}} 個字元",
+    "goToLine": "前往指定行",
+    "goToLinePlaceholder": "行號，或行號與欄號（如 42:7）",
+    "goToLineRange": "{{first}} 到 {{last}}",
+    "errors_other": "{{count}} 個錯誤",
+    "warnings_other": "{{count}} 個警告",
+    "info_other": "{{count}} 則資訊",
+    "noProblems": "沒有問題",
+    "showLog": "顯示編譯記錄檔",
+    "words_other": "<n>{{words}}</n> 字",
+    "selectedWords_other": "<n>{{selected}}</n>/<n>{{words}}</n> 字",
+    "showProjectInfo": "顯示專案資訊",
+    "spelling": "拼字 <n>{{issues}}</n>",
+    "spellingIssues_other": "{{count}} 個拼字問題",
+    "nextSpelling": "前往下一個拼字問題",
+    "proofreading": "校對 <n>{{issues}}</n>",
+    "proofreadingIssues_other": "{{count}} 個文法或風格問題",
+    "nextProofreading": "前往下一個文法或風格問題",
+    "compileOptions": "編譯器與編譯選項",
+    "spaces": "空格：<n>{{size}}</n>",
+    "indentSize": "縮排大小",
+    "indentSpaces_other": "{{count}} 個空格",
+    "encoding": "UTF-8",
+    "encodingNote": "檔案以 UTF-8 編碼讀取和寫入",
+    "more": "更多"
   }
 }

@@ -17,6 +17,7 @@ import { formatNumber } from "@/lib/intl";
 import type { CommandPolicy, MetricGoal, ResearchBrief, RunProfile } from "@/lib/research-tasks";
 import { useSettingsStore } from "@/store/settings";
 import { DesktopAppsBriefField } from "./DesktopAppsBriefField";
+import { Collapse } from "@/components/ui/collapse";
 
 export const TIME_BUDGET_OPTIONS = [30, 60, 120, 240, 480, 720, 1440];
 const RUN_TIMEOUT_OPTIONS: Record<RunProfile, number[]> = {
@@ -581,161 +582,159 @@ export function BriefFields({
         </p>
       ) : null}
 
-      {open ? (
-        <div className="grid gap-4 border-l pl-3">
-          <div className="grid gap-1.5">
-            <label htmlFor={fieldId("scope")} className="text-xs font-medium">
-              {t(($) => $.researchTools.brief.scopeLabel)}
-            </label>
-            <Input
-              id={fieldId("scope")}
-              disabled={disabled}
-              value={brief.scope}
-              maxLength={2_000}
-              onChange={(event) => update({ scope: event.target.value })}
-            />
-          </div>
-
-          <div className="grid gap-1.5">
-            <label htmlFor={fieldId("constraints")} className="text-xs font-medium">
-              {t(($) => $.researchTools.brief.constraintsLabel)}
-            </label>
-            <Textarea
-              id={fieldId("constraints")}
-              disabled={disabled}
-              value={brief.constraints}
-              maxLength={2_000}
-              rows={2}
-              onChange={(event) => update({ constraints: event.target.value })}
-            />
-          </div>
-
-          <MetricField {...field} error={errors.metric} />
-
-          <label htmlFor={fieldId("plan")} className="flex items-start gap-2 text-xs">
-            <Checkbox
-              id={fieldId("plan")}
-              disabled={disabled}
-              checked={brief.reviewPlanFirst}
-              onCheckedChange={(next) => update({ reviewPlanFirst: next === true })}
-            />
-            <span>
-              <span className="font-medium">{t(($) => $.researchTools.brief.reviewPlan)}</span>
-              <span className="block text-muted-foreground">{t(($) => $.researchTools.brief.reviewPlanHint)}</span>
-            </span>
+      <Collapse open={open} className="grid gap-4 border-l pl-3">
+        <div className="grid gap-1.5">
+          <label htmlFor={fieldId("scope")} className="text-xs font-medium">
+            {t(($) => $.researchTools.brief.scopeLabel)}
           </label>
-
-          <div className="grid gap-1.5">
-            <label htmlFor={fieldId("commands")} className="text-xs font-medium">
-              {t(($) => $.researchTools.brief.commandsLabel)}
-            </label>
-            <Select
-              value={brief.permissions.commands}
-              disabled={disabled}
-              onValueChange={(commands) =>
-                update({ permissions: { ...brief.permissions, commands: commands as CommandPolicy } })
-              }
-            >
-              <SelectTrigger id={fieldId("commands")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="allow">{t(($) => $.researchTools.brief.commandsAllow)}</SelectItem>
-                <SelectItem value="ask">{t(($) => $.researchTools.brief.commandsAsk)}</SelectItem>
-                <SelectItem value="off">{t(($) => $.researchTools.brief.commandsOff)}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <label htmlFor={fieldId("network")} className="flex items-start gap-2 text-xs">
-            <Checkbox
-              id={fieldId("network")}
-              disabled={disabled || brief.permissions.commands === "off"}
-              checked={brief.permissions.network}
-              onCheckedChange={(next) =>
-                update({ permissions: { ...brief.permissions, network: next === true } })
-              }
-            />
-            <span>
-              <span className="font-medium">{t(($) => $.researchTools.brief.network)}</span>
-              <span className="block text-muted-foreground">{t(($) => $.researchTools.brief.networkHint)}</span>
-            </span>
-          </label>
-
-          <DesktopAppsBriefField
-            id={fieldId("desktop-apps")}
+          <Input
+            id={fieldId("scope")}
             disabled={disabled}
-            unattended={unattended}
-            checked={brief.permissions.desktopApps}
-            onCheckedChange={(desktopApps) => update({ permissions: { ...brief.permissions, desktopApps } })}
-            onOpenSettings={onOpenSettings}
-          />
-
-          <BudgetFields
-            {...field}
-            errors={errors}
-            costText={costText}
-            onCostTextChange={setCostText}
-            runsText={runsText}
-            onRunsTextChange={setRunsText}
-          />
-
-          <div className="grid gap-1.5">
-            <label htmlFor={fieldId("profile")} className="text-xs font-medium">
-              {t(($) => $.researchTools.brief.profileLabel)}
-            </label>
-            <Select
-              value={brief.profile}
-              disabled={disabled}
-              onValueChange={(value) => {
-                const profile = value as RunProfile;
-                const options = RUN_TIMEOUT_OPTIONS[profile];
-                const timeout = options.includes(brief.budget.runTimeoutMinutes)
-                  ? brief.budget.runTimeoutMinutes
-                  : options[Math.min(2, options.length - 1)];
-                onChange({ ...brief, profile, budget: { ...brief.budget, runTimeoutMinutes: timeout } });
-              }}
-            >
-              <SelectTrigger id={fieldId("profile")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="analysis">{t(($) => $.researchTools.brief.profileAnalysis)}</SelectItem>
-                <SelectItem value="training">{t(($) => $.researchTools.brief.profileTraining)}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              {brief.profile === "training"
-                ? t(($) => $.researchTools.brief.profileTrainingHint)
-                : t(($) => $.researchTools.brief.profileAnalysisHint)}
-            </p>
-          </div>
-
-          <ComputeField {...field} computeTargets={computeTargets} renderCompute={renderCompute} />
-
-          <StartField
-            disabled={disabled}
-            fieldId={fieldId}
-            runAfter={runAfter}
-            onRunAfterChange={onRunAfterChange}
-            startText={startText}
-            onStartTextChange={setStartText}
-            startAsText={startAsText}
-            startProblem={startProblem}
-            onDropDesktopApps={dropDesktopApps}
-          />
-
-          <KeepRunningField
-            disabled={disabled}
-            fieldId={fieldId}
-            keepRunning={keepRunning}
-            onKeepRunningChange={onKeepRunningChange}
-            backgroundEnabled={backgroundEnabled}
-            onDropDesktopApps={dropDesktopApps}
-            onOpenSettings={onOpenSettings}
+            value={brief.scope}
+            maxLength={2_000}
+            onChange={(event) => update({ scope: event.target.value })}
           />
         </div>
-      ) : null}
+
+        <div className="grid gap-1.5">
+          <label htmlFor={fieldId("constraints")} className="text-xs font-medium">
+            {t(($) => $.researchTools.brief.constraintsLabel)}
+          </label>
+          <Textarea
+            id={fieldId("constraints")}
+            disabled={disabled}
+            value={brief.constraints}
+            maxLength={2_000}
+            rows={2}
+            onChange={(event) => update({ constraints: event.target.value })}
+          />
+        </div>
+
+        <MetricField {...field} error={errors.metric} />
+
+        <label htmlFor={fieldId("plan")} className="flex items-start gap-2 text-xs">
+          <Checkbox
+            id={fieldId("plan")}
+            disabled={disabled}
+            checked={brief.reviewPlanFirst}
+            onCheckedChange={(next) => update({ reviewPlanFirst: next === true })}
+          />
+          <span>
+            <span className="font-medium">{t(($) => $.researchTools.brief.reviewPlan)}</span>
+            <span className="block text-muted-foreground">{t(($) => $.researchTools.brief.reviewPlanHint)}</span>
+          </span>
+        </label>
+
+        <div className="grid gap-1.5">
+          <label htmlFor={fieldId("commands")} className="text-xs font-medium">
+            {t(($) => $.researchTools.brief.commandsLabel)}
+          </label>
+          <Select
+            value={brief.permissions.commands}
+            disabled={disabled}
+            onValueChange={(commands) =>
+              update({ permissions: { ...brief.permissions, commands: commands as CommandPolicy } })
+            }
+          >
+            <SelectTrigger id={fieldId("commands")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="allow">{t(($) => $.researchTools.brief.commandsAllow)}</SelectItem>
+              <SelectItem value="ask">{t(($) => $.researchTools.brief.commandsAsk)}</SelectItem>
+              <SelectItem value="off">{t(($) => $.researchTools.brief.commandsOff)}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <label htmlFor={fieldId("network")} className="flex items-start gap-2 text-xs">
+          <Checkbox
+            id={fieldId("network")}
+            disabled={disabled || brief.permissions.commands === "off"}
+            checked={brief.permissions.network}
+            onCheckedChange={(next) =>
+              update({ permissions: { ...brief.permissions, network: next === true } })
+            }
+          />
+          <span>
+            <span className="font-medium">{t(($) => $.researchTools.brief.network)}</span>
+            <span className="block text-muted-foreground">{t(($) => $.researchTools.brief.networkHint)}</span>
+          </span>
+        </label>
+
+        <DesktopAppsBriefField
+          id={fieldId("desktop-apps")}
+          disabled={disabled}
+          unattended={unattended}
+          checked={brief.permissions.desktopApps}
+          onCheckedChange={(desktopApps) => update({ permissions: { ...brief.permissions, desktopApps } })}
+          onOpenSettings={onOpenSettings}
+        />
+
+        <BudgetFields
+          {...field}
+          errors={errors}
+          costText={costText}
+          onCostTextChange={setCostText}
+          runsText={runsText}
+          onRunsTextChange={setRunsText}
+        />
+
+        <div className="grid gap-1.5">
+          <label htmlFor={fieldId("profile")} className="text-xs font-medium">
+            {t(($) => $.researchTools.brief.profileLabel)}
+          </label>
+          <Select
+            value={brief.profile}
+            disabled={disabled}
+            onValueChange={(value) => {
+              const profile = value as RunProfile;
+              const options = RUN_TIMEOUT_OPTIONS[profile];
+              const timeout = options.includes(brief.budget.runTimeoutMinutes)
+                ? brief.budget.runTimeoutMinutes
+                : options[Math.min(2, options.length - 1)];
+              onChange({ ...brief, profile, budget: { ...brief.budget, runTimeoutMinutes: timeout } });
+            }}
+          >
+            <SelectTrigger id={fieldId("profile")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="analysis">{t(($) => $.researchTools.brief.profileAnalysis)}</SelectItem>
+              <SelectItem value="training">{t(($) => $.researchTools.brief.profileTraining)}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {brief.profile === "training"
+              ? t(($) => $.researchTools.brief.profileTrainingHint)
+              : t(($) => $.researchTools.brief.profileAnalysisHint)}
+          </p>
+        </div>
+
+        <ComputeField {...field} computeTargets={computeTargets} renderCompute={renderCompute} />
+
+        <StartField
+          disabled={disabled}
+          fieldId={fieldId}
+          runAfter={runAfter}
+          onRunAfterChange={onRunAfterChange}
+          startText={startText}
+          onStartTextChange={setStartText}
+          startAsText={startAsText}
+          startProblem={startProblem}
+          onDropDesktopApps={dropDesktopApps}
+        />
+
+        <KeepRunningField
+          disabled={disabled}
+          fieldId={fieldId}
+          keepRunning={keepRunning}
+          onKeepRunningChange={onKeepRunningChange}
+          backgroundEnabled={backgroundEnabled}
+          onDropDesktopApps={dropDesktopApps}
+          onOpenSettings={onOpenSettings}
+        />
+      </Collapse>
     </div>
   );
 }

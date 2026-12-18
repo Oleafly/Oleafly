@@ -629,7 +629,7 @@
     "command_declined": "MCP sunucusu kaydedilmedi."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver kurulu değil. Ayarlar, Tümleştirmeler, Computer Use bölümünden kurun.",
+    "not_installed": "Cua Driver kurulu değil. Ayarlar, Yapay Zeka Asistanı, Computer Use bölümünden kurun.",
     "too_old": "Cua Driver {{version}} çok eski. {{minimum}} veya daha yeni bir sürüme güncelleyin.",
     "no_app_bundle": "macOS izinlerini tutabilmesi için Cua Driver'ı resmi yükleyiciyle kurun.",
     "change_declined": "Önceki Computer Use ayarlarınızı korudunuz.",

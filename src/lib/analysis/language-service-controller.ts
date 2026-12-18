@@ -44,7 +44,10 @@ import {
   type AnalysisReason,
   type LanguageServiceReasonKey,
 } from "@/lib/analysis/reason";
-import { activateInteractiveLanguageService } from "@/lib/analysis/interactive-language-service";
+import {
+  activateInteractiveLanguageService,
+  restInteractiveLanguageService,
+} from "@/lib/analysis/interactive-language-service";
 import {
   absoluteProjectPath,
   languageServiceStartupKey,
@@ -59,7 +62,7 @@ import {
   profileForServerVersion,
   tinymistOptionsForVersion,
 } from "@/lib/analysis/tinymist-compat";
-import { logError } from "@/lib/log";
+import { logError, logInfo } from "@/lib/log";
 import { languageServiceContribution } from "@/lib/project-intelligence/language-service-contribution";
 import type { ProjectIntelligenceIdentity } from "@/lib/project-intelligence/types";
 import {
@@ -136,6 +139,8 @@ export interface LifecycleLanguageServiceClient {
   changeConfiguration?(settings: JsonValue): Promise<void>;
   saveDocument?(uri: string): Promise<void>;
   didChangeWatchedFiles?(params: DidChangeWatchedFilesParams): Promise<void>;
+  quietFor?(): number;
+  letGoAfter?(): Promise<number | null>;
 }
 
 export interface LanguageServiceProvisioner {
@@ -225,6 +230,7 @@ interface ActiveRuntime {
   restartHandle: unknown;
   stableHandle: unknown;
   intelligenceHandle: unknown;
+  restHandle: unknown;
   intelligenceIdentityKey: string | null;
   deactivateInteractive: (() => void) | null;
   profile: LanguageServiceRuntimeProfile | null;
@@ -232,6 +238,14 @@ interface ActiveRuntime {
   pinnedMain: string | null | undefined;
   stderrTail: string;
 }
+
+const RUNTIME_TIMERS = [
+  "restartHandle",
+  "stableHandle",
+  "intelligenceHandle",
+  "restHandle",
+] as const;
+type RuntimeTimer = (typeof RUNTIME_TIMERS)[number];
 
 interface LastObservedProject {
   projectId: string;
@@ -254,6 +268,7 @@ const SETUP_VERDICT_REUSE_MS = 30_000;
 const LANGUAGE_SERVICE_INTELLIGENCE_DELAY_MS = 400;
 const CHANGE_QUIET_WINDOW_MS = 300;
 const CHANGE_CEILING_MS = 2_000;
+const REST_CHECK_MS = 30_000;
 const LANGUAGE_SERVICE_INTELLIGENCE_TIMEOUT_MS = 8_000;
 const LANGUAGE_SERVICE_COMMAND_TIMEOUT_MS = 5_000;
 const STDERR_TAIL_CHARS = 2_000;
@@ -726,6 +741,7 @@ export class LanguageServiceController {
     resolved: ResolvedRuntimeStart;
   } | null = null;
   private restartAttempts = 0;
+  private resting = false;
   private forcedRestartToken: number | null = null;
   private tinymistDownload: { version: string } | null = null;
   private tinymistFailure: {
@@ -1548,6 +1564,7 @@ export class LanguageServiceController {
     operation: number,
   ): Promise<void> {
     const token = ++this.runtimeToken;
+    this.resting = false;
     const client = this.createClient(kind, desired.projectId);
     const settings = this.settingsSource.get();
     const runtime: ActiveRuntime = {
@@ -1571,6 +1588,7 @@ export class LanguageServiceController {
       restartHandle: null,
       stableHandle: null,
       intelligenceHandle: null,
+      restHandle: null,
       intelligenceIdentityKey: null,
       deactivateInteractive: null,
       profile: runtimeProfile,
@@ -2068,6 +2086,79 @@ export class LanguageServiceController {
         restartAttempt: 0,
       });
     }, this.restartStableWindowMs);
+    this.scheduleRestCheck(runtime);
+  }
+
+  private scheduleRestCheck(
+    runtime: ActiveRuntime,
+    delayMs = REST_CHECK_MS,
+  ): void {
+    if (!runtime.client.quietFor || !runtime.client.letGoAfter) return;
+    this.clearTimers(runtime, "restHandle");
+    runtime.restHandle = this.scheduler.setTimeout(() => {
+      runtime.restHandle = null;
+      void this.restIfQuiet(runtime);
+    }, delayMs);
+  }
+
+  private mayRest(runtime: ActiveRuntime): boolean {
+    return (
+      !this.disposed &&
+      runtime === this.runtime &&
+      !runtime.expectedStop &&
+      !runtime.failed
+    );
+  }
+
+  private async restIfQuiet(runtime: ActiveRuntime): Promise<void> {
+    if (!this.mayRest(runtime)) return;
+    const quiet = () => runtime.client.quietFor?.() ?? 0;
+    const limit =
+      runtime.ready && quiet() >= REST_CHECK_MS
+        ? await Promise.resolve(runtime.client.letGoAfter?.()).catch(() => null)
+        : null;
+    if (!this.mayRest(runtime)) return;
+    if (limit === null || limit === undefined || !runtime.ready) {
+      this.scheduleRestCheck(runtime);
+      return;
+    }
+    const left = limit - quiet();
+    if (left > 0) {
+      this.scheduleRestCheck(runtime, Math.min(left, REST_CHECK_MS));
+      return;
+    }
+    this.work = this.work.then(() => this.rest(runtime, limit));
+  }
+
+  private async rest(runtime: ActiveRuntime, limit: number): Promise<void> {
+    if (!this.mayRest(runtime) || !runtime.ready) return;
+    if ((runtime.client.quietFor?.() ?? 0) < limit) {
+      this.scheduleRestCheck(runtime);
+      return;
+    }
+    this.resting = true;
+    restInteractiveLanguageService(runtime, () => this.wake());
+    try {
+      await this.teardownRuntime(runtime);
+    } catch {
+      if (this.runtime?.cleanupFailed) {
+        this.publishUnavailable(
+          safeCleanupFailure(),
+          LANGUAGE_SERVICE_DISPOSE_ANALYSIS_REASON,
+        );
+      }
+      return;
+    }
+    void logInfo(
+      `language service ${runtime.kind}`,
+      `stopped after ${Math.round(limit / 1000)} quiet seconds to free its memory. It starts again when the editor is used.`,
+    );
+  }
+
+  private wake(): void {
+    if (this.disposed || !this.desired || !this.resting) return;
+    this.resting = false;
+    this.enqueueReconcile(this.operationToken);
   }
 
   private runtimeKey(
@@ -2341,14 +2432,7 @@ export class LanguageServiceController {
     runtime.ready = false;
     runtime.deactivateInteractive?.();
     runtime.deactivateInteractive = null;
-    if (runtime.stableHandle !== null) {
-      this.scheduler.clearTimeout(runtime.stableHandle);
-      runtime.stableHandle = null;
-    }
-    if (runtime.intelligenceHandle !== null) {
-      this.scheduler.clearTimeout(runtime.intelligenceHandle);
-      runtime.intelligenceHandle = null;
-    }
+    this.clearTimers(runtime, "stableHandle", "intelligenceHandle", "restHandle");
     const failure = normalizeAnalysisFailure(
       event.error ?? analysisReasonError({ key: "processExited" }),
     );
@@ -2395,18 +2479,7 @@ export class LanguageServiceController {
     if (!runtime) return;
     runtime.cleanupFailed = false;
     runtime.expectedStop = true;
-    if (runtime.restartHandle !== null) {
-      this.scheduler.clearTimeout(runtime.restartHandle);
-      runtime.restartHandle = null;
-    }
-    if (runtime.stableHandle !== null) {
-      this.scheduler.clearTimeout(runtime.stableHandle);
-      runtime.stableHandle = null;
-    }
-    if (runtime.intelligenceHandle !== null) {
-      this.scheduler.clearTimeout(runtime.intelligenceHandle);
-      runtime.intelligenceHandle = null;
-    }
+    this.clearTimers(runtime, ...RUNTIME_TIMERS);
     runtime.unsubscribe();
     runtime.deactivateInteractive?.();
     runtime.deactivateInteractive = null;
@@ -2442,23 +2515,23 @@ export class LanguageServiceController {
   private detachRuntime(runtime: ActiveRuntime | null): void {
     if (!runtime || runtime.expectedStop) return;
     runtime.expectedStop = true;
-    if (runtime.restartHandle !== null) {
-      this.scheduler.clearTimeout(runtime.restartHandle);
-      runtime.restartHandle = null;
-    }
-    if (runtime.stableHandle !== null) {
-      this.scheduler.clearTimeout(runtime.stableHandle);
-      runtime.stableHandle = null;
-    }
-    if (runtime.intelligenceHandle !== null) {
-      this.scheduler.clearTimeout(runtime.intelligenceHandle);
-      runtime.intelligenceHandle = null;
-    }
+    this.clearTimers(runtime, ...RUNTIME_TIMERS);
     runtime.unsubscribe();
     runtime.deactivateInteractive?.();
     runtime.deactivateInteractive = null;
     runtime.coordinator?.dispose();
     runtime.coordinator = null;
+  }
+
+  private clearTimers(
+    runtime: ActiveRuntime,
+    ...timers: readonly RuntimeTimer[]
+  ): void {
+    for (const timer of timers) {
+      if (runtime[timer] === null) continue;
+      this.scheduler.clearTimeout(runtime[timer]);
+      runtime[timer] = null;
+    }
   }
 
   private cancelRestart(): void {

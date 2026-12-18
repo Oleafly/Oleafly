@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { gotoLine, searchKeymap } from "@codemirror/search";
 import { EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, keymap, runScopeHandlers } from "@codemirror/view";
 import {
   EDITOR_COMMANDS,
   EDITOR_COMMAND_IDS,
   deleteLineCommand,
   duplicateSelection,
   editorCommandKeymap,
+  editorSearchKeymap,
+  goToLine,
   lowercaseSelection,
+  setGoToLineHost,
   titleCaseSelection,
   uppercaseSelection,
 } from "./editor-commands";
@@ -34,6 +38,7 @@ function mount(doc: string, selection?: { anchor: number; head?: number }): Edit
 afterEach(() => {
   view?.destroy();
   view = null;
+  setGoToLineHost(null);
 });
 
 describe("case commands", () => {
@@ -125,5 +130,58 @@ describe("editorCommandKeymap", () => {
     for (const id of EDITOR_COMMAND_IDS) {
       expect(typeof EDITOR_COMMANDS[id]).toBe("function");
     }
+  });
+});
+
+describe("go to line", () => {
+  function press(target: EditorView, key: string, modifiers: KeyboardEventInit = {}): boolean {
+    return runScopeHandlers(target, new KeyboardEvent("keydown", { key, ...modifiers }), "editor");
+  }
+
+  function mountWithKeys(): EditorView {
+    view = new EditorView({
+      state: EditorState.create({
+        doc: "one\ntwo\nthree",
+        extensions: keymap.of([...editorCommandKeymap({ gotoLine: "Ctrl-g" }), ...editorSearchKeymap]),
+      }),
+      parent: document.body,
+    });
+    return view;
+  }
+
+  it("hands the command to the host and never opens CodeMirror's own panel", () => {
+    const host = vi.fn(() => true);
+    setGoToLineHost(host);
+    const editor = mountWithKeys();
+
+    expect(press(editor, "g", { ctrlKey: true })).toBe(true);
+    expect(press(editor, "g", { ctrlKey: true, altKey: true })).toBe(true);
+    expect(host).toHaveBeenCalledTimes(2);
+    expect(host).toHaveBeenCalledWith(editor);
+    expect(editor.dom.querySelector(".cm-goto-line")).toBeNull();
+    expect(editor.dom.querySelector(".cm-panel")).toBeNull();
+  });
+
+  it("does nothing without a host or when the host declines", () => {
+    const editor = mountWithKeys();
+    expect(goToLine(editor)).toBe(false);
+    setGoToLineHost(() => false);
+    expect(goToLine(editor)).toBe(false);
+    press(editor, "g", { ctrlKey: true, altKey: true });
+    expect(editor.dom.querySelector(".cm-goto-line")).toBeNull();
+  });
+
+  it("replaces CodeMirror's command in the search keys and the command list", () => {
+    expect(searchKeymap.some((binding) => binding.run === gotoLine)).toBe(true);
+    expect(editorSearchKeymap.some((binding) => binding.run === gotoLine)).toBe(false);
+    expect(editorSearchKeymap.find((binding) => binding.key === "Mod-Alt-g")?.run).toBe(goToLine);
+    expect(editorSearchKeymap).toHaveLength(searchKeymap.length);
+    expect(EDITOR_COMMANDS.gotoLine).toBe(goToLine);
+  });
+
+  it("checks for the dialog CodeMirror's own command would show", () => {
+    const editor = mountWithKeys();
+    gotoLine(editor);
+    expect(editor.dom.querySelector(".cm-goto-line")).not.toBeNull();
   });
 });

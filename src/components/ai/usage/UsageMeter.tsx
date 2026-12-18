@@ -6,7 +6,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { lazy } from "@/lib/preloadable";
 import { ContextRing } from "./ContextRing";
 import type { UsageSnapshot } from "./types";
-import { usageTooltipLine } from "./usage-tone";
+import { hasUsage, usageTooltipLine } from "./usage-tone";
 
 const UsagePopover = lazy(() => import("./UsagePopover").then((module) => ({ default: module.UsagePopover })), {
   warm: true,
@@ -24,6 +24,7 @@ export function UsageMeter({
   refreshing?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
+  if (!hasUsage(snapshot)) return null;
   return (
     <span data-testid="ai-usage-meter" className="inline-flex shrink-0">
       <Tooltip label={usageTooltipLine(snapshot) ?? t(($) => $.ai.usage.tooltip)} side="top">

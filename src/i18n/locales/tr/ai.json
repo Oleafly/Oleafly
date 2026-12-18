@@ -358,12 +358,6 @@
     "messages_other": "{{count}} ileti",
     "deleteAriaLabel": "{{title}} sohbetini sil",
     "deleteTitle": "Sohbeti sil",
-    "relative": {
-      "justNow": "az önce",
-      "minutes": "{{count}} dk önce",
-      "hours": "{{count}} sa önce",
-      "days": "{{count}} gün önce"
-    },
     "skipped_one": "{{count}} sohbet yüklenemedi. Sohbet diskte duruyor.",
     "skipped_other": "{{count}} sohbet yüklenemedi. Sohbetler diskte duruyor.",
     "openFailed": "Bu sohbet açılamadı.",
@@ -401,6 +395,9 @@
       "literatureSearch": "OpenAlex'te anahtar sözcükle makale arar, anahtar gerekmez.",
       "verifyCitation": "Bir DOI'yi veya başlığı doi.org ya da Crossref üzerinden doğrulanmış BibTeX'e dönüştürür.",
       "projectLibrarySearch": "Projenin kendi metninde ve notlarında anahtar sözcükle arar.",
+      "listResearchRoots": "Bu projeye bağlı araştırma klasörlerini listeler.",
+      "listResearchRootFiles": "Bağlı bir araştırma klasöründeki dosyaları listeler.",
+      "readResearchRootFile": "Bağlı bir araştırma klasöründeki bir metin dosyasını okur.",
       "previewFigure": "Bir TikZ veya CeTZ şeklini tek başına işler ve sonucu sohbette gösterir.",
       "insertFigure": "Bitmiş şekli imlecin olduğu yere başlık ve etiketle ekler, figures/ altına bir PNG kaydeder.",
       "loadImage": "Projede zaten bulunan bir görsele bakar.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Overleaf projelerini derleyicileri ve ana dosyalarıyla birlikte kitaplığınıza aktarır.",
       "openOverleafLive": "Bir Overleaf projesini canlı düzenleme için açar, proje henüz kitaplığınızda değilse önce içe aktarır."
     },
-    "disableAll": "Tümünü kapat",
-    "emptyContext": "Bu bağlamda kullanılabilir araç yok.",
     "enableAll": "Tümünü aç",
     "enableTool": "{{name}} aracını aç",
     "enabledCount": "{{total}} araçtan {{enabled}} tanesi açık",
@@ -440,7 +435,6 @@
       "skills": "Beceriler",
       "system": "Sistem"
     },
-    "managerHeading": "Araçlar",
     "noDescription": "Açıklama verilmedi.",
     "notes": {
       "latexOnly": "Yalnızca LaTeX projeleri",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Deneysel Özellikler bölümündeki Overleaf ile canlı düzenleme ayarı gerekir"
     },
     "sourceGroups": {
-      "figure": "Şekil",
-      "mcp": "MCP",
-      "project": "Proje araçları",
-      "skills": "Beceriler"
-    },
-    "table": {
-      "tool": "Araç",
-      "whatItDoes": "Ne yapar",
-      "asksFirst": "Önce sorar"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Projenin daha eski bir sürümünden başlatıldı",
     "recentUntitled": "Yeni sohbet",
     "recentStaleBadge": "Eski sürüm",
-    "recentMessages_one": "{{count}} ileti",
-    "recentMessages_other": "{{count}} ileti",
     "showAllHistory": "Tüm geçmişi göster ({{count}})"
   },
   "research": {

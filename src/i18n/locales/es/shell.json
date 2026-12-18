@@ -1120,10 +1120,6 @@
         "notFound": "Oleafly no encuentra PhiTeX en este equipo, así que los proyectos con latexmk se siguen compilando con latexmk.",
         "saveFailed": "No se pudo guardar el ajuste de PhiTeX. Inténtalo de nuevo."
       },
-      "pdfReview": {
-        "description": "Anota el PDF compilado: selecciona texto o arrastra un recuadro alrededor de una ecuación o figura y escribe un comentario. Envía tus anotaciones al asistente con las líneas de la fuente a las que apuntan. Las anotaciones se quedan en este equipo. También puedes aceptar o revertir cada cambio que haga el asistente. Desactivado de forma predeterminada mientras siga en beta.",
-        "label": "Revisión del PDF"
-      },
       "researchTasks": {
         "description": "Un agente trabaja por su cuenta en una copia del proyecto y deja sus cambios para que los revises. Muy inestable: las ejecuciones pueden quedarse atascadas, fallar o dejar cambios que tendrás que arreglar a mano, y consumen la cuota de tu proveedor todo el tiempo. Añade una sección Investigación a los Ajustes. Al desactivarlo se detienen todas las tareas en curso. Desactivado por omisión. Actívalo por tu cuenta y riesgo.",
         "label": "Tareas de investigación",
@@ -1230,7 +1226,7 @@
     "search": {
       "empty": "Ningún ajuste coincide",
       "keywords": {
-        "ai": "asistente, chat, modelos, proveedores, claves de API, agentes, prompts, instrucciones, presupuesto, servidores MCP",
+        "ai": "asistente, chat, modelos, proveedores, claves de API, agentes, prompts, instrucciones, presupuesto, servidores MCP, Computer Use, aplicaciones de escritorio, Cua",
         "appearance": "tema, apariencia, modo oscuro, modo claro, color, colores, fuentes, tamaño de texto, zoom, diseño, modo visual, tipo de letra, sangría de párrafo, justificar",
         "collaboration": "servidores, iniciar sesión, dispositivos, miembros, mantenedores, compartir, equipos, laboratorios, edición en tiempo real, tiempo real, registro de seguridad",
         "data": "copia de seguridad, carpeta de la biblioteca, carpeta de proyectos, almacenamiento, espacio en disco, papelera, eliminar proyectos, puntos de control",
@@ -1240,7 +1236,7 @@
         "experimentation": "experimentos, laboratorio, beta, funciones experimentales, funciones anticipadas",
         "general": "preferencias, idioma, configuración regional, revisión ortográfica, ortografía, erratas, sin conexión, tutoriales, comando de terminal",
         "help": "acerca de, versión, actualizaciones, registro de cambios, novedades, documentación, soporte, ayuda, comunidad, Discord, licencia, informe de fallos",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, alojamiento Git, Computer Use, aplicaciones de escritorio, Cua, MCP, citas, cuentas, conexiones",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, alojamiento Git, MCP, citas, cuentas, conexiones",
         "shortcuts": "atajos de teclado, atajos, combinaciones de teclas, teclas, teclado",
         "research": "investigación tareas presupuesto notificaciones mantener despierto experimentos ejecuciones research tasks",
         "logs": "registros, registro, logs, log, errores, advertencias, fallos, compilaciones, diagnóstico, solución de problemas, exportar registros, app.log, depuración",
@@ -1479,6 +1475,7 @@
     "versioning": "Control de versiones",
     "viewFile": "Ver el archivo",
     "views": {
+      "label": "Ver",
       "editor": "Vista de código",
       "pdf": "Vista del PDF",
       "split": "Vista dividida"

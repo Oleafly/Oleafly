@@ -374,12 +374,6 @@
     "messages_other": "{{count}} сообщения",
     "deleteAriaLabel": "Удалить {{title}}",
     "deleteTitle": "Удалить чат",
-    "relative": {
-      "justNow": "только что",
-      "minutes": "{{count}} мин назад",
-      "hours": "{{count}} ч назад",
-      "days": "{{count}} дн назад"
-    },
     "skipped_one": "Не удалось загрузить {{count}} чат. Он по-прежнему на диске.",
     "skipped_few": "Не удалось загрузить {{count}} чата. Они по-прежнему на диске.",
     "skipped_many": "Не удалось загрузить {{count}} чатов. Они по-прежнему на диске.",
@@ -419,6 +413,9 @@
       "literatureSearch": "Искать статьи в OpenAlex по ключевым словам, ключ не нужен.",
       "verifyCitation": "Превратить DOI или заголовок в проверенный BibTeX через doi.org или Crossref.",
       "projectLibrarySearch": "Искать по собственному тексту и заметкам проекта по ключевым словам.",
+      "listResearchRoots": "Показывает папки исследований, связанные с этим проектом.",
+      "listResearchRootFiles": "Показывает файлы в связанной папке исследований.",
+      "readResearchRootFile": "Читает текстовый файл в связанной папке исследований.",
       "previewFigure": "Отрисовать рисунок TikZ или CeTZ отдельно и показать результат в чате.",
       "insertFigure": "Вставить готовый рисунок у курсора с подписью и меткой и сохранить PNG в figures/.",
       "loadImage": "Посмотреть изображение, которое уже есть в проекте.",
@@ -442,8 +439,6 @@
       "importOverleafProjects": "Импортировать проекты Overleaf в библиотеку вместе с компилятором и главным файлом.",
       "openOverleafLive": "Открыть проект Overleaf для редактирования вживую, сначала импортировав его, если его ещё нет в библиотеке."
     },
-    "disableAll": "Выключить все",
-    "emptyContext": "В этом контексте инструменты недоступны.",
     "enableAll": "Включить все",
     "enableTool": "Включить {{name}}",
     "enabledCount": "включено {{enabled}} из {{total}}",
@@ -458,7 +453,6 @@
       "skills": "Навыки",
       "system": "Система"
     },
-    "managerHeading": "Инструменты",
     "noDescription": "Описание не указано.",
     "notes": {
       "latexOnly": "Только для проектов LaTeX",
@@ -468,15 +462,7 @@
       "overleafLiveSetting": "Нужна настройка «Редактирование вживую с Overleaf» в разделе «Эксперименты»"
     },
     "sourceGroups": {
-      "figure": "Рисунок",
-      "mcp": "MCP",
-      "project": "Инструменты проекта",
-      "skills": "Навыки"
-    },
-    "table": {
-      "tool": "Инструмент",
-      "whatItDoes": "Что делает",
-      "asksFirst": "Спрашивает заранее"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -797,10 +783,6 @@
     "recentStaleTitle": "Начат на более старой версии проекта",
     "recentUntitled": "Новый чат",
     "recentStaleBadge": "Старая версия",
-    "recentMessages_one": "{{count}} сообщ.",
-    "recentMessages_few": "{{count}} сообщ.",
-    "recentMessages_many": "{{count}} сообщ.",
-    "recentMessages_other": "{{count}} сообщ.",
     "showAllHistory": "Показать всю историю ({{count}})"
   },
   "research": {

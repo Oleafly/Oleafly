@@ -350,12 +350,6 @@
     "messages_other": "{{count}} tin nhắn",
     "deleteAriaLabel": "Xoá {{title}}",
     "deleteTitle": "Xoá trò chuyện",
-    "relative": {
-      "justNow": "vừa xong",
-      "minutes": "{{count}} phút trước",
-      "hours": "{{count}} giờ trước",
-      "days": "{{count}} ngày trước"
-    },
     "skipped_other": "Không tải được {{count}} trò chuyện. Chúng vẫn còn trên đĩa.",
     "openFailed": "Không thể mở trò chuyện này.",
     "groups": {
@@ -392,6 +386,9 @@
       "literatureSearch": "Tìm bài báo trên OpenAlex theo từ khoá, không cần key.",
       "verifyCitation": "Chuyển DOI hoặc tiêu đề thành BibTeX đã xác minh qua doi.org hoặc Crossref.",
       "projectLibrarySearch": "Tìm trong văn bản và ghi chú của chính dự án theo từ khoá.",
+      "listResearchRoots": "Liệt kê các thư mục nghiên cứu được liên kết với dự án này.",
+      "listResearchRootFiles": "Liệt kê các tệp trong một thư mục nghiên cứu được liên kết.",
+      "readResearchRootFile": "Đọc một tệp văn bản trong thư mục nghiên cứu được liên kết.",
       "previewFigure": "Kết xuất hình TikZ hoặc CeTZ riêng lẻ và hiện kết quả trong trò chuyện.",
       "insertFigure": "Chèn hình đã hoàn tất tại con trỏ kèm chú thích và nhãn, và lưu PNG dưới figures/.",
       "loadImage": "Xem một hình đã có trong dự án.",
@@ -415,8 +412,6 @@
       "importOverleafProjects": "Nhập dự án Overleaf vào thư viện, kèm trình biên dịch và tệp chính.",
       "openOverleafLive": "Mở một dự án Overleaf để chỉnh sửa trực tiếp, nhập dự án trước nếu nó chưa có trong thư viện của bạn."
     },
-    "disableAll": "Tắt tất cả",
-    "emptyContext": "Không có công cụ nào trong ngữ cảnh này.",
     "enableAll": "Bật tất cả",
     "enableTool": "Bật {{name}}",
     "enabledCount": "Đã bật {{enabled}} trên {{total}}",
@@ -431,7 +426,6 @@
       "skills": "Kỹ năng",
       "system": "Hệ thống"
     },
-    "managerHeading": "Công cụ",
     "noDescription": "Không có mô tả.",
     "notes": {
       "latexOnly": "Chỉ dự án LaTeX",
@@ -441,15 +435,7 @@
       "overleafLiveSetting": "Cần thiết lập Chỉnh sửa trực tiếp với Overleaf trong Thử nghiệm"
     },
     "sourceGroups": {
-      "figure": "Hình",
-      "mcp": "MCP",
-      "project": "Công cụ dự án",
-      "skills": "Kỹ năng"
-    },
-    "table": {
-      "tool": "Công cụ",
-      "whatItDoes": "Chức năng",
-      "asksFirst": "Hỏi trước"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -767,7 +753,6 @@
     "recentStaleTitle": "Bắt đầu từ phiên bản cũ của dự án",
     "recentUntitled": "Trò chuyện mới",
     "recentStaleBadge": "Phiên bản cũ",
-    "recentMessages_other": "{{count}} tin",
     "showAllHistory": "Hiện toàn bộ lịch sử ({{count}})"
   },
   "research": {

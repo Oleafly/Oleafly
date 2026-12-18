@@ -272,16 +272,19 @@ describe("settings search index", () => {
     expect(settingsTabFor(["integrations", "cookies"])).toBe("overleaf");
   });
 
-  it("files Desktop apps under Integrations on its own tab", () => {
-    expect(rowLabels(index, "integrations")).toContain(enSettings.integrations.desktopApps.title);
-    expect(rowLabels(index, "integrations")).toContain(enSettings.integrations.desktopApps.enable.label);
-    expect(rowLabels(index, "integrations")).not.toContain(enSettings.integrations.desktopApps.apps.dialog.title);
-    expect(bestSettingsHit(searchSettings(index, SECTIONS, "desktop apps"))).toBe("integrations");
+  it("files Computer Use under AI Assistant on its own tab", () => {
+    expect(rowLabels(index, "ai")).toContain(enSettings.integrations.desktopApps.title);
+    expect(rowLabels(index, "ai")).toContain(enSettings.integrations.desktopApps.enable.label);
+    expect(rowLabels(index, "ai")).not.toContain(enSettings.integrations.desktopApps.apps.dialog.title);
+    expect(rowLabels(index, "integrations")).not.toContain(enSettings.integrations.desktopApps.title);
+    for (const query of ["computer use", "desktop apps", "cua"]) {
+      expect(bestSettingsHit(searchSettings(index, SECTIONS, query)), query).toBe("ai");
+    }
     expect(settingsTabFor(["integrations", "desktopApps", "sites"])).toBe("desktop-apps");
     const permissions = enSettings.integrations.desktopApps.permissions.heading;
-    expect(rowLabels(buildSettingsIndex(lookup, "en", "macos"), "integrations")).toContain(permissions);
-    expect(rowLabels(buildSettingsIndex(lookup, "en", "windows"), "integrations")).not.toContain(permissions);
-    expect(rowLabels(buildSettingsIndex(lookup, "en", "windows"), "integrations")).not.toContain(
+    expect(rowLabels(buildSettingsIndex(lookup, "en", "macos"), "ai")).toContain(permissions);
+    expect(rowLabels(buildSettingsIndex(lookup, "en", "windows"), "ai")).not.toContain(permissions);
+    expect(rowLabels(buildSettingsIndex(lookup, "en", "windows"), "ai")).not.toContain(
       enSettings.integrations.desktopApps.gnome.heading,
     );
   });

@@ -629,7 +629,7 @@
     "command_declined": "MCP-serveren ble ikke lagret."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver er ikke installert. Installer den under Innstillinger, Integrasjoner, Computer Use.",
+    "not_installed": "Cua Driver er ikke installert. Installer den under Innstillinger, AI-assistent, Computer Use.",
     "too_old": "Cua Driver {{version}} er for gammel. Oppdater til {{minimum}} eller nyere.",
     "no_app_bundle": "Installer Cua Driver med det offisielle installasjonsprogrammet, slik at den kan få macOS-tillatelsene.",
     "change_declined": "Du beholdt de tidligere innstillingene for Computer Use.",

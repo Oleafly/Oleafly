@@ -1106,10 +1106,6 @@
         "notFound": "Oleafly kan PhiTeX niet vinden op deze computer, dus latexmk-projecten worden nog steeds met latexmk gecompileerd.",
         "saveFailed": "De schakelaar voor PhiTeX kon niet worden opgeslagen. Probeer het opnieuw."
       },
-      "pdfReview": {
-        "description": "Annoteer de gecompileerde PDF: selecteer tekst of sleep een kader om een vergelijking of figuur en schrijf een opmerking. Stuur je annotaties naar de assistent, samen met de bronregels waar ze naar wijzen. Annotaties blijven op deze computer. Je kunt ook elke wijziging van de assistent accepteren of terugdraaien. Standaard uit zolang de functie in bèta is.",
-        "label": "PDF-review"
-      },
       "researchTasks": {
         "description": "Een agent werkt zelfstandig in een kopie van het project en laat de wijzigingen voor jou achter om te beoordelen. Zeer onstabiel: runs kunnen vastlopen, mislukken of wijzigingen achterlaten die je met de hand moet opruimen, en ze gebruiken de hele tijd het quotum van je provider. Voegt de sectie Onderzoek toe aan Instellingen. Als je het uitzet, stoppen alle lopende taken. Staat standaard uit. Zet het op eigen risico aan.",
         "label": "Onderzoekstaken",
@@ -1214,7 +1210,7 @@
     "search": {
       "empty": "Geen instellingen gevonden",
       "keywords": {
-        "ai": "assistent, chat, modellen, providers, aanbieders, API-sleutels, agents, prompts, budget, MCP-servers",
+        "ai": "assistent, chat, modellen, providers, aanbieders, API-sleutels, agents, prompts, budget, MCP-servers, Computer Use, desktop-apps, Cua",
         "appearance": "thema, donkere modus, lichte modus, kleur, lettertypen, lettertype, tekstgrootte, zoomen, indeling, lay-out, visuele modus, lettersoort, alinea-inspringing, uitvullen",
         "collaboration": "servers, aanmelden, apparaten, leden, onderhouders, delen, teams, labs, groepen, live bewerken, realtime, samenwerken, beveiligingslogboek",
         "data": "back-up, backup, bibliotheekmap, projectenmap, opslag, schijfruimte, prullenbak, projecten verwijderen, checkpoints",
@@ -1224,7 +1220,7 @@
         "experimentation": "labs, bèta, beta, vroege functies, experimenteel",
         "general": "voorkeuren, taal, regio, spellingcontrole, spelling, typfouten, offline, rondleidingen, terminalopdracht",
         "help": "over, versie, updates, wijzigingen, releaseopmerkingen, wat is er nieuw, documentatie, ondersteuning, community, Discord, licentie, crashrapport",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-hosting, Computer Use, desktop-apps, Cua, MCP, citaties, accounts, verbindingen",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-hosting, MCP, citaties, accounts, verbindingen",
         "shortcuts": "sneltoetsen, toetscombinaties, toetsen, toetsenbord",
         "research": "onderzoek taken budget meldingen wakker houden experimenten runs research tasks",
         "logs": "log, logs, logboek, logboeken, fouten, waarschuwingen, crashes, builds, diagnostiek, probleemoplossing, logboeken exporteren, app.log, debug",
@@ -1459,6 +1455,7 @@
     "versioning": "Versies",
     "viewFile": "Bestand bekijken",
     "views": {
+      "label": "Beeld",
       "editor": "Broncodeweergave",
       "pdf": "PDF-weergave",
       "split": "Gesplitste weergave"

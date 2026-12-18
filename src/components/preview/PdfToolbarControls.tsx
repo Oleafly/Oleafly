@@ -8,17 +8,16 @@ import {
   ClipboardCopy,
   Columns2,
   Contrast,
-  EyeOff,
+  Download,
   FileText,
   Globe,
+  Highlighter,
   Layers,
   ListTree,
   Maximize,
   Minimize,
-  MoreHorizontal,
   PanelTopClose,
   PanelTopOpen,
-  PencilLine,
   Presentation,
   RectangleVertical,
   RefreshCw,
@@ -30,29 +29,44 @@ import {
   SquareDashedMousePointer,
   type LucideIcon,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PageStepper, pageStepperWidth } from "@/components/ui/page-stepper";
 import { Switch } from "@/components/ui/switch";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TabIndicator } from "@/components/ui/tab-indicator";
 import { Tooltip } from "@/components/ui/tooltip";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent,
-  DropdownMenuSubTrigger, DropdownMenuTrigger,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
-import { useRootFontSize } from "@/components/ui/text-width";
-import { DIVIDER_WIDTH, ICON_BUTTON_WIDTH, fitCount, useAvailableWidth, type ToolbarControl } from "@/components/ui/toolbar-overflow";
-import type { PdfLayout, PdfRotation, PdfViewerHandle } from "@/components/pdf/PdfViewer";
+import { textWidth } from "@/components/ui/text-width";
+import {
+  DROPDOWN_TRIGGER_WIDTH,
+  ICON_BUTTON_WIDTH,
+  MENU_ICON,
+  ToolbarMenuButton,
+  ToolbarMenuItem,
+  ToolbarMore,
+  ToolbarSubMenu,
+  groupControl,
+  useToolbarFit,
+  type ToolbarControl,
+} from "@/components/ui/toolbar-overflow";
+import type { PdfLayout, PdfViewerHandle } from "@/components/pdf/PdfViewer";
 import { i18n } from "@/i18n";
+import { formatNumber } from "@/lib/intl";
 import { intentProps } from "@/lib/preloadable";
-import { cn } from "@/lib/utils";
+import type { ReviewViewChoice } from "@/features/pdf-review/store";
+import { ReviewViewSwitch } from "./pdf-review-view";
 import type { PdfSyncToggle } from "./use-pdf-sync";
 import type { PdfAnnotationsToolbar } from "./use-pdf-annotations";
 import { Spinner } from "@/components/ui/spinner";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 export interface PdfToolbarControlsProps {
+  reviewView?: { choice: ReviewViewChoice; fits: boolean; onChoose: (choice: ReviewViewChoice) => void } | null;
   isImage: boolean;
   hasDocument: boolean;
   numPages: number;
@@ -78,7 +92,6 @@ export interface PdfToolbarControlsProps {
   setInverted: (value: boolean) => void;
   screenReaderMode: boolean;
   setScreenReaderMode: Setter<boolean>;
-  rotation: PdfRotation;
   rotationPending: boolean;
   onRotate: () => void;
   isFs: boolean;
@@ -86,8 +99,6 @@ export interface PdfToolbarControlsProps {
   toggleFullscreen: () => void;
   detached?: boolean;
   onWindow?: () => void;
-  onSettings?: () => void;
-  trailing?: ReactNode;
   onPresent?: (mode: PresentMode) => void;
   onOpenInBrowser?: () => void;
   onCopyPath?: () => void;
@@ -108,14 +119,24 @@ function SwitchMenuItem({
   checked,
   disabled = false,
   title,
+  testId,
   onToggle,
-}: Readonly<{ icon: ReactNode; label: string; checked: boolean; disabled?: boolean; title?: string; onToggle: () => void }>) {
+}: Readonly<{
+  icon: ReactNode;
+  label: string;
+  checked: boolean;
+  disabled?: boolean;
+  title?: string;
+  testId?: string;
+  onToggle: () => void;
+}>) {
   return (
     <DropdownMenuItem
       role="menuitemcheckbox"
       aria-checked={checked}
       disabled={disabled}
       title={title}
+      data-testid={testId}
       className="justify-between gap-4"
       onSelect={(event) => {
         event.preventDefault();
@@ -139,7 +160,6 @@ export const PRESENT_MODES: readonly { mode: PresentMode; label: () => string }[
   { mode: "presenter", label: () => i18n.t(($) => $.preview.presentation.presentWithPresenter) },
 ];
 
-
 const PAGE_LAYOUTS: readonly {
   value: PdfLayout;
   label: () => string;
@@ -157,19 +177,35 @@ const PAGE_LAYOUTS: readonly {
   },
 ];
 
+const KEPT = {
+  hideToolbar: 1,
+  keepAbove: 2,
+  browser: 3,
+  present: 4,
+  layout: 5,
+  rotate: 6,
+  reader: 7,
+  window: 8,
+  fullscreen: 9,
+  invert: 10,
+  list: 14,
+  region: 16,
+  export: 20,
+  outline: 30,
+  search: 40,
+  pages: 50,
+  view: 60,
+} as const;
+const PAGES_MARGIN = 6;
+const SEGMENT_CHROME = 34;
+const SEGMENT_ICON = 26;
+const SEGMENTS_FRAME = 8;
+
 export function PdfToolbarControls({
-  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, trailing, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
+  reviewView = null, isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput,  exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
-  const {
-    containerRef: pdfToolbarRef,
-    availableWidth: centeredWidth,
-    fullWidth = centeredWidth,
-    insetLeft,
-    insetRight,
-  } = useAvailableWidth({ centered: true });
-  const rem = useRootFontSize();
   const iconControl = (
     id: string,
     Icon: LucideIcon,
@@ -178,549 +214,401 @@ export function PdfToolbarControls({
     options: {
       disabled?: boolean;
       active?: boolean;
-      tooltip?: string;
-      busy?: boolean;
+      lit?: boolean;
       intent?: string;
+      kept?: number;
+      count?: number;
     } = {},
-  ): ToolbarControl => ({
-    id,
-    width: ICON_BUTTON_WIDTH,
-    render: () => (
-      <Tooltip label={options.tooltip ?? label}>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn("size-7", options.active && "bg-accent text-foreground")}
-          disabled={options.disabled || options.busy}
-          onClick={onClick}
-          aria-label={label}
-          aria-busy={options.busy || undefined}
-          aria-pressed={options.active}
-          {...(options.intent ? intentProps(options.intent) : {})}
-        >
-          {options.busy ? (
-            <Spinner size="sm" />
-          ) : (
-            <Icon className="size-3.5" />
-          )}
-        </Button>
-      </Tooltip>
-    ),
-    renderMenu: () => (
-      <DropdownMenuItem disabled={options.disabled} onSelect={onClick}>
-        <Icon className="size-4" />
-        {label}
-      </DropdownMenuItem>
-    ),
-  });
+  ): ToolbarControl => {
+    const total = options.count ?? 0;
+    const counted = total > 99 ? "99+" : formatNumber(total);
+    return {
+      id,
+      foldOrder: options.kept,
+      active: options.active,
+      width: ICON_BUTTON_WIDTH,
+      render: () => (
+        <span className="relative flex items-center self-stretch">
+          <Tooltip label={label}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative size-7"
+              disabled={options.disabled}
+              onClick={onClick}
+              aria-label={total > 0 ? `${label} ${formatNumber(total)}` : label}
+              aria-pressed={options.active}
+              {...(options.intent ? intentProps(options.intent) : {})}
+            >
+              <Icon className="size-3.5" />
+              {total > 0 ? (
+                <Badge aria-hidden size="count">
+                  {counted}
+                </Badge>
+              ) : null}
+            </Button>
+          </Tooltip>
+          {(options.lit ?? options.active) ? <TabIndicator className="bottom-0" /> : null}
+        </span>
+      ),
+      renderMenu: () => (
+        <ToolbarMenuItem
+          key={id}
+          icon={Icon}
+          label={label}
+          badge={
+            total > 0 ? (
+              <Badge aria-hidden size="sm">
+                {counted}
+              </Badge>
+            ) : undefined
+          }
+          checked={options.active}
+          disabled={options.disabled}
+          onSelect={onClick}
+        />
+      ),
+    };
+  };
 
   let saveLabel = t(($) => $.preview.actions.savePdf);
   if (isImage) saveLabel = t(($) => $.preview.actions.saveImage);
   if (webPage) saveLabel = t(($) => $.preview.actions.saveHtml);
 
-  const saveMenuItems = (sync: PdfSyncToggle, onSave: () => void) => (
-    <>
-      <DropdownMenuItem disabled={!hasDocument} onSelect={onSave}>
-        <Save className="size-4" />
-        {saveLabel}
-      </DropdownMenuItem>
-      <SwitchMenuItem
-        icon={<RefreshCw className="size-4" />}
-        label={webPage ? t(($) => $.preview.sync.toggleHtml) : t(($) => $.preview.sync.toggle)}
-        checked={sync.enabled}
-        disabled={sync.busy}
-        title={sync.path ?? undefined}
-        onToggle={() => sync.setEnabled(!sync.enabled)}
-      />
-      {sync.note ? (
-        <p className="max-w-64 px-2 pb-1.5 text-xs text-muted-foreground">{sync.note}</p>
+  const saveItems = (save: () => void) => (
+    <Fragment key="save">
+      <ToolbarMenuItem icon={Save} label={saveLabel} disabled={!hasDocument} onSelect={save} />
+      {pdfSync && !isImage ? (
+        <>
+          <SwitchMenuItem
+            icon={<RefreshCw className={MENU_ICON} />}
+            label={webPage ? t(($) => $.preview.sync.toggleHtml) : t(($) => $.preview.sync.toggle)}
+            checked={pdfSync.enabled}
+            disabled={pdfSync.busy}
+            title={pdfSync.path ?? undefined}
+            testId="preview-sync-toggle"
+            onToggle={() => pdfSync.setEnabled(!pdfSync.enabled)}
+          />
+          {pdfSync.note ? <p className="max-w-64 px-2 pb-1.5 text-xs text-muted-foreground">{pdfSync.note}</p> : null}
+        </>
       ) : null}
-    </>
+    </Fragment>
   );
 
-  const saveControl = (onSave: () => void): ToolbarControl => {
-    if (!pdfSync || isImage) {
-      return iconControl("save", Save, saveLabel, onSave, { disabled: !hasDocument });
-    }
-    return {
-      id: "save",
-      width: ICON_BUTTON_WIDTH,
-      render: () => (
-        <DropdownMenu
-          onOpenChange={(open) => {
-            if (open) pdfSync.refresh();
-          }}
-        >
-          <Tooltip label={saveLabel}>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-7" aria-label={saveLabel}>
-                <Save className="size-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-          </Tooltip>
-          <DropdownMenuContent align="end" className="min-w-56">
-            {saveMenuItems(pdfSync, onSave)}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-      renderMenu: () => <Fragment key="save">{saveMenuItems(pdfSync, onSave)}</Fragment>,
-    };
+  const invertLabel = webPage ? t(($) => $.preview.actions.invertPage) : t(($) => $.preview.actions.invert);
+  let downloadLabel = t(($) => $.preview.actions.downloadPdf);
+  if (isImage) downloadLabel = t(($) => $.preview.actions.downloadImage);
+  if (webPage) downloadLabel = t(($) => $.preview.actions.downloadPageAsPdf);
+
+  const fileItems: ReactNode[] = [];
+  if (exportDisplayedPreview) {
+    const download = exportDisplayedPreview;
+    fileItems.push(
+      <ToolbarMenuItem
+        key="download"
+        icon={CircleArrowDown}
+        label={downloadActionLabel?.() ?? downloadLabel}
+        disabled={!hasDocument || exporting}
+        onSelect={() => void download()}
+      />,
+    );
+  }
+  if (onSave) fileItems.push(saveItems(onSave));
+  if (onCopyPath) {
+    fileItems.push(
+      <ToolbarMenuItem
+        key="copy-path"
+        icon={ClipboardCopy}
+        label={t(($) => $.preview.actions.copyPath)}
+        disabled={!hasDocument}
+        onSelect={onCopyPath}
+      />,
+    );
+  }
+
+  const refreshSync = (open: boolean) => {
+    if (open) pdfSync?.refresh();
   };
+  const exportLabel = t(($) => $.preview.toolbar.export);
+  const paged = pdfShown && !isImage && !pageHidden;
+  const tools: ToolbarControl[] = [];
 
-  const pdfDivider = (id: string): ToolbarControl => ({
-    id,
-    width: DIVIDER_WIDTH,
-    render: () => <div className="mx-1 h-4 w-px shrink-0 bg-border" />,
-    renderMenu: () => <DropdownMenuSeparator key={id} />,
-  });
-
-  const buildPreviewToolbarGroups = () => {
-    const layoutGroup: ToolbarControl[] = [];
-    const pageGroup: ToolbarControl[] = [];
-    const findGroup: ToolbarControl[] = [];
-    const annotationGroup: ToolbarControl[] = [];
-    const viewGroup: ToolbarControl[] = [];
-    const zoomGroup: ToolbarControl[] = [];
-    const inkGroup: ToolbarControl[] = [];
-    const fileGroup: ToolbarControl[] = [];
-    const windowGroup: ToolbarControl[] = [];
-    if (numPages > 0 && !isImage && !webPage) {
-      if (numPages > 1) {
-        layoutGroup.push(
-          {
-            id: "layout",
-            width: 62,
-            render: () => (
-              <div
-                role="radiogroup"
-                aria-label={t(($) => $.preview.pageLayout.group)}
-                className="relative isolate flex shrink-0 items-center gap-0.5 rounded-md bg-muted/70 p-0.5"
-              >
-                <SlidingHighlight className="rounded-[4px] bg-background shadow-sm" />
-                {PAGE_LAYOUTS.map(({ value, label, icon: Icon }) => (
-                  <Tooltip key={value} label={label()}>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      role="radio"
-                      className={cn(
-                        "size-6 rounded-[4px]",
-                        layout === value && "text-foreground",
-                      )}
-                      onClick={() => setLayout(value)}
-                      aria-label={label()}
-                      aria-checked={layout === value}
-                    >
-                      <Icon className="size-3.5" />
-                    </Button>
-                  </Tooltip>
-                ))}
-              </div>
-            ),
-            renderMenu: () => (
-              <DropdownMenuSub key="layout">
-                <DropdownMenuSubTrigger>
-                  <RectangleVertical className="size-4" />
-                  {t(($) => $.preview.pageLayout.group)}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="min-w-44">
-                  <DropdownMenuRadioGroup
-                    value={layout}
-                    onValueChange={(value) =>
-                      setLayout(value === "double" ? "double" : "single")
-                    }
-                  >
-                    {PAGE_LAYOUTS.map(({ value, label, icon: Icon }) => (
-                      <DropdownMenuRadioItem key={value} value={value}>
-                        <Icon className="size-4" />
-                        {label()}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            ),
-          },
-        );
-      }
-      pageGroup.push(
-        {
-          id: "page-nav",
-          width: 140,
-          render: () => (
-            <>
-              <Tooltip label={t(($) => $.preview.pages.previous)}>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  disabled={page <= 1}
-                  onClick={() => pdfRef.current?.gotoPage(page - (layout === "double" ? 2 : 1))}
-                  aria-label={t(($) => $.preview.pages.previous)}
-                >
-                  <ChevronUp className="size-3.5" />
-                </Button>
-              </Tooltip>
-              <div className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">
-                <Input
-                  value={pageInput}
-                  onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      // Commit through onBlur only. Jumping here as well sends
-                      // two scroll commands before the viewer can settle; the
-                      // handled Enter must not reach native/default actions
-                      // after the input has relinquished focus.
-                      e.preventDefault();
-                      e.stopPropagation();
-                      e.currentTarget.blur();
-                    }
-                  }}
-                  onBlur={jumpToPage}
-                  onFocus={(e) => e.target.select()}
-                  aria-label={t(($) => $.preview.pages.number)}
-                  className="h-6 w-7 rounded border border-input bg-background dark:bg-field px-0.5 py-0 text-center text-[0.6875rem] leading-none text-foreground focus:border-primary"
-                />
-                <span>{t(($) => $.preview.pages.ofTotal, { total: numPages })}</span>
-              </div>
-              <Tooltip label={t(($) => $.preview.pages.next)}>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  disabled={page >= numPages}
-                  onClick={() => pdfRef.current?.gotoPage(page + (layout === "double" ? 2 : 1))}
-                  aria-label={t(($) => $.preview.pages.next)}
-                >
-                  <ChevronDown className="size-3.5" />
-                </Button>
-              </Tooltip>
-            </>
-          ),
-          renderMenu: () => (
-            <DropdownMenuSub key="page-nav">
-              <DropdownMenuSubTrigger>
-                <FileText className="size-4" />
-                {t(($) => $.preview.pages.pageOfTotal, {
-                  page,
-                  total: numPages,
-                })}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="min-w-44">
-                <DropdownMenuItem
-                  disabled={page <= 1}
-                  onSelect={() => pdfRef.current?.gotoPage(page - (layout === "double" ? 2 : 1))}
-                >
-                  <ChevronUp className="size-4" />
-                  {t(($) => $.preview.pages.previous)}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={page >= numPages}
-                  onSelect={() => pdfRef.current?.gotoPage(page + (layout === "double" ? 2 : 1))}
-                >
-                  <ChevronDown className="size-4" />
-                  {t(($) => $.preview.pages.next)}
-                </DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          ),
-        },
-      );
-    }
-    if (pdfShown && !isImage) {
-      findGroup.push(
-        iconControl(
-          "outline",
-          ListTree,
-          t(($) => $.preview.outline.open),
-          () => setOutlineOpen((open) => !open),
-          { active: outlineOpen, intent: "pdf-outline" },
-        ),
-        iconControl("search", Search, t(($) => $.preview.search.open), () => {
+  if (paged) {
+    tools.push(
+      iconControl("outline", ListTree, t(($) => $.preview.outline.open), () => setOutlineOpen((open) => !open), {
+        active: outlineOpen,
+        intent: "pdf-outline",
+        kept: KEPT.outline,
+      }),
+      iconControl(
+        "search",
+        Search,
+        t(($) => $.preview.search.open),
+        () => {
           setSearchOpen((open) => {
             const next = !open;
             if (next) {
-              requestAnimationFrame(() =>
-                searchInputRef.current?.focus({ preventScroll: true }),
-              );
+              requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
             } else {
               setSearchInput("");
             }
             return next;
           });
-        }, { active: searchOpen }),
-      );
-      if (annotations) {
-        annotationGroup.push(
-          iconControl(
-            "annotate-region",
-            SquareDashedMousePointer,
-            t(($) => $.annotations.toolbar.region),
-            annotations.toggleRegionMode,
-            { active: annotations.regionMode },
-          ),
-          iconControl(
-            "annotations",
-            PencilLine,
-            t(($) => $.annotations.toolbar.list, { n: annotations.count }),
-            annotations.togglePanel,
-            { active: annotations.panelOpen },
-          ),
-          iconControl("annotation-marks", EyeOff, t(($) => $.annotations.toolbar.hide), annotations.toggleMarks, {
-            active: !annotations.marksShown,
-          }),
-        );
-      }
-    }
-    const invertLabel = webPage ? t(($) => $.preview.actions.invertPage) : t(($) => $.preview.actions.invert);
-    let downloadTooltip = t(($) => $.preview.actions.downloadDisplayedPdf);
-    if (isImage) downloadTooltip = t(($) => $.preview.actions.downloadImage);
-    if (webPage) downloadTooltip = t(($) => $.preview.actions.downloadPageAsPdf);
-    let downloadMenuLabel = t(($) => $.preview.actions.downloadPdf);
-    if (isImage) downloadMenuLabel = t(($) => $.preview.actions.downloadImage);
-    if (webPage) downloadMenuLabel = downloadTooltip;
-    if (exportDisplayedPreview) {
-      const download = exportDisplayedPreview;
-      fileGroup.push(
-      {
-        id: "download",
-        width: ICON_BUTTON_WIDTH,
-        render: () => (
-          <Tooltip label={downloadTooltip}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              disabled={!hasDocument || exporting}
-              onClick={() => void download()}
-              aria-label={downloadActionLabel?.() ?? downloadMenuLabel}
-            >
-              {exporting ? (
-                <Spinner size="sm" />
-              ) : (
-                <CircleArrowDown className="size-3.5" />
-              )}
-            </Button>
-          </Tooltip>
-        ),
-        renderMenu: () => (
-          <DropdownMenuItem
-            key="download"
-            disabled={!hasDocument || exporting}
-            onSelect={() => void download()}
-          >
-            <CircleArrowDown className="size-4" />
-            {downloadMenuLabel}
-          </DropdownMenuItem>
-        ),
-      },
-      );
-    }
-    if (onSave) fileGroup.push(saveControl(onSave));
-    if (onCopyPath) {
-      fileGroup.push(
-        iconControl("copy-path", ClipboardCopy, t(($) => $.preview.actions.copyPath), onCopyPath, {
-          disabled: !hasDocument,
-        }),
-      );
-    }
-    inkGroup.push(
-      iconControl(
-        "invert",
-        Contrast,
-        invertLabel,
-        () => setInverted(!inverted),
-        {
-          disabled: !hasDocument,
-          active: inverted,
-          tooltip: inverted ? t(($) => $.preview.actions.restoreColors) : invertLabel,
         },
+        { active: searchOpen, kept: KEPT.search },
       ),
     );
-    if (!webPage) inkGroup.push(
-      iconControl(
-        "screen-reader",
-        Accessibility,
-        t(($) => $.preview.actions.readerView),
-        () => setScreenReaderMode(!screenReaderMode),
-        {
-          disabled: !hasDocument || isImage,
-          active: screenReaderMode,
-          tooltip: screenReaderMode
-            ? t(($) => $.preview.actions.exitReaderView)
-            : t(($) => $.preview.actions.readerView),
-        },
-      ),
+  }
+
+  if (annotations && paged) {
+    tools.push(
+      iconControl("annotate-region", SquareDashedMousePointer, t(($) => $.annotations.toolbar.region), annotations.toggleRegionMode, {
+        active: annotations.regionMode,
+        kept: KEPT.region,
+      }),
+      iconControl("annotations", Highlighter, t(($) => $.annotations.panel.title), annotations.toggle, {
+        active: annotations.shown,
+        count: annotations.count,
+        kept: KEPT.list,
+      }),
     );
-    if (!isImage && !webPage) {
-      inkGroup.push(
-        iconControl(
-          "rotate",
-          RotateCw,
-          t(($) => $.preview.actions.rotate),
-          onRotate,
-          {
-            disabled: !hasDocument,
-            busy: rotationPending,
-            tooltip: t(($) => $.preview.actions.rotateTooltip, {
-              degrees: rotation,
-            }),
-          },
-        ),
-      );
-    }
-    const pushPreviewWindowControls = () => {
-      if (!isFs && onWindow) {
-        windowGroup.push(
-          iconControl(
-            "open-window",
-            detached ? PanelTopClose : SquareArrowOutUpRight,
-            detached ? t(($) => $.ai.shell.dockBack) : t(($) => $.preview.actions.openWindow),
-            onWindow,
-            { disabled: !hasDocument },
-          ),
-        );
-      } else if (isFs) {
-        windowGroup.push(
-          iconControl(
-            "hide-toolbar",
-            PanelTopClose,
-            t(($) => $.preview.actions.hideToolbar),
-            () =>
-              setFsToolbarHidden(true),
-          ),
-        );
-      }
-    };
-    pushPreviewWindowControls();
-    viewGroup.push(
+  }
+
+  if (reviewView) {
+    const views = [
+      { value: "preview", label: t(($) => $.annotations.review.view.preview) },
+      { value: "diff", label: t(($) => $.annotations.review.view.diff) },
+      { value: "both", label: t(($) => $.annotations.review.view.both) },
+    ] as const;
+    const switcher = (compact: boolean) => (
+      <ReviewViewSwitch choice={reviewView.choice} fits={reviewView.fits} compact={compact} onChoose={reviewView.onChoose} />
+    );
+    tools.push({
+      id: "review-view",
+      foldOrder: KEPT.view,
+      width: SEGMENTS_FRAME + views.reduce((sum, view) => sum + SEGMENT_CHROME + textWidth(view.label), 0),
+      render: () => switcher(false),
+      collapsed: { width: SEGMENTS_FRAME + views.length * SEGMENT_ICON, render: () => switcher(true) },
+      renderMenu: () => (
+        <ToolbarSubMenu key="review-view" icon={Columns2} label={t(($) => $.annotations.review.view.label)}>
+          <DropdownMenuRadioGroup value={reviewView.choice} onValueChange={(value) => reviewView.onChoose(value as ReviewViewChoice)}>
+            {views.map((view) => (
+              <DropdownMenuRadioItem key={view.value} value={view.value} disabled={view.value === "both" && !reviewView.fits}>
+                {view.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </ToolbarSubMenu>
+      ),
+    });
+  }
+
+  if (numPages > 0 && !isImage && !webPage && !pageHidden) {
+    const step = layout === "double" ? 2 : 1;
+    const ofTotal = t(($) => $.preview.pages.ofTotal, { total: numPages });
+    const pages = (compact: boolean) => (
+      <PageStepper
+        className="mx-1.5"
+        page={page}
+        pages={numPages}
+        step={step}
+        value={pageInput}
+        onValueChange={setPageInput}
+        onCommit={jumpToPage}
+        onGo={(next) => pdfRef.current?.gotoPage(next)}
+        compact={compact}
+        labels={{
+          previous: t(($) => $.preview.pages.previous),
+          next: t(($) => $.preview.pages.next),
+          number: t(($) => $.preview.pages.number),
+          total: ofTotal,
+          summary: t(($) => $.preview.pages.pageOfTotal, { page, total: numPages }),
+        }}
+      />
+    );
+    tools.push({
+      id: "page-nav",
+      foldOrder: KEPT.pages,
+      width: pageStepperWidth(numPages, ofTotal) + 2 * PAGES_MARGIN,
+      render: () => pages(false),
+      collapsed: { width: pageStepperWidth(numPages, null) + 2 * PAGES_MARGIN, render: () => pages(true) },
+      renderMenu: () => (
+        <ToolbarSubMenu key="page-nav" icon={FileText} label={t(($) => $.preview.pages.pageOfTotal, { page, total: numPages })}>
+          <ToolbarMenuItem
+            icon={ChevronUp}
+            label={t(($) => $.preview.pages.previous)}
+            disabled={page <= 1}
+            onSelect={() => pdfRef.current?.gotoPage(page - step)}
+          />
+          <ToolbarMenuItem
+            icon={ChevronDown}
+            label={t(($) => $.preview.pages.next)}
+            disabled={page >= numPages}
+            onSelect={() => pdfRef.current?.gotoPage(page + step)}
+          />
+        </ToolbarSubMenu>
+      ),
+    });
+  }
+
+  if (!pageHidden) {
+    tools.push(
+      iconControl("invert", Contrast, invertLabel, () => setInverted(!inverted), {
+        disabled: !hasDocument,
+        active: inverted,
+        kept: KEPT.invert,
+      }),
       iconControl(
         "fullscreen",
         isFs ? Minimize : Maximize,
-        isFs
-          ? t(($) => $.preview.actions.exitFullscreen)
-          : t(($) => $.preview.actions.fullscreen),
+        isFs ? t(($) => $.preview.actions.exitFullscreen) : t(($) => $.preview.actions.fullscreen),
         toggleFullscreen,
-        { disabled: !hasDocument },
+        { disabled: !hasDocument, lit: isFs, kept: KEPT.fullscreen },
       ),
     );
-    if (onOpenInBrowser) {
-      viewGroup.push(
-        iconControl("open-browser", Globe, t(($) => $.preview.html.open), onOpenInBrowser),
-      );
-    }
-    if (onPresent && pdfShown && !isImage && numPages > 0) {
-      viewGroup.push({
-        id: "present",
-        width: ICON_BUTTON_WIDTH,
-        render: () => (
-          <DropdownMenu>
-            <Tooltip label={t(($) => $.preview.presentation.present)}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  aria-label={t(($) => $.preview.presentation.present)}
-                >
-                  <Presentation className="size-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-            </Tooltip>
-            <DropdownMenuContent align="end" className="min-w-52">
-              {PRESENT_MODES.map(({ mode, label }) => (
-                <DropdownMenuItem key={mode} onSelect={() => onPresent(mode)}>
-                  {label()}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
-        renderMenu: () => (
-          <DropdownMenuSub key="present">
-            <DropdownMenuSubTrigger>
-              <Presentation className="size-4" />
-              {t(($) => $.preview.presentation.present)}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="min-w-52">
-              {PRESENT_MODES.map(({ mode, label }) => (
-                <DropdownMenuItem key={mode} onSelect={() => onPresent(mode)}>
-                  {label()}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        ),
-      });
-    }
-    return { layoutGroup, pageGroup, findGroup, annotationGroup, viewGroup, zoomGroup, inkGroup, fileGroup, windowGroup };
-  };
-  const { layoutGroup, pageGroup, findGroup, annotationGroup, viewGroup, zoomGroup, inkGroup, fileGroup, windowGroup } =
-    buildPreviewToolbarGroups();
+  }
 
-  const pageGroups = pageHidden ? [] : [findGroup, annotationGroup, viewGroup, zoomGroup, pageGroup, layoutGroup, inkGroup];
-  const pdfControls: ToolbarControl[] = [...pageGroups, fileGroup, windowGroup]
-    .filter((group) => group.length > 0)
-    .flatMap((group, index) =>
-      index === 0 ? group : [pdfDivider(`divider-${index}`), ...group],
+  if (isFs) {
+    tools.push(
+      iconControl("hide-toolbar", PanelTopClose, t(($) => $.preview.actions.hideToolbar), () => setFsToolbarHidden(true), {
+        kept: KEPT.hideToolbar,
+      }),
     );
+  }
 
-  const centered = fitCount(pdfControls, centeredWidth * 16 / rem) >= pdfControls.length;
-  const pdfVisibleCount = centered ? pdfControls.length : fitCount(pdfControls, fullWidth * 16 / rem);
-  const pdfVisibleControls = pdfControls.slice(0, pdfVisibleCount);
-  const pdfOverflowControls = pdfControls.slice(pdfVisibleCount);
+  if (!isFs && onWindow) {
+    tools.push(
+      iconControl(
+        "open-window",
+        detached ? PanelTopClose : SquareArrowOutUpRight,
+        detached ? t(($) => $.ai.shell.dockBack) : t(($) => $.preview.actions.openWindow),
+        onWindow,
+        { disabled: !hasDocument, kept: KEPT.window },
+      ),
+    );
+  }
 
-  const settings = onSettings
-    ? iconControl("pdf-settings", Settings2, t(($) => $.preview.actions.settings), onSettings)
-    : null;
+  if (keepAbove) {
+    tools.push(
+      iconControl("keep-above", Layers, t(($) => $.preview.actions.keepAbove), () => keepAbove.setEnabled(!keepAbove.enabled), {
+        active: keepAbove.enabled,
+        kept: KEPT.keepAbove,
+      }),
+    );
+  }
+
+  if (!pageHidden && !isImage && !webPage) {
+    tools.push(
+      iconControl("reader", Accessibility, t(($) => $.preview.actions.readerView), () => setScreenReaderMode(!screenReaderMode), {
+        disabled: !hasDocument,
+        active: screenReaderMode,
+        kept: KEPT.reader,
+      }),
+      iconControl("rotate", RotateCw, t(($) => $.preview.actions.rotate), onRotate, {
+        disabled: !hasDocument || rotationPending,
+        kept: KEPT.rotate,
+      }),
+    );
+  }
+
+  if (!pageHidden && numPages > 1 && !isImage && !webPage) {
+    tools.push({
+      ...groupControl(
+        "layout",
+        PAGE_LAYOUTS.map(({ value, label, icon }) =>
+          iconControl(`layout-${value}`, icon, label(), () => setLayout(value), { active: layout === value }),
+        ),
+        false,
+      ),
+      foldOrder: KEPT.layout,
+    });
+  }
+
+  if (!pageHidden && onPresent && pdfShown && !isImage && numPages > 0) {
+    const presentLabel = t(($) => $.preview.presentation.present);
+    const presentModes = PRESENT_MODES.map(({ mode: start, label }) => (
+      <DropdownMenuItem key={start} onSelect={() => onPresent(start)}>
+        {label()}
+      </DropdownMenuItem>
+    ));
+    tools.push({
+      id: "present",
+      foldOrder: KEPT.present,
+      width: DROPDOWN_TRIGGER_WIDTH,
+      render: () => (
+        <ToolbarMenuButton
+          label={presentLabel}
+          icon={<Presentation aria-hidden className="size-3.5" />}
+          align="end"
+          contentClassName="min-w-56"
+        >
+          {presentModes}
+        </ToolbarMenuButton>
+      ),
+      renderMenu: () => (
+        <ToolbarSubMenu key="present" icon={Presentation} label={presentLabel}>
+          {presentModes}
+        </ToolbarSubMenu>
+      ),
+    });
+  }
+
+  if (!pageHidden && onOpenInBrowser) {
+    tools.push(iconControl("open-browser", Globe, t(($) => $.preview.html.open), onOpenInBrowser, { kept: KEPT.browser }));
+  }
+
+  if (fileItems.length > 0) {
+    tools.push({
+      id: "export",
+      foldOrder: KEPT.export,
+      width: DROPDOWN_TRIGGER_WIDTH,
+      render: () => (
+        <ToolbarMenuButton
+          label={exportLabel}
+          icon={exporting ? <Spinner size="sm" /> : <Download aria-hidden className="size-3.5" />}
+          align="end"
+          onOpenChange={refreshSync}
+          contentClassName="min-w-56"
+        >
+          {fileItems}
+        </ToolbarMenuButton>
+      ),
+      renderMenu: () => (
+        <ToolbarSubMenu key="export" icon={Download} label={exportLabel}>
+          {fileItems}
+        </ToolbarSubMenu>
+      ),
+    });
+  }
+
+  const { containerRef, shown, hidden, collapsed } = useToolbarFit(tools, { showAllUntilMeasured: true });
 
   return (
-    <>
-        <div
-          data-tour="project-preview-zoom"
-          ref={pdfToolbarRef}
-          style={centered ? { paddingLeft: insetLeft, paddingRight: insetRight } : undefined}
-          className={cn("flex min-w-7 flex-1 items-center gap-0.5 overflow-hidden", centered ? "justify-center" : "justify-end")}
-        >
-          {pdfVisibleControls.map((control) => (
-            <Fragment key={control.id}>{control.render()}</Fragment>
-          ))}
-          {(pdfOverflowControls.length > 0 || keepAbove) && (
-            <DropdownMenu
-              onOpenChange={(open) => {
-                if (open) pdfSync?.refresh();
-              }}
-            >
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  aria-label={t(($) => $.preview.toolbar.more)}
-                >
-                  <MoreHorizontal className="size-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-48">
-                {pdfOverflowControls.map((control) => control.renderMenu())}
-                {keepAbove ? (
-                  <SwitchMenuItem
-                    icon={<Layers className="size-4" />}
-                    label={t(($) => $.preview.actions.keepAbove)}
-                    checked={keepAbove.enabled}
-                    onToggle={() => keepAbove.setEnabled(!keepAbove.enabled)}
-                  />
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-      {trailing}
-      {settings ? <div className="flex shrink-0 items-center">{settings.render()}</div> : null}
-    </>
+    <div
+      data-tour="project-preview-zoom"
+      ref={containerRef}
+      className="-mb-px flex min-w-px flex-1 items-stretch self-stretch overflow-hidden"
+    >
+      <div className="mx-auto flex shrink-0 items-center gap-0.5">
+        {shown.map((control) => (
+          <Fragment key={control.id}>{collapsed && control.collapsed ? control.collapsed.render() : control.render()}</Fragment>
+        ))}
+        {hidden.length > 0 ? <ToolbarMore label={t(($) => $.preview.toolbar.more)} hidden={hidden} onOpenChange={refreshSync} /> : null}
+      </div>
+    </div>
   );
 }
 
+export function PdfSettingsButton({ onClick }: Readonly<{ onClick: () => void }>) {
+  const { t } = useTranslation(["preview"]);
+  return (
+    <div className="ml-auto flex shrink-0 items-center">
+      <TooltipIconButton label={t(($) => $.preview.actions.settings)} onClick={onClick}>
+        <Settings2 className="size-3.5" />
+      </TooltipIconButton>
+    </div>
+  );
+}
 
 export function PdfShowToolbarButton({ onShow }: Readonly<{ onShow: () => void }>) {
   const { t } = useTranslation(["preview"]);

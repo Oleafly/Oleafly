@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Dodaj adnotację do obszaru",
-    "list": "Adnotacje ({{n}})",
-    "hide": "Ukryj adnotacje"
+    "region": "Dodaj adnotację do obszaru"
   },
   "markBadge": "Adnotacja {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Komentarze w tym projekcie są teraz niedostępne.",
     "cancel": "Anuluj",
     "save": "Zapisz",
-    "saveRevise": "Zapisz i popraw",
+    "discard": "Odrzuć",
     "saveApply": "Zapisz i zastosuj",
     "saving": "Zapisywanie",
     "notSaved": "Nie zapisano.",

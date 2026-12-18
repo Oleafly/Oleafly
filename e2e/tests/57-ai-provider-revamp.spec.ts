@@ -8,9 +8,9 @@ import {
   type Page,
 } from "../helpers";
 
-const TOOLS_DISCLOSURE = "The assistant currently supports these tools";
+const ASSISTANT_TOOLS = '[data-testid="assistant-tools"]';
 
-async function openAiTab(page: Page, tab: "providers" | "instructions" | "personas") {
+async function openAiTab(page: Page, tab: "providers" | "instructions" | "personas" | "tools") {
   const trigger = page.locator(`[data-testid="ai-settings-tab-${tab}"]`);
   await trigger.focus();
   await trigger.press("Enter");
@@ -64,7 +64,7 @@ test("connect a provider and manage its models with validation and restore", asy
   const page = tauriPage;
   await openSettings(page, "ai");
   await expect(page.locator('[data-testid="ai-settings-tab-providers"]')).toBeVisible();
-  await expect(page.getByText(TOOLS_DISCLOSURE)).toBeHidden();
+  await expect(page.locator(ASSISTANT_TOOLS)).toBeHidden();
 
   await expandProvider(page, "perplexity");
   await page.fill('[data-testid="ai-provider-key-perplexity"]', "pplx-e2e-test");
@@ -145,22 +145,21 @@ test("custom provider dialog validates its fields inline", async ({ tauriPage })
   );
 });
 
-test("instructions tab hosts the tools list and a working default-model picker", async ({
+test("the tools tab lists the assistant's tools folded, and the instructions tab has a working default-model picker", async ({
   tauriPage,
 }) => {
   const page = tauriPage;
   await openSettings(page, "ai");
-  await openAiTab(page, "instructions");
+  await openAiTab(page, "tools");
 
-  await expect(page.getByText(TOOLS_DISCLOSURE)).toBeVisible();
-  const disclosureExpanded = await page.evaluate<string>(
-    `(() => {
-      const btn = Array.from(document.querySelectorAll('button[aria-expanded]'))
-        .find(b => (b.textContent || '').includes(${JSON.stringify(TOOLS_DISCLOSURE)}));
-      return btn ? btn.getAttribute('aria-expanded') : 'missing';
-    })()`,
+  await expect(page.locator(ASSISTANT_TOOLS)).toBeVisible();
+  const groups = await page.evaluate<string[]>(
+    `Array.from(document.querySelectorAll('[data-testid="assistant-tools"] button[aria-expanded]'))
+      .map(group => group.getAttribute('aria-expanded'))`,
   );
-  expect(disclosureExpanded).toBe("false");
+  expect(groups.length).toBeGreaterThan(0);
+  expect(new Set(groups)).toEqual(new Set(["false"]));
+  await openAiTab(page, "instructions");
 
   const trigger = page.locator('[data-testid="ai-default-model"] [aria-label="AI model"]');
   await page.evaluate(

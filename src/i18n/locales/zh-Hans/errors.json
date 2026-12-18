@@ -625,7 +625,7 @@
     "command_declined": "MCP 服务器未保存。"
   },
   "desktop_apps": {
-    "not_installed": "尚未安装 Cua Driver。请在“设置 → 集成 → Computer Use”中安装。",
+    "not_installed": "尚未安装 Cua Driver。请在“设置 → AI 助手 → Computer Use”中安装。",
     "too_old": "Cua Driver {{version}} 版本过旧。请更新到 {{minimum}} 或更高版本。",
     "no_app_bundle": "请使用官方安装程序安装 Cua Driver，以便它能获得 macOS 权限。",
     "change_declined": "已保留你之前的 Computer Use 设置。",

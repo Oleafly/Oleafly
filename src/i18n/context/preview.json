@@ -2,7 +2,9 @@
   "toolbar": {
     "logs": "Tab that switches the preview pane to the compiler log output",
     "failed": "Compile result badge, shown instead of an elapsed time when the build failed",
-    "duration": "Elapsed compile time in seconds, shown next to the compile result icon"
+    "duration": "Elapsed compile time in seconds, shown next to the compile result icon",
+    "export": "Toolbar menu button that holds the file actions for the PDF: download, save to the project, copy its path",
+    "resultIn": "Tooltip of the compile result badge. {{result}} is one of the three sentences Compiled successfully, Compiled with warnings or Compiled with errors, and {{time}} is a duration the app formats, such as 2.0 seconds or 1 minute, 5 seconds"
   },
   "pages": {
     "ofTotal": "Follows a page-number input field: [3] of 12",
@@ -77,5 +79,9 @@
   },
   "empty": {
     "notCompiled": "Shown in the empty preview when the file that compiles has not been built yet. {{name}} is the file name."
+  },
+  "modes": {
+    "label": "Accessible name of the switch between Logs and PDF at the start of the preview toolbar",
+    "pdf": "Mode that shows the compiled PDF with reading tools. Keep the acronym."
   }
 }

@@ -1919,5 +1919,36 @@
       "info": "信息：{{message}}",
       "hint": "提示：{{message}}"
     }
+  },
+  "statusLine": {
+    "label": "编辑器状态",
+    "position": "行 <n>{{line}}</n>，列 <n>{{column}}</n>",
+    "positionSelected_other": "行 <n>{{line}}</n>，列 <n>{{column}}</n>（已选择 <n>{{selected}}</n>）",
+    "positionLabel": "第 {{line}} 行，第 {{column}} 列",
+    "positionLabelSelected_other": "第 {{line}} 行，第 {{column}} 列，已选择 {{selected}} 个字符",
+    "goToLine": "转到行",
+    "goToLinePlaceholder": "行号，或行号与列号（如 42:7）",
+    "goToLineRange": "{{first}} 到 {{last}}",
+    "errors_other": "{{count}} 个错误",
+    "warnings_other": "{{count}} 个警告",
+    "info_other": "{{count}} 条信息",
+    "noProblems": "没有问题",
+    "showLog": "显示编译日志",
+    "words_other": "<n>{{words}}</n> 字",
+    "selectedWords_other": "<n>{{selected}}</n>/<n>{{words}}</n> 字",
+    "showProjectInfo": "显示项目信息",
+    "spelling": "拼写 <n>{{issues}}</n>",
+    "spellingIssues_other": "{{count}} 个拼写问题",
+    "nextSpelling": "转到下一个拼写问题",
+    "proofreading": "校对 <n>{{issues}}</n>",
+    "proofreadingIssues_other": "{{count}} 个语法或风格问题",
+    "nextProofreading": "转到下一个语法或风格问题",
+    "compileOptions": "编译器和编译选项",
+    "spaces": "空格：<n>{{size}}</n>",
+    "indentSize": "缩进大小",
+    "indentSpaces_other": "{{count}} 个空格",
+    "encoding": "UTF-8",
+    "encodingNote": "文件以 UTF-8 编码读取和写入",
+    "more": "更多"
   }
 }

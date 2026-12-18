@@ -26,8 +26,8 @@ optional assets so the library can filter and validate it.
 
 ## Your own templates
 
-- Import template, in the New Project gallery and in Settings > Downloads >
-  Templates, adds a template from a ZIP, a folder, a page in an online LaTeX
+- Import, in the New Project gallery, and Import template, in Settings >
+  Downloads > Templates, add a template from a ZIP, a folder, a page in an online LaTeX
   template gallery, or one of your projects in an online LaTeX account.
 - Save as template, in a library project's menu and in the toolbar's Export
   menu, keeps a project's files as a template. The import dialog has a

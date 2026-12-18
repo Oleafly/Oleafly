@@ -85,6 +85,7 @@ vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
 }));
 
 import { PreviewPane } from "./PreviewPane";
+import { choosePreviewControl } from "./test-preview-controls";
 
 const PROJECT = "scroll-fixture";
 
@@ -197,7 +198,7 @@ describe("PreviewPane PDF scroll area", () => {
     scrollArea().scrollTop = 2_345;
     viewerStub.gotoPage.mockClear();
 
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.rotate }));
+    choosePreviewControl(enPreview.actions.rotate);
 
     await waitFor(() => expect(viewerStub.gotoPage).toHaveBeenCalledTimes(1));
   });

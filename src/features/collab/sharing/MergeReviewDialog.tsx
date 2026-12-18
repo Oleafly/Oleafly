@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useCollabLiveStore } from "../live/live-store";
 import { InlineAlert } from "../feedback";
 import type { MergedFileCount } from "./activity-store";
+import { Collapse } from "@/components/ui/collapse";
 
 export interface MergeReviewEntry {
   files: readonly MergedFileCount[];
@@ -194,17 +195,15 @@ export function MergeReviewDialog({
                         </Badge>
                       ) : null}
                     </button>
-                    {expanded ? (
-                      <div id={diffId}>
-                        <DiffPreview
-                          path={file.path}
-                          oldText={file.before ?? ""}
-                          newText={file.after ?? ""}
-                          label={t(($) => $.collab.mergeReview.diffLabel, { path: file.path })}
-                          loadingLabel={t(($) => $.collab.mergeReview.loading)}
-                        />
-                      </div>
-                    ) : null}
+                    <Collapse open={expanded} id={diffId}>
+                      <DiffPreview
+                        path={file.path}
+                        oldText={file.before ?? ""}
+                        newText={file.after ?? ""}
+                        label={t(($) => $.collab.mergeReview.diffLabel, { path: file.path })}
+                        loadingLabel={t(($) => $.collab.mergeReview.loading)}
+                      />
+                    </Collapse>
                   </li>
                 );
               })}

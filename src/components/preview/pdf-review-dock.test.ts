@@ -79,12 +79,11 @@ describe("how much room the changes panel gets", () => {
 
 describe("useReviewDock", () => {
   it("is out of the layout with no review and in Preview", () => {
-    expect(dock({ layout: null }).result.current).toEqual({ dock: null, shown: null, fits: true, compact: false });
+    expect(dock({ layout: null }).result.current).toEqual({ dock: null, shown: null, fits: true });
     expect(dock({ layout: { view: "preview", split: false } }).result.current).toEqual({
       dock: null,
       shown: "preview",
       fits: true,
-      compact: false,
     });
   });
 
@@ -112,12 +111,6 @@ describe("useReviewDock", () => {
     expect(result.current.dock?.fill).toBe(true);
     rerender({ ...props, body: body(1200), layout: { view: "diff", split: true } });
     expect(result.current).toMatchObject({ shown: "both", fits: true });
-  });
-
-  it("asks for a compact switch once the preview is under 36rem", () => {
-    expect(dock({ body: body(36 * REM) }).result.current.compact).toBe(false);
-    expect(dock({ body: body(36 * REM - 1) }).result.current.compact).toBe(true);
-    expect(dock({ body: null }).result.current.compact).toBe(false);
   });
 
   it("shrinks the panel toward its minimum before it gives up Both", () => {

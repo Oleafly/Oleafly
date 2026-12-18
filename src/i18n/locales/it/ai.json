@@ -366,12 +366,6 @@
     "messages_other": "{{count}} messaggi",
     "deleteAriaLabel": "Elimina {{title}}",
     "deleteTitle": "Elimina la chat",
-    "relative": {
-      "justNow": "adesso",
-      "minutes": "{{count}} min fa",
-      "hours": "{{count}} h fa",
-      "days": "{{count}} g fa"
-    },
     "skipped_one": "Impossibile caricare {{count}} chat. È ancora sul disco.",
     "skipped_many": "Impossibile caricare {{count}} chat. Sono ancora sul disco.",
     "skipped_other": "Impossibile caricare {{count}} chat. Sono ancora sul disco.",
@@ -410,6 +404,9 @@
       "literatureSearch": "Cerca articoli su OpenAlex per parola chiave, senza bisogno di chiave.",
       "verifyCitation": "Trasforma un DOI o un titolo in BibTeX verificato tramite doi.org o Crossref.",
       "projectLibrarySearch": "Cerca per parola chiave nel testo e nelle note del progetto.",
+      "listResearchRoots": "Elenca le cartelle di ricerca collegate a questo progetto.",
+      "listResearchRootFiles": "Elenca i file in una cartella di ricerca collegata.",
+      "readResearchRootFile": "Legge un file di testo in una cartella di ricerca collegata.",
       "previewFigure": "Renderizza una figura TikZ o CeTZ a parte e mostra il risultato nella chat.",
       "insertFigure": "Inserisce la figura finita al cursore con didascalia ed etichetta e salva un PNG in figures/.",
       "loadImage": "Guarda un'immagine già presente nel progetto.",
@@ -433,8 +430,6 @@
       "importOverleafProjects": "Importa progetti Overleaf nella tua libreria, con il compilatore e il file principale.",
       "openOverleafLive": "Apre un progetto Overleaf per la modifica dal vivo e, se non è ancora nella tua libreria, prima lo importa."
     },
-    "disableAll": "Disabilita tutti",
-    "emptyContext": "In questo contesto non è disponibile nessuno strumento.",
     "enableAll": "Abilita tutti",
     "enableTool": "Abilita {{name}}",
     "enabledCount": "{{enabled}} abilitati su {{total}}",
@@ -449,7 +444,6 @@
       "skills": "Skill",
       "system": "Sistema"
     },
-    "managerHeading": "Strumenti",
     "noDescription": "Nessuna descrizione fornita.",
     "notes": {
       "latexOnly": "Solo per progetti LaTeX",
@@ -459,15 +453,7 @@
       "overleafLiveSetting": "Richiede l'opzione Modifica dal vivo con Overleaf in Sperimentazione"
     },
     "sourceGroups": {
-      "figure": "Figura",
-      "mcp": "MCP",
-      "project": "Strumenti del progetto",
-      "skills": "Skill"
-    },
-    "table": {
-      "tool": "Strumento",
-      "whatItDoes": "Cosa fa",
-      "asksFirst": "Chiede prima"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -787,9 +773,6 @@
     "recentStaleTitle": "Avviata da una versione più vecchia del progetto",
     "recentUntitled": "Nuova chat",
     "recentStaleBadge": "Versione più vecchia",
-    "recentMessages_one": "{{count}} msg",
-    "recentMessages_many": "{{count}} msg",
-    "recentMessages_other": "{{count}} msg",
     "showAllHistory": "Mostra tutta la cronologia ({{count}})"
   },
   "research": {

@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "新增協作伺服器",
-    "description": "輸入你的團隊提供的位址。Oleafly 會在你登入前先檢查伺服器。",
+    "description": "輸入協作伺服器的位址，可以是你自己架設的，也可以是別人邀請你加入的。Oleafly 會在你登入前先檢查伺服器。",
     "oleaflyDescription": "公開的 Oleafly 伺服器",
     "addressLabel": "伺服器位址",
     "addressPlaceholder": "collab.example.edu",

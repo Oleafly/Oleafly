@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { Info } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,18 @@ function keepTooltipOpen(event: SyntheticEvent) {
 
 function keepTooltipOpenOnKey(event: KeyboardEvent) {
   if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+}
+
+export function InfoNote({ className, children, ...props }: Readonly<ComponentProps<"p">>) {
+  return (
+    <p
+      {...props}
+      className={cn("flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-muted-foreground", className)}
+    >
+      <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      <span className="min-w-0">{children}</span>
+    </p>
+  );
 }
 
 export function InfoHint({

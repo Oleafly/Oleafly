@@ -77,8 +77,8 @@ export interface PdfAnnotationsToolbar {
   togglePanel: () => void;
   regionMode: boolean;
   toggleRegionMode: () => void;
-  marksShown: boolean;
-  toggleMarks: () => void;
+  shown: boolean;
+  toggle: () => void;
 }
 
 interface Options {
@@ -253,6 +253,7 @@ export function usePdfAnnotations({
   const [panelOpen, setPanelOpen] = useState(false);
   const [regionMode, setRegionMode] = useState(false);
   const [marksShown, setMarksShown] = useState(true);
+  const [kept, setKept] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [draftText, setDraftText] = useState("");
   const [location, setLocation] = useState<{ key: string; shown: ComposerLocation } | null>(null);
@@ -357,6 +358,7 @@ export function usePdfAnnotations({
   useEffect(() => {
     if (annotate) return;
     setPanelOpen(false);
+    setKept(false);
     setPlacingId(null);
     setRegionMode(false);
     setDraft((current) => (current?.from === "text" && !current.kind ? current : null));
@@ -614,23 +616,32 @@ export function usePdfAnnotations({
   );
 
   const count = useMemo(() => items.filter((item) => !isDone(item)).length, [items]);
+  const shown = kept || panelOpen;
   const toolbar = useMemo<PdfAnnotationsToolbar | null>(
     () =>
       stringsReady && annotate
         ? {
             count,
             panelOpen,
-            togglePanel: () => setPanelOpen((open) => !open),
+            togglePanel: () => {
+              setKept(false);
+              setPanelOpen((open) => !open);
+            },
             regionMode,
             toggleRegionMode: () => {
               setDraft(null);
               setRegionMode((on) => !on);
             },
-            marksShown,
-            toggleMarks: () => setMarksShown((shown) => !shown),
+            shown,
+            toggle: () => {
+              setKept(!shown);
+              setMarksShown(!shown);
+              setPanelOpen(!shown);
+              if (shown) setPlacingId(null);
+            },
           }
         : null,
-    [stringsReady, annotate, count, panelOpen, regionMode, marksShown],
+    [stringsReady, annotate, count, panelOpen, regionMode, shown],
   );
 
   let anchor: PopoverAnchor | null = null;

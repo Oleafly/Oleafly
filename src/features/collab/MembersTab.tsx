@@ -27,6 +27,7 @@ import { PendingGuests } from "./PendingGuests";
 import { accountDetail, accountPerson } from "./people";
 import { RolePicker } from "./RolePicker";
 import { canChangeMember, isStaffRole, serverRoleAllows, toServerRole, type ServerRole } from "./roles";
+import { Collapse } from "@/components/ui/collapse";
 
 export type MembersUpdate = (update: (members: CollabMember[]) => CollabMember[]) => void;
 
@@ -221,17 +222,15 @@ export function MembersTab({
             <InlineAlert>{rowError.message}</InlineAlert>
           </div>
         ) : null}
-        {devicesFor === accountId ? (
-          <div className="basis-full">
-            <DevicesList
-              key={accountId}
-              variant="member"
-              ownerName={name}
-              load={() => collabAdminMemberDevices(serverId, accountId)}
-              signOut={(deviceId) => collabAdminSignOutDevice(serverId, deviceId)}
-            />
-          </div>
-        ) : null}
+        <Collapse open={devicesFor === accountId} wrapperClassName="basis-full">
+          <DevicesList
+            key={accountId}
+            variant="member"
+            ownerName={name}
+            load={() => collabAdminMemberDevices(serverId, accountId)}
+            signOut={(deviceId) => collabAdminSignOutDevice(serverId, deviceId)}
+          />
+        </Collapse>
       </li>
     );
   };

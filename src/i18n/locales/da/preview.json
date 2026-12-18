@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Logfiler",
-    "showLogs": "Vis kompileringslogfiler",
-    "showPdf": "Vis PDF-forhåndsvisning",
     "askAi": "Spørg AI",
     "more": "Flere knapper til forhåndsvisningen",
     "duration": "{{seconds}} s",
     "failed": "Mislykkedes",
     "compiledWithErrors": "Kompileret med fejl",
     "compiledWithWarnings": "Kompileret med advarsler",
-    "compiledSuccessfully": "Kompileret uden problemer"
+    "compiledSuccessfully": "Kompileret uden problemer",
+    "resultIn": "{{result}} på {{time}}",
+    "export": "Eksporter"
   },
   "pageLayout": {
     "group": "Sidelayout",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Download billedet",
     "downloadPdf": "Download PDF",
-    "downloadDisplayedPdf": "Download den viste PDF",
     "downloadStalePdf": "Download forældet PDF, der ikke er aktuel",
     "saveImage": "Gem billedet i projektet",
     "savePdf": "Gem PDF i projektet",
     "invert": "Inverter farverne i PDF-forhåndsvisningen",
-    "restoreColors": "Gendan farverne",
     "readerView": "Læsevisning",
-    "exitReaderView": "Forlad læsevisningen",
     "rotate": "Roter med uret",
-    "rotateTooltip": "Roter PDF med uret (90°). Lige nu {{degrees}}°",
     "openWindow": "Åbn PDF'en i et nyt vindue",
     "keepAbove": "Hold over hovedvinduet",
     "hideToolbar": "Skjul værktøjslinjen",
@@ -308,5 +304,9 @@
     "end": "Afslut præsentationen",
     "blank": "Publikumsskærmen er tom. Tryk på B for at vise slides.",
     "toggleBlank": "Gør publikumsskærmen tom"
+  },
+  "modes": {
+    "label": "Visningstilstand",
+    "pdf": "PDF"
   }
 }

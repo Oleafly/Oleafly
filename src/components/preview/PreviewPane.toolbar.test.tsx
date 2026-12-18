@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadNamespace } from "@/i18n";
@@ -77,13 +77,12 @@ vi.mock("@/features/ask-ai-compile-errors", () => ({
 const openPreviewWindow = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
 const logError = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
 vi.mock("@/lib/log", () => ({ logError, logWarning: vi.fn() }));
-const toolbarMeasurement = vi.hoisted(() => ({ width: Number.POSITIVE_INFINITY }));
 vi.mock("@/lib/preview-window", () => ({ openPreviewWindow }));
 vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useAvailableWidth: () => ({
     containerRef: () => {},
-    availableWidth: toolbarMeasurement.width,
+    availableWidth: Number.POSITIVE_INFINITY,
   }),
 }));
 
@@ -108,9 +107,21 @@ import { useCommentsRail } from "@/components/collab/comments-rail";
 import { DEFAULT_PANE_LAYOUT, usePaneLayoutStore } from "@/store/pane-layout";
 import { useSettingsStore } from "@/store/settings";
 import { PreviewPane } from "./PreviewPane";
+import { closePreviewMenus, choosePreviewControl, findPreviewControl, openPreviewMenu } from "./test-preview-controls";
 
 const PROJECT = "toolbar-fixture";
-const SWITCH = "Review view";
+const TOOLS = '[data-tour="project-preview-zoom"]';
+const TOOLS_ROOM = 360;
+const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+
+function measureTools(width: number) {
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get(this: HTMLElement) {
+      return this.matches(TOOLS) ? width : 0;
+    },
+  });
+}
 
 const zoomTriggerName = (percent: number) =>
   enPreview.zoom.percentLabel.replace("{{percent}}", String(percent));
@@ -165,7 +176,6 @@ async function renderWithPdf() {
 }
 
 beforeEach(() => {
-  toolbarMeasurement.width = Number.POSITIVE_INFINITY;
   viewerStub.loadStatus = "ready";
   viewerStub.outlineItems = [];
   viewerStub.pages = 3;
@@ -179,11 +189,13 @@ beforeEach(() => {
 
 afterEach(() => {
   document.documentElement.style.removeProperty("font-size");
+  if (clientWidth) Object.defineProperty(HTMLElement.prototype, "clientWidth", clientWidth);
+  else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
 });
 
 describe("PreviewPane toolbar", () => {
   it("moves controls into the menu when larger text makes them too wide", async () => {
-    toolbarMeasurement.width = 130;
+    measureTools(TOOLS_ROOM);
     openProject();
     const view = render(<PreviewPane />);
     await screen.findByTestId("mock-pdf-viewer");
@@ -193,9 +205,7 @@ describe("PreviewPane toolbar", () => {
     view.rerender(<PreviewPane />);
     expect(screen.queryByRole("button", { name: enPreview.actions.fullscreen })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: enPreview.search.open })).toBeVisible();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: enPreview.toolbar.more }));
-    expect(await screen.findByRole("menuitem", { name: enPreview.actions.fullscreen })).toBeVisible();
+    expect(within(openPreviewMenu()).getByRole("menuitem", { name: enPreview.actions.fullscreen })).toBeVisible();
   });
 
   it("lays out every control with a resolved label", async () => {
@@ -203,18 +213,14 @@ describe("PreviewPane toolbar", () => {
     for (const label of [
       enPreview.zoom.in,
       enPreview.zoom.out,
-      enPreview.pageLayout.group,
-      enPreview.pageLayout.single,
-      enPreview.pageLayout.double,
-      enPreview.actions.invert,
-      enPreview.actions.readerView,
-      enPreview.actions.rotate,
-      enPreview.actions.savePdf,
       enPreview.outline.open,
       enPreview.search.open,
       enPreview.pages.previous,
       enPreview.pages.next,
       enPreview.pages.number,
+      enPreview.actions.invert,
+      enPreview.actions.fullscreen,
+      enPreview.actions.openWindow,
     ]) {
       expect(screen.getByLabelText(label), label).toBeInTheDocument();
     }
@@ -222,6 +228,16 @@ describe("PreviewPane toolbar", () => {
       screen.getByText(enPreview.pages.ofTotal.replace("{{total}}", "3")),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(zoomTriggerName(150))).toBeInTheDocument();
+    for (const label of [
+      enPreview.pageLayout.single,
+      enPreview.pageLayout.double,
+      enPreview.actions.readerView,
+      enPreview.actions.rotate,
+      enPreview.actions.savePdf,
+    ]) {
+      expect(findPreviewControl(label), label).not.toBeNull();
+      closePreviewMenus();
+    }
   });
 
   it("zooms in and out from the toolbar buttons", async () => {
@@ -257,18 +273,23 @@ describe("PreviewPane toolbar", () => {
     );
   });
 
-  it("switches the page layout and keeps the radios in sync", async () => {
+  it("switches the page layout and keeps the toggles and their indicator in sync", async () => {
     await renderWithPdf();
-    const user = userEvent.setup();
-    const double = screen.getByLabelText(enPreview.pageLayout.double);
-    expect(double).toHaveAttribute("aria-checked", "false");
-    await user.click(double);
-    await waitFor(() =>
-      expect(screen.getByLabelText(enPreview.pageLayout.double)).toHaveAttribute(
-        "aria-checked",
-        "true",
-      ),
-    );
+    const layout = (name: string) => screen.getByRole("button", { name });
+    const lit = (name: string) =>
+      (layout(name).closest('[data-tour="project-preview-zoom"] > div > *') as HTMLElement).querySelector(
+        '[data-slot="tab-indicator"]',
+      ) !== null;
+    expect(layout(enPreview.pageLayout.single)).toHaveAttribute("aria-pressed", "true");
+    expect(layout(enPreview.pageLayout.double)).toHaveAttribute("aria-pressed", "false");
+    expect(lit(enPreview.pageLayout.single)).toBe(true);
+    expect(lit(enPreview.pageLayout.double)).toBe(false);
+    fireEvent.click(layout(enPreview.pageLayout.double));
+    await waitFor(() => expect(screen.getByTestId("preview-pane")).toHaveAttribute("data-preview-layout", "double"));
+    expect(layout(enPreview.pageLayout.double)).toHaveAttribute("aria-pressed", "true");
+    expect(layout(enPreview.pageLayout.single)).toHaveAttribute("aria-pressed", "false");
+    expect(lit(enPreview.pageLayout.double)).toBe(true);
+    expect(lit(enPreview.pageLayout.single)).toBe(false);
   });
 
   it("shows the sidebar toggle only while the PDF itself sits next to the sidebar", async () => {
@@ -288,28 +309,19 @@ describe("PreviewPane toolbar", () => {
 
   it("presses the invert and reader toggles", async () => {
     await renderWithPdf();
-    const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.invert));
-    await waitFor(() =>
-      expect(screen.getByLabelText(enPreview.actions.invert)).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      ),
-    );
-    await user.click(screen.getByLabelText(enPreview.actions.readerView));
-    await waitFor(() =>
-      expect(screen.getByLabelText(enPreview.actions.readerView)).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      ),
-    );
+    const invert = () => screen.getByRole("button", { name: enPreview.actions.invert });
+    fireEvent.click(invert());
+    await waitFor(() => expect(invert()).toHaveAttribute("aria-pressed", "true"));
+    const reader = () => screen.getByRole("button", { name: enPreview.actions.readerView });
+    expect(reader()).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(reader());
+    await waitFor(() => expect(reader()).toHaveAttribute("aria-pressed", "true"));
   });
 
   it("passes the new rotation to the viewer", async () => {
     await renderWithPdf();
-    const user = userEvent.setup();
     expect(viewerStub.lastProps?.rotation).toBe(0);
-    await user.click(screen.getByLabelText(enPreview.actions.rotate));
+    choosePreviewControl(enPreview.actions.rotate);
     await waitFor(() => expect(viewerStub.lastProps?.rotation).toBe(90));
   });
 
@@ -379,7 +391,7 @@ describe("PreviewPane toolbar", () => {
   it("opens the save dialog with a name derived from the project title", async () => {
     await renderWithPdf();
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.savePdf));
+    choosePreviewControl(enPreview.actions.savePdf);
     const name = await screen.findByLabelText(enPreview.save.nameLabel);
     expect(name).toHaveValue("Toolbar_fixture.pdf");
     expect(screen.getByText(enPreview.save.description)).toBeInTheDocument();
@@ -393,8 +405,7 @@ describe("PreviewPane toolbar", () => {
 
   it("hands the current compile state to a new preview window", async () => {
     await renderWithPdf();
-    const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.openWindow));
+    choosePreviewControl(enPreview.actions.openWindow);
     await waitFor(() => expect(openPreviewWindow).toHaveBeenCalledTimes(1));
   });
 
@@ -402,8 +413,7 @@ describe("PreviewPane toolbar", () => {
     const failure = new Error("window refused");
     openPreviewWindow.mockRejectedValueOnce(failure);
     await renderWithPdf();
-    const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.openWindow));
+    choosePreviewControl(enPreview.actions.openWindow);
     await waitFor(() =>
       expect(logError).toHaveBeenCalledWith("open preview window", failure),
     );
@@ -468,14 +478,14 @@ describe("PreviewPane PDF review", () => {
     const note = { id: "n1", label: "1", rects: [] };
     const change = { id: "u1", label: "1", rects: [], tone: "change" };
     const pick = vi.fn();
-    const toolbar = { viewSwitch: <button type="button" aria-label={SWITCH} onClick={pick} />, showPage: vi.fn() };
+    const toolbar = { view: { choice: "preview", fits: true, onChoose: pick }, showPage: vi.fn() };
     act(() => {
       (annotationHosts.props.at(-1) as { onView: (view: unknown) => void }).onView({ viewerProps: { marks: [note] }, toolbar: null });
       lastReview().onView({ marks: [change], annotationLayer: null, document: null, dock: null, toolbar });
     });
     await waitFor(() => expect(viewerStub.lastProps?.marks).toEqual([note, change]));
-    await userEvent.click(screen.getByRole("button", { name: SWITCH }));
-    expect(pick).toHaveBeenCalledOnce();
+    fireEvent.click(await screen.findByTestId("pdf-review-view-diff"));
+    expect(pick).toHaveBeenCalledExactlyOnceWith("diff");
 
     const bytes = new Uint8Array([4, 5]);
     act(() =>
@@ -496,33 +506,50 @@ describe("PreviewPane PDF review", () => {
     await waitFor(() => expect(viewerStub.lastProps?.documentIdentity).toBe(shownBuild));
   });
 
-  it("keeps the switch at the right end of the toolbar, just before PDF settings, in every view and over the compile log, and drops the page tools in Diff", async () => {
+  it("puts the switch after the find tools and before the page tools in every view, leaves it out of the compile log, and drops the page tools in Diff", async () => {
     useSettingsStore.setState({ pdfReview: true });
     await renderWithPdf();
     await waitFor(() => expect(lastReview()?.build).toBeTruthy());
-    const toolbar = { viewSwitch: <button type="button" aria-label={SWITCH} />, showPage: vi.fn() };
+    const toolbar = { view: { choice: "preview", fits: true, onChoose: vi.fn() }, showPage: vi.fn() };
     const dock = { fill: false, size: 352, min: "18rem", max: "32rem", pageMin: "30rem", collapsible: true, label: "Resize", onLayout: () => {}, onSeparatorKey: () => {} };
-    const atRightEnd = () => {
-      const slot = screen.getByRole("button", { name: SWITCH }).parentElement;
-      expect(slot).toHaveClass("shrink-0");
-      const after = slot?.nextElementSibling;
-      if (after) {
-        expect(after.querySelector("button")).toHaveAccessibleName(enPreview.actions.settings);
-        expect(after.nextElementSibling).toBeNull();
-      }
+    const findTools = [enPreview.outline.open, enPreview.search.open];
+    const windowTools = [enPreview.actions.openWindow, enPreview.toolbar.export];
+    const pageTools = [
+      enPreview.pages.previous,
+      enPreview.actions.invert,
+      enPreview.actions.fullscreen,
+      enPreview.actions.openWindow,
+      enPreview.actions.readerView,
+      enPreview.actions.rotate,
+      enPreview.pageLayout.single,
+      enPreview.pageLayout.double,
+      enPreview.presentation.present,
+      enPreview.toolbar.export,
+    ];
+    const labelOf = (element: Element) => element.querySelector("button")?.getAttribute("aria-label") ?? "";
+    const beside = (before: string[], after: string[]) => {
+      const view = screen.getByTestId("pdf-review-view");
+      const row = view.parentElement as HTMLElement;
+      expect(row.parentElement).toHaveAttribute("data-tour", "project-preview-zoom");
+      const controls = Array.from(row.children);
+      const at = controls.indexOf(view);
+      expect(controls.slice(0, at).map(labelOf)).toEqual(before);
+      expect(controls.slice(at + 1).map(labelOf)).toEqual(after);
+      expect(row.parentElement?.parentElement?.lastElementChild?.querySelector("button")).toHaveAccessibleName(enPreview.actions.settings);
     };
     act(() => lastReview().onView({ marks: [], annotationLayer: null, document: null, dock, toolbar }));
-    expect(await screen.findByRole("button", { name: SWITCH })).toBeInTheDocument();
-    atRightEnd();
+    expect(await screen.findByTestId("pdf-review-view")).toBeInTheDocument();
+    beside(findTools, pageTools);
     expect(screen.getByRole("button", { name: zoomTriggerName(150) })).toBeInTheDocument();
     act(() => lastReview().onView({ marks: [], annotationLayer: null, document: null, dock: { ...dock, fill: true }, toolbar }));
     await waitFor(() => expect(screen.queryByRole("button", { name: zoomTriggerName(150) })).toBeNull());
-    atRightEnd();
+    beside([], windowTools);
     expect(screen.queryByRole("button", { name: enPreview.search.open })).toBeNull();
-    expect(screen.getByRole("button", { name: enPreview.actions.downloadPdf })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    expect(findPreviewControl(enPreview.actions.downloadPdf)).not.toBeNull();
+    closePreviewMenus();
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
-    atRightEnd();
+    expect(screen.queryByTestId("pdf-review-view")).toBeNull();
     act(() => lastReview().onPickView());
     await waitFor(() => expect(screen.queryByTestId("mock-log-pane")).toBeNull());
   });

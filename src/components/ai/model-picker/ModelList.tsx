@@ -475,7 +475,8 @@ export function ModelList({
         id={nav.listId}
         aria-label={label}
         onPointerOverCapture={markCutName}
-        className={cn("rounded-none border-0 bg-transparent p-1 shadow-none", className)}
+        bare
+        className={cn("p-1", className)}
       >
         {nav.rows.length === 0 && emptyTitle && (
           <div className="px-4 py-8 text-center">

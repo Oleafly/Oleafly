@@ -75,6 +75,7 @@ import { useSettingsTab } from "./use-settings-tab";
 const AcpAgentsTab = lazy(() => import("./ai/AcpAgentsTab").then((module) => ({ default: module.AcpAgentsTab })), { warm: () => intended("settings") });
 const ToolsTab = lazy(() => import("./ai/ToolsTab").then((module) => ({ default: module.ToolsTab })), { warm: () => intended("settings") });
 const DictationTab = lazy(() => import("./ai/DictationTab").then((module) => ({ default: module.DictationTab })), { warm: () => intended("settings") });
+const DesktopAppsSection = lazy(() => import("./desktop-apps/DesktopAppsSection"), { warm: () => intended("settings") });
 
 type DiscoveryResult =
   | { ok: true; models: ProviderModel[] }
@@ -209,6 +210,7 @@ export function AISection() {
 
   const scrollTarget = useSettingsStore((s) => s.settingsScrollTarget);
   const setScrollTarget = useSettingsStore((s) => s.setSettingsScrollTarget);
+  const settingsOpen = useSettingsStore((s) => s.settingsOpen);
   const projectId = useFilesStore((s) => s.projectId);
   const [agentFocus, setAgentFocus] = useState<{ id: string; token: number } | null>(null);
   const agentFocusSeq = useRef(0);
@@ -216,6 +218,7 @@ export function AISection() {
     setAgentFocus((current) => (current?.token === token ? null : current));
   }, []);
   useEffect(() => {
+    if (!settingsOpen) return;
     const destination = aiSettingsDestination(scrollTarget);
     if (!destination) return;
     if (destination.tab === "mcp") setMcpMounted(true);
@@ -232,7 +235,7 @@ export function AISection() {
         document.getElementById(elementId)?.scrollIntoView({ block: "nearest" });
       });
     }
-  }, [scrollTarget, setScrollTarget, setTab]);
+  }, [settingsOpen, scrollTarget, setScrollTarget, setTab]);
 
   useEffect(() => {
     void getConfig().then((c) => {
@@ -805,6 +808,9 @@ export function AISection() {
           <TabsTrigger value="tools" data-testid="ai-settings-tab-tools">
             {t(($) => $.settings.ai.tools.tabLabel)}
           </TabsTrigger>
+          <TabsTrigger value="desktop-apps" data-testid="ai-settings-tab-desktop-apps">
+            {t(($) => $.settings.integrations.desktopApps.tab)}
+          </TabsTrigger>
           <TabsTrigger value="dictation" data-testid="ai-settings-tab-dictation">
             {t(($) => $.settings.ai.section.tabs.dictation)}
           </TabsTrigger>
@@ -901,6 +907,12 @@ export function AISection() {
             }
           >
             <ToolsTab />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="desktop-apps">
+          <Suspense fallback={null}>
+            <DesktopAppsSection />
           </Suspense>
         </TabsContent>
 

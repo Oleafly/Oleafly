@@ -198,6 +198,50 @@ describe("PaneTreeGroup", () => {
     expect(panel("terminal").parentElement?.closest<HTMLElement>("[data-panel]")?.dataset.min).toBe("10%");
   });
 
+  it("keeps the editor and the PDF as wide as their toolbars in a row with room for every pane, at any app font size", () => {
+    const least = (panelId: string) => Number.parseFloat(panel(panelId).dataset.min ?? "");
+    measureAs(1400, 800);
+    const view = renderTree(DEFAULT_PANE_LAYOUT);
+    expect(least("editor")).toBeCloseTo((336 / 1398) * 100, 3);
+    expect(least("pdf")).toBeCloseTo((256 / 1398) * 100, 3);
+    expect(least("editorpdf")).toBeCloseTo((594 / 1398) * 100, 3);
+    view.unmount();
+
+    measureAs(1800, 800);
+    const zoomed = renderTree(DEFAULT_PANE_LAYOUT, { appFontSize: 20 });
+    expect(least("editor")).toBeCloseTo((420 / 1798) * 100, 3);
+    expect(least("pdf")).toBeCloseTo((320 / 1798) * 100, 3);
+    expect(least("editorpdf")).toBeCloseTo((742 / 1798) * 100, 3);
+    zoomed.unmount();
+
+    measureAs(592, 800);
+    renderTree(DEFAULT_PANE_LAYOUT, { shown: { ...ALL, sidebar: false, assistant: false } });
+    expect(least("editor")).toBeCloseTo((336 / 590) * 100, 3);
+    expect(least("pdf")).toBeCloseTo((256 / 590) * 100, 3);
+  });
+
+  it("lets the editor and the PDF give way in a row too small for every pane, never the sidebar or the assistant", () => {
+    const least = (panelId: string) => Number.parseFloat(panel(panelId).dataset.min ?? "");
+    measureAs(1100, 800);
+    const view = renderTree(DEFAULT_PANE_LAYOUT);
+    expect(panel("sidebar").dataset.min).toBe("266px");
+    expect(least("assistant")).toBeCloseTo((480 / 1098) * 100, 3);
+    expect(least("editorpdf")).toBeCloseTo((352 / 1098) * 100, 3);
+    view.unmount();
+
+    measureAs(500, 800);
+    const narrow = renderTree(DEFAULT_PANE_LAYOUT, { shown: { ...ALL, sidebar: false, assistant: false } });
+    expect(panel("editor").dataset.min).toBe("15%");
+    expect(panel("pdf").dataset.min).toBe("15%");
+    narrow.unmount();
+
+    const stacked = movePane(DEFAULT_PANE_LAYOUT, "pdf", { kind: "pane", pane: "editor", side: "bottom" });
+    measureAs(1400, 800);
+    renderTree(stacked);
+    expect(panel("editor").dataset.min).toBe("15%");
+    expect(panel("pdf").dataset.min).toBe("15%");
+  });
+
   it("keeps the assistant's pixel minimum in a nested row", () => {
     measureAs(1200, 800);
     const nested = movePane(DEFAULT_PANE_LAYOUT, "assistant", { kind: "pane", pane: "pdf", side: "right" });

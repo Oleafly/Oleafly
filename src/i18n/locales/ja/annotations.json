@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "範囲に注釈を付ける",
-    "list": "注釈 ({{n}})",
-    "hide": "注釈を隠す"
+    "region": "範囲に注釈を付ける"
   },
   "markBadge": "注釈 {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "現在、このプロジェクトではコメントを利用できません。",
     "cancel": "キャンセル",
     "save": "保存",
-    "saveRevise": "保存して修正",
+    "discard": "破棄",
     "saveApply": "保存して適用",
     "saving": "保存中",
     "notSaved": "保存されていません。",

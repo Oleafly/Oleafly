@@ -27,6 +27,7 @@ import {
 import {
   currentInteractiveLanguageService,
   subscribeInteractiveLanguageService,
+  wantInteractiveLanguageService,
   type InteractiveLanguageServiceSession,
 } from "@/lib/analysis/interactive-language-service";
 import {
@@ -1430,6 +1431,14 @@ function semanticTokensPlugin(): Extension {
   });
 }
 
+const wakeOnUse = EditorView.domEventObservers({
+  keydown: wantInteractiveLanguageService,
+  mousedown: wantInteractiveLanguageService,
+  mousemove: wantInteractiveLanguageService,
+  wheel: wantInteractiveLanguageService,
+  focus: wantInteractiveLanguageService,
+});
+
 export function languageServiceEditorExtensions(): Extension[] {
   return [
     ...languageServiceDiagnostics(),
@@ -1437,6 +1446,7 @@ export function languageServiceEditorExtensions(): Extension[] {
     semanticTokenField,
     semanticTokensPlugin(),
     semanticTheme,
+    wakeOnUse,
     ...languageServiceAssistExtensions(),
     languageServiceFormattingKeymap(),
   ];

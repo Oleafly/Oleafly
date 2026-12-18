@@ -625,7 +625,7 @@
     "command_declined": "Máy chủ MCP không được lưu."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver chưa được cài. Hãy cài từ Cài đặt, Tích hợp, Computer Use.",
+    "not_installed": "Cua Driver chưa được cài. Hãy cài từ Cài đặt, Trợ lý AI, Computer Use.",
     "too_old": "Cua Driver {{version}} quá cũ. Hãy cập nhật lên {{minimum}} trở lên.",
     "no_app_bundle": "Hãy cài Cua Driver bằng bộ cài chính thức để nó có các quyền macOS.",
     "change_declined": "Bạn đã giữ cài đặt Computer Use trước đó.",

@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Anotar uma área",
-    "list": "Anotações ({{n}})",
-    "hide": "Ocultar anotações"
+    "region": "Anotar uma área"
   },
   "markBadge": "Anotação {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Os comentários não estão disponíveis para este projeto no momento.",
     "cancel": "Cancelar",
     "save": "Salvar",
-    "saveRevise": "Salvar e revisar",
+    "discard": "Descartar",
     "saveApply": "Salvar e aplicar",
     "saving": "Salvando",
     "notSaved": "Não foi salva.",

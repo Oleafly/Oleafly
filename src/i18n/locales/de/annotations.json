@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Bereich anmerken",
-    "list": "Anmerkungen ({{n}})",
-    "hide": "Anmerkungen ausblenden"
+    "region": "Bereich anmerken"
   },
   "markBadge": "Anmerkung {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Kommentare sind für dieses Projekt gerade nicht verfügbar.",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "saveRevise": "Speichern und überarbeiten",
+    "discard": "Verwerfen",
     "saveApply": "Speichern und übernehmen",
     "saving": "Wird gespeichert",
     "notSaved": "Nicht gespeichert.",

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Cloud, Info } from "lucide-react";
 import type { DictionaryInfo } from "@oleafly/backend-port";
-import type { ProofreadingDiagnostic, ProofreadingSurface } from "@oleafly/editor";
+import type { ProofreadingSurface } from "@oleafly/editor";
 import { Button } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import {
@@ -18,6 +18,7 @@ import {
 } from "@/components/editor/project-info-data";
 import { currentLocale } from "@/i18n";
 import { EMPTY_DOCUMENT_STATS } from "@/lib/document-stats";
+import { focusIsFree } from "@/lib/focus-free";
 import { formatNumber } from "@/lib/intl";
 import { logError } from "@/lib/log";
 import {
@@ -48,11 +49,18 @@ import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { folderIsReadOnly, folderIsRestricted, useFolderAccessStore } from "@/store/folder-access";
 import type { SyncService } from "@/lib/tauri";
 import {
+  countProofreadingFindings,
   useProofreadingStore,
   type ProofreadingPhase,
   type ProofreadingSurfaceState,
 } from "@/store/proofreading";
 import { useSettingsStore } from "@/store/settings";
+import {
+  anchorProjectInfo,
+  PROJECT_INFO_OPENER,
+  takeProjectInfoOpener,
+  useProjectInfoPanelStore,
+} from "@/store/project-info-panel";
 import { basename } from "@/lib/path-utils";
 import {
   useLanguageServiceRuntimeUnavailable,
@@ -165,16 +173,6 @@ function ProofreadingUnavailable({
   );
 }
 
-function countDiagnostics(diagnostics: readonly ProofreadingDiagnostic[]) {
-  let spelling = 0;
-  let style = 0;
-  for (const diagnostic of diagnostics) {
-    if (diagnostic.source === "hunspell") spelling++;
-    else style++;
-  }
-  return { spelling, style };
-}
-
 function ProofreadingFindings({
   status,
   spellcheck,
@@ -193,7 +191,7 @@ function ProofreadingFindings({
   grammarNote: React.ReactNode;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
-  const { spelling, style } = countDiagnostics(status.diagnostics);
+  const { spelling, style } = countProofreadingFindings(status.diagnostics);
 
   const notChecked = t(($) => $.editor.projectInfo.notChecked);
   const spellingSkipped =
@@ -746,33 +744,52 @@ export function ProjectInfoContent({
   );
 }
 
-export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingSurface }>) {
-  const { t } = useTranslation(["common", "editor"]);
-  const [snapshot, setSnapshot] = useState<ProjectInfoSnapshot | null>(null);
-  const setupOffered = useLanguageServiceSetupOffer() !== null;
-  const refused = useLanguageServiceRefusal() !== null;
-  const generationRef = useRef(0);
+const NO_SNAPSHOT: ProjectInfoSnapshot = {
+  root: "",
+  fileCount: 0,
+  unreadable: [],
+  stats: EMPTY_DOCUMENT_STATS,
+  selectionWords: null,
+};
 
-  const load = useCallback((open: boolean) => {
-    const generation = ++generationRef.current;
-    if (!open) return;
-    setSnapshot(null);
+export function ProjectInfoPanel({ surface }: Readonly<{ surface: ProofreadingSurface }>) {
+  const [snapshot, setSnapshot] = useState<ProjectInfoSnapshot | null>(null);
+  useEffect(() => {
+    let live = true;
     void collectProjectInfo()
       .then((next) => {
-        if (generationRef.current === generation) setSnapshot(next);
+        if (live) setSnapshot(next);
       })
       .catch(() => {
-        if (generationRef.current === generation) {
-          setSnapshot({
-            root: "",
-            fileCount: 0,
-            unreadable: [],
-            stats: EMPTY_DOCUMENT_STATS,
-            selectionWords: null,
-          });
-        }
+        if (live) setSnapshot(NO_SNAPSHOT);
       });
+    return () => {
+      live = false;
+    };
   }, []);
+  return <ProjectInfoContent snapshot={snapshot} surface={surface} />;
+}
+
+function returnFocusToOpener(event: Event) {
+  const opener = takeProjectInfoOpener();
+  if (!opener) return;
+  event.preventDefault();
+  if (focusIsFree()) opener.focus();
+}
+
+function changeToolbarPanel(open: boolean) {
+  const panel = useProjectInfoPanelStore.getState();
+  if (open) panel.show("toolbar");
+  else panel.close("toolbar");
+}
+
+export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingSurface }>) {
+  const { t } = useTranslation(["common", "editor"]);
+  const open = useProjectInfoPanelStore((state) => state.place === "toolbar");
+  const shows = useProjectInfoPanelStore((state) => state.shows);
+  const setupOffered = useLanguageServiceSetupOffer() !== null;
+  const refused = useLanguageServiceRefusal() !== null;
+  useEffect(() => () => useProjectInfoPanelStore.getState().close("toolbar"), []);
 
   return (
     <Popover
@@ -780,8 +797,12 @@ export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingS
       align="right"
       closeOnClick={false}
       className="w-64 p-3"
+      open={open}
+      onOpenChange={changeToolbarPanel}
+      onCloseAutoFocus={returnFocusToOpener}
+      ignoreOutside={PROJECT_INFO_OPENER}
       trigger={
-        <span className="relative inline-flex">
+        <span ref={anchorProjectInfo} className="relative inline-flex">
           <Info className="size-4" />
           {setupOffered || refused ? (
             <span
@@ -792,9 +813,8 @@ export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingS
           ) : null}
         </span>
       }
-      onOpenChange={load}
     >
-      <ProjectInfoContent snapshot={snapshot} surface={surface} />
+      <ProjectInfoPanel key={shows} surface={surface} />
     </Popover>
   );
 }

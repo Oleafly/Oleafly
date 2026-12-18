@@ -1043,9 +1043,13 @@ describe("two assistant scopes side by side", () => {
     expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o-mini");
   });
 
-  it("renders the scope's turn extras after a settled reply, not while it streams", async () => {
-    const renderTurnExtras = vi.fn((msg: ChatMessage) =>
-      createElement("p", { "data-testid": "note-turn-extras" }, msg.content),
+  it("renders the scope's turn extras after a settled reply, not while it streams, and lets them send", async () => {
+    const renderTurnExtras = vi.fn((msg: ChatMessage, turn: { send: (text: string) => void; latest: boolean }) =>
+      createElement(
+        "button",
+        { type: "button", "data-testid": "note-turn-extras", "data-latest": String(turn.latest), onClick: () => turn.send("Tell me more") },
+        msg.content,
+      ),
     );
     await renderBoth(noteScope({ renderTurnExtras }));
     sendIn(noteBox(), "Summarise the note");
@@ -1054,7 +1058,12 @@ describe("two assistant scopes side by side", () => {
 
     await finish(0, "Summary ready");
 
-    expect(await screen().findByTestId("note-turn-extras")).toHaveTextContent("Summary ready");
+    const extras = await screen().findByTestId("note-turn-extras");
+    expect(extras).toHaveTextContent("Summary ready");
+    expect(extras).toHaveAttribute("data-latest", "true");
+    fireEvent.click(extras);
+    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    expect(JSON.stringify(mocks.runs[1].options.messages.at(-1)?.content)).toContain("Tell me more");
   });
 
   it("starts a new note chat and opens the note's history from the layout", async () => {

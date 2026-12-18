@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Додати сервер співпраці",
-    "description": "Введіть адресу, яку вам дала ваша група. Oleafly перевірить сервер, перш ніж ви увійдете.",
+    "description": "Введіть адресу сервера співпраці, власного або того, куди вас запросили. Oleafly перевірить сервер, перш ніж ви увійдете.",
     "oleaflyDescription": "Публічний сервер Oleafly",
     "addressLabel": "Адреса сервера",
     "addressPlaceholder": "collab.example.edu",

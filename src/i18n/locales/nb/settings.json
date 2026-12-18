@@ -349,9 +349,7 @@
         "uses_one": "Brukt {{count}} gang",
         "uses_other": "Brukt {{count}} ganger",
         "limit": "Du kan lagre opptil {{max}} instruksjoner. Slett én for å legge til en ny."
-      },
-      "toolsHint": "Be om ting som \"rett LaTeX-feilene\", \"legg til en seksjon med publikasjoner\" eller \"kompiler på nytt og sjekk PDF-en\".",
-      "toolsTitle": "Assistenten støtter disse verktøyene nå"
+      }
     },
     "limits": {
       "description": "Hvor mye Oleafly-agenten kan gjøre i én runde før den stopper og venter på deg. La et felt stå tomt for å beholde standarden.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Verktøy",
       "loading": "Laster innstillinger for Verktøy…",
+      "assistant": {
+        "title": "Assistentens verktøy",
+        "description": "Det assistenten kan bruke i en chat. Et verktøy du slår av, er av i alle prosjekter. Merket viser når et verktøy spør før det kjøres.",
+        "filter": "Filtrer verktøy",
+        "groupSwitch": "Alle verktøy i {{group}}",
+        "noMatch": "Ingen verktøy passer til filteret"
+      },
       "modelTitle": "Modell for Verktøy",
       "modelDescription": "Bilde til LaTeX, bilder av ligninger og skannede PDF-er bruker denne modellen. Det automatiske valget bruker Ollama, så bildene blir værende på denne maskinen. Hvis Ollama ikke kjører eller ikke har noen modell som kan lese bilder, sender Bilde til LaTeX og Bilde til Typst i redigeringsprogrammet bildet til assistentens modell i stedet. Du kan også velge en tilkoblet kommandolinjeagent som Claude Code. Den bruker din egen innlogging, så den trenger ingen API-nøkkel.",
       "ocrHint": "For de beste lokale resultatene kan du hente en OCR-modell i Ollama:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Vis den sist kompilerte siden når du holder pekeren over et prosjekt i biblioteket.",
         "label": "Forhåndsvis PDF ved peking"
+      },
+      "review": {
+        "label": "PDF-gjennomgang",
+        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Du kan også godta eller tilbakestille hver endring assistenten gjør."
       },
       "html": {
         "title": "Forhåndsvisning av nettsider",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "Slå på {{rule}}"
     },
     "projects": {
-      "empty": "Åpne et prosjekt for å legge inn uttrykk for det prosjektet.",
+      "empty": "Åpne et prosjekt for å legge inn uttrykk for det prosjektet",
       "emptyDescription": "Ord du legger inn for dette prosjektet, hoppes over av korrekturlesingen bare her",
       "terms_one": "{{used}} / {{limit}} uttrykk",
       "terms_other": "{{used}} / {{limit}} uttrykk"
@@ -2554,7 +2563,6 @@
       "title": "Grammatikkregler og lukkede funn"
     },
     "words": {
-      "emptyCompact": "Ingenting sett bort fra ennå.",
       "emptyTitle": "Ingenting sett bort fra ennå",
       "listAriaLabel": "Ord det ses bort fra",
       "noMatches": "Ingen ord det ses bort fra, passer dette søket.",

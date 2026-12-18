@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures";
 import { clickCompile, createProjectFromTemplate } from "../helpers";
+import { closePreviewMenus, openExportMenu } from "../preview-menu";
 
 test("image project: tailored UI and a real figure compile", async ({ tauriPage }) => {
   await createProjectFromTemplate(tauriPage, "diagram", "E2E Image");
@@ -14,10 +15,7 @@ test("image project: tailored UI and a real figure compile", async ({ tauriPage 
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible({ timeout: 90_000 });
   await expect(tauriPage.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok");
 
-  const save = tauriPage.locator('[aria-label="Save image to project"]');
-  if (!(await save.isVisible())) {
-    await tauriPage.focus('[aria-label="More preview controls"]');
-    await tauriPage.press('[aria-label="More preview controls"]', "Enter");
-  }
-  await expect(save).toBeVisible();
+  await openExportMenu(tauriPage);
+  await expect(tauriPage.getByText("Save image to project", { exact: true })).toBeVisible();
+  await closePreviewMenus(tauriPage);
 });

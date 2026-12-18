@@ -47,6 +47,7 @@ import { chatsSearch } from "@/lib/tauri";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { type StoredChat, useChatsStore } from "@/store/chats";
 import { ConversationHistoryDialog, type ConversationHistoryDialogProps } from "./ConversationHistoryDialog";
+import { historyDate } from "./conversation-history";
 
 const NOW = new Date(2026, 11, 7, 15, 30);
 const at = (month: number, day: number, hour = 12) => new Date(2026, month, day, hour).getTime();
@@ -193,13 +194,11 @@ describe("one list for every conversation of the project", () => {
     show({ projectId });
 
     await waitFor(() => expect(openButton("Methods review")).toHaveAccessibleDescription(/Codex CLI · GPT-5\.1 Codex/));
-    expect(openButton("Bibliography fixes")).toHaveAccessibleDescription(
-      `Oleafly · 2 messages ${history.relative.minutes.replace("{{count}}", "5")}`,
-    );
-    expect(openButton("Related work")).toHaveAccessibleDescription(
-      `Oleafly · GLM-5.3 · 2 messages ${history.relative.minutes.replace("{{count}}", "6")}`,
-    );
-    expect(within(rowOf("Bibliography fixes")).getByText(history.relative.minutes.replace("{{count}}", "5")).tagName).toBe("TIME");
+    const day = historyDate(NOW.getTime());
+    expect(day).toBe("Dec 7, 2026");
+    expect(openButton("Bibliography fixes")).toHaveAccessibleDescription(`Oleafly · 2 messages ${day}`);
+    expect(openButton("Related work")).toHaveAccessibleDescription(`Oleafly · GLM-5.3 · 2 messages ${day}`);
+    expect(within(rowOf("Bibliography fixes")).getByText(day).tagName).toBe("TIME");
     expect(rowOf("Methods review").querySelector("svg.lucide-message-circle-more")).toBeNull();
     await waitFor(() => expect(rowOf("Methods review").querySelector("button > span[aria-hidden] svg")).not.toBeNull());
     expect(rowOf("Related work").querySelector("svg.lucide-message-circle-more")).toBeNull();

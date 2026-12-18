@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Een samenwerkingsserver toevoegen",
-    "description": "Vul het adres in dat je van je groep hebt gekregen. Oleafly controleert de server voordat je je aanmeldt.",
+    "description": "Vul het adres van een samenwerkingsserver in, je eigen server of een waarvoor je bent uitgenodigd. Oleafly controleert de server voordat je je aanmeldt.",
     "oleaflyDescription": "De openbare Oleafly-server",
     "addressLabel": "Serveradres",
     "addressPlaceholder": "collab.example.edu",

@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Globe, LibraryBig, MousePointer2 } from "lucide-react";
+import { Globe, LibraryBig } from "lucide-react";
 import { McpBrandIcon } from "@/components/ai/McpBrandIcon";
 import { GitBrandIcon } from "@/components/settings/GitBrandIcon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,7 +16,6 @@ import {
   OverleafBrandIcon,
   ZoteroBrandIcon,
 } from "@/components/settings/IntegrationBrandIcons";
-import { intended, lazy } from "@/lib/preloadable";
 import { useSettingsStore } from "@/store/settings";
 import { useSettingsTab } from "@/components/settings/use-settings-tab";
 
@@ -28,10 +27,7 @@ const INTEGRATIONS_TABS = [
   "citation-search",
   "web-search",
   "oleafly-mcp",
-  "desktop-apps",
 ] as const;
-
-const DesktopAppsSection = lazy(() => import("@/components/settings/desktop-apps/DesktopAppsSection"), { warm: () => intended("settings") });
 
 export function IntegrationsSection() {
   const { t } = useTranslation(["common", "settings"]);
@@ -52,9 +48,6 @@ export function IntegrationsSection() {
       setScrollTarget(null);
     } else if (scrollTarget === "overleaf") {
       setTab("overleaf");
-      setScrollTarget(null);
-    } else if (scrollTarget === "desktop-apps") {
-      setTab("desktop-apps");
       setScrollTarget(null);
     } else if (scrollTarget === "zotero") {
       setTab("zotero");
@@ -106,7 +99,7 @@ export function IntegrationsSection() {
           {t(($) => $.settings.citations.title)}
         </TabsTrigger>
         <TabsTrigger value="web-search" data-testid="integrations-tab-web-search">
-          <Globe className="mr-1.5 size-3.5 text-blue-600 dark:text-blue-300" />
+          <Globe className="mr-1.5 size-3.5 text-blue-600 group-data-[state=active]:text-primary-foreground dark:text-blue-300 dark:group-data-[state=active]:text-primary-foreground" />
           {t(($) => $.settings.webSearch.title)}
         </TabsTrigger>
         <TabsTrigger
@@ -115,10 +108,6 @@ export function IntegrationsSection() {
         >
           <McpBrandIcon className="mr-1.5 size-3.5" />
           {"Oleafly MCP"}
-        </TabsTrigger>
-        <TabsTrigger value="desktop-apps" data-testid="integrations-tab-desktop-apps">
-          <MousePointer2 className="mr-1.5 size-3.5" />
-          {t(($) => $.settings.integrations.desktopApps.tab)}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="git-hosting">
@@ -148,13 +137,6 @@ export function IntegrationsSection() {
           <McpSection />
         </TabsContent>
       ) : null}
-      <TabsContent value="desktop-apps">
-        {tab === "desktop-apps" ? (
-          <Suspense fallback={null}>
-            <DesktopAppsSection />
-          </Suspense>
-        ) : null}
-      </TabsContent>
     </Tabs>
   );
 }

@@ -9,7 +9,6 @@ import {
   Columns2,
   ChevronRight,
   Download,
-  FileText,
   Focus,
   GitFork,
   History,
@@ -22,12 +21,11 @@ import {
   ImageDown,
   Save,
   Settings2,
-  SquarePen,
   Trash2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -101,6 +99,7 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
+import { DocumentPdf, FileCode2 } from "@/components/ui/extra-icons";
 import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 
 const OverleafSyncButton = lazy(() =>
@@ -199,7 +198,7 @@ const VIEW_OPTIONS: { mode: ViewMode; label: string; icon: typeof Columns2 }[] =
     get label() {
       return i18n.t(($) => $.shell.toolbar.views.editor);
     },
-    icon: SquarePen,
+    icon: FileCode2,
   },
   {
     mode: "split",
@@ -213,7 +212,7 @@ const VIEW_OPTIONS: { mode: ViewMode; label: string; icon: typeof Columns2 }[] =
     get label() {
       return i18n.t(($) => $.shell.toolbar.views.pdf);
     },
-    icon: FileText,
+    icon: DocumentPdf,
   },
 ];
 
@@ -490,36 +489,22 @@ function ViewModeSwitch({
   viewMode: ViewMode;
   setViewMode: (v: ViewMode) => void;
 }>) {
-  useTranslation();
+  const { t } = useTranslation(["shell"]);
   const togglePreviewKey = useShortcutKey("togglePreview");
   const toggleTarget: ViewMode = viewMode === "editor" ? "split" : "editor";
   return (
-    <div className="relative isolate flex items-center rounded-md border border-border bg-muted/40 p-0.5">
-      <SlidingHighlight className="rounded bg-primary/10" />
-      {VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => {
-        const active = viewMode === mode;
-        const keys = mode === toggleTarget ? togglePreviewKey : undefined;
-        return (
-          <Tooltip key={mode} label={label} keys={keys} side="bottom">
-            <button
-              type="button"
-              aria-label={label}
-              aria-keyshortcuts={ariaKeyShortcuts(keys)}
-              aria-pressed={active}
-              onClick={() => setViewMode(mode)}
-              className={cn(
-                "flex size-7 items-center justify-center rounded transition-colors",
-                active
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
-              )}
-            >
-              <Icon className="size-4" aria-hidden />
-            </button>
-          </Tooltip>
-        );
-      })}
-    </div>
+    <SegmentedControl<ViewMode>
+      iconOnly
+      ariaLabel={t(($) => $.shell.toolbar.views.label)}
+      value={viewMode}
+      onValueChange={setViewMode}
+      options={VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => ({
+        value: mode,
+        label,
+        icon: <Icon aria-hidden />,
+        keys: mode === toggleTarget ? togglePreviewKey : undefined,
+      }))}
+    />
   );
 }
 

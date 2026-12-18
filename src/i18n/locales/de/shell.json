@@ -1106,10 +1106,6 @@
         "notFound": "Oleafly findet PhiTeX auf diesem Computer nicht, deshalb werden latexmk-Projekte weiter mit latexmk kompiliert.",
         "saveFailed": "Die Einstellung für PhiTeX konnte nicht gespeichert werden. Versuchen Sie es erneut."
       },
-      "pdfReview": {
-        "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen. Standardmäßig aus, solange die Funktion in der Beta ist.",
-        "label": "PDF-Durchsicht"
-      },
       "researchTasks": {
         "description": "Ein Agent arbeitet eigenständig in einer Kopie des Projekts und hinterlässt seine Änderungen, damit Sie sie prüfen können. Sehr instabil: Läufe können hängen bleiben, fehlschlagen oder Änderungen hinterlassen, die Sie von Hand bereinigen müssen, und sie verbrauchen während der gesamten Laufzeit das Kontingent Ihres Anbieters. Fügt den Einstellungen den Bereich Forschung hinzu. Beim Ausschalten werden alle laufenden Aufgaben beendet. Standardmäßig aus. Schalten Sie es auf eigenes Risiko ein.",
         "label": "Forschungsaufgaben",
@@ -1214,7 +1210,7 @@
     "search": {
       "empty": "Keine passenden Einstellungen",
       "keywords": {
-        "ai": "Assistent, Chat, Modelle, Anbieter, API-Schlüssel, Agenten, Prompts, Budget, MCP-Server",
+        "ai": "Assistent, Chat, Modelle, Anbieter, API-Schlüssel, Agenten, Prompts, Budget, MCP-Server, Computer Use, Desktop-Apps, Cua",
         "appearance": "Design, Darstellung, Dunkelmodus, dunkler Modus, heller Modus, Farbe, Farben, Schriftarten, Schriftgröße, Zoom, Layout, visueller Modus, Schriftart, Absatzeinzug, Blocksatz",
         "collaboration": "Server, Anmelden, Anmeldung, Geräte, Mitglieder, Maintainer, Teilen, Teams, Labore, Arbeitsgruppen, Live-Bearbeitung, Echtzeit, Sicherheitsprotokoll, Zusammenarbeit, Kollaboration",
         "data": "Backup, Sicherung, Bibliotheksordner, Projektordner, Speicher, Speicherplatz, Papierkorb, Projekte löschen, Checkpoints",
@@ -1224,7 +1220,7 @@
         "experimentation": "Experimente, Labs, Beta, experimentell, frühe Funktionen",
         "general": "Einstellungen, Sprache, Gebietsschema, Rechtschreibprüfung, Rechtschreibung, Tippfehler, offline, Touren, Terminalbefehl",
         "help": "Über, Version, Updates, Änderungsprotokoll, Was ist neu, Dokumentation, Support, Hilfe, Community, Discord, Lizenz, Absturzbericht",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-Hosting, Computer Use, Desktop-Apps, Cua, MCP, Zitationen, Zitate, Konten, Verbindungen",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-Hosting, MCP, Zitationen, Zitate, Konten, Verbindungen",
         "shortcuts": "Tastenkürzel, Tastenkombinationen, Hotkeys, Tasten, Tastatur",
         "research": "forschung aufgaben budget benachrichtigungen wach halten experimente läufe research tasks",
         "logs": "Log, Logs, Protokoll, Protokolle, Fehler, Warnungen, Abstürze, Builds, Diagnose, Fehlersuche, Protokolle exportieren, app.log, Debug",
@@ -1459,6 +1455,7 @@
     "versioning": "Versionierung",
     "viewFile": "Datei ansehen",
     "views": {
+      "label": "Ansicht",
       "editor": "Quelltextansicht",
       "pdf": "PDF-Ansicht",
       "split": "Geteilte Ansicht"

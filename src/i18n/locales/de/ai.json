@@ -358,12 +358,6 @@
     "messages_other": "{{count}} Nachrichten",
     "deleteAriaLabel": "{{title}} löschen",
     "deleteTitle": "Chat löschen",
-    "relative": {
-      "justNow": "gerade eben",
-      "minutes": "vor {{count}} Min.",
-      "hours": "vor {{count}} Std.",
-      "days": "vor {{count}} T."
-    },
     "skipped_one": "{{count}} Chat konnte nicht geladen werden. Er ist noch auf der Festplatte.",
     "skipped_other": "{{count}} Chats konnten nicht geladen werden. Sie sind noch auf der Festplatte.",
     "openFailed": "Dieser Chat konnte nicht geöffnet werden.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Durchsucht OpenAlex nach Aufsätzen per Stichwort, ohne Schlüssel.",
       "verifyCitation": "Macht aus einer DOI oder einem Titel geprüftes BibTeX über doi.org oder Crossref.",
       "projectLibrarySearch": "Durchsucht Text und Notizen des Projekts per Stichwort.",
+      "listResearchRoots": "Listet die mit diesem Projekt verknüpften Forschungsordner auf.",
+      "listResearchRootFiles": "Listet die Dateien in einem verknüpften Forschungsordner auf.",
+      "readResearchRootFile": "Liest eine Textdatei in einem verknüpften Forschungsordner.",
       "previewFigure": "Stellt eine TikZ- oder CeTZ-Abbildung für sich dar und zeigt das Ergebnis im Chat.",
       "insertFigure": "Fügt die fertige Abbildung mit Bildunterschrift und Label an der Cursorstelle ein und sichert ein PNG unter figures/.",
       "loadImage": "Sieht sich ein Bild an, das bereits im Projekt liegt.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Importiert Overleaf-Projekte mit Compiler und Hauptdatei in Ihre Bibliothek.",
       "openOverleafLive": "Öffnet ein Overleaf-Projekt zur Live-Bearbeitung und importiert es vorher, falls es noch nicht in Ihrer Bibliothek ist."
     },
-    "disableAll": "Alle deaktivieren",
-    "emptyContext": "In diesem Zusammenhang sind keine Werkzeuge verfügbar.",
     "enableAll": "Alle aktivieren",
     "enableTool": "{{name}} aktivieren",
     "enabledCount": "{{enabled}} von {{total}} aktiv",
@@ -440,7 +435,6 @@
       "skills": "Skills",
       "system": "System"
     },
-    "managerHeading": "Werkzeuge",
     "noDescription": "Keine Beschreibung vorhanden.",
     "notes": {
       "latexOnly": "Nur für LaTeX-Projekte",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Braucht Live-Bearbeitung mit Overleaf unter Experimente"
     },
     "sourceGroups": {
-      "figure": "Abbildung",
-      "mcp": "MCP",
-      "project": "Projektwerkzeuge",
-      "skills": "Skills"
-    },
-    "table": {
-      "tool": "Werkzeug",
-      "whatItDoes": "Was es tut",
-      "asksFirst": "Fragt vorher"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Mit einer älteren Fassung des Projekts begonnen",
     "recentUntitled": "Neuer Chat",
     "recentStaleBadge": "Ältere Fassung",
-    "recentMessages_one": "{{count}} Nachr.",
-    "recentMessages_other": "{{count}} Nachr.",
     "showAllHistory": "Gesamten Verlauf anzeigen ({{count}})"
   },
   "research": {

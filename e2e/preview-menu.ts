@@ -106,27 +106,84 @@ export async function openZoomMenu(page: Page): Promise<void> {
   )`, 5_000);
 }
 
+const EXPORT_MENU = 'button[aria-label="Export"]:not([data-tour="project-toolbar"] *)';
+const MORE_MENU = '[aria-label="More preview controls"]';
+const TOOLBAR_SETTLE_MS = 1_500;
+
+async function appears(tauriPage: TauriPage, selector: string): Promise<boolean> {
+  try {
+    await tauriPage.waitForFunction(
+      `Array.from(document.querySelectorAll(${JSON.stringify(selector)})).some(element => element.getClientRects().length > 0)`,
+      TOOLBAR_SETTLE_MS,
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function openPreviewMenu(tauriPage: TauriPage, trigger: string) {
+  const button = tauriPage.locator(trigger);
+  await expect(button).toBeVisible();
+  // Radix opens this trigger from keyboard activation consistently across
+  // WebKitGTK; the bridge's synthetic pointer click can be discarded.
+  await button.focus();
+  await button.press("Enter");
+  await expect(tauriPage.getByRole("menu")).toBeVisible();
+}
+
+async function clickPreviewMenuItem(tauriPage: TauriPage, label: string): Promise<boolean> {
+  return tauriPage.evaluate<boolean>(
+    `(() => {
+      const item = Array.from(document.querySelectorAll('[role^="menuitem"]')).find(candidate =>
+        candidate.textContent?.trim() === ${JSON.stringify(label)} && candidate.getClientRects().length > 0
+      );
+      if (!(item instanceof HTMLElement)) return false;
+      item.click();
+      return true;
+    })()`,
+  );
+}
+
+export async function closePreviewMenus(tauriPage: TauriPage) {
+  for (let open = 0; open < 3; open += 1) {
+    if (!(await tauriPage.evaluate<boolean>(`!!document.querySelector('[role="menu"]')`))) return;
+    await tauriPage.keyboard.press("Escape");
+  }
+  await tauriPage.waitForFunction(`!document.querySelector('[role="menu"]')`, 5_000);
+}
+
+export async function openExportMenu(tauriPage: TauriPage) {
+  if (await tauriPage.locator(EXPORT_MENU).isVisible()) {
+    await openPreviewMenu(tauriPage, EXPORT_MENU);
+    return;
+  }
+  await openPreviewMenu(tauriPage, MORE_MENU);
+  expect(await clickPreviewMenuItem(tauriPage, "Export")).toBe(true);
+  await tauriPage.waitForFunction(`document.querySelectorAll('[role="menu"]').length > 1`, 5_000);
+}
+
 export async function activatePreviewControl(
   tauriPage: TauriPage,
   label: string,
 ) {
-  const direct = tauriPage.locator(
-    `[aria-label=${JSON.stringify(label)}]`,
-  );
-  if (await direct.isVisible()) {
+  const selector = `[aria-label=${JSON.stringify(label)}]`;
+  const direct = tauriPage.locator(selector);
+  if ((await direct.isVisible()) || (await appears(tauriPage, selector))) {
     await direct.click();
     return;
   }
 
-  const moreControls = tauriPage.locator(
-    '[aria-label="More preview controls"]',
-  );
-  await expect(moreControls).toBeVisible();
-  // Radix opens this trigger from keyboard activation consistently across
-  // WebKitGTK; the bridge's synthetic pointer click can be discarded.
-  await moreControls.focus();
-  await moreControls.press("Enter");
-  const menu = tauriPage.getByRole("menu");
-  await expect(menu).toBeVisible();
-  await menu.getByText(label, { exact: true }).click();
+  if (await tauriPage.locator(EXPORT_MENU).isVisible()) {
+    await openPreviewMenu(tauriPage, EXPORT_MENU);
+    if (await clickPreviewMenuItem(tauriPage, label)) return;
+    await closePreviewMenus(tauriPage);
+  }
+  await openPreviewMenu(tauriPage, MORE_MENU);
+  if (!(await clickPreviewMenuItem(tauriPage, label))) {
+    expect(await clickPreviewMenuItem(tauriPage, "Export"), `no preview control named ${label}`).toBe(true);
+    await tauriPage.waitForFunction(`document.querySelectorAll('[role="menu"]').length > 1`, 5_000);
+    expect(await clickPreviewMenuItem(tauriPage, label), `no preview control named ${label}`).toBe(true);
+  }
+  await closePreviewMenus(tauriPage);
 }

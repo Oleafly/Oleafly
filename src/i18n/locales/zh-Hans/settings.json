@@ -345,9 +345,7 @@
         "deleteDescription": "删除“{{name}}”？此操作无法撤销。",
         "uses_other": "已使用 {{count}} 次",
         "limit": "最多可保存 {{max}} 条指令。删除一条后才能添加新的。"
-      },
-      "toolsHint": "例如，你可以让它“修复 LaTeX 错误”、“添加 Publications 章节”或“重新编译并检查 PDF”。",
-      "toolsTitle": "助手目前支持以下工具"
+      }
     },
     "limits": {
       "description": "Oleafly 代理在一轮中停下来等你之前，最多能做多少。留空即保留默认值。",
@@ -702,6 +700,13 @@
     "tools": {
       "tabLabel": "工具",
       "loading": "正在加载工具设置…",
+      "assistant": {
+        "title": "助手工具",
+        "description": "助手在对话中可以使用的工具。关闭的工具在所有项目中都保持关闭。徽标说明工具在运行前何时会先询问。",
+        "filter": "筛选工具",
+        "groupSwitch": "{{group}}中的全部工具",
+        "noMatch": "没有符合筛选条件的工具"
+      },
       "modelTitle": "工具所用模型",
       "modelDescription": "图片转 LaTeX、公式图片和扫描 PDF 会使用此模型。自动选择会使用 Ollama，因此图片会留在这台计算机上。如果 Ollama 未运行，或没有能读取图片的模型，编辑器中的图片转 LaTeX 和图片转 Typst 会改为把图片发送给助手的模型。还可以选择已连接的命令行代理，例如 Claude Code。它使用现有的登录信息，无需 API 密钥。",
       "ocrHint": "要获得最佳本地效果，请在 Ollama 中拉取 OCR 模型：",
@@ -1167,6 +1172,10 @@
       "hoverPreview": {
         "description": "在库中将鼠标悬停在项目上时，显示最后编译的页面。",
         "label": "悬停时预览 PDF"
+      },
+      "review": {
+        "label": "PDF 审阅",
+        "description": "在编译好的 PDF 上做批注：选中文字，或在公式、图片周围拖出一个框，然后写下意见。批注会连同它指向的源码行一起发送给助手。批注只保存在这台电脑上。还可以接受或还原助手所做的每一处更改。"
       },
       "html": {
         "title": "网页预览",
@@ -2504,7 +2513,7 @@
       "toggleAriaLabel": "开启 {{rule}}"
     },
     "projects": {
-      "empty": "打开一个项目以添加项目专属词语。",
+      "empty": "打开一个项目以添加项目专属词语",
       "emptyDescription": "为此项目添加的词语只会在该项目中被校对工具跳过",
       "terms_other": "{{used}} / {{limit}} 个词语"
     },
@@ -2530,7 +2539,6 @@
       "title": "语法规则与已忽略的问题"
     },
     "words": {
-      "emptyCompact": "还没有忽略任何词。",
       "emptyTitle": "还没有忽略任何词",
       "listAriaLabel": "已忽略的词",
       "noMatches": "没有已忽略的词与此次搜索匹配。",

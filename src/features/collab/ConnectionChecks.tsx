@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/intl";
 import { cn } from "@/lib/utils";
 import type { CollabCheckId, CollabConnectionCheck } from "@/lib/tauri";
 import { COLLAB_ERROR_CODES, collabErrorMessage } from "./errors";
+import { Collapse } from "@/components/ui/collapse";
 
 const CHECK_KEYS = {
   reachable: "reachable",
@@ -140,15 +141,11 @@ export function ConnectionChecks({
                     className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
                   />
                 </button>
-                <div id={panelId} hidden={!open} className="space-y-1 pb-2 pl-9 pr-3 text-xs text-muted-foreground">
-                  {open ? (
-                    <>
-                      <p>{row.sentence}</p>
-                      {row.note ? <p className="select-text break-words">{row.note}</p> : null}
-                      {row.raw ? <p className="select-text break-words font-mono text-[0.6875rem]">{row.raw}</p> : null}
-                    </>
-                  ) : null}
-                </div>
+                <Collapse open={open} id={panelId} className="space-y-1 pb-2 pl-9 pr-3 text-xs text-muted-foreground">
+                  <p>{row.sentence}</p>
+                  {row.note ? <p className="select-text break-words">{row.note}</p> : null}
+                  {row.raw ? <p className="select-text break-words font-mono text-[0.6875rem]">{row.raw}</p> : null}
+                </Collapse>
               </li>
             );
           })}

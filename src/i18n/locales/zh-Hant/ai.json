@@ -350,12 +350,6 @@
     "messages_other": "{{count}} 則訊息",
     "deleteAriaLabel": "刪除 {{title}}",
     "deleteTitle": "刪除聊天",
-    "relative": {
-      "justNow": "剛剛",
-      "minutes": "{{count}} 分鐘前",
-      "hours": "{{count}} 小時前",
-      "days": "{{count}} 天前"
-    },
     "skipped_other": "有 {{count}} 個聊天無法載入。它們仍保存在磁碟上。",
     "openFailed": "無法開啟這個聊天。",
     "groups": {
@@ -392,6 +386,9 @@
       "literatureSearch": "以關鍵字在 OpenAlex 搜尋論文，不需要金鑰。",
       "verifyCitation": "透過 doi.org 或 Crossref 把 DOI 或標題轉成已驗證的 BibTeX。",
       "projectLibrarySearch": "以關鍵字搜尋專案本身的文字與筆記。",
+      "listResearchRoots": "列出與此專案連結的研究資料夾。",
+      "listResearchRootFiles": "列出已連結研究資料夾中的檔案。",
+      "readResearchRootFile": "讀取已連結研究資料夾中的文字檔。",
       "previewFigure": "單獨算繪 TikZ 或 CeTZ 圖形，並在聊天中顯示結果。",
       "insertFigure": "在游標處插入完成的圖片，附上圖說與標籤，並在 figures/ 下儲存一張 PNG。",
       "loadImage": "檢視專案中已有的影像。",
@@ -415,8 +412,6 @@
       "importOverleafProjects": "將 Overleaf 專案連同編譯器和主要檔案設定匯入你的專案庫。",
       "openOverleafLive": "開啟 Overleaf 專案進行即時編輯。如果它還不在你的專案庫中，會先將它匯入。"
     },
-    "disableAll": "全部停用",
-    "emptyContext": "這個情境中沒有可用的工具。",
     "enableAll": "全部啟用",
     "enableTool": "啟用 {{name}}",
     "enabledCount": "已啟用 {{enabled}}/{{total}}",
@@ -431,7 +426,6 @@
       "skills": "技能",
       "system": "系統"
     },
-    "managerHeading": "工具",
     "noDescription": "未提供說明。",
     "notes": {
       "latexOnly": "僅限 LaTeX 專案",
@@ -441,15 +435,7 @@
       "overleafLiveSetting": "需要啟用實驗功能中的「與 Overleaf 即時編輯」"
     },
     "sourceGroups": {
-      "figure": "圖片",
-      "mcp": "MCP",
-      "project": "專案工具",
-      "skills": "技能"
-    },
-    "table": {
-      "tool": "工具",
-      "whatItDoes": "功能說明",
-      "asksFirst": "是否先詢問"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -767,7 +753,6 @@
     "recentStaleTitle": "從舊版本的專案開始",
     "recentUntitled": "新聊天",
     "recentStaleBadge": "舊版本",
-    "recentMessages_other": "{{count}} 則訊息",
     "showAllHistory": "顯示全部歷史記錄（{{count}}）"
   },
   "research": {

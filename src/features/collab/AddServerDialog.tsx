@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
-import { Check, Copy, ExternalLink, Github, Hash, KeyRound, Mail, Server } from "lucide-react";
+import { Check, Copy, ExternalLink, Github, Hash, KeyRound, Mail } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Collapse } from "@/components/ui/collapse";
 import {
   Dialog,
   DialogContent,
@@ -29,13 +30,14 @@ import {
   isCollabCommandError,
 } from "@/lib/tauri-collab";
 import { ConnectionChecks } from "./ConnectionChecks";
-import { hasOleaflyServer, OLEAFLY_SERVER } from "./default-server";
+import { hasOleaflyServer, OLEAFLY_SERVER, oleaflyServerAnswers } from "./default-server";
 import { collabErrorCode, collabErrorMessage, collabErrorText } from "./errors";
 import { InlineAlert } from "./feedback";
 import { useConnectionTest } from "./use-connection-test";
 import { accountDetail, accountPerson } from "./people";
 import { canManageServer, serverRoleAllows, toServerRole } from "./roles";
 import { useCollabStore } from "./store";
+import { ServerAvatar } from "./ServerAvatar";
 
 type Step =
   | { kind: "address" }
@@ -185,7 +187,9 @@ export function AddServerDialog({
   const setupId = useId();
   const oleaflyNameId = useId();
   const oleaflyDescriptionId = useId();
-  const offerOleafly = (initialUrl ?? "").trim() === "" && !hasOleaflyServer(servers);
+  const mayOfferOleafly = (initialUrl ?? "").trim() === "" && !hasOleaflyServer(servers);
+  const [oleaflyAnswers, setOleaflyAnswers] = useState(false);
+  const offerOleafly = mayOfferOleafly && oleaflyAnswers;
   const attempt = useRef(0);
   const [address, setAddress] = useState("");
   const [setupCode, setSetupCode] = useState("");
@@ -219,6 +223,18 @@ export function AddServerDialog({
       setStep({ kind: "address" });
     }
   }, [resetConnectionTest]);
+
+  useEffect(() => {
+    setOleaflyAnswers(false);
+    if (!open || !mayOfferOleafly) return;
+    let current = true;
+    void oleaflyServerAnswers().then((answers) => {
+      if (current) setOleaflyAnswers(answers);
+    });
+    return () => {
+      current = false;
+    };
+  }, [open, mayOfferOleafly]);
 
   const tryAddress = (target: string) => {
     setAddress(target);
@@ -366,17 +382,17 @@ export function AddServerDialog({
         void probe(address);
       }}
     >
-      {offerOleafly ? (
+      <Collapse open={offerOleafly}>
         <Button
           type="button"
           variant="outline"
-          className="h-auto w-full justify-start gap-3 whitespace-normal p-3 text-left"
+          className="h-auto w-full justify-start gap-3 whitespace-normal p-3 text-left dark:bg-muted/30 dark:hover:bg-accent"
           aria-labelledby={oleaflyNameId}
           aria-describedby={oleaflyDescriptionId}
           disabled={step.kind === "checking"}
           onClick={() => tryAddress(OLEAFLY_SERVER.url)}
         >
-          <Avatar person={{ id: OLEAFLY_SERVER.url, name: OLEAFLY_SERVER.name }} size="md" fallbackIcon={<Server />} />
+          <ServerAvatar url={OLEAFLY_SERVER.url} name={OLEAFLY_SERVER.name} />
           <span className="min-w-0">
             <span id={oleaflyNameId} className="block truncate text-sm font-medium">
               {OLEAFLY_SERVER.name}
@@ -386,7 +402,7 @@ export function AddServerDialog({
             </span>
           </span>
         </Button>
-      ) : null}
+      </Collapse>
       <div className="space-y-1.5">
         <label htmlFor={addressId} className="text-xs font-medium">
           {t(($) => $.collab.addServer.addressLabel)}
@@ -422,11 +438,7 @@ export function AddServerDialog({
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
-          <Avatar
-            person={{ id: capabilities.server_id, name: capabilities.name, imageUrl: capabilities.icon_url }}
-            size="md"
-            fallbackIcon={<Server />}
-          />
+          <ServerAvatar url={url} id={capabilities.server_id} name={capabilities.name} imageUrl={capabilities.icon_url} />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{capabilities.name}</p>
             <p className="truncate text-xs text-muted-foreground">{url}</p>

@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Přidat server pro spolupráci",
-    "description": "Zadejte adresu, kterou vám dala vaše skupina. Oleafly server zkontroluje, než se přihlásíte.",
+    "description": "Zadejte adresu serveru pro spolupráci, vlastního nebo takového, na který máte pozvánku. Oleafly server zkontroluje, než se přihlásíte.",
     "oleaflyDescription": "Veřejný server Oleafly",
     "addressLabel": "Adresa serveru",
     "addressPlaceholder": "collab.example.edu",

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { installContextMenuKey } from "@/lib/context-menu-key";
@@ -9,6 +9,7 @@ import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
 import { CloseAssistantTabsButton, EditorTabStrip } from "./EditorTabStrip";
+import { layOutStrip } from "@/lib/test-scroll-geometry";
 
 const copyFileReference = vi.hoisted(() => vi.fn(async () => true));
 vi.mock("@/features/file-links", () => ({ copyFileReference }));
@@ -230,48 +231,40 @@ describe("reordering editor tabs", () => {
 });
 
 describe("a strip with more tabs than fit", () => {
-  let revealed: Element[] = [];
-
-  beforeEach(() => {
-    revealed = [];
-    Object.defineProperty(Element.prototype, "scrollIntoView", {
-      configurable: true,
-      writable: true,
-      value(this: Element) {
-        revealed.push(this);
-      },
-    });
-  });
-
-  afterEach(() => {
-    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
-  });
-
   async function settle() {
     await act(async () => {
       await Promise.resolve();
     });
   }
 
-  it("brings the open tab into view when it opens or another tab is picked", async () => {
+  it("scrolls the strip to the open tab when it opens or another tab is picked", async () => {
     renderStrip();
-    expect(revealed.at(-1)).toBe(tabRow("intro.tex"));
+    const strip = tabRow("intro.tex").parentElement as HTMLElement;
+    const rows = () => [...strip.children].filter((row) => row.textContent !== "");
+    const restore = layOutStrip(strip, rows, { itemWidth: 150, viewWidth: 200 });
+    try {
+      act(() => useFilesStore.setState({ activePath: "results.tex" }));
+      await settle();
+      expect(tabRow("results.tex")).toHaveAttribute("data-active-tab");
+      expect(tabRow("intro.tex")).not.toHaveAttribute("data-active-tab");
+      expect(strip.scrollLeft).toBe((rows().indexOf(tabRow("results.tex")) + 1) * 150 - 200);
 
-    act(() => useFilesStore.setState({ activePath: "results.tex" }));
-    await settle();
-    expect(revealed.at(-1)).toBe(tabRow("results.tex"));
-    expect(tabRow("results.tex")).toHaveAttribute("data-active-tab");
-    expect(tabRow("intro.tex")).not.toHaveAttribute("data-active-tab");
+      act(() =>
+        useFilesStore.setState((state) => ({
+          openTabs: [...state.openTabs, "appendix.tex"],
+          tabOrder: { ...state.tabOrder, "appendix.tex": 5 },
+          activePath: "appendix.tex",
+        })),
+      );
+      await settle();
+      expect(strip.scrollLeft).toBe((rows().indexOf(tabRow("appendix.tex")) + 1) * 150 - 200);
 
-    act(() =>
-      useFilesStore.setState((state) => ({
-        openTabs: [...state.openTabs, "appendix.tex"],
-        tabOrder: { ...state.tabOrder, "appendix.tex": 5 },
-        activePath: "appendix.tex",
-      })),
-    );
-    await settle();
-    expect(revealed.at(-1)).toBe(tabRow("appendix.tex"));
+      act(() => useFilesStore.setState({ activePath: "intro.tex" }));
+      await settle();
+      expect(strip.scrollLeft).toBe(0);
+    } finally {
+      restore();
+    }
   });
 
   it("fades the edge past which tabs are hidden instead of cutting a name off", () => {

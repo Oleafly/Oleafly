@@ -144,6 +144,23 @@ export const useProofreadingStore = create<ProofreadingState>((set) => ({
     }),
 }));
 
+export interface ProofreadingFindingCounts {
+  readonly spelling: number;
+  readonly style: number;
+}
+
+export function countProofreadingFindings(
+  diagnostics: readonly ProofreadingDiagnostic[],
+): ProofreadingFindingCounts {
+  let spelling = 0;
+  let style = 0;
+  for (const diagnostic of diagnostics) {
+    if (diagnostic.source === "hunspell") spelling++;
+    else style++;
+  }
+  return { spelling, style };
+}
+
 /**
  * Workers and the store retain every finding; presentation is unbounded.
  * CodeMirror and ProseMirror only materialize DOM for the visible viewport,

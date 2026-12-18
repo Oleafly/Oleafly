@@ -55,7 +55,7 @@ describe("app query client", () => {
     logs.logInfo.mockClear();
   });
 
-  it("logs a failure the query expects as information, and any other failure as an error", async () => {
+  it("keeps a failure the query expects out of the log, and logs any other failure as an error", async () => {
     const client = createAppQueryClient();
     const notRunning = (error: unknown) => error instanceof Error && error.message === "service is not running";
     const somethingElse = (error: unknown) => error instanceof Error && error.message === "disk full";
@@ -66,9 +66,11 @@ describe("app query client", () => {
       </QueryClientProvider>,
     );
     await screen.findAllByText("expected rendered");
-    await expect.poll(() => logs.logInfo.mock.calls.length).toBe(1);
     await expect.poll(() => logs.logError.mock.calls.length).toBe(1);
-    expect(logs.logInfo).toHaveBeenCalledWith("query", expect.objectContaining({ message: "service is not running" }));
+    await settle();
+    expect(logs.logError).toHaveBeenCalledTimes(1);
+    expect(logs.logError).toHaveBeenCalledWith("query", expect.objectContaining({ message: "service is not running" }));
+    expect(logs.logInfo).not.toHaveBeenCalled();
   });
 
   it("declares per-family stale times", () => {

@@ -24,6 +24,7 @@ import { InactiveBadge, isInactive } from "../InactiveBadge";
 import { JoinProgress } from "../links/JoinProgress";
 import { collabPerson } from "../people";
 import { useCollabStore } from "../store";
+import { Collapse } from "@/components/ui/collapse";
 
 function itemKey(item: CollabSharedWithMe): string {
   return `${item.server_id}:${item.project.project_id}`;
@@ -177,54 +178,56 @@ export function SharedWithYou() {
           </span>
         </button>
       </h2>
-      <ul id={listId} hidden={collapsed} aria-labelledby={titleId} className="divide-y rounded-xl border bg-card">
-        {items.map((item) => {
-          const key = itemKey(item);
-          const project = item.project;
-          return (
-            <li key={key} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <Avatar person={collabPerson(project.owner)} size="md" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{project.title}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {t(($) => $.collab.library.sharedWithYou.from, {
-                    owner: project.owner.display_name,
-                    server: item.server_name,
-                  })}
-                </p>
-                {isInactive(project.owner) ? <InactiveBadge owner tone="warning" /> : null}
-              </div>
-              <Badge variant="muted" size="sm">
-                {t(($) => $.collab.projectRoles[project.role])}
-              </Badge>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={opening !== null}
-                aria-label={t(($) => $.collab.library.sharedWithYou.openNamed, { name: project.title })}
-                onClick={() => void open(item)}
-              >
-                {opening === key ? <Spinner /> : <FolderDown aria-hidden />}
-                {t(($) => $.collab.library.sharedWithYou.open)}
-              </Button>
-              {opening === key && item.local_project_id === null ? (
-                <div className="basis-full">
-                  <JoinProgress
-                    target={{ serverId: item.server_id, sharedProjectId: project.project_id }}
-                    name={project.title}
-                  />
+      <Collapse open={!collapsed} keepMounted>
+        <ul id={listId} aria-labelledby={titleId} className="divide-y rounded-xl border bg-card">
+          {items.map((item) => {
+            const key = itemKey(item);
+            const project = item.project;
+            return (
+              <li key={key} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <Avatar person={collabPerson(project.owner)} size="md" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{project.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {t(($) => $.collab.library.sharedWithYou.from, {
+                      owner: project.owner.display_name,
+                      server: item.server_name,
+                    })}
+                  </p>
+                  {isInactive(project.owner) ? <InactiveBadge owner tone="warning" /> : null}
                 </div>
-              ) : null}
-              {error?.key === key ? (
-                <div className="basis-full">
-                  <InlineAlert>{error.message}</InlineAlert>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                <Badge variant="muted" size="sm">
+                  {t(($) => $.collab.projectRoles[project.role])}
+                </Badge>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={opening !== null}
+                  aria-label={t(($) => $.collab.library.sharedWithYou.openNamed, { name: project.title })}
+                  onClick={() => void open(item)}
+                >
+                  {opening === key ? <Spinner /> : <FolderDown aria-hidden />}
+                  {t(($) => $.collab.library.sharedWithYou.open)}
+                </Button>
+                {opening === key && item.local_project_id === null ? (
+                  <div className="basis-full">
+                    <JoinProgress
+                      target={{ serverId: item.server_id, sharedProjectId: project.project_id }}
+                      name={project.title}
+                    />
+                  </div>
+                ) : null}
+                {error?.key === key ? (
+                  <div className="basis-full">
+                    <InlineAlert>{error.message}</InlineAlert>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </Collapse>
     </section>
   );
 }

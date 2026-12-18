@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "共同編集サーバーを追加",
-    "description": "グループから伝えられたアドレスを入力してください。サインインの前に、Oleafly がサーバーを確認します。",
+    "description": "共同編集サーバーのアドレスを入力してください。自分で用意したサーバーでも、招待されたサーバーでもかまいません。サインインの前に、Oleafly がサーバーを確認します。",
     "oleaflyDescription": "Oleafly の公開サーバー",
     "addressLabel": "サーバーのアドレス",
     "addressPlaceholder": "collab.example.edu",

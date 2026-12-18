@@ -1067,17 +1067,26 @@ function seedCompletedChat() {
 }
 
 describe("ChatCore agent turns", () => {
-  it("shows the current project and configured MCP tools in the header", async () => {
+  it("counts the project's and the MCP servers' tools in the header and opens their switches in Settings", async () => {
     const rendered = await renderChat();
+    const entry = within(assistantHeader(rendered)).getByRole("button", { name: /^Tools/ });
+    await waitFor(() => expect(entry).toHaveAccessibleName(/^Tools · (\d+) of \1 enabled$/u));
+
+    act(() => useAiToolSettingsStore.getState().setToolEnabled("mcp__papers__search_papers", false));
+    await waitFor(() =>
+      expect(within(assistantHeader(rendered)).getByRole("button", { name: /^Tools/ })).not.toHaveAccessibleName(
+        /^Tools · (\d+) of \1 enabled$/u,
+      ),
+    );
+    act(() => useAiToolSettingsStore.getState().setToolEnabled("mcp__papers__search_papers", true));
 
     fireEvent.click(within(assistantHeader(rendered)).getByRole("button", { name: /^Tools/ }));
-
-    expect(await rendered.findByRole("heading", { name: "Project tools" }, { timeout: 10_000 })).toBeTruthy();
-    expect(rendered.getByRole("heading", { name: "MCP Papers" })).toBeTruthy();
-    expect(rendered.getByRole("switch", { name: "Enable write_file" })).toBeChecked();
-    expect(
-      rendered.getByRole("switch", { name: "Enable mcp__papers__search_papers" }),
-    ).toBeChecked();
+    expect(useSettingsStore.getState()).toMatchObject({
+      settingsOpen: true,
+      settingsInitialSection: "ai",
+      settingsScrollTarget: "ai-tools",
+    });
+    expect(document.querySelector('[data-testid="ai-tools-dialog"]')).toBeNull();
   });
 
   it("opens a delegated built-in transcript in a dialog", async () => {

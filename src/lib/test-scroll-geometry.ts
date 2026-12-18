@@ -117,3 +117,31 @@ export function installScrollGeometry({
     },
   };
 }
+
+export function layOutStrip(
+  strip: HTMLElement,
+  items: () => readonly Element[],
+  { itemWidth, viewWidth }: Readonly<{ itemWidth: number; viewWidth: number }>,
+): () => void {
+  const box = (left: number, width: number): DOMRect => ({
+    left,
+    right: left + width,
+    width,
+    top: 0,
+    bottom: 20,
+    height: 20,
+    x: left,
+    y: 0,
+    toJSON: () => ({}),
+  });
+  Object.defineProperty(strip, "clientWidth", { configurable: true, value: viewWidth });
+  const rects = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this === strip) return box(0, viewWidth);
+    const index = items().indexOf(this);
+    return index < 0 ? box(0, 0) : box(index * itemWidth - strip.scrollLeft, itemWidth);
+  });
+  return () => {
+    rects.mockRestore();
+    Reflect.deleteProperty(strip, "clientWidth");
+  };
+}

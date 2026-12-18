@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, ChevronRight, Copy, Eraser } from "lucide-react";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { isNullfontMissingCharacter, parseLatexLog, type LogDiagnostic } from "@oleafly/latex";
+import type { LogDiagnostic } from "@oleafly/latex";
+import { compileProblems } from "@/lib/compile-log-problems";
 import type { CompileState } from "@/store/compile";
 import { usePreviewHost, useWorkspace } from "@/components/preview/preview-host";
 import type { CompileError } from "@/lib/tauri";
@@ -28,6 +29,7 @@ import {
   syncLogDocument,
 } from "./compile-log-view";
 import { MEASURED_WINDOW_ITEM, useMeasuredWindow } from "./use-measured-window";
+import { Collapse } from "@/components/ui/collapse";
 
 function easeInOutQuad(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -476,11 +478,9 @@ function DiagnosticGroup({
           {items.length}
         </span>
       </button>
-      {open && (
-        <div className="border-t border-sidebar-border px-3 py-3">
-          <DiagnosticList items={items} scrollRef={scrollRef} gap="group" />
-        </div>
-      )}
+      <Collapse open={open} className="border-t border-sidebar-border px-3 py-3">
+        <DiagnosticList items={items} scrollRef={scrollRef} gap="group" />
+      </Collapse>
     </div>
   );
 }
@@ -532,82 +532,14 @@ function RawLogSection({
           </button>
         </Tooltip>
       </div>
-      {open && <RawLogViewer log={log} />}
+      <Collapse open={open}>
+        <RawLogViewer log={log} />
+      </Collapse>
     </div>
   );
 }
 
-const NO_DIAGNOSTICS: readonly LogDiagnostic[] = [];
 const NO_ERRORS: readonly CompileError[] = [];
-
-function errorText(message: string): string {
-  const text = (message.split("\n")[0] ?? "")
-    .trim()
-    .replace(/^!\s*/, "")
-    .replace(/^LaTeX(?: (?:Error|Warning))?:\s*/, "")
-    .replace(/^((?:Package|Class|Module) \S+) (?:Error|Warning):\s*/, "$1: ")
-    .replace(/ on input line \d+\.?$/, "");
-  let end = text.length;
-  while (end > 0 && text[end - 1] === ".") end -= 1;
-  return text.slice(0, end);
-}
-
-interface ReportedError {
-  text: string;
-  warning: boolean;
-  line: number | null;
-}
-
-function reportedAsCard(diagnostic: LogDiagnostic, errors: readonly ReportedError[]): boolean {
-  if (errors.length === 0) return false;
-  const text = errorText(diagnostic.message);
-  return errors.some(
-    (error) =>
-      (diagnostic.severity === "error" || error.warning) &&
-      error.text === text &&
-      (error.line == null || diagnostic.line == null || error.line === diagnostic.line),
-  );
-}
-
-type DiagnosticBucket = "errs" | "refs" | "warns" | "boxes" | "infos" | "missing";
-
-const CARD_BUCKETS: ReadonlySet<DiagnosticBucket> = new Set<DiagnosticBucket>(["errs", "refs", "warns"]);
-
-function isUndefinedReference(diagnostic: LogDiagnostic): boolean {
-  return diagnostic.category === "undefined-reference" || diagnostic.category === "undefined-citation";
-}
-
-function diagnosticBucket(diagnostic: LogDiagnostic): DiagnosticBucket {
-  if (diagnostic.severity === "error") return "errs";
-  if (isUndefinedReference(diagnostic)) return "refs";
-  if (diagnostic.category === "missing-character") {
-    return isNullfontMissingCharacter(diagnostic.message) ? "infos" : "missing";
-  }
-  if (diagnostic.severity === "typesetting") return "boxes";
-  if (diagnostic.severity === "info") return "infos";
-  return "warns";
-}
-
-function groupDiagnostics(structured: readonly LogDiagnostic[], errors: readonly CompileError[]) {
-  const reported = errors.map((error) => ({
-    text: errorText(error.message),
-    warning: error.kind === "warning",
-    line: error.line,
-  }));
-  const buckets: Record<DiagnosticBucket, LogDiagnostic[]> = {
-    errs: [],
-    refs: [],
-    warns: [],
-    boxes: [],
-    infos: [],
-    missing: [],
-  };
-  for (const d of structured) {
-    const bucket = diagnosticBucket(d);
-    if (!CARD_BUCKETS.has(bucket) || !reportedAsCard(d, reported)) buckets[bucket].push(d);
-  }
-  return { cards: [...buckets.errs, ...buckets.refs, ...buckets.warns], ...buckets };
-}
 
 function coversElement(range: Range, element: Element): boolean {
   const own = element.ownerDocument.createRange();
@@ -656,20 +588,11 @@ export function LogPane() {
     [displayText, onOpenLocation, t],
   );
 
-  const structured = useMemo<readonly LogDiagnostic[]>(() => {
-    if (diagnostics) return diagnostics;
-    if (!log || status === "compiling" || /\.typ$/i.test(mainDoc)) return NO_DIAGNOSTICS;
-    return parseLatexLog(log, mainDoc);
-  }, [diagnostics, log, mainDoc, status]);
-  const groups = useMemo(() => groupDiagnostics(structured, errors), [structured, errors]);
-  const summary = useMemo(() => {
-    const errorCards = errors.filter((error) => error.kind === "error").length;
-    return {
-      errors: errorCards + groups.errs.length,
-      warnings: errors.length - errorCards + groups.refs.length + groups.warns.length,
-      references: structured.filter(isUndefinedReference).length,
-    };
-  }, [errors, groups, structured]);
+  const problems = useMemo(
+    () => compileProblems({ status, log, mainDoc, errors, diagnostics }),
+    [diagnostics, errors, log, mainDoc, status],
+  );
+  const { groups } = problems;
 
   useEffect(() => {
     if (!E2E_HOOKS) return;
@@ -747,9 +670,9 @@ export function LogPane() {
         onScroll={onScroll}
       >
         <div className={cn("space-y-3", logCleared && "flex min-h-full flex-col")}>
-          {status !== "compiling" && (summary.errors > 0 || summary.warnings > 0) && (
+          {status !== "compiling" && (problems.errors > 0 || problems.warnings > 0) && (
             <Suspense fallback={null}>
-              <CompileLogSummary {...summary} />
+              <CompileLogSummary errors={problems.errors} warnings={problems.warnings} references={problems.references} />
             </Suspense>
           )}
           {errors.length > 0 &&

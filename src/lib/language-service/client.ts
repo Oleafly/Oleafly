@@ -379,6 +379,7 @@ export class LanguageServiceClient {
   private readonly changeCeilingMs: number;
   private heldChange: HeldChange | null = null;
   private changeFlush: Promise<void> | null = null;
+  private lastTrafficAt = Date.now();
   private readonly offeredPositionEncodings: PositionEncoding[];
   private readonly pending = new Map<JsonRpcId, PendingRequest>();
   private readonly latestRequestByKey = new Map<string, JsonRpcId>();
@@ -501,6 +502,19 @@ export class LanguageServiceClient {
   async refreshTransportStatus() {
     const session = this.requireSession();
     return this.transport.refreshStatus(session);
+  }
+
+  quietFor(): number {
+    return Math.max(0, Date.now() - this.lastTrafficAt);
+  }
+
+  async letGoAfter(): Promise<number | null> {
+    if (this.clientState !== "ready") return null;
+    try {
+      return (await this.refreshTransportStatus()).letGoAfterMs ?? null;
+    } catch {
+      return null;
+    }
   }
 
   getDocument(uri: string): OpenDocumentSnapshot | null {
@@ -929,6 +943,7 @@ export class LanguageServiceClient {
     const earlier = this.heldChange;
     if (earlier) clearTimeout(earlier.timer);
     const now = Date.now();
+    this.lastTrafficAt = now;
     const heldSince = earlier?.heldSince ?? now;
     const replacesText = contentChanges.some((change) => !("range" in change));
     this.heldChange = {
@@ -1411,6 +1426,7 @@ export class LanguageServiceClient {
       method,
       ...(params === undefined ? {} : { params: toJsonValue(params) }),
     };
+    this.lastTrafficAt = Date.now();
 
     if (options.latestWinsKey) {
       const priorId = this.latestRequestByKey.get(options.latestWinsKey);
@@ -1485,6 +1501,7 @@ export class LanguageServiceClient {
       method,
       ...(params === undefined ? {} : { params: toJsonValue(params) }),
     };
+    this.lastTrafficAt = Date.now();
     await this.transport.send(session, notification);
   }
 

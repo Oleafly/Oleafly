@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Gebied annoteren",
-    "list": "Annotaties ({{n}})",
-    "hide": "Annotaties verbergen"
+    "region": "Gebied annoteren"
   },
   "markBadge": "Annotatie {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Opmerkingen zijn op dit moment niet beschikbaar voor dit project.",
     "cancel": "Annuleren",
     "save": "Opslaan",
-    "saveRevise": "Opslaan en herzien",
+    "discard": "Weggooien",
     "saveApply": "Opslaan en toepassen",
     "saving": "Opslaan",
     "notSaved": "Niet opgeslagen.",

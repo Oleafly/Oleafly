@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Añadir un servidor de colaboración",
-    "description": "Escribe la dirección que te dio tu grupo. Oleafly comprueba el servidor antes de que inicies sesión.",
+    "description": "Escribe la dirección de un servidor de colaboración, el tuyo o uno al que te hayan invitado. Oleafly comprueba el servidor antes de que inicies sesión.",
     "oleaflyDescription": "El servidor público de Oleafly",
     "addressLabel": "Dirección del servidor",
     "addressPlaceholder": "collab.example.edu",

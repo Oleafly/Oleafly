@@ -1388,7 +1388,7 @@ describe("ChatCore composer, drafts and attachments", () => {
 
     fireEvent.click(rendered.getByRole("button", { name: new RegExp(enAi.home.recentChats, "i") }));
     const entry = rendered.getByRole("button", { name: /^Earlier review/ });
-    expect(entry).toHaveTextContent(enAi.home.recentMessages_other.replace("{{count}}", "2"));
+    expect(entry).toHaveTextContent(enAi.history.messages_other.replace("{{count}}", "2"));
     fireEvent.click(entry);
 
     await waitFor(() => expect(useChatsStore.getState().activeId).toBe("chat-2"));
@@ -1762,12 +1762,11 @@ describe("ChatCore effort, web and usage", () => {
     expect(mocks.pickerModel?.usage?.snapshot.context).toEqual({ used: 160_000, size: 200_000 });
   });
 
-  it("keeps the usage ring in the message box before the paperclip and opens the popover from it", async () => {
+  it("shows the usage ring before the paperclip once the chat has usage, and opens the popover from it", async () => {
     const rendered = await renderChat();
     const right = rendered.getByTestId("ai-composer-controls-right");
-    const ring = within(right).getByRole("button", { name: enAi.usage.ariaLabel });
-    expect(within(right).getAllByRole("button")[0]).toBe(ring);
-    expect(ring.querySelector('[data-testid="ai-context-ring"]')).toHaveAttribute("data-state", "unknown");
+    expect(within(right).queryByRole("button", { name: enAi.usage.ariaLabel })).toBeNull();
+    expect(rendered.queryByTestId("ai-usage-meter")).toBeNull();
 
     sendFromComposer("Measure the context");
     await waitFor(() => expect(mocks.runs).toHaveLength(1));
@@ -1777,6 +1776,8 @@ describe("ChatCore effort, web and usage", () => {
         { lastStep: { input: 160_000, output: 0 }, contextWindow: 200_000 },
       ),
     );
+    const ring = await within(right).findByRole("button", { name: enAi.usage.ariaLabel });
+    expect(within(right).getAllByRole("button")[0]).toBe(ring);
     await waitFor(() =>
       expect(ring.querySelector('[data-testid="ai-context-ring"]')).toHaveAttribute("data-tone", "warning"),
     );

@@ -3,8 +3,14 @@ import { cn, FROSTED } from "@/lib/utils";
 
 export const LISTBOX_CLASS = `overflow-y-auto rounded-lg border p-1.5 text-popover-foreground shadow-xl ${FROSTED}`;
 
-export function Listbox({ className, ...props }: Readonly<Omit<ComponentProps<"div">, "role">>) {
-  return <div role="listbox" {...props} className={cn(LISTBOX_CLASS, className)} />;
+const BARE_LISTBOX_CLASS = "overflow-y-auto text-popover-foreground";
+
+export function Listbox({
+  bare = false,
+  className,
+  ...props
+}: Readonly<Omit<ComponentProps<"div">, "role"> & { bare?: boolean }>) {
+  return <div role="listbox" {...props} className={cn(bare ? BARE_LISTBOX_CLASS : LISTBOX_CLASS, className)} />;
 }
 
 export function ListboxOption({

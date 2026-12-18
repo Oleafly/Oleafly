@@ -4,7 +4,7 @@ import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
 import { previewIdentity } from "@/lib/compile-checkpoint";
 import { holdCompiledBytes } from "@/lib/compiled-pdf";
-import { detachPreview } from "@/lib/compile-preview";
+import { detachPreview, subscribeCompileLogRequests, takeCompileLogRequest } from "@/lib/compile-preview";
 import { holdForwardJumps, type PreviewForwardJump } from "@/lib/preview-forward";
 import { lazy } from "@/lib/preloadable";
 import { loadNamespace } from "@/i18n";
@@ -56,6 +56,14 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
   const zenLogsShown = useRef(false);
   const tourTabRef = useRef<PreviewTab | null>(null);
   const candidate = useCompiledCandidate();
+
+  useEffect(() => {
+    const showLog = () => {
+      if (takeCompileLogRequest()) setTab("logs");
+    };
+    showLog();
+    return subscribeCompileLogRequests(showLog);
+  }, []);
 
   useEffect(() => {
     if (zenLogsRequested) {

@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Dzienniki",
-    "showLogs": "Pokaż dzienniki kompilacji",
-    "showPdf": "Pokaż podgląd PDF",
     "askAi": "Zapytaj AI",
     "more": "Więcej opcji podglądu",
     "duration": "{{seconds}} s",
     "failed": "Niepowodzenie",
     "compiledWithErrors": "Skompilowano z błędami",
     "compiledWithWarnings": "Skompilowano z ostrzeżeniami",
-    "compiledSuccessfully": "Skompilowano pomyślnie"
+    "compiledSuccessfully": "Skompilowano pomyślnie",
+    "resultIn": "{{result}} w {{time}}",
+    "export": "Eksportuj"
   },
   "pageLayout": {
     "group": "Układ strony",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Pobierz obraz",
     "downloadPdf": "Pobierz PDF",
-    "downloadDisplayedPdf": "Pobierz wyświetlany PDF",
     "downloadStalePdf": "Pobierz nieaktualny PDF",
     "saveImage": "Zapisz obraz w projekcie",
     "savePdf": "Zapisz PDF w projekcie",
     "invert": "Odwróć kolory podglądu PDF",
-    "restoreColors": "Przywróć kolory",
     "readerView": "Widok czytnika",
-    "exitReaderView": "Wyjdź z widoku czytnika",
     "rotate": "Obróć zgodnie z ruchem wskazówek zegara",
-    "rotateTooltip": "Obróć PDF zgodnie z ruchem wskazówek zegara (90°). Obecnie {{degrees}}°",
     "openWindow": "Otwórz PDF w nowym oknie",
     "keepAbove": "Trzymaj nad oknem głównym",
     "hideToolbar": "Ukryj pasek narzędzi",
@@ -310,5 +306,9 @@
     "end": "Zakończ prezentację",
     "blank": "Ekran dla publiczności jest wygaszony. Naciśnij B, aby pokazać slajdy.",
     "toggleBlank": "Wygaś ekran dla publiczności"
+  },
+  "modes": {
+    "label": "Tryb podglądu",
+    "pdf": "PDF"
   }
 }

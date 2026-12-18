@@ -629,7 +629,7 @@
     "command_declined": "De MCP-server is niet opgeslagen."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver is niet geïnstalleerd. Installeer het via Instellingen → Integraties → Computer Use.",
+    "not_installed": "Cua Driver is niet geïnstalleerd. Installeer het via Instellingen → AI-assistent → Computer Use.",
     "too_old": "Cua Driver {{version}} is te oud. Werk het bij naar {{minimum}} of nieuwer.",
     "no_app_bundle": "Installeer Cua Driver met het officiële installatieprogramma, zodat het de rechten van macOS kan behouden.",
     "change_declined": "Je hebt je vorige instellingen voor Computer Use behouden.",

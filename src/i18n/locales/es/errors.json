@@ -633,7 +633,7 @@
     "command_declined": "No se guardó el servidor MCP."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver no está instalado. Instálalo en Ajustes, Integraciones, Computer Use.",
+    "not_installed": "Cua Driver no está instalado. Instálalo en Ajustes, Asistente de IA, Computer Use.",
     "too_old": "Cua Driver {{version}} es demasiado antiguo. Actualízalo a {{minimum}} o posterior.",
     "no_app_bundle": "Instala Cua Driver con el instalador oficial para que pueda conservar los permisos de macOS.",
     "change_declined": "Conservaste tus ajustes anteriores de Computer Use.",

@@ -358,12 +358,6 @@
     "messages_other": "{{count}} messages",
     "deleteAriaLabel": "Delete {{title}}",
     "deleteTitle": "Delete chat",
-    "relative": {
-      "justNow": "just now",
-      "minutes": "{{count}}m ago",
-      "hours": "{{count}}h ago",
-      "days": "{{count}}d ago"
-    },
     "skipped_one": "{{count}} chat could not be loaded. It is still on disk.",
     "skipped_other": "{{count}} chats could not be loaded. They are still on disk.",
     "openFailed": "Couldn't open this chat.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Search OpenAlex for papers by keyword, no key needed.",
       "verifyCitation": "Turn a DOI or a title into verified BibTeX through doi.org or Crossref.",
       "projectLibrarySearch": "Search the project's own text and notes by keyword.",
+      "listResearchRoots": "List the research folders linked to this project.",
+      "listResearchRootFiles": "List the files in a linked research folder.",
+      "readResearchRootFile": "Read a text file in a linked research folder.",
       "previewFigure": "Render a TikZ or CeTZ figure on its own and show the result in the chat.",
       "insertFigure": "Insert the finished figure at the cursor with a caption and label, and save a PNG under figures/.",
       "loadImage": "Look at an image that is already in the project.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Import Overleaf projects into your library, with their compiler and main file.",
       "openOverleafLive": "Open an Overleaf project for live editing, importing it first if it isn't in your library yet."
     },
-    "disableAll": "Disable all",
-    "emptyContext": "No tools are available in this context.",
     "enableAll": "Enable all",
     "enableTool": "Enable {{name}}",
     "enabledCount": "{{enabled}} of {{total}} enabled",
@@ -440,7 +435,6 @@
       "skills": "Skills",
       "system": "System"
     },
-    "managerHeading": "Tools",
     "noDescription": "No description provided.",
     "notes": {
       "latexOnly": "LaTeX projects only",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Needs Live editing with Overleaf in Experimentation"
     },
     "sourceGroups": {
-      "figure": "Figure",
-      "mcp": "MCP",
-      "project": "Project tools",
-      "skills": "Skills"
-    },
-    "table": {
-      "tool": "Tool",
-      "whatItDoes": "What it does",
-      "asksFirst": "Asks first"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Started from an older version of the project",
     "recentUntitled": "New chat",
     "recentStaleBadge": "Older version",
-    "recentMessages_one": "{{count}} msg",
-    "recentMessages_other": "{{count}} msgs",
     "showAllHistory": "Show all history ({{count}})"
   },
   "research": {

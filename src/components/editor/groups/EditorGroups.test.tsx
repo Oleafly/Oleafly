@@ -71,7 +71,7 @@ function rectOf(element: HTMLElement): Box {
   if (element.dataset.dockStrip) return boxes[`strip:${element.dataset.dockStrip}`] ?? PANE;
   if (element.dataset.dockBody) return boxes[`body:${element.dataset.dockBody}`] ?? PANE;
   if (element.dataset.reorderItem && strip) {
-    const own = boxes[`strip:${strip.dataset.dockStrip}`];
+    const own = boxes[`strip:${strip.dataset.dockStrip}`] ?? PANE;
     const index = [...strip.querySelectorAll("[data-reorder-item]")].indexOf(element);
     return { left: own.left + 8 + index * 132, top: own.top + 4, width: 128, height: 28 };
   }

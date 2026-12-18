@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Logs",
-    "showLogs": "Mostrar os logs de compilação",
-    "showPdf": "Mostrar a visualização do PDF",
     "askAi": "Perguntar à IA",
     "more": "Mais controles de visualização",
     "duration": "{{seconds}}s",
     "failed": "Falhou",
     "compiledWithErrors": "Compilado com erros",
     "compiledWithWarnings": "Compilado com avisos",
-    "compiledSuccessfully": "Compilado com sucesso"
+    "compiledSuccessfully": "Compilado com sucesso",
+    "resultIn": "{{result}} em {{time}}",
+    "export": "Exportar"
   },
   "pageLayout": {
     "group": "Layout de página",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Baixar imagem",
     "downloadPdf": "Baixar PDF",
-    "downloadDisplayedPdf": "Baixar o PDF exibido",
     "downloadStalePdf": "Baixar o PDF desatualizado, que não é o atual",
     "saveImage": "Salvar a imagem no projeto",
     "savePdf": "Salvar o PDF no projeto",
     "invert": "Inverter as cores da visualização do PDF",
-    "restoreColors": "Restaurar as cores",
     "readerView": "Modo de leitura",
-    "exitReaderView": "Sair do modo de leitura",
     "rotate": "Girar no sentido horário",
-    "rotateTooltip": "Girar o PDF no sentido horário (90°). No momento em {{degrees}}°",
     "openWindow": "Abrir o PDF em uma nova janela",
     "keepAbove": "Manter acima da janela principal",
     "hideToolbar": "Ocultar a barra de ferramentas",
@@ -309,5 +305,9 @@
     "end": "Encerrar apresentação",
     "blank": "A tela do público está apagada. Pressione B para mostrar os slides.",
     "toggleBlank": "Apagar a tela do público"
+  },
+  "modes": {
+    "label": "Modo de pré-visualização",
+    "pdf": "PDF"
   }
 }

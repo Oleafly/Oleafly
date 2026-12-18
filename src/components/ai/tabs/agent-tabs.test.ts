@@ -102,7 +102,11 @@ describe("a project's agent tabs", () => {
     const second = store().openTab(PROJECT).id;
     const third = store().openTab(PROJECT).id;
     const closed: AgentTab[] = [];
-    const stop = onAgentTabClosed((tab) => closed.push(tab));
+    const lasts: boolean[] = [];
+    const stop = onAgentTabClosed((tab, last) => {
+      closed.push(tab);
+      lasts.push(last);
+    });
     useAgentTabStatus.getState().report(second, { running: true });
 
     store().activateTab(PROJECT, second);
@@ -118,18 +122,23 @@ describe("a project's agent tabs", () => {
     stop();
     store().closeTab(PROJECT, "missing");
     expect(closed).toHaveLength(2);
+    expect(lasts).toEqual([false, false]);
   });
 
-  it("replaces the last tab with a fresh one of the same runtime when it closes", () => {
+  it("replaces the last tab with a fresh one of the same runtime when it closes, and says it was the last", () => {
     const [only] = ids();
     store().updateTab(PROJECT, only, { conversation: SESSION });
+    const lasts: boolean[] = [];
+    const stop = onAgentTabClosed((_tab, last) => lasts.push(last));
 
     store().closeTab(PROJECT, only);
+    stop();
 
     const [fresh] = store().tabs(PROJECT);
     expect(fresh.id).not.toBe(only);
     expect(fresh).toMatchObject({ runtime: "acp", agentId: "codex", conversation: null });
     expect(store().activeTabId(PROJECT)).toBe(fresh.id);
+    expect(lasts).toEqual([true]);
   });
 
   it("moves a tab to a new place and clamps the index", () => {

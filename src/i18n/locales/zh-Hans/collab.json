@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "添加协作服务器",
-    "description": "输入你的团队提供的地址。Oleafly 会在你登录前检查该服务器。",
+    "description": "输入协作服务器的地址，可以是你自己搭建的，也可以是别人邀请你加入的。Oleafly 会在你登录前检查该服务器。",
     "oleaflyDescription": "公共 Oleafly 服务器",
     "addressLabel": "服务器地址",
     "addressPlaceholder": "collab.example.edu",

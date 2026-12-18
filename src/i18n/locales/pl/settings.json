@@ -357,9 +357,7 @@
         "uses_many": "{{count}} użyć",
         "uses_other": "{{count}} użycia",
         "limit": "Możesz zapisać maksymalnie {{max}} instrukcji. Usuń jedną, aby dodać kolejną."
-      },
-      "toolsHint": "Poproś go o rzeczy w rodzaju \"popraw błędy LaTeX\", \"dodaj sekcję Publikacje\" albo \"skompiluj ponownie i sprawdź PDF\".",
-      "toolsTitle": "Asystent obsługuje obecnie te narzędzia"
+      }
     },
     "limits": {
       "description": "Ile agent Oleafly może zrobić w jednej turze, zanim się zatrzyma i zaczeka na Ciebie. Zostaw pole puste, aby zachować wartość domyślną.",
@@ -726,6 +724,13 @@
     "tools": {
       "tabLabel": "Narzędzia",
       "loading": "Wczytywanie ustawień Narzędzi…",
+      "assistant": {
+        "title": "Narzędzia asystenta",
+        "description": "To, czego asystent może używać w czacie. Wyłączone narzędzie pozostaje wyłączone w każdym projekcie. Etykieta pokazuje, kiedy narzędzie pyta przed uruchomieniem.",
+        "filter": "Filtruj narzędzia",
+        "groupSwitch": "Wszystkie narzędzia w grupie {{group}}",
+        "noMatch": "Żadne narzędzie nie pasuje do filtra"
+      },
       "modelTitle": "Model dla Narzędzi",
       "modelDescription": "Konwersja obrazu na LaTeX, obrazy równań i zeskanowane pliki PDF używają tego modelu. Wybór automatyczny korzysta z Ollama, więc obrazy zostają na tym komputerze. Jeśli Ollama nie działa albo nie ma modelu, który czyta obrazy, konwersje obrazu na LaTeX i na Typst w edytorze wysyłają obraz do modelu asystenta. Możesz też wybrać podłączonego agenta wiersza poleceń, na przykład Claude Code. Używa Twojego własnego logowania, więc nie potrzebuje klucza API.",
       "ocrHint": "Aby uzyskać najlepsze wyniki lokalnie, pobierz w Ollama model OCR:",
@@ -1197,6 +1202,10 @@
       "hoverPreview": {
         "description": "Pokazuj ostatnio skompilowaną stronę po najechaniu na projekt w bibliotece.",
         "label": "Podgląd PDF po najechaniu"
+      },
+      "review": {
+        "label": "Przegląd PDF",
+        "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Każdą zmianę wprowadzoną przez asystenta możesz też przyjąć lub wycofać."
       },
       "html": {
         "title": "Podgląd stron internetowych",
@@ -2573,7 +2582,7 @@
       "toggleAriaLabel": "Włącz regułę {{rule}}"
     },
     "projects": {
-      "empty": "Otwórz projekt, aby dodać terminy właściwe dla projektu.",
+      "empty": "Otwórz projekt, aby dodać terminy właściwe dla projektu",
       "emptyDescription": "Słowa dodane dla tego projektu są pomijane przez korektę tylko tutaj",
       "terms_one": "{{used}} / {{limit}} termin",
       "terms_few": "{{used}} / {{limit}} terminy",
@@ -2602,7 +2611,6 @@
       "title": "Reguły gramatyczne i ukryte uwagi"
     },
     "words": {
-      "emptyCompact": "Nic jeszcze nie jest ignorowane.",
       "emptyTitle": "Nic jeszcze nie jest ignorowane",
       "listAriaLabel": "Ignorowane słowa",
       "noMatches": "Żadne ignorowane słowo nie pasuje do tego wyszukiwania.",

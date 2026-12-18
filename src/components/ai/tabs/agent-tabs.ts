@@ -250,7 +250,7 @@ export function selectActiveAgentTab(projectId: string | null) {
   };
 }
 
-type TabClosedListener = (tab: AgentTab) => void;
+type TabClosedListener = (tab: AgentTab, last: boolean) => void;
 const closedListeners = new Set<TabClosedListener>();
 
 export function onAgentTabClosed(listener: TabClosedListener): () => void {
@@ -260,10 +260,10 @@ export function onAgentTabClosed(listener: TabClosedListener): () => void {
   };
 }
 
-function announceClosed(tabs: readonly AgentTab[]): void {
+function announceClosed(tabs: readonly AgentTab[], last = false): void {
   for (const tab of tabs) {
     useAgentTabStatus.getState().clear(tab.id);
-    for (const listener of [...closedListeners]) listener(tab);
+    for (const listener of [...closedListeners]) listener(tab, last);
   }
 }
 
@@ -344,7 +344,7 @@ export const useAgentTabs = create<AgentTabsState>()((_set, get) => {
         const activeId = layout.activeId === id ? rest[Math.min(index, rest.length - 1)].id : layout.activeId;
         commit(projectId, grouped(layout)?.close(layout, id) ?? { ...layout, tabs: rest, activeId });
       }
-      announceClosed([closed]);
+      announceClosed([closed], rest.length === 0);
     },
     activateTab: (projectId, id) => {
       const layout = layoutOf(get(), projectId);

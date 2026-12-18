@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import type { GroupImperativeHandle } from "react-resizable-panels";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const done = vi.hoisted(() => <T,>(value: T) => ({ value, notices: [] as ReviewNotice[] }));
 const actions = vi.hoisted(() => ({
@@ -43,12 +43,15 @@ vi.mock("@/components/ui/announcer", () => announcer);
 
 import type { PdfReviewView } from "./use-pdf-review";
 import { PdfReviewHost } from "./use-pdf-review";
+import { ReviewViewSwitch } from "./pdf-review-view";
 import type { ReviewNotice } from "@/features/pdf-review/port";
 import { storeReviewPort } from "@/features/pdf-review/store-port";
 import { EMPTY_TURN_REVIEW, useTurnReviewStore } from "@/components/ai/turns/turn-review-store";
 import type { ReviewChange } from "@/features/pdf-review/model";
 import { type ReviewSession, usePdfReviewStore } from "@/features/pdf-review/store";
+import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
 import { loadNamespace } from "@/i18n";
+import { toast } from "@/lib/toast";
 import { useZenStore } from "@/store/zen";
 
 function change(key: string, overrides: Partial<ReviewChange> = {}): ReviewChange {
@@ -219,17 +222,21 @@ function press(target: EventTarget, key: string) {
   });
 }
 
-function viewSwitch(root: HTMLElement): HTMLElement {
-  const trigger = document.createElement("button");
-  trigger.id = "pdf-review-view";
-  trigger.textContent = "Preview";
-  root.prepend(trigger);
-  return trigger;
+function viewSwitch(root: HTMLElement) {
+  const holder = document.createElement("div");
+  root.prepend(holder);
+  const { unmount } = render(<ReviewViewSwitch choice="preview" fits compact={false} onChoose={() => {}} />, { container: holder });
+  return { chosen: within(holder).getByRole("radio", { checked: true }), remove: unmount };
+}
+
+function switcher(views: readonly (PdfReviewView | null)[]): HTMLElement {
+  const toolbar = views.at(-1)?.toolbar;
+  if (!toolbar) throw new Error("no review toolbar");
+  return render(<ReviewViewSwitch {...toolbar.view} compact={false} />).container;
 }
 
 function pickIn(container: HTMLElement, name: string) {
-  fireEvent.keyDown(within(container).getByTestId("pdf-review-view-trigger"), { key: "Enter" });
-  fireEvent.click(screen.getByRole("menuitemradio", { name }));
+  fireEvent.click(within(container).getByRole("radio", { name }));
 }
 
 function bar(): HTMLElement | null {
@@ -266,7 +273,7 @@ describe("PdfReviewHost", () => {
       ["b", "change", false, false],
       ["elsewhere:1:3", "change", false, false],
     ]);
-    expect(views.at(-1)?.toolbar?.viewSwitch).toBeTruthy();
+    expect(views.at(-1)?.toolbar?.view).toMatchObject({ choice: "both", fits: true });
     expect(views.at(-1)?.dock).toMatchObject({ fill: false });
     expect(await screen.findByRole("heading", { name: "Changes (2)" })).toBeTruthy();
   });
@@ -326,6 +333,53 @@ describe("PdfReviewHost", () => {
     await user.click(screen.getByRole("button", { name: "Revert all" }));
     expect(actions.decideAll).toHaveBeenLastCalledWith("revert");
     await waitFor(() => expect(announcer.announce).toHaveBeenLastCalledWith("Reverted 2 changes"));
+  });
+
+  it("shows each notice the review sends back as a toast of its tone, in its own words", async () => {
+    const shown = { success: vi.spyOn(toast, "success"), info: vi.spyOn(toast, "info"), error: vi.spyOn(toast, "error") };
+    onTestFinished(() => {
+      for (const spy of Object.values(shown)) spy.mockRestore();
+    });
+    const review = enAnnotations.review;
+    const notices: ReviewNotice[] = [
+      { tone: "info", key: "editedSince" },
+      { tone: "error", key: "writeFailed" },
+      { tone: "error", key: "saveFailed" },
+      { tone: "success", key: "feedbackSent" },
+      { tone: "success", key: "feedbackTaskSent" },
+      { tone: "error", key: "feedbackFailed" },
+      { tone: "success", key: "applied" },
+      { tone: "error", key: "applyFailed" },
+    ];
+    actions.decideAll.mockResolvedValueOnce({ value: 0, notices });
+    mount();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await user.click(await screen.findByRole("button", { name: "Accept all" }));
+    await waitFor(() => expect(shown.error).toHaveBeenCalledTimes(4));
+    expect(shown.info.mock.calls).toEqual([[review.editedSince]]);
+    expect(shown.success.mock.calls).toEqual([[review.feedbackSent], [review.feedbackTaskSent], [review.applied]]);
+    expect(shown.error.mock.calls).toEqual([
+      [review.writeFailed],
+      [review.saveFailed],
+      [review.feedbackFailed],
+      [review.applyFailed],
+    ]);
+    expect(announcer.announce).not.toHaveBeenCalled();
+  });
+
+  it("says every change is reverted, once, when Revert all reverts the last ones", async () => {
+    actions.decideAll.mockImplementationOnce(async () => {
+      usePdfReviewStore.getState().patch((current) => ({
+        changes: current.changes.map((entry) => ({ ...entry, state: "undone" as const })),
+      }));
+      return done(2);
+    });
+    mount();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await user.click(await screen.findByRole("button", { name: "Revert all" }));
+    await waitFor(() => expect(announcer.announce).toHaveBeenCalledWith(enAnnotations.review.allReverted));
+    expect(announcer.announce).toHaveBeenCalledTimes(1);
+    expect(announcer.announce).not.toHaveBeenCalledWith("Reverted 2 changes");
   });
 
   it("hides every mark while the page shows a build the review hasn't mapped yet", async () => {
@@ -426,8 +480,7 @@ describe("PdfReviewHost", () => {
   it("chooses a view from the switch, remembers it and goes back to the PDF from the compile log", async () => {
     const view = mount();
     await waitFor(() => expect(view.views.at(-1)?.toolbar).not.toBeNull());
-    const toolbar = render(<div>{view.views.at(-1)?.toolbar?.viewSwitch}</div>);
-    pickIn(toolbar.container, "Diff");
+    pickIn(switcher(view.views), "Diff");
     expect(usePdfReviewStore.getState().session).toMatchObject({ view: "diff", split: false });
     expect(localStorage.getItem("oleafly.pdfReview.view")).toBe("diff");
     expect(view.onPickView).toHaveBeenCalledOnce();
@@ -440,22 +493,21 @@ describe("PdfReviewHost", () => {
   it("keeps the strip under the page through view switches and clicks elsewhere, with feedback in it only in Preview", async () => {
     const view = mount();
     await waitFor(() => expect(bar()).not.toBeNull());
-    const switcher = () => render(<div>{view.views.at(-1)?.toolbar?.viewSwitch}</div>).container;
     const outside = document.createElement("button");
     document.body.appendChild(outside);
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     expect(view.strip.contains(bar())).toBe(true);
     expect(within(view.strip).queryByRole("button", { name: "Send feedback" })).toBeNull();
-    pickIn(switcher(), "Preview");
+    pickIn(switcher(view.views), "Preview");
     await waitFor(() => expect(view.views.at(-1)?.dock).toBeNull());
     expect(bar()).not.toBeNull();
     expect(within(view.strip).getByRole("button", { name: "Send feedback" })).toBeTruthy();
     await user.click(outside);
     expect(bar()).not.toBeNull();
-    pickIn(switcher(), "Diff");
+    pickIn(switcher(view.views), "Diff");
     await waitFor(() => expect(view.views.at(-1)?.dock).toMatchObject({ fill: true }));
     expect(bar()).toBeNull();
-    pickIn(switcher(), "Both");
+    pickIn(switcher(view.views), "Both");
     await waitFor(() => expect(view.views.at(-1)?.dock).toMatchObject({ fill: false }));
     expect(bar()).not.toBeNull();
     outside.remove();
@@ -463,16 +515,16 @@ describe("PdfReviewHost", () => {
 
   it("moves focus to the switch when a view change hides what had focus, or to the preview without one", async () => {
     const view = mount();
-    const trigger = viewSwitch(view.root);
+    const chooser = viewSwitch(view.root);
     const end = await screen.findByRole("button", { name: "End review" });
     end.focus();
     act(() => usePdfReviewStore.getState().setView("preview"));
-    expect(document.activeElement).toBe(trigger);
+    expect(document.activeElement).toBe(chooser.chosen);
     act(() => usePdfReviewStore.getState().setView("both"));
     await waitFor(() => expect(view.views.at(-1)?.dock).toMatchObject({ fill: false }));
     view.separator.focus();
     act(() => usePdfReviewStore.getState().setView("diff"));
-    expect(document.activeElement).toBe(trigger);
+    expect(document.activeElement).toBe(chooser.chosen);
     act(() => usePdfReviewStore.getState().setView("both"));
     const elsewhere = document.createElement("button");
     view.root.append(elsewhere);
@@ -480,7 +532,7 @@ describe("PdfReviewHost", () => {
     act(() => usePdfReviewStore.getState().setView("preview"));
     expect(document.activeElement).toBe(elsewhere);
     elsewhere.remove();
-    trigger.remove();
+    chooser.remove();
     act(() => usePdfReviewStore.getState().setView("both"));
     await screen.findByRole("button", { name: "End review" });
     screen.getByRole("button", { name: "End review" }).focus();
@@ -597,7 +649,7 @@ describe("PdfReviewHost", () => {
     const inStrip = document.createElement("button");
     view.page.append(inPage);
     view.strip.append(inStrip);
-    const places = [view.root, view.scroller, inPage, inStrip, view.separator, screen.getByRole("button", { name: "End review" }), viewSwitch(view.root)];
+    const places = [view.root, view.scroller, inPage, inStrip, view.separator, screen.getByRole("button", { name: "End review" }), viewSwitch(view.root).chosen];
     places.forEach((place, at) => {
       press(place, "a");
       expect(actions.decide).toHaveBeenCalledTimes(at + 1);

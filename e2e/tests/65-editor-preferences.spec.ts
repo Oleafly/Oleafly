@@ -732,12 +732,11 @@ test("the default editor keys run their commands", async ({ tauriPage }) => {
 
   await caretAt(tauriPage, 0);
   await pressInEditor(tauriPage, "g", "KeyG", 71, { ctrl: true });
-  await waitLong(
-    tauriPage,
-    `!!document.querySelector('.cm-dialog input[name="line"]')`,
-    10_000,
-  );
-  await tauriPage.press(".cm-content", "Escape");
+  const goToLine = '[role="dialog"][aria-label="Go to line"] input';
+  await waitLong(tauriPage, `!!document.querySelector(${JSON.stringify(goToLine)})`, 10_000);
+  expect(await tauriPage.evaluate<number>(`document.querySelectorAll('.cm-dialog').length`)).toBe(0);
+  await tauriPage.press(goToLine, "Escape");
+  await waitLong(tauriPage, `!document.querySelector(${JSON.stringify(goToLine)})`, 10_000);
 });
 
 test("Mod-slash comments the line instead of opening the shortcut reference", async ({

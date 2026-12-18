@@ -105,6 +105,7 @@ function createHarness(): BackendHarness {
         status: "running",
         exitCode: null,
         signal: null,
+        letGoAfterMs: null,
       } as T;
     }
     return {
@@ -509,6 +510,7 @@ describe("TauriLanguageServiceTransport", () => {
       status: "running",
       exitCode: null,
       signal: null,
+      letGoAfterMs: null,
     });
 
     await expect(staleRefresh).rejects.toThrow(

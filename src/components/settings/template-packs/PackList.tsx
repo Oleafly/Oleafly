@@ -99,6 +99,7 @@ const PackCard = memo(function PackCard({
             </Button>
           ) : (
             <DownloadButton
+              side="right"
               label={t(($) => $.settings.downloads.actions.download)}
               busy={busy}
               data-testid={`pack-install-${pack.id}`}

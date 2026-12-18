@@ -37,6 +37,17 @@ function Harness({ shown }: { shown: boolean }) {
   );
 }
 
+function TwoSlots({ first, second }: { first: boolean; second: boolean }) {
+  const host = useKeptAliveHost("h-full");
+  return (
+    <>
+      {first && <KeptAliveSlot host={host} data-testid="first-slot" />}
+      {second && <KeptAliveSlot host={host} data-testid="second-slot" />}
+      {createPortal(<Kept />, host)}
+    </>
+  );
+}
+
 beforeEach(() => {
   lifecycle.mounts = 0;
   lifecycle.unmounts = 0;
@@ -90,6 +101,25 @@ describe("KeptAliveSlot", () => {
 
     expect(scroller.scrollTop).toBe(300);
     expect(document.activeElement).toBe(field);
+  });
+
+  it("leaves the content with the slot that took it over when the earlier slot goes away", () => {
+    const view = render(<TwoSlots first second={false} />);
+    const scroller = screen.getByTestId("kept-scroller");
+    const field = screen.getByTestId("kept-field");
+    scroller.scrollTop = 420;
+    field.focus();
+
+    view.rerender(<TwoSlots first second />);
+    expect(screen.getByTestId("second-slot")).toContainElement(scroller);
+    expect(scroller.scrollTop).toBe(420);
+    expect(document.activeElement).toBe(field);
+
+    view.rerender(<TwoSlots first={false} second />);
+    expect(screen.getByTestId("second-slot")).toContainElement(scroller);
+    expect(screen.getByText(KEPT_TEXT)).toBeInTheDocument();
+    expect(document.activeElement).toBe(field);
+    expect(lifecycle).toEqual({ mounts: 1, unmounts: 0 });
   });
 
   it("places the content inside the slot's element", () => {

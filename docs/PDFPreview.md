@@ -92,6 +92,31 @@ lands on the word you clicked. Show in PDF works the same way in reverse.
 Selecting text in the PDF never jumps to the source, so copying text leaves the
 editor where it is. A single click jumps.
 
+## The toolbar
+
+The preview toolbar is one row in three parts.
+
+- On the left, **Logs** and **PDF** switch between the compile log and the
+  document. The Logs tab carries the result of the last compile in a small
+  badge with a soft tint: the time it took, green for a clean build and amber
+  when there were warnings, or **Failed** in red. While the Logs tab is the
+  open one the badge turns white on the tab's colour. In a narrow preview the Logs tab shows only
+  its icon and the badge. The PDF tab keeps its name.
+- In the middle are the tools, always in the same order: the outline, Find,
+  **Annotate a region**, **Annotations** with its count in a small badge, the
+  page number, dark mode, fullscreen, **Open the PDF in a new window**, reader
+  view, rotate, the single and two-page layouts, **Present** and **Export**. Export holds Download, Save to project, Sync PDF
+  on compiles and Copy output path. A tool that is on has a short colored bar
+  under it.
+- On the right is **PDF preview settings**. It stays there in the Logs view.
+
+With enough room every tool is on the bar. When the preview gets narrower, the
+page number first drops its total. After that the tools that no longer fit move
+into a **More** menu at the end of the row, in this order: Present, the page
+layout, rotate and reader view, then the window button, fullscreen and dark
+mode, then **Annotations** and **Annotate a region**. Export, the outline, Find and the page number
+stay longest.
+
 ## The PDF in its own window
 
 **Open the PDF in a new window** in the preview toolbar, or in its More menu
@@ -145,7 +170,8 @@ the PDF window, such as the comment of an annotation.
 
 On macOS the PDF window stays in front of its own project window while
 Oleafly is the app you're using. **Keep above the main window** in the
-window's More menu turns this off. While the main window shows the command
+window's toolbar turns this off (it's in the More menu when the toolbar is
+narrow). While the main window shows the command
 palette, Settings, a dialog or anything else that waits for an answer, the PDF
 window moves behind it, so it never hides what just opened. It comes back to
 the front when that closes, or when you click the PDF window.
@@ -191,10 +217,10 @@ saving a copy and showing it in its folder, the Typst version in use, PDF sync
 and Keep above. The list is `PREVIEW` in `src-tauri/src/window_commands.rs`.
 Everything else goes to the main window as a command.
 
-## Annotations (experimental)
+## Annotations
 
-Annotations are off by default. Turn them on in Settings > Experimentation >
-PDF review. The same switch gives each change in the Diff tab its own
+Annotations are off by default. Turn them on in Settings > Appearance > PDF
+Preview > PDF review. The same switch gives each change in the Diff tab its own
 Revert and Reapply, as described in [AI Copilot](AICopilot.md#change-and-approval-model).
 
 - Select text on the PDF and a row offers **Comment**, **Delete**, **Replace**,
@@ -212,15 +238,15 @@ Revert and Reapply, as described in [AI Copilot](AICopilot.md#change-and-approva
 - The top of the card quotes the passage and says where it is, for example
   "p. 3 → main.tex:42". The source location is looked up the moment the card
   opens, so saving doesn't wait for it.
-- **Save** (Cmd+Enter or Ctrl+Enter) adds the annotation. **Save and revise**
-  for a comment, or **Save and apply** for the other kinds (Shift+Cmd+Enter or
-  Shift+Ctrl+Enter), also makes the edit. When the quote occurs once in the
-  lines around the source location, Apply edits the file directly and Revert
-  can take the edit back. Otherwise the inline AI edit opens in the editor with
-  the instruction filled in, and the annotation is marked Addressed once you
-  accept its change.
-- Escape or a click outside closes the card. If you had written something, a
-  message offers **Restore**.
+- **Save** (Cmd+Enter or Ctrl+Enter) adds the annotation. For the kinds that
+  change the text, **Save and apply** (Shift+Cmd+Enter or Shift+Ctrl+Enter)
+  also makes the edit. A comment is only saved here, and Revise is on its card
+  in the annotations panel. When the quote occurs once in the lines around the
+  source location, Apply edits the file directly and Revert can take the edit
+  back. Otherwise the inline AI edit opens in the editor with the instruction
+  filled in, and the annotation is marked Addressed once you accept its change.
+- **Discard**, Escape or a click outside closes the card without adding
+  anything. If you had written something, a message offers **Restore**.
 - For an equation, a figure or anything else you can't select as text, turn on
   **Annotate a region** in the toolbar and drag a box around it. The region
   keeps the text inside the box and the lines just above and below it.
@@ -246,8 +272,11 @@ Revert and Reapply, as described in [AI Copilot](AICopilot.md#change-and-approva
   finding, E or C edits it, Backspace or Delete deletes it, and U takes back the
   last decision. Shift+Cmd+Enter or Shift+Ctrl+Enter sends the ticked
   annotations to the assistant.
-- **Hide annotations** in the toolbar takes the boxes and pins off the page.
-  Adding an annotation, or clicking one in the list, brings them back.
+- **Annotations** in the toolbar shows the boxes and pins and opens the list.
+  Closing the list leaves them on the page, and a click on any pin opens the
+  list again. Click **Annotations** once more to take the boxes and pins off
+  the page. Adding an annotation, or clicking one in the list, brings them
+  back.
 - **Send to assistant** adds the ticked annotations to the assistant's message
   box as chips, for the built-in assistant or a connected CLI agent, which gets
   each one as a selection. Open annotations are ticked by default; click an
@@ -312,7 +341,7 @@ review is on, so the startup chunk carries none of this. Each host hands the
 viewer its props and the toolbar its controls, and draws its cards in a slot
 inside the preview.
 
-## Review changes on the PDF (experimental)
+## Review changes on the PDF
 
 PDF review also lets you read the assistant's edits on the compiled PDF. When
 a reply changes a source file of the document, the header of its
@@ -356,8 +385,8 @@ The review opens the PDF with each change marked where it was typeset.
   number on each row is dark for the change you're on, green while its marks
   show on the page and grey once it's reverted. The file and lines show when
   you point at a row.
-- While a review is open, a switch next to **Logs** in the preview toolbar
-  picks what you see. In a small preview it shows only icons, each with its
+- While a review is open, a switch in the preview toolbar, left of the page
+  number, picks what you see. In a small preview it shows only icons, each with its
   name as a tooltip. **Preview** is the PDF with its marks and the strip, which
   also holds **Send feedback** and, for a task, **Apply**. **Diff** fills
   the preview with the Changes panel. **Both** puts the panel to the left of
@@ -371,7 +400,7 @@ The review opens the PDF with each change marked where it was typeset.
   switches to Preview, so only one of the three is open at a time. Escape in
   the panel or on its edge moves focus back to the PDF.
 - In Diff the PDF is out of sight, so the toolbar drops the page tools and
-  keeps the switch, Logs, the file actions and the More menu. J, K and the
+  keeps the switch, Logs, the window button and Export. J, K and the
   decision buttons still scroll the hidden PDF to the change you're on, and
   Preview opens right there. Command-F (Ctrl-F on Windows and Linux) switches
   to Preview and opens Find.

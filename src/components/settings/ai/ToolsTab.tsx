@@ -12,6 +12,7 @@ import {
 } from "@/components/settings/IntegrationCard";
 import { MathpixBrandIcon } from "@/components/settings/IntegrationBrandIcons";
 import { ToolsModelNotice, ToolsModelPicker } from "@/components/tools/ToolsModelBar";
+import { AssistantTools } from "./AssistantTools";
 import { describeError } from "@/lib/app-error";
 import {
   mathpixClearKeys,
@@ -154,12 +155,15 @@ export function ToolsTab() {
   const { t } = useTranslation(["settings"]);
   return (
     <div className="space-y-6" data-testid="ai-tools-tab">
+      <AssistantTools />
       <section className="space-y-2">
         <SectionHeading>{t(($) => $.settings.ai.tools.modelTitle)}</SectionHeading>
         <p className="text-xs text-muted-foreground">{t(($) => $.settings.ai.tools.modelDescription)}</p>
-        <ToolsModelPicker className="max-w-sm" />
-        <div className="text-xs">
-          <ToolsModelNotice scope="images" />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <ToolsModelPicker className="w-full max-w-sm" />
+          <div className="min-w-0 text-xs">
+            <ToolsModelNotice scope="images" />
+          </div>
         </div>
         <p className="pt-2 text-xs text-muted-foreground">{t(($) => $.settings.ai.tools.ocrHint)}</p>
         <CodeBlock code={OCR_PULL_COMMAND} />

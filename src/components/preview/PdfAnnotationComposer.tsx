@@ -127,29 +127,40 @@ function IntentChips({
 }
 
 function Actions({
-  kind,
+  applies,
   busy,
   ready,
   onSave,
-}: Readonly<{ kind: PdfAnnotationKind; busy: ComposerSave | null; ready: boolean; onSave: (mode: ComposerSave) => void }>) {
+  onDiscard,
+}: Readonly<{
+  applies: boolean;
+  busy: ComposerSave | null;
+  ready: boolean;
+  onSave: (mode: ComposerSave) => void;
+  onDiscard: () => void;
+}>) {
   const { t } = useTranslation(["annotations"]);
-  const revise = kind === "comment" || kind === "region";
   const disabled = busy !== null || !ready;
   return (
     <div className="flex flex-wrap items-center justify-end gap-1">
-      <Button
-        type="button"
-        size="xs"
-        variant="ghost"
-        className="gap-1.5"
-        disabled={disabled}
-        aria-keyshortcuts={ariaKeyShortcuts(ACT_KEYS)}
-        onClick={() => onSave("act")}
-      >
-        {busy === "act" ? <Spinner size="xs" /> : null}
-        {revise ? t(($) => $.annotations.composer.saveRevise) : t(($) => $.annotations.composer.saveApply)}
-        <KbdShortcut aria-hidden keys={ACT_KEYS} size="sm" />
+      <Button type="button" size="xs" variant="ghost" disabled={busy !== null} onClick={onDiscard}>
+        {t(($) => $.annotations.composer.discard)}
       </Button>
+      {applies ? (
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          className="gap-1.5"
+          disabled={disabled}
+          aria-keyshortcuts={ariaKeyShortcuts(ACT_KEYS)}
+          onClick={() => onSave("act")}
+        >
+          {busy === "act" ? <Spinner size="xs" /> : null}
+          {t(($) => $.annotations.composer.saveApply)}
+          <KbdShortcut aria-hidden keys={ACT_KEYS} size="xs" className="gap-0.5" />
+        </Button>
+      ) : null}
       <Button
         type="button"
         size="xs"
@@ -160,7 +171,7 @@ function Actions({
       >
         {busy === "save" ? <Spinner size="xs" /> : null}
         {t(($) => $.annotations.composer.save)}
-        <KbdShortcut aria-hidden keys={SAVE_KEYS} size="sm" />
+        <KbdShortcut aria-hidden keys={SAVE_KEYS} size="xs" className="gap-0.5" />
       </Button>
     </div>
   );
@@ -173,6 +184,7 @@ function Editor({
   onText,
   onIntent,
   onSave,
+  onDiscard,
 }: Readonly<{
   draft: ComposerDraft & { kind: PdfAnnotationKind };
   location: ComposerLocation;
@@ -180,6 +192,7 @@ function Editor({
   onText: (text: string) => void;
   onIntent: (intent: PdfAnnotationIntent | null) => void;
   onSave: (mode: ComposerSave, text: string) => Promise<void>;
+  onDiscard: () => void;
 }>) {
   const { t } = useTranslation(["annotations"]);
   const { kind } = draft;
@@ -217,7 +230,7 @@ function Editor({
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.nativeEvent.isComposing) return;
     event.preventDefault();
     event.stopPropagation();
-    void save(event.shiftKey ? "act" : "save");
+    void save(event.shiftKey && !notes ? "act" : "save");
   };
 
   return (
@@ -261,7 +274,7 @@ function Editor({
             <span>{failure}</span>
           </InlineAlert>
         ) : null}
-        <Actions kind={kind} busy={busy} ready={ready} onSave={(mode) => void save(mode)} />
+        <Actions applies={!notes} busy={busy} ready={ready} onSave={(mode) => void save(mode)} onDiscard={onDiscard} />
       </div>
     </AnnotationCommentKit>
   );
@@ -376,6 +389,7 @@ export function PdfAnnotationComposer({
             onText={onText}
             onIntent={onIntent}
             onSave={onSave}
+            onDiscard={onClose}
           />
         </div>
       ) : placing ? (

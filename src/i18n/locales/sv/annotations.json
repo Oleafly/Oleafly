@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Kommentera ett område",
-    "list": "Kommentarer ({{n}})",
-    "hide": "Dölj kommentarer"
+    "region": "Kommentera ett område"
   },
   "markBadge": "Kommentar {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Kommentarer är inte tillgängliga för det här projektet just nu.",
     "cancel": "Avbryt",
     "save": "Spara",
-    "saveRevise": "Spara och revidera",
+    "discard": "Släng",
     "saveApply": "Spara och tillämpa",
     "saving": "Sparar",
     "notSaved": "Inte sparad.",

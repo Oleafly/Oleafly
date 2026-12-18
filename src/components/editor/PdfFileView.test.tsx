@@ -38,10 +38,6 @@ vi.mock("@tauri-apps/api/event", async (importOriginal) => ({
     return () => events.listeners.delete(name);
   }),
 }));
-vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  useAvailableWidth: () => ({ containerRef: () => {}, availableWidth: Number.POSITIVE_INFINITY }),
-}));
 vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
   readFileBase64: tauri.readFileBase64,
@@ -78,6 +74,7 @@ vi.mock("@/components/pdf/PdfViewer", () => ({
   }),
 }));
 
+import { choosePreviewControl, closePreviewMenus, findPreviewControl } from "@/components/preview/test-preview-controls";
 import { PdfFileView } from "./PdfFileView";
 
 const actions = enPreview.actions;
@@ -107,6 +104,21 @@ function scrollArea(): HTMLElement {
   return screen.getByRole("region", { name: enPreview.viewer.scrollArea });
 }
 
+function offered(label: string): boolean {
+  const found = findPreviewControl(label) !== null;
+  closePreviewMenus();
+  return found;
+}
+
+function inverted(): string | null {
+  return screen.getByRole("button", { name: actions.invert }).getAttribute("aria-pressed");
+}
+
+function choose(label: string) {
+  choosePreviewControl(label);
+  closePreviewMenus();
+}
+
 afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -128,12 +140,13 @@ describe("PdfFileView", () => {
     expect(await screen.findByTestId("pdf-viewer")).toBeInTheDocument();
     expect(tauri.readFileBase64).toHaveBeenCalledWith("p1", "figures/attention.pdf");
 
-    expect(screen.getByRole("button", { name: actions.rotate })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: actions.settings })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: enPreview.pages.number })).toHaveValue("1");
-    expect(screen.queryByRole("button", { name: actions.openWindow })).toBeNull();
-    expect(screen.queryByRole("button", { name: actions.savePdf })).toBeNull();
-    expect(screen.queryByRole("button", { name: actions.downloadDisplayedPdf })).toBeNull();
+    expect(offered(actions.rotate)).toBe(true);
+    expect(screen.queryByRole("button", { name: enPreview.toolbar.export })).toBeNull();
+    for (const name of [actions.openWindow, actions.savePdf, actions.downloadPdf]) {
+      expect(offered(name)).toBe(false);
+    }
   });
 
   it("rotates the page and jumps to a typed page", async () => {
@@ -142,7 +155,7 @@ describe("PdfFileView", () => {
     await screen.findByTestId("pdf-viewer");
     const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: actions.rotate }));
+    choosePreviewControl(actions.rotate);
     expect(screen.getByTestId("pdf-viewer")).toHaveAttribute("data-rotation", "90");
 
     const pageBox = screen.getByRole("textbox", { name: enPreview.pages.number });
@@ -282,11 +295,11 @@ describe("PdfFileView", () => {
     const pdf = await screen.findByTestId("pdf-viewer");
     expect(pdf).toHaveAttribute("data-page-colors", "none");
 
-    fireEvent.click(screen.getByRole("button", { name: actions.invert }));
+    choose(actions.invert);
     expect(pdf).toHaveAttribute("data-page-colors", "dark");
     expect(scrollArea().style.filter).toBe("");
 
-    fireEvent.click(screen.getByRole("button", { name: actions.readerView }));
+    choose(actions.readerView);
     expect(pdf).toHaveAttribute("data-page-colors", "none");
   });
 
@@ -296,8 +309,7 @@ describe("PdfFileView", () => {
     tauri.readFileBase64.mockResolvedValue(PDF);
     render(<PdfFileView projectId="p1" path="paper.pdf" />);
     const pdf = await screen.findByTestId("pdf-viewer");
-    const invert = screen.getByRole("button", { name: actions.invert });
-    const seen = () => [pdf.getAttribute("data-page-colors"), invert.getAttribute("aria-pressed")];
+    const seen = () => [pdf.getAttribute("data-page-colors"), inverted()];
     const states = [seen()];
     for (const theme of ["dark", "light", "dark"] as const) {
       act(() => applyTheme(theme));
@@ -310,7 +322,7 @@ describe("PdfFileView", () => {
       ["dark", "true"],
     ]);
 
-    fireEvent.click(invert);
+    choose(actions.invert);
     expect(useSettingsStore.getState().pdfDarkMode).toBe("off");
     act(() => applyTheme("light"));
     act(() => applyTheme("dark"));
@@ -330,7 +342,7 @@ describe("PdfFileView", () => {
       document.documentElement.style.setProperty("--pdf-dark-text", "#3b3024");
     });
     await waitFor(() => expect(pdf).toHaveAttribute("data-page-colors", "light"));
-    expect(screen.getByRole("button", { name: actions.invert })).toHaveAttribute("aria-pressed", "true");
+    expect(inverted()).toBe("true");
     document.documentElement.style.removeProperty("--pdf-dark-page");
     document.documentElement.style.removeProperty("--pdf-dark-text");
   });
@@ -345,14 +357,14 @@ describe("PdfFileView", () => {
       document.dispatchEvent(new Event("fullscreenchange"));
     });
 
-    const rotate = screen.getByRole("button", { name: actions.rotate });
-    expect(rotate.closest(".hidden")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: actions.hideToolbar }));
-    expect(rotate.closest(".hidden")).not.toBeNull();
+    const settings = screen.getByRole("button", { name: actions.settings });
+    expect(settings.closest(".hidden")).toBeNull();
+    choosePreviewControl(actions.hideToolbar);
+    expect(settings.closest(".hidden")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: actions.showToolbar }));
     expect(screen.queryByRole("button", { name: actions.showToolbar })).toBeNull();
-    expect(rotate.closest(".hidden")).toBeNull();
+    expect(settings.closest(".hidden")).toBeNull();
   });
 
   it("covers the page while the PDF opens", async () => {

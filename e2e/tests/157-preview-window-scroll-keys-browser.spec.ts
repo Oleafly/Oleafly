@@ -136,7 +136,7 @@ function visibleControls(side: Side): Promise<string[]> {
       elements
         .filter((element) => !element.closest("[data-testid=compile-button], fieldset[data-tour=project-compile]") && (element as HTMLElement).offsetParent !== null)
         .map((element) => element.getAttribute("aria-label") ?? "")
-        .filter((label) => !/^Zoom \d+ percent$|^Show (compile logs|PDF preview)$/.test(label)),
+        .filter((label) => !/^Zoom \d+ percent$|^Logs(,.*)?$/.test(label)),
     );
 }
 
@@ -167,7 +167,7 @@ for (const width of [640, 900]) {
     await expect.poll(() => zoomOf(win)).toBe(await zoomOf(pane));
     await shot(page, info, `outline-${width}`);
     for (const side of harness.sides) {
-      await side.root.getByRole("button", { name: /^Annotations \(/ }).click();
+      await side.root.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
       await expect(side.frame.locator("#pdf-annotations-panel"), side.name).toBeVisible();
       const share = await side.handle().evaluate(() => {
         const scroller = (document.querySelector("[data-pdf-scroll-root]") as HTMLElement).getBoundingClientRect();
@@ -440,7 +440,7 @@ test("the compile log loads when the project opens and shows at once on the firs
   await expect.poll(() => [...fetched].sort()).toEqual(["main", "preview"]);
   await page.waitForTimeout(300);
   for (const side of harness.sides) {
-    await side.root.getByRole("button", { name: "Show compile logs" }).click();
+    await side.root.getByTestId("preview-mode-logs").click();
     await expect(side.frame.getByTestId("compile-log-scroll"), side.name).toBeVisible({ timeout: 250 });
     await expect(side.frame.getByRole("status", { name: "Loading…" }), side.name).toHaveCount(0);
   }
@@ -458,7 +458,7 @@ test("a first log load that is still on its way shows a spinner in both windows,
   });
   const harness = await open(page, { parity: true });
   for (const side of harness.sides) {
-    await side.root.getByRole("button", { name: "Show compile logs" }).click();
+    await side.root.getByTestId("preview-mode-logs").click();
     await expect(side.frame.getByRole("status", { name: "Loading…" }), side.name).toBeVisible();
     await expect(side.frame.getByRole("status", { name: "Loading…" }).locator(".animate-spin"), side.name).toBeVisible();
   }
@@ -571,7 +571,7 @@ test("a detached window of another version reloads to match its main window, and
 
 test("the assistant's page reveal runs end to end with a mock provider: the detached window shows the page, never docks back, and the reply says where", async ({ page }, info) => {
   const harness = await open(page);
-  await harness.preview.getByRole("button", { name: "Show compile logs" }).click();
+  await harness.preview.getByTestId("preview-mode-logs").click();
   await expect(harness.preview.getByTestId("compile-log-scroll")).toBeVisible();
   const shown = await mainCall<{ reply: string; toolOutput: string }>(harness, "ask", 2);
   expect(shown.reply).toContain("The PDF is in its own window, so page 2 is shown there. It stayed in its own window.");

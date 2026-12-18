@@ -374,12 +374,6 @@
     "messages_other": "{{count}} zpráv",
     "deleteAriaLabel": "Smazat {{title}}",
     "deleteTitle": "Smazat chat",
-    "relative": {
-      "justNow": "právě teď",
-      "minutes": "před {{count}} min",
-      "hours": "před {{count}} h",
-      "days": "před {{count}} dny"
-    },
     "skipped_one": "{{count}} chat se nepodařilo načíst. Je stále na disku.",
     "skipped_few": "{{count}} chaty se nepodařilo načíst. Jsou stále na disku.",
     "skipped_many": "{{count}} chatu se nepodařilo načíst. Jsou stále na disku.",
@@ -419,6 +413,9 @@
       "literatureSearch": "Vyhledat články v OpenAlex podle klíčových slov, bez potřeby klíče.",
       "verifyCitation": "Převést DOI nebo název na ověřený BibTeX přes doi.org nebo Crossref.",
       "projectLibrarySearch": "Prohledat vlastní text a poznámky projektu podle klíčových slov.",
+      "listResearchRoots": "Vypíše výzkumné složky propojené s tímto projektem.",
+      "listResearchRootFiles": "Vypíše soubory v propojené výzkumné složce.",
+      "readResearchRootFile": "Přečte textový soubor v propojené výzkumné složce.",
       "previewFigure": "Vykreslit obrázek TikZ nebo CeTZ samostatně a ukázat výsledek v chatu.",
       "insertFigure": "Vložit hotový obrázek na pozici kurzoru s popiskem a návěštím a uložit PNG do figures/.",
       "loadImage": "Podívat se na obrázek, který už v projektu je.",
@@ -442,8 +439,6 @@
       "importOverleafProjects": "Importovat projekty z Overleafu do knihovny i s překladačem a hlavním souborem.",
       "openOverleafLive": "Otevřít projekt ze služby Overleaf pro živé úpravy a nejdřív ho importovat, pokud ještě není ve vaší knihovně."
     },
-    "disableAll": "Vypnout vše",
-    "emptyContext": "V tomto kontextu nejsou k dispozici žádné nástroje.",
     "enableAll": "Zapnout vše",
     "enableTool": "Zapnout {{name}}",
     "enabledCount": "Zapnuto {{enabled}} z {{total}}",
@@ -458,7 +453,6 @@
       "skills": "Dovednosti",
       "system": "Systém"
     },
-    "managerHeading": "Nástroje",
     "noDescription": "Popis není k dispozici.",
     "notes": {
       "latexOnly": "Jen projekty LaTeX",
@@ -468,15 +462,7 @@
       "overleafLiveSetting": "Vyžaduje nastavení Živé úpravy s Overleafem v sekci Experimenty"
     },
     "sourceGroups": {
-      "figure": "Obrázek",
-      "mcp": "MCP",
-      "project": "Nástroje projektu",
-      "skills": "Dovednosti"
-    },
-    "table": {
-      "tool": "Nástroj",
-      "whatItDoes": "Co dělá",
-      "asksFirst": "Ptá se předem"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -797,10 +783,6 @@
     "recentStaleTitle": "Začalo ze starší verze projektu",
     "recentUntitled": "Nový chat",
     "recentStaleBadge": "Starší verze",
-    "recentMessages_one": "{{count}} zpráva",
-    "recentMessages_few": "{{count}} zprávy",
-    "recentMessages_many": "{{count}} zprávy",
-    "recentMessages_other": "{{count}} zpráv",
     "showAllHistory": "Zobrazit celou historii ({{count}})"
   },
   "research": {

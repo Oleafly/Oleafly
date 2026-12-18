@@ -46,6 +46,11 @@ export interface AssistantScopeToolCall {
   args: unknown;
 }
 
+export interface AssistantTurnActions {
+  send: (text: string) => void;
+  latest: boolean;
+}
+
 export interface AssistantScopeFeatures {
   checkpoints: boolean;
   turnChanges: boolean;
@@ -123,7 +128,7 @@ export interface AssistantLayoutParts {
 
 export interface AssistantScopeValue {
   key: string;
-  kind: "workspace" | "note";
+  kind: "workspace" | "note" | "template";
   projectId: string | null;
   storageKey?: string;
   draftId?: string;
@@ -152,7 +157,7 @@ export interface AssistantScopeValue {
   mentions?: AssistantScopeMentions;
   layout?: AssistantScopeLayout;
   modelMemory?: AssistantScopeModelMemory;
-  renderTurnExtras?: (msg: ChatMessage) => ReactNode;
+  renderTurnExtras?: (msg: ChatMessage, actions: AssistantTurnActions) => ReactNode;
 }
 
 export const WORKSPACE_FEATURES: AssistantScopeFeatures = {

@@ -21,6 +21,7 @@ import type { LinkableNote, OpenNoteOptions } from "./note-links";
 import { NoteMarkdown } from "./note-preview";
 import { type MountedNotice, mountRemoteImageNotice } from "./note-remote-images";
 import { nodeRoot } from "./node-root";
+import { Collapse } from "@/components/ui/collapse";
 
 export interface EmbedOptions {
   getNotes: () => readonly LinkableNote[] | null;
@@ -199,7 +200,9 @@ export function EmbedCard({ target, alt, options }: Readonly<CardProps>) {
           </Button>
         </Tooltip>
       </div>
-      {!folded && <div className={cn("max-h-[32rem] overflow-auto px-4 py-2", state === "loading" && "min-h-10")}>{body}</div>}
+      <Collapse open={!folded} className={cn("max-h-[32rem] overflow-auto px-4 py-2", state === "loading" && "min-h-10")}>
+        {body}
+      </Collapse>
     </div>
   );
 }

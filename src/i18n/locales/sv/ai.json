@@ -358,12 +358,6 @@
     "messages_other": "{{count}} meddelanden",
     "deleteAriaLabel": "Radera {{title}}",
     "deleteTitle": "Radera chatten",
-    "relative": {
-      "justNow": "just nu",
-      "minutes": "för {{count}} min sedan",
-      "hours": "för {{count}} tim sedan",
-      "days": "för {{count}} dgr sedan"
-    },
     "skipped_one": "{{count}} chatt kunde inte läsas in. Den finns kvar på disken.",
     "skipped_other": "{{count}} chattar kunde inte läsas in. De finns kvar på disken.",
     "openFailed": "Det gick inte att öppna den här chatten.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Söker artiklar i OpenAlex på nyckelord, ingen nyckel behövs.",
       "verifyCitation": "Gör om en DOI eller en titel till verifierad BibTeX via doi.org eller Crossref.",
       "projectLibrarySearch": "Söker i projektets egen text och egna anteckningar på nyckelord.",
+      "listResearchRoots": "Lista forskningsmapparna som är länkade till det här projektet.",
+      "listResearchRootFiles": "Lista filerna i en länkad forskningsmapp.",
+      "readResearchRootFile": "Läs en textfil i en länkad forskningsmapp.",
       "previewFigure": "Renderar en TikZ- eller CeTZ-figur för sig och visar resultatet i chatten.",
       "insertFigure": "Infogar den färdiga figuren vid markören med bildtext och etikett, och sparar en PNG under figures/.",
       "loadImage": "Tittar på en bild som redan finns i projektet.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Importerar Overleaf-projekt till ditt bibliotek, med kompilator och huvudfil.",
       "openOverleafLive": "Öppnar ett Overleaf-projekt för liveredigering och importerar det först om det inte redan finns i ditt bibliotek."
     },
-    "disableAll": "Stäng av alla",
-    "emptyContext": "Inga verktyg är tillgängliga i det här sammanhanget.",
     "enableAll": "Aktivera alla",
     "enableTool": "Aktivera {{name}}",
     "enabledCount": "{{enabled}} av {{total}} aktiverade",
@@ -440,7 +435,6 @@
       "skills": "Färdigheter",
       "system": "System"
     },
-    "managerHeading": "Verktyg",
     "noDescription": "Ingen beskrivning angiven.",
     "notes": {
       "latexOnly": "Bara LaTeX-projekt",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Kräver Liveredigering med Overleaf i Experiment"
     },
     "sourceGroups": {
-      "figure": "Figur",
-      "mcp": "MCP",
-      "project": "Projektverktyg",
-      "skills": "Färdigheter"
-    },
-    "table": {
-      "tool": "Verktyg",
-      "whatItDoes": "Vad det gör",
-      "asksFirst": "Frågar först"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Startad från en äldre version av projektet",
     "recentUntitled": "Ny chatt",
     "recentStaleBadge": "Äldre version",
-    "recentMessages_one": "{{count}} medd.",
-    "recentMessages_other": "{{count}} medd.",
     "showAllHistory": "Visa hela historiken ({{count}})"
   },
   "research": {

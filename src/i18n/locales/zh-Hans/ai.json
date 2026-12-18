@@ -350,12 +350,6 @@
     "messages_other": "{{count}} 条消息",
     "deleteAriaLabel": "删除 {{title}}",
     "deleteTitle": "删除聊天",
-    "relative": {
-      "justNow": "刚刚",
-      "minutes": "{{count}} 分钟前",
-      "hours": "{{count}} 小时前",
-      "days": "{{count}} 天前"
-    },
     "skipped_other": "有 {{count}} 个聊天无法加载。它们仍保存在磁盘上。",
     "openFailed": "无法打开此聊天。",
     "groups": {
@@ -392,6 +386,9 @@
       "literatureSearch": "通过关键词在 OpenAlex 中搜索论文，无需密钥。",
       "verifyCitation": "通过 doi.org 或 Crossref 将 DOI 或标题转换为经过验证的 BibTeX。",
       "projectLibrarySearch": "通过关键词搜索项目自身的文本和笔记。",
+      "listResearchRoots": "列出与此项目关联的研究文件夹。",
+      "listResearchRootFiles": "列出已关联研究文件夹中的文件。",
+      "readResearchRootFile": "读取已关联研究文件夹中的文本文件。",
       "previewFigure": "单独渲染 TikZ 或 CeTZ 图形，并在聊天中显示结果。",
       "insertFigure": "将完成的图片插入光标处，附带题注和标签，并在 figures/ 下保存一张 PNG。",
       "loadImage": "查看项目中已有的图片。",
@@ -415,8 +412,6 @@
       "importOverleafProjects": "将 Overleaf 项目连同其编译器和主文件设置导入你的库。",
       "openOverleafLive": "打开 Overleaf 项目进行实时编辑。如果它还不在你的库中，会先将其导入。"
     },
-    "disableAll": "全部禁用",
-    "emptyContext": "此上下文中没有可用的工具。",
     "enableAll": "全部启用",
     "enableTool": "启用 {{name}}",
     "enabledCount": "已启用 {{enabled}}/{{total}} 个",
@@ -431,7 +426,6 @@
       "skills": "技能",
       "system": "系统"
     },
-    "managerHeading": "工具",
     "noDescription": "未提供描述。",
     "notes": {
       "latexOnly": "仅限 LaTeX 项目",
@@ -441,15 +435,7 @@
       "overleafLiveSetting": "需要启用实验功能中的“与 Overleaf 实时编辑”"
     },
     "sourceGroups": {
-      "figure": "图片",
-      "mcp": "MCP",
-      "project": "项目工具",
-      "skills": "技能"
-    },
-    "table": {
-      "tool": "工具",
-      "whatItDoes": "作用",
-      "asksFirst": "需先确认"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -767,7 +753,6 @@
     "recentStaleTitle": "基于项目的旧版本创建",
     "recentUntitled": "新对话",
     "recentStaleBadge": "旧版本",
-    "recentMessages_other": "{{count}} 条消息",
     "showAllHistory": "显示全部历史记录（{{count}}）"
   },
   "research": {

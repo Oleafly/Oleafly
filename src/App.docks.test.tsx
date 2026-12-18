@@ -105,6 +105,9 @@ const assistantLayoutMocks = vi.hoisted(() => ({
   sidebarMinimumPercent: vi.fn(() => 48),
   sidebarPanelGroupWidth: vi.fn(() => 825),
   assistantMinimumWidth: vi.fn(() => 480),
+  editorMinimumWidth: vi.fn(() => 336),
+  previewMinimumWidth: vi.fn(() => 256),
+  panelAreaWidth: vi.fn((width: number) => width),
 }));
 
 const panelHandleMocks = vi.hoisted(() => ({

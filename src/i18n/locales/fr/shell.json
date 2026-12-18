@@ -1120,10 +1120,6 @@
         "notFound": "Oleafly ne trouve pas PhiTeX sur cet ordinateur, donc les projets latexmk sont toujours compilés avec latexmk.",
         "saveFailed": "Impossible d'enregistrer le réglage de PhiTeX. Réessayez."
       },
-      "pdfReview": {
-        "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Vous pouvez aussi accepter ou rejeter chaque modification de l'assistant. Désactivé par défaut tant que la fonction est en bêta.",
-        "label": "Relecture du PDF"
-      },
       "researchTasks": {
         "description": "Un agent travaille seul dans une copie du projet et vous laisse ses modifications à relire. Très instable. Une exécution peut se bloquer, échouer ou laisser des modifications à trier à la main, et elle consomme en continu le quota de votre fournisseur. Ajoute une section Recherche aux Paramètres. La désactiver arrête toutes les tâches en cours. Désactivé par défaut, à activer à vos risques et périls.",
         "label": "Tâches de recherche",
@@ -1230,7 +1226,7 @@
     "search": {
       "empty": "Aucun paramètre ne correspond",
       "keywords": {
-        "ai": "assistant, chat, discussion, modèles, fournisseurs, clés API, agents, prompts, invites, budget, serveurs MCP",
+        "ai": "assistant, chat, discussion, modèles, fournisseurs, clés API, agents, prompts, invites, budget, serveurs MCP, Computer Use, applications de bureau, Cua",
         "appearance": "thème, mode sombre, mode clair, couleur, polices, taille du texte, zoom, disposition, mise en page, mode visuel, type de police, retrait de paragraphe, justifier",
         "collaboration": "serveurs, connexion, se connecter, appareils, membres, mainteneurs, partage, équipes, labos, laboratoires, édition en direct, temps réel, journal de sécurité",
         "data": "sauvegarde, dossier de la bibliothèque, dossier des projets, stockage, espace disque, corbeille, supprimer des projets, points de contrôle",
@@ -1240,7 +1236,7 @@
         "experimentation": "labo, laboratoire, bêta, fonctionnalités en avant-première",
         "general": "préférences, langue, région, vérification orthographique, orthographe, fautes de frappe, hors ligne, visites guidées, commande du terminal",
         "help": "à propos, version, mises à jour, journal des modifications, nouveautés, documentation, assistance, aide, communauté, Discord, licence, rapport de plantage",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hébergement Git, Computer Use, applications de bureau, Cua, MCP, citations, comptes, connexions",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hébergement Git, MCP, citations, comptes, connexions",
         "shortcuts": "raccourcis clavier, raccourcis, touches, clavier",
         "research": "recherche tâches budget notifications veille expériences exécutions research tasks",
         "logs": "journal, journaux, logs, erreurs, avertissements, plantages, compilations, diagnostic, dépannage, exporter les journaux, app.log, débogage",
@@ -1479,6 +1475,7 @@
     "versioning": "Gestion des versions",
     "viewFile": "Afficher le fichier",
     "views": {
+      "label": "Affichage",
       "editor": "Vue source",
       "pdf": "Vue PDF",
       "split": "Vue partagée"

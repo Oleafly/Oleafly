@@ -37,6 +37,7 @@ import {
 import { Suspense, useId, useMemo, useState } from "react";
 import { useNow } from "@/hooks/use-now";
 import { useTranslation } from "react-i18next";
+import { Collapse } from "@/components/ui/collapse";
 
 const ConflictCopyDialog = lazy(() => import("@/components/cloud/ConflictCopyDialog"));
 
@@ -456,7 +457,7 @@ function SkippedFiles({ project }: Readonly<{ project: CloudProject }>) {
           className={cn("size-3 shrink-0 motion-safe:transition-transform", open && "rotate-90")}
         />
       </button>
-      {open ? (
+      <Collapse open={open}>
         <ul
           id={listId}
           aria-label={t(($) => $.cloud.row.skippedLabel, { name: project.name })}
@@ -472,7 +473,7 @@ function SkippedFiles({ project }: Readonly<{ project: CloudProject }>) {
             <li className="text-muted-foreground">{t(($) => $.cloud.row.skippedMore, { count: more })}</li>
           ) : null}
         </ul>
-      ) : null}
+      </Collapse>
     </div>
   );
 }

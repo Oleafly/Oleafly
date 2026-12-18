@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Nhật ký",
-    "showLogs": "Hiện nhật ký biên dịch",
-    "showPdf": "Hiện bản xem trước PDF",
     "askAi": "Hỏi AI",
     "more": "Thêm điều khiển xem trước",
     "duration": "{{seconds}}s",
     "failed": "Thất bại",
     "compiledWithErrors": "Đã biên dịch với lỗi",
     "compiledWithWarnings": "Đã biên dịch với cảnh báo",
-    "compiledSuccessfully": "Đã biên dịch thành công"
+    "compiledSuccessfully": "Đã biên dịch thành công",
+    "resultIn": "{{result}} trong {{time}}",
+    "export": "Xuất"
   },
   "pageLayout": {
     "group": "Bố cục trang",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Tải hình ảnh",
     "downloadPdf": "Tải PDF",
-    "downloadDisplayedPdf": "Tải PDF đang hiển thị",
     "downloadStalePdf": "Tải PDF cũ, không phải bản hiện tại",
     "saveImage": "Lưu hình ảnh vào dự án",
     "savePdf": "Lưu PDF vào dự án",
     "invert": "Đảo màu bản xem trước PDF",
-    "restoreColors": "Khôi phục màu",
     "readerView": "Chế độ đọc",
-    "exitReaderView": "Thoát chế độ đọc",
     "rotate": "Xoay theo chiều kim đồng hồ",
-    "rotateTooltip": "Xoay PDF theo chiều kim đồng hồ (90°). Hiện tại {{degrees}}°",
     "openWindow": "Mở PDF trong cửa sổ mới",
     "keepAbove": "Giữ trên cửa sổ chính",
     "hideToolbar": "Ẩn thanh công cụ",
@@ -307,5 +303,9 @@
     "end": "Kết thúc thuyết trình",
     "blank": "Màn hình khán giả đang trống. Nhấn B để hiện các trang chiếu.",
     "toggleBlank": "Làm trống màn hình khán giả"
+  },
+  "modes": {
+    "label": "Chế độ xem trước",
+    "pdf": "PDF"
   }
 }

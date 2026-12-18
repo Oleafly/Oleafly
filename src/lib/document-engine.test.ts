@@ -84,7 +84,7 @@ describe("formattingForEngine", () => {
     source_extensions: ["typ"],
     capabilities: { ...LATEX_ENGINE.capabilities, formatting_profile: "typst" as const },
   };
-  const markdown = { ...LATEX_ENGINE, id: "markdown" as const, label: "Markdown / Pandoc", source_format: "markdown" as const, main_document: "main.md", source_extensions: ["md", "markdown"], capabilities: { ...LATEX_ENGINE.capabilities, formatting_profile: "markdown" as const } };
+  const markdown = { ...LATEX_ENGINE, id: "markdown" as const, label: "Markdown (Pandoc)", source_format: "markdown" as const, main_document: "main.md", source_extensions: ["md", "markdown"], capabilities: { ...LATEX_ENGINE.capabilities, formatting_profile: "markdown" as const } };
 
   it("is unavailable and returns no mutation while the engine is unresolved", () => {
     for (const action of ["bold", "italic", "section", "list"] as const) {

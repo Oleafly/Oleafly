@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "註解區域",
-    "list": "註解（{{n}}）",
-    "hide": "隱藏註解"
+    "region": "註解區域"
   },
   "markBadge": "註解 {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "這個專案目前無法使用評論。",
     "cancel": "取消",
     "save": "儲存",
-    "saveRevise": "儲存並修改",
+    "discard": "捨棄",
     "saveApply": "儲存並套用",
     "saving": "正在儲存",
     "notSaved": "未儲存。",

@@ -510,6 +510,16 @@ const ART = {
 } satisfies Record<string, ReactNode>;
 
 
+const TOOL_GLYPHS = [
+  "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8",
+  "m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9M18 15l4-4M21.5 11.5l-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5",
+  "M4 3h6a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z",
+  "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
+  "M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M4 4h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",
+  "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+  "M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2",
+] as const;
+
 const LARGE_ART = {
   share: <LiveShare />,
   file: (
@@ -633,6 +643,25 @@ const LARGE_ART = {
       <Coin x={120} y={82} className={ACCENT} />
       <ellipse className={cn(OUTLINE, DASHED)} cx={120} cy={62} rx={20} ry={7} />
       <path className={INK_LINE} d="M120 48v-16M114 38l6-6l6 6" />
+    </>
+  ),
+  tools: (
+    <>
+      {TOOL_GLYPHS.map((glyph, index) => {
+        const x = 34 + (index % 4) * 44;
+        const y = index < 4 ? 18 : 62;
+        return (
+          <g key={glyph} className={index < 4 ? undefined : "opacity-60"}>
+            <rect className={SHAPE} x={x} y={y} width={36} height={36} rx={9} />
+            <path className={INK_LINE} style={{ strokeWidth: 2 }} transform={`translate(${x + 9} ${y + 9}) scale(0.75)`} d={glyph} />
+          </g>
+        );
+      })}
+      <line className={INK_LINE} style={{ strokeWidth: 7 }} x1={202} y1={112} x2={219} y2={129} />
+      <circle className="fill-muted" cx={180} cy={90} r={30} />
+      <circle className="fill-primary/10 stroke-primary [stroke-width:3]" cx={180} cy={90} r={30} />
+      <rect className={cn(INK_LINE, DASHED)} x={166} y={76} width={28} height={28} rx={8} />
+      <ellipse className={BAR} cx={120} cy={147} rx={72} ry={3.5} />
     </>
   ),
 } satisfies Record<LargeEmptyArtName, ReactNode>;

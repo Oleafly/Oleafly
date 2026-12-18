@@ -362,6 +362,8 @@ describe("ChatComposer", () => {
 
     fireEvent.change(textarea(), { target: { value: "/lit" } });
     expect(await screen.findByRole("listbox")).toHaveAttribute("id", "ai-slash-command-menu");
+    expect(card()).not.toContainElement(screen.getByRole("listbox"));
+    expect(card().parentElement).toContainElement(screen.getByRole("listbox"));
     expect(textarea()).toHaveAttribute("aria-expanded", "true");
     expect(textarea()).toHaveAttribute("aria-controls", "ai-slash-command-menu");
     await waitFor(() => expect(textarea()).toHaveAttribute("aria-activedescendant", "ai-slash-command-skill:lit"));
@@ -372,6 +374,7 @@ describe("ChatComposer", () => {
     );
     fireEvent.select(textarea(), { target: { selectionStart: 7, selectionEnd: 7 } });
     expect(await screen.findByRole("listbox")).toHaveAttribute("id", "ai-mention-menu");
+    expect(card()).not.toContainElement(screen.getByRole("listbox"));
     expect(textarea()).toHaveAttribute("aria-expanded", "true");
     expect(textarea()).toHaveAttribute("aria-controls", "ai-mention-menu");
   });

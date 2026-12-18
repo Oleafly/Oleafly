@@ -11,6 +11,7 @@ import { useComments } from "../comments/comments-store";
 import { useCommentQuoteLabels } from "../comments/desktop-comment-kit";
 import { DismissButton } from "./DismissButton";
 import { useCollabLiveStore } from "./live-store";
+import { Collapse } from "@/components/ui/collapse";
 
 export function notSentText(comments: readonly CollabCommentNotSent[]): string {
   return comments
@@ -86,22 +87,24 @@ export function CommentsNotSentBanner() {
         </span>
       ) : null}
       <DismissButton tone="neutral" label={t(($) => $.common.actions.close)} onDismiss={dismiss} />
-      {written && open ? (
-        <ul
-          id={listId}
-          aria-label={t(($) => $.collab.comments.notSent.list)}
-          className="max-h-48 basis-full space-y-2 overflow-y-auto pb-1 text-foreground"
-        >
-          {shown(comments).map(({ key, comment, opensThread }) => (
-            <li key={key} className={cn("space-y-1", opensThread && "border-t border-border pt-2")}>
-              {opensThread && comment.path ? (
-                <p className="truncate font-mono text-[0.6875rem] text-muted-foreground">{comment.path}</p>
-              ) : null}
-              {opensThread && comment.quote ? <CommentQuote quote={comment.quote} labels={quoteLabels} /> : null}
-              <p className="whitespace-pre-wrap break-words">{comment.body}</p>
-            </li>
-          ))}
-        </ul>
+      {written ? (
+        <Collapse open={open} wrapperClassName="basis-full">
+          <ul
+            id={listId}
+            aria-label={t(($) => $.collab.comments.notSent.list)}
+            className="max-h-48 space-y-2 overflow-y-auto pb-1 text-foreground"
+          >
+            {shown(comments).map(({ key, comment, opensThread }) => (
+              <li key={key} className={cn("space-y-1", opensThread && "border-t border-border pt-2")}>
+                {opensThread && comment.path ? (
+                  <p className="truncate font-mono text-[0.6875rem] text-muted-foreground">{comment.path}</p>
+                ) : null}
+                {opensThread && comment.quote ? <CommentQuote quote={comment.quote} labels={quoteLabels} /> : null}
+                <p className="whitespace-pre-wrap break-words">{comment.body}</p>
+              </li>
+            ))}
+          </ul>
+        </Collapse>
       ) : null}
     </WorkspaceBanner>
   );

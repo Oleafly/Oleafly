@@ -75,21 +75,28 @@ async function ask(page: Page, text: string) {
   await page.press(TA, "Enter");
 }
 
+const TOOLS = '[data-testid="assistant-tools"]';
+
 async function openTools(page: Page) {
   await clickAssistantMenuItem(page, "Tools");
-  await waitLong(page, `!!document.querySelector('[data-testid="ai-tool-manager"] [aria-label="Enable load_skill"]')`, 20_000);
+  await waitLong(page, `!!document.querySelector('${TOOLS} [data-testid="assistant-tools-Files-toggle"]')`, 20_000);
 }
 
 async function closeTools(page: Page) {
-  await page.click('[data-testid="ai-tools-dialog"] button[aria-label="Close"]');
-  await waitLong(page, `!document.querySelector('[data-testid="ai-tool-manager"]')`, 10_000);
+  await page.click('[data-testid="settings-close"]');
+  await waitLong(page, `!document.querySelector('[data-testid="settings-close"]')`, 10_000);
 }
 
 async function limitTools(page: Page, readFile = false) {
   await openTools(page);
   await page.getByText("Disable all", { exact: true }).click();
-  await waitLong(page, `!document.querySelector('[data-testid="ai-tool-manager"] [role="switch"][aria-checked="true"]')`, 10_000);
-  if (readFile) await page.click('[data-testid="ai-tool-manager"] [aria-label="Enable read_file"]');
+  await waitLong(page, `!document.querySelector('${TOOLS} [role="switch"][aria-checked="true"]')`, 10_000);
+  if (readFile) {
+    await page.click('[data-testid="assistant-tools-Files-toggle"]');
+    await waitLong(page, `!!document.querySelector('${TOOLS} [aria-label="Enable read_file"]')`, 10_000);
+    await page.click(`${TOOLS} [aria-label="Enable read_file"]`);
+    await waitLong(page, `document.querySelector('${TOOLS} [aria-label="Enable read_file"]')?.getAttribute("aria-checked") === "true"`, 10_000);
+  }
   await closeTools(page);
 }
 

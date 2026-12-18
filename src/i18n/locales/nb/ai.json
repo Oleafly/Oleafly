@@ -358,12 +358,6 @@
     "messages_other": "{{count}} meldinger",
     "deleteAriaLabel": "Slett {{title}}",
     "deleteTitle": "Slett samtalen",
-    "relative": {
-      "justNow": "nå nettopp",
-      "minutes": "for {{count}} min siden",
-      "hours": "for {{count}} t siden",
-      "days": "for {{count}} d siden"
-    },
     "skipped_one": "{{count}} samtale kunne ikke lastes. Den ligger fortsatt på disken.",
     "skipped_other": "{{count}} samtaler kunne ikke lastes. De ligger fortsatt på disken.",
     "openFailed": "Kunne ikke åpne denne samtalen.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Søk i OpenAlex etter artikler med nøkkelord, uten nøkkel.",
       "verifyCitation": "Gjør en DOI eller en tittel om til verifisert BibTeX via doi.org eller Crossref.",
       "projectLibrarySearch": "Søk med nøkkelord i prosjektets egen tekst og egne notater.",
+      "listResearchRoots": "List opp forskningsmappene som er koblet til dette prosjektet.",
+      "listResearchRootFiles": "List opp filene i en koblet forskningsmappe.",
+      "readResearchRootFile": "Les en tekstfil i en koblet forskningsmappe.",
       "previewFigure": "Gjengi en TikZ- eller CeTZ-figur for seg og vis resultatet i samtalen.",
       "insertFigure": "Sett den ferdige figuren inn ved markøren med bildetekst og etikett, og lagre en PNG under figures/.",
       "loadImage": "Se på et bilde som allerede ligger i prosjektet.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Importer Overleaf-prosjekter til biblioteket ditt, med kompilator og hovedfil.",
       "openOverleafLive": "Åpne et Overleaf-prosjekt for live-redigering, og importer det først hvis det ikke er i biblioteket ditt ennå."
     },
-    "disableAll": "Slå av alle",
-    "emptyContext": "Ingen verktøy er tilgjengelige i denne sammenhengen.",
     "enableAll": "Slå på alle",
     "enableTool": "Slå på {{name}}",
     "enabledCount": "{{enabled}} av {{total}} er på",
@@ -440,7 +435,6 @@
       "skills": "Ferdigheter",
       "system": "System"
     },
-    "managerHeading": "Verktøy",
     "noDescription": "Ingen beskrivelse er oppgitt.",
     "notes": {
       "latexOnly": "Bare LaTeX-prosjekter",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Krever Live-redigering med Overleaf i Eksperimentering"
     },
     "sourceGroups": {
-      "figure": "Figur",
-      "mcp": "MCP",
-      "project": "Prosjektverktøy",
-      "skills": "Ferdigheter"
-    },
-    "table": {
-      "tool": "Verktøy",
-      "whatItDoes": "Hva det gjør",
-      "asksFirst": "Spør først"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Startet fra en eldre versjon av prosjektet",
     "recentUntitled": "Ny samtale",
     "recentStaleBadge": "Eldre versjon",
-    "recentMessages_one": "{{count}} melding",
-    "recentMessages_other": "{{count}} meldinger",
     "showAllHistory": "Vis hele historikken ({{count}})"
   },
   "research": {

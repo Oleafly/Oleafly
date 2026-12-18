@@ -3,15 +3,19 @@ import { type KeyboardEvent, type ReactNode, useRef } from "react";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { TAB_HIGHLIGHT, TabCount, tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
 interface SegmentedOption<Value extends string> {
   value: Value;
   label: string;
+  ariaLabel?: string;
   icon?: ReactNode;
+  iconOnly?: boolean;
   keys?: string;
   testId?: string;
   count?: number;
+  badge?: ReactNode;
   disabled?: boolean;
   disabledReason?: string;
 }
@@ -83,6 +87,7 @@ export function SegmentedControl<Value extends string>({
       {options.map((option, index) => {
         const checked = index === chosen;
         const disabled = option.disabled === true;
+        const bare = option.iconOnly ?? iconOnly;
         const item = (
           // biome-ignore lint/a11y/useSemanticElements: a segment holds an icon and a tooltip, which a native radio input cannot
           <button
@@ -95,7 +100,8 @@ export function SegmentedControl<Value extends string>({
             aria-checked={checked}
             data-state={checked ? "active" : "inactive"}
             aria-disabled={disabled || undefined}
-            aria-label={iconOnly ? option.label : undefined}
+            aria-label={option.ariaLabel ?? (bare ? option.label : undefined)}
+            aria-keyshortcuts={ariaKeyShortcuts(option.keys)}
             tabIndex={index === stop ? 0 : -1}
             data-testid={option.testId}
             onClick={() => {
@@ -105,17 +111,20 @@ export function SegmentedControl<Value extends string>({
               tabsTriggerVariants({ size }),
               "py-0",
               size === "sm" ? "min-h-6 gap-1.5" : "min-h-7 gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
-              iconOnly && size === "sm" && "w-6 px-0",
-              iconOnly && size === "default" && "w-7 px-0",
-              !iconOnly && size === "sm" && "px-2.5",
+              bare && size === "sm" && option.badge === undefined && "w-6 px-0",
+              bare && size === "sm" && option.badge !== undefined && "px-1.5",
+              bare && size === "default" && option.badge === undefined && "w-7 px-0",
+              bare && size === "default" && option.badge !== undefined && "px-2",
+              !bare && size === "sm" && "px-2.5",
               !checked && "hover:text-foreground",
               disabled && "cursor-not-allowed opacity-50 hover:text-muted-foreground",
               itemClassName,
             )}
           >
             {option.icon}
-            {iconOnly ? null : option.label}
-            {iconOnly || option.count === undefined ? null : <TabCount value={formatNumber(option.count)} />}
+            {bare ? null : option.label}
+            {bare || option.count === undefined ? null : <TabCount value={formatNumber(option.count)} />}
+            {option.badge}
           </button>
         );
         if (disabled && option.disabledReason) {
@@ -125,7 +134,7 @@ export function SegmentedControl<Value extends string>({
             </Tooltip>
           );
         }
-        return iconOnly ? (
+        return bare ? (
           <Tooltip key={option.value} label={option.label} keys={option.keys}>
             {item}
           </Tooltip>

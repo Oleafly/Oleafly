@@ -26,6 +26,7 @@ export interface InteractiveLanguageServiceSession {
 type InteractiveLanguageServiceListener = () => void;
 
 let activeSession: InteractiveLanguageServiceSession | null = null;
+let wanted: (() => void) | null = null;
 const listeners = new Set<InteractiveLanguageServiceListener>();
 
 function publish(): void {
@@ -44,12 +45,26 @@ export function activateInteractiveLanguageService(
   session: InteractiveLanguageServiceSession,
 ): () => void {
   activeSession = session;
+  wanted = null;
   publish();
   return () => {
     if (activeSession?.owner !== session.owner) return;
     activeSession = null;
     publish();
   };
+}
+
+export function restInteractiveLanguageService(
+  owner: object,
+  onWanted: () => void,
+): void {
+  if (activeSession && activeSession.owner !== owner) return;
+  activeSession = null;
+  wanted = onWanted;
+}
+
+export function wantInteractiveLanguageService(): void {
+  if (!activeSession) wanted?.();
 }
 
 export function currentInteractiveLanguageService():

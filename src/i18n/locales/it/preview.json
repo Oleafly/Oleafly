@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Log",
-    "showLogs": "Mostra i log di compilazione",
-    "showPdf": "Mostra l'anteprima PDF",
     "askAi": "Chiedi all'AI",
     "more": "Altri controlli dell'anteprima",
     "duration": "{{seconds}}s",
     "failed": "Non riuscita",
     "compiledWithErrors": "Compilato con errori",
     "compiledWithWarnings": "Compilato con avvisi",
-    "compiledSuccessfully": "Compilato senza errori"
+    "compiledSuccessfully": "Compilato senza errori",
+    "resultIn": "{{result}} in {{time}}",
+    "export": "Esporta"
   },
   "pageLayout": {
     "group": "Layout di pagina",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Scarica l'immagine",
     "downloadPdf": "Scarica il PDF",
-    "downloadDisplayedPdf": "Scarica il PDF visualizzato",
     "downloadStalePdf": "Scarica il PDF obsoleto, non aggiornato",
     "saveImage": "Salva l'immagine nel progetto",
     "savePdf": "Salva il PDF nel progetto",
     "invert": "Inverti i colori dell'anteprima PDF",
-    "restoreColors": "Ripristina i colori",
     "readerView": "Vista lettura",
-    "exitReaderView": "Esci dalla vista lettura",
     "rotate": "Ruota in senso orario",
-    "rotateTooltip": "Ruota il PDF in senso orario (90°). Attualmente {{degrees}}°",
     "openWindow": "Apri il PDF in una nuova finestra",
     "keepAbove": "Mantieni sopra la finestra principale",
     "hideToolbar": "Nascondi la barra degli strumenti",
@@ -309,5 +305,9 @@
     "end": "Termina la presentazione",
     "blank": "Lo schermo del pubblico è oscurato. Premi B per mostrare le slide.",
     "toggleBlank": "Oscura lo schermo del pubblico"
+  },
+  "modes": {
+    "label": "Modalità anteprima",
+    "pdf": "PDF"
   }
 }

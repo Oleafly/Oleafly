@@ -731,7 +731,7 @@ describe("compile output lifecycle", () => {
     mocks.files.engine = {
       ...LATEX_ENGINE,
       id: "markdown",
-      label: "Markdown / Pandoc",
+      label: "Markdown (Pandoc)",
       source_format: "markdown",
       main_document: "main.md",
       source_extensions: ["md", "markdown"],
@@ -748,7 +748,7 @@ describe("compile output lifecycle", () => {
 
   it("revalidates the captured project after awaiting Markdown installation", async () => {
     mocks.files.mainDoc = "main.md";
-    mocks.files.engine = { ...LATEX_ENGINE, id: "markdown", label: "Markdown / Pandoc", source_format: "markdown", main_document: "main.md", source_extensions: ["md"], capabilities: { ...LATEX_ENGINE.capabilities, compiler_prerequisite: "pandoc" } };
+    mocks.files.engine = { ...LATEX_ENGINE, id: "markdown", label: "Markdown (Pandoc)", source_format: "markdown", main_document: "main.md", source_extensions: ["md"], capabilities: { ...LATEX_ENGINE.capabilities, compiler_prerequisite: "pandoc" } };
     let finish: ((value: boolean) => void) | undefined;
     mocks.ensurePandoc.mockReturnValue(new Promise<boolean>((resolve) => { finish = resolve; }));
     const compiling = useCompileStore.getState().recompile();
@@ -761,7 +761,7 @@ describe("compile output lifecycle", () => {
 
   it("drops a missing-Pandoc answer that arrives after another project opened", async () => {
     mocks.files.mainDoc = "main.md";
-    mocks.files.engine = { ...LATEX_ENGINE, id: "markdown", label: "Markdown / Pandoc", source_format: "markdown", main_document: "main.md", source_extensions: ["md"], capabilities: { ...LATEX_ENGINE.capabilities, compiler_prerequisite: "pandoc" } };
+    mocks.files.engine = { ...LATEX_ENGINE, id: "markdown", label: "Markdown (Pandoc)", source_format: "markdown", main_document: "main.md", source_extensions: ["md"], capabilities: { ...LATEX_ENGINE.capabilities, compiler_prerequisite: "pandoc" } };
     let finish: ((value: boolean) => void) | undefined;
     mocks.ensurePandoc.mockReturnValue(new Promise<boolean>((resolve) => { finish = resolve; }));
     const compiling = useCompileStore.getState().recompile();
@@ -961,7 +961,7 @@ describe("compile output lifecycle", () => {
 
   it("guards compile intent while Markdown installation is still pending", async () => {
     mocks.files.mainDoc = "main.md";
-    mocks.files.engine = { ...LATEX_ENGINE, id: "markdown", label: "Markdown / Pandoc", source_format: "markdown", main_document: "main.md", source_extensions: ["md"], capabilities: { ...LATEX_ENGINE.capabilities, compiler_prerequisite: "pandoc" } };
+    mocks.files.engine = { ...LATEX_ENGINE, id: "markdown", label: "Markdown (Pandoc)", source_format: "markdown", main_document: "main.md", source_extensions: ["md"], capabilities: { ...LATEX_ENGINE.capabilities, compiler_prerequisite: "pandoc" } };
     let finish: ((value: boolean) => void) | undefined;
     mocks.ensurePandoc.mockReturnValue(new Promise<boolean>((resolve) => { finish = resolve; }));
     const first = useCompileStore.getState().recompile();
@@ -1714,7 +1714,7 @@ describe("compile options", () => {
     mocks.files.engine = {
       ...LATEX_ENGINE,
       id: "markdown",
-      label: "Markdown / Pandoc",
+      label: "Markdown (Pandoc)",
       source_format: "markdown",
       main_document: "main.md",
       source_extensions: ["md", "markdown"],

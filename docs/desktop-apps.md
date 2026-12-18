@@ -4,7 +4,7 @@ Computer Use lets agents work in apps and websites on your computer: the built-i
 
 Agents see one tool, `desktop_apps`, and reach only the apps and websites you list. Looking at windows and pages runs right away, and so do actions unless you turn on "Ask before each action": then Oleafly asks before each one in a system dialog.
 
-Turn it on in **Settings > Integrations > Computer Use**.
+Turn it on in **Settings > AI Assistant > Computer Use**.
 
 ## Install Cua Driver
 

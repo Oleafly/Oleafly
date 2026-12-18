@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCompileStore } from "@/store/compile";
@@ -103,6 +103,7 @@ vi.mock("@/lib/toast", () => ({ toast: mocks.toast, notifyError: mocks.notifyErr
 vi.mock("@/lib/log", () => ({ logError: mocks.logError, logWarning: vi.fn() }));
 
 import { PreviewPane } from "./PreviewPane";
+import { choosePreviewControl, closePreviewMenus, openPreviewMenu } from "./test-preview-controls";
 
 const PROJECT = "notifications-fixture";
 const DESTINATION = "/Users/me/Downloads/Notifications_fixture.pdf";
@@ -155,10 +156,16 @@ async function renderPane(
   await screen.findByTestId("mock-pdf-viewer");
 }
 
-async function download(user: ReturnType<typeof userEvent.setup>) {
-  const button = screen.getByRole("button", { name: enPreview.actions.downloadPdf });
-  await user.click(button);
-  await waitFor(() => expect(button).not.toBeDisabled());
+function downloadReady(): boolean {
+  const menu = openPreviewMenu(enPreview.toolbar.export);
+  const item = within(menu).getByRole("menuitem", { name: enPreview.actions.downloadPdf });
+  closePreviewMenus();
+  return !item.hasAttribute("aria-disabled");
+}
+
+async function download() {
+  choosePreviewControl(enPreview.actions.downloadPdf);
+  await waitFor(() => expect(downloadReady()).toBe(true));
 }
 
 function savedToast(call: number) {
@@ -172,8 +179,7 @@ function savedToast(call: number) {
 }
 
 async function saveToProject(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByLabelText(enPreview.actions.savePdf));
-  await user.click(await screen.findByRole("menuitem", { name: enPreview.actions.savePdf }));
+  choosePreviewControl(enPreview.actions.savePdf);
   await screen.findByLabelText(enPreview.save.nameLabel);
   await user.click(screen.getByRole("button", { name: "Save" }));
 }
@@ -194,9 +200,8 @@ beforeEach(() => {
 describe("PreviewPane download notice", () => {
   it("confirms a download once with a folder action", async () => {
     await renderPane();
-    const user = userEvent.setup();
 
-    await download(user);
+    await download();
 
     expect(mocks.writeBytesFile).toHaveBeenCalledOnce();
     expect(mocks.toast.successUnique).toHaveBeenCalledOnce();
@@ -212,10 +217,9 @@ describe("PreviewPane download notice", () => {
 
   it("replaces the previous download notice instead of stacking a second one", async () => {
     await renderPane();
-    const user = userEvent.setup();
 
-    await download(user);
-    await download(user);
+    await download();
+    await download();
 
     expect(mocks.toast.successUnique).toHaveBeenCalledTimes(2);
     expect(savedToast(1).key).toBe(savedToast(0).key);
@@ -226,9 +230,8 @@ describe("PreviewPane download notice", () => {
   it("stays quiet when the save dialog is cancelled", async () => {
     mocks.pickSavePath.mockResolvedValue(null);
     await renderPane();
-    const user = userEvent.setup();
 
-    await download(user);
+    await download();
 
     expect(mocks.writeBytesFile).not.toHaveBeenCalled();
     expect(mocks.toast.successUnique).not.toHaveBeenCalled();
@@ -239,9 +242,8 @@ describe("PreviewPane download notice", () => {
     const failure = new Error("reveal failed");
     mocks.revealInDir.mockRejectedValue(failure);
     await renderPane();
-    const user = userEvent.setup();
 
-    await download(user);
+    await download();
     savedToast(0).action?.onClick();
 
     await waitFor(() =>
@@ -327,8 +329,8 @@ describe("PreviewPane failed-compile panel", () => {
     await user.click(await screen.findByTestId("log-compile-offer"));
 
     expect(screen.getByTestId("log-compile-offer")).toHaveTextContent(enPreview.actions.chooseEngine);
+    await waitFor(() => expect(useEnginePickerStore.getState().open).toBe(true));
     const picker = useEnginePickerStore.getState();
-    expect(picker.open).toBe(true);
     expect(picker.source).toBe("compile-failure");
     expect(picker.findings.map((finding) => finding.id)).toEqual(["minted"]);
     expect(mocks.toast.info).not.toHaveBeenCalled();
@@ -346,9 +348,8 @@ describe("PreviewPane failed-compile panel", () => {
     failWithOffer("latex");
     useCompileStore.setState({ status: "success", errors: [] });
     render(<PreviewPane />);
-    const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
 
     expect(await screen.findByTestId("log-compile-offer")).toHaveTextContent(enPreview.actions.chooseEngine);
     expect(screen.queryByRole("button", { name: enPreview.toolbar.askAi })).toBeNull();

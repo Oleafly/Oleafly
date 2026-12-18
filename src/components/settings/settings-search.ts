@@ -47,6 +47,7 @@ export const SETTINGS_SEARCH_SOURCES: Readonly<Record<SettingsSearchSection, rea
   data: [["shell", "settings", "data"], ["settings", "checkpoints"], keywords("data")],
   ai: [
     ["settings", "ai"],
+    ["settings", "integrations", "desktopApps"],
     ["settings", "mcp", "servers"],
     ["settings", "mcp", "registry"],
     ["settings", "mcp", "import"],
@@ -67,7 +68,6 @@ export const SETTINGS_SEARCH_SOURCES: Readonly<Record<SettingsSearchSection, rea
     ["settings", "integrations", "cookies"],
     ["settings", "integrations", "signIns"],
     ["settings", "integrations", "zotero"],
-    ["settings", "integrations", "desktopApps"],
     ["settings", "gitHosting"],
     ["settings", "github"],
     ["settings", "citations"],

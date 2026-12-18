@@ -50,6 +50,7 @@ import { pickSettingsFile } from "@/lib/settings-file/native";
 import { writeBytesFile } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { Collapse } from "@/components/ui/collapse";
 
 const SHOWN_PROBLEMS = 6;
 const SHOWN_IGNORED = 5;
@@ -460,7 +461,9 @@ export default function SettingsFileCard() {
             )}
           />
         </button>
-        {viewOpen && <SettingsJsonView />}
+        <Collapse open={viewOpen}>
+          <SettingsJsonView />
+        </Collapse>
       </div>
       <ConfirmationDialog
         open={pending !== null}

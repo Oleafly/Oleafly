@@ -10,7 +10,15 @@ import { currentLocale } from "@/i18n";
 import { formatUsd } from "@/lib/ai-pricing";
 import { formatNumber, formatRelativeTime } from "@/lib/intl";
 import type { UsageSnapshot, UsageWindow } from "./types";
-import { contextFraction, USAGE_TONE_BAR, usageTone, windowTone } from "./usage-tone";
+import {
+  contextFraction,
+  sessionHasUsage,
+  sessionTokenTotal,
+  turnHasUsage,
+  USAGE_TONE_BAR,
+  usageTone,
+  windowTone,
+} from "./usage-tone";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -147,7 +155,7 @@ export function contextSection(usage: UsageSnapshot, t: Translate): ReactNode {
 
 export function lastRunSection(usage: UsageSnapshot, t: Translate): ReactNode {
   const last = usage.lastTurn;
-  if (!last || !(last.inputTokens !== undefined || last.outputTokens !== undefined || last.steps)) return null;
+  if (!last || !turnHasUsage(last)) return null;
   const unknown = t(($) => $.common.state.unknown);
   const count = (value: number | undefined) => (value === undefined ? unknown : formatNumber(value));
   const rows: [string, ReactNode][] = [];
@@ -161,16 +169,6 @@ export function lastRunSection(usage: UsageSnapshot, t: Translate): ReactNode {
       <Rows rows={rows} />
     </Section>
   );
-}
-
-type SessionUsage = NonNullable<UsageSnapshot["session"]>;
-
-function sessionTokenTotal(session: SessionUsage): number {
-  return (session.inputTokens ?? 0) + (session.outputTokens ?? 0);
-}
-
-function sessionHasUsage(session: SessionUsage): boolean {
-  return sessionTokenTotal(session) > 0 || (session.steps ?? 0) > 0 || (session.costUsd ?? 0) > 0;
 }
 
 export function sessionRows({ session }: UsageSnapshot, t: Translate): [string, ReactNode][] | null {

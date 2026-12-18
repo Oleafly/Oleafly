@@ -195,7 +195,7 @@ function ConnectView() {
         <ProviderIdentity titleId={titleId} kind={null} />
       </header>
       <div className="space-y-4 px-4 pb-4">
-        <p className="max-w-xl text-sm leading-relaxed text-foreground">
+        <p className="text-sm leading-relaxed text-foreground">
           {t(($) => $.cloud.lead)}
         </p>
         <div className="rounded-lg border bg-muted/30 px-3 py-2.5">

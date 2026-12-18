@@ -50,9 +50,11 @@ export function KeptAliveSlot({
   useLayoutEffect(() => {
     const slot = slotRef.current;
     if (!slot) return;
+    if (host.parentElement && host.parentElement !== slot) remember(host);
     slot.appendChild(host);
     restore(host);
     return () => {
+      if (host.parentElement !== slot) return;
       const active = host.ownerDocument.activeElement;
       const hadFocus = active instanceof Node && host.contains(active);
       remember(host);

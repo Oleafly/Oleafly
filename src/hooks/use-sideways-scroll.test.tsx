@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { layOutStrip } from "@/lib/test-scroll-geometry";
 import {
   type ScrollEdgesOptions,
   SIDEWAYS_FADE,
@@ -14,7 +15,7 @@ import {
 } from "./use-sideways-scroll";
 
 const ACTIVE = { selector: "[data-on]", attribute: "data-on" };
-let revealed: Element[] = [];
+const scrolledIntoView = vi.fn();
 
 function Strip({ items, active }: Readonly<{ items: readonly string[]; active: string }>) {
   const [strip, setStrip] = useState<HTMLDivElement | null>(null);
@@ -66,14 +67,16 @@ async function settle() {
   });
 }
 
+function laidOut(strip: HTMLElement, itemWidth = 150, viewWidth = 200) {
+  return layOutStrip(strip, () => [...strip.querySelectorAll("span")], { itemWidth, viewWidth });
+}
+
 beforeEach(() => {
-  revealed = [];
+  scrolledIntoView.mockClear();
   Object.defineProperty(Element.prototype, "scrollIntoView", {
     configurable: true,
     writable: true,
-    value(this: Element) {
-      revealed.push(this);
-    },
+    value: scrolledIntoView,
   });
 });
 
@@ -112,22 +115,127 @@ describe("useSidewaysScroll", () => {
     expect(strip).not.toHaveAttribute("data-overflow-end");
   });
 
-  it("brings the active item into view when it changes or arrives, and leaves the scroll alone otherwise", async () => {
+  it("scrolls the strip to the active item when it changes or arrives, and leaves the scroll alone otherwise", async () => {
     const view = render(<Strip items={["a", "b"]} active="a" />);
-    expect(revealed.map((item) => item.textContent)).toEqual(["a"]);
+    const strip = view.getByTestId("strip");
+    const restore = laidOut(strip);
+    try {
+      view.rerender(<Strip items={["a", "b"]} active="b" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(100);
 
-    view.rerender(<Strip items={["a", "b"]} active="b" />);
-    await settle();
-    expect(revealed.at(-1)?.textContent).toBe("b");
+      strip.scrollLeft = 40;
+      view.rerender(<Strip items={["a", "b", "c"]} active="b" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(40);
 
-    revealed = [];
-    view.rerender(<Strip items={["a", "b", "c"]} active="b" />);
-    await settle();
-    expect(revealed).toEqual([]);
+      view.rerender(<Strip items={["a", "b", "c", "d"]} active="d" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(400);
 
-    view.rerender(<Strip items={["a", "b", "c", "d"]} active="d" />);
-    await settle();
-    expect(revealed.at(-1)?.textContent).toBe("d");
+      view.rerender(<Strip items={["a", "b", "c", "d"]} active="a" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(0);
+    } finally {
+      restore();
+    }
+  });
+
+  it("moves only the strip, so a page that scrolls around it stays where it is", async () => {
+    const view = render(<Strip items={["a", "b", "c"]} active="a" />);
+    const strip = view.getByTestId("strip");
+    const restore = laidOut(strip);
+    try {
+      view.rerender(<Strip items={["a", "b", "c"]} active="c" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(250);
+      expect(scrolledIntoView).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+
+  it("keeps the active item clear of the strip's scroll padding on either side", async () => {
+    const view = render(<Strip items={["a", "b", "c", "d"]} active="a" />);
+    const strip = view.getByTestId("strip");
+    strip.style.setProperty("scroll-padding-left", "24px");
+    strip.style.setProperty("scroll-padding-right", "24px");
+    const restore = laidOut(strip, 100, 300);
+    try {
+      view.rerender(<Strip items={["a", "b", "c", "d"]} active="d" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(124);
+
+      view.rerender(<Strip items={["a", "b", "c", "d"]} active="b" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(76);
+    } finally {
+      restore();
+    }
+  });
+
+  it("scrolls as little as it can for an item wider than the strip, and not at all while it fills the view", async () => {
+    const view = render(<Strip items={["a", "b", "c"]} active="a" />);
+    const strip = view.getByTestId("strip");
+    const restore = laidOut(strip, 300, 200);
+    try {
+      view.rerender(<Strip items={["a", "b", "c"]} active="b" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(300);
+
+      strip.scrollLeft = 650;
+      view.rerender(<Strip items={["a", "b", "c"]} active="c" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(650);
+
+      view.rerender(<Strip items={["a", "b", "c"]} active="b" />);
+      await settle();
+      expect(strip.scrollLeft).toBe(400);
+    } finally {
+      restore();
+    }
+  });
+
+  it("keeps the active item in view when the strip itself gets narrower", async () => {
+    const watchers: { callback: ResizeObserverCallback; targets: Element[] }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        private readonly entry: { callback: ResizeObserverCallback; targets: Element[] };
+        constructor(callback: ResizeObserverCallback) {
+          this.entry = { callback, targets: [] };
+          watchers.push(this.entry);
+        }
+        observe(target: Element) {
+          this.entry.targets.push(target);
+        }
+        unobserve(target: Element) {
+          this.entry.targets = this.entry.targets.filter((element) => element !== target);
+        }
+        disconnect() {
+          this.entry.targets = [];
+        }
+      },
+    );
+    const view = render(<Strip items={["a", "b", "c"]} active="c" />);
+    const strip = view.getByTestId("strip");
+    const active = strip.querySelector("[data-on]") as HTMLElement;
+    const reveals = watchers.filter((watcher) => watcher.targets.length === 2);
+    expect(reveals).toHaveLength(1);
+    expect(reveals[0].targets).toEqual([strip, active]);
+
+    const restoreWide = laidOut(strip, 150, 450);
+    act(() => reveals[0].callback([], {} as ResizeObserver));
+    expect(strip.scrollLeft).toBe(0);
+    restoreWide();
+
+    const restoreNarrow = laidOut(strip, 150, 200);
+    try {
+      act(() => reveals[0].callback([], {} as ResizeObserver));
+      expect(strip.scrollLeft).toBe(250);
+    } finally {
+      restoreNarrow();
+    }
   });
 
   it("updates the edges when items come and go", async () => {

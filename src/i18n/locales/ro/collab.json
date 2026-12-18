@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Adaugă un server de colaborare",
-    "description": "Introdu adresa primită de la grupul tău. Oleafly verifică serverul înainte să te autentifici.",
+    "description": "Introdu adresa unui server de colaborare, al tău sau unul la care ai primit o invitație. Oleafly verifică serverul înainte să te autentifici.",
     "oleaflyDescription": "Serverul public Oleafly",
     "addressLabel": "Adresa serverului",
     "addressPlaceholder": "collab.example.edu",

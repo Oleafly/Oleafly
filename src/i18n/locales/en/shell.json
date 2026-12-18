@@ -1106,10 +1106,6 @@
         "notFound": "Oleafly can't find PhiTeX on this computer, so latexmk projects still compile with latexmk.",
         "saveFailed": "The PhiTeX switch could not be saved. Try again."
       },
-      "pdfReview": {
-        "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. You can also accept or revert each change the assistant makes. Off by default while still in beta.",
-        "label": "PDF review"
-      },
       "researchTasks": {
         "description": "An agent works on its own in a copy of the project and leaves its changes for you to review. Highly unstable: runs can stall, fail or leave changes to sort out by hand, and they use your provider's quota the whole time. Adds a Research section to Settings. Turning it off stops every running task. Off by default. Turn it on at your own risk.",
         "label": "Research tasks",
@@ -1214,7 +1210,7 @@
     "search": {
       "empty": "No settings match",
       "keywords": {
-        "ai": "assistant, chat, models, providers, API keys, agents, prompts, budget, MCP servers",
+        "ai": "assistant, chat, models, providers, API keys, agents, prompts, budget, MCP servers, Computer Use, desktop apps, Cua",
         "appearance": "theme, dark mode, light mode, colour, color, fonts, text size, zoom, layout, visual mode, typeface, paragraph indent, justify",
         "collaboration": "servers, sign in, devices, members, maintainers, sharing, teams, labs, live editing, real time, security log",
         "data": "backup, library folder, projects folder, storage, disk space, trash, recycle bin, delete projects, checkpoints",
@@ -1224,7 +1220,7 @@
         "experimentation": "labs, beta, early features",
         "general": "preferences, locale, spell check, spelling, typos, offline, tours, terminal command",
         "help": "about, version, updates, changelog, what's new, documentation, support, community, Discord, license, crash report",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git hosting, Computer Use, desktop apps, Cua, MCP, citations, accounts, connections",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git hosting, MCP, citations, accounts, connections",
         "shortcuts": "keybindings, hotkeys, keys, keyboard",
         "research": "research tasks budget notifications keep awake experiments runs",
         "logs": "log, logs, errors, warnings, crashes, builds, diagnostics, troubleshooting, export logs, app.log, debug",
@@ -1459,6 +1455,7 @@
     "versioning": "Versioning",
     "viewFile": "View File",
     "views": {
+      "label": "View",
       "editor": "Source View",
       "pdf": "PDF View",
       "split": "Split View"

@@ -5,7 +5,10 @@ import { EditorState } from "@codemirror/state";
 import type { EditorView as EditorViewType, Tooltip } from "@codemirror/view";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import type { LanguageServiceClient } from "@/lib/language-service";
-import { activateInteractiveLanguageService } from "@/lib/analysis/interactive-language-service";
+import {
+  activateInteractiveLanguageService,
+  restInteractiveLanguageService,
+} from "@/lib/analysis/interactive-language-service";
 import {
   createProjectAnalysisSnapshot,
   type NormalizedDiagnostic,
@@ -557,6 +560,18 @@ describe("semantic tokens", () => {
     activate(TEXT);
     await new Promise((done) => setTimeout(done, 0));
     expect(client.requestSemanticTokensFull).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a resting language service", () => {
+  it("is asked for as soon as the editor is used", () => {
+    const wake = vi.fn();
+    const view = editor("= Title");
+    restInteractiveLanguageService({}, wake);
+    for (const type of ["mousemove", "mousedown", "wheel", "keydown", "focus"]) {
+      view.contentDOM.dispatchEvent(new Event(type, { bubbles: true }));
+    }
+    expect(wake).toHaveBeenCalledTimes(5);
   });
 });
 

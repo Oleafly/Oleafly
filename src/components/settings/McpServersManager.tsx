@@ -48,6 +48,7 @@ import {
 } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 type PairValue = {
   id: number;
@@ -516,45 +517,35 @@ function ServerEditor({
     </>
   );
 
+  const showForm = () => {
+    if (editorView !== "json") return;
+    try {
+      applyFormConfig(parseMcpServerJson(jsonText));
+      setEditorView("form");
+      setJsonError(null);
+    } catch (parseError) {
+      setJsonError(describeError(parseError));
+    }
+  };
+  const showJson = () => {
+    if (editorView === "json") return;
+    setJsonText(serializeMcpServerJson(formConfig()));
+    setEditorView("json");
+    setJsonError(null);
+  };
+
   const renderEditorViewSwitcher = () => (
-    <fieldset
-      className="absolute right-11 top-3 flex rounded-md bg-muted p-0.5"
-      aria-label={t(($) => $.settings.mcp.servers.editor.viewSwitchLabel)}
-    >
-      <Button
-        type="button"
-        variant={editorView === "form" ? "secondary" : "ghost"}
-        size="xs"
-        aria-pressed={editorView === "form"}
-        onClick={() => {
-          if (editorView === "json") {
-            try {
-              applyFormConfig(parseMcpServerJson(jsonText));
-              setEditorView("form");
-              setJsonError(null);
-            } catch (parseError) {
-              setJsonError(describeError(parseError));
-            }
-          }
-        }}
-      >
-        {t(($) => $.settings.mcp.servers.editor.formView)}
-      </Button>
-      <Button
-        type="button"
-        variant={editorView === "json" ? "secondary" : "ghost"}
-        size="xs"
-        aria-pressed={editorView === "json"}
-        onClick={() => {
-          if (editorView === "json") return;
-          setJsonText(serializeMcpServerJson(formConfig()));
-          setEditorView("json");
-          setJsonError(null);
-        }}
-      >
-        {t(($) => $.settings.mcp.servers.editor.jsonView)}
-      </Button>
-    </fieldset>
+    <SegmentedControl
+      size="sm"
+      value={editorView}
+      onValueChange={(view) => (view === "form" ? showForm() : showJson())}
+      ariaLabel={t(($) => $.settings.mcp.servers.editor.viewSwitchLabel)}
+      options={[
+        { value: "form", label: t(($) => $.settings.mcp.servers.editor.formView) },
+        { value: "json", label: t(($) => $.settings.mcp.servers.editor.jsonView) },
+      ]}
+      className="absolute right-11 top-3"
+    />
   );
 
   return (

@@ -47,7 +47,7 @@ vi.mock("@/lib/aux-numbers", () => ({
   auxNumberFor: (label: string) => mocks.numbers[label] ?? null,
 }));
 
-import { DocumentInsightsPanel } from "./DocumentInsightsPanel";
+import { DocumentInsightsDialog, DocumentInsightsPanel } from "./DocumentInsightsPanel";
 
 const MAIN = [
   '#set document(title: "Creep", author: ("A. Author", "B. Author"), keywords: ("steel", "creep"))',
@@ -276,6 +276,41 @@ describe("DocumentInsightsPanel details", () => {
     render(<DocumentInsightsPanel onClose={vi.fn()} />);
     fireEvent.click(await screen.findByTestId("document-insights-unresolved"));
     expect(await screen.findAllByTestId("document-insight-citation")).toHaveLength(2);
+  });
+
+  it("lists the labels with what they name and opens one in the source", async () => {
+    const onClose = vi.fn();
+    render(<DocumentInsightsPanel onClose={onClose} />);
+    await openList(/Labels/);
+    const labels = screen.getByRole("button", { name: /<fig:rig>/ });
+    expect(labels).toHaveTextContent(enEditor.typstInsights.labelKinds.figure);
+    expect(screen.getByRole("button", { name: /<sec:intro>/ })).toHaveTextContent(enEditor.typstInsights.labelKinds.heading);
+    fireEvent.click(labels);
+    expect(onClose).toHaveBeenCalled();
+    expect(mocks.open).toHaveBeenCalledWith({ path: "main.typ", line: 4, column: expect.any(Number) }, { pdfView: "editor" });
+  });
+
+  it("lists the to-dos with the place they were written and opens one", async () => {
+    const onClose = vi.fn();
+    render(<DocumentInsightsPanel onClose={onClose} />);
+    await openList(/To-dos/);
+    const todo = screen.getByRole("button", { name: /expand/ });
+    expect(todo).toHaveTextContent("main.typ:3");
+    fireEvent.click(todo);
+    expect(onClose).toHaveBeenCalled();
+    expect(mocks.open).toHaveBeenCalledWith(
+      { path: "main.typ", line: 3, column: expect.any(Number) },
+      { pdfView: "editor" },
+    );
+  });
+
+  it("shows the panel in a dialog that closes on Escape", async () => {
+    const onClose = vi.fn();
+    render(<DocumentInsightsDialog onClose={onClose} />);
+    const dialog = screen.getByRole("dialog", { name: enEditor.typstInsights.title });
+    expect(await within(dialog).findByTestId("document-insights-metadata")).toHaveTextContent("Creep");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("shows untitled, unnumbered and unlocated elements and a truncation note", async () => {

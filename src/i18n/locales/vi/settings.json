@@ -345,9 +345,7 @@
         "deleteDescription": "Xoá \"{{name}}\"? Không thể hoàn tác.",
         "uses_other": "Đã dùng {{count}} lần",
         "limit": "Bạn có thể lưu tối đa {{max}} hướng dẫn. Hãy xoá một hướng dẫn để thêm hướng dẫn mới."
-      },
-      "toolsHint": "Hãy yêu cầu những việc như \"sửa lỗi LaTeX\", \"thêm phần Công bố\" hoặc \"biên dịch lại và kiểm tra PDF\".",
-      "toolsTitle": "Trợ lý hiện hỗ trợ các công cụ này"
+      }
     },
     "limits": {
       "description": "Agent Oleafly được làm bao nhiêu trong một lượt trước khi dừng lại chờ bạn. Để trống một ô để giữ giá trị mặc định.",
@@ -702,6 +700,13 @@
     "tools": {
       "tabLabel": "Công cụ",
       "loading": "Đang tải cài đặt Công cụ…",
+      "assistant": {
+        "title": "Công cụ của trợ lý",
+        "description": "Những gì trợ lý có thể dùng trong một cuộc trò chuyện. Công cụ bạn tắt sẽ tắt trong mọi dự án. Nhãn cho biết khi nào công cụ hỏi trước khi chạy.",
+        "filter": "Lọc công cụ",
+        "groupSwitch": "Tất cả công cụ trong {{group}}",
+        "noMatch": "Không có công cụ nào khớp với bộ lọc"
+      },
       "modelTitle": "Mô hình cho Công cụ",
       "modelDescription": "Ảnh sang LaTeX, ảnh phương trình và PDF quét dùng mô hình này. Lựa chọn tự động dùng Ollama để ảnh ở lại trên máy tính này. Nếu Ollama không chạy hoặc không có mô hình đọc được hình ảnh, tính năng Ảnh sang LaTeX và Ảnh sang Typst của trình biên tập sẽ gửi ảnh đến mô hình của trợ lý thay thế. Bạn cũng có thể chọn một CLI agent đã kết nối, như Claude Code. Agent dùng thông tin đăng nhập của chính bạn nên không cần khoá API.",
       "ocrHint": "Để có kết quả cục bộ tốt nhất, hãy tải một mô hình OCR trong Ollama:",
@@ -1167,6 +1172,10 @@
       "hoverPreview": {
         "description": "Hiện trang đã biên dịch gần nhất khi bạn rê chuột qua một dự án trong thư viện.",
         "label": "Xem trước PDF khi rê chuột"
+      },
+      "review": {
+        "label": "Duyệt PDF",
+        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Bạn cũng có thể chấp nhận hoặc hoàn nguyên từng thay đổi của Trợ lý."
       },
       "html": {
         "title": "Xem trước trang web",
@@ -2504,7 +2513,7 @@
       "toggleAriaLabel": "Bật {{rule}}"
     },
     "projects": {
-      "empty": "Hãy mở một dự án để thêm thuật ngữ riêng cho dự án.",
+      "empty": "Hãy mở một dự án để thêm thuật ngữ riêng cho dự án",
       "emptyDescription": "Những từ được thêm cho dự án này chỉ bị trình hiệu đính bỏ qua ở đây",
       "terms_other": "{{used}} / {{limit}} thuật ngữ"
     },
@@ -2530,7 +2539,6 @@
       "title": "Quy tắc ngữ pháp và phát hiện đã bỏ qua"
     },
     "words": {
-      "emptyCompact": "Chưa bỏ qua từ nào.",
       "emptyTitle": "Chưa bỏ qua từ nào",
       "listAriaLabel": "Từ bị bỏ qua",
       "noMatches": "Không có từ bị bỏ qua nào phù hợp với tìm kiếm này.",

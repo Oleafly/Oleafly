@@ -1,6 +1,5 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,7 +7,6 @@ import type { AppConfig } from "@/lib/tauri";
 import { describeError } from "@/lib/app-error";
 import { suggestedProviderId } from "@/lib/ai-providers";
 import { configuredModelGroups } from "@/lib/ai-model-groups";
-import { AiToolsTable } from "@/components/ai/AiToolsList";
 import { ModelSelector } from "@/components/ai/ModelSelector";
 import { AiCompletionModelSetting } from "@/components/settings/AiCompletionModelSetting";
 import { useSettingsStore } from "@/store/settings";
@@ -39,7 +37,6 @@ export function InstructionsTab({
   setMsg,
 }: Readonly<InstructionsTabProps>) {
   const { t, i18n } = useTranslation(["settings"]);
-  const [toolsOpen, setToolsOpen] = useState(false);
   const aiCompletion = useSettingsStore((s) => s.aiCompletion);
   const defaultModelGroups = configuredModelGroups(
     {
@@ -156,31 +153,6 @@ export function InstructionsTab({
             </span>
           </span>
         </label>
-      </div>
-
-      <div className="overflow-hidden rounded-lg border bg-card">
-        <button
-          type="button"
-          onClick={() => setToolsOpen((v) => !v)}
-          className="flex w-full items-center gap-1.5 p-3 text-left text-xs font-semibold hover:bg-accent/40"
-          aria-expanded={toolsOpen}
-        >
-          <Sparkles className="size-3.5 text-primary" />
-          {t(($) => $.settings.ai.instructions.toolsTitle)}
-          {toolsOpen ? (
-            <ChevronDown className="ml-auto size-3.5 text-muted-foreground" />
-          ) : (
-            <ChevronRight className="ml-auto size-3.5 text-muted-foreground" />
-          )}
-        </button>
-        {toolsOpen && (
-          <div className="border-t px-3 pb-3 pt-2">
-            <p className="mb-2 text-[0.6875rem] text-muted-foreground">
-              {t(($) => $.settings.ai.instructions.toolsHint)}
-            </p>
-            <AiToolsTable />
-          </div>
-        )}
       </div>
     </div>
   );

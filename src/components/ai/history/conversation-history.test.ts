@@ -4,7 +4,7 @@ import type { AcpEvent, AcpSession } from "@/lib/acp";
 import { formatDate } from "@/lib/intl";
 import type { StoredChat } from "@/store/chats";
 import {
-  chatMatches, groupHistory, historyDetail, historyGroupOf, historyTime, historyTitle, mergeHistory, sessionMatches,
+  chatMatches, groupHistory, historyDate, historyDetail, historyGroupOf, historyTitle, mergeHistory, sessionMatches,
   sessionText,
 } from "./conversation-history";
 
@@ -113,13 +113,12 @@ describe("what a row says", () => {
     expect(historyTitle(blankSession)).toBe(history.untitled);
   });
 
-  it("says how long ago, and the date after a week", () => {
-    expect(historyTime(NOW - 20_000, NOW)).toBe(history.relative.justNow);
-    expect(historyTime(NOW - 5 * 60_000, NOW)).toBe(history.relative.minutes.replace("{{count}}", "5"));
-    expect(historyTime(NOW - 3 * 3_600_000, NOW)).toBe(history.relative.hours.replace("{{count}}", "3"));
-    expect(historyTime(NOW - 3 * 86_400_000, NOW)).toBe(history.relative.days.replace("{{count}}", "3"));
-    const old = NOW - 40 * 86_400_000;
-    expect(historyTime(old, NOW)).toBe(formatDate(old, { dateStyle: "short" }));
+  it("writes the day with a short month name and the year, however long ago it was", () => {
+    const options = { month: "short", day: "numeric", year: "numeric" } as const;
+    for (const at of [NOW - 20_000, NOW - 3 * 86_400_000, NOW - 40 * 86_400_000]) {
+      expect(historyDate(at)).toBe(formatDate(at, options));
+    }
+    expect(historyDate(new Date(2026, 11, 13, 12).getTime())).toBe("Dec 13, 2026");
   });
 });
 

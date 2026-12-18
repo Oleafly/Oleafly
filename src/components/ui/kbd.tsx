@@ -2,6 +2,7 @@ import { keyText, keyTokens } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
 const KBD_SIZES = {
+  xs: "h-3.5 min-w-3.5 px-0.5 text-[0.5625rem] leading-none",
   sm: "h-4 min-w-4 px-1 text-[0.625rem]",
   default: "h-5 min-w-5 px-1 text-xs",
   lg: "h-7 min-w-7 rounded-md border border-transparent bg-secondary px-2 text-sm text-secondary-foreground",
@@ -60,7 +61,7 @@ function KbdShortcut({
 
 function MenuKeys({ keys }: Readonly<{ keys: string }>) {
   return (
-    <span aria-hidden className="ml-auto pl-4 text-xs tabular-nums text-muted-foreground">
+    <span aria-hidden className="ml-auto pl-4 text-[0.625rem] tabular-nums text-muted-foreground">
       {keyText(keys)}
     </span>
   );

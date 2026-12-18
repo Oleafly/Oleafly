@@ -6,7 +6,6 @@ import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
-import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 
 vi.mock("@/components/pdf/PdfViewer", async () => {
   const react = await import("react");
@@ -63,7 +62,7 @@ describe("PreviewPane host", () => {
   it("shows the PDF during the workspace tour and returns to the logs afterwards", async () => {
     render(<PreviewPane />);
     await screen.findByTestId("mock-pdf-viewer");
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
 
     act(() => useTourStore.setState({ activeTourId: "workspace" }));

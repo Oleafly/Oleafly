@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Anotovat oblast",
-    "list": "Anotace ({{n}})",
-    "hide": "Skrýt anotace"
+    "region": "Anotovat oblast"
   },
   "markBadge": "Anotace {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Komentáře teď pro tento projekt nejsou k dispozici.",
     "cancel": "Zrušit",
     "save": "Uložit",
-    "saveRevise": "Uložit a přepracovat",
+    "discard": "Zahodit",
     "saveApply": "Uložit a použít",
     "saving": "Ukládání",
     "notSaved": "Neuloženo.",

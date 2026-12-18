@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "Yapay zeka asistanı",
-      "content": "Sağlayıcıları, modelleri, kimlik bilgilerini ve asistanın kullanabileceği MCP sunucularını yapılandırın."
+      "content": "Sağlayıcıları, modelleri, kimlik bilgilerini, ajanlar için Computer Use özelliğini ve asistanın kullanabileceği MCP sunucularını yapılandırın."
     },
     "compiler": {
       "title": "Derleyici",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Tümleştirmeler",
-      "content": "Git barındırmayı (GitHub, GitLab, Codeberg ve diğerleri), alphaXiv, Zotero, atıf aramasını, ajanlar için Computer Use özelliğini ve Oleafly'nin yerel MCP sunucusunu bağlayın."
+      "content": "Git barındırmayı (GitHub, GitLab, Codeberg ve diğerleri), alphaXiv, Zotero, atıf aramasını ve Oleafly'nin yerel MCP sunucusunu bağlayın."
     },
     "shortcuts": {
       "title": "Klavye kısayolları",

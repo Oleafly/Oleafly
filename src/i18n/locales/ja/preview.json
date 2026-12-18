@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "ログ",
-    "showLogs": "コンパイルログを表示",
-    "showPdf": "PDF プレビューを表示",
     "askAi": "AI に聞く",
     "more": "その他のプレビュー操作",
     "duration": "{{seconds}} 秒",
     "failed": "失敗",
     "compiledWithErrors": "エラーありでコンパイルしました",
     "compiledWithWarnings": "警告ありでコンパイルしました",
-    "compiledSuccessfully": "コンパイルに成功しました"
+    "compiledSuccessfully": "コンパイルに成功しました",
+    "resultIn": "{{result}}、所要時間 {{time}}",
+    "export": "書き出す"
   },
   "pageLayout": {
     "group": "ページレイアウト",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "画像をダウンロード",
     "downloadPdf": "PDF をダウンロード",
-    "downloadDisplayedPdf": "表示中の PDF をダウンロード",
     "downloadStalePdf": "古い（最新ではない）PDF をダウンロード",
     "saveImage": "画像をプロジェクトに保存",
     "savePdf": "PDF をプロジェクトに保存",
     "invert": "PDF プレビューの色を反転",
-    "restoreColors": "色を元に戻す",
     "readerView": "リーダー表示",
-    "exitReaderView": "リーダー表示を終了",
     "rotate": "時計回りに回転",
-    "rotateTooltip": "PDF を時計回りに 90° 回転します。現在は {{degrees}}°",
     "openWindow": "PDF を新しいウィンドウで開く",
     "keepAbove": "メインウィンドウより手前に表示",
     "hideToolbar": "ツールバーを隠す",
@@ -307,5 +303,9 @@
     "end": "発表を終了",
     "blank": "聴衆用の画面を非表示にしています。B を押すとスライドを表示します。",
     "toggleBlank": "聴衆用の画面を非表示にする"
+  },
+  "modes": {
+    "label": "プレビューのモード",
+    "pdf": "PDF"
   }
 }

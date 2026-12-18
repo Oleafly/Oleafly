@@ -68,8 +68,8 @@ describe("DesktopAppsBriefField", () => {
 
     expect(useSettingsStore.getState()).toMatchObject({
       settingsOpen: true,
-      settingsInitialSection: "integrations",
-      settingsScrollTarget: "desktop-apps",
+      settingsInitialSection: "ai",
+      settingsScrollTarget: "ai-desktop-apps",
     });
   });
 

@@ -349,9 +349,7 @@
         "uses_one": "{{count}} use",
         "uses_other": "{{count}} uses",
         "limit": "You can save up to {{max}} instructions. Delete one to add another."
-      },
-      "toolsHint": "Ask it things like \"fix the LaTeX errors\", \"add a Publications section\", or \"recompile and check the PDF\".",
-      "toolsTitle": "The assistant currently supports these tools"
+      }
     },
     "limits": {
       "description": "How much the Oleafly agent can do in one turn before it stops and waits for you. Leave a field empty to keep its default.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Tools",
       "loading": "Loading Tools settings…",
+      "assistant": {
+        "title": "Assistant tools",
+        "description": "What the assistant can use in a chat. A tool you turn off stays off in every project. The badge shows when a tool asks before it runs.",
+        "filter": "Filter tools",
+        "groupSwitch": "All {{group}} tools",
+        "noMatch": "No tool matches that filter"
+      },
       "modelTitle": "Model for Tools",
       "modelDescription": "Image to LaTeX, equation images and scanned PDFs use this model. The automatic choice uses Ollama, so images stay on this computer. If Ollama isn't running or has no model that reads images, the editor's Image to LaTeX and Image to Typst send the image to the assistant's model instead. You can also pick a connected CLI agent such as Claude Code. It uses your own sign-in, so it needs no API key.",
       "ocrHint": "For the best local results, pull an OCR model in Ollama:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Show the last compiled page when you hover over a project in the library.",
         "label": "Preview PDF on hover"
+      },
+      "review": {
+        "label": "PDF review",
+        "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. You can also accept or revert each change the assistant makes."
       },
       "html": {
         "title": "Web page preview",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "Turn on {{rule}}"
     },
     "projects": {
-      "empty": "Open a project to add project-specific terms.",
+      "empty": "Open a project to add project-specific terms",
       "emptyDescription": "Words added for this project are skipped by the proofreader only here",
       "terms_one": "{{used}} / {{limit}} term",
       "terms_other": "{{used}} / {{limit}} terms"
@@ -2554,7 +2563,6 @@
       "title": "Grammar rules and dismissed findings"
     },
     "words": {
-      "emptyCompact": "Nothing ignored yet.",
       "emptyTitle": "Nothing ignored yet",
       "listAriaLabel": "Ignored words",
       "noMatches": "No ignored words match this search.",

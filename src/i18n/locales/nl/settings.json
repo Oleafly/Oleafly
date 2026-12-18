@@ -349,9 +349,7 @@
         "uses_one": "{{count}} keer gebruikt",
         "uses_other": "{{count}} keer gebruikt",
         "limit": "Je kunt maximaal {{max}} instructies opslaan. Verwijder er een om een nieuwe toe te voegen."
-      },
-      "toolsHint": "Vraag bijvoorbeeld \"los de LaTeX-fouten op\", \"voeg een sectie Publicaties toe\" of \"compileer opnieuw en controleer de PDF\".",
-      "toolsTitle": "De assistent ondersteunt op dit moment deze tools"
+      }
     },
     "limits": {
       "description": "Hoeveel de Oleafly-agent in één beurt mag doen voordat hij stopt en op je wacht. Laat een veld leeg om de standaardwaarde te houden.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Hulpmiddelen",
       "loading": "Instellingen voor Hulpmiddelen laden…",
+      "assistant": {
+        "title": "Hulpmiddelen van de assistent",
+        "description": "Wat de assistent in een chat kan gebruiken. Een hulpmiddel dat je uitzet, blijft in elk project uit. Het label laat zien wanneer een hulpmiddel eerst om toestemming vraagt.",
+        "filter": "Hulpmiddelen filteren",
+        "groupSwitch": "Alle hulpmiddelen in {{group}}",
+        "noMatch": "Geen hulpmiddel komt overeen met het filter"
+      },
       "modelTitle": "Model voor Hulpmiddelen",
       "modelDescription": "Afbeelding naar LaTeX, afbeeldingen van vergelijkingen en gescande PDF's gebruiken dit model. De automatische keuze gebruikt Ollama, dus afbeeldingen blijven op deze computer. Als Ollama niet draait of geen model heeft dat afbeeldingen kan lezen, sturen Afbeelding naar LaTeX en Afbeelding naar Typst in de editor de afbeelding naar het model van de assistent. Je kunt ook een verbonden CLI-agent kiezen, zoals Claude Code. Die gebruikt je eigen aanmelding en heeft dus geen API-sleutel nodig.",
       "ocrHint": "Voor de beste lokale resultaten haal je een OCR-model op in Ollama:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Toon de laatst gecompileerde pagina als je in de bibliotheek over een project beweegt.",
         "label": "PDF tonen bij aanwijzen"
+      },
+      "review": {
+        "label": "PDF-review",
+        "description": "Annoteer de gecompileerde PDF: selecteer tekst of sleep een kader om een vergelijking of figuur en schrijf een opmerking. Stuur je annotaties naar de assistent, samen met de bronregels waar ze naar wijzen. Annotaties blijven op deze computer. Je kunt ook elke wijziging van de assistent accepteren of terugdraaien."
       },
       "html": {
         "title": "Voorbeeld van webpagina's",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "{{rule}} aanzetten"
     },
     "projects": {
-      "empty": "Open een project om projectspecifieke termen toe te voegen.",
+      "empty": "Open een project om projectspecifieke termen toe te voegen",
       "emptyDescription": "Woorden die je voor dit project toevoegt slaat de proeflezer alleen hier over",
       "terms_one": "{{used}} / {{limit}} term",
       "terms_other": "{{used}} / {{limit}} termen"
@@ -2554,7 +2563,6 @@
       "title": "Grammaticaregels en gesloten bevindingen"
     },
     "words": {
-      "emptyCompact": "Nog niets genegeerd.",
       "emptyTitle": "Nog niets genegeerd",
       "listAriaLabel": "Genegeerde woorden",
       "noMatches": "Geen genegeerde woorden komen overeen met deze zoekopdracht.",

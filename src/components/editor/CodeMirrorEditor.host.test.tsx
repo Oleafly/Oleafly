@@ -31,6 +31,7 @@ const captured = vi.hoisted(() => ({
   csl: null as (() => string[]) | null,
   typstVersion: null as (() => string | null) | null,
   wysiwygTranslator: null as ((key: string, params?: Record<string, string | number>) => string) | null,
+  goToLineHost: null as ((view: EditorView) => boolean) | null,
   props: null as CoreProps | null,
 }));
 
@@ -57,6 +58,9 @@ vi.mock("@oleafly/editor", async (importOriginal) => {
     ...actual,
     setSpellHost: (host: SpellHostShape) => {
       captured.spellHost = host;
+    },
+    setGoToLineHost: (host: (view: EditorView) => boolean) => {
+      captured.goToLineHost = host;
     },
     setBibKeysProvider: (provider: () => string[]) => {
       captured.bibKeys = provider;
@@ -97,6 +101,8 @@ vi.mock("./visual-figure-edit", () => ({ openVisualFigureEditor: mocks.openVisua
 vi.mock("./visual-reference-kind", () => ({ referenceKindIn: mocks.referenceKindIn }));
 
 import { useDictionary } from "@/lib/dictionary";
+import { setEditorView } from "@oleafly/editor";
+import { useGoToLineStore } from "@/store/go-to-line";
 import { installCollabEditorPort } from "@/lib/collab-live-bridge";
 import { setCollabEditorExtension } from "./cm/editor-slots";
 import { currentDictionaryLocale } from "@/lib/proofreading/effective-locale";
@@ -148,6 +154,28 @@ describe("features only the desktop host supplies", () => {
 
   it("supplies Emacs mode", () => {
     expect(mountProps().host.emacs).toBe(emacsModeExtension);
+  });
+});
+
+describe("the go to line host", () => {
+  afterEach(() => {
+    setEditorView(null);
+    useGoToLineStore.setState({ open: false });
+  });
+
+  it("opens Go to line for the focused editor only", () => {
+    const host = captured.goToLineHost;
+    if (!host) throw new Error("go to line host was not installed");
+    const focused = new EditorView({ state: EditorState.create({ doc: "one" }) });
+    const other = new EditorView({ state: EditorState.create({ doc: "two" }) });
+    setEditorView(focused);
+
+    expect(host(other)).toBe(false);
+    expect(useGoToLineStore.getState().open).toBe(false);
+    expect(host(focused)).toBe(true);
+    expect(useGoToLineStore.getState().open).toBe(true);
+    focused.destroy();
+    other.destroy();
   });
 });
 

@@ -1134,10 +1134,6 @@
         "notFound": "Oleafly nie może znaleźć PhiTeX na tym komputerze, więc projekty latexmk nadal są kompilowane przez latexmk.",
         "saveFailed": "Nie udało się zapisać przełącznika PhiTeX. Spróbuj ponownie."
       },
-      "pdfReview": {
-        "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Każdą zmianę wprowadzoną przez asystenta możesz też przyjąć lub wycofać. Domyślnie wyłączone, dopóki funkcja jest w wersji beta.",
-        "label": "Przegląd PDF"
-      },
       "researchTasks": {
         "description": "Agent pracuje samodzielnie w kopii projektu, a zmiany zostawia Tobie do przejrzenia. Bardzo niestabilne: uruchomienia mogą się zawiesić, zakończyć błędem albo zostawić zmiany do ręcznego uporządkowania, a przez cały czas zużywają limit Twojego dostawcy. Dodaje do Ustawień sekcję Badania. Wyłączenie zatrzymuje wszystkie trwające zadania. Domyślnie wyłączone. Włącz na własne ryzyko.",
         "label": "Zadania badawcze",
@@ -1246,7 +1242,7 @@
     "search": {
       "empty": "Brak pasujących ustawień",
       "keywords": {
-        "ai": "asystent, czat, modele, dostawcy, klucze API, agenci, prompty, budżet, serwery MCP",
+        "ai": "asystent, czat, modele, dostawcy, klucze API, agenci, prompty, budżet, serwery MCP, Computer Use, aplikacje na komputerze, Cua",
         "appearance": "motyw, tryb ciemny, tryb jasny, kolor, czcionki, rozmiar tekstu, powiększenie, zoom, układ, tryb wizualny, krój pisma, wcięcie akapitu, wyjustowanie",
         "collaboration": "serwery, logowanie, urządzenia, członkowie, opiekunowie, udostępnianie, zespoły, laboratoria, edycja na żywo, czas rzeczywisty, dziennik bezpieczeństwa",
         "data": "kopia zapasowa, folder biblioteki, folder projektów, przechowywanie, miejsce na dysku, kosz, usuwanie projektów, punkty kontrolne",
@@ -1256,7 +1252,7 @@
         "experimentation": "laboratorium, beta, wczesne funkcje, eksperymentalne",
         "general": "preferencje, język, region, sprawdzanie pisowni, pisownia, literówki, offline, samouczki, polecenie terminala",
         "help": "o programie, wersja, aktualizacje, lista zmian, co nowego, dokumentacja, pomoc, wsparcie, społeczność, Discord, licencja, raport o awarii",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hosting Git, Computer Use, aplikacje na komputerze, Cua, MCP, cytowania, konta, połączenia",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hosting Git, MCP, cytowania, konta, połączenia",
         "shortcuts": "skróty klawiszowe, skróty, klawisze, klawiatura",
         "research": "badania zadania budżet powiadomienia nie usypiaj eksperymenty uruchomienia research tasks",
         "logs": "dziennik, dzienniki, logi, błędy, ostrzeżenia, awarie, kompilacje, diagnostyka, rozwiązywanie problemów, eksport dzienników, app.log, debugowanie, log, logs",
@@ -1499,6 +1495,7 @@
     "versioning": "Wersjonowanie",
     "viewFile": "Pokaż plik",
     "views": {
+      "label": "Widok",
       "editor": "Widok źródła",
       "pdf": "Widok PDF",
       "split": "Widok dzielony"

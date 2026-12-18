@@ -8,6 +8,7 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import type { AppConfig } from "@/lib/tauri";
 import { McpSection } from "./McpSection";
+import { layOutStrip } from "@/lib/test-scroll-geometry";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@/lib/mcp-bridge", () => ({
@@ -72,15 +73,16 @@ describe("McpSection", () => {
     expect(tabStrip).not.toHaveClass("w-full");
 
     const cursorTab = screen.getByRole("tab", { name: "Cursor" });
-    const scrollIntoView = vi.fn();
-    cursorTab.scrollIntoView = scrollIntoView;
-    await user.click(cursorTab);
+    const tabs = () => [...tabStrip.querySelectorAll('[role="tab"]')];
+    const restore = layOutStrip(tabStrip, tabs, { itemWidth: 150, viewWidth: 200 });
+    try {
+      await user.click(cursorTab);
 
-    await waitFor(() => expect(cursorTab).toHaveAttribute("aria-selected", "true"));
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      inline: "nearest",
-    });
+      await waitFor(() => expect(cursorTab).toHaveAttribute("aria-selected", "true"));
+      expect(tabStrip.scrollLeft).toBe((tabs().indexOf(cursorTab) + 1) * 150 - 200);
+    } finally {
+      restore();
+    }
   });
 
 });

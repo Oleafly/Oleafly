@@ -37,9 +37,20 @@ vi.mock("@/lib/settings-file/native", () => ({ pickSettingsFile: mocks.pickSetti
 vi.mock("@/lib/native-file-dialog", () => ({ pickSavePath: mocks.pickSavePath }));
 vi.mock("@/lib/toast", () => ({ toast: mocks.toast }));
 vi.mock("@/i18n/desktop", () => ({ changeLocalePreference: vi.fn(async () => undefined) }));
+vi.mock("@/lib/settings-file/transfer", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/settings-file/transfer")>();
+  return {
+    ...actual,
+    readSettingsFile: vi.fn(actual.readSettingsFile),
+    serializeSettingsDocument: vi.fn(actual.serializeSettingsDocument),
+  };
+});
 
 import { loadNamespace } from "@/i18n";
+import { APP_ERROR_PREFIX } from "@/lib/app-error";
 import { base64ToBytes } from "@/lib/base64";
+import { readSettingsFile, serializeSettingsDocument, type SettingsFileProblem } from "@/lib/settings-file/transfer";
+import { requestThemeToggle } from "@/lib/theme";
 import { useCloudStore } from "@/store/cloud";
 import { useSettingsStore } from "@/store/settings";
 import { ThemeProvider } from "@/lib/theme";
@@ -354,5 +365,152 @@ describe("SettingsFileCard", () => {
     render(<SettingsFileCard />);
     await act(async () => {});
     expect(mocks.cloudSettingsDownload).not.toHaveBeenCalled();
+  });
+
+  it("names a file that isn't JSON at all", async () => {
+    mocks.pickSettingsFile.mockResolvedValue({ name: "notes.txt", text: "theme: dark" });
+    render(<SettingsFileCard />);
+    await chooseLocalImport();
+    const problem = await screen.findByTestId("settings-file-problem");
+    expect(problem).toHaveTextContent("notes.txt wasn't imported");
+    expect(problem).toHaveTextContent("The file isn't valid JSON.");
+    expect(within(problem).queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("does nothing when the file picker is closed without a choice", async () => {
+    mocks.pickSettingsFile.mockResolvedValue(null);
+    render(<SettingsFileCard />);
+    await chooseLocalImport();
+    await waitFor(() => expect(screen.getByTestId("settings-file-import")).toBeEnabled());
+    expect(screen.queryByTestId("settings-file-problem")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(mocks.toast.info).not.toHaveBeenCalled();
+  });
+
+  const REJECTED: [SettingsFileProblem, string][] = [
+    [{ path: "a.oneOf", issue: { kind: "oneOf", values: ["light", 2] } }, 'must be one of: "light", 2'],
+    [{ path: "a.whole", issue: { kind: "wholeRange", min: 1, max: 9, step: 1 } }, "must be a whole number from 1 to 9"],
+    [
+      { path: "a.stepped", issue: { kind: "wholeRange", min: 0, max: 100, step: 5 } },
+      "must be a whole number from 0 to 100, in steps of 5",
+    ],
+    [{ path: "a.hex", issue: { kind: "hexColor" } }, "must be a color like #2563eb"],
+    [{ path: "a.hexOrEmpty", issue: { kind: "hexColorOrEmpty" } }, "must be a color like #2563eb, or \"\" to use the theme's color"],
+    [{ path: "a.text", issue: { kind: "text", max: 40 } }, "must be text, at most 40 characters"],
+    [{ path: "b.list", issue: { kind: "list", max: 3 } }, "must be a list of at most 3 entries"],
+    [{ path: "b.item", issue: { kind: "listItem" } }, "isn't an allowed entry"],
+    [{ path: "b.twice", issue: { kind: "duplicate" } }, "is listed twice"],
+    [{ path: "b.group", issue: { kind: "object" } }, "must be a group of settings in braces"],
+    [{ path: "b.unknown", issue: { kind: "unknownKey" } }, "isn't a setting Oleafly knows"],
+    [{ path: "b.locale", issue: { kind: "dictionaryLocale" } }, "must be a dictionary code like en_US"],
+    [{ path: "c.shortcut", issue: { kind: "shortcut" } }, 'must be a shortcut like Mod-Shift-k, or "default"'],
+    [{ path: "c.key", issue: { kind: "editorKey" } }, 'must be a key like Mod-d, "" for none, or "default"'],
+    [{ path: "c.detail", issue: { kind: "detail", message: "The custom theme has no name." } }, "The custom theme has no name."],
+  ];
+
+  it.each([
+    [0, 7, "+9 more"],
+    [6, 7, "+3 more"],
+    [12, 3, null],
+  ])("explains six rejected values from entry %i on and counts the rest", async (start, items, more) => {
+    vi.mocked(readSettingsFile).mockReturnValueOnce({
+      ok: false,
+      reason: "invalid",
+      problems: REJECTED.slice(start).map(([problem]) => problem),
+    });
+    mocks.pickSettingsFile.mockResolvedValue(settingsFile({}));
+    render(<SettingsFileCard />);
+    await chooseLocalImport();
+    const notice = await screen.findByTestId("settings-file-problem");
+    for (const [problem, text] of REJECTED.slice(start, start + 6)) {
+      expect(notice).toHaveTextContent(`${problem.path} ${text}`);
+    }
+    expect(within(notice).getAllByRole("listitem")).toHaveLength(items);
+    expect(within(notice).queryByText(/^\+\d+ more$/)?.textContent ?? null).toBe(more);
+  });
+
+  it("counts the unrecognized settings it doesn't list by name", async () => {
+    mocks.pickSettingsFile.mockResolvedValue(
+      settingsFile({ appearance: { app: { fontSize: 18 } }, k1: 1, k2: 1, k3: 1, k4: 1, k5: 1, k6: 1, k7: 1 }),
+    );
+    render(<SettingsFileCard />);
+    await chooseLocalImport();
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Not recognized, so they'll be skipped: k1, k2, k3, k4, k5 +2 more",
+    );
+  });
+
+  it("imports a theme choice and the open settings view shows it", async () => {
+    mocks.pickSettingsFile.mockResolvedValue(settingsFile({ appearance: { app: { theme: "dark" } } }));
+    render(<SettingsFileCard />);
+    await userEvent.click(screen.getByTestId("settings-file-view"));
+    expect(await screen.findByTestId("settings-file-json")).toHaveTextContent('"theme": "system"');
+    await chooseLocalImport();
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Import/ }));
+    await waitFor(() => expect(screen.getByTestId("settings-file-json")).toHaveTextContent('"theme": "dark"'));
+    expect(document.documentElement).toHaveClass("dark");
+    await waitFor(() => expect(mocks.toast.success).toHaveBeenCalledWith("Settings imported."));
+  });
+
+  it("shows the toggled theme in the open settings view", async () => {
+    localStorage.setItem("oleafly.theme", "light");
+    render(<SettingsFileCard />);
+    await userEvent.click(screen.getByTestId("settings-file-view"));
+    expect(await screen.findByTestId("settings-file-json")).toHaveTextContent('"theme": "light"');
+    act(() => requestThemeToggle());
+    await waitFor(() => expect(screen.getByTestId("settings-file-json")).toHaveTextContent('"theme": "dark"'));
+  });
+
+  it("says so when the settings can't be shown", async () => {
+    vi.mocked(serializeSettingsDocument).mockImplementationOnce(() => {
+      throw new Error("unserializable");
+    });
+    render(<SettingsFileCard />);
+    await userEvent.click(screen.getByTestId("settings-file-view"));
+    expect(await screen.findByText("Couldn't read your settings.")).toBeInTheDocument();
+    expect(screen.queryByTestId("settings-file-json")).not.toBeInTheDocument();
+  });
+
+  it("reports imported settings that couldn't be saved", async () => {
+    mocks.setConfig.mockRejectedValue(new Error("read-only config"));
+    mocks.pickSettingsFile.mockResolvedValue(settingsFile({ data: { checkpoints: { afterCompile: false } } }));
+    render(<SettingsFileCard />);
+    await chooseLocalImport();
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Import/ }));
+    await waitFor(() =>
+      expect(mocks.toast.error).toHaveBeenCalledWith("Some settings couldn't be saved. Try the import again."),
+    );
+    expect(mocks.toast.success).not.toHaveBeenCalled();
+  });
+
+  it("names your Dropbox when its settings can't be read", async () => {
+    connectedCloud();
+    mocks.cloudSettingsDownload.mockResolvedValue({ values: { appearance: { app: { fontSize: 18 } } }, stamp: "3" });
+    vi.mocked(readSettingsFile).mockReturnValueOnce({ ok: false, reason: "notSettings" });
+    render(<SettingsFileCard />);
+    await chooseCloudImport();
+    await waitFor(() =>
+      expect(mocks.toast.error).toHaveBeenCalledWith("The settings in your Dropbox couldn't be read."),
+    );
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["a plain error", new Error("socket closed"), "Couldn't load settings from your Dropbox."],
+    [
+      "a coded error",
+      `${APP_ERROR_PREFIX}${JSON.stringify({ code: "cloud.not_connected", params: {} })}`,
+      "Cloud sync isn't connected.",
+    ],
+  ])("reports a cloud download that fails with %s", async (_label, failure, message) => {
+    await loadNamespace("cloud");
+    connectedCloud();
+    mocks.cloudSettingsDownload.mockRejectedValue(failure);
+    render(<SettingsFileCard />);
+    await chooseCloudImport();
+    await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith(message));
+    expect(screen.getByTestId("settings-file-import")).toBeEnabled();
   });
 });

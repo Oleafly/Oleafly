@@ -2,7 +2,7 @@ import { test, expect } from "../fixtures";
 import { openSettings, waitLong } from "../helpers";
 
 async function openDesktopAppsTab(page: import("../helpers").Page) {
-  const tab = page.locator('[data-testid="integrations-tab-desktop-apps"]');
+  const tab = page.locator('[data-testid="ai-settings-tab-desktop-apps"]');
   await tab.focus();
   await tab.press("Enter");
 }
@@ -12,7 +12,7 @@ test("without Cua Driver the tab shows the install line and keeps the switch off
   const install = '[data-testid="desktop-apps-install"]';
   const installed = '[data-testid="desktop-apps-installed"]';
 
-  await openSettings(tauriPage, "integrations");
+  await openSettings(tauriPage, "ai");
   await openDesktopAppsTab(tauriPage);
   await waitLong(tauriPage, `!!document.querySelector(${JSON.stringify(`${install}, ${installed}`)})`, 30_000);
   const driverPresent = await tauriPage.evaluate<boolean>(`!!document.querySelector(${JSON.stringify(installed)})`);

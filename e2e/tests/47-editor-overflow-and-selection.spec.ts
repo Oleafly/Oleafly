@@ -70,7 +70,7 @@ test("forward SyncTeX switches to split view and locates the PDF position", asyn
 
   await tauriPage.click('[aria-label="Source View"]');
   await expect(tauriPage.locator('[aria-label="Source View"]')).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   await expect(tauriPage.locator(".pdf-canvas")).toBeHidden();
@@ -78,7 +78,7 @@ test("forward SyncTeX switches to split view and locates the PDF position", asyn
   await caretIn(tauriPage, "here.", 1, "end");
   await clickToolbarControl(tauriPage, '[aria-label="Go to PDF (SyncTeX)"]', "Go to PDF (SyncTeX)");
   await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
     { timeout: 10_000 },
   );
