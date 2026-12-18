@@ -2,7 +2,7 @@
 name: desktop-apps
 description: Work in desktop apps and websites the user allowed, through the desktop_apps tool. Use when the user asks to do something inside an app such as Zotero, Excel, Word, SPSS, Stata or Prism, or on a website such as a journal submission site or a library database, and no Oleafly tool or connector can do it.
 license: MIT
-compatibility: Needs Cua Driver and Settings > Integrations > Computer Use turned on.
+compatibility: Needs Cua Driver and Settings > AI Assistant > Computer Use turned on.
 allowed-tools: desktop_apps load_skill read_skill_file
 metadata:
   version: "1.0.0"
@@ -14,7 +14,7 @@ metadata:
 
 # Computer Use
 
-The `desktop_apps` tool drives the apps and websites the user allowed in Settings > Integrations > Computer Use. Oleafly runs Cua Driver with the user's limits. Looking runs right away. Whether clicks, keystrokes and page changes ask the user first depends on their settings; `start_session` says which.
+The `desktop_apps` tool drives the apps and websites the user allowed in Settings > AI Assistant > Computer Use. Oleafly runs Cua Driver with the user's limits. Looking runs right away. Whether clicks, keystrokes and page changes ask the user first depends on their settings; `start_session` says which.
 
 Call it as `desktop_apps {tool, args}`. The `tool` value is one of the names in the tool's schema. `args` holds that tool's own arguments. Oleafly adds the session itself, so never pass `session`.
 
@@ -55,7 +55,7 @@ The session ends when your turn ends, so a new turn starts a new one. Call `end_
 
 ## 4. When a call is refused
 
-- Not on the allowed list: tell the user which app or site you need and ask them to add it in Settings > Integrations > Computer Use.
+- Not on the allowed list: tell the user which app or site you need and ask them to add it in Settings > AI Assistant > Computer Use.
 - The window changed (`stale_element_token`): call `get_window_state` again and act on the fresh state.
 - The user declined: stop and ask what they want instead. Don't retry the same action.
 - Cua Driver needs the user's approval: stop and tell the user.

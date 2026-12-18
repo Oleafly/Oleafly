@@ -1378,7 +1378,7 @@ pub fn descriptor_for(
             DocumentEngineId::Latex => "LaTeX",
             DocumentEngineId::Latexmk => "LaTeX (latexmk)",
             DocumentEngineId::Typst => "Typst",
-            DocumentEngineId::Markdown => "Markdown / Pandoc",
+            DocumentEngineId::Markdown => "Markdown (Pandoc)",
             DocumentEngineId::Quarto => "Quarto",
             DocumentEngineId::Calepin => "Calepin",
         }

@@ -423,8 +423,8 @@ pub(crate) enum RefusalKind {
 }
 
 pub(crate) const RESTART_TEXT: &str = "Computer Use had to restart. Try again.";
-pub(crate) const OUTSIDE_TEXT: &str = "That app or site isn't on the user's allowed list. Ask the user to add it in Settings > Integrations > Computer Use.";
-const OUTSIDE_PROCESS_TEXT: &str = "That pid or window isn't one of the user's allowed apps. Call list_apps for the allowed apps' current pids, then list_windows with the pid. If the app you need isn't there, ask the user to add it in Settings > Integrations > Computer Use.";
+pub(crate) const OUTSIDE_TEXT: &str = "That app or site isn't on the user's allowed list. Ask the user to add it in Settings > AI Assistant > Computer Use.";
+const OUTSIDE_PROCESS_TEXT: &str = "That pid or window isn't one of the user's allowed apps. Call list_apps for the allowed apps' current pids, then list_windows with the pid. If the app you need isn't there, ask the user to add it in Settings > AI Assistant > Computer Use.";
 const NEEDS_USER_TEXT: &str =
     "Cua Driver needs the user to approve this in Cua Driver itself. Stop and tell the user.";
 const STALE_TEXT: &str = "The window changed. Call get_window_state again before you act.";

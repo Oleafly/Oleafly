@@ -48,7 +48,7 @@ const PROCESS_LIST_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub(crate) const STOPPED_TEXT: &str = "Computer Use was changed or turned off in Settings, so Oleafly stopped this call. Check the app's state before you try again.";
 pub(crate) const TIMEOUT_TEXT: &str = "Computer Use didn't answer in time, so Oleafly restarted the connection. Check the app's state before you try again.";
-const NOT_CONFIGURED_TEXT: &str = "Computer Use has nothing allowed for this yet. The user can add apps and websites in Settings > Integrations > Computer Use.";
+const NOT_CONFIGURED_TEXT: &str = "Computer Use has nothing allowed for this yet. The user can add apps and websites in Settings > AI Assistant > Computer Use.";
 pub(crate) const TOO_LARGE_TEXT: &str = "Cua Driver's answer was larger than Oleafly can read, so it was left out. For get_window_state, pass include_screenshot: false or a smaller max_elements. If this was an action, it may have run: check the app's state before you try again.";
 const TOO_LARGE_MARKER: &str = "server response exceeded the";
 
