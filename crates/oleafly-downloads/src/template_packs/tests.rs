@@ -189,6 +189,7 @@ fn catalog_v2_parses_groups_and_caps_covers() {
     odd["group"] = serde_json::json!("experimental");
     let mut uni = catalog_v2_entry("cn-universities");
     uni["group"] = serde_json::json!("university");
+    uni["institutions"] = serde_json::json!(["Tsinghua University", "清华大学"]);
     let packs =
         parse_catalog_v2(&catalog_v2_json(serde_json::json!([entry, odd, uni])), BASE).unwrap();
     assert_eq!(packs.len(), 3);
@@ -196,6 +197,8 @@ fn catalog_v2_parses_groups_and_caps_covers() {
     assert_eq!(packs[0].group, "community");
     assert_eq!(packs[1].group, "community");
     assert_eq!(packs[2].group, "university");
+    assert!(packs[0].institutions.is_empty());
+    assert_eq!(packs[2].institutions, ["Tsinghua University", "清华大学"]);
     assert_eq!(
         packs[0].source,
         PackSource::Index(format!("{BASE}/indexes/open-letter.json"))
@@ -1042,6 +1045,7 @@ async fn index_cache_is_served_when_fresh_and_when_offline() {
         bytes: 0,
         license_summary: String::new(),
         covers: Vec::new(),
+        institutions: Vec::new(),
         source: PackSource::Index(format!("{base}/indexes/open-letter.json")),
     };
     let dir = tempfile::tempdir().unwrap();

@@ -127,6 +127,7 @@ const pack = (over: Partial<PackInfo> = {}): PackInfo => ({
   count: 4,
   license_summary: "MIT",
   covers: [],
+  institutions: [],
   installed: false,
   installed_count: 0,
   version: 2,

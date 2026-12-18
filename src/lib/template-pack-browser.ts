@@ -32,7 +32,7 @@ export interface PackGroupSection {
 
 export function packMatches(pack: PackInfo, query: string): boolean {
   if (!query) return true;
-  return `${pack.label}\n${pack.description}\n${pack.category}`.toLowerCase().includes(query);
+  return [pack.label, pack.description, pack.category, ...pack.institutions].join("\n").toLowerCase().includes(query);
 }
 
 export function groupPacks(packs: readonly PackInfo[], rawQuery: string): PackGroupSection[] {

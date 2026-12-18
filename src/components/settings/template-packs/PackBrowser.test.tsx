@@ -62,6 +62,7 @@ const pack = (over: Partial<PackInfo> = {}): PackInfo => ({
   count: 3,
   license_summary: "Apache-2.0, MIT",
   covers: [`${BASE}/previews/open-letter/a/thumb.webp`],
+  institutions: [],
   installed: false,
   installed_count: 0,
   version: 2,

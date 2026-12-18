@@ -21,6 +21,7 @@ const pack = (over: Partial<PackInfo>): PackInfo => ({
   count: 1,
   license_summary: "",
   covers: [],
+  institutions: [],
   installed: false,
   installed_count: 0,
   version: 2,
@@ -74,6 +75,22 @@ describe("template pack browser helpers", () => {
     expect(letters).toHaveLength(1);
     expect(letters[0].packs.map((p) => p.id)).toEqual(["c"]);
     expect(groupPacks(packs, "nothing")).toEqual([]);
+  });
+
+  it("finds a pack by the universities its templates come from", () => {
+    const packs = [
+      pack({
+        id: "university-pl",
+        group: "university",
+        label: "University templates: Poland",
+        institutions: ["Politechnika Warszawska", "Warsaw University of Technology"],
+      }),
+      pack({ id: "beamer", label: "Beamer theme collection", description: "Madrid and Warsaw decks" }),
+    ];
+    const ids = (query: string) => groupPacks(packs, query).flatMap((section) => section.packs.map((p) => p.id));
+    expect(ids("warsaw university")).toEqual(["university-pl"]);
+    expect(ids("politechnika")).toEqual(["university-pl"]);
+    expect(ids("Warsaw")).toEqual(["beamer", "university-pl"]);
   });
 
   it("filters by engine, kind, language and lowercased search text", () => {

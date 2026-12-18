@@ -599,6 +599,7 @@ export interface PackInfo {
     count: number;
     license_summary: string;
     covers: string[];
+    institutions: string[];
     installed: boolean;
     installed_count: number;
     version: 1 | 2;

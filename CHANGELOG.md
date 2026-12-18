@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Searching template packs in Settings > Downloads now finds a university's pack when you type the university's name, in English or in its own language. "Warsaw" used to bring up only the Beamer themes, because the search only looked at pack names and descriptions.
 - A LaTeX document in a subfolder now reads the files beside it. If you kept a copy of a paper in `v2`, compiling `v2/main.tex` could put the original's chapters and figures in the PDF without saying so, or stop with "File not found" for a chapter only the copy had. Paths now start from the folder of the document you compile, with Tectonic, latexmk and PhiTeX, and the project root is tried second. Typst and Markdown already worked this way.
 - Compile builds the copy when one of the copy's chapters is open. It used to build the original, because Oleafly took the chapter for the original's.
 - A pasted or dropped image goes in the `figures` folder beside the main document when there is one, instead of the one in the project root.
