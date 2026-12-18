@@ -100,6 +100,7 @@ import {
   createCompileSuccessCheckpoint,
   fingerprintCompileOutput,
 } from "@/lib/compile-checkpoint";
+import { CHANGED_COMPILED_PDF } from "@/lib/compiled-pdf";
 import { SaveFlushError } from "@/store/save-flush-error";
 import { compileTaggedAndVerify } from "./latex-engine";
 
@@ -306,7 +307,6 @@ describe("tagged compile checkpoints", () => {
 
   it("rejects successful metadata when the readable PDF was replaced before IPC", async () => {
     const tagged = new Uint8Array([1, 1, 1]);
-    const replacement = new Uint8Array([2, 2, 2]);
     mocks.compileTagged.mockResolvedValue({
       success: true,
       has_pdf: true,
@@ -314,7 +314,7 @@ describe("tagged compile checkpoints", () => {
       output_revision: 13,
       log: "tagged ok",
     });
-    mocks.readCompiledPdf.mockResolvedValue(replacement.buffer);
+    mocks.readCompiledPdf.mockRejectedValue(`${CHANGED_COMPILED_PDF}: a newer build replaced it`);
 
     await compileTaggedAndVerify();
 

@@ -1511,6 +1511,175 @@ describe("LanguageServiceClient document guards", () => {
   });
 });
 
+describe("LanguageServiceClient change pacing", () => {
+  async function pacedClient(capabilities: Record<string, JsonValue> = {}) {
+    const transport = new FakeTransport();
+    const client = new LanguageServiceClient({
+      transport,
+      kind: "texlab",
+      projectId: "project",
+      requestTimeoutMs: 1_000,
+      changeQuietWindowMs: 300,
+      changeCeilingMs: 2_000,
+    });
+    await startClient(client, transport, capabilities);
+    await openMain(client);
+    vi.useFakeTimers();
+    return { transport, client };
+  }
+
+  type DocumentSymbolRequest = { params: { textDocument: { uri: string } } };
+  const changes = (transport: FakeTransport) => transport.notifications("textDocument/didChange");
+  const barriers = (transport: FakeTransport) => transport.requests("textDocument/documentSymbol");
+
+  it("holds edits made while typing and sends them as one change after a pause", async () => {
+    const { transport, client } = await pacedClient();
+    const opened = barriers(transport).length;
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a");
+    await vi.advanceTimersByTimeAsync(200);
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}ab");
+    await vi.advanceTimersByTimeAsync(299);
+    expect(changes(transport)).toHaveLength(0);
+    expect(barriers(transport)).toHaveLength(opened);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(changes(transport)).toHaveLength(1);
+    expect(changes(transport)[0]?.message).toMatchObject({
+      params: {
+        textDocument: { uri: MAIN_URI, version: 3 },
+        contentChanges: [{ text: "a" }, { text: "b" }],
+      },
+    });
+    expect(barriers(transport)).toHaveLength(opened + 1);
+  });
+
+  it("does not let the other open documents cut the pause short", async () => {
+    const { transport, client } = await pacedClient();
+    await client.openDocument({ uri: OTHER_URI, languageId: "latex", version: 1, text: "other" });
+    const opened = barriers(transport).length;
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a", 2);
+    client.acknowledgeDocumentRevision(OTHER_URI, 2);
+    await vi.advanceTimersByTimeAsync(299);
+    expect(changes(transport)).toHaveLength(0);
+    expect(barriers(transport)).toHaveLength(opened);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(changes(transport)).toHaveLength(1);
+    expect(
+      barriers(transport)
+        .slice(opened)
+        .map(({ message }) => (message as unknown as DocumentSymbolRequest).params.textDocument.uri)
+        .sort(),
+    ).toEqual([MAIN_URI, OTHER_URI]);
+
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}ab", 3);
+    client.acknowledgeDocumentRevision(OTHER_URI, 3);
+    await client.closeDocument(MAIN_URI);
+    expect(changes(transport)).toHaveLength(1);
+    expect(barriers(transport)).toHaveLength(opened + 3);
+  });
+
+  it("sends the held edit before any other message, and does not wait past the ceiling", async () => {
+    const { transport, client } = await pacedClient({ hoverProvider: true });
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a");
+    void client
+      .requestHover({ textDocument: { uri: MAIN_URI }, position: { line: 0, character: 1 } })
+      .catch(() => {});
+    await vi.advanceTimersByTimeAsync(0);
+    const order = transport.sent.map(({ message }) => ("method" in message ? message.method : "response"));
+    expect(order.indexOf("textDocument/didChange")).toBeGreaterThan(-1);
+    expect(order.indexOf("textDocument/didChange")).toBeLessThan(order.indexOf("textDocument/hover"));
+
+    for (let typed = 0; typed < 24; typed += 1) {
+      await client.replaceDocument(MAIN_URI, `\\section{Hello}a${"b".repeat(typed + 1)}`);
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(changes(transport).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps only a whole new text, and drops an edit to a document that closes", async () => {
+    const transport = new FakeTransport();
+    const client = new LanguageServiceClient({
+      transport,
+      kind: "texlab",
+      projectId: "project",
+      changeQuietWindowMs: 300,
+    });
+    const initialize = client.start(initializeOptions);
+    transport.respond(await requestAt(transport, "initialize"), {
+      capabilities: { textDocumentSync: { openClose: true, change: 1 } },
+    });
+    await initialize;
+    await openMain(client);
+    vi.useFakeTimers();
+    await client.replaceDocument(MAIN_URI, "one");
+    await client.replaceDocument(MAIN_URI, "two");
+    await vi.advanceTimersByTimeAsync(300);
+    expect(changes(transport)).toHaveLength(1);
+    expect(changes(transport)[0]?.message).toMatchObject({
+      params: { textDocument: { version: 3 }, contentChanges: [{ text: "two" }] },
+    });
+
+    await client.replaceDocument(MAIN_URI, "three");
+    await client.closeDocument(MAIN_URI);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(changes(transport)).toHaveLength(1);
+    expect(transport.notifications("textDocument/didClose")).toHaveLength(1);
+  });
+
+  it("rejects a quiet window that is negative or longer than its ceiling", () => {
+    const transport = new FakeTransport();
+    const make = (changeQuietWindowMs: number, changeCeilingMs?: number) =>
+      new LanguageServiceClient({ transport, kind: "texlab", projectId: "project", changeQuietWindowMs, changeCeilingMs });
+    expect(() => make(-1)).toThrow(RangeError);
+    expect(() => make(300, 100)).toThrow(RangeError);
+  });
+
+  it("sends a held edit first when another document changes or a notification follows", async () => {
+    const { transport, client } = await pacedClient();
+    await client.openDocument({ uri: OTHER_URI, languageId: "latex", version: 1, text: "other" });
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a");
+    await client.replaceDocument(OTHER_URI, "other b");
+    expect(changes(transport).map(({ message }) => (message as unknown as DocumentSymbolRequest).params.textDocument.uri)).toEqual([
+      MAIN_URI,
+    ]);
+    await client.closeDocument(MAIN_URI);
+    const order = transport.sent.map(({ message }) => ("method" in message ? message.method : "response"));
+    expect(changes(transport)).toHaveLength(2);
+    expect(order.lastIndexOf("textDocument/didChange")).toBeLessThan(order.indexOf("textDocument/didClose"));
+  });
+
+  it("skips a request cancelled while it waited for the held edit, and drops the edit when the service stops", async () => {
+    const { transport, client } = await pacedClient({ hoverProvider: true });
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a");
+    const cancelled = new AbortController();
+    const hover = client.requestHover(
+      { textDocument: { uri: MAIN_URI }, position: { line: 0, character: 1 } },
+      { signal: cancelled.signal },
+    );
+    cancelled.abort();
+    await expect(hover).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(changes(transport)).toHaveLength(1);
+    expect(transport.requests("textDocument/hover")).toHaveLength(0);
+
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}ab");
+    vi.useRealTimers();
+    const stopping = client.stop();
+    transport.respond(await requestAt(transport, "shutdown"), null);
+    await stopping;
+    expect(changes(transport)).toHaveLength(1);
+  });
+
+  it("ends the session when a held edit cannot be sent, so the server never falls behind unnoticed", async () => {
+    const { transport, client } = await pacedClient();
+    transport.sendFailure = (message) =>
+      isJsonRpcNotification(message) && message.method === "textDocument/didChange" ? new Error("pipe closed") : null;
+    await client.replaceDocument(MAIN_URI, "\\section{Hello}a");
+    expect(client.state).toBe("ready");
+    await vi.advanceTimersByTimeAsync(300);
+    expect(client.state).toBe("error");
+  });
+});
+
 describe("LanguageServiceClient analysis requests", () => {
   it("sends every analysis request the server advertises", async () => {
     const transport = new FakeTransport();

@@ -19,6 +19,7 @@ import {
   fingerprintCompileOutput,
   type CompileOutputKind,
 } from "./compile-checkpoint";
+import { CHANGED_COMPILED_PDF } from "./compiled-pdf";
 import { applyRemoteCompileSuccess } from "./compile-sync";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
@@ -99,7 +100,7 @@ describe("cross-window successful output synchronization", () => {
       lastCompileCheckpoint: prior,
       log: "local compile failed",
     });
-    mocks.readCompiledPdf.mockResolvedValue(priorBytes.buffer);
+    mocks.readCompiledPdf.mockRejectedValue(`${CHANGED_COMPILED_PDF}: a newer build replaced it`);
 
     await expect(
       applyRemoteCompileSuccess(remoteEvent(announced), "main-window"),

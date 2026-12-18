@@ -35,7 +35,7 @@ import {
 } from "@/lib/analysis/interactive-document";
 import { strictOffset } from "@/lib/analysis/language-service-results";
 import { typstCompletionTrigger } from "@/lib/analysis/typst-completion-context";
-import { languageServiceAssistExtensions } from "./language-service-assist";
+import { languageServiceAssistExtensions, typingPause } from "./language-service-assist";
 import { languageServiceFormattingKeymap } from "./language-service-format";
 import {
   TextPositionIndex,
@@ -67,6 +67,7 @@ const COMPLETION_TIMEOUT_MS = 2_500;
 const HOVER_TIMEOUT_MS = 3_000;
 const SEMANTIC_TOKENS_TIMEOUT_MS = 5_000;
 const SEMANTIC_VIEWPORT_DEBOUNCE_MS = 180;
+const SEMANTIC_TYPING_PAUSE_MS = 300;
 const MAX_COMPLETION_ITEMS = 500;
 const MAX_COMPLETION_TEXT = 20_000;
 const MAX_HOVER_TEXT = 6_000;
@@ -1396,12 +1397,14 @@ function semanticTokensPlugin(): Extension {
       if (timer !== null) clearTimeout(timer);
       timer = setTimeout(refresh, delay);
     };
+    const pause = typingPause(SEMANTIC_TYPING_PAUSE_MS);
     const unsubscribe =
-      subscribeInteractiveLanguageService(() => schedule(0));
+      subscribeInteractiveLanguageService(() => schedule(pause.left()));
     queueMicrotask(() => schedule(0));
     return {
       update(update: ViewUpdate) {
         if (update.docChanged) {
+          pause.typed();
           ++generation;
           abort?.abort();
           abort = null;

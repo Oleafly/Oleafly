@@ -1,7 +1,13 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-const onDisk = vi.hoisted(() => ({ pdf: new Uint8Array([37, 80, 68, 70]) }));
-const invoke = vi.hoisted(() => vi.fn(async (command: string) => (command === "read_compiled_pdf" ? onDisk.pdf.buffer : undefined)));
+const onDisk = vi.hoisted(() => ({ pdf: new Uint8Array([37, 80, 68, 70]), id: "" }));
+const invoke = vi.hoisted(() =>
+  vi.fn(async (command: string, args?: { expectedOutputId?: string }) => {
+    if (command !== "read_compiled_pdf") return undefined;
+    if (args?.expectedOutputId !== onDisk.id) throw "compiled PDF changed: a newer build replaced it";
+    return onDisk.pdf.buffer;
+  }),
+);
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 import { loadNamespace } from "@/i18n";
@@ -30,6 +36,7 @@ function annotation(overrides: Partial<PdfAnnotation>): PdfAnnotation {
 }
 
 beforeAll(async () => {
+  onDisk.id = fingerprintCompileOutput(onDisk.pdf);
   await loadNamespace("annotations");
 });
 
@@ -77,7 +84,10 @@ describe("annotated export", () => {
     invoke.mockClear();
     expect(await exportAnnotatedPdf(shown(new Uint8Array([1, 2, 3])), "/tmp/out.pdf", [annotation({})], "b1")).toBe(false);
     expect(invoke).toHaveBeenCalledTimes(1);
-    expect(invoke).toHaveBeenCalledWith("read_compiled_pdf", { projectId: "p" });
+    expect(invoke).toHaveBeenCalledWith("read_compiled_pdf", {
+      projectId: "p",
+      expectedOutputId: fingerprintCompileOutput(new Uint8Array([1, 2, 3])),
+    });
   });
 
   it("sends the export to Rust", async () => {

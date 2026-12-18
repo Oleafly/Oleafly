@@ -138,6 +138,8 @@ export interface LanguageServiceClientOptions {
   requestTimeoutMs?: number;
   positionEncodings?: PositionEncoding[];
   diagnosticQuietWindowMs?: number;
+  changeQuietWindowMs?: number;
+  changeCeilingMs?: number;
 }
 
 export interface LanguageServiceClientStartOptions {
@@ -226,6 +228,14 @@ interface TrackedDocument {
   languageId: string;
   version: number;
   text: string;
+}
+
+interface HeldChange {
+  textDocument: DidChangeTextDocumentParams["textDocument"];
+  contentChanges: TextDocumentContentChangeEvent[];
+  barriers: Map<string, DiagnosticEpoch>;
+  heldSince: number;
+  timer: ReturnType<typeof setTimeout>;
 }
 
 interface DiagnosticCandidate {
@@ -365,6 +375,10 @@ export class LanguageServiceClient {
   private readonly projectId: string;
   private readonly defaultTimeoutMs: number;
   private readonly diagnosticQuietWindowMs: number;
+  private readonly changeQuietWindowMs: number;
+  private readonly changeCeilingMs: number;
+  private heldChange: HeldChange | null = null;
+  private changeFlush: Promise<void> | null = null;
   private readonly offeredPositionEncodings: PositionEncoding[];
   private readonly pending = new Map<JsonRpcId, PendingRequest>();
   private readonly latestRequestByKey = new Map<string, JsonRpcId>();
@@ -414,6 +428,18 @@ export class LanguageServiceClient {
     ) {
       throw new RangeError(
         "diagnosticQuietWindowMs must be a non-negative number",
+      );
+    }
+    this.changeQuietWindowMs = options.changeQuietWindowMs ?? 0;
+    this.changeCeilingMs = options.changeCeilingMs ?? this.changeQuietWindowMs;
+    if (
+      !Number.isFinite(this.changeQuietWindowMs) ||
+      this.changeQuietWindowMs < 0 ||
+      !Number.isFinite(this.changeCeilingMs) ||
+      this.changeCeilingMs < this.changeQuietWindowMs
+    ) {
+      throw new RangeError(
+        "changeQuietWindowMs must be a non-negative number no longer than changeCeilingMs",
       );
     }
     const encodings = options.positionEncodings ?? DEFAULT_ENCODINGS;
@@ -743,6 +769,7 @@ export class LanguageServiceClient {
     }
 
     const wasReady = this.clientState === "ready";
+    this.dropHeldChange();
     this.setState("stopping");
     this.rejectAll(
       new LanguageServiceExitedError(
@@ -879,12 +906,95 @@ export class LanguageServiceClient {
               ),
             ];
       const epoch = this.beginDiagnosticEpoch(params.textDocument.uri);
+      if (this.changeQuietWindowMs > 0) {
+        await this.holdChange(params.textDocument, contentChanges, epoch);
+        return;
+      }
       await this.sendNotification("textDocument/didChange", {
         textDocument: params.textDocument,
         contentChanges,
       } satisfies DidChangeTextDocumentParams);
       this.startDiagnosticBarrier(params.textDocument.uri, epoch);
     }
+  }
+
+  private async holdChange(
+    textDocument: HeldChange["textDocument"],
+    contentChanges: TextDocumentContentChangeEvent[],
+    epoch: DiagnosticEpoch,
+  ): Promise<void> {
+    if (this.heldChange && this.heldChange.textDocument.uri !== textDocument.uri) {
+      await this.flushHeldChange();
+    }
+    const earlier = this.heldChange;
+    if (earlier) clearTimeout(earlier.timer);
+    const now = Date.now();
+    const heldSince = earlier?.heldSince ?? now;
+    const replacesText = contentChanges.some((change) => !("range" in change));
+    this.heldChange = {
+      textDocument,
+      contentChanges:
+        earlier && !replacesText
+          ? [...earlier.contentChanges, ...contentChanges]
+          : contentChanges,
+      barriers: new Map(earlier?.barriers).set(textDocument.uri, epoch),
+      heldSince,
+      timer: setTimeout(
+        () => void this.flushHeldChange()?.catch(() => {}),
+        Math.max(0, Math.min(this.changeQuietWindowMs, heldSince + this.changeCeilingMs - now)),
+      ),
+    };
+  }
+
+  private flushHeldChange(): Promise<void> | null {
+    const held = this.heldChange;
+    if (!held) return this.changeFlush;
+    this.heldChange = null;
+    clearTimeout(held.timer);
+    const session = this.activeSession;
+    const flush = (this.changeFlush ?? Promise.resolve())
+      .then(() =>
+        this.writeNotification("textDocument/didChange", {
+          textDocument: held.textDocument,
+          contentChanges: held.contentChanges,
+        } satisfies DidChangeTextDocumentParams),
+      )
+      .then(
+        () => {
+          if (session && this.activeSession === session) this.startHeldBarriers(held);
+        },
+        (error: unknown) => {
+          const failure = errorFromUnknown(error);
+          if (session && this.activeSession === session) this.failCurrentSession(failure);
+          throw failure;
+        },
+      )
+      .finally(() => {
+        if (this.changeFlush === flush) this.changeFlush = null;
+      });
+    this.changeFlush = flush;
+    return flush;
+  }
+
+  private startHeldBarriers(held: HeldChange): void {
+    for (const [uri, epoch] of held.barriers) {
+      if (this.documents.has(uri)) this.startDiagnosticBarrier(uri, epoch);
+    }
+  }
+
+  private dropHeldChange(uri?: string): void {
+    const held = this.heldChange;
+    if (!held) return;
+    if (uri === undefined) {
+      clearTimeout(held.timer);
+      this.heldChange = null;
+      return;
+    }
+    held.barriers.delete(uri);
+    if (held.textDocument.uri !== uri) return;
+    clearTimeout(held.timer);
+    this.heldChange = null;
+    this.startHeldBarriers(held);
   }
 
   async changeDocument(
@@ -966,6 +1076,7 @@ export class LanguageServiceClient {
     const uri = params.textDocument.uri;
     if (!this.documents.has(uri)) return;
     this.documents.delete(uri);
+    this.dropHeldChange(uri);
     this.clearDiagnosticEpoch(uri);
     this.rejectWhere(
       (pending) => pending.identity.documentUri === uri,
@@ -1346,13 +1457,25 @@ export class LanguageServiceClient {
         this.latestRequestByKey.set(options.latestWinsKey, id);
       }
 
-      void this.transport.send(session, request).catch((error) => {
+      const send = () =>
+        this.pending.has(id) ? this.transport.send(session, request) : Promise.resolve();
+      const flushed = this.flushHeldChange();
+      void (flushed ? flushed.then(send) : send()).catch((error) => {
         this.rejectPending(id, errorFromUnknown(error));
       });
     });
   }
 
   private async sendNotification(
+    method: string,
+    params?: unknown,
+  ): Promise<void> {
+    const flushed = this.flushHeldChange();
+    if (flushed) await flushed;
+    await this.writeNotification(method, params);
+  }
+
+  private async writeNotification(
     method: string,
     params?: unknown,
   ): Promise<void> {
@@ -1660,6 +1783,10 @@ export class LanguageServiceClient {
   }
 
   private startDiagnosticBarrier(uri: string, epoch: DiagnosticEpoch): void {
+    if (this.heldChange) {
+      this.heldChange.barriers.set(uri, epoch);
+      return;
+    }
     void this.sendRequest(
       "textDocument/documentSymbol",
       { textDocument: { uri } } satisfies DocumentSymbolParams,
@@ -1777,6 +1904,7 @@ export class LanguageServiceClient {
   }
 
   private clearDiagnosticEpochs(): void {
+    this.dropHeldChange();
     for (const uri of this.diagnosticEpochs.keys()) {
       this.clearDiagnosticEpoch(uri);
     }

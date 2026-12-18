@@ -105,6 +105,7 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import { COMPILE_CHECKPOINT_VERSION, fingerprintCompileOutput } from "@/lib/compile-checkpoint";
+import { CHANGED_COMPILED_PDF } from "@/lib/compiled-pdf";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import type { PreviewWindowState } from "@/lib/preview-window";
 import type { PreviewWorkspace } from "@/store/preview-workspace";
@@ -198,7 +199,7 @@ describe("detached preview start-up state", () => {
     render(<PreviewWindow />);
 
     expect(await screen.findByTestId("detached-pdf-bytes")).toHaveTextContent("4");
-    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String));
   });
 
   it.each([
@@ -239,11 +240,13 @@ describe("detached preview compile states", () => {
     refresh(state("beta", 2, 2));
 
     expect(await screen.findByText("2")).toBeInTheDocument();
-    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta", expect.any(String));
   });
 
   it("refuses a PDF whose bytes do not match the compile and retries on request", async () => {
-    mocks.readCompiledPdf.mockResolvedValueOnce(buffer(9)).mockResolvedValueOnce(buffer(1));
+    mocks.readCompiledPdf
+      .mockRejectedValueOnce(`${CHANGED_COMPILED_PDF}: a newer build replaced it`)
+      .mockResolvedValueOnce(buffer(1));
     render(<PreviewWindow />);
     await waitFor(() => expect(mocks.listeners.has("preview:refresh")).toBe(true));
 

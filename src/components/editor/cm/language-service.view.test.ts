@@ -533,6 +533,21 @@ describe("semantic tokens", () => {
     expect(marked(view, "cm-semantic-keyword")).toEqual([]);
   });
 
+  it("asks again only once typing has paused, even when the service has the new text at once", async () => {
+    activate(TEXT);
+    supportOnly(["semanticTokensFull"]);
+    client.requestSemanticTokensFull.mockResolvedValue({ data: [] });
+    const view = editor(TEXT);
+    await vi.waitFor(() => expect(client.requestSemanticTokensFull).toHaveBeenCalledTimes(1));
+    vi.useFakeTimers();
+    view.dispatch({ changes: { from: 0, insert: "x" } });
+    activate(`x${TEXT}`);
+    await vi.advanceTimersByTimeAsync(299);
+    expect(client.requestSemanticTokensFull).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(client.requestSemanticTokensFull).toHaveBeenCalledTimes(2);
+  });
+
   it("stops listening once the editor is destroyed", async () => {
     activate(TEXT);
     supportOnly(["semanticTokensFull"]);

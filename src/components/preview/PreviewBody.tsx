@@ -1,4 +1,4 @@
-import { type ComponentType, type HTMLAttributes, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { type ComponentType, type HTMLAttributes, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
 import { FileText, Sparkles } from "lucide-react";
@@ -10,6 +10,7 @@ import { present } from "@/features/presentation/launch";
 import { i18n } from "@/i18n";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { sameCompileOutput } from "@/lib/compile-checkpoint";
+import { holdCompiledBytes } from "@/lib/compiled-pdf";
 import { downloadBytes } from "@/lib/download-blob";
 import { logError } from "@/lib/log";
 import { pickSavePath } from "@/lib/native-file-dialog";
@@ -209,6 +210,15 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     toggleFullscreen,
   } = reader;
   const lastReadyDocumentRef = useRef<SurfaceDocument | null>(null);
+  const releaseLastReadyRef = useRef<(() => void) | null>(null);
+  const keepLastReady = useCallback((ready: SurfaceDocument | null) => {
+    if (lastReadyDocumentRef.current === ready) return;
+    releaseLastReadyRef.current?.();
+    releaseLastReadyRef.current = ready ? holdCompiledBytes(ready.bytes) : null;
+    lastReadyDocumentRef.current = ready;
+  }, []);
+  useEffect(() => () => keepLastReady(null), [keepLastReady]);
+  useEffect(() => (viewerDocument ? holdCompiledBytes(viewerDocument.bytes) : undefined), [viewerDocument]);
   const rejectedDocumentIdentitiesRef = useRef(new Set<string>());
   const adoptedRef = useRef<{ candidate: SurfaceDocument | null } | null>(null);
   const waitingSinceRef = useRef<number | null>(null);
@@ -217,7 +227,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   useEffect(() => {
     void resetKey;
     preloadIntent(COMPILE_LOG_INTENT);
-    lastReadyDocumentRef.current = null;
+    keepLastReady(null);
     adoptedRef.current = null;
     rejectedDocumentIdentitiesRef.current.clear();
     setViewerDocument(null);
@@ -234,7 +244,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     setScreenReaderMode(false);
     setHasRendered(false);
     setSaveOpen(false);
-  }, [resetKey, setPasswordDraft, setPdfPassword, setOutlineState, setRotationPending, setRotation, setSearchState, setPdfLoadState, setSearchInput, setScreenReaderMode]);
+  }, [resetKey, keepLastReady, setPasswordDraft, setPdfPassword, setOutlineState, setRotationPending, setRotation, setSearchState, setPdfLoadState, setSearchInput, setScreenReaderMode]);
 
   const loadInFlight =
     viewerDocument !== null &&
@@ -515,7 +525,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     markLoadState(next);
     if (next.status === "ready") {
       setHasRendered(true);
-      lastReadyDocumentRef.current = current;
+      keepLastReady(current);
       rejectedDocumentIdentitiesRef.current.delete(current.identity);
       if (current === candidate) setRetainedLoadFailure(null);
       return;

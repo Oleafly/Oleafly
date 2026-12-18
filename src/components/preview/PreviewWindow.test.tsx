@@ -528,7 +528,7 @@ describe("detached preview request identity", () => {
     expect(mocks.readCompiledPdf).not.toHaveBeenCalled();
     act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...snapshot, previewState: successState("alpha", 1, 1) } }));
     await screen.findByTestId("detached-pdf-bytes");
-    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String));
     expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("1");
   });
 
@@ -570,7 +570,7 @@ describe("detached preview request identity", () => {
     render(<PreviewWindow />);
     emitRefresh(successState("alpha", 1, 1));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String)),
     );
     alpha.resolve(buffer(1));
     await screen.findByText("1");
@@ -581,7 +581,7 @@ describe("detached preview request identity", () => {
 
     emitRefresh(successState("beta", 2, 2));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta", expect.any(String)),
     );
     beta.resolve(buffer(2));
     await screen.findByText("2");
@@ -616,12 +616,12 @@ describe("detached preview request identity", () => {
     render(<PreviewWindow />);
     emitRefresh(successState("alpha", 1, 1));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String)),
     );
     emitProject("beta");
     emitRefresh(successState("beta", 2, 2));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta", expect.any(String)),
     );
     beta.resolve(buffer(2));
     await screen.findByText("2");

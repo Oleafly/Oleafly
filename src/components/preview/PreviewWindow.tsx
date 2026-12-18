@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { mirrorReviewPort, startReviewMirror } from "@/features/pdf-review/mirror";
 import { i18n, loadNamespace, onLocaleApplied } from "@/i18n";
 import {
-  fingerprintCompileOutput,
   isCompileSuccessCheckpoint,
   previewIdentity,
   sameCompileOutput,
@@ -33,7 +32,7 @@ import {
 } from "@/lib/preview-requests";
 import { isPreviewWindowState, type PreviewWindowState } from "@/lib/preview-window";
 import { lazy } from "@/lib/preloadable";
-import { readCompiledPdf } from "@/lib/tauri";
+import { compiledBytesReplaced, readCompiledOutput } from "@/lib/compiled-pdf";
 import { listenHere } from "@/lib/window-events";
 import { type PreviewLogWire, receivedWorkspace, type SentLog } from "@/lib/preview-workspace-payload";
 import { acceptPreviewState, previewStateKey } from "@/lib/preview-state";
@@ -376,12 +375,13 @@ export function PreviewWindow({ harnessBytes, disableNativeBridge = false }: Rea
     setArtifactFailure(null);
     void (async () => {
       try {
-        const bytes = new Uint8Array(await readCompiledPdf(checkpoint.projectId));
+        const bytes = await readCompiledOutput(checkpoint.projectId, checkpoint.outputId);
         if (!stillWanted()) return;
-        if (fingerprintCompileOutput(bytes) !== checkpoint.outputId) {
+        if (!bytes) {
           throw new Error("The compiled artifact changed before this window could verify it.");
         }
         const next = { bytes, checkpoint, identity: previewIdentity(checkpoint, bytes) };
+        compiledBytesReplaced(documentRef.current?.bytes ?? null, bytes);
         documentRef.current = next;
         setDocument(next);
       } catch {

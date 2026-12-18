@@ -3,6 +3,7 @@ import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
 import { previewIdentity } from "@/lib/compile-checkpoint";
+import { holdCompiledBytes } from "@/lib/compiled-pdf";
 import { detachPreview } from "@/lib/compile-preview";
 import { holdForwardJumps, type PreviewForwardJump } from "@/lib/preview-forward";
 import { lazy } from "@/lib/preloadable";
@@ -40,6 +41,7 @@ function useCompiledCandidate(): SurfaceDocument | null {
     return { bytes: pdfBytes, checkpoint, identity: previewIdentity(checkpoint, pdfBytes) };
   }, [checkpoint, pdfBytes]);
   previous.current = candidate;
+  useEffect(() => (candidate ? holdCompiledBytes(candidate.bytes) : undefined), [candidate]);
   return candidate;
 }
 

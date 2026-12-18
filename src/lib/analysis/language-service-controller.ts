@@ -252,6 +252,8 @@ const DEFAULT_MAX_RESTART_ATTEMPTS = 4;
 const DEFAULT_RESTART_STABLE_WINDOW_MS = 30_000;
 const SETUP_VERDICT_REUSE_MS = 30_000;
 const LANGUAGE_SERVICE_INTELLIGENCE_DELAY_MS = 400;
+const CHANGE_QUIET_WINDOW_MS = 300;
+const CHANGE_CEILING_MS = 2_000;
 const LANGUAGE_SERVICE_INTELLIGENCE_TIMEOUT_MS = 8_000;
 const LANGUAGE_SERVICE_COMMAND_TIMEOUT_MS = 5_000;
 const STDERR_TAIL_CHARS = 2_000;
@@ -648,6 +650,8 @@ function defaultCreateClient(
     transport: createTauriLanguageServiceTransport(),
     kind,
     projectId,
+    changeQuietWindowMs: CHANGE_QUIET_WINDOW_MS,
+    changeCeilingMs: CHANGE_CEILING_MS,
   });
 }
 

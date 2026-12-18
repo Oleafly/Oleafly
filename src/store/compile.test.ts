@@ -207,6 +207,7 @@ import {
   createCompileSuccessCheckpoint,
   fingerprintCompileOutput,
 } from "@/lib/compile-checkpoint";
+import { CHANGED_COMPILED_PDF } from "@/lib/compiled-pdf";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -797,7 +798,6 @@ describe("compile output lifecycle", () => {
 
   it("rejects a successful result when the readable PDF belongs to another output", async () => {
     const compiled = new Uint8Array([1, 2, 3]);
-    const overwritten = new Uint8Array([9, 9, 9]);
     mocks.compileProject.mockResolvedValue({
       ok: true,
       has_pdf: true,
@@ -809,7 +809,7 @@ describe("compile output lifecycle", () => {
       out_dir: "/build",
       compile_time_ms: 1,
     });
-    mocks.readCompiledPdf.mockResolvedValue(overwritten.buffer);
+    mocks.readCompiledPdf.mockRejectedValue(`${CHANGED_COMPILED_PDF}: a newer build replaced it`);
     useCompileStore.setState({
       pdfBytes: new Uint8Array([7]),
       lastCompiledAt: 123,
@@ -1570,11 +1570,12 @@ describe("restore from the on-disk compile fingerprint", () => {
       ...validRecord(),
       output_id: "pdf-v1:9:deadbeefdeadbeef",
     });
-    mocks.readCompiledPdf.mockResolvedValue(pdfBuffer());
+    mocks.readCompiledPdf.mockRejectedValue(`${CHANGED_COMPILED_PDF}: a newer build replaced it`);
 
     const restored = await useCompileStore.getState().restoreFromDisk("project", "main.tex");
 
     expect(restored).toBe(false);
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("project", "pdf-v1:9:deadbeefdeadbeef");
     expect(useCompileStore.getState().status).toBe("idle");
     expect(useCompileStore.getState().pdfBytes).toBeNull();
   });
