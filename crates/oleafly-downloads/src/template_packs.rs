@@ -93,6 +93,8 @@ struct PackEntry {
     index_url: String,
     #[serde(default)]
     covers: Vec<String>,
+    #[serde(default)]
+    institutions: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -112,6 +114,7 @@ pub struct CatalogPack {
     pub bytes: u64,
     pub license_summary: String,
     pub covers: Vec<String>,
+    pub institutions: Vec<String>,
     pub source: PackSource,
 }
 
@@ -126,6 +129,7 @@ pub struct PackInfo {
     pub count: u32,
     pub license_summary: String,
     pub covers: Vec<String>,
+    pub institutions: Vec<String>,
     pub installed: bool,
     pub installed_count: u32,
     pub version: u32,
@@ -383,6 +387,7 @@ pub fn parse_catalog_v2(s: &str, base: &str) -> Result<Vec<CatalogPack>, String>
             bytes: entry.bytes,
             license_summary: entry.license_summary,
             covers: entry.covers.into_iter().take(COVERS).collect(),
+            institutions: entry.institutions,
             source: PackSource::Index(entry.index_url),
         });
     }
@@ -437,6 +442,7 @@ pub fn from_v1(pack: TemplatePack) -> CatalogPack {
         bytes: pack.approx_bytes,
         license_summary: pack.license_summary,
         covers,
+        institutions: Vec::new(),
         id: pack.id,
         source: PackSource::Files(pack.files),
     }
@@ -714,6 +720,7 @@ pub fn pack_info(pack: &CatalogPack, dir: &Path) -> PackInfo {
         count: pack.count,
         license_summary: pack.license_summary.clone(),
         covers: pack.covers.clone(),
+        institutions: pack.institutions.clone(),
         installed,
         installed_count,
         version,
