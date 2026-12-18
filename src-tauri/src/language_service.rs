@@ -127,6 +127,7 @@ pub struct LanguageServiceStatusResponse {
     pub status: LanguageServiceStatus,
     pub exit_code: Option<i32>,
     pub signal: Option<i32>,
+    pub let_go_after_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -361,6 +362,7 @@ impl TerminalSession {
             status: self.status,
             exit_code: self.exit_code,
             signal: self.signal,
+            let_go_after_ms: None,
         }
     }
 }
@@ -913,10 +915,20 @@ pub async fn language_service_status(
                 status,
                 exit_code: None,
                 signal: None,
+                let_go_after_ms: let_go_after_ms(
+                    &crate::proc::HeavyIdle::default(),
+                    record.pid.load(Ordering::Acquire),
+                ),
             })
         }
         SessionLookup::Terminal(terminal) => Ok(terminal.status_response()),
     }
+}
+
+fn let_go_after_ms(heavy: &crate::proc::HeavyIdle, pid: u32) -> Option<u64> {
+    heavy
+        .let_go_after(pid)
+        .map(|quiet| u64::try_from(quiet.as_millis()).unwrap_or(u64::MAX))
 }
 
 #[tauri::command]
@@ -3648,6 +3660,32 @@ mod tests {
             Ok(_) => panic!("old terminal session must be evicted"),
         };
         assert_eq!(evicted.code, LanguageServiceErrorCode::SessionNotFound);
+    }
+
+    #[test]
+    fn a_status_says_when_a_server_holding_a_lot_of_memory_may_be_let_go() {
+        let heavy = crate::proc::HeavyIdle {
+            after: Duration::from_secs(120),
+            memory: Arc::new(|pid| (pid == 7).then_some(u64::MAX)),
+        };
+        assert_eq!(let_go_after_ms(&heavy, 7), Some(120_000));
+        assert_eq!(let_go_after_ms(&heavy, 8), None);
+
+        let stopped = TerminalSession {
+            meta: SessionMeta {
+                session: format!("ls_{:032x}", 1),
+                kind: LanguageServiceKind::Tinymist,
+                generation: 1,
+            },
+            project_id: "project".into(),
+            workspace_display: "/workspace".into(),
+            status: LanguageServiceStatus::Stopped,
+            exit_code: None,
+            signal: None,
+        };
+        let wire = serde_json::to_value(stopped.status_response()).unwrap();
+        assert_eq!(wire["letGoAfterMs"], Value::Null);
+        assert_eq!(wire["status"], json!("stopped"));
     }
 
     #[test]

@@ -39,6 +39,10 @@ impl HeavyIdle {
             idle
         }
     }
+
+    pub(crate) fn let_go_after(&self, pid: u32) -> Option<Duration> {
+        (self.measure(pid) >= HEAVY_MEMORY_BYTES).then_some(self.after)
+    }
 }
 
 #[cfg(test)]
@@ -62,5 +66,7 @@ mod tests {
             heavy.quiet_time(Duration::from_secs(30), u64::MAX),
             Duration::from_secs(30)
         );
+        assert_eq!(heavy.let_go_after(1), None);
+        assert_eq!(heavy.let_go_after(7), Some(Duration::from_secs(120)));
     }
 }
