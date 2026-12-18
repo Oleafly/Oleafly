@@ -1184,7 +1184,10 @@ pub async fn write_project_bytes(
 /// `tauri::ipc::Response` sends the bytes straight through IPC; the frontend
 /// receives an `ArrayBuffer`.
 #[tauri::command]
-pub async fn read_compiled_pdf(project_id: String) -> Result<Response, String> {
+pub async fn read_compiled_pdf(
+    project_id: String,
+    expected_output_id: Option<String>,
+) -> Result<Response, String> {
     let bytes = tauri::async_runtime::spawn_blocking(move || -> Result<Vec<u8>, String> {
         let _worktree = crate::worktree_lock::ProjectWorktreeLock::shared(&project_id)?;
         let meta = crate::project::read_meta(&project_id)?;
@@ -1199,11 +1202,29 @@ pub async fn read_compiled_pdf(project_id: String) -> Result<Response, String> {
                 "no compiled PDF: the last build stopped before it finished writing the PDF".into(),
             );
         }
-        std::fs::read(&pdf).map_err(|e| format!("no compiled PDF: {e}"))
+        read_expected_pdf(&pdf, expected_output_id.as_deref())
     })
     .await
     .map_err(|e| e.to_string())??;
     Ok(Response::new(bytes))
+}
+
+pub(crate) const CHANGED_COMPILED_PDF: &str = "compiled PDF changed";
+
+fn read_expected_pdf(
+    pdf: &std::path::Path,
+    expected_output_id: Option<&str>,
+) -> Result<Vec<u8>, String> {
+    let Some(expected) = expected_output_id else {
+        return std::fs::read(pdf).map_err(|e| format!("no compiled PDF: {e}"));
+    };
+    let (bytes, found) =
+        crate::compiled_output::read(pdf).map_err(|e| format!("no compiled PDF: {e}"))?;
+    if found == expected {
+        Ok(bytes)
+    } else {
+        Err(format!("{CHANGED_COMPILED_PDF}: a newer build replaced it"))
+    }
 }
 
 #[tauri::command]
@@ -2043,13 +2064,35 @@ mod tests {
         std::env::set_var("OLEAFLY_DATA_DIR", directory.path());
         let project = crate::paths::create_project_dir("uncompiled").unwrap();
 
-        let pdf = tauri::async_runtime::block_on(read_compiled_pdf("uncompiled".into()));
+        let pdf = tauri::async_runtime::block_on(read_compiled_pdf("uncompiled".into(), None));
         let figure = tauri::async_runtime::block_on(read_isolated_pdf("uncompiled".into()));
 
         assert!(matches!(pdf, Err(error) if error.contains("no compiled PDF")));
         assert!(matches!(figure, Err(error) if error.contains("no figure PDF")));
         assert!(!project.join(".oleafly").exists());
         std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_pdf_is_read_only_while_it_is_still_the_build_that_was_asked_for() {
+        let directory = tempfile::tempdir().unwrap();
+        let pdf = directory.path().join("main.pdf");
+        std::fs::write(&pdf, b"%PDF-1.7 first").unwrap();
+        let first = crate::document_engine::fingerprint_compile_output(b"%PDF-1.7 first");
+
+        assert_eq!(read_expected_pdf(&pdf, None).unwrap(), b"%PDF-1.7 first");
+        assert_eq!(
+            read_expected_pdf(&pdf, Some(&first)).unwrap(),
+            b"%PDF-1.7 first"
+        );
+
+        std::fs::write(&pdf, b"%PDF-1.7 second").unwrap();
+        let refused = read_expected_pdf(&pdf, Some(&first)).unwrap_err();
+        assert!(refused.starts_with(CHANGED_COMPILED_PDF), "{refused}");
+        assert!(!refused.starts_with("no compiled PDF"));
+
+        let missing = read_expected_pdf(&directory.path().join("gone.pdf"), Some(&first));
+        assert!(matches!(missing, Err(error) if error.starts_with("no compiled PDF")));
     }
 
     #[test]

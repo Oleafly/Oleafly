@@ -14,10 +14,12 @@
 use std::process::Command;
 
 mod appimage;
+mod heavy_idle;
 mod output;
 #[cfg(all(test, unix))]
 pub(crate) use appimage::simulated::SimulatedAppImage;
 pub(crate) use appimage::{appimage_env_changes, clear_appimage_env};
+pub(crate) use heavy_idle::HeavyIdle;
 pub use output::{
     output_contained_with_bounds, output_contained_with_limit, output_contained_with_timeout,
     OutputBounds,
@@ -130,7 +132,9 @@ pub(crate) fn fallback_utf8_locale() -> Option<&'static str> {
 
 #[cfg(windows)]
 pub use oleafly_sandbox::process::process_image_name;
-pub use oleafly_sandbox::process::{contain_process_tree, isolate_process_tree, ProcessTreeGuard};
+pub use oleafly_sandbox::process::{
+    contain_process_tree, isolate_process_tree, process_memory, ProcessTreeGuard,
+};
 #[cfg(unix)]
 pub use oleafly_sandbox::process::{process_name, signal_process_group};
 

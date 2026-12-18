@@ -32,6 +32,34 @@ pub fn process_name(_pid: i32) -> Option<String> {
     None
 }
 
+#[cfg(target_os = "macos")]
+pub fn process_memory(pid: u32) -> Option<u64> {
+    let pid = libc::pid_t::try_from(pid).ok().filter(|pid| *pid > 0)?;
+    let mut info = std::mem::MaybeUninit::<libc::rusage_info_v2>::zeroed();
+    // SAFETY: proc_pid_rusage fills at most one rusage_info_v2 at the pointer,
+    // and the value is read only after the call reports success.
+    unsafe {
+        let status = libc::proc_pid_rusage(pid, libc::RUSAGE_INFO_V2, info.as_mut_ptr().cast());
+        (status == 0).then(|| info.assume_init().ri_phys_footprint)
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub fn process_memory(pid: u32) -> Option<u64> {
+    let statm = std::fs::read_to_string(format!("/proc/{pid}/statm")).ok()?;
+    let pages: u64 = statm.split_whitespace().nth(1)?.parse().ok()?;
+    // SAFETY: sysconf only reads a system constant.
+    let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+    u64::try_from(page)
+        .ok()
+        .map(|page| pages.saturating_mul(page))
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub fn process_memory(_pid: u32) -> Option<u64> {
+    None
+}
+
 #[cfg(windows)]
 pub fn process_image_name(pid: u32) -> Option<String> {
     use windows_sys::Win32::Foundation::CloseHandle;
@@ -119,6 +147,15 @@ mod unix_tests {
         }
         assert_eq!(process_name(0), None);
         assert_eq!(process_name(-1), None);
+    }
+
+    #[test]
+    fn measures_the_memory_of_a_running_process() {
+        let own = process_memory(std::process::id());
+        if cfg!(any(target_os = "linux", target_os = "macos")) {
+            assert!(own.is_some_and(|bytes| bytes > 0), "{own:?}");
+        }
+        assert_eq!(process_memory(0), None);
     }
 }
 

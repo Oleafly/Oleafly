@@ -27,6 +27,7 @@ const MAX_LINE_BYTES: usize = 64 * 1024;
 const LOG_TRUNCATED: &str = "\n[Oleafly: live preview output truncated]\n";
 const SERVE_FLAGS_SINCE: &str = "0.14.0";
 const STAGING_DIR: &str = "typst-watch";
+const LEFTOVERS_FILE: &str = "typst-watch-processes.json";
 const CHUNK_CAPACITY: usize = 64;
 
 type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send>>;
@@ -311,6 +312,7 @@ impl WatchTarget {
             build_pdf: self.build_pdf.clone(),
             staged_deps: self.staged_deps.clone(),
             build_deps: self.build_deps.clone(),
+            placeholder_scan: self.glyph_check.is_some(),
         }
     }
 }
@@ -320,6 +322,12 @@ pub(crate) struct PublishPaths {
     pub(crate) build_pdf: PathBuf,
     pub(crate) staged_deps: Option<PathBuf>,
     pub(crate) build_deps: Option<PathBuf>,
+    pub(crate) placeholder_scan: bool,
+}
+
+pub(crate) struct PublishedFile {
+    pub(crate) output_id: String,
+    pub(crate) replaced: bool,
 }
 
 fn replace_file(destination: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -341,19 +349,31 @@ fn replace_file(destination: &Path, bytes: &[u8]) -> Result<(), String> {
     })
 }
 
-pub(crate) fn publish_files(paths: &PublishPaths) -> Result<String, String> {
+pub(crate) fn publish_files(paths: &PublishPaths) -> Result<PublishedFile, String> {
     let bytes = std::fs::read(&paths.staged_pdf)
         .map_err(|error| format!("failed to read the live preview PDF: {error}"))?;
     if !crate::document_engine::complete_pdf(&bytes) {
         return Err("the live preview PDF was still being written".into());
     }
-    replace_file(&paths.build_pdf, &bytes)?;
+    let output_id = crate::document_engine::fingerprint_compile_output(&bytes);
+    let replaced =
+        crate::compiled_output::remembered(&paths.build_pdf).as_deref() != Some(&output_id);
+    if replaced {
+        replace_file(&paths.build_pdf, &bytes)?;
+        crate::compiled_output::remember(&paths.build_pdf, &output_id);
+        if paths.placeholder_scan {
+            crate::typst_options::note_placeholder_scan(&paths.build_pdf, &bytes);
+        }
+    }
     if let (Some(staged), Some(build)) = (&paths.staged_deps, &paths.build_deps) {
         if let Ok(deps) = std::fs::read(staged) {
             replace_file(build, &deps)?;
         }
     }
-    Ok(crate::document_engine::fingerprint_compile_output(&bytes))
+    Ok(PublishedFile {
+        output_id,
+        replaced,
+    })
 }
 
 #[derive(Clone, Debug)]
@@ -369,6 +389,8 @@ pub(crate) struct WatchConfig {
     pub(crate) grace: Duration,
     pub(crate) wait_timeout: Duration,
     pub(crate) max_sessions: usize,
+    pub(crate) heavy: crate::proc::HeavyIdle,
+    pub(crate) leftovers: Option<PathBuf>,
 }
 
 impl Default for WatchConfig {
@@ -385,6 +407,8 @@ impl Default for WatchConfig {
             grace: Duration::from_millis(300),
             wait_timeout: Duration::from_secs(300),
             max_sessions: 8,
+            heavy: crate::proc::HeavyIdle::default(),
+            leftovers: crate::leftover_processes::record_path(LEFTOVERS_FILE),
         }
     }
 }
@@ -451,9 +475,11 @@ pub(crate) struct ResultPayload {
     pub(crate) result: LiveCompileResult,
 }
 
+#[derive(Clone)]
 pub(crate) struct Published {
     pub(crate) output_id: String,
     pub(crate) output_revision: u64,
+    pub(crate) fresh: bool,
 }
 
 pub(crate) trait WatchHost: Send + Sync + 'static {
@@ -759,6 +785,8 @@ impl Registry {
             next_cycle: 1,
             generation: 0,
             last_activity: Instant::now(),
+            process: None,
+            memory: 0,
         };
         tokio::spawn(supervisor.run());
         Arc::new(Session {
@@ -794,6 +822,8 @@ struct Supervisor {
     next_cycle: u64,
     generation: u64,
     last_activity: Instant,
+    process: Option<u32>,
+    memory: u64,
 }
 
 fn spawn_watch(
@@ -894,10 +924,14 @@ impl Supervisor {
                         self.kill.release();
                         break;
                     }
+                    self.process = child.id();
+                    self.memory = 0;
+                    self.remember_process();
                     self.status(WatchState::Watching, None);
                     self.last_activity = Instant::now();
                     let end = self.drive(child).await;
                     self.kill.release();
+                    self.process = None;
                     end
                 }
                 Err(error) => ProcessEnd::Exited(error),
@@ -969,7 +1003,8 @@ impl Supervisor {
         let mut quiet_until: Option<tokio::time::Instant> = None;
         let mut cycle_started: Option<Instant> = None;
         let end = loop {
-            let idle_at = tokio::time::Instant::from_std(self.last_activity + self.config.idle);
+            let idle = self.config.heavy.quiet_time(self.config.idle, self.memory);
+            let idle_at = tokio::time::Instant::from_std(self.last_activity + idle);
             let timeout_at = cycle_started
                 .map(|started| tokio::time::Instant::from_std(started + self.config.cycle_timeout))
                 .unwrap_or(idle_at);
@@ -1032,12 +1067,13 @@ impl Supervisor {
                 let elapsed = cycle_started
                     .take()
                     .map(|started| started.elapsed().as_millis() as u64);
-                let result = self
+                let (result, fresh) = self
                     .cycle_result(outcome, log, duration_ms.or(elapsed))
                     .await;
-                if result.ok {
+                if result.ok && fresh {
                     self.host.compiled(&self.target, &result);
                 }
+                self.memory = self.process.map_or(0, |pid| self.config.heavy.measure(pid));
                 let id = self.next_cycle;
                 self.next_cycle += 1;
                 self.host.emit_result(&ResultPayload {
@@ -1063,7 +1099,7 @@ impl Supervisor {
         outcome: CycleOutcome,
         log: String,
         compile_time_ms: Option<u64>,
-    ) -> LiveCompileResult {
+    ) -> (LiveCompileResult, bool) {
         let (published, publish_note) = if outcome == CycleOutcome::Errors {
             (None, None)
         } else {
@@ -1082,7 +1118,8 @@ impl Supervisor {
         }
         let reported_errors = errors.iter().any(|error| error.kind == "error");
         let ok = published.is_some() && !reported_errors;
-        LiveCompileResult {
+        let fresh = published.as_ref().is_none_or(|published| published.fresh);
+        let result = LiveCompileResult {
             ok,
             has_pdf: published.is_some(),
             output_id: published
@@ -1103,6 +1140,13 @@ impl Supervisor {
                 .map(|parent| parent.to_string_lossy().into_owned()),
             compile_time_ms: compile_time_ms.unwrap_or(0),
             stopped: false,
+        };
+        (result, fresh)
+    }
+
+    fn remember_process(&self) {
+        if let (Some(path), Some(pid)) = (self.config.leftovers.clone(), self.process) {
+            tokio::task::spawn_blocking(move || crate::leftover_processes::remember(&path, pid));
         }
     }
 }
@@ -1218,18 +1262,19 @@ impl WatchHost for AppHost {
         Box::pin(async move {
             let state = app.state::<crate::state::AppState>();
             let _guard = state.compile_lock.lock().await;
-            let output_id = tauri::async_runtime::spawn_blocking(move || {
+            let build_pdf = target.build_pdf.clone();
+            let file = tauri::async_runtime::spawn_blocking(move || {
                 let _worktree =
                     crate::worktree_lock::ProjectWorktreeLock::shared(&target.project_id)?;
                 publish_files(&target.publish_paths())
             })
             .await
             .map_err(|error| format!("failed to publish the live preview PDF: {error}"))??;
-            let output_revision = state.compile_output_revision.fetch_add(1, Ordering::SeqCst) + 1;
-            Ok(Published {
-                output_id,
-                output_revision,
-            })
+            Ok(revision_for(
+                &build_pdf,
+                file,
+                &state.compile_output_revision,
+            ))
         })
     }
 
@@ -1252,6 +1297,38 @@ impl WatchHost for AppHost {
             crate::collab::output::upload_after_compile(&self.app, compiled);
         }
     }
+}
+
+static PUBLISHED: LazyLock<Mutex<HashMap<PathBuf, Published>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+pub(crate) fn revision_for(
+    build_pdf: &Path,
+    file: PublishedFile,
+    revisions: &AtomicU64,
+) -> Published {
+    let mut published = lock(&PUBLISHED);
+    let latest = revisions.load(Ordering::SeqCst);
+    let shown = published.get(build_pdf).filter(|shown| {
+        !file.replaced && shown.output_id == file.output_id && shown.output_revision == latest
+    });
+    if let Some(shown) = shown {
+        return Published {
+            fresh: false,
+            ..shown.clone()
+        };
+    }
+    let fresh = Published {
+        output_id: file.output_id,
+        output_revision: revisions.fetch_add(1, Ordering::SeqCst) + 1,
+        fresh: true,
+    };
+    published.insert(build_pdf.to_owned(), fresh.clone());
+    fresh
+}
+
+fn forget_shown_output(build_pdf: &Path) {
+    lock(&PUBLISHED).remove(build_pdf);
 }
 
 fn shared_output(
@@ -1315,7 +1392,11 @@ pub async fn typst_watch_compile(
     let (session, started, target) =
         ensure_session(app.clone(), &project_id, &main_doc, offline, typst_variant).await?;
     let pdf_plan = crate::pdf_sync::plan_live_compile(&project_id, &main_doc).await;
-    let record = session.compile(fresh.unwrap_or(false), started).await?;
+    let fresh = fresh.unwrap_or(false);
+    if fresh {
+        forget_shown_output(&target.build_pdf);
+    }
+    let record = session.compile(fresh, started).await?;
     if record.result.ok {
         crate::commands::record_compile_output(crate::commands::CompiledRecord {
             project_id: project_id.clone(),
@@ -1352,6 +1433,14 @@ pub async fn typst_watch_stop(project_id: String) -> Result<bool, String> {
 
 pub fn lifecycle_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("typst-watch-lifecycle")
+        .setup(|_app, _api| {
+            if let Some(path) = REGISTRY.config.leftovers.clone() {
+                std::thread::spawn(move || {
+                    crate::leftover_processes::stop_and_log(&path, "Typst live previews")
+                });
+            }
+            Ok(())
+        })
         .on_event(|_app, event| {
             if let RunEvent::Exit = event {
                 REGISTRY.kill_all_now();
