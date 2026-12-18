@@ -86,6 +86,7 @@ interface BackendStatusResponse extends LanguageServiceRuntimeSession {
   status: BackendStatus;
   exitCode: number | null;
   signal: number | null;
+  letGoAfterMs: number | null;
 }
 
 interface BackendCleanupSession {
@@ -466,6 +467,7 @@ function parseStatusResponse(
       "status",
       "exitCode",
       "signal",
+      "letGoAfterMs",
     ])
   ) {
     throw new Error("Malformed language-service status response");
@@ -478,7 +480,9 @@ function parseStatusResponse(
     !isRecord(value) ||
     !isBackendStatus(value.status) ||
     !isNullableInteger(value.exitCode) ||
-    !isNullableInteger(value.signal)
+    !isNullableInteger(value.signal) ||
+    !isNullableInteger(value.letGoAfterMs) ||
+    (value.letGoAfterMs !== null && value.letGoAfterMs < 0)
   ) {
     throw new Error("Malformed language-service status response");
   }
@@ -487,6 +491,7 @@ function parseStatusResponse(
     status: value.status,
     exitCode: value.exitCode,
     signal: value.signal,
+    letGoAfterMs: value.letGoAfterMs,
   };
 }
 
@@ -1113,7 +1118,9 @@ export class TauriLanguageServiceTransport
         state: transportState(response.status),
         session: { ...current },
       };
-      return this.status();
+      return response.letGoAfterMs === null
+        ? this.status()
+        : { ...this.status(), letGoAfterMs: response.letGoAfterMs };
     } catch (error) {
       throw backendError(error);
     }

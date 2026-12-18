@@ -20,14 +20,25 @@ it is not a second document model.
   replaces it.
 - Add citations, and generate or refine editable figures: TikZ in LaTeX,
   CeTZ or fletcher in Typst.
-- Generate a template or figure when a configured provider supports it.
+- Generate a template or figure when a configured provider supports it. For a
+  template you pick the kind of document, the format and a few options such
+  as page size or columns, and the request they add up to appears beside
+  them as you click. On **Review** that request waits in the
+  assistant's message box. Rewrite it if you like, attach a sample PDF or a
+  journal's guidelines to match a look, and send it. The dialog then becomes
+  a chat with the assistant: its drafts show on the left as a preview or as
+  code, each one a new version, and the chat stays on the right. After a
+  draft it offers next steps as buttons, and when something is up to you it
+  asks with a few options to pick from. A draft that doesn't compile gets
+  **Fix it** and its log. Save the template, use it right away, or start
+  over. Closing the dialog while the assistant works, or before the template
+  is saved, asks first, and the chat isn't kept.
 - Use a hosted provider, an OpenAI-compatible endpoint, or Ollama locally.
 - Use a CLI agent instead of a model. 14 are built in, **Find more agents** in
   Settings searches the ACP registry, and you can register your own.
 - Work without an API key. Pick a CLI agent as the model for Tools, and Paper
-  Review, inline edits, Fix with AI in the diagram composer, template
-  generation and the citation scan's ranking use it when no provider is set
-  up. Ask AI, Generators and the selection menu hand their prompt to the
+  Review, inline edits, Fix with AI in the diagram composer and the citation
+  scan's ranking use it when no provider is set up. Ask AI, Generators and the selection menu hand their prompt to the
   assistant you're using, so the CLI assistant gets it while it's the one
   open, and so does Oleafly's assistant when it has no provider and a CLI
   agent is connected. A hand-off with images still goes to Oleafly's
@@ -40,11 +51,11 @@ it is not a second document model.
   come first. Inline edits also follow your Custom instructions.
 - Chat prompt shortcuts for **Friendly** and **Fire** paper review (mentor-style
   feedback and strict Reviewer #2 critique of the current document).
-- Point at the PDF. With PDF review turned on in Settings > Experimentation,
+- Point at the PDF. With PDF review turned on in Settings > Appearance > PDF Preview,
   annotations made on the PDF preview go to the assistant you're using as
   chips, each written out when you send with what you asked for, the source
   file and lines checked again, the section, the quote and your comment.
-  See [PDF preview](PDFPreview.md#annotations-experimental).
+  See [PDF preview](PDFPreview.md#annotations).
 - Suggest the rest of a line. With AI completions turned on in Settings >
   Experimentation, a pause while typing in a LaTeX, Typst or Markdown file
   shows a continuation in dim text after the cursor. Tab accepts it, and
@@ -73,7 +84,9 @@ new chat in a new tab. Double-click a tab to rename its chat, or right-click it
 for Rename, Export chat, Delete chat and Close tab. Drag tabs to reorder them.
 Closing a tab asks first while its agent is starting or working, or when its
 message box holds something you haven't sent. The chat stays in
-Chat history. When an approval waits in a tab you can't see, a notice in the
+Chat history. Closing the last tab closes the panel too, and a new chat is
+there the next time you open it. A floating assistant stays open and shows the
+new chat at once. When an approval waits in a tab you can't see, a notice in the
 corner offers Show. The buttons at the right end of the line are Chat history,
 Float the assistant, Tools, Usage report, MCP servers and the assistant's
 settings, and they fold into More when the panel is narrow. Usage report has two
@@ -215,7 +228,7 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
   and Reapply brings the turn's version back. While an agent is still working
   in the project, both wait until it finishes. Oleafly keeps the pre-turn copy
   in its own data folder, never in your project.
-- With PDF review turned on in Settings > Experimentation, the Diff gives
+- With PDF review turned on in Settings > Appearance > PDF Preview, the Diff gives
   each change its own Revert or Reapply. In LaTeX a change is a word or phrase
   of prose, a command with its arguments, a formula, or a whole environment
   when its `\begin` or `\end` changed. In a `.bib` file it's a whole entry,
@@ -227,7 +240,7 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
 - With PDF review on, **Review on PDF** in the card's header shows the turn's
   changes on the compiled PDF. You can accept, revert or comment on each one
   there, then send the assistant your feedback. See
-  [PDF preview](PDFPreview.md#review-changes-on-the-pdf-experimental).
+  [PDF preview](PDFPreview.md#review-changes-on-the-pdf).
 - Always allow this session never covers a delete, a research task or a new
   note. Each one asks again unless the approval mode or a project rule lets it
   through.
@@ -270,7 +283,7 @@ sketch you already have in the project so it can redraw it.
 
 `preview_figure` and `insert_figure` show up in Typst projects and in LaTeX
 projects whose engine can compile a figure by itself. `load_image` is there in
-every project. All three are under Figures in the Tools dialog, which the Tools
+every project. All three are under Figures in Settings > AI Assistant > Tools, which the Tools
 button in the assistant's header opens, so you can turn them off.
 
 ## Skills

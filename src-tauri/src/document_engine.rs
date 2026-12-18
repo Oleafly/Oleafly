@@ -1378,7 +1378,7 @@ pub fn descriptor_for(
             DocumentEngineId::Latex => "LaTeX",
             DocumentEngineId::Latexmk => "LaTeX (latexmk)",
             DocumentEngineId::Typst => "Typst",
-            DocumentEngineId::Markdown => "Markdown / Pandoc",
+            DocumentEngineId::Markdown => "Markdown (Pandoc)",
             DocumentEngineId::Quarto => "Quarto",
             DocumentEngineId::Calepin => "Calepin",
         }
@@ -2802,7 +2802,7 @@ async fn verify_compile_output(
             .as_ref()
             .filter(|path| artifact_is_fresh(path, &retained_stale))?;
         let bytes = std::fs::read(path).ok()?;
-        complete_pdf(&bytes).then(|| fingerprint_compile_output(&bytes))
+        complete_pdf(&bytes).then(|| crate::compiled_output::fingerprint(path, &bytes))
     })
     .await
     .map_err(|error| format!("failed to verify compiler output: {error}"))

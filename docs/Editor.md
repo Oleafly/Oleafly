@@ -164,6 +164,52 @@ are exercised by `src/lib/editor-support-contract.test.ts`.
   prose mask, so math bodies, verbatim blocks, and machine arguments are not
   counted; a non-empty selection adds a selection count.
 
+## Status line
+
+A thin line under the source editor shows facts about the open file. It has
+three groups. The left one says where you are, the middle one is about the
+writing, and the right one is about the file.
+
+- Position: `Ln 64, Col 83`. With text selected it adds the number of
+  selected characters, as in `Ln 64, Col 83 (120 selected)`. A click opens Go
+  to line.
+- Problems: the errors, warnings and info messages of the last compile, the
+  same numbers the Logs view shows. When there are none it shows a green
+  check and "No problems". A click opens the Logs view.
+- Words: the words in the open file. With text selected it reads
+  `12 of 967 words`. The count waits until you stop typing for 400 ms and
+  runs when the app is idle. Files over 500,000 characters get no count. A
+  click opens the Project info panel from the toolbar's info button, or next
+  to the word count when that button isn't on screen.
+- Spelling and Proofreading: the number of spelling issues and of grammar
+  and style issues in the open file. They show only when there is something to
+  report. A click selects the next issue in the editor, or opens the spelling
+  settings when there is none to go to.
+- Engine: the project's engine, such as XeLaTeX or Typst. A click opens the
+  compile options.
+- Spaces: the indent size. A click opens a menu with 2, 4 and 8 spaces. It
+  changes the same setting as Settings > Appearance > Editor > Tab size.
+- UTF-8: files are always read and written as UTF-8. It isn't a button.
+
+The line shows for text files in Code view. In Markdown's Visual view it
+leaves out the position and the spaces. It doesn't show for PDFs, images,
+boards, sheets, diffs or files that aren't text, or in zen mode. With split
+editors it belongs to the focused one.
+
+Go to line opens from the position, from Ctrl+G or from Ctrl+Alt+G (Cmd+Alt+G
+on macOS). It takes a line (`42`), a line and a column (`42:7`), a move from
+the current line (`+5` or `-5`) or a share of the file (`50%`). The range of
+lines shows under the field. Enter jumps there and puts you back in the
+editor. Escape or a click outside closes it and leaves the cursor where it
+was. An entry it can't read turns the field's border red. Without the status
+line, in zen mode for example, the box opens at the bottom left corner of the
+editor.
+
+In a narrow pane, items that don't fit move into a More menu at the right
+end. They leave in this order: UTF-8, Spaces, Engine, Proofreading, Spelling
+and Words. The position and the problems stay longest. More shows only while
+something is hidden.
+
 ## Visual editor
 
 Visual mode is the same editor with a different set of decorations. The

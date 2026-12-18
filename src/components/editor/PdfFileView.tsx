@@ -5,7 +5,7 @@ import { PdfViewer } from "@/components/pdf/PdfViewer";
 import { PdfOutlinePanel } from "@/components/preview/PdfOutlinePanel";
 import { PdfSearchBar } from "@/components/preview/PdfSearchBar";
 import { PdfStateMessage } from "@/components/preview/PdfStateMessage";
-import { PdfShowToolbarButton, PdfToolbarControls } from "@/components/preview/PdfToolbarControls";
+import { PdfSettingsButton, PdfShowToolbarButton, PdfToolbarControls } from "@/components/preview/PdfToolbarControls";
 import { PdfZoomBar } from "@/components/preview/PdfZoomBar";
 import { PdfViewerOverlay } from "@/components/preview/PdfViewerOverlay";
 import { usePdfReader } from "@/components/preview/use-pdf-reader";
@@ -104,7 +104,7 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
       {reader.isFs && reader.fsToolbarHidden && <PdfShowToolbarButton onShow={() => reader.setFsToolbarHidden(false)} />}
       <div
         className={cn(
-          "flex min-h-10 shrink-0 flex-wrap items-center gap-1 border-b px-2 py-1 [&_button]:shrink-0",
+          "flex min-h-10 shrink-0 items-center gap-1 border-b px-2 [&_button]:shrink-0",
           reader.isFs && reader.fsToolbarHidden && "hidden",
         )}
       >
@@ -129,14 +129,13 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
           setInverted={reader.setInverted}
           screenReaderMode={reader.screenReaderMode}
           setScreenReaderMode={reader.setScreenReaderMode}
-          rotation={reader.rotation}
           rotationPending={reader.rotationPending}
           onRotate={reader.rotateClockwise}
           isFs={reader.isFs}
           setFsToolbarHidden={reader.setFsToolbarHidden}
           toggleFullscreen={reader.toggleFullscreen}
-          onSettings={() => useSettingsStore.getState().openSettingsAt("appearance", "pdf")}
         />
+        <PdfSettingsButton onClick={() => useSettingsStore.getState().openSettingsAt("appearance", "pdf")} />
       </div>
       <div className="relative min-h-0 flex-1 overflow-hidden bg-sidebar">
         <PdfOutlinePanel

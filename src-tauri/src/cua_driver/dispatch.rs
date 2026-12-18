@@ -15,7 +15,7 @@ const MAX_IMAGE_DATA_URL_BYTES: usize = 14 * 1024 * 1024;
 const IMAGE_TYPES: &[&str] = &["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 const OFF_TEXT: &str =
-    "Computer Use is off. The user can turn it on in Settings > Integrations > Computer Use.";
+    "Computer Use is off. The user can turn it on in Settings > AI Assistant > Computer Use.";
 const DECLINED_TEXT: &str = "The user didn't allow this action.";
 const NO_ANSWER_TEXT: &str =
     "The user didn't answer the approval dialog in time, so nothing was done.";
@@ -27,7 +27,7 @@ const BATCH_TOO_LONG_TEXT: &str =
 const MAX_LISTED_ELEMENTS: usize = 300;
 const MAX_ELEMENT_LIST_CHARS: usize = 24 * 1024;
 const MAX_ELEMENT_LINE_CHARS: usize = 240;
-const NO_SIGNED_IN_TEXT: &str = "No website is marked for the user's signed-in browser. Use browser \"separate\", or ask the user to mark the site in Settings > Integrations > Computer Use.";
+const NO_SIGNED_IN_TEXT: &str = "No website is marked for the user's signed-in browser. Use browser \"separate\", or ask the user to mark the site in Settings > AI Assistant > Computer Use.";
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct DesktopAppsOutcome {
@@ -1324,7 +1324,7 @@ mod tests {
         assert!(outcome.is_error);
         assert_eq!(
             outcome.text,
-            "That app or site isn't on the user's allowed list. Ask the user to add it in Settings > Integrations > Computer Use."
+            "That app or site isn't on the user's allowed list. Ask the user to add it in Settings > AI Assistant > Computer Use."
         );
         assert_eq!(outcome.mcp_result["isError"], true);
     }

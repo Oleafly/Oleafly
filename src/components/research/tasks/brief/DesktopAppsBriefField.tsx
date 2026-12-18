@@ -3,6 +3,7 @@ import { QueryClientContext, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DESKTOP_APPS_TARGET } from "@/components/settings/ai-settings-navigation";
 import {
   DESKTOP_APPS_STATUS_KEY,
   useDesktopAppsToolReady,
@@ -12,8 +13,8 @@ import { useSettingsStore } from "@/store/settings";
 
 function openDesktopAppsSettings() {
   const settings = useSettingsStore.getState();
-  settings.setSettingsInitialSection("integrations");
-  settings.setSettingsScrollTarget("desktop-apps");
+  settings.setSettingsInitialSection("ai");
+  settings.setSettingsScrollTarget(DESKTOP_APPS_TARGET);
   settings.setSettingsOpen(true);
 }
 

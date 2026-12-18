@@ -11,7 +11,6 @@ import {
   compileProject,
   getProjectEngine,
   latexEngineInfo,
-  readCompiledPdf,
   readFileContent,
   tlmgrInstall,
   tlmgrInstallMissing,
@@ -76,11 +75,11 @@ import {
   pathUsesEngineSource,
 } from "@/lib/document-engine";
 import { agentCompileAllowed, automaticCompileAllowed } from "@/lib/open-compile";
+import { compiledBytesReplaced, readCompiledOutput } from "@/lib/compiled-pdf";
 import { ensurePandoc } from "@/features/pandoc";
 import {
   canApplyLocalCompileOutcome,
   createCompileSuccessCheckpoint,
-  fingerprintCompileOutput,
   hasCompileCheckpointAdvanced,
   sameCompileOutput,
   type CompileSuccessCheckpoint,
@@ -1869,10 +1868,7 @@ function verifiedCompileOutput(
   verifiedOutputId: string | null;
   outputIdentityError: string;
 } {
-  const verifiedOutputId =
-    bytes && result.output_id && fingerprintCompileOutput(bytes) === result.output_id
-      ? result.output_id
-      : null;
+  const verifiedOutputId = bytes && result.output_id ? result.output_id : null;
   const verifiedBytes = verifiedOutputId ? bytes : null;
   const outputIdentityError =
     result.has_pdf && !verifiedBytes
@@ -2041,11 +2037,7 @@ async function applyCompileResult(
   const currentCheckpoint = ctx.get().lastCompileCheckpoint;
   if (compileResultSuperseded(ctx, result, currentCheckpoint)) return result;
   if (settleAlreadyShownOutput(ctx, result, currentCheckpoint)) return result;
-  // Wrap the IPC ArrayBuffer as a view (no copy of the payload bytes). Read
-  // whenever a PDF exists, even on error: Tectonic's continue-on-errors mode
-  // still produces a best-effort PDF, and we want to keep showing it.
-  const buf = result.has_pdf ? await readCompiledPdf(ctx.projectId) : null;
-  const bytes = buf ? new Uint8Array(buf) : null;
+  const bytes = result.has_pdf && result.output_id ? await readCompiledOutput(ctx.projectId, result.output_id) : null;
   const errors = await explainedErrors(result, ctx.compiledSourceSnapshot, ctx.engine.id);
   if (ctx.identityStale()) return result;
   const verified = verifiedCompileOutput(result, bytes);
@@ -2520,10 +2512,8 @@ export const useCompileStore = create<CompileState>((set, get) => ({
     if (get().lastCompileCheckpoint || get().status !== "idle") return false;
     const validated = await validateCompileFingerprint(projectId, mainDoc).catch(() => null);
     if (!validated || validated.main_document !== mainDoc) return false;
-    const buffer = await readCompiledPdf(projectId).catch(() => null);
-    if (!buffer) return false;
-    const bytes = new Uint8Array(buffer);
-    if (fingerprintCompileOutput(bytes) !== validated.output_id) return false;
+    const bytes = await readCompiledOutput(projectId, validated.output_id).catch(() => null);
+    if (!bytes) return false;
     if (!Number.isSafeInteger(validated.output_revision) || validated.output_revision <= 0) {
       return false;
     }
@@ -2747,3 +2737,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
     }
   },
 }));
+
+useCompileStore.subscribe((state, previous) => {
+  if (state.pdfBytes !== previous.pdfBytes) compiledBytesReplaced(previous.pdfBytes, state.pdfBytes);
+});

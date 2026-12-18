@@ -235,15 +235,16 @@ function TimelineItem({
             {t(($) => $.shell.changelog.installed)}
           </span>
         )}
-        <button
-          type="button"
-          onClick={() => onOpenLink(entry.url)}
-          aria-label={viewRelease}
-          title={viewRelease}
-          className="ml-auto rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-        >
-          <ExternalLink aria-hidden="true" className="size-3" />
-        </button>
+        <Tooltip label={viewRelease} className="ml-auto">
+          <button
+            type="button"
+            onClick={() => onOpenLink(entry.url)}
+            aria-label={viewRelease}
+            className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+          >
+            <ExternalLink aria-hidden="true" className="size-3" />
+          </button>
+        </Tooltip>
       </div>
       {body ? <ReleaseNotesBody source={body} onOpenLink={onOpenLink} /> : null}
     </li>

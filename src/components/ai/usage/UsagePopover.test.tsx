@@ -126,6 +126,69 @@ describe("UsagePopover", () => {
     expect(loadExtras).toHaveBeenCalledOnce();
   });
 
+  it("says when the context window is unknown and lists reasoning, cache writes and cost", () => {
+    render(
+      <UsagePopover
+        snapshot={{
+          context: { used: 900, size: 0 },
+          lastTurn: { inputTokens: 1200, thoughtTokens: 450 },
+          session: { inputTokens: 5000, outputTokens: 1000, thoughtTokens: 2100, cachedWriteTokens: 640, costUsd: 0.25 },
+        }}
+      />,
+    );
+    expect(screen.getByTestId("usage-context")).toHaveTextContent(en.usage.contextUnknown);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    const run = screen.getByTestId("ai-run-usage");
+    expect(run).toHaveTextContent(`${en.usage.output}Unknown`);
+    expect(run).toHaveTextContent(`${en.usage.reasoning}450`);
+    const chat = screen.getByTestId("ai-chat-usage");
+    expect(chat).toHaveTextContent(`${en.usage.reasoning}2,100`);
+    expect(chat).toHaveTextContent(`${en.usage.cacheWrite}640`);
+    expect(chat).toHaveTextContent(en.usage.cost);
+  });
+
+  it("marks a window close to its limit and says when each window resets", () => {
+    vi.useFakeTimers();
+    const now = Date.parse("2026-10-18T10:00:00Z");
+    vi.setSystemTime(now);
+    render(
+      <UsagePopover
+        snapshot={{
+          plan: {
+            label: "Max plan",
+            windows: [
+              { id: "week", label: "Weekly", utilization: 0.9, status: "warning", resetsAt: now + 3 * 86_400_000 },
+              { id: "5h", label: "5 hours", utilization: 0.2, resetsAt: now + 20 * 60_000 },
+              { id: "past", label: "Burst", utilization: 0.1, resetsAt: now - 60_000 },
+            ],
+          },
+        }}
+      />,
+    );
+    const plan = screen.getByTestId("usage-plan");
+    expect(plan).toHaveTextContent("Max plan");
+    expect(plan).toHaveTextContent(en.usage.windowWarning);
+    expect(plan).not.toHaveTextContent(en.usage.windowBlocked);
+    expect(plan).toHaveTextContent("Resets in 3 days");
+    expect(plan).toHaveTextContent("Resets in 20 minutes");
+    expect(plan).toHaveTextContent("Resets in 1 minute");
+  });
+
+  it("shows credit in a currency the formatter can't name and a budget without a limit", () => {
+    render(
+      <UsagePopover
+        snapshot={{
+          credit: { remainingUsd: 3, source: "custom", currency: "credits" },
+          budget: { spentUsd: 0.5 },
+        }}
+      />,
+    );
+    expect(screen.getByTestId("usage-credit")).toHaveTextContent("3 credits");
+    const budget = screen.getByTestId("usage-budget");
+    expect(budget).toHaveTextContent("$0.50");
+    expect(budget.querySelector("[role='progressbar']")).toBeNull();
+  });
+
   it("titles the chat totals inside the popover", () => {
     render(<UsagePopover snapshot={{ session: { inputTokens: 10, outputTokens: 5 } }} />);
     expect(screen.getByTestId("ai-chat-usage")).toHaveTextContent(en.usage.thisChat);

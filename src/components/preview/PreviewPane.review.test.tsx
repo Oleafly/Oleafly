@@ -59,7 +59,7 @@ vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
 }));
 vi.mock("./use-pdf-annotations", async () => {
   const react = await import("react");
-  const toolbar = { count: 0, panelOpen: true, regionMode: false, marksShown: true, togglePanel() {}, toggleRegionMode() {}, toggleMarks() {} };
+  const toolbar = { count: 0, panelOpen: true, regionMode: false, shown: true, togglePanel() {}, toggleRegionMode() {}, toggle() {} };
   return {
     annotationsHostFor: () =>
       function NotesHost({ onView }: { onView: (view: unknown) => void }) {
@@ -82,6 +82,7 @@ import { type ReviewSession, usePdfReviewStore } from "@/features/pdf-review/sto
 import { PreviewPane } from "./PreviewPane";
 
 const PROJECT = "review-fixture";
+const NARROW_TOOLS = 120;
 const zoomLabel = (percent: number) => enPreview.zoom.percentLabel.replace("{{percent}}", String(percent));
 const original = globalThis.ResizeObserver;
 
@@ -233,7 +234,6 @@ beforeEach(() => {
 });
 
 function pickView(view: "preview" | "diff" | "both") {
-  fireEvent.keyDown(screen.getByTestId("pdf-review-view-trigger"), { key: "Enter" });
   fireEvent.click(screen.getByTestId(`pdf-review-view-${view}`));
 }
 
@@ -241,17 +241,36 @@ describe("PreviewPane with a PDF review", () => {
   it("switches between Preview, Diff and Both without reloading the PDF or remounting the changes", async () => {
     const { scroller } = await reviewing();
     expect(viewer.mounts).toBe(1);
-    const atRightEnd = () => {
-      const trigger = screen.getByTestId("pdf-review-view-trigger");
-      expect(trigger.parentElement?.previousElementSibling).toHaveAttribute("data-tour", "project-preview-zoom");
-      expect(trigger.parentElement?.nextElementSibling?.nextElementSibling).toBeNull();
-      expect(trigger.parentElement?.nextElementSibling?.querySelector("button")).toHaveAccessibleName(enPreview.actions.settings);
+    const findTools = [enPreview.outline.open, enPreview.search.open];
+    const windowTools = [enPreview.actions.openWindow, enPreview.toolbar.export];
+    const pageTools = [
+      enPreview.pages.previous,
+      enPreview.actions.invert,
+      enPreview.actions.fullscreen,
+      enPreview.actions.openWindow,
+      enPreview.actions.readerView,
+      enPreview.actions.rotate,
+      enPreview.pageLayout.single,
+      enPreview.pageLayout.double,
+      enPreview.presentation.present,
+      enPreview.toolbar.export,
+    ];
+    const labelOf = (element: Element) => element.querySelector("button")?.getAttribute("aria-label") ?? "";
+    const beside = (before: string[], after: string[]) => {
+      const view = screen.getByTestId("pdf-review-view");
+      const row = view.parentElement as HTMLElement;
+      expect(row.parentElement).toHaveAttribute("data-tour", "project-preview-zoom");
+      const controls = Array.from(row.children);
+      const at = controls.indexOf(view);
+      expect(controls.slice(0, at).map(labelOf)).toEqual(before);
+      expect(controls.slice(at + 1).map(labelOf)).toEqual(after);
+      expect(row.parentElement?.parentElement?.lastElementChild?.querySelector("button")).toHaveAccessibleName(enPreview.actions.settings);
     };
-    atRightEnd();
+    beside(findTools, pageTools);
     expect(screen.getByRole("separator", { name: "Resize the changes panel" })).toHaveClass("resize-handle-col");
     const panel = screen.getByRole("complementary", { name: "Changes (2)" });
     const page = document.getElementById("pdf-review-page") as HTMLElement;
-    expect(screen.getByTestId("pdf-review-view-trigger")).toHaveTextContent("Both");
+    expect(screen.getByTestId("pdf-review-view-both")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByLabelText(zoomLabel(141))).toBeInTheDocument();
 
     pickView("diff");
@@ -265,7 +284,7 @@ describe("PreviewPane with a PDF review", () => {
     expect(screen.queryByLabelText(zoomLabel(141))).toBeNull();
     expect(screen.queryByRole("button", { name: enPreview.outline.open })).toBeNull();
     expect(screen.queryByRole("region", { name: "Change 1" })).toBeNull();
-    atRightEnd();
+    beside([], windowTools);
 
     pickView("both");
     await waitFor(() => expect(page).not.toHaveAttribute("inert"));
@@ -280,7 +299,7 @@ describe("PreviewPane with a PDF review", () => {
     expect(document.querySelector("[data-pdf-scroll-root]")).toBe(scroller);
     expect(viewer.mounts).toBe(1);
     expect(localStorage.getItem("oleafly.pdfReview.view")).toBe("preview");
-    atRightEnd();
+    beside(findTools, pageTools);
   });
 
   it("turns Both off in a narrow preview and shows the view under it", async () => {
@@ -290,28 +309,31 @@ describe("PreviewPane with a PDF review", () => {
     Object.defineProperties(group, { clientWidth: { get: () => width.value }, clientHeight: { value: 800 } });
     await resized();
     await waitFor(() => expect(document.getElementById("pdf-review-dock")).toBeNull());
-    const trigger = screen.getByTestId("pdf-review-view-trigger");
-    expect(trigger).toHaveTextContent("Preview");
+    expect(screen.getByTestId("pdf-review-view")).toHaveAttribute("data-value", "preview");
     expect(usePdfReviewStore.getState().session).toMatchObject({ view: "preview", split: true });
-    fireEvent.keyDown(trigger, { key: "Enter" });
     expect(screen.getByTestId("pdf-review-view-both")).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByTestId("pdf-review-view-preview")).toHaveAttribute("aria-checked", "true");
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     width.value = 500;
+    const tools = document.querySelector('[data-tour="project-preview-zoom"]') as HTMLElement;
+    Object.defineProperty(tools, "clientWidth", { configurable: true, value: NARROW_TOOLS });
     await resized();
-    await waitFor(() => expect(screen.getByTestId("pdf-review-view-trigger")).toHaveTextContent(""));
-    expect(screen.getByRole("button", { name: "Preview" })).toBe(screen.getByTestId("pdf-review-view-trigger"));
+    await waitFor(() => expect(screen.getByTestId("pdf-review-view-preview")).toHaveTextContent(""));
+    expect(screen.getByRole("radio", { name: "Preview" })).toBe(screen.getByTestId("pdf-review-view-preview"));
   });
 
-  it("goes back to the PDF when a view is chosen over the compile log, and Find in Diff opens the PDF first", async () => {
+  it("shows the review tools again when the PDF is chosen over the compile log, and Find in Diff opens the PDF first", async () => {
     await reviewing();
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    const root = screen.getByTestId("preview-pane");
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     await waitFor(() => expect(document.getElementById("pdf-review")).toBeNull());
+    expect(screen.queryByTestId("pdf-review-view")).toBeNull();
+    fireEvent.click(screen.getByTestId("preview-mode-pdf"));
+    expect(await screen.findByTestId("pdf-review-view")).toBeInTheDocument();
     pickView("diff");
     await waitFor(() => expect(document.getElementById("pdf-review-page")).toHaveAttribute("inert"));
-    expect(screen.getByRole("button", { name: enPreview.toolbar.showLogs })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("preview-mode-logs")).toHaveAttribute("aria-checked", "false");
+    expect(root).toHaveAttribute("data-preview-review", "diff");
 
-    const root = screen.getByTestId("preview-pane");
     fireEvent.keyDown(root, { key: "f", metaKey: true });
     await waitFor(() => expect(document.getElementById("pdf-review-page")).not.toHaveAttribute("inert"));
     expect(usePdfReviewStore.getState().session).toMatchObject({ view: "preview", split: false });
@@ -332,15 +354,15 @@ describe("PreviewPane with a PDF review", () => {
     notes.open = true;
     await reviewing();
     const list = await screen.findByTestId("pdf-annotations-dock");
-    const search = screen.getByRole("button", { name: enPreview.search.open });
+    const settings = screen.getByRole("button", { name: enPreview.actions.settings });
     const typeOn = (place: HTMLElement) => {
       place.focus();
       expect(document.activeElement).toBe(place);
       for (const key of ["a", "r", "u", "e"]) fireEvent.keyDown(place, { key });
     };
     typeOn(list);
-    typeOn(search);
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    typeOn(settings);
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     await waitFor(() => expect(document.getElementById("pdf-review")).toBeNull());
     typeOn(screen.getByTestId("preview-pane"));
     expect(actions.decide).not.toHaveBeenCalled();

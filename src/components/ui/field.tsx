@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const LABEL = "text-xs font-medium";
+const LABEL = "block text-xs font-medium";
 
 export function Field({ id, label, children }: Readonly<{ id?: string; label: string; children: ReactNode }>) {
   return (

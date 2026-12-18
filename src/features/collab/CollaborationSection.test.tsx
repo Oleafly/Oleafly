@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   collabAdminMembers: vi.fn(),
   collabServerRefresh: vi.fn(),
   onCollabServerChanged: vi.fn(),
+  oleaflyServerAnswers: vi.fn(),
   serverChanged: null as (() => void) | null,
 }));
 
@@ -36,6 +37,10 @@ vi.mock("@/lib/tauri-collab", async (importOriginal) => ({
   ...mocks,
 }));
 vi.mock("@/hooks/use-tauri-event", () => ({ useTauriEvent: events.useTauriEvent }));
+vi.mock("./default-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./default-server")>()),
+  oleaflyServerAnswers: mocks.oleaflyServerAnswers,
+}));
 
 import { CollaborationSection } from "./CollaborationSection";
 import { useCollabStore } from "./store";
@@ -52,6 +57,7 @@ beforeEach(() => {
   useCollabStore.setState({ servers: [], status: "idle", loadError: null, pending: {}, detached: [] });
   useFilesStore.setState({ projects: [] });
   mocks.collabServerDevices.mockResolvedValue([]);
+  mocks.oleaflyServerAnswers.mockResolvedValue(false);
   mocks.serverChanged = null;
   mocks.onCollabServerChanged.mockImplementation(async (handler: () => void) => {
     mocks.serverChanged = handler;
@@ -180,6 +186,7 @@ describe("CollaborationSection", () => {
     await user.click(await screen.findByRole("button", { name: copy.servers.add }));
     expect(await screen.findByRole("dialog", { name: enCollab.addServer.title })).toBeInTheDocument();
     expect(mocks.collabServerProbe).not.toHaveBeenCalled();
+    expect(mocks.oleaflyServerAnswers).toHaveBeenCalledTimes(1);
   });
 
   it("opens Add server at the server's own address to sign in again", async () => {

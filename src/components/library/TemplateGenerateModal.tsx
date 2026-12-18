@@ -1,74 +1,224 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import {
-  ArrowRight,
-  Bookmark,
-  BookmarkX,
-  Check,
-  Pencil,
-  RefreshCw,
-  Sparkles,
-  Wand2,
-  X,
-} from "lucide-react";
-import { modalCoordinator } from "@oleafly/templates";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkX, Check, Pencil, RotateCcw, Sparkles, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { InlineAlert } from "@/components/ui/inline-alert";
+import { Chip } from "@/components/ui/chip";
+import { CodeBlock } from "@/components/ui/code-block";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { Field } from "@/components/ui/field";
+import { InfoNote } from "@/components/ui/info-hint";
+import { Input } from "@/components/ui/input";
 import { KbdShortcut } from "@/components/ui/kbd";
-import { MODAL_PANEL_SURFACE, modalOverlayClassName } from "@/components/ui/modal-shell";
+import { LanguageTag } from "@/components/ui/language-tag";
+import { ModalShell } from "@/components/ui/modal-shell";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Spinner } from "@/components/ui/spinner";
+import { Stepper } from "@/components/ui/stepper";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-import { ariaKeyShortcuts } from "@/lib/keyboard";
-import { notifyError } from "@/lib/toast";
-import { friendlyHint } from "@/components/ai/chat-errors";
-import { ModelSelector, type ModelSelectorGroup } from "@/components/ai/ModelSelector";
-import { configuredModelGroups } from "@/lib/ai-model-groups";
+import { ChoiceCard } from "@/components/library/ChoiceCard";
+import { CHOICE_ART } from "@/components/library/choice-art";
+import { ComposerPlaceholder } from "@/components/library/template-chat/ComposerPlaceholder";
+import type { TemplateChatStatus } from "@/components/library/template-chat/TemplateChat";
+import type { TemplateContextState } from "@/components/library/template-chat/template-prompt";
+import { forgetTemplateDrafts, templateDraftId } from "@/components/library/template-chat/template-session";
+import type { DraftOutcome, TemplateToolHost } from "@/components/library/template-chat/template-tools";
 import { errorText } from "@/lib/app-error";
+import { formatList } from "@/lib/intl";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { logError } from "@/lib/log";
-import { cancelIsolatedCompile, getConfig, type AppConfig } from "@/lib/tauri";
+import { lazy } from "@/lib/preloadable";
+import { cancelIsolatedCompile } from "@/lib/tauri";
+import { notifyError } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import { useComposerDrafts } from "@/store/composer-drafts";
 import {
+  briefReady,
   compileGeneratedTemplate,
   deleteGeneratedTemplate,
-  generateTemplateAvailable,
-  generateTemplateSource,
+  type DraftedTemplate,
+  type GeneratedTemplate,
+  isWordedChoice,
+  pickedIn,
+  type RequestPart,
+  requestParts,
+  requestText,
+  type RequestWords,
   saveGeneratedTemplate,
-  type ParsedTemplate,
+  TEMPLATE_KIND_ORDER,
+  TEMPLATE_KINDS,
+  type TemplateBrief,
+  type TemplateEngine,
+  type TemplateEngineChoice,
+  templateFromDraft,
+  type TemplateKind,
+  type TemplateOptionGroup,
 } from "@/features/template-generate";
-import { Spinner } from "@/components/ui/spinner";
-import { CodeBlock } from "@/components/ui/code-block";
-import { SELECTED_BORDER } from "@/components/ui/selected-border";
 
-type Phase = "prompt" | "loading" | "result";
+const TemplateChat = lazy(() =>
+  import("@/components/library/template-chat/TemplateChat").then((module) => ({ default: module.TemplateChat })),
+);
+
+type Step = "kind" | "details" | "review";
 type View = "preview" | "code";
 
-const ENGINE_LABELS: Record<ParsedTemplate["engine"], string> = {
-  xetex: "TECTONIC",
-  typst: "TYPST",
-  markdown: "PANDOC",
+const STEPS: readonly Step[] = ["kind", "details", "review"];
+const ENGINE_NAMES: Record<TemplateEngine, string> = { xetex: "LaTeX", typst: "Typst", markdown: "Markdown" };
+const ENGINE_LANGUAGES: Record<TemplateEngine, string> = { xetex: "latex", typst: "typst", markdown: "markdown" };
+const ENGINE_CHOICES: readonly TemplateEngineChoice[] = ["auto", "xetex", "typst", "markdown"];
+const PREVIEW_ENGINES: ReadonlySet<TemplateEngine> = new Set(["xetex", "typst"]);
+const KIND_ART: Record<TemplateKind, string> = {
+  paper: CHOICE_ART.templatePaper,
+  report: CHOICE_ART.templateReport,
+  cv: CHOICE_ART.templateCv,
+  letter: CHOICE_ART.templateLetter,
+  slides: CHOICE_ART.templateSlides,
+  poster: CHOICE_ART.templatePoster,
+  newsletter: CHOICE_ART.templateNewsletter,
+  other: CHOICE_ART.templateOther,
 };
+const NEW_BRIEF: TemplateBrief = { kind: "paper", engine: "auto", picked: {}, notes: "" };
+const NO_CHAT: TemplateChatStatus = { started: false, working: false, canSend: false };
+const TITLE_ID = "generate-template-title";
 
-const PREVIEW_ENGINES: ReadonlySet<ParsedTemplate["engine"]> = new Set(["xetex", "typst"]);
+interface Version {
+  number: number;
+  template: GeneratedTemplate;
+  png: string | null;
+  log: string;
+  compiled: boolean | null;
+  savedId: string | null;
+}
 
-function SkeletonPage({ dim }: Readonly<{ dim?: boolean }>) {
+function newSession(): string {
+  return crypto.randomUUID();
+}
+
+function SkeletonPage() {
   return (
-    <div
-      className={cn(
-        "flex h-full min-h-0 items-stretch justify-center rounded-xl bg-zinc-200 p-8 transition-opacity duration-300",
-        dim ? "opacity-60" : "opacity-100",
-      )}
-    >
+    <div className="flex h-full min-h-0 items-stretch justify-center rounded-xl bg-zinc-200 p-8">
       <div className="skeleton-shimmer flex w-full max-w-md flex-col gap-3 rounded-sm bg-white p-8 shadow-sm">
         <div className="mx-auto mt-4 h-3 w-1/2 rounded bg-zinc-200" />
         <div className="mx-auto h-2.5 w-1/3 rounded bg-zinc-100" />
         <div className="mt-6 h-2 w-full rounded bg-zinc-100" />
         <div className="h-2 w-11/12 rounded bg-zinc-100" />
         <div className="h-2 w-4/5 rounded bg-zinc-100" />
-        <div className="mt-4 h-2.5 w-1/4 rounded bg-zinc-200" />
-        <div className="h-2 w-full rounded bg-zinc-100" />
-        <div className="h-2 w-11/12 rounded bg-zinc-100" />
       </div>
     </div>
   );
+}
+
+function StepFooter({ children }: Readonly<{ children: ReactNode }>) {
+  return <div className="flex shrink-0 items-center justify-between gap-3 border-t px-6 py-3.5">{children}</div>;
+}
+
+function ReviewFooter({
+  started,
+  drafted,
+  savedId,
+  saving,
+  using,
+  onStartOver,
+  onBack,
+  onSave,
+  onUnsave,
+  onUse,
+}: Readonly<{
+  started: boolean;
+  drafted: boolean;
+  savedId: string | null;
+  saving: boolean;
+  using: boolean;
+  onStartOver: () => void;
+  onBack: () => void;
+  onSave: () => void;
+  onUnsave: (id: string) => void;
+  onUse: () => void;
+}>) {
+  const { t } = useTranslation(["common", "library"]);
+  return (
+    <StepFooter>
+      {started ? (
+        <Button variant="secondary" data-testid="template-generate-start-over" onClick={onStartOver}>
+          <RotateCcw className="size-4" />
+          {t(($) => $.library.generate.review.startOver)}
+        </Button>
+      ) : (
+        <Button variant="secondary" onClick={onBack}>
+          <ArrowLeft className="size-4" />
+          {t(($) => $.common.actions.back)}
+        </Button>
+      )}
+      {started && (
+        <div className="flex items-center gap-3">
+          {savedId ? (
+            <Button variant="secondary" className="group" disabled={saving} onClick={() => onUnsave(savedId)}>
+              <Check className="size-4 text-emerald-500 group-hover:hidden" />
+              <BookmarkX className="hidden size-4 text-destructive group-hover:block" />
+              <span className="group-hover:hidden">{t(($) => $.library.generate.saved)}</span>
+              <span className="hidden group-hover:inline">{t(($) => $.library.generate.unsave)}</span>
+            </Button>
+          ) : (
+            <Button variant="secondary" data-testid="template-generate-save" disabled={!drafted || saving} onClick={onSave}>
+              {saving ? <Spinner /> : <Bookmark className="size-4" />}
+              {t(($) => $.library.generate.save)}
+            </Button>
+          )}
+          <Button disabled={!drafted || using || saving} data-testid="template-generate-use" onClick={onUse}>
+            {t(($) => $.library.generate.use)}
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
+      )}
+    </StepFooter>
+  );
+}
+
+function CloseConfirmation({
+  open,
+  busy,
+  onConfirm,
+  onCancel,
+}: Readonly<{ open: boolean; busy: boolean; onConfirm: () => void; onCancel: () => void }>) {
+  const { t } = useTranslation(["library"]);
+  const words = busy
+    ? {
+        title: t(($) => $.library.generate.closing.generatingTitle),
+        description: t(($) => $.library.generate.closing.generatingDescription),
+        confirm: t(($) => $.library.generate.closing.generatingConfirm),
+        cancel: t(($) => $.library.generate.closing.generatingCancel),
+      }
+    : {
+        title: t(($) => $.library.generate.closing.unsavedTitle),
+        description: t(($) => $.library.generate.closing.unsavedDescription),
+        confirm: t(($) => $.library.generate.closing.unsavedConfirm),
+        cancel: t(($) => $.library.generate.closing.unsavedCancel),
+      };
+  return (
+    <ConfirmationDialog
+      open={open}
+      destructive
+      title={words.title}
+      description={words.description}
+      confirmLabel={words.confirm}
+      cancelLabel={words.cancel}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
+  );
+}
+
+function placed(parts: readonly RequestPart[]): (RequestPart & { at: number })[] {
+  let at = 0;
+  return parts.map((part) => {
+    const entry = { ...part, at };
+    at += part.text.length;
+    return entry;
+  });
+}
+
+function sameStatus(left: TemplateChatStatus, right: TemplateChatStatus): boolean {
+  return left.started === right.started && left.working === right.working && left.canSend === right.canSend;
 }
 
 export function TemplateGenerateModal({
@@ -81,586 +231,586 @@ export function TemplateGenerateModal({
   onSaved: () => void;
 }>) {
   const { t } = useTranslation(["common", "library"]);
-  const examples = [
-    t(($) => $.library.generate.examples.workshopPaper),
-    t(($) => $.library.generate.examples.resume),
-    t(($) => $.library.generate.examples.coverLetter),
-    t(($) => $.library.generate.examples.newsletter),
-    t(($) => $.library.generate.examples.poster),
-  ];
-  const steps = [
-    t(($) => $.library.generate.steps.understanding),
-    t(($) => $.library.generate.steps.layout),
-    t(($) => $.library.generate.steps.drafting),
-    t(($) => $.library.generate.steps.rendering),
-  ];
-  const [phase, setPhase] = useState<Phase>("prompt");
-  const [description, setDescription] = useState("");
-  const [runPrompt, setRunPrompt] = useState("");
-  const [loadingStep, setLoadingStep] = useState(0);
-  const [parsed, setParsed] = useState<ParsedTemplate | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>("kind");
+  const [brief, setBrief] = useState<TemplateBrief>(NEW_BRIEF);
+  const [session, setSession] = useState(newSession);
+  const [chat, setChat] = useState<TemplateChatStatus>(NO_CHAT);
+  const [versions, setVersions] = useState<readonly Version[]>([]);
+  const [shown, setShown] = useState(0);
+  const [compiling, setCompiling] = useState(0);
   const [view, setView] = useState<View>("preview");
-  const [previewPng, setPreviewPng] = useState<string | null>(null);
-  const [compileLog, setCompileLog] = useState("");
+  const [renaming, setRenaming] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [using, setUsing] = useState(false);
-  const [editingDescription, setEditingDescription] = useState(false);
-  const [modelGroups, setModelGroups] = useState<ModelSelectorGroup[]>([]);
-  const [genProvider, setGenProvider] = useState("");
-  const [genModel, setGenModel] = useState("");
-  const runSeqRef = useRef(0);
-  const stepTimersRef = useRef<number[]>([]);
+  const [confirmingClose, setConfirmingClose] = useState(false);
+  const [confirmingStartOver, setConfirmingStartOver] = useState(false);
+  const versionsRef = useRef<readonly Version[]>([]);
+  const shownRef = useRef(0);
+  const sessionRef = useRef(session);
+  const prefilledRef = useRef("");
+  sessionRef.current = session;
+  const version = versions[shown] as Version | undefined;
+  const started = chat.started;
 
-  const clearStepTimers = useCallback(() => {
-    for (const id of stepTimersRef.current) window.clearTimeout(id);
-    stepTimersRef.current = [];
+  const keepVersions = useCallback((next: readonly Version[]) => {
+    versionsRef.current = next;
+    setVersions(next);
+  }, []);
+  const showVersion = useCallback((index: number) => {
+    shownRef.current = index;
+    setShown(index);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    setPhase("prompt");
-    setDescription("");
-    setRunPrompt("");
-    setLoadingStep(0);
-    setParsed(null);
-    setError(null);
+  const reset = useCallback(() => {
+    setStep("kind");
+    setBrief(NEW_BRIEF);
+    setSession(newSession());
+    setChat(NO_CHAT);
+    keepVersions([]);
+    showVersion(0);
+    setCompiling(0);
     setView("preview");
-    setPreviewPng(null);
-    setCompileLog("");
+    setRenaming(false);
     setSaving(false);
-    setSaved(false);
     setUsing(false);
-    setEditingDescription(false);
-    runSeqRef.current += 1;
-    clearStepTimers();
-    void getConfig()
-      .then((cfg: AppConfig) => {
-        const groups = configuredModelGroups({
-          keys: cfg.ai_keys ?? {},
-          customProviders: cfg.ai_custom_providers ?? [],
-          providerModels: cfg.ai_provider_models ?? {},
-        });
-        setModelGroups(groups);
-        const active = groups.find((g) => g.id === cfg.ai_provider);
-        const provider = active ?? groups[0];
-        if (!provider) return;
-        const model =
-          provider.models.find((m) => m.id === cfg.ai_model) ?? provider.models[0];
-        setGenProvider(provider.id);
-        setGenModel(model.id);
-      })
-      .catch(() => {});
-  }, [open, clearStepTimers]);
+    setConfirmingClose(false);
+    setConfirmingStartOver(false);
+    prefilledRef.current = "";
+  }, [showVersion, keepVersions]);
 
   useEffect(() => {
-    if (!open) return;
-    const id = modalCoordinator.add(document.activeElement as HTMLElement | null);
-    return () => {
-      modalCoordinator.remove(id)?.focus({ preventScroll: true });
-    };
-  }, [open]);
+    if (open) reset();
+    else forgetTemplateDrafts(sessionRef.current);
+  }, [open, reset]);
 
-  useEffect(() => () => clearStepTimers(), [clearStepTimers]);
+  const submit = useCallback(
+    async (draft: DraftedTemplate): Promise<DraftOutcome | null> => {
+      const owner = sessionRef.current;
+      const template = templateFromDraft(draft);
+      setCompiling((count) => count + 1);
+      const result = await compileGeneratedTemplate(template)
+        .catch((error: unknown) => ({ png: null, log: errorText(error instanceof Error ? error.message : String(error)) }))
+        .finally(() => setCompiling((count) => Math.max(0, count - 1)));
+      if (sessionRef.current !== owner) return null;
+      const compiled = PREVIEW_ENGINES.has(template.engine) ? result.png !== null : null;
+      const number = versionsRef.current.length + 1;
+      keepVersions([...versionsRef.current, { number, template, png: result.png, log: result.log, compiled, savedId: null }]);
+      showVersion(number - 1);
+      setRenaming(false);
+      return { version: number, compiled, log: result.log };
+    },
+    [showVersion, keepVersions],
+  );
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  const host = useMemo<TemplateToolHost>(() => ({ submit: (draft) => submitRef.current(draft) }), []);
+  const snapshot = useCallback((): TemplateContextState => {
+    const current = versionsRef.current[shownRef.current];
+    return {
+      versions: versionsRef.current.length,
+      shown: current ? { number: current.number, template: current.template, compiled: current.compiled } : null,
+    };
+  }, []);
+  const onChatStatus = useCallback((next: TemplateChatStatus) => {
+    setChat((current) => (sameStatus(current, next) ? current : next));
+  }, []);
+
+  const choiceLabel = useCallback(
+    (id: string) => (isWordedChoice(id) ? t(($) => $.library.generate.details.choices[id]) : id),
+    [t],
+  );
+  const engineLabel = (engine: TemplateEngineChoice) =>
+    engine === "auto" ? t(($) => $.library.generate.details.automatic) : ENGINE_NAMES[engine];
+  const kindName = useCallback((kind: TemplateKind) => t(($) => $.library.generate.kind.names[kind]), [t]);
+  const groupLabel = useCallback((group: TemplateOptionGroup) => t(($) => $.library.generate.details.groups[group.id]), [t]);
+  const words = useMemo<RequestWords>(
+    () => ({
+      sentence: (key, values) => t(($) => $.library.generate.request[key], values),
+      kind: kindName,
+      format: (engine) => ENGINE_NAMES[engine],
+      group: (id) => t(($) => $.library.generate.details.groups[id]),
+      choice: choiceLabel,
+      list: (items) => formatList(items, { type: "unit", style: "short" }),
+    }),
+    [choiceLabel, kindName, t],
+  );
+  const request = useMemo(() => requestParts(brief, words), [brief, words]);
 
   if (!open) return null;
 
-  const compilePreview = async (
-    result: Awaited<ReturnType<typeof generateTemplateSource>>,
-  ): Promise<{ png: string | null; log: string }> => {
-    try {
-      const compiled = await compileGeneratedTemplate(result);
-      return { png: compiled.png, log: compiled.log };
-    } catch (e) {
-      return { png: null, log: errorText(e instanceof Error ? e.message : String(e)) };
+  const busy = chat.working || compiling > 0;
+  const savedId = version?.savedId ?? null;
+  const unsaved = version !== undefined && savedId === null;
+
+  const endSession = () => {
+    if (compiling > 0) {
+      void cancelIsolatedCompile().catch((error: unknown) => logError("stop template compile", error));
     }
+    forgetTemplateDrafts(session);
   };
 
-  const reportGenerateFailure = (e: unknown) => {
-    clearStepTimers();
-    setPhase("prompt");
-    const raw = e instanceof Error ? e.message : String(e);
-    const hint = friendlyHint(raw, undefined, "settings");
-    setError(hint ?? raw);
+  const close = () => {
+    endSession();
+    setConfirmingClose(false);
+    onClose();
   };
 
-  const startLoadingSteps = (live: () => boolean) => {
-    stepTimersRef.current = [
-      window.setTimeout(() => live() && setLoadingStep((s) => Math.max(s, 1)), 1_100),
-      window.setTimeout(() => live() && setLoadingStep((s) => Math.max(s, 2)), 2_600),
-    ];
+  const requestClose = () => {
+    if (busy || unsaved) setConfirmingClose(true);
+    else close();
   };
 
-  const generate = async (prompt: string) => {
-    const text = prompt.trim();
-    if (!text || phase === "loading") return;
-    const seq = ++runSeqRef.current;
-    const live = () => runSeqRef.current === seq;
-    setError(null);
-    if (!(await generateTemplateAvailable())) {
-      if (live()) setError(t(($) => $.library.generate.noProvider));
-      return;
+  const startOver = () => {
+    endSession();
+    reset();
+  };
+
+  const ready = briefReady(brief);
+  const goReview = () => {
+    const text = requestText(request);
+    if (text !== prefilledRef.current) {
+      useComposerDrafts.getState().setText(templateDraftId(session), text);
+      prefilledRef.current = text;
     }
-    if (!live()) return;
-    setRunPrompt(text);
-    setPhase("loading");
-    setLoadingStep(0);
-    setParsed(null);
-    setPreviewPng(null);
-    setCompileLog("");
-    setSaved(false);
-    setEditingDescription(false);
-    clearStepTimers();
-    startLoadingSteps(live);
-    try {
-      const result = await generateTemplateSource(
-        text,
-        genProvider && genModel ? { providerId: genProvider, modelId: genModel } : undefined,
-      );
-      if (!live()) return;
-      clearStepTimers();
-      setLoadingStep(3);
-      const { png, log } = await compilePreview(result);
-      if (!live()) return;
-      setParsed(result);
-      setPreviewPng(png);
-      setCompileLog(log);
-      setView(png ? "preview" : "code");
-      setPhase("result");
-    } catch (e) {
-      if (live()) reportGenerateFailure(e);
-    }
+    setStep("review");
   };
 
-  const unsave = async () => {
-    if (!parsed || saving) return;
+  const patchVersion = (patch: Partial<Version>) =>
+    keepVersions(versionsRef.current.map((entry, index) => (index === shown ? { ...entry, ...patch } : entry)));
+
+  const save = async (): Promise<string | null> => {
+    if (!version) return null;
+    if (version.savedId) return version.savedId;
     setSaving(true);
     try {
-      await deleteGeneratedTemplate(parsed.slug);
-      setSaved(false);
+      const id = await saveGeneratedTemplate(version.template, version.png);
+      patchVersion({ savedId: id });
       onSaved();
-    } catch (e) {
-      notifyError("remove the template", e, t(($) => $.library.generate.removeFailed));
+      return id;
+    } catch (error) {
+      notifyError("save the template", error, t(($) => $.library.generate.saveFailed));
+      return null;
     } finally {
       setSaving(false);
     }
   };
 
-  const save = async (): Promise<boolean> => {
-    if (!parsed || saving) return saved;
-    if (saved) return true;
+  const unsave = async (id: string) => {
     setSaving(true);
     try {
-      await saveGeneratedTemplate(parsed, previewPng);
-      setSaved(true);
+      await deleteGeneratedTemplate(id);
+      patchVersion({ savedId: null });
       onSaved();
-      return true;
-    } catch (e) {
-      notifyError("save the template", e, t(($) => $.library.generate.saveFailed));
-      return false;
+    } catch (error) {
+      notifyError("remove the template", error, t(($) => $.library.generate.removeFailed));
     } finally {
       setSaving(false);
     }
   };
 
   const applyTemplate = async () => {
-    if (!parsed || using) return;
     setUsing(true);
     try {
-      const ok = await save();
-      if (!ok) return;
-      const id = parsed.slug;
-      onClose();
+      const id = await save();
+      if (!id) return;
+      close();
       window.dispatchEvent(new CustomEvent("oleafly:use-template", { detail: { id } }));
     } finally {
       setUsing(false);
     }
   };
 
-  const close = () => {
-    runSeqRef.current += 1;
-    if (phase === "loading" && loadingStep >= 3) {
-      void cancelIsolatedCompile().catch((error: unknown) =>
-        logError("stop template compile", error),
-      );
-    }
-    onClose();
+  const pick = (group: TemplateOptionGroup, id: string) => {
+    const chosen = pickedIn(brief, group);
+    let next: readonly string[] = [id];
+    if (group.many) next = chosen.includes(id) ? chosen.filter((entry) => entry !== id) : [...chosen, id];
+    setBrief({ ...brief, picked: { ...brief.picked, [group.id]: next } });
   };
 
-  const header = (
-    <div className="flex items-center justify-between border-b px-5 py-3.5">
-      <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <Sparkles className="size-5" />
-        </span>
-        <div>
-          <h2 id="generate-template-title" className="text-base font-semibold leading-tight">
-            {t(($) => $.library.generate.title)}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {t(($) => $.library.generate.subtitle)}
-          </p>
-        </div>
-      </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-7"
-        onClick={close}
-        aria-label={t(($) => $.common.actions.close)}
-      >
-        <X className="size-4" />
-      </Button>
+  const stepper = (
+    <div className="shrink-0 border-b px-6 py-2.5">
+      <Stepper
+        ariaLabel={t(($) => $.library.generate.steps.label)}
+        current={STEPS.indexOf(step)}
+        onStepChange={started ? undefined : (index) => setStep(STEPS[index])}
+        steps={STEPS.map((id) => ({ id, label: t(($) => $.library.generate.steps[id]) }))}
+      />
     </div>
   );
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="generate-template-title"
-      data-testid="template-generate-modal"
-      className={modalOverlayClassName()}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div
-        className={cn(
-          MODAL_PANEL_SURFACE,
-          "flex h-[min(88vh,820px)] w-full max-w-5xl flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none dark:bg-popover",
-        )}
-      >
-        {header}
+  const kindStep = (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+        <h3 className="text-sm font-medium">{t(($) => $.library.generate.kind.question)}</h3>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="template-generate-kinds">
+          {TEMPLATE_KIND_ORDER.map((kind) => (
+            <ChoiceCard
+              key={kind}
+              compact
+              testId={`template-generate-kind-${kind}`}
+              image={KIND_ART[kind]}
+              title={kindName(kind)}
+              description={t(($) => $.library.generate.kind.hints[kind])}
+              pressed={brief.kind === kind}
+              onClick={() => setBrief({ ...NEW_BRIEF, kind, engine: brief.engine, notes: brief.notes })}
+              onDoubleClick={() => setStep("details")}
+            />
+          ))}
+        </div>
+      </div>
+      <StepFooter>
+        <InfoNote className="text-xs leading-4.5">{t(($) => $.library.generate.hint)}</InfoNote>
+        <Button data-testid="template-generate-next" onClick={() => setStep("details")}>
+          {t(($) => $.common.actions.next)}
+          <ArrowRight className="size-4" />
+        </Button>
+      </StepFooter>
+    </>
+  );
 
-        {phase === "prompt" && (
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
-            <div className="rounded-xl border-2 border-primary/60 bg-background p-4">
-              <Textarea
-                autoFocus
-                data-testid="template-generate-input"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                    e.preventDefault();
-                    void generate(description);
-                  }
-                }}
-                placeholder={t(($) => $.library.generate.promptPlaceholder)}
-                rows={6}
-                className="min-h-32 w-full resize-none border-0 bg-transparent p-0 text-base shadow-none"
+  const freeform = brief.kind === "other";
+  const detailsStep = (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
+        <div className="grid grid-cols-2 gap-6">
+          <div className="flex min-w-0 flex-col gap-4">
+            <Field label={t(($) => $.library.generate.details.format)}>
+              <SegmentedControl<TemplateEngineChoice>
+                size="sm"
+                ariaLabel={t(($) => $.library.generate.details.format)}
+                value={brief.engine}
+                onValueChange={(engine) => setBrief({ ...brief, engine })}
+                options={ENGINE_CHOICES.map((engine) => ({ value: engine, label: engineLabel(engine), testId: `template-generate-engine-${engine}` }))}
               />
-              <div className="mt-3 flex items-center justify-end gap-2">
-                {modelGroups.length > 0 && (
-                  <ModelSelector
-                    providerId={genProvider}
-                    modelId={genModel}
-                    groups={modelGroups}
-                    contentClassName="z-[100]"
-                    onChange={(providerId, modelId) => {
-                      setGenProvider(providerId);
-                      setGenModel(modelId);
-                    }}
-                  />
-                )}
-                <Button
-                  data-testid="template-generate-run"
-                  disabled={!description.trim()}
-                  aria-keyshortcuts={ariaKeyShortcuts("Mod-Enter")}
-                  onClick={() => void generate(description)}
-                >
-                  <Wand2 className="size-4" />
-                  {t(($) => $.library.generate.run)}
-                  <KbdShortcut
-                    aria-hidden
-                    keys="Mod-Enter"
-                    size="sm"
-                    kbdClassName="bg-primary-foreground/20 text-primary-foreground"
-                  />
-                </Button>
-              </div>
-            </div>
-
-            {error && (
-              <InlineAlert bordered size="sm" className="p-3">
-                {error}
-              </InlineAlert>
-            )}
-
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">
-                {t(($) => $.library.generate.examplesTitle)}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2.5">
-                {examples.map((example) => (
-                  <button
-                    key={example}
-                    type="button"
-                    onClick={() => setDescription(example)}
-                    className={cn(
-                      "rounded-full border px-4 py-2 text-sm transition-colors",
-                      description === example
-                        ? cn(SELECTED_BORDER, "bg-primary/10 text-primary")
-                        : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-                    )}
-                  >
-                    {example}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-auto flex items-start gap-3 rounded-xl border border-dashed p-4 text-sm leading-relaxed text-muted-foreground">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                <Sparkles className="size-4" />
-              </span>
-              <p>
-                <Trans
-                  ns="library"
-                  i18nKey={($) => $.library.generate.note}
-                  components={{ useTemplate: <span className="font-semibold text-foreground" /> }}
-                />
-              </p>
-            </div>
-          </div>
-        )}
-
-        {phase === "loading" && (
-          <div className="flex min-h-0 flex-1 gap-8 overflow-hidden p-6">
-            <div className="min-h-0 w-1/2 shrink-0">
-              <SkeletonPage />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col justify-center gap-5 pr-4">
-              <p className="flex items-center gap-2.5 text-lg font-medium">
-                <Spinner size="lg" className="text-primary" />
-                <span className="ai-shimmer !text-lg">{t(($) => $.library.generate.loading)}</span>
-              </p>
-              <div className="rounded-xl border px-4 py-3 text-sm italic text-muted-foreground">
-                {t(($) => $.library.generate.quotedPrompt, { prompt: runPrompt })}
-              </div>
-              <ol className="flex flex-col gap-3.5">
-                {steps.map((label, i) => {
-                  const done = i < loadingStep || (loadingStep >= 3 && i < 3);
-                  const active = i === loadingStep;
-                  return (
-                    <li key={label} className="flex items-center gap-3 text-base">
-                      {done ? (
-                        <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                          <Check className="size-4" />
-                        </span>
-                      ) : (
-                        <span
-                          className={cn(
-                            "flex size-7 items-center justify-center rounded-full border text-sm tabular-nums",
-                            active
-                              ? "border-primary text-primary"
-                              : "border-muted-foreground/30 text-muted-foreground",
-                          )}
-                        >
-                          {i + 1}
-                        </span>
-                      )}
-                      <span className={done || active ? "text-foreground" : "text-muted-foreground"}>
-                        {label}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
-        )}
-
-        {phase === "result" && parsed && (
-          <>
-            <div className="flex min-h-0 flex-1 gap-8 overflow-hidden p-6">
-              <div className="flex min-h-0 w-1/2 shrink-0 flex-col gap-3">
-                <div className="flex w-fit items-center gap-1 rounded-lg border bg-background p-0.5">
-                  <button
-                    type="button"
-                    data-testid="template-generate-view-preview"
-                    onClick={() => setView("preview")}
-                    className={cn(
-                      "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-                      view === "preview"
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {t(($) => $.library.generate.viewPreview)}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="template-generate-view-code"
-                    onClick={() => setView("code")}
-                    className={cn(
-                      "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-                      view === "code"
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {t(($) => $.library.generate.viewSource)}
-                  </button>
-                </div>
-                <div className="min-h-0 flex-1 overflow-hidden">
-                  {view === "code" ? (
-                    <CodeBlock
-                      code={parsed.source}
-                      className="h-full"
-                      preClassName="h-full whitespace-pre-wrap rounded-xl bg-background p-4 pr-10 text-xs text-muted-foreground"
-                    />
-                  ) : null}
-                  {view !== "code" && (previewPng ? (
-                    <div className="flex h-full items-start justify-center overflow-auto rounded-xl bg-zinc-200 p-6">
-                      <img
-                        src={previewPng}
-                        alt={t(($) => $.library.generate.previewAlt)}
-                        className="max-w-full rounded-sm bg-white shadow-md"
-                      />
-                    </div>
-                  ) : (
-                    <div className="relative h-full">
-                      <SkeletonPage dim />
-                      <p className="absolute inset-x-0 bottom-4 mx-auto w-fit rounded-full bg-black/70 px-3.5 py-1.5 text-xs text-white backdrop-blur-sm">
-                        {PREVIEW_ENGINES.has(parsed.engine)
-                          ? t(($) => $.library.generate.compileFailed)
-                          : t(($) => $.library.generate.previewUnsupported)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-                    <Sparkles className="size-3.5" /> {t(($) => $.library.generate.badge)}
-                  </span>
-                  <span className="rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {ENGINE_LABELS[parsed.engine]}
-                  </span>
-                </div>
-                <h3 className="text-2xl font-semibold leading-tight">{parsed.name}</h3>
-                {PREVIEW_ENGINES.has(parsed.engine) && !previewPng && (
-                  <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-600 dark:text-amber-400">
-                    {t(($) => $.library.generate.compileWarning)}
-                    {compileLog && (
-                      <details className="mt-2">
-                        <summary className="cursor-pointer text-xs font-medium">
-                          {t(($) => $.library.generate.compileLog)}
-                        </summary>
-                        <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-background p-2 text-xs text-muted-foreground">
-                          {compileLog}
-                        </pre>
-                      </details>
-                    )}
-                  </div>
-                )}
-                {editingDescription ? (
-                  <Textarea
-                    autoFocus
-                    value={parsed.description}
-                    rows={3}
-                    onChange={(e) =>
-                      setParsed((p) => (p ? { ...p, description: e.target.value } : p))
-                    }
-                    onBlur={() => setEditingDescription(false)}
-                    className="text-sm"
-                  />
-                ) : (
-                  <p className="text-base leading-relaxed text-muted-foreground">
-                    {parsed.description || t(($) => $.library.generate.noDescription)}
-                  </p>
-                )}
-                {parsed.tags.length > 0 && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      {t(($) => $.library.generate.includes)}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {parsed.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md bg-muted px-3 py-1.5 text-sm text-foreground"
-                        >
-                          {tag}
-                        </span>
+            </Field>
+            {TEMPLATE_KINDS[brief.kind].groups.map((group) => {
+              const label = groupLabel(group);
+              const chosen = pickedIn(brief, group);
+              return (
+                <Field key={group.id} label={label}>
+                  {group.many ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.choices.map((id) => (
+                        <Chip key={id} pressed={chosen.includes(id)} onClick={() => pick(group, id)}>
+                          {choiceLabel(id)}
+                        </Chip>
                       ))}
                     </div>
-                  </div>
-                )}
-                <div className="grid grid-cols-2 gap-4 rounded-xl border p-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">
-                      {t(($) => $.library.generate.category)}
-                    </p>
-                    <p className="mt-0.5 text-base font-medium">{parsed.category}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">
-                      {t(($) => $.library.generate.engine)}
-                    </p>
-                    <p className="mt-0.5 text-base font-medium">{ENGINE_LABELS[parsed.engine]}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setEditingDescription((v) => !v)}
-                  className="flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Pencil className="size-3.5" />
-                  {t(($) => $.library.generate.editDescription)}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-t px-6 py-4">
-              <Button
-                variant="outline"
-                disabled={phase !== "result"}
-                onClick={() => void generate(runPrompt || description)}
-              >
-                <RefreshCw className="size-4" />
-                {t(($) => $.library.generate.regenerate)}
-              </Button>
-              <div className="flex items-center gap-3">
-                {saved ? (
-                  <Button
-                    variant="outline"
-                    className="group"
-                    disabled={saving}
-                    onClick={() => void unsave()}
-                  >
-                    <Check className="size-4 text-emerald-500 group-hover:hidden" />
-                    <BookmarkX className="hidden size-4 text-destructive group-hover:block" />
-                    <span className="group-hover:hidden">{t(($) => $.library.generate.saved)}</span>
-                    <span className="hidden group-hover:inline">
-                      {t(($) => $.library.generate.unsave)}
-                    </span>
-                  </Button>
+                  ) : (
+                    <SegmentedControl
+                      size="sm"
+                      ariaLabel={label}
+                      value={chosen[0]}
+                      onValueChange={(id) => pick(group, id)}
+                      options={group.choices.map((id) => ({ value: id, label: choiceLabel(id) }))}
+                    />
+                  )}
+                </Field>
+              );
+            })}
+          </div>
+          <div className="min-w-0">
+            <Field id="template-generate-notes" label={freeform ? t(($) => $.library.generate.details.describe) : t(($) => $.library.generate.details.notes)}>
+              <Textarea
+                id="template-generate-notes"
+                data-testid="template-generate-input"
+                autoFocus={freeform}
+                value={brief.notes}
+                rows={6}
+                onChange={(event) => setBrief({ ...brief, notes: event.target.value })}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && ready) {
+                    event.preventDefault();
+                    goReview();
+                  }
+                }}
+                placeholder={
+                  freeform ? t(($) => $.library.generate.details.describePlaceholder) : t(($) => $.library.generate.details.notesPlaceholder)
+                }
+                className="min-h-40 resize-none text-sm"
+              />
+            </Field>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <section aria-labelledby="template-generate-request-title" className="rounded-xl border bg-card p-4">
+            <h3 id="template-generate-request-title" className="mb-2 text-xs font-medium text-muted-foreground">
+              {t(($) => $.library.generate.details.requestTitle)}
+            </h3>
+            <p data-testid="template-generate-request" className="text-sm leading-relaxed">
+              {placed(request).map((part) =>
+                part.chosen ? (
+                  <mark key={part.at} className="rounded bg-primary/15 px-0.5 text-foreground">
+                    {part.text}
+                  </mark>
                 ) : (
-                  <Button
-                    variant="outline"
-                    data-testid="template-generate-save"
-                    disabled={saving}
-                    onClick={() => void save()}
-                  >
-                    {saving ? <Spinner /> : <Bookmark className="size-4" />}
-                    {t(($) => $.library.generate.save)}
-                  </Button>
-                )}
-                <Button disabled={using || saving} onClick={() => void applyTemplate()}>
-                  {t(($) => $.library.generate.use)}
-                  <ArrowRight className="size-4" />
-                </Button>
-              </div>
-            </div>
-          </>
+                  <span key={part.at}>{part.text}</span>
+                ),
+              )}
+            </p>
+          </section>
+          <p className="text-xs text-muted-foreground">{t(($) => $.library.generate.details.requestHint)}</p>
+        </div>
+      </div>
+      <StepFooter>
+        <Button variant="secondary" onClick={() => setStep("kind")}>
+          <ArrowLeft className="size-4" />
+          {t(($) => $.common.actions.back)}
+        </Button>
+        <Button
+          data-testid="template-generate-review"
+          disabled={!ready}
+          aria-keyshortcuts={ariaKeyShortcuts("Mod-Enter")}
+          onClick={goReview}
+        >
+          {t(($) => $.library.generate.details.toReview)}
+          <ArrowRight className="size-4" />
+          <KbdShortcut aria-hidden keys="Mod-Enter" size="sm" kbdClassName="bg-primary-foreground/20 text-primary-foreground" />
+        </Button>
+      </StepFooter>
+    </>
+  );
+
+  const summary = [
+    kindName(brief.kind),
+    engineLabel(brief.engine),
+    ...TEMPLATE_KINDS[brief.kind].groups.flatMap((group) => {
+      const chosen = pickedIn(brief, group).map((id) => choiceLabel(id));
+      if (group.many) return chosen;
+      return chosen.map((choice) => t(($) => $.library.generate.review.summary, { group: groupLabel(group), choice }));
+    }),
+  ];
+
+  const intro = (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <h3 className="text-lg font-semibold">{t(($) => $.library.generate.review.heading)}</h3>
+      <ul
+        aria-label={t(($) => $.library.generate.steps.details)}
+        className="m-0 flex list-none flex-wrap items-center justify-center gap-1.5 p-0"
+      >
+        {summary.map((text) => (
+          <li key={text}>
+            <Chip onClick={() => setStep("details")}>{text}</Chip>
+          </li>
+        ))}
+        <li>
+          <Chip data-testid="template-generate-change" onClick={() => setStep("details")}>
+            <Pencil />
+            {t(($) => $.library.generate.review.edit)}
+          </Chip>
+        </li>
+      </ul>
+    </div>
+  );
+
+  const selectVersion = (index: number) => {
+    showVersion(index);
+    setRenaming(false);
+  };
+
+  const previewBody = (() => {
+    if (!version) return <SkeletonPage />;
+    if (view === "code") {
+      return (
+        <CodeBlock
+          code={version.template.source}
+          className="h-full"
+          preClassName="h-full overflow-auto whitespace-pre-wrap rounded-xl border bg-muted/40 p-4 pr-10 text-xs text-muted-foreground"
+        />
+      );
+    }
+    if (version.png) {
+      return (
+        <div className="flex h-full items-start justify-center overflow-auto rounded-xl bg-zinc-200 p-6">
+          <img src={version.png} alt={t(($) => $.library.generate.previewAlt)} className="max-w-full rounded-sm bg-white shadow-md" />
+        </div>
+      );
+    }
+    return (
+      <div className="relative h-full">
+        <SkeletonPage />
+        <p className="absolute inset-x-0 bottom-4 mx-auto w-fit rounded-full bg-black/70 px-3.5 py-1.5 text-xs text-white backdrop-blur-sm">
+          {version.compiled === null ? t(($) => $.library.generate.previewUnsupported) : t(($) => $.library.generate.compileFailed)}
+        </p>
+      </div>
+    );
+  })();
+
+  const statusLine = (() => {
+    if (compiling > 0) {
+      return (
+        <span className="flex items-center gap-1.5 text-muted-foreground">
+          <Spinner size="xs" />
+          {t(($) => $.library.generate.review.compiling)}
+        </span>
+      );
+    }
+    if (!version) return null;
+    return (
+      <>
+        {version.compiled !== null && (
+          <Badge variant={version.compiled ? "success" : "warning"} data-testid="template-generate-result">
+            {version.compiled ? t(($) => $.library.generate.review.compiled) : t(($) => $.library.generate.review.notCompiled)}
+          </Badge>
+        )}
+        <LanguageTag language={ENGINE_LANGUAGES[version.template.engine]} label={ENGINE_NAMES[version.template.engine]} />
+      </>
+    );
+  })();
+
+  const previewPane = (
+    <section
+      aria-label={t(($) => $.library.generate.viewPreview)}
+      data-testid="template-generate-preview"
+      className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 border-r p-5"
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <SegmentedControl<View>
+          size="sm"
+          className="col-start-2"
+          ariaLabel={t(($) => $.library.generate.viewPreview)}
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: "preview", label: t(($) => $.library.generate.viewPreview), testId: "template-generate-view-preview" },
+            { value: "code", label: t(($) => $.library.generate.viewSource), testId: "template-generate-view-code" },
+          ]}
+        />
+        {versions.length > 1 && (
+          <div className="col-start-3 flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+            <span className="text-xs text-muted-foreground">{t(($) => $.library.generate.review.versions)}</span>
+            {versions.map((entry, index) => (
+              <Chip
+                key={entry.number}
+                pressed={index === shown}
+                aria-label={t(($) => $.library.generate.review.version, { n: entry.number })}
+                onClick={() => selectVersion(index)}
+              >
+                {entry.number}
+              </Chip>
+            ))}
+          </div>
         )}
       </div>
-    </div>
+      <div className="min-h-0 flex-1 overflow-hidden">{previewBody}</div>
+      <div className="flex min-h-6 items-center gap-2 text-xs">{statusLine}</div>
+    </section>
+  );
+
+  const reviewStep = (
+    <>
+      <div className={cn("flex min-h-0 flex-1", !started && "justify-center overflow-y-auto")}>
+        {started && previewPane}
+        <div
+          className={cn(
+            "flex flex-col",
+            started ? "min-h-0 w-[26rem] shrink-0" : "my-auto w-full max-w-2xl gap-4 px-6 py-8",
+          )}
+        >
+          {!started && intro}
+          <Suspense fallback={<ComposerPlaceholder />}>
+            <TemplateChat
+              key={session}
+              session={session}
+              host={host}
+              snapshot={snapshot}
+              placeholder={
+                versions.length > 0
+                  ? t(($) => $.library.generate.review.changePlaceholder)
+                  : t(($) => $.library.generate.review.placeholder)
+              }
+              onStatus={onChatStatus}
+            />
+          </Suspense>
+          {!started && chat.canSend && (
+            <p className="text-center text-xs text-muted-foreground">{t(($) => $.library.generate.review.attachHint)}</p>
+          )}
+        </div>
+      </div>
+      <ReviewFooter
+        started={started}
+        drafted={version !== undefined}
+        savedId={savedId}
+        saving={saving}
+        using={using}
+        onStartOver={() => setConfirmingStartOver(true)}
+        onBack={() => setStep("details")}
+        onSave={() => void save()}
+        onUnsave={(id) => void unsave(id)}
+        onUse={() => void applyTemplate()}
+      />
+    </>
+  );
+
+  const body: Record<Step, ReactNode> = { kind: kindStep, details: detailsStep, review: reviewStep };
+  const editing = renaming && version?.savedId === null;
+
+  return (
+    <>
+      <ModalShell
+        open
+        onClose={requestClose}
+        closeLabel={t(($) => $.common.actions.close)}
+        labelledBy={TITLE_ID}
+        testId="template-generate-modal"
+        animated
+        className="flex h-[min(88vh,820px)] w-full max-w-5xl flex-col overflow-hidden dark:bg-popover"
+      >
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <Sparkles className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <h2 id={TITLE_ID} className={cn("min-w-0 truncate text-base font-semibold leading-tight", editing && "sr-only")}>
+                  {version ? version.template.name : t(($) => $.library.generate.title)}
+                </h2>
+                {editing && (
+                  <Input
+                    autoFocus
+                    aria-label={t(($) => $.library.generate.review.name)}
+                    value={version.template.name}
+                    onChange={(event) => patchVersion({ template: { ...version.template, name: event.target.value } })}
+                    onBlur={() => setRenaming(false)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") setRenaming(false);
+                    }}
+                    className="h-8 w-72"
+                  />
+                )}
+                {version && !version.savedId && !editing && (
+                  <Button
+                    variant="ghost"
+                    size="icon-compact"
+                    aria-label={t(($) => $.library.generate.review.rename)}
+                    onClick={() => setRenaming(true)}
+                  >
+                    <Pencil />
+                  </Button>
+                )}
+              </div>
+              {!version && <p className="text-xs text-muted-foreground">{t(($) => $.library.generate.subtitle)}</p>}
+            </div>
+          </div>
+          <Button variant="ghost" size="icon" className="size-7 shrink-0" onClick={requestClose} aria-label={t(($) => $.common.actions.close)}>
+            <X className="size-4" />
+          </Button>
+        </div>
+        {stepper}
+        {body[step]}
+      </ModalShell>
+      <CloseConfirmation open={confirmingClose} busy={busy} onConfirm={close} onCancel={() => setConfirmingClose(false)} />
+      <ConfirmationDialog
+        open={confirmingStartOver}
+        destructive
+        title={t(($) => $.library.generate.startOver.title)}
+        description={t(($) => $.library.generate.startOver.description)}
+        confirmLabel={t(($) => $.library.generate.startOver.confirm)}
+        cancelLabel={t(($) => $.library.generate.startOver.cancel)}
+        onConfirm={startOver}
+        onCancel={() => setConfirmingStartOver(false)}
+      />
+    </>
   );
 }

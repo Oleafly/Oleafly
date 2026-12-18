@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "日志",
-    "showLogs": "显示编译日志",
-    "showPdf": "显示 PDF 预览",
     "askAi": "询问 AI",
     "more": "更多预览控制",
     "duration": "{{seconds}} 秒",
     "failed": "失败",
     "compiledWithErrors": "编译完成，但有错误。",
     "compiledWithWarnings": "编译完成，但有警告",
-    "compiledSuccessfully": "编译成功"
+    "compiledSuccessfully": "编译成功",
+    "resultIn": "{{result}}，用时 {{time}}",
+    "export": "导出"
   },
   "pageLayout": {
     "group": "页面布局",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "下载图片",
     "downloadPdf": "下载 PDF",
-    "downloadDisplayedPdf": "下载当前显示的 PDF",
     "downloadStalePdf": "下载过期（非当前）的 PDF。",
     "saveImage": "将图片保存到项目",
     "savePdf": "将 PDF 保存到项目",
     "invert": "反转 PDF 预览颜色。",
-    "restoreColors": "恢复颜色",
     "readerView": "阅读视图",
-    "exitReaderView": "退出阅读视图",
     "rotate": "顺时针旋转",
-    "rotateTooltip": "顺时针旋转 PDF（90°）。当前为 {{degrees}}°。",
     "openWindow": "在新窗口中打开 PDF",
     "keepAbove": "保持在主窗口之上",
     "hideToolbar": "隐藏工具栏",
@@ -307,5 +303,9 @@
     "end": "结束放映",
     "blank": "观众屏幕已清空。按 B 显示幻灯片。",
     "toggleBlank": "清空观众屏幕"
+  },
+  "modes": {
+    "label": "预览模式",
+    "pdf": "PDF"
   }
 }

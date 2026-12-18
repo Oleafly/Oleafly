@@ -344,7 +344,12 @@ A Lucide icon that is newer than the pinned lucide-react goes in
 `ui/extra-icons.ts`, made with `createLucideIcon` from the upstream SVG so it
 takes the same props and class names as the others. Delete it there once
 lucide-react ships it. Chat uses `MessagesCircle` from there, and the
-annotation review button uses `PencilSparkles`.
+annotation review button uses `PencilSparkles`. Two icons there are not newer
+Lucide icons. `DocumentPdf` is a page with the letters PDF, drawn in Lucide's
+stroke style. It marks the PDF view at the top, the PDF tab of the preview and
+Export as PDF (`FileTypeIcon` draws it for `kind="pdf"`). `FileCode2` is
+Lucide's earlier drawing of a page with code brackets. The source view button
+uses it, because its brackets sit level with the letters of `DocumentPdf`.
 
 A tile that starts something, with an icon, a name and a short hint, is a
 `TileButton` from `ui/tile-button.tsx`, such as a new note's starters or the
@@ -379,6 +384,9 @@ string. It splits the string into keycaps, with symbols on macOS and the key
 names of the interface language elsewhere. `lib/keyboard.ts` does the
 formatting: `keyText` for plain text such as an announcement, `keyTokens` for
 keycaps and `ariaKeyShortcuts` for the attribute. Don't format keys by hand.
+Keycaps come in four sizes. Inside an `xs` button use `size="xs"` with
+`className="gap-0.5"`, so the caps stay well under the button's height; `sm`
+fits a `sm` or default button.
 
 Removed and added text use the diff colours, `bg-diff-delete` and
 `bg-diff-insert`, with `-strong` for the change that's selected or hovered.
@@ -428,7 +436,21 @@ A section that folds open is a `CollapsibleSection` from `ui/collapsible-section
 By default it's a bordered card with the chevron at the far end, as in Settings.
 `variant="group"` drops the card for a small grey heading with the chevron in
 front. Use it for groups inside a list, like the Annotations panel's AI review,
-Your annotations, Needs placing and Done.
+Your annotations, Needs placing and Done. `variant="row"` is a plain row with
+the chevron in front and a title at normal size, for folding rows that sit
+together in one list, like the assistant's tools in Settings.
+
+Its body slides open and shut, and so does every other part that folds. The
+slide is `Collapse` from `ui/collapse.tsx`. Put it where `{open && <div>…</div>}`
+would go, as `<Collapse open={open} className="…">`. The id, test id and classes
+you pass land on the body, as they did on that div, and nothing is left in the
+page while it is closed. `keepMounted` keeps the body mounted and hidden for a
+body that holds state, and `keepMounted="shell"` keeps only the empty region. A
+class that places the fold in its parent, such as `basis-full`, goes in
+`wrapperClassName`. The slide stops under reduced motion.
+
+A short note under a list or a form, such as where another setting lives, is an
+`InfoNote` from `ui/info-hint.tsx`: small muted text with an info icon in front.
 
 A formatting toolbar that has to fit its width renders its controls through
 `ToolbarOverflow` from `ui/toolbar-overflow.tsx`. Each `ToolbarControl` has a
@@ -474,13 +496,18 @@ last, from the end of the row. Every toolbar shares one fit:
 container ref, the `shown` and `hidden` controls and the `collapsed` flag, and
 `ToolbarMore` draws the More button and its menu.
 
-A tool group that should sit in the middle of a toolbar row, like the PDF
-preview's, measures with `useAvailableWidth({ centered: true })`. Its slot
-stays `flex-1` between the row's left and right ends, and the hook returns the
-width left once the wider side is mirrored on the other, plus `insetLeft` and
-`insetRight` padding that centres the slot on the row. When every control fits
-in that width the group is centred; when it doesn't, use `fullWidth` instead so
-no space is left empty while controls fold into More.
+A tool group that sits in the middle of a toolbar row, like the PDF preview's,
+is a `flex-1` slot between the row's left and right ends, with one inner
+`mx-auto` row that holds the tools and their More button. The fit measures the
+slot, so the tools get all the room between the two ends, and the inner row
+centres them in it. The preview bar is three such parts: the Logs and PDF tabs
+on the left, the tools in the middle and the settings button on the right. Every
+tool is a bar control with a `foldOrder`, so its More button shows only when
+something doesn't fit.
+
+`useAvailableWidth()` returns a container ref and that container's width, for a
+part that changes its look at a width, such as the preview bar hiding the word
+Logs.
 
 A small action group, like the terminal's Split, New, Close and Settings
 buttons, is a `ToolbarGroup` from `ui/toolbar-group.tsx`. It's one bordered
@@ -560,7 +587,9 @@ The editor's file tabs, the skill chips above the assistant composer and any
 other strip that scrolls sideways with its scrollbar hidden but isn't a
 `TabsList` use `hooks/use-sideways-scroll.ts`. `useSidewaysScroll` makes a
 mouse wheel scroll the strip sideways and scrolls the active item into view
-when it changes or is added. `useScrollEdges`, which `useSidewaysScroll` also
+when it changes or is added, or when the strip changes width. It moves only the
+strip. `scrollIntoView` would also scroll the page around it, so a tab strip
+inside a long page must never call it. `useScrollEdges`, which `useSidewaysScroll` also
 runs, marks the strip with `data-overflow-start` or `data-overflow-end` while
 items are hidden past an edge. Put `SIDEWAYS_FADE` on the strip to fade those
 edges out instead of cutting the last label off. A strip that fits gets no
@@ -582,7 +611,8 @@ A suggestion list that opens under or over a text field, such as the `@` and
 `/` menus in the assistant composer, is a `Listbox` of `ListboxOption`s from
 `ui/listbox.tsx`, with a `ListboxHeading` above each group. The options never
 take focus. The field keeps it and points at the highlighted option. The host
-places the list with `className`.
+places the list with `className`. A list inside a popup that has its own
+surface takes `bare`, which drops the list's border, shadow and blur.
 
 A row in a tree, such as an outline heading or a file, is a `TreeRow`
 from `ui/tree-row.tsx`. It indents by `depth` and has a label button, a
@@ -622,7 +652,11 @@ Menus, dropdowns and popovers use the `FROSTED` surface from `lib/utils.ts`, the
 same one as the assistant's input. It is solid on Linux, and wherever the
 system can't blur or the reader asks for less transparency. Every menu takes
 it, hand-built ones too: selection menus, listboxes, floating toolbars and
-context menus. None uses a solid `bg-popover`. Toolbar menu rows all start at
+context menus. None uses a solid `bg-popover`. A blur only sees what its
+nearest blurred ancestor painted, so never nest two frosted surfaces: a menu
+that opens outside a frosted card is a sibling of that card, as the composer's
+`/` and `@` menus are, and a part inside a frosted popup draws no blur of its
+own. Toolbar menu rows all start at
 the same left edge, with no inset, so their icons line up. Menu item labels stay on one line; the menu widens to fit the longest one.
 
 A download is a `DownloadButton` from `ui/download-button.tsx`, a round primary
@@ -675,7 +709,10 @@ and spans the row's full height, so the bar slides between views and always
 stands on the bottom line. The assistant's tab bar marks its open tab the same
 way, with the bar stretched under the tab's icon and title instead of a filled
 pill. In the top bar, the assistant and terminal buttons carry the same bar on
-the toolbar's bottom border while their pane is open.
+the toolbar's bottom border while their pane is open. The PDF preview bar marks
+every toggle that is on the same way, such as the outline, Find, dark mode,
+reader view and the page layout in use. A toggle there has no filled
+background.
 
 Every colour choice uses Oleafly's own picker, never the system one.
 `ColorPickerPanel` from `ui/color-picker-panel.tsx` is the picker itself: a
@@ -810,7 +847,7 @@ A label over a form control is a `Field` from `ui/field.tsx`. Pass the
 control's `id` and the label points at it. Leave `id` out when the field holds
 controls that name themselves, like a segmented control or a row of chips.
 Anything that belongs under the control, like the Regular expression checkbox
-under a snippet's trigger, goes in as a child after it.
+under a snippet's trigger, goes in as a child after it. The label is a block, so the gap under it is the same whether it is a real `<label>` (when you pass `id`) or a plain caption.
 
 A plain filter box at the top of a panel, with a search icon and a clear
 button, is a `SearchField` from `ui/search-field.tsx`. Clearing it puts focus
@@ -1277,9 +1314,10 @@ selection row (Comment, Delete, Replace, Insert, and Comment for coauthors when
 comments are open) already on the kind picked. It shows the quote and its
 place in the source in an amber strip, a `SegmentedControl` to change the kind
 without losing the text, the field, and for comments and regions a row of
-`Chip` toggles for the requested revision. Save is ⌘↵, and Save and revise or
-Save and apply is ⇧⌘↵. Esc or a click outside closes it, and a written draft
-comes back from the toast's Restore. The parts that show an annotation, the
+`Chip` toggles for the requested revision. Its buttons are Discard, Save and
+apply (⇧⌘↵) for the kinds that change the text, and Save (⌘↵). Discard, Esc or
+a click outside closes it, and a written draft comes back from the toast's
+Restore. The parts that show an annotation, the
 number pill, kind tag, state badge, the change and the pin bubble, live in
 `preview/annotation-parts.tsx`.
 
@@ -1394,6 +1432,14 @@ on its right, or on its left when nothing is on the right.
 pane layout, and the editor, the PDF and the assistant each draw the toggle only
 when they are it. When no pane touches the sidebar, the top bar shows it.
 
+The sidebar slides open and shut. `useSidebarSlide` in
+`layout/sidebar-slide.tsx` runs the slide from the pane group that holds the
+sidebar. It animates each panel's `flex-grow` from the size the panel had to
+the size the panel library gives it, so the editor and the PDF follow without
+a jump. While the sidebar opens, its content keeps its full width and comes in
+from the edge. When it closes, a copy of it shrinks in the same place and is
+then removed. Nothing moves under reduced motion.
+
 The editor's file tabs use the same groups. `EditorGroups` in `editor/groups/`
 loads on the first drag or split, or when a project with saved groups opens.
 The layout is saved per project under `oleafly.editor.groups.<project>`,
@@ -1406,11 +1452,12 @@ click or focus inside it focuses its group. All editors share one
 with it between groups. Both panes take `groupMinimum()` and `splitRoom()` from
 `layout/tab-group-room.ts`.
 
-`AiToolsDialog` in `ai/header/` lists the tools a scope can use, with Enable
-all and Disable all, and refetches the list every time it opens. Producers
-mount it through `LazyAiToolsDialog`, which renders nothing while the dialog is
-closed. It takes `open`, `onOpenChange`, the scope's tool `groups` and an
-optional `onOpen`.
+The assistant's tools are set in Settings > AI > Tools, and the Tools button in
+the assistant's header opens that tab. `AssistantTools` in `settings/ai/` lists
+them by group: a full-width search field with one switch beside it, then a card
+of folding rows, one for each group, with its count and its own switch. The top
+switch is on while any tool is on. Turning it off turns every tool off, and
+turning it on turns them all on.
 
 A message sent while a run is busy waits at the end of the timeline as a
 dashed bubble, aligned right and at most 80% of the column wide.
@@ -1684,13 +1731,40 @@ few as a row of segments on a muted track. It is drawn from the same
 Settings tabs look the same in both themes; never restyle one without the other. It is a radio group: the chosen
 segment is checked and is the only tab stop, the arrow keys move and choose,
 and Home and End jump to the ends. With `iconOnly`, each segment keeps its
-label as its name and shows it in a tooltip. The chosen segment gets the
+label as its name and shows it in a tooltip. One option can set `iconOnly` for
+itself, which wins over the control's: the preview's Logs tab drops its word in
+a narrow bar this way while PDF keeps its own. The chosen segment gets the
 background fill, never a ring. Sizes are `sm` (1.5rem) and `default`
 (1.75rem). An option can be `disabled`, with a `disabledReason` shown in a
 tooltip. It keeps `aria-disabled` instead of the native attribute, so the
 tooltip still opens in every engine. It ignores clicks, leaves the tab order and
 is skipped by the arrow keys, Home and End. The Diff tab and git diff tabs both take their layout pair from `useDiffLayoutControl` in `editor/diff/diff-toolbar.tsx`, Unified first, then Split. `ToolSegmentedControl` and the
 other hand-built switches move onto it later.
+An option can carry a `badge`, drawn after its label and kept when the control
+shows only icons, and an `ariaLabel` when its name should say more than its
+label. The preview's Logs tab uses both: the badge is the compile result, and
+the name reads "Logs, Compiled with warnings". An option's `keys` show in its
+tooltip and are set as `aria-keyshortcuts`. The top bar's Source, Split and PDF
+switch is a `SegmentedControl` with icons only, so its chosen view carries the
+accent like every other tab.
+
+`Stepper` from `ui/stepper.tsx` shows where someone is in a short run of
+steps, as in Generate a template. It's an ordered list of numbered marks and
+labels joined by a rule. A finished step shows a tick, and with `onStepChange`
+it's a button that goes back to that step. The current step has
+`aria-current="step"`. Steps ahead are plain text. It has no strings of its
+own, so pass `steps` and an `ariaLabel`.
+
+`PageStepper` from `ui/page-stepper.tsx` is the page control of a paged view:
+Previous, the page number as a field, "of 12" and Next, on the same pill track
+as a segmented control. The field takes digits only. Enter leaves the field,
+and `onCommit` runs when it loses focus, so the owner decides what a bad number
+does. `step` is how far Previous and Next move, 2 in a two-page spread.
+`compact` leaves out the total and puts "Page 3 of 12" in a tooltip.
+`pageStepperWidth(pages, total)` is the width a fitted toolbar should keep for
+it, with or without the total. The focused field gets a filled background and
+no border. Previous and Next show a filled circle while they can be pressed and
+go plain at the first and last page.
 
 `LevelSlider` from `ui/level-slider.tsx` picks one of a few ordered levels, such
 as the reasoning effort. Its heading shows the label, the chosen level and an

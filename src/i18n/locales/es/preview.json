@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Registros",
-    "showLogs": "Mostrar los registros de compilación",
-    "showPdf": "Mostrar la vista previa del PDF",
     "askAi": "Preguntar a la IA",
     "more": "Más controles de la vista previa",
     "duration": "{{seconds}} s",
     "failed": "Falló",
     "compiledWithErrors": "Compilado con errores",
     "compiledWithWarnings": "Compilado con advertencias",
-    "compiledSuccessfully": "Compilado correctamente"
+    "compiledSuccessfully": "Compilado correctamente",
+    "resultIn": "{{result}} en {{time}}",
+    "export": "Exportar"
   },
   "pageLayout": {
     "group": "Disposición de las páginas",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Descargar la imagen",
     "downloadPdf": "Descargar el PDF",
-    "downloadDisplayedPdf": "Descargar el PDF que se muestra",
     "downloadStalePdf": "Descargar el PDF desactualizado",
     "saveImage": "Guardar la imagen en el proyecto",
     "savePdf": "Guardar el PDF en el proyecto",
     "invert": "Invertir los colores de la vista previa del PDF",
-    "restoreColors": "Restaurar los colores",
     "readerView": "Vista de lectura",
-    "exitReaderView": "Salir de la vista de lectura",
     "rotate": "Girar a la derecha",
-    "rotateTooltip": "Girar el PDF a la derecha (90°). Ahora está a {{degrees}}°",
     "openWindow": "Abrir el PDF en una ventana nueva",
     "keepAbove": "Mantener sobre la ventana principal",
     "hideToolbar": "Ocultar la barra de herramientas",
@@ -309,5 +305,9 @@
     "end": "Terminar la presentación",
     "blank": "La pantalla del público está en negro. Pulsa B para mostrar las diapositivas.",
     "toggleBlank": "Poner en negro la pantalla del público"
+  },
+  "modes": {
+    "label": "Modo de vista previa",
+    "pdf": "PDF"
   }
 }

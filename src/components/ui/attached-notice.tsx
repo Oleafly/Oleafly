@@ -17,6 +17,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { useOverflowing } from "@/hooks/use-overflowing";
 import { cn } from "@/lib/utils";
+import { Collapse } from "@/components/ui/collapse";
 
 type AttachedNoticeGroup = "environment" | "attention";
 export type AttachedNoticeTone = "neutral" | "warning" | "error";
@@ -220,9 +221,9 @@ function AttachedNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
         </div>
       </div>
       {item.body !== undefined && (
-        <div id={bodyId} hidden={minimized} className="max-h-[min(24rem,40vh)] overflow-y-auto pb-1 pl-7">
+        <Collapse open={!minimized} keepMounted id={bodyId} className="max-h-[min(24rem,40vh)] overflow-y-auto pb-1 pl-7">
           {item.body}
-        </div>
+        </Collapse>
       )}
     </div>
   );
@@ -359,14 +360,15 @@ function ApprovalNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
             </p>
           )}
         </div>
-        {detail && open && (
-          <div
+        {detail && (
+          <Collapse
+            open={open}
             id={detailId}
             data-testid={detail.testId}
             className="max-h-[min(24rem,40vh)] overflow-y-auto px-1 pb-2 pt-1"
           >
             {detail.content}
-          </div>
+          </Collapse>
         )}
       </div>
     </fieldset>

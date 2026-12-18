@@ -2127,7 +2127,7 @@ async fn turning_desktop_apps_off_while_a_dialog_is_open_says_they_are_off() {
     assert!(outcome.is_error);
     assert_eq!(
         outcome.text,
-        "Computer Use is off. The user can turn it on in Settings > Integrations > Computer Use."
+        "Computer Use is off. The user can turn it on in Settings > AI Assistant > Computer Use."
     );
     assert!(!f.launcher.tools().contains(&"click".to_string()));
 }

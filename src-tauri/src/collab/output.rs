@@ -388,14 +388,14 @@ fn read_files_blocking(compiled: &CompiledOutput) -> Result<OutputRead, CollabEr
     else {
         return Ok(OutputRead::Outdated);
     };
-    let pdf = match std::fs::read(&pdf_path) {
-        Ok(bytes) => bytes,
+    let (pdf, output_id) = match crate::compiled_output::read(&pdf_path) {
+        Ok(read) => read,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             return Ok(OutputRead::Outdated)
         }
         Err(error) => return Err(CollabError::Io(error.to_string())),
     };
-    if crate::document_engine::fingerprint_compile_output(&pdf) != compiled.output_id {
+    if output_id != compiled.output_id {
         return Ok(OutputRead::Outdated);
     }
     let read = compiled

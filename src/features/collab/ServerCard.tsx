@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Activity, AppWindow, LogIn, LogOut, Server, ShieldCheck, Trash2 } from "lucide-react";
+import { Activity, AppWindow, LogIn, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import { PublishedNotesList } from "./PublishedNotesList";
 import { canManageServer, toServerRole, type ServerRole } from "./roles";
 import { useCollabStore } from "./store";
 import { useConnectionTest, type ConnectionTest } from "./use-connection-test";
+import { ServerAvatar } from "./ServerAvatar";
 
 function RoleBadge({ role }: Readonly<{ role: ServerRole }>) {
   const { t } = useTranslation(["collab"]);
@@ -181,11 +182,7 @@ export function ServerCard({
         title={server.name}
         description={server.url}
         leading={
-          <Avatar
-            person={{ id: serverId, name: server.name, imageUrl: server.icon_url }}
-            size="md"
-            fallbackIcon={<Server />}
-          />
+          <ServerAvatar url={server.url} id={serverId} name={server.name} imageUrl={server.icon_url} />
         }
         open={open}
         onOpenChange={setOpen}

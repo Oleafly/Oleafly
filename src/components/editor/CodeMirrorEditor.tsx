@@ -18,6 +18,7 @@ import { stickyScrollFor } from "@oleafly/editor/sticky-scroll";
 import { emacsModeExtension } from "@oleafly/editor/emacs-mode";
 import { markdownFormatKeymap } from "./markdown-keymap";
 import {
+  setGoToLineHost,
   setSpellHost,
   setBibKeysProvider,
   setEditorErrorReporter,
@@ -31,6 +32,7 @@ import {
 } from "@oleafly/editor";
 import { setWysiwygTranslator, type WysiwygTranslator } from "@oleafly/wysiwyg";
 import { i18n } from "@/i18n";
+import { useGoToLineStore } from "@/store/go-to-line";
 import { createLinkedTableLinter } from "./cm/linked-table-linter";
 import { createPreflightLinter } from "./cm/preflight-linter";
 import { createTypstPackageHintLinter } from "./cm/typst-package-hints";
@@ -134,6 +136,12 @@ const wysiwygMessage: WysiwygTranslator = (key, params) =>
 setEditorTranslator(packageMessage);
 setEditorErrorReporter((scope, error) => void logError(scope, error));
 setWysiwygTranslator(wysiwygMessage);
+
+setGoToLineHost((view) => {
+  if (view !== getEditorView()) return false;
+  useGoToLineStore.getState().show();
+  return true;
+});
 
 setSpellHost({
   t: packageMessage,

@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "Assistant IA",
-      "content": "Configurez les fournisseurs, les modèles, les identifiants et les serveurs MCP que l'assistant peut utiliser."
+      "content": "Configurez les fournisseurs, les modèles, les identifiants, Computer Use pour les agents et les serveurs MCP que l'assistant peut utiliser."
     },
     "compiler": {
       "title": "Compilateur",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Intégrations",
-      "content": "Connectez l'hébergement Git (GitHub, GitLab, Codeberg et d'autres), alphaXiv, Zotero, la recherche de citations, Computer Use pour les agents et le serveur MCP local d'Oleafly."
+      "content": "Connectez l'hébergement Git (GitHub, GitLab, Codeberg et d'autres), alphaXiv, Zotero, la recherche de citations et le serveur MCP local d'Oleafly."
     },
     "shortcuts": {
       "title": "Raccourcis clavier",

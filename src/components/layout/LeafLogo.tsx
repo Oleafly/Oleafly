@@ -5,8 +5,14 @@ import { appIconQuill, useSettingsStore } from "@/store/settings";
 export const QUILL_PATH =
   "M21 2C6 2 4 16 3 22h1.998c.666-3.333 2.333-5.166 5.002-5.5 4-.5 7-4 8-7l-1.5-1 1-1c1-1 2.004-2.5 3.5-5.5z";
 
-export function LeafLogo({ className }: Readonly<{ className?: string }>) {
-  const colours = useSettingsStore((state) => appIconQuill(state.appIcon));
+export const COLOURFUL_QUILL = appIconQuill("pastel");
+
+export function LeafLogo({
+  className,
+  colours: fixed,
+}: Readonly<{ className?: string; colours?: readonly string[] }>) {
+  const chosen = useSettingsStore((state) => appIconQuill(state.appIcon));
+  const colours = fixed ?? chosen;
   const gradient = `leaf-${useId()}`;
   const blended = colours.length > 1;
   return (

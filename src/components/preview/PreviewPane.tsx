@@ -3,7 +3,8 @@ import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
 import { previewIdentity } from "@/lib/compile-checkpoint";
-import { detachPreview } from "@/lib/compile-preview";
+import { holdCompiledBytes } from "@/lib/compiled-pdf";
+import { detachPreview, subscribeCompileLogRequests, takeCompileLogRequest } from "@/lib/compile-preview";
 import { holdForwardJumps, type PreviewForwardJump } from "@/lib/preview-forward";
 import { lazy } from "@/lib/preloadable";
 import { loadNamespace } from "@/i18n";
@@ -40,6 +41,7 @@ function useCompiledCandidate(): SurfaceDocument | null {
     return { bytes: pdfBytes, checkpoint, identity: previewIdentity(checkpoint, pdfBytes) };
   }, [checkpoint, pdfBytes]);
   previous.current = candidate;
+  useEffect(() => (candidate ? holdCompiledBytes(candidate.bytes) : undefined), [candidate]);
   return candidate;
 }
 
@@ -54,6 +56,14 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
   const zenLogsShown = useRef(false);
   const tourTabRef = useRef<PreviewTab | null>(null);
   const candidate = useCompiledCandidate();
+
+  useEffect(() => {
+    const showLog = () => {
+      if (takeCompileLogRequest()) setTab("logs");
+    };
+    showLog();
+    return subscribeCompileLogRequests(showLog);
+  }, []);
 
   useEffect(() => {
     if (zenLogsRequested) {

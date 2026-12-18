@@ -23,6 +23,7 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
+import { InfoNote } from "@/components/ui/info-hint";
 
 async function resetOpenProjectLocale(locale: string): Promise<boolean> {
   const { projectId, projectDictionaryLocale } = useFilesStore.getState();
@@ -167,9 +168,7 @@ export function DictionaryDownloads() {
         )}
       </div>
 
-      <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
-        {t(($) => $.settings.downloads.dictionaries.note)}
-      </p>
+      <InfoNote>{t(($) => $.settings.downloads.dictionaries.note)}</InfoNote>
     </div>
   );
 }

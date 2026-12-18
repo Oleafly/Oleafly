@@ -15,8 +15,8 @@ import {
   ArrowRight,
   Check,
   CircleArrowDown,
+  FileDown,
   FileText,
-  FileUp,
   FolderInput,
   Hash,
   NotebookPen,
@@ -255,16 +255,12 @@ function useGridColumns(): number {
 
 interface TemplateFilters {
   category: string;
-  atsOnly: boolean;
-  offlineOnly: boolean;
   engine: string;
   q: string;
 }
 
 function matchesTemplateFilters(t: TemplateInfo, filters: TemplateFilters): boolean {
   if (filters.category !== "All" && (t.category || "Other") !== filters.category) return false;
-  if (filters.atsOnly && t.ats_profile !== "friendly") return false;
-  if (filters.offlineOnly && !t.assets_ready) return false;
   if (filters.engine !== "all" && t.document_engine !== filters.engine) return false;
   if (
     filters.q &&
@@ -553,8 +549,6 @@ export function NewProjectDialog({
   }, [templates, swatchFor]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("All");
-  const [atsOnly, setAtsOnly] = useState(false);
-  const [offlineOnly, setOfflineOnly] = useState(false);
   const [engine, setEngine] = useState<"all" | TemplateInfo["document_engine"]>("all");
   const [setup, setSetup] = useState<{ active: boolean; label: string }>({
     active: false,
@@ -580,8 +574,6 @@ export function NewProjectDialog({
       setColor(null);
       setSearch("");
       setCategory("All");
-      setAtsOnly(false);
-      setOfflineOnly(false);
       setEngine("all");
       setSetup({ active: false, label: "" });
     }
@@ -657,10 +649,10 @@ export function NewProjectDialog({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return templates.filter((t) =>
-      matchesTemplateFilters(t, { category, atsOnly, offlineOnly, engine, q }),
+      matchesTemplateFilters(t, { category, engine, q }),
     );
-  }, [templates, search, category, atsOnly, offlineOnly, engine]);
-  const filterKey = JSON.stringify([search, category, atsOnly, offlineOnly, engine]);
+  }, [templates, search, category, engine]);
+  const filterKey = JSON.stringify([search, category, engine]);
   const shownFilterKey = useRef(filterKey);
   useLayoutEffect(() => {
     if (shownFilterKey.current === filterKey) return;
@@ -761,7 +753,7 @@ export function NewProjectDialog({
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 border-b px-4 py-2.5">
+        <div className="flex items-center gap-2 px-5 pt-3">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -792,35 +784,6 @@ export function NewProjectDialog({
               { value: "calepin", label: t("dialog.engineCalepin") },
             ]}
           />
-          <Tooltip label={t("dialog.atsTooltip")}>
-            <button
-              type="button"
-              onClick={() => setAtsOnly((v) => !v)}
-              className={cn(
-                "flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors",
-                atsOnly
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  : "border-border text-muted-foreground hover:bg-accent",
-              )}
-            >
-              <Check className={cn("size-3", !atsOnly && "opacity-0")} /> {t("dialog.atsFriendly")}
-            </button>
-          </Tooltip>
-          <Tooltip label={t("dialog.offlineTooltip")}>
-            <button
-              type="button"
-              data-testid="template-offline-filter"
-              onClick={() => setOfflineOnly((v) => !v)}
-              className={cn(
-                "flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors",
-                offlineOnly
-                  ? "border-sky-500/40 bg-sky-500/15 text-sky-600 dark:text-sky-400"
-                  : "border-border text-muted-foreground hover:bg-accent",
-              )}
-            >
-              <Check className={cn("size-3", !offlineOnly && "opacity-0")} /> {t("dialog.offlineFilter")}
-            </button>
-          </Tooltip>
         </div>
 
         <div
@@ -1049,7 +1012,7 @@ export function NewProjectDialog({
                 data-tour-hide
                 onClick={onImportTemplate}
               >
-                <FileUp className="size-3.5" /> {t("dialog.importTemplate")}
+                <FileDown className="size-3.5" /> {t("dialog.importTemplate")}
               </Button>
             )}
             {step === 1 && onGenerateWithAi && (

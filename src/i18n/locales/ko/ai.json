@@ -350,12 +350,6 @@
     "messages_other": "메시지 {{count}}개",
     "deleteAriaLabel": "{{title}} 삭제",
     "deleteTitle": "채팅 삭제",
-    "relative": {
-      "justNow": "방금",
-      "minutes": "{{count}}분 전",
-      "hours": "{{count}}시간 전",
-      "days": "{{count}}일 전"
-    },
     "skipped_other": "채팅 {{count}}개를 불러오지 못했습니다. 디스크에는 그대로 남아 있습니다.",
     "openFailed": "이 채팅을 열지 못했습니다.",
     "groups": {
@@ -392,6 +386,9 @@
       "literatureSearch": "키워드로 OpenAlex에서 논문을 검색합니다. 키가 필요 없습니다.",
       "verifyCitation": "doi.org나 Crossref를 통해 DOI나 제목을 검증된 BibTeX로 바꿉니다.",
       "projectLibrarySearch": "프로젝트 자체의 텍스트와 메모를 키워드로 검색합니다.",
+      "listResearchRoots": "이 프로젝트에 연결된 연구 폴더를 나열합니다.",
+      "listResearchRootFiles": "연결된 연구 폴더의 파일을 나열합니다.",
+      "readResearchRootFile": "연결된 연구 폴더의 텍스트 파일을 읽습니다.",
       "previewFigure": "TikZ나 CeTZ 그림을 따로 렌더링해 결과를 채팅에 보여 줍니다.",
       "insertFigure": "완성한 그림을 캡션과 레이블과 함께 커서 위치에 삽입하고 figures/ 아래에 PNG로 저장합니다.",
       "loadImage": "이미 프로젝트에 있는 이미지를 살펴봅니다.",
@@ -415,8 +412,6 @@
       "importOverleafProjects": "Overleaf 프로젝트를 컴파일러와 주 파일 설정과 함께 라이브러리로 가져옵니다.",
       "openOverleafLive": "Overleaf 프로젝트를 실시간 편집용으로 엽니다. 아직 라이브러리에 없으면 먼저 가져옵니다."
     },
-    "disableAll": "모두 끄기",
-    "emptyContext": "이 맥락에서 쓸 수 있는 도구가 없습니다.",
     "enableAll": "모두 켜기",
     "enableTool": "{{name}} 켜기",
     "enabledCount": "{{total}}개 중 {{enabled}}개 켜짐",
@@ -431,7 +426,6 @@
       "skills": "스킬",
       "system": "시스템"
     },
-    "managerHeading": "도구",
     "noDescription": "설명이 없습니다.",
     "notes": {
       "latexOnly": "LaTeX 프로젝트에서만",
@@ -441,15 +435,7 @@
       "overleafLiveSetting": "실험 기능의 Overleaf와 실시간 편집이 필요합니다"
     },
     "sourceGroups": {
-      "figure": "그림",
-      "mcp": "MCP",
-      "project": "프로젝트 도구",
-      "skills": "스킬"
-    },
-    "table": {
-      "tool": "도구",
-      "whatItDoes": "하는 일",
-      "asksFirst": "먼저 물어보기"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -767,7 +753,6 @@
     "recentStaleTitle": "프로젝트의 이전 버전에서 시작됨",
     "recentUntitled": "새 채팅",
     "recentStaleBadge": "이전 버전",
-    "recentMessages_other": "메시지 {{count}}개",
     "showAllHistory": "전체 기록 보기({{count}})"
   },
   "research": {

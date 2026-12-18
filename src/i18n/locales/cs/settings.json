@@ -357,9 +357,7 @@
         "uses_many": "{{count}} použití",
         "uses_other": "{{count}} použití",
         "limit": "Uložit můžete nejvýše {{max}} instrukcí. Chcete-li přidat další, jednu smažte."
-      },
-      "toolsHint": "Zkuste ho požádat třeba o „oprav chyby v LaTeXu“, „přidej sekci Publikace“ nebo „zkompiluj znovu a zkontroluj PDF“.",
-      "toolsTitle": "Asistent aktuálně podporuje tyto nástroje"
+      }
     },
     "limits": {
       "description": "Kolik toho agent Oleafly v jednom tahu udělá, než se zastaví a počká na vás. Prázdné pole ponechá výchozí hodnotu.",
@@ -726,6 +724,13 @@
     "tools": {
       "tabLabel": "Nástroje",
       "loading": "Načítá se nastavení Nástrojů…",
+      "assistant": {
+        "title": "Nástroje asistenta",
+        "description": "Co může asistent v chatu používat. Vypnutý nástroj zůstane vypnutý ve všech projektech. Štítek říká, kdy se nástroj před spuštěním zeptá.",
+        "filter": "Filtrovat nástroje",
+        "groupSwitch": "Všechny nástroje ve skupině {{group}}",
+        "noMatch": "Filtru neodpovídá žádný nástroj"
+      },
       "modelTitle": "Model pro Nástroje",
       "modelDescription": "Tento model používají převod obrázku do LaTeXu, obrázky rovnic a naskenovaná PDF. Automatická volba používá Ollama, takže obrázky zůstávají v tomto počítači. Pokud Ollama neběží nebo nemá žádný model, který čte obrázky, převod obrázku do LaTeXu a do Typstu v editoru pošle obrázek modelu asistenta. Můžete také vybrat připojeného agenta CLI, například Claude Code. Používá vaše vlastní přihlášení, takže nepotřebuje klíč API.",
       "ocrHint": "Nejlepších místních výsledků dosáhnete, když si do Ollama stáhnete model OCR:",
@@ -1197,6 +1202,10 @@
       "hoverPreview": {
         "description": "Zobrazit poslední zkompilovanou stránku, když v knihovně najedete na projekt.",
         "label": "Náhled PDF při najetí"
+      },
+      "review": {
+        "label": "Revize PDF",
+        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit."
       },
       "html": {
         "title": "Náhled webových stránek",
@@ -2573,7 +2582,7 @@
       "toggleAriaLabel": "Zapnout {{rule}}"
     },
     "projects": {
-      "empty": "Otevřete projekt a můžete přidat termíny pro konkrétní projekt.",
+      "empty": "Otevřete projekt a můžete přidat termíny pro konkrétní projekt",
       "emptyDescription": "Slova přidaná pro tento projekt korektura přeskočí jen tady",
       "terms_one": "{{used}} / {{limit}} termín",
       "terms_few": "{{used}} / {{limit}} termíny",
@@ -2602,7 +2611,6 @@
       "title": "Gramatická pravidla a zavřené nálezy"
     },
     "words": {
-      "emptyCompact": "Zatím nic ignorovaného.",
       "emptyTitle": "Zatím nic ignorovaného",
       "listAriaLabel": "Ignorovaná slova",
       "noMatches": "Tomuto hledání neodpovídá žádné ignorované slovo.",

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -105,11 +105,13 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import { COMPILE_CHECKPOINT_VERSION, fingerprintCompileOutput } from "@/lib/compile-checkpoint";
+import { CHANGED_COMPILED_PDF } from "@/lib/compiled-pdf";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import type { PreviewWindowState } from "@/lib/preview-window";
 import type { PreviewWorkspace } from "@/store/preview-workspace";
 import { PreviewWindow } from "./PreviewWindow";
 import { PREVIEW_PROTOCOL } from "@/lib/preview-protocol";
+import { choosePreviewControl, findPreviewControl, openPreviewMenu } from "./test-preview-controls";
 
 const ENVELOPED = new Set(["preview:workspace", "preview:forward"]);
 let wireSeq = 0;
@@ -198,7 +200,7 @@ describe("detached preview start-up state", () => {
     render(<PreviewWindow />);
 
     expect(await screen.findByTestId("detached-pdf-bytes")).toHaveTextContent("4");
-    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String));
   });
 
   it.each([
@@ -239,11 +241,13 @@ describe("detached preview compile states", () => {
     refresh(state("beta", 2, 2));
 
     expect(await screen.findByText("2")).toBeInTheDocument();
-    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta", expect.any(String));
   });
 
   it("refuses a PDF whose bytes do not match the compile and retries on request", async () => {
-    mocks.readCompiledPdf.mockResolvedValueOnce(buffer(9)).mockResolvedValueOnce(buffer(1));
+    mocks.readCompiledPdf
+      .mockRejectedValueOnce(`${CHANGED_COMPILED_PDF}: a newer build replaced it`)
+      .mockResolvedValueOnce(buffer(1));
     render(<PreviewWindow />);
     await waitFor(() => expect(mocks.listeners.has("preview:refresh")).toBe(true));
 
@@ -290,7 +294,7 @@ describe("detached preview actions", () => {
     await showDocument();
     mocks.saveFileBase64.mockResolvedValue(undefined);
 
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.savePdf }));
+    choosePreviewControl(enPreview.actions.savePdf);
     const name = screen.getByLabelText(enPreview.save.nameLabel);
     expect(name).toHaveValue("document.pdf");
     fireEvent.change(name, { target: { value: "  " } });
@@ -333,18 +337,14 @@ describe("detached preview actions", () => {
       document.dispatchEvent(new Event("fullscreenchange"));
     });
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: enPreview.actions.fullscreen }));
-    });
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.hideToolbar }));
+    choosePreviewControl(enPreview.actions.fullscreen);
+    choosePreviewControl(enPreview.actions.hideToolbar);
     fireEvent.click(screen.getByRole("button", { name: enPreview.actions.showToolbar }));
     expect(screen.queryByRole("button", { name: enPreview.actions.showToolbar })).toBeNull();
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: enPreview.actions.exitFullscreen }));
-    });
+    choosePreviewControl(enPreview.actions.exitFullscreen);
     expect(document.exitFullscreen).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: enPreview.actions.fullscreen })).toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.fullscreen)).not.toBeNull();
   });
 
   it("sends the window back to the main window and opens the PDF settings there", async () => {
@@ -388,7 +388,7 @@ describe("detached preview actions", () => {
     }
   });
 
-  it("opens the save menu and names the PDF after the project title", async () => {
+  it("opens the export menu and names the PDF after the project title", async () => {
     mocks.native = true;
     await showDocument();
     await waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
@@ -398,12 +398,9 @@ describe("detached preview actions", () => {
       }),
     );
 
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: enPreview.actions.savePdf }));
-    expect(
-      await screen.findByRole("menuitemcheckbox", { name: enPreview.sync.toggle }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: enPreview.actions.savePdf }));
+    const menu = openPreviewMenu(enPreview.toolbar.export);
+    expect(within(menu).getByRole("menuitemcheckbox", { name: enPreview.sync.toggle })).toBeInTheDocument();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: enPreview.actions.savePdf }));
 
     expect(await screen.findByLabelText(enPreview.save.nameLabel)).toHaveValue("Thesis_One.pdf");
   });
@@ -532,10 +529,9 @@ describe("detached preview zoom and settings", () => {
 
   it("presents from the detached window", async () => {
     await showDocument();
-    const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: enPreview.presentation.present }));
-    await user.click(await screen.findByRole("menuitem", { name: enPreview.presentation.presentFromStart }));
+    const modes = openPreviewMenu(enPreview.presentation.present);
+    fireEvent.click(within(modes).getByRole("menuitem", { name: enPreview.presentation.presentFromStart }));
 
     expect(mocks.present).toHaveBeenCalledWith(expect.objectContaining({ projectId: "alpha", mainDoc: "chapters/main.tex" }));
   });
@@ -544,8 +540,8 @@ describe("detached preview zoom and settings", () => {
     await showDocument();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: enPreview.zoom.in }));
-    await user.click(screen.getByRole("radio", { name: enPreview.pageLayout.double }));
-    await user.click(screen.getByRole("button", { name: enPreview.actions.rotate }));
+    choosePreviewControl(enPreview.pageLayout.double);
+    choosePreviewControl(enPreview.actions.rotate);
     const zoomed = screen.getByLabelText(/^Zoom \d+ percent$/).getAttribute("aria-label");
     loadState("ready");
     act(() => mocks.viewer?.onPageChange?.(3, 3));
@@ -600,9 +596,7 @@ describe("detached preview zoom and settings", () => {
   it("closes the save dialog without saving", async () => {
     await showDocument();
 
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: enPreview.actions.savePdf }));
-    await user.click(await screen.findByRole("menuitem", { name: enPreview.actions.savePdf }));
+    choosePreviewControl(enPreview.actions.savePdf);
     fireEvent.click(screen.getAllByRole("button", { name: enPreview.save.close }).at(-1) as HTMLElement);
 
     expect(screen.queryByLabelText(enPreview.save.nameLabel)).toBeNull();

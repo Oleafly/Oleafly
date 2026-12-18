@@ -13,6 +13,7 @@ import { type AgentTabChrome, stopAgentTab, takeAgentTabComposerFocus, useAgentT
 import { agentTabKeys, type AgentTabKeys } from "./agent-tab-keys";
 import { holdAgentTab, selectActiveAgentTabId, selectAgentTabs, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
 import { AgentTabsBar } from "./AgentTabsBar";
+import { layOutStrip } from "@/lib/test-scroll-geometry";
 
 vi.mock("./agent-tab-frame", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./agent-tab-frame")>()),
@@ -454,25 +455,20 @@ describe("AgentTabsBar", () => {
     expect(plus).toHaveClass("shrink-0");
   });
 
-  it("brings the active tab into view when it is created and when another one becomes active", async () => {
-    const reveal = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function (this: Element) {
-      reveal(this.hasAttribute("data-active-tab") ? this.querySelector("[role='tab']")?.id : null);
-    };
+  it("scrolls the strip to the active tab when it is created and when another one becomes active", async () => {
+    render(<Bar />);
+    const strip = screen.getByRole("tablist");
+    const pills = () => screen.getAllByRole("tab").map((tab) => tab.parentElement as HTMLElement);
+    const restore = layOutStrip(strip, pills, { itemWidth: 150, viewWidth: 200 });
     try {
-      const [first] = tabIds();
-      render(<Bar />);
-      reveal.mockClear();
-
       fireEvent.click(screen.getByRole("button", { name: enAi.tabs.newTab }));
-      const second = tabIds()[1];
-      await waitFor(() => expect(reveal).toHaveBeenLastCalledWith(`agent-tab-${second}`));
+      await waitFor(() => expect(pills()[1]).toHaveAttribute("data-active-tab"));
+      await waitFor(() => expect(strip.scrollLeft).toBe(100));
 
       fireEvent.click(screen.getAllByRole("tab")[0]);
-      await waitFor(() => expect(reveal).toHaveBeenLastCalledWith(`agent-tab-${first}`));
+      await waitFor(() => expect(strip.scrollLeft).toBe(0));
     } finally {
-      Element.prototype.scrollIntoView = original;
+      restore();
     }
   });
 

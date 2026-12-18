@@ -210,6 +210,7 @@ fn publication_copies_complete_pdfs_and_rejects_partial_ones() {
         build_pdf: build.clone(),
         staged_deps: Some(directory.path().join("stage/out.deps.json")),
         build_deps: Some(directory.path().join("build/out.deps.json")),
+        placeholder_scan: true,
     };
 
     std::fs::write(&staged, b"%PDF-1.7\n1 0 obj").unwrap();
@@ -222,12 +223,13 @@ fn publication_copies_complete_pdfs_and_rejects_partial_ones() {
         "{\"inputs\":[]}",
     )
     .unwrap();
-    let id = publish_files(&paths).unwrap();
+    let first = publish_files(&paths).unwrap();
     assert_eq!(std::fs::read(&build).unwrap(), pdf_bytes("one"));
     assert_eq!(
-        id,
+        first.output_id,
         crate::document_engine::fingerprint_compile_output(&pdf_bytes("one"))
     );
+    assert!(first.replaced);
     assert!(directory.path().join("build/out.deps.json").is_file());
     let leftovers: Vec<_> = std::fs::read_dir(directory.path().join("build"))
         .unwrap()
@@ -235,6 +237,81 @@ fn publication_copies_complete_pdfs_and_rejects_partial_ones() {
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
         .collect();
     assert_eq!(leftovers.len(), 2, "{leftovers:?}");
+}
+
+fn staged_publication(directory: &Path) -> PublishPaths {
+    let staged = directory.join("stage/out.pdf");
+    std::fs::create_dir_all(staged.parent().unwrap()).unwrap();
+    PublishPaths {
+        staged_pdf: staged,
+        build_pdf: directory.join("build/out.pdf"),
+        staged_deps: None,
+        build_deps: None,
+        placeholder_scan: false,
+    }
+}
+
+fn written_at(path: &Path) -> std::time::SystemTime {
+    std::fs::metadata(path).unwrap().modified().unwrap()
+}
+
+#[test]
+fn a_pdf_identical_to_the_published_one_is_not_written_or_numbered_again() {
+    let directory = tempfile::tempdir().unwrap();
+    let paths = staged_publication(directory.path());
+    let build = paths.build_pdf.clone();
+    let revisions = AtomicU64::new(0);
+    let publish = || revision_for(&build, publish_files(&paths).unwrap(), &revisions);
+
+    std::fs::write(&paths.staged_pdf, pdf_bytes("one")).unwrap();
+    let first = publish();
+    assert!(first.fresh);
+    let written = written_at(&build);
+
+    std::fs::write(&paths.staged_pdf, pdf_bytes("one")).unwrap();
+    let again = publish();
+    assert!(!again.fresh);
+    assert_eq!(again.output_id, first.output_id);
+    assert_eq!(again.output_revision, first.output_revision);
+    assert_eq!(written_at(&build), written);
+
+    std::fs::write(&paths.staged_pdf, pdf_bytes("two")).unwrap();
+    let changed = publish();
+    assert!(changed.fresh);
+    assert_ne!(changed.output_id, first.output_id);
+    assert_eq!(changed.output_revision, first.output_revision + 1);
+    assert_eq!(std::fs::read(&build).unwrap(), pdf_bytes("two"));
+
+    std::fs::write(&build, pdf_bytes("someone else wrote this")).unwrap();
+    let restored = publish();
+    assert!(restored.fresh);
+    assert_eq!(std::fs::read(&build).unwrap(), pdf_bytes("two"));
+}
+
+#[test]
+fn an_identical_pdf_is_numbered_again_when_asked_for_or_after_another_build() {
+    let directory = tempfile::tempdir().unwrap();
+    let paths = staged_publication(directory.path());
+    let build = paths.build_pdf.clone();
+    let revisions = AtomicU64::new(0);
+    let publish = || revision_for(&build, publish_files(&paths).unwrap(), &revisions);
+
+    std::fs::write(&paths.staged_pdf, pdf_bytes("one")).unwrap();
+    let first = publish();
+    let written = written_at(&build);
+
+    forget_shown_output(&build);
+    let asked_for = publish();
+    assert!(asked_for.fresh);
+    assert_eq!(asked_for.output_id, first.output_id);
+    assert_eq!(asked_for.output_revision, first.output_revision + 1);
+    assert!(!publish().fresh);
+
+    let another_build = revisions.fetch_add(1, Ordering::SeqCst) + 1;
+    let after_it = publish();
+    assert!(after_it.fresh);
+    assert_eq!(after_it.output_revision, another_build + 1);
+    assert_eq!(written_at(&build), written);
 }
 
 #[test]
@@ -328,10 +405,11 @@ impl WatchHost for TestHost {
     fn publish(&self, target: Arc<WatchTarget>) -> BoxFuture<Result<Published, String>> {
         let revision = self.revision.fetch_add(1, Ordering::SeqCst) + 1;
         Box::pin(async move {
-            let output_id = publish_files(&target.publish_paths())?;
+            let file = publish_files(&target.publish_paths())?;
             Ok(Published {
-                output_id,
+                output_id: file.output_id,
                 output_revision: revision,
+                fresh: file.replaced,
             })
         })
     }
@@ -759,6 +837,31 @@ done
         .await;
         assert!(before_start.elapsed() >= idle);
         assert!(host.statuses().contains(&WatchState::Idle));
+    }
+
+    #[tokio::test]
+    async fn a_watcher_holding_a_lot_of_memory_stops_after_a_shorter_quiet_time() {
+        let fixture = Fixture::new("watch-heavy", "h\n");
+        let host = TestHost::new();
+        let registry = Registry::new(WatchConfig {
+            idle: Duration::from_secs(600),
+            heavy: crate::proc::HeavyIdle {
+                after: Duration::from_millis(300),
+                memory: Arc::new(|_| Some(u64::MAX)),
+            },
+            ..fast_config()
+        });
+        let (session, started) = registry.ensure(host.clone(), fixture.target.clone()).await;
+        if let Err(error) = session.compile(false, started).await {
+            assert_eq!(error, "the live preview stopped after a long idle period");
+        }
+        eventually(
+            "the heavy session stopping",
+            || session.state() == WatchState::Idle,
+            || format!("{:?} {}", session.state(), host.log()),
+        )
+        .await;
+        assert_eq!(host.results().len(), 1);
     }
 }
 

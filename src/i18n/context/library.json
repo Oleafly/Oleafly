@@ -74,9 +74,70 @@
     }
   },
   "generate": {
-    "badge": "Marks a template that an AI model produced",
     "saved": "Button state after the template was saved, hovering it offers Unsave",
-    "unsave": "Removes a saved template from the library again"
+    "unsave": "Removes a saved template from the library again",
+    "steps": {
+      "label": "Accessible name of the row of numbered steps at the top of the Generate a template dialog",
+      "kind": "First step: choosing the kind of document. A short verb, like Choose",
+      "details": "Second step: the format and the options",
+      "review": "Third step: checking the request, chatting with the assistant, then saving or using the template"
+    },
+    "hint": "Small note at the bottom of the first step",
+    "compileWarning": "Shown in the chat under a reply whose draft didn't compile. The buttons Fix it and Show log follow it",
+    "kind": {
+      "question": "Heading above eight tiles, each a kind of document"
+    },
+    "details": {
+      "automatic": "A format choice: the assistant picks between LaTeX, Typst and Markdown",
+      "notes": "Label of an optional free-text box",
+      "describe": "Label of the same box when the kind is Something else and a description is required",
+      "format": "Label of the switch between Automatic, LaTeX, Typst and Markdown",
+      "groups": {
+        "parts": "Label above chips for the parts the document should have, such as Abstract and References"
+      },
+      "requestTitle": "Title of a card beside the options. It shows the request the choices add up to, and updates on every click",
+      "requestHint": "Muted line under that card. The next step puts the request in the message box, where it can be edited",
+      "toReview": "Primary button on the Details step that goes to the Review step"
+    },
+    "review": {
+      "versions": "Label above numbered chips, one per draft made in this dialog",
+      "version": "Accessible name of one of those chips",
+      "fix": "Button in the chat that sends the compile errors to the assistant as the person's next message",
+      "heading": "Heading on the Review step, above the message box that already holds the request",
+      "edit": "Last chip in the row that sums up the choices. Goes back to the Details step",
+      "summary": "A chip that sums up one option, such as Columns: Two. {{group}} is the option group, {{choice}} the picked option",
+      "attachHint": "Muted hint under the message box. The person can attach a PDF or a document to show the look they want",
+      "placeholder": "Placeholder of the message box before any draft exists",
+      "changePlaceholder": "Placeholder of the message box once a draft exists",
+      "chatFailed": "Shown instead of the message box when the chat could not be prepared",
+      "compiling": "Status under the preview while a new draft compiles",
+      "notCompiled": "Status under the preview when the draft shown didn't compile",
+      "startOver": "Footer button that clears the chat and the drafts and goes back to the first step, after asking"
+    },
+    "compileLog": "Button that shows or hides the compile log under that message",
+    "openSettings": "Button beside the no-provider message. Opens Settings at AI Assistant",
+    "viewSource": "One half of a switch above the preview, Preview or Code. Code shows the template's source",
+    "previewUnsupported": "Shown over an empty page when the template is Markdown, which has no preview yet. Format means LaTeX, Typst or Markdown",
+    "use": "Primary button that closes the dialog and starts a new project from the template",
+    "request": {
+      "opening": "First sentence of the request sent to the assistant, which the person can edit first. {{format}} is LaTeX, Typst or Markdown, {{kind}} is a kind of document such as Paper",
+      "openingAuto": "Same sentence when the format is Automatic, so the assistant picks it. {{kind}} is a kind of document such as Paper",
+      "openingOther": "First sentence when the kind is Something else. The person's own description follows it. {{format}} is LaTeX, Typst or Markdown",
+      "openingOtherAuto": "Same, when the format is Automatic. The person's own description follows it",
+      "group": "One sentence per option group, such as Columns: Two. or Include: Abstract, References. {{label}} is the group, {{choices}} the picked options as a list",
+      "also": "Starts the person's own extra wishes in the request, after the sentences built from the choices. {{notes}} is what they typed in Anything else, kept exactly as written"
+    },
+    "startOver": {
+      "title": "Question asked before Start over clears the dialog",
+      "description": "Explains what Start over clears. Saved templates are kept",
+      "confirm": "Confirms and clears the dialog",
+      "cancel": "Closes the question and keeps the chat and the drafts"
+    },
+    "question": {
+      "other": "Placeholder and accessible name of a short text field under a question the assistant asks, for an answer of the person's own",
+      "send": "Button that sends that answer as the person's next message",
+      "suggestions": "Accessible name of a row of chips under a reply. Each chip sends its text as the person's next message"
+    }
   },
   "github": {
     "private": "Repository visibility, not a person's privacy",

@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "AI 助理",
-      "content": "設定供應商、模型、憑證，以及助理可以使用的 MCP 伺服器。"
+      "content": "設定供應商、模型、憑證、代理程式的 Computer Use，以及助理可以使用的 MCP 伺服器。"
     },
     "compiler": {
       "title": "編譯器",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "整合",
-      "content": "連接 Git 代管（GitHub、GitLab、Codeberg 等）、alphaXiv、Zotero、引用搜尋、代理程式的 Computer Use，以及 Oleafly 的本機 MCP 伺服器。"
+      "content": "連接 Git 代管（GitHub、GitLab、Codeberg 等）、alphaXiv、Zotero、引用搜尋，以及 Oleafly 的本機 MCP 伺服器。"
     },
     "shortcuts": {
       "title": "鍵盤快捷鍵",

@@ -15,6 +15,12 @@ const mocks = vi.hoisted(() => ({
   overleafLiveSettings: vi.fn(),
   overleafLiveSetSetting: vi.fn(),
   notifyError: vi.fn(),
+  logError: vi.fn(async () => undefined),
+}));
+
+vi.mock("@/lib/log", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/log")>()),
+  logError: mocks.logError,
 }));
 
 vi.mock("@/lib/toast", () => ({
@@ -116,6 +122,17 @@ describe("On Overleaf settings", () => {
     expect(await screen.findByText(copy.overleafReadOnly)).toBeInTheDocument();
     expect(screen.queryByTestId("overleaf-tex-live")).toBeNull();
     expect(screen.getByTestId("overleaf-bibliography")).toBeDisabled();
+  });
+
+  it("stays hidden and logs why when Overleaf's settings can't be read", async () => {
+    const failure = new Error("session expired");
+    mocks.overleafLiveSettings.mockRejectedValue(failure);
+    live();
+    show();
+    await waitFor(() =>
+      expect(mocks.logError).toHaveBeenCalledWith("read the overleaf project settings", failure),
+    );
+    expect(screen.queryByTestId("overleaf-project-settings")).toBeNull();
   });
 
   it("says so when Overleaf turns the change down", async () => {

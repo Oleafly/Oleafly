@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Logboeken",
-    "showLogs": "Compileerlogboeken tonen",
-    "showPdf": "PDF-voorbeeld tonen",
     "askAi": "AI vragen",
     "more": "Meer knoppen voor het voorbeeld",
     "duration": "{{seconds}}s",
     "failed": "Mislukt",
     "compiledWithErrors": "Gecompileerd met fouten",
     "compiledWithWarnings": "Gecompileerd met waarschuwingen",
-    "compiledSuccessfully": "Succesvol gecompileerd"
+    "compiledSuccessfully": "Succesvol gecompileerd",
+    "resultIn": "{{result}} in {{time}}",
+    "export": "Exporteren"
   },
   "pageLayout": {
     "group": "Pagina-indeling",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Afbeelding downloaden",
     "downloadPdf": "PDF downloaden",
-    "downloadDisplayedPdf": "Weergegeven PDF downloaden",
     "downloadStalePdf": "Verouderde, niet-actuele PDF downloaden",
     "saveImage": "Afbeelding opslaan in project",
     "savePdf": "PDF opslaan in project",
     "invert": "Kleuren van het PDF-voorbeeld omkeren",
-    "restoreColors": "Kleuren herstellen",
     "readerView": "Leesweergave",
-    "exitReaderView": "Leesweergave verlaten",
     "rotate": "Rechtsom draaien",
-    "rotateTooltip": "PDF rechtsom draaien (90°). Nu {{degrees}}°",
     "openWindow": "De PDF in een nieuw venster openen",
     "keepAbove": "Boven het hoofdvenster houden",
     "hideToolbar": "Werkbalk verbergen",
@@ -308,5 +304,9 @@
     "end": "Presentatie beëindigen",
     "blank": "Het scherm voor het publiek is leeg. Druk op B om de dia's te tonen.",
     "toggleBlank": "Het scherm voor het publiek leegmaken"
+  },
+  "modes": {
+    "label": "Voorbeeldmodus",
+    "pdf": "PDF"
   }
 }

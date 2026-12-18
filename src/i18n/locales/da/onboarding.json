@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "AI-assistent",
-      "content": "Konfigurer udbydere, modeller, adgangsoplysninger og de MCP-servere, assistenten kan bruge."
+      "content": "Konfigurer udbydere, modeller, adgangsoplysninger, Computer Use til agenter og de MCP-servere, assistenten kan bruge."
     },
     "compiler": {
       "title": "Kompilator",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Integrationer",
-      "content": "Forbind Git-hosting (GitHub, GitLab, Codeberg med flere), alphaXiv, Zotero, citationssøgning, Computer Use til agenter og Oleaflys lokale MCP-server."
+      "content": "Forbind Git-hosting (GitHub, GitLab, Codeberg med flere), alphaXiv, Zotero, citationssøgning og Oleaflys lokale MCP-server."
     },
     "shortcuts": {
       "title": "Tastaturgenveje",

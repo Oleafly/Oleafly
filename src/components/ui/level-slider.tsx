@@ -16,8 +16,11 @@ interface LevelSliderProps {
   readonly onValueChange: (value: string) => void;
   readonly disabled?: boolean;
   readonly trailing?: ReactNode;
+  readonly colors?: readonly string[];
   readonly testId?: string;
 }
+
+const LEVEL_COLORS = ["#6abd79", "#00b3be", "#3b82f6"] as const;
 
 const HOVER_REACH_PX = 10;
 const THUMB_PX = 28;
@@ -51,21 +54,27 @@ function Bubbles() {
   );
 }
 
-function Track({ share, top, shown }: Readonly<{ share: number; top: boolean; shown: boolean }>) {
+function Track({
+  share,
+  top,
+  shown,
+  colors,
+}: Readonly<{ share: number; top: boolean; shown: boolean; colors: readonly string[] }>) {
   return (
     <span className="absolute inset-x-0 top-1 h-6 overflow-hidden rounded-full bg-foreground/10">
       <span className="absolute inset-0 rounded-full border border-foreground/10" />
       <span
         data-level-fill=""
-        className={cn("absolute inset-y-0 left-0 overflow-hidden rounded-full bg-[#6abd79] transition-[width]", MOVE)}
-        style={{ width: shown && share > 0 ? "calc(0.875rem + (100% - 1.75rem) * var(--level))" : 0 }}
+        className={cn("absolute inset-y-0 left-0 overflow-hidden rounded-full transition-[width]", MOVE)}
+        style={{
+          backgroundColor: colors[0],
+          width: shown && share > 0 ? "calc(0.875rem + (100% - 1.75rem) * var(--level))" : 0,
+        }}
       >
         <span
-          className={cn(
-            "absolute inset-0 bg-linear-to-r/srgb from-[#6abd79] via-[#00b3be] via-45% to-blue-500 transition-opacity",
-            MOVE,
-            top ? "opacity-100" : "opacity-0",
-          )}
+          data-level-gradient=""
+          className={cn("absolute inset-0 transition-opacity", MOVE, top ? "opacity-100" : "opacity-0")}
+          style={{ backgroundImage: `linear-gradient(to right, ${colors.join(", ")})` }}
         />
         {top && <Bubbles />}
       </span>
@@ -81,6 +90,7 @@ export function LevelSlider({
   onValueChange,
   disabled = false,
   trailing,
+  colors = LEVEL_COLORS,
   testId,
 }: LevelSliderProps) {
   const [held, setHeld] = useState<number | null>(null);
@@ -137,7 +147,7 @@ export function LevelSlider({
             {stop.badge}
           </Badge>
         )}
-        {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
+        {trailing && <span className="ml-auto flex shrink-0 items-center">{trailing}</span>}
       </div>
       {last > 0 && (
         <div
@@ -146,7 +156,7 @@ export function LevelSlider({
           style={{ "--level": share } as CSSProperties}
         >
           <span aria-hidden>
-            <Track share={share} top={top} shown={at >= 0} />
+            <Track share={share} top={top} shown={at >= 0} colors={colors} />
             <span className="absolute inset-x-3 inset-y-0 flex items-center justify-between">
               {stops.map((entry, index) => (
                 <span

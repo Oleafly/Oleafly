@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "Asistent AI",
-      "content": "Nastavte poskytovatele, modely, přihlašovací údaje a servery MCP, které může asistent používat."
+      "content": "Nastavte poskytovatele, modely, přihlašovací údaje, funkci Computer Use pro agenty a servery MCP, které může asistent používat."
     },
     "compiler": {
       "title": "Překladač",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Integrace",
-      "content": "Připojte hosting Git (GitHub, GitLab, Codeberg a další), alphaXiv, Zotero, vyhledávání citací, funkci Computer Use pro agenty a místní server MCP aplikace Oleafly."
+      "content": "Připojte hosting Git (GitHub, GitLab, Codeberg a další), alphaXiv, Zotero, vyhledávání citací a místní server MCP aplikace Oleafly."
     },
     "shortcuts": {
       "title": "Klávesové zkratky",

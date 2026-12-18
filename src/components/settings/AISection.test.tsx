@@ -17,6 +17,7 @@ import type {
 import type { ProvidersTabProps } from "./ai/ProvidersTab";
 import type { AcpAgentsTabProps } from "./ai/AcpAgentsTab";
 import { AISection } from "./AISection";
+import { DESKTOP_APPS_TARGET } from "./ai-settings-navigation";
 
 const captured = vi.hoisted(() => ({
   providersTab: null as ProvidersTabProps | null,
@@ -73,6 +74,9 @@ vi.mock("./ai/DictationTab", () => ({
 }));
 vi.mock("./ai/ToolsTab", () => ({
   ToolsTab: () => <div>{"Tools model settings"}</div>,
+}));
+vi.mock("./desktop-apps/DesktopAppsSection", () => ({
+  default: () => <div>{"Computer Use settings"}</div>,
 }));
 vi.mock("./ai/AddCustomProviderDialog", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./ai/AddCustomProviderDialog")>()),
@@ -207,7 +211,7 @@ function renderSection() {
 }
 
 function resetHarness() {
-  useSettingsStore.setState({ settingsScrollTarget: null });
+  useSettingsStore.setState({ settingsScrollTarget: null, settingsOpen: true, settingsLastTabs: {} });
   useFilesStore.setState({ projectId: null });
   skillsFixture = [];
   configFixture = configuredAiConfig();
@@ -347,7 +351,7 @@ describe("AISection", () => {
     expect(tabList).not.toHaveClass("w-full");
 
     const mcpTab = screen.getByRole("tab", { name: enSettings.ai.section.tabs.mcp });
-    expect(within(tabList).getAllByRole("tab")).toHaveLength(8);
+    expect(within(tabList).getAllByRole("tab")).toHaveLength(9);
     expect(
       within(tabList).getByRole("tab", { name: enSettings.ai.section.tabs.agents }),
     ).toBeInTheDocument();
@@ -386,6 +390,40 @@ describe("AISection", () => {
     expect(await screen.findByText("Tools model settings")).toBeInTheDocument();
     expect(screen.getByTestId("ai-settings-tab-tools")).toHaveAttribute("aria-selected", "true");
     expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
+  });
+
+  it("shows Computer Use on its own tab, between Tools and Dictation", async () => {
+    const user = userEvent.setup();
+    renderSection();
+    const names = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(names.slice(-3)).toEqual([
+      enSettings.ai.tools.tabLabel,
+      enSettings.integrations.desktopApps.tab,
+      enSettings.ai.section.tabs.dictation,
+    ]);
+    expect(screen.queryByText("Computer Use settings")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("ai-settings-tab-desktop-apps"));
+    expect(await screen.findByText("Computer Use settings")).toBeInTheDocument();
+  });
+
+  it("opens the Computer Use tab from its settings target", async () => {
+    useSettingsStore.setState({ settingsScrollTarget: DESKTOP_APPS_TARGET });
+    renderSection();
+    expect(await screen.findByText("Computer Use settings")).toBeInTheDocument();
+    expect(screen.getByTestId("ai-settings-tab-desktop-apps")).toHaveAttribute("aria-selected", "true");
+    expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
+  });
+
+  it("leaves a link set while Settings closes for the next time it opens", async () => {
+    renderSection();
+    act(() => useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: DESKTOP_APPS_TARGET }));
+    expect(useSettingsStore.getState().settingsScrollTarget).toBe(DESKTOP_APPS_TARGET);
+    expect(screen.getByTestId("ai-settings-tab-desktop-apps")).toHaveAttribute("aria-selected", "false");
+
+    act(() => useSettingsStore.setState({ settingsOpen: true }));
+    expect(screen.getByTestId("ai-settings-tab-desktop-apps")).toHaveAttribute("aria-selected", "true");
+    expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
+    expect(await screen.findByText("Computer Use settings")).toBeInTheDocument();
   });
 
   it("opens the MCP tab from its one-shot settings target", async () => {

@@ -81,18 +81,29 @@ function AddWord({
   );
 }
 
+function NothingIgnored({ description }: Readonly<{ description: string }>) {
+  const { t } = useTranslation(["common", "settings"]);
+  return (
+    <Empty className="gap-4 py-8">
+      <EmptyHeader>
+        <EmptyArt name="dictionary" className="max-w-[11rem]" />
+        <EmptyTitle className="text-sm">{t(($) => $.settings.proofreading.words.emptyTitle)}</EmptyTitle>
+        <EmptyDescription className="text-xs">{description}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+
 function WordChips({
   words,
   query,
   onRemove,
   emptyDescription,
-  compactEmpty = false,
 }: Readonly<{
   words: string[];
   query: string;
   onRemove: (word: string) => void;
   emptyDescription: string;
-  compactEmpty?: boolean;
 }>) {
   const { t } = useTranslation(["common", "settings"]);
   const listRef = useScrollTopOnChange<HTMLUListElement>(query);
@@ -107,26 +118,7 @@ function WordChips({
       );
   }, [query, words]);
 
-  if (words.length === 0) {
-    if (compactEmpty) {
-      return (
-        <p className="text-xs text-muted-foreground">
-          {t(($) => $.settings.proofreading.words.emptyCompact)}
-        </p>
-      );
-    }
-    return (
-      <Empty className="gap-4 py-8">
-        <EmptyHeader>
-          <EmptyArt name="dictionary" className="max-w-[11rem]" />
-          <EmptyTitle className="text-sm">
-            {t(($) => $.settings.proofreading.words.emptyTitle)}
-          </EmptyTitle>
-          <EmptyDescription className="text-xs">{emptyDescription}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
+  if (words.length === 0) return <NothingIgnored description={emptyDescription} />;
   if (visible.length === 0) {
     return (
       <p className="text-xs text-muted-foreground">
@@ -513,7 +505,7 @@ export function ProofreadingDictionarySection() {
             className="gap-1.5"
           >
             {t(($) => $.settings.proofreading.tabs.projects)}
-            <TabCount value={formatNumber(projectEntries.length)} />
+            <TabCount value={formatNumber(projectEntries.reduce((total, entry) => total + entry.words.length, 0))} />
           </TabsTrigger>
         </TabsList>
         <TabsContent value="global" className="space-y-3">
@@ -561,9 +553,7 @@ export function ProofreadingDictionarySection() {
         </TabsContent>
         <TabsContent value="projects" className="space-y-4">
           {projectEntries.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t(($) => $.settings.proofreading.projects.empty)}
-            </p>
+            <NothingIgnored description={t(($) => $.settings.proofreading.projects.empty)} />
           ) : (
             projectEntries.map(({ id, name, words }) => (
               <section
@@ -617,7 +607,6 @@ export function ProofreadingDictionarySection() {
                   query={query}
                   onRemove={(word) => unignore(id, word)}
                   emptyDescription={t(($) => $.settings.proofreading.projects.emptyDescription)}
-                  compactEmpty
                 />
               </section>
             ))

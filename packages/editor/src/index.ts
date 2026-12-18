@@ -149,6 +149,7 @@ export {
   EDITOR_COMMANDS,
   EDITOR_COMMAND_IDS,
   deleteLineCommand,
+  setGoToLineHost,
   duplicateSelection,
   editorCommandKeymap,
   lowercaseSelection,

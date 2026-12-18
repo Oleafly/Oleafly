@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "AI-assistent",
-      "content": "Sett opp leverandører, modeller, nøkler og MCP-serverne assistenten kan bruke."
+      "content": "Sett opp leverandører, modeller, nøkler, Computer Use for agenter og MCP-serverne assistenten kan bruke."
     },
     "compiler": {
       "title": "Kompilator",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Integrasjoner",
-      "content": "Koble til Git-hosting (GitHub, GitLab, Codeberg og flere), alphaXiv, Zotero, siteringssøk, Computer Use for agenter og den lokale MCP-serveren i Oleafly."
+      "content": "Koble til Git-hosting (GitHub, GitLab, Codeberg og flere), alphaXiv, Zotero, siteringssøk og den lokale MCP-serveren i Oleafly."
     },
     "shortcuts": {
       "title": "Hurtigtaster",

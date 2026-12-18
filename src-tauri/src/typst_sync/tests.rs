@@ -1098,11 +1098,20 @@ mod lifecycle {
     }
 
     fn registry(server: &FakeServer, idle: Duration) -> Registry {
+        registry_with(server, idle, crate::proc::HeavyIdle::default())
+    }
+
+    fn registry_with(
+        server: &FakeServer,
+        idle: Duration,
+        heavy: crate::proc::HeavyIdle,
+    ) -> Registry {
         let ports = server.ports();
         Registry::new(Config {
             timeouts: quick_timeouts(),
             ports: Arc::new(move || Ok(ports)),
             idle,
+            heavy,
             max_sessions: 2,
             max_starts: 3,
             start_window: Duration::from_secs(60),
@@ -1215,6 +1224,29 @@ mod lifecycle {
     }
 
     #[tokio::test]
+    async fn a_server_holding_a_lot_of_memory_stops_after_a_shorter_quiet_time() {
+        let server = FakeServer::start().await;
+        let project = sleeper();
+        let registry = registry_with(
+            &server,
+            Duration::from_secs(60),
+            crate::proc::HeavyIdle {
+                after: Duration::from_millis(200),
+                memory: Arc::new(|_| Some(u64::MAX)),
+            },
+        );
+        let pid = start(
+            &registry,
+            &target(&project, "p1", "main.typ"),
+            &project.program,
+        )
+        .await;
+        tokio::time::sleep(Duration::from_millis(700)).await;
+        assert!(gone(pid).await);
+        assert_eq!(registry.running_pid("p1").await, None);
+    }
+
+    #[tokio::test]
     async fn a_new_main_document_restarts_the_server() {
         let server = FakeServer::start().await;
         let project = sleeper();
@@ -1296,6 +1328,7 @@ mod lifecycle {
             timeouts: quick_timeouts(),
             ports: Arc::new(session::reserve_ports),
             idle: Duration::from_secs(60),
+            heavy: crate::proc::HeavyIdle::default(),
             max_sessions: 2,
             max_starts: 2,
             start_window: Duration::from_secs(60),
@@ -1329,6 +1362,7 @@ mod lifecycle {
             },
             ports: Arc::new(move || Ok(ports)),
             idle: Duration::from_secs(60),
+            heavy: crate::proc::HeavyIdle::default(),
             max_sessions: 2,
             max_starts: 3,
             start_window: Duration::from_secs(60),
@@ -1445,6 +1479,7 @@ mod lifecycle {
             timeouts: quick_timeouts(),
             ports: Arc::new(move || Ok(ports)),
             idle: Duration::from_secs(60),
+            heavy: crate::proc::HeavyIdle::default(),
             max_sessions: 2,
             max_starts: 2,
             start_window: Duration::from_secs(60),

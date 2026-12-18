@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { onAgentTabClosed } from "@/components/ai/tabs/agent-tabs";
 import { AgentTabsHost } from "@/components/ai/tabs/AgentTabsHost";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useSettingsStore } from "@/store/settings";
@@ -8,6 +10,12 @@ export function ChatPanel() {
   const { t } = useTranslation(["common", "ai"]);
   const floating = useSettingsStore((s) => s.chatFloating);
   const setFloating = useSettingsStore((s) => s.setChatFloating);
+  useEffect(() => {
+    if (floating) return;
+    return onAgentTabClosed((_tab, last) => {
+      if (last) useSettingsStore.getState().setAssistantOpen(false);
+    });
+  }, [floating]);
   if (floating) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 bg-background p-6 text-center">

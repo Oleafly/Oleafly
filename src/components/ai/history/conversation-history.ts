@@ -2,7 +2,7 @@ import { sessionModelName } from "@/components/ai/acp/acp-picker-source";
 import { type AgentConversationRef, conversationKey } from "@/components/ai/tabs/agent-tabs";
 import { i18n } from "@/i18n";
 import type { AcpEvent, AcpSession } from "@/lib/acp";
-import { formatRelativeTimeFrom } from "@/lib/intl";
+import { formatDate } from "@/lib/intl";
 import { addDays, startOfDay } from "@/lib/notes-periodic";
 import { chatMessageCount, type StoredChat } from "@/store/chats";
 
@@ -99,17 +99,8 @@ export function historyDetail(entry: HistoryEntry, agentName: (agentId: string) 
     .join(" · ");
 }
 
-export function historyTime(at: number, now: number): string {
-  return formatRelativeTimeFrom(at, now, {
-    largestUnit: "day",
-    dateAfterDays: 7,
-    justNow: i18n.t(($) => $.ai.history.relative.justNow),
-    format: ({ unit, value: count }) => {
-      if (unit === "minute") return i18n.t(($) => $.ai.history.relative.minutes, { count });
-      if (unit === "hour") return i18n.t(($) => $.ai.history.relative.hours, { count });
-      return i18n.t(($) => $.ai.history.relative.days, { count });
-    },
-  });
+export function historyDate(at: number): string {
+  return formatDate(at, { month: "short", day: "numeric", year: "numeric" });
 }
 
 function chunkText(content: unknown): string {

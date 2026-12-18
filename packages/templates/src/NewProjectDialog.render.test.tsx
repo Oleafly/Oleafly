@@ -225,14 +225,10 @@ describe("NewProjectDialog", () => {
     expect(screen.queryByTestId("template-card-blank")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText("category.all"));
-    fireEvent.click(screen.getAllByText("dialog.atsFriendly")[0]);
     expect(screen.getByTestId("template-card-ats-resume")).toBeInTheDocument();
-    expect(screen.queryByTestId("template-card-poster")).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getAllByText("dialog.atsFriendly")[0]);
-    fireEvent.click(screen.getByTestId("template-offline-filter"));
-    expect(screen.queryByTestId("template-card-poster")).not.toBeInTheDocument();
-    expect(screen.getByTestId("template-card-blank")).toBeInTheDocument();
+    expect(screen.getByTestId("template-card-poster")).toBeInTheDocument();
+    expect(screen.queryByTestId("template-offline-filter")).toBeNull();
+    expect(screen.getByTestId("template-search").parentElement?.parentElement?.querySelectorAll("button")).toHaveLength(0);
   });
 
   it("filters and badges Quarto and Calepin templates", () => {

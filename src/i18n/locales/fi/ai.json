@@ -358,12 +358,6 @@
     "messages_other": "{{count}} viestiä",
     "deleteAriaLabel": "Poista {{title}}",
     "deleteTitle": "Poista keskustelu",
-    "relative": {
-      "justNow": "juuri nyt",
-      "minutes": "{{count}} min sitten",
-      "hours": "{{count}} h sitten",
-      "days": "{{count}} pv sitten"
-    },
     "skipped_one": "{{count}} keskustelu jäi lataamatta. Se on yhä levyllä.",
     "skipped_other": "{{count}} keskustelua jäi lataamatta. Ne ovat yhä levyllä.",
     "openFailed": "Tätä keskustelua ei voitu avata.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Hae artikkeleita OpenAlexista hakusanoilla, avainta ei tarvita.",
       "verifyCitation": "Muunna DOI tai otsikko varmennetuksi BibTeX-viitteeksi doi.orgin tai Crossrefin kautta.",
       "projectLibrarySearch": "Hae projektin omasta tekstistä ja muistiinpanoista hakusanoilla.",
+      "listResearchRoots": "Luettele tähän projektiin linkitetyt tutkimuskansiot.",
+      "listResearchRootFiles": "Luettele linkitetyn tutkimuskansion tiedostot.",
+      "readResearchRootFile": "Lue tekstitiedosto linkitetystä tutkimuskansiosta.",
       "previewFigure": "Piirrä TikZ- tai CeTZ-kuva erikseen ja näytä tulos keskustelussa.",
       "insertFigure": "Lisää valmis kuva kohdistimen kohdalle kuvatekstin ja nimikkeen kera ja tallenna PNG hakemistoon figures/.",
       "loadImage": "Katso kuvaa, joka on jo projektissa.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Tuo Overleaf-projekteja kirjastoosi kääntäjineen ja päätiedostoineen.",
       "openOverleafLive": "Avaa Overleaf-projekti reaaliaikaiseen muokkaukseen ja tuo se ensin, jos se ei ole vielä kirjastossasi."
     },
-    "disableAll": "Poista kaikki käytöstä",
-    "emptyContext": "Tässä yhteydessä ei ole käytettävissä työkaluja.",
     "enableAll": "Ota kaikki käyttöön",
     "enableTool": "Ota käyttöön {{name}}",
     "enabledCount": "{{enabled}}/{{total}} käytössä",
@@ -440,7 +435,6 @@
       "skills": "Taidot",
       "system": "Järjestelmä"
     },
-    "managerHeading": "Työkalut",
     "noDescription": "Kuvausta ei ole annettu.",
     "notes": {
       "latexOnly": "Vain LaTeX-projekteissa",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Vaatii Kokeilut-osion asetuksen Reaaliaikainen muokkaus Overleafin kanssa"
     },
     "sourceGroups": {
-      "figure": "Kuva",
-      "mcp": "MCP",
-      "project": "Projektityökalut",
-      "skills": "Taidot"
-    },
-    "table": {
-      "tool": "Työkalu",
-      "whatItDoes": "Mitä se tekee",
-      "asksFirst": "Kysyy ensin"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Aloitettu projektin vanhemmasta versiosta",
     "recentUntitled": "Uusi keskustelu",
     "recentStaleBadge": "Vanhempi versio",
-    "recentMessages_one": "{{count}} viesti",
-    "recentMessages_other": "{{count}} viestiä",
     "showAllHistory": "Näytä koko historia ({{count}})"
   },
   "research": {

@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Kommentér et område",
-    "list": "Kommentarer ({{n}})",
-    "hide": "Skjul kommentarer"
+    "region": "Kommentér et område"
   },
   "markBadge": "Kommentar {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Kommentarer er ikke tilgængelige for dette projekt lige nu.",
     "cancel": "Annuller",
     "save": "Gem",
-    "saveRevise": "Gem og revidér",
+    "discard": "Kassér",
     "saveApply": "Gem og anvend",
     "saving": "Gemmer",
     "notSaved": "Ikke gemt.",

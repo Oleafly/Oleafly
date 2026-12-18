@@ -29,6 +29,33 @@ export function contextFraction(snapshot: UsageSnapshot): number | null {
   return Math.min(1, Math.max(0, context.used / context.size));
 }
 
+type SessionUsage = NonNullable<UsageSnapshot["session"]>;
+
+export function sessionTokenTotal(session: SessionUsage): number {
+  return (session.inputTokens ?? 0) + (session.outputTokens ?? 0);
+}
+
+export function sessionHasUsage(session: SessionUsage): boolean {
+  return sessionTokenTotal(session) > 0 || (session.steps ?? 0) > 0 || (session.costUsd ?? 0) > 0;
+}
+
+export function turnHasUsage(turn: NonNullable<UsageSnapshot["lastTurn"]>): boolean {
+  return turn.inputTokens !== undefined || turn.outputTokens !== undefined || Boolean(turn.steps);
+}
+
+export function hasUsage({ context, lastTurn, session, models, plan, credit, budget, planMarkdown }: UsageSnapshot): boolean {
+  return Boolean(
+    context ||
+      (lastTurn && turnHasUsage(lastTurn)) ||
+      (session && sessionHasUsage(session)) ||
+      models?.length ||
+      plan?.windows.length ||
+      credit?.remainingUsd !== undefined ||
+      budget ||
+      planMarkdown,
+  );
+}
+
 export function windowTone(window: UsageWindow): UsageTone {
   if (window.status === "blocked") return "critical";
   if (window.status === "warning") return "warning";

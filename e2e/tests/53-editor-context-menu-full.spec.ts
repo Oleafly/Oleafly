@@ -176,7 +176,7 @@ Context reference: \ref{sec:context-nav}.
   await caretIn(tauriPage, "CONTEXTNAVSECTION");
   await clickContextAction(tauriPage, "Go to PDF (SyncTeX)");
   await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
     { timeout: 10_000 },
   );

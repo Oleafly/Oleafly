@@ -114,4 +114,28 @@ describe("Settings, AI, Tools", () => {
     expect(await screen.findByTestId("mathpix-app-id")).toBeInTheDocument();
     expect(mocks.toastSuccess).toHaveBeenCalledWith(tools.mathpix.removed);
   });
+
+  it("saves the keys when the form is sent with Enter, and only once both are filled in", async () => {
+    renderTab();
+    const appId = await screen.findByTestId("mathpix-app-id");
+    const form = appId.closest("form");
+    if (!form) throw new Error("the Mathpix keys are not in a form");
+    fireEvent.change(appId, { target: { value: "APP" } });
+    fireEvent.submit(form);
+    expect(mocks.mathpixSaveKeys).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId("mathpix-app-key"), { target: { value: "KEY" } });
+    fireEvent.submit(form);
+    await waitFor(() => expect(mocks.mathpixSaveKeys).toHaveBeenCalledWith("APP", "KEY"));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith(tools.mathpix.saved));
+  });
+
+  it("keeps the keys and says why when they can't be removed", async () => {
+    mocks.mathpixKeyStatus.mockResolvedValue({ configured: true, appId: "APP" });
+    mocks.mathpixClearKeys.mockRejectedValue("The keychain is locked.");
+    renderTab();
+    fireEvent.click(await screen.findByTestId("mathpix-remove"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The keychain is locked.");
+    expect(screen.getByTestId("mathpix-connected")).toBeInTheDocument();
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
 });

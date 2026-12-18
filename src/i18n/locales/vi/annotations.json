@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Chú thích một vùng",
-    "list": "Chú thích ({{n}})",
-    "hide": "Ẩn chú thích"
+    "region": "Chú thích một vùng"
   },
   "markBadge": "Chú thích {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Hiện chưa thể dùng bình luận cho dự án này.",
     "cancel": "Huỷ",
     "save": "Lưu",
-    "saveRevise": "Lưu và chỉnh sửa",
+    "discard": "Bỏ",
     "saveApply": "Lưu và áp dụng",
     "saving": "Đang lưu",
     "notSaved": "Chưa lưu.",

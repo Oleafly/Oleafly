@@ -169,19 +169,6 @@ describe("InstructionsTab", () => {
     expect(props.persist).not.toHaveBeenCalled();
   });
 
-  it("reveals the tool table on request", async () => {
-    const user = userEvent.setup();
-    renderTab();
-
-    const toggle = screen.getByRole("button", { name: instructions.toolsTitle });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByTestId("ai-tools-table")).not.toBeInTheDocument();
-
-    await user.click(toggle);
-    expect(screen.getByText(instructions.toolsHint)).toBeInTheDocument();
-    expect(screen.getByTestId("ai-tools-table")).toBeInTheDocument();
-  });
-
   it("offers the models of a provider that has a saved key", () => {
     renderTab({
       savedKeys: { openai: "sk-live" },

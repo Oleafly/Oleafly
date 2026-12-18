@@ -353,9 +353,7 @@
         "uses_many": "{{count}} usos",
         "uses_other": "{{count}} usos",
         "limit": "Você pode salvar até {{max}} instruções. Exclua uma para adicionar outra."
-      },
-      "toolsHint": "Peça coisas como \"corrija os erros de LaTeX\", \"adicione uma seção de Publicações\" ou \"compile de novo e confira o PDF\".",
-      "toolsTitle": "No momento, o assistente conta com estas ferramentas"
+      }
     },
     "limits": {
       "description": "Quanto o agente do Oleafly pode fazer em um turno antes de parar e esperar por você. Deixe um campo vazio para manter o padrão.",
@@ -718,6 +716,13 @@
     "tools": {
       "tabLabel": "Ferramentas",
       "loading": "Carregando as configurações das Ferramentas…",
+      "assistant": {
+        "title": "Ferramentas do assistente",
+        "description": "O que o assistente pode usar em uma conversa. Uma ferramenta desativada fica desativada em todos os projetos. O selo mostra quando uma ferramenta pergunta antes de ser executada.",
+        "filter": "Filtrar ferramentas",
+        "groupSwitch": "Todas as ferramentas de {{group}}",
+        "noMatch": "Nenhuma ferramenta corresponde ao filtro"
+      },
       "modelTitle": "Modelo para as Ferramentas",
       "modelDescription": "Imagem para LaTeX, imagens de equações e PDFs digitalizados usam este modelo. A opção automática usa o Ollama, então as imagens ficam neste computador. Se o Ollama não estiver rodando ou não tiver nenhum modelo que leia imagens, Imagem para LaTeX e Imagem para Typst no editor enviam a imagem para o modelo do assistente. Você também pode escolher um agente de CLI conectado, como o Claude Code. Ele usa seu próprio login, então não precisa de chave de API.",
       "ocrHint": "Para os melhores resultados locais, baixe um modelo de OCR no Ollama:",
@@ -1187,6 +1192,10 @@
       "hoverPreview": {
         "description": "Mostra a última página compilada quando você passa o mouse sobre um projeto na biblioteca.",
         "label": "Prévia do PDF ao passar o mouse"
+      },
+      "review": {
+        "label": "Revisão do PDF",
+        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Você também pode aceitar ou reverter cada alteração feita pelo assistente."
       },
       "html": {
         "title": "Visualização de páginas da web",
@@ -2550,7 +2559,7 @@
       "toggleAriaLabel": "Ligar {{rule}}"
     },
     "projects": {
-      "empty": "Abra um projeto para adicionar termos específicos dele.",
+      "empty": "Abra um projeto para adicionar termos específicos dele",
       "emptyDescription": "As palavras adicionadas para este projeto são puladas pela revisão de texto só aqui",
       "terms_one": "{{used}} / {{limit}} termo",
       "terms_many": "{{used}} / {{limit}} termos",
@@ -2578,7 +2587,6 @@
       "title": "Regras de gramática e ocorrências dispensadas"
     },
     "words": {
-      "emptyCompact": "Nada ignorado ainda.",
       "emptyTitle": "Nada ignorado ainda",
       "listAriaLabel": "Palavras ignoradas",
       "noMatches": "Nenhuma palavra ignorada corresponde a esta busca.",

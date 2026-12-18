@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Thêm máy chủ cộng tác",
-    "description": "Nhập địa chỉ mà nhóm của bạn đã cung cấp. Oleafly kiểm tra máy chủ trước khi bạn đăng nhập.",
+    "description": "Nhập địa chỉ của một máy chủ cộng tác, máy chủ của riêng bạn hoặc máy chủ bạn được mời tham gia. Oleafly kiểm tra máy chủ trước khi bạn đăng nhập.",
     "oleaflyDescription": "Máy chủ Oleafly công khai",
     "addressLabel": "Địa chỉ máy chủ",
     "addressPlaceholder": "collab.example.edu",

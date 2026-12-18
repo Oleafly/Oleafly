@@ -406,7 +406,8 @@ describe("RecentChats", () => {
     expect(screen.getByText("Chat a")).toBeInTheDocument();
     expect(screen.queryByText("Chat d")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Older version")).toBeInTheDocument();
-    expect(screen.getAllByText("2 msgs")).toHaveLength(3);
+    expect(screen.getAllByText("2 messages")).toHaveLength(3);
+    expect(screen.getAllByText("2", { selector: "[aria-hidden]" })).toHaveLength(3);
 
     fireEvent.click(screen.getByText("Chat a"));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: "builtin", chat: expect.objectContaining({ id: "a" }) }));

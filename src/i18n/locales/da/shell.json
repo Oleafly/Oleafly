@@ -1106,10 +1106,6 @@
         "notFound": "Oleafly kan ikke finde PhiTeX på denne computer, så latexmk-projekter kompileres stadig med latexmk.",
         "saveFailed": "Indstillingen for PhiTeX kunne ikke gemmes. Prøv igen."
       },
-      "pdfReview": {
-        "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. Du kan også acceptere eller tilbageføre hver ændring, assistenten foretager. Slået fra som standard, mens funktionen er i beta.",
-        "label": "PDF-gennemgang"
-      },
       "researchTasks": {
         "description": "En agent arbejder selvstændigt i en kopi af projektet og efterlader sine ændringer, så du kan gennemgå dem. Meget ustabilt: kørsler kan gå i stå, fejle eller efterlade ændringer, du selv må rette op på manuelt, og de bruger din udbyders kvote hele tiden. Tilføjer afsnittet Forskning under Indstillinger. Hvis du slår det fra, stoppes alle kørende opgaver. Slået fra som udgangspunkt. Slå det til på eget ansvar.",
         "label": "Forskningsopgaver",
@@ -1214,7 +1210,7 @@
     "search": {
       "empty": "Ingen indstillinger matcher",
       "keywords": {
-        "ai": "assistent, chat, modeller, udbydere, API-nøgler, agenter, prompter, budget, MCP-servere",
+        "ai": "assistent, chat, modeller, udbydere, API-nøgler, agenter, prompter, budget, MCP-servere, Computer Use, skrivebordsapps, Cua",
         "appearance": "tema, udseende, mørk tilstand, lys tilstand, farve, farver, skrifttyper, tekststørrelse, zoom, layout, visuel tilstand, skriftstil, indrykning af afsnit, lige margener",
         "collaboration": "servere, log ind, login, enheder, medlemmer, vedligeholdere, deling, teams, forskergrupper, laboratorier, redigering i realtid, realtid, sikkerhedslog",
         "data": "backup, sikkerhedskopi, biblioteksmappe, projektmappe, lagerplads, diskplads, papirkurv, slet projekter, kontrolpunkter",
@@ -1224,7 +1220,7 @@
         "experimentation": "eksperimenter, laboratorium, beta, tidlige funktioner",
         "general": "præferencer, sprog, landestandard, stavekontrol, stavning, tastefejl, offline, rundvisninger, terminalkommando",
         "help": "om, version, opdateringer, ændringslog, nyheder, dokumentation, support, hjælp, fællesskab, Discord, licens, nedbrudsrapport",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-hosting, Computer Use, skrivebordsapps, Cua, MCP, citationer, konti, forbindelser",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-hosting, MCP, citationer, konti, forbindelser",
         "shortcuts": "tastaturgenveje, genvejstaster, genveje, taster, tastatur",
         "research": "forskning opgaver budget notifikationer hold vågen eksperimenter kørsler",
         "logs": "log, logs, logfiler, fejl, advarsler, nedbrud, builds, diagnostik, fejlfinding, eksporter logfiler, app.log, debug",
@@ -1459,6 +1455,7 @@
     "versioning": "Versionering",
     "viewFile": "Vis filen",
     "views": {
+      "label": "Vis",
       "editor": "Kildevisning",
       "pdf": "PDF-visning",
       "split": "Delt visning"

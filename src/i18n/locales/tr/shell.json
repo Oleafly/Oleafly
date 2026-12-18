@@ -1106,10 +1106,6 @@
         "notFound": "Oleafly bu bilgisayarda PhiTeX'i bulamıyor, bu yüzden latexmk projeleri hâlâ latexmk ile derleniyor.",
         "saveFailed": "PhiTeX anahtarı kaydedilemedi. Yeniden deneyin."
       },
-      "pdfReview": {
-        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
-        "label": "PDF incelemesi"
-      },
       "researchTasks": {
         "description": "Bir ajan, projenin bir kopyasında kendi başına çalışır ve değişikliklerini sizin incelemeniz için bırakır. Çok kararsızdır: çalıştırmalar takılabilir, başarısız olabilir veya elle düzeltmeniz gereken değişiklikler bırakabilir, üstelik sağlayıcınızın kotasını baştan sona kullanır. Ayarlar'a bir Araştırma bölümü ekler. Kapatmak, çalışan tüm görevleri durdurur. Varsayılan olarak kapalıdır. Açarsanız sorumluluk size aittir.",
         "label": "Araştırma görevleri",
@@ -1214,7 +1210,7 @@
     "search": {
       "empty": "Eşleşen ayar yok",
       "keywords": {
-        "ai": "asistan, sohbet, modeller, sağlayıcılar, API anahtarları, ajanlar, istemler, bütçe, MCP sunucuları",
+        "ai": "asistan, sohbet, modeller, sağlayıcılar, API anahtarları, ajanlar, istemler, bütçe, MCP sunucuları, Computer Use, masaüstü uygulamaları, Cua",
         "appearance": "tema, koyu kip, karanlık mod, açık kip, aydınlık mod, renk, yazı tipleri, metin boyutu, yakınlaştırma, düzen, görsel kip, yazı stili, paragraf girintisi, yaslama",
         "collaboration": "sunucular, oturum açma, cihazlar, üyeler, sorumlular, paylaşım, ekipler, laboratuvarlar, canlı düzenleme, gerçek zamanlı, güvenlik günlüğü",
         "data": "yedekleme, kitaplık klasörü, projeler klasörü, depolama, disk alanı, çöp kutusu, geri dönüşüm kutusu, projeleri sil, kontrol noktaları",
@@ -1224,7 +1220,7 @@
         "experimentation": "laboratuvar, beta, deneysel, erken özellikler",
         "general": "tercihler, dil, bölge, yazım denetimi, yazım, yazım hataları, çevrimdışı, turlar, terminal komutu",
         "help": "hakkında, sürüm, güncellemeler, değişiklik günlüğü, yenilikler, belgeler, destek, topluluk, Discord, lisans, çökme raporu",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git barındırma, Computer Use, masaüstü uygulamaları, Cua, MCP, atıflar, hesaplar, bağlantılar",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git barındırma, MCP, atıflar, hesaplar, bağlantılar",
         "shortcuts": "tuş atamaları, kısayol tuşları, kısayollar, tuşlar, klavye",
         "research": "araştırma görevler bütçe bildirimler uyanık tut deneyler çalıştırmalar research tasks",
         "logs": "günlük, günlükler, hatalar, uyarılar, çökmeler, derlemeler, tanılama, sorun giderme, günlükleri dışa aktar, app.log, hata ayıklama, log, logs",
@@ -1459,6 +1455,7 @@
     "versioning": "Sürüm yönetimi",
     "viewFile": "Dosyayı Görüntüle",
     "views": {
+      "label": "Görünüm",
       "editor": "Kaynak Görünümü",
       "pdf": "PDF Görünümü",
       "split": "Bölünmüş Görünüm"

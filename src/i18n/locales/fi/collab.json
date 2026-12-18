@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Lisää yhteistyöpalvelin",
-    "description": "Anna osoite, jonka ryhmäsi antoi sinulle. Oleafly tarkistaa palvelimen ennen kuin kirjaudut sisään.",
+    "description": "Anna yhteistyöpalvelimen osoite, oman palvelimesi tai sellaisen, johon sinut on kutsuttu. Oleafly tarkistaa palvelimen ennen kuin kirjaudut sisään.",
     "oleaflyDescription": "Julkinen Oleafly-palvelin",
     "addressLabel": "Palvelimen osoite",
     "addressPlaceholder": "collab.example.edu",

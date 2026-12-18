@@ -27,10 +27,25 @@ describe("UsageMeter", () => {
     expect(button.querySelector("[data-testid='ai-context-ring']")).toHaveAttribute("data-state", "known");
   });
 
+  it("shows nothing until the chat has usage", () => {
+    const view = render(<UsageMeter snapshot={{ notes: ["Cache usage is in the report."] }} />);
+    expect(view.container).toBeEmptyDOMElement();
+
+    view.rerender(<UsageMeter snapshot={{ session: { inputTokens: 40, outputTokens: 2 } }} />);
+    expect(screen.getByTestId("ai-usage-meter")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.usage.ariaLabel })).toBeInTheDocument();
+  });
+
   it("passes the plan refresh and the extra usage loader on to the popover", async () => {
     const onRefreshPlan = vi.fn();
     const loadExtras = vi.fn(async () => ({ budget: { spentUsd: 1.5, limitUsd: 5 } }));
-    render(<UsageMeter snapshot={{}} loadExtras={loadExtras} onRefreshPlan={onRefreshPlan} />);
+    render(
+      <UsageMeter
+        snapshot={{ session: { inputTokens: 120, outputTokens: 30 } }}
+        loadExtras={loadExtras}
+        onRefreshPlan={onRefreshPlan}
+      />,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: en.usage.ariaLabel }));
     fireEvent.click(await screen.findByRole("button", { name: en.usage.refreshPlan }));

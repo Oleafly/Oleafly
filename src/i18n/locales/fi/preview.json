@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Lokit",
-    "showLogs": "Näytä käännöslokit",
-    "showPdf": "Näytä PDF-esikatselu",
     "askAi": "Kysy tekoälyltä",
     "more": "Lisää esikatselun säätimiä",
     "duration": "{{seconds}} s",
     "failed": "Epäonnistui",
     "compiledWithErrors": "Kääntyi virheiden kanssa",
     "compiledWithWarnings": "Kääntyi varoitusten kanssa",
-    "compiledSuccessfully": "Kääntyi onnistuneesti"
+    "compiledSuccessfully": "Kääntyi onnistuneesti",
+    "resultIn": "{{result}} ajassa {{time}}",
+    "export": "Vie"
   },
   "pageLayout": {
     "group": "Sivun taitto",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Lataa kuva",
     "downloadPdf": "Lataa PDF",
-    "downloadDisplayedPdf": "Lataa näytössä oleva PDF",
     "downloadStalePdf": "Lataa vanhentunut, ei ajantasainen PDF",
     "saveImage": "Tallenna kuva projektiin",
     "savePdf": "Tallenna PDF projektiin",
     "invert": "Käännä PDF-esikatselun värit",
-    "restoreColors": "Palauta värit",
     "readerView": "Lukunäkymä",
-    "exitReaderView": "Poistu lukunäkymästä",
     "rotate": "Kierrä myötäpäivään",
-    "rotateTooltip": "Kierrä PDF:ää myötäpäivään (90°). Nyt {{degrees}}°",
     "openWindow": "Avaa PDF uuteen ikkunaan",
     "keepAbove": "Pidä pääikkunan päällä",
     "hideToolbar": "Piilota työkalupalkki",
@@ -308,5 +304,9 @@
     "end": "Lopeta esitys",
     "blank": "Yleisön näyttö on tyhjä. Näytä kalvot painamalla B.",
     "toggleBlank": "Tyhjennä yleisön näyttö"
+  },
+  "modes": {
+    "label": "Esikatselutila",
+    "pdf": "PDF"
   }
 }

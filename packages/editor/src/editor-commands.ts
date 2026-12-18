@@ -9,7 +9,7 @@ import {
   indentMore,
   toggleComment,
 } from "@codemirror/commands";
-import { gotoLine, selectNextOccurrence } from "@codemirror/search";
+import { gotoLine, searchKeymap, selectNextOccurrence } from "@codemirror/search";
 
 type CaseTransform = (value: string) => string;
 
@@ -71,10 +71,21 @@ export const duplicateSelection: Command = (view) => {
 
 export const deleteLineCommand: Command = deleteLine;
 
+let goToLineHost: Command | null = null;
+
+export function setGoToLineHost(host: Command | null): void {
+  goToLineHost = host;
+}
+
+export const goToLine: Command = (view) => goToLineHost?.(view) ?? false;
+
+export const editorSearchKeymap: readonly KeyBinding[] = searchKeymap.map((binding) =>
+  binding.run === gotoLine ? { ...binding, run: goToLine } : binding,
+);
+
 export {
   addCursorAbove,
   addCursorBelow,
-  gotoLine,
   indentLess,
   indentMore,
   selectNextOccurrence,
@@ -103,7 +114,7 @@ export const EDITOR_COMMANDS: Readonly<Record<EditorCommandId, Command>> = {
   duplicate: duplicateSelection,
   addCursorAbove,
   addCursorBelow,
-  gotoLine,
+  gotoLine: goToLine,
   toggleComment,
   selectNextOccurrence,
   indentMore,

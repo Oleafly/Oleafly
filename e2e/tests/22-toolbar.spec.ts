@@ -5,11 +5,11 @@ test("view mode segmented control switches source/split/pdf", async ({ tauriPage
   await createBlankProject(tauriPage, "Toolbar views");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await tauriPage.click('[aria-label="PDF View"]');
-  await expect(tauriPage.locator('[aria-label="PDF View"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(tauriPage.locator('[aria-label="PDF View"]')).toHaveAttribute("aria-checked", "true");
   await tauriPage.click('[aria-label="Source View"]');
-  await expect(tauriPage.locator('[aria-label="Source View"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(tauriPage.locator('[aria-label="Source View"]')).toHaveAttribute("aria-checked", "true");
   await tauriPage.click('[aria-label="Split View"]');
-  await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute("aria-checked", "true");
 });
 
 test("inline project rename commits and reverts", async ({ tauriPage }, testInfo) => {

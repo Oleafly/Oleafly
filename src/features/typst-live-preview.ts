@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { CompileResult } from "@oleafly/backend-port";
+import { FOLDER_CHANGED_EVENT } from "@/components/layout/FolderWatchKeeper";
 import { describeError, errorText } from "@/lib/app-error";
 import { compileOfflineForEngine } from "@/lib/document-engine";
 import { logError } from "@/lib/log";
@@ -13,6 +14,7 @@ import {
   typstLivePreviewWanted,
   useCompileStore,
   type LivePreviewStatus,
+  type TypstLiveResult,
 } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
 import { useFilesStore } from "@/store/files";
@@ -20,6 +22,8 @@ import { useSettingsStore } from "@/store/settings";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
 
 export const LIVE_SAVE_DEBOUNCE_MS = 150;
+export const LIVE_SAVE_MAX_DELAY_MS = 2000;
+const CYCLE_COST_MARGIN = 1.5;
 
 const RESULT_EVENT = "typst-watch:result";
 const STATUS_EVENT = "typst-watch:status";
@@ -92,6 +96,10 @@ let savedRevision: number | null = null;
 let cycleRevision: number | null = null;
 let interruptions = 0;
 let compilingProject: string | null = null;
+let savedAt: number | null = null;
+let cycleCostMs = 0;
+let applying = false;
+let arrived: TypstLiveResult | null = null;
 
 const TYPST_SOURCE = /\.typ$/i;
 const BUSY_STATUSES: ReadonlySet<LivePreviewStatus> = new Set(["starting", "compiling", "restarting"]);
@@ -156,6 +164,7 @@ async function saveForLive(): Promise<void> {
   try {
     await saveActiveForLive();
     savedRevision = revision;
+    savedAt ??= performance.now();
     if (session && !session.alive) {
       session.paused = false;
       void syncLivePreview();
@@ -165,12 +174,41 @@ async function saveForLive(): Promise<void> {
   }
 }
 
+export function liveSaveDelay(): number {
+  const paced = Math.round(cycleCostMs * CYCLE_COST_MARGIN);
+  return Math.min(LIVE_SAVE_MAX_DELAY_MS, Math.max(LIVE_SAVE_DEBOUNCE_MS, paced));
+}
+
 function scheduleSave(): void {
   clearSaveTimer();
   saveTimer = setTimeout(() => {
     saveTimer = null;
     void saveForLive();
-  }, LIVE_SAVE_DEBOUNCE_MS);
+  }, liveSaveDelay());
+}
+
+function forgetCycles(): void {
+  savedAt = null;
+  cycleCostMs = 0;
+  arrived = null;
+}
+
+async function applyArrived(live: TypstLiveResult): Promise<void> {
+  applying = true;
+  try {
+    await applyTypstLiveResult(live);
+  } catch (error) {
+    void logError("live preview", error);
+  } finally {
+    applying = false;
+    if (savedAt !== null) {
+      cycleCostMs = performance.now() - savedAt;
+      savedAt = null;
+    }
+    const next = arrived;
+    arrived = null;
+    if (next) void applyArrived(next);
+  }
 }
 
 function onFiles(state: FilesState, previous: FilesState): void {
@@ -215,12 +253,18 @@ function onResult(payload: ResultPayload): void {
   if (session?.projectId === payload.projectId && payload.sessionId < session.sessionId) return;
   const projectRevision = cycleRevision ?? compileProjectRevision(payload.projectId);
   cycleRevision = null;
-  void applyTypstLiveResult({
+  const live = {
     projectId: payload.projectId,
     mainDocument: payload.mainDocument,
     projectRevision,
     result: payload.result,
-  }).catch((error: unknown) => logError("live preview", error));
+  };
+  if (applying) arrived = live;
+  else void applyArrived(live);
+}
+
+function onFolderChanged(projectId: string): void {
+  if (session?.projectId === projectId && !session.alive && !session.paused) void syncLivePreview();
 }
 
 function install(): Promise<UnlistenFn[]> {
@@ -238,6 +282,7 @@ function install(): Promise<UnlistenFn[]> {
   const ready = Promise.all([
     listen<StatusPayload>(STATUS_EVENT, (event) => onStatus(event.payload)),
     listen<ResultPayload>(RESULT_EVENT, (event) => onResult(event.payload)),
+    listen<{ projectId: string }>(FOLDER_CHANGED_EVENT, (event) => onFolderChanged(event.payload.projectId)),
   ]);
   listening = ready;
   uninstall = () => {
@@ -255,6 +300,7 @@ async function stopSession(): Promise<void> {
   clearSaveTimer();
   savedRevision = null;
   cycleRevision = null;
+  forgetCycles();
   if (!ending) return;
   try {
     await invoke<boolean>("typst_watch_stop", { projectId: ending.projectId });

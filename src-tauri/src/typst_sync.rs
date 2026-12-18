@@ -1,4 +1,3 @@
-mod leftovers;
 mod protocol;
 mod session;
 mod ws;
@@ -39,6 +38,7 @@ pub(crate) struct Config {
     timeouts: Timeouts,
     ports: PortPicker,
     idle: Duration,
+    heavy: crate::proc::HeavyIdle,
     max_sessions: usize,
     max_starts: usize,
     start_window: Duration,
@@ -51,21 +51,13 @@ impl Default for Config {
             timeouts: Timeouts::default(),
             ports: Arc::new(session::reserve_ports),
             idle: Duration::from_secs(10 * 60),
+            heavy: crate::proc::HeavyIdle::default(),
             max_sessions: 8,
             max_starts: 3,
             start_window: Duration::from_secs(120),
-            leftovers: leftovers_path(),
+            leftovers: crate::leftover_processes::record_path("typst-sync-servers.json"),
         }
     }
-}
-
-fn leftovers_path() -> Option<PathBuf> {
-    if cfg!(test) || cfg!(windows) {
-        return None;
-    }
-    crate::paths::oleafly_root()
-        .ok()
-        .map(|root| root.join("typst-sync-servers.json"))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,13 +123,21 @@ async fn stop_slot(slot: Arc<Slot>, timeout: Duration) {
     }
 }
 
-async fn watch_idle(slot: Weak<Slot>, serial: u64, idle: Duration, stop_timeout: Duration) {
-    let interval = (idle / 4).max(Duration::from_millis(10));
+async fn watch_idle(slot: Weak<Slot>, serial: u64, pid: u32, config: Config) {
+    let shortest = config.heavy.after.min(config.idle);
+    let interval = (shortest / 4).max(Duration::from_millis(10));
+    let stop_timeout = config.timeouts.stop;
     loop {
         tokio::time::sleep(interval).await;
         let Some(slot) = slot.upgrade() else {
             return;
         };
+        if slot.idle_for() < shortest {
+            continue;
+        }
+        let idle = config
+            .heavy
+            .quiet_time(config.idle, config.heavy.measure(pid));
         if slot.idle_for() < idle {
             continue;
         }
@@ -246,18 +246,21 @@ impl Registry {
                 &move |switch| {
                     if let Some(path) = record.clone() {
                         let pid = switch.pid();
-                        tokio::task::spawn_blocking(move || leftovers::remember(&path, pid));
+                        tokio::task::spawn_blocking(move || {
+                            crate::leftover_processes::remember(&path, pid)
+                        });
                     }
                     remember_kill_switch(&kills, switch)
                 },
             )
             .await?;
+            let pid = session.pid();
             state.session = Some(session);
             tokio::spawn(watch_idle(
                 Arc::downgrade(&slot),
                 serial,
-                self.config.idle,
-                self.config.timeouts.stop,
+                pid,
+                self.config.clone(),
             ));
         }
         slot.touch();
@@ -726,20 +729,13 @@ pub async fn typst_sync_stop(project_id: Option<String>) -> Result<(), String> {
     Ok(())
 }
 
-fn stop_leftovers(path: &Path) {
-    let stopped = leftovers::stop(path);
-    if stopped > 0 {
-        let _ = crate::project::append_app_log(format!(
-            "Stopped {stopped} Typst preview servers that an earlier Oleafly left running."
-        ));
-    }
-}
-
 pub fn lifecycle_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("typst-sync-lifecycle")
         .setup(|_app, _api| {
             if let Some(path) = REGISTRY.config.leftovers.clone() {
-                std::thread::spawn(move || stop_leftovers(&path));
+                std::thread::spawn(move || {
+                    crate::leftover_processes::stop_and_log(&path, "Typst preview servers")
+                });
             }
             Ok(())
         })

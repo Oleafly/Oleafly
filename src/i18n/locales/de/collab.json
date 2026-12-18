@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "Kollaborationsserver hinzufügen",
-    "description": "Geben Sie die Adresse ein, die Sie von Ihrer Gruppe bekommen haben. Oleafly prüft den Server, bevor Sie sich anmelden.",
+    "description": "Geben Sie die Adresse eines Kollaborationsservers ein, Ihres eigenen oder eines, zu dem Sie eingeladen wurden. Oleafly prüft den Server, bevor Sie sich anmelden.",
     "oleaflyDescription": "Der öffentliche Oleafly-Server",
     "addressLabel": "Serveradresse",
     "addressPlaceholder": "collab.example.edu",

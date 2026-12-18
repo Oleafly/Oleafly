@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "Trợ lý AI",
-      "content": "Cấu hình nhà cung cấp, mô hình, thông tin xác thực và các máy chủ MCP mà trợ lý có thể dùng."
+      "content": "Cấu hình nhà cung cấp, mô hình, thông tin xác thực, Computer Use cho agent và các máy chủ MCP mà trợ lý có thể dùng."
     },
     "compiler": {
       "title": "Trình biên dịch",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Tích hợp",
-      "content": "Kết nối dịch vụ lưu trữ Git (GitHub, GitLab, Codeberg và các dịch vụ khác), alphaXiv, Zotero, tìm kiếm trích dẫn, Computer Use cho agent và máy chủ MCP cục bộ của Oleafly."
+      "content": "Kết nối dịch vụ lưu trữ Git (GitHub, GitLab, Codeberg và các dịch vụ khác), alphaXiv, Zotero, tìm kiếm trích dẫn và máy chủ MCP cục bộ của Oleafly."
     },
     "shortcuts": {
       "title": "Phím tắt",

@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "İş birliği sunucusu ekle",
-    "description": "Grubunuzun size verdiği adresi girin. Oleafly, siz oturum açmadan önce sunucuyu denetler.",
+    "description": "Bir iş birliği sunucusunun adresini girin. Kendi sunucunuz veya davet edildiğiniz bir sunucu olabilir. Oleafly, siz oturum açmadan önce sunucuyu denetler.",
     "oleaflyDescription": "Herkese açık Oleafly sunucusu",
     "addressLabel": "Sunucu adresi",
     "addressPlaceholder": "collab.example.edu",

@@ -29,7 +29,7 @@ import { DOCK_PANEL, DOCK_SEPARATOR, PAGE_PANEL } from "./PdfReviewDock";
 import { PdfReviewMarkers, type ReviewMarker } from "./PdfReviewMarkers";
 import { FeedbackStrip, PdfReviewPanel, ReviewFailed } from "./PdfReviewPanel";
 import { type PdfReviewDockView, useReviewDock, useSizeOf } from "./pdf-review-dock";
-import { focusReviewView, REVIEW_VIEW_SWITCH, ReviewViewSwitch } from "./pdf-review-view";
+import { focusReviewView, REVIEW_VIEW_SWITCH } from "./pdf-review-view";
 import {
   comfortInsets,
   cropMaxHeight,
@@ -40,7 +40,7 @@ import {
 } from "./pdf-review-place";
 
 export interface PdfReviewToolbar {
-  viewSwitch: ReactNode;
+  view: { choice: ReviewViewChoice; fits: boolean; onChoose: (choice: ReviewViewChoice) => void };
   showPage: () => void;
 }
 
@@ -299,7 +299,7 @@ export function usePdfReview({
   );
   const view = session?.view ?? "preview";
   const split = session?.split ?? false;
-  const { dock, shown, fits, compact } = useReviewDock({
+  const { dock, shown, fits } = useReviewDock({
     layout: session ? { view, split } : null,
     ready: stringsReady,
     zen,
@@ -729,9 +729,9 @@ export function usePdfReview({
   const toolbar = useMemo<PdfReviewToolbar | null>(
     () =>
       reviewing && stringsReady && !zen
-        ? { viewSwitch: <ReviewViewSwitch choice={choice} fits={fits} compact={compact} onChoose={pickView} />, showPage }
+        ? { view: { choice, fits, onChoose: pickView }, showPage }
         : null,
-    [reviewing, stringsReady, zen, choice, fits, compact, pickView, showPage],
+    [reviewing, stringsReady, zen, choice, fits, pickView, showPage],
   );
 
   const reviewView = useMemo<PdfReviewView | null>(

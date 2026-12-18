@@ -36,6 +36,7 @@ import { activeNoteTab, editsAsMarkdown, useNoteTabsStore } from "@/store/note-t
 import { isEditorNoteFile } from "@/lib/project-notes";
 import { fileNoteView, type NoteTabView, personalNoteView, useKeptNoteTabs } from "./kept-note-tabs";
 import { useZenStore } from "@/store/zen";
+import { useGoToLineStore } from "@/store/go-to-line";
 import { logError } from "@/lib/log";
 import { cn, isMac } from "@/lib/utils";
 import { CollabRemovedFileSlot } from "@/components/collab/CollabSlots";
@@ -86,6 +87,14 @@ const EditorOutlineRail = lazy(
   { warm: true },
 );
 const SourcePreview = lazy(() => import("./source-preview"));
+const StatusLine = lazy(
+  () => import("./status-line/StatusLine").then((module) => ({ default: module.StatusLine })),
+  { warm: true },
+);
+const GoToLinePopover = lazy(
+  () => import("./go-to-line/GoToLinePopover").then((module) => ({ default: module.GoToLinePopover })),
+  { warm: true },
+);
 const DiffView = lazy(() => import("./diff/DiffView").then((module) => ({ default: module.DiffView })));
 
 const NO_RECTS: Readonly<Record<string, Rect>> = {};
@@ -120,9 +129,19 @@ function shownNoteView({
   return null;
 }
 
+function EditorStatusLine({ hidden, visual }: Readonly<{ hidden: boolean; visual: boolean }>) {
+  if (hidden) return null;
+  return (
+    <Suspense fallback={<div aria-hidden className="h-6.5 shrink-0 border-t bg-background" />}>
+      <StatusLine visual={visual} />
+    </Suspense>
+  );
+}
+
 export function Editor() {
   const { t } = useTranslation(["common", "editor"]);
   const zen = useZenStore((s) => s.active);
+  const goToLineOpen = useGoToLineStore((s) => s.open);
   const interactionRoot = useRef<HTMLDivElement>(null);
   const [cache] = useState(createEditorStateCache);
   const [rects, setRects] = useState(NO_RECTS);
@@ -377,6 +396,7 @@ export function Editor() {
         </Group>
       </div>
       </div>
+      <EditorStatusLine hidden={zen || previewOnly} visual={markdownVisual} />
     </div>
   );
 
@@ -563,6 +583,11 @@ export function Editor() {
         ) : null}
       </div>
       {landing && <DragMark kind="landing" rect={landing} data-dock-landing="" />}
+      {goToLineOpen ? (
+        <Suspense fallback={null}>
+          <GoToLinePopover />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

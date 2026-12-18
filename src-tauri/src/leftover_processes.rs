@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
@@ -38,7 +38,16 @@ fn write(path: &Path, servers: &[Server]) {
     }
 }
 
-pub(super) fn remember(path: &Path, pid: u32) {
+pub(crate) fn record_path(file: &str) -> Option<PathBuf> {
+    if cfg!(test) || cfg!(windows) {
+        return None;
+    }
+    crate::paths::oleafly_root()
+        .ok()
+        .map(|root| root.join(file))
+}
+
+pub(crate) fn remember(path: &Path, pid: u32) {
     let ProcessProbe::Running {
         started: Some(started),
     } = process_identity::probe(pid)
@@ -59,7 +68,16 @@ pub(super) fn remember(path: &Path, pid: u32) {
     write(path, &servers);
 }
 
-pub(super) fn stop(path: &Path) -> usize {
+pub(crate) fn stop_and_log(path: &Path, what: &str) {
+    let stopped = stop(path);
+    if stopped > 0 {
+        let _ = crate::project::append_app_log(format!(
+            "Stopped {what} left running by an earlier Oleafly ({stopped})."
+        ));
+    }
+}
+
+fn stop(path: &Path) -> usize {
     let current = process_identity::current();
     let _file = FILE.lock().unwrap_or_else(PoisonError::into_inner);
     let mut kept = Vec::new();

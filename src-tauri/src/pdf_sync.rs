@@ -324,10 +324,8 @@ fn compiled_bytes(
     let Some(output) = compiled_output_file(project_id, meta, main_document, compiled.kind)? else {
         return Ok(None);
     };
-    match std::fs::read(&output) {
-        Ok(bytes) => Ok((crate::document_engine::fingerprint_compile_output(&bytes)
-            == compiled.output_id)
-            .then_some(bytes)),
+    match crate::compiled_output::read(&output) {
+        Ok((bytes, output_id)) => Ok((output_id == compiled.output_id).then_some(bytes)),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(format!("could not read the compiled output: {error}")),
     }

@@ -23,9 +23,6 @@ vi.mock("@/components/settings/AlphaXivSection", () => ({
 vi.mock("@/components/settings/ZoteroSection", () => ({
   ZoteroSection: () => <div data-testid="zotero-settings-stub" />,
 }));
-vi.mock("@/components/settings/desktop-apps/DesktopAppsSection", () => ({
-  default: () => <div data-testid="desktop-apps-settings-stub" />,
-}));
 vi.mock("@/components/settings/CitationSearchIntegrationSection", () => ({
   CitationSearchIntegrationSection: () => (
     <div data-testid="citation-search-settings-stub" />
@@ -63,11 +60,10 @@ describe("IntegrationsSection", () => {
     expect(screen.getByTestId("git-hosting-settings-stub")).toBeInTheDocument();
     expect(screen.getByTestId("integrations-tab-git-hosting")).toHaveAttribute("aria-selected", "true");
 
-    await user.click(screen.getByRole("tab", { name: enSettings.integrations.desktopApps.tab }));
-    expect(await screen.findByTestId("desktop-apps-settings-stub")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: enSettings.integrations.desktopApps.tab })).toBeNull();
     await user.click(screen.getByRole("tab", { name: "alphaXiv" }));
     expect(screen.getByTestId("alphaxiv-settings-stub")).toBeInTheDocument();
-    expect(screen.queryByTestId("desktop-apps-settings-stub")).toBeNull();
+    expect(screen.queryByTestId("git-hosting-settings-stub")).toBeNull();
     await user.click(screen.getByRole("tab", { name: "Zotero" }));
     expect(screen.getByTestId("zotero-settings-stub")).toBeInTheDocument();
     await user.click(
@@ -119,11 +115,6 @@ describe("IntegrationsSection", () => {
     expect(screen.getByTestId("git-hosting-settings-stub")).toBeInTheDocument();
     expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
 
-    useSettingsStore.setState({ settingsScrollTarget: "desktop-apps" });
-    rerender(<IntegrationsSection />);
-    expect(screen.getByTestId("integrations-tab-desktop-apps")).toHaveAttribute("aria-selected", "true");
-    expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
-
     useSettingsStore.setState({ settingsScrollTarget: "zotero" });
     rerender(<IntegrationsSection />);
     useSettingsStore.setState({ settingsScrollTarget: "github" });
@@ -147,14 +138,14 @@ describe("IntegrationsSection", () => {
 
   it("leaves a link set while Settings closes for the next time it opens", () => {
     const { rerender } = render(<IntegrationsSection />);
-    useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: "desktop-apps" });
+    useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: "zotero" });
     rerender(<IntegrationsSection />);
-    expect(useSettingsStore.getState().settingsScrollTarget).toBe("desktop-apps");
-    expect(screen.getByTestId("integrations-tab-desktop-apps")).toHaveAttribute("aria-selected", "false");
+    expect(useSettingsStore.getState().settingsScrollTarget).toBe("zotero");
+    expect(screen.getByTestId("integrations-tab-zotero")).toHaveAttribute("aria-selected", "false");
 
     useSettingsStore.setState({ settingsOpen: true });
     rerender(<IntegrationsSection />);
-    expect(screen.getByTestId("integrations-tab-desktop-apps")).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("integrations-tab-zotero")).toHaveAttribute("aria-selected", "true");
     expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
   });
 });

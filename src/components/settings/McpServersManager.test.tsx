@@ -460,7 +460,7 @@ describe("McpServersManager", () => {
     await screen.findByText(enSettings.mcp.servers.empty.title);
 
     fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.addServer }));
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.jsonView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.jsonView }));
     fireEvent.change(screen.getByRole("textbox", { name: enSettings.mcp.servers.editor.jsonLabel }), {
       target: {
         value: JSON.stringify({
@@ -486,7 +486,7 @@ describe("McpServersManager", () => {
     await screen.findByText(enSettings.mcp.servers.empty.title);
 
     fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.addServer }));
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.jsonView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.jsonView }));
     fireEvent.change(screen.getByRole("textbox", { name: enSettings.mcp.servers.editor.jsonLabel }), {
       target: { value: "{" },
     });
@@ -517,13 +517,13 @@ describe("McpServersManager", () => {
       target: { value: "secret" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.jsonView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.jsonView }));
 
     const fullConfiguration = screen.getByRole("textbox", { name: enSettings.mcp.servers.editor.jsonLabel });
     expect((fullConfiguration as HTMLTextAreaElement).value).toContain('"papers"');
     expect((fullConfiguration as HTMLTextAreaElement).value).toContain('"API_KEY": "secret"');
 
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.formView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.formView }));
 
     expect(screen.getByLabelText(enSettings.mcp.servers.editor.nameLabel)).toHaveValue("papers");
     expect(screen.getByLabelText(enSettings.mcp.servers.editor.commandLabel)).toHaveValue("node");
@@ -540,7 +540,7 @@ describe("McpServersManager", () => {
     await screen.findByText(enSettings.mcp.servers.empty.title);
 
     fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.addServer }));
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.jsonView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.jsonView }));
     const fullConfiguration = screen.getByRole("textbox", { name: enSettings.mcp.servers.editor.jsonLabel });
     const pasted = JSON.stringify({
       docs: {
@@ -551,7 +551,7 @@ describe("McpServersManager", () => {
     });
     fireEvent.change(fullConfiguration, { target: { value: pasted } });
 
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.jsonView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.jsonView }));
 
     expect(fullConfiguration).toHaveValue(pasted);
   });
@@ -562,7 +562,7 @@ describe("McpServersManager", () => {
     await screen.findByText(enSettings.mcp.servers.empty.title);
 
     fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.addServer }));
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.jsonView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.jsonView }));
     fireEvent.change(screen.getByRole("textbox", { name: enSettings.mcp.servers.editor.jsonLabel }), {
       target: {
         value: JSON.stringify({
@@ -575,7 +575,7 @@ describe("McpServersManager", () => {
       },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: enSettings.mcp.servers.editor.formView }));
+    fireEvent.click(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.formView }));
 
     expect(screen.getByLabelText(enSettings.mcp.servers.editor.nameLabel)).toHaveValue("docs");
     expect(screen.getByRole("radio", { name: enSettings.mcp.servers.editor.transportRemote })).toBeChecked();

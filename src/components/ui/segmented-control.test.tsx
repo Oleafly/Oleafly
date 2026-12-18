@@ -94,6 +94,45 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("radio", { name: "Split view" })).not.toHaveClass("w-6");
   });
 
+  it("draws a badge after the label, also icon-only, and names an option by its own accessible name when it has one", () => {
+    const time = "2.4s";
+    const badged = [
+      { value: "logs", label: "Logs", ariaLabel: "Logs, compiled with warnings", icon: <svg aria-hidden />, badge: <span data-testid="badge">{time}</span> },
+      { value: "pdf", label: "PDF", icon: <svg aria-hidden /> },
+    ] as const;
+    const { rerender } = render(<SegmentedControl value="pdf" onValueChange={vi.fn()} options={badged} ariaLabel="Preview mode" size="sm" />);
+    const logs = screen.getByRole("radio", { name: "Logs, compiled with warnings" });
+    expect(logs.textContent).toBe("Logs2.4s");
+    expect(logs.lastElementChild).toBe(screen.getByTestId("badge"));
+
+    rerender(<SegmentedControl value="pdf" onValueChange={vi.fn()} options={badged} ariaLabel="Preview mode" size="sm" iconOnly />);
+    const icon = screen.getByRole("radio", { name: "Logs, compiled with warnings" });
+    expect(icon.textContent).toBe("2.4s");
+    expect(icon.lastElementChild).toBe(screen.getByTestId("badge"));
+    expect(icon).not.toHaveClass("w-6");
+    expect(screen.getByRole("radio", { name: "PDF" })).toHaveClass("w-6");
+  });
+
+  it("lets one option drop its label while the others keep theirs", () => {
+    const mixed = [
+      { value: "logs", label: "Logs", icon: <svg aria-hidden />, iconOnly: true },
+      { value: "pdf", label: "PDF", icon: <svg aria-hidden /> },
+    ] as const;
+    const { rerender } = render(<SegmentedControl value="pdf" onValueChange={vi.fn()} options={mixed} ariaLabel="Preview mode" size="sm" />);
+    const logs = screen.getByRole("radio", { name: "Logs" });
+    expect(logs.textContent).toBe("");
+    expect(logs).toHaveAttribute("aria-label", "Logs");
+    expect(logs).toHaveClass("w-6");
+    const pdf = screen.getByRole("radio", { name: "PDF" });
+    expect(pdf.textContent).toBe("PDF");
+    expect(pdf).not.toHaveAttribute("aria-label");
+
+    const worded = [{ ...mixed[0], iconOnly: false }, mixed[1]] as const;
+    rerender(<SegmentedControl value="pdf" onValueChange={vi.fn()} options={worded} ariaLabel="Preview mode" size="sm" iconOnly />);
+    expect(screen.getByRole("radio", { name: "Logs" }).textContent).toBe("Logs");
+    expect(screen.getByRole("radio", { name: "PDF" }).textContent).toBe("");
+  });
+
   describe("with disabled options", () => {
     const WITH_DISABLED = [
       { value: "unified", label: "Unified view" },

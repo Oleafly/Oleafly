@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
@@ -93,7 +93,9 @@ describe("project ignored words", () => {
     await user.click(screen.getByTestId("dictionary-tab-projects"));
     const sections = [screen.getByRole("region", { name: "Notes" }), screen.getByRole("region", { name: "Thesis" })];
     expect(sections[0].compareDocumentPosition(sections[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(sections[1]).getByText(copy.words.emptyCompact)).toBeInTheDocument();
+    expect(within(sections[1]).getByText(copy.words.emptyTitle)).toBeInTheDocument();
+    expect(within(sections[1]).getByText(copy.projects.emptyDescription)).toBeInTheDocument();
+    expect(within(sections[0]).queryByText(copy.words.emptyTitle)).toBeNull();
 
     await user.type(
       within(sections[1]).getByRole("textbox", { name: copy.addWord.projectAriaLabel.replace("{{project}}", "Thesis") }),
@@ -116,7 +118,29 @@ describe("project ignored words", () => {
 
     await user.click(screen.getByTestId("dictionary-tab-projects"));
 
+    expect(screen.getByText(copy.words.emptyTitle)).toBeInTheDocument();
     expect(screen.getByText(copy.projects.empty)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Thesis" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /Thesis/ })).toBeNull();
+  });
+
+  it("counts ignored words on the Projects tab, not the projects listed", async () => {
+    const user = userEvent.setup();
+    render(<ProofreadingDictionarySection />);
+    const projectsTab = screen.getByTestId("dictionary-tab-projects");
+    expect(projectsTab).toHaveTextContent(new RegExp(`^${copy.tabs.projects}\\s*0$`));
+
+    await user.click(projectsTab);
+    expect(screen.getByRole("region", { name: "Thesis" })).toBeInTheDocument();
+    expect(screen.getByText(copy.words.emptyTitle)).toBeInTheDocument();
+
+    act(() => {
+      useDictionary.getState().ignore("thesis", "corpus");
+      useDictionary.getState().ignore("notes", "lemma");
+      useDictionary.getState().ignore("notes", "axiom");
+    });
+    expect(projectsTab).toHaveTextContent(new RegExp(`^${copy.tabs.projects}\\s*3$`));
+    expect(screen.queryByText(copy.words.emptyTitle)).toBeNull();
   });
 });
 

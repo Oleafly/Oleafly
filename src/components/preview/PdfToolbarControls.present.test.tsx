@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +10,7 @@ vi.mock("@/components/ui/toolbar-overflow", async (original) => ({
 
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import { PdfToolbarControls, type PdfToolbarControlsProps } from "./PdfToolbarControls";
+import { closePreviewMenus, findPreviewControl, openPreviewMenu } from "./test-preview-controls";
 
 const copy = enPreview.presentation;
 
@@ -49,14 +49,12 @@ function props(overrides: Partial<PdfToolbarControlsProps> = {}): PdfToolbarCont
     setInverted: noop,
     screenReaderMode: false,
     setScreenReaderMode: noop,
-    rotation: 0,
     rotationPending: false,
     onRotate: noop,
     isFs: false,
     setFsToolbarHidden: noop,
     toggleFullscreen: noop,
     onWindow: noop,
-    onSettings: noop,
     ...overrides,
   };
 }
@@ -66,21 +64,27 @@ describe("PdfToolbarControls present menu", () => {
     [copy.presentFromStart, "start"],
     [copy.presentFromPage, "page"],
     [copy.presentWithPresenter, "presenter"],
-  ])("offers %s", async (label, mode) => {
+  ])("offers %s from the Present menu on the bar", (label, mode) => {
     const onPresent = vi.fn();
     render(<PdfToolbarControls {...props({ onPresent })} />);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: copy.present }));
-    await user.click(await screen.findByRole("menuitem", { name: label }));
+    expect(screen.queryByRole("button", { name: enPreview.toolbar.more })).toBeNull();
+    fireEvent.click(within(openPreviewMenu(copy.present)).getByRole("menuitem", { name: label }));
     expect(onPresent).toHaveBeenCalledWith(mode);
   });
 
   it("is absent for images, empty previews and callers that cannot present", () => {
-    const { rerender } = render(<PdfToolbarControls {...props()} />);
-    expect(screen.queryByRole("button", { name: copy.present })).toBeNull();
+    const offered = () => {
+      const found = findPreviewControl(copy.present) !== null;
+      closePreviewMenus();
+      return found;
+    };
+    const { rerender } = render(<PdfToolbarControls {...props({ onPresent: vi.fn() })} />);
+    expect(offered()).toBe(true);
+    rerender(<PdfToolbarControls {...props()} />);
+    expect(offered()).toBe(false);
     rerender(<PdfToolbarControls {...props({ onPresent: vi.fn(), isImage: true })} />);
-    expect(screen.queryByRole("button", { name: copy.present })).toBeNull();
+    expect(offered()).toBe(false);
     rerender(<PdfToolbarControls {...props({ onPresent: vi.fn(), hasDocument: false })} />);
-    expect(screen.queryByRole("button", { name: copy.present })).toBeNull();
+    expect(offered()).toBe(false);
   });
 });

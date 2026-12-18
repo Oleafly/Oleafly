@@ -1,4 +1,5 @@
-import { compileTagged, readCompiledPdf } from "@/lib/tauri";
+import { compileTagged } from "@/lib/tauri";
+import { readCompiledOutput } from "@/lib/compiled-pdf";
 import { useFilesStore } from "@/store/files";
 import {
   beginCompileRequestIdentity,
@@ -19,7 +20,6 @@ import { i18n } from "@/i18n";
 import {
   canApplyLocalCompileOutcome,
   createCompileSuccessCheckpoint,
-  fingerprintCompileOutput,
   hasCompileCheckpointAdvanced,
 } from "@/lib/compile-checkpoint";
 import {
@@ -74,12 +74,9 @@ async function applyTaggedPdfOutcome(
   args: TaggedOutcomeArgs,
 ): Promise<{ acceptedSuccess: boolean; outcomeApplied: boolean }> {
   const { res, requestIdentity, matchesAttemptIdentity } = args;
-  const bytes = new Uint8Array(await readCompiledPdf(args.projectId));
+  const bytes = res.output_id === null ? null : await readCompiledOutput(args.projectId, res.output_id);
   if (!matchesAttemptIdentity()) return { acceptedSuccess: false, outcomeApplied: false };
-  const verifiedOutputId =
-    res.output_id !== null && fingerprintCompileOutput(bytes) === res.output_id
-      ? res.output_id
-      : null;
+  const verifiedOutputId = bytes === null ? null : res.output_id;
   const verified = verifiedOutputId !== null;
   const successfulRevision = verified ? taggedOutputRevision(res) : null;
   const compile = useCompileStore.getState();

@@ -30,6 +30,17 @@ function markEdges(element: HTMLElement, axis: ScrollAxis) {
   element.toggleAttribute(after, hidden > 1 && offset < hidden - 1);
 }
 
+function revealSideways(strip: HTMLElement, item: HTMLElement) {
+  const style = getComputedStyle(strip);
+  const shown = strip.getBoundingClientRect();
+  const box = item.getBoundingClientRect();
+  const inner = shown.left + strip.clientLeft;
+  const before = box.left - inner - (Number.parseFloat(style.scrollPaddingLeft) || 0);
+  const after = box.right - inner - strip.clientWidth + (Number.parseFloat(style.scrollPaddingRight) || 0);
+  if (before < -1 && after <= 1) strip.scrollLeft += Math.max(before, after);
+  else if (after > 1 && before >= -1) strip.scrollLeft += Math.min(before, after);
+}
+
 export function useScrollEdges(element: HTMLElement | null, options: boolean | ScrollEdgesOptions = true) {
   const settings: ScrollEdgesOptions = typeof options === "boolean" ? { enabled: options } : options;
   const { axis = "x", enabled = true } = settings;
@@ -75,9 +86,11 @@ export function useSidewaysScroll(
       strip.scrollLeft += event.deltaY;
     };
     const reveal = () => {
-      strip.querySelector<HTMLElement>(selector)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      const current = strip.querySelector<HTMLElement>(selector);
+      if (current) revealSideways(strip, current);
     };
     const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
+    resizes?.observe(strip);
     let watched: HTMLElement | null = null;
     const revealActive = () => {
       const current = strip.querySelector<HTMLElement>(selector);

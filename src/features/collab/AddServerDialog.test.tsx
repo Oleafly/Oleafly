@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import enCollab from "@/i18n/locales/en/collab.json" with { type: "json" };
@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   collabServerSignOut: vi.fn(),
   collabServerRemove: vi.fn(),
   collabServerTest: vi.fn(),
+  oleaflyServerAnswers: vi.fn(),
 }));
 
 vi.mock("@/lib/tauri", async (importOriginal) => ({
@@ -30,6 +31,11 @@ vi.mock("@tauri-apps/plugin-shell", () => ({ open: mocks.openExternal }));
 vi.mock("@/lib/tauri-collab", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri-collab")>()),
   ...mocks,
+}));
+
+vi.mock("./default-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./default-server")>()),
+  oleaflyServerAnswers: mocks.oleaflyServerAnswers,
 }));
 
 import { AddServerDialog, CODE_OFFER_DELAY_MS, normalizeServerAddress } from "./AddServerDialog";
@@ -87,6 +93,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.collabServerSignInCancel.mockResolvedValue(undefined);
+  mocks.oleaflyServerAnswers.mockResolvedValue(false);
   useCollabStore.setState({ servers: [], status: "ready", loadError: null, pending: {} });
 });
 
@@ -132,9 +139,10 @@ describe("AddServerDialog", () => {
   it("offers the Oleafly server above the address field and checks it as if its address was typed", async () => {
     useCollabStore.setState({ servers: [server()] });
     mocks.collabServerProbe.mockResolvedValue(capabilities({ name: OLEAFLY_SERVER.name }));
+    mocks.oleaflyServerAnswers.mockResolvedValue(true);
     const user = userEvent.setup();
     renderDialog();
-    const entry = screen.getByRole("button", { name: OLEAFLY_SERVER.name });
+    const entry = await screen.findByRole("button", { name: OLEAFLY_SERVER.name });
     expect(entry).toHaveAccessibleDescription(copy.oleaflyDescription);
     const field = screen.getByLabelText(copy.addressLabel);
     expect(entry.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -152,9 +160,10 @@ describe("AddServerDialog", () => {
   it("offers the connection test for the Oleafly server when it can't be reached", async () => {
     mocks.collabServerProbe.mockRejectedValue(collabError("unreachable"));
     mocks.collabServerTest.mockResolvedValue([{ id: "reachable", status: "fail", detail: null }]);
+    mocks.oleaflyServerAnswers.mockResolvedValue(true);
     const user = userEvent.setup();
     renderDialog();
-    await user.click(screen.getByRole("button", { name: OLEAFLY_SERVER.name }));
+    await user.click(await screen.findByRole("button", { name: OLEAFLY_SERVER.name }));
     expect(await screen.findByRole("alert")).toHaveTextContent(enCollab.errors.unreachable);
     expect(screen.getByLabelText(copy.addressLabel)).toHaveValue(OLEAFLY_SERVER.url);
     await user.click(screen.getByRole("button", { name: enCollab.section.server.test }));
@@ -167,9 +176,24 @@ describe("AddServerDialog", () => {
     ["signed out", signedOutServer({ url: `${OLEAFLY_SERVER.url}/`, name: OLEAFLY_SERVER.name })],
   ])("leaves the Oleafly server out once it is in the list (%s)", (_state, known) => {
     useCollabStore.setState({ servers: [known] });
+    mocks.oleaflyServerAnswers.mockResolvedValue(true);
     renderDialog();
     expect(screen.queryByRole("button", { name: OLEAFLY_SERVER.name })).toBeNull();
     expect(screen.getByLabelText(copy.addressLabel)).toBeEnabled();
+    expect(mocks.oleaflyServerAnswers).not.toHaveBeenCalled();
+  });
+
+  it("leaves the Oleafly server out while it does not answer, and asks again each time the dialog opens", async () => {
+    const closed = <AddServerDialog open={false} initialUrl={null} onClose={vi.fn()} />;
+    const opened = <AddServerDialog open initialUrl={null} onClose={vi.fn()} />;
+    const { rerender } = render(opened);
+    await waitFor(() => expect(mocks.oleaflyServerAnswers).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("button", { name: OLEAFLY_SERVER.name })).toBeNull();
+    mocks.oleaflyServerAnswers.mockResolvedValue(true);
+    rerender(closed);
+    rerender(opened);
+    expect(await screen.findByRole("button", { name: OLEAFLY_SERVER.name })).toBeInTheDocument();
+    expect(mocks.oleaflyServerAnswers).toHaveBeenCalledTimes(2);
   });
 
   it("leaves the Oleafly server out when the dialog was opened for another address", async () => {

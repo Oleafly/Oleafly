@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "AI アシスタント",
-      "content": "プロバイダ、モデル、資格情報、アシスタントが使える MCP サーバーを設定します。"
+      "content": "プロバイダ、モデル、資格情報、エージェント用の Computer Use、アシスタントが使える MCP サーバーを設定します。"
     },
     "compiler": {
       "title": "コンパイラ",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "連携",
-      "content": "Git ホスティング（GitHub、GitLab、Codeberg など）、alphaXiv、Zotero、引用検索、エージェント用の Computer Use、Oleafly のローカル MCP サーバーに接続します。"
+      "content": "Git ホスティング（GitHub、GitLab、Codeberg など）、alphaXiv、Zotero、引用検索、Oleafly のローカル MCP サーバーに接続します。"
     },
     "shortcuts": {
       "title": "キーボードショートカット",

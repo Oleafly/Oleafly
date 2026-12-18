@@ -366,12 +366,6 @@
     "messages_other": "{{count}} de mesaje",
     "deleteAriaLabel": "Șterge {{title}}",
     "deleteTitle": "Șterge conversația",
-    "relative": {
-      "justNow": "chiar acum",
-      "minutes": "acum {{count}} min",
-      "hours": "acum {{count}} h",
-      "days": "acum {{count}} z"
-    },
     "skipped_one": "{{count}} conversație nu a putut fi încărcată. Este încă pe disc.",
     "skipped_few": "{{count}} conversații nu au putut fi încărcate. Sunt încă pe disc.",
     "skipped_other": "{{count}} de conversații nu au putut fi încărcate. Sunt încă pe disc.",
@@ -410,6 +404,9 @@
       "literatureSearch": "Caută lucrări în OpenAlex după cuvinte-cheie, fără cheie de acces.",
       "verifyCitation": "Transformă un DOI sau un titlu în BibTeX verificat, prin doi.org sau Crossref.",
       "projectLibrarySearch": "Caută după cuvinte-cheie în textul și notele proiectului.",
+      "listResearchRoots": "Listează dosarele de cercetare legate de acest proiect.",
+      "listResearchRootFiles": "Listează fișierele dintr-un dosar de cercetare legat.",
+      "readResearchRootFile": "Citește un fișier text dintr-un dosar de cercetare legat.",
       "previewFigure": "Randează separat o figură TikZ sau CeTZ și arată rezultatul în conversație.",
       "insertFigure": "Inserează figura finită la cursor, cu legendă și etichetă, și salvează un PNG în figures/.",
       "loadImage": "Se uită la o imagine care este deja în proiect.",
@@ -433,8 +430,6 @@
       "importOverleafProjects": "Importă proiecte Overleaf în biblioteca ta, cu compilatorul și fișierul principal.",
       "openOverleafLive": "Deschide un proiect Overleaf pentru editare live și îl importă mai întâi dacă nu este încă în biblioteca ta."
     },
-    "disableAll": "Dezactivează tot",
-    "emptyContext": "Niciun instrument nu este disponibil în acest context.",
     "enableAll": "Activează tot",
     "enableTool": "Activează {{name}}",
     "enabledCount": "{{enabled}} din {{total}} activate",
@@ -449,7 +444,6 @@
       "skills": "Abilități",
       "system": "Sistem"
     },
-    "managerHeading": "Instrumente",
     "noDescription": "Nu s-a oferit nicio descriere.",
     "notes": {
       "latexOnly": "Doar pentru proiecte LaTeX",
@@ -459,15 +453,7 @@
       "overleafLiveSetting": "Necesită opțiunea Editare live cu Overleaf din Experimente"
     },
     "sourceGroups": {
-      "figure": "Figură",
-      "mcp": "MCP",
-      "project": "Instrumente de proiect",
-      "skills": "Abilități"
-    },
-    "table": {
-      "tool": "Instrument",
-      "whatItDoes": "Ce face",
-      "asksFirst": "Cere confirmare"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -787,9 +773,6 @@
     "recentStaleTitle": "Pornită de la o versiune mai veche a proiectului",
     "recentUntitled": "Conversație nouă",
     "recentStaleBadge": "Versiune mai veche",
-    "recentMessages_one": "{{count}} mesaj",
-    "recentMessages_few": "{{count}} mesaje",
-    "recentMessages_other": "{{count}} de mesaje",
     "showAllHistory": "Arată tot istoricul ({{count}})"
   },
   "research": {

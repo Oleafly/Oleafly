@@ -20,7 +20,7 @@ import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { AgentImportPanel } from "./AgentImportPanel";
 import { HistoryIcon } from "./HistoryIcon";
 import {
-  groupHistory, historyDetail, historyGroupLabel, historyTime, historyTitle, type HistoryEntry,
+  groupHistory, historyDate, historyDetail, historyGroupLabel, historyTitle, type HistoryEntry,
 } from "./conversation-history";
 import { discardConversationTree, useConversationTreeMode } from "@/components/ai/trees/conversation-tree";
 import { DeleteConversationDialog } from "./DeleteConversationDialog";
@@ -54,7 +54,6 @@ function rowButtons(list: HTMLElement | null): HTMLButtonElement[] {
 
 function HistoryRow({
   entry,
-  now,
   current,
   active,
   running,
@@ -68,7 +67,6 @@ function HistoryRow({
   onFocus,
 }: Readonly<{
   entry: HistoryEntry;
-  now: number;
   current: boolean;
   active: boolean;
   running: boolean;
@@ -120,7 +118,7 @@ function HistoryRow({
                   {title}
                 </span>
                 <time id={timeId} dateTime={new Date(entry.updatedAt).toISOString()} className={ROW_TIME}>
-                  {historyTime(entry.updatedAt, now)}
+                  {historyDate(entry.updatedAt)}
                 </time>
               </span>
               <span id={detailId} className="block truncate text-xs text-muted-foreground">
@@ -325,7 +323,6 @@ export function ConversationHistoryDialog({
                 <HistoryRow
                   key={entry.key}
                   entry={entry}
-                  now={now}
                   current={entry.key === currentKey}
                   active={entry.key === rovingKey}
                   running={history.isRunning(entry)}

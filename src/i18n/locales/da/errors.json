@@ -629,7 +629,7 @@
     "command_declined": "MCP-serveren blev ikke gemt."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver er ikke installeret. Installer den under Indstillinger → Integrationer → Computer Use.",
+    "not_installed": "Cua Driver er ikke installeret. Installer den under Indstillinger → AI-assistent → Computer Use.",
     "too_old": "Cua Driver {{version}} er for gammel. Opdater til {{minimum}} eller nyere.",
     "no_app_bundle": "Installer Cua Driver med det officielle installationsprogram, så den kan få macOS-tilladelserne.",
     "change_declined": "Du beholdt dine tidligere indstillinger for Computer Use.",

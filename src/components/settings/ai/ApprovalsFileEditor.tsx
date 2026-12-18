@@ -17,6 +17,7 @@ import { approvalsReadRaw, approvalsWriteRaw } from "@/lib/tauri";
 import { useApprovalModeStore } from "@/store/approval-mode";
 import { useFilesStore } from "@/store/files";
 import { useEditorThemeId } from "@/hooks/use-editor-theme";
+import { Collapse } from "@/components/ui/collapse";
 
 const TOOL_NAMES = [
   "write_file",
@@ -167,12 +168,8 @@ export function ApprovalsFileEditor() {
           <ChevronRight className={cn("size-3 transition-transform", helpOpen && "rotate-90")} />
           {t(($) => $.settings.ai.approvals.file.helpToggle)}
         </button>
-        <ul
-          className={cn(
-            "mt-2 min-w-0 list-disc space-y-2 break-words pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground/60",
-            !helpOpen && "hidden",
-          )}
-        >
+        <Collapse open={helpOpen}>
+        <ul className="mt-2 min-w-0 list-disc space-y-2 break-words pl-5 leading-relaxed text-muted-foreground marker:text-muted-foreground/60">
           <li>
             <Trans
               ns="settings"
@@ -234,6 +231,7 @@ export function ApprovalsFileEditor() {
             />
           </li>
         </ul>
+        </Collapse>
       </div>
       <div
         ref={hostRef}

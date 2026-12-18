@@ -358,12 +358,6 @@
     "messages_other": "{{count}} beskeder",
     "deleteAriaLabel": "Slet {{title}}",
     "deleteTitle": "Slet chatten",
-    "relative": {
-      "justNow": "lige nu",
-      "minutes": "for {{count}} min siden",
-      "hours": "for {{count}} t siden",
-      "days": "for {{count}} d siden"
-    },
     "skipped_one": "{{count}} chat kunne ikke indlæses. Den ligger stadig på disken.",
     "skipped_other": "{{count}} chats kunne ikke indlæses. De ligger stadig på disken.",
     "openFailed": "Kunne ikke åbne denne chat.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Søg efter artikler i OpenAlex på nøgleord, uden at der kræves en nøgle.",
       "verifyCitation": "Lav en DOI eller en titel om til bekræftet BibTeX via doi.org eller Crossref.",
       "projectLibrarySearch": "Søg på nøgleord i projektets egen tekst og noter.",
+      "listResearchRoots": "Vis de forskningsmapper, der er knyttet til dette projekt.",
+      "listResearchRootFiles": "Vis filerne i en tilknyttet forskningsmappe.",
+      "readResearchRootFile": "Læs en tekstfil i en tilknyttet forskningsmappe.",
       "previewFigure": "Gengiv en TikZ- eller CeTZ-figur for sig, og vis resultatet i chatten.",
       "insertFigure": "Indsæt den færdige figur ved markøren med figurtekst og etiket, og gem en PNG under figures/.",
       "loadImage": "Se på et billede, der allerede ligger i projektet.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Importer Overleaf-projekter til dit bibliotek med deres kompilator og hovedfil.",
       "openOverleafLive": "Åbn et Overleaf-projekt til live-redigering, og importer det først, hvis det ikke allerede er i dit bibliotek."
     },
-    "disableAll": "Slå alle fra",
-    "emptyContext": "Der er ingen værktøjer tilgængelige i denne sammenhæng.",
     "enableAll": "Slå alle til",
     "enableTool": "Slå {{name}} til",
     "enabledCount": "{{enabled}} af {{total}} slået til",
@@ -440,7 +435,6 @@
       "skills": "Færdigheder",
       "system": "System"
     },
-    "managerHeading": "Værktøjer",
     "noDescription": "Der er ikke angivet nogen beskrivelse.",
     "notes": {
       "latexOnly": "Kun i LaTeX-projekter",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Kræver Live-redigering med Overleaf under Eksperimenter"
     },
     "sourceGroups": {
-      "figure": "Figur",
-      "mcp": "MCP",
-      "project": "Projektværktøjer",
-      "skills": "Færdigheder"
-    },
-    "table": {
-      "tool": "Værktøj",
-      "whatItDoes": "Hvad det gør",
-      "asksFirst": "Spørger først"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Startet fra en ældre version af projektet",
     "recentUntitled": "Ny chat",
     "recentStaleBadge": "Ældre version",
-    "recentMessages_one": "{{count}} besked",
-    "recentMessages_other": "{{count}} beskeder",
     "showAllHistory": "Vis hele historikken ({{count}})"
   },
   "research": {

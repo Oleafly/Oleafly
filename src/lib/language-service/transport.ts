@@ -55,6 +55,7 @@ export interface LanguageServiceTransportStatus {
   state: LanguageServiceTransportState;
   session: LanguageServiceRuntimeSession | null;
   error?: string;
+  letGoAfterMs?: number;
 }
 
 interface TaggedTransportEvent extends LanguageServiceSession {

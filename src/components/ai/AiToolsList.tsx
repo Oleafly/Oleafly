@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { toolRisk, type ToolRisk } from "@oleafly/ai-tools/approval-risk";
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import type { ToolRisk } from "@oleafly/ai-tools/approval-risk";
+import type { BadgeVariant } from "@/components/ui/badge";
 import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +99,17 @@ export const AI_TOOLS: AiToolInfo[] = [
     group: "Research",
     desc: () => i18n.t(($) => $.ai.tools.catalog.projectLibrarySearch),
   },
+  { name: "list_research_roots", group: "Research", desc: () => i18n.t(($) => $.ai.tools.catalog.listResearchRoots) },
+  {
+    name: "list_research_root_files",
+    group: "Research",
+    desc: () => i18n.t(($) => $.ai.tools.catalog.listResearchRootFiles),
+  },
+  {
+    name: "read_research_root_file",
+    group: "Research",
+    desc: () => i18n.t(($) => $.ai.tools.catalog.readResearchRootFile),
+  },
   { name: "read_note", group: "Research", desc: () => i18n.t(($) => $.ai.noteScope.tools.readNote), note: noteOnly },
   {
     name: "propose_note_edits",
@@ -188,75 +199,12 @@ export function approvalLabel(risk: ToolRisk): string {
   }
 }
 
-const RISK_VARIANT: Record<ToolRisk, BadgeVariant> = {
+export const RISK_VARIANT: Record<ToolRisk, BadgeVariant> = {
   read: "success",
   write: "warning",
   shell: "destructive",
   network: "info",
 };
-
-export function AiToolsTable({ className }: Readonly<{ className?: string }>) {
-  const { t } = useTranslation(["common", "ai"]);
-  return (
-    <div className={cn("overflow-x-auto rounded-md border", className)} data-testid="ai-tools-table">
-      <table className="w-full border-collapse text-left text-[0.6875rem]">
-        <thead className="bg-muted/60 text-[0.625rem] uppercase tracking-wide text-muted-foreground">
-          <tr>
-            <th scope="col" className="px-3 py-2 font-medium">
-              {t(($) => $.ai.tools.table.tool)}
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              {t(($) => $.ai.tools.table.whatItDoes)}
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              {t(($) => $.ai.tools.table.asksFirst)}
-            </th>
-          </tr>
-        </thead>
-        {AI_TOOL_GROUPS.map((group) => {
-          const tools = AI_TOOLS.filter((tool) => tool.group === group);
-          if (tools.length === 0) return null;
-          return (
-            <tbody key={group} data-testid={`ai-tools-group-${group}`}>
-              <tr>
-                <th
-                  scope="rowgroup"
-                  colSpan={3}
-                  className="border-t bg-muted/30 px-3 py-1.5 text-left text-[0.625rem] font-semibold uppercase tracking-wide text-muted-foreground"
-                >
-                  {aiToolGroupLabel(group)}
-                </th>
-              </tr>
-              {tools.map((tool) => {
-                const risk = toolRisk(tool.name);
-                return (
-                  <tr key={tool.name} className="border-t align-top hover:bg-accent/40">
-                    <td className="whitespace-nowrap px-3 py-2">
-                      <code className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[0.625rem] text-primary">
-                        {tool.name}
-                      </code>
-                    </td>
-                    <td className="px-3 py-2 text-foreground">
-                      {tool.desc()}
-                      {tool.note && (
-                        <span className="mt-0.5 block text-[0.625rem] text-muted-foreground">{tool.note()}</span>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2">
-                      <Badge variant={RISK_VARIANT[risk]} size="sm">
-                        {approvalLabel(risk)}
-                      </Badge>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          );
-        })}
-      </table>
-    </div>
-  );
-}
 
 export function AiToolsGrid({
   columns = 2,

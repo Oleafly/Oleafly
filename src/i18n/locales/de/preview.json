@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Protokolle",
-    "showLogs": "Kompilierprotokolle anzeigen",
-    "showPdf": "PDF-Vorschau anzeigen",
     "askAi": "KI fragen",
     "more": "Weitere Steuerelemente der Vorschau",
     "duration": "{{seconds}} s",
     "failed": "Fehlgeschlagen",
     "compiledWithErrors": "Mit Fehlern kompiliert",
     "compiledWithWarnings": "Mit Warnungen kompiliert",
-    "compiledSuccessfully": "Erfolgreich kompiliert"
+    "compiledSuccessfully": "Erfolgreich kompiliert",
+    "resultIn": "{{result}} in {{time}}",
+    "export": "Exportieren"
   },
   "pageLayout": {
     "group": "Seitenlayout",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Bild herunterladen",
     "downloadPdf": "PDF herunterladen",
-    "downloadDisplayedPdf": "Angezeigtes PDF herunterladen",
     "downloadStalePdf": "Veraltetes, nicht aktuelles PDF herunterladen",
     "saveImage": "Bild im Projekt speichern",
     "savePdf": "PDF im Projekt speichern",
     "invert": "Farben der PDF-Vorschau umkehren",
-    "restoreColors": "Farben zurücksetzen",
     "readerView": "Leseansicht",
-    "exitReaderView": "Leseansicht verlassen",
     "rotate": "Im Uhrzeigersinn drehen",
-    "rotateTooltip": "PDF im Uhrzeigersinn drehen (90°). Aktuell {{degrees}}°",
     "openWindow": "PDF in einem neuen Fenster öffnen",
     "keepAbove": "Über dem Hauptfenster halten",
     "hideToolbar": "Werkzeugleiste ausblenden",
@@ -308,5 +304,9 @@
     "end": "Präsentation beenden",
     "blank": "Der Bildschirm für das Publikum ist leer. Drücken Sie B, um die Folien zu zeigen.",
     "toggleBlank": "Bildschirm für das Publikum leeren"
+  },
+  "modes": {
+    "label": "Vorschaumodus",
+    "pdf": "PDF"
   }
 }

@@ -1077,7 +1077,7 @@ export function FileTree({
             />
           </div>
         </ContextMenuTrigger>
-        <ContextMenuContent className="w-52" onCloseAutoFocus={rootMenu.onCloseAutoFocus}>
+        <ContextMenuContent className="min-w-52" onCloseAutoFocus={rootMenu.onCloseAutoFocus}>
           {menuNode ? (
             <>
               <TreeRowKindMenuItems

@@ -160,7 +160,7 @@ export function ToolSegmentedControl<Value extends string>({ label, value, optio
   onChange: (value: Value) => void;
 }) {
   return (
-    <fieldset aria-label={label} className={cn(tabsListVariants({ size: "sm" }), "flex h-auto min-w-0 max-w-full justify-start overflow-x-auto text-xs font-medium")}>
+    <fieldset aria-label={label} className={cn(tabsListVariants({ size: "sm" }), "h-auto w-fit min-w-0 max-w-full justify-start overflow-x-auto text-xs font-medium")}>
       <SlidingHighlight column className={TAB_HIGHLIGHT} />
       {options.map((option) => (
         <button

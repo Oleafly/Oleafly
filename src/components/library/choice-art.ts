@@ -15,6 +15,14 @@ export const CHOICE_ART = {
   diagramTikz: "/project-kind/diagram-tikz-light.webp",
   diagramTypst: "/project-kind/diagram-typst-light.webp",
   diagramMermaid: "/project-kind/diagram-mermaid-light.webp",
+  templatePaper: "/project-kind/template-paper-light.webp",
+  templateReport: "/project-kind/template-report-light.webp",
+  templateCv: "/project-kind/template-cv-light.webp",
+  templateLetter: "/project-kind/template-letter-light.webp",
+  templateSlides: "/project-kind/template-slides-light.webp",
+  templatePoster: "/project-kind/template-poster-light.webp",
+  templateNewsletter: "/project-kind/template-newsletter-light.webp",
+  templateOther: "/project-kind/template-other-light.webp",
 } as const;
 
 let warmed = false;

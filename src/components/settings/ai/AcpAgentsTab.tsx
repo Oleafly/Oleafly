@@ -53,6 +53,7 @@ import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { CodeBlock } from "@/components/ui/code-block";
+import { Collapse } from "@/components/ui/collapse";
 
 const AcpAgentPreferenceSections = lazy(() => import("./acp/AcpAgentPreferenceSections"), { warm: () => intended("settings") });
 const AcpExperimentalSection = lazy(() => import("./acp/AcpExperimentalSection"), { warm: () => intended("settings") });
@@ -133,11 +134,13 @@ function RegistryResult({
           </Button>
         )}
       </div>
-      {shown && entry.definition && (
-        <CodeBlock
-          code={JSON.stringify(entry.definition.distribution, null, 2)}
-          preClassName="max-h-40 whitespace-pre-wrap break-all border-0 bg-muted/50 p-2 pr-10"
-        />
+      {entry.definition && (
+        <Collapse open={shown}>
+          <CodeBlock
+            code={JSON.stringify(entry.definition.distribution, null, 2)}
+            preClassName="max-h-40 whitespace-pre-wrap break-all border-0 bg-muted/50 p-2 pr-10"
+          />
+        </Collapse>
       )}
     </article>
   );
@@ -275,216 +278,214 @@ function AgentCard({
           )}
         />
       </div>
-      {open && (
-        <div className="space-y-4 border-t border-border/70 px-4 py-4">
-          {!cli && placement === "main" && programField("main")}
-          {cli && (
-            <section aria-labelledby={cliTitleId} className="space-y-3">
-              <h5 id={cliTitleId} className="text-xs font-semibold text-foreground">
-                {t(($) => $.settings.ai.agents.cliTitle)}
-              </h5>
-              {placement === "main" ? (
-                <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-                  {programField("main")}
-                  <dl className="min-w-24">
-                    <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                      {t(($) => $.settings.ai.agents.versionLabel)}
-                    </dt>
-                    <dd className="mt-1 text-xs tabular-nums text-foreground">
-                      {cli.version ?? t(($) => $.settings.ai.agents.notReported)}
-                    </dd>
-                  </dl>
-                </div>
-              ) : (
-                <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-                  <div className="min-w-0">
-                    <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                      {t(($) => $.settings.ai.agents.cliPathLabel)}
-                    </dt>
-                    <dd className="mt-1 break-all font-mono text-[0.6875rem] leading-relaxed text-foreground">
-                      {cli.path
-                        ? <SettingsPath path={cli.path} />
-                        : t(($) => $.settings.ai.agents.program.notFound)}
-                    </dd>
-                  </div>
-                  <div className="min-w-24">
-                    <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                      {t(($) => $.settings.ai.agents.versionLabel)}
-                    </dt>
-                    <dd className="mt-1 text-xs tabular-nums text-foreground">
-                      {cli.version ?? t(($) => $.settings.ai.agents.notReported)}
-                    </dd>
-                  </div>
+      <Collapse open={open} className="space-y-4 border-t border-border/70 px-4 py-4">
+        {!cli && placement === "main" && programField("main")}
+        {cli && (
+          <section aria-labelledby={cliTitleId} className="space-y-3">
+            <h5 id={cliTitleId} className="text-xs font-semibold text-foreground">
+              {t(($) => $.settings.ai.agents.cliTitle)}
+            </h5>
+            {placement === "main" ? (
+              <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                {programField("main")}
+                <dl className="min-w-24">
+                  <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                    {t(($) => $.settings.ai.agents.versionLabel)}
+                  </dt>
+                  <dd className="mt-1 text-xs tabular-nums text-foreground">
+                    {cli.version ?? t(($) => $.settings.ai.agents.notReported)}
+                  </dd>
                 </dl>
-              )}
-              <div className="space-y-1.5">
-                <p className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                  {t(($) => $.settings.ai.agents.signInCommandLabel)}
-                </p>
-                <div
-                  data-testid={`acp-agent-sign-in-command-${id}`}
-                  className="flex min-h-12 items-center gap-2 rounded-md border bg-card px-3 py-2.5"
-                >
-                  <code className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-foreground">
-                    {cli.signInCommand}
-                  </code>
-                  <CopyValue
-                    value={cli.signInCommand}
-                    label={t(($) => $.settings.ai.agents.copySignInCommand)}
-                  />
+              </div>
+            ) : (
+              <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                <div className="min-w-0">
+                  <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                    {t(($) => $.settings.ai.agents.cliPathLabel)}
+                  </dt>
+                  <dd className="mt-1 break-all font-mono text-[0.6875rem] leading-relaxed text-foreground">
+                    {cli.path
+                      ? <SettingsPath path={cli.path} />
+                      : t(($) => $.settings.ai.agents.program.notFound)}
+                  </dd>
                 </div>
-              </div>
-            </section>
-          )}
-          {id === "gemini" && (
-            <p data-testid="acp-gemini-note" className="text-[0.6875rem] leading-relaxed text-muted-foreground">
-              {t(($) => $.ai.acp.signIn.geminiGoogle)}
-            </p>
-          )}
-          <CollapsibleSection
-            id={`acp-agent-bridge-details-${id}`}
-            title={t(($) => $.settings.ai.agents.bridgeTitle)}
-            headingLevel="h4"
-            className="bg-background/40"
-          >
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-              <div className="col-span-2 min-w-0 sm:col-span-4">
-                <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                  {t(($) => $.settings.ai.agents.bridgePathLabel)}
-                </dt>
-                <dd className="mt-1 break-all font-mono text-[0.6875rem] leading-relaxed text-foreground">
-                  {agent.executable
-                    ? <SettingsPath path={agent.executable} />
-                    : t(($) => $.settings.ai.agents.bridgeUnresolved)}
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                  {t(($) => $.settings.ai.agents.versionLabel)}
-                </dt>
-                <dd data-testid={`acp-agent-bridge-version-${id}`} className="mt-1 text-xs tabular-nums text-foreground">
-                  {agent.bridgeSharedWithCli
-                    ? cli?.version ?? t(($) => $.settings.ai.agents.notReported)
-                    : agent.installedVersion ?? agent.definition.version}
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                  {t(($) => $.settings.ai.agents.platformLabel)}
-                </dt>
-                <dd className="mt-1 break-all text-xs text-foreground">
-                  {agent.platform}
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                  {t(($) => $.settings.ai.agents.bridgeSourceLabel)}
-                </dt>
-                <dd className="mt-1 text-xs text-foreground">
-                  {bridgeSourceLabel(agent)}
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-                  {t(($) => $.settings.ai.agents.protocolLabel)}
-                </dt>
-                <dd data-testid={`acp-agent-protocol-${id}`} className="mt-1 text-xs text-foreground">
-                  {agent.runtime?.protocolLabel ?? t(($) => $.settings.ai.agents.notReported)}
-                </dd>
-              </div>
-            </dl>
-            {placement === "bridge" && (
-              <div className="border-t border-border/70 pt-3">{programField("bridge")}</div>
+                <div className="min-w-24">
+                  <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                    {t(($) => $.settings.ai.agents.versionLabel)}
+                  </dt>
+                  <dd className="mt-1 text-xs tabular-nums text-foreground">
+                    {cli.version ?? t(($) => $.settings.ai.agents.notReported)}
+                  </dd>
+                </div>
+              </dl>
             )}
-          </CollapsibleSection>
-          {(nextStep || bridgeActionAvailable || (projectId && cli) || agent.taskUnavailableReason) && (
-            <section
-              aria-labelledby={hasNextStep ? nextStepTitleId : undefined}
-              className="space-y-2.5 border-t border-border/70 pt-4"
-            >
-              {hasNextStep && (
-                <h5
-                  id={nextStepTitleId}
-                  className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground"
-                >
-                  {t(($) => $.settings.ai.agents.nextStepTitle)}
-                </h5>
-              )}
-              {nextStep && (
-                <p
-                  id={nextStep === installBlocked ? installReasonId : undefined}
-                  className="text-xs leading-relaxed text-foreground/85"
-                >
-                  <SettingsPathText text={displayText(nextStep)} />
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {bridgeActionAvailable && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    data-testid={`acp-agent-install-${id}`}
-                    disabled={!!busy || !agent.canInstall}
-                    aria-describedby={installBlocked ? installReasonId : undefined}
-                    onClick={(event) =>
-                      onInstall(agent.definition, event.currentTarget)
-                    }
-                  >
-                    {installing ? (
-                      <Spinner size="sm" />
-                    ) : (
-                      <CircleArrowDown className="size-3.5" />
-                    )}
-                    {t(($) => $.settings.ai.agents.installBridge)}
-                  </Button>
-                )}
-                {projectId && cli && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={onOpenTerminal}
-                  >
-                    <Terminal className="size-3.5" />
-                    {t(($) => $.settings.ai.agents.openTerminal)}
-                  </Button>
-                )}
-              </div>
-              {installBlocked && installBlocked !== nextStep && (
-                <p id={installReasonId} className="text-[0.6875rem] leading-relaxed text-muted-foreground">
-                  <SettingsPathText text={displayText(installBlocked)} />
-                </p>
-              )}
-              {agent.taskUnavailableReason && (
-                <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
-                  {t(($) => $.ai.acp.setup.backgroundTasks, { reason: agent.taskUnavailableReason })}
-                </p>
-              )}
-            </section>
-          )}
-          <div className="space-y-4 border-t border-border/70 pt-4">
-            <Suspense fallback={null}>
-              <AcpAgentPreferenceSections agentId={id} providers={Boolean(agent.runtime?.providers)} />
-              {id === "hermes" && projectId && <HermesSection projectId={projectId} />}
-            </Suspense>
-          </div>
-          {!agent.definition.builtin && (
-            <div className="flex border-t border-border/70 pt-3">
-              <Button
-                danger
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={!!busy}
-                onClick={() => onRemove(id)}
-                className="text-muted-foreground"
+            <div className="space-y-1.5">
+              <p className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                {t(($) => $.settings.ai.agents.signInCommandLabel)}
+              </p>
+              <div
+                data-testid={`acp-agent-sign-in-command-${id}`}
+                className="flex min-h-12 items-center gap-2 rounded-md border bg-card px-3 py-2.5"
               >
-                <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
-              </Button>
+                <code className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-foreground">
+                  {cli.signInCommand}
+                </code>
+                <CopyValue
+                  value={cli.signInCommand}
+                  label={t(($) => $.settings.ai.agents.copySignInCommand)}
+                />
+              </div>
             </div>
+          </section>
+        )}
+        {id === "gemini" && (
+          <p data-testid="acp-gemini-note" className="text-[0.6875rem] leading-relaxed text-muted-foreground">
+            {t(($) => $.ai.acp.signIn.geminiGoogle)}
+          </p>
+        )}
+        <CollapsibleSection
+          id={`acp-agent-bridge-details-${id}`}
+          title={t(($) => $.settings.ai.agents.bridgeTitle)}
+          headingLevel="h4"
+          className="bg-background/40"
+        >
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+            <div className="col-span-2 min-w-0 sm:col-span-4">
+              <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                {t(($) => $.settings.ai.agents.bridgePathLabel)}
+              </dt>
+              <dd className="mt-1 break-all font-mono text-[0.6875rem] leading-relaxed text-foreground">
+                {agent.executable
+                  ? <SettingsPath path={agent.executable} />
+                  : t(($) => $.settings.ai.agents.bridgeUnresolved)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                {t(($) => $.settings.ai.agents.versionLabel)}
+              </dt>
+              <dd data-testid={`acp-agent-bridge-version-${id}`} className="mt-1 text-xs tabular-nums text-foreground">
+                {agent.bridgeSharedWithCli
+                  ? cli?.version ?? t(($) => $.settings.ai.agents.notReported)
+                  : agent.installedVersion ?? agent.definition.version}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                {t(($) => $.settings.ai.agents.platformLabel)}
+              </dt>
+              <dd className="mt-1 break-all text-xs text-foreground">
+                {agent.platform}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                {t(($) => $.settings.ai.agents.bridgeSourceLabel)}
+              </dt>
+              <dd className="mt-1 text-xs text-foreground">
+                {bridgeSourceLabel(agent)}
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+                {t(($) => $.settings.ai.agents.protocolLabel)}
+              </dt>
+              <dd data-testid={`acp-agent-protocol-${id}`} className="mt-1 text-xs text-foreground">
+                {agent.runtime?.protocolLabel ?? t(($) => $.settings.ai.agents.notReported)}
+              </dd>
+            </div>
+          </dl>
+          {placement === "bridge" && (
+            <div className="border-t border-border/70 pt-3">{programField("bridge")}</div>
           )}
+        </CollapsibleSection>
+        {(nextStep || bridgeActionAvailable || (projectId && cli) || agent.taskUnavailableReason) && (
+          <section
+            aria-labelledby={hasNextStep ? nextStepTitleId : undefined}
+            className="space-y-2.5 border-t border-border/70 pt-4"
+          >
+            {hasNextStep && (
+              <h5
+                id={nextStepTitleId}
+                className="text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground"
+              >
+                {t(($) => $.settings.ai.agents.nextStepTitle)}
+              </h5>
+            )}
+            {nextStep && (
+              <p
+                id={nextStep === installBlocked ? installReasonId : undefined}
+                className="text-xs leading-relaxed text-foreground/85"
+              >
+                <SettingsPathText text={displayText(nextStep)} />
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {bridgeActionAvailable && (
+                <Button
+                  type="button"
+                  size="sm"
+                  data-testid={`acp-agent-install-${id}`}
+                  disabled={!!busy || !agent.canInstall}
+                  aria-describedby={installBlocked ? installReasonId : undefined}
+                  onClick={(event) =>
+                    onInstall(agent.definition, event.currentTarget)
+                  }
+                >
+                  {installing ? (
+                    <Spinner size="sm" />
+                  ) : (
+                    <CircleArrowDown className="size-3.5" />
+                  )}
+                  {t(($) => $.settings.ai.agents.installBridge)}
+                </Button>
+              )}
+              {projectId && cli && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={onOpenTerminal}
+                >
+                  <Terminal className="size-3.5" />
+                  {t(($) => $.settings.ai.agents.openTerminal)}
+                </Button>
+              )}
+            </div>
+            {installBlocked && installBlocked !== nextStep && (
+              <p id={installReasonId} className="text-[0.6875rem] leading-relaxed text-muted-foreground">
+                <SettingsPathText text={displayText(installBlocked)} />
+              </p>
+            )}
+            {agent.taskUnavailableReason && (
+              <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
+                {t(($) => $.ai.acp.setup.backgroundTasks, { reason: agent.taskUnavailableReason })}
+              </p>
+            )}
+          </section>
+        )}
+        <div className="space-y-4 border-t border-border/70 pt-4">
+          <Suspense fallback={null}>
+            <AcpAgentPreferenceSections agentId={id} providers={Boolean(agent.runtime?.providers)} />
+            {id === "hermes" && projectId && <HermesSection projectId={projectId} />}
+          </Suspense>
         </div>
-      )}
+        {!agent.definition.builtin && (
+          <div className="flex border-t border-border/70 pt-3">
+            <Button
+              danger
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!!busy}
+              onClick={() => onRemove(id)}
+              className="text-muted-foreground"
+            >
+              <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
+            </Button>
+          </div>
+        )}
+      </Collapse>
     </div>
   );
 }

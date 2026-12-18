@@ -349,9 +349,7 @@
         "uses_one": "Använd {{count}} gång",
         "uses_other": "Använd {{count}} gånger",
         "limit": "Du kan spara upp till {{max}} instruktioner. Radera en för att lägga till en ny."
-      },
-      "toolsHint": "Be den om saker som \"rätta LaTeX-felen\", \"lägg till ett avsnitt om publikationer\" eller \"kompilera om och kontrollera PDF:en\".",
-      "toolsTitle": "Assistenten stöder just nu de här verktygen"
+      }
     },
     "limits": {
       "description": "Hur mycket Oleafly-agenten får göra under en tur innan den stannar och väntar på dig. Lämna ett fält tomt för att behålla standardvärdet.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Verktyg",
       "loading": "Läser in inställningar för Verktyg…",
+      "assistant": {
+        "title": "Assistentens verktyg",
+        "description": "Det assistenten kan använda i en chatt. Ett verktyg som du stänger av är avstängt i alla projekt. Märket visar när ett verktyg frågar innan det körs.",
+        "filter": "Filtrera verktyg",
+        "groupSwitch": "Alla verktyg i {{group}}",
+        "noMatch": "Inget verktyg matchar filtret"
+      },
       "modelTitle": "Modell för Verktyg",
       "modelDescription": "Bild till LaTeX, ekvationsbilder och inskannade PDF-filer använder den här modellen. Det automatiska valet använder Ollama, så bilderna stannar på den här datorn. Om Ollama inte körs eller saknar en modell som kan läsa bilder skickar Bild till LaTeX och Bild till Typst i redigeraren bilden till assistentens modell i stället. Du kan också välja en ansluten CLI-agent som Claude Code. Den använder din egen inloggning, så den behöver ingen API-nyckel.",
       "ocrHint": "För bästa lokala resultat hämtar du en OCR-modell i Ollama:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Visa den senast kompilerade sidan när du håller muspekaren över ett projekt i biblioteket.",
         "label": "Förhandsvisa PDF vid hovring"
+      },
+      "review": {
+        "label": "PDF-granskning",
+        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. Du kan också acceptera eller återställa varje ändring som assistenten gör."
       },
       "html": {
         "title": "Förhandsvisning av webbsidor",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "Slå på {{rule}}"
     },
     "projects": {
-      "empty": "Öppna ett projekt för att lägga till projektspecifika uttryck.",
+      "empty": "Öppna ett projekt för att lägga till projektspecifika uttryck",
       "emptyDescription": "Ord som läggs till för det här projektet hoppas över av korrekturläsaren bara här",
       "terms_one": "{{used}} / {{limit}} uttryck",
       "terms_other": "{{used}} / {{limit}} uttryck"
@@ -2554,7 +2563,6 @@
       "title": "Grammatikregler och bortvalda fynd"
     },
     "words": {
-      "emptyCompact": "Inget ignoreras än.",
       "emptyTitle": "Inget ignoreras än",
       "listAriaLabel": "Ignorerade ord",
       "noMatches": "Inga ignorerade ord matchar den här sökningen.",

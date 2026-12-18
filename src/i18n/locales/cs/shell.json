@@ -1134,10 +1134,6 @@
         "notFound": "Oleafly na tomto počítači nenašel PhiTeX, takže projekty latexmk se dál překládají pomocí latexmk.",
         "saveFailed": "Přepínač PhiTeX se nepodařilo uložit. Zkuste to znovu."
       },
-      "pdfReview": {
-        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
-        "label": "Revize PDF"
-      },
       "researchTasks": {
         "description": "Agent pracuje sám v kopii projektu a své změny nechá vám k posouzení. Velmi nestabilní: spuštění se mohou zaseknout, selhat nebo po sobě nechat změny, které budete muset vyřešit ručně, a po celou dobu spotřebovávají limit vašeho poskytovatele. Přidá do Nastavení sekci „Výzkum“. Po vypnutí se zastaví všechny běžící úlohy. Ve výchozím stavu vypnuto. Zapněte to na vlastní riziko.",
         "label": "Výzkumné úlohy",
@@ -1246,7 +1242,7 @@
     "search": {
       "empty": "Žádné nastavení neodpovídá",
       "keywords": {
-        "ai": "asistent, chat, modely, poskytovatelé, klíče API, agenti, prompty, rozpočet, servery MCP",
+        "ai": "asistent, chat, modely, poskytovatelé, klíče API, agenti, prompty, rozpočet, servery MCP, Computer Use, aplikace v počítači, Cua",
         "appearance": "motiv, vzhled, tmavý režim, světlý režim, barva, barvy, písma, velikost textu, přiblížení, zoom, rozvržení, vizuální režim, řez písma, odsazení odstavce, do bloku",
         "collaboration": "servery, přihlášení, zařízení, členové, správci, sdílení, týmy, laboratoře, živé úpravy, reálný čas, protokol zabezpečení",
         "data": "záloha, zálohování, složka knihovny, složka projektů, úložiště, místo na disku, koš, smazat projekty, záchytné body",
@@ -1256,7 +1252,7 @@
         "experimentation": "experimenty, laboratoř, beta, experimentální funkce, nové funkce",
         "general": "předvolby, jazyk, národní prostředí, kontrola pravopisu, pravopis, překlepy, offline, prohlídky, příkaz terminálu",
         "help": "o aplikaci, verze, aktualizace, seznam změn, co je nového, dokumentace, podpora, nápověda, komunita, Discord, licence, hlášení pádu",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hosting Git, Computer Use, aplikace v počítači, Cua, MCP, citace, účty, připojení",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hosting Git, MCP, citace, účty, připojení",
         "shortcuts": "klávesové zkratky, zkratky, klávesy, klávesnice",
         "research": "výzkum úlohy rozpočet oznámení neusínat experimenty běhy research tasks",
         "logs": "protokol, protokoly, logy, chyby, varování, pády, sestavení, diagnostika, řešení potíží, export protokolů, app.log, ladění, log, logs",
@@ -1499,6 +1495,7 @@
     "versioning": "Správa verzí",
     "viewFile": "Zobrazit soubor",
     "views": {
+      "label": "Zobrazit",
       "editor": "Zobrazení zdroje",
       "pdf": "Zobrazení PDF",
       "split": "Rozdělené zobrazení"

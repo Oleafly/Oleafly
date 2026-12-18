@@ -349,9 +349,7 @@
         "uses_one": "{{count}} kez kullanıldı",
         "uses_other": "{{count}} kez kullanıldı",
         "limit": "En fazla {{max}} yönerge kaydedebilirsiniz. Yeni bir tane eklemek için birini silin."
-      },
-      "toolsHint": "Ona \"LaTeX hatalarını düzelt\", \"Yayınlar bölümü ekle\" veya \"yeniden derle ve PDF'i denetle\" gibi şeyler söyleyin.",
-      "toolsTitle": "Asistan şu anda bu araçları destekliyor"
+      }
     },
     "limits": {
       "description": "Oleafly ajanının durup sizi beklemeden önce bir turda ne kadar iş yapabileceğini belirler. Varsayılanı korumak için alanı boş bırakın.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Araçlar",
       "loading": "Araçlar ayarları yükleniyor…",
+      "assistant": {
+        "title": "Asistan araçları",
+        "description": "Asistanın bir sohbette kullanabildiği araçlar. Kapattığınız araç tüm projelerde kapalı kalır. Rozet, aracın çalışmadan önce ne zaman sorduğunu gösterir.",
+        "filter": "Araçları filtrele",
+        "groupSwitch": "{{group}} grubundaki tüm araçlar",
+        "noMatch": "Filtreyle eşleşen araç yok"
+      },
       "modelTitle": "Araçlar için model",
       "modelDescription": "Görselden LaTeX'e, denklem görselleri ve taranmış PDF'ler bu modeli kullanır. Otomatik seçim Ollama'yı kullanır, bu yüzden görseller bu bilgisayarda kalır. Ollama çalışmıyorsa veya görselleri okuyabilen bir modeli yoksa, düzenleyicideki Görselden LaTeX'e ve Görselden Typst'e görseli bunun yerine asistanın modeline gönderir. Claude Code gibi bağlı bir CLI ajanını da seçebilirsiniz. Kendi oturumunuzu kullandığı için API anahtarı gerekmez.",
       "ocrHint": "En iyi yerel sonuçlar için Ollama'ya bir OCR modeli indirin:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Kitaplıkta bir projenin üzerine geldiğinizde en son derlenen sayfayı gösterir.",
         "label": "Üzerine gelince PDF'i önizle"
+      },
+      "review": {
+        "label": "PDF incelemesi",
+        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz."
       },
       "html": {
         "title": "Web sayfası önizlemesi",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "{{rule}} kuralını aç"
     },
     "projects": {
-      "empty": "Projeye özel terimler eklemek için bir proje açın.",
+      "empty": "Projeye özel terimler eklemek için bir proje açın",
       "emptyDescription": "Bu proje için eklenen sözcükler yalnızca burada redaksiyon tarafından atlanır",
       "terms_one": "{{used}} / {{limit}} terim",
       "terms_other": "{{used}} / {{limit}} terim"
@@ -2554,7 +2563,6 @@
       "title": "Dil bilgisi kuralları ve kapatılan bulgular"
     },
     "words": {
-      "emptyCompact": "Henüz yok sayılan bir şey yok.",
       "emptyTitle": "Henüz yok sayılan bir şey yok",
       "listAriaLabel": "Yok sayılan sözcükler",
       "noMatches": "Bu aramayla eşleşen yok sayılmış sözcük yok.",

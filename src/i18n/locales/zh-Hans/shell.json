@@ -1092,10 +1092,6 @@
         "notFound": "Oleafly 在这台电脑上找不到 PhiTeX，因此 latexmk 项目仍使用 latexmk 编译。",
         "saveFailed": "无法保存 PhiTeX 开关。请重试。"
       },
-      "pdfReview": {
-        "description": "在编译好的 PDF 上做批注：选中文字，或在公式、图片周围拖出一个框，然后写下意见。批注会连同它指向的源码行一起发送给助手。批注只保存在这台电脑上。还可以接受或还原助手所做的每一处更改。仍处于测试阶段，默认关闭。",
-        "label": "PDF 审阅"
-      },
       "researchTasks": {
         "description": "代理会在项目的副本中自行工作，并把修改留给你审阅。极不稳定：运行可能卡住、失败，或留下需要手动处理的修改，而且全程都会占用你的提供商额度。会在设置中添加“研究”分区。关闭后会停止所有正在运行的任务。默认关闭，开启后风险自负。",
         "label": "研究任务",
@@ -1198,7 +1194,7 @@
     "search": {
       "empty": "没有匹配的设置",
       "keywords": {
-        "ai": "助手，聊天，模型，提供商，API 密钥，代理，智能体，提示词，预算，MCP 服务器",
+        "ai": "助手，聊天，模型，提供商，API 密钥，代理，智能体，提示词，预算，MCP 服务器，Computer Use，桌面应用，Cua",
         "appearance": "主题，深色模式，暗色模式，浅色模式，颜色，字体，文字大小，缩放，布局，可视化模式，字体类型，段落缩进，两端对齐",
         "collaboration": "服务器，登录，设备，成员，维护者，共享，团队，实验室，实时编辑，实时，安全日志",
         "data": "备份，库文件夹，项目文件夹，存储，磁盘空间，废纸篓，回收站，删除项目，检查点",
@@ -1208,7 +1204,7 @@
         "experimentation": "实验室，测试版，beta，早期功能",
         "general": "偏好设置，语言，区域，拼写检查，拼写，错别字，离线，导览，终端命令",
         "help": "关于，版本，更新，更新日志，新功能，文档，支持，社区，Discord，许可证，崩溃报告",
-        "integrations": "Zotero，GitHub，GitLab，Gitea，Forgejo，Codeberg，Git 托管，Computer Use，桌面应用，Cua，MCP，引用，账户，连接",
+        "integrations": "Zotero，GitHub，GitLab，Gitea，Forgejo，Codeberg，Git 托管，MCP，引用，账户，连接",
         "shortcuts": "按键绑定，快捷键，热键，按键，键盘",
         "research": "研究 任务 预算 通知 保持唤醒 实验 运行 research tasks",
         "logs": "日志，错误，警告，崩溃，构建，诊断，故障排查，导出日志，调试，log，logs，app.log",
@@ -1439,6 +1435,7 @@
     "versioning": "版本管理",
     "viewFile": "查看文件",
     "views": {
+      "label": "视图",
       "editor": "源码视图",
       "pdf": "PDF 视图",
       "split": "分屏视图"

@@ -1,4 +1,14 @@
-export const AI_SETTINGS_TABS = ["providers", "agents", "instructions", "personas", "skills", "mcp", "tools", "dictation"] as const;
+export const AI_SETTINGS_TABS = [
+  "providers",
+  "agents",
+  "instructions",
+  "personas",
+  "skills",
+  "mcp",
+  "tools",
+  "desktop-apps",
+  "dictation",
+] as const;
 
 type AiSettingsTab = (typeof AI_SETTINGS_TABS)[number];
 
@@ -11,6 +21,8 @@ export interface AiSettingsDestination {
 const AGENT_TARGET_PREFIX = "ai-agents:";
 
 export const SAVED_INSTRUCTIONS_TARGET = "ai-saved-instructions";
+
+export const DESKTOP_APPS_TARGET = "ai-desktop-apps";
 
 export function aiAgentsTarget(agentId?: string | null): string {
   return agentId ? `${AGENT_TARGET_PREFIX}${agentId}` : "ai-agents";
@@ -28,6 +40,7 @@ export function aiSettingsDestination(
   if (scrollTarget === "ai-skills") return { tab: "skills" };
   if (scrollTarget === "ai-mcp") return { tab: "mcp" };
   if (scrollTarget === "ai-tools") return { tab: "tools" };
+  if (scrollTarget === DESKTOP_APPS_TARGET) return { tab: "desktop-apps" };
   if (scrollTarget === "ai-dictation") return { tab: "dictation" };
   if (scrollTarget === SAVED_INSTRUCTIONS_TARGET) {
     return { tab: "instructions", elementId: SAVED_INSTRUCTIONS_TARGET };

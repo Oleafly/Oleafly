@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Журнал",
-    "showLogs": "Показать журнал компиляции",
-    "showPdf": "Показать просмотр PDF",
     "askAi": "Спросить ИИ",
     "more": "Другие элементы управления просмотром",
     "duration": "{{seconds}} с",
     "failed": "Ошибка",
     "compiledWithErrors": "Скомпилировано с ошибками",
     "compiledWithWarnings": "Скомпилировано с предупреждениями",
-    "compiledSuccessfully": "Скомпилировано успешно"
+    "compiledSuccessfully": "Скомпилировано успешно",
+    "resultIn": "{{result}} за {{time}}",
+    "export": "Экспорт"
   },
   "pageLayout": {
     "group": "Раскладка страниц",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Скачать изображение",
     "downloadPdf": "Скачать PDF",
-    "downloadDisplayedPdf": "Скачать показанный PDF",
     "downloadStalePdf": "Скачать устаревший, неактуальный PDF",
     "saveImage": "Сохранить изображение в проект",
     "savePdf": "Сохранить PDF в проект",
     "invert": "Инвертировать цвета просмотра PDF",
-    "restoreColors": "Вернуть цвета",
     "readerView": "Режим чтения",
-    "exitReaderView": "Выйти из режима чтения",
     "rotate": "Повернуть по часовой стрелке",
-    "rotateTooltip": "Повернуть PDF по часовой стрелке (90°). Сейчас {{degrees}}°",
     "openWindow": "Открыть PDF в новом окне",
     "keepAbove": "Поверх главного окна",
     "hideToolbar": "Скрыть панель инструментов",
@@ -310,5 +306,9 @@
     "end": "Завершить презентацию",
     "blank": "Экран для зрителей затемнён. Нажмите B, чтобы показать слайды.",
     "toggleBlank": "Затемнить экран для зрителей"
+  },
+  "modes": {
+    "label": "Режим просмотра",
+    "pdf": "PDF"
   }
 }

@@ -3,8 +3,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+import { layOutStrip } from "@/lib/test-scroll-geometry";
 
 function renderTabs(size?: "default" | "sm") {
   return render(
@@ -198,12 +199,13 @@ describe("Tabs", () => {
         </TabsList>
       </Tabs>,
     );
-    const two = screen.getByRole("tab", { name: "Two" });
-    const scrollIntoView = vi.fn();
-    two.scrollIntoView = scrollIntoView;
-    await user.click(two);
-    await waitFor(() =>
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" }),
-    );
+    const strip = screen.getByRole("tablist", { name: "Scrolling views" });
+    const restore = layOutStrip(strip, () => screen.getAllByRole("tab"), { itemWidth: 150, viewWidth: 200 });
+    try {
+      await user.click(screen.getByRole("tab", { name: "Two" }));
+      await waitFor(() => expect(strip.scrollLeft).toBe(100));
+    } finally {
+      restore();
+    }
   });
 });

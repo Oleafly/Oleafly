@@ -87,7 +87,7 @@ describe("TopToolbar on Windows", () => {
     expect(brand?.parentElement?.parentElement).toBe(toolbar);
     expect(brand?.className).toContain("shrink-0");
 
-    const viewSwitch = screen.getByLabelText(enShell.toolbar.views.split).closest("div.shrink-0");
+    const viewSwitch = screen.getByLabelText(enShell.toolbar.views.split).closest('[data-toolbar-part="views"]');
     const titleSlot = screen.getByTestId("project-title").parentElement?.parentElement;
     expect(viewSwitch?.parentElement).toBe(toolbar);
     expect(titleSlot?.parentElement?.parentElement).toBe(toolbar);

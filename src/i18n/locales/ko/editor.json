@@ -1919,5 +1919,36 @@
       "info": "정보: {{message}}",
       "hint": "힌트: {{message}}"
     }
+  },
+  "statusLine": {
+    "label": "편집기 상태",
+    "position": "줄 <n>{{line}}</n>, 열 <n>{{column}}</n>",
+    "positionSelected_other": "줄 <n>{{line}}</n>, 열 <n>{{column}}</n> (<n>{{selected}}</n>자 선택됨)",
+    "positionLabel": "{{line}}번째 줄, {{column}}번째 열",
+    "positionLabelSelected_other": "{{line}}번째 줄, {{column}}번째 열, {{selected}}자 선택됨",
+    "goToLine": "줄로 이동",
+    "goToLinePlaceholder": "줄 또는 줄:열",
+    "goToLineRange": "{{first}}~{{last}}줄",
+    "errors_other": "오류 {{count}}개",
+    "warnings_other": "경고 {{count}}개",
+    "info_other": "정보 메시지 {{count}}개",
+    "noProblems": "문제 없음",
+    "showLog": "컴파일 로그 보기",
+    "words_other": "단어 <n>{{words}}</n>개",
+    "selectedWords_other": "단어 <n>{{words}}</n>개 중 <n>{{selected}}</n>개",
+    "showProjectInfo": "프로젝트 정보 보기",
+    "spelling": "맞춤법 <n>{{issues}}</n>",
+    "spellingIssues_other": "맞춤법 문제 {{count}}개",
+    "nextSpelling": "다음 맞춤법 문제로 이동",
+    "proofreading": "교정 <n>{{issues}}</n>",
+    "proofreadingIssues_other": "문법 또는 문체 문제 {{count}}개",
+    "nextProofreading": "다음 문법 또는 문체 문제로 이동",
+    "compileOptions": "컴파일러 및 컴파일 옵션",
+    "spaces": "공백: <n>{{size}}</n>",
+    "indentSize": "들여쓰기 크기",
+    "indentSpaces_other": "공백 {{count}}개",
+    "encoding": "UTF-8",
+    "encodingNote": "파일을 UTF-8로 읽고 씁니다",
+    "more": "더 보기"
   }
 }

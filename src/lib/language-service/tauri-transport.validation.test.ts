@@ -390,15 +390,12 @@ describe("TauriLanguageServiceTransport session commands", () => {
   });
 
   it("rejects malformed status responses and maps stopping and exited states", async () => {
+    const settled = { exitCode: null, signal: null, letGoAfterMs: null };
     const statuses: unknown[] = [
       { ...runtimeResponse() },
-      {
-        ...runtimeResponse({ projectId: "project-b" }),
-        exitCode: null,
-        signal: null,
-      },
-      { ...runtimeResponse({ status: "stopping" }), exitCode: null, signal: null },
-      { ...runtimeResponse({ status: "exited" }), exitCode: 1, signal: null },
+      { ...runtimeResponse({ projectId: "project-b" }), ...settled },
+      { ...runtimeResponse({ status: "stopping" }), ...settled },
+      { ...runtimeResponse({ status: "exited" }), ...settled, exitCode: 1 },
     ];
     const { transport, session } = await startedTransport({
       language_service_status: () => statuses.shift(),
@@ -417,6 +414,30 @@ describe("TauriLanguageServiceTransport session commands", () => {
       state: "exited",
       session,
     });
+  });
+
+  it("passes on how long a server holding a lot of memory may stay quiet", async () => {
+    const running = { ...runtimeResponse(), exitCode: null, signal: null };
+    const statuses: unknown[] = [
+      { ...running, letGoAfterMs: 120_000 },
+      { ...running, letGoAfterMs: null },
+      { ...running, letGoAfterMs: -1 },
+      { ...running, letGoAfterMs: "120000" },
+      running,
+    ];
+    const { transport, session } = await startedTransport({
+      language_service_status: () => statuses.shift(),
+    });
+
+    await expect(transport.refreshStatus(session)).resolves.toMatchObject({
+      state: "running",
+      letGoAfterMs: 120_000,
+    });
+    expect(await transport.refreshStatus(session)).not.toHaveProperty("letGoAfterMs");
+    const malformed = "Malformed language-service status response";
+    await expect(transport.refreshStatus(session)).rejects.toThrow(malformed);
+    await expect(transport.refreshStatus(session)).rejects.toThrow(malformed);
+    await expect(transport.refreshStatus(session)).rejects.toThrow(malformed);
   });
 
   it.each([

@@ -625,7 +625,7 @@
     "command_declined": "MCP 서버를 저장하지 않았습니다."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver가 설치되어 있지 않습니다. 설정 → 연동 → Computer Use에서 설치하세요.",
+    "not_installed": "Cua Driver가 설치되어 있지 않습니다. 설정 → AI 어시스턴트 → Computer Use에서 설치하세요.",
     "too_old": "Cua Driver {{version}}은(는) 너무 오래되었습니다. {{minimum}} 이상으로 업데이트하세요.",
     "no_app_bundle": "macOS 권한을 유지할 수 있도록 공식 설치 프로그램으로 Cua Driver를 설치하세요.",
     "change_declined": "Computer Use 설정을 이전 그대로 유지했습니다.",

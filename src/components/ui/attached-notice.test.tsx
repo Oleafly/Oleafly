@@ -635,8 +635,9 @@ describe("AttachedNoticeStack approval layout", () => {
     expect(screen.getByRole("button", { name: "Hide details" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: "Hide details" })).toHaveAttribute("aria-controls", detail.id);
     expect(screen.getByRole("group").tagName).toBe("FIELDSET");
-    expect(classes(detail.parentElement)).toContain("flex-col-reverse");
-    expect(detail.previousElementSibling?.contains(screen.getByTestId("approve"))).toBe(true);
+    const slide = detail.parentElement?.parentElement as HTMLElement;
+    expect(classes(slide.parentElement)).toContain("flex-col-reverse");
+    expect(slide.previousElementSibling?.contains(screen.getByTestId("approve"))).toBe(true);
     for (const name of ["max-h-[min(24rem,40vh)]", "overflow-y-auto"]) expect(classes(detail)).toContain(name);
     fireEvent.click(screen.getByRole("button", { name: "Hide details" }));
     expect(screen.queryByTestId("detail")).toBeNull();

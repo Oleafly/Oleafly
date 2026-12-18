@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #631, "Outline rail visualization is broken sometimes".
 - Mr_World_AR ([@MrWorldAr](https://github.com/MrWorldAr)) for #634, "Dynamic RTL for text editor".
 - [@zhenghy-SDU](https://github.com/zhenghy-SDU) for #619, "多级文件夹多版本项目编译报错".
+- Jacopo ([@koryayo](https://github.com/koryayo)) for #610, "Unexpected Project Crashes on Apple Silicon and Excessive CPU Temperature on macOS".
 
 ### Added
 
@@ -30,6 +31,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The assistant and terminal buttons in the top bar get a blue underline while their pane is open, like the open view in the sidebar.
 - Search in the sidebar folds away from its header, like Explorer, Outline and Structure. Its results are easier to scan: each has its file type's coloured icon, the line number in a blue badge and the matched words in orange.
 - Dragging a file in the Explorer shows where it is going. A dashed outline stays on the file or folder you picked up, and a solid one surrounds the folder it will move into, or the whole list when it will move out to the project folder.
+- The code editor has a status line along its bottom edge. The left side shows the line and column, and the errors, warnings and info messages of the last compile. The middle shows the word count, plus spelling and proofreading counts when there are any. The right side shows the engine, the indent size and UTF-8. Click the position to go to a line, the problems to open the Logs view, the word count to open Project info, Spelling or Proofreading to jump to the next issue, the engine to open the compile options, and Spaces to choose 2, 4 or 8. In a narrow pane the items that don't fit move into a More menu.
+- Go to line is a small box in Oleafly's own style instead of the editor's built-in bar. It opens from the status line, with Ctrl+G, or with Ctrl+Alt+G (Cmd+Alt+G on a Mac), and takes a line (`42`), a line and column (`42:7`), a move (`+5` or `-5`) or a share of the file (`50%`).
+- Generate a template is a chat with the assistant. Choose what you are making (Paper, Report, CV, Letter, Slides, Poster, Newsletter or Something else), then the format and a few details, and watch the request build up as you click. On Review you can rewrite the request and attach a sample PDF or a journal's guidelines before you send it. Drafts show on the left as Preview or Code, one numbered version each, and the chat stays on the right, where the assistant offers next steps as buttons or asks you a question. A draft that doesn't compile offers Fix it and Show log. Nothing is saved until you choose Save template or Use template, and closing with unsaved work asks first.
+- Settings > AI Assistant > Tools has a new Assistant tools section that lists every tool the assistant can use. Tools sit in groups that fold, such as Files, Research and Figures, plus one group for each MCP server. Each tool and each group has a switch, one switch beside the Filter tools field turns everything on or off, and a tool that asks before it runs is marked. The Tools button in the assistant opens this tab. It replaces the Tools dialog and the tools table under Instructions.
+
+### Changed
+
+- The PDF preview toolbar is one row in three parts: the Logs and PDF tabs on the left, the tools in the middle and PDF preview settings on the right. Every tool is on the bar while there is room. As the preview gets narrower, tools move into More preview controls in a fixed order, and Export, the outline, Search PDF and the page number stay longest. A tool that is on has a short coloured bar under it. The toolbar no longer wraps onto a second row.
+- The Logs tab carries the result of the last compile in a small badge: the time it took in green, the time in amber when there were warnings, or Failed in red. The separate status text and the count of log entries are gone.
+- The page number is one control with Previous, the page field, the total and Next. In a two-page spread Previous and Next move two pages.
+- Annotations is one button with its count in a corner badge. The first click shows the boxes and pins and opens the list. Closing the list leaves them on the page, and clicking Annotations again takes them off. Hide annotations is gone.
+- Download, Save to project, Sync PDF on compiles and Copy output path are together in an Export menu at the end of the preview's tools.
+- While you review the assistant's changes on the PDF, Preview, Diff and Both are a switch on the toolbar, left of the page number. They used to be a dropdown beside Logs.
+- In the PDF's own window, Keep above the main window is a button on the toolbar. In the Logs view, the compile offers and Ask AI sit in the middle of the bar and move into a More menu when it gets narrow.
+- The card for a new PDF annotation has a Discard button that closes it without adding anything. Save and apply shows only for Delete, Replace and Insert. A comment is saved as written, and Revise is on its card in the Annotations list.
+- PDF review moved from Settings > Experimentation to Settings > Appearance > PDF Preview. It is still off by default, and the choice you made carries over.
+- Computer Use moved from Settings > Integrations to Settings > AI Assistant, after Tools. Error messages, the Settings tour and the agent's own replies point to the new place.
+- In the New Project template gallery the buttons read Import and Generate, and the ATS-friendly and Offline filters are gone.
+- Generating a template needs an AI provider from Settings > AI Assistant. It no longer falls back to a CLI agent, and without a provider the dialog says so and offers Open settings.
+- Closing the last chat in the assistant closes the pane. A new chat is there the next time you open it.
+- The Markdown engine is named Markdown (Pandoc) wherever the engine shows.
+- Sections that fold slide open and shut: the cards in Settings, the groups in the Logs view, Checkpoints, Document insights and others. The sidebar slides in and out too, and the editor follows without a jump. Nothing slides when your system asks for reduced motion.
+- The editor pane can't be dragged narrower than 336 px and the PDF pane narrower than 256 px at the default text size, so their toolbars stay usable. The Markdown toolbar stays on one row and moves the buttons that don't fit into More.
+- Add a collaboration server offers the public Oleafly server only after a quick check, up to 2.5 seconds, shows that it answers. That server shows the Oleafly quill as its picture.
+- The PDF view button, the preview's PDF tab and PDF files in the Explorer share a new icon, and the Source view button has one too. The Source, Split and PDF switch in the top bar fills the chosen view with your accent colour.
+- Chat history shows each chat's date, such as Dec 13, 2026, instead of "3d ago". In the assistant's recent chats the message count is a small badge.
+- The reasoning effort slider uses the Oleafly logo's colours whatever app icon you chose. The usage ring beside the model name appears once there is usage to show.
+- Shortcut hints in menus and on the annotation card's buttons are smaller, and the Explorer's right-click menu grows to fit its longest row.
+- Checks that are expected to fail, such as Ollama not running, no longer add a line to Settings > Logs.
+- In the diagram editor's code view, Ctrl+Alt+G (Cmd+Alt+G on a Mac) no longer opens the built-in go to line bar.
 
 ### Fixed
 
@@ -60,6 +91,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Preflight check with no score shows a dash in its ring, with "Not scored" underneath. The words used to spill over the ring.
 - When dictation has no model yet, the message is now just "Missing dictation model".
 - You can minimise the sign-in card above the assistant's message box, for every CLI agent. Anything you typed stays there, and opening it on the start screen no longer adds a long scroll. Its Google, Vertex AI and other buttons show the service's logo.
+- Large Typst projects no longer fill memory while you type (#610). The preview kept every PDF it had loaded until the system collected them, which rarely happened. With a 55 MB PDF, a minute of typing took the window's process from 0.9 GB to as much as 2.5 GB, and on a Mac with little memory the window could drop back to the project list. A replaced PDF is now freed at once.
+- Typing in a Typst or LaTeX project uses less CPU. Edits used to reach the language server on every key, and Typst's server rebuilds the whole document each time. They are now sent when you pause, 300 ms after the last key and 2 seconds at most, while completion, hover and saving still see the current text. In a test project the Typst server's CPU for a burst of 20 words fell from 4.49 s to 0.17 s.
+- The Typst live preview rebuilds less often while you type, 6 times instead of 22 for the same 20 words. A rebuild that produces the same PDF, after an edit to a comment for example, no longer reloads the preview or sends the PDF to your collaboration server again.
+- A Typst live preview or a language server that holds 512 MB or more of memory is stopped after two quiet minutes, and starts again when you go back to the editor. The live preview used to stay for 30 minutes. This works on macOS and Linux.
+- Typst live previews left running after a crash or a force quit are stopped the next time Oleafly starts.
+- Oleafly reads and checks each compiled PDF once. It used to read, hash and scan the same file several times for every build.
+- Ticked checkboxes in Settings look ticked. The fill disappeared when the pointer moved away, although the choice was saved.
+- Choosing a tab in Settings no longer scrolls the page around it. Tab bars, the editor's file tabs and the assistant's chat tabs scroll only themselves.
+- The assistant's / and @ menus blur what is behind them again. They had become too see-through to read.
+- In the light theme the model list in the model picker no longer has a dark tint at its edges.
+- Template generation no longer gives up after 45 seconds, and saving a generated template never replaces one you already have. A template with a taken name gets a free one, such as `my-template-2`.
+- Settings > Dictionary counts ignored words on its Projects tab. It counted projects, so it could show 1 with nothing ignored.
+- Small switches such as Expands in the snippet editor no longer stretch across the whole row.
+- The globe on the Web search tab in Settings > Integrations turns white on the chosen tab, and the System, Light and Dark icons in Settings > Appearance are centred.
 
 ## [0.4.15] - 2026-12-12
 

@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Annoter une zone",
-    "list": "Annotations ({{n}})",
-    "hide": "Masquer les annotations"
+    "region": "Annoter une zone"
   },
   "markBadge": "Annotation {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Les commentaires ne sont pas disponibles pour ce projet pour le moment.",
     "cancel": "Annuler",
     "save": "Enregistrer",
-    "saveRevise": "Enregistrer et réviser",
+    "discard": "Abandonner",
     "saveApply": "Enregistrer et appliquer",
     "saving": "Enregistrement",
     "notSaved": "Non enregistrée.",

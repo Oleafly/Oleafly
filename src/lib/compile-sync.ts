@@ -1,6 +1,5 @@
-import { readCompiledPdf } from "@/lib/tauri";
+import { readCompiledOutput } from "@/lib/compiled-pdf";
 import {
-  fingerprintCompileOutput,
   isCompileSucceededEvent,
   isNewerCompileCheckpoint,
   nextSuccessfulCompileTimestamp,
@@ -44,17 +43,17 @@ export async function applyRemoteCompileSuccess(
   }
 
   try {
-    const bytes = new Uint8Array(await readCompiledPdf(checkpoint.projectId));
+    const bytes = await readCompiledOutput(checkpoint.projectId, checkpoint.outputId);
     const currentFiles = useFilesStore.getState();
     if (
+      !bytes ||
       payload.projectStateRevision !== currentProjectStateRevision() ||
       currentFiles.projectId !== checkpoint.projectId ||
       currentFiles.mainDoc !== checkpoint.mainDocument ||
       useProjectAnalysisStore.getState().snapshot.identity.projectId !==
         checkpoint.projectId ||
       useProjectAnalysisStore.getState().snapshot.identity.projectRevision !==
-        checkpoint.projectRevision ||
-      fingerprintCompileOutput(bytes) !== checkpoint.outputId
+        checkpoint.projectRevision
     ) {
       return false;
     }

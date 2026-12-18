@@ -633,7 +633,7 @@
     "command_declined": "Serverul MCP nu a fost salvat."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver nu este instalat. Instalează-l din Setări, Integrări, Computer Use.",
+    "not_installed": "Cua Driver nu este instalat. Instalează-l din Setări, Asistentul AI, Computer Use.",
     "too_old": "Cua Driver {{version}} este prea vechi. Actualizează-l la {{minimum}} sau la o versiune mai nouă.",
     "no_app_bundle": "Instalează Cua Driver cu programul de instalare oficial, ca să poată păstra permisiunile macOS.",
     "change_declined": "Ai păstrat setările anterioare pentru Computer Use.",

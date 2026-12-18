@@ -214,21 +214,25 @@ describe("the note scope", () => {
     };
     const scope = createNoteScope(options);
     const output = JSON.stringify({ success: true, placed: 2, added: 3, removed: 1, skipped: [], batch: "b1" });
-    const summary = scope.renderTurnExtras?.({
-      role: "assistant",
-      content: "Done.",
-      toolCalls: [
-        { id: "c1", name: "read_note", status: "done", output: "{}" },
-        { id: "c2", name: "propose_note_edits", status: "done", output },
-      ],
-    });
+    const turn = { send: vi.fn(), latest: true };
+    const summary = scope.renderTurnExtras?.(
+      {
+        role: "assistant",
+        content: "Done.",
+        toolCalls: [
+          { id: "c1", name: "read_note", status: "done", output: "{}" },
+          { id: "c2", name: "propose_note_edits", status: "done", output },
+        ],
+      },
+      turn,
+    );
     expect(summary).toMatchObject({
       props: { turn: { totals: { placed: 2, added: 3, removed: 1, unplaced: 0 }, batches: ["b1"] } },
     });
-    expect(scope.renderTurnExtras?.({ role: "assistant", content: "Only an answer." })).toBeNull();
+    expect(scope.renderTurnExtras?.({ role: "assistant", content: "Only an answer." }, turn)).toBeNull();
     expect(createNoteScope({ ...options, tree: [] }).renderTurnExtras).toBe(scope.renderTurnExtras);
     expect(
-      scope.renderTurnExtras?.({ role: "assistant", content: "", toolCalls: [{ id: "c3", name: "read_note", status: "done" }] }),
+      scope.renderTurnExtras?.({ role: "assistant", content: "", toolCalls: [{ id: "c3", name: "read_note", status: "done" }] }, turn),
     ).toBeNull();
   });
 });

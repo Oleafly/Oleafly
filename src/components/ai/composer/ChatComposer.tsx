@@ -625,6 +625,37 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     </div>
   );
 
+  const menus = (menuMode || mentionOpen) && (
+    <Suspense fallback={null}>
+      {menuMode && (
+        <LazySlashCommandMenu
+          key={menuMode}
+          ref={menuRef}
+          mode={menuMode}
+          commands={menuCommands}
+          query={menuQuery}
+          onActiveCommandChange={setActiveMenuId}
+          onListedChange={setMenuListed}
+          onClose={closeMenu}
+          onSelect={selectCommand}
+        />
+      )}
+      {mentionOpen && (
+        <LazyMentionMenu
+          ref={mentionMenuRef}
+          entries={mentionEntries}
+          agents={mentionAgents}
+          onActiveEntryChange={setActiveMentionKey}
+          onClose={() => {
+            setMentionDismissedFor(value);
+            setActiveMentionKey(null);
+          }}
+          onSelect={selectMention}
+        />
+      )}
+    </Suspense>
+  );
+
   const card = (
     <div
       ref={shellRef}
@@ -663,36 +694,6 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
             if (files.length > 0) onAddFiles(files);
           }}
         />
-      )}
-      {(menuMode || mentionOpen) && (
-        <Suspense fallback={null}>
-          {menuMode && (
-            <LazySlashCommandMenu
-              key={menuMode}
-              ref={menuRef}
-              mode={menuMode}
-              commands={menuCommands}
-              query={menuQuery}
-              onActiveCommandChange={setActiveMenuId}
-              onListedChange={setMenuListed}
-              onClose={closeMenu}
-              onSelect={selectCommand}
-            />
-          )}
-          {mentionOpen && (
-            <LazyMentionMenu
-              ref={mentionMenuRef}
-              entries={mentionEntries}
-              agents={mentionAgents}
-              onActiveEntryChange={setActiveMentionKey}
-              onClose={() => {
-                setMentionDismissedFor(value);
-                setActiveMentionKey(null);
-              }}
-              onSelect={selectMention}
-            />
-          )}
-        </Suspense>
       )}
       <div className={cn("px-4 pb-2 pt-4", cornerAction && "pr-9")}>
         <div {...COMPOSER_ATTACHED}>
@@ -797,6 +798,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       onDragLeave={drop.onDragLeave}
       onDrop={drop.onDrop}
     >
+      {menus}
       {cardWrapper ? cardWrapper(card) : card}
       {contextStrip}
     </div>

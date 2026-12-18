@@ -1,5 +1,6 @@
 import { useCompileStore, type RecompileOptions } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
+import { createEmitter } from "@/lib/emitter";
 import { logError } from "@/lib/log";
 import { isPreviewDetached } from "@/store/preview-detached";
 import { useSettingsStore } from "@/store/settings";
@@ -40,6 +41,38 @@ export function dockPreview(): void {
   void import("@/lib/preview-window")
     .then((module) => module.reattachPreviewWindow())
     .catch((error: unknown) => logError("bring the PDF preview back into the window", error));
+}
+
+const compileLogRequests = createEmitter();
+let compileLogWanted = false;
+
+export const subscribeCompileLogRequests = compileLogRequests.subscribe;
+
+export function takeCompileLogRequest(): boolean {
+  const wanted = compileLogWanted;
+  compileLogWanted = false;
+  return wanted;
+}
+
+export function showCompileLog(): void {
+  const projectId = useFilesStore.getState().projectId;
+  if (projectId && isPreviewDetached(projectId)) {
+    void import("@/lib/reveal-preview")
+      .then((reveal) => reveal.showInPreviewWindow(projectId, "logs", true))
+      .catch((error: unknown) => logError("show the compile log in the PDF window", error));
+    return;
+  }
+  compileLogWanted = true;
+  showPreviewPane();
+  compileLogRequests.emit();
+}
+
+const compileOptionsRequests = createEmitter();
+
+export const subscribeCompileOptionsRequests = compileOptionsRequests.subscribe;
+
+export function showCompileOptions(): void {
+  compileOptionsRequests.emit();
 }
 
 export function showPreviewInWindow(): void {

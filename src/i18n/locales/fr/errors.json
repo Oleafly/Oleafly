@@ -633,7 +633,7 @@
     "command_declined": "Le serveur MCP n'a pas été enregistré."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver n'est pas installé. Installez-le dans Paramètres, Intégrations, Computer Use.",
+    "not_installed": "Cua Driver n'est pas installé. Installez-le dans Paramètres, Assistant IA, Computer Use.",
     "too_old": "Cua Driver {{version}} est trop ancien. Mettez-le à jour vers {{minimum}} ou une version plus récente.",
     "no_app_bundle": "Installez Cua Driver avec le programme d'installation officiel pour qu'il puisse conserver les autorisations macOS.",
     "change_declined": "Vous avez conservé vos réglages précédents pour Computer Use.",

@@ -1106,10 +1106,6 @@
         "notFound": "Oleafly ei löydä PhiTeXiä tältä tietokoneelta, joten latexmk-projektit käännetään edelleen latexmk:lla.",
         "saveFailed": "PhiTeX-kytkintä ei voitu tallentaa. Yritä uudelleen."
       },
-      "pdfReview": {
-        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Voit myös hyväksyä tai perua jokaisen avustajan tekemän muutoksen. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
-        "label": "PDF-tarkastus"
-      },
       "researchTasks": {
         "description": "Agentti työskentelee itsenäisesti projektin kopiossa ja jättää muutokset sinun tarkistettavaksesi. Erittäin epävakaa: ajot voivat jumittua, epäonnistua tai jättää muutoksia, jotka pitää selvittää käsin, ja ne kuluttavat tekoälypalvelusi kiintiötä koko ajan. Lisää asetuksiin Tutkimus-osion. Kun kytket sen pois, kaikki käynnissä olevat tehtävät pysähtyvät. Oletuksena pois. Ota käyttöön omalla vastuullasi.",
         "label": "Tutkimustehtävät",
@@ -1214,7 +1210,7 @@
     "search": {
       "empty": "Ei vastaavia asetuksia",
       "keywords": {
-        "ai": "avustaja, keskustelu, chat, mallit, palveluntarjoajat, API-avaimet, agentit, kehotteet, budjetti, MCP-palvelimet",
+        "ai": "avustaja, keskustelu, chat, mallit, palveluntarjoajat, API-avaimet, agentit, kehotteet, budjetti, MCP-palvelimet, Computer Use, työpöytäsovellukset, Cua",
         "appearance": "teema, ulkoasu, tumma tila, vaalea tila, väri, värit, fontit, tekstin koko, zoomaus, asettelu, visuaalinen tila, kirjaintyyppi, kappaleen sisennys, tasaus",
         "collaboration": "palvelimet, kirjautuminen, kirjaudu sisään, laitteet, jäsenet, valvojat, jakaminen, tiimit, laboratoriot, reaaliaikainen muokkaus, reaaliaika, tietoturvaloki",
         "data": "varmuuskopio, kirjastokansio, projektikansio, tallennustila, levytila, roskakori, poista projekteja, tarkistuspisteet",
@@ -1224,7 +1220,7 @@
         "experimentation": "kokeilut, kokeelliset ominaisuudet, beta, varhaiset ominaisuudet",
         "general": "asetukset, kieli, alue, kielialue, oikoluku, oikeinkirjoitus, kirjoitusvirheet, offline, esittelyt, päätekomento",
         "help": "tietoja, versio, päivitykset, muutosloki, mitä uutta, dokumentaatio, ohjeet, tuki, yhteisö, Discord, lisenssi, kaatumisraportti",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-palvelut, Computer Use, työpöytäsovellukset, Cua, MCP, viittaukset, viitteet, tilit, yhteydet",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-palvelut, MCP, viittaukset, viitteet, tilit, yhteydet",
         "shortcuts": "pikanäppäimet, näppäinyhdistelmät, näppäimet, näppäimistö",
         "research": "tutkimus tehtävät budjetti ilmoitukset hereillä pito kokeet ajot",
         "logs": "loki, lokit, virheet, varoitukset, kaatumiset, käännökset, diagnostiikka, vianmääritys, vie lokit, app.log, debug, log, logs",
@@ -1459,6 +1455,7 @@
     "versioning": "Versiointi",
     "viewFile": "Näytä tiedosto",
     "views": {
+      "label": "Näytä",
       "editor": "Lähdekoodinäkymä",
       "pdf": "PDF-näkymä",
       "split": "Jaettu näkymä"

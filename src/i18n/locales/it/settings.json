@@ -353,9 +353,7 @@
         "uses_many": "{{count}} utilizzi",
         "uses_other": "{{count}} utilizzi",
         "limit": "Puoi salvare fino a {{max}} istruzioni. Eliminane una per aggiungerne un'altra."
-      },
-      "toolsHint": "Chiedigli cose come \"correggi gli errori LaTeX\", \"aggiungi una sezione Pubblicazioni\" oppure \"ricompila e controlla il PDF\".",
-      "toolsTitle": "Al momento l'assistente supporta questi strumenti"
+      }
     },
     "limits": {
       "description": "Quanto può fare l'agente Oleafly in un turno prima di fermarsi e aspettarti. Lascia vuoto un campo per mantenere il valore predefinito.",
@@ -718,6 +716,13 @@
     "tools": {
       "tabLabel": "Strumenti",
       "loading": "Caricamento delle impostazioni degli Strumenti…",
+      "assistant": {
+        "title": "Strumenti dell'assistente",
+        "description": "Ciò che l'assistente può usare in una chat. Uno strumento disattivato resta disattivato in tutti i progetti. L'etichetta indica quando uno strumento chiede prima di essere eseguito.",
+        "filter": "Filtra strumenti",
+        "groupSwitch": "Tutti gli strumenti di {{group}}",
+        "noMatch": "Nessuno strumento corrisponde al filtro"
+      },
       "modelTitle": "Modello per gli Strumenti",
       "modelDescription": "Da immagine a LaTeX, le immagini di equazioni e i PDF scansionati usano questo modello. La scelta automatica usa Ollama, quindi le immagini restano su questo computer. Se Ollama non è in esecuzione o non ha un modello che legge le immagini, Da immagine a LaTeX e Da immagine a Typst nell'editor inviano l'immagine al modello dell'assistente. Puoi anche scegliere un agente da riga di comando collegato, come Claude Code. Usa il tuo accesso, quindi non serve una chiave API.",
       "ocrHint": "Per i migliori risultati in locale, scarica un modello OCR in Ollama:",
@@ -1187,6 +1192,10 @@
       "hoverPreview": {
         "description": "Mostra l'ultima pagina compilata quando passi sopra un progetto nella libreria.",
         "label": "Anteprima del PDF al passaggio del mouse"
+      },
+      "review": {
+        "label": "Revisione del PDF",
+        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Puoi anche accettare o ripristinare ogni modifica fatta dall'assistente."
       },
       "html": {
         "title": "Anteprima delle pagine web",
@@ -2550,7 +2559,7 @@
       "toggleAriaLabel": "Attiva {{rule}}"
     },
     "projects": {
-      "empty": "Apri un progetto per aggiungere termini specifici del progetto.",
+      "empty": "Apri un progetto per aggiungere termini specifici del progetto",
       "emptyDescription": "Le parole aggiunte per questo progetto vengono saltate dal correttore solo qui",
       "terms_one": "{{used}} / {{limit}} termine",
       "terms_many": "{{used}} / {{limit}} termini",
@@ -2578,7 +2587,6 @@
       "title": "Regole grammaticali e segnalazioni ignorate"
     },
     "words": {
-      "emptyCompact": "Ancora niente di ignorato.",
       "emptyTitle": "Ancora niente di ignorato",
       "listAriaLabel": "Parole ignorate",
       "noMatches": "Nessuna parola ignorata corrisponde a questa ricerca.",

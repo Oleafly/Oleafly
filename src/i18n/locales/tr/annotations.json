@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Bir alana not ekle",
-    "list": "Notlar ({{n}})",
-    "hide": "Notları gizle"
+    "region": "Bir alana not ekle"
   },
   "markBadge": "Not {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Yorumlar şu anda bu projede kullanılamıyor.",
     "cancel": "İptal",
     "save": "Kaydet",
-    "saveRevise": "Kaydet ve revize et",
+    "discard": "Vazgeç",
     "saveApply": "Kaydet ve uygula",
     "saving": "Kaydediliyor",
     "notSaved": "Kaydedilmedi.",

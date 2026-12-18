@@ -1,4 +1,5 @@
 import type { ReactNode, SVGProps } from "react";
+import { DocumentPdf } from "@/components/ui/extra-icons";
 
 export type FileTypeIconKind =
   | "zip"
@@ -11,7 +12,7 @@ export type FileTypeIconKind =
   | "latex"
   | "txt";
 
-const GLYPHS: Readonly<Record<FileTypeIconKind, ReactNode>> = {
+const GLYPHS: Readonly<Record<Exclude<FileTypeIconKind, "pdf">, ReactNode>> = {
   zip: (
     <>
       <path d="M10 4h2" />
@@ -20,9 +21,6 @@ const GLYPHS: Readonly<Record<FileTypeIconKind, ReactNode>> = {
       <rect x="10" y="12" width="4" height="5.5" rx="1" />
       <path d="M12 14.5v1" />
     </>
-  ),
-  pdf: (
-    <path d="M8.5 18.5c1.6-2.6 2.8-5.3 2.8-7 0-.9-.4-1.3-.8-1.3s-.9.4-.9 1.3c0 2.4 2.9 5.1 5.6 5.9.8.2 1.3 0 1.3-.5s-.5-.9-1.4-.9c-2.4 0-5.6 1.3-6.6 2.5z" />
   ),
   png: (
     <>
@@ -71,6 +69,9 @@ export function FileTypeIcon({
   className,
   ...props
 }: SVGProps<SVGSVGElement> & Readonly<{ kind: FileTypeIconKind }>) {
+  if (kind === "pdf") {
+    return <DocumentPdf aria-hidden="true" focusable="false" data-file-type={kind} className={className} {...props} />;
+  }
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

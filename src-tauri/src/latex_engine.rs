@@ -2647,9 +2647,9 @@ async fn run_tagged_compile(
     }
     let pdf = plan.pdf.clone();
     let output_id = tauri::async_runtime::spawn_blocking(move || {
-        std::fs::read(pdf)
+        std::fs::read(&pdf)
             .ok()
-            .map(|bytes| crate::document_engine::fingerprint_compile_output(&bytes))
+            .map(|bytes| crate::compiled_output::fingerprint(&pdf, &bytes))
     })
     .await
     .map_err(|error| format!("failed to verify tagged compiler output: {error}"))?;

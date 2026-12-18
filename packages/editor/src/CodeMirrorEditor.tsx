@@ -41,7 +41,7 @@ import {
   closeBracketsKeymap,
   type CompletionSource,
 } from "@codemirror/autocomplete";
-import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
+import { highlightSelectionMatches } from "@codemirror/search";
 import { setDiagnostics } from "@codemirror/lint";
 import { CodeMirror, getCM, vim } from "@replit/codemirror-vim";
 
@@ -93,7 +93,7 @@ import { tabOrderKeymap } from "./tab-order";
 import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./scroll-surface";
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
-import { editorCommandKeymap, type EditorCommandId } from "./editor-commands";
+import { editorCommandKeymap, editorSearchKeymap, type EditorCommandId } from "./editor-commands";
 import { registerHostActions, unregisterHostActions } from "./host-save";
 import "./vim-commands";
 import type { VisualPorts } from "./visual/types";
@@ -1136,7 +1136,7 @@ export function CodeMirrorEditor({
           indentWithTab,
           ...closeBracketsKeymap,
           ...defaultKeymap,
-          ...searchKeymap,
+          ...editorSearchKeymap,
           ...historyKeymap,
           ...foldKeymap,
         ]),

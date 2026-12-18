@@ -83,6 +83,19 @@ async function toolbarLabels(side: Side): Promise<string[]> {
     .then((labels) => [...new Set(labels.filter((label) => !WINDOW_ONLY.has(label)))].sort());
 }
 
+async function exportRows(side: Side): Promise<string[]> {
+  const menu = side.frame.getByRole("menu");
+  await expect(async () => {
+    if (!(await menu.isVisible())) await side.root.getByRole("button", { name: "Export" }).click();
+    await expect(menu, side.name).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 15_000 });
+  const rows = await side.frame
+    .locator('[role="menu"] [role^="menuitem"]')
+    .evaluateAll((elements) => elements.map((element) => element.textContent?.trim() ?? ""));
+  await side.frame.locator("body").press("Escape");
+  return rows;
+}
+
 test.afterEach(async ({ page }) => {
   expect(await refused(page)).toEqual([]);
 });
@@ -124,7 +137,7 @@ test("a failed compile shows the same log, Ask AI, offer and retry in both windo
   }
   await shot(page, info, "failed-logs");
   for (const side of parity.sides) {
-    await side.root.getByRole("button", { name: "Show PDF preview" }).click();
+    await side.root.getByTestId("preview-mode-pdf").click();
     await expect(side.root.getByRole("alert"), side.name).toContainText("The compile stopped at line 4");
     await expect(side.frame.getByTestId("preview-compile-offer"), side.name).toBeVisible();
   }
@@ -167,8 +180,7 @@ for (const theme of ["light", "dark"] as const) {
     const parity = await openParity(page, { start: "image", theme });
     await bothReady(parity);
     for (const side of parity.sides) {
-      await expect(side.root.getByRole("button", { name: "Download image" }), side.name).toBeVisible();
-      await expect(side.root.getByRole("button", { name: "Save image to project" }), side.name).toBeVisible();
+      expect(await exportRows(side), side.name).toEqual(expect.arrayContaining(["Download image", "Save image to project"]));
       await expect(side.root.getByRole("button", { name: /^Annotations/ }), side.name).toHaveCount(0);
     }
     await shot(page, info, `image-${theme}`);
@@ -178,7 +190,7 @@ for (const theme of ["light", "dark"] as const) {
     const parity = await openParity(page, { start: "html", theme });
     for (const side of parity.sides) {
       await expect(side.frame.getByTestId("html-output-panel").locator("iframe"), side.name).toBeVisible({ timeout: 30_000 });
-      await expect(side.root.getByRole("button", { name: "Save HTML to project" }), side.name).toBeVisible();
+      expect(await exportRows(side), side.name).toContain("Save HTML to project");
     }
     await shot(page, info, `html-${theme}`);
   });
@@ -224,14 +236,13 @@ test("a review shows the same marks, bar and view switch in both windows", async
   await bothReady(parity);
   await parity.main.getByTestId("open-turn-review").click();
   for (const side of parity.sides) {
-    await expect(side.frame.getByTestId("pdf-review-view-trigger"), side.name).toBeVisible({ timeout: 30_000 });
+    await expect(side.frame.getByTestId("pdf-review-view"), side.name).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => side.frame.locator(".pdf-mark").count(), { timeout: 30_000, message: side.name }).toBeGreaterThan(0);
   }
   await shot(page, info, "review-preview");
-  await parity.preview.getByTestId("pdf-review-view-trigger").click();
   await parity.preview.getByTestId("pdf-review-view-diff").click();
   for (const side of parity.sides) {
-    await expect(side.frame.getByTestId("pdf-review-view-trigger"), side.name).toHaveAttribute("data-value", "diff");
+    await expect(side.frame.getByTestId("pdf-review-view"), side.name).toHaveAttribute("data-value", "diff");
     await expect(side.frame.locator("#pdf-review-panel"), side.name).toBeVisible();
   }
   await shot(page, info, "review-diff");
@@ -268,7 +279,7 @@ for (const [width, theme] of [[900, "light"], [1400, "dark"]] as const) {
     await bothReady(parity);
     for (const side of parity.sides) {
       const fitted = await pageClearOfPanels(side);
-      await side.root.getByRole("button", { name: /^Annotations \(/ }).click();
+      await side.root.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
       await expect(side.frame.locator("#pdf-annotations-panel"), side.name).toBeVisible();
       await expect.poll(async () => (await pageClearOfPanels(side)).zoom, { message: side.name }).not.toBe(fitted.zoom);
       const clear = await pageClearOfPanels(side);
@@ -279,26 +290,25 @@ for (const [width, theme] of [[900, "light"], [1400, "dark"]] as const) {
     await shot(page, info, `notes-fit-${width}-${theme}`);
     if (width >= 1400) {
       await parity.main.getByTestId("open-turn-review").click();
-      await expect(parity.preview.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+      await expect(parity.preview.getByTestId("pdf-review-view")).toBeVisible({ timeout: 30_000 });
       for (const side of parity.sides) {
         await expect.poll(() => side.frame.locator(".pdf-mark").count(), { timeout: 30_000, message: side.name }).toBeGreaterThan(0);
       }
-      await parity.preview.getByTestId("pdf-review-view-trigger").click();
       await parity.preview.getByTestId("pdf-review-view-both").click();
       for (const side of parity.sides) {
-        await expect(side.frame.getByTestId("pdf-review-view-trigger"), side.name).toHaveAttribute("data-value", "both");
+        await expect(side.frame.getByTestId("pdf-review-view"), side.name).toHaveAttribute("data-value", "both");
         await expect(side.frame.locator("#pdf-review-panel"), side.name).toBeVisible();
         const both = await pageClearOfPanels(side);
         expect(both.covered, side.name).toBe(false);
         expect(both.dockBeside, side.name).toBe(true);
       }
       await shot(page, info, `review-dock-${width}-${theme}`);
-      await parity.preview.getByRole("button", { name: /^Annotations \(/ }).click();
+      await parity.preview.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
       await expect(parity.preview.locator("#pdf-annotations-panel")).toBeVisible();
       for (const side of parity.sides) {
-        await expect(side.frame.getByTestId("pdf-review-view-trigger"), side.name).toHaveAttribute("data-value", "preview");
+        await expect(side.frame.getByTestId("pdf-review-view"), side.name).toHaveAttribute("data-value", "preview");
       }
-      await parity.main.getByRole("button", { name: /^Annotations \(/ }).click();
+      await parity.main.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
       for (const side of parity.sides) {
         await expect(side.frame.locator("#pdf-annotations-panel"), side.name).toBeVisible();
         const notes = await pageClearOfPanels(side);

@@ -1120,10 +1120,6 @@
         "notFound": "Oleafly nu găsește PhiTeX pe acest computer, așa că proiectele latexmk se compilează în continuare cu latexmk.",
         "saveFailed": "Comutatorul PhiTeX nu a putut fi salvat. Încearcă din nou."
       },
-      "pdfReview": {
-        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. De asemenea, puteți accepta sau revoca fiecare modificare făcută de asistent. Dezactivat implicit cât timp funcția este în beta.",
-        "label": "Revizuirea PDF-ului"
-      },
       "researchTasks": {
         "description": "Un agent lucrează singur într-o copie a proiectului și îți lasă modificările spre revizuire. Foarte instabilă: rulările se pot bloca, pot eșua sau pot lăsa modificări de rezolvat manual și folosesc cota furnizorului tău pe toată durata lor. Adaugă secțiunea Cercetare în Setări. Dezactivarea oprește toate sarcinile în curs. Dezactivată implicit. Activeaz-o pe propria răspundere.",
         "label": "Sarcini de cercetare",
@@ -1230,7 +1226,7 @@
     "search": {
       "empty": "Nicio setare nu se potrivește",
       "keywords": {
-        "ai": "asistent, chat, conversație, modele, furnizori, chei API, agenți, prompturi, buget, servere MCP",
+        "ai": "asistent, chat, conversație, modele, furnizori, chei API, agenți, prompturi, buget, servere MCP, Computer Use, aplicații desktop, Cua",
         "appearance": "temă, mod întunecat, mod luminos, culoare, fonturi, mărimea textului, zoom, aspect, dispunere, mod vizual, tip de literă, indentarea paragrafului, justificat",
         "collaboration": "servere, autentificare, dispozitive, membri, coordonatori, partajare, echipe, laboratoare, editare în timp real, timp real, jurnal de securitate",
         "data": "backup, copie de rezervă, folderul bibliotecii, folderul proiectelor, stocare, spațiu pe disc, coș de gunoi, ștergere proiecte, puncte de control",
@@ -1240,7 +1236,7 @@
         "experimentation": "laborator, beta, funcții timpurii, experimental",
         "general": "preferințe, limbă, regiune, verificare ortografică, ortografie, greșeli de scriere, offline, tururi, comandă terminal",
         "help": "despre, versiune, actualizări, jurnal de modificări, noutăți, documentație, asistență, ajutor, comunitate, Discord, licență, raport de eroare",
-        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, găzduire Git, Computer Use, aplicații desktop, Cua, MCP, citări, conturi, conexiuni",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, găzduire Git, MCP, citări, conturi, conexiuni",
         "shortcuts": "scurtături de tastatură, scurtături, combinații de taste, taste, tastatură",
         "research": "cercetare sarcini buget notificări treaz experimente rulări research tasks",
         "logs": "jurnal, jurnale, logs, erori, avertismente, blocări, compilări, diagnosticare, depanare, exportă jurnalele, app.log, debug",
@@ -1479,6 +1475,7 @@
     "versioning": "Versionare",
     "viewFile": "Vezi fișierul",
     "views": {
+      "label": "Vizualizare",
       "editor": "Vizualizarea sursei",
       "pdf": "Vizualizarea PDF",
       "split": "Vizualizare împărțită"

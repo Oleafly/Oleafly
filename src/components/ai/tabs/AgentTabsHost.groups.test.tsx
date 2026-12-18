@@ -66,7 +66,7 @@ function rectOf(element: HTMLElement): Box {
   if (element.dataset.dockStrip || element.hasAttribute("data-reorder-strip")) return boxes[`strip:${strip?.dataset.dockStrip}`] ?? pane;
   if (element.dataset.dockBody) return boxes[`body:${element.dataset.dockBody}`] ?? pane;
   if (element.dataset.reorderItem && strip) {
-    const own = boxes[`strip:${strip.dataset.dockStrip}`];
+    const own = boxes[`strip:${strip.dataset.dockStrip}`] ?? pane;
     const index = [...strip.querySelectorAll("[data-reorder-item]")].indexOf(element);
     return { left: own.left + 8 + index * 132, top: own.top + 4, width: 128, height: 28 };
   }

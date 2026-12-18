@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Protokoly",
-    "showLogs": "Zobrazit protokoly kompilace",
-    "showPdf": "Zobrazit náhled PDF",
     "askAi": "Zeptat se AI",
     "more": "Další ovládání náhledu",
     "duration": "{{seconds}} s",
     "failed": "Selhalo",
     "compiledWithErrors": "Zkompilováno s chybami",
     "compiledWithWarnings": "Zkompilováno s varováními",
-    "compiledSuccessfully": "Zkompilováno úspěšně"
+    "compiledSuccessfully": "Zkompilováno úspěšně",
+    "resultIn": "{{result}} za {{time}}",
+    "export": "Exportovat"
   },
   "pageLayout": {
     "group": "Rozvržení stránek",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Stáhnout obrázek",
     "downloadPdf": "Stáhnout PDF",
-    "downloadDisplayedPdf": "Stáhnout zobrazené PDF",
     "downloadStalePdf": "Stáhnout zastaralé, neaktuální PDF",
     "saveImage": "Uložit obrázek do projektu",
     "savePdf": "Uložit PDF do projektu",
     "invert": "Invertovat barvy náhledu PDF",
-    "restoreColors": "Obnovit barvy",
     "readerView": "Čtecí zobrazení",
-    "exitReaderView": "Ukončit čtecí zobrazení",
     "rotate": "Otočit po směru hodinových ručiček",
-    "rotateTooltip": "Otočit PDF po směru hodinových ručiček (90°). Aktuálně {{degrees}}°",
     "openWindow": "Otevřít PDF v novém okně",
     "keepAbove": "Držet nad hlavním oknem",
     "hideToolbar": "Skrýt panel nástrojů",
@@ -310,5 +306,9 @@
     "end": "Ukončit prezentaci",
     "blank": "Obrazovka pro publikum je zatemněná. Snímky zobrazíte stisknutím B.",
     "toggleBlank": "Zatemnit obrazovku pro publikum"
+  },
+  "modes": {
+    "label": "Režim náhledu",
+    "pdf": "PDF"
   }
 }

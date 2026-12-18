@@ -25,6 +25,7 @@ import {
 import { Popover, PopoverItem } from "@/components/ui/popover";
 import { Tooltip } from "@/components/ui/tooltip";
 import { MenuKeys } from "@/components/ui/kbd";
+import { focusIsFree } from "@/lib/focus-free";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import type { ShortcutId } from "@/store/shortcuts";
@@ -116,68 +117,26 @@ export function groupControl(id: string, controls: readonly ToolbarControl[], di
   };
 }
 
-interface MeasuredSpace {
-  readonly availableWidth: number;
-  readonly fullWidth: number;
-  readonly insetLeft: number;
-  readonly insetRight: number;
-}
-
-function measure(container: HTMLElement, centered: boolean): MeasuredSpace {
-  const width = container.clientWidth;
-  const row = centered ? container.parentElement?.getBoundingClientRect() : undefined;
-  if (!row || row.width === 0 || width === 0) return { availableWidth: width, fullWidth: width, insetLeft: 0, insetRight: 0 };
-  const own = container.getBoundingClientRect();
-  const before = own.left - row.left;
-  const after = row.right - own.right;
-  const edge = Math.max(before, after);
-  return {
-    availableWidth: Math.max(0, row.width - 2 * edge),
-    fullWidth: width,
-    insetLeft: edge - before,
-    insetRight: edge - after,
-  };
-}
-
-export function useAvailableWidth({ centered = false }: { readonly centered?: boolean } = {}) {
+export function useAvailableWidth() {
   const observerRef = useRef<ResizeObserver | null>(null);
-  const [space, setSpace] = useState<MeasuredSpace>({
-    availableWidth: Number.POSITIVE_INFINITY,
-    fullWidth: Number.POSITIVE_INFINITY,
-    insetLeft: 0,
-    insetRight: 0,
-  });
+  const [availableWidth, setAvailableWidth] = useState(Number.POSITIVE_INFINITY);
 
-  const containerRef = useCallback(
-    (container: HTMLDivElement | null) => {
-      observerRef.current?.disconnect();
-      observerRef.current = null;
-      if (!container) return;
+  const containerRef = useCallback((container: HTMLDivElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!container) return;
 
-      const recompute = () => {
-        const next = measure(container, centered);
-        setSpace((current) =>
-          current.availableWidth === next.availableWidth &&
-          current.fullWidth === next.fullWidth &&
-          current.insetLeft === next.insetLeft &&
-          current.insetRight === next.insetRight
-            ? current
-            : next,
-        );
-      };
-      recompute();
-      // Non-browser runtimes (jsdom under test) have no ResizeObserver. The
-      // measurement above still ran, so the toolbar lays out rather than throwing.
-      if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(recompute);
-      observer.observe(container);
-      if (centered && container.parentElement) observer.observe(container.parentElement);
-      observerRef.current = observer;
-    },
-    [centered],
-  );
+    const recompute = () => setAvailableWidth(container.clientWidth);
+    recompute();
+    // Non-browser runtimes (jsdom under test) have no ResizeObserver. The
+    // measurement above still ran, so the toolbar lays out rather than throwing.
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(recompute);
+    observer.observe(container);
+    observerRef.current = observer;
+  }, []);
 
-  return { containerRef, ...space };
+  return { containerRef, availableWidth };
 }
 
 function shownForm(item: ToolbarFitItem, step: ToolbarFit): { readonly width: number; readonly tools?: number } {
@@ -407,7 +366,7 @@ export function ToolbarMenuButton({
     if (event.defaultPrevented || dismissed.current) return;
     event.preventDefault();
     requestAnimationFrame(() => {
-      if (!document.activeElement || document.activeElement === document.body) trigger.current?.focus();
+      if (focusIsFree()) trigger.current?.focus();
     });
   };
   return (
@@ -518,6 +477,7 @@ function useDescribedText(id: string | undefined, active: boolean): string {
 export function ToolbarMenuItem({
   icon: Icon,
   label,
+  badge,
   keys,
   checked,
   disabled,
@@ -527,6 +487,7 @@ export function ToolbarMenuItem({
 }: Readonly<{
   icon: LucideIcon;
   label: string;
+  badge?: ReactNode;
   keys?: string;
   checked?: boolean;
   disabled?: boolean;
@@ -538,6 +499,7 @@ export function ToolbarMenuItem({
     <>
       <Icon aria-hidden className={MENU_ICON} />
       {label}
+      {badge}
       {keys && <MenuKeys keys={keys} />}
     </>
   );

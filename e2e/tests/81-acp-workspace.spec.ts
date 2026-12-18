@@ -237,6 +237,23 @@ async function waitHost(predicate: () => boolean, description: string) {
   }
 }
 
+async function removeAgent(page: Page, fixture: AgentFixture) {
+  const attempt = `import("/src/lib/acp.ts").then(async (acp) => {
+    const sessions = await acp.acpSessions(${scriptValue(fixture.projectId)});
+    for (const session of sessions.filter((value) => value.agentId === ${scriptValue(fixture.agentId)})) {
+      await acp.acpDisconnect(${scriptValue(fixture.projectId)}, session.id).catch(() => {});
+    }
+    return acp.acpRemoveAgent(${scriptValue(fixture.agentId)}).then(() => null, (error) => String(error));
+  })`;
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    const refused = await page.evaluate<string | null>(attempt);
+    if (!refused) return;
+    if (Date.now() >= deadline) throw new Error(refused);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+}
+
 async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixture) => Promise<void>) {
   const run = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const directory = mkdtempSync(join(tmpdir(), "oleafly-acp-e2e-"));
@@ -279,16 +296,7 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
     await work(fixture);
   } finally {
     try {
-      if (fixture.projectId) {
-        await page.evaluate(`import("/src/lib/acp.ts").then(async (acp) => {
-          const sessions = await acp.acpSessions(${scriptValue(fixture.projectId)});
-          for (const session of sessions.filter((value) => value.agentId === ${scriptValue(fixture.agentId)})) {
-            await acp.acpDisconnect(${scriptValue(fixture.projectId)}, session.id).catch(() => {});
-          }
-          await acp.acpRemoveAgent(${scriptValue(fixture.agentId)});
-          return true;
-        })`);
-      }
+      if (fixture.projectId) await removeAgent(page, fixture);
     } finally {
       for (const pid of fixturePids(fixture.pidFile).reverse()) {
         if (processAlive(pid)) {

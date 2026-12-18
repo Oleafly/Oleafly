@@ -2,6 +2,18 @@ import { test, expect, reloadNativePage } from "../fixtures";
 import { closeAssistant, createBlankProject, PANEL_SIZE_SCRIPT, panelLayoutStorageKey, shownPreview, waitLong } from "../helpers";
 import { scriptValue } from "../script-value";
 
+async function settled<T>(read: () => Promise<T>): Promise<T> {
+  const deadline = Date.now() + 10_000;
+  let last = await read();
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const next = await read();
+    if (JSON.stringify(next) === JSON.stringify(last)) return next;
+    if (Date.now() > deadline) throw new Error(`the layout never settled: ${JSON.stringify(next)}`);
+    last = next;
+  }
+}
+
 async function toolbarGeometry(page: Parameters<typeof createBlankProject>[0]) {
   return page.evaluate<{ blocked: unknown[]; centerOffset: number }>(`(() => {
     // Older system WebKit versions omit CSS zoom from client rectangles
@@ -155,7 +167,7 @@ test("a new session keeps the document split and opens the sidebar at its defaul
       for(let i=0;i<3;i++) handle.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
     }
   })()`);
-  const sizes = await page.evaluate<number[]>(`['sidebar','editor'].map(id=>${PANEL_SIZE_SCRIPT}(id))`);
+  const sizes = await settled(() => page.evaluate<number[]>(`['sidebar','editor'].map(id=>${PANEL_SIZE_SCRIPT}(id))`));
   expect(sizes[0]).toBeGreaterThan(opened);
   const projectId = await page.evaluate<string>(`import("/src/store/files.ts").then(m=>m.useFilesStore.getState().projectId)`);
   const documentLayoutKey = panelLayoutStorageKey(`oleafly.workspace.${projectId}.document`, ["editor", "pdf"]);
@@ -175,7 +187,7 @@ test("the file tree keeps its width while the window is resized", async ({ tauri
   const sidebarWidth = () =>
     page.evaluate<number>(`Math.round(document.getElementById('sidebar').getBoundingClientRect().width)`);
   await expect.poll(sidebarWidth).toBeGreaterThan(0);
-  const start = await sidebarWidth();
+  const start = await settled(sidebarWidth);
   for (const width of [1600, 1024, 1600, 1024]) {
     const before = await page.evaluate<number>("innerWidth");
     await page.evaluate(`import("/src/lib/e2e-probe.ts").then(w => w.resizeCurrentWindow(${width}, 700))`);
@@ -215,9 +227,9 @@ test("the shared detached PDF controls save a copy into the current project", as
   })`);
   const preview = await shownPreview(page);
   await expect.poll(async () => preview.evaluate(`document.querySelectorAll('[data-page]').length`), { timeout: 20_000 }).toBeGreaterThan(0);
-  const saveButton = 'button[aria-label="Save PDF to project"]';
-  const menuButton = await preview.evaluate(`!!document.querySelector(${JSON.stringify(saveButton)})`)
-    ? saveButton
+  const exportButton = 'button[aria-label="Export"]';
+  const menuButton = await preview.evaluate(`!!document.querySelector(${JSON.stringify(exportButton)})`)
+    ? exportButton
     : 'button[aria-label="More preview controls"]';
   await preview.evaluate(`(() => {
     const trigger = document.querySelector(${JSON.stringify(menuButton)});
@@ -225,11 +237,14 @@ test("the shared detached PDF controls save a copy into the current project", as
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   })()`);
   await preview.waitForFunction(`(() => {
-    const item = [...document.querySelectorAll('[role="menuitem"]')]
-      .find(el => el.textContent.trim() === 'Save PDF to project');
-    if (!item) return false;
-    item.click();
-    return true;
+    const items = [...document.querySelectorAll('[role="menuitem"]')];
+    const item = items.find(el => el.textContent.trim() === 'Save PDF to project');
+    if (item) {
+      item.click();
+      return true;
+    }
+    items.find(el => el.textContent.trim() === 'Export' && el.getAttribute('aria-expanded') !== 'true')?.click();
+    return false;
   })()`, 15_000);
   await preview.fill('input[aria-label="Project save name"]', 'detached-copy.pdf');
   await preview.getByText("Save", { exact: true }).click();

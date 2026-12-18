@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Logger",
-    "showLogs": "Vis kompileringsloggene",
-    "showPdf": "Vis PDF-forhåndsvisningen",
     "askAi": "Spør AI",
     "more": "Flere kontroller for forhåndsvisning",
     "duration": "{{seconds}} s",
     "failed": "Mislyktes",
     "compiledWithErrors": "Kompilert med feil",
     "compiledWithWarnings": "Kompilert med advarsler",
-    "compiledSuccessfully": "Kompilert uten problemer"
+    "compiledSuccessfully": "Kompilert uten problemer",
+    "resultIn": "{{result}} på {{time}}",
+    "export": "Eksporter"
   },
   "pageLayout": {
     "group": "Sideoppsett",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Last ned bildet",
     "downloadPdf": "Last ned PDF-en",
-    "downloadDisplayedPdf": "Last ned PDF-en som vises",
     "downloadStalePdf": "Last ned den utdaterte PDF-en",
     "saveImage": "Lagre bildet i prosjektet",
     "savePdf": "Lagre PDF-en i prosjektet",
     "invert": "Inverter fargene i PDF-forhåndsvisningen",
-    "restoreColors": "Gjenopprett fargene",
     "readerView": "Lesevisning",
-    "exitReaderView": "Avslutt lesevisningen",
     "rotate": "Roter med klokken",
-    "rotateTooltip": "Roter PDF-en med klokken (90°). Nå {{degrees}}°",
     "openWindow": "Åpne PDF-en i et nytt vindu",
     "keepAbove": "Hold over hovedvinduet",
     "hideToolbar": "Skjul verktøylinjen",
@@ -308,5 +304,9 @@
     "end": "Avslutt presentasjonen",
     "blank": "Publikumsskjermen er svart. Trykk B for å vise lysbildene.",
     "toggleBlank": "Gjør publikumsskjermen svart"
+  },
+  "modes": {
+    "label": "Forhåndsvisningsmodus",
+    "pdf": "PDF"
   }
 }

@@ -14,7 +14,7 @@ use crate::project::ProjectMeta;
 
 mod glyphs;
 
-pub(crate) use glyphs::GlyphCheck;
+pub(crate) use glyphs::{note_placeholder_scan, GlyphCheck};
 
 const FONT_LIST_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_VARIANT_NAME_CHARS: usize = 64;

@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "AI 어시스턴트",
-      "content": "제공자, 모델, 자격 증명과 어시스턴트가 쓸 수 있는 MCP 서버를 설정합니다."
+      "content": "제공자, 모델, 자격 증명, 에이전트용 Computer Use와 어시스턴트가 쓸 수 있는 MCP 서버를 설정합니다."
     },
     "compiler": {
       "title": "컴파일러",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "연동",
-      "content": "Git 호스팅(GitHub, GitLab, Codeberg 등), alphaXiv, Zotero, 인용 검색, 에이전트용 Computer Use, Oleafly의 로컬 MCP 서버를 연결합니다."
+      "content": "Git 호스팅(GitHub, GitLab, Codeberg 등), alphaXiv, Zotero, 인용 검색, Oleafly의 로컬 MCP 서버를 연결합니다."
     },
     "shortcuts": {
       "title": "키보드 단축키",

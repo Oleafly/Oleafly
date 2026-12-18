@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -50,6 +50,7 @@ import { useCompileStore, type CompiledHtmlOutput } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { useToastStore } from "@/store/toast";
 import { PreviewPane } from "./PreviewPane";
+import { choosePreviewControl, closePreviewMenus, findPreviewControl, openPreviewMenu } from "./test-preview-controls";
 
 const copy = enPreview.html;
 const BUILT_AT = Date.UTC(2026, 9, 24, 14, 5);
@@ -127,14 +128,17 @@ describe("preview of a document built as a web page", () => {
     expect(page).toHaveAttribute("src", `${PAGE_URL}?v=${BUILT_AT}`);
     expect(page.getAttribute("sandbox")?.split(" ")).not.toContain("allow-top-navigation");
     expect(page).toHaveAttribute("allow", "fullscreen");
-    expect(screen.getByRole("button", { name: enPreview.actions.downloadPageAsPdf })).toBeEnabled();
-    expect(screen.getByRole("button", { name: enPreview.actions.invertPage })).toBeEnabled();
-    expect(screen.getByRole("button", { name: enPreview.actions.fullscreen })).toBeEnabled();
-    expect(screen.getByRole("button", { name: enPreview.actions.openWindow })).toBeEnabled();
-    for (const hidden of [enPreview.zoom.in, enPreview.zoom.out, enPreview.actions.rotate, enPreview.actions.readerView]) {
-      expect(screen.queryByRole("button", { name: hidden })).not.toBeInTheDocument();
+    const exports = openPreviewMenu(enPreview.toolbar.export);
+    expect(within(exports).getByRole("menuitem", { name: enPreview.actions.downloadPageAsPdf })).not.toHaveAttribute("aria-disabled");
+    closePreviewMenus();
+    for (const name of [enPreview.actions.invertPage, enPreview.actions.fullscreen, enPreview.actions.openWindow]) {
+      expect(screen.getByRole("button", { name }), name).toBeEnabled();
     }
-    await userEvent.setup().click(screen.getByRole("button", { name: copy.open }));
+    for (const hidden of [enPreview.zoom.in, enPreview.zoom.out, enPreview.actions.rotate, enPreview.actions.readerView]) {
+      expect(findPreviewControl(hidden), hidden).toBeNull();
+      closePreviewMenus();
+    }
+    fireEvent.click(screen.getByRole("button", { name: copy.open }));
     expect(mocks.openCompiledHtml).toHaveBeenCalledExactlyOnceWith("p1", "report.qmd");
   });
 
@@ -167,7 +171,8 @@ describe("preview of a document built as a web page", () => {
       `${APP_ERROR_PREFIX}${JSON.stringify({ code: "notebook.no_html_output", params: {}, detail: null })}`,
     );
     show();
-    await userEvent.setup().click(await screen.findByRole("button", { name: copy.open }));
+    await screen.findByTitle("report.html");
+    choosePreviewControl(copy.open);
     await waitFor(() =>
       expect(useToastStore.getState().toasts).toEqual([
         expect.objectContaining({ key: "open-html:p1", kind: "error", message: enErrors.notebook.no_html_output }),
@@ -203,7 +208,7 @@ describe("preview of a document built as a web page", () => {
   it("drops the old page as soon as the document builds a PDF, before the next compile", () => {
     show({ engine: quarto("pdf"), status: "idle" });
     expect(screen.queryByTestId("html-output-panel")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: copy.open })).not.toBeInTheDocument();
+    expect(findPreviewControl(copy.open)).toBeNull();
   });
 
   it("drops the old page when the main document moves to another engine", () => {
@@ -225,7 +230,7 @@ describe("preview of a document built as a web page", () => {
     show();
     await screen.findByTitle("report.html");
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: enPreview.actions.saveHtml }));
+    choosePreviewControl(enPreview.actions.saveHtml);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading")).toHaveTextContent(enPreview.actions.saveHtml);
     expect(within(dialog).getByText(enPreview.save.htmlDescription)).toBeInTheDocument();
@@ -242,14 +247,15 @@ describe("preview of a document built as a web page", () => {
   it("offers no single-file save for a page of a Quarto website or book", async () => {
     show({ extraFiles: ["_quarto.yml"] });
     await screen.findByTitle("report.html");
-    expect(screen.queryByRole("button", { name: enPreview.actions.saveHtml })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: enPreview.actions.downloadPageAsPdf })).toBeEnabled();
+    expect(findPreviewControl(enPreview.actions.saveHtml)).toBeNull();
+    const exports = openPreviewMenu(enPreview.toolbar.export);
+    expect(within(exports).getByRole("menuitem", { name: enPreview.actions.downloadPageAsPdf })).not.toHaveAttribute("aria-disabled");
   });
 
   it("downloads the shown page as a PDF through Quarto", async () => {
     show();
     await screen.findByTitle("report.html");
-    await userEvent.setup().click(screen.getByRole("button", { name: enPreview.actions.downloadPageAsPdf }));
+    choosePreviewControl(enPreview.actions.downloadPageAsPdf);
     await waitFor(() => expect(mocks.exportCurrentDocument).toHaveBeenCalledExactlyOnceWith("pdf", "report.qmd"));
   });
 
@@ -257,7 +263,7 @@ describe("preview of a document built as a web page", () => {
     const page = { projectId: "p1", mainDocument: "slides.typ", path: "/p1/.oleafly/build/slides.html", builtAt: BUILT_AT };
     show({ engine: LATEX_ENGINE, htmlOutput: page, activePath: "slides.typ" });
     expect(await screen.findByTestId("html-output-panel")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: enPreview.actions.downloadPageAsPdf })).not.toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.downloadPageAsPdf)).toBeNull();
     expect(screen.getByRole("button", { name: enPreview.actions.invertPage })).toBeEnabled();
   });
 

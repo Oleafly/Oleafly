@@ -436,33 +436,34 @@ test("the editor/preview split resizes from the separator", async ({ tauriPage }
       `Math.round(document.querySelector('.cm-editor')?.getBoundingClientRect().width || 0)`,
     );
   const before = await editorWidth();
-  await tauriPage.evaluate(
+  const press = (key: string) =>
+    tauriPage.evaluate(
+      `(() => {
+        const h = document.getElementById('h-mid');
+        if (!h) throw new Error('no resize handle');
+        h.focus();
+        for (let i = 0; i < 5; i++) {
+          h.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }));
+        }
+        return 1;
+      })()`,
+    );
+  const narrower = await tauriPage.evaluate<boolean>(
     `(() => {
       const h = document.getElementById('h-mid');
       if (!h) throw new Error('no resize handle');
-      h.focus();
-      for (let i = 0; i < 5; i++) {
-        h.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
-      }
-      return 1;
+      const value = (name) => Number(h.getAttribute(name));
+      return value('aria-valuenow') - value('aria-valuemin') >= value('aria-valuemax') - value('aria-valuenow');
     })()`,
   );
+  await press(narrower ? "ArrowLeft" : "ArrowRight");
   await tauriPage.waitForFunction(
     `Math.round(document.querySelector('.cm-editor')?.getBoundingClientRect().width || 0) !== ${JSON.stringify(before)}`,
     5_000,
   );
   const after = await editorWidth();
   expect(after).not.toBe(before);
-  await tauriPage.evaluate(
-    `(() => {
-      const h = document.getElementById('h-mid');
-      h.focus();
-      for (let i = 0; i < 5; i++) {
-        h.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      }
-      return 1;
-    })()`,
-  );
+  await press(narrower ? "ArrowRight" : "ArrowLeft");
 });
 
 test("editor tabs close from their x button", async ({ tauriPage }) => {

@@ -358,12 +358,6 @@
     "messages_other": "{{count}} berichten",
     "deleteAriaLabel": "{{title}} verwijderen",
     "deleteTitle": "Chat verwijderen",
-    "relative": {
-      "justNow": "zojuist",
-      "minutes": "{{count}} min geleden",
-      "hours": "{{count}} u geleden",
-      "days": "{{count}} d geleden"
-    },
     "skipped_one": "{{count}} chat kon niet worden geladen. Hij staat nog op de schijf.",
     "skipped_other": "{{count}} chats konden niet worden geladen. Ze staan nog op de schijf.",
     "openFailed": "Kon deze chat niet openen.",
@@ -401,6 +395,9 @@
       "literatureSearch": "Doorzoekt OpenAlex op trefwoord naar artikelen, zonder sleutel.",
       "verifyCitation": "Zet een DOI of titel om in geverifieerde BibTeX via doi.org of Crossref.",
       "projectLibrarySearch": "Doorzoekt de eigen tekst en notities van het project op trefwoord.",
+      "listResearchRoots": "Toon de onderzoeksmappen die aan dit project zijn gekoppeld.",
+      "listResearchRootFiles": "Toon de bestanden in een gekoppelde onderzoeksmap.",
+      "readResearchRootFile": "Lees een tekstbestand in een gekoppelde onderzoeksmap.",
       "previewFigure": "Geeft een TikZ- of CeTZ-figuur apart weer en toont het resultaat in de chat.",
       "insertFigure": "Voegt de afgeronde figuur bij de cursor in met bijschrift en label, en bewaart een PNG onder figures/.",
       "loadImage": "Bekijkt een afbeelding die al in het project staat.",
@@ -424,8 +421,6 @@
       "importOverleafProjects": "Importeert Overleaf-projecten in je bibliotheek, met hun compiler en hoofdbestand.",
       "openOverleafLive": "Opent een Overleaf-project om live te bewerken en importeert het eerst als het nog niet in je bibliotheek staat."
     },
-    "disableAll": "Alles uitschakelen",
-    "emptyContext": "In deze context zijn geen tools beschikbaar.",
     "enableAll": "Alles inschakelen",
     "enableTool": "{{name}} inschakelen",
     "enabledCount": "{{enabled}} van {{total}} ingeschakeld",
@@ -440,7 +435,6 @@
       "skills": "Vaardigheden",
       "system": "Systeem"
     },
-    "managerHeading": "Tools",
     "noDescription": "Geen beschrijving opgegeven.",
     "notes": {
       "latexOnly": "Alleen LaTeX-projecten",
@@ -450,15 +444,7 @@
       "overleafLiveSetting": "Vereist Live bewerken met Overleaf bij Experimenten"
     },
     "sourceGroups": {
-      "figure": "Figuur",
-      "mcp": "MCP",
-      "project": "Projecttools",
-      "skills": "Vaardigheden"
-    },
-    "table": {
-      "tool": "Tool",
-      "whatItDoes": "Wat het doet",
-      "asksFirst": "Vraagt eerst"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -777,8 +763,6 @@
     "recentStaleTitle": "Gestart vanuit een oudere versie van het project",
     "recentUntitled": "Nieuwe chat",
     "recentStaleBadge": "Oudere versie",
-    "recentMessages_one": "{{count}} ber.",
-    "recentMessages_other": "{{count}} ber.",
     "showAllHistory": "Alle geschiedenis tonen ({{count}})"
   },
   "research": {

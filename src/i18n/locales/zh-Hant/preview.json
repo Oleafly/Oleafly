@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "記錄檔",
-    "showLogs": "顯示編譯記錄檔",
-    "showPdf": "顯示 PDF 預覽",
     "askAi": "詢問 AI",
     "more": "更多預覽控制項",
     "duration": "{{seconds}} 秒",
     "failed": "失敗",
     "compiledWithErrors": "編譯完成，但有錯誤",
     "compiledWithWarnings": "編譯完成，但有警告",
-    "compiledSuccessfully": "編譯成功"
+    "compiledSuccessfully": "編譯成功",
+    "resultIn": "{{result}}，耗時 {{time}}",
+    "export": "匯出"
   },
   "pageLayout": {
     "group": "頁面版面配置",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "下載圖片",
     "downloadPdf": "下載 PDF",
-    "downloadDisplayedPdf": "下載顯示中的 PDF",
     "downloadStalePdf": "下載已過期、非目前版本的 PDF",
     "saveImage": "將圖片儲存到專案",
     "savePdf": "將 PDF 儲存到專案",
     "invert": "反轉 PDF 預覽顏色",
-    "restoreColors": "還原顏色",
     "readerView": "閱讀檢視",
-    "exitReaderView": "結束閱讀檢視",
     "rotate": "順時針旋轉",
-    "rotateTooltip": "順時針旋轉 PDF（90°）。目前為 {{degrees}}°",
     "openWindow": "在新視窗開啟 PDF",
     "keepAbove": "保持在主視窗上方",
     "hideToolbar": "隱藏工具列",
@@ -307,5 +303,9 @@
     "end": "結束放映",
     "blank": "觀眾畫面已清空。按 B 顯示投影片。",
     "toggleBlank": "清空觀眾畫面"
+  },
+  "modes": {
+    "label": "預覽模式",
+    "pdf": "PDF"
   }
 }

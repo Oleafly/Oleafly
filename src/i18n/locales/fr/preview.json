@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Journaux",
-    "showLogs": "Afficher les journaux de compilation",
-    "showPdf": "Afficher l'aperçu PDF",
     "askAi": "Demander à l'IA",
     "more": "Plus de commandes d'aperçu",
     "duration": "{{seconds}} s",
     "failed": "Échec",
     "compiledWithErrors": "Compilé avec des erreurs",
     "compiledWithWarnings": "Compilé avec des avertissements",
-    "compiledSuccessfully": "Compilé sans erreur"
+    "compiledSuccessfully": "Compilé sans erreur",
+    "resultIn": "{{result}} en {{time}}",
+    "export": "Exporter"
   },
   "pageLayout": {
     "group": "Disposition des pages",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Télécharger l'image",
     "downloadPdf": "Télécharger le PDF",
-    "downloadDisplayedPdf": "Télécharger le PDF affiché",
     "downloadStalePdf": "Télécharger le PDF obsolète, non à jour",
     "saveImage": "Enregistrer l'image dans le projet",
     "savePdf": "Enregistrer le PDF dans le projet",
     "invert": "Inverser les couleurs de l'aperçu PDF",
-    "restoreColors": "Rétablir les couleurs",
     "readerView": "Vue lecture",
-    "exitReaderView": "Quitter la vue lecture",
     "rotate": "Pivoter dans le sens horaire",
-    "rotateTooltip": "Pivoter le PDF dans le sens horaire (90°). Actuellement {{degrees}}°",
     "openWindow": "Ouvrir le PDF dans une nouvelle fenêtre",
     "keepAbove": "Garder au-dessus de la fenêtre principale",
     "hideToolbar": "Masquer la barre d'outils",
@@ -309,5 +305,9 @@
     "end": "Terminer la présentation",
     "blank": "L'écran du public est noir. Appuyez sur B pour afficher les diapositives.",
     "toggleBlank": "Noircir l'écran du public"
+  },
+  "modes": {
+    "label": "Mode d'aperçu",
+    "pdf": "PDF"
   }
 }

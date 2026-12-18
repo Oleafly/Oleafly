@@ -1,93 +1,90 @@
-import { completeViaBackend } from "@/lib/agent-backend";
-import { aiFeaturesReady, currentCliAgentRoute, routeOverride, withCliAgentErrors } from "@/lib/ai-route";
+import { aiFeaturesReady } from "@/lib/ai-route";
 import {
   compileIsolated,
   deleteCustomTemplate,
   getConfig,
   getOrCreateScratchProject,
+  listTemplates,
   readIsolatedPdf,
   renderTypstSnippet,
   saveCustomTemplate,
   type TypstSnippetDiagnostic,
 } from "@/lib/tauri";
+import { trimCharacter } from "@/lib/trim-character";
 import { useSettingsStore } from "@/store/settings";
 
-const GENERATE_TIMEOUT_MS = 45_000;
 const PREVIEW_PPI = 108;
 const LOG_TAIL_CHARS = 2000;
+const FALLBACK_SLUG = "template";
+const MARK_OPEN = "";
+const MARK_CLOSE = "";
+const MARKED = /(\d+)/gu;
 
-const SYSTEM = [
-  "You create document templates for a LaTeX/Typst/Markdown editor.",
-  'Return ONLY one JSON object, no markdown fences, with exactly these fields:',
-  '{"slug": string, "name": string, "description": string, "category": string,',
-  '"tags": string[], "engine": "xetex" | "typst" | "markdown", "main_doc": string, "source": string}.',
-  "tags is 2 to 4 short lowercase layout features, e.g. [\"two column\", \"abstract\"].",
-  "slug is lowercase kebab-case. main_doc matches the engine (main.tex, main.typ, main.md).",
-  "source is a COMPLETE compilable document with placeholder content a user edits.",
-  "For LaTeX it must compile under Tectonic without shell escape. Never use em dashes.",
-  "LaTeX safety rules: if you use any color expression (e.g. blue!50!black) you MUST load xcolor",
-  "before it is referenced. Prefer no colors at all. Stick to widely available packages",
-  "(geometry, graphicx, hyperref, xcolor, booktabs, enumitem, titlesec, caption, microtype,",
-  "amsmath, lipsum). Every environment and command you reference must be defined.",
-  "Typst safety rules: the source must compile with Typst 0.13 or newer and the bundled compiler alone.",
-  'Never import packages (no #import "@preview/..."). Never read other files, so no image(),',
-  "read(), json(), csv() or bibliography(). Use no images. Draw any figure with rect, line,",
-  "circle, polygon and grid. Set no font, or use only Libertinus Serif, New Computer Modern",
-  "or DejaVu Sans Mono.",
-].join(" ");
+export type TemplateEngine = "xetex" | "typst" | "markdown";
+export type TemplateEngineChoice = "auto" | TemplateEngine;
+export type TemplateKind = "paper" | "report" | "cv" | "letter" | "slides" | "poster" | "newsletter" | "other";
+export type TemplateGroupId = "columns" | "parts" | "length" | "style" | "ratio" | "size";
 
-export interface ParsedTemplate {
+export interface GeneratedTemplate {
   slug: string;
   name: string;
   description: string;
-  category: string;
-  tags: string[];
-  engine: "xetex" | "typst" | "markdown";
+  engine: TemplateEngine;
   mainDoc: string;
   source: string;
 }
 
-const ENGINES = new Set(["xetex", "typst", "markdown"]);
+export interface DraftedTemplate {
+  name: string;
+  engine: TemplateEngine;
+  source: string;
+  description?: string;
+}
 
-function defaultMainDoc(engine: string): string {
+export interface TemplateOptionGroup {
+  id: TemplateGroupId;
+  many: boolean;
+  choices: readonly string[];
+  preset: readonly string[];
+}
+
+export interface TemplateBrief {
+  kind: TemplateKind;
+  engine: TemplateEngineChoice;
+  picked: Readonly<Record<string, readonly string[]>>;
+  notes: string;
+}
+
+const ENGINES: ReadonlySet<string> = new Set<TemplateEngine>(["xetex", "typst", "markdown"]);
+
+export function isTemplateEngine(value: unknown): value is TemplateEngine {
+  return typeof value === "string" && ENGINES.has(value);
+}
+
+function defaultMainDoc(engine: TemplateEngine): string {
   if (engine === "typst") return "main.typ";
   if (engine === "markdown") return "main.md";
   return "main.tex";
 }
 
-function asText(value: unknown, fallback: string): string {
-  return String((value ?? fallback) as string | number | boolean);
+export function templateSlug(name: string): string {
+  const words = name
+    .normalize("NFKD")
+    .replaceAll(/\p{M}/gu, "")
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/gu, "-");
+  return trimCharacter(words, "-") || FALLBACK_SLUG;
 }
 
-export function parseGeneratedTemplate(text: string): ParsedTemplate {
-  const stripped = text
-    .replace(/^```[a-zA-Z]*\n?/gm, "")
-    .replace(/```\s*$/gm, "")
-    .trim();
-  const start = stripped.indexOf("{");
-  const end = stripped.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("no JSON object in response");
-  const raw = JSON.parse(stripped.slice(start, end + 1)) as Record<string, unknown>;
-  const engine = asText(raw.engine, "");
-  if (!ENGINES.has(engine)) throw new Error(`unsupported engine: ${engine}`);
-  const slug = asText(raw.slug, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]+/g, "-")
-    .replace(/^-+|(?<!-)-+$/g, "");
-  if (!slug) throw new Error("missing slug");
-  const source = asText(raw.source, "");
-  if (!source.trim()) throw new Error("missing source");
+export function templateFromDraft(draft: DraftedTemplate): GeneratedTemplate {
+  const name = draft.name.trim();
   return {
-    slug,
-    name: asText(raw.name, slug),
-    description: asText(raw.description, ""),
-    category: asText(raw.category, "Custom"),
-    tags: Array.isArray(raw.tags)
-      ? raw.tags.filter((t): t is string => typeof t === "string").slice(0, 4)
-      : [],
-    engine: engine as ParsedTemplate["engine"],
-    mainDoc: asText(raw.main_doc, defaultMainDoc(engine)),
-    source,
+    slug: templateSlug(name),
+    name,
+    description: draft.description?.trim() ?? "",
+    engine: draft.engine,
+    mainDoc: defaultMainDoc(draft.engine),
+    source: draft.source,
   };
 }
 
@@ -99,25 +96,134 @@ export async function generateTemplateAvailable(): Promise<boolean> {
   }
 }
 
-export async function generateTemplateSource(
-  description: string,
-  override?: { providerId: string; modelId: string },
-): Promise<ParsedTemplate> {
-  const prompt = `Create a template for: ${description}`;
+const WORDED_CHOICES = [
+  "one",
+  "two",
+  "three",
+  "four",
+  "abstract",
+  "keywords",
+  "references",
+  "titlePage",
+  "contents",
+  "appendix",
+  "onePage",
+  "twoPages",
+  "photo",
+  "skills",
+  "publications",
+  "formal",
+  "plain",
+  "senderBlock",
+  "subjectLine",
+  "signature",
+  "sectionSlides",
+  "pageNumbers",
+  "speakerNotes",
+  "masthead",
+  "pullQuotes",
+  "footer",
+] as const;
+export type WordedChoice = (typeof WORDED_CHOICES)[number];
 
-  const picked = override ? null : await currentCliAgentRoute();
-  const { text } = await withCliAgentErrors(picked, () =>
-    completeViaBackend(
-      {
-        system: SYSTEM,
-        messages: [{ role: "user", content: [{ type: "text", text: prompt }] }],
-        timeout_ms: GENERATE_TIMEOUT_MS,
-      },
-      undefined,
-      override ? { provider_id: override.providerId, model_id: override.modelId } : routeOverride(picked),
-    ),
-  );
-  return parseGeneratedTemplate(text);
+export function isWordedChoice(id: string): id is WordedChoice {
+  return (WORDED_CHOICES as readonly string[]).includes(id);
+}
+
+const one = (id: TemplateGroupId, choices: readonly string[]): TemplateOptionGroup => ({ id, many: false, choices, preset: [choices[0]] });
+const many = (id: TemplateGroupId, choices: readonly string[], preset: readonly string[]): TemplateOptionGroup => ({
+  id,
+  many: true,
+  choices,
+  preset,
+});
+
+export const TEMPLATE_KINDS: Record<TemplateKind, { groups: readonly TemplateOptionGroup[] }> = {
+  paper: { groups: [one("columns", ["one", "two"]), many("parts", ["abstract", "keywords", "references"], ["abstract", "references"])] },
+  report: { groups: [one("columns", ["one", "two"]), many("parts", ["titlePage", "contents", "appendix"], ["titlePage", "contents"])] },
+  cv: { groups: [one("length", ["onePage", "twoPages"]), many("parts", ["photo", "skills", "publications"], ["skills"])] },
+  letter: { groups: [one("style", ["formal", "plain"]), many("parts", ["senderBlock", "subjectLine", "signature"], ["senderBlock", "signature"])] },
+  slides: {
+    groups: [one("ratio", ["16:9", "4:3"]), many("parts", ["sectionSlides", "pageNumbers", "speakerNotes"], ["sectionSlides", "pageNumbers"])],
+  },
+  poster: { groups: [one("size", ["A0", "A1", "A2"]), one("columns", ["two", "three", "four"])] },
+  newsletter: { groups: [one("columns", ["two", "three"]), many("parts", ["masthead", "pullQuotes", "footer"], ["masthead"])] },
+  other: { groups: [] },
+};
+
+export const TEMPLATE_KIND_ORDER = Object.keys(TEMPLATE_KINDS) as TemplateKind[];
+
+export function pickedIn(brief: TemplateBrief, group: TemplateOptionGroup): readonly string[] {
+  return brief.picked[group.id] ?? group.preset;
+}
+
+export function briefReady(brief: TemplateBrief): boolean {
+  return brief.kind !== "other" || brief.notes.trim() !== "";
+}
+
+export type RequestSentence = "opening" | "openingAuto" | "openingOther" | "openingOtherAuto" | "group" | "also";
+
+export interface RequestWords {
+  sentence: (key: RequestSentence, values: Readonly<Record<string, string>>) => string;
+  kind: (kind: TemplateKind) => string;
+  format: (engine: TemplateEngine) => string;
+  group: (id: TemplateGroupId) => string;
+  choice: (id: string) => string;
+  list: (items: readonly string[]) => string;
+}
+
+export interface RequestPart {
+  readonly text: string;
+  readonly chosen: boolean;
+}
+
+function sentenceParts(
+  words: RequestWords,
+  key: RequestSentence,
+  chosen: readonly (readonly [string, string])[],
+  plain: Readonly<Record<string, string>> = {},
+): RequestPart[] {
+  const marked = Object.fromEntries(chosen.map(([name], index) => [name, `${MARK_OPEN}${index}${MARK_CLOSE}`]));
+  const text = words.sentence(key, { ...plain, ...marked });
+  const parts: RequestPart[] = [];
+  let from = 0;
+  for (const match of text.matchAll(MARKED)) {
+    if (match.index > from) parts.push({ text: text.slice(from, match.index), chosen: false });
+    parts.push({ text: chosen[Number(match[1])][1], chosen: true });
+    from = match.index + match[0].length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from), chosen: false });
+  return parts;
+}
+
+function openingKey(brief: TemplateBrief): RequestSentence {
+  const auto = brief.engine === "auto";
+  if (brief.kind === "other") return auto ? "openingOtherAuto" : "openingOther";
+  return auto ? "openingAuto" : "opening";
+}
+
+export function requestParts(brief: TemplateBrief, words: RequestWords): RequestPart[] {
+  const opening: (readonly [string, string])[] = [];
+  if (brief.engine !== "auto") opening.push(["format", words.format(brief.engine)]);
+  if (brief.kind !== "other") opening.push(["kind", words.kind(brief.kind)]);
+  const sentences = [sentenceParts(words, openingKey(brief), opening)];
+  for (const group of TEMPLATE_KINDS[brief.kind].groups) {
+    const chosen = pickedIn(brief, group);
+    if (chosen.length === 0) continue;
+    const choices = words.list(chosen.map((id) => words.choice(id)));
+    sentences.push(sentenceParts(words, "group", [["choices", choices]], { label: words.group(group.id) }));
+  }
+  const notes = brief.notes.trim();
+  if (notes) sentences.push(brief.kind === "other" ? [{ text: notes, chosen: false }] : sentenceParts(words, "also", [], { notes }));
+  return sentences.flatMap((parts, index) => (index === 0 ? parts : [{ text: " ", chosen: false }, ...parts]));
+}
+
+export function requestText(parts: readonly RequestPart[]): string {
+  return parts.map((part) => part.text).join("");
+}
+
+export function repairRequest(log: string): string {
+  return `It does not compile. Fix the errors below and change nothing else.\n${log}`;
 }
 
 function typstLogLine(file: string, diagnostic: TypstSnippetDiagnostic): string {
@@ -127,18 +233,18 @@ function typstLogLine(file: string, diagnostic: TypstSnippetDiagnostic): string 
 }
 
 async function compileGeneratedTypst(
-  parsed: ParsedTemplate,
+  template: GeneratedTemplate,
 ): Promise<{ png: string | null; log: string }> {
   const { offline } = useSettingsStore.getState();
   const result = await renderTypstSnippet({
-    source: parsed.source,
+    source: template.source,
     format: "png",
     ppi: PREVIEW_PPI,
     document: true,
     ...(offline ? { offline } : {}),
   });
   const log = result.diagnostics
-    .map((diagnostic) => typstLogLine(parsed.mainDoc, diagnostic))
+    .map((diagnostic) => typstLogLine(template.mainDoc, diagnostic))
     .join("\n")
     .slice(-LOG_TAIL_CHARS);
   if (result.status !== "rendered" || result.image.format !== "png") {
@@ -148,17 +254,17 @@ async function compileGeneratedTypst(
 }
 
 export async function compileGeneratedTemplate(
-  parsed: ParsedTemplate,
+  template: GeneratedTemplate,
 ): Promise<{ png: string | null; log: string }> {
-  if (parsed.engine === "typst") return compileGeneratedTypst(parsed);
-  if (parsed.engine !== "xetex") {
+  if (template.engine === "typst") return compileGeneratedTypst(template);
+  if (template.engine !== "xetex") {
     return { png: null, log: "" };
   }
   const scratchId = await getOrCreateScratchProject();
   const { offline } = useSettingsStore.getState();
   const res = await (offline
-    ? compileIsolated(scratchId, parsed.source, offline)
-    : compileIsolated(scratchId, parsed.source));
+    ? compileIsolated(scratchId, template.source, offline)
+    : compileIsolated(scratchId, template.source));
   const log = (res.log ?? "").slice(-LOG_TAIL_CHARS);
   if (!res.has_pdf) return { png: null, log };
   const bytes = new Uint8Array(await readIsolatedPdf(scratchId));
@@ -167,27 +273,36 @@ export async function compileGeneratedTemplate(
   return { png, log };
 }
 
+function freeId(slug: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(slug)) return slug;
+  let copy = 2;
+  while (taken.has(`${slug}-${copy}`)) copy += 1;
+  return `${slug}-${copy}`;
+}
+
 export async function saveGeneratedTemplate(
-  parsed: ParsedTemplate,
+  template: GeneratedTemplate,
   previewPng?: string | null,
-): Promise<void> {
+): Promise<string> {
+  const id = freeId(template.slug, new Set((await listTemplates()).map((entry) => entry.id)));
   const manifest = {
-    id: parsed.slug,
-    name: parsed.name,
-    description: parsed.description,
+    id,
+    name: template.name,
+    description: template.description,
     category: "AI Generated",
-    engine: parsed.engine,
-    main_doc: parsed.mainDoc,
+    engine: template.engine,
+    main_doc: template.mainDoc,
     license: { spdx: "CC0-1.0", author: "AI generated", url: "" },
   };
   const files: { name: string; content: string; content_base64?: string }[] = [
-    { name: parsed.mainDoc, content: parsed.source },
+    { name: template.mainDoc, content: template.source },
   ];
   const b64 = previewPng?.startsWith("data:image/png;base64,")
     ? previewPng.slice("data:image/png;base64,".length)
     : null;
   if (b64) files.push({ name: "preview.png", content: "", content_base64: b64 });
-  await saveCustomTemplate(parsed.slug, JSON.stringify(manifest, null, 2), files);
+  await saveCustomTemplate(id, JSON.stringify(manifest, null, 2), files);
+  return id;
 }
 
 export async function deleteGeneratedTemplate(slug: string): Promise<void> {

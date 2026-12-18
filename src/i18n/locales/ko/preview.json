@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "로그",
-    "showLogs": "컴파일 로그 표시",
-    "showPdf": "PDF 미리보기 표시",
     "askAi": "AI에게 묻기",
     "more": "추가 미리보기 제어",
     "duration": "{{seconds}}초",
     "failed": "실패",
     "compiledWithErrors": "오류가 있는 상태로 컴파일됨",
     "compiledWithWarnings": "경고가 있는 상태로 컴파일됨",
-    "compiledSuccessfully": "컴파일 성공"
+    "compiledSuccessfully": "컴파일 성공",
+    "resultIn": "{{result}}, {{time}} 소요",
+    "export": "내보내기"
   },
   "pageLayout": {
     "group": "페이지 배치",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "이미지 다운로드",
     "downloadPdf": "PDF 다운로드",
-    "downloadDisplayedPdf": "표시된 PDF 다운로드",
     "downloadStalePdf": "최신이 아닌 오래된 PDF 다운로드",
     "saveImage": "이미지를 프로젝트에 저장",
     "savePdf": "PDF를 프로젝트에 저장",
     "invert": "PDF 미리보기 색상 반전",
-    "restoreColors": "색상 되돌리기",
     "readerView": "읽기 보기",
-    "exitReaderView": "읽기 보기 종료",
     "rotate": "시계 방향으로 회전",
-    "rotateTooltip": "PDF를 시계 방향으로 90° 회전합니다. 현재 {{degrees}}°",
     "openWindow": "PDF를 새 창에서 열기",
     "keepAbove": "기본 창 위에 유지",
     "hideToolbar": "도구 모음 숨기기",
@@ -307,5 +303,9 @@
     "end": "발표 종료",
     "blank": "청중 화면을 비웠습니다. 슬라이드를 다시 보이려면 B를 누르세요.",
     "toggleBlank": "청중 화면 비우기"
+  },
+  "modes": {
+    "label": "미리보기 모드",
+    "pdf": "PDF"
   }
 }

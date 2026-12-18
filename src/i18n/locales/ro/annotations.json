@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Adnotează o zonă",
-    "list": "Adnotări ({{n}})",
-    "hide": "Ascunde adnotările"
+    "region": "Adnotează o zonă"
   },
   "markBadge": "Adnotarea {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Comentariile nu sunt disponibile pentru acest proiect în acest moment.",
     "cancel": "Anulează",
     "save": "Salvează",
-    "saveRevise": "Salvează și revizuiește",
+    "discard": "Renunță",
     "saveApply": "Salvează și aplică",
     "saving": "Se salvează",
     "notSaved": "Nu a fost salvată.",

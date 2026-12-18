@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import {
   AlertTriangle,
@@ -46,7 +46,7 @@ import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compil
 import { applyShellEscape, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
 import { isCalepinEngine, isNotebookEngine } from "@/lib/notebook-engines";
 import { openNotebookToolSettings, useNotebookToolchainStore } from "@/store/notebook-toolchain";
-import { recompileWithPreview } from "@/lib/compile-preview";
+import { recompileWithPreview, subscribeCompileOptionsRequests } from "@/lib/compile-preview";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
@@ -739,6 +739,13 @@ export function CompileControlsView({
     engine: engine.label,
   });
   const recompileKey = useShortcutKey("recompile");
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const changeOptionsOpen = (open: boolean) => {
+    setOptionsOpen(open);
+    if (open) onOptionsOpen?.();
+  };
+  const openOptions = useEffectEvent(() => changeOptionsOpen(true));
+  useEffect(() => subscribeCompileOptionsRequests(() => openOptions()), []);
   const renderCompileIcon = () => {
     if (compiling) return <Spinner size="sm" />;
     if (hasCompileResult) return <RefreshCw className="size-3.5" />;
@@ -800,11 +807,7 @@ export function CompileControlsView({
           className={cn("whitespace-nowrap text-xs font-medium", iconOnly && "invisible absolute")}>{compileLabel}</span>
       </Button>
     </Tooltip>
-    <DropdownMenu
-      onOpenChange={(open) => {
-        if (open) onOptionsOpen?.();
-      }}
-    >
+    <DropdownMenu open={optionsOpen} onOpenChange={changeOptionsOpen}>
       <DropdownMenuTrigger asChild>
         <Button
           data-testid="compile-options-button"

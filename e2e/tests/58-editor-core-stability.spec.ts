@@ -109,6 +109,14 @@ async function activatePreviewControl(
     if (!trigger) return "missing";
     return trigger.getAttribute('aria-expanded') === 'true' ? "open" : "closed";
   })()`;
+  const clickMenuRowExpression = `(() => {
+    const row = Array.from(document.querySelectorAll('[role^="menuitem"]')).find(item =>
+      item.textContent?.trim() === ${JSON.stringify(label)} && item.getClientRects().length > 0
+    );
+    if (!(row instanceof HTMLElement)) return false;
+    row.click();
+    return true;
+  })()`;
   const deadline = Date.now() + 15_000;
   let baseline: string | null = null;
   let last = "";
@@ -117,6 +125,7 @@ async function activatePreviewControl(
     if (baseline !== null && current !== "absent" && current !== baseline) return;
     if (current === "absent") {
       last = await page.evaluate<string>(revealExpression);
+      if (last === "open" && (await page.evaluate<boolean>(clickMenuRowExpression))) return;
       if (last === "closed") {
         // Radix DropdownMenu opens from pointer input. HTMLElement.click()
         // skips that path, which made the overflow-only CI layout loop forever

@@ -18,7 +18,7 @@ import {
 } from "@codemirror/language";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
-import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
+import { gotoLine, highlightSelectionMatches, searchKeymap } from "@codemirror/search";
 
 export interface CmHandle {
   insert: (text: string) => void;
@@ -60,7 +60,7 @@ export const CmCodeEditor = forwardRef<
             indentWithTab,
             ...closeBracketsKeymap,
             ...defaultKeymap,
-            ...searchKeymap,
+            ...searchKeymap.filter((binding) => binding.run !== gotoLine),
             ...historyKeymap,
             ...foldKeymap,
           ]),

@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "영역에 주석 달기",
-    "list": "주석 ({{n}})",
-    "hide": "주석 숨기기"
+    "region": "영역에 주석 달기"
   },
   "markBadge": "주석 {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "지금은 이 프로젝트에서 댓글을 사용할 수 없습니다.",
     "cancel": "취소",
     "save": "저장",
-    "saveRevise": "저장 후 수정",
+    "discard": "버리기",
     "saveApply": "저장 후 적용",
     "saving": "저장 중",
     "notSaved": "저장되지 않았습니다.",

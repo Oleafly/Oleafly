@@ -637,7 +637,7 @@
     "command_declined": "MCP-сервер не збережено."
   },
   "desktop_apps": {
-    "not_installed": "Cua Driver не встановлено. Встановіть його в розділі «Налаштування → Інтеграції → Computer Use».",
+    "not_installed": "Cua Driver не встановлено. Встановіть його в розділі «Налаштування → Асистент ШІ → Computer Use».",
     "too_old": "Cua Driver {{version}} застарий. Оновіть його до {{minimum}} або новішої версії.",
     "no_app_bundle": "Встановіть Cua Driver офіційним інсталятором, щоб він міг зберігати дозволи macOS.",
     "change_declined": "Попередні налаштування Computer Use збережено.",

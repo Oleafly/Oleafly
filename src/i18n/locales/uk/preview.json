@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Журнали",
-    "showLogs": "Показати журнали компіляції",
-    "showPdf": "Показати перегляд PDF",
     "askAi": "Запитати ШІ",
     "more": "Більше засобів перегляду",
     "duration": "{{seconds}} с",
     "failed": "Не вдалося",
     "compiledWithErrors": "Скомпільовано з помилками",
     "compiledWithWarnings": "Скомпільовано з попередженнями",
-    "compiledSuccessfully": "Успішно скомпільовано"
+    "compiledSuccessfully": "Успішно скомпільовано",
+    "resultIn": "{{result}} за {{time}}",
+    "export": "Експорт"
   },
   "pageLayout": {
     "group": "Макет сторінок",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Завантажити зображення",
     "downloadPdf": "Завантажити PDF",
-    "downloadDisplayedPdf": "Завантажити показаний PDF",
     "downloadStalePdf": "Завантажити застарілий, неактуальний PDF",
     "saveImage": "Зберегти зображення в проєкт",
     "savePdf": "Зберегти PDF у проєкт",
     "invert": "Інвертувати кольори перегляду PDF",
-    "restoreColors": "Відновити кольори",
     "readerView": "Режим читання",
-    "exitReaderView": "Вийти з режиму читання",
     "rotate": "Повернути за годинниковою стрілкою",
-    "rotateTooltip": "Повернути PDF за годинниковою стрілкою (90°). Зараз {{degrees}}°",
     "openWindow": "Відкрити PDF у новому вікні",
     "keepAbove": "Поверх головного вікна",
     "hideToolbar": "Сховати панель інструментів",
@@ -310,5 +306,9 @@
     "end": "Завершити презентацію",
     "blank": "Екран для глядачів затемнено. Натисніть B, щоб показати слайди.",
     "toggleBlank": "Затемнити екран для глядачів"
+  },
+  "modes": {
+    "label": "Режим перегляду",
+    "pdf": "PDF"
   }
 }

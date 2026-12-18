@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "Tekoälyavustaja",
-      "content": "Määritä palvelut, mallit, tunnistetiedot ja MCP-palvelimet, joita avustaja voi käyttää."
+      "content": "Määritä palvelut, mallit, tunnistetiedot, agenttien Computer Use -toiminto ja MCP-palvelimet, joita avustaja voi käyttää."
     },
     "compiler": {
       "title": "Kääntäjä",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Integraatiot",
-      "content": "Yhdistä Git-palvelut (GitHub, GitLab, Codeberg ja muut), alphaXiv, Zotero, viitehaku, agenttien Computer Use -toiminto ja Oleaflyn paikallinen MCP-palvelin."
+      "content": "Yhdistä Git-palvelut (GitHub, GitLab, Codeberg ja muut), alphaXiv, Zotero, viitehaku ja Oleaflyn paikallinen MCP-palvelin."
     },
     "shortcuts": {
       "title": "Pikanäppäimet",

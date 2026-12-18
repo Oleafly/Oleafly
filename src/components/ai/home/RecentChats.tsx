@@ -1,10 +1,10 @@
 import { History } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { currentLocale } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { HistoryIcon } from "@/components/ai/history/HistoryIcon";
-import type { HistoryEntry } from "@/components/ai/history/conversation-history";
+import { historyDate, type HistoryEntry } from "@/components/ai/history/conversation-history";
 import { chatMessageCount } from "@/store/chats";
 
 function messageCount(entry: HistoryEntry): number {
@@ -28,11 +28,6 @@ export function RecentChats({
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   if (entries.length === 0) return null;
-  const formatter = new Intl.DateTimeFormat(currentLocale(), {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
   return (
     <CollapsibleSection
       id="recent-chats"
@@ -80,24 +75,25 @@ export function RecentChats({
                   />
                 ) : null}
                 <span className="shrink-0 text-[0.6875rem] tabular-nums text-muted-foreground">
-                  {formatter.format(new Date(entry.updatedAt))}
+                  {historyDate(entry.updatedAt)}
                 </span>
-                <span className="w-12 shrink-0 text-right text-[0.6875rem] tabular-nums text-muted-foreground/80">
-                  {t(($) => $.ai.home.recentMessages, { count })}
+                <span className="flex w-8 shrink-0 justify-end">
+                  <Badge aria-hidden variant="muted" size="sm" className="min-w-5 justify-center tabular-nums">
+                    {count}
+                  </Badge>
+                  <span className="sr-only">{t(($) => $.ai.history.messages, { count })}</span>
                 </span>
               </button>
             </li>
           );
         })}
       </ul>
-      <button
-        type="button"
-        onClick={onShowAll}
-        className="-mx-1 mt-0.5 flex w-[calc(100%+0.5rem)] items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-      >
-        <History aria-hidden className="size-3.5" />
-        {t(($) => $.ai.home.showAllHistory, { count: entries.length })}
-      </button>
+      <div className="flex justify-center">
+        <Button type="button" variant="link" size="xs" onClick={onShowAll}>
+          <History aria-hidden />
+          {t(($) => $.ai.home.showAllHistory, { count: entries.length })}
+        </Button>
+      </div>
     </CollapsibleSection>
   );
 }

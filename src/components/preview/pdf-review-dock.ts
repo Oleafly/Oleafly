@@ -19,7 +19,6 @@ export const DOCK_WIDTH_KEY = "oleafly.pdfReview.dockWidth";
 const SAVE_MS = 250;
 const SIDE = { size: 22, min: 18, max: 32 };
 const PAGE_MIN = 30;
-const COMPACT = 36;
 const COLLAPSED = 0.5;
 const ZEN: ReviewLayout = { view: "diff", split: true };
 const FILL_GROUP = "[&>#pdf-review-dock]:grow! [&>#pdf-review-page]:grow-0!";
@@ -50,7 +49,6 @@ export interface ReviewDock {
   dock: PdfReviewDockView | null;
   shown: ReviewViewChoice | null;
   fits: boolean;
-  compact: boolean;
 }
 
 const NO_SIZE: ElementSize = { width: 0, height: 0 };
@@ -229,5 +227,5 @@ export function useReviewDock({ layout, ready = true, zen, body, groupRef, label
         : null,
     [mounted, shown, frozen.size, zen, label, onLayout, onSeparatorKey],
   );
-  return { dock, shown, fits, compact: size.width > 0 && size.width < COMPACT * rem };
+  return { dock, shown, fits };
 }

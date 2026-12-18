@@ -1,7 +1,6 @@
 import type { Text } from "@codemirror/state";
 import type { Editor } from "@tiptap/core";
-import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { MessageSquarePlus, Redo2, Undo2 } from "lucide-react";
 import { isQuartoEngine } from "@/lib/notebook-engines";
@@ -16,7 +15,6 @@ import { useEditorHistory } from "@/components/editor/history-signal";
 import { noteCommentSurface, onNoteCommentSurfaces, useCollabRichTextLock } from "@/lib/collab-live-bridge";
 import { requestLiveNoteComment, showCommentsTab, useCommentsRail } from "@/components/collab/comments-rail";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
-import { cn } from "@/lib/utils";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useFilesStore } from "@/store/files";
 import { DocumentPanelButton } from "@/components/editor/DocumentPanelButton";
@@ -103,21 +101,6 @@ function useSourceState(controls: ControlsModule | null, active: boolean) {
   return state;
 }
 
-function useWrapped(bar: RefObject<HTMLDivElement | null>, group: RefObject<HTMLDivElement | null>) {
-  const [wrapped, setWrapped] = useState(false);
-  useLayoutEffect(() => {
-    const row = bar.current;
-    const own = group.current;
-    if (!row || !own || typeof ResizeObserver === "undefined") return;
-    const measure = () => setWrapped(row.firstElementChild !== own && own.offsetTop > (row.firstElementChild as HTMLElement).offsetTop);
-    measure();
-    const observer = new ResizeObserver(() => flushSync(measure));
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, [bar, group]);
-  return wrapped;
-}
-
 function useVisualCommentSurface(wysiwyg: boolean): { projectId: string; path: string } | null {
   const projectId = useFilesStore((state) => state.projectId);
   const path = useFilesStore((state) => state.activePath);
@@ -179,12 +162,9 @@ export function MarkdownToolbar({
 
   const history = useEditorHistory(wysiwyg);
   const commentSurface = useVisualCommentSurface(wysiwyg);
-  const barRef = useRef<HTMLDivElement>(null);
-  const groupRef = useRef<HTMLDivElement>(null);
-  const wrapped = useWrapped(barRef, groupRef);
 
   return (
-    <div ref={barRef} data-markdown-toolbar className="flex min-h-9 flex-wrap items-center gap-0.5 gap-y-1 border-b pl-2 pr-1">
+    <div data-markdown-toolbar className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
       {onToggleWysiwyg ? (
         <WysiwygModeSwitch
           wysiwyg={wysiwyg}
@@ -195,8 +175,8 @@ export function MarkdownToolbar({
           data-tour="wysiwyg-toggle"
         />
       ) : null}
-      <div ref={groupRef} className={cn("flex min-w-0 grow items-center gap-0.5", showProjectInfo ? "basis-90" : "basis-82")}>
-        {onToggleWysiwyg && !wrapped ? <ToolbarDivider /> : null}
+      <div className="flex min-w-0 flex-1 items-center gap-0.5">
+        {onToggleWysiwyg ? <ToolbarDivider /> : null}
         <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
           <Undo2 className="size-4" />
         </IconBtn>

@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Günlükler",
-    "showLogs": "Derleme günlüklerini göster",
-    "showPdf": "PDF önizlemesini göster",
     "askAi": "Yapay zekaya sor",
     "more": "Daha fazla önizleme denetimi",
     "duration": "{{seconds}}sn",
     "failed": "Başarısız",
     "compiledWithErrors": "Hatalarla derlendi",
     "compiledWithWarnings": "Uyarılarla derlendi",
-    "compiledSuccessfully": "Başarıyla derlendi"
+    "compiledSuccessfully": "Başarıyla derlendi",
+    "resultIn": "{{result}}, {{time}}",
+    "export": "Dışa aktar"
   },
   "pageLayout": {
     "group": "Sayfa düzeni",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Görseli indir",
     "downloadPdf": "PDF'i indir",
-    "downloadDisplayedPdf": "Görüntülenen PDF'i indir",
     "downloadStalePdf": "Eski, güncel olmayan PDF'i indir",
     "saveImage": "Görseli projeye kaydet",
     "savePdf": "PDF'i projeye kaydet",
     "invert": "PDF önizleme renklerini tersine çevir",
-    "restoreColors": "Renkleri geri yükle",
     "readerView": "Okuyucu görünümü",
-    "exitReaderView": "Okuyucu görünümünden çık",
     "rotate": "Saat yönünde döndür",
-    "rotateTooltip": "PDF'i saat yönünde döndür (90°). Şu anda {{degrees}}°",
     "openWindow": "PDF'yi yeni bir pencerede aç",
     "keepAbove": "Ana pencerenin üstünde tut",
     "hideToolbar": "Araç çubuğunu gizle",
@@ -308,5 +304,9 @@
     "end": "Sunumu bitir",
     "blank": "İzleyici ekranı karartıldı. Slaytları göstermek için B tuşuna basın.",
     "toggleBlank": "İzleyici ekranını karart"
+  },
+  "modes": {
+    "label": "Önizleme modu",
+    "pdf": "PDF"
   }
 }

@@ -1,6 +1,6 @@
 import { test, expect } from "../fixtures";
 import type { TauriPage } from "@srsholmes/tauri-playwright";
-import { activatePreviewControl, openZoomMenu, pressVisibleMenuItem } from "../preview-menu";
+import { activatePreviewControl, closePreviewMenus, openExportMenu, openZoomMenu, pressVisibleMenuItem } from "../preview-menu";
 import {
   compileAndProbe,
   createBlankProject,
@@ -106,48 +106,15 @@ async function selectPageLayout(
   label: "Single page view" | "Two-page view",
   value: "single" | "double",
 ) {
-  const inlineControl = tauriPage.locator(
-    `[role="radio"][aria-label="${label}"]`,
-  );
-  if (await inlineControl.isVisible()) {
-    await inlineControl.click();
-  } else {
-    const moreControls = tauriPage.locator(
-      '[aria-label="More preview controls"]',
-    );
-    await moreControls.focus();
-    await moreControls.press("Enter");
-    const layoutMenu = tauriPage.getByText("Page layout", { exact: true });
-    await expect(layoutMenu).toBeVisible();
-    await layoutMenu.click();
-    const layoutOption = tauriPage.getByText(label, { exact: true });
-    await expect(layoutOption).toBeVisible();
-    await layoutOption.click();
-  }
+  await activatePreviewControl(tauriPage, label);
   await expect(tauriPage.getByTestId("preview-pane")).toHaveAttribute(
     "data-preview-layout",
     value,
   );
 }
 
-async function openSavePdfMenu(tauriPage: TauriPage) {
-  const direct = tauriPage.locator('[aria-label="Save PDF to project"]');
-  const trigger = (await direct.isVisible())
-    ? direct
-    : tauriPage.locator('[aria-label="More preview controls"]');
-  await expect(trigger).toBeVisible();
-  // Radix opens this trigger from keyboard activation consistently across
-  // WebKitGTK; the bridge's synthetic pointer click can be discarded.
-  await trigger.focus();
-  await trigger.press("Enter");
-  const menu = tauriPage.getByRole("menu");
-  await expect(menu).toBeVisible();
-  return menu;
-}
-
 async function openSavePdfDialog(tauriPage: TauriPage) {
-  const menu = await openSavePdfMenu(tauriPage);
-  await menu.getByText("Save PDF to project", { exact: true }).click();
+  await activatePreviewControl(tauriPage, "Save PDF to project");
 }
 
 test.beforeEach(async ({ tauriPage }) => {
@@ -227,6 +194,11 @@ test("one-page documents hide the layout toggles and bound page navigation", asy
 }) => {
   await expect(tauriPage.locator('[aria-label="Two-page view"]')).not.toBeVisible();
   await expect(tauriPage.locator('[aria-label="Single page view"]')).not.toBeVisible();
+  if (await tauriPage.evaluate<boolean>(OPEN_OVERFLOW)) {
+    await expect(tauriPage.getByRole("menu")).toBeVisible();
+    await expect(tauriPage.locator('[role="menuitemradio"]')).not.toBeVisible();
+    await closePreviewMenus(tauriPage);
+  }
   await expect(tauriPage.locator('[aria-label="Previous page"]')).toBeDisabled();
   await expect(tauriPage.locator('[aria-label="Next page"]')).toBeDisabled();
 
@@ -317,14 +289,21 @@ test("invert colors toggles on and off", async ({ tauriPage }) => {
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible();
 });
 
-test("logs control toggles back to the PDF preview", async ({ tauriPage }) => {
-  await tauriPage.click('[aria-label="Show compile logs"]');
-  await expect(tauriPage.locator('[aria-label="Show PDF preview"]')).toHaveAttribute(
-    "aria-pressed",
+test("the Logs and PDF tabs switch between the compile log and the preview", async ({ tauriPage }) => {
+  await tauriPage.click('[data-testid="preview-mode-logs"]');
+  await expect(tauriPage.locator('[data-testid="preview-mode-logs"]')).toHaveAttribute(
+    "aria-checked",
     "true",
   );
   await expect(tauriPage.getByText("Copy log")).toBeVisible();
-  await tauriPage.click('[aria-label="Show PDF preview"]');
+  await tauriPage.click('[data-testid="preview-mode-pdf"]');
+  await expect(tauriPage.locator('[data-testid="preview-mode-pdf"]')).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(tauriPage.locator(".pdf-canvas")).toBeVisible();
+  await tauriPage.click('[data-testid="preview-mode-logs"]');
+  await tauriPage.click('[data-testid="preview-mode-logs"]');
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible();
 });
 
@@ -360,9 +339,9 @@ test("sync PDF on compiles writes a PDF named after the project title", async ({
 }) => {
   const compiledBase64 = await readCompiledPdfBase64(tauriPage);
   const synced = "E2E_Doc.pdf";
-  const syncRow = tauriPage.locator('[role="menuitemcheckbox"]');
+  const syncRow = tauriPage.locator('[data-testid="preview-sync-toggle"]');
 
-  await openSavePdfMenu(tauriPage);
+  await openExportMenu(tauriPage);
   await expect(syncRow).toHaveAttribute("aria-checked", "false");
   await syncRow.click();
   await expect(syncRow).toHaveAttribute("aria-checked", "true");
@@ -372,7 +351,7 @@ test("sync PDF on compiles writes a PDF named after the project title", async ({
 
   await tauriPage.keyboard.press("Escape");
   await expect(tauriPage.locator('[data-testid="preview-stale-badge"]')).not.toBeVisible();
-  await openSavePdfMenu(tauriPage);
+  await openExportMenu(tauriPage);
   await syncRow.click();
   await expect(syncRow).toHaveAttribute("aria-checked", "false");
   await tauriPage.keyboard.press("Escape");
@@ -436,7 +415,7 @@ test("save image writes a real nonblank PNG at the requested relative path", asy
 test("copy log writes the exact visible payload and log scrolling reaches both boundaries", async ({
   tauriPage,
 }) => {
-  await tauriPage.getByText("Logs").click();
+  await tauriPage.click('[data-testid="preview-mode-logs"]');
   const raw = await tauriPage.evaluate<string>(
     `window.__e2eRenderedCompileLog ?? ""`,
   );
@@ -481,21 +460,22 @@ test("copy log writes the exact visible payload and log scrolling reaches both b
   expect(await tauriPage.evaluate<number>(
     `document.querySelector('[data-testid="compile-log-scroll"]').scrollTop`,
   )).toBeLessThanOrEqual(1);
+  await tauriPage.click('[data-testid="preview-mode-pdf"]');
+  await expect(tauriPage.locator(".pdf-canvas")).toBeVisible();
 });
 
 test("fullscreen controls hide, restore, and exit the preview toolbar", async ({
   tauriPage,
 }) => {
-  await tauriPage.click('[aria-label="Fullscreen preview"]');
-  await expect(tauriPage.locator('[aria-label="Exit fullscreen"]')).toBeVisible({
-    timeout: 10_000,
-  });
-  await tauriPage.click('[aria-label="Hide toolbar"]');
+  const fullscreen = () => tauriPage.evaluate<boolean>(`document.fullscreenElement !== null`);
+  await activatePreviewControl(tauriPage, "Fullscreen preview");
+  await expect.poll(fullscreen, { timeout: 10_000 }).toBe(true);
+  await activatePreviewControl(tauriPage, "Hide toolbar");
   await expect(tauriPage.locator('[aria-label="Show toolbar"]')).toBeVisible();
   await tauriPage.click('[aria-label="Show toolbar"]');
-  await expect(tauriPage.locator('[aria-label="Exit fullscreen"]')).toBeVisible();
-  await tauriPage.click('[aria-label="Exit fullscreen"]');
-  await expect(tauriPage.locator('[aria-label="Fullscreen preview"]')).toBeVisible();
+  await expect(tauriPage.locator('[data-testid="preview-mode-pdf"]')).toBeVisible();
+  await activatePreviewControl(tauriPage, "Exit fullscreen");
+  await expect.poll(fullscreen, { timeout: 10_000 }).toBe(false);
 });
 
 test("open-in-window control creates the detached preview window and reattaches it", async ({

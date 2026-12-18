@@ -14,6 +14,7 @@ import { collabErrorText } from "../errors";
 import { InlineAlert } from "../feedback";
 import { historyEntryTitle } from "./HistoryVersionDialog";
 import { MAX_OPEN_DIFFS } from "./MergeReviewDialog";
+import { Collapse } from "@/components/ui/collapse";
 
 type Listed = { state: "loading" } | { state: "failed"; reason: string } | { state: "ready"; paths: string[] };
 
@@ -169,9 +170,9 @@ export function HistoryCompareDialog({
                       />
                       <span className="truncate font-mono">{path}</span>
                     </button>
-                    {expanded ? (
+                    <Collapse open={expanded}>
                       <FileDiff projectId={projectId} from={older.id} to={newer.id} path={path} id={diffId} />
-                    ) : null}
+                    </Collapse>
                   </li>
                 );
               })}

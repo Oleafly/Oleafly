@@ -129,7 +129,6 @@ import { useLiveOllamaModels } from "@/components/ai/model-picker/use-live-ollam
 import { useAcpPickerSource } from "@/components/ai/acp/acp-picker-source";
 import { LazyQueuedPrompts } from "@/components/ai/LazyQueuedPrompts";
 import { followUpViews } from "@/components/ai/queue-views";
-import { LazyAiToolsDialog } from "@/components/ai/header/LazyAiToolsDialog";
 import { toolsMenuLabel, useToolCount } from "@/components/ai/header/tools-count";
 import { useFloatAction } from "@/components/ai/header/use-float-action";
 import { turnTiming } from "@/components/ai/turn-timing";
@@ -4308,6 +4307,9 @@ ${sandboxedCustom}`;
 
   const assistantName = t(($) => $.ai.runtime.builtIn);
   const renderTurnExtras = scope.renderTurnExtras;
+  const sendFromTurn = useCallback((text: string) => {
+    void sendRef.current(text);
+  }, []);
   const workProjectId = scope.work?.projectId ?? projectId;
   const ownTree = workProjectId !== projectId;
   const markRestored = useCallback(
@@ -4342,11 +4344,11 @@ ${sandboxedCustom}`;
           {msg.checkpointOid && projectId && !ownTree && editedFiles(msg) && (
             <RestoreCheckpoint projectId={projectId} message={msg} latest={isLatestAssistant} onRestored={markRestored} />
           )}
-          {renderTurnExtras?.(msg)}
+          {renderTurnExtras?.(msg, { send: sendFromTurn, latest: isLatestAssistant })}
         </>
       );
     },
-    [activeChatId, firstUnavailableTurnId, markRestored, ownTree, projectId, renderTurnExtras, workProjectId],
+    [activeChatId, firstUnavailableTurnId, markRestored, ownTree, projectId, renderTurnExtras, sendFromTurn, workProjectId],
   );
   const projectRoot = useFilesStore((state) => linkedProjectRoot(state.projects, projectId));
   const openArtifact = chatActions.openArtifact;
@@ -4980,19 +4982,6 @@ ${sandboxedCustom}`;
       />
     </Suspense>
   ) : null;
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const refetchMcpTools = useCallback(() => {
-    void mcpAgentToolsQuery.refetch();
-  }, [mcpAgentToolsQuery]);
-  const toolsDialogNode = (
-    <LazyAiToolsDialog
-      open={toolsOpen}
-      onOpenChange={setToolsOpen}
-      groups={toolManagerAvailability.groups}
-      onOpen={refetchMcpTools}
-    />
-  );
-
   const statusNode = runStatusSlot({
     visible: statusVisible,
     streaming,
@@ -5010,7 +4999,11 @@ ${sandboxedCustom}`;
   const toolCount = useToolCount(toolManagerAvailability.groups);
   const [usageReportOpen, setUsageReportOpen] = useState(false);
   const openUsageReport = useCallback(() => setUsageReportOpen(true), []);
-  const openTools = useCallback(() => setToolsOpen(true), []);
+  const openTools = useCallback(() => {
+    setSettingsInitialSection("ai");
+    setSettingsScrollTarget("ai-tools");
+    setSettingsOpen(true);
+  }, [setSettingsInitialSection, setSettingsOpen, setSettingsScrollTarget]);
   const renameActiveChat = useCallback(
     (title: string) => {
       if (activeChatId) useChatsStore.getState().renameChat(activeChatId, title, chatScopeOptions()?.scope);
@@ -5183,7 +5176,6 @@ ${sandboxedCustom}`;
         {replaceDialogNode}
         {deleteDialogNode}
         {transcriptNode}
-        {toolsDialogNode}
       </>
     ),
     newChat,

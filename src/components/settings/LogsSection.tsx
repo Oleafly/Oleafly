@@ -28,6 +28,7 @@ import {
 } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { Collapse } from "@/components/ui/collapse";
 
 type LevelFilter = "all" | LogLevel;
 
@@ -225,7 +226,9 @@ const LogRowView = memo(function LogRowView({
           className={cn("size-3.5 text-muted-foreground transition-transform", open && "rotate-90")}
         />
       </button>
-      {open ? <LogDetails row={row} /> : null}
+      <Collapse open={open}>
+        <LogDetails row={row} />
+      </Collapse>
     </div>
   );
 });

@@ -1,6 +1,13 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { Collapse } from "@/components/ui/collapse";
 import { cn } from "@/lib/utils";
+
+const HEADER = {
+  card: "gap-2 p-3",
+  group: "gap-1.5 px-3 pb-1 pt-2.5",
+  row: "gap-2 px-3 py-2.5",
+} as const;
 
 function chevron(open: boolean, size: string) {
   return (
@@ -44,10 +51,10 @@ export function CollapsibleSection({
   onOpenChange?: (open: boolean) => void;
   className?: string;
   headingLevel?: "h2" | "h3" | "h4";
-  variant?: "card" | "group";
+  variant?: "card" | "group" | "row";
   children: React.ReactNode;
 }>) {
-  const group = variant === "group";
+  const card = variant === "card";
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const open = controlledOpen ?? uncontrolledOpen;
   const contentId = `${id}-content`;
@@ -62,13 +69,13 @@ export function CollapsibleSection({
       aria-labelledby={titleId}
       data-testid={id}
       data-state={open ? "open" : "closed"}
-      className={cn(!group && "overflow-hidden rounded-lg border bg-card", className)}
+      className={cn(card && "overflow-hidden rounded-lg border bg-card", className)}
     >
       <div
         className={cn(
           "relative flex",
           trailingAlign === "title" ? "items-start" : "items-center",
-          group ? "gap-1.5 px-3 pb-1 pt-2.5" : "gap-2 p-3",
+          HEADER[variant],
         )}
       >
         <button
@@ -79,15 +86,18 @@ export function CollapsibleSection({
           onClick={toggle}
           className={cn(
             "flex min-w-0 flex-1 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground",
-            group ? "items-center gap-1.5" : "items-start gap-2",
+            card ? "items-start" : "items-center",
+            variant === "group" ? "gap-1.5" : "gap-2",
           )}
         >
-          {group ? chevron(open, "size-3.5") : null}
+          {card ? null : chevron(open, "size-3.5")}
           {leading ?? (Icon ? <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" /> : null)}
           <span className="min-w-0 flex-1">
             <Heading
               id={titleId}
-              className={group ? "text-xs font-normal text-muted-foreground" : "text-sm font-medium leading-snug"}
+              className={
+                variant === "group" ? "text-xs font-normal text-muted-foreground" : "text-sm font-medium leading-snug"
+              }
             >
               {title}
             </Heading>
@@ -97,11 +107,11 @@ export function CollapsibleSection({
           </span>
         </button>
         {trailing ? <div className="relative flex shrink-0 items-center gap-2">{trailing}</div> : null}
-        {group ? null : chevron(open, cn("size-4", trailingAlign === "title" && "mt-0.5"))}
+        {card ? chevron(open, cn("size-4", trailingAlign === "title" && "mt-0.5")) : null}
       </div>
-      <div id={contentId} hidden={!open} className={group ? undefined : "space-y-3 px-3 pb-3"}>
-        {open ? children : null}
-      </div>
+      <Collapse id={contentId} open={open} keepMounted="shell" className={card ? "space-y-3 px-3 pb-3" : undefined}>
+        {children}
+      </Collapse>
     </section>
   );
 }

@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Jurnale",
-    "showLogs": "Arată jurnalele de compilare",
-    "showPdf": "Arată previzualizarea PDF",
     "askAi": "Întreabă AI",
     "more": "Mai multe comenzi de previzualizare",
     "duration": "{{seconds}}s",
     "failed": "Eșuat",
     "compiledWithErrors": "Compilat cu erori",
     "compiledWithWarnings": "Compilat cu avertismente",
-    "compiledSuccessfully": "Compilat cu succes"
+    "compiledSuccessfully": "Compilat cu succes",
+    "resultIn": "{{result}} în {{time}}",
+    "export": "Exportă"
   },
   "pageLayout": {
     "group": "Aspectul paginii",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Descarcă imaginea",
     "downloadPdf": "Descarcă PDF-ul",
-    "downloadDisplayedPdf": "Descarcă PDF-ul afișat",
     "downloadStalePdf": "Descarcă PDF-ul învechit, care nu este cel curent",
     "saveImage": "Salvează imaginea în proiect",
     "savePdf": "Salvează PDF-ul în proiect",
     "invert": "Inversează culorile previzualizării PDF",
-    "restoreColors": "Restabilește culorile",
     "readerView": "Vizualizare de lectură",
-    "exitReaderView": "Ieși din vizualizarea de lectură",
     "rotate": "Rotește în sensul acelor de ceasornic",
-    "rotateTooltip": "Rotește PDF-ul în sensul acelor de ceasornic (90°). Acum este la {{degrees}}°",
     "openWindow": "Deschide PDF-ul într-o fereastră nouă",
     "keepAbove": "Păstrează deasupra ferestrei principale",
     "hideToolbar": "Ascunde bara de instrumente",
@@ -309,5 +305,9 @@
     "end": "Încheie prezentarea",
     "blank": "Ecranul pentru public este întunecat. Apasă B ca să afișezi diapozitivele.",
     "toggleBlank": "Întunecă ecranul pentru public"
+  },
+  "modes": {
+    "label": "Mod de previzualizare",
+    "pdf": "PDF"
   }
 }

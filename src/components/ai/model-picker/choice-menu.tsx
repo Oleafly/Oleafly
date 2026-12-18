@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { MENU_ACTIVE, MENU_ICON } from "@/components/ui/toolbar-overflow";
 import { keyTokens } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
+import { COLOURFUL_QUILL } from "@/components/layout/LeafLogo";
 import { type ShortcutId, useShortcutKey } from "@/store/shortcuts";
 import type { ChoiceAction, ChoiceInputCard, ChoiceInput } from "./ChoicePicker";
 
@@ -79,7 +80,7 @@ function ChoiceRows({ input }: Readonly<{ input: ChoiceInput }>) {
 
 function ShortcutKeys({ shortcut }: Readonly<{ shortcut: ShortcutId }>) {
   const tokens = keyTokens(useShortcutKey(shortcut));
-  return tokens.length > 0 ? <Kbd className="h-6 rounded-md px-2 text-sm">{tokens.join(" ")}</Kbd> : null;
+  return tokens.length > 0 ? <Kbd size="sm">{tokens.join(" ")}</Kbd> : null;
 }
 
 function ChoiceCardBody({ input, card }: Readonly<{ input: ChoiceInput; card: ChoiceInputCard }>) {
@@ -88,6 +89,7 @@ function ChoiceCardBody({ input, card }: Readonly<{ input: ChoiceInput; card: Ch
   return (
     <div className="flex w-72 flex-col gap-3 px-2.5 py-2">
       <LevelSlider
+        colors={COLOURFUL_QUILL}
         label={input.heading ?? input.name}
         stops={input.items}
         value={input.value}

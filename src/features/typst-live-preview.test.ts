@@ -85,9 +85,11 @@ vi.mock("@/store/compile", () => ({
 
 import {
   LIVE_SAVE_DEBOUNCE_MS,
+  LIVE_SAVE_MAX_DELAY_MS,
   compileLive,
   disposeLivePreview,
   interruptLivePreview,
+  liveSaveDelay,
   stopLivePreview,
   syncLivePreview,
 } from "./typst-live-preview";
@@ -307,6 +309,17 @@ describe("Typst live preview", () => {
     await vi.waitFor(() => expect(invokedWith("typst_watch_start")).toHaveLength(2));
   });
 
+  it("starts again when project files change on disk after the watcher went idle, but not while it runs", async () => {
+    await syncLivePreview();
+    emit("project-folder-changed", { projectId: "project", paths: ["figure.png"], rescan: false });
+    emit("typst-watch:status", { projectId: "project", mainDocument: "main.typ", sessionId: 7, state: "idle", message: null });
+    emit("project-folder-changed", { projectId: "another", paths: ["figure.png"], rescan: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(invokedWith("typst_watch_start")).toHaveLength(1);
+    emit("project-folder-changed", { projectId: "project", paths: ["figure.png"], rescan: false });
+    await vi.waitFor(() => expect(invokedWith("typst_watch_start")).toHaveLength(2));
+  });
+
   it("compiles through the watcher and remembers the running session", async () => {
     const result = await compileLive({
       projectId: "project",
@@ -460,5 +473,74 @@ describe("Typst live preview", () => {
     expect(invokedWith("typst_watch_stop")).toEqual([{ projectId: "project" }]);
     await syncLivePreview();
     expect(invokedWith("typst_watch_start")).toEqual([]);
+  });
+
+  function watchResult(revision: number) {
+    return { projectId: "project", mainDocument: "main.typ", sessionId: 7, cycle: revision, result: { ok: true, output_revision: revision } };
+  }
+
+  function heldApply(): () => void {
+    let land: () => void = () => {};
+    mocks.apply.mockImplementationOnce(() => new Promise<boolean>((resolve) => (land = () => resolve(true))));
+    return () => land();
+  }
+
+  async function landAfter(costMs: number) {
+    const land = heldApply();
+    edit(`= Edit ${costMs}`);
+    await vi.advanceTimersByTimeAsync(liveSaveDelay());
+    emit("typst-watch:result", watchResult(costMs));
+    await vi.advanceTimersByTimeAsync(costMs);
+    land();
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  it("waits for a longer typing pause when a preview update takes long to land", async () => {
+    await syncLivePreview();
+    expect(liveSaveDelay()).toBe(LIVE_SAVE_DEBOUNCE_MS);
+    await landAfter(800);
+    expect(liveSaveDelay()).toBe(1200);
+
+    const saves = mocks.saveActive.mock.calls.length;
+    edit("= Typed during a slow preview");
+    await vi.advanceTimersByTimeAsync(1199);
+    expect(mocks.saveActive).toHaveBeenCalledTimes(saves);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(mocks.saveActive).toHaveBeenCalledTimes(saves + 1);
+  });
+
+  it("never waits longer than the ceiling, goes back to the short pause when updates are quick again, and forgets on stop", async () => {
+    await syncLivePreview();
+    await landAfter(60_000);
+    expect(liveSaveDelay()).toBe(LIVE_SAVE_MAX_DELAY_MS);
+    await landAfter(20);
+    expect(liveSaveDelay()).toBe(LIVE_SAVE_DEBOUNCE_MS);
+    await landAfter(900);
+    expect(liveSaveDelay()).toBeGreaterThan(LIVE_SAVE_DEBOUNCE_MS);
+    await stopLivePreview();
+    expect(liveSaveDelay()).toBe(LIVE_SAVE_DEBOUNCE_MS);
+  });
+
+  it("shows only the newest result when results arrive faster than they can be shown", async () => {
+    await syncLivePreview();
+    const land = heldApply();
+    emit("typst-watch:result", watchResult(1));
+    emit("typst-watch:result", watchResult(2));
+    emit("typst-watch:result", watchResult(3));
+    expect(mocks.apply).toHaveBeenCalledTimes(1);
+    land();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mocks.apply).toHaveBeenCalledTimes(2);
+    expect(mocks.apply.mock.calls[1]).toEqual([expect.objectContaining({ result: { ok: true, output_revision: 3 } })]);
+  });
+
+  it("keeps showing results after one of them fails to apply", async () => {
+    await syncLivePreview();
+    mocks.apply.mockRejectedValueOnce(new Error("could not read the PDF"));
+    emit("typst-watch:result", watchResult(1));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mocks.logError).toHaveBeenCalledWith("live preview", expect.any(Error));
+    emit("typst-watch:result", watchResult(2));
+    expect(mocks.apply).toHaveBeenCalledTimes(2);
   });
 });

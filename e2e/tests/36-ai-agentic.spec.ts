@@ -22,10 +22,13 @@ test("AI settings shows the agent tool catalog and PDF capture toggle", async ({
   await instructionsTab.focus();
   await instructionsTab.press("Enter");
 
-  await expect(
-    tauriPage.getByText("The assistant currently supports these tools"),
-  ).toBeVisible({ timeout: 10_000 });
-  await expect(tauriPage.getByText("Allow PDF page capture for AI")).toBeVisible();
+  await expect(tauriPage.getByText("Allow PDF page capture for AI")).toBeVisible({ timeout: 10_000 });
+
+  const toolsTab = tauriPage.locator('[data-testid="ai-settings-tab-tools"]');
+  await toolsTab.focus();
+  await toolsTab.press("Enter");
+  await expect(tauriPage.locator('[data-testid="assistant-tools"]')).toBeVisible({ timeout: 10_000 });
+  await expect(tauriPage.getByText("Assistant tools", { exact: true })).toBeVisible();
 
   await tauriPage.click('[aria-label="Close settings"]');
 });

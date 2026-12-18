@@ -216,8 +216,8 @@ export const focusCurrentWindow = async () => {
 export const getProjectEngine = (projectId: string, root?: string) =>
   invoke<DocumentEngineDescriptor>("project_engine", root === undefined ? { projectId } : { projectId, root });
 
-export const readCompiledPdf = (projectId: string) =>
-  invoke<ArrayBuffer>("read_compiled_pdf", { projectId });
+export const readCompiledPdf = (projectId: string, expectedOutputId?: string) =>
+  invoke<ArrayBuffer>("read_compiled_pdf", expectedOutputId === undefined ? { projectId } : { projectId, expectedOutputId });
 
 export const readCompiledPage = (projectId: string, mainDocument: string) =>
   invoke<ArrayBuffer>("read_compiled_page", { projectId, mainDocument });

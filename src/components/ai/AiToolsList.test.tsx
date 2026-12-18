@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { toolRisk, type ToolRisk } from "@oleafly/ai-tools";
+import type { ToolRisk } from "@oleafly/ai-tools";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import {
   AI_TOOLS,
   AI_TOOL_GROUPS,
   AiToolsGrid,
-  AiToolsTable,
   aiToolGroupLabel,
   approvalLabel,
 } from "./AiToolsList";
@@ -52,39 +51,6 @@ describe("AI tool catalog", () => {
       enAi.tools.approval.everyTime,
       enAi.tools.approval.askModeOnly,
     ]);
-  });
-});
-
-describe("AiToolsTable", () => {
-  it("renders one section per group with each tool, its blurb, and its approval rule", () => {
-    render(<AiToolsTable className="test-table" />);
-
-    expect(screen.getByTestId("ai-tools-table")).toHaveClass("test-table");
-    expect(
-      screen.getByRole("columnheader", { name: enAi.tools.table.tool }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("columnheader", { name: enAi.tools.table.whatItDoes }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("columnheader", { name: enAi.tools.table.asksFirst }),
-    ).toBeInTheDocument();
-
-    for (const group of AI_TOOL_GROUPS) {
-      const section = screen.getByTestId(`ai-tools-group-${group}`);
-      expect(within(section).getByText(aiToolGroupLabel(group))).toBeInTheDocument();
-      for (const tool of AI_TOOLS.filter((entry) => entry.group === group)) {
-        const cell = within(section).getByText(tool.name);
-        expect(cell).toBeInTheDocument();
-        const row = cell.closest("tr");
-        expect(row).not.toBeNull();
-        if (!row) continue;
-        expect(
-          within(row).getByText(approvalLabel(toolRisk(tool.name))),
-        ).toBeInTheDocument();
-        if (tool.note) expect(within(row).getByText(tool.note())).toBeInTheDocument();
-      }
-    }
   });
 });
 

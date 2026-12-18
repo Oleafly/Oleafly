@@ -116,7 +116,7 @@
     },
     "ai": {
       "title": "Асистент ШІ",
-      "content": "Налаштуйте постачальників, моделі, облікові дані та сервери MCP, доступні асистентові."
+      "content": "Налаштуйте постачальників, моделі, облікові дані, Computer Use для агентів та сервери MCP, доступні асистентові."
     },
     "compiler": {
       "title": "Компілятор",
@@ -128,7 +128,7 @@
     },
     "integrations": {
       "title": "Інтеграції",
-      "content": "Підключіть Git-хостинг (GitHub, GitLab, Codeberg та інші), alphaXiv, Zotero, пошук цитувань, Computer Use для агентів і локальний сервер MCP Oleafly."
+      "content": "Підключіть Git-хостинг (GitHub, GitLab, Codeberg та інші), alphaXiv, Zotero, пошук цитувань і локальний сервер MCP Oleafly."
     },
     "shortcuts": {
       "title": "Комбінації клавіш",

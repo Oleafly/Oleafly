@@ -265,12 +265,7 @@
       "agents": "Group of tools that start and manage helper agents",
       "system": "Group of tools that run commands and change app settings"
     },
-    "managerHeading": "Heading of the panel that turns individual agent tools on and off",
-    "table": {
-      "tool": "Column header listing tool names",
-      "whatItDoes": "Column header describing each tool",
-      "asksFirst": "Column header saying when a tool needs approval"
-    }
+    "enableAll": "Accessible name of the one switch beside the tool search in Settings. On turns every tool on, off turns every tool off, and it stays on while at least one tool is on"
   },
   "usage": {
     "steps": "Number of model steps in a run, not plan steps",

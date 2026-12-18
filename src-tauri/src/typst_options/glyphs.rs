@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
 
 use super::{
@@ -180,13 +180,15 @@ impl CoverageCache {
 
 #[derive(PartialEq, Eq)]
 struct PdfIdentity {
-    path: PathBuf,
     len: u64,
     modified: Option<SystemTime>,
 }
 
+const REMEMBERED_SCANS: usize = 16;
+
 static COVERAGE: Mutex<Option<CoverageCache>> = Mutex::new(None);
-static LAST_PLACEHOLDER_SCAN: Mutex<Option<(PdfIdentity, bool)>> = Mutex::new(None);
+static PLACEHOLDER_SCANS: LazyLock<Mutex<HashMap<PathBuf, (PdfIdentity, bool)>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 fn in_ranges(character: char, ranges: &[(u32, u32)]) -> bool {
     let code = character as u32;
@@ -364,32 +366,56 @@ fn cached_uncovered(settings: &TypstCompileSettings, probes: &str) -> String {
         .uncovered(probes)
 }
 
-fn pdf_names_placeholder_font(pdf: &Path) -> bool {
-    let Ok(metadata) = std::fs::metadata(pdf) else {
-        return false;
-    };
-    let identity = PdfIdentity {
-        path: pdf.to_owned(),
+fn pdf_identity(pdf: &Path) -> Option<PdfIdentity> {
+    let metadata = std::fs::metadata(pdf).ok()?;
+    Some(PdfIdentity {
         len: metadata.len(),
         modified: metadata.modified().ok(),
-    };
-    let mut last = LAST_PLACEHOLDER_SCAN
+    })
+}
+
+fn remember_scan(pdf: &Path, identity: PdfIdentity, found: bool) {
+    let mut scans = PLACEHOLDER_SCANS
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
-    if let Some((_, found)) = last.as_ref().filter(|(seen, _)| *seen == identity) {
-        return *found;
+    if scans.len() >= REMEMBERED_SCANS && !scans.contains_key(pdf) {
+        scans.clear();
+    }
+    scans.insert(pdf.to_owned(), (identity, found));
+}
+
+fn pdf_names_placeholder_font(pdf: &Path) -> bool {
+    let Some(identity) = pdf_identity(pdf) else {
+        return false;
+    };
+    let remembered = PLACEHOLDER_SCANS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(pdf)
+        .filter(|(seen, _)| *seen == identity)
+        .map(|(_, found)| *found);
+    if let Some(found) = remembered {
+        return found;
     }
     let found = std::fs::read(pdf).is_ok_and(|bytes| names_placeholder_font(&bytes));
-    *last = Some((identity, found));
+    remember_scan(pdf, identity, found);
     found
 }
 
+pub(crate) fn note_placeholder_scan(pdf: &Path, bytes: &[u8]) {
+    if let Some(identity) = pdf_identity(pdf).filter(|identity| identity.len == bytes.len() as u64)
+    {
+        remember_scan(pdf, identity, names_placeholder_font(bytes));
+    }
+}
+
+static PLACEHOLDER_MARKERS: LazyLock<aho_corasick::AhoCorasick> = LazyLock::new(|| {
+    aho_corasick::AhoCorasick::new(PLACEHOLDER_FAMILIES.map(|family| format!("+{family}")))
+        .expect("the placeholder font names form a valid search")
+});
+
 fn names_placeholder_font(pdf: &[u8]) -> bool {
-    PLACEHOLDER_FAMILIES.iter().any(|family| {
-        let marker = format!("+{family}");
-        pdf.windows(marker.len())
-            .any(|window| window == marker.as_bytes())
-    })
+    PLACEHOLDER_MARKERS.is_match(pdf)
 }
 
 fn pack_covering(uncovered: &str, settings: &TypstCompileSettings) -> Option<&'static str> {
@@ -775,6 +801,19 @@ mod tests {
         std::fs::write(&pdf, b"%PDF-1.7 plain text only").unwrap();
         assert!(!pdf_names_placeholder_font(&pdf));
         assert!(!pdf_names_placeholder_font(&root.path().join("gone.pdf")));
+    }
+
+    #[test]
+    fn a_scan_noted_from_the_published_bytes_is_not_read_from_disk_again() {
+        let root = tempfile::tempdir().unwrap();
+        let pdf = root.path().join("main.pdf");
+        std::fs::write(&pdf, b"%PDF-1.7 plain text only").unwrap();
+        note_placeholder_scan(&pdf, b"%PDF-1.7 +LastResort xyz");
+        assert!(pdf_names_placeholder_font(&pdf));
+        note_placeholder_scan(&pdf, b"another length");
+        assert!(pdf_names_placeholder_font(&pdf));
+        std::fs::write(&pdf, b"%PDF-1.7 rewritten, plain text").unwrap();
+        assert!(!pdf_names_placeholder_font(&pdf));
     }
 
     #[test]

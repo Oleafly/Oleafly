@@ -349,9 +349,7 @@
         "uses_one": "Käytetty {{count}} kerran",
         "uses_other": "Käytetty {{count}} kertaa",
         "limit": "Voit tallentaa enintään {{max}} ohjetta. Poista yksi, jos haluat lisätä uuden."
-      },
-      "toolsHint": "Pyydä esimerkiksi \"korjaa LaTeX-virheet\", \"lisää Julkaisut-osio\" tai \"käännä uudelleen ja tarkista PDF\".",
-      "toolsTitle": "Avustaja tukee tällä hetkellä näitä työkaluja"
+      }
     },
     "limits": {
       "description": "Kuinka paljon Oleafly-agentti saa tehdä yhden vuoron aikana, ennen kuin se pysähtyy odottamaan sinua. Jätä kenttä tyhjäksi, niin oletus säilyy.",
@@ -710,6 +708,13 @@
     "tools": {
       "tabLabel": "Työkalut",
       "loading": "Ladataan työkalujen asetuksia…",
+      "assistant": {
+        "title": "Avustajan työkalut",
+        "description": "Mitä avustaja voi käyttää keskustelussa. Pois kytketty työkalu pysyy pois päältä kaikissa projekteissa. Merkki kertoo, milloin työkalu kysyy ennen suorittamista.",
+        "filter": "Suodata työkaluja",
+        "groupSwitch": "Kaikki työkalut ryhmässä {{group}}",
+        "noMatch": "Mikään työkalu ei vastaa suodatinta"
+      },
       "modelTitle": "Työkalujen malli",
       "modelDescription": "Kuvasta LaTeXiin -muunnos, kaavojen kuvat ja skannatut PDF-tiedostot käyttävät tätä mallia. Automaattinen valinta käyttää Ollamaa, joten kuvat pysyvät tällä koneella. Jos Ollama ei ole käynnissä tai siinä ei ole kuvia lukevaa mallia, editorin Kuvasta LaTeXiin- ja Kuvasta Typstiin -muunnokset lähettävät kuvan avustajan mallille. Voit myös valita yhdistetyn komentoriviagentin, kuten Claude Coden. Se käyttää omaa kirjautumistasi, joten API-avainta ei tarvita.",
       "ocrHint": "Parhaat paikalliset tulokset saat noutamalla Ollamaan OCR-mallin:",
@@ -1177,6 +1182,10 @@
       "hoverPreview": {
         "description": "Näytä viimeisin käännetty sivu, kun viet osoittimen projektin päälle kirjastossa.",
         "label": "Esikatsele PDF osoittimella"
+      },
+      "review": {
+        "label": "PDF-tarkastus",
+        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Voit myös hyväksyä tai perua jokaisen avustajan tekemän muutoksen."
       },
       "html": {
         "title": "Verkkosivun esikatselu",
@@ -2527,7 +2536,7 @@
       "toggleAriaLabel": "Ota käyttöön {{rule}}"
     },
     "projects": {
-      "empty": "Avaa projekti, niin projektikohtaisia termejä voi lisätä.",
+      "empty": "Avaa projekti, niin projektikohtaisia termejä voi lisätä",
       "emptyDescription": "Tälle projektille lisätyt sanat ohitetaan kielentarkistuksessa vain täällä",
       "terms_one": "{{used}} / {{limit}} termi",
       "terms_other": "{{used}} / {{limit}} termiä"
@@ -2554,7 +2563,6 @@
       "title": "Kielioppisäännöt ja ohitetut huomiot"
     },
     "words": {
-      "emptyCompact": "Mitään ei ole vielä ohitettu.",
       "emptyTitle": "Mitään ei ole vielä ohitettu",
       "listAriaLabel": "Ohitetut sanat",
       "noMatches": "Yksikään ohitettu sana ei vastaa tätä hakua.",

@@ -114,7 +114,7 @@ async function giveThePdfRoom(page: TauriPage, room: boolean) {
 
 async function openAnnotations(target: TauriPage) {
   const open = await target.evaluate<boolean>(`!!document.querySelector("#pdf-annotations-panel")`);
-  if (!open) await target.locator('button[aria-label^="Annotations ("]').click();
+  if (!open) await target.locator('button[aria-label^="Annotations"][aria-pressed]').click();
   await target.waitForFunction(`!!document.querySelector("#pdf-annotations-panel")`, 15_000);
 }
 
@@ -180,12 +180,20 @@ test("a review, a half-written annotation and an AI review run all survive a ful
   await expect(page.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", { timeout: 90_000 });
 
   await reviewTurnOnPdf(page);
-  await expect(page.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(
+      () =>
+        page.evaluate<string | null>(
+          `document.querySelector('[data-testid="preview-pane"]')?.getAttribute("data-preview-review") ?? null`,
+        ),
+      { timeout: 30_000 },
+    )
+    .not.toBeNull();
   await page.waitForFunction(`document.querySelectorAll(".pdf-mark").length > 0`, 30_000);
 
   let preview = await detach(page);
   try {
-    await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
+    await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view"]')`, 30_000);
     await preview.waitForFunction(`document.querySelectorAll(".pdf-mark").length > 0`, 30_000);
     expect(await shows(page, '[data-testid="preview-pane"]')).toBe(false);
 
@@ -204,13 +212,13 @@ test("a review, a half-written annotation and an AI review run all survive a ful
 
     await dockBack(page, preview);
     await giveThePdfRoom(page, true);
-    await page.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
+    await page.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view"]')`, 30_000);
     await expect.poll(() => draftIn(page), { timeout: 15_000 }).toBe("Say which introduction.");
     await openAnnotations(page);
     await expect.poll(() => shows(page, '[data-testid="ai-review-status"]'), { timeout: 10_000 }).toBe(true);
 
     preview = await detach(page);
-    await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
+    await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view"]')`, 30_000);
     await expect.poll(() => draftIn(preview), { timeout: 15_000 }).toBe("Say which introduction.");
     await openAnnotations(preview);
     await expect

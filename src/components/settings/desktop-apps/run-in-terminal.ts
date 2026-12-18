@@ -1,3 +1,4 @@
+import { DESKTOP_APPS_TARGET } from "@/components/settings/ai-settings-navigation";
 import type { TerminalCommand } from "@/lib/desktop-apps";
 import { useSettingsStore } from "@/store/settings";
 
@@ -7,8 +8,8 @@ export async function runInTerminal(title: string, command: TerminalCommand, con
     await openTerminalWith({ title, command: command.program, args: command.args, confirmText });
     const settings = useSettingsStore.getState();
     settings.setSettingsOpen(false);
-    settings.setSettingsInitialSection("integrations");
-    settings.setSettingsScrollTarget("desktop-apps");
+    settings.setSettingsInitialSection("ai");
+    settings.setSettingsScrollTarget(DESKTOP_APPS_TARGET);
   } catch (error) {
     reportLaunchFailure(error);
   }

@@ -541,8 +541,6 @@ impl Session {
         self.connection.is_alive() && self.process.running()
     }
 
-    #[cfg(test)]
-    #[cfg_attr(target_os = "windows", allow(dead_code))]
     pub(super) fn pid(&self) -> u32 {
         self.process.kill.pid()
     }

@@ -14,10 +14,17 @@ import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
 import { useSettingsStore } from "@/store/settings";
 import { create } from "zustand";
 import { mainAnnotationPort } from "@/features/pdf-annotations/main-port";
+import type { PlaceDeps } from "@/features/pdf-annotations/place";
 import type { AnnotationPort } from "@/features/pdf-annotations/port";
 import type { AiReviewDone, AiReviewStatus } from "@/features/pdf-review/ai-review-run";
 import { stopAiReview, useAiReviewRun } from "@/features/pdf-review/ai-review-run";
-import { DRAFT_MARK, PdfAnnotationsHost, usePdfAnnotations, type PdfAnnotationsView } from "./use-pdf-annotations";
+import {
+  annotationsHostFor,
+  DRAFT_MARK,
+  PdfAnnotationsHost,
+  usePdfAnnotations,
+  type PdfAnnotationsView,
+} from "./use-pdf-annotations";
 
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),
@@ -301,13 +308,37 @@ describe("usePdfAnnotations", () => {
     );
     expect(mocks.update).not.toHaveBeenCalled();
   });
+  it("still saves a region whose text can't be read, with no quote", async () => {
+    const failure = new Error("page text unavailable");
+    await mount();
+    mocks.pdfPageText.mockRejectedValue(failure);
+    mocks.locateSource.mockResolvedValue(null);
+    mocks.add.mockResolvedValue(added(note({ kind: "region" })));
+    act(() =>
+      latest?.viewerProps.onSelectRegion?.({
+        page: 3,
+        rect: { page: 3, x: 75, y: 125, width: 200, height: 20 },
+        clientRect: { left: 75, top: 125, width: 200, height: 20 },
+      }),
+    );
+    await waitFor(() => expect(mocks.logError).toHaveBeenCalledWith("read the text in a PDF region", failure), PLACING);
+    await userEvent.type(await screen.findByRole("textbox", {}, PLACING), "What is this?");
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
+    await waitFor(() =>
+      expect(mocks.add).toHaveBeenCalledWith("project", [
+        expect.objectContaining({ kind: "region", comment: "What is this?", quote: { text: "", before: "", after: "" } }),
+      ]),
+    );
+  });
   it("draws a region or a passage on the page while its comment is written, until it is closed or saved", async () => {
     await mount();
     const drafts = () => latest?.viewerProps.marks?.filter((mark) => mark.id === DRAFT_MARK) ?? [];
     const rect = { page: 3, x: 75, y: 125, width: 200, height: 20 };
     act(() => latest?.viewerProps.onSelectRegion?.({ page: 3, rect, clientRect: { left: 75, top: 125, width: 200, height: 20 } }));
     expect(drafts()).toEqual([{ id: DRAFT_MARK, label: "", rects: [rect], active: true, badge: false }]);
-    act(() => latest?.toolbar?.toggleMarks());
+    act(() => latest?.toolbar?.toggle());
+    act(() => latest?.toolbar?.toggle());
+    expect(latest?.toolbar?.shown).toBe(false);
     expect(drafts()).toHaveLength(1);
     await screen.findByRole("textbox", {}, PLACING);
     await userEvent.keyboard("{Escape}");
@@ -355,7 +386,7 @@ describe("usePdfAnnotations", () => {
     expect(mocks.add).toHaveBeenCalledWith("project", [expect.objectContaining({ kind: "replace", comment: 'a "claim" -- we support' })]);
   });
 
-  it("saves and revises a comment, and saves and applies a replacement, through the port", async () => {
+  it("only saves a comment, even with Shift, and saves and applies a replacement through the port", async () => {
     mocks.list.mockResolvedValue({ items: [], readOnly: false, setAside: false });
     render(<Harness port={editing} />);
     await waitFor(() => expect(latest?.toolbar).not.toBeNull());
@@ -364,8 +395,9 @@ describe("usePdfAnnotations", () => {
     mocks.add.mockResolvedValueOnce(added(comment));
     await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
     await userEvent.click(screen.getByRole("button", { name: strings.composer.intent.clarify }));
-    await userEvent.click(screen.getByRole("button", { name: strings.composer.saveRevise }));
-    await waitFor(() => expect(mocks.edit).toHaveBeenCalledWith("project", comment, "revise"));
+    await userEvent.type(screen.getByRole("textbox"), "{Shift>}{Meta>}{Enter}{/Meta}{/Shift}");
+    await waitFor(() => expect(mocks.add).toHaveBeenCalledTimes(1));
+    expect(mocks.edit).not.toHaveBeenCalled();
 
     select();
     const replace = note({ id: "n2", kind: "replace", comment: "x" });
@@ -488,14 +520,39 @@ describe("usePdfAnnotations", () => {
     expect(marks.map((mark) => mark.id)).toEqual(["n1"]);
   });
 
-  it("hides the notes on the PDF until they are shown again", async () => {
-    await mount([note()]);
-    expect(latest?.toolbar?.marksShown).toBe(true);
-    act(() => latest?.toolbar?.toggleMarks());
-    expect(latest?.toolbar?.marksShown).toBe(false);
+  it("keeps the notes and the pressed button from one Annotations click to the next, whatever the panel does", async () => {
+    const view = await mount([note()]);
+    const pins = () => (latest?.viewerProps.marks ?? []).map((mark) => mark.id);
+    const state = () => ({ shown: latest?.toolbar?.shown, panelOpen: latest?.toolbar?.panelOpen });
+    const closePanel = async () => userEvent.click(await screen.findByRole("button", { name: strings.panel.close }));
+    expect(state()).toEqual({ shown: false, panelOpen: false });
+    expect(pins()).toEqual(["n1"]);
+
+    act(() => latest?.viewerProps.onMarkActivate?.("n1"));
+    expect(state()).toEqual({ shown: true, panelOpen: true });
+    await closePanel();
+    await waitFor(() => expect(state()).toEqual({ shown: false, panelOpen: false }));
+    expect(pins()).toEqual(["n1"]);
+
+    act(() => latest?.toolbar?.toggle());
+    expect(state()).toEqual({ shown: true, panelOpen: true });
+    await closePanel();
+    await waitFor(() => expect(state()).toEqual({ shown: true, panelOpen: false }));
+    expect(pins()).toEqual(["n1"]);
+
+    act(() => latest?.toolbar?.toggle());
+    expect(state()).toEqual({ shown: false, panelOpen: false });
     expect(latest?.viewerProps.marks).toEqual([]);
-    act(() => latest?.toolbar?.toggleMarks());
-    expect((latest?.viewerProps.marks ?? []).map((mark) => mark.id)).toEqual(["n1"]);
+
+    act(() => latest?.toolbar?.toggle());
+    expect(state()).toEqual({ shown: true, panelOpen: true });
+    expect(pins()).toEqual(["n1"]);
+
+    view.rerender(<Harness annotate={false} />);
+    expect(latest?.toolbar).toBeNull();
+    view.rerender(<Harness />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    expect(state()).toEqual({ shown: false, panelOpen: false });
   });
 
   it("places notes from an earlier PDF again when a new one loads", async () => {
@@ -513,6 +570,33 @@ describe("usePdfAnnotations", () => {
         ]),
       PLACING,
     );
+  });
+
+  it("gives the placer each compiled file once and the typeset lines it asks for", async () => {
+    const compiledText = vi.fn(async () => null);
+    const typesetLines = vi.fn(async () => null);
+    mocks.list.mockResolvedValue({ items: [note({ build: "old" })], readOnly: false, setAside: false });
+    render(<Harness port={{ ...mainAnnotationPort, compiledText, typesetLines }} />);
+    await waitFor(() => expect(mocks.placeAnnotations).toHaveBeenCalledTimes(1), PLACING);
+    const deps = mocks.placeAnnotations.mock.calls[0][2] as PlaceDeps;
+    await deps.compiledText("main.tex");
+    await deps.compiledText("main.tex");
+    await deps.compiledText("intro.tex");
+    expect(compiledText.mock.calls).toEqual([
+      ["project", "main.tex", null],
+      ["project", "intro.tex", null],
+    ]);
+    await deps.linesOf("main.tex", 2, 4);
+    expect(typesetLines).toHaveBeenCalledWith("project", "main.tex", 2, 4, null);
+  });
+
+  it("logs notes it could not place again and keeps them as they were", async () => {
+    const failure = new Error("synctex is gone");
+    mocks.placeAnnotations.mockRejectedValue(failure);
+    await mount([note({ build: "old" })]);
+    await waitFor(() => expect(mocks.logError).toHaveBeenCalledWith("place PDF annotations again", failure), PLACING);
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(usePdfAnnotationsStore.getState().items).toEqual([note({ build: "old" })]);
   });
 
   it("waits for the new PDF to load before placing notes again", async () => {
@@ -627,6 +711,16 @@ describe("annotations in either window", () => {
     expect(await screen.findByRole("textbox", {}, PLACING)).toHaveValue("Cite the trial");
     expect(screen.getByRole("button", { name: strings.composer.intent.cite })).toHaveAttribute("aria-pressed", "true");
   });
+  it("discards a written annotation from its button, with the same way back", async () => {
+    await mount();
+    select();
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    await userEvent.type(screen.getByRole("textbox"), "Not needed after all");
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.discard }));
+    await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+    expect(mocks.add).not.toHaveBeenCalled();
+    expect(mocks.toastInfo).toHaveBeenCalledWith(strings.composer.closed, expect.objectContaining({ label: strings.composer.restore }));
+  });
   it("closes the actions on Escape, and closes a written annotation on Escape with a way back", async () => {
     await mount();
     select();
@@ -684,6 +778,7 @@ describe("annotations in either window", () => {
     act(() => latest?.toolbar?.togglePanel());
     act(() => published.setState({ status: null, done: { seq: 5, added: 1, dropped: 0, files: 2, total: 2, model: "GLM-5.3" } }));
     await waitFor(() => expect(latest?.toolbar?.panelOpen).toBe(true));
+    expect(latest?.toolbar?.shown).toBe(true);
     expect(screen.getByTestId("ai-review-status")).toHaveTextContent("1 finding in 2 files.");
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
@@ -742,6 +837,16 @@ describe("AI review and export from the annotations list", () => {
     mocks.reviewWithAi.mockResolvedValueOnce({ added: 0, dropped: 0, files: 1, total: 1 });
     await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.retry }));
     await waitFor(() => expect(mocks.reviewWithAi).toHaveBeenCalledTimes(2));
+  });
+  it("logs a review that could not start", async () => {
+    const failure = new Error("no model");
+    mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
+    render(<Harness port={{ ...mainAnnotationPort, startAiReview: async () => Promise.reject(failure) }} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    act(() => latest?.toolbar?.togglePanel());
+    await userEvent.click(await screen.findByRole("button", { name: strings.panel.aiReview }));
+    await waitFor(() => expect(mocks.logError).toHaveBeenCalledWith("review the document with AI", failure));
+    expect(mocks.toastInfo).not.toHaveBeenCalledWith(strings.panel.aiBusy);
   });
   it("says so when a review can't start because one is running", async () => {
     mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
@@ -926,7 +1031,44 @@ describe("commenting for coauthors from a PDF selection", () => {
   });
 });
 
+describe("usePdfAnnotations region mode", () => {
+  it("turns region selection on and off from the toolbar", async () => {
+    await mount();
+    expect(latest?.viewerProps.regionSelect).toBe(false);
+    act(() => latest?.toolbar?.toggleRegionMode());
+    expect(latest?.toolbar?.regionMode).toBe(true);
+    expect(latest?.viewerProps.regionSelect).toBe(true);
+    act(() => latest?.toolbar?.toggleRegionMode());
+    expect(latest?.toolbar?.regionMode).toBe(false);
+    expect(latest?.viewerProps.regionSelect).toBe(false);
+  });
+});
+
 describe("PdfAnnotationsHost", () => {
+  it("is built for a port and reports the annotations of the project", async () => {
+    mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
+    const Host = annotationsHostFor(mainAnnotationPort);
+    const onView = vi.fn();
+    const view = render(
+      <Host
+        projectId="project"
+        annotate
+        comment={false}
+        build="build-1"
+        documentReady
+        checkpoint={null}
+        pdfRef={{ current: null }}
+        containerRef={{ current: document.body }}
+        slot={null}
+        dock={null}
+        onView={onView}
+      />,
+    );
+    await waitFor(() => expect(onView).toHaveBeenLastCalledWith(expect.objectContaining({ toolbar: expect.objectContaining({ count: 1 }) })));
+    view.unmount();
+    expect(onView).toHaveBeenLastCalledWith(null);
+  });
+
   it("hands its viewer props and toolbar to the preview, docks its list beside the page, and clears them when it goes", async () => {
     mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
     const views: (PdfAnnotationsView | null)[] = [];

@@ -65,6 +65,7 @@ import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { runWithEditorMutationLease, useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { Spinner } from "@/components/ui/spinner";
+import { Collapse } from "@/components/ui/collapse";
 
 export interface CheckpointSource {
   projectId: string;
@@ -749,7 +750,7 @@ function TimelineEntry({
           : t(($) => $.editor.checkpoints.files.show)}
       </button>
 
-      {expanded ? (
+      <Collapse open={expanded}>
         <FileList
           id={filesId}
           label={version}
@@ -758,7 +759,7 @@ function TimelineEntry({
           onRetry={onRetryFiles}
           onSaveFile={onSaveFile}
         />
-      ) : null}
+      </Collapse>
     </li>
   );
 }
@@ -1633,9 +1634,9 @@ export function CheckpointsPanel({
   };
 
   const renderCatalog = () => {
-    if (!catalogOpen || !visibleInspection) return null;
+    if (!visibleInspection) return null;
     return (
-      <div id="checkpoint-catalog" className="mt-3 space-y-4">
+      <Collapse open={catalogOpen} id="checkpoint-catalog" className="mt-3 space-y-4">
         <CatalogFacts inspection={visibleInspection} />
         <PackTable inspection={visibleInspection} />
         <div>
@@ -1676,20 +1677,18 @@ export function CheckpointsPanel({
                         {formatCompletedAt(checkpoint.completed_at_unix_ms)}
                       </span>
                     </button>
-                    {isOpen ? (
-                      <div className="pl-4">
-                        <CheckpointFileRows
-                          state={fileStates[checkpoint.snapshot_root]}
-                        />
-                      </div>
-                    ) : null}
+                    <Collapse open={isOpen} className="pl-4">
+                      <CheckpointFileRows
+                        state={fileStates[checkpoint.snapshot_root]}
+                      />
+                    </Collapse>
                   </li>
                 );
               })}
             </ul>
           )}
         </div>
-      </div>
+      </Collapse>
     );
   };
 
@@ -1769,9 +1768,8 @@ export function CheckpointsPanel({
   );
 
   const renderAdvancedPanel = () => {
-    if (!advancedOpen) return null;
     return (
-      <div id="checkpoints-advanced-panel" className="mt-3 space-y-3">
+      <Collapse open={advancedOpen} id="checkpoints-advanced-panel" className="mt-3 space-y-3">
         <AdvancedCard
           id="overview"
           title={t(($) => $.editor.checkpoints.overview.title)}
@@ -1890,7 +1888,7 @@ export function CheckpointsPanel({
             </Button>
           </div>
         </AdvancedCard>
-      </div>
+      </Collapse>
     );
   };
 

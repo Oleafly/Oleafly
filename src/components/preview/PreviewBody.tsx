@@ -1,15 +1,17 @@
-import { type ComponentType, type HTMLAttributes, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { type ComponentType, type HTMLAttributes, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
-import { FileText, Sparkles } from "lucide-react";
+import { FileText } from "lucide-react";
 import type { PdfLoadState } from "@/components/pdf/PdfViewer";
 import { Button } from "@/components/ui/button";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
+import { toolbarUnits, useAvailableWidth } from "@/components/ui/toolbar-overflow";
 import { Tooltip } from "@/components/ui/tooltip";
 import { present } from "@/features/presentation/launch";
 import { i18n } from "@/i18n";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { sameCompileOutput } from "@/lib/compile-checkpoint";
+import { holdCompiledBytes } from "@/lib/compiled-pdf";
 import { downloadBytes } from "@/lib/download-blob";
 import { logError } from "@/lib/log";
 import { pickSavePath } from "@/lib/native-file-dialog";
@@ -21,14 +23,15 @@ import { notifyError, toast } from "@/lib/toast";
 import { cn, FROSTED } from "@/lib/utils";
 import { lazy, preloadIntent } from "@/lib/preloadable";
 import { useSettingsStore } from "@/store/settings";
-import { COMPILE_LOG_INTENT, CompileLogControls } from "./CompileLogControls";
 import { CompileOfferButton } from "./CompileOfferButton";
 import { openHtmlInBrowser } from "./open-compiled-html";
 import { PdfZoomBar } from "./PdfZoomBar";
 import { PdfDocumentSurface, type SurfaceDocument } from "./PdfDocumentSurface";
 import { PdfStateMessage } from "./PdfStateMessage";
-import { PdfShowToolbarButton, PdfToolbarControls, type PdfWindowToggle } from "./PdfToolbarControls";
+import { PdfSettingsButton, PdfShowToolbarButton, PdfToolbarControls, type PdfWindowToggle } from "./PdfToolbarControls";
 import { usePreviewHost, useWorkspace } from "./preview-host";
+import { PreviewLogActions } from "./PreviewLogActions";
+import { COMPILE_LOG_INTENT, PreviewModes } from "./PreviewModes";
 import { PreviewStartupProgress, StaleTooltipLabel } from "./preview-startup";
 import { readPreviewZoom, writePreviewZoom } from "./preview-zoom";
 import { SavePreviewDialog } from "./SavePreviewDialog";
@@ -124,6 +127,7 @@ function useBodyWorkspace() {
 }
 
 const NO_ERRORS: never[] = [];
+const MODE_LABELS_FROM = 912;
 
 export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const { projectId, candidate, resetKey, active = true, tab, setTab, holdTab = false, source } = props;
@@ -144,6 +148,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   const pendingZoomProjectRef = useRef<string | null>(null);
   const [review, setReview] = useState<PdfReviewView | null>(null);
   const [annotations, setAnnotations] = useState<PdfAnnotationsView | null>(null);
+  const bar = useAvailableWidth();
   const pageHidden = review?.dock?.fill;
   const reader = usePdfReader({
     positionKey: projectId,
@@ -171,7 +176,6 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     userZoom,
     layout,
     chooseLayout,
-    rotation,
     setRotation,
     rotationPending,
     setRotationPending,
@@ -209,6 +213,15 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     toggleFullscreen,
   } = reader;
   const lastReadyDocumentRef = useRef<SurfaceDocument | null>(null);
+  const releaseLastReadyRef = useRef<(() => void) | null>(null);
+  const keepLastReady = useCallback((ready: SurfaceDocument | null) => {
+    if (lastReadyDocumentRef.current === ready) return;
+    releaseLastReadyRef.current?.();
+    releaseLastReadyRef.current = ready ? holdCompiledBytes(ready.bytes) : null;
+    lastReadyDocumentRef.current = ready;
+  }, []);
+  useEffect(() => () => keepLastReady(null), [keepLastReady]);
+  useEffect(() => (viewerDocument ? holdCompiledBytes(viewerDocument.bytes) : undefined), [viewerDocument]);
   const rejectedDocumentIdentitiesRef = useRef(new Set<string>());
   const adoptedRef = useRef<{ candidate: SurfaceDocument | null } | null>(null);
   const waitingSinceRef = useRef<number | null>(null);
@@ -217,7 +230,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
   useEffect(() => {
     void resetKey;
     preloadIntent(COMPILE_LOG_INTENT);
-    lastReadyDocumentRef.current = null;
+    keepLastReady(null);
     adoptedRef.current = null;
     rejectedDocumentIdentitiesRef.current.clear();
     setViewerDocument(null);
@@ -234,7 +247,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     setScreenReaderMode(false);
     setHasRendered(false);
     setSaveOpen(false);
-  }, [resetKey, setPasswordDraft, setPdfPassword, setOutlineState, setRotationPending, setRotation, setSearchState, setPdfLoadState, setSearchInput, setScreenReaderMode]);
+  }, [resetKey, keepLastReady, setPasswordDraft, setPdfPassword, setOutlineState, setRotationPending, setRotation, setSearchState, setPdfLoadState, setSearchInput, setScreenReaderMode]);
 
   const loadInFlight =
     viewerDocument !== null &&
@@ -515,7 +528,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     markLoadState(next);
     if (next.status === "ready") {
       setHasRendered(true);
-      lastReadyDocumentRef.current = current;
+      keepLastReady(current);
       rejectedDocumentIdentitiesRef.current.delete(current.identity);
       if (current === candidate) setRetainedLoadFailure(null);
       return;
@@ -605,37 +618,31 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
 
   const logActions = tab === "logs" && (hasError || model.offered);
   const chromeHidden = isFs && fsToolbarHidden;
+  const roomy = toolbarUnits(bar.availableWidth) >= MODE_LABELS_FROM;
   const renderPreviewToolbar = () => (
     <div
       {...props.toolbarProps}
+      ref={bar.containerRef}
       className={cn(
-        "flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b px-2 py-0.5 [&_button]:shrink-0",
+        "flex min-h-9 shrink-0 items-center gap-1 border-b px-2 [&_button]:shrink-0",
         FROSTED,
         props.toolbarProps?.className,
         chromeHidden && "hidden",
       )}
     >
       {props.toolbarStart}
-      <CompileLogControls
-        active={tab === "logs"}
-        onToggle={() => setTab(tab === "logs" ? "pdf" : "logs")}
+      <PreviewModes
+        mode={tab}
+        onModeChange={setTab}
+        compact={!roomy}
         status={status}
         errors={model.logCleared ? NO_ERRORS : errors}
         compileTimeMs={model.compileTimeMs}
       />
-      {logActions && (
-        <div className="ml-auto flex items-center gap-1">
-          <CompileOfferButton placement="log" />
-          {hasError && (
-            <Button variant="ghostPrimary" size="xs" onClick={() => host.send({ action: "ask-ai" })}>
-              <Sparkles data-icon="inline-start" />
-              {t(($) => $.preview.toolbar.askAi)}
-            </Button>
-          )}
-        </div>
-      )}
+      {logActions && <PreviewLogActions onAskAi={hasError ? () => host.send({ action: "ask-ai" }) : null} />}
       {tab === "pdf" && (
         <PdfToolbarControls
+          reviewView={review?.toolbar?.view ?? null}
           isImage={isImage}
           hasDocument={!!shownBytes || pageShown}
           numPages={numPages}
@@ -665,7 +672,6 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           setInverted={showHtmlOutput ? htmlDark.setShown : setInverted}
           screenReaderMode={screenReaderMode}
           setScreenReaderMode={setScreenReaderMode}
-          rotation={rotation}
           rotationPending={rotationPending}
           onRotate={rotateClockwise}
           isFs={isFs}
@@ -674,10 +680,6 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           detached={props.detached}
           onWindow={props.onWindow}
           keepAbove={props.keepAbove}
-          onSettings={() => host.send({ action: "pdf-settings" })}
-          trailing={
-            review?.toolbar ? <div className="flex shrink-0 items-center">{review.toolbar.viewSwitch}</div> : null
-          }
           onOpenInBrowser={
             showHtmlOutput && htmlBuiltAt !== null && projectId
               ? () => void openHtmlInBrowser(projectId, shownHtml?.mainDocument)
@@ -694,9 +696,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           }
         />
       )}
-      {review?.toolbar && tab !== "pdf" ? (
-        <div className={cn("flex shrink-0 items-center", !logActions && "ml-auto")}>{review.toolbar.viewSwitch}</div>
-      ) : null}
+      <PdfSettingsButton onClick={() => host.send({ action: "pdf-settings" })} />
     </div>
   );
 
@@ -819,6 +819,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
       data-preview-layout={layout}
       data-preview-inverted={inverted ? "true" : "false"}
       data-preview-page={page}
+      data-preview-review={review?.toolbar?.view.choice}
     >
       {chromeHidden && <PdfShowToolbarButton onShow={() => setFsToolbarHidden(false)} />}
       {props.header ? <div className={cn(chromeHidden && "hidden")}>{props.header}</div> : null}

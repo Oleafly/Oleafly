@@ -1919,5 +1919,36 @@
       "info": "情報: {{message}}",
       "hint": "ヒント: {{message}}"
     }
+  },
+  "statusLine": {
+    "label": "エディタの状態",
+    "position": "行 <n>{{line}}</n>、列 <n>{{column}}</n>",
+    "positionSelected_other": "行 <n>{{line}}</n>、列 <n>{{column}}</n>（<n>{{selected}}</n> 文字を選択）",
+    "positionLabel": "{{line}} 行目、{{column}} 列目",
+    "positionLabelSelected_other": "{{line}} 行目、{{column}} 列目、{{selected}} 文字を選択",
+    "goToLine": "行へ移動",
+    "goToLinePlaceholder": "行、または 行:列",
+    "goToLineRange": "{{first}} から {{last}} 行まで",
+    "errors_other": "{{count}} 件のエラー",
+    "warnings_other": "{{count}} 件の警告",
+    "info_other": "{{count}} 件の情報メッセージ",
+    "noProblems": "問題なし",
+    "showLog": "コンパイルログを表示",
+    "words_other": "<n>{{words}}</n> 語",
+    "selectedWords_other": "<n>{{words}}</n> 語中 <n>{{selected}}</n> 語",
+    "showProjectInfo": "プロジェクト情報を表示",
+    "spelling": "スペル <n>{{issues}}</n>",
+    "spellingIssues_other": "{{count}} 件のスペルの問題",
+    "nextSpelling": "次のスペルの問題へ移動",
+    "proofreading": "校正 <n>{{issues}}</n>",
+    "proofreadingIssues_other": "{{count}} 件の文法または文体の問題",
+    "nextProofreading": "次の文法または文体の問題へ移動",
+    "compileOptions": "コンパイラとコンパイルのオプション",
+    "spaces": "スペース: <n>{{size}}</n>",
+    "indentSize": "インデントの幅",
+    "indentSpaces_other": "スペース {{count}} 個",
+    "encoding": "UTF-8",
+    "encodingNote": "ファイルは UTF-8 で読み書きされます",
+    "more": "その他"
   }
 }

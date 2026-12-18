@@ -99,6 +99,7 @@ import { LoadingState } from "@/components/ui/empty";
 import { SettingsOptionCards } from "@/components/settings/SettingsOptionCards";
 import { commentMarkStyle } from "@/components/ui/comments/comment-mark-styles";
 import { COMMENT_COLORS, type CommentColor } from "@/lib/comment-color";
+import { Collapse } from "@/components/ui/collapse";
 
 const NotesAppearanceTab = lazy(
   () =>
@@ -294,7 +295,7 @@ function AppAppearanceTab() {
         control={
           <SegmentedControl<ThemePreference>
             iconOnly
-            itemClassName="h-8 w-14 [&_svg]:size-4"
+            itemClassName="w-14"
             ariaLabel={t(($) => $.settings.appearance.app.theme.label)}
             value={preference}
             onValueChange={setPreference}
@@ -1429,6 +1430,8 @@ function PdfPreviewTab() {
   const setHoverPreview = useSettingsStore((state) => state.setHoverPreview);
   const htmlDarkMode = useSettingsStore((state) => state.htmlDarkMode);
   const setHtmlDarkMode = useSettingsStore((state) => state.setHtmlDarkMode);
+  const pdfReview = useSettingsStore((state) => state.pdfReview);
+  const setPdfReview = useSettingsStore((state) => state.setPdfReview);
   return (
     <div className="space-y-3">
       <SettingsRow
@@ -1459,6 +1462,13 @@ function PdfPreviewTab() {
         description={t(($) => $.settings.appearance.preview.hoverPreview.description)}
         checked={hoverPreview}
         onChange={setHoverPreview}
+      />
+      <SettingsToggleRow
+        testId="settings-pdf-review"
+        label={t(($) => $.settings.appearance.preview.review.label)}
+        description={t(($) => $.settings.appearance.preview.review.description)}
+        checked={pdfReview}
+        onChange={setPdfReview}
       />
       <SettingsGroup title={t(($) => $.settings.appearance.preview.html.title)}>
         <SettingsRow
@@ -1610,8 +1620,7 @@ function FileManagementTab() {
           />
         </button>
 
-        {hiddenFilesOpen && (
-        <div id="hidden-files-panel" className="border-t p-4">
+        <Collapse open={hiddenFilesOpen} id="hidden-files-panel" className="border-t p-4">
         <form onSubmit={submitPattern} className="flex gap-2">
           <Input
             {...LITERAL_INPUT}
@@ -1658,8 +1667,7 @@ function FileManagementTab() {
             </div>
           ))}
         </div>
-        </div>
-        )}
+        </Collapse>
       </section>
     </div>
   );

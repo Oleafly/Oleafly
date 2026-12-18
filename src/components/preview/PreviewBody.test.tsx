@@ -176,6 +176,7 @@ import { startPreviewWorkspaceBridge } from "@/lib/preview-workspace";
 import { PreviewPane } from "./PreviewPane";
 import { PreviewWindow } from "./PreviewWindow";
 import { writePreviewZoom } from "./preview-zoom";
+import { choosePreviewControl, closePreviewMenus, findPreviewControl, openPreviewMenu } from "./test-preview-controls";
 
 const PROJECT = "preview-body-fixture";
 
@@ -319,7 +320,7 @@ describe.each(HOSTS)("image projects in the $name", (host) => {
     await host.mount({ projectKind: "image", projectName: "My figure!" });
     const user = userEvent.setup();
 
-    await user.click(screen.getByLabelText(enPreview.actions.saveImage));
+    choosePreviewControl(enPreview.actions.saveImage);
     expect(screen.getByLabelText(enPreview.save.nameLabel)).toHaveValue("My-figure.png");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -329,9 +330,8 @@ describe.each(HOSTS)("image projects in the $name", (host) => {
 
   it("downloads the figure as a PNG where the user picks", async () => {
     await host.mount({ projectKind: "diagram", projectName: "Flow chart" });
-    const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: enPreview.actions.downloadImage }));
+    choosePreviewControl(enPreview.actions.downloadImage);
 
     await waitFor(() => expect(mocks.writeBytesFile).toHaveBeenCalledWith("/Users/me/Downloads/figure.png", expect.any(String)));
     expect(mocks.pickSavePath).toHaveBeenCalledWith({
@@ -345,11 +345,9 @@ describe.each(HOSTS)("image projects in the $name", (host) => {
 
   it("explains a failed figure download with and without detail", async () => {
     await host.mount({ projectKind: "image", projectName: "" });
-    const user = userEvent.setup();
-    const button = screen.getByRole("button", { name: enPreview.actions.downloadImage });
 
     mocks.writeBytesFile.mockRejectedValueOnce(new Error("disk full"));
-    await user.click(button);
+    choosePreviewControl(enPreview.actions.downloadImage);
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
         "download preview",
@@ -359,8 +357,9 @@ describe.each(HOSTS)("image projects in the $name", (host) => {
     );
 
     mocks.writeBytesFile.mockRejectedValueOnce({ code: 5 });
-    await waitFor(() => expect(button).toBeEnabled());
-    await user.click(button);
+    const item = findPreviewControl(enPreview.actions.downloadImage) as HTMLElement;
+    await waitFor(() => expect(item).not.toHaveAttribute("data-disabled"));
+    fireEvent.click(item);
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenLastCalledWith("download preview", { code: 5 }, enPreview.download.imageFailed),
     );
@@ -372,9 +371,8 @@ describe.each(HOSTS)("downloads in the $name", (host) => {
   it("explains a PDF download that failed with a plain message", async () => {
     mocks.pickSavePath.mockRejectedValueOnce("picker crashed");
     await host.mount();
-    const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
+    choosePreviewControl(enPreview.actions.downloadPdf);
 
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
@@ -435,7 +433,8 @@ describe.each(HOSTS)("viewer states in the $name", (host) => {
     const badge = await screen.findByTestId("preview-stale-badge");
     const announcement = `Stale, non-current PDF. ${enPreview.stale.explanation}`;
     expect(screen.getByText(announcement)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: enPreview.actions.downloadStalePdf })).toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.downloadStalePdf)).toBeInTheDocument();
+    closePreviewMenus();
 
     fireEvent.mouseEnter(badge.parentElement as HTMLElement);
     expect(
@@ -590,17 +589,14 @@ describe.each(HOSTS)("toolbar actions in the $name", (host) => {
       document.dispatchEvent(new Event("fullscreenchange"));
     });
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: enPreview.actions.fullscreen }));
-    });
-    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.hideToolbar }));
+    choosePreviewControl(enPreview.actions.fullscreen);
+    choosePreviewControl(enPreview.actions.hideToolbar);
     fireEvent.click(screen.getByRole("button", { name: enPreview.actions.showToolbar }));
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: enPreview.actions.exitFullscreen }));
-    });
+    choosePreviewControl(enPreview.actions.exitFullscreen);
 
     expect(document.exitFullscreen).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: enPreview.actions.fullscreen })).toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.fullscreen)).toBeInTheDocument();
+    closePreviewMenus();
   });
 
   it("opens the PDF settings and starts a presentation from the current page", async () => {
@@ -611,8 +607,8 @@ describe.each(HOSTS)("toolbar actions in the $name", (host) => {
     await user.click(screen.getByRole("button", { name: enPreview.actions.settings }));
     await waitFor(() => expect(openSettingsAt).toHaveBeenCalledWith("appearance", "pdf"));
 
-    await user.click(screen.getByRole("button", { name: enPreview.presentation.present }));
-    await user.click(await screen.findByRole("menuitem", { name: enPreview.presentation.presentFromStart }));
+    const modes = openPreviewMenu(enPreview.presentation.present);
+    fireEvent.click(within(modes).getByRole("menuitem", { name: enPreview.presentation.presentFromStart }));
     expect(mocks.present).toHaveBeenCalledWith(expect.objectContaining({ projectId: PROJECT, mainDoc: "main.tex", typst: false }));
   });
 
@@ -625,10 +621,21 @@ describe.each(HOSTS)("toolbar actions in the $name", (host) => {
       });
     });
 
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     fireEvent.click(await screen.findByRole("button", { name: enPreview.toolbar.askAi }));
 
     await waitFor(() => expect(mocks.askAi).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps the PDF settings button in the log view, where the PDF tools are gone", async () => {
+    await host.mount();
+    const openSettingsAt = vi.spyOn(useSettingsStore.getState(), "openSettingsAt");
+
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
+    expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: enPreview.search.open })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.settings }));
+    await waitFor(() => expect(openSettingsAt).toHaveBeenCalledWith("appearance", "pdf"));
   });
 });
 
@@ -636,9 +643,8 @@ describe("downloads outside the desktop app", () => {
   it("hands the PDF to the browser outside the desktop app", async () => {
     mocks.tauri.enabled = false;
     await HOSTS[0].mount({ projectName: "" });
-    const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
+    choosePreviewControl(enPreview.actions.downloadPdf);
 
     await waitFor(() =>
       expect(mocks.downloadBytes).toHaveBeenCalledWith(expect.any(Uint8Array), "application/pdf", "document.pdf"),
@@ -653,23 +659,32 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
     for (const label of [
       enPreview.outline.open,
       enPreview.search.open,
-      enPreview.pageLayout.single,
-      enPreview.pageLayout.double,
       enPreview.pages.previous,
       enPreview.pages.next,
       enPreview.pages.number,
+      enPreview.actions.invert,
+      enPreview.actions.fullscreen,
+      enPreview.actions.readerView,
+      enPreview.actions.rotate,
+      enPreview.presentation.present,
       enPreview.zoom.in,
       enPreview.zoom.out,
-      enPreview.actions.rotate,
-      enPreview.actions.invert,
-      enPreview.actions.readerView,
-      enPreview.actions.downloadPdf,
-      enPreview.actions.savePdf,
+      enPreview.toolbar.export,
+      enPreview.actions.settings,
       enPreview.viewer.scrollArea,
     ]) {
       expect(screen.getByLabelText(label), label).toBeInTheDocument();
     }
     expect(screen.getByText(enPreview.pages.ofTotal.replace("{{total}}", "3"))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: enPreview.pageLayout.single })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: enPreview.pageLayout.double })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("button", { name: enPreview.toolbar.more })).toBeNull();
+
+    const exported = openPreviewMenu(enPreview.toolbar.export);
+    for (const label of [enPreview.actions.downloadPdf, enPreview.actions.savePdf]) {
+      expect(within(exported).getByRole("menuitem", { name: label }), label).toBeInTheDocument();
+    }
+    closePreviewMenus();
   });
 
   it("zooms and rotates the document", async () => {
@@ -682,17 +697,19 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
     await waitFor(() => expect(mocks.viewer?.scale as number).toBeGreaterThan(initial));
     await user.click(screen.getByLabelText(enPreview.zoom.out));
     await waitFor(() => expect(mocks.viewer?.scale as number).toBe(initial));
-    await user.click(screen.getByLabelText(enPreview.actions.rotate));
+    choosePreviewControl(enPreview.actions.rotate);
     await waitFor(() => expect(mocks.viewer?.rotation).toBe(90));
   });
 
   it("presses the invert and reader toggles", async () => {
     await host.mount();
-    const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.invert));
-    await waitFor(() => expect(screen.getByLabelText(enPreview.actions.invert)).toHaveAttribute("aria-pressed", "true"));
-    await user.click(screen.getByLabelText(enPreview.actions.readerView));
-    await waitFor(() => expect(screen.getByLabelText(enPreview.actions.readerView)).toHaveAttribute("aria-pressed", "true"));
+    const invert = () => screen.getByRole("button", { name: enPreview.actions.invert });
+    fireEvent.click(invert());
+    await waitFor(() => expect(invert()).toHaveAttribute("aria-pressed", "true"));
+    const reader = () => screen.getByRole("button", { name: enPreview.actions.readerView });
+    expect(reader()).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(reader());
+    await waitFor(() => expect(reader()).toHaveAttribute("aria-pressed", "true"));
   });
 
   it("opens the outline panel and activates an entry", async () => {
@@ -722,7 +739,8 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
   it("steps a two-page spread by two pages", async () => {
     await host.mount();
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.pageLayout.double));
+    await user.click(screen.getByRole("button", { name: enPreview.pageLayout.double }));
+    await waitFor(() => expect(screen.getByRole("button", { name: enPreview.pageLayout.double })).toHaveAttribute("aria-pressed", "true"));
     await user.click(screen.getByLabelText(enPreview.pages.next));
     expect(mocks.gotoPage).toHaveBeenLastCalledWith(3);
   });
@@ -737,8 +755,7 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
   it("saves the PDF into the project, confirms it and refreshes the files", async () => {
     await host.mount();
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.savePdf));
-    await user.click(await screen.findByRole("menuitem", { name: enPreview.actions.savePdf }));
+    choosePreviewControl(enPreview.actions.savePdf);
     expect(await screen.findByLabelText(enPreview.save.nameLabel)).toHaveValue("Actions_fixture.pdf");
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mocks.saveFileBase64).toHaveBeenCalledWith(PROJECT, "Actions_fixture.pdf", expect.any(String)));
@@ -749,8 +766,7 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
   it("downloads the PDF where the user picks and shows it in its folder", async () => {
     mocks.pickSavePath.mockResolvedValue("/Users/me/Downloads/paper.pdf");
     await host.mount();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
+    choosePreviewControl(enPreview.actions.downloadPdf);
     await waitFor(() => expect(mocks.writeBytesFile).toHaveBeenCalledWith("/Users/me/Downloads/paper.pdf", expect.any(String)));
     const [, message, action] = mocks.toast.successUnique.mock.calls[0];
     expect(message).toBe(enPreview.download.pdfSaved.replace("{{name}}", "paper.pdf"));
@@ -762,7 +778,8 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
   it("names its window button for the window it is in", async () => {
     await host.mount();
     const label = host.window ? enAi.shell.dockBack : enPreview.actions.openWindow;
-    expect(screen.getAllByRole("button", { name: label }).length).toBeGreaterThan(0);
+    const tools = document.querySelector<HTMLElement>('[data-tour="project-preview-zoom"]') as HTMLElement;
+    expect(within(tools).getByRole("button", { name: label })).toBeInTheDocument();
   });
 });
 
@@ -782,7 +799,7 @@ describe.each(HOSTS)("empty and failed states in the $name", (host) => {
       offer: { kind: "engine-gap", projectId: PROJECT, findings: [] },
     });
     expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showPdf }));
+    fireEvent.click(screen.getByTestId("preview-mode-pdf"));
     expect(await screen.findByRole("alert")).toHaveTextContent("The build stopped.");
     fireEvent.click(screen.getByRole("button", { name: enPreview.actions.retryCompile }));
     await waitFor(() => expect(useCompileStore.getState().recompile).toHaveBeenCalled());
@@ -813,7 +830,8 @@ describe.each(HOSTS)("empty and failed states in the $name", (host) => {
     );
     expect(await screen.findByTitle("report.html", {}, { timeout: 10_000 })).toBeInTheDocument();
     expect(mocks.compiledHtmlPreviewUrl).toHaveBeenCalledWith(PROJECT, "report.qmd");
-    expect(screen.getByLabelText(enPreview.actions.saveHtml)).toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.saveHtml)).toBeInTheDocument();
+    closePreviewMenus();
   });
 
   it("asks for a compile before a web page's first build and shows the build as it runs", async () => {
@@ -849,8 +867,7 @@ describe("the same toolbar in both windows", () => {
 describe.each(HOSTS)("save failures in the $name", (host) => {
   async function save() {
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText(enPreview.actions.savePdf));
-    await user.click(await screen.findByRole("menuitem", { name: enPreview.actions.savePdf }));
+    choosePreviewControl(enPreview.actions.savePdf);
     await screen.findByLabelText(enPreview.save.nameLabel);
     await user.click(screen.getByRole("button", { name: "Save" }));
   }
@@ -881,7 +898,7 @@ describe.each(HOSTS)("an opened folder without a main document in the $name", (h
       { projectId: PROJECT, manifestHome: "device", tree },
       { status, failureReason, pdfBytes: null, lastCompileCheckpoint: null, lastAttemptIdentity: null },
     );
-    if (status === "error") fireEvent.click(await screen.findByRole("button", { name: enPreview.toolbar.showPdf }));
+    if (status === "error") fireEvent.click(await screen.findByTestId("preview-mode-pdf"));
   }
   const noMainText = () => enShell.openedFolder.noMain;
 

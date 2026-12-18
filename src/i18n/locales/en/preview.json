@@ -1,15 +1,15 @@
 {
   "toolbar": {
     "logs": "Logs",
-    "showLogs": "Show compile logs",
-    "showPdf": "Show PDF preview",
     "askAi": "Ask AI",
     "more": "More preview controls",
     "duration": "{{seconds}}s",
     "failed": "Failed",
     "compiledWithErrors": "Compiled with errors",
     "compiledWithWarnings": "Compiled with warnings",
-    "compiledSuccessfully": "Compiled successfully"
+    "compiledSuccessfully": "Compiled successfully",
+    "resultIn": "{{result}} in {{time}}",
+    "export": "Export"
   },
   "pageLayout": {
     "group": "Page layout",
@@ -77,16 +77,12 @@
   "actions": {
     "downloadImage": "Download image",
     "downloadPdf": "Download PDF",
-    "downloadDisplayedPdf": "Download displayed PDF",
     "downloadStalePdf": "Download stale, non-current PDF",
     "saveImage": "Save image to project",
     "savePdf": "Save PDF to project",
     "invert": "Invert PDF preview colors",
-    "restoreColors": "Restore colors",
     "readerView": "Reader view",
-    "exitReaderView": "Exit reader view",
     "rotate": "Rotate clockwise",
-    "rotateTooltip": "Rotate PDF clockwise (90°). Currently {{degrees}}°",
     "openWindow": "Open the PDF in a new window",
     "keepAbove": "Keep above the main window",
     "hideToolbar": "Hide toolbar",
@@ -308,5 +304,9 @@
     "end": "End presentation",
     "blank": "The audience screen is blank. Press B to show the slides.",
     "toggleBlank": "Blank the audience screen"
+  },
+  "modes": {
+    "label": "Preview mode",
+    "pdf": "PDF"
   }
 }

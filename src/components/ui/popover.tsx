@@ -34,6 +34,8 @@ interface PopoverProps {
   disabled?: boolean;
   openOnHover?: boolean;
   onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+  ignoreOutside?: string;
 }
 
 export function Popover({
@@ -51,7 +53,10 @@ export function Popover({
   disabled = false,
   openOnHover = false,
   onOpenAutoFocus,
+  onCloseAutoFocus,
+  ignoreOutside,
 }: Readonly<PopoverProps>) {
+  const kept = ignoreOutside ? `${NESTED_POPUP}, ${ignoreOutside}` : NESTED_POPUP;
   const [openState, setOpen] = useState(false);
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : openState;
@@ -123,7 +128,7 @@ export function Popover({
       onOpenChangeProp?.(false);
       settleClosed();
     },
-    { ignore: NESTED_POPUP },
+    { ignore: kept },
   );
 
   return (
@@ -172,12 +177,13 @@ export function Popover({
               if (openedByHover.current) event.preventDefault();
               else onOpenAutoFocus?.(event);
             }}
+            onCloseAutoFocus={onCloseAutoFocus}
             onPointerDownOutside={(event) => {
               if (closeOnClick) return;
               const target = event.target;
               if (
                 target instanceof Element &&
-                target.closest(NESTED_POPUP)
+                target.closest(kept)
               ) {
                 event.preventDefault();
               }
@@ -186,7 +192,7 @@ export function Popover({
               if (
                 !closeOnClick &&
                 event.target instanceof Element &&
-                event.target.closest(NESTED_POPUP)
+                event.target.closest(kept)
               ) {
                 event.preventDefault();
               }
@@ -195,7 +201,7 @@ export function Popover({
               if (
                 !closeOnClick &&
                 event.target instanceof Element &&
-                event.target.closest(NESTED_POPUP)
+                event.target.closest(kept)
               ) {
                 event.preventDefault();
               }

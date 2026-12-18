@@ -22,6 +22,7 @@ import {
   languageServiceAssistExtensions,
   openDocumentLinkTarget,
   signatureHelpFromValue,
+  typingPause,
 } from "./language-service-assist";
 
 const PROJECT = "project-assist";
@@ -428,6 +429,20 @@ describe("inlay hints, colour swatches and links", () => {
     expect(view.contentDOM.querySelectorAll(".cm-color-swatch")).toHaveLength(1);
   });
 
+  it("waits for the typing pause even when the service has the new text at once", async () => {
+    activate(TEXT);
+    client.requestDocumentColors.mockResolvedValue([]);
+    const view = editor(TEXT, 0);
+    await settle();
+    expect(client.requestDocumentColors).toHaveBeenCalledTimes(1);
+    view.dispatch({ changes: { from: TEXT.length, insert: "x" } });
+    activate(`${TEXT}x`);
+    await vi.advanceTimersByTimeAsync(399);
+    expect(client.requestDocumentColors).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(client.requestDocumentColors).toHaveBeenCalledTimes(2);
+  });
+
   it("survives failed decoration requests", async () => {
     useSettingsStore.setState({ typstInlayHints: true });
     activate(TEXT);
@@ -516,5 +531,21 @@ describe("opening document links", () => {
     expect(openDocumentLinkTarget("file:///project/a.typ")).toBe(true);
     await vi.advanceTimersByTimeAsync(0);
     expect(log.logError).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("typing pause", () => {
+  it("counts down from the last keystroke and never waits longer than the pause", () => {
+    vi.setSystemTime(10_000);
+    const pause = typingPause(300);
+    expect(pause.left()).toBe(0);
+    pause.typed();
+    expect(pause.left()).toBe(300);
+    vi.setSystemTime(10_200);
+    expect(pause.left()).toBe(100);
+    vi.setSystemTime(1_000);
+    expect(pause.left()).toBe(300);
+    vi.setSystemTime(10_300);
+    expect(pause.left()).toBe(0);
   });
 });

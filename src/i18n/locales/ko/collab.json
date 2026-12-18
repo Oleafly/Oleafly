@@ -212,7 +212,7 @@
   },
   "addServer": {
     "title": "공동 작업 서버 추가",
-    "description": "그룹에서 받은 주소를 입력하세요. 로그인하기 전에 Oleafly가 서버를 확인합니다.",
+    "description": "공동 작업 서버의 주소를 입력하세요. 직접 운영하는 서버나 초대받은 서버 모두 됩니다. 로그인하기 전에 Oleafly가 서버를 확인합니다.",
     "oleaflyDescription": "공개 Oleafly 서버",
     "addressLabel": "서버 주소",
     "addressPlaceholder": "collab.example.edu",

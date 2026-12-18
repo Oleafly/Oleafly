@@ -50,6 +50,7 @@ import {
 import { AppearanceSection } from "./AppearanceSection";
 import { ShortcutsSection } from "./ShortcutsSection";
 import { installCanvas } from "@/lib/test-canvas";
+import { layOutStrip } from "@/lib/test-scroll-geometry";
 
 beforeEach(() => {
   installCanvas(null);
@@ -84,6 +85,7 @@ describe("Appearance settings tabs", () => {
       openInTree: false,
       pdfDarkMode: "off",
       hoverPreview: false,
+      pdfReview: false,
       homeProjectLayout: "grid",
       terminalFontSize: 14,
       terminalFontFamily:
@@ -159,6 +161,28 @@ describe("Appearance settings tabs", () => {
     expect(useSettingsStore.getState()).toMatchObject({ pdfDarkMode: "off", hoverPreview: true });
   });
 
+  it("turns PDF review on and off from the PDF tab, and puts it back with the section's reset", async () => {
+    const user = userEvent.setup();
+    render(<AppearanceSection />);
+    await user.click(screen.getByRole("tab", { name: appearance.tabs.pdf }));
+
+    const review = screen.getByTestId("settings-pdf-review");
+    expect(review).toBe(screen.getByRole("switch", { name: appearance.preview.review.label }));
+    expect(review).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText(appearance.preview.review.description)).toBeInTheDocument();
+    expect(appearance.preview.review.description).not.toMatch(/beta/i);
+
+    await user.click(review);
+    expect(useSettingsStore.getState().pdfReview).toBe(true);
+    expect(localStorage.getItem("oleafly.pdfReview")).toBe("1");
+    expect(review).toHaveAttribute("aria-checked", "true");
+
+    act(() => useSettingsStore.getState().resetExperimentationPreferences());
+    expect(useSettingsStore.getState().pdfReview).toBe(true);
+    act(() => useSettingsStore.getState().resetAppearancePreferences());
+    expect(useSettingsStore.getState().pdfReview).toBe(false);
+  });
+
   it("sets dark mode for web pages in its own section of the PDF preview tab", async () => {
     useSettingsStore.getState().setHtmlDarkMode("follow");
     const user = userEvent.setup();
@@ -205,16 +229,17 @@ describe("Appearance settings tabs", () => {
 
     const appTab = screen.getByRole("tab", { name: appearance.tabs.app });
     const editorTab = screen.getByRole("tab", { name: appearance.tabs.editor });
-    const scrollIntoView = vi.fn();
-    editorTab.scrollIntoView = scrollIntoView;
-    appTab.focus();
-    fireEvent.keyDown(appTab, { key: "ArrowRight" });
+    const tabs = () => [...tabList.querySelectorAll('[role="tab"]')];
+    const restore = layOutStrip(tabList, tabs, { itemWidth: 150, viewWidth: 200 });
+    try {
+      appTab.focus();
+      fireEvent.keyDown(appTab, { key: "ArrowRight" });
 
-    await waitFor(() => expect(editorTab).toHaveAttribute("aria-selected", "true"));
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      inline: "nearest",
-    });
+      await waitFor(() => expect(editorTab).toHaveAttribute("aria-selected", "true"));
+      expect(tabList.scrollLeft).toBe((tabs().indexOf(editorTab) + 1) * 150 - 200);
+    } finally {
+      restore();
+    }
   });
 
   it("scrolls the tab strip horizontally with a mouse wheel", () => {

@@ -53,6 +53,16 @@ const DECORATION_TIMEOUT_MS = 5_000;
 const MAX_SIGNATURE_TEXT = 2_000;
 const MAX_HINTS = 2_000;
 
+export function typingPause(pauseMs: number) {
+  let typedAt = Number.NEGATIVE_INFINITY;
+  return {
+    typed: () => {
+      typedAt = Date.now();
+    },
+    left: () => Math.min(pauseMs, Math.max(0, typedAt + pauseMs - Date.now())),
+  };
+}
+
 function typstDocument(
   view: EditorView,
   feature: LanguageServiceFeature,
@@ -646,7 +656,8 @@ const documentDecorationsPlugin = ViewPlugin.define((view) => {
     timer = setTimeout(refresh, delay);
   };
 
-  const unsubscribeSession = subscribeInteractiveLanguageService(() => schedule(0));
+  const pause = typingPause(DOCUMENT_DECORATION_DELAY_MS);
+  const unsubscribeSession = subscribeInteractiveLanguageService(() => schedule(pause.left()));
   const unsubscribeSettings = useSettingsStore.subscribe((state, previous) => {
     if (state.typstInlayHints !== previous.typstInlayHints) schedule(0);
   });
@@ -657,6 +668,7 @@ const documentDecorationsPlugin = ViewPlugin.define((view) => {
   return {
     update(update: ViewUpdate) {
       if (update.docChanged) {
+        pause.typed();
         ++generation;
         abort?.abort();
         schedule(DOCUMENT_DECORATION_DELAY_MS);

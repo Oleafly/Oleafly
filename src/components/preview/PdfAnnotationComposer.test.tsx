@@ -63,16 +63,35 @@ describe("PdfAnnotationComposer", () => {
     expect(screen.getByRole("textbox")).toHaveValue("the bound holds for every n");
   });
 
-  it("ignores the save keys until there is something to save, and saves with or without acting", async () => {
+  it("ignores the save keys until there is something to save, and only saves a comment, Shift or not", async () => {
     const { onSave } = compose();
     const field = screen.getByRole("textbox");
     fireEvent.keyDown(field, { key: "Enter", metaKey: true });
     expect(onSave).not.toHaveBeenCalled();
     await userEvent.type(field, "Say why");
     fireEvent.keyDown(field, { key: "Enter", ctrlKey: true, shiftKey: true });
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith("act", "Say why"));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith("save", "Say why"));
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: strings.saveApply })).toBeNull();
+  });
+
+  it("saves and applies an edit with Shift, from the keys or its button", async () => {
+    const { onSave } = compose({ kind: "insert" });
+    const field = screen.getByRole("textbox");
+    await userEvent.type(field, "new words");
+    fireEvent.keyDown(field, { key: "Enter", metaKey: true, shiftKey: true });
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith("act", "new words"));
+  });
+
+  it("discards the draft from its button without saving, whatever was typed", async () => {
+    const { onSave, onClose } = compose();
+    const discard = screen.getByRole("button", { name: strings.discard });
+    expect(discard).toBeEnabled();
+    await userEvent.type(screen.getByRole("textbox"), "Never mind");
+    await userEvent.click(discard);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it("shows why a save failed and lets the person try again", async () => {
@@ -114,6 +133,7 @@ describe("PdfAnnotationComposer", () => {
     expect(screen.getByText("p. 2, source not found")).toBeTruthy();
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.getByRole("group", { name: strings.intentLabel })).toBeTruthy();
-    expect(screen.getByRole("button", { name: strings.saveRevise })).toBeDisabled();
+    expect(screen.getByRole("button", { name: strings.save })).toBeDisabled();
+    expect(screen.getByRole("button", { name: strings.discard })).toBeEnabled();
   });
 });

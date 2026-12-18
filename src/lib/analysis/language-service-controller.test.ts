@@ -28,15 +28,16 @@ import {
 } from "@/lib/analysis/language-service-actions";
 import { createProjectAnalysisStore } from "@/store/project-analysis";
 import { useIndexStore } from "@/store/project-index";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fileUriForProjectPath } from "@/lib/language-service";
-import { logError } from "@/lib/log";
+import { logError, logInfo } from "@/lib/log";
 import { LanguageServiceTimeoutError } from "@/lib/language-service/errors";
 import {
   DEFAULT_TYPST_LANGUAGE_SERVICE_SETTINGS,
   type LanguageServiceSettingsSource,
   type TypstLanguageServiceSettings,
 } from "@/lib/analysis/tinymist-configuration";
+import { wantInteractiveLanguageService } from "./interactive-language-service";
 import {
   BIBTEX_LOCAL_ONLY_ANALYSIS_REASON,
   LANGUAGE_SERVICE_DISPOSE_ANALYSIS_REASON,
@@ -51,7 +52,10 @@ import {
   type LifecycleLanguageServiceClient,
 } from "./language-service-controller";
 
-vi.mock("@/lib/log", () => ({ logError: vi.fn(() => Promise.resolve()) }));
+vi.mock("@/lib/log", () => ({
+  logError: vi.fn(() => Promise.resolve()),
+  logInfo: vi.fn(() => Promise.resolve()),
+}));
 
 class FakeClient implements LifecycleLanguageServiceClient {
   state: LanguageServiceClientState = "stopped";
@@ -87,6 +91,8 @@ class FakeClient implements LifecycleLanguageServiceClient {
     params: WorkspaceSymbolParams,
     options?: LanguageServiceRequestOptions,
   ) => Promise<JsonValue>;
+  quietFor?: () => number;
+  letGoAfter?: () => Promise<number | null>;
   private readonly listeners = new Set<LanguageServiceClientListener>();
   private readonly retainedListeners: LanguageServiceClientListener[] = [];
   private readonly versions = new Map<string, number>();
@@ -3514,5 +3520,197 @@ describe("LanguageServiceController setup verdict", () => {
     await typeAll(controller, ["Firs", "Fir"]);
 
     expect(installStatus).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("LanguageServiceController resting", () => {
+  const REST_CHECK_MS = 30_000;
+  const LIMIT_MS = 120_000;
+
+  beforeEach(() => {
+    vi.mocked(logInfo).mockClear();
+  });
+
+  function restingHarness() {
+    const scheduler = new FakeScheduler();
+    const use = { quietMs: 0, limitMs: null as number | null, asked: 0 };
+    const built = harness({
+      scheduler,
+      restartBaseDelayMs: 7,
+      restartStableWindowMs: 5,
+      configureClient: (client) => {
+        client.quietFor = () => use.quietMs;
+        client.letGoAfter = () => {
+          use.asked += 1;
+          return Promise.resolve(use.limitMs);
+        };
+      },
+    });
+    const check = async (delayMs = REST_CHECK_MS) => {
+      scheduler.runDelay(delayMs);
+      await new Promise((done) => setTimeout(done, 0));
+      await built.controller.whenIdle();
+    };
+    const rest = async () => {
+      built.controller.update(snapshot());
+      await built.controller.whenIdle();
+      use.limitMs = LIMIT_MS;
+      use.quietMs = LIMIT_MS;
+      await check();
+    };
+    return { ...built, scheduler, use, check, rest };
+  }
+
+  function edited(): LanguageServiceProjectSnapshot {
+    return snapshot({
+      files: {
+        "main.tex": { content: "\\input{chapter}" },
+        "chapter.tex": { content: "First and more" },
+        "refs.bib": { content: "@book{one}" },
+      },
+    });
+  }
+
+  it("lets go of a quiet server that holds a lot of memory and keeps what it published", async () => {
+    const { controller, store, clients, scheduler, use, check } = restingHarness();
+    controller.update(snapshot());
+    await controller.whenIdle();
+
+    use.quietMs = 10_000;
+    await check();
+    expect(use.asked).toBe(0);
+
+    use.quietMs = 60_000;
+    await check();
+    expect(use.asked).toBe(1);
+
+    use.limitMs = LIMIT_MS;
+    use.quietMs = 100_000;
+    await check();
+    expect(scheduler.pendingDelays).toContain(20_000);
+    expect(clients[0].stopCount).toBe(0);
+
+    use.quietMs = LIMIT_MS;
+    await check(20_000);
+    expect(clients[0].stopCount).toBe(1);
+    expect(clients[0].closes).toHaveLength(2);
+    expect(clients).toHaveLength(1);
+    expect(store.getState().snapshot.languageService).toMatchObject({
+      readiness: "ready",
+      failure: null,
+    });
+    expect(scheduler.pending).toBe(0);
+    expect(logInfo).toHaveBeenLastCalledWith(
+      "language service texlab",
+      expect.stringContaining("stopped after 120 quiet seconds"),
+    );
+  });
+
+  it("starts again on the next edit", async () => {
+    const { controller, store, clients, scheduler, rest } = restingHarness();
+    await rest();
+    expect(clients[0].stopCount).toBe(1);
+
+    controller.update(edited());
+    await controller.whenIdle();
+    expect(clients).toHaveLength(2);
+    expect(clients[1].opens.map((item) => item.text)).toContain("First and more");
+    expect(store.getState().snapshot.languageService.readiness).toBe("ready");
+    expect(scheduler.pendingDelays).toContain(REST_CHECK_MS);
+  });
+
+  it("starts again as soon as the editor is used, and only once", async () => {
+    const { controller, clients, rest } = restingHarness();
+    await rest();
+
+    wantInteractiveLanguageService();
+    wantInteractiveLanguageService();
+    await controller.whenIdle();
+    expect(clients).toHaveLength(2);
+    expect(clients[1].state).toBe("ready");
+
+    wantInteractiveLanguageService();
+    await controller.whenIdle();
+    expect(clients).toHaveLength(2);
+  });
+
+  it("keeps a server that was used while it was being asked about", async () => {
+    const { controller, clients, scheduler, use, check } = restingHarness();
+    controller.update(snapshot());
+    await controller.whenIdle();
+    use.limitMs = LIMIT_MS;
+    use.quietMs = LIMIT_MS;
+    clients[0].letGoAfter = () => {
+      use.quietMs = 0;
+      return Promise.resolve(LIMIT_MS);
+    };
+    await check();
+    expect(clients[0].stopCount).toBe(0);
+    expect(scheduler.pendingDelays).toContain(REST_CHECK_MS);
+
+    clients[0].letGoAfter = () => Promise.reject(new Error("backend gone"));
+    use.quietMs = LIMIT_MS;
+    await check();
+    expect(clients[0].stopCount).toBe(0);
+    expect(scheduler.pendingDelays).toContain(REST_CHECK_MS);
+  });
+
+  it("keeps a server that was used just before it would have been let go", async () => {
+    const { controller, clients, scheduler, use, check } = restingHarness();
+    controller.update(snapshot());
+    await controller.whenIdle();
+    use.limitMs = LIMIT_MS;
+    const answers = [LIMIT_MS, LIMIT_MS, 0];
+    clients[0].quietFor = () => answers.shift() ?? 0;
+    await check();
+    expect(clients[0].stopCount).toBe(0);
+    expect(scheduler.pendingDelays).toContain(REST_CHECK_MS);
+    expect(logInfo).not.toHaveBeenCalled();
+  });
+
+  it("stops checking a server that crashed or whose project closed", async () => {
+    const { controller, clients, scheduler } = restingHarness();
+    controller.update(snapshot());
+    await controller.whenIdle();
+    clients[0].exitUnexpectedly();
+    expect(scheduler.pendingDelays).toEqual([7]);
+
+    scheduler.runNext();
+    await controller.whenIdle();
+    expect(scheduler.pendingDelays).toContain(REST_CHECK_MS);
+    controller.update(snapshot({ projectId: "" }));
+    await controller.whenIdle();
+    expect(scheduler.pending).toBe(0);
+  });
+
+  it("stays stopped when the editor is used after its project closed", async () => {
+    const { controller, clients, rest } = restingHarness();
+    await rest();
+    controller.update(snapshot({ projectId: "" }));
+    await controller.whenIdle();
+
+    wantInteractiveLanguageService();
+    await controller.whenIdle();
+    expect(clients).toHaveLength(1);
+  });
+
+  it("says so when the server it let go of cannot be stopped", async () => {
+    const { controller, store, clients, use, check } = restingHarness();
+    controller.update(snapshot());
+    await controller.whenIdle();
+    clients[0].stopFailures = 2;
+    use.limitMs = LIMIT_MS;
+    use.quietMs = LIMIT_MS;
+    await check();
+    expect(store.getState().snapshot.languageService).toMatchObject({
+      readiness: "unavailable",
+      reason: LANGUAGE_SERVICE_DISPOSE_ANALYSIS_REASON,
+    });
+    expect(logInfo).not.toHaveBeenCalled();
+
+    controller.retry();
+    await controller.whenIdle();
+    expect(clients).toHaveLength(2);
+    expect(store.getState().snapshot.languageService.readiness).toBe("ready");
   });
 });

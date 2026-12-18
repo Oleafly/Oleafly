@@ -289,4 +289,69 @@ for (const browserType of [chromium, webkit]) {
       await browser.close();
     }
   });
+
+  test(`${browserType.name()}: a ticked checkbox in Settings keeps its fill after the pointer leaves`, async () => {
+    // Ignored on purpose when that Playwright browser was never downloaded on this runner.
+    test.skip(!existsSync(browserType.executablePath()), "Browser executable is not installed");
+    const browser = await browserType.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1200, height: 950 } });
+      await setup(page);
+      await page.getByTestId("settings-section-ai").click();
+      await page.getByTestId("ai-settings-tab-instructions").click();
+      const capture = page.locator("#ai-pdf-capture");
+      await expect(capture).toHaveAttribute("data-state", "checked");
+      await capture.hover();
+      await page.mouse.move(600, 20);
+      await expect
+        .poll(() =>
+          capture.evaluate((box) => {
+            const style = getComputedStyle(box);
+            return style.backgroundColor === style.borderTopColor;
+          }),
+        )
+        .toBe(true);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  test(`${browserType.name()}: picking a tab never scrolls the Settings page, so its tab strip stays put`, async () => {
+    // Ignored on purpose when that Playwright browser was never downloaded on this runner.
+    test.skip(!existsSync(browserType.executablePath()), "Browser executable is not installed");
+    const browser = await browserType.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1100, height: 700 } });
+      await setup(page);
+      await page.getByTestId("settings-section-integrations").click();
+      const body = page.getByTestId("settings-body");
+      const strip = body.getByRole("tablist").first();
+      const restingTop = async () => {
+        let last = -1;
+        await expect
+          .poll(async () => {
+            const top = (await strip.boundingBox())?.y ?? -1;
+            const still = top === last;
+            last = top;
+            return still;
+          })
+          .toBe(true);
+        return last;
+      };
+      const top = await restingTop();
+      expect(top).toBeGreaterThan(0);
+
+      await page.getByTestId("integrations-tab-oleafly-mcp").click();
+      const clients = page.getByTestId("mcp-client-tab-strip");
+      await expect(clients).toBeAttached();
+      expect((await clients.boundingBox())?.y).toBeGreaterThan(700);
+      expect(await restingTop()).toBe(top);
+      expect(await body.evaluate((element) => element.scrollTop)).toBe(0);
+
+      await page.getByTestId("integrations-tab-git-hosting").click();
+      expect(await restingTop()).toBe(top);
+    } finally {
+      await browser.close();
+    }
+  });
 }

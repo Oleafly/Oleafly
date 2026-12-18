@@ -1,8 +1,6 @@
 {
   "toolbar": {
-    "region": "Merkitse alue",
-    "list": "Merkinnät ({{n}})",
-    "hide": "Piilota merkinnät"
+    "region": "Merkitse alue"
   },
   "markBadge": "Merkintä {{label}}",
   "composer": {
@@ -47,7 +45,7 @@
     "commentsClosed": "Kommentit eivät ole tällä hetkellä käytettävissä tässä projektissa.",
     "cancel": "Peruuta",
     "save": "Tallenna",
-    "saveRevise": "Tallenna ja muotoile uudelleen",
+    "discard": "Hylkää",
     "saveApply": "Tallenna ja ota käyttöön",
     "saving": "Tallennetaan",
     "notSaved": "Ei tallennettu.",

@@ -67,9 +67,8 @@ async function shot(page: Page, info: TestInfo, name: string) {
 }
 
 async function chooseView(preview: FrameLocator, view: "preview" | "diff" | "both") {
-  await preview.getByTestId("pdf-review-view-trigger").click();
   await preview.getByTestId(`pdf-review-view-${view}`).click();
-  await expect(preview.getByTestId("pdf-review-view-trigger")).toHaveAttribute("data-value", view);
+  await expect(preview.getByTestId("pdf-review-view")).toHaveAttribute("data-value", view);
 }
 
 function bar(preview: FrameLocator) {
@@ -78,7 +77,7 @@ function bar(preview: FrameLocator) {
 
 async function openTurnReview(page: Page, windows: Windows) {
   await windows.main.getByTestId("open-turn-review").click();
-  await expect(windows.preview.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+  await expect(windows.preview.getByTestId("pdf-review-view")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => windows.preview.locator(".pdf-mark").count(), { timeout: 30_000 }).toBeGreaterThan(0);
   await expect(bar(windows.preview)).toBeVisible();
   const state = await backend(page);
@@ -180,7 +179,7 @@ test("every review action works in the detached window, and the main window neve
   await expect(preview.locator("#pdf-review-panel")).toBeVisible({ timeout: 30_000 });
 
   await preview.getByRole("button", { name: "End review" }).click();
-  await expect(preview.getByTestId("pdf-review-view-trigger")).toHaveCount(0);
+  await expect(preview.getByTestId("pdf-review-view")).toHaveCount(0);
   await expect.poll(() => mainCall(mainFrame, "review")).toBeNull();
   const after = await backend(page);
   expect(after.closed).toEqual([]);
@@ -192,7 +191,7 @@ test("every review action works in the detached window, and the main window neve
 test("a task review shows the task's PDF in the detached window and applies from there", async ({ page }, info) => {
   const windows = await openHarness(page, { scenario: "task" });
   await windows.main.getByTestId("open-task-review").click();
-  await expect(windows.preview.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+  await expect(windows.preview.getByTestId("pdf-review-view")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => windows.preview.locator(".pdf-mark").count(), { timeout: 30_000 }).toBeGreaterThan(0);
   await expect.poll(async () => (await backend(page)).kept).toBe(true);
   await pressInPreview(windows, "o");
@@ -200,7 +199,7 @@ test("a task review shows the task's PDF in the detached window and applies from
   await shot(page, info, "task-1-original");
   await windows.preview.getByRole("button", { name: /Apply/ }).click();
   await expect.poll(() => mainCall<{ taskId: string }[]>(windows.mainFrame, "applied")).toHaveLength(1);
-  await expect(windows.preview.getByTestId("pdf-review-view-trigger")).toHaveCount(0);
+  await expect(windows.preview.getByTestId("pdf-review-view")).toHaveCount(0);
   await expect(windows.preview.getByText(/applied/i)).toBeVisible();
 });
 
@@ -233,7 +232,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.locator("iframe[data-frame=main]").screenshot({ path: info.outputPath(`task-1-review-tab-${theme}.png`) });
 
     await review.getByTestId("research-task-review-pdf").click();
-    await expect(windows.preview.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+    await expect(windows.preview.getByTestId("pdf-review-view")).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => windows.preview.locator(".pdf-mark").count(), { timeout: 30_000 }).toBeGreaterThan(0);
     await chooseView(windows.preview, "both");
     await windows.preview.getByRole("button", { name: "Accept all" }).click({ timeout: 10_000 });
@@ -256,7 +255,6 @@ for (const theme of ["light", "dark"] as const) {
 test("Both turns off in a narrow detached window and says why only on hover", async ({ page }, info) => {
   const windows = await openHarness(page, { width: 640 });
   await openTurnReview(page, windows);
-  await windows.preview.getByTestId("pdf-review-view-trigger").click();
   const both = windows.preview.getByTestId("pdf-review-view-both");
   await expect(both).toHaveAttribute("aria-disabled", "true");
   await expect(both).not.toContainText("Widen");
@@ -272,11 +270,11 @@ test("a review survives the window reloading and docking back mid-review", async
   await expect.poll(async () => (await backend(page)).decisions.u0?.decision).toBe("accept");
   await windows.previewFrame.evaluate(() => location.reload());
   const reloaded = page.frameLocator("iframe[data-frame=preview]");
-  await expect(reloaded.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+  await expect(reloaded.getByTestId("pdf-review-view")).toBeVisible({ timeout: 30_000 });
   await expect(reloaded.locator('[data-testid="pdf-review-bar"][aria-label^="Change"]')).toBeVisible({ timeout: 30_000 });
   await mainCall(windows.mainFrame, "dockBack");
   await expect(windows.main.getByTestId("preview-pane")).toBeVisible();
-  await expect(windows.main.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+  await expect(windows.main.getByTestId("pdf-review-view")).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => windows.main.locator(".pdf-mark").count(), { timeout: 30_000 }).toBeGreaterThan(0);
   expect((await backend(page)).decisions.u0?.decision).toBe("accept");
 });
@@ -397,11 +395,20 @@ for (const width of [900, 1400]) {
 test("the detached window keeps itself above its project window by default and can stop", async ({ page }) => {
   test.skip(process.platform !== "darwin", "Only macOS lets the PDF window keep itself above its project window");
   const windows = await openHarness(page);
-  await windows.preview.getByRole("button", { name: "More" }).first().click();
-  const item = windows.preview.getByRole("menuitemcheckbox", { name: /Keep above the main window/ });
-  await expect(item).toHaveAttribute("aria-checked", "true");
-  await item.click();
-  await expect(item).toHaveAttribute("aria-checked", "false");
+  const button = windows.preview.getByRole("button", { name: "Keep above the main window" });
+  if ((await button.count()) > 0) {
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+  } else {
+    const more = windows.preview.getByRole("button", { name: "More preview controls" });
+    const item = windows.preview.getByRole("menuitemcheckbox", { name: /Keep above the main window/ });
+    await more.click();
+    await expect(item).toHaveAttribute("aria-checked", "true");
+    await item.click();
+    await more.click();
+    await expect(item).toHaveAttribute("aria-checked", "false");
+  }
   const calls = await page.evaluate(() =>
     (window as unknown as { __twoWindow: { state: { calls: { frame: string; cmd: string }[] } } }).__twoWindow.state.calls,
   );
@@ -411,7 +418,7 @@ test("the detached window keeps itself above its project window by default and c
 test("the annotations list docks beside the page in the main window, title whole, and leaves the page uncovered", async ({ page }) => {
   const windows = await openHarness(page, { extra: "&pane=1&notes=1&mw=900" });
   await expect(windows.main.getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready", { timeout: 30_000 });
-  await windows.main.getByRole("button", { name: /^Annotations \(/ }).click();
+  await windows.main.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
   const panel = windows.main.locator("#pdf-annotations-panel");
   await expect(panel).toBeVisible();
   const [scroller, docked] = await Promise.all([windows.main.locator("[data-pdf-scroll-root]").boundingBox(), panel.boundingBox()]);
@@ -482,7 +489,7 @@ function annotationsPanel(frame: FrameLocator) {
 }
 
 async function openAnnotations(frame: FrameLocator) {
-  await frame.getByRole("button", { name: /^Annotations \(/ }).click();
+  await frame.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
   await expect(annotationsPanel(frame)).toBeVisible();
 }
 
@@ -558,7 +565,7 @@ for (const theme of ["light", "dark"] as const) {
     await bar(preview).getByRole("button", { name: "Accept change 1" }).click();
     await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a5")?.status).toBe("resolved");
     await preview.getByRole("button", { name: "End review" }).click();
-    await expect(preview.getByTestId("pdf-review-view-trigger")).toHaveCount(0);
+    await expect(preview.getByTestId("pdf-review-view")).toHaveCount(0);
     await expect.poll(() => preview.locator(".pdf-mark[data-mark-id='a5']").count()).toBe(0);
     await openAnnotations(preview);
     const panel = annotationsPanel(preview);
@@ -599,11 +606,14 @@ test("every annotation action works in the detached window", async ({ page }, in
   const choose = (number: number) => panel.getByRole("button", { name: new RegExp(`^Show annotation ${number} on the PDF`) }).click();
   const panelAction = async (name: string) => {
     const direct = panel.getByRole("button", { name, exact: true });
-    if (await direct.isVisible()) {
-      await direct.click();
-      return;
-    }
-    await panel.getByRole("button", { name: "More", exact: true }).click();
+    const more = panel.getByRole("button", { name: "More", exact: true });
+    await expect(direct.or(more).first()).toBeVisible();
+    const pressed = await direct.click({ timeout: 2_000 }).then(
+      () => true,
+      () => false,
+    );
+    if (pressed) return;
+    await more.click();
     await preview.getByRole("menuitem", { name }).click();
   };
   const act = async (number: number, name: string) => {
@@ -634,9 +644,9 @@ test("every annotation action works in the detached window", async ({ page }, in
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a4")?.placement).toBe("placed");
   await shot(page, info, "annotation-actions-2-panel");
 
-  await preview.getByRole("button", { name: "Hide annotations" }).click();
+  await preview.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
   await expect(preview.locator(".pdf-mark")).toHaveCount(0);
-  await preview.getByRole("button", { name: "Hide annotations" }).click();
+  await preview.getByRole("button", { name: /^Annotations( \S+)?$/ }).click();
   await expect.poll(() => preview.locator(".pdf-mark").count()).toBeGreaterThan(0);
 
   await panelAction("Export PDF with annotations");

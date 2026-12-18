@@ -44,6 +44,8 @@ import { loadPacks, refreshPackCatalogInBackground } from "@/store/template-pack
 import { takeTemplateLink, useTemplateLinkStore, type PendingTemplateLink } from "@/store/template-link";
 import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/ui/download-button";
+import { Collapse } from "@/components/ui/collapse";
+import { InfoNote } from "@/components/ui/info-hint";
 
 function refreshFontUsers() {
   void useFontPacksStore.getState().load();
@@ -406,9 +408,7 @@ export function DownloadsSection() {
         </>
       )}
 
-      <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
-        {t(($) => $.settings.downloads.fonts.engineNote)}
-      </p>
+      <InfoNote>{t(($) => $.settings.downloads.fonts.engineNote)}</InfoNote>
       </TabsContent>
 
       <TabsContent value="templates" className="flex flex-col gap-5">
@@ -454,55 +454,53 @@ export function DownloadsSection() {
             <FileUp className="size-3.5" /> {t(($) => $.settings.downloads.yourTemplates.import)}
           </Button>
         </div>
-        {ownOpen && (
-          <div className="border-t">
-            {ownTemplates.length === 0 ? (
-              <EmptyState
-                size="compact"
-                className="px-3 py-6"
-                icon={<EmptyArt name="templates" className="max-w-[10rem]" />}
-                description={t(($) => $.settings.downloads.yourTemplates.empty)}
-              />
-            ) : (
-              ownTemplates.map((template) => (
-                <div
-                  key={template.id}
-                  data-testid={`your-template-row-${template.id}`}
-                  className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0"
-                >
-                  {ownPreviews[template.id] ? (
-                    <img
-                      src={ownPreviews[template.id]}
-                      alt={""}
-                      className="h-14 w-11 shrink-0 rounded border border-black/10 bg-white object-cover object-top shadow-sm"
-                    />
-                  ) : (
-                    <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded border bg-muted">
-                      <FileText className="size-4 text-muted-foreground" />
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{template.name}</span>
-                    <p className="truncate text-[0.6875rem] text-muted-foreground">
-                      {template.description ||
-                        ((template.category || "") === "AI Generated"
-                          ? t(($) => $.settings.downloads.yourTemplates.aiDescription)
-                          : t(($) => $.settings.downloads.yourTemplates.customDescription))}
-                    </p>
-                  </div>
-                  <Button variant="secondary" size="sm" danger
-                    type="button"
-                    data-testid={`your-template-delete-${template.id}`}
-                    onClick={() => setOwnConfirm(template)}
-                    disabled={ownBusy}
-                  >
-                    <Trash2 className="size-3.5" /> {t(($) => $.common.actions.delete)}
-                  </Button>
+        <Collapse open={ownOpen} className="border-t">
+          {ownTemplates.length === 0 ? (
+            <EmptyState
+              size="compact"
+              className="px-3 py-6"
+              icon={<EmptyArt name="templates" className="max-w-[10rem]" />}
+              description={t(($) => $.settings.downloads.yourTemplates.empty)}
+            />
+          ) : (
+            ownTemplates.map((template) => (
+              <div
+                key={template.id}
+                data-testid={`your-template-row-${template.id}`}
+                className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0"
+              >
+                {ownPreviews[template.id] ? (
+                  <img
+                    src={ownPreviews[template.id]}
+                    alt={""}
+                    className="h-14 w-11 shrink-0 rounded border border-black/10 bg-white object-cover object-top shadow-sm"
+                  />
+                ) : (
+                  <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded border bg-muted">
+                    <FileText className="size-4 text-muted-foreground" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{template.name}</span>
+                  <p className="truncate text-[0.6875rem] text-muted-foreground">
+                    {template.description ||
+                      ((template.category || "") === "AI Generated"
+                        ? t(($) => $.settings.downloads.yourTemplates.aiDescription)
+                        : t(($) => $.settings.downloads.yourTemplates.customDescription))}
+                  </p>
                 </div>
-              ))
-            )}
-          </div>
-        )}
+                <Button variant="secondary" size="sm" danger
+                  type="button"
+                  data-testid={`your-template-delete-${template.id}`}
+                  onClick={() => setOwnConfirm(template)}
+                  disabled={ownBusy}
+                >
+                  <Trash2 className="size-3.5" /> {t(($) => $.common.actions.delete)}
+                </Button>
+              </div>
+            ))
+          )}
+        </Collapse>
       </div>
       </>
       )}

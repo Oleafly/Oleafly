@@ -127,6 +127,7 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { emitTo, listen } from "@tauri-apps/api/event";
 import userEvent from "@testing-library/user-event";
 import { PreviewWindow } from "./PreviewWindow";
+import { choosePreviewControl, findPreviewControl } from "./test-preview-controls";
 import { PREVIEW_PROTOCOL } from "@/lib/preview-protocol";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { FORWARD_HOLD_MS } from "@/lib/preview-forward";
@@ -344,7 +345,7 @@ describe("source and PDF navigation in the PDF window", () => {
     await showBuild();
     await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
     act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     expect(await screen.findByTestId("compile-log-scroll")).toBeInTheDocument();
     act(() => mocks.listeners.get("preview:show")?.({ payload: { v: PREVIEW_PROTOCOL, projectId: "beta", epoch: "e", seq: 1, tab: "pdf" } }));
     expect(screen.getByTestId("compile-log-scroll")).toBeInTheDocument();
@@ -356,7 +357,7 @@ describe("source and PDF navigation in the PDF window", () => {
     await showBuild();
     await vi.waitFor(() => expect(mocks.listeners.has("preview:reveal")).toBe(true));
     act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
-    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    fireEvent.click(screen.getByTestId("preview-mode-logs"));
     expect(await screen.findByTestId("compile-log-scroll")).toBeInTheDocument();
     vi.mocked(emitTo).mockClear();
     act(() => mocks.listeners.get("preview:reveal")?.({ payload: { v: PREVIEW_PROTOCOL, projectId: "beta", epoch: "e", seq: 1, reveal: "r0", page: 2, waitMs: 0 } }));
@@ -528,7 +529,7 @@ describe("detached preview request identity", () => {
     expect(mocks.readCompiledPdf).not.toHaveBeenCalled();
     act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...snapshot, previewState: successState("alpha", 1, 1) } }));
     await screen.findByTestId("detached-pdf-bytes");
-    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String));
     expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("1");
   });
 
@@ -570,7 +571,7 @@ describe("detached preview request identity", () => {
     render(<PreviewWindow />);
     emitRefresh(successState("alpha", 1, 1));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String)),
     );
     alpha.resolve(buffer(1));
     await screen.findByText("1");
@@ -581,7 +582,7 @@ describe("detached preview request identity", () => {
 
     emitRefresh(successState("beta", 2, 2));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta", expect.any(String)),
     );
     beta.resolve(buffer(2));
     await screen.findByText("2");
@@ -593,18 +594,16 @@ describe("detached preview request identity", () => {
     emitRefresh(successState("alpha", 1, 1));
     await screen.findByText("1");
 
-    fireEvent.click(
-      screen.getByRole("button", { name: enPreview.actions.readerView }),
-    );
+    const readerView = () => screen.getByRole("button", { name: enPreview.actions.readerView });
+    fireEvent.click(readerView());
     expect(screen.getByTestId("detached-pdf-bytes")).toHaveAttribute(
       "data-screen-reader-mode",
       "true",
     );
+    expect(readerView()).toHaveAttribute("aria-pressed", "true");
 
     emitProject("beta");
-    expect(
-      screen.getByRole("button", { name: enPreview.actions.readerView }),
-    ).toHaveAttribute("aria-pressed", "false");
+    expect(readerView()).toHaveAttribute("aria-pressed", "false");
   });
 
   it("keeps project B when its load finishes before the older project A request", async () => {
@@ -616,12 +615,12 @@ describe("detached preview request identity", () => {
     render(<PreviewWindow />);
     emitRefresh(successState("alpha", 1, 1));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha", expect.any(String)),
     );
     emitProject("beta");
     emitRefresh(successState("beta", 2, 2));
     await vi.waitFor(() =>
-      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta"),
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta", expect.any(String)),
     );
     beta.resolve(buffer(2));
     await screen.findByText("2");
@@ -713,12 +712,8 @@ it("navigates by a full spread after layout changes", async () => {
       harnessBytes={new Uint8Array([7])}
     />,
   );
-  await vi.waitFor(() =>
-    expect(
-      screen.getByLabelText(enPreview.pageLayout.double),
-    ).toBeInTheDocument(),
-  );
-  fireEvent.click(screen.getByLabelText(enPreview.pageLayout.double));
+  await vi.waitFor(() => expect(screen.getByLabelText(enPreview.pages.next)).toBeEnabled());
+  choosePreviewControl(enPreview.pageLayout.double);
   fireEvent.click(screen.getByLabelText(enPreview.pages.next));
   expect(mocks.gotoPage).toHaveBeenCalledWith(3);
 });
@@ -774,19 +769,17 @@ describe("detached preview of a notebook", () => {
     const user = userEvent.setup();
     expect(screen.queryByRole("button", { name: enPreview.zoom.in })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: enPreview.actions.downloadPageAsPdf }));
+    choosePreviewControl(enPreview.actions.downloadPageAsPdf);
     expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
       v: PREVIEW_PROTOCOL,
       projectId: "alpha",
       action: "export-page-pdf",
       mainDocument: "report.qmd",
     });
-    await user.click(screen.getByRole("button", { name: enPreview.actions.copyPath }));
+    choosePreviewControl(enPreview.actions.copyPath);
     expect(mocks.copyOutputPath).toHaveBeenCalledExactlyOnceWith("alpha", "report.qmd", true);
 
-    await user.click(screen.getByRole("button", { name: enPreview.actions.saveHtml }));
-    const saveMenuItem = await screen.findByRole("menuitem", { name: enPreview.actions.saveHtml });
-    await user.click(saveMenuItem);
+    choosePreviewControl(enPreview.actions.saveHtml);
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("textbox")).toHaveValue("document.html");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -801,7 +794,7 @@ describe("detached preview of a notebook", () => {
     await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
     act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...quartoWorkspace, pageSavable: false } }));
     await screen.findByTitle("report.html");
-    expect(screen.queryByRole("button", { name: enPreview.actions.saveHtml })).not.toBeInTheDocument();
+    expect(findPreviewControl(enPreview.actions.saveHtml)).toBeNull();
   });
 
   it("shows the built page, opens it in the browser and sends the code choice to the main window", async () => {
@@ -814,7 +807,7 @@ describe("detached preview of a notebook", () => {
       "src",
       `http://127.0.0.1:4321/0123abcd/report.html?v=${Date.UTC(2026, 9, 24, 9)}`,
     );
-    await user.click(screen.getByRole("button", { name: enPreview.html.open }));
+    choosePreviewControl(enPreview.html.open);
     expect(mocks.openCompiledHtml).toHaveBeenCalledExactlyOnceWith("alpha", "report.qmd");
 
     await user.click(screen.getByLabelText(enShell.compile.options));

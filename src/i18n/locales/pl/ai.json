@@ -374,12 +374,6 @@
     "messages_other": "{{count}} wiadomości",
     "deleteAriaLabel": "Usuń {{title}}",
     "deleteTitle": "Usuń czat",
-    "relative": {
-      "justNow": "przed chwilą",
-      "minutes": "{{count}} min temu",
-      "hours": "{{count}} godz. temu",
-      "days": "{{count}} dni temu"
-    },
     "skipped_one": "Nie udało się wczytać {{count}} czatu. Nadal jest na dysku.",
     "skipped_few": "Nie udało się wczytać {{count}} czatów. Nadal są na dysku.",
     "skipped_many": "Nie udało się wczytać {{count}} czatów. Nadal są na dysku.",
@@ -419,6 +413,9 @@
       "literatureSearch": "Szuka artykułów w OpenAlex według słów kluczowych, bez potrzeby klucza.",
       "verifyCitation": "Zamienia DOI lub tytuł w zweryfikowany wpis BibTeX przez doi.org lub Crossref.",
       "projectLibrarySearch": "Przeszukuje własny tekst i notatki projektu według słów kluczowych.",
+      "listResearchRoots": "Wyświetla foldery badawcze połączone z tym projektem.",
+      "listResearchRootFiles": "Wyświetla pliki w połączonym folderze badawczym.",
+      "readResearchRootFile": "Odczytuje plik tekstowy w połączonym folderze badawczym.",
       "previewFigure": "Renderuje rysunek TikZ lub CeTZ osobno i pokazuje wynik w czacie.",
       "insertFigure": "Wstawia gotowy rysunek w miejscu kursora wraz z podpisem i etykietą oraz zapisuje plik PNG w katalogu figures/.",
       "loadImage": "Ogląda obraz, który już jest w projekcie.",
@@ -442,8 +439,6 @@
       "importOverleafProjects": "Importuje projekty Overleaf do biblioteki razem z kompilatorem i plikiem głównym.",
       "openOverleafLive": "Otwiera projekt Overleaf do edycji na żywo, a jeśli nie ma go jeszcze w bibliotece, najpierw go importuje."
     },
-    "disableAll": "Wyłącz wszystkie",
-    "emptyContext": "W tym kontekście nie ma dostępnych narzędzi.",
     "enableAll": "Włącz wszystkie",
     "enableTool": "Włącz {{name}}",
     "enabledCount": "włączono {{enabled}} z {{total}}",
@@ -458,7 +453,6 @@
       "skills": "Umiejętności",
       "system": "System"
     },
-    "managerHeading": "Narzędzia",
     "noDescription": "Nie podano opisu.",
     "notes": {
       "latexOnly": "Tylko projekty LaTeX",
@@ -468,15 +462,7 @@
       "overleafLiveSetting": "Wymaga ustawienia Edycja na żywo z Overleaf w sekcji Eksperymenty"
     },
     "sourceGroups": {
-      "figure": "Rysunek",
-      "mcp": "MCP",
-      "project": "Narzędzia projektu",
-      "skills": "Umiejętności"
-    },
-    "table": {
-      "tool": "Narzędzie",
-      "whatItDoes": "Co robi",
-      "asksFirst": "Pyta najpierw"
+      "mcp": "MCP"
     }
   },
   "toolCard": {
@@ -797,10 +783,6 @@
     "recentStaleTitle": "Rozpoczęty na starszej wersji projektu",
     "recentUntitled": "Nowy czat",
     "recentStaleBadge": "Starsza wersja",
-    "recentMessages_one": "{{count}} wiad.",
-    "recentMessages_few": "{{count}} wiad.",
-    "recentMessages_many": "{{count}} wiad.",
-    "recentMessages_other": "{{count}} wiad.",
     "showAllHistory": "Pokaż całą historię ({{count}})"
   },
   "research": {

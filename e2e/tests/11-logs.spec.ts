@@ -25,13 +25,13 @@ async function recoverDocument(tauriPage: Page) {
 
 async function showCompileLogs(tauriPage: Page) {
   const logsOpen = await tauriPage.evaluate<boolean>(
-    `document.querySelector('[data-tour="project-compile-logs"] button')?.getAttribute('aria-pressed') === 'true'`,
+    `document.querySelector('[data-testid="preview-mode-logs"]')?.getAttribute('aria-checked') === 'true'`,
   );
   if (!logsOpen) {
-    await tauriPage.click('[aria-label="Show compile logs"]');
+    await tauriPage.click('[data-testid="preview-mode-logs"]');
   }
-  await expect(tauriPage.locator('[aria-label="Show PDF preview"]')).toHaveAttribute(
-    "aria-pressed",
+  await expect(tauriPage.locator('[data-testid="preview-mode-logs"]')).toHaveAttribute(
+    "aria-checked",
     "true",
   );
 }

@@ -22,6 +22,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { SectionLabel } from "./ProjectInfo";
+import { Collapse } from "@/components/ui/collapse";
 
 type InsightList = "headings" | "figures" | "tables" | "equations" | "labels" | "citations" | "todos";
 
@@ -176,7 +177,7 @@ function ListRow({
         <span className="min-w-0 flex-1 truncate text-muted-foreground">{label}</span>
         {value}
       </button>
-      {open && <div className="pb-1.5">{children}</div>}
+      <Collapse open={open} className="pb-1.5">{children}</Collapse>
     </div>
   );
 }

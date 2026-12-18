@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { aiAgentsTarget, aiSettingsDestination, SAVED_INSTRUCTIONS_TARGET } from "./ai-settings-navigation";
+import {
+  AI_SETTINGS_TABS,
+  aiAgentsTarget,
+  aiSettingsDestination,
+  DESKTOP_APPS_TARGET,
+  SAVED_INSTRUCTIONS_TARGET,
+} from "./ai-settings-navigation";
 
 describe("AI settings navigation", () => {
   it("routes approval links to the project rules on the Providers tab", () => {
@@ -32,6 +38,12 @@ describe("AI settings navigation", () => {
   it("opens the Tools tab from the ai-tools link", () => {
     expect(aiSettingsDestination("ai-tools")).toEqual({ tab: "tools" });
   });
+
+  it("opens the Computer Use tab, which sits after Tools", () => {
+    expect(aiSettingsDestination(DESKTOP_APPS_TARGET)).toEqual({ tab: "desktop-apps" });
+    expect(AI_SETTINGS_TABS.indexOf("desktop-apps")).toBe(AI_SETTINGS_TABS.indexOf("tools") + 1);
+  });
+
   it("opens the agents tab on one agent's card for a per-agent link", () => {
     expect(aiSettingsDestination("ai-agents")).toEqual({ tab: "agents" });
     expect(aiSettingsDestination("ai-agents:pi")).toEqual({ tab: "agents", agentId: "pi" });

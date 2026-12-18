@@ -184,40 +184,15 @@ describe("Markdown toolbar in Code, Visual and Both", () => {
     }
   });
 
-  it("wraps the formatting group under the mode switch in a narrow pane instead of scrolling it away", async () => {
+  it("keeps the mode switch and the formatting on one row that neither wraps nor scrolls", async () => {
     await shown("code");
     const rendered = render(<MarkdownToolbar wysiwyg={false} mode="code" onToggleWysiwyg={vi.fn()} onModeChange={vi.fn()} />);
     const bar = document.querySelector("[data-markdown-toolbar]") as HTMLElement;
-    expect(bar).toHaveClass("flex-wrap");
+    expect(bar).toHaveClass("flex", "h-9");
+    expect(bar).not.toHaveClass("flex-wrap");
     expect(bar).not.toHaveClass("overflow-x-auto");
+    expect((bar.children[1] as HTMLElement).firstElementChild).toHaveClass("w-px");
     rendered.unmount();
-  });
-
-  it("drops the divider that would start the wrapped row", () => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    const groupOf = () => (document.querySelector("[data-markdown-toolbar]") as HTMLElement).children[1] as HTMLElement;
-    const leadsWithDivider = () => groupOf().firstElementChild?.classList.contains("w-px") ?? false;
-    let groupTop = 40;
-    const offsetTop = vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
-      return this.parentElement?.hasAttribute("data-markdown-toolbar") && this === this.parentElement.children[1] ? groupTop : 0;
-    });
-    try {
-      const wrapped = render(<MarkdownToolbar wysiwyg={false} mode="code" onToggleWysiwyg={vi.fn()} onModeChange={vi.fn()} />);
-      expect(leadsWithDivider()).toBe(false);
-      wrapped.unmount();
-      groupTop = 0;
-      render(<MarkdownToolbar wysiwyg={false} mode="code" onToggleWysiwyg={vi.fn()} onModeChange={vi.fn()} />);
-      expect(leadsWithDivider()).toBe(true);
-    } finally {
-      offsetTop.mockRestore();
-      vi.unstubAllGlobals();
-    }
   });
 
   it("keeps formatting on in every mode in a shared project an editor can write to", async () => {

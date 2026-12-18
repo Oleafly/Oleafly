@@ -160,6 +160,7 @@ import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useSlideOnChange } from "@/hooks/use-slide-on-change";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
 import { InfoHint } from "@/components/ui/info-hint";
+import { Collapse } from "@/components/ui/collapse";
 
 const SettingsFileCard = lazy(
   () =>
@@ -389,8 +390,6 @@ export function SettingsModal() {
   const setLatexTools = useSettingsStore((s) => s.setLatexTools);
   const notesEnabled = useSettingsStore((s) => s.notes);
   const setNotesEnabled = useSettingsStore((s) => s.setNotes);
-  const pdfReview = useSettingsStore((s) => s.pdfReview);
-  const setPdfReview = useSettingsStore((s) => s.setPdfReview);
   const aiCompletion = useSettingsStore((s) => s.aiCompletion);
   const setAiCompletion = useSettingsStore((s) => s.setAiCompletion);
   const researchTasks = useResearchTasksEnabled();
@@ -873,13 +872,6 @@ export function SettingsModal() {
         />
         <OverleafLiveSetting />
         <SettingsToggleRow
-          testId="settings-pdf-review"
-          label={t(($) => $.shell.settings.experimentation.pdfReview.label)}
-          description={t(($) => $.shell.settings.experimentation.pdfReview.description)}
-          checked={pdfReview}
-          onChange={setPdfReview}
-        />
-        <SettingsToggleRow
           testId="settings-ai-completion"
           label={t(($) => $.shell.settings.experimentation.aiCompletion.label)}
           description={t(($) => $.shell.settings.experimentation.aiCompletion.description)}
@@ -925,7 +917,7 @@ export function SettingsModal() {
       ref={settingsBodyRef}
       data-testid="settings-body"
       className={cn(
-        "relative flex-1 select-text overflow-auto p-5 [&_button.bg-background:not(:hover):not(:focus-visible)]:bg-transparent",
+        "relative flex-1 select-text overflow-auto p-5 [&_button.bg-background:not(:hover):not(:focus-visible):not([data-state=checked])]:bg-transparent",
         SETTINGS_SEARCH_HIT_CLASSES,
       )}
     >
@@ -1366,66 +1358,64 @@ export function SettingsModal() {
                 )}
               />
             </div>
-            {tourGuidesOpen && (
-              <div id="tour-guides-panel" className="space-y-2 border-t p-3">
-                {AVAILABLE_TOUR_IDS.map((id) => {
-                  const status = tours[id].status;
-                  const checked = status === "pending";
-                  return (
-                    <div
-                      key={id}
-                      className="flex items-center justify-between gap-3 rounded-md border bg-card px-3 py-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">
-                          {resolveTourText(tourRegistry[id].label)}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {t(($) => $.shell.settings.tours.status[status])}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={checked}
-                        aria-label={t(($) => $.shell.settings.tours.enableOne, {
-                          name: resolveTourText(tourRegistry[id].label),
-                        })}
-                        onClick={() =>
-                          useTourStore.getState().setTourEnabled(id, !checked)
-                        }
-                        className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
-                      >
-                        <SettingsSwitchIndicator checked={checked} />
-                      </button>
-                    </div>
-                  );
-                })}
-                <div className="flex items-center justify-between gap-3 border-t pt-3">
-                  <div>
-                    <p className="text-sm font-medium">
-                      {t(($) => $.shell.settings.tours.progress)}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t(($) => $.shell.settings.tours.progressDetail, {
-                        completed: completedTours,
-                        dismissed: dismissedTours,
-                      })}
-                    </p>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={
-                      !toursEnabled && dismissedTours === AVAILABLE_TOUR_IDS.length
-                    }
-                    onClick={() => setTourConfirmation("dismiss-all")}
+            <Collapse open={tourGuidesOpen} id="tour-guides-panel" className="space-y-2 border-t p-3">
+              {AVAILABLE_TOUR_IDS.map((id) => {
+                const status = tours[id].status;
+                const checked = status === "pending";
+                return (
+                  <div
+                    key={id}
+                    className="flex items-center justify-between gap-3 rounded-md border bg-card px-3 py-2"
                   >
-                    {t(($) => $.shell.settings.tours.dismissAll)}
-                  </Button>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">
+                        {resolveTourText(tourRegistry[id].label)}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t(($) => $.shell.settings.tours.status[status])}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={checked}
+                      aria-label={t(($) => $.shell.settings.tours.enableOne, {
+                        name: resolveTourText(tourRegistry[id].label),
+                      })}
+                      onClick={() =>
+                        useTourStore.getState().setTourEnabled(id, !checked)
+                      }
+                      className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
+                    >
+                      <SettingsSwitchIndicator checked={checked} />
+                    </button>
+                  </div>
+                );
+              })}
+              <div className="flex items-center justify-between gap-3 border-t pt-3">
+                <div>
+                  <p className="text-sm font-medium">
+                    {t(($) => $.shell.settings.tours.progress)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t(($) => $.shell.settings.tours.progressDetail, {
+                      completed: completedTours,
+                      dismissed: dismissedTours,
+                    })}
+                  </p>
                 </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={
+                    !toursEnabled && dismissedTours === AVAILABLE_TOUR_IDS.length
+                  }
+                  onClick={() => setTourConfirmation("dismiss-all")}
+                >
+                  {t(($) => $.shell.settings.tours.dismissAll)}
+                </Button>
               </div>
-            )}
+            </Collapse>
           </div>
           <Suspense fallback={null}>
             <SettingsFileCard />
