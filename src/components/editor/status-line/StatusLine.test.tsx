@@ -649,4 +649,9 @@ describe("StatusLine render cost", () => {
     moveCaret(DOC.length);
     expect(item(/^Line 342, column 50$/).style.minWidth).toBe(`${(12 + textWidth("Ln 999, Col 999")) / 16}rem`);
   });
+
+  it("keeps its layout to itself with a set height, so a caret move does not lay out the editor around it", () => {
+    render(<StatusLine />);
+    expect(line()).toHaveClass("contain-strict", "h-6.5", "shrink-0");
+  });
 });

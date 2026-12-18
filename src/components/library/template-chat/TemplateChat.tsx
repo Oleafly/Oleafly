@@ -167,7 +167,7 @@ export function TemplateChat({ session, host, snapshot, placeholder, onStatus }:
         if (live) setPrepared({ projectId, excluded: otherToolNames(toolsets, projectId) });
       })
       .catch((error: unknown) => {
-        logError("prepare the template chat", error);
+        void logError("prepare the template chat", error);
         if (live) setFailed(true);
       });
     return () => {

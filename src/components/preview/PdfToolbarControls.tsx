@@ -271,316 +271,356 @@ export function PdfToolbarControls({
     };
   };
 
-  let saveLabel = t(($) => $.preview.actions.savePdf);
-  if (isImage) saveLabel = t(($) => $.preview.actions.saveImage);
-  if (webPage) saveLabel = t(($) => $.preview.actions.saveHtml);
+  const fileMenuItems = (): ReactNode[] => {
+    let saveLabel = t(($) => $.preview.actions.savePdf);
+    if (isImage) saveLabel = t(($) => $.preview.actions.saveImage);
+    if (webPage) saveLabel = t(($) => $.preview.actions.saveHtml);
 
-  const saveItems = (save: () => void) => (
-    <Fragment key="save">
-      <ToolbarMenuItem icon={Save} label={saveLabel} disabled={!hasDocument} onSelect={save} />
-      {pdfSync && !isImage ? (
-        <>
-          <SwitchMenuItem
-            icon={<RefreshCw className={MENU_ICON} />}
-            label={webPage ? t(($) => $.preview.sync.toggleHtml) : t(($) => $.preview.sync.toggle)}
-            checked={pdfSync.enabled}
-            disabled={pdfSync.busy}
-            title={pdfSync.path ?? undefined}
-            testId="preview-sync-toggle"
-            onToggle={() => pdfSync.setEnabled(!pdfSync.enabled)}
-          />
-          {pdfSync.note ? <p className="max-w-64 px-2 pb-1.5 text-xs text-muted-foreground">{pdfSync.note}</p> : null}
-        </>
-      ) : null}
-    </Fragment>
-  );
-
-  const invertLabel = webPage ? t(($) => $.preview.actions.invertPage) : t(($) => $.preview.actions.invert);
-  let downloadLabel = t(($) => $.preview.actions.downloadPdf);
-  if (isImage) downloadLabel = t(($) => $.preview.actions.downloadImage);
-  if (webPage) downloadLabel = t(($) => $.preview.actions.downloadPageAsPdf);
-
-  const fileItems: ReactNode[] = [];
-  if (exportDisplayedPreview) {
-    const download = exportDisplayedPreview;
-    fileItems.push(
-      <ToolbarMenuItem
-        key="download"
-        icon={CircleArrowDown}
-        label={downloadActionLabel?.() ?? downloadLabel}
-        disabled={!hasDocument || exporting}
-        onSelect={() => void download()}
-      />,
+    const saveItems = (save: () => void) => (
+      <Fragment key="save">
+        <ToolbarMenuItem icon={Save} label={saveLabel} disabled={!hasDocument} onSelect={save} />
+        {pdfSync && !isImage ? (
+          <>
+            <SwitchMenuItem
+              icon={<RefreshCw className={MENU_ICON} />}
+              label={webPage ? t(($) => $.preview.sync.toggleHtml) : t(($) => $.preview.sync.toggle)}
+              checked={pdfSync.enabled}
+              disabled={pdfSync.busy}
+              title={pdfSync.path ?? undefined}
+              testId="preview-sync-toggle"
+              onToggle={() => pdfSync.setEnabled(!pdfSync.enabled)}
+            />
+            {pdfSync.note ? <p className="max-w-64 px-2 pb-1.5 text-xs text-muted-foreground">{pdfSync.note}</p> : null}
+          </>
+        ) : null}
+      </Fragment>
     );
-  }
-  if (onSave) fileItems.push(saveItems(onSave));
-  if (onCopyPath) {
-    fileItems.push(
-      <ToolbarMenuItem
-        key="copy-path"
-        icon={ClipboardCopy}
-        label={t(($) => $.preview.actions.copyPath)}
-        disabled={!hasDocument}
-        onSelect={onCopyPath}
-      />,
-    );
-  }
+
+    let downloadLabel = t(($) => $.preview.actions.downloadPdf);
+    if (isImage) downloadLabel = t(($) => $.preview.actions.downloadImage);
+    if (webPage) downloadLabel = t(($) => $.preview.actions.downloadPageAsPdf);
+
+    const items: ReactNode[] = [];
+    if (exportDisplayedPreview) {
+      const download = exportDisplayedPreview;
+      items.push(
+        <ToolbarMenuItem
+          key="download"
+          icon={CircleArrowDown}
+          label={downloadActionLabel?.() ?? downloadLabel}
+          disabled={!hasDocument || exporting}
+          onSelect={() => void download()}
+        />,
+      );
+    }
+    if (onSave) items.push(saveItems(onSave));
+    if (onCopyPath) {
+      items.push(
+        <ToolbarMenuItem
+          key="copy-path"
+          icon={ClipboardCopy}
+          label={t(($) => $.preview.actions.copyPath)}
+          disabled={!hasDocument}
+          onSelect={onCopyPath}
+        />,
+      );
+    }
+    return items;
+  };
+  const fileItems = fileMenuItems();
 
   const refreshSync = (open: boolean) => {
     if (open) pdfSync?.refresh();
   };
   const exportLabel = t(($) => $.preview.toolbar.export);
   const paged = pdfShown && !isImage && !pageHidden;
-  const tools: ToolbarControl[] = [];
 
-  if (paged) {
-    tools.push(
-      iconControl("outline", ListTree, t(($) => $.preview.outline.open), () => setOutlineOpen((open) => !open), {
-        active: outlineOpen,
-        intent: "pdf-outline",
-        kept: KEPT.outline,
-      }),
-      iconControl(
-        "search",
-        Search,
-        t(($) => $.preview.search.open),
-        () => {
-          setSearchOpen((open) => {
-            const next = !open;
-            if (next) {
-              requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
-            } else {
-              setSearchInput("");
-            }
-            return next;
-          });
-        },
-        { active: searchOpen, kept: KEPT.search },
-      ),
-    );
-  }
-
-  if (annotations && paged) {
-    tools.push(
-      iconControl("annotate-region", SquareDashedMousePointer, t(($) => $.annotations.toolbar.region), annotations.toggleRegionMode, {
-        active: annotations.regionMode,
-        kept: KEPT.region,
-      }),
-      iconControl("annotations", Highlighter, t(($) => $.annotations.panel.title), annotations.toggle, {
-        active: annotations.shown,
-        count: annotations.count,
-        kept: KEPT.list,
-      }),
-    );
-  }
-
-  if (reviewView) {
-    const views = [
-      { value: "preview", label: t(($) => $.annotations.review.view.preview) },
-      { value: "diff", label: t(($) => $.annotations.review.view.diff) },
-      { value: "both", label: t(($) => $.annotations.review.view.both) },
-    ] as const;
-    const switcher = (compact: boolean) => (
-      <ReviewViewSwitch choice={reviewView.choice} fits={reviewView.fits} compact={compact} onChoose={reviewView.onChoose} />
-    );
-    tools.push({
-      id: "review-view",
-      foldOrder: KEPT.view,
-      width: SEGMENTS_FRAME + views.reduce((sum, view) => sum + SEGMENT_CHROME + textWidth(view.label), 0),
-      render: () => switcher(false),
-      collapsed: { width: SEGMENTS_FRAME + views.length * SEGMENT_ICON, render: () => switcher(true) },
-      renderMenu: () => (
-        <ToolbarSubMenu key="review-view" icon={Columns2} label={t(($) => $.annotations.review.view.label)}>
-          <DropdownMenuRadioGroup value={reviewView.choice} onValueChange={(value) => reviewView.onChoose(value as ReviewViewChoice)}>
-            {views.map((view) => (
-              <DropdownMenuRadioItem key={view.value} value={view.value} disabled={view.value === "both" && !reviewView.fits}>
-                {view.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </ToolbarSubMenu>
-      ),
-    });
-  }
-
-  if (numPages > 0 && !isImage && !webPage && !pageHidden) {
-    const step = layout === "double" ? 2 : 1;
-    const ofTotal = t(($) => $.preview.pages.ofTotal, { total: numPages });
-    const pages = (compact: boolean) => (
-      <PageStepper
-        className="mx-1.5"
-        page={page}
-        pages={numPages}
-        step={step}
-        value={pageInput}
-        onValueChange={setPageInput}
-        onCommit={jumpToPage}
-        onGo={(next) => pdfRef.current?.gotoPage(next)}
-        compact={compact}
-        labels={{
-          previous: t(($) => $.preview.pages.previous),
-          next: t(($) => $.preview.pages.next),
-          number: t(($) => $.preview.pages.number),
-          total: ofTotal,
-          summary: t(($) => $.preview.pages.pageOfTotal, { page, total: numPages }),
-        }}
-      />
-    );
-    tools.push({
-      id: "page-nav",
-      foldOrder: KEPT.pages,
-      width: pageStepperWidth(numPages, ofTotal) + 2 * PAGES_MARGIN,
-      render: () => pages(false),
-      collapsed: { width: pageStepperWidth(numPages, null) + 2 * PAGES_MARGIN, render: () => pages(true) },
-      renderMenu: () => (
-        <ToolbarSubMenu key="page-nav" icon={FileText} label={t(($) => $.preview.pages.pageOfTotal, { page, total: numPages })}>
-          <ToolbarMenuItem
-            icon={ChevronUp}
-            label={t(($) => $.preview.pages.previous)}
-            disabled={page <= 1}
-            onSelect={() => pdfRef.current?.gotoPage(page - step)}
-          />
-          <ToolbarMenuItem
-            icon={ChevronDown}
-            label={t(($) => $.preview.pages.next)}
-            disabled={page >= numPages}
-            onSelect={() => pdfRef.current?.gotoPage(page + step)}
-          />
-        </ToolbarSubMenu>
-      ),
-    });
-  }
-
-  if (!pageHidden) {
-    tools.push(
-      iconControl("invert", Contrast, invertLabel, () => setInverted(!inverted), {
-        disabled: !hasDocument,
-        active: inverted,
-        kept: KEPT.invert,
-      }),
-      iconControl(
-        "fullscreen",
-        isFs ? Minimize : Maximize,
-        isFs ? t(($) => $.preview.actions.exitFullscreen) : t(($) => $.preview.actions.fullscreen),
-        toggleFullscreen,
-        { disabled: !hasDocument, lit: isFs, kept: KEPT.fullscreen },
-      ),
-    );
-  }
-
-  if (isFs) {
-    tools.push(
-      iconControl("hide-toolbar", PanelTopClose, t(($) => $.preview.actions.hideToolbar), () => setFsToolbarHidden(true), {
-        kept: KEPT.hideToolbar,
-      }),
-    );
-  }
-
-  if (!isFs && onWindow) {
-    tools.push(
-      iconControl(
-        "open-window",
-        detached ? PanelTopClose : SquareArrowOutUpRight,
-        detached ? t(($) => $.ai.shell.dockBack) : t(($) => $.preview.actions.openWindow),
-        onWindow,
-        { disabled: !hasDocument, kept: KEPT.window },
-      ),
-    );
-  }
-
-  if (keepAbove) {
-    tools.push(
-      iconControl("keep-above", Layers, t(($) => $.preview.actions.keepAbove), () => keepAbove.setEnabled(!keepAbove.enabled), {
-        active: keepAbove.enabled,
-        kept: KEPT.keepAbove,
-      }),
-    );
-  }
-
-  if (!pageHidden && !isImage && !webPage) {
-    tools.push(
-      iconControl("reader", Accessibility, t(($) => $.preview.actions.readerView), () => setScreenReaderMode(!screenReaderMode), {
-        disabled: !hasDocument,
-        active: screenReaderMode,
-        kept: KEPT.reader,
-      }),
-      iconControl("rotate", RotateCw, t(($) => $.preview.actions.rotate), onRotate, {
-        disabled: !hasDocument || rotationPending,
-        kept: KEPT.rotate,
-      }),
-    );
-  }
-
-  if (!pageHidden && numPages > 1 && !isImage && !webPage) {
-    tools.push({
-      ...groupControl(
-        "layout",
-        PAGE_LAYOUTS.map(({ value, label, icon }) =>
-          iconControl(`layout-${value}`, icon, label(), () => setLayout(value), { active: layout === value }),
+  const outlineTools = (): ToolbarControl[] => {
+    const tools: ToolbarControl[] = [];
+    if (paged) {
+      tools.push(
+        iconControl("outline", ListTree, t(($) => $.preview.outline.open), () => setOutlineOpen((open) => !open), {
+          active: outlineOpen,
+          intent: "pdf-outline",
+          kept: KEPT.outline,
+        }),
+        iconControl(
+          "search",
+          Search,
+          t(($) => $.preview.search.open),
+          () => {
+            setSearchOpen((open) => {
+              const next = !open;
+              if (next) {
+                requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
+              } else {
+                setSearchInput("");
+              }
+              return next;
+            });
+          },
+          { active: searchOpen, kept: KEPT.search },
         ),
-        false,
-      ),
-      foldOrder: KEPT.layout,
-    });
-  }
+      );
+    }
 
-  if (!pageHidden && onPresent && pdfShown && !isImage && numPages > 0) {
-    const presentLabel = t(($) => $.preview.presentation.present);
-    const presentModes = PRESENT_MODES.map(({ mode: start, label }) => (
-      <DropdownMenuItem key={start} onSelect={() => onPresent(start)}>
-        {label()}
-      </DropdownMenuItem>
-    ));
-    tools.push({
-      id: "present",
-      foldOrder: KEPT.present,
-      width: DROPDOWN_TRIGGER_WIDTH,
-      render: () => (
-        <ToolbarMenuButton
-          label={presentLabel}
-          icon={<Presentation aria-hidden className="size-3.5" />}
-          align="end"
-          contentClassName="min-w-56"
-        >
-          {presentModes}
-        </ToolbarMenuButton>
-      ),
-      renderMenu: () => (
-        <ToolbarSubMenu key="present" icon={Presentation} label={presentLabel}>
-          {presentModes}
-        </ToolbarSubMenu>
-      ),
-    });
-  }
+    if (annotations && paged) {
+      tools.push(
+        iconControl("annotate-region", SquareDashedMousePointer, t(($) => $.annotations.toolbar.region), annotations.toggleRegionMode, {
+          active: annotations.regionMode,
+          kept: KEPT.region,
+        }),
+        iconControl("annotations", Highlighter, t(($) => $.annotations.panel.title), annotations.toggle, {
+          active: annotations.shown,
+          count: annotations.count,
+          kept: KEPT.list,
+        }),
+      );
+    }
+    return tools;
+  };
 
-  if (!pageHidden && onOpenInBrowser) {
-    tools.push(iconControl("open-browser", Globe, t(($) => $.preview.html.open), onOpenInBrowser, { kept: KEPT.browser }));
-  }
+  const reviewTools = (): ToolbarControl[] => {
+    const tools: ToolbarControl[] = [];
+    if (reviewView) {
+      const views = [
+        { value: "preview", label: t(($) => $.annotations.review.view.preview) },
+        { value: "diff", label: t(($) => $.annotations.review.view.diff) },
+        { value: "both", label: t(($) => $.annotations.review.view.both) },
+      ] as const;
+      const switcher = (compact: boolean) => (
+        <ReviewViewSwitch choice={reviewView.choice} fits={reviewView.fits} compact={compact} onChoose={reviewView.onChoose} />
+      );
+      tools.push({
+        id: "review-view",
+        foldOrder: KEPT.view,
+        width: SEGMENTS_FRAME + views.reduce((sum, view) => sum + SEGMENT_CHROME + textWidth(view.label), 0),
+        render: () => switcher(false),
+        collapsed: { width: SEGMENTS_FRAME + views.length * SEGMENT_ICON, render: () => switcher(true) },
+        renderMenu: () => (
+          <ToolbarSubMenu key="review-view" icon={Columns2} label={t(($) => $.annotations.review.view.label)}>
+            <DropdownMenuRadioGroup value={reviewView.choice} onValueChange={(value) => reviewView.onChoose(value as ReviewViewChoice)}>
+              {views.map((view) => (
+                <DropdownMenuRadioItem key={view.value} value={view.value} disabled={view.value === "both" && !reviewView.fits}>
+                  {view.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </ToolbarSubMenu>
+        ),
+      });
+    }
+    return tools;
+  };
 
-  if (fileItems.length > 0) {
-    tools.push({
-      id: "export",
-      foldOrder: KEPT.export,
-      width: DROPDOWN_TRIGGER_WIDTH,
-      render: () => (
-        <ToolbarMenuButton
-          label={exportLabel}
-          icon={exporting ? <Spinner size="sm" /> : <Download aria-hidden className="size-3.5" />}
-          align="end"
-          onOpenChange={refreshSync}
-          contentClassName="min-w-56"
-        >
-          {fileItems}
-        </ToolbarMenuButton>
-      ),
-      renderMenu: () => (
-        <ToolbarSubMenu key="export" icon={Download} label={exportLabel}>
-          {fileItems}
-        </ToolbarSubMenu>
-      ),
-    });
-  }
+  const pageTools = (): ToolbarControl[] => {
+    const tools: ToolbarControl[] = [];
+    if (numPages > 0 && !isImage && !webPage && !pageHidden) {
+      const step = layout === "double" ? 2 : 1;
+      const ofTotal = t(($) => $.preview.pages.ofTotal, { total: numPages });
+      const pages = (compact: boolean) => (
+        <PageStepper
+          className="mx-1.5"
+          page={page}
+          pages={numPages}
+          step={step}
+          value={pageInput}
+          onValueChange={setPageInput}
+          onCommit={jumpToPage}
+          onGo={(next) => pdfRef.current?.gotoPage(next)}
+          compact={compact}
+          labels={{
+            previous: t(($) => $.preview.pages.previous),
+            next: t(($) => $.preview.pages.next),
+            number: t(($) => $.preview.pages.number),
+            total: ofTotal,
+            summary: t(($) => $.preview.pages.pageOfTotal, { page, total: numPages }),
+          }}
+        />
+      );
+      tools.push({
+        id: "page-nav",
+        foldOrder: KEPT.pages,
+        width: pageStepperWidth(numPages, ofTotal) + 2 * PAGES_MARGIN,
+        render: () => pages(false),
+        collapsed: { width: pageStepperWidth(numPages, null) + 2 * PAGES_MARGIN, render: () => pages(true) },
+        renderMenu: () => (
+          <ToolbarSubMenu key="page-nav" icon={FileText} label={t(($) => $.preview.pages.pageOfTotal, { page, total: numPages })}>
+            <ToolbarMenuItem
+              icon={ChevronUp}
+              label={t(($) => $.preview.pages.previous)}
+              disabled={page <= 1}
+              onSelect={() => pdfRef.current?.gotoPage(page - step)}
+            />
+            <ToolbarMenuItem
+              icon={ChevronDown}
+              label={t(($) => $.preview.pages.next)}
+              disabled={page >= numPages}
+              onSelect={() => pdfRef.current?.gotoPage(page + step)}
+            />
+          </ToolbarSubMenu>
+        ),
+      });
+    }
+    return tools;
+  };
 
+  const displayTools = (): ToolbarControl[] => {
+    const invertLabel = webPage ? t(($) => $.preview.actions.invertPage) : t(($) => $.preview.actions.invert);
+    const tools: ToolbarControl[] = [];
+    if (!pageHidden) {
+      tools.push(
+        iconControl("invert", Contrast, invertLabel, () => setInverted(!inverted), {
+          disabled: !hasDocument,
+          active: inverted,
+          kept: KEPT.invert,
+        }),
+        iconControl(
+          "fullscreen",
+          isFs ? Minimize : Maximize,
+          isFs ? t(($) => $.preview.actions.exitFullscreen) : t(($) => $.preview.actions.fullscreen),
+          toggleFullscreen,
+          { disabled: !hasDocument, lit: isFs, kept: KEPT.fullscreen },
+        ),
+      );
+    }
+
+    if (isFs) {
+      tools.push(
+        iconControl("hide-toolbar", PanelTopClose, t(($) => $.preview.actions.hideToolbar), () => setFsToolbarHidden(true), {
+          kept: KEPT.hideToolbar,
+        }),
+      );
+    }
+    return tools;
+  };
+
+  const windowTools = (): ToolbarControl[] => {
+    const tools: ToolbarControl[] = [];
+    if (!isFs && onWindow) {
+      tools.push(
+        iconControl(
+          "open-window",
+          detached ? PanelTopClose : SquareArrowOutUpRight,
+          detached ? t(($) => $.ai.shell.dockBack) : t(($) => $.preview.actions.openWindow),
+          onWindow,
+          { disabled: !hasDocument, kept: KEPT.window },
+        ),
+      );
+    }
+
+    if (keepAbove) {
+      tools.push(
+        iconControl("keep-above", Layers, t(($) => $.preview.actions.keepAbove), () => keepAbove.setEnabled(!keepAbove.enabled), {
+          active: keepAbove.enabled,
+          kept: KEPT.keepAbove,
+        }),
+      );
+    }
+    return tools;
+  };
+
+  const readingTools = (): ToolbarControl[] => {
+    const tools: ToolbarControl[] = [];
+    if (!pageHidden && !isImage && !webPage) {
+      tools.push(
+        iconControl("reader", Accessibility, t(($) => $.preview.actions.readerView), () => setScreenReaderMode(!screenReaderMode), {
+          disabled: !hasDocument,
+          active: screenReaderMode,
+          kept: KEPT.reader,
+        }),
+        iconControl("rotate", RotateCw, t(($) => $.preview.actions.rotate), onRotate, {
+          disabled: !hasDocument || rotationPending,
+          kept: KEPT.rotate,
+        }),
+      );
+    }
+
+    if (!pageHidden && numPages > 1 && !isImage && !webPage) {
+      tools.push({
+        ...groupControl(
+          "layout",
+          PAGE_LAYOUTS.map(({ value, label, icon }) =>
+            iconControl(`layout-${value}`, icon, label(), () => setLayout(value), { active: layout === value }),
+          ),
+          false,
+        ),
+        foldOrder: KEPT.layout,
+      });
+    }
+    return tools;
+  };
+
+  const shareTools = (): ToolbarControl[] => {
+    const tools: ToolbarControl[] = [];
+    if (!pageHidden && onPresent && pdfShown && !isImage && numPages > 0) {
+      const presentLabel = t(($) => $.preview.presentation.present);
+      const presentModes = PRESENT_MODES.map(({ mode: start, label }) => (
+        <DropdownMenuItem key={start} onSelect={() => onPresent(start)}>
+          {label()}
+        </DropdownMenuItem>
+      ));
+      tools.push({
+        id: "present",
+        foldOrder: KEPT.present,
+        width: DROPDOWN_TRIGGER_WIDTH,
+        render: () => (
+          <ToolbarMenuButton
+            label={presentLabel}
+            icon={<Presentation aria-hidden className="size-3.5" />}
+            align="end"
+            contentClassName="min-w-56"
+          >
+            {presentModes}
+          </ToolbarMenuButton>
+        ),
+        renderMenu: () => (
+          <ToolbarSubMenu key="present" icon={Presentation} label={presentLabel}>
+            {presentModes}
+          </ToolbarSubMenu>
+        ),
+      });
+    }
+
+    if (!pageHidden && onOpenInBrowser) {
+      tools.push(iconControl("open-browser", Globe, t(($) => $.preview.html.open), onOpenInBrowser, { kept: KEPT.browser }));
+    }
+
+    if (fileItems.length > 0) {
+      tools.push({
+        id: "export",
+        foldOrder: KEPT.export,
+        width: DROPDOWN_TRIGGER_WIDTH,
+        render: () => (
+          <ToolbarMenuButton
+            label={exportLabel}
+            icon={exporting ? <Spinner size="sm" /> : <Download aria-hidden className="size-3.5" />}
+            align="end"
+            onOpenChange={refreshSync}
+            contentClassName="min-w-56"
+          >
+            {fileItems}
+          </ToolbarMenuButton>
+        ),
+        renderMenu: () => (
+          <ToolbarSubMenu key="export" icon={Download} label={exportLabel}>
+            {fileItems}
+          </ToolbarSubMenu>
+        ),
+      });
+    }
+    return tools;
+  };
+
+  const tools = [
+    ...outlineTools(),
+    ...reviewTools(),
+    ...pageTools(),
+    ...displayTools(),
+    ...windowTools(),
+    ...readingTools(),
+    ...shareTools(),
+  ];
   const { containerRef, shown, hidden, collapsed } = useToolbarFit(tools, { showAllUntilMeasured: true });
 
   return (

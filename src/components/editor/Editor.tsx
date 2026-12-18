@@ -129,6 +129,15 @@ function shownNoteView({
   return null;
 }
 
+function EditorStatusLine({ hidden, visual }: Readonly<{ hidden: boolean; visual: boolean }>) {
+  if (hidden) return null;
+  return (
+    <Suspense fallback={<div aria-hidden className="h-6.5 shrink-0 border-t bg-background" />}>
+      <StatusLine visual={visual} />
+    </Suspense>
+  );
+}
+
 export function Editor() {
   const { t } = useTranslation(["common", "editor"]);
   const zen = useZenStore((s) => s.active);
@@ -387,11 +396,7 @@ export function Editor() {
         </Group>
       </div>
       </div>
-      {zen || previewOnly ? null : (
-        <Suspense fallback={<div aria-hidden className="h-6.5 shrink-0 border-t bg-background" />}>
-          <StatusLine visual={markdownVisual} />
-        </Suspense>
-      )}
+      <EditorStatusLine hidden={zen || previewOnly} visual={markdownVisual} />
     </div>
   );
 

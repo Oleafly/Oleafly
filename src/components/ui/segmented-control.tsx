@@ -44,6 +44,12 @@ function targetIndex(key: string, from: number, options: readonly { disabled?: b
   return null;
 }
 
+function segmentSpacing(bare: boolean, size: "sm" | "default", badged: boolean): string | false {
+  if (!bare) return size === "sm" && "px-2.5";
+  if (size === "sm") return badged ? "px-1.5" : "w-6 px-0";
+  return badged ? "px-2" : "w-7 px-0";
+}
+
 export function SegmentedControl<Value extends string>({
   id,
   value,
@@ -111,11 +117,7 @@ export function SegmentedControl<Value extends string>({
               tabsTriggerVariants({ size }),
               "py-0",
               size === "sm" ? "min-h-6 gap-1.5" : "min-h-7 gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
-              bare && size === "sm" && option.badge === undefined && "w-6 px-0",
-              bare && size === "sm" && option.badge !== undefined && "px-1.5",
-              bare && size === "default" && option.badge === undefined && "w-7 px-0",
-              bare && size === "default" && option.badge !== undefined && "px-2",
-              !bare && size === "sm" && "px-2.5",
+              segmentSpacing(bare, size, option.badge !== undefined),
               !checked && "hover:text-foreground",
               disabled && "cursor-not-allowed opacity-50 hover:text-muted-foreground",
               itemClassName,

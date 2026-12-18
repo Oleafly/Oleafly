@@ -112,6 +112,102 @@ function StepFooter({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="flex shrink-0 items-center justify-between gap-3 border-t px-6 py-3.5">{children}</div>;
 }
 
+function ReviewFooter({
+  started,
+  drafted,
+  savedId,
+  saving,
+  using,
+  onStartOver,
+  onBack,
+  onSave,
+  onUnsave,
+  onUse,
+}: Readonly<{
+  started: boolean;
+  drafted: boolean;
+  savedId: string | null;
+  saving: boolean;
+  using: boolean;
+  onStartOver: () => void;
+  onBack: () => void;
+  onSave: () => void;
+  onUnsave: (id: string) => void;
+  onUse: () => void;
+}>) {
+  const { t } = useTranslation(["common", "library"]);
+  return (
+    <StepFooter>
+      {started ? (
+        <Button variant="secondary" data-testid="template-generate-start-over" onClick={onStartOver}>
+          <RotateCcw className="size-4" />
+          {t(($) => $.library.generate.review.startOver)}
+        </Button>
+      ) : (
+        <Button variant="secondary" onClick={onBack}>
+          <ArrowLeft className="size-4" />
+          {t(($) => $.common.actions.back)}
+        </Button>
+      )}
+      {started && (
+        <div className="flex items-center gap-3">
+          {savedId ? (
+            <Button variant="secondary" className="group" disabled={saving} onClick={() => onUnsave(savedId)}>
+              <Check className="size-4 text-emerald-500 group-hover:hidden" />
+              <BookmarkX className="hidden size-4 text-destructive group-hover:block" />
+              <span className="group-hover:hidden">{t(($) => $.library.generate.saved)}</span>
+              <span className="hidden group-hover:inline">{t(($) => $.library.generate.unsave)}</span>
+            </Button>
+          ) : (
+            <Button variant="secondary" data-testid="template-generate-save" disabled={!drafted || saving} onClick={onSave}>
+              {saving ? <Spinner /> : <Bookmark className="size-4" />}
+              {t(($) => $.library.generate.save)}
+            </Button>
+          )}
+          <Button disabled={!drafted || using || saving} data-testid="template-generate-use" onClick={onUse}>
+            {t(($) => $.library.generate.use)}
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
+      )}
+    </StepFooter>
+  );
+}
+
+function CloseConfirmation({
+  open,
+  busy,
+  onConfirm,
+  onCancel,
+}: Readonly<{ open: boolean; busy: boolean; onConfirm: () => void; onCancel: () => void }>) {
+  const { t } = useTranslation(["library"]);
+  const words = busy
+    ? {
+        title: t(($) => $.library.generate.closing.generatingTitle),
+        description: t(($) => $.library.generate.closing.generatingDescription),
+        confirm: t(($) => $.library.generate.closing.generatingConfirm),
+        cancel: t(($) => $.library.generate.closing.generatingCancel),
+      }
+    : {
+        title: t(($) => $.library.generate.closing.unsavedTitle),
+        description: t(($) => $.library.generate.closing.unsavedDescription),
+        confirm: t(($) => $.library.generate.closing.unsavedConfirm),
+        cancel: t(($) => $.library.generate.closing.unsavedCancel),
+      };
+  return (
+    <ConfirmationDialog
+      open={open}
+      destructive
+      title={words.title}
+      description={words.description}
+      confirmLabel={words.confirm}
+      cancelLabel={words.cancel}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
+  );
+}
+
 function placed(parts: readonly RequestPart[]): (RequestPart & { at: number })[] {
   let at = 0;
   return parts.map((part) => {
@@ -139,8 +235,8 @@ export function TemplateGenerateModal({
   const [brief, setBrief] = useState<TemplateBrief>(NEW_BRIEF);
   const [session, setSession] = useState(newSession);
   const [chat, setChat] = useState<TemplateChatStatus>(NO_CHAT);
-  const [versions, setVersionsState] = useState<readonly Version[]>([]);
-  const [shown, setShownState] = useState(0);
+  const [versions, setVersions] = useState<readonly Version[]>([]);
+  const [shown, setShown] = useState(0);
   const [compiling, setCompiling] = useState(0);
   const [view, setView] = useState<View>("preview");
   const [renaming, setRenaming] = useState(false);
@@ -156,13 +252,13 @@ export function TemplateGenerateModal({
   const version = versions[shown] as Version | undefined;
   const started = chat.started;
 
-  const setVersions = useCallback((next: readonly Version[]) => {
+  const keepVersions = useCallback((next: readonly Version[]) => {
     versionsRef.current = next;
-    setVersionsState(next);
+    setVersions(next);
   }, []);
-  const setShown = useCallback((index: number) => {
+  const showVersion = useCallback((index: number) => {
     shownRef.current = index;
-    setShownState(index);
+    setShown(index);
   }, []);
 
   const reset = useCallback(() => {
@@ -170,8 +266,8 @@ export function TemplateGenerateModal({
     setBrief(NEW_BRIEF);
     setSession(newSession());
     setChat(NO_CHAT);
-    setVersions([]);
-    setShown(0);
+    keepVersions([]);
+    showVersion(0);
     setCompiling(0);
     setView("preview");
     setRenaming(false);
@@ -180,7 +276,7 @@ export function TemplateGenerateModal({
     setConfirmingClose(false);
     setConfirmingStartOver(false);
     prefilledRef.current = "";
-  }, [setShown, setVersions]);
+  }, [showVersion, keepVersions]);
 
   useEffect(() => {
     if (open) reset();
@@ -198,12 +294,12 @@ export function TemplateGenerateModal({
       if (sessionRef.current !== owner) return null;
       const compiled = PREVIEW_ENGINES.has(template.engine) ? result.png !== null : null;
       const number = versionsRef.current.length + 1;
-      setVersions([...versionsRef.current, { number, template, png: result.png, log: result.log, compiled, savedId: null }]);
-      setShown(number - 1);
+      keepVersions([...versionsRef.current, { number, template, png: result.png, log: result.log, compiled, savedId: null }]);
+      showVersion(number - 1);
       setRenaming(false);
       return { version: number, compiled, log: result.log };
     },
-    [setShown, setVersions],
+    [showVersion, keepVersions],
   );
   const submitRef = useRef(submit);
   submitRef.current = submit;
@@ -280,7 +376,7 @@ export function TemplateGenerateModal({
   };
 
   const patchVersion = (patch: Partial<Version>) =>
-    setVersions(versionsRef.current.map((entry, index) => (index === shown ? { ...entry, ...patch } : entry)));
+    keepVersions(versionsRef.current.map((entry, index) => (index === shown ? { ...entry, ...patch } : entry)));
 
   const save = async (): Promise<string | null> => {
     if (!version) return null;
@@ -508,7 +604,7 @@ export function TemplateGenerateModal({
   );
 
   const selectVersion = (index: number) => {
-    setShown(index);
+    showVersion(index);
     setRenaming(false);
   };
 
@@ -631,40 +727,18 @@ export function TemplateGenerateModal({
           )}
         </div>
       </div>
-      <StepFooter>
-        {started ? (
-          <Button variant="secondary" data-testid="template-generate-start-over" onClick={() => setConfirmingStartOver(true)}>
-            <RotateCcw className="size-4" />
-            {t(($) => $.library.generate.review.startOver)}
-          </Button>
-        ) : (
-          <Button variant="secondary" onClick={() => setStep("details")}>
-            <ArrowLeft className="size-4" />
-            {t(($) => $.common.actions.back)}
-          </Button>
-        )}
-        {started && (
-          <div className="flex items-center gap-3">
-            {savedId ? (
-              <Button variant="secondary" className="group" disabled={saving} onClick={() => void unsave(savedId)}>
-                <Check className="size-4 text-emerald-500 group-hover:hidden" />
-                <BookmarkX className="hidden size-4 text-destructive group-hover:block" />
-                <span className="group-hover:hidden">{t(($) => $.library.generate.saved)}</span>
-                <span className="hidden group-hover:inline">{t(($) => $.library.generate.unsave)}</span>
-              </Button>
-            ) : (
-              <Button variant="secondary" data-testid="template-generate-save" disabled={!version || saving} onClick={() => void save()}>
-                {saving ? <Spinner /> : <Bookmark className="size-4" />}
-                {t(($) => $.library.generate.save)}
-              </Button>
-            )}
-            <Button disabled={!version || using || saving} data-testid="template-generate-use" onClick={() => void applyTemplate()}>
-              {t(($) => $.library.generate.use)}
-              <ArrowRight className="size-4" />
-            </Button>
-          </div>
-        )}
-      </StepFooter>
+      <ReviewFooter
+        started={started}
+        drafted={version !== undefined}
+        savedId={savedId}
+        saving={saving}
+        using={using}
+        onStartOver={() => setConfirmingStartOver(true)}
+        onBack={() => setStep("details")}
+        onSave={() => void save()}
+        onUnsave={(id) => void unsave(id)}
+        onUse={() => void applyTemplate()}
+      />
     </>
   );
 
@@ -726,18 +800,7 @@ export function TemplateGenerateModal({
         {stepper}
         {body[step]}
       </ModalShell>
-      <ConfirmationDialog
-        open={confirmingClose}
-        destructive
-        title={busy ? t(($) => $.library.generate.closing.generatingTitle) : t(($) => $.library.generate.closing.unsavedTitle)}
-        description={
-          busy ? t(($) => $.library.generate.closing.generatingDescription) : t(($) => $.library.generate.closing.unsavedDescription)
-        }
-        confirmLabel={busy ? t(($) => $.library.generate.closing.generatingConfirm) : t(($) => $.library.generate.closing.unsavedConfirm)}
-        cancelLabel={busy ? t(($) => $.library.generate.closing.generatingCancel) : t(($) => $.library.generate.closing.unsavedCancel)}
-        onConfirm={close}
-        onCancel={() => setConfirmingClose(false)}
-      />
+      <CloseConfirmation open={confirmingClose} busy={busy} onConfirm={close} onCancel={() => setConfirmingClose(false)} />
       <ConfirmationDialog
         open={confirmingStartOver}
         destructive

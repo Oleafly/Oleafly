@@ -404,6 +404,15 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     return child.pane === "assistant" || child.pane === "terminal" ? dismissSize(child.pane, shareOf(child)) : shareOf(child);
   };
 
+  const sizingOf = (child: PaneNode) => {
+    const pane = isLeaf(child) ? child.pane : null;
+    return {
+      ...(pane === "sidebar" && row ? { minSize: `${sidebarWidth}px` } : {}),
+      ...(pane === "assistant" && sharesWithTerminal ? { minSize: `${assistantMinimumHeight(config.appFontSize)}px` } : {}),
+      ...(row && holdsSidebarWidth(child) ? { groupResizeBehavior: "preserve-pixel-size" as const } : {}),
+    };
+  };
+
   const panelFor = (child: PaneNode) => {
     const id = panelIdOf(child);
     const defaultSize = defaultSizeOf(child);
@@ -416,11 +425,7 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
         id={id}
         defaultSize={defaultSize === undefined ? undefined : percent(defaultSize)}
         {...panelLimitProps(limits[id] ?? {})}
-        {...(pane === "sidebar" && row ? { minSize: `${sidebarWidth}px` } : {})}
-        {...(pane === "assistant" && sharesWithTerminal
-          ? { minSize: `${assistantMinimumHeight(config.appFontSize)}px` }
-          : {})}
-        {...(row && holdsSidebarWidth(child) ? { groupResizeBehavior: "preserve-pixel-size" as const } : {})}
+        {...sizingOf(child)}
         style={PANEL_STYLE}
         className={pane === "sidebar" ? cn("bg-sidebar", sliding && "flex", sliding && beforeSidebar === 0 && "justify-end") : "min-h-0 min-w-0"}
       >

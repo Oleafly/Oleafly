@@ -73,6 +73,7 @@ import { useWordTally, type WordTally } from "./use-word-tally";
 
 type Column = "start" | "middle" | "end";
 type EditorT = ReturnType<typeof useTranslation<["editor"]>>["t"];
+type StatusControl = Omit<ToolbarControl, "id" | "foldOrder">;
 
 const ITEM =
   "h-5 gap-1 rounded-sm px-1.5 py-0 text-xs font-normal text-muted-foreground hover:text-foreground data-[state=open]:bg-accent [&_svg]:size-3";
@@ -323,8 +324,14 @@ function focusOpener(event: Event) {
   if (focusIsFree()) opener.focus();
 }
 
-function StatusProjectInfo({ anchor, surface }: Readonly<{ anchor: Element; surface: ProofreadingSurface }>) {
+function StatusProjectInfo({
+  button,
+  line,
+  surface,
+}: Readonly<{ button: HTMLButtonElement | null; line: HTMLDivElement | null; surface: ProofreadingSurface }>) {
   const { t } = useTranslation(["editor"]);
+  const anchor = button?.isConnected ? button : line;
+  if (!anchor) return null;
   return (
     <AnchoredPopover
       open
@@ -394,6 +401,62 @@ function SpacesMenu({ size }: Readonly<{ size: number }>) {
   );
 }
 
+function positionItem(reserve: string, t: EditorT): StatusControl {
+  const reserved = reservedCaret(reserve);
+  const largest = {
+    line: formatNumber(reserved.line),
+    column: formatNumber(reserved.column),
+    selected: formatNumber(reserved.selected),
+  };
+  const widest =
+    reserved.selected > 0
+      ? t(($) => $.editor.statusLine.positionSelected, { ...largest, count: reserved.selected })
+      : t(($) => $.editor.statusLine.position, largest);
+  const width = itemWidth(widest);
+  return {
+    width,
+    render: () => <StatusPosition width={width} />,
+    renderMenu: () => {
+      const view = getEditorView();
+      const caret = view ? caretPosition(view.state) : NO_CARET;
+      return menuItem("position", TextCursor, positionName(caret, t), showGoToLine)();
+    },
+  };
+}
+
+function problemsItem(problems: ProblemCounts, t: EditorT): StatusControl {
+  const clean = problems.errors === 0 && problems.warnings === 0 && problems.info === 0;
+  const label = clean
+    ? t(($) => $.editor.statusLine.noProblems)
+    : formatList([
+        t(($) => $.editor.statusLine.errors, { count: problems.errors }),
+        t(($) => $.editor.statusLine.warnings, { count: problems.warnings }),
+        t(($) => $.editor.statusLine.info, { count: problems.info }),
+      ]);
+  return {
+    width: clean
+      ? ITEM_PADDING + ICON_WITH_GAP + textWidth(label)
+      : ITEM_PADDING +
+        2 * PROBLEM_GAP +
+        PROBLEM_TONES.reduce((sum, { key }) => sum + ICON_WITH_GAP + textWidth(formatNumber(problems[key])), 0),
+    render: () => (
+      <StatusItem label={t(($) => $.editor.statusLine.showLog)} name={label} onClick={showCompileLog}>
+        {clean ? (
+          <>
+            <CircleCheck aria-hidden className="text-success" />
+            <span>{label}</span>
+          </>
+        ) : (
+          <span className="flex items-center gap-2">
+            <ProblemIcons problems={problems} />
+          </span>
+        )}
+      </StatusItem>
+    ),
+    renderMenu: menuItem("problems", clean ? CircleCheck : CircleX, label, showCompileLog),
+  };
+}
+
 export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   const { t } = useTranslation(["editor"]);
   const path = useFilesStore((state) => state.activePath);
@@ -410,62 +473,10 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   const [line, setLine] = useState<HTMLDivElement | null>(null);
 
   const controls: ToolbarControl[] = [];
-  const add = (id: keyof typeof KEPT, control: Omit<ToolbarControl, "id" | "foldOrder">) =>
-    controls.push({ id, foldOrder: KEPT[id], ...control });
+  const add = (id: keyof typeof KEPT, control: StatusControl) => controls.push({ id, foldOrder: KEPT[id], ...control });
 
-  if (!visual) {
-    const reserved = reservedCaret(reserve);
-    const largest = {
-      line: formatNumber(reserved.line),
-      column: formatNumber(reserved.column),
-      selected: formatNumber(reserved.selected),
-    };
-    const widest =
-      reserved.selected > 0
-        ? t(($) => $.editor.statusLine.positionSelected, { ...largest, count: reserved.selected })
-        : t(($) => $.editor.statusLine.position, largest);
-    const width = itemWidth(widest);
-    add("position", {
-      width,
-      render: () => <StatusPosition width={width} />,
-      renderMenu: () => {
-        const view = getEditorView();
-        const caret = view ? caretPosition(view.state) : NO_CARET;
-        return menuItem("position", TextCursor, positionName(caret, t), showGoToLine)();
-      },
-    });
-  }
-
-  const clean = problems.errors === 0 && problems.warnings === 0 && problems.info === 0;
-  const problemsLabel = clean
-    ? t(($) => $.editor.statusLine.noProblems)
-    : formatList([
-        t(($) => $.editor.statusLine.errors, { count: problems.errors }),
-        t(($) => $.editor.statusLine.warnings, { count: problems.warnings }),
-        t(($) => $.editor.statusLine.info, { count: problems.info }),
-      ]);
-  add("problems", {
-    width: clean
-      ? ITEM_PADDING + ICON_WITH_GAP + textWidth(problemsLabel)
-      : ITEM_PADDING +
-        2 * PROBLEM_GAP +
-        PROBLEM_TONES.reduce((sum, { key }) => sum + ICON_WITH_GAP + textWidth(formatNumber(problems[key])), 0),
-    render: () => (
-      <StatusItem label={t(($) => $.editor.statusLine.showLog)} name={problemsLabel} onClick={showCompileLog}>
-        {clean ? (
-          <>
-            <CircleCheck aria-hidden className="text-success" />
-            <span>{problemsLabel}</span>
-          </>
-        ) : (
-          <span className="flex items-center gap-2">
-            <ProblemIcons problems={problems} />
-          </span>
-        )}
-      </StatusItem>
-    ),
-    renderMenu: menuItem("problems", clean ? CircleCheck : CircleX, problemsLabel, showCompileLog),
-  });
+  if (!visual) add("position", positionItem(reserve, t));
+  add("problems", problemsItem(problems, t));
 
   if (tally) {
     const text = wordsText(tally, t);
@@ -566,7 +577,6 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
     },
     [containerRef],
   );
-  const projectInfoAnchor = wordsButton?.isConnected ? wordsButton : line;
   const column = (side: Column) =>
     shown
       .filter((control) => COLUMN_OF[control.id as keyof typeof KEPT] === side)
@@ -579,7 +589,7 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
         role="toolbar"
         aria-label={t(($) => $.editor.statusLine.label)}
         data-testid="editor-status-line"
-        className="flex h-6.5 shrink-0 items-center gap-0.5 overflow-hidden border-t bg-background px-2 text-xs text-muted-foreground"
+        className="flex h-6.5 shrink-0 items-center gap-0.5 overflow-hidden border-t bg-background px-2 text-xs text-muted-foreground contain-strict"
       >
         {column("start")}
         <span aria-hidden className={SPACER} />
@@ -590,7 +600,7 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
           <ToolbarMore label={t(($) => $.editor.statusLine.more)} hidden={hidden} compact side="top" />
         ) : null}
       </div>
-      {projectInfoHere && projectInfoAnchor ? <StatusProjectInfo anchor={projectInfoAnchor} surface={surface} /> : null}
+      {projectInfoHere ? <StatusProjectInfo button={wordsButton} line={line} surface={surface} /> : null}
     </>
   );
 }
