@@ -14,8 +14,29 @@ async function open(page: Page): Promise<string[]> {
   return errors;
 }
 
-function run(page: Page, script: string): Promise<unknown> {
-  return page.evaluate(`(() => { const h = window.__layout; ${script} })()`);
+function frames(page: Page): Promise<void> {
+  return page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+}
+
+async function settled(page: Page): Promise<void> {
+  await frames(page);
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ).then(() => undefined),
+  );
+  await frames(page);
+}
+
+async function run(page: Page, script: string): Promise<unknown> {
+  const result = await page.evaluate(`(() => { const h = window.__layout; ${script} })()`);
+  await settled(page);
+  return result;
 }
 
 function arrangement(page: Page): Promise<string> {
