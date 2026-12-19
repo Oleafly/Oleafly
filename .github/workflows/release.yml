@@ -142,7 +142,7 @@ jobs:
           echo "channel=${channel}" >> "$GITHUB_OUTPUT"
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: ${{ steps.rust.outputs.channel }}
           targets: ${{ matrix.rust_target }}
@@ -489,7 +489,7 @@ jobs:
           subject-path: release-subjects/*
 
       - name: Generate platform SBOM
-        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           # Scan the shipped files plus the locked Rust and pnpm dependency
           # manifests; scanning installers alone misses statically linked crates.
