@@ -47,7 +47,14 @@ export function InlineReviewStrip({
     { id: "chat", label: t(($) => $.editor.inlineAi.openInChat), onSelect: onContinue, testId: "inline-ai-open-chat" },
     { id: "copy", label: t(($) => $.editor.inlineAi.copyRevised), onSelect: onCopy },
   );
-  if (onSave) menu.push({ id: "save", label: t(($) => $.editor.savedInstructions.save), onSelect: onSave });
+  if (onSave) {
+    menu.push({
+      id: "save",
+      label: t(($) => $.editor.savedInstructions.save),
+      onSelect: onSave,
+      testId: "inline-ai-save-instruction",
+    });
+  }
   return (
     <AttachedNoticeStack
       items={[

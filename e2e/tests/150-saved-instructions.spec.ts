@@ -128,7 +128,15 @@ test("a typed instruction can be saved from the review and refined into a second
   expect(server.requestBodies().at(-1) ?? "").toContain("Instruction: Use a formal tone throughout");
 
   await tauriPage.locator('[data-testid="inline-ai-more"]').click();
-  await tauriPage.getByRole("menuitem", { name: "Save instruction" }).click();
+  await tauriPage.waitForFunction(
+    `(() => {
+      const item = document.querySelector('[role="menu"][data-state="open"] [data-testid="inline-ai-save-instruction"]');
+      if (!(item instanceof HTMLElement) || item.getClientRects().length === 0) return false;
+      item.click();
+      return true;
+    })()`,
+    10_000,
+  );
   await expect.poll(async () => (await savedConfig(tauriPage)).names, { timeout: 10_000 }).toEqual([
     "Keep commands",
     "Quoted text",
