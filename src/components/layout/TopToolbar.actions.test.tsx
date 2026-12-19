@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -317,6 +317,17 @@ describe("TopToolbar layout menu and Zen mode", () => {
     expect(
       separators[0].compareDocumentPosition(items[0]) & Node.DOCUMENT_POSITION_PRECEDING,
     ).toBeTruthy();
+  });
+
+  it("opens from a click that comes with no pointer press, and closes on the next one", async () => {
+    renderToolbar();
+    const trigger = screen.getByRole("button", { name: toolbar.layout });
+    act(() => trigger.click());
+    expect(await screen.findByRole("menuitem", { name: toolbar.layouts.zenMode })).toBeInTheDocument();
+    act(() => trigger.click());
+    await waitFor(() =>
+      expect(screen.queryByRole("menuitem", { name: toolbar.layouts.zenMode })).not.toBeInTheDocument(),
+    );
   });
 
   it("shows the shortcut the user chose", async () => {

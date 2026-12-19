@@ -1,5 +1,5 @@
 import { LayoutGrid, Sparkles, SquareTerminal } from "lucide-react";
-import type { ComponentType, ReactNode, SVGProps } from "react";
+import { type ComponentType, type ReactNode, type SVGProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -70,6 +70,7 @@ export function PaneGroup({ layoutMenu }: Readonly<{ layoutMenu: ReactNode }>) {
     terminal: t(($) => $.shell.regions.terminal),
   };
   const layoutLabel = t(($) => $.shell.toolbar.layout);
+  const [layoutOpen, setLayoutOpen] = useState(false);
 
   return (
     <ToggleTrack label={t(($) => $.shell.toolbar.views.label)}>
@@ -92,10 +93,18 @@ export function PaneGroup({ layoutMenu }: Readonly<{ layoutMenu: ReactNode }>) {
         );
       })}
       <ToggleTrackDivider />
-      <DropdownMenu>
+      <DropdownMenu open={layoutOpen} onOpenChange={setLayoutOpen}>
         <Tooltip label={layoutLabel}>
           <DropdownMenuTrigger asChild>
-            <ToggleTrackItem pressed={customLayout} toggle={false} aria-label={layoutLabel} data-testid="toolbar-layout">
+            <ToggleTrackItem
+              pressed={customLayout}
+              toggle={false}
+              aria-label={layoutLabel}
+              data-testid="toolbar-layout"
+              onClick={(event) => {
+                if (event.detail === 0) setLayoutOpen((open) => !open);
+              }}
+            >
               <LayoutGrid aria-hidden />
             </ToggleTrackItem>
           </DropdownMenuTrigger>
