@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Lade till {{cite}}",
-    "adding": "Lägger till…",
     "close": "Stäng citeringsdialogen",
-    "confirm": "Lägg till i .bib och citera",
-    "entry": "Post",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Lägg till citering",
     "bibliography": "Bibliografi",
     "bibliographyHint": "Projektet har mer än en bibliografi. Posten hamnar i den fil du väljer här.",
-    "zoteroMatches": "Från ditt Zotero-bibliotek",
-    "zoteroPlaceholder": "Sök i ditt Zotero-bibliotek, eller klistra in en DOI, ett arXiv-id eller en titel"
+    "zoteroPlaceholder": "Sök i ditt Zotero-bibliotek, eller klistra in en DOI, ett arXiv-id eller en titel",
+    "description": "Hitta en artikel eller bok och lägg till dess post i en bibliografifil.",
+    "sourceLabel": "Källa",
+    "sourceLookup": "DOI, arXiv eller titel",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Klistra in BibTeX",
+    "bibtexPlaceholder": "Klistra in en BibTeX-post som börjar med @",
+    "citationKey": "Citeringsnyckel",
+    "addToBib": "Lägg till i .bib",
+    "addAndCite": "Lägg till och citera",
+    "inFile": "I {{file}}",
+    "keyTaken": "{{key}} används redan. Välj en annan nyckel."
   },
   "backendProtocol": {
     "mismatch": "Det här fönstret och dess bakänd byggdes för olika Oleafly-versioner, så vissa funktioner kanske inte fungerar. Installera om appen för att lösa det."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Avbryt (Esc)",
-    "closeForkDialog": "Stäng förgreningsdialogen",
     "compileFigureFirst": "Kompilera figuren först",
     "compilePdfFirst": "PDF kräver en kompilering först",
     "export": "Exportera",
@@ -1432,8 +1438,6 @@
     "exporting": "Exporterar .{{format}}…",
     "exportingStep": "Exporterar .{{format}}: {{step}}",
     "stopExport": "Stoppa",
-    "fork": "Förgrena",
-    "forkDescription": "Kopierar <name>{{name}}</name> och dess Git-historik till ett nytt projekt. Kontrollpunkterna börjar tomma.",
     "forkFailed": "Det gick inte att förgrena projektet.",
     "forkProject": "Förgrena projektet",
     "layout": "Layout",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Endast förhandsvisning",
       "zenMode": "Zen-läge"
     },
-    "newProjectName": "Namn på det nya projektet",
     "projectName": "Projektnamn",
     "saveName": "Spara (Enter)",
     "saveNameAriaLabel": "Spara namnet",

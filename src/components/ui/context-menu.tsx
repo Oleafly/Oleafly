@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { MenuKeys } from "@/components/ui/kbd";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { MENU_OPEN_SUBMENU, MENU_ROW_HIGHLIGHT, markInput } from "@/components/ui/dropdown-menu";
 import { cn, FROSTED } from "@/lib/utils";
 
 const ContextMenu = ContextMenuPrimitive.Root;
@@ -23,7 +24,7 @@ const ContextMenuSubTrigger = React.forwardRef<
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+      `flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm ${MENU_ROW_HIGHLIGHT} ${MENU_OPEN_SUBMENU}`,
       inset && "pl-8",
       className
     )}
@@ -38,10 +39,18 @@ ContextMenuSubTrigger.displayName = ContextMenuPrimitive.SubTrigger.displayName;
 const ContextMenuSubContent = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => {
+>(({ className, onKeyDown, onPointerMove, ...props }, ref) => {
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.SubContent
+        onKeyDown={(event) => {
+          markInput(event);
+          onKeyDown?.(event);
+        }}
+        onPointerMove={(event) => {
+          markInput(event);
+          onPointerMove?.(event);
+        }}
         ref={ref}
         className={cn(
           "z-[130] min-w-[8rem] overflow-hidden rounded-md border p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -58,10 +67,18 @@ ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
 const ContextMenuContent = React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
->(({ className, ...props }, ref) => {
+>(({ className, onKeyDown, onPointerMove, ...props }, ref) => {
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
+        onKeyDown={(event) => {
+          markInput(event);
+          onKeyDown?.(event);
+        }}
+        onPointerMove={(event) => {
+          markInput(event);
+          onPointerMove?.(event);
+        }}
       ref={ref}
         className={cn(
           "z-[130] min-w-[8rem] overflow-hidden rounded-md border p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -86,7 +103,7 @@ const ContextMenuItem = React.forwardRef<
     ref={ref}
     aria-keyshortcuts={ariaKeyShortcuts(keys)}
     className={cn(
-      "relative flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm [&_svg]:shrink-0 focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      `relative flex select-none items-center whitespace-nowrap rounded-sm px-2 py-1.5 text-sm [&_svg]:shrink-0 ${MENU_ROW_HIGHLIGHT} data-[disabled]:pointer-events-none data-[disabled]:opacity-50`,
       inset && "pl-8",
       className
     )}
@@ -124,7 +141,7 @@ const ContextMenuCheckboxItem = React.forwardRef<
     ref={ref}
     checked={checked}
     className={cn(
-      "relative flex cursor-pointer select-none items-center whitespace-nowrap rounded-sm py-1.5 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      `relative flex cursor-pointer select-none items-center whitespace-nowrap rounded-sm py-1.5 text-sm ${MENU_ROW_HIGHLIGHT} data-[disabled]:pointer-events-none data-[disabled]:opacity-40`,
       indicator === "start" ? "pl-8 pr-2" : "pl-2 pr-8",
       className,
     )}

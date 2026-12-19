@@ -1872,7 +1872,19 @@
     "empty": "Tiedostossa ei ole vielä lähteitä.",
     "etAl": "{{author}} ym.",
     "noMatch": "Haku ei vastaa yhtään lähdettä.",
-    "search": "Hae lähteistä"
+    "search": "Hae lähteistä",
+    "library": "Kirjasto",
+    "cleanUp": "Siivoa",
+    "import": "Tuo",
+    "cited_one": "{{count}} viittaus",
+    "cited_other": "{{count}} viittausta",
+    "notCited": "Ei viitattu",
+    "notCitedTitle": "Ei viitattu missään",
+    "notCitedBody": "Mikään projektin viittaus ei käytä avainta {{key}}.",
+    "citedIn": "Viitattu kohteissa",
+    "atLine": "rivi {{line}}",
+    "showAllCites": "Näytä kaikki {{count}}",
+    "noEntryHere": "Aseta kohdistin viitteeseen nähdäksesi, missä siihen viitataan ja mitä siitä puuttuu."
   },
   "deck": {
     "noSlides": "Esityksessä ei ole vielä dioja. Vie diakomponenttien taulukko oletusvientinä."

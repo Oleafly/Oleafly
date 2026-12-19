@@ -1920,7 +1920,21 @@
     "empty": "Ten plik nie zawiera jeszcze pozycji.",
     "etAl": "{{author}} i in.",
     "noMatch": "Żadna pozycja nie pasuje do wyszukiwania.",
-    "search": "Szukaj w bibliografii"
+    "search": "Szukaj w bibliografii",
+    "library": "Biblioteka",
+    "cleanUp": "Uporządkuj",
+    "import": "Importuj",
+    "cited_one": "{{count}} cytowanie",
+    "cited_few": "{{count}} cytowania",
+    "cited_many": "{{count}} cytowań",
+    "cited_other": "{{count}} cytowania",
+    "notCited": "Niecytowana",
+    "notCitedTitle": "Nigdzie niecytowana",
+    "notCitedBody": "Żadne cytowanie w projekcie nie używa {{key}}.",
+    "citedIn": "Cytowana w",
+    "atLine": "wiersz {{line}}",
+    "showAllCites": "Pokaż wszystkie ({{count}})",
+    "noEntryHere": "Umieść kursor w pozycji, aby zobaczyć, gdzie jest cytowana i czego jej brakuje."
   },
   "deck": {
     "noSlides": "Ta prezentacja nie ma jeszcze slajdów. Wyeksportuj tablicę komponentów slajdów jako eksport domyślny."

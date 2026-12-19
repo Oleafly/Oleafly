@@ -612,7 +612,8 @@
   "share": {
     "button": "공유",
     "copyAndShare": "Oleafly에 복사하고 공유",
-    "title": "{{name}} 공유",
+    "title": "프로젝트 공유",
+    "noteTitle": "노트 공유",
     "description": "공동 작업 서버를 통해 다른 사람과 이 프로젝트를 함께 작업합니다.",
     "noteDescription": "공동 작업 서버를 통해 다른 사람과 이 노트를 함께 씁니다.",
     "loading": "불러오는 중…",

@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "S-a adăugat {{cite}}",
-    "adding": "Se adaugă…",
     "close": "Închide fereastra de citare",
-    "confirm": "Adaugă în .bib și citează",
-    "entry": "Intrare",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -45,8 +42,18 @@
     "title": "Adaugă citare",
     "bibliography": "Bibliografie",
     "bibliographyHint": "Acest proiect are mai multe bibliografii. Intrarea ajunge în fișierul pe care îl alegi aici.",
-    "zoteroMatches": "Din biblioteca ta Zotero",
-    "zoteroPlaceholder": "Caută în biblioteca ta Zotero sau lipește un DOI, un identificator arXiv ori un titlu"
+    "zoteroPlaceholder": "Caută în biblioteca ta Zotero sau lipește un DOI, un identificator arXiv ori un titlu",
+    "description": "Găsește un articol sau o carte și adaugă intrarea ei într-un fișier de bibliografie.",
+    "sourceLabel": "Sursă",
+    "sourceLookup": "DOI, arXiv sau titlu",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Lipește BibTeX",
+    "bibtexPlaceholder": "Lipește o intrare BibTeX care începe cu @",
+    "citationKey": "Cheie de citare",
+    "addToBib": "Adaugă în .bib",
+    "addAndCite": "Adaugă și citează",
+    "inFile": "În {{file}}",
+    "keyTaken": "{{key}} este deja folosită. Alege altă cheie."
   },
   "backendProtocol": {
     "mismatch": "Această fereastră și partea ei de fundal au fost construite pentru versiuni Oleafly diferite, așa că unele funcții s-ar putea să nu meargă. Reinstalarea aplicației rezolvă problema."
@@ -1433,7 +1440,6 @@
   },
   "toolbar": {
     "cancelRename": "Anulează (Esc)",
-    "closeForkDialog": "Închide fereastra de bifurcare",
     "compileFigureFirst": "Compilează întâi figura",
     "compilePdfFirst": "PDF-ul are nevoie întâi de o compilare",
     "export": "Exportă",
@@ -1452,8 +1458,6 @@
     "exporting": "Se exportă .{{format}}…",
     "exportingStep": "Se exportă .{{format}}: {{step}}",
     "stopExport": "Oprește",
-    "fork": "Bifurcă",
-    "forkDescription": "Copiază <name>{{name}}</name> și istoricul lui Git într-un proiect nou. Punctele de control pornesc goale.",
     "forkFailed": "Proiectul nu a putut fi bifurcat.",
     "forkProject": "Bifurcă proiectul",
     "layout": "Aranjare",
@@ -1467,7 +1471,6 @@
       "previewOnly": "Doar previzualizarea",
       "zenMode": "Modul Zen"
     },
-    "newProjectName": "Numele proiectului nou",
     "projectName": "Numele proiectului",
     "saveName": "Salvează (Enter)",
     "saveNameAriaLabel": "Salvează numele",

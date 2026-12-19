@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Tilføjede {{cite}}",
-    "adding": "Tilføjer…",
     "close": "Luk citationsdialogen",
-    "confirm": "Føj til .bib, og citer",
-    "entry": "Post",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Tilføj citation",
     "bibliography": "Litteraturliste",
     "bibliographyHint": "Projektet har mere end én litteraturliste. Posten kommer i den fil, du vælger her.",
-    "zoteroMatches": "Fra dit Zotero-bibliotek",
-    "zoteroPlaceholder": "Søg i dit Zotero-bibliotek, eller indsæt en DOI, et arXiv-id eller en titel"
+    "zoteroPlaceholder": "Søg i dit Zotero-bibliotek, eller indsæt en DOI, et arXiv-id eller en titel",
+    "description": "Find en artikel eller bog, og føj dens post til en litteraturfil.",
+    "sourceLabel": "Kilde",
+    "sourceLookup": "DOI, arXiv eller titel",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Indsæt BibTeX",
+    "bibtexPlaceholder": "Indsæt én BibTeX-post, der starter med @",
+    "citationKey": "Citationsnøgle",
+    "addToBib": "Føj til .bib",
+    "addAndCite": "Føj til og citer",
+    "inFile": "I {{file}}",
+    "keyTaken": "{{key}} er allerede i brug. Vælg en anden nøgle."
   },
   "backendProtocol": {
     "mismatch": "Dette vindue og dets backend er bygget til forskellige versioner af Oleafly, så nogle funktioner virker måske ikke. En geninstallation af appen løser det."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Annuller (Esc)",
-    "closeForkDialog": "Luk forgreningsdialogen",
     "compileFigureFirst": "Kompiler figuren først",
     "compilePdfFirst": "PDF kræver, at der først kompileres",
     "export": "Eksporter",
@@ -1432,8 +1438,6 @@
     "exporting": "Eksporterer .{{format}}…",
     "exportingStep": "Eksporterer .{{format}}: {{step}}",
     "stopExport": "Stop",
-    "fork": "Forgren",
-    "forkDescription": "Kopierer <name>{{name}}</name> og projektets Git-historik over i et nyt projekt. Kontrolpunkterne starter tomme.",
     "forkFailed": "Kunne ikke forgrene projektet.",
     "forkProject": "Forgren projektet",
     "layout": "Layout",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Kun forhåndsvisning",
       "zenMode": "Zen-tilstand"
     },
-    "newProjectName": "Navn på nyt projekt",
     "projectName": "Projektnavn",
     "saveName": "Gem (Enter)",
     "saveNameAriaLabel": "Gem navnet",

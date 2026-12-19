@@ -57,12 +57,13 @@ and a screen reader says why. The backtick in Toggle terminal and New terminal
 is the key left of 1 on every keyboard layout, so on a UK, German, French or
 Spanish layout press that key even though it types another character.
 
-Zen mode hides the toolbar, sidebar, assistant and terminal so only the editor
-(and the PDF, if it was showing) is left. While it is on, the toggle shortcuts
-for the sidebar and terminal, the command palette and search still
-work, and Toggle PDF preview shows or hides the PDF, including one a compile
-opened. Press Escape twice within half a second, or use the same shortcut, to
-leave. Command-B and Ctrl-B still mean Bold while the editor has focus, so the
+Zen mode hides the top bar, sidebar, assistant and terminal, leaving the editor
+and the PDF if it was showing. The editor keeps its formatting toolbar and
+status line. The PDF keeps its toolbar, now with a Recompile button. While Zen
+is on, the sidebar and terminal toggle shortcuts, the command palette and search
+still work, and Toggle PDF preview shows or hides the PDF, including one a
+compile opened. Press Escape or the same shortcut to leave. An Escape that
+closes a menu, list or dialog, or clears a selection, does only that. Command-B and Ctrl-B still mean Bold while the editor has focus, so the
 sidebar toggle only works from outside the editor. Settings > Appearance >
 Project has the Zen mode options.
 

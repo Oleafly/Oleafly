@@ -381,7 +381,7 @@ describe("entering Zen mode", () => {
     expect(screen.getByTestId("preview-surface")).toBeInTheDocument();
     expect(root()).toHaveAttribute("data-zen", "true");
     expect(await screen.findByTestId("zen-title-strip")).toBeInTheDocument();
-    expect(screen.getByTestId("zen-compile-corner")).toBeInTheDocument();
+    expect(screen.queryByTestId("zen-compile-corner")).not.toBeInTheDocument();
   });
 
   it("brings everything back, exactly as it was, when it ends", async () => {
@@ -507,32 +507,21 @@ describe("panels inside Zen mode", () => {
   });
 });
 
-describe("leaving with Escape twice", () => {
+describe("leaving with Escape", () => {
   beforeEach(async () => {
     await renderApp();
     zenOn();
   });
 
-  it("leaves on two quick presses", () => {
-    keydown(document.body, { key: "Escape" });
-    expect(useZenStore.getState().active).toBe(true);
-    vi.advanceTimersByTime(200);
+  it("leaves on one press", () => {
     keydown(document.body, { key: "Escape" });
     expect(useZenStore.getState().active).toBe(false);
-  });
-
-  it("stays on after one press, or two far apart", () => {
-    keydown(document.body, { key: "Escape" });
-    vi.advanceTimersByTime(800);
-    keydown(document.body, { key: "Escape" });
-    expect(useZenStore.getState().active).toBe(true);
   });
 
   it("does not count an Escape a dialog used", () => {
     const dialog = document.createElement("div");
     dialog.setAttribute("role", "dialog");
     document.body.append(dialog);
-    keydown(document.body, { key: "Escape" });
     keydown(document.body, { key: "Escape" });
     expect(useZenStore.getState().active).toBe(true);
     dialog.remove();

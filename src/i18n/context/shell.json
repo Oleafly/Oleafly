@@ -7,7 +7,6 @@
     }
   },
   "addCitation": {
-    "entry": "Heading over the generated BibTeX entry, not a diary entry",
     "examples": {
       "title": "Chip label for searching by paper title"
     }
@@ -200,7 +199,6 @@
   },
   "toolbar": {
     "export": "Toolbar button that saves the project in another format",
-    "fork": "Button that confirms copying the project into a new one",
     "layout": "Toolbar button that rearranges the editor, preview, and assistant panes",
     "untitledProject": "Fallback shown when a project has no name yet",
     "renameFailed": "Error after renaming the project from its title in the toolbar",

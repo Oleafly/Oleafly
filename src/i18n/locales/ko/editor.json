@@ -1848,7 +1848,18 @@
     "empty": "이 파일에는 아직 참고문헌이 없습니다.",
     "etAl": "{{author}} 외",
     "noMatch": "검색과 일치하는 참고문헌이 없습니다.",
-    "search": "참고문헌 검색"
+    "search": "참고문헌 검색",
+    "library": "라이브러리",
+    "cleanUp": "정리",
+    "import": "가져오기",
+    "cited_other": "인용 {{count}}건",
+    "notCited": "인용 안 됨",
+    "notCitedTitle": "어디에서도 인용되지 않음",
+    "notCitedBody": "프로젝트의 어떤 인용도 {{key}}을(를) 사용하지 않습니다.",
+    "citedIn": "인용된 위치",
+    "atLine": "{{line}}번째 줄",
+    "showAllCites": "{{count}}개 모두 보기",
+    "noEntryHere": "항목에 커서를 놓으면 인용된 위치와 빠진 내용을 볼 수 있습니다."
   },
   "deck": {
     "noSlides": "이 슬라이드에는 아직 페이지가 없습니다. 슬라이드 컴포넌트 배열을 기본 내보내기로 지정하세요."

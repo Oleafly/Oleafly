@@ -2,14 +2,11 @@ import { EmptyArt } from "@/components/ui/empty-art";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
-import { Clock3, FolderInput, SlidersHorizontal, X } from "lucide-react";
+import { Clock3, FolderInput, SlidersHorizontal, } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
-import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
-import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { PdfViewer } from "@/components/pdf/PdfViewer";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Input } from "@/components/ui/input";
 import { Popover } from "@/components/ui/popover";
 import { QuerySearch, queryIssueMessage } from "@/components/ui/query-search";
 import {
@@ -53,7 +50,7 @@ import { WindowControls } from "@/components/layout/WindowControls";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { LayoutToggle } from "@/components/library/LayoutToggle";
-import { ModalShell } from "@/components/ui/modal-shell";
+import { ForkProjectDialog } from "@/components/layout/ForkProjectDialog";
 import {
   DEFAULT_BOOK_COLOR,
   useBookColorLabels,
@@ -1238,46 +1235,15 @@ export function Library() {
 
       {renderHistoryDialog()}
 
-      {forkTarget && (
-        <ModalShell
-          open
-          onClose={closeFork}
-          closeLabel={t(($) => $.library.projects.forkDialog.close)}
-          width="md"
-          labelledBy="library-fork-title"
-          className="p-5"
-        >
-          <div className="mb-4 flex items-center justify-between">
-            <h2 id="library-fork-title" className="text-base font-semibold">
-              {t(($) => $.library.projects.forkDialog.title)}
-            </h2>
-            <TooltipIconButton label={t(($) => $.library.projects.forkDialog.close)} onClick={closeFork}>
-              <X className="size-4" />
-            </TooltipIconButton>
-          </div>
-          <p className="mb-3 text-xs text-muted-foreground">
-            <Trans
-              ns="library"
-              i18nKey={($) => $.library.projects.forkDialog.description}
-              values={{ name: forkTarget.name }}
-              components={{ name: <span className="font-medium text-foreground" /> }}
-            />
-          </p>
-          <div className="flex items-center gap-2">
-            <Input
-              data-modal-initial-focus
-              value={forkName}
-              onChange={(e) => setForkName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat && !isImeEnter(e)) void submitFork(); }}
-              placeholder={t(($) => $.library.projects.forkDialog.namePlaceholder)}
-              className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
-            />
-            <Button onClick={() => void submitFork()} disabled={forkBusy}>
-              {t(($) => $.library.projects.forkDialog.confirm)}
-            </Button>
-          </div>
-        </ModalShell>
-      )}
+      <ForkProjectDialog
+        open={forkTarget !== null}
+        source={forkTarget?.name ?? ""}
+        value={forkName}
+        onChange={setForkName}
+        onSubmit={() => void submitFork()}
+        onClose={closeFork}
+        busy={forkBusy}
+      />
       <ConfirmationDialog
         open={deleteTarget !== null}
         title={

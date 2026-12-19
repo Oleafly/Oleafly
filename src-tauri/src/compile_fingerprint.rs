@@ -1,12 +1,26 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, UNIX_EPOCH};
 
 pub const FINGERPRINT_VERSION: u32 = 1;
 
-pub const PERSIST_ENABLED: bool = false;
+pub const PERSIST_QUIET: Duration = Duration::from_millis(1_500);
+
+const MAX_SOURCE_FILES: usize = 10_000;
+const MAX_SOURCE_BYTES: u64 = 256 * 1024 * 1024;
+
+const SUPERSEDED: &str = "a newer compile replaced this output";
+const TOO_LARGE: &str = "the project is too large to fingerprint";
+const CHANGED: &str = "a source changed while the project compiled";
+const DIFFERENT: &str = "a source differs from the fingerprint";
+
+static PENDING_PERSISTS: LazyLock<Mutex<HashMap<String, u64>>> = LazyLock::new(Default::default);
+static PERSIST_TICKETS: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompileFingerprint {
@@ -26,16 +40,96 @@ pub fn fingerprint_path(project_root: &Path) -> PathBuf {
         .join("fingerprint.json")
 }
 
-pub fn source_hashes(project_root: &Path) -> Result<BTreeMap<String, String>, String> {
-    let mut hashes = BTreeMap::new();
-    collect_hashes(project_root, project_root, &mut hashes)?;
-    Ok(hashes)
+fn pending_persists() -> MutexGuard<'static, HashMap<String, u64>> {
+    PENDING_PERSISTS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
-fn collect_hashes(
+pub fn claim_persist(project_id: &str) -> u64 {
+    let ticket = PERSIST_TICKETS.fetch_add(1, Ordering::SeqCst) + 1;
+    pending_persists().insert(project_id.to_owned(), ticket);
+    ticket
+}
+
+pub fn persist_is_current(project_id: &str, ticket: u64) -> bool {
+    pending_persists().get(project_id) == Some(&ticket)
+}
+
+pub fn release_persist(project_id: &str, ticket: u64) {
+    let mut pending = pending_persists();
+    if pending.get(project_id) == Some(&ticket) {
+        pending.remove(project_id);
+    }
+}
+
+pub fn cancel_persist(project_id: &str) {
+    pending_persists().remove(project_id);
+}
+
+struct SourceWalk<'a> {
+    files: usize,
+    bytes: u64,
+    compiled_from_ns: Option<i64>,
+    current: &'a dyn Fn() -> bool,
+}
+
+impl<'a> SourceWalk<'a> {
+    fn new(compiled_from_ns: Option<i64>, current: &'a dyn Fn() -> bool) -> Self {
+        SourceWalk {
+            files: 0,
+            bytes: 0,
+            compiled_from_ns,
+            current,
+        }
+    }
+
+    fn admit(&mut self, metadata: &std::fs::Metadata, read: bool) -> Result<(), String> {
+        if !(self.current)() {
+            return Err(SUPERSEDED.into());
+        }
+        self.files += 1;
+        if read {
+            self.bytes = self.bytes.saturating_add(metadata.len());
+        }
+        if self.files > MAX_SOURCE_FILES || self.bytes > MAX_SOURCE_BYTES {
+            return Err(TOO_LARGE.into());
+        }
+        Ok(())
+    }
+
+    fn settled(&self, metadata: &std::fs::Metadata) -> Result<(), String> {
+        match self.compiled_from_ns {
+            Some(started) if written_at_or_after(metadata, started) => Err(CHANGED.into()),
+            _ => Ok(()),
+        }
+    }
+}
+
+fn written_at_or_after(metadata: &std::fs::Metadata, started_ns: i64) -> bool {
+    let modified = metadata
+        .modified()
+        .ok()
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+        .and_then(|elapsed| i64::try_from(elapsed.as_nanos()).ok());
+    modified.is_none_or(|modified| modified.saturating_add(timestamp_step(modified)) >= started_ns)
+}
+
+fn timestamp_step(modified_ns: i64) -> i64 {
+    if modified_ns % 1_000_000_000 == 0 {
+        2_000_000_000
+    } else if modified_ns % 10_000_000 == 0 {
+        10_000_000
+    } else {
+        0
+    }
+}
+
+fn walk_sources(
     root: &Path,
     dir: &Path,
-    out: &mut BTreeMap<String, String>,
+    walk: &mut SourceWalk,
+    visit: &mut dyn FnMut(String, String) -> Result<(), String>,
 ) -> Result<(), String> {
     for entry in std::fs::read_dir(dir).map_err(|e| e.to_string())? {
         let entry = entry.map_err(|e| e.to_string())?;
@@ -50,14 +144,47 @@ fn collect_hashes(
             continue;
         }
         if meta.is_dir() {
-            collect_hashes(root, &path, out)?;
-        } else if crate::cloud_files::is_placeholder(&path, &meta) {
-            out.insert(relative_slash(root, &path)?, placeholder_hash(&meta));
-        } else {
-            out.insert(relative_slash(root, &path)?, stream_sha256(&path)?);
+            walk_sources(root, &path, walk, visit)?;
+            continue;
         }
+        let placeholder = crate::cloud_files::is_placeholder(&path, &meta);
+        walk.admit(&meta, !placeholder)?;
+        let hash = if placeholder {
+            walk.settled(&meta)?;
+            placeholder_hash(&meta)
+        } else {
+            let hash = stream_sha256(&path)?;
+            if walk.compiled_from_ns.is_some() {
+                walk.settled(&std::fs::symlink_metadata(&path).map_err(|e| e.to_string())?)?;
+            }
+            hash
+        };
+        visit(relative_slash(root, &path)?, hash)?;
     }
     Ok(())
+}
+
+fn hashes_within(root: &Path, walk: &mut SourceWalk) -> Result<BTreeMap<String, String>, String> {
+    let mut hashes = BTreeMap::new();
+    walk_sources(root, root, walk, &mut |path, hash| {
+        hashes.insert(path, hash);
+        Ok(())
+    })?;
+    Ok(hashes)
+}
+
+fn sources_match(root: &Path, expected: &BTreeMap<String, String>) -> bool {
+    let always = || true;
+    let mut walk = SourceWalk::new(None, &always);
+    let mut seen = 0usize;
+    let matched = walk_sources(root, root, &mut walk, &mut |path, hash| {
+        if expected.get(&path) != Some(&hash) {
+            return Err(DIFFERENT.into());
+        }
+        seen += 1;
+        Ok(())
+    });
+    matched.is_ok() && seen == expected.len()
 }
 
 fn relative_slash(root: &Path, path: &Path) -> Result<String, String> {
@@ -104,11 +231,7 @@ pub fn validate_fingerprint(
     {
         return None;
     }
-    let current = source_hashes(project_root).ok()?;
-    if current != fingerprint.sources {
-        return None;
-    }
-    Some(fingerprint)
+    sources_match(project_root, &fingerprint.sources).then_some(fingerprint)
 }
 
 fn stream_sha256(path: &Path) -> Result<String, String> {
@@ -137,26 +260,42 @@ pub fn read_compile_log(project_root: &Path) -> String {
     std::fs::read_to_string(compile_log_path(project_root)).unwrap_or_default()
 }
 
+pub struct CompiledOutput<'a> {
+    pub main_document: &'a str,
+    pub engine_id: &'a str,
+    pub output_id: &'a str,
+    pub output_revision: u64,
+    pub compiled_at_ms: u64,
+    pub started_ns: i64,
+    pub log: &'a str,
+}
+
 pub fn persist_after_compile(
     project_root: &Path,
-    main_document: &str,
-    engine_id: &str,
-    output_id: &str,
-    output_revision: u64,
-    compiled_at_ms: u64,
-    log: &str,
+    compiled: &CompiledOutput,
+    current: &dyn Fn() -> bool,
 ) -> Result<(), String> {
-    write_compile_log(project_root, log)?;
-    let sources = source_hashes(project_root)?;
+    let mut walk = SourceWalk::new(Some(compiled.started_ns), current);
+    let sources = match hashes_within(project_root, &mut walk) {
+        Ok(sources) if current() => sources,
+        Ok(_) => return Err(SUPERSEDED.into()),
+        Err(error) => {
+            if error != SUPERSEDED && current() {
+                let _ = std::fs::remove_file(fingerprint_path(project_root));
+            }
+            return Err(error);
+        }
+    };
+    write_compile_log(project_root, compiled.log)?;
     write_fingerprint(
         project_root,
         &CompileFingerprint {
             version: FINGERPRINT_VERSION,
-            main_document: main_document.to_string(),
-            engine_id: engine_id.to_string(),
-            output_id: output_id.to_string(),
-            output_revision,
-            compiled_at_ms,
+            main_document: compiled.main_document.to_string(),
+            engine_id: compiled.engine_id.to_string(),
+            output_id: compiled.output_id.to_string(),
+            output_revision: compiled.output_revision,
+            compiled_at_ms: compiled.compiled_at_ms,
             sources,
         },
     )
@@ -182,20 +321,33 @@ fn compile_log_path(project_root: &Path) -> PathBuf {
 mod tests {
     use super::*;
 
+    fn compiled(started_ns: i64) -> CompiledOutput<'static> {
+        CompiledOutput {
+            main_document: "main.tex",
+            engine_id: "latex",
+            output_id: "pdf-v1:9:aa",
+            output_revision: 7,
+            compiled_at_ms: 1_234,
+            started_ns,
+            log: "the log",
+        }
+    }
+
+    fn after_every_write() -> i64 {
+        let later = std::time::SystemTime::now() + Duration::from_secs(3);
+        i64::try_from(later.duration_since(UNIX_EPOCH).unwrap().as_nanos()).unwrap()
+    }
+
+    fn source_hashes(root: &Path) -> BTreeMap<String, String> {
+        let always = || true;
+        hashes_within(root, &mut SourceWalk::new(None, &always)).unwrap()
+    }
+
     #[test]
     fn persist_after_compile_round_trips_through_validated_with_log() {
         let root = test_root("persist-roundtrip");
 
-        persist_after_compile(
-            &root,
-            "main.tex",
-            "latex",
-            "pdf-v1:9:aa",
-            7,
-            1_234,
-            "the log",
-        )
-        .unwrap();
+        persist_after_compile(&root, &compiled(after_every_write()), &|| true).unwrap();
 
         let (log, record) = validated_with_log(&root, "main.tex", "latex")
             .expect("unchanged sources must validate");
@@ -230,7 +382,7 @@ mod tests {
         let evicted = root.join("sections/intro.tex");
         crate::cloud_files::test_support::mark(&evicted);
 
-        let hashes = source_hashes(&root).unwrap();
+        let hashes = source_hashes(&root);
         std::fs::remove_dir_all(&root).unwrap();
 
         assert!(
@@ -258,7 +410,7 @@ mod tests {
             output_id: "pdf-v1:10:abc".into(),
             output_revision: 4,
             compiled_at_ms: 1_000,
-            sources: source_hashes(root).unwrap(),
+            sources: source_hashes(root),
         }
     }
 
@@ -332,6 +484,57 @@ mod tests {
 
         assert!(validate_fingerprint(&root, "main.tex", "latex").is_some());
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_source_written_after_the_compile_started_keeps_the_output_unfingerprinted() {
+        let root = test_root("changed-while-compiling");
+        write_fingerprint(&root, &record(&root)).unwrap();
+
+        let persisted = persist_after_compile(&root, &compiled(1), &|| true);
+
+        assert_eq!(persisted.unwrap_err(), CHANGED);
+        assert!(!fingerprint_path(&root).exists());
+        assert!(validate_fingerprint(&root, "main.tex", "latex").is_none());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_superseded_compile_writes_nothing_and_keeps_the_last_fingerprint() {
+        let root = test_root("superseded");
+        write_fingerprint(&root, &record(&root)).unwrap();
+
+        let persisted = persist_after_compile(&root, &compiled(after_every_write()), &|| false);
+
+        assert_eq!(persisted.unwrap_err(), SUPERSEDED);
+        let kept = validate_fingerprint(&root, "main.tex", "latex").unwrap();
+        assert_eq!(kept.output_id, "pdf-v1:10:abc");
+        assert_eq!(read_compile_log(&root), "");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn only_the_newest_claim_for_a_project_may_persist() {
+        let first = claim_persist("fp-claims");
+        let second = claim_persist("fp-claims");
+        let other = claim_persist("fp-claims-other");
+
+        assert!(!persist_is_current("fp-claims", first));
+        assert!(persist_is_current("fp-claims", second));
+        release_persist("fp-claims", first);
+        assert!(persist_is_current("fp-claims", second));
+        cancel_persist("fp-claims");
+        assert!(!persist_is_current("fp-claims", second));
+        assert!(persist_is_current("fp-claims-other", other));
+        release_persist("fp-claims-other", other);
+        assert!(!persist_is_current("fp-claims-other", other));
+    }
+
+    #[test]
+    fn whole_second_and_ten_millisecond_times_allow_for_coarse_file_clocks() {
+        assert_eq!(timestamp_step(1_700_000_000_000_000_000), 2_000_000_000);
+        assert_eq!(timestamp_step(1_700_000_000_120_000_000), 10_000_000);
+        assert_eq!(timestamp_step(1_700_000_000_123_456_789), 0);
     }
 
     #[test]

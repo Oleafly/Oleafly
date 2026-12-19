@@ -612,7 +612,8 @@
   "share": {
     "button": "Delen",
     "copyAndShare": "Naar Oleafly kopiëren en delen",
-    "title": "{{name}} delen",
+    "title": "Project delen",
+    "noteTitle": "Notitie delen",
     "description": "Werk via een samenwerkingsserver met anderen aan dit project.",
     "noteDescription": "Schrijf via een samenwerkingsserver samen met anderen aan deze notitie.",
     "loading": "Laden…",

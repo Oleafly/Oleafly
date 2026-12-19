@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} toegevoegd",
-    "adding": "Toevoegen…",
     "close": "Citatievenster sluiten",
-    "confirm": "Aan .bib toevoegen en citeren",
-    "entry": "Item",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Citatie toevoegen",
     "bibliography": "Bibliografie",
     "bibliographyHint": "Dit project heeft meer dan één bibliografie. Het item komt in het bestand dat je hier kiest.",
-    "zoteroMatches": "Uit je Zotero-bibliotheek",
-    "zoteroPlaceholder": "Doorzoek je Zotero-bibliotheek of plak een DOI, arXiv-id of titel"
+    "zoteroPlaceholder": "Doorzoek je Zotero-bibliotheek of plak een DOI, arXiv-id of titel",
+    "description": "Zoek een artikel of boek en voeg het item toe aan een bibliografiebestand.",
+    "sourceLabel": "Bron",
+    "sourceLookup": "DOI, arXiv of titel",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "BibTeX plakken",
+    "bibtexPlaceholder": "Plak één BibTeX-item dat met @ begint",
+    "citationKey": "Citatiesleutel",
+    "addToBib": "Aan .bib toevoegen",
+    "addAndCite": "Toevoegen en citeren",
+    "inFile": "In {{file}}",
+    "keyTaken": "{{key}} is al in gebruik. Kies een andere sleutel."
   },
   "backendProtocol": {
     "mismatch": "Dit venster en de bijbehorende backend zijn voor verschillende Oleafly-versies gebouwd, dus sommige functies werken mogelijk niet. Opnieuw installeren lost dit op."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Annuleren (Esc)",
-    "closeForkDialog": "Forkvenster sluiten",
     "compileFigureFirst": "Compileer de figuur eerst",
     "compilePdfFirst": "Voor een PDF moet je eerst compileren",
     "export": "Exporteren",
@@ -1432,8 +1438,6 @@
     "exporting": ".{{format}} exporteren…",
     "exportingStep": ".{{format}} exporteren: {{step}}",
     "stopExport": "Stoppen",
-    "fork": "Forken",
-    "forkDescription": "Kopieert <name>{{name}}</name> en de Git-geschiedenis naar een nieuw project. Checkpoints beginnen leeg.",
     "forkFailed": "Het forken van het project is niet gelukt.",
     "forkProject": "Project forken",
     "layout": "Indeling",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Alleen voorbeeld",
       "zenMode": "Zenmodus"
     },
-    "newProjectName": "Naam van het nieuwe project",
     "projectName": "Projectnaam",
     "saveName": "Opslaan (Enter)",
     "saveNameAriaLabel": "Naam opslaan",

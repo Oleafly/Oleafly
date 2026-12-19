@@ -15,6 +15,8 @@ vi.mock("@/features/citation", () => ({
   resolveCitation: mocks.resolveCitation,
   bibtexForHit: mocks.bibtexForHit,
   addCitation: mocks.addCitation,
+  suggestedCiteKey: (text: string) => /@\w+\{([^,}\s]+)/u.exec(text)?.[1] ?? null,
+  validCiteKey: (key: string) => key.length > 0,
 }));
 vi.mock("@/features/citation-bibliographies", () => ({
   citationBibliographyChoices: mocks.choices,
@@ -36,7 +38,7 @@ async function reachPreview() {
   mocks.resolveCitation.mockResolvedValue({ bibtex: "@article{a}" });
   const user = userEvent.setup();
   await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
-  await screen.findByText(copy.entry);
+  await screen.findByLabelText(copy.citationKey);
   return user;
 }
 
@@ -50,7 +52,7 @@ beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.addCitation.mockResolvedValue({ key: "a" });
   useFilesStore.setState({ projectId: "thesis" });
-  useCitationStore.setState({ open: true });
+  useCitationStore.setState({ open: true, target: null });
   if (!Element.prototype.hasPointerCapture) {
     Element.prototype.hasPointerCapture = () => false;
     Element.prototype.releasePointerCapture = () => {};
@@ -69,9 +71,11 @@ describe("AddCitationDialog with several bibliographies", () => {
     expect(trigger).toHaveTextContent("primary.bib");
 
     pickBibliography("secondary.bib");
-    await user.click(screen.getByRole("button", { name: copy.confirm }));
+    await user.click(screen.getByRole("button", { name: copy.addAndCite }));
 
-    await waitFor(() => expect(mocks.addCitation).toHaveBeenCalledWith("@article{a}", { bibliography: "secondary.bib" }));
+    await waitFor(() =>
+      expect(mocks.addCitation).toHaveBeenCalledWith("@article{a}", { bibliography: "secondary.bib", key: "a", cite: true }),
+    );
     expect(rememberedBibliography("thesis")).toBe("secondary.bib");
   });
 
@@ -88,7 +92,7 @@ describe("AddCitationDialog with several bibliographies", () => {
     render(<AddCitationDialog />);
     const user = await reachPreview();
     expect(screen.queryByRole("combobox", { name: copy.bibliography })).toBeNull();
-    await user.click(screen.getByRole("button", { name: copy.confirm }));
-    await waitFor(() => expect(mocks.addCitation).toHaveBeenCalledWith("@article{a}"));
+    await user.click(screen.getByRole("button", { name: copy.addAndCite }));
+    await waitFor(() => expect(mocks.addCitation).toHaveBeenCalledWith("@article{a}", { key: "a", cite: true }));
   });
 });

@@ -1872,7 +1872,19 @@
     "empty": "Bu dosyada henüz kaynak yok.",
     "etAl": "{{author}} vd.",
     "noMatch": "Aramanızla eşleşen kaynak yok.",
-    "search": "Kaynaklarda ara"
+    "search": "Kaynaklarda ara",
+    "library": "Kitaplık",
+    "cleanUp": "Temizle",
+    "import": "İçe aktar",
+    "cited_one": "{{count}} atıf",
+    "cited_other": "{{count}} atıf",
+    "notCited": "Atıf yok",
+    "notCitedTitle": "Hiçbir yerde atıf yapılmamış",
+    "notCitedBody": "Projedeki hiçbir atıf {{key}} kullanmıyor.",
+    "citedIn": "Atıf yapılan yerler",
+    "atLine": "satır {{line}}",
+    "showAllCites": "Tümünü göster ({{count}})",
+    "noEntryHere": "Nerede atıf yapıldığını ve nelerin eksik olduğunu görmek için imleci bir kaydın içine koyun."
   },
   "deck": {
     "noSlides": "Bu sunuda henüz slayt yok. Slayt bileşenlerinden oluşan bir diziyi varsayılan dışa aktarım olarak verin."

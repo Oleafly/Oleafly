@@ -94,6 +94,14 @@ vi.mock("./BibReferenceList", () => ({
     <button type="button" data-testid="bib-preview" onClick={() => onReveal(12)}>{path}</button>
   ),
 }));
+vi.mock("./BibEntryPanel", () => ({
+  BibEntryPanel: ({ path, onReveal }: { path: string; onReveal: (from: number) => void }) => (
+    <button type="button" data-testid="bib-entry-panel" onClick={() => onReveal(30)}>{path}</button>
+  ),
+}));
+vi.mock("./BibViewBar", () => ({
+  default: ({ path }: { path: string }) => <div data-testid="bib-view-bar">{path}</div>,
+}));
 vi.mock("./SheetFilePreview", () => ({
   SheetFilePreview: ({ path, workbook }: { path: string; workbook?: boolean }) => (
     <div data-testid="sheet-preview" data-workbook={workbook ? "" : undefined}>{path}</div>
@@ -375,8 +383,20 @@ describe("Editor shell", () => {
     expect(screen.queryByTestId("html-preview")).toBeNull();
   });
 
+  it("gives refs.bib Code, Library and Both, with its bar in the mode row and the entry panel beside the source", async () => {
+    openFile("refs.bib");
+    render(<Editor />);
+    expect(await screen.findByTestId("bib-view-bar")).toHaveTextContent("refs.bib");
+    fireEvent.click(within(screen.getByTestId("mode-switch")).getByText(en.bibList.library));
+    expect(await screen.findByTestId("bib-preview")).toHaveTextContent("refs.bib");
+    expect(screen.getByTestId("codemirror").closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(within(screen.getByTestId("mode-switch")).getByText(en.toolbar.split));
+    expect(await screen.findByTestId("bib-entry-panel")).toHaveTextContent("refs.bib");
+    fireEvent.click(screen.getByTestId("bib-entry-panel"));
+    expect(navigateToProjectRange).toHaveBeenCalledWith({ path: "refs.bib", range: { from: 30, to: 30 }, source: "outline" });
+  });
+
   it.each([
-    ["refs.bib", "bib-preview"],
     ["data/results.csv", "sheet-preview"],
     ["data/runs.tsv", "sheet-preview"],
   ])("gives %s Code, Preview and Split with its own preview", async (path, preview) => {
@@ -390,7 +410,7 @@ describe("Editor shell", () => {
   it("shows the source beside the reference list when an entry is picked from the preview alone", async () => {
     openFile("refs.bib");
     render(<Editor />);
-    fireEvent.click(within(screen.getByTestId("mode-switch")).getByText(en.toolbar.preview));
+    fireEvent.click(within(screen.getByTestId("mode-switch")).getByText(en.bibList.library));
     fireEvent.click(await screen.findByTestId("bib-preview"));
     expect(screen.getByTestId("mode-switch")).toHaveAttribute("data-mode", "both");
     expect(navigateToProjectRange).toHaveBeenCalledWith({ path: "refs.bib", range: { from: 12, to: 12 }, source: "outline" });
@@ -942,30 +962,30 @@ describe("Editor in Zen mode", () => {
     ["LaTeX", "main.tex", LATEX_ENGINE, "latex-toolbar"],
     ["Markdown", "main.md", engineWithProfile("markdown", ["md"]), "markdown-toolbar"],
     ["Typst", "main.typ", engineWithProfile("typst", ["typ"]), "typst-toolbar"],
-  ])("hides the tab strip, breadcrumbs and %s toolbar and keeps the source", (_name, path, engine, toolbar) => {
+  ])("hides the tab strip and breadcrumbs and keeps the %s toolbar, the status line and the source", async (_name, path, engine, toolbar) => {
     openFile(path, { engine, openTabs: [path, "notes.bib"], tabOrder: { [path]: 1, "notes.bib": 2 } });
     render(<Editor />);
-    expect(screen.getByTestId(toolbar)).toBeInTheDocument();
     expect(screen.getByTestId("sidebar-toggle")).toBeInTheDocument();
     expect(screen.getByText("notes.bib")).toBeInTheDocument();
 
     beginZen();
 
-    expect(screen.queryByTestId(toolbar)).not.toBeInTheDocument();
+    expect(screen.getByTestId(toolbar)).toBeInTheDocument();
+    expect(await screen.findByTestId("editor-status-line")).toBeInTheDocument();
     expect(screen.queryByTestId("sidebar-toggle")).not.toBeInTheDocument();
     expect(screen.queryByTestId("editor-breadcrumbs")).not.toBeInTheDocument();
     expect(screen.queryByText("notes.bib")).not.toBeInTheDocument();
     expect(screen.getByTestId("codemirror")).toBeInTheDocument();
   });
 
-  it("brings the chrome back when Zen ends", () => {
-    openFile("main.tex");
+  it("brings the tab strip back when Zen ends", () => {
+    openFile("main.tex", { openTabs: ["main.tex", "notes.bib"], tabOrder: { "main.tex": 1, "notes.bib": 2 } });
     render(<Editor />);
     beginZen();
-    expect(screen.queryByTestId("latex-toolbar")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("sidebar-toggle")).not.toBeInTheDocument();
     act(() => useZenStore.getState().end());
-    expect(screen.getByTestId("latex-toolbar")).toBeInTheDocument();
     expect(screen.getByTestId("sidebar-toggle")).toBeInTheDocument();
+    expect(screen.getByText("notes.bib")).toBeInTheDocument();
   });
 
   it("keeps notices that need the writer's attention", () => {

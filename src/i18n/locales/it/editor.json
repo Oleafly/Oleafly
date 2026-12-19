@@ -1896,7 +1896,20 @@
     "empty": "Questo file non ha ancora riferimenti.",
     "etAl": "{{author}} et al.",
     "noMatch": "Nessun riferimento corrisponde alla ricerca.",
-    "search": "Cerca nei riferimenti"
+    "search": "Cerca nei riferimenti",
+    "library": "Libreria",
+    "cleanUp": "Pulisci",
+    "import": "Importa",
+    "cited_one": "{{count}} citazione",
+    "cited_many": "{{count}} citazioni",
+    "cited_other": "{{count}} citazioni",
+    "notCited": "Non citata",
+    "notCitedTitle": "Non citata da nessuna parte",
+    "notCitedBody": "Nessuna citazione nel progetto usa {{key}}.",
+    "citedIn": "Citata in",
+    "atLine": "riga {{line}}",
+    "showAllCites": "Mostra tutte ({{count}})",
+    "noEntryHere": "Metti il cursore in una voce per vedere dove è citata e che cosa le manca."
   },
   "deck": {
     "noSlides": "Questa presentazione non ha ancora diapositive. Esporta un array di componenti diapositiva come esportazione predefinita."

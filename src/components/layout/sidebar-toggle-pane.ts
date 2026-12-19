@@ -1,4 +1,3 @@
-import { useShallow } from "zustand/react/shallow";
 import {
   isLeaf,
   type PaneId,
@@ -60,14 +59,16 @@ export function sidebarTogglePane(layout: PaneNode, shown: PaneShown): PaneId | 
 
 export function useSidebarTogglePane(): PaneId | null {
   const layout = usePaneLayoutStore((state) => state.layout);
-  const flags = useSettingsStore(
-    useShallow((state) => ({
-      viewMode: state.viewMode,
-      showTree: state.showTree,
-      assistantOpen: state.assistantOpen && !state.chatFloating,
-      workspaceHidden: state.workspaceHidden,
-      terminalOpen: state.terminalOpen,
-    })),
+  return useSettingsStore((state) =>
+    sidebarTogglePane(
+      layout,
+      paneVisibility({
+        viewMode: state.viewMode,
+        showTree: state.showTree,
+        assistantOpen: state.assistantOpen && !state.chatFloating,
+        workspaceHidden: state.workspaceHidden,
+        terminalOpen: state.terminalOpen,
+      }),
+    ),
   );
-  return sidebarTogglePane(layout, paneVisibility(flags));
 }

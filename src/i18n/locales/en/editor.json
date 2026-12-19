@@ -1872,7 +1872,19 @@
     "empty": "This file has no references yet.",
     "etAl": "{{author}} et al.",
     "noMatch": "No references match your search.",
-    "search": "Search references"
+    "search": "Search references",
+    "library": "Library",
+    "cleanUp": "Clean up",
+    "import": "Import",
+    "cited_one": "{{count}} citation",
+    "cited_other": "{{count}} citations",
+    "notCited": "Not cited",
+    "notCitedTitle": "Not cited anywhere",
+    "notCitedBody": "No citation in the project uses {{key}}.",
+    "citedIn": "Cited in",
+    "atLine": "line {{line}}",
+    "showAllCites": "Show all {{count}}",
+    "noEntryHere": "Put the cursor in an entry to see where it is cited and what it is missing."
   },
   "deck": {
     "noSlides": "This deck has no slides yet. Export an array of slide components as its default export."

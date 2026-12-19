@@ -141,7 +141,7 @@ const restoredEvent = {
 };
 
 async function openAdvanced(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByTestId("checkpoints-advanced"));
+  await user.click(await screen.findByTestId("checkpoints-advanced-toggle"));
 }
 
 beforeEach(() => {
@@ -252,7 +252,7 @@ describe("CheckpointsPanel timeline", () => {
     const user = userEvent.setup();
     render(<CheckpointsPanel />);
 
-    const advanced = await screen.findByTestId("checkpoints-advanced");
+    const advanced = await screen.findByTestId("checkpoints-advanced-toggle");
     expect(advanced).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("Reclaimable")).toBeNull();
     expect(screen.queryByLabelText("Archive password")).toBeNull();
@@ -887,7 +887,7 @@ describe("CheckpointsPanel confirmations", () => {
     const user = userEvent.setup();
     render(<CheckpointsPanel />);
 
-    const advanced = await screen.findByTestId("checkpoints-advanced");
+    const advanced = await screen.findByTestId("checkpoints-advanced-toggle");
     await user.click(advanced);
     await user.click(await screen.findByRole("button", { name: "Reset" }));
     expect(screen.getByRole("button", { name: "Delete all checkpoints" })).toBeInTheDocument();

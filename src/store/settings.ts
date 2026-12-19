@@ -673,24 +673,43 @@ function filePatternRegex(pattern: string): RegExp {
   return new RegExp(`^${escaped.replaceAll("*", ".*").replaceAll("?", ".")}$`, "u");
 }
 
-interface CompiledFilePattern {
-  wholePath: boolean;
-  expression: RegExp;
+interface CompiledFilePatterns {
+  names: ReadonlySet<string>;
+  suffixes: readonly string[];
+  segmentExpressions: readonly RegExp[];
+  pathExpressions: readonly RegExp[];
 }
 
-const compiledFilePatterns = new WeakMap<readonly string[], CompiledFilePattern[]>();
+const compiledFilePatterns = new WeakMap<readonly string[], CompiledFilePatterns>();
 
-function compileFilePatterns(patterns: readonly string[]): CompiledFilePattern[] {
+const WILDCARD = /[*?]/u;
+
+function compileFilePatterns(patterns: readonly string[]): CompiledFilePatterns {
   const known = compiledFilePatterns.get(patterns);
   if (known) return known;
-  const compiled: CompiledFilePattern[] = [];
+  const names = new Set<string>();
+  const suffixes: string[] = [];
+  const segmentExpressions: RegExp[] = [];
+  const pathExpressions: RegExp[] = [];
   for (const rawPattern of patterns) {
     const pattern = rawPattern.trim().replaceAll("\\", "/");
     if (!pattern) continue;
-    compiled.push({ wholePath: pattern.includes("/"), expression: filePatternRegex(pattern) });
+    if (pattern.includes("/")) pathExpressions.push(filePatternRegex(pattern));
+    else if (!WILDCARD.test(pattern)) names.add(pattern);
+    else if (pattern.startsWith("*") && !WILDCARD.test(pattern.slice(1))) suffixes.push(pattern.slice(1));
+    else segmentExpressions.push(filePatternRegex(pattern));
   }
+  const compiled = { names, suffixes, segmentExpressions, pathExpressions };
   compiledFilePatterns.set(patterns, compiled);
   return compiled;
+}
+
+function segmentIsHidden(segment: string, compiled: CompiledFilePatterns): boolean {
+  return (
+    compiled.names.has(segment) ||
+    compiled.suffixes.some((suffix) => segment.endsWith(suffix)) ||
+    compiled.segmentExpressions.some((expression) => expression.test(segment))
+  );
 }
 
 export function fileTreePathIsHidden(
@@ -698,9 +717,10 @@ export function fileTreePathIsHidden(
   patterns: readonly string[],
 ): boolean {
   const normalized = path.replaceAll("\\", "/").replace(/^\.\//u, "");
-  const segments = normalized.split("/").filter(Boolean);
-  return compileFilePatterns(patterns).some(({ wholePath, expression }) =>
-    (wholePath ? [normalized] : segments).some((candidate) => expression.test(candidate)),
+  const compiled = compileFilePatterns(patterns);
+  return (
+    normalized.split("/").some((segment) => segment !== "" && segmentIsHidden(segment, compiled)) ||
+    compiled.pathExpressions.some((expression) => expression.test(normalized))
   );
 }
 

@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Dodano {{cite}}",
-    "adding": "Dodawanie…",
     "close": "Zamknij okno cytowania",
-    "confirm": "Dodaj do .bib i zacytuj",
-    "entry": "Pozycja",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -46,8 +43,18 @@
     "title": "Dodaj cytowanie",
     "bibliography": "Bibliografia",
     "bibliographyHint": "Ten projekt ma więcej niż jedną bibliografię. Pozycja trafi do pliku, który tu wybierzesz.",
-    "zoteroMatches": "Z Twojej biblioteki Zotero",
-    "zoteroPlaceholder": "Przeszukaj bibliotekę Zotero albo wklej DOI, identyfikator arXiv lub tytuł"
+    "zoteroPlaceholder": "Przeszukaj bibliotekę Zotero albo wklej DOI, identyfikator arXiv lub tytuł",
+    "description": "Znajdź artykuł lub książkę i dodaj jej pozycję do pliku bibliografii.",
+    "sourceLabel": "Źródło",
+    "sourceLookup": "DOI, arXiv lub tytuł",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Wklej BibTeX",
+    "bibtexPlaceholder": "Wklej jedną pozycję BibTeX zaczynającą się od @",
+    "citationKey": "Klucz cytowania",
+    "addToBib": "Dodaj do .bib",
+    "addAndCite": "Dodaj i zacytuj",
+    "inFile": "W {{file}}",
+    "keyTaken": "Klucz {{key}} jest już używany. Wybierz inny klucz."
   },
   "backendProtocol": {
     "mismatch": "To okno i jego zaplecze zbudowano dla różnych wersji Oleafly, więc część funkcji może nie działać. Ponowna instalacja aplikacji to naprawia."
@@ -1453,7 +1460,6 @@
   },
   "toolbar": {
     "cancelRename": "Anuluj (Esc)",
-    "closeForkDialog": "Zamknij okno rozgałęzienia",
     "compileFigureFirst": "Najpierw skompiluj rysunek",
     "compilePdfFirst": "PDF wymaga wcześniejszej kompilacji",
     "export": "Eksportuj",
@@ -1472,8 +1478,6 @@
     "exporting": "Eksportowanie .{{format}}…",
     "exportingStep": "Eksportowanie .{{format}}: {{step}}",
     "stopExport": "Zatrzymaj",
-    "fork": "Rozgałęź",
-    "forkDescription": "Kopiuje projekt <name>{{name}}</name> wraz z jego historią Git do nowego projektu. Punkty kontrolne zaczynają się od zera.",
     "forkFailed": "Nie udało się rozgałęzić projektu.",
     "forkProject": "Rozgałęź projekt",
     "layout": "Układ",
@@ -1487,7 +1491,6 @@
       "previewOnly": "Tylko podgląd",
       "zenMode": "Tryb Zen"
     },
-    "newProjectName": "Nazwa nowego projektu",
     "projectName": "Nazwa projektu",
     "saveName": "Zapisz (Enter)",
     "saveNameAriaLabel": "Zapisz nazwę",

@@ -1848,7 +1848,18 @@
     "empty": "此文件还没有参考文献。",
     "etAl": "{{author}} 等",
     "noMatch": "没有与搜索匹配的参考文献。",
-    "search": "搜索参考文献"
+    "search": "搜索参考文献",
+    "library": "文献库",
+    "cleanUp": "整理",
+    "import": "导入",
+    "cited_other": "{{count}} 条引用",
+    "notCited": "未被引用",
+    "notCitedTitle": "没有在任何地方被引用",
+    "notCitedBody": "项目中没有任何引用使用 {{key}}。",
+    "citedIn": "引用于",
+    "atLine": "第 {{line}} 行",
+    "showAllCites": "显示全部 {{count}} 条",
+    "noEntryHere": "将光标放入某个条目，即可查看它在哪里被引用以及缺少什么。"
   },
   "deck": {
     "noSlides": "此演示文稿还没有幻灯片。请将幻灯片组件数组作为默认导出。"

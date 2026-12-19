@@ -1848,7 +1848,18 @@
     "empty": "此檔案還沒有參考文獻。",
     "etAl": "{{author}} 等",
     "noMatch": "沒有符合搜尋的參考文獻。",
-    "search": "搜尋參考文獻"
+    "search": "搜尋參考文獻",
+    "library": "文獻庫",
+    "cleanUp": "整理",
+    "import": "匯入",
+    "cited_other": "{{count}} 筆引用",
+    "notCited": "未被引用",
+    "notCitedTitle": "沒有在任何地方被引用",
+    "notCitedBody": "專案中沒有任何引用使用 {{key}}。",
+    "citedIn": "引用於",
+    "atLine": "第 {{line}} 行",
+    "showAllCites": "顯示全部 {{count}} 筆",
+    "noEntryHere": "將游標放入某個條目，即可查看它在哪裡被引用以及缺少什麼。"
   },
   "deck": {
     "noSlides": "此簡報還沒有投影片。請將投影片元件陣列作為預設匯出。"

@@ -357,7 +357,13 @@ browsers in the sign-in panel. `className` changes how it is arranged.
 
 Hand-built menus and overflow lists use `MenuRow` from `ui/menu-row.tsx` for
 an icon and a label. Radix menus have their own items in
-`ui/dropdown-menu.tsx`. `DropdownMenuItemText` puts a small grey line under an
+`ui/dropdown-menu.tsx`. A row under the pointer, or one whose submenu is open,
+gets a 20 percent tint of the primary colour. The class is
+`MENU_ROW_HIGHLIGHT`. The context menu, `Select` items, `MenuRow` and the
+command palette use it too. The solid focus colour only appears after an arrow
+key. When a menu, a select or a popover closes after a click, focus goes back
+to where it was before it opened, such as the editor, and never to the trigger
+button. A close from the keyboard still returns focus to the trigger. `DropdownMenuItemText` puts a small grey line under an
 item's label, for what the action applies to or why it is greyed out, and
 works inside a `ContextMenuItem` too. The line is cut to one line by default,
 since menu items never wrap; pass `wrap` when it is a sentence that must be read

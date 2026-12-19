@@ -1920,7 +1920,21 @@
     "empty": "Tento soubor zatím neobsahuje žádné citace.",
     "etAl": "{{author}} a kol.",
     "noMatch": "Hledání neodpovídá žádná citace.",
-    "search": "Hledat v citacích"
+    "search": "Hledat v citacích",
+    "library": "Knihovna",
+    "cleanUp": "Vyčistit",
+    "import": "Importovat",
+    "cited_one": "{{count}} citace",
+    "cited_few": "{{count}} citace",
+    "cited_many": "{{count}} citace",
+    "cited_other": "{{count}} citací",
+    "notCited": "Necitováno",
+    "notCitedTitle": "Nikde necitováno",
+    "notCitedBody": "Žádná citace v projektu nepoužívá {{key}}.",
+    "citedIn": "Citováno v",
+    "atLine": "řádek {{line}}",
+    "showAllCites": "Zobrazit všech {{count}}",
+    "noEntryHere": "Umístěte kurzor do záznamu a uvidíte, kde je citován a co mu chybí."
   },
   "deck": {
     "noSlides": "Tato prezentace zatím nemá žádné snímky. Jako výchozí export uveďte pole komponent snímků."

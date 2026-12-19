@@ -612,7 +612,8 @@
   "share": {
     "button": "Jaa",
     "copyAndShare": "Kopioi Oleaflyhin ja jaa",
-    "title": "Jaa projekti {{name}}",
+    "title": "Jaa projekti",
+    "noteTitle": "Jaa muistiinpano",
     "description": "Työstä tätä projektia muiden kanssa yhteistyöpalvelimen kautta.",
     "noteDescription": "Kirjoita tätä muistiinpanoa muiden kanssa yhteistyöpalvelimen kautta.",
     "loading": "Ladataan…",

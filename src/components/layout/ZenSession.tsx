@@ -6,7 +6,6 @@ import { useCompileStore } from "@/store/compile";
 import { useSettingsStore } from "@/store/settings";
 import { useZenStore } from "@/store/zen";
 
-const DOUBLE_ESCAPE_MS = 500;
 const OVERLAY_OPEN =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .cm-tooltip-autocomplete';
 
@@ -18,23 +17,13 @@ function escapeIsClaimed(event: KeyboardEvent): boolean {
   return useSettingsStore.getState().vim && Boolean(target?.closest(".cm-editor"));
 }
 
-function useDoubleEscape(): void {
+function useEscapeLeaves(): void {
   useEffect(() => {
-    let lastEscape = Number.NEGATIVE_INFINITY;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (event.repeat || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (escapeIsClaimed(event)) {
-        lastEscape = Number.NEGATIVE_INFINITY;
-        return;
-      }
-      const now = Date.now();
-      if (now - lastEscape <= DOUBLE_ESCAPE_MS) {
-        lastEscape = Number.NEGATIVE_INFINITY;
-        exitZenMode();
-        return;
-      }
-      lastEscape = now;
+      if (escapeIsClaimed(event)) return;
+      exitZenMode();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -66,7 +55,7 @@ function useFocusEditor(): void {
 
 export function ZenSession() {
   useFocusEditor();
-  useDoubleEscape();
+  useEscapeLeaves();
   useCompileFeedback();
   return null;
 }

@@ -1896,7 +1896,20 @@
     "empty": "Ce fichier ne contient encore aucune référence.",
     "etAl": "{{author}} et al.",
     "noMatch": "Aucune référence ne correspond à votre recherche.",
-    "search": "Rechercher dans les références"
+    "search": "Rechercher dans les références",
+    "library": "Bibliothèque",
+    "cleanUp": "Nettoyer",
+    "import": "Importer",
+    "cited_one": "{{count}} citation",
+    "cited_many": "{{count}} citations",
+    "cited_other": "{{count}} citations",
+    "notCited": "Non citée",
+    "notCitedTitle": "Citée nulle part",
+    "notCitedBody": "Aucune citation du projet n'utilise {{key}}.",
+    "citedIn": "Citée dans",
+    "atLine": "ligne {{line}}",
+    "showAllCites": "Tout afficher ({{count}})",
+    "noEntryHere": "Placez le curseur dans une entrée pour voir où elle est citée et ce qui lui manque."
   },
   "deck": {
     "noSlides": "Cette présentation n'a pas encore de diapositive. Exportez un tableau de composants de diapositive comme export par défaut."

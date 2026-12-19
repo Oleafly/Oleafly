@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
@@ -220,7 +220,7 @@ describe("compile feedback in the corner", () => {
     expect(screen.getByRole("button", { name: copy.compileFailed })).toBeInTheDocument();
   });
 
-  it("opens the compile log from a failed pill and closes it again", async () => {
+  it("opens the compile log from a failed pill and leaves the corner to the PDF toolbar", async () => {
     beginZen();
     useCompileStore.setState({ status: "error" });
     render(<ZenCompileCorner />);
@@ -229,9 +229,16 @@ describe("compile feedback in the corner", () => {
     await userEvent.setup().click(pill);
     expect(useZenStore.getState().logsOpen).toBe(true);
     expect(useSettingsStore.getState().viewMode).toBe("split");
-    expect(pill).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(pill);
-    expect(useZenStore.getState().logsOpen).toBe(false);
+    expect(screen.queryByTestId("zen-compile-corner")).toBeNull();
+  });
+
+  it("stays out of the way while the PDF pane is in the window", () => {
+    beginZen();
+    useSettingsStore.setState({ viewMode: "split", workspaceHidden: false });
+    render(<ZenCompileCorner />);
+    expect(screen.queryByTestId("zen-compile-corner")).toBeNull();
+    act(() => useSettingsStore.setState({ viewMode: "editor" }));
+    expect(screen.getByTestId("zen-compile-corner")).toBeInTheDocument();
   });
 
   it("blocks the compile button when the opened folder has no main document", () => {

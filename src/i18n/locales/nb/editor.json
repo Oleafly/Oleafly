@@ -1872,7 +1872,19 @@
     "empty": "Filen har ingen referanser ennå.",
     "etAl": "{{author}} mfl.",
     "noMatch": "Ingen referanser samsvarer med søket.",
-    "search": "Søk i referanser"
+    "search": "Søk i referanser",
+    "library": "Bibliotek",
+    "cleanUp": "Rydd opp",
+    "import": "Importer",
+    "cited_one": "{{count}} sitering",
+    "cited_other": "{{count}} siteringer",
+    "notCited": "Ikke sitert",
+    "notCitedTitle": "Ikke sitert noe sted",
+    "notCitedBody": "Ingen sitering i prosjektet bruker {{key}}.",
+    "citedIn": "Sitert i",
+    "atLine": "linje {{line}}",
+    "showAllCites": "Vis alle {{count}}",
+    "noEntryHere": "Sett markøren i en oppføring for å se hvor den er sitert og hva som mangler."
   },
   "deck": {
     "noSlides": "Presentasjonen har ingen lysbilder ennå. Eksporter en liste med lysbildekomponenter som standardeksport."

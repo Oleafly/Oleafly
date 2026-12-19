@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} hinzugefügt",
-    "adding": "Wird hinzugefügt…",
     "close": "Zitationsdialog schließen",
-    "confirm": "Zu .bib hinzufügen und zitieren",
-    "entry": "Eintrag",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Zitation hinzufügen",
     "bibliography": "Literaturverzeichnis",
     "bibliographyHint": "Dieses Projekt hat mehr als ein Literaturverzeichnis. Der Eintrag kommt in die Datei, die Sie hier wählen.",
-    "zoteroMatches": "Aus Ihrer Zotero-Bibliothek",
-    "zoteroPlaceholder": "Zotero-Bibliothek durchsuchen oder DOI, arXiv-ID oder Titel einfügen"
+    "zoteroPlaceholder": "Zotero-Bibliothek durchsuchen oder DOI, arXiv-ID oder Titel einfügen",
+    "description": "Suchen Sie einen Artikel oder ein Buch und fügen Sie den Eintrag einer Literaturdatei hinzu.",
+    "sourceLabel": "Quelle",
+    "sourceLookup": "DOI, arXiv oder Titel",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "BibTeX einfügen",
+    "bibtexPlaceholder": "Fügen Sie einen BibTeX-Eintrag ein, der mit @ beginnt",
+    "citationKey": "Zitierschlüssel",
+    "addToBib": "Zu .bib hinzufügen",
+    "addAndCite": "Hinzufügen und zitieren",
+    "inFile": "In {{file}}",
+    "keyTaken": "{{key}} wird bereits verwendet. Wählen Sie einen anderen Schlüssel."
   },
   "backendProtocol": {
     "mismatch": "Dieses Fenster und sein Backend wurden für unterschiedliche Oleafly-Versionen gebaut, deshalb funktionieren manche Funktionen womöglich nicht. Eine Neuinstallation der App behebt das."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Abbrechen (Esc)",
-    "closeForkDialog": "Fork-Dialog schließen",
     "compileFigureFirst": "Kompilieren Sie zuerst die Abbildung",
     "compilePdfFirst": "Für das PDF ist zuerst ein Kompilierlauf nötig",
     "export": "Exportieren",
@@ -1432,8 +1438,6 @@
     "exporting": ".{{format}} wird exportiert…",
     "exportingStep": ".{{format}} wird exportiert: {{step}}",
     "stopExport": "Stoppen",
-    "fork": "Forken",
-    "forkDescription": "Kopiert <name>{{name}}</name> samt Git-Historie in ein neues Projekt. Checkpoints beginnen leer.",
     "forkFailed": "Das Projekt konnte nicht geforkt werden.",
     "forkProject": "Projekt forken",
     "layout": "Layout",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Nur Vorschau",
       "zenMode": "Zen-Modus"
     },
-    "newProjectName": "Name des neuen Projekts",
     "projectName": "Projektname",
     "saveName": "Speichern (Enter)",
     "saveNameAriaLabel": "Namen speichern",

@@ -1872,7 +1872,19 @@
     "empty": "Dit bestand heeft nog geen referenties.",
     "etAl": "{{author}} e.a.",
     "noMatch": "Geen referenties komen overeen met je zoekopdracht.",
-    "search": "Referenties zoeken"
+    "search": "Referenties zoeken",
+    "library": "Bibliotheek",
+    "cleanUp": "Opschonen",
+    "import": "Importeren",
+    "cited_one": "{{count}} citatie",
+    "cited_other": "{{count}} citaties",
+    "notCited": "Niet geciteerd",
+    "notCitedTitle": "Nergens geciteerd",
+    "notCitedBody": "Geen citatie in het project gebruikt {{key}}.",
+    "citedIn": "Geciteerd in",
+    "atLine": "regel {{line}}",
+    "showAllCites": "Toon alle {{count}}",
+    "noEntryHere": "Zet de cursor in een item om te zien waar het wordt geciteerd en wat er ontbreekt."
   },
   "deck": {
     "noSlides": "Deze presentatie heeft nog geen dia’s. Exporteer een array met diacomponenten als standaardexport."

@@ -71,6 +71,8 @@ import {
   markdownBibliographyPaths,
   parseCitationFile,
   selectCitationBibliography,
+  suggestedCiteKey,
+  validCiteKey,
 } from "./citation";
 import { resolveBibliographyPath } from "@oleafly/latex";
 import { hayagrivaEntries } from "@/lib/citation/hayagriva";
@@ -301,6 +303,25 @@ describe("selectCitationBibliography", () => {
   });
 });
 
+describe("citation keys", () => {
+  it("accepts only keys BibTeX can read", () => {
+    expect(validCiteKey("lovelace2024edge")).toBe(true);
+    expect(validCiteKey("doe:2020-a")).toBe(true);
+    expect(validCiteKey("")).toBe(false);
+    expect(validCiteKey("two words")).toBe(false);
+    expect(validCiteKey("a,b")).toBe(false);
+    expect(validCiteKey("{x}")).toBe(false);
+  });
+
+  it("suggests a generated key, or the entry's own key when it is free and kept", () => {
+    expect(suggestedCiteKey("not bibtex", new Set())).toBeNull();
+    expect(suggestedCiteKey(BIBTEX, new Set())).toBe("lovelace2024edge");
+    expect(suggestedCiteKey(BIBTEX, new Set(["lovelace2024edge"]))).not.toBe("lovelace2024edge");
+    expect(suggestedCiteKey(BIBTEX, new Set(), true)).toBe("placeholder");
+    expect(suggestedCiteKey(BIBTEX, new Set(["placeholder"]), true)).toBe("lovelace2024edge");
+  });
+});
+
 describe("addCitation", () => {
   it("rejects a citation it cannot parse", async () => {
     expect(await addCitation("not bibtex")).toEqual({ error: enCore.citation.parseFailed });
@@ -386,6 +407,47 @@ describe("addCitation", () => {
     expect(result).toEqual({ key: "earlier2020work", cite: "[@earlier2020work]" });
     expect(mocks.saveFile).not.toHaveBeenCalled();
     expect(mocks.insertAtCursor).toHaveBeenCalledWith("[@earlier2020work]");
+  });
+
+  it("adds under the key the writer chose and leaves the text alone when asked not to cite", async () => {
+    filesState.files = {
+      "paper.md": { content: "# Paper\n" },
+      "refs.bib": { content: "" },
+    };
+    filesState.tree = [{ path: "refs.bib", is_dir: false }];
+
+    const result = await addCitation(BIBTEX, { key: "edge", cite: false });
+
+    expect(result).toEqual({ key: "edge", cite: null });
+    expect(filesState.files["refs.bib"].content).toContain("@article{edge,");
+    expect(mocks.insertAtCursor).not.toHaveBeenCalled();
+    expect(mocks.rebuildFromDisk).toHaveBeenCalled();
+  });
+
+  it("refuses a chosen key the bibliography already uses", async () => {
+    filesState.files = {
+      "paper.md": { content: "# Paper\n" },
+      "refs.bib": { content: "@misc{edge,\n  title = {Other}\n}\n" },
+    };
+    filesState.tree = [{ path: "refs.bib", is_dir: false }];
+
+    expect(await addCitation(BIBTEX, { key: "edge" })).toEqual({
+      error: enShell.addCitation.keyTaken.replace("{{key}}", "edge"),
+    });
+    expect(mocks.saveFile).not.toHaveBeenCalled();
+  });
+
+  it("names the existing key for the same DOI without citing it when asked not to cite", async () => {
+    filesState.files = {
+      "paper.md": { content: "# Paper\n" },
+      "refs.bib": { content: "@article{earlier2020work,\n  doi = {10.1000/edge}\n}\n" },
+    };
+    filesState.tree = [{ path: "refs.bib", is_dir: false }];
+
+    const result = await addCitation("@article{fresh,\n  doi = {10.1000/edge}\n}", { cite: false });
+
+    expect(result).toEqual({ key: "earlier2020work", cite: null });
+    expect(mocks.insertAtCursor).not.toHaveBeenCalled();
   });
 
   it("reports a bib file it could not write", async () => {

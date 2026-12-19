@@ -2,7 +2,6 @@ import {
   AtSign,
   BookOpenText,
   Plus,
-  Search,
   TriangleAlert,
 } from "lucide-react";
 import {
@@ -13,7 +12,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Popover, PopoverItem } from "@/components/ui/popover";
-import { Input, SEARCH_INPUT } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { currentProjectIntelligence } from "@/lib/project-intelligence/current";
 import { citationCompletions } from "@/lib/project-intelligence/selectors";
@@ -197,15 +196,13 @@ function CitationPickerContent({
 
   return (
     <>
-      <div className="flex items-center gap-2 border-b px-2.5 py-2">
-        <Search className="size-3.5 shrink-0 text-muted-foreground" />
-        <Input
-          {...SEARCH_INPUT}
+      <div className="border-b p-2">
+        <SearchField
           value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
+          onChange={onQueryChange}
+          label={t(($) => $.editor.citations.filterLabel)}
           placeholder={t(($) => $.editor.citations.filterPlaceholder)}
-          aria-label={t(($) => $.editor.citations.filterLabel)}
-          className="h-7 border-0 bg-transparent px-0 text-xs shadow-none"
+          clearOnEscape
         />
       </div>
 

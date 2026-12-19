@@ -9,6 +9,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { togglePane } from "@/lib/compile-preview";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { type GroupPane, groupPanes, paneVisibility, usePaneLayoutStore } from "@/store/pane-layout";
+import { useSavedLayoutState } from "@/store/saved-layouts";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutKey } from "@/store/shortcuts";
 import { useTerminalsStore } from "@/store/terminals";
@@ -61,6 +62,7 @@ export function PaneGroup({ layoutMenu }: Readonly<{ layoutMenu: ReactNode }>) {
     terminal: useShortcutKey("toggleTerminal"),
   };
   const shown = paneVisibility({ viewMode, showTree, assistantOpen, workspaceHidden, terminalOpen });
+  const customLayout = useSavedLayoutState().shown !== undefined;
   const names: Readonly<Record<GroupPane, string>> = {
     editor: t(($) => $.shell.regions.editor),
     pdf: t(($) => $.shell.regions.preview),
@@ -93,12 +95,12 @@ export function PaneGroup({ layoutMenu }: Readonly<{ layoutMenu: ReactNode }>) {
       <DropdownMenu>
         <Tooltip label={layoutLabel}>
           <DropdownMenuTrigger asChild>
-            <ToggleTrackItem pressed={false} toggle={false} aria-label={layoutLabel} data-testid="toolbar-layout">
+            <ToggleTrackItem pressed={customLayout} toggle={false} aria-label={layoutLabel} data-testid="toolbar-layout">
               <LayoutGrid aria-hidden />
             </ToggleTrackItem>
           </DropdownMenuTrigger>
         </Tooltip>
-        <DropdownMenuContent align="end" className="min-w-56 max-w-sm">
+        <DropdownMenuContent align="center" className="min-w-56 max-w-sm">
           {layoutMenu}
         </DropdownMenuContent>
       </DropdownMenu>

@@ -612,7 +612,8 @@
   "share": {
     "button": "Partajează",
     "copyAndShare": "Copiază în Oleafly și partajează",
-    "title": "Partajează {{name}}",
+    "title": "Partajează proiectul",
+    "noteTitle": "Partajează notița",
     "description": "Lucrează la acest proiect cu alte persoane printr-un server de colaborare.",
     "noteDescription": "Scrie această notiță împreună cu alte persoane, printr-un server de colaborare.",
     "loading": "Se încarcă…",

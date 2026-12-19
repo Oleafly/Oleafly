@@ -1896,7 +1896,20 @@
     "empty": "Este archivo aún no tiene referencias.",
     "etAl": "{{author}} et al.",
     "noMatch": "Ninguna referencia coincide con la búsqueda.",
-    "search": "Buscar referencias"
+    "search": "Buscar referencias",
+    "library": "Biblioteca",
+    "cleanUp": "Limpiar",
+    "import": "Importar",
+    "cited_one": "{{count}} cita",
+    "cited_many": "{{count}} citas",
+    "cited_other": "{{count}} citas",
+    "notCited": "Sin citar",
+    "notCitedTitle": "No se cita en ningún sitio",
+    "notCitedBody": "Ninguna cita del proyecto usa {{key}}.",
+    "citedIn": "Citada en",
+    "atLine": "línea {{line}}",
+    "showAllCites": "Mostrar las {{count}}",
+    "noEntryHere": "Coloca el cursor en una entrada para ver dónde se cita y qué le falta."
   },
   "deck": {
     "noSlides": "Esta presentación aún no tiene diapositivas. Exporta una matriz de componentes de diapositiva como exportación predeterminada."

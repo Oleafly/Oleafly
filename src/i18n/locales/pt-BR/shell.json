@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} adicionada",
-    "adding": "Adicionando…",
     "close": "Fechar a caixa de citação",
-    "confirm": "Adicionar ao .bib e citar",
-    "entry": "Entrada",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -45,8 +42,18 @@
     "title": "Adicionar citação",
     "bibliography": "Bibliografia",
     "bibliographyHint": "Este projeto tem mais de uma bibliografia. A entrada vai para o arquivo que você escolher aqui.",
-    "zoteroMatches": "Da sua biblioteca do Zotero",
-    "zoteroPlaceholder": "Pesquise na sua biblioteca do Zotero ou cole um DOI, um id do arXiv ou um título"
+    "zoteroPlaceholder": "Pesquise na sua biblioteca do Zotero ou cole um DOI, um id do arXiv ou um título",
+    "description": "Encontre um artigo ou livro e adicione a entrada dele a um arquivo de bibliografia.",
+    "sourceLabel": "Origem",
+    "sourceLookup": "DOI, arXiv ou título",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Colar BibTeX",
+    "bibtexPlaceholder": "Cole uma entrada BibTeX que comece com @",
+    "citationKey": "Chave de citação",
+    "addToBib": "Adicionar ao .bib",
+    "addAndCite": "Adicionar e citar",
+    "inFile": "Em {{file}}",
+    "keyTaken": "{{key}} já está em uso. Escolha outra chave."
   },
   "backendProtocol": {
     "mismatch": "Esta janela e o backend dela foram compilados para versões diferentes do Oleafly, então alguns recursos podem não funcionar. Reinstalar o aplicativo resolve isso."
@@ -1433,7 +1440,6 @@
   },
   "toolbar": {
     "cancelRename": "Cancelar (Esc)",
-    "closeForkDialog": "Fechar a caixa de bifurcação",
     "compileFigureFirst": "Compile a figura antes",
     "compilePdfFirst": "O PDF precisa de uma compilação antes",
     "export": "Exportar",
@@ -1452,8 +1458,6 @@
     "exporting": "Exportando .{{format}}…",
     "exportingStep": "Exportando .{{format}}: {{step}}",
     "stopExport": "Parar",
-    "fork": "Bifurcar",
-    "forkDescription": "Copia <name>{{name}}</name> e o histórico dele no Git para um novo projeto. Os pontos de verificação começam vazios.",
     "forkFailed": "Não foi possível bifurcar o projeto.",
     "forkProject": "Bifurcar projeto",
     "layout": "Layout",
@@ -1467,7 +1471,6 @@
       "previewOnly": "Só visualização",
       "zenMode": "Modo Zen"
     },
-    "newProjectName": "Nome do novo projeto",
     "projectName": "Nome do projeto",
     "saveName": "Salvar (Enter)",
     "saveNameAriaLabel": "Salvar nome",

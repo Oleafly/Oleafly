@@ -1896,7 +1896,20 @@
     "empty": "Este arquivo ainda não tem referências.",
     "etAl": "{{author}} et al.",
     "noMatch": "Nenhuma referência corresponde à pesquisa.",
-    "search": "Pesquisar referências"
+    "search": "Pesquisar referências",
+    "library": "Biblioteca",
+    "cleanUp": "Limpar",
+    "import": "Importar",
+    "cited_one": "{{count}} citação",
+    "cited_many": "{{count}} citações",
+    "cited_other": "{{count}} citações",
+    "notCited": "Não citada",
+    "notCitedTitle": "Não citada em lugar nenhum",
+    "notCitedBody": "Nenhuma citação do projeto usa {{key}}.",
+    "citedIn": "Citada em",
+    "atLine": "linha {{line}}",
+    "showAllCites": "Mostrar todas ({{count}})",
+    "noEntryHere": "Coloque o cursor em uma entrada para ver onde ela é citada e o que falta nela."
   },
   "deck": {
     "noSlides": "Esta apresentação ainda não tem slides. Exporte uma matriz de componentes de slide como exportação padrão."

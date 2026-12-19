@@ -1848,7 +1848,18 @@
     "empty": "Tệp này chưa có tài liệu tham khảo nào.",
     "etAl": "{{author}} và cộng sự",
     "noMatch": "Không có tài liệu nào khớp với tìm kiếm.",
-    "search": "Tìm tài liệu tham khảo"
+    "search": "Tìm tài liệu tham khảo",
+    "library": "Thư viện",
+    "cleanUp": "Làm sạch",
+    "import": "Nhập",
+    "cited_other": "{{count}} trích dẫn",
+    "notCited": "Chưa được trích dẫn",
+    "notCitedTitle": "Chưa được trích dẫn ở đâu",
+    "notCitedBody": "Không có trích dẫn nào trong dự án dùng {{key}}.",
+    "citedIn": "Được trích dẫn trong",
+    "atLine": "dòng {{line}}",
+    "showAllCites": "Hiện tất cả {{count}}",
+    "noEntryHere": "Đặt con trỏ vào một mục để xem nó được trích dẫn ở đâu và còn thiếu gì."
   },
   "deck": {
     "noSlides": "Bản trình chiếu này chưa có trang chiếu nào. Hãy xuất một mảng thành phần trang chiếu làm mục xuất mặc định."

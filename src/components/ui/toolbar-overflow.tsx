@@ -593,7 +593,7 @@ function stopKeys(event: KeyboardEvent) {
 export function ToolbarMenuHost({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <DropdownMenuItem
-      className="p-0 focus:bg-accent"
+      className="p-0 focus:bg-primary/20"
       onSelect={(event) => event.preventDefault()}
       onPointerMove={(event) => event.preventDefault()}
       onPointerLeave={(event) => event.preventDefault()}

@@ -67,9 +67,11 @@ import { LATEX_ENGINE } from "@/lib/document-engine";
 import { ThemeProvider } from "@/lib/theme";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
+import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
 import { i18n } from "@/i18n";
 
 const toolbar = enShell.toolbar;
+const forkDialog = enLibrary.projects.forkDialog;
 
 function renderToolbar() {
   return render(
@@ -577,7 +579,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    const field = await screen.findByPlaceholderText(toolbar.newProjectName);
+    const field = await screen.findByPlaceholderText(forkDialog.namePlaceholder);
     expect(field).toHaveValue("Retrieval study (copy)");
     await user.clear(field);
     await user.type(field, "Fork one{Enter}");
@@ -595,13 +597,13 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByRole("button", { name: toolbar.fork }));
+    await user.click(await screen.findByRole("button", { name: forkDialog.confirm }));
     await waitFor(() => expect(openProject).toHaveBeenCalledWith("p2"));
     expect(mocks.duplicateProject).toHaveBeenCalledOnce();
     expect(mocks.logError).toHaveBeenCalledWith("refresh projects after fork", failure);
     expect(mocks.notifyError).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.queryByPlaceholderText(toolbar.newProjectName)).not.toBeInTheDocument(),
+      expect(screen.queryByPlaceholderText(forkDialog.namePlaceholder)).not.toBeInTheDocument(),
     );
   });
 
@@ -611,7 +613,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByRole("button", { name: toolbar.fork }));
+    await user.click(await screen.findByRole("button", { name: forkDialog.confirm }));
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
         "fork project",
@@ -628,7 +630,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByRole("button", { name: toolbar.fork }));
+    await user.click(await screen.findByRole("button", { name: forkDialog.confirm }));
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith("fork project", refusal, undefined),
     );
@@ -640,10 +642,10 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByLabelText(toolbar.closeForkDialog, { selector: "button[aria-hidden]" }));
+    await user.click(await screen.findByLabelText(forkDialog.close, { selector: "button[aria-hidden]" }));
     await waitFor(() =>
       expect(
-        screen.queryByPlaceholderText(toolbar.newProjectName),
+        screen.queryByPlaceholderText(forkDialog.namePlaceholder),
       ).not.toBeInTheDocument(),
     );
   });

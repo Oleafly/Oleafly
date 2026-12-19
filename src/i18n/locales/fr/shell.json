@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} ajouté",
-    "adding": "Ajout…",
     "close": "Fermer la fenêtre de citation",
-    "confirm": "Ajouter au .bib et citer",
-    "entry": "Entrée",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -45,8 +42,18 @@
     "title": "Ajouter une citation",
     "bibliography": "Bibliographie",
     "bibliographyHint": "Ce projet a plus d'une bibliographie. L'entrée va dans le fichier choisi ici.",
-    "zoteroMatches": "De votre bibliothèque Zotero",
-    "zoteroPlaceholder": "Cherchez dans votre bibliothèque Zotero, ou collez un DOI, un identifiant arXiv ou un titre"
+    "zoteroPlaceholder": "Cherchez dans votre bibliothèque Zotero, ou collez un DOI, un identifiant arXiv ou un titre",
+    "description": "Trouvez un article ou un livre et ajoutez son entrée à un fichier de bibliographie.",
+    "sourceLabel": "Source",
+    "sourceLookup": "DOI, arXiv ou titre",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Coller du BibTeX",
+    "bibtexPlaceholder": "Collez une entrée BibTeX commençant par @",
+    "citationKey": "Clé de citation",
+    "addToBib": "Ajouter au .bib",
+    "addAndCite": "Ajouter et citer",
+    "inFile": "Dans {{file}}",
+    "keyTaken": "{{key}} est déjà utilisée. Choisissez une autre clé."
   },
   "backendProtocol": {
     "mismatch": "Cette fenêtre et son backend ont été construits pour des versions différentes d'Oleafly, certaines fonctions peuvent donc ne pas marcher. Réinstaller l'application règle le problème."
@@ -1433,7 +1440,6 @@
   },
   "toolbar": {
     "cancelRename": "Annuler (Esc)",
-    "closeForkDialog": "Fermer la boîte de dialogue de duplication",
     "compileFigureFirst": "Compilez d'abord la figure",
     "compilePdfFirst": "Le PDF exige d'abord une compilation",
     "export": "Exporter",
@@ -1452,8 +1458,6 @@
     "exporting": "Export en .{{format}}…",
     "exportingStep": "Export en .{{format}} : {{step}}",
     "stopExport": "Arrêter",
-    "fork": "Dupliquer",
-    "forkDescription": "Copie <name>{{name}}</name> et son historique Git dans un nouveau projet. Les points de contrôle repartent de zéro.",
     "forkFailed": "Impossible de dupliquer le projet.",
     "forkProject": "Dupliquer le projet",
     "layout": "Disposition",
@@ -1467,7 +1471,6 @@
       "previewOnly": "Aperçu seul",
       "zenMode": "Mode Zen"
     },
-    "newProjectName": "Nom du nouveau projet",
     "projectName": "Nom du projet",
     "saveName": "Enregistrer (Enter)",
     "saveNameAriaLabel": "Enregistrer le nom",

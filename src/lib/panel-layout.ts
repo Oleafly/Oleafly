@@ -300,12 +300,14 @@ export function useOpenAtDefaultWidth({
   groupWidth,
   defaultSize,
   firstOpening,
+  beforeResize,
 }: Readonly<{
   panelRef: RefObject<PanelImperativeHandle | null>;
   open: boolean;
   groupWidth: number;
   defaultSize: number;
   firstOpening: () => boolean;
+  beforeResize?: () => void;
 }>): void {
   const step = useRef<"waiting" | "sizing" | "sized">("waiting");
   const seen = useRef(false);
@@ -316,7 +318,7 @@ export function useOpenAtDefaultWidth({
     }
     if (groupWidth <= 0 || step.current === "sized") return;
     if (step.current === "waiting") {
-      const resize = seen.current || firstOpening();
+      const resize = !seen.current && firstOpening();
       seen.current = true;
       step.current = resize ? "sizing" : "sized";
       if (!resize) return;
@@ -325,10 +327,11 @@ export function useOpenAtDefaultWidth({
       () => panelRef.current,
       (panel) => {
         step.current = "sized";
+        beforeResize?.();
         panel.resize(percent(defaultSize));
       },
     );
-  }, [open, groupWidth, defaultSize, firstOpening, panelRef]);
+  }, [open, groupWidth, defaultSize, firstOpening, panelRef, beforeResize]);
 }
 
 export type CollapseWatch = Readonly<{
@@ -584,6 +587,26 @@ function samePanels(layout: Layout, panelIds: readonly string[]): boolean {
 function sameLayout(a: Layout, b: Layout): boolean {
   const ids = Object.keys(b);
   return samePanels(a, ids) && ids.every((id) => sameSize(a[id] ?? 0, b[id] ?? 0));
+}
+
+export function keptAtPixels(
+  layout: Layout,
+  panelId: string,
+  pixels: number,
+  area: number,
+  absorber: string,
+  limits: Readonly<Record<string, PanelLimits>>,
+): Layout | null {
+  const current = layout[panelId];
+  const spare = layout[absorber];
+  if (current === undefined || spare === undefined || panelId === absorber || area <= 0) return null;
+  const own = resolveLimits(limits[panelId]);
+  const wanted = roundedSize(Math.min(own.maxSize, Math.max(own.minSize, (pixels / area) * 100)));
+  if (sameSize(current, wanted)) return null;
+  const absorbed = roundedSize(spare + current - wanted);
+  const room = resolveLimits(limits[absorber]);
+  if (compareSizes(absorbed, room.minSize) < 0 || compareSizes(absorbed, room.maxSize) > 0) return null;
+  return { ...layout, [panelId]: wanted, [absorber]: absorbed };
 }
 
 export function handedOver(layout: Layout, gone: string, heir: string): Layout | null {

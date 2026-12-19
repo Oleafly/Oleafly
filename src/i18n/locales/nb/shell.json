@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "La til {{cite}}",
-    "adding": "Legger til…",
     "close": "Lukk siteringsdialogen",
-    "confirm": "Legg i .bib og siter",
-    "entry": "Oppføring",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Legg til sitering",
     "bibliography": "Litteraturliste",
     "bibliographyHint": "Dette prosjektet har mer enn én litteraturliste. Oppføringen havner i filen du velger her.",
-    "zoteroMatches": "Fra Zotero-biblioteket ditt",
-    "zoteroPlaceholder": "Søk i Zotero-biblioteket ditt, eller lim inn en DOI, en arXiv-id eller en tittel"
+    "zoteroPlaceholder": "Søk i Zotero-biblioteket ditt, eller lim inn en DOI, en arXiv-id eller en tittel",
+    "description": "Finn en artikkel eller bok og legg oppføringen i en litteraturfil.",
+    "sourceLabel": "Kilde",
+    "sourceLookup": "DOI, arXiv eller tittel",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Lim inn BibTeX",
+    "bibtexPlaceholder": "Lim inn én BibTeX-oppføring som starter med @",
+    "citationKey": "Siteringsnøkkel",
+    "addToBib": "Legg i .bib",
+    "addAndCite": "Legg til og siter",
+    "inFile": "I {{file}}",
+    "keyTaken": "{{key}} er allerede i bruk. Velg en annen nøkkel."
   },
   "backendProtocol": {
     "mismatch": "Dette vinduet og bakgrunnstjenesten er bygget for ulike versjoner av Oleafly, så noen funksjoner virker kanskje ikke. Installer appen på nytt for å rette det."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Avbryt (Esc)",
-    "closeForkDialog": "Lukk forgreningsdialogen",
     "compileFigureFirst": "Kompiler figuren først",
     "compilePdfFirst": "PDF krever en kompilering først",
     "export": "Eksporter",
@@ -1432,8 +1438,6 @@
     "exporting": "Eksporterer .{{format}}…",
     "exportingStep": "Eksporterer .{{format}}: {{step}}",
     "stopExport": "Stopp",
-    "fork": "Forgren",
-    "forkDescription": "Kopierer <name>{{name}}</name> og Git-historikken til et nytt prosjekt. Sjekkpunktene starter tomme.",
     "forkFailed": "Kunne ikke forgrene prosjektet.",
     "forkProject": "Forgren prosjektet",
     "layout": "Oppsett",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Bare forhåndsvisning",
       "zenMode": "Zen-modus"
     },
-    "newProjectName": "Navn på nytt prosjekt",
     "projectName": "Prosjektnavn",
     "saveName": "Lagre (Enter)",
     "saveNameAriaLabel": "Lagre navnet",

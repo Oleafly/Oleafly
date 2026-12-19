@@ -333,6 +333,9 @@ const WorkspaceSidebar = memo(Sidebar);
 const WorkspaceEditor = memo(Editor);
 const WorkspacePreview = memo(PreviewPane);
 const WorkspaceAssistant = memo(ChatPanel);
+const WorkspaceToolbar = memo(TopToolbar);
+const WorkspaceCommandPalette = memo(CommandPalette);
+const WorkspaceSearchOmnibar = memo(SearchOmnibar);
 
 function LazyModals({ children }: Readonly<{ children: ReactNode }>) {
   return <Suspense fallback={null}>{children}</Suspense>;
@@ -370,7 +373,6 @@ function closeTerminal() {
 }
 
 const WINDOW_WAKE_COALESCE_MS = 1_000;
-const RESTORE_PREVIEW_FROM_FINGERPRINT = false;
 
 // The document editors are contenteditable surfaces (.cm-content,
 // .ProseMirror), so classify them BEFORE the plain-field check; a plain
@@ -975,10 +977,10 @@ function AppContent() {
           <Library />
         </ErrorBoundary>
         <Contained resetKey={homePage}>
-          <CommandPalette />
+          <WorkspaceCommandPalette />
         </Contained>
         <Contained resetKey={homePage}>
-          <SearchOmnibar />
+          <WorkspaceSearchOmnibar />
         </Contained>
         <GlobalNewProject />
         <LazyModals>
@@ -1070,7 +1072,7 @@ function AppContent() {
         <div className="contents" inert={coversProject(homePage) || undefined}>
           <div hidden={zen} className={zen ? undefined : "contents"}>
             <Contained resetKey={projectId}>
-              <TopToolbar />
+              <WorkspaceToolbar />
             </Contained>
           </div>
           {zen && (
@@ -1154,10 +1156,10 @@ function AppContent() {
         </div>
 
         <Contained resetKey={projectId}>
-          <CommandPalette />
+          <WorkspaceCommandPalette />
         </Contained>
         <Contained resetKey={projectId}>
-          <SearchOmnibar />
+          <WorkspaceSearchOmnibar />
         </Contained>
         <GlobalNewProject />
         <LazyModals>
@@ -1278,8 +1280,8 @@ function OpenCompileKeeper() {
   const analysisProjectId = useProjectAnalysisStore(
     (state) => state.snapshot.identity.projectId,
   );
-  const analysisProjectRevision = useProjectAnalysisStore(
-    (state) => state.snapshot.identity.projectRevision,
+  const analysisRevisionKnown = useProjectAnalysisStore(
+    (state) => state.snapshot.identity.projectRevision > 0,
   );
 
   const tree = useFilesStore((s) => s.tree);
@@ -1290,6 +1292,9 @@ function OpenCompileKeeper() {
   useEffect(() => {
     void openCompileEpoch;
     void mainDocumentLoaded;
+    const analysisProjectRevision = analysisRevisionKnown
+      ? useProjectAnalysisStore.getState().snapshot.identity.projectRevision
+      : 0;
     openCompiledRef.current = resetOpenCompileMarker(projectId, openCompiledRef.current);
     openCompileRetriesRef.current = resetOpenCompileMarker(
       projectId,
@@ -1342,13 +1347,11 @@ function OpenCompileKeeper() {
     const requestedProjectRevision = analysisProjectRevision;
     openCompileInFlightRef.current = requestedProjectId;
     const compileOrRestore = async () => {
-      if (RESTORE_PREVIEW_FROM_FINGERPRINT) {
-        const restored = await useCompileStore
-          .getState()
-          .restoreFromDisk(requestedProjectId, requestedMainDocument)
-          .catch(() => false);
-        if (restored) return undefined;
-      }
+      const restored = await useCompileStore
+        .getState()
+        .restoreFromDisk(requestedProjectId, requestedMainDocument)
+        .catch(() => false);
+      if (restored) return undefined;
       expectEngineChoiceOnOpen(requestedProjectId);
       return recompile({ origin: "automatic" });
     };
@@ -1397,7 +1400,7 @@ function OpenCompileKeeper() {
     });
   }, [
     analysisProjectId,
-    analysisProjectRevision,
+    analysisRevisionKnown,
     compileCheckpoint,
     compileStatus,
     engineLoaded,

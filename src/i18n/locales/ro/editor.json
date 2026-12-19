@@ -1896,7 +1896,20 @@
     "empty": "Acest fișier nu are încă referințe.",
     "etAl": "{{author}} et al.",
     "noMatch": "Nicio referință nu corespunde căutării.",
-    "search": "Caută în referințe"
+    "search": "Caută în referințe",
+    "library": "Bibliotecă",
+    "cleanUp": "Curăță",
+    "import": "Importă",
+    "cited_one": "{{count}} citare",
+    "cited_few": "{{count}} citări",
+    "cited_other": "{{count}} de citări",
+    "notCited": "Necitată",
+    "notCitedTitle": "Necitată nicăieri",
+    "notCitedBody": "Nicio citare din proiect nu folosește {{key}}.",
+    "citedIn": "Citată în",
+    "atLine": "linia {{line}}",
+    "showAllCites": "Arată toate ({{count}})",
+    "noEntryHere": "Plasează cursorul într-o intrare ca să vezi unde este citată și ce îi lipsește."
   },
   "deck": {
     "noSlides": "Această prezentare nu are încă diapozitive. Exportă o listă de componente de diapozitiv ca export implicit."

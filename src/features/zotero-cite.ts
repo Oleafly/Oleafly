@@ -203,6 +203,16 @@ async function saveLinks(projectId: string, changes: Record<string, ZoteroProjec
   linksByProject.set(projectId, links);
 }
 
+export function bibliographyFilesByDoi(): ReadonlyMap<string, string> {
+  const files = new Map<string, string>();
+  for (const path of bibPaths()) {
+    const text = projectText(path);
+    if (text === undefined) continue;
+    for (const doi of bibKeyIndex(text).doiToKey.keys()) if (!files.has(doi)) files.set(doi, path);
+  }
+  return files;
+}
+
 export function projectBibliography(projectId: string | null = useFilesStore.getState().projectId): ProjectBibliography {
   const keys = new Set<string>();
   const doiToKey = new Map<string, string>();

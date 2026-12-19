@@ -136,6 +136,47 @@ test.describe("project pane layout", () => {
     expect(errors).toEqual([]);
   });
 
+  test("keeps the sidebar at the width the user dragged it to while the assistant closes and opens", async ({ page }) => {
+    const errors = await open(page);
+    await page.setViewportSize({ width: 2000, height: 1200 });
+    await run(page, "h.settings.setState({ viewMode: 'editor' });");
+    await dragSeparator(page, "h-tree", 60, 0);
+    const [widened] = await widths(page, ["sidebar"]);
+    await run(page, "h.settings.setState({ assistantOpen: false });");
+    expect((await widths(page, ["sidebar"]))[0]).toBe(widened);
+    await run(page, "h.settings.setState({ assistantOpen: true });");
+    expect((await widths(page, ["sidebar"]))[0]).toBe(widened);
+    await run(page, "h.settings.setState({ assistantOpen: false });");
+    await dragSeparator(page, "h-tree", -600, 0);
+    expect((await widths(page, ["sidebar"]))[0]).toBe(266);
+    expect(errors).toEqual([]);
+  });
+
+  test("slides an opening pane in while the panes beside it give way in the same frames", async ({ page }) => {
+    const errors = await open(page);
+    await run(page, "h.settings.setState({ viewMode: 'editor', assistantOpen: false });");
+    const frames = (await page.evaluate(async () => {
+      const width = (selector: string) => Math.round(document.querySelector(selector)?.getBoundingClientRect().width ?? 0);
+      const read = () => [width("#sidebar"), width('[data-testid="editor-body"]'), width("#assistant")];
+      const harness = (window as unknown as { __layout: { settings: { setState: (state: object) => void } } }).__layout;
+      harness.settings.setState({ assistantOpen: true });
+      const seen: number[][] = [];
+      for (let frame = 0; frame < 12; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        seen.push(read());
+      }
+      return seen;
+    })) as number[][];
+    const moving = frames.filter(([, editor = 0, assistant = 0], index) => {
+      const [, editorBefore = 0, assistantBefore = 0] = frames[index - 1] ?? [];
+      return index > 0 && editor < editorBefore && assistant > assistantBefore;
+    });
+    expect(moving.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(frames.map(([sidebar]) => sidebar)).size).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
   test("leaves the arrangement alone after a short drag on a pane header", async ({ page }) => {
     const errors = await open(page);
     const before = await arrangement(page);
@@ -180,7 +221,7 @@ test.describe("project pane layout", () => {
   });
 
   for (const arrangement of ["nested", "flat"] as const) {
-    test(`detaching the PDF gives the editor its space and docking it back restores every size, cycle after cycle (${arrangement})`, async ({ page }) => {
+    test(`detaching the PDF gives the editor its space and docking it back restores its size, keeping the sidebar where the user put it, cycle after cycle (${arrangement})`, async ({ page }) => {
       const errors = await open(page);
       await run(page, "h.settings.setState({ assistantOpen: false });");
       if (arrangement === "flat") {
@@ -192,17 +233,23 @@ test.describe("project pane layout", () => {
       await expect(page.locator("#pdf")).toBeVisible();
       const separator = arrangement === "flat" ? "sep-sidebar-editor" : "h-tree";
       await dragSeparator(page, separator, 60, 0);
-      const before = await widths(page, ["sidebar", "editor", "pdf"]);
+      const first = await widths(page, ["sidebar", "editor", "pdf"]);
+      let docked = first;
       for (let cycle = 0; cycle < 4; cycle += 1) {
         await run(page, "h.settings.setState({ viewMode: 'editor' });");
         await expect(page.locator("#pdf")).toHaveCount(0);
         const [sidebar, editor] = await widths(page, ["sidebar", "editor"]);
-        near(sidebar ?? 0, before[0] ?? 0);
-        near(editor ?? 0, (before[1] ?? 0) + (before[2] ?? 0) + 1);
+        near(sidebar ?? 0, docked[0] ?? 0);
+        near(editor ?? 0, (docked[1] ?? 0) + (docked[2] ?? 0) + 1);
         await dragSeparator(page, separator, cycle % 2 === 0 ? 140 : -90, 0);
+        const [dragged] = await widths(page, ["sidebar"]);
         await run(page, "h.settings.setState({ viewMode: 'split' });");
         await expect(page.locator("#pdf")).toBeVisible();
-        await expect.poll(() => widths(page, ["sidebar", "editor", "pdf"])).toEqual(before);
+        docked = await widths(page, ["sidebar", "editor", "pdf"]);
+        const [kept = 0, editorNow = 0, pdfNow = 0] = docked;
+        near(kept, dragged ?? 0);
+        const pdfShare = (first[2] ?? 0) / ((first[1] ?? 0) + (first[2] ?? 0));
+        near(pdfNow, arrangement === "flat" ? (first[2] ?? 0) : Math.round((editorNow + pdfNow) * pdfShare));
       }
       expect(errors).toEqual([]);
     });

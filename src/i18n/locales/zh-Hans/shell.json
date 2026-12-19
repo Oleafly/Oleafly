@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "已添加 {{cite}}",
-    "adding": "正在添加…",
     "close": "关闭引用对话框",
-    "confirm": "添加到 .bib 并引用",
-    "entry": "条目",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -43,8 +40,18 @@
     "title": "添加引用",
     "bibliography": "参考文献",
     "bibliographyHint": "此项目有多个参考文献文件。条目会添加到你在此处选择的文件中。",
-    "zoteroMatches": "来自你的 Zotero 库",
-    "zoteroPlaceholder": "搜索你的 Zotero 库，或粘贴 DOI、arXiv 编号或标题"
+    "zoteroPlaceholder": "搜索你的 Zotero 库，或粘贴 DOI、arXiv 编号或标题",
+    "description": "查找论文或书籍，并将其条目添加到参考文献文件。",
+    "sourceLabel": "来源",
+    "sourceLookup": "DOI、arXiv 或标题",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "粘贴 BibTeX",
+    "bibtexPlaceholder": "粘贴以 @ 开头的一条 BibTeX 条目",
+    "citationKey": "引用键",
+    "addToBib": "添加到 .bib",
+    "addAndCite": "添加并引用",
+    "inFile": "在 {{file}} 中",
+    "keyTaken": "{{key}} 已被使用。请换一个键。"
   },
   "backendProtocol": {
     "mismatch": "此窗口与后端基于不同的 Oleafly 版本构建，部分功能可能无法正常使用。重新安装应用即可解决。"
@@ -1393,7 +1400,6 @@
   },
   "toolbar": {
     "cancelRename": "取消（Esc）",
-    "closeForkDialog": "关闭复刻对话框",
     "compileFigureFirst": "请先编译图片。",
     "compilePdfFirst": "PDF 需要先编译。",
     "export": "导出",
@@ -1412,8 +1418,6 @@
     "exporting": "正在导出 .{{format}}…",
     "exportingStep": "正在导出 .{{format}}：{{step}}",
     "stopExport": "停止",
-    "fork": "复刻",
-    "forkDescription": "将 <name>{{name}}</name> 及其 Git 历史复制到新项目。检查点初始为空。",
     "forkFailed": "无法复刻项目。",
     "forkProject": "复刻项目",
     "layout": "布局",
@@ -1427,7 +1431,6 @@
       "previewOnly": "仅预览",
       "zenMode": "禅模式"
     },
-    "newProjectName": "新项目名称",
     "projectName": "项目名称",
     "saveName": "保存（Enter）",
     "saveNameAriaLabel": "保存名称",

@@ -234,7 +234,7 @@ describe("ShareDialog loading", () => {
   it("still opens for a project missing from the library list", async () => {
     useFilesStore.setState({ projects: [] });
     openDialog();
-    expect(await screen.findByRole("heading", { name: fill(share.title, { name: "" }).trim() })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: share.title })).toBeInTheDocument();
     expect(await screen.findByText(fill(share.disclosure, { server: "Smith Lab" }))).toBeInTheDocument();
   });
 
@@ -299,7 +299,8 @@ describe("ShareDialog loading", () => {
     const view = openDialog();
     await waitFor(() => expect(mocks.collabShareInfo).toHaveBeenCalledWith("grant"));
     view.rerender(<ShareDialog projectId="thesis" />);
-    expect(await screen.findByRole("heading", { name: fill(share.title, { name: "Thesis" }) })).toBeInTheDocument();
+    await waitFor(() => expect(mocks.collabShareInfo).toHaveBeenCalledWith("thesis"));
+    expect(screen.getByRole("heading", { name: share.title })).toBeInTheDocument();
     expect(await screen.findByText(fill(share.disclosure, { server: "Smith Lab" }))).toBeInTheDocument();
     await act(async () => stale.resolve(shareInfo()));
     expect(screen.queryByText(fill(manage.sharedOn, { server: "Smith Lab" }))).toBeNull();

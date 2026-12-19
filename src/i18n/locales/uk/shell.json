@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Додано {{cite}}",
-    "adding": "Додавання…",
     "close": "Закрити діалог цитування",
-    "confirm": "Додати до .bib і процитувати",
-    "entry": "Запис",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -46,8 +43,18 @@
     "title": "Додати цитування",
     "bibliography": "Бібліографія",
     "bibliographyHint": "У цьому проєкті більше ніж одна бібліографія. Запис потрапить у файл, який ви виберете тут.",
-    "zoteroMatches": "З вашої бібліотеки Zotero",
-    "zoteroPlaceholder": "Шукайте у своїй бібліотеці Zotero або вставте DOI, ідентифікатор arXiv чи назву"
+    "zoteroPlaceholder": "Шукайте у своїй бібліотеці Zotero або вставте DOI, ідентифікатор arXiv чи назву",
+    "description": "Знайдіть статтю чи книгу та додайте її запис до файлу бібліографії.",
+    "sourceLabel": "Джерело",
+    "sourceLookup": "DOI, arXiv або назва",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Вставити BibTeX",
+    "bibtexPlaceholder": "Вставте один запис BibTeX, що починається з @",
+    "citationKey": "Ключ цитування",
+    "addToBib": "Додати до .bib",
+    "addAndCite": "Додати й процитувати",
+    "inFile": "У {{file}}",
+    "keyTaken": "Ключ {{key}} уже зайнятий. Виберіть інший ключ."
   },
   "backendProtocol": {
     "mismatch": "Це вікно і його бекенд зібрані для різних версій Oleafly, тож деякі функції можуть не працювати. Перевстановлення застосунку це виправить."
@@ -1453,7 +1460,6 @@
   },
   "toolbar": {
     "cancelRename": "Скасувати (Esc)",
-    "closeForkDialog": "Закрити діалог відгалуження",
     "compileFigureFirst": "Спершу скомпілюйте рисунок",
     "compilePdfFirst": "Для PDF спершу потрібна компіляція",
     "export": "Експорт",
@@ -1472,8 +1478,6 @@
     "exporting": "Експорт .{{format}}…",
     "exportingStep": "Експорт .{{format}}: {{step}}",
     "stopExport": "Зупинити",
-    "fork": "Відгалузити",
-    "forkDescription": "Копіює <name>{{name}}</name> і його історію Git у новий проєкт. Контрольні точки починаються з нуля.",
     "forkFailed": "Не вдалося відгалузити проєкт.",
     "forkProject": "Відгалузити проєкт",
     "layout": "Макет",
@@ -1487,7 +1491,6 @@
       "previewOnly": "Лише перегляд",
       "zenMode": "Режим Zen"
     },
-    "newProjectName": "Назва нового проєкту",
     "projectName": "Назва проєкту",
     "saveName": "Зберегти (Enter)",
     "saveNameAriaLabel": "Зберегти назву",

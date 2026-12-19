@@ -1872,7 +1872,19 @@
     "empty": "Filen har ingen referencer endnu.",
     "etAl": "{{author}} et al.",
     "noMatch": "Ingen referencer matcher din søgning.",
-    "search": "Søg i referencer"
+    "search": "Søg i referencer",
+    "library": "Bibliotek",
+    "cleanUp": "Ryd op",
+    "import": "Importer",
+    "cited_one": "{{count}} citation",
+    "cited_other": "{{count}} citationer",
+    "notCited": "Ikke citeret",
+    "notCitedTitle": "Ikke citeret nogen steder",
+    "notCitedBody": "Ingen citation i projektet bruger {{key}}.",
+    "citedIn": "Citeret i",
+    "atLine": "linje {{line}}",
+    "showAllCites": "Vis alle {{count}}",
+    "noEntryHere": "Sæt markøren i en post for at se, hvor den er citeret, og hvad den mangler."
   },
   "deck": {
     "noSlides": "Præsentationen har ingen slides endnu. Eksportér en liste af slide-komponenter som standardeksport."

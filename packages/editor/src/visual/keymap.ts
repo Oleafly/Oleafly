@@ -3,6 +3,7 @@ import { type ChangeSpec, EditorSelection, Prec, type SelectionRange, type Edito
 import { type EditorView, keymap } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import { ancestorAt, ancestorOfType, listEnvironmentName } from "../latex-tree";
+import { selectVisualText } from "./select-text";
 
 interface RangeChange {
   changes?: ChangeSpec;
@@ -84,4 +85,9 @@ export function insertListItemOrLeaveHeading(view: EditorView): boolean {
   return true;
 }
 
-export const visualKeymap = Prec.highest(keymap.of([{ key: "Enter", run: insertListItemOrLeaveHeading }]));
+export const visualKeymap = Prec.highest(
+  keymap.of([
+    { key: "Enter", run: insertListItemOrLeaveHeading },
+    { key: "Mod-a", run: selectVisualText },
+  ]),
+);

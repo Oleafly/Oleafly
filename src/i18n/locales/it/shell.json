@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} aggiunta",
-    "adding": "Aggiunta…",
     "close": "Chiudi la finestra delle citazioni",
-    "confirm": "Aggiungi al .bib e cita",
-    "entry": "Voce",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -45,8 +42,18 @@
     "title": "Aggiungi una citazione",
     "bibliography": "Bibliografia",
     "bibliographyHint": "Questo progetto ha più di una bibliografia. La voce va nel file che scegli qui.",
-    "zoteroMatches": "Dalla tua libreria Zotero",
-    "zoteroPlaceholder": "Cerca nella tua libreria Zotero oppure incolla un DOI, un identificativo arXiv o un titolo"
+    "zoteroPlaceholder": "Cerca nella tua libreria Zotero oppure incolla un DOI, un identificativo arXiv o un titolo",
+    "description": "Trova un articolo o un libro e aggiungi la sua voce a un file di bibliografia.",
+    "sourceLabel": "Origine",
+    "sourceLookup": "DOI, arXiv o titolo",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Incolla BibTeX",
+    "bibtexPlaceholder": "Incolla una voce BibTeX che inizia con @",
+    "citationKey": "Chiave di citazione",
+    "addToBib": "Aggiungi al .bib",
+    "addAndCite": "Aggiungi e cita",
+    "inFile": "In {{file}}",
+    "keyTaken": "{{key}} è già in uso. Scegli un'altra chiave."
   },
   "backendProtocol": {
     "mismatch": "Questa finestra e il suo backend sono stati costruiti per versioni diverse di Oleafly, quindi alcune funzioni potrebbero non funzionare. Reinstallare l'app risolve il problema."
@@ -1433,7 +1440,6 @@
   },
   "toolbar": {
     "cancelRename": "Annulla (Esc)",
-    "closeForkDialog": "Chiudi la finestra di duplicazione",
     "compileFigureFirst": "Compila prima la figura",
     "compilePdfFirst": "Il PDF richiede prima una compilazione",
     "export": "Esporta",
@@ -1452,8 +1458,6 @@
     "exporting": "Esportazione .{{format}}…",
     "exportingStep": "Esportazione .{{format}}: {{step}}",
     "stopExport": "Ferma",
-    "fork": "Duplica",
-    "forkDescription": "Copia <name>{{name}}</name> e la sua cronologia Git in un nuovo progetto. I checkpoint partono vuoti.",
     "forkFailed": "Non è stato possibile duplicare il progetto.",
     "forkProject": "Duplica il progetto",
     "layout": "Disposizione",
@@ -1467,7 +1471,6 @@
       "previewOnly": "Solo anteprima",
       "zenMode": "Modalità Zen"
     },
-    "newProjectName": "Nome del nuovo progetto",
     "projectName": "Nome del progetto",
     "saveName": "Salva (Enter)",
     "saveNameAriaLabel": "Salva il nome",

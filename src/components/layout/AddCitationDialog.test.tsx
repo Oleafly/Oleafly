@@ -15,6 +15,8 @@ vi.mock("@/features/citation", () => ({
   resolveCitation: mocks.resolveCitation,
   bibtexForHit: mocks.bibtexForHit,
   addCitation: mocks.addCitation,
+  suggestedCiteKey: (text: string) => /@\w+\{([^,}\s]+)/u.exec(text)?.[1] ?? null,
+  validCiteKey: (key: string) => /^[^\s,{}]+$/u.test(key),
 }));
 vi.mock("@/lib/toast", () => ({
   toast: { success: mocks.success, error: vi.fn(), info: vi.fn() },
@@ -42,7 +44,7 @@ beforeEach(() => {
   mocks.addCitation.mockReset();
   mocks.success.mockClear();
   mocks.logError.mockClear();
-  useCitationStore.setState({ open: true });
+  useCitationStore.setState({ open: true, target: null });
 });
 
 describe("AddCitationDialog", () => {
@@ -74,7 +76,7 @@ describe("AddCitationDialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByText(`${copy.examples.arxiv}:`));
     expect(mocks.resolveCitation).toHaveBeenCalledWith("1706.03762");
-    expect(await screen.findByText(copy.entry)).toBeInTheDocument();
+    expect(await screen.findByLabelText(copy.citationKey)).toHaveValue("a");
     expect(screen.getByText("@article{a}")).toBeInTheDocument();
   });
 
@@ -118,7 +120,7 @@ describe("AddCitationDialog", () => {
     render(<AddCitationDialog />);
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
-    await user.click(await screen.findByRole("button", { name: copy.confirm }));
+    await user.click(await screen.findByRole("button", { name: copy.addAndCite }));
     await waitFor(() => expect(useCitationStore.getState().open).toBe(false));
     expect(mocks.success).toHaveBeenCalledWith(
       copy.added.replace("{{cite}}", "\\cite{a}"),
@@ -131,7 +133,7 @@ describe("AddCitationDialog", () => {
     render(<AddCitationDialog />);
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
-    await user.click(await screen.findByRole("button", { name: copy.confirm }));
+    await user.click(await screen.findByRole("button", { name: copy.addAndCite }));
     await waitFor(() => expect(mocks.success).toHaveBeenCalledWith(copy.added.replace("{{cite}}", "a")));
   });
 
@@ -141,11 +143,11 @@ describe("AddCitationDialog", () => {
     render(<AddCitationDialog />);
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
-    await user.click(await screen.findByRole("button", { name: copy.confirm }));
+    await user.click(await screen.findByRole("button", { name: copy.addAndCite }));
     expect(
       await screen.findByText(enResearchTools.citationScan.addFailed),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: copy.confirm })).toBeEnabled();
+    expect(screen.getByRole("button", { name: copy.addAndCite })).toBeEnabled();
     expect(useCitationStore.getState().open).toBe(true);
     expect(mocks.success).not.toHaveBeenCalled();
     expect(mocks.logError).toHaveBeenCalledWith("add citation", expect.any(Error));
@@ -157,7 +159,7 @@ describe("AddCitationDialog", () => {
     render(<AddCitationDialog />);
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
-    await user.click(await screen.findByRole("button", { name: copy.confirm }));
+    await user.click(await screen.findByRole("button", { name: copy.addAndCite }));
     expect(await screen.findByText("No bibliography file")).toBeInTheDocument();
     expect(useCitationStore.getState().open).toBe(true);
   });
@@ -193,8 +195,47 @@ describe("AddCitationDialog", () => {
     render(<AddCitationDialog />);
     const user = userEvent.setup();
     await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/y{Enter}");
-    await user.click(await screen.findByRole("button", { name: copy.confirm }));
+    await user.click(await screen.findByRole("button", { name: copy.addAndCite }));
     await waitFor(() => expect(mocks.success).toHaveBeenCalledWith(copy.added.replace("{{cite}}", "b")));
   });
-});
 
+  it("adds to the bibliography without citing when it is opened from a .bib file", async () => {
+    mocks.resolveCitation.mockResolvedValue({ bibtex: "@article{a}" });
+    mocks.addCitation.mockResolvedValue({ key: "a", cite: null });
+    useCitationStore.getState().openFor("refs/library.bib");
+    render(<AddCitationDialog />);
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
+    expect(await screen.findByText("library.bib")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copy.addAndCite })).toBeNull();
+    await user.click(screen.getByRole("button", { name: copy.addToBib }));
+    await waitFor(() =>
+      expect(mocks.addCitation).toHaveBeenCalledWith("@article{a}", { bibliography: "refs/library.bib", key: "a", cite: false }),
+    );
+    expect(mocks.success).toHaveBeenCalledWith(copy.added.replace("{{cite}}", "a"));
+  });
+
+  it("adds a pasted BibTeX entry under its own key", async () => {
+    mocks.addCitation.mockResolvedValue({ key: "knuth84", cite: null });
+    render(<AddCitationDialog />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("radio", { name: copy.sourceBibtex }));
+    const pasted = "@book{knuth84, title = {The TeXbook}}";
+    await user.click(screen.getByLabelText(copy.sourceBibtex));
+    await user.paste(pasted);
+    expect(screen.getByLabelText(copy.citationKey)).toHaveValue("knuth84");
+    await user.click(screen.getByRole("button", { name: copy.addToBib }));
+    await waitFor(() => expect(mocks.addCitation).toHaveBeenCalledWith(pasted, { key: "knuth84", cite: false }));
+  });
+
+  it("will not add under a key that BibTeX cannot read", async () => {
+    mocks.resolveCitation.mockResolvedValue({ bibtex: "@article{a}" });
+    render(<AddCitationDialog />);
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "10.1/x{Enter}");
+    const key = await screen.findByLabelText(copy.citationKey);
+    await user.clear(key);
+    expect(screen.getByRole("button", { name: copy.addAndCite })).toBeDisabled();
+    expect(screen.getByRole("button", { name: copy.addToBib })).toBeDisabled();
+  });
+});

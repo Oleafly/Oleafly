@@ -1872,7 +1872,19 @@
     "empty": "Diese Datei enthält noch keine Einträge.",
     "etAl": "{{author}} et al.",
     "noMatch": "Keine Einträge passen zur Suche.",
-    "search": "Literatur durchsuchen"
+    "search": "Literatur durchsuchen",
+    "library": "Bibliothek",
+    "cleanUp": "Bereinigen",
+    "import": "Importieren",
+    "cited_one": "{{count}} Zitation",
+    "cited_other": "{{count}} Zitationen",
+    "notCited": "Nicht zitiert",
+    "notCitedTitle": "Nirgends zitiert",
+    "notCitedBody": "Keine Zitation im Projekt verwendet {{key}}.",
+    "citedIn": "Zitiert in",
+    "atLine": "Zeile {{line}}",
+    "showAllCites": "Alle {{count}} anzeigen",
+    "noEntryHere": "Setzen Sie den Cursor in einen Eintrag, um zu sehen, wo er zitiert wird und was ihm fehlt."
   },
   "deck": {
     "noSlides": "Diese Präsentation hat noch keine Folien. Exportiere ein Array von Folienkomponenten als Standardexport."

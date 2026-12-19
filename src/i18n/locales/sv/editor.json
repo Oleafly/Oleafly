@@ -1872,7 +1872,19 @@
     "empty": "Filen har inga referenser än.",
     "etAl": "{{author}} m.fl.",
     "noMatch": "Inga referenser matchar sökningen.",
-    "search": "Sök bland referenser"
+    "search": "Sök bland referenser",
+    "library": "Bibliotek",
+    "cleanUp": "Rensa",
+    "import": "Importera",
+    "cited_one": "{{count}} citering",
+    "cited_other": "{{count}} citeringar",
+    "notCited": "Inte citerad",
+    "notCitedTitle": "Inte citerad någonstans",
+    "notCitedBody": "Ingen citering i projektet använder {{key}}.",
+    "citedIn": "Citerad i",
+    "atLine": "rad {{line}}",
+    "showAllCites": "Visa alla {{count}}",
+    "noEntryHere": "Placera markören i en post för att se var den citeras och vad som saknas."
   },
   "deck": {
     "noSlides": "Presentationen har inga bilder än. Exportera en lista med bildkomponenter som standardexport."

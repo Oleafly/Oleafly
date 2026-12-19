@@ -204,7 +204,7 @@ describe("IconPicker", () => {
     expect(row.closest<HTMLElement>("[style]")?.style.getPropertyValue("--note-color")).toBe(NOTE_COLOR_HEX.lilac);
   });
 
-  it("closes after a pick and gives focus back to the same trigger", async () => {
+  it("closes after a clicked pick and leaves the trigger without focus, so it keeps no focus colour", async () => {
     const { onChange, user } = setup("lucide:atom");
     const trigger = screen.getByRole("button", { name: enNotes.icons.choose });
     await user.click(trigger);
@@ -212,14 +212,26 @@ describe("IconPicker", () => {
     expect(onChange).toHaveBeenCalledWith("lucide:rocket");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByRole("button", { name: enNotes.icons.choose })).toBe(trigger);
+    expect(trigger).not.toHaveFocus();
+  });
+
+  it("gives focus back to the same trigger after a pick from the keyboard", async () => {
+    const { onChange, user } = setup("lucide:atom");
+    const trigger = screen.getByRole("button", { name: enNotes.icons.choose });
+    await user.click(trigger);
+    lineIcon(enNotes.icons.names.rocket).focus();
+    await user.keyboard("{Enter}");
+    expect(onChange).toHaveBeenCalledWith("lucide:rocket");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
   });
 
-  it("gives focus back to the trigger after Remove too", async () => {
+  it("gives focus back to the trigger after Remove from the keyboard too", async () => {
     const { user } = setup("🧪");
     const trigger = screen.getByRole("button", { name: enNotes.icons.choose });
     await user.click(trigger);
-    await user.click(screen.getByRole("button", { name: enCommon.actions.remove }));
+    screen.getByRole("button", { name: enCommon.actions.remove }).focus();
+    await user.keyboard("{Enter}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(trigger).toHaveFocus());
   });
