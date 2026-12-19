@@ -141,10 +141,15 @@ export function IconBtn({
   );
 }
 
+function modeSegmentWidth(wide: boolean, icon: boolean): string {
+  if (!wide) return "w-6";
+  return icon ? "pl-1.5 pr-2" : "px-2";
+}
+
 function modeSegment(selected: boolean, wide = false, icon = true): string {
   return cn(
     "flex h-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent transition-colors [&_svg]:size-4 [&_svg]:shrink-0",
-    wide ? (icon ? "pl-1.5 pr-2" : "px-2") : "w-6",
+    modeSegmentWidth(wide, icon),
     selected
       ? "text-primary-foreground focus-visible:border-primary-foreground"
       : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",

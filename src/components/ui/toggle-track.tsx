@@ -5,10 +5,9 @@ import { cn } from "@/lib/utils";
 
 export function ToggleTrack({ label, className, children }: Readonly<{ label: string; className?: string; children: ReactNode }>) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset draws its own border and legend, which the track does not want
-    <div role="group" aria-label={label} className={cn(tabsListVariants(), "shrink-0 gap-0.5 rounded-lg", className)}>
+    <fieldset aria-label={label} className={cn(tabsListVariants(), "m-0 min-w-0 shrink-0 gap-0.5 rounded-lg", className)}>
       {children}
-    </div>
+    </fieldset>
   );
 }
 

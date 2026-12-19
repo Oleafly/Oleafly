@@ -508,6 +508,20 @@ function documentEditorShown(): boolean {
   return !workspaceHidden && shownViewMode(previewDetachedFor(useFilesStore.getState().projectId), viewMode) !== "pdf";
 }
 
+function paneShortcut(e: KeyboardEvent): "editor" | "assistant" | null {
+  const { toggleEditor, toggleAssistant } = useShortcutStore.getState().bindings;
+  if (matchesShortcut(e, toggleEditor)) return "editor";
+  if (matchesShortcut(e, toggleAssistant)) return "assistant";
+  return null;
+}
+
+function cyclePartFocusFor(e: KeyboardEvent): boolean {
+  const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
+  const backwards = matchesShortcut(e, focusPreviousPart);
+  if (!backwards && !matchesShortcut(e, focusNextPart)) return false;
+  return cyclePaneFocus(backwards);
+}
+
 function AppContent() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const projectId = useFilesStore((s) => s.projectId);
@@ -860,32 +874,27 @@ function AppContent() {
       if (useTourStore.getState().activeTourId) return;
       if (!useFilesStore.getState().projectId || projectCovered()) return;
       if (terminalOwnsKey(e)) return;
-      if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleSidebar)) {
+      const { toggleSidebar, togglePreview, toggleDiffPanel } = useShortcutStore.getState().bindings;
+      const pane = paneShortcut(e);
+      if (matchesShortcut(e, toggleSidebar)) {
         const el = document.activeElement as HTMLElement | null;
         if (el?.closest(".cm-editor") || el?.closest(".ProseMirror") || inVisualForm(el)) return;
         e.preventDefault();
         e.stopPropagation();
         useSettingsStore.getState().toggleTree();
-      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.togglePreview)) {
+      } else if (matchesShortcut(e, togglePreview)) {
         if (!togglePreviewPane()) return;
         e.preventDefault();
         e.stopPropagation();
-      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleEditor)) {
+      } else if (pane) {
         e.preventDefault();
         e.stopPropagation();
-        togglePane("editor");
-      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleAssistant)) {
-        e.preventDefault();
-        e.stopPropagation();
-        togglePane("assistant");
-      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleDiffPanel)) {
+        togglePane(pane);
+      } else if (matchesShortcut(e, toggleDiffPanel)) {
         e.preventDefault();
         e.stopPropagation();
         void import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel());
-      } else {
-        const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
-        const backwards = matchesShortcut(e, focusPreviousPart);
-        if ((!backwards && !matchesShortcut(e, focusNextPart)) || !cyclePaneFocus(backwards)) return;
+      } else if (cyclePartFocusFor(e)) {
         e.preventDefault();
         e.stopPropagation();
       }

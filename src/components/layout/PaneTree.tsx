@@ -7,7 +7,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEventHandler,
+  type ReactElement,
   type RefObject,
 } from "react";
 import {
@@ -20,7 +22,7 @@ import {
 } from "react-resizable-panels";
 import { useTranslation } from "react-i18next";
 import { KeptAliveSlot } from "@/components/layout/KeptAliveSlot";
-import { LeavingPaneView, usePaneSlide } from "@/components/layout/pane-slide";
+import { type LeavingPane, LeavingPaneView, usePaneSlide } from "@/components/layout/pane-slide";
 import { i18n } from "@/i18n";
 import {
   assistantMinimumWidth,
@@ -264,6 +266,45 @@ function nodeLabel(node: PaneNode, shown: PaneShown): string {
   return first ? nodeLabel(first, shown) : "";
 }
 
+function panelClass(pane: PaneId | null, holding: boolean, row: boolean, atEnd: boolean): string {
+  return cn(
+    pane === "sidebar" ? "bg-sidebar" : "min-h-0 min-w-0",
+    holding && "flex",
+    holding && !row && "flex-col",
+    holding && atEnd && "justify-end",
+  );
+}
+
+function heldStyle(size: number, row: boolean): CSSProperties | undefined {
+  if (size <= 0) return undefined;
+  return row ? { minWidth: size } : { minHeight: size };
+}
+
+function insertLeavingPanes(
+  panels: ReactElement[],
+  leaving: readonly LeavingPane[],
+  row: boolean,
+  hosts: Readonly<Record<PaneId, HTMLElement>>,
+): void {
+  for (const gone of leaving) {
+    const before = gone.next === null ? -1 : panels.findIndex((panel) => panel.key === gone.next);
+    const at = before < 0 ? panels.length : before;
+    const pane = (PANES as readonly string[]).includes(gone.id) ? (gone.id as PaneId) : null;
+    panels.splice(
+      at,
+      0,
+      <LeavingPaneView
+        key={`${gone.id}-leaving`}
+        row={row}
+        size={gone.size}
+        atStart={at === 0}
+        host={pane ? hosts[pane] : null}
+        className={pane === "sidebar" ? "bg-sidebar" : "bg-background"}
+      />,
+    );
+  }
+}
+
 export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit; root?: boolean }>) {
   useTranslation(["shell"]);
   const config = usePaneTree();
@@ -413,7 +454,6 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     const pane = isLeaf(child) ? child.pane : null;
     const opening = slide.opening.get(id) ?? 0;
     const holding = pane !== null && opening > 0;
-    const atStart = id === shownIds[0];
     return (
       <Panel
         key={id}
@@ -423,18 +463,13 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
         {...panelLimitProps(limits[id] ?? {})}
         {...sizingOf(child)}
         style={PANEL_STYLE}
-        className={cn(
-          pane === "sidebar" ? "bg-sidebar" : "min-h-0 min-w-0",
-          holding && "flex",
-          holding && !row && "flex-col",
-          holding && atStart && "justify-end",
-        )}
+        className={panelClass(pane, holding, row, id === shownIds[0])}
       >
         {pane ? (
           <KeptAliveSlot
             host={config.hosts[pane]}
             className={cn("h-full min-h-0 min-w-0", holding && "shrink-0 grow")}
-            style={holding ? (row ? { minWidth: opening } : { minHeight: opening }) : undefined}
+            style={heldStyle(opening, row)}
             data-pane={pane}
             role={pane === "editor" ? "main" : "region"}
             aria-label={paneRegionLabel(pane)}
@@ -458,23 +493,7 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     });
     return [<Handle key={id} id={id} label={label} onKeyDownCapture={onKeyDown} />, panel];
   });
-  for (const leaving of slide.leaving) {
-    const before = leaving.next === null ? -1 : panels.findIndex((panel) => panel.key === leaving.next);
-    const at = before < 0 ? panels.length : before;
-    const pane = (PANES as readonly string[]).includes(leaving.id) ? (leaving.id as PaneId) : null;
-    panels.splice(
-      at,
-      0,
-      <LeavingPaneView
-        key={`${leaving.id}-leaving`}
-        row={row}
-        size={leaving.size}
-        atStart={at === 0}
-        host={pane ? config.hosts[pane] : null}
-        className={pane === "sidebar" ? "bg-sidebar" : "bg-background"}
-      />,
-    );
-  }
+  insertLeavingPanes(panels, slide.leaving, row, config.hosts);
 
   return (
     <Group
