@@ -79,19 +79,9 @@ test("forward SyncTeX switches to split view and locates the PDF position", asyn
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible({ timeout: 20_000 });
 });
 
-test("selecting text in the editor reveals the Ask AI action bubble", async ({ tauriPage }) => {
+test("selecting text in the editor reveals the Ask AI pill, which opens the inline AI box", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-
-  await tauriPage.evaluate(
-    `(() => {
-      window.__lastAiSelectionPrompt = null;
-      window.addEventListener('oleafly:ai-selection-action', (e) => {
-        window.__lastAiSelectionPrompt = e.detail.prompt;
-      }, { once: true });
-      return true;
-    })()`,
-  );
 
   await selectWord(tauriPage, "Write");
   await tauriPage.waitForFunction(`window.getSelection().toString() === 'Write'`, 5_000);
@@ -99,25 +89,15 @@ test("selecting text in the editor reveals the Ask AI action bubble", async ({ t
   await expect(bubble).toBeVisible({ timeout: 5_000 });
 
   await bubble.click();
-  await expect(tauriPage.getByText("Paraphrase", { exact: true })).toBeVisible();
-  await expect(tauriPage.getByText("Improve Writing", { exact: true })).toBeVisible();
-  await expect(tauriPage.getByText("Fix Grammar & Style", { exact: true })).toBeVisible();
-  await expect(tauriPage.getByText("Expand & Elaborate", { exact: true })).toBeVisible();
-  await expect(tauriPage.getByText("Find References", { exact: true })).toBeVisible();
-
-  await tauriPage.getByText("Improve Writing", { exact: true }).click();
-  await tauriPage.waitForFunction(`typeof window.__lastAiSelectionPrompt === 'string'`, 5_000);
-  const detail = await tauriPage.evaluate<string>(`window.__lastAiSelectionPrompt`);
-  expect(detail).toContain("Write");
-
+  await expect(tauriPage.locator(".cm-inline-prompt")).toBeVisible({ timeout: 5_000 });
   await tauriPage.waitForFunction(
     `import("/src/store/inlineEdit.ts").then(({ useInlineEditStore }) => {
       const session = useInlineEditStore.getState().session;
-      return !!session && session.original === "Write"
-        && session.instruction.startsWith("Improve the clarity");
+      return !!session && session.original === "Write" && session.phase === "prompting" && !session.autoRun;
     })`,
     5_000,
   );
+  await expect(bubble).toBeHidden();
   expect(
     await tauriPage.evaluate<string>(
       `import("/src/store/settings.ts").then(({ useSettingsStore }) =>

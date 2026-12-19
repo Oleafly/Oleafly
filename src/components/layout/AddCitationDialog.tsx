@@ -7,8 +7,9 @@ import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
+import { HighlightedCode } from "@/components/ui/code-highlighter";
 import { LoadingState } from "@/components/ui/empty";
-import { InfoNote } from "@/components/ui/info-hint";
+import { InfoHint, InfoNote } from "@/components/ui/info-hint";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/ui/modal-shell";
@@ -280,7 +281,6 @@ function CitationDialog() {
             {t(($) => $.shell.addCitation.lookUp)}
           </Button>
         </div>
-        <InfoNote>{t(($) => $.shell.addCitation.privacyNote)}</InfoNote>
       </div>
       <ZoteroHintBanner onOpenSettings={close} />
       {status === "idle" && !found ? (
@@ -404,7 +404,12 @@ function CitationDialog() {
         </div>
         {!target && bibliographies.length > 1 ? <InfoNote>{t(($) => $.shell.addCitation.bibliographyHint)}</InfoNote> : null}
         {source === "lookup" ? (
-          <CodeBlock code={found} preClassName="max-h-40 border-sidebar-border bg-background p-2.5 pr-10" />
+          <CodeBlock
+            code={found}
+            preClassName="max-h-40 whitespace-pre-wrap border-sidebar-border bg-background p-2.5 pr-10 [overflow-wrap:anywhere]"
+          >
+            <HighlightedCode language="bibtex" source={found} />
+          </CodeBlock>
         ) : null}
       </div>
     );
@@ -422,9 +427,14 @@ function CitationDialog() {
     >
       <div className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="min-w-0 space-y-1">
-          <h2 id="citation-dialog-title" className="text-base font-semibold">
-            {t(($) => $.shell.addCitation.title)}
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="citation-dialog-title" className="text-base font-semibold">
+              {t(($) => $.shell.addCitation.title)}
+            </h2>
+            <InfoHint label={t(($) => $.common.labels.about, { title: t(($) => $.shell.addCitation.title) })}>
+              {t(($) => $.shell.addCitation.privacyNote)}
+            </InfoHint>
+          </div>
           <p className="text-xs text-muted-foreground">{t(($) => $.shell.addCitation.description)}</p>
         </div>
         <TooltipIconButton label={t(($) => $.shell.addCitation.close)} onClick={close}>
@@ -433,15 +443,17 @@ function CitationDialog() {
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-        <SegmentedControl
-          value={source}
-          onValueChange={(next) => {
-            setSource(next);
-            setError("");
-          }}
-          ariaLabel={t(($) => $.shell.addCitation.sourceLabel)}
-          options={sources}
-        />
+        <div className="flex justify-center">
+          <SegmentedControl
+            value={source}
+            onValueChange={(next) => {
+              setSource(next);
+              setError("");
+            }}
+            ariaLabel={t(($) => $.shell.addCitation.sourceLabel)}
+            options={sources}
+          />
+        </div>
         {source === "lookup" ? renderLookup() : null}
         {source === "zotero" ? renderZotero() : null}
         {source === "bibtex" ? (

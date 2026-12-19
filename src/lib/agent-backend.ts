@@ -437,6 +437,7 @@ export async function streamText(args: {
   effort?: EffortLevel;
   signal?: AbortSignal;
   onToken?: (full: string) => void;
+  model?: ProviderOverride;
 }): Promise<string> {
   const { route, picked } = await cliAgentFallback();
   let full = "";
@@ -456,7 +457,7 @@ export async function streamText(args: {
         args.onToken?.(full);
       },
       args.signal,
-      route.routeOverride(picked),
+      picked ? route.routeOverride(picked) : args.model,
     ),
   );
   return full;

@@ -227,14 +227,6 @@
     "zipSaveFailed": "Kon het ZIP-archief niet opslaan.",
     "zipSaved": ".zip opgeslagen"
   },
-  "inlineAi": {
-    "concise": "Beknopter maken",
-    "expand": "Uitbreiden",
-    "fixSource": "Broncode herstellen",
-    "grammar": "Grammatica verbeteren",
-    "improve": "Verbeteren",
-    "translate": "Vertalen"
-  },
   "intelligence": {
     "analysisFailed": "De projectanalyse van de huidige revisie is mislukt.",
     "analyzing": "Projectintelligentie analyseert de huidige revisie.",

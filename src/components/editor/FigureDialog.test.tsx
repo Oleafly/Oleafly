@@ -218,6 +218,53 @@ describe("FigureDialog", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("finds project images by file or folder name and picks the first match on Enter", () => {
+    setProject([
+      ...TREE,
+      { path: "results/loss-train.png", is_dir: false },
+      { path: "results/loss-val.png", is_dir: false },
+      { path: "logo.png", is_dir: false },
+    ]);
+    openDialog();
+    const search = screen.getByLabelText(en.figureDialog.searchLabel);
+    expect(search).toHaveFocus();
+    expect(screen.getByTestId("figure-dialog-import")).toHaveTextContent(en.figureDialog.import);
+    expect(screen.getByTestId("figure-dialog-count")).toHaveTextContent("5");
+    const logo = screen.getAllByTestId("figure-dialog-image").find((node) => node.dataset.path === "logo.png");
+    expect(logo).toHaveTextContent(en.figureDialog.projectFolder);
+
+    fireEvent.change(search, { target: { value: "LOSS" } });
+    expect(screen.getAllByTestId("figure-dialog-image").map((node) => node.dataset.path)).toEqual([
+      "results/loss-train.png",
+      "results/loss-val.png",
+    ]);
+    expect(screen.getByTestId("figure-dialog-count")).toHaveTextContent("2 of 5");
+
+    fireEvent.change(search, { target: { value: "results val" } });
+    expect(screen.getAllByTestId("figure-dialog-image").map((node) => node.dataset.path)).toEqual(["results/loss-val.png"]);
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(screen.getByTestId("figure-dialog-image")).toHaveAttribute("aria-pressed", "true");
+    expect((screen.getByTestId("figure-dialog-label") as HTMLInputElement).value).toBe("fig:loss-val");
+  });
+
+  it("says when no image matches, and Clear search or Escape brings them all back", () => {
+    openDialog();
+    const search = screen.getByLabelText(en.figureDialog.searchLabel);
+    fireEvent.change(search, { target: { value: "pareto" } });
+    expect(screen.queryByTestId("figure-dialog-image")).not.toBeInTheDocument();
+    expect(screen.getByText(en.figureDialog.noMatchTitle.replace("{{query}}", "pareto"))).toBeInTheDocument();
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(mocks.insertFigureFromDialog).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(en.figureDialog.clearSearch, { selector: "button" }));
+    expect(screen.getAllByTestId("figure-dialog-image")).toHaveLength(2);
+
+    fireEvent.change(search, { target: { value: "plot" } });
+    expect(screen.getAllByTestId("figure-dialog-image")).toHaveLength(1);
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(screen.getAllByTestId("figure-dialog-image")).toHaveLength(2);
+    expect(useFigureDialogStore.getState().open).toBe(true);
+  });
+
   it("writes a Typst figure with alt text and placement for a Typst file", () => {
     setProject(TREE, "p1", "chapters/one.typ");
     openDialog();

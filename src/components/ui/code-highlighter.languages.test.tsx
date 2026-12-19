@@ -31,6 +31,8 @@ const SAMPLES: Array<[string, string]> = [
   ["xml", "<a href=\"x\">y</a>"],
   ["yaml", "key: value"],
   ["bash", "if true; then echo 1; fi"],
+  ["bibtex", "@article{vaswani2017attention,\n  title = {Attention Is All You Need},\n  year = 2017\n}"],
+  ["bib", "@misc{a, eprint = {1706.03762}}"],
 ];
 
 beforeEach(() => {

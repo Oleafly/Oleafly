@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Tilføjede linjer: {{lines}}.",
-    "removed": "Fjernede linjer: {{lines}}."
+    "removed": "Fjernede linjer: {{lines}}.",
+    "wordsAdded": "Tilføjede ord: {{words}}.",
+    "wordsRemoved": "Fjernede ord: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Gør panelet bredere for at dele det",

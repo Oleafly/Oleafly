@@ -15,8 +15,15 @@
     "title": "插入圖片",
     "description": "從專案中選擇影像或匯入一張，然後設定寬度、圖說與標籤。",
     "projectImages": "專案影像",
+    "searchLabel": "搜尋專案影像",
+    "searchPlaceholder": "依檔案名稱或資料夾名稱搜尋",
+    "searchCount": "{{shown}}/{{total}}",
+    "noMatchTitle": "沒有符合「{{query}}」的影像",
+    "noMatchDescription": "搜尋範圍為檔案名稱與資料夾名稱",
+    "clearSearch": "清除搜尋",
+    "projectFolder": "專案資料夾",
     "noProjectImages": "這個專案還沒有影像。請先從磁碟匯入一張。",
-    "importFromDisk": "從磁碟匯入…",
+    "import": "匯入",
     "importing": "匯入中…",
     "imageFilter": "影像",
     "importFailed": "無法匯入這個影像。",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "放大圖置於旁側",
     "gridZoomBelow": "放大圖置於下方",
     "gridZoomColor": "放大框顏色",
-    "gridSource": "LaTeX 原始碼"
+    "gridSource": "LaTeX 原始碼",
+    "gridSourceEmpty": "選擇圖片後即可查看網格的 LaTeX 原始碼"
   },
   "tableToolbar": {
     "label": "表格工具",
@@ -406,13 +414,7 @@
     "typstFailed": "Typst 無法算繪此方程式（{{detail}}）"
   },
   "selectionActions": {
-    "askAi": "詢問 AI",
-    "paraphrase": "改寫",
-    "improveWriting": "改善文筆",
-    "fixGrammar": "修正文法與風格",
-    "expand": "擴寫與補充",
-    "findReferences": "尋找參考文獻",
-    "customPrompt": "描述修改內容…"
+    "askAi": "詢問 AI"
   },
   "versioning": {
     "dismiss": "隱藏版本管理",
@@ -518,7 +520,7 @@
     "unavailable": "引用分析無法使用。",
     "noMatches": "沒有符合的專案引用。",
     "noEntries": "這個專案還沒有參考文獻條目。",
-    "addNew": "尋找並新增引用…",
+    "addNew": "尋找並新增引用",
     "duplicate": "重複 {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "來自你的 Zotero 文獻庫"
@@ -527,16 +529,10 @@
     "failed": "AI 補完失敗：{{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "描述要做的修改…（Shift+Enter 換行）",
     "promptPlaceholderShort": "描述要做的修改…",
-    "close": "關閉",
-    "thinking": "思考中…",
-    "stop": "停止",
-    "submit": "送出",
     "accept": "接受",
     "reject": "拒絕",
     "retry": "重試",
-    "openInAgent": "在 AI 助理中繼續，並使用完整的專案工具",
     "openInChat": "在聊天中開啟",
     "resultLabel": "建議的編輯",
     "noChange": "沒有變更。AI 傳回了相同的文字。",
@@ -545,7 +541,37 @@
     "withdrawn": "其他人編輯了這段文字，因此這項建議無法套用。",
     "setUpProvider": "設定 AI 供應商",
     "setUpProviderHint": "加入 API 金鑰或本機 Ollama，或將 CLI 代理程式選為工具所用的模型，即可使用行內 AI 編輯。",
-    "openAiSettings": "開啟設定 → AI"
+    "openAiSettings": "開啟設定 → AI",
+    "actions": {
+      "improve": "改善文筆",
+      "grammar": "修正文法與拼字",
+      "shorter": "精簡文字",
+      "expand": "擴寫並補充細節",
+      "paraphrase": "改寫",
+      "translate": "翻譯成英文",
+      "fixSource": "修正 {{engine}} 錯誤",
+      "references": "尋找參考文獻"
+    },
+    "selectionLine": "{{file}}，第 {{line}} 行",
+    "selectionLines": "{{file}}，第 {{from}}-{{to}} 行",
+    "refinePlaceholder": "進一步調整這項編輯…",
+    "version": "版本 {{current}}/{{total}}",
+    "previousVersion": "上一個版本",
+    "nextVersion": "下一個版本",
+    "copyRevised": "複製修訂後的文字",
+    "original": "原文",
+    "revised": "修訂後",
+    "references": {
+      "choosingTerms": "正在選擇搜尋詞…",
+      "searching": "正在搜尋 {{query}}…",
+      "found_other": "找到 {{count}} 篇關於 {{query}} 的論文",
+      "inBibliography": "在 {{file}} 中",
+      "insert_other": "插入 {{count}} 筆引用",
+      "searchAgain": "重新搜尋",
+      "none": "找不到關於 {{query}} 的論文。請少選一些文字後再試一次。",
+      "failed": "搜尋失敗。{{message}}"
+    },
+    "more": "更多編輯選項"
   },
   "savedInstructions": {
     "label": "已儲存的指示",

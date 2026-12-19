@@ -227,14 +227,6 @@
     "zipSaveFailed": "Kunne ikke lagre ZIP-arkivet.",
     "zipSaved": "Lagret .zip"
   },
-  "inlineAi": {
-    "concise": "Gjør kortere",
-    "expand": "Utdyp",
-    "fixSource": "Rett kildekoden",
-    "grammar": "Rett grammatikken",
-    "improve": "Forbedre",
-    "translate": "Oversett"
-  },
   "intelligence": {
     "analysisFailed": "Prosjektanalysen av gjeldende revisjon mislyktes.",
     "analyzing": "Prosjektinnsikten analyserer gjeldende revisjon.",

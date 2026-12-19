@@ -912,7 +912,7 @@ WYSPARAGRAPHANCHOR
     try {
       await clickPortalButton(
         tauriPage,
-        `candidate.textContent?.trim() === "Find and add a new citation…"`,
+        `candidate.textContent?.trim() === "Find and add a new citation"`,
         "Find and add a new citation",
       );
       await expect(

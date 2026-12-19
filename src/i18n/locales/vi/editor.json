@@ -15,8 +15,15 @@
     "title": "Chèn hình",
     "description": "Chọn ảnh từ dự án hoặc nhập một ảnh, rồi đặt chiều rộng, chú thích và nhãn.",
     "projectImages": "Ảnh trong dự án",
+    "searchLabel": "Tìm ảnh trong dự án",
+    "searchPlaceholder": "Tìm theo tên tệp hoặc thư mục",
+    "searchCount": "{{shown}}/{{total}}",
+    "noMatchTitle": "Không có ảnh nào khớp \"{{query}}\"",
+    "noMatchDescription": "Tìm kiếm theo tên tệp và tên thư mục",
+    "clearSearch": "Xoá tìm kiếm",
+    "projectFolder": "Thư mục dự án",
     "noProjectImages": "Dự án này chưa có ảnh. Hãy nhập một ảnh từ đĩa để bắt đầu.",
-    "importFromDisk": "Nhập từ đĩa…",
+    "import": "Nhập",
     "importing": "Đang nhập…",
     "imageFilter": "Hình ảnh",
     "importFailed": "Không thể nhập ảnh.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Ảnh phóng to bên cạnh",
     "gridZoomBelow": "Ảnh phóng to bên dưới",
     "gridZoomColor": "Màu khung",
-    "gridSource": "Mã nguồn LaTeX"
+    "gridSource": "Mã nguồn LaTeX",
+    "gridSourceEmpty": "Hãy chọn các ảnh để xem mã nguồn LaTeX của lưới"
   },
   "tableToolbar": {
     "label": "Công cụ bảng",
@@ -406,13 +414,7 @@
     "typstFailed": "Typst không kết xuất được phương trình này ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Hỏi AI",
-    "paraphrase": "Diễn đạt lại",
-    "improveWriting": "Cải thiện văn phong",
-    "fixGrammar": "Sửa ngữ pháp & văn phong",
-    "expand": "Mở rộng & triển khai",
-    "findReferences": "Tìm tham chiếu",
-    "customPrompt": "Mô tả thay đổi…"
+    "askAi": "Hỏi AI"
   },
   "versioning": {
     "dismiss": "Bỏ qua phiên bản",
@@ -518,7 +520,7 @@
     "unavailable": "Không dùng được phân tích trích dẫn.",
     "noMatches": "Không có trích dẫn dự án nào khớp.",
     "noEntries": "Dự án này chưa có mục thư mục nào.",
-    "addNew": "Tìm và thêm trích dẫn mới…",
+    "addNew": "Tìm và thêm trích dẫn mới",
     "duplicate": "trùng {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Từ thư viện Zotero của bạn"
@@ -527,16 +529,10 @@
     "failed": "Gợi ý hoàn thành bằng AI thất bại: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Mô tả thay đổi… (Shift+Enter để xuống dòng)",
     "promptPlaceholderShort": "Mô tả thay đổi…",
-    "close": "Đóng",
-    "thinking": "Đang suy nghĩ…",
-    "stop": "Dừng",
-    "submit": "Gửi",
     "accept": "Chấp nhận",
     "reject": "Từ chối",
     "retry": "Thử lại",
-    "openInAgent": "Tiếp tục trong trợ lý AI với đầy đủ công cụ dự án",
     "openInChat": "Mở trong trò chuyện",
     "resultLabel": "Chỉnh sửa đề xuất",
     "noChange": "Không có thay đổi. AI trả về đúng văn bản cũ.",
@@ -545,7 +541,37 @@
     "withdrawn": "Người khác đã sửa văn bản này, nên không áp dụng được gợi ý.",
     "setUpProvider": "Thiết lập nhà cung cấp AI",
     "setUpProviderHint": "Thêm API key hoặc Ollama cục bộ, hoặc chọn một CLI agent làm mô hình cho Công cụ, để dùng sửa bằng AI trong dòng.",
-    "openAiSettings": "Mở Cài đặt → AI"
+    "openAiSettings": "Mở Cài đặt → AI",
+    "actions": {
+      "improve": "Cải thiện văn phong",
+      "grammar": "Sửa ngữ pháp và chính tả",
+      "shorter": "Rút gọn",
+      "expand": "Mở rộng thêm chi tiết",
+      "paraphrase": "Diễn đạt lại",
+      "translate": "Dịch sang tiếng Anh",
+      "fixSource": "Sửa lỗi {{engine}}",
+      "references": "Tìm tài liệu tham khảo"
+    },
+    "selectionLine": "{{file}}, dòng {{line}}",
+    "selectionLines": "{{file}}, dòng {{from}}-{{to}}",
+    "refinePlaceholder": "Tinh chỉnh bản sửa này…",
+    "version": "Phiên bản {{current}} trên {{total}}",
+    "previousVersion": "Phiên bản trước",
+    "nextVersion": "Phiên bản tiếp theo",
+    "copyRevised": "Sao chép bản đã sửa",
+    "original": "Bản gốc",
+    "revised": "Bản đã sửa",
+    "references": {
+      "choosingTerms": "Đang chọn từ khoá tìm kiếm…",
+      "searching": "Đang tìm {{query}}…",
+      "found_other": "{{count}} bài báo về {{query}}",
+      "inBibliography": "Trong {{file}}",
+      "insert_other": "Chèn {{count}} trích dẫn",
+      "searchAgain": "Tìm lại",
+      "none": "Không tìm thấy bài báo nào về {{query}}. Hãy chọn ít văn bản hơn rồi thử lại.",
+      "failed": "Tìm kiếm thất bại. {{message}}"
+    },
+    "more": "Thêm tuỳ chọn chỉnh sửa"
   },
   "savedInstructions": {
     "label": "Hướng dẫn đã lưu",

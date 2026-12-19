@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Linjer lagt til: {{lines}}.",
-    "removed": "Linjer fjernet: {{lines}}."
+    "removed": "Linjer fjernet: {{lines}}.",
+    "wordsAdded": "Ord lagt til: {{words}}.",
+    "wordsRemoved": "Ord fjernet: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Gjør ruten bredere for å dele den",

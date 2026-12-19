@@ -1,9 +1,9 @@
-import { Settings2 } from "lucide-react";
+import { Settings2, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { WorkspaceBanner, WorkspaceBannerButton } from "@/components/ui/workspace-banner";
+import { InlineAlert } from "@/components/ui/inline-alert";
+import { WorkspaceBannerButton } from "@/components/ui/workspace-banner";
 import { zoteroHintText } from "@/lib/zotero/hint";
 import { openIntegrationSettings } from "@/lib/open-integration-settings";
-import { cn } from "@/lib/utils";
 import { useZoteroLibraryStore } from "@/store/zotero-library";
 
 export function ZoteroHintBanner({
@@ -15,18 +15,28 @@ export function ZoteroHintBanner({
   const text = zoteroHintText(status);
   if (!text) return null;
   return (
-    <WorkspaceBanner tone="warning" role="status" data-testid="zotero-hint" className={cn("border-b", className)}>
-      <span className="min-w-0 flex-1">{text}</span>
-      <WorkspaceBannerButton
+    <div role="status" data-testid="zotero-hint" className={className}>
+      <InlineAlert
         tone="warning"
-        onClick={() => {
-          onOpenSettings?.();
-          openIntegrationSettings("zotero");
-        }}
+        bordered
+        live={false}
+        icon={TriangleAlert}
+        className="rounded-lg py-1.5 pl-3"
+        actions={
+          <WorkspaceBannerButton
+            tone="warning"
+            onClick={() => {
+              onOpenSettings?.();
+              openIntegrationSettings("zotero");
+            }}
+          >
+            <Settings2 aria-hidden className="size-3.5" />
+            {t(($) => $.references.zotero.hint.action)}
+          </WorkspaceBannerButton>
+        }
       >
-        <Settings2 aria-hidden className="size-3.5" />
-        {t(($) => $.references.zotero.hint.action)}
-      </WorkspaceBannerButton>
-    </WorkspaceBanner>
+        {text}
+      </InlineAlert>
+    </div>
   );
 }

@@ -16,20 +16,23 @@ import {
 import { subscribeEditorDocument } from "@oleafly/editor";
 import { remoteChange } from "@oleafly/editor/collaboration";
 import { type Session, useInlineEditStore } from "@/store/inlineEdit";
-import { buildDecoSpans } from "./diff-ranges";
+import { buildDecoSpans, isLongEdit } from "./diff-ranges";
 import { changeTouchesRange, mapPendingRange, type PendingRange } from "./pending-range";
 import { promptWidget } from "./promptWidget";
 
 class AddWidget extends WidgetType {
-  constructor(readonly text: string) {
+  constructor(
+    readonly text: string,
+    readonly streaming = false,
+  ) {
     super();
   }
   eq(other: AddWidget) {
-    return other.text === this.text;
+    return other.text === this.text && other.streaming === this.streaming;
   }
   toDOM() {
     const span = document.createElement("span");
-    span.className = "cm-inline-add";
+    span.className = this.streaming ? "cm-inline-add cm-inline-stream" : "cm-inline-add";
     span.textContent = this.text;
     return span;
   }
@@ -37,6 +40,9 @@ class AddWidget extends WidgetType {
     return true;
   }
 }
+
+const targetMark = Decoration.mark({ class: "cm-inline-target" });
+const fadingMark = Decoration.mark({ class: "cm-inline-fading" });
 
 const setDiffDeco = StateEffect.define<DecorationSet>();
 const setPanelDeco = StateEffect.define<DecorationSet>();
@@ -58,24 +64,34 @@ function decoField(effect: StateEffectType<DecorationSet>) {
 const diffField = decoField(setDiffDeco);
 const panelField = decoField(setPanelDeco);
 
-function buildDiffSet(state: EditorState): DecorationSet {
-  const s = useInlineEditStore.getState().session;
-  if (!s || (s.phase !== "streaming" && s.phase !== "reviewing") || !s.proposed) {
-    return Decoration.none;
-  }
-  const docLength = state.doc.length;
+function wordMarks(s: Session, docLength: number) {
   const ranges = [];
   for (const sp of buildDecoSpans(s.original, s.proposed, s.from)) {
     if (sp.from > docLength || sp.to > docLength) continue;
     if (sp.kind === "del" && sp.to > sp.from) {
       ranges.push(Decoration.mark({ class: "cm-inline-del" }).range(sp.from, sp.to));
     } else if (sp.kind === "add") {
-      ranges.push(
-        Decoration.widget({ widget: new AddWidget(sp.text ?? ""), side: 1 }).range(sp.from),
-      );
+      ranges.push(Decoration.widget({ widget: new AddWidget(sp.text ?? ""), side: 1 }).range(sp.from));
     }
   }
   return Decoration.set(ranges, true);
+}
+
+function buildDiffSet(state: EditorState): DecorationSet {
+  const s = useInlineEditStore.getState().session;
+  if (!s || s.phase === "withdrawn" || s.phase === "error") return Decoration.none;
+  const docLength = state.doc.length;
+  const from = Math.min(s.from, docLength);
+  const to = Math.min(s.to, docLength);
+  if (s.phase === "streaming") {
+    const ranges = to > from ? [fadingMark.range(from, to)] : [];
+    if (s.proposed) ranges.push(Decoration.widget({ widget: new AddWidget(s.proposed, true), side: 1 }).range(to));
+    return Decoration.set(ranges, true);
+  }
+  if (s.phase === "reviewing" && s.proposed && !isLongEdit(s.original, s.proposed)) {
+    return wordMarks(s, docLength);
+  }
+  return to > from ? Decoration.set([targetMark.range(from, to)]) : Decoration.none;
 }
 
 function buildPanelSet(state: EditorState): DecorationSet {

@@ -51,6 +51,11 @@ describe("DiagramComposerChooser", () => {
     const card = (language: (typeof LANGUAGES)[number]) =>
       screen.getByTestId(`diagram-composer-choice-${language}`);
 
+    expect(screen.getByRole("dialog")).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(card("mermaid")).toHaveFocus();
+    screen.getByRole("dialog").focus();
+    await user.keyboard("{ArrowRight}");
     expect(card("tikz")).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     expect(card("typst")).toHaveFocus();

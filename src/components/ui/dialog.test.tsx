@@ -4,8 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ConfirmationDialog } from "./confirmation-dialog";
+import { InfoHint } from "./info-hint";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
 import { ModalShell } from "./modal-shell";
+import { SearchField } from "./search-field";
 
 function Nested({ onCloseOuter }: Readonly<{ onCloseOuter: () => void }>) {
   const [nested, setNested] = useState(false);
@@ -36,6 +38,66 @@ function Nested({ onCloseOuter }: Readonly<{ onCloseOuter: () => void }>) {
     </ModalShell>
   );
 }
+
+function Searching({ onClose }: Readonly<{ onClose: () => void }>) {
+  const [query, setQuery] = useState("plot");
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent>
+        <DialogTitle>{"Insert figure"}</DialogTitle>
+        <DialogDescription>{"Pick an image"}</DialogDescription>
+        <SearchField value={query} onChange={setQuery} label={"Search images"} clearOnEscape />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+describe("Dialog focus on open", () => {
+  it("focuses the dialog, not its info button, when nothing asks for the focus", async () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>{"Versioning"}</DialogTitle>
+          <InfoHint label={"About Versioning"}>{"One version per compile"}</InfoHint>
+          <DialogDescription>{"Saved versions"}</DialogDescription>
+          <button type="button">{"Restore"}</button>
+        </DialogContent>
+      </Dialog>,
+    );
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveFocus());
+    expect(screen.getByRole("button", { name: "About Versioning" })).not.toHaveFocus();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("focuses the first text field when there is one", async () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>{"Rename"}</DialogTitle>
+          <DialogDescription>{"Pick a name"}</DialogDescription>
+          <button type="button">{"Help"}</button>
+          <input aria-label={"Name"} />
+        </DialogContent>
+      </Dialog>,
+    );
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus());
+  });
+});
+
+describe("Dialog with a search field", () => {
+  it("lets Escape empty the field first and closes on the next Escape", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Searching onClose={onClose} />);
+    const field = screen.getByRole("searchbox", { name: "Search images" });
+    field.focus();
+    await user.keyboard("{Escape}");
+    expect(field).toHaveValue("");
+    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});
 
 describe("Dialog inside another modal", () => {
   it("closes only the topmost dialog on each Escape", async () => {

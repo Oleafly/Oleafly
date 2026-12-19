@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Lines added: {{lines}}.",
-    "removed": "Lines removed: {{lines}}."
+    "removed": "Lines removed: {{lines}}.",
+    "wordsAdded": "Words added: {{words}}.",
+    "wordsRemoved": "Words removed: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Widen the pane to split it",

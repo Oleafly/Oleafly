@@ -15,8 +15,15 @@
     "title": "그림 삽입",
     "description": "프로젝트에 있는 이미지를 고르거나 하나 가져온 다음, 너비와 캡션, 레이블을 설정하세요.",
     "projectImages": "프로젝트 이미지",
+    "searchLabel": "프로젝트 이미지 검색",
+    "searchPlaceholder": "파일 이름이나 폴더 이름으로 검색",
+    "searchCount": "{{shown}}/{{total}}",
+    "noMatchTitle": "\"{{query}}\"에 해당하는 이미지가 없습니다",
+    "noMatchDescription": "파일 이름과 폴더 이름에서 검색합니다",
+    "clearSearch": "검색 지우기",
+    "projectFolder": "프로젝트 폴더",
     "noProjectImages": "이 프로젝트에는 아직 이미지가 없습니다. 디스크에서 하나 가져와 시작하세요.",
-    "importFromDisk": "디스크에서 가져오기…",
+    "import": "가져오기",
     "importing": "가져오는 중…",
     "imageFilter": "이미지",
     "importFailed": "이미지를 가져오지 못했습니다.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "확대 그림을 옆에 배치",
     "gridZoomBelow": "확대 그림을 아래에 배치",
     "gridZoomColor": "상자 색",
-    "gridSource": "LaTeX 소스"
+    "gridSource": "LaTeX 소스",
+    "gridSourceEmpty": "이미지를 고르면 격자의 LaTeX 소스가 표시됩니다"
   },
   "tableToolbar": {
     "label": "표 도구",
@@ -406,13 +414,7 @@
     "typstFailed": "Typst에서 이 수식을 렌더링하지 못했습니다({{detail}})"
   },
   "selectionActions": {
-    "askAi": "AI에게 묻기",
-    "paraphrase": "다르게 표현",
-    "improveWriting": "글 다듬기",
-    "fixGrammar": "문법과 문체 고치기",
-    "expand": "늘려서 자세히 쓰기",
-    "findReferences": "참조 찾기",
-    "customPrompt": "변경할 내용을 설명하세요…"
+    "askAi": "AI에게 묻기"
   },
   "versioning": {
     "dismiss": "버전 관리 닫기",
@@ -518,7 +520,7 @@
     "unavailable": "인용 분석을 사용할 수 없습니다.",
     "noMatches": "일치하는 프로젝트 인용이 없습니다.",
     "noEntries": "이 프로젝트에는 아직 참고문헌 항목이 없습니다.",
-    "addNew": "새 인용을 찾아서 추가…",
+    "addNew": "새 인용을 찾아서 추가",
     "duplicate": "중복 {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "내 Zotero 라이브러리에서"
@@ -527,16 +529,10 @@
     "failed": "AI 자동 완성 실패: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "바꿀 내용을 설명하세요…  (줄을 바꾸려면 Shift+Enter)",
     "promptPlaceholderShort": "바꿀 내용을 설명하세요…",
-    "close": "닫기",
-    "thinking": "생각하는 중…",
-    "stop": "중지",
-    "submit": "보내기",
     "accept": "적용",
     "reject": "취소",
     "retry": "다시 시도",
-    "openInAgent": "프로젝트 도구를 모두 쓸 수 있는 AI 어시스턴트에서 이어가기",
     "openInChat": "채팅에서 열기",
     "resultLabel": "제안된 편집",
     "noChange": "변경 사항이 없습니다. AI가 같은 텍스트를 돌려주었습니다.",
@@ -545,7 +541,37 @@
     "withdrawn": "다른 사람이 이 텍스트를 편집해서 이 제안을 적용할 수 없습니다.",
     "setUpProvider": "AI 제공자 설정",
     "setUpProviderHint": "인라인 AI 편집을 쓰려면 API 키를 추가하거나 로컬 Ollama를 연결하거나, 명령줄 에이전트를 도구에 쓸 모델로 고르세요.",
-    "openAiSettings": "설정 → AI 열기"
+    "openAiSettings": "설정 → AI 열기",
+    "actions": {
+      "improve": "글 다듬기",
+      "grammar": "문법과 맞춤법 고치기",
+      "shorter": "더 짧게 줄이기",
+      "expand": "더 자세히 쓰기",
+      "paraphrase": "다르게 표현",
+      "translate": "영어로 번역",
+      "fixSource": "{{engine}} 오류 고치기",
+      "references": "참고문헌 찾기"
+    },
+    "selectionLine": "{{file}}, {{line}}번째 줄",
+    "selectionLines": "{{file}}, {{from}}-{{to}}번째 줄",
+    "refinePlaceholder": "이 편집 다듬기…",
+    "version": "버전 {{current}} / {{total}}",
+    "previousVersion": "이전 버전",
+    "nextVersion": "다음 버전",
+    "copyRevised": "수정본 복사",
+    "original": "원본",
+    "revised": "수정본",
+    "references": {
+      "choosingTerms": "검색어를 고르는 중…",
+      "searching": "{{query}} 검색 중…",
+      "found_other": "{{query}} 관련 논문 {{count}}편",
+      "inBibliography": "{{file}}에 있음",
+      "insert_other": "인용 {{count}}건 삽입",
+      "searchAgain": "다시 검색",
+      "none": "{{query}} 관련 논문을 찾지 못했습니다. 텍스트를 더 적게 선택한 뒤 다시 시도하세요.",
+      "failed": "검색하지 못했습니다. {{message}}"
+    },
+    "more": "편집 옵션 더 보기"
   },
   "savedInstructions": {
     "label": "저장된 지침",

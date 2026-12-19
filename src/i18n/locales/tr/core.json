@@ -227,14 +227,6 @@
     "zipSaveFailed": "ZIP arşivi kaydedilemedi.",
     "zipSaved": ".zip kaydedildi"
   },
-  "inlineAi": {
-    "concise": "Kısalt",
-    "expand": "Genişlet",
-    "fixSource": "Kaynağı düzelt",
-    "grammar": "Dil bilgisini düzelt",
-    "improve": "İyileştir",
-    "translate": "Çevir"
-  },
   "intelligence": {
     "analysisFailed": "Geçerli sürüm için proje çözümlemesi başarısız oldu.",
     "analyzing": "Proje zekası geçerli sürümü çözümlüyor.",

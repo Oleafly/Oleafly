@@ -25,6 +25,7 @@ export function openInlineEdit(view: EditorView): void {
   if (sessionInFlight()) return;
   const { from, to, original } = resolveTargetRange(view.state);
   if (!original.trim()) return;
+  view.dispatch({ selection: { anchor: to } });
   useInlineEditStore.getState().open({ from, to, original });
 }
 
@@ -64,6 +65,7 @@ export function openInlineEditWithInstruction(
   if (sessionInFlight()) return false;
   const { from, to, original } = resolveTargetRange(view.state);
   if (!original.trim()) return false;
+  view.dispatch({ selection: { anchor: to } });
   store.open({ from, to, original, instruction, autoRun: true });
   if (onSettled) followSettled(view, onSettled);
   return true;

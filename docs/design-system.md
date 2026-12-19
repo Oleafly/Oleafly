@@ -78,8 +78,8 @@ A score out of five, like a model's speed or accuracy, is `RatingBars` from
 `ui/rating-bars.tsx`: short bars whose filled part is green at 4 or 5, amber
 at 3 and red below, with the score in its `aria-label`.
 
-A pill you press is a `Chip` from `ui/chip.tsx`, such as a preset in the
-inline AI box or a saved instruction. It tints on hover and focus, which a
+A pill you press is a `Chip` from `ui/chip.tsx`, such as an intent in the PDF
+annotation composer. It tints on hover and focus, which a
 `Badge` doesn't. Pass `pressed` to make it a toggle. It sets `aria-pressed`
 and turns the primary tint on, and a check mark inside shows the state without
 colour. A chip that just runs something leaves `pressed` out.
@@ -859,7 +859,8 @@ A plain filter box at the top of a panel, with a search icon and a clear
 button, is a `SearchField` from `ui/search-field.tsx`. Clearing it puts focus
 back in the field. Pass `clearOnEscape` to let Escape empty it as well. While
 it has text, Escape only empties it, so a dialog around it stays open. Once
-it's empty, Escape goes on to the panel or the dialog as usual. The browser's
+it's empty, Escape goes on to the panel or the dialog as usual. A `Dialog`
+keeps this rule for any element marked `data-modal-escape-inner`. The browser's
 own clear button is hidden, so the field never shows two. Pass
 `variant="underline"` for a field without a box: only a rule under it, which
 takes the focus colour, as in the model picker. Pass `initialFocus` when a
@@ -1138,6 +1139,11 @@ Settings, or from another dialog, gets Escape, Tab and outside clicks to
 itself, and the one underneath stays open until its turn comes. Opened from
 inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
 `nested` level on its own, so a dialog in Settings sets no z-index. When a
+`Dialog` or `ModalShell` opens, focus goes to the element marked
+`data-modal-initial-focus`, else to its first text field, else to the panel
+itself. It never starts on a button or an info icon, so no dialog opens with a
+button in the focus colour or a tooltip already showing. Tab moves on to the
+first control. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then
@@ -1541,7 +1547,8 @@ card stays open after a pick, so Escape or a click outside closes it. All compos
 share `COMPOSER_CONTROL` from `composer-control.ts`, and closing one of their
 menus puts focus back at the end of the prompt. There's one model list,
 `ModelList`. The popup uses it, and so does the older `ModelSelector` in
-Settings, the Tools bar and the inline AI box. Both load it on first open. The
+Settings and the Tools bar. Both load it on first open. The inline AI box uses
+the assistant's `AssistantModelPicker`. The
 CLI panel and Notes get the built-in groups from `useConfiguredBuiltInGroups()`
 in `ai/model-picker/configured-groups.ts`. Like the assistant, it lists the
 Ollama models that are installed, not the catalog's.
@@ -1655,7 +1662,9 @@ and the arrow keys move between strips. Clicking a strip, or the previous and
 next turn buttons, puts that prompt 24px below the top. The jump keeps aiming
 at it while the rows it passes get measured, so it doesn't stop short.
 
-`ChatComposer` from `ai/composer/` is the prompt for every assistant. The `@`
+`ChatComposer` from `ai/composer/` is the prompt for every assistant and for
+the inline AI box, where `compact` keeps it two lines tall with no resize
+handle. The `@`
 mention, `/` command and `$` skill menus and the attachment chips load lazily,
 warmed in the background and again when the prompt gets focus, so the first
 paint carries none of them. A selection, quote or file attached to the prompt is

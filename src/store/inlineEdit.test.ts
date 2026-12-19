@@ -75,14 +75,50 @@ describe("inline edit store", () => {
     expect(s().session).toMatchObject({ phase: "withdrawn", from: 4, to: 7 });
   });
 
-  it("keeps picked saved instructions across sessions and toggles them one at a time", () => {
-    useInlineEditStore.setState({ picked: [] });
-    s().togglePicked("keep");
-    s().togglePicked("quotes");
+  it("keeps each finished run as a version and shows any of them", () => {
     s().open({ from: 0, to: 3, original: "abc" });
-    s().reset();
-    expect(s().picked).toEqual(["keep", "quotes"]);
-    s().togglePicked("keep");
-    expect(s().picked).toEqual(["quotes"]);
+    s().startStreaming();
+    s().appendProposed("first");
+    s().finishReviewing();
+    s().setInstruction("shorter");
+    s().startStreaming();
+    s().appendProposed("second");
+    s().finishReviewing();
+    expect(s().session).toMatchObject({ phase: "reviewing", versions: ["first", "second"], version: 1, proposed: "second", instruction: "" });
+    s().showVersion(0);
+    expect(s().session).toMatchObject({ version: 0, proposed: "first" });
+    s().showVersion(5);
+    expect(s().session).toMatchObject({ version: 0, proposed: "first" });
+  });
+
+  it("goes back to the last version after a stop, or to the prompt when there is none", () => {
+    s().open({ from: 0, to: 3, original: "abc", instruction: "improve" });
+    s().startStreaming();
+    s().appendProposed("half");
+    s().backToPrompt();
+    expect(s().session).toMatchObject({ phase: "prompting", proposed: "", instruction: "improve" });
+    s().startStreaming();
+    s().appendProposed("done");
+    s().finishReviewing();
+    s().startStreaming();
+    s().appendProposed("par");
+    s().backToPrompt();
+    expect(s().session).toMatchObject({ phase: "reviewing", proposed: "done" });
+  });
+
+  it("opens Find references from the prompt", () => {
+    s().open({ from: 0, to: 3, original: "abc", autoRun: true });
+    s().findReferences();
+    expect(s().session).toMatchObject({ phase: "references", autoRun: false });
+  });
+
+  it("remembers the inline model and effort", () => {
+    s().setModel({ provider: "ollama", model: "qwen3:8b" });
+    s().setEffort("low");
+    expect(JSON.parse(localStorage.getItem("oleafly.inlineAi.model") ?? "null")).toEqual({ provider: "ollama", model: "qwen3:8b" });
+    expect(localStorage.getItem("oleafly.inlineAi.effort")).toBe("low");
+    s().setEffort(null);
+    expect(localStorage.getItem("oleafly.inlineAi.effort")).toBeNull();
+    expect(s()).toMatchObject({ model: { provider: "ollama", model: "qwen3:8b" }, effort: null });
   });
 });

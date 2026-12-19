@@ -527,6 +527,13 @@ describe("ChatComposer", () => {
     expect(useSettingsStore.getState().aiComposerHeight).toBe(68);
   });
 
+  it("stays two lines tall without a resize handle when compact", () => {
+    useSettingsStore.setState({ aiComposerHeight: 300 });
+    render(<Harness compact />);
+    expect(screen.queryByRole("slider", { name: en.composer.resizeHandle })).toBeNull();
+    expect(screen.getByTestId("ai-composer-input").style.minHeight).toBe("44px");
+  });
+
   it("names the prompt with its own test id and keeps it a combobox", () => {
     render(<Harness labels={{ textarea: "Message Claude" }} />);
     const prompt = screen.getByTestId("ai-composer-input");

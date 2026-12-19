@@ -5,6 +5,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { FROSTED } from "@/lib/utils";
 import { Popover, PopoverItem } from "./popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
 const NESTED_LABEL = "Nested";
 
@@ -97,6 +98,43 @@ describe("Popover", () => {
     fireEvent.pointerDown(document.body);
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull();
+  });
+
+  it("stays open after a select inside it closes from a mouse pick, and keeps the focus inside", async () => {
+    Element.prototype.scrollIntoView ??= vi.fn();
+    Element.prototype.hasPointerCapture ??= vi.fn(() => false);
+    render(
+      <>
+        <input aria-label={"Editor"} />
+        <Popover trigger="…" ariaLabel="Options" contentAriaLabel="Document settings" closeOnClick={false}>
+          <Select defaultValue="default">
+            <SelectTrigger aria-label={"Columns"}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">{"Default"}</SelectItem>
+              <SelectItem value="two">{"Two columns"}</SelectItem>
+            </SelectContent>
+          </Select>
+        </Popover>
+      </>,
+    );
+    screen.getByRole("textbox", { name: "Editor" }).focus();
+    open();
+    await settle();
+    const columns = screen.getByRole("combobox", { name: "Columns" });
+    fireEvent.pointerDown(columns, { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.keyDown(columns, { key: "Enter" });
+    const option = await screen.findByRole("option", { name: "Two columns" });
+    fireEvent.pointerDown(option, { button: 0 });
+    fireEvent.click(option);
+    await settle();
+    await settle();
+
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Document settings" })).toBeInTheDocument();
+    expect(columns).toHaveTextContent("Two columns");
+    expect(screen.getByRole("textbox", { name: "Editor" })).not.toHaveFocus();
   });
 
   it("opens on hover after a short wait, stays while the pointer is on it and closes once the pointer leaves", () => {

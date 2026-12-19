@@ -15,8 +15,15 @@
     "title": "Şekil ekle",
     "description": "Projeden bir görsel seçin ya da içe aktarın, sonra genişliğini, başlığını ve etiketini belirleyin.",
     "projectImages": "Proje görselleri",
+    "searchLabel": "Proje görsellerinde ara",
+    "searchPlaceholder": "Dosya veya klasör adına göre arayın",
+    "searchCount": "{{shown}}/{{total}}",
+    "noMatchTitle": "\"{{query}}\" ile eşleşen görsel yok",
+    "noMatchDescription": "Arama dosya ve klasör adlarında yapılır",
+    "clearSearch": "Aramayı temizle",
+    "projectFolder": "Proje klasörü",
     "noProjectImages": "Bu projede henüz görsel yok. Başlamak için diskten bir görsel içe aktarın.",
-    "importFromDisk": "Diskten içe aktar…",
+    "import": "İçe aktar",
     "importing": "İçe aktarılıyor…",
     "imageFilter": "Görseller",
     "importFailed": "Görsel içe aktarılamadı.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Yanda ayrıntı",
     "gridZoomBelow": "Altta ayrıntı",
     "gridZoomColor": "Kutu rengi",
-    "gridSource": "LaTeX kaynağı"
+    "gridSource": "LaTeX kaynağı",
+    "gridSourceEmpty": "Izgaranın LaTeX kaynağını görmek için görselleri seçin"
   },
   "tableToolbar": {
     "label": "Tablo araçları",
@@ -410,13 +418,7 @@
     "typstFailed": "Typst bu denklemi işleyemedi ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Yapay zekaya sor",
-    "paraphrase": "Başka sözcüklerle anlat",
-    "improveWriting": "Yazımı iyileştir",
-    "fixGrammar": "Dil bilgisini ve üslubu düzelt",
-    "expand": "Genişlet ve ayrıntılandır",
-    "findReferences": "Kaynakları bul",
-    "customPrompt": "Değişikliği açıklayın…"
+    "askAi": "Yapay zekaya sor"
   },
   "versioning": {
     "dismiss": "Sürüm yönetimini kapat",
@@ -525,7 +527,7 @@
     "unavailable": "Atıf çözümlemesi kullanılamıyor.",
     "noMatches": "Eşleşen proje atıfı yok.",
     "noEntries": "Bu projede henüz kaynakça kaydı yok.",
-    "addNew": "Yeni bir atıf bul ve ekle…",
+    "addNew": "Yeni bir atıf bul ve ekle",
     "duplicate": "yinelenen {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Zotero kitaplığınızdan"
@@ -534,16 +536,10 @@
     "failed": "Yapay zeka tamamlaması başarısız oldu: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Değişikliği anlatın…  (yeni satır için Shift+Enter)",
     "promptPlaceholderShort": "Değişikliği anlatın…",
-    "close": "Kapat",
-    "thinking": "Düşünüyor…",
-    "stop": "Durdur",
-    "submit": "Gönder",
     "accept": "Kabul et",
     "reject": "Reddet",
     "retry": "Yeniden dene",
-    "openInAgent": "Tüm proje araçlarıyla yapay zeka asistanında sürdür",
     "openInChat": "Sohbette aç",
     "resultLabel": "Önerilen düzenleme",
     "noChange": "Değişiklik yok. Yapay zekâ aynı metni döndürdü.",
@@ -552,7 +548,39 @@
     "withdrawn": "Bu metni başka biri düzenledi, bu yüzden öneri artık uygulanamaz.",
     "setUpProvider": "Bir yapay zeka sağlayıcısı kur",
     "setUpProviderHint": "Satır içi yapay zeka düzenlemelerini kullanmak için bir API anahtarı veya yerel Ollama ekleyin ya da Araçlar için model olarak bir CLI ajanı seçin.",
-    "openAiSettings": "Ayarlar → Yapay zeka bölümünü aç"
+    "openAiSettings": "Ayarlar → Yapay zeka bölümünü aç",
+    "actions": {
+      "improve": "Yazımı iyileştir",
+      "grammar": "Dil bilgisini ve yazımı düzelt",
+      "shorter": "Kısalt",
+      "expand": "Daha fazla ayrıntıyla genişlet",
+      "paraphrase": "Başka sözcüklerle anlat",
+      "translate": "İngilizceye çevir",
+      "fixSource": "{{engine}} hatalarını düzelt",
+      "references": "Kaynakları bul"
+    },
+    "selectionLine": "{{file}}, {{line}}. satır",
+    "selectionLines": "{{file}}, {{from}}-{{to}}. satırlar",
+    "refinePlaceholder": "Bu düzenlemeyi iyileştirin…",
+    "version": "Sürüm {{current}} / {{total}}",
+    "previousVersion": "Önceki sürüm",
+    "nextVersion": "Sonraki sürüm",
+    "copyRevised": "Düzeltilmiş metni kopyala",
+    "original": "Özgün",
+    "revised": "Düzeltilmiş",
+    "references": {
+      "choosingTerms": "Arama terimleri seçiliyor…",
+      "searching": "{{query}} aranıyor…",
+      "found_one": "{{query}} için {{count}} makale",
+      "found_other": "{{query}} için {{count}} makale",
+      "inBibliography": "{{file}} içinde",
+      "insert_one": "{{count}} atıf ekle",
+      "insert_other": "{{count}} atıf ekle",
+      "searchAgain": "Yeniden ara",
+      "none": "{{query}} için makale bulunamadı. Daha az metin seçip yeniden deneyin.",
+      "failed": "Arama başarısız oldu. {{message}}"
+    },
+    "more": "Diğer düzenleme seçenekleri"
   },
   "savedInstructions": {
     "label": "Kayıtlı yönergeler",

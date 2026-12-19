@@ -9,7 +9,7 @@ import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { Group, Panel, Separator, type GroupImperativeHandle, type Layout } from "react-resizable-panels";
 import { registerEditorMutationOwner } from "@/lib/editor-mutation-lease";
-import { Info, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
 import { EditorContextMenu } from "./EditorContextMenu";
@@ -22,9 +22,10 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getEditorView, wrapSelection } from "./cm/controller";
 import { editorKeyTaken, runMarkdownFormatting } from "./markdown-keymap";
 import { useFilesStore } from "@/store/files";
-import { isManagedProjectPath, isReadOnlyLink } from "@/lib/project-paths";
 import { inWidgetControl } from "@/lib/field-history";
 import { ChangedOnDiskBanner } from "./ChangedOnDiskBanner";
+import { ReadOnlyFileNotice, useReadOnlyFileKind } from "./ReadOnlyFileNotices";
+import { StatusLineSpacer } from "./status-line/StatusLineSpacer";
 import { NoteMarkdownBanner } from "./NoteMarkdownBanner";
 import { CloseAssistantTabsButton, EditorTabRow, EditorTabStrip } from "./EditorTabStrip";
 import { BinaryFileNotice, openFileKind, PersonalNoteTab, ProjectNoteTab, wholeFileView } from "./file-views";
@@ -133,7 +134,7 @@ function shownNoteView({
 function EditorStatusLine({ hidden, visual }: Readonly<{ hidden: boolean; visual: boolean }>) {
   if (hidden) return null;
   return (
-    <Suspense fallback={<div aria-hidden className="h-6.5 shrink-0 border-t bg-background" />}>
+    <Suspense fallback={<StatusLineSpacer />}>
       <StatusLine visual={visual} />
     </Suspense>
   );
@@ -164,11 +165,7 @@ export function Editor() {
     },
   }), []);
   const activePath = useFilesStore((s) => s.activePath);
-  const manifestHome = useFilesStore((s) => s.manifestHome);
-  const managedFile = !!activePath && isManagedProjectPath(activePath, manifestHome);
-  const linkedFile = useFilesStore(
-    (s) => !!s.activePath && isReadOnlyLink(s.activePath, s.tree),
-  );
+  const readOnlyKind = useReadOnlyFileKind(activePath);
   const diffs = useDiffStore((s) => s.diffs);
   const activeKey = useDiffStore((s) => s.activeKey);
   const diffFocused = activeKey !== null && diffs.some((d) => diffKey(d) === activeKey);
@@ -309,26 +306,10 @@ export function Editor() {
 
   const renderTextArea = () => (
     <div className="flex min-h-0 flex-1 flex-col">
-      {managedFile ? (
-        <output
-          data-testid="managed-file-notice"
-          className="flex items-start gap-2 border-b px-4 py-2 text-sm text-muted-foreground"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{t(($) => $.editor.shell.managedFileReadOnly, { file: activePath })}</span>
-        </output>
-      ) : null}
+      {readOnlyKind === "managed" ? <ReadOnlyFileNotice kind="managed" path={activePath ?? ""} /> : null}
       <ChangedOnDiskBanner />
       <NoteMarkdownBanner />
-      {linkedFile && !managedFile ? (
-        <output
-          data-testid="linked-file-notice"
-          className="flex items-start gap-2 border-b px-4 py-2 text-sm text-muted-foreground"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{t(($) => $.editor.shell.linkedFileReadOnly, { file: activePath })}</span>
-        </output>
-      ) : null}
+      {readOnlyKind === "linked" ? <ReadOnlyFileNotice kind="linked" path={activePath ?? ""} /> : null}
       {showBreadcrumbs ? <Breadcrumbs visual={wysiwyg} /> : null}
       <div className="relative min-h-0 flex-1 overflow-hidden">
       {isMarkdownFile ? (
@@ -509,6 +490,7 @@ export function Editor() {
               mode={fileViewMode}
               splitLayout={markdownSplitLayout}
               onModeChange={changeDocumentMode}
+              collapsible={sourcePreview === "bib"}
             />
             {sourcePreview === "bib" && activePath ? (
               <Suspense fallback={null}>

@@ -75,25 +75,38 @@ function runFrames() {
 }
 
 describe("modal focus handling", () => {
-  it("focuses the first control, or the element marked for initial focus", () => {
+  it("starts on the marked element, else the first text field, and never on a button", () => {
     const { unmount } = render(
       <Dialog onClose={vi.fn()}>
-        <button type="button">{"First"}</button>
+        <button type="button" aria-label={"About this dialog"} />
         <button type="button">{"Second"}</button>
       </Dialog>,
     );
     runFrames();
-    expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
+    expect(screen.getByRole("dialog")).toHaveFocus();
     unmount();
 
-    render(
+    const fields = render(
       <Dialog onClose={vi.fn()}>
         <button type="button">{"First"}</button>
-        <input aria-label={NAME_LABEL} data-modal-initial-focus="" />
+        <input type="checkbox" aria-label={"Remember"} />
+        <input aria-label={NAME_LABEL} />
       </Dialog>,
     );
     runFrames();
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: NAME_LABEL })).toHaveFocus();
+    fields.unmount();
+
+    render(
+      <Dialog onClose={vi.fn()}>
+        <input aria-label={SEARCH_LABEL} />
+        <button type="button" data-modal-initial-focus="">
+          {"Marked"}
+        </button>
+      </Dialog>,
+    );
+    runFrames();
+    expect(screen.getByRole("button", { name: "Marked" })).toHaveFocus();
   });
 
   it("leaves focus where it is when a control inside the dialog took it before the first frame", () => {
@@ -146,8 +159,16 @@ describe("modal focus handling", () => {
       </Dialog>,
     );
     runFrames();
+    const dialog = screen.getByRole("dialog");
     const first = screen.getByRole("button", { name: "First" });
     const last = screen.getByRole("button", { name: "Last" });
+    expect(dialog).toHaveFocus();
+
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(last).toHaveFocus();
+    dialog.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(first).toHaveFocus();
 
     fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
     expect(last).toHaveFocus();
@@ -213,7 +234,7 @@ describe("modal focus handling", () => {
     opener.focus();
     fireEvent.click(opener);
     runFrames();
-    expect(screen.getByRole("button", { name: "Inside" })).toHaveFocus();
+    expect(screen.getByRole("dialog")).toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: "Shut" }));
     expect(opener).toHaveFocus();

@@ -15,8 +15,15 @@
     "title": "図を挿入",
     "description": "プロジェクト内の画像を選ぶか読み込んでから、幅、キャプション、ラベルを設定します。",
     "projectImages": "プロジェクトの画像",
+    "searchLabel": "プロジェクトの画像を検索",
+    "searchPlaceholder": "ファイル名またはフォルダ名で検索",
+    "searchCount": "{{shown}} / {{total}}",
+    "noMatchTitle": "「{{query}}」に一致する画像はありません",
+    "noMatchDescription": "ファイル名とフォルダ名を検索します",
+    "clearSearch": "検索をクリア",
+    "projectFolder": "プロジェクトフォルダ",
     "noProjectImages": "このプロジェクトにはまだ画像がありません。ディスクから読み込んで始めてください。",
-    "importFromDisk": "ディスクから読み込む…",
+    "import": "読み込む",
     "importing": "読み込んでいます…",
     "imageFilter": "画像",
     "importFailed": "画像を読み込めませんでした。",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "拡大図を横に配置",
     "gridZoomBelow": "拡大図を下に配置",
     "gridZoomColor": "ボックスの色",
-    "gridSource": "LaTeX ソース"
+    "gridSource": "LaTeX ソース",
+    "gridSourceEmpty": "画像を選ぶと、グリッドの LaTeX ソースが表示されます"
   },
   "tableToolbar": {
     "label": "表のツール",
@@ -406,13 +414,7 @@
     "typstFailed": "Typst でこの数式を描画できませんでした（{{detail}}）"
   },
   "selectionActions": {
-    "askAi": "AI に聞く",
-    "paraphrase": "言い換える",
-    "improveWriting": "文章を改善",
-    "fixGrammar": "文法と文体を直す",
-    "expand": "詳しく書き足す",
-    "findReferences": "参照を検索",
-    "customPrompt": "変更内容を説明してください…"
+    "askAi": "AI に聞く"
   },
   "versioning": {
     "dismiss": "バージョン管理を閉じる",
@@ -518,7 +520,7 @@
     "unavailable": "引用の解析を利用できません。",
     "noMatches": "一致するプロジェクトの引用はありません。",
     "noEntries": "このプロジェクトには参考文献の項目がまだありません。",
-    "addNew": "新しい引用を探して追加…",
+    "addNew": "新しい引用を探して追加",
     "duplicate": "重複 {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Zotero ライブラリから"
@@ -527,16 +529,10 @@
     "failed": "AI 補完に失敗しました: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "変更したい内容を書いてください…（Shift+Enter で改行）",
     "promptPlaceholderShort": "変更したい内容を書いてください…",
-    "close": "閉じる",
-    "thinking": "考えています…",
-    "stop": "停止",
-    "submit": "送信",
     "accept": "採用",
     "reject": "破棄",
     "retry": "再試行",
-    "openInAgent": "プロジェクトのツールをすべて使える AI アシスタントで続ける",
     "openInChat": "チャットで開く",
     "resultLabel": "提案された編集",
     "noChange": "変更はありません。AI は同じテキストを返しました。",
@@ -545,7 +541,37 @@
     "withdrawn": "他の人がこのテキストを編集したため、この提案は適用できません。",
     "setUpProvider": "AI プロバイダを設定する",
     "setUpProviderHint": "インラインの AI 編集を使うには、API キーかローカルの Ollama を追加するか、CLI エージェントをツール用のモデルに選んでください。",
-    "openAiSettings": "設定 → AI を開く"
+    "openAiSettings": "設定 → AI を開く",
+    "actions": {
+      "improve": "文章を改善",
+      "grammar": "文法とスペルを直す",
+      "shorter": "短くする",
+      "expand": "詳しく書き足す",
+      "paraphrase": "言い換える",
+      "translate": "英語に翻訳",
+      "fixSource": "{{engine}} のエラーを直す",
+      "references": "参考文献を探す"
+    },
+    "selectionLine": "{{file}} の {{line}} 行目",
+    "selectionLines": "{{file}} の {{from}}-{{to}} 行目",
+    "refinePlaceholder": "この編集をさらに調整…",
+    "version": "バージョン {{current}} / {{total}}",
+    "previousVersion": "前のバージョン",
+    "nextVersion": "次のバージョン",
+    "copyRevised": "変更後のテキストをコピー",
+    "original": "変更前",
+    "revised": "変更後",
+    "references": {
+      "choosingTerms": "検索語を選んでいます…",
+      "searching": "「{{query}}」を検索中…",
+      "found_other": "「{{query}}」の論文 {{count}} 件",
+      "inBibliography": "{{file}} 内",
+      "insert_other": "{{count}} 件の引用を挿入",
+      "searchAgain": "もう一度検索",
+      "none": "「{{query}}」に該当する論文は見つかりませんでした。選択するテキストを減らして、もう一度お試しください。",
+      "failed": "検索に失敗しました。{{message}}"
+    },
+    "more": "その他の編集オプション"
   },
   "savedInstructions": {
     "label": "保存した指示",

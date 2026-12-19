@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Hinzugefügte Zeilen: {{lines}}.",
-    "removed": "Entfernte Zeilen: {{lines}}."
+    "removed": "Entfernte Zeilen: {{lines}}.",
+    "wordsAdded": "Hinzugefügte Wörter: {{words}}.",
+    "wordsRemoved": "Entfernte Wörter: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Verbreitern Sie den Bereich, um ihn zu teilen",

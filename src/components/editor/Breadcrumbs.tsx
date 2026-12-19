@@ -19,9 +19,9 @@ function currentCrumbs(visual: boolean): SectionCrumb[] {
   return sectionCrumbsForState(view.state, visual);
 }
 
-function BreadcrumbsBar({ visual = false }: Readonly<{ visual?: boolean }>) {
+function BreadcrumbsBar({ visual = false, path }: Readonly<{ visual?: boolean; path?: string }>) {
   const { t } = useTranslation(["common", "editor"]);
-  const activePath = useFilesStore((s) => s.activePath);
+  const activePath = useFilesStore((s) => path ?? s.activePath);
   const docVersion = useFilesStore((s) => s.docVersion);
   useSyncExternalStore(
     subscribeEditorCursor,
@@ -29,10 +29,10 @@ function BreadcrumbsBar({ visual = false }: Readonly<{ visual?: boolean }>) {
     editorCursorRevision,
   );
   useEffect(() => {
-    noteEditorDocument(activePath, docVersion);
-  }, [activePath, docVersion]);
+    if (!path) noteEditorDocument(activePath, docVersion);
+  }, [activePath, docVersion, path]);
   if (!activePath) return null;
-  const crumbs = currentCrumbs(visual);
+  const crumbs = path ? [] : currentCrumbs(visual);
 
   return (
     <Breadcrumb

@@ -223,14 +223,6 @@
     "zipSaveFailed": "无法保存 ZIP 压缩包。",
     "zipSaved": "已保存 .zip"
   },
-  "inlineAi": {
-    "concise": "精简",
-    "expand": "扩写",
-    "fixSource": "修复源码",
-    "grammar": "修正语法",
-    "improve": "润色",
-    "translate": "翻译"
-  },
   "intelligence": {
     "analysisFailed": "当前版本的项目分析失败。",
     "analyzing": "项目智能正在分析当前版本。",

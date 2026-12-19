@@ -19,6 +19,7 @@ import { DiffView } from "../diff/DiffView";
 import { EditorTabRow, EditorTabStrip } from "../EditorTabStrip";
 import { BinaryFileNotice, openFileKind, PersonalNoteTab, ProjectNoteTab, wholeFileView } from "../file-views";
 import { focusEditorGroup, reorderEditorGroupTab, resizeEditorGroups } from "./editor-group-engine";
+import { PassiveChrome, PassiveStatusLine } from "./PassiveChrome";
 import { PassiveFileEditor } from "./PassiveFileEditor";
 
 export {
@@ -89,7 +90,13 @@ function GroupFile({ projectId, path, cache }: Readonly<{ projectId: string; pat
   const whole = wholeFileView(projectId, path);
   if (whole) return <div className={cn("min-h-0 flex-1", whole.className)}>{whole.view}</div>;
   if (openFileKind(path).isOpaqueFile) return <BinaryFileNotice path={path} />;
-  return <PassiveFileEditor path={path} cache={cache} />;
+  return (
+    <>
+      <PassiveChrome path={path} />
+      <PassiveFileEditor path={path} cache={cache} />
+      <PassiveStatusLine path={path} />
+    </>
+  );
 }
 
 function GroupTab({ tabKey, cache }: Readonly<{ tabKey: string; cache: EditorStateCache }>) {

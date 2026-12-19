@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildDecoSpans } from "./diff-ranges";
+import { buildDecoSpans, isLongEdit, wordChanges } from "./diff-ranges";
 
 describe("buildDecoSpans", () => {
   it("marks deleted words in the original at absolute offsets", () => {
@@ -25,5 +25,21 @@ describe("buildDecoSpans", () => {
     for (const s of spans.filter((x) => x.kind === "del")) {
       expect(s.to).toBeLessThanOrEqual(original.length);
     }
+  });
+});
+
+describe("wordChanges", () => {
+  it("counts the words added and removed", () => {
+    expect(wordChanges("we kept the median", "we report the median")).toEqual({ added: 1, removed: 1 });
+    expect(wordChanges("same text", "same text")).toEqual({ added: 0, removed: 0 });
+  });
+});
+
+describe("isLongEdit", () => {
+  it("is long past two lines or 240 characters on either side", () => {
+    expect(isLongEdit("one line", "two\nlines")).toBe(false);
+    expect(isLongEdit("a\nb\nc", "a")).toBe(true);
+    expect(isLongEdit("short", "x".repeat(241))).toBe(true);
+    expect(isLongEdit("x".repeat(240), "y")).toBe(false);
   });
 });

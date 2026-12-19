@@ -227,14 +227,6 @@
     "zipSaveFailed": "Det gick inte att spara ZIP-arkivet.",
     "zipSaved": "Sparade .zip"
   },
-  "inlineAi": {
-    "concise": "Korta ner",
-    "expand": "Utveckla",
-    "fixSource": "Rätta källkoden",
-    "grammar": "Rätta grammatiken",
-    "improve": "Förbättra",
-    "translate": "Översätt"
-  },
   "intelligence": {
     "analysisFailed": "Projektanalysen av den aktuella revisionen misslyckades.",
     "analyzing": "Projektintelligensen analyserar den aktuella revisionen.",

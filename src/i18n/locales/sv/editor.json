@@ -15,8 +15,15 @@
     "title": "Infoga figur",
     "description": "Välj en bild i projektet eller importera en, och ställ sedan in bredd, bildtext och etikett.",
     "projectImages": "Bilder i projektet",
+    "searchLabel": "Sök bland projektets bilder",
+    "searchPlaceholder": "Sök på fil- eller mappnamn",
+    "searchCount": "{{shown}} av {{total}}",
+    "noMatchTitle": "Inga bilder matchar \"{{query}}\"",
+    "noMatchDescription": "Sökningen gäller fil- och mappnamn",
+    "clearSearch": "Rensa sökningen",
+    "projectFolder": "Projektmapp",
     "noProjectImages": "Det här projektet har inga bilder än. Importera en från disken för att komma igång.",
-    "importFromDisk": "Importera från disken…",
+    "import": "Importera",
     "importing": "Importerar…",
     "imageFilter": "Bilder",
     "importFailed": "Bilden kunde inte importeras.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Utsnitt bredvid",
     "gridZoomBelow": "Utsnitt nedanför",
     "gridZoomColor": "Rutans färg",
-    "gridSource": "LaTeX-källkod"
+    "gridSource": "LaTeX-källkod",
+    "gridSourceEmpty": "Välj bilder för att se rutnätets LaTeX-källkod"
   },
   "tableToolbar": {
     "label": "Tabellverktyg",
@@ -410,13 +418,7 @@
     "typstFailed": "Typst kunde inte rendera den här ekvationen ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Fråga AI",
-    "paraphrase": "Omformulera",
-    "improveWriting": "Förbättra texten",
-    "fixGrammar": "Rätta grammatik och stil",
-    "expand": "Utveckla och fördjupa",
-    "findReferences": "Hitta referenser",
-    "customPrompt": "Beskriv ändringen…"
+    "askAi": "Fråga AI"
   },
   "versioning": {
     "dismiss": "Stäng versionshanteringen",
@@ -525,7 +527,7 @@
     "unavailable": "Citeringsanalys är inte tillgänglig.",
     "noMatches": "Inga matchande citeringar i projektet.",
     "noEntries": "Inga bibliografiposter i det här projektet än.",
-    "addNew": "Hitta och lägg till en ny citering…",
+    "addNew": "Hitta och lägg till en ny citering",
     "duplicate": "dubblett {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Från ditt Zotero-bibliotek"
@@ -534,16 +536,10 @@
     "failed": "AI-kompletteringen misslyckades: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Beskriv ändringen…  (Shift+Enter för ny rad)",
     "promptPlaceholderShort": "Beskriv ändringen…",
-    "close": "Stäng",
-    "thinking": "Tänker…",
-    "stop": "Stoppa",
-    "submit": "Skicka",
     "accept": "Acceptera",
     "reject": "Avvisa",
     "retry": "Försök igen",
-    "openInAgent": "Fortsätt i AI-assistenten med projektets alla verktyg",
     "openInChat": "Öppna i chatt",
     "resultLabel": "Föreslagen ändring",
     "noChange": "Ingen ändring. AI:n returnerade samma text.",
@@ -552,7 +548,39 @@
     "withdrawn": "Någon annan har redigerat texten, så förslaget kan inte längre användas.",
     "setUpProvider": "Konfigurera en AI-leverantör",
     "setUpProviderHint": "Lägg till en API-nyckel eller lokal Ollama, eller välj en CLI-agent som modell för Verktyg, för att använda AI-ändringar i löptext.",
-    "openAiSettings": "Öppna Inställningar → AI"
+    "openAiSettings": "Öppna Inställningar → AI",
+    "actions": {
+      "improve": "Förbättra texten",
+      "grammar": "Rätta grammatik och stavning",
+      "shorter": "Gör texten kortare",
+      "expand": "Utveckla med fler detaljer",
+      "paraphrase": "Omformulera",
+      "translate": "Översätt till engelska",
+      "fixSource": "Rätta {{engine}}-fel",
+      "references": "Hitta referenser"
+    },
+    "selectionLine": "{{file}}, rad {{line}}",
+    "selectionLines": "{{file}}, rad {{from}}-{{to}}",
+    "refinePlaceholder": "Förfina den här ändringen…",
+    "version": "Version {{current}} av {{total}}",
+    "previousVersion": "Föregående version",
+    "nextVersion": "Nästa version",
+    "copyRevised": "Kopiera reviderad text",
+    "original": "Original",
+    "revised": "Reviderad",
+    "references": {
+      "choosingTerms": "Väljer sökord…",
+      "searching": "Söker efter {{query}}…",
+      "found_one": "{{count}} artikel om {{query}}",
+      "found_other": "{{count}} artiklar om {{query}}",
+      "inBibliography": "I {{file}}",
+      "insert_one": "Infoga {{count}} citering",
+      "insert_other": "Infoga {{count}} citeringar",
+      "searchAgain": "Sök igen",
+      "none": "Inga artiklar hittades om {{query}}. Markera mindre text och försök igen.",
+      "failed": "Sökningen misslyckades. {{message}}"
+    },
+    "more": "Fler redigeringsalternativ"
   },
   "savedInstructions": {
     "label": "Sparade instruktioner",

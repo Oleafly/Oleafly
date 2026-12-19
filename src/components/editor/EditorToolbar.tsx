@@ -146,6 +146,9 @@ function modeSegmentWidth(wide: boolean, icon: boolean): string {
   return icon ? "pl-1.5 pr-2" : "px-2";
 }
 
+const NARROW_ICON = "hidden @max-[34rem]:block";
+const NARROW_LABEL = "@max-[34rem]:sr-only";
+
 function modeSegment(selected: boolean, wide = false, icon = true): string {
   return cn(
     "flex h-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent transition-colors [&_svg]:size-4 [&_svg]:shrink-0",
@@ -163,6 +166,7 @@ export function WysiwygModeSwitch({
   mode = wysiwyg ? "visual" : "code",
   splitLayout = "split",
   onModeChange,
+  collapsible = false,
   "data-tour": dataTour,
 }: Readonly<{
   wysiwyg: boolean;
@@ -171,6 +175,7 @@ export function WysiwygModeSwitch({
   mode?: EditorMode;
   splitLayout?: MarkdownSplitLayout;
   onModeChange?: (mode: EditorMode, layout?: MarkdownSplitLayout) => void;
+  collapsible?: boolean;
   "data-tour"?: string;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
@@ -180,6 +185,9 @@ export function WysiwygModeSwitch({
   const codeLabel = t(($) => $.editor.toolbar.code);
   const visualLabel = secondLabel ?? t(($) => $.editor.toolbar.visual);
   const bothLabel = t(($) => $.editor.toolbar.both);
+  const iconClass = collapsible && !icons ? NARROW_ICON : undefined;
+  const labelClass = collapsible ? NARROW_LABEL : undefined;
+  const showIcon = icons || collapsible;
   const selectMode = (next: EditorMode) => {
     if (next === mode) return;
     if (onModeChange) onModeChange(next);
@@ -203,8 +211,8 @@ export function WysiwygModeSwitch({
           aria-label={codeLabel}
           className={modeSegment(mode === "code", labels, icons)}
         >
-          {icons && <CodeXml aria-hidden />}
-          {labels && codeLabel}
+          {showIcon && <CodeXml aria-hidden className={iconClass} />}
+          {labels && <span className={labelClass}>{codeLabel}</span>}
         </button>
       </Tooltip>
       <Tooltip label={t(($) => $.editor.toolbar.switchToVisual)}>
@@ -216,8 +224,8 @@ export function WysiwygModeSwitch({
           aria-label={visualLabel}
           className={modeSegment(mode === "visual", labels, icons)}
         >
-          {icons && <Eye aria-hidden />}
-          {labels && visualLabel}
+          {showIcon && <Eye aria-hidden className={iconClass} />}
+          {labels && <span className={labelClass}>{visualLabel}</span>}
         </button>
       </Tooltip>
       {onModeChange && <DropdownMenu>
@@ -229,8 +237,8 @@ export function WysiwygModeSwitch({
               aria-label={bothLabel}
               className={modeSegment(mode === "both", labels, icons)}
             >
-              {icons && <ChevronsDown aria-hidden />}
-              {labels && bothLabel}
+              {showIcon && <ChevronsDown aria-hidden className={iconClass} />}
+              {labels && <span className={labelClass}>{bothLabel}</span>}
             </button>
           </DropdownMenuTrigger>
         </Tooltip>
@@ -371,15 +379,17 @@ export function CodeIntelDropdown({ variant }: Readonly<{ variant: "bar" | "menu
 export function EditorToolbar({
   wysiwyg,
   onToggleWysiwyg,
+  path,
 }: Readonly<{
   wysiwyg: boolean;
   onToggleWysiwyg: () => void;
+  path?: string;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   const visionReady = useToolsImageReady();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const projectKind = useFilesStore((s) => s.projectKind);
-  const activePath = useFilesStore((s) => s.activePath);
+  const activePath = useFilesStore((s) => path ?? s.activePath);
   const activeReadOnly = useActiveFileReadOnly();
   const engineLoaded = useFilesStore((s) => s.engineLoaded);
   const engine = useFilesStore((s) => s.engine);

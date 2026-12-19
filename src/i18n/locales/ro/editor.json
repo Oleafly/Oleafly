@@ -15,8 +15,15 @@
     "title": "Inserează o figură",
     "description": "Alege o imagine din proiect sau importă una, apoi stabilește lățimea, legenda și eticheta ei.",
     "projectImages": "Imaginile proiectului",
+    "searchLabel": "Caută în imaginile proiectului",
+    "searchPlaceholder": "Caută după numele fișierului sau al folderului",
+    "searchCount": "{{shown}} din {{total}}",
+    "noMatchTitle": "Nicio imagine nu corespunde cu „{{query}}”",
+    "noMatchDescription": "Căutarea se face în numele fișierelor și folderelor",
+    "clearSearch": "Șterge căutarea",
+    "projectFolder": "Folderul proiectului",
     "noProjectImages": "Acest proiect nu are încă imagini. Importă una de pe disc ca să începi.",
-    "importFromDisk": "Importă de pe disc…",
+    "import": "Importă",
     "importing": "Se importă…",
     "imageFilter": "Imagini",
     "importFailed": "Imaginea nu a putut fi importată.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Detaliu alături",
     "gridZoomBelow": "Detaliu dedesubt",
     "gridZoomColor": "Culoarea casetei",
-    "gridSource": "Sursă LaTeX"
+    "gridSource": "Sursă LaTeX",
+    "gridSourceEmpty": "Selectează imagini ca să vezi sursa LaTeX a grilei"
   },
   "tableToolbar": {
     "label": "Instrumente pentru tabel",
@@ -414,13 +422,7 @@
     "typstFailed": "Typst nu a putut afișa această ecuație ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Întreabă AI",
-    "paraphrase": "Parafrazează",
-    "improveWriting": "Îmbunătățește scrierea",
-    "fixGrammar": "Corectează gramatica și stilul",
-    "expand": "Dezvoltă și detaliază",
-    "findReferences": "Găsește referințele",
-    "customPrompt": "Descrie modificarea…"
+    "askAi": "Întreabă AI"
   },
   "versioning": {
     "dismiss": "Închide versionarea",
@@ -532,7 +534,7 @@
     "unavailable": "Analiza citărilor nu este disponibilă.",
     "noMatches": "Nicio citare din proiect nu corespunde.",
     "noEntries": "Acest proiect nu are încă intrări bibliografice.",
-    "addNew": "Găsește și adaugă o citare nouă…",
+    "addNew": "Găsește și adaugă o citare nouă",
     "duplicate": "duplicatul {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Din biblioteca ta Zotero"
@@ -541,16 +543,10 @@
     "failed": "Completarea cu AI a eșuat: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Descrie modificarea…  (Shift+Enter pentru rând nou)",
     "promptPlaceholderShort": "Descrie modificarea…",
-    "close": "Închide",
-    "thinking": "Se gândește…",
-    "stop": "Oprește",
-    "submit": "Trimite",
     "accept": "Acceptă",
     "reject": "Respinge",
     "retry": "Reîncearcă",
-    "openInAgent": "Continuă în asistentul AI, cu toate instrumentele de proiect",
     "openInChat": "Deschide în conversație",
     "resultLabel": "Modificare propusă",
     "noChange": "Nicio modificare. AI a returnat același text.",
@@ -559,7 +555,41 @@
     "withdrawn": "Altcineva a editat acest text, așa că sugestia nu mai poate fi aplicată.",
     "setUpProvider": "Configurează un furnizor AI",
     "setUpProviderHint": "Adaugă o cheie API sau Ollama local, ori alege un agent din linia de comandă ca model pentru Instrumente, ca să folosești modificările AI din text.",
-    "openAiSettings": "Deschide Setări → AI"
+    "openAiSettings": "Deschide Setări → AI",
+    "actions": {
+      "improve": "Îmbunătățește scrierea",
+      "grammar": "Corectează gramatica și ortografia",
+      "shorter": "Scurtează textul",
+      "expand": "Dezvoltă cu mai multe detalii",
+      "paraphrase": "Parafrazează",
+      "translate": "Tradu în engleză",
+      "fixSource": "Repară erorile de {{engine}}",
+      "references": "Găsește referințe"
+    },
+    "selectionLine": "{{file}}, linia {{line}}",
+    "selectionLines": "{{file}}, liniile {{from}}-{{to}}",
+    "refinePlaceholder": "Rafinează această modificare…",
+    "version": "Versiunea {{current}} din {{total}}",
+    "previousVersion": "Versiunea anterioară",
+    "nextVersion": "Versiunea următoare",
+    "copyRevised": "Copiază textul revizuit",
+    "original": "Original",
+    "revised": "Revizuit",
+    "references": {
+      "choosingTerms": "Se aleg termenii de căutare…",
+      "searching": "Se caută {{query}}…",
+      "found_one": "{{count}} lucrare despre {{query}}",
+      "found_few": "{{count}} lucrări despre {{query}}",
+      "found_other": "{{count}} de lucrări despre {{query}}",
+      "inBibliography": "În {{file}}",
+      "insert_one": "Inserează {{count}} citare",
+      "insert_few": "Inserează {{count}} citări",
+      "insert_other": "Inserează {{count}} de citări",
+      "searchAgain": "Caută din nou",
+      "none": "Nu s-au găsit lucrări despre {{query}}. Selectează mai puțin text și încearcă din nou.",
+      "failed": "Căutarea a eșuat. {{message}}"
+    },
+    "more": "Mai multe opțiuni de editare"
   },
   "savedInstructions": {
     "label": "Instrucțiuni salvate",

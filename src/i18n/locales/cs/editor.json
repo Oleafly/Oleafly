@@ -15,8 +15,15 @@
     "title": "Vložit obrázek",
     "description": "Vyberte obrázek z projektu nebo nějaký importujte a pak nastavte jeho šířku, popisek a návěští.",
     "projectImages": "Obrázky projektu",
+    "searchLabel": "Hledat obrázky projektu",
+    "searchPlaceholder": "Hledat podle názvu souboru nebo složky",
+    "searchCount": "{{shown}} z {{total}}",
+    "noMatchTitle": "Hledání „{{query}}“ neodpovídají žádné obrázky",
+    "noMatchDescription": "Hledá se v názvech souborů a složek",
+    "clearSearch": "Vymazat hledání",
+    "projectFolder": "Složka projektu",
     "noProjectImages": "Tento projekt zatím nemá žádné obrázky. Začněte importem obrázku z disku.",
-    "importFromDisk": "Importovat z disku…",
+    "import": "Importovat",
     "importing": "Importuje se…",
     "imageFilter": "Obrázky",
     "importFailed": "Obrázek se nepodařilo importovat.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Výřez vedle",
     "gridZoomBelow": "Výřez pod",
     "gridZoomColor": "Barva rámečku",
-    "gridSource": "Zdroj v LaTeXu"
+    "gridSource": "Zdroj v LaTeXu",
+    "gridSourceEmpty": "Vyberte obrázky a zobrazí se LaTeX pro mřížku"
   },
   "tableToolbar": {
     "label": "Nástroje tabulky",
@@ -418,13 +426,7 @@
     "typstFailed": "Typst tuto rovnici nedokázal vykreslit ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Zeptat se AI",
-    "paraphrase": "Parafrázovat",
-    "improveWriting": "Vylepšit text",
-    "fixGrammar": "Opravit gramatiku a styl",
-    "expand": "Rozvést a doplnit",
-    "findReferences": "Najít reference",
-    "customPrompt": "Popište změnu…"
+    "askAi": "Zeptat se AI"
   },
   "versioning": {
     "dismiss": "Zavřít správu verzí",
@@ -539,7 +541,7 @@
     "unavailable": "Analýza citací není k dispozici.",
     "noMatches": "Žádné odpovídající citace v projektu.",
     "noEntries": "V tomto projektu zatím nejsou žádné záznamy bibliografie.",
-    "addNew": "Najít a přidat novou citaci…",
+    "addNew": "Najít a přidat novou citaci",
     "duplicate": "duplicita {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Z vaší knihovny Zotero"
@@ -548,16 +550,10 @@
     "failed": "AI doplňování selhalo: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Popište změnu…  (Shift+Enter vloží nový řádek)",
     "promptPlaceholderShort": "Popište změnu…",
-    "close": "Zavřít",
-    "thinking": "Přemýšlí…",
-    "stop": "Zastavit",
-    "submit": "Odeslat",
     "accept": "Přijmout",
     "reject": "Zamítnout",
     "retry": "Zkusit znovu",
-    "openInAgent": "Pokračovat v asistentovi AI s plnými nástroji projektu",
     "openInChat": "Otevřít v chatu",
     "resultLabel": "Navržená úprava",
     "noChange": "Žádná změna. AI vrátila stejný text.",
@@ -566,7 +562,43 @@
     "withdrawn": "Tento text mezitím upravil někdo jiný, takže návrh už nejde použít.",
     "setUpProvider": "Nastavit poskytovatele AI",
     "setUpProviderHint": "Přidejte klíč API nebo místní Ollama, nebo vyberte agenta CLI jako model pro Nástroje, a můžete používat úpravy AI přímo v textu.",
-    "openAiSettings": "Otevřít Nastavení → AI"
+    "openAiSettings": "Otevřít Nastavení → AI",
+    "actions": {
+      "improve": "Vylepšit text",
+      "grammar": "Opravit gramatiku a pravopis",
+      "shorter": "Zkrátit",
+      "expand": "Rozvést podrobněji",
+      "paraphrase": "Parafrázovat",
+      "translate": "Přeložit do angličtiny",
+      "fixSource": "Opravit chyby v kódu {{engine}}",
+      "references": "Najít reference"
+    },
+    "selectionLine": "{{file}}, řádek {{line}}",
+    "selectionLines": "{{file}}, řádky {{from}}-{{to}}",
+    "refinePlaceholder": "Upřesněte tuto úpravu…",
+    "version": "Verze {{current}} z {{total}}",
+    "previousVersion": "Předchozí verze",
+    "nextVersion": "Další verze",
+    "copyRevised": "Kopírovat upravený text",
+    "original": "Původní text",
+    "revised": "Upravený text",
+    "references": {
+      "choosingTerms": "Vybírají se hledané výrazy…",
+      "searching": "Hledá se: {{query}}…",
+      "found_one": "{{count}} článek k dotazu {{query}}",
+      "found_few": "{{count}} články k dotazu {{query}}",
+      "found_many": "{{count}} článku k dotazu {{query}}",
+      "found_other": "{{count}} článků k dotazu {{query}}",
+      "inBibliography": "V {{file}}",
+      "insert_one": "Vložit {{count}} citaci",
+      "insert_few": "Vložit {{count}} citace",
+      "insert_many": "Vložit {{count}} citace",
+      "insert_other": "Vložit {{count}} citací",
+      "searchAgain": "Hledat znovu",
+      "none": "K dotazu {{query}} se nenašly žádné články. Vyberte kratší text a zkuste to znovu.",
+      "failed": "Hledání selhalo. {{message}}"
+    },
+    "more": "Další možnosti úprav"
   },
   "savedInstructions": {
     "label": "Uložené instrukce",

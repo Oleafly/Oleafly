@@ -15,8 +15,15 @@
     "title": "Вставити рисунок",
     "description": "Виберіть зображення з проєкту або імпортуйте нове, а потім задайте його ширину, підпис і мітку.",
     "projectImages": "Зображення проєкту",
+    "searchLabel": "Пошук зображень проєкту",
+    "searchPlaceholder": "Пошук за назвою файлу або папки",
+    "searchCount": "{{shown}} з {{total}}",
+    "noMatchTitle": "Немає зображень, що відповідають «{{query}}»",
+    "noMatchDescription": "Пошук іде за назвами файлів і папок",
+    "clearSearch": "Очистити пошук",
+    "projectFolder": "Папка проєкту",
     "noProjectImages": "У цьому проєкті ще немає зображень. Імпортуйте одне з диска, щоб почати.",
-    "importFromDisk": "Імпортувати з диска…",
+    "import": "Імпортувати",
     "importing": "Імпортування…",
     "imageFilter": "Зображення",
     "importFailed": "Не вдалося імпортувати зображення.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Вставка збоку",
     "gridZoomBelow": "Вставка знизу",
     "gridZoomColor": "Колір рамки",
-    "gridSource": "Код LaTeX"
+    "gridSource": "Код LaTeX",
+    "gridSourceEmpty": "Виберіть зображення, щоб побачити код LaTeX для сітки"
   },
   "tableToolbar": {
     "label": "Інструменти таблиці",
@@ -418,13 +426,7 @@
     "typstFailed": "Typst не зміг відобразити це рівняння ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Запитати ШІ",
-    "paraphrase": "Перефразувати",
-    "improveWriting": "Покращити текст",
-    "fixGrammar": "Виправити граматику і стиль",
-    "expand": "Розширити й деталізувати",
-    "findReferences": "Знайти посилання",
-    "customPrompt": "Опишіть зміну…"
+    "askAi": "Запитати ШІ"
   },
   "versioning": {
     "dismiss": "Закрити версіонування",
@@ -539,7 +541,7 @@
     "unavailable": "Аналіз цитувань недоступний.",
     "noMatches": "Відповідних цитувань у проєкті немає.",
     "noEntries": "У цьому проєкті поки немає записів бібліографії.",
-    "addNew": "Знайти й додати нове цитування…",
+    "addNew": "Знайти й додати нове цитування",
     "duplicate": "дублікат {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "З вашої бібліотеки Zotero"
@@ -548,16 +550,10 @@
     "failed": "Не вдалося отримати доповнення ШІ: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Опишіть зміну…  (Shift+Enter для нового рядка)",
     "promptPlaceholderShort": "Опишіть зміну…",
-    "close": "Закрити",
-    "thinking": "Міркує…",
-    "stop": "Зупинити",
-    "submit": "Надіслати",
     "accept": "Прийняти",
     "reject": "Відхилити",
     "retry": "Повторити",
-    "openInAgent": "Продовжити в асистенті ШІ з усіма інструментами проєкту",
     "openInChat": "Відкрити в чаті",
     "resultLabel": "Запропонована правка",
     "noChange": "Змін немає. ШІ повернув той самий текст.",
@@ -566,7 +562,43 @@
     "withdrawn": "Хтось інший змінив цей текст, тому пропозицію вже не можна застосувати.",
     "setUpProvider": "Налаштувати постачальника ШІ",
     "setUpProviderHint": "Додайте ключ API або локальний Ollama чи виберіть агента командного рядка моделлю для інструментів, щоб користуватися правками ШІ в рядку.",
-    "openAiSettings": "Відкрити налаштування → ШІ"
+    "openAiSettings": "Відкрити налаштування → ШІ",
+    "actions": {
+      "improve": "Покращити текст",
+      "grammar": "Виправити граматику й правопис",
+      "shorter": "Скоротити",
+      "expand": "Доповнити подробицями",
+      "paraphrase": "Перефразувати",
+      "translate": "Перекласти англійською",
+      "fixSource": "Виправити помилки {{engine}}",
+      "references": "Знайти джерела"
+    },
+    "selectionLine": "{{file}}, рядок {{line}}",
+    "selectionLines": "{{file}}, рядки {{from}}-{{to}}",
+    "refinePlaceholder": "Уточніть цю правку…",
+    "version": "Версія {{current}} з {{total}}",
+    "previousVersion": "Попередня версія",
+    "nextVersion": "Наступна версія",
+    "copyRevised": "Скопіювати змінений текст",
+    "original": "Оригінал",
+    "revised": "Змінений текст",
+    "references": {
+      "choosingTerms": "Добираємо пошукові терміни…",
+      "searching": "Пошук за запитом {{query}}…",
+      "found_one": "{{count}} стаття за запитом {{query}}",
+      "found_few": "{{count}} статті за запитом {{query}}",
+      "found_many": "{{count}} статей за запитом {{query}}",
+      "found_other": "{{count}} статті за запитом {{query}}",
+      "inBibliography": "У {{file}}",
+      "insert_one": "Вставити {{count}} цитування",
+      "insert_few": "Вставити {{count}} цитування",
+      "insert_many": "Вставити {{count}} цитувань",
+      "insert_other": "Вставити {{count}} цитування",
+      "searchAgain": "Шукати знову",
+      "none": "За запитом {{query}} статей не знайдено. Виділіть менше тексту й спробуйте ще раз.",
+      "failed": "Пошук не вдався. {{message}}"
+    },
+    "more": "Інші варіанти правки"
   },
   "savedInstructions": {
     "label": "Збережені інструкції",

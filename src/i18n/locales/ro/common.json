@@ -116,7 +116,9 @@
   },
   "diffStat": {
     "added": "Linii adăugate: {{lines}}.",
-    "removed": "Linii eliminate: {{lines}}."
+    "removed": "Linii eliminate: {{lines}}.",
+    "wordsAdded": "Cuvinte adăugate: {{words}}.",
+    "wordsRemoved": "Cuvinte eliminate: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Lărgește panoul ca să-l împarți",

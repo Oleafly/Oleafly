@@ -117,7 +117,9 @@
   },
   "diffStat": {
     "added": "Добавлено строк: {{lines}}.",
-    "removed": "Удалено строк: {{lines}}."
+    "removed": "Удалено строк: {{lines}}.",
+    "wordsAdded": "Добавлено слов: {{words}}.",
+    "wordsRemoved": "Удалено слов: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Расширьте панель, чтобы разделить её",

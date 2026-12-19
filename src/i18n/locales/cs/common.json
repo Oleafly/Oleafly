@@ -117,7 +117,9 @@
   },
   "diffStat": {
     "added": "Přidané řádky: {{lines}}.",
-    "removed": "Odebrané řádky: {{lines}}."
+    "removed": "Odebrané řádky: {{lines}}.",
+    "wordsAdded": "Přidaná slova: {{words}}.",
+    "wordsRemoved": "Odebraná slova: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Rozšiřte panel, abyste ho mohli rozdělit",

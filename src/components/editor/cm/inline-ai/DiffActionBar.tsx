@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Check, MessageSquareShare, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn, FROSTED } from "@/lib/utils";
 
@@ -54,48 +55,6 @@ export function DiffAction({
   return tooltip ? <Tooltip label={tooltip}>{button}</Tooltip> : button;
 }
 
-export function DiffActionBar({
-  onAccept,
-  onReject,
-  onRetry,
-  onOpenInAgent,
-}: Readonly<{
-  onAccept: () => void;
-  onReject: () => void;
-  onRetry: () => void;
-  onOpenInAgent?: () => void;
-}>) {
-  const { t } = useTranslation(["common", "editor"]);
-  return (
-    <DiffBar label={t(($) => $.editor.inlineAi.resultLabel)} className="w-fit max-w-full">
-      <DiffAction
-        icon={Check}
-        label={t(($) => $.editor.inlineAi.accept)}
-        keyShortcut="Enter"
-        primary
-        testId="inline-ai-accept"
-        onClick={onAccept}
-      />
-      <DiffAction
-        icon={X}
-        label={t(($) => $.editor.inlineAi.reject)}
-        keyShortcut="Escape"
-        testId="inline-ai-reject"
-        onClick={onReject}
-      />
-      <DiffAction icon={RotateCcw} label={t(($) => $.editor.inlineAi.retry)} onClick={onRetry} />
-      {onOpenInAgent && (
-        <DiffAction
-          icon={MessageSquareShare}
-          label={t(($) => $.editor.inlineAi.openInChat)}
-          tooltip={t(($) => $.editor.inlineAi.openInAgent)}
-          onClick={onOpenInAgent}
-        />
-      )}
-    </DiffBar>
-  );
-}
-
 export function DiffErrorBar({
   message,
   onRetry,
@@ -107,14 +66,11 @@ export function DiffErrorBar({
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   return (
-    <DiffBar label={t(($) => $.editor.inlineAi.resultLabel)} className="w-full flex-col items-stretch p-2">
-      <p className="flex items-start gap-1.5 text-xs text-destructive">
-        <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-        <span className="min-w-0 flex-1 break-words">
-          {t(($) => $.editor.inlineAi.generateFailed, { message })}
-        </span>
-      </p>
-      <div className="mt-1 flex flex-wrap items-center gap-1">
+    <DiffBar label={t(($) => $.editor.inlineAi.resultLabel)} className="w-full flex-col items-stretch gap-2 p-2">
+      <InlineAlert tone="destructive" bordered icon={AlertTriangle} size="sm" className="break-words rounded-lg">
+        {t(($) => $.editor.inlineAi.generateFailed, { message })}
+      </InlineAlert>
+      <div className="flex flex-wrap items-center gap-1">
         <DiffAction icon={RotateCcw} label={t(($) => $.editor.inlineAi.retry)} primary onClick={onRetry} />
         <DiffAction icon={X} label={t(($) => $.editor.inlineAi.dismiss)} onClick={onDismiss} />
       </div>

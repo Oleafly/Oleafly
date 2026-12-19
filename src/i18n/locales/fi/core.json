@@ -227,14 +227,6 @@
     "zipSaveFailed": "ZIP-arkistoa ei voitu tallentaa.",
     "zipSaved": ".zip tallennettiin"
   },
-  "inlineAi": {
-    "concise": "Tiivistä",
-    "expand": "Laajenna sisältöä",
-    "fixSource": "Korjaa lähdekoodi",
-    "grammar": "Korjaa kielioppi",
-    "improve": "Paranna",
-    "translate": "Käännä kielelle"
-  },
   "intelligence": {
     "analysisFailed": "Nykyisen version projektianalyysi epäonnistui.",
     "analyzing": "Projektiäly analysoi nykyistä versiota.",

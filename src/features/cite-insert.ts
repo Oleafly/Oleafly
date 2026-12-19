@@ -44,3 +44,23 @@ export function insertCitationKey(key: string): string | null {
   else replaceRange(site.from, site.to, text);
   return text.slice(site.separator.length);
 }
+
+function citationGroup(doc: string, format: CiteFormat, site: CiteSite, keys: readonly string[]): string {
+  if (format === "latex") return citationText(doc, format, site, keys.join(","));
+  if (format === "markdown") {
+    return `[${keys.map((key) => citationText(doc, format, { ...site, bracketed: true }, key)).join("; ")}]`;
+  }
+  return keys.map((key) => citationText(doc, format, site, key)).join(" ");
+}
+
+export function insertCitationKeys(keys: readonly string[], at: number): string | null {
+  const format = activeCiteFormat();
+  const view = getEditorView();
+  if (!format || !view || keys.length === 0) return null;
+  const doc = view.state.doc.toString();
+  const text = citationGroup(doc, format, caretCiteSite(at, at), keys);
+  const spaced = at === 0 || /\s/u.test(doc.charAt(at - 1));
+  const lead = format === "latex" ? "~" : " ";
+  replaceRange(at, at, spaced ? text : lead + text);
+  return text;
+}

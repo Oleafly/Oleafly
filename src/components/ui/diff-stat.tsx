@@ -1,8 +1,10 @@
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { formatCompactNumber } from "@/lib/intl";
 import { cn } from "@/lib/utils";
 
 type DiffStatLayout = "inline" | "aligned";
+type DiffStatUnit = "lines" | "words";
 
 const INK = {
   added: "text-diff-insert-text",
@@ -26,23 +28,36 @@ function Count({
   );
 }
 
+function spokenCount(t: TFunction<["common"]>, side: keyof typeof INK, count: number, unit: DiffStatUnit): string {
+  if (unit === "words") {
+    return side === "added"
+      ? t(($) => $.common.diffStat.wordsAdded, { words: count })
+      : t(($) => $.common.diffStat.wordsRemoved, { words: count });
+  }
+  return side === "added"
+    ? t(($) => $.common.diffStat.added, { lines: count })
+    : t(($) => $.common.diffStat.removed, { lines: count });
+}
+
 export function DiffStat({
   added,
   removed,
   layout = "inline",
+  unit = "lines",
   className,
 }: Readonly<{
   added: number | null;
   removed: number | null;
   layout?: DiffStatLayout;
+  unit?: DiffStatUnit;
   className?: string;
 }>) {
   const { t } = useTranslation(["common"]);
   if (added === null && removed === null) return null;
   const aligned = layout === "aligned";
   const spoken = [
-    added === null ? null : t(($) => $.common.diffStat.added, { lines: added }),
-    removed === null ? null : t(($) => $.common.diffStat.removed, { lines: removed }),
+    added === null ? null : spokenCount(t, "added", added, unit),
+    removed === null ? null : spokenCount(t, "removed", removed, unit),
   ].filter((part) => part !== null);
   return (
     <span

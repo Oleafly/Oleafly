@@ -225,6 +225,16 @@ const chromeTheme = EditorView.theme({
     backgroundColor: "color-mix(in oklch, oklch(0.72 0.19 149) 20%, transparent)",
     borderRadius: "2px",
   },
+  ".cm-inline-target": {
+    backgroundColor: "color-mix(in oklch, var(--primary) 18%, transparent)",
+    borderRadius: "2px",
+  },
+  ".cm-inline-fading": {
+    opacity: "0.45",
+  },
+  ".cm-inline-stream": {
+    marginLeft: "0.5ch",
+  },
   ".cm-inline-prompt": {
     width: "100%",
     boxSizing: "border-box",

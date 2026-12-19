@@ -117,7 +117,9 @@
   },
   "diffStat": {
     "added": "Dodane wiersze: {{lines}}.",
-    "removed": "Usunięte wiersze: {{lines}}."
+    "removed": "Usunięte wiersze: {{lines}}.",
+    "wordsAdded": "Dodane słowa: {{words}}.",
+    "wordsRemoved": "Usunięte słowa: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Poszerz panel, aby go podzielić",

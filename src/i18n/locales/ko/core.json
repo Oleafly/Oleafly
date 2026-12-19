@@ -223,14 +223,6 @@
     "zipSaveFailed": "ZIP 압축 파일을 저장하지 못했습니다.",
     "zipSaved": ".zip 파일을 저장했습니다"
   },
-  "inlineAi": {
-    "concise": "간결하게",
-    "expand": "자세히 풀기",
-    "fixSource": "소스 고치기",
-    "grammar": "문법 고치기",
-    "improve": "다듬기",
-    "translate": "번역"
-  },
   "intelligence": {
     "analysisFailed": "현재 리비전의 프로젝트 분석에 실패했습니다.",
     "analyzing": "프로젝트 인텔리전스가 현재 리비전을 분석하고 있습니다.",

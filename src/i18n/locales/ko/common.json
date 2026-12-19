@@ -114,7 +114,9 @@
   },
   "diffStat": {
     "added": "추가된 줄: {{lines}}.",
-    "removed": "삭제된 줄: {{lines}}."
+    "removed": "삭제된 줄: {{lines}}.",
+    "wordsAdded": "추가된 단어: {{words}}.",
+    "wordsRemoved": "삭제된 단어: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "분할하려면 패널을 넓히세요",

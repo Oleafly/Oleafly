@@ -10,6 +10,12 @@
       "title": "Card heading for the Zotero import path. Keep the product name verbatim."
     }
   },
+  "cleanLibrary": {
+    "whatHeading": "Section heading in the Clean up the bibliography dialog. Three short steps below it describe what the cleanup does to the .bib file and the documents.",
+    "stepKeys": "First of the three steps under the What it does heading. Says how the cleanup renames every citation key. Keep vaswani2017attention verbatim, it is an example key built from an author, a year and a title word.",
+    "stepDuplicates": "Second of the three steps under the What it does heading. Says that an entry with the same DOI as another is removed only when the entry that stays already has every detail of the removed one.",
+    "stepChecks": "Third of the three steps under the What it does heading. Says which entries the cleanup only lists for the user to check, without changing them."
+  },
   "tabs": {
     "citations": "Tab listing the project's bibliography entries",
     "results": "Tab listing the locations found by the last Find References run",

@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Toegevoegde regels: {{lines}}.",
-    "removed": "Verwijderde regels: {{lines}}."
+    "removed": "Verwijderde regels: {{lines}}.",
+    "wordsAdded": "Toegevoegde woorden: {{words}}.",
+    "wordsRemoved": "Verwijderde woorden: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Maak het paneel breder om het te splitsen",

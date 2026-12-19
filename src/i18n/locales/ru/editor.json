@@ -15,8 +15,15 @@
     "title": "Вставить рисунок",
     "description": "Выберите изображение из проекта или импортируйте его, затем задайте ширину, подпись и метку.",
     "projectImages": "Изображения проекта",
+    "searchLabel": "Поиск изображений проекта",
+    "searchPlaceholder": "Поиск по имени файла или папки",
+    "searchCount": "{{shown}} из {{total}}",
+    "noMatchTitle": "Нет изображений, подходящих под «{{query}}»",
+    "noMatchDescription": "Поиск идёт по именам файлов и папок",
+    "clearSearch": "Очистить поиск",
+    "projectFolder": "Папка проекта",
     "noProjectImages": "В этом проекте пока нет изображений. Импортируйте одно с диска, чтобы начать.",
-    "importFromDisk": "Импортировать с диска…",
+    "import": "Импортировать",
     "importing": "Импорт…",
     "imageFilter": "Изображения",
     "importFailed": "Не удалось импортировать изображение.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Врезка сбоку",
     "gridZoomBelow": "Врезка снизу",
     "gridZoomColor": "Цвет рамки",
-    "gridSource": "Исходник LaTeX"
+    "gridSource": "Исходник LaTeX",
+    "gridSourceEmpty": "Выберите изображения, чтобы увидеть исходник LaTeX для сетки"
   },
   "tableToolbar": {
     "label": "Инструменты таблицы",
@@ -418,13 +426,7 @@
     "typstFailed": "Typst не смог отрисовать эту формулу ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Спросить ИИ",
-    "paraphrase": "Перефразировать",
-    "improveWriting": "Улучшить текст",
-    "fixGrammar": "Исправить грамматику и стиль",
-    "expand": "Дополнить и раскрыть",
-    "findReferences": "Найти ссылки",
-    "customPrompt": "Опишите изменение…"
+    "askAi": "Спросить ИИ"
   },
   "versioning": {
     "dismiss": "Закрыть панель версий",
@@ -539,7 +541,7 @@
     "unavailable": "Анализ цитат недоступен.",
     "noMatches": "Подходящих цитат в проекте нет.",
     "noEntries": "В этом проекте пока нет записей библиографии.",
-    "addNew": "Найти и добавить новую цитату…",
+    "addNew": "Найти и добавить новую цитату",
     "duplicate": "дубликат {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Из вашей библиотеки Zotero"
@@ -548,16 +550,10 @@
     "failed": "Не удалось получить ИИ-дополнение: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Опишите изменение…  (Shift+Enter для новой строки)",
     "promptPlaceholderShort": "Опишите изменение…",
-    "close": "Закрыть",
-    "thinking": "Думаем…",
-    "stop": "Остановить",
-    "submit": "Отправить",
     "accept": "Принять",
     "reject": "Отклонить",
     "retry": "Повторить попытку",
-    "openInAgent": "Продолжить в ИИ-ассистенте со всеми инструментами проекта",
     "openInChat": "Открыть в чате",
     "resultLabel": "Предложенная правка",
     "noChange": "Изменений нет. ИИ вернул тот же текст.",
@@ -566,7 +562,43 @@
     "withdrawn": "Кто-то другой изменил этот текст, поэтому предложение больше нельзя применить.",
     "setUpProvider": "Настроить поставщика ИИ",
     "setUpProviderHint": "Добавьте ключ API или локальную Ollama либо выберите агента командной строки моделью для инструментов, чтобы пользоваться правками ИИ в строке.",
-    "openAiSettings": "Открыть настройки, раздел ИИ"
+    "openAiSettings": "Открыть настройки, раздел ИИ",
+    "actions": {
+      "improve": "Улучшить текст",
+      "grammar": "Исправить грамматику и орфографию",
+      "shorter": "Сократить",
+      "expand": "Дополнить подробностями",
+      "paraphrase": "Перефразировать",
+      "translate": "Перевести на английский",
+      "fixSource": "Исправить ошибки {{engine}}",
+      "references": "Найти источники"
+    },
+    "selectionLine": "{{file}}, строка {{line}}",
+    "selectionLines": "{{file}}, строки {{from}}-{{to}}",
+    "refinePlaceholder": "Уточните эту правку…",
+    "version": "Версия {{current}} из {{total}}",
+    "previousVersion": "Предыдущая версия",
+    "nextVersion": "Следующая версия",
+    "copyRevised": "Скопировать исправленный текст",
+    "original": "Оригинал",
+    "revised": "Исправленный вариант",
+    "references": {
+      "choosingTerms": "Подбираем поисковые запросы…",
+      "searching": "Поиск: {{query}}…",
+      "found_one": "{{count}} статья по запросу {{query}}",
+      "found_few": "{{count}} статьи по запросу {{query}}",
+      "found_many": "{{count}} статей по запросу {{query}}",
+      "found_other": "{{count}} статьи по запросу {{query}}",
+      "inBibliography": "В {{file}}",
+      "insert_one": "Вставить {{count}} цитату",
+      "insert_few": "Вставить {{count}} цитаты",
+      "insert_many": "Вставить {{count}} цитат",
+      "insert_other": "Вставить {{count}} цитаты",
+      "searchAgain": "Искать снова",
+      "none": "По запросу {{query}} статьи не найдены. Выделите меньше текста и попробуйте снова.",
+      "failed": "Поиск не удался. {{message}}"
+    },
+    "more": "Другие варианты правки"
   },
   "savedInstructions": {
     "label": "Сохранённые инструкции",

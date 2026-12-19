@@ -234,7 +234,7 @@ const BIBTEX_MODE_TOKENS: Record<Mode, BibtexModeToken> = {
   commentBody: bibtexCommentBody,
 };
 
-const bibtexParser: StreamParser<BibtexState> = {
+export const bibtexParser: StreamParser<BibtexState> = {
   startState: () => ({
     mode: "top",
     braceDepth: 0,

@@ -5,6 +5,7 @@ import { isLinux } from "@/lib/utils";
 import type { SlashItem } from "./types";
 
 export const COMPOSER_MIN_REM = 4.25;
+const COMPOSER_COMPACT_REM = 2.75;
 export const COMPOSER_DEFAULT_HEIGHT = 68;
 export const COMPOSER_MAX_PANEL_SHARE = 0.6;
 const COMPOSER_GROW_MAX_REM = 13;
@@ -15,6 +16,15 @@ export function clampComposerHeight(height: number, panelHeight: number, rootFon
   const max = Math.max(min, Math.round(panelHeight * COMPOSER_MAX_PANEL_SHARE));
   const value = Number.isFinite(height) ? height : COMPOSER_DEFAULT_HEIGHT;
   return Math.round(Math.min(max, Math.max(min, value)));
+}
+
+export function restingComposerHeight(
+  compact: boolean,
+  height: number,
+  panelHeight: number,
+  rootFontPx = 16,
+): number {
+  return compact ? Math.round(COMPOSER_COMPACT_REM * rootFontPx) : clampComposerHeight(height, panelHeight, rootFontPx);
 }
 
 export function composerGrowMax(resting: number, rootFontPx = 16): number {

@@ -15,8 +15,15 @@
     "title": "Inserir figura",
     "description": "Escolha uma imagem do projeto ou importe uma e depois defina a largura, a legenda e o rótulo dela.",
     "projectImages": "Imagens do projeto",
+    "searchLabel": "Buscar imagens do projeto",
+    "searchPlaceholder": "Buscar por nome de arquivo ou pasta",
+    "searchCount": "{{shown}} de {{total}}",
+    "noMatchTitle": "Nenhuma imagem corresponde a “{{query}}”",
+    "noMatchDescription": "A busca considera nomes de arquivos e pastas",
+    "clearSearch": "Limpar a busca",
+    "projectFolder": "Pasta do projeto",
     "noProjectImages": "Este projeto ainda não tem imagens. Importe uma do disco para começar.",
-    "importFromDisk": "Importar do disco…",
+    "import": "Importar",
     "importing": "Importando…",
     "imageFilter": "Imagens",
     "importFailed": "Não foi possível importar a imagem.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Ampliação ao lado",
     "gridZoomBelow": "Ampliação abaixo",
     "gridZoomColor": "Cor da caixa",
-    "gridSource": "Código LaTeX"
+    "gridSource": "Código LaTeX",
+    "gridSourceEmpty": "Selecione imagens para ver o código LaTeX da grade"
   },
   "tableToolbar": {
     "label": "Ferramentas de tabela",
@@ -414,13 +422,7 @@
     "typstFailed": "O Typst não conseguiu renderizar esta equação ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Perguntar à IA",
-    "paraphrase": "Parafrasear",
-    "improveWriting": "Melhorar a escrita",
-    "fixGrammar": "Corrigir gramática e estilo",
-    "expand": "Ampliar e detalhar",
-    "findReferences": "Localizar referências",
-    "customPrompt": "Descreva a alteração…"
+    "askAi": "Perguntar à IA"
   },
   "versioning": {
     "dismiss": "Dispensar o versionamento",
@@ -532,7 +534,7 @@
     "unavailable": "A análise de citações está indisponível.",
     "noMatches": "Nenhuma citação do projeto corresponde.",
     "noEntries": "Ainda não há entradas de bibliografia neste projeto.",
-    "addNew": "Localizar e adicionar uma nova citação…",
+    "addNew": "Localizar e adicionar uma nova citação",
     "duplicate": "duplicada {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Da sua biblioteca do Zotero"
@@ -541,16 +543,10 @@
     "failed": "O autocompletar com IA falhou: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Descreva a mudança…  (Shift+Enter para uma nova linha)",
     "promptPlaceholderShort": "Descreva a alteração…",
-    "close": "Fechar",
-    "thinking": "Pensando…",
-    "stop": "Parar",
-    "submit": "Enviar",
     "accept": "Aceitar",
     "reject": "Recusar",
     "retry": "Tentar novamente",
-    "openInAgent": "Continuar no assistente de IA com todas as ferramentas do projeto",
     "openInChat": "Abrir na conversa",
     "resultLabel": "Edição proposta",
     "noChange": "Nenhuma alteração. A IA devolveu o mesmo texto.",
@@ -559,7 +555,41 @@
     "withdrawn": "Outra pessoa editou este texto, então a sugestão não pode mais ser aplicada.",
     "setUpProvider": "Configurar um provedor de IA",
     "setUpProviderHint": "Adicione uma chave de API ou o Ollama local, ou escolha um agente de CLI como modelo para as Ferramentas, para usar as edições de IA em linha.",
-    "openAiSettings": "Abrir Configurações → IA"
+    "openAiSettings": "Abrir Configurações → IA",
+    "actions": {
+      "improve": "Melhorar a escrita",
+      "grammar": "Corrigir gramática e ortografia",
+      "shorter": "Encurtar o texto",
+      "expand": "Ampliar com mais detalhes",
+      "paraphrase": "Parafrasear",
+      "translate": "Traduzir para o inglês",
+      "fixSource": "Corrigir erros de {{engine}}",
+      "references": "Localizar referências"
+    },
+    "selectionLine": "{{file}}, linha {{line}}",
+    "selectionLines": "{{file}}, linhas {{from}}-{{to}}",
+    "refinePlaceholder": "Refine esta edição…",
+    "version": "Versão {{current}} de {{total}}",
+    "previousVersion": "Versão anterior",
+    "nextVersion": "Próxima versão",
+    "copyRevised": "Copiar o texto revisado",
+    "original": "Original",
+    "revised": "Revisado",
+    "references": {
+      "choosingTerms": "Escolhendo os termos de busca…",
+      "searching": "Buscando {{query}}…",
+      "found_one": "{{count}} artigo sobre {{query}}",
+      "found_many": "{{count}} artigos sobre {{query}}",
+      "found_other": "{{count}} artigos sobre {{query}}",
+      "inBibliography": "Em {{file}}",
+      "insert_one": "Inserir {{count}} citação",
+      "insert_many": "Inserir {{count}} citações",
+      "insert_other": "Inserir {{count}} citações",
+      "searchAgain": "Buscar novamente",
+      "none": "Nenhum artigo encontrado sobre {{query}}. Selecione menos texto e tente novamente.",
+      "failed": "A busca falhou. {{message}}"
+    },
+    "more": "Mais opções de edição"
   },
   "savedInstructions": {
     "label": "Instruções salvas",

@@ -273,8 +273,11 @@ document, or the one in the project root, or next to the main document when
 neither exists.
 
 Every toolbar action writes ordinary LaTeX into the document, in Visual mode
-exactly as in Code mode. Insert figure opens a dialog to choose an image from
-the project or import one from disk, then set its width, caption and label.
+exactly as in Code mode. Insert figure opens a dialog where you choose an image
+from the project or import one, then set its width, caption and label. Type
+part of a file or folder name in the search box to narrow the list. The Grid
+tab puts several images side by side. A slider sets the number of columns, and
+the LaTeX the grid writes is shown, highlighted, as you build it.
 
 Markdown files keep the rich-text visual editor they have always had.
 

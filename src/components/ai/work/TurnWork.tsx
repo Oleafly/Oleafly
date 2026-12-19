@@ -68,25 +68,28 @@ function foldLabel(t: Translate, timing: TurnTiming): string {
   return duration ? t(($) => $.ai.chat.timeline.workedFor, { duration }) : t(($) => $.ai.chat.timeline.worked);
 }
 
-function WorkingHeader({ since }: Readonly<{ since: number | null }>) {
+export function WorkingLabel({ since }: Readonly<{ since: number | null }>) {
   const { t } = useTranslation(["common", "ai"]);
-  let label: ReactNode = t(($) => $.ai.chat.timeline.working);
-  if (since !== null) {
-    const [before, after = ""] = t(($) => $.ai.chat.timeline.workingFor, { duration: DURATION_MARK }).split(
-      DURATION_MARK,
-    );
-    label = (
-      <>
-        {before}
-        <ElapsedTime since={since} />
-        {after}
-      </>
-    );
-  }
+  if (since === null) return <>{t(($) => $.ai.chat.timeline.working)}</>;
+  const [before, after = ""] = t(($) => $.ai.chat.timeline.workingFor, { duration: DURATION_MARK }).split(
+    DURATION_MARK,
+  );
+  return (
+    <>
+      {before}
+      <ElapsedTime since={since} />
+      {after}
+    </>
+  );
+}
+
+function WorkingHeader({ since }: Readonly<{ since: number | null }>) {
   return (
     <div data-testid="working-header" className={HEADER_FRAME}>
       <p className={HEADER_LINE}>
-        <span className="truncate">{label}</span>
+        <span className="truncate">
+          <WorkingLabel since={since} />
+        </span>
       </p>
     </div>
   );

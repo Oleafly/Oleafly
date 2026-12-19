@@ -39,9 +39,6 @@
     "insert": "Submenu of things to insert at the caret, such as headings, tables and equations",
     "importExport": "Submenu for importing a table from a file, saving an equation as an image, and converting LaTeX math"
   },
-  "selectionActions": {
-    "customPrompt": "Placeholder of the field where the person types their own instruction for rewriting the selected text"
-  },
   "shell": {
     "diffIndex": "Git index side of a diff tab, shown in parentheses after the file name",
     "diffWorkingTree": "Git working tree side of a diff tab, shown in parentheses after the file name",
@@ -108,6 +105,13 @@
       "restored": "Shown after a restore. version is V1, V2 and so on, or the checkpoint's label. Current is the tag from entry.current"
     }
   },
+  "figureDialog": {
+    "import": "Button in the Insert figure dialog that opens a file picker and copies the chosen images into the project",
+    "searchCount": "Small badge next to the Project images heading while searching, for example 5 of 36: images shown out of all project images",
+    "noMatchTitle": "Shown in place of the image list when no project image matches the search. {{query}} is the text the person typed",
+    "projectFolder": "Shown under an image's file name, in place of its folder path, when the image sits in the top folder of the project",
+    "gridSourceEmpty": "Shown in the LaTeX source box of the Grid tab before any image is picked"
+  },
   "table": {
     "selectSize": "Shown before the user hovers a cell in the table size grid"
   },
@@ -125,10 +129,17 @@
     "retry": "Asks the AI for the edit again",
     "dismiss": "Closes the error, or the note about a withdrawn suggestion, without retrying",
     "withdrawn": "Replaces the inline AI suggestion after a collaborator edits the same text. The suggestion can no longer be accepted",
-    "promptPlaceholderShort": "Placeholder of the inline AI request box when the editor is too narrow for the full hint about Shift+Enter",
-    "openInChat": "Button text under an inline AI edit that sends the request and the proposed text to the AI assistant to continue there. Its tooltip explains it in full",
-    "resultLabel": "Accessible name of the row of buttons under an inline AI edit: Accept, Reject, Retry and Open in chat",
-    "noChange": "Shown instead of Accept and Reject when the AI's rewrite of the selected text is identical to the original"
+    "promptPlaceholderShort": "Placeholder of the inline AI box where the person types how to change the selected text",
+    "openInChat": "Item in the menu of a proposed inline AI edit that puts the request and the proposed text into the AI assistant to continue there, without sending",
+    "resultLabel": "Title of the strip above a proposed inline AI edit, next to Retry, Reject and Accept",
+    "noChange": "Shown instead of Accept and Reject when the AI's rewrite of the selected text is identical to the original",
+    "refinePlaceholder": "Placeholder of the same box after an edit is proposed, where the person asks for a further change to that edit",
+    "original": "Heading of the column that shows the selected text before the AI edit",
+    "revised": "Heading of the column that shows the selected text after the AI edit",
+    "more": "Label of the menu button with more options for a proposed inline AI edit",
+    "actions": {
+      "references": "Inline AI action that searches literature databases for papers that support the selected text and cites them, not code references"
+    }
   },
   "citations": {
     "trigger": "Opens a picker that inserts a citation from the project bibliography"

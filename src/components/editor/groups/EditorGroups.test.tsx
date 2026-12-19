@@ -32,7 +32,7 @@ vi.mock("../EditorToolbar", () => ({
   WysiwygModeSwitch: () => null,
 }));
 vi.mock("../EditorOutlineRail", () => ({ EditorOutlineRail: () => null }));
-vi.mock("../Breadcrumbs", () => ({ Breadcrumbs: () => null }));
+vi.mock("../Breadcrumbs", () => ({ Breadcrumbs: ({ path }: { path?: string }) => <div data-testid="breadcrumbs" data-path={path} /> }));
 vi.mock("../EditorContextMenu", () => ({ EditorContextMenu: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock("@/components/layout/WorkspaceControls", () => ({ SidebarCollapseToggle: () => <div data-testid="sidebar-toggle" /> }));
 vi.mock("@/components/collab/CollabSlots", () => ({ CollabRemovedFileSlot: () => null }));
@@ -327,6 +327,17 @@ describe("editor groups in the editor pane", () => {
     expect(useFilesStore.getState().activePath).toBe("a.tex");
     expect(main?.style.left).toBe("0px");
     expect(document.querySelector(`[data-editor-group="${right}"] [data-testid="passive-editor"]`)).toHaveAttribute("data-path", "c.tex");
+  });
+
+  it("keeps the toolbar and breadcrumbs of a group that loses focus, so nothing moves", async () => {
+    await splitRight();
+    render(<Editor />);
+
+    const other = document.querySelector<HTMLElement>(`[data-editor-group="${FIRST_GROUP}"]`) as HTMLElement;
+    expect(within(other).getByTestId("latex-toolbar").closest("[inert]")).not.toBeNull();
+    expect(within(other).getByTestId("breadcrumbs")).toHaveAttribute("data-path", "a.tex");
+    const main = document.querySelector<HTMLElement>("[data-editor-main]") as HTMLElement;
+    expect(within(main).getByTestId("latex-toolbar")).toBeInTheDocument();
   });
 
   it("opens a file that is already open in another group there, and new files in the focused group", async () => {

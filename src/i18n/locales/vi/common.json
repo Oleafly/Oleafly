@@ -114,7 +114,9 @@
   },
   "diffStat": {
     "added": "Số dòng đã thêm: {{lines}}.",
-    "removed": "Số dòng đã xoá: {{lines}}."
+    "removed": "Số dòng đã xoá: {{lines}}.",
+    "wordsAdded": "Số từ đã thêm: {{words}}.",
+    "wordsRemoved": "Số từ đã xoá: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Mở rộng khung để chia",

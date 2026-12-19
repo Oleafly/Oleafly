@@ -114,7 +114,9 @@
   },
   "diffStat": {
     "added": "{{lines}} 行を追加。",
-    "removed": "{{lines}} 行を削除。"
+    "removed": "{{lines}} 行を削除。",
+    "wordsAdded": "{{words}} 語を追加。",
+    "wordsRemoved": "{{words}} 語を削除。"
   },
   "paneSplit": {
     "needsWidth": "分割するには、ペインを広げてください",

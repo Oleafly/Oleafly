@@ -8,6 +8,7 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./bibtex": "./src/bibtex.ts",
     "./color-roles": "./src/color-roles.ts",
     "./cursor-blink": "./src/cursor-blink.ts",
     "./cursor-height": "./src/cursor-height.ts",

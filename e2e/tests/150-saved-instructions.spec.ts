@@ -12,8 +12,9 @@ test.afterAll(async () => {
 });
 
 const KEEP = "Keep every LaTeX command exactly as it is.";
-const CHIPS = 'fieldset[aria-label="Saved instructions"] button';
 const QUOTES = "Don't change anything inside quotation marks.";
+const ACTIONS = '[data-testid="inline-ai-actions"] button';
+const PROMPT = '[data-testid="inline-ai-composer"] textarea';
 
 async function connectWithSavedInstructions(page: Page) {
   await openProject(page, "E2E Doc");
@@ -42,7 +43,6 @@ async function connectWithSavedInstructions(page: Page) {
   await page.evaluate(
     `import("/src/store/inlineEdit.ts").then(({ useInlineEditStore }) => {
       useInlineEditStore.getState().reset();
-      useInlineEditStore.setState({ picked: [] });
     })`,
   );
   await closeAssistant(page);
@@ -60,54 +60,19 @@ async function savedConfig(page: Page) {
   );
 }
 
-test("a saved instruction picked under Ask AI goes with the inline edit", async ({ tauriPage }) => {
-  test.setTimeout(90_000);
-  await connectWithSavedInstructions(tauriPage);
-  server.setToolCall(null);
-  server.setReply("Rewritten");
-  server.resetRequests();
-
-  await selectWord(tauriPage, "Write");
-  await tauriPage.getByText("Ask AI", { exact: true }).click();
-  const chip = tauriPage.locator(CHIPS).filter({ hasText: "Quoted text" });
-  await expect(chip).toBeVisible({ timeout: 10_000 });
-  await expect(chip).toHaveAttribute("aria-pressed", "false");
-  await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", "true");
-  await expect(tauriPage.getByText("Improve Writing", { exact: true })).toBeVisible();
-
-  await tauriPage.getByText("Improve Writing", { exact: true }).click();
-  await expect(tauriPage.locator('button[data-testid="inline-ai-accept"]')).toBeVisible({ timeout: 30_000 });
-
-  const body = server.requestBodies().at(-1) ?? "";
-  expect(body).toContain("Improve the clarity, tone, and flow of the following text");
-  expect(body).toContain("Also follow these instructions:");
-  expect(body).toContain("inside quotation marks");
-  expect(body).not.toContain("exactly as it is");
-  expect(body).toContain("USER_PREFERENCES");
-  expect(body).toContain("Always write in British English.");
-
-  await tauriPage.locator('button[data-testid="inline-ai-accept"]').click();
-  await waitLong(tauriPage, `document.querySelector(".cm-content")?.textContent?.includes("Rewritten") === true`, 10_000);
-  await expect.poll(async () => (await savedConfig(tauriPage)).uses, { timeout: 10_000 }).toEqual({ "e2e-quotes": 1 });
-  await tauriPage.evaluate(
+async function restoreWrite(page: Page, written: string) {
+  await page.evaluate(
     `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
       const view = getEditorView();
-      const from = view.state.doc.toString().indexOf("Rewritten");
-      if (from >= 0) view.dispatch({ changes: { from, to: from + "Rewritten".length, insert: "Write" } });
+      const from = view.state.doc.toString().indexOf(${JSON.stringify(written)});
+      if (from >= 0) view.dispatch({ changes: { from, to: from + ${written.length}, insert: "Write" } });
       return true;
     })`,
   );
-});
+}
 
-test("an instruction typed in the inline AI box can be saved and picked", async ({ tauriPage }) => {
-  test.setTimeout(90_000);
-  await connectWithSavedInstructions(tauriPage);
-  server.setToolCall(null);
-  server.setReply("Rewritten again");
-  server.resetRequests();
-
-  await tauriPage.evaluate(
+async function openOnFirstLine(page: Page) {
+  await page.evaluate(
     `Promise.all([
       import("/src/components/editor/cm/controller.ts"),
       import("/src/store/inlineEdit.ts"),
@@ -119,33 +84,66 @@ test("an instruction typed in the inline AI box can be saved and picked", async 
       return true;
     })`,
   );
-  const prompt = tauriPage.locator(".cm-inline-prompt textarea");
-  await expect(prompt).toBeVisible({ timeout: 10_000 });
-  await fillTextarea(tauriPage, ".cm-inline-prompt textarea", "Use a formal tone throughout");
+  await expect(page.locator(PROMPT)).toBeVisible({ timeout: 10_000 });
+}
 
-  await tauriPage.locator(CHIPS).filter({ hasText: "Save instruction" }).click();
-  const name = tauriPage.locator('input[aria-label="Name this instruction"]');
-  await expect(name).toHaveValue("Use a formal tone throughout");
-  await name.fill("Formal tone");
-  await name.press("Enter");
+test("a saved instruction runs from the Ask AI box and counts its use", async ({ tauriPage }) => {
+  test.setTimeout(90_000);
+  await connectWithSavedInstructions(tauriPage);
+  server.setToolCall(null);
+  server.setReply("Rewritten");
+  server.resetRequests();
 
-  const saved = tauriPage.locator(CHIPS).filter({ hasText: "Formal tone" });
-  await expect(saved).toHaveAttribute("aria-pressed", "true", { timeout: 10_000 });
-  await expect(prompt).toHaveValue("");
+  await selectWord(tauriPage, "Write");
+  await tauriPage.getByText("Ask AI", { exact: true }).click();
+  const saved = tauriPage.locator(ACTIONS).filter({ hasText: "Quoted text" });
+  await expect(saved).toBeVisible({ timeout: 10_000 });
+  await expect(tauriPage.locator(ACTIONS).filter({ hasText: "Improve writing" })).toBeVisible();
+  await saved.click();
+  await expect(tauriPage.locator('button[data-testid="inline-ai-accept"]')).toBeVisible({ timeout: 30_000 });
+
+  const body = server.requestBodies().at(-1) ?? "";
+  expect(body).toContain("inside quotation marks");
+  expect(body).not.toContain("exactly as it is");
+  expect(body).toContain("USER_PREFERENCES");
+  expect(body).toContain("Always write in British English.");
+
+  await tauriPage.locator('button[data-testid="inline-ai-accept"]').click();
+  await waitLong(tauriPage, `document.querySelector(".cm-content")?.textContent?.includes("Rewritten") === true`, 10_000);
+  await expect.poll(async () => (await savedConfig(tauriPage)).uses, { timeout: 10_000 }).toEqual({ "e2e-quotes": 1 });
+  await restoreWrite(tauriPage, "Rewritten");
+});
+
+test("a typed instruction can be saved from the review and refined into a second version", async ({ tauriPage }) => {
+  test.setTimeout(90_000);
+  await connectWithSavedInstructions(tauriPage);
+  server.setToolCall(null);
+  server.setReply("Rewritten again");
+  server.resetRequests();
+
+  await openOnFirstLine(tauriPage);
+  await fillTextarea(tauriPage, PROMPT, "Use a formal tone throughout");
+  await tauriPage.locator(PROMPT).press("Enter");
+  await expect(tauriPage.locator('button[data-testid="inline-ai-accept"]')).toBeVisible({ timeout: 30_000 });
+  expect(server.requestBodies().at(-1) ?? "").toContain("Instruction: Use a formal tone throughout");
+
+  await tauriPage.locator('[data-testid="inline-ai-more"]').click();
+  await tauriPage.getByRole("menuitem", { name: "Save instruction" }).click();
   await expect.poll(async () => (await savedConfig(tauriPage)).names, { timeout: 10_000 }).toEqual([
     "Keep commands",
     "Quoted text",
-    "Formal tone",
+    "Use a formal tone throughout",
   ]);
 
-  await tauriPage.locator('.cm-inline-prompt button[aria-label="Submit"]').click();
-  await expect(tauriPage.locator('button[data-testid="inline-ai-accept"]')).toBeVisible({ timeout: 30_000 });
-  const body = server.requestBodies().at(-1) ?? "";
-  expect(body).toContain("Instructions:");
-  expect(body).toContain("Use a formal tone throughout");
+  server.setReply("Shorter again");
+  await fillTextarea(tauriPage, PROMPT, "Shorter");
+  await tauriPage.locator(PROMPT).press("Enter");
+  await expect(tauriPage.getByText("Version 2 of 2", { exact: true })).toBeVisible({ timeout: 30_000 });
+  const refine = server.requestBodies().at(-1) ?? "";
+  expect(refine).toContain("Your last revision of the selected text:");
+  expect(refine).toContain("Rewritten again");
+  expect(refine).toContain("Instruction: Shorter");
 
   await tauriPage.locator('button[data-testid="inline-ai-reject"]').click();
-  await tauriPage.evaluate(
-    `import("/src/store/inlineEdit.ts").then(({ useInlineEditStore }) => useInlineEditStore.setState({ picked: [] }))`,
-  );
+  await expect(tauriPage.locator(".cm-inline-prompt")).toHaveCount(0);
 });

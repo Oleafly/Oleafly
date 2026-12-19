@@ -1,26 +1,19 @@
-import { i18n } from "@/i18n";
-import { streamText as streamViaRust } from "@/lib/agent-backend";
+import type { EffortLevel } from "@oleafly/ai-core";
+import { streamText as streamViaRust, type ProviderOverride } from "@/lib/agent-backend";
 import type { DocumentEngineDescriptor } from "@/lib/tauri";
 
 export type InlineEditArgs = {
   engine?: DocumentEngineDescriptor;
   instruction: string;
-  saved?: readonly string[];
   preferences?: string;
   selection: string;
+  previous?: string;
   context?: { before: string; after: string };
+  model?: ProviderOverride;
+  effort?: EffortLevel;
   signal?: AbortSignal;
   onToken?: (full: string) => void;
 };
-
-export const PRESETS: { id: string; label: string; instruction: string }[] = [
-  { id: "improve", get label() { return i18n.t(($) => $.core.inlineAi.improve); }, instruction: "Improve the clarity and flow of the selected text." },
-  { id: "grammar", get label() { return i18n.t(($) => $.core.inlineAi.grammar); }, instruction: "Fix any spelling and grammar mistakes in the selected text." },
-  { id: "concise", get label() { return i18n.t(($) => $.core.inlineAi.concise); }, instruction: "Make the selected text more concise without losing meaning." },
-  { id: "expand", get label() { return i18n.t(($) => $.core.inlineAi.expand); }, instruction: "Expand the selected text with more detail." },
-  { id: "fix-source", get label() { return i18n.t(($) => $.core.inlineAi.fixSource); }, instruction: "Fix source syntax errors in the selection. Keep it valid for the active document engine." },
-  { id: "translate", get label() { return i18n.t(($) => $.core.inlineAi.translate); }, instruction: "Translate the selected text to English." },
-];
 
 export function markupRule(profile: string): string {
   if (profile === "none") return "Do not introduce markup or engine-specific commands.";
@@ -58,20 +51,8 @@ const systemFor = (engine: InlineEditArgs["engine"], preferences?: string) => {
 ].join(" ") + preferencesBlock(preferences);
 };
 
-function bulleted(texts: readonly string[]): string {
-  return texts
-    .map((text) => text.trim())
-    .filter(Boolean)
-    .map((text) => `- ${text.replaceAll("\n", "\n  ")}`)
-    .join("\n");
-}
-
-export function instructionBlock(instruction: string, saved: readonly string[] = []): string {
-  const main = instruction.trim();
-  const extra = bulleted(saved);
-  if (!extra) return `Instruction: ${main}`;
-  if (!main) return `Instructions:\n${extra}`;
-  return `Instruction: ${main}\n\nAlso follow these instructions:\n${extra}`;
+export function instructionBlock(instruction: string): string {
+  return `Instruction: ${instruction.trim()}`;
 }
 
 const FENCE = "```";
@@ -96,7 +77,8 @@ export async function runInlineCompletion(args: InlineEditArgs): Promise<string>
     args.context?.before ? `Context before:\n${args.context.before}\n` : "",
     `Selected text to edit:\n${args.selection}`,
     args.context?.after ? `\nContext after:\n${args.context.after}` : "",
-    `\n\n${instructionBlock(args.instruction, args.saved)}`,
+    args.previous ? `\n\nYour last revision of the selected text:\n${args.previous}\n\nRevise your last revision.` : "",
+    `\n\n${instructionBlock(args.instruction)}`,
   ].join("");
 
   return stripFence(
@@ -105,6 +87,33 @@ export async function runInlineCompletion(args: InlineEditArgs): Promise<string>
       user: prompt,
       signal: args.signal,
       onToken: args.onToken,
+      model: args.model,
+      effort: args.effort,
     }),
   );
+}
+
+const QUERY_TIMEOUT_MS = 30_000;
+
+const QUERY_SYSTEM = [
+  "You turn a passage from a research paper into one search query for finding published papers that support it.",
+  "Return only the query: 3 to 8 keywords, no quotes, no punctuation, no commentary.",
+].join(" ");
+
+export async function referenceQuery(args: {
+  selection: string;
+  model?: ProviderOverride;
+  effort?: EffortLevel;
+  signal?: AbortSignal;
+}): Promise<string> {
+  const raw = await streamViaRust({
+    system: QUERY_SYSTEM,
+    user: `Passage:\n${args.selection}`,
+    timeoutMs: QUERY_TIMEOUT_MS,
+    signal: args.signal,
+    model: args.model,
+    effort: args.effort,
+  });
+  const line = stripFence(raw).split("\n").map((part) => part.trim()).find(Boolean) ?? "";
+  return line.replaceAll(/["'`]/gu, "").slice(0, 160).trim();
 }

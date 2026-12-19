@@ -54,12 +54,20 @@ describe("AddCitationDialog", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("keeps the privacy note behind an info button next to the title", async () => {
+    const user = userEvent.setup();
+    render(<AddCitationDialog />);
+    const info = screen.getByRole("button", { name: enCommon.labels.about.replace("{{title}}", copy.title) });
+    await user.hover(info);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(copy.privacyNote);
+  });
+
   it("offers the example lookups before anything is typed", () => {
     render(<AddCitationDialog />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText(copy.title)).toBeInTheDocument();
     expect(screen.getByText(copy.hint)).toBeInTheDocument();
-    expect(screen.getByText(copy.privacyNote)).toBeInTheDocument();
+    expect(screen.queryByText(copy.privacyNote)).not.toBeInTheDocument();
     for (const label of [
       copy.examples.doi,
       copy.examples.arxiv,
@@ -77,7 +85,7 @@ describe("AddCitationDialog", () => {
     await user.click(screen.getByText(`${copy.examples.arxiv}:`));
     expect(mocks.resolveCitation).toHaveBeenCalledWith("1706.03762");
     expect(await screen.findByLabelText(copy.citationKey)).toHaveValue("a");
-    expect(screen.getByText("@article{a}")).toBeInTheDocument();
+    expect(document.querySelector("code[data-language=bibtex]")).toHaveTextContent("@article{a}");
   });
 
   it("reports a lookup error", async () => {

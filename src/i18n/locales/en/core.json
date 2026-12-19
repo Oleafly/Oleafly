@@ -227,14 +227,6 @@
     "zipSaveFailed": "Could not save ZIP archive.",
     "zipSaved": "Saved .zip"
   },
-  "inlineAi": {
-    "concise": "Make concise",
-    "expand": "Expand",
-    "fixSource": "Fix source",
-    "grammar": "Fix grammar",
-    "improve": "Improve",
-    "translate": "Translate"
-  },
   "intelligence": {
     "analysisFailed": "Current-revision project analysis failed.",
     "analyzing": "Project intelligence is analyzing the current revision.",

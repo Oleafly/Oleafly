@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const { streamText } = vi.hoisted(() => ({ streamText: vi.fn() }));
 vi.mock("@/lib/agent-backend", () => ({ streamText }));
 
-import { instructionBlock, runInlineCompletion, PRESETS } from "./ai-inline";
+import { instructionBlock, referenceQuery, runInlineCompletion } from "./ai-inline";
 import { LATEX_ENGINE } from "./document-engine";
 
 type StreamArgs = {
@@ -142,23 +142,26 @@ describe("runInlineCompletion", () => {
     expect((streamText.mock.calls[0][0] as StreamArgs).signal).toBe(controller.signal);
   });
 
-  it("adds the picked saved instructions after the request", async () => {
-    streamText.mockResolvedValue("");
-    await runInlineCompletion({
-      instruction: "Make it concise",
-      saved: ["Keep the formatting.", "  ", "Don't change quoted text.\nNot even punctuation."],
-      selection: "y",
-    });
-
-    const { user } = streamText.mock.calls[0][0] as StreamArgs;
-    expect(user).toContain(
-      "Instruction: Make it concise\n\nAlso follow these instructions:\n- Keep the formatting.\n- Don't change quoted text.\n  Not even punctuation.",
-    );
+  it("labels the typed request as the instruction", () => {
+    expect(instructionBlock("  Shorten ")).toBe("Instruction: Shorten");
   });
 
-  it("runs the saved instructions alone when nothing was typed", () => {
-    expect(instructionBlock("  ", ["Only fix grammar."])).toBe("Instructions:\n- Only fix grammar.");
-    expect(instructionBlock("Shorten", [])).toBe("Instruction: Shorten");
+  it("refines the last revision and sends the chosen model and effort", async () => {
+    streamText.mockResolvedValue("");
+    await runInlineCompletion({
+      instruction: "Shorter",
+      selection: "the original",
+      previous: "the first rewrite",
+      model: { provider_id: "ollama", model_id: "qwen3:8b" },
+      effort: "low",
+    });
+
+    const args = streamText.mock.calls[0][0] as StreamArgs & { model?: unknown; effort?: unknown };
+    expect(args.user).toContain("Selected text to edit:\nthe original");
+    expect(args.user).toContain("Your last revision of the selected text:\nthe first rewrite\n\nRevise your last revision.");
+    expect(args.user.indexOf("Your last revision")).toBeLessThan(args.user.indexOf("Instruction: Shorter"));
+    expect(args.model).toEqual({ provider_id: "ollama", model_id: "qwen3:8b" });
+    expect(args.effort).toBe("low");
   });
 
   it("follows the custom instructions from Settings without letting them change the output rules", async () => {
@@ -180,9 +183,16 @@ describe("runInlineCompletion", () => {
     const { system } = streamText.mock.calls[0][0] as StreamArgs;
     expect(system).not.toContain("USER_PREFERENCES");
   });
+});
 
-  it("offers presets that cover the common edits", () => {
-    expect(PRESETS.map((p) => p.id)).toContain("improve");
-    expect(PRESETS.map((p) => p.id)).toContain("grammar");
+describe("referenceQuery", () => {
+  it("asks for keywords and keeps only the first clean line", async () => {
+    streamText.mockResolvedValue('```\n"build time variability median benchmarking"\nextra line\n```');
+    const query = await referenceQuery({ selection: "We timed each compile five times." });
+    expect(query).toBe("build time variability median benchmarking");
+    const args = streamText.mock.calls[0][0] as StreamArgs & { timeoutMs?: number };
+    expect(args.system).toContain("search query");
+    expect(args.user).toBe("Passage:\nWe timed each compile five times.");
+    expect(args.timeoutMs).toBeGreaterThan(0);
   });
 });

@@ -231,14 +231,6 @@
     "zipSaveFailed": "No se pudo guardar el archivo ZIP.",
     "zipSaved": "Se guardó el .zip"
   },
-  "inlineAi": {
-    "concise": "Resumir",
-    "expand": "Ampliar",
-    "fixSource": "Corregir el código",
-    "grammar": "Corregir la gramática",
-    "improve": "Mejorar",
-    "translate": "Traducir"
-  },
   "intelligence": {
     "analysisFailed": "Falló el análisis del proyecto en la revisión actual.",
     "analyzing": "La inteligencia del proyecto está analizando la revisión actual.",

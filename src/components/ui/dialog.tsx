@@ -2,7 +2,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { InsideModal, useInsideModalShell } from "@/components/ui/modal-shell-context";
-import { useModalLayer } from "@/components/ui/use-modal-accessibility";
+import { initialFocusTarget, useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ const DialogContent = React.forwardRef<
     overlayClassName?: string;
     closeDisabled?: boolean;
   }
->(({ className, overlayClassName, closeDisabled, children, onEscapeKeyDown, onInteractOutside, ...props }, ref) => {
+>(({ className, overlayClassName, closeDisabled, children, onEscapeKeyDown, onInteractOutside, onOpenAutoFocus, ...props }, ref) => {
   const covered = React.useContext(DialogLayerContext);
   const aboveShell = useInsideModalShell() && "z-[120]";
   return (
@@ -58,9 +58,16 @@ const DialogContent = React.forwardRef<
       <DialogOverlay className={cn(aboveShell, overlayClassName)} />
       <DialogPrimitive.Content
         ref={ref}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event);
+          if (event.defaultPrevented || !(event.currentTarget instanceof HTMLElement)) return;
+          event.preventDefault();
+          initialFocusTarget(event.currentTarget).focus({ preventScroll: true });
+        }}
         onEscapeKeyDown={(event) => {
           onEscapeKeyDown?.(event);
-          if (covered?.()) event.preventDefault();
+          const inner = event.target instanceof Element && event.target.closest("[data-modal-escape-inner]") !== null;
+          if (inner || covered?.()) event.preventDefault();
         }}
         onInteractOutside={(event) => {
           onInteractOutside?.(event);

@@ -469,7 +469,7 @@ CITATIONANCHOR
     "Cite from project",
   );
   await tauriPage
-    .getByText("Find and add a new citation…", { exact: true })
+    .getByText("Find and add a new citation", { exact: true })
     .click();
   await expect(
     tauriPage.locator(
