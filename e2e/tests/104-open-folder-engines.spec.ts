@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures";
-import { compileAndWait, expectCompiledPdfAbsent, expectCompiledPdfContains } from "../helpers";
+import { compileAndWait, expectCompiledPdfAbsent, expectCompiledPdfContains, showView } from "../helpers";
 import {
   expectFolderUnchanged,
   expectMainDocument,
@@ -8,7 +8,6 @@ import {
   goToLibrary,
   openFolder,
   openedState,
-  showSplitView,
   snapshotFolder,
   waitForCompileSuccess,
   waitForPdfPage,
@@ -30,7 +29,7 @@ test("a Typst-only folder opens with the Typst engine and compiles", async ({ ta
   expect(opened.engine).toBe("typst");
   await expectMainDocument(page, "main.typ");
 
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await waitForPdfPage(page);
   await expectCompiledPdfContains(page, "Typst opened in place.");
@@ -52,7 +51,7 @@ test("a Markdown-only folder opens with the Markdown engine and compiles", async
   expect(opened.engine).toBe("markdown");
   await expectMainDocument(page, "paper.md");
 
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await waitForPdfPage(page);
   await expectCompiledPdfContains(page, "Markdown opened in place.");
@@ -87,7 +86,7 @@ test("a TeX root comment in an opened folder compiles the root it declares", asy
   await expect(picker).toHaveCount(0, { timeout: 20_000 });
   await expect.poll(async () => (await openedState(page)).mainDoc).toBe("main.tex");
 
-  await showSplitView(page);
+  await showView(page, "split");
   await compileAndWait(page);
   await expectCompiledPdfContains(page, "STOREDMAINMARK");
 

@@ -20,6 +20,8 @@ const CHIP_COMMANDS: Record<string, string> = {
   Input: "input",
 };
 
+const STRUCTURE_CHIPS = new Set(["label", "include", "input"]);
+
 const PANEL_ENVIRONMENTS = new Set(["abstract", "figure", "table", "verbatim", "lstlisting"]);
 const QUOTE_ENVIRONMENTS = new Set(["quote", "quotation", "quoting", "displayquote"]);
 const CLASS_SAFE = /^[A-Za-z][\w-]*$/u;
@@ -40,7 +42,13 @@ function commandMarks(state: EditorState, node: SyntaxNodeRef): Range<Decoration
   const chip = CHIP_COMMANDS[command.type.name];
   if (chip) {
     return node.to > node.from
-      ? [Decoration.mark({ class: `ofl-visual-chip ofl-visual-chip-${chip}`, inclusive: true }).range(node.from, node.to)]
+      ? [
+          Decoration.mark({
+            class: `ofl-visual-chip ofl-visual-chip-${chip}`,
+            inclusive: true,
+            ...(STRUCTURE_CHIPS.has(chip) ? { attributes: { "data-selection": "none" } } : {}),
+          }).range(node.from, node.to),
+        ]
       : [];
   }
   const ctrlSeq = command.getChild("$CtrlSeq");

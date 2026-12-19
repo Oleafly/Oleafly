@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArchiveRestore,
@@ -22,10 +23,12 @@ import {
   Pencil,
   RotateCcw,
   Save,
+  Settings,
   ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
+import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { Badge } from "@/components/ui/badge";
 import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/empty";
@@ -312,14 +315,18 @@ function CheckpointFileRows({ state }: Readonly<{ state: FileState | undefined }
   return (
     <ul className="list-none space-y-1 p-0">
       {state.files.map((file) => (
-        <li key={file.path} className="flex flex-wrap items-center gap-1.5 text-[0.6875rem]">
-          <span className="min-w-0 select-text break-all font-mono">{checkpointFileName(file)}</span>
-          <span className="text-muted-foreground">{formatBytes(file.bytes)}</span>
+        <li key={file.path} className="flex items-center gap-1.5 text-[0.6875rem]">
+          <Tooltip label={checkpointFileName(file)} className="min-w-0 flex-1">
+            <span className="block select-text truncate font-mono">{checkpointFileName(file)}</span>
+          </Tooltip>
           {file.stored ? null : (
-            <Badge variant="outline" className="px-1.5 py-0 text-[0.625rem]">
+            <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[0.625rem]">
               {t(($) => $.editor.checkpoints.files.notStored)}
             </Badge>
           )}
+          <Badge variant="muted" size="sm" className="shrink-0 tabular-nums">
+            {formatBytes(file.bytes)}
+          </Badge>
         </li>
       ))}
     </ul>
@@ -384,25 +391,24 @@ function FileList({ id, label, state, busy, onRetry, onSaveFile }: Readonly<File
           key={file.path}
           data-testid="checkpoint-file"
           data-path={file.path}
-          className="flex items-start gap-3 border-b px-3 py-2 last:border-b-0"
+          className="flex min-h-10 items-center gap-2 border-b px-3 py-1.5 last:border-b-0"
         >
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="truncate font-mono text-xs" title={checkpointFileName(file)}>
-                {checkpointFileName(file)}
-              </span>
-              {file.stored ? null : (
-                <Badge variant="outline" className="px-1.5 py-0 text-[0.625rem]">
-                  {t(($) => $.editor.checkpoints.files.notStored)}
-                </Badge>
-              )}
-            </div>
-            <p className="mt-0.5 text-[0.6875rem] text-muted-foreground">{formatBytes(file.bytes)}</p>
-          </div>
+          <Tooltip label={checkpointFileName(file)} className="min-w-0 flex-1">
+            <span className="block truncate font-mono text-xs">{checkpointFileName(file)}</span>
+          </Tooltip>
+          {file.stored ? null : (
+            <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[0.625rem]">
+              {t(($) => $.editor.checkpoints.files.notStored)}
+            </Badge>
+          )}
+          <Badge variant="muted" size="sm" className="shrink-0 tabular-nums">
+            {formatBytes(file.bytes)}
+          </Badge>
           {canSaveFile(file) ? (
             <Button
               variant="ghost"
               size="sm"
+              className="shrink-0"
               disabled={busy}
               aria-label={t(($) => $.editor.checkpoints.files.savePdfFor, {
                 name: checkpointFileName(file),
@@ -861,7 +867,8 @@ function CheckpointSourceAction({
 export function CheckpointsPanel({
   onBusyChange,
   source,
-}: Readonly<{ onBusyChange?: (busy: boolean) => void; source?: CheckpointSource }>) {
+  actionSlot,
+}: Readonly<{ onBusyChange?: (busy: boolean) => void; source?: CheckpointSource; actionSlot?: HTMLElement | null }>) {
   const { t } = useTranslation(["common", "editor"]);
   const displayPath = useDisplayPath();
   const versioningOpen = useSettingsStore((state) => state.versioningOpen);
@@ -1769,7 +1776,7 @@ export function CheckpointsPanel({
 
   const renderAdvancedPanel = () => {
     return (
-      <Collapse open={advancedOpen} id="checkpoints-advanced-panel" className="mt-3 space-y-3">
+      <>
         <AdvancedCard
           id="overview"
           title={t(($) => $.editor.checkpoints.overview.title)}
@@ -1888,23 +1895,42 @@ export function CheckpointsPanel({
             </Button>
           </div>
         </AdvancedCard>
-      </Collapse>
+      </>
+    );
+  };
+
+  const toggleAdvanced = (next: boolean) => {
+    if (!next) {
+      setConfirmation((current) => (current && "snapshotRoot" in current ? current : null));
+    }
+    setAdvancedOpen(next);
+  };
+
+  const sourceAction = (
+    <CheckpointSourceAction
+      source={source}
+      busy={busy}
+      saving={busyAction === "save"}
+      onSave={() => void saveVersion()}
+    />
+  );
+
+  const renderSourceAction = () => {
+    if (actionSlot) return createPortal(sourceAction, actionSlot);
+    if (actionSlot === null) return null;
+    return (
+      <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-3">
+        <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+          {source?.summary ?? t(($) => $.editor.checkpoints.panel.summary)}
+        </p>
+        {sourceAction}
+      </div>
     );
   };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-3">
-        <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-          {source?.summary ?? t(($) => $.editor.checkpoints.panel.summary)}
-        </p>
-        <CheckpointSourceAction
-          source={source}
-          busy={busy}
-          saving={busyAction === "save"}
-          onSave={() => void saveVersion()}
-        />
-      </div>
+      {renderSourceAction()}
       {captureNotice ? (
         <p
           data-testid="checkpoint-capture-notice"
@@ -1917,31 +1943,26 @@ export function CheckpointsPanel({
       <div data-checkpoint-scroller className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {renderTimeline()}
 
-        <div className="mt-4 border-t px-2 pt-3">
-          <button
-            type="button"
-            data-testid="checkpoints-advanced"
-            aria-expanded={advancedOpen}
-            aria-controls={advancedOpen ? "checkpoints-advanced-panel" : undefined}
-            onClick={() => {
-              if (advancedOpen) {
-                setConfirmation((current) =>
-                  current && "snapshotRoot" in current ? current : null,
-                );
-              }
-              setAdvancedOpen(!advancedOpen);
-            }}
-            className="inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            <ChevronRight
-              aria-hidden
-              className={cn("size-3 transition-transform", advancedOpen && "rotate-90")}
-            />
-            {t(($) => $.editor.checkpoints.panel.advanced)}
-          </button>
-
+        <CollapsibleSection
+          id="checkpoints-advanced"
+          className="mx-2 mt-4 rounded-xl bg-card/60"
+          open={advancedOpen}
+          onOpenChange={toggleAdvanced}
+          leading={
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Settings aria-hidden className="size-4" />
+            </span>
+          }
+          title={t(($) => $.editor.checkpoints.panel.advanced)}
+          description={[
+            t(($) => $.editor.checkpoints.overview.title),
+            t(($) => $.editor.checkpoints.storage.title),
+            t(($) => $.editor.checkpoints.archive.title),
+            t(($) => $.editor.checkpoints.maintenance.title),
+          ].join(" · ")}
+        >
           {renderAdvancedPanel()}
-        </div>
+        </CollapsibleSection>
       </div>
     </div>
   );

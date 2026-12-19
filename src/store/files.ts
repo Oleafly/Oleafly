@@ -1442,18 +1442,25 @@ async function preloadBibliographies(
   const bibliographies = tree.filter(
     (entry) => !entry.is_dir && !entry.placeholder && entry.path.endsWith(".bib"),
   );
-  for (const bibliography of bibliographies) {
-    try {
-      const { content, snapshot } = await readDiskText(id, bibliography.path);
-      if (superseded()) return;
-      rememberDiskSnapshot(id, bibliography.path, snapshot);
-      set((state) => ({
-        files: { ...state.files, [bibliography.path]: { content, dirty: false } },
-      }));
-    } catch (error) {
-      void logError("preload bibliography", error);
-    }
-  }
+  const reads = await Promise.all(
+    bibliographies.map((bibliography) =>
+      readDiskText(id, bibliography.path).then(
+        (read) => ({ path: bibliography.path, ...read }),
+        (error: unknown) => {
+          void logError("preload bibliography", error);
+          return null;
+        },
+      ),
+    ),
+  );
+  const loaded = reads.filter((read) => read !== null);
+  if (loaded.length === 0 || superseded()) return;
+  for (const { path, snapshot } of loaded) rememberDiskSnapshot(id, path, snapshot);
+  set((state) => {
+    const files = { ...state.files };
+    for (const { path, content } of loaded) files[path] = { content, dirty: false };
+    return { files };
+  });
 }
 
 function releaseIdleAgents(projectId: string): void {

@@ -5,6 +5,11 @@ resolver = "2"
 [workspace.dependencies]
 tempfile = "3.27"
 
+# Project fingerprints hash every source file on each compile and on every
+# project open, and unoptimised SHA-256 takes seconds on a large project.
+[profile.dev.package.sha2]
+opt-level = 3
+
 [profile.release]
 opt-level = "s"
 lto = true

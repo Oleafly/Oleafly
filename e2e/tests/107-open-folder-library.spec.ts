@@ -1,7 +1,7 @@
 import { renameSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, reloadNativePage } from "../fixtures";
-import { chooseAppSelectOption, createBlankProject, libraryCardNames } from "../helpers";
+import { chooseAppSelectOption, createBlankProject, libraryCardNames, showView } from "../helpers";
 import {
   expectFolderUnchanged,
   expectNoOleaflyFootprint,
@@ -11,7 +11,6 @@ import {
   goToLibrary,
   loadedChatMessages,
   openFolder,
-  showSplitView,
   snapshotFolder,
   startChat,
   trustFromBanner,
@@ -81,7 +80,7 @@ test("the library shows an opened folder as an external card and filters by loca
   const folder = fixtures.make(CARD, { "main.tex": article("Card paper body.") });
   const before = snapshotFolder(folder);
   await openFolder(page, folder);
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await goToLibrary(page);
 

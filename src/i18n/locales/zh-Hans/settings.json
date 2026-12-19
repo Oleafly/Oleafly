@@ -957,14 +957,8 @@
         "label": "粘性滚动"
       },
       "theme": {
-        "dark": {
-          "description": "应用为深色时使用的编辑器主题。",
-          "label": "深色模式主题"
-        },
-        "light": {
-          "description": "应用为浅色时使用的编辑器主题。",
-          "label": "浅色模式主题"
-        }
+        "description": "为浅色模式和深色模式各选一个编辑器主题。编辑器显示与应用相符的那一个。",
+        "label": "编辑器主题"
       },
       "colors": {
         "description": "可以更改编辑器主题中的任意颜色。更改会按主题分别保存。",
@@ -1091,6 +1085,15 @@
       "keepVisualMode": {
         "description": "在可视化模式下，从大纲、引用或问题跳转时，目标文件也会以可视化模式打开。关闭后，跳转会切换到代码模式。",
         "label": "保持可视化模式"
+      },
+      "modeSwitch": {
+        "description": "在编辑器上方以文字、图标或两者显示代码和可视化按钮。",
+        "label": "代码/可视化切换",
+        "options": {
+          "both": "两者",
+          "icons": "图标",
+          "labels": "文字"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2615,9 +2618,17 @@
         "description": "显示或隐藏项目侧边栏。",
         "label": "切换侧边栏"
       },
+      "toggleEditor": {
+        "label": "切换编辑器",
+        "description": "显示或隐藏编辑器。"
+      },
       "togglePreview": {
         "label": "切换 PDF 预览",
         "description": "在编辑器旁显示或隐藏 PDF，禅模式下也可用。"
+      },
+      "toggleAssistant": {
+        "label": "切换 AI 助手",
+        "description": "显示或隐藏 AI 助手。"
       },
       "toggleTerminal": {
         "description": "显示或隐藏项目终端。",

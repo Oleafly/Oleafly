@@ -977,14 +977,8 @@
         "label": "Desplazamiento fijo"
       },
       "theme": {
-        "dark": {
-          "description": "El tema del editor cuando la aplicación está en modo oscuro.",
-          "label": "Tema en modo oscuro"
-        },
-        "light": {
-          "description": "El tema del editor cuando la aplicación está en modo claro.",
-          "label": "Tema en modo claro"
-        }
+        "description": "Elige un tema del editor para el modo claro y otro para el modo oscuro. El editor muestra el que coincide con la aplicación.",
+        "label": "Tema del editor"
       },
       "colors": {
         "description": "Cambia cualquier color de un tema del editor. Los cambios se guardan para cada tema.",
@@ -1111,6 +1105,15 @@
       "keepVisualMode": {
         "description": "Si estás en el modo Visual, al saltar desde el esquema, una referencia o un problema, el archivo también se abre en el modo Visual. Si está desactivado, el salto cambia a Código.",
         "label": "Seguir en el modo Visual"
+      },
+      "modeSwitch": {
+        "description": "Muestra los botones Código y Visual encima del editor como texto, iconos o ambos.",
+        "label": "Selector de Código y Visual",
+        "options": {
+          "both": "Ambos",
+          "icons": "Iconos",
+          "labels": "Texto"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2663,9 +2666,17 @@
         "description": "Muestra u oculta la barra lateral del proyecto.",
         "label": "Alternar la barra lateral"
       },
+      "toggleEditor": {
+        "label": "Alternar el editor",
+        "description": "Muestra u oculta el editor."
+      },
       "togglePreview": {
         "label": "Alternar la vista previa del PDF",
         "description": "Muestra u oculta el PDF junto al editor, también en el modo Zen."
+      },
+      "toggleAssistant": {
+        "label": "Alternar el asistente de IA",
+        "description": "Muestra u oculta el asistente de IA."
       },
       "toggleTerminal": {
         "description": "Muestra u oculta el terminal del proyecto.",

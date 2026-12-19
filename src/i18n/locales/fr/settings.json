@@ -977,14 +977,8 @@
         "label": "Défilement ancré"
       },
       "theme": {
-        "dark": {
-          "description": "Le thème de l'éditeur quand l'application est sombre.",
-          "label": "Thème en mode sombre"
-        },
-        "light": {
-          "description": "Le thème de l'éditeur quand l'application est claire.",
-          "label": "Thème en mode clair"
-        }
+        "description": "Choisissez un thème d'éditeur pour le mode clair et un autre pour le mode sombre. L'éditeur affiche celui qui correspond à l'application.",
+        "label": "Thème de l'éditeur"
       },
       "colors": {
         "description": "Modifiez n'importe quelle couleur d'un thème de l'éditeur. Les modifications sont conservées pour chaque thème.",
@@ -1111,6 +1105,15 @@
       "keepVisualMode": {
         "description": "Quand vous êtes en mode Visuel, un saut depuis le plan, une référence ou un problème ouvre aussi le fichier en mode Visuel. Si l'option est désactivée, le saut passe en mode Code.",
         "label": "Rester en mode Visuel"
+      },
+      "modeSwitch": {
+        "description": "Afficher les boutons Code et Visuel au-dessus de l'éditeur sous forme de texte, d'icônes ou des deux.",
+        "label": "Sélecteur Code et Visuel",
+        "options": {
+          "both": "Les deux",
+          "icons": "Icônes",
+          "labels": "Texte"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2663,9 +2666,17 @@
         "description": "Afficher ou masquer la barre latérale du projet.",
         "label": "Afficher ou masquer la barre latérale"
       },
+      "toggleEditor": {
+        "label": "Afficher ou masquer l'éditeur",
+        "description": "Afficher ou masquer l'éditeur."
+      },
       "togglePreview": {
         "label": "Afficher ou masquer l'aperçu PDF",
         "description": "Affiche ou masque le PDF à côté de l'éditeur, y compris en mode Zen."
+      },
+      "toggleAssistant": {
+        "label": "Afficher ou masquer l'assistant IA",
+        "description": "Afficher ou masquer l'assistant IA."
       },
       "toggleTerminal": {
         "description": "Afficher ou masquer le terminal du projet.",

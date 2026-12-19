@@ -1580,6 +1580,35 @@ describe("restore from the on-disk compile fingerprint", () => {
     expect(useCompileStore.getState().pdfBytes).toBeNull();
   });
 
+  it("gives way to a compile that starts while the fingerprint is checked", async () => {
+    const validation = deferred<ReturnType<typeof validRecord>>();
+    mocks.validateCompileFingerprint.mockReturnValue(validation.promise);
+    mocks.readCompiledPdf.mockResolvedValue(pdfBuffer());
+    const compile = deferred<CompileResult>();
+    mocks.compileProject.mockReturnValue(compile.promise);
+
+    const restoring = useCompileStore.getState().restoreFromDisk("project", "main.tex");
+    const compiling = useCompileStore.getState().recompile();
+    await vi.waitFor(() => expect(mocks.compileProject).toHaveBeenCalledOnce());
+    validation.resolve(validRecord());
+
+    expect(await restoring).toBe(false);
+    expect(useCompileStore.getState().status).toBe("compiling");
+    compile.resolve({
+      ok: false,
+      has_pdf: false,
+      log: "! Undefined control sequence.",
+      errors: [{ file: "main.tex", line: 3, message: "Undefined control sequence." }],
+      synctex_path: null,
+      out_dir: null,
+      compile_time_ms: 1,
+    } as CompileResult);
+    await compiling;
+
+    expect(useCompileStore.getState().status).toBe("error");
+    expect(useCompileStore.getState().pdfBytes).toBeNull();
+  });
+
   it("never overwrites an existing checkpoint", async () => {
     useCompileStore.setState({
       lastCompileCheckpoint: {

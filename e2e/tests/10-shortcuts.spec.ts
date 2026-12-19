@@ -1,11 +1,11 @@
 import { expect, test } from "../fixtures";
-import { caretIn, openProject, pressGlobal, waitLong } from "../helpers";
+import { caretIn, openProject, pressGlobal, showView, waitLong } from "../helpers";
 
 test("Cmd+Enter compiles and Cmd+Shift+J forward-SyncTeX highlights the PDF", async ({
   tauriPage,
 }) => {
   await openProject(tauriPage, "E2E Doc");
-  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(tauriPage, "split");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await expect(tauriPage.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", {
     timeout: 120_000,
@@ -66,7 +66,7 @@ async function viewMode(page: Parameters<typeof pressGlobal>[0]): Promise<string
   );
 }
 
-test("Cmd+Option+P shows and hides the PDF beside the editor", async ({ tauriPage }) => {
+test("Cmd+Option+V shows and hides the PDF beside the editor", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await tauriPage.evaluate(
@@ -75,9 +75,9 @@ test("Cmd+Option+P shows and hides the PDF beside the editor", async ({ tauriPag
       return 1;
     })`,
   );
-  await pressGlobal(tauriPage, "p", { meta: true, alt: true });
+  await pressGlobal(tauriPage, "v", { meta: true, alt: true });
   await expect.poll(async () => await viewMode(tauriPage), { timeout: 10_000 }).toBe("split");
-  await pressGlobal(tauriPage, "p", { meta: true, alt: true });
+  await pressGlobal(tauriPage, "v", { meta: true, alt: true });
   await expect.poll(async () => await viewMode(tauriPage), { timeout: 10_000 }).toBe("editor");
 });
 

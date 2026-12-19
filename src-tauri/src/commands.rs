@@ -321,6 +321,7 @@ pub(crate) struct CompiledRecord {
     pub(crate) output_revision: Option<u64>,
     pub(crate) compile_time_ms: u64,
     pub(crate) log: String,
+    pub(crate) started_ns: Option<i64>,
 }
 
 pub(crate) fn record_compile_output(record: CompiledRecord) {
@@ -332,6 +333,7 @@ pub(crate) fn record_compile_output(record: CompiledRecord) {
         output_revision,
         compile_time_ms,
         log,
+        started_ns,
     } = record;
     let record_project = project_id.clone();
     let record_engine = engine.clone();
@@ -345,34 +347,46 @@ pub(crate) fn record_compile_output(record: CompiledRecord) {
             compile_time_ms,
         );
     });
-    if let (true, Some(output_id), Some(output_revision)) = (
-        crate::compile_fingerprint::PERSIST_ENABLED,
-        output_id,
-        output_revision,
-    ) {
-        tauri::async_runtime::spawn_blocking(move || {
-            let Ok(_worktree) = crate::worktree_lock::ProjectWorktreeLock::shared(&project_id)
-            else {
-                return;
-            };
-            let Ok(Some(root)) = compile_fingerprint_root(&project_id) else {
-                return;
-            };
-            let compiled_at_ms = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|elapsed| elapsed.as_millis() as u64)
-                .unwrap_or(0);
-            let _ = crate::compile_fingerprint::persist_after_compile(
-                &root,
-                &main_doc,
-                &engine,
-                &output_id,
-                output_revision,
-                compiled_at_ms,
-                &log,
-            );
-        });
-    }
+    let (Some(output_id), Some(output_revision), Some(started_ns)) =
+        (output_id, output_revision, started_ns)
+    else {
+        crate::compile_fingerprint::cancel_persist(&project_id);
+        return;
+    };
+    let compiled_at_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as u64)
+        .unwrap_or(0);
+    let ticket = crate::compile_fingerprint::claim_persist(&project_id);
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(crate::compile_fingerprint::PERSIST_QUIET).await;
+        if !crate::compile_fingerprint::persist_is_current(&project_id, ticket) {
+            return;
+        }
+        let _ = tauri::async_runtime::spawn_blocking(move || {
+            let current = || crate::compile_fingerprint::persist_is_current(&project_id, ticket);
+            if let (Ok(_worktree), Ok(Some(root))) = (
+                crate::worktree_lock::ProjectWorktreeLock::shared(&project_id),
+                compile_fingerprint_root(&project_id),
+            ) {
+                let _ = crate::compile_fingerprint::persist_after_compile(
+                    &root,
+                    &crate::compile_fingerprint::CompiledOutput {
+                        main_document: &main_doc,
+                        engine_id: &engine,
+                        output_id: &output_id,
+                        output_revision,
+                        compiled_at_ms,
+                        started_ns,
+                        log: &log,
+                    },
+                    &current,
+                );
+            }
+            crate::compile_fingerprint::release_persist(&project_id, ticket);
+        })
+        .await;
+    });
 }
 
 #[tauri::command]
@@ -532,6 +546,7 @@ pub async fn compile_project(
             output_revision: result.output_revision,
             compile_time_ms: result.compile_time_ms,
             log: result.log.clone(),
+            started_ns: Some(started_ns),
         });
         if root.engine == meta.engine {
             crate::checkpoint_publication::schedule_after_successful_compile(
@@ -1596,12 +1611,16 @@ mod tests {
         std::fs::write(folder.join("main.tex"), b"\\documentclass{article}").unwrap();
         crate::compile_fingerprint::persist_after_compile(
             &folder,
-            "main.tex",
-            "latex",
-            "pdf-v1:1:aa",
-            1,
-            1,
-            "log",
+            &crate::compile_fingerprint::CompiledOutput {
+                main_document: "main.tex",
+                engine_id: "latex",
+                output_id: "pdf-v1:1:aa",
+                output_revision: 1,
+                compiled_at_ms: 1,
+                started_ns: i64::MAX,
+                log: "log",
+            },
+            &|| true,
         )
         .unwrap();
         assert!(

@@ -79,6 +79,8 @@ class FakeClient implements LifecycleLanguageServiceClient {
   stopGate: Promise<void> | undefined;
   replaceGate: Promise<void> | undefined;
   closeGate: Promise<void> | undefined;
+  replacing = 0;
+  closing = 0;
   saveDocument?: (uri: string) => Promise<void>;
   didChangeWatchedFiles?: (params: DidChangeWatchedFilesParams) => Promise<void>;
   changeConfiguration?: (settings: JsonValue) => Promise<void>;
@@ -168,6 +170,7 @@ class FakeClient implements LifecycleLanguageServiceClient {
     text: string,
     projectRevision = this.projectRevision,
   ): Promise<number> {
+    this.replacing += 1;
     await this.replaceGate;
     this.projectRevision = projectRevision;
     const version = (this.versions.get(uri) ?? 0) + 1;
@@ -185,6 +188,7 @@ class FakeClient implements LifecycleLanguageServiceClient {
   }
 
   async closeDocument(uri: string): Promise<void> {
+    this.closing += 1;
     await this.closeGate;
     this.closes.push(uri);
     this.versions.delete(uri);
@@ -2528,11 +2532,7 @@ describe("LanguageServiceController superseded work", () => {
         },
       }),
     );
-    await vi.waitFor(() =>
-      expect(store.getState().snapshot.languageService.readiness).toBe(
-        "syncing",
-      ),
-    );
+    await vi.waitFor(() => expect(clients[0].closing).toBeGreaterThan(0));
     controller.update(projectB());
     close.resolve();
     await controller.whenIdle();
@@ -2559,11 +2559,7 @@ describe("LanguageServiceController superseded work", () => {
       ...initial,
       files: { ...initial.files, "chapter.tex": { content: "Crash edit" } },
     });
-    await vi.waitFor(() =>
-      expect(store.getState().snapshot.languageService.readiness).toBe(
-        "syncing",
-      ),
-    );
+    await vi.waitFor(() => expect(clients[0].replacing).toBeGreaterThan(0));
     clients[0].exitUnexpectedly();
     replace.resolve();
     await controller.whenIdle();
@@ -2650,11 +2646,7 @@ describe("LanguageServiceController superseded work", () => {
       ...initial,
       files: { ...initial.files, "chapter.tex": { content: "Slow edit" } },
     });
-    await vi.waitFor(() =>
-      expect(store.getState().snapshot.languageService.readiness).toBe(
-        "syncing",
-      ),
-    );
+    await vi.waitFor(() => expect(clients[0].replacing).toBeGreaterThan(0));
     controller.update(projectB());
     replace.resolve();
     await controller.whenIdle();
@@ -3176,9 +3168,30 @@ describe("LanguageServiceController project intelligence", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it("stays ready while an edit syncs to a server that is already ready", async () => {
+    const { controller, store, clients } = harness();
+    const initial = snapshot();
+    controller.update(initial);
+    await controller.whenIdle();
+    expect(store.getState().snapshot.languageService.readiness).toBe("ready");
+    const seen: string[] = [];
+    const unsubscribe = store.subscribe((state) => seen.push(state.snapshot.languageService.readiness));
+
+    controller.update({
+      ...initial,
+      files: { ...initial.files, "chapter.tex": { content: "Typed" } },
+    });
+    await controller.whenIdle();
+    unsubscribe();
+
+    expect(clients[0].changes.map((change) => change.text)).toContain("Typed");
+    expect(seen.every((readiness) => readiness === "ready")).toBe(true);
+    expect(store.getState().snapshot.languageService.readiness).toBe("ready");
+  });
+
   it("skips a symbol request that fires while an edit is still syncing", async () => {
     const request = vi.fn(async () => [] as JsonValue);
-    const { controller, store, clients, scheduler } = intelligenceHarness(
+    const { controller, clients, scheduler } = intelligenceHarness(
       request,
     );
     const initial = snapshot();
@@ -3191,11 +3204,7 @@ describe("LanguageServiceController project intelligence", () => {
       ...initial,
       files: { ...initial.files, "chapter.tex": { content: "Edit" } },
     });
-    await vi.waitFor(() =>
-      expect(store.getState().snapshot.languageService.readiness).toBe(
-        "syncing",
-      ),
-    );
+    await vi.waitFor(() => expect(clients[0].replacing).toBeGreaterThan(0));
     scheduler.runDelay(400);
     expect(request).not.toHaveBeenCalled();
 

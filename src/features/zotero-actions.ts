@@ -120,6 +120,19 @@ export function openZoteroUpdates(): void {
   useZoteroDialogStore.getState().openBulk("update");
 }
 
+export async function addZoteroEntry(hit: ZoteroHit, bibliography: string): Promise<string | null> {
+  const key = citationKeyForHit(hit);
+  try {
+    const result = await ensureZoteroEntries([{ hit, key }], { chooseBibliography: () => Promise.resolve(bibliography) });
+    if (!result.error) return key;
+    toast.error(i18n.t(($) => $.references.zotero.completion.addFailed, { key, detail: result.error }));
+  } catch (error) {
+    void logError("add a Zotero entry", error);
+    toast.error(i18n.t(($) => $.references.zotero.completion.addFailed, { key, detail: describeError(error) }));
+  }
+  return null;
+}
+
 export function insertZoteroCitation(
   hit: ZoteroHit,
   insert: (key: string) => string | null = insertCitationKey,

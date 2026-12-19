@@ -137,7 +137,7 @@ describe("TopToolbar for an opened folder", () => {
   }, 20_000);
 
   it("drops the compile caption when narrow and keeps it when wide", () => {
-    const { toolbar: narrow } = renderToolbarAt(480);
+    const { toolbar: narrow } = renderToolbarAt(400);
     expect(within(narrow).getByTestId("compile-button").querySelector('[data-toolbar-part="compile-label"]'))
       .toHaveAttribute("aria-hidden", "true");
     cleanup();

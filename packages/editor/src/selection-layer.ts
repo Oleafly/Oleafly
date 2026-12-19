@@ -1,6 +1,7 @@
-import type { Extension, SelectionRange } from "@codemirror/state";
+import type { Extension, RangeSet, RangeValue, SelectionRange } from "@codemirror/state";
 import { type BlockInfo, BlockType, Direction, EditorView, RectangleMarker, layer } from "@codemirror/view";
 import { hasRtlText } from "@oleafly/latex/text-direction";
+import { visualModeActive } from "./visual/facets";
 
 const NEWLINE_PX = 8;
 const CORNER = "4px";
@@ -34,6 +35,45 @@ function withBox(runs: Run[], box: Run, split: boolean): Run[] {
   return [...runs.filter((run) => !joins(run)), { left, right }];
 }
 
+function insideWidget(view: EditorView, node: Node): boolean {
+  for (let element = node.parentElement; element && element !== view.contentDOM; element = element.parentElement) {
+    if (element.contentEditable === "false" || element.dataset.selection === "none") return true;
+  }
+  return false;
+}
+
+function insideAtomicRange(view: EditorView, sets: readonly RangeSet<RangeValue>[], node: Node): boolean {
+  const pos = view.posAtDOM(node, 0);
+  let inside = false;
+  for (const set of sets) {
+    set.between(pos, pos + 1, (from, to) => {
+      if (from > pos || to <= pos) return;
+      inside = true;
+      return false;
+    });
+  }
+  return inside;
+}
+
+function textBoxes(view: EditorView, range: Range): DOMRect[] {
+  const owner = view.dom.ownerDocument;
+  const sets = view.state.facet(EditorView.atomicRanges).map((source) => source(view));
+  const root = range.commonAncestorContainer;
+  const walker = owner.createTreeWalker(root.nodeType === Node.TEXT_NODE ? (root.parentNode ?? root) : root, NodeFilter.SHOW_TEXT);
+  const part = owner.createRange();
+  const boxes: DOMRect[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!range.intersectsNode(node) || insideWidget(view, node) || insideAtomicRange(view, sets, node)) continue;
+    const start = node === range.startContainer ? range.startOffset : 0;
+    const end = node === range.endContainer ? range.endOffset : (node.nodeValue?.length ?? 0);
+    if (end <= start) continue;
+    part.setStart(node, start);
+    part.setEnd(node, end);
+    boxes.push(...part.getClientRects());
+  }
+  return boxes;
+}
+
 function textRows(view: EditorView, from: number, to: number, split: boolean): Row[] {
   const range = view.dom.ownerDocument.createRange();
   const start = view.domAtPos(from);
@@ -41,11 +81,13 @@ function textRows(view: EditorView, from: number, to: number, split: boolean): R
   range.setStart(start.node, start.offset);
   range.setEnd(end.node, end.offset);
   const rows: Row[] = [];
-  const boxes = [...range.getClientRects()].filter((box) => box.height > 0).sort((a, b) => a.top - b.top);
+  const textOnly = view.state.facet(visualModeActive);
+  const found = textOnly ? textBoxes(view, range) : [...range.getClientRects()];
+  const boxes = found.filter((box) => box.height > 0).sort((a, b) => a.top - b.top);
   for (const { left, right, top, bottom } of boxes) {
     const row = rows.at(-1);
     if (row && (top + bottom) / 2 < row.bottom) {
-      row.runs = withBox(row.runs, { left, right }, split);
+      row.runs = withBox(row.runs, { left, right }, split || textOnly);
       row.bottom = Math.max(row.bottom, bottom);
     } else rows.push({ runs: [{ left, right }], top, bottom });
   }
@@ -76,8 +118,10 @@ function lineRows(view: EditorView, block: BlockInfo, top: number, bottom: numbe
   const from = Math.max(range.from, block.from);
   const to = Math.min(range.to, block.to);
   const lines = block.from < block.to ? fillHeight(textRows(view, block.from, block.to, false), top, bottom) : [];
+  const textOnly = view.state.facet(visualModeActive);
+  if (lines.length === 0 && block.from < block.to && textOnly) return [];
   const rows = to - from === block.to - block.from ? lines : partRows(view, from, to, lines);
-  if (range.to <= block.to) return rows;
+  if (range.to <= block.to || textOnly) return rows;
   const rtl = view.textDirectionAt(block.from) === Direction.RTL;
   const last = rows.at(-1);
   if (last) {
@@ -102,7 +146,7 @@ function selectedRows(view: EditorView, range: SelectionRange): Row[] {
       const top = y(block.top);
       const bottom = y(block.bottom);
       if (block.type === BlockType.Text) rows.push(...lineRows(view, block, top, bottom, range));
-      else if (range.from <= block.from && range.to >= block.to) {
+      else if (range.from <= block.from && range.to >= block.to && !view.state.facet(visualModeActive)) {
         rows.push({ runs: [{ left: content.left, right: content.right }], top, bottom });
       }
     }

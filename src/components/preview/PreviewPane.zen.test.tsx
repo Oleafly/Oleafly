@@ -159,26 +159,28 @@ beforeEach(() => {
 });
 
 describe("PreviewPane in Zen mode", () => {
-  it("hides the PDF toolbar and keeps the document", async () => {
+  it("keeps the PDF toolbar and puts the Recompile button on it", async () => {
     openProject();
     render(<PreviewPane />);
     await screen.findByTestId("mock-pdf-viewer");
-    expect(await screen.findByTestId("preview-mode-logs")).toBeInTheDocument();
-    expect(screen.getByLabelText(enPreview.zoom.in)).toBeInTheDocument();
+    expect(screen.queryByTestId("zen-compile-button")).not.toBeInTheDocument();
 
     beginZen();
 
-    expect(screen.queryByTestId("preview-mode-logs")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("preview-mode-logs")).toBeInTheDocument();
+    expect(screen.getByLabelText(enPreview.zoom.in)).toBeInTheDocument();
+    expect(screen.getByTestId("zen-compile-button")).toHaveAttribute("data-visible", "true");
     expect(screen.getByTestId("mock-pdf-viewer")).toBeInTheDocument();
   });
 
-  it("brings the toolbar back when Zen mode ends", async () => {
+  it("takes the Recompile button off the toolbar when Zen mode ends", async () => {
     openProject();
     render(<PreviewPane />);
     await screen.findByTestId("mock-pdf-viewer");
     beginZen();
     act(() => useZenStore.getState().end());
     expect(await screen.findByLabelText(enPreview.zoom.in)).toBeInTheDocument();
+    expect(screen.queryByTestId("zen-compile-button")).not.toBeInTheDocument();
   });
 
   it("shows the compile log when the failed-compile pill asks for it, and the PDF again when it is closed", async () => {

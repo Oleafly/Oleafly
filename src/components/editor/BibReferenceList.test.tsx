@@ -4,8 +4,11 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ROW_WINDOW_ITEM } from "@/hooks/use-row-window";
 import enEditor from "@/i18n/locales/en/editor.json" with { type: "json" };
+import { useCitationStore } from "@/store/citation";
 import { useFilesStore } from "@/store/files";
-import { authorLine, BibReferenceList, bibRows } from "./BibReferenceList";
+import { authorLine, bibRows } from "./bib-entries";
+import { BibReferenceList } from "./BibReferenceList";
+import BibViewBar from "./BibViewBar";
 
 const copy = enEditor.bibList;
 
@@ -141,26 +144,36 @@ describe("authorLine", () => {
   });
 });
 
+function View({ path, onReveal }: Readonly<{ path: string; onReveal: (from: number) => void }>) {
+  return (
+    <>
+      <BibViewBar path={path} />
+      <BibReferenceList path={path} onReveal={onReveal} />
+    </>
+  );
+}
+
 describe("BibReferenceList", () => {
   it("lists the file's references, follows edits, filters by search and jumps to an entry", () => {
     const path = open(BIB);
     const onReveal = vi.fn();
-    render(<BibReferenceList path={path} onReveal={onReveal} />);
+    render(<View path={path} onReveal={onReveal} />);
     const list = screen.getByTestId("bib-reference-list");
-    expect(within(list).getByText(countText("count_other", { count: 3 }))).toBeInTheDocument();
+    expect(screen.getByText(countText("count_other", { count: 3 }))).toBeInTheDocument();
     expect(within(list).getByText("Attention is All you Need")).toBeInTheDocument();
-    expect(within(list).getByText("Vaswani et al. · 2017 · NeurIPS")).toBeInTheDocument();
+    expect(within(list).getByText("Vaswani et al. · NeurIPS")).toBeInTheDocument();
+    expect(within(list).getByText("2017")).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole("searchbox", { name: copy.search }), { target: { value: "bahdanau" } });
     expect(within(list).queryByText("Attention is All you Need")).toBeNull();
-    expect(within(list).getByText(countText("matchCount_other", { shown: 1, total: 3 }))).toBeInTheDocument();
+    expect(screen.getByText(countText("matchCount_other", { shown: 1, total: 3 }))).toBeInTheDocument();
     fireEvent.click(within(list).getByText("Neural Machine Translation by Jointly Learning to Align and Translate"));
     expect(onReveal).toHaveBeenCalledWith(BIB.indexOf("@article"));
   });
 
   it("counts against a single reference in the singular", () => {
     const path = open("@misc{only, title = {Only one}}\n");
-    render(<BibReferenceList path={path} onReveal={vi.fn()} />);
+    render(<View path={path} onReveal={vi.fn()} />);
     expect(screen.getByText(countText("count_one", { count: 1 }))).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: copy.search }), { target: { value: "zzz" } });
     expect(screen.getByText(countText("matchCount_one", { shown: 0, total: 1 }))).toBeInTheDocument();
@@ -168,7 +181,7 @@ describe("BibReferenceList", () => {
 
   it("offers to clear a search that matches nothing and puts the caret back in the field", () => {
     const path = open(BIB);
-    render(<BibReferenceList path={path} onReveal={vi.fn()} />);
+    render(<View path={path} onReveal={vi.fn()} />);
     const field = screen.getByRole("searchbox", { name: copy.search });
     fireEvent.change(field, { target: { value: "zzz" } });
     expect(screen.getByText(copy.noMatch)).toBeInTheDocument();
@@ -185,7 +198,7 @@ describe("BibReferenceList", () => {
 
   it("says so when the file has no references", () => {
     const path = open("% nothing here\n");
-    render(<BibReferenceList path={path} onReveal={vi.fn()} />);
+    render(<View path={path} onReveal={vi.fn()} />);
     expect(screen.getByText(copy.empty)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: copy.clearSearch })).toBeNull();
     expect(screen.getByText(countText("count_other", { count: 0 }))).toBeInTheDocument();
@@ -196,7 +209,7 @@ describe("BibReferenceList", () => {
     const path = open(bib);
     const geometry = laidOut();
     const onReveal = vi.fn();
-    const first = render(<BibReferenceList path={path} onReveal={onReveal} />);
+    const first = render(<View path={path} onReveal={onReveal} />);
     fireEvent.change(screen.getByRole("searchbox", { name: copy.search }), { target: { value: "Entry 4" } });
     fireEvent.click(screen.getByText("Entry 45"));
     expect(onReveal).toHaveBeenCalledWith(bib.indexOf("@misc{k45"));
@@ -208,7 +221,7 @@ describe("BibReferenceList", () => {
 
     first.unmount();
     geometry.scrollTop = 0;
-    render(<BibReferenceList path={path} onReveal={onReveal} />);
+    render(<View path={path} onReveal={onReveal} />);
     expect(screen.getByRole("searchbox", { name: copy.search })).toHaveValue("Entry 4");
     expect(screen.getByText(countText("matchCount_other", { shown: 11, total: 60 }))).toBeInTheDocument();
     expect(screen.getByText("Entry 45").closest("button")).toHaveAttribute("aria-current", "true");
@@ -221,12 +234,29 @@ describe("BibReferenceList", () => {
 
   it("keeps each file's search to itself", () => {
     const first = open(BIB);
-    const view = render(<BibReferenceList path={first} onReveal={vi.fn()} />);
+    const view = render(<View path={first} onReveal={vi.fn()} />);
     fireEvent.change(screen.getByRole("searchbox", { name: copy.search }), { target: { value: "bahdanau" } });
     const second = open(BIB);
-    view.rerender(<BibReferenceList path={second} onReveal={vi.fn()} />);
+    view.rerender(<View path={second} onReveal={vi.fn()} />);
     expect(screen.getByRole("searchbox", { name: copy.search })).toHaveValue("");
-    view.rerender(<BibReferenceList path={first} onReveal={vi.fn()} />);
+    view.rerender(<View path={first} onReveal={vi.fn()} />);
     expect(screen.getByRole("searchbox", { name: copy.search })).toHaveValue("bahdanau");
+  });
+
+  it("opens Add citation for this file and the library tools from the bar", () => {
+    const path = open(BIB);
+    render(<View path={path} onReveal={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("bib-add-citation"));
+    expect(useCitationStore.getState()).toMatchObject({ open: true, target: path });
+    act(() => useCitationStore.getState().setOpen(false));
+    fireEvent.click(screen.getByRole("button", { name: copy.import }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("opens the library clean-up from the bar", () => {
+    const path = open(BIB);
+    render(<View path={path} onReveal={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: copy.cleanUp }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

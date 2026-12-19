@@ -957,14 +957,8 @@
         "label": "고정 스크롤"
       },
       "theme": {
-        "dark": {
-          "description": "앱이 어두운 모드일 때의 편집기 테마입니다.",
-          "label": "어두운 모드 테마"
-        },
-        "light": {
-          "description": "앱이 밝은 모드일 때의 편집기 테마입니다.",
-          "label": "밝은 모드 테마"
-        }
+        "description": "라이트 모드용과 다크 모드용 편집기 테마를 하나씩 고르세요. 편집기는 앱에 맞는 쪽을 보여 줍니다.",
+        "label": "편집기 테마"
       },
       "colors": {
         "description": "편집기 테마의 색상을 원하는 대로 바꾸세요. 변경 사항은 테마마다 따로 저장됩니다.",
@@ -1091,6 +1085,15 @@
       "keepVisualMode": {
         "description": "비주얼 모드에서 개요, 참조 또는 문제를 눌러 이동하면 그 파일도 비주얼 모드로 열립니다. 끄면 이동할 때 코드로 전환됩니다.",
         "label": "비주얼 모드 유지"
+      },
+      "modeSwitch": {
+        "description": "편집기 위의 코드 및 비주얼 버튼을 텍스트, 아이콘 또는 둘 다로 표시합니다.",
+        "label": "코드/비주얼 전환",
+        "options": {
+          "both": "둘 다",
+          "icons": "아이콘",
+          "labels": "텍스트"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2615,9 +2618,17 @@
         "description": "프로젝트 사이드바를 표시하거나 숨깁니다.",
         "label": "사이드바 전환"
       },
+      "toggleEditor": {
+        "label": "편집기 전환",
+        "description": "편집기를 표시하거나 숨깁니다."
+      },
       "togglePreview": {
         "label": "PDF 미리보기 전환",
         "description": "편집기 옆의 PDF를 보이거나 숨깁니다. Zen 모드에서도 됩니다."
+      },
+      "toggleAssistant": {
+        "label": "AI 어시스턴트 전환",
+        "description": "AI 어시스턴트를 표시하거나 숨깁니다."
       },
       "toggleTerminal": {
         "description": "프로젝트 터미널을 표시하거나 숨깁니다.",

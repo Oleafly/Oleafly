@@ -1,6 +1,7 @@
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect } from "../fixtures";
+import { showView } from "../helpers";
 import {
   expectFolderUnchanged,
   folderCard,
@@ -8,7 +9,6 @@ import {
   goToLibrary,
   openFolder,
   openedState,
-  showSplitView,
   snapshotFolder,
   waitForCompileSuccess,
 } from "../open-folder";
@@ -85,7 +85,7 @@ test("deleting an open folder shows it as unavailable with Locate", async ({ tau
   const before = snapshotFolder(folder);
 
   await openFolder(page, folder);
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   expectFolderUnchanged(folder, before);
   rmSync(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });

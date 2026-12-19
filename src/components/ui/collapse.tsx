@@ -74,7 +74,7 @@ export function Collapse({
       ref={slide}
       hidden={!shown}
       className={cn(
-        "grid transition-[grid-template-rows]",
+        "grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows]",
         TIMING,
         expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         wrapperClassName,

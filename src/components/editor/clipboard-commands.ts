@@ -1,4 +1,5 @@
 import { selectAll } from "@codemirror/commands";
+import { selectVisualText } from "@oleafly/editor/visual/select-text";
 import type { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { readClipboardText, writeClipboardText } from "@/lib/clipboard";
@@ -69,6 +70,6 @@ export async function pasteClipboard(view: EditorView): Promise<void> {
 }
 
 export function selectAllText(view: EditorView): void {
-  selectAll(view);
+  if (!selectVisualText(view)) selectAll(view);
   view.focus();
 }

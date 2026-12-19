@@ -111,7 +111,7 @@ import { FloatingDock } from "@/components/ui/floating-dock";
 import { ChatPanel } from "@/components/ai/ChatPanel";
 import { AboutModal } from "@/components/layout/AboutModal";
 import { expectEngineChoiceOnOpen, takeEngineChoiceOnOpen } from "@/store/engine-picker";
-import { revealPreviewForCompile, togglePreviewPane } from "@/lib/compile-preview";
+import { revealPreviewForCompile, togglePane, togglePreviewPane } from "@/lib/compile-preview";
 import { TinytexGuards } from "@/components/layout/TinytexGuards";
 import { QuitGuard } from "@/components/layout/QuitGuard";
 import { SaveBlockedDialog } from "@/components/layout/SaveBlockedDialog";
@@ -333,6 +333,9 @@ const WorkspaceSidebar = memo(Sidebar);
 const WorkspaceEditor = memo(Editor);
 const WorkspacePreview = memo(PreviewPane);
 const WorkspaceAssistant = memo(ChatPanel);
+const WorkspaceToolbar = memo(TopToolbar);
+const WorkspaceCommandPalette = memo(CommandPalette);
+const WorkspaceSearchOmnibar = memo(SearchOmnibar);
 
 function LazyModals({ children }: Readonly<{ children: ReactNode }>) {
   return <Suspense fallback={null}>{children}</Suspense>;
@@ -370,7 +373,6 @@ function closeTerminal() {
 }
 
 const WINDOW_WAKE_COALESCE_MS = 1_000;
-const RESTORE_PREVIEW_FROM_FINGERPRINT = false;
 
 // The document editors are contenteditable surfaces (.cm-content,
 // .ProseMirror), so classify them BEFORE the plain-field check; a plain
@@ -506,6 +508,20 @@ function previewDetachedFor(projectId: string | null): boolean {
 function documentEditorShown(): boolean {
   const { viewMode, workspaceHidden } = useSettingsStore.getState();
   return !workspaceHidden && shownViewMode(previewDetachedFor(useFilesStore.getState().projectId), viewMode) !== "pdf";
+}
+
+function paneShortcut(e: KeyboardEvent): "editor" | "assistant" | null {
+  const { toggleEditor, toggleAssistant } = useShortcutStore.getState().bindings;
+  if (matchesShortcut(e, toggleEditor)) return "editor";
+  if (matchesShortcut(e, toggleAssistant)) return "assistant";
+  return null;
+}
+
+function cyclePartFocusFor(e: KeyboardEvent): boolean {
+  const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
+  const backwards = matchesShortcut(e, focusPreviousPart);
+  if (!backwards && !matchesShortcut(e, focusNextPart)) return false;
+  return cyclePaneFocus(backwards);
 }
 
 function AppContent() {
@@ -860,24 +876,27 @@ function AppContent() {
       if (useTourStore.getState().activeTourId) return;
       if (!useFilesStore.getState().projectId || projectCovered()) return;
       if (terminalOwnsKey(e)) return;
-      if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleSidebar)) {
+      const { toggleSidebar, togglePreview, toggleDiffPanel } = useShortcutStore.getState().bindings;
+      const pane = paneShortcut(e);
+      if (matchesShortcut(e, toggleSidebar)) {
         const el = document.activeElement as HTMLElement | null;
         if (el?.closest(".cm-editor") || el?.closest(".ProseMirror") || inVisualForm(el)) return;
         e.preventDefault();
         e.stopPropagation();
         useSettingsStore.getState().toggleTree();
-      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.togglePreview)) {
+      } else if (matchesShortcut(e, togglePreview)) {
         if (!togglePreviewPane()) return;
         e.preventDefault();
         e.stopPropagation();
-      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleDiffPanel)) {
+      } else if (pane) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePane(pane);
+      } else if (matchesShortcut(e, toggleDiffPanel)) {
         e.preventDefault();
         e.stopPropagation();
         void import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel());
-      } else {
-        const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
-        const backwards = matchesShortcut(e, focusPreviousPart);
-        if ((!backwards && !matchesShortcut(e, focusNextPart)) || !cyclePaneFocus(backwards)) return;
+      } else if (cyclePartFocusFor(e)) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -958,10 +977,10 @@ function AppContent() {
           <Library />
         </ErrorBoundary>
         <Contained resetKey={homePage}>
-          <CommandPalette />
+          <WorkspaceCommandPalette />
         </Contained>
         <Contained resetKey={homePage}>
-          <SearchOmnibar />
+          <WorkspaceSearchOmnibar />
         </Contained>
         <GlobalNewProject />
         <LazyModals>
@@ -1053,7 +1072,7 @@ function AppContent() {
         <div className="contents" inert={coversProject(homePage) || undefined}>
           <div hidden={zen} className={zen ? undefined : "contents"}>
             <Contained resetKey={projectId}>
-              <TopToolbar />
+              <WorkspaceToolbar />
             </Contained>
           </div>
           {zen && (
@@ -1137,10 +1156,10 @@ function AppContent() {
         </div>
 
         <Contained resetKey={projectId}>
-          <CommandPalette />
+          <WorkspaceCommandPalette />
         </Contained>
         <Contained resetKey={projectId}>
-          <SearchOmnibar />
+          <WorkspaceSearchOmnibar />
         </Contained>
         <GlobalNewProject />
         <LazyModals>
@@ -1261,8 +1280,8 @@ function OpenCompileKeeper() {
   const analysisProjectId = useProjectAnalysisStore(
     (state) => state.snapshot.identity.projectId,
   );
-  const analysisProjectRevision = useProjectAnalysisStore(
-    (state) => state.snapshot.identity.projectRevision,
+  const analysisRevisionKnown = useProjectAnalysisStore(
+    (state) => state.snapshot.identity.projectRevision > 0,
   );
 
   const tree = useFilesStore((s) => s.tree);
@@ -1273,6 +1292,9 @@ function OpenCompileKeeper() {
   useEffect(() => {
     void openCompileEpoch;
     void mainDocumentLoaded;
+    const analysisProjectRevision = analysisRevisionKnown
+      ? useProjectAnalysisStore.getState().snapshot.identity.projectRevision
+      : 0;
     openCompiledRef.current = resetOpenCompileMarker(projectId, openCompiledRef.current);
     openCompileRetriesRef.current = resetOpenCompileMarker(
       projectId,
@@ -1325,13 +1347,11 @@ function OpenCompileKeeper() {
     const requestedProjectRevision = analysisProjectRevision;
     openCompileInFlightRef.current = requestedProjectId;
     const compileOrRestore = async () => {
-      if (RESTORE_PREVIEW_FROM_FINGERPRINT) {
-        const restored = await useCompileStore
-          .getState()
-          .restoreFromDisk(requestedProjectId, requestedMainDocument)
-          .catch(() => false);
-        if (restored) return undefined;
-      }
+      const restored = await useCompileStore
+        .getState()
+        .restoreFromDisk(requestedProjectId, requestedMainDocument)
+        .catch(() => false);
+      if (restored) return undefined;
       expectEngineChoiceOnOpen(requestedProjectId);
       return recompile({ origin: "automatic" });
     };
@@ -1380,7 +1400,7 @@ function OpenCompileKeeper() {
     });
   }, [
     analysisProjectId,
-    analysisProjectRevision,
+    analysisRevisionKnown,
     compileCheckpoint,
     compileStatus,
     engineLoaded,

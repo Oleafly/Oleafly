@@ -967,14 +967,8 @@
         "label": "Sticky scroll"
       },
       "theme": {
-        "dark": {
-          "description": "The editor theme while the app is dark.",
-          "label": "Theme in dark mode"
-        },
-        "light": {
-          "description": "The editor theme while the app is light.",
-          "label": "Theme in light mode"
-        }
+        "description": "Choose an editor theme for light mode and one for dark mode. The editor shows the one that matches the app.",
+        "label": "Editor theme"
       },
       "colors": {
         "description": "Change any color of an editor theme. Changes are kept for each theme.",
@@ -1101,6 +1095,15 @@
       "keepVisualMode": {
         "description": "While you're in Visual mode, a jump from the outline, a reference or a problem opens the file in Visual mode too. With this off, the jump switches to Code.",
         "label": "Stay in Visual mode"
+      },
+      "modeSwitch": {
+        "description": "Show the Code and Visual buttons above the editor as labels, icons or both.",
+        "label": "Code and Visual switch",
+        "options": {
+          "both": "Both",
+          "icons": "Icons",
+          "labels": "Labels"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2639,9 +2642,17 @@
         "description": "Show or hide the project sidebar.",
         "label": "Toggle sidebar"
       },
+      "toggleEditor": {
+        "label": "Toggle editor",
+        "description": "Show or hide the editor."
+      },
       "togglePreview": {
         "label": "Toggle PDF preview",
         "description": "Show or hide the PDF beside the editor, in Zen mode too."
+      },
+      "toggleAssistant": {
+        "label": "Toggle AI assistant",
+        "description": "Show or hide the AI assistant."
       },
       "toggleTerminal": {
         "description": "Show or hide the project terminal.",

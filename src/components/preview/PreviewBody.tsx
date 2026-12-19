@@ -74,9 +74,9 @@ export interface PreviewBodyProps {
   tab: PreviewTab;
   setTab: (tab: PreviewTab) => void;
   holdTab?: boolean;
-  toolbarHidden?: boolean;
   header?: ReactNode;
   toolbarStart?: ReactNode;
+  toolbarEnd?: ReactNode;
   toolbarProps?: HTMLAttributes<HTMLDivElement>;
   rootProps: HTMLAttributes<HTMLDivElement> & { "data-testid": string; "data-tour"?: string };
   contentProps?: HTMLAttributes<HTMLDivElement> & { "data-tour"?: string };
@@ -696,7 +696,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           }
         />
       )}
-      <PdfSettingsButton onClick={() => host.send({ action: "pdf-settings" })} />
+      <PdfSettingsButton onClick={() => host.send({ action: "pdf-settings" })}>{props.toolbarEnd}</PdfSettingsButton>
     </div>
   );
 
@@ -823,7 +823,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     >
       {chromeHidden && <PdfShowToolbarButton onShow={() => setFsToolbarHidden(false)} />}
       {props.header ? <div className={cn(chromeHidden && "hidden")}>{props.header}</div> : null}
-      {!props.toolbarHidden && renderPreviewToolbar()}
+      {renderPreviewToolbar()}
 
       <div {...props.contentProps} className="relative min-h-0 flex-1 overflow-hidden">
         {tab === "logs" ? (

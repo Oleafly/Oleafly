@@ -612,7 +612,8 @@
   "share": {
     "button": "Teilen",
     "copyAndShare": "In Oleafly kopieren und teilen",
-    "title": "{{name}} teilen",
+    "title": "Projekt teilen",
+    "noteTitle": "Notiz teilen",
     "description": "Arbeiten Sie über einen Kollaborationsserver gemeinsam mit anderen an diesem Projekt.",
     "noteDescription": "Schreiben Sie diese Notiz über einen Kollaborationsserver gemeinsam mit anderen.",
     "loading": "Wird geladen…",

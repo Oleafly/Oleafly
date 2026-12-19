@@ -957,14 +957,8 @@
         "label": "Cuộn dính"
       },
       "theme": {
-        "dark": {
-          "description": "Giao diện trình biên tập khi ứng dụng ở chế độ tối.",
-          "label": "Giao diện ở chế độ tối"
-        },
-        "light": {
-          "description": "Giao diện trình biên tập khi ứng dụng ở chế độ sáng.",
-          "label": "Giao diện ở chế độ sáng"
-        }
+        "description": "Chọn một chủ đề trình biên tập cho chế độ sáng và một cho chế độ tối. Trình biên tập hiển thị chủ đề khớp với ứng dụng.",
+        "label": "Chủ đề trình biên tập"
       },
       "colors": {
         "description": "Thay đổi bất kỳ màu nào của giao diện trình biên tập. Thay đổi được giữ riêng cho từng giao diện.",
@@ -1091,6 +1085,15 @@
       "keepVisualMode": {
         "description": "Khi bạn đang ở chế độ Trực quan, nhảy từ dàn ý, một tham chiếu hoặc một lỗi cũng mở tệp ở chế độ Trực quan. Khi tắt, thao tác nhảy sẽ chuyển sang Mã.",
         "label": "Giữ chế độ Trực quan"
+      },
+      "modeSwitch": {
+        "description": "Hiển thị nút Mã và Trực quan phía trên trình biên tập dưới dạng chữ, biểu tượng hoặc cả hai.",
+        "label": "Nút chuyển Mã và Trực quan",
+        "options": {
+          "both": "Cả hai",
+          "icons": "Biểu tượng",
+          "labels": "Chữ"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2615,9 +2618,17 @@
         "description": "Hiện hoặc ẩn thanh bên của dự án.",
         "label": "Bật/tắt thanh bên"
       },
+      "toggleEditor": {
+        "label": "Bật/tắt trình soạn thảo",
+        "description": "Hiện hoặc ẩn trình soạn thảo."
+      },
       "togglePreview": {
         "label": "Bật/tắt xem trước PDF",
         "description": "Hiện hoặc ẩn PDF bên cạnh trình biên tập, kể cả ở chế độ Zen."
+      },
+      "toggleAssistant": {
+        "label": "Bật/tắt trợ lý AI",
+        "description": "Hiện hoặc ẩn trợ lý AI."
       },
       "toggleTerminal": {
         "description": "Hiện hoặc ẩn terminal của dự án.",

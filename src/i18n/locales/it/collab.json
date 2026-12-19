@@ -612,7 +612,8 @@
   "share": {
     "button": "Condividi",
     "copyAndShare": "Copia in Oleafly e condividi",
-    "title": "Condividi {{name}}",
+    "title": "Condividi progetto",
+    "noteTitle": "Condividi nota",
     "description": "Lavora a questo progetto con altre persone tramite un server di collaborazione.",
     "noteDescription": "Scrivi questa nota insieme ad altre persone tramite un server di collaborazione.",
     "loading": "Caricamento…",

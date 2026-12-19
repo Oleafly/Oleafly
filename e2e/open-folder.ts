@@ -293,10 +293,6 @@ export async function folderCardDetails(page: Page, name: string): Promise<CardD
   );
 }
 
-export async function showSplitView(page: Page): Promise<void> {
-  await page.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
-}
-
 export async function waitForCompileSuccess(page: Page, timeoutMs = 120_000): Promise<void> {
   await expect
     .poll(

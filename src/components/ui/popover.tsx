@@ -8,6 +8,7 @@ import {
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Button } from "@/components/ui/button";
+import { usePointerCloseFocus } from "@/components/ui/dropdown-menu";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { cn, FROSTED } from "@/lib/utils";
 
@@ -65,6 +66,7 @@ export function Popover({
   const contentRef = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedByHover = useRef(false);
+  const closeFocus = usePointerCloseFocus(onCloseAutoFocus);
 
   const clearHover = () => {
     if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
@@ -177,7 +179,7 @@ export function Popover({
               if (openedByHover.current) event.preventDefault();
               else onOpenAutoFocus?.(event);
             }}
-            onCloseAutoFocus={onCloseAutoFocus}
+            onCloseAutoFocus={closeFocus}
             onPointerDownOutside={(event) => {
               if (closeOnClick) return;
               const target = event.target;

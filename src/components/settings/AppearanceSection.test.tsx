@@ -85,7 +85,7 @@ describe("Appearance settings tabs", () => {
       openInTree: false,
       pdfDarkMode: "off",
       hoverPreview: false,
-      pdfReview: false,
+      pdfReview: true,
       homeProjectLayout: "grid",
       terminalFontSize: 14,
       terminalFontFamily:
@@ -168,19 +168,19 @@ describe("Appearance settings tabs", () => {
 
     const review = screen.getByTestId("settings-pdf-review");
     expect(review).toBe(screen.getByRole("switch", { name: appearance.preview.review.label }));
-    expect(review).toHaveAttribute("aria-checked", "false");
+    expect(review).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText(appearance.preview.review.description)).toBeInTheDocument();
     expect(appearance.preview.review.description).not.toMatch(/beta/i);
 
     await user.click(review);
-    expect(useSettingsStore.getState().pdfReview).toBe(true);
-    expect(localStorage.getItem("oleafly.pdfReview")).toBe("1");
-    expect(review).toHaveAttribute("aria-checked", "true");
+    expect(useSettingsStore.getState().pdfReview).toBe(false);
+    expect(localStorage.getItem("oleafly.pdfReview")).toBe("0");
+    expect(review).toHaveAttribute("aria-checked", "false");
 
     act(() => useSettingsStore.getState().resetExperimentationPreferences());
-    expect(useSettingsStore.getState().pdfReview).toBe(true);
-    act(() => useSettingsStore.getState().resetAppearancePreferences());
     expect(useSettingsStore.getState().pdfReview).toBe(false);
+    act(() => useSettingsStore.getState().resetAppearancePreferences());
+    expect(useSettingsStore.getState().pdfReview).toBe(true);
   });
 
   it("sets dark mode for web pages in its own section of the PDF preview tab", async () => {
@@ -531,18 +531,20 @@ describe("Appearance settings tabs", () => {
     palette.remove();
   });
 
-  it("shows a theme for light mode and one for dark mode, and the editor colors under them", async () => {
+  it("shows editor theme cards for light mode and dark mode, and the editor colors under them", async () => {
     const user = userEvent.setup();
     useSettingsStore.setState({ editorThemeLight: "paper", editorThemeDark: "nord" });
     render(<AppearanceSection />);
     await user.click(screen.getByRole("tab", { name: appearance.tabs.editor }));
 
-    const light = screen.getByTestId("settings-row-editor-theme-light");
-    const dark = screen.getByTestId("settings-row-editor-theme-dark");
-    expect(light).toHaveTextContent(appearance.editor.theme.light.label);
-    expect(within(light).getByTestId("settings-editor-theme-light-trigger")).toHaveTextContent("Paper");
-    expect(dark).toHaveTextContent(appearance.editor.theme.dark.label);
-    expect(within(dark).getByTestId("settings-editor-theme-dark-trigger")).toHaveTextContent("Nord");
+    const row = screen.getByTestId("settings-row-editor-theme");
+    expect(row).toHaveTextContent(appearance.editor.theme.label);
+    const light = within(row).getByRole("radiogroup", { name: appearance.app.themePresets.light });
+    const dark = within(row).getByRole("radiogroup", { name: appearance.app.themePresets.dark });
+    expect(within(light).getByRole("radio", { name: "Paper" })).toHaveAttribute("aria-checked", "true");
+    expect(within(dark).getByRole("radio", { name: "Nord" })).toHaveAttribute("aria-checked", "true");
+    await user.click(within(dark).getByRole("radio", { name: "Dracula" }));
+    expect(useSettingsStore.getState()).toMatchObject({ editorThemeLight: "paper", editorThemeDark: "dracula" });
     expect(screen.getByTestId("editor-colors")).toHaveTextContent(appearance.editor.colors.title);
     useSettingsStore.setState({ editorThemeLight: "system", editorThemeDark: "system" });
   });

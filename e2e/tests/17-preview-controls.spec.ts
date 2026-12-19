@@ -9,9 +9,10 @@ import {
   openProject,
   readCompiledPdfBase64,
   readProjectBase64,
-  setEditorContent,
   revealLibraryProject,
+  setEditorContent,
   shownPreview,
+  showView,
 } from "../helpers";
 
 const OPEN_OVERFLOW = `(() => {
@@ -128,7 +129,7 @@ test.beforeEach(async ({ tauriPage }) => {
   } else {
     await createBlankProject(tauriPage, "E2E Doc");
   }
-  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(tauriPage, "split");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await expect(tauriPage.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", {
     timeout: 180_000,
@@ -366,7 +367,7 @@ test("save image writes a real nonblank PNG at the requested relative path", asy
     "diagram",
     `E2E preview image ${Date.now().toString(36)}`,
   );
-  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(tauriPage, "split");
   await expect(tauriPage.getByTestId("compile-status")).toHaveAttribute(
     "data-severity",
     "ok",

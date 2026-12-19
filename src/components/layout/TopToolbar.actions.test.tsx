@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,7 +59,7 @@ import { useSaveAsTemplateStore } from "@/store/save-as-template";
 import { useSettingsStore } from "@/store/settings";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { bindingKey, useShortcutStore } from "@/store/shortcuts";
-import { ariaKeyShortcuts, keyTokens } from "@/lib/keyboard";
+import { ariaKeyShortcuts, keyText } from "@/lib/keyboard";
 
 import { useZenStore } from "@/store/zen";
 import { exitZenMode } from "@/lib/zen-mode";
@@ -67,13 +67,11 @@ import { LATEX_ENGINE } from "@/lib/document-engine";
 import { ThemeProvider } from "@/lib/theme";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
+import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
 import { i18n } from "@/i18n";
 
-function keyChips(item: HTMLElement): string[] {
-  return [...item.querySelectorAll("kbd")].map((chip) => chip.textContent ?? "");
-}
-
 const toolbar = enShell.toolbar;
+const forkDialog = enLibrary.projects.forkDialog;
 
 function renderToolbar() {
   return render(
@@ -247,13 +245,16 @@ describe("TopToolbar view and layout", () => {
     expect(screen.getByTestId("compile-options-button")).toBeVisible();
   });
 
-  it("switches the view mode", async () => {
+  it("opens and closes the editor and the PDF from the pane group", async () => {
+    useSettingsStore.setState({ viewMode: "editor", workspaceHidden: false });
     renderToolbar();
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText(toolbar.views.pdf));
+    await user.click(screen.getByRole("button", { name: enShell.regions.preview }));
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    await user.click(screen.getByRole("button", { name: enShell.regions.editor }));
     expect(useSettingsStore.getState().viewMode).toBe("pdf");
-    await user.click(screen.getByLabelText(toolbar.views.editor));
-    expect(useSettingsStore.getState().viewMode).toBe("editor");
+    expect(screen.getByRole("button", { name: enShell.regions.preview })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: enShell.regions.editor })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("lists every layout preset and applies the one chosen", async () => {
@@ -305,7 +306,7 @@ describe("TopToolbar layout menu and Zen mode", () => {
     expect(zen).toHaveAccessibleName(toolbar.layouts.zenMode);
     expect(items).toHaveLength(Object.keys(toolbar.layouts).length + 1);
     const binding = useShortcutStore.getState().bindings.toggleZenMode;
-    expect(keyChips(zen)).toEqual(keyTokens(bindingKey(binding)));
+    expect(zen).toHaveTextContent(keyText(bindingKey(binding)));
     expect(zen).toHaveAttribute("aria-keyshortcuts", ariaKeyShortcuts(bindingKey(binding)));
     expect(zen.querySelector("svg.lucide-focus")).not.toBeNull();
     const separators = within(menu).getAllByRole("separator");
@@ -318,12 +319,23 @@ describe("TopToolbar layout menu and Zen mode", () => {
     ).toBeTruthy();
   });
 
+  it("opens from a click that comes with no pointer press, and closes on the next one", async () => {
+    renderToolbar();
+    const trigger = screen.getByRole("button", { name: toolbar.layout });
+    act(() => trigger.click());
+    expect(await screen.findByRole("menuitem", { name: toolbar.layouts.zenMode })).toBeInTheDocument();
+    act(() => trigger.click());
+    await waitFor(() =>
+      expect(screen.queryByRole("menuitem", { name: toolbar.layouts.zenMode })).not.toBeInTheDocument(),
+    );
+  });
+
   it("shows the shortcut the user chose", async () => {
     useShortcutStore.getState().setBinding("toggleZenMode", { key: "z", mod: true, alt: true });
     try {
       const { menu } = await openLayoutMenu();
       const zen = within(menu).getByRole("menuitem", { name: toolbar.layouts.zenMode });
-      expect(keyChips(zen)).toEqual(keyTokens("Mod-Alt-z"));
+      expect(zen).toHaveTextContent(keyText("Mod-Alt-z"));
     } finally {
       useShortcutStore.getState().resetBinding("toggleZenMode");
     }
@@ -578,7 +590,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    const field = await screen.findByPlaceholderText(toolbar.newProjectName);
+    const field = await screen.findByPlaceholderText(forkDialog.namePlaceholder);
     expect(field).toHaveValue("Retrieval study (copy)");
     await user.clear(field);
     await user.type(field, "Fork one{Enter}");
@@ -596,13 +608,13 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByRole("button", { name: toolbar.fork }));
+    await user.click(await screen.findByRole("button", { name: forkDialog.confirm }));
     await waitFor(() => expect(openProject).toHaveBeenCalledWith("p2"));
     expect(mocks.duplicateProject).toHaveBeenCalledOnce();
     expect(mocks.logError).toHaveBeenCalledWith("refresh projects after fork", failure);
     expect(mocks.notifyError).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.queryByPlaceholderText(toolbar.newProjectName)).not.toBeInTheDocument(),
+      expect(screen.queryByPlaceholderText(forkDialog.namePlaceholder)).not.toBeInTheDocument(),
     );
   });
 
@@ -612,7 +624,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByRole("button", { name: toolbar.fork }));
+    await user.click(await screen.findByRole("button", { name: forkDialog.confirm }));
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith(
         "fork project",
@@ -629,7 +641,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByRole("button", { name: toolbar.fork }));
+    await user.click(await screen.findByRole("button", { name: forkDialog.confirm }));
     await waitFor(() =>
       expect(mocks.notifyError).toHaveBeenCalledWith("fork project", refusal, undefined),
     );
@@ -641,10 +653,10 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByLabelText(toolbar.closeForkDialog, { selector: "button[aria-hidden]" }));
+    await user.click(await screen.findByLabelText(forkDialog.close, { selector: "button[aria-hidden]" }));
     await waitFor(() =>
       expect(
-        screen.queryByPlaceholderText(toolbar.newProjectName),
+        screen.queryByPlaceholderText(forkDialog.namePlaceholder),
       ).not.toBeInTheDocument(),
     );
   });

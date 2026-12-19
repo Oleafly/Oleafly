@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} eklendi",
-    "adding": "Ekleniyor…",
     "close": "Atıf penceresini kapat",
-    "confirm": ".bib dosyasına ekle ve atıf ver",
-    "entry": "Kayıt",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Atıf ekle",
     "bibliography": "Kaynakça",
     "bibliographyHint": "Bu projede birden fazla kaynakça var. Kayıt, burada seçtiğiniz dosyaya eklenir.",
-    "zoteroMatches": "Zotero kitaplığınızdan",
-    "zoteroPlaceholder": "Zotero kitaplığınızda arayın veya bir DOI, arXiv kimliği ya da başlık yapıştırın"
+    "zoteroPlaceholder": "Zotero kitaplığınızda arayın veya bir DOI, arXiv kimliği ya da başlık yapıştırın",
+    "description": "Bir makale veya kitap bulun ve kaydını bir kaynakça dosyasına ekleyin.",
+    "sourceLabel": "Kaynak",
+    "sourceLookup": "DOI, arXiv veya başlık",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "BibTeX yapıştır",
+    "bibtexPlaceholder": "@ ile başlayan tek bir BibTeX kaydı yapıştırın",
+    "citationKey": "Atıf anahtarı",
+    "addToBib": ".bib dosyasına ekle",
+    "addAndCite": "Ekle ve atıf ver",
+    "inFile": "{{file}} içinde",
+    "keyTaken": "{{key}} zaten kullanılıyor. Başka bir anahtar seçin."
   },
   "backendProtocol": {
     "mismatch": "Bu pencere ve arka ucu farklı Oleafly sürümleri için derlendi, bu yüzden bazı özellikler çalışmayabilir. Uygulamayı yeniden kurmak bunu düzeltir."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "İptal (Esc)",
-    "closeForkDialog": "Çatallama penceresini kapat",
     "compileFigureFirst": "Önce şekli derleyin",
     "compilePdfFirst": "PDF için önce bir derleme gerekir",
     "export": "Dışa aktar",
@@ -1432,8 +1438,6 @@
     "exporting": ".{{format}} dışa aktarılıyor…",
     "exportingStep": ".{{format}} dışa aktarılıyor: {{step}}",
     "stopExport": "Durdur",
-    "fork": "Çatalla",
-    "forkDescription": "<name>{{name}}</name> projesini ve Git geçmişini yeni bir projeye kopyalar. Kontrol noktaları boş başlar.",
     "forkFailed": "Proje çatallanamadı.",
     "forkProject": "Projeyi çatalla",
     "layout": "Düzen",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Yalnızca Önizleme",
       "zenMode": "Zen Kipi"
     },
-    "newProjectName": "Yeni proje adı",
     "projectName": "Proje adı",
     "saveName": "Kaydet (Enter)",
     "saveNameAriaLabel": "Adı kaydet",
@@ -1455,10 +1458,7 @@
     "versioning": "Sürüm yönetimi",
     "viewFile": "Dosyayı Görüntüle",
     "views": {
-      "label": "Görünüm",
-      "editor": "Kaynak Görünümü",
-      "pdf": "PDF Görünümü",
-      "split": "Bölünmüş Görünüm"
+      "label": "Görünüm"
     },
     "moreActions": "Diğer işlemler",
     "resetPaneLayout": "Panel yerleşimini sıfırla",

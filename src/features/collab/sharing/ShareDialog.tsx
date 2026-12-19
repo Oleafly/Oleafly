@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CopyPlus, Eye, Share2, Unlink, X } from "lucide-react";
+import { CopyPlus, Eye, Settings, Share2, Unlink, X } from "lucide-react";
 import { useShareDialog } from "@/components/collab/share-dialog";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -197,7 +197,8 @@ function ShareStep({
             onRetry={() => setCheckRequest((count) => count + 1)}
           />
           {check.signedOut ? (
-            <Button type="button" variant="outline" size="sm" onClick={openCollaborationSettings}>
+            <Button type="button" variant="secondary" size="sm" onClick={openCollaborationSettings}>
+              <Settings aria-hidden />
               {t(($) => $.collab.share.openSettings)}
             </Button>
           ) : null}
@@ -412,7 +413,7 @@ export function ShareDialog({ projectId }: Readonly<{ projectId: string }>) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <h2 id={titleId} className="truncate text-base font-semibold">
-              {t(($) => $.collab.share.title, { name })}
+              {isNoteProject(project) ? t(($) => $.collab.share.noteTitle) : t(($) => $.collab.share.title)}
             </h2>
             <p className="text-xs text-muted-foreground">
               {isNoteProject(project) ? t(($) => $.collab.share.noteDescription) : t(($) => $.collab.share.description)}

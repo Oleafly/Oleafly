@@ -612,7 +612,8 @@
   "share": {
     "button": "Udostępnij",
     "copyAndShare": "Skopiuj do Oleafly i udostępnij",
-    "title": "Udostępnij projekt {{name}}",
+    "title": "Udostępnij projekt",
+    "noteTitle": "Udostępnij notatkę",
     "description": "Pracuj nad tym projektem z innymi osobami za pośrednictwem serwera współpracy.",
     "noteDescription": "Pisz tę notatkę z innymi osobami za pośrednictwem serwera współpracy.",
     "loading": "Wczytywanie…",

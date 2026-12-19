@@ -87,6 +87,7 @@ const EditorOutlineRail = lazy(
   { warm: true },
 );
 const SourcePreview = lazy(() => import("./source-preview"));
+const BibViewBar = lazy(() => import("./BibViewBar"));
 const StatusLine = lazy(
   () => import("./status-line/StatusLine").then((module) => ({ default: module.StatusLine })),
   { warm: true },
@@ -232,11 +233,11 @@ export function Editor() {
   const keptNotes = useKeptNoteTabs(shownNote, projectId, notesOn);
   const grouped = groups ? new Set(activeViews(groups.layout.root)) : null;
   const toolbarProfile = formattingProfileForPath(engine, engineLoaded, activePath);
-  const showLatexToolbar = !zen && toolbarProfile === "latex";
+  const showLatexToolbar = toolbarProfile === "latex";
   const markdownIsEngineSource =
     engineLoaded && formattingProfile === "markdown" && pathUsesEngineSource(engine, activePath);
-  const showMarkdownToolbar = !zen && toolbarProfile === "markdown";
-  const showTypstToolbar = !zen && toolbarProfile === "typst";
+  const showMarkdownToolbar = toolbarProfile === "markdown";
+  const showTypstToolbar = toolbarProfile === "typst";
 
   const fileViewMode = useFileMode(activePath);
   const wysiwyg = fileViewMode === "visual";
@@ -293,10 +294,16 @@ export function Editor() {
 
   const loading = <OpeningIndicator />;
 
-  const renderSourcePreview = () =>
+  const renderSourcePreview = (besideSource = false) =>
     projectId && activePath ? (
       <Suspense fallback={loading}>
-        <SourcePreview kind={sourcePreview} projectId={projectId} path={activePath} onReveal={revealSource} />
+        <SourcePreview
+          kind={sourcePreview}
+          projectId={projectId}
+          path={activePath}
+          onReveal={revealSource}
+          besideSource={besideSource}
+        />
       </Suspense>
     ) : null;
 
@@ -385,7 +392,7 @@ export function Editor() {
               style={PANEL_STYLE}
             >
               {sourcePreview ? (
-                renderSourcePreview()
+                renderSourcePreview(true)
               ) : (
                 <Suspense fallback={<OpeningIndicator />}>
                   <MarkdownPreview key={`${projectId}:${activePath}`} />
@@ -396,7 +403,7 @@ export function Editor() {
         </Group>
       </div>
       </div>
-      <EditorStatusLine hidden={zen || previewOnly} visual={markdownVisual} />
+      <EditorStatusLine hidden={previewOnly} visual={markdownVisual} />
     </div>
   );
 
@@ -487,15 +494,27 @@ export function Editor() {
           </div>
         )}
         {sourcePreview && !zen && (
-          <div className="flex min-h-9 shrink-0 items-center border-b px-2">
+          <div
+            className={cn(
+              "min-h-9 shrink-0 items-center border-b px-2",
+              sourcePreview === "bib" ? "@container grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2" : "flex",
+            )}
+          >
             <WysiwygModeSwitch
               wysiwyg={previewOnly}
               onToggle={toggleWysiwyg}
-              secondLabel={t(($) => $.editor.toolbar.preview)}
+              secondLabel={
+                sourcePreview === "bib" ? t(($) => $.editor.bibList.library) : t(($) => $.editor.toolbar.preview)
+              }
               mode={fileViewMode}
               splitLayout={markdownSplitLayout}
               onModeChange={changeDocumentMode}
             />
+            {sourcePreview === "bib" && activePath ? (
+              <Suspense fallback={null}>
+                <BibViewBar path={activePath} />
+              </Suspense>
+            ) : null}
           </div>
         )}
         {showTypstToolbar && (

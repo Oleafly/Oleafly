@@ -977,14 +977,8 @@
         "label": "Derulare cu antet fix"
       },
       "theme": {
-        "dark": {
-          "description": "Tema editorului cât timp aplicația este întunecată.",
-          "label": "Tema în modul întunecat"
-        },
-        "light": {
-          "description": "Tema editorului cât timp aplicația este deschisă.",
-          "label": "Tema în modul deschis"
-        }
+        "description": "Alege o temă pentru editor în modul luminos și una în modul întunecat. Editorul o afișează pe cea care se potrivește cu aplicația.",
+        "label": "Tema editorului"
       },
       "colors": {
         "description": "Schimbă orice culoare a unei teme a editorului. Modificările se păstrează pentru fiecare temă.",
@@ -1111,6 +1105,15 @@
       "keepVisualMode": {
         "description": "Când ești în modul Vizual, un salt din cuprins, de la o referință sau de la o problemă deschide fișierul tot în modul Vizual. Dacă opțiunea e oprită, saltul trece la Cod.",
         "label": "Rămâi în modul Vizual"
+      },
+      "modeSwitch": {
+        "description": "Afișează butoanele Cod și Vizual deasupra editorului ca text, pictograme sau ambele.",
+        "label": "Comutator Cod și Vizual",
+        "options": {
+          "both": "Ambele",
+          "icons": "Pictograme",
+          "labels": "Text"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2663,9 +2666,17 @@
         "description": "Arată sau ascunde bara laterală a proiectului.",
         "label": "Arată sau ascunde bara laterală"
       },
+      "toggleEditor": {
+        "label": "Arată sau ascunde editorul",
+        "description": "Arată sau ascunde editorul."
+      },
       "togglePreview": {
         "label": "Arată sau ascunde previzualizarea PDF",
         "description": "Afișează sau ascunde PDF-ul de lângă editor, și în modul Zen."
+      },
+      "toggleAssistant": {
+        "label": "Arată sau ascunde asistentul AI",
+        "description": "Arată sau ascunde asistentul AI."
       },
       "toggleTerminal": {
         "description": "Arată sau ascunde terminalul proiectului.",

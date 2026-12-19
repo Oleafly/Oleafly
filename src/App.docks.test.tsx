@@ -504,7 +504,7 @@ describe("project dock layout", { timeout: 60_000 }, () => {
     expect(assistantLayoutMocks.sidebarMinimumPercent).toHaveBeenCalledWith(825, false, 20);
   });
 
-  it("opens a sidebar shown again at its default width", async () => {
+  it("leaves a sidebar shown again at the width the user gave it", async () => {
     const React = await import("react");
     const { act } = React;
     const { createRoot } = await import("react-dom/client");
@@ -534,9 +534,10 @@ describe("project dock layout", { timeout: 60_000 }, () => {
     });
 
     expect(useSettingsStore.getState()).toMatchObject({ showTree: true });
-    await vi.waitFor(() =>
-      expect(panelHandleMocks.resize).toHaveBeenLastCalledWith("sidebar", `${(266 / 825) * 100}%`),
-    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    });
+    expect(panelHandleMocks.resize).not.toHaveBeenCalledWith("sidebar", `${(266 / 825) * 100}%`);
   });
 
   it("closes the terminal and removes its panel when the panel is dragged shut", async () => {

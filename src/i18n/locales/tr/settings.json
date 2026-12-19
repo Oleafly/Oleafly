@@ -967,14 +967,8 @@
         "label": "Yapışkan kaydırma"
       },
       "theme": {
-        "dark": {
-          "description": "Uygulama koyu kipteyken kullanılan düzenleyici teması.",
-          "label": "Koyu kipte tema"
-        },
-        "light": {
-          "description": "Uygulama açık kipteyken kullanılan düzenleyici teması.",
-          "label": "Açık kipte tema"
-        }
+        "description": "Açık mod için bir düzenleyici teması, koyu mod için bir tema seçin. Düzenleyici, uygulamaya uyanı gösterir.",
+        "label": "Düzenleyici teması"
       },
       "colors": {
         "description": "Bir düzenleyici temasının herhangi bir rengini değiştirin. Değişiklikler her tema için ayrı saklanır.",
@@ -1101,6 +1095,15 @@
       "keepVisualMode": {
         "description": "Görsel kipteyken anahattan, bir kaynaktan veya bir sorundan atladığınızda dosya da Görsel kipte açılır. Kapalıyken atlama Kod kipine geçer.",
         "label": "Görsel kipte kal"
+      },
+      "modeSwitch": {
+        "description": "Düzenleyicinin üstündeki Kod ve Görsel düğmelerini metin, simge ya da ikisi birden olarak gösterir.",
+        "label": "Kod ve Görsel geçişi",
+        "options": {
+          "both": "İkisi de",
+          "icons": "Simgeler",
+          "labels": "Metin"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2639,9 +2642,17 @@
         "description": "Proje kenar çubuğunu gösterin veya gizleyin.",
         "label": "Kenar çubuğunu aç/kapat"
       },
+      "toggleEditor": {
+        "label": "Düzenleyiciyi aç/kapat",
+        "description": "Düzenleyiciyi gösterin veya gizleyin."
+      },
       "togglePreview": {
         "label": "PDF önizlemesini aç/kapat",
         "description": "Düzenleyicinin yanındaki PDF'i gösterir veya gizler. Zen kipinde de çalışır."
+      },
+      "toggleAssistant": {
+        "label": "Yapay zeka asistanını aç/kapat",
+        "description": "Yapay zeka asistanını gösterin veya gizleyin."
       },
       "toggleTerminal": {
         "description": "Proje terminalini gösterin veya gizleyin.",

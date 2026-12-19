@@ -1,12 +1,11 @@
-import { dockPreview } from "@/lib/compile-preview";
+import { PaneGroup } from "@/components/layout/PaneGroup";
 import { type ComponentType, type ReactNode, Suspense, type SVGProps, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   BookOpen,
   Check,
-  Columns2,
   ChevronRight,
   Download,
   Focus,
@@ -25,7 +24,6 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,7 +39,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LAYOUT_PRESET_ICONS, SavedLayoutIcon } from "@/components/icons/LayoutPresetIcons";
-import { KbdShortcut } from "@/components/ui/kbd";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
@@ -54,25 +51,24 @@ import { HomeBrandButton } from "@/components/layout/HomeBrandButton";
 import { WindowControls } from "@/components/layout/WindowControls";
 import { ToolbarAction } from "@/components/layout/ToolbarAction";
 import { CollabShareSlot, CollabToolbarSlot, ShareDialogHost } from "@/components/collab/CollabSlots";
+import { ForkProjectDialog } from "@/components/layout/ForkProjectDialog";
 import "./top-toolbar.css";
 import { engineErrorMessage, useFilesStore } from "@/store/files";
 import { useCompileStore } from "@/store/compile";
 import { useProjectColorOf } from "@/store/project-colors";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
 import { useSettingsStore, type LayoutPreset, type ViewMode } from "@/store/settings";
-import { isDefaultPaneLayout, resetPaneLayout, usePaneLayoutStore, withLiveSizes } from "@/store/pane-layout";
+import { isDefaultPaneLayout, resetPaneLayout, usePaneLayoutStore } from "@/store/pane-layout";
 import {
   SAVED_LAYOUT_LIMIT,
   savedLayoutLikeCurrent,
   savedLayoutNamed,
-  savedLayoutSameAs,
-  savedLayoutShown,
+  useSavedLayoutState,
   useSavedLayoutsStore,
   type SavedLayout,
 } from "@/store/saved-layouts";
 import { confirmAction } from "@/store/confirm-dialog";
 import { useShortcutKey } from "@/store/shortcuts";
-import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { enterZenMode } from "@/lib/zen-mode";
 import { notebookOutput } from "@/lib/notebook-engines";
 import {
@@ -97,9 +93,7 @@ import { cn, isMac } from "@/lib/utils";
 import { TOOLBAR_OVERFLOW, useToolbarLayout } from "@/lib/use-toolbar-layout";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { i18n } from "@/i18n";
-import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
-import { DocumentPdf, FileCode2 } from "@/components/ui/extra-icons";
 import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 
 const OverleafSyncButton = lazy(() =>
@@ -192,30 +186,6 @@ export const LAYOUT_OPTIONS: { preset: LayoutPreset; label: string; icon: Compon
   },
 ];
 
-const VIEW_OPTIONS: { mode: ViewMode; label: string; icon: typeof Columns2 }[] = [
-  {
-    mode: "editor",
-    get label() {
-      return i18n.t(($) => $.shell.toolbar.views.editor);
-    },
-    icon: FileCode2,
-  },
-  {
-    mode: "split",
-    get label() {
-      return i18n.t(($) => $.shell.toolbar.views.split);
-    },
-    icon: Columns2,
-  },
-  {
-    mode: "pdf",
-    get label() {
-      return i18n.t(($) => $.shell.toolbar.views.pdf);
-    },
-    icon: DocumentPdf,
-  },
-];
-
 function activeLayoutPreset(
   viewMode: ViewMode,
   assistantOpen: boolean,
@@ -232,21 +202,9 @@ function ZenModeMenuItem() {
   const { t } = useTranslation(["shell"]);
   const keys = useShortcutKey("toggleZenMode");
   return (
-    <DropdownMenuItem
-      data-testid="layout-zen-mode"
-      aria-keyshortcuts={ariaKeyShortcuts(keys)}
-      onSelect={() => enterZenMode()}
-    >
+    <DropdownMenuItem data-testid="layout-zen-mode" keys={keys} onSelect={() => enterZenMode()}>
       <Focus className="size-4 text-muted-foreground" />
-      <span className="flex-1 whitespace-nowrap">{t(($) => $.shell.toolbar.layouts.zenMode)}</span>
-      <KbdShortcut
-        aria-hidden
-        data-testid="layout-zen-mode-keys"
-        keys={keys}
-        size="sm"
-        className="ml-auto gap-0.5 pl-3"
-        kbdClassName="rounded-[3px] px-0.5"
-      />
+      {t(($) => $.shell.toolbar.layouts.zenMode)}
     </DropdownMenuItem>
   );
 }
@@ -255,7 +213,6 @@ function NameDialog({
   open,
   titleId,
   title,
-  description,
   value,
   onChange,
   onSubmit,
@@ -264,13 +221,11 @@ function NameDialog({
   placeholder,
   submitLabel,
   submitIcon,
-  busy = false,
   error,
 }: Readonly<{
   open: boolean;
   titleId: string;
   title: string;
-  description?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
@@ -279,7 +234,6 @@ function NameDialog({
   placeholder: string;
   submitLabel: string;
   submitIcon: ReactNode;
-  busy?: boolean;
   error?: string | null;
 }>) {
   return (
@@ -292,19 +246,18 @@ function NameDialog({
           <X className="size-4" />
         </TooltipIconButton>
       </div>
-      {description && <p className="mb-3 text-xs text-muted-foreground">{description}</p>}
       <div className="flex items-center gap-2">
         <Input
           data-modal-initial-focus
           aria-label={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !busy) onSubmit(); }}
+          onKeyDown={(e) => { if (e.key === "Enter") onSubmit(); }}
           placeholder={placeholder}
           className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
         />
-        <Button onClick={onSubmit} disabled={busy}>
-          {busy ? <Spinner /> : submitIcon}
+        <Button onClick={onSubmit}>
+          {submitIcon}
           {submitLabel}
         </Button>
       </div>
@@ -414,20 +367,24 @@ function SavedLayoutActions({ layout, unchanged }: Readonly<{ layout: SavedLayou
   );
 }
 
-function SavedLayoutMenuItems() {
-  const { t } = useTranslation(["shell"]);
-  const layouts = useSavedLayoutsStore((s) => s.layouts);
-  const activeId = useSavedLayoutsStore((s) => s.activeId);
-  const layout = usePaneLayoutStore((s) => s.layout);
+function LayoutPresetMenuItems() {
   const viewMode = useSettingsStore((s) => s.viewMode);
-  const showTree = useSettingsStore((s) => s.showTree);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
-  const terminalOpen = useSettingsStore((s) => s.terminalOpen);
-  const flags = { viewMode, showTree, assistantOpen, workspaceHidden, terminalOpen };
-  const tree = withLiveSizes(layout);
-  const shown = savedLayoutShown(layouts, activeId, tree, flags);
-  const same = savedLayoutSameAs(layouts, tree, flags);
+  const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
+  const active = activeLayoutPreset(viewMode, assistantOpen, workspaceHidden);
+  return LAYOUT_OPTIONS.map(({ preset, label, icon: Icon }) => (
+    <DropdownMenuItem key={preset} onSelect={() => setLayoutPreset(preset)}>
+      <Icon className="size-4 text-muted-foreground" />
+      <span className="flex-1">{label}</span>
+      {active === preset && <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
+    </DropdownMenuItem>
+  ));
+}
+
+function SavedLayoutMenuItems() {
+  const { t } = useTranslation(["shell"]);
+  const { layouts, shown, same } = useSavedLayoutState();
   const store = useSavedLayoutsStore.getState();
   return (
     <>
@@ -482,32 +439,6 @@ export function ProjectHistoryActions() {
   );
 }
 
-function ViewModeSwitch({
-  viewMode,
-  setViewMode,
-}: Readonly<{
-  viewMode: ViewMode;
-  setViewMode: (v: ViewMode) => void;
-}>) {
-  const { t } = useTranslation(["shell"]);
-  const togglePreviewKey = useShortcutKey("togglePreview");
-  const toggleTarget: ViewMode = viewMode === "editor" ? "split" : "editor";
-  return (
-    <SegmentedControl<ViewMode>
-      iconOnly
-      ariaLabel={t(($) => $.shell.toolbar.views.label)}
-      value={viewMode}
-      onValueChange={setViewMode}
-      options={VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => ({
-        value: mode,
-        label,
-        icon: <Icon aria-hidden />,
-        keys: mode === toggleTarget ? togglePreviewKey : undefined,
-      }))}
-    />
-  );
-}
-
 export function TopToolbar() {
   const { t } = useTranslation(["common", "shell", "library"]);
   const projectName = useFilesStore((s) => s.projectName);
@@ -525,12 +456,7 @@ export function TopToolbar() {
   const renameProject = useFilesStore((s) => s.renameProject);
   const pdfBytes = useCompileStore((s) => s.pdfBytes);
   const pageExport = engine.id === "quarto" && notebookOutput(engine) === "html";
-  const viewMode = useSettingsStore((s) => s.viewMode);
-  const setViewMode = useSettingsStore((s) => s.setViewMode);
-  const assistantOpen = useSettingsStore((s) => s.assistantOpen);
-  const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
   const sidebarToggleHere = useSidebarTogglePane() === null;
-  const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
   const paneLayoutMoved = usePaneLayoutStore((s) => !isDefaultPaneLayout(s.layout));
   const fullscreen = useFullscreen();
 
@@ -620,7 +546,7 @@ export function TopToolbar() {
 
   const submitFork = async () => {
     if (!projectId) return;
-    const n = forkName.trim() || `${projectName || "project"} (copy)`;
+    const n = forkName.trim() || forkCopyName();
     setForkBusy(true);
     try {
       const newId = await duplicateProject(projectId, n);
@@ -645,14 +571,7 @@ export function TopToolbar() {
 
   const layoutMenuItems = (
     <>
-      {LAYOUT_OPTIONS.map(({ preset, label, icon: Icon }) => (
-        <DropdownMenuItem key={preset} onSelect={() => setLayoutPreset(preset)}>
-          <Icon className="size-4 text-muted-foreground" />
-          <span className="flex-1">{label}</span>
-          {activeLayoutPreset(viewMode, assistantOpen, workspaceHidden) === preset &&
-            <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
-        </DropdownMenuItem>
-      ))}
+      <LayoutPresetMenuItems />
       <SavedLayoutMenuItems />
       <DropdownMenuSeparator />
       <ZenModeMenuItem />
@@ -681,8 +600,11 @@ export function TopToolbar() {
     </ToolbarAction>
   );
 
+  const forkCopyName = () =>
+    t(($) => $.library.projects.forkDialog.copySuffix, { name: projectName || t(($) => $.shell.toolbar.untitledProject) });
+
   const showForkDialog = () => {
-    setForkName(`${projectName || "project"} (copy)`);
+    setForkName(forkCopyName());
     setForkOpen(true);
   };
 
@@ -830,14 +752,14 @@ export function TopToolbar() {
                   setEditingTitle(false);
                 }
               }}
-              className="h-6 min-w-0 flex-1 rounded border bg-muted px-1.5 text-sm focus:border-primary"
+              className="h-9 min-w-0 flex-1 rounded-lg border bg-muted px-2.5 text-sm focus:border-primary"
             />
             <Tooltip label={t(($) => $.shell.toolbar.saveName)}>
               <button
                 type="button"
                 onClick={() => void commitTitle()}
                 aria-label={t(($) => $.shell.toolbar.saveNameAriaLabel)}
-                className="flex size-6 items-center justify-center rounded text-emerald-600 hover:bg-accent dark:text-emerald-400"
+                className="flex size-9 items-center justify-center rounded-lg text-emerald-600 hover:bg-accent dark:text-emerald-400"
               >
                 <Check className="size-3.5" />
               </button>
@@ -847,7 +769,7 @@ export function TopToolbar() {
                 type="button"
                 onClick={() => setEditingTitle(false)}
                 aria-label={t(($) => $.common.actions.cancel)}
-                className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <X className="size-3.5" />
               </button>
@@ -863,7 +785,7 @@ export function TopToolbar() {
                 data-testid="project-title"
               type="button"
               onClick={startEditTitle}
-              className={cn("flex max-w-full min-w-0 items-center gap-1.5 rounded py-0.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", !toolbarLayout.compactBrand && "px-1")}
+              className={cn("flex h-9 max-w-full min-w-0 items-center gap-1.5 rounded-lg text-sm text-muted-foreground hover:bg-accent hover:text-foreground", !toolbarLayout.compactBrand && "px-2")}
             >
               <span
                 aria-hidden="true"
@@ -880,10 +802,7 @@ export function TopToolbar() {
       <span data-toolbar-part="title-minimum" aria-hidden className="pointer-events-none invisible absolute w-[10ch] text-sm" />
       </div>
       {projectId && <div data-toolbar-part="views" data-testid="toolbar-views" className="col-start-2 row-start-1 shrink-0">
-        <ViewModeSwitch viewMode={viewMode} setViewMode={(mode) => {
-          if (mode === "pdf" || mode === "split") dockPreview();
-          setViewMode(mode);
-        }} />
+        <PaneGroup layoutMenu={layoutMenuItems} />
       </div>}
 
       <div data-toolbar-part="trailing" data-tauri-drag-region
@@ -936,7 +855,7 @@ export function TopToolbar() {
         </ToolbarAction>
         <CollabShareSlot />
         {sidebarToggleHere && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
-        <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} layoutControl={layoutControl}>
+        <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} paneToggles={!projectId} layoutControl={projectId ? undefined : layoutControl}>
           {hideExport && <DropdownMenuSub onOpenChange={(open) => { if (open) prepareExportMenu(); }}>
             <DropdownMenuSubTrigger><Download className="mr-2 size-4" />{t(($) => $.shell.toolbar.export)}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-60">{exportMenuItems}</DropdownMenuSubContent>
@@ -944,7 +863,7 @@ export function TopToolbar() {
           {hideHistory && <DropdownMenuItem onSelect={() => useSettingsStore.getState().openVersioning()}>
             <History className="size-4" />{t(($) => $.shell.toolbar.versioning)}
           </DropdownMenuItem>}
-          {hideLayout && <DropdownMenuSub>
+          {hideLayout && !projectId && <DropdownMenuSub>
             <DropdownMenuSubTrigger><LayoutGrid className="mr-2 size-4" />{t(($) => $.shell.toolbar.layout)}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="min-w-56 max-w-sm">{layoutMenuItems}</DropdownMenuSubContent>
           </DropdownMenuSub>}
@@ -957,26 +876,13 @@ export function TopToolbar() {
     </header>
     <ShareDialogHost />
 
-    <NameDialog
+    <ForkProjectDialog
       open={forkOpen}
-      titleId="toolbar-fork-title"
-      title={t(($) => $.shell.toolbar.forkProject)}
-      description={
-        <Trans
-          ns="shell"
-          i18nKey={($) => $.shell.toolbar.forkDescription}
-          values={{ name: projectName }}
-          components={{ name: <span className="font-medium text-foreground" /> }}
-        />
-      }
+      source={projectName}
       value={forkName}
       onChange={setForkName}
       onSubmit={() => void submitFork()}
       onClose={closeFork}
-      closeLabel={t(($) => $.shell.toolbar.closeForkDialog)}
-      placeholder={t(($) => $.shell.toolbar.newProjectName)}
-      submitLabel={t(($) => $.shell.toolbar.fork)}
-      submitIcon={<GitFork className="size-4" />}
       busy={forkBusy}
     />
     <SavedLayoutNameDialog />

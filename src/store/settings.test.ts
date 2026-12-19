@@ -664,6 +664,10 @@ describe("file tree visibility settings", () => {
     expect(fileTreePathIsHidden("figures/draft-2.png", ["draft-?.png"])).toBe(true);
     expect(fileTreePathIsHidden("generated/cache/data.json", ["generated/*"])).toBe(true);
     expect(fileTreePathIsHidden("src/generated/cache.ts", ["generated/*"])).toBe(false);
+    expect(fileTreePathIsHidden("notes/old-draft-v2.tex", ["*draft*"])).toBe(true);
+    expect(fileTreePathIsHidden("notes/final.tex", ["*draft*"])).toBe(false);
+    expect(fileTreePathIsHidden("paper.tex.bak", ["*.bak"])).toBe(true);
+    expect(fileTreePathIsHidden("bakery.tex", ["*.bak"])).toBe(false);
   });
 
   it("adds, removes, and persists custom patterns", () => {

@@ -130,7 +130,7 @@ describe("PaneTreeGroup", () => {
 
   it("gives the default panels their sizes and limits and lets the document take the rest", () => {
     renderTree(DEFAULT_PANE_LAYOUT);
-    expect(panel("sidebar").dataset).toMatchObject({ min: "266px", max: "40%", size: "15%", behavior: "preserve-pixel-size" });
+    expect(panel("sidebar").dataset).toMatchObject({ min: "0%", max: "40%", size: "15%", behavior: "preserve-pixel-size" });
     expect(panel("assistant").dataset).toMatchObject({ min: "22%", max: "55%", collapsible: "true", size: "28%" });
     expect(panel("editorpdf").dataset).toMatchObject({ size: "", behavior: "" });
     expect(panel("editor").dataset).toMatchObject({ min: "15%", size: "" });
@@ -169,15 +169,18 @@ describe("PaneTreeGroup", () => {
   });
 
   it("keeps the assistant's header, composer and some messages when the terminal sits under it", () => {
+    measureAs(1200, 800);
+    const least = (panelId: string) => Number.parseFloat(panel(panelId).dataset.min ?? "");
     const under = movePane(DEFAULT_PANE_LAYOUT, "terminal", { kind: "pane", pane: "assistant", side: "bottom" });
     const view = renderTree(under);
     expect(panel("assistant").parentElement?.dataset.orientation).toBe("vertical");
-    expect(panel("assistant").dataset).toMatchObject({ min: "268px", collapsible: "true" });
+    expect(least("assistant")).toBeCloseTo((268 / 800) * 100, 3);
+    expect(panel("assistant").dataset).toMatchObject({ collapsible: "true" });
     expect(panel("terminal").dataset).toMatchObject({ min: "10%", collapsible: "true" });
     view.unmount();
 
     renderTree(under, { appFontSize: 20 });
-    expect(panel("assistant").dataset.min).toBe("335px");
+    expect(least("assistant")).toBeCloseTo((335 / 800) * 100, 3);
   });
 
   it("keeps the assistant's pixel minimum when it is stacked with another pane, shown or hidden", () => {
@@ -224,7 +227,7 @@ describe("PaneTreeGroup", () => {
     const least = (panelId: string) => Number.parseFloat(panel(panelId).dataset.min ?? "");
     measureAs(1100, 800);
     const view = renderTree(DEFAULT_PANE_LAYOUT);
-    expect(panel("sidebar").dataset.min).toBe("266px");
+    expect(least("sidebar")).toBeCloseTo((266 / 1098) * 100, 3);
     expect(least("assistant")).toBeCloseTo((480 / 1098) * 100, 3);
     expect(least("editorpdf")).toBeCloseTo((352 / 1098) * 100, 3);
     view.unmount();

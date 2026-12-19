@@ -126,7 +126,7 @@ describe("ShareDialog before sharing", () => {
     const user = userEvent.setup();
     openDialog();
 
-    expect(await screen.findByRole("heading", { name: fill(share.title, { name: "Grant proposal" }) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: share.title })).toBeInTheDocument();
     expect(await screen.findByText(fill(share.disclosure, { server: "Smith Lab" }))).toBeInTheDocument();
     expect(mocks.collabShareCheck).toHaveBeenCalledWith("grant", SERVER_ID);
     expect(screen.getByText(share.files).nextSibling).toHaveTextContent("12");
@@ -438,7 +438,7 @@ describe("ShareDialog for a note", () => {
     mocks.collabShareCheck.mockResolvedValue(shareCheck());
     openDialog("note-1");
 
-    expect(await screen.findByRole("heading", { name: fill(share.title, { name: "Reading notes" }) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: share.noteTitle })).toBeInTheDocument();
     expect(screen.getByText(share.noteDescription)).toBeInTheDocument();
     expect(screen.queryByText(share.description)).not.toBeInTheDocument();
     expect(await screen.findByText(share.noteExcluded)).toBeInTheDocument();

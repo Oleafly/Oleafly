@@ -555,9 +555,13 @@ describe("shortcut bindings", () => {
     expect(shortcutLabel(bindings.assistantModelPicker)).toBe(enSettings.shortcuts.application.unbound);
   });
 
-  it("toggles the PDF preview with Cmd or Ctrl+Option or Alt+P by default", async () => {
+  it("opens and closes the panes with the VS Code and LaTeX Workshop keys by default", async () => {
     const { useShortcutStore } = await import("@/store/shortcuts");
-    expect(useShortcutStore.getState().bindings.togglePreview).toEqual({ key: "p", mod: true, alt: true });
+    const { bindings } = useShortcutStore.getState();
+    expect(bindings.toggleEditor).toEqual({ key: "k", mod: true, alt: true });
+    expect(bindings.togglePreview).toEqual({ key: "v", mod: true, alt: true });
+    expect(bindings.toggleAssistant).toEqual({ key: "b", mod: true, alt: true });
+    expect(bindings.toggleTerminal).toEqual({ key: "`", ctrl: true });
   });
 
   it.each(["MacIntel", "Win32", "Linux x86_64"])(

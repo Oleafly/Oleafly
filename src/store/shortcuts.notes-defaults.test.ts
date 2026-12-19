@@ -90,7 +90,7 @@ describe("New note after New Window took Ctrl+Shift+N", () => {
 });
 
 describe("default keys for the Notes shortcuts", () => {
-  it("keeps Cmd+Option on macOS", async () => {
+  it("keeps Cmd+Option on macOS, apart from the bookmark, which leaves Cmd+Option+B to the AI assistant", async () => {
     setPlatform("MacIntel");
     const { useShortcutStore } = await freshShortcuts();
     const { bindings } = useShortcutStore.getState();
@@ -98,7 +98,7 @@ describe("default keys for the Notes shortcuts", () => {
     expect(bindings.notesOutline).toEqual({ key: "o", mod: true, alt: true });
     expect(bindings.notesNewNote).toEqual({ key: "n", mod: true, alt: true });
     expect(bindings.notesSearch).toEqual({ key: "f", mod: true, alt: true });
-    expect(bindings.notesBookmark).toEqual({ key: "b", mod: true, alt: true });
+    expect(bindings.notesBookmark).toEqual({ key: "y", mod: true, shift: true });
     expect(bindings.notesCopyLink).toEqual({ key: "l", mod: true, alt: true });
     expect(bindings.notesProperties).toEqual({ key: "i", mod: true, alt: true });
     expect(bindings.notesBack).toEqual({ key: "[", mod: true });

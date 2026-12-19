@@ -1,4 +1,4 @@
-import { recompileWithPreview, togglePreviewPane } from "@/lib/compile-preview";
+import { recompileWithPreview, togglePane, togglePreviewPane } from "@/lib/compile-preview";
 import { cyclePaneFocus } from "@/lib/pane-focus";
 import { projectCovered } from "@/lib/project-covered";
 import type { MainShortcut } from "@/lib/preview-shortcuts";
@@ -26,7 +26,9 @@ const ACTIONS: Readonly<Record<MainShortcut, () => unknown>> = {
   toggleTerminal: () => settings().setTerminalOpen(!settings().terminalOpen),
   newTerminal: () => import("@/lib/terminal-open").then((terminals) => terminals.openNewTerminal()),
   toggleSidebar: () => settings().toggleTree(),
+  toggleEditor: () => togglePane("editor"),
   togglePreview: () => togglePreviewPane(),
+  toggleAssistant: () => togglePane("assistant"),
   toggleDiffPanel: () => import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel()),
   toggleZenMode: () => import("@/lib/zen-mode").then((zen) => zen.toggleZenMode()),
   openFolder: () => import("@/features/open-folder").then((folders) => folders.openFolderWithPicker()),

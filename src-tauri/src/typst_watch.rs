@@ -1406,6 +1406,7 @@ pub async fn typst_watch_compile(
             output_revision: record.result.output_revision,
             compile_time_ms: record.result.compile_time_ms,
             log: record.result.log.clone(),
+            started_ns: None,
         });
         crate::checkpoint_publication::schedule_after_successful_compile(
             &app,

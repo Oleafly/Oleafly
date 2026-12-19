@@ -55,6 +55,7 @@ import {
   projectCompletionSourcesForPath,
   projectIntelligenceExtensions,
 } from "./cm/project-intelligence";
+import { bibCiteGutter } from "./cm/bib-cite-gutter";
 import {
   languageServiceCompletion,
   languageServiceEditorExtensions,
@@ -425,6 +426,7 @@ function pathExtensions(path: string | null): Extension[] {
     return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
   }
   if (/\.typ$/i.test(path)) return [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
+  if (/\.bib$/i.test(path)) return [...PROJECT_INTELLIGENCE_EXTENSIONS, bibCiteGutter()];
   return isMarkdownPath(path)
     ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
     : [...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];

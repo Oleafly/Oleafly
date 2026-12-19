@@ -25,7 +25,7 @@ export function MenuRow({
       onMouseDown={onMouseDown}
       aria-keyshortcuts={ariaKeyShortcuts(keys)}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-primary/20 focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
         className,
       )}
     >

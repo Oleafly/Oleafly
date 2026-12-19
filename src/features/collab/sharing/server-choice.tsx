@@ -1,6 +1,6 @@
 import { EmptyArt } from "@/components/ui/empty-art";
 import { useTranslation } from "react-i18next";
-import { Plus } from "lucide-react";
+import { Plus, Settings } from "lucide-react";
 import { useShareDialog } from "@/components/collab/share-dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -29,7 +29,8 @@ export function NoServers({ onAddOleafly }: Readonly<{ onAddOleafly: (() => void
             {t(($) => $.collab.share.addOleafly)}
           </Button>
         ) : null}
-        <Button type="button" variant="outline" onClick={openCollaborationSettings}>
+        <Button type="button" variant="secondary" onClick={openCollaborationSettings}>
+          <Settings aria-hidden />
           {t(($) => $.collab.share.openSettings)}
         </Button>
       </div>

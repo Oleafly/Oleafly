@@ -7,7 +7,10 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
   type KeyboardEventHandler,
+  type ReactElement,
   type RefObject,
 } from "react";
 import {
@@ -16,11 +19,12 @@ import {
   Separator,
   type GroupImperativeHandle,
   type Layout,
+  type LayoutChangedMeta,
   type PanelImperativeHandle,
 } from "react-resizable-panels";
 import { useTranslation } from "react-i18next";
 import { KeptAliveSlot } from "@/components/layout/KeptAliveSlot";
-import { useSidebarSlide } from "@/components/layout/sidebar-slide";
+import { heldSize, type LeavingPane, LeavingPaneView, usePaneSlide } from "@/components/layout/pane-slide";
 import { i18n } from "@/i18n";
 import {
   assistantMinimumWidth,
@@ -35,6 +39,7 @@ import {
   PANEL_STYLE,
   expandedSize,
   handedOver,
+  keptAtPixels,
   layoutToSettle,
   panelLimitProps,
   percent,
@@ -49,6 +54,7 @@ import { useFilesStore } from "@/store/files";
 import { workspacePanelId } from "@/lib/workspace-layout";
 import {
   isLeaf,
+  PANES,
   panelIdOf,
   panesOf,
   renderedChildren,
@@ -206,7 +212,10 @@ function limitsFor(node: PaneNode, row: boolean, groupPx: number, config: PaneTr
   switch (node.pane) {
     case "sidebar":
       if (!row) return { minSize: 10 };
-      return { minSize: sidebarMinimumPercent(groupPx, false, config.appFontSize), maxSize: sidebarMaximumPercent(groupPx, config.appFontSize) };
+      return {
+        minSize: groupPx > 0 ? sidebarMinimumPercent(groupPx, false, config.appFontSize) : 0,
+        maxSize: sidebarMaximumPercent(groupPx, config.appFontSize),
+      };
     case "assistant":
       return {
         minSize: row ? share(assistantMinimumWidth(config.appFontSize), groupPx, 22, 55) : 15,
@@ -263,7 +272,53 @@ function nodeLabel(node: PaneNode, shown: PaneShown): string {
   return first ? nodeLabel(first, shown) : "";
 }
 
-export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit; root?: boolean }>) {
+function largestOther(layout: Layout, panelId: string): string | null {
+  let best: string | null = null;
+  for (const [id, size] of Object.entries(layout)) {
+    if (id !== panelId && (best === null || size > (layout[best] ?? 0))) best = id;
+  }
+  return best;
+}
+
+function panelClass(pane: PaneId | null, holding: boolean, row: boolean, atEnd: boolean): string {
+  return cn(
+    pane === "sidebar" ? "bg-sidebar" : "min-h-0 min-w-0",
+    holding && "flex",
+    holding && !row && "flex-col",
+    holding && atEnd && "justify-end",
+  );
+}
+
+function insertLeavingPanes(
+  panels: ReactElement[],
+  leaving: readonly LeavingPane[],
+  row: boolean,
+  hosts: Readonly<Record<PaneId, HTMLElement>>,
+): void {
+  for (const gone of leaving) {
+    const before = gone.next === null ? -1 : panels.findIndex((panel) => panel.key === gone.next);
+    const at = before < 0 ? panels.length : before;
+    const pane = (PANES as readonly string[]).includes(gone.id) ? (gone.id as PaneId) : null;
+    panels.splice(
+      at,
+      0,
+      <LeavingPaneView
+        key={`${gone.id}-leaving`}
+        row={row}
+        size={gone.size}
+        atStart={at === 0}
+        host={pane ? hosts[pane] : null}
+        className={pane === "sidebar" ? "bg-sidebar" : "bg-background"}
+      />,
+    );
+  }
+}
+
+export function PaneTreeGroup({
+  node,
+  root = false,
+  held,
+}: Readonly<{ node: PaneSplit; root?: boolean; held?: CSSProperties }>) {
   useTranslation(["shell"]);
   const config = usePaneTree();
   const row = node.direction === "row";
@@ -276,18 +331,12 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
   const groupRef = useRef<GroupImperativeHandle>(null);
   const sidebarRef = useRef<PanelImperativeHandle>(null);
   const [measure, groupPx] = useMeasuredSize(row);
-  const sidebarAt = node.children.findIndex((child) => isLeaf(child) && child.pane === "sidebar");
-  const beforeSidebar = node.children.slice(0, Math.max(0, sidebarAt)).filter((child) => rendered.includes(child)).length;
-  const slide = useSidebarSlide({
-    row,
-    held: sidebarAt >= 0 && rendered.includes(node.children[sidebarAt]),
-    sidebarId: "sidebar",
-    atStart: beforeSidebar === 0,
-    host: config.hosts.sidebar,
-  });
+  const shownIds = rendered.map((node) => panelIdOf(node));
+  const slide = usePaneSlide({ row, shown: shownIds });
   const { groupRef: slideRef } = slide;
   const elementRef = useCallback(
     (element: HTMLDivElement | null) => {
+      groupElement.current = element;
       measure(element);
       slideRef(element);
       if (root) config.rootRef.current = element;
@@ -295,10 +344,15 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     [config.rootRef, measure, root, slideRef],
   );
   const room = rowRoom(rendered, row, groupPx, config);
+  const sharesWithTerminal = !row && rendered.some((child) => panesOf(child).includes("terminal"));
   const limitsKey = JSON.stringify(
     Object.fromEntries(
       rendered.map((child, index) => {
-        const limits = limitsFor(child, row, groupPx, config, room[index]);
+        const found = limitsFor(child, row, groupPx, config, room[index]);
+        const limits =
+          sharesWithTerminal && isLeaf(child) && child.pane === "assistant"
+            ? { ...found, minSize: Math.max(found.minSize ?? 0, share(assistantMinimumHeight(config.appFontSize), groupPx, 15, 85)) }
+            : found;
         const alone = rendered.length === 1;
         return [panelIdOf(child), alone && limits.maxSize !== undefined ? { ...limits, maxSize: 100 } : limits];
       }),
@@ -329,7 +383,18 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     [dismissKey, onAssistantDismiss, onTerminalDismiss],
   );
   const layout = useDismissiblePanelLayout(groupRef, groupId, order, visibleOrder, limits, dismissibles);
-  const onKeyDown = useSeparatorKeyboard(groupRef, limits);
+  const separatorKeys = useSeparatorKeyboard(groupRef, limits);
+  const onKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLElement>) => {
+      resizingByKey.current = true;
+      try {
+        separatorKeys(event);
+      } finally {
+        resizingByKey.current = false;
+      }
+    },
+    [separatorKeys],
+  );
   const { onLayoutChange: trackDismissed } = layout;
   const reported = useRef<Layout | null>(null);
   const pdfShown = config.shown.pdf;
@@ -348,6 +413,69 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     pending.current = null;
     if (next) group.setLayout(next);
   }, [pdfHere]);
+  const heir = rendered.find((child) => panesOf(child).includes("editor"));
+  const heirId = heir ? panelIdOf(heir) : null;
+  const sidebarPixels = useRef<number | null>(null);
+  const resizingByKey = useRef(false);
+  const groupElement = useRef<HTMLDivElement | null>(null);
+  const keeping = useRef({ row, heirId, limits });
+  keeping.current = { row, heirId, limits };
+  const panelArea = useCallback(() => {
+    const element = groupElement.current;
+    if (!element) return 0;
+    const extent = (box: DOMRect) => (keeping.current.row ? box.width : box.height);
+    let area = extent(element.getBoundingClientRect());
+    for (const separator of element.querySelectorAll(":scope > [data-separator]")) {
+      area -= extent(separator.getBoundingClientRect());
+    }
+    return area;
+  }, []);
+  const sidebarPixelsIn = useCallback(
+    (next: Layout) => {
+      if (!keeping.current.row || next.sidebar === undefined) return null;
+      const area = panelArea();
+      return area > 0 ? { pixels: (next.sidebar * area) / 100, area } : null;
+    },
+    [panelArea],
+  );
+  const restoreSidebarWidth = useCallback((bounds = keeping.current.limits) => {
+    const group = groupRef.current;
+    const kept = sidebarPixels.current;
+    if (!group || kept === null) return;
+    const current = group.getLayout();
+    const measured = sidebarPixelsIn(current);
+    if (!measured || Math.abs(measured.pixels - kept) < 1) return;
+    const absorber = keeping.current.heirId;
+    const target = keptAtPixels(current, "sidebar", kept, measured.area, absorber ?? largestOther(current, "sidebar") ?? "", bounds);
+    if (target) group.setLayout(target);
+  }, [sidebarPixelsIn]);
+  const keepSidebarWidth = useCallback(
+    (next: Layout) => {
+      const measured = sidebarPixelsIn(next);
+      if (!measured) return;
+      const dragging = groupElement.current?.querySelector(':scope > [data-separator="active"]') != null;
+      if (sidebarPixels.current === null || dragging || resizingByKey.current) {
+        sidebarPixels.current = measured.pixels;
+        return;
+      }
+      if (Math.abs(measured.pixels - sidebarPixels.current) >= 1) queueMicrotask(() => restoreSidebarWidth());
+    },
+    [restoreSidebarWidth, sidebarPixelsIn],
+  );
+  const { onLayoutChanged: persistLayout } = layout;
+  const onLayoutChanged = useCallback(
+    (next: Layout, meta: LayoutChangedMeta) => {
+      if (meta.isUserInteraction) {
+        const measured = sidebarPixelsIn(next);
+        if (measured) sidebarPixels.current = measured.pixels;
+      }
+      persistLayout(next, meta);
+    },
+    [persistLayout, sidebarPixelsIn],
+  );
+  useLayoutEffect(() => {
+    queueMicrotask(() => restoreSidebarWidth(limits));
+  }, [limits, restoreSidebarWidth]);
   const onLayoutChange = useCallback(
     (next: Layout) => {
       reported.current = next;
@@ -355,11 +483,10 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
       trackDismissed(next);
       if (pending.current) queueMicrotask(settle);
       else if (pdfShownNow.current && pdfWas.current) withPdf.current = next;
+      keepSidebarWidth(next);
     },
-    [node.id, settle, trackDismissed],
+    [keepSidebarWidth, node.id, settle, trackDismissed],
   );
-  const heir = rendered.find((child) => panesOf(child).includes("editor"));
-  const heirId = heir ? panelIdOf(heir) : null;
   useLayoutEffect(() => {
     const was = pdfWas.current;
     pdfWas.current = pdfShown;
@@ -371,9 +498,11 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
   }, [heirId, pdfShown, settle]);
   useEffect(() => () => forgetSplitSizes(node.id, reported.current), [node.id]);
   const holdsSidebar = row && rendered.some((child) => isLeaf(child) && child.pane === "sidebar");
-  const sharesWithTerminal = !row && rendered.some((child) => panesOf(child).includes("terminal"));
   const sidebarWidth = fileSidebarWidth(config.appFontSize);
   const sidebarDefault = share(sidebarWidth, groupPx, 15, 65);
+  const openAtDefaultWidth = useCallback(() => {
+    sidebarPixels.current = sidebarWidth;
+  }, [sidebarWidth]);
   const { projectId } = config;
   const firstOpening = useCallback(
     () => projectId === null || usePaneLayoutStore.getState().takeSidebarOpening(projectId),
@@ -385,6 +514,7 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     groupWidth: groupPx,
     defaultSize: sidebarDefault,
     firstOpening,
+    beforeResize: openAtDefaultWidth,
   });
   useEffect(() => {
     if (!root) return;
@@ -405,19 +535,14 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
   };
 
   const sizingOf = (child: PaneNode) => {
-    const pane = isLeaf(child) ? child.pane : null;
-    return {
-      ...(pane === "sidebar" && row ? { minSize: `${sidebarWidth}px` } : {}),
-      ...(pane === "assistant" && sharesWithTerminal ? { minSize: `${assistantMinimumHeight(config.appFontSize)}px` } : {}),
-      ...(row && holdsSidebarWidth(child) ? { groupResizeBehavior: "preserve-pixel-size" as const } : {}),
-    };
+    return row && holdsSidebarWidth(child) ? { groupResizeBehavior: "preserve-pixel-size" as const } : {};
   };
 
   const panelFor = (child: PaneNode) => {
     const id = panelIdOf(child);
     const defaultSize = defaultSizeOf(child);
     const pane = isLeaf(child) ? child.pane : null;
-    const sliding = pane === "sidebar" && row && slide.opening;
+    const hold = slide.holds.get(id);
     return (
       <Panel
         key={id}
@@ -427,19 +552,19 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
         {...panelLimitProps(limits[id] ?? {})}
         {...sizingOf(child)}
         style={PANEL_STYLE}
-        className={pane === "sidebar" ? cn("bg-sidebar", sliding && "flex", sliding && beforeSidebar === 0 && "justify-end") : "min-h-0 min-w-0"}
+        className={panelClass(pane, hold !== undefined, row, hold?.end === true)}
       >
         {pane ? (
           <KeptAliveSlot
             host={config.hosts[pane]}
-            className={cn("h-full min-h-0 min-w-0", sliding && "shrink-0 grow")}
-            style={sliding ? { minWidth: sidebarWidth } : undefined}
+            className={cn("h-full min-h-0 min-w-0", hold && "shrink-0 grow")}
+            style={heldSize(hold, row)}
             data-pane={pane}
             role={pane === "editor" ? "main" : "region"}
             aria-label={paneRegionLabel(pane)}
           />
         ) : (
-          <PaneTreeGroup key={(child as PaneSplit).id} node={child as PaneSplit} />
+          <PaneTreeGroup key={(child as PaneSplit).id} node={child as PaneSplit} held={heldSize(hold, row)} />
         )}
       </Panel>
     );
@@ -457,7 +582,7 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     });
     return [<Handle key={id} id={id} label={label} onKeyDownCapture={onKeyDown} />, panel];
   });
-  if (slide.leaving) panels.splice(beforeSidebar === 0 ? 0 : panels.length, 0, slide.leaving);
+  insertLeavingPanes(panels, slide.leaving, row, config.hosts);
 
   return (
     <Group
@@ -467,9 +592,10 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
       orientation={row ? "horizontal" : "vertical"}
       defaultLayout={layout.defaultLayout}
       onLayoutChange={onLayoutChange}
-      onLayoutChanged={layout.onLayoutChanged}
+      onLayoutChanged={onLayoutChanged}
       resizeTargetMinimumSize={config.separatorHitArea}
-      className={root ? "min-h-0 min-w-0 flex-1" : "h-full min-h-0 min-w-0"}
+      className={cn(root ? "min-h-0 min-w-0 flex-1" : "h-full min-h-0 min-w-0", held && "shrink-0 grow")}
+      style={held}
     >
       {panels}
     </Group>

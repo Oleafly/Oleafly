@@ -612,7 +612,8 @@
   "share": {
     "button": "Sdílet",
     "copyAndShare": "Zkopírovat do Oleafly a sdílet",
-    "title": "Sdílet {{name}}",
+    "title": "Sdílet projekt",
+    "noteTitle": "Sdílet poznámku",
     "description": "Pracujte na tomto projektu s dalšími lidmi přes server pro spolupráci.",
     "noteDescription": "Pište tuto poznámku s dalšími lidmi přes server pro spolupráci.",
     "loading": "Načítání…",
