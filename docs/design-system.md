@@ -1663,8 +1663,8 @@ next turn buttons, puts that prompt 24px below the top. The jump keeps aiming
 at it while the rows it passes get measured, so it doesn't stop short.
 
 `ChatComposer` from `ai/composer/` is the prompt for every assistant and for
-the inline AI box, where `compact` keeps it two lines tall with no resize
-handle. The `@`
+the inline AI box, where `size="compact"` keeps it two lines tall with no
+resize handle. The `@`
 mention, `/` command and `$` skill menus and the attachment chips load lazily,
 warmed in the background and again when the prompt gets focus, so the first
 paint carries none of them. A selection, quote or file attached to the prompt is

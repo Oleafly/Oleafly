@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { WorkspaceBannerButton } from "@/components/ui/workspace-banner";
 import { zoteroHintText } from "@/lib/zotero/hint";
+import { cn } from "@/lib/utils";
 import { openIntegrationSettings } from "@/lib/open-integration-settings";
 import { useZoteroLibraryStore } from "@/store/zotero-library";
 
@@ -15,7 +16,7 @@ export function ZoteroHintBanner({
   const text = zoteroHintText(status);
   if (!text) return null;
   return (
-    <div role="status" data-testid="zotero-hint" className={className}>
+    <output data-testid="zotero-hint" className={cn("block", className)}>
       <InlineAlert
         tone="warning"
         bordered
@@ -37,6 +38,6 @@ export function ZoteroHintBanner({
       >
         {text}
       </InlineAlert>
-    </div>
+    </output>
   );
 }

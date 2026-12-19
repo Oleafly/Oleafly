@@ -146,7 +146,7 @@ export function InlineComposer({
     <div data-testid="inline-ai-composer" className="whitespace-normal font-sans">
       <ChatComposer
         ref={composerRef}
-        compact
+        size="compact"
         composerId="inline-ai"
         value={value}
         onChange={onChange}

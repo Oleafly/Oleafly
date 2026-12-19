@@ -18,13 +18,16 @@ export function clampComposerHeight(height: number, panelHeight: number, rootFon
   return Math.round(Math.min(max, Math.max(min, value)));
 }
 
+export type ComposerSize = "default" | "compact";
+
 export function restingComposerHeight(
-  compact: boolean,
+  size: ComposerSize,
   height: number,
   panelHeight: number,
   rootFontPx = 16,
 ): number {
-  return compact ? Math.round(COMPOSER_COMPACT_REM * rootFontPx) : clampComposerHeight(height, panelHeight, rootFontPx);
+  if (size === "compact") return Math.round(COMPOSER_COMPACT_REM * rootFontPx);
+  return clampComposerHeight(height, panelHeight, rootFontPx);
 }
 
 export function composerGrowMax(resting: number, rootFontPx = 16): number {

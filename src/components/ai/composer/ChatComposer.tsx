@@ -48,6 +48,7 @@ import {
   COMPOSER_MIN_REM,
   composerGrowMax,
   restingComposerHeight,
+  type ComposerSize,
   composerIsEmpty,
   composerKeyAction,
   historyStep,
@@ -112,7 +113,7 @@ export interface ChatComposerProps extends ComposerPrimaryActions, ComposerSlots
   highlight?: { skillIds?: readonly string[]; paths?: Iterable<string> };
   labels?: { send?: string; stop?: string; stopTitle?: string; textarea?: string };
   controlsTestId?: string;
-  compact?: boolean;
+  size?: ComposerSize;
 }
 
 export type ChatComposerHandle = ComposerHandleContract;
@@ -239,7 +240,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     highlight,
     labels,
     controlsTestId = "ai-composer-controls",
-    compact = false,
+    size = "default",
   },
   ref,
 ) {
@@ -277,7 +278,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
   }, []);
   const minHeight = Math.round(COMPOSER_MIN_REM * fontPx);
   const maxHeight = Math.max(minHeight, Math.round(panelHeight * COMPOSER_MAX_PANEL_SHARE));
-  const resting = restingComposerHeight(compact, previewHeight ?? storedHeight, panelHeight, fontPx);
+  const resting = restingComposerHeight(size, previewHeight ?? storedHeight, panelHeight, fontPx);
   const growMax = composerGrowMax(resting, fontPx);
   useAutoSizeTextarea(textareaRef, shellRef, value, placeholder, growMax, resting);
 
@@ -669,7 +670,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       )}
     >
       <ComposerResizeHandle
-        hidden={compact}
+        hidden={size === "compact"}
         height={resting}
         min={minHeight}
         max={maxHeight}

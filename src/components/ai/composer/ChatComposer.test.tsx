@@ -529,7 +529,7 @@ describe("ChatComposer", () => {
 
   it("stays two lines tall without a resize handle when compact", () => {
     useSettingsStore.setState({ aiComposerHeight: 300 });
-    render(<Harness compact />);
+    render(<Harness size="compact" />);
     expect(screen.queryByRole("slider", { name: en.composer.resizeHandle })).toBeNull();
     expect(screen.getByTestId("ai-composer-input").style.minHeight).toBe("44px");
   });
