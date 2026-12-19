@@ -1435,10 +1435,7 @@
     "versioning": "Phiên bản",
     "viewFile": "Xem tệp",
     "views": {
-      "label": "Xem",
-      "editor": "Chế độ mã nguồn",
-      "pdf": "Chế độ PDF",
-      "split": "Chế độ chia đôi"
+      "label": "Xem"
     },
     "moreActions": "Thao tác khác",
     "resetPaneLayout": "Đặt lại cách sắp xếp khung",

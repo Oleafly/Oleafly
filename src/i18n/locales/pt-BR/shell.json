@@ -1475,10 +1475,7 @@
     "versioning": "Versionamento",
     "viewFile": "Ver arquivo",
     "views": {
-      "label": "Exibir",
-      "editor": "Visão de código",
-      "pdf": "Visão do PDF",
-      "split": "Visão dividida"
+      "label": "Exibir"
     },
     "moreActions": "Mais ações",
     "resetPaneLayout": "Redefinir a disposição dos painéis",

@@ -1435,10 +1435,7 @@
     "versioning": "版本管理",
     "viewFile": "檢視檔案",
     "views": {
-      "label": "檢視",
-      "editor": "原始碼檢視",
-      "pdf": "PDF 檢視",
-      "split": "分割檢視"
+      "label": "檢視"
     },
     "moreActions": "更多操作",
     "resetPaneLayout": "重設面板排列",

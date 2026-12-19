@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import { LATEX_ENGINE } from "@/lib/document-engine";
@@ -60,9 +60,10 @@ describe("EditorToolbar overflow menu", () => {
 
     fireEvent.click(screen.getByLabelText(toolbar.moreOptions));
 
-    expect(screen.getByText(toolbar.heading)).toBeInTheDocument();
-    expect(screen.getByText(toolbar.list)).toBeInTheDocument();
-    expect(screen.getByText(toolbar.code)).toBeInTheDocument();
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByText(toolbar.heading)).toBeInTheDocument();
+    expect(within(menu).getByText(toolbar.list)).toBeInTheDocument();
+    expect(within(menu).getByText(toolbar.code)).toBeInTheDocument();
     expect(screen.getByTestId("editor-mode-code")).toHaveAccessibleName(toolbar.code);
   });
 

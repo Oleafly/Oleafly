@@ -1495,10 +1495,7 @@
     "versioning": "Версии",
     "viewFile": "Посмотреть файл",
     "views": {
-      "label": "Вид",
-      "editor": "Исходник",
-      "pdf": "Просмотр PDF",
-      "split": "Рядом"
+      "label": "Вид"
     },
     "moreActions": "Другие действия",
     "resetPaneLayout": "Сбросить расположение панелей",

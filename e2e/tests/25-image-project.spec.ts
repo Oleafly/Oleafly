@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures";
-import { clickCompile, createProjectFromTemplate } from "../helpers";
+import { clickCompile, createProjectFromTemplate, showView } from "../helpers";
 import { closePreviewMenus, openExportMenu } from "../preview-menu";
 
 test("image project: tailored UI and a real figure compile", async ({ tauriPage }) => {
@@ -10,7 +10,7 @@ test("image project: tailored UI and a real figure compile", async ({ tauriPage 
   ).toBeHidden();
   await expect(tauriPage.locator('[aria-label="Insert diagram"]')).toBeHidden();
 
-  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(tauriPage, "split");
   await clickCompile(tauriPage);
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible({ timeout: 90_000 });
   await expect(tauriPage.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok");

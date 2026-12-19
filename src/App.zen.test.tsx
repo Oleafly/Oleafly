@@ -571,12 +571,26 @@ describe("the PDF pane when you compile", () => {
   it("closes the PDF it opened with the Toggle PDF preview shortcut and opens it again", () => {
     keydown(document.body, { key: "Enter", ctrlKey: true });
     expect(screen.getByTestId("preview-surface")).toBeInTheDocument();
-    const hide = keydown(document.body, { key: "p", ctrlKey: true, altKey: true });
+    const hide = keydown(document.body, { key: "v", ctrlKey: true, altKey: true });
     expect(hide.defaultPrevented).toBe(true);
     expect(screen.queryByTestId("preview-surface")).not.toBeInTheDocument();
     expect(useSettingsStore.getState().viewMode).toBe("editor");
-    keydown(document.body, { key: "p", ctrlKey: true, altKey: true });
+    keydown(document.body, { key: "v", ctrlKey: true, altKey: true });
     expect(screen.getByTestId("preview-surface")).toBeInTheDocument();
+  });
+
+  it("closes and opens the editor and the AI assistant with their shortcuts", () => {
+    keydown(document.body, { key: "Enter", ctrlKey: true });
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    const hide = keydown(document.body, { key: "k", ctrlKey: true, altKey: true });
+    expect(hide.defaultPrevented).toBe(true);
+    expect(useSettingsStore.getState().viewMode).toBe("pdf");
+    keydown(document.body, { key: "k", ctrlKey: true, altKey: true });
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    keydown(document.body, { key: "b", ctrlKey: true, altKey: true });
+    expect(useSettingsStore.getState().assistantOpen).toBe(true);
+    keydown(document.body, { key: "b", ctrlKey: true, altKey: true });
+    expect(useSettingsStore.getState().assistantOpen).toBe(false);
   });
 
   it("is editor-alone again after Zen ends", () => {

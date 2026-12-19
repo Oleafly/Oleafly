@@ -860,6 +860,10 @@ function wholeIn(range: Readonly<{ min: number; max: number; step: number }>, va
     : fallback;
 }
 
+export const EDITOR_MODE_SWITCH_STYLES = ["labels", "icons", "both"] as const;
+
+export type EditorModeSwitchStyle = (typeof EDITOR_MODE_SWITCH_STYLES)[number];
+
 export type FileMoveReferences = "ask" | "always" | "never";
 
 export const FILE_MOVE_REFERENCE_OPTIONS: readonly FileMoveReferences[] = [
@@ -934,6 +938,8 @@ interface SettingsState {
   setEditorMathPreview: (v: boolean) => void;
   editorKeepVisualMode: boolean;
   setEditorKeepVisualMode: (v: boolean) => void;
+  editorModeSwitchStyle: EditorModeSwitchStyle;
+  setEditorModeSwitchStyle: (v: EditorModeSwitchStyle) => void;
   fileMoveReferences: FileMoveReferences;
   setFileMoveReferences: (v: FileMoveReferences) => void;
   zenFullScreen: boolean;
@@ -1283,6 +1289,7 @@ const PREF_DEFAULTS = {
   editorStickyScroll: true,
   editorMathPreview: true,
   editorKeepVisualMode: false,
+  editorModeSwitchStyle: "labels" as EditorModeSwitchStyle,
   fileMoveReferences: "ask" as FileMoveReferences,
   zenFullScreen: true,
   zenShowPdfOnCompile: true,
@@ -1351,7 +1358,7 @@ const PREF_DEFAULTS = {
   notes: false,
   overleafLive: false,
   overleafDeletes: "ask" as OverleafDeletes,
-  pdfReview: false,
+  pdfReview: true,
   aiCompletion: false,
   aiCompletionProvider: "",
   aiCompletionModel: "",
@@ -1407,6 +1414,7 @@ export const SECTION_SETTINGS = {
     editorStickyScroll: "oleafly.editor.stickyScroll",
     editorMathPreview: "oleafly.editor.mathPreview",
     editorKeepVisualMode: "oleafly.editor.keepVisualMode",
+    editorModeSwitchStyle: "oleafly.editor.modeSwitchStyle",
     fileMoveReferences: "oleafly.editor.fileMoveReferences",
     zenFullScreen: "oleafly.zen.fullScreen",
     zenShowPdfOnCompile: "oleafly.zen.showPdfOnCompile",
@@ -1759,6 +1767,14 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setEditorKeepVisualMode: (v) => {
     saveLs("oleafly.editor.keepVisualMode", v ? "1" : "0");
     set({ editorKeepVisualMode: v });
+  },
+  editorModeSwitchStyle:
+    EDITOR_MODE_SWITCH_STYLES.find((style) => style === ls("oleafly.editor.modeSwitchStyle", "")) ??
+    PREF_DEFAULTS.editorModeSwitchStyle,
+  setEditorModeSwitchStyle: (v) => {
+    const style = EDITOR_MODE_SWITCH_STYLES.includes(v) ? v : PREF_DEFAULTS.editorModeSwitchStyle;
+    saveLs("oleafly.editor.modeSwitchStyle", style);
+    set({ editorModeSwitchStyle: style });
   },
   fileMoveReferences: readFileMoveReferences(),
   setFileMoveReferences: (v) => {
@@ -2313,7 +2329,7 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.notes", v ? "1" : "0");
     set({ notes: v });
   },
-  pdfReview: ls("oleafly.pdfReview", "0") === "1",
+  pdfReview: ls("oleafly.pdfReview", "1") !== "0",
   setPdfReview: (v) => {
     saveLs("oleafly.pdfReview", v ? "1" : "0");
     set({ pdfReview: v });

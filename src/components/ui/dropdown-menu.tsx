@@ -9,6 +9,13 @@ import { useInsideModalShell } from "@/components/ui/modal-shell-context";
 
 type SubmenuSide = "left" | "right";
 
+const KEY_FOCUS =
+  "in-data-keys:focus-visible:bg-focus in-data-keys:focus-visible:text-focus-foreground in-data-keys:focus-visible:**:text-focus-foreground";
+
+function markInput(event: React.KeyboardEvent<HTMLElement> | React.PointerEvent<HTMLElement>) {
+  event.currentTarget.toggleAttribute("data-keys", event.type === "keydown");
+}
+
 const SubmenuSideContext = React.createContext<SubmenuSide>("right");
 
 const LEFT_TO_RIGHT = { dir: "ltr" };
@@ -43,7 +50,7 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => {
+>(({ className, sideOffset = 4, onKeyDown, onPointerMove, ...props }, ref) => {
   const textDirection = useTextDirection();
   return (
     <DropdownMenuPrimitive.Portal>
@@ -52,6 +59,14 @@ const DropdownMenuContent = React.forwardRef<
         data-modal-escape-inner=""
         ref={ref}
         sideOffset={sideOffset}
+        onKeyDown={(event) => {
+          markInput(event);
+          onKeyDown?.(event);
+        }}
+        onPointerMove={(event) => {
+          markInput(event);
+          onPointerMove?.(event);
+        }}
         className={cn(
           "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           FROSTED,
@@ -72,7 +87,7 @@ const DropdownMenuItem = React.forwardRef<
     ref={ref}
     aria-keyshortcuts={ariaKeyShortcuts(keys)}
     className={cn(
-      "relative flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      `relative flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors focus:bg-accent focus:text-accent-foreground ${KEY_FOCUS} data-[disabled]:pointer-events-none data-[disabled]:opacity-40`,
       inset && "pl-8",
       className,
     )}
@@ -121,7 +136,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
       ref={ref}
       className={cn(
-        "flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent not-focus-visible:data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+        `flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent not-focus-visible:data-[state=open]:bg-accent ${KEY_FOCUS}`,
         inset && "pl-8",
         className,
       )}
@@ -138,7 +153,7 @@ DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayNam
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => {
+>(({ className, onKeyDown, onPointerMove, ...props }, ref) => {
   const textDirection = useTextDirection();
   return (
     <DropdownMenuPrimitive.Portal>
@@ -146,6 +161,14 @@ const DropdownMenuSubContent = React.forwardRef<
         {...textDirection}
         data-modal-escape-inner=""
         ref={ref}
+        onKeyDown={(event) => {
+          markInput(event);
+          onKeyDown?.(event);
+        }}
+        onPointerMove={(event) => {
+          markInput(event);
+          onPointerMove?.(event);
+        }}
         className={cn(
           "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
           FROSTED,
@@ -166,7 +189,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     ref={ref}
     checked={checked}
     className={cn(
-      "relative flex cursor-pointer select-none items-center whitespace-nowrap rounded-sm py-1.5 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      `relative flex cursor-pointer select-none items-center whitespace-nowrap rounded-sm py-1.5 text-sm focus:bg-accent ${KEY_FOCUS} data-[disabled]:pointer-events-none data-[disabled]:opacity-40`,
       indicator === "start" ? "pl-8 pr-2" : "pl-2 pr-8",
       className,
     )}
@@ -189,7 +212,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm focus:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      `relative flex cursor-pointer select-none items-center whitespace-nowrap gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm focus:bg-accent ${KEY_FOCUS} data-[disabled]:pointer-events-none data-[disabled]:opacity-40`,
       className,
     )}
     {...props}

@@ -1475,10 +1475,7 @@
     "versioning": "Control de versiones",
     "viewFile": "Ver el archivo",
     "views": {
-      "label": "Ver",
-      "editor": "Vista de código",
-      "pdf": "Vista del PDF",
-      "split": "Vista dividida"
+      "label": "Ver"
     },
     "moreActions": "Más acciones",
     "resetPaneLayout": "Restablecer la distribución de los paneles",

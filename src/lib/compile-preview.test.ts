@@ -45,6 +45,7 @@ import {
   subscribeCompileLogRequests,
   subscribeCompileOptionsRequests,
   takeCompileLogRequest,
+  togglePane,
   togglePreviewPane,
 } from "./compile-preview";
 
@@ -114,13 +115,25 @@ describe("toggling the PDF preview", () => {
     expect(useSettingsStore.getState().viewMode).toBe("editor");
   });
 
-  it("goes to the editor alone from the PDF alone, and shows a hidden workspace", () => {
-    useSettingsStore.setState({ viewMode: "pdf" });
+  it("keeps the PDF when it is the only pane, and opens it alone over a hidden workspace", () => {
+    useSettingsStore.setState({ viewMode: "pdf", assistantOpen: false });
     togglePreviewPane();
-    expect(useSettingsStore.getState().viewMode).toBe("editor");
+    expect(useSettingsStore.getState().viewMode).toBe("pdf");
     useSettingsStore.setState({ viewMode: "split", workspaceHidden: true });
     togglePreviewPane();
-    expect(useSettingsStore.getState()).toMatchObject({ viewMode: "split", workspaceHidden: false });
+    expect(useSettingsStore.getState()).toMatchObject({ viewMode: "pdf", workspaceHidden: false });
+  });
+
+  it("opens and closes the editor beside the PDF, and leaves the assistant alone when it closes the last document", () => {
+    useSettingsStore.setState({ viewMode: "pdf", workspaceHidden: false, assistantOpen: true });
+    togglePane("editor");
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    togglePane("editor");
+    expect(useSettingsStore.getState().viewMode).toBe("pdf");
+    togglePane("pdf");
+    expect(useSettingsStore.getState()).toMatchObject({ assistantOpen: true, workspaceHidden: true });
+    togglePane("assistant");
+    expect(useSettingsStore.getState()).toMatchObject({ assistantOpen: false, workspaceHidden: false });
   });
 
   it("does nothing without a project or while the PDF is in its own window", () => {

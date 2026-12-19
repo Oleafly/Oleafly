@@ -1475,10 +1475,7 @@
     "versioning": "Versionare",
     "viewFile": "Vezi fișierul",
     "views": {
-      "label": "Vizualizare",
-      "editor": "Vizualizarea sursei",
-      "pdf": "Vizualizarea PDF",
-      "split": "Vizualizare împărțită"
+      "label": "Vizualizare"
     },
     "moreActions": "Mai multe acțiuni",
     "resetPaneLayout": "Resetează așezarea panourilor",

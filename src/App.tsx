@@ -111,7 +111,7 @@ import { FloatingDock } from "@/components/ui/floating-dock";
 import { ChatPanel } from "@/components/ai/ChatPanel";
 import { AboutModal } from "@/components/layout/AboutModal";
 import { expectEngineChoiceOnOpen, takeEngineChoiceOnOpen } from "@/store/engine-picker";
-import { revealPreviewForCompile, togglePreviewPane } from "@/lib/compile-preview";
+import { revealPreviewForCompile, togglePane, togglePreviewPane } from "@/lib/compile-preview";
 import { TinytexGuards } from "@/components/layout/TinytexGuards";
 import { QuitGuard } from "@/components/layout/QuitGuard";
 import { SaveBlockedDialog } from "@/components/layout/SaveBlockedDialog";
@@ -870,6 +870,14 @@ function AppContent() {
         if (!togglePreviewPane()) return;
         e.preventDefault();
         e.stopPropagation();
+      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleEditor)) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePane("editor");
+      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleAssistant)) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePane("assistant");
       } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleDiffPanel)) {
         e.preventDefault();
         e.stopPropagation();

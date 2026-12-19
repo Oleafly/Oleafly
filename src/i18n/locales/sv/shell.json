@@ -1455,10 +1455,7 @@
     "versioning": "Versionshantering",
     "viewFile": "Visa filen",
     "views": {
-      "label": "Visa",
-      "editor": "Källkodsvy",
-      "pdf": "PDF-vy",
-      "split": "Delad vy"
+      "label": "Visa"
     },
     "moreActions": "Fler åtgärder",
     "resetPaneLayout": "Återställ panelernas placering",

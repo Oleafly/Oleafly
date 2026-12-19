@@ -1475,10 +1475,7 @@
     "versioning": "Gestion des versions",
     "viewFile": "Afficher le fichier",
     "views": {
-      "label": "Affichage",
-      "editor": "Vue source",
-      "pdf": "Vue PDF",
-      "split": "Vue partagée"
+      "label": "Affichage"
     },
     "moreActions": "Autres actions",
     "resetPaneLayout": "Réinitialiser l'agencement des panneaux",

@@ -20,7 +20,7 @@ import {
 } from "react-resizable-panels";
 import { useTranslation } from "react-i18next";
 import { KeptAliveSlot } from "@/components/layout/KeptAliveSlot";
-import { useSidebarSlide } from "@/components/layout/sidebar-slide";
+import { LeavingPaneView, usePaneSlide } from "@/components/layout/pane-slide";
 import { i18n } from "@/i18n";
 import {
   assistantMinimumWidth,
@@ -49,6 +49,7 @@ import { useFilesStore } from "@/store/files";
 import { workspacePanelId } from "@/lib/workspace-layout";
 import {
   isLeaf,
+  PANES,
   panelIdOf,
   panesOf,
   renderedChildren,
@@ -276,15 +277,8 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
   const groupRef = useRef<GroupImperativeHandle>(null);
   const sidebarRef = useRef<PanelImperativeHandle>(null);
   const [measure, groupPx] = useMeasuredSize(row);
-  const sidebarAt = node.children.findIndex((child) => isLeaf(child) && child.pane === "sidebar");
-  const beforeSidebar = node.children.slice(0, Math.max(0, sidebarAt)).filter((child) => rendered.includes(child)).length;
-  const slide = useSidebarSlide({
-    row,
-    held: sidebarAt >= 0 && rendered.includes(node.children[sidebarAt]),
-    sidebarId: "sidebar",
-    atStart: beforeSidebar === 0,
-    host: config.hosts.sidebar,
-  });
+  const shownIds = rendered.map(panelIdOf);
+  const slide = usePaneSlide({ row, shown: shownIds });
   const { groupRef: slideRef } = slide;
   const elementRef = useCallback(
     (element: HTMLDivElement | null) => {
@@ -417,7 +411,9 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     const id = panelIdOf(child);
     const defaultSize = defaultSizeOf(child);
     const pane = isLeaf(child) ? child.pane : null;
-    const sliding = pane === "sidebar" && row && slide.opening;
+    const opening = slide.opening.get(id) ?? 0;
+    const holding = pane !== null && opening > 0;
+    const atStart = id === shownIds[0];
     return (
       <Panel
         key={id}
@@ -427,13 +423,18 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
         {...panelLimitProps(limits[id] ?? {})}
         {...sizingOf(child)}
         style={PANEL_STYLE}
-        className={pane === "sidebar" ? cn("bg-sidebar", sliding && "flex", sliding && beforeSidebar === 0 && "justify-end") : "min-h-0 min-w-0"}
+        className={cn(
+          pane === "sidebar" ? "bg-sidebar" : "min-h-0 min-w-0",
+          holding && "flex",
+          holding && !row && "flex-col",
+          holding && atStart && "justify-end",
+        )}
       >
         {pane ? (
           <KeptAliveSlot
             host={config.hosts[pane]}
-            className={cn("h-full min-h-0 min-w-0", sliding && "shrink-0 grow")}
-            style={sliding ? { minWidth: sidebarWidth } : undefined}
+            className={cn("h-full min-h-0 min-w-0", holding && "shrink-0 grow")}
+            style={holding ? (row ? { minWidth: opening } : { minHeight: opening }) : undefined}
             data-pane={pane}
             role={pane === "editor" ? "main" : "region"}
             aria-label={paneRegionLabel(pane)}
@@ -457,7 +458,23 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
     });
     return [<Handle key={id} id={id} label={label} onKeyDownCapture={onKeyDown} />, panel];
   });
-  if (slide.leaving) panels.splice(beforeSidebar === 0 ? 0 : panels.length, 0, slide.leaving);
+  for (const leaving of slide.leaving) {
+    const before = leaving.next === null ? -1 : panels.findIndex((panel) => panel.key === leaving.next);
+    const at = before < 0 ? panels.length : before;
+    const pane = (PANES as readonly string[]).includes(leaving.id) ? (leaving.id as PaneId) : null;
+    panels.splice(
+      at,
+      0,
+      <LeavingPaneView
+        key={`${leaving.id}-leaving`}
+        row={row}
+        size={leaving.size}
+        atStart={at === 0}
+        host={pane ? config.hosts[pane] : null}
+        className={pane === "sidebar" ? "bg-sidebar" : "bg-background"}
+      />,
+    );
+  }
 
   return (
     <Group

@@ -1455,10 +1455,7 @@
     "versioning": "Versiointi",
     "viewFile": "Näytä tiedosto",
     "views": {
-      "label": "Näytä",
-      "editor": "Lähdekoodinäkymä",
-      "pdf": "PDF-näkymä",
-      "split": "Jaettu näkymä"
+      "label": "Näytä"
     },
     "moreActions": "Lisää toimintoja",
     "resetPaneLayout": "Palauta paneelien järjestys",

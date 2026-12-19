@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,8 +7,6 @@ vi.mock("@/lib/document-stats", async (importOriginal) => {
   return { ...actual, documentStats: vi.fn(actual.documentStats) };
 });
 
-import { setEditorView } from "@/components/editor/cm/controller";
-import { bumpEditorSelectionRevision } from "@/components/editor/cm/cursor-signal";
 import { documentStats } from "@/lib/document-stats";
 import { useFilesStore } from "@/store/files";
 import { WORD_COUNT_DELAY_MS, WORD_COUNT_LIMIT } from "./status-line-data";
@@ -18,17 +14,11 @@ import { useWordTally } from "./use-word-tally";
 
 const PATH = "chapter.md";
 const counted = vi.mocked(documentStats);
-let view: EditorView | null = null;
 
 function setContent(path: string, content: string) {
   act(() => {
     useFilesStore.setState((state) => ({ files: { ...state.files, [path]: { content, dirty: true } } }));
   });
-}
-
-function editorWith(doc: string, anchor: number, head: number) {
-  view = new EditorView({ state: EditorState.create({ doc, selection: { anchor, head } }), parent: document.body });
-  setEditorView(view);
 }
 
 const IDLE_MS = 1_000;
@@ -52,29 +42,26 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  setEditorView(null);
-  view?.destroy();
-  view = null;
   useFilesStore.setState({ files: {} });
 });
 
 describe("useWordTally", () => {
   it("counts the open file when the app is next idle", () => {
-    const { result } = renderHook(() => useWordTally(PATH, false));
+    const { result } = renderHook(() => useWordTally(PATH));
     expect(result.current).toBeNull();
     settle();
-    expect(result.current).toEqual({ words: 3, selected: null });
+    expect(result.current).toBe(3);
   });
 
   it("counts nothing without an open file", () => {
-    const { result } = renderHook(() => useWordTally(null, true));
+    const { result } = renderHook(() => useWordTally(null));
     settle(WORD_COUNT_DELAY_MS * 2);
     expect(result.current).toBeNull();
     expect(counted).not.toHaveBeenCalled();
   });
 
   it("waits for a pause in typing before it counts again", () => {
-    const { result } = renderHook(() => useWordTally(PATH, false));
+    const { result } = renderHook(() => useWordTally(PATH));
     settle();
     counted.mockClear();
 
@@ -83,15 +70,15 @@ describe("useWordTally", () => {
     setContent(PATH, "One two three four five");
     advance(WORD_COUNT_DELAY_MS - 1);
     expect(counted).not.toHaveBeenCalled();
-    expect(result.current).toEqual({ words: 3, selected: null });
+    expect(result.current).toBe(3);
 
     settle(1);
     expect(counted).toHaveBeenCalledTimes(1);
-    expect(result.current).toEqual({ words: 5, selected: null });
+    expect(result.current).toBe(5);
   });
 
   it("counts the open file only", () => {
-    renderHook(() => useWordTally(PATH, false));
+    renderHook(() => useWordTally(PATH));
     settle();
     counted.mockClear();
 
@@ -100,65 +87,16 @@ describe("useWordTally", () => {
     expect(counted).not.toHaveBeenCalled();
   });
 
-  it("counts the words of the selection beside the file's", () => {
-    useFilesStore.setState({ files: { [PATH]: { content: "One two three four", dirty: false } } });
-    editorWith("One two three four", 0, 7);
-    const { result } = renderHook(() => useWordTally(PATH, true));
-    settle();
-    expect(result.current).toEqual({ words: 4, selected: 2 });
-
-    act(() => {
-      view?.dispatch({ selection: { anchor: 3 } });
-      bumpEditorSelectionRevision();
-    });
-    settle(WORD_COUNT_DELAY_MS);
-    expect(result.current).toEqual({ words: 4, selected: null });
-  });
-
-  it("does not count the whole file again when only the selection moved", () => {
-    useFilesStore.setState({ files: { [PATH]: { content: "One two three four", dirty: false } } });
-    editorWith("One two three four", 0, 3);
-    const { result } = renderHook(() => useWordTally(PATH, true));
-    settle();
-    counted.mockClear();
-
-    act(() => {
-      view?.dispatch({ selection: { anchor: 0, head: 13 } });
-      bumpEditorSelectionRevision();
-    });
-    settle(WORD_COUNT_DELAY_MS);
-    expect(result.current).toEqual({ words: 4, selected: 3 });
-    expect(counted).toHaveBeenCalledTimes(1);
-    expect(counted).toHaveBeenCalledWith("One two three", PATH);
-  });
-
-  it("leaves the selection out when asked to", () => {
-    editorWith("One two three", 0, 7);
-    const { result } = renderHook(() => useWordTally(PATH, false));
-    settle();
-    expect(result.current).toEqual({ words: 3, selected: null });
-  });
-
-  it("keeps the same tally while the numbers stay the same", () => {
-    editorWith("One two three", 0, 0);
-    const { result } = renderHook(() => useWordTally(PATH, true));
-    settle();
-    const first = result.current;
-    act(() => bumpEditorSelectionRevision());
-    settle(WORD_COUNT_DELAY_MS);
-    expect(result.current).toBe(first);
-  });
-
   it("leaves the count out for a very large file", () => {
     useFilesStore.setState({ files: { [PATH]: { content: "a".repeat(WORD_COUNT_LIMIT + 1), dirty: false } } });
-    const { result } = renderHook(() => useWordTally(PATH, true));
+    const { result } = renderHook(() => useWordTally(PATH));
     settle();
     expect(result.current).toBeNull();
     expect(counted).not.toHaveBeenCalled();
   });
 
   it("has no count for a file that is not loaded", () => {
-    const { result } = renderHook(() => useWordTally("missing.md", false));
+    const { result } = renderHook(() => useWordTally("missing.md"));
     settle();
     expect(result.current).toBeNull();
   });
@@ -167,24 +105,22 @@ describe("useWordTally", () => {
     useFilesStore.setState({
       files: { [PATH]: { content: "One two three", dirty: false }, "next.md": { content: "Four five", dirty: false } },
     });
-    const { result, rerender } = renderHook(({ path }) => useWordTally(path, false), { initialProps: { path: PATH } });
+    const { result, rerender } = renderHook(({ path }) => useWordTally(path), { initialProps: { path: PATH } });
     settle();
-    expect(result.current?.words).toBe(3);
+    expect(result.current).toBe(3);
 
     rerender({ path: "next.md" });
     expect(result.current).toBeNull();
     settle();
-    expect(result.current?.words).toBe(2);
+    expect(result.current).toBe(2);
   });
 
   it("stops counting once it is gone", () => {
-    const { unmount } = renderHook(() => useWordTally(PATH, true));
+    const { unmount } = renderHook(() => useWordTally(PATH));
     settle();
     setContent(PATH, "One two three four");
     unmount();
     counted.mockClear();
-    settle(WORD_COUNT_DELAY_MS * 2);
-    act(() => bumpEditorSelectionRevision());
     settle(WORD_COUNT_DELAY_MS * 2);
     expect(counted).not.toHaveBeenCalled();
   });

@@ -1455,10 +1455,7 @@
     "versioning": "Versionierung",
     "viewFile": "Datei ansehen",
     "views": {
-      "label": "Ansicht",
-      "editor": "Quelltextansicht",
-      "pdf": "PDF-Ansicht",
-      "split": "Geteilte Ansicht"
+      "label": "Ansicht"
     },
     "moreActions": "Weitere Aktionen",
     "resetPaneLayout": "Anordnung der Bereiche zurücksetzen",

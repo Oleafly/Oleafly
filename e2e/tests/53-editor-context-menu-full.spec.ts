@@ -8,9 +8,11 @@ import {
   createBlankProject,
   createProjectFromTemplate,
   editorSource,
+  expectView,
   type Page,
   replaceEditorSource,
   setEditorCaretAfter,
+  showView,
 } from "../helpers";
 
 const RUN = Date.now().toString(36);
@@ -172,14 +174,10 @@ Context reference: \ref{sec:context-nav}.
   );
   await compileAndProbe(tauriPage);
 
-  await tauriPage.click('[aria-label="Source View"]');
+  await showView(tauriPage, "editor");
   await caretIn(tauriPage, "CONTEXTNAVSECTION");
   await clickContextAction(tauriPage, "Go to PDF (SyncTeX)");
-  await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute(
-    "aria-checked",
-    "true",
-    { timeout: 10_000 },
-  );
+  await expectView(tauriPage, "split");
   await expect(tauriPage.locator(".ll-synctex-hl")).toBeVisible({
     timeout: 15_000,
   });

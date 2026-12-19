@@ -208,7 +208,7 @@
       "zenMode": "Last entry of the layout menu, set apart from the layout presets. A mode that hides the interface, not a layout. Keep the word Zen."
     },
     "views": {
-      "label": "Accessible name of the switch between Source View, Split View and PDF View in the top toolbar. A noun"
+      "label": "Accessible name of the group of pane buttons (editor, PDF, AI assistant, terminal) in the top toolbar. A noun"
     }
   },
   "updateWindow": {

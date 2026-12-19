@@ -967,14 +967,8 @@
         "label": "Vastgezette scrollkoppen"
       },
       "theme": {
-        "dark": {
-          "description": "Het editorthema terwijl de app donker is.",
-          "label": "Thema in donkere modus"
-        },
-        "light": {
-          "description": "Het editorthema terwijl de app licht is.",
-          "label": "Thema in lichte modus"
-        }
+        "description": "Kies een editorthema voor de lichte modus en een voor de donkere modus. De editor toont het thema dat bij de app past.",
+        "label": "Editorthema"
       },
       "colors": {
         "description": "Wijzig elke kleur van een editorthema. Wijzigingen blijven per thema bewaard.",
@@ -1101,6 +1095,15 @@
       "keepVisualMode": {
         "description": "Als je in de visuele modus werkt, opent een sprong vanuit het overzicht, een referentie of een probleem het bestand ook in de visuele modus. Staat dit uit, dan schakelt de sprong over naar Code.",
         "label": "In de visuele modus blijven"
+      },
+      "modeSwitch": {
+        "description": "Toon de knoppen Code en Visueel boven de editor als tekst, pictogrammen of beide.",
+        "label": "Schakelaar Code en Visueel",
+        "options": {
+          "both": "Beide",
+          "icons": "Pictogrammen",
+          "labels": "Tekst"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2639,9 +2642,17 @@
         "description": "Toon of verberg de projectzijbalk.",
         "label": "Zijbalk tonen of verbergen"
       },
+      "toggleEditor": {
+        "label": "Editor tonen of verbergen",
+        "description": "Toon of verberg de editor."
+      },
       "togglePreview": {
         "label": "PDF-voorbeeld tonen of verbergen",
         "description": "Toont of verbergt de PDF naast de editor, ook in zenmodus."
+      },
+      "toggleAssistant": {
+        "label": "AI-assistent tonen of verbergen",
+        "description": "Toon of verberg de AI-assistent."
       },
       "toggleTerminal": {
         "description": "Toon of verberg de projectterminal.",

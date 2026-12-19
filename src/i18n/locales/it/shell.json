@@ -1475,10 +1475,7 @@
     "versioning": "Versioni",
     "viewFile": "Vedi il file",
     "views": {
-      "label": "Visualizza",
-      "editor": "Vista sorgente",
-      "pdf": "Vista PDF",
-      "split": "Vista divisa"
+      "label": "Visualizza"
     },
     "moreActions": "Altre azioni",
     "resetPaneLayout": "Ripristina la disposizione dei pannelli",

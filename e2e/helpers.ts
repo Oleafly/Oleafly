@@ -823,6 +823,42 @@ export async function grantPickedPaths(page: Page, paths: string[]): Promise<voi
   );
 }
 
+export type DocumentView = "editor" | "split" | "pdf";
+
+type DocumentPane = "editor" | "pdf";
+
+const VIEW_PANES: Readonly<Record<DocumentView, Readonly<Record<DocumentPane, boolean>>>> = {
+  editor: { editor: true, pdf: false },
+  split: { editor: true, pdf: true },
+  pdf: { editor: false, pdf: true },
+};
+
+export function paneToggle(pane: DocumentPane): string {
+  return `[data-testid="toolbar-views"] button[data-pane="${pane}"]`;
+}
+
+function panePressed(pane: DocumentPane): string {
+  return `document.querySelector('${paneToggle(pane)}')?.getAttribute("aria-pressed") === "true"`;
+}
+
+export async function expectView(page: Page, view: DocumentView, timeout = 10_000): Promise<void> {
+  const wanted = VIEW_PANES[view];
+  await expect
+    .poll(() => page.evaluate<string>(`[${panePressed("editor")}, ${panePressed("pdf")}].join()`), { timeout })
+    .toBe(`${wanted.editor},${wanted.pdf}`);
+}
+
+export async function showView(page: Page, view: DocumentView): Promise<void> {
+  const wanted = VIEW_PANES[view];
+  const order: readonly DocumentPane[] = wanted.editor ? ["editor", "pdf"] : ["pdf", "editor"];
+  for (const pane of order) {
+    if ((await page.evaluate<boolean>(panePressed(pane))) === wanted[pane]) continue;
+    await page.click(paneToggle(pane));
+    await expect.poll(() => page.evaluate<boolean>(panePressed(pane))).toBe(wanted[pane]);
+  }
+  await expectView(page, view);
+}
+
 export async function openAssistant(page: Page) {
   const openExpr = `document.querySelector('[data-testid="rail-assistant-toggle"]')?.getAttribute('aria-pressed') === 'true'`;
   for (let attempt = 0; attempt < 10; attempt++) {

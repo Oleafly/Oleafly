@@ -1455,10 +1455,7 @@
     "versioning": "Versionering",
     "viewFile": "Vis filen",
     "views": {
-      "label": "Vis",
-      "editor": "Kildevisning",
-      "pdf": "PDF-visning",
-      "split": "Delt visning"
+      "label": "Vis"
     },
     "moreActions": "Flere handlinger",
     "resetPaneLayout": "Nulstil panelernes placering",

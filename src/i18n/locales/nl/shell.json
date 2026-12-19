@@ -1455,10 +1455,7 @@
     "versioning": "Versies",
     "viewFile": "Bestand bekijken",
     "views": {
-      "label": "Beeld",
-      "editor": "Broncodeweergave",
-      "pdf": "PDF-weergave",
-      "split": "Gesplitste weergave"
+      "label": "Beeld"
     },
     "moreActions": "Meer acties",
     "resetPaneLayout": "Paneelopstelling herstellen",

@@ -196,7 +196,7 @@ describe("StatusLine items", () => {
     expect(within(item("3 spelling issues")).getByText("3")).toHaveClass("tabular-nums", "text-foreground");
   });
 
-  it("follows the caret and the selection", async () => {
+  it("follows the caret, and a selection leaves the word count as it is", async () => {
     render(<StatusLine />);
     await wordsShown("3,420 words");
 
@@ -204,18 +204,18 @@ describe("StatusLine items", () => {
     expect(item("Line 2, column 3")).toHaveTextContent(/^Ln 2, Col 3$/);
 
     moveCaret(0, 9);
-    expect(item("Line 1, column 10, 9 characters selected")).toHaveTextContent(/^Ln 1, Col 10 \(9 selected\)$/);
-    await wordsShown("2 of 3,420 words");
+    expect(item("Line 1, column 10")).toHaveTextContent(/^Ln 1, Col 10$/);
+    expect(item("3,420 words")).toHaveTextContent(/^3,420 words$/);
 
     moveCaret(0, 1);
-    expect(item("Line 1, column 2, 1 character selected")).toHaveTextContent(/^Ln 1, Col 2 \(1 selected\)$/);
+    expect(item("Line 1, column 2")).toHaveTextContent(/^Ln 1, Col 2$/);
   });
 
   it("says there are no problems with a green check when the last compile was clean", () => {
     useCompileStore.setState({ errors: [] });
     render(<StatusLine />);
-    const clean = item("No problems");
-    expect(clean).toHaveTextContent("No problems");
+    const clean = item("0 problems");
+    expect(clean).toHaveTextContent("0 problems");
     expect(clean.querySelector("svg")).toHaveClass("text-success");
   });
 
@@ -245,12 +245,12 @@ describe("StatusLine items", () => {
   it("counts nothing before the first compile and after the log is cleared", () => {
     useCompileStore.setState({ status: "compiling", log: "" });
     const { unmount } = render(<StatusLine />);
-    expect(item("No problems")).toBeInTheDocument();
+    expect(item("0 problems")).toBeInTheDocument();
     unmount();
 
     useCompileStore.setState({ status: "success", log: "log", clearedLog: "log" });
     render(<StatusLine />);
-    expect(item("No problems")).toBeInTheDocument();
+    expect(item("0 problems")).toBeInTheDocument();
   });
 
   it("leaves spelling and proofreading out when they have nothing to report or are off", () => {
@@ -592,7 +592,7 @@ describe("StatusLine in a narrow pane", () => {
     await user.click(within(menu).getByRole("menuitem", { name: "Line 1, column 1" }));
     expect(useGoToLineStore.getState().open).toBe(true);
     await user.click(item("More"));
-    await user.click(await screen.findByRole("menuitem", { name: "No problems" }));
+    await user.click(await screen.findByRole("menuitem", { name: "0 problems" }));
     expect(showCompileLog).toHaveBeenCalledTimes(1);
   });
 });
@@ -632,12 +632,15 @@ describe("StatusLine render cost", () => {
   it("renders the whole line again only when the position needs more room", async () => {
     render(<StatusLine />);
     await wordsShown("3,420 words");
+    act(() => {
+      editor().dispatch({ changes: { from: 0, insert: "x".repeat(1_500) } });
+    });
     fit.mockClear();
 
-    moveCaret(0, 9);
+    moveCaret(1_234);
     expect(fit).toHaveBeenCalled();
     fit.mockClear();
-    moveCaret(0, 8);
+    moveCaret(1_100);
     expect(fit).not.toHaveBeenCalled();
   });
 

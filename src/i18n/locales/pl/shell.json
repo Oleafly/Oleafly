@@ -1495,10 +1495,7 @@
     "versioning": "Wersjonowanie",
     "viewFile": "Pokaż plik",
     "views": {
-      "label": "Widok",
-      "editor": "Widok źródła",
-      "pdf": "Widok PDF",
-      "split": "Widok dzielony"
+      "label": "Widok"
     },
     "moreActions": "Więcej działań",
     "resetPaneLayout": "Resetuj rozmieszczenie paneli",

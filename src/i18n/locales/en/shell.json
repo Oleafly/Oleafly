@@ -1455,10 +1455,7 @@
     "versioning": "Versioning",
     "viewFile": "View File",
     "views": {
-      "label": "View",
-      "editor": "Source View",
-      "pdf": "PDF View",
-      "split": "Split View"
+      "label": "View"
     },
     "moreActions": "More actions",
     "resetPaneLayout": "Reset pane arrangement",

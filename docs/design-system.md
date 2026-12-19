@@ -1744,9 +1744,15 @@ An option can carry a `badge`, drawn after its label and kept when the control
 shows only icons, and an `ariaLabel` when its name should say more than its
 label. The preview's Logs tab uses both: the badge is the compile result, and
 the name reads "Logs, Compiled with warnings". An option's `keys` show in its
-tooltip and are set as `aria-keyshortcuts`. The top bar's Source, Split and PDF
-switch is a `SegmentedControl` with icons only, so its chosen view carries the
-accent like every other tab.
+tooltip and are set as `aria-keyshortcuts`.
+
+`ToggleTrack` from `ui/toggle-track.tsx` is the same grey track as
+`SegmentedControl`, except any number of its `ToggleTrackItem`s can be on at
+once. An item that's on sets `aria-pressed` and shows a short accent bar inside
+the track, under its icon. `ToggleTrackDivider` sets the last item apart. An
+item that only opens a menu, like Layout, passes `toggle={false}` and never gets
+the bar. The top bar's pane group is one: Editor, PDF, AI and Terminal, in the
+order their columns sit in the pane layout, so moving a pane moves its button.
 
 `Stepper` from `ui/stepper.tsx` shows where someone is in a short run of
 steps, as in Generate a template. It's an ordered list of numbered marks and

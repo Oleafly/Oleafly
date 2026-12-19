@@ -1,7 +1,7 @@
 import { realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { test, expect } from "../fixtures";
-import { expectCompiledPdfContains } from "../helpers";
+import { expectCompiledPdfContains, showView } from "../helpers";
 import {
   expectFolderUnchanged,
   expectMainDocument,
@@ -11,7 +11,6 @@ import {
   injectOpenRequest,
   openFolder,
   openedState,
-  showSplitView,
   snapshotFolder,
   waitForCompileSuccess,
   waitForPdfPage,
@@ -43,7 +42,7 @@ test("a folder with a root main.tex opens in the editor, compiles and stays unto
   await expectMainDocument(page, "main.tex");
   await expect(page.locator('[data-testid="main-document-picker"]')).toHaveCount(0);
 
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await waitForPdfPage(page);
   await expectCompiledPdfContains(page, "Opened in place from the root folder.");

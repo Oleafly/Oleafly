@@ -3,7 +3,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { KeptAliveSlot } from "./KeptAliveSlot";
-import { useSidebarSlide } from "./sidebar-slide";
+import { LeavingPaneView, usePaneSlide } from "./pane-slide";
 
 interface FakeAnimation {
   element: Element;
@@ -45,17 +45,38 @@ function Group({
   atStart = true,
   panels = PANELS,
 }: Readonly<{ held: boolean; row?: boolean; atStart?: boolean; panels?: readonly string[] }>) {
-  const { groupRef, opening, leaving } = useSidebarSlide({ row, held, sidebarId: SIDEBAR, atStart, host });
+  const shown = held ? (atStart ? [SIDEBAR, ...panels] : [...panels, SIDEBAR]) : [...panels];
+  const { groupRef, opening, leaving } = usePaneSlide({ row, shown });
+  const copies = leaving.map((pane) => (
+    <LeavingPaneView key={pane.id} row={row} size={pane.size} atStart={pane.next !== null && pane.next === shown[0]} host={host} />
+  ));
+  const sidebar = held ? (
+    <div id={SIDEBAR} data-panel>
+      <KeptAliveSlot host={host} />
+    </div>
+  ) : null;
   return (
-    <div ref={groupRef} data-testid="group" data-opening={opening ? "" : undefined}>
-      {held ? (
-        <div id={SIDEBAR} data-panel>
-          <KeptAliveSlot host={host} />
-        </div>
-      ) : null}
-      {leaving}
+    <div ref={groupRef} data-testid="group" data-opening={opening.has(SIDEBAR) ? "" : undefined}>
+      {atStart ? sidebar : null}
+      {atStart ? copies : null}
       {panels.map((id) => (
         <div key={id} id={id} data-panel />
+      ))}
+      {atStart ? null : sidebar}
+      {atStart ? null : copies}
+    </div>
+  );
+}
+
+function Panes({ shown }: Readonly<{ shown: readonly string[] }>) {
+  const { groupRef, opening, leaving } = usePaneSlide({ row: true, shown });
+  return (
+    <div ref={groupRef} data-testid="group">
+      {shown.map((id) => (
+        <div key={id} id={id} data-panel data-opening={opening.get(id)} />
+      ))}
+      {leaving.map((pane) => (
+        <span key={pane.id} data-leaving={pane.id} data-size={pane.size} data-next={pane.next ?? ""} />
       ))}
     </div>
   );
@@ -81,7 +102,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("useSidebarSlide", () => {
+describe("usePaneSlide", () => {
   it("slides the other panels over from their old sizes while the sidebar opens", async () => {
     const view = render(<Group held={false} />);
     expect(animations).toHaveLength(0);
@@ -180,6 +201,21 @@ describe("useSidebarSlide", () => {
     expect(animations).toHaveLength(0);
     expect(leavingCopy()).toBeNull();
     expect(screen.getByTestId("group")).not.toHaveAttribute("data-opening");
+  });
+
+  it("slides one pane in and another out in the same step, and holds the new one at its final size", () => {
+    sizes = { editor: 600, preview: 400, assistant: 300 };
+    const view = render(<Panes shown={["editor", "preview"]} />);
+    view.rerender(<Panes shown={["editor", "assistant"]} />);
+    expect(animations.map(({ element, keyframes }) => [element.id, keyframes])).toEqual([
+      ["editor", [{ flexGrow: 100, offset: 0 }]],
+      ["assistant", [{ flexGrow: 0, offset: 0 }]],
+    ]);
+    expect(document.getElementById("assistant")).toHaveAttribute("data-opening", "300");
+    const leaving = screen.getByTestId("group").querySelector("[data-leaving]");
+    expect(leaving).toHaveAttribute("data-leaving", "preview");
+    expect(leaving).toHaveAttribute("data-size", "400");
+    expect(leaving).toHaveAttribute("data-next", "");
   });
 
   it("closes the sidebar at once when none of the measured panels is left", () => {

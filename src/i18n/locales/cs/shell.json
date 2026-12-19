@@ -1495,10 +1495,7 @@
     "versioning": "Správa verzí",
     "viewFile": "Zobrazit soubor",
     "views": {
-      "label": "Zobrazit",
-      "editor": "Zobrazení zdroje",
-      "pdf": "Zobrazení PDF",
-      "split": "Rozdělené zobrazení"
+      "label": "Zobrazit"
     },
     "moreActions": "Další akce",
     "resetPaneLayout": "Obnovit uspořádání panelů",

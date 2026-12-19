@@ -269,9 +269,10 @@ export function SidebarCollapseToggle() {
   );
 }
 
-export function WorkspaceDockControls({ onFork, layoutControl, children, overflow = TOOLBAR_OVERFLOW.fork }: Readonly<{
+export function WorkspaceDockControls({ onFork, layoutControl, children, overflow = TOOLBAR_OVERFLOW.fork, paneToggles = true }: Readonly<{
   onFork?: () => void;
   layoutControl?: ReactNode;
+  paneToggles?: boolean;
   children?: ReactNode;
   overflow?: number;
 }>) {
@@ -309,7 +310,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
 
   return (
     <div className="contents">
-      <ToolbarAction name="terminal">
+      {paneToggles && <ToolbarAction name="terminal">
       <Tooltip label={terminalLabel} keys={terminalKey} side="bottom">
         <Button
           type="button"
@@ -344,9 +345,9 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           )}
         </Button>
       </Tooltip>
-      </ToolbarAction>
+      </ToolbarAction>}
       {layoutControl}
-      <ToolbarAction name="assistant">
+      {paneToggles && <ToolbarAction name="assistant">
       <Tooltip label={assistantLabel} side="bottom">
         <Button
           type="button"
@@ -362,7 +363,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           <Sparkles className="size-4" aria-hidden />
         </Button>
       </Tooltip>
-      </ToolbarAction>
+      </ToolbarAction>}
       <ToolbarAction name="theme" order={TOOLBAR_OVERFLOW.theme} hidden={hideTheme}>
         <ThemeMenu key={hideTheme ? "hidden" : "visible"} triggerClassName={dockBtn(false)} />
       </ToolbarAction>

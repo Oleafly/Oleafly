@@ -16,7 +16,6 @@ import {
   reservedCaret,
   revealNextFinding,
   sameProblems,
-  selectedText,
   shownProblems,
   WORD_COUNT_LIMIT,
 } from "./status-line-data";
@@ -32,51 +31,26 @@ function stateWith(doc: string, selection: EditorSelection): EditorState {
 describe("caretPosition", () => {
   it("gives the 1-based line and column of the caret", () => {
     const state = stateWith("first\nsecond line", EditorSelection.single(9));
-    expect(caretPosition(state)).toEqual({ line: 2, column: 4, selected: 0 });
+    expect(caretPosition(state)).toEqual({ line: 2, column: 4 });
   });
 
-  it("counts the characters of every selected range", () => {
-    const state = stateWith(
-      "alpha beta gamma",
-      EditorSelection.create([EditorSelection.range(0, 5), EditorSelection.range(6, 10), EditorSelection.cursor(12)]),
-    );
-    expect(caretPosition(state)).toEqual({ line: 1, column: 6, selected: 9 });
-  });
 });
 
 describe("positionReserve", () => {
   it("reserves the widest line number of the file and three column digits", () => {
-    expect(positionReserve(stateWith(lines(342), EditorSelection.single(0)))).toBe("999 999 0");
-    expect(positionReserve(stateWith(lines(5), EditorSelection.single(0)))).toBe("9 999 0");
-    expect(positionReserve(stateWith(lines(10_000), EditorSelection.single(0)))).toBe("99999 999 0");
+    expect(positionReserve(stateWith(lines(342), EditorSelection.single(0)))).toBe("999 999");
+    expect(positionReserve(stateWith(lines(5), EditorSelection.single(0)))).toBe("9 999");
+    expect(positionReserve(stateWith(lines(10_000), EditorSelection.single(0)))).toBe("99999 999");
   });
 
   it("widens the column for a caret past column 999", () => {
     const doc = "x".repeat(1_500);
-    expect(positionReserve(stateWith(doc, EditorSelection.single(1_234)))).toBe("9 9999 0");
-  });
-
-  it("reserves the widest selection count of the same length", () => {
-    expect(positionReserve(stateWith(lines(20), EditorSelection.single(0, 12)))).toBe("99 999 99");
+    expect(positionReserve(stateWith(doc, EditorSelection.single(1_234)))).toBe("9 9999");
   });
 
   it("reads back as the widest caret", () => {
-    expect(reservedCaret("999 9999 99")).toEqual({ line: 999, column: 9_999, selected: 99 });
-    expect(reservedCaret(NO_RESERVE)).toEqual({ line: 9, column: 999, selected: 0 });
-  });
-});
-
-describe("selectedText", () => {
-  it("joins the selected ranges and skips empty ones", () => {
-    const state = stateWith(
-      "alpha beta gamma",
-      EditorSelection.create([EditorSelection.range(0, 5), EditorSelection.cursor(6), EditorSelection.range(11, 16)]),
-    );
-    expect(selectedText(state)).toBe("alpha\ngamma");
-  });
-
-  it("is empty without a selection", () => {
-    expect(selectedText(stateWith("alpha", EditorSelection.single(2)))).toBe("");
+    expect(reservedCaret("999 9999")).toEqual({ line: 999, column: 9_999 });
+    expect(reservedCaret(NO_RESERVE)).toEqual({ line: 9, column: 999 });
   });
 });
 

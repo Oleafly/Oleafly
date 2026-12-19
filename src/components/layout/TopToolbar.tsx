@@ -1,4 +1,4 @@
-import { dockPreview } from "@/lib/compile-preview";
+import { PaneGroup } from "@/components/layout/PaneGroup";
 import { type ComponentType, type ReactNode, Suspense, type SVGProps, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   BookOpen,
   Check,
-  Columns2,
   ChevronRight,
   Download,
   Focus,
@@ -25,7 +24,6 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,7 +39,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LAYOUT_PRESET_ICONS, SavedLayoutIcon } from "@/components/icons/LayoutPresetIcons";
-import { KbdShortcut } from "@/components/ui/kbd";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
@@ -72,7 +69,6 @@ import {
 } from "@/store/saved-layouts";
 import { confirmAction } from "@/store/confirm-dialog";
 import { useShortcutKey } from "@/store/shortcuts";
-import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { enterZenMode } from "@/lib/zen-mode";
 import { notebookOutput } from "@/lib/notebook-engines";
 import {
@@ -99,7 +95,6 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
-import { DocumentPdf, FileCode2 } from "@/components/ui/extra-icons";
 import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 
 const OverleafSyncButton = lazy(() =>
@@ -192,30 +187,6 @@ export const LAYOUT_OPTIONS: { preset: LayoutPreset; label: string; icon: Compon
   },
 ];
 
-const VIEW_OPTIONS: { mode: ViewMode; label: string; icon: typeof Columns2 }[] = [
-  {
-    mode: "editor",
-    get label() {
-      return i18n.t(($) => $.shell.toolbar.views.editor);
-    },
-    icon: FileCode2,
-  },
-  {
-    mode: "split",
-    get label() {
-      return i18n.t(($) => $.shell.toolbar.views.split);
-    },
-    icon: Columns2,
-  },
-  {
-    mode: "pdf",
-    get label() {
-      return i18n.t(($) => $.shell.toolbar.views.pdf);
-    },
-    icon: DocumentPdf,
-  },
-];
-
 function activeLayoutPreset(
   viewMode: ViewMode,
   assistantOpen: boolean,
@@ -232,21 +203,9 @@ function ZenModeMenuItem() {
   const { t } = useTranslation(["shell"]);
   const keys = useShortcutKey("toggleZenMode");
   return (
-    <DropdownMenuItem
-      data-testid="layout-zen-mode"
-      aria-keyshortcuts={ariaKeyShortcuts(keys)}
-      onSelect={() => enterZenMode()}
-    >
+    <DropdownMenuItem data-testid="layout-zen-mode" keys={keys} onSelect={() => enterZenMode()}>
       <Focus className="size-4 text-muted-foreground" />
-      <span className="flex-1 whitespace-nowrap">{t(($) => $.shell.toolbar.layouts.zenMode)}</span>
-      <KbdShortcut
-        aria-hidden
-        data-testid="layout-zen-mode-keys"
-        keys={keys}
-        size="sm"
-        className="ml-auto gap-0.5 pl-3"
-        kbdClassName="rounded-[3px] px-0.5"
-      />
+      {t(($) => $.shell.toolbar.layouts.zenMode)}
     </DropdownMenuItem>
   );
 }
@@ -482,32 +441,6 @@ export function ProjectHistoryActions() {
   );
 }
 
-function ViewModeSwitch({
-  viewMode,
-  setViewMode,
-}: Readonly<{
-  viewMode: ViewMode;
-  setViewMode: (v: ViewMode) => void;
-}>) {
-  const { t } = useTranslation(["shell"]);
-  const togglePreviewKey = useShortcutKey("togglePreview");
-  const toggleTarget: ViewMode = viewMode === "editor" ? "split" : "editor";
-  return (
-    <SegmentedControl<ViewMode>
-      iconOnly
-      ariaLabel={t(($) => $.shell.toolbar.views.label)}
-      value={viewMode}
-      onValueChange={setViewMode}
-      options={VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => ({
-        value: mode,
-        label,
-        icon: <Icon aria-hidden />,
-        keys: mode === toggleTarget ? togglePreviewKey : undefined,
-      }))}
-    />
-  );
-}
-
 export function TopToolbar() {
   const { t } = useTranslation(["common", "shell", "library"]);
   const projectName = useFilesStore((s) => s.projectName);
@@ -526,7 +459,6 @@ export function TopToolbar() {
   const pdfBytes = useCompileStore((s) => s.pdfBytes);
   const pageExport = engine.id === "quarto" && notebookOutput(engine) === "html";
   const viewMode = useSettingsStore((s) => s.viewMode);
-  const setViewMode = useSettingsStore((s) => s.setViewMode);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
   const sidebarToggleHere = useSidebarTogglePane() === null;
@@ -880,10 +812,7 @@ export function TopToolbar() {
       <span data-toolbar-part="title-minimum" aria-hidden className="pointer-events-none invisible absolute w-[10ch] text-sm" />
       </div>
       {projectId && <div data-toolbar-part="views" data-testid="toolbar-views" className="col-start-2 row-start-1 shrink-0">
-        <ViewModeSwitch viewMode={viewMode} setViewMode={(mode) => {
-          if (mode === "pdf" || mode === "split") dockPreview();
-          setViewMode(mode);
-        }} />
+        <PaneGroup layoutMenu={layoutMenuItems} />
       </div>}
 
       <div data-toolbar-part="trailing" data-tauri-drag-region
@@ -936,7 +865,7 @@ export function TopToolbar() {
         </ToolbarAction>
         <CollabShareSlot />
         {sidebarToggleHere && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
-        <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} layoutControl={layoutControl}>
+        <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} paneToggles={!projectId} layoutControl={projectId ? undefined : layoutControl}>
           {hideExport && <DropdownMenuSub onOpenChange={(open) => { if (open) prepareExportMenu(); }}>
             <DropdownMenuSubTrigger><Download className="mr-2 size-4" />{t(($) => $.shell.toolbar.export)}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-60">{exportMenuItems}</DropdownMenuSubContent>
@@ -944,7 +873,7 @@ export function TopToolbar() {
           {hideHistory && <DropdownMenuItem onSelect={() => useSettingsStore.getState().openVersioning()}>
             <History className="size-4" />{t(($) => $.shell.toolbar.versioning)}
           </DropdownMenuItem>}
-          {hideLayout && <DropdownMenuSub>
+          {hideLayout && !projectId && <DropdownMenuSub>
             <DropdownMenuSubTrigger><LayoutGrid className="mr-2 size-4" />{t(($) => $.shell.toolbar.layout)}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="min-w-56 max-w-sm">{layoutMenuItems}</DropdownMenuSubContent>
           </DropdownMenuSub>}

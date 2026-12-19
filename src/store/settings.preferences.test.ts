@@ -73,8 +73,9 @@ describe("on/off preferences", () => {
     expect((await reload({ "oleafly.notes": "0" })).notes).toBe(false);
   });
 
-  it("reads the saved PDF review switch after a restart", async () => {
-    expect((await reload({})).pdfReview).toBe(false);
+  it("starts with PDF review on and reads a saved choice after a restart", async () => {
+    expect((await reload({})).pdfReview).toBe(true);
+    expect((await reload({ "oleafly.pdfReview": "0" })).pdfReview).toBe(false);
     expect((await reload({ "oleafly.pdfReview": "1" })).pdfReview).toBe(true);
   });
 

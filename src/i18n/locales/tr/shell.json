@@ -1455,10 +1455,7 @@
     "versioning": "Sürüm yönetimi",
     "viewFile": "Dosyayı Görüntüle",
     "views": {
-      "label": "Görünüm",
-      "editor": "Kaynak Görünümü",
-      "pdf": "PDF Görünümü",
-      "split": "Bölünmüş Görünüm"
+      "label": "Görünüm"
     },
     "moreActions": "Diğer işlemler",
     "resetPaneLayout": "Panel yerleşimini sıfırla",

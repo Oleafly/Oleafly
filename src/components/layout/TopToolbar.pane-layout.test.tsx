@@ -146,8 +146,8 @@ describe("Saved layouts in the layout menu", () => {
       const item = await screen.findByTestId("layout-manage-item");
       expect(item).toHaveAccessibleName("Focus");
       expect(item.querySelector("svg[data-saved-layout-icon]")).not.toBeNull();
-      expect(item.firstElementChild).toHaveClass("lucide-chevron-left");
-      fireEvent.keyDown(item, { key: "ArrowLeft" });
+      expect(item.lastElementChild).toHaveClass("lucide-chevron-right");
+      fireEvent.keyDown(item, { key: "ArrowRight" });
     };
     const { user, menu } = await openLayoutMenu();
     await user.keyboard("{Escape}");

@@ -1495,10 +1495,7 @@
     "versioning": "Версіонування",
     "viewFile": "Переглянути файл",
     "views": {
-      "label": "Вигляд",
-      "editor": "Код",
-      "pdf": "PDF",
-      "split": "Поруч"
+      "label": "Вигляд"
     },
     "moreActions": "Інші дії",
     "resetPaneLayout": "Скинути розташування панелей",

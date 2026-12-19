@@ -1435,10 +1435,7 @@
     "versioning": "버전 관리",
     "viewFile": "파일 보기",
     "views": {
-      "label": "보기",
-      "editor": "소스 보기",
-      "pdf": "PDF 보기",
-      "split": "분할 보기"
+      "label": "보기"
     },
     "moreActions": "추가 작업",
     "resetPaneLayout": "패널 배치 초기화",

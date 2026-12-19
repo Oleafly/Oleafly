@@ -1,5 +1,5 @@
 import { test, expect, reloadNativePage } from "../fixtures";
-import { closeAssistant, createBlankProject, PANEL_SIZE_SCRIPT, panelLayoutStorageKey, shownPreview, waitLong } from "../helpers";
+import { closeAssistant, createBlankProject, PANEL_SIZE_SCRIPT, panelLayoutStorageKey, shownPreview, showView, waitLong } from "../helpers";
 import { scriptValue } from "../script-value";
 
 async function settled<T>(read: () => Promise<T>): Promise<T> {
@@ -79,7 +79,7 @@ test("wide toolbars restore direct actions and center the view group after resiz
     await expect(page.locator('[data-testid="rail-assistant-toggle"]')).toBeVisible();
     await expect(page.locator('[data-toolbar-item="menu"]:not([inert]) button, [data-toolbar-item="settings"]:not([inert]) button')).toBeVisible();
     await expect.poll(async () => (await toolbarGeometry(page)).centerOffset).toBeLessThan(1);
-    await expect.poll(async () => page.evaluate(`document.querySelectorAll('[data-testid="toolbar-views"] button').length`)).toBe(3);
+    await expect.poll(async () => page.evaluate(`document.querySelectorAll('[data-testid="toolbar-views"] button').length`)).toBe(5);
     if (width === 1440 && fontSize === 16) {
       await expect(page.locator('button[aria-label="Versioning"]')).toBeVisible();
       await expect(page.locator('button[aria-label="Export"]')).toBeVisible();
@@ -106,7 +106,7 @@ test("reopening a project restores its workspace choices", async ({ tauriPage: p
 test("detached preview shares compilation and keeps logs in its window", async ({ tauriPage: page }) => {
   const { setEditorContent } = await import("../helpers");
   await createBlankProject(page, "Detached layout");
-  await page.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(page, "split");
   await expect.poll(async () => page.evaluate(`import("/src/store/compile.ts").then(m=>m.useCompileStore.getState().status)`), { timeout: 30_000 }).toBe('success');
   const compileStyle = await page.evaluate(`['compile-button', 'compile-options-button'].map(id => {
     const button = document.querySelector('[data-testid="'+id+'"]');
@@ -208,8 +208,7 @@ test("grouped layouts open the assistant and the title bar toggle hides it", asy
     document.documentElement.style.zoom = '1';
   })`);
   await createBlankProject(page, 'Grouped actions');
-  await page.click('[data-testid="workspace-menu"]');
-  await page.getByText('Layout', { exact: true }).click();
+  await page.click('[data-testid="toolbar-layout"]');
   await page.getByText('AI Only', { exact: true }).click();
   await expect.poll(async () => page.evaluate(`import("/src/store/settings.ts").then(m=>({open:m.useSettingsStore.getState().assistantOpen,hidden:m.useSettingsStore.getState().workspaceHidden}))`)).toEqual({open:true,hidden:true});
   await expect(page.locator('[data-testid="rail-assistant-toggle"][aria-pressed="true"]')).toBeVisible({ timeout: 20_000 });
@@ -219,7 +218,7 @@ test("grouped layouts open the assistant and the title bar toggle hides it", asy
 
 test("the shared detached PDF controls save a copy into the current project", async ({ tauriPage: page }) => {
   await createBlankProject(page, "Detached save controls");
-  await page.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(page, "split");
   await expect.poll(async () => page.evaluate(`import("/src/store/compile.ts").then(m => m.useCompileStore.getState().status)`), { timeout: 30_000 }).toBe("success");
   await page.evaluate(`Promise.all([import("/src/lib/preview-window.ts"), import("/src/store/files.ts"), import("/src/store/compile.ts")]).then(([p, f, c]) => {
     const files = f.useFilesStore.getState(), compile = c.useCompileStore.getState();

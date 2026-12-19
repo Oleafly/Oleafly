@@ -957,14 +957,8 @@
         "label": "固定捲動"
       },
       "theme": {
-        "dark": {
-          "description": "應用程式為深色時使用的編輯器主題。",
-          "label": "深色模式主題"
-        },
-        "light": {
-          "description": "應用程式為淺色時使用的編輯器主題。",
-          "label": "淺色模式主題"
-        }
+        "description": "為淺色模式和深色模式各選一個編輯器主題。編輯器顯示與應用程式相符的那一個。",
+        "label": "編輯器主題"
       },
       "colors": {
         "description": "可變更編輯器主題中的任何顏色。變更會依主題分別保存。",
@@ -1091,6 +1085,15 @@
       "keepVisualMode": {
         "description": "在視覺化模式下，從大綱、參照或問題跳轉時，目標檔案也會以視覺化模式開啟。關閉後，跳轉會切換到程式碼模式。",
         "label": "保持視覺化模式"
+      },
+      "modeSwitch": {
+        "description": "在編輯器上方以文字、圖示或兩者顯示程式碼和視覺化按鈕。",
+        "label": "程式碼/視覺化切換",
+        "options": {
+          "both": "兩者",
+          "icons": "圖示",
+          "labels": "文字"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2615,9 +2618,17 @@
         "description": "顯示或隱藏專案側邊欄。",
         "label": "切換側邊欄"
       },
+      "toggleEditor": {
+        "label": "切換編輯器",
+        "description": "顯示或隱藏編輯器。"
+      },
       "togglePreview": {
         "label": "切換 PDF 預覽",
         "description": "在編輯器旁顯示或隱藏 PDF，禪模式下也可用。"
+      },
+      "toggleAssistant": {
+        "label": "切換 AI 助理",
+        "description": "顯示或隱藏 AI 助理。"
       },
       "toggleTerminal": {
         "description": "顯示或隱藏專案終端機。",

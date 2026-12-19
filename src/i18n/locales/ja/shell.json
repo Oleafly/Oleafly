@@ -1435,10 +1435,7 @@
     "versioning": "バージョン管理",
     "viewFile": "ファイルを表示",
     "views": {
-      "label": "表示",
-      "editor": "ソース表示",
-      "pdf": "PDF 表示",
-      "split": "分割表示"
+      "label": "表示"
     },
     "moreActions": "その他の操作",
     "resetPaneLayout": "ペインの配置をリセット",

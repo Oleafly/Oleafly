@@ -967,14 +967,8 @@
         "label": "Haftende Kopfzeile"
       },
       "theme": {
-        "dark": {
-          "description": "Das Editor-Design, solange die App dunkel ist.",
-          "label": "Design im dunklen Modus"
-        },
-        "light": {
-          "description": "Das Editor-Design, solange die App hell ist.",
-          "label": "Design im hellen Modus"
-        }
+        "description": "Wählen Sie ein Editor-Design für den hellen Modus und eines für den dunklen Modus. Der Editor zeigt das, das zur App passt.",
+        "label": "Editor-Design"
       },
       "colors": {
         "description": "Ändern Sie jede Farbe eines Editor-Designs. Änderungen bleiben für jedes Design einzeln erhalten.",
@@ -1101,6 +1095,15 @@
       "keepVisualMode": {
         "description": "Wenn Sie im visuellen Modus sind, öffnet ein Sprung aus der Gliederung, von einer Referenz oder einem Problem die Datei ebenfalls im visuellen Modus. Ist die Option aus, wechselt der Sprung zu Code.",
         "label": "Im visuellen Modus bleiben"
+      },
+      "modeSwitch": {
+        "description": "Die Schaltflächen Code und Visuell über dem Editor als Text, Symbole oder beides anzeigen.",
+        "label": "Umschalter Code und Visuell",
+        "options": {
+          "both": "Beides",
+          "icons": "Symbole",
+          "labels": "Text"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2639,9 +2642,17 @@
         "description": "Die Seitenleiste des Projekts ein- oder ausblenden.",
         "label": "Seitenleiste ein- oder ausblenden"
       },
+      "toggleEditor": {
+        "label": "Editor ein- oder ausblenden",
+        "description": "Den Editor ein- oder ausblenden."
+      },
       "togglePreview": {
         "label": "PDF-Vorschau ein- oder ausblenden",
         "description": "Blendet das PDF neben dem Editor ein oder aus, auch im Zen-Modus."
+      },
+      "toggleAssistant": {
+        "label": "KI-Assistenten ein- oder ausblenden",
+        "description": "Den KI-Assistenten ein- oder ausblenden."
       },
       "toggleTerminal": {
         "description": "Das Terminal des Projekts ein- oder ausblenden.",
