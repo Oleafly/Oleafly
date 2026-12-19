@@ -1,164 +1,413 @@
-import { useEffect, useState } from "react";
+import { AlertCircle, Braces, Circle, CircleCheck, Globe, Library, Quote, X } from "lucide-react";
+import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, AtSign, BookOpen, Search } from "lucide-react";
-import { useCitationStore } from "@/store/citation";
-import { resolveCitation, bibtexForHit, addCitation } from "@/features/citation";
+import type { ZoteroHit } from "@oleafly/backend-port";
+import { isImeEnter } from "@/components/ai/composer/ime";
+import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CodeBlock } from "@/components/ui/code-block";
+import { LoadingState } from "@/components/ui/empty";
+import { InfoNote } from "@/components/ui/info-hint";
+import { InlineAlert } from "@/components/ui/inline-alert";
+import { Input } from "@/components/ui/input";
+import { ModalShell } from "@/components/ui/modal-shell";
+import { SearchField } from "@/components/ui/search-field";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
+import { useZoteroSearch } from "@/components/zotero/use-zotero-search";
+import { ZoteroHintBanner } from "@/components/zotero/ZoteroHintBanner";
+import { addCitation, bibtexForHit, resolveCitation, suggestedCiteKey, validCiteKey } from "@/features/citation";
 import { citationBibliographyChoices } from "@/features/citation-bibliographies";
+import { addZoteroEntry, insertZoteroCitation } from "@/features/zotero-actions";
+import { bibliographyFilesByDoi, projectBibliography } from "@/features/zotero-cite";
+import { i18n } from "@/i18n";
 import {
   preferredBibliography,
   rememberBibliography,
   rememberedBibliography,
 } from "@/lib/citation/bibliography-choices";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { CitationHit } from "@/lib/citation/types";
 import { logError } from "@/lib/log";
-import { toast } from "@/lib/toast";
+import { basename } from "@/lib/path-utils";
 import { objectKey } from "@/lib/react-key";
-import { ModalShell } from "@/components/ui/modal-shell";
-import { Input } from "@/components/ui/input";
-import { InlineAlert } from "@/components/ui/inline-alert";
-import { i18n } from "@/i18n";
-import { useFilesStore } from "@/store/files";
-import { Spinner } from "@/components/ui/spinner";
-import { LoadingState } from "@/components/ui/empty";
-import { ZoteroHintBanner } from "@/components/zotero/ZoteroHintBanner";
-import { useZoteroSearch } from "@/components/zotero/use-zotero-search";
-import { insertZoteroCitation } from "@/features/zotero-actions";
+import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import { normalizeDoi } from "@/lib/zotero/bib-text";
 import { hitDetail } from "@/lib/zotero/format";
 import { zoteroSearchable } from "@/lib/zotero/hint";
+import { useCitationStore } from "@/store/citation";
+import { useFilesStore } from "@/store/files";
 import { useZoteroLibraryStore } from "@/store/zotero-library";
-import type { ZoteroHit } from "@oleafly/backend-port";
-import { CodeBlock } from "@/components/ui/code-block";
 
-type Status = "idle" | "loading" | "hits" | "preview" | "error";
+type Source = "lookup" | "zotero" | "bibtex";
+type Status = "idle" | "loading" | "hits" | "error";
 
 const EXAMPLES = [
-  {
-    id: "doi",
-    get label() {
-      return i18n.t(($) => $.shell.addCitation.examples.doi);
-    },
-    value: "10.1038/nature14539",
-  },
-  {
-    id: "arxiv",
-    get label() {
-      return i18n.t(($) => $.shell.addCitation.examples.arxiv);
-    },
-    value: "1706.03762",
-  },
-  {
-    id: "title",
-    get label() {
-      return i18n.t(($) => $.shell.addCitation.examples.title);
-    },
-    value: "Attention is all you need",
-  },
+  { id: "doi", label: () => i18n.t(($) => $.shell.addCitation.examples.doi), value: "10.1038/nature14539" },
+  { id: "arxiv", label: () => i18n.t(($) => $.shell.addCitation.examples.arxiv), value: "1706.03762" },
+  { id: "title", label: () => i18n.t(($) => $.shell.addCitation.examples.title), value: "Attention is all you need" },
 ];
 
+const ROW = "flex w-full items-center gap-3 border-b px-3 py-2.5 text-left last:border-b-0 focus-visible:bg-focus focus-visible:text-focus-foreground";
+
 export function AddCitationDialog() {
-  const { t } = useTranslation(["common", "shell"]);
-  const open = useCitationStore((s) => s.open);
-  const setOpen = useCitationStore((s) => s.setOpen);
+  const open = useCitationStore((state) => state.open);
+  return open ? <CitationDialog /> : null;
+}
 
-  const [input, setInput] = useState("");
-  const [status, setStatus] = useState<Status>("idle");
-  const [hits, setHits] = useState<CitationHit[]>([]);
-  const [bibtex, setBibtex] = useState("");
-  const [error, setError] = useState("");
-  const [adding, setAdding] = useState(false);
-  const [bibliographies, setBibliographies] = useState<string[]>([]);
-  const [bibliography, setBibliography] = useState<string | null>(null);
-  const close = () => setOpen(false);
-  const zoteroStatus = useZoteroLibraryStore((state) => state.status);
-  const zoteroReady = zoteroSearchable(zoteroStatus);
-  const { hits: zoteroHits } = useZoteroSearch(open && status !== "preview" ? input : "", 6);
+function close(): void {
+  useCitationStore.getState().setOpen(false);
+}
 
+function added(cite: string): void {
+  toast.success(i18n.t(($) => $.shell.addCitation.added, { cite }));
+}
+
+function useBibliographies(target: string | null): [readonly string[], string | null, (path: string) => void] {
+  const [choices, setChoices] = useState<readonly string[]>(target ? [target] : []);
+  const [chosen, setChosen] = useState<string | null>(target);
   useEffect(() => {
-    if (open) {
-      setInput("");
-      setStatus("idle");
-      setHits([]);
-      setBibtex("");
-      setError("");
-      setAdding(false);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
+    if (target) return;
     let current = true;
-    setBibliographies([]);
-    setBibliography(null);
     const projectId = useFilesStore.getState().projectId;
     void citationBibliographyChoices()
-      .then((choices) => {
+      .then((found) => {
         if (!current) return;
-        setBibliographies(choices);
-        setBibliography(preferredBibliography(choices, projectId ? rememberedBibliography(projectId) : null));
+        setChoices(found);
+        setChosen(preferredBibliography(found, projectId ? rememberedBibliography(projectId) : null));
       })
-      .catch((error_) => void logError("list citation bibliographies", error_));
+      .catch((error: unknown) => void logError("list citation bibliographies", error));
     return () => {
       current = false;
     };
-  }, [open]);
+  }, [target]);
+  return [choices, chosen, setChosen];
+}
 
-  if (!open) return null;
+function HitRow({
+  hit,
+  selected,
+  fetching,
+  file,
+  onPick,
+}: Readonly<{ hit: CitationHit; selected: boolean; fetching: boolean; file: string | undefined; onPick: () => void }>) {
+  const { t } = useTranslation(["shell"]);
+  let mark: ReactNode = <Circle aria-hidden className="size-4 shrink-0 text-muted-foreground/60" />;
+  if (selected) mark = fetching ? <Spinner size="sm" /> : <CircleCheck aria-hidden className="size-4 shrink-0 text-primary" />;
+  return (
+    <button type="button" aria-pressed={selected} onClick={onPick} className={cn(ROW, selected ? "bg-primary/10" : "hover:bg-accent")}>
+      {mark}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{hit.title}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {[hit.authors.slice(0, 3).join(", "), hit.venue, hit.year].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+      {file ? (
+        <Badge variant="success" size="sm" className="shrink-0">
+          {t(($) => $.shell.addCitation.inFile, { file: basename(file) })}
+        </Badge>
+      ) : null}
+    </button>
+  );
+}
 
-  const search = async (raw?: string) => {
-    const q = (raw ?? input).trim();
+function AddButtons({
+  onlyBib,
+  ready,
+  adding,
+  onAdd,
+}: Readonly<{ onlyBib: boolean; ready: boolean; adding: "bib" | "cite" | null; onAdd: (cite: boolean) => Promise<void> }>) {
+  const { t } = useTranslation(["shell"]);
+  return (
+    <>
+      <Button
+        variant={onlyBib ? "default" : "outline"}
+        size="sm"
+        data-testid="add-citation-to-bib"
+        disabled={!ready}
+        onClick={() => void onAdd(false)}
+      >
+        {adding === "bib" ? <Spinner size="sm" /> : null}
+        {t(($) => $.shell.addCitation.addToBib)}
+      </Button>
+      {onlyBib ? null : (
+        <Button size="sm" data-testid="add-citation-and-cite" disabled={!ready} onClick={() => void onAdd(true)}>
+          {adding === "cite" ? <Spinner size="sm" /> : <Quote aria-hidden />}
+          {t(($) => $.shell.addCitation.addAndCite)}
+        </Button>
+      )}
+    </>
+  );
+}
+
+function CitationDialog() {
+  const { t } = useTranslation(["common", "shell", "researchTools"]);
+  const target = useCitationStore((state) => state.target);
+  const zoteroStatus = useZoteroLibraryStore((state) => state.status);
+  const zoteroReady = zoteroSearchable(zoteroStatus);
+  const [source, setSource] = useState<Source>("lookup");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<Status>("idle");
+  const [hits, setHits] = useState<CitationHit[]>([]);
+  const [chosen, setChosen] = useState<CitationHit | null>(null);
+  const [fetching, setFetching] = useState(false);
+  const [found, setFound] = useState("");
+  const [pasted, setPasted] = useState("");
+  const [key, setKey] = useState("");
+  const [error, setError] = useState("");
+  const [adding, setAdding] = useState<"bib" | "cite" | null>(null);
+  const [bibliographies, bibliography, setBibliography] = useBibliographies(target);
+  const keyId = useId();
+  const { hits: zoteroHits } = useZoteroSearch(source === "zotero" ? query : "", 8);
+  const doiFiles = useMemo(() => bibliographyFilesByDoi(), []);
+  const taken = useMemo(() => projectBibliography().keys, []);
+  const entry = source === "bibtex" ? pasted : found;
+  const parsed = useMemo(() => entry.trim() !== "" && suggestedCiteKey(entry, taken) !== null, [entry, taken]);
+  const ready = parsed && validCiteKey(key) && adding === null;
+
+  const takeEntry = (text: string, keepOwn = false) => {
+    setFound(text);
+    setKey(suggestedCiteKey(text, taken, keepOwn) ?? "");
+  };
+
+  const search = async (raw = query) => {
+    const q = raw.trim();
     if (!q) return;
     setError("");
+    setChosen(null);
+    setFound("");
     setStatus("loading");
-    const r = await resolveCitation(q);
-    if (r.error) {
-      setError(r.error);
+    const result = await resolveCitation(q);
+    if (result.error) {
+      setError(result.error);
       setStatus("error");
-    } else if (r.bibtex) {
-      setBibtex(r.bibtex);
-      setStatus("preview");
-    } else {
-      setHits(r.hits ?? []);
-      if ((r.hits ?? []).length === 0) {
-        setError(t(($) => $.shell.addCitation.noResults));
-        setStatus("error");
-      } else {
-        setStatus("hits");
-      }
+      return;
+    }
+    if (result.bibtex) {
+      setHits([]);
+      setStatus("idle");
+      takeEntry(result.bibtex);
+      return;
+    }
+    const matches = result.hits ?? [];
+    setHits(matches);
+    if (matches.length > 0) setStatus("hits");
+    else {
+      setError(t(($) => $.shell.addCitation.noResults));
+      setStatus("error");
     }
   };
 
-  const pick = async (hit: CitationHit) => {
-    setStatus("loading");
-    setBibtex(await bibtexForHit(hit));
-    setStatus("preview");
+  const choose = async (hit: CitationHit) => {
+    setChosen(hit);
+    setFetching(true);
+    try {
+      takeEntry(await bibtexForHit(hit));
+    } finally {
+      setFetching(false);
+    }
   };
 
-  const pickZotero = (hit: ZoteroHit) => {
+  const pickZotero = async (hit: ZoteroHit) => {
+    if (target) {
+      const addedKey = await addZoteroEntry(hit, target);
+      if (!addedKey) return;
+      close();
+      added(addedKey);
+      return;
+    }
     const cite = insertZoteroCitation(hit);
     close();
-    if (cite) toast.success(i18n.t(($) => $.shell.addCitation.added, { cite }));
+    if (cite) added(cite);
   };
 
-  const add = async () => {
-    setAdding(true);
-    const chosen = bibliographies.length > 1 ? bibliography : null;
+  const add = async (cite: boolean) => {
+    if (!ready) return;
+    setAdding(cite ? "cite" : "bib");
+    setError("");
+    const into = target ?? (bibliographies.length > 1 ? bibliography : null);
     try {
-      const r = chosen ? await addCitation(bibtex, { bibliography: chosen }) : await addCitation(bibtex);
-      if ("key" in r) {
+      const result = await addCitation(entry, { ...(into ? { bibliography: into } : {}), key, cite });
+      if ("key" in result) {
         const projectId = useFilesStore.getState().projectId;
-        if (chosen && projectId) rememberBibliography(projectId, chosen);
+        if (into && !target && projectId) rememberBibliography(projectId, into);
         close();
-        toast.success(i18n.t(($) => $.shell.addCitation.added, { cite: r.cite ?? r.key }));
+        added(result.cite ?? result.key);
       } else {
-        setError(r.error);
+        setError(result.error);
       }
     } catch (error_) {
       void logError("add citation", error_);
-      setError(i18n.t(($) => $.researchTools.citationScan.addFailed));
+      setError(t(($) => $.researchTools.citationScan.addFailed));
     } finally {
-      setAdding(false);
+      setAdding(null);
     }
+  };
+
+  const sources = [
+    { value: "lookup" as const, label: t(($) => $.shell.addCitation.sourceLookup), icon: <Globe aria-hidden className="size-3.5" /> },
+    ...(zoteroReady
+      ? [{ value: "zotero" as const, label: t(($) => $.shell.addCitation.sourceZotero), icon: <Library aria-hidden className="size-3.5" /> }]
+      : []),
+    { value: "bibtex" as const, label: t(($) => $.shell.addCitation.sourceBibtex), icon: <Braces aria-hidden className="size-3.5" /> },
+  ];
+
+  const renderLookup = () => (
+    <>
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <SearchField
+            variant="large"
+            value={query}
+            onChange={setQuery}
+            label={t(($) => $.shell.addCitation.sourceLookup)}
+            placeholder={t(($) => $.shell.addCitation.placeholder)}
+            initialFocus
+            className="flex-1"
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || isImeEnter(event)) return;
+              event.preventDefault();
+              void search();
+            }}
+          />
+          <Button className="h-[2.375rem]" disabled={status === "loading" || !query.trim()} onClick={() => void search()}>
+            {status === "loading" ? <Spinner size="sm" /> : null}
+            {t(($) => $.shell.addCitation.lookUp)}
+          </Button>
+        </div>
+        <InfoNote>{t(($) => $.shell.addCitation.privacyNote)}</InfoNote>
+      </div>
+      <ZoteroHintBanner onOpenSettings={close} />
+      {status === "idle" && !found ? (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">{t(($) => $.shell.addCitation.hint)}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {EXAMPLES.map((example) => (
+              <Button
+                key={example.id}
+                variant="secondary"
+                size="xs"
+                onClick={() => {
+                  setQuery(example.value);
+                  void search(example.value);
+                }}
+              >
+                <span className="font-medium">{`${example.label()}:`}</span> {example.value}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {status === "loading" ? (
+        <LoadingState size="compact" label={t(($) => $.shell.addCitation.lookingUp, { query: query.trim() })} />
+      ) : null}
+      {status === "hits" ? (
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">{t(($) => $.shell.addCitation.matches, { count: hits.length })}</p>
+          <div className="overflow-hidden rounded-lg border">
+            {hits.map((hit) => (
+              <HitRow
+                key={objectKey(hit, "citation")}
+                hit={hit}
+                selected={hit === chosen}
+                fetching={fetching}
+                file={hit.doi ? doiFiles.get(normalizeDoi(hit.doi) ?? "") : undefined}
+                onPick={() => void choose(hit)}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+
+  const renderZotero = () => (
+    <div className="space-y-2">
+      <SearchField
+        variant="large"
+        value={query}
+        onChange={setQuery}
+        label={t(($) => $.shell.addCitation.sourceZotero)}
+        placeholder={t(($) => $.shell.addCitation.zoteroPlaceholder)}
+        initialFocus
+      />
+      {zoteroHits.length > 0 ? (
+        <div className="overflow-hidden rounded-lg border" data-testid="add-citation-zotero">
+          {zoteroHits.map((hit) => (
+            <button
+              type="button"
+              key={`${hit.library}:${hit.itemKey}`}
+              onClick={() => void pickZotero(hit)}
+              className={cn(ROW, "hover:bg-accent")}
+            >
+              <Library aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-mono text-xs">{hit.citationKey}</span>
+                <span className="block truncate text-xs text-muted-foreground">{hitDetail(hit, zoteroStatus)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const renderEntry = () => {
+    const keyValid = validCiteKey(key);
+    const into = target ?? bibliography;
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+          <div className="min-w-0 space-y-1">
+            <label htmlFor={keyId} className="block text-xs text-muted-foreground">
+              {t(($) => $.shell.addCitation.citationKey)}
+            </label>
+            <Input
+              id={keyId}
+              value={key}
+              onChange={(event) => setKey(event.target.value.trim())}
+              aria-invalid={!keyValid}
+              spellCheck={false}
+              autoComplete="off"
+              className={cn("h-8 font-mono text-xs", !keyValid && "border-destructive")}
+            />
+          </div>
+          {into ? (
+            <div className="space-y-1">
+              <span className="block text-xs text-muted-foreground">{t(($) => $.shell.addCitation.bibliography)}</span>
+              {!target && bibliographies.length > 1 ? (
+                <Select value={into} onValueChange={setBibliography}>
+                  <SelectTrigger aria-label={t(($) => $.shell.addCitation.bibliography)} className="h-8 w-52 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {bibliographies.map((path) => (
+                      <SelectItem key={path} value={path} className="text-xs">
+                        {path}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <span className="flex h-8 max-w-52 items-center gap-1.5 rounded-md border px-2.5 text-xs">
+                  <FileTypeIcon kind={fileTypeIconKind(into)} className="size-3.5 shrink-0" />
+                  <span className="truncate">{basename(into)}</span>
+                </span>
+              )}
+            </div>
+          ) : null}
+        </div>
+        {!target && bibliographies.length > 1 ? <InfoNote>{t(($) => $.shell.addCitation.bibliographyHint)}</InfoNote> : null}
+        {source === "lookup" ? (
+          <CodeBlock code={found} preClassName="max-h-40 border-sidebar-border bg-background p-2.5 pr-10" />
+        ) : null}
+      </div>
+    );
   };
 
   return (
@@ -166,203 +415,64 @@ export function AddCitationDialog() {
       open
       onClose={close}
       closeLabel={t(($) => $.shell.addCitation.close)}
+      width="lg"
       align="top"
       labelledBy="citation-dialog-title"
-      className="flex max-h-[60vh] w-[34rem] max-w-[92vw] flex-col"
+      className="flex max-h-[82vh] flex-col"
     >
-      <div className="flex items-center gap-2 border-b px-3 py-2.5">
-        <AtSign className="size-4 text-muted-foreground" />
-        <span id="citation-dialog-title" className="text-sm font-semibold">
-          {t(($) => $.shell.addCitation.title)}
-        </span>
-      </div>
-
-      <div className="border-b p-3">
-        <div className="flex items-center gap-2 rounded-md bg-muted/30 py-1 pl-2.5 pr-1 dark:bg-background">
-          <Search className="size-4 shrink-0 text-muted-foreground" />
-          <Input
-            data-modal-initial-focus
-            value={input}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void search();
-              if (e.key === "Escape") close();
-            }}
-            placeholder={
-              zoteroReady
-                ? t(($) => $.shell.addCitation.zoteroPlaceholder)
-                : t(($) => $.shell.addCitation.placeholder)
-            }
-            className="h-9 w-full border-0 bg-transparent text-sm shadow-none placeholder:text-muted-foreground"
-          />
-          <button type="button"
-            onClick={() => void search()}
-            disabled={status === "loading" || !input.trim()}
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded bg-primary px-2.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {status === "loading" && <Spinner size="sm" />}
-            {t(($) => $.shell.addCitation.lookUp)}
-          </button>
+      <div className="flex items-start justify-between gap-3 px-5 pt-5">
+        <div className="min-w-0 space-y-1">
+          <h2 id="citation-dialog-title" className="text-base font-semibold">
+            {t(($) => $.shell.addCitation.title)}
+          </h2>
+          <p className="text-xs text-muted-foreground">{t(($) => $.shell.addCitation.description)}</p>
         </div>
-        <p className="mt-1.5 text-[0.6875rem] text-muted-foreground">
-          {t(($) => $.shell.addCitation.privacyNote)}
-        </p>
+        <TooltipIconButton label={t(($) => $.shell.addCitation.close)} onClick={close}>
+          <X className="size-4" />
+        </TooltipIconButton>
       </div>
 
-      <ZoteroHintBanner onOpenSettings={close} />
-
-      {zoteroHits.length > 0 && status !== "preview" && (
-        <section className="border-b p-3" aria-labelledby="citation-dialog-zotero" data-testid="add-citation-zotero">
-          <p id="citation-dialog-zotero" className="mb-1 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-            {t(($) => $.shell.addCitation.zoteroMatches)}
-          </p>
-          <div className="flex flex-col gap-0.5">
-            {zoteroHits.map((hit) => (
-              <button
-                type="button"
-                key={`${hit.library}:${hit.itemKey}`}
-                onClick={() => pickZotero(hit)}
-                className="rounded-md border border-transparent px-2.5 py-1.5 text-left hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
-              >
-                <span className="flex items-baseline gap-2">
-                  <span className="shrink-0 font-mono text-xs">{hit.citationKey}</span>
-                  <span className="min-w-0 truncate text-[0.6875rem] text-muted-foreground">
-                    {hitDetail(hit, zoteroStatus)}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="flex-1 overflow-auto p-3">
-        {status === "idle" && (
-          <div className="py-1">
-            <p className="text-xs text-muted-foreground">
-              {t(($) => $.shell.addCitation.hint)}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {EXAMPLES.map((ex) => (
-                <button type="button"
-                  key={ex.id}
-                  onClick={() => {
-                    setInput(ex.value);
-                    void search(ex.value);
-                  }}
-                  className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[0.6875rem] text-primary hover:bg-primary/20"
-                >
-                  <span className="font-medium">{`${ex.label}:`}</span> {ex.value}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {status === "loading" && (
-          <LoadingState
-            className="py-2"
-            label={t(($) => $.shell.addCitation.lookingUp, { query: input.trim() })}
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <SegmentedControl
+          value={source}
+          onValueChange={(next) => {
+            setSource(next);
+            setError("");
+          }}
+          ariaLabel={t(($) => $.shell.addCitation.sourceLabel)}
+          options={sources}
+        />
+        {source === "lookup" ? renderLookup() : null}
+        {source === "zotero" ? renderZotero() : null}
+        {source === "bibtex" ? (
+          <Textarea
+            value={pasted}
+            onChange={(event) => {
+              setPasted(event.target.value);
+              setKey(suggestedCiteKey(event.target.value, taken, true) ?? "");
+            }}
+            placeholder={t(($) => $.shell.addCitation.bibtexPlaceholder)}
+            aria-label={t(($) => $.shell.addCitation.sourceBibtex)}
+            rows={8}
+            spellCheck={false}
+            data-modal-initial-focus
+            className="font-mono text-xs"
           />
-        )}
-
-        {status === "error" && (
+        ) : null}
+        {source !== "zotero" && parsed ? renderEntry() : null}
+        {error ? (
           <InlineAlert icon={AlertCircle} bordered size="sm">
             {error}
           </InlineAlert>
-        )}
-
-        {status === "hits" && (
-          <div className="flex flex-col gap-1">
-            <p className="mb-1 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-              {t(($) => $.shell.addCitation.matches, { count: hits.length })}
-            </p>
-            {hits.map((h) => (
-              <button type="button"
-                key={objectKey(h, "citation")}
-                onClick={() => void pick(h)}
-                className="rounded-md border border-sidebar-border px-2.5 py-2 text-left hover:bg-accent"
-              >
-                <div className="flex items-start gap-2">
-                  <BookOpen className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                  <div className="min-w-0">
-                    <div className="text-sm leading-snug">{h.title}</div>
-                    <div className="mt-0.5 truncate text-[0.6875rem] text-muted-foreground">
-                      {[h.authors.slice(0, 3).join(", "), h.year, h.venue].filter(Boolean).join(" · ")}
-                    </div>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {status === "preview" && (
-          <div>
-            <p className="mb-1 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
-              {t(($) => $.shell.addCitation.entry)}
-            </p>
-            <CodeBlock
-              code={bibtex}
-              preClassName="max-h-52 border-sidebar-border bg-background p-2.5 pr-10"
-            />
-            {bibliographies.length > 1 && bibliography && (
-              <div className="mt-3">
-                <div className="flex items-center gap-2">
-                  <span className="shrink-0 text-xs font-medium">
-                    {t(($) => $.shell.addCitation.bibliography)}
-                  </span>
-                  <Select value={bibliography} onValueChange={setBibliography}>
-                    <SelectTrigger
-                      aria-label={t(($) => $.shell.addCitation.bibliography)}
-                      className="h-8 min-w-0 flex-1 text-xs"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {bibliographies.map((path) => (
-                        <SelectItem key={path} value={path} className="text-xs">
-                          {path}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <p className="mt-1 text-[0.6875rem] text-muted-foreground">
-                  {t(($) => $.shell.addCitation.bibliographyHint)}
-                </p>
-              </div>
-            )}
-            {error && (
-              <InlineAlert icon={AlertCircle} bordered className="mt-2">
-                {error}
-              </InlineAlert>
-            )}
-          </div>
-        )}
+        ) : null}
       </div>
 
-      {status === "preview" && (
-        <div className="flex justify-end gap-2 border-t p-3">
-          <button type="button" onClick={close} className="rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent">
-            {t(($) => $.common.actions.cancel)}
-          </button>
-          <button type="button"
-            onClick={() => void add()}
-            disabled={adding}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {adding && <Spinner size="sm" />}
-            {adding
-              ? t(($) => $.shell.addCitation.adding)
-              : t(($) => $.shell.addCitation.confirm)}
-          </button>
-        </div>
-      )}
+      <div className="flex items-center justify-end gap-2 border-t px-5 py-4">
+        <Button variant="ghost" size="sm" onClick={close}>
+          {t(($) => $.common.actions.cancel)}
+        </Button>
+        {source === "zotero" ? null : <AddButtons onlyBib={target !== null} ready={ready} adding={adding} onAdd={add} />}
+      </div>
     </ModalShell>
   );
 }

@@ -2510,6 +2510,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   },
   restoreFromDisk: async (projectId, mainDoc) => {
     if (get().lastCompileCheckpoint || get().status !== "idle") return false;
+    const generation = compileIntentGeneration;
     const validated = await validateCompileFingerprint(projectId, mainDoc).catch(() => null);
     if (!validated || validated.main_document !== mainDoc) return false;
     const bytes = await readCompiledOutput(projectId, validated.output_id).catch(() => null);
@@ -2518,7 +2519,14 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       return false;
     }
     const files = useFilesStore.getState();
-    if (files.projectId !== projectId || get().lastCompileCheckpoint) return false;
+    if (
+      files.projectId !== projectId ||
+      get().lastCompileCheckpoint ||
+      get().status !== "idle" ||
+      compileIntentGeneration !== generation
+    ) {
+      return false;
+    }
     const checkpoint = createCompileSuccessCheckpoint({
       projectId,
       mainDocument: mainDoc,

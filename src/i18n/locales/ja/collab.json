@@ -612,7 +612,8 @@
   "share": {
     "button": "共有",
     "copyAndShare": "Oleafly にコピーして共有",
-    "title": "{{name}} を共有",
+    "title": "プロジェクトを共有",
+    "noteTitle": "ノートを共有",
     "description": "共同編集サーバーを通じて、このプロジェクトでほかの人と一緒に作業します。",
     "noteDescription": "共同編集サーバーを通じて、このノートをほかの人と一緒に書きます。",
     "loading": "読み込み中…",

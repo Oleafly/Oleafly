@@ -69,7 +69,7 @@ import {
   sameProblems,
   shownProblems,
 } from "./status-line-data";
-import { useWordTally, type WordTally } from "./use-word-tally";
+import { useWordTally } from "./use-word-tally";
 
 type Column = "start" | "middle" | "end";
 type EditorT = ReturnType<typeof useTranslation<["editor"]>>["t"];
@@ -188,11 +188,12 @@ function StatusItem({
   );
 }
 
+function positionValues(caret: CaretPosition): { line: string; column: string } {
+  return { line: formatNumber(caret.line), column: formatNumber(caret.column) };
+}
+
 function positionName(caret: CaretPosition, t: EditorT): string {
-  const values = { line: formatNumber(caret.line), column: formatNumber(caret.column), selected: formatNumber(caret.selected) };
-  return caret.selected > 0
-    ? t(($) => $.editor.statusLine.positionLabelSelected, { ...values, count: caret.selected })
-    : t(($) => $.editor.statusLine.positionLabel, values);
+  return t(($) => $.editor.statusLine.positionLabel, positionValues(caret));
 }
 
 const StatusPosition = memo(function StatusPosition({ width }: Readonly<{ width: number }>) {
@@ -201,7 +202,6 @@ const StatusPosition = memo(function StatusPosition({ width }: Readonly<{ width:
   useSyncExternalStore(subscribeEditorSelection, editorSelectionRevision, editorSelectionRevision);
   const view = getEditorView();
   const caret = view ? caretPosition(view.state) : NO_CARET;
-  const values = { line: formatNumber(caret.line), column: formatNumber(caret.column), selected: formatNumber(caret.selected) };
   return (
     <StatusItem
       ref={anchorGoToLine}
@@ -214,17 +214,7 @@ const StatusPosition = memo(function StatusPosition({ width }: Readonly<{ width:
       onClick={toggleGoToLine}
     >
       <span>
-        {caret.selected > 0 ? (
-          <Trans
-            ns="editor"
-            i18nKey={($) => $.editor.statusLine.positionSelected}
-            count={caret.selected}
-            values={values}
-            components={NUMBERS}
-          />
-        ) : (
-          <Trans ns="editor" i18nKey={($) => $.editor.statusLine.position} values={values} components={NUMBERS} />
-        )}
+        <Trans ns="editor" i18nKey={($) => $.editor.statusLine.position} values={positionValues(caret)} components={NUMBERS} />
       </span>
     </StatusItem>
   );
@@ -272,17 +262,9 @@ function useFindings(path: string, surface: ProofreadingSurface) {
   }, [grammar, path, projectId, spellcheck, state]);
 }
 
-function wordsText(tally: WordTally, t: EditorT): string {
-  const words = formatNumber(tally.words);
-  return tally.selected === null
-    ? t(($) => $.editor.statusLine.words, { count: tally.words, words })
-    : t(($) => $.editor.statusLine.selectedWords, { count: tally.words, words, selected: formatNumber(tally.selected) });
-}
-
-function StatusWords({ tally, onButton }: Readonly<{ tally: WordTally; onButton: (button: HTMLButtonElement | null) => void }>) {
+function StatusWords({ count, onButton }: Readonly<{ count: number; onButton: (button: HTMLButtonElement | null) => void }>) {
   const { t } = useTranslation(["editor"]);
   const expanded = useProjectInfoPanelStore((state) => state.place !== null);
-  const words = formatNumber(tally.words);
   return (
     <StatusItem
       ref={onButton}
@@ -293,17 +275,7 @@ function StatusWords({ tally, onButton }: Readonly<{ tally: WordTally; onButton:
       onClick={(event) => toggleProjectInfo(event.currentTarget)}
     >
       <span>
-        {tally.selected === null ? (
-          <Trans ns="editor" i18nKey={($) => $.editor.statusLine.words} count={tally.words} values={{ words }} components={NUMBERS} />
-        ) : (
-          <Trans
-            ns="editor"
-            i18nKey={($) => $.editor.statusLine.selectedWords}
-            count={tally.words}
-            values={{ words, selected: formatNumber(tally.selected) }}
-            components={NUMBERS}
-          />
-        )}
+        <Trans ns="editor" i18nKey={($) => $.editor.statusLine.words} count={count} values={{ words: formatNumber(count) }} components={NUMBERS} />
       </span>
     </StatusItem>
   );
@@ -402,17 +374,7 @@ function SpacesMenu({ size }: Readonly<{ size: number }>) {
 }
 
 function positionItem(reserve: string, t: EditorT): StatusControl {
-  const reserved = reservedCaret(reserve);
-  const largest = {
-    line: formatNumber(reserved.line),
-    column: formatNumber(reserved.column),
-    selected: formatNumber(reserved.selected),
-  };
-  const widest =
-    reserved.selected > 0
-      ? t(($) => $.editor.statusLine.positionSelected, { ...largest, count: reserved.selected })
-      : t(($) => $.editor.statusLine.position, largest);
-  const width = itemWidth(widest);
+  const width = itemWidth(t(($) => $.editor.statusLine.position, positionValues(reservedCaret(reserve))));
   return {
     width,
     render: () => <StatusPosition width={width} />,
@@ -427,7 +389,7 @@ function positionItem(reserve: string, t: EditorT): StatusControl {
 function problemsItem(problems: ProblemCounts, t: EditorT): StatusControl {
   const clean = problems.errors === 0 && problems.warnings === 0 && problems.info === 0;
   const label = clean
-    ? t(($) => $.editor.statusLine.noProblems)
+    ? t(($) => $.editor.statusLine.zeroProblems)
     : formatList([
         t(($) => $.editor.statusLine.errors, { count: problems.errors }),
         t(($) => $.editor.statusLine.warnings, { count: problems.warnings }),
@@ -465,7 +427,7 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   const problems = useShownProblems();
   const prose = isProseSourcePath(path);
   const surface: ProofreadingSurface = visual ? "visual" : "source";
-  const tally = useWordTally(prose ? path : null, !visual);
+  const words = useWordTally(prose ? path : null);
   const findings = useFindings(path ?? "", surface);
   const reserve = useSyncExternalStore(subscribeEditorSelection, visual ? noReserve : currentReserve, noReserve);
   const projectInfoHere = useProjectInfoPanelStore((state) => state.place === "status");
@@ -478,11 +440,11 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   if (!visual) add("position", positionItem(reserve, t));
   add("problems", problemsItem(problems, t));
 
-  if (tally) {
-    const text = wordsText(tally, t);
+  if (words !== null) {
+    const text = t(($) => $.editor.statusLine.words, { count: words, words: formatNumber(words) });
     add("words", {
       width: itemWidth(text),
-      render: () => <StatusWords tally={tally} onButton={setWordsButton} />,
+      render: () => <StatusWords count={words} onButton={setWordsButton} />,
       renderMenu: menuItem("words", WholeWord, text, () => toggleProjectInfo(null)),
     });
   }

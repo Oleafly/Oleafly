@@ -977,14 +977,8 @@
         "label": "Scorrimento con intestazioni fisse"
       },
       "theme": {
-        "dark": {
-          "description": "Il tema dell'editor quando l'app è scura.",
-          "label": "Tema in modalità scura"
-        },
-        "light": {
-          "description": "Il tema dell'editor quando l'app è chiara.",
-          "label": "Tema in modalità chiara"
-        }
+        "description": "Scegli un tema dell'editor per la modalità chiara e uno per la modalità scura. L'editor mostra quello che corrisponde all'app.",
+        "label": "Tema dell'editor"
       },
       "colors": {
         "description": "Cambia qualsiasi colore di un tema dell'editor. Le modifiche restano salvate per ciascun tema.",
@@ -1111,6 +1105,15 @@
       "keepVisualMode": {
         "description": "Quando sei in modalità Visuale, un salto dalla struttura, da un riferimento o da un problema apre il file anche in modalità Visuale. Se l'opzione è disattivata, il salto passa a Codice.",
         "label": "Resta in modalità Visuale"
+      },
+      "modeSwitch": {
+        "description": "Mostra i pulsanti Codice e Visuale sopra l'editor come testo, icone o entrambi.",
+        "label": "Selettore Codice e Visuale",
+        "options": {
+          "both": "Entrambi",
+          "icons": "Icone",
+          "labels": "Testo"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2663,9 +2666,17 @@
         "description": "Mostra o nascondi la barra laterale del progetto.",
         "label": "Mostra o nascondi la barra laterale"
       },
+      "toggleEditor": {
+        "label": "Mostra o nascondi l'editor",
+        "description": "Mostra o nascondi l'editor."
+      },
       "togglePreview": {
         "label": "Mostra o nascondi l'anteprima PDF",
         "description": "Mostra o nasconde il PDF accanto all'editor, anche in modalità Zen."
+      },
+      "toggleAssistant": {
+        "label": "Mostra o nascondi l'assistente AI",
+        "description": "Mostra o nascondi l'assistente AI."
       },
       "toggleTerminal": {
         "description": "Mostra o nascondi il terminale del progetto.",

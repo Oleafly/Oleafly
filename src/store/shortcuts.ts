@@ -19,7 +19,9 @@ export type ShortcutId =
   | "splitTerminalSideBySide"
   | "splitTerminalStacked"
   | "toggleSidebar"
+  | "toggleEditor"
   | "togglePreview"
+  | "toggleAssistant"
   | "toggleDiffPanel"
   | "assistantModelPicker"
   | "assistantEffort"
@@ -162,8 +164,16 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     defaultBinding: { key: "b", mod: true },
   },
   {
+    id: "toggleEditor",
+    defaultBinding: { key: "k", mod: true, alt: true },
+  },
+  {
     id: "togglePreview",
-    defaultBinding: { key: "p", mod: true, alt: true },
+    defaultBinding: { key: "v", mod: true, alt: true },
+  },
+  {
+    id: "toggleAssistant",
+    defaultBinding: { key: "b", mod: true, alt: true },
   },
   {
     id: "toggleDiffPanel",
@@ -244,7 +254,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   },
   platformDefault("notesNewNote", { key: "n", mod: true, alt: true }, { key: "n", mod: true }, "notes"),
   platformDefault("notesSearch", { key: "f", mod: true, alt: true }, { key: "a", mod: true, shift: true }, "notes"),
-  platformDefault("notesBookmark", { key: "b", mod: true, alt: true }, { key: "y", mod: true, shift: true }, "notes"),
+  { id: "notesBookmark", defaultBinding: { key: "y", mod: true, shift: true }, scope: "notes" },
   platformDefault("notesCopyLink", { key: "l", mod: true, alt: true }, { key: "x", mod: true, shift: true }, "notes"),
   platformDefault("notesProperties", { key: "i", mod: true, alt: true }, { key: "t", mod: true, shift: true }, "notes"),
   {

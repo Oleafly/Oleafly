@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Se añadió {{cite}}",
-    "adding": "Añadiendo…",
     "close": "Cerrar el diálogo de citas",
-    "confirm": "Añadir al .bib y citar",
-    "entry": "Entrada",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -45,8 +42,18 @@
     "title": "Añadir cita",
     "bibliography": "Bibliografía",
     "bibliographyHint": "Este proyecto tiene más de una bibliografía. La entrada va al archivo que elijas aquí.",
-    "zoteroMatches": "De tu biblioteca de Zotero",
-    "zoteroPlaceholder": "Busca en tu biblioteca de Zotero o pega un DOI, un identificador de arXiv o un título"
+    "zoteroPlaceholder": "Busca en tu biblioteca de Zotero o pega un DOI, un identificador de arXiv o un título",
+    "description": "Busca un artículo o un libro y añade su entrada a un archivo de bibliografía.",
+    "sourceLabel": "Origen",
+    "sourceLookup": "DOI, arXiv o título",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Pegar BibTeX",
+    "bibtexPlaceholder": "Pega una entrada BibTeX que empiece por @",
+    "citationKey": "Clave de cita",
+    "addToBib": "Añadir al .bib",
+    "addAndCite": "Añadir y citar",
+    "inFile": "En {{file}}",
+    "keyTaken": "{{key}} ya está en uso. Elige otra clave."
   },
   "backendProtocol": {
     "mismatch": "Esta ventana y su backend se compilaron para versiones distintas de Oleafly, así que puede que algunas funciones no vayan bien. Reinstalar la aplicación lo arregla."
@@ -1433,7 +1440,6 @@
   },
   "toolbar": {
     "cancelRename": "Cancelar (Esc)",
-    "closeForkDialog": "Cerrar el diálogo de duplicado",
     "compileFigureFirst": "Compila antes la figura",
     "compilePdfFirst": "El PDF necesita compilar antes",
     "export": "Exportar",
@@ -1452,8 +1458,6 @@
     "exporting": "Exportando .{{format}}…",
     "exportingStep": "Exportando .{{format}}: {{step}}",
     "stopExport": "Detener",
-    "fork": "Duplicar",
-    "forkDescription": "Copia <name>{{name}}</name> y su historial de Git en un proyecto nuevo. Los puntos de control empiezan vacíos.",
     "forkFailed": "No se pudo duplicar el proyecto.",
     "forkProject": "Duplicar el proyecto",
     "layout": "Disposición",
@@ -1467,7 +1471,6 @@
       "previewOnly": "Solo vista previa",
       "zenMode": "Modo Zen"
     },
-    "newProjectName": "Nombre del proyecto nuevo",
     "projectName": "Nombre del proyecto",
     "saveName": "Guardar (Enter)",
     "saveNameAriaLabel": "Guardar el nombre",
@@ -1475,10 +1478,7 @@
     "versioning": "Control de versiones",
     "viewFile": "Ver el archivo",
     "views": {
-      "label": "Ver",
-      "editor": "Vista de código",
-      "pdf": "Vista del PDF",
-      "split": "Vista dividida"
+      "label": "Ver"
     },
     "moreActions": "Más acciones",
     "resetPaneLayout": "Restablecer la distribución de los paneles",

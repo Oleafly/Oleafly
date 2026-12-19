@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Đã thêm {{cite}}",
-    "adding": "Đang thêm…",
     "close": "Đóng hộp trích dẫn",
-    "confirm": "Thêm vào .bib và trích dẫn",
-    "entry": "Mục",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -43,8 +40,18 @@
     "title": "Thêm trích dẫn",
     "bibliography": "Tài liệu tham khảo",
     "bibliographyHint": "Dự án này có nhiều hơn một tệp tài liệu tham khảo. Mục sẽ được thêm vào tệp bạn chọn ở đây.",
-    "zoteroMatches": "Từ thư viện Zotero của bạn",
-    "zoteroPlaceholder": "Tìm trong thư viện Zotero, hoặc dán DOI, mã arXiv hay tiêu đề"
+    "zoteroPlaceholder": "Tìm trong thư viện Zotero, hoặc dán DOI, mã arXiv hay tiêu đề",
+    "description": "Tìm một bài báo hoặc cuốn sách và thêm mục của nó vào tệp thư mục tham khảo.",
+    "sourceLabel": "Nguồn",
+    "sourceLookup": "DOI, arXiv hoặc tiêu đề",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Dán BibTeX",
+    "bibtexPlaceholder": "Dán một mục BibTeX bắt đầu bằng @",
+    "citationKey": "Khoá trích dẫn",
+    "addToBib": "Thêm vào .bib",
+    "addAndCite": "Thêm và trích dẫn",
+    "inFile": "Trong {{file}}",
+    "keyTaken": "{{key}} đã được dùng. Hãy chọn khoá khác."
   },
   "backendProtocol": {
     "mismatch": "Cửa sổ này và backend của nó được tạo cho các phiên bản Oleafly khác nhau, nên một số tính năng có thể không hoạt động. Cài lại ứng dụng sẽ khắc phục việc này."
@@ -1393,7 +1400,6 @@
   },
   "toolbar": {
     "cancelRename": "Huỷ (Esc)",
-    "closeForkDialog": "Đóng hộp fork",
     "compileFigureFirst": "Hãy biên dịch hình trước",
     "compilePdfFirst": "PDF cần biên dịch trước",
     "export": "Xuất",
@@ -1412,8 +1418,6 @@
     "exporting": "Đang xuất .{{format}}…",
     "exportingStep": "Đang xuất .{{format}}: {{step}}",
     "stopExport": "Dừng",
-    "fork": "Fork",
-    "forkDescription": "Sao chép <name>{{name}}</name> và lịch sử Git của nó vào dự án mới. Điểm lưu bắt đầu trống.",
     "forkFailed": "Không fork được dự án.",
     "forkProject": "Fork dự án",
     "layout": "Bố cục",
@@ -1427,7 +1431,6 @@
       "previewOnly": "Chỉ xem trước",
       "zenMode": "Chế độ Zen"
     },
-    "newProjectName": "Tên dự án mới",
     "projectName": "Tên dự án",
     "saveName": "Lưu (Enter)",
     "saveNameAriaLabel": "Lưu tên",
@@ -1435,10 +1438,7 @@
     "versioning": "Phiên bản",
     "viewFile": "Xem tệp",
     "views": {
-      "label": "Xem",
-      "editor": "Chế độ mã nguồn",
-      "pdf": "Chế độ PDF",
-      "split": "Chế độ chia đôi"
+      "label": "Xem"
     },
     "moreActions": "Thao tác khác",
     "resetPaneLayout": "Đặt lại cách sắp xếp khung",

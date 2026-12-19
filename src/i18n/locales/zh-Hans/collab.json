@@ -612,7 +612,8 @@
   "share": {
     "button": "共享",
     "copyAndShare": "复制到 Oleafly 并共享",
-    "title": "共享 {{name}}",
+    "title": "共享项目",
+    "noteTitle": "共享笔记",
     "description": "通过协作服务器与他人一起编辑此项目。",
     "noteDescription": "通过协作服务器与他人一起编写这篇笔记。",
     "loading": "正在加载…",

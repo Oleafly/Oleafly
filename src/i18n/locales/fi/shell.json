@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} lisättiin",
-    "adding": "Lisätään…",
     "close": "Sulje viittausikkuna",
-    "confirm": "Lisää .bib-tiedostoon ja viittaa",
-    "entry": "Viite",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Lisää viittaus",
     "bibliography": "Lähdeluettelo",
     "bibliographyHint": "Tässä projektissa on useampi kuin yksi lähdeluettelo. Viite lisätään tässä valitsemaasi tiedostoon.",
-    "zoteroMatches": "Zotero-kirjastostasi",
-    "zoteroPlaceholder": "Hae Zotero-kirjastostasi tai liitä DOI, arXiv-tunnus tai otsikko"
+    "zoteroPlaceholder": "Hae Zotero-kirjastostasi tai liitä DOI, arXiv-tunnus tai otsikko",
+    "description": "Etsi artikkeli tai kirja ja lisää sen viite lähdetiedostoon.",
+    "sourceLabel": "Lähde",
+    "sourceLookup": "DOI, arXiv tai otsikko",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Liitä BibTeX",
+    "bibtexPlaceholder": "Liitä yksi BibTeX-viite, joka alkaa merkillä @",
+    "citationKey": "Viiteavain",
+    "addToBib": "Lisää .bib-tiedostoon",
+    "addAndCite": "Lisää ja viittaa",
+    "inFile": "Tiedostossa {{file}}",
+    "keyTaken": "Avain {{key}} on jo käytössä. Valitse toinen avain."
   },
   "backendProtocol": {
     "mismatch": "Tämä ikkuna ja sen taustaosa on koostettu eri Oleafly-versioille, joten kaikki toiminnot eivät ehkä toimi. Sovelluksen uudelleenasennus korjaa tämän."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Peruuta (Esc)",
-    "closeForkDialog": "Sulje haaroitusikkuna",
     "compileFigureFirst": "Käännä kuva ensin",
     "compilePdfFirst": "PDF vaatii ensin käännöksen",
     "export": "Vie",
@@ -1432,8 +1438,6 @@
     "exporting": "Viedään .{{format}}…",
     "exportingStep": "Viedään .{{format}}: {{step}}",
     "stopExport": "Pysäytä",
-    "fork": "Haaroita",
-    "forkDescription": "Kopioi projektin <name>{{name}}</name> ja sen Git-historian uudeksi projektiksi. Tarkistuspisteet alkavat tyhjinä.",
     "forkFailed": "Projektin haaroittaminen ei onnistunut.",
     "forkProject": "Haaroita projekti",
     "layout": "Asettelu",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Vain esikatselu",
       "zenMode": "Zen-tila"
     },
-    "newProjectName": "Uuden projektin nimi",
     "projectName": "Projektin nimi",
     "saveName": "Tallenna (Enter)",
     "saveNameAriaLabel": "Tallenna nimi",
@@ -1455,10 +1458,7 @@
     "versioning": "Versiointi",
     "viewFile": "Näytä tiedosto",
     "views": {
-      "label": "Näytä",
-      "editor": "Lähdekoodinäkymä",
-      "pdf": "PDF-näkymä",
-      "split": "Jaettu näkymä"
+      "label": "Näytä"
     },
     "moreActions": "Lisää toimintoja",
     "resetPaneLayout": "Palauta paneelien järjestys",

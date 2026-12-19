@@ -692,8 +692,14 @@
       "openSettings": {
         "label": "Name of the keyboard shortcut that opens the Settings window."
       },
+      "toggleEditor": {
+        "label": "Name of the shortcut that shows or hides the editor pane."
+      },
       "togglePreview": {
         "label": "Name of the shortcut that shows or hides the PDF preview pane beside the editor."
+      },
+      "toggleAssistant": {
+        "label": "Name of the shortcut that shows or hides the AI assistant pane."
       },
       "zoomIn": {
         "label": "Name of the shortcut that makes the whole app bigger, like browser zoom."

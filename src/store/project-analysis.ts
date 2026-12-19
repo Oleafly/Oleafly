@@ -467,6 +467,7 @@ const createState: StateCreator<ProjectAnalysisStore> = (set, get) => ({
 
   setLanguageService: (update) => {
     const current = get().snapshot;
+    if (languageServiceUnchanged(current.languageService, update)) return;
     const clonedCapabilities = update.capabilities
       ? { ...update.capabilities }
       : null;
@@ -766,6 +767,27 @@ const createState: StateCreator<ProjectAnalysisStore> = (set, get) => ({
 
 export function createProjectAnalysisStore(): ProjectAnalysisStoreApi {
   return createStore<ProjectAnalysisStore>()(createState);
+}
+
+function sameCapabilities(
+  left: ProjectLanguageServiceSnapshot["capabilities"],
+  right: ProjectLanguageServiceSnapshot["capabilities"],
+): boolean {
+  if (left === right) return true;
+  if (!left || !right) return false;
+  const keys = Object.keys(left) as (keyof typeof left)[];
+  return keys.length === Object.keys(right).length && keys.every((key) => left[key] === right[key]);
+}
+
+function languageServiceUnchanged(
+  current: ProjectLanguageServiceSnapshot,
+  update: Partial<ProjectLanguageServiceSnapshot>,
+): boolean {
+  return (Object.keys(update) as (keyof ProjectLanguageServiceSnapshot)[]).every((key) => {
+    if (key === "capabilities") return sameCapabilities(current.capabilities, update.capabilities ?? null);
+    if (key === "failure" || key === "reason") return JSON.stringify(current[key] ?? null) === JSON.stringify(update[key] ?? null);
+    return current[key] === update[key];
+  });
 }
 
 export const useProjectAnalysisStore =

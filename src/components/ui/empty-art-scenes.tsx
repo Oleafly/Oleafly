@@ -162,6 +162,52 @@ function LiveShare() {
   );
 }
 
+const FORK_GLYPH = "M12 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM6 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM18 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9M12 12v3";
+
+function ProjectCard({ x, copy }: Readonly<{ x: number; copy: boolean }>) {
+  return (
+    <>
+      <rect className={SHAPE} x={x} y={22} width={88} height={112} rx={8} />
+      {copy ? <path className={ACCENT} d={`M${x} 42V30a8 8 0 0 1 8-8h72a8 8 0 0 1 8 8v12z`} /> : null}
+      {[10, 16, 22].map((dx) => (
+        <circle key={dx} className={copy ? "fill-primary-foreground/70" : INK} cx={x + dx} cy={32} r={1.7} />
+      ))}
+      {copy ? null : <line className={OUTLINE} x1={x} y1={42} x2={x + 88} y2={42} />}
+      <Bar x={x + 10} y={50} w={42} h={5} />
+      <Bar x={x + 10} y={62} w={66} h={4} />
+      <Bar x={x + 10} y={70} w={54} h={4} />
+      <Bar x={x + 10} y={78} w={60} h={4} />
+      <line className={INK_LINE} x1={x + 14} y1={96} x2={x + 74} y2={96} />
+      {[14, 34, 54, 74].map((dx) => (
+        <circle key={dx} className={SURFACE} cx={x + dx} cy={96} r={3.2} />
+      ))}
+      {[10, 34, 58].map((dx) => (
+        <rect
+          key={dx}
+          className={copy ? cn(OUTLINE, DASHED) : "fill-muted-foreground/25"}
+          x={x + dx}
+          y={110}
+          width={20}
+          height={12}
+          rx={3}
+        />
+      ))}
+    </>
+  );
+}
+
+function ForkCopy() {
+  return (
+    <>
+      <ellipse className={BAR} cx={120} cy={148} rx={100} ry={3} />
+      <ProjectCard x={14} copy={false} />
+      <ProjectCard x={138} copy />
+      <circle className={cn(ACCENT, RING)} cx={120} cy={78} r={14} />
+      <path className={ON_ACCENT} vectorEffect="non-scaling-stroke" style={{ strokeWidth: 1.6 }} transform="translate(111 69) scale(0.75)" d={FORK_GLYPH} />
+    </>
+  );
+}
+
 const GLYPHS = {
   comment:
     "M-6 -6h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3.5v-3.5h-2a1.5 1.5 0 0 1-1.5-1.5v-7a1.5 1.5 0 0 1 1.5-1.5zM-3.5 -2h7M-3.5 1h4.5",
@@ -522,6 +568,7 @@ const TOOL_GLYPHS = [
 
 const LARGE_ART = {
   share: <LiveShare />,
+  fork: <ForkCopy />,
   file: (
     <FannedPages
       left={

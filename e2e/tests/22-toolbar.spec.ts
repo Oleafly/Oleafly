@@ -1,15 +1,14 @@
 import { test, expect } from "../fixtures";
-import { createBlankProject, openProject } from "../helpers";
+import { createBlankProject, expectView, openProject, paneToggle, showView } from "../helpers";
 
-test("view mode segmented control switches source/split/pdf", async ({ tauriPage }) => {
+test("the pane group shows the editor, the PDF or both, and keeps the last pane open", async ({ tauriPage }) => {
   await createBlankProject(tauriPage, "Toolbar views");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await tauriPage.click('[aria-label="PDF View"]');
-  await expect(tauriPage.locator('[aria-label="PDF View"]')).toHaveAttribute("aria-checked", "true");
-  await tauriPage.click('[aria-label="Source View"]');
-  await expect(tauriPage.locator('[aria-label="Source View"]')).toHaveAttribute("aria-checked", "true");
-  await tauriPage.click('[aria-label="Split View"]');
-  await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute("aria-checked", "true");
+  await showView(tauriPage, "pdf");
+  await showView(tauriPage, "editor");
+  await tauriPage.click(paneToggle("editor"));
+  await expectView(tauriPage, "editor");
+  await showView(tauriPage, "split");
 });
 
 test("inline project rename commits and reverts", async ({ tauriPage }, testInfo) => {

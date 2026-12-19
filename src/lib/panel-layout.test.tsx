@@ -15,6 +15,7 @@ import {
   collapsePanel,
   expandPanel,
   handedOver,
+  keptAtPixels,
   keyboardResizeLayout,
   layoutToSettle,
   migrateLegacyPanelLayout,
@@ -810,16 +811,37 @@ describe("panels that mount after their group", () => {
     expect(panelRef.current?.getSize().asPercentage).toBeCloseTo(20, 1);
   });
 
-  it("opens a sidebar shown again at its default width", async () => {
+  it("leaves a sidebar shown again at the width it comes back with, so only the user changes it", async () => {
     const panelRef = { current: null as PanelImperativeHandle | null };
-    const firstOpening = vi.fn(() => false);
-    render(<OpeningSidebar panelRef={panelRef} firstOpening={firstOpening} />);
+    const firstOpening = vi.fn(() => true);
+    const beforeResize = vi.fn();
+    function Reopening() {
+      const [shown, setShown] = useState(true);
+      useOpenAtDefaultWidth({ panelRef, open: shown, groupWidth: 1000, defaultSize: 30, firstOpening, beforeResize });
+      return (
+        <>
+          <button type="button" onClick={() => setShown((value) => !value)}>
+            {SHOW_LABEL}
+          </button>
+          <Group orientation="horizontal" id="reopening">
+            {shown && <Panel id="sidebar" panelRef={panelRef} defaultSize="20%" minSize="5%" />}
+            {shown && <Separator />}
+            <Panel id="main" minSize="10%" />
+          </Group>
+        </>
+      );
+    }
+    render(<Reopening />);
+    await waitFor(() => expect(panelRef.current?.getSize().asPercentage).toBeCloseTo(30, 1));
+    expect(beforeResize).toHaveBeenCalledTimes(1);
+    act(() => panelRef.current?.resize("40%"));
+    act(() => screen.getByRole("button", { name: SHOW_LABEL }).click());
     act(() => screen.getByRole("button", { name: SHOW_LABEL }).click());
     await nextFrame();
-    act(() => screen.getByRole("button", { name: HIDE_LABEL }).click());
-    act(() => screen.getByRole("button", { name: SHOW_LABEL }).click());
-    await waitFor(() => expect(panelRef.current?.getSize().asPercentage).toBeCloseTo(30, 1));
+    await nextFrame();
+    expect(panelRef.current?.getSize().asPercentage).not.toBeCloseTo(30, 1);
     expect(firstOpening).toHaveBeenCalledTimes(1);
+    expect(beforeResize).toHaveBeenCalledTimes(1);
   });
 
   it("gives up after its attempts and cancels a pending retry on cleanup", () => {
@@ -836,6 +858,34 @@ describe("panels that mount after their group", () => {
     expect(run).not.toHaveBeenCalled();
     stop();
     expect(cancel).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("keeping a panel at its pixel width", () => {
+  const limits: Record<string, PanelLimits> = { sidebar: { minSize: 10, maxSize: 40 }, editor: { minSize: 20 } };
+
+  it("puts the panel back at its width and gives the difference to the pane that absorbs it", () => {
+    expect(keptAtPixels({ sidebar: 18.5, editor: 81.5 }, "sidebar", 266, 2000, "editor", limits)).toEqual({
+      sidebar: 13.3,
+      editor: 86.7,
+    });
+    expect(keptAtPixels({ sidebar: 10, editor: 60, assistant: 30 }, "sidebar", 300, 2000, "editor", limits)).toEqual({
+      sidebar: 15,
+      editor: 55,
+      assistant: 30,
+    });
+  });
+
+  it("stays inside the panel's own limits", () => {
+    expect(keptAtPixels({ sidebar: 20, editor: 80 }, "sidebar", 100, 2000, "editor", limits)).toEqual({ sidebar: 10, editor: 90 });
+    expect(keptAtPixels({ sidebar: 20, editor: 80 }, "sidebar", 1200, 2000, "editor", limits)).toEqual({ sidebar: 40, editor: 60 });
+  });
+
+  it("changes nothing when the panel already has its width or the other pane cannot take the difference", () => {
+    expect(keptAtPixels({ sidebar: 13.3, editor: 86.7 }, "sidebar", 266, 2000, "editor", limits)).toBeNull();
+    expect(keptAtPixels({ sidebar: 10, editor: 21 }, "sidebar", 600, 2000, "editor", limits)).toBeNull();
+    expect(keptAtPixels({ sidebar: 20, editor: 80 }, "sidebar", 266, 2000, "assistant", limits)).toBeNull();
+    expect(keptAtPixels({ sidebar: 20, editor: 80 }, "sidebar", 266, 0, "editor", limits)).toBeNull();
   });
 });
 

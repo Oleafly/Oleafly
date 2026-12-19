@@ -967,14 +967,8 @@
         "label": "Klistrig rullning"
       },
       "theme": {
-        "dark": {
-          "description": "Redigerarens tema när appen är mörk.",
-          "label": "Tema i mörkt läge"
-        },
-        "light": {
-          "description": "Redigerarens tema när appen är ljus.",
-          "label": "Tema i ljust läge"
-        }
+        "description": "Välj ett tema för redigeraren i ljust läge och ett i mörkt läge. Redigeraren visar det som passar appen.",
+        "label": "Tema för redigeraren"
       },
       "colors": {
         "description": "Ändra valfri färg i ett redigerartema. Ändringarna sparas för varje tema.",
@@ -1101,6 +1095,15 @@
       "keepVisualMode": {
         "description": "När du är i visuellt läge öppnar ett hopp från dispositionen, en referens eller ett problem också filen i visuellt läge. När inställningen är av byter hoppet till Kod.",
         "label": "Stanna i visuellt läge"
+      },
+      "modeSwitch": {
+        "description": "Visa knapparna Kod och Visuellt ovanför redigeraren som text, ikoner eller båda.",
+        "label": "Växlare för Kod och Visuellt",
+        "options": {
+          "both": "Båda",
+          "icons": "Ikoner",
+          "labels": "Text"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2639,9 +2642,17 @@
         "description": "Visa eller dölj projektets sidofält.",
         "label": "Visa eller dölj sidofältet"
       },
+      "toggleEditor": {
+        "label": "Visa eller dölj redigeraren",
+        "description": "Visa eller dölj redigeraren."
+      },
       "togglePreview": {
         "label": "Visa eller dölj PDF-förhandsvisning",
         "description": "Visar eller döljer PDF:en bredvid redigeraren, även i Zen-läge."
+      },
+      "toggleAssistant": {
+        "label": "Visa eller dölj AI-assistenten",
+        "description": "Visa eller dölj AI-assistenten."
       },
       "toggleTerminal": {
         "description": "Visa eller dölj projektets terminal.",

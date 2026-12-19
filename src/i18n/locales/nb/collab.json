@@ -612,7 +612,8 @@
   "share": {
     "button": "Del",
     "copyAndShare": "Kopier til Oleafly og del",
-    "title": "Del {{name}}",
+    "title": "Del prosjekt",
+    "noteTitle": "Del notat",
     "description": "Jobb sammen med andre om dette prosjektet via en samarbeidsserver.",
     "noteDescription": "Skriv dette notatet sammen med andre via en samarbeidsserver.",
     "loading": "Laster…",

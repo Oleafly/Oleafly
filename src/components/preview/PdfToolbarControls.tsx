@@ -639,10 +639,11 @@ export function PdfToolbarControls({
   );
 }
 
-export function PdfSettingsButton({ onClick }: Readonly<{ onClick: () => void }>) {
+export function PdfSettingsButton({ onClick, children }: Readonly<{ onClick: () => void; children?: ReactNode }>) {
   const { t } = useTranslation(["preview"]);
   return (
-    <div className="ml-auto flex shrink-0 items-center">
+    <div className="ml-auto flex shrink-0 items-center gap-1">
+      {children}
       <TooltipIconButton label={t(($) => $.preview.actions.settings)} onClick={onClick}>
         <Settings2 className="size-3.5" />
       </TooltipIconButton>

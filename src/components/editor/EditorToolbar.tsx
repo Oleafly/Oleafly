@@ -48,6 +48,7 @@ import { engineSyncsPath } from "@/lib/document-engine";
 import { openDiagramComposer } from "@/features/open-tool";
 import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { useFilesStore } from "@/store/files";
+import { useSettingsStore } from "@/store/settings";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
 import { runCiteOleaflyAction } from "@/features/cite-oleafly";
 import { LatexPackagesButton } from "@/components/packages/packages-popover";
@@ -140,13 +141,18 @@ export function IconBtn({
   );
 }
 
-function modeSegment(selected: boolean, className?: string): string {
+function modeSegmentWidth(wide: boolean, icon: boolean): string {
+  if (!wide) return "w-6";
+  return icon ? "pl-1.5 pr-2" : "px-2";
+}
+
+function modeSegment(selected: boolean, wide = false, icon = true): string {
   return cn(
-    "flex size-6 items-center justify-center rounded-full border-2 border-transparent transition-colors [&_svg]:size-4 [&_svg]:shrink-0",
+    "flex h-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent transition-colors [&_svg]:size-4 [&_svg]:shrink-0",
+    modeSegmentWidth(wide, icon),
     selected
       ? "text-primary-foreground focus-visible:border-primary-foreground"
       : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
-    className,
   );
 }
 
@@ -168,6 +174,12 @@ export function WysiwygModeSwitch({
   "data-tour"?: string;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
+  const style = useSettingsStore((state) => state.editorModeSwitchStyle);
+  const icons = style !== "labels";
+  const labels = style !== "icons";
+  const codeLabel = t(($) => $.editor.toolbar.code);
+  const visualLabel = secondLabel ?? t(($) => $.editor.toolbar.visual);
+  const bothLabel = t(($) => $.editor.toolbar.both);
   const selectMode = (next: EditorMode) => {
     if (next === mode) return;
     if (onModeChange) onModeChange(next);
@@ -176,7 +188,10 @@ export function WysiwygModeSwitch({
   return (
     <div
       data-tour={dataTour}
-      className="relative isolate flex h-7 shrink-0 items-center gap-2 rounded-full bg-muted px-1 text-xs font-medium"
+      className={cn(
+        "relative isolate flex h-7 shrink-0 items-center rounded-full bg-muted px-0.5 text-xs font-medium",
+        labels ? "gap-0.5" : "gap-2 px-1",
+      )}
     >
       <SlidingHighlight className="rounded-full bg-primary" />
       <Tooltip label={t(($) => $.editor.toolbar.switchToSource)}>
@@ -185,10 +200,11 @@ export function WysiwygModeSwitch({
           data-testid="editor-mode-code"
           onClick={() => selectMode("code")}
           aria-pressed={mode === "code"}
-          aria-label={t(($) => $.editor.toolbar.code)}
-          className={modeSegment(mode === "code")}
+          aria-label={codeLabel}
+          className={modeSegment(mode === "code", labels, icons)}
         >
-          <CodeXml aria-hidden />
+          {icons && <CodeXml aria-hidden />}
+          {labels && codeLabel}
         </button>
       </Tooltip>
       <Tooltip label={t(($) => $.editor.toolbar.switchToVisual)}>
@@ -197,22 +213,24 @@ export function WysiwygModeSwitch({
           data-testid="editor-mode-visual"
           onClick={() => selectMode("visual")}
           aria-pressed={mode === "visual"}
-          aria-label={secondLabel ?? t(($) => $.editor.toolbar.visual)}
-          className={modeSegment(mode === "visual")}
+          aria-label={visualLabel}
+          className={modeSegment(mode === "visual", labels, icons)}
         >
-          <Eye aria-hidden />
+          {icons && <Eye aria-hidden />}
+          {labels && visualLabel}
         </button>
       </Tooltip>
       {onModeChange && <DropdownMenu>
-        <Tooltip label={t(($) => $.editor.toolbar.both)}>
+        <Tooltip label={bothLabel}>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               aria-pressed={mode === "both"}
-              aria-label={t(($) => $.editor.toolbar.both)}
-              className={modeSegment(mode === "both")}
+              aria-label={bothLabel}
+              className={modeSegment(mode === "both", labels, icons)}
             >
-              <ChevronsDown aria-hidden />
+              {icons && <ChevronsDown aria-hidden />}
+              {labels && bothLabel}
             </button>
           </DropdownMenuTrigger>
         </Tooltip>

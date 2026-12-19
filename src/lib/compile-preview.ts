@@ -2,8 +2,9 @@ import { useCompileStore, type RecompileOptions } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { createEmitter } from "@/lib/emitter";
 import { logError } from "@/lib/log";
+import { type GroupPane, paneVisibility } from "@/store/pane-layout";
 import { isPreviewDetached } from "@/store/preview-detached";
-import { useSettingsStore } from "@/store/settings";
+import { useSettingsStore, type ViewMode } from "@/store/settings";
 import { useZenStore } from "@/store/zen";
 
 export function revealPreviewForCompile(): void {
@@ -80,12 +81,37 @@ export function showPreviewInWindow(): void {
   showPreviewPane();
 }
 
+function documentView(editor: boolean, pdf: boolean): ViewMode | null {
+  if (editor && pdf) return "split";
+  if (editor) return "editor";
+  return pdf ? "pdf" : null;
+}
+
+export function togglePane(pane: GroupPane): void {
+  const settings = useSettingsStore.getState();
+  const shown = paneVisibility(settings);
+  if (pane === "assistant") {
+    settings.setAssistantOpen(!shown.assistant);
+    return;
+  }
+  if (pane === "terminal") {
+    settings.setTerminalOpen(!shown.terminal);
+    return;
+  }
+  const pdf = pane === "pdf" ? !shown.pdf : shown.pdf;
+  const view = documentView(pane === "editor" ? !shown.editor : shown.editor, pdf);
+  if (view) {
+    if (pdf) dockPreview();
+    settings.setViewMode(view);
+  } else if (shown.assistant) {
+    settings.setLayoutPreset("ai-only");
+  }
+}
+
 export function togglePreviewPane(): boolean {
   const projectId = useFilesStore.getState().projectId;
   if (!projectId || isPreviewDetached(projectId)) return false;
-  const settings = useSettingsStore.getState();
-  const shown = !settings.workspaceHidden && settings.viewMode !== "editor";
-  settings.setViewMode(shown ? "editor" : "split");
+  togglePane("pdf");
   return true;
 }
 

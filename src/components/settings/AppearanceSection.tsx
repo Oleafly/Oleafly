@@ -21,8 +21,7 @@ import { i18n, loadNamespace } from "@/i18n";
 import { cursorThemeFor, editorThemeCursorColor } from "@/lib/editor-cursor-color";
 import { formatNumber } from "@/lib/intl";
 import { PEER_NAME_MODES, type PeerNameMode } from "@/lib/peer-name-modes";
-import { isEditorThemeId, type EditorThemeId } from "@/lib/editor-themes";
-import { applyTheme, currentTheme, useTheme, type Theme, type ThemePreference } from "@/lib/theme";
+import { applyTheme, currentTheme, useTheme, type ThemePreference } from "@/lib/theme";
 import {
   DEFAULT_ACCENT_COLOR,
   THEME_CUSTOMIZATION_CHANGED_EVENT,
@@ -47,12 +46,13 @@ import {
   EDITOR_LETTER_SPACINGS,
   EDITOR_KEYMAP_MODES,
   EDITOR_LINE_HEIGHT_OPTIONS,
+  EDITOR_MODE_SWITCH_STYLES,
   EDITOR_TAB_SIZE_RANGE,
   FILE_MOVE_REFERENCE_OPTIONS,
   type EditorCursorBlinking,
   type EditorCursorHeight,
+  type EditorModeSwitchStyle,
   type FileMoveReferences,
-  EDITOR_THEMES,
   PDF_DARK_MODES,
   TERMINAL_COLOR_THEMES,
   TERMINAL_FONTS,
@@ -84,7 +84,7 @@ import { TerminalBehaviorRows } from "@/components/settings/TerminalBehaviorRows
 import { SystemFontSettingsRow } from "@/components/settings/SystemFontPicker";
 import { ResetToDefaults } from "@/components/settings/ResetToDefaults";
 import { ThemeCustomization, ThemeTokenField, useThemeTokenEditor } from "@/components/settings/ThemeCustomization";
-import { ThemePresetSetting } from "@/components/settings/ThemePresets";
+import { EditorThemeSetting, ThemePresetSetting } from "@/components/settings/ThemePresets";
 import { useThemePreset } from "@/hooks/use-theme-preset";
 import { themePresetStyle } from "@/lib/theme-presets";
 import { VisualAppearanceTab } from "@/components/settings/VisualAppearance";
@@ -443,8 +443,6 @@ function AppAppearanceTab() {
   );
 }
 
-const THEME_MODES: readonly Theme[] = ["light", "dark"];
-
 function useThemeCustomized(): boolean {
   const [customized, setCustomized] = useState(() => hasThemeCustomization());
   useEffect(() => {
@@ -652,6 +650,8 @@ function EditorAppearanceTab() {
   const editorMathPreview = useSettingsStore((state) => state.editorMathPreview);
   const editorKeepVisualMode = useSettingsStore((state) => state.editorKeepVisualMode);
   const setEditorKeepVisualMode = useSettingsStore((state) => state.setEditorKeepVisualMode);
+  const editorModeSwitchStyle = useSettingsStore((state) => state.editorModeSwitchStyle);
+  const setEditorModeSwitchStyle = useSettingsStore((state) => state.setEditorModeSwitchStyle);
   const setEditorMathPreview = useSettingsStore(
     (state) => state.setEditorMathPreview,
   );
@@ -676,13 +676,6 @@ function EditorAppearanceTab() {
   const setEditorHighlightCurrentLine = useSettingsStore(
     (state) => state.setEditorHighlightCurrentLine,
   );
-  const editorThemeLight = useSettingsStore((state) => state.editorThemeLight);
-  const editorThemeDark = useSettingsStore((state) => state.editorThemeDark);
-  const setEditorTheme = useSettingsStore((state) => state.setEditorTheme);
-  const editorThemes: Readonly<Record<Theme, EditorThemeId>> = {
-    light: editorThemeLight,
-    dark: editorThemeDark,
-  };
   const fileMoveReferences = useSettingsStore((state) => state.fileMoveReferences);
   const setFileMoveReferences = useSettingsStore((state) => state.setFileMoveReferences);
 
@@ -731,36 +724,7 @@ function EditorAppearanceTab() {
         disabledHint={followsAppFont}
       />
 
-      {THEME_MODES.map((mode) => (
-        <SettingsRow
-          key={mode}
-          testId={`settings-row-editor-theme-${mode}`}
-          label={t(($) => $.settings.appearance.editor.theme[mode].label)}
-          description={t(($) => $.settings.appearance.editor.theme[mode].description)}
-          control={
-            <Select
-              value={editorThemes[mode]}
-              onValueChange={(value) => {
-                if (isEditorThemeId(value)) setEditorTheme(mode, value);
-              }}
-            >
-              <SelectTrigger className="w-[168px]" data-testid={`settings-editor-theme-${mode}-trigger`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {EDITOR_THEMES.map((editorThemeOption) => (
-                  <SelectItem
-                    key={editorThemeOption.id}
-                    value={editorThemeOption.id}
-                  >
-                    {editorThemeOption.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
-        />
-      ))}
+      <EditorThemeSetting />
 
       <EditorColors />
 
@@ -989,6 +953,23 @@ function EditorAppearanceTab() {
         description={t(($) => $.settings.appearance.editor.mathPreview.description)}
         checked={editorMathPreview}
         onChange={setEditorMathPreview}
+      />
+      <SettingsRow
+        testId="settings-row-editor-mode-switch"
+        label={t(($) => $.settings.appearance.editor.modeSwitch.label)}
+        description={t(($) => $.settings.appearance.editor.modeSwitch.description)}
+        control={
+          <SegmentedControl<EditorModeSwitchStyle>
+            value={editorModeSwitchStyle}
+            onValueChange={setEditorModeSwitchStyle}
+            ariaLabel={t(($) => $.settings.appearance.editor.modeSwitch.label)}
+            options={EDITOR_MODE_SWITCH_STYLES.map((style) => ({
+              value: style,
+              label: t(($) => $.settings.appearance.editor.modeSwitch.options[style]),
+              testId: `settings-editor-mode-switch-${style}`,
+            }))}
+          />
+        }
       />
       <SettingsToggleRow
         label={t(($) => $.settings.appearance.editor.keepVisualMode.label)}

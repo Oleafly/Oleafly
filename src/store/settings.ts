@@ -673,24 +673,43 @@ function filePatternRegex(pattern: string): RegExp {
   return new RegExp(`^${escaped.replaceAll("*", ".*").replaceAll("?", ".")}$`, "u");
 }
 
-interface CompiledFilePattern {
-  wholePath: boolean;
-  expression: RegExp;
+interface CompiledFilePatterns {
+  names: ReadonlySet<string>;
+  suffixes: readonly string[];
+  segmentExpressions: readonly RegExp[];
+  pathExpressions: readonly RegExp[];
 }
 
-const compiledFilePatterns = new WeakMap<readonly string[], CompiledFilePattern[]>();
+const compiledFilePatterns = new WeakMap<readonly string[], CompiledFilePatterns>();
 
-function compileFilePatterns(patterns: readonly string[]): CompiledFilePattern[] {
+const WILDCARD = /[*?]/u;
+
+function compileFilePatterns(patterns: readonly string[]): CompiledFilePatterns {
   const known = compiledFilePatterns.get(patterns);
   if (known) return known;
-  const compiled: CompiledFilePattern[] = [];
+  const names = new Set<string>();
+  const suffixes: string[] = [];
+  const segmentExpressions: RegExp[] = [];
+  const pathExpressions: RegExp[] = [];
   for (const rawPattern of patterns) {
     const pattern = rawPattern.trim().replaceAll("\\", "/");
     if (!pattern) continue;
-    compiled.push({ wholePath: pattern.includes("/"), expression: filePatternRegex(pattern) });
+    if (pattern.includes("/")) pathExpressions.push(filePatternRegex(pattern));
+    else if (!WILDCARD.test(pattern)) names.add(pattern);
+    else if (pattern.startsWith("*") && !WILDCARD.test(pattern.slice(1))) suffixes.push(pattern.slice(1));
+    else segmentExpressions.push(filePatternRegex(pattern));
   }
+  const compiled = { names, suffixes, segmentExpressions, pathExpressions };
   compiledFilePatterns.set(patterns, compiled);
   return compiled;
+}
+
+function segmentIsHidden(segment: string, compiled: CompiledFilePatterns): boolean {
+  return (
+    compiled.names.has(segment) ||
+    compiled.suffixes.some((suffix) => segment.endsWith(suffix)) ||
+    compiled.segmentExpressions.some((expression) => expression.test(segment))
+  );
 }
 
 export function fileTreePathIsHidden(
@@ -698,9 +717,10 @@ export function fileTreePathIsHidden(
   patterns: readonly string[],
 ): boolean {
   const normalized = path.replaceAll("\\", "/").replace(/^\.\//u, "");
-  const segments = normalized.split("/").filter(Boolean);
-  return compileFilePatterns(patterns).some(({ wholePath, expression }) =>
-    (wholePath ? [normalized] : segments).some((candidate) => expression.test(candidate)),
+  const compiled = compileFilePatterns(patterns);
+  return (
+    normalized.split("/").some((segment) => segment !== "" && segmentIsHidden(segment, compiled)) ||
+    compiled.pathExpressions.some((expression) => expression.test(normalized))
   );
 }
 
@@ -860,6 +880,10 @@ function wholeIn(range: Readonly<{ min: number; max: number; step: number }>, va
     : fallback;
 }
 
+export const EDITOR_MODE_SWITCH_STYLES = ["labels", "icons", "both"] as const;
+
+export type EditorModeSwitchStyle = (typeof EDITOR_MODE_SWITCH_STYLES)[number];
+
 export type FileMoveReferences = "ask" | "always" | "never";
 
 export const FILE_MOVE_REFERENCE_OPTIONS: readonly FileMoveReferences[] = [
@@ -934,6 +958,8 @@ interface SettingsState {
   setEditorMathPreview: (v: boolean) => void;
   editorKeepVisualMode: boolean;
   setEditorKeepVisualMode: (v: boolean) => void;
+  editorModeSwitchStyle: EditorModeSwitchStyle;
+  setEditorModeSwitchStyle: (v: EditorModeSwitchStyle) => void;
   fileMoveReferences: FileMoveReferences;
   setFileMoveReferences: (v: FileMoveReferences) => void;
   zenFullScreen: boolean;
@@ -1283,6 +1309,7 @@ const PREF_DEFAULTS = {
   editorStickyScroll: true,
   editorMathPreview: true,
   editorKeepVisualMode: false,
+  editorModeSwitchStyle: "labels" as EditorModeSwitchStyle,
   fileMoveReferences: "ask" as FileMoveReferences,
   zenFullScreen: true,
   zenShowPdfOnCompile: true,
@@ -1351,7 +1378,7 @@ const PREF_DEFAULTS = {
   notes: false,
   overleafLive: false,
   overleafDeletes: "ask" as OverleafDeletes,
-  pdfReview: false,
+  pdfReview: true,
   aiCompletion: false,
   aiCompletionProvider: "",
   aiCompletionModel: "",
@@ -1407,6 +1434,7 @@ export const SECTION_SETTINGS = {
     editorStickyScroll: "oleafly.editor.stickyScroll",
     editorMathPreview: "oleafly.editor.mathPreview",
     editorKeepVisualMode: "oleafly.editor.keepVisualMode",
+    editorModeSwitchStyle: "oleafly.editor.modeSwitchStyle",
     fileMoveReferences: "oleafly.editor.fileMoveReferences",
     zenFullScreen: "oleafly.zen.fullScreen",
     zenShowPdfOnCompile: "oleafly.zen.showPdfOnCompile",
@@ -1759,6 +1787,14 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setEditorKeepVisualMode: (v) => {
     saveLs("oleafly.editor.keepVisualMode", v ? "1" : "0");
     set({ editorKeepVisualMode: v });
+  },
+  editorModeSwitchStyle:
+    EDITOR_MODE_SWITCH_STYLES.find((style) => style === ls("oleafly.editor.modeSwitchStyle", "")) ??
+    PREF_DEFAULTS.editorModeSwitchStyle,
+  setEditorModeSwitchStyle: (v) => {
+    const style = EDITOR_MODE_SWITCH_STYLES.includes(v) ? v : PREF_DEFAULTS.editorModeSwitchStyle;
+    saveLs("oleafly.editor.modeSwitchStyle", style);
+    set({ editorModeSwitchStyle: style });
   },
   fileMoveReferences: readFileMoveReferences(),
   setFileMoveReferences: (v) => {
@@ -2313,7 +2349,7 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.notes", v ? "1" : "0");
     set({ notes: v });
   },
-  pdfReview: ls("oleafly.pdfReview", "0") === "1",
+  pdfReview: ls("oleafly.pdfReview", "1") !== "0",
   setPdfReview: (v) => {
     saveLs("oleafly.pdfReview", v ? "1" : "0");
     set({ pdfReview: v });

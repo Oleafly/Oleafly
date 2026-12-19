@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, reloadNativePage } from "../fixtures";
-import { compileAndWait, expectCompiledPdfAbsent, expectCompiledPdfContains } from "../helpers";
+import { compileAndWait, expectCompiledPdfAbsent, expectCompiledPdfContains, showView } from "../helpers";
 import {
   expectFolderUnchanged,
   expectMainDocument,
@@ -11,7 +11,6 @@ import {
   goToLibrary,
   openFolder,
   openedState,
-  showSplitView,
   snapshotFolder,
   waitForCompileSuccess,
   waitForPdfPage,
@@ -94,7 +93,7 @@ test("a single nested main opens by itself and compiles from its own folder", as
   await expectMainDocument(page, "paper/main.tex");
   await expect(page.locator('[data-testid="main-document-picker"]')).toHaveCount(0);
 
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await waitForPdfPage(page);
   await expectCompiledPdfContains(page, "Nested introduction compiled from its folder.");
@@ -114,7 +113,7 @@ test("a long main path never lets the window scroll sideways", async ({ tauriPag
   const opened = await openFolder(page, folder);
   expect(opened.mainDoc).toBe(`chapters/${name}`);
   await expectMainDocument(page, `chapters/${name}`);
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await expectCompiledPdfContains(page, "Long main path compiled.");
   await expectNoSidewaysScroll(page);
@@ -153,7 +152,7 @@ test("an ambiguous folder asks for the main document and remembers the choice", 
   await expect.poll(async () => (await openedState(page)).mainDoc).toBe("alpha/report.tex");
   await expectMainDocument(page, "alpha/report.tex");
 
-  await showSplitView(page);
+  await showView(page, "split");
   await compileAndWait(page);
   await expectCompiledPdfContains(page, "Alpha report chosen in the picker.");
   await expectCompiledPdfAbsent(page, "Beta thesis left alone.");
@@ -192,7 +191,7 @@ test("an empty folder opens without a main document until one is set", async ({ 
   await expect.poll(async () => (await openedState(page)).mainDoc).toBe("draft.tex");
   await expect(page.locator('[data-testid="no-main-document"]')).toHaveCount(0);
   await expect.poll(async () => compileButton.getAttribute("aria-disabled")).toBeNull();
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await expectCompiledPdfContains(page, "Draft set as the main document.");
 

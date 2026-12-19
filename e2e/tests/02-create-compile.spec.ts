@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures";
-import { createBlankProject, openProject } from "../helpers";
+import { createBlankProject, openProject, showView } from "../helpers";
 
 async function expectPdfCanvas(tauriPage: Parameters<typeof openProject>[0], timeout: number) {
   try {
@@ -22,7 +22,7 @@ async function expectPdfCanvas(tauriPage: Parameters<typeof openProject>[0], tim
 
 test("create a project from the Blank template", async ({ tauriPage }) => {
   await createBlankProject(tauriPage, "E2E Doc");
-  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(tauriPage, "split");
   await expect(tauriPage.getByTestId("error-boundary")).not.toBeVisible();
 });
 

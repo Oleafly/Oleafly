@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { History, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InfoHint } from "@/components/ui/info-hint";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { type CheckpointSource, CheckpointsPanel } from "@/components/editor/CheckpointsPanel";
 import { useSettingsStore } from "@/store/settings";
@@ -11,6 +12,7 @@ export function VersioningModal({ source, title }: Readonly<{ source?: Checkpoin
   const versioningOpen = useSettingsStore((state) => state.versioningOpen);
   const closeVersioning = useSettingsStore((state) => state.closeVersioning);
   const [checkpointsBusy, setCheckpointsBusy] = useState(false);
+  const [actionSlot, setActionSlot] = useState<HTMLSpanElement | null>(null);
   const open = source ? true : versioningOpen;
   const closeSource = source?.close;
   const close = useCallback(() => {
@@ -18,6 +20,7 @@ export function VersioningModal({ source, title }: Readonly<{ source?: Checkpoin
   }, [checkpointsBusy, closeSource, closeVersioning]);
 
   if (!open) return null;
+  const heading = title ?? t(($) => $.editor.versioning.title);
 
   return (
     <ModalShell
@@ -36,9 +39,13 @@ export function VersioningModal({ source, title }: Readonly<{ source?: Checkpoin
         >
           <History className="size-4" />
         </span>
-        <h2 id="versioning-title" className="min-w-0 flex-1 text-base font-semibold">
-          {title ?? t(($) => $.editor.versioning.title)}
+        <h2 id="versioning-title" className="min-w-0 truncate text-base font-semibold">
+          {heading}
         </h2>
+        <InfoHint label={t(($) => $.common.labels.about, { title: heading })}>
+          {source?.summary ?? t(($) => $.editor.checkpoints.panel.summary)}
+        </InfoHint>
+        <span ref={setActionSlot} className="ml-auto flex shrink-0 items-center" />
         <Button
           variant="ghost"
           size="icon"
@@ -55,7 +62,7 @@ export function VersioningModal({ source, title }: Readonly<{ source?: Checkpoin
         data-testid="versioning-panel-checkpoints"
         className="flex min-h-0 flex-1 flex-col"
       >
-        <CheckpointsPanel onBusyChange={setCheckpointsBusy} source={source} />
+        <CheckpointsPanel onBusyChange={setCheckpointsBusy} source={source} actionSlot={actionSlot} />
       </div>
     </ModalShell>
   );

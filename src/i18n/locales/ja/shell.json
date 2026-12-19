@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "{{cite}} を追加しました",
-    "adding": "追加中…",
     "close": "引用ダイアログを閉じる",
-    "confirm": ".bib に追加して引用",
-    "entry": "項目",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -43,8 +40,18 @@
     "title": "引用を追加",
     "bibliography": "参考文献",
     "bibliographyHint": "このプロジェクトには参考文献が複数あります。項目はここで選んだファイルに追加されます。",
-    "zoteroMatches": "Zotero ライブラリから",
-    "zoteroPlaceholder": "Zotero ライブラリを検索、または DOI、arXiv の ID、タイトルを貼り付け"
+    "zoteroPlaceholder": "Zotero ライブラリを検索、または DOI、arXiv の ID、タイトルを貼り付け",
+    "description": "論文や書籍を検索して、その項目を参考文献ファイルに追加します。",
+    "sourceLabel": "ソース",
+    "sourceLookup": "DOI、arXiv、またはタイトル",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "BibTeX を貼り付け",
+    "bibtexPlaceholder": "@ で始まる BibTeX の項目を 1 件貼り付けてください",
+    "citationKey": "引用キー",
+    "addToBib": ".bib に追加",
+    "addAndCite": "追加して引用",
+    "inFile": "{{file}} 内",
+    "keyTaken": "{{key}} はすでに使われています。別のキーを選んでください。"
   },
   "backendProtocol": {
     "mismatch": "このウィンドウとバックエンドは異なるバージョンの Oleafly 向けにビルドされているため、一部の機能が動かないことがあります。アプリを再インストールすると解決します。"
@@ -1393,7 +1400,6 @@
   },
   "toolbar": {
     "cancelRename": "キャンセル（Esc）",
-    "closeForkDialog": "フォークのダイアログを閉じる",
     "compileFigureFirst": "先に図をコンパイルしてください",
     "compilePdfFirst": "PDF には先にコンパイルが必要です",
     "export": "書き出し",
@@ -1412,8 +1418,6 @@
     "exporting": ".{{format}} を書き出し中…",
     "exportingStep": ".{{format}} を書き出し中: {{step}}",
     "stopExport": "停止",
-    "fork": "フォーク",
-    "forkDescription": "<name>{{name}}</name>とその Git の履歴を新しいプロジェクトにコピーします。チェックポイントは空の状態から始まります。",
     "forkFailed": "プロジェクトをフォークできませんでした。",
     "forkProject": "プロジェクトをフォーク",
     "layout": "レイアウト",
@@ -1427,7 +1431,6 @@
       "previewOnly": "プレビューのみ",
       "zenMode": "Zen モード"
     },
-    "newProjectName": "新しいプロジェクト名",
     "projectName": "プロジェクト名",
     "saveName": "保存（Enter）",
     "saveNameAriaLabel": "名前を保存",
@@ -1435,10 +1438,7 @@
     "versioning": "バージョン管理",
     "viewFile": "ファイルを表示",
     "views": {
-      "label": "表示",
-      "editor": "ソース表示",
-      "pdf": "PDF 表示",
-      "split": "分割表示"
+      "label": "表示"
     },
     "moreActions": "その他の操作",
     "resetPaneLayout": "ペインの配置をリセット",

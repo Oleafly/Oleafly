@@ -260,7 +260,7 @@ export function ProofreadingPopover({
       aria-label={t(($) => $.editor.visual.proofreadingPanel)}
       data-proofreading-panel-issue={issue.id}
       tabIndex={-1}
-      className={cn("fixed z-[70] m-0 w-80 max-w-[calc(100vw-1rem)] rounded-lg border p-2.5 text-popover-foreground shadow-xl", FROSTED)}
+      className={cn("fixed z-[70] m-0 w-80 max-w-[calc(100vw-1rem)] rounded-xl border p-2.5 text-popover-foreground shadow-lg", FROSTED)}
       style={
         position
           ? { left: position.left, top: position.top }

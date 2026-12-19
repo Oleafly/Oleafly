@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildIndex } from "@/lib/index/build";
 import type { ProjectAnalysisRequestIdentity } from "@/lib/analysis";
 import { PROJECT_ANALYSIS_FEATURES } from "@/lib/analysis/project-snapshot";
@@ -606,6 +606,30 @@ describe("project analysis guards", () => {
 
     store.getState().setLanguageService({ capabilities: null });
     expect(store.getState().snapshot.languageService.capabilities).toBeNull();
+  });
+
+  it("leaves the snapshot alone when the language service reports the state it already has", () => {
+    const store = activatedStore();
+    const ready = {
+      kind: "texlab" as const,
+      readiness: "ready" as const,
+      capabilities: { hover: true } as never,
+      failure: null,
+      reason: { key: "synchronizedAndReady" } as never,
+      restartAttempt: 0,
+    };
+    store.getState().setLanguageService(ready);
+    const before = store.getState().snapshot;
+    const listener = vi.fn();
+    const unsubscribe = store.subscribe(listener);
+
+    store.getState().setLanguageService({ ...ready, capabilities: { hover: true } as never });
+    expect(listener).not.toHaveBeenCalled();
+    expect(store.getState().snapshot).toBe(before);
+
+    store.getState().setLanguageService({ ...ready, readiness: "syncing" });
+    expect(listener).toHaveBeenCalledTimes(1);
+    unsubscribe();
   });
 
   it("marks a feature as not run and resets the shared store", () => {

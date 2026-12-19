@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { appModalCoordinator } from "@/components/ui/use-modal-accessibility";
 
 const editor = vi.hoisted(() => ({ focus: vi.fn(), view: true }));
@@ -56,16 +56,11 @@ function zenIsOn() {
 beforeEach(() => {
   editor.focus.mockClear();
   editor.view = true;
-  vi.useFakeTimers({ toFake: ["Date"] });
   useFilesStore.setState({ projectId: "p1" });
   useCompileStore.setState({ status: "idle" });
   useSettingsStore.setState(PROJECT_LAYOUT);
   useZenStore.getState().end();
   document.body.innerHTML = "";
-});
-
-afterEach(() => {
-  vi.useRealTimers();
 });
 
 describe("leaving Zen mode with Escape", () => {
@@ -74,52 +69,28 @@ describe("leaving Zen mode with Escape", () => {
     render(<ZenSession />);
   });
 
-  it("leaves on a second Escape within half a second", () => {
-    press("Escape");
-    expect(zenIsOn()).toBe(true);
-    vi.advanceTimersByTime(499);
+  it("leaves on one Escape", () => {
     press("Escape");
     expect(zenIsOn()).toBe(false);
     expect(useSettingsStore.getState()).toMatchObject({ showTree: true, assistantOpen: true });
   });
 
-  it("stays on after a single Escape", () => {
-    press("Escape");
-    vi.advanceTimersByTime(5_000);
-    expect(zenIsOn()).toBe(true);
-  });
-
-  it("does not pair two presses that are more than half a second apart", () => {
-    press("Escape");
-    vi.advanceTimersByTime(501);
-    press("Escape");
-    expect(zenIsOn()).toBe(true);
-    vi.advanceTimersByTime(100);
-    press("Escape");
-    expect(zenIsOn()).toBe(false);
-  });
-
-  it("ignores other keys between the presses", () => {
-    press("Escape");
+  it("ignores other keys", () => {
     press("a");
-    press("Escape");
-    expect(zenIsOn()).toBe(false);
+    expect(zenIsOn()).toBe(true);
   });
 
   it("does not count held-down key repeats", () => {
-    press("Escape");
     press("Escape", { repeat: true });
     expect(zenIsOn()).toBe(true);
   });
 
   it("does not count the Escape that ends an input method composition", () => {
-    press("Escape");
     press("Escape", { isComposing: true });
     expect(zenIsOn()).toBe(true);
   });
 
   it("does not count Escape pressed with a modifier", () => {
-    press("Escape");
     press("Escape", { shiftKey: true });
     expect(zenIsOn()).toBe(true);
   });
@@ -129,7 +100,6 @@ describe("leaving Zen mode with Escape", () => {
     document.addEventListener("keydown", consume, { once: true });
     const used = press("Escape");
     expect(used.defaultPrevented).toBe(true);
-    press("Escape");
     expect(zenIsOn()).toBe(true);
     press("Escape");
     expect(zenIsOn()).toBe(false);
@@ -139,12 +109,10 @@ describe("leaving Zen mode with Escape", () => {
     const id = appModalCoordinator.add(null);
     try {
       press("Escape");
-      press("Escape");
       expect(zenIsOn()).toBe(true);
     } finally {
       appModalCoordinator.remove(id);
     }
-    press("Escape");
     press("Escape");
     expect(zenIsOn()).toBe(false);
   });
@@ -158,10 +126,8 @@ describe("leaving Zen mode with Escape", () => {
   ])("does not count Escape while %s is open", (markup) => {
     document.body.innerHTML = markup;
     press("Escape");
-    press("Escape");
     expect(zenIsOn()).toBe(true);
     document.body.innerHTML = "";
-    press("Escape");
     press("Escape");
     expect(zenIsOn()).toBe(false);
   });
@@ -171,9 +137,7 @@ describe("leaving Zen mode with Escape", () => {
     document.body.innerHTML = '<div class="cm-editor"><div class="cm-content" id="source"></div></div>';
     const source = document.getElementById("source") as HTMLElement;
     press("Escape", {}, source);
-    press("Escape", {}, source);
     expect(zenIsOn()).toBe(true);
-    press("Escape");
     press("Escape");
     expect(zenIsOn()).toBe(false);
   });
@@ -182,14 +146,12 @@ describe("leaving Zen mode with Escape", () => {
     document.body.innerHTML = '<div class="cm-editor"><div class="cm-content" id="source"></div></div>';
     const source = document.getElementById("source") as HTMLElement;
     press("Escape", {}, source);
-    press("Escape", {}, source);
     expect(zenIsOn()).toBe(false);
   });
 
   it("leaves Escape to a terminal that has focus", () => {
     document.body.innerHTML = '<div class="xterm"><textarea id="term"></textarea></div>';
     const terminal = document.getElementById("term") as HTMLElement;
-    press("Escape", {}, terminal);
     press("Escape", {}, terminal);
     expect(zenIsOn()).toBe(true);
   });

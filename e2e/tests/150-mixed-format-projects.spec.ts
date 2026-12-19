@@ -1,12 +1,11 @@
 import { test, expect } from "../fixtures";
-import { compileAndWait, expectCompiledPdfAbsent, expectCompiledPdfContains, waitLong } from "../helpers";
+import { compileAndWait, expectCompiledPdfAbsent, expectCompiledPdfContains, showView, waitLong } from "../helpers";
 import type { Page } from "../helpers";
 import {
   expectMainDocument,
   folderFixtures,
   openFolder,
   openedState,
-  showSplitView,
   waitForCompileSuccess,
   waitForPdfPage,
 } from "../open-folder";
@@ -94,7 +93,7 @@ test("a LaTeX paper compiles its Markdown notes with Pandoc while they are open"
   const opened = await openFolder(page, folder);
   expect(opened.mainDoc).toBe("paper.tex");
   expect(opened.engine).toBe("latex");
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   await waitForPdfPage(page);
   await expectCompiledPdfContains(page, "PAPERFORMATMARK");

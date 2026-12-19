@@ -6,10 +6,11 @@ import {
   fillTextarea,
   openProject,
   openRailTab,
+  type Page,
   readProjectText,
   shownPreview,
+  showView,
   waitLong,
-  type Page,
 } from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 import { activatePreviewControl } from "../preview-menu";
@@ -37,7 +38,7 @@ async function openCycleProject(page: TauriPage) {
   if (exists) await openProject(page, PROJECT);
   else await createBlankProject(page, PROJECT);
   await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await page.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(page, "split");
   await expect(page.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", { timeout: 90_000 });
   const connected = await page.evaluate<boolean>(
     `window.__aiConnect?.("ollama", ${scriptValue(server.url)}, "llama3.2") ?? false`,

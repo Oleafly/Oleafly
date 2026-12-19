@@ -1475,7 +1475,7 @@ export class LanguageServiceController {
         this.scheduler.clearTimeout(current.stableHandle);
         current.stableHandle = null;
       }
-      this.publishSyncing(current);
+      this.suspendInteractive(current);
     }
     const synchronized = await this.syncDocuments(
       current,
@@ -2016,9 +2016,13 @@ export class LanguageServiceController {
     );
   }
 
-  private publishSyncing(runtime: ActiveRuntime): void {
+  private suspendInteractive(runtime: ActiveRuntime): void {
     runtime.deactivateInteractive?.();
     runtime.deactivateInteractive = null;
+  }
+
+  private publishSyncing(runtime: ActiveRuntime): void {
+    this.suspendInteractive(runtime);
     this.store.getState().setLanguageService({
       kind: runtime.kind,
       readiness: "syncing",

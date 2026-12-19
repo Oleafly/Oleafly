@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSidebarTogglePane } from "@/components/layout/sidebar-toggle-pane";
 import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
+import { ZenCompileButton } from "@/components/layout/ZenChrome";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
 import { previewIdentity } from "@/lib/compile-checkpoint";
 import { holdCompiledBytes } from "@/lib/compiled-pdf";
@@ -104,8 +105,8 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
       tab={tab}
       setTab={setTab}
       holdTab={activeTourId === "workspace"}
-      toolbarHidden={zen}
-      toolbarStart={togglePane === "pdf" ? <SidebarCollapseToggle /> : null}
+      toolbarStart={!zen && togglePane === "pdf" ? <SidebarCollapseToggle /> : null}
+      toolbarEnd={zen ? <ZenCompileButton placement="toolbar" /> : null}
       toolbarProps={{ ...paneBar, className: PANE_BAR_CLASS }}
       rootProps={{
         "data-testid": "preview-pane",

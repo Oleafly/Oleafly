@@ -11,6 +11,7 @@ import {
   replaceEditorSource,
   revealLibraryProject,
   shownPreview,
+  showView,
 } from "../helpers";
 
 interface GeometryFixture {
@@ -311,7 +312,7 @@ async function openOrCreateE2eDoc(page: Parameters<typeof openProject>[0]): Prom
   } else {
     await createBlankProject(page, "E2E Doc");
   }
-  await page.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(page, "split");
 }
 
 async function waitForCurrentProjectAnalysis(
@@ -452,7 +453,7 @@ test("a word deep in a paragraph taller than the source pane is shown in the mid
     tauriPage.locator('[data-testid="library"][data-projects-loaded="true"]'),
   ).toBeVisible({ timeout: 30_000 });
   await createBlankProject(tauriPage, `Long paragraph ${Date.now().toString(36)}`);
-  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await showView(tauriPage, "split");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await replaceEditorSource(tauriPage, LONG_PARAGRAPH);
   await compileAndWait(tauriPage);

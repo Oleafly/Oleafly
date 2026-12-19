@@ -612,7 +612,8 @@
   "share": {
     "button": "Paylaş",
     "copyAndShare": "Oleafly'ye kopyala ve paylaş",
-    "title": "{{name}} projesini paylaş",
+    "title": "Projeyi paylaş",
+    "noteTitle": "Notu paylaş",
     "description": "Bu proje üzerinde bir iş birliği sunucusu aracılığıyla başkalarıyla birlikte çalışın.",
     "noteDescription": "Bu notu bir iş birliği sunucusu üzerinden başkalarıyla birlikte yazın.",
     "loading": "Yükleniyor…",

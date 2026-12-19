@@ -2,6 +2,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
+import { usePointerCloseFocus } from "@/components/ui/dropdown-menu";
 import { cn, FROSTED } from "@/lib/utils";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { CheckBadge } from "@/components/ui/check-badge";
@@ -118,13 +119,15 @@ function useSelectSearch(search: SelectSearch | undefined) {
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & { search?: SelectSearch }
->(({ className, children, position = "popper", search, onKeyDown, onEscapeKeyDown, onFocus, onPointerMove, ...props }, ref) => {
+>(({ className, children, position = "popper", search, onKeyDown, onEscapeKeyDown, onFocus, onPointerMove, onCloseAutoFocus, ...props }, ref) => {
   const keys = useSelectSearch(search);
+  const closeFocus = usePointerCloseFocus(onCloseAutoFocus);
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-modal-escape-inner=""
         ref={ref}
+        onCloseAutoFocus={closeFocus}
         onKeyDown={(event) => {
           onKeyDown?.(event);
           if (!event.defaultPrevented) keys.onContentKey(event);
@@ -207,7 +210,7 @@ const SelectItem = React.forwardRef<
       .filter((child): child is string | number => typeof child === "string" || typeof child === "number")
       .join("")}
     className={cn(
-      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 text-sm [overflow-wrap:anywhere] focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 text-sm [overflow-wrap:anywhere] focus:bg-primary/20 focus:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       indicator === "left" ? "pl-8 pr-2" : "pl-2 pr-8",
       className
     )}

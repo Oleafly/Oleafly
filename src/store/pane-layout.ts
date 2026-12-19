@@ -149,6 +149,12 @@ export function paneVisibility(flags: PaneFlags): PaneShown {
   };
 }
 
+export type GroupPane = Exclude<PaneId, "sidebar">;
+
+export function groupPanes(layout: PaneNode): GroupPane[] {
+  return panesOf(layout).filter((pane): pane is GroupPane => pane !== "sidebar");
+}
+
 export function nodeShown(node: PaneNode, shown: PaneShown): boolean {
   return isLeaf(node) ? shown[node.pane] : node.children.some((child) => nodeShown(child, shown));
 }

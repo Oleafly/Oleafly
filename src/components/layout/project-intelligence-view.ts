@@ -13,6 +13,7 @@ import type {
 import { latexUnitScope } from "@/lib/project-intelligence/latex-units";
 import { projectDiagnosticText } from "@/lib/project-intelligence/reason";
 import { definitionFile } from "@/lib/project-intelligence/resolution";
+import { citationsByKey } from "@/lib/project-intelligence/selectors";
 import { basename } from "@/lib/path-utils";
 import type {
   IntelligenceNodeKind,
@@ -73,6 +74,33 @@ function kindLabel(kind: string): string {
     default:
       return kind.replaceAll("-", " ");
   }
+}
+
+interface Labels {
+  readonly inFile: (kind: string, file: string) => string;
+  readonly fromFile: (kind: string, file: string) => string;
+}
+
+function createLabels(): Labels {
+  const known = new Map<string, string>();
+  const remember = (key: string, compute: () => string): string => {
+    const cached = known.get(key);
+    if (cached !== undefined) return cached;
+    const value = compute();
+    known.set(key, value);
+    return value;
+  };
+  const kind = (value: string) => remember(`kind\0${value}`, () => kindLabel(value));
+  return {
+    inFile: (value, file) =>
+      remember(`in\0${value}\0${file}`, () =>
+        i18n.t(($) => $.workspace.intelligence.inFile, { kind: kind(value), file }),
+      ),
+    fromFile: (value, file) =>
+      remember(`from\0${value}\0${file}`, () =>
+        i18n.t(($) => $.workspace.intelligence.fromFile, { kind: kind(value), file }),
+      ),
+  };
 }
 
 function outlineKind(kind: OutlineNode["kind"]): IntelligenceNodeKind {
@@ -152,21 +180,19 @@ function nestOutline(items: readonly OutlineNode[]): MutableOutlineTreeNode[] {
 function presentOutlineNode(
   node: MutableOutlineTreeNode,
   idPrefix: string,
+  labels: Labels,
 ): IntelligenceTreeNode {
   return {
     id: `${idPrefix}:outline:${node.item.id}`,
     label: node.item.title,
     kind: outlineKind(node.item.kind),
-    description: i18n.t(($) => $.workspace.intelligence.inFile, {
-      kind: kindLabel(node.item.kind),
-      file: node.item.file,
-    }),
+    description: labels.inFile(node.item.kind, node.item.file),
     provenance: `${basename(node.item.file)}:${node.item.range.startLine}:${node.item.range.startColumn + 1}`,
     searchText: `${node.item.file} ${node.item.kind}`,
     defaultExpanded: node.item.kind === "file" || node.item.kind === "section",
     target: rangeTarget(node.item.file, node.item.range),
     children: node.children.map((child) =>
-      presentOutlineNode(child, idPrefix),
+      presentOutlineNode(child, idPrefix, labels),
     ),
   };
 }
@@ -174,15 +200,13 @@ function presentOutlineNode(
 function presentEdge(
   edge: ProjectEdge,
   idPrefix: string,
+  labels: Labels,
 ): IntelligenceTreeNode {
   return {
     id: `${idPrefix}:edge:${edge.id}`,
     label: edge.rawTarget,
     kind: edge.kind === "include" || edge.kind === "import" ? "include" : "reference",
-    description: i18n.t(($) => $.workspace.intelligence.fromFile, {
-      kind: kindLabel(edge.kind),
-      file: edge.fromFile,
-    }),
+    description: labels.fromFile(edge.kind, edge.fromFile),
     provenance: provenance(edge.location),
     badge: resolutionBadge(edge.resolution),
     tone: resolutionTone(edge.resolution),
@@ -196,6 +220,7 @@ function fileNodeForProject(
     snapshot: ProjectIntelligenceSnapshot;
     nodesByFile: ReadonlyMap<string, ProjectHierarchyNode>;
     outgoingByFile: ReadonlyMap<string, readonly ProjectEdge[]>;
+    labels: Labels;
     rendered: number;
   },
   file: string,
@@ -208,12 +233,12 @@ function fileNodeForProject(
   const fileData = snapshot.fileStates[file];
   const nextAncestry = new Set(ancestry).add(file);
   const outlineChildren = nestOutline(snapshot.outlines[file] ?? []).map(
-    (node) => presentOutlineNode(node, `${occurrenceId}:${file}`),
+    (node) => presentOutlineNode(node, `${occurrenceId}:${file}`, context.labels),
   );
   const outgoing = context.outgoingByFile.get(file) ?? [];
 
   const dependencyChildren = outgoing.map((edge) => {
-    const edgeNode = presentEdge(edge, `${occurrenceId}:${file}`);
+    const edgeNode = presentEdge(edge, `${occurrenceId}:${file}`, context.labels);
     const target = edge.targetFile;
     if (!target || ancestry.has(target) || target === file) {
       return {
@@ -338,6 +363,7 @@ export function buildProjectStructureNodes(
     snapshot,
     nodesByFile,
     outgoingByFile,
+    labels: createLabels(),
     rendered: 0,
   };
 
@@ -388,15 +414,13 @@ function bibliographyMetadata(entry: BibliographyEntry): {
 function presentUse(
   use: ProjectUse,
   idPrefix: string,
+  labels: Labels,
 ): IntelligenceTreeNode {
   return {
     id: `${idPrefix}:use:${use.id}`,
     label: use.name,
     kind: projectUseKind(use.kind),
-    description: i18n.t(($) => $.workspace.intelligence.inFile, {
-      kind: kindLabel(use.kind),
-      file: use.location.file,
-    }),
+    description: labels.inFile(use.kind, use.location.file),
     provenance: provenance(use.location),
     badge: resolutionBadge(use.resolution),
     tone: resolutionTone(use.resolution),
@@ -408,6 +432,7 @@ function presentUse(
 function groupUsesByFile(
   uses: readonly ProjectUse[],
   idPrefix: string,
+  labels: Labels,
 ): readonly IntelligenceTreeNode[] {
   const groups = new Map<string, ProjectUse[]>();
   for (const use of uses) {
@@ -430,13 +455,14 @@ function groupUsesByFile(
           (left, right) =>
             left.location.range.from - right.location.range.from,
         )
-        .map((use) => presentUse(use, `${idPrefix}:${file}`)),
+        .map((use) => presentUse(use, `${idPrefix}:${file}`, labels)),
     }));
 }
 
 export function buildCitationNodes(
   snapshot: ProjectIntelligenceSnapshot,
 ): readonly IntelligenceTreeNode[] {
+  const labels = createLabels();
   const citations = snapshot.uses.filter((use) => use.kind === "citation");
   const unresolved = citations.filter(
     (use) => use.resolution === "unresolved",
@@ -454,7 +480,7 @@ export function buildCitationNodes(
       badge: String(unresolved.length),
       tone: "danger",
       defaultExpanded: true,
-      children: groupUsesByFile(unresolved, "citations:unresolved"),
+      children: groupUsesByFile(unresolved, "citations:unresolved", labels),
     });
   }
 
@@ -492,18 +518,13 @@ export function buildCitationNodes(
       defaultExpanded: true,
       children: [
         ...duplicateKeys,
-        ...groupUsesByFile(duplicateUses, "citations:ambiguous"),
+        ...groupUsesByFile(duplicateUses, "citations:ambiguous", labels),
       ],
     });
   }
 
   const entriesByFile = new Map<string, BibliographyEntry[]>();
-  const citationsByKey = new Map<string, ProjectUse[]>();
-  for (const citation of citations) {
-    const existing = citationsByKey.get(citation.name);
-    if (existing) existing.push(citation);
-    else citationsByKey.set(citation.name, [citation]);
-  }
+  const citedKeys = citationsByKey(snapshot);
   for (const entry of snapshot.bibliography.entries) {
     const existing = entriesByFile.get(entry.file);
     if (existing) existing.push(entry);
@@ -521,7 +542,7 @@ export function buildCitationNodes(
       searchText: file,
       children: entries.map((entry) => {
         const metadata = bibliographyMetadata(entry);
-        const entryCitations = citationsByKey.get(entry.key) ?? [];
+        const entryCitations = citedKeys.get(entry.key) ?? [];
         const completeBadge = entry.complete
           ? metadata.badge
           : i18n.t(($) => $.workspace.intelligence.badges.incomplete);
@@ -547,6 +568,7 @@ export function buildCitationNodes(
             ? groupUsesByFile(
                 entryCitations,
                 `citations:entry:${entry.id}:uses`,
+                labels,
               )
             : undefined,
         };
@@ -571,17 +593,13 @@ function presentDefinition(
   definition: ProjectDefinition,
   idPrefix: string,
   duplicate: boolean,
+  labels: Labels,
 ): IntelligenceTreeNode {
   return {
     id: `${idPrefix}:definition:${definition.id}`,
     label: definition.name,
     kind: definitionKind(definition.kind),
-    description:
-      definition.detail ??
-      i18n.t(($) => $.workspace.intelligence.inFile, {
-        kind: kindLabel(definition.kind),
-        file: definition.location.file,
-      }),
+    description: definition.detail ?? labels.inFile(definition.kind, definition.location.file),
     provenance: provenance(definition.location),
     badge: duplicate ? i18n.t(($) => $.workspace.intelligence.badges.duplicate) : undefined,
     tone: duplicate ? "warning" : "default",
@@ -620,6 +638,7 @@ function diagnosticNode(
 export function buildSymbolNodes(
   snapshot: ProjectIntelligenceSnapshot,
 ): readonly IntelligenceTreeNode[] {
+  const labels = createLabels();
   const nodes: IntelligenceTreeNode[] = [];
   const referenceIssues = snapshot.uses.filter(
     (use) =>
@@ -644,7 +663,7 @@ export function buildSymbolNodes(
         : "warning",
       defaultExpanded: true,
       children: [
-        ...groupUsesByFile(referenceIssues, "symbols:issues"),
+        ...groupUsesByFile(referenceIssues, "symbols:issues", labels),
         ...definitionDiagnostics.map((diagnostic) =>
           diagnosticNode(diagnostic, "symbols:issues"),
         ),
@@ -721,6 +740,7 @@ export function buildSymbolNodes(
           definition,
           `symbols:${group.id}`,
           isDuplicate(definition),
+          labels,
         ),
       ),
     });
@@ -735,6 +755,7 @@ export function buildReferenceResultNodes(
   isDuplicate: (definition: ProjectDefinition) => boolean = () =>
     definitions.length > 1,
 ): readonly IntelligenceTreeNode[] {
+  const labels = createLabels();
   const nodes: IntelligenceTreeNode[] = [];
   if (definitions.length) {
     nodes.push({
@@ -746,7 +767,7 @@ export function buildReferenceResultNodes(
       badge: String(definitions.length),
       defaultExpanded: true,
       children: definitions.map((definition) =>
-        presentDefinition(definition, "query:definitions", isDuplicate(definition)),
+        presentDefinition(definition, "query:definitions", isDuplicate(definition), labels),
       ),
     });
   }
@@ -757,7 +778,7 @@ export function buildReferenceResultNodes(
       kind: "group",
       badge: String(uses.length),
       defaultExpanded: true,
-      children: groupUsesByFile(uses, "query:references"),
+      children: groupUsesByFile(uses, "query:references", labels),
     });
   }
   return nodes;

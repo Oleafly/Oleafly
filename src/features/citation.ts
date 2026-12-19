@@ -428,10 +428,24 @@ function dedupeImportedEntries(
   return { newBlocks, duplicates };
 }
 
+const VALID_KEY = /^[^\s,{}()"#%'=\\]+$/u;
+
+export function validCiteKey(key: string): boolean {
+  return VALID_KEY.test(key);
+}
+
+export function suggestedCiteKey(bibtex: string, taken: ReadonlySet<string>, keepOwn = false): string | null {
+  const parsed = parseEntry(bibtex);
+  if (!parsed) return null;
+  if (keepOwn && parsed.key && validCiteKey(parsed.key) && !taken.has(parsed.key)) return parsed.key;
+  return generateCiteKey(parsed.fields, new Set(taken));
+}
+
 export async function addCitation(
   bibtex: string,
-  options: { bibliography?: string } = {},
+  options: { bibliography?: string; key?: string; cite?: boolean } = {},
 ): Promise<{ key: string; cite: string | null } | { error: string }> {
+  const cite = options.cite ?? true;
   if (projectFolderIsReadOnly(useFilesStore.getState().projectId)) {
     return { error: readOnlyFolderMessage() };
   }
@@ -448,11 +462,14 @@ export async function addCitation(
 
   const doi = parsed.fields.doi;
   const existing = doi ? keyForDoi(content, doi, format) : null;
-  if (existing) return { key: existing, cite: insertCitationKey(existing) };
+  if (existing) return { key: existing, cite: cite ? insertCitationKey(existing) : null };
 
   if (target.readOnly) return { error: linkedBibliographyMessage(target.path) };
 
-  const key = generateCiteKey(parsed.fields, existingBibKeys(content, format));
+  const taken = existingBibKeys(content, format);
+  const wanted = options.key?.trim();
+  if (wanted && taken.has(wanted)) return { error: i18n.t(($) => $.shell.addCitation.keyTaken, { key: wanted }) };
+  const key = wanted || generateCiteKey(parsed.fields, taken);
   const entry = format === "hayagriva"
     ? bibtexToHayagriva({ ...parsed, key })
     : setKey(bibtex.trim(), key);
@@ -463,12 +480,12 @@ export async function addCitation(
 
   await ensureBibliographyDeclared(files, id, loaded.main, target.path);
 
-  if (useFilesStore.getState().projectId !== id) {
+  if (cite && useFilesStore.getState().projectId !== id) {
     return { error: i18n.t(($) => $.core.citation.projectChangedNotInserted) };
   }
-  const cite = insertCitationKey(key);
+  const inserted = cite ? insertCitationKey(key) : null;
   await useIndexStore.getState().rebuildFromDisk();
-  return { key, cite };
+  return { key, cite: inserted };
 }
 
 export interface BatchImportResult {

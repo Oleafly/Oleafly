@@ -36,7 +36,6 @@ const NATIVE_TITLE_ALLOWED: Record<string, string> = {
   "src/components/editor/MarkdownPreview.tsx": "a previewed image keeps the title its author wrote in the Markdown source",
 };
 const NATIVE_TITLE_BACKLOG: Record<string, number> = {
-  "src/components/editor/CheckpointsPanel.tsx": 1,
   "src/components/editor/DocumentInsightsPanel.tsx": 2,
   "src/components/editor/EditorTabStrip.tsx": 1,
   "src/components/editor/FileTabStatus.tsx": 1,

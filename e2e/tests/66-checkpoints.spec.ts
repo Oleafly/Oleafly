@@ -62,7 +62,7 @@ async function waitUntilIdle(page: Page) {
 }
 
 async function archiveRoundTrip(page: Page, template: string) {
-  await page.getByTestId("checkpoints-advanced").click();
+  await page.getByTestId("checkpoints-advanced-toggle").click();
   const password = "checkpoint-regression-password";
   const archive = join(mkdtempSync(join(tmpdir(), "oleafly-checkpoint-e2e-")), `${template}.oleafly-checkpoints`);
   await page.getByText("Export", { exact: true }).click();
@@ -146,7 +146,7 @@ for (const template of ["blank", "blank-typst", "blank-markdown"]) {
       tauriPage.locator('[data-testid="checkpoint-entry"][data-version="V1"]'),
     ).toBeVisible({ timeout: 10_000 });
 
-    const advanced = tauriPage.getByTestId("checkpoints-advanced");
+    const advanced = tauriPage.getByTestId("checkpoints-advanced-toggle");
     await expect(advanced).toHaveAttribute("aria-expanded", "false", { timeout: 10_000 });
     await expect(tauriPage.getByText("Keep latest", { exact: true })).toBeHidden({ timeout: 5_000 });
     await advanced.click();

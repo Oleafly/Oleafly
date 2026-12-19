@@ -172,20 +172,55 @@ function compareKnownPaths(a: string, b: string): number {
 type TreePaths = Readonly<{
   tree: ReturnType<typeof useFilesStore.getState>["tree"];
   paths: readonly string[];
+  listed: ReadonlySet<string>;
 }>;
 
 let treePathsCache: TreePaths | null = null;
 
-function treePaths(): readonly string[] {
+function treePathsEntry(): TreePaths {
   const tree = useFilesStore.getState().tree;
   if (treePathsCache?.tree !== tree) {
     const paths = tree
       .filter((entry) => !entry.is_dir)
       .map((entry) => normalizeProjectPath(entry.path))
       .filter((path): path is string => path !== null && !isVendoredTypstPackagePath(path));
-    treePathsCache = { tree, paths: [...new Set(paths)].sort(compareKnownPaths) };
+    const listed = new Set(paths);
+    treePathsCache = { tree, paths: [...listed].sort(compareKnownPaths), listed };
   }
-  return treePathsCache.paths;
+  return treePathsCache;
+}
+
+function treePaths(): readonly string[] {
+  return treePathsEntry().paths;
+}
+
+type KnownFiles = Readonly<{
+  tree: readonly string[];
+  additions: readonly string[];
+  files: readonly string[];
+  candidates: readonly string[];
+}>;
+
+let knownFilesCache: KnownFiles | null = null;
+
+function sameList(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((path, index) => path === right[index]);
+}
+
+function knownFilesWith(extraPaths: readonly string[], removedPaths: ReadonlySet<string>): readonly string[] {
+  const { paths: tree, listed } = treePathsEntry();
+  const additions = [...new Set(extraPaths.filter((path) => !listed.has(path)))].sort(compareKnownPaths);
+  const cached = knownFilesCache;
+  if (removedPaths.size === 0 && cached?.tree === tree && sameList(cached.additions, additions)) {
+    return cached.files;
+  }
+  const files = Object.freeze(
+    [...tree, ...additions].filter((path) => !removedPaths.has(path)).sort(compareKnownPaths),
+  );
+  if (removedPaths.size === 0) {
+    knownFilesCache = { tree, additions, files, candidates: Object.freeze(files.filter(isProjectIntelligencePath)) };
+  }
+  return files;
 }
 
 function extraKnownPath(
@@ -206,6 +241,7 @@ function extraKnownPath(
 }
 
 function withUnlistedAssets(knownFiles: readonly string[]): readonly string[] {
+  if (unlistedAssets.size === 0) return knownFiles;
   const listed = new Set(knownFiles);
   const extra = [...unlistedAssets].filter((path) => !listed.has(path));
   if (
@@ -264,7 +300,8 @@ function treeCandidatePaths(paths: readonly string[]): readonly string[] {
 
 function candidatePathsFromKnown(
   knownFiles: readonly string[],
-): string[] {
+): readonly string[] {
+  if (knownFilesCache?.files === knownFiles) return knownFilesCache.candidates;
   return knownFiles.filter(isProjectIntelligencePath);
 }
 
@@ -741,15 +778,10 @@ export const useIndexStore = create<IndexStore>((set, get) => {
     const current = get();
     const analysisTexts = options.texts ?? current.texts;
     const removedPaths = new Set(options.removedPaths ?? []);
-    const knownFiles = [
-      ...new Set([
-        ...currentKnownFiles(),
-        ...Object.keys(analysisTexts),
-        ...changedPaths,
-      ]),
-    ]
-      .filter((path) => !removedPaths.has(path))
-      .sort(compareKnownPaths);
+    const knownFiles = knownFilesWith(
+      [...Object.keys(analysisTexts), ...changedPaths],
+      removedPaths,
+    );
     const sourcePaths = new Set(sourcePathsFromKnown(knownFiles, analysisTexts));
     const removals = [...workerKnownSourceFiles].filter(
       (path) => !sourcePaths.has(path),

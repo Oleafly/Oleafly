@@ -12,6 +12,19 @@ import type {
 
 export type ProjectSymbol = ProjectDefinition | ProjectUse;
 
+export function citationsByKey(
+  snapshot: ProjectIntelligenceSnapshot,
+): ReadonlyMap<string, readonly ProjectUse[]> {
+  const byKey = new Map<string, ProjectUse[]>();
+  for (const use of snapshot.uses) {
+    if (use.kind !== "citation") continue;
+    const existing = byKey.get(use.name);
+    if (existing) existing.push(use);
+    else byKey.set(use.name, [use]);
+  }
+  return byKey;
+}
+
 function contains(
   symbol: ProjectSymbol,
   path: string,

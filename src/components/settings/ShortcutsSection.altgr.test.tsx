@@ -77,10 +77,10 @@ describe("ShortcutsSection with AltGr layouts", () => {
     ).toBe(capture);
     expect(useShortcutStore.getState().bindings.commandPalette).toEqual({ key: "k", mod: true });
 
-    fireEvent.keyDown(capture, { key: "k", code: "KeyK", ctrlKey: true, altKey: true });
+    fireEvent.keyDown(capture, { key: "x", code: "KeyX", ctrlKey: true, altKey: true });
 
     expect(useShortcutStore.getState().bindings.commandPalette).toEqual({
-      key: "k",
+      key: "x",
       mod: true,
       shift: false,
       alt: true,

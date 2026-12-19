@@ -3,9 +3,11 @@ import {
   caretIn,
   clickToolbarControl,
   closeAssistant,
+  expectView,
   openProject,
   pressGlobal,
   selectWord,
+  showView,
 } from "../helpers";
 
 test("toolbar overflow menu surfaces controls that don't fit the bar", async ({ tauriPage }) => {
@@ -68,23 +70,13 @@ test("forward SyncTeX switches to split view and locates the PDF position", asyn
     timeout: 90_000,
   });
 
-  await tauriPage.click('[aria-label="Source View"]');
-  await expect(tauriPage.locator('[aria-label="Source View"]')).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
+  await showView(tauriPage, "editor");
   await expect(tauriPage.locator(".pdf-canvas")).toBeHidden();
 
   await caretIn(tauriPage, "here.", 1, "end");
   await clickToolbarControl(tauriPage, '[aria-label="Go to PDF (SyncTeX)"]', "Go to PDF (SyncTeX)");
-  await expect(tauriPage.locator('[aria-label="Split View"]')).toHaveAttribute(
-    "aria-checked",
-    "true",
-    { timeout: 10_000 },
-  );
+  await expectView(tauriPage, "split");
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible({ timeout: 20_000 });
-
-  await tauriPage.click('[aria-label="Split View"]');
 });
 
 test("selecting text in the editor reveals the Ask AI action bubble", async ({ tauriPage }) => {

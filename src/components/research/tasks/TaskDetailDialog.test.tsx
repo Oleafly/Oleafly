@@ -536,17 +536,18 @@ describe("TaskDetailDialog", () => {
     const { useSettingsStore } = await import("@/store/settings");
     const current = task("pdf");
     const view = props(current);
-    render(<TaskDetailDialog {...view} />);
-    expect(page().queryByTestId("research-task-review-pdf")).toBeNull();
-    cleanup();
-    useSettingsStore.setState({ pdfReview: true });
+    useSettingsStore.setState({ pdfReview: false });
     try {
+      render(<TaskDetailDialog {...view} />);
+      expect(page().queryByTestId("research-task-review-pdf")).toBeNull();
+      cleanup();
+      useSettingsStore.setState({ pdfReview: true });
       render(<TaskDetailDialog {...view} />);
       fireEvent.click(page().getByRole("button", { name: enResearchTools.tasks.detail.reviewOnPdf }));
       expect(view.onOpenChange).toHaveBeenCalledWith(false);
       expect(openPdfReview).toHaveBeenCalledWith({ kind: "task", task: current });
     } finally {
-      useSettingsStore.setState({ pdfReview: false });
+      useSettingsStore.setState({ pdfReview: true });
     }
   });
 

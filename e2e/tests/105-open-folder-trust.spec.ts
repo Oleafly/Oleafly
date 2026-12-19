@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect } from "../fixtures";
-import { openRailTab } from "../helpers";
+import { openRailTab, showView } from "../helpers";
 import {
   ageFolder,
   answerNextConfirmation,
@@ -11,7 +11,6 @@ import {
   git,
   goToLibrary,
   openFolder,
-  showSplitView,
   snapshotFolder,
   trustFromBanner,
   waitForCompileSuccess,
@@ -56,7 +55,7 @@ test("a Git repository gets Source Control only after the folder is trusted", as
   await expect(restricted).toContainText("Trust this folder to use Source Control.");
   await expect(page.locator('[data-testid="source-control-actions"]')).toHaveCount(0);
 
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
   expectFolderUnchanged(folder, before);
 
@@ -90,7 +89,7 @@ test("a trusted plain folder still has no Git repository after opening and compi
   await expect.poll(async () => page.evaluate<string>(
     `Array.from(document.querySelectorAll('.bg-sidebar p')).map((node) => node.textContent?.trim()).join("\\n")`,
   ), { timeout: 30_000 }).toContain("Source Control is not initialized");
-  await showSplitView(page);
+  await showView(page, "split");
   await waitForCompileSuccess(page);
 
   await goToLibrary(page);

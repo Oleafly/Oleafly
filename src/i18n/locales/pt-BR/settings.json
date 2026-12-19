@@ -977,14 +977,8 @@
         "label": "Rolagem fixa"
       },
       "theme": {
-        "dark": {
-          "description": "O tema do editor quando o aplicativo está escuro.",
-          "label": "Tema no modo escuro"
-        },
-        "light": {
-          "description": "O tema do editor quando o aplicativo está claro.",
-          "label": "Tema no modo claro"
-        }
+        "description": "Escolha um tema do editor para o modo claro e outro para o modo escuro. O editor mostra o que combina com o app.",
+        "label": "Tema do editor"
       },
       "colors": {
         "description": "Altere qualquer cor de um tema do editor. As alterações ficam salvas em cada tema.",
@@ -1111,6 +1105,15 @@
       "keepVisualMode": {
         "description": "Quando você está no modo Visual, um salto a partir do sumário, de uma referência ou de um problema também abre o arquivo no modo Visual. Com a opção desativada, o salto muda para Código.",
         "label": "Continuar no modo Visual"
+      },
+      "modeSwitch": {
+        "description": "Mostra os botões Código e Visual acima do editor como texto, ícones ou ambos.",
+        "label": "Seletor Código e Visual",
+        "options": {
+          "both": "Ambos",
+          "icons": "Ícones",
+          "labels": "Texto"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2663,9 +2666,17 @@
         "description": "Mostre ou oculte a barra lateral do projeto.",
         "label": "Alternar a barra lateral"
       },
+      "toggleEditor": {
+        "label": "Alternar o editor",
+        "description": "Mostre ou oculte o editor."
+      },
       "togglePreview": {
         "label": "Alternar a prévia do PDF",
         "description": "Mostra ou oculta o PDF ao lado do editor, também no modo Zen."
+      },
+      "toggleAssistant": {
+        "label": "Alternar o assistente de IA",
+        "description": "Mostre ou oculte o assistente de IA."
       },
       "toggleTerminal": {
         "description": "Mostre ou oculte o terminal do projeto.",

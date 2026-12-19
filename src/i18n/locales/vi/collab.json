@@ -612,7 +612,8 @@
   "share": {
     "button": "Chia sẻ",
     "copyAndShare": "Sao chép vào Oleafly và chia sẻ",
-    "title": "Chia sẻ {{name}}",
+    "title": "Chia sẻ dự án",
+    "noteTitle": "Chia sẻ ghi chú",
     "description": "Làm việc trên dự án này cùng người khác qua một máy chủ cộng tác.",
     "noteDescription": "Cùng viết ghi chú này với người khác qua một máy chủ cộng tác.",
     "loading": "Đang tải…",

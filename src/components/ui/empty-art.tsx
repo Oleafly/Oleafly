@@ -3,7 +3,7 @@ import { lazy } from "@/lib/preloadable";
 import { cn } from "@/lib/utils";
 import type { SmallEmptyArtName } from "./empty-art-scenes";
 
-const LARGE_EMPTY_ART = ["share", "file", "compileLog", "annotations", "logCleared", "usage", "tools"] as const;
+const LARGE_EMPTY_ART = ["share", "fork", "file", "compileLog", "annotations", "logCleared", "usage", "tools"] as const;
 const LARGE: ReadonlySet<string> = new Set(LARGE_EMPTY_ART);
 
 export type LargeEmptyArtName = (typeof LARGE_EMPTY_ART)[number];

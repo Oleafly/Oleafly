@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Přidáno {{cite}}",
-    "adding": "Přidává se…",
     "close": "Zavřít dialog citace",
-    "confirm": "Přidat do .bib a citovat",
-    "entry": "Záznam",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -46,8 +43,18 @@
     "title": "Přidat citaci",
     "bibliography": "Bibliografie",
     "bibliographyHint": "Tento projekt má víc než jednu bibliografii. Záznam se uloží do souboru, který zde vyberete.",
-    "zoteroMatches": "Z vaší knihovny Zotero",
-    "zoteroPlaceholder": "Prohledejte knihovnu Zotero, nebo vložte DOI, identifikátor arXiv či název"
+    "zoteroPlaceholder": "Prohledejte knihovnu Zotero, nebo vložte DOI, identifikátor arXiv či název",
+    "description": "Najděte článek nebo knihu a přidejte její záznam do souboru s bibliografií.",
+    "sourceLabel": "Zdroj",
+    "sourceLookup": "DOI, arXiv nebo název",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Vložit BibTeX",
+    "bibtexPlaceholder": "Vložte jeden záznam BibTeX začínající znakem @",
+    "citationKey": "Klíč citace",
+    "addToBib": "Přidat do .bib",
+    "addAndCite": "Přidat a citovat",
+    "inFile": "V {{file}}",
+    "keyTaken": "Klíč {{key}} je již použit. Zvolte jiný klíč."
   },
   "backendProtocol": {
     "mismatch": "Toto okno a jeho backend byly sestaveny pro různé verze Oleafly, takže některé funkce nemusí fungovat. Pomůže přeinstalování aplikace."
@@ -1453,7 +1460,6 @@
   },
   "toolbar": {
     "cancelRename": "Zrušit (Esc)",
-    "closeForkDialog": "Zavřít dialog rozvětvení",
     "compileFigureFirst": "Nejprve obrázek zkompilujte",
     "compilePdfFirst": "PDF vyžaduje nejprve kompilaci",
     "export": "Exportovat",
@@ -1472,8 +1478,6 @@
     "exporting": "Exportuje se .{{format}}…",
     "exportingStep": "Exportuje se .{{format}}: {{step}}",
     "stopExport": "Zastavit",
-    "fork": "Rozvětvit",
-    "forkDescription": "Zkopíruje projekt <name>{{name}}</name> i jeho historii v Gitu do nového projektu. Záchytné body začínají prázdné.",
     "forkFailed": "Projekt se nepodařilo rozvětvit.",
     "forkProject": "Rozvětvit projekt",
     "layout": "Rozvržení",
@@ -1487,7 +1491,6 @@
       "previewOnly": "Jen náhled",
       "zenMode": "Režim Zen"
     },
-    "newProjectName": "Název nového projektu",
     "projectName": "Název projektu",
     "saveName": "Uložit (Enter)",
     "saveNameAriaLabel": "Uložit název",
@@ -1495,10 +1498,7 @@
     "versioning": "Správa verzí",
     "viewFile": "Zobrazit soubor",
     "views": {
-      "label": "Zobrazit",
-      "editor": "Zobrazení zdroje",
-      "pdf": "Zobrazení PDF",
-      "split": "Rozdělené zobrazení"
+      "label": "Zobrazit"
     },
     "moreActions": "Další akce",
     "resetPaneLayout": "Obnovit uspořádání panelů",

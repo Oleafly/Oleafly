@@ -18,7 +18,6 @@ export type FindingKind = "spelling" | "style";
 export interface CaretPosition {
   readonly line: number;
   readonly column: number;
-  readonly selected: number;
 }
 
 interface FindingRange {
@@ -26,18 +25,16 @@ interface FindingRange {
   to: number;
 }
 
-export const NO_CARET: CaretPosition = { line: 1, column: 1, selected: 0 };
+export const NO_CARET: CaretPosition = { line: 1, column: 1 };
 
 const RESERVED_COLUMN = 100;
 
-export const NO_RESERVE = "9 999 0";
+export const NO_RESERVE = "9 999";
 
 export function caretPosition(state: EditorState): CaretPosition {
   const { head } = state.selection.main;
   const line = state.doc.lineAt(head);
-  let selected = 0;
-  for (const range of state.selection.ranges) selected += range.to - range.from;
-  return { line: line.number, column: head - line.from + 1, selected };
+  return { line: line.number, column: head - line.from + 1 };
 }
 
 function widestOf(value: number): number {
@@ -46,19 +43,12 @@ function widestOf(value: number): number {
 
 export function positionReserve(state: EditorState): string {
   const caret = caretPosition(state);
-  return [state.doc.lines, Math.max(caret.column, RESERVED_COLUMN), caret.selected].map((value) => widestOf(value)).join(" ");
+  return [state.doc.lines, Math.max(caret.column, RESERVED_COLUMN)].map((value) => widestOf(value)).join(" ");
 }
 
 export function reservedCaret(reserve: string): CaretPosition {
-  const [line, column, selected] = reserve.split(" ").map(Number);
-  return { line, column, selected };
-}
-
-export function selectedText(state: EditorState): string {
-  return state.selection.ranges
-    .filter((range) => !range.empty)
-    .map((range) => state.sliceDoc(range.from, range.to))
-    .join("\n");
+  const [line, column] = reserve.split(" ").map(Number);
+  return { line, column };
 }
 
 export function countWords(text: string, path: string): number | null {

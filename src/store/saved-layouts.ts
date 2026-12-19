@@ -146,6 +146,28 @@ export function savedLayoutShown(
   return inEffect.find((layout) => layout.id === activeId) ?? savedLayoutSameAs(inEffect, tree, flags) ?? inEffect[0];
 }
 
+export function useSavedLayoutState(): {
+  layouts: readonly SavedLayout[];
+  shown: SavedLayout | undefined;
+  same: SavedLayout | undefined;
+} {
+  const layouts = useSavedLayoutsStore((s) => s.layouts);
+  const activeId = useSavedLayoutsStore((s) => s.activeId);
+  const layout = usePaneLayoutStore((s) => s.layout);
+  const viewMode = useSettingsStore((s) => s.viewMode);
+  const showTree = useSettingsStore((s) => s.showTree);
+  const assistantOpen = useSettingsStore((s) => s.assistantOpen);
+  const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
+  const terminalOpen = useSettingsStore((s) => s.terminalOpen);
+  const flags = { viewMode, showTree, assistantOpen, workspaceHidden, terminalOpen };
+  const tree = withLiveSizes(layout);
+  return {
+    layouts,
+    shown: savedLayoutShown(layouts, activeId, tree, flags),
+    same: savedLayoutSameAs(layouts, tree, flags),
+  };
+}
+
 export function savedLayoutLikeCurrent(): SavedLayout | undefined {
   const { tree, flags } = currentArrangement();
   return savedLayoutSameAs(useSavedLayoutsStore.getState().layouts, tree, flags);

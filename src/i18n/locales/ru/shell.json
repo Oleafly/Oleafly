@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Добавлено: {{cite}}",
-    "adding": "Добавляем…",
     "close": "Закрыть окно цитаты",
-    "confirm": "Добавить в .bib и сослаться",
-    "entry": "Запись",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -46,8 +43,18 @@
     "title": "Добавить цитату",
     "bibliography": "Библиография",
     "bibliographyHint": "В этом проекте больше одной библиографии. Запись попадёт в файл, который вы выберете здесь.",
-    "zoteroMatches": "Из вашей библиотеки Zotero",
-    "zoteroPlaceholder": "Ищите в библиотеке Zotero или вставьте DOI, идентификатор arXiv или заголовок"
+    "zoteroPlaceholder": "Ищите в библиотеке Zotero или вставьте DOI, идентификатор arXiv или заголовок",
+    "description": "Найдите статью или книгу и добавьте её запись в файл библиографии.",
+    "sourceLabel": "Источник",
+    "sourceLookup": "DOI, arXiv или название",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Вставить BibTeX",
+    "bibtexPlaceholder": "Вставьте одну запись BibTeX, начинающуюся с @",
+    "citationKey": "Ключ цитирования",
+    "addToBib": "Добавить в .bib",
+    "addAndCite": "Добавить и сослаться",
+    "inFile": "В {{file}}",
+    "keyTaken": "Ключ {{key}} уже занят. Выберите другой ключ."
   },
   "backendProtocol": {
     "mismatch": "Это окно и его серверная часть собраны для разных версий Oleafly, поэтому часть возможностей может не работать. Переустановка приложения это исправит."
@@ -1453,7 +1460,6 @@
   },
   "toolbar": {
     "cancelRename": "Отмена (Esc)",
-    "closeForkDialog": "Закрыть окно ответвления",
     "compileFigureFirst": "Сначала скомпилируйте рисунок",
     "compilePdfFirst": "Для PDF нужна компиляция",
     "export": "Экспорт",
@@ -1472,8 +1478,6 @@
     "exporting": "Экспортируем .{{format}}…",
     "exportingStep": "Экспортируем .{{format}}: {{step}}",
     "stopExport": "Остановить",
-    "fork": "Ответвить",
-    "forkDescription": "Копирует <name>{{name}}</name> и его историю Git в новый проект. Контрольные точки начинаются с нуля.",
     "forkFailed": "Не удалось создать ответвление проекта.",
     "forkProject": "Ответвление проекта",
     "layout": "Раскладка",
@@ -1487,7 +1491,6 @@
       "previewOnly": "Только просмотр",
       "zenMode": "Режим Zen"
     },
-    "newProjectName": "Имя нового проекта",
     "projectName": "Имя проекта",
     "saveName": "Сохранить (Enter)",
     "saveNameAriaLabel": "Сохранить имя",
@@ -1495,10 +1498,7 @@
     "versioning": "Версии",
     "viewFile": "Посмотреть файл",
     "views": {
-      "label": "Вид",
-      "editor": "Исходник",
-      "pdf": "Просмотр PDF",
-      "split": "Рядом"
+      "label": "Вид"
     },
     "moreActions": "Другие действия",
     "resetPaneLayout": "Сбросить расположение панелей",

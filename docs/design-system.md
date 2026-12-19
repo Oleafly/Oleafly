@@ -357,7 +357,13 @@ browsers in the sign-in panel. `className` changes how it is arranged.
 
 Hand-built menus and overflow lists use `MenuRow` from `ui/menu-row.tsx` for
 an icon and a label. Radix menus have their own items in
-`ui/dropdown-menu.tsx`. `DropdownMenuItemText` puts a small grey line under an
+`ui/dropdown-menu.tsx`. A row under the pointer, or one whose submenu is open,
+gets a 20 percent tint of the primary colour. The class is
+`MENU_ROW_HIGHLIGHT`. The context menu, `Select` items, `MenuRow` and the
+command palette use it too. The solid focus colour only appears after an arrow
+key. When a menu, a select or a popover closes after a click, focus goes back
+to where it was before it opened, such as the editor, and never to the trigger
+button. A close from the keyboard still returns focus to the trigger. `DropdownMenuItemText` puts a small grey line under an
 item's label, for what the action applies to or why it is greyed out, and
 works inside a `ContextMenuItem` too. The line is cut to one line by default,
 since menu items never wrap; pass `wrap` when it is a sentence that must be read
@@ -1744,9 +1750,15 @@ An option can carry a `badge`, drawn after its label and kept when the control
 shows only icons, and an `ariaLabel` when its name should say more than its
 label. The preview's Logs tab uses both: the badge is the compile result, and
 the name reads "Logs, Compiled with warnings". An option's `keys` show in its
-tooltip and are set as `aria-keyshortcuts`. The top bar's Source, Split and PDF
-switch is a `SegmentedControl` with icons only, so its chosen view carries the
-accent like every other tab.
+tooltip and are set as `aria-keyshortcuts`.
+
+`ToggleTrack` from `ui/toggle-track.tsx` is the same grey track as
+`SegmentedControl`, except any number of its `ToggleTrackItem`s can be on at
+once. An item that's on sets `aria-pressed` and shows a short accent bar inside
+the track, under its icon. `ToggleTrackDivider` sets the last item apart. An
+item that only opens a menu, like Layout, passes `toggle={false}` and never gets
+the bar. The top bar's pane group is one: Editor, PDF, AI and Terminal, in the
+order their columns sit in the pane layout, so moving a pane moves its button.
 
 `Stepper` from `ui/stepper.tsx` shows where someone is in a short run of
 steps, as in Generate a template. It's an ordered list of numbered marks and

@@ -967,14 +967,8 @@
         "label": "Klebrig rulling"
       },
       "theme": {
-        "dark": {
-          "description": "Editortemaet når appen er mørk.",
-          "label": "Tema i mørk modus"
-        },
-        "light": {
-          "description": "Editortemaet når appen er lys.",
-          "label": "Tema i lys modus"
-        }
+        "description": "Velg et editortema for lys modus og ett for mørk modus. Editoren viser det som passer til appen.",
+        "label": "Editortema"
       },
       "colors": {
         "description": "Endre hvilken som helst farge i et editortema. Endringene lagres for hvert tema.",
@@ -1101,6 +1095,15 @@
       "keepVisualMode": {
         "description": "Når du er i Visuell modus, åpner et hopp fra disposisjonen, en referanse eller et problem også filen i Visuell modus. Når innstillingen er av, bytter hoppet til Kode.",
         "label": "Bli i Visuell modus"
+      },
+      "modeSwitch": {
+        "description": "Vis knappene Kode og Visuell over editoren som tekst, ikoner eller begge deler.",
+        "label": "Bryter for Kode og Visuell",
+        "options": {
+          "both": "Begge",
+          "icons": "Ikoner",
+          "labels": "Tekst"
+        }
       },
       "typst": {
         "title": "Typst",
@@ -2639,9 +2642,17 @@
         "description": "Vis eller skjul sidepanelet i prosjektet.",
         "label": "Vis eller skjul sidepanelet"
       },
+      "toggleEditor": {
+        "label": "Vis eller skjul editoren",
+        "description": "Vis eller skjul editoren."
+      },
       "togglePreview": {
         "label": "Vis eller skjul PDF-forhåndsvisning",
         "description": "Viser eller skjuler PDF-en ved siden av editoren, også i Zen-modus."
+      },
+      "toggleAssistant": {
+        "label": "Vis eller skjul AI-assistenten",
+        "description": "Vis eller skjul AI-assistenten."
       },
       "toggleTerminal": {
         "description": "Vis eller skjul terminalen i prosjektet.",

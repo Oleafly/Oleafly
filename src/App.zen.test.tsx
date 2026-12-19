@@ -381,7 +381,7 @@ describe("entering Zen mode", () => {
     expect(screen.getByTestId("preview-surface")).toBeInTheDocument();
     expect(root()).toHaveAttribute("data-zen", "true");
     expect(await screen.findByTestId("zen-title-strip")).toBeInTheDocument();
-    expect(screen.getByTestId("zen-compile-corner")).toBeInTheDocument();
+    expect(screen.queryByTestId("zen-compile-corner")).not.toBeInTheDocument();
   });
 
   it("brings everything back, exactly as it was, when it ends", async () => {
@@ -507,32 +507,21 @@ describe("panels inside Zen mode", () => {
   });
 });
 
-describe("leaving with Escape twice", () => {
+describe("leaving with Escape", () => {
   beforeEach(async () => {
     await renderApp();
     zenOn();
   });
 
-  it("leaves on two quick presses", () => {
-    keydown(document.body, { key: "Escape" });
-    expect(useZenStore.getState().active).toBe(true);
-    vi.advanceTimersByTime(200);
+  it("leaves on one press", () => {
     keydown(document.body, { key: "Escape" });
     expect(useZenStore.getState().active).toBe(false);
-  });
-
-  it("stays on after one press, or two far apart", () => {
-    keydown(document.body, { key: "Escape" });
-    vi.advanceTimersByTime(800);
-    keydown(document.body, { key: "Escape" });
-    expect(useZenStore.getState().active).toBe(true);
   });
 
   it("does not count an Escape a dialog used", () => {
     const dialog = document.createElement("div");
     dialog.setAttribute("role", "dialog");
     document.body.append(dialog);
-    keydown(document.body, { key: "Escape" });
     keydown(document.body, { key: "Escape" });
     expect(useZenStore.getState().active).toBe(true);
     dialog.remove();
@@ -571,12 +560,26 @@ describe("the PDF pane when you compile", () => {
   it("closes the PDF it opened with the Toggle PDF preview shortcut and opens it again", () => {
     keydown(document.body, { key: "Enter", ctrlKey: true });
     expect(screen.getByTestId("preview-surface")).toBeInTheDocument();
-    const hide = keydown(document.body, { key: "p", ctrlKey: true, altKey: true });
+    const hide = keydown(document.body, { key: "v", ctrlKey: true, altKey: true });
     expect(hide.defaultPrevented).toBe(true);
     expect(screen.queryByTestId("preview-surface")).not.toBeInTheDocument();
     expect(useSettingsStore.getState().viewMode).toBe("editor");
-    keydown(document.body, { key: "p", ctrlKey: true, altKey: true });
+    keydown(document.body, { key: "v", ctrlKey: true, altKey: true });
     expect(screen.getByTestId("preview-surface")).toBeInTheDocument();
+  });
+
+  it("closes and opens the editor and the AI assistant with their shortcuts", () => {
+    keydown(document.body, { key: "Enter", ctrlKey: true });
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    const hide = keydown(document.body, { key: "k", ctrlKey: true, altKey: true });
+    expect(hide.defaultPrevented).toBe(true);
+    expect(useSettingsStore.getState().viewMode).toBe("pdf");
+    keydown(document.body, { key: "k", ctrlKey: true, altKey: true });
+    expect(useSettingsStore.getState().viewMode).toBe("split");
+    keydown(document.body, { key: "b", ctrlKey: true, altKey: true });
+    expect(useSettingsStore.getState().assistantOpen).toBe(true);
+    keydown(document.body, { key: "b", ctrlKey: true, altKey: true });
+    expect(useSettingsStore.getState().assistantOpen).toBe(false);
   });
 
   it("is editor-alone again after Zen ends", () => {

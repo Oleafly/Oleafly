@@ -14,6 +14,9 @@ import { useShortcutKey } from "@/store/shortcuts";
 import { toggleZenCompileLog } from "@/lib/zen-mode";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
+import { paneVisibility } from "@/store/pane-layout";
+import { usePreviewDetachedStore } from "@/store/preview-detached";
+import { useSettingsStore } from "@/store/settings";
 import { useZenStore } from "@/store/zen";
 
 const CORNER_REACH_PX = 160;
@@ -94,16 +97,18 @@ function FailedPill() {
   );
 }
 
-function CompileCornerButton({ revealed }: Readonly<{ revealed: boolean }>) {
+export function ZenCompileButton({ placement, revealed = true }: Readonly<{ placement: "corner" | "toolbar"; revealed?: boolean }>) {
   const { t } = useTranslation(["shell"]);
   const [focused, setFocused] = useState(false);
   const status = useCompileStore((state) => state.status);
+  const compiling = status === "compiling";
   const engine = useFilesStore((state) => state.engine);
   const engineLoaded = useFilesStore((state) => state.engineLoaded);
   const blocked = useFilesStore(mainDocumentMissing);
   const hasResult = status === "success" || status === "error";
   const label = hasResult ? t(($) => $.shell.compile.recompile) : t(($) => $.shell.compile.compile);
-  const visible = revealed || focused;
+  const visible = placement === "toolbar" || revealed || focused;
+  const corner = placement === "corner";
   const recompileKey = useShortcutKey("recompile");
   return (
     <Tooltip
@@ -125,25 +130,31 @@ function CompileCornerButton({ revealed }: Readonly<{ revealed: boolean }>) {
         size="sm"
         aria-label={label}
         aria-keyshortcuts={ariaKeyShortcuts(recompileKey)}
-        disabled={blocked || !engineLoaded}
+        disabled={blocked || !engineLoaded || compiling}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => void recompileWithPreview()}
         className={cn(
-          "pointer-events-auto h-8 gap-1.5 rounded-full bg-primary px-3 text-white shadow-sm transition-opacity hover:bg-primary hover:text-white",
+          "pointer-events-auto gap-1.5 bg-primary text-white transition-opacity hover:bg-primary hover:text-white",
+          corner ? "h-8 rounded-full px-3 shadow-sm" : "h-7 px-2.5",
           visible ? "opacity-100" : "opacity-0",
         )}
       >
-        {hasResult ? (
-          <RefreshCw className="size-3.5" aria-hidden />
-        ) : (
-          <Play className="size-3.5" aria-hidden />
-        )}
-        <span className="text-xs font-medium">{label}</span>
+        {compiling ? <Spinner size="sm" /> : null}
+        {!compiling && hasResult ? <RefreshCw className="size-3.5" aria-hidden /> : null}
+        {!compiling && !hasResult ? <Play className="size-3.5" aria-hidden /> : null}
+        <span className="text-xs font-medium">{compiling ? t(($) => $.shell.zen.compiling) : label}</span>
       </Button>
     </Tooltip>
   );
+}
+
+function usePdfPaneInWindow(): boolean {
+  const projectId = useFilesStore((state) => state.projectId);
+  const detached = usePreviewDetachedStore((state) => projectId !== null && state.projectId === projectId);
+  const shown = useSettingsStore((state) => paneVisibility(state).pdf);
+  return shown && !detached;
 }
 
 export function ZenCompileCorner() {
@@ -151,6 +162,7 @@ export function ZenCompileCorner() {
   const compiling = useCompileStore((state) => state.status === "compiling");
   const failed = useCompileFailed();
   const belowTitleStrip = useTitleStripShown();
+  if (usePdfPaneInWindow()) return null;
   return (
     <div
       data-testid="zen-compile-corner"
@@ -161,7 +173,7 @@ export function ZenCompileCorner() {
     >
       {compiling ? <CompilingPill /> : null}
       {!compiling && failed ? <FailedPill /> : null}
-      {compiling ? null : <CompileCornerButton revealed={near} />}
+      {compiling ? null : <ZenCompileButton placement="corner" revealed={near} />}
     </div>
   );
 }

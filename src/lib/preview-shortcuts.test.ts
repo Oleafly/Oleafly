@@ -10,6 +10,7 @@ vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: "ma
 vi.mock("@/lib/compile-preview", () => ({
   recompileWithPreview: () => mocks.ran.push("recompile"),
   togglePreviewPane: () => mocks.ran.push("togglePreview"),
+  togglePane: (pane: string) => mocks.ran.push(pane === "editor" ? "toggleEditor" : "toggleAssistant"),
 }));
 vi.mock("@/features/synctex", () => ({ forwardFromCursor: async () => mocks.ran.push("forwardSync") }));
 vi.mock("@/lib/terminal-open", () => ({ openNewTerminal: () => mocks.ran.push("newTerminal") }));

@@ -266,8 +266,8 @@ describe("PreviewPane save to project", () => {
     await waitFor(() =>
       expect(mocks.toast.success).toHaveBeenCalledWith(enPreview.save.pdfSaved),
     );
+    await waitFor(() => expect(mocks.logError).toHaveBeenCalledWith(expect.any(String), refreshFailure));
     expect(refreshTree).toHaveBeenCalledOnce();
-    expect(mocks.logError).toHaveBeenCalledWith(expect.any(String), refreshFailure);
     expect(mocks.notifyError).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(screen.queryByLabelText(enPreview.save.nameLabel)).not.toBeInTheDocument(),

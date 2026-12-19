@@ -28,7 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to click.
 - Settings > General has two tabs. General keeps the everyday options, and System has the file manager entries, default apps and the terminal command.
 - Oleafly loads about 160 KB less code when it starts.
-- The assistant and terminal buttons in the top bar get a blue underline while their pane is open, like the open view in the sidebar.
+- The top bar's view switch is now a row of buttons, one per pane: editor, PDF, AI assistant and terminal. Click a button to show or hide its pane, and open any combination. The buttons follow the order of the panes on screen, so moving a pane in the layout moves its button too. An open pane's button has a blue underline, and the last open pane stays open. Layout, at the end of the row, has the layout presets and Zen mode.
+- Each pane button has a shortcut. Toggle editor is Cmd+Alt+K (Ctrl+Alt+K on Windows and Linux), Toggle AI assistant is Cmd+Alt+B (Ctrl+Alt+B), Toggle PDF preview is Cmd+Alt+V (Ctrl+Alt+V), and Toggle terminal stays Ctrl+`. Change them in Settings > Keyboard Shortcuts.
+- Settings > Appearance > Editor has a Code and Visual switch setting: show the switch above the editor as labels (Code, Visual and Both), as icons, or as both. Labels is the default.
+- Settings > Appearance > Editor picks the editor theme from cards, like the app's Theme setting, with one row for light mode and one for dark mode. Each card shows that theme's background and syntax colours. The two dropdowns are gone.
 - Search in the sidebar folds away from its header, like Explorer, Outline and Structure. Its results are easier to scan: each has its file type's coloured icon, the line number in a blue badge and the matched words in orange.
 - Dragging a file in the Explorer shows where it is going. A dashed outline stays on the file or folder you picked up, and a solid one surrounds the folder it will move into, or the whole list when it will move out to the project folder.
 - The code editor has a status line along its bottom edge. The left side shows the line and column, and the errors, warnings and info messages of the last compile. The middle shows the word count, plus spelling and proofreading counts when there are any. The right side shows the engine, the indent size and UTF-8. Click the position to go to a line, the problems to open the Logs view, the word count to open Project info, Spelling or Proofreading to jump to the next issue, the engine to open the compile options, and Spaces to choose 2, 4 or 8. In a narrow pane the items that don't fit move into a More menu.
@@ -46,16 +49,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While you review the assistant's changes on the PDF, Preview, Diff and Both are a switch on the toolbar, left of the page number. They used to be a dropdown beside Logs.
 - In the PDF's own window, Keep above the main window is a button on the toolbar. In the Logs view, the compile offers and Ask AI sit in the middle of the bar and move into a More menu when it gets narrow.
 - The card for a new PDF annotation has a Discard button that closes it without adding anything. Save and apply shows only for Delete, Replace and Insert. A comment is saved as written, and Revise is on its card in the Annotations list.
-- PDF review moved from Settings > Experimentation to Settings > Appearance > PDF Preview. It is still off by default, and the choice you made carries over.
+- PDF review moved from Settings > Experimentation to Settings > Appearance > PDF Preview and is now on by default, so Annotations and the review tools are on the PDF toolbar from the start. If you turned it off before, it stays off.
+- Toggle PDF preview moved from Cmd+Alt+P (Ctrl+Alt+P) to Cmd+Alt+V (Ctrl+Alt+V), and Bookmark in Notes moved from Cmd+Alt+B to Cmd+Shift+Y on a Mac, to make room for the pane shortcuts.
+- The status line no longer counts selected characters, and the word count stays at the file's total while you select text. After a clean compile it reads 0 problems.
+- The spelling and quick-fix card, the error card and the folded-lines label use the same frosted card as the outline preview, without the heavy shadow.
+- In menus, the row under the mouse turns grey. The blue highlight is for rows you reach with the arrow keys. On a Mac, a menu opened from the editor used to show blue on hover as well. Zen Mode's shortcut in the Layout menu is plain text, like every other menu row.
 - Computer Use moved from Settings > Integrations to Settings > AI Assistant, after Tools. Error messages, the Settings tour and the agent's own replies point to the new place.
 - In the New Project template gallery the buttons read Import and Generate, and the ATS-friendly and Offline filters are gone.
 - Generating a template needs an AI provider from Settings > AI Assistant. It no longer falls back to a CLI agent, and without a provider the dialog says so and offers Open settings.
 - Closing the last chat in the assistant closes the pane. A new chat is there the next time you open it.
 - The Markdown engine is named Markdown (Pandoc) wherever the engine shows.
-- Sections that fold slide open and shut: the cards in Settings, the groups in the Logs view, Checkpoints, Document insights and others. The sidebar slides in and out too, and the editor follows without a jump. Nothing slides when your system asks for reduced motion.
+- Sections that fold slide open and shut: the cards in Settings, the groups in the Logs view, Checkpoints, Document insights and others. The sidebar and every other pane slide in and out too, wherever they sit, and the panes beside them follow without a jump. Nothing slides when your system asks for reduced motion.
 - The editor pane can't be dragged narrower than 336 px and the PDF pane narrower than 256 px at the default text size, so their toolbars stay usable. The Markdown toolbar stays on one row and moves the buttons that don't fit into More.
 - Add a collaboration server offers the public Oleafly server only after a quick check, up to 2.5 seconds, shows that it answers. That server shows the Oleafly quill as its picture.
-- The PDF view button, the preview's PDF tab and PDF files in the Explorer share a new icon, and the Source view button has one too. The Source, Split and PDF switch in the top bar fills the chosen view with your accent colour.
+- The PDF pane button, the preview's PDF tab and PDF files in the Explorer share a new icon, and the editor pane button has one too.
 - Chat history shows each chat's date, such as Dec 13, 2026, instead of "3d ago". In the assistant's recent chats the message count is a small badge.
 - The reasoning effort slider uses the Oleafly logo's colours whatever app icon you chose. The usage ring beside the model name appears once there is usage to show.
 - Shortcut hints in menus and on the annotation card's buttons are smaller, and the Explorer's right-click menu grows to fit its longest row.

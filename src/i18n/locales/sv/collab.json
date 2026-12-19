@@ -612,7 +612,8 @@
   "share": {
     "button": "Dela",
     "copyAndShare": "Kopiera till Oleafly och dela",
-    "title": "Dela {{name}}",
+    "title": "Dela projekt",
+    "noteTitle": "Dela anteckning",
     "description": "Arbeta med andra i det här projektet via en samarbetsserver.",
     "noteDescription": "Skriv den här anteckningen tillsammans med andra via en samarbetsserver.",
     "loading": "Läser in…",

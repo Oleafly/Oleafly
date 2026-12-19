@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "Added {{cite}}",
-    "adding": "Adding…",
     "close": "Close citation dialog",
-    "confirm": "Add to .bib and cite",
-    "entry": "Entry",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -44,8 +41,18 @@
     "title": "Add citation",
     "bibliography": "Bibliography",
     "bibliographyHint": "This project has more than one bibliography. The entry goes into the file you pick here.",
-    "zoteroMatches": "From your Zotero library",
-    "zoteroPlaceholder": "Search your Zotero library, or paste a DOI, arXiv ID or title"
+    "zoteroPlaceholder": "Search your Zotero library, or paste a DOI, arXiv ID or title",
+    "description": "Find a paper or book and add its entry to a bibliography file.",
+    "sourceLabel": "Source",
+    "sourceLookup": "DOI, arXiv or title",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "Paste BibTeX",
+    "bibtexPlaceholder": "Paste one BibTeX entry, starting with @",
+    "citationKey": "Citation key",
+    "addToBib": "Add to .bib",
+    "addAndCite": "Add and cite",
+    "inFile": "In {{file}}",
+    "keyTaken": "{{key}} is already used. Pick another key."
   },
   "backendProtocol": {
     "mismatch": "This window and its backend were built for different Oleafly versions, so some features may not work. Reinstalling the app fixes this."
@@ -1413,7 +1420,6 @@
   },
   "toolbar": {
     "cancelRename": "Cancel (Esc)",
-    "closeForkDialog": "Close fork dialog",
     "compileFigureFirst": "Compile the figure first",
     "compilePdfFirst": "PDF requires a compile first",
     "export": "Export",
@@ -1432,8 +1438,6 @@
     "exporting": "Exporting .{{format}}…",
     "exportingStep": "Exporting .{{format}}: {{step}}",
     "stopExport": "Stop",
-    "fork": "Fork",
-    "forkDescription": "Copies <name>{{name}}</name> and its Git history into a new project. Checkpoints start empty.",
     "forkFailed": "Couldn't fork the project.",
     "forkProject": "Fork project",
     "layout": "Layout",
@@ -1447,7 +1451,6 @@
       "previewOnly": "Preview Only",
       "zenMode": "Zen Mode"
     },
-    "newProjectName": "New project name",
     "projectName": "Project name",
     "saveName": "Save (Enter)",
     "saveNameAriaLabel": "Save name",
@@ -1455,10 +1458,7 @@
     "versioning": "Versioning",
     "viewFile": "View File",
     "views": {
-      "label": "View",
-      "editor": "Source View",
-      "pdf": "PDF View",
-      "split": "Split View"
+      "label": "View"
     },
     "moreActions": "More actions",
     "resetPaneLayout": "Reset pane arrangement",

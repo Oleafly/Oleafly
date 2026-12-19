@@ -24,10 +24,7 @@
   },
   "addCitation": {
     "added": "已新增 {{cite}}",
-    "adding": "新增中…",
     "close": "關閉引用對話框",
-    "confirm": "新增至 .bib 並引用",
-    "entry": "條目",
     "examples": {
       "arxiv": "arXiv",
       "doi": "DOI",
@@ -43,8 +40,18 @@
     "title": "新增引用",
     "bibliography": "參考文獻",
     "bibliographyHint": "這個專案有多個參考文獻檔案。條目會加入你在此選擇的檔案。",
-    "zoteroMatches": "來自你的 Zotero 文獻庫",
-    "zoteroPlaceholder": "搜尋你的 Zotero 文獻庫，或貼上 DOI、arXiv 編號或標題"
+    "zoteroPlaceholder": "搜尋你的 Zotero 文獻庫，或貼上 DOI、arXiv 編號或標題",
+    "description": "尋找論文或書籍，並將其條目新增至參考文獻檔案。",
+    "sourceLabel": "來源",
+    "sourceLookup": "DOI、arXiv 或標題",
+    "sourceZotero": "Zotero",
+    "sourceBibtex": "貼上 BibTeX",
+    "bibtexPlaceholder": "貼上以 @ 開頭的一個 BibTeX 條目",
+    "citationKey": "引用鍵",
+    "addToBib": "新增至 .bib",
+    "addAndCite": "新增並引用",
+    "inFile": "在 {{file}} 中",
+    "keyTaken": "{{key}} 已被使用。請換一個鍵。"
   },
   "backendProtocol": {
     "mismatch": "此視窗與其後端是為不同的 Oleafly 版本建置的，部分功能可能無法運作。重新安裝應用程式即可解決。"
@@ -1393,7 +1400,6 @@
   },
   "toolbar": {
     "cancelRename": "取消（Esc）",
-    "closeForkDialog": "關閉複製專案對話框",
     "compileFigureFirst": "請先編譯圖片",
     "compilePdfFirst": "PDF 需要先編譯",
     "export": "匯出",
@@ -1412,8 +1418,6 @@
     "exporting": "正在匯出 .{{format}}…",
     "exportingStep": "正在匯出 .{{format}}：{{step}}",
     "stopExport": "停止",
-    "fork": "複製",
-    "forkDescription": "將 <name>{{name}}</name> 及其 Git 歷史記錄複製成新專案。檢查點會從空的開始。",
     "forkFailed": "無法複製這個專案。",
     "forkProject": "複製專案",
     "layout": "版面配置",
@@ -1427,7 +1431,6 @@
       "previewOnly": "僅預覽",
       "zenMode": "禪模式"
     },
-    "newProjectName": "新專案名稱",
     "projectName": "專案名稱",
     "saveName": "儲存（Enter）",
     "saveNameAriaLabel": "儲存名稱",
@@ -1435,10 +1438,7 @@
     "versioning": "版本管理",
     "viewFile": "檢視檔案",
     "views": {
-      "label": "檢視",
-      "editor": "原始碼檢視",
-      "pdf": "PDF 檢視",
-      "split": "分割檢視"
+      "label": "檢視"
     },
     "moreActions": "更多操作",
     "resetPaneLayout": "重設面板排列",
