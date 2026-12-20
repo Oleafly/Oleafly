@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The cards for Typst function forms are lighter and more compact, so more of a report fits on screen, and Clear is plain text until you point at it.
+
 ## [0.5.0] - 2026-12-20
 
 ![The Oleafly workspace with the editor, the PDF and the assistant open side by side, each with its own button in the top bar, and the status line along the bottom.](https://cdn.oleafly.com/images/changelog/0.5.0/cover-1024.webp)

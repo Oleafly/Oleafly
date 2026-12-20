@@ -9,17 +9,19 @@ const SURFACE = editorColor("background");
 const SECONDARY = `color-mix(in oklch, ${TEXT} 66%, ${SURFACE})`;
 const EDGE = `color-mix(in oklch, ${TEXT} 30%, ${SURFACE})`;
 const EDGE_HOVER = `color-mix(in oklch, ${TEXT} 48%, ${SURFACE})`;
-const BUTTON_FILL = `color-mix(in oklch, ${TEXT} 5%, ${SURFACE})`;
-const PANEL = `color-mix(in oklch, ${TEXT} 4%, ${SURFACE})`;
+const gray = (percent: number) => `color-mix(in oklab, #808080 ${percent}%, ${SURFACE})`;
+const CARD_EDGE = gray(26);
+const BUTTON_FILL = gray(6);
+const PANEL = gray(10);
 const CHIP = `color-mix(in oklch, ${TEXT} 9%, ${SURFACE})`;
 const HOVER_TINT = `color-mix(in oklch, ${TEXT} 8%, transparent)`;
-const CONTROL_HEIGHT = "28px";
+const CONTROL_HEIGHT = "26px";
 
 export const typstFormsThemeSpec = {
   ".ofl-visual-form-card": {
     margin: "6px 0",
-    padding: "10px 12px 12px",
-    border: `1px solid ${EDGE}`,
+    padding: "10px 12px",
+    border: `1px solid ${CARD_EDGE}`,
     borderRadius: "8px",
     backgroundColor: PANEL,
     fontFamily: UI_FONT,
@@ -36,7 +38,7 @@ export const typstFormsThemeSpec = {
     columnGap: "8px",
     rowGap: "4px",
     minHeight: "24px",
-    marginBottom: "10px",
+    marginBottom: "6px",
     minWidth: "0",
   },
   ".ofl-visual-form-title": {
@@ -62,9 +64,9 @@ export const typstFormsThemeSpec = {
   },
   ".ofl-visual-form-fields": {
     display: "grid",
-    gridTemplateColumns: "9.5em minmax(0, 1fr) minmax(4.5em, max-content)",
+    gridTemplateColumns: "9em minmax(0, 1fr) auto",
     columnGap: "10px",
-    rowGap: "8px",
+    rowGap: "6px",
     alignItems: "start",
   },
   "@container (max-width: 30em)": {
@@ -103,6 +105,11 @@ export const typstFormsThemeSpec = {
     justifyContent: "flex-end",
     minHeight: CONTROL_HEIGHT,
   },
+  ".ofl-visual-form-actions .ofl-visual-form-action": {
+    borderColor: "transparent",
+    backgroundColor: "transparent",
+    color: SECONDARY,
+  },
   ".ofl-visual-form-empty::before": {
     content: '"—"',
     color: SECONDARY,
@@ -113,7 +120,7 @@ export const typstFormsThemeSpec = {
     minHeight: CONTROL_HEIGHT,
     boxSizing: "border-box",
     margin: "0",
-    padding: "3px 8px",
+    padding: "2px 8px",
     border: `1px solid ${EDGE}`,
     borderRadius: "6px",
     backgroundColor: SURFACE,
@@ -199,8 +206,9 @@ export const typstFormsThemeSpec = {
     cursor: "pointer",
     outline: "none",
   },
-  ".ofl-visual-form-action:hover": {
+  ".ofl-visual-form-action:hover, .ofl-visual-form-actions .ofl-visual-form-action:hover": {
     borderColor: EDGE_HOVER,
+    color: TEXT,
   },
   ".ofl-visual-form-hint .ofl-visual-form-action": {
     height: "20px",
@@ -208,7 +216,7 @@ export const typstFormsThemeSpec = {
     padding: "0 6px",
     fontSize: "0.6875rem",
   },
-  ".ofl-visual-form-action:focus-visible": {
+  ".ofl-visual-form-action:focus-visible, .ofl-visual-form-actions .ofl-visual-form-action:focus-visible": {
     borderColor: "var(--primary)",
     backgroundColor: HOVER_TINT,
     outline: "none",
@@ -244,7 +252,7 @@ export const typstFormsThemeSpec = {
   ".ofl-visual-form-error": {
     margin: "6px 0",
     padding: "8px 12px",
-    border: `1px solid ${EDGE}`,
+    border: `1px solid ${CARD_EDGE}`,
     borderRadius: "8px",
     backgroundColor: PANEL,
     color: SECONDARY,
@@ -282,11 +290,11 @@ export const typstFormsThemeSpec = {
     maxHeight: "min(70vh, 520px)",
     overflowY: "auto",
     boxSizing: "border-box",
-    padding: "8px 12px 10px",
+    padding: "10px 12px",
     border: `1px solid ${EDGE_HOVER}`,
     borderRadius: "8px",
     boxShadow: "0 10px 28px -8px rgba(0, 0, 0, 0.35)",
-    backgroundColor: `color-mix(in oklch, ${TEXT} 6%, ${SURFACE})`,
+    backgroundColor: PANEL,
     color: TEXT,
     fontFamily: UI_FONT,
     fontSize: "0.8125rem",
