@@ -105,7 +105,7 @@ test("vim mode: modal editing, live toggle, and persistence part 1", async ({ ta
   );
   if (alreadyEnabled) {
     await expect(
-      tauriPage.locator('[cmdk-item][aria-selected="true"]'),
+      tauriPage.locator('[cmdk-item][aria-selected="true"] [data-command-title]'),
     ).toHaveText("Disable vim mode");
     await tauriPage.press("[cmdk-input]", "Enter");
     await expect(tauriPage.locator("[cmdk-input]")).toBeHidden();
@@ -223,14 +223,14 @@ test("vim mode: modal editing, live toggle, and persistence part 1", async ({ ta
   await pressGlobal(tauriPage, "k", { meta: true });
   await fillCommandPalette(tauriPage, "vim");
   await expect(
-    tauriPage.locator('[cmdk-item][aria-selected="true"]'),
+    tauriPage.locator('[cmdk-item][aria-selected="true"] [data-command-title]'),
   ).toHaveText("Disable vim mode", { timeout: 10_000 });
   await tauriPage.press("[cmdk-input]", "Enter");
   await expect(tauriPage.locator(".cm-vim-panel")).toHaveCount(0);
   await pressGlobal(tauriPage, "k", { meta: true });
   await fillCommandPalette(tauriPage, "vim");
   await expect(
-    tauriPage.locator('[cmdk-item][aria-selected="true"]'),
+    tauriPage.locator('[cmdk-item][aria-selected="true"] [data-command-title]'),
   ).toHaveText("Enable vim mode", { timeout: 10_000 });
   await tauriPage.press("[cmdk-input]", "Enter");
   await expect(tauriPage.locator(".cm-vim-panel")).toContainText("NORMAL");
@@ -253,7 +253,7 @@ test("vim mode survived the app restart, then disable it (part 2)", async ({ tau
   await pressGlobal(tauriPage, "k", { meta: true });
   await fillCommandPalette(tauriPage, "vim");
   await expect(
-    tauriPage.locator('[cmdk-item][aria-selected="true"]'),
+    tauriPage.locator('[cmdk-item][aria-selected="true"] [data-command-title]'),
   ).toHaveText("Disable vim mode", { timeout: 10_000 });
   await tauriPage.press("[cmdk-input]", "Enter");
   await expect
@@ -269,7 +269,7 @@ test("vim mode survived the app restart, then disable it (part 2)", async ({ tau
   await pressGlobal(tauriPage, "k", { meta: true });
   await fillCommandPalette(tauriPage, "vim");
   await expect(
-    tauriPage.locator('[cmdk-item][aria-selected="true"]'),
+    tauriPage.locator('[cmdk-item][aria-selected="true"] [data-command-title]'),
   ).toHaveText("Enable vim mode", { timeout: 10_000 });
   await tauriPage.press("[cmdk-input]", "Escape");
 });
