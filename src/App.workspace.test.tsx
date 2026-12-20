@@ -273,6 +273,7 @@ import { useCompileStore } from "@/store/compile";
 import { useHomeViewStore } from "@/store/home-view";
 import { useTourStore } from "@/store/tours";
 import { useSettingsStore } from "@/store/settings";
+import { useShortcutStore } from "@/store/shortcuts";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { useTypstFormsStore } from "@/store/typst-forms";
@@ -970,6 +971,20 @@ describe("keyboard shortcuts", () => {
     act(() => useFilesStore.setState({ projectId: null }));
     keydown(window, { key: ",", ctrlKey: true });
     expect(useSettingsStore.getState().settingsOpen).toBe(true);
+  });
+
+  it("opens New project from its shortcut, in a project and in the library", async () => {
+    await renderApp();
+    const binding = useShortcutStore.getState().bindings.newProject;
+    const press = () =>
+      keydown(window, { key: binding.key, ctrlKey: Boolean(binding.mod), altKey: Boolean(binding.alt) });
+    expect(press().defaultPrevented).toBe(true);
+    expect(useSettingsStore.getState().newProjectOpen).toBe(true);
+
+    act(() => useSettingsStore.setState({ newProjectOpen: false }));
+    act(() => useFilesStore.setState({ projectId: null }));
+    press();
+    expect(useSettingsStore.getState().newProjectOpen).toBe(true);
   });
 
   it("leaves Cmd+Comma to the macOS menu so the key reaches it", async () => {

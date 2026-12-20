@@ -2626,6 +2626,10 @@
         "description": "Hyppää editorin kohdistimesta käännettyyn PDF:ään.",
         "label": "Siirry PDF:ään"
       },
+      "newProject": {
+        "label": "Uusi projekti",
+        "description": "Aloita uusi projekti mallipohjasta."
+      },
       "recompile": {
         "description": "Käännä nykyinen projekti ja näytä sen PDF.",
         "label": "Käännä uudelleen"

@@ -5,20 +5,22 @@ import { choicePickerControl } from "@/components/ai/model-picker/ChoicePicker";
 import type { PickerT } from "@/components/ai/model-picker/composer-control";
 import type { ToolbarControl } from "@/components/ui/toolbar-overflow";
 
-const AUTO = "auto";
+export const AUTO_EFFORT = "auto";
+const AUTO = AUTO_EFFORT;
 
 export interface EffortControlInput {
   readonly t: PickerT;
   readonly levels: readonly EffortLevel[];
   readonly defaultLevel?: EffortLevel | null;
-  readonly value: EffortLevel | undefined;
+  readonly value: EffortLevel | typeof AUTO_EFFORT | undefined;
   readonly onChange: (next: EffortLevel | undefined) => void;
   readonly disabled?: boolean;
   readonly reason?: string;
   readonly foldOrder?: number;
+  readonly shortcut?: boolean;
 }
 
-function thinkingSwitch(levels: readonly EffortLevel[]): boolean {
+export function thinkingSwitch(levels: readonly EffortLevel[]): boolean {
   return levels.length === 1 && levels[0] === "none";
 }
 
@@ -42,9 +44,10 @@ function shownDefault(levels: readonly EffortLevel[], defaultLevel: EffortLevel 
 function effortItems(t: PickerT, levels: readonly EffortLevel[], defaultLevel: EffortLevel | null): ChoiceItem[] {
   const badge = t(($) => $.common.state.default);
   if (thinkingSwitch(levels)) {
+    const offByDefault = defaultLevel === "none";
     return [
-      { value: "none", label: levelLabel(t, "none", levels) },
-      { value: AUTO, label: t(($) => $.common.state.on), badge },
+      { value: "none", label: levelLabel(t, "none", levels), ...(offByDefault ? { badge } : {}) },
+      { value: AUTO, label: t(($) => $.common.state.on), ...(offByDefault ? {} : { badge }) },
     ];
   }
   const rows: ChoiceItem[] = levels.map((level) => ({
@@ -59,8 +62,9 @@ function effortItems(t: PickerT, levels: readonly EffortLevel[], defaultLevel: E
 function currentValue(
   levels: readonly EffortLevel[],
   defaultLevel: EffortLevel | null,
-  value: EffortLevel | undefined,
+  value: EffortLevel | typeof AUTO | undefined,
 ): string {
+  if (value === AUTO) return thinkingSwitch(levels) || !defaultLevel ? AUTO : defaultLevel;
   if (value !== undefined && levels.includes(value)) return value;
   return defaultLevel ?? AUTO;
 }
@@ -74,6 +78,7 @@ export function effortControl({
   disabled,
   reason,
   foldOrder,
+  shortcut = true,
 }: EffortControlInput): ToolbarControl | null {
   if (levels.length === 0) return null;
   const fallback = shownDefault(levels, defaultLevel);
@@ -92,7 +97,7 @@ export function effortControl({
     tooltip: [name, t(($) => $.ai.effort.tooltip)],
     disabled,
     reason: reason ?? t(($) => $.ai.composer.lockedWhileRunning),
-    card: { shortcut: "assistantEffort" },
+    card: shortcut ? { shortcut: "assistantEffort" } : {},
     testId: "ai-effort-selector",
     foldOrder,
   });

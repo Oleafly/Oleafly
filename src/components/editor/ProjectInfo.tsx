@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Cloud, Info } from "lucide-react";
+import { Cloud } from "lucide-react";
 import type { DictionaryInfo } from "@oleafly/backend-port";
 import type { ProofreadingSurface } from "@oleafly/editor";
 import { Button } from "@/components/ui/button";
-import { Popover } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -18,7 +17,6 @@ import {
 } from "@/components/editor/project-info-data";
 import { currentLocale } from "@/i18n";
 import { EMPTY_DOCUMENT_STATS } from "@/lib/document-stats";
-import { focusIsFree } from "@/lib/focus-free";
 import { formatNumber } from "@/lib/intl";
 import { logError } from "@/lib/log";
 import {
@@ -55,12 +53,6 @@ import {
   type ProofreadingSurfaceState,
 } from "@/store/proofreading";
 import { useSettingsStore } from "@/store/settings";
-import {
-  anchorProjectInfo,
-  PROJECT_INFO_OPENER,
-  takeProjectInfoOpener,
-  useProjectInfoPanelStore,
-} from "@/store/project-info-panel";
 import { basename } from "@/lib/path-utils";
 import {
   useLanguageServiceRuntimeUnavailable,
@@ -770,51 +762,8 @@ export function ProjectInfoPanel({ surface }: Readonly<{ surface: ProofreadingSu
   return <ProjectInfoContent snapshot={snapshot} surface={surface} />;
 }
 
-function returnFocusToOpener(event: Event) {
-  const opener = takeProjectInfoOpener();
-  if (!opener) return;
-  event.preventDefault();
-  if (focusIsFree()) opener.focus();
-}
-
-function changeToolbarPanel(open: boolean) {
-  const panel = useProjectInfoPanelStore.getState();
-  if (open) panel.show("toolbar");
-  else panel.close("toolbar");
-}
-
-export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingSurface }>) {
-  const { t } = useTranslation(["common", "editor"]);
-  const open = useProjectInfoPanelStore((state) => state.place === "toolbar");
-  const shows = useProjectInfoPanelStore((state) => state.shows);
+export function useProjectInfoAttention(): boolean {
   const setupOffered = useLanguageServiceSetupOffer() !== null;
   const refused = useLanguageServiceRefusal() !== null;
-  useEffect(() => () => useProjectInfoPanelStore.getState().close("toolbar"), []);
-
-  return (
-    <Popover
-      ariaLabel={t(($) => $.editor.projectInfo.trigger)}
-      align="right"
-      closeOnClick={false}
-      className="w-64 p-3"
-      open={open}
-      onOpenChange={changeToolbarPanel}
-      onCloseAutoFocus={returnFocusToOpener}
-      ignoreOutside={PROJECT_INFO_OPENER}
-      trigger={
-        <span ref={anchorProjectInfo} className="relative inline-flex">
-          <Info className="size-4" />
-          {setupOffered || refused ? (
-            <span
-              data-testid="project-info-setup-marker"
-              aria-hidden="true"
-              className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-primary"
-            />
-          ) : null}
-        </span>
-      }
-    >
-      <ProjectInfoPanel key={shows} surface={surface} />
-    </Popover>
-  );
+  return setupOffered || refused;
 }

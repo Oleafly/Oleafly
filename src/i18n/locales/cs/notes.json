@@ -166,7 +166,7 @@
   "document": {
     "writtenByAgent": "Autor: {{agent}}",
     "writtenByYou": "Autor: vy",
-    "askAgent": "Zeptat se agenta",
+    "askAi": "Zeptat se AI",
     "addComment": "Přidat komentář",
     "comments": "Komentáře",
     "addIcon": "Přidat ikonu",

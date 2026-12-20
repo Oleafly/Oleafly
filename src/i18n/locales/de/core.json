@@ -227,14 +227,6 @@
     "zipSaveFailed": "Das ZIP-Archiv konnte nicht gespeichert werden.",
     "zipSaved": ".zip gespeichert"
   },
-  "inlineAi": {
-    "concise": "Kürzen",
-    "expand": "Ausführlicher",
-    "fixSource": "Quelltext korrigieren",
-    "grammar": "Grammatik korrigieren",
-    "improve": "Verbessern",
-    "translate": "Übersetzen"
-  },
   "intelligence": {
     "analysisFailed": "Die Projektanalyse der aktuellen Fassung ist fehlgeschlagen.",
     "analyzing": "Das Projektwissen analysiert die aktuelle Fassung.",

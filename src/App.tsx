@@ -851,21 +851,22 @@ function AppContent() {
         e.preventDefault();
         revealPreviewForCompile();
         void recompile();
-      } else if (matchesShortcut(e, bindings.forwardSync)) {
+        return;
+      }
+      if (matchesShortcut(e, bindings.forwardSync)) {
         if (projectCovered()) return;
         e.preventDefault();
         void forwardFromCursor();
-      } else if (matchesShortcut(e, bindings.shortcutReference)) {
-        if (e.defaultPrevented) return;
-        e.preventDefault();
-        useSettingsStore.getState().setHotkeysOpen(true);
-      } else if (matchesShortcut(e, bindings.openSettings) && !usesNativeDockMenu()) {
-        if (e.defaultPrevented) return;
-        e.preventDefault();
-        useSettingsStore.getState().setSettingsOpen(true);
-      } else if (!projectCovered()) {
-        runFilePathShortcut(e, frontFilePath());
+        return;
       }
+      const open = dialogShortcut(e, bindings);
+      if (open) {
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (!projectCovered()) runFilePathShortcut(e, frontFilePath());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1422,6 +1423,17 @@ function leaveNotes(): void {
   if (home.page === "notes") home.goTo("library");
   const noteTabs = useNoteTabsStore.getState();
   noteTabs.closeMany(noteTabs.tabs.map((tab) => tab.id));
+}
+
+function dialogShortcut(
+  e: KeyboardEvent,
+  bindings: ReturnType<typeof useShortcutStore.getState>["bindings"],
+): (() => void) | null {
+  const settings = useSettingsStore.getState();
+  if (matchesShortcut(e, bindings.shortcutReference)) return () => settings.setHotkeysOpen(true);
+  if (matchesShortcut(e, bindings.newProject)) return () => settings.setNewProjectOpen(true);
+  if (matchesShortcut(e, bindings.openSettings) && !usesNativeDockMenu()) return () => settings.setSettingsOpen(true);
+  return null;
 }
 
 export default function App() {

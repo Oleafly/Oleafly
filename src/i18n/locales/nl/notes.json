@@ -164,7 +164,7 @@
   "document": {
     "writtenByAgent": "Geschreven door {{agent}}",
     "writtenByYou": "Door jou geschreven",
-    "askAgent": "Agent vragen",
+    "askAi": "AI vragen",
     "addComment": "Opmerking toevoegen",
     "comments": "Opmerkingen",
     "addIcon": "Pictogram toevoegen",

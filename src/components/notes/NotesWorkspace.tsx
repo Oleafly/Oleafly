@@ -1159,7 +1159,15 @@ export function NotesWorkspace({
           <SideContext.Provider value={sideActions}>
             <ShownContext.Provider value={shown}>
               <div ref={appearanceRef} className="flex h-full min-h-0 bg-background text-foreground">
-                {sidebarOpen && (
+                <div
+                  inert={!sidebarOpen}
+                  aria-hidden={!sidebarOpen || undefined}
+                  data-notes-sidebar={sidebarOpen ? "open" : "closed"}
+                  className={cn(
+                    "h-full shrink-0 overflow-hidden transition-[width] duration-200 ease-out motion-reduce:transition-none",
+                    sidebarOpen ? "w-76" : "w-0",
+                  )}
+                >
                   <NotesLibrary
                     iconFor={iconFor}
                     activeNoteId={focusedNoteId}
@@ -1177,7 +1185,7 @@ export function NotesWorkspace({
                     onExportFolder={openExport}
                     onOpenDeadLinks={openDeadLinks}
                   />
-                )}
+                </div>
                 <NotesVaultLayer onOpenNote={openInPlace} onOpenNoteInNewTab={openNote} onToday={openToday} />
                 <main className="flex min-w-0 flex-1 flex-col">
                   <div className="min-h-0 flex-1">

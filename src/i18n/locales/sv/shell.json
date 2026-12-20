@@ -75,12 +75,27 @@
     "insert": "Infoga",
     "project": "Projekt",
     "settings": "Inställningar",
-    "tools": "Verktyg"
+    "tools": "Verktyg",
+    "appearance": "Utseende",
+    "view": "Visa",
+    "navigation": "Gå till"
   },
   "commandPalette": {
     "empty": "Inga resultat hittades",
     "label": "Kommandopalett",
-    "placeholder": "Skriv ett kommando eller sök…"
+    "placeholder": "Skriv ett kommando eller sök…",
+    "favorites": "Favoriter",
+    "recent": "Senaste",
+    "run": "Kör kommando",
+    "choose": "Välj",
+    "actions": "Åtgärder",
+    "searchActions": "Sök efter åtgärder",
+    "addFavorite": "Lägg till i favoriter",
+    "removeFavorite": "Ta bort från favoriter",
+    "copyName": "Kopiera kommandonamn",
+    "changeShortcut": "Ändra kortkommando",
+    "back": "Tillbaka",
+    "searchChoices": "Sök"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Starta diktering",
       "keywords": "diktera diktering röst tal mikrofon transkribera"
+    },
+    "quick": {
+      "appTheme": "Byt apptema",
+      "appThemeNext": "Nästa apptema",
+      "editorTheme": "Byt tema för redigeraren",
+      "editorThemeNext": "Nästa tema för redigeraren",
+      "accent": "Byt accentfärg",
+      "language": "Byt gränssnittsspråk",
+      "languageSystem": "Följ systemet",
+      "zoomIn": "Zooma in",
+      "zoomOut": "Zooma ut",
+      "zoomReset": "Återställ zoom",
+      "fontBigger": "Öka redigerarens teckenstorlek",
+      "fontSmaller": "Minska redigerarens teckenstorlek",
+      "layout": "Byt layout",
+      "layoutEditor": "Endast redigerare",
+      "layoutSplit": "Redigerare och förhandsvisning",
+      "layoutPreview": "Endast förhandsvisning",
+      "showAssistant": "Visa assistenten",
+      "hideAssistant": "Dölj assistenten",
+      "wrapOn": "Slå på radbrytning",
+      "wrapOff": "Slå av radbrytning",
+      "settingsSection": "Öppna ett avsnitt i inställningarna",
+      "recentProject": "Öppna ett av de senaste projekten",
+      "library": "Gå till biblioteket"
     }
   },
   "community": {
@@ -1437,6 +1477,10 @@
     "exportTxt": "Exportera som oformaterad text (.txt)",
     "exporting": "Exporterar .{{format}}…",
     "exportingStep": "Exporterar .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layouter",
+      "saved": "Sparade layouter"
+    },
     "stopExport": "Stoppa",
     "forkFailed": "Det gick inte att förgrena projektet.",
     "forkProject": "Förgrena projektet",

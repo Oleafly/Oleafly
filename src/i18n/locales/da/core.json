@@ -227,14 +227,6 @@
     "zipSaveFailed": "Kunne ikke gemme ZIP-arkivet.",
     "zipSaved": "Gemte .zip"
   },
-  "inlineAi": {
-    "concise": "Gør kortere",
-    "expand": "Uddyb",
-    "fixSource": "Ret kilden",
-    "grammar": "Ret grammatik",
-    "improve": "Forbedr",
-    "translate": "Oversæt"
-  },
   "intelligence": {
     "analysisFailed": "Projektanalysen af den aktuelle revision mislykkedes.",
     "analyzing": "Projektindsigt analyserer den aktuelle revision.",

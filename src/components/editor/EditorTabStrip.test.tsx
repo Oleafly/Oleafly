@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { installContextMenuKey } from "@/lib/context-menu-key";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
+import { useLinkedTabsStore } from "@/store/linked-tabs";
 import { CloseAssistantTabsButton, EditorTabStrip } from "./EditorTabStrip";
 import { layOutStrip } from "@/lib/test-scroll-geometry";
 
@@ -194,6 +195,31 @@ describe("editor tab menu", () => {
 
     expect(visibleTabs()).toEqual(["intro.tex", "refs.bib"]);
     expect(useFilesStore.getState().assistantTabs).toEqual([]);
+  });
+});
+
+describe("linked folder tabs in the strip", () => {
+  beforeEach(() => {
+    useLinkedTabsStore.setState({
+      tabs: [
+        { id: "r1/data/survey.csv", projectId: "project", rootId: "r1", relativePath: "data/survey.csv", order: 5 },
+        { id: "r1/other.md", projectId: "elsewhere", rootId: "r1", relativePath: "other.md", order: 6 },
+      ],
+      active: null,
+    });
+  });
+
+  afterEach(() => useLinkedTabsStore.setState({ tabs: [], active: null }));
+
+  it("shows this project's linked tab by its file name, brings it forward, and closes it", () => {
+    renderStrip();
+    expect(screen.queryByText("other.md")).toBeNull();
+    fireEvent.click(screen.getByText("survey.csv"));
+    expect(useLinkedTabsStore.getState().active).toBe("r1/data/survey.csv");
+    expect(stripKeys().at(-1)).toBe("l:r1/data/survey.csv");
+    expect(document.querySelector("[data-active-tab]")).toHaveTextContent("survey.csv");
+    fireEvent.click(screen.getByRole("button", { name: shell.closeFile.replace("{{name}}", "survey.csv") }));
+    expect(useLinkedTabsStore.getState().tabs.map((tab) => tab.id)).toEqual(["r1/other.md"]);
   });
 });
 

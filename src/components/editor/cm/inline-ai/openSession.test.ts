@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { EditorState } from "@codemirror/state";
+import { EditorState, type TransactionSpec } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import {
   openInlineEdit,
@@ -49,8 +49,7 @@ describe("toggleInlineEdit", () => {
   beforeEach(() => useInlineEditStore.getState().reset());
 
   it("opens a session when none is active", () => {
-    const state = EditorState.create({ doc: "hello", selection: { anchor: 0, head: 5 } });
-    toggleInlineEdit({ state } as EditorView);
+    toggleInlineEdit(editorAt("hello", 0, 5));
     expect(useInlineEditStore.getState().session).toMatchObject({ from: 0, to: 5, original: "hello" });
   });
 
@@ -62,13 +61,17 @@ describe("toggleInlineEdit", () => {
 });
 
 function editorAt(doc: string, anchor: number, head = anchor, readOnly = false) {
-  return {
+  const editor = {
     state: EditorState.create({
       doc,
       selection: { anchor, head },
       extensions: EditorState.readOnly.of(readOnly),
     }),
-  } as EditorView;
+    dispatch(spec: TransactionSpec) {
+      editor.state = editor.state.update(spec).state;
+    },
+  };
+  return editor as unknown as EditorView;
 }
 
 describe("openInlineEdit", () => {
@@ -84,6 +87,13 @@ describe("openInlineEdit", () => {
     openInlineEdit(editorAt("first", 0, 5));
     openInlineEdit(editorAt("second", 0, 6));
     expect(useInlineEditStore.getState().session).toMatchObject({ original: "first", autoRun: false });
+  });
+
+  it("drops the selection to a caret at the end of the target, so it never covers the box", () => {
+    const view = editorAt("one\ntwo\nthree", 0, 8);
+    openInlineEdit(view);
+    expect(useInlineEditStore.getState().session).toMatchObject({ from: 0, to: 7, original: "one\ntwo" });
+    expect(view.state.selection.main).toMatchObject({ anchor: 7, head: 7 });
   });
 
   it("replaces a session that was withdrawn by someone else's edit", () => {
@@ -134,7 +144,12 @@ describe("openInlineEditWithInstruction settling", () => {
   beforeEach(() => useInlineEditStore.getState().reset());
 
   function liveEditor(doc: string, anchor: number, head: number) {
-    const editor = { state: EditorState.create({ doc, selection: { anchor, head } }) };
+    const editor = {
+      state: EditorState.create({ doc, selection: { anchor, head } }),
+      dispatch(spec: TransactionSpec) {
+        editor.state = editor.state.update(spec).state;
+      },
+    };
     const apply = (from: number, to: number, insert: string) => {
       editor.state = editor.state.update({ changes: { from, to, insert } }).state;
     };

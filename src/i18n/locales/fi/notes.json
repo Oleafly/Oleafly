@@ -164,7 +164,7 @@
   "document": {
     "writtenByAgent": "Kirjoittaja: {{agent}}",
     "writtenByYou": "Kirjoittaja: sinä",
-    "askAgent": "Kysy agentilta",
+    "askAi": "Kysy tekoälyltä",
     "addComment": "Lisää kommentti",
     "comments": "Kommentit",
     "addIcon": "Lisää kuvake",

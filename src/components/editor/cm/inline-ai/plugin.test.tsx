@@ -3,12 +3,18 @@ import { type ChangeSpec, EditorState, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { setEditorDocumentPath } from "@oleafly/editor";
 import { remoteChange } from "@oleafly/editor/collaboration";
-import { act, waitFor } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useInlineEditStore } from "@/store/inlineEdit";
 
 vi.mock("./InlineEditPanel", () => ({
-  InlineEditPanel: () => <div data-testid="inline-panel" />,
+  InlineEditPanel: () => (
+    <div data-testid="inline-panel">
+      <textarea aria-label={"Describe the change"} />
+      <button type="button">{"Send"}</button>
+      <span className="select-text">{"Couldn't reach the provider"}</span>
+    </div>
+  ),
 }));
 
 import { acceptInlineEdit, inlineDiffPlugin, rejectInlineEdit } from "./plugin";
@@ -76,6 +82,19 @@ describe("inline diff plugin", () => {
     await waitFor(() => expect(widget?.childElementCount).toBe(0));
   });
 
+  it("keeps a press on the panel's empty space from selecting the panel, but not a press on its fields", async () => {
+    open(0, 5, "hello");
+    const widget = view.dom.querySelector(".cm-inline-prompt") as HTMLElement;
+    await waitFor(() => expect(widget.querySelector("[data-testid='inline-panel']")).not.toBeNull());
+    const panel = widget.querySelector("[data-testid='inline-panel']") as HTMLElement;
+    expect(fireEvent.mouseDown(panel)).toBe(false);
+    expect(fireEvent.mouseDown(widget)).toBe(false);
+    expect(fireEvent.mouseDown(widget.querySelector("textarea") as HTMLElement)).toBe(true);
+    expect(fireEvent.mouseDown(widget.querySelector("button") as HTMLElement)).toBe(true);
+    expect(fireEvent.mouseDown(widget.querySelector(".select-text") as HTMLElement)).toBe(true);
+    act(() => useInlineEditStore.getState().reset());
+  });
+
   it("lets go of the selection once, when the proposal starts, so its colors can be seen", () => {
     act(() => view.dispatch({ selection: { anchor: 0, head: 11 } }));
     open(0, 11, "hello world");
@@ -87,18 +106,34 @@ describe("inline diff plugin", () => {
     expect(view.state.selection.main).toMatchObject({ from: 12, to: 18 });
   });
 
-  it("previews deletions and additions while streaming and reviewing", () => {
+  it("dims the target and streams the new text after it, then marks the words on review", () => {
     open(0, 11, "hello world");
     update({ phase: "streaming", proposed: "hello there" });
+    expect([...view.contentDOM.querySelectorAll(".cm-inline-fading")].map((node) => node.textContent)).toEqual([
+      "hello world",
+    ]);
+    expect([...view.contentDOM.querySelectorAll(".cm-inline-stream")].map((node) => node.textContent)).toEqual([
+      "hello there",
+    ]);
+    expect(view.contentDOM.querySelector(".cm-inline-del")).toBeNull();
+    update({ phase: "reviewing" });
     expect([...view.contentDOM.querySelectorAll(".cm-inline-del")].map((node) => node.textContent)).toEqual([
       "world",
     ]);
     expect([...view.contentDOM.querySelectorAll(".cm-inline-add")].map((node) => node.textContent)).toEqual([
       "there",
     ]);
-    update({ phase: "reviewing" });
-    expect(view.contentDOM.querySelectorAll(".cm-inline-del")).toHaveLength(1);
     expect(view.state.doc.toString()).toBe("hello world\nsecond line");
+  });
+
+  it("tints the target while asking and leaves a long edit to the side-by-side panel", () => {
+    open(0, 11, "hello world");
+    expect([...view.contentDOM.querySelectorAll(".cm-inline-target")].map((node) => node.textContent)).toEqual([
+      "hello world",
+    ]);
+    update({ phase: "reviewing", proposed: "a\nb\nc\nd" });
+    expect(view.contentDOM.querySelector(".cm-inline-del, .cm-inline-add")).toBeNull();
+    expect(view.contentDOM.querySelector(".cm-inline-target")?.textContent).toBe("hello world");
   });
 
   it("shows no diff before there is a proposal to compare", () => {
@@ -171,7 +206,8 @@ describe("pending range under other people's edits", () => {
     update({ phase: "streaming", proposed: "there" });
     remote({ from: 0, insert: "Oh, " });
     update({ proposed: "there!" });
-    expect(marked(".cm-inline-del")).toEqual(["world"]);
+    expect(marked(".cm-inline-fading")).toEqual(["world"]);
+    expect(marked(".cm-inline-stream")).toEqual(["there!"]);
   });
 
   it("keeps the card under the target line when lines are added above it", () => {

@@ -16,6 +16,7 @@ const cssModes = () => import("@codemirror/legacy-modes/mode/css");
 const xmlModes = () => import("@codemirror/legacy-modes/mode/xml");
 
 const parserLoaders: Record<string, ParserLoader> = {
+  bibtex: () => import("@oleafly/editor/bibtex").then(({ bibtexParser }) => bibtexParser as StreamParser<unknown>),
   c: () => clike().then(({ c }) => c),
   cpp: () => clike().then(({ cpp }) => cpp),
   csharp: () => clike().then(({ csharp }) => csharp),
@@ -56,6 +57,8 @@ const parserLoaders: Record<string, ParserLoader> = {
 
 const aliases: Record<string, string> = {
   bash: "shell",
+  bib: "bibtex",
+  biblatex: "bibtex",
   "c++": "cpp",
   cc: "cpp",
   cjs: "javascript",

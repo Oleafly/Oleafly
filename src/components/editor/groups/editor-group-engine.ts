@@ -21,6 +21,7 @@ import type { StripDock } from "@/components/layout/strip-reorder";
 import { groupMinimum, type SplitZone } from "@/components/layout/tab-group-room";
 import { readJson, removeKey, writeJson } from "@/lib/local-storage";
 import { useDiffStore } from "@/store/diff";
+import { useLinkedTabsStore } from "@/store/linked-tabs";
 import { editorGroupsStorageKey, selectEditorGroups, useEditorGroups } from "@/store/editor-groups";
 import { useFilesStore } from "@/store/files";
 import { useNoteTabsStore } from "@/store/note-tabs";
@@ -171,6 +172,9 @@ useDiffStore.subscribe((state, previous) => {
   if (state.diffs !== previous.diffs || state.activeKey !== previous.activeKey) syncEditorGroups();
 });
 useNoteTabsStore.subscribe((state, previous) => {
+  if (state.tabs !== previous.tabs || state.active !== previous.active) syncEditorGroups();
+});
+useLinkedTabsStore.subscribe((state, previous) => {
   if (state.tabs !== previous.tabs || state.active !== previous.active) syncEditorGroups();
 });
 useSettingsStore.subscribe((state, previous) => {

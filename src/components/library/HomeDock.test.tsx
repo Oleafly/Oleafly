@@ -131,16 +131,17 @@ describe("HomeDock", () => {
     expect(screen.getByTestId("home-theme-menu")).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("opens new project, search and settings from the dock", () => {
+  it("opens new project, the command palette and settings from the dock", () => {
     useFilesStore.setState({ projects: [{ id: "p1" }] as never });
-    useSettingsStore.setState({ newProjectOpen: false, searchOpen: false, settingsOpen: false });
+    useSettingsStore.setState({ newProjectOpen: false, paletteOpen: false, settingsOpen: false });
     render(<HomeDock />);
 
     fireEvent.click(screen.getByTestId("new-project"));
     fireEvent.click(screen.getByTestId("open-search"));
     fireEvent.click(screen.getByTestId("open-settings"));
 
-    expect(useSettingsStore.getState()).toMatchObject({ newProjectOpen: true, searchOpen: true, settingsOpen: true });
+    expect(useSettingsStore.getState()).toMatchObject({ newProjectOpen: true, paletteOpen: true, settingsOpen: true });
+    expect(screen.getByTestId("open-search")).toHaveAttribute("aria-keyshortcuts", "Control+K");
   });
 
   it("offers search only once there are projects", () => {

@@ -212,16 +212,14 @@ test("keys pressed in the detached window reach the main window, raise it when t
   await press("ControlOrMeta+k");
   await expect.poll(flags).toMatchObject({ paletteOpen: true });
   await expect.poll(raised).toBe(1);
-  await press("ControlOrMeta+Shift+f");
-  await expect.poll(flags).toMatchObject({ searchOpen: true });
   await press("ControlOrMeta+/");
   await expect.poll(flags).toMatchObject({ hotkeysOpen: true });
   await press("ControlOrMeta+b");
   await expect.poll(flags).toMatchObject({ showTree: false });
-  await expect.poll(raised).toBe(4);
+  await expect.poll(raised).toBe(3);
   await press("ControlOrMeta+Enter");
   await expect.poll(() => mainCall<number>(harness, "recompiles")).toBe(1);
-  expect(await raised()).toBe(4);
+  expect(await raised()).toBe(3);
 
   const zoomedTo = async (frame: string) => (await router(page)).zoomed.filter((entry) => entry.startsWith(`${frame} `)).at(-1);
   await press("ControlOrMeta+=");

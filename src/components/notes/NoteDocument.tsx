@@ -1241,7 +1241,7 @@ function NoteEditor({
               aria-keyshortcuts={ariaKeyShortcuts(askKey)}
               onClick={() => assistantRef.current?.quote(selectedText(editor, wholeNote))}
             >
-              {t(($) => $.notes.document.askAgent)}
+              {t(($) => $.notes.document.askAi)}
               <span aria-hidden className="text-muted-foreground">
                 {keyText(askKey)}
               </span>

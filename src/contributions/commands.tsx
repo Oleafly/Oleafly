@@ -745,6 +745,7 @@ export function registerPaletteCommands() {
     group: () => i18n.t(($) => $.shell.commandGroups.project),
     label: () => i18n.t(($) => $.shell.commands.newProject.label),
     icon: () => <FolderPlus className="size-4" />,
+    keys: () => shortcutKey("newProject"),
     order: 100,
     run: openNewProject,
   });

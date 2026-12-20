@@ -23,6 +23,7 @@ const ACTIONS: Readonly<Record<MainShortcut, () => unknown>> = {
   searchDocuments: () => settings().setSearchOpen(!settings().searchOpen),
   shortcutReference: () => settings().setHotkeysOpen(true),
   openSettings: () => settings().setSettingsOpen(true),
+  newProject: () => settings().setNewProjectOpen(true),
   toggleTerminal: () => settings().setTerminalOpen(!settings().terminalOpen),
   newTerminal: () => import("@/lib/terminal-open").then((terminals) => terminals.openNewTerminal()),
   toggleSidebar: () => settings().toggleTree(),
@@ -40,7 +41,7 @@ const ACTIONS: Readonly<Record<MainShortcut, () => unknown>> = {
   focusPreviousPart: () => cyclePaneFocus(true),
 };
 
-const ANYWHERE: ReadonlySet<MainShortcut> = new Set(["openSettings", "openFolder", "newWindow", "commandPalette", "searchDocuments", "shortcutReference"]);
+const ANYWHERE: ReadonlySet<MainShortcut> = new Set(["openSettings", "openFolder", "newProject", "newWindow", "commandPalette", "searchDocuments", "shortcutReference"]);
 
 export async function runMainShortcut(id: MainShortcut): Promise<boolean> {
   if (useTourStore.getState().activeTourId) return false;

@@ -20,11 +20,6 @@ export function usesOf(config: AppConfig | null, id: string): number {
   return config?.ai_saved_instruction_uses?.[id] ?? 0;
 }
 
-export function pickedInstructions(config: AppConfig | null, picked: readonly string[]): SavedInstruction[] {
-  const chosen = new Set(picked);
-  return savedInstructionsOf(config).filter((instruction) => chosen.has(instruction.id) && instruction.text.trim());
-}
-
 export function suggestInstructionName(text: string): string {
   const words = text.trim().split(/\s+/u).filter(Boolean);
   let name = "";

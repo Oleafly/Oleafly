@@ -12,13 +12,15 @@ import {
   figureGridRect,
   figureGridSource,
 } from "@oleafly/latex/figure-grid";
-import { latexColorToCss } from "@oleafly/latex";
+import { FIGURE_GRID_MARKER, latexColorToCss } from "@oleafly/latex";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
+import { HighlightedCode } from "@/components/ui/code-highlighter";
 import { ColorSwatch } from "@/components/ui/color-swatch";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { TickSlider } from "@/components/ui/tick-slider";
 import { latexGraphicsPath, suggestedFigureLabel } from "@/components/editor/figure-import";
 import { ProjectImagePicker, useAssetUrl } from "@/components/editor/figure-image-picker";
 import { TEXT_COLORS } from "@/components/editor/rich-text-controls";
@@ -183,7 +185,7 @@ function ZoomArea({
       onKeyDown={nudge}
     >
       {url ? (
-        <img ref={image} src={url} alt="" draggable={false} className="block max-h-64 max-w-full" />
+        <img ref={image} src={url} alt="" draggable={false} className="block max-h-96 max-w-full" />
       ) : (
         <span className="flex h-32 w-48 items-center justify-center">
           <ImageOff className="size-5 text-muted-foreground" aria-label={t(($) => $.editor.figureDialog.noPreview)} />
@@ -276,21 +278,21 @@ function GridOptions({
   };
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor="figure-grid-columns" className="text-sm">
-          {t(($) => $.editor.figureDialog.gridColumns)}
-        </label>
-        <Input
-          id="figure-grid-columns"
-          data-testid="figure-grid-columns"
-          type="number"
+      <fieldset>
+        <Legend>{t(($) => $.editor.figureDialog.gridColumns)}</Legend>
+        <TickSlider
+          label={t(($) => $.editor.figureDialog.gridColumns)}
+          testId="figure-grid-columns"
           min={1}
           max={MAX_COLUMNS}
+          step={1}
+          labelEvery={1}
           value={form.columns}
-          onChange={(event) => onChange({ columns: Math.max(1, Math.min(MAX_COLUMNS, Number(event.target.value) || 1)) })}
-          className="h-8 w-16"
+          onValueChange={(columns) => onChange({ columns })}
+          format={String}
+          className="w-full"
         />
-      </div>
+      </fieldset>
       <fieldset>
         <Legend>{t(($) => $.editor.figureDialog.width)}</Legend>
         <div className="flex flex-wrap gap-1">
@@ -412,6 +414,32 @@ function GridOptions({
   );
 }
 
+const MARKER_PAYLOAD = new RegExp(String.raw`(% ${FIGURE_GRID_MARKER}: \S{12})\S+`, "u");
+
+function GridSource({ source }: Readonly<{ source: string | null }>) {
+  const { t } = useTranslation(["common", "editor"]);
+  return (
+    <section className="min-w-0 @min-[72rem]:sticky @min-[72rem]:top-0 @min-[72rem]:col-start-1 @min-[72rem]:row-start-1 @min-[72rem]:self-start">
+      <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {t(($) => $.editor.figureDialog.gridSource)}
+      </h3>
+      {source === null ? (
+        <p className="rounded-xl border border-dashed border-border px-5 py-4 text-xs text-muted-foreground">
+          {t(($) => $.editor.figureDialog.gridSourceEmpty)}
+        </p>
+      ) : (
+        <CodeBlock
+          code={source}
+          preClassName="max-h-64 whitespace-pre-wrap [overflow-wrap:anywhere] @min-[72rem]:max-h-[calc(100dvh-18rem)]"
+          data-testid="figure-grid-source"
+        >
+          <HighlightedCode language="latex" source={source.replace(MARKER_PAYLOAD, "$1…")} />
+        </CodeBlock>
+      )}
+    </section>
+  );
+}
+
 export function FigureGridTab({
   spec,
   onCancel,
@@ -452,33 +480,37 @@ export function FigureGridTab({
 
   return (
     <>
-      <div className="grid max-h-[65vh] gap-5 overflow-y-auto px-5 py-4 sm:grid-cols-[minmax(0,1fr)_15rem]">
-        <section className="min-w-0 space-y-4">
-          <ProjectImagePicker selected={form.selected} multiple testId="figure-grid" onChoose={toggle} onImported={add} />
-          {form.selected.length > 0 ? (
-            <div
-              data-testid="figure-grid-preview"
-              className="grid gap-1"
-              style={{ gridTemplateColumns: `repeat(${gridColumns(form)}, minmax(0, 1fr))` }}
-            >
-              {form.selected.map((path) => (
-                <GridCell key={path} path={path} aspect={form.aspects[path] ?? 1} zoom={zoom} onAspect={measured} />
-              ))}
-            </div>
-          ) : null}
-          {zoom && first ? (
-            <ZoomArea path={first} rect={form.rect} color={form.color} hintId={hintId} onChange={(rect) => patch({ rect })} />
-          ) : null}
-          {form.selected.length > 0 ? (
-            <div>
-              <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t(($) => $.editor.figureDialog.gridSource)}
-              </h3>
-              <CodeBlock code={grid.source} preClassName="max-h-40" data-testid="figure-grid-source" />
-            </div>
-          ) : null}
-        </section>
-        <GridOptions form={form} rows={built.images.length} hintId={hintId} onChange={patch} />
+      <div className="@container min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className="grid gap-5 @min-[44rem]:grid-cols-[minmax(0,1fr)_17rem] @min-[72rem]:grid-cols-[22rem_minmax(0,1fr)_17rem]">
+          <section className="min-w-0 space-y-4 @min-[72rem]:col-start-2 @min-[72rem]:row-start-1">
+            <ProjectImagePicker
+              selected={form.selected}
+              multiple
+              testId="figure-grid"
+              className="h-[24rem]"
+              onChoose={toggle}
+              onImported={add}
+            />
+            {form.selected.length > 0 ? (
+              <div
+                data-testid="figure-grid-preview"
+                className="grid gap-1 rounded-md border border-border p-2"
+                style={{ gridTemplateColumns: `repeat(${gridColumns(form)}, minmax(0, 1fr))` }}
+              >
+                {form.selected.map((path) => (
+                  <GridCell key={path} path={path} aspect={form.aspects[path] ?? 1} zoom={zoom} onAspect={measured} />
+                ))}
+              </div>
+            ) : null}
+            {zoom && first ? (
+              <ZoomArea path={first} rect={form.rect} color={form.color} hintId={hintId} onChange={(rect) => patch({ rect })} />
+            ) : null}
+          </section>
+          <div className="min-w-0 @min-[44rem]:row-span-2 @min-[72rem]:col-start-3 @min-[72rem]:row-span-1 @min-[72rem]:row-start-1">
+            <GridOptions form={form} rows={built.images.length} hintId={hintId} onChange={patch} />
+          </div>
+          <GridSource source={form.selected.length > 0 ? grid.source : null} />
+        </div>
       </div>
       <DialogFooter className="border-t px-5 py-3">
         <div className="flex items-center gap-2">

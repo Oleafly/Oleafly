@@ -76,12 +76,27 @@
     "insert": "Insertar",
     "project": "Proyecto",
     "settings": "Ajustes",
-    "tools": "Herramientas"
+    "tools": "Herramientas",
+    "appearance": "Apariencia",
+    "view": "Vista",
+    "navigation": "Ir a"
   },
   "commandPalette": {
     "empty": "No se encontró ningún resultado",
     "label": "Paleta de comandos",
-    "placeholder": "Escribe un comando o busca…"
+    "placeholder": "Escribe un comando o busca…",
+    "favorites": "Favoritos",
+    "recent": "Recientes",
+    "run": "Ejecutar comando",
+    "choose": "Elegir",
+    "actions": "Acciones",
+    "searchActions": "Buscar acciones",
+    "addFavorite": "Añadir a favoritos",
+    "removeFavorite": "Quitar de favoritos",
+    "copyName": "Copiar el nombre del comando",
+    "changeShortcut": "Cambiar el atajo de teclado",
+    "back": "Atrás",
+    "searchChoices": "Buscar"
   },
   "commands": {
     "addCitation": {
@@ -453,6 +468,31 @@
     "startDictation": {
       "label": "Iniciar dictado",
       "keywords": "dictar dictado voz habla micrófono transcribir dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Cambiar el tema de la aplicación",
+      "appThemeNext": "Siguiente tema de la aplicación",
+      "editorTheme": "Cambiar el tema del editor",
+      "editorThemeNext": "Siguiente tema del editor",
+      "accent": "Cambiar el color de acento",
+      "language": "Cambiar el idioma de la interfaz",
+      "languageSystem": "Seguir el sistema",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "zoomReset": "Restablecer zoom",
+      "fontBigger": "Aumentar el tamaño de letra del editor",
+      "fontSmaller": "Reducir el tamaño de letra del editor",
+      "layout": "Cambiar la disposición",
+      "layoutEditor": "Solo editor",
+      "layoutSplit": "Editor y vista previa",
+      "layoutPreview": "Solo vista previa",
+      "showAssistant": "Mostrar el asistente",
+      "hideAssistant": "Ocultar el asistente",
+      "wrapOn": "Activar el ajuste de línea",
+      "wrapOff": "Desactivar el ajuste de línea",
+      "settingsSection": "Abrir una sección de ajustes",
+      "recentProject": "Abrir un proyecto reciente",
+      "library": "Ir a la biblioteca"
     }
   },
   "community": {
@@ -1457,6 +1497,10 @@
     "exportTxt": "Exportar como texto plano (.txt)",
     "exporting": "Exportando .{{format}}…",
     "exportingStep": "Exportando .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Disposiciones",
+      "saved": "Disposiciones guardadas"
+    },
     "stopExport": "Detener",
     "forkFailed": "No se pudo duplicar el proyecto.",
     "forkProject": "Duplicar el proyecto",

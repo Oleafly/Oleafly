@@ -2674,6 +2674,10 @@
         "description": "Skočit od kurzoru v editoru do zkompilovaného PDF.",
         "label": "Přejít do PDF"
       },
+      "newProject": {
+        "label": "Nový projekt",
+        "description": "Založit nový projekt ze šablony."
+      },
       "recompile": {
         "description": "Zkompilovat aktuální projekt a zobrazit jeho PDF.",
         "label": "Kompilovat znovu"

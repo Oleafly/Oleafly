@@ -2602,6 +2602,10 @@
         "description": "从编辑器光标跳转到编译后的 PDF。",
         "label": "跳转到 PDF"
       },
+      "newProject": {
+        "label": "新建项目",
+        "description": "从模板新建一个项目。"
+      },
       "recompile": {
         "description": "编译当前项目并显示其 PDF。",
         "label": "重新编译"

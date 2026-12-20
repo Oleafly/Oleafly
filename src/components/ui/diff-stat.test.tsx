@@ -26,6 +26,11 @@ describe("DiffStat", () => {
     expect(container.querySelector(".sr-only")).toHaveTextContent("Lines added: 1234. Lines removed: 12345.");
   });
 
+  it("says words instead of lines when it counts words", () => {
+    const { container } = render(<DiffStat added={9} removed={10} unit="words" />);
+    expect(container.querySelector(".sr-only")).toHaveTextContent("Words added: 9. Words removed: 10.");
+  });
+
   it("draws zero counts muted and the others in the contrast-safe diff text colours", () => {
     const { container, rerender } = render(<DiffStat added={0} removed={3} />);
     const { added, removed } = counts(container);

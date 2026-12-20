@@ -19,6 +19,22 @@ export function useModalLayer(open: boolean, restoreFocus = false): () => boolea
   return useCallback(() => idRef.current !== null && !modalCoordinator.isTop(idRef.current), []);
 }
 
+const TEXT_FIELD = [
+  "input:not([disabled]):not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='range'])",
+  "textarea:not([disabled])",
+  "select:not([disabled])",
+  "[contenteditable='true']",
+].join(",");
+
+export function initialFocusTarget(container: HTMLElement): HTMLElement {
+  if (container.matches("[data-modal-initial-focus]")) return container;
+  return (
+    container.querySelector<HTMLElement>("[data-modal-initial-focus]") ??
+    container.querySelector<HTMLElement>(TEXT_FIELD) ??
+    container
+  );
+}
+
 const FOCUSABLE = [
   "button:not([disabled])",
   "a[href]",
@@ -49,11 +65,7 @@ export function useModalAccessibility<T extends HTMLElement>(
       const dialog = dialogRef.current;
       if (!dialog) return;
       if (document.activeElement !== previouslyFocused && dialog.contains(document.activeElement)) return;
-      const initial = dialog.matches("[data-modal-initial-focus]")
-        ? dialog
-        : dialog.querySelector<HTMLElement>("[data-modal-initial-focus]")
-          ?? dialog.querySelector<HTMLElement>(FOCUSABLE);
-      (initial ?? dialog).focus({ preventScroll: true });
+      initialFocusTarget(dialog).focus({ preventScroll: true });
     });
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -77,7 +89,7 @@ export function useModalAccessibility<T extends HTMLElement>(
       }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (!dialog.contains(document.activeElement)) {
+      if (!dialog.contains(document.activeElement) || document.activeElement === dialog) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus({ preventScroll: true });
       } else if (event.shiftKey && document.activeElement === first) {

@@ -2626,6 +2626,10 @@
         "description": "Spring fra markøren i editoren til den kompilerede PDF.",
         "label": "Gå til PDF"
       },
+      "newProject": {
+        "label": "Nyt projekt",
+        "description": "Start et nyt projekt ud fra en skabelon."
+      },
       "recompile": {
         "description": "Kompiler det aktuelle projekt, og vis dets PDF.",
         "label": "Kompiler igen"

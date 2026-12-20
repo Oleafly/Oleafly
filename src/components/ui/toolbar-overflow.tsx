@@ -1,4 +1,4 @@
-import { ChevronDown, type LucideIcon, MoreHorizontal } from "lucide-react";
+import { ChevronDown, CircleEllipsis, type LucideIcon } from "lucide-react";
 import {
   type ComponentProps,
   type FocusEvent,
@@ -412,6 +412,7 @@ export function ToolbarMenuButton({
 export function ToolbarMore({
   label,
   hidden,
+  markActive,
   separated,
   compact,
   side,
@@ -424,6 +425,7 @@ export function ToolbarMore({
 }: Readonly<{
   label: string;
   hidden: readonly ToolbarControl[];
+  markActive?: boolean;
   tail?: ReactNode;
   separated?: boolean;
   compact?: boolean;
@@ -437,12 +439,12 @@ export function ToolbarMore({
   return (
     <ToolbarMenuButton
       label={label}
-      icon={<MoreHorizontal aria-hidden className="size-4" />}
+      icon={<CircleEllipsis aria-hidden className="size-4" />}
       chevron={false}
       compact={compact}
       align="end"
       side={side}
-      active={hidden.some((control) => control.active)}
+      active={markActive === true && hidden.some((control) => control.active)}
       badge={badge}
       open={open}
       onOpenChange={onOpenChange}
@@ -546,7 +548,7 @@ function ToolbarMenuRow({
         {children}
       </DropdownMenuItem>
     ) : (
-      <DropdownMenuCheckboxItem {...shared} checked={checked} indicator="end" className={cn("gap-2", checked && MENU_ACTIVE, waiting && MENU_WAITING)}>
+      <DropdownMenuCheckboxItem {...shared} checked={checked} indicator="end" mark="dot" className={cn("gap-2", checked && MENU_ACTIVE, waiting && MENU_WAITING)}>
         {children}
       </DropdownMenuCheckboxItem>
     );
@@ -703,6 +705,7 @@ export function ToolbarOverflow({
   onCloseAutoFocus,
   pushMenu,
   moreBadge,
+  markActive,
   showAllUntilMeasured,
   side,
   menuTail,
@@ -716,6 +719,7 @@ export function ToolbarOverflow({
     menuTail?: ReactNode;
     moreFirst?: boolean;
     moreBadge?: (hidden: readonly ToolbarControl[]) => ReactNode;
+    markActive?: boolean;
     separated?: boolean;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
@@ -734,6 +738,7 @@ export function ToolbarOverflow({
     <ToolbarMore
       label={label}
       hidden={hidden}
+      markActive={markActive}
       separated={separated}
       side={side}
       badge={moreBadge?.(hidden)}

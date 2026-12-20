@@ -179,8 +179,8 @@ writing, and the right one is about the file.
 - Words: the words in the open file. With text selected it reads
   `12 of 967 words`. The count waits until you stop typing for 400 ms and
   runs when the app is idle. Files over 500,000 characters get no count. A
-  click opens the Project info panel from the toolbar's info button, or next
-  to the word count when that button isn't on screen.
+  click opens the Project info panel above the word count, whatever kind of
+  file is open.
 - Spelling and Proofreading: the number of spelling issues and of grammar
   and style issues in the open file. They show only when there is something to
   report. A click selects the next issue in the editor, or opens the spelling
@@ -273,8 +273,11 @@ document, or the one in the project root, or next to the main document when
 neither exists.
 
 Every toolbar action writes ordinary LaTeX into the document, in Visual mode
-exactly as in Code mode. Insert figure opens a dialog to choose an image from
-the project or import one from disk, then set its width, caption and label.
+exactly as in Code mode. Insert figure opens a dialog where you choose an image
+from the project or import one, then set its width, caption and label. Type
+part of a file or folder name in the search box to narrow the list. The Grid
+tab puts several images side by side. A slider sets the number of columns, and
+the LaTeX the grid writes is shown, highlighted, as you build it.
 
 Markdown files keep the rich-text visual editor they have always had.
 

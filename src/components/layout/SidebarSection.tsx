@@ -161,7 +161,7 @@ export function SidebarSection({
       <div
         data-section-header={id}
         className={cn(
-          "flex h-9 shrink-0 items-center pr-2 transition-colors hover:bg-sidebar-accent focus-within:bg-sidebar-accent",
+          "flex h-9 shrink-0 items-center pr-2 transition-colors hover:bg-primary/20 focus-within:bg-sidebar-accent",
           open && "border-b border-sidebar-border/65",
           reorder?.dragging === id && "bg-sidebar-accent",
         )}

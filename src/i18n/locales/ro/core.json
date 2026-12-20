@@ -231,14 +231,6 @@
     "zipSaveFailed": "Arhiva ZIP nu a putut fi salvată.",
     "zipSaved": "Arhiva .zip a fost salvată"
   },
-  "inlineAi": {
-    "concise": "Fă mai concis",
-    "expand": "Dezvoltă",
-    "fixSource": "Repară sursa",
-    "grammar": "Corectează gramatica",
-    "improve": "Îmbunătățește",
-    "translate": "Tradu"
-  },
   "intelligence": {
     "analysisFailed": "Analiza proiectului pentru revizia curentă a eșuat.",
     "analyzing": "Inteligența de proiect analizează revizia curentă.",

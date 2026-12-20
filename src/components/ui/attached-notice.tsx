@@ -64,7 +64,7 @@ export interface AttachedNoticeItem {
   readonly title: string;
   readonly description?: string;
   readonly summary?: ReactNode;
-  readonly stat?: { readonly added: number; readonly removed: number };
+  readonly stat?: { readonly added: number; readonly removed: number; readonly unit?: "lines" | "words" };
   readonly count?: string;
   readonly body?: ReactNode;
   readonly minimizable?: boolean;
@@ -254,11 +254,21 @@ function NoticeMenuEntry({ item }: Readonly<{ item: AttachedNoticeMenuItem }>) {
 }
 
 function NoticeMenu({ menu, disabled }: Readonly<{ menu: AttachedNoticeMenu; disabled: boolean }>) {
+  const [open, setOpen] = useState(false);
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <Tooltip label={menu.label} side="top">
         <DropdownMenuTrigger asChild disabled={disabled}>
-          <Button type="button" variant="outline" size="icon-compact" aria-label={menu.label} data-testid={menu.testId}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-compact"
+            aria-label={menu.label}
+            data-testid={menu.testId}
+            onClick={(event) => {
+              if (event.detail === 0) setOpen((shown) => !shown);
+            }}
+          >
             <Ellipsis aria-hidden />
           </Button>
         </DropdownMenuTrigger>
@@ -309,7 +319,7 @@ function ApprovalNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
                   {summary}
                 </span>
               )}
-              {item.stat && <DiffStat added={item.stat.added} removed={item.stat.removed} />}
+              {item.stat && <DiffStat added={item.stat.added} removed={item.stat.removed} unit={item.stat.unit} />}
               {detail && (
                 <TooltipIconButton
                   label={open ? detail.hideLabel : detail.showLabel}

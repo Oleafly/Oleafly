@@ -584,6 +584,17 @@ describe("AttachedNoticeStack approval layout", () => {
     expect(always).toHaveBeenCalledOnce();
   });
 
+  it("opens the menu from a click with no pointer press behind it", () => {
+    render(
+      <AttachedNoticeStack
+        items={[approval({ menu: { label: "More approval options", testId: "more", items: [{ id: "x", label: "X", onSelect: vi.fn() }] } })]}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("more"), { detail: 0 });
+    expect(screen.getByRole("menuitem", { name: "X" })).toBeInTheDocument();
+  });
+
   it("disables every answer while one is in flight and marks the strip busy", () => {
     render(
       <AttachedNoticeStack

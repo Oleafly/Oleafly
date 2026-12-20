@@ -163,7 +163,7 @@
   "document": {
     "writtenByAgent": "由 {{agent}} 撰寫",
     "writtenByYou": "由你撰寫",
-    "askAgent": "詢問代理程式",
+    "askAi": "詢問 AI",
     "addComment": "新增評論",
     "comments": "評論",
     "addIcon": "新增圖示",

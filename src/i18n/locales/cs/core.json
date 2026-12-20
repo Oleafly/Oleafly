@@ -235,14 +235,6 @@
     "zipSaveFailed": "Archiv ZIP se nepodařilo uložit.",
     "zipSaved": "Uloženo .zip"
   },
-  "inlineAi": {
-    "concise": "Zkrátit",
-    "expand": "Rozvést",
-    "fixSource": "Opravit zdroj",
-    "grammar": "Opravit gramatiku",
-    "improve": "Vylepšit",
-    "translate": "Přeložit"
-  },
   "intelligence": {
     "analysisFailed": "Analýza projektu pro aktuální revizi selhala.",
     "analyzing": "Inteligence projektu analyzuje aktuální revizi.",

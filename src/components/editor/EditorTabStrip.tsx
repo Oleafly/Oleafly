@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { FIRST_GROUP } from "@oleafly/workspace/groups";
 import type { GroupNode } from "@oleafly/workspace/layout";
-import { NotebookPen, Sparkles, X } from "lucide-react";
+import { Link2, NotebookPen, Sparkles, X } from "lucide-react";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { type StripDock, useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
@@ -23,6 +23,7 @@ import { SidebarCollapseToggle } from "@/components/layout/WorkspaceControls";
 import { SIDEWAYS_FADE, type SidewaysScrollActive, useSidewaysScroll } from "@/hooks/use-sideways-scroll";
 import { useFilesStore } from "@/store/files";
 import { useDiffStore, type DiffSide, type OpenDiff } from "@/store/diff";
+import { activeLinkedTab, type LinkedTab, linkedTabsFor, useLinkedTabsStore } from "@/store/linked-tabs";
 import { activeNoteTab, editsAsMarkdown, noteTabsFor, useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
 import { isMarkdownFile, noteFileFacts, noteFileStem } from "@/lib/project-notes";
@@ -30,7 +31,15 @@ import { logError } from "@/lib/log";
 import { basename } from "@/lib/path-utils";
 import { cn } from "@/lib/utils";
 import { FileTabStatus } from "./FileTabStatus";
-import { closeAssistantTabs, closeEditorTab, editorTabKey, editorTabs, reorderEditorTabs, type EditorTab } from "./editor-tabs";
+import {
+  closeAssistantTabs,
+  closeEditorTab,
+  editorTabKey,
+  editorTabs,
+  focusLinkedTab,
+  reorderEditorTabs,
+  type EditorTab,
+} from "./editor-tabs";
 
 const DIFF_TAB_SIDE_LABEL = {
   working: "diffWorkingTree",
@@ -244,6 +253,21 @@ const DiffTab = memo(function DiffTab({
   );
 });
 
+const LinkedFileTab = memo(function LinkedFileTab({
+  linked,
+  active,
+  closeLabel,
+  ...drag
+}: Readonly<TabDrag & { linked: LinkedTab; active: boolean; closeLabel: string }>) {
+  const tab = useMemo<EditorTab>(() => ({ kind: "linked", id: linked.id, linked, order: linked.order }), [linked]);
+  return (
+    <EditorTabItem {...drag} tab={tab} active={active} closeLabel={closeLabel} onActivate={() => focusLinkedTab(linked.id)}>
+      <Link2 aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      {basename(linked.relativePath)}
+    </EditorTabItem>
+  );
+});
+
 const PersonalNoteTab = memo(function PersonalNoteTab({
   id,
   order,
@@ -305,7 +329,13 @@ export function EditorTabStrip({
     () => (notesOn ? noteTabsFor({ tabs: allNotes }, projectId) : []),
     [allNotes, notesOn, projectId],
   );
-  const all = useMemo(() => editorTabs(openTabs, tabOrder, diffs, notes), [openTabs, tabOrder, diffs, notes]);
+  const allLinked = useLinkedTabsStore((s) => s.tabs);
+  const activeLinked = useLinkedTabsStore((s) => activeLinkedTab(s, projectId)?.id ?? null);
+  const linked = useMemo(() => linkedTabsFor({ tabs: allLinked }, projectId), [allLinked, projectId]);
+  const all = useMemo(
+    () => editorTabs(openTabs, tabOrder, diffs, notes, linked),
+    [openTabs, tabOrder, diffs, notes, linked],
+  );
   const tabs = useMemo(() => {
     if (!group) return all;
     const byKey = new Map(all.map((tab) => [editorTabKey(tab), tab]));
@@ -314,6 +344,7 @@ export function EditorTabStrip({
   let front: string | null = null;
   if (group) front = group.active;
   else if (activeNote !== null) front = editorTabKey({ kind: "note", id: activeNote });
+  else if (activeLinked !== null) front = editorTabKey({ kind: "linked", id: activeLinked });
   else if (diffFocused && activeKey !== null) front = editorTabKey({ kind: "diff", id: activeKey });
   else if (activePath !== null) front = editorTabKey({ kind: "file", id: activePath });
   const keys = useMemo(() => tabs.map(editorTabKey), [tabs]);
@@ -346,6 +377,17 @@ export function EditorTabStrip({
     }
     if (tab.kind === "note") {
       return <PersonalNoteTab {...drag(tab)} key={`n:${tab.id}`} id={tab.id} order={tab.order} active={active} />;
+    }
+    if (tab.kind === "linked") {
+      return (
+        <LinkedFileTab
+          {...drag(tab)}
+          key={`l:${tab.id}`}
+          linked={tab.linked}
+          active={active}
+          closeLabel={t(($) => $.editor.shell.closeFile, { name: basename(tab.linked.relativePath) })}
+        />
+      );
     }
     return (
       <DiffTab

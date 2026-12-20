@@ -63,8 +63,10 @@ export function SearchField({
         aria-controls={controls}
         aria-activedescendant={activeDescendant}
         onKeyDown={(event) => {
+          const claimed = event.defaultPrevented;
           onKeyDown?.(event);
-          if (event.defaultPrevented || !clearOnEscape || event.key !== "Escape" || value === "" || isImeEnter(event)) {
+          const taken = event.defaultPrevented && !claimed;
+          if (taken || !clearOnEscape || event.key !== "Escape" || value === "" || isImeEnter(event)) {
             return;
           }
           event.preventDefault();

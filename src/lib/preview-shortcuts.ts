@@ -35,6 +35,7 @@ export const PREVIEW_SHORTCUT_ROUTES = {
   startDictation: SURFACE,
   toggleZenMode: MAIN,
   openFolder: MAIN,
+  newProject: MAIN,
   newWindow: MAIN_BEHIND,
   zoomIn: WINDOW,
   zoomOut: WINDOW,

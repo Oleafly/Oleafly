@@ -164,7 +164,7 @@
   "document": {
     "writtenByAgent": "Geschrieben von {{agent}}",
     "writtenByYou": "Von Ihnen geschrieben",
-    "askAgent": "Agenten fragen",
+    "askAi": "KI fragen",
     "addComment": "Kommentar hinzufügen",
     "comments": "Kommentare",
     "addIcon": "Symbol hinzufügen",

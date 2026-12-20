@@ -19,7 +19,7 @@ const badgeVariants = cva(
         primaryGhost:
           "border-primary/20 bg-primary/10 text-primary",
         countTint:
-          "border-primary/20 bg-primary/10 text-[color-mix(in_oklab,var(--primary)_82%,black)] dark:border-transparent dark:bg-muted dark:text-muted-foreground",
+          "border-primary/20 bg-primary/10 text-[color-mix(in_oklab,var(--primary)_82%,black)] dark:border-primary/30 dark:bg-primary/15 dark:text-[color-mix(in_oklab,var(--primary)_70%,white)]",
         success:
           "border-transparent bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
         warning:

@@ -43,6 +43,27 @@ async function open() {
 }
 
 describe("Select", () => {
+  it("marks the chosen item with a dot instead of a check when asked", async () => {
+    render(
+      <Select value="b" onValueChange={vi.fn()}>
+        <SelectTrigger aria-label={LABEL}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {["a", "b"].map((value) => (
+            <SelectItem key={value} indicator="dot" value={value}>
+              {value.toUpperCase()}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>,
+    );
+    const list = await open();
+    const chosen = list.querySelector("[role='option'][data-state='checked']");
+    expect(chosen?.querySelector("svg.lucide-circle")).not.toBeNull();
+    expect(chosen).toHaveClass("pl-8");
+  });
+
   it("opens above every dialog layer", async () => {
     render(<Fruits onEnter={vi.fn()} onQuery={vi.fn()} />);
     expect(await open()).toHaveClass("z-[130]");

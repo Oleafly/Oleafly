@@ -223,14 +223,6 @@
     "zipSaveFailed": "ZIP アーカイブを保存できませんでした。",
     "zipSaved": ".zip を保存しました"
   },
-  "inlineAi": {
-    "concise": "簡潔にする",
-    "expand": "詳しくする",
-    "fixSource": "ソースを直す",
-    "grammar": "文法を直す",
-    "improve": "改善する",
-    "translate": "翻訳する"
-  },
   "intelligence": {
     "analysisFailed": "現在のリビジョンのプロジェクト解析に失敗しました。",
     "analyzing": "プロジェクトインテリジェンスが現在のリビジョンを解析しています。",

@@ -2650,6 +2650,10 @@
         "description": "Passer du curseur de l'éditeur au PDF compilé.",
         "label": "Aller au PDF"
       },
+      "newProject": {
+        "label": "Nouveau projet",
+        "description": "Commencer un nouveau projet à partir d’un modèle."
+      },
       "recompile": {
         "description": "Compiler le projet actuel et afficher son PDF.",
         "label": "Recompiler"

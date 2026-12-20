@@ -38,17 +38,26 @@ it is not a second document model.
   Settings searches the ACP registry, and you can register your own.
 - Work without an API key. Pick a CLI agent as the model for Tools, and Paper
   Review, inline edits, Fix with AI in the diagram composer and the citation
-  scan's ranking use it when no provider is set up. Ask AI, Generators and the selection menu hand their prompt to the
+  scan's ranking use it when no provider is set up. Ask AI and Generators hand their prompt to the
   assistant you're using, so the CLI assistant gets it while it's the one
   open, and so does Oleafly's assistant when it has no provider and a CLI
   agent is connected. A hand-off with images still goes to Oleafly's
   assistant. Before any provider is set up, **Use a CLI agent** on the
   assistant's start screen, or in a note's assistant, switches to one.
+- Select text and click **Ask AI**, or press ⌘L, to edit it in place. The box
+  that opens under the selection is the assistant's message box, with the same
+  model and effort pickers. Inline edits remember their own model, so switching
+  it there changes nothing else. Pick an action or type what you want. A short
+  edit is marked in the text, a longer one shows Original and Revised side by
+  side, and typing in the box again refines it into a new version.
+  **Find references** searches Crossref, OpenAlex, Semantic Scholar, arXiv and
+  PubMed for papers on the selected text, then adds the ones you tick to your
+  bibliography and cites them.
 - Save edit instructions you use often, such as "Keep the original
   formatting", in Settings > AI > Instructions or with **Save instruction** in
-  the inline AI box. Pick one or more under **Ask AI** and they go with what
-  you type or the preset you pick, or run on their own. The ones you use most
-  come first. Inline edits also follow your Custom instructions.
+  the **…** menu of an inline edit. They're listed under the actions in the
+  inline AI box and after `/`, with the ones you use most first. Inline edits
+  also follow your Custom instructions.
 - Chat prompt shortcuts for **Friendly** and **Fire** paper review (mentor-style
   feedback and strict Reviewer #2 critique of the current document).
 - Point at the PDF. With PDF review turned on in Settings > Appearance > PDF Preview,

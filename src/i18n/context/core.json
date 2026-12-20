@@ -49,14 +49,6 @@
     "systemDefault": "Font picker option meaning the operating system's own font is used",
     "terminalDefault": "Font picker option meaning the terminal's own default font stack is used"
   },
-  "inlineAi": {
-    "concise": "Inline editor action that shortens the selected text",
-    "expand": "Inline editor action that adds detail to the selected text, not a tree expand",
-    "fixSource": "Inline editor action that repairs LaTeX or Typst syntax in the selection",
-    "grammar": "Inline editor action that corrects spelling and grammar in the selection",
-    "improve": "Inline editor action that rewrites the selected text more clearly",
-    "translate": "Inline editor action that translates the selected text into English"
-  },
   "intelligence": {
     "disposed": "Shown when the analysis worker was already shut down before the request",
     "disposedDuringRequest": "Shown when the analysis worker shut down while the request was in flight",

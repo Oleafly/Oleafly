@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Circle } from "lucide-react";
 
 import { usePointerCloseFocus } from "@/components/ui/dropdown-menu";
 import { cn, FROSTED } from "@/lib/utils";
@@ -199,7 +199,7 @@ const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
     icon?: React.ReactNode;
-    indicator?: "left" | "right-circle";
+    indicator?: "left" | "right-circle" | "dot";
     trailing?: React.ReactNode;
     description?: React.ReactNode;
   }
@@ -211,18 +211,19 @@ const SelectItem = React.forwardRef<
       .join("")}
     className={cn(
       "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 text-sm [overflow-wrap:anywhere] focus:bg-primary/20 focus:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      indicator === "left" ? "pl-8 pr-2" : "pl-2 pr-8",
+      indicator === "right-circle" ? "pl-2 pr-8" : "pl-8 pr-2",
       className
     )}
     {...props}
   >
-    {indicator === "left" ? (
+    {indicator === "right-circle" ? null : (
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <CheckBadge />
+          {indicator === "dot" ? <Circle aria-hidden className="size-2 fill-primary text-primary" /> : <CheckBadge />}
         </SelectPrimitive.ItemIndicator>
       </span>
-    ) : (
+    )}
+    {indicator === "right-circle" && (
       <span className="absolute right-2 flex h-4 w-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
           <CheckBadge />

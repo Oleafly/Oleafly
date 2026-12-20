@@ -939,11 +939,11 @@ describe("NoteToolbar in a narrow panel", () => {
     expect(within(openMore()).getByText("1 word")).toBeInTheDocument();
   });
 
-  it("shows the tint of the marks that are on, in the bar's More menu and on its button", () => {
+  it("marks the marks that are on in the bar's More menu and leaves its button untinted", () => {
     layout(0);
     const { editor } = mount("The **mask** ratio");
     select(editor, 6, 6);
-    expect(button(enNotes.toolbar.moreFormatting)).toHaveClass("bg-primary/10");
+    expect(button(enNotes.toolbar.moreFormatting)).not.toHaveClass("bg-primary/10");
     const menu = openMore();
     expect(within(menu).getByRole("menuitemcheckbox", { name: /Bold/u })).toHaveClass("bg-primary/10");
     expect(within(menu).getByRole("menuitemcheckbox", { name: /Italic/u })).not.toHaveClass("bg-primary/10");

@@ -15,8 +15,15 @@
     "title": "Indsæt figur",
     "description": "Vælg et billede fra projektet, eller importer et, og angiv derefter bredde, figurtekst og etiket.",
     "projectImages": "Billeder i projektet",
+    "searchLabel": "Søg i projektets billeder",
+    "searchPlaceholder": "Søg på fil- eller mappenavn",
+    "searchCount": "{{shown}} af {{total}}",
+    "noMatchTitle": "Ingen billeder matcher \"{{query}}\"",
+    "noMatchDescription": "Søgningen gælder fil- og mappenavne",
+    "clearSearch": "Ryd søgningen",
+    "projectFolder": "Projektmappe",
     "noProjectImages": "Projektet har endnu ingen billeder. Importer et fra disken for at komme i gang.",
-    "importFromDisk": "Importer fra disken…",
+    "import": "Importer",
     "importing": "Importerer…",
     "imageFilter": "Billeder",
     "importFailed": "Billedet kunne ikke importeres.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Udsnit ved siden af",
     "gridZoomBelow": "Udsnit nedenunder",
     "gridZoomColor": "Boksfarve",
-    "gridSource": "LaTeX-kilde"
+    "gridSource": "LaTeX-kilde",
+    "gridSourceEmpty": "Vælg billeder for at se LaTeX-kilden til gitteret"
   },
   "tableToolbar": {
     "label": "Tabelværktøjer",
@@ -410,13 +418,7 @@
     "typstFailed": "Typst kunne ikke gengive denne ligning ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Spørg AI",
-    "paraphrase": "Omskriv",
-    "improveWriting": "Forbedr teksten",
-    "fixGrammar": "Ret grammatik og stil",
-    "expand": "Uddyb og udbyg",
-    "findReferences": "Find referencer",
-    "customPrompt": "Beskriv ændringen…"
+    "askAi": "Spørg AI"
   },
   "versioning": {
     "dismiss": "Luk versionering",
@@ -525,7 +527,7 @@
     "unavailable": "Analyse af citationer er ikke tilgængelig.",
     "noMatches": "Ingen citationer i projektet matcher.",
     "noEntries": "Der er endnu ingen poster i litteraturlisten i dette projekt.",
-    "addNew": "Find og tilføj en ny citation…",
+    "addNew": "Find og tilføj en ny citation",
     "duplicate": "dublet {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Fra dit Zotero-bibliotek"
@@ -534,16 +536,10 @@
     "failed": "AI-fuldførelse mislykkedes: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Beskriv ændringen…  (Shift+Enter for ny linje)",
     "promptPlaceholderShort": "Beskriv ændringen…",
-    "close": "Luk",
-    "thinking": "Tænker…",
-    "stop": "Stop",
-    "submit": "Send",
     "accept": "Accepter",
     "reject": "Afvis",
     "retry": "Prøv igen",
-    "openInAgent": "Fortsæt i AI-assistenten med alle projektets værktøjer",
     "openInChat": "Åbn i chat",
     "resultLabel": "Foreslået ændring",
     "noChange": "Ingen ændring. AI'en returnerede den samme tekst.",
@@ -552,7 +548,39 @@
     "withdrawn": "En anden har redigeret teksten, så forslaget kan ikke længere bruges.",
     "setUpProvider": "Sæt en AI-udbyder op",
     "setUpProviderHint": "Tilføj en API-nøgle eller lokal Ollama, eller vælg en kommandolinjeagent som model til Værktøjer, for at bruge AI-rettelser direkte i teksten.",
-    "openAiSettings": "Åbn Indstillinger → AI"
+    "openAiSettings": "Åbn Indstillinger → AI",
+    "actions": {
+      "improve": "Forbedr teksten",
+      "grammar": "Ret grammatik og stavning",
+      "shorter": "Gør teksten kortere",
+      "expand": "Uddyb med flere detaljer",
+      "paraphrase": "Omskriv",
+      "translate": "Oversæt til engelsk",
+      "fixSource": "Ret {{engine}}-fejl",
+      "references": "Find referencer"
+    },
+    "selectionLine": "{{file}}, linje {{line}}",
+    "selectionLines": "{{file}}, linje {{from}}-{{to}}",
+    "refinePlaceholder": "Finjuster denne ændring…",
+    "version": "Version {{current}} af {{total}}",
+    "previousVersion": "Forrige version",
+    "nextVersion": "Næste version",
+    "copyRevised": "Kopiér revideret tekst",
+    "original": "Original",
+    "revised": "Revideret",
+    "references": {
+      "choosingTerms": "Vælger søgeord…",
+      "searching": "Søger efter {{query}}…",
+      "found_one": "{{count}} artikel om {{query}}",
+      "found_other": "{{count}} artikler om {{query}}",
+      "inBibliography": "I {{file}}",
+      "insert_one": "Indsæt {{count}} citation",
+      "insert_other": "Indsæt {{count}} citationer",
+      "searchAgain": "Søg igen",
+      "none": "Ingen artikler fundet om {{query}}. Markér mindre tekst, og prøv igen.",
+      "failed": "Søgningen mislykkedes. {{message}}"
+    },
+    "more": "Flere redigeringsmuligheder"
   },
   "savedInstructions": {
     "label": "Gemte instruktioner",

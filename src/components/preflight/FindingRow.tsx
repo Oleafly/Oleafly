@@ -43,7 +43,7 @@ export const FindingRow = memo(function FindingRow({ finding }: { finding: Findi
     <div className="rounded-md border border-sidebar-border bg-black/[0.03] dark:bg-background">
       <button type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-start gap-2 rounded-md px-2.5 py-2 text-left hover:bg-sidebar-accent"
+        className="flex w-full items-start gap-2 rounded-md px-2.5 py-2 text-left hover:bg-primary/20"
       >
         <Icon className={cn("mt-0.5 size-4 shrink-0", sev.color)} />
         <span className="min-w-0 flex-1">

@@ -114,7 +114,9 @@
   },
   "diffStat": {
     "added": "新增行数：{{lines}}。",
-    "removed": "删除行数：{{lines}}。"
+    "removed": "删除行数：{{lines}}。",
+    "wordsAdded": "新增字词数：{{words}}。",
+    "wordsRemoved": "删除字词数：{{words}}。"
   },
   "paneSplit": {
     "needsWidth": "加宽面板才能拆分",

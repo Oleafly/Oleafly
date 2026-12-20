@@ -1,38 +1,51 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getConfig, setConfig as saveConfig } from "@/lib/tauri";
-import {
-  effectiveProviderKeys,
-  pickActiveProvider,
-} from "@/lib/ai-providers";
-import { aiFeaturesReady, cliAgentRoute } from "@/lib/ai-route";
-import { i18n } from "@/i18n";
-import { configuredModelGroups } from "@/lib/ai-model-groups";
-import { instructionBlock, runInlineCompletion } from "@/lib/ai-inline";
-import { logError } from "@/lib/log";
-import { addSavedInstruction, recordSavedInstructionUse } from "@/features/saved-instructions";
-import {
-  canSaveMore,
-  hasSavedText,
-  pickedInstructions,
-  rankSavedInstructions,
-} from "@/lib/saved-instructions";
-import { notifyError } from "@/lib/toast";
-import { useProviderConfig } from "@/hooks/use-provider-config";
-import { useInlineEditStore } from "@/store/inlineEdit";
-import { useSettingsStore } from "@/store/settings";
-import { listOllamaModels } from "@/lib/ollama";
+import { Wand2 } from "lucide-react";
+import { friendlyHint } from "@/components/ai/chat-errors";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { SAVED_INSTRUCTIONS_TARGET } from "@/components/settings/ai-settings-navigation";
-import { AiChrome, AiMark } from "@/components/ai/AiChrome";
+import { Button } from "@/components/ui/button";
+import { addSavedInstruction, recordSavedInstructionUse } from "@/features/saved-instructions";
 import { handoffToAssistant } from "@/features/assistant-handoff";
+import { useProviderConfig } from "@/hooks/use-provider-config";
+import { instructionBlock, runInlineCompletion } from "@/lib/ai-inline";
+import { writeClipboardText } from "@/lib/clipboard";
+import { logError } from "@/lib/log";
+import { canSaveMore, hasSavedText, rankSavedInstructions, suggestInstructionName } from "@/lib/saved-instructions";
+import type { DocumentEngineDescriptor, SavedInstruction } from "@/lib/tauri";
+import { notifyError } from "@/lib/toast";
+import { cn, FROSTED } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
+import { useInlineEditStore } from "@/store/inlineEdit";
+import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
+import { inlineActionsFor, type InlineAction } from "./actions";
+import { DiffErrorBar, DiffNoticeBar } from "./DiffActionBar";
+import { isLongEdit } from "./diff-ranges";
+import { InlineComposer } from "./InlineComposer";
+import { InlineReferences } from "./InlineReferences";
+import { InlineCompare, InlineReviewStrip } from "./InlineReview";
 import { acceptInlineEdit, rejectInlineEdit } from "./plugin";
-import { NAMING_SELECTOR, PromptPopover } from "./PromptPopover";
-import { DiffActionBar, DiffErrorBar, DiffNoticeBar } from "./DiffActionBar";
+import { useInlineModel } from "./use-inline-model";
 
-const ELSEWHERE = `${NAMING_SELECTOR}, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]`;
+const ELSEWHERE = `[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]`;
+const CONTEXT_BEFORE = 1500;
+const CONTEXT_AFTER = 600;
+const HANDOFF_CHARS = 4000;
+
+const ENGINE_NAMES: Readonly<Record<string, string>> = { latex: "LaTeX", typst: "Typst", markdown: "Markdown" };
+
+interface LastRun {
+  readonly instruction: string;
+  readonly label: string;
+  readonly previous: string | undefined;
+}
+
+const OWN_ENTER = "button, a[href], select, [role='button'], [role='menuitem'], [role='option'], [role='tab']";
+
+function enterBelongsToFocus(event: KeyboardEvent): boolean {
+  return event.target instanceof Element && event.target.closest(OWN_ENTER) !== null;
+}
 
 function keyBelongsElsewhere(event: KeyboardEvent): boolean {
   const target = event.target;
@@ -41,8 +54,53 @@ function keyBelongsElsewhere(event: KeyboardEvent): boolean {
   return host !== null && !host.contains(getEditorView()?.dom ?? null);
 }
 
+const KIND_TAG = /^\[([a-z_]+)\]\s*/u;
+
+function plainError(error: unknown): string {
+  const raw = (error instanceof Error ? error.message : String(error)).trim();
+  const kind = KIND_TAG.exec(raw)?.[1];
+  return friendlyHint(raw, undefined, "settings", kind) ?? raw.replace(KIND_TAG, "");
+}
+
 function withoutFinalBreak(text: string): string {
   return text.endsWith("\n") ? text.slice(0, -1) : text;
+}
+
+function engineName(engine: DocumentEngineDescriptor | undefined): string | null {
+  return engine ? (ENGINE_NAMES[engine.source_format] ?? null) : null;
+}
+
+function currentEngine(): DocumentEngineDescriptor | undefined {
+  const files = useFilesStore.getState();
+  return files.engineLoaded ? files.engine : undefined;
+}
+
+function surroundings(from: number, to: number): { before: string; after: string } | undefined {
+  const view = getEditorView();
+  if (!view) return undefined;
+  const doc = view.state.doc;
+  return {
+    before: doc.sliceString(Math.max(0, from - CONTEXT_BEFORE), from),
+    after: doc.sliceString(to, Math.min(doc.length, to + CONTEXT_AFTER)),
+  };
+}
+
+interface SelectionLines {
+  readonly file: string;
+  readonly first: number;
+  readonly last: number;
+}
+
+function selectionLines(from: number, to: number): SelectionLines | null {
+  const view = getEditorView();
+  const path = useFilesStore.getState().activePath;
+  if (!view || !path) return null;
+  const doc = view.state.doc;
+  return {
+    file: path.split("/").pop() ?? path,
+    first: doc.lineAt(Math.min(from, doc.length)).number,
+    last: doc.lineAt(Math.min(to, doc.length)).number,
+  };
 }
 
 function SetUpProviderCard({ onOpenSettings }: Readonly<{ onOpenSettings: () => void }>) {
@@ -52,45 +110,41 @@ function SetUpProviderCard({ onOpenSettings }: Readonly<{ onOpenSettings: () => 
     buttonRef.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <AiChrome
-      className="w-full"
-      contentClassName="ai-surface-elevated p-3 text-popover-foreground"
-    >
-      <p className="flex items-center gap-1.5 text-sm font-medium">
-        <AiMark /> {t(($) => $.editor.inlineAi.setUpProvider)}
+    <div className={cn("whitespace-normal rounded-composer border p-4 font-sans text-popover-foreground", FROSTED)}>
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <Wand2 aria-hidden className="size-4 text-primary" />
+        {t(($) => $.editor.inlineAi.setUpProvider)}
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {t(($) => $.editor.inlineAi.setUpProviderHint)}
-      </p>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={onOpenSettings}
-        className="mt-2 rounded-md border-2 border-transparent bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:border-primary-foreground"
-      >
+      <p className="mt-1 text-xs text-muted-foreground">{t(($) => $.editor.inlineAi.setUpProviderHint)}</p>
+      <Button ref={buttonRef} size="compact" className="mt-3" onClick={onOpenSettings}>
         {t(($) => $.editor.inlineAi.openAiSettings)}
-      </button>
-    </AiChrome>
+      </Button>
+    </div>
   );
 }
 
 export function InlineEditPanel() {
   const { t } = useTranslation(["common", "editor"]);
   const session = useInlineEditStore((s) => s.session);
-  const picked = useInlineEditStore((s) => s.picked);
   const { config } = useProviderConfig();
-  const providerReady = config ? aiFeaturesReady(config) : true;
-  const [ollamaModels, setOllamaModels] = useState<string[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const lastRun = useRef<LastRun | null>(null);
+  const [since, setSince] = useState<number | null>(null);
+  const [working, setWorking] = useState("");
 
-  useEffect(() => {
-    const host = config?.ai_keys?.ollama;
-    if (!host) {
-      setOllamaModels([]);
-      return;
-    }
-    void listOllamaModels(host).then(setOllamaModels).catch(() => setOllamaModels([]));
-  }, [config?.ai_keys?.ollama]);
+  const reset = useCallback(() => useInlineEditStore.getState().reset(), []);
+  const openSettings = useCallback(
+    (scrollTarget: string | null = null) => {
+      reset();
+      const settings = useSettingsStore.getState();
+      if (scrollTarget) settings.setSettingsScrollTarget(scrollTarget);
+      settings.setSettingsInitialSection("ai");
+      settings.setSettingsOpen(true);
+    },
+    [reset],
+  );
+  const busy = session?.phase === "streaming";
+  const choice = useInlineModel(busy, openSettings);
 
   useEffect(() => {
     return () => {
@@ -105,86 +159,109 @@ export function InlineEditPanel() {
     abortRef.current = null;
   }, [session?.phase]);
 
-  const saved = rankSavedInstructions(config);
-  const chosen = pickedInstructions(config, picked);
-  const chosenIds = chosen.map((instruction) => instruction.id);
-
-  const reset = () => useInlineEditStore.getState().reset();
   const close = () => {
+    abortRef.current?.abort();
     reset();
     getEditorView()?.focus();
   };
-  const stop = () => {
-    abortRef.current?.abort();
-    close();
-  };
   const accept = () => {
-    const v = getEditorView();
-    if (v) acceptInlineEdit(v);
+    const view = getEditorView();
+    if (view) acceptInlineEdit(view);
   };
   const reject = () => {
-    const v = getEditorView();
-    if (v) rejectInlineEdit(v);
+    const view = getEditorView();
+    if (view) rejectInlineEdit(view);
   };
-  const retry = () =>
-    useInlineEditStore.setState((st) =>
-      st.session ? { session: { ...st.session, phase: "prompting", proposed: "" } } : st,
-    );
   const dismiss = () => {
     const phase = useInlineEditStore.getState().session?.phase;
-    if (phase === "streaming") stop();
-    else if (phase === "reviewing") reject();
+    if (phase === "reviewing") reject();
     else close();
   };
 
-  const run = async (preset?: string) => {
+  const run = async (instruction: string, label: string, previous?: string) => {
     const s = useInlineEditStore.getState().session;
-    if (!s) return;
-    const instruction = [preset?.trim(), s.instruction.trim()].filter(Boolean).join("\n");
-    const standing = pickedInstructions(config, useInlineEditStore.getState().picked);
-    if (!instruction && standing.length === 0) return;
+    if (!s || !instruction.trim()) return;
+    lastRun.current = { instruction, label, previous };
     const store = useInlineEditStore.getState();
-    store.setInstruction(instruction);
     const view = getEditorView();
     const original = view ? view.state.sliceDoc(s.from, s.to) : s.original;
     store.startStreaming(original);
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    if (standing.length > 0) {
-      recordSavedInstructionUse(standing.map((entry) => entry.id)).catch((e: unknown) => {
-        void logError("ai", e);
-      });
-    }
+    setSince(Date.now());
+    setWorking(label);
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
     try {
       await runInlineCompletion({
-        engine: useFilesStore.getState().engineLoaded
-          ? useFilesStore.getState().engine
-          : undefined,
+        engine: currentEngine(),
         instruction,
-        saved: standing.map((entry) => entry.text),
         preferences: config?.ai_system_prompt,
         selection: original,
-        signal: ctrl.signal,
+        previous,
+        context: surroundings(s.from, s.to),
+        model: choice.model,
+        effort: choice.effort,
+        signal: controller.signal,
         onToken: (full) => useInlineEditStore.getState().appendProposed(full),
       });
-      if (!ctrl.signal.aborted) useInlineEditStore.getState().finishReviewing();
-    } catch (e) {
-      if (!ctrl.signal.aborted) {
-        void logError("ai", e);
-        useInlineEditStore.getState().fail(String((e as Error)?.message ?? e));
+      if (!controller.signal.aborted) useInlineEditStore.getState().finishReviewing();
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        void logError("ai", error);
+        useInlineEditStore.getState().fail(plainError(error));
       }
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setSince(null);
     }
+  };
+
+  const stop = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSince(null);
+    useInlineEditStore.getState().backToPrompt();
+  };
+
+  const runAction = (action: InlineAction) => {
+    if (action.references) {
+      useInlineEditStore.getState().findReferences();
+      return;
+    }
+    void run(action.instruction, action.label(engineName(currentEngine())));
+  };
+
+  const runSaved = (instruction: SavedInstruction) => {
+    recordSavedInstructionUse([instruction.id]).catch((error: unknown) => {
+      void logError("ai", error);
+    });
+    void run(instruction.text, instruction.name);
+  };
+
+  const submit = () => {
+    const s = useInlineEditStore.getState().session;
+    if (!s) return;
+    const typed = s.instruction.trim();
+    if (!typed) return;
+    void run(typed, typed, s.phase === "reviewing" ? s.proposed : undefined);
+  };
+
+  const retry = () => {
+    const last = lastRun.current;
+    if (last) void run(last.instruction, last.label, last.previous);
+    else useInlineEditStore.getState().backToPrompt();
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `run` reads the live store; re-creating the effect on its identity would re-fire the request.
   useEffect(() => {
     if (!session?.autoRun || session.phase !== "prompting") return;
-    if (!providerReady || !config) return;
+    if (!choice.loaded || !choice.ready) return;
+    const instruction = session.instruction;
     useInlineEditStore.setState((st) =>
-      st.session ? { session: { ...st.session, autoRun: false } } : st,
+      st.session ? { session: { ...st.session, autoRun: false, instruction: "" } } : st,
     );
-    void run();
-  }, [session?.autoRun, session?.phase, session?.instruction, providerReady, config]);
+    void run(instruction, instruction);
+  }, [session?.autoRun, session?.phase, choice.loaded, choice.ready]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-subscribes on each session change; handlers read the live store/view.
   useEffect(() => {
@@ -192,11 +269,19 @@ export function InlineEditPanel() {
     const onKey = (e: KeyboardEvent) => {
       if (useTourStore.getState().activeTourId) return;
       if (keyBelongsElsewhere(e)) return;
+      const phase = useInlineEditStore.getState().session?.phase;
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        dismiss();
-      } else if (e.key === "Enter" && useInlineEditStore.getState().session?.phase === "reviewing") {
+        if (phase === "streaming") stop();
+        else dismiss();
+      } else if (
+        e.key === "Enter" &&
+        !e.shiftKey &&
+        phase === "reviewing" &&
+        !enterBelongsToFocus(e) &&
+        !useInlineEditStore.getState().session?.instruction.trim()
+      ) {
         e.preventDefault();
         e.stopPropagation();
         accept();
@@ -208,147 +293,139 @@ export function InlineEditPanel() {
 
   if (!session) return null;
 
-  const openSettings = (scrollTarget: string | null) => {
-    reset();
-    const settings = useSettingsStore.getState();
-    if (scrollTarget) settings.setSettingsScrollTarget(scrollTarget);
-    settings.setSettingsInitialSection("ai");
-    settings.setSettingsOpen(true);
-  };
+  const saved = rankSavedInstructions(config);
+  const engine = engineName(currentEngine());
+  const lastInstruction = lastRun.current?.instruction.trim() ?? "";
+  const canSave =
+    config !== null &&
+    lastInstruction !== "" &&
+    lastRun.current?.label === lastInstruction &&
+    !hasSavedText(config, lastInstruction) &&
+    canSaveMore(config);
 
-  const saveInstruction = async (name: string) => {
-    const text = useInlineEditStore.getState().session?.instruction.trim() ?? "";
-    if (!text) return;
+  const saveInstruction = async () => {
     try {
-      const added = await addSavedInstruction(name, text);
-      if (!added) return;
-      const store = useInlineEditStore.getState();
-      if (store.session?.instruction.trim() === text) store.setInstruction("");
-      if (!store.picked.includes(added.id)) store.togglePicked(added.id);
-    } catch (e) {
-      notifyError("ai", e, t(($) => $.editor.savedInstructions.saveFailed));
+      await addSavedInstruction(suggestInstructionName(lastInstruction), lastInstruction);
+    } catch (error) {
+      notifyError("ai", error, t(($) => $.editor.savedInstructions.saveFailed));
     }
   };
 
-  const typed = session.instruction.trim();
-  const canSave = config !== null && typed !== "" && !hasSavedText(config, typed) && canSaveMore(config);
-
-  const openInAgent = () => {
+  const openInChat = () => {
     const s = useInlineEditStore.getState().session;
     if (!s) return;
-    const texts = pickedInstructions(config, useInlineEditStore.getState().picked).map((entry) => entry.text);
-    const instruction = s.instruction.trim() || (texts.length > 0 ? "" : "(no instruction)");
-    const original = s.original.slice(0, 4000);
-    const proposed = s.proposed.slice(0, 4000);
     const prompt = [
       "Continue this inline edit with full project tools (read/write/compile/verify).",
       "",
-      instructionBlock(instruction, texts),
+      instructionBlock(lastRun.current?.instruction ?? "(no instruction)"),
       "",
       "Original selection:",
       "```",
-      original,
+      s.original.slice(0, HANDOFF_CHARS),
       "```",
-      proposed
-        ? ["", "Proposed rewrite so far:", "```", proposed, "```"].join("\n")
-        : "",
-      "",
-      "Please improve or finish this change across the project as needed, then compile if relevant.",
+      s.proposed ? ["", "Proposed rewrite so far:", "```", s.proposed.slice(0, HANDOFF_CHARS), "```"].join("\n") : "",
     ]
       .filter(Boolean)
       .join("\n");
-    handoffToAssistant(prompt, { autoSend: true });
+    handoffToAssistant(prompt, { autoSend: false });
     reset();
   };
 
-  const selectModel = async (providerId: string, modelId: string) => {
-    const current = await getConfig();
-    const next = { ...current, ai_provider: providerId, ai_model: modelId };
-    await saveConfig(next);
-    window.dispatchEvent(new CustomEvent("oleafly:ai-config-changed", { detail: next }));
+  const copyRevised = () => {
+    const proposed = useInlineEditStore.getState().session?.proposed ?? "";
+    writeClipboardText(proposed).catch((error: unknown) => {
+      void logError("clipboard", error);
+    });
   };
 
-  // With no API provider, inline edits go to the CLI agent picked for Tools,
-  // which is chosen there rather than here.
-  const agentRoute = config ? cliAgentRoute(config) : null;
-  const agentGroup = agentRoute
-    ? {
-        id: agentRoute.provider_id,
-        name: agentRoute.agent,
-        models: [{
-          id: agentRoute.model_id,
-          name: agentRoute.model_id === "default"
-            ? i18n.t(($) => $.researchTools.converterModel.agentDefaultModel)
-            : agentRoute.model_id,
-        }],
-      }
-    : null;
-  const configuredActive = config && !agentRoute ? pickActiveProvider(config) : null;
-  const active = agentRoute
-    ? { providerId: agentRoute.provider_id, modelId: agentRoute.model_id }
-    : configuredActive;
-  const configuredGroups = config && !agentRoute
-    ? configuredModelGroups(
-        {
-          keys: effectiveProviderKeys(config),
-          customProviders: config.ai_custom_providers ?? [],
-          providerModels: config.ai_provider_models ?? {},
-        },
-        {
-          liveOllama: ollamaModels,
-          keep: active ? { providerId: active.providerId, modelId: active.modelId } : undefined,
-        },
-      )
-    : [];
-  const modelGroups = agentGroup ? [agentGroup] : configuredGroups;
+  const chipFor = (from: number, to: number): string | null => {
+    const lines = selectionLines(from, to);
+    if (!lines) return null;
+    return lines.first === lines.last
+      ? t(($) => $.editor.inlineAi.selectionLine, { file: lines.file, line: lines.first })
+      : t(($) => $.editor.inlineAi.selectionLines, { file: lines.file, from: lines.first, to: lines.last });
+  };
+
+  const composer = (placeholder: string, chip: string | null, actions: readonly InlineAction[] | null) => (
+    <InlineComposer
+      chip={chip}
+      value={session.instruction}
+      onChange={(value) => useInlineEditStore.getState().setInstruction(value)}
+      onSubmit={submit}
+      placeholder={placeholder}
+      busy={busy}
+      since={since}
+      working={working}
+      onStop={stop}
+      onClose={close}
+      picker={choice.picker}
+      effortControl={choice.effortControl}
+      actions={actions}
+      engine={engine}
+      saved={actions ? saved : []}
+      onAction={runAction}
+      onSaved={runSaved}
+      onManageSaved={() => openSettings(SAVED_INSTRUCTIONS_TARGET)}
+    />
+  );
 
   const renderPanel = () => {
     if (session.phase === "withdrawn") {
       return <DiffNoticeBar message={t(($) => $.editor.inlineAi.withdrawn)} onDismiss={close} />;
     }
-    if (!providerReady) {
-      return <SetUpProviderCard onOpenSettings={() => openSettings(null)} />;
-    }
+    if (!choice.ready) return <SetUpProviderCard onOpenSettings={() => openSettings()} />;
     if (session.phase === "error") {
       return <DiffErrorBar message={session.error ?? ""} onRetry={retry} onDismiss={close} />;
+    }
+    if (session.phase === "references") {
+      return (
+        <InlineReferences
+          selection={session.original}
+          doc={() => getEditorView()?.state.doc.toString() ?? ""}
+          to={session.to}
+          model={choice.model}
+          effort={choice.effort}
+          onClose={close}
+          onInserted={() => {
+            reset();
+            getEditorView()?.focus();
+          }}
+        />
+      );
     }
     if (session.phase === "reviewing" && withoutFinalBreak(session.proposed) === withoutFinalBreak(session.original)) {
       return <DiffNoticeBar message={t(($) => $.editor.inlineAi.noChange)} onRetry={retry} onDismiss={reject} />;
     }
     if (session.phase === "reviewing") {
+      const long = isLongEdit(session.original, session.proposed);
       return (
-        <DiffActionBar
-          onAccept={accept}
-          onReject={reject}
-          onRetry={retry}
-          onOpenInAgent={openInAgent}
-        />
+        <>
+          <InlineReviewStrip
+            original={session.original}
+            proposed={session.proposed}
+            version={session.version}
+            versions={session.versions.length}
+            onAccept={accept}
+            onReject={reject}
+            onRetry={retry}
+            onShowVersion={(index) => useInlineEditStore.getState().showVersion(index)}
+            onContinue={openInChat}
+            onCopy={copyRevised}
+            onSave={canSave ? () => void saveInstruction() : undefined}
+          />
+          {long ? <InlineCompare original={session.original} proposed={session.proposed} /> : null}
+          <div className={long ? "mt-2" : undefined}>
+            {composer(t(($) => $.editor.inlineAi.refinePlaceholder), null, null)}
+          </div>
+        </>
       );
     }
-    return (
-      <PromptPopover
-        instruction={session.instruction}
-        onInstruction={(v) => useInlineEditStore.getState().setInstruction(v)}
-        onSubmit={() => void run()}
-        onPreset={(instr) => void run(instr)}
-        onClose={dismiss}
-        streaming={session.phase === "streaming"}
-        onStop={stop}
-        providerId={active?.providerId ?? ""}
-        modelId={active?.modelId ?? ""}
-        modelGroups={modelGroups}
-        onModelChange={(providerId, modelId) => {
-          if (!agentRoute) void selectModel(providerId, modelId);
-        }}
-        saved={saved}
-        picked={chosenIds}
-        onToggleSaved={(id) => useInlineEditStore.getState().togglePicked(id)}
-        canSave={canSave}
-        onSave={(name) => void saveInstruction(name)}
-        onManage={() => openSettings(SAVED_INSTRUCTIONS_TARGET)}
-      />
+    return composer(
+      t(($) => $.editor.inlineAi.promptPlaceholderShort),
+      chipFor(session.from, session.to),
+      session.phase === "prompting" ? inlineActionsFor(engine) : null,
     );
   };
 
-  return <div className="my-1 w-full">{renderPanel()}</div>;
+  return <div className="max-w-[48rem] whitespace-normal py-1.5 pr-4 font-sans">{renderPanel()}</div>;
 }

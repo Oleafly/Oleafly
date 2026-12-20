@@ -13,7 +13,6 @@ import {
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { useFigureDialogStore } from "@/store/figure-dialog";
 import { suggestedFigureLabel } from "@/components/editor/figure-import";
@@ -388,22 +387,25 @@ export function FigureDialog() {
 
   const single = (
     <>
-      <div className="grid gap-5 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_15rem]">
-        <section className="min-w-0">
+      <div className="@container min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className="grid gap-5 @min-[44rem]:h-full @min-[44rem]:grid-cols-[minmax(0,1fr)_17rem]">
           <ProjectImagePicker
             selected={selected ? [selected] : []}
             multiple={false}
             testId="figure-dialog"
+            className="h-[26rem] min-w-0 @min-[44rem]:h-auto"
             onChoose={choose}
             onImported={(paths) => choose(paths[0])}
           />
-        </section>
-        <FigureOptions
-          form={form}
-          onChange={patch}
-          imageOnly={edit !== null && language !== "typst"}
-          language={language}
-        />
+          <div className="min-w-0 @min-[44rem]:min-h-0 @min-[44rem]:overflow-y-auto">
+            <FigureOptions
+              form={form}
+              onChange={patch}
+              imageOnly={edit !== null && language !== "typst"}
+              language={language}
+            />
+          </div>
+        </div>
       </div>
       <DialogFooter className="border-t px-5 py-3 sm:justify-between">
         {edit ? (
@@ -440,7 +442,11 @@ export function FigureDialog() {
   if (edit?.grid) content = grid;
   else if (edit === null && language === "latex") {
     content = (
-      <Tabs value={tab} onValueChange={(value) => setTab(value === "grid" ? "grid" : "single")}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value === "grid" ? "grid" : "single")}
+        className="flex min-h-0 flex-1 flex-col"
+      >
         <div className="px-5 pt-3">
           <TabsList size="sm">
             <TabsTrigger value="single">{t(($) => $.editor.figureDialog.tabSingle)}</TabsTrigger>
@@ -449,8 +455,12 @@ export function FigureDialog() {
             </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="single">{single}</TabsContent>
-        <TabsContent value="grid">{grid}</TabsContent>
+        <TabsContent value="single" className="flex min-h-0 flex-1 flex-col">
+          {single}
+        </TabsContent>
+        <TabsContent value="grid" className="flex min-h-0 flex-1 flex-col">
+          {grid}
+        </TabsContent>
       </Tabs>
     );
   }
@@ -459,7 +469,7 @@ export function FigureDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         data-testid="figure-dialog"
-        className={cn("max-w-2xl gap-0 p-0", gridView && "max-w-3xl")}
+        className="flex h-[min(52rem,calc(100dvh-2rem))] max-w-7xl flex-col gap-0 p-0"
         onCloseAutoFocus={(event) => {
           if (insertedRef.current) event.preventDefault();
         }}

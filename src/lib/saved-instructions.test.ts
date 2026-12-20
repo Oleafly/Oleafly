@@ -4,7 +4,6 @@ import {
   canSaveMore,
   hasSavedText,
   newSavedInstruction,
-  pickedInstructions,
   rankSavedInstructions,
   SAVED_INSTRUCTION_LIMITS,
   suggestInstructionName,
@@ -30,13 +29,6 @@ describe("saved instructions", () => {
     expect(rankSavedInstructions(null)).toEqual([]);
     expect(usesOf(config({ ai_saved_instruction_uses: { keep: 2 } }), "keep")).toBe(2);
     expect(usesOf(config(), "keep")).toBe(0);
-  });
-
-  it("returns the picked instructions that still exist and have text, in saved order", () => {
-    const blank = { id: "blank", name: "Blank", text: "  " };
-    const cfg = config({ ai_saved_instructions: [keep, quotes, blank] });
-    expect(pickedInstructions(cfg, ["quotes", "gone", "keep", "blank"])).toEqual([keep, quotes]);
-    expect(pickedInstructions(null, ["keep"])).toEqual([]);
   });
 
   it("suggests a short name from the first words of the text", () => {

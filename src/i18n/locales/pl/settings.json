@@ -2674,6 +2674,10 @@
         "description": "Przeskocz od kursora w edytorze do skompilowanego PDF.",
         "label": "Przejdź do PDF"
       },
+      "newProject": {
+        "label": "Nowy projekt",
+        "description": "Rozpocznij nowy projekt na podstawie szablonu."
+      },
       "recompile": {
         "description": "Skompiluj bieżący projekt i pokaż jego PDF.",
         "label": "Kompiluj ponownie"

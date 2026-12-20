@@ -116,7 +116,9 @@
   },
   "diffStat": {
     "added": "Righe aggiunte: {{lines}}.",
-    "removed": "Righe rimosse: {{lines}}."
+    "removed": "Righe rimosse: {{lines}}.",
+    "wordsAdded": "Parole aggiunte: {{words}}.",
+    "wordsRemoved": "Parole rimosse: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Allarga il pannello per dividerlo",

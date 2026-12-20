@@ -318,8 +318,8 @@ language servers, and edits made by an AI agent. This work logs through
 app already shows status, like the status bar or the log pane. When a service
 such as a language server fails, it retries in the background without telling
 the user. If the language server is not installed yet, the Project info panel
-offers a Set up button. A dot on the panel's toolbar button shows that setup is
-waiting.
+has a Set up button, and a dot on the status bar's word count shows that setup
+is waiting.
 
 Two background failures can lose the user's work: a failed autosave and a
 checkpoint that could not be saved. Each one gets a single toast per project for

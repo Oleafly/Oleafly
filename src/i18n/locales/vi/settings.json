@@ -2602,6 +2602,10 @@
         "description": "Nhảy từ con trỏ trình biên tập đến PDF đã biên dịch.",
         "label": "Đi tới PDF"
       },
+      "newProject": {
+        "label": "Dự án mới",
+        "description": "Bắt đầu một dự án mới từ mẫu."
+      },
       "recompile": {
         "description": "Biên dịch dự án hiện tại và hiện PDF của nó.",
         "label": "Biên dịch lại"

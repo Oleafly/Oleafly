@@ -117,7 +117,9 @@
   },
   "diffStat": {
     "added": "Додано рядків: {{lines}}.",
-    "removed": "Вилучено рядків: {{lines}}."
+    "removed": "Вилучено рядків: {{lines}}.",
+    "wordsAdded": "Додано слів: {{words}}.",
+    "wordsRemoved": "Вилучено слів: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Розширте панель, щоб розділити її",

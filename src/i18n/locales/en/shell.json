@@ -75,12 +75,27 @@
     "insert": "Insert",
     "project": "Project",
     "settings": "Settings",
-    "tools": "Tools"
+    "tools": "Tools",
+    "appearance": "Appearance",
+    "view": "View",
+    "navigation": "Go to"
   },
   "commandPalette": {
     "empty": "No results found",
     "label": "Command Palette",
-    "placeholder": "Type a command or search…"
+    "placeholder": "Type a command or search…",
+    "favorites": "Favorites",
+    "recent": "Recent",
+    "run": "Run command",
+    "choose": "Choose",
+    "actions": "Actions",
+    "searchActions": "Search for actions",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "copyName": "Copy command name",
+    "changeShortcut": "Change keyboard shortcut",
+    "back": "Back",
+    "searchChoices": "Search"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Start dictation",
       "keywords": "dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Change app theme",
+      "appThemeNext": "Next app theme",
+      "editorTheme": "Change editor theme",
+      "editorThemeNext": "Next editor theme",
+      "accent": "Change accent color",
+      "language": "Change interface language",
+      "languageSystem": "Match the system",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Reset zoom",
+      "fontBigger": "Increase editor font size",
+      "fontSmaller": "Decrease editor font size",
+      "layout": "Change layout",
+      "layoutEditor": "Editor only",
+      "layoutSplit": "Editor and preview",
+      "layoutPreview": "Preview only",
+      "showAssistant": "Show assistant",
+      "hideAssistant": "Hide assistant",
+      "wrapOn": "Turn line wrap on",
+      "wrapOff": "Turn line wrap off",
+      "settingsSection": "Open a settings section",
+      "recentProject": "Open a recent project",
+      "library": "Go to library"
     }
   },
   "community": {
@@ -1437,6 +1477,10 @@
     "exportTxt": "Export as Plain text (.txt)",
     "exporting": "Exporting .{{format}}…",
     "exportingStep": "Exporting .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layouts",
+      "saved": "Saved layouts"
+    },
     "stopExport": "Stop",
     "forkFailed": "Couldn't fork the project.",
     "forkProject": "Fork project",

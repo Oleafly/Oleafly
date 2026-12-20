@@ -235,14 +235,6 @@
     "zipSaveFailed": "Nie udało się zapisać archiwum ZIP.",
     "zipSaved": "Zapisano plik .zip"
   },
-  "inlineAi": {
-    "concise": "Skróć",
-    "expand": "Rozwiń treść",
-    "fixSource": "Popraw kod źródłowy",
-    "grammar": "Popraw gramatykę",
-    "improve": "Ulepsz",
-    "translate": "Przetłumacz"
-  },
   "intelligence": {
     "analysisFailed": "Analiza bieżącej wersji projektu nie powiodła się.",
     "analyzing": "Analiza projektu przetwarza bieżącą wersję.",

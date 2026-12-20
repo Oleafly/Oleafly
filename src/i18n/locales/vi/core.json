@@ -223,14 +223,6 @@
     "zipSaveFailed": "Không lưu được tệp ZIP.",
     "zipSaved": "Đã lưu .zip"
   },
-  "inlineAi": {
-    "concise": "Làm gọn",
-    "expand": "Mở rộng",
-    "fixSource": "Sửa mã nguồn",
-    "grammar": "Sửa ngữ pháp",
-    "improve": "Cải thiện",
-    "translate": "Dịch"
-  },
   "intelligence": {
     "analysisFailed": "Phân tích dự án ở bản sửa đổi hiện tại thất bại.",
     "analyzing": "Bộ phân tích dự án đang phân tích bản sửa đổi hiện tại.",

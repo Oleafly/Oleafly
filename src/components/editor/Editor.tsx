@@ -9,7 +9,7 @@ import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { Group, Panel, Separator, type GroupImperativeHandle, type Layout } from "react-resizable-panels";
 import { registerEditorMutationOwner } from "@/lib/editor-mutation-lease";
-import { Info, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
 import { EditorContextMenu } from "./EditorContextMenu";
@@ -22,9 +22,10 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getEditorView, wrapSelection } from "./cm/controller";
 import { editorKeyTaken, runMarkdownFormatting } from "./markdown-keymap";
 import { useFilesStore } from "@/store/files";
-import { isManagedProjectPath, isReadOnlyLink } from "@/lib/project-paths";
 import { inWidgetControl } from "@/lib/field-history";
 import { ChangedOnDiskBanner } from "./ChangedOnDiskBanner";
+import { ReadOnlyFileNotice, useReadOnlyFileKind } from "./ReadOnlyFileNotices";
+import { StatusLineSpacer } from "./status-line/StatusLineSpacer";
 import { NoteMarkdownBanner } from "./NoteMarkdownBanner";
 import { CloseAssistantTabsButton, EditorTabRow, EditorTabStrip } from "./EditorTabStrip";
 import { BinaryFileNotice, openFileKind, PersonalNoteTab, ProjectNoteTab, wholeFileView } from "./file-views";
@@ -32,6 +33,7 @@ import { LazyEditorGroupLayers, LazyEditorGroups, loadEditorGroups, loadedEditor
 import { hasStoredEditorGroups, selectEditorGroups, useEditorGroups } from "@/store/editor-groups";
 import { useDiffStore, diffKey } from "@/store/diff";
 import { useSettingsStore } from "@/store/settings";
+import { activeLinkedTab, useLinkedTabsStore } from "@/store/linked-tabs";
 import { activeNoteTab, editsAsMarkdown, useNoteTabsStore } from "@/store/note-tabs";
 import { isEditorNoteFile } from "@/lib/project-notes";
 import { fileNoteView, type NoteTabView, personalNoteView, useKeptNoteTabs } from "./kept-note-tabs";
@@ -44,7 +46,6 @@ import {
   type FormattingProfile,
   formattingForPath,
   formattingProfileForPath,
-  pathUsesEngineSource,
 } from "@/lib/document-engine";
 import { fileMode, setActiveFileMode, useFileMode, useVisualModeStore } from "@/store/visual-mode";
 import {
@@ -87,6 +88,9 @@ const EditorOutlineRail = lazy(
   { warm: true },
 );
 const SourcePreview = lazy(() => import("./source-preview"));
+const LinkedFileView = lazy(() =>
+  import("@/components/research/LinkedFileView").then((module) => ({ default: module.LinkedFileView })),
+);
 const BibViewBar = lazy(() => import("./BibViewBar"));
 const StatusLine = lazy(
   () => import("./status-line/StatusLine").then((module) => ({ default: module.StatusLine })),
@@ -133,7 +137,7 @@ function shownNoteView({
 function EditorStatusLine({ hidden, visual }: Readonly<{ hidden: boolean; visual: boolean }>) {
   if (hidden) return null;
   return (
-    <Suspense fallback={<div aria-hidden className="h-6.5 shrink-0 border-t bg-background" />}>
+    <Suspense fallback={<StatusLineSpacer />}>
       <StatusLine visual={visual} />
     </Suspense>
   );
@@ -164,11 +168,7 @@ export function Editor() {
     },
   }), []);
   const activePath = useFilesStore((s) => s.activePath);
-  const manifestHome = useFilesStore((s) => s.manifestHome);
-  const managedFile = !!activePath && isManagedProjectPath(activePath, manifestHome);
-  const linkedFile = useFilesStore(
-    (s) => !!s.activePath && isReadOnlyLink(s.activePath, s.tree),
-  );
+  const readOnlyKind = useReadOnlyFileKind(activePath);
   const diffs = useDiffStore((s) => s.diffs);
   const activeKey = useDiffStore((s) => s.activeKey);
   const diffFocused = activeKey !== null && diffs.some((d) => diffKey(d) === activeKey);
@@ -198,6 +198,8 @@ export function Editor() {
   const hasOpenFile = activePath !== null;
   const { isOpaqueFile } = openFileKind(activePath);
   const projectId = useFilesStore((s) => s.projectId);
+  const linkedTab = useLinkedTabsStore((s) => activeLinkedTab(s, projectId));
+  const viewerFocused = diffFocused || linkedTab !== null;
   const projectLoading = useFilesStore((s) => s.loading);
   const groups = useEditorGroups(selectEditorGroups(projectId));
   if (!groups && rects !== NO_RECTS) setRects(NO_RECTS);
@@ -217,7 +219,6 @@ export function Editor() {
   const isDiagramMainFile = projectKind === "diagram" && activePath === mainDoc;
   const engineLoaded = useFilesStore((s) => s.engineLoaded);
   const engine = useFilesStore((s) => s.engine);
-  const formattingProfile = useFilesStore((s) => s.engine.capabilities.formatting_profile);
   const isMarkdownFile = isMarkdownPath(activePath);
   const sourcePreview = sourcePreviewKind(activePath);
   const notesOn = useSettingsStore((s) => s.notes);
@@ -229,13 +230,11 @@ export function Editor() {
       s.activePath !== null &&
       isEditorNoteFile(s.activePath, s.files[s.activePath]?.content, { notes: notesOn, projectKind: s.projectKind }),
   );
-  const shownNote = shownNoteView({ projectId, activePath, noteTab, noteFile, diffFocused });
+  const shownNote = shownNoteView({ projectId, activePath, noteTab, noteFile, diffFocused: viewerFocused });
   const keptNotes = useKeptNoteTabs(shownNote, projectId, notesOn);
   const grouped = groups ? new Set(activeViews(groups.layout.root)) : null;
   const toolbarProfile = formattingProfileForPath(engine, engineLoaded, activePath);
   const showLatexToolbar = toolbarProfile === "latex";
-  const markdownIsEngineSource =
-    engineLoaded && formattingProfile === "markdown" && pathUsesEngineSource(engine, activePath);
   const showMarkdownToolbar = toolbarProfile === "markdown";
   const showTypstToolbar = toolbarProfile === "typst";
 
@@ -309,26 +308,10 @@ export function Editor() {
 
   const renderTextArea = () => (
     <div className="flex min-h-0 flex-1 flex-col">
-      {managedFile ? (
-        <output
-          data-testid="managed-file-notice"
-          className="flex items-start gap-2 border-b px-4 py-2 text-sm text-muted-foreground"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{t(($) => $.editor.shell.managedFileReadOnly, { file: activePath })}</span>
-        </output>
-      ) : null}
+      {readOnlyKind === "managed" ? <ReadOnlyFileNotice kind="managed" path={activePath ?? ""} /> : null}
       <ChangedOnDiskBanner />
       <NoteMarkdownBanner />
-      {linkedFile && !managedFile ? (
-        <output
-          data-testid="linked-file-notice"
-          className="flex items-start gap-2 border-b px-4 py-2 text-sm text-muted-foreground"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{t(($) => $.editor.shell.linkedFileReadOnly, { file: activePath })}</span>
-        </output>
-      ) : null}
+      {readOnlyKind === "linked" ? <ReadOnlyFileNotice kind="linked" path={activePath ?? ""} /> : null}
       {showBreadcrumbs ? <Breadcrumbs visual={wysiwyg} /> : null}
       <div className="relative min-h-0 flex-1 overflow-hidden">
       {isMarkdownFile ? (
@@ -449,6 +432,13 @@ export function Editor() {
 
   const renderBody = () => {
     if (shownNote) return null;
+    if (linkedTab) {
+      return (
+        <Suspense fallback={loading}>
+          <LinkedFileView tab={linkedTab} />
+        </Suspense>
+      );
+    }
     if (diffFocused) {
       return (
         <ErrorBoundary
@@ -489,7 +479,6 @@ export function Editor() {
               mode={isMarkdownFile ? fileViewMode : undefined}
               splitLayout={markdownSplitLayout}
               onModeChange={isMarkdownFile ? changeDocumentMode : undefined}
-              showProjectInfo={markdownIsEngineSource}
             />
           </div>
         )}
@@ -509,6 +498,7 @@ export function Editor() {
               mode={fileViewMode}
               splitLayout={markdownSplitLayout}
               onModeChange={changeDocumentMode}
+              collapsible={sourcePreview === "bib"}
             />
             {sourcePreview === "bib" && activePath ? (
               <Suspense fallback={null}>
@@ -582,7 +572,7 @@ export function Editor() {
           )}
         >
           <CollabRemovedFileSlot />
-          {!diffFocused && !noteTab && !noteFile ? (
+          {!viewerFocused && !noteTab && !noteFile ? (
             <ProofreadingNotifications
               path={activePath}
               surface={markdownVisual ? "visual" : "source"}

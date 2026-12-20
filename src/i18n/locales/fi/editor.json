@@ -15,8 +15,15 @@
     "title": "Lisää kuva",
     "description": "Valitse kuva projektista tai tuo uusi ja määritä sitten sen leveys, kuvateksti ja nimike.",
     "projectImages": "Projektin kuvat",
+    "searchLabel": "Hae projektin kuvia",
+    "searchPlaceholder": "Hae tiedoston tai kansion nimellä",
+    "searchCount": "{{shown}}/{{total}}",
+    "noMatchTitle": "Ei kuvia haulle \"{{query}}\"",
+    "noMatchDescription": "Haku kohdistuu tiedostojen ja kansioiden nimiin",
+    "clearSearch": "Tyhjennä haku",
+    "projectFolder": "Projektikansio",
     "noProjectImages": "Tässä projektissa ei ole vielä kuvia. Aloita tuomalla kuva levyltä.",
-    "importFromDisk": "Tuo levyltä…",
+    "import": "Tuo",
     "importing": "Tuodaan…",
     "imageFilter": "Kuvat",
     "importFailed": "Kuvaa ei voitu tuoda.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Suurennos vieressä",
     "gridZoomBelow": "Suurennos alla",
     "gridZoomColor": "Kehyksen väri",
-    "gridSource": "LaTeX-lähdekoodi"
+    "gridSource": "LaTeX-lähdekoodi",
+    "gridSourceEmpty": "Valitse kuvat, niin näet ruudukon LaTeX-lähdekoodin"
   },
   "tableToolbar": {
     "label": "Taulukkotyökalut",
@@ -410,13 +418,7 @@
     "typstFailed": "Typst ei pystynyt piirtämään tätä kaavaa ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Kysy tekoälyltä",
-    "paraphrase": "Muotoile uudelleen",
-    "improveWriting": "Paranna tekstiä",
-    "fixGrammar": "Korjaa kielioppi ja tyyli",
-    "expand": "Laajenna ja tarkenna",
-    "findReferences": "Etsi viitteet",
-    "customPrompt": "Kuvaile muutos…"
+    "askAi": "Kysy tekoälyltä"
   },
   "versioning": {
     "dismiss": "Piilota versiointi",
@@ -525,7 +527,7 @@
     "unavailable": "Viittausanalyysi ei ole käytettävissä.",
     "noMatches": "Yksikään projektin viittaus ei vastaa hakua.",
     "noEntries": "Tässä projektissa ei ole vielä lähdeviitteitä.",
-    "addNew": "Etsi ja lisää uusi viittaus…",
+    "addNew": "Etsi ja lisää uusi viittaus",
     "duplicate": "kahteen kertaan {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Zotero-kirjastostasi"
@@ -534,16 +536,10 @@
     "failed": "Tekoälytäydennys epäonnistui: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Kuvaile muutos…  (Shift+Enter lisää rivinvaihdon)",
     "promptPlaceholderShort": "Kuvaile muutos…",
-    "close": "Sulje",
-    "thinking": "Ajattelee…",
-    "stop": "Pysäytä",
-    "submit": "Lähetä",
     "accept": "Hyväksy",
     "reject": "Hylkää",
     "retry": "Yritä uudelleen",
-    "openInAgent": "Jatka tekoälyavustajassa, jossa on käytössä kaikki projektityökalut",
     "openInChat": "Avaa keskustelussa",
     "resultLabel": "Ehdotettu muokkaus",
     "noChange": "Ei muutosta. Tekoäly palautti saman tekstin.",
@@ -552,7 +548,39 @@
     "withdrawn": "Joku muu muokkasi tätä tekstiä, joten ehdotusta ei voi enää käyttää.",
     "setUpProvider": "Ota tekoälypalvelu käyttöön",
     "setUpProviderHint": "Lisää API-avain tai paikallinen Ollama, tai valitse komentoriviagentti työkalujen malliksi, niin tekstin sisäiset tekoälymuokkaukset toimivat.",
-    "openAiSettings": "Avaa Asetukset → Tekoäly"
+    "openAiSettings": "Avaa Asetukset → Tekoäly",
+    "actions": {
+      "improve": "Paranna tekstiä",
+      "grammar": "Korjaa kielioppi ja oikeinkirjoitus",
+      "shorter": "Lyhennä",
+      "expand": "Lisää yksityiskohtia",
+      "paraphrase": "Muotoile uudelleen",
+      "translate": "Käännä englanniksi",
+      "fixSource": "Korjaa {{engine}}-virheet",
+      "references": "Etsi viitteet"
+    },
+    "selectionLine": "{{file}}, rivi {{line}}",
+    "selectionLines": "{{file}}, rivit {{from}}-{{to}}",
+    "refinePlaceholder": "Tarkenna tätä muokkausta…",
+    "version": "Versio {{current}}/{{total}}",
+    "previousVersion": "Edellinen versio",
+    "nextVersion": "Seuraava versio",
+    "copyRevised": "Kopioi muutettu teksti",
+    "original": "Alkuperäinen",
+    "revised": "Muutettu",
+    "references": {
+      "choosingTerms": "Valitaan hakusanoja…",
+      "searching": "Haetaan: {{query}}…",
+      "found_one": "{{count}} artikkeli haulla {{query}}",
+      "found_other": "{{count}} artikkelia haulla {{query}}",
+      "inBibliography": "Tiedostossa {{file}}",
+      "insert_one": "Lisää {{count}} viittaus",
+      "insert_other": "Lisää {{count}} viittausta",
+      "searchAgain": "Hae uudelleen",
+      "none": "Haulla {{query}} ei löytynyt artikkeleita. Valitse vähemmän tekstiä ja yritä uudelleen.",
+      "failed": "Haku epäonnistui. {{message}}"
+    },
+    "more": "Lisää muokkausvaihtoehtoja"
   },
   "savedInstructions": {
     "label": "Tallennetut ohjeet",

@@ -1,67 +1,40 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import common from "@/i18n/locales/en/common.json" with { type: "json" };
-import core from "@/i18n/locales/en/core.json" with { type: "json" };
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
-
-vi.mock("@/components/ai/ModelSelector", () => ({
-  ModelSelector: ({ modelId }: { modelId: string }) => <div data-testid="model">{modelId}</div>,
-}));
-
-import { DiffActionBar, DiffErrorBar, DiffNoticeBar } from "./DiffActionBar";
-import { PromptPopover } from "./PromptPopover";
+import { DiffErrorBar, DiffNoticeBar } from "./DiffActionBar";
+import { InlineCompare, InlineReviewStrip } from "./InlineReview";
 
 const inlineAi = en.inlineAi;
+const savedUi = en.savedInstructions;
 
-describe("DiffActionBar", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+function strip(overrides: Partial<Parameters<typeof InlineReviewStrip>[0]> = {}) {
+  const props = {
+    original: "the quick fox jumps",
+    proposed: "the quick brown fox jumps",
+    version: 0,
+    versions: 1,
+    onAccept: vi.fn(),
+    onReject: vi.fn(),
+    onRetry: vi.fn(),
+    onShowVersion: vi.fn(),
+    onContinue: vi.fn(),
+    onCopy: vi.fn(),
+    ...overrides,
+  };
+  render(<InlineReviewStrip {...props} />);
+  return props;
+}
 
-  it("names accept, reject and retry in text and reports each choice", () => {
-    const onAccept = vi.fn();
-    const onReject = vi.fn();
-    const onRetry = vi.fn();
-    render(
-      <DiffActionBar onAccept={onAccept} onReject={onReject} onRetry={onRetry} />,
-    );
+function openMore() {
+  fireEvent.click(screen.getByRole("button", { name: inlineAi.more }));
+  return screen.getAllByRole("menuitem").map((item) => item.textContent);
+}
 
-    const accept = screen.getByRole("button", { name: inlineAi.accept });
-    expect(accept).toHaveTextContent(inlineAi.accept);
-    expect(accept).toHaveAttribute("aria-keyshortcuts", "Enter");
-    expect(screen.getByRole("button", { name: inlineAi.reject })).toHaveAttribute("aria-keyshortcuts", "Escape");
-    expect(screen.getByRole("button", { name: inlineAi.retry })).toHaveTextContent(inlineAi.retry);
-    expect(screen.queryByRole("button", { name: inlineAi.openInChat })).not.toBeInTheDocument();
-    const bar = screen.getByRole("group", { name: inlineAi.resultLabel });
-    expect(bar.className).not.toMatch(/\b(ring|outline)-/);
-
-    fireEvent.click(accept);
-    fireEvent.click(screen.getByRole("button", { name: inlineAi.reject }));
-    fireEvent.click(screen.getByRole("button", { name: inlineAi.retry }));
-
-    expect(onAccept).toHaveBeenCalledOnce();
-    expect(onReject).toHaveBeenCalledOnce();
-    expect(onRetry).toHaveBeenCalledOnce();
-  });
-
-  it("offers the agent handoff as a labelled button when the caller supports it", () => {
-    const onOpenInAgent = vi.fn();
-    render(
-      <DiffActionBar
-        onAccept={vi.fn()}
-        onReject={vi.fn()}
-        onRetry={vi.fn()}
-        onOpenInAgent={onOpenInAgent}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: inlineAi.openInChat }));
-
-    expect(onOpenInAgent).toHaveBeenCalledOnce();
-  });
-});
+function versionLabel(current: number, total: number): string {
+  return inlineAi.version.replace("{{current}}", String(current)).replace("{{total}}", String(total));
+}
 
 describe("DiffNoticeBar", () => {
   it("says what happened and offers a retry and a dismissal", () => {
@@ -69,11 +42,18 @@ describe("DiffNoticeBar", () => {
     const onDismiss = vi.fn();
     render(<DiffNoticeBar message={inlineAi.noChange} onRetry={onRetry} onDismiss={onDismiss} />);
     expect(screen.getByText(inlineAi.noChange)).toBeInTheDocument();
+    const bar = screen.getByRole("group", { name: inlineAi.resultLabel });
+    expect(bar.className).not.toMatch(/\b(ring|outline)-/);
     expect(screen.queryByRole("button", { name: inlineAi.accept })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: inlineAi.retry }));
     fireEvent.click(screen.getByRole("button", { name: inlineAi.dismiss }));
     expect(onRetry).toHaveBeenCalledOnce();
     expect(onDismiss).toHaveBeenCalledOnce();
+  });
+
+  it("offers only a dismissal without a retry", () => {
+    render(<DiffNoticeBar message={inlineAi.withdrawn} onDismiss={vi.fn()} />);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([inlineAi.dismiss]);
   });
 });
 
@@ -95,194 +75,81 @@ describe("DiffErrorBar", () => {
   });
 });
 
-describe("PromptPopover", () => {
-  const props = {
-    instruction: "",
-    onInstruction: vi.fn(),
-    onSubmit: vi.fn(),
-    onPreset: vi.fn(),
-    onClose: vi.fn(),
-    streaming: false,
-    onStop: vi.fn(),
-    providerId: "openai",
-    modelId: "gpt-5",
-    modelGroups: [],
-    onModelChange: vi.fn(),
-  };
+describe("InlineReviewStrip", () => {
+  it("names the edit, counts the words it changes and reports each answer", () => {
+    const props = strip();
+    const review = screen.getByTestId("inline-ai-review");
+    expect(review).toHaveAccessibleName(inlineAi.resultLabel);
+    expect(review.querySelector('[data-diff-stat="added"]')).toHaveTextContent("+1");
+    expect(review.querySelector('[data-diff-stat="removed"]')).toHaveTextContent("-0");
+    expect(within(review).queryByText(/Version/)).not.toBeInTheDocument();
+    expect(within(review).getAllByRole("button").map((button) => button.textContent)).toEqual([
+      inlineAi.retry,
+      inlineAi.reject,
+      inlineAi.accept,
+      "",
+    ]);
 
-  beforeEach(() => {
-    vi.clearAllMocks();
+    fireEvent.click(screen.getByTestId("inline-ai-retry"));
+    fireEvent.click(screen.getByTestId("inline-ai-reject"));
+    fireEvent.click(screen.getByTestId("inline-ai-accept"));
+
+    expect(props.onRetry).toHaveBeenCalledOnce();
+    expect(props.onReject).toHaveBeenCalledOnce();
+    expect(props.onAccept).toHaveBeenCalledOnce();
   });
 
-  it("asks for an instruction and offers every preset", () => {
-    render(<PromptPopover {...props} />);
-
-    const field = screen.getByRole("textbox");
-    expect(field).toHaveAttribute("placeholder", inlineAi.promptPlaceholder);
-    expect(field).toHaveFocus();
-    expect(screen.getByLabelText(common.actions.close)).toBeInTheDocument();
-    expect(screen.getByText(core.inlineAi.improve)).toBeInTheDocument();
-    expect(screen.getByText(core.inlineAi.translate)).toBeInTheDocument();
-    expect(screen.getByLabelText(inlineAi.submit)).toBeDisabled();
-
-    fireEvent.change(field, { target: { value: "Tighten this" } });
-    expect(props.onInstruction).toHaveBeenCalledWith("Tighten this");
-
-    fireEvent.click(screen.getByText(core.inlineAi.concise));
-    expect(props.onPreset).toHaveBeenCalledOnce();
-
-    fireEvent.click(screen.getByLabelText(common.actions.close));
-    expect(props.onClose).toHaveBeenCalledOnce();
+  it("keeps chat, copy and save in the more menu, save only when offered", () => {
+    const onSave = vi.fn();
+    const props = strip({ onSave });
+    expect(openMore()).toEqual([inlineAi.openInChat, inlineAi.copyRevised, savedUi.save]);
+    fireEvent.click(screen.getByRole("menuitem", { name: inlineAi.openInChat }));
+    expect(props.onContinue).toHaveBeenCalledOnce();
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: inlineAi.copyRevised }));
+    expect(props.onCopy).toHaveBeenCalledOnce();
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: savedUi.save }));
+    expect(onSave).toHaveBeenCalledOnce();
   });
 
-  it("submits a filled instruction from the button and from Enter", () => {
-    render(<PromptPopover {...props} instruction="Tighten this" />);
-
-    fireEvent.click(screen.getByLabelText(inlineAi.submit));
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
-
-    expect(props.onSubmit).toHaveBeenCalledTimes(2);
+  it("leaves save out when the instruction cannot be saved", () => {
+    strip();
+    expect(openMore()).toEqual([inlineAi.openInChat, inlineAi.copyRevised]);
   });
 
-  it("ignores the Enter that confirms an IME composition", () => {
-    render(<PromptPopover {...props} instruction="翻訳して" />);
-
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter", isComposing: true });
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter", keyCode: 229 });
-
-    expect(props.onSubmit).not.toHaveBeenCalled();
+  it("shows which version is under review and steps to its neighbours", () => {
+    const props = strip({ version: 1, versions: 3 });
+    expect(screen.getByText(versionLabel(2, 3))).toBeInTheDocument();
+    expect(openMore()).toEqual([inlineAi.previousVersion, inlineAi.nextVersion, inlineAi.openInChat, inlineAi.copyRevised]);
+    fireEvent.click(screen.getByRole("menuitem", { name: inlineAi.previousVersion }));
+    expect(props.onShowVersion).toHaveBeenLastCalledWith(0);
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: inlineAi.nextVersion }));
+    expect(props.onShowVersion).toHaveBeenLastCalledWith(2);
   });
 
-  it("keeps a newline out of the submission on Shift and Enter", () => {
-    render(<PromptPopover {...props} instruction="Tighten this" />);
-
-    fireEvent.keyDown(screen.getByRole("textbox"), {
-      key: "Enter",
-      shiftKey: true,
-    });
-
-    expect(props.onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("swaps the presets and the submit button for a stop control while streaming", () => {
-    render(<PromptPopover {...props} instruction="Tighten this" streaming />);
-
-    expect(screen.getByText(inlineAi.thinking)).toBeInTheDocument();
-    expect(screen.queryByText(core.inlineAi.improve)).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(inlineAi.submit)).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByLabelText(inlineAi.stop));
-    expect(props.onStop).toHaveBeenCalledOnce();
-
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
-    expect(props.onSubmit).not.toHaveBeenCalled();
+  it("offers no step past the first or the last version", () => {
+    strip({ version: 1, versions: 2 });
+    expect(openMore()).toEqual([inlineAi.previousVersion, inlineAi.openInChat, inlineAi.copyRevised]);
   });
 });
 
-describe("PromptPopover saved instructions", () => {
-  const saved = en.savedInstructions;
-  const instructions = [
-    { id: "keep", name: "Keep formatting", text: "Keep the formatting." },
-    { id: "quotes", name: "Quotes", text: "Don't change quoted text." },
-  ];
-  const props = {
-    instruction: "",
-    onInstruction: vi.fn(),
-    onSubmit: vi.fn(),
-    onPreset: vi.fn(),
-    onClose: vi.fn(),
-    streaming: false,
-    onStop: vi.fn(),
-    providerId: "openai",
-    modelId: "gpt-5",
-    modelGroups: [],
-    onModelChange: vi.fn(),
-    saved: instructions,
-    picked: [] as string[],
-    onToggleSaved: vi.fn(),
-    onSave: vi.fn(),
-    onManage: vi.fn(),
-  };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("lists the saved instructions as toggles and opens the manager", () => {
-    render(<PromptPopover {...props} picked={["quotes"]} />);
-
-    const group = screen.getByRole("group", { name: saved.label });
-    expect(group).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Keep formatting" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Quotes" })).toHaveAttribute("aria-pressed", "true");
-
-    fireEvent.click(screen.getByRole("button", { name: "Keep formatting" }));
-    expect(props.onToggleSaved).toHaveBeenCalledWith("keep");
-
-    fireEvent.click(screen.getByRole("button", { name: saved.manage }));
-    expect(props.onManage).toHaveBeenCalledOnce();
-  });
-
-  it("submits with only a picked instruction and nothing typed", () => {
-    const { rerender } = render(<PromptPopover {...props} />);
-    expect(screen.getByLabelText(inlineAi.submit)).toBeDisabled();
-
-    rerender(<PromptPopover {...props} picked={["keep"]} />);
-    expect(screen.getByLabelText(inlineAi.submit)).toBeEnabled();
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
-    expect(props.onSubmit).toHaveBeenCalledOnce();
-  });
-
-  it("names and saves the typed instruction, or cancels back to the prompt", () => {
-    const { rerender } = render(
-      <PromptPopover {...props} saved={[]} instruction="Keep the original formatting and don't change quotes" canSave />,
-    );
-    expect(screen.queryByRole("button", { name: saved.manage })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: saved.save }));
-    const name = screen.getByRole("textbox", { name: saved.nameLabel });
-    expect(name).toHaveFocus();
-    expect(name).toHaveValue("Keep the original formatting and");
-
-    fireEvent.keyDown(name, { key: "Escape" });
-    expect(screen.queryByRole("textbox", { name: saved.nameLabel })).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox")).toHaveFocus();
-    expect(props.onSave).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: saved.save }));
-    fireEvent.change(screen.getByRole("textbox", { name: saved.nameLabel }), { target: { value: "  Keep  " } });
-    fireEvent.keyDown(screen.getByRole("textbox", { name: saved.nameLabel }), { key: "Enter" });
-    expect(props.onSave).toHaveBeenCalledWith("Keep");
-    expect(props.onSubmit).not.toHaveBeenCalled();
-
-    rerender(<PromptPopover {...props} instruction="Already saved" canSave={false} />);
-    expect(screen.queryByRole("button", { name: saved.save })).not.toBeInTheDocument();
-  });
-
-  it("refuses an empty name", () => {
-    render(<PromptPopover {...props} instruction="Keep it" canSave />);
-    fireEvent.click(screen.getByRole("button", { name: saved.save }));
-    fireEvent.change(screen.getByRole("textbox", { name: saved.nameLabel }), { target: { value: "  " } });
-    fireEvent.keyDown(screen.getByRole("textbox", { name: saved.nameLabel }), { key: "Enter" });
-    expect(props.onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: common.actions.save })).toBeDisabled();
-  });
-
-  it("suggests the most used five and keeps a picked one in view", () => {
-    const many = Array.from({ length: 8 }, (_, index) => ({ id: `i${index}`, name: `Rule ${index}`, text: `Text ${index}` }));
-    render(<PromptPopover {...props} saved={many} picked={["i7"]} />);
-
-    expect(screen.getByRole("button", { name: "Rule 4" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Rule 5" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Rule 7" })).toHaveAttribute("aria-pressed", "true");
-
-    fireEvent.click(screen.getByRole("button", { name: saved.more_other.replace("{{count}}", "2") }));
-    expect(screen.getByRole("button", { name: "Rule 5" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Rule 6" })).toBeInTheDocument();
-  });
-
-  it("hides the saved instructions while streaming", () => {
-    render(<PromptPopover {...props} streaming />);
-    expect(screen.queryByRole("group", { name: saved.label })).not.toBeInTheDocument();
+describe("InlineCompare", () => {
+  it("shows the original with its removals beside the revision with its additions", () => {
+    render(<InlineCompare original="the quick fox" proposed="the slow brown fox" />);
+    const compare = screen.getByTestId("inline-ai-compare");
+    expect(compare.className).not.toMatch(/\b(ring|outline)-/);
+    const [original, revised] = compare.querySelectorAll("section");
+    expect(within(original).getByRole("heading")).toHaveTextContent(inlineAi.original);
+    expect(within(revised).getByRole("heading")).toHaveTextContent(inlineAi.revised);
+    expect(original.querySelector("p")).toHaveTextContent("the quick fox");
+    expect(revised.querySelector("p")).toHaveTextContent("the slow brown fox");
+    expect(original.querySelector('[data-diff-stat="removed"]')).toHaveTextContent("-1");
+    expect(original.querySelector('[data-diff-stat="added"]')).toBeNull();
+    expect(revised.querySelector('[data-diff-stat="added"]')).toHaveTextContent("+2");
+    expect(revised.querySelector('[data-diff-stat="removed"]')).toBeNull();
+    expect([...compare.querySelectorAll(".cm-inline-del")].map((part) => part.textContent)).toEqual(["quick "]);
+    expect([...compare.querySelectorAll(".cm-inline-add")].map((part) => part.textContent)).toEqual(["slow brown "]);
   });
 });

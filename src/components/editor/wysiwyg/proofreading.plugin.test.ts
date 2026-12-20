@@ -40,6 +40,7 @@ import {
   ignoreVisualProofreadingIssue,
   isVisualProofreadingIssueCurrent,
   refreshVisualProofreading,
+  revealNextVisualIssue,
   setVisualProofreadingIssueListener,
   VisualProofreading,
   visualProofreadingIssueGroup,
@@ -492,6 +493,25 @@ describe("acting on Visual findings", () => {
     const issue = await paintedIssue("<p>Oleaflyy rocks.</p>", "Oleaflyy");
     expect(ignoreVisualProofreadingIssue(editor as Editor, issue, "project")).toBe(false);
     expect(ignoreVisualProofreadingIssue(editor as Editor, { ...issue, id: "missing" }, "global")).toBe(false);
+  });
+});
+
+describe("revealNextVisualIssue", () => {
+  it("selects the next matching finding after the caret and wraps to the first", async () => {
+    client.words = ["Teh", "Wrold"];
+    mount("<p>The cat. Teh dog. Wrold end.</p>");
+    await settle();
+    const visual = editor as Editor;
+    const spelling = (kind: string | undefined) => kind === "Spelling";
+    const selected = () => visual.state.doc.textBetween(visual.state.selection.from, visual.state.selection.to);
+
+    expect(revealNextVisualIssue(visual, spelling)).toBe(true);
+    expect(selected()).toBe("Teh");
+    expect(revealNextVisualIssue(visual, spelling)).toBe(true);
+    expect(selected()).toBe("Wrold");
+    expect(revealNextVisualIssue(visual, spelling)).toBe(true);
+    expect(selected()).toBe("Teh");
+    expect(revealNextVisualIssue(visual, (kind) => kind === "Repetition")).toBe(false);
   });
 });
 

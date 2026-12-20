@@ -68,10 +68,6 @@ vi.mock("@oleafly/preview", () => ({
   setPdfLogger: vi.fn(),
 }));
 
-vi.mock("@/components/editor/project-info-data", () => ({
-  collectProjectInfo: vi.fn(),
-}));
-
 vi.mock("@/components/editor/cm/controller", () => controller);
 vi.mock("@/features/image-to-latex", () => vision);
 vi.mock("@/features/synctex", () => synctex);
@@ -120,7 +116,6 @@ describe("TypstToolbar", () => {
     render(<TypstToolbar />);
 
     expect(screen.queryByLabelText(toolbar.moreOptions)).not.toBeInTheDocument();
-    expect(screen.getByLabelText(en.projectInfo.trigger)).toBeInTheDocument();
 
     const buttons: [string, keyof typeof commands][] = [
       [toolbar.bold, "insertTypstBold"],

@@ -213,7 +213,7 @@ function CitationPickerContent({
         </output>
       ) : null}
 
-      <ZoteroHintBanner />
+      <ZoteroHintBanner className="px-2 pt-2" />
 
       <div ref={listRef} className="max-h-72 overflow-y-auto p-1">
         {status === "pending" && (

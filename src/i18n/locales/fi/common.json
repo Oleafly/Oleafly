@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Lisättyjä rivejä: {{lines}}.",
-    "removed": "Poistettuja rivejä: {{lines}}."
+    "removed": "Poistettuja rivejä: {{lines}}.",
+    "wordsAdded": "Lisättyjä sanoja: {{words}}.",
+    "wordsRemoved": "Poistettuja sanoja: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Levennä paneelia, jotta voit jakaa sen",

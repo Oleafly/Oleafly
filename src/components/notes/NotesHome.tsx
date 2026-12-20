@@ -427,6 +427,7 @@ export function NotesHome({ iconFor, onOpenNote, onOpenNoteInNewTab, onNewNote, 
                   groupLabel={t(($) => $.notes.home.layout)}
                   tableLabel={t(($) => $.notes.vault.table.view)}
                   size="sm"
+                  tone="primary"
                   className={cn(CHROME_GLASS, "gap-0.5 rounded-lg p-px")}
                 />
               )}

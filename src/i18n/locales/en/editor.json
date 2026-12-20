@@ -15,8 +15,15 @@
     "title": "Insert figure",
     "description": "Choose an image from the project or import one, then set its width, caption and label.",
     "projectImages": "Project images",
+    "searchLabel": "Search project images",
+    "searchPlaceholder": "Search by file or folder name",
+    "searchCount": "{{shown}} of {{total}}",
+    "noMatchTitle": "No images match \"{{query}}\"",
+    "noMatchDescription": "Search matches file and folder names",
+    "clearSearch": "Clear search",
+    "projectFolder": "Project folder",
     "noProjectImages": "This project has no images yet. Import one from disk to get started.",
-    "importFromDisk": "Import from disk…",
+    "import": "Import",
     "importing": "Importing…",
     "imageFilter": "Images",
     "importFailed": "The image could not be imported.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Inset beside",
     "gridZoomBelow": "Inset below",
     "gridZoomColor": "Box color",
-    "gridSource": "LaTeX source"
+    "gridSource": "LaTeX source",
+    "gridSourceEmpty": "Pick images to see the LaTeX for the grid"
   },
   "tableToolbar": {
     "label": "Table tools",
@@ -410,13 +418,7 @@
     "typstFailed": "Typst couldn't render this equation ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Ask AI",
-    "paraphrase": "Paraphrase",
-    "improveWriting": "Improve Writing",
-    "fixGrammar": "Fix Grammar & Style",
-    "expand": "Expand & Elaborate",
-    "findReferences": "Find References",
-    "customPrompt": "Describe the change…"
+    "askAi": "Ask AI"
   },
   "versioning": {
     "dismiss": "Dismiss versioning",
@@ -525,7 +527,7 @@
     "unavailable": "Citation analysis is unavailable.",
     "noMatches": "No matching project citations.",
     "noEntries": "No bibliography entries in this project yet.",
-    "addNew": "Find and add a new citation…",
+    "addNew": "Find and add a new citation",
     "duplicate": "duplicate {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "From your Zotero library"
@@ -534,16 +536,10 @@
     "failed": "AI completion failed: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Describe the change…  (Shift+Enter for a new line)",
     "promptPlaceholderShort": "Describe the change…",
-    "close": "Close",
-    "thinking": "Thinking…",
-    "stop": "Stop",
-    "submit": "Submit",
     "accept": "Accept",
     "reject": "Reject",
     "retry": "Retry",
-    "openInAgent": "Continue in the AI assistant with full project tools",
     "openInChat": "Open in chat",
     "resultLabel": "Proposed edit",
     "noChange": "No change. The AI returned the same text.",
@@ -552,7 +548,39 @@
     "withdrawn": "Someone else edited this text, so this suggestion can't be applied.",
     "setUpProvider": "Set up an AI provider",
     "setUpProviderHint": "Add an API key or local Ollama, or pick a CLI agent as the model for Tools, to use inline AI edits.",
-    "openAiSettings": "Open Settings → AI"
+    "openAiSettings": "Open Settings → AI",
+    "actions": {
+      "improve": "Improve writing",
+      "grammar": "Fix grammar and spelling",
+      "shorter": "Make it shorter",
+      "expand": "Expand with more detail",
+      "paraphrase": "Paraphrase",
+      "translate": "Translate to English",
+      "fixSource": "Fix {{engine}} errors",
+      "references": "Find references"
+    },
+    "selectionLine": "{{file}}, line {{line}}",
+    "selectionLines": "{{file}}, lines {{from}}-{{to}}",
+    "refinePlaceholder": "Refine this edit…",
+    "version": "Version {{current}} of {{total}}",
+    "previousVersion": "Previous version",
+    "nextVersion": "Next version",
+    "copyRevised": "Copy revised text",
+    "original": "Original",
+    "revised": "Revised",
+    "references": {
+      "choosingTerms": "Choosing search terms…",
+      "searching": "Searching for {{query}}…",
+      "found_one": "{{count}} paper for {{query}}",
+      "found_other": "{{count}} papers for {{query}}",
+      "inBibliography": "In {{file}}",
+      "insert_one": "Insert {{count}} citation",
+      "insert_other": "Insert {{count}} citations",
+      "searchAgain": "Search again",
+      "none": "No papers found for {{query}}. Select less text and try again.",
+      "failed": "The search failed. {{message}}"
+    },
+    "more": "More edit options"
   },
   "savedInstructions": {
     "label": "Saved instructions",

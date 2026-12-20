@@ -25,15 +25,20 @@ const ART: Record<DiagramComposerLanguage, string> = {
 
 const KEY_STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
+function stepFrom(index: number, step: number, count: number): number {
+  if (index >= 0) return (index + step + count) % count;
+  return step > 0 ? 0 : count - 1;
+}
+
 function moveBetweenCards(event: KeyboardEvent, grid: HTMLElement | null) {
   if (!grid) return;
   const cards = Array.from(grid.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+  if (cards.length === 0) return;
   const index = cards.indexOf(document.activeElement as HTMLButtonElement);
-  if (index < 0) return;
   let next: number;
   if (event.key === "Home") next = 0;
   else if (event.key === "End") next = cards.length - 1;
-  else if (event.key in KEY_STEPS) next = (index + KEY_STEPS[event.key] + cards.length) % cards.length;
+  else if (event.key in KEY_STEPS) next = stepFrom(index, KEY_STEPS[event.key], cards.length);
   else return;
   event.preventDefault();
   cards[next].focus();

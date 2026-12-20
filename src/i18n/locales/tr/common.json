@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Eklenen satırlar: {{lines}}.",
-    "removed": "Kaldırılan satırlar: {{lines}}."
+    "removed": "Kaldırılan satırlar: {{lines}}.",
+    "wordsAdded": "Eklenen sözcükler: {{words}}.",
+    "wordsRemoved": "Kaldırılan sözcükler: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Bölmek için paneli genişletin",

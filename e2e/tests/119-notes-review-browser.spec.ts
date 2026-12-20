@@ -263,7 +263,7 @@ test.describe("Notes review", () => {
     await notes.firstParagraph.dblclick({ position: { x: 20, y: 12 } });
     const selected = await page.evaluate(() => window.getSelection()?.toString().trim() ?? "");
     expect(selected).not.toBe("");
-    await page.getByRole("button", { name: "Ask agent" }).click();
+    await page.getByRole("button", { name: "Ask AI" }).click();
     await expect(notes.composer).toBeFocused();
     await expect(notes.composer).toHaveValue(`> ${selected}\n\n`);
   });

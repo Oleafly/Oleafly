@@ -231,14 +231,6 @@
     "zipSaveFailed": "Impossibile salvare l'archivio ZIP.",
     "zipSaved": "File .zip salvato"
   },
-  "inlineAi": {
-    "concise": "Rendi conciso",
-    "expand": "Amplia",
-    "fixSource": "Correggi il sorgente",
-    "grammar": "Correggi la grammatica",
-    "improve": "Migliora",
-    "translate": "Traduci"
-  },
   "intelligence": {
     "analysisFailed": "L'analisi del progetto per la revisione attuale non è riuscita.",
     "analyzing": "L'analisi del progetto sta esaminando la revisione attuale.",

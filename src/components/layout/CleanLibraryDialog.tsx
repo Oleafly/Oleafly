@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenCheck, FileDiff, Sparkles } from "lucide-react";
+import { BookOpenCheck, CopyMinus, FileDiff, KeyRound, ListChecks, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -116,6 +116,18 @@ function DiffView({ outcome }: { outcome: CleanLibraryOutcome }) {
   );
 }
 
+const STEPS = [
+  { id: "keys", icon: KeyRound },
+  { id: "duplicates", icon: CopyMinus },
+  { id: "checks", icon: ListChecks },
+] as const;
+
+function stepText(id: (typeof STEPS)[number]["id"]): string {
+  if (id === "keys") return i18n.t(($) => $.references.cleanLibrary.stepKeys);
+  if (id === "duplicates") return i18n.t(($) => $.references.cleanLibrary.stepDuplicates);
+  return i18n.t(($) => $.references.cleanLibrary.stepChecks);
+}
+
 export function CleanLibraryDialog({
   open,
   onClose,
@@ -204,6 +216,13 @@ export function CleanLibraryDialog({
     }
   };
 
+  const footerStatus = () => {
+    if (error) return <ToolStatus state="error">{t(($) => $.references.cleanLibrary.statusAttention)}</ToolStatus>;
+    if (busy) return <ToolStatus state="busy">{t(($) => $.references.cleanLibrary.statusWorking)}</ToolStatus>;
+    if (outcome) return <ToolStatus state="ready">{t(($) => $.references.cleanLibrary.statusPreviewReady)}</ToolStatus>;
+    return null;
+  };
+
   return (
     <Dialog open={open} onOpenChange={(next) => (!next && !busy ? onClose() : undefined)}>
       <DialogContent data-testid="clean-library-dialog" closeDisabled={busy} className="flex h-[min(44rem,85dvh)] max-w-5xl flex-col gap-0 overflow-hidden p-0">
@@ -239,9 +258,16 @@ export function CleanLibraryDialog({
                     </ul>
                   </div>
                   <p className="break-words text-xs leading-relaxed text-muted-foreground">{t(($) => $.references.cleanLibrary.filesToUpdate, { files: outcome.changedFiles.join(", ") || t(($) => $.references.cleanLibrary.none) })}</p>
-                </div> : <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                  <p>{t(($) => $.references.cleanLibrary.introSafeChanges)}</p>
-                  <p>{t(($) => $.references.cleanLibrary.introReview)}</p>
+                </div> : <div className="space-y-3">
+                  <SectionHeading>{t(($) => $.references.cleanLibrary.whatHeading)}</SectionHeading>
+                  <ul className="space-y-3" data-testid="clean-library-steps">
+                    {STEPS.map(({ id, icon: Icon }) => (
+                      <li key={id} className="flex items-start gap-3 text-sm leading-relaxed">
+                        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-muted"><Icon aria-hidden className="size-3.5 text-muted-foreground" /></span>
+                        <span>{stepText(id)}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>}
               </>}
               {error && <p role="alert" className="select-text text-sm text-destructive">{error}</p>}
@@ -258,9 +284,9 @@ export function CleanLibraryDialog({
           </ToolPane>
         </ToolSplitView>
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-5 py-3">
-          <ToolStatus state={error ? "error" : busy ? "busy" : "ready"}>{error ? t(($) => $.references.cleanLibrary.statusAttention) : busy ? t(($) => $.references.cleanLibrary.statusWorking) : outcome ? t(($) => $.references.cleanLibrary.statusPreviewReady) : t(($) => $.references.cleanLibrary.statusReady)}</ToolStatus>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" size="sm" variant="outline" data-testid="clean-library-dry-run" disabled={busy || !target} onClick={() => void run(false)}>
+          {footerStatus()}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" variant={outcome ? "secondary" : "default"} data-testid="clean-library-dry-run" disabled={busy || !target} onClick={() => void run(false)}>
               {busy && !outcome && <Spinner size="sm" />}
               {outcome ? t(($) => $.references.cleanLibrary.refreshPreview) : t(($) => $.references.cleanLibrary.previewChanges)}
             </Button>

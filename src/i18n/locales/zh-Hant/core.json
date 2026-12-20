@@ -223,14 +223,6 @@
     "zipSaveFailed": "無法儲存 ZIP 壓縮檔。",
     "zipSaved": "已儲存 .zip"
   },
-  "inlineAi": {
-    "concise": "精簡",
-    "expand": "擴寫",
-    "fixSource": "修正原始碼",
-    "grammar": "修正文法",
-    "improve": "潤飾",
-    "translate": "翻譯"
-  },
   "intelligence": {
     "analysisFailed": "目前修訂版本的專案分析失敗。",
     "analyzing": "專案智慧正在分析目前的修訂版本。",

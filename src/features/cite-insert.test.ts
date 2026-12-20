@@ -6,7 +6,7 @@ import { setEditorView } from "@oleafly/editor";
 import { afterEach, describe, expect, it } from "vitest";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { useFilesStore } from "@/store/files";
-import { insertCitationKey } from "./cite-insert";
+import { insertCitationKey, insertCitationKeys } from "./cite-insert";
 import { stubRangeGeometry } from "../../packages/editor/src/test-geometry";
 
 stubRangeGeometry();
@@ -73,5 +73,31 @@ describe("insertCitationKey", () => {
     const view = editor("notes.txt", "Plain |text");
     expect(insertCitationKey("k")).toBeNull();
     expect(view.state.doc.toString()).toBe("Plain text");
+  });
+});
+
+describe("insertCitationKeys", () => {
+  it("cites a group in LaTeX before the full stop, tied to the word", () => {
+    const view = editor("main.tex", "Runs vary|.");
+    expect(insertCitationKeys(["ghaleb2019", "georges2007"], 9)).toBe("\\cite{ghaleb2019,georges2007}");
+    expect(view.state.doc.toString()).toBe("Runs vary~\\cite{ghaleb2019,georges2007}.");
+  });
+
+  it("writes one Typst reference per key", () => {
+    const view = editor("main.typ", "Runs vary|.");
+    insertCitationKeys(["a", "b"], 9);
+    expect(view.state.doc.toString()).toBe("Runs vary @a @b.");
+  });
+
+  it("groups Markdown keys in one bracket and adds no space after a space", () => {
+    const view = editor("main.md", "Runs vary |.");
+    insertCitationKeys(["a", "b"], 10);
+    expect(view.state.doc.toString()).toBe("Runs vary [@a; @b].");
+  });
+
+  it("does nothing without keys", () => {
+    const view = editor("main.tex", "Runs vary|.");
+    expect(insertCitationKeys([], 9)).toBeNull();
+    expect(view.state.doc.toString()).toBe("Runs vary.");
   });
 });

@@ -14,10 +14,10 @@ export const MENU_ROW_HIGHLIGHT =
 
 export const MENU_OPEN_SUBMENU = "not-focus-visible:data-[state=open]:bg-primary/20";
 
-const POPUP = "[data-radix-popper-content-wrapper]";
 const TRIGGER = 'button, [role="button"], [aria-haspopup]';
+const FOCUS_HISTORY = 12;
 let lastInput: "keys" | "pointer" = "pointer";
-let lastFocusOutsidePopups: HTMLElement | null = null;
+let focusHistory: HTMLElement[] = [];
 let inputWatched = false;
 
 function watchInput() {
@@ -26,8 +26,17 @@ function watchInput() {
   window.addEventListener("keydown", () => { lastInput = "keys"; }, true);
   window.addEventListener("pointerdown", () => { lastInput = "pointer"; }, true);
   window.addEventListener("focusin", (event) => {
-    if (event.target instanceof HTMLElement && !event.target.closest(POPUP)) lastFocusOutsidePopups = event.target;
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    focusHistory = [...focusHistory.filter((element) => element !== target && element.isConnected), target].slice(-FOCUS_HISTORY);
   }, true);
+}
+
+function lastConnectedFocus(): HTMLElement | undefined {
+  for (let index = focusHistory.length - 1; index >= 0; index -= 1) {
+    if (focusHistory[index].isConnected) return focusHistory[index];
+  }
+  return undefined;
 }
 
 export function usePointerCloseFocus(onCloseAutoFocus?: (event: Event) => void): (event: Event) => void {
@@ -38,8 +47,8 @@ export function usePointerCloseFocus(onCloseAutoFocus?: (event: Event) => void):
     event.preventDefault();
     const active = document.activeElement;
     if (active && active !== document.body && active.isConnected) return;
-    const target = lastFocusOutsidePopups;
-    if (target?.isConnected && !target.matches(TRIGGER)) target.focus({ preventScroll: true });
+    const target = lastConnectedFocus();
+    if (target && !target.matches(TRIGGER)) target.focus({ preventScroll: true });
   };
 }
 
@@ -216,8 +225,8 @@ DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayNam
 
 const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & { indicator?: "start" | "end" }
->(({ className, children, checked, indicator = "start", ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & { indicator?: "start" | "end"; mark?: "check" | "dot" }
+>(({ className, children, checked, indicator = "start", mark = "check", ...props }, ref) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     checked={checked}
@@ -230,7 +239,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   >
     <span className={cn("absolute flex size-3.5 items-center justify-center", indicator === "start" ? "left-2" : "right-2")}>
       <DropdownMenuPrimitive.ItemIndicator>
-        <CheckBadge />
+        {mark === "dot" ? <Circle data-slot="menu-dot" className="size-2 fill-primary text-primary" /> : <CheckBadge />}
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}

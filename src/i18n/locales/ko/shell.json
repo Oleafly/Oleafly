@@ -74,12 +74,27 @@
     "insert": "삽입",
     "project": "프로젝트",
     "settings": "설정",
-    "tools": "도구"
+    "tools": "도구",
+    "appearance": "모양",
+    "view": "보기",
+    "navigation": "이동"
   },
   "commandPalette": {
     "empty": "결과를 찾지 못했습니다",
     "label": "명령 팔레트",
-    "placeholder": "명령을 입력하거나 검색하세요…"
+    "placeholder": "명령을 입력하거나 검색하세요…",
+    "favorites": "즐겨찾기",
+    "recent": "최근",
+    "run": "명령 실행",
+    "choose": "선택",
+    "actions": "동작",
+    "searchActions": "동작 검색",
+    "addFavorite": "즐겨찾기에 추가",
+    "removeFavorite": "즐겨찾기에서 제거",
+    "copyName": "명령 이름 복사",
+    "changeShortcut": "키보드 단축키 변경",
+    "back": "뒤로",
+    "searchChoices": "검색"
   },
   "commands": {
     "addCitation": {
@@ -451,6 +466,31 @@
     "startDictation": {
       "label": "받아쓰기 시작",
       "keywords": "받아쓰기 음성 말하기 마이크 전사 변환"
+    },
+    "quick": {
+      "appTheme": "앱 테마 변경",
+      "appThemeNext": "다음 앱 테마로 전환",
+      "editorTheme": "편집기 테마 변경",
+      "editorThemeNext": "다음 편집기 테마로 전환",
+      "accent": "강조 색상 변경",
+      "language": "인터페이스 언어 변경",
+      "languageSystem": "시스템에 맞추기",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "zoomReset": "확대/축소 초기화",
+      "fontBigger": "편집기 글꼴 크기 키우기",
+      "fontSmaller": "편집기 글꼴 크기 줄이기",
+      "layout": "배치 변경",
+      "layoutEditor": "편집기만",
+      "layoutSplit": "편집기와 미리보기",
+      "layoutPreview": "미리보기만",
+      "showAssistant": "어시스턴트 표시",
+      "hideAssistant": "어시스턴트 숨기기",
+      "wrapOn": "줄 바꿈 켜기",
+      "wrapOff": "줄 바꿈 끄기",
+      "settingsSection": "설정 항목 열기",
+      "recentProject": "최근 프로젝트 열기",
+      "library": "라이브러리로 이동"
     }
   },
   "community": {
@@ -1417,6 +1457,10 @@
     "exportTxt": "일반 텍스트로 내보내기(.txt)",
     "exporting": ".{{format}}(으)로 내보내는 중…",
     "exportingStep": ".{{format}}(으)로 내보내는 중: {{step}}",
+    "layoutGroups": {
+      "presets": "레이아웃",
+      "saved": "저장한 레이아웃"
+    },
     "stopExport": "중지",
     "forkFailed": "프로젝트를 포크하지 못했습니다.",
     "forkProject": "프로젝트 포크",

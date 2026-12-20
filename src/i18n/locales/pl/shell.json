@@ -77,12 +77,27 @@
     "insert": "Wstawianie",
     "project": "Projekt",
     "settings": "Ustawienia",
-    "tools": "Narzędzia"
+    "tools": "Narzędzia",
+    "appearance": "Wygląd",
+    "view": "Widok",
+    "navigation": "Przejdź do"
   },
   "commandPalette": {
     "empty": "Nie znaleziono wyników",
     "label": "Paleta poleceń",
-    "placeholder": "Wpisz polecenie lub szukaj…"
+    "placeholder": "Wpisz polecenie lub szukaj…",
+    "favorites": "Ulubione",
+    "recent": "Ostatnie",
+    "run": "Uruchom polecenie",
+    "choose": "Wybierz",
+    "actions": "Akcje",
+    "searchActions": "Szukaj akcji",
+    "addFavorite": "Dodaj do ulubionych",
+    "removeFavorite": "Usuń z ulubionych",
+    "copyName": "Kopiuj nazwę polecenia",
+    "changeShortcut": "Zmień skrót klawiaturowy",
+    "back": "Wstecz",
+    "searchChoices": "Szukaj"
   },
   "commands": {
     "addCitation": {
@@ -454,6 +469,31 @@
     "startDictation": {
       "label": "Rozpocznij dyktowanie",
       "keywords": "dyktowanie dyktuj głos mowa mikrofon transkrypcja"
+    },
+    "quick": {
+      "appTheme": "Zmień motyw aplikacji",
+      "appThemeNext": "Następny motyw aplikacji",
+      "editorTheme": "Zmień motyw edytora",
+      "editorThemeNext": "Następny motyw edytora",
+      "accent": "Zmień kolor akcentu",
+      "language": "Zmień język interfejsu",
+      "languageSystem": "Zgodnie z systemem",
+      "zoomIn": "Powiększ",
+      "zoomOut": "Pomniejsz",
+      "zoomReset": "Resetuj powiększenie",
+      "fontBigger": "Zwiększ rozmiar pisma edytora",
+      "fontSmaller": "Zmniejsz rozmiar pisma edytora",
+      "layout": "Zmień układ",
+      "layoutEditor": "Tylko edytor",
+      "layoutSplit": "Edytor i podgląd",
+      "layoutPreview": "Tylko podgląd",
+      "showAssistant": "Pokaż asystenta",
+      "hideAssistant": "Ukryj asystenta",
+      "wrapOn": "Włącz zawijanie wierszy",
+      "wrapOff": "Wyłącz zawijanie wierszy",
+      "settingsSection": "Otwórz sekcję ustawień",
+      "recentProject": "Otwórz jeden z ostatnich projektów",
+      "library": "Przejdź do biblioteki"
     }
   },
   "community": {
@@ -1477,6 +1517,10 @@
     "exportTxt": "Eksportuj jako zwykły tekst (.txt)",
     "exporting": "Eksportowanie .{{format}}…",
     "exportingStep": "Eksportowanie .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Układy",
+      "saved": "Zapisane układy"
+    },
     "stopExport": "Zatrzymaj",
     "forkFailed": "Nie udało się rozgałęzić projektu.",
     "forkProject": "Rozgałęź projekt",

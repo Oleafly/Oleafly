@@ -16,9 +16,12 @@ import { useFilesStore } from "@/store/files";
 import { editsAsMarkdown, useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
 import { DiffView } from "../diff/DiffView";
+import { LinkedFileView } from "@/components/research/LinkedFileView";
+import { useLinkedTabsStore } from "@/store/linked-tabs";
 import { EditorTabRow, EditorTabStrip } from "../EditorTabStrip";
 import { BinaryFileNotice, openFileKind, PersonalNoteTab, ProjectNoteTab, wholeFileView } from "../file-views";
 import { focusEditorGroup, reorderEditorGroupTab, resizeEditorGroups } from "./editor-group-engine";
+import { PassiveChrome, PassiveStatusLine } from "./PassiveChrome";
 import { PassiveFileEditor } from "./PassiveFileEditor";
 
 export {
@@ -89,7 +92,18 @@ function GroupFile({ projectId, path, cache }: Readonly<{ projectId: string; pat
   const whole = wholeFileView(projectId, path);
   if (whole) return <div className={cn("min-h-0 flex-1", whole.className)}>{whole.view}</div>;
   if (openFileKind(path).isOpaqueFile) return <BinaryFileNotice path={path} />;
-  return <PassiveFileEditor path={path} cache={cache} />;
+  return (
+    <>
+      <PassiveChrome path={path} />
+      <PassiveFileEditor path={path} cache={cache} />
+      <PassiveStatusLine path={path} />
+    </>
+  );
+}
+
+function GroupLinkedFile({ projectId, id }: Readonly<{ projectId: string; id: string }>) {
+  const tab = useLinkedTabsStore((state) => state.tabs.find((entry) => entry.id === id && entry.projectId === projectId));
+  return tab ? <LinkedFileView tab={tab} /> : null;
 }
 
 function GroupTab({ tabKey, cache }: Readonly<{ tabKey: string; cache: EditorStateCache }>) {
@@ -97,6 +111,7 @@ function GroupTab({ tabKey, cache }: Readonly<{ tabKey: string; cache: EditorSta
   const id = tabKey.slice(2);
   if (!projectId) return null;
   if (tabKey.startsWith("d:")) return <DiffView entry={id} />;
+  if (tabKey.startsWith("l:")) return <GroupLinkedFile projectId={projectId} id={id} />;
   if (tabKey.startsWith("n:")) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">

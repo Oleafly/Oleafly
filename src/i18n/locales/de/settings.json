@@ -2626,6 +2626,10 @@
         "description": "Vom Cursor im Editor zum kompilierten PDF springen.",
         "label": "Zum PDF springen"
       },
+      "newProject": {
+        "label": "Neues Projekt",
+        "description": "Ein neues Projekt aus einer Vorlage beginnen."
+      },
       "recompile": {
         "description": "Das aktuelle Projekt kompilieren und sein PDF zeigen.",
         "label": "Neu kompilieren"

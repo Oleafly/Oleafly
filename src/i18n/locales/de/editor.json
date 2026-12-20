@@ -15,8 +15,15 @@
     "title": "Abbildung einfügen",
     "description": "Wählen Sie ein Bild aus dem Projekt oder importieren Sie eines und legen Sie dann Breite, Bildunterschrift und Label fest.",
     "projectImages": "Bilder im Projekt",
+    "searchLabel": "Bilder im Projekt durchsuchen",
+    "searchPlaceholder": "Nach Datei- oder Ordnername suchen",
+    "searchCount": "{{shown}} von {{total}}",
+    "noMatchTitle": "Keine Bilder passen zu „{{query}}“",
+    "noMatchDescription": "Gesucht wird in Datei- und Ordnernamen",
+    "clearSearch": "Suche löschen",
+    "projectFolder": "Projektordner",
     "noProjectImages": "Dieses Projekt hat noch keine Bilder. Importieren Sie eines von der Festplatte, um zu beginnen.",
-    "importFromDisk": "Von der Festplatte importieren…",
+    "import": "Importieren",
     "importing": "Wird importiert…",
     "imageFilter": "Bilder",
     "importFailed": "Das Bild konnte nicht importiert werden.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Ausschnitt daneben",
     "gridZoomBelow": "Ausschnitt darunter",
     "gridZoomColor": "Boxfarbe",
-    "gridSource": "LaTeX-Quelltext"
+    "gridSource": "LaTeX-Quelltext",
+    "gridSourceEmpty": "Wählen Sie Bilder aus, um den LaTeX-Quelltext des Rasters zu sehen"
   },
   "tableToolbar": {
     "label": "Tabellenwerkzeuge",
@@ -410,13 +418,7 @@
     "typstFailed": "Typst konnte diese Formel nicht darstellen ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "KI fragen",
-    "paraphrase": "Umformulieren",
-    "improveWriting": "Text verbessern",
-    "fixGrammar": "Grammatik & Stil korrigieren",
-    "expand": "Ausbauen & ausführen",
-    "findReferences": "Referenzen suchen",
-    "customPrompt": "Änderung beschreiben…"
+    "askAi": "KI fragen"
   },
   "versioning": {
     "dismiss": "Versionierung schließen",
@@ -525,7 +527,7 @@
     "unavailable": "Die Zitationsanalyse ist nicht verfügbar.",
     "noMatches": "Keine passenden Zitationen im Projekt.",
     "noEntries": "In diesem Projekt gibt es noch keine Einträge im Literaturverzeichnis.",
-    "addNew": "Eine neue Zitation finden und hinzufügen…",
+    "addNew": "Eine neue Zitation finden und hinzufügen",
     "duplicate": "doppelt {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Aus Ihrer Zotero-Bibliothek"
@@ -534,16 +536,10 @@
     "failed": "KI-Vervollständigung fehlgeschlagen: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Beschreiben Sie die Änderung…  (Shift+Enter für eine neue Zeile)",
     "promptPlaceholderShort": "Beschreiben Sie die Änderung…",
-    "close": "Schließen",
-    "thinking": "Denkt nach…",
-    "stop": "Stoppen",
-    "submit": "Absenden",
     "accept": "Übernehmen",
     "reject": "Verwerfen",
     "retry": "Erneut versuchen",
-    "openInAgent": "Im KI-Assistenten mit allen Projektwerkzeugen fortfahren",
     "openInChat": "Im Chat öffnen",
     "resultLabel": "Vorgeschlagene Änderung",
     "noChange": "Keine Änderung. Die KI hat denselben Text zurückgegeben.",
@@ -552,7 +548,39 @@
     "withdrawn": "Jemand anderes hat diesen Text bearbeitet, daher kann der Vorschlag nicht übernommen werden.",
     "setUpProvider": "Einen KI-Anbieter einrichten",
     "setUpProviderHint": "Fügen Sie einen API-Schlüssel hinzu, nutzen Sie lokales Ollama, oder wählen Sie einen Kommandozeilenagenten als Modell für Tools, um Änderungen mit KI im Text zu verwenden.",
-    "openAiSettings": "Einstellungen → KI öffnen"
+    "openAiSettings": "Einstellungen → KI öffnen",
+    "actions": {
+      "improve": "Text verbessern",
+      "grammar": "Grammatik und Rechtschreibung korrigieren",
+      "shorter": "Kürzer fassen",
+      "expand": "Ausführlicher formulieren",
+      "paraphrase": "Umformulieren",
+      "translate": "Ins Englische übersetzen",
+      "fixSource": "{{engine}}-Fehler beheben",
+      "references": "Referenzen suchen"
+    },
+    "selectionLine": "{{file}}, Zeile {{line}}",
+    "selectionLines": "{{file}}, Zeilen {{from}}-{{to}}",
+    "refinePlaceholder": "Verfeinern Sie diese Änderung…",
+    "version": "Version {{current}} von {{total}}",
+    "previousVersion": "Vorherige Version",
+    "nextVersion": "Nächste Version",
+    "copyRevised": "Überarbeiteten Text kopieren",
+    "original": "Original",
+    "revised": "Überarbeitet",
+    "references": {
+      "choosingTerms": "Suchbegriffe werden ausgewählt…",
+      "searching": "Suche nach {{query}}…",
+      "found_one": "{{count}} Aufsatz zu {{query}}",
+      "found_other": "{{count}} Aufsätze zu {{query}}",
+      "inBibliography": "In {{file}}",
+      "insert_one": "{{count}} Zitation einfügen",
+      "insert_other": "{{count}} Zitationen einfügen",
+      "searchAgain": "Erneut suchen",
+      "none": "Keine Aufsätze zu {{query}} gefunden. Markieren Sie weniger Text und versuchen Sie es erneut.",
+      "failed": "Die Suche ist fehlgeschlagen. {{message}}"
+    },
+    "more": "Weitere Bearbeitungsoptionen"
   },
   "savedInstructions": {
     "label": "Gespeicherte Anweisungen",

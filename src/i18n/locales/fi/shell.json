@@ -75,12 +75,27 @@
     "insert": "Lisää",
     "project": "Projekti",
     "settings": "Asetukset",
-    "tools": "Työkalut"
+    "tools": "Työkalut",
+    "appearance": "Ulkoasu",
+    "view": "Näkymä",
+    "navigation": "Siirry"
   },
   "commandPalette": {
     "empty": "Tuloksia ei löytynyt",
     "label": "Komentopaletti",
-    "placeholder": "Kirjoita komento tai hae…"
+    "placeholder": "Kirjoita komento tai hae…",
+    "favorites": "Suosikit",
+    "recent": "Viimeisimmät",
+    "run": "Suorita komento",
+    "choose": "Valitse",
+    "actions": "Toiminnot",
+    "searchActions": "Hae toimintoja",
+    "addFavorite": "Lisää suosikkeihin",
+    "removeFavorite": "Poista suosikeista",
+    "copyName": "Kopioi komennon nimi",
+    "changeShortcut": "Muuta pikanäppäintä",
+    "back": "Takaisin",
+    "searchChoices": "Hae"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Aloita sanelu",
       "keywords": "sanele sanelu ääni puhe mikrofoni litteroi dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Vaihda sovelluksen teema",
+      "appThemeNext": "Sovelluksen seuraava teema",
+      "editorTheme": "Vaihda editorin teema",
+      "editorThemeNext": "Editorin seuraava teema",
+      "accent": "Vaihda korostusväri",
+      "language": "Vaihda käyttöliittymän kieli",
+      "languageSystem": "Seuraa järjestelmää",
+      "zoomIn": "Lähennä",
+      "zoomOut": "Loitonna",
+      "zoomReset": "Palauta zoomaus",
+      "fontBigger": "Suurenna editorin fonttikokoa",
+      "fontSmaller": "Pienennä editorin fonttikokoa",
+      "layout": "Vaihda asettelu",
+      "layoutEditor": "Vain editori",
+      "layoutSplit": "Editori ja esikatselu",
+      "layoutPreview": "Vain esikatselu",
+      "showAssistant": "Näytä avustaja",
+      "hideAssistant": "Piilota avustaja",
+      "wrapOn": "Ota rivitys käyttöön",
+      "wrapOff": "Poista rivitys käytöstä",
+      "settingsSection": "Avaa asetusten osio",
+      "recentProject": "Avaa viimeaikainen projekti",
+      "library": "Siirry kirjastoon"
     }
   },
   "community": {
@@ -1437,6 +1477,10 @@
     "exportTxt": "Vie pelkkänä tekstinä (.txt)",
     "exporting": "Viedään .{{format}}…",
     "exportingStep": "Viedään .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Asettelut",
+      "saved": "Tallennetut asettelut"
+    },
     "stopExport": "Pysäytä",
     "forkFailed": "Projektin haaroittaminen ei onnistunut.",
     "forkProject": "Haaroita projekti",

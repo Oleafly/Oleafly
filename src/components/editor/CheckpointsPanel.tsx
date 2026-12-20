@@ -1949,7 +1949,7 @@ export function CheckpointsPanel({
           open={advancedOpen}
           onOpenChange={toggleAdvanced}
           leading={
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Settings aria-hidden className="size-4" />
             </span>
           }

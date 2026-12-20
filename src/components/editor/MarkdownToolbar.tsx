@@ -6,7 +6,6 @@ import { MessageSquarePlus, Redo2, Undo2 } from "lucide-react";
 import { isQuartoEngine } from "@/lib/notebook-engines";
 import type { EditorMode, MarkdownSplitLayout } from "@/lib/wysiwyg-mode";
 import { IconBtn, WysiwygModeSwitch } from "@/components/editor/EditorToolbar";
-import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { useWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import { ToolbarDivider, ToolbarOverflow } from "@/components/ui/toolbar-overflow";
 import { editorRedo, editorUndo, getEditorView } from "@/components/editor/cm/controller";
@@ -130,14 +129,12 @@ export function MarkdownToolbar({
   mode,
   splitLayout,
   onModeChange,
-  showProjectInfo = true,
 }: Readonly<{
   wysiwyg: boolean;
   onToggleWysiwyg?: () => void;
   mode?: EditorMode;
   splitLayout?: MarkdownSplitLayout;
   onModeChange?: (mode: EditorMode, layout?: MarkdownSplitLayout) => void;
-  showProjectInfo?: boolean;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   const markdownProject = useFilesStore((state) => state.engineLoaded && state.engine.source_format === "markdown");
@@ -194,7 +191,6 @@ export function MarkdownToolbar({
           {commentSurface && <VisualCommentButton {...commentSurface} />}
           {markdownProject && <DocumentPanelButton panel="insights" testId="document-insights-button" />}
           {markdownProject && markdownSettings && <DocumentPanelButton panel="settings" testId="document-settings-button" />}
-          {showProjectInfo && <ProjectInfoButton surface={wysiwyg ? "visual" : "source"} />}
         </div>
       </div>
     </div>

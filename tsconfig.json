@@ -38,6 +38,7 @@
       "@oleafly/compile-port/testing": ["./packages/compile-port/src/testing.ts"],
       "@oleafly/diagram": ["./packages/diagram/src/index.ts"],
       "@oleafly/editor": ["./packages/editor/src/index.ts"],
+      "@oleafly/editor/bibtex": ["./packages/editor/src/bibtex.ts"],
       "@oleafly/editor/color-roles": ["./packages/editor/src/color-roles.ts"],
       "@oleafly/editor/cursor-blink": ["./packages/editor/src/cursor-blink.ts"],
       "@oleafly/editor/cursor-height": ["./packages/editor/src/cursor-height.ts"],

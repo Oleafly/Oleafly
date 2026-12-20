@@ -728,10 +728,8 @@ export function NewProjectDialog({
             </span>
             <span
               className={cn(
-                "shrink-0 rounded-full px-1.5 py-0.5 text-[0.625rem] font-medium tabular-nums",
-                category === c
-                  ? "bg-accent-foreground/15 text-accent-foreground"
-                  : "bg-muted text-muted-foreground",
+                "shrink-0 rounded-full border px-1.5 py-0.5 text-[0.625rem] font-medium tabular-nums text-primary",
+                category === c ? "border-primary/30 bg-primary/20" : "border-primary/20 bg-primary/10",
               )}
             >
               {categoryCounts.get(c) ?? 0}

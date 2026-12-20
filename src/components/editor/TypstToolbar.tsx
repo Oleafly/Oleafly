@@ -34,7 +34,6 @@ import {
   WysiwygModeSwitch,
   btnControl,
 } from "@/components/editor/EditorToolbar";
-import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { ProjectCitationPicker } from "@/components/editor/ProjectCitationPicker";
 import { SymbolPicker } from "@/components/editor/SymbolPicker";
 import { TableSizePicker } from "@/components/editor/TableSizePicker";
@@ -256,7 +255,6 @@ export function TypstToolbar({
         <TypstPackagesButton label={t(($) => $.editor.toolbar.typstPackages)} loading={t(($) => $.common.state.loading)} />
         <DocumentPanelButton panel="insights" testId="typst-insights-button" />
         <DocumentPanelButton panel="settings" testId="typst-settings-button" />
-        <ProjectInfoButton surface="source" />
         <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />
         </IconBtn>

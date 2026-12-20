@@ -114,7 +114,9 @@
   },
   "diffStat": {
     "added": "新增 {{lines}} 行。",
-    "removed": "刪除 {{lines}} 行。"
+    "removed": "刪除 {{lines}} 行。",
+    "wordsAdded": "新增 {{words}} 個字詞。",
+    "wordsRemoved": "刪除 {{words}} 個字詞。"
   },
   "paneSplit": {
     "needsWidth": "加寬面板才能分割",

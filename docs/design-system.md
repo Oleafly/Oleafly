@@ -13,7 +13,8 @@ Every clickable action is a `Button` from `ui/button.tsx`. Pick a `variant`
 (`default`, `secondary`, `outline`, `ghost`, `ghostPrimary`, `destructive`,
 `link`) and a `size` (`default`, `xs`, `sm`, `compact`, `lg`, `icon`,
 `icon-compact`). The button sizes the icons inside it, so those icons need no
-size class. `compact` is a 1.75rem button with 0.75rem text and 0.625rem side
+size class. In dark mode an `outline` button has a faint fill, so it doesn't
+show up as a black block on a dialog or a card. `compact` is a 1.75rem button with 0.75rem text and 0.625rem side
 padding for dense rows such as the approval strip, and `icon-compact` is the
 matching 1.75rem square icon button.
 
@@ -78,8 +79,8 @@ A score out of five, like a model's speed or accuracy, is `RatingBars` from
 `ui/rating-bars.tsx`: short bars whose filled part is green at 4 or 5, amber
 at 3 and red below, with the score in its `aria-label`.
 
-A pill you press is a `Chip` from `ui/chip.tsx`, such as a preset in the
-inline AI box or a saved instruction. It tints on hover and focus, which a
+A pill you press is a `Chip` from `ui/chip.tsx`, such as an intent in the PDF
+annotation composer. It tints on hover and focus, which a
 `Badge` doesn't. Pass `pressed` to make it a toggle. It sets `aria-pressed`
 and turns the primary tint on, and a check mark inside shows the state without
 colour. A chip that just runs something leaves `pressed` out.
@@ -336,6 +337,20 @@ list. `leading` and `trailing` sit beside the field, `placement` and
 highlighted row with cmdk's `useCommandState`. The snippets mode uses it for
 its preview. Its rows take `COMMAND_ITEM` and its groups `COMMAND_GROUP`.
 
+The palette panel is frosted glass at a 90 percent fill, a little denser than a
+menu so the list stays easy to read over busy content, and its group
+headings are small uppercase labels. `inputRef` and `onInputKeyDown` reach the
+field. `overlay` draws a panel over the list, which the command palette uses
+for its actions. Each row's content is a `CommandRowContent` from
+`ui/command-row.tsx`. It has an icon tile, the title and a grey subtitle. On
+the right it shows a slash command or a shortcut as small keycaps
+(`CommandKeys`), a check on the current choice, or a chevron when the row
+opens a list. `CommandFooter` is the bar under the list. The context goes on
+the left, and the Enter action and the other actions go on the right, each
+with its keys. A palette command that opens a list of choices, such as Change
+editor theme, passes `choices` in its registry entry and doesn't build its own
+picker.
+
 Another program's own icon, such as a browser in a picker, is an `AppIcon`
 from `ui/app-icon.tsx`. It takes the icon as a data URL and shows a plain
 window until it has one. `size="sm"` fits a menu row.
@@ -360,10 +375,13 @@ an icon and a label. Radix menus have their own items in
 `ui/dropdown-menu.tsx`. A row under the pointer, or one whose submenu is open,
 gets a 20 percent tint of the primary colour. The class is
 `MENU_ROW_HIGHLIGHT`. The context menu, `Select` items, `MenuRow` and the
-command palette use it too. The solid focus colour only appears after an arrow
-key. When a menu, a select or a popover closes after a click, focus goes back
-to where it was before it opened, such as the editor, and never to the trigger
-button. A close from the keyboard still returns focus to the trigger. `DropdownMenuItemText` puts a small grey line under an
+command palette use it too. Rows in the sidebars and trees (`TreeRow`, the file
+tree, linked folders, a `SidebarSection` header) take the same tint on hover,
+`hover:bg-primary/20`. Small icon buttons keep the grey ghost hover. The solid
+focus colour only appears after an arrow key. When a menu, a select or a
+popover closes after a click, focus goes back to the last element still on the
+page that had it, such as the editor or a field in the popover the menu opened
+from, and never to the trigger button. A close from the keyboard still returns focus to the trigger. `DropdownMenuItemText` puts a small grey line under an
 item's label, for what the action applies to or why it is greyed out, and
 works inside a `ContextMenuItem` too. The line is cut to one line by default,
 since menu items never wrap; pass `wrap` when it is a sentence that must be read
@@ -859,7 +877,8 @@ A plain filter box at the top of a panel, with a search icon and a clear
 button, is a `SearchField` from `ui/search-field.tsx`. Clearing it puts focus
 back in the field. Pass `clearOnEscape` to let Escape empty it as well. While
 it has text, Escape only empties it, so a dialog around it stays open. Once
-it's empty, Escape goes on to the panel or the dialog as usual. The browser's
+it's empty, Escape goes on to the panel or the dialog as usual. A `Dialog`
+keeps this rule for any element marked `data-modal-escape-inner`. The browser's
 own clear button is hidden, so the field never shows two. Pass
 `variant="underline"` for a field without a box: only a rule under it, which
 takes the focus colour, as in the model picker. Pass `initialFocus` when a
@@ -1138,6 +1157,11 @@ Settings, or from another dialog, gets Escape, Tab and outside clicks to
 itself, and the one underneath stays open until its turn comes. Opened from
 inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
 `nested` level on its own, so a dialog in Settings sets no z-index. When a
+`Dialog` or `ModalShell` opens, focus goes to the element marked
+`data-modal-initial-focus`, else to its first text field, else to the panel
+itself. It never starts on a button or an info icon, so no dialog opens with a
+button in the focus colour or a tooltip already showing. Tab moves on to the
+first control. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then
@@ -1541,7 +1565,8 @@ card stays open after a pick, so Escape or a click outside closes it. All compos
 share `COMPOSER_CONTROL` from `composer-control.ts`, and closing one of their
 menus puts focus back at the end of the prompt. There's one model list,
 `ModelList`. The popup uses it, and so does the older `ModelSelector` in
-Settings, the Tools bar and the inline AI box. Both load it on first open. The
+Settings and the Tools bar. Both load it on first open. The inline AI box uses
+the assistant's `AssistantModelPicker`. The
 CLI panel and Notes get the built-in groups from `useConfiguredBuiltInGroups()`
 in `ai/model-picker/configured-groups.ts`. Like the assistant, it lists the
 Ollama models that are installed, not the catalog's.
@@ -1655,7 +1680,9 @@ and the arrow keys move between strips. Clicking a strip, or the previous and
 next turn buttons, puts that prompt 24px below the top. The jump keeps aiming
 at it while the rows it passes get measured, so it doesn't stop short.
 
-`ChatComposer` from `ai/composer/` is the prompt for every assistant. The `@`
+`ChatComposer` from `ai/composer/` is the prompt for every assistant and for
+the inline AI box, where `size="compact"` keeps it two lines tall with no
+resize handle. The `@`
 mention, `/` command and `$` skill menus and the attachment chips load lazily,
 warmed in the background and again when the prompt gets focus, so the first
 paint carries none of them. A selection, quote or file attached to the prompt is
@@ -1781,9 +1808,11 @@ go plain at the first and last page.
 `LevelSlider` from `ui/level-slider.tsx` picks one of a few ordered levels, such
 as the reasoning effort. Its heading shows the label, the chosen level and an
 optional `trailing` slot for a shortcut. The thumb moves from stop to stop
-while it's dragged, and the pick is sent once, on release. At the last of three
-or more stops the green fill turns into a gradient with drifting bubbles, which
-are left out when the system asks for less motion.
+while it's dragged, and the pick is sent once, on release. The `colors`
+gradient spans the whole track and the fill shows the part up to the thumb, so
+each stop shows one more colour than the stop below it. At the last of three or
+more stops, bubbles drift through the fill. They're left out when the system
+asks for less motion.
 
 `GitStatusGlyph` from `files/git-status-glyph.tsx` marks a changed file with a
 square icon: a plus for an added file, a minus for a deleted one and a dot for

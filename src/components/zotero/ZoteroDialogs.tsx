@@ -382,7 +382,7 @@ function BulkDialog() {
             : t(($) => $.references.zotero.update.title)}
         </h2>
       </div>
-      <ZoteroHintBanner onOpenSettings={close} />
+      <ZoteroHintBanner className="px-4 pt-3" onOpenSettings={close} />
       {kind === "missing" ? <MissingBody onClose={close} /> : <UpdateBody onClose={close} />}
     </ModalShell>
   );

@@ -2602,6 +2602,10 @@
         "description": "從編輯器游標跳到編譯後的 PDF。",
         "label": "前往 PDF"
       },
+      "newProject": {
+        "label": "新增專案",
+        "description": "從範本新增一個專案。"
+      },
       "recompile": {
         "description": "編譯目前的專案並顯示它的 PDF。",
         "label": "重新編譯"

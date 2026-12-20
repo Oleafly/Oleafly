@@ -115,7 +115,9 @@
   },
   "diffStat": {
     "added": "Tillagda rader: {{lines}}.",
-    "removed": "Borttagna rader: {{lines}}."
+    "removed": "Borttagna rader: {{lines}}.",
+    "wordsAdded": "Tillagda ord: {{words}}.",
+    "wordsRemoved": "Borttagna ord: {{words}}."
   },
   "paneSplit": {
     "needsWidth": "Gör panelen bredare för att dela den",

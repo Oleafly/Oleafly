@@ -164,7 +164,7 @@
   "document": {
     "writtenByAgent": "Yazan: {{agent}}",
     "writtenByYou": "Yazan: siz",
-    "askAgent": "Ajana sor",
+    "askAi": "Yapay zekaya sor",
     "addComment": "Yorum ekle",
     "comments": "Yorumlar",
     "addIcon": "Simge ekle",

@@ -74,12 +74,27 @@
     "insert": "Chèn",
     "project": "Dự án",
     "settings": "Cài đặt",
-    "tools": "Công cụ"
+    "tools": "Công cụ",
+    "appearance": "Giao diện",
+    "view": "Xem",
+    "navigation": "Đi tới"
   },
   "commandPalette": {
     "empty": "Không tìm thấy kết quả",
     "label": "Bảng lệnh",
-    "placeholder": "Nhập lệnh hoặc tìm kiếm…"
+    "placeholder": "Nhập lệnh hoặc tìm kiếm…",
+    "favorites": "Yêu thích",
+    "recent": "Gần đây",
+    "run": "Chạy lệnh",
+    "choose": "Chọn",
+    "actions": "Thao tác",
+    "searchActions": "Tìm thao tác",
+    "addFavorite": "Thêm vào yêu thích",
+    "removeFavorite": "Bỏ khỏi yêu thích",
+    "copyName": "Sao chép tên lệnh",
+    "changeShortcut": "Đổi phím tắt",
+    "back": "Quay lại",
+    "searchChoices": "Tìm kiếm"
   },
   "commands": {
     "addCitation": {
@@ -451,6 +466,31 @@
     "startDictation": {
       "label": "Bắt đầu đọc chính tả",
       "keywords": "đọc chính tả giọng nói micrô chép lời ghi âm"
+    },
+    "quick": {
+      "appTheme": "Đổi chủ đề ứng dụng",
+      "appThemeNext": "Chuyển sang chủ đề ứng dụng tiếp theo",
+      "editorTheme": "Đổi chủ đề trình soạn thảo",
+      "editorThemeNext": "Chuyển sang chủ đề trình soạn thảo tiếp theo",
+      "accent": "Đổi màu nhấn",
+      "language": "Đổi ngôn ngữ giao diện",
+      "languageSystem": "Theo hệ thống",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "zoomReset": "Đặt lại thu phóng",
+      "fontBigger": "Tăng cỡ chữ trình soạn thảo",
+      "fontSmaller": "Giảm cỡ chữ trình soạn thảo",
+      "layout": "Đổi bố cục",
+      "layoutEditor": "Chỉ trình soạn thảo",
+      "layoutSplit": "Trình soạn thảo và xem trước",
+      "layoutPreview": "Chỉ xem trước",
+      "showAssistant": "Hiện trợ lý",
+      "hideAssistant": "Ẩn trợ lý",
+      "wrapOn": "Bật ngắt dòng",
+      "wrapOff": "Tắt ngắt dòng",
+      "settingsSection": "Mở một mục cài đặt",
+      "recentProject": "Mở một dự án gần đây",
+      "library": "Đi tới thư viện"
     }
   },
   "community": {
@@ -1417,6 +1457,10 @@
     "exportTxt": "Xuất thành văn bản thuần (.txt)",
     "exporting": "Đang xuất .{{format}}…",
     "exportingStep": "Đang xuất .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Bố cục",
+      "saved": "Bố cục đã lưu"
+    },
     "stopExport": "Dừng",
     "forkFailed": "Không fork được dự án.",
     "forkProject": "Fork dự án",

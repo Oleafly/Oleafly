@@ -76,12 +76,27 @@
     "insert": "Inserisci",
     "project": "Progetto",
     "settings": "Impostazioni",
-    "tools": "Strumenti"
+    "tools": "Strumenti",
+    "appearance": "Aspetto",
+    "view": "Visualizzazione",
+    "navigation": "Vai a"
   },
   "commandPalette": {
     "empty": "Nessun risultato trovato",
     "label": "Riquadro comandi",
-    "placeholder": "Scrivi un comando o cerca…"
+    "placeholder": "Scrivi un comando o cerca…",
+    "favorites": "Preferiti",
+    "recent": "Recenti",
+    "run": "Esegui comando",
+    "choose": "Scegli",
+    "actions": "Azioni",
+    "searchActions": "Cerca azioni",
+    "addFavorite": "Aggiungi ai preferiti",
+    "removeFavorite": "Rimuovi dai preferiti",
+    "copyName": "Copia il nome del comando",
+    "changeShortcut": "Cambia la scorciatoia da tastiera",
+    "back": "Indietro",
+    "searchChoices": "Cerca"
   },
   "commands": {
     "addCitation": {
@@ -453,6 +468,31 @@
     "startDictation": {
       "label": "Avvia la dettatura",
       "keywords": "dettare dettatura voce parlato microfono trascrivere dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Cambia il tema dell'app",
+      "appThemeNext": "Tema successivo dell'app",
+      "editorTheme": "Cambia il tema dell'editor",
+      "editorThemeNext": "Tema successivo dell'editor",
+      "accent": "Cambia il colore d'accento",
+      "language": "Cambia la lingua dell'interfaccia",
+      "languageSystem": "Segui il sistema",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "zoomReset": "Reimposta zoom",
+      "fontBigger": "Aumenta la dimensione del font dell'editor",
+      "fontSmaller": "Riduci la dimensione del font dell'editor",
+      "layout": "Cambia la disposizione",
+      "layoutEditor": "Solo editor",
+      "layoutSplit": "Editor e anteprima",
+      "layoutPreview": "Solo anteprima",
+      "showAssistant": "Mostra l'assistente",
+      "hideAssistant": "Nascondi l'assistente",
+      "wrapOn": "Attiva l'a capo automatico",
+      "wrapOff": "Disattiva l'a capo automatico",
+      "settingsSection": "Apri una sezione delle impostazioni",
+      "recentProject": "Apri un progetto recente",
+      "library": "Vai alla libreria"
     }
   },
   "community": {
@@ -1457,6 +1497,10 @@
     "exportTxt": "Esporta come testo semplice (.txt)",
     "exporting": "Esportazione .{{format}}…",
     "exportingStep": "Esportazione .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layout",
+      "saved": "Layout salvati"
+    },
     "stopExport": "Ferma",
     "forkFailed": "Non è stato possibile duplicare il progetto.",
     "forkProject": "Duplica il progetto",

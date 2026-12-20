@@ -2626,6 +2626,10 @@
         "description": "Spring van de cursor in de editor naar de gecompileerde PDF.",
         "label": "Naar de PDF"
       },
+      "newProject": {
+        "label": "Nieuw project",
+        "description": "Begin een nieuw project vanuit een sjabloon."
+      },
       "recompile": {
         "description": "Compileer het huidige project en toon de PDF.",
         "label": "Opnieuw compileren"

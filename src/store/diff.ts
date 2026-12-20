@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { clearActiveLinkedTab } from "@/store/linked-tabs";
 import { nextTabSeq } from "@/store/tab-order";
 import { readString, writeString } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
@@ -52,7 +53,10 @@ export const useDiffStore = create<DiffState>((set) => ({
   activeKey: null,
   mode: loadMode(),
   maximized: null,
-  openDiff: (path, side) => set((s) => opened(s, { path, side })),
+  openDiff: (path, side) => {
+    clearActiveLinkedTab();
+    set((s) => opened(s, { path, side }));
+  },
   closeDiff: (key) =>
     set((s) => ({
       diffs: s.diffs.filter((d) => diffKey(d) !== key),
@@ -66,7 +70,10 @@ export const useDiffStore = create<DiffState>((set) => ({
       activeKey: s.activeKey !== null && closing.has(s.activeKey) ? null : s.activeKey,
     }));
   },
-  setActiveDiff: (key) => set({ activeKey: key }),
+  setActiveDiff: (key) => {
+    clearActiveLinkedTab();
+    set({ activeKey: key });
+  },
   clearActiveDiff: () => set({ activeKey: null }),
   setMode: (mode) => {
     writeString(MODE_KEY, mode);

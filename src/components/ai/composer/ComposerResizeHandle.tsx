@@ -13,6 +13,7 @@ interface DragState {
 }
 
 export function ComposerResizeHandle({
+  hidden = false,
   height,
   min,
   max,
@@ -20,6 +21,7 @@ export function ComposerResizeHandle({
   onCommit,
   onReset,
 }: Readonly<{
+  hidden?: boolean;
   height: number;
   min: number;
   max: number;
@@ -95,6 +97,7 @@ export function ComposerResizeHandle({
     onCommit(clamp(target));
   };
 
+  if (hidden) return null;
   return (
     <Tooltip
       label={t(($) => $.ai.composer.resizeHint)}

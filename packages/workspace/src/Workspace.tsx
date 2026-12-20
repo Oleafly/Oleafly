@@ -741,7 +741,7 @@ export function Workspace({
     const barActions = activeInfo?.actions;
     return (
       <div
-        className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background"
+        className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-background"
         data-group={group.id}
         data-presentation={icons ? "icons" : undefined}
       >
@@ -770,13 +770,13 @@ export function Workspace({
               className={
                 icons
                   ? "flex h-full min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  : "flex h-full min-w-0 items-end gap-0.5 overflow-x-auto pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  : "flex h-full min-w-0 items-end gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               }
             >
               {group.views.map((id) => renderTab(group, id, icons))}
             </div>
             {onNewTab && (
-              <div {...chrome} className={`flex h-full shrink-0 items-center pl-0.5 ${icons ? "" : "pt-1"}`}>
+              <div {...chrome} className="flex h-full shrink-0 items-center pl-0.5">
                 {hint(
                   labels.newTab,
                   <button type="button" aria-label={labels.newTab} className={BAR_BUTTON} onClick={() => onNewTab(group.id)}>
@@ -850,7 +850,7 @@ export function Workspace({
     const total = shown.reduce((sum, index) => sum + (node.weights[index] ?? 0), 0);
     const grow = (index: number) => (total > 0 ? (node.weights[index] ?? 0) / total : 1 / shown.length);
     return (
-      <div className={`flex h-full w-full min-h-0 min-w-0 gap-1 ${row ? "flex-row" : "flex-col"}`} data-split={node.id}>
+      <div className={`flex h-full w-full min-h-0 min-w-0 gap-px ${row ? "flex-row" : "flex-col"}`} data-split={node.id}>
         {shown.map((index, at) => {
           const child = node.children[index];
           const other = shown[at + 1];
@@ -917,7 +917,7 @@ export function Workspace({
     <div
       {...chromeAttributes}
       ref={rootRef}
-      className={`relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-muted/30 p-1 ${className ?? ""}`}
+      className={`relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-border ${className ?? ""}`}
     >
       {nodeShown(shownRoot) && renderNode(shownRoot)}
       {hosts.map(({ id, view, place, rect }) => (

@@ -15,8 +15,15 @@
     "title": "Wstaw rysunek",
     "description": "Wybierz obraz z projektu albo zaimportuj nowy, a potem ustaw jego szerokość, podpis i etykietę.",
     "projectImages": "Obrazy w projekcie",
+    "searchLabel": "Szukaj obrazów w projekcie",
+    "searchPlaceholder": "Szukaj według nazwy pliku lub folderu",
+    "searchCount": "{{shown}} z {{total}}",
+    "noMatchTitle": "Brak obrazów pasujących do „{{query}}”",
+    "noMatchDescription": "Wyszukiwanie obejmuje nazwy plików i folderów",
+    "clearSearch": "Wyczyść wyszukiwanie",
+    "projectFolder": "Folder projektu",
     "noProjectImages": "Ten projekt nie ma jeszcze obrazów. Zaimportuj jakiś z dysku, aby zacząć.",
-    "importFromDisk": "Importuj z dysku…",
+    "import": "Importuj",
     "importing": "Importowanie…",
     "imageFilter": "Obrazy",
     "importFailed": "Nie udało się zaimportować obrazu.",
@@ -77,7 +84,8 @@
     "gridZoomBeside": "Wycinek obok",
     "gridZoomBelow": "Wycinek poniżej",
     "gridZoomColor": "Kolor ramki",
-    "gridSource": "Źródło LaTeX"
+    "gridSource": "Źródło LaTeX",
+    "gridSourceEmpty": "Wybierz obrazy, aby zobaczyć źródło LaTeX siatki"
   },
   "tableToolbar": {
     "label": "Narzędzia tabeli",
@@ -418,13 +426,7 @@
     "typstFailed": "Typst nie zdołał wyrenderować tego wzoru ({{detail}})"
   },
   "selectionActions": {
-    "askAi": "Zapytaj AI",
-    "paraphrase": "Parafrazuj",
-    "improveWriting": "Ulepsz tekst",
-    "fixGrammar": "Popraw gramatykę i styl",
-    "expand": "Rozwiń i uszczegółów",
-    "findReferences": "Znajdź odwołania",
-    "customPrompt": "Opisz zmianę…"
+    "askAi": "Zapytaj AI"
   },
   "versioning": {
     "dismiss": "Zamknij wersjonowanie",
@@ -539,7 +541,7 @@
     "unavailable": "Analiza cytowań jest niedostępna.",
     "noMatches": "Brak pasujących cytowań w projekcie.",
     "noEntries": "Ten projekt nie ma jeszcze pozycji bibliografii.",
-    "addNew": "Znajdź i dodaj nowe cytowanie…",
+    "addNew": "Znajdź i dodaj nowe cytowanie",
     "duplicate": "duplikat {{index}}/{{total}}",
     "entryLocation": "{{detail}} · {{file}}:{{line}}",
     "zoteroHeading": "Z Twojej biblioteki Zotero"
@@ -548,16 +550,10 @@
     "failed": "Uzupełnianie przez AI nie powiodło się: {{reason}}"
   },
   "inlineAi": {
-    "promptPlaceholder": "Opisz zmianę…  (Shift+Enter dodaje nowy wiersz)",
     "promptPlaceholderShort": "Opisz zmianę…",
-    "close": "Zamknij",
-    "thinking": "Myślę…",
-    "stop": "Zatrzymaj",
-    "submit": "Wyślij",
     "accept": "Przyjmij",
     "reject": "Odrzuć",
     "retry": "Ponów",
-    "openInAgent": "Kontynuuj w asystencie AI z pełnym zestawem narzędzi projektu",
     "openInChat": "Otwórz w czacie",
     "resultLabel": "Proponowana zmiana",
     "noChange": "Bez zmian. AI zwróciła ten sam tekst.",
@@ -566,7 +562,43 @@
     "withdrawn": "Ktoś inny edytował ten tekst, więc tej sugestii nie można już zastosować.",
     "setUpProvider": "Skonfiguruj dostawcę AI",
     "setUpProviderHint": "Dodaj klucz API albo lokalny Ollama lub wybierz agenta wiersza poleceń jako model dla Narzędzi, aby korzystać z edycji AI w wierszu.",
-    "openAiSettings": "Otwórz Ustawienia → AI"
+    "openAiSettings": "Otwórz Ustawienia → AI",
+    "actions": {
+      "improve": "Ulepsz tekst",
+      "grammar": "Popraw gramatykę i pisownię",
+      "shorter": "Skróć",
+      "expand": "Rozwiń o więcej szczegółów",
+      "paraphrase": "Parafrazuj",
+      "translate": "Przetłumacz na angielski",
+      "fixSource": "Popraw błędy w kodzie {{engine}}",
+      "references": "Znajdź źródła"
+    },
+    "selectionLine": "{{file}}, wiersz {{line}}",
+    "selectionLines": "{{file}}, wiersze {{from}}-{{to}}",
+    "refinePlaceholder": "Dopracuj tę zmianę…",
+    "version": "Wersja {{current}} z {{total}}",
+    "previousVersion": "Poprzednia wersja",
+    "nextVersion": "Następna wersja",
+    "copyRevised": "Kopiuj tekst po zmianie",
+    "original": "Oryginał",
+    "revised": "Po zmianie",
+    "references": {
+      "choosingTerms": "Dobieranie wyszukiwanych haseł…",
+      "searching": "Wyszukiwanie: {{query}}…",
+      "found_one": "{{count}} artykuł dla zapytania {{query}}",
+      "found_few": "{{count}} artykuły dla zapytania {{query}}",
+      "found_many": "{{count}} artykułów dla zapytania {{query}}",
+      "found_other": "{{count}} artykułu dla zapytania {{query}}",
+      "inBibliography": "W {{file}}",
+      "insert_one": "Wstaw {{count}} cytowanie",
+      "insert_few": "Wstaw {{count}} cytowania",
+      "insert_many": "Wstaw {{count}} cytowań",
+      "insert_other": "Wstaw {{count}} cytowania",
+      "searchAgain": "Szukaj ponownie",
+      "none": "Nie znaleziono artykułów dla zapytania {{query}}. Zaznacz mniej tekstu i spróbuj ponownie.",
+      "failed": "Wyszukiwanie nie powiodło się. {{message}}"
+    },
+    "more": "Więcej opcji edycji"
   },
   "savedInstructions": {
     "label": "Zapisane instrukcje",

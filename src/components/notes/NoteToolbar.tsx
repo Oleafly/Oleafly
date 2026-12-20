@@ -1066,7 +1066,7 @@ export function NoteToolbar({
       data-note-toolbar-floating={floating || undefined}
       className={cn(
         "flex min-h-9 items-center gap-0.5 px-2",
-        floating ? cn("h-9 min-w-0 rounded-full border text-popover-foreground shadow-lg", FROSTED) : "sticky top-0 z-10 shrink-0 border-b bg-background",
+        floating ? cn("h-9 min-w-0 rounded-full border text-popover-foreground shadow-lg", FROSTED) : "sticky top-0 z-10 shrink-0 border-b bg-background before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-1 before:bg-background",
       )}
     >
       <ToolbarOverflow

@@ -30,6 +30,16 @@ async function plan() {
   await screen.findByTestId("clean-library-apply");
 }
 describe("CleanLibraryDialog", () => {
+  it("shows no status before a preview and makes Preview changes the main button", async () => {
+    render(<CleanLibraryDialog open onClose={vi.fn()} />);
+    const preview = screen.getByTestId("clean-library-dry-run");
+    expect(preview.className).toContain("bg-primary");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    await plan();
+    expect(screen.getByTestId("clean-library-dry-run").className).not.toContain("bg-primary");
+    expect(screen.getByTestId("clean-library-apply").className).toContain("bg-primary");
+  });
+
   it("saves dirty buffers before previewing and stops when saving fails", async () => {
     render(<CleanLibraryDialog open onClose={vi.fn()} />);
     mocks.flush.mockRejectedValueOnce(new Error("Disk full"));

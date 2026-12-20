@@ -164,7 +164,7 @@
   "document": {
     "writtenByAgent": "Skriven av {{agent}}",
     "writtenByYou": "Skriven av dig",
-    "askAgent": "Fråga agenten",
+    "askAi": "Fråga AI",
     "addComment": "Lägg till kommentar",
     "comments": "Kommentarer",
     "addIcon": "Lägg till ikon",
