@@ -475,7 +475,7 @@ export function CommandPalette() {
           context={
             <>
               <LeafLogo colours={MONOCHROME} className="size-4 shrink-0" />
-              {page ? <span className="truncate">{page.title}</span> : null}
+              <span className="truncate">{page ? page.title : "Oleafly"}</span>
             </>
           }
           primary={primary}

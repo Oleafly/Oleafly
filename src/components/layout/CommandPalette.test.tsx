@@ -74,6 +74,7 @@ afterEach(() => {
 describe("CommandPalette", () => {
   it("groups the registered commands and shows their hints", () => {
     renderPalette();
+    expect(screen.getByText("Oleafly")).toBeInTheDocument();
     expect(screen.getByPlaceholderText(copy.placeholder)).toBeInTheDocument();
     expect(screen.getByText(enShell.commandGroups.compile)).toBeInTheDocument();
     expect(screen.getByText(enShell.commandGroups.commands)).toBeInTheDocument();
