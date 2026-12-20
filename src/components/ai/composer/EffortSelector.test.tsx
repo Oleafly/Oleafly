@@ -142,6 +142,19 @@ describe("effortControl", () => {
     expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(common.state.on));
   });
 
+  it("shows the effort shortcut on its card unless the caller leaves it out", async () => {
+    const { unmount } = render((await control({ levels: ["low", "high"], value: "low" })).render());
+    open();
+    await screen.findByRole("slider");
+    expect(screen.getByRole("dialog").querySelector("kbd")).not.toBeNull();
+    unmount();
+
+    render((await control({ levels: ["low", "high"], value: "low", shortcut: false })).render());
+    open();
+    await screen.findByRole("slider");
+    expect(screen.getByRole("dialog").querySelector("kbd")).toBeNull();
+  });
+
   it("ignores a default the model does not offer", async () => {
     render((await control({ levels: ["low", "high"], defaultLevel: "max", value: undefined })).render());
     expect(screen.getByTestId("ai-effort-selector")).toHaveTextContent(en.effort.auto);

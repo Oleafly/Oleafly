@@ -2602,6 +2602,10 @@
         "description": "편집기 커서 위치에서 컴파일된 PDF로 이동합니다.",
         "label": "PDF로 이동"
       },
+      "newProject": {
+        "label": "새 프로젝트",
+        "description": "템플릿으로 새 프로젝트를 시작합니다."
+      },
       "recompile": {
         "description": "현재 프로젝트를 컴파일하고 PDF를 보여 줍니다.",
         "label": "다시 컴파일"

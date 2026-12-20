@@ -2626,6 +2626,10 @@
         "description": "Düzenleyici imlecinden derlenen PDF'e atlayın.",
         "label": "PDF'e git"
       },
+      "newProject": {
+        "label": "Yeni proje",
+        "description": "Bir şablondan yeni bir proje başlatın."
+      },
       "recompile": {
         "description": "Geçerli projeyi derleyin ve PDF'ini gösterin.",
         "label": "Yeniden derle"

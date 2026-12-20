@@ -29,6 +29,7 @@ export type ShortcutId =
   | "toggleZenMode"
   | "openFolder"
   | "newWindow"
+  | "newProject"
   | "openSettings"
   | "zoomIn"
   | "zoomOut"
@@ -200,6 +201,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     id: "newWindow",
     defaultBinding: { key: "n", mod: true, shift: true },
   },
+  platformDefault("newProject", { key: "n", mod: true }, { key: "n", mod: true, alt: true }),
   {
     id: "openSettings",
     defaultBinding: { key: ",", mod: true },

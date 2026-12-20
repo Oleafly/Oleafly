@@ -859,6 +859,10 @@ function AppContent() {
         if (e.defaultPrevented) return;
         e.preventDefault();
         useSettingsStore.getState().setHotkeysOpen(true);
+      } else if (matchesShortcut(e, bindings.newProject)) {
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        useSettingsStore.getState().setNewProjectOpen(true);
       } else if (matchesShortcut(e, bindings.openSettings) && !usesNativeDockMenu()) {
         if (e.defaultPrevented) return;
         e.preventDefault();

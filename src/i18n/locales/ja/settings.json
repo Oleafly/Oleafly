@@ -2602,6 +2602,10 @@
         "description": "エディタのカーソル位置から、コンパイル済みの PDF へ移動します。",
         "label": "PDF へ移動"
       },
+      "newProject": {
+        "label": "新規プロジェクト",
+        "description": "テンプレートから新しいプロジェクトを始めます。"
+      },
       "recompile": {
         "description": "現在のプロジェクトをコンパイルして PDF を表示します。",
         "label": "再コンパイル"

@@ -2650,6 +2650,10 @@
         "description": "Salta del cursor del editor al PDF compilado.",
         "label": "Ir al PDF"
       },
+      "newProject": {
+        "label": "Proyecto nuevo",
+        "description": "Empieza un proyecto nuevo a partir de una plantilla."
+      },
       "recompile": {
         "description": "Compila el proyecto actual y muestra su PDF.",
         "label": "Recompilar"

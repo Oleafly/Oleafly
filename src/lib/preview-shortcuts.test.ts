@@ -54,6 +54,7 @@ const SETTINGS_EFFECTS: Partial<Record<ShortcutId, () => boolean>> = {
   searchDocuments: () => useSettingsStore.getState().searchOpen,
   shortcutReference: () => useSettingsStore.getState().hotkeysOpen,
   openSettings: () => useSettingsStore.getState().settingsOpen,
+  newProject: () => useSettingsStore.getState().newProjectOpen,
   toggleTerminal: () => useSettingsStore.getState().terminalOpen,
   toggleSidebar: () => !useSettingsStore.getState().showTree,
 };
@@ -63,7 +64,7 @@ beforeEach(() => {
   mocks.setFocus.mockClear();
   useFilesStore.setState({ projectId: "paper" });
   useTourStore.setState({ activeTourId: null });
-  useSettingsStore.setState({ paletteOpen: false, searchOpen: false, hotkeysOpen: false, settingsOpen: false, terminalOpen: false, showTree: true });
+  useSettingsStore.setState({ paletteOpen: false, searchOpen: false, hotkeysOpen: false, settingsOpen: false, newProjectOpen: false, terminalOpen: false, showTree: true });
 });
 
 describe("the detached PDF window's keyboard table", () => {

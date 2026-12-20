@@ -2650,6 +2650,10 @@
         "description": "Sari de la cursorul din editor la PDF-ul compilat.",
         "label": "Mergi la PDF"
       },
+      "newProject": {
+        "label": "Proiect nou",
+        "description": "Începe un proiect nou dintr-un șablon."
+      },
       "recompile": {
         "description": "Compilează proiectul curent și îi arată PDF-ul.",
         "label": "Recompilează"

@@ -17,6 +17,7 @@ export interface EffortControlInput {
   readonly disabled?: boolean;
   readonly reason?: string;
   readonly foldOrder?: number;
+  readonly shortcut?: boolean;
 }
 
 export function thinkingSwitch(levels: readonly EffortLevel[]): boolean {
@@ -77,6 +78,7 @@ export function effortControl({
   disabled,
   reason,
   foldOrder,
+  shortcut = true,
 }: EffortControlInput): ToolbarControl | null {
   if (levels.length === 0) return null;
   const fallback = shownDefault(levels, defaultLevel);
@@ -95,7 +97,7 @@ export function effortControl({
     tooltip: [name, t(($) => $.ai.effort.tooltip)],
     disabled,
     reason: reason ?? t(($) => $.ai.composer.lockedWhileRunning),
-    card: { shortcut: "assistantEffort" },
+    card: shortcut ? { shortcut: "assistantEffort" } : {},
     testId: "ai-effort-selector",
     foldOrder,
   });

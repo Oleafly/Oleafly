@@ -2626,6 +2626,10 @@
         "description": "Jump from the editor cursor to the compiled PDF.",
         "label": "Go to PDF"
       },
+      "newProject": {
+        "label": "New project",
+        "description": "Start a new project from a template."
+      },
       "recompile": {
         "description": "Compile the current project and reveal its PDF.",
         "label": "Recompile"

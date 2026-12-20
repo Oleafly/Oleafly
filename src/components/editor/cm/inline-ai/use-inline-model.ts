@@ -130,6 +130,7 @@ export function useInlineModel(busy: boolean, onOpenSettings: () => void): Inlin
             levels,
             defaultLevel: fallback,
             value: chosenEffort,
+            shortcut: false,
             disabled: busy,
             onChange: (next) => useInlineEditStore.getState().setEffort(next ?? AUTO_EFFORT),
           })

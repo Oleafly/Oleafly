@@ -2626,6 +2626,10 @@
         "description": "Hopp fra markøren i editoren til den kompilerte PDF-en.",
         "label": "Gå til PDF-en"
       },
+      "newProject": {
+        "label": "Nytt prosjekt",
+        "description": "Start et nytt prosjekt fra en mal."
+      },
       "recompile": {
         "description": "Kompiler det åpne prosjektet og vis PDF-en.",
         "label": "Kompiler på nytt"

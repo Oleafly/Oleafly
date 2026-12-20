@@ -1,7 +1,7 @@
 import { Command } from "cmdk";
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from "react";
 import { SEARCH_INPUT } from "@/components/ui/input";
-import { cn, FROSTED } from "@/lib/utils";
+import { cn, FROSTED, isLinux } from "@/lib/utils";
 
 export const COMMAND_ITEM =
   "flex h-10 cursor-default items-center gap-3 rounded-lg px-2.5 text-sm data-[selected=true]:bg-primary/20 data-[selected=true]:text-foreground";
@@ -54,7 +54,11 @@ export function CommandDialogShell({
     >
       <div
         data-glass=""
-        className={cn("relative overflow-hidden rounded-2xl border text-popover-foreground shadow-2xl", FROSTED)}
+        className={cn(
+          "relative overflow-hidden rounded-2xl border text-popover-foreground shadow-2xl",
+          FROSTED,
+          !isLinux && "bg-surface-raised/90",
+        )}
       >
         <div className="flex items-center gap-2 border-b border-border/60 px-4">
           {leading}

@@ -79,6 +79,7 @@ export function HomeDock() {
   const setNewProjectOpen = useSettingsStore((s) => s.setNewProjectOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
   const settingsKey = useShortcutKey("openSettings");
+  const newProjectKey = useShortcutKey("newProject");
   const searchKey = useShortcutKey("commandPalette");
   const setPaletteOpen = useSettingsStore((s) => s.setPaletteOpen);
   const dockPlacement = useSettingsStore((s) => s.dockPlacement);
@@ -96,6 +97,7 @@ export function HomeDock() {
       <DockButton
         label={t(($) => $.library.dock.newProject)}
         icon={<Plus className="size-4" />}
+        keys={newProjectKey}
         onClick={() => setNewProjectOpen(true)}
         primary
         testId="new-project"

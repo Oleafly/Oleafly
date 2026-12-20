@@ -337,7 +337,8 @@ list. `leading` and `trailing` sit beside the field, `placement` and
 highlighted row with cmdk's `useCommandState`. The snippets mode uses it for
 its preview. Its rows take `COMMAND_ITEM` and its groups `COMMAND_GROUP`.
 
-The palette panel is frosted glass, like the assistant composer, and its group
+The palette panel is frosted glass at a 90 percent fill, a little denser than a
+menu so the list stays easy to read over busy content, and its group
 headings are small uppercase labels. `inputRef` and `onInputKeyDown` reach the
 field. `overlay` draws a panel over the list, which the command palette uses
 for its actions. Each row's content is a `CommandRowContent` from
