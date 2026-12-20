@@ -1,7 +1,7 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Check, ChevronLeft, ChevronRight, Eye, FileDiff, MessageSquarePlus, MoreHorizontal, RotateCw, Undo2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, CircleEllipsis, Eye, FileDiff, MessageSquarePlus, RotateCw, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { labelWidth, textWidth, useRootFontSize } from "@/components/ui/text-width";
@@ -210,7 +210,7 @@ function FoldedMenu({
   return (
     <ToolbarMenuButton
       label={t(($) => $.annotations.review.more)}
-      icon={<MoreHorizontal aria-hidden className="size-4" />}
+      icon={<CircleEllipsis aria-hidden className="size-4" />}
       chevron={false}
       align="end"
       className="ml-auto"

@@ -126,7 +126,7 @@ describe("Markdown toolbar in Code, Visual and Both", () => {
     rendered.unmount();
   });
 
-  it("tints More and the heading control when the heading or alignment the caret is in is hidden", async () => {
+  it("leaves More untinted when the heading or alignment the caret is in is hidden", async () => {
     widenToolbar(200);
     act(() => {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: "::: {.center}\n## Mid\n:::\n" }, selection: { anchor: 18 } });
@@ -136,7 +136,7 @@ describe("Markdown toolbar in Code, Visual and Both", () => {
     await act(async () => {
       await import("./markdown-toolbar-controls");
     });
-    expect(screen.getByLabelText(toolbar.moreOptions)).toHaveClass("bg-primary/10");
+    expect(screen.getByLabelText(toolbar.moreOptions)).not.toHaveClass("bg-primary/10");
     rendered.unmount();
   });
 

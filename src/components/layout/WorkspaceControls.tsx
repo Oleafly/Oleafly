@@ -229,6 +229,7 @@ export function SidebarViews() {
         label={t(($) => $.shell.rail.more)}
         className="h-full"
         showAllUntilMeasured
+        markActive
         pushMenu={() => true}
         moreBadge={(hidden) =>
           hidden.map((control) => {

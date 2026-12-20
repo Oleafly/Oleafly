@@ -120,7 +120,7 @@ describe("ToolbarOverflow", () => {
   function checkedRows(): [string, string | null, boolean][] {
     return screen
       .getAllByRole("menuitemcheckbox")
-      .map((row) => [row.textContent ?? "", row.getAttribute("aria-checked"), row.querySelector('[data-slot="check-badge"]') !== null]);
+      .map((row) => [row.textContent ?? "", row.getAttribute("aria-checked"), row.querySelector('[data-slot="menu-dot"]') !== null]);
   }
 
   it("checks the current choice in the bar dropdown, draws its trigger like its neighbours, and picks from it", () => {

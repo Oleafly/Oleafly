@@ -225,8 +225,8 @@ DropdownMenuSubContent.displayName = DropdownMenuPrimitive.SubContent.displayNam
 
 const DropdownMenuCheckboxItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & { indicator?: "start" | "end" }
->(({ className, children, checked, indicator = "start", ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & { indicator?: "start" | "end"; mark?: "check" | "dot" }
+>(({ className, children, checked, indicator = "start", mark = "check", ...props }, ref) => (
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     checked={checked}
@@ -239,7 +239,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   >
     <span className={cn("absolute flex size-3.5 items-center justify-center", indicator === "start" ? "left-2" : "right-2")}>
       <DropdownMenuPrimitive.ItemIndicator>
-        <CheckBadge />
+        {mark === "dot" ? <Circle data-slot="menu-dot" className="size-2 fill-primary text-primary" /> : <CheckBadge />}
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}
