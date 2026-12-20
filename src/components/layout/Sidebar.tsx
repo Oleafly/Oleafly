@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
 import { Input, SEARCH_INPUT } from "@/components/ui/input";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
+import { LinkedFoldersSection, useLinkedRoots } from "@/components/research/LinkedFoldersSection";
 import { TaskOutputsSection, useTaskOutputs } from "@/components/research/TaskOutputsSection";
 import { useResearchTasksEnabled } from "@/store/research-tasks-flag";
 import { useSectionOrder } from "./section-order";
@@ -131,7 +132,7 @@ export function ProjectSearch() {
             key={objectKey(hit, "search-hit")}
             data-testid="project-search-hit"
             onClick={() => void open(hit)}
-            className="block w-full cursor-pointer rounded-md px-2 py-1.5 text-left hover:bg-sidebar-accent"
+            className="block w-full cursor-pointer rounded-md px-2 py-1.5 text-left hover:bg-primary/20"
           >
             <div className="flex items-center gap-1.5 text-sm">
               <FileIcon name={hit.path} className="size-3.5 shrink-0" />
@@ -186,9 +187,10 @@ const SOURCE_PANEL = "source-tree-v";
 const OUTLINE_PANEL = "document-outline-v";
 const STRUCTURE_PANEL = "project-structure-v";
 const TASK_OUTPUTS_PANEL = "task-outputs-v";
+const LINKED_FOLDERS_PANEL = "linked-folders-v";
 export const EXPLORER_ORDER_KEY = "oleafly.sidebar.explorer.order";
 const EXPLORER_HIDDEN_KEY = "oleafly.sidebar.explorer.hidden";
-const EXPLORER_SECTIONS = [SOURCE_PANEL, TASK_OUTPUTS_PANEL, OUTLINE_PANEL, STRUCTURE_PANEL];
+const EXPLORER_SECTIONS = [SOURCE_PANEL, LINKED_FOLDERS_PANEL, TASK_OUTPUTS_PANEL, OUTLINE_PANEL, STRUCTURE_PANEL];
 const EXPLORER_DEFAULT_HIDDEN = [TASK_OUTPUTS_PANEL];
 
 export function FilesPanel() {
@@ -197,6 +199,8 @@ export function FilesPanel() {
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   const [structureCollapsed, setStructureCollapsed] = useState(true);
   const [outputsCollapsed, setOutputsCollapsed] = useState(false);
+  const [linkedCollapsed, setLinkedCollapsed] = useState(false);
+  const linkedRoots = useLinkedRoots();
   const tasksEnabled = useResearchTasksEnabled();
   const outputs = useTaskOutputs();
   const [order, setOrder] = useSectionOrder(EXPLORER_ORDER_KEY, EXPLORER_SECTIONS);
@@ -214,6 +218,20 @@ export function FilesPanel() {
       onCollapsedChange: setSourceCollapsed,
       render: (collapsed, toggle) => <SourceTree collapsed={collapsed} onCollapsedChange={toggle} />,
     },
+    ...(linkedRoots.length > 0
+      ? [
+          {
+            id: LINKED_FOLDERS_PANEL,
+            title: t(($) => $.researchTools.linked.title),
+            handleId: "linked-folders-resize",
+            collapsed: linkedCollapsed,
+            onCollapsedChange: setLinkedCollapsed,
+            render: (collapsed: boolean, toggle: (next: boolean) => void) => (
+              <LinkedFoldersSection collapsed={collapsed} onCollapsedChange={toggle} />
+            ),
+          },
+        ]
+      : []),
     ...(outputs.length > 0
       ? [
           {
@@ -255,6 +273,7 @@ export function FilesPanel() {
   ];
   const menuSections = [
     { id: SOURCE_PANEL, title: t(($) => $.workspace.files.title), available: true },
+    { id: LINKED_FOLDERS_PANEL, title: t(($) => $.researchTools.linked.title), available: linkedRoots.length > 0 },
     { id: TASK_OUTPUTS_PANEL, title: t(($) => $.researchTools.outputs.title), available: tasksEnabled },
     { id: OUTLINE_PANEL, title: t(($) => $.workspace.outline.title), available: true },
     { id: STRUCTURE_PANEL, title: t(($) => $.workspace.structure.title), available: true },

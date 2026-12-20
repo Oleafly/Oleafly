@@ -336,6 +336,19 @@ list. `leading` and `trailing` sit beside the field, `placement` and
 highlighted row with cmdk's `useCommandState`. The snippets mode uses it for
 its preview. Its rows take `COMMAND_ITEM` and its groups `COMMAND_GROUP`.
 
+The palette panel is frosted glass, like the assistant composer, and its group
+headings are small uppercase labels. `inputRef` and `onInputKeyDown` reach the
+field. `overlay` draws a panel over the list, which the command palette uses
+for its actions. Each row's content is a `CommandRowContent` from
+`ui/command-row.tsx`. It has an icon tile, the title and a grey subtitle. On
+the right it shows a slash command or a shortcut as small keycaps
+(`CommandKeys`), a check on the current choice, or a chevron when the row
+opens a list. `CommandFooter` is the bar under the list. The context goes on
+the left, and the Enter action and the other actions go on the right, each
+with its keys. A palette command that opens a list of choices, such as Change
+editor theme, passes `choices` in its registry entry and doesn't build its own
+picker.
+
 Another program's own icon, such as a browser in a picker, is an `AppIcon`
 from `ui/app-icon.tsx`. It takes the icon as a data URL and shows a plain
 window until it has one. `size="sm"` fits a menu row.
@@ -360,10 +373,13 @@ an icon and a label. Radix menus have their own items in
 `ui/dropdown-menu.tsx`. A row under the pointer, or one whose submenu is open,
 gets a 20 percent tint of the primary colour. The class is
 `MENU_ROW_HIGHLIGHT`. The context menu, `Select` items, `MenuRow` and the
-command palette use it too. The solid focus colour only appears after an arrow
-key. When a menu, a select or a popover closes after a click, focus goes back
-to where it was before it opened, such as the editor, and never to the trigger
-button. A close from the keyboard still returns focus to the trigger. `DropdownMenuItemText` puts a small grey line under an
+command palette use it too. Rows in the sidebars and trees (`TreeRow`, the file
+tree, linked folders, a `SidebarSection` header) take the same tint on hover,
+`hover:bg-primary/20`. Small icon buttons keep the grey ghost hover. The solid
+focus colour only appears after an arrow key. When a menu, a select or a
+popover closes after a click, focus goes back to the last element still on the
+page that had it, such as the editor or a field in the popover the menu opened
+from, and never to the trigger button. A close from the keyboard still returns focus to the trigger. `DropdownMenuItemText` puts a small grey line under an
 item's label, for what the action applies to or why it is greyed out, and
 works inside a `ContextMenuItem` too. The line is cut to one line by default,
 since menu items never wrap; pass `wrap` when it is a sentence that must be read

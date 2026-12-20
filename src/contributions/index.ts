@@ -2,6 +2,7 @@ import { registerRailTabs } from "@/contributions/tabs";
 import { registerOmnibarCommands, registerPaletteCommands } from "@/contributions/commands";
 import { registerContextProviders } from "@/contributions/context-providers";
 import { registerPresentationCommands } from "@/contributions/presentation-commands";
+import { registerQuickCommands } from "@/contributions/quick-commands";
 
 let registered = false;
 
@@ -12,5 +13,6 @@ export function registerContributions() {
   registerOmnibarCommands();
   registerPaletteCommands();
   registerPresentationCommands();
+  registerQuickCommands();
   registerContextProviders();
 }

@@ -74,12 +74,27 @@
     "insert": "挿入",
     "project": "プロジェクト",
     "settings": "設定",
-    "tools": "ツール"
+    "tools": "ツール",
+    "appearance": "外観",
+    "view": "表示",
+    "navigation": "移動"
   },
   "commandPalette": {
     "empty": "結果が見つかりません",
     "label": "コマンドパレット",
-    "placeholder": "コマンドを入力または検索…"
+    "placeholder": "コマンドを入力または検索…",
+    "favorites": "お気に入り",
+    "recent": "最近",
+    "run": "コマンドを実行",
+    "choose": "選択",
+    "actions": "操作",
+    "searchActions": "操作を検索",
+    "addFavorite": "お気に入りに追加",
+    "removeFavorite": "お気に入りから外す",
+    "copyName": "コマンド名をコピー",
+    "changeShortcut": "キーボードショートカットを変更",
+    "back": "戻る",
+    "searchChoices": "検索"
   },
   "commands": {
     "addCitation": {
@@ -451,6 +466,31 @@
     "startDictation": {
       "label": "音声入力を開始",
       "keywords": "音声入力 ディクテーション 音声 スピーチ マイク 文字起こし"
+    },
+    "quick": {
+      "appTheme": "アプリのテーマを変更",
+      "appThemeNext": "アプリのテーマを次に切り替え",
+      "editorTheme": "エディタのテーマを変更",
+      "editorThemeNext": "エディタのテーマを次に切り替え",
+      "accent": "アクセントカラーを変更",
+      "language": "インターフェースの言語を変更",
+      "languageSystem": "システムに合わせる",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "zoomReset": "ズームをリセット",
+      "fontBigger": "エディタの文字サイズを大きくする",
+      "fontSmaller": "エディタの文字サイズを小さくする",
+      "layout": "レイアウトを変更",
+      "layoutEditor": "エディタのみ",
+      "layoutSplit": "エディタとプレビュー",
+      "layoutPreview": "プレビューのみ",
+      "showAssistant": "アシスタントを表示",
+      "hideAssistant": "アシスタントを隠す",
+      "wrapOn": "行の折り返しをオンにする",
+      "wrapOff": "行の折り返しをオフにする",
+      "settingsSection": "設定のセクションを開く",
+      "recentProject": "最近のプロジェクトを開く",
+      "library": "ライブラリへ移動"
     }
   },
   "community": {

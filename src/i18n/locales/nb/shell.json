@@ -75,12 +75,27 @@
     "insert": "Sett inn",
     "project": "Prosjekt",
     "settings": "Innstillinger",
-    "tools": "Verktøy"
+    "tools": "Verktøy",
+    "appearance": "Utseende",
+    "view": "Vis",
+    "navigation": "Gå til"
   },
   "commandPalette": {
     "empty": "Fant ingen treff",
     "label": "Kommandopalett",
-    "placeholder": "Skriv en kommando eller søk…"
+    "placeholder": "Skriv en kommando eller søk…",
+    "favorites": "Favoritter",
+    "recent": "Nylige",
+    "run": "Kjør kommando",
+    "choose": "Velg",
+    "actions": "Handlinger",
+    "searchActions": "Søk etter handlinger",
+    "addFavorite": "Legg til i favoritter",
+    "removeFavorite": "Fjern fra favoritter",
+    "copyName": "Kopier kommandonavnet",
+    "changeShortcut": "Endre hurtigtast",
+    "back": "Tilbake",
+    "searchChoices": "Søk"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Start diktering",
       "keywords": "dikter diktering stemme tale mikrofon transkriber dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Bytt apptema",
+      "appThemeNext": "Neste apptema",
+      "editorTheme": "Bytt editortema",
+      "editorThemeNext": "Neste editortema",
+      "accent": "Bytt aksentfarge",
+      "language": "Bytt språk i grensesnittet",
+      "languageSystem": "Følg systemet",
+      "zoomIn": "Zoom inn",
+      "zoomOut": "Zoom ut",
+      "zoomReset": "Tilbakestill zoom",
+      "fontBigger": "Øk skriftstørrelsen i editoren",
+      "fontSmaller": "Reduser skriftstørrelsen i editoren",
+      "layout": "Bytt oppsett",
+      "layoutEditor": "Bare editor",
+      "layoutSplit": "Editor og forhåndsvisning",
+      "layoutPreview": "Bare forhåndsvisning",
+      "showAssistant": "Vis assistenten",
+      "hideAssistant": "Skjul assistenten",
+      "wrapOn": "Slå på linjebryting",
+      "wrapOff": "Slå av linjebryting",
+      "settingsSection": "Åpne en innstillingsseksjon",
+      "recentProject": "Åpne et nylig prosjekt",
+      "library": "Gå til biblioteket"
     }
   },
   "community": {

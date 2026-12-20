@@ -215,6 +215,11 @@
     "later": "Button that postpones installing an update",
     "released": "When the new version was published. {{when}} is a relative time already localized by the system, such as 3 days ago or yesterday."
   },
+  "commandPalette": {
+    "run": "Footer label at the bottom of the command palette, next to the Enter key, while a command is selected. Also the first item of the action menu. Means run the selected command.",
+    "choose": "Footer label at the bottom of the command palette, next to the Enter key, while the palette shows a list of choices (such as themes or languages). Means pick the selected choice.",
+    "actions": "Footer label at the bottom of the command palette, next to the command palette shortcut (Cmd+K or Ctrl+K by default). Pressing it opens a menu of actions for the selected command, such as adding it to favorites or changing its shortcut."
+  },
   "commands": {
     "zenMode": {
       "label": "Command palette entry that turns Zen mode on or off. Keep the word Zen."
@@ -242,6 +247,9 @@
     "resetZoom": {
       "label": "Command palette entry that sets the app zoom back to 100%.",
       "keywords": "Extra search words for the command, separated by spaces, in the target language."
+    },
+    "quick": {
+      "languageSystem": "First choice in the command palette's list of interface languages. Makes the app use the computer's system language."
     }
   },
   "zen": {

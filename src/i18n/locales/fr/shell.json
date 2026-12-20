@@ -76,12 +76,27 @@
     "insert": "Insertion",
     "project": "Projet",
     "settings": "Paramètres",
-    "tools": "Outils"
+    "tools": "Outils",
+    "appearance": "Apparence",
+    "view": "Affichage",
+    "navigation": "Aller à"
   },
   "commandPalette": {
     "empty": "Aucun résultat",
     "label": "Palette de commandes",
-    "placeholder": "Saisissez une commande ou une recherche…"
+    "placeholder": "Saisissez une commande ou une recherche…",
+    "favorites": "Favoris",
+    "recent": "Récentes",
+    "run": "Exécuter la commande",
+    "choose": "Choisir",
+    "actions": "Actions",
+    "searchActions": "Rechercher des actions",
+    "addFavorite": "Ajouter aux favoris",
+    "removeFavorite": "Retirer des favoris",
+    "copyName": "Copier le nom de la commande",
+    "changeShortcut": "Modifier le raccourci clavier",
+    "back": "Retour",
+    "searchChoices": "Rechercher"
   },
   "commands": {
     "addCitation": {
@@ -453,6 +468,31 @@
     "startDictation": {
       "label": "Démarrer la dictée",
       "keywords": "dicter dictée voix parole microphone micro transcrire"
+    },
+    "quick": {
+      "appTheme": "Changer le thème de l'application",
+      "appThemeNext": "Thème d'application suivant",
+      "editorTheme": "Changer le thème de l'éditeur",
+      "editorThemeNext": "Thème d'éditeur suivant",
+      "accent": "Changer la couleur d'accentuation",
+      "language": "Changer la langue de l'interface",
+      "languageSystem": "Suivre le système",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "zoomReset": "Réinitialiser le zoom",
+      "fontBigger": "Augmenter la taille de police de l'éditeur",
+      "fontSmaller": "Réduire la taille de police de l'éditeur",
+      "layout": "Changer la disposition",
+      "layoutEditor": "Éditeur seul",
+      "layoutSplit": "Éditeur et aperçu",
+      "layoutPreview": "Aperçu seul",
+      "showAssistant": "Afficher l'assistant",
+      "hideAssistant": "Masquer l'assistant",
+      "wrapOn": "Activer le renvoi à la ligne",
+      "wrapOff": "Désactiver le renvoi à la ligne",
+      "settingsSection": "Ouvrir une section des paramètres",
+      "recentProject": "Ouvrir un projet récent",
+      "library": "Aller à la bibliothèque"
     }
   },
   "community": {

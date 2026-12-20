@@ -1,4 +1,4 @@
-import { useMemo, useRef, type ReactNode } from "react";
+import { type MouseEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -188,10 +188,18 @@ export function WysiwygModeSwitch({
   const iconClass = collapsible && !icons ? NARROW_ICON : undefined;
   const labelClass = collapsible ? NARROW_LABEL : undefined;
   const showIcon = icons || collapsible;
+  const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
   const selectMode = (next: EditorMode) => {
     if (next === mode) return;
     if (onModeChange) onModeChange(next);
     else onToggle();
+  };
+  const pressBoth = (event: MouseEvent<HTMLButtonElement>) => {
+    if (mode !== "both") {
+      onModeChange?.("both", splitLayout);
+      return;
+    }
+    if (event.detail === 0) setLayoutMenuOpen((current) => !current);
   };
   return (
     <div
@@ -228,11 +236,13 @@ export function WysiwygModeSwitch({
           {labels && <span className={labelClass}>{visualLabel}</span>}
         </button>
       </Tooltip>
-      {onModeChange && <DropdownMenu>
+      {onModeChange && <DropdownMenu open={layoutMenuOpen} onOpenChange={(next) => setLayoutMenuOpen(next && mode === "both")}>
         <Tooltip label={bothLabel}>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
+              data-testid="editor-mode-both"
+              onClick={pressBoth}
               aria-pressed={mode === "both"}
               aria-label={bothLabel}
               className={modeSegment(mode === "both", labels, icons)}

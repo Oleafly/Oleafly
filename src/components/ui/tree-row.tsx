@@ -34,7 +34,7 @@ export function TreeRow({
     <div
       style={{ paddingLeft: `${depth * 12 + 6}px` }}
       className={cn(
-        "group mx-1.5 flex min-h-7 items-center gap-1 rounded-md py-1 pr-2 text-[0.8125rem] leading-5 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+        "group mx-1.5 flex min-h-7 items-center gap-1 rounded-md py-1 pr-2 text-[0.8125rem] leading-5 hover:bg-primary/20 hover:text-sidebar-foreground",
         active ? "bg-sidebar-accent font-medium text-sidebar-foreground" : "text-sidebar-foreground/80",
       )}
     >

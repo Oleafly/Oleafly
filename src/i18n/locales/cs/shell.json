@@ -77,12 +77,27 @@
     "insert": "Vložit",
     "project": "Projekt",
     "settings": "Nastavení",
-    "tools": "Nástroje"
+    "tools": "Nástroje",
+    "appearance": "Vzhled",
+    "view": "Zobrazení",
+    "navigation": "Přejít na"
   },
   "commandPalette": {
     "empty": "Nebyly nalezeny žádné výsledky",
     "label": "Paleta příkazů",
-    "placeholder": "Napište příkaz nebo hledejte…"
+    "placeholder": "Napište příkaz nebo hledejte…",
+    "favorites": "Oblíbené",
+    "recent": "Nedávné",
+    "run": "Spustit příkaz",
+    "choose": "Vybrat",
+    "actions": "Akce",
+    "searchActions": "Hledat akce",
+    "addFavorite": "Přidat mezi oblíbené",
+    "removeFavorite": "Odebrat z oblíbených",
+    "copyName": "Kopírovat název příkazu",
+    "changeShortcut": "Změnit klávesovou zkratku",
+    "back": "Zpět",
+    "searchChoices": "Hledat"
   },
   "commands": {
     "addCitation": {
@@ -454,6 +469,31 @@
     "startDictation": {
       "label": "Spustit diktování",
       "keywords": "diktování diktovat hlas řeč mikrofon přepis"
+    },
+    "quick": {
+      "appTheme": "Změnit motiv aplikace",
+      "appThemeNext": "Další motiv aplikace",
+      "editorTheme": "Změnit motiv editoru",
+      "editorThemeNext": "Další motiv editoru",
+      "accent": "Změnit barvu zvýraznění",
+      "language": "Změnit jazyk rozhraní",
+      "languageSystem": "Podle systému",
+      "zoomIn": "Přiblížit",
+      "zoomOut": "Oddálit",
+      "zoomReset": "Obnovit přiblížení",
+      "fontBigger": "Zvětšit písmo editoru",
+      "fontSmaller": "Zmenšit písmo editoru",
+      "layout": "Změnit rozvržení",
+      "layoutEditor": "Jen editor",
+      "layoutSplit": "Editor a náhled",
+      "layoutPreview": "Jen náhled",
+      "showAssistant": "Zobrazit asistenta",
+      "hideAssistant": "Skrýt asistenta",
+      "wrapOn": "Zapnout zalamování řádků",
+      "wrapOff": "Vypnout zalamování řádků",
+      "settingsSection": "Otevřít sekci nastavení",
+      "recentProject": "Otevřít nedávný projekt",
+      "library": "Přejít do knihovny"
     }
   },
   "community": {

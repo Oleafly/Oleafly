@@ -75,12 +75,27 @@
     "insert": "Invoegen",
     "project": "Project",
     "settings": "Instellingen",
-    "tools": "Tools"
+    "tools": "Tools",
+    "appearance": "Weergave",
+    "view": "Beeld",
+    "navigation": "Ga naar"
   },
   "commandPalette": {
     "empty": "Geen resultaten gevonden",
     "label": "Opdrachtenpalet",
-    "placeholder": "Typ een opdracht of zoek…"
+    "placeholder": "Typ een opdracht of zoek…",
+    "favorites": "Favorieten",
+    "recent": "Recent",
+    "run": "Opdracht uitvoeren",
+    "choose": "Kiezen",
+    "actions": "Acties",
+    "searchActions": "Acties zoeken",
+    "addFavorite": "Aan favorieten toevoegen",
+    "removeFavorite": "Uit favorieten weghalen",
+    "copyName": "Opdrachtnaam kopiëren",
+    "changeShortcut": "Sneltoets wijzigen",
+    "back": "Terug",
+    "searchChoices": "Zoeken"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Dicteren starten",
       "keywords": "dicteren dictee stem spraak microfoon transcriberen"
+    },
+    "quick": {
+      "appTheme": "App-thema wijzigen",
+      "appThemeNext": "Volgend app-thema",
+      "editorTheme": "Editorthema wijzigen",
+      "editorThemeNext": "Volgend editorthema",
+      "accent": "Accentkleur wijzigen",
+      "language": "Taal van de interface wijzigen",
+      "languageSystem": "Systeem volgen",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "zoomReset": "Zoom herstellen",
+      "fontBigger": "Tekstgrootte van de editor vergroten",
+      "fontSmaller": "Tekstgrootte van de editor verkleinen",
+      "layout": "Indeling wijzigen",
+      "layoutEditor": "Alleen editor",
+      "layoutSplit": "Editor en voorbeeld",
+      "layoutPreview": "Alleen voorbeeld",
+      "showAssistant": "Assistent tonen",
+      "hideAssistant": "Assistent verbergen",
+      "wrapOn": "Regelafbreking inschakelen",
+      "wrapOff": "Regelafbreking uitschakelen",
+      "settingsSection": "Een instellingssectie openen",
+      "recentProject": "Een recent project openen",
+      "library": "Naar de bibliotheek gaan"
     }
   },
   "community": {

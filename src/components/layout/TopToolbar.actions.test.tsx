@@ -266,7 +266,7 @@ describe("TopToolbar view and layout", () => {
     for (const label of Object.values(toolbar.layouts)) {
       expect(menu).toHaveTextContent(label);
     }
-    const item = screen.getByRole("menuitem", { name: toolbar.layouts.aiOnly });
+    const item = screen.getByRole("menuitemradio", { name: toolbar.layouts.aiOnly });
     item.focus();
     await user.keyboard("{Enter}");
     await waitFor(() =>
@@ -280,7 +280,8 @@ describe("TopToolbar view and layout", () => {
     await user.click(screen.getByRole("button", { name: toolbar.layout }));
     await screen.findAllByRole("menu");
     const icons = Object.values(toolbar.layouts).map((label) => {
-      const icon = screen.getByRole("menuitem", { name: label }).querySelector("svg");
+      const row = screen.queryByRole("menuitemradio", { name: label }) ?? screen.getByRole("menuitem", { name: label });
+      const icon = row.querySelector("svg");
       if (!icon) throw new Error(`no icon for ${label}`);
       expect(icon).toHaveAttribute("aria-hidden", "true");
       return icon.innerHTML;
@@ -301,7 +302,9 @@ describe("TopToolbar layout menu and Zen mode", () => {
 
   it("ends with Zen mode, set apart from the presets, with its shortcut on the right", async () => {
     const { menu } = await openLayoutMenu();
-    const items = within(menu).getAllByRole("menuitem");
+    const items = [...menu.querySelectorAll<HTMLElement>("[role='menuitem'], [role='menuitemradio']")].filter(
+      (item) => item.closest("[role='menu']") === menu,
+    );
     const zen = items.at(-1) as HTMLElement;
     expect(zen).toHaveAccessibleName(toolbar.layouts.zenMode);
     expect(items).toHaveLength(Object.keys(toolbar.layouts).length + 1);
@@ -778,8 +781,8 @@ describe("TopToolbar active layout", () => {
 
     await user.click(screen.getByRole("button", { name: toolbar.layout }));
 
-    const item = await screen.findByRole("menuitem", { name: label });
-    expect(item.querySelector("svg.lucide-check")).not.toBeNull();
+    const item = await screen.findByRole("menuitemradio", { name: label });
+    expect(item).toHaveAttribute("aria-checked", "true");
   });
 
   it("marks no layout while the workspace is hidden without the assistant", async () => {
@@ -788,8 +791,8 @@ describe("TopToolbar active layout", () => {
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: toolbar.layout }));
-    await screen.findByRole("menuitem", { name: toolbar.layouts.aiOnly });
+    await screen.findByRole("menuitemradio", { name: toolbar.layouts.aiOnly });
 
-    expect(document.querySelectorAll("[role='menuitem'] svg.lucide-check")).toHaveLength(0);
+    expect(document.querySelectorAll("[role='menuitemradio'][aria-checked='true']")).toHaveLength(0);
   });
 });

@@ -75,12 +75,27 @@
     "insert": "Ekle",
     "project": "Proje",
     "settings": "Ayarlar",
-    "tools": "Araçlar"
+    "tools": "Araçlar",
+    "appearance": "Görünüm",
+    "view": "Görüntü",
+    "navigation": "Gezinme"
   },
   "commandPalette": {
     "empty": "Sonuç bulunamadı",
     "label": "Komut Paleti",
-    "placeholder": "Bir komut yazın veya arayın…"
+    "placeholder": "Bir komut yazın veya arayın…",
+    "favorites": "Favoriler",
+    "recent": "Son kullanılanlar",
+    "run": "Komutu çalıştır",
+    "choose": "Seç",
+    "actions": "İşlemler",
+    "searchActions": "İşlem ara",
+    "addFavorite": "Favorilere ekle",
+    "removeFavorite": "Favorilerden kaldır",
+    "copyName": "Komut adını kopyala",
+    "changeShortcut": "Klavye kısayolunu değiştir",
+    "back": "Geri",
+    "searchChoices": "Ara"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Dikteyi başlat",
       "keywords": "dikte ses konuşma mikrofon yazıya dök dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Uygulama temasını değiştir",
+      "appThemeNext": "Sonraki uygulama teması",
+      "editorTheme": "Düzenleyici temasını değiştir",
+      "editorThemeNext": "Sonraki düzenleyici teması",
+      "accent": "Vurgu rengini değiştir",
+      "language": "Arayüz dilini değiştir",
+      "languageSystem": "Sisteme uy",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "zoomReset": "Yakınlaştırmayı sıfırla",
+      "fontBigger": "Düzenleyici yazı tipi boyutunu büyüt",
+      "fontSmaller": "Düzenleyici yazı tipi boyutunu küçült",
+      "layout": "Düzeni değiştir",
+      "layoutEditor": "Yalnızca düzenleyici",
+      "layoutSplit": "Düzenleyici ve önizleme",
+      "layoutPreview": "Yalnızca önizleme",
+      "showAssistant": "Asistanı göster",
+      "hideAssistant": "Asistanı gizle",
+      "wrapOn": "Satır kaydırmayı aç",
+      "wrapOff": "Satır kaydırmayı kapat",
+      "settingsSection": "Bir ayar bölümünü aç",
+      "recentProject": "Son projelerden birini aç",
+      "library": "Kitaplığa git"
     }
   },
   "community": {

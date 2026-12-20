@@ -75,12 +75,27 @@
     "insert": "Indsæt",
     "project": "Projekt",
     "settings": "Indstillinger",
-    "tools": "Værktøjer"
+    "tools": "Værktøjer",
+    "appearance": "Udseende",
+    "view": "Vis",
+    "navigation": "Gå til"
   },
   "commandPalette": {
     "empty": "Der blev ikke fundet nogen resultater",
     "label": "Kommandopalet",
-    "placeholder": "Skriv en kommando, eller søg…"
+    "placeholder": "Skriv en kommando, eller søg…",
+    "favorites": "Favoritter",
+    "recent": "Seneste",
+    "run": "Kør kommando",
+    "choose": "Vælg",
+    "actions": "Handlinger",
+    "searchActions": "Søg efter handlinger",
+    "addFavorite": "Føj til favoritter",
+    "removeFavorite": "Fjern fra favoritter",
+    "copyName": "Kopier kommandonavn",
+    "changeShortcut": "Skift tastaturgenvej",
+    "back": "Tilbage",
+    "searchChoices": "Søg"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Start diktering",
       "keywords": "diktér diktering stemme tale mikrofon transskribér dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Skift apptema",
+      "appThemeNext": "Næste apptema",
+      "editorTheme": "Skift editortema",
+      "editorThemeNext": "Næste editortema",
+      "accent": "Skift accentfarve",
+      "language": "Skift sprog i brugerfladen",
+      "languageSystem": "Følg systemet",
+      "zoomIn": "Zoom ind",
+      "zoomOut": "Zoom ud",
+      "zoomReset": "Nulstil zoom",
+      "fontBigger": "Forøg editorens skriftstørrelse",
+      "fontSmaller": "Formindsk editorens skriftstørrelse",
+      "layout": "Skift layout",
+      "layoutEditor": "Kun editor",
+      "layoutSplit": "Editor og forhåndsvisning",
+      "layoutPreview": "Kun forhåndsvisning",
+      "showAssistant": "Vis assistenten",
+      "hideAssistant": "Skjul assistenten",
+      "wrapOn": "Slå linjeombrydning til",
+      "wrapOff": "Slå linjeombrydning fra",
+      "settingsSection": "Åbn et afsnit i indstillinger",
+      "recentProject": "Åbn et af de seneste projekter",
+      "library": "Gå til biblioteket"
     }
   },
   "community": {

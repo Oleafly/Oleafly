@@ -3,12 +3,18 @@ import { type ChangeSpec, EditorState, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { setEditorDocumentPath } from "@oleafly/editor";
 import { remoteChange } from "@oleafly/editor/collaboration";
-import { act, waitFor } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useInlineEditStore } from "@/store/inlineEdit";
 
 vi.mock("./InlineEditPanel", () => ({
-  InlineEditPanel: () => <div data-testid="inline-panel" />,
+  InlineEditPanel: () => (
+    <div data-testid="inline-panel">
+      <textarea aria-label={"Describe the change"} />
+      <button type="button">{"Send"}</button>
+      <span className="select-text">{"Couldn't reach the provider"}</span>
+    </div>
+  ),
 }));
 
 import { acceptInlineEdit, inlineDiffPlugin, rejectInlineEdit } from "./plugin";
@@ -74,6 +80,19 @@ describe("inline diff plugin", () => {
     act(() => useInlineEditStore.getState().reset());
     expect(view.dom.querySelector(".cm-inline-prompt")).toBeNull();
     await waitFor(() => expect(widget?.childElementCount).toBe(0));
+  });
+
+  it("keeps a press on the panel's empty space from selecting the panel, but not a press on its fields", async () => {
+    open(0, 5, "hello");
+    const widget = view.dom.querySelector(".cm-inline-prompt") as HTMLElement;
+    await waitFor(() => expect(widget.querySelector("[data-testid='inline-panel']")).not.toBeNull());
+    const panel = widget.querySelector("[data-testid='inline-panel']") as HTMLElement;
+    expect(fireEvent.mouseDown(panel)).toBe(false);
+    expect(fireEvent.mouseDown(widget)).toBe(false);
+    expect(fireEvent.mouseDown(widget.querySelector("textarea") as HTMLElement)).toBe(true);
+    expect(fireEvent.mouseDown(widget.querySelector("button") as HTMLElement)).toBe(true);
+    expect(fireEvent.mouseDown(widget.querySelector(".select-text") as HTMLElement)).toBe(true);
+    act(() => useInlineEditStore.getState().reset());
   });
 
   it("lets go of the selection once, when the proposal starts, so its colors can be seen", () => {

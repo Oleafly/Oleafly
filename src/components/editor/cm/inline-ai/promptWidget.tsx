@@ -12,6 +12,16 @@ const InlineEditPanel = lazy(
   { warm: true },
 );
 
+const OWN_POINTER =
+  "input, textarea, select, button, a, label, [role='menuitem'], [role='option'], [contenteditable='true'], .select-text";
+
+function keepSelectionOut(event: MouseEvent) {
+  const panel = event.currentTarget;
+  const own = event.target instanceof Element ? event.target.closest(OWN_POINTER) : null;
+  if (own && panel instanceof Node && panel.contains(own)) return;
+  event.preventDefault();
+}
+
 class PromptWidget extends WidgetType {
   eq() {
     return true;
@@ -20,6 +30,7 @@ class PromptWidget extends WidgetType {
   toDOM(view: EditorView) {
     const dom = document.createElement("div");
     dom.className = "cm-inline-prompt";
+    dom.addEventListener("mousedown", keepSelectionOut);
     const root = createRoot(dom);
     const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => view.requestMeasure());
     resize?.observe(dom);

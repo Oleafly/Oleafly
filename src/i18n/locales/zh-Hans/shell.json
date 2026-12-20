@@ -74,12 +74,27 @@
     "insert": "插入",
     "project": "项目",
     "settings": "设置",
-    "tools": "工具"
+    "tools": "工具",
+    "appearance": "外观",
+    "view": "视图",
+    "navigation": "转到"
   },
   "commandPalette": {
     "empty": "未找到结果",
     "label": "命令面板",
-    "placeholder": "输入命令或搜索…"
+    "placeholder": "输入命令或搜索…",
+    "favorites": "收藏",
+    "recent": "最近使用",
+    "run": "运行命令",
+    "choose": "选择",
+    "actions": "操作",
+    "searchActions": "搜索操作",
+    "addFavorite": "添加到收藏",
+    "removeFavorite": "从收藏中移除",
+    "copyName": "复制命令名称",
+    "changeShortcut": "更改键盘快捷键",
+    "back": "返回",
+    "searchChoices": "搜索"
   },
   "commands": {
     "addCitation": {
@@ -451,6 +466,31 @@
     "startDictation": {
       "label": "开始听写",
       "keywords": "听写 语音 说话 麦克风 转录"
+    },
+    "quick": {
+      "appTheme": "更改应用主题",
+      "appThemeNext": "切换到下一个应用主题",
+      "editorTheme": "更改编辑器主题",
+      "editorThemeNext": "切换到下一个编辑器主题",
+      "accent": "更改强调色",
+      "language": "更改界面语言",
+      "languageSystem": "跟随系统",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "zoomReset": "重置缩放",
+      "fontBigger": "增大编辑器字号",
+      "fontSmaller": "减小编辑器字号",
+      "layout": "更改布局",
+      "layoutEditor": "仅编辑器",
+      "layoutSplit": "编辑器和预览",
+      "layoutPreview": "仅预览",
+      "showAssistant": "显示助手",
+      "hideAssistant": "隐藏助手",
+      "wrapOn": "开启自动换行",
+      "wrapOff": "关闭自动换行",
+      "settingsSection": "打开设置分区",
+      "recentProject": "打开最近的项目",
+      "library": "转到项目库"
     }
   },
   "community": {

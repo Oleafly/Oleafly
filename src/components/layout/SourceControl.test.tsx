@@ -572,7 +572,7 @@ describe("SourceControl", () => {
       const contentId = `${testId}-content`;
       expect(toggle).toHaveAttribute("aria-controls", contentId);
       expect(toggle.querySelector("output")).toBeInTheDocument();
-      expect(toggle.parentElement).toHaveClass("hover:bg-sidebar-accent");
+      expect(toggle.parentElement).toHaveClass("hover:bg-primary/20");
       expect(document.getElementById(contentId)).not.toHaveAttribute("hidden");
       await user.click(toggle);
       expect(toggle).toHaveAttribute("aria-expanded", "false");

@@ -30,6 +30,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -373,13 +375,16 @@ function LayoutPresetMenuItems() {
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
   const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
   const active = activeLayoutPreset(viewMode, assistantOpen, workspaceHidden);
-  return LAYOUT_OPTIONS.map(({ preset, label, icon: Icon }) => (
-    <DropdownMenuItem key={preset} onSelect={() => setLayoutPreset(preset)}>
-      <Icon className="size-4 text-muted-foreground" />
-      <span className="flex-1">{label}</span>
-      {active === preset && <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
-    </DropdownMenuItem>
-  ));
+  return (
+    <DropdownMenuRadioGroup value={active ?? ""}>
+      {LAYOUT_OPTIONS.map(({ preset, label, icon: Icon }) => (
+        <DropdownMenuRadioItem key={preset} value={preset} className="gap-2" onSelect={() => setLayoutPreset(preset)}>
+          <Icon className="size-4 text-muted-foreground" />
+          <span className="flex-1">{label}</span>
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  );
 }
 
 function SavedLayoutMenuItems() {
@@ -389,13 +394,20 @@ function SavedLayoutMenuItems() {
   return (
     <>
       <DropdownMenuSeparator />
-      {layouts.map((layout) => (
-        <DropdownMenuItem key={layout.id} data-testid="saved-layout" onSelect={() => store.apply(layout.id)}>
-          <SavedLayoutIcon tree={layout.tree} flags={layout.flags} className="size-4 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate">{layout.name}</span>
-          {layout === shown && <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
-        </DropdownMenuItem>
-      ))}
+      <DropdownMenuRadioGroup value={shown?.id ?? ""}>
+        {layouts.map((layout) => (
+          <DropdownMenuRadioItem
+            key={layout.id}
+            value={layout.id}
+            data-testid="saved-layout"
+            className="gap-2"
+            onSelect={() => store.apply(layout.id)}
+          >
+            <SavedLayoutIcon tree={layout.tree} flags={layout.flags} className="size-4 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate">{layout.name}</span>
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
       <DropdownMenuItem data-testid="layout-save" disabled={same !== undefined} onSelect={() => store.startNaming(null)}>
         <Save className="size-4 shrink-0 text-muted-foreground" />
         <DropdownMenuItemText

@@ -77,7 +77,6 @@ import { basename } from "@/lib/path-utils";
 import { ALL_MAIN_EXTENSIONS, mainDocumentMissing } from "@/lib/main-document";
 import { useCompileTarget } from "@/lib/tex-root";
 import { chooseMainDocument } from "@/store/main-document";
-import { LinkedFoldersSection } from "@/components/research/LinkedFoldersSection";
 import { isFileConflictError, takeDroppedPaths } from "@/lib/tauri";
 import { FilePathMenuItems } from "@/components/files/FilePathMenuItems";
 import { copyReference, runFilePathShortcut } from "@/components/files/file-path-actions";
@@ -1130,7 +1129,6 @@ export function FileTree({
           </p>
         )}
 
-        <LinkedFoldersSection />
       </SidebarSection>
 
       {conflict && (
@@ -1517,7 +1515,7 @@ function TreeRowGitMark({ node, git }: Readonly<{ node: TreeNode; git: GitDecora
 
 function treeRowClass(active: boolean, selected: boolean): string {
   return cn(
-    "group flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
+    "group flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2 text-sm text-sidebar-foreground hover:bg-primary/20 focus-visible:bg-focus focus-visible:text-focus-foreground",
     active && "bg-sidebar-accent",
     selected && !active && "bg-sidebar-accent/60",
   );

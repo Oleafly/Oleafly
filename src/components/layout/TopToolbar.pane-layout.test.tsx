@@ -110,13 +110,13 @@ describe("Saved layouts in the layout menu", () => {
     await user.click(screen.getByRole("button", { name: toolbar.layout }));
     let item = (await screen.findAllByTestId("saved-layout"))[0] as HTMLElement;
     expect(item).toHaveAccessibleName("Wide terminal");
-    expect(item.querySelector("svg.lucide-check")).not.toBeNull();
+    expect(item).toHaveAttribute("aria-checked", "true");
     await user.keyboard("{Escape}");
 
     usePaneLayoutStore.getState().reset();
     await user.click(screen.getByRole("button", { name: toolbar.layout }));
     item = (await screen.findAllByTestId("saved-layout"))[0] as HTMLElement;
-    expect(item.querySelector("svg.lucide-check")).toBeNull();
+    expect(item).toHaveAttribute("aria-checked", "false");
     await user.click(item);
     expect(layoutKey(usePaneLayoutStore.getState().layout)).toBe(moved);
   });
@@ -217,7 +217,7 @@ describe("Saved layouts in the layout menu", () => {
     const { menu } = await openLayoutMenu();
     const checked = within(menu)
       .getAllByTestId("saved-layout")
-      .filter((item) => item.querySelector("svg.lucide-check"));
+      .filter((item) => item.getAttribute("aria-checked") === "true");
     expect(checked.map((item) => item.textContent)).toEqual(["Poke"]);
   });
 });

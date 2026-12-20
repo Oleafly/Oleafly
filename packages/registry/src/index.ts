@@ -25,6 +25,15 @@ export interface RailTabContribution {
   panel: ComponentType;
 }
 
+export interface CommandChoice {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  current?: boolean;
+  keywords?: string;
+  run: () => void;
+}
+
 export interface CommandContribution {
   id: string;
   surfaces: readonly ("palette" | "omnibar")[];
@@ -38,6 +47,7 @@ export interface CommandContribution {
   when?: (ctx: AppContext) => boolean;
   order: number;
   run: (ctx: AppContext) => void;
+  choices?: (ctx: AppContext) => readonly CommandChoice[];
 }
 
 export type AiToolsetSource =

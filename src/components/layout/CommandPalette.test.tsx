@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerCommand, registry } from "@oleafly/registry";
@@ -8,6 +8,7 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
 import { useTourStore } from "@/store/tours";
+import { useCommandPaletteStore } from "@/store/command-palette";
 import { ThemeProvider } from "@/lib/theme";
 import { CommandPalette } from "./CommandPalette";
 
@@ -63,6 +64,7 @@ beforeEach(() => {
   } as unknown as ReturnType<typeof useFilesStore.getState>);
   useSettingsStore.setState({ paletteOpen: true, latexTools: true });
   useTourStore.setState({ activeTourId: null });
+  useCommandPaletteStore.setState({ favorites: [], recent: [] });
 });
 
 afterEach(() => {
@@ -107,7 +109,7 @@ describe("CommandPalette", () => {
     );
   });
 
-  it("toggles on the palette shortcut and stays shut during a tour", async () => {
+  it("opens on the palette shortcut, shows the actions on a second press, and stays shut during a tour", async () => {
     useSettingsStore.setState({ paletteOpen: false });
     renderPalette();
     const binding = useShortcutStore.getState().bindings.commandPalette;
@@ -128,10 +130,13 @@ describe("CommandPalette", () => {
       expect(useSettingsStore.getState().paletteOpen).toBe(true),
     );
     press();
-    await waitFor(() =>
-      expect(useSettingsStore.getState().paletteOpen).toBe(false),
-    );
+    expect(await screen.findByTestId("command-palette-actions")).toBeInTheDocument();
+    expect(useSettingsStore.getState().paletteOpen).toBe(true);
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByTestId("command-palette-actions")).toBeNull());
+    expect(useSettingsStore.getState().paletteOpen).toBe(true);
 
+    act(() => useSettingsStore.setState({ paletteOpen: false }));
     useTourStore.setState({ activeTourId: "home" });
     press();
     expect(useSettingsStore.getState().paletteOpen).toBe(false);
@@ -169,3 +174,85 @@ describe("CommandPalette", () => {
   });
 });
 
+describe("CommandPalette pages, favorites and actions", () => {
+  const pickTheme = vi.fn();
+  beforeEach(() => {
+    pickTheme.mockClear();
+    registerCommand({
+      id: "test.theme",
+      surfaces: ["palette"],
+      label: () => "Change editor theme",
+      slash: ["editor-theme"],
+      order: 40,
+      run: vi.fn(),
+      choices: () => [
+        { id: "nord", label: "Nord", run: () => pickTheme("nord") },
+        { id: "paper", label: "Paper", current: true, run: () => pickTheme("paper") },
+      ],
+    });
+  });
+
+  it("shows favorites and recent commands first, each once, and marks favorites", () => {
+    useCommandPaletteStore.setState({ favorites: ["test.ungrouped"], recent: ["test.compile", "test.ungrouped"] });
+    renderPalette();
+    const headings = [...document.querySelectorAll("[cmdk-group-heading]")].map((node) => node.textContent);
+    expect(headings.slice(0, 2)).toEqual([copy.favorites, copy.recent]);
+    const recent = screen.getByRole("group", { name: copy.recent });
+    expect(recent).toHaveTextContent("Recompile now");
+    expect(recent).not.toHaveTextContent("Loose action");
+  });
+
+  it("opens a page of choices, picks one with Enter, and goes back with Backspace or Escape", async () => {
+    renderPalette();
+    const user = userEvent.setup();
+    const input = screen.getByPlaceholderText(copy.placeholder);
+    expect(screen.getByText("/editor-theme").tagName).toBe("KBD");
+    await user.type(input, "editor theme");
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("button", { name: copy.back })).toBeInTheDocument();
+    expect(screen.getByText("Paper").closest("[cmdk-item]")?.querySelector("svg")).not.toBeNull();
+    expect(useCommandPaletteStore.getState().recent).toEqual(["test.theme"]);
+
+    await user.keyboard("{Backspace}");
+    expect(screen.queryByRole("button", { name: copy.back })).toBeNull();
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "editor theme");
+    await user.keyboard("{Enter}");
+    await screen.findByRole("button", { name: copy.back });
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("button", { name: copy.back })).toBeNull());
+    expect(useSettingsStore.getState().paletteOpen).toBe(true);
+
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "editor theme");
+    await user.keyboard("{Enter}");
+    await user.type(await screen.findByPlaceholderText(copy.searchChoices), "nor");
+    await user.keyboard("{Enter}");
+    expect(pickTheme).toHaveBeenCalledWith("nord");
+    await waitFor(() => expect(useSettingsStore.getState().paletteOpen).toBe(false));
+  });
+
+  it("adds the selected command to favorites and opens the shortcut settings from its actions", async () => {
+    const openSettingsAt = vi.fn();
+    useSettingsStore.setState({ openSettingsAt } as never);
+    renderPalette();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "Recompile");
+    const binding = useShortcutStore.getState().bindings.commandPalette;
+    const apple = /Mac|iPhone|iPad/.test(navigator.platform);
+    const press = () =>
+      fireEvent.keyDown(window, {
+        key: binding.key,
+        metaKey: apple && Boolean(binding.mod),
+        ctrlKey: Boolean(binding.ctrl) || (!apple && Boolean(binding.mod)),
+      });
+    press();
+    const actions = await screen.findByTestId("command-palette-actions");
+    await user.click(within(actions).getByText(copy.addFavorite));
+    expect(useCommandPaletteStore.getState().favorites).toEqual(["test.compile"]);
+    await waitFor(() => expect(screen.queryByTestId("command-palette-actions")).toBeNull());
+
+    press();
+    await user.click(within(await screen.findByTestId("command-palette-actions")).getByText(copy.changeShortcut));
+    expect(openSettingsAt).toHaveBeenCalledWith("shortcuts");
+    expect(useSettingsStore.getState().paletteOpen).toBe(false);
+  });
+});

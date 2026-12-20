@@ -74,12 +74,27 @@
     "insert": "插入",
     "project": "專案",
     "settings": "設定",
-    "tools": "工具"
+    "tools": "工具",
+    "appearance": "外觀",
+    "view": "檢視",
+    "navigation": "前往"
   },
   "commandPalette": {
     "empty": "找不到結果",
     "label": "指令面板",
-    "placeholder": "輸入指令或搜尋…"
+    "placeholder": "輸入指令或搜尋…",
+    "favorites": "我的最愛",
+    "recent": "最近使用",
+    "run": "執行指令",
+    "choose": "選擇",
+    "actions": "動作",
+    "searchActions": "搜尋動作",
+    "addFavorite": "加入我的最愛",
+    "removeFavorite": "從我的最愛移除",
+    "copyName": "複製指令名稱",
+    "changeShortcut": "變更鍵盤快捷鍵",
+    "back": "返回",
+    "searchChoices": "搜尋"
   },
   "commands": {
     "addCitation": {
@@ -451,6 +466,31 @@
     "startDictation": {
       "label": "開始聽寫",
       "keywords": "聽寫 語音 說話 麥克風 轉錄 dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "變更應用程式主題",
+      "appThemeNext": "切換至下一個應用程式主題",
+      "editorTheme": "變更編輯器主題",
+      "editorThemeNext": "切換至下一個編輯器主題",
+      "accent": "變更強調色",
+      "language": "變更介面語言",
+      "languageSystem": "跟隨系統",
+      "zoomIn": "放大",
+      "zoomOut": "縮小",
+      "zoomReset": "重設縮放",
+      "fontBigger": "增加編輯器字型大小",
+      "fontSmaller": "減少編輯器字型大小",
+      "layout": "變更版面配置",
+      "layoutEditor": "僅編輯器",
+      "layoutSplit": "編輯器與預覽",
+      "layoutPreview": "僅預覽",
+      "showAssistant": "顯示助理",
+      "hideAssistant": "隱藏助理",
+      "wrapOn": "開啟自動換行",
+      "wrapOff": "關閉自動換行",
+      "settingsSection": "開啟設定分區",
+      "recentProject": "開啟最近的專案",
+      "library": "前往專案庫"
     }
   },
   "community": {

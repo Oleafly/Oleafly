@@ -526,14 +526,18 @@ describe("MarkdownToolbar", () => {
     expect(onToggleWysiwyg).not.toHaveBeenCalled();
   });
 
-  it("keeps Code selected when the Both menu is dismissed", async () => {
+  it("switches to Both side by side on the first click, with no menu, and keeps a remembered stacked layout", async () => {
     const user = userEvent.setup();
     const onModeChange = vi.fn();
-    await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), mode: "code", onModeChange });
+    const { rerender } = await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), mode: "code", onModeChange });
     await user.click(screen.getByRole("button", { name: toolbar.both }));
-    await user.keyboard("{Escape}");
-    expect(screen.getByTestId("editor-mode-code")).toHaveAttribute("aria-pressed", "true");
-    expect(onModeChange).not.toHaveBeenCalled();
+    expect(onModeChange).toHaveBeenLastCalledWith("both", "split");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    rerender(<MarkdownToolbar wysiwyg onToggleWysiwyg={vi.fn()} mode="visual" splitLayout="stacked" onModeChange={onModeChange} />);
+    fireEvent.click(screen.getByTestId("editor-mode-both"));
+    expect(onModeChange).toHaveBeenLastCalledWith("both", "stacked");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
   describe("with a visual editor open", () => {

@@ -76,12 +76,27 @@
     "insert": "Inserir",
     "project": "Projeto",
     "settings": "Configurações",
-    "tools": "Ferramentas"
+    "tools": "Ferramentas",
+    "appearance": "Aparência",
+    "view": "Exibição",
+    "navigation": "Ir para"
   },
   "commandPalette": {
     "empty": "Nenhum resultado encontrado",
     "label": "Paleta de comandos",
-    "placeholder": "Digite um comando ou busque…"
+    "placeholder": "Digite um comando ou busque…",
+    "favorites": "Favoritos",
+    "recent": "Recentes",
+    "run": "Executar comando",
+    "choose": "Escolher",
+    "actions": "Ações",
+    "searchActions": "Buscar ações",
+    "addFavorite": "Adicionar aos favoritos",
+    "removeFavorite": "Remover dos favoritos",
+    "copyName": "Copiar o nome do comando",
+    "changeShortcut": "Alterar o atalho de teclado",
+    "back": "Voltar",
+    "searchChoices": "Buscar"
   },
   "commands": {
     "addCitation": {
@@ -453,6 +468,31 @@
     "startDictation": {
       "label": "Iniciar ditado",
       "keywords": "ditar ditado voz fala microfone transcrever"
+    },
+    "quick": {
+      "appTheme": "Mudar o tema do aplicativo",
+      "appThemeNext": "Próximo tema do aplicativo",
+      "editorTheme": "Mudar o tema do editor",
+      "editorThemeNext": "Próximo tema do editor",
+      "accent": "Mudar a cor de destaque",
+      "language": "Mudar o idioma da interface",
+      "languageSystem": "Seguir o sistema",
+      "zoomIn": "Aumentar o zoom",
+      "zoomOut": "Diminuir o zoom",
+      "zoomReset": "Redefinir zoom",
+      "fontBigger": "Aumentar o tamanho da fonte do editor",
+      "fontSmaller": "Diminuir o tamanho da fonte do editor",
+      "layout": "Mudar o layout",
+      "layoutEditor": "Só editor",
+      "layoutSplit": "Editor e visualização",
+      "layoutPreview": "Só visualização",
+      "showAssistant": "Mostrar o assistente",
+      "hideAssistant": "Ocultar o assistente",
+      "wrapOn": "Ativar a quebra de linha",
+      "wrapOff": "Desativar a quebra de linha",
+      "settingsSection": "Abrir uma seção das configurações",
+      "recentProject": "Abrir um projeto recente",
+      "library": "Ir para a biblioteca"
     }
   },
   "community": {

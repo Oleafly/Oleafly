@@ -77,12 +77,27 @@
     "insert": "Вставка",
     "project": "Проект",
     "settings": "Настройки",
-    "tools": "Инструменты"
+    "tools": "Инструменты",
+    "appearance": "Внешний вид",
+    "view": "Вид",
+    "navigation": "Переход"
   },
   "commandPalette": {
     "empty": "Ничего не найдено",
     "label": "Палитра команд",
-    "placeholder": "Введите команду или запрос…"
+    "placeholder": "Введите команду или запрос…",
+    "favorites": "Избранное",
+    "recent": "Недавние",
+    "run": "Выполнить команду",
+    "choose": "Выбрать",
+    "actions": "Действия",
+    "searchActions": "Поиск действий",
+    "addFavorite": "Добавить в избранное",
+    "removeFavorite": "Убрать из избранного",
+    "copyName": "Копировать название команды",
+    "changeShortcut": "Изменить сочетание клавиш",
+    "back": "Назад",
+    "searchChoices": "Поиск"
   },
   "commands": {
     "addCitation": {
@@ -454,6 +469,31 @@
     "startDictation": {
       "label": "Начать диктовку",
       "keywords": "диктовка диктовать голос речь микрофон распознавание dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "Сменить тему приложения",
+      "appThemeNext": "Следующая тема приложения",
+      "editorTheme": "Сменить тему редактора",
+      "editorThemeNext": "Следующая тема редактора",
+      "accent": "Сменить акцентный цвет",
+      "language": "Сменить язык интерфейса",
+      "languageSystem": "Как в системе",
+      "zoomIn": "Увеличить",
+      "zoomOut": "Уменьшить",
+      "zoomReset": "Сбросить масштаб",
+      "fontBigger": "Увеличить размер шрифта редактора",
+      "fontSmaller": "Уменьшить размер шрифта редактора",
+      "layout": "Сменить раскладку",
+      "layoutEditor": "Только редактор",
+      "layoutSplit": "Редактор и просмотр",
+      "layoutPreview": "Только просмотр",
+      "showAssistant": "Показать ассистента",
+      "hideAssistant": "Скрыть ассистента",
+      "wrapOn": "Включить перенос строк",
+      "wrapOff": "Выключить перенос строк",
+      "settingsSection": "Открыть раздел настроек",
+      "recentProject": "Открыть недавний проект",
+      "library": "Перейти в библиотеку"
     }
   },
   "community": {

@@ -76,12 +76,27 @@
     "insert": "Inserare",
     "project": "Proiect",
     "settings": "Setări",
-    "tools": "Instrumente"
+    "tools": "Instrumente",
+    "appearance": "Aspect",
+    "view": "Vizualizare",
+    "navigation": "Mergi la"
   },
   "commandPalette": {
     "empty": "Nu s-a găsit niciun rezultat",
     "label": "Paleta de comenzi",
-    "placeholder": "Scrie o comandă sau caută…"
+    "placeholder": "Scrie o comandă sau caută…",
+    "favorites": "Favorite",
+    "recent": "Recente",
+    "run": "Rulează comanda",
+    "choose": "Alege",
+    "actions": "Acțiuni",
+    "searchActions": "Caută acțiuni",
+    "addFavorite": "Adaugă la favorite",
+    "removeFavorite": "Elimină de la favorite",
+    "copyName": "Copiază numele comenzii",
+    "changeShortcut": "Schimbă scurtătura de tastatură",
+    "back": "Înapoi",
+    "searchChoices": "Caută"
   },
   "commands": {
     "addCitation": {
@@ -453,6 +468,31 @@
     "startDictation": {
       "label": "Pornește dictarea",
       "keywords": "dictează dictare voce vorbire microfon transcrie"
+    },
+    "quick": {
+      "appTheme": "Schimbă tema aplicației",
+      "appThemeNext": "Tema următoare a aplicației",
+      "editorTheme": "Schimbă tema editorului",
+      "editorThemeNext": "Tema următoare a editorului",
+      "accent": "Schimbă culoarea de accent",
+      "language": "Schimbă limba interfeței",
+      "languageSystem": "Urmează sistemul",
+      "zoomIn": "Mărește",
+      "zoomOut": "Micșorează",
+      "zoomReset": "Resetează zoomul",
+      "fontBigger": "Mărește dimensiunea fontului din editor",
+      "fontSmaller": "Micșorează dimensiunea fontului din editor",
+      "layout": "Schimbă aranjarea",
+      "layoutEditor": "Doar editorul",
+      "layoutSplit": "Editor și previzualizare",
+      "layoutPreview": "Doar previzualizarea",
+      "showAssistant": "Arată asistentul",
+      "hideAssistant": "Ascunde asistentul",
+      "wrapOn": "Activează ruperea liniilor",
+      "wrapOff": "Dezactivează ruperea liniilor",
+      "settingsSection": "Deschide o secțiune a setărilor",
+      "recentProject": "Deschide un proiect recent",
+      "library": "Mergi la bibliotecă"
     }
   },
   "community": {

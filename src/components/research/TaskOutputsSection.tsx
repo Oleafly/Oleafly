@@ -251,7 +251,7 @@ function TaskOutputs({
                 <button
                   key={`file:${change.path}`}
                   type="button"
-                  className="flex w-full items-center gap-1.5 rounded-md py-1 pl-6 pr-2 text-left text-xs text-sidebar-foreground hover:bg-sidebar-accent"
+                  className="flex w-full items-center gap-1.5 rounded-md py-1 pl-6 pr-2 text-left text-xs text-sidebar-foreground hover:bg-primary/20"
                   onClick={() => void openFile(task, change)}
                 >
                   <span className="w-3 shrink-0 font-mono text-[0.625rem] text-muted-foreground">
@@ -264,7 +264,7 @@ function TaskOutputs({
                 <button
                   key={`artifact:${artifact.path}:${artifact.label}`}
                   type="button"
-                  className="flex w-full items-center gap-1.5 rounded-md py-1 pl-6 pr-2 text-left text-xs text-sidebar-foreground hover:bg-sidebar-accent"
+                  className="flex w-full items-center gap-1.5 rounded-md py-1 pl-6 pr-2 text-left text-xs text-sidebar-foreground hover:bg-primary/20"
                   onClick={() => void openArtifact(task, artifact)}
                 >
                   <Paperclip aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />

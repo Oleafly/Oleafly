@@ -75,12 +75,27 @@
     "insert": "Einfügen",
     "project": "Projekt",
     "settings": "Einstellungen",
-    "tools": "Tools"
+    "tools": "Tools",
+    "appearance": "Darstellung",
+    "view": "Ansicht",
+    "navigation": "Gehe zu"
   },
   "commandPalette": {
     "empty": "Keine Treffer gefunden",
     "label": "Befehlspalette",
-    "placeholder": "Befehl tippen oder suchen…"
+    "placeholder": "Befehl tippen oder suchen…",
+    "favorites": "Favoriten",
+    "recent": "Zuletzt verwendet",
+    "run": "Befehl ausführen",
+    "choose": "Auswählen",
+    "actions": "Aktionen",
+    "searchActions": "Aktionen suchen",
+    "addFavorite": "Zu Favoriten hinzufügen",
+    "removeFavorite": "Aus Favoriten entfernen",
+    "copyName": "Befehlsnamen kopieren",
+    "changeShortcut": "Tastenkürzel ändern",
+    "back": "Zurück",
+    "searchChoices": "Suchen"
   },
   "commands": {
     "addCitation": {
@@ -452,6 +467,31 @@
     "startDictation": {
       "label": "Diktat starten",
       "keywords": "diktieren Diktat Stimme Sprache Mikrofon transkribieren dictate dictation voice speech microphone transcribe"
+    },
+    "quick": {
+      "appTheme": "App-Design ändern",
+      "appThemeNext": "Nächstes App-Design",
+      "editorTheme": "Editor-Design ändern",
+      "editorThemeNext": "Nächstes Editor-Design",
+      "accent": "Akzentfarbe ändern",
+      "language": "Sprache der Oberfläche ändern",
+      "languageSystem": "An das System anpassen",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "zoomReset": "Zoom zurücksetzen",
+      "fontBigger": "Schriftgröße des Editors erhöhen",
+      "fontSmaller": "Schriftgröße des Editors verringern",
+      "layout": "Layout ändern",
+      "layoutEditor": "Nur Editor",
+      "layoutSplit": "Editor und Vorschau",
+      "layoutPreview": "Nur Vorschau",
+      "showAssistant": "Assistenten anzeigen",
+      "hideAssistant": "Assistenten ausblenden",
+      "wrapOn": "Zeilenumbruch einschalten",
+      "wrapOff": "Zeilenumbruch ausschalten",
+      "settingsSection": "Einen Bereich der Einstellungen öffnen",
+      "recentProject": "Ein zuletzt verwendetes Projekt öffnen",
+      "library": "Zur Bibliothek wechseln"
     }
   },
   "community": {
