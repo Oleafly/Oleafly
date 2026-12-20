@@ -31,10 +31,6 @@ vi.mock("@oleafly/preview", () => ({
   setPdfLogger: vi.fn(),
 }));
 
-vi.mock("@/components/editor/project-info-data", () => ({
-  collectProjectInfo: vi.fn(),
-}));
-
 vi.mock("@/components/editor/cm/controller", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/editor/cm/controller")>()),
   ...history,
@@ -159,10 +155,8 @@ describe("MarkdownToolbar", () => {
   });
 
   const SETUPS = [
-    ["a plain file", { showProjectInfo: true, project: false }],
-    ["a file without Project info", { showProjectInfo: false, project: false }],
-    ["a Markdown project", { showProjectInfo: true, project: true }],
-    ["a Markdown project without Project info", { showProjectInfo: false, project: true }],
+    ["a plain file", { project: false }],
+    ["a Markdown project", { project: true }],
   ] as const;
 
   function paneModel(setup: (typeof SETUPS)[number][1]) {
@@ -181,12 +175,12 @@ describe("MarkdownToolbar", () => {
     const files = useFilesStore.getState();
     const model = { pane: 0 };
     const bar = () => document.querySelector("[data-markdown-toolbar]") as HTMLElement;
-    const cluster = (setup.project ? 60 : 0) + (setup.showProjectInfo ? 0 : -30);
+    const cluster = setup.project ? 60 : 0;
     Object.defineProperty(prototype, "clientWidth", {
       configurable: true,
       get(this: HTMLElement) {
         if (!this.matches("[data-markdown-toolbar] fieldset > div")) return 0;
-        return Math.max(0, model.pane - 302 - cluster);
+        return Math.max(0, model.pane - 272 - cluster);
       },
     });
     const observers = new Set<ResizeObserverCallback>();
@@ -233,7 +227,7 @@ describe("MarkdownToolbar", () => {
     try {
       for (const width of [1400, 760, 552, 420, 336, 240]) {
         pane.model.pane = width;
-        const { unmount } = await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), showProjectInfo: setup.showProjectInfo });
+        const { unmount } = await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn() });
         act(() => pane.notify());
         expect(pane.bar()).toHaveClass("flex", "h-9");
         expect(pane.bar()).not.toHaveClass("flex-wrap");
@@ -250,7 +244,7 @@ describe("MarkdownToolbar", () => {
     const pane = paneModel(setup);
     try {
       pane.model.pane = 240;
-      const { unmount } = await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), showProjectInfo: setup.showProjectInfo });
+      const { unmount } = await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn() });
       const bands: { from: number; tools: string[] }[] = [];
       for (let width = 240; width <= 1400; width += 2) {
         pane.model.pane = width;
@@ -452,14 +446,6 @@ describe("MarkdownToolbar", () => {
       act(() => useCommentsRail.setState({ visible: false, canCompose: false, request: null }));
       useFilesStore.setState({ projectId: null, activePath: null });
     }
-  });
-
-  it("keeps the mode switch when project statistics are hidden", async () => {
-    widenToolbar(2000);
-    await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), showProjectInfo: false });
-
-    expect(screen.getByTestId("editor-mode-code")).toBeInTheDocument();
-    expect(screen.queryByLabelText(en.projectInfo.trigger)).not.toBeInTheDocument();
   });
 
   it("leaves out the mode switch for a file with no visual editor", async () => {

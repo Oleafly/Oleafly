@@ -317,7 +317,7 @@ FINDTARGET first. middle FINDTARGET second.
 `,
   );
 
-  await tauriPage.click('[aria-label="Project info"]');
+  await tauriPage.click("[data-project-info-opener]");
   expect(await readWordCounts(tauriPage)).toEqual({
     Words: 8,
     Characters: 60,
@@ -336,7 +336,7 @@ FINDTARGET first. middle FINDTARGET second.
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label="Project info"]');
+  await tauriPage.click("[data-project-info-opener]");
   expect(await readWordCounts(tauriPage)).toEqual({
     Words: 11,
     Characters: 79,
@@ -965,7 +965,7 @@ WYSPARAGRAPHANCHOR
   await atAnchor();
   await insertSymbol(tauriPage, "Misc", "hash");
 
-  await tauriPage.click('[aria-label="Project info"]');
+  await tauriPage.click("[data-project-info-opener]");
   await expect(tauriPage.getByText("Words", { exact: true })).toBeVisible();
   await tauriPage.press("body", "Escape");
   await tauriPage.click('[data-testid="editor-mode-code"]');

@@ -103,7 +103,7 @@ async function chooseOption(
 }
 
 async function setProjectLanguage(page: TauriPage, label: string) {
-  await page.click('[aria-label="Project info"]');
+  await page.click("[data-project-info-opener]");
   await page.waitForFunction(
     `!!document.querySelector('[data-testid="project-dictionary-locale"]')`,
     10_000,

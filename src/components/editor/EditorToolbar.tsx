@@ -46,7 +46,6 @@ import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
 import { goToSyncTex } from "@/features/synctex";
 import { engineSyncsPath } from "@/lib/document-engine";
 import { openDiagramComposer } from "@/features/open-tool";
-import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
@@ -559,7 +558,6 @@ export function EditorToolbar({
         )}
         {latexDocument && <DocumentPanelButton panel="insights" testId="document-insights-button" />}
         {latexDocument && <DocumentPanelButton panel="settings" testId="document-settings-button" />}
-        <ProjectInfoButton surface="source" />
         <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />
         </IconBtn>

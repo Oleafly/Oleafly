@@ -233,9 +233,9 @@ test("symbol picker searches and inserts a symbol", async ({ tauriPage }) => {
   await editorHas(tauriPage, "\\alpha");
 });
 
-test("project-info toolbar popover reports the active file", async ({ tauriPage }) => {
+test("the word count opens the project info for the active file", async ({ tauriPage }) => {
   await openScratchProject(tauriPage);
-  await tauriPage.click('[aria-label="Project info"]');
+  await tauriPage.click("[data-project-info-opener]");
   await expect(tauriPage.getByText("Words", { exact: true })).toBeVisible();
   await expect(tauriPage.getByText("Characters", { exact: true })).toBeVisible();
   await expect(tauriPage.getByText("Lines", { exact: true })).toBeVisible();

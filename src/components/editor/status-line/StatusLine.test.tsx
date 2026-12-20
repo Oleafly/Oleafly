@@ -14,8 +14,10 @@ vi.mock("@/lib/compile-preview", async (importOriginal) => ({
   showCompileLog: vi.fn(),
   showCompileOptions: vi.fn(),
 }));
+const attention = vi.hoisted(() => ({ wanted: false }));
 vi.mock("@/components/editor/ProjectInfo", () => ({
   ProjectInfoPanel: ({ surface }: { surface: string }) => <p data-testid="project-info-panel">{surface}</p>,
+  useProjectInfoAttention: () => attention.wanted,
 }));
 vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/ui/toolbar-overflow")>();
@@ -157,6 +159,7 @@ beforeEach(() => {
   useCompileStore.setState({ status: "success", log: "log", clearedLog: null, errors: cards(2, 5), diagnostics: [] });
   useGoToLineStore.setState({ open: false });
   useProjectInfoPanelStore.getState().close();
+  attention.wanted = false;
   proofread(3, 2);
   vi.clearAllMocks();
 });
@@ -423,7 +426,7 @@ describe("StatusLine clicks", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Files are read and written as UTF-8");
   });
 
-  it("opens the project info beside the words when the toolbar's info button is not on screen", async () => {
+  it("opens the project info above the words", async () => {
     const user = userEvent.setup();
     render(<StatusLine />);
     await wordsShown("3,420 words");
@@ -431,15 +434,22 @@ describe("StatusLine clicks", () => {
     expect(words).toHaveAttribute("aria-haspopup", "dialog");
 
     await user.click(words);
-    expect(useProjectInfoPanelStore.getState().place).toBe("status");
+    expect(useProjectInfoPanelStore.getState().open).toBe(true);
     const dialog = await screen.findByRole("dialog", { name: "Project info" });
     expect(within(dialog).getByTestId("project-info-panel")).toHaveTextContent("source");
     expect(dialog).toHaveAttribute("data-glass");
     expect(words).toHaveAttribute("aria-expanded", "true");
 
     await user.click(words);
-    expect(useProjectInfoPanelStore.getState().place).toBeNull();
+    expect(useProjectInfoPanelStore.getState().open).toBe(false);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("marks the words while the project info needs attention", async () => {
+    attention.wanted = true;
+    render(<StatusLine />);
+    await wordsShown("3,420 words");
+    expect(within(item("3,420 words")).getByTestId("project-info-setup-marker")).toBeInTheDocument();
   });
 
   it("closes the project info with Escape and puts focus back on the words", async () => {
@@ -452,7 +462,7 @@ describe("StatusLine clicks", () => {
 
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(useProjectInfoPanelStore.getState().place).toBeNull();
+    expect(useProjectInfoPanelStore.getState().open).toBe(false);
     expect(words).toHaveFocus();
   });
 
@@ -577,7 +587,7 @@ describe("StatusLine in a narrow pane", () => {
 
     await user.click(item("More"));
     await user.click(await screen.findByRole("menuitem", { name: "3,420 words" }));
-    expect(useProjectInfoPanelStore.getState().place).toBe("status");
+    expect(useProjectInfoPanelStore.getState().open).toBe(true);
     expect(await screen.findByRole("dialog", { name: "Project info" })).toBeInTheDocument();
   });
 

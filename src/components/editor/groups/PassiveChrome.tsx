@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { formattingProfileForPath, pathUsesEngineSource } from "@/lib/document-engine";
+import { formattingProfileForPath } from "@/lib/document-engine";
 import { lazy } from "@/lib/preloadable";
 import { isMarkdownPath, sourcePreviewKind } from "@/lib/wysiwyg-mode";
 import { cn } from "@/lib/utils";
@@ -21,8 +21,6 @@ const STAYS = () => {};
 type FileMode = ReturnType<typeof useFileMode>;
 
 function PassiveMarkdownToolbar({ path, visual, mode }: Readonly<{ path: string; visual: boolean; mode: FileMode }>) {
-  const engine = useFilesStore((s) => s.engine);
-  const engineLoaded = useFilesStore((s) => s.engineLoaded);
   const splitLayout = useVisualModeStore((s) => s.markdownSplitLayout);
   const markdown = isMarkdownPath(path);
   return (
@@ -32,7 +30,6 @@ function PassiveMarkdownToolbar({ path, visual, mode }: Readonly<{ path: string;
       mode={markdown ? mode : undefined}
       splitLayout={splitLayout}
       onModeChange={markdown ? STAYS : undefined}
-      showProjectInfo={engineLoaded && engine.capabilities.formatting_profile === "markdown" && pathUsesEngineSource(engine, path)}
     />
   );
 }

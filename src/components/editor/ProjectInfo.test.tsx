@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enEditor from "@/i18n/locales/en/editor.json" with { type: "json" };
@@ -11,11 +11,10 @@ import type { DocumentEngineDescriptor, ProjectTrust } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { useFolderAccessStore } from "@/store/folder-access";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
-import { useProjectInfoPanelStore } from "@/store/project-info-panel";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useProofreadingStore } from "@/store/proofreading";
 import { useSettingsStore } from "@/store/settings";
-import { ProjectInfoButton, ProjectInfoContent } from "./ProjectInfo";
+import { ProjectInfoContent, ProjectInfoPanel, useProjectInfoAttention } from "./ProjectInfo";
 
 const mocks = vi.hoisted(() => ({
   collectProjectInfo: vi.fn(),
@@ -77,6 +76,10 @@ const IDLE = {
   activeDictionaryLocale: null,
   retryable: true,
 };
+
+function AttentionProbe() {
+  return useProjectInfoAttention() ? <span data-testid="project-info-setup-marker" /> : null;
+}
 
 describe("ProjectInfoContent", () => {
   beforeEach(() => {
@@ -194,11 +197,11 @@ describe("ProjectInfoContent", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers language service setup in the panel and marks the toolbar button while it waits", async () => {
+  it("offers language service setup in the panel and asks for attention while it waits", async () => {
     const user = userEvent.setup();
     render(
       <>
-        <ProjectInfoButton surface="source" />
+        <AttentionProbe />
         <ProjectInfoContent snapshot={SNAPSHOT} surface="source" />
       </>,
     );
@@ -233,12 +236,12 @@ describe("ProjectInfoContent", () => {
 });
 
 describe("ProjectInfoContent with a language server set from the environment", () => {
-  it("says why the server did not start and marks the toolbar button", () => {
+  it("says why the server did not start and asks for attention", () => {
     const message = "OLEAFLY_TEXLAB points to a file that doesn't exist.";
     const initial = useProjectAnalysisStore.getState().snapshot.languageService;
     render(
       <>
-        <ProjectInfoButton surface="source" />
+        <AttentionProbe />
         <ProjectInfoContent snapshot={SNAPSHOT} surface="source" />
       </>,
     );
@@ -403,114 +406,23 @@ describe("ProjectInfoContent code settings", () => {
   });
 });
 
-describe("ProjectInfoButton", () => {
-  const OPENER = "Words";
-  const NOTE = "Note";
-
-  async function settle() {
-    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
-  }
-
-  function withOpener(extra: React.ReactNode = null) {
-    render(
-      <>
-        <button type="button" data-project-info-opener aria-label={OPENER} />
-        {extra}
-        <ProjectInfoButton surface="source" />
-      </>,
-    );
-    return screen.getByRole("button", { name: OPENER });
-  }
-
+describe("ProjectInfoPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useSettingsStore.setState({ spellcheck: false, harper: false });
+  });
+
+  it("counts the project when the panel opens", async () => {
     mocks.collectProjectInfo.mockResolvedValue(SNAPSHOT);
-  });
-
-  afterEach(async () => {
-    act(() => useProjectInfoPanelStore.getState().close());
-    await settle();
-  });
-
-  it("opens the project info from the toolbar and closes it from the same button", async () => {
-    const user = userEvent.setup();
-    render(<ProjectInfoButton surface="source" />);
-    const trigger = screen.getByRole("button", { name: enEditor.projectInfo.trigger });
-    await user.click(trigger);
-    expect(useProjectInfoPanelStore.getState().place).toBe("toolbar");
-    const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText("main.tex · 3 files")).toBeInTheDocument();
-    await user.click(trigger);
-    expect(useProjectInfoPanelStore.getState().place).toBeNull();
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await waitFor(() => expect(trigger).toHaveFocus());
+    render(<ProjectInfoPanel surface="source" />);
+    expect(mocks.collectProjectInfo).toHaveBeenCalledOnce();
+    expect(await screen.findByText("main.tex · 3 files")).toBeInTheDocument();
   });
 
   it("shows the document section with nothing counted when the project can't be read", async () => {
     mocks.collectProjectInfo.mockRejectedValue(new Error("project folder is gone"));
-    render(<ProjectInfoButton surface="source" />);
-    act(() => useProjectInfoPanelStore.getState().show("toolbar"));
-    const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText(enEditor.projectInfo.words)).toBeInTheDocument();
-    expect(within(dialog).queryByText(enEditor.projectInfo.countingDocument)).toBeNull();
-  });
-
-  it("closes its own panel when the toolbar goes away but leaves the status line's open", async () => {
-    let finish = (_snapshot: typeof SNAPSHOT) => {};
-    mocks.collectProjectInfo.mockReturnValue(
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-    );
-    const first = render(<ProjectInfoButton surface="source" />);
-    act(() => useProjectInfoPanelStore.getState().show("toolbar"));
-    expect(await screen.findByText(enEditor.projectInfo.countingDocument)).toBeInTheDocument();
-    first.unmount();
-    expect(useProjectInfoPanelStore.getState().place).toBeNull();
-    await act(async () => finish(SNAPSHOT));
-    expect(screen.queryByRole("dialog")).toBeNull();
-
-    const second = render(<ProjectInfoButton surface="source" />);
-    act(() => useProjectInfoPanelStore.getState().show("status"));
-    second.unmount();
-    expect(useProjectInfoPanelStore.getState().place).toBe("status");
-  });
-
-  it("gives focus back to the status line opener after Escape closes the panel", async () => {
-    const user = userEvent.setup();
-    const opener = withOpener();
-    act(() => useProjectInfoPanelStore.getState().show("toolbar", opener));
-    await screen.findByRole("dialog");
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(useProjectInfoPanelStore.getState().place).toBeNull();
-    await waitFor(() => expect(opener).toHaveFocus());
-  });
-
-  it("leaves focus on the field the user moved to when the panel closes", async () => {
-    const user = userEvent.setup();
-    const opener = withOpener(<input aria-label={NOTE} />);
-    act(() => useProjectInfoPanelStore.getState().show("toolbar", opener));
-    await screen.findByRole("dialog");
-    const note = screen.getByRole("textbox", { name: NOTE });
-    await user.click(note);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(useProjectInfoPanelStore.getState().place).toBeNull();
-    await settle();
-    expect(note).toHaveFocus();
-    expect(opener).not.toHaveFocus();
-  });
-
-  it("stays open while the status line opener is pressed or focused", async () => {
-    const opener = withOpener();
-    act(() => useProjectInfoPanelStore.getState().show("toolbar"));
-    const dialog = await screen.findByRole("dialog");
-    await settle();
-    fireEvent.pointerDown(opener);
-    fireEvent.click(opener);
-    act(() => opener.focus());
-    expect(dialog).toBeInTheDocument();
-    expect(useProjectInfoPanelStore.getState().place).toBe("toolbar");
+    render(<ProjectInfoPanel surface="source" />);
+    expect(await screen.findByText(enEditor.projectInfo.words)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(enEditor.projectInfo.countingDocument)).toBeNull());
   });
 });

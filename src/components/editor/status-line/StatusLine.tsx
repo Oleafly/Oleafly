@@ -38,7 +38,7 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { editorSelectionRevision, subscribeEditorSelection } from "@/components/editor/cm/cursor-signal";
-import { ProjectInfoPanel } from "@/components/editor/ProjectInfo";
+import { ProjectInfoPanel, useProjectInfoAttention } from "@/components/editor/ProjectInfo";
 import { NO_PROBLEMS, type ProblemCounts } from "@/lib/compile-problems";
 import { showCompileLog, showCompileOptions } from "@/lib/compile-preview";
 import { focusIsFree } from "@/lib/focus-free";
@@ -49,7 +49,6 @@ import { useFilesStore } from "@/store/files";
 import { anchorGoToLine, toggleGoToLine, useGoToLineStore } from "@/store/go-to-line";
 import {
   PROJECT_INFO_OPENER,
-  projectInfoAnchorShown,
   takeProjectInfoOpener,
   useProjectInfoPanelStore,
 } from "@/store/project-info-panel";
@@ -155,8 +154,8 @@ function revealFinding(kind: FindingKind, visual: boolean) {
 
 function toggleProjectInfo(opener: HTMLElement | null) {
   const panel = useProjectInfoPanelStore.getState();
-  if (panel.place) panel.close();
-  else panel.show(projectInfoAnchorShown() ? "toolbar" : "status", opener);
+  if (panel.open) panel.close();
+  else panel.show(opener);
 }
 
 function StatusItem({
@@ -264,7 +263,8 @@ function useFindings(path: string, surface: ProofreadingSurface) {
 
 function StatusWords({ count, onButton }: Readonly<{ count: number; onButton: (button: HTMLButtonElement | null) => void }>) {
   const { t } = useTranslation(["editor"]);
-  const expanded = useProjectInfoPanelStore((state) => state.place !== null);
+  const expanded = useProjectInfoPanelStore((state) => state.open);
+  const attention = useProjectInfoAttention();
   return (
     <StatusItem
       ref={onButton}
@@ -274,15 +274,22 @@ function StatusWords({ count, onButton }: Readonly<{ count: number; onButton: (b
       aria-haspopup="dialog"
       onClick={(event) => toggleProjectInfo(event.currentTarget)}
     >
-      <span>
+      <span className="relative">
         <Trans ns="editor" i18nKey={($) => $.editor.statusLine.words} count={count} values={{ words: formatNumber(count) }} components={NUMBERS} />
+        {attention ? (
+          <span
+            data-testid="project-info-setup-marker"
+            aria-hidden="true"
+            className="absolute -right-1.5 -top-0.5 size-1.5 rounded-full bg-primary"
+          />
+        ) : null}
       </span>
     </StatusItem>
   );
 }
 
 function closeStatusProjectInfo(open: boolean) {
-  if (!open) useProjectInfoPanelStore.getState().close("status");
+  if (!open) useProjectInfoPanelStore.getState().close();
 }
 
 function keepOpenerPress(event: Event) {
@@ -430,7 +437,7 @@ export function StatusLine({ visual = false }: Readonly<{ visual?: boolean }>) {
   const words = useWordTally(prose ? path : null);
   const findings = useFindings(path ?? "", surface);
   const reserve = useSyncExternalStore(subscribeEditorSelection, visual ? noReserve : currentReserve, noReserve);
-  const projectInfoHere = useProjectInfoPanelStore((state) => state.place === "status");
+  const projectInfoHere = useProjectInfoPanelStore((state) => state.open);
   const [wordsButton, setWordsButton] = useState<HTMLButtonElement | null>(null);
   const [line, setLine] = useState<HTMLDivElement | null>(null);
 

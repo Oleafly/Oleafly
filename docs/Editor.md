@@ -179,8 +179,8 @@ writing, and the right one is about the file.
 - Words: the words in the open file. With text selected it reads
   `12 of 967 words`. The count waits until you stop typing for 400 ms and
   runs when the app is idle. Files over 500,000 characters get no count. A
-  click opens the Project info panel from the toolbar's info button, or next
-  to the word count when that button isn't on screen.
+  click opens the Project info panel above the word count, whatever kind of
+  file is open.
 - Spelling and Proofreading: the number of spelling issues and of grammar
   and style issues in the open file. They show only when there is something to
   report. A click selects the next issue in the editor, or opens the spelling

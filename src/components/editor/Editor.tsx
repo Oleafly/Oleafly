@@ -46,7 +46,6 @@ import {
   type FormattingProfile,
   formattingForPath,
   formattingProfileForPath,
-  pathUsesEngineSource,
 } from "@/lib/document-engine";
 import { fileMode, setActiveFileMode, useFileMode, useVisualModeStore } from "@/store/visual-mode";
 import {
@@ -220,7 +219,6 @@ export function Editor() {
   const isDiagramMainFile = projectKind === "diagram" && activePath === mainDoc;
   const engineLoaded = useFilesStore((s) => s.engineLoaded);
   const engine = useFilesStore((s) => s.engine);
-  const formattingProfile = useFilesStore((s) => s.engine.capabilities.formatting_profile);
   const isMarkdownFile = isMarkdownPath(activePath);
   const sourcePreview = sourcePreviewKind(activePath);
   const notesOn = useSettingsStore((s) => s.notes);
@@ -237,8 +235,6 @@ export function Editor() {
   const grouped = groups ? new Set(activeViews(groups.layout.root)) : null;
   const toolbarProfile = formattingProfileForPath(engine, engineLoaded, activePath);
   const showLatexToolbar = toolbarProfile === "latex";
-  const markdownIsEngineSource =
-    engineLoaded && formattingProfile === "markdown" && pathUsesEngineSource(engine, activePath);
   const showMarkdownToolbar = toolbarProfile === "markdown";
   const showTypstToolbar = toolbarProfile === "typst";
 
@@ -483,7 +479,6 @@ export function Editor() {
               mode={isMarkdownFile ? fileViewMode : undefined}
               splitLayout={markdownSplitLayout}
               onModeChange={isMarkdownFile ? changeDocumentMode : undefined}
-              showProjectInfo={markdownIsEngineSource}
             />
           </div>
         )}
