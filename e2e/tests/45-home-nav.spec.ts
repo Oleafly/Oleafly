@@ -1,10 +1,5 @@
 import { test, expect } from "../fixtures";
-import {
-  chooseDiagramComposer,
-  createBlankProject,
-  fillCommandPalette,
-  pressGlobal,
-} from "../helpers";
+import { chooseDiagramComposer, createBlankProject, fillCommandPalette, openSearchOmnibar } from "../helpers";
 
 test("dock opens the Tools page, and a converter returns to it", async ({
   tauriPage,
@@ -73,7 +68,7 @@ test("a deterministic converter runs from its built-in example", async ({ tauriP
 
 test("the bundled Pandoc converts Markdown without a project", async ({ tauriPage }) => {
   await expect(tauriPage.getByTestId("library")).toBeVisible();
-  await pressGlobal(tauriPage, "f", { meta: true, shift: true });
+  await openSearchOmnibar(tauriPage);
   await expect(tauriPage.locator("[cmdk-input]")).toBeVisible();
   await fillCommandPalette(tauriPage, "markdown to latex");
   await expect(tauriPage.getByText("Open Markdown to LaTeX")).toBeVisible();

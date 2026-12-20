@@ -1,20 +1,5 @@
 import { test, expect } from "../fixtures";
-import {
-  caretIn,
-  clickToolbarControl,
-  createBlankProject,
-  createProjectFromTemplate,
-  expectDesktopShellAnchored,
-  fillCommandPalette,
-  openProject,
-  pressGlobal,
-  readProjectText,
-  replaceEditorSource,
-  selectWord,
-  setEditorCaretAfter,
-  type Page,
-  waitEditorContains,
-} from "../helpers";
+import { caretIn, clickToolbarControl, createBlankProject, createProjectFromTemplate, expectDesktopShellAnchored, fillCommandPalette, openProject, readProjectText, replaceEditorSource, selectWord, setEditorCaretAfter, type Page, waitEditorContains, openSearchOmnibar } from "../helpers";
 
 const RUN = Date.now().toString(36);
 
@@ -307,7 +292,7 @@ test("a direct project switch flushes an edit made in the same event turn", asyn
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
 
-  await pressGlobal(tauriPage, "f", { meta: true, shift: true });
+  await openSearchOmnibar(tauriPage);
   await fillCommandPalette(tauriPage, `/projects ${targetName}`);
   await expect(tauriPage.getByText(targetName, { exact: true })).toBeVisible();
 
@@ -330,7 +315,7 @@ test("a direct project switch flushes an edit made in the same event turn", asyn
     timeout: 20_000,
   });
 
-  await pressGlobal(tauriPage, "f", { meta: true, shift: true });
+  await openSearchOmnibar(tauriPage);
   await fillCommandPalette(tauriPage, "/projects E2E Doc");
   await tauriPage.getByText("E2E Doc", { exact: true }).click();
   await waitEditorContains(tauriPage, marker.trim(), 20_000);

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { test, expect } from "../fixtures";
-import { fillCommandPalette, PANEL_SIZE_SCRIPT, pressGlobal, waitLong, type Page } from "../helpers";
+import { fillCommandPalette, PANEL_SIZE_SCRIPT, waitLong, type Page, openSearchOmnibar } from "../helpers";
 import { scriptValue } from "../script-value";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 
@@ -120,7 +120,7 @@ test("the Tools page exposes all 22 converters and the palette opens one directl
     tauriPage.getByTestId("latex-tool-card-arxiv-to-latex").locator('img[src="/tool-art/arxiv-to-latex.webp"]'),
   ).toBeVisible();
 
-  await pressGlobal(tauriPage, "f", { meta: true, shift: true });
+  await openSearchOmnibar(tauriPage);
   await expect(tauriPage.locator("[cmdk-input]")).toBeVisible();
   await fillCommandPalette(tauriPage, "image to typst");
   await expect(tauriPage.getByText("Open Image to Typst", { exact: true })).toBeVisible();
@@ -142,7 +142,7 @@ test("the Tools page exposes the complete reference toolkit and the palette open
       .locator('img[src="/tool-art/arxiv-citation-generator.webp"]'),
   ).toBeVisible();
 
-  await pressGlobal(tauriPage, "f", { meta: true, shift: true });
+  await openSearchOmnibar(tauriPage);
   await expect(tauriPage.locator("[cmdk-input]")).toBeVisible();
   await fillCommandPalette(tauriPage, "doi to bibtex");
   await expect(tauriPage.getByText("Open DOI to BibTeX", { exact: true })).toBeVisible();

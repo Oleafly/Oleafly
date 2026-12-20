@@ -113,7 +113,7 @@ test("vim mode: modal editing, live toggle, and persistence part 1", async ({ ta
     await fillCommandPalette(tauriPage, "vim");
   }
   await expect(
-    tauriPage.locator('[cmdk-item][aria-selected="true"]'),
+    tauriPage.locator('[cmdk-item][aria-selected="true"] [data-command-title]'),
   ).toHaveText("Enable vim mode");
   await tauriPage.press("[cmdk-input]", "Enter");
   await expect(tauriPage.locator("[cmdk-input]")).toBeHidden();

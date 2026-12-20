@@ -103,6 +103,12 @@ export function panelLayoutStorageKey(groupId: string, panelIds: readonly string
 // The app's own handlers for Cmd+K / Cmd+Shift+F listen on window keydown.
 // CodeMirror does not: its keydown listener is bound to .cm-content, so an
 // editor binding needs page.press(".cm-content", ...) instead.
+export async function openSearchOmnibar(page: Page): Promise<void> {
+  await page.evaluate(
+    `import("/src/store/settings.ts").then((module) => module.useSettingsStore.getState().setSearchOpen(true))`,
+  );
+}
+
 export async function pressGlobal(
   page: Page,
   key: string,
@@ -1841,7 +1847,7 @@ export async function fillCommandPalette(
 }
 
 const SHOWN_LABEL = `(element) => {
-  const copy = element.cloneNode(true);
+  const copy = (element.querySelector('[data-command-title]') ?? element).cloneNode(true);
   for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
   return (copy.textContent ?? "").trim();
 }`;

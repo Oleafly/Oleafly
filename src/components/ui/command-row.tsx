@@ -40,7 +40,7 @@ export function CommandRowContent({
           {icon}
         </span>
       ) : null}
-      <span className="min-w-0 truncate text-foreground">{title}</span>
+      <span data-command-title="" className="min-w-0 truncate text-foreground">{title}</span>
       {subtitle ? <span className="min-w-0 shrink truncate text-muted-foreground">{subtitle}</span> : null}
       {favorite ? <Star aria-hidden className="size-3 shrink-0 fill-current text-amber-500" /> : null}
       <span className="ml-auto flex shrink-0 items-center gap-2 pl-3">
