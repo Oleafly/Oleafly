@@ -1477,6 +1477,10 @@
     "exportTxt": "Düz metin olarak dışa aktar (.txt)",
     "exporting": ".{{format}} dışa aktarılıyor…",
     "exportingStep": ".{{format}} dışa aktarılıyor: {{step}}",
+    "layoutGroups": {
+      "presets": "Düzenler",
+      "saved": "Kayıtlı düzenler"
+    },
     "stopExport": "Durdur",
     "forkFailed": "Proje çatallanamadı.",
     "forkProject": "Projeyi çatalla",

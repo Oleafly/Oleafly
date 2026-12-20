@@ -1497,6 +1497,10 @@
     "exportTxt": "Exportar como texto simples (.txt)",
     "exporting": "Exportando .{{format}}…",
     "exportingStep": "Exportando .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layouts",
+      "saved": "Layouts salvos"
+    },
     "stopExport": "Parar",
     "forkFailed": "Não foi possível bifurcar o projeto.",
     "forkProject": "Bifurcar projeto",

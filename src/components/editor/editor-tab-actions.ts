@@ -3,8 +3,9 @@ import type { TabGroups } from "@oleafly/workspace/tab-groups";
 import { activeDiff, diffKey, useDiffStore } from "@/store/diff";
 import { selectEditorGroups, useEditorGroups } from "@/store/editor-groups";
 import { useFilesStore } from "@/store/files";
+import { activeLinkedTab, useLinkedTabsStore } from "@/store/linked-tabs";
 import { activeNoteTab, useNoteTabsStore } from "@/store/note-tabs";
-import { closeEditorTabs, currentEditorTabs, type EditorTab, editorTabKey } from "./editor-tabs";
+import { closeEditorTabs, currentEditorTabs, type EditorTab, editorTabKey, focusLinkedTab } from "./editor-tabs";
 
 export type CloseScope = "others" | "left" | "right" | "all";
 
@@ -15,12 +16,14 @@ const IN_SCOPE: Record<CloseScope, (position: number, anchor: number) => boolean
   all: () => true,
 };
 
-const TAB_KIND: Readonly<Record<string, EditorTab["kind"]>> = { f: "file", d: "diff", n: "note" };
+const TAB_KIND: Readonly<Record<string, EditorTab["kind"]>> = { f: "file", d: "diff", n: "note", l: "linked" };
 
 export function frontTabKey(): string | null {
   const { activePath, projectId } = useFilesStore.getState();
   const note = activeNoteTab(useNoteTabsStore.getState(), projectId);
   if (note !== null) return editorTabKey({ kind: "note", id: note });
+  const linked = activeLinkedTab(useLinkedTabsStore.getState(), projectId);
+  if (linked) return editorTabKey({ kind: "linked", id: linked.id });
   const diff = activeDiff(useDiffStore.getState());
   if (diff) return editorTabKey({ kind: "diff", id: diffKey(diff) });
   return activePath === null ? null : editorTabKey({ kind: "file", id: activePath });
@@ -29,6 +32,7 @@ export function frontTabKey(): string | null {
 function focusEditorTab(tab: Pick<EditorTab, "kind" | "id">): void {
   if (tab.kind === "file") useFilesStore.getState().setActive(tab.id);
   else if (tab.kind === "diff") useDiffStore.getState().setActiveDiff(tab.id);
+  else if (tab.kind === "linked") focusLinkedTab(tab.id);
   else useNoteTabsStore.getState().setActive(tab.id);
 }
 

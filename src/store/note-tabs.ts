@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useDiffStore } from "@/store/diff";
+import { clearActiveLinkedTab } from "@/store/linked-tabs";
 import { nextTabSeq } from "@/store/tab-order";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
@@ -48,6 +49,7 @@ let watchingDiffs = false;
 
 function focusFromDiffs(): void {
   useDiffStore.getState().clearActiveDiff();
+  clearActiveLinkedTab();
   if (watchingDiffs) return;
   watchingDiffs = true;
   useDiffStore.subscribe((state, previous) => {

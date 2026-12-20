@@ -1497,6 +1497,10 @@
     "exportTxt": "Exporter en texte brut (.txt)",
     "exporting": "Export en .{{format}}…",
     "exportingStep": "Export en .{{format}} : {{step}}",
+    "layoutGroups": {
+      "presets": "Dispositions",
+      "saved": "Dispositions enregistrées"
+    },
     "stopExport": "Arrêter",
     "forkFailed": "Impossible de dupliquer le projet.",
     "forkProject": "Dupliquer le projet",

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { clampEffort, effortChoicesFor, pickActiveProvider, type EffortLevel } from "@oleafly/ai-core";
 import type { ModelPickerModel } from "@/components/ai/assistant-contracts";
 import type { ModelSelectorGroup } from "@/components/ai/ModelSelector";
-import { chosenEffortLabel, effortControl } from "@/components/ai/composer/EffortSelector";
+import { AUTO_EFFORT, chosenEffortLabel, effortControl, thinkingSwitch } from "@/components/ai/composer/EffortSelector";
 import { useBuiltInPickerSource } from "@/components/ai/model-picker/built-in-source";
 import { useConfiguredBuiltInGroups } from "@/components/ai/model-picker/configured-groups";
 import type { ToolbarControl } from "@/components/ui/toolbar-overflow";
@@ -14,7 +14,7 @@ import { effectiveProviderKeys } from "@/lib/ai-providers";
 import { aiFeaturesReady, type CliAgentRoute, cliAgentRoute } from "@/lib/ai-route";
 import { listOllamaModelDetails, switchableThinkingModels } from "@/lib/ollama";
 import type { AppConfig } from "@/lib/tauri";
-import { type InlineModel, useInlineEditStore } from "@/store/inlineEdit";
+import { type InlineEffort, type InlineModel, useInlineEditStore } from "@/store/inlineEdit";
 
 const NO_THINKING: ReadonlySet<string> = new Set();
 
@@ -27,10 +27,14 @@ export interface InlineModelChoice {
   readonly loaded: boolean;
 }
 
-function inlineEffort(levels: readonly EffortLevel[], saved: EffortLevel | null): EffortLevel | undefined {
-  if (saved && levels.includes(saved)) return saved;
-  if (levels.length === 0) return undefined;
-  return clampEffort("low", levels) ?? undefined;
+export function inlineEffort(
+  levels: readonly EffortLevel[],
+  saved: InlineEffort | null,
+): { fallback: EffortLevel | undefined; value: InlineEffort | undefined } {
+  const fallback = levels.length > 0 ? (clampEffort("low", levels) ?? undefined) : undefined;
+  if (saved === AUTO_EFFORT && thinkingSwitch(levels)) return { fallback, value: AUTO_EFFORT };
+  if (saved && saved !== AUTO_EFFORT && levels.includes(saved)) return { fallback, value: saved };
+  return { fallback, value: fallback };
 }
 
 function useOllamaThinking(host: string | undefined): ReadonlySet<string> {
@@ -103,7 +107,8 @@ export function useInlineModel(busy: boolean, onOpenSettings: () => void): Inlin
   return useMemo(() => {
     const { chosen, stored } = chosenModel(groups, config, agent, saved);
     const levels = chosen ? effortLevels(chosen, stored, thinking, config) : [];
-    const effort = inlineEffort(levels, savedEffort);
+    const { fallback, value: chosenEffort } = inlineEffort(levels, savedEffort);
+    const effort = chosenEffort === AUTO_EFFORT ? undefined : chosenEffort;
     const label = agent ? agent.agent : (stored?.name ?? chosen?.modelId ?? "");
     const picker: ModelPickerModel = {
       runtime: "built-in",
@@ -123,9 +128,10 @@ export function useInlineModel(busy: boolean, onOpenSettings: () => void): Inlin
         ? effortControl({
             t,
             levels,
-            value: effort,
+            defaultLevel: fallback,
+            value: chosenEffort,
             disabled: busy,
-            onChange: (next) => useInlineEditStore.getState().setEffort(next ?? null),
+            onChange: (next) => useInlineEditStore.getState().setEffort(next ?? AUTO_EFFORT),
           })
         : null;
     return {

@@ -116,6 +116,32 @@ describe("effortControl", () => {
     expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 
+  it("leaves Auto out when the caller gives Low as the default, and shows an explicit Auto at that default", async () => {
+    const onChange = vi.fn();
+    render((await control({ levels: ["low", "medium", "high"], defaultLevel: "low", value: "auto", onChange })).render());
+    expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(en.effort.levels.low));
+    open();
+    await screen.findByRole("slider");
+    expect(stops()).toEqual(["low", "medium", "high"]);
+    expect(screen.getByRole("dialog")).toHaveTextContent(`${en.effort.levels.low}${common.state.default}`);
+    await slide("medium");
+    expect(onChange).toHaveBeenLastCalledWith("medium");
+  });
+
+  it("marks Off as the default when the caller says so, and keeps an explicit On", async () => {
+    const onChange = vi.fn();
+    const { unmount } = render((await control({ levels: ["none"], defaultLevel: "none", value: undefined, onChange })).render());
+    expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(common.state.off));
+    open();
+    expect(screen.getByRole("dialog")).toHaveTextContent(`${common.state.off}${common.state.default}`);
+    await slide("auto");
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+    unmount();
+
+    render((await control({ levels: ["none"], defaultLevel: "none", value: "auto", onChange })).render());
+    expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(common.state.on));
+  });
+
   it("ignores a default the model does not offer", async () => {
     render((await control({ levels: ["low", "high"], defaultLevel: "max", value: undefined })).render());
     expect(screen.getByTestId("ai-effort-selector")).toHaveTextContent(en.effort.auto);

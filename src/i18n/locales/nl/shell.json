@@ -1477,6 +1477,10 @@
     "exportTxt": "Exporteren als platte tekst (.txt)",
     "exporting": ".{{format}} exporteren…",
     "exportingStep": ".{{format}} exporteren: {{step}}",
+    "layoutGroups": {
+      "presets": "Indelingen",
+      "saved": "Opgeslagen indelingen"
+    },
     "stopExport": "Stoppen",
     "forkFailed": "Het forken van het project is niet gelukt.",
     "forkProject": "Project forken",

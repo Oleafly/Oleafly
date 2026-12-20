@@ -1517,6 +1517,10 @@
     "exportTxt": "Экспорт в обычный текст (.txt)",
     "exporting": "Экспортируем .{{format}}…",
     "exportingStep": "Экспортируем .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Раскладки",
+      "saved": "Сохранённые раскладки"
+    },
     "stopExport": "Остановить",
     "forkFailed": "Не удалось создать ответвление проекта.",
     "forkProject": "Ответвление проекта",

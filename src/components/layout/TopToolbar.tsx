@@ -30,6 +30,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -374,9 +375,11 @@ function LayoutPresetMenuItems() {
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
   const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
+  const { t } = useTranslation(["shell"]);
   const active = activeLayoutPreset(viewMode, assistantOpen, workspaceHidden);
   return (
     <DropdownMenuRadioGroup value={active ?? ""}>
+      <DropdownMenuLabel>{t(($) => $.shell.toolbar.layoutGroups.presets)}</DropdownMenuLabel>
       {LAYOUT_OPTIONS.map(({ preset, label, icon: Icon }) => (
         <DropdownMenuRadioItem key={preset} value={preset} className="gap-2" onSelect={() => setLayoutPreset(preset)}>
           <Icon className="size-4 text-muted-foreground" />
@@ -394,6 +397,7 @@ function SavedLayoutMenuItems() {
   return (
     <>
       <DropdownMenuSeparator />
+      <DropdownMenuLabel>{t(($) => $.shell.toolbar.layoutGroups.saved)}</DropdownMenuLabel>
       <DropdownMenuRadioGroup value={shown?.id ?? ""}>
         {layouts.map((layout) => (
           <DropdownMenuRadioItem

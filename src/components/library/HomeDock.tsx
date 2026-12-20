@@ -79,8 +79,8 @@ export function HomeDock() {
   const setNewProjectOpen = useSettingsStore((s) => s.setNewProjectOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
   const settingsKey = useShortcutKey("openSettings");
-  const searchKey = useShortcutKey("searchDocuments");
-  const setSearchOpen = useSettingsStore((s) => s.setSearchOpen);
+  const searchKey = useShortcutKey("commandPalette");
+  const setPaletteOpen = useSettingsStore((s) => s.setPaletteOpen);
   const dockPlacement = useSettingsStore((s) => s.dockPlacement);
   const latexTools = useSettingsStore((s) => s.latexTools);
   const notes = useSettingsStore((s) => s.notes);
@@ -107,7 +107,7 @@ export function HomeDock() {
           label={t(($) => $.library.dock.search)}
           keys={searchKey}
           icon={<Search className="size-4" />}
-          onClick={() => setSearchOpen(true)}
+          onClick={() => setPaletteOpen(true)}
           testId="open-search"
           tooltipSide={tooltipSide}
         />

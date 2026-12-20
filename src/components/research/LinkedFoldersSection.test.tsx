@@ -7,6 +7,7 @@ let LinkedFoldersSection: typeof import("./LinkedFoldersSection").LinkedFoldersS
 let joinPath: typeof import("./LinkedFoldersSection").joinPath;
 let useLinkedRootsStore: typeof import("./linked-roots-store").useLinkedRootsStore;
 let useFilesStore: typeof import("@/store/files").useFilesStore;
+let useLinkedTabsStore: typeof import("@/store/linked-tabs").useLinkedTabsStore;
 let cleanup: typeof import("@testing-library/react").cleanup;
 let fireEvent: typeof import("@testing-library/react").fireEvent;
 let render: typeof import("@testing-library/react").render;
@@ -55,6 +56,7 @@ beforeAll(async () => {
   ({ cleanup, fireEvent, render, waitFor, within } = await import("@testing-library/react"));
   ({ useFilesStore } = await import("@/store/files"));
   ({ useLinkedRootsStore } = await import("./linked-roots-store"));
+  ({ useLinkedTabsStore } = await import("@/store/linked-tabs"));
   ({ LinkedFoldersSection, joinPath } = await import("./LinkedFoldersSection"));
 });
 
@@ -148,24 +150,29 @@ describe("LinkedFoldersSection", () => {
       .toHaveAccessibleDescription(enResearchTools.linked.readWriteTooltip);
   });
 
-  it("opens a linked file in a read-only preview and never through the project editor", async () => {
-    native.invoke.mockImplementation(async (command, args) => {
-      if (command === "get_research_workspace") return workspace();
-      if (command === "research_root_health") return [{ rootId: "data-root", availability: "available", detail: null }];
-      if (command === "list_research_root_files") return { rootId: "data-root", path: "", truncated: false, entries: [entry("readme.md")] };
-      if (command === "read_research_root_file") {
-        return { rootId: "data-root", relativePath: args.relativePath, content: "linked source text", bytesRead: 18, truncated: false, isBinary: false };
+  it("opens a linked file in its own read-only tab and never through the project editor", async () => {
+    native.invoke.mockImplementation((command: string) => {
+      if (command === "get_research_workspace") return Promise.resolve(workspace());
+      if (command === "research_root_health") {
+        return Promise.resolve([{ rootId: "data-root", availability: "available", detail: null }]);
       }
-      throw new Error(`Unexpected command: ${command}`);
+      if (command === "list_research_root_files") {
+        return Promise.resolve({ rootId: "data-root", path: "", truncated: false, entries: [entry("readme.md")] });
+      }
+      return Promise.reject(new Error(`Unexpected command: ${command}`));
     });
+    useLinkedTabsStore.setState({ tabs: [], active: null });
     render(<LinkedFoldersSection />);
     await waitFor(() => expect(page().getByTestId("linked-folders-section")).toBeInTheDocument());
     fireEvent.click(page().getByRole("button", { name: enResearchTools.roots.dialog.labelPlaceholder }));
     await waitFor(() => expect(page().getByRole("button", { name: "readme.md" })).toBeInTheDocument());
     fireEvent.click(page().getByRole("button", { name: "readme.md" }));
-    await waitFor(() => expect(page().getByText("linked source text")).toBeInTheDocument());
-    expect(page().getByRole("dialog")).toHaveTextContent("Read only preview");
-    expect(page().getByRole("button", { name: enResearchTools.linked.copyPath })).toBeInTheDocument();
+    expect(useLinkedTabsStore.getState()).toMatchObject({
+      tabs: [{ id: "data-root/readme.md", projectId: "paper", rootId: "data-root", relativePath: "readme.md" }],
+      active: "data-root/readme.md",
+    });
+    await waitFor(() => expect(page().getByRole("button", { name: "readme.md" })).toHaveAttribute("aria-current", "true"));
+    expect(page().queryByRole("dialog")).toBeNull();
     expect(native.invoke.mock.calls.map(([command]) => command)).not.toContain("read_file_content");
   });
 
@@ -226,45 +233,6 @@ describe("LinkedFoldersSection previews and states", () => {
     fireEvent.click(page().getByRole("button", { name: new RegExp(rootName) }));
     await waitFor(settled);
   }
-
-  async function openFile(name: string, settled: () => void) {
-    await openRoot(() => expect(page().getByRole("button", { name })).toBeInTheDocument());
-    fireEvent.click(page().getByRole("button", { name }));
-    await waitFor(settled);
-  }
-
-  it("explains a binary file and copies its full path", async () => {
-    const writeText = vi.fn(async () => {});
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-    backend([entry("scan.pdf")], (relativePath) => ({
-      rootId: "data-root", relativePath, content: "", bytesRead: 4, truncated: false, isBinary: true,
-    }));
-    await openFile("scan.pdf", () => expect(page().getByText(linked.binary)).toBeInTheDocument());
-
-    fireEvent.click(page().getByRole("button", { name: linked.copyPath }));
-
-    await waitFor(() => expect(page().getByRole("button", { name: linked.pathCopied })).toBeInTheDocument());
-    expect(writeText).toHaveBeenCalledWith("/study/data/scan.pdf");
-    fireEvent.click(page().getAllByRole("button", { name: "Close" }).at(-1) as HTMLElement);
-    await waitFor(() => expect(page().queryByRole("dialog")).not.toBeInTheDocument());
-  });
-
-  it("says when a long preview was cut short", async () => {
-    backend([entry("big.log")], (relativePath) => ({
-      rootId: "data-root", relativePath, content: "first lines", bytesRead: 262144, truncated: true, isBinary: false,
-    }));
-    await openFile("big.log", () => expect(page().getByText("first lines")).toBeInTheDocument());
-
-    expect(page().getByText(linked.previewTruncated)).toBeInTheDocument();
-  });
-
-  it("shows why a file could not be read", async () => {
-    backend([entry("locked.csv"), entry("other.csv")], (relativePath) => {
-      if (relativePath === "locked.csv") throw new Error("permission denied");
-      throw "busy";
-    });
-    await openFile("locked.csv", () => expect(page().getByRole("alert")).toHaveTextContent("permission denied"));
-  });
 
   it("names a root that cannot be read and an empty folder", async () => {
     backend([], () => null, "unreadable");

@@ -10,33 +10,16 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { FileIcon } from "@/components/files/fileIcon";
 import { trimTrailingSeparators } from "@/lib/path-utils";
-import { readResearchRootFile, type ResearchRootFileContent } from "@/lib/research-workspace";
 import { useFilesStore } from "@/store/files";
 import { SidebarSection } from "@/components/layout/SidebarSection";
 import { cn } from "@/lib/utils";
 import { linkedNodeKey, useLinkedRootsStore } from "./linked-roots-store";
 import { Spinner } from "@/components/ui/spinner";
-import { LoadingState } from "@/components/ui/empty";
-
-interface OpenPreview {
-  rootId: string;
-  rootLabel: string;
-  rootPath: string;
-  relativePath: string;
-  content: ResearchRootFileContent | null;
-  error: string | null;
-}
+import { openLinkedFile } from "@/components/editor/editor-tabs";
+import { activeLinkedTab, linkedTabId, useLinkedTabsStore } from "@/store/linked-tabs";
 
 export function joinPath(root: string, relative: string): string {
   const separator = root.includes("\\") && !root.includes("/") ? "\\" : "/";
@@ -73,65 +56,9 @@ export function LinkedFoldersSection({
   const expanded = useLinkedRootsStore((state) => state.expanded);
   const refresh = useLinkedRootsStore((state) => state.refresh);
   const toggle = useLinkedRootsStore((state) => state.toggle);
-  const [preview, setPreview] = useState<OpenPreview | null>(null);
-  const [copied, setCopied] = useState(false);
-
-  const previewBody = () => {
-    if (!preview?.content) {
-      return (
-        <LoadingState label={t(($) => $.common.state.loading)} />
-      );
-    }
-    if (preview.content.isBinary) {
-      return (
-        <p className="text-sm text-muted-foreground">
-          {t(($) => $.researchTools.linked.binary)}
-        </p>
-      );
-    }
-    return (
-      <>
-        <pre className="whitespace-pre-wrap break-words text-xs">{preview.content.content}</pre>
-        {preview.content.truncated ? (
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t(($) => $.researchTools.linked.previewTruncated)}
-          </p>
-        ) : null}
-      </>
-    );
-  };
+  const activeLinked = useLinkedTabsStore((state) => activeLinkedTab(state, projectId)?.id ?? null);
 
   if (!projectId || roots.length === 0) return null;
-
-  const openFile = async (
-    root: { id: string; label: string; canonicalPath: string },
-    relativePath: string,
-  ) => {
-    setCopied(false);
-    setPreview({
-      rootId: root.id,
-      rootLabel: root.label,
-      rootPath: root.canonicalPath,
-      relativePath,
-      content: null,
-      error: null,
-    });
-    try {
-      const content = await readResearchRootFile(projectId, root.id, relativePath);
-      setPreview((current) => {
-        if (!current) return current;
-        if (current.rootId !== root.id || current.relativePath !== relativePath) return current;
-        return { ...current, content };
-      });
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      setPreview((current) => {
-        if (!current) return current;
-        if (current.rootId !== root.id || current.relativePath !== relativePath) return current;
-        return { ...current, error: message };
-      });
-    }
-  };
 
   const renderChildren = (
     root: { id: string; label: string; canonicalPath: string },
@@ -194,12 +121,11 @@ export function LinkedFoldersSection({
         <div key={entryKey}>
           <button
             type="button"
-            className="flex w-full items-center gap-1.5 rounded-md py-1.5 pr-2 text-left text-sm text-sidebar-foreground hover:bg-primary/20"
+            aria-current={activeLinked === linkedTabId(root.id, entry.relativePath) || undefined}
+            className="flex w-full items-center gap-1.5 rounded-md py-1.5 pr-2 text-left text-sm text-sidebar-foreground hover:bg-primary/20 aria-[current]:bg-sidebar-accent"
             style={{ paddingLeft: `${depth * 12 + 14}px` }}
             onClick={() =>
-              entry.isDirectory
-                ? toggle(root.id, entry.relativePath)
-                : void openFile(root, entry.relativePath)
+              entry.isDirectory ? toggle(root.id, entry.relativePath) : openLinkedFile(root.id, entry.relativePath)
             }
           >
             {entry.isDirectory ? (
@@ -304,43 +230,6 @@ export function LinkedFoldersSection({
           );
         })}
       </div>
-
-      <Dialog open={preview !== null} onOpenChange={(next) => { if (!next) setPreview(null); }}>
-        <DialogContent className="flex max-h-[80vh] max-w-3xl flex-col overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="truncate">{preview?.relativePath ?? ""}</DialogTitle>
-            <DialogDescription>
-              {t(($) => $.researchTools.linked.previewDescription, {
-                label: preview?.rootLabel ?? "",
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <div data-select-all-scope className="min-h-0 select-text overflow-auto rounded-md border bg-muted/20 p-3">
-            {preview?.error ? (
-              <p role="alert" className="text-sm text-destructive">
-                {preview.error}
-              </p>
-            ) : previewBody()}
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (!preview) return;
-                void navigator.clipboard
-                  ?.writeText(joinPath(preview.rootPath, preview.relativePath))
-                  .then(() => setCopied(true))
-                  .catch(() => {});
-              }}
-            >
-              {copied
-                ? t(($) => $.researchTools.linked.pathCopied)
-                : t(($) => $.researchTools.linked.copyPath)}
-            </Button>
-            <Button onClick={() => setPreview(null)}>{t(($) => $.common.actions.close)}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </SidebarSection>
   );
 }

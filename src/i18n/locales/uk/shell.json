@@ -1517,6 +1517,10 @@
     "exportTxt": "Експортувати як звичайний текст (.txt)",
     "exporting": "Експорт .{{format}}…",
     "exportingStep": "Експорт .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Макети",
+      "saved": "Збережені макети"
+    },
     "stopExport": "Зупинити",
     "forkFailed": "Не вдалося відгалузити проєкт.",
     "forkProject": "Відгалузити проєкт",

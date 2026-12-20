@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
+import { useLinkedTabsStore } from "@/store/linked-tabs";
 import { useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
-import { closeEditorTabsAround, tabsToClose } from "./editor-tab-actions";
+import { closeEditorTabsAround, focusEditorTabKey, frontTabKey, tabsToClose } from "./editor-tab-actions";
 import {
   closeAllEditorTabs,
   closeEditorTab,
@@ -13,6 +14,7 @@ import {
   editorTabs,
   frontFilePath,
   openAssistantTabs,
+  openLinkedFile,
   reorderEditorTabs,
 } from "./editor-tabs";
 
@@ -198,5 +200,63 @@ describe("the file in front of the editor", () => {
     expect(frontFilePath()).toBe("a.tex");
     useSettingsStore.setState({ notes });
     useNoteTabsStore.setState({ tabs: [], active: null });
+  });
+});
+
+describe("linked folder tabs", () => {
+  beforeEach(() => {
+    useLinkedTabsStore.setState({
+      tabs: [{ id: "r1/old.md", projectId: "elsewhere", rootId: "r1", relativePath: "old.md", order: 0 }],
+      active: null,
+    });
+    useNoteTabsStore.setState({ tabs: [], active: null });
+  });
+
+  it("opens one tab per linked file in this project, in front of the file and diff behind it", () => {
+    useDiffStore.setState({ activeKey: "staged:refs.bib" });
+    openLinkedFile("r1", "refs/notes.md");
+    openLinkedFile("r1", "refs/notes.md");
+    expect(stripKeys().filter((key) => key.startsWith("l:"))).toEqual(["l:r1/refs/notes.md"]);
+    expect(stripKeys().at(-1)).toBe("l:r1/refs/notes.md");
+    expect(useDiffStore.getState().activeKey).toBeNull();
+    expect(frontTabKey()).toBe("l:r1/refs/notes.md");
+    expect(frontFilePath()).toBeNull();
+    expect(useFilesStore.getState().openTabs).toEqual(["a.tex", "b.tex", "c.tex"]);
+  });
+
+  it("gives the front back to a file, a diff or a note picked after it", () => {
+    openLinkedFile("r1", "data.csv");
+    useFilesStore.getState().setActive("b.tex");
+    expect(frontTabKey()).toBe("f:b.tex");
+
+    focusEditorTabKey("l:r1/data.csv");
+    expect(frontTabKey()).toBe("l:r1/data.csv");
+    useDiffStore.getState().setActiveDiff("working:a.tex");
+    expect(frontTabKey()).toBe("d:working:a.tex");
+
+    focusEditorTabKey("l:r1/data.csv");
+    useDiffStore.getState().openDiff("refs.bib", "staged");
+    expect(useLinkedTabsStore.getState().active).toBeNull();
+
+    focusEditorTabKey("l:r1/data.csv");
+    useNoteTabsStore.getState().open("project", "note-z");
+    expect(useLinkedTabsStore.getState().active).toBeNull();
+  });
+
+  it("reorders and closes linked tabs with the others, and leaves other projects' tabs alone", () => {
+    openLinkedFile("r1", "x.md");
+    reorderEditorTabs(["l:r1/x.md", "f:a.tex", "d:working:a.tex", "f:b.tex", "d:staged:refs.bib", "f:c.tex"]);
+    expect(stripKeys()[0]).toBe("l:r1/x.md");
+    closeEditorTab({ kind: "linked", id: "r1/x.md", linked: useLinkedTabsStore.getState().tabs[1], order: 0 });
+    expect(useLinkedTabsStore.getState().tabs.map((tab) => tab.id)).toEqual(["r1/old.md"]);
+    openLinkedFile("r1", "y.md");
+    closeAllEditorTabs();
+    expect(useLinkedTabsStore.getState()).toMatchObject({ tabs: [{ id: "r1/old.md" }], active: null });
+  });
+
+  it("opens nothing outside a project", () => {
+    useFilesStore.setState({ projectId: null });
+    openLinkedFile("r1", "x.md");
+    expect(useLinkedTabsStore.getState().tabs).toHaveLength(1);
   });
 });

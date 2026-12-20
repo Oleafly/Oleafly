@@ -33,17 +33,19 @@ function readModel(): InlineModel | null {
   });
 }
 
-function readEffort(): EffortLevel | null {
+export type InlineEffort = EffortLevel | "auto";
+
+function readEffort(): InlineEffort | null {
   const value = readString(EFFORT_KEY);
-  return isEffortLevel(value) ? value : null;
+  return value === "auto" || isEffortLevel(value) ? value : null;
 }
 
 interface InlineEditState {
   session: Session | null;
   model: InlineModel | null;
-  effort: EffortLevel | null;
+  effort: InlineEffort | null;
   setModel: (model: InlineModel) => void;
-  setEffort: (effort: EffortLevel | null) => void;
+  setEffort: (effort: InlineEffort | null) => void;
   open: (r: {
     from: number;
     to: number;

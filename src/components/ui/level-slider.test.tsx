@@ -86,6 +86,21 @@ describe("LevelSlider", () => {
     expect(onValueChange).toHaveBeenCalledWith("high");
   });
 
+  it("lays the colours across the whole track and shows more of them at each higher stop", () => {
+    const colors = ["rgb(17, 17, 17)", "rgb(34, 34, 34)", "rgb(51, 51, 51)"];
+    const { rerender } = render(
+      <LevelSlider label={LABEL} stops={STOPS} value="low" onValueChange={vi.fn()} colors={colors} />,
+    );
+    const fill = () => document.querySelector<HTMLElement>("[data-level-fill]");
+    expect(fill()?.style.backgroundImage).toBe(`linear-gradient(to right, ${colors.join(", ")})`);
+    expect(fill()?.style.clipPath).toBe("inset(0 100% 0 0 round 9999px)");
+    rerender(<LevelSlider label={LABEL} stops={STOPS} value="medium" onValueChange={vi.fn()} colors={colors} />);
+    expect(fill()?.style.clipPath).toContain("var(--level)");
+    const level = [...document.querySelectorAll<HTMLElement>("[style]")].map((node) => node.style.getPropertyValue("--level"));
+    expect(level.filter(Boolean)).toEqual([String(1 / (STOPS.length - 1))]);
+    expect(document.querySelector("[data-level-bubbles]")).toBeNull();
+  });
+
   it("takes the focus from the menu it opens in, beside what trails it", async () => {
     render(
       <div role="menu" tabIndex={-1}>

@@ -14,7 +14,7 @@ function stateOf(index: number, current: number): StepState {
   return index === current ? "current" : "ahead";
 }
 
-const MARK = "flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] font-medium tabular-nums transition-colors";
+const MARK = "flex size-5 shrink-0 items-center justify-center rounded-full border-2 text-[0.6875rem] font-medium tabular-nums transition-colors";
 const STEP = "flex min-w-0 items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-2 text-xs font-medium transition-colors";
 
 export function Stepper({
@@ -54,7 +54,7 @@ export function Stepper({
         );
         return (
           <Fragment key={step.id}>
-            {index > 0 && <li aria-hidden className={cn("h-px min-w-3 flex-1", done || active ? "bg-primary/50" : "bg-border")} />}
+            {index > 0 && <li aria-hidden className={cn("h-0.5 min-w-3 flex-1 rounded-full", done || active ? "bg-primary/50" : "bg-border")} />}
             <li className="flex min-w-0 shrink-0" aria-current={active ? "step" : undefined} data-step={step.id} data-state={state}>
               {done && onStepChange ? (
                 <button

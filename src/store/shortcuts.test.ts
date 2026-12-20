@@ -673,7 +673,7 @@ describe("shortcut bindings", () => {
     const bindings = useShortcutStore.getState().bindings;
 
     expect(bindings.commandPalette).toEqual({ key: "k", mod: true });
-    expect(bindings.searchDocuments).toEqual({ key: "f", mod: true, shift: true });
+    expect(bindings.searchDocuments).toEqual({ key: "" });
     expect(bindings.recompile).toEqual({ key: "Enter", mod: true });
     expect(bindings.forwardSync).toEqual({ key: "y", mod: true, shift: true });
     expect(bindings.toggleTerminal).toEqual({ key: "t", ctrl: true });

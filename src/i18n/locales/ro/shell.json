@@ -1497,6 +1497,10 @@
     "exportTxt": "Exportă ca text simplu (.txt)",
     "exporting": "Se exportă .{{format}}…",
     "exportingStep": "Se exportă .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Aranjări",
+      "saved": "Aranjări salvate"
+    },
     "stopExport": "Oprește",
     "forkFailed": "Proiectul nu a putut fi bifurcat.",
     "forkProject": "Bifurcă proiectul",

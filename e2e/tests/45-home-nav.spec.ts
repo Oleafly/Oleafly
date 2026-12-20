@@ -139,6 +139,6 @@ test("dock's Search button is gated on having at least one project", async ({ ta
   await expect(tauriPage.locator('[data-testid="open-search"]')).toBeVisible();
   await tauriPage.click('[data-testid="open-search"]');
   await expect(
-    tauriPage.locator('input[placeholder^="Search projects, documents"]'),
+    tauriPage.locator('input[placeholder^="Type a command or search"]'),
   ).toBeVisible({ timeout: 10_000 });
 });

@@ -200,6 +200,10 @@
   "toolbar": {
     "export": "Toolbar button that saves the project in another format",
     "layout": "Toolbar button that rearranges the editor, preview, and assistant panes",
+    "layoutGroups": {
+      "presets": "Small heading above the built-in layout choices in the Layout menu of the top bar.",
+      "saved": "Small heading above the layouts the user saved under their own names, in the same menu."
+    },
     "untitledProject": "Fallback shown when a project has no name yet",
     "renameFailed": "Error after renaming the project from its title in the toolbar",
     "layouts": {

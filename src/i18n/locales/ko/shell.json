@@ -1457,6 +1457,10 @@
     "exportTxt": "일반 텍스트로 내보내기(.txt)",
     "exporting": ".{{format}}(으)로 내보내는 중…",
     "exportingStep": ".{{format}}(으)로 내보내는 중: {{step}}",
+    "layoutGroups": {
+      "presets": "레이아웃",
+      "saved": "저장한 레이아웃"
+    },
     "stopExport": "중지",
     "forkFailed": "프로젝트를 포크하지 못했습니다.",
     "forkProject": "프로젝트 포크",

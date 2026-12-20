@@ -256,3 +256,60 @@ describe("CommandPalette pages, favorites and actions", () => {
     expect(useSettingsStore.getState().paletteOpen).toBe(false);
   });
 });
+
+describe("CommandPalette documents", () => {
+  const openProject = vi.fn(async () => {});
+  const project = (id: string, name: string, updated: number) => ({
+    id,
+    name,
+    kind: "latex",
+    main_doc: "main.tex",
+    created_at: 1,
+    updated_at: updated,
+    has_preview: false,
+    exports: [],
+    forked_from: null,
+    recovery_pending: false,
+  });
+
+  beforeEach(() => {
+    openProject.mockClear();
+    useSettingsStore.setState({ notes: false } as never);
+    useFilesStore.setState({
+      openProject,
+      projects: [project("p1", "Angiogenesis review", 3), project("p2", "Thesis draft", 9)],
+    } as never);
+  });
+
+  it("lists recent documents in the library and opens the one picked", async () => {
+    renderPalette();
+    const documents = screen.getByRole("group", { name: enShell.omnibar.groups.documents });
+    expect(within(documents).getAllByRole("option").map((row) => row.textContent)).toEqual([
+      "Thesis draft",
+      "Angiogenesis review",
+    ]);
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "angio");
+    await user.keyboard("{Enter}");
+    expect(openProject).toHaveBeenCalledWith("p1");
+    expect(useCommandPaletteStore.getState().recent).toEqual(["document:p1"]);
+    await waitFor(() => expect(useSettingsStore.getState().paletteOpen).toBe(false));
+  });
+
+  it("shows documents inside a project only for a search, without the current one or a shortcut action", async () => {
+    useFilesStore.setState({ projectId: "p2", projectKind: "latex" } as never);
+    renderPalette();
+    expect(screen.queryByRole("group", { name: enShell.omnibar.groups.documents })).toBeNull();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "review");
+    const documents = await screen.findByRole("group", { name: enShell.omnibar.groups.documents });
+    expect(documents).toHaveTextContent("Angiogenesis review");
+    expect(screen.queryByText("Thesis draft")).toBeNull();
+    const binding = useShortcutStore.getState().bindings.commandPalette;
+    const apple = /Mac|iPhone|iPad/.test(navigator.platform);
+    fireEvent.keyDown(window, { key: binding.key, metaKey: apple, ctrlKey: !apple });
+    const actions = await screen.findByTestId("command-palette-actions");
+    expect(within(actions).getByText(copy.addFavorite)).toBeInTheDocument();
+    expect(within(actions).queryByText(copy.changeShortcut)).toBeNull();
+  });
+});

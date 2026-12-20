@@ -119,6 +119,8 @@ describe("inline edit store", () => {
     expect(localStorage.getItem("oleafly.inlineAi.effort")).toBe("low");
     s().setEffort(null);
     expect(localStorage.getItem("oleafly.inlineAi.effort")).toBeNull();
-    expect(s()).toMatchObject({ model: { provider: "ollama", model: "qwen3:8b" }, effort: null });
+    s().setEffort("auto");
+    expect(localStorage.getItem("oleafly.inlineAi.effort")).toBe("auto");
+    expect(s()).toMatchObject({ model: { provider: "ollama", model: "qwen3:8b" }, effort: "auto" });
   });
 });

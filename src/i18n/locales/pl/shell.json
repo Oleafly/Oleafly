@@ -1517,6 +1517,10 @@
     "exportTxt": "Eksportuj jako zwykły tekst (.txt)",
     "exporting": "Eksportowanie .{{format}}…",
     "exportingStep": "Eksportowanie .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Układy",
+      "saved": "Zapisane układy"
+    },
     "stopExport": "Zatrzymaj",
     "forkFailed": "Nie udało się rozgałęzić projektu.",
     "forkProject": "Rozgałęź projekt",

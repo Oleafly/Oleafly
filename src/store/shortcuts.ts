@@ -119,7 +119,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   },
   {
     id: "searchDocuments",
-    defaultBinding: { key: "f", mod: true, shift: true },
+    defaultBinding: UNBOUND,
   },
   {
     id: "forwardSync",

@@ -1497,6 +1497,10 @@
     "exportTxt": "Esporta come testo semplice (.txt)",
     "exporting": "Esportazione .{{format}}…",
     "exportingStep": "Esportazione .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layout",
+      "saved": "Layout salvati"
+    },
     "stopExport": "Ferma",
     "forkFailed": "Non è stato possibile duplicare il progetto.",
     "forkProject": "Duplica il progetto",

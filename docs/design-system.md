@@ -13,7 +13,8 @@ Every clickable action is a `Button` from `ui/button.tsx`. Pick a `variant`
 (`default`, `secondary`, `outline`, `ghost`, `ghostPrimary`, `destructive`,
 `link`) and a `size` (`default`, `xs`, `sm`, `compact`, `lg`, `icon`,
 `icon-compact`). The button sizes the icons inside it, so those icons need no
-size class. `compact` is a 1.75rem button with 0.75rem text and 0.625rem side
+size class. In dark mode an `outline` button has a faint fill, so it doesn't
+show up as a black block on a dialog or a card. `compact` is a 1.75rem button with 0.75rem text and 0.625rem side
 padding for dense rows such as the approval strip, and `icon-compact` is the
 matching 1.75rem square icon button.
 
@@ -1806,9 +1807,11 @@ go plain at the first and last page.
 `LevelSlider` from `ui/level-slider.tsx` picks one of a few ordered levels, such
 as the reasoning effort. Its heading shows the label, the chosen level and an
 optional `trailing` slot for a shortcut. The thumb moves from stop to stop
-while it's dragged, and the pick is sent once, on release. At the last of three
-or more stops the green fill turns into a gradient with drifting bubbles, which
-are left out when the system asks for less motion.
+while it's dragged, and the pick is sent once, on release. The `colors`
+gradient spans the whole track and the fill shows the part up to the thumb, so
+each stop shows one more colour than the stop below it. At the last of three or
+more stops, bubbles drift through the fill. They're left out when the system
+asks for less motion.
 
 `GitStatusGlyph` from `files/git-status-glyph.tsx` marks a changed file with a
 square icon: a plus for an added file, a minus for a deleted one and a dot for

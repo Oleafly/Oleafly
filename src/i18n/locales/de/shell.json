@@ -1477,6 +1477,10 @@
     "exportTxt": "Als reinen Text exportieren (.txt)",
     "exporting": ".{{format}} wird exportiert…",
     "exportingStep": ".{{format}} wird exportiert: {{step}}",
+    "layoutGroups": {
+      "presets": "Layouts",
+      "saved": "Gespeicherte Layouts"
+    },
     "stopExport": "Stoppen",
     "forkFailed": "Das Projekt konnte nicht geforkt werden.",
     "forkProject": "Projekt forken",

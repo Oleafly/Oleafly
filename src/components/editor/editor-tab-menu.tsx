@@ -12,6 +12,7 @@ import { isMarkdownFile, noteFileFacts } from "@/lib/project-notes";
 import { useDiffStore } from "@/store/diff";
 import { selectEditorGroups, useEditorGroups } from "@/store/editor-groups";
 import { useFilesStore } from "@/store/files";
+import { linkedTabsFor, useLinkedTabsStore } from "@/store/linked-tabs";
 import { noteTabsFor, useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
 import { type CloseScope, closeEditorTabsAround, tabGroupOf } from "./editor-tab-actions";
@@ -45,12 +46,20 @@ function useEditorTabPlacement(tab: EditorTab): { position: number; total: numbe
   const projectId = useFilesStore((s) => s.projectId);
   const diffs = useDiffStore((s) => s.diffs);
   const allNotes = useNoteTabsStore((s) => s.tabs);
+  const allLinked = useLinkedTabsStore((s) => s.tabs);
   const groups = useEditorGroups(selectEditorGroups(projectId));
   return useMemo(() => {
     const key = editorTabKey(tab);
-    const tabs = tabGroupOf(editorTabs(openTabs, tabOrder, diffs, noteTabsFor({ tabs: allNotes }, projectId)), key, groups);
+    const all = editorTabs(
+      openTabs,
+      tabOrder,
+      diffs,
+      noteTabsFor({ tabs: allNotes }, projectId),
+      linkedTabsFor({ tabs: allLinked }, projectId),
+    );
+    const tabs = tabGroupOf(all, key, groups);
     return { position: tabs.findIndex((entry) => editorTabKey(entry) === key), total: tabs.length };
-  }, [allNotes, diffs, groups, openTabs, projectId, tab, tabOrder]);
+  }, [allLinked, allNotes, diffs, groups, openTabs, projectId, tab, tabOrder]);
 }
 
 function SplitItems({ tabKey }: Readonly<{ tabKey: string }>) {

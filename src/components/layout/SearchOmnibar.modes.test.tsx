@@ -46,6 +46,7 @@ import { useFavoritesStore } from "@/store/favorites";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
 import { useSearchModeStore } from "@/store/search-modes";
 import { useSettingsStore } from "@/store/settings";
+import { useShortcutStore } from "@/store/shortcuts";
 import { useTourStore } from "@/store/tours";
 import { buildLibrary, parseSnippetFile } from "@oleafly/snippets";
 import { useSnippetSettingsRequest } from "@/features/snippets/open-settings";
@@ -428,7 +429,7 @@ describe("SearchOmnibar modes", () => {
     expect(list.scrollTop).toBe(0);
   });
 
-  it("toggles on the search shortcut and stays shut during a tour", async () => {
+  it("has no shortcut by default, toggles once one is bound, and stays shut during a tour", async () => {
     useSettingsStore.setState({ searchOpen: false });
     render(<SearchOmnibar />);
     const apple = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -443,12 +444,16 @@ describe("SearchOmnibar modes", () => {
         }),
       );
     press();
+    expect(useSettingsStore.getState().searchOpen).toBe(false);
+    useShortcutStore.getState().setBinding("searchDocuments", { key: "f", mod: true, shift: true });
+    press();
     await waitFor(() =>
       expect(useSettingsStore.getState().searchOpen).toBe(true),
     );
     useTourStore.setState({ activeTourId: "home" });
     press();
     expect(useSettingsStore.getState().searchOpen).toBe(true);
+    useShortcutStore.getState().resetBinding("searchDocuments");
   });
 
   it("runs a command or a tool picked from the default list", async () => {

@@ -1457,6 +1457,10 @@
     "exportTxt": "匯出為純文字（.txt）",
     "exporting": "正在匯出 .{{format}}…",
     "exportingStep": "正在匯出 .{{format}}：{{step}}",
+    "layoutGroups": {
+      "presets": "版面配置",
+      "saved": "已儲存的版面配置"
+    },
     "stopExport": "停止",
     "forkFailed": "無法複製這個專案。",
     "forkProject": "複製專案",

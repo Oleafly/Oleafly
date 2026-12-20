@@ -33,6 +33,7 @@ import { LazyEditorGroupLayers, LazyEditorGroups, loadEditorGroups, loadedEditor
 import { hasStoredEditorGroups, selectEditorGroups, useEditorGroups } from "@/store/editor-groups";
 import { useDiffStore, diffKey } from "@/store/diff";
 import { useSettingsStore } from "@/store/settings";
+import { activeLinkedTab, useLinkedTabsStore } from "@/store/linked-tabs";
 import { activeNoteTab, editsAsMarkdown, useNoteTabsStore } from "@/store/note-tabs";
 import { isEditorNoteFile } from "@/lib/project-notes";
 import { fileNoteView, type NoteTabView, personalNoteView, useKeptNoteTabs } from "./kept-note-tabs";
@@ -88,6 +89,9 @@ const EditorOutlineRail = lazy(
   { warm: true },
 );
 const SourcePreview = lazy(() => import("./source-preview"));
+const LinkedFileView = lazy(() =>
+  import("@/components/research/LinkedFileView").then((module) => ({ default: module.LinkedFileView })),
+);
 const BibViewBar = lazy(() => import("./BibViewBar"));
 const StatusLine = lazy(
   () => import("./status-line/StatusLine").then((module) => ({ default: module.StatusLine })),
@@ -195,6 +199,8 @@ export function Editor() {
   const hasOpenFile = activePath !== null;
   const { isOpaqueFile } = openFileKind(activePath);
   const projectId = useFilesStore((s) => s.projectId);
+  const linkedTab = useLinkedTabsStore((s) => activeLinkedTab(s, projectId));
+  const viewerFocused = diffFocused || linkedTab !== null;
   const projectLoading = useFilesStore((s) => s.loading);
   const groups = useEditorGroups(selectEditorGroups(projectId));
   if (!groups && rects !== NO_RECTS) setRects(NO_RECTS);
@@ -226,7 +232,7 @@ export function Editor() {
       s.activePath !== null &&
       isEditorNoteFile(s.activePath, s.files[s.activePath]?.content, { notes: notesOn, projectKind: s.projectKind }),
   );
-  const shownNote = shownNoteView({ projectId, activePath, noteTab, noteFile, diffFocused });
+  const shownNote = shownNoteView({ projectId, activePath, noteTab, noteFile, diffFocused: viewerFocused });
   const keptNotes = useKeptNoteTabs(shownNote, projectId, notesOn);
   const grouped = groups ? new Set(activeViews(groups.layout.root)) : null;
   const toolbarProfile = formattingProfileForPath(engine, engineLoaded, activePath);
@@ -430,6 +436,13 @@ export function Editor() {
 
   const renderBody = () => {
     if (shownNote) return null;
+    if (linkedTab) {
+      return (
+        <Suspense fallback={loading}>
+          <LinkedFileView tab={linkedTab} />
+        </Suspense>
+      );
+    }
     if (diffFocused) {
       return (
         <ErrorBoundary
@@ -564,7 +577,7 @@ export function Editor() {
           )}
         >
           <CollabRemovedFileSlot />
-          {!diffFocused && !noteTab && !noteFile ? (
+          {!viewerFocused && !noteTab && !noteFile ? (
             <ProofreadingNotifications
               path={activePath}
               surface={markdownVisual ? "visual" : "source"}

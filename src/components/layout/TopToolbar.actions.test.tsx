@@ -266,6 +266,8 @@ describe("TopToolbar view and layout", () => {
     for (const label of Object.values(toolbar.layouts)) {
       expect(menu).toHaveTextContent(label);
     }
+    expect(within(menu).getByText(toolbar.layoutGroups.presets)).not.toHaveAttribute("role");
+    expect(within(menu).getByText(toolbar.layoutGroups.saved)).toBeInTheDocument();
     const item = screen.getByRole("menuitemradio", { name: toolbar.layouts.aiOnly });
     item.focus();
     await user.keyboard("{Enter}");

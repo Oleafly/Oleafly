@@ -1457,6 +1457,10 @@
     "exportTxt": "导出为纯文本 (.txt)",
     "exporting": "正在导出 .{{format}}…",
     "exportingStep": "正在导出 .{{format}}：{{step}}",
+    "layoutGroups": {
+      "presets": "布局",
+      "saved": "已保存的布局"
+    },
     "stopExport": "停止",
     "forkFailed": "无法复刻项目。",
     "forkProject": "复刻项目",

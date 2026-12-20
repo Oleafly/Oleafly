@@ -126,11 +126,14 @@ function settingsChoices(): readonly CommandChoice[] {
 }
 
 function recentProjectChoices(ctx: AppContext): readonly CommandChoice[] {
+  return documentChoices(ctx).slice(0, 30);
+}
+
+export function documentChoices(ctx: AppContext): CommandChoice[] {
   const { projects, openProject } = useFilesStore.getState();
   return [...libraryProjects(projects, useSettingsStore.getState().notes)]
     .filter((project) => project.id !== ctx.projectId)
     .sort((left, right) => right.updated_at - left.updated_at)
-    .slice(0, 30)
     .map((project) => ({
       id: project.id,
       label: project.name,

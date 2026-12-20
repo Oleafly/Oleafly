@@ -27,6 +27,7 @@ import { useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { COMMAND_GROUP, COMMAND_ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
 import { CommandFooter, CommandRowContent } from "@/components/ui/command-row";
+import { documentChoices } from "@/contributions/quick-commands";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { FROSTED, cn } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ interface Entry {
   hint?: string;
   icon: ReactNode;
   alias?: string;
+  document?: boolean;
 }
 
 interface Page {
@@ -54,6 +56,8 @@ interface Action {
 }
 
 const CHOICE_PREFIX = "choice:";
+const DOCUMENT_PREFIX = "document:";
+const ROOT_DOCUMENTS = 5;
 const MONOCHROME = ["currentColor"] as const;
 
 function entriesFor(ctx: AppContext, fallbackGroup: string): Entry[] {
@@ -70,6 +74,23 @@ function entriesFor(ctx: AppContext, fallbackGroup: string): Entry[] {
       alias: command.slash?.[0] ? `/${command.slash[0]}` : undefined,
     };
   });
+}
+
+function documentEntries(ctx: AppContext, group: string): Entry[] {
+  return documentChoices(ctx).map((choice) => ({
+    command: {
+      id: `${DOCUMENT_PREFIX}${choice.id}`,
+      surfaces: ["palette"],
+      label: () => choice.label,
+      order: 0,
+      run: choice.run,
+    },
+    label: choice.label,
+    search: choice.label,
+    group,
+    icon: choice.icon,
+    document: true,
+  }));
 }
 
 function ranked<T>(items: readonly T[], query: string, text: (item: T) => string): T[] {
@@ -185,7 +206,7 @@ function firstValueOf(page: Page | null, choices: readonly CommandChoice[], sect
 function primaryLabel(labels: Labels, onPage: boolean, entry: Entry | null): string | undefined {
   if (onPage) return labels.choose;
   if (!entry) return undefined;
-  return entry.command.choices ? labels.open : labels.run;
+  return entry.command.choices || entry.document ? labels.open : labels.run;
 }
 
 function entryActions(
@@ -195,8 +216,8 @@ function entryActions(
   run: (entry: Entry) => void,
   close: () => void,
 ): Action[] {
-  return [
-    { id: "run", label: entry.command.choices ? labels.open : labels.run, run: () => run(entry) },
+  const actions: Action[] = [
+    { id: "run", label: primaryLabel(labels, false, entry) ?? labels.run, run: () => run(entry) },
     {
       id: "favorite",
       label: favorite ? labels.removeFavorite : labels.addFavorite,
@@ -212,6 +233,7 @@ function entryActions(
       },
     },
   ];
+  return entry.document ? actions.filter((action) => action.id !== "shortcut") : actions;
 }
 
 function ChoiceRows({
@@ -280,7 +302,7 @@ function SectionRows({
           key={entry.command.id}
           entry={entry}
           prefix={prefix}
-          showGroup={searching || prefix !== "cmd:"}
+          showGroup={searching || (prefix !== "cmd:" && prefix !== "doc:")}
           favorite={favorites.includes(entry.command.id)}
           onRun={onRun}
         />
@@ -353,19 +375,29 @@ export function CommandPalette() {
   );
 
   const fallbackGroup = t(($) => $.shell.commandGroups.commands);
+  const documentsGroup = t(($) => $.shell.omnibar.groups.documents);
   const entries = useMemo(() => (open ? entriesFor(ctx, fallbackGroup) : []), [ctx, fallbackGroup, open]);
-  const byId = useMemo(() => new Map(entries.map((entry) => [entry.command.id, entry])), [entries]);
+  const documents = useMemo(() => (open ? documentEntries(ctx, documentsGroup) : []), [ctx, documentsGroup, open]);
+  const byId = useMemo(
+    () => new Map([...entries, ...documents].map((entry) => [entry.command.id, entry])),
+    [documents, entries],
+  );
 
   const sections = useMemo((): Section[] => {
     const search = query.trim();
-    if (search) return grouped(ranked(entries, search, (entry) => entry.search)).map(([heading, list]) => [heading, "cmd:", list]);
+    if (search) {
+      const pool = ctx.projectId ? [...entries, ...documents] : [...documents, ...entries];
+      return grouped(ranked(pool, search, (entry) => entry.search)).map(([heading, list]) => [heading, "cmd:", list]);
+    }
     const pinned = favorites.flatMap((id) => byId.get(id) ?? []);
     const used = recent.filter((id) => !favorites.includes(id)).flatMap((id) => byId.get(id) ?? []);
     const head: Section[] = [];
     if (pinned.length) head.push([t(($) => $.shell.commandPalette.favorites), "fav:", pinned]);
     if (used.length) head.push([t(($) => $.shell.commandPalette.recent), "recent:", used]);
+    const shownDocuments = ctx.projectId ? [] : documents.filter((entry) => !favorites.includes(entry.command.id) && !recent.includes(entry.command.id));
+    if (shownDocuments.length) head.push([documentsGroup, "doc:", shownDocuments.slice(0, ROOT_DOCUMENTS)]);
     return [...head, ...grouped(entries).map(([heading, list]): Section => [heading, "cmd:", list])];
-  }, [byId, entries, favorites, query, recent, t]);
+  }, [byId, ctx.projectId, documents, documentsGroup, entries, favorites, query, recent, t]);
 
   const choices = useMemo(() => {
     if (!page) return [];

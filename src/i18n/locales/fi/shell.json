@@ -1477,6 +1477,10 @@
     "exportTxt": "Vie pelkkänä tekstinä (.txt)",
     "exporting": "Viedään .{{format}}…",
     "exportingStep": "Viedään .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Asettelut",
+      "saved": "Tallennetut asettelut"
+    },
     "stopExport": "Pysäytä",
     "forkFailed": "Projektin haaroittaminen ei onnistunut.",
     "forkProject": "Haaroita projekti",

@@ -54,28 +54,28 @@ function Bubbles() {
   );
 }
 
+const FILL_END = "calc(0.875rem + (100% - 1.75rem) * var(--level))";
+
 function Track({
   share,
   top,
   shown,
   colors,
 }: Readonly<{ share: number; top: boolean; shown: boolean; colors: readonly string[] }>) {
+  const clip = shown && share > 0 ? `inset(0 calc(100% - ${FILL_END}) 0 0 round 9999px)` : "inset(0 100% 0 0 round 9999px)";
   return (
     <span className="absolute inset-x-0 top-1 h-6 overflow-hidden rounded-full bg-foreground/10">
       <span className="absolute inset-0 rounded-full border border-foreground/10" />
       <span
         data-level-fill=""
-        className={cn("absolute inset-y-0 left-0 overflow-hidden rounded-full transition-[width]", MOVE)}
+        className={cn("absolute inset-0 overflow-hidden rounded-full transition-[clip-path]", MOVE)}
         style={{
           backgroundColor: colors[0],
-          width: shown && share > 0 ? "calc(0.875rem + (100% - 1.75rem) * var(--level))" : 0,
+          backgroundImage: colors.length > 1 ? `linear-gradient(to right, ${colors.join(", ")})` : undefined,
+          clipPath: clip,
+          WebkitClipPath: clip,
         }}
       >
-        <span
-          data-level-gradient=""
-          className={cn("absolute inset-0 transition-opacity", MOVE, top ? "opacity-100" : "opacity-0")}
-          style={{ backgroundImage: `linear-gradient(to right, ${colors.join(", ")})` }}
-        />
         {top && <Bubbles />}
       </span>
     </span>

@@ -1477,6 +1477,10 @@
     "exportTxt": "Exportera som oformaterad text (.txt)",
     "exporting": "Exporterar .{{format}}…",
     "exportingStep": "Exporterar .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layouter",
+      "saved": "Sparade layouter"
+    },
     "stopExport": "Stoppa",
     "forkFailed": "Det gick inte att förgrena projektet.",
     "forkProject": "Förgrena projektet",

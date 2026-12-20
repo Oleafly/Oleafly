@@ -16,7 +16,6 @@ const COPYABLE_BLOCK_HOME = "src/components/ui/copyable-block.tsx";
 const CODE_BLOCK_IMPORT = /from "(?:@\/components\/ui|\.)\/(?:code|copyable)-block"/;
 const PLAIN_TEXT_BLOCKS: Record<string, string> = {
   "src/components/ErrorBoundary.tsx": "a crash report's stack trace",
-  "src/components/research/LinkedFoldersSection.tsx": "a linked file's text preview",
   "src/components/research/TaskOutputsSection.tsx": "a task output's text preview",
   "src/components/research/tasks/TaskDetailDialog.tsx": "a task's log output",
   "src/components/research/tasks/progress/TaskProgressTab.tsx": "a run's log output",

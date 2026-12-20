@@ -1477,6 +1477,10 @@
     "exportTxt": "Eksporter som ren tekst (.txt)",
     "exporting": "Eksporterer .{{format}}…",
     "exportingStep": "Eksporterer .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Layouts",
+      "saved": "Gemte layouts"
+    },
     "stopExport": "Stop",
     "forkFailed": "Kunne ikke forgrene projektet.",
     "forkProject": "Forgren projektet",

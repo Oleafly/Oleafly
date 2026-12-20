@@ -59,6 +59,7 @@ import { scanImportCompatibility } from "@oleafly/latex";
 import { cancelProofreading, releaseIdleProofreadingWorker } from "@/lib/proofreading/client";
 import { effectiveDictionaryLocale } from "@/lib/proofreading/dictionary-catalog";
 import { useDiffStore } from "@/store/diff";
+import { clearActiveLinkedTab } from "@/store/linked-tabs";
 import { clearActiveNoteTab } from "@/store/note-tabs";
 import { projectFolderIsReadOnly, readOnlyFolderMessage } from "@/store/folder-access";
 import { dismissEngineHint, engineHintDismissed } from "@/store/engine-picker";
@@ -2079,6 +2080,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     }
     useDiffStore.getState().clearActiveDiff();
     clearActiveNoteTab();
+    clearActiveLinkedTab();
     set((s) => {
       const isNew = !s.openTabs.includes(path);
       return {
@@ -2094,6 +2096,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
   setActive: (path) => {
     useDiffStore.getState().clearActiveDiff();
     clearActiveNoteTab();
+    clearActiveLinkedTab();
     set({ activePath: path });
   },
 

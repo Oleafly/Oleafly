@@ -1457,6 +1457,10 @@
     "exportTxt": "Xuất thành văn bản thuần (.txt)",
     "exporting": "Đang xuất .{{format}}…",
     "exportingStep": "Đang xuất .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Bố cục",
+      "saved": "Bố cục đã lưu"
+    },
     "stopExport": "Dừng",
     "forkFailed": "Không fork được dự án.",
     "forkProject": "Fork dự án",

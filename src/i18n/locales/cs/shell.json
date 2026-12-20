@@ -1517,6 +1517,10 @@
     "exportTxt": "Exportovat jako prostý text (.txt)",
     "exporting": "Exportuje se .{{format}}…",
     "exportingStep": "Exportuje se .{{format}}: {{step}}",
+    "layoutGroups": {
+      "presets": "Rozvržení",
+      "saved": "Uložená rozvržení"
+    },
     "stopExport": "Zastavit",
     "forkFailed": "Projekt se nepodařilo rozvětvit.",
     "forkProject": "Rozvětvit projekt",
