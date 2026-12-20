@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/toolbar-overflow";
 import { Tooltip } from "@/components/ui/tooltip";
 import { getEditorView } from "@/components/editor/cm/controller";
+import { getWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import { editorSelectionRevision, subscribeEditorSelection } from "@/components/editor/cm/cursor-signal";
 import { ProjectInfoPanel, useProjectInfoAttention } from "@/components/editor/ProjectInfo";
 import { NO_PROBLEMS, type ProblemCounts } from "@/lib/compile-problems";
@@ -64,6 +65,7 @@ import {
   NO_RESERVE,
   positionReserve,
   reservedCaret,
+  findingIs,
   revealNextFinding,
   sameProblems,
   shownProblems,
@@ -145,11 +147,25 @@ function showGoToLine() {
   if (getEditorView()) useGoToLineStore.getState().show();
 }
 
-function revealFinding(kind: FindingKind, visual: boolean) {
-  const view = visual ? null : getEditorView();
-  const spellcheck = useSettingsStore.getState().spellcheck;
-  if (view && revealNextFinding(view, kind, spellcheck)) return;
+function openSpellingSettings() {
   useSettingsStore.getState().openSettingsAt("general");
+}
+
+async function revealVisualFinding(kind: FindingKind, spellcheck: boolean) {
+  const editor = getWysiwygEditor();
+  const { revealNextVisualIssue } = await import("@/components/editor/wysiwyg/proofreading");
+  if (!editor || !revealNextVisualIssue(editor, (found) => findingIs(kind, found, spellcheck))) openSpellingSettings();
+}
+
+function revealFinding(kind: FindingKind, visual: boolean) {
+  const spellcheck = useSettingsStore.getState().spellcheck;
+  if (visual) {
+    void revealVisualFinding(kind, spellcheck);
+    return;
+  }
+  const view = getEditorView();
+  if (view && revealNextFinding(view, kind, spellcheck)) return;
+  openSpellingSettings();
 }
 
 function toggleProjectInfo(opener: HTMLElement | null) {

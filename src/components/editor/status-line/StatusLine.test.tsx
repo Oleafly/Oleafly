@@ -15,6 +15,12 @@ vi.mock("@/lib/compile-preview", async (importOriginal) => ({
   showCompileOptions: vi.fn(),
 }));
 const attention = vi.hoisted(() => ({ wanted: false }));
+const visualEditor = vi.hoisted(() => ({ editor: null as object | null, reveal: vi.fn((_editor: object, _wanted: (kind: string) => boolean) => false) }));
+vi.mock("@/components/editor/wysiwyg/controller", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/editor/wysiwyg/controller")>()),
+  getWysiwygEditor: () => visualEditor.editor,
+}));
+vi.mock("@/components/editor/wysiwyg/proofreading", () => ({ revealNextVisualIssue: visualEditor.reveal }));
 vi.mock("@/components/editor/ProjectInfo", () => ({
   ProjectInfoPanel: ({ surface }: { surface: string }) => <p data-testid="project-info-panel">{surface}</p>,
   useProjectInfoAttention: () => attention.wanted,
@@ -160,6 +166,8 @@ beforeEach(() => {
   useGoToLineStore.setState({ open: false });
   useProjectInfoPanelStore.getState().close();
   attention.wanted = false;
+  visualEditor.editor = null;
+  visualEditor.reveal.mockReturnValue(false);
   proofread(3, 2);
   vi.clearAllMocks();
 });
@@ -397,7 +405,25 @@ describe("StatusLine clicks", () => {
     render(<StatusLine visual />);
     await user.click(item("3 spelling issues"));
     expect(editor().state.selection.main.head).toBe(0);
-    expect(useSettingsStore.getState().openSettingsAt).toHaveBeenCalledWith("general");
+    await waitFor(() => expect(useSettingsStore.getState().openSettingsAt).toHaveBeenCalledWith("general"));
+  });
+
+  it("goes to the next spelling or style issue in the visual editor", async () => {
+    const user = userEvent.setup();
+    useFilesStore.setState({ activePath: "notes.md", files: { "notes.md": { content: "One two", dirty: false } } });
+    useProofreadingStore.setState({ visual: { ...useProofreadingStore.getState().source, identity: { projectId: PROJECT, path: "notes.md", revision: 1, requestGeneration: 1, surface: "visual" } } });
+    visualEditor.editor = {};
+    visualEditor.reveal.mockReturnValue(true);
+    render(<StatusLine visual />);
+
+    await user.click(item("3 spelling issues"));
+    await waitFor(() => expect(visualEditor.reveal).toHaveBeenCalledTimes(1));
+    const [shown, wanted] = visualEditor.reveal.mock.calls[0];
+    expect(shown).toBe(visualEditor.editor);
+    expect(wanted("Spelling")).toBe(true);
+    expect(wanted("Repetition")).toBe(false);
+    expect(editor().state.selection.main.head).toBe(0);
+    expect(useSettingsStore.getState().openSettingsAt).not.toHaveBeenCalled();
   });
 
   it("sets the indent size from a small menu and gives focus back to the editor", async () => {

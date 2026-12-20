@@ -1103,6 +1103,20 @@ export function groupVisualProofreadingIssues(
   };
 }
 
+export function revealNextVisualIssue(
+  editor: Editor,
+  wanted: (kind: string | undefined) => boolean,
+): boolean {
+  const issues = (visualProofreadingKey.getState(editor.state)?.issues ?? [])
+    .filter((issue) => wanted(issue.kind))
+    .sort((left, right) => left.from - right.from);
+  const after = editor.state.selection.to;
+  const target = issues.find((issue) => issue.from > after) ?? issues[0];
+  if (!target) return false;
+  editor.chain().focus().setTextSelection({ from: target.from, to: target.to }).scrollIntoView().run();
+  return true;
+}
+
 export function visualProofreadingIssueGroup(
   editor: Editor,
   issue: VisualProofreadingIssue,

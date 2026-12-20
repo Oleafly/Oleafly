@@ -69,7 +69,7 @@ export function sameProblems(left: ProblemCounts, right: ProblemCounts): boolean
   return left.errors === right.errors && left.warnings === right.warnings && left.info === right.info;
 }
 
-function findingIs(kind: FindingKind, findingKind: string | undefined, spellcheck: boolean): boolean {
+export function findingIs(kind: FindingKind, findingKind: string | undefined, spellcheck: boolean): boolean {
   const spelling = spellcheck && isSpellingDiagnosticKind(findingKind);
   return kind === "spelling" ? spelling : !spelling;
 }
