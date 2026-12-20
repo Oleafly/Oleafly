@@ -7,14 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Thanks
-
-- [@Synismusist](https://github.com/Synismusist) for #626, "Windows updating quirk".
-- Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #631, "Outline rail visualization is broken sometimes".
-- Mr_World_AR ([@MrWorldAr](https://github.com/MrWorldAr)) for #634, "Dynamic RTL for text editor".
-- [@zhenghy-SDU](https://github.com/zhenghy-SDU) for #619, "多级文件夹多版本项目编译报错".
-- Jacopo ([@koryayo](https://github.com/koryayo)) for #610, "Unexpected Project Crashes on Apple Silicon and Excessive CPU Temperature on macOS".
-
 ### Added
 
 - Persian, Arabic, Hebrew and other right-to-left text now starts at the right edge, line by line, with nothing to turn on. It works in LaTeX, Typst and Markdown, in Code and Visual view, and in diffs, notes, comments and the assistant's chat. A line that opens with `\section` or `\item` goes by the words after the command, and commands, math and citation keys still read left to right inside it.
@@ -113,22 +105,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Small switches such as Expands in the snippet editor no longer stretch across the whole row.
 - The globe on the Web search tab in Settings > Integrations turns white on the chosen tab, and the System, Light and Dark icons in Settings > Appearance are centred.
 
+<details>
+<summary>Thanks</summary>
+
+- [@Synismusist](https://github.com/Synismusist) for #626, "Windows updating quirk".
+- Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #631, "Outline rail visualization is broken sometimes".
+- Mr_World_AR ([@MrWorldAr](https://github.com/MrWorldAr)) for #634, "Dynamic RTL for text editor".
+- [@zhenghy-SDU](https://github.com/zhenghy-SDU) for #619, "多级文件夹多版本项目编译报错".
+- Jacopo ([@koryayo](https://github.com/koryayo)) for #610, "Unexpected Project Crashes on Apple Silicon and Excessive CPU Temperature on macOS".
+
+</details>
+
 ## [0.4.15] - 2026-12-12
 
-### Thanks
-
-- [@ssbodda-powern](https://github.com/ssbodda-powern) for #270, "Search Display", #561, on the comment markers in the margin, #566, "Ignore Rules is not working", #575, "Snippet Expansion", and #584, "PDF to Source".
-- Jack Wu ([@a-green-hand-jack](https://github.com/a-green-hand-jack)) for #465, "RFC: Review AI edits on the compiled PDF, change by change".
-- Danish Rafie Ekaputra ([@0xRafie](https://github.com/0xRafie)) for #546, "Open a second project in a new window".
-- [@SungManhin](https://github.com/SungManhin) for #550, "New-window PDF preview resets to first page and loses scroll position/zoom after recompilation".
-- Xavier S. Zhou ([@Xiao0219](https://github.com/Xiao0219)) for #551, "File tree / editor tabs: default keybindings for Copy Path / Copy Relative Path (VS Code parity)".
-- Richard (Dien Giau) Bui ([@diengiau](https://github.com/diengiau)) for #555, "Quarto markdown or Rmarkdown does not have code/visual/both switch in the editor".
-- Ilya Bogin ([@ilya-bogin-keenable](https://github.com/ilya-bogin-keenable)) for #564, "Web search: add Keenable as a search connector".
-- Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #565, "Show custom keybindings in tooltip shortcut hints".
-- [@ForbesHu](https://github.com/ForbesHu) for #567, "Enhancement of curly brackets auto-completion for sub- and super-scripts".
-- Jacopo ([@koryayo](https://github.com/koryayo)) for #568, "[Collaboration]: Persistent collaborator labels obstruct the editor and cursor positioning issues".
-- [@gian-didom-emovo](https://github.com/gian-didom-emovo) for #573, "Bidirectional source-to-output synchronization not working in shared Typst documents".
-- [@yuhoocom](https://github.com/yuhoocom) for #576, "[BUG] Bundled skills fail to parse in Crush (nested map under `metadata`), and a request to support Crush".
+![The Oleafly editor split in two, with main.tex on the left and results.tex on the right, next to the file explorer and outline.](https://cdn.oleafly.com/images/changelog/0.4.15/cover-1024.webp)
 
 ### Added
 
@@ -151,6 +141,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Screen readers now hear compile results, the problem F8 lands on, each shortcut you record and a shortcut search that finds nothing. The editor has a name and tells you how to leave it with Tab.
 - Key names follow the interface language, for example Strg in German and Maj in French.
 - You can split the terminal dock. Split side by side (Cmd+D, or Ctrl+Shift+D on Windows and Linux) and Split stacked (Cmd+Shift+D, or Ctrl+Shift+Alt+D) show two to four terminals at once. With two or more terminals and room to spare, a list on the right of the dock takes the place of the tabs, and the terminals of a split sit under one heading in it.
+
+  ![Two terminals side by side in the dock under the editor, one listing commits and one counting lines, with a list of terminals on the right.](https://cdn.oleafly.com/images/changelog/0.4.15/terminals-1024.webp)
 - Run in terminal sits next to Copy on a one-line shell command in an assistant reply. It opens the terminal and types the command without pressing Enter, so you can check it first.
 - Toggle diff switches the current agent tab between its chat and its diff. It has no key until you set one in Settings > Keyboard Shortcuts. Show diff in the command palette opens the diff too. In the diff, J and K move between changes.
 - Oleafly shares your skills with Crush too. Once Crush has run on your computer, Oleafly links your skills into `~/.config/crush/skills` (`%LOCALAPPDATA%\crush\skills` on Windows), and the sharing card in Settings > AI Assistant > Skills lists Crush next to Claude Code, Codex, Cursor and Gemini. Whenever a built-in skill changes, CI now loads every built-in skill with Crush's own parser and fails if Crush rejects one.
@@ -161,6 +153,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dictate into the assistant. Press Dictate under the message box, or run Start dictation from the command palette, and start talking. The bar shows your words as they come, and Stop puts the text at the cursor. Speech is transcribed on your computer by whisper.cpp and never leaves it. In Settings > AI Assistant > Dictation you pick a model, which downloads once: Fast (57 MB), Accurate (181 MB) or Best (547 MB). The same tab sets the language, which Whisper otherwise detects, the microphone, and whether Enter only inserts the text or sends it too. Start dictation has no key until you set one in Settings > Keyboard Shortcuts. Dictation needs macOS 13.3 or later on a Mac, and a processor with AVX2 on Windows and Linux. It works best for prose. Spoken equations come out poorly.
 - Split the editor and the assistant. Right-click a tab and choose Split right or Split down, or drag a tab to an edge of the editor or of a chat. Files then sit side by side or stacked, and you can watch several chats at once. Drag the line between two groups to resize them, or double-click it to even them out. The group you clicked last is the one that compiles, shows its outline and opens new files, and each project keeps its layout.
 - Visual mode draws TikZ pictures in place: tikzpicture, circuitikz, tikz-cd and pgfpicture, with the packages, libraries and macros from your preamble. Click a picture to see its source. A picture that uses remember picture or overlay stays as source. Visual mode also hides the begin and end lines of minipage, subfigure and subtable panels, as it does a figure's.
+
+  ![A section in Visual mode in the light theme, with its TikZ diagram of the growth factor cascade drawn in place above the caption.](https://cdn.oleafly.com/images/changelog/0.4.15/tikz-1024.webp)
 - PDF annotations can edit your source (experimental, Settings > Experimentation > PDF review). The card for a selection switches between Comment, Delete, Replace and Insert. Save and apply makes the deletion, replacement or insertion in the source at once, and Save and revise has the AI rework the passage from your comment. A comment can also ask for Rewrite, Shorten, Clarify, Add citation or Correct. Revert takes an applied change back out. The Annotations list filters Open and Done, groups the AI's findings, yours and the ones that need placing, and has keys: J and K move, A applies, U undoes. A deleted annotation can be restored, and so can Delete all.
 - A project's cover can be any color. Custom color, at the end of Project color in a Library card's menu, opens the system color picker, and `color:custom` in Home search finds those projects.
 - Settings > AI Assistant > CLI agents checks for newer versions of Claude Code, Codex and the other agents on your computer, when you open it and every hour while it stays open. An outdated agent shows its version, the newest one and the command that updates it. Update runs that command where Oleafly can, and Copy command copies it where it can't. Check now checks at once and then says when it last checked, and you can turn the automatic checks off. A bridge older than the one Oleafly ships is listed there too, with its own Update.
@@ -212,6 +206,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The assistant's conversation and message box use the whole width of the pane.
 - The chat minimap shows in any wide chat with two or more prompts, CLI agent tabs included. Its marks widen as you point at them, a card previews each prompt and its reply, and the arrow keys, Home and End move between them.
 - Pointing at a mark on the outline rail shows that section's title, page and first lines in a card. The marks keep a narrow column of their own beside the scrollbar, so they never cover your text.
+
+  ![A card next to the outline rail showing the section title, its page and its first lines.](https://cdn.oleafly.com/images/changelog/0.4.15/rail-1024.webp)
 - The PDF's zoom buttons moved from the toolbar to a frosted bar at the bottom of the page, which shows when you point near it, zoom or scroll. Two-page view fits both pages across the pane, and one-page view fits the page.
 - The sidebar has the same color as the editor in Oleafly's light and dark themes, and its section headers line up with the editor's toolbar. Menus, dropdowns and popovers have a frosted, see-through background, solid on Linux or when Reduce transparency is on. A selection in the editor covers the text on each line, as in VS Code, instead of the full width.
 - Settings > Logs has an Info tab next to Warnings and Errors, each tab counts its entries, and the trash button clears only the level you're looking at. On All it still clears everything.
@@ -259,41 +255,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Oleafly now uses serde_json 1.0.157. Version 1.0.151 had two security advisories (RUSTSEC-2026-0649 and RUSTSEC-2026-0650): reading a RawValue out of untrusted JSON could skip its validation, and parsing untrusted input into a Value could overflow the stack.
 
+<details>
+<summary>Thanks</summary>
+
+- [@ssbodda-powern](https://github.com/ssbodda-powern) for #270, "Search Display", #561, on the comment markers in the margin, #566, "Ignore Rules is not working", #575, "Snippet Expansion", and #584, "PDF to Source".
+- Jack Wu ([@a-green-hand-jack](https://github.com/a-green-hand-jack)) for #465, "RFC: Review AI edits on the compiled PDF, change by change".
+- Danish Rafie Ekaputra ([@0xRafie](https://github.com/0xRafie)) for #546, "Open a second project in a new window".
+- [@SungManhin](https://github.com/SungManhin) for #550, "New-window PDF preview resets to first page and loses scroll position/zoom after recompilation".
+- Xavier S. Zhou ([@Xiao0219](https://github.com/Xiao0219)) for #551, "File tree / editor tabs: default keybindings for Copy Path / Copy Relative Path (VS Code parity)".
+- Richard (Dien Giau) Bui ([@diengiau](https://github.com/diengiau)) for #555, "Quarto markdown or Rmarkdown does not have code/visual/both switch in the editor".
+- Ilya Bogin ([@ilya-bogin-keenable](https://github.com/ilya-bogin-keenable)) for #564, "Web search: add Keenable as a search connector".
+- Arseni Lysak ([@Arseni10Lk](https://github.com/Arseni10Lk)) for #565, "Show custom keybindings in tooltip shortcut hints".
+- [@ForbesHu](https://github.com/ForbesHu) for #567, "Enhancement of curly brackets auto-completion for sub- and super-scripts".
+- Jacopo ([@koryayo](https://github.com/koryayo)) for #568, "[Collaboration]: Persistent collaborator labels obstruct the editor and cursor positioning issues".
+- [@gian-didom-emovo](https://github.com/gian-didom-emovo) for #573, "Bidirectional source-to-output synchronization not working in shared Typst documents".
+- [@yuhoocom](https://github.com/yuhoocom) for #576, "[BUG] Bundled skills fail to parse in Crush (nested map under `metadata`), and a request to support Crush".
+
+</details>
+
 ## [0.4.14] - 2026-11-28
 
+![Settings, Snippets in Oleafly, with snippet packs on the left and a list of triggers with their names, languages and where they expand.](https://cdn.oleafly.com/images/changelog/0.4.14/cover-1024.webp)
+
 If Oleafly is helping with your research, a thesis or a course you teach, I'd really love to hear about it. Even a one-liner in [Who's using Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502) makes my day 💚
-
-### Thanks
-
-- Yuji Catadori ([@qgrav](https://github.com/qgrav)) for #484, "Support PhiTeX as a LaTeX engine".
-- Teng Qin ([@palmtenor](https://github.com/palmtenor)) for #428, "Incorrect regex causes missing Typst section from Document Outline", #429, "Have section number for Typst Document Outline", and #541, "Consistent handling of the page number field".
-- [@Floresiensis](https://github.com/Floresiensis) for #485, "Visual mode: change font and other settings".
-- Angelk90 ([@Angelk90](https://github.com/Angelk90)) for #494, "Restoring an older version does not update the version indicator".
-- Masum ([@masumeee](https://github.com/masumeee)) for #487, "Custom AI Instructions and Reusable Setup Commands for Editing".
-- Xavier S. Zhou ([@Xiao0219](https://github.com/Xiao0219)) for #505, "PDF dark mode: add a 'follow appearance mode' option so the PDF darkens with the app theme", #506, "PDF dark mode: vector figures (\includegraphics PDFs / Form XObjects) still invert; extend the figure-preserving layer to them", #509, "File tree: add Copy Path / Copy Relative Path to the context menu", and #510, "Compile target should follow the active file".
-- Roberto Di Remigio Eikås ([@robertodr](https://github.com/robertodr)) for #470, "Support explicitly configured, externally managed TexLab and Tinymist".
-- Richard (Dien Giau) Bui ([@diengiau](https://github.com/diengiau)) for #515, "Not Allow to Change Project Type (Engine)".
-- Faisal Albasu ([@albas99](https://github.com/albas99)) for #518, "Remember previous window state on launch".
-- [@ssbodda-powern](https://github.com/ssbodda-powern) for #529, "Editor text renders noticeably thinner and lighter than VS Code on macOS (Font Smoothing & Variable Font Weight)", #534, "Remember cursor/window position when switching views", and #536, "Support for Snippets".
-- [@mofoni](https://github.com/mofoni) for #542, "LLM-Panel glitching out while task is running".
-- [@SungManhin](https://github.com/SungManhin) for #543, "Support source–PDF navigation when the PDF is opened in a separate window".
-- Jack Wu ([@a-green-hand-jack](https://github.com/a-green-hand-jack)) for #465, "RFC: Review AI edits on the compiled PDF, change by change", and #476, "feat: annotate the PDF preview and send annotations to the assistant".
-- PJ-Pandalin ([@Pandalin98](https://github.com/Pandalin98)) for #531, "feat(agent): configurable execution budgets for the built-in assistant".
 
 ### Added
 
 - Snippets for LaTeX, Typst, Markdown and BibTeX. Type a trigger and pick it from the completion list, press Tab, or let it expand as you type. Settings > Snippets lists every snippet, with a form to write your own and a box to try one before you save it. While you type a trigger, a hint names the snippet Tab will insert, and a snippet hint always wins over an AI suggestion. Tab moves through a snippet's fields. A field can follow another one, like a label that follows the caption, or list the project's images, labels and citation keys. The Fast math packs add Castel-style math shortcuts such as `//` for a fraction. Turn them on from the editor toolbar. Save as snippet turns a selection into a snippet, and Insert snippet in the command palette lists them all. Your snippets are JSON files in VS Code's format, and VS Code snippet files can be imported.
+
+  ![The New snippet form with a figure snippet whose fields show as chips, and the Try it box expanding the fig trigger.](https://cdn.oleafly.com/images/changelog/0.4.14/snippets-1024.webp)
 - Turn limits for the Oleafly agent in Settings > AI Assistant > Instructions. Steps per turn goes up to 2,000 for long tasks, and above 50 a turn can run for 8 hours. You can also cap the output tokens of each reply and set a token limit for the whole turn. That count includes subagents and is estimated when a provider doesn't report usage, and a turn that stops on it says so in the chat. Empty fields keep the current defaults.
 - AI completions suggest how to continue a line while you write. Turn them on in Settings > Experimentation, and when you pause typing in a LaTeX, Typst or Markdown file, a continuation appears in dim text after the cursor. Press Tab to accept it, or press Escape or keep typing to dismiss it. Words show up as the model writes them. Typing the same letters keeps the rest of the suggestion, a backspace brings an earlier one back at once, and the next suggestion is fetched ahead, so Tab shows it straight away. Pick the model in Settings > AI Assistant > Instructions. A fast or local model answers quickest. Suggestions need an API provider, since CLI agents aren't used for them, and they don't show in Visual mode. Each request sends about 5,000 characters before the cursor and 1,000 after it to that model.
 - A project can hold more than one format. With Follow the open file under Compile target, a Markdown, Typst or Quarto document open in a LaTeX project compiles with its own engine, and so does a complete LaTeX document in a Quarto, Typst or Markdown project. The main document and the project's settings stay as they are, so a LaTeX paper can keep its meeting notes in Markdown and its slides in Quarto. README, CHANGELOG, LICENSE, AGENTS.md and CLAUDE.md files still compile the main document, and so does a file another document includes or imports. Code only runs for the main document, so a notebook compiled this way that needs its code run offers to become the main document. Click-to-jump between source and PDF works for documents in the project's own format.
 - Change main document in the compile menu lists every document in the project. Pick one in another format and the project switches to that format. Set as main document in the file tree now takes any document too, in library projects as well as opened folders.
 - Visual mode has its own settings in Settings > Appearance > Visual mode. Pick a typeface or any installed font, the text size, line height, paragraph spacing, a first-line indent, justified text, the line width, and the font, size and color of headings. A preview next to the options changes as you go. The settings cover LaTeX and Typst, and a switch gives Markdown in Visual mode the same look. In Visual mode, the settings button above the editor opens this tab, and Visual mode settings in the command palette opens it from anywhere, Zen mode included.
+
+  ![The Visual mode tab of Settings, Appearance, with typeface choices and a live preview of a heading and two paragraphs.](https://cdn.oleafly.com/images/changelog/0.4.14/visual-1024.webp)
 - LaTeX compiles follow the open file. A file with its own `\documentclass` compiles by itself, and a chapter compiles the document that includes it. A paper, its supplement and a response letter can share a project without Set as main document or `% !TEX root` comments. Other files compile the main document, and while a `.bib` file or an image is open, Oleafly keeps compiling the last document. To always compile the main document, pick Always the main document under Compile target in the compile menu.
 - Right-click a file or folder in the file tree to copy its full path or its path inside the project, or to show it in Finder, File Explorer or your file manager. Editor tabs have the same items. Right-click the empty part of the tree to copy or show the project folder.
 - When characters are missing from the PDF because the default font, Latin Modern, doesn't have them, the Logs panel offers a setup for New Computer Modern, which looks nearly the same and has them. It only changes the text font, so math stays as it is.
 - pdfLaTeX's "Unicode character ... not set up for use with LaTeX" error has a plain explanation.
 - Projects on the latexmk engine can now compile with PhiTeX, if you have it installed. Turn on PhiTeX engine in Settings > Experimentation, and pdfLaTeX and XeLaTeX projects build with `phitex build`. Click-to-jump between source and PDF works as before. LuaLaTeX projects, and computers without PhiTeX, keep using latexmk. If your own PhiTeX settings fetch packages from Shelf, Oleafly's compiles do too, and offline mode limits them to packages you've already downloaded.
 - Preflight has a Writing style check for LaTeX papers. It finds slips reviewers notice: a missing space before a parenthesis, a citation without `~`, straight quotes, a citation in the abstract, an equation with no closing punctuation, a table caption below its table, and a name typed out when you defined a macro for it. Most findings have a Fix button, and Fix all applies them at once. The same checks underline the source as you type, and a switch in the check turns the underlines off for a project.
+
+  ![The Writing style check in the Preflight panel with a style score of 98 and a finding about an equation, next to that equation in methods.tex.](https://cdn.oleafly.com/images/changelog/0.4.14/style-1024.webp)
 - Choose a writing style for the project in that check. CVPR-style adds Table written in full, numbered equations and floats at the top of the page, and Oleafly picks it by itself when the project loads cvpr.sty or a sibling style.
 - Select text, right-click and choose Make a style rule to add your own find-and-fix rule. Oleafly shows how many places it matches before you save it. Rules are saved in project.json, so your coauthors get them too.
 - The Writing style check also finds a bold value in a results table that isn't the best in its column, one name spelled several ways (its fix defines a macro and uses it everywhere), a symbol defined with two meanings, and promises like "see the supplementary material" with no reference behind them. Put the reviews in a reviews.md file and each point shows up at the table, figure, equation or section it mentions.
@@ -301,6 +306,8 @@ If Oleafly is helping with your research, a thesis or a course you teach, I'd re
 - The figure dialog has a Grid tab for LaTeX. Pick several images, set the columns, headers and row labels, and drag a zoom box on the first image to add an enlarged inset to every image. Editing a grid image in Visual mode opens the whole grid again.
 - The command palette has Notation table, which builds a table of the symbols you define in the text, and Add chapter from another project, which copies a paper into a thesis as a chapter with its figures, definitions and bibliography and renames macros and labels that clash.
 - Settings > Appearance has a Theme picker under Appearance. Pick one theme for light mode and one for dark mode. Light mode has Oleafly, Charcoal, Ink, Quiet gray, Atom One Light, GitHub Light and Islands Light. Dark mode has Oleafly, Charcoal, Ink and Quiet gray too, plus One Dark Pro, One Dark Pro Darker, One Dark Pro Flat, GitHub Dark, Islands Dark, JetBrains Dark and Darcula. A theme sets the colors of the whole app, menus and dialogs included, and how round the corners are. Anything you set in Theme customization still wins. The accent colors now start with Theme accent, which follows the theme you picked, and any other accent you choose replaces it.
+
+  ![The Theme section of Settings, Appearance in the light theme, with a row of light themes and a row of dark themes and Oleafly picked in both.](https://cdn.oleafly.com/images/changelog/0.4.14/themes-1024.webp)
 - Notes have an outline rail like the source editor's: a short mark for each heading at the right edge of the note, with the section you're reading highlighted. Hover over it or click it to see the headings, and pick one to go there. It stays hidden when a note has fewer than two headings or no room beside the text.
 - PDF dark mode has a third choice in Settings > Appearance > PDF Preview: Match app theme. Pages go dark when the app does and look as printed again when it turns light, so dark mode at night no longer needs a second click in the PDF toolbar. Dark pages use the dark theme's page colors, which means One Dark Pro gets a One Dark page. If you picked a light tint such as sepia for light mode, light mode keeps it. Clicking the invert button in the preview toolbar sets the choice to On or Off. Off is still the default.
 - Quick capture can stay ready all the time. Turn on Keep quick capture ready in Settings > Keyboard Shortcuts and Oleafly opens in the background when you sign in. Closing the window leaves Oleafly in the menu bar on macOS, or in the system tray on Windows and Linux, so the shortcut keeps working. The icon's menu has Quick capture, Open Oleafly and Quit. Linux desktops without tray support get no icon.
@@ -430,21 +437,31 @@ If Oleafly is helping with your research, a thesis or a course you teach, I'd re
 - A `\label` with braces in it, such as `\label{sec:\textit{a}}`, no longer stops the compile with an unmatched brace.
 - Moving or deleting an open file outside Oleafly closes its tab. The tab used to stay open with the old text, and saving it brought the file back at its old place. Unsaved edits are kept and saved where the file was.
 
+<details>
+<summary>Thanks</summary>
+
+- Yuji Catadori ([@qgrav](https://github.com/qgrav)) for #484, "Support PhiTeX as a LaTeX engine".
+- Teng Qin ([@palmtenor](https://github.com/palmtenor)) for #428, "Incorrect regex causes missing Typst section from Document Outline", #429, "Have section number for Typst Document Outline", and #541, "Consistent handling of the page number field".
+- [@Floresiensis](https://github.com/Floresiensis) for #485, "Visual mode: change font and other settings".
+- Angelk90 ([@Angelk90](https://github.com/Angelk90)) for #494, "Restoring an older version does not update the version indicator".
+- Masum ([@masumeee](https://github.com/masumeee)) for #487, "Custom AI Instructions and Reusable Setup Commands for Editing".
+- Xavier S. Zhou ([@Xiao0219](https://github.com/Xiao0219)) for #505, "PDF dark mode: add a 'follow appearance mode' option so the PDF darkens with the app theme", #506, "PDF dark mode: vector figures (\includegraphics PDFs / Form XObjects) still invert; extend the figure-preserving layer to them", #509, "File tree: add Copy Path / Copy Relative Path to the context menu", and #510, "Compile target should follow the active file".
+- Roberto Di Remigio Eikås ([@robertodr](https://github.com/robertodr)) for #470, "Support explicitly configured, externally managed TexLab and Tinymist".
+- Richard (Dien Giau) Bui ([@diengiau](https://github.com/diengiau)) for #515, "Not Allow to Change Project Type (Engine)".
+- Faisal Albasu ([@albas99](https://github.com/albas99)) for #518, "Remember previous window state on launch".
+- [@ssbodda-powern](https://github.com/ssbodda-powern) for #529, "Editor text renders noticeably thinner and lighter than VS Code on macOS (Font Smoothing & Variable Font Weight)", #534, "Remember cursor/window position when switching views", and #536, "Support for Snippets".
+- [@mofoni](https://github.com/mofoni) for #542, "LLM-Panel glitching out while task is running".
+- [@SungManhin](https://github.com/SungManhin) for #543, "Support source–PDF navigation when the PDF is opened in a separate window".
+- Jack Wu ([@a-green-hand-jack](https://github.com/a-green-hand-jack)) for #465, "RFC: Review AI edits on the compiled PDF, change by change", and #476, "feat: annotate the PDF preview and send annotations to the assistant".
+- PJ-Pandalin ([@Pandalin98](https://github.com/Pandalin98)) for #531, "feat(agent): configurable execution budgets for the built-in assistant".
+
+</details>
+
 ## [0.4.13] - 2026-11-20
 
+![A CSV file of single-cell measurements open as a table in Oleafly, sorted by pulses per hour, with the file tree on the left.](https://cdn.oleafly.com/images/changelog/0.4.13/cover-1024.webp)
+
 If you use Oleafly for your research, a thesis or a course, add a line to [Who's using Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502) with where you use it and what for.
-
-### Thanks
-
-- Teng Qin ([@palmtenor](https://github.com/palmtenor)) for #435, "feat: number LaTeX headings in the outline", #463, "test(collab): isolate live pump tests", and #469, "test: run Rust tests with `nextest`".
-- Jianx ([@Jianxinnn](https://github.com/Jianxinnn)) for #493, "fix: resolve local images in Markdown visual editor".
-- Marlon Luís de Col ([@marlondecol](https://github.com/marlondecol)) for #437, "Add built-in llama.cpp provider support".
-- nahuelcostac ([@nahuelcostac](https://github.com/nahuelcostac)) for #458, "Add real-time co-editing with an online LaTeX service".
-- ForbesHu ([@ForbesHu](https://github.com/ForbesHu)) for #466, "Support auto curly brackets for super- and sub-scripts".
-- Xavier S. Zhou ([@Xiao0219](https://github.com/Xiao0219)) for #489, "PDF dark mode: pure-black inverted page is harsh, make it theme-aware (e.g. One Dark) or configurable".
-- Andre Farias ([@andrefarias1](https://github.com/andrefarias1)) for #452, "Compile fails on Windows before LaTeX starts: injected latexmk Perl code breaks on `/^\\glossaryentry/` ("Unterminated \g... pattern in regex")".
-- gangaveg88-png ([@gangaveg88-png](https://github.com/gangaveg88-png)) for #474, "Quarto engine not showing".
-- Roberto Di Remigio Eikås ([@robertodr](https://github.com/robertodr)) for #488, "Bundled skill names violate Agent Skills naming rules and trigger Pi startup warnings".
 
 ### Added
 
@@ -457,6 +474,8 @@ If you use Oleafly for your research, a thesis or a course, add a line to [Who's
 - HTML files have Code, Preview and Split modes, like Markdown. The preview shows the page as a browser would, with its images, styles and scripts from the project, and reloads each time you save. Links to other sites open in your browser. The preview can't open hidden files and folders in the project, and it loads nothing from other websites, so a page that pulls scripts or fonts from a CDN shows without them.
 - The source editor highlights HTML, JavaScript, TypeScript, JSX, TSX, Python, R, Julia and SCSS files. Before, they showed as plain text.
 - `.bib` files have a Preview mode too: a searchable list of the references in the file, with title, authors, year and venue. Pick one to see its entry in the source beside the list.
+
+  ![refs.bib with the source on the left and the reference list on the right filtered by ERK, the picked entry highlighted in the source.](https://cdn.oleafly.com/images/changelog/0.4.13/bib-1024.webp)
 - CSV and TSV files open as a table in Preview, with filtering, sorting by column and a summary of each number column, and Excel or OpenDocument spreadsheets (`.xlsx`, `.xls`, `.ods`) open straight into that table instead of as unreadable text.
 - Images can be zoomed with the buttons in the corner, a pinch or Ctrl-scroll (Cmd-scroll on a Mac), and each image keeps its zoom and scroll position while the app is open.
 - A PDF you open from the file tree has the same toolbar as the compiled PDF preview: page numbers, zoom and fit, search, the PDF's outline, page layout, rotation, dark mode and full screen. It opens fitted to the width and remembers the page you were on.
@@ -464,6 +483,8 @@ If you use Oleafly for your research, a thesis or a course, add a line to [Who's
 - Whiteboards. Name a file `something.excalidraw` and it opens in the editor as an Excalidraw canvas, where you can sketch diagrams and figures by hand. What you draw is saved to the file a moment after you stop, and changes made to the file from outside show up on the board. The board follows the app's theme and language, works offline with its handwriting fonts built in, and opens where you left it while the app is running.
 - The outline numbers LaTeX headings from the last successful compile. Starred headings stay unnumbered, and after an edit a number can be out of date or missing until you compile again.
 - Settings has a Logs section, between Experimentation and Help. It lists what the app recorded, newest first and grouped by day, with a search box and tabs for warnings and errors. Click an entry to see everything it recorded and copy it. You can export the logs to a zip, open the log folder or clear them. Entries now survive a restart, and project IDs, file names and prompts are never written to disk or included in an export. When the same error comes in a burst, it's recorded once, followed by a line saying how many more came in the next 10 seconds. A build that stops on errors in your document shows as a warning, so the Errors tab keeps to failures in Oleafly and its engines. Reloading the window doesn't log errors for views that were still loading, and a PDF that a stopped build left half-written is skipped rather than reported as broken.
+
+  ![Settings, Logs with four build entries, the newest opened to show its fields, two of them marked private and left out of exports.](https://cdn.oleafly.com/images/changelog/0.4.13/logs-1024.webp)
 - In LaTeX math, typing a second letter or digit after `^` or `_` wraps the script in braces: `x^10` becomes `x^{10}` and `x_ij` becomes `x_{ij}`. More letters and digits go inside the braces, and anything else steps past the closing one. In Typst only a leading sign is grouped, so `x^-1` becomes `x^(-1)`. Turn it off in Settings > Appearance > Editor > Brace subscripts and superscripts.
 - The Markdown toolbar in Code mode has the same buttons as Visual mode and writes the same Markdown. When the pane is narrow, groups of buttons fold into a ⋯ menu.
 - Underline, strikethrough, highlight, text colour, superscript and subscript in Markdown now show up when you build a PDF.
@@ -477,6 +498,8 @@ If you use Oleafly for your research, a thesis or a course, add a line to [Who's
 - A project opens with the sidebar just wide enough for seven view icons, and the sidebar comes back at that width each time you show it. When more views are turned on than fit, the last spot holds a More button with the rest, in the order you arranged them, and widening the sidebar brings them back onto the rail.
 - File and folder icons now use the app's chart colours, one for each family of files, with a lightly tinted body. Folders and archives are amber, LaTeX, class and settings files blue, Typst green, Markdown and bibliographies purple, PDFs red, images and whiteboards pink, spreadsheets dark green, and code and slide decks orange. Files Oleafly doesn't recognise stay grey. If you'd rather read a file's type than its icon, switch to type badges in Settings > Appearance > Project: a short label such as TEX or PDF, in the same colour.
 - PDF dark mode draws pages in your theme's colors instead of pure black. In the dark theme a page takes the theme's panel color and panel text color, so a theme like One Dark gets a page that matches it. Only the pages change now: the space around them, search highlights and messages keep the app's colors, and the light frame dark mode used to leave around each page is gone.
+
+  ![results.tex beside the compiled PDF in dark mode, with pages in the dark theme's colors and the pulse plot in its own colors.](https://cdn.oleafly.com/images/changelog/0.4.13/pdf-dark-1024.webp)
 - In PDF dark mode, photos, screenshots and other pictures on a page keep their own colors instead of turning into negatives. Text and charts drawn as lines and shapes still follow the dark page. A scanned page, which is one big picture, goes dark as before.
 - You can pick the dark page and text colors under the PDF dark mode switch in Settings > Appearance > PDF Preview. They're in Theme customization too, so a theme file can set them as `pdf-dark-page` and `pdf-dark-text`, and the light and dark themes each keep their own pair. A light page with dark text gives you a tinted page, such as sepia, instead of an inverted one.
 - The collaboration server copies its database to `<db>.before-upgrade` before it upgrades it.
@@ -517,6 +540,21 @@ If you use Oleafly for your research, a thesis or a course, add a line to [Who's
 - The collaboration server now sends email with lettre 0.11.24. Version 0.11.23 had six security advisories (RUSTSEC-2026-0560 to RUSTSEC-2026-0565). An attacker on the network could forge the mail server's replies over STARTTLS or an unencrypted connection, and a bare line break in a message let a sender inject SMTP commands. Mail to an address with a quoted local part could reach someone else, and a malformed reply or display name made the mail code panic or buffer a reply without limit.
 - On a collaboration server, editors can no longer change another member's comment. Reactions must be an emoji, with at most 20 per person per message, and a mention list stops at 100 names.
 - A log export without private details now also removes home folder paths, URL queries and tokens.
+
+<details>
+<summary>Thanks</summary>
+
+- Teng Qin ([@palmtenor](https://github.com/palmtenor)) for #435, "feat: number LaTeX headings in the outline", #463, "test(collab): isolate live pump tests", and #469, "test: run Rust tests with `nextest`".
+- Jianx ([@Jianxinnn](https://github.com/Jianxinnn)) for #493, "fix: resolve local images in Markdown visual editor".
+- Marlon Luís de Col ([@marlondecol](https://github.com/marlondecol)) for #437, "Add built-in llama.cpp provider support".
+- nahuelcostac ([@nahuelcostac](https://github.com/nahuelcostac)) for #458, "Add real-time co-editing with an online LaTeX service".
+- ForbesHu ([@ForbesHu](https://github.com/ForbesHu)) for #466, "Support auto curly brackets for super- and sub-scripts".
+- Xavier S. Zhou ([@Xiao0219](https://github.com/Xiao0219)) for #489, "PDF dark mode: pure-black inverted page is harsh, make it theme-aware (e.g. One Dark) or configurable".
+- Andre Farias ([@andrefarias1](https://github.com/andrefarias1)) for #452, "Compile fails on Windows before LaTeX starts: injected latexmk Perl code breaks on `/^\\glossaryentry/` ("Unterminated \g... pattern in regex")".
+- gangaveg88-png ([@gangaveg88-png](https://github.com/gangaveg88-png)) for #474, "Quarto engine not showing".
+- Roberto Di Remigio Eikås ([@robertodr](https://github.com/robertodr)) for #488, "Bundled skill names violate Agent Skills naming rules and trigger Pi startup warnings".
+
+</details>
 
 ## [0.4.12] - 2026-11-12
 
