@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
+![The Oleafly workspace with the editor, the PDF and the assistant open side by side, each with its own button in the top bar, and the status line along the bottom.](https://cdn.oleafly.com/images/changelog/0.5.0/cover-1024.webp)
+
 ### Added
 
 - Persian, Arabic, Hebrew and other right-to-left text now starts at the right edge, line by line, with nothing to turn on. It works in LaTeX, Typst and Markdown, in Code and Visual view, and in diffs, notes, comments and the assistant's chat. A line that opens with `\section` or `\item` goes by the words after the command, and commands, math and citation keys still read left to right inside it.
+
+  ![A LaTeX file with a Persian abstract whose lines start at the right edge, with a citation and a formula inside them, above an English abstract that starts at the left.](https://cdn.oleafly.com/images/changelog/0.5.0/rtl-1024.webp)
 - GitHub Copilot is now a built-in agent. Oleafly runs `copilot --acp` from your
   own install of GitHub Copilot CLI, and you sign in with your GitHub account
   through `copilot login`. You get the models your Copilot plan includes. Pick
@@ -29,11 +35,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The code editor has a status line along its bottom edge. The left side shows the line and column, and the errors, warnings and info messages of the last compile. The middle shows the word count, plus spelling and proofreading counts when there are any. The right side shows the engine, the indent size and UTF-8. Click the position to go to a line, the problems to open the Logs view, the word count to open Project info, Spelling or Proofreading to jump to the next issue, the engine to open the compile options, and Spaces to choose 2, 4 or 8. In a narrow pane the items that don't fit move into a More menu.
 - Go to line is a small box in Oleafly's own style instead of the editor's built-in bar. It opens from the status line, with Ctrl+G, or with Ctrl+Alt+G (Cmd+Alt+G on a Mac), and takes a line (`42`), a line and column (`42:7`), a move (`+5` or `-5`) or a share of the file (`50%`).
 - Generate a template is a chat with the assistant. Choose what you are making (Paper, Report, CV, Letter, Slides, Poster, Newsletter or Something else), then the format and a few details, and watch the request build up as you click. On Review you can rewrite the request and attach a sample PDF or a journal's guidelines before you send it. Drafts show on the left as Preview or Code, one numbered version each, and the chat stays on the right, where the assistant offers next steps as buttons or asks you a question. A draft that doesn't compile offers Fix it and Show log. Nothing is saved until you choose Save template or Use template, and closing with unsaved work asks first.
+
+  ![Generate a template on its Details step, with LaTeX, two columns, keywords and a note chosen, and the request built from them shown below.](https://cdn.oleafly.com/images/changelog/0.5.0/template-1024.webp)
 - Settings > AI Assistant > Tools has a new Assistant tools section that lists every tool the assistant can use. Tools sit in groups that fold, such as Files, Research and Figures, plus one group for each MCP server. Each tool and each group has a switch, one switch beside the Filter tools field turns everything on or off, and a tool that asks before it runs is marked. The Tools button in the assistant opens this tab. It replaces the Tools dialog and the tools table under Instructions.
+- Ask AI on a selection opens the assistant's own composer under it, with the model picker, the effort control, your saved instructions and quick actions: Improve, Fix grammar, Shorter, Longer, Paraphrase, Translate, Fix the source and Find references. A short edit marks the changed words in the text with Accept and Reject. A long one opens Original and Revised side by side, and every refine keeps a version you can go back to.
+
+  ![The Ask AI composer open under a selected sentence of an abstract, with the model picker and quick actions such as Improve writing and Find references.](https://cdn.oleafly.com/images/changelog/0.5.0/ask-ai-1024.webp)
+- Find references in Ask AI turns the selection into a search, looks it up in the literature sources and adds the papers you pick to the `.bib` file, with one citation at the end of the selection.
+- The command palette (Cmd+K) is rebuilt. Favorites and recent commands come first, groups have headings, and shortcuts and slash commands show as keycaps. Cmd+K inside the palette opens the actions for the selected command: run it, add it to favorites, copy its name or change its shortcut. A command with choices opens a page of them, and Backspace or Escape goes back. The palette also finds documents, and the Library's Search button opens it.
+
+  ![The command palette with Open Diagram Composer selected and its actions open beside it: Run command, Add to favorites, Copy command name and Change keyboard shortcut.](https://cdn.oleafly.com/images/changelog/0.5.0/palette-1024.webp)
+- New palette commands change the app theme, the editor theme, the accent colour and the language, cycle through the themes, zoom, change the font size, switch the layout, show or hide the assistant, turn line wrap on or off, open a settings section, open a recent project and go back to the library.
+- Insert figure searches your project's images by file or folder name. Each tile shows the whole file name with its folder under it, the dialog keeps one size on both tabs, and the Grid tab sets its columns with a slider and shows the LaTeX it writes beside the grid.
+- Linked folders is a sidebar section of its own beside Explorer, Outline and Structure. A file in it opens in a read-only tab that stays out of autosave, indexing, compiles and collaboration.
+- New project has a shortcut: Cmd+N on a Mac, Ctrl+Alt+N on Windows and Linux.
 
 ### Changed
 
 - The PDF preview toolbar is one row in three parts: the Logs and PDF tabs on the left, the tools in the middle and PDF preview settings on the right. Every tool is on the bar while there is room. As the preview gets narrower, tools move into More preview controls in a fixed order, and Export, the outline, Search PDF and the page number stay longest. A tool that is on has a short coloured bar under it. The toolbar no longer wraps onto a second row.
+
+  ![The PDF preview's toolbar on one row, with the compile time on the Logs tab and the Export menu open: Download PDF, Save PDF to project, Sync PDF on compiles and Copy output path.](https://cdn.oleafly.com/images/changelog/0.5.0/pdf-toolbar-1024.webp)
 - The Logs tab carries the result of the last compile in a small badge: the time it took in green, the time in amber when there were warnings, or Failed in red. The separate status text and the count of log entries are gone.
 - The page number is one control with Previous, the page field, the total and Next. In a two-page spread Previous and Next move two pages.
 - Annotations is one button with its count in a corner badge. The first click shows the boxes and pins and opens the list. Closing the list leaves them on the page, and clicking Annotations again takes them off. Hide annotations is gone.
@@ -60,6 +81,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shortcut hints in menus and on the annotation card's buttons are smaller, and the Explorer's right-click menu grows to fit its longest row.
 - Checks that are expected to fail, such as Ollama not running, no longer add a line to Settings > Logs.
 - In the diagram editor's code view, Ctrl+Alt+G (Cmd+Alt+G on a Mac) no longer opens the built-in go to line bar.
+- Project info opens above the word count in the status line, the same way in every kind of file. The toolbars no longer have their own Project info button, and the dot that says the language service is still being set up sits on the word count.
+- In Visual view, Spelling and Proofreading in the status line take you to the next issue instead of opening Settings.
+- The More button on the editor, PDF and notes toolbars is a circled ellipsis and stays plain when a pressed control is folded into it. Checked rows in those menus, such as Fast math and the PDF page views, show the blue dot the Layout menu uses.
+- The Layout menu marks the current layout with a dot and has headings over the layouts and the saved layouts. Both switches to side by side on the first click, and a second click lets you choose side by side or stacked.
+- Ask AI's effort control starts at Low instead of an Auto that turned into Low, and keeps thinking on once you pick it. The effort slider adds one colour per level.
+- Add citation highlights the BibTeX it found, wraps long author lists and keeps the privacy note behind an info button beside the title. Clean up the bibliography explains in three steps what it will change, with Preview changes as the main button.
+- Dialogs open with the cursor in the marked field or the first text field, never on a button. Escape in a dialog's search field clears it first and closes the dialog on the next press.
+- In Notes the sidebar sits flush and slides in and out, tabs fill the tab row, the export menu shows file icons and the selection bubble says Ask AI.
+- Sidebar rows and section headers use the same blue tint as menus when you point at them, and the list, grid and table switch shows its choice in blue.
 
 ### Fixed
 
@@ -104,6 +134,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Dictionary counts ignored words on its Projects tab. It counted projects, so it could show 1 with nothing ignored.
 - Small switches such as Expands in the snippet editor no longer stretch across the whole row.
 - The globe on the Web search tab in Settings > Integrations turns white on the chosen tab, and the System, Light and Dark icons in Settings > Appearance are centred.
+- Clicking the empty part of the Ask AI panel no longer selects the whole document.
+- Choosing an option from a dropdown inside a popover, such as Document settings, no longer closes the popover.
+- Switching between editor groups no longer shifts the layout. Each group shows the toolbar, breadcrumbs and status line for its own file type.
+- The `.bib` view's bar stays on one line in a narrow pane.
+- Outline buttons no longer look black on a dialog in the dark theme.
 
 <details>
 <summary>Thanks</summary>
@@ -113,6 +148,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mr_World_AR ([@MrWorldAr](https://github.com/MrWorldAr)) for #634, "Dynamic RTL for text editor".
 - [@zhenghy-SDU](https://github.com/zhenghy-SDU) for #619, "多级文件夹多版本项目编译报错".
 - Jacopo ([@koryayo](https://github.com/koryayo)) for #610, "Unexpected Project Crashes on Apple Silicon and Excessive CPU Temperature on macOS".
+- [@masumeee](https://github.com/masumeee) for #641, "Quick AI Model Switching Feature".
+- Jacopo ([@koryayo](https://github.com/koryayo)) for #643, "Feature: Add a search bar to the image selection window".
 
 </details>
 
@@ -5344,7 +5381,8 @@ safer update workflow in this release takes effect after 0.4.0 is installed.
   compilation, SyncTeX, Git integration, GitHub sync, and bring-your-own-key AI
   assistance.
 
-[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.4.15...HEAD
+[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Oleafly/Oleafly/compare/v0.4.15...v0.5.0
 [0.4.15]: https://github.com/Oleafly/Oleafly/compare/v0.4.14...v0.4.15
 [0.4.14]: https://github.com/Oleafly/Oleafly/compare/v0.4.13...v0.4.14
 [0.4.13]: https://github.com/Oleafly/Oleafly/compare/v0.4.12...v0.4.13

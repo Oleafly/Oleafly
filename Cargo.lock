@@ -6448,7 +6448,7 @@ dependencies = [
 
 [[package]]
 name = "oleafly"
-version = "0.4.15"
+version = "0.5.0"
 dependencies = [
  "aes 0.9.3",
  "aho-corasick",
