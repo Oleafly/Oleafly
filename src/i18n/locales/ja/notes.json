@@ -163,7 +163,7 @@
   "document": {
     "writtenByAgent": "{{agent}} が作成",
     "writtenByYou": "自分が作成",
-    "askAgent": "エージェントに依頼",
+    "askAi": "AI に聞く",
     "addComment": "コメントを追加",
     "comments": "コメント",
     "addIcon": "アイコンを追加",

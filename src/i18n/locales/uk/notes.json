@@ -166,7 +166,7 @@
   "document": {
     "writtenByAgent": "Автор: {{agent}}",
     "writtenByYou": "Автор: ви",
-    "askAgent": "Запитати агента",
+    "askAi": "Запитати ШІ",
     "addComment": "Додати коментар",
     "comments": "Коментарі",
     "addIcon": "Додати значок",

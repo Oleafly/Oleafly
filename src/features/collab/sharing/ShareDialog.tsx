@@ -433,7 +433,7 @@ export function ShareDialog({ projectId }: Readonly<{ projectId: string }>) {
         </div>
         {project && isNoteProject(project) ? (
           <Tabs defaultValue="people" className="space-y-4">
-            <TabsList size="sm" fill>
+            <TabsList size="sm" className="mx-auto flex w-fit">
               <TabsTrigger value="people" data-testid="share-tab-people">
                 {t(($) => $.collab.publish.tabs.people)}
               </TabsTrigger>
@@ -441,10 +441,11 @@ export function ShareDialog({ projectId }: Readonly<{ projectId: string }>) {
                 {t(($) => $.collab.publish.tabs.publish)}
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="people" className="space-y-4">
+            <div className="grid [&>*]:[grid-area:1/1]">
+            <TabsContent forceMount value="people" className="space-y-4 data-[state=inactive]:invisible">
               {renderBody()}
             </TabsContent>
-            <TabsContent value="publish">
+            <TabsContent forceMount value="publish" className="data-[state=inactive]:invisible">
               {share === undefined && !shareError ? (
                 <LoadingState size="compact" label={t(($) => $.collab.share.loading)} />
               ) : (
@@ -457,6 +458,7 @@ export function ShareDialog({ projectId }: Readonly<{ projectId: string }>) {
                 />
               )}
             </TabsContent>
+            </div>
           </Tabs>
         ) : (
           renderBody()

@@ -2289,7 +2289,7 @@ describe("selection bubble", () => {
 
   it("opens below a selection at the top of the window", async () => {
     await openWithSelection(fakeData(), 20);
-    expect(bubbleButton(enNotes.document.askAgent)?.parentElement).toHaveStyle({ top: "44px", left: "48px" });
+    expect(bubbleButton(enNotes.document.askAi)?.parentElement).toHaveStyle({ top: "44px", left: "48px" });
   });
 
   it("quotes the selection with the Ask agent shortcut", async () => {
@@ -2324,7 +2324,7 @@ describe("selection bubble", () => {
     await frame();
     fireEvent.click(bubbleButton(enNotes.document.sendToPaper) as HTMLElement);
     expect(opened.onSendToPaper.mock.lastCall?.[0]).toMatch(/^Masks are sampled per pixel\.\n\n[-*] first step\n[-*] second step$/u);
-    fireEvent.click(bubbleButton(enNotes.document.askAgent) as HTMLElement);
+    fireEvent.click(bubbleButton(enNotes.document.askAi) as HTMLElement);
     expect(assistant.quote.mock.lastCall?.[0]).toBe(opened.onSendToPaper.mock.lastCall?.[0]);
   });
 
@@ -2332,7 +2332,7 @@ describe("selection bubble", () => {
     useShortcutStore.getState().setBinding("notesAskAgent", { key: "k", mod: true, shift: true });
     try {
       const { editor } = await openWithSelection(fakeData());
-      expect(bubbleButton(enNotes.document.askAgent)).toHaveTextContent("Ctrl+Shift+K");
+      expect(bubbleButton(enNotes.document.askAi)).toHaveTextContent("Ctrl+Shift+K");
       act(() => editor.view.focus());
       const old = new KeyboardEvent("keydown", { key: "j", ctrlKey: true, bubbles: true, cancelable: true });
       act(() => {
@@ -2417,13 +2417,13 @@ describe("selection bubble", () => {
     vi.spyOn(opened.editor.view, "coordsAtPos").mockReturnValue({ top: 200, bottom: 216, left: 48, right: 90 });
     select(opened.editor, "mask ratio");
     await frame();
-    expect(bubbleButton(enNotes.document.askAgent)).not.toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).not.toBeNull();
     expect(bubbleButton(enNotes.document.sendToPaper)).toBeNull();
   });
 
   it("hands the selection to the assistant as a quote", async () => {
     await openWithSelection(fakeData());
-    const ask = bubbleButton(enNotes.document.askAgent) as HTMLElement;
+    const ask = bubbleButton(enNotes.document.askAi) as HTMLElement;
     expect(fireEvent.mouseDown(ask)).toBe(false);
     fireEvent.click(ask);
     expect(assistant.quote).toHaveBeenCalledWith("mask ratio");
@@ -2434,7 +2434,7 @@ describe("selection bubble", () => {
     act(() => {
       editor.commands.setTextSelection(3);
     });
-    expect(bubbleButton(enNotes.document.askAgent)).toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).toBeNull();
   });
 
   it("hides for a selection of blank space", async () => {
@@ -2444,7 +2444,7 @@ describe("selection bubble", () => {
       editor.commands.setTextSelection({ from, to: from + 1 });
     });
     await frame();
-    expect(bubbleButton(enNotes.document.askAgent)).toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).toBeNull();
   });
 
   it("hides when the editor loses focus", async () => {
@@ -2452,7 +2452,7 @@ describe("selection bubble", () => {
     act(() => {
       fireEvent.blur(editor.view.dom);
     });
-    expect(bubbleButton(enNotes.document.askAgent)).toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).toBeNull();
   });
 
   it("formats the selection from labelled buttons that keep the selection, before the agent actions", async () => {
@@ -2470,7 +2470,7 @@ describe("selection bubble", () => {
       enEditor.toolbar.textColor,
       enNotes.toolbar.link,
     ]);
-    expect(names[7]).toContain(enNotes.document.askAgent);
+    expect(names[7]).toContain(enNotes.document.askAi);
     const bold = within(bubble).getByRole("button", { name: enEditor.toolbar.bold });
     expect(bold).toHaveAttribute("aria-pressed", "false");
     expect(fireEvent.mouseDown(bold)).toBe(false);
@@ -2484,7 +2484,7 @@ describe("selection bubble", () => {
     vi.spyOn(opened.editor.view, "coordsAtPos").mockReturnValue({ top: 200, bottom: 216, left: 48, right: 90 });
     select(opened.editor, "mask code");
     await frame();
-    expect(bubbleButton(enNotes.document.askAgent)).not.toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).not.toBeNull();
     expect(bubbleButton(enEditor.toolbar.bold)).toBeNull();
   });
 
@@ -2496,7 +2496,7 @@ describe("selection bubble", () => {
     });
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: enEditor.toolbar.textColors.green }));
     expect(editor.getAttributes("textColor").color).toBe("green!60!black");
-    expect(bubbleButton(enNotes.document.askAgent)).not.toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).not.toBeNull();
   });
 
   it("hides when the note scrolls", async () => {
@@ -2504,7 +2504,7 @@ describe("selection bubble", () => {
     act(() => {
       fireEvent.scroll(container.querySelector("[data-note-width]") as HTMLElement);
     });
-    expect(bubbleButton(enNotes.document.askAgent)).toBeNull();
+    expect(bubbleButton(enNotes.document.askAi)).toBeNull();
   });
 });
 
@@ -2652,7 +2652,7 @@ describe("find and replace", () => {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     });
     expect(editor.view.dom.querySelectorAll(".note-find-match-active")).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: enNotes.document.askAgent })).toBeNull();
+    expect(screen.queryByRole("button", { name: enNotes.document.askAi })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: enEditor.package.search.toggleReplace }));
     fireEvent.change(screen.getByRole("textbox", { name: enEditor.package.search.replace }), { target: { value: "gamma" } });
     fireEvent.click(screen.getByRole("button", { name: enEditor.package.search.replaceAllAction }));

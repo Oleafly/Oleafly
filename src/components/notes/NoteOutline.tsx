@@ -149,9 +149,9 @@ export function NoteOutline({ noteId, onOpenHeading }: Readonly<NoteOutlineProps
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={String(ALL_LEVELS)}>{t(($) => $.notes.graph.outline.allLevels)}</SelectItem>
+            <SelectItem indicator="dot" value={String(ALL_LEVELS)}>{t(($) => $.notes.graph.outline.allLevels)}</SelectItem>
             {LEVELS.map((level) => (
-              <SelectItem key={level} value={String(level)}>
+              <SelectItem key={level} indicator="dot" value={String(level)}>
                 {t(($) => $.notes.graph.outline.upTo, { level })}
               </SelectItem>
             ))}

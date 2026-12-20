@@ -164,7 +164,7 @@
   "document": {
     "writtenByAgent": "Written by {{agent}}",
     "writtenByYou": "Written by you",
-    "askAgent": "Ask agent",
+    "askAi": "Ask AI",
     "addComment": "Add comment",
     "comments": "Comments",
     "addIcon": "Add icon",

@@ -165,7 +165,7 @@
   "document": {
     "writtenByAgent": "Rédigé par {{agent}}",
     "writtenByYou": "Rédigé par vous",
-    "askAgent": "Demander à l'agent",
+    "askAi": "Demander à l'IA",
     "addComment": "Ajouter un commentaire",
     "comments": "Commentaires",
     "addIcon": "Ajouter une icône",

@@ -166,7 +166,7 @@
   "document": {
     "writtenByAgent": "Autor: {{agent}}",
     "writtenByYou": "Autor: Ty",
-    "askAgent": "Zapytaj agenta",
+    "askAi": "Zapytaj AI",
     "addComment": "Dodaj komentarz",
     "comments": "Komentarze",
     "addIcon": "Dodaj ikonę",

@@ -667,6 +667,7 @@ export function Library() {
         <LayoutToggle
           value={projectLayout}
           onChange={setProjectLayout}
+          tone="primary"
           className={cn(CHROME_GLASS, (isWindows || isLinux) && "mr-3")}
         />
       ) : null}

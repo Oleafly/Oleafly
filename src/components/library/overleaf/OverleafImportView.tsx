@@ -286,7 +286,7 @@ function PickerToolbar({
           </button>
         ))}
       </fieldset>
-      <LayoutToggle value={layout} onChange={setLayout} className="border p-0.5" />
+      <LayoutToggle value={layout} onChange={setLayout} tone="primary" className="border p-0.5" />
     </div>
   );
 }

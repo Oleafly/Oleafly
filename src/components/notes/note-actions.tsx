@@ -1,4 +1,5 @@
 import { Bookmark, BookmarkX, Copy, FileDiff, FileOutput, History, LayoutTemplate, Link, Link2, MessageSquareDiff, PanelsTopLeft, Pencil, Share2, Trash2 } from "lucide-react";
+import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
 import type { TFunction } from "i18next";
 import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -126,12 +127,18 @@ export function NoteExportItems({ kit, actions }: Readonly<{ kit: MenuKit; actio
     <>
       {exportAs &&
         EXPORT_CHOICES.map((choice) => (
-          <Item key={choice} onSelect={() => exportAs(choice)}>
+          <Item key={choice} className={MENU_ITEM} onSelect={() => exportAs(choice)}>
+            <FileTypeIcon kind={fileTypeIconKind(choice)} className="text-muted-foreground" />
             {t(($) => $.notes.library.menu.exportAs[choice])}
           </Item>
         ))}
       {exportAs && copyMarkdown && <Separator />}
-      {copyMarkdown && <Item onSelect={copyMarkdown}>{t(($) => $.notes.library.menu.copyMarkdown)}</Item>}
+      {copyMarkdown && (
+        <Item className={MENU_ITEM} onSelect={copyMarkdown}>
+          <Copy aria-hidden className="text-muted-foreground" />
+          {t(($) => $.notes.library.menu.copyMarkdown)}
+        </Item>
+      )}
     </>
   );
 }

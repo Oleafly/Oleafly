@@ -165,7 +165,7 @@
   "document": {
     "writtenByAgent": "Scrisă de {{agent}}",
     "writtenByYou": "Scrisă de tine",
-    "askAgent": "Întreabă agentul",
+    "askAi": "Întreabă AI",
     "addComment": "Adaugă comentariu",
     "comments": "Comentarii",
     "addIcon": "Adaugă o pictogramă",
