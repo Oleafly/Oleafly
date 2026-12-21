@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Cards for Typst function forms look like the cards in Settings, with the same border, fields, select and switch, and Clear is plain text until you point at it.
 
+### Fixed
+
+- With spelling and grammar both off, the editor now marks the line a failed compile points at, and clears the mark once the document compiles. Before, neither showed until you typed. A Preflight mark also goes away as soon as you ignore the finding or turn off Preflight hints.
+- The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
+
 ## [0.5.0] - 2026-12-20
 
 ![The Oleafly workspace with the editor, the PDF and the assistant open side by side, each with its own button in the top bar, and the status line along the bottom.](https://cdn.oleafly.com/images/changelog/0.5.0/cover-1024.webp)

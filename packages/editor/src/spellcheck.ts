@@ -1334,6 +1334,7 @@ export function diagnosticPresentationExtensions(): Extension[] {
         }
       });
     }),
+    linter(null, { needsRefresh }),
     lintGutter({ tooltipFilter: noLintTooltip }),
     tooltips({ position: "fixed", parent: document.body }),
     diagnosticCardTooltip(),

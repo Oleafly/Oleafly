@@ -291,7 +291,7 @@ function fileNodeForProject(
     });
   }
 
-  const status = hierarchyNode?.status ?? fileData?.status ?? "error";
+  const status = hierarchyNode?.status ?? fileData?.status;
   const nonFatalTone: IntelligenceNodeTone =
     status === "partial" ? "warning" : "default";
   const statusTone: IntelligenceNodeTone =
