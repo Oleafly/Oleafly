@@ -29,7 +29,10 @@ describe("the forms theme", () => {
     }
   });
 
-  it("takes its colours from the editor's theme, which can differ from the app's light or dark mode", () => {
+  it("draws the card and its fields like a Settings card, never from the page's own text and background", () => {
+    const spec = typstFormsThemeSpec as unknown as Record<string, Record<string, string>>;
+    expect(spec[".ofl-visual-form-card"]).toMatchObject({ backgroundColor: "var(--card)", color: "var(--card-foreground)" });
+    expect(spec[".ofl-visual-form-input"]).toMatchObject({ border: "1px solid var(--input)", backgroundColor: "var(--field)" });
     for (const [selector, rules] of ruleEntries(typstFormsThemeSpec)) {
       for (const value of Object.values(rules)) {
         expect(String(value), selector).not.toMatch(/var\(--(?:foreground|background)\)/u);
