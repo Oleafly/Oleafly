@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeProjectFile } from "@/lib/project-intelligence/analyze-file";
-import { assembleProjectIntelligence } from "@/lib/project-intelligence/assemble";
+import { assembleProjectIntelligence, unreadableFileIntelligence } from "@/lib/project-intelligence/assemble";
 import type {
   IntelligenceTreeNode,
 } from "@/components/layout/IntelligenceTree";
@@ -20,6 +20,7 @@ const intelligence = enWorkspace.intelligence;
 function snapshot(
   sources: Readonly<Record<string, string>>,
   mainDocument = "main.tex",
+  unread: readonly string[] = [],
 ): ProjectIntelligenceSnapshot {
   const files = Object.fromEntries(
     Object.entries(sources).map(([file, source]) => [
@@ -27,10 +28,14 @@ function snapshot(
       analyzeProjectFile(file, source, 1),
     ]),
   );
+  for (const file of unread) {
+    const analysis = unreadableFileIntelligence(file, 1);
+    if (analysis) files[file] = analysis;
+  }
   return assembleProjectIntelligence({
     identity: { projectId: "p", projectRevision: 1, requestGeneration: 1 },
     files,
-    knownFiles: Object.keys(sources),
+    knownFiles: [...Object.keys(sources), ...unread],
     mainDocument,
     stats: {
       fileCount: Object.keys(files).length,
@@ -246,6 +251,28 @@ describe("project issue count", () => {
 });
 
 describe("project structure edge cases", () => {
+  it("marks only sources that could not be read, not figures and other files that were found", () => {
+    const main = String.raw`\documentclass{article}
+\begin{document}
+\input{figures/cascade.tikz}
+\includegraphics{figures/pulses.pdf}
+\input{locked}
+\end{document}`;
+    const nodes = flatten(
+      buildProjectStructureNodes(
+        snapshot({ "main.tex": main }, "main.tex", ["figures/cascade.tikz", "figures/pulses.pdf", "locked.tex"]),
+      ),
+    );
+    const file = (path: string) => {
+      const node = nodes.find((candidate) => candidate.kind === "file" && candidate.description === path);
+      return [node?.badge, node?.tone];
+    };
+
+    expect(file("figures/cascade.tikz")).toEqual([undefined, "default"]);
+    expect(file("figures/pulses.pdf")).toEqual([undefined, "default"]);
+    expect(file("locked.tex")).toEqual(["unreadable", "danger"]);
+  });
+
   it("marks an include that loops back to an open file as a cycle", () => {
     const looping = snapshot({
       "main.tex": String.raw`\begin{document}

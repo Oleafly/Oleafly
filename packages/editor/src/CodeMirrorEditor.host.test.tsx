@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { forEachDiagnostic, linter } from "@codemirror/lint";
+import type { Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { act, cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
@@ -23,6 +25,7 @@ interface HostState {
   files: Record<string, string>;
   settings: Settings;
   version: number;
+  lintRevision: number;
 }
 
 const SETTINGS: Settings = {
@@ -63,13 +66,14 @@ function installSpellHost(): void {
   });
 }
 
-async function mountEditor(initial: Partial<HostState> = {}, setMathPreview = vi.fn(), active = true) {
+async function mountEditor(initial: Partial<HostState> = {}, setMathPreview = vi.fn(), active = true, extraExtensions: Extension[] = []) {
   installSpellHost();
   const store = create<HostState>(() => ({
     path: "main.tex",
     files: { "main.tex": "\\section{One}\nText", "paper.typ": "= One\nText", "notes.md": "# One\n$x$" },
     settings: SETTINGS,
     version: 0,
+    lintRevision: 0,
     ...initial,
   }));
   const host: EditorHost = {
@@ -85,10 +89,10 @@ async function mountEditor(initial: Partial<HostState> = {}, setMathPreview = vi
     useSettings: () => store((state) => state.settings),
     useVisualMode: () => false,
     useEditorKeymap: () => ({}),
-    useLintRefreshDeps: () => [],
+    useLintRefreshDeps: () => [store((state) => state.lintRevision)],
     setMathPreview,
   };
-  render(createElement(CodeMirrorEditor, { active, host }));
+  render(createElement(CodeMirrorEditor, { active, host, extraExtensions }));
   await act(async () => {});
   return store;
 }
@@ -216,6 +220,25 @@ describe("CodeMirrorEditor settings", () => {
     await settings(store, { keymap: "default" });
     expect(view()).toBe(mounted);
   });
+});
+
+describe("CodeMirrorEditor lint refresh", () => {
+  it.each([true, false])("runs the host's checks again when what they depend on changes (spelling %s)", async (spellcheck) => {
+    let marked = true;
+    const check = linter(() => (marked ? [{ from: 0, to: 4, severity: "info", message: "Hint", source: "host" }] : []));
+    const shown = () => {
+      let count = 0;
+      forEachDiagnostic(view().state, (diagnostic) => {
+        if (diagnostic.source === "host") count += 1;
+      });
+      return count;
+    };
+    const store = await mountEditor({ settings: { ...SETTINGS, spellcheck } }, vi.fn(), true, [check]);
+    await vi.waitFor(() => expect(shown()).toBe(1), { timeout: 10_000 });
+    marked = false;
+    await act(async () => store.setState({ lintRevision: 1 }));
+    await vi.waitFor(() => expect(shown()).toBe(0), { timeout: 10_000 });
+  }, 25_000);
 });
 
 describe("CodeMirrorEditor proofreading events", () => {
