@@ -50,6 +50,13 @@ test.describe("Typst function forms in Visual mode", () => {
     await signOff.getByLabel("Revision", { exact: true }).press("Enter");
     await signOff.getByLabel("Final version", { exact: true }).check();
     await expect.poll(() => source(page)).toContain('#acme.sign-off(name: "Dana Smith", revision: 4, final: true)');
+
+    const confidence = signOff.getByRole("slider", { name: "Confidence" });
+    await expect(confidence).toHaveAttribute("data-unset", "");
+    await confidence.focus();
+    await confidence.press("End");
+    await expect.poll(() => source(page)).toContain("final: true, confidence: 5)");
+    await expect(confidence).toBeFocused();
   });
 
   test("opens a chip's form in a popover and writes the choice back", async ({ page }) => {

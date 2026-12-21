@@ -146,6 +146,12 @@ pub enum FieldKind {
         step: Option<f64>,
         default: Option<f64>,
     },
+    Scale {
+        min: f64,
+        max: f64,
+        step: Option<f64>,
+        default: Option<f64>,
+    },
     Toggle {
         default: Option<bool>,
     },
@@ -906,7 +912,7 @@ impl Checker<'_> {
 
     fn kind_name(&mut self, slot: &Slot<'_>) -> Option<&'static str> {
         let name = self.string(slot)?;
-        let kind = ["text", "content", "choice", "number", "toggle"]
+        let kind = ["text", "content", "choice", "number", "scale", "toggle"]
             .into_iter()
             .find(|kind| *kind == name);
         if kind.is_none() {
@@ -924,6 +930,7 @@ impl Checker<'_> {
             "text" => &["multiline", "default"],
             "choice" => &["options", "default"],
             "number" => &["integer", "min", "max", "step", "default"],
+            "scale" => &["min", "max", "step", "default"],
             "toggle" => &["default"],
             _ => &[],
         };
@@ -956,6 +963,7 @@ impl Checker<'_> {
                 FieldKind::Choice { options, default }
             }
             "number" => self.number_kind(node, path, default),
+            "scale" => self.scale_kind(node, path, default)?,
             "toggle" => FieldKind::Toggle {
                 default: default.and_then(|slot| self.boolean(&slot)),
             },
@@ -965,6 +973,38 @@ impl Checker<'_> {
 
     fn number_kind(&mut self, node: Node<'_>, path: &str, default: Option<Slot<'_>>) -> FieldKind {
         let integer = self.flag(node, path, "integer");
+        let (min, max, step) = self.bounds(node, path);
+        FieldKind::Number {
+            integer,
+            min,
+            max,
+            step,
+            default: default.and_then(|slot| self.number(&slot)),
+        }
+    }
+
+    fn scale_kind(
+        &mut self,
+        node: Node<'_>,
+        path: &str,
+        default: Option<Slot<'_>>,
+    ) -> Option<FieldKind> {
+        let ends = (
+            self.required(node, path, "min"),
+            self.required(node, path, "max"),
+        );
+        let (min, max, step) = self.bounds(node, path);
+        ends.0?;
+        ends.1?;
+        Some(FieldKind::Scale {
+            min: min?,
+            max: max?,
+            step,
+            default: default.and_then(|slot| self.number(&slot)),
+        })
+    }
+
+    fn bounds(&mut self, node: Node<'_>, path: &str) -> (Option<f64>, Option<f64>, Option<f64>) {
         let bound = |checker: &mut Self, key| {
             let slot = node.slot(path, key)?;
             Some((checker.number(&slot)?, slot))
@@ -993,13 +1033,11 @@ impl Checker<'_> {
                 );
             }
         }
-        FieldKind::Number {
-            integer,
-            min: min.map(|(min, _)| min),
-            max: max.map(|(max, _)| max),
-            step: step.map(|(step, _)| step),
-            default: default.and_then(|slot| self.number(&slot)),
-        }
+        (
+            min.map(|(min, _)| min),
+            max.map(|(max, _)| max),
+            step.map(|(step, _)| step),
+        )
     }
 
     fn options(&mut self, node: Node<'_>, path: &str) -> Option<Vec<ChoiceOption>> {

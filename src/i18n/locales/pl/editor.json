@@ -1878,7 +1878,7 @@
       "noFields": "Formularz wymaga co najmniej jednego pola.",
       "fieldNotTable": "Dla każdego pola wymagana jest tabela, a nie {{found}}.",
       "duplicateArg": "Inne pole tego formularza już ustawia {{arg}}.",
-      "unknownKind": "„{{kind}}” nie jest rodzajem pola. Użyj text, content, choice, number lub toggle.",
+      "unknownKind": "„{{kind}}” nie jest rodzajem pola. Użyj text, content, choice, number, scale lub toggle.",
       "defaultNotOption": "Wartość default „{{value}}” nie występuje na liście opcji.",
       "maxBelowMin": "max {{max}} jest mniejsze niż min {{min}}.",
       "stepNotPositive": "Wartość step musi być większa niż 0.",

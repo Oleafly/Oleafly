@@ -13,7 +13,7 @@ import { decodeTypstBool, decodeTypstNumber, decodeTypstString } from "../../../
 
 export type FieldValue =
   | { readonly type: "text" | "content" | "choice"; readonly value: string }
-  | { readonly type: "number"; readonly value: number }
+  | { readonly type: "number" | "scale"; readonly value: number }
   | { readonly type: "toggle"; readonly value: boolean };
 
 export type ReadOnlyReason = "expression" | "kind" | "unknownOption" | "locked";
@@ -79,7 +79,22 @@ export function canClear(field: TypstFormField, state: FieldState): boolean {
   return state.status === "value" && !field.required && "named" in field.arg;
 }
 
-export function numberProblem(kind: Extract<TypstFieldKind, { type: "number" }>, value: number): NumberProblem | null {
+export type NumberKind = Extract<TypstFieldKind, { type: "number" }>;
+export type ScaleKind = Extract<TypstFieldKind, { type: "scale" }>;
+
+export function scaleStep(kind: ScaleKind): number {
+  if (kind.step !== null) return kind.step;
+  if (Number.isInteger(kind.min) && Number.isInteger(kind.max)) return 1;
+  return Number(((kind.max - kind.min) / 100).toPrecision(12)) || 1;
+}
+
+export function scaleAsNumber(kind: ScaleKind): NumberKind {
+  const step = scaleStep(kind);
+  const integer = [kind.min, kind.max, step].every((value) => Number.isInteger(value));
+  return { type: "number", integer, min: kind.min, max: kind.max, step, default: kind.default };
+}
+
+export function numberProblem(kind: NumberKind, value: number): NumberProblem | null {
   if (!Number.isFinite(value) || (kind.integer && !Number.isSafeInteger(value))) return "number";
   if ((kind.min !== null && value < kind.min) || (kind.max !== null && value > kind.max)) return "range";
   return null;
@@ -123,6 +138,10 @@ function literalValue(kind: TypstFieldKind, type: string, source: string): Liter
     case "number": {
       const number = decodeTypstNumber(source, kind.integer);
       return number === null ? "kind" : { value: { type: "number", value: number }, written: "literal" };
+    }
+    case "scale": {
+      const number = decodeTypstNumber(source, scaleAsNumber(kind).integer);
+      return number === null ? "kind" : { value: { type: "scale", value: number }, written: "literal" };
     }
     case "toggle": {
       const bool = decodeTypstBool(source);

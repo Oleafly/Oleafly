@@ -1830,7 +1830,7 @@
       "noFields": "Bir form için en az bir alan gerekir.",
       "fieldNotTable": "Her alan bir tablo olmalı, {{found}} değil.",
       "duplicateArg": "Bu formun başka bir alanı zaten şuna bağlı: {{arg}}.",
-      "unknownKind": "\"{{kind}}\" bir alan türü değil. text, content, choice, number veya toggle kullanın.",
+      "unknownKind": "\"{{kind}}\" bir alan türü değil. text, content, choice, number, scale veya toggle kullanın.",
       "defaultNotOption": "default \"{{value}}\" seçeneklerden biri değil.",
       "maxBelowMin": "max {{max}}, min {{min}} değerinden küçük.",
       "stepNotPositive": "step 0'dan büyük olmalı.",

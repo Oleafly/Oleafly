@@ -1830,7 +1830,7 @@
       "noFields": "Een formulier heeft minstens één veld nodig.",
       "fieldNotTable": "Elk veld moet een tabel zijn, niet {{found}}.",
       "duplicateArg": "Een ander veld van dit formulier is al gekoppeld aan {{arg}}.",
-      "unknownKind": "\"{{kind}}\" is geen veldtype. Gebruik text, content, choice, number of toggle.",
+      "unknownKind": "\"{{kind}}\" is geen veldtype. Gebruik text, content, choice, number, scale of toggle.",
       "defaultNotOption": "default \"{{value}}\" is geen van de opties.",
       "maxBelowMin": "max {{max}} is kleiner dan min {{min}}.",
       "stepNotPositive": "step moet groter zijn dan 0.",

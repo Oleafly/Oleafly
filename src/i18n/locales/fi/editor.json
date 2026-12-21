@@ -1830,7 +1830,7 @@
       "noFields": "Lomakkeessa on oltava vähintään yksi kenttä.",
       "fieldNotTable": "Jokaisen kentän on oltava taulukko, ei {{found}}.",
       "duplicateArg": "Tämän lomakkeen toinen kenttä on jo sidottu tähän: {{arg}}.",
-      "unknownKind": "\"{{kind}}\" ei ole kentän tyyppi. Käytä arvoa text, content, choice, number tai toggle.",
+      "unknownKind": "\"{{kind}}\" ei ole kentän tyyppi. Käytä arvoa text, content, choice, number, scale tai toggle.",
       "defaultNotOption": "default \"{{value}}\" ei ole yksi vaihtoehdoista.",
       "maxBelowMin": "max {{max}} on pienempi kuin min {{min}}.",
       "stepNotPositive": "Avaimen step on oltava suurempi kuin 0.",

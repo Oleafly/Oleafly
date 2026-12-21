@@ -1854,7 +1854,7 @@
       "noFields": "Um formulário precisa de pelo menos um campo.",
       "fieldNotTable": "Cada campo deve ser uma tabela, não {{found}}.",
       "duplicateArg": "Outro campo deste formulário já usa {{arg}}.",
-      "unknownKind": "“{{kind}}” não é um tipo de campo. Use text, content, choice, number ou toggle.",
+      "unknownKind": "“{{kind}}” não é um tipo de campo. Use text, content, choice, number, scale ou toggle.",
       "defaultNotOption": "default “{{value}}” não é uma das opções.",
       "maxBelowMin": "max {{max}} é menor que min {{min}}.",
       "stepNotPositive": "step deve ser maior que 0.",

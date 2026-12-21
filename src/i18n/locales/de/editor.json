@@ -1830,7 +1830,7 @@
       "noFields": "Ein Formular braucht mindestens ein Feld.",
       "fieldNotTable": "Jedes Feld muss eine Tabelle sein, nicht {{found}}.",
       "duplicateArg": "Ein anderes Feld dieses Formulars bindet bereits {{arg}}.",
-      "unknownKind": "„{{kind}}“ ist keine Feldart. Verwenden Sie text, content, choice, number oder toggle.",
+      "unknownKind": "„{{kind}}“ ist keine Feldart. Verwenden Sie text, content, choice, number, scale oder toggle.",
       "defaultNotOption": "default „{{value}}“ ist keine der Optionen.",
       "maxBelowMin": "max {{max}} ist kleiner als min {{min}}.",
       "stepNotPositive": "step muss größer als 0 sein.",

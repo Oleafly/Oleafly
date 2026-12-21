@@ -6,13 +6,13 @@ import { act } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { installEnglishEditorMessages } from "../../../test-messages";
 import { loadTypstParser } from "../../../typst";
-import type { TypstFormField } from "../../../typst-forms";
+import type { TypstFieldKind, TypstFormField } from "../../../typst-forms";
 import { typstFormsGolden } from "../../../typst-forms-test-support";
 import { hashBefore } from "../syntax";
 import { typstState } from "../test-support";
 import type { CommitResult } from "./commit";
 import { FormFields, shortSummary, steppedNumber } from "./FormFields";
-import { type FieldEdit, readFormCall } from "./model";
+import { type FieldEdit, type FormCallModel, readFormCall, scaleAsNumber, scaleStep } from "./model";
 
 beforeAll(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -20,7 +20,7 @@ beforeAll(async () => {
   await loadTypstParser();
 });
 
-function modelOf(doc: string, fn: string) {
+function modelOf(doc: string, fn: string): FormCallModel {
   const state = typstState(doc);
   let found: ReturnType<typeof readFormCall> = null;
   const definition = typstFormsGolden().forms.find((form) => form.function === fn);
@@ -40,6 +40,70 @@ function renderFields(doc: string, fn: string, options: { readOnly?: boolean; re
   render(<FormFields model={modelOf(doc, fn)} readOnly={options.readOnly ?? false} onCommit={onCommit} onReveal={onReveal} onHistory={vi.fn()} />);
   return { onCommit, onReveal };
 }
+
+function renderScale(kind: Extract<TypstFieldKind, { type: "scale" }>, source: string) {
+  const model = modelOf(`#sign-off(${source})`, "sign-off");
+  const definition = { ...model.definition, fields: [{ ...model.definition.fields[1], kind }] };
+  const fields = [model.fields[1]];
+  const onCommit = vi.fn(async (_field: number, _edit: FieldEdit): Promise<CommitResult> => ({ ok: true }));
+  render(<FormFields model={{ ...model, definition, fields }} readOnly={false} onCommit={onCommit} onReveal={vi.fn()} onHistory={vi.fn()} />);
+  return onCommit;
+}
+
+const SCALE: Extract<TypstFieldKind, { type: "scale" }> = { type: "scale", min: 1, max: 6, step: null, default: null };
+
+describe("a scale", () => {
+  it("can be set to where its thumb already is, by key or by mouse", async () => {
+    const onCommit = renderScale(SCALE, 'name: "D"');
+    const slider = screen.getByRole("slider", { name: "Revision" }) as HTMLInputElement;
+    await act(async () => fireEvent.keyDown(slider, { key: "Enter" }));
+    expect(onCommit).toHaveBeenLastCalledWith(0, { set: { type: "scale", value: 1 } });
+    await act(async () => {
+      fireEvent.pointerDown(slider);
+      fireEvent.pointerUp(window);
+    });
+    expect(onCommit).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(slider);
+  });
+
+  it("writes nothing when it is let go where it was", async () => {
+    const onCommit = renderScale(SCALE, 'name: "D", revision: 2');
+    const slider = screen.getByRole("slider", { name: "Revision" }) as HTMLInputElement;
+    await act(async () => {
+      fireEvent.pointerDown(slider);
+      fireEvent.pointerUp(window);
+    });
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it("shows the value while it moves and writes it once, on release", async () => {
+    const onCommit = renderScale(SCALE, 'name: "D", revision: 2');
+    const slider = screen.getByRole("slider", { name: "Revision" }) as HTMLInputElement;
+    expect([slider.value, slider.min, slider.max, slider.step]).toEqual(["2", "1", "6", "1"]);
+    for (const value of ["3", "4"]) fireEvent.input(slider, { target: { value } });
+    expect(document.querySelector(".ofl-visual-form-scale-value")?.textContent).toBe("4");
+    expect(onCommit).not.toHaveBeenCalled();
+    await act(async () => {
+      slider.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith(0, { set: { type: "scale", value: 4 } });
+  });
+
+  it("marks an unset value and writes nothing on its own", () => {
+    const onCommit = renderScale(SCALE, 'name: "D"');
+    expect(document.querySelector(".ofl-visual-form-scale-value")?.textContent).toBe("–");
+    expect(screen.getByRole("slider").dataset.unset).toBe("");
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it("steps by one between whole ends and by a hundredth of a fractional range", () => {
+    expect(scaleStep(SCALE)).toBe(1);
+    expect(scaleStep({ ...SCALE, min: 0, max: 0.5 })).toBe(0.005);
+    expect(scaleStep({ ...SCALE, step: 0.5 })).toBe(0.5);
+    expect(scaleAsNumber(SCALE).integer).toBe(true);
+    expect(scaleAsNumber({ ...SCALE, step: 0.5 }).integer).toBe(false);
+  });
+});
 
 describe("form field controls", () => {
   it("commits a text draft on Enter and reverts it on Escape", async () => {

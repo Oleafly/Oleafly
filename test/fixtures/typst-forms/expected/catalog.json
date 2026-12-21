@@ -260,6 +260,22 @@
             "type": "toggle",
             "default": false
           }
+        },
+        {
+          "arg": {
+            "named": "confidence"
+          },
+          "label": "Confidence",
+          "help": null,
+          "placeholder": null,
+          "required": false,
+          "kind": {
+            "type": "scale",
+            "min": 1.0,
+            "max": 5.0,
+            "step": null,
+            "default": null
+          }
         }
       ]
     },
@@ -296,7 +312,7 @@
       "severity": "warning",
       "code": "builtinName",
       "path": "tool.oleafly.forms[4].function",
-      "line": 69,
+      "line": 70,
       "message": {
         "id": "builtinName",
         "function": "table"

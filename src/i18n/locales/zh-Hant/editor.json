@@ -1806,7 +1806,7 @@
       "noFields": "表單至少需要一個欄位。",
       "fieldNotTable": "每個欄位都必須是表格，而不是 {{found}}。",
       "duplicateArg": "這個表單的另一個欄位已經綁定到 {{arg}}。",
-      "unknownKind": "「{{kind}}」不是欄位類型。請使用 text、content、choice、number 或 toggle。",
+      "unknownKind": "「{{kind}}」不是欄位類型。請使用 text、content、choice、number、scale 或 toggle。",
       "defaultNotOption": "default「{{value}}」不在可選項目之內。",
       "maxBelowMin": "max {{max}} 小於 min {{min}}。",
       "stepNotPositive": "step 必須大於 0。",

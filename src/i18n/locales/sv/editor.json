@@ -1830,7 +1830,7 @@
       "noFields": "Ett formulär behöver minst ett fält.",
       "fieldNotTable": "Varje fält måste vara en tabell, inte {{found}}.",
       "duplicateArg": "Ett annat fält i det här formuläret är redan kopplat till {{arg}}.",
-      "unknownKind": "\"{{kind}}\" är ingen fälttyp. Använd text, content, choice, number eller toggle.",
+      "unknownKind": "\"{{kind}}\" är ingen fälttyp. Använd text, content, choice, number, scale eller toggle.",
       "defaultNotOption": "default \"{{value}}\" är inte ett av alternativen.",
       "maxBelowMin": "max {{max}} är mindre än min {{min}}.",
       "stepNotPositive": "step måste vara större än 0.",

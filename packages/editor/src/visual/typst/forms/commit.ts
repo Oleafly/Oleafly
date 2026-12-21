@@ -14,6 +14,7 @@ import {
   type FormCallModel,
   layOutBlock,
   numberProblem,
+  scaleAsNumber,
   readFormCall,
 } from "./model";
 import { formScopeFor } from "./state";
@@ -52,6 +53,11 @@ function encoded(field: TypstFormField, state: FieldState, edit: Extract<FieldEd
     case "number":
       if (kind.type !== "number" || numberProblem(kind, next.value)) return null;
       return encodeTypstNumber(next.value, kind.integer);
+    case "scale": {
+      if (kind.type !== "scale") return null;
+      const number = scaleAsNumber(kind);
+      return numberProblem(number, next.value) ? null : encodeTypstNumber(next.value, number.integer);
+    }
     case "toggle":
       return encodeTypstBool(next.value);
   }

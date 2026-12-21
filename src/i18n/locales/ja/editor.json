@@ -1806,7 +1806,7 @@
       "noFields": "フォームには、フィールドが少なくとも 1 つ必要です。",
       "fieldNotTable": "各フィールドは {{found}} ではなく、テーブルである必要があります。",
       "duplicateArg": "このフォームの別のフィールドが、すでに {{arg}} に対応付けられています。",
-      "unknownKind": "「{{kind}}」はフィールドの種類ではありません。text、content、choice、number、toggle のいずれかを指定してください。",
+      "unknownKind": "「{{kind}}」はフィールドの種類ではありません。text、content、choice、number、scale、toggle のいずれかを指定してください。",
       "defaultNotOption": "default「{{value}}」は、選択肢のいずれでもありません。",
       "maxBelowMin": "max {{max}} が min {{min}} より小さくなっています。",
       "stepNotPositive": "step は 0 より大きい値である必要があります。",

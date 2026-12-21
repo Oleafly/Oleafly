@@ -64,6 +64,7 @@ describe("committing a field", () => {
     ['#info-box(title: "a")[\n  old\n]', "info-box", 2, set("content", "new\n\nlines"), '#info-box(title: "a")[\n  new\n\n  lines\n]'],
     ['#sign-off(name: "D")', "sign-off", 1, set("number", 4), '#sign-off(name: "D", revision: 4)'],
     ['#sign-off(name: "D", revision: 2)', "sign-off", 2, set("toggle", true), '#sign-off(name: "D", revision: 2, final: true)'],
+    ['#sign-off(name: "D")', "sign-off", 3, set("scale", 4), '#sign-off(name: "D", confidence: 4)'],
     ['#status-badge("draft")', "status-badge", 0, set("choice", "approved"), '#status-badge("approved")'],
     ["#status-badge()", "status-badge", 0, set("choice", "review"), '#status-badge("review")'],
   ])("%s field %i", (body, fn, field, edit, expected) => {
@@ -88,6 +89,8 @@ describe("committing a field", () => {
   it("refuses a value outside the declared range or of the wrong kind", () => {
     expect(commit('#sign-off(name: "D")', "sign-off", 1, set("number", 0)).result).toEqual({ ok: false, reason: "invalid" });
     expect(commit('#sign-off(name: "D")', "sign-off", 1, set("number", 1.5)).result).toEqual({ ok: false, reason: "invalid" });
+    expect(commit('#sign-off(name: "D")', "sign-off", 3, set("scale", 6)).result).toEqual({ ok: false, reason: "invalid" });
+    expect(commit('#sign-off(name: "D")', "sign-off", 3, set("scale", 2.5)).result).toEqual({ ok: false, reason: "invalid" });
     expect(commit('#sign-off(name: "D")', "sign-off", 1, set("text", "1")).result).toEqual({ ok: false, reason: "invalid" });
   });
 

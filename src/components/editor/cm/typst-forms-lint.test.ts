@@ -25,7 +25,7 @@ import {
   vendoredPackageSpec,
 } from "./typst-forms-lint";
 
-const KINDS = "Use text, content, choice, number or toggle.";
+const KINDS = "Use text, content, choice, number, scale or toggle.";
 const VENDORED = "typst/packages/local/acme-report/0.1.0/typst.toml";
 
 function diagnostic(overrides: Partial<TypstFormDiagnostic>): TypstFormDiagnostic {

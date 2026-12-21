@@ -1806,7 +1806,7 @@
       "noFields": "Biểu mẫu cần ít nhất một trường.",
       "fieldNotTable": "Mỗi trường phải là một bảng, không phải {{found}}.",
       "duplicateArg": "Một trường khác của biểu mẫu này đã gắn với {{arg}}.",
-      "unknownKind": "\"{{kind}}\" không phải kiểu trường. Hãy dùng text, content, choice, number hoặc toggle.",
+      "unknownKind": "\"{{kind}}\" không phải kiểu trường. Hãy dùng text, content, choice, number, scale hoặc toggle.",
       "defaultNotOption": "default \"{{value}}\" không nằm trong các lựa chọn.",
       "maxBelowMin": "max {{max}} nhỏ hơn min {{min}}.",
       "stepNotPositive": "step phải lớn hơn 0.",

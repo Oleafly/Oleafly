@@ -1806,7 +1806,7 @@
       "noFields": "表单至少需要一个字段。",
       "fieldNotTable": "每个字段都必须是表，而不是 {{found}}。",
       "duplicateArg": "此表单的另一个字段已绑定到 {{arg}}。",
-      "unknownKind": "“{{kind}}”不是字段类型。请使用 text、content、choice、number 或 toggle。",
+      "unknownKind": "“{{kind}}”不是字段类型。请使用 text、content、choice、number、scale 或 toggle。",
       "defaultNotOption": "default “{{value}}”不在可选项之内。",
       "maxBelowMin": "max {{max}} 小于 min {{min}}。",
       "stepNotPositive": "step 必须大于 0。",

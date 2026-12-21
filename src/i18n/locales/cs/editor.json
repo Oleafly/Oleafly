@@ -1878,7 +1878,7 @@
       "noFields": "Formulář potřebuje alespoň jedno pole.",
       "fieldNotTable": "Pro každé pole je potřeba tabulka, ne {{found}}.",
       "duplicateArg": "Jiné pole tohoto formuláře už nastavuje {{arg}}.",
-      "unknownKind": "„{{kind}}“ není druh pole. Použijte text, content, choice, number nebo toggle.",
+      "unknownKind": "„{{kind}}“ není druh pole. Použijte text, content, choice, number, scale nebo toggle.",
       "defaultNotOption": "Hodnota default „{{value}}“ není na seznamu možností.",
       "maxBelowMin": "max {{max}} je menší než min {{min}}.",
       "stepNotPositive": "Hodnota step musí být větší než 0.",

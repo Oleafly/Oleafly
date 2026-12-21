@@ -1854,7 +1854,7 @@
       "noFields": "Un formular are nevoie de cel puțin un câmp.",
       "fieldNotTable": "Fiecare câmp trebuie să fie un tabel, nu {{found}}.",
       "duplicateArg": "Un alt câmp al acestui formular este deja legat de {{arg}}.",
-      "unknownKind": "„{{kind}}” nu este un tip de câmp. Folosește text, content, choice, number sau toggle.",
+      "unknownKind": "„{{kind}}” nu este un tip de câmp. Folosește text, content, choice, number, scale sau toggle.",
       "defaultNotOption": "default „{{value}}” nu este una dintre opțiuni.",
       "maxBelowMin": "max {{max}} este mai mic decât min {{min}}.",
       "stepNotPositive": "step trebuie să fie mai mare decât 0.",

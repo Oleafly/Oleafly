@@ -1878,7 +1878,7 @@
       "noFields": "Форме нужно хотя бы одно поле.",
       "fieldNotTable": "Для каждого поля нужна таблица, а не {{found}}.",
       "duplicateArg": "Другое поле этой формы уже задаёт {{arg}}.",
-      "unknownKind": "«{{kind}}» не является видом поля. Используйте text, content, choice, number или toggle.",
+      "unknownKind": "«{{kind}}» не является видом поля. Используйте text, content, choice, number, scale или toggle.",
       "defaultNotOption": "Значение default «{{value}}» не входит в список вариантов.",
       "maxBelowMin": "max {{max}} меньше, чем min {{min}}.",
       "stepNotPositive": "Значение step должно быть больше 0.",

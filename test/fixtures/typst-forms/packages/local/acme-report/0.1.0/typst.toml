@@ -63,6 +63,7 @@ fields = [
   { arg = "name", kind = "text", label = "Signed by", required = true },
   { arg = "revision", kind = "number", label = "Revision", integer = true, min = 1 },
   { arg = "final", kind = "toggle", label = "Final version", default = false },
+  { arg = "confidence", kind = "scale", label = "Confidence", min = 1, max = 5 },
 ]
 
 [[tool.oleafly.forms]]

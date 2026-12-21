@@ -21,6 +21,13 @@ export type TypstFieldKind =
       readonly step: number | null;
       readonly default: number | null;
     }
+  | {
+      readonly type: "scale";
+      readonly min: number;
+      readonly max: number;
+      readonly step: number | null;
+      readonly default: number | null;
+    }
   | { readonly type: "toggle"; readonly default: boolean | null };
 
 export interface TypstFormField {

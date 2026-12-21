@@ -1806,7 +1806,7 @@
       "noFields": "양식에는 필드가 하나 이상 필요합니다.",
       "fieldNotTable": "각 필드는 테이블이어야 하는데 {{found}}입니다.",
       "duplicateArg": "이 양식의 다른 필드가 이미 {{arg}}에 연결되어 있습니다.",
-      "unknownKind": "\"{{kind}}\"은(는) 필드 종류가 아닙니다. text, content, choice, number, toggle 중 하나를 쓰세요.",
+      "unknownKind": "\"{{kind}}\"은(는) 필드 종류가 아닙니다. text, content, choice, number, scale, toggle 중 하나를 쓰세요.",
       "defaultNotOption": "default \"{{value}}\"은(는) 선택지에 없는 값입니다.",
       "maxBelowMin": "max {{max}}이(가) min {{min}}보다 작습니다.",
       "stepNotPositive": "step은 0보다 커야 합니다.",

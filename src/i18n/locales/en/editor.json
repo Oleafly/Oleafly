@@ -1830,7 +1830,7 @@
       "noFields": "A form needs at least one field.",
       "fieldNotTable": "Each field must be a table, not {{found}}.",
       "duplicateArg": "Another field of this form already binds {{arg}}.",
-      "unknownKind": "\"{{kind}}\" is not a field kind. Use text, content, choice, number or toggle.",
+      "unknownKind": "\"{{kind}}\" is not a field kind. Use text, content, choice, number, scale or toggle.",
       "defaultNotOption": "default \"{{value}}\" is not one of the options.",
       "maxBelowMin": "max {{max}} is smaller than min {{min}}.",
       "stepNotPositive": "step must be greater than 0.",

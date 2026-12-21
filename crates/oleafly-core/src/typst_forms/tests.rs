@@ -301,7 +301,7 @@ fn bom_and_crlf_files_parse_with_the_same_lines() {
             [(
                 DiagnosticCode::BuiltinName,
                 "tool.oleafly.forms[4].function",
-                Some(69)
+                Some(70)
             )]
         );
     }
@@ -670,6 +670,55 @@ fields = [
     );
     assert_eq!(fields[1]["help"], Json::Null);
     assert_eq!(fields[1]["placeholder"], Json::Null);
+}
+
+#[test]
+fn a_scale_needs_both_ends() {
+    let form = |fields: &str| {
+        format!(
+            "[tool.oleafly]\nschema = 1\n\n[[tool.oleafly.forms]]\nfunction = \"gauge\"\nfields = [{fields}]\n"
+        )
+    };
+    let (forms, diagnostics) = parse_package_forms(
+        &form(
+            r#"{ arg = "risk", kind = "scale", label = "Risk", min = 1, max = 6, step = 1, default = 3 }"#,
+        ),
+        SPEC,
+    );
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    let fields = serde_json::to_value(&forms[0].fields).unwrap();
+    assert_eq!(
+        fields[0]["kind"],
+        json!({ "type": "scale", "min": 1.0, "max": 6.0, "step": 1.0, "default": 3.0 })
+    );
+
+    let (forms, diagnostics) = parse_package_forms(
+        &form(r#"{ arg = "risk", kind = "scale", label = "Risk", min = 1 }"#),
+        SPEC,
+    );
+    assert!(forms.is_empty());
+    assert_eq!(diagnostics.len(), 1);
+    assert_eq!(diagnostics[0].code, DiagnosticCode::MissingKey);
+    assert_eq!(
+        diagnostics[0].message,
+        DiagnosticMessage::MissingKey { key: "max".into() }
+    );
+
+    let (forms, diagnostics) = parse_package_forms(
+        &form(
+            r#"{ arg = "risk", kind = "scale", label = "Risk", min = 1, max = 6, integer = true }"#,
+        ),
+        SPEC,
+    );
+    assert_eq!(forms.len(), 1);
+    assert_eq!(diagnostics.len(), 1);
+    assert_eq!(
+        diagnostics[0].message,
+        DiagnosticMessage::KeyNotForKind {
+            key: "integer".into(),
+            kind: "scale".into()
+        }
+    );
 }
 
 #[test]
