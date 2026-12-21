@@ -325,6 +325,7 @@ fn requests_are_read_once_each_in_the_order_asked() {
             "pkg:@local/acme-report:0.1.0#status-badge",
             "pkg:@local/acme-report:0.1.0#sign-off",
             "pkg:@local/acme-report:0.1.0#table",
+            "pkg:@local/acme-report:0.1.0#site-visit",
         ]
     );
     assert_eq!(

@@ -20,6 +20,7 @@ import { useTableImportStore } from "@/store/table-import";
 import { useChapterImportStore } from "@/store/chapter-import";
 import { useStyleRuleDialogStore } from "@/store/style-rule-dialog";
 import { useFigureDialogStore } from "@/store/figure-dialog";
+import { useFormImagePickerStore } from "@/store/form-image-picker";
 import { useSaveSnippetDialog } from "@/features/snippets/save-dialog";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { OpeningIndicator } from "@/components/ui/opening-indicator";
@@ -117,6 +118,13 @@ const FigureDialog = mountOnFirstOpen(
     import("@/components/editor/FigureDialog").then((module) => ({ default: module.FigureDialog })), { warm: true }),
   () => useFigureDialogStore((state) => state.open),
   () => useFigureDialogStore.getState().setOpen(false),
+  { loading: <OpeningIndicator surface="figure" /> },
+);
+const FormImageDialog = mountOnFirstOpen(
+  lazy(() =>
+    import("@/components/editor/FormImageDialog").then((module) => ({ default: module.FormImageDialog }))),
+  () => useFormImagePickerStore((state) => state.request !== null),
+  () => useFormImagePickerStore.getState().finish([]),
   { loading: <OpeningIndicator surface="figure" /> },
 );
 const SaveSnippetDialog = mountOnFirstOpen(
@@ -264,6 +272,7 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       <ChapterImportDialog />
       <StyleRuleDialog />
       <FigureDialog />
+      <FormImageDialog />
       <SaveSnippetDialog />
       <TypstMigrationHost />
       <TypstDocumentPanels />

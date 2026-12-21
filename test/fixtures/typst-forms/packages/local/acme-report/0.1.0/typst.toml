@@ -72,3 +72,15 @@ label = "Acme table"
 fields = [
   { arg = "caption", kind = "text", label = "Caption" },
 ]
+
+[[tool.oleafly.forms]]
+function = "site-visit"
+label = "Site visit"
+summary = "area"
+fields = [
+  { arg = "area", kind = "text", label = "Area" },
+  { arg = "risk", kind = "scale", label = "Risk", min = 1, max = 6 },
+  { arg = "urgent", kind = "toggle", label = "Urgent", default = false },
+  { arg = "cover", kind = "image", label = "Main photo" },
+  { arg = "photos", kind = "image", label = "Photos", multiple = true, caption = true, max-items = 6 },
+]

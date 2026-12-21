@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { editorMessage } from "../../../messages";
+import { FormPicking } from "./ImageControls";
 import { FormSaves, historyCommand, imeKeyEvent, shortSummary } from "./FormFields";
 import { FormBody, type FormHost, holdFormFocus, TypstFormWidget } from "./widget";
 
@@ -87,6 +88,13 @@ const Popover: FC<{
   const panel = useRef<HTMLDialogElement>(null);
   const saves = useRef<Promise<boolean>[]>([]);
   const closing = useRef(false);
+  const picking = useRef(false);
+  const [behind, setBehind] = useState(false);
+  const onPicking = useCallback((open: boolean) => {
+    setBehind(open);
+    if (open) picking.current = true;
+    else setTimeout(() => (picking.current = false));
+  }, []);
   const track = useCallback((save: Promise<boolean>) => {
     saves.current.push(save);
   }, []);
@@ -170,11 +178,11 @@ const Popover: FC<{
   useEffect(() => {
     const onMouseDown = (event: MouseEvent) => {
       const target = event.target as Node | null;
-      if (container.contains(target) || anchor.contains(target)) return;
+      if (picking.current || container.contains(target) || anchor.contains(target)) return;
       requestClose(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || imeKeyEvent(event)) return;
+      if (picking.current || event.key !== "Escape" || event.defaultPrevented || imeKeyEvent(event)) return;
       const inside = container.contains(document.activeElement);
       if (inside) event.stopPropagation();
       requestClose(inside);
@@ -234,6 +242,7 @@ const Popover: FC<{
     top: placement.top,
     left: placement.left,
     maxHeight: placement.maxHeight,
+    zIndex: behind ? 40 : undefined,
     visibility: away ? ("hidden" as const) : undefined,
   };
   return createPortal(
@@ -245,7 +254,9 @@ const Popover: FC<{
       style={style}
     >
       <FormSaves.Provider value={track}>
-        <FormBody host={host} />
+        <FormPicking.Provider value={onPicking}>
+          <FormBody host={host} />
+        </FormPicking.Provider>
       </FormSaves.Provider>
     </dialog>,
     container,

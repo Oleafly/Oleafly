@@ -55,3 +55,9 @@
 }
 
 #let table(caption: none, ..args) = figure(std.table(..args), caption: caption)
+
+#let site-visit(area: none, risk: 1, urgent: false, cover: none, photos: ()) = {
+  strong[#area, risk #risk #if urgent [(urgent)]]
+  cover
+  for photo in photos { figure(photo.image, caption: photo.caption) }
+}

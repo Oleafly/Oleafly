@@ -21,7 +21,9 @@ const limits = {
   // +14 KB for right-to-left text that follows each command's own name: the
   // nested line reader, Home and End by row, and the marks for the
   // right-to-left font add about 13 KB to the editor.
-  totalJavaScript: 6_390_000,
+  // +30 KB for image fields in Typst forms (the image card, the picker and
+  // their strings): 6,389,616 bytes before them, 6,416,966 after.
+  totalJavaScript: 6_420_000,
   wasm: {
     oleafly_synctex: 360_000,
   },
