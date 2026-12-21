@@ -215,6 +215,7 @@ fn request(
             .api
             .post(PERPLEXITY_URL)
             .header("Authorization", sensitive(&format!("Bearer {token}"))?)
+            .header("X-Pplx-Integration", "oleafly")
             .json(&json!({ "query": query, "max_results": count })),
         SearchKey::Parallel(token) => client
             .api
