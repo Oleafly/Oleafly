@@ -232,7 +232,7 @@ export class TypstFormCardWidget extends TypstFormWidget {
   protected readonly group = true;
 
   get estimatedHeight(): number {
-    return 46 + this.call.definition.fields.length * 32;
+    return 50 + this.call.definition.fields.length * 44;
   }
 
   protected content(host: FormHost): ReactNode {

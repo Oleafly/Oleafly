@@ -313,30 +313,32 @@ const ChoiceControl: FC<ControlProps> = ({ id, field, state, disabled, commit, r
     : editorMessage("visual.typst.forms.notSet");
   const clearable = !field.required && "named" in field.arg;
   return (
-    <select
-      id={id}
-      className="ofl-visual-form-input"
-      value={current}
-      disabled={disabled}
-      data-unset={current === "" ? "" : undefined}
-      onKeyDown={(event) => historyKeyDown(event, onHistory)}
-      onChange={(event) => {
-        const next = event.target.value;
-        const edit: FieldEdit = next === "" ? { clear: true } : { set: { type: "choice", value: next } };
-        void commit(edit).then((result) => report(problemFor(result)));
-      }}
-    >
-      {(clearable || current === "") && (
-        <option value="" disabled={!clearable}>
-          {field.required ? editorMessage("visual.typst.forms.missing") : unset}
-        </option>
-      )}
-      {kind.options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <span className="ofl-visual-form-select">
+      <select
+        id={id}
+        className="ofl-visual-form-input"
+        value={current}
+        disabled={disabled}
+        data-unset={current === "" ? "" : undefined}
+        onKeyDown={(event) => historyKeyDown(event, onHistory)}
+        onChange={(event) => {
+          const next = event.target.value;
+          const edit: FieldEdit = next === "" ? { clear: true } : { set: { type: "choice", value: next } };
+          void commit(edit).then((result) => report(problemFor(result)));
+        }}
+      >
+        {(clearable || current === "") && (
+          <option value="" disabled={!clearable}>
+            {field.required ? editorMessage("visual.typst.forms.missing") : unset}
+          </option>
+        )}
+        {kind.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </span>
   );
 };
 

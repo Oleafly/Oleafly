@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The cards for Typst function forms are lighter and more compact, so more of a report fits on screen, and Clear is plain text until you point at it.
+- Cards for Typst function forms look like the cards in Settings, with the same border, fields, select and switch, and Clear is plain text until you point at it.
 
 ## [0.5.0] - 2026-12-20
 
