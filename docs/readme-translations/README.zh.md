@@ -16,7 +16,7 @@
 
 **面向科研的 LaTeX、Typst 和 Markdown 实时协作编辑器。**
 
-Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适用于 macOS、Windows 和 Linux 的桌面代理式开发环境，由你的实验室托管、用于实时协作的服务器，用于本地构建和 CI 的命令行工具，以及让合作者在浏览器中查看的网页端。它无需任何设置就能编译 LaTeX、Typst 和 Markdown，并把每个项目保存为带自动检查点的 Git 仓库。科研工具包有 1,700 多个模板、Zotero、BibTeX、统计计算器、覆盖 arXiv、Semantic Scholar、Crossref、PubMed 和 OpenAlex 的搜索，以及检查断裂引用、缺失图形、匿名评审泄露和 PDF/UA 的 Preflight。在服务器上实时协作，它只需一条命令即可安装，带有共享光标、评论、聊天、修订追踪、角色和离线合并。Claude Code、Codex 和另外 13 个 AI 代理在你的项目中工作，每项更改都是供你审阅的 diff，实验性的研究任务则在隔离的 worktree 中于后台运行文献综述或修订，预算由你设定。CLI（`check`、`lint`、`mcp`、`ask`、`agent run`、`daemon`）把这一切开放给终端和 CI。
+Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适用于 macOS、Windows 和 Linux 的桌面代理式开发环境，由你的实验室托管、用于实时协作的服务器，用于本地构建和 CI 的命令行工具，以及让合作者在浏览器中查看的网页端。它无需任何设置就能编译 LaTeX、Typst 和 Markdown，并把每个项目保存为带自动检查点的 Git 仓库。科研工具包有 1,700 多个模板、Zotero、BibTeX、统计计算器、覆盖 arXiv、Semantic Scholar、Crossref、PubMed 和 OpenAlex 的搜索，以及检查断裂引用、缺失图形、匿名评审泄露和 PDF/UA 的 Preflight。在服务器上实时协作，它只需一条命令即可安装，带有共享光标、评论、聊天、修订追踪、角色和离线合并。Claude Code、Codex 和另外 14 个 AI 代理在你的项目中工作，每项更改都是供你审阅的 diff，实验性的研究任务则在隔离的 worktree 中于后台运行文献综述或修订，预算由你设定。CLI（`check`、`lint`、`mcp`、`ask`、`agent run`、`daemon`）把这一切开放给终端和 CI。
 
 <p>
   <a href="https://github.com/Oleafly/Oleafly/releases/latest"><strong>免费下载</strong></a>
@@ -37,7 +37,7 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 多年来，科研写作一直是租来的。你的研究工作放在别人的服务器上，研究者最需要的功能被锁在付费方案之后。有了 Oleafly，这些都是免费的。这包括：与你邀请的任意数量合作者实时协作、完整的版本历史、与任何 Git 托管服务同步、Zotero、语法检查，以及使用你自己的登录或密钥的 AI 代理，服务器由你的实验室运行。它无需账户，不发送遥测数据，离线也能使用。
 
 <p align="center">
-  <img src="../assets/readme/hero-collab.png" alt="Oleafly 中打开的一篇 LaTeX 研究论文：左侧是文件树、大纲和结构，旁边是带有七位合作者光标和高亮评论的源文件，以及编译后的 PDF" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/hero.webp" alt="Oleafly 中打开的一篇 LaTeX 研究论文：左侧是文件树、大纲和结构，旁边是带有五位合作者光标和高亮评论的源文件，以及编译后的 PDF" width="100%" />
 </p>
 
 - 在你的实验室用一条命令搭建的服务器上，与合作者实时写作，共享光标和评论。
@@ -54,7 +54,7 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 - 合作者还在 Overleaf 这类在线 LaTeX 服务上？你可以在 Oleafly 中与他们实时编辑同一个项目，他们继续使用其网页编辑器。实时编辑是实验性功能，默认关闭。可在“设置 > 实验功能”中开启。
 - `oleafly` 命令可以在任何终端或 CI 任务中构建、检查和同步你的项目，使用与应用相同的编译器和设置。
 - 云同步让你的项目出现在你使用的每台电脑上，离线时也可以继续写作。
-- Claude Code、Codex 和另外 13 个代理可以在你的项目中工作，你也可以连接任何模型，包括本地模型。AI 是可选的，它做出的每项更改都是可以审阅和撤销的 diff。
+- Claude Code、Codex 和另外 14 个代理可以在你的项目中工作，你也可以连接任何模型，包括本地模型。AI 是可选的，它做出的每项更改都是可以审阅和撤销的 diff。
 - 研究任务会在项目的独立副本中进行文献综述、证据审计或一轮修订，同时你可以继续写作，并自行选择保留哪些更改过的文件。它们是实验性功能，默认关闭。可在“设置 > 实验功能”中开启。
 - Notes 把你的研究笔记保存为 Markdown 文件，放在项目旁边，带有链接、标签、任务和日历。它们也是实验性功能，默认关闭。
 
@@ -63,7 +63,7 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 将项目共享到你实验室的 Oleafly Server，所有人就能同时编辑相同的文件。你可以看到每个人的光标和选区、谁在线，以及你离开期间有哪些更改。点击某人的头像，即可跳到对方正在编辑的那一行。
 
 <p align="center">
-  <img src="../assets/readme/live-comments.png" alt="Oleafly 中 LaTeX 源文件旁的评论线程，包含回复、提及和文件中合作者的光标" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/live-comments.webp" alt="Oleafly 中 LaTeX 源文件旁的评论线程，包含回复、提及和文件中合作者的光标" width="100%" />
 </p>
 
 - 在 LaTeX、Typst 或 Markdown 中对任意选区发表评论，然后回复、提及某人、标记为已解决或重新打开。被提及的合作者会收到一封邮件，也可以关闭这类邮件。
@@ -77,12 +77,12 @@ Oleafly 是一个免费、开源的科学研究写作工作台。它包括：适
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/live-chat.png" alt="Oleafly 中的项目聊天，位于共享的 LaTeX 源文件旁，带有提及和表情回应" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/live-chat.webp" alt="Oleafly 中的项目聊天，位于共享的 LaTeX 源文件旁，带有提及和表情回应" width="100%" />
       <h3>在项目聊天中把事情说清楚</h3>
       每个共享项目都有自己的聊天，支持提及和表情回应，因此对话就留在它所讨论的文件旁边。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/live-people.png" alt="Oleafly 的实时协作面板，列出项目中的人员、他们的角色和各自打开的文件" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/live-people.webp" alt="Oleafly 的实时协作面板，列出项目中的人员、他们的角色和各自打开的文件" width="100%" />
       <h3>看看谁在这里</h3>
       实时协作面板列出项目中的每个人、他们的角色和各自打开的文件。列表下方是最近活动的动态。
     </td>
@@ -102,7 +102,7 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
 管理员可以在 Oleafly 中通过控制台管理人员、访问规则、项目、邮件和安全日志。每台设备都会为自己的更改签名，服务器根据这份签名历史构建每个快照，而不是信任上传的内容。
 
 <p align="center">
-  <img src="../assets/readme/server-admin.png" alt="Oleafly Server 管理控制台，列出服务器上的人员及其角色" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/server-admin.webp" alt="Oleafly Server 管理控制台，列出服务器上的人员及其角色" width="100%" />
 </p>
 
 阅读[服务器指南](https://github.com/Oleafly/oleafly-server)，了解安装设置、备份，以及谁能做什么的完整列表。
@@ -114,7 +114,7 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
 你可以同步到 Dropbox、Google Drive，或者你自己在 Amazon S3、Google Cloud Storage、MinIO 或其他兼容 S3 的服务上的存储桶。在“设置 > 数据存储 > 云同步”中选择其中一个。同一页面上有一个条形图，显示 Oleafly 数据文件夹里有什么、什么占用了空间。
 
 <p align="center">
-  <img src="../assets/readme/cloud-sync-dropbox.png" alt="Oleafly 云同步设置，显示 Dropbox、Google Drive 和 S3 兼容存储，以及同步内容列表" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/cloud-sync.webp" alt="Oleafly 云同步设置，显示 Dropbox、Google Drive 和 S3 兼容存储，以及同步内容列表" width="100%" />
 </p>
 
 - 两台电脑编辑同一个文件时，两个版本都会保留，并分别以写入它的电脑命名。
@@ -131,7 +131,7 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
 实时编辑更进一步，且不需要 Git 令牌。开启后，你和留在线上的合作者可以同时在同一个项目上工作：输入的内容、新文件和重命名一秒左右就会到达对方，你还能看到每个人在哪里工作。如果连接中断，你可以继续输入，恢复连接后会自动追上。如果你的账户通过 Google、所在机构或通行密钥登录，请使用“使用浏览器登录”。实时编辑是实验性功能。可在“设置 > 实验功能”中开启。
 
 <p align="center">
-  <img src="../assets/readme/import-dialog.png" alt="Oleafly 导入项目对话框，提供本地文件、arXiv、Git 仓库和 Overleaf 等选项" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/import-dialog.webp" alt="Oleafly 导入项目对话框，提供本地文件、arXiv、Git 仓库和 Overleaf 等选项" width="100%" />
 </p>
 
 你也可以从项目 ZIP、GitHub 仓库、Word 文档、arXiv 源码包，或由 Oleafly 重建为可编辑 LaTeX 的 PDF 开始。也可以直接在文件夹原来的位置打开它。
@@ -141,18 +141,18 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
 从目录中选择一个代理，它就会在你的项目中工作，源文件、PDF 和编译日志都触手可及。每个代理使用自己的账户登录，使用自己的模型。Oleafly 为它提供项目和周围的工具。
 
 <p align="center">
-  <img src="../assets/readme/ai-agents.png" alt="Claude Code 在 Oleafly 中修改 LaTeX 论文的一个段落，更改以 diff 显示" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/ai-agents.webp" alt="Oleafly 助手为 LaTeX 论文提出更简短的句子，更改以 diff 显示，并带有批准和拒绝按钮" width="100%" />
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/oleafly-assistant.png" alt="Oleafly Assistant 在 LaTeX 源文件旁打开，列出可以直接开始的研究技能" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/assistant.webp" alt="Oleafly Assistant 在 LaTeX 源文件旁打开，列出可以直接开始的研究技能" width="100%" />
       <h3>Oleafly Assistant</h3>
       内置助手运行在你连接的提供商或本地模型上。打开后显示按任务分组的研究技能：研究、写作、图形、审阅和投稿。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/cli-agents.png" alt="Oleafly 中的 CLI Agent 标签页，选中了 Claude Code，旁边是源文件和 PDF" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/cli-agents.webp" alt="Oleafly 中的 CLI Agent 标签页，选中了 Claude Code，旁边是源文件和 PDF" width="100%" />
       <h3>CLI 代理</h3>
       从消息框上方一行中选择 Claude Code、Codex、Gemini CLI 或其他代理。它在你的源文件和编译后的 PDF 旁边工作。
     </td>
@@ -162,28 +162,28 @@ curl -fsSL https://oleafly.com/server/install.sh | sudo sh
 <div align="center">
 <table>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/claude-code.svg" alt="" width="40" height="40" /><br />Claude&nbsp;Code</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/codex.svg" alt="" width="40" height="40" /><br />Codex&nbsp;CLI</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/gemini-cli.svg" alt="" width="40" height="40" /><br />Gemini&nbsp;CLI</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/pi.svg" alt="" width="40" height="40" /><br />Pi</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/opencode.svg" alt="" width="40" height="40" /><br />OpenCode</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/claude-code.svg" alt="" width="40" height="40" /><br />Claude&nbsp;Code</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/codex.svg" alt="" width="40" height="40" /><br />Codex&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/gemini-cli.svg" alt="" width="40" height="40" /><br />Gemini&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/pi.svg" alt="" width="40" height="40" /><br />Pi</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/openclaw.svg" alt="" width="40" height="40" /><br />OpenClaw</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/cline.svg" alt="" width="40" height="40" /><br />Cline</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/hermes-agent.svg" alt="" width="40" height="40" /><br />Hermes&nbsp;Agent</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/codebuddy.svg" alt="" width="40" height="40" /><br />CodeBuddy</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/kimi-code.svg" alt="" width="40" height="40" /><br />Kimi&nbsp;Code</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/opencode.svg" alt="" width="40" height="40" /><br />OpenCode</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/openclaw.svg" alt="" width="40" height="40" /><br />OpenClaw</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/cline.svg" alt="" width="40" height="40" /><br />Cline</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/hermes-agent.svg" alt="" width="40" height="40" /><br />Hermes&nbsp;Agent</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/grok.svg" alt="" width="40" height="40" /><br />Grok&nbsp;Build</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/cursor.svg" alt="" width="40" height="40" /><br />Cursor</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/deepseek-harness.png" alt="" width="40" height="40" /><br />DeepSeek Harness</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/qoder.svg" alt="" width="40" height="40" /><br />Qoder</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/antigravity.svg" alt="" width="40" height="40" /><br />Antigravity&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/codebuddy.svg" alt="" width="40" height="40" /><br />CodeBuddy</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/kimi-code.svg" alt="" width="40" height="40" /><br />Kimi&nbsp;Code</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/grok.svg" alt="" width="40" height="40" /><br />Grok&nbsp;Build</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/cursor.svg" alt="" width="40" height="40" /><br />Cursor</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/github-copilot.svg" alt="" width="40" height="40" /><br />GitHub&nbsp;Copilot</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/deepseek-harness.png" alt="" width="40" height="40" /><br />DeepSeek&nbsp;Harness</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/qoder.svg" alt="" width="40" height="40" /><br />Qoder</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/antigravity.svg" alt="" width="40" height="40" /><br />Antigravity&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/github-copilot.svg" alt="" width="40" height="40" /><br />GitHub&nbsp;Copilot</td>
   </tr>
 </table>
 </div>
@@ -209,7 +209,7 @@ AI 是可选的。关闭 AI 时，编辑器、编译器、PDF、引文、校对�
 Tectonic、Typst 和 Pandoc 随应用提供，因此新项目无需安装任何东西即可编译。项目需要完整的 TeX 发行版时，可以将它切换到 latexmk，配合 TeX Live、MacTeX、MiKTeX 或由 Oleafly 为你安装的 TinyTeX 使用。
 
 <p align="center">
-  <img src="../assets/readme/editor-and-pdf.png" alt="Oleafly 源文件编辑器与编译后的 PDF 并排显示，旁边是文件树和文档大纲" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/editor-and-pdf.webp" alt="Oleafly 源文件编辑器与编译后的 PDF 并排显示，旁边是文件树和文档大纲" width="100%" />
 </p>
 
 - 在 PDF 中点击可跳到源文件，也可以再跳回来。LaTeX 使用 SyncTeX，Typst 0.13 或更高版本使用 Tinymist。
@@ -222,7 +222,7 @@ Tectonic、Typst 和 Pandoc 随应用提供，因此新项目无需安装任何�
 - Markdown 文档可以构建为文章、报告、书籍、幻灯片、海报、信函或简历。在它的 front matter 中设置 `type:`。
 
 <p align="center">
-  <img src="../assets/readme/pdf-viewer.png" alt="Oleafly PDF 查看器，两页并排显示，页面上高亮了一个搜索词" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/pdf-viewer.webp" alt="Oleafly PDF 查看器，两页并排显示，页面上高亮了一个搜索词" width="100%" />
 </p>
 
 PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应宽度或高度。
@@ -232,24 +232,24 @@ PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/citations.png" alt="在 Oleafly 编辑器中输入 @ 引用一条参考文献" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/cite.webp" alt="在 Oleafly 编辑器中输入 @ 引用一条参考文献" width="100%" />
       <h3>输入时即可从 Zotero 引用</h3>
       输入 <code>@</code> 以及作者、标题或年份的一部分，即可从你的 Zotero 文献库引用。Oleafly 只会把这一条目添加到项目的 <code>.bib</code>。引文搜索覆盖 arXiv、Semantic Scholar、Crossref、PubMed 和 OpenAlex。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/diagrams.png" alt="Oleafly Diagram Composer，画布上有一幅 TikZ 图" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/diagrams.webp" alt="Oleafly Diagram Composer，画布上有一幅 TikZ 图" width="100%" />
       <h3>绘制保留为代码的图形</h3>
       Diagram Composer 在画布上绘图，并写出 TikZ、用于 Typst 的 fletcher 或 Mermaid。修改图形或代码，另一方会随之更新。
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/preflight.png" alt="Oleafly Preflight，显示投稿评分和一份无障碍发现列表" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/preflight.webp" alt="Oleafly Preflight，显示 100 分的投稿评分和检查列表，旁边是源文件和 PDF" width="100%" />
       <h3>投稿前先检查</h3>
       Preflight 会找出断裂的引用、缺失的图形、未嵌入的字体、无障碍缺陷，以及任何会在匿名评审中暴露作者身份的内容。它提供适用于 arXiv、IEEE、ACM、期刊和学位论文的配置文件。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/templates.png" alt="Oleafly 模板库，显示期刊文章模板的渲染预览" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/templates.webp" alt="Oleafly 模板库，显示期刊文章模板的渲染预览" width="100%" />
       <h3>从 1,700 多个模板开始</h3>
       文章、学位论文、Beamer 演示、海报、简历和会议风格论文，每个模板在你创建项目之前都有渲染预览。
     </td>
@@ -261,7 +261,7 @@ PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应�
 每个项目都是一个普通文件夹，里面是一个普通的 Git 仓库。在 Source Control 面板中暂存、查看 diff、提交、推送、拉取并发布到 GitHub、GitLab、Gitea、Forgejo、Codeberg 或你自己的服务器，也可以使用你自己的终端，因为没有任何内容对它隐藏。每次成功编译后，检查点会保存一份本地快照，因此你无需提交也能回滚。
 
 <p align="center">
-  <img src="../assets/readme/git-history.png" alt="Oleafly Source Control 面板，显示 diff、提交图和提交控件" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Oleafly Source Control 面板，显示 diff、提交图和提交控件" width="100%" />
 </p>
 
 编辑器下方有一个终端停靠栏，每个项目最多可以打开十个标签页。按住 Cmd 点击（Ctrl 点击）输出中的文件路径，即可在对应行打开该文件。
@@ -269,24 +269,24 @@ PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/terminal.png" alt="Oleafly 编辑器下方的终端停靠栏，显示 Git 状态和提交图" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/terminal.webp" alt="Oleafly 编辑器下方的终端停靠栏，显示 Git 状态和提交图" width="100%" />
       <h3>编辑器下方的终端</h3>
       无需离开窗口，就能在项目文件夹中运行 Git、构建脚本或 <code>oleafly</code> 命令。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/versioning.png" alt="Oleafly Versioning 对话框，列出每次编译保存的版本，每个版本都有恢复按钮" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/versioning.webp" alt="Oleafly Versioning 对话框，列出每次编译保存的版本，每个版本都有恢复按钮" width="100%" />
       <h3>每次编译后保存一个版本</h3>
       Versioning 在每次成功编译后保存一份源文件快照。点一下即可恢复其中任何一个，无需提交。
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/git-hosting.png" alt="Oleafly Git 托管设置，可选择 GitHub、GitLab、Codeberg 和另一台服务器" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Oleafly Git 托管设置，可选择 GitHub、GitLab、Codeberg 和另一台服务器" width="100%" />
       <h3>你的 Git 托管服务，或你自己的服务器</h3>
       登录 GitHub、GitLab 或 Codeberg，或添加你自己运行的 Gitea 或 Forgejo 服务器的地址。然后在 Source Control 面板中推送、拉取和发布。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/local-storage.png" alt="Oleafly 数据存储设置，显示项目、PDF、Git 历史和应用数据各占用多少空间" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Oleafly 数据存储设置，显示项目、PDF、Git 历史和应用数据各占用多少空间" width="100%" />
       <h3>看看空间去了哪里</h3>
       设置会显示你的项目、PDF、Git 历史和应用自身数据在磁盘上各占多少。删除的项目会先放在回收站。
     </td>
@@ -300,7 +300,7 @@ PDF 查看器支持搜索、文档大纲、单页和双页视图，以及适应�
 Notes 是放在项目旁边的知识库。每篇笔记都是你自己拥有的 Markdown 文件，在富文本编辑器中编辑，支持提示框、表格、图表、图示、数学公式、链接和反向链接、标签，以及带截止日期的任务。Notes 是实验性功能，默认关闭。可在“设置 > 实验功能”中开启。
 
 <p align="center">
-  <img src="../assets/readme/notes.png" alt="Oleafly Notes 并排显示两篇笔记，一篇有图表和表格，另一篇是任务列表，侧边栏有日历和标签" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/notes.webp" alt="Oleafly Notes 并排显示两篇笔记，一篇有图表和表格，另一篇是任务列表，侧边栏有日历和标签" width="100%" />
 </p>
 
 - 笔记以标签页打开，可以拆分和停靠。Notes Home 用搜索、标签、任务列表和日历列出它们。
@@ -317,25 +317,25 @@ Oleafly 跟随系统的浅色或深色设置，你也可以自己选择。选择
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/appearance-app.png" alt="Oleafly 外观设置，包含停靠栏位置、背景图案、强调色以及浅色或深色" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/appearance.webp" alt="Oleafly 外观设置，包含停靠栏位置、背景图案以及浅色和深色主题的选择" width="100%" />
       <h3>强调色、停靠栏和背景</h3>
       六种强调色，停靠栏可放在左侧、底部或右侧，项目背后可以是圆点、网格或什么都没有。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/appearance-notes.png" alt="Oleafly 笔记外观设置，包含字体选项和笔记的实时预览" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/notes-type.webp" alt="Oleafly 笔记外观设置，包含字体选项和笔记的实时预览" width="100%" />
       <h3>合你心意的字体</h3>
       为笔记选择字体、字号和间距，边调边看预览变化。
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/dark-theme.png" alt="深色主题下的 Oleafly，LaTeX 源文件旁是编译后的 PDF" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/light-theme.webp" alt="浅色主题下的 Oleafly，LaTeX 源文件旁是编译后的 PDF" width="100%" />
       <h3>浅色或深色</h3>
       从工具栏切换，或让 Oleafly 跟随你的系统。
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/notes-dark.png" alt="深色主题下的 Oleafly Notes，包含图表、表格和任务列表" width="100%" />
-      <h3>Notes 也有深色</h3>
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/notes-light.webp" alt="浅色主题下的 Oleafly Notes，包含图表、表格和任务列表" width="100%" />
+      <h3>Notes 也有浅色和深色</h3>
       笔记中的图表、表格和提示框在深色和浅色下都能正常显示。
     </td>
   </tr>
@@ -521,12 +521,14 @@ Linux 软件包需要 glibc 2.35 或更高版本（Ubuntu 22.04、Debian 12 或�
 感谢每一位提交 pull request 的人，也感谢那些提出的 issue 塑造了最多版本的人。
 
 <p>
+<a href="https://github.com/prajwal-svm" title="Prajwal Murthy (prajwal-svm)"><img src="../assets/readme/contributors/prajwal-svm.svg" width="44" height="44" alt="prajwal-svm" /></a>
 <a href="https://github.com/palmtenor" title="Teng Qin (palmtenor)"><img src="../assets/readme/contributors/palmtenor.svg" width="44" height="44" alt="palmtenor" /></a>
 <a href="https://github.com/wahidmounir" title="wahidmounir"><img src="../assets/readme/contributors/wahidmounir.svg" width="44" height="44" alt="wahidmounir" /></a>
 <a href="https://github.com/Jianxinnn" title="Jianx (Jianxinnn)"><img src="../assets/readme/contributors/Jianxinnn.svg" width="44" height="44" alt="Jianxinnn" /></a>
 <a href="https://github.com/multics" title="Not AI (multics)"><img src="../assets/readme/contributors/multics.svg" width="44" height="44" alt="multics" /></a>
 <a href="https://github.com/um1chc5" title="Vũ Vương An (um1chc5)"><img src="../assets/readme/contributors/um1chc5.svg" width="44" height="44" alt="um1chc5" /></a>
 <a href="https://github.com/a-green-hand-jack" title="Jack Wu (a-green-hand-jack)"><img src="../assets/readme/contributors/a-green-hand-jack.svg" width="44" height="44" alt="a-green-hand-jack" /></a>
+<a href="https://github.com/latorante" title="Martin Picha (latorante)"><img src="../assets/readme/contributors/latorante.svg" width="44" height="44" alt="latorante" /></a>
 <a href="https://github.com/DEENUU1" title="Kacper Włodarczyk (DEENUU1)"><img src="../assets/readme/contributors/DEENUU1.svg" width="44" height="44" alt="DEENUU1" /></a>
 <a href="https://github.com/mvanhorn" title="Matt Van Horn (mvanhorn)"><img src="../assets/readme/contributors/mvanhorn.svg" width="44" height="44" alt="mvanhorn" /></a>
 <a href="https://github.com/vincencwolff" title="Alexander Wolff (vincencwolff)"><img src="../assets/readme/contributors/vincencwolff.svg" width="44" height="44" alt="vincencwolff" /></a>

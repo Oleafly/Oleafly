@@ -16,7 +16,7 @@
 
 **Ein LaTeX-, Typst- und Markdown-Editor für die Forschung, mit Zusammenarbeit in Echtzeit.**
 
-Oleafly ist ein kostenloser Open-Source-Arbeitsbereich für das wissenschaftliche Schreiben. Dazu gehören eine agentische Entwicklungsumgebung für den Desktop unter macOS, Windows und Linux, ein Server, den deine Arbeitsgruppe für die Zusammenarbeit in Echtzeit betreibt, ein Kommandozeilen-Tool für lokale Builds und CI und eine Webansicht für Mitautor:innen im Browser. Oleafly kompiliert LaTeX, Typst und Markdown ohne Einrichtung und hält jedes Projekt als Git-Repository mit automatischen Checkpoints. Zum Werkzeugkasten für die Forschung gehören mehr als 1.700 Vorlagen, Zotero, BibTeX, Statistikrechner, die Suche in arXiv, Semantic Scholar, Crossref, PubMed und OpenAlex sowie Preflight-Prüfungen auf defekte Referenzen, fehlende Abbildungen, Anonymitätslecks bei Blindbegutachtung und PDF/UA. Arbeite in Echtzeit auf dem Server zusammen, der sich mit einem Befehl installieren lässt, mit gemeinsamen Cursorn, Kommentaren, Chat, nachverfolgten Änderungen, Rollen und Zusammenführung nach Offline-Arbeit. Claude Code, Codex und 13 weitere KI-Agenten arbeiten in deinem Projekt, jede Änderung als Diff, den du prüfst, und experimentelle Rechercheaufgaben führen im Hintergrund in isolierten Worktrees eine Literaturübersicht oder eine Überarbeitung aus, innerhalb eines Budgets, das du festlegst. Das Kommandozeilen-Tool (`check`, `lint`, `mcp`, `ask`, `agent run`, `daemon`) macht das alles für Terminals und CI zugänglich.
+Oleafly ist ein kostenloser Open-Source-Arbeitsbereich für das wissenschaftliche Schreiben. Dazu gehören eine agentische Entwicklungsumgebung für den Desktop unter macOS, Windows und Linux, ein Server, den deine Arbeitsgruppe für die Zusammenarbeit in Echtzeit betreibt, ein Kommandozeilen-Tool für lokale Builds und CI und eine Webansicht für Mitautor:innen im Browser. Oleafly kompiliert LaTeX, Typst und Markdown ohne Einrichtung und hält jedes Projekt als Git-Repository mit automatischen Checkpoints. Zum Werkzeugkasten für die Forschung gehören mehr als 1.700 Vorlagen, Zotero, BibTeX, Statistikrechner, die Suche in arXiv, Semantic Scholar, Crossref, PubMed und OpenAlex sowie Preflight-Prüfungen auf defekte Referenzen, fehlende Abbildungen, Anonymitätslecks bei Blindbegutachtung und PDF/UA. Arbeite in Echtzeit auf dem Server zusammen, der sich mit einem Befehl installieren lässt, mit gemeinsamen Cursorn, Kommentaren, Chat, nachverfolgten Änderungen, Rollen und Zusammenführung nach Offline-Arbeit. Claude Code, Codex und 14 weitere KI-Agenten arbeiten in deinem Projekt, jede Änderung als Diff, den du prüfst, und experimentelle Rechercheaufgaben führen im Hintergrund in isolierten Worktrees eine Literaturübersicht oder eine Überarbeitung aus, innerhalb eines Budgets, das du festlegst. Das Kommandozeilen-Tool (`check`, `lint`, `mcp`, `ask`, `agent run`, `daemon`) macht das alles für Terminals und CI zugänglich.
 
 <p>
   <a href="https://github.com/Oleafly/Oleafly/releases/latest"><strong>Kostenlos herunterladen</strong></a>
@@ -37,7 +37,7 @@ Für immer kostenlos · Open Source · Kein Oleafly-Konto · Kein Tracking
 Seit Jahren wird das Schreiben in der Forschung nur gemietet. Deine Forschungsarbeit liegt auf dem Server von jemand anderem, und was Forschende am meisten brauchen, steckt hinter einem Bezahltarif. Mit Oleafly bekommst du das alles kostenlos. Das heißt Zusammenarbeit in Echtzeit mit so vielen Mitautor:innen, wie du einlädst, vollständige Versionshistorie, Synchronisierung mit jedem Git-Host, Zotero, Grammatikprüfung und KI-Agenten mit deiner eigenen Anmeldung oder deinem eigenen Schlüssel, auf einem Server, den deine Arbeitsgruppe betreibt. Es braucht kein Konto, sendet keine Telemetrie und funktioniert offline.
 
 <p align="center">
-  <img src="../assets/readme/hero-collab.png" alt="Oleafly mit einem geöffneten LaTeX-Forschungspaper: links Dateibaum, Gliederung und Struktur, daneben der Quelltext mit den Cursorn und hervorgehobenen Kommentaren von sieben Mitautor:innen sowie das kompilierte PDF" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/hero.webp" alt="Oleafly mit einem geöffneten LaTeX-Forschungspaper: links Dateibaum, Gliederung und Struktur, daneben der Quelltext mit den Cursorn und hervorgehobenen Kommentaren von fünf Mitautor:innen sowie das kompilierte PDF" width="100%" />
 </p>
 
 - Schreibe in Echtzeit mit deinen Mitautor:innen, mit gemeinsamen Cursorn und Kommentaren, auf einem Server, den deine Arbeitsgruppe mit einem einzigen Befehl einrichtet.
@@ -54,7 +54,7 @@ Seit Jahren wird das Schreiben in der Forschung nur gemietet. Deine Forschungsar
 - Sind Mitautor:innen noch bei einem Online-LaTeX-Dienst wie Overleaf? Bearbeite mit ihnen live dasselbe Projekt von Oleafly aus, während sie in dessen Web-Editor bleiben. Die Live-Bearbeitung ist experimentell und standardmäßig ausgeschaltet. Schalte sie unter „Einstellungen > Experimente“ ein.
 - Der Befehl `oleafly` kompiliert, prüft und synchronisiert deine Projekte aus jedem Terminal oder CI-Job heraus, mit denselben Compilern und Einstellungen wie die App.
 - Die Cloud-Synchronisierung hält deine Projekte auf jedem Computer bereit, den du nutzt, und du kannst offline weiterschreiben.
-- Claude Code, Codex und 13 weitere Agenten arbeiten direkt in deinem Projekt, oder du verbindest ein beliebiges Modell, auch lokale. KI ist optional, und jede Änderung, die sie vornimmt, ist ein Diff, den du prüfen und rückgängig machen kannst.
+- Claude Code, Codex und 14 weitere Agenten arbeiten direkt in deinem Projekt, oder du verbindest ein beliebiges Modell, auch lokale. KI ist optional, und jede Änderung, die sie vornimmt, ist ein Diff, den du prüfen und rückgängig machen kannst.
 - Rechercheaufgaben führen eine Literaturübersicht, einen Evidenz-Audit oder eine Überarbeitung in einer separaten Kopie des Projekts aus, während du weiterschreibst, und du wählst, welche geänderten Dateien du behältst. Sie sind experimentell und standardmäßig ausgeschaltet. Schalte sie unter „Einstellungen > Experimente“ ein.
 - Notes legt deine Forschungsnotizen als Markdown-Dateien neben deinen Projekten ab, mit Links, Tags, Aufgaben und einem Kalender. Notes ist ebenfalls experimentell und standardmäßig ausgeschaltet.
 
@@ -63,7 +63,7 @@ Seit Jahren wird das Schreiben in der Forschung nur gemietet. Deine Forschungsar
 Teile ein Projekt auf den Oleafly Server deiner Arbeitsgruppe, und alle bearbeiten gleichzeitig dieselben Dateien. Du siehst Cursor und Auswahl jeder Person, wer online ist und was sich geändert hat, während du weg warst. Klicke auf den Avatar einer Person, um zu der Zeile zu springen, an der sie gerade arbeitet.
 
 <p align="center">
-  <img src="../assets/readme/live-comments.png" alt="Kommentar-Threads neben dem LaTeX-Quelltext in Oleafly, mit Antworten, Erwähnungen und den Cursorn der Mitautor:innen in der Datei" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/live-comments.webp" alt="Kommentar-Threads neben dem LaTeX-Quelltext in Oleafly, mit Antworten, Erwähnungen und den Cursorn der Mitautor:innen in der Datei" width="100%" />
 </p>
 
 - Kommentiere jede Auswahl in LaTeX, Typst oder Markdown, antworte dann, erwähne jemanden, löse einen Kommentar auf oder öffne ihn wieder. Wer erwähnt wird, bekommt eine E-Mail und kann diese E-Mails abschalten.
@@ -77,12 +77,12 @@ Teile ein Projekt auf den Oleafly Server deiner Arbeitsgruppe, und alle bearbeit
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/live-chat.png" alt="Projekt-Chat in Oleafly neben dem gemeinsamen LaTeX-Quelltext, mit Erwähnungen und Reaktionen" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/live-chat.webp" alt="Projekt-Chat in Oleafly neben dem gemeinsamen LaTeX-Quelltext, mit Erwähnungen und Reaktionen" width="100%" />
       <h3>Im Projekt-Chat besprechen</h3>
       Jedes geteilte Projekt hat einen eigenen Chat mit Erwähnungen und Reaktionen, sodass das Gespräch neben der Datei bleibt, um die es geht.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/live-people.png" alt="Bereich „Live-Zusammenarbeit“ in Oleafly mit den Personen eines Projekts, ihren Rollen und der Datei, die jede Person geöffnet hat" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/live-people.webp" alt="Bereich „Live-Zusammenarbeit“ in Oleafly mit den Personen eines Projekts, ihren Rollen und der Datei, die jede Person geöffnet hat" width="100%" />
       <h3>Sehen, wer da ist</h3>
       Der Bereich „Live-Zusammenarbeit“ listet alle Personen im Projekt, ihre Rolle und die Datei, die jede Person geöffnet hat. Unter der Liste steht ein Feed mit der letzten Aktivität.
     </td>
@@ -102,7 +102,7 @@ Es ist eine einzelne Rust-Binärdatei, die SQLite nutzt, Dateien auf der Festpla
 Admins bekommen in Oleafly eine Konsole für Personen, Zugriffsregeln, Projekte, E-Mail und das Sicherheitsprotokoll. Jedes Gerät signiert seine Änderungen, und der Server baut jeden Snapshot aus dieser signierten Historie auf, statt hochgeladenen Dateien zu vertrauen.
 
 <p align="center">
-  <img src="../assets/readme/server-admin.png" alt="Admin-Konsole von Oleafly Server mit den Personen auf dem Server und ihren Rollen" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/server-admin.webp" alt="Admin-Konsole von Oleafly Server mit den Personen auf dem Server und ihren Rollen" width="100%" />
 </p>
 
 Im [Server-Leitfaden](https://github.com/Oleafly/oleafly-server) findest du Einrichtung, Backups und die vollständige Liste, wer was tun darf.
@@ -114,7 +114,7 @@ Schalte die Cloud-Synchronisierung ein, und die Projekte deiner Bibliothek sowie
 Du kannst mit Dropbox, mit Google Drive oder mit einem eigenen Bucket bei Amazon S3, Google Cloud Storage, MinIO oder einem anderen S3-kompatiblen Dienst synchronisieren. Wähle einen Anbieter unter „Einstellungen > Datenspeicher > Cloud-Synchronisierung“. Dieselbe Seite hat einen Balken, der zeigt, was der Oleafly-Datenordner enthält und was den Platz belegt.
 
 <p align="center">
-  <img src="../assets/readme/cloud-sync-dropbox.png" alt="Oleafly-Einstellungen zur Cloud-Synchronisierung mit Dropbox, Google Drive und S3-kompatiblem Speicher sowie einer Liste dessen, was synchronisiert wird" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/cloud-sync.webp" alt="Oleafly-Einstellungen zur Cloud-Synchronisierung mit Dropbox, Google Drive und S3-kompatiblem Speicher sowie einer Liste dessen, was synchronisiert wird" width="100%" />
 </p>
 
 - Bearbeiten zwei Computer dieselbe Datei, bleiben beide Versionen erhalten, jeweils nach dem Computer benannt, der sie geschrieben hat.
@@ -131,7 +131,7 @@ Mit einem Git-Token aus diesem Konto kann Oleafly ein importiertes Projekt in be
 Die Live-Bearbeitung geht weiter und braucht kein Git-Token. Schalte sie ein, und du arbeitest mit den Mitautor:innen, die online bleiben, gleichzeitig am selben Projekt: Tippen, neue Dateien und Umbenennungen kommen in etwa einer Sekunde auf beiden Seiten an, und du siehst, wo jede Person arbeitet. Bricht deine Verbindung ab, tippe weiter, und es holt auf, sobald du wieder da bist. Meldet sich dein Konto mit Google, deiner Institution oder einem Passkey an, nutze „Im Browser anmelden“. Die Live-Bearbeitung ist experimentell. Schalte sie unter „Einstellungen > Experimente“ ein.
 
 <p align="center">
-  <img src="../assets/readme/import-dialog.png" alt="Oleafly-Dialog zum Importieren eines Projekts mit Optionen für lokale Dateien, arXiv, ein Git-Repository und Overleaf" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/import-dialog.webp" alt="Oleafly-Dialog zum Importieren eines Projekts mit Optionen für lokale Dateien, arXiv, ein Git-Repository und Overleaf" width="100%" />
 </p>
 
 Du kannst auch mit einem Projekt-ZIP, einem GitHub-Repository, einem Word-Dokument, einem arXiv-Quellpaket oder einem PDF beginnen, das Oleafly als bearbeitbares LaTeX neu aufbaut. Oder öffne einen Ordner dort, wo er bereits liegt.
@@ -141,18 +141,18 @@ Du kannst auch mit einem Projekt-ZIP, einem GitHub-Repository, einem Word-Dokume
 Wähle einen Agenten aus dem Katalog, und er arbeitet in deinem Projekt, mit Quelltext, PDF und Kompilierungsprotokoll in Reichweite. Jeder Agent meldet sich mit seinem eigenen Konto an und nutzt sein eigenes Modell. Oleafly gibt ihm das Projekt und die Werkzeuge drumherum.
 
 <p align="center">
-  <img src="../assets/readme/ai-agents.png" alt="Claude Code in Oleafly überarbeitet einen Absatz eines LaTeX-Papers, die Änderung ist als Diff zu sehen" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/ai-agents.webp" alt="Der Oleafly-Assistent schlägt einen kürzeren Satz für ein LaTeX-Paper vor, die Änderung ist als Diff mit Schaltflächen zum Annehmen und Ablehnen zu sehen" width="100%" />
 </p>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/oleafly-assistant.png" alt="Oleafly Assistant neben dem LaTeX-Quelltext geöffnet, mit Skills für die Forschung als Ausgangspunkt" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/assistant.webp" alt="Oleafly Assistant neben dem LaTeX-Quelltext geöffnet, mit Skills für die Forschung als Ausgangspunkt" width="100%" />
       <h3>Oleafly Assistant</h3>
       Der eingebaute Assistent läuft mit einem Anbieter, den du verbindest, oder mit einem lokalen Modell. Er öffnet sich mit Skills für die Forschung, nach Aufgaben gruppiert: Recherche, Manuskripterstellung, Abbildungen, Review und Einreichung.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/cli-agents.png" alt="Tab „CLI Agent“ in Oleafly mit ausgewähltem Claude Code, neben Quelltext und PDF" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/cli-agents.webp" alt="Tab „CLI Agent“ in Oleafly mit ausgewähltem Claude Code, neben Quelltext und PDF" width="100%" />
       <h3>CLI-Agenten</h3>
       Wähle Claude Code, Codex, Gemini CLI oder einen anderen Agenten in der Zeile über dem Nachrichtenfeld. Er arbeitet neben deinem Quelltext und dem kompilierten PDF.
     </td>
@@ -162,28 +162,28 @@ Wähle einen Agenten aus dem Katalog, und er arbeitet in deinem Projekt, mit Que
 <div align="center">
 <table>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/claude-code.svg" alt="" width="40" height="40" /><br />Claude&nbsp;Code</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/codex.svg" alt="" width="40" height="40" /><br />Codex&nbsp;CLI</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/gemini-cli.svg" alt="" width="40" height="40" /><br />Gemini&nbsp;CLI</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/pi.svg" alt="" width="40" height="40" /><br />Pi</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/opencode.svg" alt="" width="40" height="40" /><br />OpenCode</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/claude-code.svg" alt="" width="40" height="40" /><br />Claude&nbsp;Code</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/codex.svg" alt="" width="40" height="40" /><br />Codex&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/gemini-cli.svg" alt="" width="40" height="40" /><br />Gemini&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/pi.svg" alt="" width="40" height="40" /><br />Pi</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/openclaw.svg" alt="" width="40" height="40" /><br />OpenClaw</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/cline.svg" alt="" width="40" height="40" /><br />Cline</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/hermes-agent.svg" alt="" width="40" height="40" /><br />Hermes&nbsp;Agent</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/codebuddy.svg" alt="" width="40" height="40" /><br />CodeBuddy</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/kimi-code.svg" alt="" width="40" height="40" /><br />Kimi&nbsp;Code</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/opencode.svg" alt="" width="40" height="40" /><br />OpenCode</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/openclaw.svg" alt="" width="40" height="40" /><br />OpenClaw</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/cline.svg" alt="" width="40" height="40" /><br />Cline</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/hermes-agent.svg" alt="" width="40" height="40" /><br />Hermes&nbsp;Agent</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/grok.svg" alt="" width="40" height="40" /><br />Grok&nbsp;Build</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/cursor.svg" alt="" width="40" height="40" /><br />Cursor</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/deepseek-harness.png" alt="" width="40" height="40" /><br />DeepSeek Harness</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/qoder.svg" alt="" width="40" height="40" /><br />Qoder</td>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/antigravity.svg" alt="" width="40" height="40" /><br />Antigravity&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/codebuddy.svg" alt="" width="40" height="40" /><br />CodeBuddy</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/kimi-code.svg" alt="" width="40" height="40" /><br />Kimi&nbsp;Code</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/grok.svg" alt="" width="40" height="40" /><br />Grok&nbsp;Build</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/cursor.svg" alt="" width="40" height="40" /><br />Cursor</td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="135"><img src="../assets/readme/agents/github-copilot.svg" alt="" width="40" height="40" /><br />GitHub&nbsp;Copilot</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/deepseek-harness.png" alt="" width="40" height="40" /><br />DeepSeek&nbsp;Harness</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/qoder.svg" alt="" width="40" height="40" /><br />Qoder</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/antigravity.svg" alt="" width="40" height="40" /><br />Antigravity&nbsp;CLI</td>
+    <td align="center" valign="top" width="170"><img src="../assets/readme/agents/github-copilot.svg" alt="" width="40" height="40" /><br />GitHub&nbsp;Copilot</td>
   </tr>
 </table>
 </div>
@@ -209,7 +209,7 @@ KI ist optional. Editor, Compiler, PDF, Zitate, Korrektur und Prüfungen funktio
 Tectonic, Typst und Pandoc werden mit der App ausgeliefert, sodass ein neues Projekt kompiliert, ohne dass du etwas installieren musst. Braucht ein Projekt eine vollständige TeX-Distribution, stelle es auf latexmk mit TeX Live, MacTeX, MiKTeX oder einem TinyTeX um, das Oleafly für dich installiert.
 
 <p align="center">
-  <img src="../assets/readme/editor-and-pdf.png" alt="Oleafly-Quelltexteditor und kompiliertes PDF nebeneinander, mit Dateibaum und Dokumentgliederung" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/editor-and-pdf.webp" alt="Oleafly-Quelltexteditor und kompiliertes PDF nebeneinander, mit Dateibaum und Dokumentgliederung" width="100%" />
 </p>
 
 - Klicke ins PDF, um zum Quelltext zu springen, und wieder zurück. LaTeX nutzt dafür SyncTeX, Typst ab Version 0.13 nutzt Tinymist.
@@ -222,7 +222,7 @@ Tectonic, Typst und Pandoc werden mit der App ausgeliefert, sodass ein neues Pro
 - Ein Markdown-Dokument lässt sich als Artikel, Bericht, Buch, Folien, Poster, Brief oder Lebenslauf bauen. Setze `type:` im Front Matter.
 
 <p align="center">
-  <img src="../assets/readme/pdf-viewer.png" alt="Oleafly-PDF-Vorschau mit zwei Seiten nebeneinander und einem hervorgehobenen Suchbegriff auf der Seite" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/pdf-viewer.webp" alt="Oleafly-PDF-Vorschau mit zwei Seiten nebeneinander und einem hervorgehobenen Suchbegriff auf der Seite" width="100%" />
 </p>
 
 Die PDF-Vorschau hat Suche, eine Dokumentgliederung, Einzel- und Doppelseitenansicht sowie Anpassen an Breite oder Höhe.
@@ -232,24 +232,24 @@ Die PDF-Vorschau hat Suche, eine Dokumentgliederung, Einzel- und Doppelseitenans
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/citations.png" alt="Eine Referenz im Oleafly-Editor durch Eingabe von @ zitieren" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/cite.webp" alt="Eine Referenz im Oleafly-Editor durch Eingabe von @ zitieren" width="100%" />
       <h3>Beim Schreiben aus Zotero zitieren</h3>
       Tippe <code>@</code> und einen Teil eines Autors, Titels oder Jahres, um aus deiner Zotero-Bibliothek zu zitieren. Oleafly fügt nur diesen einen Eintrag zur <code>.bib</code> des Projekts hinzu. Citation Search deckt arXiv, Semantic Scholar, Crossref, PubMed und OpenAlex ab.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/diagrams.png" alt="Oleafly Diagram Composer mit einem TikZ-Diagramm auf der Arbeitsfläche" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/diagrams.webp" alt="Oleafly Diagram Composer mit einem TikZ-Diagramm auf der Arbeitsfläche" width="100%" />
       <h3>Abbildungen zeichnen, die Code bleiben</h3>
       Diagram Composer zeichnet auf einer Arbeitsfläche und schreibt TikZ, fletcher für Typst oder Mermaid. Ändere die Zeichnung oder den Code, und das jeweils andere zieht nach.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/preflight.png" alt="Oleafly Preflight mit einem Einreichungsscore und einer Liste von Befunden zur Barrierefreiheit" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/preflight.webp" alt="Oleafly Preflight mit einem Einreichungsscore von 100 und der Liste der Prüfungen neben Quelltext und PDF" width="100%" />
       <h3>Vor der Einreichung prüfen</h3>
       Preflight findet defekte Referenzen, fehlende Abbildungen, nicht eingebettete Schriften, Lücken bei der Barrierefreiheit und alles, was in einer Blindbegutachtung die Autor:innen verraten würde. Es gibt Profile für arXiv, IEEE, ACM, Zeitschriften und Dissertationen.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/templates.png" alt="Oleafly-Vorlagengalerie mit gerenderten Vorschauen von Vorlagen für Zeitschriftenartikel" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/templates.webp" alt="Oleafly-Vorlagengalerie mit gerenderten Vorschauen von Vorlagen für Zeitschriftenartikel" width="100%" />
       <h3>Mit über 1.700 Vorlagen beginnen</h3>
       Artikel, Dissertationen, Beamer-Vorträge, Poster, Lebensläufe und Paper im Stil von Konferenzen und Zeitschriften, jeweils mit gerenderter Vorschau, bevor du das Projekt erstellst.
     </td>
@@ -261,7 +261,7 @@ Die PDF-Vorschau hat Suche, eine Dokumentgliederung, Einzel- und Doppelseitenans
 Jedes Projekt ist ein normaler Ordner mit einem normalen Git-Repository. Über das Source-Control-Panel kannst du Änderungen stagen, Diffs ansehen, committen, pushen, pullen und auf GitHub, GitLab, Gitea, Forgejo, Codeberg oder deinem eigenen Server veröffentlichen, oder du nutzt dein eigenes Terminal, denn vor ihm ist nichts verborgen. Checkpoints speichern nach jeder erfolgreichen Kompilierung einen lokalen Snapshot, sodass du zu einem früheren Stand zurückkehren kannst, ohne einen Commit zu machen.
 
 <p align="center">
-  <img src="../assets/readme/git-history.png" alt="Oleafly-Source-Control-Panel mit einem Diff, dem Commit-Graphen und Commit-Steuerelementen" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-history.webp" alt="Oleafly-Source-Control-Panel mit einem Diff, dem Commit-Graphen und Commit-Steuerelementen" width="100%" />
 </p>
 
 Unter dem Editor sitzt ein Terminal-Dock mit bis zu zehn Tabs pro Projekt. Ein Cmd-Klick (Ctrl-Klick) auf einen Dateipfad in der Ausgabe öffnet die Datei an dieser Zeile.
@@ -269,24 +269,24 @@ Unter dem Editor sitzt ein Terminal-Dock mit bis zu zehn Tabs pro Projekt. Ein C
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/terminal.png" alt="Terminal-Dock unter dem Oleafly-Editor mit Git-Status und dem Commit-Graphen" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/terminal.webp" alt="Terminal-Dock unter dem Oleafly-Editor mit Git-Status und dem Commit-Graphen" width="100%" />
       <h3>Ein Terminal unter dem Editor</h3>
       Führe Git, ein Build-Skript oder den Befehl <code>oleafly</code> im Projektordner aus, ohne das Fenster zu verlassen.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/versioning.png" alt="Oleafly-Dialog Versioning mit einer gespeicherten Version für jede Kompilierung, jede mit einer Schaltfläche zum Wiederherstellen" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/versioning.webp" alt="Oleafly-Dialog Versioning mit einer gespeicherten Version für jede Kompilierung, jede mit einer Schaltfläche zum Wiederherstellen" width="100%" />
       <h3>Eine Version nach jeder Kompilierung</h3>
       Versioning speichert nach jeder erfolgreichen Kompilierung einen Snapshot des Quelltexts. Stelle jeden davon mit einem Klick wieder her, ohne Commit.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/git-hosting.png" alt="Oleafly-Einstellungen für Git-Hosting mit GitHub, GitLab, Codeberg und einem weiteren Server zur Auswahl" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/git-hosting.webp" alt="Oleafly-Einstellungen für Git-Hosting mit GitHub, GitLab, Codeberg und einem weiteren Server zur Auswahl" width="100%" />
       <h3>Dein Git-Host oder dein eigener Server</h3>
       Melde dich bei GitHub, GitLab oder Codeberg an oder gib die Adresse eines Gitea- oder Forgejo-Servers an, den du betreibst. Danach pushst, pullst und veröffentlichst du aus dem Source-Control-Panel.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/local-storage.png" alt="Oleafly-Einstellungen zum Datenspeicher, die zeigen, wie viel Platz Projekte, PDFs, Git-Historie und App-Daten belegen" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/local-storage.webp" alt="Oleafly-Einstellungen zum Datenspeicher, die zeigen, wie viel Platz Projekte, PDFs, Git-Historie und App-Daten belegen" width="100%" />
       <h3>Sehen, wohin der Platz geht</h3>
       Die Einstellungen zeigen, wie viel Platz deine Projekte, PDFs, die Git-Historie und die eigenen Daten der App auf der Festplatte belegen. Gelöschte Projekte warten im Papierkorb.
     </td>
@@ -300,7 +300,7 @@ Der Befehl `oleafly` arbeitet aus jedem Terminal mit denselben Projekten: kompil
 Notes ist eine Wissensdatenbank neben deinen Projekten. Jede Notiz ist eine Markdown-Datei, die dir gehört, bearbeitet in einem visuellen Editor mit Callouts, Tabellen, Charts, Diagrammen, Mathematik, Links und Backlinks, Tags und Aufgaben mit Fälligkeitsdatum. Notes ist experimentell und standardmäßig ausgeschaltet. Schalte es unter „Einstellungen > Experimente“ ein.
 
 <p align="center">
-  <img src="../assets/readme/notes.png" alt="Oleafly Notes mit zwei Notizen nebeneinander, in der einen ein Chart und eine Tabelle, in der anderen eine Aufgabenliste, und in der Seitenleiste ein Kalender und Tags" width="100%" />
+  <img src="https://cdn.oleafly.com/images/readme/0.5.0/notes.webp" alt="Oleafly Notes mit zwei Notizen nebeneinander, in der einen ein Chart und eine Tabelle, in der anderen eine Aufgabenliste, und in der Seitenleiste ein Kalender und Tags" width="100%" />
 </p>
 
 - Notizen öffnen sich als Tabs, die du aufteilen und andocken kannst. Notes Home listet sie mit Suche, Tags, einer Aufgabenliste und einem Kalender.
@@ -317,25 +317,25 @@ Oleafly folgt der Hell- oder Dunkeleinstellung deines Systems, oder du wählst s
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/appearance-app.png" alt="Oleafly-Einstellungen zur Darstellung mit Dock-Platzierung, Hintergrundmuster, Akzentfarbe und Hell oder Dunkel" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/appearance.webp" alt="Oleafly-Einstellungen zur Darstellung mit Dock-Platzierung, Hintergrundmuster und einer Auswahl heller und dunkler Themes" width="100%" />
       <h3>Akzent, Dock und Hintergrund</h3>
       Sechs Akzentfarben, ein Dock links, unten oder rechts und Punkte, ein Raster oder nichts hinter deinen Projekten.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/appearance-notes.png" alt="Oleafly-Darstellungseinstellungen für Notizen mit Schriftauswahl und Live-Vorschau einer Notiz" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/notes-type.webp" alt="Oleafly-Darstellungseinstellungen für Notizen mit Schriftauswahl und Live-Vorschau einer Notiz" width="100%" />
       <h3>Schrift, die zu dir passt</h3>
       Wähle Schrift, Größe und Abstände für deine Notizen und sieh in der Vorschau sofort, was sich ändert.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="../assets/readme/dark-theme.png" alt="Oleafly im dunklen Theme mit LaTeX-Quelltext neben dem kompilierten PDF" width="100%" />
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/light-theme.webp" alt="Oleafly im hellen Theme mit LaTeX-Quelltext neben dem kompilierten PDF" width="100%" />
       <h3>Hell oder dunkel</h3>
       Wechsle in der Symbolleiste oder lass Oleafly deinem System folgen.
     </td>
     <td width="50%" valign="top">
-      <img src="../assets/readme/notes-dark.png" alt="Oleafly Notes im dunklen Theme mit einem Chart, einer Tabelle und einer Aufgabenliste" width="100%" />
-      <h3>Auch Notes dunkel</h3>
+      <img src="https://cdn.oleafly.com/images/readme/0.5.0/notes-light.webp" alt="Oleafly Notes im hellen Theme mit einem Chart, einer Tabelle und einer Aufgabenliste" width="100%" />
+      <h3>Auch Notes hell oder dunkel</h3>
       Charts, Tabellen und Callouts in einer Notiz sind für Dunkel genauso gezeichnet wie für Hell.
     </td>
   </tr>
@@ -521,12 +521,14 @@ Ja, genau dafür ist er gedacht. Oleafly Server läuft auf deinem eigenen Rechne
 Danke an alle, die einen Pull Request geschickt haben, und an die Menschen, deren Issues die meisten Releases geprägt haben.
 
 <p>
+<a href="https://github.com/prajwal-svm" title="Prajwal Murthy (prajwal-svm)"><img src="../assets/readme/contributors/prajwal-svm.svg" width="44" height="44" alt="prajwal-svm" /></a>
 <a href="https://github.com/palmtenor" title="Teng Qin (palmtenor)"><img src="../assets/readme/contributors/palmtenor.svg" width="44" height="44" alt="palmtenor" /></a>
 <a href="https://github.com/wahidmounir" title="wahidmounir"><img src="../assets/readme/contributors/wahidmounir.svg" width="44" height="44" alt="wahidmounir" /></a>
 <a href="https://github.com/Jianxinnn" title="Jianx (Jianxinnn)"><img src="../assets/readme/contributors/Jianxinnn.svg" width="44" height="44" alt="Jianxinnn" /></a>
 <a href="https://github.com/multics" title="Not AI (multics)"><img src="../assets/readme/contributors/multics.svg" width="44" height="44" alt="multics" /></a>
 <a href="https://github.com/um1chc5" title="Vũ Vương An (um1chc5)"><img src="../assets/readme/contributors/um1chc5.svg" width="44" height="44" alt="um1chc5" /></a>
 <a href="https://github.com/a-green-hand-jack" title="Jack Wu (a-green-hand-jack)"><img src="../assets/readme/contributors/a-green-hand-jack.svg" width="44" height="44" alt="a-green-hand-jack" /></a>
+<a href="https://github.com/latorante" title="Martin Picha (latorante)"><img src="../assets/readme/contributors/latorante.svg" width="44" height="44" alt="latorante" /></a>
 <a href="https://github.com/DEENUU1" title="Kacper Włodarczyk (DEENUU1)"><img src="../assets/readme/contributors/DEENUU1.svg" width="44" height="44" alt="DEENUU1" /></a>
 <a href="https://github.com/mvanhorn" title="Matt Van Horn (mvanhorn)"><img src="../assets/readme/contributors/mvanhorn.svg" width="44" height="44" alt="mvanhorn" /></a>
 <a href="https://github.com/vincencwolff" title="Alexander Wolff (vincencwolff)"><img src="../assets/readme/contributors/vincencwolff.svg" width="44" height="44" alt="vincencwolff" /></a>
