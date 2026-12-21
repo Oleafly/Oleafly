@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { TONES } from "@/components/ui/tones";
 import { CodeField } from "@/components/tools/CodeField";
 import { ToolSplitView } from "@/components/tools/ToolWorkspace";
 import { bibtexLanguage } from "@/components/editor/cm/bibtex";
@@ -55,9 +56,9 @@ const LARGE_INPUT_CHARS = 20_000;
 const LARGE_INPUT_PAUSE_MS = 200;
 
 const LEVEL_CLASS: Record<"error" | "warning" | "ok", string> = {
-  error: "border-l-destructive",
-  warning: "border-l-amber-500",
-  ok: "border-l-emerald-500",
+  error: "bg-destructive/10",
+  warning: TONES.amber.tint,
+  ok: TONES.emerald.tint,
 };
 
 export function BibtexValidatorPanel() {
@@ -81,7 +82,7 @@ export function BibtexValidatorPanel() {
     () => (
       <>
         {result?.parseErrors.map((e) => (
-          <div key={e} className="mb-2 select-text rounded-md border-l-2 border-l-destructive bg-muted/30 px-3 py-2 text-sm">
+          <div key={e} className={`mb-2 select-text rounded-md px-3 py-2 text-sm ${LEVEL_CLASS.error}`}>
             <strong className="text-xs font-semibold uppercase tracking-wide">
               {t(($) => $.researchTools.bibtex.parseProblem)}
             </strong>
@@ -91,7 +92,7 @@ export function BibtexValidatorPanel() {
         {result?.findings.map((f) => (
           <div
             key={f.key + f.type}
-            className={`mb-2 select-text rounded-md border-l-2 bg-muted/30 px-3 py-2 text-sm ${LEVEL_CLASS[f.level]}`}
+            className={`mb-2 select-text rounded-md px-3 py-2 text-sm ${LEVEL_CLASS[f.level]}`}
           >
             <strong className="font-mono text-xs">{`@${f.type}{${f.key}}`}</strong>
             {f.messages.length === 0 ? (

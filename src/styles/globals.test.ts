@@ -466,7 +466,9 @@ describe("chat typography", () => {
     expect(rule(".dark .chat-markdown a")).toContain("color: var(--color-blue-400);");
     expect(rule(".chat-markdown a:is(:hover, :focus-visible)")).toContain("text-decoration-style: dotted;");
     expect(rule(".chat-markdown a:focus-visible")).toContain("background-color: var(--focus);");
-    expect(rule(".chat-markdown blockquote")).toContain("border-inline-start: 2px solid color-mix(in srgb, currentColor 35%, transparent);");
+    const quote = rule(".chat-markdown blockquote");
+    expect(quote).toContain("background-color: color-mix(in srgb, transparent 93%, currentColor);");
+    expect(quote).not.toMatch(/border-(?:inline|left)/u);
     const code = rule(".chat-markdown :not(pre) > code");
     expect(code).toContain("font-size: 0.85em;");
     expect(code).toContain("background-color: color-mix(in srgb, transparent 90%, currentColor);");
