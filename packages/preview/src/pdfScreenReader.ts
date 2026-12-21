@@ -91,7 +91,7 @@ function elementForRole(role: string): HTMLElement {
     element.className = "border border-border/70 bg-background/35 p-2.5 align-top";
   } else if (tag === "blockquote") {
     element.className =
-      "my-5 border-l border-foreground/20 pl-4 italic text-muted-foreground";
+      "my-5 rounded-lg bg-muted/40 px-4 py-3 italic text-muted-foreground";
   } else if (tag === "code") {
     element.className =
       "rounded-md border border-white/10 bg-background/45 px-1.5 py-0.5 font-mono text-[0.9em]";

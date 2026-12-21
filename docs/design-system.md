@@ -1942,6 +1942,21 @@ Each part of the window that F6 reaches is marked `data-pane` and named from
 `shell.regions`. `cyclePaneFocus` in `lib/pane-focus.ts` moves between them,
 so a new docked area only needs the attribute and a name.
 
+## No side stripes
+
+Cards, quotes, callouts, code blocks and list rows never get a coloured stripe
+down one side. So no `border-l-2`, `border-s-*` or `border-l-<colour>`
+utility, no `border-left` or `border-inline-start` with a colour, and no thin
+bar pinned to one edge. Set the block apart with a background tint, a full
+hairline border or an icon. Quotes sit on a soft tint, and the BibTeX
+validator tints each finding in its level's colour from `ui/tones.ts`. A 1 px
+divider between panes and a tree guide line aren't stripes, and they stay.
+
+When a tint uses `color-mix()`, put `transparent` first:
+`color-mix(in srgb, transparent 95%, var(--foreground))`. For a WebKit without
+`color-mix()` the build falls back to the first colour, so the other order
+paints a solid block.
+
 ## Text smoothing
 
 On macOS, `-webkit-font-smoothing: antialiased` makes dark text on a light
@@ -1962,6 +1977,12 @@ The guards read the source files and fail when a known copy shows up.
 
 `src/styles/no-outline-utilities.test.ts` fails on any ring or outline
 utility in `src/` or `packages/`.
+
+`src/styles/no-side-stripes.test.ts` fails on a stripe utility on the
+leading edge, and on a `border-left` or `border-inline-start` with a colour in
+CSS or a style object. The few that aren't stripes (the checkbox and
+proofreading ticks, the carets, the table column rules and the High Contrast
+bar) are listed in the file with their reasons.
 
 `src/styles/design-system.test.ts` fails on four things: a `Loader2` or
 `LoaderCircle` with `animate-spin` outside `Spinner`, the settings row class

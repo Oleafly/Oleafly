@@ -76,7 +76,7 @@ function releaseNoteComponents(onOpenLink: (url: string) => void): Components {
     ),
     pre: ({ children }) => <ReleaseCodeBlock>{children}</ReleaseCodeBlock>,
     blockquote: ({ children }) => (
-      <blockquote className="mb-2 rounded-r-md border-l-2 border-primary/40 bg-muted/40 px-3 py-1.5 text-muted-foreground [&>p]:mb-0">
+      <blockquote className="mb-2 rounded-md bg-muted/40 px-3 py-1.5 text-muted-foreground [&>p]:mb-0">
         {children}
       </blockquote>
     ),

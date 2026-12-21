@@ -320,7 +320,7 @@ function RuntimePackages({ name, runtime }: Readonly<{ name: "r" | "python"; run
   if (entries.length === 0) return null;
   const missing = missingRuntimePackages(runtime);
   return (
-    <div className="mt-2 border-l-2 pl-3" data-testid={`notebook-language-${name}-packages-list`}>
+    <div className="mt-2 pl-3" data-testid={`notebook-language-${name}-packages-list`}>
       <ul className="space-y-1">
         {entries.map((entry) => (
           <li key={entry.name} data-testid={`notebook-package-${entry.name}`} className="flex items-center gap-2 text-xs">

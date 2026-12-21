@@ -112,7 +112,7 @@ export function DiffFileHeader({
   return (
     <div
       ref={headerRef}
-      className="group/header sticky top-0 z-10 flex min-h-8 min-w-0 flex-wrap items-center gap-x-1 border-b border-l-2 border-l-transparent bg-background pl-1 pr-2 text-xs transition-colors hover:border-l-primary/50"
+      className="group/header sticky top-0 z-10 flex min-h-8 min-w-0 flex-wrap items-center gap-x-1 border-b bg-background pl-1.5 pr-2 text-xs"
     >
       {leading ? <div className="relative z-[1] flex">{leading}</div> : null}
       <TitleMenu projectId={projectId} path={file.path} openable={openable}>

@@ -199,7 +199,7 @@ export const markdownComponents: Components = {
   h3: ({ children, dir }) => <h3 dir={dir} className="mb-1 text-[0.9em] font-semibold">{children}</h3>,
   hr: () => <hr className="my-2 border-border" />,
   blockquote: ({ children, dir }) => (
-    <blockquote dir={dir} className="my-2 border-s-2 border-border ps-2 italic text-muted-foreground">{children}</blockquote>
+    <blockquote dir={dir} className="my-2 rounded-md bg-muted/40 px-3 py-1.5 italic text-muted-foreground">{children}</blockquote>
   ),
   pre: ({ children }) => {
     const childNodes = Children.toArray(children);

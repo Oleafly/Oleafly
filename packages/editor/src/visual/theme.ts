@@ -299,9 +299,8 @@ export const visualTheme: Extension = EditorView.theme({
       boxShadow: "0 2px 5px -3px var(--ofl-visual-shadow)",
     },
   ".ofl-visual-environment-quote-block.ofl-visual-environment-line": {
-    borderInlineStart: "4px solid var(--ofl-visual-rule)",
-    paddingInlineStart: "1em",
-    borderRadius: "0",
+    backgroundColor: "var(--ofl-visual-panel)",
+    paddingInline: "1em",
   },
   ".ofl-visual-environment-verbatim, .ofl-visual-environment-lstlisting": {
     fontFamily: MONO,

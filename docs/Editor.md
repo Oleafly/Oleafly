@@ -244,7 +244,7 @@ What renders:
 - `tabular` as a grid you can type into. Select a cell and a toolbar appears
   above the table for rows, columns, alignment, border styles including
   booktabs, the caption, the label and merged cells.
-- Lists with their markers, quotes with a left border, `verbatim` and
+- Lists with their markers, quotes on a shaded panel, `verbatim` and
   `lstlisting` as monospace panels, and `abstract` with its heading.
 - Citations, references and labels as chips, links underlined, `\LaTeX` and
   `\TeX` as their logos, `~` as a space you cannot break, and the usual
