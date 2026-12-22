@@ -28,6 +28,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { isMac } from "@/lib/utils";
 import { registerE2EImports } from "@/lib/e2e-import-registry";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
+import { installAppUsage } from "@/lib/app-usage";
 
 markBootStage("entry-evaluated");
 
@@ -96,6 +97,7 @@ async function bootstrap(): Promise<void> {
   }
   registerContributions();
   markBootStage("contributions-registered");
+  if (view === "main") installAppUsage();
   await installDevelopmentProbe();
   installErrorLogging();
   installSelectAllRouting();

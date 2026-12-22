@@ -4,6 +4,8 @@ import {
   commandHint,
   commandKeywords,
   commandLabel,
+  commandsFor,
+  observeCommandRuns,
   railSections,
   railTabIds,
   railTabLabel,
@@ -16,6 +18,31 @@ import {
 afterEach(() => {
   registry.railTabs.length = 0;
   registry.commands.length = 0;
+  observeCommandRuns(null);
+});
+
+describe("command runs", () => {
+  it("tells the observer which command ran, then runs it", () => {
+    const ctx: AppContext = { projectId: "p", projectKind: null, theme: "dark" };
+    const seen: string[] = [];
+    const ran: AppContext[] = [];
+    registerCommand({ id: "export-pdf", surfaces: ["palette"], label: "Export", order: 1, run: (c) => ran.push(c) });
+    observeCommandRuns((id) => seen.push(id));
+    commandsFor("palette", ctx)[0].run(ctx);
+    expect(seen).toEqual(["export-pdf"]);
+    expect(ran).toEqual([ctx]);
+  });
+
+  it("runs commands as before when nothing observes them", () => {
+    let ran = 0;
+    registerCommand({ id: "a", surfaces: ["omnibar"], label: "A", order: 1, run: () => ran++ });
+    commandsFor("omnibar", { projectId: null, projectKind: null, theme: "light" })[0].run({
+      projectId: null,
+      projectKind: null,
+      theme: "light",
+    });
+    expect(ran).toBe(1);
+  });
 });
 
 describe("message resolution", () => {

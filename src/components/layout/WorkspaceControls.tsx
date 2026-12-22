@@ -43,6 +43,7 @@ import { TabIndicator } from "@/components/ui/tab-indicator";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
+import { countUse } from "@/lib/app-usage";
 
 const ctrlBtn = (active: boolean) =>
   cn(
@@ -188,6 +189,7 @@ export function SidebarViews() {
   }, [notesShown, railTab, setRailTab]);
 
   const select = (tab: RailTab) => {
+    countUse(`tab.${tab}`);
     setRailTab(tab);
     if (!showTree) toggleTree();
   };
