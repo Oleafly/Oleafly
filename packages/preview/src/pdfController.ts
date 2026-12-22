@@ -1,4 +1,5 @@
 import type { PDFPageProxy } from "pdfjs-dist";
+import { pdfCanvasContext } from "./pdfDocumentOptions";
 import { shownBox } from "./pdfShownBox";
 
 export interface SynctexRect {
@@ -163,7 +164,7 @@ export async function renderPageClip(
   const scratch = document.createElement("canvas");
   scratch.width = width;
   scratch.height = height;
-  const context = scratch.getContext("2d");
+  const context = pdfCanvasContext(scratch);
   if (!context) return false;
   const task = page.render({ canvas: scratch, canvasContext: context, viewport, background: "#ffffff" });
   clipRenders.set(canvas, task);
