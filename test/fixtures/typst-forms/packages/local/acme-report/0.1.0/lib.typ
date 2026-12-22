@@ -46,11 +46,12 @@
   )
 }
 
-#let sign-off(name: none, revision: 1, final: false) = {
+#let sign-off(name: none, revision: 1, final: false, confidence: none) = {
   v(2em)
   line(length: 40%)
   [Signed by #name, revision #revision]
   if final [ (final)]
+  if confidence != none [, confidence #confidence of 5]
 }
 
 #let table(caption: none, ..args) = figure(std.table(..args), caption: caption)

@@ -24,6 +24,7 @@ const KIND_KEYS: Record<TypstFieldKind["type"], readonly string[]> = {
   content: keys<Extract<TypstFieldKind, { type: "content" }>>()(["type"]),
   choice: keys<Extract<TypstFieldKind, { type: "choice" }>>()(["type", "options", "default"]),
   number: keys<Extract<TypstFieldKind, { type: "number" }>>()(["type", "integer", "min", "max", "step", "default"]),
+  scale: keys<Extract<TypstFieldKind, { type: "scale" }>>()(["type", "min", "max", "step", "default"]),
   toggle: keys<Extract<TypstFieldKind, { type: "toggle" }>>()(["type", "default"]),
 };
 

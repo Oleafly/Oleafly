@@ -21,6 +21,13 @@ export type TypstFieldKind =
       readonly step: number | null;
       readonly default: number | null;
     }
+  | {
+      readonly type: "scale";
+      readonly min: number;
+      readonly max: number;
+      readonly step: number | null;
+      readonly default: number | null;
+    }
   | { readonly type: "toggle"; readonly default: boolean | null };
 
 export interface TypstFormField {
@@ -119,7 +126,7 @@ export type TypstFormMessage =
         | "modulePathEmptyFolder";
     } & ModulePath)
   | { readonly id: "unknownKind"; readonly kind: string }
-  | { readonly id: "defaultNotOption" | "duplicateOption"; readonly value: string }
+  | { readonly id: "defaultNotOption" | "duplicateOption" | "maxEqualsMin"; readonly value: string }
   | { readonly id: "maxBelowMin"; readonly min: string; readonly max: string }
   | ({ readonly id: "notArg" | "missingKey" | "unknownKey" | "blank" | "notFinite" } & KeyName)
   | ({ readonly id: "keyNotForKind"; readonly kind: string } & KeyName)

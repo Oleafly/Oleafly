@@ -27,6 +27,21 @@ const BUTTON_FOCUS = {
   outline: "none",
 };
 const CONTROL_HEIGHT = "2.25rem";
+const SCALE_TRACK = {
+  height: "0.25rem",
+  borderRadius: "999px",
+  background:
+    "linear-gradient(to right, var(--primary) var(--ofl-share), color-mix(in oklab, var(--card-foreground) 15%, transparent) var(--ofl-share))",
+};
+const SCALE_THUMB = {
+  boxSizing: "border-box",
+  width: "1rem",
+  height: "1rem",
+  border: "2px solid var(--primary)",
+  borderRadius: "999px",
+  backgroundColor: "var(--card)",
+};
+const SCALE_THUMB_FOCUS = { backgroundColor: "color-mix(in oklab, var(--primary) 30%, var(--card))" };
 const CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 1rem 1rem no-repeat`;
 
 export const typstFormsThemeSpec = {
@@ -225,6 +240,36 @@ export const typstFormsThemeSpec = {
   ".ofl-visual-form-switch:disabled": {
     opacity: "0.5",
     cursor: "not-allowed",
+  },
+  ".ofl-visual-form-scale": {
+    flex: "1 1 auto",
+    minWidth: "0",
+    height: "1rem",
+    margin: "0",
+    appearance: "none",
+    background: "transparent",
+    cursor: "pointer",
+    outline: "none",
+  },
+  ".ofl-visual-form-scale::-webkit-slider-runnable-track": SCALE_TRACK,
+  ".ofl-visual-form-scale::-moz-range-track": SCALE_TRACK,
+  ".ofl-visual-form-scale::-webkit-slider-thumb": { ...SCALE_THUMB, appearance: "none", marginTop: "-0.375rem" },
+  ".ofl-visual-form-scale::-moz-range-thumb": SCALE_THUMB,
+  ".ofl-visual-form-scale:focus-visible::-webkit-slider-thumb": SCALE_THUMB_FOCUS,
+  ".ofl-visual-form-scale:focus-visible::-moz-range-thumb": SCALE_THUMB_FOCUS,
+  ".ofl-visual-form-scale[data-unset]": {
+    opacity: "0.55",
+  },
+  ".ofl-visual-form-scale:disabled": {
+    opacity: "0.5",
+    cursor: "not-allowed",
+  },
+  ".ofl-visual-form-scale-value": {
+    flexShrink: "0",
+    minWidth: "2.5em",
+    marginLeft: "0.75rem",
+    textAlign: "right",
+    fontVariantNumeric: "tabular-nums",
   },
   ".ofl-visual-form-action": {
     flexShrink: "0",

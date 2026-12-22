@@ -1,4 +1,4 @@
-import { createContext, type FC, type KeyboardEvent, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, createContext, type FC, type KeyboardEvent, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
 import { type EditorMessageKey, editorMessage } from "../../../messages";
 import type { TextRange } from "../../../typst-arguments";
 import type { TypstFieldKind, TypstFormField } from "../../../typst-forms";
@@ -10,8 +10,11 @@ import {
   type FieldValue,
   type FormCallModel,
   type NumberProblem,
+  type NumberKind,
   numberProblem,
   type ReadOnlyReason,
+  type ScaleKind,
+  scaleStep,
 } from "./model";
 
 export type HistoryCommand = "undo" | "redo";
@@ -114,7 +117,7 @@ function problemFor(result: CommitResult): Problem {
 }
 
 function rangeMessage(kind: TypstFieldKind): string {
-  if (kind.type !== "number") return editorMessage("visual.typst.forms.invalid");
+  if (kind.type !== "number" && kind.type !== "scale") return editorMessage("visual.typst.forms.invalid");
   const { min, max } = kind;
   if (min !== null && max !== null) return editorMessage("visual.typst.forms.between", { min: String(min), max: String(max) });
   if (min !== null) return editorMessage("visual.typst.forms.atLeast", { min: String(min) });
@@ -139,8 +142,6 @@ function historyKeyDown(event: KeyboardEvent, onHistory: (command: HistoryComman
   onHistory(command);
   return true;
 }
-
-type NumberKind = Extract<TypstFieldKind, { type: "number" }>;
 
 export function steppedNumber(kind: NumberKind, text: string, direction: 1 | -1): string | null {
   if (text.trim() === "") return String(kind.default ?? kind.min ?? 0);
@@ -342,6 +343,79 @@ const ChoiceControl: FC<ControlProps> = ({ id, field, state, disabled, commit, r
   );
 };
 
+function scaleShare(kind: ScaleKind, value: number): number {
+  const span = kind.max - kind.min;
+  return span > 0 ? Math.min(1, Math.max(0, (value - kind.min) / span)) : 0;
+}
+
+const ScaleControl: FC<ControlProps & { readonly kind: ScaleKind }> = ({ id, kind, state, disabled, commit, report, onHistory }) => {
+  const [dragged, setDragged] = useState<string | null>(null);
+  const element = useRef<HTMLInputElement>(null);
+  const written = state.status === "value" ? committedText(state) : null;
+  const shown = dragged ?? written;
+  const position = shown ?? String(kind.default ?? kind.min);
+  const save = useRef<(text: string) => void>(() => undefined);
+  save.current = (text) => {
+    if (text === written) {
+      setDragged(null);
+      return;
+    }
+    void commit({ set: { type: "scale", value: Number(text) } }).then((result) => {
+      setDragged(null);
+      report(problemFor(result));
+    });
+  };
+  useEffect(() => {
+    const input = element.current;
+    const onRelease = () => {
+      input?.focus({ preventScroll: true });
+      save.current(input?.value ?? "");
+    };
+    input?.addEventListener("change", onRelease);
+    return () => input?.removeEventListener("change", onRelease);
+  }, []);
+  const onPointerDown = () => {
+    const input = element.current;
+    const start = input?.value;
+    const onUp = () => {
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (!input?.isConnected) return;
+      input.focus({ preventScroll: true });
+      if (input.value === start) save.current(input.value);
+    };
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
+  return (
+    <>
+      <input
+        id={id}
+        ref={element}
+        type="range"
+        className="ofl-visual-form-scale"
+        min={kind.min}
+        max={kind.max}
+        step={scaleStep(kind)}
+        value={position}
+        style={{ "--ofl-share": `${scaleShare(kind, Number(position)) * 100}%` } as CSSProperties}
+        disabled={disabled}
+        data-unset={shown === null ? "" : undefined}
+        onPointerDown={onPointerDown}
+        onKeyDown={(event) => {
+          if (historyKeyDown(event, onHistory) || written !== null || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          save.current(event.currentTarget.value);
+        }}
+        onChange={(event) => setDragged(event.target.value)}
+      />
+      <output className="ofl-visual-form-scale-value" htmlFor={id} aria-hidden="true">
+        {shown ?? "–"}
+      </output>
+    </>
+  );
+};
+
 const ToggleControl: FC<ControlProps> = ({ id, field, state, disabled, commit, report, onHistory }) => {
   const kind = field.kind;
   const checked = state.status === "value" ? state.value.value === true : kind.type === "toggle" && kind.default === true;
@@ -387,6 +461,8 @@ const FieldRow: FC<{
     control = <ChoiceControl {...controlProps} />;
   } else if (kind.type === "toggle") {
     control = <ToggleControl {...controlProps} />;
+  } else if (kind.type === "scale") {
+    control = <ScaleControl {...controlProps} kind={kind} />;
   } else {
     const multiline = kind.type === "content" || (kind.type === "text" && (kind.multiline || /[\r\n]/u.test(committedText(state))));
     control = <DraftControl {...controlProps} drafts={drafts} multiline={multiline} />;
