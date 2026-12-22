@@ -322,7 +322,10 @@
     "public_notes_off": "This server doesn't allow public note links. An admin can turn them on in the server's settings.",
     "too_many_pages": "You have as many public pages as this server allows. Unpublish one, then try again.",
     "page_too_large": "This note is too big to publish. Remove some images, then try again.",
-    "page_taken_down": "An admin took this page down, so this note can't be published again until they put it back."
+    "page_taken_down": "An admin took this page down, so this note can't be published again until they put it back.",
+    "owner_active": "This project's owner is active, so only they can transfer it.",
+    "new_owner_unavailable": "That person can't own this project. Choose someone in it who is active and isn't a guest.",
+    "new_owner_full": "That person already owns as many projects, or keeps as much storage, as this server allows."
   },
   "liveElsewhere": {
     "cli": "This project is live on the command line in process {{pid}}. Stop live editing there, then try again."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} owns a shared project. Nobody else can manage it while {{name}} is suspended.",
         "suspendMany": "Shared projects {{name}} owns: {{number}}. Nobody else can manage them while {{name}} is suspended.",
         "removeOne": "{{name}} owns a shared project. Once {{name}} is removed, nobody else can manage it.",
-        "removeMany": "Shared projects {{name}} owns: {{number}}. Once {{name}} is removed, nobody else can manage them."
+        "removeMany": "Shared projects {{name}} owns: {{number}}. Once {{name}} is removed, nobody else can manage them.",
+        "reassign": "An admin can then pick a new owner from each project's people under Projects."
       },
       "removeConfirm": {
         "title": "Remove {{name}} from this server?",
@@ -525,7 +529,8 @@
         "notePublished": "Published a note at a public link",
         "noteUnpublished": "Unpublished a note",
         "noteTakenDown": "Took down a published note",
-        "noteRestored": "Put back a published note"
+        "noteRestored": "Put back a published note",
+        "projectOwnerChanged": "Changed a project's owner"
       },
       "details": {
         "project": "Project: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "From the admin console",
         "settingOn": "{{setting}}: on",
         "settingOff": "{{setting}}: off",
-        "note": "Note: {{title}}"
+        "note": "Note: {{title}}",
+        "previousOwner": "Previous owner: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Access log",
       "description": "The server notes who opens this project, joins it or downloads a copy, and from which device and when. Only you can see this list, in the Live collaboration pane."
+    },
+    "transfer": {
+      "button": "Transfer ownership",
+      "title": "Transfer ownership of {{name}}?",
+      "description": "The new owner can add and remove people, change roles and settings, and stop sharing. You stay in the project as an editor.",
+      "nobody": "Nobody here can own this project yet. Add someone who has an account on {{server}} first. Guests can't own projects.",
+      "confirm": "Transfer ownership"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} made {{name}} the owner",
+    "ownerChangedByYou": "You made {{name}} the owner",
+    "ownerChangedByAdmin": "An admin made {{name}} the owner"
   },
   "mergeReview": {
     "title": "Changes merged while you were away",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Everyone stops syncing it and keeps their own copy. The server deletes archived projects after a while unless you restore them.",
         "confirm": "Archive project"
       },
-      "adminOnly": "Only admins can archive or restore projects."
+      "adminOnly": "Only admins can archive or restore projects.",
+      "owner": {
+        "change": "Change owner",
+        "changeNamed": "Change the owner of {{title}}",
+        "title": "Change the owner of {{title}}?",
+        "description": "{{owner}} is suspended or removed, so nobody can manage this project. The new owner can add and remove people, change roles and stop sharing. Changing the owner doesn't give you access to the project. If {{owner}} comes back, they're an editor.",
+        "nobody": "Nobody in this project can own it. Only active members who aren't guests can.",
+        "confirm": "Change owner"
+      }
     },
     "checks": {
       "description": "Check the connection from this computer to the server."
@@ -1565,5 +1589,10 @@
     "refresh": "Refresh from source",
     "refreshing": "Refreshing",
     "refusedWith": "Overleaf couldn't refresh it: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Loading people…",
+    "loadFailed": "Oleafly couldn't load the people in this project.",
+    "choose": "New owner"
   }
 }

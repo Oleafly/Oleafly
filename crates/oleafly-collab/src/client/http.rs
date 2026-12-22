@@ -19,7 +19,7 @@ use oleafly_collab_protocol::outputs::{
     encode_main_file, OutputKind, ProjectOutput, FOR_PDF_HEADER, MAIN_FILE_HEADER,
 };
 use oleafly_collab_protocol::projects::{
-    MemberGrant, NewProject, PersonSummary, ProjectDevice, ProjectMember, ProjectPatch,
+    MemberGrant, NewOwner, NewProject, PersonSummary, ProjectDevice, ProjectMember, ProjectPatch,
     ProjectRole, ProjectSummary,
 };
 use oleafly_collab_protocol::snapshots::{
@@ -799,6 +799,21 @@ impl ServerClient {
                 .put(self.project_url(project, &["members", &account.to_string()]))
                 .bearer_auth(access)
                 .json(&MemberGrant { role }),
+        )
+        .await
+    }
+
+    pub async fn transfer_ownership(
+        &self,
+        access: &str,
+        project: SharedProjectId,
+        account_id: AccountId,
+    ) -> Result<ProjectSummary, CollabError> {
+        json(
+            self.http
+                .put(self.project_url(project, &["owner"]))
+                .bearer_auth(access)
+                .json(&NewOwner { account_id }),
         )
         .await
     }

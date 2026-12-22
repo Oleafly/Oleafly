@@ -1,8 +1,9 @@
 pub mod config;
 pub mod filter;
 pub mod fix;
+pub mod repeated;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use oleafly_preflight::text::{is_js_space_unit, js_trim, SourceText};
@@ -16,8 +17,11 @@ pub use filter::{
     imported_words, is_ignored_token, is_session_ignored_word, normalize_word, IgnoredWords,
 };
 pub use fix::{is_safe_fix_kind, safe_fix, SAFE_FIX_KINDS};
+pub use repeated::{find_repeated_words, RepeatedWord, REPEATED_WORDS_RULE};
 
-use crate::diagnostic::{FixSuggestion, LintDiagnostic, LintMessage, LintSource};
+use crate::diagnostic::{FixSuggestion, LintDiagnostic, LintMessage, LintSource, SuggestionKind};
+use repeated::{is_repeated_word, REPEATED_WORDS_MESSAGE};
+
 use crate::prose::{intersects_masked_region, prose_for, ProseFormat, ProseInput};
 
 pub const AVAILABLE: bool = cfg!(feature = "proofread");
@@ -170,9 +174,11 @@ pub(crate) fn diagnostics_from(
     raw: Vec<RawLint>,
     text: &SourceText,
     input: &ProseInput,
+    format: ProseFormat,
     ignored: &IgnoredWords,
 ) -> (Vec<LintDiagnostic>, usize) {
     let mut diagnostics: Vec<(LintDiagnostic, String)> = Vec::new();
+    let mut certain_repeats: BTreeSet<usize> = BTreeSet::new();
     let mut malformed = 0;
     for lint in raw {
         let Some((from, to)) = lint_range(
@@ -185,6 +191,13 @@ pub(crate) fn diagnostics_from(
             malformed += 1;
             continue;
         };
+        let prose_end = lint.to.min(input.prose.len_utf16());
+        if is_repeated_word(&input.prose.slice(lint.from.min(prose_end), prose_end)) {
+            if lint.rule == REPEATED_WORDS_RULE {
+                certain_repeats.insert(from);
+            }
+            continue;
+        }
         if !input.masked.is_empty() && intersects_masked_region(&input.masked, from, to) {
             continue;
         }
@@ -206,6 +219,25 @@ pub(crate) fn diagnostics_from(
                 fixable,
             },
             lint.kind,
+        ));
+    }
+    for RepeatedWord { from, to, word } in find_repeated_words(text, input, format) {
+        diagnostics.push((
+            LintDiagnostic {
+                from,
+                to,
+                severity: Severity::Warning,
+                message: LintMessage::Text(REPEATED_WORDS_MESSAGE.into()),
+                source: LintSource::Harper,
+                rule_id: format!("harper/{REPEATED_WORDS_RULE}"),
+                suggestions: vec![FixSuggestion {
+                    kind: SuggestionKind::Replace,
+                    text: word,
+                }],
+                fixable: certain_repeats.contains(&from)
+                    && fix::source_matches_prose(text, input, from, to),
+            },
+            "Repetition".to_string(),
         ));
     }
     diagnostics.sort_by_key(|(diagnostic, _)| (diagnostic.from, diagnostic.to));
@@ -474,7 +506,7 @@ impl Proofreader {
             return Ok(ProofreadOutcome::empty());
         }
         let raw = self.raw_lints(input.prose.as_str())?;
-        let (diagnostics, malformed) = diagnostics_from(raw, text, &input, &self.ignored);
+        let (diagnostics, malformed) = diagnostics_from(raw, text, &input, format, &self.ignored);
         Ok(ProofreadOutcome {
             diagnostics,
             malformed,
@@ -497,7 +529,6 @@ pub fn rule_descriptions() -> BTreeMap<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::diagnostic::SuggestionKind;
 
     #[test]
     fn availability_matches_the_feature() {
@@ -543,7 +574,13 @@ mod tests {
             raw("Overlap", "Grammar", 5, 9, None),
             raw("Outside", "Grammar", 90, 95, None),
         ];
-        let (found, malformed) = diagnostics_from(lints, &text, &input, &IgnoredWords::default());
+        let (found, malformed) = diagnostics_from(
+            lints,
+            &text,
+            &input,
+            ProseFormat::Latex,
+            &IgnoredWords::default(),
+        );
         assert_eq!(malformed, 1);
         assert_eq!(found.len(), 1);
         assert_eq!((found[0].from, found[0].to), (20, 27));
@@ -569,7 +606,13 @@ mod tests {
         let words = 25 * sentence.len();
         lints.push(raw("Long", "Grammar", 0, 20, Some("x")));
         lints.push(raw("SpellCheck", "Spelling", words, words + 45, Some("y")));
-        let (found, _) = diagnostics_from(lints, &text, &input, &IgnoredWords::default());
+        let (found, _) = diagnostics_from(
+            lints,
+            &text,
+            &input,
+            ProseFormat::Markdown,
+            &IgnoredWords::default(),
+        );
         let spelling = found
             .iter()
             .filter(|diagnostic| diagnostic.rule_id == "harper/SpellCheck")
@@ -618,6 +661,45 @@ mod tests {
                 safe_fix(repeated, &text, &input),
                 Some((11, 18, "the".to_string()))
             );
+        }
+
+        #[test]
+        fn a_repeat_the_engine_is_unsure_of_is_reported_but_not_fixed_for_the_writer() {
+            let mut proofreader = proofreader();
+            let text = SourceText::new("An action action is needed.".to_string());
+            let outcome = proofreader.check(&text, ProseFormat::Latex).unwrap();
+            assert_eq!(outcome.diagnostics.len(), 1, "{:?}", outcome.diagnostics);
+            let repeated = &outcome.diagnostics[0];
+            assert_eq!((repeated.from, repeated.to), (3, 16));
+            assert_eq!(repeated.rule_id, "harper/RepeatedWords");
+            assert_eq!(repeated.suggestions[0].text, "action");
+            assert!(!repeated.fixable);
+        }
+
+        #[test]
+        fn a_heading_or_a_table_cell_is_not_half_of_a_repeat() {
+            let mut proofreader = proofreader();
+            for (format, source) in [
+                (
+                    ProseFormat::Latex,
+                    "\\section{Data}\nData are listed below.",
+                ),
+                (ProseFormat::Latex, "The answers are data & data here."),
+                (ProseFormat::Latex, "See the \\textbf{the} cat now."),
+                (ProseFormat::Markdown, "# Data\n\nData are listed below."),
+                (ProseFormat::Typst, "= Data\nData are listed below."),
+            ] {
+                let text = SourceText::new(source.to_string());
+                let outcome = proofreader.check(&text, format).unwrap();
+                assert!(
+                    !outcome
+                        .diagnostics
+                        .iter()
+                        .any(|diagnostic| diagnostic.rule_id == "harper/RepeatedWords"),
+                    "{source}: {:?}",
+                    outcome.diagnostics
+                );
+            }
         }
 
         #[test]

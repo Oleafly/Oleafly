@@ -53,7 +53,7 @@ export type NewActivity =
     }
   | { kind: "accessEnded"; at: number; server: string; guest: boolean }
   | {
-      kind: "memberAdded" | "memberRemoved";
+      kind: "memberAdded" | "memberRemoved" | "ownerChanged";
       at: number;
       accountId: string;
       byAccountId: string;

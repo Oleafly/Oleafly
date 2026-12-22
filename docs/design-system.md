@@ -1072,6 +1072,12 @@ A short list of named items, like the projects a dialog asks about, is a
 one line of `detail` under it. Past about four rows the list scrolls, which
 keeps a `ConfirmationDialog` from growing taller than the window.
 
+When the person picks one item from such a list, like the new owner of a
+shared project, use `DetailChoiceList` from the same file. It takes the same
+items plus an optional `leading` element, such as an `Avatar`, and draws them
+as a radio group whose chosen row gets the primary tint. Give the
+`ConfirmationDialog` around it `confirmDisabled` until something is picked.
+
 A notice strip above the editor is a `WorkspaceBanner` from
 `ui/workspace-banner.tsx`, in the `primary` or `warning` tone. Its buttons
 are `WorkspaceBannerButton`s in the same tone. When a button's action fails,

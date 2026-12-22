@@ -1,0 +1,206 @@
+{
+  "acronym": [
+    {
+      "from": 4,
+      "to": 13,
+      "word": "NASA"
+    }
+  ],
+  "across-a-line-break": [
+    {
+      "from": 12,
+      "to": 23,
+      "word": "model"
+    }
+  ],
+  "across-a-paragraph": [],
+  "across-an-indented-line": [
+    {
+      "from": 14,
+      "to": 27,
+      "word": "model"
+    }
+  ],
+  "across-windows-line-break": [
+    {
+      "from": 12,
+      "to": 23,
+      "word": "model"
+    }
+  ],
+  "article": [
+    {
+      "from": 11,
+      "to": 18,
+      "word": "the"
+    }
+  ],
+  "at-the-very-end": [
+    {
+      "from": 12,
+      "to": 23,
+      "word": "model"
+    }
+  ],
+  "capital-then-lower": [
+    {
+      "from": 0,
+      "to": 15,
+      "word": "Results"
+    }
+  ],
+  "capital-twice": [
+    {
+      "from": 0,
+      "to": 15,
+      "word": "Results"
+    }
+  ],
+  "contraction": [
+    {
+      "from": 3,
+      "to": 14,
+      "word": "don't"
+    }
+  ],
+  "dash-before": [
+    {
+      "from": 11,
+      "to": 22,
+      "word": "model"
+    }
+  ],
+  "emoji-before": [
+    {
+      "from": 20,
+      "to": 31,
+      "word": "model"
+    }
+  ],
+  "hyphenated-neighbour": [],
+  "hyphenated-twice": [
+    {
+      "from": 2,
+      "to": 35,
+      "word": "state-of-the-art"
+    }
+  ],
+  "initials": [],
+  "latex-before-a-command": [
+    {
+      "from": 12,
+      "to": 23,
+      "word": "model"
+    }
+  ],
+  "latex-bold-second": [],
+  "latex-comment-between": [],
+  "latex-escaped-name": [],
+  "latex-inside-braces": [
+    {
+      "from": 10,
+      "to": 21,
+      "word": "model"
+    }
+  ],
+  "latex-math-between": [],
+  "latex-optional-item": [],
+  "latex-section-title": [],
+  "latex-table-cells": [],
+  "latex-two-formulas": [],
+  "markdown-bold-second": [],
+  "markdown-heading-blank-line": [],
+  "markdown-heading-next-line": [],
+  "markdown-inline-code": [
+    {
+      "from": 26,
+      "to": 37,
+      "word": "model"
+    }
+  ],
+  "markdown-inside-heading": [
+    {
+      "from": 7,
+      "to": 18,
+      "word": "model"
+    }
+  ],
+  "markdown-list-items": [],
+  "markdown-table": [],
+  "markdown-wrapped-line": [
+    {
+      "from": 12,
+      "to": 23,
+      "word": "model"
+    }
+  ],
+  "noun-verb": [
+    {
+      "from": 3,
+      "to": 16,
+      "word": "action"
+    }
+  ],
+  "part-of-a-path": [],
+  "part-of-an-identifier": [],
+  "pronoun-i": [
+    {
+      "from": 5,
+      "to": 8,
+      "word": "I"
+    }
+  ],
+  "punctuation-between": [],
+  "quotes-between": [],
+  "set-phrases": [],
+  "several-spaces": [
+    {
+      "from": 12,
+      "to": 26,
+      "word": "model"
+    }
+  ],
+  "three-in-a-row": [
+    {
+      "from": 9,
+      "to": 20,
+      "word": "the"
+    }
+  ],
+  "two-in-one-sentence": [
+    {
+      "from": 3,
+      "to": 16,
+      "word": "action"
+    },
+    {
+      "from": 23,
+      "to": 34,
+      "word": "model"
+    }
+  ],
+  "typst-heading-next-line": [],
+  "typst-inside-content": [
+    {
+      "from": 36,
+      "to": 47,
+      "word": "model"
+    }
+  ],
+  "typst-list-item": [],
+  "typst-single-letter": [
+    {
+      "from": 8,
+      "to": 11,
+      "word": "a"
+    }
+  ],
+  "typst-strong-second": [],
+  "typst-wrapped-line": [
+    {
+      "from": 12,
+      "to": 23,
+      "word": "model"
+    }
+  ]
+}

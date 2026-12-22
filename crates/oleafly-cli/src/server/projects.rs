@@ -588,6 +588,7 @@ mod tests {
             head_seq: 0,
             comments_enabled: true,
             access_log: false,
+            can_transfer: false,
         }
     }
 

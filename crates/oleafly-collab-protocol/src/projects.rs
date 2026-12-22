@@ -53,6 +53,8 @@ pub struct ProjectSummary {
     pub comments_enabled: bool,
     #[serde(default)]
     pub access_log: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub can_transfer: bool,
 }
 
 fn comments_on() -> bool {
@@ -96,6 +98,11 @@ pub struct ProjectPatch {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MemberGrant {
     pub role: ProjectRole,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NewOwner {
+    pub account_id: AccountId,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -259,6 +266,7 @@ mod tests {
                 head_seq: 12,
                 comments_enabled: false,
                 access_log: true,
+                can_transfer: true,
             },
             json!({
                 "project_id": PROJECT,
@@ -277,7 +285,8 @@ mod tests {
                 "link_role": "viewer",
                 "head_seq": 12,
                 "comments_enabled": false,
-                "access_log": true
+                "access_log": true,
+                "can_transfer": true
             }),
         );
     }

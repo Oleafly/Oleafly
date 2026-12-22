@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use oleafly_collab_protocol::envelope::{Envelope, EnvelopeMode};
-use oleafly_collab_protocol::frames::{ClientFrame, FrameErrorCode, ServerFrame};
+use oleafly_collab_protocol::frames::{ClientFrame, FrameErrorCode, MemberChangeKind, ServerFrame};
 use oleafly_collab_protocol::ids::BatchId;
 use oleafly_net::reconnect::Reached;
 use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
@@ -260,6 +260,9 @@ async fn online(
                         let _ = events.send(LiveEvent::PresenceLeft { device_id });
                     }
                     ServerFrame::AccessChanged { role, change, comments, .. } => {
+                        let new_owner = change
+                            .filter(|change| change.kind == MemberChangeKind::OwnerChanged)
+                            .map(|change| change.account_id);
                         if let Some(change) = change {
                             let _ = events.send(LiveEvent::Members(change));
                         }
@@ -268,6 +271,9 @@ async fn online(
                         };
                         let more = {
                             let mut live = lock(project);
+                            if let Some(owner) = new_owner {
+                                live.set_owner(owner);
+                            }
                             live.set_role(role);
                             live.sendable_now()
                         };

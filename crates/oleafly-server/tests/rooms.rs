@@ -27,7 +27,8 @@ async fn an_update_is_acknowledged_and_reaches_the_others() {
             project_id: project,
             role: ProjectRole::Owner,
             head_seq: 0,
-            since_batch: None
+            since_batch: None,
+            owners: vec![stage.bob.tokens.account_id]
         }
     );
     assert_eq!(
@@ -36,7 +37,8 @@ async fn an_update_is_acknowledged_and_reaches_the_others() {
             project_id: project,
             role: ProjectRole::Editor,
             head_seq: 0,
-            since_batch: None
+            since_batch: None,
+            owners: vec![stage.bob.tokens.account_id]
         }
     );
     let change = envelope(&stage.bob, project, b"hello");

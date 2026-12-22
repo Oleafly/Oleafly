@@ -322,7 +322,10 @@
     "public_notes_off": "Tento server nepovoluje veřejné odkazy na poznámky. Administrátor je může zapnout v nastavení serveru.",
     "too_many_pages": "Máte tolik veřejných stránek, kolik tento server dovoluje. Zrušte publikování jedné z nich a zkuste to znovu.",
     "page_too_large": "Tato poznámka je na publikování příliš velká. Odeberte některé obrázky a zkuste to znovu.",
-    "page_taken_down": "Administrátor tuto stránku zablokoval, takže poznámku nelze znovu publikovat, dokud ji neodblokuje."
+    "page_taken_down": "Administrátor tuto stránku zablokoval, takže poznámku nelze znovu publikovat, dokud ji neodblokuje.",
+    "owner_active": "Vlastník tohoto projektu je aktivní, takže ho může předat jen on.",
+    "new_owner_unavailable": "Tato osoba nemůže projekt vlastnit. Vyberte někoho z projektu, kdo je aktivní a není host.",
+    "new_owner_full": "Tato osoba už vlastní tolik projektů nebo zabírá tolik místa, kolik tento server dovoluje."
   },
   "liveElsewhere": {
     "cli": "Tento projekt je živě otevřený v příkazovém řádku v procesu {{pid}}. Zastavte tam živé úpravy a zkuste to znovu."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} vlastní sdílený projekt. Dokud má {{name}} pozastavený účet, nikdo jiný ho nemůže spravovat.",
         "suspendMany": "Sdílené projekty, které vlastní {{name}}: {{number}}. Dokud má {{name}} pozastavený účet, nikdo jiný je nemůže spravovat.",
         "removeOne": "{{name}} vlastní sdílený projekt. Po odebrání uživatele {{name}} ho nikdo jiný nebude moct spravovat.",
-        "removeMany": "Sdílené projekty, které vlastní {{name}}: {{number}}. Po odebrání uživatele {{name}} je nikdo jiný nebude moct spravovat."
+        "removeMany": "Sdílené projekty, které vlastní {{name}}: {{number}}. Po odebrání uživatele {{name}} je nikdo jiný nebude moct spravovat.",
+        "reassign": "Administrátor pak může v sekci Projekty vybrat nového vlastníka z lidí v každém projektu."
       },
       "removeConfirm": {
         "title": "Odebrat {{name}} z tohoto serveru?",
@@ -525,7 +529,8 @@
         "notePublished": "Publikování poznámky na veřejném odkazu",
         "noteUnpublished": "Zrušení publikování poznámky",
         "noteTakenDown": "Zablokování publikované poznámky",
-        "noteRestored": "Odblokování publikované poznámky"
+        "noteRestored": "Odblokování publikované poznámky",
+        "projectOwnerChanged": "Změna vlastníka projektu"
       },
       "details": {
         "project": "Projekt: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Z konzole pro správu",
         "settingOn": "{{setting}}: zapnuto",
         "settingOff": "{{setting}}: vypnuto",
-        "note": "Poznámka: {{title}}"
+        "note": "Poznámka: {{title}}",
+        "previousOwner": "Předchozí vlastník: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Protokol přístupu",
       "description": "Server zaznamenává, kdo tento projekt otevře, připojí se k němu nebo stáhne jeho kopii, z jakého zařízení a kdy. Tento seznam vidíte jen vy, v panelu Živá spolupráce."
+    },
+    "transfer": {
+      "button": "Předat vlastnictví",
+      "title": "Předat vlastnictví projektu {{name}}?",
+      "description": "Nový vlastník může přidávat a odebírat lidi, měnit role a nastavení a ukončit sdílení. Vy v projektu zůstanete jako editor.",
+      "nobody": "Zatím tu není nikdo, kdo by mohl projekt vlastnit. Nejdřív přidejte někoho, kdo má účet na serveru {{server}}. Hosté projekty vlastnit nemohou.",
+      "confirm": "Předat vlastnictví"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "Uživatel {{by}} předal vlastnictví uživateli {{name}}",
+    "ownerChangedByYou": "Předali jste vlastnictví uživateli {{name}}",
+    "ownerChangedByAdmin": "Administrátor předal vlastnictví uživateli {{name}}"
   },
   "mergeReview": {
     "title": "Změny sloučené během vaší nepřítomnosti",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Projekt se přestane všem synchronizovat a každý si ponechá vlastní kopii. Server archivované projekty po čase smaže, pokud je neobnovíte.",
         "confirm": "Archivovat projekt"
       },
-      "adminOnly": "Archivovat nebo obnovovat projekty mohou jen administrátoři."
+      "adminOnly": "Archivovat nebo obnovovat projekty mohou jen administrátoři.",
+      "owner": {
+        "change": "Změnit vlastníka",
+        "changeNamed": "Změnit vlastníka projektu {{title}}",
+        "title": "Změnit vlastníka projektu {{title}}?",
+        "description": "Uživatel {{owner}} je pozastavený nebo odebraný, takže projekt nikdo nemůže spravovat. Nový vlastník může přidávat a odebírat lidi, měnit role a ukončit sdílení. Změnou vlastníka nezískáte k projektu přístup. Pokud se {{owner}} vrátí, bude editor.",
+        "nobody": "V tomto projektu nikdo nemůže být vlastníkem. Mohou jen aktivní členové, kteří nejsou hosté.",
+        "confirm": "Změnit vlastníka"
+      }
     },
     "checks": {
       "description": "Zkontrolujte připojení z tohoto počítače k serveru."
@@ -1565,5 +1589,10 @@
     "refresh": "Aktualizovat ze zdroje",
     "refreshing": "Aktualizuje se",
     "refusedWith": "Overleaf ho nemohl aktualizovat: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Načítání lidí…",
+    "loadFailed": "Oleafly nemohl načíst lidi v tomto projektu.",
+    "choose": "Nový vlastník"
   }
 }

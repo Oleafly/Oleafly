@@ -322,7 +322,10 @@
     "public_notes_off": "Máy chủ này không cho phép liên kết công khai tới ghi chú. Quản trị viên có thể bật trong cài đặt của máy chủ.",
     "too_many_pages": "Bạn đã có số trang công khai tối đa mà máy chủ này cho phép. Hãy huỷ xuất bản một trang rồi thử lại.",
     "page_too_large": "Ghi chú này quá lớn để xuất bản. Hãy gỡ bớt ảnh rồi thử lại.",
-    "page_taken_down": "Quản trị viên đã gỡ trang này xuống, nên không thể xuất bản lại ghi chú này cho đến khi họ khôi phục trang."
+    "page_taken_down": "Quản trị viên đã gỡ trang này xuống, nên không thể xuất bản lại ghi chú này cho đến khi họ khôi phục trang.",
+    "owner_active": "Chủ sở hữu dự án này đang hoạt động, nên chỉ người đó mới chuyển giao được.",
+    "new_owner_unavailable": "Người này không thể sở hữu dự án. Hãy chọn một người trong dự án đang hoạt động và không phải khách.",
+    "new_owner_full": "Người này đã sở hữu số dự án hoặc dùng dung lượng tối đa mà máy chủ này cho phép."
   },
   "liveElsewhere": {
     "cli": "Dự án này đang được chỉnh sửa trực tiếp trên dòng lệnh trong tiến trình {{pid}}. Hãy dừng chỉnh sửa trực tiếp ở đó rồi thử lại."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} sở hữu một dự án được chia sẻ. Không ai khác quản lý được dự án đó trong khi {{name}} bị tạm khoá.",
         "suspendMany": "Các dự án được chia sẻ do {{name}} sở hữu: {{number}}. Không ai khác quản lý được chúng trong khi {{name}} bị tạm khoá.",
         "removeOne": "{{name}} sở hữu một dự án được chia sẻ. Sau khi gỡ {{name}}, không ai khác quản lý được dự án đó.",
-        "removeMany": "Các dự án được chia sẻ do {{name}} sở hữu: {{number}}. Sau khi gỡ {{name}}, không ai khác quản lý được chúng."
+        "removeMany": "Các dự án được chia sẻ do {{name}} sở hữu: {{number}}. Sau khi gỡ {{name}}, không ai khác quản lý được chúng.",
+        "reassign": "Sau đó, quản trị viên có thể chọn chủ sở hữu mới trong số người của từng dự án ở mục Dự án."
       },
       "removeConfirm": {
         "title": "Gỡ {{name}} khỏi máy chủ này?",
@@ -525,7 +529,8 @@
         "notePublished": "Đã xuất bản một ghi chú tại liên kết công khai",
         "noteUnpublished": "Đã huỷ xuất bản một ghi chú",
         "noteTakenDown": "Đã gỡ xuống một ghi chú đã xuất bản",
-        "noteRestored": "Đã khôi phục một ghi chú đã xuất bản"
+        "noteRestored": "Đã khôi phục một ghi chú đã xuất bản",
+        "projectOwnerChanged": "Đã đổi chủ sở hữu dự án"
       },
       "details": {
         "project": "Dự án: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Từ bảng điều khiển quản trị",
         "settingOn": "{{setting}}: bật",
         "settingOff": "{{setting}}: tắt",
-        "note": "Ghi chú: {{title}}"
+        "note": "Ghi chú: {{title}}",
+        "previousOwner": "Chủ sở hữu trước: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Nhật ký truy cập",
       "description": "Máy chủ ghi lại ai mở dự án này, tham gia hoặc tải một bản sao, từ thiết bị nào và khi nào. Chỉ bạn thấy được danh sách này, trong bảng Cộng tác trực tiếp."
+    },
+    "transfer": {
+      "button": "Chuyển quyền sở hữu",
+      "title": "Chuyển quyền sở hữu {{name}}?",
+      "description": "Chủ sở hữu mới có thể thêm và gỡ người, đổi vai trò và cài đặt, và ngừng chia sẻ. Bạn vẫn ở lại dự án với vai trò biên tập viên.",
+      "nobody": "Chưa ai ở đây có thể sở hữu dự án này. Trước tiên, hãy thêm một người có tài khoản trên {{server}}. Khách không thể sở hữu dự án.",
+      "confirm": "Chuyển quyền sở hữu"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} đã đặt {{name}} làm chủ sở hữu",
+    "ownerChangedByYou": "Bạn đã đặt {{name}} làm chủ sở hữu",
+    "ownerChangedByAdmin": "Một quản trị viên đã đặt {{name}} làm chủ sở hữu"
   },
   "mergeReview": {
     "title": "Thay đổi được gộp trong lúc bạn vắng mặt",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Mọi người ngừng đồng bộ và giữ bản sao riêng. Máy chủ sẽ xóa các dự án đã lưu trữ sau một thời gian trừ khi bạn khôi phục.",
         "confirm": "Lưu trữ dự án"
       },
-      "adminOnly": "Chỉ quản trị viên mới lưu trữ hoặc khôi phục dự án."
+      "adminOnly": "Chỉ quản trị viên mới lưu trữ hoặc khôi phục dự án.",
+      "owner": {
+        "change": "Đổi chủ sở hữu",
+        "changeNamed": "Đổi chủ sở hữu của {{title}}",
+        "title": "Đổi chủ sở hữu của {{title}}?",
+        "description": "{{owner}} đã bị tạm ngưng hoặc bị gỡ, nên không ai quản lý được dự án này. Chủ sở hữu mới có thể thêm và gỡ người, đổi vai trò và ngừng chia sẻ. Việc đổi chủ sở hữu không cho bạn quyền truy cập dự án. Nếu {{owner}} quay lại, người đó sẽ là biên tập viên.",
+        "nobody": "Không ai trong dự án này có thể sở hữu nó. Chỉ thành viên đang hoạt động và không phải khách mới làm được.",
+        "confirm": "Đổi chủ sở hữu"
+      }
     },
     "checks": {
       "description": "Kiểm tra kết nối từ máy tính này tới máy chủ."
@@ -1565,5 +1589,10 @@
     "refresh": "Làm mới từ nguồn",
     "refreshing": "Đang làm mới",
     "refusedWith": "Overleaf không thể làm mới tệp: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Đang tải danh sách người…",
+    "loadFailed": "Oleafly không tải được danh sách người trong dự án này.",
+    "choose": "Chủ sở hữu mới"
   }
 }

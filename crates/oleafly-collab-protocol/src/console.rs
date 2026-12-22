@@ -226,6 +226,12 @@ pub struct AdminProject {
     pub last_activity_at: i64,
     #[serde(default)]
     pub archived_at: Option<i64>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub can_reassign: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -73,7 +73,8 @@ async fn a_change_over_long_poll_is_acknowledged_and_reaches_a_socket_peer() {
             project_id: project,
             role: ProjectRole::Editor,
             head_seq: 0,
-            since_batch: None
+            since_batch: None,
+            owners: vec![stage.bob.tokens.account_id]
         }]
     );
     let alice = alice.expect("a session");
@@ -154,7 +155,8 @@ async fn opening_late_catches_up_from_the_backlog() {
                 project_id: project,
                 role: ProjectRole::Editor,
                 head_seq: 2,
-                since_batch: Some(first.batch_id)
+                since_batch: Some(first.batch_id),
+                owners: vec![stage.bob.tokens.account_id]
             },
             ServerFrame::Update {
                 project_id: project,

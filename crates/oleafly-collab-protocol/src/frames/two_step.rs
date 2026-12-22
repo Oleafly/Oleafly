@@ -180,6 +180,8 @@ struct SubscribedBody {
     head_seq: u64,
     #[serde(default)]
     since_batch: Option<BatchId>,
+    #[serde(default)]
+    owners: Vec<AccountId>,
 }
 
 #[derive(Deserialize)]
@@ -259,6 +261,7 @@ impl ServerFrame {
                     role: subscribed.role,
                     head_seq: subscribed.head_seq,
                     since_batch: subscribed.since_batch,
+                    owners: subscribed.owners,
                 }
             }
             ServerKind::Update => {

@@ -13,8 +13,8 @@ use oleafly_collab_protocol::frames::{
 };
 use oleafly_collab_protocol::ids::{AccountId, SharedProjectId};
 use oleafly_collab_protocol::projects::{
-    project_role_allows, MemberGrant, NewProject, PersonSummary, ProjectAction, ProjectDevice,
-    ProjectMember, ProjectPatch, ProjectRole, ProjectStatus, ProjectSummary,
+    project_role_allows, MemberGrant, NewOwner, NewProject, PersonSummary, ProjectAction,
+    ProjectDevice, ProjectMember, ProjectPatch, ProjectRole, ProjectStatus, ProjectSummary,
 };
 use oleafly_collab_protocol::roles::{grantable, ServerAction, ServerRole};
 use oleafly_collab_protocol::snapshots::{
@@ -30,6 +30,7 @@ use crate::error::ServerError;
 use crate::guests;
 use crate::mail::notify;
 use crate::members;
+use crate::ownership::{self, Hand, Handover};
 use crate::peers;
 use crate::projects::{self, ProjectRow};
 use crate::quotas::{self, Storage};
@@ -71,6 +72,7 @@ pub fn router() -> Router<AppState> {
             "/api/v1/projects/{project}/members/{account}",
             put(grant_member).delete(remove_member),
         )
+        .route("/api/v1/projects/{project}/owner", put(transfer))
         .route("/api/v1/directory", get(directory))
         .layer(axum::middleware::map_response(crate::transfers::retry_soon))
 }
@@ -1100,7 +1102,7 @@ async fn grant_member(
     let MemberGrant { role } = json_body(body)?;
     if role == ProjectRole::Owner {
         return Err(ServerError::BadRequest(format!(
-            "Ownership cannot be given away yet. {}",
+            "Ownership is transferred separately. {}",
             projects::MEMBER_ROLES
         )));
     }
@@ -1202,7 +1204,7 @@ async fn grant_member(
     Ok(Json(granted))
 }
 
-async fn tell_members(state: &AppState, project: SharedProjectId, change: MemberChange) {
+pub(crate) async fn tell_members(state: &AppState, project: SharedProjectId, change: MemberChange) {
     let accounts: Vec<AccountId> = state
         .rooms
         .accounts(project)
@@ -1242,6 +1244,42 @@ async fn tell_members(state: &AppState, project: SharedProjectId, change: Member
             );
         }
     }
+}
+
+async fn transfer(
+    State(state): State<AppState>,
+    auth: Authenticated,
+    ClientIp(ip): ClientIp,
+    path: Result<Path<String>, PathRejection>,
+    body: Result<Json<NewOwner>, JsonRejection>,
+) -> Result<Json<ProjectSummary>, ServerError> {
+    let project: SharedProjectId = path_id(path)?;
+    let NewOwner { account_id: to } = json_body(body)?;
+    auth.require(ServerAction::ShareProjects)?;
+    let by = auth.account_id;
+    let limits = state.config.quotas;
+    let now = state.clock.now_ms();
+    let summary = state
+        .db
+        .call(move |conn| {
+            let transaction = conn.transaction()?;
+            let (row, role) = access(&transaction, project, by)?;
+            require(role, ProjectAction::ManageMembers)?;
+            let handover = Handover {
+                to,
+                by,
+                hand: Hand::Owner,
+                ip,
+            };
+            ownership::transfer(&transaction, &row, &handover, &limits, now)?;
+            let (row, role) = access(&transaction, project, by)?;
+            let summary = projects::summary(&transaction, &row, role)?;
+            transaction.commit()?;
+            Ok(summary)
+        })
+        .await?;
+    ownership::tell(&state, project, to, by).await;
+    Ok(Json(summary))
 }
 
 async fn remove_member(

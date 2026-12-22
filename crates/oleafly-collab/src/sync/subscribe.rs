@@ -37,8 +37,10 @@ pub(super) async fn subscribe(
                     role,
                     head_seq,
                     since_batch,
+                    owners,
                     ..
                 } => {
+                    lock(project).set_owners(&owners);
                     if !rebased && lock(project).diverged(head_seq, since_batch) {
                         rebased = true;
                         resync(link, project, events, retry).await?;

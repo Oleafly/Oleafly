@@ -347,6 +347,21 @@ the LaTeX one.
 - A finding is shown only when it sits entirely in prose the mask kept. One
   that reaches across a masked construct or a placeholder is dropped, because
   its suggestion would rewrite the markup underneath.
+- Doubled words are checked by Oleafly itself, under Harper's rule name
+  `RepeatedWords`, with the same code in the app and in `oleafly lint`
+  (`packages/editor/src/repeated-words.ts` and
+  `crates/oleafly-lint/src/proofread/repeated.rs`, kept in step by a shared
+  golden). Harper skips a doubled word that can be more than one part of
+  speech, so it missed common research words such as "action action" and
+  "model model", and it flagged a heading followed by the same word. The check
+  reads the source: two or more equal words with only spaces or one line
+  break between them. A paragraph break, a Markdown or Typst heading or list
+  line, markup such as `&`, a brace or a comment, or a word that is part of a
+  name, path or identifier ends the run. Initials such as "J J Thomson" and a
+  few doubles written on purpose ("log log", "long long") are left alone. Any
+  other Harper finding on a doubled word is dropped, so each place gets one
+  underline. `oleafly lint --fix` repairs a repeat only when Harper's own rule
+  reports it too, because "to address address problems" can be right.
 - Typst gets its own prose mask, like LaTeX, so grammar checks the same text
   that spelling does. Markdown and plain text use the existing masks.
 - Harper is tuned for chat and email. The academic profile in

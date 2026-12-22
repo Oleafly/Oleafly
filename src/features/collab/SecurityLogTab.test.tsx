@@ -136,6 +136,7 @@ describe("SecurityLogTab", () => {
       "project_archived",
       "project_unarchived",
       "project_settings_changed",
+      "project_owner_changed",
       "guest_invited",
       "guest_invitation_approved",
       "guest_invitation_declined",
@@ -178,6 +179,39 @@ describe("SecurityLogTab", () => {
     expect(items[2]).toHaveTextContent(copy.kinds.noteRestored);
     expect(items[3]).toHaveTextContent(copy.kinds.noteUnpublished);
     for (const item of items) expect(item).not.toHaveTextContent(page);
+  });
+
+  it("names the new and the previous owner when a project changes hands", async () => {
+    const project = "0192a0b0-0000-7000-8000-0000000000p1";
+    mocks.collabAdminSecurityLog.mockResolvedValueOnce({
+      items: [
+        securityEvent({
+          id: 1,
+          actor: BOB_ID,
+          kind: "project_owner_changed",
+          target: ALICE_ID,
+          project_title: "Thesis",
+          detail: { project, title: "Thesis", from: BOB_ID, by_admin: false },
+        }),
+        securityEvent({
+          id: 2,
+          actor: BOB_ID,
+          kind: "project_owner_changed",
+          target: BOB_ID,
+          project_title: "Thesis",
+          detail: { project, title: "Thesis", from: "gone", by_admin: true },
+        }),
+      ],
+      next_cursor: null,
+    });
+    render(<SecurityLogTab serverId={SERVER_ID} members={members} />);
+    const items = await screen.findAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(copy.kinds.projectOwnerChanged);
+    expect(items[0]).toHaveTextContent(
+      `${fill(copy.details.project, { title: "Thesis" })} · ${fill(copy.details.previousOwner, { name: "Bob Smith" })}`,
+    );
+    expect(items[0]).toHaveTextContent(fill(copy.target, { target: "Alice Chen" }));
+    expect(items[1]).toHaveTextContent(`${fill(copy.details.previousOwner, { name: "gone" })} · ${copy.details.byAdmin}`);
   });
 
   it("says which project and guest each project event was about", async () => {

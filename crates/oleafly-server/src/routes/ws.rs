@@ -24,6 +24,7 @@ use crate::db::Written;
 use crate::error::ServerError;
 use crate::members;
 use crate::mentions;
+use crate::ownership;
 use crate::peers::{self, Bound, Claim};
 use crate::projects;
 use crate::rate_limit::client_key;
@@ -771,10 +772,11 @@ impl Peer<'_> {
                         ],
                         |found| found.get(0),
                     ))?;
-                Ok((role, row.head_seq, oldest, snapshot, at_since))
+                let owners = ownership::owners(conn, &row)?;
+                Ok((role, row.head_seq, oldest, snapshot, at_since, owners))
             })
             .await;
-        let (role, head, oldest, snapshot, at_since) = match checked {
+        let (role, head, oldest, snapshot, at_since, owners) = match checked {
             Ok(found) => found,
             Err(error) => {
                 let code = subscribe_refusal(&error);
@@ -819,6 +821,7 @@ impl Peer<'_> {
                 role,
                 head_seq: head,
                 since_batch: at_since.and_then(|batch| batch.parse().ok()),
+                owners,
             },
             head,
         )

@@ -46,6 +46,7 @@ const mocks = vi.hoisted(() => ({
   collabPeopleSearch: vi.fn(),
   collabLinkSharingSet: vi.fn(),
   collabStopSharing: vi.fn(),
+  collabTransferOwnership: vi.fn(),
   collabLeaveProject: vi.fn(),
   collabServersList: vi.fn(),
   collabServerProbe: vi.fn(),
@@ -68,6 +69,7 @@ vi.mock("@/lib/tauri-collab", async (importOriginal) => ({
   collabPeopleSearch: mocks.collabPeopleSearch,
   collabLinkSharingSet: mocks.collabLinkSharingSet,
   collabStopSharing: mocks.collabStopSharing,
+  collabTransferOwnership: mocks.collabTransferOwnership,
   collabLeaveProject: mocks.collabLeaveProject,
   collabServersList: mocks.collabServersList,
   collabServerProbe: mocks.collabServerProbe,
@@ -330,6 +332,53 @@ describe("ShareDialog once shared", () => {
     await user.click(within(confirm).getByRole("button", { name: manage.removeConfirm.confirm }));
     expect(mocks.collabMemberRemove).toHaveBeenCalledWith("grant", alice.person.account_id);
     await waitFor(() => expect(screen.queryByText("Alice Chen")).toBeNull());
+  });
+
+  it("hands the project to someone who can own it and keeps the owner as an editor", async () => {
+    const guest = projectMember({ ...CAROL, guest: true }, "viewer");
+    const away = projectMember(person({ account_id: "away", display_name: "Dan Away", active: false }), "editor");
+    mocks.collabMembersList.mockResolvedValue([owner, alice, guest, away]);
+    mocks.collabProjectSummary.mockResolvedValue(projectSummary({ can_transfer: true }));
+    mocks.collabTransferOwnership
+      .mockRejectedValueOnce(collabError("new_owner_full"))
+      .mockResolvedValueOnce(projectSummary({ role: "editor", owner: alice.person }));
+    const user = userEvent.setup();
+    openDialog();
+
+    await user.click(await screen.findByRole("button", { name: manage.transfer.button }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(fill(manage.transfer.title, { name: "Grant proposal" }));
+    const confirm = within(dialog).getByRole("button", { name: manage.transfer.confirm });
+    expect(confirm).toBeDisabled();
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(1);
+    await user.click(within(dialog).getByRole("radio", { name: /Alice Chen/ }));
+    await user.click(confirm);
+    expect(await within(dialog).findByText(enCollab.errors.new_owner_full)).toBeInTheDocument();
+
+    await user.click(confirm);
+    expect(mocks.collabTransferOwnership).toHaveBeenLastCalledWith("grant", alice.person.account_id);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(refreshMembers).toHaveBeenCalled();
+    expect(refreshShare).toHaveBeenCalled();
+    expect(mocks.collabMembersList).toHaveBeenCalledTimes(2);
+  });
+
+  it("says who could own the project when nobody can yet, and offers no transfer on an older server", async () => {
+    mocks.collabProjectSummary.mockResolvedValue(projectSummary({ can_transfer: true }));
+    mocks.collabMembersList.mockResolvedValue([owner, projectMember({ ...CAROL, guest: true }, "viewer")]);
+    const user = userEvent.setup();
+    const { unmount } = openDialog();
+    await user.click(await screen.findByRole("button", { name: manage.transfer.button }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(fill(manage.transfer.nobody, { server: "Smith Lab" }));
+    await user.click(within(dialog).getByRole("button", { name: enCommon.actions.cancel }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    unmount();
+
+    mocks.collabProjectSummary.mockResolvedValue(projectSummary());
+    openDialog();
+    await screen.findByRole("list", { name: manage.people });
+    expect(screen.queryByRole("button", { name: manage.transfer.button })).toBeNull();
   });
 
   it("finds people in the directory and adds them with the chosen role", async () => {

@@ -2,7 +2,8 @@ use oleafly_collab::CollabError;
 use oleafly_collab_protocol::console::{
     AdminOverview, AdminProject, AdminProjectsPage, AdminProjectsQuery,
 };
-use oleafly_collab_protocol::ids::{ServerId, SharedProjectId};
+use oleafly_collab_protocol::ids::{AccountId, ServerId, SharedProjectId};
+use oleafly_collab_protocol::projects::ProjectMember;
 
 use super::commands::{authed, parse_id, AppHost, CollabCommandError, CollabHost};
 use super::state::CollabState;
@@ -59,6 +60,31 @@ pub async fn admin_unarchive_project(
     .await
 }
 
+pub async fn admin_new_owners(
+    state: &CollabState,
+    host: &dyn CollabHost,
+    server: ServerId,
+    project: SharedProjectId,
+) -> Result<Vec<ProjectMember>, CollabError> {
+    authed(state, host, server, move |client, access| {
+        Box::pin(client.admin_new_owners(access, project))
+    })
+    .await
+}
+
+pub async fn admin_reassign_project(
+    state: &CollabState,
+    host: &dyn CollabHost,
+    server: ServerId,
+    project: SharedProjectId,
+    account: AccountId,
+) -> Result<AdminProject, CollabError> {
+    authed(state, host, server, move |client, access| {
+        Box::pin(client.admin_reassign_project(access, project, account))
+    })
+    .await
+}
+
 #[tauri::command]
 pub async fn collab_admin_overview(
     app: tauri::AppHandle,
@@ -108,6 +134,36 @@ pub async fn collab_admin_unarchive_project(
     let server = parse_id(&server_id, "server")?;
     let project = parse_project(&project_id)?;
     admin_unarchive_project(state.inner(), &AppHost::new(app), server, project)
+        .await
+        .map_err(CollabCommandError::from)
+}
+
+#[tauri::command]
+pub async fn collab_admin_new_owners(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, CollabState>,
+    server_id: String,
+    project_id: String,
+) -> Result<Vec<ProjectMember>, CollabCommandError> {
+    let server = parse_id(&server_id, "server")?;
+    let project = parse_project(&project_id)?;
+    admin_new_owners(state.inner(), &AppHost::new(app), server, project)
+        .await
+        .map_err(CollabCommandError::from)
+}
+
+#[tauri::command]
+pub async fn collab_admin_reassign_project(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, CollabState>,
+    server_id: String,
+    project_id: String,
+    account_id: String,
+) -> Result<AdminProject, CollabCommandError> {
+    let server = parse_id(&server_id, "server")?;
+    let project = parse_project(&project_id)?;
+    let account = parse_id(&account_id, "account")?;
+    admin_reassign_project(state.inner(), &AppHost::new(app), server, project, account)
         .await
         .map_err(CollabCommandError::from)
 }

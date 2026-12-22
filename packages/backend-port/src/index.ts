@@ -1285,6 +1285,9 @@ export type CollabErrorCode =
     | "failed"
     | "overleaf_unsent"
     | "owner_away"
+    | "owner_active"
+    | "new_owner_unavailable"
+    | "new_owner_full"
     | "wrong_server"
     | "suggestion_not_found"
     | "suggestion_not_yours"
@@ -1335,6 +1338,7 @@ export interface CollabProjectSummary {
     link_sharing: boolean;
     link_role: CollabProjectRole;
     head_seq: number;
+    can_transfer?: boolean;
 }
 export type CollabMemberStanding = "member" | "invited" | "former" | "unlisted";
 export interface CollabProjectMember {
@@ -1785,6 +1789,7 @@ export interface BackendPort {
   collabMembersList: (projectId: string) => Promise<CollabProjectMember[]>;
   collabMemberSet: (projectId: string, accountId: string, role: CollabProjectRole) => Promise<CollabProjectMember>;
   collabMemberRemove: (projectId: string, accountId: string) => Promise<void>;
+  collabTransferOwnership: (projectId: string, accountId: string) => Promise<CollabProjectSummary>;
   collabPeopleSearch: (projectId: string, query: string) => Promise<CollabPerson[]>;
   collabLinkSharingSet: (projectId: string, enabled: boolean, role: CollabProjectRole) => Promise<CollabProjectSummary>;
   collabStopSharing: (projectId: string) => Promise<void>;
@@ -2132,6 +2137,7 @@ export interface CollabAdminProject {
     created_at: number;
     last_activity_at: number;
     archived_at: number | null;
+    can_reassign?: boolean;
 }
 export interface CollabAdminProjectsPage {
     items: CollabAdminProject[];
@@ -2143,6 +2149,8 @@ export interface BackendPort {
   collabAdminProjects: (serverId: string, query: CollabAdminProjectsQuery) => Promise<CollabAdminProjectsPage>;
   collabAdminArchiveProject: (serverId: string, projectId: string) => Promise<CollabAdminProject>;
   collabAdminUnarchiveProject: (serverId: string, projectId: string) => Promise<CollabAdminProject>;
+  collabAdminNewOwners: (serverId: string, projectId: string) => Promise<CollabProjectMember[]>;
+  collabAdminReassignProject: (serverId: string, projectId: string, accountId: string) => Promise<CollabAdminProject>;
 }
 
 export interface CollabEmailFailure {
@@ -2432,6 +2440,7 @@ export type CollabSecurityLogKind =
     | "project_archived"
     | "project_unarchived"
     | "project_settings_changed"
+    | "project_owner_changed"
     | "guest_invited"
     | "guest_invitation_approved"
     | "guest_invitation_declined"
@@ -2461,7 +2470,7 @@ export interface CollabServer {
 export interface CollabSecurityEvent {
     device_name?: string | null;
 }
-export type CollabMemberChangeKind = "added" | "removed" | "role_changed" | "unknown";
+export type CollabMemberChangeKind = "added" | "removed" | "role_changed" | "owner_changed" | "unknown";
 export interface CollabLiveMembers {
     projectId: string;
     accountId: string;

@@ -18,6 +18,7 @@ interface ConfirmationDialogProps {
   onCancel: () => void;
   destructive?: boolean;
   confirmOnEnter?: boolean;
+  confirmDisabled?: boolean;
   children?: ReactNode;
 }
 
@@ -31,6 +32,7 @@ export function ConfirmationDialog({
   onCancel,
   destructive = false,
   confirmOnEnter = !destructive,
+  confirmDisabled = false,
   children,
 }: Readonly<ConfirmationDialogProps>) {
   const { t } = useTranslation(["common", "shell"]);
@@ -52,13 +54,14 @@ export function ConfirmationDialog({
         return;
       }
       if (target instanceof Element && target.closest(ACTIVATES_ON_ENTER)) return;
+      if (confirmDisabled) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       onConfirm();
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [open, confirmOnEnter, onConfirm]);
+  }, [open, confirmOnEnter, confirmDisabled, onConfirm]);
 
   if (!open) return null;
 
@@ -98,6 +101,7 @@ export function ConfirmationDialog({
         <Button
           variant={destructive ? "destructive" : "default"}
           size="sm"
+          disabled={confirmDisabled}
           onClick={onConfirm}
           aria-keyshortcuts={confirmOnEnter ? ariaKeyShortcuts("Enter") : undefined}
           data-modal-initial-focus={confirmOnEnter ? true : undefined}

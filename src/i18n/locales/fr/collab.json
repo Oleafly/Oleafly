@@ -322,7 +322,10 @@
     "public_notes_off": "Ce serveur n'autorise pas les liens publics vers des notes. Un administrateur peut les activer dans les paramètres du serveur.",
     "too_many_pages": "Vous avez déjà autant de pages publiques que ce serveur le permet. Arrêtez d'en publier une, puis réessayez.",
     "page_too_large": "Cette note est trop volumineuse pour être publiée. Retirez quelques images, puis réessayez.",
-    "page_taken_down": "Un administrateur a retiré cette page. Cette note ne peut donc plus être publiée tant qu'il ne l'a pas rétablie."
+    "page_taken_down": "Un administrateur a retiré cette page. Cette note ne peut donc plus être publiée tant qu'il ne l'a pas rétablie.",
+    "owner_active": "Le propriétaire de ce projet est actif, lui seul peut donc le transférer.",
+    "new_owner_unavailable": "Cette personne ne peut pas devenir propriétaire de ce projet. Choisissez quelqu'un du projet qui est actif et n'est pas invité.",
+    "new_owner_full": "Cette personne possède déjà autant de projets, ou utilise déjà autant d'espace, que ce serveur le permet."
   },
   "liveElsewhere": {
     "cli": "Ce projet est en direct en ligne de commande, dans le processus {{pid}}. Arrêtez l'édition en direct là-bas, puis réessayez."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} possède un projet partagé. Personne d'autre ne peut le gérer tant que le compte de {{name}} est suspendu.",
         "suspendMany": "Projets partagés de {{name}} : {{number}}. Personne d'autre ne peut les gérer tant que le compte de {{name}} est suspendu.",
         "removeOne": "{{name}} possède un projet partagé. Une fois le compte de {{name}} retiré, personne d'autre ne pourra le gérer.",
-        "removeMany": "Projets partagés de {{name}} : {{number}}. Une fois le compte de {{name}} retiré, personne d'autre ne pourra les gérer."
+        "removeMany": "Projets partagés de {{name}} : {{number}}. Une fois le compte de {{name}} retiré, personne d'autre ne pourra les gérer.",
+        "reassign": "Un administrateur pourra ensuite choisir un nouveau propriétaire parmi les personnes de chaque projet, dans Projets."
       },
       "removeConfirm": {
         "title": "Retirer {{name}} de ce serveur ?",
@@ -525,7 +529,8 @@
         "notePublished": "Note publiée via un lien public",
         "noteUnpublished": "Publication d'une note arrêtée",
         "noteTakenDown": "Note publiée retirée",
-        "noteRestored": "Note publiée rétablie"
+        "noteRestored": "Note publiée rétablie",
+        "projectOwnerChanged": "Propriétaire d'un projet changé"
       },
       "details": {
         "project": "Projet : {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Depuis la console d'administration",
         "settingOn": "{{setting}} : activé",
         "settingOff": "{{setting}} : désactivé",
-        "note": "Note : {{title}}"
+        "note": "Note : {{title}}",
+        "previousOwner": "Ancien propriétaire : {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Journal d'accès",
       "description": "Le serveur note qui ouvre ce projet, le rejoint ou en télécharge une copie, depuis quel appareil et quand. Vous seul voyez cette liste, dans le volet Collaboration en direct."
+    },
+    "transfer": {
+      "button": "Transférer la propriété",
+      "title": "Transférer la propriété de {{name}} ?",
+      "description": "Le nouveau propriétaire pourra ajouter et retirer des personnes, modifier les rôles et les réglages, et arrêter le partage. Vous restez dans le projet en tant qu'éditeur.",
+      "nobody": "Personne ici ne peut encore devenir propriétaire de ce projet. Ajoutez d'abord quelqu'un qui a un compte sur {{server}}. Les invités ne peuvent pas posséder de projet.",
+      "confirm": "Transférer la propriété"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} a fait de {{name}} le propriétaire",
+    "ownerChangedByYou": "Vous avez fait de {{name}} le propriétaire",
+    "ownerChangedByAdmin": "Un administrateur a fait de {{name}} le propriétaire"
   },
   "mergeReview": {
     "title": "Modifications fusionnées pendant votre absence",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "La synchronisation s'arrête pour tout le monde et chacun garde sa propre copie. Le serveur supprime les projets archivés au bout d'un certain temps, sauf si vous les restaurez.",
         "confirm": "Archiver le projet"
       },
-      "adminOnly": "Seuls les administrateurs peuvent archiver ou restaurer des projets."
+      "adminOnly": "Seuls les administrateurs peuvent archiver ou restaurer des projets.",
+      "owner": {
+        "change": "Changer de propriétaire",
+        "changeNamed": "Changer le propriétaire de {{title}}",
+        "title": "Changer le propriétaire de {{title}} ?",
+        "description": "{{owner}} est suspendu ou retiré, donc personne ne peut gérer ce projet. Le nouveau propriétaire pourra ajouter et retirer des personnes, modifier les rôles et arrêter le partage. Changer de propriétaire ne vous donne pas accès au projet. Si {{owner}} revient, cette personne sera éditeur.",
+        "nobody": "Personne dans ce projet ne peut en devenir propriétaire. Seuls les membres actifs qui ne sont pas invités le peuvent.",
+        "confirm": "Changer de propriétaire"
+      }
     },
     "checks": {
       "description": "Vérifiez la connexion entre cet ordinateur et le serveur."
@@ -1565,5 +1589,10 @@
     "refresh": "Actualiser depuis la source",
     "refreshing": "Actualisation",
     "refusedWith": "Overleaf n'a pas pu l'actualiser : {{message}}"
+  },
+  "newOwner": {
+    "loading": "Chargement des personnes…",
+    "loadFailed": "Oleafly n'a pas pu charger les personnes de ce projet.",
+    "choose": "Nouveau propriétaire"
   }
 }
