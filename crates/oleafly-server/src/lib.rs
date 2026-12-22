@@ -16,6 +16,7 @@ pub mod mail;
 pub mod members;
 pub mod mentions;
 pub mod outputs;
+pub mod ownership;
 pub mod peers;
 pub mod polls;
 pub mod projects;

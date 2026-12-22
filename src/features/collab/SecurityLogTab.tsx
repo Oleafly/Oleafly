@@ -42,6 +42,7 @@ const KIND_KEYS = {
   project_archived: "projectArchived",
   project_unarchived: "projectUnarchived",
   project_settings_changed: "projectSettingsChanged",
+  project_owner_changed: "projectOwnerChanged",
   guest_invited: "guestInvited",
   guest_invitation_approved: "guestInvitationApproved",
   guest_invitation_declined: "guestInvitationDeclined",
@@ -219,6 +220,12 @@ function useEventDescription(names: ReadonlyMap<string, string>) {
     ];
   };
 
+  const previousOwnerFact = (detail: Detail): string | null => {
+    const from = text(detail, "from");
+    const name = from === null ? null : (names.get(from) ?? from);
+    return name ? t(($) => $.collab.admin.log.details.previousOwner, { name }) : null;
+  };
+
   const projectFacts = (event: CollabSecurityEvent, detail: Detail): (string | null)[] => {
     const title = projectTitle(event, detail);
     const role = projectRole(text(detail, "role") ?? text(detail, "link_role"));
@@ -227,6 +234,7 @@ function useEventDescription(names: ReadonlyMap<string, string>) {
       role ? t(($) => $.collab.admin.log.details.role, { role: t(($) => $.collab.projectRoles[role]) }) : null,
       viaFact(detail),
       reasonFact(detail),
+      previousOwnerFact(detail),
       flag(detail, "by_admin") === true ? t(($) => $.collab.admin.log.details.byAdmin) : null,
     ];
   };

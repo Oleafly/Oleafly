@@ -251,6 +251,7 @@ pub fn summary(
         head_seq: row.head_seq,
         comments_enabled: row.comments_enabled,
         access_log: row.access_log,
+        can_transfer: role == ProjectRole::Owner && row.status == ProjectStatus::Active,
     })
 }
 

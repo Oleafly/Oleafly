@@ -322,7 +322,10 @@
     "public_notes_off": "Deze server staat geen openbare links naar notities toe. Een beheerder kan ze aanzetten in de instellingen van de server.",
     "too_many_pages": "Je hebt zoveel openbare pagina's als deze server toestaat. Trek de publicatie van een pagina in en probeer het opnieuw.",
     "page_too_large": "Deze notitie is te groot om te publiceren. Verwijder wat afbeeldingen en probeer het opnieuw.",
-    "page_taken_down": "Een beheerder heeft deze pagina offline gehaald, dus deze notitie kan pas weer worden gepubliceerd als de pagina weer online staat."
+    "page_taken_down": "Een beheerder heeft deze pagina offline gehaald, dus deze notitie kan pas weer worden gepubliceerd als de pagina weer online staat.",
+    "owner_active": "De eigenaar van dit project is actief, dus alleen die kan het overdragen.",
+    "new_owner_unavailable": "Die persoon kan geen eigenaar van dit project worden. Kies iemand uit het project die actief is en geen gast is.",
+    "new_owner_full": "Die persoon heeft al zoveel projecten, of gebruikt al zoveel opslag, als deze server toestaat."
   },
   "liveElsewhere": {
     "cli": "Dit project is live op de opdrachtregel in proces {{pid}}. Stop daar met live bewerken en probeer het dan opnieuw."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} is eigenaar van een gedeeld project. Niemand anders kan het beheren zolang {{name}} geschorst is.",
         "suspendMany": "Gedeelde projecten van {{name}}: {{number}}. Niemand anders kan ze beheren zolang {{name}} geschorst is.",
         "removeOne": "{{name}} is eigenaar van een gedeeld project. Zodra {{name}} is weggehaald, kan niemand anders het beheren.",
-        "removeMany": "Gedeelde projecten van {{name}}: {{number}}. Zodra {{name}} is weggehaald, kan niemand anders ze beheren."
+        "removeMany": "Gedeelde projecten van {{name}}: {{number}}. Zodra {{name}} is weggehaald, kan niemand anders ze beheren.",
+        "reassign": "Een beheerder kan daarna onder Projecten een nieuwe eigenaar kiezen uit de mensen in elk project."
       },
       "removeConfirm": {
         "title": "{{name}} van deze server weghalen?",
@@ -525,7 +529,8 @@
         "notePublished": "Notitie gepubliceerd via een openbare link",
         "noteUnpublished": "Publicatie van een notitie ingetrokken",
         "noteTakenDown": "Gepubliceerde notitie offline gehaald",
-        "noteRestored": "Gepubliceerde notitie weer online gezet"
+        "noteRestored": "Gepubliceerde notitie weer online gezet",
+        "projectOwnerChanged": "Eigenaar van een project gewijzigd"
       },
       "details": {
         "project": "Project: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Vanuit de beheerconsole",
         "settingOn": "{{setting}}: aan",
         "settingOff": "{{setting}}: uit",
-        "note": "Notitie: {{title}}"
+        "note": "Notitie: {{title}}",
+        "previousOwner": "Vorige eigenaar: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Toegangslogboek",
       "description": "De server noteert wie dit project opent, eraan deelneemt of een kopie downloadt, met welk apparaat en wanneer. Alleen jij ziet deze lijst, in het paneel Live samenwerken."
+    },
+    "transfer": {
+      "button": "Eigendom overdragen",
+      "title": "Eigendom van {{name}} overdragen?",
+      "description": "De nieuwe eigenaar kan mensen toevoegen en weghalen, rollen en instellingen wijzigen en het delen stoppen. Jij blijft in het project als bewerker.",
+      "nobody": "Nog niemand hier kan eigenaar van dit project worden. Voeg eerst iemand toe die een account op {{server}} heeft. Gasten kunnen geen eigenaar van een project zijn.",
+      "confirm": "Eigendom overdragen"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} heeft {{name}} eigenaar gemaakt",
+    "ownerChangedByYou": "Je hebt {{name}} eigenaar gemaakt",
+    "ownerChangedByAdmin": "Een beheerder heeft {{name}} eigenaar gemaakt"
   },
   "mergeReview": {
     "title": "Wijzigingen samengevoegd terwijl je weg was",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Het project synchroniseert voor niemand meer en iedereen houdt een eigen kopie. De server verwijdert gearchiveerde projecten na een tijdje, tenzij je ze herstelt.",
         "confirm": "Project archiveren"
       },
-      "adminOnly": "Alleen beheerders kunnen projecten archiveren of herstellen."
+      "adminOnly": "Alleen beheerders kunnen projecten archiveren of herstellen.",
+      "owner": {
+        "change": "Eigenaar wijzigen",
+        "changeNamed": "Eigenaar van {{title}} wijzigen",
+        "title": "Eigenaar van {{title}} wijzigen?",
+        "description": "{{owner}} is geschorst of weggehaald, dus niemand kan dit project beheren. De nieuwe eigenaar kan mensen toevoegen en weghalen, rollen wijzigen en het delen stoppen. Door de eigenaar te wijzigen krijg je zelf geen toegang tot het project. Als {{owner}} terugkomt, is die bewerker.",
+        "nobody": "Niemand in dit project kan eigenaar worden. Dat kunnen alleen actieve leden die geen gast zijn.",
+        "confirm": "Eigenaar wijzigen"
+      }
     },
     "checks": {
       "description": "Controleer de verbinding van deze computer met de server."
@@ -1565,5 +1589,10 @@
     "refresh": "Vernieuwen vanuit bron",
     "refreshing": "Vernieuwen",
     "refusedWith": "Overleaf kon het niet vernieuwen: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Mensen laden…",
+    "loadFailed": "Oleafly kon de mensen in dit project niet laden.",
+    "choose": "Nieuwe eigenaar"
   }
 }

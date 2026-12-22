@@ -322,7 +322,10 @@
     "public_notes_off": "Denne server tillader ikke offentlige links til noter. En administrator kan slå dem til i serverens indstillinger.",
     "too_many_pages": "Du har så mange offentlige sider, som denne server tillader. Fjern udgivelsen af en af dem, og prøv igen.",
     "page_too_large": "Noten er for stor til at blive udgivet. Fjern nogle billeder, og prøv igen.",
-    "page_taken_down": "En administrator har taget siden ned, så noten kan ikke udgives igen, før administratoren genopretter den."
+    "page_taken_down": "En administrator har taget siden ned, så noten kan ikke udgives igen, før administratoren genopretter den.",
+    "owner_active": "Projektets ejer er aktiv, så kun ejeren kan overdrage det.",
+    "new_owner_unavailable": "Den person kan ikke eje projektet. Vælg en i projektet, som er aktiv og ikke er gæst.",
+    "new_owner_full": "Den person ejer allerede så mange projekter eller bruger så meget lagerplads, som denne server tillader."
   },
   "liveElsewhere": {
     "cli": "Dette projekt er live på kommandolinjen i proces {{pid}}. Stop live-redigeringen dér, og prøv så igen."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} ejer et delt projekt. Ingen andre kan administrere det, mens {{name}} er suspenderet.",
         "suspendMany": "Delte projekter, som {{name}} ejer: {{number}}. Ingen andre kan administrere dem, mens {{name}} er suspenderet.",
         "removeOne": "{{name}} ejer et delt projekt. Når {{name}} er fjernet, kan ingen andre administrere det.",
-        "removeMany": "Delte projekter, som {{name}} ejer: {{number}}. Når {{name}} er fjernet, kan ingen andre administrere dem."
+        "removeMany": "Delte projekter, som {{name}} ejer: {{number}}. Når {{name}} er fjernet, kan ingen andre administrere dem.",
+        "reassign": "En administrator kan derefter vælge en ny ejer blandt hvert projekts personer under Projekter."
       },
       "removeConfirm": {
         "title": "Vil du fjerne {{name}} fra denne server?",
@@ -525,7 +529,8 @@
         "notePublished": "Udgav en note via et offentligt link",
         "noteUnpublished": "Fjernede udgivelsen af en note",
         "noteTakenDown": "Tog en udgivet note ned",
-        "noteRestored": "Genoprettede en udgivet note"
+        "noteRestored": "Genoprettede en udgivet note",
+        "projectOwnerChanged": "Skiftede ejer af et projekt"
       },
       "details": {
         "project": "Projekt: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Fra administrationskonsollen",
         "settingOn": "{{setting}}: til",
         "settingOff": "{{setting}}: fra",
-        "note": "Note: {{title}}"
+        "note": "Note: {{title}}",
+        "previousOwner": "Tidligere ejer: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Adgangslog",
       "description": "Serveren noterer, hvem der åbner projektet, deltager i det eller henter en kopi, og fra hvilken enhed og hvornår. Kun du kan se listen, i panelet Samarbejde i realtid."
+    },
+    "transfer": {
+      "button": "Overdrag ejerskab",
+      "title": "Vil du overdrage ejerskabet af {{name}}?",
+      "description": "Den nye ejer kan tilføje og fjerne personer, ændre roller og indstillinger og stoppe delingen. Du bliver i projektet som redaktør.",
+      "nobody": "Ingen her kan eje projektet endnu. Tilføj først en person, der har en konto på {{server}}. Gæster kan ikke eje projekter.",
+      "confirm": "Overdrag ejerskab"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} gjorde {{name}} til ejer",
+    "ownerChangedByYou": "Du gjorde {{name}} til ejer",
+    "ownerChangedByAdmin": "En administrator gjorde {{name}} til ejer"
   },
   "mergeReview": {
     "title": "Ændringer flettet ind, mens du var væk",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Alle holder op med at synkronisere det og beholder deres egen kopi. Serveren sletter arkiverede projekter efter et stykke tid, medmindre du gendanner dem.",
         "confirm": "Arkiver projektet"
       },
-      "adminOnly": "Kun administratorer kan arkivere eller gendanne projekter."
+      "adminOnly": "Kun administratorer kan arkivere eller gendanne projekter.",
+      "owner": {
+        "change": "Skift ejer",
+        "changeNamed": "Skift ejer af {{title}}",
+        "title": "Vil du skifte ejer af {{title}}?",
+        "description": "{{owner}} er suspenderet eller fjernet, så ingen kan administrere projektet. Den nye ejer kan tilføje og fjerne personer, ændre roller og stoppe delingen. Du får ikke adgang til projektet ved at skifte ejer. Hvis {{owner}} vender tilbage, bliver vedkommende redaktør.",
+        "nobody": "Ingen i projektet kan eje det. Kun aktive medlemmer, der ikke er gæster, kan.",
+        "confirm": "Skift ejer"
+      }
     },
     "checks": {
       "description": "Tjek forbindelsen fra denne computer til serveren."
@@ -1565,5 +1589,10 @@
     "refresh": "Opdater fra kilde",
     "refreshing": "Opdaterer",
     "refusedWith": "Overleaf kunne ikke opdatere den: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Indlæser personer…",
+    "loadFailed": "Oleafly kunne ikke indlæse personerne i projektet.",
+    "choose": "Ny ejer"
   }
 }

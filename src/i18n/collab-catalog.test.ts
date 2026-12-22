@@ -33,6 +33,7 @@ const EVENT_KINDS = [
   "projectArchived",
   "projectUnarchived",
   "projectSettingsChanged",
+  "projectOwnerChanged",
   "projectAccessLogOn",
   "projectAccessLogOff",
   "projectCommentsOn",

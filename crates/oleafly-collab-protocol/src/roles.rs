@@ -45,6 +45,7 @@ pub enum ServerAction {
     ChangeSettings,
     ViewStorage,
     DeleteProjectForStorage,
+    ReassignProjects,
     ShareProjects,
     SeeDirectory,
 }
@@ -59,7 +60,8 @@ pub fn server_role_allows(role: ServerRole, action: ServerAction) -> bool {
         ServerAction::ManageStaff
         | ServerAction::ChangeSettings
         | ServerAction::ViewStorage
-        | ServerAction::DeleteProjectForStorage => (false, false),
+        | ServerAction::DeleteProjectForStorage
+        | ServerAction::ReassignProjects => (false, false),
         ServerAction::ShareProjects | ServerAction::SeeDirectory => (true, true),
     };
     match role {
@@ -85,12 +87,13 @@ mod tests {
             ServerAction::ChangeSettings => 6,
             ServerAction::ViewStorage => 7,
             ServerAction::DeleteProjectForStorage => 8,
-            ServerAction::ShareProjects => 9,
-            ServerAction::SeeDirectory => 10,
+            ServerAction::ReassignProjects => 9,
+            ServerAction::ShareProjects => 10,
+            ServerAction::SeeDirectory => 11,
         }
     }
 
-    const TRUTH_TABLE: [(ServerAction, bool, bool); 11] = [
+    const TRUTH_TABLE: [(ServerAction, bool, bool); 12] = [
         (ServerAction::ManageMembers, true, false),
         (ServerAction::ManageDomainRules, true, false),
         (ServerAction::ApproveGuests, true, false),
@@ -100,6 +103,7 @@ mod tests {
         (ServerAction::ChangeSettings, false, false),
         (ServerAction::ViewStorage, false, false),
         (ServerAction::DeleteProjectForStorage, false, false),
+        (ServerAction::ReassignProjects, false, false),
         (ServerAction::ShareProjects, true, true),
         (ServerAction::SeeDirectory, true, true),
     ];

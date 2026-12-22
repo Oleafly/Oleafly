@@ -995,6 +995,39 @@ pub async fn collab_member_set(
     .map_err(CollabCommandError::from)
 }
 
+pub async fn transfer_ownership(
+    state: &CollabState,
+    host: &dyn CollabHost,
+    project_id: &str,
+    account: AccountId,
+) -> Result<ProjectSummary, CollabError> {
+    let summary = with_binding(state, host, project_id, |client, access, shared| {
+        Box::pin(async move { client.transfer_ownership(access, shared, account).await })
+    })
+    .await?;
+    let paths = state.paths()?;
+    let mut binding = binding_of(paths, project_id)?;
+    if binding.role != summary.role {
+        binding.role = summary.role;
+        save_binding(paths, project_id, &binding)?;
+        super::registry::invalidate(project_id);
+    }
+    Ok(summary)
+}
+
+#[tauri::command]
+pub async fn collab_transfer_ownership(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, CollabState>,
+    project_id: String,
+    account_id: String,
+) -> Result<ProjectSummary, CollabCommandError> {
+    let account: AccountId = parse_id(&account_id, "account")?;
+    transfer_ownership(state.inner(), &AppHost::new(app), &project_id, account)
+        .await
+        .map_err(CollabCommandError::from)
+}
+
 #[tauri::command]
 pub async fn collab_member_remove(
     app: tauri::AppHandle,

@@ -322,7 +322,10 @@
     "public_notes_off": "Acest server nu permite linkuri publice către notițe. Un administrator le poate activa din setările serverului.",
     "too_many_pages": "Ai deja atâtea pagini publice câte permite acest server. Anulează publicarea uneia, apoi încearcă din nou.",
     "page_too_large": "Această notiță este prea mare pentru a fi publicată. Elimină câteva imagini, apoi încearcă din nou.",
-    "page_taken_down": "Un administrator a retras această pagină, așa că notița nu poate fi publicată din nou până când pagina nu este repusă."
+    "page_taken_down": "Un administrator a retras această pagină, așa că notița nu poate fi publicată din nou până când pagina nu este repusă.",
+    "owner_active": "Proprietarul acestui proiect este activ, deci doar el îl poate transfera.",
+    "new_owner_unavailable": "Această persoană nu poate deține proiectul. Alege pe cineva din proiect care este activ și nu este invitat.",
+    "new_owner_full": "Această persoană deține deja câte proiecte sau folosește deja cât spațiu permite acest server."
   },
   "liveElsewhere": {
     "cli": "Acest proiect este live în linia de comandă, în procesul {{pid}}. Oprește editarea live acolo, apoi încearcă din nou."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} deține un proiect partajat. Nimeni altcineva nu îl poate gestiona cât timp {{name}} are contul suspendat.",
         "suspendMany": "Proiecte partajate deținute de {{name}}: {{number}}. Nimeni altcineva nu le poate gestiona cât timp {{name}} are contul suspendat.",
         "removeOne": "{{name}} deține un proiect partajat. După eliminarea utilizatorului {{name}}, nimeni altcineva nu îl va mai putea gestiona.",
-        "removeMany": "Proiecte partajate deținute de {{name}}: {{number}}. După eliminarea utilizatorului {{name}}, nimeni altcineva nu le va mai putea gestiona."
+        "removeMany": "Proiecte partajate deținute de {{name}}: {{number}}. După eliminarea utilizatorului {{name}}, nimeni altcineva nu le va mai putea gestiona.",
+        "reassign": "Apoi un administrator poate alege un proprietar nou dintre persoanele fiecărui proiect, în Proiecte."
       },
       "removeConfirm": {
         "title": "Elimini {{name}} de pe acest server?",
@@ -525,7 +529,8 @@
         "notePublished": "A publicat o notiță la un link public",
         "noteUnpublished": "A anulat publicarea unei notițe",
         "noteTakenDown": "A retras o notiță publicată",
-        "noteRestored": "A repus o notiță publicată"
+        "noteRestored": "A repus o notiță publicată",
+        "projectOwnerChanged": "A schimbat proprietarul unui proiect"
       },
       "details": {
         "project": "Proiect: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Din consola de administrare",
         "settingOn": "{{setting}}: activat",
         "settingOff": "{{setting}}: dezactivat",
-        "note": "Notiță: {{title}}"
+        "note": "Notiță: {{title}}",
+        "previousOwner": "Proprietarul anterior: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Jurnal de acces",
       "description": "Serverul notează cine deschide acest proiect, i se alătură sau descarcă o copie, de pe ce dispozitiv și când. Doar tu vezi această listă, în panoul Colaborare în timp real."
+    },
+    "transfer": {
+      "button": "Transferă proprietatea",
+      "title": "Transferi proprietatea proiectului {{name}}?",
+      "description": "Noul proprietar poate adăuga și elimina persoane, schimba roluri și setări și opri partajarea. Tu rămâi în proiect ca editor.",
+      "nobody": "Deocamdată nimeni de aici nu poate deține proiectul. Adaugă mai întâi pe cineva care are cont pe {{server}}. Invitații nu pot deține proiecte.",
+      "confirm": "Transferă proprietatea"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} l-a făcut proprietar pe {{name}}",
+    "ownerChangedByYou": "L-ai făcut proprietar pe {{name}}",
+    "ownerChangedByAdmin": "Un administrator l-a făcut proprietar pe {{name}}"
   },
   "mergeReview": {
     "title": "Modificări îmbinate cât ai lipsit",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Proiectul nu se mai sincronizează pentru nimeni, iar fiecare își păstrează propria copie. Serverul șterge proiectele arhivate după o vreme, dacă nu le restaurezi.",
         "confirm": "Arhivează proiectul"
       },
-      "adminOnly": "Doar administratorii pot arhiva sau restaura proiecte."
+      "adminOnly": "Doar administratorii pot arhiva sau restaura proiecte.",
+      "owner": {
+        "change": "Schimbă proprietarul",
+        "changeNamed": "Schimbă proprietarul pentru {{title}}",
+        "title": "Schimbi proprietarul pentru {{title}}?",
+        "description": "Contul {{owner}} este suspendat sau eliminat, deci nimeni nu poate gestiona acest proiect. Noul proprietar poate adăuga și elimina persoane, schimba roluri și opri partajarea. Schimbarea proprietarului nu îți dă acces la proiect. Dacă {{owner}} revine, va fi editor.",
+        "nobody": "Nimeni din acest proiect nu îl poate deține. Pot doar membrii activi care nu sunt invitați.",
+        "confirm": "Schimbă proprietarul"
+      }
     },
     "checks": {
       "description": "Verifică conexiunea dintre acest computer și server."
@@ -1565,5 +1589,10 @@
     "refresh": "Reîmprospătează din sursă",
     "refreshing": "Se reîmprospătează",
     "refusedWith": "Overleaf nu l-a putut reîmprospăta: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Se încarcă persoanele…",
+    "loadFailed": "Oleafly nu a putut încărca persoanele din acest proiect.",
+    "choose": "Proprietar nou"
   }
 }

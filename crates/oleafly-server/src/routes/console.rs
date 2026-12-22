@@ -1,6 +1,6 @@
-use axum::extract::rejection::{PathRejection, QueryRejection};
+use axum::extract::rejection::{JsonRejection, PathRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use oleafly_collab_protocol::admin::SecurityEventKind;
 use oleafly_collab_protocol::capabilities::{ProtocolRange, PROTOCOL_VERSION};
@@ -11,7 +11,7 @@ use oleafly_collab_protocol::console::{
 };
 use oleafly_collab_protocol::frames::ServerFrame;
 use oleafly_collab_protocol::ids::{AccountId, SharedProjectId};
-use oleafly_collab_protocol::projects::ProjectStatus;
+use oleafly_collab_protocol::projects::{NewOwner, ProjectMember, ProjectStatus};
 use oleafly_collab_protocol::roles::ServerAction;
 use serde::Deserialize;
 use serde_json::json;
@@ -21,8 +21,9 @@ use crate::comment_guard;
 use crate::config::BlobStoreConfig;
 use crate::console::{self, ProjectFilter};
 use crate::error::ServerError;
+use crate::ownership::{self, Hand, Handover};
 use crate::projects;
-use crate::routes::{path_id, Authenticated, ClientIp};
+use crate::routes::{json_body, path_id, Authenticated, ClientIp};
 use crate::security_log::{self, NewSecurityEvent};
 use crate::settings;
 use crate::state::AppState;
@@ -38,6 +39,11 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/admin/projects/{project}/unarchive",
             post(unarchive),
+        )
+        .route("/api/v1/admin/projects/{project}/owner", put(reassign))
+        .route(
+            "/api/v1/admin/projects/{project}/new-owners",
+            get(new_owners),
         )
 }
 
@@ -349,4 +355,55 @@ async fn unarchive(
         })
         .await?;
     Ok(Json(restored))
+}
+
+async fn new_owners(
+    State(state): State<AppState>,
+    auth: Authenticated,
+    path: Result<Path<String>, PathRejection>,
+) -> Result<Json<Vec<ProjectMember>>, ServerError> {
+    auth.require(ServerAction::ReassignProjects)?;
+    let project: SharedProjectId = path_id(path)?;
+    let found = state
+        .db
+        .read(move |conn| {
+            let row = projects::project_row(conn, project)?.ok_or(ServerError::NotFound)?;
+            ownership::candidates(conn, &row)
+        })
+        .await?;
+    Ok(Json(found))
+}
+
+async fn reassign(
+    State(state): State<AppState>,
+    auth: Authenticated,
+    ClientIp(ip): ClientIp,
+    path: Result<Path<String>, PathRejection>,
+    body: Result<Json<NewOwner>, JsonRejection>,
+) -> Result<Json<AdminProject>, ServerError> {
+    auth.require(ServerAction::ReassignProjects)?;
+    let project: SharedProjectId = path_id(path)?;
+    let NewOwner { account_id: to } = json_body(body)?;
+    let by = auth.account_id;
+    let limits = state.config.quotas;
+    let now = state.clock.now_ms();
+    let reassigned = state
+        .db
+        .call(move |conn| {
+            let transaction = conn.transaction()?;
+            let row = projects::project_row(&transaction, project)?.ok_or(ServerError::NotFound)?;
+            let handover = Handover {
+                to,
+                by,
+                hand: Hand::Admin,
+                ip,
+            };
+            ownership::transfer(&transaction, &row, &handover, &limits, now)?;
+            let reassigned = console::project(&transaction, project, true)?;
+            transaction.commit()?;
+            Ok(reassigned)
+        })
+        .await?;
+    ownership::tell(&state, project, to, by).await;
+    Ok(Json(reassigned))
 }

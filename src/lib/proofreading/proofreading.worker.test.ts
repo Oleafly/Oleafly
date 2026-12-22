@@ -593,6 +593,82 @@ describe("latex findings land on the document", () => {
   });
 });
 
+describe("repeated words", () => {
+  async function repeats(
+    requestId: number,
+    text: string,
+    change: (value: ProofreadingRequest) => void = () => {},
+  ) {
+    const value = request(requestId, "grammar");
+    value.format = "latex";
+    value.text = text;
+    change(value);
+    const response = await analyze(value);
+    mocks.lints = null;
+    expect(response.type).toBe("result");
+    return response.type === "result" ? response.diagnostics : [];
+  }
+
+  it("finds a doubled word the grammar engine leaves out and offers one fix", async () => {
+    mocks.lints = () => [];
+    const text = "An action action is needed.";
+    const [finding, ...rest] = await repeats(1940, text);
+    expect(rest).toEqual([]);
+    expect(finding).toMatchObject({
+      from: 3,
+      to: 16,
+      kind: "Repetition",
+      rule: "RepeatedWords",
+      word: "action action",
+      suggestions: [{ text: "action", kind: 0 }],
+    });
+  });
+
+  it("shows one finding when several engine rules flag the same doubled word", async () => {
+    mocks.lints = () => [
+      fakeLint("Typo", "Other rule", 11, 18, "TheTheToThatThe"),
+      fakeLint("Repetition", "Did you mean to repeat this word?", 11, 18, "RepeatedWords"),
+    ];
+    const found = await repeats(1941, "We compare the the the results.");
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ from: 11, to: 22, rule: "RepeatedWords" });
+  });
+
+  it("drops an engine finding that would delete markup between two words", async () => {
+    const text = "The answers are data & data here.";
+    mocks.lints = () => [
+      fakeLint("Repetition", "Did you mean to repeat this word?", 16, 27, "RepeatedWords"),
+    ];
+    expect(await repeats(1942, text)).toEqual([]);
+  });
+
+  it("stays quiet when the rule is off or the sentence was dismissed", async () => {
+    const text = "We test the model model here.";
+    mocks.lints = () => [];
+    expect(
+      await repeats(1943, text, (value) => {
+        value.preferences.disabledRules = ["RepeatedWords"];
+      }),
+    ).toEqual([]);
+    mocks.lints = () => [];
+    expect(
+      await repeats(1944, text, (value) => {
+        value.suppressions = [grammarSuppressionKey("RepeatedWords", text, 12)];
+      }),
+    ).toEqual([]);
+  });
+
+  it("leaves other rules alone when repeated words are turned off", async () => {
+    mocks.lints = () => [
+      fakeLint("Typo", "Other rule", 11, 18, "TheTheToThatThe"),
+    ];
+    const found = await repeats(1945, "We compare the the results.", (value) => {
+      value.preferences.disabledRules = ["RepeatedWords"];
+    });
+    expect(found.map((finding) => finding.rule)).toEqual(["TheTheToThatThe"]);
+  });
+});
+
 describe("typst findings land on the document", () => {
   const typstSource = (tag: string) =>
     `We compare $a$ and $b$ in @smith2020 here, ${tag}.`;

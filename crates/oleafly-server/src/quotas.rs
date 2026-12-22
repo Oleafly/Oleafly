@@ -1,8 +1,9 @@
 use axum::http::StatusCode;
-use oleafly_collab_protocol::ids::AccountId;
+use oleafly_collab_protocol::ids::{AccountId, SharedProjectId};
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::ServerError;
+use crate::projects;
 
 pub const UPLOAD_WINDOW_MS: i64 = 60 * 60 * 1000;
 const MB: u64 = 1024 * 1024;
@@ -23,6 +24,15 @@ pub fn account_bytes(conn: &Connection, account: AccountId) -> Result<u64, Serve
     Ok(bytes_from(projects)
         .saturating_add(bytes_from(outputs))
         .saturating_add(bytes_from(published)))
+}
+
+pub fn project_bytes(conn: &Connection, project: SharedProjectId) -> Result<u64, ServerError> {
+    let outputs: i64 = conn.query_row(
+        "SELECT COALESCE(SUM(size), 0) FROM project_outputs WHERE project_id = ?1",
+        [project.to_string()],
+        |row| row.get(0),
+    )?;
+    Ok(projects::stored_bytes(conn, project)?.saturating_add(bytes_from(outputs)))
 }
 
 pub fn owned_projects(conn: &Connection, account: AccountId) -> Result<u32, ServerError> {

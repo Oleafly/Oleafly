@@ -20,6 +20,7 @@ import {
   CircleArrowUp,
   CloudCheck,
   CloudOff,
+  Crown,
   GitMerge,
   LogOut,
   MonitorSmartphone,
@@ -103,6 +104,7 @@ const ACTIVITY_ICONS: Readonly<Record<ActivityEntry["kind"], Icon>> = {
   engineSpent: RotateCcw,
   memberAdded: UserRoundPlus,
   memberRemoved: UserRoundMinus,
+  ownerChanged: Crown,
   newDevice: MonitorSmartphone,
   renamed: PencilLine,
   mentioned: AtSign,
@@ -244,12 +246,17 @@ const People = memo(function People({
   );
 });
 
-type MemberEntry = Extract<ActivityEntry, { kind: "memberAdded" | "memberRemoved" }>;
+type MemberEntry = Extract<ActivityEntry, { kind: "memberAdded" | "memberRemoved" | "ownerChanged" }>;
 
 function memberText(entry: MemberEntry, t: ReturnType<typeof useTranslation<["collab"]>>["t"], unknown: string) {
   const name = entry.name || unknown;
   const by = entry.by || unknown;
   const own = entry.accountId === entry.byAccountId;
+  if (entry.kind === "ownerChanged") {
+    if (entry.byYou) return t(($) => $.collab.activity.ownerChangedByYou, { name });
+    if (!entry.by) return t(($) => $.collab.activity.ownerChangedByAdmin, { name });
+    return t(($) => $.collab.activity.ownerChanged, { by, name });
+  }
   if (entry.kind === "memberAdded") {
     if (entry.byYou) return t(($) => $.collab.activity.memberAddedByYou, { name });
     if (own) return t(($) => $.collab.activity.memberJoined, { name });
@@ -320,6 +327,7 @@ function entryText(entry: ActivityEntry, t: ReturnType<typeof useTranslation<["c
         : t(($) => $.collab.activity.accessEnded, { server: entry.server });
     case "memberAdded":
     case "memberRemoved":
+    case "ownerChanged":
       return memberText(entry, t, unknown);
     case "newDevice":
       return t(($) => $.collab.activity.newDevice, { name: entry.name || unknown });

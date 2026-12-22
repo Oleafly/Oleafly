@@ -128,6 +128,31 @@ async fn going_online_learns_who_owns_the_project() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn an_open_project_follows_a_new_owner_at_once() {
+    let pair = two_people().await;
+    let (project, main, bob_live, alice_live) = shared(&pair).await;
+    let mut alice = side(alice_live, &main);
+    let _bob = side(bob_live, &main);
+    start(&mut alice, link(&pair, &pair.alice, project));
+    until_status(&mut alice, LiveStatus::Online).await;
+    let (bob_id, alice_id) = (pair.bob.tokens.account_id, pair.alice.tokens.account_id);
+    assert_eq!(lock(&alice.live).owner(), Some(bob_id));
+    ServerClient::new(pair.url.clone())
+        .unwrap()
+        .transfer_ownership(&pair.bob.tokens.access_token, project, alice_id)
+        .await
+        .expect("the project is handed over");
+    tokio::time::timeout(WAIT, async {
+        while lock(&alice.live).role() != ProjectRole::Owner {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the new role arrived");
+    assert_eq!(lock(&alice.live).owner(), Some(alice_id));
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn an_activity_reaches_the_others_with_the_cursor_it_was_set_beside() {
     let pair = two_people().await;
     let (project, main, bob_live, alice_live) = shared(&pair).await;

@@ -14,6 +14,7 @@ export const SERVER_ACTIONS = [
   "changeSettings",
   "viewStorage",
   "deleteProjectForStorage",
+  "reassignProjects",
   "shareProjects",
   "seeDirectory",
 ] as const;

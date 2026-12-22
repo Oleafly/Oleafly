@@ -131,6 +131,9 @@ const COLLAB_ERROR_CODES = new Set<string>([
   "failed",
   "overleaf_unsent",
   "owner_away",
+  "owner_active",
+  "new_owner_unavailable",
+  "new_owner_full",
   "wrong_server",
   "suggestion_not_found",
   "suggestion_not_yours",
@@ -243,6 +246,8 @@ export const collabMemberSet = (projectId: string, accountId: string, role: Coll
   invoke<CollabProjectMember>("collab_member_set", { projectId, accountId, role });
 export const collabMemberRemove = (projectId: string, accountId: string) =>
   invoke<void>("collab_member_remove", { projectId, accountId });
+export const collabTransferOwnership = (projectId: string, accountId: string) =>
+  invoke<CollabProjectSummary>("collab_transfer_ownership", { projectId, accountId });
 export const collabPeopleSearch = (projectId: string, query: string) =>
   invoke<CollabPerson[]>("collab_people_search", { projectId, query });
 export const collabLinkSharingSet = (projectId: string, enabled: boolean, role: CollabProjectRole) =>
@@ -505,6 +510,10 @@ export const collabAdminArchiveProject = (serverId: string, projectId: string) =
   invoke<CollabAdminProject>("collab_admin_archive_project", { serverId, projectId });
 export const collabAdminUnarchiveProject = (serverId: string, projectId: string) =>
   invoke<CollabAdminProject>("collab_admin_unarchive_project", { serverId, projectId });
+export const collabAdminNewOwners = (serverId: string, projectId: string) =>
+  invoke<CollabProjectMember[]>("collab_admin_new_owners", { serverId, projectId });
+export const collabAdminReassignProject = (serverId: string, projectId: string, accountId: string) =>
+  invoke<CollabAdminProject>("collab_admin_reassign_project", { serverId, projectId, accountId });
 
 export const collabAdminEmailStatus = (serverId: string) =>
   invoke<CollabEmailStatus>("collab_admin_email_status", { serverId });

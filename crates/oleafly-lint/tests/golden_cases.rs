@@ -3,8 +3,8 @@ mod support;
 use std::collections::BTreeMap;
 
 use oleafly_lint::proofread::{
-    harper_version, ACADEMIC_PROFILE_RULES, BUILTIN_PROOFREADING_WORDS, GRAMMAR_CHARACTER_LIMIT,
-    HARPER_PANICKING_RULES,
+    find_repeated_words, harper_version, ACADEMIC_PROFILE_RULES, BUILTIN_PROOFREADING_WORDS,
+    GRAMMAR_CHARACTER_LIMIT, HARPER_PANICKING_RULES,
 };
 use oleafly_lint::PROSE_PLACEHOLDER;
 use oleafly_lint::{
@@ -109,6 +109,20 @@ fn golden_masks() {
     );
     run_suite("prose", "masks", 15, |case| {
         mask_json(&prose_for(prose_format(case), &source(case)))
+    });
+}
+
+#[test]
+fn golden_repeated_words() {
+    run_suite("repeated-words", "repeated-words", 30, |case| {
+        let text = source(case);
+        let format = prose_format(case);
+        Value::Array(
+            find_repeated_words(&text, &prose_for(format, &text), format)
+                .into_iter()
+                .map(|repeat| json!({ "from": repeat.from, "to": repeat.to, "word": repeat.word }))
+                .collect(),
+        )
     });
 }
 

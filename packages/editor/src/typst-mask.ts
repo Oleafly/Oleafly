@@ -785,7 +785,5 @@ export function typstToProse(text: string): {
 export function typstSpellcheckRanges(
   text: string,
 ): SpellingWord[] {
-  return decodedWords(decodeTypstProse(text), text).filter(
-    (range) => range.word.length >= 2,
-  );
+  return decodedWords(decodeTypstProse(text), text);
 }

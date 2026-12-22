@@ -322,7 +322,10 @@
     "public_notes_off": "Tämä palvelin ei salli julkisia muistiinpanolinkkejä. Ylläpitäjä voi ottaa ne käyttöön palvelimen asetuksista.",
     "too_many_pages": "Sinulla on jo niin monta julkista sivua kuin tämä palvelin sallii. Peru yhden julkaisu ja yritä sitten uudelleen.",
     "page_too_large": "Tämä muistiinpano on liian suuri julkaistavaksi. Poista osa kuvista ja yritä sitten uudelleen.",
-    "page_taken_down": "Ylläpitäjä poisti tämän sivun näkyvistä, joten muistiinpanoa ei voi julkaista uudelleen, ennen kuin ylläpitäjä palauttaa sen."
+    "page_taken_down": "Ylläpitäjä poisti tämän sivun näkyvistä, joten muistiinpanoa ei voi julkaista uudelleen, ennen kuin ylläpitäjä palauttaa sen.",
+    "owner_active": "Projektin omistaja on aktiivinen, joten vain omistaja voi siirtää sen.",
+    "new_owner_unavailable": "Tämä henkilö ei voi omistaa projektia. Valitse projektista joku, joka on aktiivinen eikä ole vieras.",
+    "new_owner_full": "Tämä henkilö omistaa jo niin monta projektia tai käyttää niin paljon tallennustilaa kuin tämä palvelin sallii."
   },
   "liveElsewhere": {
     "cli": "Tämä projekti on auki reaaliaikaisessa muokkauksessa komentorivillä prosessissa {{pid}}. Lopeta reaaliaikainen muokkaus siellä ja yritä sitten uudelleen."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} omistaa jaetun projektin. Kukaan muu ei voi hallita sitä, kun {{name}} on jäädytetty.",
         "suspendMany": "Jaetut projektit, jotka {{name}} omistaa: {{number}}. Kukaan muu ei voi hallita niitä, kun {{name}} on jäädytetty.",
         "removeOne": "{{name}} omistaa jaetun projektin. Kun {{name}} on poistettu, kukaan muu ei voi hallita sitä.",
-        "removeMany": "Jaetut projektit, jotka {{name}} omistaa: {{number}}. Kun {{name}} on poistettu, kukaan muu ei voi hallita niitä."
+        "removeMany": "Jaetut projektit, jotka {{name}} omistaa: {{number}}. Kun {{name}} on poistettu, kukaan muu ei voi hallita niitä.",
+        "reassign": "Ylläpitäjä voi sen jälkeen valita kohdassa Projektit uuden omistajan kunkin projektin henkilöistä."
       },
       "removeConfirm": {
         "title": "Poistetaanko {{name}} tältä palvelimelta?",
@@ -525,7 +529,8 @@
         "notePublished": "Julkaisi muistiinpanon julkiseen linkkiin",
         "noteUnpublished": "Perui muistiinpanon julkaisun",
         "noteTakenDown": "Poisti julkaistun muistiinpanon näkyvistä",
-        "noteRestored": "Palautti julkaistun muistiinpanon"
+        "noteRestored": "Palautti julkaistun muistiinpanon",
+        "projectOwnerChanged": "Vaihtoi projektin omistajan"
       },
       "details": {
         "project": "Projekti: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Hallintakonsolista",
         "settingOn": "{{setting}}: käytössä",
         "settingOff": "{{setting}}: ei käytössä",
-        "note": "Muistiinpano: {{title}}"
+        "note": "Muistiinpano: {{title}}",
+        "previousOwner": "Edellinen omistaja: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Käyttöloki",
       "description": "Palvelin kirjaa, kuka avaa tämän projektin, liittyy siihen tai lataa siitä kopion, millä laitteella ja milloin. Vain sinä näet tämän luettelon, paneelissa Reaaliaikainen yhteistyö."
+    },
+    "transfer": {
+      "button": "Siirrä omistajuus",
+      "title": "Siirretäänkö projektin {{name}} omistajuus?",
+      "description": "Uusi omistaja voi lisätä ja poistaa henkilöitä, muuttaa rooleja ja asetuksia sekä lopettaa jakamisen. Sinä jäät projektiin muokkaajaksi.",
+      "nobody": "Kukaan täällä ei voi vielä omistaa tätä projektia. Lisää ensin joku, jolla on tili palvelimella {{server}}. Vieraat eivät voi omistaa projekteja.",
+      "confirm": "Siirrä omistajuus"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} teki käyttäjästä {{name}} omistajan",
+    "ownerChangedByYou": "Teit käyttäjästä {{name}} omistajan",
+    "ownerChangedByAdmin": "Ylläpitäjä teki käyttäjästä {{name}} omistajan"
   },
   "mergeReview": {
     "title": "Poissaolosi aikana yhdistetyt muutokset",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Projektin synkronointi loppuu kaikilta, ja jokainen säilyttää oman kopionsa. Palvelin poistaa arkistoidut projektit jonkin ajan kuluttua, ellet palauta niitä.",
         "confirm": "Arkistoi projekti"
       },
-      "adminOnly": "Vain ylläpitäjät voivat arkistoida tai palauttaa projekteja."
+      "adminOnly": "Vain ylläpitäjät voivat arkistoida tai palauttaa projekteja.",
+      "owner": {
+        "change": "Vaihda omistaja",
+        "changeNamed": "Vaihda projektin {{title}} omistaja",
+        "title": "Vaihdetaanko projektin {{title}} omistaja?",
+        "description": "{{owner}} on jäädytetty tai poistettu, joten kukaan ei voi hallita tätä projektia. Uusi omistaja voi lisätä ja poistaa henkilöitä, muuttaa rooleja ja lopettaa jakamisen. Omistajan vaihtaminen ei anna sinulle pääsyä projektiin. Jos {{owner}} palaa, hänestä tulee muokkaaja.",
+        "nobody": "Kukaan tässä projektissa ei voi omistaa sitä. Vain aktiiviset jäsenet, jotka eivät ole vieraita, voivat.",
+        "confirm": "Vaihda omistaja"
+      }
     },
     "checks": {
       "description": "Tarkista yhteys tältä koneelta palvelimelle."
@@ -1565,5 +1589,10 @@
     "refresh": "Päivitä lähteestä",
     "refreshing": "Päivitetään",
     "refusedWith": "Overleaf ei voinut päivittää sitä: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Ladataan henkilöitä…",
+    "loadFailed": "Oleafly ei voinut ladata tämän projektin henkilöitä.",
+    "choose": "Uusi omistaja"
   }
 }

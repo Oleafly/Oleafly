@@ -1,5 +1,6 @@
 export * from "./latex-mask";
 export * from "./spelling-words";
+export * from "./repeated-words";
 export {
   decodeTypstProse,
   maskTypstForProseRegions,

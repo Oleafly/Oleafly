@@ -40,6 +40,18 @@ describe("admin console IPC contract", () => {
       "collab_admin_unarchive_project",
       { serverId: SERVER, projectId: PROJECT },
     ],
+    [
+      "collabAdminNewOwners",
+      () => tauri.collabAdminNewOwners(SERVER, PROJECT),
+      "collab_admin_new_owners",
+      { serverId: SERVER, projectId: PROJECT },
+    ],
+    [
+      "collabAdminReassignProject",
+      () => tauri.collabAdminReassignProject(SERVER, PROJECT, SERVER),
+      "collab_admin_reassign_project",
+      { serverId: SERVER, projectId: PROJECT, accountId: SERVER },
+    ],
   ] as const)("sends %s", async (_label, call, command, args) => {
     await call();
     expect(mocks.invoke).toHaveBeenCalledWith(command, args);
@@ -59,6 +71,8 @@ describe("admin console command drift", () => {
       "collab_admin_projects",
       "collab_admin_archive_project",
       "collab_admin_unarchive_project",
+      "collab_admin_new_owners",
+      "collab_admin_reassign_project",
     ]);
   });
 

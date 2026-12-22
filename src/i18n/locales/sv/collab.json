@@ -322,7 +322,10 @@
     "public_notes_off": "Den här servern tillåter inte offentliga länkar till anteckningar. En administratör kan slå på dem i serverns inställningar.",
     "too_many_pages": "Du har så många offentliga sidor som den här servern tillåter. Avpublicera en och försök sedan igen.",
     "page_too_large": "Anteckningen är för stor för att publiceras. Ta bort några bilder och försök sedan igen.",
-    "page_taken_down": "En administratör har tagit ned den här sidan, så anteckningen kan inte publiceras igen förrän sidan har återställts."
+    "page_taken_down": "En administratör har tagit ned den här sidan, så anteckningen kan inte publiceras igen förrän sidan har återställts.",
+    "owner_active": "Projektets ägare är aktiv, så bara ägaren kan överföra det.",
+    "new_owner_unavailable": "Den personen kan inte äga projektet. Välj någon i projektet som är aktiv och inte är gäst.",
+    "new_owner_full": "Den personen äger redan så många projekt, eller använder så mycket lagring, som den här servern tillåter."
   },
   "liveElsewhere": {
     "cli": "Det här projektet är live på kommandoraden i process {{pid}}. Avsluta liveredigeringen där och försök sedan igen."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} äger ett delat projekt. Ingen annan kan hantera det medan {{name}} är avstängd.",
         "suspendMany": "Delade projekt som {{name}} äger: {{number}}. Ingen annan kan hantera dem medan {{name}} är avstängd.",
         "removeOne": "{{name}} äger ett delat projekt. När {{name}} har tagits bort kan ingen annan hantera det.",
-        "removeMany": "Delade projekt som {{name}} äger: {{number}}. När {{name}} har tagits bort kan ingen annan hantera dem."
+        "removeMany": "Delade projekt som {{name}} äger: {{number}}. När {{name}} har tagits bort kan ingen annan hantera dem.",
+        "reassign": "En administratör kan sedan välja en ny ägare bland personerna i varje projekt under Projekt."
       },
       "removeConfirm": {
         "title": "Ta bort {{name}} från den här servern?",
@@ -525,7 +529,8 @@
         "notePublished": "Publicerade en anteckning via en offentlig länk",
         "noteUnpublished": "Avpublicerade en anteckning",
         "noteTakenDown": "Tog ned en publicerad anteckning",
-        "noteRestored": "Återställde en publicerad anteckning"
+        "noteRestored": "Återställde en publicerad anteckning",
+        "projectOwnerChanged": "Bytte ägare för ett projekt"
       },
       "details": {
         "project": "Projekt: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Från administratörskonsolen",
         "settingOn": "{{setting}}: på",
         "settingOff": "{{setting}}: av",
-        "note": "Anteckning: {{title}}"
+        "note": "Anteckning: {{title}}",
+        "previousOwner": "Tidigare ägare: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Åtkomstlogg",
       "description": "Servern noterar vem som öppnar projektet, går med i det eller laddar ned en kopia, från vilken enhet och när. Bara du ser listan, i panelen Samarbete i realtid."
+    },
+    "transfer": {
+      "button": "Överför ägarskap",
+      "title": "Vill du överföra ägarskapet för {{name}}?",
+      "description": "Den nya ägaren kan lägga till och ta bort personer, ändra roller och inställningar och sluta dela. Du stannar kvar i projektet som redigerare.",
+      "nobody": "Ingen här kan äga projektet ännu. Lägg först till någon som har ett konto på {{server}}. Gäster kan inte äga projekt.",
+      "confirm": "Överför ägarskap"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} gjorde {{name}} till ägare",
+    "ownerChangedByYou": "Du gjorde {{name}} till ägare",
+    "ownerChangedByAdmin": "En administratör gjorde {{name}} till ägare"
   },
   "mergeReview": {
     "title": "Ändringar sammanfogade medan du var borta",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Alla slutar synka projektet och behåller sin egen kopia. Servern raderar arkiverade projekt efter ett tag om du inte återställer dem.",
         "confirm": "Arkivera projektet"
       },
-      "adminOnly": "Bara administratörer kan arkivera eller återställa projekt."
+      "adminOnly": "Bara administratörer kan arkivera eller återställa projekt.",
+      "owner": {
+        "change": "Byt ägare",
+        "changeNamed": "Byt ägare för {{title}}",
+        "title": "Vill du byta ägare för {{title}}?",
+        "description": "{{owner}} är avstängd eller borttagen, så ingen kan hantera projektet. Den nya ägaren kan lägga till och ta bort personer, ändra roller och sluta dela. Du får inte tillgång till projektet genom att byta ägare. Om {{owner}} kommer tillbaka blir personen redigerare.",
+        "nobody": "Ingen i projektet kan äga det. Bara aktiva medlemmar som inte är gäster kan det.",
+        "confirm": "Byt ägare"
+      }
     },
     "checks": {
       "description": "Kontrollera anslutningen från den här datorn till servern."
@@ -1565,5 +1589,10 @@
     "refresh": "Uppdatera från källan",
     "refreshing": "Uppdaterar",
     "refusedWith": "Overleaf kunde inte uppdatera den: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Läser in personer…",
+    "loadFailed": "Oleafly kunde inte läsa in personerna i projektet.",
+    "choose": "Ny ägare"
   }
 }

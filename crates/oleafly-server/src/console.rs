@@ -262,17 +262,19 @@ fn records(conn: &Connection, scope: Scope, sees_size: bool) -> Result<Vec<Recor
     for (id, title, status, owner, created_at, activity, archived_at, members, size) in rows {
         let status = status_of(&status);
         let size = u64::try_from(size).unwrap_or(0);
+        let owner = owners(conn, &mut cache, parse_id(&owner)?)?;
         found.push(Record {
             project: AdminProject {
                 project_id: parse_id(&id)?,
                 title,
-                owner: owners(conn, &mut cache, parse_id(&owner)?)?,
                 status,
                 member_count: u32::try_from(members).unwrap_or(u32::MAX),
                 size_bytes: sees_size.then_some(size),
                 created_at,
                 last_activity_at: activity,
                 archived_at: archived_at.filter(|_| status == ProjectStatus::Archived),
+                can_reassign: status == ProjectStatus::Active && !owner.active,
+                owner,
             },
             size,
         });

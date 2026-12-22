@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Archive, ArchiveRestore, Search } from "lucide-react";
+import { Archive, ArchiveRestore, Crown, Search } from "lucide-react";
 import { SettingsNote } from "@/components/settings/SettingsNote";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
@@ -33,7 +33,9 @@ import type {
 } from "@/lib/tauri";
 import {
   collabAdminArchiveProject,
+  collabAdminNewOwners,
   collabAdminProjects,
+  collabAdminReassignProject,
   collabAdminUnarchiveProject,
 } from "@/lib/tauri-collab";
 import { useBusyRows } from "../busy-rows";
@@ -42,6 +44,7 @@ import { InactiveBadge, isInactive } from "../InactiveBadge";
 import { InlineAlert, LoadFailed } from "../feedback";
 import { collabPerson } from "../people";
 import { serverRoleAllows, type ServerRole } from "../roles";
+import { NewOwnerDialog, type NewOwnerChoices } from "../sharing/NewOwnerDialog";
 
 export const PROJECTS_PAGE_SIZE = 50;
 const SEARCH_DELAY_MS = 300;
@@ -77,6 +80,13 @@ type ListState =
       readonly total: number;
     };
 
+interface Reassigning {
+  readonly project: CollabAdminProject;
+  readonly choices: NewOwnerChoices;
+  readonly busy: boolean;
+  readonly error: string | null;
+}
+
 type MoreState =
   | { readonly status: "loading"; readonly load: Load }
   | { readonly status: "failed"; readonly load: Load; readonly message: string };
@@ -99,6 +109,7 @@ export function ProjectsSection({
 }: Readonly<{ serverId: string; actor: ServerRole; archiveDays: number | null; now: number }>) {
   const { t } = useTranslation(["collab"]);
   const canArchive = serverRoleAllows(actor, "deleteProjectForStorage");
+  const canReassign = serverRoleAllows(actor, "reassignProjects");
   const showSize = serverRoleAllows(actor, "viewStorage");
   const columns = COLUMNS.filter((column) => column !== "size" || showSize);
   const [search, setSearch] = useState("");
@@ -111,6 +122,7 @@ export function ProjectsSection({
   const rows = useBusyRows();
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
   const [confirming, setConfirming] = useState<CollabAdminProject | null>(null);
+  const [reassigning, setReassigning] = useState<Reassigning | null>(null);
 
   const query = useMemo<CollabAdminProjectsQuery>(
     () => ({
@@ -190,10 +202,61 @@ export function ProjectsSection({
     });
   };
 
+  const loadNewOwners = (project: CollabAdminProject) => {
+    const id = project.project_id;
+    const settle = (choices: NewOwnerChoices) =>
+      setReassigning((current) => (current?.project.project_id === id ? { ...current, choices } : current));
+    setReassigning({ project, choices: { status: "loading" }, busy: false, error: null });
+    collabAdminNewOwners(serverId, id).then(
+      (people) => settle({ status: "ready", people }),
+      (error: unknown) =>
+        settle({ status: "failed", message: collabErrorText(error), retry: () => loadNewOwners(project) }),
+    );
+  };
+
+  const reassign = async (accountId: string) => {
+    const project = reassigning?.project;
+    if (!project) return;
+    const id = project.project_id;
+    const update = (patch: Partial<Reassigning>) =>
+      setReassigning((current) => (current?.project.project_id === id ? { ...current, ...patch } : current));
+    update({ busy: true, error: null });
+    try {
+      replace(await collabAdminReassignProject(serverId, id, accountId));
+    } catch (error) {
+      update({ busy: false, error: collabErrorText(error) });
+      return;
+    }
+    setReassigning(null);
+  };
+
   const sortBy = (column: Column) =>
     setSorting((current) => nextSort(current, column, ASCENDING_FIRST.has(column) ? "ascending" : "descending"));
 
-  const columnCount = columns.length + (canArchive ? 1 : 0);
+  const hasActions = canArchive || canReassign;
+  const columnCount = columns.length + (hasActions ? 1 : 0);
+
+  const renderReassign = (project: CollabAdminProject) =>
+    canReassign && project.can_reassign ? (
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        disabled={rows.busy.has(project.project_id)}
+        aria-label={t(($) => $.collab.console.projects.owner.changeNamed, { title: project.title })}
+        onClick={() => loadNewOwners(project)}
+      >
+        <Crown aria-hidden />
+        {t(($) => $.collab.console.projects.owner.change)}
+      </Button>
+    ) : null;
+
+  const renderActions = (project: CollabAdminProject) => (
+    <div className="flex flex-col items-end gap-0.5">
+      {renderReassign(project)}
+      {canArchive ? renderAction(project) : null}
+    </div>
+  );
 
   const renderAction = (project: CollabAdminProject) => {
     const busy = rows.busy.has(project.project_id);
@@ -239,8 +302,10 @@ export function ProjectsSection({
       <TableCell className="max-w-48">
         <div className="flex min-w-0 items-center gap-2">
           <Avatar person={collabPerson(project.owner)} size="sm" />
-          <span className="truncate">{project.owner.display_name}</span>
-          {isInactive(project.owner) ? <InactiveBadge /> : null}
+          <div className="flex min-w-0 flex-col items-start gap-0.5">
+            <span className="max-w-full truncate">{project.owner.display_name}</span>
+            {isInactive(project.owner) ? <InactiveBadge /> : null}
+          </div>
         </div>
       </TableCell>
       <TableCell numeric>{formatNumber(project.member_count)}</TableCell>
@@ -254,7 +319,7 @@ export function ProjectsSection({
           {formatRelativeTimeFrom(project.last_activity_at, now)}
         </time>
       </TableCell>
-      {canArchive ? <TableCell className="text-right">{renderAction(project)}</TableCell> : null}
+      {hasActions ? <TableCell className="text-right">{renderActions(project)}</TableCell> : null}
     </TableRow>
   );
 
@@ -301,7 +366,7 @@ export function ProjectsSection({
                   onSort={() => sortBy(column)}
                 />
               ))}
-              {canArchive ? (
+              {hasActions ? (
                 <TableHead>
                   <span className="sr-only">{t(($) => $.collab.console.projects.columns.actions)}</span>
                 </TableHead>
@@ -380,6 +445,23 @@ export function ProjectsSection({
         {refreshing ? <LoadingState size="compact" label={t(($) => $.collab.console.projects.loading)} /> : null}
       </div>
       {renderList()}
+      {reassigning ? (
+        <NewOwnerDialog
+          title={t(($) => $.collab.console.projects.owner.title, { title: reassigning.project.title })}
+          description={t(($) => $.collab.console.projects.owner.description, {
+            owner: reassigning.project.owner.display_name,
+          })}
+          confirmLabel={t(($) => $.collab.console.projects.owner.confirm)}
+          nobody={t(($) => $.collab.console.projects.owner.nobody)}
+          choices={reassigning.choices}
+          busy={reassigning.busy}
+          error={reassigning.error}
+          onConfirm={(accountId) => void reassign(accountId)}
+          onCancel={() => {
+            if (!reassigning.busy) setReassigning(null);
+          }}
+        />
+      ) : null}
       <ConfirmationDialog
         open={confirming !== null}
         title={t(($) => $.collab.console.projects.archiveConfirm.title, { title: confirming?.title ?? "" })}

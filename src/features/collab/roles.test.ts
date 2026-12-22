@@ -29,6 +29,7 @@ const TRUTH_TABLE: Readonly<Record<ServerAction, { maintainer: boolean; member: 
   changeSettings: { maintainer: false, member: false },
   viewStorage: { maintainer: false, member: false },
   deleteProjectForStorage: { maintainer: false, member: false },
+  reassignProjects: { maintainer: false, member: false },
   shareProjects: { maintainer: true, member: true },
   seeDirectory: { maintainer: true, member: true },
 };

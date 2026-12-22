@@ -8,13 +8,15 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import { loadNamespace } from "@/i18n";
 import { formatBytes } from "@/lib/format-bytes";
 import { formatRelativeTimeFrom } from "@/lib/intl";
-import { CAROL, SERVER_ID, collabError, deferred, fill } from "../tests/fixtures";
+import { BOB, CAROL, SERVER_ID, collabError, deferred, fill, person, projectMember } from "../tests/fixtures";
 import { NOW, adminProject, projectsPage } from "./tests/fixtures";
 
 const mocks = vi.hoisted(() => ({
   collabAdminProjects: vi.fn(),
   collabAdminArchiveProject: vi.fn(),
   collabAdminUnarchiveProject: vi.fn(),
+  collabAdminNewOwners: vi.fn(),
+  collabAdminReassignProject: vi.fn(),
 }));
 
 vi.mock("@/lib/tauri", async (importOriginal) => ({
@@ -94,6 +96,51 @@ describe("ProjectsSection", () => {
     expect(await screen.findByText("Thesis")).toBeInTheDocument();
     expect(within(row(THESIS)).getByText(enCollab.manage.inactive)).toBeInTheDocument();
     expect(within(row(GRANT)).queryByText(enCollab.manage.inactive)).not.toBeInTheDocument();
+  });
+
+  it("lets an admin give a project whose owner is away to one of its members", async () => {
+    const orphan = { ...THESIS, owner: { ...CAROL, active: false }, can_reassign: true };
+    mocks.collabAdminProjects.mockResolvedValue(projectsPage([GRANT, orphan]));
+    mocks.collabAdminNewOwners
+      .mockRejectedValueOnce(collabError("server"))
+      .mockResolvedValueOnce([projectMember(person(), "editor"), projectMember({ ...BOB, email: null, login: null }, "viewer")]);
+    mocks.collabAdminReassignProject.mockResolvedValue({ ...THESIS, owner: person(), can_reassign: false });
+    const user = userEvent.setup();
+    renderSection();
+    await screen.findByText("Thesis");
+    expect(within(row(GRANT)).queryByRole("button", { name: /Change the owner/ })).toBeNull();
+
+    await user.click(within(row(THESIS)).getByRole("button", { name: fill(copy.owner.changeNamed, { title: "Thesis" }) }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(fill(copy.owner.description, { owner: "Carol Diaz" }));
+    await user.click(await within(dialog).findByRole("button", { name: enCommon.actions.retry }));
+    const choices = await within(dialog).findByTestId("collab-new-owner-choices");
+    expect(within(choices).getByText("alice@uni.edu")).toBeInTheDocument();
+    expect(within(choices).getByText("Bob Smith").parentElement).toHaveTextContent(/^Bob Smith$/);
+    await user.click(within(dialog).getByRole("radio", { name: /Alice Chen/ }));
+    await user.click(within(dialog).getByRole("button", { name: copy.owner.confirm }));
+    expect(mocks.collabAdminNewOwners).toHaveBeenCalledWith(SERVER_ID, THESIS.project_id);
+    expect(mocks.collabAdminReassignProject).toHaveBeenCalledWith(SERVER_ID, THESIS.project_id, person().account_id);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(within(row(THESIS)).getByText("Alice Chen")).toBeInTheDocument();
+    expect(within(row(THESIS)).queryByRole("button", { name: /Change the owner/ })).toBeNull();
+  });
+
+  it("says when nobody in the project can take it over, and hides the action from maintainers", async () => {
+    const orphan = { ...THESIS, owner: { ...CAROL, active: false }, can_reassign: true };
+    mocks.collabAdminProjects.mockResolvedValue(projectsPage([orphan]));
+    mocks.collabAdminNewOwners.mockResolvedValue([]);
+    const user = userEvent.setup();
+    const maintainer = renderSection({ actor: "maintainer" });
+    await screen.findByText("Thesis");
+    expect(within(row(THESIS)).queryByRole("button", { name: /Change the owner/ })).toBeNull();
+    maintainer.unmount();
+    renderSection();
+    await screen.findByText("Thesis");
+    await user.click(within(row(THESIS)).getByRole("button", { name: fill(copy.owner.changeNamed, { title: "Thesis" }) }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(await within(dialog).findByText(copy.owner.nobody)).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: copy.owner.confirm })).toBeDisabled();
   });
 
   it("marks archived and uploading projects", async () => {

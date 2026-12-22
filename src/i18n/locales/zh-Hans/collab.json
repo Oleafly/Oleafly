@@ -322,7 +322,10 @@
     "public_notes_off": "此服务器不允许笔记公开链接。管理员可以在服务器设置中开启。",
     "too_many_pages": "你的公开页面数量已达到此服务器允许的上限。请取消发布其中一个，然后重试。",
     "page_too_large": "这篇笔记太大，无法发布。请移除一些图片，然后重试。",
-    "page_taken_down": "管理员已下架此页面，在管理员恢复之前，这篇笔记无法再次发布。"
+    "page_taken_down": "管理员已下架此页面，在管理员恢复之前，这篇笔记无法再次发布。",
+    "owner_active": "这个项目的所有者处于启用状态，所以只有所有者本人可以转让它。",
+    "new_owner_unavailable": "此人无法拥有这个项目。请从项目中选择一位已启用且不是访客的成员。",
+    "new_owner_full": "此人拥有的项目数量或使用的存储空间已达到此服务器允许的上限。"
   },
   "liveElsewhere": {
     "cli": "此项目正在命令行中实时编辑（进程 {{pid}}）。请先在那里停止实时编辑，然后再试。"
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} 拥有一个共享项目。{{name}} 被停用期间，其他人无法管理它。",
         "suspendMany": "{{name}} 拥有的共享项目：{{number}} 个。{{name}} 被停用期间，其他人无法管理它们。",
         "removeOne": "{{name}} 拥有一个共享项目。移除 {{name}} 后，其他人将无法管理它。",
-        "removeMany": "{{name}} 拥有的共享项目：{{number}} 个。移除 {{name}} 后，其他人将无法管理它们。"
+        "removeMany": "{{name}} 拥有的共享项目：{{number}} 个。移除 {{name}} 后，其他人将无法管理它们。",
+        "reassign": "之后，管理员可以在“项目”中从每个项目的成员里选择新的所有者。"
       },
       "removeConfirm": {
         "title": "要将 {{name}} 从此服务器中移除吗？",
@@ -525,7 +529,8 @@
         "notePublished": "将笔记发布到公开链接",
         "noteUnpublished": "取消发布了一篇笔记",
         "noteTakenDown": "下架了一篇已发布的笔记",
-        "noteRestored": "恢复了一篇已发布的笔记"
+        "noteRestored": "恢复了一篇已发布的笔记",
+        "projectOwnerChanged": "更改了项目所有者"
       },
       "details": {
         "project": "项目：{{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "来自管理控制台",
         "settingOn": "{{setting}}：开启",
         "settingOff": "{{setting}}：关闭",
-        "note": "笔记：{{title}}"
+        "note": "笔记：{{title}}",
+        "previousOwner": "原所有者：{{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "访问日志",
       "description": "服务器会记录谁打开了此项目、加入了项目或下载了副本，以及所用设备和时间。只有你能在“实时协作”面板中看到此列表。"
+    },
+    "transfer": {
+      "button": "转让所有权",
+      "title": "要转让 {{name}} 的所有权吗？",
+      "description": "新所有者可以添加和移除成员、更改角色和设置，以及停止共享。你会以编辑者身份留在项目中。",
+      "nobody": "这里还没有人可以拥有这个项目。请先添加一位在 {{server}} 上有账户的人。访客无法拥有项目。",
+      "confirm": "转让所有权"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} 将 {{name}} 设为所有者",
+    "ownerChangedByYou": "你将 {{name}} 设为所有者",
+    "ownerChangedByAdmin": "一位管理员将 {{name}} 设为所有者"
   },
   "mergeReview": {
     "title": "你离开期间合并的更改",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "所有人都会停止同步该项目，并保留自己的副本。除非你将其恢复，否则服务器会在一段时间后删除已归档的项目。",
         "confirm": "归档项目"
       },
-      "adminOnly": "只有管理员可以归档或恢复项目。"
+      "adminOnly": "只有管理员可以归档或恢复项目。",
+      "owner": {
+        "change": "更改所有者",
+        "changeNamed": "更改 {{title}} 的所有者",
+        "title": "要更改 {{title}} 的所有者吗？",
+        "description": "{{owner}} 已被停用或移除，所以没有人能管理这个项目。新所有者可以添加和移除成员、更改角色，以及停止共享。更改所有者不会让你获得项目的访问权限。如果 {{owner}} 回来，其角色将是编辑者。",
+        "nobody": "这个项目中没有人可以成为所有者。只有不是访客的已启用成员才可以。",
+        "confirm": "更改所有者"
+      }
     },
     "checks": {
       "description": "检查这台电脑与服务器之间的连接。"
@@ -1565,5 +1589,10 @@
     "refresh": "从来源刷新",
     "refreshing": "正在刷新",
     "refusedWith": "Overleaf 无法刷新它：{{message}}"
+  },
+  "newOwner": {
+    "loading": "正在加载成员…",
+    "loadFailed": "Oleafly 无法加载这个项目的成员。",
+    "choose": "新所有者"
   }
 }

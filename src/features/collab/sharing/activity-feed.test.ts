@@ -455,6 +455,19 @@ describe("startCollabActivity", () => {
     expect(kinds()).toHaveLength(2);
   });
 
+  it("records a new owner for everyone but the new owner, who hears about their role instead", () => {
+    joined("editor");
+    useCollabLiveStore.setState({ memberChange: null });
+    stop = startCollabActivity();
+    const change = { projectId: "grant", by: BOB_ID, byName: "Bob Smith", kind: "owner_changed" as const };
+    useCollabLiveStore.setState({ memberChange: { ...change, accountId: CAROL_ID, name: "Carol Diaz" } });
+    useCollabLiveStore.setState({ memberChange: { ...change, accountId: ALICE_ID, name: "Alice Chen" } });
+    expect(useCollabActivity.getState().entries).toMatchObject([
+      { kind: "ownerChanged", accountId: CAROL_ID, byAccountId: BOB_ID, name: "Carol Diaz", by: "Bob Smith" },
+      { kind: "welcome" },
+    ]);
+  });
+
   it("names who removed this person when the project stops syncing for them", () => {
     joined();
     useCollabLiveStore.setState({ memberChange: null });

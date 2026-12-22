@@ -755,18 +755,37 @@ If you're signed out of the server, or your role is member or guest, the window 
 | Overview | Whether the server is healthy, how many people, devices and projects it has and who is online, how much storage it uses, its email and sign-in options, and its settings at a glance. It warns **Nobody can sign in** when the server has no sign-in option, which means no GitHub or OpenID Connect provider and no [sign-in by email link](#sign-in-by-email-link). It warns **The server can't save files** when the data folder can't be written to. |
 | People | Everyone who has signed in. Change roles, suspend or remove people, and sign out their devices. [Guest](#guests) invitations waiting for approval are at the top. |
 | Access rules | The allowed people list and the domain rules from [Become the first admin](#become-the-first-admin). |
-| Projects | Every project shared on the server, with its owner, how many people it has, its size with its compiled PDFs, and its last activity. Search by title or owner, show only shared, archived or uploading projects, and archive or restore a project. |
+| Projects | Every project shared on the server, with its owner, how many people it has, its size with its compiled PDFs, and its last activity. Search by title or owner, show only shared, archived or uploading projects, archive or restore a project, and give a project whose owner is suspended or removed to one of its members. |
 | Published notes | Every note published at a [public link](#public-note-links), with its author and when it was last published. Open a page, take it down or put it back. |
 | Settings | The server settings, such as **Allow guests**, **Allow link sharing**, **Allow public note links** and **Sign in by email**. |
 | Email | Whether email is set up, the From address and the last failure. Send a test email from here. Read [Email](#email). |
 | Security log | Sign-ins and refused sign-ins, devices, people, settings, projects and guests. Each entry says who did it, when and from which IP address, with details such as the project, the sign-in option used or why a sign-in was refused. |
 | Connection checks | The same checks as **Test connection**, run from your computer to the server. |
 
-Maintainers can use every section, but they can't make anyone an admin or maintainer, see or sign out another admin's or maintainer's devices, see storage use, archive or restore projects, change server settings or send a test email. Admins can do all of it.
+Maintainers can use every section, but they can't make anyone an admin or maintainer, see or sign out another admin's or maintainer's devices, see storage use, archive or restore projects, change a project's owner, change server settings or send a test email. Admins can do all of it.
 
 Archiving a project from the console stops sharing it for everyone. People stop syncing it and keep their own copies, and the server deletes it after `OLEAFLY_ARCHIVE_DAYS` days unless an admin restores it first. Restoring shares it again with the same people. A project that never finished its first upload can't be restored. Both show in the security log.
 
 The console never opens a project. It shows titles, owners and sizes, and nothing inside them.
+
+### Changing a project's owner
+
+A project has one owner, and only the owner can add or remove people, change roles, link sharing and the comments switch, or stop sharing. Ownership can move in two ways:
+
+- **The owner hands it over.** In **Manage sharing**, the owner selects **Transfer ownership** and picks someone who already has access. The previous owner stays in the project as an editor.
+- **An admin reassigns it.** When the owner's account is suspended or removed, nobody can manage the project. Under **Projects** in the admin console, the project then has **Change owner**, where an admin picks one of its members. An admin can't take a project away from an owner who is still active, and changing the owner doesn't give the admin access to it. If the previous owner comes back, they're an editor.
+
+The new owner has to be an active member of the project who isn't a guest, and needs room for the project under the [account limits](#open-sign-up-and-account-limits). People's access, comments, chat and history stay as they are, and the project's storage moves to the new owner. Everyone with the project open sees the change in **Activity** at once. Each change shows in the security log with the previous owner and whether it came from the admin console.
+
+Comments that the previous owner removed stay marked as removed by an owner. Every app that opens the project learns all its past owners from the server, so this holds for people who join later too. Changing an owner needs this version of the server and of the app. An older app still syncs, but it only learns the new owner when it opens the project again.
+
+| Request | Who can make it | What it does |
+| --- | --- | --- |
+| `PUT /api/v1/projects/<project>/owner` | The project's owner | Hands the project to `account_id` in the JSON body. Answers with the project, as the previous owner now sees it. |
+| `GET /api/v1/admin/projects/<project>/new-owners` | Admins | Lists the project's members who could own it. |
+| `PUT /api/v1/admin/projects/<project>/owner` | Admins | Gives a project whose owner is suspended or removed to `account_id` in the JSON body. |
+
+A refusal says why with its code: `new_owner_unavailable` when the person isn't an active member or is a guest, `new_owner_full` when they have no room for it, `owner_active` when an admin tries to take a project from an active owner, and `project_not_shared` when the project isn't shared.
 
 ## Email
 
@@ -859,7 +878,7 @@ Open sign-up also turns on three limits for each account. You can set any of the
 | `OLEAFLY_MAX_PROJECTS_PER_ACCOUNT` | The shared projects the account owns, not counting archived ones. | 50 | No limit |
 | `OLEAFLY_UPLOADS_PER_HOUR` | The file and snapshot uploads the account makes in an hour, and each time it publishes a note. Compiled PDFs don't count. | 300 | No limit |
 
-Storage counts against the project's owner, whoever uploads. The server refuses a file upload, a first snapshot or a compiled PDF that would go past it with 413 `account_storage_full`. Text changes still go through. Sharing a project past the project limit gets 429 `too_many_projects`, and an upload past the hourly limit gets 429 `too_many_uploads` with the minutes left to wait. Each limit has to be a whole number of 1 or more.
+Storage counts against the project's owner, whoever uploads. When a project [changes owner](#changing-a-projects-owner), its storage moves to the new owner, who needs room for it. The server refuses a file upload, a first snapshot or a compiled PDF that would go past it with 413 `account_storage_full`. Text changes still go through. Sharing a project past the project limit gets 429 `too_many_projects`, and an upload past the hourly limit gets 429 `too_many_uploads` with the minutes left to wait. Each limit has to be a whole number of 1 or more.
 
 When the server starts, its log says whether open sign-up is on and which limits apply, for example "Each account may store 100 MB, own 50 projects and make 300 uploads an hour."
 
@@ -1155,6 +1174,7 @@ Each person has one server role, given by the server's admins and maintainers. I
 | Publish a note to a public link | Yes, if the server allows it | Yes, if the server allows it | Yes, if the server allows it | No |
 | Take down someone's public note page | Yes | Yes | No | No |
 | Delete a project | Yes, to free storage | No | No | No |
+| Change the owner of a project whose owner is suspended or removed | Yes | No | No | No |
 | Sign out someone's device | Yes | Yes, but not other admins' or maintainers' | Own devices only | Own devices only |
 | Read stored projects with direct server access | Not in the app | Not in the app | Not in the app | Not in the app |
 
@@ -1181,6 +1201,7 @@ The last row matters most. Projects are not encrypted on the server, so whoever 
 | Turn on link sharing | Yes, if the server allows it | No | No | No | No |
 | Turn comments or the project access log on or off | Yes | No | No | No | No |
 | Read the project access log | Yes, when it is on | No | No | No | No |
+| Transfer ownership to someone in the project | Yes | No | No | No | No |
 | Delete the project | Yes, by stopping sharing | No | No | No | No |
 
 When the owner turns comments off, nobody can comment, so commenters can only read and chat. Roles work the same in the app and in a [browser](#browser-access), and the server checks them on every change. Read [Suggestions](#suggestions).

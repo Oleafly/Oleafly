@@ -51,7 +51,7 @@ function OwnedProjects({ member, action }: Readonly<{ member: CollabMember; acti
   }
   return (
     <p className="mt-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs text-foreground" data-testid="collab-owned-projects">
-      {text}
+      {text} {t(($) => $.collab.admin.members.owned.reassign)}
     </p>
   );
 }

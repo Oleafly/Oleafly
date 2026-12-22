@@ -165,6 +165,12 @@ describe("collaboration IPC contract", () => {
       "collab_join_cancel",
       { serverId: SERVER, sharedProjectId: ACCOUNT },
     ],
+    [
+      "collabTransferOwnership",
+      () => tauri.collabTransferOwnership(DEVICE, ACCOUNT),
+      "collab_transfer_ownership",
+      { projectId: DEVICE, accountId: ACCOUNT },
+    ],
   ] as const)("sends %s", async (_label, call, command, args) => {
     await call();
     if (args === undefined) expect(mocks.invoke).toHaveBeenCalledWith(command);

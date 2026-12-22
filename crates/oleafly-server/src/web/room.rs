@@ -20,6 +20,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::outputs;
+use crate::ownership;
 use crate::peers;
 use crate::projects;
 use crate::routes::ws::{CursorGate, Peer, ASIDE_BYTES};
@@ -464,13 +465,16 @@ async fn load(state: &AppState, project: SharedProjectId) -> Result<RoomDoc, Ref
         Current::Busy => return Err(busy()),
         Current::Missing => return Err(cannot_open()),
     };
-    let (bound, ends, owner) = state
+    let (bound, ends, owners) = state
         .db
         .read(move |conn| {
             Ok((
                 peers::table(conn, project)?,
                 peers::ends(conn, project)?,
-                projects::project_row(conn, project)?.map(|row| row.owner),
+                match projects::project_row(conn, project)? {
+                    Some(row) => ownership::owners(conn, &row)?,
+                    None => Vec::new(),
+                },
             ))
         })
         .await
@@ -490,9 +494,7 @@ async fn load(state: &AppState, project: SharedProjectId) -> Result<RoomDoc, Ref
         let mut doc = ProjectDoc::load_contained(&bytes).ok()?;
         let mut authorship = doc.authorship().clone();
         authorship.vouch(bound.iter().map(|row| (row.peer, row.account_id)));
-        if let Some(owner) = owner {
-            authorship.set_owner(owner);
-        }
+        authorship.set_owners(&owners);
         doc.set_authorship(authorship);
         let files = files_of(&doc);
         let compile = doc.settings();
@@ -1578,6 +1580,15 @@ impl WebRoom {
             .as_ref()
             .map(|room| room.files.clone())
             .ok_or_else(cannot_open)
+    }
+
+    pub async fn owned_by(&self, owner: AccountId) {
+        if let Some(room) = self.doc.lock().await.as_mut() {
+            let mut authorship = room.doc.authorship().clone();
+            if authorship.set_owner(owner) {
+                room.doc.set_authorship(authorship);
+            }
+        }
     }
 
     pub async fn compile(&self) -> Settings {

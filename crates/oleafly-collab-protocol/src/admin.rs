@@ -172,6 +172,7 @@ pub enum SecurityEventKind {
     ProjectArchived,
     ProjectUnarchived,
     ProjectSettingsChanged,
+    ProjectOwnerChanged,
     GuestInvited,
     GuestInvitationApproved,
     GuestInvitationDeclined,
