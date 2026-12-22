@@ -202,6 +202,7 @@ const EVERY_MESSAGE: Record<TypstFormMessageId, TypstFormMessage> = {
   unknownKind: { id: "unknownKind", kind: "date" },
   defaultNotOption: { id: "defaultNotOption", value: "x" },
   maxBelowMin: { id: "maxBelowMin", min: "5", max: "1" },
+  maxEqualsMin: { id: "maxEqualsMin", value: "3" },
   stepNotPositive: { id: "stepNotPositive" },
   optionsNotList: { id: "optionsNotList", found: "inlineTable" },
   noOptions: { id: "noOptions" },

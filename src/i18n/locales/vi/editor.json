@@ -1809,6 +1809,7 @@
       "unknownKind": "\"{{kind}}\" không phải kiểu trường. Hãy dùng text, content, choice, number, scale hoặc toggle.",
       "defaultNotOption": "default \"{{value}}\" không nằm trong các lựa chọn.",
       "maxBelowMin": "max {{max}} nhỏ hơn min {{min}}.",
+      "maxEqualsMin": "max và min đều là {{value}}. Thang đo cần max lớn hơn min.",
       "stepNotPositive": "step phải lớn hơn 0.",
       "optionsNotList": "options phải là một danh sách, không phải {{found}}.",
       "noOptions": "Trường lựa chọn cần ít nhất một lựa chọn.",

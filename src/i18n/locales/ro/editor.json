@@ -1857,6 +1857,7 @@
       "unknownKind": "„{{kind}}” nu este un tip de câmp. Folosește text, content, choice, number, scale sau toggle.",
       "defaultNotOption": "default „{{value}}” nu este una dintre opțiuni.",
       "maxBelowMin": "max {{max}} este mai mic decât min {{min}}.",
+      "maxEqualsMin": "max și min sunt ambele {{value}}. O scală are nevoie de max mai mare decât min.",
       "stepNotPositive": "step trebuie să fie mai mare decât 0.",
       "optionsNotList": "options trebuie să fie o listă, nu {{found}}.",
       "noOptions": "Un câmp de alegere are nevoie de cel puțin o opțiune.",

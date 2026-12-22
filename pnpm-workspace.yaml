@@ -65,6 +65,13 @@ overrides:
   # GHSA-73wf-gq98-2v4g and GHSA-c83g-rgw3-j3cx: prototype write via untrusted
   # browserslist-stats.json and unbounded cache growth in browserslist <= 4.28.6.
   browserslist@<4.28.7: "4.28.7"
+  # GHSA-wp8c-jm64-5g84: denial of service through low-surrogate pairing in
+  # parse5 >= 7.0.0 < 8.1.1, reached through rehype-katex, rehype-raw and
+  # @lobehub/ui. hast-util-from-html 2.1.0 and hast-util-raw 9.2.0 moved to
+  # parse5 8, so with them on those releases 8.1.1 is inside every range.
+  hast-util-from-html@<2.1.0: "2.1.0"
+  hast-util-raw@<9.2.2: "9.2.2"
+  parse5@<8.1.1: "8.1.1"
   # Eleven advisories in @xmldom/xmldom <= 0.9.11 (GHSA-6mj3-qw4j-hgrw,
   # GHSA-g53g-w8rj-fmg7, GHSA-w2rr-34g9-rvrj, GHSA-4w3w-2rp5-g8jm,
   # GHSA-c7q8-3ch8-vqpv, GHSA-27p8-2357-5qqv, GHSA-3px3-54cx-rmw9,

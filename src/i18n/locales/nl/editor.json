@@ -1833,6 +1833,7 @@
       "unknownKind": "\"{{kind}}\" is geen veldtype. Gebruik text, content, choice, number, scale of toggle.",
       "defaultNotOption": "default \"{{value}}\" is geen van de opties.",
       "maxBelowMin": "max {{max}} is kleiner dan min {{min}}.",
+      "maxEqualsMin": "max en min zijn allebei {{value}}. Een schaal heeft een max nodig die groter is dan min.",
       "stepNotPositive": "step moet groter zijn dan 0.",
       "optionsNotList": "options moet een lijst zijn, niet {{found}}.",
       "noOptions": "Een veld van het type choice heeft minstens één optie nodig.",

@@ -1881,6 +1881,7 @@
       "unknownKind": "«{{kind}}» не является видом поля. Используйте text, content, choice, number, scale или toggle.",
       "defaultNotOption": "Значение default «{{value}}» не входит в список вариантов.",
       "maxBelowMin": "max {{max}} меньше, чем min {{min}}.",
+      "maxEqualsMin": "max и min оба равны {{value}}. Для шкалы max должно быть больше min.",
       "stepNotPositive": "Значение step должно быть больше 0.",
       "optionsNotList": "Для options нужен список, а не {{found}}.",
       "noOptions": "Полю вида choice нужен хотя бы один вариант.",

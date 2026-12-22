@@ -1881,6 +1881,7 @@
       "unknownKind": "„{{kind}}“ není druh pole. Použijte text, content, choice, number, scale nebo toggle.",
       "defaultNotOption": "Hodnota default „{{value}}“ není na seznamu možností.",
       "maxBelowMin": "max {{max}} je menší než min {{min}}.",
+      "maxEqualsMin": "max i min mají obě hodnotu {{value}}. Stupnice potřebuje max větší než min.",
       "stepNotPositive": "Hodnota step musí být větší než 0.",
       "optionsNotList": "Pro options je potřeba seznam, ne {{found}}.",
       "noOptions": "Pole druhu choice potřebuje alespoň jednu možnost.",

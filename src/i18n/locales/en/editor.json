@@ -1833,6 +1833,7 @@
       "unknownKind": "\"{{kind}}\" is not a field kind. Use text, content, choice, number, scale or toggle.",
       "defaultNotOption": "default \"{{value}}\" is not one of the options.",
       "maxBelowMin": "max {{max}} is smaller than min {{min}}.",
+      "maxEqualsMin": "max and min are both {{value}}. A scale needs max above min.",
       "stepNotPositive": "step must be greater than 0.",
       "optionsNotList": "options must be a list, not {{found}}.",
       "noOptions": "A choice field needs at least one option.",

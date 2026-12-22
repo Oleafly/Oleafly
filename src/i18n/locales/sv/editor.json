@@ -1833,6 +1833,7 @@
       "unknownKind": "\"{{kind}}\" är ingen fälttyp. Använd text, content, choice, number, scale eller toggle.",
       "defaultNotOption": "default \"{{value}}\" är inte ett av alternativen.",
       "maxBelowMin": "max {{max}} är mindre än min {{min}}.",
+      "maxEqualsMin": "max och min är båda {{value}}. En skala behöver ett max som är större än min.",
       "stepNotPositive": "step måste vara större än 0.",
       "optionsNotList": "options måste vara en lista, inte {{found}}.",
       "noOptions": "Ett fält av typen choice behöver minst ett alternativ.",

@@ -288,6 +288,7 @@ pub enum DiagnosticMessage {
     UnknownKind { kind: String },
     DefaultNotOption { value: String },
     MaxBelowMin { min: String, max: String },
+    MaxEqualsMin { value: String },
     StepNotPositive,
     OptionsNotList { found: ValueType },
     NoOptions,
@@ -973,7 +974,7 @@ impl Checker<'_> {
 
     fn number_kind(&mut self, node: Node<'_>, path: &str, default: Option<Slot<'_>>) -> FieldKind {
         let integer = self.flag(node, path, "integer");
-        let (min, max, step) = self.bounds(node, path);
+        let (min, max, step) = self.bounds(node, path, false);
         FieldKind::Number {
             integer,
             min,
@@ -993,7 +994,7 @@ impl Checker<'_> {
             self.required(node, path, "min"),
             self.required(node, path, "max"),
         );
-        let (min, max, step) = self.bounds(node, path);
+        let (min, max, step) = self.bounds(node, path, true);
         ends.0?;
         ends.1?;
         Some(FieldKind::Scale {
@@ -1004,7 +1005,12 @@ impl Checker<'_> {
         })
     }
 
-    fn bounds(&mut self, node: Node<'_>, path: &str) -> (Option<f64>, Option<f64>, Option<f64>) {
+    fn bounds(
+        &mut self,
+        node: Node<'_>,
+        path: &str,
+        scale: bool,
+    ) -> (Option<f64>, Option<f64>, Option<f64>) {
         let bound = |checker: &mut Self, key| {
             let slot = node.slot(path, key)?;
             Some((checker.number(&slot)?, slot))
@@ -1020,6 +1026,14 @@ impl Checker<'_> {
                     DiagnosticMessage::MaxBelowMin {
                         min: min.to_string(),
                         max: max.to_string(),
+                    },
+                );
+            } else if scale && max <= min {
+                self.fault(
+                    DiagnosticCode::InvalidValue,
+                    slot,
+                    DiagnosticMessage::MaxEqualsMin {
+                        value: max.to_string(),
                     },
                 );
             }

@@ -1857,6 +1857,7 @@
       "unknownKind": "“{{kind}}” no es un tipo de campo. Usa text, content, choice, number, scale o toggle.",
       "defaultNotOption": "default “{{value}}” no es una de las opciones.",
       "maxBelowMin": "max {{max}} es menor que min {{min}}.",
+      "maxEqualsMin": "max y min valen ambos {{value}}. Una escala necesita un max mayor que min.",
       "stepNotPositive": "step debe ser mayor que 0.",
       "optionsNotList": "options debe ser una lista, no {{found}}.",
       "noOptions": "Un campo choice necesita al menos una opción.",

@@ -1833,6 +1833,7 @@
       "unknownKind": "\"{{kind}}\" bir alan türü değil. text, content, choice, number, scale veya toggle kullanın.",
       "defaultNotOption": "default \"{{value}}\" seçeneklerden biri değil.",
       "maxBelowMin": "max {{max}}, min {{min}} değerinden küçük.",
+      "maxEqualsMin": "max ve min'in ikisi de {{value}}. Bir ölçekte max, min değerinden büyük olmalı.",
       "stepNotPositive": "step 0'dan büyük olmalı.",
       "optionsNotList": "options bir liste olmalı, {{found}} değil.",
       "noOptions": "Bir seçim alanı için en az bir seçenek gerekir.",

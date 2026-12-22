@@ -1833,6 +1833,7 @@
       "unknownKind": "\"{{kind}}\" er ikke en felttype. Brug text, content, choice, number, scale eller toggle.",
       "defaultNotOption": "default \"{{value}}\" er ikke en af valgmulighederne.",
       "maxBelowMin": "max {{max}} er mindre end min {{min}}.",
+      "maxEqualsMin": "max og min er begge {{value}}. En skala skal have max større end min.",
       "stepNotPositive": "step skal være større end 0.",
       "optionsNotList": "options skal være en liste, ikke {{found}}.",
       "noOptions": "Et felt af typen choice skal have mindst én valgmulighed.",

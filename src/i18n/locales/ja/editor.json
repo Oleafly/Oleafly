@@ -1809,6 +1809,7 @@
       "unknownKind": "「{{kind}}」はフィールドの種類ではありません。text、content、choice、number、scale、toggle のいずれかを指定してください。",
       "defaultNotOption": "default「{{value}}」は、選択肢のいずれでもありません。",
       "maxBelowMin": "max {{max}} が min {{min}} より小さくなっています。",
+      "maxEqualsMin": "max と min はどちらも {{value}} です。scale では max を min より大きくしてください。",
       "stepNotPositive": "step は 0 より大きい値である必要があります。",
       "optionsNotList": "options は {{found}} ではなく、リストである必要があります。",
       "noOptions": "choice フィールドには、選択肢が少なくとも 1 つ必要です。",

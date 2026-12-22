@@ -693,6 +693,25 @@ fn a_scale_needs_both_ends() {
     );
 
     let (forms, diagnostics) = parse_package_forms(
+        &form(r#"{ arg = "risk", kind = "scale", label = "Risk", min = 3, max = 3 }"#),
+        SPEC,
+    );
+    assert!(forms.is_empty());
+    assert_eq!(diagnostics.len(), 1);
+    assert_eq!(diagnostics[0].code, DiagnosticCode::InvalidValue);
+    assert_eq!(
+        diagnostics[0].message,
+        DiagnosticMessage::MaxEqualsMin { value: "3".into() }
+    );
+
+    let (forms, diagnostics) = parse_package_forms(
+        &form(r#"{ arg = "level", kind = "number", label = "Level", min = 3, max = 3 }"#),
+        SPEC,
+    );
+    assert_eq!(forms.len(), 1);
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+
+    let (forms, diagnostics) = parse_package_forms(
         &form(r#"{ arg = "risk", kind = "scale", label = "Risk", min = 1 }"#),
         SPEC,
     );
@@ -1013,6 +1032,7 @@ fn every_message() -> Vec<DiagnosticMessage> {
             min: text(),
             max: text(),
         },
+        DiagnosticMessage::MaxEqualsMin { value: text() },
         DiagnosticMessage::StepNotPositive,
         DiagnosticMessage::OptionsNotList { found },
         DiagnosticMessage::NoOptions,

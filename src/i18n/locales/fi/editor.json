@@ -1833,6 +1833,7 @@
       "unknownKind": "\"{{kind}}\" ei ole kentän tyyppi. Käytä arvoa text, content, choice, number, scale tai toggle.",
       "defaultNotOption": "default \"{{value}}\" ei ole yksi vaihtoehdoista.",
       "maxBelowMin": "max {{max}} on pienempi kuin min {{min}}.",
+      "maxEqualsMin": "max ja min ovat molemmat {{value}}. Asteikon max on oltava suurempi kuin min.",
       "stepNotPositive": "Avaimen step on oltava suurempi kuin 0.",
       "optionsNotList": "Avaimen options on oltava luettelo, ei {{found}}.",
       "noOptions": "Valintakentässä on oltava vähintään yksi vaihtoehto.",

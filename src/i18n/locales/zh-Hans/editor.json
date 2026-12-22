@@ -1809,6 +1809,7 @@
       "unknownKind": "“{{kind}}”不是字段类型。请使用 text、content、choice、number、scale 或 toggle。",
       "defaultNotOption": "default “{{value}}”不在可选项之内。",
       "maxBelowMin": "max {{max}} 小于 min {{min}}。",
+      "maxEqualsMin": "max 和 min 都是 {{value}}。scale 字段需要 max 大于 min。",
       "stepNotPositive": "step 必须大于 0。",
       "optionsNotList": "options 必须是列表，而不是 {{found}}。",
       "noOptions": "choice 字段至少需要一个可选项。",

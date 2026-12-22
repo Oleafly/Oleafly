@@ -1881,6 +1881,7 @@
       "unknownKind": "„{{kind}}” nie jest rodzajem pola. Użyj text, content, choice, number, scale lub toggle.",
       "defaultNotOption": "Wartość default „{{value}}” nie występuje na liście opcji.",
       "maxBelowMin": "max {{max}} jest mniejsze niż min {{min}}.",
+      "maxEqualsMin": "max i min mają tę samą wartość {{value}}. Skala wymaga, by max było większe niż min.",
       "stepNotPositive": "Wartość step musi być większa niż 0.",
       "optionsNotList": "Dla options wymagana jest lista, a nie {{found}}.",
       "noOptions": "Pole rodzaju choice wymaga co najmniej jednej opcji.",
