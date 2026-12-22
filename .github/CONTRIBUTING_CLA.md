@@ -74,7 +74,9 @@ any particular version of the project.
 
 ## How to accept
 
-State the following in your first pull request:
+Opening a pull request, or sending a contribution to Oleafly any other way,
+means you accept this agreement. You don't have to write anything. If you'd like
+it on record anyway, add this line to your first pull request:
 
 > I have read CONTRIBUTING_CLA.md and I agree to it for this and all my future
 > contributions to Oleafly.

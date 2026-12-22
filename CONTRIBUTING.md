@@ -202,8 +202,15 @@ git commit -am "chore: release v0.2.0"
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-By contributing, you agree that your contributions are licensed under the
-project's [GNU Affero General Public License v3.0 or later](LICENSE).
+## Contributor Licence Agreement
+
+Opening a pull request means you agree to the
+[Contributor Licence Agreement](.github/CONTRIBUTING_CLA.md) for that pull
+request and for everything you contribute to Oleafly afterwards. Read it before
+you open your first one. You keep the copyright in your work. Oleafly is
+published under the [GNU Affero General Public License v3.0 or later](LICENSE),
+and the agreement also lets the maintainer license your contribution under other
+terms.
 
 ## UI rules
 
