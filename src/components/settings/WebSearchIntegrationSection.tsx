@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Brave from "@lobehub/icons/es/Brave/components/Color";
 import Exa from "@lobehub/icons/es/Exa/components/Color";
+import Firecrawl from "@lobehub/icons/es/Firecrawl/components/Color";
 import Perplexity from "@lobehub/icons/es/Perplexity/components/Color";
 import Tavily from "@lobehub/icons/es/Tavily/components/Color";
 import { Globe } from "lucide-react";
@@ -28,7 +29,8 @@ type WebSearchConnector =
   | "keenable"
   | "exa"
   | "perplexity-search"
-  | "parallel";
+  | "parallel"
+  | "firecrawl";
 
 interface WebSearchProvider {
   connector: WebSearchConnector | "serper";
@@ -82,8 +84,22 @@ const PARALLEL: WebSearchCard = {
   logo: <ParallelBrandIcon size={16} className="text-foreground" />,
   docs: "https://docs.parallel.ai/search/search-quickstart",
 };
+const FIRECRAWL: WebSearchCard = {
+  connector: "firecrawl",
+  name: "Firecrawl",
+  logo: <Firecrawl aria-hidden size={16} />,
+  docs: "https://docs.firecrawl.dev/features/search?utm_source=oleafly&utm_medium=integration",
+};
 
-const WEB_SEARCH_CARDS: readonly WebSearchCard[] = [BRAVE, TAVILY, KEENABLE, EXA, PERPLEXITY, PARALLEL];
+const WEB_SEARCH_CARDS: readonly WebSearchCard[] = [
+  BRAVE,
+  TAVILY,
+  KEENABLE,
+  EXA,
+  PERPLEXITY,
+  PARALLEL,
+  FIRECRAWL,
+];
 const WEB_SEARCH_PROVIDERS: readonly WebSearchProvider[] = [
   BRAVE,
   TAVILY,
@@ -92,6 +108,7 @@ const WEB_SEARCH_PROVIDERS: readonly WebSearchProvider[] = [
   EXA,
   PERPLEXITY,
   PARALLEL,
+  FIRECRAWL,
 ];
 
 const AUTOMATIC = "automatic";

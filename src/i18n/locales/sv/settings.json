@@ -3373,7 +3373,7 @@
     "keyRemoved": "API-nyckeln för {{name}} är borttagen",
     "keySaveFailed": "Det gick inte att spara API-nyckeln för {{name}}.",
     "keySaved": "API-nyckeln för {{name}} är sparad",
-    "providerDescription": "Automatiskt använder den första sparade nyckeln i den här ordningen: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatiskt använder den första sparade nyckeln i den här ordningen: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Leverantör för webbsökning",
     "providerSaveFailed": "Det gick inte att byta leverantör för webbsökning.",
     "title": "Webbsökning"

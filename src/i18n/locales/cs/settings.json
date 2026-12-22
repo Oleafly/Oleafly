@@ -3437,7 +3437,7 @@
     "keyRemoved": "Klíč {{name}} API byl odebrán",
     "keySaveFailed": "Klíč {{name}} API se nepodařilo uložit.",
     "keySaved": "Klíč {{name}} API byl uložen",
-    "providerDescription": "Automaticky se použije první uložený klíč v tomto pořadí: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automaticky se použije první uložený klíč v tomto pořadí: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Poskytovatel vyhledávání na webu",
     "providerSaveFailed": "Poskytovatele vyhledávání na webu se nepodařilo změnit.",
     "title": "Vyhledávání na webu"

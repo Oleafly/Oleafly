@@ -3341,7 +3341,7 @@
     "keyRemoved": "{{name}} API 金鑰已移除",
     "keySaveFailed": "無法儲存 {{name}} API 金鑰。",
     "keySaved": "{{name}} API 金鑰已儲存",
-    "providerDescription": "自動模式會依 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel 的順序使用第一個已儲存的金鑰。",
+    "providerDescription": "自動模式會依 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl 的順序使用第一個已儲存的金鑰。",
     "providerLabel": "網頁搜尋供應商",
     "providerSaveFailed": "無法變更網頁搜尋供應商。",
     "title": "網頁搜尋"
