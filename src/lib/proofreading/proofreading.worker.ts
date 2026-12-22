@@ -33,7 +33,11 @@ import {
   spellingWordSpans,
   type SpellingWord,
   PROSE_PLACEHOLDER,
+  REPEATED_WORDS_MESSAGE,
+  REPEATED_WORDS_RULE,
+  findRepeatedWords,
   intersectsMaskedRegion,
+  isRepeatedWord,
   maskLatexForProseRegions,
   maskTypstForProseRegions,
   spellcheckRanges,
@@ -359,7 +363,20 @@ function grammarInput(request: ProofreadingRequest): GrammarInput {
   };
 }
 
-function spellingRanges(request: ProofreadingRequest): SpellingWord[] {
+const proseWordsByRequest = new WeakMap<
+  ProofreadingRequest,
+  SpellingWord[]
+>();
+
+function proseWords(request: ProofreadingRequest): SpellingWord[] {
+  const known = proseWordsByRequest.get(request);
+  if (known) return known;
+  const words = findProseWords(request);
+  proseWordsByRequest.set(request, words);
+  return words;
+}
+
+function findProseWords(request: ProofreadingRequest): SpellingWord[] {
   if (request.format === "latex") {
     return spellcheckRanges(request.text);
   }
@@ -454,7 +471,7 @@ async function syncGrammarLintConfig(
   preferences: ProofreadingRequest["preferences"],
 ) {
   const config = buildLintConfig(
-    preferences.disabledRules ?? [],
+    [...(preferences.disabledRules ?? []), REPEATED_WORDS_RULE],
     preferences.enabledRules ?? [],
     grammarRuleNames ? [...grammarRuleNames] : undefined,
   );
@@ -620,6 +637,7 @@ type GrammarLintContext = {
   readonly ignored: ReadonlySet<string>;
   readonly suppressed: ReadonlySet<string>;
   readonly suppressionKey: ReturnType<typeof createGrammarSuppressionKeyer>;
+  readonly checksRepeats: boolean;
 };
 
 type GrammarLintOutcome =
@@ -702,6 +720,12 @@ function grammarLintOutcome(
       context.request.text.length,
     );
     if (!range) return { kind: "malformed" };
+    if (
+      context.checksRepeats &&
+      isRepeatedWord(context.prose.slice(span.start, span.end))
+    ) {
+      return { kind: "skip" };
+    }
     const { from, to } = range;
     if (
       context.masked.length > 0 &&
@@ -741,6 +765,39 @@ function grammarLintOutcome(
   }
 }
 
+function repeatedWordDiagnostics({
+  request,
+  suppressed,
+  suppressionKey,
+  checksRepeats,
+}: GrammarLintContext): ProofreadingDiagnostic[] {
+  if (!checksRepeats) return [];
+  const diagnostics: ProofreadingDiagnostic[] = [];
+  for (const { from, to, word } of findRepeatedWords(
+    request.text,
+    proseWords(request),
+    request.format,
+  )) {
+    if (
+      suppressed.size > 0 &&
+      suppressed.has(suppressionKey(REPEATED_WORDS_RULE, from))
+    ) {
+      continue;
+    }
+    diagnostics.push({
+      from,
+      to,
+      message: REPEATED_WORDS_MESSAGE,
+      kind: "Repetition",
+      source: "harper",
+      word: request.text.slice(from, to),
+      suggestions: [{ text: word, kind: 0 }],
+      rule: REPEATED_WORDS_RULE,
+    });
+  }
+  return diagnostics;
+}
+
 async function grammarDiagnostics(
   request: ProofreadingRequest,
   ignored: ReadonlySet<string>,
@@ -771,8 +828,10 @@ async function grammarDiagnostics(
     ignored,
     suppressed,
     suppressionKey: createGrammarSuppressionKeyer(request.text),
+    checksRepeats:
+      !request.preferences.disabledRules?.includes(REPEATED_WORDS_RULE),
   };
-  const diagnostics: ProofreadingDiagnostic[] = [];
+  const diagnostics = repeatedWordDiagnostics(context);
   let malformedLintCount = 0;
   for (const row of rows) {
     const outcome = grammarLintOutcome(row, context);
@@ -952,7 +1011,7 @@ async function spellingDiagnostics(
   const diagnostics: ProofreadingDiagnostic[] = [];
   const deadline = performance.now() + SUGGESTION_BUDGET_MS;
   let nextCancellationCheck = performance.now() + CANCELLATION_CHECK_MS;
-  for (const range of spellingRanges(request)) {
+  for (const range of proseWords(request)) {
     if (performance.now() >= nextCancellationCheck) {
       await yieldToMessages();
       throwIfSuperseded(request, keys.key);

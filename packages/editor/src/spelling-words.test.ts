@@ -120,12 +120,12 @@ describe("format tokenizers share the Unicode rules", () => {
     ).toEqual(["Úvod", "Skládání", "a", "odkaz"]);
   });
 
-  it("checks accented Typst words whole and still skips single letters", () => {
+  it("checks accented Typst words whole", () => {
     expect(
       typstSpellcheckRanges("= Úvod\nSkládání a #strong[papíru].").map(
         (range) => range.word,
       ),
-    ).toEqual(["Úvod", "Skládání", "papíru"]);
+    ).toEqual(["Úvod", "Skládání", "a", "papíru"]);
   });
 
   it("maps compacted prose offsets back to the source", () => {

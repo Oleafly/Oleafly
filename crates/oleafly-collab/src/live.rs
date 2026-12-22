@@ -820,6 +820,12 @@ impl LiveProject {
         }
     }
 
+    pub fn set_owners(&mut self, owners: &[AccountId]) {
+        if self.doc.authors_mut().set_owners(owners) {
+            self.authors_dirty = true;
+        }
+    }
+
     pub fn sign(&mut self, account: AccountId, name: &str) {
         self.doc_mut().set_author(&account.to_string(), name);
         if self.role == ProjectRole::Owner && self.owner().is_none() {

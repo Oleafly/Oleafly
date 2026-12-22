@@ -322,7 +322,10 @@
     "public_notes_off": "Ten serwer nie pozwala na publiczne linki do notatek. Administrator może je włączyć w ustawieniach serwera.",
     "too_many_pages": "Masz już tyle publicznych stron, ile pozwala ten serwer. Cofnij publikację jednej z nich i spróbuj ponownie.",
     "page_too_large": "Ta notatka jest zbyt duża, aby ją opublikować. Usuń część obrazów i spróbuj ponownie.",
-    "page_taken_down": "Administrator zablokował tę stronę, więc tej notatki nie można ponownie opublikować, dopóki jej nie odblokuje."
+    "page_taken_down": "Administrator zablokował tę stronę, więc tej notatki nie można ponownie opublikować, dopóki jej nie odblokuje.",
+    "owner_active": "Właściciel tego projektu jest aktywny, więc tylko on może go przekazać.",
+    "new_owner_unavailable": "Ta osoba nie może zostać właścicielem projektu. Wybierz kogoś z projektu, kto jest aktywny i nie jest gościem.",
+    "new_owner_full": "Ta osoba ma już tyle projektów lub zajmuje już tyle miejsca, ile pozwala ten serwer."
   },
   "liveElsewhere": {
     "cli": "Ten projekt jest edytowany na żywo w wierszu poleceń, w procesie {{pid}}. Zatrzymaj tam edycję na żywo i spróbuj ponownie."
@@ -371,7 +374,8 @@
         "suspendOne": "Do {{name}} należy udostępniony projekt. Dopóki konto {{name}} jest zawieszone, nikt inny nie może nim zarządzać.",
         "suspendMany": "Udostępnione projekty należące do {{name}}: {{number}}. Dopóki konto {{name}} jest zawieszone, nikt inny nie może nimi zarządzać.",
         "removeOne": "Do {{name}} należy udostępniony projekt. Po usunięciu konta {{name}} nikt inny nie będzie mógł nim zarządzać.",
-        "removeMany": "Udostępnione projekty należące do {{name}}: {{number}}. Po usunięciu konta {{name}} nikt inny nie będzie mógł nimi zarządzać."
+        "removeMany": "Udostępnione projekty należące do {{name}}: {{number}}. Po usunięciu konta {{name}} nikt inny nie będzie mógł nimi zarządzać.",
+        "reassign": "Administrator może potem w sekcji Projekty wybrać nowego właściciela spośród osób w każdym projekcie."
       },
       "removeConfirm": {
         "title": "Usunąć użytkownika {{name}} z tego serwera?",
@@ -525,7 +529,8 @@
         "notePublished": "Opublikowanie notatki pod publicznym linkiem",
         "noteUnpublished": "Cofnięcie publikacji notatki",
         "noteTakenDown": "Zablokowanie opublikowanej notatki",
-        "noteRestored": "Odblokowanie opublikowanej notatki"
+        "noteRestored": "Odblokowanie opublikowanej notatki",
+        "projectOwnerChanged": "Zmiana właściciela projektu"
       },
       "details": {
         "project": "Projekt: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Z konsoli administracyjnej",
         "settingOn": "{{setting}}: włączone",
         "settingOff": "{{setting}}: wyłączone",
-        "note": "Notatka: {{title}}"
+        "note": "Notatka: {{title}}",
+        "previousOwner": "Poprzedni właściciel: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Dziennik dostępu",
       "description": "Serwer zapisuje, kto otwiera ten projekt, dołącza do niego lub pobiera jego kopię, z jakiego urządzenia i kiedy. Tę listę widzisz tylko ty, w panelu Współpraca na żywo."
+    },
+    "transfer": {
+      "button": "Przekaż własność",
+      "title": "Przekazać własność projektu {{name}}?",
+      "description": "Nowy właściciel może dodawać i usuwać osoby, zmieniać role i ustawienia oraz przestać udostępniać projekt. Ty zostajesz w projekcie jako osoba edytująca.",
+      "nobody": "Nikt tutaj nie może jeszcze zostać właścicielem projektu. Najpierw dodaj kogoś, kto ma konto na serwerze {{server}}. Goście nie mogą być właścicielami projektów.",
+      "confirm": "Przekaż własność"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "Użytkownik {{by}} przekazał projekt użytkownikowi {{name}}",
+    "ownerChangedByYou": "Przekazano projekt użytkownikowi {{name}}",
+    "ownerChangedByAdmin": "Administrator przekazał projekt użytkownikowi {{name}}"
   },
   "mergeReview": {
     "title": "Zmiany scalone podczas Twojej nieobecności",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Projekt przestanie się synchronizować u wszystkich, a każdy zachowa własną kopię. Serwer po jakimś czasie usuwa zarchiwizowane projekty, chyba że je przywrócisz.",
         "confirm": "Archiwizuj projekt"
       },
-      "adminOnly": "Tylko administratorzy mogą archiwizować i przywracać projekty."
+      "adminOnly": "Tylko administratorzy mogą archiwizować i przywracać projekty.",
+      "owner": {
+        "change": "Zmień właściciela",
+        "changeNamed": "Zmień właściciela projektu {{title}}",
+        "title": "Zmienić właściciela projektu {{title}}?",
+        "description": "Konto {{owner}} jest zawieszone lub usunięte, więc nikt nie może zarządzać tym projektem. Nowy właściciel może dodawać i usuwać osoby, zmieniać role i przestać udostępniać projekt. Zmiana właściciela nie daje Ci dostępu do projektu. Jeśli {{owner}} wróci, będzie osobą edytującą.",
+        "nobody": "Nikt w tym projekcie nie może zostać jego właścicielem. Mogą nim być tylko aktywni członkowie, którzy nie są gośćmi.",
+        "confirm": "Zmień właściciela"
+      }
     },
     "checks": {
       "description": "Sprawdź połączenie tego komputera z serwerem."
@@ -1565,5 +1589,10 @@
     "refresh": "Odśwież ze źródła",
     "refreshing": "Odświeżanie",
     "refusedWith": "Overleaf nie mógł go odświeżyć: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Wczytywanie osób…",
+    "loadFailed": "Oleafly nie może wczytać osób z tego projektu.",
+    "choose": "Nowy właściciel"
   }
 }

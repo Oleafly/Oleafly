@@ -41,6 +41,7 @@ pub fn kind_to_str(kind: &SecurityEventKind) -> &'static str {
         SecurityEventKind::ProjectArchived => "project_archived",
         SecurityEventKind::ProjectUnarchived => "project_unarchived",
         SecurityEventKind::ProjectSettingsChanged => "project_settings_changed",
+        SecurityEventKind::ProjectOwnerChanged => "project_owner_changed",
         SecurityEventKind::GuestInvited => "guest_invited",
         SecurityEventKind::GuestInvitationApproved => "guest_invitation_approved",
         SecurityEventKind::GuestInvitationDeclined => "guest_invitation_declined",
@@ -82,6 +83,7 @@ pub fn kind_from_str(text: &str) -> Option<SecurityEventKind> {
         "project_archived" => Some(SecurityEventKind::ProjectArchived),
         "project_unarchived" => Some(SecurityEventKind::ProjectUnarchived),
         "project_settings_changed" => Some(SecurityEventKind::ProjectSettingsChanged),
+        "project_owner_changed" => Some(SecurityEventKind::ProjectOwnerChanged),
         "guest_invited" => Some(SecurityEventKind::GuestInvited),
         "guest_invitation_approved" => Some(SecurityEventKind::GuestInvitationApproved),
         "guest_invitation_declined" => Some(SecurityEventKind::GuestInvitationDeclined),
@@ -207,7 +209,7 @@ mod tests {
     use oleafly_collab_protocol::ids::SharedProjectId;
     use serde_json::json;
 
-    const ALL_KINDS: [SecurityEventKind; 35] = [
+    const ALL_KINDS: [SecurityEventKind; 36] = [
         SecurityEventKind::SetupCompleted,
         SecurityEventKind::SignIn,
         SecurityEventKind::SignInRefused,
@@ -231,6 +233,7 @@ mod tests {
         SecurityEventKind::ProjectArchived,
         SecurityEventKind::ProjectUnarchived,
         SecurityEventKind::ProjectSettingsChanged,
+        SecurityEventKind::ProjectOwnerChanged,
         SecurityEventKind::GuestInvited,
         SecurityEventKind::GuestInvitationApproved,
         SecurityEventKind::GuestInvitationDeclined,
@@ -292,6 +295,7 @@ mod tests {
                 "project_archived",
                 "project_unarchived",
                 "project_settings_changed",
+                "project_owner_changed",
                 "guest_invited",
                 "guest_invitation_approved",
                 "guest_invitation_declined",

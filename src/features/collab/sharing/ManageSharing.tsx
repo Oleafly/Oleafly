@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, DoorOpen, Link2, MessageSquareQuote, ScrollText, Trash2, UserPlus } from "lucide-react";
+import { Check, Copy, Crown, DoorOpen, Link2, MessageSquareQuote, ScrollText, Trash2, UserPlus } from "lucide-react";
 import { useShareDialog } from "@/components/collab/share-dialog";
 import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
 import { Avatar } from "@/components/ui/avatar";
@@ -29,6 +29,7 @@ import {
   collabPeopleSearch,
   collabProjectSummary,
   collabStopSharing,
+  collabTransferOwnership,
 } from "@/lib/tauri-collab";
 import { useBusyRows } from "../busy-rows";
 import { looksLikeEmailAddress } from "../address-checks";
@@ -47,6 +48,7 @@ import {
   type InviteOutcome,
   type ProjectGuests,
 } from "./GuestInvitations";
+import { NewOwnerDialog } from "./NewOwnerDialog";
 import { ProjectRolePicker, toGrantableRole, type GrantableRole } from "./ProjectRolePicker";
 
 const SEARCH_DELAY_MS = 250;
@@ -60,6 +62,10 @@ type SearchState =
 
 function ownerFirst(members: readonly CollabProjectMember[]): CollabProjectMember[] {
   return [...members].sort((a, b) => Number(b.role === "owner") - Number(a.role === "owner"));
+}
+
+function canOwn(member: CollabProjectMember): boolean {
+  return member.role !== "owner" && !member.person.guest && !isInactive(member.person);
 }
 
 function upsertMember(members: readonly CollabProjectMember[], next: CollabProjectMember): CollabProjectMember[] {
@@ -428,6 +434,9 @@ export function ManageSharing({
   const [ending, setEnding] = useState(false);
   const [endBusy, setEndBusy] = useState(false);
   const [endError, setEndError] = useState<string | null>(null);
+  const [transferring, setTransferring] = useState(false);
+  const [transferBusy, setTransferBusy] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
   const guests = useProjectGuests(projectId, isOwner);
 
   const afterInvite = (outcome: InviteOutcome) => {
@@ -502,6 +511,28 @@ export function ManageSharing({
     }
     await syncShareChange(projectId);
     close();
+  };
+
+  const openTransfer = () => {
+    setTransferError(null);
+    setTransferring(true);
+  };
+
+  const transfer = async (accountId: string) => {
+    setTransferBusy(true);
+    setTransferError(null);
+    try {
+      setSummary(await collabTransferOwnership(projectId, accountId));
+    } catch (error) {
+      setTransferError(collabErrorText(error));
+      setTransferBusy(false);
+      return;
+    }
+    setTransferBusy(false);
+    setTransferring(false);
+    setRequest((count) => count + 1);
+    syncMembersChange(projectId);
+    await syncShareChange(projectId);
   };
 
   const renderRow = (member: CollabProjectMember) => {
@@ -625,7 +656,13 @@ export function ManageSharing({
       </p>
       {renderPeople()}
       {endError ? <InlineAlert>{endError}</InlineAlert> : null}
-      <div className="flex justify-start border-t pt-3">
+      <div className="flex flex-wrap justify-start gap-2 border-t pt-3">
+        {isOwner && summary?.can_transfer ? (
+          <Button type="button" variant="ghost" size="sm" disabled={endBusy} onClick={openTransfer}>
+            <Crown aria-hidden />
+            {t(($) => $.collab.manage.transfer.button)}
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="ghost"
@@ -638,6 +675,21 @@ export function ManageSharing({
           {endLabel}
         </Button>
       </div>
+      {transferring ? (
+        <NewOwnerDialog
+          title={t(($) => $.collab.manage.transfer.title, { name })}
+          description={t(($) => $.collab.manage.transfer.description)}
+          confirmLabel={t(($) => $.collab.manage.transfer.confirm)}
+          nobody={t(($) => $.collab.manage.transfer.nobody, { server })}
+          choices={{ status: "ready", people: (members ?? []).filter((member) => canOwn(member)) }}
+          busy={transferBusy}
+          error={transferError}
+          onConfirm={(accountId) => void transfer(accountId)}
+          onCancel={() => {
+            if (!transferBusy) setTransferring(false);
+          }}
+        />
+      ) : null}
       <ConfirmationDialog
         open={removing !== null}
         title={t(($) => $.collab.manage.removeConfirm.title, { name: removing?.person.display_name ?? "" })}

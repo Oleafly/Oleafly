@@ -12,7 +12,6 @@ import { StateEffect, type Extension } from "@codemirror/state";
 import { EditorView, tooltips, type ViewUpdate } from "@codemirror/view";
 
 import {
-  decodeLatexProse,
   maskToProse,
   spellcheckRanges,
 } from "./latex-mask";
@@ -27,11 +26,10 @@ import {
 import {
   markdownSpellcheckRanges,
   markdownToProse,
-  maskMarkdown,
 } from "./markdown-mask";
-import { spellingWordSpans, type SpellingWord } from "./spelling-words";
+import { findRepeatedWords } from "./repeated-words";
+import type { SpellingWord } from "./spelling-words";
 import {
-  decodeTypstProse,
   typstSpellcheckRanges,
   typstToProse,
 } from "./typst-mask";
@@ -1088,26 +1086,10 @@ function fallbackSpellingRanges(text: string, path: string): SpellingWord[] {
   return spellcheckRanges(text);
 }
 
-function fallbackProse(text: string, path: string) {
-  if (/\.typ$/i.test(path)) return decodeTypstProse(text);
-  if (/\.(?:md|markdown|qmd|rmd)$/i.test(path)) {
-    return {
-      text: maskMarkdown(text),
-      start: (index: number) => index,
-      end: (index: number) => index + 1,
-    };
-  }
-  return decodeLatexProse(text);
-}
-
 function fallbackGrammarProse(text: string, path: string) {
   if (/\.(?:md|markdown|qmd|rmd)$/i.test(path)) return markdownToProse(text);
   if (/\.typ$/i.test(path)) return typstToProse(text);
   return maskToProse(text);
-}
-
-function foldWord(word: string): string {
-  return word.normalize("NFC").toLocaleLowerCase();
 }
 
 function localGrammarFallback(
@@ -1115,8 +1097,7 @@ function localGrammarFallback(
   path: string,
   h: SpellHost,
 ): Diagnostic[] {
-  const prose = fallbackProse(text, path);
-  const spans = spellingWordSpans(prose.text);
+  const words = fallbackSpellingRanges(text, path);
   const diagnostics: Diagnostic[] = [];
   const add = (
     from: number,
@@ -1140,36 +1121,24 @@ function localGrammarFallback(
     });
   };
 
-  const units: SpellingWord[] = [];
-  for (const span of spans) {
-    const unit = span.compound ?? span;
-    if (units.at(-1)?.from !== unit.from) units.push(unit);
-  }
-  for (let index = 1; index < units.length; index++) {
-    const previous = units[index - 1];
-    const current = units[index];
-    if (
-      !/^\s+$/u.test(prose.text.slice(previous.to, current.from)) ||
-      foldWord(previous.word) !== foldWord(current.word)
-    ) {
-      continue;
-    }
+  for (const repeat of findRepeatedWords(text, words, formatForPath(path) ?? "latex")) {
     add(
-      prose.start(previous.from),
-      prose.end(current.to - 1),
-      h.t("spellcheck.repeatedWord", { word: current.word }),
+      repeat.from,
+      repeat.to,
+      h.t("spellcheck.repeatedWord", { word: repeat.word }),
+      [{ text: repeat.word, kind: 0 }],
     );
   }
 
   const locale = h.getDictionaryLocale?.() ?? "en_US";
   if (!/^en(?:[_-]|$)/iu.test(locale)) return diagnostics;
-  for (const span of spans) {
-    const replacement = LOCAL_TYPO_CORRECTIONS.get(span.word.toLocaleLowerCase());
+  for (const { from, to, word } of words) {
+    const replacement = LOCAL_TYPO_CORRECTIONS.get(word.toLocaleLowerCase());
     if (!replacement) continue;
     add(
-      prose.start(span.from),
-      prose.end(span.to - 1),
-      h.t("spellcheck.possibleIssue", { word: span.word }),
+      from,
+      to,
+      h.t("spellcheck.possibleIssue", { word }),
       [{ text: replacement, kind: 0 }],
     );
   }

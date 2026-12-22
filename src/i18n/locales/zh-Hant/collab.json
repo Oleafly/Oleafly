@@ -322,7 +322,10 @@
     "public_notes_off": "這個伺服器不允許筆記公開連結。管理員可以在伺服器設定中開啟。",
     "too_many_pages": "你的公開頁面數量已達到這個伺服器允許的上限。請取消發布其中一個，然後再試一次。",
     "page_too_large": "這篇筆記太大，無法發布。請移除一些圖片，然後再試一次。",
-    "page_taken_down": "管理員已將這個頁面下架，在管理員恢復之前，這篇筆記無法再次發布。"
+    "page_taken_down": "管理員已將這個頁面下架，在管理員恢復之前，這篇筆記無法再次發布。",
+    "owner_active": "這個專案的擁有者處於啟用狀態，所以只有擁有者本人可以轉讓它。",
+    "new_owner_unavailable": "這個人無法擁有這個專案。請從專案中選擇一位已啟用且不是訪客的成員。",
+    "new_owner_full": "這個人擁有的專案數量或使用的儲存空間已達到這個伺服器允許的上限。"
   },
   "liveElsewhere": {
     "cli": "這個專案正在命令列中即時編輯（處理程序 {{pid}}）。請先在那裡停止即時編輯，然後再試。"
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} 擁有一個分享專案。{{name}} 被停權期間，其他人無法管理它。",
         "suspendMany": "{{name}} 擁有的分享專案：{{number}} 個。{{name}} 被停權期間，其他人無法管理它們。",
         "removeOne": "{{name}} 擁有一個分享專案。移除 {{name}} 後，其他人將無法管理它。",
-        "removeMany": "{{name}} 擁有的分享專案：{{number}} 個。移除 {{name}} 後，其他人將無法管理它們。"
+        "removeMany": "{{name}} 擁有的分享專案：{{number}} 個。移除 {{name}} 後，其他人將無法管理它們。",
+        "reassign": "之後，管理員可以在「專案」中從每個專案的成員裡選擇新的擁有者。"
       },
       "removeConfirm": {
         "title": "要將 {{name}} 從這個伺服器移除嗎？",
@@ -525,7 +529,8 @@
         "notePublished": "將筆記發布到公開連結",
         "noteUnpublished": "取消發布筆記",
         "noteTakenDown": "下架已發布的筆記",
-        "noteRestored": "恢復已發布的筆記"
+        "noteRestored": "恢復已發布的筆記",
+        "projectOwnerChanged": "變更了專案擁有者"
       },
       "details": {
         "project": "專案：{{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "來自管理主控台",
         "settingOn": "{{setting}}：開啟",
         "settingOff": "{{setting}}：關閉",
-        "note": "筆記：{{title}}"
+        "note": "筆記：{{title}}",
+        "previousOwner": "原擁有者：{{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "存取記錄",
       "description": "伺服器會記錄誰開啟了這個專案、加入了專案或下載了副本，以及所用裝置和時間。只有你能在「即時協作」面板中看到這份清單。"
+    },
+    "transfer": {
+      "button": "轉讓擁有權",
+      "title": "要轉讓 {{name}} 的擁有權嗎？",
+      "description": "新擁有者可以新增和移除成員、變更角色和設定，以及停止分享。你會以編輯者身分留在專案中。",
+      "nobody": "這裡還沒有人可以擁有這個專案。請先新增一位在 {{server}} 上有帳戶的人。訪客無法擁有專案。",
+      "confirm": "轉讓擁有權"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} 將 {{name}} 設為擁有者",
+    "ownerChangedByYou": "你將 {{name}} 設為擁有者",
+    "ownerChangedByAdmin": "一位管理員將 {{name}} 設為擁有者"
   },
   "mergeReview": {
     "title": "你離開期間合併的變更",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "所有人都會停止同步這個專案，並保留自己的副本。除非你將它們還原，否則伺服器會在一段時間後刪除已封存的專案。",
         "confirm": "封存專案"
       },
-      "adminOnly": "只有管理員可以封存或還原專案。"
+      "adminOnly": "只有管理員可以封存或還原專案。",
+      "owner": {
+        "change": "變更擁有者",
+        "changeNamed": "變更 {{title}} 的擁有者",
+        "title": "要變更 {{title}} 的擁有者嗎？",
+        "description": "{{owner}} 已被停用或移除，所以沒有人能管理這個專案。新擁有者可以新增和移除成員、變更角色，以及停止分享。變更擁有者不會讓你取得專案的存取權。如果 {{owner}} 回來，其角色會是編輯者。",
+        "nobody": "這個專案中沒有人可以成為擁有者。只有不是訪客的已啟用成員才可以。",
+        "confirm": "變更擁有者"
+      }
     },
     "checks": {
       "description": "檢查這台電腦與伺服器之間的連線。"
@@ -1565,5 +1589,10 @@
     "refresh": "從來源重新整理",
     "refreshing": "重新整理中",
     "refusedWith": "Overleaf 無法重新整理它：{{message}}"
+  },
+  "newOwner": {
+    "loading": "正在載入成員…",
+    "loadFailed": "Oleafly 無法載入這個專案的成員。",
+    "choose": "新擁有者"
   }
 }

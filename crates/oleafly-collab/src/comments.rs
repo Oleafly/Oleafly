@@ -112,6 +112,8 @@ pub struct Authorship {
     awaiting: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     owner: Option<AccountId>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    former_owners: BTreeSet<AccountId>,
 }
 
 #[derive(Clone, Copy)]
@@ -155,7 +157,25 @@ impl Authorship {
     }
 
     pub fn set_owner(&mut self, owner: AccountId) -> bool {
-        self.owner.replace(owner) != Some(owner)
+        match self.owner.replace(owner) {
+            Some(before) if before == owner => false,
+            Some(before) => {
+                self.former_owners.insert(before);
+                true
+            }
+            None => true,
+        }
+    }
+
+    pub fn set_owners(&mut self, owners: &[AccountId]) -> bool {
+        let Some((owner, former)) = owners.split_first() else {
+            return false;
+        };
+        let mut changed = self.set_owner(*owner);
+        for account in former {
+            changed |= self.former_owners.insert(*account);
+        }
+        changed
     }
 
     pub fn account_of(&self, peer: u64) -> Option<AccountId> {
@@ -210,7 +230,9 @@ impl Judge<'_> {
             || self
                 .authors
                 .owner
-                .is_some_and(|owner| self.allows(map.get_last_editor(REMOVED), owner))
+                .iter()
+                .chain(&self.authors.former_owners)
+                .any(|owner| self.allows(map.get_last_editor(REMOVED), *owner))
     }
 
     pub(crate) fn wrote_all(&self, map: &LoroMap, claimed: AccountId) -> bool {
@@ -2188,6 +2210,39 @@ mod tests {
         let reloaded = LiveProject::load(dir.path(), ProjectRole::Editor).unwrap();
         assert_eq!(reloaded.owner(), Some(olive));
         assert!(seen(&reloaded, &main, thread.id).messages[0].removed);
+    }
+
+    #[test]
+    fn removals_by_a_former_owner_stay_verified_after_the_project_changes_hands() {
+        let (mut bob_side, mut olive_side, mut carol_side, main) = live_trio();
+        let (bob, olive, nia) = (
+            AccountId::new_v7(),
+            AccountId::new_v7(),
+            AccountId::new_v7(),
+        );
+        let thread = start_on(&mut bob_side, &main, "quick", bob, "Remove me");
+        signed(
+            &mut bob_side,
+            1,
+            &mut [&mut olive_side, &mut carol_side],
+            Some(bob),
+        );
+        olive_side
+            .comment_doc()
+            .moderate_comment(&main, thread.id, thread.messages[0].id, olive)
+            .unwrap();
+        signed(&mut olive_side, 2, &mut [&mut carol_side], Some(olive));
+        carol_side.set_owner(olive);
+        carol_side.set_owner(nia);
+        assert_eq!(carol_side.owner(), Some(nia));
+        assert!(seen(&carol_side, &main, thread.id).messages[0].verified);
+
+        let dir = tempfile::tempdir().unwrap();
+        carol_side.save(dir.path()).unwrap();
+        let mut joined = LiveProject::load(dir.path(), ProjectRole::Editor).unwrap();
+        assert!(seen(&joined, &main, thread.id).messages[0].removed);
+        joined.set_owners(&[nia, olive]);
+        assert!(seen(&joined, &main, thread.id).messages[0].verified);
     }
 
     #[test]

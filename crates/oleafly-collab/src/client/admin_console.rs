@@ -1,8 +1,8 @@
 use oleafly_collab_protocol::console::{
     AdminOverview, AdminProject, AdminProjectsPage, AdminProjectsQuery,
 };
-use oleafly_collab_protocol::ids::SharedProjectId;
-use oleafly_collab_protocol::projects::ProjectStatus;
+use oleafly_collab_protocol::ids::{AccountId, SharedProjectId};
+use oleafly_collab_protocol::projects::{NewOwner, ProjectMember, ProjectStatus};
 
 use super::http::json;
 use super::ServerClient;
@@ -94,6 +94,34 @@ impl ServerClient {
         )
         .await
     }
+
+    pub async fn admin_new_owners(
+        &self,
+        access: &str,
+        project: SharedProjectId,
+    ) -> Result<Vec<ProjectMember>, CollabError> {
+        json(
+            self.http()
+                .get(self.admin_project_url(project, "new-owners"))
+                .bearer_auth(access),
+        )
+        .await
+    }
+
+    pub async fn admin_reassign_project(
+        &self,
+        access: &str,
+        project: SharedProjectId,
+        account_id: AccountId,
+    ) -> Result<AdminProject, CollabError> {
+        json(
+            self.http()
+                .put(self.admin_project_url(project, "owner"))
+                .bearer_auth(access)
+                .json(&NewOwner { account_id }),
+        )
+        .await
+    }
 }
 
 #[cfg(test)]
@@ -102,7 +130,7 @@ mod tests {
         AdminProjectSort, AdminProjectsQuery, FilesLocation, SortOrder,
     };
     use oleafly_collab_protocol::ids::SharedProjectId;
-    use oleafly_collab_protocol::projects::ProjectStatus;
+    use oleafly_collab_protocol::projects::{ProjectRole, ProjectStatus};
     use oleafly_collab_protocol::roles::ServerRole;
     use oleafly_server::projects;
     use oleafly_server::test_support::{test_config, SeededMember, TestServer};
@@ -244,6 +272,43 @@ mod tests {
                 .admin_unarchive_project(&admin.access_token, SharedProjectId::new_v7())
                 .await,
             Err(CollabError::Api { status: 404, .. })
+        ));
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn admins_give_a_project_whose_owner_is_away_to_another_member() {
+        let (server, client, admin, member) = console().await;
+        let project = shared(&server, &member, "Thesis").await;
+        let (owner, next) = (member.account_id, admin.account_id);
+        server
+            .state()
+            .db
+            .call(move |conn| {
+                projects::grant(conn, project, next, ProjectRole::Viewer, owner, 1)?;
+                conn.execute(
+                    "UPDATE accounts SET status = 'suspended' WHERE id = ?1",
+                    [owner.to_string()],
+                )?;
+                Ok(())
+            })
+            .await
+            .expect("the owner is away");
+        let offered = client
+            .admin_new_owners(&admin.access_token, project)
+            .await
+            .expect("new owners");
+        assert_eq!(offered.len(), 1);
+        assert_eq!(offered[0].person.account_id, next);
+        let given = client
+            .admin_reassign_project(&admin.access_token, project, next)
+            .await
+            .expect("reassigned");
+        assert_eq!(given.owner.account_id, next);
+        assert!(matches!(
+            client
+                .admin_reassign_project(&admin.access_token, project, next)
+                .await,
+            Err(CollabError::Api { status: 409, code, .. }) if code == "owner_active"
         ));
     }
 }

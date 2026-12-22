@@ -173,7 +173,9 @@ describe("Typst email addresses", () => {
 
 describe("Typst prose masking outside ASCII", () => {
   const words = (source: string) =>
-    typstSpellcheckRanges(source).map((range) => range.word);
+    typstSpellcheckRanges(source)
+      .map((range) => range.word)
+      .filter((word) => word.length >= 2);
 
   it("masks whole calls with combining-mark and NFD identifiers", () => {
     expect(words('यो #परिणाम("गणना मान", विधि: "तेज") हो')).toEqual(["यो", "हो"]);
@@ -217,7 +219,9 @@ describe("Typst prose masking outside ASCII", () => {
 });
 
 const proseWords = (source: string) =>
-  typstSpellcheckRanges(source).map((range) => range.word);
+  typstSpellcheckRanges(source)
+    .map((range) => range.word)
+    .filter((word) => word.length >= 2);
 
 describe("Typst stray quotes inside content", () => {
   it("keeps the rest of the document after a quote in a table cell", () => {

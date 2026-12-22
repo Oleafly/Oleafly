@@ -128,6 +128,8 @@ pub enum ServerFrame {
         head_seq: u64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         since_batch: Option<crate::ids::BatchId>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        owners: Vec<AccountId>,
     },
     Update {
         project_id: SharedProjectId,
@@ -188,6 +190,7 @@ pub enum MemberChangeKind {
     Added,
     Removed,
     RoleChanged,
+    OwnerChanged,
     #[serde(other)]
     Unknown,
 }
@@ -698,6 +701,7 @@ mod tests {
                 role: crate::roles::ProjectRole::Editor,
                 head_seq: 9,
                 since_batch: None,
+                owners: Vec::new(),
             },
             json!({ "type": "subscribed", "project_id": PROJECT, "role": "editor", "head_seq": 9 }),
         );
@@ -791,6 +795,7 @@ mod tests {
             role: crate::roles::ProjectRole::Editor,
             head_seq: 9,
             since_batch: Some(BATCH.parse().unwrap()),
+            owners: vec![ACCOUNT.parse().unwrap()],
         };
         assert_server_wire(
             named,
@@ -799,7 +804,8 @@ mod tests {
                 "project_id": PROJECT,
                 "role": "editor",
                 "head_seq": 9,
-                "since_batch": BATCH
+                "since_batch": BATCH,
+                "owners": [ACCOUNT]
             }),
         );
         assert_eq!(
@@ -815,6 +821,7 @@ mod tests {
                 role: crate::roles::ProjectRole::Editor,
                 head_seq: 9,
                 since_batch: None,
+                owners: Vec::new(),
             }
         );
     }
@@ -834,6 +841,7 @@ mod tests {
                 role: ProjectRole::Unknown,
                 head_seq: 9,
                 since_batch: None,
+                owners: Vec::new(),
             }
         );
         assert_eq!(

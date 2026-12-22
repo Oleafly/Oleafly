@@ -81,6 +81,7 @@ async fn serve_full(mut stream: TcpStream, full: Arc<Full>) {
                 role: ProjectRole::Editor,
                 head_seq: 0,
                 since_batch: None,
+                owners: Vec::new(),
             }],
         };
         answer(&serde_json::to_string(&batch).unwrap())

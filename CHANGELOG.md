@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The owner of a shared project can now hand it to another member. In Manage sharing, choose Transfer ownership and pick any member who isn't a guest. You stay in the project as an editor. If the owner has left the server, an admin can pick a new owner from the Projects page of the server console. Every handover goes into the security log, and people who have the project open see the new owner straight away. This needs the next Oleafly Server release.
+- Grammar checking now underlines a word written twice in a row, such as "an action action", in LaTeX, Typst and Markdown, with no AI involved. Words that can be more than one part of speech, like "action", "model" or "result", used to slip through. Repeats people write on purpose, such as "bye bye" or "ha ha", are left alone, and so is a heading's last word that opens the next line or the same word in two table cells.
+
 ### Changed
 
 - Cards for Typst function forms look like the cards in Settings, with the same border, fields, select and switch, and Clear is plain text until you point at it.

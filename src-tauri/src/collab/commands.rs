@@ -105,7 +105,7 @@ impl From<CollabError> for CollabCommandError {
     }
 }
 
-const PASSED_THROUGH: [&str; 53] = [
+const PASSED_THROUGH: [&str; 56] = [
     "not_admitted",
     "setup_code_invalid",
     "device_in_use",
@@ -128,6 +128,9 @@ const PASSED_THROUGH: [&str; 53] = [
     "cancelled",
     "cloud_synced",
     "owner_away",
+    "owner_active",
+    "new_owner_unavailable",
+    "new_owner_full",
     "wrong_server",
     "suggestion_not_found",
     "suggestion_not_yours",
@@ -1748,7 +1751,7 @@ mod tests {
         );
     }
 
-    const NEW_CODES: [(u16, &str); 43] = [
+    const NEW_CODES: [(u16, &str); 46] = [
         (400, "invalid_domain"),
         (400, "invalid_email"),
         (400, "invalid_login"),
@@ -1770,6 +1773,9 @@ mod tests {
         (409, "device_in_use"),
         (404, "server_unknown"),
         (409, "owner_away"),
+        (409, "owner_active"),
+        (409, "new_owner_unavailable"),
+        (409, "new_owner_full"),
         (400, "wrong_server"),
         (404, "suggestion_not_found"),
         (403, "suggestion_not_yours"),

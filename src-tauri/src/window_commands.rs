@@ -101,6 +101,8 @@ const ADMIN_CONSOLE: &[&str] = &[
     "collab_admin_settings",
     "collab_admin_sign_out_device",
     "collab_admin_unarchive_project",
+    "collab_admin_new_owners",
+    "collab_admin_reassign_project",
     "collab_server_refresh",
     "collab_server_test",
     "collab_servers_list",

@@ -4,6 +4,7 @@ import type {
   CollabChangeSkipped,
   CollabLiveRenamed,
   CollabLiveSettings,
+  CollabMemberChangeKind,
   CollabOutputNotShared,
   CollabProjectMember,
 } from "@/lib/tauri";
@@ -75,13 +76,20 @@ function isGuest(state: CollabLiveStoreState): boolean {
   return state.members.some((member) => member.person.account_id === selfId && member.person.guest === true);
 }
 
+const MEMBER_ENTRY_KINDS: Partial<Record<CollabMemberChangeKind, "memberAdded" | "memberRemoved" | "ownerChanged">> = {
+  added: "memberAdded",
+  removed: "memberRemoved",
+  owner_changed: "ownerChanged",
+};
+
 function memberEntry(state: CollabLiveStoreState, at: number): NewActivity | null {
   const change = state.memberChange;
   const selfId = liveSelfId(state);
   if (!change || change.accountId === selfId) return null;
-  if (change.kind !== "added" && change.kind !== "removed") return null;
+  const kind = MEMBER_ENTRY_KINDS[change.kind];
+  if (!kind) return null;
   return {
-    kind: change.kind === "added" ? "memberAdded" : "memberRemoved",
+    kind,
     at,
     accountId: change.accountId,
     byAccountId: change.by,

@@ -8,7 +8,7 @@ use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use oleafly_collab::comments::{mentions_in, CommentMember};
 use oleafly_collab_protocol::crypto::b64url_decode;
-use oleafly_collab_protocol::frames::{FrameErrorCode, ServerFrame};
+use oleafly_collab_protocol::frames::{FrameErrorCode, MemberChangeKind, ServerFrame};
 use oleafly_collab_protocol::ids::{AccountId, DeviceId, SharedProjectId};
 use oleafly_collab_protocol::projects::{
     project_role_allows, PresenceState, ProjectAction, ProjectRole, ProjectStatus,
@@ -972,7 +972,14 @@ impl Session {
                             removed: None,
                         });
                     }
-                    let others = change.is_some_and(|change| change.account_id != self.account);
+                    let new_owner = change
+                        .filter(|change| change.kind == MemberChangeKind::OwnerChanged)
+                        .map(|change| change.account_id);
+                    if let Some(owner) = new_owner {
+                        self.room.owned_by(owner).await;
+                    }
+                    let others = new_owner.is_some()
+                        || change.is_some_and(|change| change.account_id != self.account);
                     if others || comments.is_some() {
                         if others {
                             self.refresh_members().await;

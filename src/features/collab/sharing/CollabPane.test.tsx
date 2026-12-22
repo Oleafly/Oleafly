@@ -463,6 +463,9 @@ describe("CollabPane", () => {
       { ...base, kind: "memberRemoved", accountId: CAROL_ID, byAccountId: ALICE_ID, name: "Carol Diaz", by: "Alice Chen", byYou: true },
       { ...base, kind: "memberRemoved", accountId: CAROL_ID, byAccountId: CAROL_ID, name: "Carol Diaz", by: "Carol Diaz" },
       { ...base, kind: "memberRemoved", accountId: CAROL_ID, byAccountId: BOB_ID, name: "", by: "" },
+      { ...base, kind: "ownerChanged", accountId: CAROL_ID, byAccountId: BOB_ID, name: "Carol Diaz", by: "Bob Smith" },
+      { ...base, kind: "ownerChanged", accountId: CAROL_ID, byAccountId: ALICE_ID, name: "Carol Diaz", by: "Alice Chen", byYou: true },
+      { ...base, kind: "ownerChanged", accountId: CAROL_ID, byAccountId: "admin", name: "Carol Diaz", by: "" },
     ]);
     render(<CollabPane />);
     const rows = within(screen.getByRole("list", { name: pane.activity })).getAllByRole("listitem");
@@ -474,6 +477,9 @@ describe("CollabPane", () => {
     expect(rows[5]).toHaveTextContent(fill(activity.memberLeft, { name: "Carol Diaz" }));
     const someone = enCollab.toolbar.unknownPerson;
     expect(rows[6]).toHaveTextContent(fill(activity.memberRemoved, { by: someone, name: someone }));
+    expect(rows[7]).toHaveTextContent(fill(activity.ownerChanged, { by: "Bob Smith", name: "Carol Diaz" }));
+    expect(rows[8]).toHaveTextContent(fill(activity.ownerChangedByYou, { name: "Carol Diaz" }));
+    expect(rows[9]).toHaveTextContent(fill(activity.ownerChangedByAdmin, { name: "Carol Diaz" }));
   });
 
   it("explains a paused account with Sign in, and ended access without it", async () => {

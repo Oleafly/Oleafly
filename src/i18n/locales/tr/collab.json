@@ -322,7 +322,10 @@
     "public_notes_off": "Bu sunucu herkese açık not bağlantılarına izin vermiyor. Bir yönetici bunları sunucu ayarlarından açabilir.",
     "too_many_pages": "Bu sunucunun izin verdiği kadar herkese açık sayfanız var. Birinin yayımını geri çekip yeniden deneyin.",
     "page_too_large": "Bu not yayımlanamayacak kadar büyük. Bazı görselleri kaldırıp yeniden deneyin.",
-    "page_taken_down": "Bir yönetici bu sayfayı yayından kaldırdı, bu yüzden sayfa yeniden yayına alınana kadar bu not tekrar yayımlanamaz."
+    "page_taken_down": "Bir yönetici bu sayfayı yayından kaldırdı, bu yüzden sayfa yeniden yayına alınana kadar bu not tekrar yayımlanamaz.",
+    "owner_active": "Bu projenin sahibi etkin, bu yüzden projeyi yalnızca sahibi devredebilir.",
+    "new_owner_unavailable": "Bu kişi projenin sahibi olamaz. Projeden etkin olan ve konuk olmayan birini seçin.",
+    "new_owner_full": "Bu kişi zaten bu sunucunun izin verdiği kadar projeye sahip veya o kadar depolama alanı kullanıyor."
   },
   "liveElsewhere": {
     "cli": "Bu proje komut satırında, {{pid}} numaralı işlemde canlı olarak açık. Canlı düzenlemeyi orada durdurun, sonra yeniden deneyin."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} paylaşılan bir projenin sahibi. {{name}} askıdayken onu başka kimse yönetemez.",
         "suspendMany": "{{name}} kişisinin sahibi olduğu paylaşılan projeler: {{number}}. {{name}} askıdayken onları başka kimse yönetemez.",
         "removeOne": "{{name}} paylaşılan bir projenin sahibi. {{name}} kaldırıldıktan sonra onu başka kimse yönetemez.",
-        "removeMany": "{{name}} kişisinin sahibi olduğu paylaşılan projeler: {{number}}. {{name}} kaldırıldıktan sonra onları başka kimse yönetemez."
+        "removeMany": "{{name}} kişisinin sahibi olduğu paylaşılan projeler: {{number}}. {{name}} kaldırıldıktan sonra onları başka kimse yönetemez.",
+        "reassign": "Ardından bir yönetici, Projeler bölümünde her projenin kişileri arasından yeni bir sahip seçebilir."
       },
       "removeConfirm": {
         "title": "{{name}} bu sunucudan kaldırılsın mı?",
@@ -525,7 +529,8 @@
         "notePublished": "Bir notu herkese açık bir bağlantıda yayımladı",
         "noteUnpublished": "Bir notun yayımını geri çekti",
         "noteTakenDown": "Yayımlanmış bir notu yayından kaldırdı",
-        "noteRestored": "Yayımlanmış bir notu yeniden yayına aldı"
+        "noteRestored": "Yayımlanmış bir notu yeniden yayına aldı",
+        "projectOwnerChanged": "Bir projenin sahibini değiştirdi"
       },
       "details": {
         "project": "Proje: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Yönetici konsolundan",
         "settingOn": "{{setting}}: açık",
         "settingOff": "{{setting}}: kapalı",
-        "note": "Not: {{title}}"
+        "note": "Not: {{title}}",
+        "previousOwner": "Önceki sahip: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Erişim günlüğü",
       "description": "Sunucu, bu projeyi kimin açtığını, projeye kimin katıldığını veya kopyasını kimin indirdiğini, hangi cihazdan ve ne zaman olduğunu not eder. Bu listeyi yalnızca siz, Canlı iş birliği panelinde görürsünüz."
+    },
+    "transfer": {
+      "button": "Sahipliği devret",
+      "title": "{{name}} projesinin sahipliği devredilsin mi?",
+      "description": "Yeni sahip kişi ekleyip kaldırabilir, rolleri ve ayarları değiştirebilir ve paylaşımı durdurabilir. Siz projede düzenleyen olarak kalırsınız.",
+      "nobody": "Burada henüz bu projenin sahibi olabilecek kimse yok. Önce {{server}} üzerinde hesabı olan birini ekleyin. Konuklar proje sahibi olamaz.",
+      "confirm": "Sahipliği devret"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}}, {{name}} kişisini sahip yaptı",
+    "ownerChangedByYou": "{{name}} kişisini sahip yaptınız",
+    "ownerChangedByAdmin": "Bir yönetici {{name}} kişisini sahip yaptı"
   },
   "mergeReview": {
     "title": "Siz yokken birleştirilen değişiklikler",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Herkes projeyi eşitlemeyi bırakır ve kendi kopyasını saklar. Siz geri yüklemezseniz sunucu arşivlenen projeleri bir süre sonra siler.",
         "confirm": "Projeyi arşivle"
       },
-      "adminOnly": "Projeleri yalnızca yöneticiler arşivleyebilir veya geri yükleyebilir."
+      "adminOnly": "Projeleri yalnızca yöneticiler arşivleyebilir veya geri yükleyebilir.",
+      "owner": {
+        "change": "Sahibi değiştir",
+        "changeNamed": "{{title}} projesinin sahibini değiştir",
+        "title": "{{title}} projesinin sahibi değiştirilsin mi?",
+        "description": "{{owner}} askıya alındı veya kaldırıldı, bu yüzden bu projeyi kimse yönetemiyor. Yeni sahip kişi ekleyip kaldırabilir, rolleri değiştirebilir ve paylaşımı durdurabilir. Sahibi değiştirmek size projeye erişim vermez. {{owner}} geri dönerse düzenleyen olur.",
+        "nobody": "Bu projede sahibi olabilecek kimse yok. Yalnızca konuk olmayan etkin üyeler sahip olabilir.",
+        "confirm": "Sahibi değiştir"
+      }
     },
     "checks": {
       "description": "Bu bilgisayardan sunucuya olan bağlantıyı denetleyin."
@@ -1565,5 +1589,10 @@
     "refresh": "Kaynaktan yenile",
     "refreshing": "Yenileniyor",
     "refusedWith": "Overleaf dosyayı yenileyemedi: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Kişiler yükleniyor…",
+    "loadFailed": "Oleafly bu projedeki kişileri yükleyemedi.",
+    "choose": "Yeni sahip"
   }
 }

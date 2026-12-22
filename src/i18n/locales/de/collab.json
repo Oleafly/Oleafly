@@ -322,7 +322,10 @@
     "public_notes_off": "Dieser Server erlaubt keine öffentlichen Links zu Notizen. Ein Admin kann sie in den Einstellungen des Servers einschalten.",
     "too_many_pages": "Sie haben so viele öffentliche Seiten, wie dieser Server erlaubt. Heben Sie die Veröffentlichung einer Seite auf und versuchen Sie es dann erneut.",
     "page_too_large": "Diese Notiz ist zu groß zum Veröffentlichen. Entfernen Sie einige Bilder und versuchen Sie es dann erneut.",
-    "page_taken_down": "Ein Admin hat diese Seite gesperrt. Diese Notiz kann erst wieder veröffentlicht werden, wenn die Seite wieder freigegeben ist."
+    "page_taken_down": "Ein Admin hat diese Seite gesperrt. Diese Notiz kann erst wieder veröffentlicht werden, wenn die Seite wieder freigegeben ist.",
+    "owner_active": "Die Person, der das Projekt gehört, ist aktiv. Nur sie kann es übertragen.",
+    "new_owner_unavailable": "Diese Person kann das Projekt nicht übernehmen. Wählen Sie jemanden aus dem Projekt, der aktiv und kein Gast ist.",
+    "new_owner_full": "Dieser Person gehören bereits so viele Projekte oder sie belegt bereits so viel Speicher, wie dieser Server erlaubt."
   },
   "liveElsewhere": {
     "cli": "Dieses Projekt ist auf der Kommandozeile in Prozess {{pid}} live. Beenden Sie dort die Live-Bearbeitung und versuchen Sie es dann erneut."
@@ -371,7 +374,8 @@
         "suspendOne": "{{name}} gehört ein geteiltes Projekt. Niemand sonst kann es verwalten, solange {{name}} gesperrt ist.",
         "suspendMany": "Geteilte Projekte, die {{name}} gehören: {{number}}. Niemand sonst kann sie verwalten, solange {{name}} gesperrt ist.",
         "removeOne": "{{name}} gehört ein geteiltes Projekt. Sobald {{name}} entfernt ist, kann niemand sonst es verwalten.",
-        "removeMany": "Geteilte Projekte, die {{name}} gehören: {{number}}. Sobald {{name}} entfernt ist, kann niemand sonst sie verwalten."
+        "removeMany": "Geteilte Projekte, die {{name}} gehören: {{number}}. Sobald {{name}} entfernt ist, kann niemand sonst sie verwalten.",
+        "reassign": "Ein Admin kann danach unter Projekte einen neuen Inhaber aus den Personen jedes Projekts wählen."
       },
       "removeConfirm": {
         "title": "{{name}} von diesem Server entfernen?",
@@ -525,7 +529,8 @@
         "notePublished": "Hat eine Notiz unter einem öffentlichen Link veröffentlicht",
         "noteUnpublished": "Hat die Veröffentlichung einer Notiz aufgehoben",
         "noteTakenDown": "Hat eine veröffentlichte Notiz gesperrt",
-        "noteRestored": "Hat eine veröffentlichte Notiz wieder freigegeben"
+        "noteRestored": "Hat eine veröffentlichte Notiz wieder freigegeben",
+        "projectOwnerChanged": "Hat den Inhaber eines Projekts geändert"
       },
       "details": {
         "project": "Projekt: {{title}}",
@@ -560,7 +565,8 @@
         "byAdmin": "Über die Admin-Konsole",
         "settingOn": "{{setting}}: an",
         "settingOff": "{{setting}}: aus",
-        "note": "Notiz: {{title}}"
+        "note": "Notiz: {{title}}",
+        "previousOwner": "Vorheriger Inhaber: {{name}}"
       }
     },
     "email": {
@@ -702,6 +708,13 @@
     "accessLog": {
       "label": "Zugriffsprotokoll",
       "description": "Der Server notiert, wer dieses Projekt öffnet, ihm beitritt oder eine Kopie herunterlädt, mit Gerät und Uhrzeit. Nur Sie sehen diese Liste, im Bereich Live-Zusammenarbeit."
+    },
+    "transfer": {
+      "button": "Inhaberschaft übertragen",
+      "title": "Inhaberschaft von {{name}} übertragen?",
+      "description": "Der neue Inhaber kann Personen hinzufügen und entfernen, Rollen und Einstellungen ändern und das Teilen beenden. Sie bleiben als Bearbeiter im Projekt.",
+      "nobody": "Noch kann hier niemand das Projekt übernehmen. Fügen Sie zuerst jemanden mit einem Konto auf {{server}} hinzu. Gäste können keine Projekte besitzen.",
+      "confirm": "Inhaberschaft übertragen"
     }
   },
   "sync": {
@@ -881,7 +894,10 @@
         "typst": "Typst",
         "pandoc": "Pandoc"
       }
-    }
+    },
+    "ownerChanged": "{{by}} hat {{name}} zum Inhaber gemacht",
+    "ownerChangedByYou": "Sie haben {{name}} zum Inhaber gemacht",
+    "ownerChangedByAdmin": "Ein Admin hat {{name}} zum Inhaber gemacht"
   },
   "mergeReview": {
     "title": "Während Ihrer Abwesenheit zusammengeführte Änderungen",
@@ -1075,7 +1091,15 @@
         "descriptionLater": "Das Projekt wird für alle nicht mehr abgeglichen, und alle behalten ihre eigene Kopie. Der Server löscht archivierte Projekte nach einer Weile, wenn Sie sie nicht wiederherstellen.",
         "confirm": "Projekt archivieren"
       },
-      "adminOnly": "Nur Admins können Projekte archivieren oder wiederherstellen."
+      "adminOnly": "Nur Admins können Projekte archivieren oder wiederherstellen.",
+      "owner": {
+        "change": "Inhaber ändern",
+        "changeNamed": "Inhaber von {{title}} ändern",
+        "title": "Inhaber von {{title}} ändern?",
+        "description": "{{owner}} ist gesperrt oder entfernt, daher kann niemand dieses Projekt verwalten. Der neue Inhaber kann Personen hinzufügen und entfernen, Rollen ändern und das Teilen beenden. Durch den Wechsel erhalten Sie selbst keinen Zugriff auf das Projekt. Kommt {{owner}} zurück, ist die Person Bearbeiter.",
+        "nobody": "Niemand in diesem Projekt kann es übernehmen. Das können nur aktive Mitglieder, die keine Gäste sind.",
+        "confirm": "Inhaber ändern"
+      }
     },
     "checks": {
       "description": "Prüfen Sie die Verbindung von diesem Computer zum Server."
@@ -1565,5 +1589,10 @@
     "refresh": "Aus Quelle aktualisieren",
     "refreshing": "Wird aktualisiert",
     "refusedWith": "Overleaf konnte die Datei nicht aktualisieren: {{message}}"
+  },
+  "newOwner": {
+    "loading": "Personen werden geladen…",
+    "loadFailed": "Oleafly konnte die Personen in diesem Projekt nicht laden.",
+    "choose": "Neuer Inhaber"
   }
 }

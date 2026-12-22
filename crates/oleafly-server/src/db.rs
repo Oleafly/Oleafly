@@ -11,10 +11,10 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, Transactio
 
 use crate::error::ServerError;
 
-pub const SCHEMA_VERSION: i64 = 21;
+pub const SCHEMA_VERSION: i64 = 22;
 pub const SERVER_ID_KEY: &str = "server_id";
 pub const SETUP_CODE_HASH_KEY: &str = "setup_code_hash";
-const MIGRATIONS: [&str; 21] = [
+const MIGRATIONS: [&str; 22] = [
     include_str!("../migrations/0001_core.sql"),
     include_str!("../migrations/0002_projects.sql"),
     include_str!("../migrations/0003_email.sql"),
@@ -36,6 +36,7 @@ const MIGRATIONS: [&str; 21] = [
     include_str!("../migrations/0019_published_notes.sql"),
     include_str!("../migrations/0020_chat_mentions.sql"),
     include_str!("../migrations/0021_role_rechecks.sql"),
+    include_str!("../migrations/0022_former_owners.sql"),
 ];
 
 const READERS: usize = 4;
@@ -422,7 +423,7 @@ mod tests {
     use super::*;
     use rusqlite::params;
 
-    const TABLES: [&str; 35] = [
+    const TABLES: [&str; 36] = [
         "access_tokens",
         "account_emails",
         "account_uploads",
@@ -444,6 +445,7 @@ mod tests {
         "pending_removals",
         "project_access_log",
         "project_blobs",
+        "project_former_owners",
         "project_grants",
         "project_outputs",
         "project_peers",

@@ -82,6 +82,8 @@ describe("local grammar fallback", () => {
     ]);
     typo.actions?.[0].apply(editor, typo.from, typo.to);
     expect(editor.state.doc.toString()).toBe("We receive the the data.");
+    found[1].actions?.[0].apply(editor, found[1].from, found[1].to);
+    expect(editor.state.doc.toString()).toBe("We receive the data.");
   });
 
   it("resolves the project when ignoring a word and skips it without a project", async () => {

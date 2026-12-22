@@ -1,0 +1,247 @@
+[
+  {
+    "name": "noun-verb",
+    "format": "latex",
+    "text": "An action action is needed."
+  },
+  {
+    "name": "article",
+    "format": "latex",
+    "text": "We compare the the results."
+  },
+  {
+    "name": "three-in-a-row",
+    "format": "latex",
+    "text": "It shows the the the end."
+  },
+  {
+    "name": "capital-then-lower",
+    "format": "latex",
+    "text": "Results results are shown."
+  },
+  {
+    "name": "capital-twice",
+    "format": "latex",
+    "text": "Results Results are shown."
+  },
+  {
+    "name": "across-a-line-break",
+    "format": "latex",
+    "text": "We test the model\nmodel on new data."
+  },
+  {
+    "name": "across-windows-line-break",
+    "format": "latex",
+    "text": "We test the model\r\nmodel on new data."
+  },
+  {
+    "name": "across-an-indented-line",
+    "format": "latex",
+    "text": "  We test the model\n  model on new data."
+  },
+  {
+    "name": "across-a-paragraph",
+    "format": "latex",
+    "text": "We test the model\n\nmodel choice follows."
+  },
+  {
+    "name": "several-spaces",
+    "format": "latex",
+    "text": "We test the model    model here."
+  },
+  {
+    "name": "punctuation-between",
+    "format": "latex",
+    "text": "We use data, data and more data. Data are new."
+  },
+  {
+    "name": "quotes-between",
+    "format": "latex",
+    "text": "The word ``model'' model, and (model) model."
+  },
+  {
+    "name": "latex-section-title",
+    "format": "latex",
+    "text": "\\section{Data}\nData are listed below."
+  },
+  {
+    "name": "latex-optional-item",
+    "format": "latex",
+    "text": "\\item[Model] Model choice matters."
+  },
+  {
+    "name": "latex-table-cells",
+    "format": "latex",
+    "text": "yes & data & data \\\\ data & model \\\\"
+  },
+  {
+    "name": "latex-bold-second",
+    "format": "latex",
+    "text": "See the \\textbf{the} cat."
+  },
+  {
+    "name": "latex-inside-braces",
+    "format": "latex",
+    "text": "\\emph{the model model works}"
+  },
+  {
+    "name": "latex-before-a-command",
+    "format": "latex",
+    "text": "We test the model model\\cite{knuth} today."
+  },
+  {
+    "name": "latex-math-between",
+    "format": "latex",
+    "text": "We add and \\(c+d\\) and then stop."
+  },
+  {
+    "name": "latex-two-formulas",
+    "format": "latex",
+    "text": "Both $x$ $x$ are equal \\cite{a} \\cite{a} here."
+  },
+  {
+    "name": "latex-comment-between",
+    "format": "latex",
+    "text": "We test the model % note\nmodel here."
+  },
+  {
+    "name": "latex-escaped-name",
+    "format": "latex",
+    "text": "Set model model\\_id and the id\\_model model."
+  },
+  {
+    "name": "dash-before",
+    "format": "latex",
+    "text": "It holds---model model fit is good."
+  },
+  {
+    "name": "hyphenated-twice",
+    "format": "latex",
+    "text": "A state-of-the-art state-of-the-art method."
+  },
+  {
+    "name": "hyphenated-neighbour",
+    "format": "latex",
+    "text": "A well-known known fact and in in-depth work."
+  },
+  {
+    "name": "part-of-an-identifier",
+    "format": "latex",
+    "text": "Run model model2 and 3x x or a/b b and T1 T1."
+  },
+  {
+    "name": "part-of-a-path",
+    "format": "latex",
+    "text": "See model model/run and data data.csv now."
+  },
+  {
+    "name": "contraction",
+    "format": "latex",
+    "text": "We don't don't know, but it it's fine."
+  },
+  {
+    "name": "initials",
+    "format": "latex",
+    "text": "Work by J J Thomson and C C. Chang."
+  },
+  {
+    "name": "pronoun-i",
+    "format": "latex",
+    "text": "Here I I think so."
+  },
+  {
+    "name": "acronym",
+    "format": "latex",
+    "text": "The NASA NASA data."
+  },
+  {
+    "name": "set-phrases",
+    "format": "latex",
+    "text": "A log log plot of a long long run, a win win."
+  },
+  {
+    "name": "two-in-one-sentence",
+    "format": "latex",
+    "text": "An action action and a model model."
+  },
+  {
+    "name": "at-the-very-end",
+    "format": "latex",
+    "text": "We test the model model"
+  },
+  {
+    "name": "emoji-before",
+    "format": "latex",
+    "text": "Fine 🙂 we test the model model here."
+  },
+  {
+    "name": "markdown-heading-next-line",
+    "format": "markdown",
+    "text": "# Data\nData are listed below."
+  },
+  {
+    "name": "markdown-heading-blank-line",
+    "format": "markdown",
+    "text": "# Data\n\nData are listed below."
+  },
+  {
+    "name": "markdown-wrapped-line",
+    "format": "markdown",
+    "text": "We test the model\nmodel here."
+  },
+  {
+    "name": "markdown-list-items",
+    "format": "markdown",
+    "text": "- Data\n- Data\n"
+  },
+  {
+    "name": "markdown-bold-second",
+    "format": "markdown",
+    "text": "See the **the** cat."
+  },
+  {
+    "name": "markdown-inline-code",
+    "format": "markdown",
+    "text": "Use `model model` and the model model."
+  },
+  {
+    "name": "markdown-table",
+    "format": "markdown",
+    "text": "| a | b |\n| --- | --- |\n| data | data |\n"
+  },
+  {
+    "name": "markdown-inside-heading",
+    "format": "markdown",
+    "text": "## The model model\n\nText."
+  },
+  {
+    "name": "typst-heading-next-line",
+    "format": "typst",
+    "text": "= Data\nData are listed below."
+  },
+  {
+    "name": "typst-list-item",
+    "format": "typst",
+    "text": "- Data\nData are listed below."
+  },
+  {
+    "name": "typst-wrapped-line",
+    "format": "typst",
+    "text": "We test the model\nmodel here."
+  },
+  {
+    "name": "typst-inside-content",
+    "format": "typst",
+    "text": "#figure(image(\"a.png\"), caption: [A model model here.])"
+  },
+  {
+    "name": "typst-single-letter",
+    "format": "typst",
+    "text": "This is a a test."
+  },
+  {
+    "name": "typst-strong-second",
+    "format": "typst",
+    "text": "See the *the* cat."
+  }
+]
