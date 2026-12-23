@@ -85,6 +85,22 @@ async function linkedNotesBlock(): Promise<string> {
   }
 }
 
+export interface ActiveFileExcerpt {
+  readonly path: string;
+  readonly text: string;
+  readonly lines: number;
+}
+
+export function activeFileExcerpt(): ActiveFileExcerpt | null {
+  const files = useFilesStore.getState();
+  const path = files.activePath;
+  const content = path ? files.files[path]?.content : null;
+  if (!path || !content) return null;
+  const whole = content.length <= SNIPPET_CHARS;
+  const lines = whole ? content.split("\n").length : content.slice(0, SNIPPET_CHARS).split("\n").length - 1;
+  return { path, text: clip(content, SNIPPET_CHARS), lines };
+}
+
 export async function buildWorkspaceContext(): Promise<string> {
   const files = useFilesStore.getState();
   const compile = useCompileStore.getState();
@@ -99,11 +115,7 @@ export async function buildWorkspaceContext(): Promise<string> {
   };
   const view = activeContextProvider(ctx)?.id ?? "editor";
 
-  let openSnippet = "";
-  if (activePath && files.files[activePath]?.content != null) {
-    const content = files.files[activePath].content;
-    openSnippet = clip(content, SNIPPET_CHARS);
-  }
+  const openSnippet = activeFileExcerpt()?.text ?? "";
 
   const errLines = (compile.errors ?? [])
     .slice(0, MAX_ERRORS)

@@ -211,6 +211,7 @@
     "removeContext": "Gỡ {{label}}",
     "contextFailed": "Không đọc được ngữ cảnh đính kèm. Tin nhắn chưa được gửi.",
     "contextTooLarge": "Ngữ cảnh đính kèm quá dài. Hãy bớt một phần rồi thử lại.",
+    "compileErrorsContext": "Lỗi biên dịch",
     "messageAgent": "Nhắn cho {{agent}}",
     "queue": "Đưa vào hàng chờ",
     "steerHint": "Giữ {{key}} và nhấp để gửi vào lượt đang chạy",

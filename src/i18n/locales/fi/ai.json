@@ -217,6 +217,7 @@
     "removeContext": "Poista {{label}}",
     "contextFailed": "Liitettyä kontekstia ei voitu lukea. Viestiä ei lähetetty.",
     "contextTooLarge": "Liitetty konteksti on liian pitkä. Poista osa ja yritä uudelleen.",
+    "compileErrorsContext": "Käännösvirheet",
     "messageAgent": "Viesti agentille {{agent}}",
     "queue": "Lisää jonoon",
     "steerHint": "Pidä {{key}} painettuna ja napsauta, niin viesti ohjataan käynnissä olevaan vuoroon",

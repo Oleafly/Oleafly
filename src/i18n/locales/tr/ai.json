@@ -217,6 +217,7 @@
     "removeContext": "{{label}} öğesini kaldır",
     "contextFailed": "Eklenen bağlam okunamadı. Mesaj gönderilmedi.",
     "contextTooLarge": "Eklenen bağlam çok uzun. Bir kısmını kaldırıp yeniden deneyin.",
+    "compileErrorsContext": "Derleme hataları",
     "messageAgent": "{{agent}} için ileti yaz",
     "queue": "İletiyi sıraya al",
     "steerHint": "Çalışan tura göndermek için {{key}} tuşunu basılı tutup tıklayın",

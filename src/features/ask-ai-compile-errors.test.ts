@@ -3,6 +3,8 @@ import type { CompileError } from "@/lib/tauri";
 
 const mocks = vi.hoisted(() => ({
   errors: [] as CompileError[],
+  open: {} as Record<string, { content: string }>,
+  disk: {} as Record<string, string>,
   ensure: vi.fn(async () => true),
   handoff: vi.fn(),
 }));
@@ -10,16 +12,49 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/store/compile", () => ({
   useCompileStore: { getState: () => ({ errors: mocks.errors }) },
 }));
+vi.mock("@/store/files", () => ({
+  useFilesStore: { getState: () => ({ files: mocks.open }) },
+}));
+vi.mock("@/lib/tauri", () => ({
+  readFileContent: vi.fn((_projectId: string, path: string) =>
+    path in mocks.disk ? Promise.resolve(mocks.disk[path]) : Promise.reject(new Error(`missing ${path}`)),
+  ),
+}));
+vi.mock("@/i18n", () => ({ i18n: { t: () => "Compile errors" } }));
 vi.mock("@/features/assistant-handoff", () => ({
   ensureAiProviderOrOpenSettings: mocks.ensure,
   handoffToAssistant: mocks.handoff,
 }));
 
-import { askAiAboutCompileErrors } from "./ask-ai-compile-errors";
+import { COMPILE_ERRORS_CONTEXT } from "@/lib/assistant-profile";
+import { type ComposerContextItem, expandComposerContext } from "@/lib/composer-context";
+import { askAiAboutCompileErrors, COMPILE_FIX_REQUEST } from "./ask-ai-compile-errors";
 
-function prompt(): string {
+const LATEX = [
+  "\\begin{equation}",
+  "  \\frac{\\partial u}{\\partial t} = \\alpha \\frac{\\partial^2 u}{\\partial x^2,",
+  "  \\label{eq:heat}",
+  "\\end{equation}",
+  "\\begin{itemize}",
+  "  \\item The series converges.",
+  "  \\item The scheme is stable.",
+  "  \\item Both agree.",
+  "",
+  "\\section{Conclusion}",
+].join("\n");
+
+interface HandedOff {
+  prompt: string;
+  options: { autoSend: boolean; context: ComposerContextItem[] };
+  text: string;
+}
+
+async function handedOff(): Promise<HandedOff> {
   expect(mocks.handoff).toHaveBeenCalledOnce();
-  return mocks.handoff.mock.calls[0][0] as string;
+  const [prompt, options] = mocks.handoff.mock.calls[0] as [string, HandedOff["options"]];
+  const expanded = await expandComposerContext("project-1", options.context);
+  expect(expanded).toHaveLength(1);
+  return { prompt, options, text: expanded[0].text };
 }
 
 describe("askAiAboutCompileErrors", () => {
@@ -27,9 +62,57 @@ describe("askAiAboutCompileErrors", () => {
     mocks.handoff.mockClear();
     mocks.ensure.mockClear();
     mocks.errors = [];
+    mocks.open = {};
+    mocks.disk = {};
   });
 
-  it("passes the Typst position, source excerpt and hints to the assistant", async () => {
+  it("hands the errors over as one compile errors item with no typed prompt", async () => {
+    mocks.errors = [{ line: 2, file: "main.tex", message: "Opening brace is not closed", kind: "error", explanation: null }];
+    mocks.open = { "main.tex": { content: LATEX } };
+    await askAiAboutCompileErrors();
+    const { prompt, options } = await handedOff();
+    expect(prompt).toBe("");
+    expect(options.autoSend).toBe(false);
+    expect(options.context).toEqual([
+      expect.objectContaining({ kind: COMPILE_ERRORS_CONTEXT, label: "Compile errors" }),
+    ]);
+  });
+
+  it("puts the source lines around a LaTeX error under it, from the open buffer, with more lines after it than before", async () => {
+    mocks.errors = [
+      { line: 2, file: "./main.tex", message: "Opening brace is not closed", kind: "error", explanation: null },
+      { line: 5, file: "main.tex", message: "Unclosed environment \\begin{itemize}", kind: "error", explanation: null },
+    ];
+    mocks.open = { "main.tex": { content: LATEX } };
+    await askAiAboutCompileErrors();
+    const { text } = await handedOff();
+    expect(text.split("\n")[0]).toBe(COMPILE_FIX_REQUEST);
+    expect(text).toContain(
+      [
+        "- ./main.tex:2: Opening brace is not closed",
+        "      1 | \\begin{equation}",
+        "    > 2 |   \\frac{\\partial u}{\\partial t} = \\alpha \\frac{\\partial^2 u}{\\partial x^2,",
+        "      3 |   \\label{eq:heat}",
+        "      4 | \\end{equation}",
+      ].join("\n"),
+    );
+    expect(text).toContain(
+      [
+        "- main.tex:5: Unclosed environment \\begin{itemize}",
+        "       3 |   \\label{eq:heat}",
+        "       4 | \\end{equation}",
+        "    >  5 | \\begin{itemize}",
+        "       6 |   \\item The series converges.",
+        "       7 |   \\item The scheme is stable.",
+        "       8 |   \\item Both agree.",
+        "       9 | ",
+        "      10 | \\section{Conclusion}",
+      ].join("\n"),
+    );
+    expect(text).not.toMatch(/recompile until|verify the resulting document/);
+  });
+
+  it("reads a closed Typst file from disk and marks the error columns with hints", async () => {
     mocks.errors = [
       {
         line: 3,
@@ -53,24 +136,45 @@ describe("askAiAboutCompileErrors", () => {
         source_line: '#set text(font: "x")',
       },
     ];
+    mocks.disk = { "chapters/intro.typ": "= Intro\n\nHello #foo world.\n" };
     await askAiAboutCompileErrors();
-    const text = prompt();
+    const { text } = await handedOff();
     expect(text).toContain("- chapters/intro.typ:3:8: unknown variable: foo");
-    expect(text).toContain("    3 | Hello #foo world.\n      |        ^^^");
     expect(text).toContain("    hint: if you meant to display multiple letters as is");
+    expect(text).toContain("    > 3 | Hello #foo world.\n        |        ^^^");
     expect(text).not.toContain("unknown font family");
-    expect(mocks.handoff.mock.calls[0][1]).toEqual({ autoSend: false });
   });
 
-  it("keeps the LaTeX format for errors without columns", async () => {
+  it("falls back to the compiler's own excerpt when the file cannot be read", async () => {
     mocks.errors = [
-      { line: 42, file: "main.tex", message: "Undefined control sequence.", kind: "error", explanation: null },
+      {
+        line: 3,
+        file: "chapters/intro.typ",
+        message: "unknown variable: foo",
+        kind: "error",
+        explanation: null,
+        column: 8,
+        end_column: 11,
+        source_line: "Hello #foo world.",
+      },
+    ];
+    await askAiAboutCompileErrors();
+    const { text } = await handedOff();
+    expect(text).toContain("    3 | Hello #foo world.\n      |        ^^^");
+  });
+
+  it("keeps errors without a position and points at the log when nothing was parsed", async () => {
+    mocks.errors = [
+      { line: 42, file: "main.md", message: "Pandoc failed.", kind: "error", explanation: null },
       { line: null, file: null, message: "Emergency stop.", kind: "error", explanation: null },
     ];
     await askAiAboutCompileErrors();
-    const text = prompt();
-    expect(text).toContain("- main.tex:42: Undefined control sequence.\n- Emergency stop.");
-    expect(text).not.toContain(" | ");
+    expect((await handedOff()).text).toContain("- main.md:42: Pandoc failed.\n- Emergency stop.");
+
+    mocks.handoff.mockClear();
+    mocks.errors = [];
+    await askAiAboutCompileErrors();
+    expect((await handedOff()).text).toContain("Read the log with get_log.");
   });
 
   it("does nothing until an AI provider is configured", async () => {

@@ -241,9 +241,7 @@ function phaseRank(phase: string): number {
   return phase === "other" ? PHASE_ORDER.length + 1 : PHASE_ORDER.length;
 }
 
-export function skillCatalogPrompt(skills: readonly SkillEntry[]): string {
-  const enabled = enabledSkills(skills);
-  if (enabled.length === 0) return "";
+function skillsByPhase(enabled: readonly SkillEntry[]): [string, SkillEntry[]][] {
   const byPhase = new Map<string, SkillEntry[]>();
   for (const skill of enabled) {
     const phase = phaseKey(skill);
@@ -251,12 +249,19 @@ export function skillCatalogPrompt(skills: readonly SkillEntry[]): string {
     if (group) group.push(skill);
     else byPhase.set(phase, [skill]);
   }
-  const phases = Array.from(byPhase.keys()).sort((left, right) => {
+  return Array.from(byPhase.entries()).sort(([left], [right]) => {
     const rank = phaseRank(left) - phaseRank(right);
     return rank !== 0 ? rank : left.localeCompare(right);
   });
-  const blocks = phases.map((phase) => {
-    const entries = (byPhase.get(phase) ?? []).map((skill) =>
+}
+
+export function skillCatalogPrompt(skills: readonly SkillEntry[], opts?: { compact?: boolean }): string {
+  const enabled = enabledSkills(skills);
+  if (enabled.length === 0) return "";
+  const compact = opts?.compact === true;
+  const blocks = skillsByPhase(enabled).map(([phase, group]) => {
+    if (compact) return `${phase}: ${group.map((skill) => skill.id.slice(0, 100)).join(", ")}`;
+    const entries = group.map((skill) =>
       JSON.stringify({
         id: skill.id.slice(0, 100),
         name: skill.name.slice(0, 100),
@@ -267,16 +272,22 @@ export function skillCatalogPrompt(skills: readonly SkillEntry[]): string {
     return `## ${phase}\n${entries.join("\n")}`;
   });
   const loopEnabled = enabled.some((skill) => skill.id === RESEARCH_LOOP_SKILL_ID);
-  const rules = [
-    loopEnabled
-      ? `For any research task that spans more than one step, call load_skill with "${RESEARCH_LOOP_SKILL_ID}" first and follow the handoffs it names.`
-      : "For any research task that spans more than one step, load the skill for the stage you are starting before you do the work.",
-    "Load the skill that matches the phase you are about to start, then follow it.",
-    "Never say you are using a skill before you have loaded it with load_skill.",
-    "Vendored skills ship reference files and scripts. Read a listed file with read_skill_file, and run a script through run_command using the absolute dir that load_skill reports.",
-  ];
+  const loopRule = loopEnabled
+    ? `For any research task that spans more than one step, call load_skill with "${RESEARCH_LOOP_SKILL_ID}" first and follow the handoffs it names.`
+    : "For any research task that spans more than one step, load the skill for the stage you are starting before you do the work.";
+  const rules = compact
+    ? [loopRule, "Never say you are using a skill before you have loaded it with load_skill."]
+    : [
+        loopRule,
+        "Load the skill that matches the phase you are about to start, then follow it.",
+        "Never say you are using a skill before you have loaded it with load_skill.",
+        "Vendored skills ship reference files and scripts. Read a listed file with read_skill_file, and run a script through run_command using the absolute dir that load_skill reports.",
+      ];
   const ruleLines = rules.map((rule) => `- ${rule}`).join("\n");
-  return `Research workflow map. Oleafly runs research writing as a loop: research, then authoring, then figures, then review, then submission, then communication, with tooling skills available at any stage. The skills enabled for this run are grouped below by phase.
+  const intro = compact
+    ? "Skills enabled for this run, by phase. Before work a skill covers, call load_skill with its id and follow it."
+    : "Research workflow map. Oleafly runs research writing as a loop: research, then authoring, then figures, then review, then submission, then communication, with tooling skills available at any stage. The skills enabled for this run are grouped below by phase.";
+  return `${intro}
 <enabled_skills>
 ${blocks.join("\n")}
 </enabled_skills>
@@ -470,6 +481,7 @@ export function createLoadSkillTools(
   skills: readonly SkillEntry[],
   requestedIds: readonly string[] = [],
   aliases?: Record<ResearchToolAlias, string | null>,
+  opts?: { compact?: boolean },
 ): ToolSet {
   const available = runSkillsFor(skills, requestedIds);
   if (available.length === 0) return {};
@@ -511,7 +523,7 @@ export function createLoadSkillTools(
         additionalProperties: false,
         required: ["id", "path"],
         properties: {
-          id: {
+          id: opts?.compact ? { type: "string", description: "The id of a skill loaded with load_skill." } : {
             type: "string",
             enum: ids,
           },

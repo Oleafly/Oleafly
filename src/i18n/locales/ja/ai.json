@@ -211,6 +211,7 @@
     "removeContext": "{{label}} を外す",
     "contextFailed": "添付したコンテキストを読み込めませんでした。メッセージは送信されていません。",
     "contextTooLarge": "添付したコンテキストが長すぎます。一部を削除してもう一度お試しください。",
+    "compileErrorsContext": "コンパイルエラー",
     "messageAgent": "{{agent}} へのメッセージ",
     "queue": "キューに追加",
     "steerHint": "{{key}} を押しながらクリックすると、実行中のやり取りに差し込みます",

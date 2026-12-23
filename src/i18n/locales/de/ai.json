@@ -217,6 +217,7 @@
     "removeContext": "{{label}} entfernen",
     "contextFailed": "Der angehängte Kontext konnte nicht gelesen werden. Die Nachricht wurde nicht gesendet.",
     "contextTooLarge": "Der angehängte Kontext ist zu lang. Kürzen Sie ihn und versuchen Sie es erneut.",
+    "compileErrorsContext": "Kompilierfehler",
     "messageAgent": "Nachricht an {{agent}}",
     "queue": "Nachricht einreihen",
     "steerHint": "Halten Sie {{key}} gedrückt und klicken Sie, um die Nachricht in den laufenden Beitrag zu senden",

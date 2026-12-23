@@ -223,6 +223,7 @@
     "removeContext": "Retirer {{label}}",
     "contextFailed": "Impossible de lire le contexte joint. Le message n’a pas été envoyé.",
     "contextTooLarge": "Le contexte joint est trop long. Retirez-en une partie et réessayez.",
+    "compileErrorsContext": "Erreurs de compilation",
     "messageAgent": "Écrire à {{agent}}",
     "queue": "Mettre le message en attente",
     "steerHint": "Maintenez {{key}} et cliquez pour l'intégrer au tour en cours",

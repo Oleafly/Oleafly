@@ -254,12 +254,14 @@ vi.mock("@/lib/log", () => ({
 }));
 
 vi.mock("@/lib/ai-context", () => ({
+  activeFileExcerpt: () => null,
   buildWorkspaceContext: (...args: unknown[]) => mocks.buildWorkspaceContext(...args),
 }));
 
 vi.mock("@/lib/ai-rag", () => ({
   formatRagContext: () => "",
   retrieveProjectChunks: (...args: unknown[]) => mocks.retrieveProjectChunks(...args),
+  withoutRepeatedChunks: (chunks: unknown) => chunks,
 }));
 
 vi.mock("@/lib/usage-report", async (importOriginal) => ({
@@ -3162,6 +3164,63 @@ describe("ChatCore key-less custom providers", () => {
   });
 });
 
+describe("ChatCore local model requests", () => {
+  function configureLocal(baseURL = "http://localhost:13305/v1") {
+    mocks.getConfig.mockResolvedValue({
+      ai_provider: "lemonade",
+      ai_model: "Qwen3.5-4B-GGUF",
+      ai_api_key: "",
+      ai_keys: {},
+      ai_provider_models: {
+        lemonade: [{ id: "Qwen3.5-4B-GGUF", name: "Qwen3.5-4B-GGUF", enabled: true, source: "fetched" }],
+      },
+      ai_model_probes: {},
+      ai_custom_providers: [{ id: "lemonade", name: "Lemonade", baseURL, keyOptional: true }],
+      ai_system_prompt: "",
+      ai_personas: [],
+    });
+  }
+
+  function toolNames(index: number): string[] {
+    return Object.keys(mocks.runs[index].options.tools).sort();
+  }
+
+  it("leaves figure tools out of a plain turn on a model served from this computer", async () => {
+    configureLocal();
+    await renderChat();
+    sendFromComposer("Tighten the introduction");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    expect(toolNames(0)).toEqual(["read_file", "update_todos"]);
+    expect(mocks.runs[0].options.system).toContain("not loaded for this turn");
+    expect(mocks.runs[0].options.system).toContain("figure drawing");
+    expect(mocks.runs[0].options.system).not.toContain("verify_citation");
+    await completeRun(0, "Done.");
+  });
+
+  it("loads figure tools when the local turn asks for a figure", async () => {
+    configureLocal("http://192.168.1.20:8080/v1");
+    await renderChat();
+    sendFromComposer("Draw a figure of the rod");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    expect(toolNames(0)).toEqual(["insert_figure", "load_image", "preview_figure", "read_file", "update_todos"]);
+    expect(mocks.runs[0].options.system).toContain("not loaded for this turn, to keep the request small for a local model: linked research folders.");
+    await completeRun(0, "Done.");
+  });
+
+  it("keeps every tool for a hosted custom provider", async () => {
+    configureLocal("https://gateway.example.com/v1");
+    await renderChat();
+    sendFromComposer("Tighten the introduction");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    expect(toolNames(0)).toContain("preview_figure");
+    expect(mocks.runs[0].options.system).not.toContain("not loaded for this turn");
+    await completeRun(0, "Done.");
+  });
+});
+
 describe("ChatCore context chips", () => {
   const note = { id: "note:n1", kind: "test-note", refId: "n1", label: "Note on page 2" };
   const expand = vi.fn();
@@ -3201,6 +3260,36 @@ describe("ChatCore context chips", () => {
     await waitFor(() => expect(rendered.queryByTestId("composer-context-chip")).toBeNull());
     expect(composerDraft()).toBeUndefined();
     await completeRun(0, "Fixed.");
+  });
+
+  it("sends a compile errors chip as a lean turn that compiles once", async () => {
+    const errors = { id: "compileErrors:e1", kind: "compileErrors", refId: "e1", label: "Compile errors" };
+    const expandErrors = vi.fn((_projectId: string, refIds: readonly string[]) =>
+      Promise.resolve(
+        refIds.map((refId) => ({ refId, path: null, heading: "Compile errors", text: "- main.tex:3: Missing $ inserted." })),
+      ),
+    );
+    const unregisterErrors = registerComposerContextKind("compileErrors", { expand: expandErrors });
+    try {
+      const rendered = await renderChat();
+      const { projectId, activeId } = { ...useFilesStore.getState(), ...useChatsStore.getState() };
+      act(() => useComposerDrafts.getState().addContext(builtinComposerId(projectId, activeId), [errors]));
+      await rendered.findByTestId("composer-context-chip");
+      fireEvent.click(rendered.getByRole("button", { name: enAi.composer.send }));
+      await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+      const run = mocks.runs[0].options;
+      expect(Object.keys(run.tools)).toEqual(["read_file"]);
+      expect(run.system).toContain("call compile once");
+      expect(run.system).not.toContain("Agentic workflow");
+      expect(run.system).not.toContain("Live workspace context");
+      expect(mocks.buildWorkspaceContext).not.toHaveBeenCalled();
+      expect(mocks.retrieveProjectChunks).not.toHaveBeenCalled();
+      expect(lastUserContent(0)).toBe("Compile errors:\n```\n- main.tex:3: Missing $ inserted.\n```");
+      await completeRun(0, "Fixed.");
+    } finally {
+      unregisterErrors();
+    }
   });
 
   it("appends the context after the typed text and lets a chip be removed before sending", async () => {

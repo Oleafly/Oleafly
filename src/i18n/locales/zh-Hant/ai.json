@@ -211,6 +211,7 @@
     "removeContext": "移除 {{label}}",
     "contextFailed": "無法讀取附加的上下文，訊息未傳送。",
     "contextTooLarge": "附加的上下文太長，請刪掉一部分後再試。",
+    "compileErrorsContext": "編譯錯誤",
     "messageAgent": "傳送訊息給 {{agent}}",
     "queue": "將訊息排入佇列",
     "steerHint": "按住 {{key}} 並按一下，即可將訊息送入正在執行的輪次",

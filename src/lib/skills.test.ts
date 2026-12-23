@@ -342,6 +342,41 @@ describe("progressive skill disclosure", () => {
     expect(prompt).toContain("read_skill_file");
   });
 
+  it("lists only ids by phase in the compact catalog for a local model", () => {
+    const skills = [
+      skill({
+        id: "oleafly-research-loop",
+        name: "Research loop",
+        description: "Entry point for research writing.",
+        phase: "research",
+        enabled: true,
+      }),
+      skill({ id: "scientific-writing", name: "Scientific writing", description: "Draft a section.", phase: "authoring", enabled: true }),
+      skill({ id: "paper-lookup", name: "Paper lookup", description: "Find a paper.", phase: "research", enabled: true }),
+    ];
+    const prompt = skillCatalogPrompt(skills, { compact: true });
+
+    expect(prompt).toContain("research: oleafly-research-loop, paper-lookup\nauthoring: scientific-writing");
+    expect(prompt).not.toContain("Draft a section.");
+    expect(prompt).not.toContain("Research workflow map");
+    expect(prompt).toContain('call load_skill with "oleafly-research-loop" first');
+    expect(prompt.length).toBeLessThan(skillCatalogPrompt(skills).length / 2);
+  });
+
+  it("drops the repeated id list from read_skill_file in compact mode only", () => {
+    const skills = [skill({ id: "proof-review", enabled: true })];
+    const idSchema = (compact: boolean) =>
+      (createLoadSkillTools(skills, [], undefined, { compact }).read_skill_file.inputSchema as {
+        properties: { id: { enum?: string[] } };
+      }).properties.id;
+    expect(idSchema(false).enum).toEqual(["proof-review"]);
+    expect(idSchema(true).enum).toBeUndefined();
+    const load = createLoadSkillTools(skills, [], undefined, { compact: true }).load_skill.inputSchema as {
+      properties: { id: { enum?: string[] } };
+    };
+    expect(load.properties.id.enum).toEqual(["proof-review"]);
+  });
+
   it("caps a long description at 400 characters", () => {
     const prompt = skillCatalogPrompt([
       skill({ id: "wordy", description: "x".repeat(600), enabled: true }),

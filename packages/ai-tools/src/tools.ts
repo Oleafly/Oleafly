@@ -199,6 +199,23 @@ function occurrenceCount(text: string, needle: string, replaceAll: boolean): num
   return count;
 }
 
+function collapsedBackslashes(text: string): string {
+  return text.replaceAll("\\\\", "\\");
+}
+
+function matchedEdit(
+  original: string,
+  find: string,
+  replace: string,
+  replaceAll: boolean,
+): { find: string; replace: string; count: number } | null {
+  const count = occurrenceCount(original, find, replaceAll);
+  if (count > 0) return { find, replace, count };
+  const collapsed = collapsedBackslashes(find);
+  if (collapsed === find || occurrenceCount(original, collapsed, true) !== 1) return null;
+  return { find: collapsed, replace: collapsedBackslashes(replace), count: 1 };
+}
+
 export const declined = (tool: string, message = "The user declined this change.") => ({
   message,
   declined: true as const,
@@ -577,19 +594,20 @@ export function createOleaflyTools(
         additionalProperties: false,
       },
       execute: async (input) => {
-        const { path, find, replace, replace_all } = input as {
+        const { path, find: asked, replace: given, replace_all } = input as {
           path: string; find: string; replace: string; replace_all?: boolean;
         };
         const id = pid();
         if (!id) return { error: "No project open" };
-        if (!find) return { error: "find must not be empty" };
+        if (!asked) return { error: "find must not be empty" };
         try {
           await prepareMutation(id);
           const original = await readFileContent(id, path);
-          const count = occurrenceCount(original, find, !!replace_all);
-          if (count === 0) {
+          const edit = matchedEdit(original, asked, given, !!replace_all);
+          if (!edit) {
             return { error: "find string not found in file", path };
           }
+          const { find, replace, count } = edit;
           const outputChars = original.length + count * (replace.length - find.length);
           if (!Number.isSafeInteger(outputChars) || outputChars > MAX_MUTATION_BYTES) {
             return { error: `Replacement output exceeds the ${MAX_MUTATION_BYTES / (1024 * 1024)} MiB write limit.` };

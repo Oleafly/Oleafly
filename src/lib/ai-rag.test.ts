@@ -43,6 +43,7 @@ import {
   retrieveProjectChunks,
   scoreChunk,
   tokenize,
+  withoutRepeatedChunks,
 } from "./ai-rag";
 
 function lines(count: number, body: string): string {
@@ -73,6 +74,35 @@ describe("formatRagContext", () => {
     const s = formatRagContext(chunks);
     expect(s).toContain("main.tex:1-10");
     expect(s).toContain("Introduction");
+  });
+});
+
+describe("withoutRepeatedChunks", () => {
+  function chunk(path: string, startLine: number, endLine: number, score = 1): RagChunk {
+    const text = Array.from({ length: endLine - startLine + 1 }, (_, index) => `line ${startLine + index}`).join("\n");
+    return { path, startLine, endLine, text, score };
+  }
+
+  it("drops chunks the active file excerpt already shows", () => {
+    expect(withoutRepeatedChunks([chunk("main.tex", 1, 40)], { path: "main.tex", lines: 62 })).toEqual([]);
+  });
+
+  it("keeps only the lines past the excerpt and past chunks already kept", () => {
+    const kept = withoutRepeatedChunks(
+      [chunk("main.tex", 33, 72), chunk("main.tex", 1, 40), chunk("intro.tex", 1, 5)],
+      { path: "main.tex", lines: 62 },
+    );
+    expect(kept).toEqual([chunk("main.tex", 63, 72), chunk("intro.tex", 1, 5)]);
+  });
+
+  it("merges overlapping chunks of one file without an excerpt", () => {
+    const kept = withoutRepeatedChunks([chunk("a.tex", 10, 20), chunk("a.tex", 15, 30), chunk("a.tex", 12, 18)], null);
+    expect(kept).toEqual([chunk("a.tex", 10, 20), chunk("a.tex", 21, 30)]);
+  });
+
+  it("keeps a partly covered chunk whole when its text does not line up with its range", () => {
+    const odd = { ...chunk("a.tex", 10, 20), text: "one long line" };
+    expect(withoutRepeatedChunks([odd], { path: "a.tex", lines: 12 })).toEqual([odd]);
   });
 });
 

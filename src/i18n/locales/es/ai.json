@@ -223,6 +223,7 @@
     "removeContext": "Quitar {{label}}",
     "contextFailed": "No se pudo leer el contexto adjunto. El mensaje no se envió.",
     "contextTooLarge": "El contexto adjunto es demasiado largo. Quita una parte e inténtalo de nuevo.",
+    "compileErrorsContext": "Errores de compilación",
     "messageAgent": "Mensaje para {{agent}}",
     "queue": "Poner en cola",
     "steerHint": "Mantén {{key}} y haz clic para enviarlo al turno en marcha",

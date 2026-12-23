@@ -11,10 +11,10 @@ import {
   LOCAL_TOOLS_PROVIDER,
   MATHPIX_TOOLS_MODEL,
   MATHPIX_TOOLS_PROVIDER,
-  ollamaModelIsRemote,
   ollamaModelSeesImages,
   visionCapable,
 } from "./tools-choice";
+import { ollamaModelIsRemote } from "@/lib/local-model";
 
 /** A CLI agent that has run shows what it offered. One that hasn't is listed
  * with its own default model. One known not to read images, or that can't be

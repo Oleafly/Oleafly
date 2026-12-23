@@ -305,6 +305,47 @@ describe("replace_in_file", () => {
     expect(host.prepareExternalMutation).not.toHaveBeenCalled();
   });
 
+  it("reads doubled backslashes as single ones when only that version matches, once", async () => {
+    const source = "\\frac{\\partial^2 u}{\\partial x^2,\n\\label{eq:heat}";
+    const confirm = vi.fn<ConfirmFn>(() => Promise.resolve(true));
+    const { host, files } = makeHost({ "a.tex": source });
+    const result = await createOleaflyTools(host, { confirm }).replace_in_file.execute({
+      path: "a.tex",
+      find: "\\frac{\\\\partial^2 u}{\\\\partial x^2,",
+      replace: "\\frac{\\\\partial^2 u}{\\\\partial x^2},",
+    });
+    expect(result).toEqual({ success: true, path: "a.tex", replacements: 1 });
+    expect(files.get("a.tex")).toBe("\\frac{\\partial^2 u}{\\partial x^2},\n\\label{eq:heat}");
+    expect(confirm.mock.calls[0][0].diff).toEqual({
+      path: "a.tex",
+      oldText: source,
+      newText: "\\frac{\\partial^2 u}{\\partial x^2},\n\\label{eq:heat}",
+    });
+  });
+
+  it("keeps an exact match with a real double backslash as it is", async () => {
+    const { host, files } = makeHost({ "a.tex": "a & b \\\\\nc & d \\\\" });
+    const result = await createOleaflyTools(host).replace_in_file.execute({
+      path: "a.tex",
+      find: "a & b \\\\",
+      replace: "a & B \\\\",
+    });
+    expect(result).toEqual({ success: true, path: "a.tex", replacements: 1 });
+    expect(files.get("a.tex")).toBe("a & B \\\\\nc & d \\\\");
+  });
+
+  it("does not guess when the version with single backslashes matches more than once", async () => {
+    const { host } = makeHost({ "a.tex": "\\alpha + \\alpha" });
+    expect(
+      await createOleaflyTools(host).replace_in_file.execute({
+        path: "a.tex",
+        find: "\\\\alpha",
+        replace: "\\\\beta",
+      }),
+    ).toEqual({ error: "find string not found in file", path: "a.tex" });
+    expect(host.writeFileContent).not.toHaveBeenCalled();
+  });
+
   it("errors without asking when the find string is absent", async () => {
     const confirm = vi.fn<ConfirmFn>(async () => true);
     const { host } = makeHost({ "a.tex": "abc" });

@@ -217,6 +217,7 @@
     "removeContext": "Remove {{label}}",
     "contextFailed": "Could not read the attached context. The message was not sent.",
     "contextTooLarge": "The attached context is too long. Remove some and try again.",
+    "compileErrorsContext": "Compile errors",
     "messageAgent": "Message {{agent}}",
     "queue": "Queue message",
     "steerHint": "Hold {{key}} and click to send it into the running turn",

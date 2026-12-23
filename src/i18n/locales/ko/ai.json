@@ -211,6 +211,7 @@
     "removeContext": "{{label}} 빼기",
     "contextFailed": "첨부한 컨텍스트를 읽을 수 없습니다. 메시지를 보내지 않았습니다.",
     "contextTooLarge": "첨부한 컨텍스트가 너무 깁니다. 일부를 제거하고 다시 시도하세요.",
+    "compileErrorsContext": "컴파일 오류",
     "messageAgent": "{{agent}}에게 메시지 보내기",
     "queue": "메시지 대기열에 추가",
     "steerHint": "{{key}} 키를 누른 채 클릭하면 실행 중인 차례에 바로 보냅니다",
