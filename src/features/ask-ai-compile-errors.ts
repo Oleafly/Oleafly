@@ -12,7 +12,6 @@ import { type CompileError, readFileContent } from "@/lib/tauri";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 
-const MAX_ERRORS = 8;
 const BEFORE = 2;
 const AFTER = 5;
 const MAX_LINE_CHARS = 400;
@@ -155,7 +154,7 @@ export async function askAiAboutCompileErrors() {
   const errors = useCompileStore
     .getState()
     .errors.filter((error) => error.kind === "error")
-    .slice(0, MAX_ERRORS);
+    .slice(0, 8);
   handoffToAssistant("", { autoSend: false, context: [compileErrorsItem(errors)] });
 }
 
