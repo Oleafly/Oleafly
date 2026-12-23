@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { RenderCache } from "@/components/ui/render-cache";
 import { describeError } from "@/lib/app-error";
 import { renderTypstSnippet } from "@/lib/tauri";
+import { TYPST_MATH_BOUNDS } from "@oleafly/editor/typst-math-render";
 import { convertLatexMath } from "@oleafly/editor/latex-to-typst-math";
 
 export function CopyLatexLabel({
@@ -132,7 +133,7 @@ export function typstEquationSource(input: string, display: boolean, theme: "lig
   const body = input.trim();
   const fill = theme === "dark" ? "#ffffff" : "#000000";
   const math = display ? `$ ${body} $` : `$${body}$`;
-  return `#set text(fill: rgb("${fill}"), size: ${TYPST_PREVIEW_SIZE}pt)\n${math}`;
+  return `#set text(fill: rgb("${fill}"), size: ${TYPST_PREVIEW_SIZE}pt, ${TYPST_MATH_BOUNDS})\n${math}`;
 }
 
 export function typstEquationImageUrl(svg: string): string {

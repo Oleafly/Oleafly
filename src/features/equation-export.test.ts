@@ -452,7 +452,10 @@ describe("Typst equations", () => {
       diagnostics: [],
     });
     await saveEquationAsSvg();
-    expect(mocks.renderTypst).toHaveBeenCalledExactlyOnceWith({ source: "$ pi r^2 $", format: "svg" });
+    expect(mocks.renderTypst).toHaveBeenCalledExactlyOnceWith({
+      source: '#set text(top-edge: "bounds", bottom-edge: "bounds")\n$ pi r^2 $',
+      format: "svg",
+    });
     const [, encoded] = mocks.writeBytes.mock.calls[0];
     expect(Buffer.from(encoded, "base64").toString("utf8")).toBe(TYPST_SVG);
     expect(mocks.successUnique).toHaveBeenCalledWith(expect.any(String), "Equation SVG saved", expect.anything());
@@ -468,7 +471,7 @@ describe("Typst equations", () => {
     });
     await saveEquationAsPng();
     expect(mocks.renderTypst).toHaveBeenLastCalledWith({
-      source: '#set page(fill: rgb("#ffffff"))\n$x^2$',
+      source: '#set text(top-edge: "bounds", bottom-edge: "bounds")\n#set page(fill: rgb("#ffffff"))\n$x^2$',
       format: "png",
       ppi: 288,
     });
@@ -478,7 +481,11 @@ describe("Typst equations", () => {
     );
 
     await saveEquationAsPng(2, null);
-    expect(mocks.renderTypst).toHaveBeenLastCalledWith({ source: "$x^2$", format: "png", ppi: 192 });
+    expect(mocks.renderTypst).toHaveBeenLastCalledWith({
+      source: '#set text(top-edge: "bounds", bottom-edge: "bounds")\n$x^2$',
+      format: "png",
+      ppi: 192,
+    });
   });
 
   it("explains a Typst error with the compiler's own message", async () => {

@@ -103,7 +103,10 @@ describe("EquationToolView Typst mode", () => {
 
     fireEvent.click(screen.getByText(equation.downloadSvg));
     await act(async () => undefined);
-    expect(mocks.renderTypstSnippet).toHaveBeenCalledWith({ source: "$ frac(a, b) $", format: "svg" });
+    expect(mocks.renderTypstSnippet).toHaveBeenCalledWith({
+      source: '#set text(top-edge: "bounds", bottom-edge: "bounds")\n$ frac(a, b) $',
+      format: "svg",
+    });
     expect(mocks.downloadBlob).toHaveBeenCalledWith(expect.any(Blob), "equation.svg");
 
     fireEvent.click(screen.getByText(equation.downloadPng));

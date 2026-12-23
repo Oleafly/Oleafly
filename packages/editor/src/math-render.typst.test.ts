@@ -47,8 +47,12 @@ afterEach(() => {
 
 describe("typstMathSnippet", () => {
   it("sets the text colour and size and keeps the equation delimiters", () => {
-    expect(typstMathSnippet(" a + b ", THEME)).toBe('#set text(fill: rgb("#112233"), size: 10.5pt)\n$ a + b $');
-    expect(typstMathSnippet("x^2", THEME)).toBe('#set text(fill: rgb("#112233"), size: 10.5pt)\n$x^2$');
+    expect(typstMathSnippet(" a + b ", THEME)).toBe(
+      '#set text(fill: rgb("#112233"), size: 10.5pt, top-edge: "bounds", bottom-edge: "bounds")\n$ a + b $',
+    );
+    expect(typstMathSnippet("x^2", THEME)).toBe(
+      '#set text(fill: rgb("#112233"), size: 10.5pt, top-edge: "bounds", bottom-edge: "bounds")\n$x^2$',
+    );
   });
 
   it("never lets an unexpected colour into the source", () => {

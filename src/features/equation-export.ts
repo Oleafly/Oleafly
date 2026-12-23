@@ -2,6 +2,7 @@ import { enclosingMathEnvironment } from "@/components/editor/cm/hover-math";
 import { activeSelectionText } from "@/components/editor/selection-text";
 import { getEditorView } from "@oleafly/editor";
 import { typstAutolinkEnd } from "@oleafly/editor/typst-syntax";
+import { TYPST_MATH_BOUNDS } from "@oleafly/editor/typst-math-render";
 import {
   renderTypstSnippet,
   revealInDir,
@@ -271,7 +272,7 @@ export class TypstEquationError extends Error {
 }
 
 async function renderTypstEquation(request: TypstSnippetRequest) {
-  const result = await renderTypstSnippet(request);
+  const result = await renderTypstSnippet({ ...request, source: `#set text(${TYPST_MATH_BOUNDS})\n${request.source}` });
   if (result.status === "failed") throw new TypstEquationError(result.diagnostics);
   return result.image;
 }

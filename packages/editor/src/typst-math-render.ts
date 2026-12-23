@@ -2,6 +2,8 @@ import { editorMessage } from "./messages";
 
 export const MAX_EXPRESSION_INPUT = 8_192;
 
+export const TYPST_MATH_BOUNDS = 'top-edge: "bounds", bottom-edge: "bounds"';
+
 export type TypstMathOutcome =
   | { status: "rendered"; svg: string }
   | { status: "failed"; message: string };
@@ -54,7 +56,7 @@ function typstThemeSize(size: number): number {
 
 export function typstMathSnippet(body: string, theme: TypstMathTheme): string {
   const color = TYPST_COLOR.test(theme.color) ? theme.color.toLowerCase() : TYPST_FALLBACK_COLOR;
-  return `#set text(fill: rgb("${color}"), size: ${typstThemeSize(theme.size)}pt)\n$${body}$`;
+  return `#set text(fill: rgb("${color}"), size: ${typstThemeSize(theme.size)}pt, ${TYPST_MATH_BOUNDS})\n$${body}$`;
 }
 
 function typstCacheKey(body: string, theme: TypstMathTheme): string {

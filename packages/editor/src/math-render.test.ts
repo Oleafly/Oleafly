@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import katex from "katex";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MathDelimiter, MathExpression } from "./math-source";
 import { mountMathPreview, renderMathExpression, renderMathSource } from "./math-render";
@@ -143,12 +144,57 @@ describe("renderMathExpression limits", () => {
     expect(again).toEqual(first);
   });
 
-  it("keeps colour styling and drops presentation attributes KaTeX output does not need", () => {
-    const colored = renderMathExpression(String.raw`\textcolor{red}{x}`, false);
-    expect(colored.html).toContain("color:red");
-    const boxed = renderMathExpression(String.raw`\boxed{x}`, false);
-    expect(boxed.status).toBe("ready");
-    expect(boxed.html).not.toContain("notation=");
+});
+
+function withTidyStyles(html: string): string {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  for (const element of template.content.querySelectorAll("[style]")) {
+    const declarations = (element.getAttribute("style") ?? "")
+      .split(";")
+      .filter((declaration) => declaration.includes(":"))
+      .map((declaration) => declaration.split(":").map((part) => part.trim()).join(":"));
+    element.setAttribute("style", declarations.join(";"));
+  }
+  return template.innerHTML;
+}
+
+describe("renderMathExpression sanitizing", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["an accent over a bold letter", String.raw`\hat{\mathbf{x}}_0`, false],
+    ["every math accent", String.raw`\bar{x}\tilde{y}\vec{v}\dot{x}\ddot{x}\check{c}\breve{u}\acute{e}\grave{a}\mathring{A}`, false],
+    ["text accents", String.raw`\text{\AA \'e \^o \~n}`, false],
+    ["poor man's bold", String.raw`\pmb{x}`, false],
+    ["a raised rule", String.raw`x\rule[1ex]{1em}{1pt}x`, false],
+    ["a boxed formula", String.raw`\boxed{E=mc^2}`, false],
+    ["a coloured frame", String.raw`\fcolorbox{red}{yellow}{x}`, false],
+    ["coloured text", String.raw`\textcolor{red}{x}`, false],
+    ["column rules", String.raw`\begin{array}{c|c:c}a&b&c\\\hline d&e&f\end{array}`, true],
+    ["a line break with extra space", String.raw`a\\[1em]b`, false],
+    ["a commutative diagram", String.raw`\begin{CD}A @>a>> B\\@VbVV @AAcA\\C @= D\end{CD}`, true],
+    ["sized delimiters", String.raw`\Big(x\Big)`, false],
+    ["a small integral", String.raw`\smallint f`, false],
+    ["a line break in text", String.raw`\text{a\newline b}`, false],
+    ["an angle mark", String.raw`\angl{n}`, false],
+  ])("keeps every style and attribute KaTeX writes for %s", (_name, body, display) => {
+    const katexRender = vi.spyOn(katex, "renderToString");
+    const result = renderMathExpression(body, display);
+    expect(result.status).toBe("ready");
+    expect(result.html).toBe(withTidyStyles(katexRender.mock.results[0]?.value));
+  });
+
+  it("strips markup KaTeX never writes", () => {
+    vi.spyOn(katex, "renderToString").mockReturnValueOnce(
+      '<span class="katex" style="left:1em;cursor:pointer" onclick="steal()"><img src="x" onerror="steal()"><a href="https://example.com">link</a><span style="background:url(x)">t</span></span>',
+    );
+    expect(renderMathExpression(String.raw`\untrustedmarkup`, false)).toEqual({
+      status: "ready",
+      html: '<span class="katex" style="left:1em">link<span>t</span></span>',
+    });
   });
 });
 

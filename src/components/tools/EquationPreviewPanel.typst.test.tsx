@@ -88,8 +88,12 @@ describe("EquationPreviewPanel in Typst mode", () => {
 
 describe("typstEquationSource", () => {
   it("colours the text for the preview backdrop and keeps display spacing", () => {
-    expect(typstEquationSource(" x ", true, "dark")).toBe('#set text(fill: rgb("#ffffff"), size: 15pt)\n$ x $');
-    expect(typstEquationSource("x", false, "light")).toBe('#set text(fill: rgb("#000000"), size: 15pt)\n$x$');
+    expect(typstEquationSource(" x ", true, "dark")).toBe(
+      '#set text(fill: rgb("#ffffff"), size: 15pt, top-edge: "bounds", bottom-edge: "bounds")\n$ x $',
+    );
+    expect(typstEquationSource("x", false, "light")).toBe(
+      '#set text(fill: rgb("#000000"), size: 15pt, top-edge: "bounds", bottom-edge: "bounds")\n$x$',
+    );
   });
 });
 
