@@ -217,6 +217,7 @@
     "removeContext": "Fjern {{label}}",
     "contextFailed": "Kunne ikke lese den vedlagte konteksten. Meldingen ble ikke sendt.",
     "contextTooLarge": "Den vedlagte konteksten er for lang. Fjern noe og prøv igjen.",
+    "compileErrorsContext": "Kompileringsfeil",
     "messageAgent": "Skriv til {{agent}}",
     "queue": "Sett meldingen i kø",
     "steerHint": "Hold inne {{key}} og klikk for å sende den inn i runden som pågår",

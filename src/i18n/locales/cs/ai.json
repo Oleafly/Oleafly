@@ -229,6 +229,7 @@
     "removeContext": "Odebrat {{label}}",
     "contextFailed": "Připojený kontext se nepodařilo načíst. Zpráva nebyla odeslána.",
     "contextTooLarge": "Připojený kontext je příliš dlouhý. Část odeberte a zkuste to znovu.",
+    "compileErrorsContext": "Chyby kompilace",
     "messageAgent": "Zpráva pro {{agent}}",
     "queue": "Zařadit do fronty",
     "steerHint": "Podržte {{key}} a kliknutím zprávu odešlete do probíhajícího tahu",

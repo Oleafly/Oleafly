@@ -170,6 +170,48 @@ export async function retrieveProjectChunks(
   );
 }
 
+function uncoveredRun(start: number, end: number, taken: readonly (readonly [number, number])[]): [number, number] | null {
+  let best: [number, number] | null = null;
+  let runStart: number | null = null;
+  for (let line = start; line <= end + 1; line += 1) {
+    const free = line <= end && !taken.some(([from, to]) => line >= from && line <= to);
+    if (free && runStart === null) runStart = line;
+    if (!free && runStart !== null) {
+      if (!best || line - 1 - runStart > best[1] - best[0]) best = [runStart, line - 1];
+      runStart = null;
+    }
+  }
+  return best;
+}
+
+export function withoutRepeatedChunks(
+  chunks: readonly RagChunk[],
+  shown: { readonly path: string; readonly lines: number } | null,
+): RagChunk[] {
+  const taken = new Map<string, [number, number][]>();
+  if (shown && shown.lines > 0) taken.set(shown.path, [[1, shown.lines]]);
+  const kept: RagChunk[] = [];
+  for (const chunk of chunks) {
+    const ranges = taken.get(chunk.path) ?? [];
+    const run = uncoveredRun(chunk.startLine, chunk.endLine, ranges);
+    if (!run) continue;
+    const lines = chunk.text.split("\n");
+    const whole = run[0] === chunk.startLine && run[1] === chunk.endLine;
+    const trimmable = lines.length === chunk.endLine - chunk.startLine + 1;
+    const next = whole || !trimmable
+      ? chunk
+      : {
+          ...chunk,
+          startLine: run[0],
+          endLine: run[1],
+          text: lines.slice(run[0] - chunk.startLine, run[1] - chunk.startLine + 1).join("\n"),
+        };
+    kept.push(next);
+    taken.set(chunk.path, [...ranges, [next.startLine, next.endLine]]);
+  }
+  return kept;
+}
+
 export function formatRagContext(chunks: RagChunk[]): string {
   if (!chunks.length) return "";
   const blocks = chunks.map(

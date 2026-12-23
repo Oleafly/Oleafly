@@ -217,6 +217,7 @@
     "removeContext": "Ta bort {{label}}",
     "contextFailed": "Det bifogade sammanhanget kunde inte läsas. Meddelandet skickades inte.",
     "contextTooLarge": "Den bifogade kontexten är för lång. Ta bort en del och försök igen.",
+    "compileErrorsContext": "Kompileringsfel",
     "messageAgent": "Meddelande till {{agent}}",
     "queue": "Köa meddelandet",
     "steerHint": "Håll ned {{key}} och klicka för att skicka in det i den pågående turen",

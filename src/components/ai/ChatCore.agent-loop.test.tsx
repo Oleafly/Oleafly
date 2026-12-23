@@ -252,12 +252,14 @@ vi.mock("@/lib/log", () => ({
 }));
 
 vi.mock("@/lib/ai-context", () => ({
+  activeFileExcerpt: () => null,
   buildWorkspaceContext: (...args: unknown[]) => mocks.buildWorkspaceContext(...args),
 }));
 
 vi.mock("@/lib/ai-rag", () => ({
   formatRagContext: () => "",
   retrieveProjectChunks: (...args: unknown[]) => mocks.retrieveProjectChunks(...args),
+  withoutRepeatedChunks: (chunks: unknown) => chunks,
 }));
 
 vi.mock("@/lib/skills", async (importOriginal) => ({

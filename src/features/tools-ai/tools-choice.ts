@@ -7,6 +7,7 @@ import {
 } from "@oleafly/ai-core";
 import { i18n } from "@/i18n";
 import { CLI_AGENT_PREFIX } from "@/lib/ai-route";
+import { isLoopbackHost, ollamaModelIsRemote, parsedHost } from "@/lib/local-model";
 import { DEFAULT_OLLAMA_HOST, type OllamaModelInfo } from "@/lib/ollama";
 import type { AppConfig, ModelMetadata, ToolsModelChoice } from "@/lib/tauri";
 import { ocrProfileFor } from "./ocr-profiles";
@@ -49,47 +50,12 @@ export function ollamaModelSeesImages(info: OllamaModelInfo): boolean {
 
 export const OLLAMA_CLOUD_NAME = "Ollama Cloud";
 
-/** Whether an Ollama model runs on Ollama's servers rather than here:
- * Ollama says so, or the model's tag does ("qwen3-vl:235b-cloud",
- * "minimax-m2:cloud"). */
-export function ollamaModelIsRemote(info: Pick<OllamaModelInfo, "name" | "remote">): boolean {
-  if (info.remote) return true;
-  const name = info.name.trim().toLowerCase();
-  const colon = name.lastIndexOf(":");
-  const base = colon >= 0 ? name.slice(0, colon) : name;
-  const tag = colon >= 0 ? name.slice(colon + 1) : "";
-  return tag === "cloud" || tag.endsWith("-cloud") || base.endsWith("-cloud");
-}
-
 export function disabledModels(cfg: AppConfig, providerId: string): ReadonlySet<string> {
   return new Set(
     (cfg.ai_provider_models?.[providerId] ?? [])
       .filter((model) => model.enabled === false)
       .map((model) => model.id),
   );
-}
-
-function withScheme(host: string): string {
-  return /^[a-z][a-z\d+.-]*:\/\//i.test(host) ? host : `http://${host}`;
-}
-
-function parsedHost(host: string): URL | null {
-  const trimmed = host.trim();
-  if (!trimmed) return null;
-  try {
-    return new URL(withScheme(trimmed));
-  } catch {
-    return null;
-  }
-}
-
-export function isLoopbackHost(host: string): boolean {
-  const url = parsedHost(host);
-  if (!url) return false;
-  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (hostname === "localhost" || hostname.endsWith(".localhost")) return true;
-  if (hostname === "::1" || hostname === "0:0:0:0:0:0:0:1" || hostname === "0.0.0.0") return true;
-  return /^127(?:\.\d{1,3}){3}$/.test(hostname);
 }
 
 function hostLabel(host: string): string {

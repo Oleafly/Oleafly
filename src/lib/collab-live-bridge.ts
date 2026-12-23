@@ -289,6 +289,10 @@ export function useOverleafLinkedFiles(projectId: string | null): readonly Overl
 const linkedAt = (live: LiveBackendState, projectId: string | null, path: string | null) =>
   path !== null && overleafLive(live, projectId) ? (live.linked.find((file) => file.path === path) ?? null) : null;
 
+export function projectOnOverleaf(projectId: string | null): boolean {
+  return overleafLive(useLiveBackend.getState(), projectId);
+}
+
 export function overleafLinkedAt(projectId: string | null, path: string | null): OverleafLinkedFile | null {
   return linkedAt(useLiveBackend.getState(), projectId, path);
 }

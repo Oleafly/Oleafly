@@ -223,6 +223,7 @@
     "removeContext": "Elimină {{label}}",
     "contextFailed": "Contextul atașat nu a putut fi citit. Mesajul nu a fost trimis.",
     "contextTooLarge": "Contextul atașat este prea lung. Elimină o parte și încearcă din nou.",
+    "compileErrorsContext": "Erori de compilare",
     "messageAgent": "Mesaj pentru {{agent}}",
     "queue": "Pune mesajul în coadă",
     "steerHint": "Ține apăsat {{key}} și dă clic ca să-l trimiți în schimbul în curs",

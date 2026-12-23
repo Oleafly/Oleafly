@@ -38,7 +38,7 @@ vi.mock("@/lib/log", async (importOriginal) => ({
 
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 import { useSettingsStore } from "@/store/settings";
-import { buildWorkspaceContext } from "./ai-context";
+import { activeFileExcerpt, buildWorkspaceContext } from "./ai-context";
 
 type Def = { kind: string; name: string; level?: number; file?: string; line?: number };
 type Use = { kind: string; name: string };
@@ -74,6 +74,27 @@ beforeEach(() => {
 afterEach(() => {
   registry.contextProviders.length = 0;
   useSettingsStore.setState({ notes: false });
+});
+
+describe("activeFileExcerpt", () => {
+  it("counts the lines a short active file shows in full", () => {
+    state.files = { ...state.files, activePath: "main.tex", files: { "main.tex": { content: "a\nb\nc" } } };
+    expect(activeFileExcerpt()).toEqual({ path: "main.tex", text: "a\nb\nc", lines: 3 });
+  });
+
+  it("counts only the complete lines of a clipped file", () => {
+    const content = Array.from({ length: 400 }, (_, index) => `line ${String(index).padStart(3, "0")}`).join("\n");
+    state.files = { ...state.files, activePath: "long.tex", files: { "long.tex": { content } } };
+    const excerpt = activeFileExcerpt();
+    expect(excerpt?.lines).toBe(Math.floor(2500 / 9));
+    expect(excerpt?.text).toContain("[truncated");
+  });
+
+  it("has nothing for no active file or an empty one", () => {
+    expect(activeFileExcerpt()).toBeNull();
+    state.files = { ...state.files, activePath: "empty.tex", files: { "empty.tex": { content: "" } } };
+    expect(activeFileExcerpt()).toBeNull();
+  });
 });
 
 describe("buildWorkspaceContext", () => {

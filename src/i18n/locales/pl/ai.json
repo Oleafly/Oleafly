@@ -229,6 +229,7 @@
     "removeContext": "Usuń {{label}}",
     "contextFailed": "Nie udało się odczytać dołączonego kontekstu. Wiadomość nie została wysłana.",
     "contextTooLarge": "Dołączony kontekst jest za długi. Usuń jego część i spróbuj ponownie.",
+    "compileErrorsContext": "Błędy kompilacji",
     "messageAgent": "Wiadomość do {{agent}}",
     "queue": "Dodaj do kolejki",
     "steerHint": "Przytrzymaj {{key}} i kliknij, aby wysłać wiadomość do trwającej tury",

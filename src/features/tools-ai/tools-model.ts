@@ -13,7 +13,6 @@ import {
   LOCAL_TOOLS_PROVIDER,
   MATHPIX_TOOLS_PROVIDER,
   ollamaCloudDestination,
-  ollamaModelIsRemote,
   ollamaModelSeesImages,
   toolsAgentId,
   toolsChoice,
@@ -24,6 +23,7 @@ import {
   visionCapable,
   type ToolsDestination,
 } from "./tools-choice";
+import { ollamaModelIsRemote } from "@/lib/local-model";
 
 export type ToolsTask = "image" | "equation-text";
 

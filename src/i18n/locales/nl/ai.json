@@ -217,6 +217,7 @@
     "removeContext": "{{label}} verwijderen",
     "contextFailed": "De bijgevoegde context kon niet worden gelezen. Het bericht is niet verzonden.",
     "contextTooLarge": "De bijgevoegde context is te lang. Verwijder een deel en probeer het opnieuw.",
+    "compileErrorsContext": "Compileerfouten",
     "messageAgent": "Bericht aan {{agent}}",
     "queue": "In de wachtrij zetten",
     "steerHint": "Houd {{key}} ingedrukt en klik om het naar de lopende beurt te sturen",

@@ -7,8 +7,6 @@ import {
   describeToolsChoice,
   destinationName,
   disabledModels,
-  isLoopbackHost,
-  ollamaModelIsRemote,
   ollamaModelSeesImages,
   toolsAgentId,
   toolsChoice,
@@ -51,21 +49,6 @@ describe("Tools model choice", () => {
     });
     expect(choiceFromSelection("mathpix", "mathpix")).toEqual({ provider: "mathpix", model: "mathpix" });
   });
-
-  it.each([
-    ["http://127.0.0.1:11434", true],
-    ["http://localhost:11434/v1", true],
-    ["localhost:11434", true],
-    ["http://[::1]:11434", true],
-    ["http://0.0.0.0:11434", true],
-    ["http://127.0.0.2:11434", true],
-    ["http://ollama.localhost:11434", true],
-    ["http://192.168.1.9:11434", false],
-    ["https://ollama.example.org", false],
-    ["http://127.0.0.1.example.org", false],
-    ["not a host", false],
-    ["", false],
-  ])("isLoopbackHost(%s) is %s", (host, loopback) => expect(isLoopbackHost(host)).toBe(loopback));
 
   it("automatic local with no saved host stays on this device", () => {
     expect(toolsDestination(config())).toEqual({ kind: "device" });
@@ -210,15 +193,6 @@ describe("Tools model choice", () => {
         status: "active",
       }),
     ).toBe(true);
-  });
-
-  it("knows an Ollama Cloud model by Ollama's flag or its cloud tag", () => {
-    expect(ollamaModelIsRemote({ name: "shared-vl", remote: true })).toBe(true);
-    expect(ollamaModelIsRemote({ name: "qwen3-vl:235b-cloud" })).toBe(true);
-    expect(ollamaModelIsRemote({ name: "minimax-m2:cloud" })).toBe(true);
-    expect(ollamaModelIsRemote({ name: "GPT-OSS:120B-Cloud" })).toBe(true);
-    expect(ollamaModelIsRemote({ name: "qwen2.5vl:7b", remote: false })).toBe(false);
-    expect(ollamaModelIsRemote({ name: "wordcloud:latest" })).toBe(false);
   });
 
   it("never calls a picked Ollama Cloud model local, even with Ollama on this computer", () => {
