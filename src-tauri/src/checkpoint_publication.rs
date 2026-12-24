@@ -378,19 +378,32 @@ async fn run_publication_lane<R: tauri::Runtime>(
     }
 }
 
+/// Returns whether a newer compile has already replaced this one's PDF.
 async fn sync_compiled_pdf<R: tauri::Runtime>(
     app: &tauri::AppHandle<R>,
     request: &PublicationRequest,
-) {
-    if let Some(compiled) = request.compiled_pdf.clone() {
-        crate::pdf_sync::sync_in_background(
-            app,
-            &request.project_id,
-            &request.main_document,
-            compiled,
-        )
-        .await;
+) -> bool {
+    let Some(compiled) = request.compiled_pdf.clone() else {
+        return false;
+    };
+    crate::pdf_sync::sync_in_background(app, &request.project_id, &request.main_document, compiled)
+        .await
+}
+
+/// Returns whether this version is still the one to save. A newer compile that
+/// succeeds cancels it and saves its own, with the PDF that belongs to it. When
+/// the newer compile fails, this one goes ahead.
+async fn outlasts_newer_compile<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    cancel: &crate::state::CompileCancel,
+) -> bool {
+    use tauri::Manager as _;
+    if let Some(state) = app.try_state::<crate::state::AppState>() {
+        while !cancel.is_requested() && state.compile_lock.try_lock().is_err() {
+            tokio::time::sleep(PUBLICATION_DRAIN_POLL).await;
+        }
     }
+    !cancel.is_requested()
 }
 
 async fn publish_once<R: tauri::Runtime>(
@@ -401,9 +414,9 @@ async fn publish_once<R: tauri::Runtime>(
     emit_publication_phase(app, request, PublicationPhase::Started);
     trace_lane(&request.project_id, "lane started");
     let mut started = std::time::Instant::now();
-    let lane_started = wait_for_lane_start(cancel, PUBLICATION_START_DELAY).await;
+    let lane_started = wait_for_lane_start(cancel, PUBLICATION_START_DELAY).await
+        && (!sync_compiled_pdf(app, request).await || outlasts_newer_compile(app, cancel).await);
     let result = if lane_started {
-        sync_compiled_pdf(app, request).await;
         started = std::time::Instant::now();
         attempt_publication(request, Some(cancel)).await
     } else {
@@ -1791,6 +1804,67 @@ mod tests {
         fs::remove_file(root.join("Thesis.pdf")).unwrap();
         publish_checkpoint(&runtime, id, &root, "latexmk", "main.tex");
         assert_eq!(checkpoint_count(id), 3, "a deleted PDF is a change");
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_version_whose_pdf_is_being_replaced_gives_way_unless_the_newer_compile_fails() {
+        use tauri::Manager as _;
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let id = "newer-compile";
+        let root = crate::paths::create_project_dir(id).unwrap();
+        fs::write(root.join("project.json"), SYNCED_THESIS).unwrap();
+        fs::write(root.join("main.tex"), "text").unwrap();
+        let build = crate::paths::build_dir(id).unwrap();
+        fs::write(
+            build.join(format!("{}.pdf", crate::paths::ENTRY_STEM)),
+            b"%PDF half of the newer one",
+        )
+        .unwrap();
+        let app = tauri::test::mock_builder()
+            .manage(crate::state::AppState::default())
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let request = PublicationRequest {
+            compiled_pdf: Some(crate::pdf_sync::CompiledPdf {
+                output_id: crate::document_engine::fingerprint_compile_output(b"%PDF older"),
+                sources: Some("s1".to_owned()),
+                kind: crate::pdf_sync::SyncedOutput::Pdf,
+            }),
+            ..publication_request(id, &root, "latexmk", "main.tex")
+        };
+        let saved = || {
+            crate::paths::existing_checkpoint_store_dir(id)
+                .unwrap()
+                .map_or(0, |_| checkpoint_count(id))
+        };
+
+        for (newer_succeeds, versions) in [(true, 0), (false, 1)] {
+            let cancel = crate::state::CompileCancel::default();
+            cancel.begin();
+            publication_runtime().block_on(async {
+                let state = app.state::<crate::state::AppState>();
+                let newer_compile = state.compile_lock.lock().await;
+                let publishing = super::publish_once(app.handle(), &request, &cancel);
+                let compiling = async {
+                    tokio::time::sleep(super::PUBLICATION_START_DELAY * 2).await;
+                    assert_eq!(saved(), 0, "nothing is saved while it compiles");
+                    if newer_succeeds {
+                        cancel.request();
+                    }
+                    drop(newer_compile);
+                };
+                tokio::join!(publishing, compiling);
+            });
+            assert_eq!(
+                saved(),
+                versions,
+                "newer compile succeeds: {newer_succeeds}"
+            );
+        }
 
         std::env::remove_var("OLEAFLY_DATA_DIR");
     }

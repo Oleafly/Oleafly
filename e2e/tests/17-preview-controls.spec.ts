@@ -388,6 +388,12 @@ test("sync PDF on compiles can be turned on for one project, for new ones, and f
   const byDefault = tauriPage.getByTestId("settings-pdf-sync-default");
   const row = tauriPage.locator(SYNC_ROW);
 
+  // A failed attempt can leave the default on.
+  await openPdfSettings(tauriPage);
+  if ((await byDefault.getAttribute("aria-checked")) === "true") await byDefault.click();
+  await expect(byDefault).toHaveAttribute("aria-checked", "false");
+  await tauriPage.click('[aria-label="Close settings"]');
+
   await createCompiledProject(tauriPage, `Plain ${run}`);
   await expectSyncChecked(tauriPage, false);
   await row.click();

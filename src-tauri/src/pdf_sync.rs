@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
@@ -9,7 +9,8 @@ use sha2::{Digest, Sha256};
 use tauri::Emitter as _;
 
 use crate::project::ProjectMeta;
-use crate::project_location::ProjectLocation;
+use crate::project_availability::ProjectLocationInfo;
+use crate::project_location::{ProjectLocation, MANIFEST_FILE};
 
 const STATE_FILE: &str = "pdf-sync.json";
 const WRITTEN_EVENT: &str = "pdf-sync:written";
@@ -141,23 +142,23 @@ fn wants_sync(meta: &ProjectMeta, main_document: &str) -> bool {
     meta.main_doc == main_document && meta.pdf_sync.as_ref().is_some_and(|sync| sync.enabled)
 }
 
-fn settings_key(meta: &ProjectMeta) -> String {
-    serde_json::json!([
-        meta.engine,
-        meta.main_doc,
-        meta.tex_flavor,
-        meta.tex,
-        meta.typst,
-        meta.allow_shell_escape,
-    ])
-    .to_string()
+/// Everything the project's settings say apart from the sync itself. The first
+/// save notes the name of its PDF there, and that is no reason to build the
+/// next one.
+fn settings_key(meta: &ProjectMeta) -> Option<String> {
+    let settings = ProjectMeta {
+        pdf_sync: None,
+        ..meta.clone()
+    };
+    let fields: BTreeMap<String, serde_json::Value> =
+        serde_json::from_value(serde_json::to_value(settings).ok()?).ok()?;
+    serde_json::to_string(&fields).ok()
 }
 
-fn stamp_folder(
+fn list_folder(
     folder: &Path,
     relative: &str,
-    target: Option<&str>,
-    entries: &mut Vec<String>,
+    files: &mut BTreeMap<String, String>,
 ) -> std::io::Result<()> {
     for entry in std::fs::read_dir(folder)? {
         let entry = entry?;
@@ -171,11 +172,8 @@ fn stamp_folder(
         } else {
             format!("{relative}/{name}")
         };
-        if target == Some(child.as_str()) {
-            continue;
-        }
         if entry.file_type()?.is_dir() {
-            stamp_folder(&entry.path(), &child, target, entries)?;
+            list_folder(&entry.path(), &child, files)?;
             continue;
         }
         let metadata = entry.metadata()?;
@@ -184,30 +182,49 @@ fn stamp_folder(
             .ok()
             .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
             .map_or(0, |elapsed| elapsed.as_nanos());
-        entries.push(format!("{child}\0{}\0{modified}", metadata.len()));
+        files.insert(child, format!("{}\0{modified}", metadata.len()));
     }
     Ok(())
 }
 
-fn source_stamp(root: &Path, target: Option<&str>, settings: &str) -> Option<String> {
-    let mut entries = Vec::new();
-    stamp_folder(root, "", target, &mut entries).ok()?;
-    entries.sort();
-    let mut hasher = Sha256::new();
-    hasher.update(settings.as_bytes());
-    for entry in &entries {
-        hasher.update([0]);
-        hasher.update(entry.as_bytes());
-    }
-    Some(format!("{:x}", hasher.finalize()))
+fn project_files(root: &Path) -> Option<BTreeMap<String, String>> {
+    let mut files = BTreeMap::new();
+    list_folder(root, "", &mut files).ok()?;
+    Some(files)
 }
 
-fn stamp_for(meta: &ProjectMeta, root: &Path) -> Option<String> {
-    let target = meta.pdf_sync.as_ref().and_then(PdfSync::target);
-    source_stamp(root, target, &settings_key(meta))
+fn source_stamp(files: &BTreeMap<String, String>, skipped: &[&str], settings: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(settings.as_bytes());
+    for (name, details) in files {
+        if skipped.contains(&name.as_str()) {
+            continue;
+        }
+        hasher.update([0]);
+        hasher.update(name.as_bytes());
+        hasher.update([0]);
+        hasher.update(details.as_bytes());
+    }
+    format!("{:x}", hasher.finalize())
+}
+
+/// `settings_key` covers the project's own `project.json`. In a folder that has
+/// one of its own, the file is a source like any other.
+fn stamp_for(project_id: &str, meta: &ProjectMeta, root: &Path) -> Option<String> {
+    let files = project_files(root)?;
+    let managed = crate::project_manifest::project_root_file_is_managed(project_id, MANIFEST_FILE)
+        .unwrap_or(false)
+        .then_some(MANIFEST_FILE);
+    // A first save notes the PDF's name before it writes the file, so reading
+    // the name after listing the folder always recognizes a PDF in the list.
+    let sync = crate::project::read_meta(project_id).ok()?.pdf_sync;
+    let target = sync.as_ref().and_then(PdfSync::target);
+    let skipped: Vec<&str> = managed.into_iter().chain(target).collect();
+    Some(source_stamp(&files, &skipped, &settings_key(meta)?))
 }
 
 pub(crate) async fn plan_compile(
+    project_id: &str,
     meta: &ProjectMeta,
     main_document: &str,
     fast: bool,
@@ -216,12 +233,14 @@ pub(crate) async fn plan_compile(
     if fast || !wants_sync(meta, main_document) {
         return None;
     }
+    let project_id = project_id.to_owned();
     let meta = meta.clone();
     let root = project_dir.to_path_buf();
-    let sources = tauri::async_runtime::spawn_blocking(move || stamp_for(&meta, &root))
-        .await
-        .ok()
-        .flatten();
+    let sources =
+        tauri::async_runtime::spawn_blocking(move || stamp_for(&project_id, &meta, &root))
+            .await
+            .ok()
+            .flatten();
     Some(CompilePlan { sources })
 }
 
@@ -374,22 +393,41 @@ fn nothing_changed(
             .is_some_and(|path| root.join(path).is_file())
 }
 
+#[derive(Debug, Eq, PartialEq)]
+enum Synced {
+    Written(String),
+    Unchanged,
+    /// A newer compile has already put its own output in place.
+    Replaced,
+}
+
 pub(crate) fn sync_compiled(
     project_id: &str,
     main_document: &str,
     compiled: &CompiledPdf,
 ) -> Result<Option<String>, String> {
+    match sync_output(project_id, main_document, compiled)? {
+        Synced::Written(path) => Ok(Some(path)),
+        Synced::Unchanged | Synced::Replaced => Ok(None),
+    }
+}
+
+fn sync_output(
+    project_id: &str,
+    main_document: &str,
+    compiled: &CompiledPdf,
+) -> Result<Synced, String> {
     let meta = crate::project::read_meta(project_id)?;
     if !wants_sync(&meta, main_document) {
-        return Ok(None);
+        return Ok(Synced::Unchanged);
     }
     let location = crate::project_location::locate(project_id)?;
     let mut device = read_state(&location);
     if nothing_changed(&meta, &location.root, &device, compiled) {
-        return Ok(None);
+        return Ok(Synced::Unchanged);
     }
     let Some(bytes) = compiled_bytes(project_id, &meta, main_document, compiled)? else {
-        return Ok(None);
+        return Ok(Synced::Replaced);
     };
     let shared = crate::collab::registry::is_shared(project_id);
     let target = claim_target(
@@ -401,7 +439,7 @@ pub(crate) fn sync_compiled(
         compiled.kind,
     )?;
     if shared && !crate::collab::disk::ShareRules::load(&location.root).leaves_out(&target, false) {
-        return Ok(None);
+        return Ok(Synced::Unchanged);
     }
     match crate::project::write_synced_pdf(project_id, &target, &bytes) {
         Ok(written) => {
@@ -409,7 +447,11 @@ pub(crate) fn sync_compiled(
             device.failed = None;
             device.note_written(&target, &bytes);
             write_state(&location, &device)?;
-            Ok(written.then_some(target))
+            Ok(if written {
+                Synced::Written(target)
+            } else {
+                Synced::Unchanged
+            })
         }
         Err(error) => {
             device.failed = Some(target);
@@ -442,19 +484,29 @@ fn report<R: tauri::Runtime>(
     }
 }
 
+/// Returns whether a newer compile has already replaced this one's output.
 pub(crate) async fn sync_in_background<R: tauri::Runtime>(
     app: &tauri::AppHandle<R>,
     project_id: &str,
     main_document: &str,
     compiled: CompiledPdf,
-) {
+) -> bool {
     let id = project_id.to_owned();
     let main_document = main_document.to_owned();
     let outcome =
-        tauri::async_runtime::spawn_blocking(move || sync_compiled(&id, &main_document, &compiled))
+        tauri::async_runtime::spawn_blocking(move || sync_output(&id, &main_document, &compiled))
             .await
             .unwrap_or_else(|error| Err(error.to_string()));
-    report(app, project_id, outcome);
+    let replaced = outcome == Ok(Synced::Replaced);
+    report(
+        app,
+        project_id,
+        outcome.map(|synced| match synced {
+            Synced::Written(path) => Some(path),
+            Synced::Unchanged | Synced::Replaced => None,
+        }),
+    );
+    replaced
 }
 
 fn status(project_id: &str) -> Result<PdfSyncStatus, String> {
@@ -494,10 +546,10 @@ fn set_enabled(
     else {
         return Ok(Ok(None));
     };
-    let location = crate::project_location::locate(project_id)?;
+    // The preview may be older than the text, so the next compile always saves.
     let compiled = CompiledPdf {
         output_id,
-        sources: stamp_for(&meta, &location.root),
+        sources: None,
         kind,
     };
     Ok(sync_compiled(project_id, &meta.main_doc, &compiled))
@@ -560,8 +612,9 @@ struct SyncedProject {
 }
 
 /// Every project in the Library whose preview has the Sync toggle. A file
-/// opened on its own isn't a project, and one waiting for a checkpoint restore
-/// can't be changed until it has been opened.
+/// opened on its own isn't a project. One waiting for a checkpoint restore, or
+/// whose folder was moved or is on a drive that isn't connected, can't be
+/// changed until it opens again.
 fn projects_with_sync() -> Result<Vec<SyncedProject>, String> {
     let listed = crate::project::list_projects_blocking()?;
     Ok(listed
@@ -570,6 +623,7 @@ fn projects_with_sync() -> Result<Vec<SyncedProject>, String> {
             !project.recovery_pending
                 && !project.loose_file
                 && offers_sync(&project.kind, &project.main_doc)
+                && folder_is_there(project)
         })
         .map(|project| SyncedProject {
             enabled: crate::project::read_meta(&project.id)
@@ -578,6 +632,13 @@ fn projects_with_sync() -> Result<Vec<SyncedProject>, String> {
             name: project.name,
         })
         .collect())
+}
+
+fn folder_is_there(project: &crate::project::ProjectInfo) -> bool {
+    match project.location {
+        ProjectLocationInfo::Library => true,
+        ProjectLocationInfo::Linked { .. } => crate::project_location::locate(&project.id).is_ok(),
+    }
 }
 
 fn syncing_projects() -> Result<SyncingProjects, String> {
@@ -775,24 +836,17 @@ mod tests {
         std::fs::write(root.join("Thesis.pdf"), "pdf").unwrap();
         std::fs::create_dir(root.join(".oleafly")).unwrap();
         std::fs::write(root.join(".oleafly/state"), "a").unwrap();
-        let first = source_stamp(root, Some("Thesis.pdf"), "settings").unwrap();
+        let stamp =
+            |settings| source_stamp(&project_files(root).unwrap(), &["Thesis.pdf"], settings);
+        let first = stamp("settings");
 
         std::fs::write(root.join("Thesis.pdf"), "a longer pdf").unwrap();
         std::fs::write(root.join(".oleafly/state"), "changed").unwrap();
-        assert_eq!(
-            source_stamp(root, Some("Thesis.pdf"), "settings").unwrap(),
-            first
-        );
-        assert_ne!(
-            source_stamp(root, Some("Thesis.pdf"), "other").unwrap(),
-            first
-        );
+        assert_eq!(stamp("settings"), first);
+        assert_ne!(stamp("other"), first);
 
         std::fs::write(root.join("main.tex"), "one more").unwrap();
-        assert_ne!(
-            source_stamp(root, Some("Thesis.pdf"), "settings").unwrap(),
-            first
-        );
+        assert_ne!(stamp("settings"), first);
     }
 
     #[test]
@@ -1022,6 +1076,78 @@ mod tests {
     }
 
     #[test]
+    fn the_first_save_leaves_the_sources_unchanged_for_the_next_compile() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let project = Fixture::new("pdf-sync-first", "Thesis", SYNC_ON);
+        let stamp = || {
+            let meta = crate::project::read_meta(project.id).unwrap();
+            stamp_for(project.id, &meta, &project.root).unwrap()
+        };
+        let before = stamp();
+        let compiled = project.built(b"%PDF 10:00", &before);
+        assert_eq!(
+            project.sync(&compiled).unwrap().as_deref(),
+            Some("Thesis.pdf")
+        );
+        assert_eq!(stamp(), before);
+        let mut before_the_save = crate::project::read_meta(project.id).unwrap();
+        before_the_save.pdf_sync = None;
+        assert_eq!(
+            stamp_for(project.id, &before_the_save, &project.root).unwrap(),
+            before,
+            "a compile that read the settings just before the save"
+        );
+        let again = project.built(b"%PDF 10:01", &stamp());
+        assert_eq!(project.sync(&again).unwrap(), None);
+        assert_eq!(project.read("Thesis.pdf"), b"%PDF 10:00");
+
+        let mut meta = crate::project::read_meta(project.id).unwrap();
+        meta.engine = "tectonic".to_owned();
+        crate::project::write_meta_at(&project.root.join("project.json"), &meta).unwrap();
+        assert_ne!(stamp(), before, "another engine makes another PDF");
+    }
+
+    #[test]
+    fn a_project_json_of_the_folders_own_counts_as_a_source() {
+        let fixture = crate::trust::testing::LinkedFixture::new();
+        let (id, folder) = fixture.link("thesis");
+        std::fs::write(folder.join("main.tex"), "\\documentclass{article}").unwrap();
+        let stamp = || {
+            let meta = crate::project::read_meta(&id).unwrap();
+            stamp_for(&id, &meta, &folder).unwrap()
+        };
+        std::fs::write(folder.join("project.json"), r#"{"figures":[1]}"#).unwrap();
+        let before = stamp();
+        assert_eq!(stamp(), before);
+        std::fs::write(folder.join("project.json"), r#"{"figures":[1,2]}"#).unwrap();
+        assert_ne!(stamp(), before);
+    }
+
+    #[test]
+    fn turning_sync_on_with_an_old_preview_lets_the_next_compile_replace_it() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let project = Fixture::new("pdf-sync-stale", "Thesis", "");
+        let shown = project.built(b"%PDF before the edit", "ignored");
+        std::fs::write(project.root.join("main.tex"), "edited since").unwrap();
+        for enabled in [true, false, true] {
+            let output = Some(shown.output_id.clone());
+            set_enabled(project.id, enabled, output, false)
+                .unwrap()
+                .unwrap();
+        }
+        assert_eq!(project.read("Thesis.pdf"), b"%PDF before the edit");
+
+        let meta = crate::project::read_meta(project.id).unwrap();
+        let sources = stamp_for(project.id, &meta, &project.root).unwrap();
+        let edited = project.built(b"%PDF after the edit", &sources);
+        assert_eq!(
+            project.sync(&edited).unwrap().as_deref(),
+            Some("Thesis.pdf")
+        );
+        assert_eq!(project.read("Thesis.pdf"), b"%PDF after the edit");
+    }
+
+    #[test]
     fn with_the_default_on_a_new_project_saves_its_pdf_after_the_first_compile() {
         let _env_guard = crate::paths::data_dir_env_lock();
         let data = tempfile::tempdir().unwrap();
@@ -1145,6 +1271,31 @@ mod tests {
         assert_eq!((applied.total, applied.enabled), (1, 1));
         assert!(status(&id).unwrap().enabled);
         assert!(!folder.join("project.json").exists());
+    }
+
+    #[test]
+    fn a_folder_that_is_gone_does_not_count_or_get_in_the_way() {
+        let fixture = crate::trust::testing::LinkedFixture::new();
+        let (kept, _) = fixture.link("thesis");
+        let (gone, folder) = fixture.link("deleted");
+        assert_eq!(syncing_projects().unwrap().total, 2);
+        std::fs::remove_dir_all(&folder).unwrap();
+
+        let all_on = SyncingProjects {
+            total: 1,
+            enabled: 1,
+        };
+        assert_eq!(
+            apply_to_projects(true).unwrap(),
+            AppliedToProjects {
+                total: 1,
+                enabled: 1,
+                failed: Vec::new()
+            }
+        );
+        assert_eq!(syncing_projects().unwrap(), all_on);
+        assert!(status(&kept).unwrap().enabled);
+        assert!(status(&gone).is_err());
     }
 
     #[cfg(windows)]

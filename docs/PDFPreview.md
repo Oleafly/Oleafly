@@ -144,7 +144,8 @@ The default doesn't reach:
 - Projects you already have. **Existing projects**, under the default, says how
   many have it on. **Turn on for all**, or **Turn off for all** while the
   default is off, changes the rest after you confirm. The order of your Library
-  stays the same.
+  stays the same. A project whose folder was moved, deleted or is on a drive
+  that isn't connected isn't counted or changed.
 - A folder you open from your computer without copying it into the Library.
   Turn it on in the Export menu, or with **Turn on for all**.
 - Figures and notes, which have no synced PDF.

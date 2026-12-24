@@ -2,10 +2,10 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "../fixtures";
-import { openExportMenu } from "../preview-menu";
 import {
   compileAndWait,
   createProjectFromTemplate,
+  openSettings,
   openVersioning,
   readProjectBase64,
   setNextImportPaths,
@@ -229,53 +229,63 @@ for (const template of ["blank", "blank-typst", "blank-markdown"]) {
   });
 }
 
-test("compiling a restored version again refreshes its synced PDF and saves no duplicate", async ({
+test("compiling again without edits saves no duplicate when the PDF is synced", async ({
   tauriPage,
 }) => {
   test.setTimeout(480_000);
+  const byDefault = tauriPage.getByTestId("settings-pdf-sync-default");
   const syncedPdf = () =>
     readProjectBase64(tauriPage, `Synced_versions_${RUN}.pdf`).catch(() => "");
+  // The saving row is part of the list, so the list has to be there first.
+  const expectVersions = async (count: number, current: string) => {
+    await openCheckpoints(tauriPage);
+    await waitForVersion(tauriPage, current);
+    await waitUntilIdle(tauriPage);
+    await expect(tauriPage.getByTestId("checkpoint-entry")).toHaveCount(count);
+    await expectCurrent(tauriPage, current);
+  };
   const compileAndSync = async (previous: string) => {
     await compileOk(tauriPage);
     await expect
       .poll(async () => ["", previous].includes(await syncedPdf()), { timeout: 30_000 })
       .toBe(false);
-    await openCheckpoints(tauriPage);
-    await waitUntilIdle(tauriPage);
+    return syncedPdf();
   };
+
+  await openSettings(tauriPage, "appearance");
+  await tauriPage.press('[data-testid="appearance-tab-pdf"]', "Enter");
+  if ((await byDefault.getAttribute("aria-checked")) !== "true") await byDefault.click();
+  await expect(byDefault).toHaveAttribute("aria-checked", "true");
+  await tauriPage.click('[aria-label="Close settings"]');
+
   await createProjectFromTemplate(tauriPage, "blank", `Synced versions ${RUN}`);
   await showView(tauriPage, "split");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await compileOk(tauriPage);
-  await openExportMenu(tauriPage);
-  await tauriPage.locator('[data-testid="preview-sync-toggle"]').click();
-  await expect(tauriPage.locator('[data-testid="preview-sync-toggle"]')).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
-  await tauriPage.keyboard.press("Escape");
+  const uneditedPdf = await compileAndSync("");
+  await expectVersions(1, "V1");
+  await closeCheckpoints(tauriPage);
 
-  const unedited = await syncedPdf();
+  await compileOk(tauriPage);
+  await expectVersions(1, "V1");
+  await closeCheckpoints(tauriPage);
+
   await typeInEditorAfter(tauriPage, "here.", " First.");
-  await compileAndSync(unedited);
-  const firstPdf = await syncedPdf();
-  const first = await tauriPage.evaluate<string>(
-    `document.querySelector('[data-testid="checkpoint-entry"][aria-current="true"]')?.getAttribute('data-version') || ''`,
-  );
+  const firstPdf = await compileAndSync(uneditedPdf);
+  await expectVersions(2, "V2");
   await closeCheckpoints(tauriPage);
 
   await typeInEditorAfter(tauriPage, "First.", ` ${EDIT}`);
   await compileAndSync(firstPdf);
-  const versions = await tauriPage.getByTestId("checkpoint-entry").count();
-  await tauriPage.click(`[aria-label="Restore ${first}"]`);
+  await expectVersions(3, "V3");
+  await tauriPage.click('[aria-label="Restore V2"]');
   await tauriPage.getByText("Restore files", { exact: true }).click();
   await tauriPage.waitForFunction(
     `!(document.querySelector('.cm-content')?.textContent || '').includes(${JSON.stringify(EDIT)})`,
     30_000,
   );
+  await expect.poll(syncedPdf, { timeout: 30_000 }).toBe(firstPdf);
 
   await compileAndSync(firstPdf);
-  await expect(tauriPage.getByTestId("checkpoint-entry")).toHaveCount(versions);
-  await expectCurrent(tauriPage, first);
+  await expectVersions(3, "V2");
   await closeCheckpoints(tauriPage);
 });
