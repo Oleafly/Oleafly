@@ -46,18 +46,23 @@ pub fn start() {
 fn report_panics() {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        let payload = info
-            .payload()
-            .downcast_ref::<&str>()
-            .map(|text| (*text).to_string())
-            .or_else(|| info.payload().downcast_ref::<String>().cloned())
-            .unwrap_or_default();
         let place = info
             .location()
             .map(|location| (location.file(), location.line()));
-        error("panic", &panic_message(&payload, place));
+        error(
+            "panic",
+            &panic_message(&panic_payload(info.payload()), place),
+        );
         previous(info);
     }));
+}
+
+fn panic_payload(payload: &(dyn std::any::Any + Send)) -> String {
+    payload
+        .downcast_ref::<&str>()
+        .map(|text| (*text).to_string())
+        .or_else(|| payload.downcast_ref::<String>().cloned())
+        .unwrap_or_default()
 }
 
 fn panic_message(payload: &str, place: Option<(&str, u32)>) -> String {
@@ -177,29 +182,36 @@ fn native_catalog() -> Vec<String> {
         .collect()
 }
 
+fn renderer_counts(counts: &HashMap<String, u64>) -> impl Iterator<Item = (&str, u64)> {
+    counts
+        .iter()
+        .filter(|(key, _)| from_renderer(key))
+        .take(MAX_RENDERER_KEYS)
+        .map(|(key, n)| (key.as_str(), (*n).min(MAX_RENDERER_COUNT)))
+}
+
+fn renderer_catalog(keys: Vec<String>) -> Vec<String> {
+    let mut all: Vec<String> = keys.into_iter().filter(|key| from_renderer(key)).collect();
+    all.extend(native_catalog());
+    all
+}
+
 #[tauri::command]
 pub fn app_usage_record(counts: HashMap<String, u64>, active_s: u64) {
     let Some(usage) = USAGE.get() else {
         return;
     };
-    for (key, n) in counts
-        .iter()
-        .filter(|(key, _)| from_renderer(key))
-        .take(MAX_RENDERER_KEYS)
-    {
-        usage.count(key, (*n).min(MAX_RENDERER_COUNT));
+    for (key, n) in renderer_counts(&counts) {
+        usage.count(key, n);
     }
     usage.active(active_s);
 }
 
 #[tauri::command]
 pub fn app_usage_catalog(keys: Vec<String>) {
-    let Some(usage) = USAGE.get() else {
-        return;
-    };
-    let mut all: Vec<String> = keys.into_iter().filter(|key| from_renderer(key)).collect();
-    all.extend(native_catalog());
-    usage.catalog(&all);
+    if let Some(usage) = USAGE.get() {
+        usage.catalog(&renderer_catalog(keys));
+    }
 }
 
 #[cfg(test)]
@@ -282,6 +294,65 @@ mod tests {
             "panic at agent.rs:42: index out of bounds"
         );
         assert_eq!(panic_message("boom", None), "panic: boom");
+    }
+
+    #[test]
+    fn the_renderer_sends_only_its_own_keys_with_capped_counts() {
+        let counts = HashMap::from([
+            ("tab.notes".to_string(), u64::MAX),
+            ("cmd.export-pdf".to_string(), 2),
+            ("compile.typst.ok".to_string(), 3),
+        ]);
+        let mut sent: Vec<(&str, u64)> = renderer_counts(&counts).collect();
+        sent.sort_unstable();
+        assert_eq!(
+            sent,
+            [("cmd.export-pdf", 2), ("tab.notes", MAX_RENDERER_COUNT)]
+        );
+        let many: HashMap<String, u64> = (0..600).map(|i| (format!("cmd.c{i}"), 1)).collect();
+        assert_eq!(renderer_counts(&many).count(), MAX_RENDERER_KEYS);
+    }
+
+    #[test]
+    fn the_catalog_keeps_the_renderer_keys_and_adds_the_native_ones() {
+        let all = renderer_catalog(vec!["cmd.export-pdf".into(), "ai.made-up".into()]);
+        assert!(all.contains(&"cmd.export-pdf".to_string()));
+        assert!(!all.contains(&"ai.made-up".to_string()));
+        assert!(all.contains(&"compile.typst.ok".to_string()));
+    }
+
+    #[test]
+    fn panic_text_comes_from_string_payloads_only() {
+        assert_eq!(panic_payload(&"boom"), "boom");
+        assert_eq!(panic_payload(&String::from("index 3")), "index 3");
+        assert_eq!(panic_payload(&7_u8), "");
+    }
+
+    #[test]
+    fn a_started_reporter_keeps_earlier_panic_hooks_and_writes_nothing_in_a_public_build() {
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let record = std::sync::Arc::clone(&seen);
+        std::panic::set_hook(Box::new(move |info| {
+            if let Ok(mut seen) = record.lock() {
+                seen.push(panic_payload(info.payload()));
+            }
+        }));
+        start();
+        start();
+        let caught = std::panic::catch_unwind(|| panic!("boom"));
+        drop(std::panic::take_hook());
+        assert!(caught.is_err());
+        assert!(USAGE.get().is_some());
+        assert!(seen.lock().unwrap().iter().any(|text| text == "boom"));
+        compile_finished(DocumentEngineId::Typst, false);
+        plain_log("app", "export failed");
+        app_usage_record(HashMap::from([("cmd.a".to_string(), 1)]), 5);
+        app_usage_catalog(vec!["cmd.a".to_string()]);
+        before_in_app_update();
+        report_uninstall();
+        shutdown();
+        let root = crate::paths::oleafly_root().unwrap();
+        assert!(!root.join("usage").exists());
     }
 
     #[test]

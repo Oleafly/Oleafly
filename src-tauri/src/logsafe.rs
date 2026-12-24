@@ -935,6 +935,21 @@ mod tests {
     }
 
     #[test]
+    fn the_page_can_log_an_error_and_a_plain_line() {
+        tauri::async_runtime::block_on(log_frontend_error(
+            "render: Cannot read properties of undefined".into(),
+        ));
+        tauri::async_runtime::block_on(append_app_log("export failed: disk full".into())).unwrap();
+        assert!(read_log_entries().iter().any(|entry| {
+            entry.message == "render: Cannot read properties of undefined"
+                && entry.level == Level::Error
+        }));
+        assert!(crate::project::read_app_log(1 << 20)
+            .unwrap()
+            .contains("export failed: disk full"));
+    }
+
+    #[test]
     fn a_page_message_is_capped_at_a_character_boundary() {
         let long = "é".repeat(PAGE_MESSAGE_CHARS + 50);
         let capped = from_page(long);
