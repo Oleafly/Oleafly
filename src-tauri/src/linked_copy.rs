@@ -525,6 +525,7 @@ pub(crate) fn copy_folder_into_library(
         meta.allow_shell_escape = false;
         meta.hidden = false;
         meta.forked_from = None;
+        crate::pdf_sync::adopt_default(&mut meta);
         crate::project::write_meta_at(
             &staging.join(crate::project_location::MANIFEST_FILE),
             &meta,
@@ -693,6 +694,18 @@ mod tests {
             serde_json::json!({ "kind": "library" })
         );
         assert!(listed.iter().any(|project| project.id == source));
+    }
+
+    #[test]
+    fn a_copy_follows_the_pdf_sync_default_unless_the_folder_has_its_own_choice() {
+        let fixture = LinkedFixture::new();
+        let (source, _) = thesis(&fixture);
+        let sync_of = |id: &str| crate::project::read_meta(id).unwrap().pdf_sync;
+        assert_eq!(sync_of(&source), None);
+        assert!(sync_of(&copy(&source).unwrap()).unwrap().enabled);
+
+        crate::project::update_pdf_sync(&source, |sync| sync.enabled = false).unwrap();
+        assert!(!sync_of(&copy(&source).unwrap()).unwrap().enabled);
     }
 
     #[test]

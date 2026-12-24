@@ -312,6 +312,13 @@ export interface PdfSyncStatus {
     failed: string | null;
     localOnly: boolean;
 }
+export interface PdfSyncProjects {
+    total: number;
+    enabled: number;
+}
+export interface PdfSyncApplied extends PdfSyncProjects {
+    failed: string[];
+}
 export interface ProjectStateChanged {
     projectId: string;
     revision: number;
@@ -1504,6 +1511,9 @@ export interface BackendPort {
   checkpointSaveFile: (projectId: string, snapshotRoot: string, path: string, dest: string) => Promise<void>;
   pdfSyncStatus: (projectId: string) => Promise<PdfSyncStatus>;
   pdfSyncSet: (projectId: string, enabled: boolean, outputId: string | null) => Promise<PdfSyncStatus>;
+  pdfSyncSetDefault: (enabled: boolean) => Promise<void>;
+  pdfSyncProjects: () => Promise<PdfSyncProjects>;
+  pdfSyncApplyToProjects: (enabled: boolean) => Promise<PdfSyncApplied>;
   pdfSyncNoteSaved: (projectId: string, path: string) => Promise<void>;
   checkpointInspect: (projectId: string) => Promise<CheckpointStoreInspection>;
   checkpointRevealStore: (projectId: string) => Promise<void>;

@@ -1190,6 +1190,35 @@
         "label": "PDF-Durchsicht",
         "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen."
       },
+      "sync": {
+        "title": "PDF im Projektordner",
+        "byDefault": {
+          "label": "PDF beim Kompilieren standardmäßig synchronisieren",
+          "description": "Jedes Projekt, das Sie erstellen oder importieren, speichert sein PDF im Projektordner und aktualisiert es nach jedem erfolgreichen Kompilieren. Ein einzelnes Projekt ändern Sie unter Exportieren in der Symbolleiste der Vorschau."
+        },
+        "existing": {
+          "label": "Vorhandene Projekte",
+          "checking": "Ihre Projekte werden geprüft…",
+          "none": "Sie haben noch keine Projekte.",
+          "allOn": "PDF beim Kompilieren synchronisieren ist in allen Projekten eingeschaltet.",
+          "allOff": "PDF beim Kompilieren synchronisieren ist in allen Projekten ausgeschaltet.",
+          "some": "In {{enabled}} von {{total}} Projekten eingeschaltet.",
+          "turnOn": "Für alle einschalten",
+          "turnOff": "Für alle ausschalten",
+          "loadFailed": "Ihre Projekte konnten nicht geprüft werden.",
+          "saveFailed": "Ihre Projekte konnten nicht geändert werden.",
+          "failed": "Einige Projekte wurden nicht geändert: {{names}}. Prüfen Sie, ob ihre Ordner verfügbar sind, und versuchen Sie es erneut.",
+          "more": "{{names}} und {{number}} weitere"
+        },
+        "confirmOn": {
+          "title": "PDF beim Kompilieren in allen Projekten synchronisieren?",
+          "description": "Nach dem nächsten Kompilieren speichert jedes Projekt sein PDF im eigenen Ordner. Das gilt auch für Ordner, die Sie von Ihrem Computer geöffnet haben. Sie können es in jedem Projekt wieder ausschalten."
+        },
+        "confirmOff": {
+          "title": "PDF beim Kompilieren in keinem Projekt mehr synchronisieren?",
+          "description": "Oleafly aktualisiert die PDFs in Ihren Projektordnern nicht mehr. Bereits gespeicherte PDFs bleiben erhalten."
+        }
+      },
       "html": {
         "title": "Webseiten-Vorschau",
         "darkMode": {

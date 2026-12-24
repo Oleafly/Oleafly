@@ -1190,6 +1190,35 @@
         "label": "PDF-gjennomgang",
         "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Du kan også godta eller tilbakestille hver endring assistenten gjør."
       },
+      "sync": {
+        "title": "PDF i prosjektmappen",
+        "byDefault": {
+          "label": "Synkroniser PDF ved kompilering som standard",
+          "description": "Hvert prosjekt du oppretter eller importerer, lagrer PDF-en sin i prosjektmappen og oppdaterer den etter hver vellykkede kompilering. Du endrer et enkelt prosjekt under Eksporter på verktøylinjen i forhåndsvisningen."
+        },
+        "existing": {
+          "label": "Eksisterende prosjekter",
+          "checking": "Sjekker prosjektene dine…",
+          "none": "Du har ingen prosjekter ennå.",
+          "allOn": "Synkroniser PDF ved kompilering er på i alle prosjekter.",
+          "allOff": "Synkroniser PDF ved kompilering er av i alle prosjekter.",
+          "some": "På i {{enabled}} av {{total}} prosjekter.",
+          "turnOn": "Slå på for alle",
+          "turnOff": "Slå av for alle",
+          "loadFailed": "Kunne ikke sjekke prosjektene dine.",
+          "saveFailed": "Kunne ikke endre prosjektene dine.",
+          "failed": "Noen prosjekter ble ikke endret: {{names}}. Kontroller at mappene deres er tilgjengelige, og prøv igjen.",
+          "more": "{{names}} og {{number}} til"
+        },
+        "confirmOn": {
+          "title": "Slå på Synkroniser PDF ved kompilering i alle prosjekter?",
+          "description": "Etter neste kompilering lagrer hvert prosjekt PDF-en sin i sin egen mappe. Det gjelder også mapper du har åpnet fra datamaskinen. Du kan fortsatt slå det av i et enkelt prosjekt."
+        },
+        "confirmOff": {
+          "title": "Slå av Synkroniser PDF ved kompilering i alle prosjekter?",
+          "description": "Oleafly slutter å oppdatere PDF-ene i prosjektmappene dine. PDF-er som allerede ligger der, blir liggende."
+        }
+      },
       "html": {
         "title": "Forhåndsvisning av nettsider",
         "darkMode": {

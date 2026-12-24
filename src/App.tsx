@@ -125,6 +125,7 @@ import {
 
 import { applyRemoteCompileSuccess } from "@/lib/compile-sync";
 import { startDefaultLatexEngineSync } from "@/lib/default-latex-engine";
+import { startPdfSyncDefault } from "@/lib/pdf-sync-default";
 import { startKeptUndoTidy } from "@/components/notes/note-undo-tidy";
 import { applyEditorColors } from "@/lib/editor-themes";
 import { attachVisualAppearance } from "@/lib/visual-appearance-style";
@@ -682,6 +683,7 @@ function AppContent() {
     native ? startDefaultLatexEngineSync : null,
     "sync the default compile engine",
   );
+  useTauriSubscription(native ? startPdfSyncDefault : null, "send the PDF sync default");
 
   useEffect(() => {
     const root = document.documentElement;

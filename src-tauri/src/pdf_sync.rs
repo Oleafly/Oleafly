@@ -110,6 +110,30 @@ pub struct PdfSyncStatus {
     local_only: bool,
 }
 
+/// The preview has no Sync toggle for a figure or a note, so nothing may turn
+/// sync on there: nobody could turn it off again.
+fn offers_sync(kind: &str, main_document: &str) -> bool {
+    !matches!(kind, "image" | "diagram" | crate::project::NOTE_KIND)
+        && main_document != crate::project::NOTE_FILE
+}
+
+/// The setting a document project starts with. `None` leaves sync off, as in
+/// a project from before the default existed.
+pub(crate) fn new_project_default() -> Option<PdfSync> {
+    crate::config::pdf_sync_by_default().then(|| PdfSync {
+        enabled: true,
+        ..PdfSync::default()
+    })
+}
+
+/// Gives a project that is new to this library the default, unless it came
+/// with a choice of its own, on or off.
+pub(crate) fn adopt_default(meta: &mut ProjectMeta) {
+    if meta.pdf_sync.is_none() && offers_sync(&meta.kind, &meta.main_doc) {
+        meta.pdf_sync = new_project_default();
+    }
+}
+
 fn wants_sync(meta: &ProjectMeta, main_document: &str) -> bool {
     meta.main_doc == main_document && meta.pdf_sync.as_ref().is_some_and(|sync| sync.enabled)
 }
@@ -476,6 +500,114 @@ fn set_enabled(
     Ok(sync_compiled(project_id, &meta.main_doc, &compiled))
 }
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncingProjects {
+    total: usize,
+    enabled: usize,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppliedToProjects {
+    total: usize,
+    enabled: usize,
+    failed: Vec<String>,
+}
+
+struct SyncedProject {
+    id: String,
+    name: String,
+    enabled: bool,
+}
+
+/// Every project in the Library whose preview has the Sync toggle. A file
+/// opened on its own isn't a project, and one waiting for a checkpoint restore
+/// can't be changed until it has been opened.
+fn projects_with_sync() -> Result<Vec<SyncedProject>, String> {
+    let listed = crate::project::list_projects_blocking()?;
+    Ok(listed
+        .into_iter()
+        .filter(|project| {
+            !project.recovery_pending
+                && !project.loose_file
+                && offers_sync(&project.kind, &project.main_doc)
+        })
+        .map(|project| SyncedProject {
+            enabled: crate::project::read_meta(&project.id)
+                .is_ok_and(|meta| meta.pdf_sync.is_some_and(|sync| sync.enabled)),
+            id: project.id,
+            name: project.name,
+        })
+        .collect())
+}
+
+fn syncing_projects() -> Result<SyncingProjects, String> {
+    let projects = projects_with_sync()?;
+    Ok(SyncingProjects {
+        total: projects.len(),
+        enabled: projects.iter().filter(|project| project.enabled).count(),
+    })
+}
+
+fn apply_to_projects(enabled: bool) -> Result<AppliedToProjects, String> {
+    let mut projects = projects_with_sync()?;
+    let mut failed = Vec::new();
+    for project in &mut projects {
+        if project.enabled == enabled {
+            continue;
+        }
+        match switch_quietly(&project.id, enabled) {
+            Ok(()) => project.enabled = enabled,
+            Err(error) => {
+                let _ = crate::project::append_app_log(format!(
+                    "Could not change PDF sync for project {}: {error}",
+                    project.id
+                ));
+                failed.push(project.name.clone());
+            }
+        }
+    }
+    Ok(AppliedToProjects {
+        total: projects.len(),
+        enabled: projects.iter().filter(|project| project.enabled).count(),
+        failed,
+    })
+}
+
+/// The Library sorts by the time a project folder last changed, and saving
+/// `project.json` counts as a change. Putting the time back keeps the order
+/// people know when one click changes every project.
+fn switch_quietly(project_id: &str, enabled: bool) -> Result<(), String> {
+    let location = crate::project_location::locate(project_id)?;
+    let folder = (location.kind == crate::project_location::ProjectKind::Library)
+        .then_some(location.root.as_path());
+    let changed_at = folder.and_then(|root| std::fs::metadata(root).ok()?.modified().ok());
+    crate::project::update_pdf_sync(project_id, |sync| sync.enabled = enabled)?;
+    if let (Some(root), Some(changed_at)) = (folder, changed_at) {
+        let _ = set_folder_time(root, changed_at);
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn set_folder_time(folder: &Path, time: std::time::SystemTime) -> std::io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt as _;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_ATTRIBUTES,
+    };
+    std::fs::OpenOptions::new()
+        .access_mode(FILE_WRITE_ATTRIBUTES)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(folder)?
+        .set_modified(time)
+}
+
+#[cfg(not(windows))]
+fn set_folder_time(folder: &Path, time: std::time::SystemTime) -> std::io::Result<()> {
+    std::fs::File::open(folder)?.set_modified(time)
+}
+
 fn note_saved(project_id: &str, path: &str) -> Result<(), String> {
     let location = crate::project_location::locate(project_id)?;
     let hash = ContentHash::digest_file(crate::sandbox::resolve(project_id, path)?)
@@ -513,6 +645,27 @@ pub async fn pdf_sync_set(
     tauri::async_runtime::spawn_blocking(move || status(&project_id))
         .await
         .map_err(|error| format!("PDF sync status task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn pdf_sync_set_default(enabled: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || crate::config::set_pdf_sync_by_default(enabled))
+        .await
+        .map_err(|error| format!("PDF sync default task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn pdf_sync_projects() -> Result<SyncingProjects, String> {
+    tauri::async_runtime::spawn_blocking(syncing_projects)
+        .await
+        .map_err(|error| format!("PDF sync overview task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn pdf_sync_apply_to_projects(enabled: bool) -> Result<AppliedToProjects, String> {
+    tauri::async_runtime::spawn_blocking(move || apply_to_projects(enabled))
+        .await
+        .map_err(|error| format!("PDF sync task failed: {error}"))?
 }
 
 #[tauri::command]
@@ -828,6 +981,187 @@ mod tests {
         project.sync(&next).unwrap();
         assert_eq!(project.read("Thesis_One.pdf"), b"%PDF two");
         assert_eq!(project.read("Dissertation.pdf"), b"%PDF four");
+    }
+
+    #[test]
+    fn a_new_project_saves_its_pdf_after_the_first_compile_with_nothing_to_turn_on() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let id = crate::project::create_typst_project("My paper".into()).unwrap();
+        let root = crate::paths::project_dir(&id).unwrap();
+        let build = root.join(".oleafly").join("build");
+        std::fs::create_dir_all(&build).unwrap();
+        let bytes = b"%PDF first";
+        std::fs::write(
+            build.join(format!("{}.pdf", crate::paths::ENTRY_STEM)),
+            bytes,
+        )
+        .unwrap();
+        let compiled = CompiledPdf {
+            output_id: crate::document_engine::fingerprint_compile_output(bytes),
+            sources: Some("s1".to_owned()),
+            kind: SyncedOutput::Pdf,
+        };
+
+        assert!(!root.join("My_paper.pdf").exists());
+        assert_eq!(
+            sync_compiled(&id, "main.typ", &compiled)
+                .unwrap()
+                .as_deref(),
+            Some("My_paper.pdf")
+        );
+        assert_eq!(std::fs::read(root.join("My_paper.pdf")).unwrap(), bytes);
+
+        set_enabled(&id, false, None, false).unwrap().unwrap();
+        crate::config::set_pdf_sync_by_default(false).unwrap();
+        crate::config::set_pdf_sync_by_default(true).unwrap();
+        assert!(!status(&id).unwrap().enabled);
+    }
+
+    fn library_project(id: &str, manifest: &str) -> PathBuf {
+        let root = crate::paths::create_project_dir(id).unwrap();
+        std::fs::write(root.join("project.json"), manifest).unwrap();
+        std::fs::write(root.join("main.tex"), "\\documentclass{article}").unwrap();
+        let day = std::time::Duration::from_secs(86_400);
+        set_folder_time(&root, UNIX_EPOCH + 20_000 * day).unwrap();
+        root
+    }
+
+    fn modified(folder: &Path) -> std::time::SystemTime {
+        std::fs::metadata(folder).unwrap().modified().unwrap()
+    }
+
+    #[test]
+    fn the_default_reaches_every_existing_document_and_leaves_the_library_order_alone() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let undecided = library_project(
+            "undecided",
+            r#"{"name":"Undecided","main_doc":"main.tex","engine":"tectonic","color":"7"}"#,
+        );
+        let off = library_project(
+            "off",
+            r#"{"name":"Off","main_doc":"main.tex","engine":"tectonic","pdf_sync":{"enabled":false,"stem":"Off","path":"Off.pdf"}}"#,
+        );
+        let on = library_project(
+            "on",
+            r#"{"name":"On","main_doc":"main.tex","engine":"tectonic","pdf_sync":{"enabled":true}}"#,
+        );
+        for (id, extra) in [
+            ("figure", r#""kind":"diagram""#),
+            ("note", r#""kind":"note""#),
+            ("hidden", r#""hidden":true"#),
+        ] {
+            library_project(
+                id,
+                &format!(r#"{{"name":"{id}","main_doc":"main.tex","engine":"tectonic",{extra}}}"#),
+            );
+        }
+        let untouched = std::fs::read(on.join("project.json")).unwrap();
+        let times = [&undecided, &off, &on].map(|root| modified(root));
+        assert_eq!(
+            syncing_projects().unwrap(),
+            SyncingProjects {
+                total: 3,
+                enabled: 1
+            }
+        );
+
+        assert_eq!(
+            apply_to_projects(true).unwrap(),
+            AppliedToProjects {
+                total: 3,
+                enabled: 3,
+                failed: Vec::new()
+            }
+        );
+        assert_eq!([&undecided, &off, &on].map(|root| modified(root)), times);
+        assert_eq!(std::fs::read(on.join("project.json")).unwrap(), untouched);
+        let kept = crate::project::read_meta("off").unwrap();
+        assert_eq!(kept.pdf_sync, Some(synced("Off", "Off.pdf")));
+        assert_eq!(crate::project::read_meta("undecided").unwrap().color, "7");
+        for id in ["figure", "note", "hidden"] {
+            assert_eq!(
+                crate::project::read_meta(id).unwrap().pdf_sync,
+                None,
+                "{id}"
+            );
+        }
+
+        assert_eq!(apply_to_projects(false).unwrap().enabled, 0);
+        assert!(!status("undecided").unwrap().enabled);
+        assert_eq!(syncing_projects().unwrap().enabled, 0);
+    }
+
+    #[test]
+    fn a_folder_opened_from_the_computer_starts_off_and_joins_when_the_default_is_applied() {
+        let fixture = crate::trust::testing::LinkedFixture::new();
+        let (id, folder) = fixture.link("thesis");
+        std::fs::write(folder.join("main.tex"), "\\documentclass{article}").unwrap();
+        assert!(!status(&id).unwrap().enabled);
+
+        let applied = apply_to_projects(true).unwrap();
+        assert_eq!((applied.total, applied.enabled), (1, 1));
+        assert!(status(&id).unwrap().enabled);
+        assert!(!folder.join("project.json").exists());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_project_that_cannot_be_changed_is_named_and_the_others_still_change() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        const FILE_SHARE_READ: u32 = 1;
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let manifest = |name: &str| {
+            format!(r#"{{"name":"{name}","main_doc":"main.tex","engine":"tectonic"}}"#)
+        };
+        library_project("good", &manifest("Good"));
+        let bad = library_project("bad", &manifest("Bad"));
+        let open_elsewhere = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(FILE_SHARE_READ)
+            .open(bad.join("project.json"))
+            .unwrap();
+
+        let applied = apply_to_projects(true).unwrap();
+        drop(open_elsewhere);
+
+        assert_eq!((applied.total, applied.enabled), (2, 1));
+        assert_eq!(applied.failed, ["Bad"]);
+        assert!(status("good").unwrap().enabled);
+        assert_eq!(apply_to_projects(true).unwrap().enabled, 2);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_project_that_cannot_be_changed_is_named_and_the_others_still_change() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let manifest = |name: &str| {
+            format!(r#"{{"name":"{name}","main_doc":"main.tex","engine":"tectonic"}}"#)
+        };
+        library_project("good", &manifest("Good"));
+        let bad = library_project("bad", &manifest("Bad"));
+        let mode = |mode| std::fs::set_permissions(&bad, std::fs::Permissions::from_mode(mode));
+        mode(0o500).unwrap();
+        let writable_anyway = std::fs::write(bad.join("probe"), "").is_ok();
+
+        let applied = apply_to_projects(true).unwrap();
+        mode(0o700).unwrap();
+        if writable_anyway {
+            return;
+        }
+
+        assert_eq!((applied.total, applied.enabled), (2, 1));
+        assert_eq!(applied.failed, ["Bad"]);
+        assert!(status("good").unwrap().enabled);
+        assert_eq!(apply_to_projects(true).unwrap().enabled, 2);
     }
 
     #[test]
