@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Çıktıda sütunlar soldan sağa okunuyor",
-      "detail": "Bu sayfada iki sütunun metni aynı satırlara denk geliyor. Bu yüzden bir ayrıştırıcı onları doğrudan yan yana okuyup karışık metin üretir ve ekran okuyucu sırasız duyurur. Ayrıştırılması gereken içerikte tek sütunlu düzen kullanın. Aşağıdaki okuyucu görünümüne bakın."
+      "detail": "Bu sayfada iki sütunun metni aynı satırlara denk geliyor. Bu yüzden bir ayrıştırıcı onları doğrudan yan yana okuyup karışık metin üretir ve ekran okuyucu sırasız duyurur. Ayrıştırılması gereken içerikte tek sütunlu düzen kullanın. Örneğin \"{{left}}\" ve \"{{right}}\" aynı satırda. Bir ayrıştırıcının aldığı sırayı görmek için bu panelin üstündeki Ekran okuyucu düğmesini açın."
     },
     "pdf-garbled": {
       "title": "Çıktıda bozuk veya eşlenmemiş metin",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "Çıktıda {{count}} taşan satır",
       "title_other": "Çıktıda {{count}} taşan satır",
-      "detail": "Derleyici, metin kutusunun dışına taşan içerik bildiriyor, {{width}} pt'ye kadar. Bu konumları kırpılmış metin, denklem, tablo veya bağlantı açısından inceleyin."
+      "detail": "Derleyici, metin kutusunun dışına taşan içerik bildiriyor, {{width}} pt'ye kadar. Bu konumları kırpılmış metin, denklem, tablo veya bağlantı açısından inceleyin.",
+      "locations": "Satırlar: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} eksik glif",
@@ -688,6 +689,7 @@
     "metadataAdded": "\\DocumentMetadata ilk satır olarak eklendi (zorunludur, \\documentclass öncesinde olmalıdır). Bir sürüm denetiminin içinde yer alır: {{date}} tarihinden eski LaTeX, paketlenmiş motor dahil, bunu atlar ve belgeyi hata vermek yerine etiketsiz derler.",
     "headerRows": "Her tablonun ilk satırı başlık hücresi olarak etiketlensin diye table/header-rows 1 yapıldı. Bir tablonun başlık derinliği farklıysa sayıyı değiştirin.",
     "unicodeMath": "Bu motorun etiketli matematik için gereksinim duyduğu \\usepackage{unicode-math} eklendi.",
+    "eightBitSetupRemoved": "{{packages}} kaldırıldı. unicode-math ile birlikte matematik harfleri içermeyen 8 bitlik bir yazı tipi yükler, bu yüzden Ω gibi simgeler PDF'te eksik kalırdı. Bu motor Unicode'u onsuz da işler.",
     "altPlaceholders_one": "{{count}} görsele alternatif metin yer tutucusu eklendi. TODO metnini gerçek bir açıklamayla değiştirin.",
     "altPlaceholders_other": "{{count}} görsele alternatif metin yer tutucusu eklendi. TODO metnini gerçek bir açıklamayla değiştirin.",
     "titleRequired": "PDF/UA, okuyucunun gösterdiği bir belge başlığı gerektirir. hyperref yükleyip \\hypersetup{pdftitle={Başlığınız}, pdfdisplaydoctitle=true} ayarlayın.",

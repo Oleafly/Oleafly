@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Filen ändrades medan du redigerade den. Läs in den igen för att se de nya reglerna, eller spara för att ersätta dem med dina.",
         "description": "Filen ligger i ~/.oleafly/approvals.toml och gäller alla projekt på den här enheten. Deny-regler blockerar ett verktyg i alla godkännandelägen. Allow-regler gäller bara i läget Anpassad.",
         "discard": "Släng ändringarna",
         "emptyFile": "Filen är tom än så länge.",

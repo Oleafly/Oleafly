@@ -9,6 +9,8 @@ interface ApprovalModeState {
   modes: Record<string, ApprovalMode>;
   loaded: Record<string, boolean>;
   persisted: Record<string, ApprovalMode>;
+  fileRevision: number;
+  fileChanged(): void;
   load(projectId: string | null): Promise<ApprovalMode>;
   setMode(projectId: string | null, mode: ApprovalMode): Promise<void>;
   ready(projectId: string | null): Promise<ApprovalMode>;
@@ -36,6 +38,10 @@ export const useApprovalModeStore = create<ApprovalModeState>((set, get) => ({
   modes: {},
   loaded: {},
   persisted: {},
+  fileRevision: 0,
+  fileChanged() {
+    set((state) => ({ fileRevision: state.fileRevision + 1 }));
+  },
   async load(projectId) {
     if (!projectId) return DEFAULT_APPROVAL_MODE;
     if (get().loaded[projectId]) {
@@ -79,6 +85,7 @@ export const useApprovalModeStore = create<ApprovalModeState>((set, get) => ({
       await write;
       set((state) => ({
         persisted: { ...state.persisted, [projectId]: mode },
+        fileRevision: state.fileRevision + 1,
       }));
     } catch (error) {
       if ((revisions.get(projectId) ?? 0) === revision) {

@@ -127,7 +127,8 @@
       "toggleTheme": "Changer le thème du canevas",
       "hideMinimap": "Masquer la minicarte",
       "showMinimap": "Afficher la minicarte",
-      "toggleMinimap": "Afficher ou masquer la minicarte"
+      "toggleMinimap": "Afficher ou masquer la minicarte",
+      "example": "Partir de l'exemple"
     },
     "palette": {
       "rectangle": "Rectangle",

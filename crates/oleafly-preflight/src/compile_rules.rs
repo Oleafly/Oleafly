@@ -5,10 +5,12 @@ use crate::jsre::JsRegex;
 use crate::messages::{message, MessageRef};
 use crate::msg;
 use crate::standards::annotate;
-use crate::text::{js_number_to_string, js_round, js_to_fixed, js_trim};
+use crate::text::{js_number_to_string, js_round, js_to_fixed, js_trim, utf16_len};
 use crate::types::{
-    Certainty, CompileContext, CompileStatus, Finding, FindingMethod, Lens, PdfFacts, Severity,
+    Certainty, CompileContext, CompileStatus, Finding, FindingMethod, Lens, PdfFacts,
+    ProjectContext, Severity,
 };
+use oleafly_core::{parse_latex_log, LogCategory};
 
 fn finding(id: &str, severity: Severity, title: MessageRef, detail: MessageRef) -> Finding {
     annotate(
@@ -271,7 +273,104 @@ pub fn infer_compile_status(log: &str) -> CompileStatus {
     }
 }
 
-pub fn run_compile_rules(context: Option<&CompileContext>, pdf: Option<&PdfFacts>) -> Vec<Finding> {
+struct PlacedOverfullBox {
+    file: String,
+    line: u32,
+    width: f64,
+}
+
+static BOX_WIDTH: LazyLock<regex::Regex> =
+    LazyLock::new(|| regex::Regex::new(r"\(([0-9.]+)pt too wide\)").unwrap());
+
+fn project_path(file: &str, project: Option<&ProjectContext>) -> String {
+    let relative = file.strip_prefix("./").unwrap_or(file);
+    project
+        .and_then(|project| {
+            project.files.iter().find(|entry| {
+                entry.path == relative || relative.ends_with(&format!("/{}", entry.path))
+            })
+        })
+        .map_or_else(|| relative.to_string(), |entry| entry.path.clone())
+}
+
+fn placed_overfull_boxes(log: &str, project: Option<&ProjectContext>) -> Vec<PlacedOverfullBox> {
+    parse_latex_log(log, project.map(|project| project.main_file.as_str()))
+        .into_iter()
+        .filter(|diagnostic| diagnostic.category == LogCategory::OverfullBox)
+        .filter_map(|diagnostic| {
+            let width = BOX_WIDTH
+                .captures(&diagnostic.message)?
+                .get(1)?
+                .as_str()
+                .parse::<f64>()
+                .ok()?;
+            let file = diagnostic.file.as_deref().filter(|file| !file.is_empty())?;
+            Some(PlacedOverfullBox {
+                file: project_path(file, project),
+                line: diagnostic.line?,
+                width,
+            })
+        })
+        .collect()
+}
+
+fn line_range(project: Option<&ProjectContext>, file: &str, line: u32) -> Option<(usize, usize)> {
+    let content = project?
+        .files
+        .iter()
+        .find(|entry| entry.path == file)?
+        .content
+        .as_deref()?;
+    let mut from = 0;
+    for _ in 1..line {
+        from += content[from..].find('\n')? + 1;
+    }
+    let end = content[from..]
+        .find('\n')
+        .map_or(content.len(), |offset| from + offset);
+    Some((utf16_len(&content[..from]), utf16_len(&content[..end])))
+}
+
+fn place_overfull_boxes(found: &mut Finding, log: &str, project: Option<&ProjectContext>) {
+    let placed = placed_overfull_boxes(log, project);
+    let Some(widest) =
+        placed
+            .iter()
+            .fold(None::<&PlacedOverfullBox>, |wide, candidate| match wide {
+                Some(wide) if candidate.width <= wide.width => Some(wide),
+                _ => Some(candidate),
+            })
+    else {
+        return;
+    };
+    let locations = placed
+        .iter()
+        .map(|placed| {
+            format!(
+                "{}:{} ({} pt)",
+                placed.file,
+                placed.line,
+                js_to_fixed(placed.width, 1)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    found.file = Some(widest.file.clone());
+    if let Some((from, to)) = line_range(project, &widest.file, widest.line) {
+        found.from = Some(from);
+        found.to = Some(to);
+    }
+    found.detail_parts = Some(vec![msg!(
+        "rules.compile-overfull-box.locations",
+        "locations" => locations
+    )]);
+}
+
+pub fn run_compile_rules(
+    context: Option<&CompileContext>,
+    pdf: Option<&PdfFacts>,
+    project: Option<&ProjectContext>,
+) -> Vec<Finding> {
     let mut out = Vec::new();
     let log = context.map(|context| context.log.as_str()).unwrap_or("");
     let log_lines: Vec<&str> = log.split('\n').collect();
@@ -297,7 +396,7 @@ pub fn run_compile_rules(context: Option<&CompileContext>, pdf: Option<&PdfFacts
         } else {
             widths.iter().copied().fold(f64::NEG_INFINITY, f64::max)
         };
-        out.push(finding(
+        let mut found = finding(
             "compile-overfull-box",
             if widest >= 10.0 {
                 Severity::Error
@@ -306,7 +405,9 @@ pub fn run_compile_rules(context: Option<&CompileContext>, pdf: Option<&PdfFacts
             },
             msg!("rules.compile-overfull-box.title", "count" => widths.len()),
             msg!("rules.compile-overfull-box.detail", "width" => js_to_fixed(widest, 1)),
-        ));
+        );
+        place_overfull_boxes(&mut found, log, project);
+        out.push(found);
     }
 
     let missing_glyphs = log_lines
@@ -446,6 +547,7 @@ mod tests {
                 "ex-text;!\n",
             ))),
             None,
+            None,
         );
         let glyphs = findings
             .iter()
@@ -457,6 +559,7 @@ mod tests {
                 "Missing character: There is no r (\"72) in font nullfont!\n",
             )),
             None,
+            None,
         );
         assert!(!noise
             .iter()
@@ -465,7 +568,7 @@ mod tests {
 
     #[test]
     fn overfull_width_of_ten_points_is_an_error() {
-        let found = run_compile_rules(Some(&log("Overfull \\hbox (10.0pt too wide)")), None);
+        let found = run_compile_rules(Some(&log("Overfull \\hbox (10.0pt too wide)")), None, None);
         let overfull = found
             .iter()
             .find(|f| f.id == "compile-overfull-box")
@@ -475,7 +578,7 @@ mod tests {
             overfull.detail.params["width"],
             ParamValue::Text("10.0".into())
         );
-        let narrow = run_compile_rules(Some(&log("Overfull \\hbox (9.9pt too wide)")), None);
+        let narrow = run_compile_rules(Some(&log("Overfull \\hbox (9.9pt too wide)")), None, None);
         assert_eq!(narrow[0].severity, Severity::Warning);
     }
 
@@ -509,7 +612,7 @@ mod tests {
     #[test]
     fn tagging_status_report_lists_blocking_files() {
         let text = "Status report of the tagging support\n article.cls is compatible\n1. Unsupported:\n foo.sty\n5. Unknown:\n bar.sty\nEnd of status report";
-        let found = run_compile_rules(Some(&log(text)), None);
+        let found = run_compile_rules(Some(&log(text)), None, None);
         let status = found
             .iter()
             .find(|f| f.id == "output-tagging-status")

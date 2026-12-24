@@ -127,7 +127,8 @@
       "toggleTheme": "Przełącz motyw obszaru roboczego",
       "hideMinimap": "Ukryj miniaturę",
       "showMinimap": "Pokaż miniaturę",
-      "toggleMinimap": "Przełącz miniaturę"
+      "toggleMinimap": "Przełącz miniaturę",
+      "example": "Zacznij od przykładu"
     },
     "palette": {
       "rectangle": "Prostokąt",

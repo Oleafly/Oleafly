@@ -1,6 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
-import { setMathPreviewMacros } from "@oleafly/editor/visual";
+import { setMathPreviewMacros } from "@oleafly/editor/visual/math-preview-macros";
 import { latexMathMacros } from "@/lib/project-intelligence/analyze-file";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";

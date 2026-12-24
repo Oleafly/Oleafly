@@ -243,6 +243,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Plik zmienił się w trakcie edycji. Wczytaj go ponownie, aby zobaczyć nowe reguły, albo zapisz, aby zastąpić je swoimi.",
         "description": "Plik znajduje się w ~/.oleafly/approvals.toml i dotyczy każdego projektu na tym urządzeniu. Reguły deny blokują narzędzie w każdym trybie zatwierdzania. Reguły allow działają tylko w trybie Własny.",
         "discard": "Odrzuć zmiany",
         "emptyFile": "Plik jest na razie pusty.",

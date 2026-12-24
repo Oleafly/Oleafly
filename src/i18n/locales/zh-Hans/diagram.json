@@ -127,7 +127,8 @@
       "toggleTheme": "切换画布主题",
       "hideMinimap": "隐藏小地图",
       "showMinimap": "显示小地图",
-      "toggleMinimap": "切换小地图"
+      "toggleMinimap": "切换小地图",
+      "example": "从示例开始"
     },
     "palette": {
       "rectangle": "矩形",

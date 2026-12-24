@@ -32,6 +32,7 @@ const canvas = vi.hoisted(() => ({
     onChange?: (model: DiagramModel) => void;
     showPreviewAction?: boolean;
     onShowPreview?: () => void;
+    onLoadExample?: () => void;
   },
 }));
 
@@ -162,6 +163,11 @@ function open(host: DiagramHost, extra: Record<string, unknown> = {}) {
       {...extra}
     />,
   );
+}
+
+async function loadExample() {
+  act(() => canvas.props.onLoadExample?.());
+  await waitFor(() => expect(canvas.props.model?.nodes.length ?? 0).toBeGreaterThan(0));
 }
 
 async function compileOnce(host: DiagramHost) {
@@ -734,6 +740,13 @@ describe("DiagramComposer", () => {
     );
   });
 
+  it("starts a new diagram empty and loads the example only when asked", async () => {
+    open(makeHost());
+    expect(canvas.props.model?.nodes).toEqual([]);
+    await loadExample();
+    expect(canvas.props.model?.nodes.map((node) => node.label)).toContain("Multi-Head Attention");
+  });
+
   it("switches between the canvas and the code buffer", () => {
     open(makeHost());
 
@@ -898,6 +911,7 @@ describe("DiagramComposer", () => {
       typstContext: vi.fn(() => ({ projectId: "doc", typstVersion: "0.12.0" })),
     });
     open(host);
+    await loadExample();
 
     fireEvent.click(screen.getByLabelText("composer.save"));
     fireEvent.click(await screen.findByText("composer.insertTypst"));
@@ -919,6 +933,7 @@ describe("DiagramComposer", () => {
   it("reads hand-edited code before inserting it as Typst", async () => {
     const host = makeHost({ insertTarget: vi.fn(() => ({ projectId: "doc", language: "typst" as const })) });
     open(host);
+    await loadExample();
     fireEvent.click(screen.getByTestId("diagram-tab-code"));
     fireEvent.change(screen.getByTestId("code-editor"), { target: { value: "not a drawing" } });
 
@@ -933,6 +948,7 @@ describe("DiagramComposer", () => {
   it("offers Insert into document only for a LaTeX document", async () => {
     const plain = makeHost();
     open(plain);
+    await loadExample();
     await compileOnce(plain);
     fireEvent.click(screen.getByLabelText("composer.save"));
     await screen.findByText("composer.saveFigure");
@@ -941,6 +957,7 @@ describe("DiagramComposer", () => {
 
     const typst = makeHost({ insertTarget: vi.fn(() => ({ projectId: "doc", language: "typst" as const })) });
     open(typst);
+    await loadExample();
     fireEvent.click(screen.getByLabelText("composer.save"));
     await screen.findByText("composer.insertTypst");
     expect(screen.queryByText("composer.insertLatex")).not.toBeInTheDocument();
@@ -983,6 +1000,7 @@ describe("DiagramComposer", () => {
       listProjectNames: vi.fn(async () => [{ id: "typ", name: "Typst paper", typst: true }]),
     });
     open(host);
+    await loadExample();
     await compileOnce(host);
     await openProjectPicker();
     fireEvent.click(screen.getByText("Typst paper"));
@@ -1002,6 +1020,7 @@ describe("DiagramComposer", () => {
   it("downloads the drawing as a Typst file without a compile", async () => {
     const host = makeHost();
     open(host);
+    await loadExample();
     fireEvent.click(screen.getByLabelText("composer.download"));
     fireEvent.click(screen.getByText("composer.formatTypst"));
 
@@ -1181,6 +1200,7 @@ describe("DiagramComposer in Typst mode", () => {
   it("saves a new Typst diagram project as a standalone .typ", async () => {
     const host = typstHost();
     open(host, { language: "typst" });
+    await loadExample();
     fireEvent.click(screen.getByTestId("diagram-compile"));
     await screen.findByAltText("preview.alt");
     await openProjectPicker();
@@ -1265,8 +1285,9 @@ describe("DiagramComposer in Mermaid mode", () => {
     cleanup();
   });
 
-  it("opens with a flowchart, a Mermaid label and a .mmd file name", () => {
+  it("opens with a flowchart, a Mermaid label and a .mmd file name", async () => {
     open(mermaidHost(), { language: "mermaid" });
+    await loadExample();
 
     expect(screen.getByTestId("diagram-language")).toHaveTextContent("Mermaid");
     expect(screen.getByTestId("diagram-name-display")).toHaveTextContent("diagram.mmd");
@@ -1277,6 +1298,7 @@ describe("DiagramComposer in Mermaid mode", () => {
   it("previews with the app's Mermaid renderer and downloads its SVG", async () => {
     const host = mermaidHost();
     open(host, { language: "mermaid" });
+    await loadExample();
 
     fireEvent.click(screen.getByTestId("diagram-compile"));
 
@@ -1308,6 +1330,7 @@ describe("DiagramComposer in Mermaid mode", () => {
   it("inserts a fenced block into a Markdown document and saves its figure for the PDF", async () => {
     const host = mermaidHost({ insertTarget: vi.fn(() => ({ projectId: "notes", language: "mermaid" as const })) });
     open(host, { language: "mermaid" });
+    await loadExample();
 
     fireEvent.click(screen.getByLabelText("composer.save"));
     fireEvent.click(await screen.findByText("composer.insertMermaid"));
@@ -1325,6 +1348,7 @@ describe("DiagramComposer in Mermaid mode", () => {
       listProjectNames: vi.fn(async () => [{ id: "md", name: "Markdown notes", language: "mermaid" as const }]),
     });
     open(host, { language: "mermaid" });
+    await loadExample();
     fireEvent.click(screen.getByTestId("diagram-compile"));
     await screen.findByAltText("preview.alt");
     await openProjectPicker();
@@ -1343,6 +1367,7 @@ describe("DiagramComposer in Mermaid mode", () => {
   it("creates a Markdown diagram project around a fenced block", async () => {
     const host = mermaidHost();
     open(host, { language: "mermaid" });
+    await loadExample();
     fireEvent.click(screen.getByTestId("diagram-compile"));
     await screen.findByAltText("preview.alt");
     await openProjectPicker();
@@ -1610,6 +1635,7 @@ describe("DiagramComposer details", () => {
   it("downloads a fresh Mermaid SVG before any compile", async () => {
     const host = mermaidHost();
     open(host, { language: "mermaid" });
+    await loadExample();
     fireEvent.click(screen.getByLabelText("composer.download"));
     fireEvent.click(screen.getByTestId("diagram-download-svg"));
 
@@ -1783,6 +1809,7 @@ describe("DiagramComposer details", () => {
     const view = render(
       <DiagramComposer open projectId="project" onClose={() => {}} host={host} language="tikz" languageRequest={1} />,
     );
+    await loadExample();
     act(() => canvas.props.onChange?.(relabelFirst("Edited")));
     view.rerender(
       <DiagramComposer open projectId="project" onClose={() => {}} host={host} language="typst" languageRequest={2} />,

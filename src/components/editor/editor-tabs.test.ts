@@ -44,6 +44,19 @@ function stripKeys(): string[] {
 
 beforeEach(seedStrip);
 
+describe("diff tabs across projects", () => {
+  it("opens another project without the diff tabs of the one before", () => {
+    useFilesStore.setState({ projectId: "project-a", openTabs: ["main.tex"], tabOrder: { "main.tex": 1 }, activePath: "main.tex" });
+    useDiffStore.getState().openDiff("main.tex", "working");
+    expect(currentEditorTabs().map(editorTabKey)).toContain("d:working:main.tex");
+
+    useFilesStore.setState({ projectId: "project-b", openTabs: ["main.typ"], tabOrder: { "main.typ": 2 }, activePath: "main.typ" });
+
+    expect(currentEditorTabs().map(editorTabKey)).toEqual(["f:main.typ"]);
+    expect(useDiffStore.getState().activeKey).toBeNull();
+  });
+});
+
 describe("editor tab strip order", () => {
   it("interleaves files and diffs by open order, with unstamped files first", () => {
     expect(stripKeys()).toEqual([

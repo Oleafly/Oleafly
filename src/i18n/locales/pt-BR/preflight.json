@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "As colunas são lidas de lado a lado na saída",
-      "detail": "Nesta página o texto de duas colunas cai nas mesmas linhas, então um analisador as lê de ponta a ponta e produz texto embaralhado, e um leitor de tela as anuncia fora de ordem. Use um layout de coluna única em conteúdo que precisa ser lido por máquina. Veja o modo de leitura abaixo."
+      "detail": "Nesta página o texto de duas colunas cai nas mesmas linhas, então um analisador as lê de ponta a ponta e produz texto embaralhado, e um leitor de tela as anuncia fora de ordem. Use um layout de coluna única em conteúdo que precisa ser lido por máquina. Por exemplo, \"{{left}}\" e \"{{right}}\" ficam na mesma linha. Abra Leitor de tela no topo deste painel para ver a ordem que um analisador recebe."
     },
     "pdf-garbled": {
       "title": "Texto ilegível ou sem mapeamento na saída",
@@ -132,7 +132,8 @@
       "title_one": "{{count}} linha extrapolada na saída",
       "title_many": "{{count}} linhas extrapoladas na saída",
       "title_other": "{{count}} linhas extrapoladas na saída",
-      "detail": "O compilador relata conteúdo que passa da caixa de texto dele, em até {{width}} pt. Inspecione esses pontos em busca de texto, equações, tabelas ou links cortados."
+      "detail": "O compilador relata conteúdo que passa da caixa de texto dele, em até {{width}} pt. Inspecione esses pontos em busca de texto, equações, tabelas ou links cortados.",
+      "locations": "Linhas: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} glifo ausente",
@@ -704,6 +705,7 @@
     "metadataAdded": "Acrescentamos \\DocumentMetadata como primeira linha (obrigatório, precisa vir antes de \\documentclass). A linha fica dentro de uma verificação de versão: um LaTeX anterior a {{date}}, incluindo o motor embutido, pula essa linha e compila o documento sem marcação em vez de falhar.",
     "headerRows": "Definimos table/header-rows como 1, para a primeira linha de cada tabela ser marcada como células de cabeçalho. Mude o número se alguma tabela tiver outra profundidade de cabeçalho.",
     "unicodeMath": "Acrescentamos \\usepackage{unicode-math}, de que este motor precisa para matemática marcada.",
+    "eightBitSetupRemoved": "{{packages}} removido. Com unicode-math, ele carrega uma fonte de 8 bits sem letras matemáticas, então símbolos como Ω ficariam faltando no PDF. Este mecanismo lida com Unicode sem ele.",
     "altPlaceholders_one": "Acrescentamos textos alternativos provisórios a {{count}} imagem. Substitua o texto TODO por uma descrição de verdade.",
     "altPlaceholders_many": "Acrescentamos textos alternativos provisórios a {{count}} imagens. Substitua o texto TODO por uma descrição de verdade.",
     "altPlaceholders_other": "Acrescentamos textos alternativos provisórios a {{count}} imagens. Substitua o texto TODO por uma descrição de verdade.",

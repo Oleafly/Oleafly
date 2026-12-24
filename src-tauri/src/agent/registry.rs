@@ -4,8 +4,16 @@ use futures_util::future::{AbortHandle, AbortRegistration, Abortable};
 
 use super::{
     drop_pending_tools, lock_or_recover, tagged, ActiveRequest, AgentState,
-    MAX_CONCURRENT_AGENT_REQUESTS, MAX_EARLY_CANCELLATIONS,
+    MAX_CONCURRENT_AGENT_REQUESTS, MAX_EARLY_CANCELLATIONS, MAX_RETIRED_SESSIONS,
 };
+
+fn refused(request_id: &str, reason: &str) {
+    crate::logsafe::warning(
+        "agent request refused before it started",
+        serde_json::json!({ "reason": reason }),
+        serde_json::json!({ "request": request_id }),
+    );
+}
 
 pub(super) fn begin_request(
     state: &AgentState,
@@ -15,16 +23,17 @@ pub(super) fn begin_request(
     let (generation, previous) = {
         let mut registry = lock_or_recover(&state.requests);
         if registry.paused_for_update {
+            refused(request_id, "the app is updating or quitting");
             return None;
         }
-        match (
-            registry.session_id.as_deref(),
-            request_session_id(request_id),
-        ) {
-            (Some(current), Some(request)) if current == request => {}
-            (Some(_), _) => return None,
-            (None, Some(request)) => registry.session_id = Some(request.to_string()),
-            (None, None) => {}
+        if request_session_id(request_id).is_some_and(|session| {
+            registry
+                .retired_sessions
+                .iter()
+                .any(|retired| retired == session)
+        }) {
+            refused(request_id, "the window that sent it has reloaded since");
+            return None;
         }
         if let Some(index) = registry
             .early_cancellations
@@ -86,17 +95,34 @@ pub(super) fn cancel_request(state: &AgentState, request_id: &str) -> Option<u64
     generation
 }
 
-#[cfg(test)]
-pub(super) fn cancel_all_requests(state: &AgentState, session_id: &str) {
-    cancel_requests(state, Some(session_id));
+pub(super) fn renew_window_session(
+    state: &AgentState,
+    window: &str,
+    session_id: &str,
+) -> Option<String> {
+    let mut registry = lock_or_recover(&state.requests);
+    let previous = registry
+        .window_sessions
+        .insert(window.to_string(), session_id.to_string())
+        .filter(|previous| previous != session_id)?;
+    if registry.retired_sessions.len() == MAX_RETIRED_SESSIONS {
+        registry.retired_sessions.pop_front();
+    }
+    registry.retired_sessions.push_back(previous.clone());
+    Some(previous)
 }
 
-pub(super) fn cancel_requests(state: &AgentState, session_id: Option<&str>) {
+pub(super) fn active_request_ids(state: &AgentState) -> Vec<String> {
+    lock_or_recover(&state.requests)
+        .active
+        .keys()
+        .cloned()
+        .collect()
+}
+
+pub(super) fn cancel_requests(state: &AgentState) {
     let handles: Vec<AbortHandle> = {
         let mut registry = lock_or_recover(&state.requests);
-        if let Some(session_id) = session_id {
-            registry.session_id = Some(session_id.to_string());
-        }
         registry.early_cancellations.clear();
         registry
             .active
@@ -109,7 +135,7 @@ pub(super) fn cancel_requests(state: &AgentState, session_id: Option<&str>) {
     }
 }
 
-fn request_session_id(request_id: &str) -> Option<&str> {
+pub(super) fn request_session_id(request_id: &str) -> Option<&str> {
     let rest = request_id.strip_prefix("agent:")?;
     let (session, _) = rest.split_once(':')?;
     (!session.is_empty()).then_some(session)

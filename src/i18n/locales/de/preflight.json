@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Die Spalten werden in der Ausgabe quer gelesen",
-      "detail": "Auf dieser Seite landet der Text zweier Spalten in denselben Zeilen, ein Parser liest sie also quer zu wirrem Text zusammen und ein Screenreader gibt sie in falscher Reihenfolge wieder. Verwenden Sie für Inhalte, die ausgelesen werden müssen, ein einspaltiges Layout. Sehen Sie sich die Leseansicht unten an."
+      "detail": "Auf dieser Seite landet der Text zweier Spalten in denselben Zeilen, ein Parser liest sie also quer zu wirrem Text zusammen und ein Screenreader gibt sie in falscher Reihenfolge wieder. Verwenden Sie für Inhalte, die ausgelesen werden müssen, ein einspaltiges Layout. Zum Beispiel stehen „{{left}}“ und „{{right}}“ in derselben Zeile. Öffnen Sie oben in diesem Bereich Screenreader, um die Reihenfolge zu sehen, die ein Parser erhält."
     },
     "pdf-garbled": {
       "title": "Wirrer oder nicht zugeordneter Text in der Ausgabe",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} zu volle Zeile in der Ausgabe",
       "title_other": "{{count}} zu volle Zeilen in der Ausgabe",
-      "detail": "Der Compiler meldet Inhalte, die über ihre Textbox hinausragen, bis zu {{width}} pt. Prüfen Sie diese Stellen auf abgeschnittenen Text, Formeln, Tabellen oder Verweise."
+      "detail": "Der Compiler meldet Inhalte, die über ihre Textbox hinausragen, bis zu {{width}} pt. Prüfen Sie diese Stellen auf abgeschnittenen Text, Formeln, Tabellen oder Verweise.",
+      "locations": "Zeilen: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} fehlende Glyphe",
@@ -688,6 +689,7 @@
     "metadataAdded": "\\DocumentMetadata wurde als erste Zeile ergänzt (erforderlich, muss vor \\documentclass stehen). Die Zeile steht in einer Versionsprüfung: Ein LaTeX, das älter als {{date}} ist, überspringt sie, die mitgelieferte Engine eingeschlossen, und kompiliert das Dokument ohne Tags, statt zu scheitern.",
     "headerRows": "table/header-rows wurde auf 1 gesetzt, damit die erste Zeile jeder Tabelle als Kopfzellen getaggt wird. Ändern Sie die Zahl, wenn eine Tabelle eine andere Kopftiefe hat.",
     "unicodeMath": "\\usepackage{unicode-math} wurde ergänzt, das diese Engine für getaggte Formeln braucht.",
+    "eightBitSetupRemoved": "{{packages}} entfernt. Zusammen mit unicode-math lädt es eine 8-Bit-Schrift ohne mathematische Buchstaben, sodass Zeichen wie Ω im PDF fehlen würden. Diese Engine verarbeitet Unicode auch ohne.",
     "altPlaceholders_one": "In {{count}} Bild wurden Platzhalter für Alternativtexte ergänzt. Ersetzen Sie den TODO-Text durch eine echte Beschreibung.",
     "altPlaceholders_other": "In {{count}} Bildern wurden Platzhalter für Alternativtexte ergänzt. Ersetzen Sie den TODO-Text durch eine echte Beschreibung.",
     "titleRequired": "PDF/UA braucht einen Dokumenttitel, den der Betrachter anzeigt. Laden Sie hyperref und setzen Sie \\hypersetup{pdftitle={Ihr Titel}, pdfdisplaydoctitle=true}.",

@@ -127,7 +127,8 @@
       "toggleTheme": "Cambia il tema dell'area di disegno",
       "hideMinimap": "Nascondi la minimappa",
       "showMinimap": "Mostra la minimappa",
-      "toggleMinimap": "Mostra o nascondi la minimappa"
+      "toggleMinimap": "Mostra o nascondi la minimappa",
+      "example": "Parti dall'esempio"
     },
     "palette": {
       "rectangle": "Rettangolo",

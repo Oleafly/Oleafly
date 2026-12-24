@@ -127,7 +127,8 @@
       "toggleTheme": "Design der Zeichenfläche wechseln",
       "hideMinimap": "Übersichtskarte ausblenden",
       "showMinimap": "Übersichtskarte anzeigen",
-      "toggleMinimap": "Übersichtskarte ein- oder ausblenden"
+      "toggleMinimap": "Übersichtskarte ein- oder ausblenden",
+      "example": "Mit dem Beispiel beginnen"
     },
     "palette": {
       "rectangle": "Rechteck",

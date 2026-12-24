@@ -67,11 +67,7 @@ async fn shutdown_work<R: tauri::Runtime>(app: &tauri::AppHandle<R>, updating: b
         app.try_state::<crate::agent::AgentState>(),
         app.try_state::<crate::agent_exec::AgentExecState>(),
     ) {
-        if updating {
-            crate::agent::cancel_for_update(agent.inner(), exec.inner()).await;
-        } else {
-            crate::agent::cancel_session_work(agent.inner(), exec.inner(), "app-shutdown").await;
-        }
+        crate::agent::stop_all_agent_work(agent.inner(), exec.inner()).await;
     }
     if let Some(runtime) = app.try_state::<Arc<crate::acp::AcpRuntime>>() {
         runtime.inner().shutdown_all().await;

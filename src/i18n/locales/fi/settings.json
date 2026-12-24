@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Tiedosto muuttui, kun muokkasit sitä. Lataa se uudelleen nähdäksesi uudet säännöt, tai tallenna korvataksesi ne omillasi.",
         "description": "Tiedosto sijaitsee polussa ~/.oleafly/approvals.toml ja koskee jokaista tämän laitteen projektia. Deny-säännöt estävät työkalun kaikissa hyväksyntätiloissa. Allow-säännöt vaikuttavat vain mukautetussa tilassa.",
         "discard": "Hylkää muutokset",
         "emptyFile": "Tiedosto on toistaiseksi tyhjä.",

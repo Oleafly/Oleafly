@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "输出中分栏内容被横向串读",
-      "detail": "在此页面上，两栏的文字落在相同的行上，解析器会直接横向读取而得到错乱的文本，屏幕阅读器也会按错误顺序朗读。需要被解析的内容请使用单栏排版。请参见下方的阅读视图。"
+      "detail": "在此页面上，两栏的文字落在相同的行上，解析器会直接横向读取而得到错乱的文本，屏幕阅读器也会按错误顺序朗读。需要被解析的内容请使用单栏排版。例如“{{left}}”和“{{right}}”位于同一行。打开此面板顶部的屏幕阅读器，可查看解析器读到的顺序。"
     },
     "pdf-garbled": {
       "title": "输出中存在乱码或未映射的文字",
@@ -128,7 +128,8 @@
     },
     "compile-overfull-box": {
       "title_other": "输出中有 {{count}} 行内容溢出",
-      "detail": "编译器报告有内容超出了文本框，最多超出 {{width}} pt。请检查这些位置是否有被截断的文字、公式、表格或链接。"
+      "detail": "编译器报告有内容超出了文本框，最多超出 {{width}} pt。请检查这些位置是否有被截断的文字、公式、表格或链接。",
+      "locations": "所在行：{{locations}}。"
     },
     "compile-missing-glyph": {
       "title_other": "有 {{count}} 个字形缺失",
@@ -672,6 +673,7 @@
     "metadataAdded": "已将 \\DocumentMetadata 添加为第一行（必需，必须位于 \\documentclass 之前）。它位于一个版本检查之内：早于 {{date}} 的 LaTeX（包括内置引擎）会跳过它，并以无标签方式编译文档，而不是报错失败。",
     "headerRows": "已将 table/header-rows 设置为 1，使每个表格的第一行被标记为表头单元格。如果表格的表头深度不同，请更改此数字。",
     "unicodeMath": "已添加 \\usepackage{unicode-math}，此引擎的数学公式标签功能需要它。",
+    "eightBitSetupRemoved": "已移除 {{packages}}。它与 unicode-math 一起使用时会加载不含数学字母的 8 位字体，导致 Ω 等符号从 PDF 中缺失。此引擎无需它也能处理 Unicode。",
     "altPlaceholders_other": "已为 {{count}} 张图片添加替代文本占位符。请将 TODO 文本替换为实际描述。",
     "titleRequired": "PDF/UA 需要一个可由阅读器显示的文档标题。请加载 hyperref 并设置 \\hypersetup{pdftitle={Your title}, pdfdisplaydoctitle=true}。",
     "incompatiblePackages_other": "以下宏包与标签功能不兼容：{{packages}}。来自这些宏包的内容可能未加标签就进入 PDF。请尽可能替换这些宏包。",

@@ -127,7 +127,8 @@
       "toggleTheme": "Canvasthema wisselen",
       "hideMinimap": "Minimap verbergen",
       "showMinimap": "Minimap tonen",
-      "toggleMinimap": "Minimap tonen of verbergen"
+      "toggleMinimap": "Minimap tonen of verbergen",
+      "example": "Beginnen met het voorbeeld"
     },
     "palette": {
       "rectangle": "Rechthoek",

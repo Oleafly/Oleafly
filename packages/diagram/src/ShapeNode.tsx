@@ -29,6 +29,8 @@ export interface ShapeData {
   [key: string]: unknown;
 }
 
+const DEFAULT_INK = "#0f172a";
+
 const HANDLES = [
   { id: "t", pos: Position.Top },
   { id: "r", pos: Position.Right },
@@ -124,9 +126,9 @@ export function ShapeNode({ id, data, selected }: NodeProps) {
     fontSize: d.fontSize ? `${d.fontSize}pt` : "10pt",
     fontFamily,
     color:
-      d.shape === "text" && !d.fill && (!d.textColor || d.textColor === "#0f172a")
+      d.shape === "text" && !d.fill && (!d.textColor || d.textColor === DEFAULT_INK)
         ? "inherit"
-        : d.textColor || "inherit",
+        : d.textColor || (d.fill ? DEFAULT_INK : "inherit"),
     background: polygon ? "transparent" : d.fill || "transparent",
     border:
       polygon || !hasBorder

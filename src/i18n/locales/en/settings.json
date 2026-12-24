@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "The file changed while you were editing it. Reload to see the new rules, or save to replace them with yours.",
         "description": "The file lives at ~/.oleafly/approvals.toml and covers every project on this device. Deny rules block a tool in every approval mode. Allow rules only take effect in Custom mode.",
         "discard": "Discard changes",
         "emptyFile": "The file is empty so far.",

@@ -20,6 +20,7 @@ import {
   type Edge,
   type EdgeProps,
   type Connection,
+  SelectionMode,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
@@ -31,6 +32,7 @@ import {
   Moon,
   PanelRightOpen,
   RectangleHorizontal,
+  Shapes,
   Sigma,
   Square,
   Sun,
@@ -362,6 +364,18 @@ function rfEdgeToModel(e: Edge): DiagEdge {
   };
 }
 
+type CanvasProps = {
+  model: DiagramModel;
+  onChange: (m: DiagramModel) => void;
+  showPreviewAction?: boolean;
+  onShowPreview?: () => void;
+  readOnly?: boolean;
+  seeds?: { math: string; code: string };
+  labelKey?: DiagramMessageKey;
+  onLoadExample?: () => void;
+  ownSelectAll?: (host: Element, selectAll: () => void) => () => void;
+};
+
 function CanvasInner({
   model,
   onChange,
@@ -370,15 +384,9 @@ function CanvasInner({
   readOnly = false,
   seeds,
   labelKey,
-}: Readonly<{
-  model: DiagramModel;
-  onChange: (m: DiagramModel) => void;
-  showPreviewAction?: boolean;
-  onShowPreview?: () => void;
-  readOnly?: boolean;
-  seeds?: { math: string; code: string };
-  labelKey?: DiagramMessageKey;
-}>) {
+  onLoadExample,
+  ownSelectAll,
+}: Readonly<CanvasProps>) {
   const { Tooltip, useThemeMode, t } = useDiagramKit();
   const themeMode = useThemeMode();
   const { screenToFlowPosition } = useReactFlow();
@@ -406,6 +414,15 @@ function CanvasInner({
   const chromeHover = canvasDark ? "hover:bg-white/10" : "hover:bg-black/5";
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(model.nodes.map(modelNodeToRf));
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(model.edges.map(modelEdgeToRf));
+  const canvasRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = canvasRef.current;
+    if (!root || readOnly || !ownSelectAll) return;
+    return ownSelectAll(root, () => {
+      setNodes((ns) => ns.map((n) => (n.selected ? n : { ...n, selected: true })));
+      setEdges((es) => es.map((e) => (e.selected ? e : { ...e, selected: true })));
+    });
+  }, [ownSelectAll, readOnly, setNodes, setEdges]);
   const [selNode, setSelNode] = useState<string | null>(null);
   const [selEdge, setSelEdge] = useState<string | null>(null);
   const [pending, setPending] = useState<{ shape: NodeShape; seed?: string; key: string } | null>(null);
@@ -750,6 +767,20 @@ function CanvasInner({
       style={chromeStyle}
       className="absolute right-2 top-2 z-10 flex items-center gap-0.5 rounded-full border p-1 shadow-md backdrop-blur-sm"
     >
+      {onLoadExample && !readOnly && nodes.length === 0 && (
+        <button
+          type="button"
+          data-testid="diagram-load-example"
+          onClick={onLoadExample}
+          className={cn(
+            "mr-0.5 flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] transition-colors",
+            chromeHover,
+          )}
+        >
+          <Shapes className="size-3.5" aria-hidden />
+          {t("canvas.example")}
+        </button>
+      )}
       {showPreviewAction && onShowPreview && (
         <Tooltip label={t("preview.showTooltip")}>
           <button
@@ -840,6 +871,8 @@ function CanvasInner({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div
+        ref={canvasRef}
+        data-testid="diagram-canvas-root"
         data-tour="diagram-canvas"
         data-tour-selection={canvasSelectionFlag()}
         className={canvasClassName()}
@@ -910,6 +943,8 @@ function CanvasInner({
             nodesConnectable={!readOnly}
             elementsSelectable={!readOnly}
             panOnDrag={readOnly || spacePressed}
+            selectionOnDrag={!readOnly && !spacePressed && !pending}
+            selectionMode={SelectionMode.Partial}
             panActivationKeyCode={null}
             onMoveStart={() => setIsPanning(true)}
             onMoveEnd={() => setIsPanning(false)}
@@ -955,17 +990,7 @@ function CanvasInner({
   );
 }
 
-export function DiagramCanvas(
-  props: Readonly<{
-    model: DiagramModel;
-    onChange: (m: DiagramModel) => void;
-    showPreviewAction?: boolean;
-    onShowPreview?: () => void;
-    readOnly?: boolean;
-    seeds?: { math: string; code: string };
-    labelKey?: DiagramMessageKey;
-  }>,
-) {
+export function DiagramCanvas(props: Readonly<CanvasProps>) {
   return (
     <ReactFlowProvider>
       <CanvasInner {...props} />

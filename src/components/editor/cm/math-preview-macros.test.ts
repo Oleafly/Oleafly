@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { setMathPreviewMacros } from "@oleafly/editor/visual";
+import { setMathPreviewMacros } from "@oleafly/editor/visual/math-preview-macros";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";

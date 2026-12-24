@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Dosya siz düzenlerken değişti. Yeni kuralları görmek için dosyayı yeniden yükleyin ya da onları kendi kurallarınızla değiştirmek için kaydedin.",
         "description": "Dosya ~/.oleafly/approvals.toml konumunda durur ve bu cihazdaki her projeye uygulanır. Deny kuralları bir aracı her onay kipinde engeller. Allow kuralları yalnızca Özel kipte etkilidir.",
         "discard": "Değişiklikleri at",
         "emptyFile": "Dosya şu ana kadar boş.",

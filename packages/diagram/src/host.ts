@@ -78,4 +78,5 @@ export interface DiagramHost {
   confirm?(message: string): Promise<boolean>;
   draft?(language: DiagramLanguageId): DiagramDraft | null;
   keepDraft?(language: DiagramLanguageId, draft: DiagramDraft | null): void;
+  ownSelectAll?(host: Element, selectAll: () => void): () => void;
 }

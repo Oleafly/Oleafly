@@ -76,6 +76,20 @@ function pointedScope(documentObject: Document, active: Element | null, pointed:
   return active.contains(scope) ? scope : null;
 }
 
+function selectAllInOwner(event: Event, documentObject: Document, pointed: Element | undefined): boolean {
+  if (event.defaultPrevented) return false;
+  const active = documentObject.activeElement;
+  if (active?.closest(EDITABLE)) return false;
+  const resting = !active || active === documentObject.body || active === documentObject.documentElement;
+  const owner =
+    (active ? ownerOf(active) : undefined) ??
+    (pointed?.isConnected && (resting || active?.contains(pointed)) ? ownerOf(pointed) : undefined);
+  if (!owner) return false;
+  event.preventDefault();
+  owner();
+  return true;
+}
+
 function selectInScope(event: Event, documentObject: Document, pointed: Element | undefined): void {
   if (event.defaultPrevented) return;
   if (isEditable(elementOf(event.target as Node | null))) return;
@@ -128,7 +142,9 @@ export function installSelectAllRouting(documentObject: Document = document): ()
   const onSelectStart = (event: Event) => {
     if (pointerTask) return;
     selectWholeDocument(event);
-    selectInScope(event, documentObject, lastPointed?.deref());
+    const pointed = lastPointed?.deref();
+    if (selectAllInOwner(event, documentObject, pointed)) return;
+    selectInScope(event, documentObject, pointed);
   };
   documentObject.addEventListener("pointerdown", onPointerDown, true);
   documentObject.addEventListener("mousedown", markPointerTask, true);

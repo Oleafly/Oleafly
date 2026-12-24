@@ -240,6 +240,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Fișierul s-a schimbat în timp ce îl editai. Reîncarcă-l ca să vezi regulile noi sau salvează ca să le înlocuiești cu ale tale.",
         "description": "Fișierul se află la ~/.oleafly/approvals.toml și se aplică fiecărui proiect de pe acest dispozitiv. Regulile de refuz blochează un instrument în orice mod de aprobare. Regulile de permitere au efect doar în modul Personalizat.",
         "discard": "Renunță la modificări",
         "emptyFile": "Deocamdată fișierul este gol.",

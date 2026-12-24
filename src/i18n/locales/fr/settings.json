@@ -240,6 +240,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Le fichier a changé pendant que vous le modifiiez. Rechargez-le pour voir les nouvelles règles, ou enregistrez pour les remplacer par les vôtres.",
         "description": "Le fichier se trouve dans ~/.oleafly/approvals.toml et s'applique à tous les projets de cet appareil. Les règles deny bloquent un outil dans tous les modes d'autorisation. Les règles allow ne prennent effet qu'en mode Personnalisé.",
         "discard": "Abandonner les modifications",
         "emptyFile": "Le fichier est encore vide.",

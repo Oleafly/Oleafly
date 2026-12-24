@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Het bestand is gewijzigd terwijl je het bewerkte. Laad het opnieuw om de nieuwe regels te zien, of sla op om ze door die van jou te vervangen.",
         "description": "Het bestand staat in ~/.oleafly/approvals.toml en geldt voor elk project op dit apparaat. Deny-regels blokkeren een tool in elke goedkeuringsmodus. Allow-regels werken alleen in de modus Aangepast.",
         "discard": "Wijzigingen weggooien",
         "emptyFile": "Het bestand is nog leeg.",

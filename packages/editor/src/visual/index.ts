@@ -58,7 +58,6 @@ export {
   mathPreviewTooltip,
   setMathPreview,
   setMathPreviewEnabled,
-  setMathPreviewMacros,
 } from "./math-preview";
 
 export function visualMode(ports: VisualPorts): Extension {

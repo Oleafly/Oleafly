@@ -563,6 +563,101 @@ fn pythontex_tool_for_latexmk(latexmk: &Path) -> Option<PathBuf> {
     candidate.is_file().then_some(candidate)
 }
 
+#[derive(Debug)]
+enum PythontexFailure {
+    MissingHelper(String),
+    Failed { message: String, output: String },
+}
+
+impl PythontexFailure {
+    fn failed(message: String) -> Self {
+        Self::Failed {
+            message,
+            output: String::new(),
+        }
+    }
+}
+
+struct PythontexLaunch {
+    program: PathBuf,
+    args: Vec<String>,
+    environment: EngineEnvironment,
+}
+
+/// TeX Live's `pythontex` is a symlink to `pythontex.py`, whose
+/// `#!/usr/bin/env python` fails where only `python3` exists (macOS, newer
+/// Linux). It then imports Pygments, which TeX Live ships as a wheel with
+/// minted, and runs the document's code with `python` unless told otherwise.
+fn pythontex_launch(helper: &Path, job_args: Vec<String>) -> PythontexLaunch {
+    let direct = |args: Vec<String>| PythontexLaunch {
+        program: helper.to_path_buf(),
+        args,
+        environment: EngineEnvironment::default(),
+    };
+    if cfg!(windows) {
+        return direct(job_args);
+    }
+    let script = std::fs::canonicalize(helper).ok().filter(|script| {
+        script
+            .extension()
+            .is_some_and(|extension| extension == "py")
+    });
+    let python3 = crate::program_locator::locate_native("python3");
+    let (Some(script), Some(python3)) = (script, python3) else {
+        return direct(job_args);
+    };
+    let mut args = vec![script.to_string_lossy().into_owned()];
+    if crate::program_locator::locate_native("python").is_none() {
+        args.extend(["--interpreter".to_string(), "python:python3".to_string()]);
+    }
+    args.extend(job_args);
+    let environment = match bundled_pygments(&script) {
+        Some(wheel) => {
+            EngineEnvironment::default().with_variable("PYTHONPATH", python_path_with(&wheel))
+        }
+        None => EngineEnvironment::default(),
+    };
+    PythontexLaunch {
+        program: python3.path,
+        args,
+        environment,
+    }
+}
+
+fn bundled_pygments(script: &Path) -> Option<PathBuf> {
+    let minted = script.parent()?.parent()?.join("minted");
+    let mut wheels: Vec<PathBuf> = std::fs::read_dir(minted)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("pygments-") && name.ends_with(".whl"))
+        })
+        .collect();
+    wheels.sort();
+    wheels.pop()
+}
+
+fn python_path_with(wheel: &Path) -> String {
+    let mut paths = vec![wheel.to_path_buf()];
+    paths.extend(
+        std::env::var_os("PYTHONPATH")
+            .iter()
+            .flat_map(std::env::split_paths),
+    );
+    std::env::join_paths(paths)
+        .map(|joined| joined.to_string_lossy().into_owned())
+        .unwrap_or_else(|_| wheel.to_string_lossy().into_owned())
+}
+
+const PYTHONTEX_OUTPUT_LINES: usize = 12;
+
+fn pythontex_output_tail(log: &str) -> String {
+    let lines: Vec<&str> = log.lines().filter(|line| !line.trim().is_empty()).collect();
+    lines[lines.len().saturating_sub(PYTHONTEX_OUTPUT_LINES)..].join("\n")
+}
+
 fn pythontex_job_arg(
     project_dir: &Path,
     out_dir: &Path,
@@ -1858,7 +1953,7 @@ async fn recover_pythontex(
     spec: &EngineCompileSpec,
     stdout_buf: &mut String,
     exit_code: &mut Option<i32>,
-) -> Result<(String, Option<String>), String> {
+) -> Result<(String, Option<PythontexFailure>), String> {
     if !pythontex_recovery_allowed(request, *exit_code) {
         return Ok((String::new(), None));
     }
@@ -1889,13 +1984,19 @@ fn pythontex_recovery_allowed(request: &CompileRequest<'_>, exit_code: Option<i3
         && exit_code == Some(0)
 }
 
-fn missing_pythontex(latexmk: &Path, exit_code: &mut Option<i32>) -> (String, Option<String>) {
+fn missing_pythontex(
+    latexmk: &Path,
+    exit_code: &mut Option<i32>,
+) -> (String, Option<PythontexFailure>) {
     let message = format!(
         "PythonTeX is required, but the active TeX distribution ({}) does not provide its pythontex helper.",
         latexmk.display()
     );
     *exit_code = Some(-1);
-    (format!("\n[Oleafly] {message}\n"), Some(message))
+    (
+        format!("\n[Oleafly] {message}\n"),
+        Some(PythontexFailure::MissingHelper(message)),
+    )
 }
 
 async fn run_pythontex_recovery(
@@ -1905,7 +2006,7 @@ async fn run_pythontex_recovery(
     exit_code: &mut Option<i32>,
     latexmk: &Path,
     pythontex: &Path,
-) -> Result<(String, Option<String>), String> {
+) -> Result<(String, Option<PythontexFailure>), String> {
     let stem = crate::paths::ENTRY_STEM;
     let helper_args = pythontex_args(
         &spec.working_dir,
@@ -1917,19 +2018,23 @@ async fn run_pythontex_recovery(
         "\n[Oleafly] Running PythonTeX ({}) on {stem}...\n",
         pythontex.display()
     );
-    let outcome = run_supervised_process(
-        pythontex,
-        &helper_args,
+    let launch = pythontex_launch(pythontex, helper_args);
+    let outcome = run_supervised_process_with_environment(
+        &launch.program,
+        &launch.args,
         &spec.working_dir,
         Some(request.log.clone()),
         COMPILE_TIMEOUT,
         request.cancel,
+        &launch.environment,
     )
     .await;
     match outcome {
         Ok((helper_log, Some(0))) => {
             append_bounded(&mut notes, helper_log.as_bytes());
-            rerun_after_pythontex(request, spec, stdout_buf, exit_code, latexmk, notes).await
+            let (notes, failure) =
+                rerun_after_pythontex(request, spec, stdout_buf, exit_code, latexmk, notes).await?;
+            Ok((notes, failure.map(PythontexFailure::failed)))
         }
         Ok((helper_log, helper_code)) => {
             append_bounded(&mut notes, helper_log.as_bytes());
@@ -1938,11 +2043,15 @@ async fn run_pythontex_recovery(
                 helper_code.unwrap_or(-1)
             );
             *exit_code = helper_code.or(Some(-1));
-            append_failure(notes, message)
+            let (notes, _) = append_failure(notes, message.clone())?;
+            let output = pythontex_output_tail(&helper_log);
+            Ok((notes, Some(PythontexFailure::Failed { message, output })))
         }
         Err(error) => {
             *exit_code = Some(-1);
-            append_failure(notes, step_failure("run PythonTeX helper", &error))
+            let (notes, failure) =
+                append_failure(notes, step_failure("run PythonTeX helper", &error))?;
+            Ok((notes, failure.map(PythontexFailure::failed)))
         }
     }
 }
@@ -2214,7 +2323,7 @@ struct CompileFinish {
     biber_notes: String,
     resolved_biber: Option<PathBuf>,
     pythontex_notes: String,
-    pythontex_failure: Option<String>,
+    pythontex_failure: Option<PythontexFailure>,
 }
 
 async fn finish_compile(
@@ -2842,20 +2951,34 @@ pub(crate) fn complete_pdf_file(path: &Path) -> bool {
         && ends_with_pdf_eof(&tail)
 }
 
-fn append_pythontex_error(errors: &mut Vec<CompileError>, stopped: bool, failure: Option<String>) {
-    let Some(message) = failure.filter(|_| !stopped) else {
+fn append_pythontex_error(
+    errors: &mut Vec<CompileError>,
+    stopped: bool,
+    failure: Option<PythontexFailure>,
+) {
+    let Some(failure) = failure.filter(|_| !stopped) else {
         return;
     };
-    errors.push(CompileError {
-        line: None,
-        file: None,
-        message,
-        kind: "error".into(),
-        explanation: Some(
-            "Install PythonTeX in the same TeX distribution that provides latexmk, or remove PythonTeX from this document. PythonTeX runs code from the project, so you also have to allow external commands for it.".into(),
-        ),
-        code: Some("tex.explain.pythontex_failed".into()),
-        ..Default::default()
+    errors.push(match failure {
+        PythontexFailure::MissingHelper(message) => CompileError {
+            line: None,
+            file: None,
+            message,
+            kind: "error".into(),
+            explanation: Some(
+                "Install PythonTeX in the same TeX distribution that provides latexmk, or remove PythonTeX from this document. PythonTeX runs code from the project, so you also have to allow external commands for it.".into(),
+            ),
+            code: Some("tex.explain.pythontex_failed".into()),
+            ..Default::default()
+        },
+        PythontexFailure::Failed { message, output } => CompileError {
+            line: None,
+            file: None,
+            message,
+            kind: "error".into(),
+            explanation: (!output.is_empty()).then_some(output),
+            ..Default::default()
+        },
     });
 }
 
@@ -8969,7 +9092,13 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let catalog: serde_json::Value =
             serde_json::from_str(include_str!("../../src/i18n/locales/en/errors.json")).unwrap();
         let mut errors = Vec::new();
-        append_pythontex_error(&mut errors, false, Some("PythonTeX helper failed.".into()));
+        append_pythontex_error(
+            &mut errors,
+            false,
+            Some(PythontexFailure::MissingHelper(
+                "PythonTeX helper missing.".into(),
+            )),
+        );
         assert_eq!(errors.len(), 1);
         assert_eq!(
             errors[0].code.as_deref(),
@@ -8995,7 +9124,7 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         let (notes, failure) =
             append_failure(String::new(), step_failure("run PythonTeX helper", &error)).unwrap();
         let mut errors = Vec::new();
-        append_pythontex_error(&mut errors, false, failure);
+        append_pythontex_error(&mut errors, false, failure.map(PythontexFailure::failed));
         let mut biber_notes = String::new();
         append_biber_failure(&mut biber_notes, &error, &missing);
         for text in [
@@ -9008,10 +9137,110 @@ printf '%s\n' '%PDF-1.4' '%%EOF' > "$outdir/texput.pdf"
         }
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn pythontex_runs_through_python3_with_the_pygments_tex_live_ships() {
+        let Some(python3) = crate::program_locator::locate_native("python3") else {
+            return;
+        };
+        let root = tempfile::tempdir().unwrap();
+        let scripts = root.path().join("texmf-dist/scripts");
+        std::fs::create_dir_all(scripts.join("pythontex")).unwrap();
+        std::fs::create_dir_all(scripts.join("minted")).unwrap();
+        std::fs::create_dir_all(root.path().join("bin")).unwrap();
+        let script = scripts.join("pythontex/pythontex.py");
+        std::fs::write(&script, "#!/usr/bin/env python\n").unwrap();
+        let wheel = scripts.join("minted/pygments-2.19.1-py3-none-any.whl");
+        std::fs::write(&wheel, b"").unwrap();
+        let helper = root.path().join("bin/pythontex");
+        std::os::unix::fs::symlink(&script, &helper).unwrap();
+
+        let launch = pythontex_launch(
+            &helper,
+            vec![
+                "--error-exit-code".into(),
+                "true".into(),
+                "build/_oleafly_entry".into(),
+            ],
+        );
+
+        assert_eq!(launch.program, python3.path);
+        assert_eq!(
+            launch.args[0],
+            std::fs::canonicalize(&script).unwrap().to_string_lossy()
+        );
+        assert_eq!(
+            launch.args[launch.args.len() - 3..],
+            ["--error-exit-code", "true", "build/_oleafly_entry"]
+        );
+        assert_eq!(
+            launch.args.contains(&"python:python3".to_string()),
+            crate::program_locator::locate_native("python").is_none()
+        );
+        let python_path = launch
+            .environment
+            .variables
+            .iter()
+            .find(|(name, _)| name == "PYTHONPATH")
+            .map(|(_, value)| value.clone())
+            .unwrap();
+        assert!(
+            python_path.starts_with(&*std::fs::canonicalize(&wheel).unwrap().to_string_lossy()),
+            "{python_path}"
+        );
+    }
+
+    #[test]
+    fn a_pythontex_helper_that_is_not_a_python_script_runs_as_it_is() {
+        let root = tempfile::tempdir().unwrap();
+        let helper = root.path().join(crate::tex_distro::exe("pythontex"));
+        std::fs::write(&helper, b"").unwrap();
+        let launch = pythontex_launch(&helper, vec!["job".into()]);
+        assert_eq!(launch.program, helper);
+        assert_eq!(launch.args, ["job"]);
+        assert!(launch.environment.variables.is_empty());
+    }
+
+    #[test]
+    fn a_pythontex_helper_that_ran_and_failed_shows_its_own_output() {
+        let log = "This is PythonTeX 0.18\n\nTraceback (most recent call last):\n  File \"pythontex3.py\", line 61\nModuleNotFoundError: No module named 'pygments'\n";
+        let mut errors = Vec::new();
+        append_pythontex_error(
+            &mut errors,
+            false,
+            Some(PythontexFailure::Failed {
+                message: "PythonTeX helper failed with exit code 1.".into(),
+                output: pythontex_output_tail(log),
+            }),
+        );
+        assert_eq!(
+            errors[0].message,
+            "PythonTeX helper failed with exit code 1."
+        );
+        assert_eq!(errors[0].code, None);
+        let explanation = errors[0].explanation.as_deref().unwrap();
+        assert!(
+            explanation.ends_with("ModuleNotFoundError: No module named 'pygments'"),
+            "{explanation}"
+        );
+        assert!(!explanation.contains("Install PythonTeX"));
+        let long: String = (0..40).map(|line| format!("line {line}\n")).collect();
+        assert_eq!(
+            pythontex_output_tail(&long).lines().count(),
+            PYTHONTEX_OUTPUT_LINES
+        );
+    }
+
     #[test]
     fn a_stopped_compile_adds_no_pythontex_error() {
         let mut errors = Vec::new();
-        append_pythontex_error(&mut errors, true, Some("PythonTeX helper failed.".into()));
+        append_pythontex_error(
+            &mut errors,
+            true,
+            Some(PythontexFailure::MissingHelper(
+                "PythonTeX helper missing.".into(),
+            )),
+        );
         assert!(errors.is_empty());
     }
 

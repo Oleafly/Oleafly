@@ -58,7 +58,7 @@ import { SaveFlushError, type SaveFailure } from "@/store/save-flush-error";
 import { scanImportCompatibility } from "@oleafly/latex";
 import { cancelProofreading, releaseIdleProofreadingWorker } from "@/lib/proofreading/client";
 import { effectiveDictionaryLocale } from "@/lib/proofreading/dictionary-catalog";
-import { useDiffStore } from "@/store/diff";
+import { diffKey, useDiffStore } from "@/store/diff";
 import { clearActiveLinkedTab } from "@/store/linked-tabs";
 import { clearActiveNoteTab } from "@/store/note-tabs";
 import { projectFolderIsReadOnly, readOnlyFolderMessage } from "@/store/folder-access";
@@ -1563,6 +1563,8 @@ function projectStateEventIsValid(event: ProjectStateChanged, get: FilesGet): bo
   );
 }
 
+const OUTPUT_NEUTRAL_CHANGES = new Set(["dictionary-changed", "writing-changed"]);
+
 function admitProjectStateEvent(event: ProjectStateChanged): number {
   const revision = event.revision;
   lastProjectStateRevision = revision;
@@ -1572,6 +1574,7 @@ function admitProjectStateEvent(event: ProjectStateChanged): number {
   if (event.mutationGeneration !== null) {
     rememberMutationGeneration(event.projectId, event.mutationGeneration);
   }
+  if (!event.filesChanged && OUTPUT_NEUTRAL_CHANGES.has(event.reason)) return revision;
   void import("@/store/compile").then(({ useCompileStore }) => {
     if (lastProjectStateRevision === revision) useCompileStore.getState().reset();
   });
@@ -3089,6 +3092,14 @@ if (typeof window !== "undefined") {
 }
 
 useFilesStore.subscribe(pruneSaveFailure);
+
+function closeDiffsOfAnotherProject(state: FilesStore, previous: FilesStore) {
+  if (state.projectId === previous.projectId) return;
+  const { diffs = [], closeDiffs } = useDiffStore.getState();
+  if (diffs.length > 0) closeDiffs(diffs.map(diffKey));
+}
+
+useFilesStore.subscribe(closeDiffsOfAnotherProject);
 
 function announceProjectDictionaryLocale(
   state: FilesStore,

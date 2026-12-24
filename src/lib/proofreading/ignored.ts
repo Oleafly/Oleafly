@@ -71,8 +71,31 @@ function remember(
   value: string,
 ): void {
   const existing = store.get(scope);
+  if (existing?.has(value)) return;
   if (existing) existing.add(value);
   else store.set(scope, new Set([value]));
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent("oleafly:proofreading-settings-changed", {
+      detail: { setting: "ignoredHere" },
+    }),
+  );
+}
+
+function rememberedHere(
+  store: Map<string, Set<string>>,
+  projectId: string | null,
+  path: string,
+): string[] {
+  return [...(store.get(scopeKey(projectId, path)) ?? [])];
+}
+
+export function wordsIgnoredHere(projectId: string | null, path: string): string[] {
+  return rememberedHere(ignoredHere, projectId, path);
+}
+
+export function findingsSuppressedHere(projectId: string | null, path: string): string[] {
+  return rememberedHere(suppressedHere, projectId, path);
 }
 
 export function ignoreWordHere(

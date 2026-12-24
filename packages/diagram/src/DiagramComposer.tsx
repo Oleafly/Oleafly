@@ -309,7 +309,7 @@ export function DiagramComposer({
   const [initial] = useState(() => {
     const draft = host.draft?.(requestedLanguage);
     if (draft) return { model: emptyModel(), code: draft.code, draft: true };
-    const drawing = starterModel();
+    const drawing = emptyModel();
     return { model: drawing, code: diagramLanguage(requestedLanguage).write(drawing), draft: false };
   });
   const [mode, setMode] = useState<Mode>("draw");
@@ -408,6 +408,13 @@ export function DiagramComposer({
     setMode("draw");
     return true;
   }, [adoptRead]);
+
+  const loadExample = useCallback(() => {
+    const drawing = starterModel();
+    syncRef.current = emptySync();
+    setModel(drawing);
+    setCode(diagramLanguage(languageRef.current).write(drawing));
+  }, []);
 
   const handleCodeChange = useCallback((next: string) => {
     if (codeTimerRef.current) {
@@ -891,7 +898,7 @@ export function DiagramComposer({
   useEffect(
     () => () => {
       const latest = latestRef.current;
-      const untouched = latest.code === diagramLanguage(latest.language).write(starterModel());
+      const untouched = latest.code === diagramLanguage(latest.language).write(emptyModel());
       host.keepDraft?.(latest.language, untouched || !latest.code.trim() ? null : { code: latest.code });
     },
     [host],
@@ -1226,6 +1233,8 @@ export function DiagramComposer({
           onShowPreview={() => setPreviewOpen(true)}
           seeds={lang.seeds}
           labelKey={LABEL_KEYS[language]}
+          onLoadExample={loadExample}
+          ownSelectAll={host.ownSelectAll}
         />
       ) : (
         <>

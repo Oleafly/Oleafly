@@ -127,7 +127,8 @@
       "toggleTheme": "Schimbă tema pânzei",
       "hideMinimap": "Ascunde harta miniaturală",
       "showMinimap": "Arată harta miniaturală",
-      "toggleMinimap": "Arată sau ascunde harta miniaturală"
+      "toggleMinimap": "Arată sau ascunde harta miniaturală",
+      "example": "Pornește de la exemplu"
     },
     "palette": {
       "rectangle": "Dreptunghi",

@@ -721,7 +721,8 @@ the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`, with a
 `SlidingHighlight` in `NAV_HIGHLIGHT`'s colours behind them. The current item
 gets `aria-current="page"` and the same highlight as a chosen tab: the solid
 accent, with its label and icon in the accent's foreground colour. The others tint on hover and on
-keyboard focus.
+keyboard focus. A label too long for the column, as in some translations, wraps onto a second line
+under its first word, with the icon beside the first line.
 
 The row of view icons across the top of the sidebar marks the chosen view
 with a `TabIndicator` from `ui/tab-indicator.tsx` instead of a filled

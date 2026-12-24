@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Spaltene leses på tvers i resultatet",
-      "detail": "På denne siden havner teksten fra to spalter på de samme linjene, så en leser tar dem rett over til rotete tekst, og en skjermleser leser dem i feil rekkefølge. Bruk ett enkelt spalteoppsett for innhold som skal leses maskinelt. Se lesevisningen nedenfor."
+      "detail": "På denne siden havner teksten fra to spalter på de samme linjene, så en leser tar dem rett over til rotete tekst, og en skjermleser leser dem i feil rekkefølge. Bruk ett enkelt spalteoppsett for innhold som skal leses maskinelt. For eksempel står «{{left}}» og «{{right}}» på samme linje. Åpne Skjermleser øverst i dette panelet for å se rekkefølgen en parser får."
     },
     "pdf-garbled": {
       "title": "Rotete eller ukoblet tekst i resultatet",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} for full linje i resultatet",
       "title_other": "{{count}} for fulle linjer i resultatet",
-      "detail": "Kompilatoren melder om innhold som går utenfor tekstboksen sin, opptil {{width}} pt. Se etter beskåret tekst, ligninger, tabeller eller lenker på disse stedene."
+      "detail": "Kompilatoren melder om innhold som går utenfor tekstboksen sin, opptil {{width}} pt. Se etter beskåret tekst, ligninger, tabeller eller lenker på disse stedene.",
+      "locations": "Linjer: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} glyf mangler",
@@ -688,6 +689,7 @@
     "metadataAdded": "La inn \\DocumentMetadata som første linje (påkrevd, må stå foran \\documentclass). Den ligger inne i en versjonssjekk: LaTeX eldre enn {{date}}, også motoren som følger med, hopper over den og kompilerer dokumentet uten tagger i stedet for å feile.",
     "headerRows": "Satte table/header-rows til 1, slik at den første raden i hver tabell tagges som overskriftsceller. Endre tallet hvis en tabell har en annen overskriftsdybde.",
     "unicodeMath": "La inn \\usepackage{unicode-math}, som denne motoren trenger for tagget matematikk.",
+    "eightBitSetupRemoved": "Fjernet {{packages}}. Sammen med unicode-math laster det inn en 8-biters skrift uten matematiske bokstaver, så symboler som Ω ville mangle i PDF-en. Denne motoren håndterer Unicode uten det.",
     "altPlaceholders_one": "La inn plassholdere for alternativ tekst i {{count}} bilde. Bytt ut TODO-teksten med en ekte beskrivelse.",
     "altPlaceholders_other": "La inn plassholdere for alternativ tekst i {{count}} bilder. Bytt ut TODO-teksten med en ekte beskrivelse.",
     "titleRequired": "PDF/UA trenger en dokumenttittel som leseren viser. Last hyperref og sett \\hypersetup{pdftitle={Tittelen din}, pdfdisplaydoctitle=true}.",

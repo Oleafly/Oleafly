@@ -94,6 +94,38 @@ describe("prepareAccessibleSource: unicode-math", () => {
   });
 });
 
+describe("prepareAccessibleSource: 8-bit font setup next to unicode-math", () => {
+  const EIGHT_BIT =
+    "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n$10\\,\\mathrm{k}\\Omega$\n\\end{document}\n";
+
+  it("removes fontenc T1 and inputenc when it adds unicode-math, and says why", () => {
+    const { output, changes } = prepareAccessibleSource(EIGHT_BIT, { engine: "lualatex" });
+    expect(output).toMatch(/\\usepackage\{unicode-math\}/);
+    expect(output).not.toMatch(/fontenc|inputenc/);
+    expect(output).toContain("\\begin{document}\n$10");
+    expect(changes).toContainEqual({
+      kind: "modify",
+      summary: {
+        key: "prep.eightBitSetupRemoved",
+        params: { packages: "\\usepackage[T1]{fontenc}, \\usepackage[utf8]{inputenc}" },
+      },
+    });
+  });
+
+  it("removes it when the document already loads unicode-math", () => {
+    const src = EIGHT_BIT.replace("\\begin{document}", "\\usepackage{unicode-math}\n\\begin{document}");
+    expect(prepareAccessibleSource(src, { engine: "xelatex" }).output).not.toMatch(/fontenc/);
+  });
+
+  it("leaves it for pdfLaTeX, a commented-out line, and other encodings", () => {
+    expect(prepareAccessibleSource(EIGHT_BIT, { engine: "pdflatex" }).output).toMatch(/\[T1\]\{fontenc\}/);
+    const kept = "\\documentclass{article}\n% \\usepackage[T1]{fontenc}\n\\usepackage[T2A]{fontenc}\n\\begin{document}x\\end{document}";
+    const { output } = prepareAccessibleSource(kept, { engine: "lualatex" });
+    expect(output).toContain("% \\usepackage[T1]{fontenc}");
+    expect(output).toContain("\\usepackage[T2A]{fontenc}");
+  });
+});
+
 describe("prepareAccessibleSource: tables", () => {
   const WITH_TABLE = "\\documentclass{article}\n\\begin{document}\n\\begin{tabular}{ll}a&b\\\\\\hline c&d\\end{tabular}\n\\end{document}";
 

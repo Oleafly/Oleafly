@@ -1,6 +1,6 @@
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
 import { attachProofreadingCard } from "@oleafly/editor";
-import { message, requestsTaggedPdf, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
+import { message, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
 import { preflightDetail, preflightMessage } from "@/components/preflight/message";
 import { ignoreFinding } from "@/features/writing-fixes";
@@ -73,13 +73,6 @@ function toDiagnostics(findings: readonly Finding[]): Diagnostic[] {
   return diags;
 }
 
-function latexDocumentIsTagged(text: string): boolean {
-  if (requestsTaggedPdf(text)) return true;
-  const { mainDoc, files } = useFilesStore.getState();
-  const mainText = mainDoc ? (files[mainDoc]?.content ?? useIndexStore.getState().texts[mainDoc]) : undefined;
-  return mainText !== undefined && requestsTaggedPdf(mainText);
-}
-
 type WritingModule = typeof import("@oleafly/preflight/writing");
 type WritingContext = import("@oleafly/preflight/writing").WritingContext;
 
@@ -105,19 +98,12 @@ function editorWritingContext(writing: WritingModule): WritingContext {
   return projectContextCache.context;
 }
 
-function latexSourceFindings(text: string): Finding[] {
-  const source = runSourceRules(text);
-  return !source.some((finding) => finding.id === "figure-alt") || latexDocumentIsTagged(text)
-    ? source
-    : source.filter((finding) => finding.id !== "figure-alt");
-}
-
 function shownHints(findings: Finding[]): Finding[] {
   return withoutIgnored(findings, useFilesStore.getState().projectWritingSettings.ignored);
 }
 
 function latexEditorDiagnostics(text: string): Diagnostic[] | Promise<Diagnostic[]> {
-  const findings = useSettingsStore.getState().showPreflightHints ? shownHints(latexSourceFindings(text)) : [];
+  const findings = useSettingsStore.getState().showPreflightHints ? shownHints(runSourceRules(text)) : [];
   if (!useFilesStore.getState().projectWritingSettings.underlines) return toDiagnostics(findings);
   return import("@oleafly/preflight/writing").then((writing) =>
     toDiagnostics([...findings, ...writing.runWritingRules(text, editorWritingContext(writing))]),

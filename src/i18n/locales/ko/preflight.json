@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "출력에서 두 단이 가로로 이어져 읽힙니다",
-      "detail": "이 페이지에서는 두 단의 텍스트가 같은 줄에 놓여, 파서가 가로로 이어 읽어 내용이 뒤섞이고 화면 낭독기도 순서를 뒤바꿔 읽습니다. 파서가 읽어야 하는 내용에는 1단 배치를 쓰세요. 아래 읽기 보기를 확인하세요."
+      "detail": "이 페이지에서는 두 단의 텍스트가 같은 줄에 놓여, 파서가 가로로 이어 읽어 내용이 뒤섞이고 화면 낭독기도 순서를 뒤바꿔 읽습니다. 파서가 읽어야 하는 내용에는 1단 배치를 쓰세요. 예를 들어 \"{{left}}\"와(과) \"{{right}}\"이(가) 같은 줄에 있습니다. 파서가 받는 순서를 보려면 이 패널 위쪽의 스크린 리더을(를) 여세요."
     },
     "pdf-garbled": {
       "title": "출력에 깨졌거나 매핑되지 않은 텍스트가 있습니다",
@@ -128,7 +128,8 @@
     },
     "compile-overfull-box": {
       "title_other": "출력에 넘친 줄이 {{count}}개 있습니다",
-      "detail": "컴파일러가 텍스트 상자를 최대 {{width}} pt까지 벗어난 내용을 보고했습니다. 해당 위치에서 텍스트, 수식, 표, 링크가 잘리지 않았는지 살펴보세요."
+      "detail": "컴파일러가 텍스트 상자를 최대 {{width}} pt까지 벗어난 내용을 보고했습니다. 해당 위치에서 텍스트, 수식, 표, 링크가 잘리지 않았는지 살펴보세요.",
+      "locations": "해당 줄: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_other": "빠진 글리프 {{count}}개",
@@ -672,6 +673,7 @@
     "metadataAdded": "\\DocumentMetadata를 첫 줄로 추가했습니다(필수이며 \\documentclass보다 앞에 와야 합니다). 이 줄은 버전 검사 안에 들어 있어서, {{date}}보다 오래된 LaTeX(내장 엔진 포함)는 이를 건너뛰고 실패하는 대신 태그 없이 문서를 컴파일합니다.",
     "headerRows": "각 표의 첫 행이 머리글 칸으로 태그되도록 table/header-rows를 1로 설정했습니다. 머리글 깊이가 다른 표가 있으면 숫자를 바꾸세요.",
     "unicodeMath": "이 엔진이 태그된 수식에 필요로 하는 \\usepackage{unicode-math}를 추가했습니다.",
+    "eightBitSetupRemoved": "{{packages}}을(를) 제거했습니다. unicode-math와 함께 쓰면 수식 문자가 없는 8비트 글꼴을 불러와 Ω 같은 기호가 PDF에서 빠집니다. 이 엔진은 이것 없이도 유니코드를 처리합니다.",
     "altPlaceholders_other": "이미지 {{count}}개에 대체 텍스트 자리 표시자를 넣었습니다. TODO 문구를 실제 설명으로 바꾸세요.",
     "titleRequired": "PDF/UA에는 뷰어가 표시하는 문서 제목이 필요합니다. hyperref를 불러온 뒤 \\hypersetup{pdftitle={Your title}, pdfdisplaydoctitle=true}를 설정하세요.",
     "incompatiblePackages_other": "다음 패키지는 태그 처리와 호환되지 않습니다: {{packages}}. 이 패키지의 내용은 태그 없이 PDF에 들어갈 수 있습니다. 가능한 것은 바꾸세요.",

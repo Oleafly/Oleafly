@@ -127,7 +127,8 @@
       "toggleTheme": "Toggle canvas theme",
       "hideMinimap": "Hide minimap",
       "showMinimap": "Show minimap",
-      "toggleMinimap": "Toggle minimap"
+      "toggleMinimap": "Toggle minimap",
+      "example": "Start from the example"
     },
     "palette": {
       "rectangle": "Rectangle",

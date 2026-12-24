@@ -1,7 +1,8 @@
+import { parseLatexLog } from "@oleafly/latex";
 import { annotate } from "./standards";
 import { message, type MessageRef } from "./messages";
 import { TAGGING_FORMAT_DATE, TAGGING_SKIPPED_NOTICE } from "./document-metadata";
-import type { Finding, PdfFacts } from "./types";
+import type { Finding, PdfFacts, ProjectContext } from "./types";
 
 export interface CompileContext {
   status: "idle" | "success" | "error" | "unavailable";
@@ -188,7 +189,63 @@ function distinctPageSizes(pdf: PdfFacts): string[] {
   return [...sizes];
 }
 
-export function runCompileRules(context?: CompileContext, pdf?: PdfFacts): Finding[] {
+interface PlacedOverfullBox {
+  readonly file: string;
+  readonly line: number;
+  readonly width: number;
+}
+
+const BOX_WIDTH = /\(([\d.]+)pt too wide\)/;
+
+function placedOverfullBoxes(log: string, project?: ProjectContext): PlacedOverfullBox[] {
+  const boxes: PlacedOverfullBox[] = [];
+  for (const diagnostic of parseLatexLog(log, project?.mainFile)) {
+    const width = BOX_WIDTH.exec(diagnostic.message)?.[1];
+    if (diagnostic.category !== "overfull-box" || !width || !diagnostic.file || diagnostic.line === null) continue;
+    boxes.push({ file: projectPath(diagnostic.file, project), line: diagnostic.line, width: Number(width) });
+  }
+  return boxes;
+}
+
+function projectPath(file: string, project?: ProjectContext): string {
+  const relative = file.replace(/^\.\//, "");
+  return project?.files.find((entry) => entry.path === relative || relative.endsWith(`/${entry.path}`))?.path ?? relative;
+}
+
+function lineRange(project: ProjectContext | undefined, file: string, line: number): Pick<Finding, "from" | "to"> {
+  const content = project?.files.find((entry) => entry.path === file)?.content;
+  if (content === undefined) return {};
+  let from = 0;
+  for (let current = 1; current < line; current++) {
+    const next = content.indexOf("\n", from);
+    if (next === -1) return {};
+    from = next + 1;
+  }
+  const end = content.indexOf("\n", from);
+  return { from, to: end === -1 ? content.length : end };
+}
+
+function overfullBoxFinding(widths: number[], log: string, project?: ProjectContext): Finding {
+  const widest = Math.max(...widths);
+  const result = finding(
+    "compile-overfull-box",
+    widest >= 10 ? "error" : "warning",
+    message("rules.compile-overfull-box.title", { count: widths.length }),
+    message("rules.compile-overfull-box.detail", { width: widest.toFixed(1) }),
+  );
+  const placed = placedOverfullBoxes(log, project);
+  if (placed.length === 0) return result;
+  const widestPlaced = placed.reduce((wide, box) => (box.width > wide.width ? box : wide));
+  const locations = placed.map((box) => `${box.file}:${box.line} (${box.width.toFixed(1)} pt)`).join(", ");
+  return {
+    ...result,
+    file: widestPlaced.file,
+    ...lineRange(project, widestPlaced.file, widestPlaced.line),
+    detailParts: [message("rules.compile-overfull-box.locations", { locations })],
+  };
+}
+
+export function runCompileRules(context?: CompileContext, pdf?: PdfFacts, project?: ProjectContext): Finding[] {
   const out: Finding[] = [];
   const log = context?.log ?? "";
   const logLines = log.split("\n");
@@ -206,17 +263,7 @@ export function runCompileRules(context?: CompileContext, pdf?: PdfFacts): Findi
   }
 
   const overfull = [...log.matchAll(/Overfull \\hbox \(([\d.]+)pt too wide\)/gi)].map((match) => Number(match[1]));
-  if (overfull.length > 0) {
-    const widest = Math.max(...overfull);
-    out.push(
-      finding(
-        "compile-overfull-box",
-        widest >= 10 ? "error" : "warning",
-        message("rules.compile-overfull-box.title", { count: overfull.length }),
-        message("rules.compile-overfull-box.detail", { width: widest.toFixed(1) }),
-      ),
-    );
-  }
+  if (overfull.length > 0) out.push(overfullBoxFinding(overfull, log, project));
 
   const missingGlyphs = logLines.filter((line) => {
     const lower = line.toLowerCase();

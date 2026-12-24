@@ -98,6 +98,7 @@ export const DIAGRAM_MESSAGE_KEYS = [
   "canvas.hideMinimap",
   "canvas.showMinimap",
   "canvas.toggleMinimap",
+  "canvas.example",
   "palette.rectangle",
   "palette.roundedBox",
   "palette.circle",

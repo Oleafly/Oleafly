@@ -127,7 +127,8 @@
       "toggleTheme": "Vaihda piirtoalustan teemaa",
       "hideMinimap": "Piilota pienoiskartta",
       "showMinimap": "Näytä pienoiskartta",
-      "toggleMinimap": "Näytä tai piilota pienoiskartta"
+      "toggleMinimap": "Näytä tai piilota pienoiskartta",
+      "example": "Aloita esimerkistä"
     },
     "palette": {
       "rectangle": "Suorakulmio",

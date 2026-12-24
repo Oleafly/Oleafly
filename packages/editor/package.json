@@ -28,6 +28,7 @@
     "./visual": "./src/visual/index.ts",
     "./visual/appearance": "./src/visual/appearance.ts",
     "./visual/select-text": "./src/visual/select-text.ts",
+    "./visual/math-preview-macros": "./src/visual/math-preview-macros.ts",
     "./latex-tree": "./src/latex-tree.ts",
     "./typst-syntax": "./src/typst-syntax.ts",
     "./typst-arguments": "./src/typst-arguments.ts",

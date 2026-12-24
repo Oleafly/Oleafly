@@ -243,6 +243,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Soubor se změnil, zatímco jste ho upravovali. Načtěte ho znovu a uvidíte nová pravidla, nebo je uložením nahraďte svými.",
         "description": "Soubor leží v ~/.oleafly/approvals.toml a platí pro každý projekt v tomto zařízení. Pravidla deny blokují nástroj ve všech režimech schvalování. Pravidla allow se uplatní jen ve vlastním režimu.",
         "discard": "Zahodit změny",
         "emptyFile": "Soubor je zatím prázdný.",

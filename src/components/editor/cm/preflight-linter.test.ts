@@ -76,44 +76,17 @@ describe("preflightDiagnostics", () => {
     expect(diagnostics.map((diagnostic) => diagnostic.from)).toEqual([text.indexOf("\\href")]);
   });
 
-  it("leaves LaTeX alt text out of the editor until the document asks for a tagged PDF", async () => {
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toEqual([]);
-    expect(
-      await preflightDiagnostics("\\DocumentMetadata{pdfversion=2.0}\n\\includegraphics{plot.png}", "latex"),
-    ).toEqual([]);
-    const tagged = "\\DocumentMetadata{lang=en,tagging=on}\n\\includegraphics{plot.png}";
-    const diagnostics = await preflightDiagnostics(tagged, "latex");
-    expect(diagnostics.map((diagnostic) => tagged.slice(diagnostic.from, diagnostic.to))).toEqual([
-      "\\includegraphics{plot.png}",
+  it("marks missing LaTeX alt text whenever the Preflight panel lists it", async () => {
+    const text = "\\documentclass{article}\n\\includegraphics[width=0.75\\linewidth]{figures/x.png}\n\\textcolor{red}{Stable} runs.";
+    const diagnostics = await preflightDiagnostics(text, "latex");
+    expect(diagnostics.map((diagnostic) => text.slice(diagnostic.from, diagnostic.to))).toEqual([
+      "\\includegraphics[width=0.75\\linewidth]{figures/x.png}",
+      "\\textcolor{",
     ]);
     expect(diagnostics[0].message).toContain("alt text");
-    const universal = await preflightDiagnostics(
-      "\\DocumentMetadata{pdfstandard=ua-2}\n\\includegraphics{plot.png}",
-      "latex",
-    );
-    expect(universal.some((diagnostic) => diagnostic.message.includes("alt text"))).toBe(true);
     expect(
-      await preflightDiagnostics("% \\DocumentMetadata{tagging=on}\n\\includegraphics{plot.png}", "latex"),
+      await preflightDiagnostics("% \\includegraphics{plot.png}\n\\includegraphics[alt={A chart}]{plot.png}", "latex"),
     ).toEqual([]);
-  });
-
-  it("asks for alt text in a chapter when the main document is tagged", async () => {
-    useFilesStore.setState({ mainDoc: "main.tex" });
-    useIndexStore.setState({
-      texts: { "main.tex": "\\DocumentMetadata{tagging=on}\n\\documentclass{article}" },
-    });
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toHaveLength(1);
-    useIndexStore.setState({ texts: { "main.tex": "\\documentclass{article}" } });
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toEqual([]);
-  });
-
-  it("reads the open main document before the saved copy", async () => {
-    useFilesStore.setState({
-      mainDoc: "main.tex",
-      files: { "main.tex": { content: "\\DocumentMetadata{tagging=on}\n\\documentclass{article}" } } as never,
-    });
-    useIndexStore.setState({ texts: { "main.tex": "\\documentclass{article}" } });
-    expect(await preflightDiagnostics("\\includegraphics{plot.png}", "latex")).toHaveLength(1);
   });
 });
 

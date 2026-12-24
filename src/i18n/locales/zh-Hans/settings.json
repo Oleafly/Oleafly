@@ -234,6 +234,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "你编辑期间此文件已被更改。重新加载可查看新规则，保存则会用你的规则替换它们。",
         "description": "此文件位于 ~/.oleafly/approvals.toml，作用于本设备上的所有项目。拒绝规则在所有审批模式下都会阻止相应工具。允许规则仅在自定义模式下生效。",
         "discard": "丢弃更改",
         "emptyFile": "文件目前为空。",

@@ -178,6 +178,17 @@ describe("Grammar rules and dismissed findings", () => {
     ).toHaveTextContent("2 / 500");
   });
 
+  it("lists the dismissed findings under the heading that promises them, before the profile rules", () => {
+    useDictionary.getState().suppress("project-a", "RepeatedWords:one.");
+
+    const { container } = render(<ProofreadingDictionarySection />);
+
+    const count = screen.getByTestId("dictionary-suppressed-count");
+    const profileRules = container.querySelector("#proofreading-profile-rules");
+    expect(profileRules).not.toBeNull();
+    expect(count.compareDocumentPosition(profileRules as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows dismissed findings again after confirmation", () => {
     useDictionary.getState().suppress("project-a", "RepeatedWords:one.");
 

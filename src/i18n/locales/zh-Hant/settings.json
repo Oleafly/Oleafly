@@ -234,6 +234,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "你編輯期間此檔案已被變更。重新載入可查看新規則，儲存則會以你的規則取代它們。",
         "description": "這個檔案位於 ~/.oleafly/approvals.toml，並套用到這台裝置上的每個專案。拒絕規則在所有核准模式下都會封鎖該工具。允許規則只在自訂模式下生效。",
         "discard": "捨棄變更",
         "emptyFile": "這個檔案目前是空的。",

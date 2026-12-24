@@ -80,6 +80,49 @@ describe("compile preflight rules", () => {
     }));
   });
 
+  it("names where each overfull box is and points the finding at the widest one", () => {
+    const main = ["\\documentclass{article}", "\\begin{document}", ...Array.from({ length: 20 }, (_, index) => `Line ${index + 3}.`)].join("\n");
+    const log = [
+      "**main.tex",
+      "(./main.tex",
+      "LaTeX2e <2024-11-01> patch level 2",
+      "",
+      "Overfull \\hbox (93.44539pt too wide) in paragraph at lines 5--6",
+      "[]\\OT1/cmr/m/n/10 Some text []",
+      " []",
+      "",
+      "",
+      "Overfull \\hbox (194.3pt too wide) in paragraph at lines 20--22",
+      "\\OT1/cmr/m/n/10 Line 20. [] ",
+      " []",
+      "",
+      "[1] (./main.aux) )",
+    ].join("\n");
+    const [overfull] = runCompileRules({ status: "success", log }, undefined, {
+      mainFile: "main.tex",
+      files: [{ path: "main.tex", content: main }],
+    });
+    expect(overfull).toMatchObject({
+      id: "compile-overfull-box",
+      file: "main.tex",
+      title: { key: "rules.compile-overfull-box.title", params: { count: 2 } },
+      detailParts: [
+        {
+          key: "rules.compile-overfull-box.locations",
+          params: { locations: "main.tex:5 (93.4 pt), main.tex:20 (194.3 pt)" },
+        },
+      ],
+    });
+    expect(main.slice(overfull.from, overfull.to)).toBe("Line 20.");
+  });
+
+  it("keeps the summary when the log names no place for a box", () => {
+    const [overfull] = runCompileRules({ status: "success", log: "Overfull \\hbox (3.0pt too wide) has occurred while \\output is active" });
+    expect(overfull).toMatchObject({ id: "compile-overfull-box", severity: "warning" });
+    expect(overfull).not.toHaveProperty("file");
+    expect(overfull).not.toHaveProperty("detailParts");
+  });
+
   it("detects unsettled references and required reruns", () => {
     const ids = runCompileRules({
       status: "success",

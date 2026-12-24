@@ -22,6 +22,7 @@ import { paintTypstMath, typstMathTheme } from "../typst-math-render";
 import { type MathSourceFormat, scanMathEnvironments, scanMathExpressions } from "../math-source";
 import { typstMathAt } from "../math-typst";
 import { editorMessage } from "../messages";
+import { setMathPreviewMacros } from "./math-preview-macros";
 
 export interface MathPreviewTarget {
   from: number;
@@ -135,8 +136,6 @@ function paintMathError(output: HTMLElement, message: string) {
 }
 
 const NO_MACROS: Readonly<Record<string, string>> = {};
-
-export const setMathPreviewMacros = StateEffect.define<Readonly<Record<string, string>>>();
 
 const mathPreviewMacros = StateField.define<Readonly<Record<string, string>>>({
   create: () => NO_MACROS,

@@ -237,6 +237,7 @@
     },
     "approvals": {
       "file": {
+        "changedElsewhere": "Die Datei wurde geändert, während Sie sie bearbeitet haben. Laden Sie sie neu, um die neuen Regeln zu sehen, oder speichern Sie, um sie durch Ihre zu ersetzen.",
         "description": "Die Datei liegt unter ~/.oleafly/approvals.toml und gilt für jedes Projekt auf diesem Gerät. Deny-Regeln sperren ein Werkzeug in jedem Freigabemodus. Allow-Regeln greifen nur im Modus Eigene Regeln.",
         "discard": "Änderungen verwerfen",
         "emptyFile": "Die Datei ist bislang leer.",

@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Palstat luetaan tulosteessa poikittain",
-      "detail": "Tällä sivulla kahden palstan teksti osuu samoille riveille, joten jäsennin lukee ne suoraan poikki sekavaksi tekstiksi ja ruudunlukija ilmoittaa ne väärässä järjestyksessä. Käytä yksipalstaista taittoa sisällössä, joka on jäsennettävä. Katso lukunäkymä alta."
+      "detail": "Tällä sivulla kahden palstan teksti osuu samoille riveille, joten jäsennin lukee ne suoraan poikki sekavaksi tekstiksi ja ruudunlukija ilmoittaa ne väärässä järjestyksessä. Käytä yksipalstaista taittoa sisällössä, joka on jäsennettävä. Esimerkiksi ”{{left}}” ja ”{{right}}” ovat samalla rivillä. Avaa Ruudunlukija tämän paneelin yläreunasta nähdäksesi, missä järjestyksessä jäsennin saa tekstin."
     },
     "pdf-garbled": {
       "title": "Sekavaa tai vastaavuudetonta tekstiä tulosteessa",
@@ -130,7 +130,8 @@
     "compile-overfull-box": {
       "title_one": "{{count}} ylitäysi rivi tulosteessa",
       "title_other": "{{count}} ylitäyttä riviä tulosteessa",
-      "detail": "Kääntäjä ilmoittaa sisällöstä, joka ulottuu tekstilaatikkonsa ulkopuolelle jopa {{width}} pt. Tarkista näistä kohdista leikkautuva teksti, kaavat, taulukot ja linkit."
+      "detail": "Kääntäjä ilmoittaa sisällöstä, joka ulottuu tekstilaatikkonsa ulkopuolelle jopa {{width}} pt. Tarkista näistä kohdista leikkautuva teksti, kaavat, taulukot ja linkit.",
+      "locations": "Rivit: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} puuttuva glyyfi",
@@ -688,6 +689,7 @@
     "metadataAdded": "\\DocumentMetadata lisättiin ensimmäiseksi riviksi (pakollinen, ja sen on oltava ennen \\documentclass-komentoa). Se on versiotarkistuksen sisällä: versiota {{date}} vanhempi LaTeX, mukana tuleva moottori mukaan lukien, ohittaa sen ja kääntää dokumentin ilman merkintöjä epäonnistumisen sijaan.",
     "headerRows": "table/header-rows asetettiin arvoon 1, jotta jokaisen taulukon ensimmäinen rivi merkitään otsikkosoluiksi. Muuta lukua, jos jonkin taulukon otsikko on eri syvyinen.",
     "unicodeMath": "Lisättiin \\usepackage{unicode-math}, jota tämä moottori tarvitsee merkittyyn matematiikkaan.",
+    "eightBitSetupRemoved": "Poistettiin {{packages}}. Yhdessä unicode-mathin kanssa se lataa 8-bittisen fontin, jossa ei ole matemaattisia kirjaimia, joten Ω:n kaltaiset symbolit puuttuisivat PDF:stä. Tämä moottori käsittelee Unicodea ilman sitä.",
     "altPlaceholders_one": "Vaihtoehtoisen tekstin paikanvaraajat lisättiin {{count}} kuvaan. Korvaa TODO-teksti oikealla kuvauksella.",
     "altPlaceholders_other": "Vaihtoehtoisen tekstin paikanvaraajat lisättiin {{count}} kuvaan. Korvaa TODO-teksti oikealla kuvauksella.",
     "titleRequired": "PDF/UA tarvitsee dokumentin otsikon, jonka lukuohjelma näyttää. Lataa hyperref ja aseta \\hypersetup{pdftitle={Oma otsikko}, pdfdisplaydoctitle=true}.",

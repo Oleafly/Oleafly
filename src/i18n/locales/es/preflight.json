@@ -86,7 +86,7 @@
     },
     "pdf-reading-order": {
       "title": "Las columnas se leen de lado a lado en la salida",
-      "detail": "En esta página el texto de dos columnas cae en las mismas líneas, así que un analizador las lee de lado a lado y produce texto revuelto, y un lector de pantalla las anuncia desordenadas. Usa un diseño de una sola columna para el contenido que tenga que analizarse. Mira la vista de lectura de abajo."
+      "detail": "En esta página el texto de dos columnas cae en las mismas líneas, así que un analizador las lee de lado a lado y produce texto revuelto, y un lector de pantalla las anuncia desordenadas. Usa un diseño de una sola columna para el contenido que tenga que analizarse. Por ejemplo, «{{left}}» y «{{right}}» comparten línea. Abre Lector de pantalla en la parte superior de este panel para ver el orden que recibe un analizador."
     },
     "pdf-garbled": {
       "title": "Texto ilegible o sin correspondencia en la salida",
@@ -132,7 +132,8 @@
       "title_one": "{{count}} línea desbordada en la salida",
       "title_many": "{{count}} líneas desbordadas en la salida",
       "title_other": "{{count}} líneas desbordadas en la salida",
-      "detail": "El compilador informa de contenido que sobresale de su caja de texto, hasta {{width}} pt. Revisa esos puntos por si hay texto, ecuaciones, tablas o enlaces cortados."
+      "detail": "El compilador informa de contenido que sobresale de su caja de texto, hasta {{width}} pt. Revisa esos puntos por si hay texto, ecuaciones, tablas o enlaces cortados.",
+      "locations": "Líneas: {{locations}}."
     },
     "compile-missing-glyph": {
       "title_one": "{{count}} glifo ausente",
@@ -704,6 +705,7 @@
     "metadataAdded": "Se añadió \\DocumentMetadata como primera línea (obligatorio, tiene que ir antes de \\documentclass). La línea va dentro de una comprobación de versión: un LaTeX anterior al {{date}}, como el del motor incluido, la omite y compila el documento sin etiquetar en lugar de fallar.",
     "headerRows": "Se puso table/header-rows en 1 para que la primera fila de cada tabla se etiquete como celdas de encabezado. Cambia el número si alguna tabla tiene otra profundidad de encabezado.",
     "unicodeMath": "Se añadió \\usepackage{unicode-math}, que este motor necesita para las fórmulas etiquetadas.",
+    "eightBitSetupRemoved": "Se quitó {{packages}}. Con unicode-math carga una fuente de 8 bits sin letras matemáticas, así que símbolos como Ω faltarían en el PDF. Este motor maneja Unicode sin él.",
     "altPlaceholders_one": "Se añadieron marcadores de texto alternativo a {{count}} imagen. Sustituye el texto TODO por una descripción real.",
     "altPlaceholders_many": "Se añadieron marcadores de texto alternativo a {{count}} imágenes. Sustituye el texto TODO por una descripción real.",
     "altPlaceholders_other": "Se añadieron marcadores de texto alternativo a {{count}} imágenes. Sustituye el texto TODO por una descripción real.",
