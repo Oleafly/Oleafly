@@ -5,12 +5,15 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import {
+  type KeyboardEvent,
   useDeferredValue,
+  useId,
   useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { isImeEnter } from "@/components/ai/composer/ime";
 import { Popover, PopoverItem } from "@/components/ui/popover";
 import { SearchField } from "@/components/ui/search-field";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
@@ -34,16 +37,32 @@ import { useFreshZoteroHits, ZoteroHitRow } from "@/components/zotero/fresh-hits
 import { insertCitationKey } from "@/features/cite-insert";
 import { insertZoteroCitation } from "@/features/zotero-actions";
 
+const ACTIVE_ROW = "bg-accent text-accent-foreground";
+
+type RowChoice = Readonly<{ id: string; active: boolean; onHover: () => void }>;
+
+function rowProps({ id, active, onHover }: RowChoice) {
+  return {
+    id,
+    role: "option",
+    "aria-selected": active,
+    onMouseEnter: onHover,
+    className: active ? ACTIVE_ROW : undefined,
+  };
+}
+
 function CitationRow({
   completion,
+  choice,
   onInsert,
 }: Readonly<{
   completion: CitationCompletion;
+  choice: RowChoice;
   onInsert: () => void;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   return (
-    <PopoverItem onClick={onInsert}>
+    <PopoverItem {...rowProps(choice)} onClick={onInsert}>
       <span
         className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 py-0.5"
         style={{ contentVisibility: "auto", containIntrinsicSize: "36px" }}
@@ -78,10 +97,13 @@ export function ProjectCitationPicker({
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
 
   return (
     <Popover
       ariaLabel={t(($) => $.editor.citations.trigger)}
+      open={open}
+      onOpenChange={setOpen}
       closeOnClick={false}
       className="w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden p-0"
       triggerClassName={
@@ -100,7 +122,7 @@ export function ProjectCitationPicker({
         )
       }
     >
-      <CitationPickerContent query={query} onQueryChange={setQuery} />
+      <CitationPickerContent query={query} onQueryChange={setQuery} onChosen={() => setOpen(false)} />
     </Popover>
   );
 }
@@ -108,11 +130,15 @@ export function ProjectCitationPicker({
 function CitationPickerContent({
   query,
   onQueryChange,
+  onChosen,
 }: Readonly<{
   query: string;
   onQueryChange: (query: string) => void;
+  onChosen: () => void;
 }>) {
   const { t } = useTranslation(["common", "editor"]);
+  const listId = useId();
+  const zoteroListId = useId();
   const deferredQuery = useDeferredValue(query);
   const listRef = useScrollTopOnChange(deferredQuery);
   const activePath = useFilesStore((state) => state.activePath);
@@ -194,6 +220,32 @@ function CitationPickerContent({
     status = current ? "ready" : "pending";
   }
 
+  const choices = [
+    ...(status === "ready" ? completions : []).map((completion) => () => insert(completion)),
+    ...zoteroHits.map((hit) => () => insertZoteroCitation(hit)),
+  ];
+  const [chosen, setChosen] = useState({ query: deferredQuery, index: 0 });
+  const activeIndex = chosen.query === deferredQuery ? Math.min(chosen.index, choices.length - 1) : 0;
+  const rowId = (index: number) => `${listId}-${index}`;
+  const choice = (index: number): RowChoice => ({
+    id: rowId(index),
+    active: index === activeIndex,
+    onHover: () => setChosen({ query: deferredQuery, index }),
+  });
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isImeEnter(event) || choices.length === 0) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setChosen({ query: deferredQuery, index: (activeIndex + step + choices.length) % choices.length });
+    } else if (event.key === "Enter" && activeIndex >= 0) {
+      event.preventDefault();
+      choices[activeIndex]();
+      onChosen();
+    }
+  };
+  const projectCount = status === "ready" ? completions.length : 0;
+
   return (
     <>
       <div className="border-b p-2">
@@ -203,6 +255,9 @@ function CitationPickerContent({
           label={t(($) => $.editor.citations.filterLabel)}
           placeholder={t(($) => $.editor.citations.filterPlaceholder)}
           clearOnEscape
+          onKeyDown={onKeyDown}
+          aria-controls={zoteroHits.length > 0 ? `${listId} ${zoteroListId}` : listId}
+          aria-activedescendant={activeIndex >= 0 ? rowId(activeIndex) : undefined}
         />
       </div>
 
@@ -242,24 +297,33 @@ function CitationPickerContent({
               : t(($) => $.editor.citations.noEntries)}
           </div>
         )}
-        {status === "ready" &&
-          completions.map((completion) => (
-            <CitationRow
-              key={completion.id}
-              completion={completion}
-              onInsert={() => insert(completion)}
-            />
-          ))}
+        <div id={listId} role="listbox" aria-label={t(($) => $.editor.citations.listLabel)}>
+          {status === "ready" &&
+            completions.map((completion, index) => (
+              <CitationRow
+                key={completion.id}
+                completion={completion}
+                choice={choice(index)}
+                onInsert={() => insert(completion)}
+              />
+            ))}
+        </div>
         {zoteroHits.length > 0 && (
           <div data-testid="citation-picker-zotero">
             <p className="px-2 pb-0.5 pt-1.5 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
               {t(($) => $.editor.citations.zoteroHeading)}
             </p>
-            {zoteroHits.map((hit) => (
-              <PopoverItem key={`${hit.library}:${hit.itemKey}`} onClick={() => insertZoteroCitation(hit)}>
-                <ZoteroHitRow hit={hit} />
-              </PopoverItem>
-            ))}
+            <div id={zoteroListId} role="listbox" aria-label={t(($) => $.editor.citations.zoteroHeading)}>
+              {zoteroHits.map((hit, index) => (
+                <PopoverItem
+                  key={`${hit.library}:${hit.itemKey}`}
+                  {...rowProps(choice(projectCount + index))}
+                  onClick={() => insertZoteroCitation(hit)}
+                >
+                  <ZoteroHitRow hit={hit} />
+                </PopoverItem>
+              ))}
+            </div>
           </div>
         )}
       </div>

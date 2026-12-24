@@ -182,6 +182,7 @@ interface Stmt {
 }
 
 const STYLE_KEYS: StyleKey[] = ["fill", "stroke", "strokeWidth", "strokeStyle", "textColor", "fontSize", "fontFamily"];
+export const MERMAID_NODE_STROKE = "#9370DB";
 
 const RESERVED_IDS = new Set([
   "end",
@@ -2016,6 +2017,7 @@ function parsedNode(ctx: BuildContext, name: string, group: boolean): DiagNode {
   const size = estimateSize(shape, label);
   const parsed: DiagNode = { id, shape, x: 0, y: 0, w: size.w, h: size.h, label };
   for (const key of STYLE_KEYS) if (own[key] !== undefined) Object.assign(parsed, { [key]: own[key] });
+  if (!group && shape !== "text" && parsed.stroke === undefined) parsed.stroke = MERMAID_NODE_STROKE;
   return mergeNode(parsed, ctx.hintNodes.get(id));
 }
 
@@ -2371,7 +2373,8 @@ function dashProps(n: DiagNode, base: MermaidNodeStyle): string[] {
 
 function styleProps(n: DiagNode, base: MermaidNodeStyle): string[] {
   const props: string[] = [];
-  const differs = (key: StyleKey) => n[key] !== undefined && !sameStyleValue(key, n[key], base[key]);
+  const drawn: MermaidNodeStyle = n.shape === "text" ? base : { stroke: MERMAID_NODE_STROKE, ...base };
+  const differs = (key: StyleKey) => n[key] !== undefined && !sameStyleValue(key, n[key], drawn[key]);
   if (differs("fill")) props.push(...colorProps("fill", n.fill, true));
   if (differs("stroke")) props.push(...colorProps("stroke", n.stroke, true));
   if (differs("strokeWidth")) props.push(`stroke-width:${round2(n.strokeWidth ?? 1)}px`);

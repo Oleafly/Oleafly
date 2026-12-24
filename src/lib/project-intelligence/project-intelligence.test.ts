@@ -1561,6 +1561,28 @@ describe("project paths in different Unicode normal forms", () => {
     );
   });
 
+  it("leaves the example images every TeX distribution ships to the distribution", () => {
+    const value = snapshot(
+      {
+        "main.tex": [
+          "\\documentclass{article}",
+          "\\usepackage{graphicx}",
+          "\\begin{document}",
+          "\\includegraphics{example-image-a}",
+          "\\includegraphics[width=3cm]{example-image-golden.pdf}",
+          "\\includegraphics{example-image-z}",
+          "\\end{document}",
+        ].join("\n"),
+      },
+      ["main.tex"],
+    );
+    expect(
+      value.diagnostics
+        .filter((found) => found.code === "unresolved-target")
+        .map((found) => found.message.params),
+    ).toEqual([{ kind: "asset", target: "example-image-z" }]);
+  });
+
   it("resolves a composed Typst image path to a decomposed file name", () => {
     const image = "obra\u0301zky/graf.png";
     const value = snapshot(

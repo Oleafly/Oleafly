@@ -1292,6 +1292,7 @@ pub fn run() {
             project::set_default_latex_engine,
             project::project_tex_status,
             project::import_overleaf_project,
+            project::list_archive_projects,
             overleaf::overleaf_status,
             overleaf::overleaf_use_account,
             overleaf::overleaf_sign_ins,

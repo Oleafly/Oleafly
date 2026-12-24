@@ -649,6 +649,7 @@ export function DiagramComposer({
       host.insertAtCursor(`${mermaidFence(source)}\n`);
     } else {
       host.insertAtCursor(targetLanguage.insertText(source));
+      if (target.language === "tikz") void host.loadLatexPackages?.(["xcolor", "tikz"], DIAGRAM_LIBS);
     }
     toast.successUnique(SAVE_TOAST_KEY, t(INSERT_KEYS[target.language].done));
   }, [host, sourceIn, writeMermaidFigure, toast, t]);

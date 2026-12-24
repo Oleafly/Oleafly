@@ -631,7 +631,7 @@ fn bundled_pygments(script: &Path) -> Option<PathBuf> {
         .filter_map(|entry| entry.ok().map(|entry| entry.path()))
         .filter(|path| {
             path.file_name()
-                .and_then(|name| name.to_str())
+                .and_then(std::ffi::OsStr::to_str)
                 .is_some_and(|name| name.starts_with("pygments-") && name.ends_with(".whl"))
         })
         .collect();

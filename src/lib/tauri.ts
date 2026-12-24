@@ -247,8 +247,16 @@ export const validateCompileFingerprint = (projectId: string, mainDoc: string) =
 export const recordProjectTexSpec = (projectId: string) =>
   invoke<TexSpec | null>("record_project_tex_spec", { projectId });
 
-export const importOverleafProjectCmd = (path: string, name?: string) =>
-  invoke<string>("import_overleaf_project", { path, name: name ?? null });
+export const importOverleafProjectCmd = (path: string, name?: string, folder?: string) =>
+  invoke<string>("import_overleaf_project", { path, name: name ?? null, folder: folder ?? null });
+
+export interface ArchiveProject {
+  folder: string;
+  name: string;
+}
+
+export const listArchiveProjects = (path: string) =>
+  invoke<ArchiveProject[]>("list_archive_projects", { path });
 
 export const projectTexStatus = (projectId: string) =>
   invoke<TexStatus | null>("project_tex_status", { projectId });

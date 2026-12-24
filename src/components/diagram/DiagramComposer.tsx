@@ -52,6 +52,7 @@ import { listenHere } from "@/lib/window-events";
 import { pickSavePath } from "@/lib/native-file-dialog";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { ownSelectAll } from "@/lib/select-all";
+import { loadLatexPackages } from "@/components/editor/figure-edit";
 import { sharedWriteRefusal, writeSharedText } from "@/lib/shared-document-writes";
 
 if (typeof window !== "undefined" && E2E_HOOKS) {
@@ -162,6 +163,7 @@ const HOST: DiagramHost = {
   listFiles,
   confirm: (message) => confirmAction({ message }),
   ownSelectAll,
+  loadLatexPackages,
   draft: (language) => drafts.get(language) ?? null,
   keepDraft: (language, draft) => {
     if (draft) drafts.set(language, draft);

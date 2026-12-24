@@ -239,6 +239,8 @@
     "targetRecommended": "{{label}} (önerilen)",
     "arxivTitle": "arXiv makalesi içe aktar",
     "arxivDescription": "Oleafly makalenin LaTeX kaynağını indirir ve proje olarak açar.",
+    "archiveTitle": "Bu arşivdeki projeler",
+    "archiveDescription": "Bu arşivde birden fazla proje var. İşaretli bıraktığınız her biri ayrı bir proje olarak içe aktarılır.",
     "arxivInputLabel": "arXiv kimliği veya makale bağlantısı",
     "arxivPlaceholder": "arXiv kimliği veya https://arxiv.org/abs/…",
     "arxivHint": "Kaynak dosyalar arXiv'de bulunmalıdır. Makale yalnızca PDF olarak varsa PDF içe aktarma aracını kullanın.",

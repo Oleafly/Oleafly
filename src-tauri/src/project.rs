@@ -813,13 +813,26 @@ fn folder_name(location: &ProjectLocation) -> Option<String> {
     location
         .root
         .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
+        .map(|name| oleafly_core::project_title::cleaned_name(&name.to_string_lossy()))
+}
+
+fn linked_fallback_name(project_id: &str, location: &ProjectLocation) -> String {
+    let detected = match crate::linked_registry::cached_membership(project_id) {
+        Ok(crate::linked_registry::Membership::Active(member)) => member
+            .record
+            .detected_title
+            .filter(|title| !title.trim().is_empty()),
+        _ => None,
+    };
+    detected
+        .or_else(|| folder_name(location))
+        .unwrap_or_else(|| project_id.to_string())
 }
 
 fn missing_project_meta(project_id: &str, location: &ProjectLocation) -> ProjectMeta {
     let name = match location.kind {
         ProjectKind::Library => project_id.to_string(),
-        ProjectKind::Linked => folder_name(location).unwrap_or_else(|| project_id.to_string()),
+        ProjectKind::Linked => linked_fallback_name(project_id, location),
     };
     ProjectMeta {
         dictionary_locale: None,
@@ -858,7 +871,7 @@ fn read_routed_meta(project_id: &str, route: &Route) -> Result<ProjectMeta, Stri
         if let Some(name) = linked_display_name_override(project_id) {
             meta.name = name;
         } else if meta.name.trim().is_empty() {
-            meta.name = folder_name(location).unwrap_or_else(|| project_id.to_string());
+            meta.name = linked_fallback_name(project_id, location);
         }
     }
     meta.allow_shell_escape =
@@ -5129,9 +5142,15 @@ pub(crate) fn linked_display_name(
                 .filter(|name| !name.is_empty())
         })
         .or_else(|| {
+            record
+                .detected_title
+                .clone()
+                .filter(|name| !name.trim().is_empty())
+        })
+        .or_else(|| {
             Path::new(&record.canonical_path)
                 .file_name()
-                .map(|name| name.to_string_lossy().into_owned())
+                .map(|name| oleafly_core::project_title::cleaned_name(&name.to_string_lossy()))
         })
         .unwrap_or_else(|| record.id.clone())
 }
@@ -5810,24 +5829,130 @@ pub async fn import_overleaf_project<R: tauri::Runtime>(
     app: tauri::AppHandle<R>,
     name: Option<String>,
     path: String,
+    folder: Option<String>,
 ) -> Result<String, String> {
     crate::path_grants::require_open(&path)?;
-    let project_id =
-        tauri::async_runtime::spawn_blocking(move || import_overleaf_project_blocking(name, &path))
-            .await
-            .map_err(|e| e.to_string())??;
+    let project_id = tauri::async_runtime::spawn_blocking(move || {
+        import_overleaf_project_blocking_from(name, &path, folder.as_deref())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
     record_tex_spec_for_new_project(&app, &project_id);
     Ok(project_id)
 }
 
+#[cfg(test)]
 fn import_overleaf_project_blocking(name: Option<String>, path: &str) -> Result<String, String> {
+    import_overleaf_project_blocking_from(name, path, None)
+}
+
+fn import_overleaf_project_blocking_from(
+    name: Option<String>,
+    path: &str,
+    folder: Option<&str>,
+) -> Result<String, String> {
     let path = Path::new(path);
-    let source = if path.is_dir() {
-        ImportSource::Folder(path)
-    } else {
-        ImportSource::Archive(path)
+    let source = match folder.map(|folder| folder.trim_matches('/')) {
+        Some(folder) if !folder.is_empty() && !path.is_dir() => {
+            ImportSource::ArchiveFolder(path, folder)
+        }
+        _ if path.is_dir() => ImportSource::Folder(path),
+        _ => ImportSource::Archive(path),
     };
     import_overleaf_project_blocking_with(name, source, |_| None, |_| Ok(()))
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchiveProject {
+    folder: String,
+    name: String,
+}
+
+#[tauri::command]
+pub async fn list_archive_projects(path: String) -> Result<Vec<ArchiveProject>, String> {
+    crate::path_grants::require_open(&path)?;
+    tauri::async_runtime::spawn_blocking(move || archive_projects(Path::new(&path)))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn archive_projects(archive: &Path) -> Result<Vec<ArchiveProject>, String> {
+    if !archive.is_file() {
+        return Ok(Vec::new());
+    }
+    let scan = create_unique_temporary_directory(&paths::projects_root()?, ".oleafly-archive-scan")
+        .map_err(|error| error.to_string())?;
+    let found = extract_zip_entries(archive, &scan, |rel| {
+        detection_source(rel).then(|| rel.to_string())
+    })
+    .map(|()| {
+        let mut found = Vec::new();
+        if !is_project_folder(&scan) {
+            collect_project_folders(&scan, &scan, &mut found);
+        }
+        found
+    });
+    let _ = std::fs::remove_dir_all(&scan);
+    let found = found?;
+    Ok(if found.len() < 2 { Vec::new() } else { found })
+}
+
+fn detection_source(rel: &str) -> bool {
+    let name = rel.rsplit('/').next().unwrap_or(rel).to_ascii_lowercase();
+    let extension = name.rsplit_once('.').map(|(_, extension)| extension);
+    matches!(
+        name.as_str(),
+        "project.json" | "_quarto.yml" | "_quarto.yaml" | "latexmkrc" | ".latexmkrc"
+    ) || matches!(
+        extension,
+        Some("tex" | "ltx" | "latex" | "typ" | "md" | "markdown" | "qmd" | "rmd")
+    )
+}
+
+fn is_project_folder(dir: &Path) -> bool {
+    dir.join("project.json").is_file()
+        || infer_main_document(dir).is_ok_and(|main| !main.contains('/'))
+}
+
+fn collect_project_folders(root: &Path, dir: &Path, found: &mut Vec<ArchiveProject>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut folders: Vec<PathBuf> = entries
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.path())
+        .collect();
+    folders.sort();
+    for folder in folders {
+        if !is_project_folder(&folder) {
+            collect_project_folders(root, &folder, found);
+            continue;
+        }
+        let Ok(relative) = folder.strip_prefix(root) else {
+            continue;
+        };
+        let relative = relative.to_string_lossy().replace('\\', "/");
+        let fallback = folder_label(&relative);
+        let main = infer_main_document(&folder).ok();
+        found.push(ArchiveProject {
+            name: oleafly_core::project_title::imported_project_title(
+                &folder,
+                main.as_deref(),
+                &fallback,
+            ),
+            folder: relative,
+        });
+    }
+}
+
+fn folder_label(folder: &str) -> String {
+    folder
+        .rsplit('/')
+        .find(|segment| !segment.trim().is_empty())
+        .unwrap_or(folder)
+        .to_string()
 }
 
 pub(crate) fn import_project_directory_blocking(
@@ -5846,6 +5971,7 @@ pub(crate) fn import_project_directory_blocking(
 #[derive(Clone, Copy)]
 enum ImportSource<'a> {
     Archive(&'a Path),
+    ArchiveFolder(&'a Path, &'a str),
     OnlineProject(&'a Path),
     Folder(&'a Path),
 }
@@ -5853,8 +5979,20 @@ enum ImportSource<'a> {
 impl<'a> ImportSource<'a> {
     fn path(self) -> &'a Path {
         match self {
-            Self::Archive(path) | Self::OnlineProject(path) | Self::Folder(path) => path,
+            Self::Archive(path)
+            | Self::ArchiveFolder(path, _)
+            | Self::OnlineProject(path)
+            | Self::Folder(path) => path,
         }
+    }
+
+    fn fallback_name(self) -> Option<String> {
+        if let Self::ArchiveFolder(_, folder) = self {
+            return Some(folder_label(folder));
+        }
+        self.path()
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
     }
 }
 
@@ -5872,19 +6010,29 @@ fn import_overleaf_project_blocking_with(
     let reservation = reserve_unique_project_directory(&root, true)?;
     let project_id = reservation.project_id().to_string();
     let dir = reservation.path().to_path_buf();
-    let fallback_name = path
-        .file_stem()
-        .map(|stem| stem.to_string_lossy().into_owned())
+    let fallback_name = source
+        .fallback_name()
         .filter(|stem| !stem.trim().is_empty())
         .unwrap_or_else(|| "Imported project".to_string());
-    let project_name = name
-        .filter(|candidate| !candidate.trim().is_empty())
-        .unwrap_or(fallback_name);
+    let explicit_name = name.filter(|candidate| !candidate.trim().is_empty());
+    let project_name = |dir: &Path, main_doc: &str| {
+        explicit_name.clone().unwrap_or_else(|| {
+            oleafly_core::project_title::imported_project_title(dir, Some(main_doc), &fallback_name)
+        })
+    };
     create_project_transaction(reservation, || {
         match source {
             ImportSource::Archive(archive) => {
                 extract_zip_for_import(archive, &dir)?;
                 flatten_single_root_folder(&dir)?;
+            }
+            ImportSource::ArchiveFolder(archive, folder) => {
+                let prefix = format!("{folder}/");
+                extract_zip_entries(archive, &dir, |rel| {
+                    rel.strip_prefix(&prefix)
+                        .filter(|inner| !inner.is_empty())
+                        .map(str::to_string)
+                })?;
             }
             ImportSource::OnlineProject(archive) => extract_zip_for_import(archive, &dir)?,
             ImportSource::Folder(folder) => {
@@ -5895,7 +6043,7 @@ fn import_overleaf_project_blocking_with(
         let existing = read_import_meta(&dir);
         let mut meta = match existing {
             Some(mut meta) if dir.join(&meta.main_doc).is_file() => {
-                meta.name = project_name.clone();
+                meta.name = project_name(&dir, &meta.main_doc);
                 meta
             }
             _ => {
@@ -5905,7 +6053,7 @@ fn import_overleaf_project_blocking_with(
                 };
                 let engine =
                     engine_for_untrusted_project(&main_doc).unwrap_or_else(|_| default_engine());
-                fresh_meta(project_name.clone(), main_doc, engine)
+                fresh_meta(project_name(&dir, &main_doc), main_doc, engine)
             }
         };
         let imported_flavor = if meta.engine == crate::config::LATEXMK_ENGINE {
@@ -6022,6 +6170,14 @@ fn read_import_meta(dir: &Path) -> Option<ProjectMeta> {
 }
 
 pub(crate) fn extract_zip_for_import(archive: &Path, dest: &Path) -> Result<(), String> {
+    extract_zip_entries(archive, dest, |rel| Some(rel.to_string()))
+}
+
+fn extract_zip_entries(
+    archive: &Path,
+    dest: &Path,
+    place: impl Fn(&str) -> Option<String>,
+) -> Result<(), String> {
     let file = std::fs::File::open(archive).map_err(|e| format!("failed to open archive: {e}"))?;
     let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("not a readable ZIP: {e}"))?;
     if zip.len() > IMPORT_MAX_ENTRIES {
@@ -6040,7 +6196,10 @@ pub(crate) fn extract_zip_for_import(archive: &Path, dest: &Path) -> Result<(), 
         if import_skip(&rel_text) || rel.components().count() > IMPORT_MAX_DEPTH {
             continue;
         }
-        let out = dest.join(&rel);
+        let Some(placed) = place(&rel_text) else {
+            continue;
+        };
+        let out = dest.join(placed);
         if entry.is_dir() {
             std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
             continue;
@@ -7812,6 +7971,8 @@ async fn create_project_from_pandoc_source(
         {
             add_import_note(&staging.join(&main_doc), &note)?;
         }
+        let name =
+            oleafly_core::project_title::imported_project_title(&staging, Some(&main_doc), &name);
         write_meta_at(
             &staging.join("project.json"),
             &ProjectMeta {
@@ -9621,7 +9782,7 @@ mod tests {
         let location = crate::project_location::locate(&record.id).unwrap();
 
         let mut meta = read_meta(&record.id).unwrap();
-        assert_eq!(meta.name, "workspace");
+        assert_eq!(meta.name, "Workspace");
         meta.main_doc = "draft.tex".into();
         meta.color = "#224466".into();
         super::write_meta(&record.id, &meta).unwrap();
@@ -9748,7 +9909,7 @@ mod tests {
                 meta.engine.as_str(),
                 meta.name.as_str()
             ),
-            ("final.tex", "xetex", "thesis")
+            ("final.tex", "xetex", "Thesis")
         );
         std::fs::remove_file(folder.join("draft.tex")).unwrap();
         std::fs::remove_file(folder.join("final.tex")).unwrap();
@@ -10006,7 +10167,7 @@ mod tests {
         std::fs::write(folder.join("paper.tex"), "\\documentclass{article}").unwrap();
         let before = crate::linked_registry::folder_snapshot_for_test(&folder);
 
-        assert_eq!(read_meta(&project_id).unwrap().name, "workspace");
+        assert_eq!(read_meta(&project_id).unwrap().name, "Workspace");
         set_main_doc_unlocked(project_id.clone(), "paper.tex".into()).unwrap();
         super::rename_project_blocking(project_id.clone(), "Renamed".into()).unwrap();
         super::set_project_engine_unlocked(&project_id, "xetex", None).unwrap();
@@ -10804,7 +10965,7 @@ mod tests {
         assert_eq!(meta.main_doc, "thesis.tex");
         assert_eq!(
             std::fs::read_to_string(folder.join("project.json")).unwrap(),
-            "{\n  \"name\": \"thesis\",\n  \"main_doc\": \"thesis.tex\",\n  \"engine\": \"xetex\"\n}\n"
+            "{\n  \"name\": \"Thesis\",\n  \"main_doc\": \"thesis.tex\",\n  \"engine\": \"xetex\"\n}\n"
         );
         let after: Vec<String> = crate::linked_registry::folder_snapshot_for_test(&folder)
             .into_iter()
@@ -12354,6 +12515,150 @@ mod tests {
         zip.finish().unwrap();
     }
 
+    fn zip_with_members(path: &Path, members: &[(&str, &[u8])]) {
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+        for (member, contents) in members {
+            zip.start_file(*member, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(contents).unwrap();
+        }
+        zip.finish().unwrap();
+    }
+
+    const ARTICLE: &[u8] = b"\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}\n";
+
+    #[test]
+    fn an_archive_of_several_projects_lists_each_project_folder_with_its_title() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("archive-projects");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let archive = data.join("track.zip");
+        zip_with_members(
+            &archive,
+            &[
+                ("README.md", b"# Course track\n"),
+                ("paper-one/main.tex", b"\\documentclass{article}\n\\title{First paper}\n\\begin{document}\n\\end{document}\n"),
+                ("paper-one/figures/plot.png", b"png"),
+                ("paper_two/main.typ", b"#set document(title: \"Second paper\")\nHello\n"),
+                ("course/lesson-1/main.tex", ARTICLE),
+                ("course/lesson-1/chapters/intro.tex", b"Intro\n"),
+                ("course/lesson-2/notes.md", b"---\ntitle: Second lesson\n---\nText\n"),
+                ("course/shared/logo.png", b"png"),
+            ],
+        );
+        let listed = super::archive_projects(&archive).unwrap();
+        let entry = |folder: &str, name: &str| super::ArchiveProject {
+            folder: folder.into(),
+            name: name.into(),
+        };
+        assert_eq!(
+            listed,
+            vec![
+                entry("course/lesson-1", "Lesson 1"),
+                entry("course/lesson-2", "Second lesson"),
+                entry("paper-one", "First paper"),
+                entry("paper_two", "Second paper"),
+            ]
+        );
+        assert!(std::fs::read_dir(crate::paths::projects_root().unwrap())
+            .unwrap()
+            .flatten()
+            .all(|entry| !entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".oleafly-archive-scan")));
+
+        let lesson = super::import_overleaf_project_blocking_from(
+            None,
+            &archive.to_string_lossy(),
+            Some("course/lesson-1"),
+        )
+        .unwrap();
+        let meta = read_meta(&lesson).unwrap();
+        assert_eq!(
+            (meta.name.as_str(), meta.main_doc.as_str()),
+            ("Lesson 1", "main.tex")
+        );
+        let dir = crate::paths::project_dir(&lesson).unwrap();
+        assert!(dir.join("chapters/intro.tex").is_file());
+        assert!(!dir.join("paper-one").exists() && !dir.join("README.md").exists());
+    }
+
+    #[test]
+    fn an_archive_of_one_project_lists_nothing_so_it_imports_as_before() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("archive-one-project");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let wrapped = data.join("wrapped.zip");
+        zip_with_members(
+            &wrapped,
+            &[
+                ("paper/main.tex", ARTICLE),
+                ("paper/chapters/one.tex", b"One\n"),
+                ("paper/appendix/extra.tex", ARTICLE),
+            ],
+        );
+        assert!(super::archive_projects(&wrapped).unwrap().is_empty());
+        let flat = data.join("flat.zip");
+        zip_with_members(
+            &flat,
+            &[
+                ("main.tex", ARTICLE),
+                ("examples/demo/main.tex", ARTICLE),
+                ("examples/other/main.tex", ARTICLE),
+            ],
+        );
+        assert!(super::archive_projects(&flat).unwrap().is_empty());
+        let nested_main = data.join("nested-main.zip");
+        zip_with_members(
+            &nested_main,
+            &[("src/main.tex", ARTICLE), ("figures/a.png", b"png")],
+        );
+        assert!(super::archive_projects(&nested_main).unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_imported_archive_is_named_by_its_project_file_then_its_title_then_its_file_name() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("import-titles");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let name_of = |archive: &Path| {
+            let id =
+                super::import_overleaf_project_blocking(None, &archive.to_string_lossy()).unwrap();
+            read_meta(&id).unwrap().name
+        };
+        let named = data.join("coastal-paper.zip");
+        {
+            let mut zip = zip::ZipWriter::new(std::fs::File::create(&named).unwrap());
+            let options = zip::write::SimpleFileOptions::default();
+            zip.start_file("coastal-paper/main.tex", options).unwrap();
+            zip.write_all(b"\\documentclass{article}\n\\title{Coastal erosion}\n")
+                .unwrap();
+            zip.start_file("coastal-paper/project.json", options)
+                .unwrap();
+            zip.write_all(br#"{"name":"Erosion study","main_doc":"main.tex","engine":"tectonic"}"#)
+                .unwrap();
+            zip.finish().unwrap();
+        }
+        assert_eq!(name_of(&named), "Erosion study");
+        let titled = data.join("rainfall_report.zip");
+        zip_with_member(&titled, "main.tex", b"\\documentclass{article}\n\\title{Rainfall over the Delta}\n\\begin{document}\n\\end{document}\n");
+        assert_eq!(name_of(&titled), "Rainfall over the Delta");
+        let plain = data.join("sample-files.zip");
+        zip_with_member(
+            &plain,
+            "sample-files/main.tex",
+            b"\\documentclass{article}\n\\begin{document}\n\\end{document}\n",
+        );
+        assert_eq!(name_of(&plain), "Sample files");
+        let chosen = super::import_overleaf_project_blocking(
+            Some("My name".into()),
+            &plain.to_string_lossy(),
+        )
+        .unwrap();
+        assert_eq!(read_meta(&chosen).unwrap().name, "My name");
+    }
+
     #[test]
     fn repository_archive_bytes_use_the_guarded_import() {
         let _env_guard = crate::paths::data_dir_env_lock();
@@ -13494,7 +13799,10 @@ mod tests {
         assert_eq!(entries.len(), 1);
         let entry = serde_json::to_value(entries[0]).unwrap();
         let basename = folder.file_name().unwrap().to_str().unwrap();
-        assert_eq!(entry["name"], basename);
+        assert_eq!(
+            entry["name"],
+            oleafly_core::project_title::cleaned_name(basename)
+        );
         assert_eq!(entry["location"]["kind"], "linked");
         assert_eq!(entry["location"]["availability"], "unknown");
         assert!(entry["location"]["display_path"]
@@ -17455,6 +17763,29 @@ mod tests {
     }
 
     #[test]
+    fn a_converted_document_is_named_by_its_title_then_its_cleaned_file_name() {
+        let Some(_pandoc) = pandoc_for_tests() else {
+            return;
+        };
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let sources = tempfile::tempdir().unwrap();
+        let titled = sources.path().join("field_notes.md");
+        std::fs::write(&titled, "---\ntitle: Tidal flats survey\n---\n\nText.\n").unwrap();
+        let plain = sources.path().join("rainfall_report.md");
+        std::fs::write(&plain, "Text.\n").unwrap();
+
+        let names = [&titled, &plain].map(|source| {
+            let (_data, dir) = import_into_new_project(source, "latex");
+            let meta: super::ProjectMeta =
+                serde_json::from_str(&std::fs::read_to_string(dir.join("project.json")).unwrap())
+                    .unwrap();
+            meta.name
+        });
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        assert_eq!(names, ["Tidal flats survey", "Rainfall report"]);
+    }
+
+    #[test]
     fn markdown_import_copies_named_bibliographies_under_local_names() {
         let Some(_pandoc) = pandoc_for_tests() else {
             return;
@@ -20388,6 +20719,7 @@ mod tests {
                 handle.clone(),
                 None,
                 folder.to_string_lossy().into_owned(),
+                None,
             ))
             .unwrap(),
         ];

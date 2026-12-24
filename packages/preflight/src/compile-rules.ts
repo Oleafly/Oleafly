@@ -235,7 +235,7 @@ function overfullBoxFinding(widths: number[], log: string, project?: ProjectCont
   );
   const placed = placedOverfullBoxes(log, project);
   if (placed.length === 0) return result;
-  const widestPlaced = placed.reduce((wide, box) => (box.width > wide.width ? box : wide));
+  const widestPlaced = placed.reduce((wide, box) => (box.width > wide.width ? box : wide), placed[0]);
   const locations = placed.map((box) => `${box.file}:${box.line} (${box.width.toFixed(1)} pt)`).join(", ");
   return {
     ...result,

@@ -522,6 +522,7 @@
     "trigger": "Cite from project",
     "filterPlaceholder": "Key, author, or title…",
     "filterLabel": "Filter project citations",
+    "listLabel": "Project citations",
     "partialCatalog": "Partial catalog. Malformed or unreadable bibliography files may be omitted.",
     "updatingList": "Updating project citations…",
     "unavailable": "Citation analysis is unavailable.",

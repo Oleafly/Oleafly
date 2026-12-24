@@ -11,6 +11,7 @@
 // ---------------------------------------------------------------------------
 
 import { LATEX_SECTION_LEVELS } from "@oleafly/latex";
+import { ENTRY_STEM } from "@/lib/compile-entry";
 import { createEmitter } from "@/lib/emitter";
 import { logWarning } from "@/lib/log";
 import type { LatexUnitScope } from "@/lib/project-intelligence/latex-units";
@@ -37,7 +38,7 @@ export interface AuxToc {
   readonly entries: readonly AuxTocEntry[];
 }
 
-const ENTRY_AUX = "_oleafly_entry.aux";
+const ENTRY_AUX = `${ENTRY_STEM}.aux`;
 const MAX_AUX_CHARS = 8 * 1024 * 1024;
 const MAX_AUX_FILES = 200;
 

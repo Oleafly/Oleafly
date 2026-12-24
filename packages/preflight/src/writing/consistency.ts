@@ -308,7 +308,8 @@ function candidates(file: ViewedFile): Candidate[] {
       if (candidate) found.push(candidate);
     });
   }
-  const out = found.sort((left, right) => left.from - right.from);
+  found.sort((left, right) => left.from - right.from);
+  const out = found;
   for (let index = 0; index < out.length; index += 1) {
     const until = out.find((other) => other.from > out[index].start)?.from ?? file.source.length;
     const next = continuedDefinition(file, out[index], until);

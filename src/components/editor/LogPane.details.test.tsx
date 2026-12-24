@@ -173,6 +173,27 @@ describe("structured diagnostics", () => {
     expect(screen.queryByText("Overfull box")).not.toBeInTheDocument();
   });
 
+  it("copies a typesetting card like an error card", async () => {
+    pane({
+      diagnostics: [
+        diagnostic({
+          severity: "typesetting",
+          category: "overfull-box",
+          message: "Overfull \\hbox (12.3pt too wide) in paragraph",
+          file: "main.tex",
+          line: 42,
+          errorContext: "[]\\OT1/cmr/m/n/10 A long line",
+        }),
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(log.typesetting, "u") }));
+    fireEvent.click(screen.getByRole("button", { name: log.copyError }));
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    expect(writeText.mock.calls[0][0]).toBe(
+      "Overfull \\hbox (12.3pt too wide) in paragraph\nmain.tex:42\n[]\\OT1/cmr/m/n/10 A long line",
+    );
+  });
+
   it("hides diagnostics that repeat an error card, after normalising the message", () => {
     pane({
       errors: [

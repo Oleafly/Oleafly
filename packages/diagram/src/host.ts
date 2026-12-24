@@ -79,4 +79,5 @@ export interface DiagramHost {
   draft?(language: DiagramLanguageId): DiagramDraft | null;
   keepDraft?(language: DiagramLanguageId, draft: DiagramDraft | null): void;
   ownSelectAll?(host: Element, selectAll: () => void): () => void;
+  loadLatexPackages?(packages: readonly string[], tikzLibraries: readonly string[]): Promise<void>;
 }

@@ -446,6 +446,20 @@ describe("symbol lookups", () => {
     definitionIds: [],
   };
 
+  it("finds a command whose backslash is right after the caret, as inside the braces of \\newcommand", () => {
+    const text = "\\newcommand{\\keeper}{Ada}";
+    const definition = { id: "def:keeper", name: "keeper", kind: "macro" };
+    mocks.currentSource.mockReturnValue({ snapshot, path: "main.tex" });
+    mocks.symbolAt.mockImplementation((_snapshot: unknown, _path: string, offset: number) =>
+      offset >= 13 && offset < 19 ? definition : null,
+    );
+    mocks.referencesFor.mockReturnValue([]);
+
+    expect(goToDefinition(editorView(text, 12))).toBe(true);
+    expect(mocks.toastInfoUnique).toHaveBeenLastCalledWith(NAVIGATION_LOOKUP_TOAST_KEY, 'No references to "keeper"');
+    expect(goToDefinition(editorView(text, 11))).toBe(false);
+  });
+
   it("answers a missing definition under the shared lookup key", () => {
     mocks.currentSource.mockReturnValue({ snapshot, path: "main.tex" });
     mocks.symbolAt.mockReturnValue(use);

@@ -10,6 +10,10 @@ const controller = vi.hoisted(() => ({
 
 vi.mock("@/components/editor/cm/controller", () => controller);
 
+const figureEdit = vi.hoisted(() => ({ loadLatexPackages: vi.fn(async () => {}) }));
+
+vi.mock("@/components/editor/figure-edit", () => figureEdit);
+
 import { useFigureDialogStore } from "@/store/figure-dialog";
 import { useFilesStore } from "@/store/files";
 import {
@@ -107,6 +111,7 @@ describe("latex-commands", () => {
       "\\begin{figure}[h]\n  \\centering\n  \\includegraphics[width=0.8\\textwidth]{image-filename}\n  \\caption{Caption text}\n  \\label{fig:label}\n\\end{figure}\n",
     );
     expect(template.slice(start, end)).toBe("image-filename");
+    expect(figureEdit.loadLatexPackages).toHaveBeenLastCalledWith(["graphicx"]);
   });
 
   it("builds figure snippets with the caret in the caption", () => {
@@ -130,6 +135,7 @@ describe("latex-commands", () => {
     const [template] = controller.insertTemplate.mock.lastCall as [string, number, number];
     expect(template).toContain("\\includegraphics[width=\\linewidth]{../figures/plot.png}");
     expect(template).toContain("\\label{fig:plot}");
+    expect(figureEdit.loadLatexPackages).toHaveBeenLastCalledWith(["graphicx"]);
   });
 
   it("generates every 1..8 by 1..10 toolbar table without changing its dimensions", () => {

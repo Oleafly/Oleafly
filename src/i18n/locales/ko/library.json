@@ -234,6 +234,8 @@
     "targetRecommended": "{{label}}(권장)",
     "arxivTitle": "arXiv 논문 가져오기",
     "arxivDescription": "Oleafly가 논문의 LaTeX 소스를 내려받아 프로젝트로 풀어 놓습니다.",
+    "archiveTitle": "이 압축 파일의 프로젝트",
+    "archiveDescription": "이 압축 파일에는 프로젝트가 여러 개 있습니다. 선택된 채로 둔 프로젝트는 각각 별도의 프로젝트로 가져옵니다.",
     "arxivInputLabel": "arXiv 아이디 또는 논문 링크",
     "arxivPlaceholder": "arXiv 아이디 또는 https://arxiv.org/abs/…",
     "arxivHint": "arXiv에 소스 파일이 있어야 합니다. 논문이 PDF로만 제공된다면 PDF 가져오기 도구를 쓰세요.",

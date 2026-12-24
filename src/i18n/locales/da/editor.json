@@ -522,6 +522,7 @@
     "trigger": "Citer fra projektet",
     "filterPlaceholder": "Nøgle, forfatter eller titel…",
     "filterLabel": "Filtrer projektets citationer",
+    "listLabel": "Projektets citationer",
     "partialCatalog": "Delvist katalog. Ugyldige eller ulæselige litteraturfiler kan mangle.",
     "updatingList": "Opdaterer projektets citationer…",
     "unavailable": "Analyse af citationer er ikke tilgængelig.",

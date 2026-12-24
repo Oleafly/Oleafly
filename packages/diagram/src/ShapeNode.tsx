@@ -84,6 +84,12 @@ function shapeDashArray(strokeStyle: ShapeData["strokeStyle"]): string | undefin
   return undefined;
 }
 
+function shapeTextColor(d: ShapeData): string {
+  if (d.shape === "text" && !d.fill && (!d.textColor || d.textColor === DEFAULT_INK)) return "inherit";
+  if (d.textColor) return d.textColor;
+  return d.fill ? DEFAULT_INK : "inherit";
+}
+
 function shapeFontFamily(fontFamily: ShapeData["fontFamily"]): string {
   if (fontFamily === "sans") return "'Latin Modern Sans', 'Helvetica Neue', Arial, sans-serif";
   if (fontFamily === "mono") return "'Latin Modern Mono', 'SFMono-Regular', Consolas, monospace";
@@ -125,10 +131,7 @@ export function ShapeNode({ id, data, selected }: NodeProps) {
     boxSizing: "border-box",
     fontSize: d.fontSize ? `${d.fontSize}pt` : "10pt",
     fontFamily,
-    color:
-      d.shape === "text" && !d.fill && (!d.textColor || d.textColor === DEFAULT_INK)
-        ? "inherit"
-        : d.textColor || (d.fill ? DEFAULT_INK : "inherit"),
+    color: shapeTextColor(d),
     background: polygon ? "transparent" : d.fill || "transparent",
     border:
       polygon || !hasBorder

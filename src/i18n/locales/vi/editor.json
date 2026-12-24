@@ -515,6 +515,7 @@
     "trigger": "Trích dẫn từ dự án",
     "filterPlaceholder": "Khoá, tác giả hoặc tiêu đề…",
     "filterLabel": "Lọc trích dẫn dự án",
+    "listLabel": "Trích dẫn dự án",
     "partialCatalog": "Danh mục một phần. Tệp thư mục sai định dạng hoặc không đọc được có thể bị bỏ qua.",
     "updatingList": "Đang cập nhật trích dẫn dự án…",
     "unavailable": "Không dùng được phân tích trích dẫn.",

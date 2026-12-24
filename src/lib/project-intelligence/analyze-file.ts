@@ -1291,9 +1291,10 @@ export function latexMathMacros(source: string): Record<string, string> {
   }
   for (const match of masked.matchAll(/\\DeclareMathOperator(\*?)\s*\{\s*\\([\p{L}\p{M}@]+)\s*\}/gu)) {
     const operator = body(latexGroup(masked, match.index + match[0].length));
-    if (operator !== null) found.push({ at: match.index, name: match[2], body: `\\operatorname${match[1]}{${operator}}` });
+    if (operator !== null) found.push({ at: match.index, name: match[2], body: String.raw`\operatorname${match[1]}{${operator}}` });
   }
-  return Object.fromEntries(found.sort((left, right) => left.at - right.at).map((entry) => [`\\${entry.name}`, entry.body]));
+  found.sort((left, right) => left.at - right.at);
+  return Object.fromEntries(found.map((entry) => [`\\${entry.name}`, entry.body]));
 }
 
 function addLatexDefinitions(

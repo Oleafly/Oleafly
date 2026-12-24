@@ -239,6 +239,8 @@
     "targetRecommended": "{{label}} (suositus)",
     "arxivTitle": "Tuo arXiv-artikkeli",
     "arxivDescription": "Oleafly lataa artikkelin LaTeX-lähdekoodin ja purkaa sen projektiksi.",
+    "archiveTitle": "Tämän arkiston projektit",
+    "archiveDescription": "Tässä arkistossa on useampi projekti. Jokainen valituksi jättämäsi tuodaan omaksi projektikseen.",
     "arxivInputLabel": "arXiv-tunnus tai artikkelin linkki",
     "arxivPlaceholder": "arXiv-tunnus tai https://arxiv.org/abs/…",
     "arxivHint": "Lähdetiedostojen on oltava saatavilla arXivissa. Jos artikkeli on saatavilla vain PDF-muodossa, käytä PDF-tuontityökalua.",

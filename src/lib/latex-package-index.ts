@@ -279,6 +279,22 @@ export function usepackageEdit(
   return "no-preamble";
 }
 
+const TIKZ_LIBRARIES = /\\usetikzlibrary\s*\{([^}]*)\}/g;
+
+export function tikzLibraryEdit(text: string, libraries: readonly string[]): TextEdit | "loaded" | "no-preamble" {
+  const masked = maskComments(text);
+  const loaded = new Set(
+    [...masked.matchAll(TIKZ_LIBRARIES)].flatMap((match) => match[1].split(",").map((name) => name.trim())),
+  );
+  const missing = libraries.filter((library) => !loaded.has(library));
+  if (missing.length === 0) return "loaded";
+  const begin = /\\begin\s*\{document\}/.exec(masked);
+  const limit = begin ? begin.index : text.length;
+  const tikz = packageCommands(masked).find((command) => command.from < limit && command.names.includes("tikz"));
+  if (!tikz) return "no-preamble";
+  return insertAfterLine(text, tikz.to, `\\usetikzlibrary{${missing.join(",")}}`);
+}
+
 export function latexInstallMode(engineId: string, tlmgr: string | null | undefined): LatexInstallMode {
   if (engineId === "latex") return "on-demand";
   if (engineId === "latexmk" && tlmgr) return "tlmgr";

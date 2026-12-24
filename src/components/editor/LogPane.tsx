@@ -18,6 +18,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
+import { mainJobName } from "@/lib/compile-entry";
 import { useDisplayText, useDisplayTextRanges } from "@/lib/display-path";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
 import {
@@ -26,6 +27,7 @@ import {
   logLineCategory,
   logTokenClass,
   setLogHomeRanges,
+  setLogJobName,
   syncLogDocument,
 } from "./compile-log-view";
 import { MEASURED_WINDOW_ITEM, useMeasuredWindow } from "./use-measured-window";
@@ -121,7 +123,7 @@ function LogText({ text }: Readonly<{ text: string }>) {
   );
 }
 
-function RawLogViewer({ log }: Readonly<{ log: string }>) {
+function RawLogViewer({ log, jobName }: Readonly<{ log: string; jobName: string | null }>) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const shownRef = useRef("");
@@ -129,6 +131,7 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
   latestLog.current = log;
   const homeRanges = useDisplayTextRanges();
   const latestRanges = useRef(homeRanges);
+  const latestJobName = useRef(jobName);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -138,7 +141,7 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
       parent: host,
       state: EditorState.create({
         doc: first.replaceAll("\r", ""),
-        extensions: compileLogViewer(latestRanges.current),
+        extensions: compileLogViewer(latestRanges.current, latestJobName.current),
       }),
     });
     viewRef.current = view;
@@ -161,6 +164,12 @@ function RawLogViewer({ log }: Readonly<{ log: string }>) {
     latestRanges.current = homeRanges;
     viewRef.current?.dispatch({ effects: setLogHomeRanges.of(homeRanges) });
   }, [homeRanges]);
+
+  useLayoutEffect(() => {
+    if (latestJobName.current === jobName) return;
+    latestJobName.current = jobName;
+    viewRef.current?.dispatch({ effects: setLogJobName.of(jobName) });
+  }, [jobName]);
 
   return (
     <div
@@ -235,27 +244,44 @@ function errorLocation(err: CompileError, t: LogT): string {
     : t(($) => $.editor.log.locationLineColumn, { line: err.line, column });
 }
 
+function CopyCardButton({ text }: Readonly<{ text: () => string | Promise<string> }>) {
+  const { t } = useTranslation(["common", "editor"]);
+  const { copied, copy } = useCopyStatus();
+  return (
+    <Tooltip label={copied ? t(($) => $.common.actions.copied) : t(($) => $.editor.log.copyError)} side="top">
+      <button
+        type="button"
+        aria-label={t(($) => $.editor.log.copyError)}
+        onClick={() => {
+          const value = text();
+          void (typeof value === "string" ? copy(value) : value.then(copy));
+        }}
+        className="flex shrink-0 items-center rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+      >
+        {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+      </button>
+    </Tooltip>
+  );
+}
+
 function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
   const { t } = useTranslation(["common", "editor"]);
   const displayText = useDisplayText();
   const openLocation = useContext(LogNavigation);
   const recompileFromScratch = useContext(LogRecompile);
   const [expanded, setExpanded] = useState(true);
-  const { copied, copy } = useCopyStatus();
   const excerpt = useMemo(() => extractErrorExcerpt(log, err.message), [log, err.message]);
   const details = hasErrorDetails(err);
   const collapsible = Boolean(excerpt) || details;
   const title = err.explanation ?? err.message;
   const location = errorLocation(err, t);
 
-  const copyError = async () => {
-    const detailText = details
-      ? (await import("@/lib/compile-error-excerpt")).formatCompileErrorDetails(
-          err,
-          t(($) => $.editor.log.hint),
-        )
-      : "";
-    await copy([title, location, excerpt, detailText].filter(Boolean).join("\n"));
+  const errorText = (): string | Promise<string> => {
+    const parts = [title, location, excerpt];
+    if (!details) return parts.filter(Boolean).join("\n");
+    return import("@/lib/compile-error-excerpt").then(({ formatCompileErrorDetails }) =>
+      [...parts, formatCompileErrorDetails(err, t(($) => $.editor.log.hint))].filter(Boolean).join("\n"),
+    );
   };
   const openErrorLocation = () =>
     err.column == null
@@ -296,19 +322,7 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
             )}
           </span>
         </button>
-        <Tooltip
-          label={copied ? t(($) => $.common.actions.copied) : t(($) => $.editor.log.copyError)}
-          side="top"
-        >
-          <button
-            type="button"
-            aria-label={t(($) => $.editor.log.copyError)}
-            onClick={() => void copyError()}
-            className="flex shrink-0 items-center rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-          >
-            {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-          </button>
-        </Tooltip>
+        <CopyCardButton text={errorText} />
         {err.line != null && (
           <Tooltip label={t(($) => $.editor.log.goToLocation)} side="top">
             <button
@@ -395,6 +409,7 @@ const DiagnosticCard = memo(function DiagnosticCard({ d }: Readonly<{ d: LogDiag
             )
           )}
         </span>
+        <CopyCardButton text={() => [translatedLogNote(d.message), location, d.errorContext].filter(Boolean).join("\n")} />
       </div>
       {d.errorContext && (
         <div className="mx-3 mb-3 overflow-hidden rounded-md border border-sidebar-border/70 bg-background/80">
@@ -487,10 +502,11 @@ function DiagnosticGroup({
 
 function RawLogSection({
   log,
+  mainDoc,
   defaultOpen,
   clearDisabled,
   onClear,
-}: Readonly<{ log: string; defaultOpen: boolean; clearDisabled: boolean; onClear: () => void }>) {
+}: Readonly<{ log: string; mainDoc: string; defaultOpen: boolean; clearDisabled: boolean; onClear: () => void }>) {
   const { t } = useTranslation(["common", "editor"]);
   const [open, setOpen] = useState(defaultOpen);
   const { copied, copy } = useCopyStatus();
@@ -533,7 +549,7 @@ function RawLogSection({
         </Tooltip>
       </div>
       <Collapse open={open}>
-        <RawLogViewer log={log} />
+        <RawLogViewer log={log} jobName={mainJobName(mainDoc)} />
       </Collapse>
     </div>
   );
@@ -698,6 +714,7 @@ export function LogPane() {
             <RawLogSection
               key={errors.length === 0 ? "clean" : "errors"}
               log={log}
+              mainDoc={mainDoc}
               defaultOpen={errors.length === 0}
               clearDisabled={status === "compiling"}
               onClear={() => host.send({ action: "clear-log" })}

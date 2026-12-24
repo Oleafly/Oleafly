@@ -38,7 +38,7 @@ function columnSplit(row: Row, rightEdge: number): { left: string; right: string
     const gap = row[i].x - (row[i - 1].x + row[i - 1].width);
     if (gap <= COLUMN_GAP) continue;
     const rest = row.slice(i);
-    const last = rest[rest.length - 1];
+    const last = rest.at(-1) ?? row[i];
     const flushRight = last.x + last.width >= rightEdge - EDGE_TOLERANCE;
     if (flushRight && quoted(rest).length <= SHORT_VALUE_CHARACTERS) continue;
     return { left: quoted(row.slice(0, i)), right: quoted(rest) };

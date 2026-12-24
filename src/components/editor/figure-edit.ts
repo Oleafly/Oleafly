@@ -53,14 +53,14 @@ export function applyFigureEdit(target: FigureEditTarget, figure: IncludeGraphic
 export async function writeFigureGrid(grid: FigureGridSource, target: { from: number; to: number } | null): Promise<void> {
   if (target) replaceRange(target.from, target.to, grid.source);
   else insertAtCursor(`${grid.source}\n`);
+  await loadLatexPackages(grid.packages);
+}
+
+export async function loadLatexPackages(packages: readonly string[], tikzLibraries: readonly string[] = []): Promise<void> {
   try {
-    const { documentPackages, insertUsepackages, latexMainDocument } = await import("@/components/packages/latex-document");
-    const mainDoc = latexMainDocument();
-    if (!mainDoc) return;
-    const loaded = await documentPackages(mainDoc);
-    const missing = grid.packages.filter((name) => !loaded.has(name));
-    await insertUsepackages(mainDoc, missing.map((name) => ({ name, options: "" })));
+    const { ensureLatexPreamble } = await import("@/components/packages/latex-document");
+    await ensureLatexPreamble(packages, tikzLibraries);
   } catch (error) {
-    void logError("add figure grid packages", error);
+    void logError("add the packages an insert needs", error);
   }
 }

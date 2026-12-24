@@ -3,7 +3,7 @@
 import { forwardRef, useImperativeHandle, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DiagramModel } from "@oleafly/latex";
+import { DIAGRAM_LIBS, type DiagramModel } from "@oleafly/latex";
 import type { DiagramDraft, DiagramHost } from "./host";
 
 const kit = vi.hoisted(() => {
@@ -964,7 +964,8 @@ describe("DiagramComposer", () => {
   });
 
   it("inserts the drawing as TikZ into a LaTeX document without a compile", async () => {
-    const host = makeHost({ insertTarget: vi.fn(() => ({ projectId: "doc", language: "tikz" as const })) });
+    const loadLatexPackages = vi.fn(async () => {});
+    const host = makeHost({ insertTarget: vi.fn(() => ({ projectId: "doc", language: "tikz" as const })), loadLatexPackages });
     open(host);
 
     fireEvent.click(screen.getByLabelText("composer.save"));
@@ -980,6 +981,7 @@ describe("DiagramComposer", () => {
     expect(kit.toast.keys).toHaveBeenCalledWith("diagram-save");
     expect(host.compileIsolated).not.toHaveBeenCalled();
     expect(screen.queryByText("composer.insertLatex")).not.toBeInTheDocument();
+    expect(loadLatexPackages).toHaveBeenCalledWith(["xcolor", "tikz"], DIAGRAM_LIBS);
   });
 
   it("inserts hand-written TikZ into a LaTeX document as typed", async () => {

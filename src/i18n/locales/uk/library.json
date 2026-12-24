@@ -249,6 +249,8 @@
     "targetRecommended": "{{label}} (рекомендовано)",
     "arxivTitle": "Імпортувати статтю з arXiv",
     "arxivDescription": "Oleafly завантажує початковий код статті на LaTeX і розпаковує його як проєкт.",
+    "archiveTitle": "Проєкти в цьому архіві",
+    "archiveDescription": "У цьому архіві кілька проєктів. Кожен позначений проєкт імпортується як окремий.",
     "arxivInputLabel": "Ідентифікатор arXiv або посилання на статтю",
     "arxivPlaceholder": "Ідентифікатор arXiv або https://arxiv.org/abs/…",
     "arxivHint": "Файли коду мають бути доступні на arXiv. Якщо стаття є лише у вигляді PDF, скористайтеся інструментом імпорту PDF.",

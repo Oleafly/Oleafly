@@ -10,6 +10,7 @@ const importSelectedFile = vi.fn(async () => true);
 const pickOpenPath = vi.fn(async () => null as unknown);
 const openExternal = vi.fn(async () => {});
 const notifyError = vi.fn();
+const listArchiveProjects = vi.fn(async (_path: string) => [] as { folder: string; name: string }[]);
 
 const forgeState = vi.hoisted(() => ({
   status: "ready" as "idle" | "loading" | "ready" | "error",
@@ -29,6 +30,7 @@ vi.mock("@/store/forge-accounts", () => ({
 vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
   forgeListRepos: (...args: unknown[]) => forgeListRepos(...(args as [string, number, string | null])),
+  listArchiveProjects: (path: string) => listArchiveProjects(path),
 }));
 
 vi.mock("@/features/project-import", async (importOriginal) => ({
@@ -180,6 +182,22 @@ describe("ProjectImportMenu local imports", () => {
         })],
       }),
     );
+  });
+
+  it("offers the projects of an archive that holds several instead of importing it whole", async () => {
+    pickOpenPath.mockResolvedValue("/tmp/track.zip");
+    listArchiveProjects.mockResolvedValueOnce([
+      { folder: "one", name: "First paper" },
+      { folder: "two", name: "Second paper" },
+    ]);
+    renderMenu();
+    openMenu();
+    fireEvent.click(screen.getByText(enLibrary.import.menu.project));
+    expect(await screen.findByTestId("archive-import-view")).toBeInTheDocument();
+    expect(screen.getByText(enLibrary.import.archiveTitle)).toBeInTheDocument();
+    expect(screen.getByText("Second paper")).toBeInTheDocument();
+    expect(listArchiveProjects).toHaveBeenCalledWith("/tmp/track.zip");
+    expect(importSelectedFile).not.toHaveBeenCalled();
   });
 
   it("imports a chosen Word document into the selected project type", async () => {

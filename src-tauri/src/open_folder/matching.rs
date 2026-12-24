@@ -251,6 +251,7 @@ mod tests {
             weak_identity: identity.weak,
             identity,
             display_name: None,
+            detected_title: None,
             created_at: 1,
             last_opened_at: 1,
             changed_at: None,

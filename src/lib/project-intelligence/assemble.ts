@@ -541,10 +541,46 @@ function resolveEdgeIn(
   return withCandidates(edge, filesInDirectories(edge, directories, known, knownByLower));
 }
 
+const DISTRIBUTED_EXAMPLES = new Set([
+  "example-grid-100x100bp",
+  "example-grid-100x100pt",
+  "example-image",
+  "example-image-1x1",
+  "example-image-4x3",
+  "example-image-9x16",
+  "example-image-10x16",
+  "example-image-16x9",
+  "example-image-16x10",
+  "example-image-a",
+  "example-image-a3",
+  "example-image-a3-landscape",
+  "example-image-a4",
+  "example-image-a4-landscape",
+  "example-image-a4-numbered",
+  "example-image-a5",
+  "example-image-a5-landscape",
+  "example-image-b",
+  "example-image-c",
+  "example-image-empty",
+  "example-image-golden",
+  "example-image-golden-upright",
+  "example-image-letter",
+  "example-image-letter-landscape",
+  "example-image-letter-numbered",
+  "example-image-plain",
+  "example-movie",
+]);
+
+function distributedExample(edge: ProjectEdge): boolean {
+  if (edge.kind !== "asset") return false;
+  return DISTRIBUTED_EXAMPLES.has(edge.rawTarget.trim().replace(/\.(?:pdf|png|jpe?g|eps|mp4)$/i, ""));
+}
+
 function withCandidates(edge: ProjectEdge, candidates: readonly string[]): ProjectEdge {
-  const resolution: ResolutionStatus = resolutionForCandidateCount(
-    candidates.length,
-  );
+  const resolution: ResolutionStatus =
+    candidates.length === 0 && distributedExample(edge)
+      ? "external"
+      : resolutionForCandidateCount(candidates.length);
   return {
     ...edge,
     targetFile: candidates.length === 1 ? candidates[0] : edge.targetFile,

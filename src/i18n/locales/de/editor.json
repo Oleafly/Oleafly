@@ -522,6 +522,7 @@
     "trigger": "Aus dem Projekt zitieren",
     "filterPlaceholder": "Schlüssel, Autor oder Titel…",
     "filterLabel": "Zitationen des Projekts filtern",
+    "listLabel": "Zitationen des Projekts",
     "partialCatalog": "Unvollständiger Katalog. Fehlerhafte oder unlesbare Bibliografiedateien können fehlen.",
     "updatingList": "Zitationen des Projekts werden aktualisiert…",
     "unavailable": "Die Zitationsanalyse ist nicht verfügbar.",

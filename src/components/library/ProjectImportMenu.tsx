@@ -19,6 +19,8 @@ import {
   importPickerOptions,
   importSelectedFile,
   importTargetsForKind,
+  projectsInArchive,
+  type ProjectArchive,
   type ProjectImportFileKind,
 } from "@/features/project-import";
 import type { ForgeAccount, ForgeRepo } from "@/lib/tauri";
@@ -60,6 +62,7 @@ export function ProjectImportMenu({
   const collab = useCollabLibraryKit();
   const [overleafOpen, setOverleafOpen] = useState(false);
   const [gitDialogOpen, setGitDialogOpen] = useState(false);
+  const [archive, setArchive] = useState<ProjectArchive | null>(null);
 
   const importFile = async (
     kind: ProjectImportFileKind,
@@ -71,7 +74,9 @@ export function ProjectImportMenu({
     try {
       const selection = await pickOpenPath(importPickerOptions(kind));
       if (typeof selection !== "string") return;
-      if (await importSelectedFile(selection, target)) onImportSelected?.();
+      const several = await projectsInArchive(selection);
+      if (several) setArchive(several);
+      else if (await importSelectedFile(selection, target)) onImportSelected?.();
     } catch (error) {
       notifyError("import", error);
     } finally {
@@ -184,6 +189,7 @@ export function ProjectImportMenu({
     <ProjectImportDialog open={arxivOpen} initialView="arxiv" onClose={() => setArxivOpen(false)} onImported={onImportSelected} />
     <ProjectImportDialog open={overleafOpen} initialView="overleaf" onClose={() => setOverleafOpen(false)} onImported={onImportSelected} />
     <ProjectImportDialog open={gitDialogOpen} initialView="git" onClose={() => setGitDialogOpen(false)} onImported={onImportSelected} />
+    <ProjectImportDialog open={archive !== null} initialView="archive" initialArchive={archive} onClose={() => setArchive(null)} onImported={onImportSelected} />
     <OpenLinkDialogSlot open={sharedLinkOpen} onClose={() => setSharedLinkOpen(false)} />
     </>
   );

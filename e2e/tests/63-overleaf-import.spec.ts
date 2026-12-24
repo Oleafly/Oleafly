@@ -142,7 +142,7 @@ test("wrapped Overleaf ZIP unwraps and follows the TeX root magic comment", asyn
   await importZip(tauriPage, zipPath);
   const state = await projectState(tauriPage);
   expect(state.main).toBe("thesis.tex");
-  expect(state.name).toBe("wrapped-thesis");
+  expect(state.name).toBe("Wrapped thesis");
   expect(state.paths).toContain("thesis.tex");
   expect(state.paths).toContain("chapters/ch1.tex");
   expect(state.paths.some((p) => p.startsWith("wrapped-thesis/"))).toBe(false);
@@ -180,7 +180,7 @@ test("a Tectonic project with an engine gap opens the engine picker on open", as
   await tauriPage.evaluate(
     `import("/src/store/settings.ts").then((m) => m.useSettingsStore.getState().setViewMode("editor"))`,
   );
-  await openProject(tauriPage, "minted-gap");
+  await openProject(tauriPage, "Minted gap");
   await waitLong(
     tauriPage,
     `!!document.querySelector('[data-tour="project-editor"] .cm-content')`,
@@ -257,5 +257,42 @@ test("the template chooser imports an Overleaf ZIP from its header button", asyn
   );
   const state = await projectState(tauriPage);
   expect(state.main).toBe("main.tex");
-  expect(state.name).toBe("chooser-import");
+  expect(state.name).toBe("Chooser import");
+});
+
+test("an archive of two projects lists both and imports each as a project of its own", async ({
+  tauriPage,
+}) => {
+  test.setTimeout(120_000);
+  const zipPath = writeZip("two-projects.zip", {
+    "coastal-paper/main.tex":
+      "\\documentclass{article}\n\\title{Coastal erosion}\n\\begin{document}Coast.\\end{document}\n",
+    "course/lesson-1/main.typ": '#set document(title: "First lesson")\nLesson.\n',
+    "course/lesson-1/notes/extra.typ": "More.\n",
+  });
+  await openNewProject(tauriPage);
+  await chooseProjectKind(tauriPage, "import");
+  await setNextImportPaths(tauriPage, [zipPath]);
+  await tauriPage.click('[data-testid="project-import-project"]');
+  await expect(tauriPage.locator('[data-testid="archive-import-view"]')).toBeVisible({ timeout: 20_000 });
+  await expect(tauriPage.locator('[data-testid="archive-project-coastal-paper"]')).toContainText("Coastal erosion");
+  await expect(tauriPage.locator('[data-testid="archive-project-course/lesson-1"]')).toContainText("First lesson");
+  await expect(tauriPage.locator('[data-testid="archive-import-selected"]')).toContainText("Import 2 projects");
+
+  await tauriPage.click('[data-testid="archive-import-selected"]');
+  await expect(tauriPage.locator('[data-testid="archive-run-summary"]')).toContainText("Imported 2 projects.", {
+    timeout: 60_000,
+  });
+  const names = await tauriPage.evaluate<string[]>(
+    `import("/src/store/files.ts").then((m) => m.useFilesStore.getState().projects.map((p) => p.name))`,
+  );
+  expect(names).toEqual(expect.arrayContaining(["Coastal erosion", "First lesson"]));
+
+  await tauriPage.click('[data-testid="archive-status-course/lesson-1"] button');
+  await waitLong(tauriPage, `!!document.querySelector('[data-tour="project-editor"] .cm-content')`, 45_000);
+  const state = await projectState(tauriPage);
+  expect(state.name).toBe("First lesson");
+  expect(state.main).toBe("main.typ");
+  expect(state.paths).toContain("notes/extra.typ");
+  expect(state.paths.some((path) => path.startsWith("coastal-paper") || path.startsWith("course/"))).toBe(false);
 });

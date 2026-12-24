@@ -4,6 +4,8 @@ import {
   gitCloneProject,
   importArxivEprint,
   importDocument,
+  listArchiveProjects,
+  type ArchiveProject,
   type ForgeRepo,
   type ImportTarget,
 } from "@/lib/tauri";
@@ -94,6 +96,17 @@ export function importTargetsForKind(
         ? [{ target, label: labels[target], recommended: target === "latex" }]
         : [];
     });
+}
+
+export interface ProjectArchive {
+  path: string;
+  projects: ArchiveProject[];
+}
+
+export async function projectsInArchive(path: string): Promise<ProjectArchive | null> {
+  if (importFileKind(path) !== "project") return null;
+  const projects = await listArchiveProjects(path);
+  return projects.length > 1 ? { path, projects } : null;
 }
 
 export async function importSelectedFile(
