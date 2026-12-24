@@ -1180,6 +1180,35 @@
         "label": "Duyệt PDF",
         "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Bạn cũng có thể chấp nhận hoặc hoàn nguyên từng thay đổi của Trợ lý."
       },
+      "sync": {
+        "title": "PDF trong thư mục dự án",
+        "byDefault": {
+          "label": "Mặc định đồng bộ PDF khi biên dịch",
+          "description": "Mỗi dự án bạn tạo hoặc nhập sẽ lưu PDF vào thư mục dự án và cập nhật sau mỗi lần biên dịch thành công. Để thay đổi một dự án, hãy dùng Xuất trên thanh công cụ xem trước."
+        },
+        "existing": {
+          "label": "Dự án hiện có",
+          "checking": "Đang kiểm tra các dự án của bạn…",
+          "none": "Bạn chưa có dự án nào.",
+          "allOn": "Đồng bộ PDF khi biên dịch đang bật trong mọi dự án.",
+          "allOff": "Đồng bộ PDF khi biên dịch đang tắt trong mọi dự án.",
+          "some": "Đang bật trong {{enabled}} trên {{total}} dự án.",
+          "turnOn": "Bật cho tất cả",
+          "turnOff": "Tắt cho tất cả",
+          "loadFailed": "Không thể kiểm tra các dự án của bạn.",
+          "saveFailed": "Không thể thay đổi các dự án của bạn.",
+          "failed": "Một số dự án chưa được thay đổi: {{names}}. Hãy kiểm tra xem thư mục của chúng có sẵn không rồi thử lại.",
+          "more": "{{names}} và {{number}} dự án khác"
+        },
+        "confirmOn": {
+          "title": "Bật Đồng bộ PDF khi biên dịch trong mọi dự án?",
+          "description": "Sau lần biên dịch tiếp theo, mỗi dự án sẽ lưu PDF vào thư mục riêng. Điều này gồm cả những thư mục bạn đã mở từ máy tính. Bạn vẫn có thể tắt trong bất kỳ dự án nào."
+        },
+        "confirmOff": {
+          "title": "Tắt Đồng bộ PDF khi biên dịch trong mọi dự án?",
+          "description": "Oleafly sẽ ngừng cập nhật các tệp PDF trong thư mục dự án. Những tệp PDF đã có ở đó vẫn được giữ lại."
+        }
+      },
       "html": {
         "title": "Xem trước trang web",
         "darkMode": {

@@ -1190,6 +1190,35 @@
         "label": "PDF-gennemgang",
         "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. Du kan også acceptere eller tilbageføre hver ændring, assistenten foretager."
       },
+      "sync": {
+        "title": "PDF i projektmappen",
+        "byDefault": {
+          "label": "Synkroniser PDF ved kompilering som standard",
+          "description": "Hvert projekt, du opretter eller importerer, gemmer sin PDF i projektmappen og opdaterer den efter hver vellykket kompilering. Du ændrer et enkelt projekt under Eksporter på forhåndsvisningens værktøjslinje."
+        },
+        "existing": {
+          "label": "Eksisterende projekter",
+          "checking": "Tjekker dine projekter…",
+          "none": "Du har ingen projekter endnu.",
+          "allOn": "Synkroniser PDF ved kompilering er slået til i alle projekter.",
+          "allOff": "Synkroniser PDF ved kompilering er slået fra i alle projekter.",
+          "some": "Slået til i {{enabled}} af {{total}} projekter.",
+          "turnOn": "Slå til for alle",
+          "turnOff": "Slå fra for alle",
+          "loadFailed": "Kunne ikke tjekke dine projekter.",
+          "saveFailed": "Kunne ikke ændre dine projekter.",
+          "failed": "Nogle projekter blev ikke ændret: {{names}}. Kontrollér, at deres mapper er tilgængelige, og prøv igen.",
+          "more": "{{names}} og {{number}} mere"
+        },
+        "confirmOn": {
+          "title": "Slå Synkroniser PDF ved kompilering til i alle projekter?",
+          "description": "Efter næste kompilering gemmer hvert projekt sin PDF i sin egen mappe. Det gælder også mapper, du har åbnet fra din computer. Du kan stadig slå det fra i et enkelt projekt."
+        },
+        "confirmOff": {
+          "title": "Slå Synkroniser PDF ved kompilering fra i alle projekter?",
+          "description": "Oleafly holder op med at opdatere PDF-filerne i dine projektmapper. PDF-filer, der allerede ligger der, bliver liggende."
+        }
+      },
       "html": {
         "title": "Forhåndsvisning af websider",
         "darkMode": {

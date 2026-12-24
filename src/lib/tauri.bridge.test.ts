@@ -58,8 +58,11 @@ import {
   mcpServerUpdate,
   mcpServerUpdateValidated,
   mcpServerValidate,
+  pdfSyncApplyToProjects,
   pdfSyncNoteSaved,
+  pdfSyncProjects,
   pdfSyncSet,
+  pdfSyncSetDefault,
   pdfSyncStatus,
   projectFolderStatus,
   projectTrustState,
@@ -219,6 +222,15 @@ describe("PDF sync bridge", () => {
       outputId: null,
       page: true,
     });
+
+    await pdfSyncSetDefault(false);
+    expect(mocks.invoke).toHaveBeenLastCalledWith("pdf_sync_set_default", { enabled: false });
+
+    await pdfSyncProjects();
+    expect(mocks.invoke).toHaveBeenLastCalledWith("pdf_sync_projects");
+
+    await pdfSyncApplyToProjects(true);
+    expect(mocks.invoke).toHaveBeenLastCalledWith("pdf_sync_apply_to_projects", { enabled: true });
 
     await pdfSyncNoteSaved("project", "Thesis.pdf");
     expect(mocks.invoke).toHaveBeenLastCalledWith("pdf_sync_note_saved", {

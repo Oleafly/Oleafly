@@ -1190,6 +1190,35 @@
         "label": "PDF incelemesi",
         "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz."
       },
+      "sync": {
+        "title": "Proje klasöründeki PDF",
+        "byDefault": {
+          "label": "Derlemede PDF'yi varsayılan olarak eşitle",
+          "description": "Oluşturduğunuz veya içe aktardığınız her proje, PDF'sini proje klasörüne kaydeder ve her başarılı derlemeden sonra günceller. Tek bir projeyi değiştirmek için önizleme araç çubuğundaki Dışa aktar'ı kullanın."
+        },
+        "existing": {
+          "label": "Mevcut projeler",
+          "checking": "Projeleriniz denetleniyor…",
+          "none": "Henüz projeniz yok.",
+          "allOn": "Derlemede PDF'yi eşitle, tüm projelerde açık.",
+          "allOff": "Derlemede PDF'yi eşitle, tüm projelerde kapalı.",
+          "some": "{{total}} projeden {{enabled}} tanesinde açık.",
+          "turnOn": "Tümünde aç",
+          "turnOff": "Tümünde kapat",
+          "loadFailed": "Projeleriniz denetlenemedi.",
+          "saveFailed": "Projeleriniz değiştirilemedi.",
+          "failed": "Bazı projeler değiştirilemedi: {{names}}. Klasörlerinin kullanılabilir olduğunu denetleyip yeniden deneyin.",
+          "more": "{{names}} ve {{number}} proje daha"
+        },
+        "confirmOn": {
+          "title": "Derlemede PDF'yi eşitle tüm projelerde açılsın mı?",
+          "description": "Her proje, bir sonraki derlemeden sonra PDF'sini kendi klasörüne kaydeder. Bilgisayarınızdan açtığınız klasörler de buna dahildir. İstediğiniz projede yine kapatabilirsiniz."
+        },
+        "confirmOff": {
+          "title": "Derlemede PDF'yi eşitle tüm projelerde kapatılsın mı?",
+          "description": "Oleafly proje klasörlerinizdeki PDF'leri güncellemeyi bırakır. Orada bulunan PDF'ler yerinde kalır."
+        }
+      },
       "html": {
         "title": "Web sayfası önizlemesi",
         "darkMode": {

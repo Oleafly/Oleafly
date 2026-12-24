@@ -1200,6 +1200,35 @@
         "label": "Revizuirea PDF-ului",
         "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. De asemenea, puteți accepta sau revoca fiecare modificare făcută de asistent."
       },
+      "sync": {
+        "title": "PDF în folderul proiectului",
+        "byDefault": {
+          "label": "Sincronizează implicit PDF-ul la compilare",
+          "description": "Fiecare proiect pe care îl creezi sau îl imporți își salvează PDF-ul în folderul proiectului și îl actualizează după fiecare compilare reușită. Ca să schimbi un singur proiect, folosește Exportă din bara de instrumente a previzualizării."
+        },
+        "existing": {
+          "label": "Proiecte existente",
+          "checking": "Se verifică proiectele…",
+          "none": "Nu ai încă niciun proiect.",
+          "allOn": "Sincronizarea PDF-ului la compilare este activată în toate proiectele.",
+          "allOff": "Sincronizarea PDF-ului la compilare este dezactivată în toate proiectele.",
+          "some": "Proiecte cu sincronizarea activată: {{enabled}} din {{total}}.",
+          "turnOn": "Activează pentru toate",
+          "turnOff": "Dezactivează pentru toate",
+          "loadFailed": "Proiectele nu au putut fi verificate.",
+          "saveFailed": "Proiectele nu au putut fi modificate.",
+          "failed": "Unele proiecte nu au fost modificate: {{names}}. Verifică dacă folderele lor sunt disponibile, apoi încearcă din nou.",
+          "more": "{{names}} și încă {{number}}"
+        },
+        "confirmOn": {
+          "title": "Activezi sincronizarea PDF-ului la compilare în toate proiectele?",
+          "description": "După următoarea compilare, fiecare proiect își salvează PDF-ul în propriul folder. Sunt incluse și folderele pe care le-ai deschis de pe calculator. O poți dezactiva oricând într-un proiect."
+        },
+        "confirmOff": {
+          "title": "Dezactivezi sincronizarea PDF-ului la compilare în toate proiectele?",
+          "description": "Oleafly nu mai actualizează PDF-urile din folderele proiectelor. PDF-urile care sunt deja acolo rămân."
+        }
+      },
       "html": {
         "title": "Previzualizarea paginilor web",
         "darkMode": {

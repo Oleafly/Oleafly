@@ -117,6 +117,39 @@ layout, rotate and reader view, then the window button, fullscreen and dark
 mode, then **Annotations** and **Annotate a region**. Export, the outline, Find and the page number
 stay longest.
 
+## A PDF in the project folder
+
+With **Sync PDF on compiles** on, Oleafly saves the PDF in the project folder
+and writes it again after each successful compile of the main document. The file
+is named after the project's title. It never replaces a file Oleafly didn't
+write: if the name is taken, the copy becomes `Title_2.pdf`. Renaming the
+project starts a new copy and leaves the old one. A Quarto document that builds
+a single web page saves that page as an HTML file instead. Fast compiles don't
+update the copy. In a project you share or edit live on Overleaf, the copy
+stays on your computer.
+
+Turn it on for one project with **Sync PDF on compiles** in the preview's
+**Export** menu. To have it in every new project, turn on **Sync PDF on
+compiles by default** in Settings > Appearance > PDF Preview. Projects you
+create, start from a template, import, clone or join then start with it on. A
+project keeps its own choice, so changing the default later doesn't undo it,
+and the choice comes along when you export, duplicate or import the project.
+
+It is off by default because the copy takes space: each checkpoint keeps the
+PDF of its version, and cloud sync uploads it. With Git, the PDF shows up in
+Source Control like any other file.
+
+The default doesn't reach:
+
+- Projects you already have. **Existing projects**, under the default, says how
+  many have it on. **Turn on for all**, or **Turn off for all** while the
+  default is off, changes the rest after you confirm. The order of your Library
+  stays the same. A project whose folder was moved, deleted or is on a drive
+  that isn't connected isn't counted or changed.
+- A folder you open from your computer without copying it into the Library.
+  Turn it on in the Export menu, or with **Turn on for all**.
+- Figures and notes, which have no synced PDF.
+
 ## The PDF in its own window
 
 **Open the PDF in a new window** in the preview toolbar, or in its More menu
@@ -494,6 +527,9 @@ go away with them.
 - `src/components/pdf/PdfViewer.tsx`
 - `packages/preview/src/pdfController.ts`
 - `src/features/synctex.ts`
+- `src/components/preview/use-pdf-sync.ts`
+- `src/components/settings/PdfSyncSettings.tsx`
+- `src-tauri/src/pdf_sync.rs`
 - `src-tauri/src/synctex.rs`
 - `src/features/typst-sync.ts`
 - `src-tauri/src/typst_sync.rs`

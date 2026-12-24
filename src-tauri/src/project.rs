@@ -4647,7 +4647,7 @@ fn create_markdown_project_in(
                 typst: None,
                 allow_shell_escape: false,
                 checkpoints: oleafly_core::CheckpointPolicy::default(),
-                pdf_sync: None,
+                pdf_sync: crate::pdf_sync::new_project_default(),
                 extra: HashMap::new(),
             },
         )
@@ -5296,13 +5296,15 @@ pub(crate) fn create_blank_project(name: String) -> Result<String, String> {
 }
 
 fn fresh_meta(name: String, main_doc: String, engine: String) -> ProjectMeta {
-    ProjectMeta {
+    let mut meta = ProjectMeta {
         name,
         main_doc,
         engine,
         checkpoints: oleafly_core::CheckpointPolicy::default(),
         ..Default::default()
-    }
+    };
+    crate::pdf_sync::adopt_default(&mut meta);
+    meta
 }
 
 pub(crate) fn create_online_shell(
@@ -5541,7 +5543,7 @@ fn create_project_from_ad_hoc_blocking(
                 tex_flavor: None,
                 allow_shell_escape: false,
                 checkpoints: oleafly_core::CheckpointPolicy::default(),
-                pdf_sync: None,
+                pdf_sync: crate::pdf_sync::new_project_default(),
                 extra: HashMap::new(),
             },
         )
@@ -5639,7 +5641,7 @@ fn create_project_from_pdf_conversion_blocking(
                 typst: None,
                 allow_shell_escape: false,
                 checkpoints: oleafly_core::CheckpointPolicy::default(),
-                pdf_sync: None,
+                pdf_sync: crate::pdf_sync::new_project_default(),
                 extra: HashMap::new(),
             },
         )?;
@@ -5689,7 +5691,7 @@ fn create_typst_project_in(
                 typst: crate::typst_toolchain::creation_pin("typst"),
                 allow_shell_escape: false,
                 checkpoints: oleafly_core::CheckpointPolicy::default(),
-                pdf_sync: None,
+                pdf_sync: crate::pdf_sync::new_project_default(),
                 extra: HashMap::new(),
             },
         )
@@ -5825,6 +5827,7 @@ fn import_overleaf_project_blocking_with(
             .ok()
             .flatten();
         meta.allow_shell_escape = false;
+        crate::pdf_sync::adopt_default(&mut meta);
         pin_typst_if_unpinned(&mut meta);
         write_meta_at(&dir.join("project.json"), &meta)?;
         finalize(&project_id)
@@ -7776,7 +7779,7 @@ async fn create_project_from_pandoc_source(
                 tex_flavor: None,
                 allow_shell_escape: false,
                 checkpoints: oleafly_core::CheckpointPolicy::default(),
-                pdf_sync: None,
+                pdf_sync: crate::pdf_sync::new_project_default(),
                 extra: HashMap::new(),
             },
         )?;
@@ -8193,27 +8196,26 @@ pub fn create_project_from_template(
             .filter(|c| !c.is_empty())
             .or(manifest.default_color)
             .unwrap_or_default();
-        write_meta_at(
-            &dir.join("project.json"),
-            &ProjectMeta {
-                dictionary_locale: None,
-                name,
-                main_doc: manifest.main_doc,
-                typst: crate::typst_toolchain::creation_pin(&engine),
-                engine,
-                color,
-                kind: manifest.kind.unwrap_or_default(),
-                exports: Vec::new(),
-                hidden: false,
-                forked_from: None,
-                tex: None,
-                tex_flavor,
-                allow_shell_escape: false,
-                checkpoints: oleafly_core::CheckpointPolicy::default(),
-                pdf_sync: None,
-                extra: HashMap::new(),
-            },
-        )
+        let mut meta = ProjectMeta {
+            dictionary_locale: None,
+            name,
+            main_doc: manifest.main_doc,
+            typst: crate::typst_toolchain::creation_pin(&engine),
+            engine,
+            color,
+            kind: manifest.kind.unwrap_or_default(),
+            exports: Vec::new(),
+            hidden: false,
+            forked_from: None,
+            tex: None,
+            tex_flavor,
+            allow_shell_escape: false,
+            checkpoints: oleafly_core::CheckpointPolicy::default(),
+            pdf_sync: None,
+            extra: HashMap::new(),
+        };
+        crate::pdf_sync::adopt_default(&mut meta);
+        write_meta_at(&dir.join("project.json"), &meta)
     })?;
     initialize_git_for_new_project(&project_id);
     record_tex_spec_for_new_project(&app, &project_id);
@@ -8880,6 +8882,7 @@ pub async fn duplicate_project(project_id: String, new_name: String) -> Result<S
             meta.name = new_name;
             meta.forked_from = Some(source_name);
             meta.allow_shell_escape = false;
+            crate::pdf_sync::adopt_default(&mut meta);
             write_meta(&new_id, &meta)?;
             give_duplicated_note_a_new_id(&dst, &meta)
         })();
@@ -12406,6 +12409,124 @@ mod tests {
                 "{project_id} must stay plain while the setting is off"
             );
         }
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(data).unwrap();
+    }
+
+    fn sync_choice(project_id: &str) -> Option<bool> {
+        read_meta(project_id)
+            .unwrap()
+            .pdf_sync
+            .map(|sync| sync.enabled)
+    }
+
+    #[test]
+    fn document_projects_start_with_pdf_sync_once_the_setting_is_on() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("pdf-sync-default-create");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let archive = data.join("paper.zip");
+        zip_with_member(&archive, "paper/main.tex", b"\\documentclass{article}");
+        let bytes = std::fs::read(&archive).unwrap();
+        let documents = || {
+            let ad_hoc = super::CreateAdHocProjectRequest {
+                name: "Ad hoc".into(),
+                target: "latex".into(),
+                text: Some("\\documentclass{article}".into()),
+                main_file: None,
+                files: Vec::new(),
+            };
+            [
+                super::create_blank_project("Paper".into()).unwrap(),
+                super::create_markdown_project("Report".into()).unwrap(),
+                super::create_typst_project("Typst".into()).unwrap(),
+                super::create_project_from_ad_hoc_blocking(ad_hoc).unwrap(),
+                create_project_from_pdf_conversion_blocking(
+                    "Converted".into(),
+                    "\\documentclass{article}\\begin{document}Hi\\end{document}".into(),
+                    vec![],
+                )
+                .unwrap(),
+                import_project_zip_bytes("Imported".into(), &bytes).unwrap(),
+                super::create_online_shell(
+                    "Live".into(),
+                    None,
+                    None,
+                    serde_json::json!({}),
+                    |_| Ok(()),
+                )
+                .unwrap(),
+            ]
+        };
+        for project_id in documents() {
+            assert_eq!(sync_choice(&project_id), None, "{project_id}");
+        }
+
+        crate::config::set_pdf_sync_by_default(true).unwrap();
+        for project_id in documents() {
+            assert_eq!(sync_choice(&project_id), Some(true), "{project_id}");
+        }
+        let figure =
+            create_diagram_project_from("Figure".into(), "\\draw (0,0);".into(), None).unwrap();
+        let image = super::create_image_project_in(
+            &crate::paths::projects_root().unwrap(),
+            "Image".into(),
+            "\\documentclass{standalone}".into(),
+            None,
+            true,
+        )
+        .unwrap();
+        let note = super::create_note_project_from("Note".into(), "Text".into(), None).unwrap();
+        let scratch = super::get_or_create_scratch_project_blocking().unwrap();
+        for project_id in [figure, image, note, scratch] {
+            assert_eq!(sync_choice(&project_id), None, "{project_id}");
+        }
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+        std::fs::remove_dir_all(data).unwrap();
+    }
+
+    #[test]
+    fn an_import_or_a_duplicate_keeps_the_pdf_sync_choice_it_came_with() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("pdf-sync-default-keep");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let import = |name: &str, manifest: &str| {
+            let folder = data.join(name);
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(folder.join("main.tex"), "\\documentclass{article}").unwrap();
+            std::fs::write(folder.join("project.json"), manifest).unwrap();
+            super::import_project_directory_blocking(None, folder.to_str().unwrap(), |_| None)
+                .unwrap()
+        };
+        let duplicate = |id: &str| {
+            tauri::async_runtime::block_on(super::duplicate_project(id.into(), "Copy".into()))
+                .unwrap()
+        };
+
+        crate::config::set_pdf_sync_by_default(true).unwrap();
+        let off = import(
+            "off",
+            r#"{"name":"Off","main_doc":"main.tex","engine":"tectonic","pdf_sync":{"enabled":false}}"#,
+        );
+        assert_eq!(sync_choice(&off), Some(false));
+        assert_eq!(sync_choice(&duplicate(&off)), Some(false));
+
+        let undecided = import(
+            "undecided",
+            r#"{"name":"Undecided","main_doc":"main.tex","engine":"tectonic"}"#,
+        );
+        assert_eq!(sync_choice(&undecided), Some(true));
+
+        let figure = import(
+            "figure",
+            r#"{"name":"Figure","main_doc":"main.tex","engine":"tectonic","kind":"image"}"#,
+        );
+        assert_eq!(sync_choice(&figure), None);
+
+        crate::config::set_pdf_sync_by_default(false).unwrap();
+        assert_eq!(sync_choice(&duplicate(&undecided)), Some(true));
 
         std::env::remove_var("OLEAFLY_DATA_DIR");
         std::fs::remove_dir_all(data).unwrap();

@@ -1180,6 +1180,35 @@
         "label": "PDF 审阅",
         "description": "在编译好的 PDF 上做批注：选中文字，或在公式、图片周围拖出一个框，然后写下意见。批注会连同它指向的源码行一起发送给助手。批注只保存在这台电脑上。还可以接受或还原助手所做的每一处更改。"
       },
+      "sync": {
+        "title": "项目文件夹中的 PDF",
+        "byDefault": {
+          "label": "默认在编译时同步 PDF",
+          "description": "你新建或导入的每个项目都会把 PDF 保存到项目文件夹，并在每次编译成功后更新。要更改单个项目，请使用预览工具栏中的“导出”。"
+        },
+        "existing": {
+          "label": "现有项目",
+          "checking": "正在检查你的项目…",
+          "none": "你还没有项目。",
+          "allOn": "所有项目都已开启“编译时同步 PDF”。",
+          "allOff": "所有项目都已关闭“编译时同步 PDF”。",
+          "some": "{{total}} 个项目中有 {{enabled}} 个已开启。",
+          "turnOn": "全部开启",
+          "turnOff": "全部关闭",
+          "loadFailed": "无法检查你的项目。",
+          "saveFailed": "无法更改你的项目。",
+          "failed": "部分项目未更改：{{names}}。请确认这些项目的文件夹可用，然后重试。",
+          "more": "{{names}}等，另有 {{number}} 个"
+        },
+        "confirmOn": {
+          "title": "在所有项目中开启“编译时同步 PDF”？",
+          "description": "下次编译后，每个项目都会把 PDF 保存到自己的文件夹，也包括你从电脑上打开的文件夹。你仍可在任意项目中将其关闭。"
+        },
+        "confirmOff": {
+          "title": "在所有项目中关闭“编译时同步 PDF”？",
+          "description": "Oleafly 将不再更新项目文件夹中的 PDF。已有的 PDF 会保留。"
+        }
+      },
       "html": {
         "title": "网页预览",
         "darkMode": {

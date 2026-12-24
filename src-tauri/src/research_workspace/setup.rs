@@ -378,6 +378,10 @@ pub(super) fn create_at(root: &Path, request: ResearchProjectRequest) -> Result<
         project["typst"] = serde_json::to_value(pin)
             .map_err(|error| format!("could not encode project metadata: {error}"))?;
     }
+    if let Some(sync) = crate::pdf_sync::new_project_default() {
+        project["pdf_sync"] = serde_json::to_value(sync)
+            .map_err(|error| format!("could not encode project metadata: {error}"))?;
+    }
     let metadata = serde_json::to_vec_pretty(&project)
         .map_err(|error| format!("could not encode project metadata: {error}"))?;
     crate::sandbox::atomic_write(&reservation.path.join("project.json"), &metadata)?;

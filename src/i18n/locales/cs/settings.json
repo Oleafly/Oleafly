@@ -1210,6 +1210,35 @@
         "label": "Revize PDF",
         "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit."
       },
+      "sync": {
+        "title": "PDF ve složce projektu",
+        "byDefault": {
+          "label": "Ve výchozím stavu synchronizovat PDF při kompilaci",
+          "description": "Každý projekt, který vytvoříte nebo importujete, uloží své PDF do složky projektu a po každé úspěšné kompilaci ho aktualizuje. Jednotlivý projekt změníte pod tlačítkem Exportovat na panelu nástrojů náhledu."
+        },
+        "existing": {
+          "label": "Stávající projekty",
+          "checking": "Kontrolují se vaše projekty…",
+          "none": "Zatím nemáte žádné projekty.",
+          "allOn": "Synchronizace PDF při kompilaci je zapnutá ve všech projektech.",
+          "allOff": "Synchronizace PDF při kompilaci je vypnutá ve všech projektech.",
+          "some": "Zapnuto v {{enabled}} z {{total}} projektů.",
+          "turnOn": "Zapnout pro všechny",
+          "turnOff": "Vypnout pro všechny",
+          "loadFailed": "Projekty se nepodařilo zkontrolovat.",
+          "saveFailed": "Projekty se nepodařilo změnit.",
+          "failed": "Některé projekty se nezměnily: {{names}}. Zkontrolujte, zda jsou jejich složky dostupné, a zkuste to znovu.",
+          "more": "{{names}} a ještě {{number}}"
+        },
+        "confirmOn": {
+          "title": "Zapnout synchronizaci PDF při kompilaci ve všech projektech?",
+          "description": "Po příští kompilaci uloží každý projekt své PDF do vlastní složky. Platí to i pro složky, které jste otevřeli z počítače. V kterémkoli projektu ji můžete zase vypnout."
+        },
+        "confirmOff": {
+          "title": "Vypnout synchronizaci PDF při kompilaci ve všech projektech?",
+          "description": "Oleafly přestane aktualizovat PDF ve složkách projektů. PDF, která už tam jsou, zůstanou."
+        }
+      },
       "html": {
         "title": "Náhled webových stránek",
         "darkMode": {

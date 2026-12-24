@@ -359,6 +359,8 @@ pub struct AppConfig {
     #[serde(default)]
     pub phitex_enabled: bool,
     #[serde(default)]
+    pub pdf_sync_by_default: bool,
+    #[serde(default)]
     pub cua_driver: crate::cua_driver::CuaDriverConfig,
 }
 
@@ -437,6 +439,7 @@ impl Default for AppConfig {
             research_background_enabled: true,
             research_background_at_login: false,
             phitex_enabled: false,
+            pdf_sync_by_default: false,
             cua_driver: crate::cua_driver::CuaDriverConfig::default(),
         }
     }
@@ -811,6 +814,20 @@ pub(crate) fn phitex_enabled() -> bool {
 pub(crate) fn set_phitex_enabled(enabled: bool) -> Result<(), String> {
     update_config(|config| {
         config.phitex_enabled = enabled;
+        Ok(())
+    })
+}
+
+pub(crate) fn pdf_sync_by_default() -> bool {
+    stored_value("pdf_sync_by_default").and_then(|value| value.as_bool()) == Some(true)
+}
+
+pub(crate) fn set_pdf_sync_by_default(enabled: bool) -> Result<(), String> {
+    if pdf_sync_by_default() == enabled {
+        return Ok(());
+    }
+    update_config(|config| {
+        config.pdf_sync_by_default = enabled;
         Ok(())
     })
 }
@@ -1441,6 +1458,7 @@ fn set_config_blocking(mut config: AppConfig) -> Result<(), String> {
     config.research_background_enabled = stored.research_background_enabled;
     config.research_background_at_login = stored.research_background_at_login;
     config.phitex_enabled = stored.phitex_enabled;
+    config.pdf_sync_by_default = stored.pdf_sync_by_default;
     config.notes_starter_note_created = stored.notes_starter_note_created;
     config.github_connected = false;
     write_config_unlocked(&config)
@@ -1636,6 +1654,31 @@ mod tests {
         assert!(phitex_enabled());
         set_phitex_enabled(false).unwrap();
         assert!(!phitex_enabled());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn pdf_sync_starts_off_for_new_projects_and_only_its_own_setter_changes_it() {
+        let config: AppConfig = serde_json::from_str("{}").unwrap();
+        assert!(!config.pdf_sync_by_default);
+
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let dir = temp_dir();
+        std::env::set_var("OLEAFLY_DATA_DIR", &dir);
+        let _guard = DataDirGuard;
+        assert!(!pdf_sync_by_default());
+        set_pdf_sync_by_default(false).unwrap();
+        assert!(!config_path().unwrap().exists());
+
+        set_pdf_sync_by_default(true).unwrap();
+        assert!(pdf_sync_by_default());
+        let mut incoming = get_config_blocking().unwrap();
+        incoming.pdf_sync_by_default = false;
+        tauri::async_runtime::block_on(set_config(incoming)).unwrap();
+        assert!(pdf_sync_by_default());
+
+        set_pdf_sync_by_default(false).unwrap();
+        assert!(!pdf_sync_by_default());
         std::fs::remove_dir_all(dir).ok();
     }
 
