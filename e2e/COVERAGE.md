@@ -268,6 +268,15 @@ applies on every page load. OLEAFLY_E2E_LAUNCH_LOCALSTORAGE applies once per
 launch, so a preference a spec changes survives an in-app reload. Dev-server
 module imports resolve through src/lib/e2e-import-registry.ts.
 
+The Linux shards also run with `WEBKIT_DISABLE_COMPOSITING_MODE=1`, because
+WebKitGTK hangs on the software GL xvfb provides, so no real-app spec sees what
+its compositor does. The `webkitgtk-compositing` job covers that for the PDF
+preview: `scripts/webkitgtk-check.py` opens `pdf-marks-harness` and
+`webkitgtk-canvas-harness` in a WebKitGTK window with compositing on and reads
+the screen. It fails when a highlight or a dark page hides its text, when the
+lines of one highlight differ in color, or when a page canvas loses its place
+after a figure.
+
 One platform exception: 62-large-document-interaction is skipped on Linux.
 Opening its project always compiles it, and on the two-core CI runner that
 compile is requested, takes the lock, and never returns — every other compile
