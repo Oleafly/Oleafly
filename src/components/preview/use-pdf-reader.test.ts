@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { pdfDarkModeShown, readPdfPageColors } from "./use-pdf-reader";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { PdfViewerHandle, PdfViewPosition } from "@/components/pdf/PdfViewer";
+import { pdfDarkModeShown, readPdfPageColors, usePdfReader } from "./use-pdf-reader";
 
 function setPageColors(page: string, text: string) {
   document.documentElement.style.setProperty("--pdf-dark-page", page);
@@ -49,5 +51,47 @@ describe("pdfDarkModeShown", () => {
       "follow dark dark: true",
       "follow dark light: true",
     ]);
+  });
+});
+
+describe("choosing a page layout", () => {
+  function reading(page: number, top: PdfViewPosition) {
+    const calls: string[] = [];
+    const viewer = {
+      getPosition: () => top,
+      gotoPosition: vi.fn((place: PdfViewPosition) => calls.push(`go to ${place.page} at ${place.fraction}`)),
+      getFitScale: vi.fn((mode: string) => {
+        calls.push(`fit ${mode}`);
+        return 0.8;
+      }),
+    };
+    const { result } = renderHook(() => usePdfReader({ positionKey: null, hasDocument: true }));
+    act(() => {
+      result.current.pdfRef.current = viewer as unknown as PdfViewerHandle;
+      result.current.markPage(page, 5);
+    });
+    return { result, calls };
+  }
+
+  it("stays where the reader was, before fitting the page", () => {
+    const { result, calls } = reading(4, { page: 4, fraction: 0.4 });
+    act(() => result.current.chooseLayout("double"));
+    expect(result.current.layout).toBe("double");
+    expect(calls).toEqual(["go to 4 at 0.4", "fit width"]);
+    act(() => result.current.chooseLayout("single"));
+    expect(calls.slice(2)).toEqual(["go to 4 at 0.4", "fit height"]);
+  });
+
+  it("goes to the page being read when only the end of the one before it is at the top", () => {
+    const { result, calls } = reading(2, { page: 1, fraction: 0.97 });
+    act(() => result.current.chooseLayout("double"));
+    expect(calls[0]).toBe("go to 2 at 0");
+  });
+
+  it("leaves the page alone when that layout is already shown", () => {
+    const { result, calls } = reading(2, { page: 2, fraction: 0 });
+    act(() => result.current.chooseLayout("single"));
+    act(() => result.current.markPage(3, 5));
+    expect(calls).toEqual([]);
   });
 });

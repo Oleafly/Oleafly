@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Switching the PDF preview between one and two pages keeps you on the page you were reading. It used to jump, so page 2 turned into page 3.
+- The Linux `.deb` now installs the sound library the app needs on Ubuntu 24.04. On a system without one, `apt` could pick a stand-in, and Oleafly didn't start.
 - With spelling and grammar both off, the editor now marks the line a failed compile points at, and clears the mark once the document compiles. Before, neither showed until you typed. A Preflight mark also goes away as soon as you ignore the finding or turn off Preflight hints.
 - The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
 
