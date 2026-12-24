@@ -7,6 +7,7 @@ import type {
   PdfRotation,
   PdfSearchState,
   PdfViewerHandle,
+  PdfViewPosition,
 } from "@/components/pdf/PdfViewer";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
 import { cssColorToHex, readCssVariable } from "@/lib/css-color";
@@ -219,18 +220,29 @@ export function usePdfReader({
     if (numPages <= 1 && layout === "double") setLayout("single");
   }, [layout, numPages]);
 
-  const layoutFit = useRef<PdfFitMode | null>(null);
-  const chooseLayout = useCallback((next: PdfLayout) => {
-    layoutFit.current = next === "double" ? "width" : "height";
-    setLayout(next);
-  }, []);
+  // Pages move when the layout changes, and the scroll offset alone would then
+  // show a different one.
+  const layoutChange = useRef<{ fit: PdfFitMode; place: PdfViewPosition } | null>(null);
+  const chooseLayout = useCallback(
+    (next: PdfLayout) => {
+      if (next === layout) return;
+      const top = pdfRef.current?.getPosition?.() ?? null;
+      layoutChange.current = {
+        fit: next === "double" ? "width" : "height",
+        place: top?.page === page ? top : { page, fraction: 0 },
+      };
+      setLayout(next);
+    },
+    [layout, page],
+  );
 
   useEffect(() => {
     void layout;
-    const mode = layoutFit.current;
-    if (mode === null) return;
-    layoutFit.current = null;
-    userZoom(() => fitPreview(mode));
+    const change = layoutChange.current;
+    if (change === null) return;
+    layoutChange.current = null;
+    pdfRef.current?.gotoPosition?.(change.place);
+    userZoom(() => fitPreview(change.fit));
   }, [layout, fitPreview, userZoom]);
 
   useEffect(() => {
