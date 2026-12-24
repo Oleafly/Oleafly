@@ -11,6 +11,8 @@ const LINE_WIDTH = 430;
 const LINE_SIZE = 14;
 const FIRST_LINE = 740;
 const LINE_STEP = 34;
+// Lines set tightly enough for the boxes of a comment on them to overlap.
+const WRAPPED_LINES = [330, 315, 300];
 const TONES: readonly PdfMarkTone[] = ["note", "delete", "replace", "insert", "finding", "done"];
 
 function lineY(line: number): number {
@@ -27,11 +29,15 @@ async function makeMarkedFixture(): Promise<Uint8Array> {
   drawing.drawRectangle({ x: 110, y: 10, width: 60, height: 60, color: rgb(0.16, 0.31, 0.78) });
   const [figure] = await document.embedPdf(await source.save({ useObjectStreams: false }));
   const page = document.addPage([612, 792]);
-  for (let line = 0; line < MARKS.length; line++) {
-    page.drawText("The marked words must stay readable under the highlight", { x: LINE_X, y: lineY(line), size: LINE_SIZE, font });
+  for (const y of [...SINGLE_LINES.map((_, line) => lineY(line)), ...WRAPPED_LINES]) {
+    page.drawText("The marked words must stay readable under the highlight", { x: LINE_X, y, size: LINE_SIZE, font });
   }
   page.drawPage(figure, { x: 156, y: 120, width: 300, height: 120 });
   return document.save({ useObjectStreams: false });
+}
+
+function lineBox(y: number) {
+  return { page: 1, x: LINE_X, y: 792 - y - LINE_SIZE + 2, width: LINE_WIDTH, height: LINE_SIZE + 3 };
 }
 
 function markedLine(id: string, line: number, tone: PdfMarkTone, active: boolean): PdfMark {
@@ -40,14 +46,23 @@ function markedLine(id: string, line: number, tone: PdfMarkTone, active: boolean
     label: String(line + 1),
     tone,
     active,
-    rects: [{ page: 1, x: LINE_X, y: 792 - lineY(line) - LINE_SIZE + 2, width: LINE_WIDTH, height: LINE_SIZE + 3 }],
+    rects: [lineBox(lineY(line))],
   };
 }
 
-const MARKS: readonly PdfMark[] = [
+const SINGLE_LINES: readonly PdfMark[] = [
   ...TONES.map((tone, index) => markedLine(`resting-${tone}`, index, tone, false)),
   ...TONES.map((tone, index) => markedLine(`active-${tone}`, index + TONES.length, tone, true)),
 ];
+
+/** A comment on three lines. A selection reports the line it takes in whole twice: its text, then its element. */
+function wrappedMark(): PdfMark {
+  const [first, middle, last] = WRAPPED_LINES.map(lineBox);
+  const middleText = { ...middle, y: middle.y + 1, height: middle.height - 2 };
+  return { id: "wrapped", label: "13", tone: "note", rects: [first, middleText, middle, last] };
+}
+
+const MARKS: readonly PdfMark[] = [...SINGLE_LINES, wrappedMark()];
 
 const pageColors: PdfPageColors | undefined =
   new URLSearchParams(location.search).get("colors") === "dark" ? "dark" : undefined;
