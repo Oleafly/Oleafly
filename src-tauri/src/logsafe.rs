@@ -139,6 +139,10 @@ fn app_log_line(entry: &LogEntry) -> String {
 }
 
 pub fn log(level: Level, message: &str, safe: Value, sensitive: Value) {
+    log_from("app", level, message, safe, sensitive);
+}
+
+fn log_from(source: &str, level: Level, message: &str, safe: Value, sensitive: Value) {
     let entry = LogEntry {
         ts_ms: now_ms(),
         level,
@@ -146,7 +150,11 @@ pub fn log(level: Level, message: &str, safe: Value, sensitive: Value) {
         safe,
         sensitive,
     };
-    let _ = crate::project::append_app_log(app_log_line(&entry));
+    let line = app_log_line(&entry);
+    if matches!(entry.level, Level::Error) {
+        crate::app_usage::error(source, &line);
+    }
+    let _ = crate::project::write_app_log(&line);
     let dir = log_dir();
     with_ring(dir.as_deref(), |ring| {
         push_entry(ring, dir.as_deref(), entry)
@@ -566,7 +574,9 @@ fn from_page(mut message: String) -> String {
 #[tauri::command]
 pub async fn append_app_log(message: String) -> Result<(), String> {
     crate::skills::off_ui_thread("write the app log", move || {
-        crate::project::append_app_log(from_page(message))
+        let message = from_page(message);
+        crate::app_usage::plain_log("ui", &message);
+        crate::project::write_app_log(&message)
     })
     .await
 }
@@ -574,7 +584,13 @@ pub async fn append_app_log(message: String) -> Result<(), String> {
 #[tauri::command]
 pub async fn log_frontend_error(message: String) {
     let _ = crate::skills::off_ui_thread("log an error", move || {
-        error(&from_page(message), Value::Null, Value::Null);
+        log_from(
+            "ui",
+            Level::Error,
+            &from_page(message),
+            Value::Null,
+            Value::Null,
+        );
         Ok(())
     })
     .await;
@@ -583,7 +599,7 @@ pub async fn log_frontend_error(message: String) {
 #[tauri::command]
 pub async fn log_frontend_entry(level: Level, message: String) {
     let _ = crate::skills::off_ui_thread("log an entry", move || {
-        log(level, &from_page(message), Value::Null, Value::Null);
+        log_from("ui", level, &from_page(message), Value::Null, Value::Null);
         Ok(())
     })
     .await;

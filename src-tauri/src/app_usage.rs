@@ -6,6 +6,20 @@ use crate::document_engine::DocumentEngineId;
 static USAGE: OnceLock<oleafly_usage::Usage> = OnceLock::new();
 
 const UNINSTALL_FLAG: &str = "--report-uninstall";
+const ERROR_MARKS: [&str; 12] = [
+    "failed",
+    "failure",
+    "error",
+    "panicked",
+    "could not",
+    "couldn't",
+    "cannot",
+    "can't",
+    "unable to",
+    "unavailable",
+    "crashed",
+    "timed out",
+];
 const RENDERER_PREFIXES: [&str; 3] = ["cmd.", "tab.", "project."];
 const MAX_RENDERER_KEYS: usize = 500;
 const MAX_RENDERER_COUNT: u64 = 10_000;
@@ -24,8 +38,56 @@ pub fn start() {
     };
     let usage = oleafly_usage::Usage::start(config);
     if USAGE.set(usage.clone()).is_ok() {
+        report_panics();
         tauri::async_runtime::spawn(usage.run());
     }
+}
+
+fn report_panics() {
+    let previous = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let payload = info
+            .payload()
+            .downcast_ref::<&str>()
+            .map(|text| (*text).to_string())
+            .or_else(|| info.payload().downcast_ref::<String>().cloned())
+            .unwrap_or_default();
+        let place = info
+            .location()
+            .map(|location| (location.file(), location.line()));
+        error("panic", &panic_message(&payload, place));
+        previous(info);
+    }));
+}
+
+fn panic_message(payload: &str, place: Option<(&str, u32)>) -> String {
+    let at = place
+        .map(|(file, line)| {
+            let name = std::path::Path::new(file)
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            format!(" at {name}:{line}")
+        })
+        .unwrap_or_default();
+    format!("panic{at}: {payload}")
+}
+
+pub fn error(source: &str, message: &str) {
+    if let Some(usage) = USAGE.get() {
+        usage.error(source, message);
+    }
+}
+
+pub fn plain_log(source: &str, line: &str) {
+    if looks_like_error(line) {
+        error(source, line);
+    }
+}
+
+fn looks_like_error(line: &str) -> bool {
+    let lower = line.to_ascii_lowercase();
+    ERROR_MARKS.iter().any(|mark| lower.contains(mark))
 }
 
 pub fn shutdown() {
@@ -199,10 +261,36 @@ mod tests {
     }
 
     #[test]
+    fn failure_wording_marks_a_plain_line_as_an_error() {
+        assert!(looks_like_error("Research task recovery failed: disk full"));
+        assert!(looks_like_error("oleafly command unavailable: not found"));
+        assert!(looks_like_error("Couldn't start the language server"));
+        assert!(looks_like_error("request timed out"));
+        assert!(!looks_like_error(
+            "Checkpoint publication for project x published abc"
+        ));
+        assert!(!looks_like_error("Quick capture stays an ordinary window"));
+    }
+
+    #[test]
+    fn panic_reports_name_the_file_and_line_but_not_the_folder() {
+        assert_eq!(
+            panic_message(
+                "index out of bounds",
+                Some(("/Users/runner/work/src-tauri/src/agent.rs", 42))
+            ),
+            "panic at agent.rs:42: index out of bounds"
+        );
+        assert_eq!(panic_message("boom", None), "panic: boom");
+    }
+
+    #[test]
     fn calls_before_start_do_nothing() {
         compile_finished(DocumentEngineId::Typst, true);
         ai_turn("openai");
         agent_session("codex");
+        error("ui", "boom");
+        plain_log("app", "sync failed");
         app_usage_record(HashMap::from([("cmd.a".to_string(), 1)]), 5);
         app_usage_catalog(vec!["cmd.a".to_string()]);
         shutdown();

@@ -20,6 +20,8 @@ impl Usage {
 
     pub fn catalog(&self, _keys: &[String]) {}
 
+    pub fn error(&self, _source: &str, _message: &str) {}
+
     pub fn shutdown(&self) {}
 
     pub async fn run(self) {}
@@ -45,6 +47,7 @@ mod tests {
         usage.count("cmd.a", 1);
         usage.active(1);
         usage.catalog(&["cmd.a".into()]);
+        usage.error("ui", "boom");
         usage.shutdown();
         usage.clone().run().await;
         mark_in_app_update(data.path());

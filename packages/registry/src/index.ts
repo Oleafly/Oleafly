@@ -101,7 +101,9 @@ export function registerCommand(cmd: CommandContribution): void {
   registry.commands.push({
     ...cmd,
     run: (ctx) => {
-      commandRunObserver?.(cmd.id);
+      try {
+        commandRunObserver?.(cmd.id);
+      } catch {}
       run(ctx);
     },
   });

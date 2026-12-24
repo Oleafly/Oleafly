@@ -33,6 +33,17 @@ describe("command runs", () => {
     expect(ran).toEqual([ctx]);
   });
 
+  it("still runs the command when the observer throws", () => {
+    let ran = 0;
+    registerCommand({ id: "a", surfaces: ["palette"], label: "A", order: 1, run: () => ran++ });
+    observeCommandRuns(() => {
+      throw new Error("observer broke");
+    });
+    const ctx: AppContext = { projectId: null, projectKind: null, theme: "light" };
+    commandsFor("palette", ctx)[0].run(ctx);
+    expect(ran).toBe(1);
+  });
+
   it("runs commands as before when nothing observes them", () => {
     let ran = 0;
     registerCommand({ id: "a", surfaces: ["omnibar"], label: "A", order: 1, run: () => ran++ });

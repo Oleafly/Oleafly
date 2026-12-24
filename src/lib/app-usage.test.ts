@@ -92,6 +92,24 @@ describe("counting and flushing", () => {
   });
 });
 
+describe("failures inside counting", () => {
+  it("never reach the caller", async () => {
+    const { usage, registry } = await load();
+    vi.spyOn(document, "hasFocus").mockImplementation(() => {
+      throw new Error("no document");
+    });
+    catalog.mockImplementationOnce(() => {
+      throw new Error("bridge missing");
+    });
+    vi.spyOn(registry, "railTabIds").mockImplementation(() => {
+      throw new Error("registry broke");
+    });
+    expect(() => usage.installAppUsage()).not.toThrow();
+    expect(() => usage.countUse("cmd.a")).not.toThrow();
+    expect(() => usage.flushUse()).not.toThrow();
+  });
+});
+
 describe("installAppUsage", () => {
   it("counts command runs and sends the catalog of commands and panels once", async () => {
     const { usage, registry } = await load();

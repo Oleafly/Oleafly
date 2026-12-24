@@ -22,8 +22,10 @@ export function usageKey(raw: string): string | null {
 }
 
 export function countUse(raw: string): void {
-  const key = usageKey(raw);
-  if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+  try {
+    const key = usageKey(raw);
+    if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+  } catch {}
 }
 
 function noteActive(now: number): void {
@@ -32,13 +34,15 @@ function noteActive(now: number): void {
 }
 
 export function flushUse(now = Date.now()): void {
-  noteActive(now);
-  const activeS = Math.floor(activeMs / 1000);
-  if (counts.size === 0 && activeS === 0) return;
-  activeMs -= activeS * 1000;
-  const payload = Object.fromEntries(counts);
-  counts.clear();
-  void appUsageRecord(payload, activeS).catch(() => {});
+  try {
+    noteActive(now);
+    const activeS = Math.floor(activeMs / 1000);
+    if (counts.size === 0 && activeS === 0) return;
+    activeMs -= activeS * 1000;
+    const payload = Object.fromEntries(counts);
+    counts.clear();
+    void appUsageRecord(payload, activeS).catch(() => {});
+  } catch {}
 }
 
 function catalogKeys(): string[] {
@@ -52,6 +56,12 @@ function catalogKeys(): string[] {
 export function installAppUsage(): void {
   if (installed) return;
   installed = true;
+  try {
+    install();
+  } catch {}
+}
+
+function install(): void {
   const now = Date.now();
   lastTick = now;
   lastInput = now;
