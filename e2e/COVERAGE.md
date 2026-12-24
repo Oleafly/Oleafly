@@ -256,9 +256,9 @@ smoke-testing.
 
 The macOS CI shards run against a packaged `tauri build --debug --features
 e2e-testing` binary (built once per run with VITE_E2E_HOOKS=1 and downloaded
-by every shard) instead of `tauri dev`. Coverage is identical with three
-deliberate exceptions: 24-pdf-selection-browser, 56-preview-window-browser and
-150-pdf-dark-figures-browser load TSX fixtures through the Vite dev server, so
+by every shard) instead of `tauri dev`. Coverage is identical with four
+deliberate exceptions: 24-pdf-selection-browser, 56-preview-window-browser,
+150-pdf-dark-figures-browser and 151-pdf-marks-browser load TSX fixtures through the Vite dev server, so
 packaged runs skip them —
 their subject is Playwright's own Chromium/WebKit, which the Windows dev-mode
 lane still exercises on every push. It is the only dev-mode lane left now that
@@ -268,6 +268,15 @@ before boot instead of via dev-server reloads. OLEAFLY_E2E_BOOT_LOCALSTORAGE
 applies on every page load. OLEAFLY_E2E_LAUNCH_LOCALSTORAGE applies once per
 launch, so a preference a spec changes survives an in-app reload. Dev-server
 module imports resolve through src/lib/e2e-import-registry.ts.
+
+The Linux shards also run with `WEBKIT_DISABLE_COMPOSITING_MODE=1`, because
+WebKitGTK hangs on the software GL xvfb provides, so no real-app spec sees what
+its compositor does. The `webkitgtk-compositing` job covers that for the PDF
+preview: `scripts/webkitgtk-check.py` opens `pdf-marks-harness` and
+`webkitgtk-canvas-harness` in a WebKitGTK window with compositing on and reads
+the screen. It fails when a highlight or a dark page hides its text, when the
+lines of one highlight differ in color, or when a page canvas loses its place
+after a figure.
 
 One platform exception: 62-large-document-interaction is skipped on Linux.
 Opening its project always compiles it, and on the two-core CI runner that

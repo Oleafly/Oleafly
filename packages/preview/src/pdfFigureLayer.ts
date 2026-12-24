@@ -1,3 +1,5 @@
+import { pdfCanvasContext } from "./pdfDocumentOptions";
+
 type PdfPoint = readonly [number, number];
 type PdfFigure = readonly [PdfPoint, PdfPoint, PdfPoint];
 
@@ -346,7 +348,7 @@ function pageSample(canvas: HTMLCanvasElement): PageSample | null {
   sample.width = Math.max(1, Math.round(canvas.width * scale));
   sample.height = Math.max(1, Math.round(canvas.height * scale));
   try {
-    const context = sample.getContext("2d");
+    const context = pdfCanvasContext(sample);
     if (!context) return null;
     context.drawImage(canvas, 0, 0, sample.width, sample.height);
     return { data: context.getImageData(0, 0, sample.width, sample.height).data, width: sample.width, height: sample.height };
@@ -439,7 +441,7 @@ export function paintPdfFigures(
   const width = Math.max(...rects.map((rect) => rect.right)) - x;
   const height = Math.max(...rects.map((rect) => rect.bottom)) - y;
   const figure = document.createElement("canvas");
-  const context = figure.getContext("2d");
+  const context = pdfCanvasContext(figure);
   if (!context) return [];
   figure.className = PDF_FIGURE_CLASSES;
   figure.setAttribute("role", "presentation");

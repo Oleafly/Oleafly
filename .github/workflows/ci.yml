@@ -1764,6 +1764,47 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  webkitgtk-compositing:
+    # The real-app Linux shards turn WebKitGTK's compositing off, and the browser
+    # harness runs in Chromium, so neither sees a bug that needs WebKitGTK to put
+    # part of the page on a layer. This lane opens the PDF harness pages in a
+    # WebKitGTK window with compositing on and reads what reached the screen.
+    name: PDF preview (WebKitGTK compositing, Linux)
+    if: github.triggering_actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install WebKitGTK and xvfb
+        timeout-minutes: 10
+        run: bash scripts/ci/apt-install.sh gir1.2-webkit2-4.1 python3-gi xvfb
+
+      # /usr/bin/python3 is the one that apt's python3-gi belongs to.
+      - name: Check the PDF preview in WebKitGTK
+        run: xvfb-run -a -s "-screen 0 1000x1000x24" /usr/bin/python3 scripts/webkitgtk-check.py
+
+      - name: Upload screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: webkitgtk-compositing-screenshots
+          path: test-results/webkitgtk/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
   e2e-build-windows:
     # Builds the Windows e2e app once. Until now every Windows shard ran
     # `pnpm tauri dev`, which compiled the whole app before its first test, so

@@ -1,4 +1,5 @@
 import type { SynctexRect } from "./pdfController";
+import { isWebKitGtk } from "./pdfDocumentOptions";
 import { type ShownPageGeometry, shownBox } from "./pdfShownBox";
 import { wordRangeInText } from "./textHit";
 
@@ -54,8 +55,20 @@ interface ToneColors {
   pin: string;
 }
 
-function onPage(color: string): string {
-  return `color-mix(in srgb, ${color} var(--pdf-mark-strength, 100%), black)`;
+// Marks are blended into the page, so an opaque fill only colors the paper
+// around the text. WebKitGTK before 2.54 drops the blend whenever the marks land
+// on a layer of their own, and the fill then hides the text it marks. There a
+// fill is shown at half strength, in the color that blends to the same result,
+// so the text shows through either way. The fills of a page are faded together,
+// or the boxes of a mark would add up wherever they overlap.
+const FADE = 0.5;
+const fadesFills = isWebKitGtk(globalThis.navigator?.userAgent ?? "");
+
+function onPage(color: string, alpha = 1): string {
+  const shown = `color-mix(in srgb, ${color} var(--pdf-mark-strength, 100%), black)`;
+  if (!fadesFills) return shown;
+  const [red, green, blue] = ["r", "g", "b"].map((channel) => `calc(${channel} * 2 - var(--pdf-mark-paper, 1))`);
+  return `color(from ${shown} srgb ${red} ${green} ${blue} / ${alpha})`;
 }
 
 function tinted(name: string, pastel: string, deep: string): ToneColors {
@@ -103,8 +116,28 @@ function bandColors(mark: PdfMark): { fill: string; line: string } {
   return mark.active ? { fill: colors.activeFill, line: colors.ink } : { fill: colors.fill, line: colors.line };
 }
 
+function hasFadedFill(mark: PdfMark): boolean {
+  return fadesFills && mark.tone !== "change" && mark.tone !== "removal";
+}
+
+function markPlace(box: PageFraction): Partial<CSSStyleDeclaration> {
+  return { position: "absolute", left: percent(box.left), top: percent(box.top), height: percent(box.height) };
+}
+
+/** The part of a mark that is faded with the rest of its page, reaching under the line that `markStyle` draws. */
+function fillStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaration> {
+  return {
+    ...markPlace(box),
+    width: percent(box.width),
+    borderRadius: "2px",
+    background: bandColors(mark).fill,
+    boxSizing: "content-box",
+    paddingBottom: mark.active ? "3px" : "2px",
+  };
+}
+
 function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaration> {
-  const place = { position: "absolute", left: percent(box.left), top: percent(box.top), height: percent(box.height) };
+  const place = markPlace(box);
   if (mark.tone === "removal") {
     return {
       ...place,
@@ -119,7 +152,7 @@ function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaratio
     ...place,
     width: percent(box.width),
     borderRadius: "2px",
-    background: fill,
+    background: hasFadedFill(mark) ? "none" : fill,
     boxSizing: "content-box",
     paddingBottom: "1px",
     borderBottom: mark.active ? `2px solid ${line}` : `1px solid ${line}`,
@@ -163,12 +196,40 @@ export function markFraction(rect: SynctexRect, geometry: MarkGeometry): PageFra
   return box;
 }
 
+const SAME_EDGE = 0.0005;
+
+function covers(outer: PageFraction, inner: PageFraction): boolean {
+  return (
+    outer.left <= inner.left + SAME_EDGE &&
+    outer.top <= inner.top + SAME_EDGE &&
+    outer.left + outer.width >= inner.left + inner.width - SAME_EDGE &&
+    outer.top + outer.height >= inner.top + inner.height - SAME_EDGE
+  );
+}
+
+/**
+ * The boxes of one mark that show. A selection reports a line it takes in whole
+ * twice, once for the element and once for the text in it, so a box inside
+ * another one is left out. Of two that match, the last one stays.
+ */
+function shownBoxes(mark: PdfMark, pageNumber: number, geometry: MarkGeometry): PageFraction[] {
+  const boxes: PageFraction[] = [];
+  for (const rect of mark.rects) {
+    const box = rect.page === pageNumber ? markFraction(rect, geometry) : null;
+    if (box) boxes.push(box);
+  }
+  return boxes.filter(
+    (box, index) => !boxes.some((other, at) => at !== index && covers(other, box) && (at > index || !covers(box, other))),
+  );
+}
+
 function percent(value: number): string {
   return `${(value * 100).toFixed(4)}%`;
 }
 
 interface DrawnMark {
   node: HTMLElement;
+  fill?: HTMLElement;
   id: string;
   box: PageFraction;
   badge: boolean;
@@ -204,13 +265,14 @@ function layoutKey(marks: readonly PdfMark[], pageNumber: number, geometry: Mark
 
 function showActive(layer: DrawnLayer, marks: readonly PdfMark[]): void {
   layer.marks = new Map(marks.map((mark) => [mark.id, mark]));
-  for (const { node, id, box, badge } of layer.drawn) {
+  for (const { node, fill, id, box, badge } of layer.drawn) {
     const mark = layer.marks.get(id);
     if (!mark) continue;
     if (mark.active) node.dataset.active = "true";
     else delete node.dataset.active;
     if (!badge) {
       Object.assign(node.style, markStyle(mark, box));
+      if (fill) Object.assign(fill.style, fillStyle(mark, box));
       continue;
     }
     const colors = badgeColors(mark);
@@ -308,12 +370,14 @@ export function paintPdfMarks(
   } as Partial<CSSStyleDeclaration>);
   const drawn: DrawnLayer = { key, drawn: [], marks: new Map(onPage.map((mark) => [mark.id, mark])) };
   const badgeRows: number[] = [];
+  const fills = document.createElement("div");
+  if (onPage.some(hasFadedFill)) {
+    Object.assign(fills.style, { position: "absolute", inset: "0", opacity: String(FADE) } as Partial<CSSStyleDeclaration>);
+    layer.appendChild(fills);
+  }
   for (const mark of onPage) {
     let badgePlaced = false;
-    for (const rect of mark.rects) {
-      if (rect.page !== pageNumber) continue;
-      const box = markFraction(rect, geometry);
-      if (!box) continue;
+    for (const box of shownBoxes(mark, pageNumber, geometry)) {
       const highlight = document.createElement("div");
       highlight.className = "pdf-mark";
       highlight.dataset.markId = mark.id;
@@ -322,7 +386,12 @@ export function paintPdfMarks(
       highlight.setAttribute("aria-hidden", "true");
       Object.assign(highlight.style, markStyle(mark, box));
       layer.appendChild(highlight);
-      drawn.drawn.push({ node: highlight, id: mark.id, box, badge: false });
+      const fill = hasFadedFill(mark) ? document.createElement("div") : undefined;
+      if (fill) {
+        Object.assign(fill.style, fillStyle(mark, box));
+        fills.appendChild(fill);
+      }
+      drawn.drawn.push({ node: highlight, fill, id: mark.id, box, badge: false });
       if (badgePlaced || mark.badge === false) continue;
       badgePlaced = true;
       const middle = box.top + box.height / 2;
@@ -618,7 +687,7 @@ export function watchRegionSelect(
       zIndex: "4",
       pointerEvents: "none",
       border: `1px dashed ${NOTE_COLORS.note.ink}`,
-      background: NOTE_COLORS.note.fill,
+      background: onPage(NOTE_COLORS.note.pin, FADE),
       mixBlendMode: "var(--pdf-mark-blend, multiply)",
     } as Partial<CSSStyleDeclaration>);
     wrap.appendChild(box);

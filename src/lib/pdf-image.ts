@@ -1,5 +1,5 @@
 import * as pdfjsLib from "pdfjs-dist";
-import { pdfDocumentOptions } from "@oleafly/preview/pdfDocumentOptions";
+import { pdfCanvasContext, pdfDocumentOptions } from "@oleafly/preview/pdfDocumentOptions";
 import {
   closePdfTask,
   forceMainThreadPdfWorker,
@@ -25,7 +25,7 @@ async function renderLoadedPage(
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.floor(viewport.width));
     canvas.height = Math.max(1, Math.floor(viewport.height));
-    const ctx = canvas.getContext("2d");
+    const ctx = pdfCanvasContext(canvas);
     if (!ctx) throw new Error("no 2d context");
     await p.render({ canvas, canvasContext: ctx, viewport, background }).promise;
     return canvas.toDataURL("image/png");
