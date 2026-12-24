@@ -75,16 +75,15 @@ const hasRtlField = StateField.define<boolean>({
 
 type Surroundings = "text" | "code" | "verbatim";
 
+function inVerbatimEnvironment(state: EditorState, lineFrom: number, at: number): boolean {
+  return latexIgnoredRangesIn(state).some(
+    (range) => range.kind === "verbatim-environment" && range.from < lineFrom && range.to > at,
+  );
+}
+
 function surroundings(state: EditorState, syntax: MarkupSyntax, lineFrom: number, at: number): Surroundings {
   if (syntax === "bibtex") return "text";
-  if (
-    syntax === "latex" &&
-    latexIgnoredRangesIn(state).some(
-      (range) => range.kind === "verbatim-environment" && range.from < lineFrom && range.to > at,
-    )
-  ) {
-    return "verbatim";
-  }
+  if (syntax === "latex" && inVerbatimEnvironment(state, lineFrom, at)) return "verbatim";
   let node = syntaxTree(state).resolveInner(at, 1);
   if (node.name === "math") return MATH_OPENING.test(state.sliceDoc(at, at + 2)) ? "text" : "code";
   for (;;) {

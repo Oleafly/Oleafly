@@ -70,6 +70,8 @@ describe("readMarkupLine", () => {
     [tex`و \(x\) و \[y\]`, tex`و ⟨\(x\)⟩ و ⟨\[y\]⟩`, "rtl"],
     [tex`کد \verb|a\b{| تمام`, tex`کد ⟨\verb|a\b{|⟩ تمام`, "rtl"],
     ["قیمت $5 و $6 است", "قیمت $5 و $6 است", "rtl"],
+    [tex`رشد 1,234.5\% و 7.\% و ,8\%`, tex`رشد ⟨1,234.5\%⟩ و 7.⟨\%⟩ و ,⟨8\%⟩`, "rtl"],
+    [tex`\bfseries {متن} ادامه`, tex`⟨\bfseries⟩ {متن} ادامه`, "rtl"],
     [tex`هزینه \$5 و 50\% و ۵۰\%`, tex`هزینه ⟨\$5⟩ و ⟨50\%⟩ و ۵۰⟨\%⟩`, "rtl"],
     [tex`متن (\textbf{یک}) تمام`, tex`متن (⟨\textbf{«یک»}⟩) تمام`, "rtl"],
     [tex`طولانی است} ادامه`, tex`طولانی است} ادامه`, "rtl"],
@@ -220,6 +222,10 @@ describe("readMarkupLine", () => {
       `ب${"$".repeat(20_000)}`,
       `ب${"&".repeat(20_000)}`,
       `ب${"%".repeat(20_000)}`,
+      `ب${"1".repeat(7_000)}x${tex`\%`.repeat(500)}`,
+      `ب${"1,".repeat(3_500)}x${tex`\%`.repeat(500)}`,
+      `ب${tex`1\%`.repeat(2_700)}`,
+      `ب${"{".repeat(8_000)}%`,
     ]) {
       for (const syntax of ["latex", "typst", "markdown"] as const) {
         expect(() => readMarkupLine(line, syntax).isolates("rtl")).not.toThrow();

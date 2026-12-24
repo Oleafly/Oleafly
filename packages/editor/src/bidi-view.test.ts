@@ -67,7 +67,7 @@ describe("bidiView", () => {
     const corrected = open(doc, { wrap });
     const expected = open(doc, { wrap, corrected: false });
     expect(boundary(corrected, 5, false)).toBe(boundary(expected, 5, false));
-    expect(coords.mock.calls.length).toBe(wrap ? 2 : 0);
+    expect(coords.mock.calls).toHaveLength(wrap ? 2 : 0);
     corrected.destroy();
   });
 

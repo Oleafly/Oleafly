@@ -76,12 +76,20 @@ const LATIN_COMMAND = /\\[a-zA-Z@]+\*?/y;
 // Persian packages make the zero-width non-joiner a letter, so it can sit inside a name.
 const UNICODE_COMMAND = /\\(?![a-zA-Z@])[\p{L}\p{M}\u200c\u200d]+\*?/uy;
 const ACCENT = /[`'"^~=.]/;
-const AMOUNT_BEFORE = /[0-9]+(?:[.,][0-9]+)*$/;
-const AMOUNT_AFTER = /[0-9]+(?:[.,][0-9]+)*/y;
+const DIGIT = /\d/;
+const AMOUNT_AFTER = /\d+(?:[.,]\d+)*/y;
 const BEAMER_OVERLAY = /<[^<>{}\\]*>/y;
 const PRECEDES_ADDRESS = /\\(?:url|href|path|nolinkurl)$/;
-const TAKES_NO_GROUP =
-  /^\\(?:item|par|(?:no)?indent|centering|ragged(?:left|right)|newline|hfill|q?quad|La?TeX|[a-z]+(?:series|shape|family)|bf|it|rm|sf|sc|sl|tt|em|tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge)$/;
+const LONGEST_ADDRESS_COMMAND = String.raw`\nolinkurl`.length;
+// Commands that read no argument, so a brace after a space belongs to the text.
+const TAKES_NO_GROUP: ReadonlySet<string> = new Set(
+  [
+    "item par indent noindent centering raggedleft raggedright newline hfill quad qquad TeX LaTeX",
+    "bf it rm sf sc sl tt em",
+    "tiny scriptsize footnotesize small normalsize large Large LARGE huge Huge",
+  ].flatMap((names) => names.split(" ")),
+);
+const FONT_SWITCH = /(?:series|shape|family)$/;
 
 const FILE_NAME = /^[^\s{}\\]+\.[a-zA-Z][a-zA-Z0-9]{1,4}$/;
 const LIST_ITEM = /^\s*\\item(?![a-zA-Z@])/;
@@ -106,6 +114,14 @@ const OPENING: Readonly<Record<string, string>> = { "}": "{", "]": "[", ")": "("
 function matchEnd(pattern: RegExp, text: string, at: number, to = text.length): number | null {
   pattern.lastIndex = at;
   return pattern.test(text) && pattern.lastIndex <= to ? pattern.lastIndex : null;
+}
+
+/** Where the number that ends at `to` starts, with the separators inside it, as in 1,234.5. */
+function amountStart(text: string, to: number): number {
+  const digitAt = (at: number) => DIGIT.test(text[at] ?? "");
+  let from = to;
+  while (digitAt(from - 1) || (/[.,]/.test(text[from - 1] ?? "") && from < to && digitAt(from - 2))) from -= 1;
+  return from;
 }
 
 function closingEnd(text: string, closing: string, from: number, to: number): number | null {
@@ -157,7 +173,8 @@ function latexCommentStart(text: string): number {
   let at = 0;
   while (at < text.length) {
     if (text[at] === "%") return at;
-    const address = text[at] === "{" && PRECEDES_ADDRESS.test(text.slice(0, at)) ? latexBalancedGroupEnd(text, at) : null;
+    const before = text[at] === "{" ? text.slice(Math.max(0, at - LONGEST_ADDRESS_COMMAND), at) : "";
+    const address = PRECEDES_ADDRESS.test(before) ? latexBalancedGroupEnd(text, at) : null;
     at = address ?? opaqueEnd(text, "latex", at) ?? at + 1;
   }
   return text.length;
@@ -304,16 +321,22 @@ function readCells(source: Source, from: number, to: number, depth: number, cell
   return { ...row, words: cellWords.find((words) => words.first !== null) ?? NO_WORDS, command: null };
 }
 
+/** Options such as pdftitle={...} are code, however long their values are. */
+function isOptionList(syntax: MarkupSyntax, text: string, depth: number): boolean {
+  if (syntax === "latex") return OPTION_LIST.test(text);
+  return syntax === "bibtex" && depth === 0 && BIBTEX_FIELD.test(text);
+}
+
 function readText(source: Source, from: number, to: number, depth: number): Region {
   if (depth > MAX_DEPTH) return plainRegion(source, from, to);
   const cells = cellRanges(source, from, to);
   const region = cells
     ? readCells(source, from, to, depth, cells)
     : readParts(source, from, to, depth, READ_PART[source.syntax]);
-  // Options such as pdftitle={...} are code, however long their values are.
-  const list = source.syntax === "latex" ? OPTION_LIST : source.syntax === "bibtex" && depth === 0 ? BIBTEX_FIELD : null;
   const text = source.text.slice(from, to);
-  if (list?.test(text) || (depth > 0 && FILE_NAME.test(text))) return { ...region, words: LTR_WORDS };
+  if (isOptionList(source.syntax, text, depth) || (depth > 0 && FILE_NAME.test(text))) {
+    return { ...region, words: LTR_WORDS };
+  }
   return LIST_ITEM.test(text) ? { ...region, words: runningWords(source, region) } : region;
 }
 
@@ -372,7 +395,7 @@ function latexSymbol(source: Source, at: number, to: number, depth: number): Par
   const nameTo = Math.min(at + 1 + symbol.length, to);
   if (symbol === "\\") return spanPart(at, rowBreakEnd(source, at, to));
   // 50\% and \$5 are read as one amount.
-  if (symbol === "%") return spanPart(at - (AMOUNT_BEFORE.exec(text.slice(0, at))?.[0].length ?? 0), nameTo);
+  if (symbol === "%") return spanPart(amountStart(text, at), nameTo);
   if (symbol === "$") return spanPart(at, matchEnd(AMOUNT_AFTER, text, nameTo, to) ?? nameTo);
   if (!ACCENT.test(symbol) || text[nameTo] !== "{" || nameTo >= to) return spanPart(at, nameTo);
   const letter = readGroup(source, nameTo, to, depth, readText);
@@ -381,7 +404,7 @@ function latexSymbol(source: Source, at: number, to: number, depth: number): Par
 
 function latexArgumentAt({ text, closers }: Source, at: number, to: number, name: string, first: boolean): number | null {
   let opening = at;
-  if (first && !TAKES_NO_GROUP.test(name)) {
+  if (first && !TAKES_NO_GROUP.has(name.slice(1)) && !FONT_SWITCH.test(name)) {
     while (text[opening] === " " || text[opening] === "\t") opening += 1;
     if (text[opening] !== "{") opening = at;
   }
@@ -457,18 +480,17 @@ function typstBranchEnd({ text, closers }: Source, at: number, to: number): numb
   }
 }
 
-function typstExpression(source: Source, at: number, to: number, depth: number): Part | null {
-  const { text } = source;
-  if (text[at + 1] === "[") return bareGroup(source, at + 1, to, depth);
-  const statement = matchEnd(TYPST_STATEMENT, text, at, to);
-  const branch = matchEnd(TYPST_BRANCH, text, at, to);
-  const keywordTo = statement ?? branch;
-  if (keywordTo !== null) {
-    const end = branch === null ? to : typstBranchEnd(source, branch, to);
-    const code = readTypstCode(source, keywordTo, end, depth + 1);
-    return { from: at, to: end, direction: "ltr", nameTo: keywordTo, regions: [code] };
-  }
+/** A keyword and the code after it: the rest of the line, or the bodies of a branch or loop. */
+function typstKeyword(source: Source, at: number, to: number, depth: number): Part | null {
+  const branch = matchEnd(TYPST_BRANCH, source.text, at, to);
+  const nameTo = branch ?? matchEnd(TYPST_STATEMENT, source.text, at, to);
+  if (nameTo === null) return null;
+  const end = branch === null ? to : typstBranchEnd(source, branch, to);
+  return { from: at, to: end, direction: "ltr", nameTo, regions: [readTypstCode(source, nameTo, end, depth + 1)] };
+}
 
+function typstCall(source: Source, at: number, to: number, depth: number): Part | null {
+  const { text } = source;
   const block = text[at + 1] === "(" || text[at + 1] === "{";
   const nameTo = block ? at + 1 : Math.min(typstIdentifierEnd(text, at + 1), to);
   if (!block && nameTo === at + 1) return null;
@@ -486,6 +508,11 @@ function typstExpression(source: Source, at: number, to: number, depth: number):
     end = field;
   }
   return { from: at, to: end, direction: firstStrongDirection(text.slice(at, nameTo)) ?? "ltr", nameTo, regions };
+}
+
+function typstExpression(source: Source, at: number, to: number, depth: number): Part | null {
+  if (source.text[at + 1] === "[") return bareGroup(source, at + 1, to, depth);
+  return typstKeyword(source, at, to, depth) ?? typstCall(source, at, to, depth);
 }
 
 function typstReference({ text }: Source, at: number, to: number): Part {

@@ -48,7 +48,7 @@ const WEBKIT = typeof navigator !== "undefined" && /Apple Computer/.test(navigat
 
 /** The end of the text right before a caret that sits between elements, as after a marked word. */
 function textBeforeCaret(node: Node | null, offset: number): Text | null {
-  if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
+  if (node?.nodeType !== Node.ELEMENT_NODE) return null;
   let before: Node | null = node.childNodes[offset - 1] ?? null;
   while (before && before.nodeType !== Node.TEXT_NODE) {
     if ((before as HTMLElement).contentEditable === "false") return null;
