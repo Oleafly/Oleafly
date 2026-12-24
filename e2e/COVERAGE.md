@@ -68,6 +68,7 @@ paths it expects to change. Trust prompts are answered through
 | Toolbar inventory activation | italic, underline, inline code, link, cross-reference, footnote, blockquote, align, equation, fraction, all 6 heading levels, both list kinds, symbol search/insertion, word count, find; source/UI assertions only | 33 |
 | Toolbar compiled/rendered semantics | class-valid book Part/Chapter; article Section/Subsection/Subsubsection/Paragraph; bold/italic/underline/code; URL annotation; resolved ref; footnote; quote; undo/redo absence/presence; deterministic citation + `.bib` + bibliography; real PNG figure; toolbar-generated 2×2 table structure/captions/cells/geometry; lists; align/equation/fraction; representative symbol from every category plus every inventory macro compiled | 51 |
 | Toolbar workflow semantics | exact word-count mutation; complete Find/Replace filters, navigation, selection, disclosure, close and preserve-case actions; definition/references + committed rename + resolved compile; WYSIWYG toolbar/keyboard history; every Visual formatting branch (native headings from Part to Paragraph, figure via the dialog placeholder, fraction as inline math) serialized and compiled | 52 |
+| Mixed-direction lines | Latin and Persian command names, arguments, table cells, a command that wraps, caret steps, Home and End, selection, typing and the right-to-left font, in a browser harness | 159 |
 | Visual editor native nodes | inline and display math render KaTeX and commit edits; part, chapter and subparagraph headings; footnote editor; theorem title; `\textcolor` computed colour; pasted HTML becomes `\textbf`, `itemize` and `tabular` | 88 |
 | Visual figure dialog and image paste | the dialog inserts a real PNG with width, caption and label, the source is canonical and the compiled PDF shows the caption; a pasted PNG lands in the project tree; the source editor paste inserts the snippet | 88 |
 | Visual table toolbar | size-picker table, toolbar adds a row and a column, booktabs rules, caption and label; the tabular compiles and renders its caption | 88 |
@@ -202,7 +203,7 @@ paths it expects to change. Trust prompts are answered through
 | Word count / History / About modals | open/close | 18 |
 | Settings modal | all sections render, toggle effect (compile label), persistence across restart (vim) | 07 |
 | Interface language | boots in Simplified Chinese and switches live both ways; every shipped language switches from the picker, sets `html[lang]` and renders its own settings copy | 97, 98 |
-| Appearance matrix | EVERY option: editor/app font sizes, app/editor fonts, accent colors, open-projects-in (all 3 layouts), show-file-tree-on-open | 32 |
+| Appearance matrix | EVERY option: editor/app font sizes, app/editor/right-to-left fonts, accent colors, open-projects-in (all 3 layouts), show-file-tree-on-open | 32 |
 | General matrix | offline mode (real --only-cached compile), shortcuts row, reset-to-defaults round-trip | 32 |
 | Rail chrome | theme toggle, sidebar collapse/restore, editor/preview resize handle | 34 |
 | Settings dictionary section | chip remove round-trip | 14 |

@@ -949,6 +949,11 @@
         "description": "Düzenleyici yazı tipinde bulunmayan Çince, Japonca ve Korece karakterler için kullanılır.",
         "label": "CJK yazı tipi"
       },
+      "rtlFont": {
+        "description": "Arapça, Farsça, Kürtçe, Urduca, İbranice ve sağdan sola yazılan diğer metinler için kullanılır. Latin harfli metin ve komutlar Düzenleyici yazı tipinde kalır.",
+        "label": "Sağdan sola yazı tipi",
+        "noLetters": "{{font}} sağdan sola yazılan harfleri içermiyor, bu yüzden bu metin Düzenleyici yazı tipinde kalır."
+      },
       "useAppFont": {
         "description": "Düzenleyici, uygulamanın yazı tipini ve boyutunu kullanır.",
         "disabledHint": "Bunu değiştirmek için Uygulama yazı tipini kullan'ı kapatın.",

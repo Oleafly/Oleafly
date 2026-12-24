@@ -959,6 +959,11 @@
         "description": "Usato per i caratteri cinesi, giapponesi e coreani che mancano nel Font dell'editor.",
         "label": "Font CJK"
       },
+      "rtlFont": {
+        "description": "Usato per arabo, persiano, curdo, urdu, ebraico e altri testi scritti da destra a sinistra. Il testo latino e i comandi mantengono il Font dell'editor.",
+        "label": "Font da destra a sinistra",
+        "noLetters": "{{font}} non ha lettere per la scrittura da destra a sinistra, quindi questo testo mantiene il Font dell'editor."
+      },
       "useAppFont": {
         "description": "L'editor segue il font e la dimensione del font dell'app.",
         "disabledHint": "Disattiva Usa il font dell'app per cambiare questa impostazione.",

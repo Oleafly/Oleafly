@@ -969,6 +969,11 @@
         "description": "Używany do znaków chińskich, japońskich i koreańskich, których brakuje w kroju pisma edytora.",
         "label": "Krój pisma CJK"
       },
+      "rtlFont": {
+        "description": "Używany do tekstu arabskiego, perskiego, kurdyjskiego, urdu, hebrajskiego i innego pisanego od prawej do lewej. Tekst łaciński i polecenia zachowują krój pisma edytora.",
+        "label": "Krój pisma od prawej do lewej",
+        "noLetters": "{{font}} nie ma liter pisanych od prawej do lewej, więc ten tekst zachowuje krój pisma edytora."
+      },
       "useAppFont": {
         "description": "Edytor używa czcionki i rozmiaru pisma aplikacji.",
         "disabledHint": "Wyłącz Użyj czcionki aplikacji, aby to zmienić.",

@@ -11,14 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The owner of a shared project can now hand it to another member. In Manage sharing, choose Transfer ownership and pick any member who isn't a guest. You stay in the project as an editor. If the owner has left the server, an admin can pick a new owner from the Projects page of the server console. Every handover goes into the security log, and people who have the project open see the new owner straight away. This needs the next Oleafly Server release.
 - Grammar checking now underlines a word written twice in a row, such as "an action action", in LaTeX, Typst and Markdown, with no AI involved. Words that can be more than one part of speech, like "action", "model" or "result", used to slip through. Repeats people write on purpose, such as "bye bye" or "ha ha", are left alone, and so is a heading's last word that opens the next line or the same word in two table cells.
+- Settings > Appearance > Editor has a Right-to-left font setting for Arabic, Persian, Kurdish, Urdu, Hebrew and other right-to-left text, next to the CJK font. It applies even when the editor font has those letters too, and Latin text, commands and syntax keep the editor font. The list shows the installed fonts that have these letters and names the scripts each one draws, and you can type the name of any other font. (#668)
+- Completion now offers commands with names in other scripts, such as `\متن`, once the document defines them.
 - A form field can be a slider with `kind = "scale"`, for a value on a scale. It needs `min` and `max`, takes `step` and `default`, and writes the value once, when you let go.
 
 ### Changed
 
+- A LaTeX command now follows the script of its own name, not the text in its arguments. `\title{عنوان}` and `\section[کوتاه]{عنوان}` start at the left with the title inside reading from the right, and a command with a Persian or Arabic name starts at the right. Inside a right-to-left sentence, `\textbf{مهم}` stays in one piece with the command on its left. Typst functions work the same way. (#667)
+- A line that starts with a Latin word, such as "LaTeX یک سیستم حروف‌چینی است", now starts at the right when most of its words are right-to-left. A left-to-right or right-to-left mark at the start of a line still decides its side.
 - Cards for Typst function forms look like the cards in Settings, with the same border, fields, select and switch, and Clear is plain text until you point at it.
 
 ### Fixed
 
+- In lines that mix directions, brackets, table cells, options, amounts such as `50\%` and text after a `%` keep their order, and BibTeX fields with right-to-left values do too. Commands with Persian or Arabic names are no longer split after their first letter.
+- Home, End and deleting to the start or end of a line go to the row's first and last character in lines that mix directions. They used to stop at whatever text sat at the edge of the editor. The arrow keys also follow the screen in Adlam and Hanifi Rohingya.
+- Selecting part of a right-to-left line no longer highlights text beside it that isn't selected.
+- Letter spacing no longer pulls joined Arabic letters apart.
 - With spelling and grammar both off, the editor now marks the line a failed compile points at, and clears the mark once the document compiles. Before, neither showed until you typed. A Preflight mark also goes away as soon as you ignore the finding or turn off Preflight hints.
 - The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
 

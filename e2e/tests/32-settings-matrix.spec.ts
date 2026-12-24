@@ -162,6 +162,39 @@ test("the editor font picker applies an installed font, a typed name and the def
   await tauriPage.click('[aria-label="Close settings"]');
 });
 
+test("the right-to-left font picker restyles only right-to-left text", async ({ tauriPage }) => {
+  await openProject(tauriPage, "E2E Doc");
+  await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  const before = await tauriPage.evaluate<string>(
+    "getComputedStyle(document.querySelector('.cm-scroller')).fontFamily",
+  );
+  await openAppearanceTab(tauriPage, "editor");
+  const input = "#settings-editor-rtl-font";
+
+  const family = await pickInstalledFont(tauriPage, input);
+  await tauriPage.waitForFunction(
+    `document.documentElement.style.getPropertyValue('--cm-rtl-font') === ${JSON.stringify(JSON.stringify(family))}`,
+    5_000,
+  );
+  expect(
+    await tauriPage.evaluate<string>("getComputedStyle(document.querySelector('.cm-scroller')).fontFamily"),
+  ).toBe(before);
+  await expectCheckedFont(tauriPage, input, family);
+
+  await tauriPage.fill(input, "Oleafly Typed Naskh");
+  await tauriPage.waitForFunction(
+    `document.documentElement.style.getPropertyValue('--cm-rtl-font') === '"Oleafly Typed Naskh"'`,
+    5_000,
+  );
+  await tauriPage.fill(input, "");
+  await tauriPage.waitForFunction(
+    `document.documentElement.style.getPropertyValue('--cm-rtl-font') === ''`,
+    5_000,
+  );
+  await expectCheckedFont(tauriPage, input, "");
+  await tauriPage.click('[aria-label="Close settings"]');
+});
+
 test("every accent color repaints the primary color", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });

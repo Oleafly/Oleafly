@@ -959,6 +959,11 @@
         "description": "Usada para os caracteres chineses, japoneses e coreanos que a Fonte do editor não tem.",
         "label": "Fonte CJK"
       },
+      "rtlFont": {
+        "description": "Usada para árabe, persa, curdo, urdu, hebraico e outros textos escritos da direita para a esquerda. O texto latino e os comandos mantêm a Fonte do editor.",
+        "label": "Fonte da direita para a esquerda",
+        "noLetters": "{{font}} não tem letras escritas da direita para a esquerda, então esse texto mantém a Fonte do editor."
+      },
       "useAppFont": {
         "description": "O editor segue a fonte e o tamanho da fonte do app.",
         "disabledHint": "Desative Usar a fonte do app para mudar isto.",

@@ -130,6 +130,7 @@ export function FontFamilyCombobox({
   onFocus,
   onBlur,
   className,
+  wideList = false,
 }: Readonly<{
   id: string;
   label: string;
@@ -147,6 +148,8 @@ export function FontFamilyCombobox({
   onFocus?: () => void;
   onBlur?: () => void;
   className?: string;
+  /** Leaves room for the font names beside several badges. */
+  wideList?: boolean;
 }>) {
   const listId = useId();
   const anchor = useRef<HTMLInputElement>(null);
@@ -248,7 +251,7 @@ export function FontFamilyCombobox({
       </PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
-          align="start"
+          align={wideList ? "end" : "start"}
           sideOffset={4}
           collisionPadding={12}
           onOpenAutoFocus={(event) => event.preventDefault()}
@@ -258,7 +261,11 @@ export function FontFamilyCombobox({
           }}
           style={PICKER_FONT}
           data-glass=""
-          className={cn("z-[100] w-[var(--radix-popover-trigger-width)] min-w-56 rounded-md border p-1 text-popover-foreground shadow-xl", FROSTED)}
+          className={cn(
+            "z-[100] w-[var(--radix-popover-trigger-width)] rounded-md border p-1 text-popover-foreground shadow-xl",
+            wideList ? "min-w-88" : "min-w-56",
+            FROSTED,
+          )}
         >
           <div ref={attachScroller} id={listId} role="listbox" aria-label={listLabel} className="max-h-60 overflow-y-auto">
             {loading ? (

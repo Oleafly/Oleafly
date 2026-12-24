@@ -145,6 +145,18 @@ describe("recovery-oriented LaTeX completion", () => {
     expect(option(result, "\\legacy").detail).toContain("1 argument");
   });
 
+  it("completes commands with names in other scripts", () => {
+    const source = String.raw`\newcommand{\متن}[1]{#1}
+\newcommand{\项目}{x}
+متن \م`;
+    const result = completion(source);
+    expect(option(result, String.raw`\متن`).detail).toContain("1 argument");
+    expect(result?.from).toBe(source.length - 2);
+    expect(result?.validFor instanceof RegExp && result.validFor.test(String.raw`\مت`)).toBe(true);
+    expect(option(completion(`${source.slice(0, -2)}${String.raw`\项`}`), String.raw`\项目`)).toBeTruthy();
+    expect(completion(`${source} متن`)).toBeNull();
+  });
+
   it("excludes definitions and labels hidden in comments or verbatim content", () => {
     const source = String.raw`% \newcommand{\commented}[1]{#1}
 \begin{verbatim}

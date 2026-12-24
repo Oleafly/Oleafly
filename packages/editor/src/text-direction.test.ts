@@ -10,6 +10,7 @@ import { stubRangeGeometry } from "./test-geometry";
 import { deletedLineDirection } from "./text-direction";
 import { editorTheme } from "./theme";
 import { loadTypstParser } from "./typst";
+import { visualModeActive } from "./visual/facets";
 
 let view: EditorView | null = null;
 
@@ -28,8 +29,8 @@ function directions(editor: EditorView): string[] {
   return [...editor.contentDOM.querySelectorAll<HTMLElement>(".cm-line")].map((line) => line.dir || "ltr");
 }
 
-function isolated(editor: EditorView): string[] {
-  return [...editor.contentDOM.querySelectorAll(".cm-ltr-markup")].map((mark) => mark.textContent ?? "");
+function isolated(editor: EditorView, side: "ltr" | "rtl" = "ltr"): string[] {
+  return [...editor.contentDOM.querySelectorAll(`.cm-${side}-markup`)].map((mark) => mark.textContent ?? "");
 }
 
 beforeAll(async () => {
@@ -43,21 +44,53 @@ afterEach(() => {
 });
 
 describe("textDirection", () => {
-  it("directs each LaTeX line by its prose and isolates its commands", () => {
+  it("directs each LaTeX line by its prose and isolates its commands and arguments", () => {
     const editor = open(
       "main.tex",
       [
         String.raw`\documentclass{article}`,
         "% توضیح",
         String.raw`\section{مقدمه}`,
+        "",
         String.raw`\textbf{API} یک رابط $x$`,
         "",
         "English with سلام",
         "}",
+        String.raw`\متن{سلام}`,
       ].join("\n"),
     );
-    expect(directions(editor)).toEqual(["ltr", "rtl", "rtl", "rtl", "rtl", "ltr", "ltr"]);
-    expect(isolated(editor)).toEqual([String.raw`\section`, String.raw`\textbf{API}`, "$x$"]);
+    expect(directions(editor)).toEqual(["ltr", "rtl", "ltr", "ltr", "rtl", "rtl", "ltr", "ltr", "rtl"]);
+    expect(isolated(editor)).toEqual([String.raw`\textbf{API}`, "$x$"]);
+    expect(isolated(editor, "rtl")).toEqual(["مقدمه"]);
+  });
+
+  it("keeps a row of numbers beside the rows above it", () => {
+    const editor = open("main.tex", ["نام & سن", "۲۳ & 45", "Name & Age", "23 & 45"].map((row) => String.raw`${row} \\`).join("\n"));
+    expect(directions(editor)).toEqual(["rtl", "rtl", "ltr", "ltr"]);
+  });
+
+  it("nests the argument of a command inside right-to-left prose", () => {
+    const line = String.raw`متن \footnote{یک \emph{مهم} دو} ادامه`;
+    const editor = open("main.tex", line);
+    const footnote = editor.contentDOM.querySelector(".cm-line > .cm-ltr-markup");
+    expect(footnote?.textContent).toBe(String.raw`\footnote{یک \emph{مهم} دو}`);
+    const argument = footnote?.querySelector(".cm-rtl-markup");
+    expect(argument?.textContent).toBe(String.raw`یک \emph{مهم} دو`);
+    expect(argument?.querySelector(".cm-ltr-markup .cm-rtl-markup")?.textContent).toBe("مهم");
+    expect(editor.contentDOM.querySelector(".cm-line")?.textContent?.trim()).toBe(line);
+  });
+
+  it("lets headings follow their text where Visual view hides the command", () => {
+    const heading = String.raw`\section{مقدمه}`;
+    expect(directions(open("visual.tex", heading))).toEqual(["ltr"]);
+    view?.destroy();
+    expect(directions(open("visual.tex", heading, visualModeActive.of(true)))).toEqual(["rtl"]);
+  });
+
+  it("reads BibTeX fields as code and keeps their values the right way round", () => {
+    const editor = open("refs.bib", '@article{key1400,\n  title = {عنوان API مقاله},\n  note = "یادداشت",\n}');
+    expect(directions(editor)).toEqual(["ltr", "ltr", "ltr", "ltr"]);
+    expect(isolated(editor, "rtl")).toEqual(["عنوان API مقاله", "یادداشت"]);
   });
 
   it.each(["main.tex", "visual.tex"])("keeps display math and verbatim left-to-right in %s", (path) => {
@@ -75,11 +108,13 @@ describe("textDirection", () => {
       ].join("\n"),
     );
     expect(directions(editor)).toEqual(["rtl", "ltr", "ltr", "ltr", "ltr", "ltr", "ltr", "rtl"]);
+    expect(isolated(editor, "rtl")).toEqual(["اگر"]);
   });
 
   it("reads content blocks inside Typst code as prose", () => {
     const editor = open("main.typ", '= مقدمه\n#figure(\n  caption: [\n    شرح\n  ],\n  "نام": 1,\n)');
     expect(directions(editor)).toEqual(["rtl", "ltr", "ltr", "rtl", "ltr", "ltr", "ltr"]);
+    expect(isolated(editor, "rtl")).toEqual(["نام"]);
   });
 
   it("leaves Markdown code blocks left-to-right", () => {
@@ -123,15 +158,34 @@ describe("textDirection", () => {
     const line = editor.contentDOM.querySelector(".cm-deletedLine");
     expect(line?.textContent).toBe(String.raw`متن \cite{key} قدیم`);
     expect(line?.querySelector(".cm-ltr-markup")?.textContent).toBe(String.raw`\cite{key}`);
+    expect([...(line?.querySelectorAll(".cm-rtl-text") ?? [])].map((run) => run.textContent)).toEqual(["متن", "قدیم"]);
   });
 
-  it("leaves deleted lines of other files alone", async () => {
+  it("nests isolates inside a deleted line", async () => {
+    const original = String.raw`\section[کوتاه]{عنوان \emph{مهم}}`;
+    const editor = open("main.tex", "English", [
+      unifiedMergeView({ original, mergeControls: false }),
+      deletedLineDirection,
+      editorTheme(),
+    ]);
+    await vi.waitFor(() => expect(editor.contentDOM.querySelector(".cm-deletedLine .cm-rtl-markup")).not.toBeNull());
+    const line = editor.contentDOM.querySelector<HTMLElement>(".cm-deletedLine");
+    expect(line?.dir).toBe("");
+    expect(line?.textContent).toBe(original);
+    const [short, long] = [...(line?.querySelectorAll(".cm-rtl-markup") ?? [])];
+    expect([short.textContent, long.textContent]).toEqual(["کوتاه", String.raw`عنوان \emph{مهم}`]);
+    expect(long.querySelector(".cm-ltr-markup .cm-rtl-markup")?.textContent).toBe("مهم");
+  });
+
+  it("leaves the side of deleted lines in other files alone", async () => {
     const editor = open("data.json", "{}", [
       unifiedMergeView({ original: "سلام", mergeControls: false }),
       deletedLineDirection,
     ]);
     await new Promise((resolve) => requestAnimationFrame(resolve));
-    expect(editor.contentDOM.querySelector<HTMLElement>(".cm-deletedLine")?.dir).toBe("");
+    const line = editor.contentDOM.querySelector<HTMLElement>(".cm-deletedLine");
+    expect(line?.dir).toBe("");
+    expect(line?.querySelector(".cm-rtl-text")?.textContent).toBe("سلام");
   });
 
   it("gives unwrapped lines the visible width", async () => {

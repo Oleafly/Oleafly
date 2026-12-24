@@ -1258,7 +1258,7 @@
       "empty": "Inga inställningar matchar",
       "keywords": {
         "ai": "assistent, chatt, modeller, leverantörer, API-nycklar, agenter, prompter, budget, MCP-servrar, Computer Use, skrivbordsappar, Cua",
-        "appearance": "tema, mörkt läge, ljust läge, färg, typsnitt, textstorlek, zoom, layout, visuellt läge, typsnittsstil, styckeindrag, marginaljustering",
+        "appearance": "tema, mörkt läge, ljust läge, färg, typsnitt, textstorlek, zoom, layout, visuellt läge, typsnittsstil, styckeindrag, marginaljustering, RTL",
         "collaboration": "servrar, logga in, enheter, medlemmar, underhållare, delning, team, labb, liveredigering, realtid, säkerhetslogg",
         "data": "säkerhetskopia, biblioteksmapp, projektmapp, lagring, diskutrymme, papperskorg, radera projekt, kontrollpunkter",
         "dictionary": "stavning, egna ord, ignorerade ord, korrekturläsning, grammatikregler",

@@ -949,6 +949,11 @@
         "description": "Används för kinesiska, japanska och koreanska tecken som Redigerarens typsnitt saknar.",
         "label": "CJK-typsnitt"
       },
+      "rtlFont": {
+        "description": "Används för arabiska, persiska, kurdiska, urdu, hebreiska och annan text som skrivs från höger till vänster. Latinsk text och kommandon behåller Redigerarens typsnitt.",
+        "label": "Typsnitt för höger till vänster",
+        "noLetters": "{{font}} saknar bokstäver som skrivs från höger till vänster, så texten behåller Redigerarens typsnitt."
+      },
       "useAppFont": {
         "description": "Redigeraren följer appens teckensnitt och teckenstorlek.",
         "disabledHint": "Stäng av Använd appens teckensnitt för att ändra detta.",

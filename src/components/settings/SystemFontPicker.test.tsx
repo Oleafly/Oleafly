@@ -28,7 +28,12 @@ import {
   type SystemFontUse,
 } from "./SystemFontPicker";
 
-const LABELS = { systemDefault: "Default", monospace: "Mono" };
+const LABELS = { systemDefault: "Default", monospace: "Mono", script: (code: string) => `${code} letters` };
+const RTL_FAMILIES = [
+  { name: "Fira Code", monospace: true, rtlScripts: [] },
+  { name: "Segoe UI", monospace: false, rtlScripts: ["Arab", "Hebr"] },
+  { name: "Vazir Code", monospace: true, rtlScripts: ["Arab"] },
+];
 const FAMILIES = [
   { name: "Arial", monospace: false },
   { name: "Fira Code", monospace: true },
@@ -38,21 +43,27 @@ const FAMILIES = [
 const FONT_LABEL = enSettings.appearance.editor.font.label;
 const MONOSPACE = enSettings.appearance.editor.font.monospace;
 const APP_FONT_LABEL = enSettings.appearance.app.font.label;
+const RTL_FONT_LABEL = enSettings.appearance.editor.rtlFont.label;
 const DIALOG_LABEL = "Settings";
 const RESET = "Reset";
 const CLOSE_LABEL = "Close";
 
+const FONT_SETTING = {
+  editor: ["editorFontFamily", "setEditorFontFamily", FONT_LABEL],
+  app: ["appFontFamily", "setAppFontFamily", APP_FONT_LABEL],
+  rtl: ["editorRtlFontFamily", "setEditorRtlFontFamily", RTL_FONT_LABEL],
+} as const;
+
 function Picker({ use = "editor" }: Readonly<{ use?: SystemFontUse }>) {
-  const value = useSettingsStore((state) => (use === "editor" ? state.editorFontFamily : state.appFontFamily));
-  const setValue = useSettingsStore((state) =>
-    use === "editor" ? state.setEditorFontFamily : state.setAppFontFamily,
-  );
+  const [family, setFamily, label] = FONT_SETTING[use];
+  const value = useSettingsStore((state) => state[family]);
+  const setValue = useSettingsStore((state) => state[setFamily]);
   return (
     <SystemFontSettingsRow
       testId="font-row"
       id="font"
       use={use}
-      label={use === "editor" ? FONT_LABEL : APP_FONT_LABEL}
+      label={label}
       description="Pick a font"
       value={value}
       onChange={setValue}
@@ -77,7 +88,7 @@ function optionTexts() {
 beforeEach(() => {
   mocks.tauri = true;
   mocks.invoke.mockResolvedValue(FAMILIES);
-  useSettingsStore.setState({ editorFontFamily: "", appFontFamily: "" });
+  useSettingsStore.setState({ editorFontFamily: "", appFontFamily: "", editorRtlFontFamily: "" });
 });
 
 afterEach(() => {
@@ -88,7 +99,7 @@ afterEach(() => {
 
 describe("systemFontOptions", () => {
   it("puts the default first and monospaced families before the rest", () => {
-    expect(systemFontOptions(FAMILIES, "", LABELS, true)).toEqual([
+    expect(systemFontOptions(FAMILIES, "", LABELS, "editor")).toEqual([
       { value: "", label: "Default" },
       { value: "Fira Code", preview: preview("Fira Code"), badges: [{ id: "monospace", label: "Mono" }] },
       { value: "iA Writer Mono S", preview: preview("iA Writer Mono S"), badges: [{ id: "monospace", label: "Mono" }] },
@@ -98,7 +109,7 @@ describe("systemFontOptions", () => {
   });
 
   it("filters by name without the default entry while searching", () => {
-    expect(systemFontOptions(FAMILIES, " IA writer ", LABELS, true).map((option) => option.value)).toEqual([
+    expect(systemFontOptions(FAMILIES, " IA writer ", LABELS, "editor").map((option) => option.value)).toEqual([
       "iA Writer Mono S",
       "iA Writer Quattro S",
     ]);
@@ -106,8 +117,8 @@ describe("systemFontOptions", () => {
 
   it("offers every installed family, however many there are", () => {
     const many = Array.from({ length: 400 }, (_, index) => ({ name: `Font ${index}`, monospace: false }));
-    expect(systemFontOptions(many, "", LABELS, true)).toHaveLength(401);
-    expect(systemFontOptions(many, "font 39", LABELS, true).map((option) => option.value)).toEqual([
+    expect(systemFontOptions(many, "", LABELS, "editor")).toHaveLength(401);
+    expect(systemFontOptions(many, "font 39", LABELS, "editor").map((option) => option.value)).toEqual([
       "Font 39",
       "Font 390",
       "Font 391",
@@ -123,13 +134,36 @@ describe("systemFontOptions", () => {
   });
 
   it("previews the macOS system monospace font through its system name", () => {
-    expect(systemFontOptions([{ name: "SF Mono", monospace: true }], "", LABELS, true)[1]?.preview).toBe(
+    expect(systemFontOptions([{ name: "SF Mono", monospace: true }], "", LABELS, "editor")[1]?.preview).toBe(
       '"SF Mono", ui-monospace, var(--font-sans-default)',
     );
   });
 
+  it("lists only fonts with right-to-left letters until a search asks for others", () => {
+    expect(systemFontOptions(RTL_FAMILIES, "", LABELS, "rtl")).toEqual([
+      { value: "", label: "Default" },
+      {
+        value: "Segoe UI",
+        preview: preview("Segoe UI"),
+        badges: [
+          { id: "Arab", label: "Arab letters" },
+          { id: "Hebr", label: "Hebr letters" },
+        ],
+      },
+      { value: "Vazir Code", preview: preview("Vazir Code"), badges: [{ id: "Arab", label: "Arab letters" }] },
+    ]);
+    expect(systemFontOptions(RTL_FAMILIES, "code", LABELS, "rtl").map((option) => option.value)).toEqual([
+      "Vazir Code",
+      "Fira Code",
+    ]);
+  });
+
+  it("lists every font when none is known to have right-to-left letters", () => {
+    expect(systemFontOptions(FAMILIES, "", LABELS, "rtl")).toHaveLength(FAMILIES.length + 1);
+  });
+
   it("keeps name order without badges when monospaced fonts are not preferred", () => {
-    expect(systemFontOptions(FAMILIES, "", LABELS, false).map((option) => [option.value, option.badges])).toEqual([
+    expect(systemFontOptions(FAMILIES, "", LABELS, "app").map((option) => [option.value, option.badges])).toEqual([
       ["", undefined],
       ["Arial", []],
       ["Fira Code", []],
@@ -170,6 +204,35 @@ describe("SystemFontPicker", () => {
     expect(input).toHaveValue("iA Writer Quattro S");
     fireEvent.click(input);
     expect(checkedOption()).toBe("iA Writer Quattro S");
+  });
+
+  it("offers fonts with right-to-left letters, naming the scripts they draw", async () => {
+    mocks.invoke.mockResolvedValue(RTL_FAMILIES);
+    render(<Picker use="rtl" />);
+    const input = screen.getByRole("combobox", { name: RTL_FONT_LABEL });
+    fireEvent.click(input);
+    await waitFor(() =>
+      expect(optionTexts()).toEqual([enCore.fonts.systemDefault, "Segoe UIArabicHebrew", "Vazir CodeArabic"]),
+    );
+    fireEvent.click(screen.getByRole("option", { name: /Vazir Code/ }));
+    expect(useSettingsStore.getState().editorRtlFontFamily).toBe("Vazir Code");
+    expect(useSettingsStore.getState().editorFontFamily).toBe("");
+    expect(screen.queryByTestId("font-row-missing")).toBeNull();
+  });
+
+  it("says when the chosen font has no right-to-left letters", async () => {
+    mocks.invoke.mockResolvedValue(RTL_FAMILIES);
+    useSettingsStore.setState({ editorRtlFontFamily: "fira code" });
+    render(<Picker use="rtl" />);
+    expect(await screen.findByTestId("font-row-missing")).toHaveTextContent(
+      enSettings.appearance.editor.rtlFont.noLetters.replace("{{font}}", "fira code"),
+    );
+    act(() => useSettingsStore.setState({ editorRtlFontFamily: "Vazirmatn" }));
+    expect(screen.getByTestId("font-row-missing")).toHaveTextContent(
+      enSettings.appearance.fontNotInstalled.replace("{{font}}", "Vazirmatn"),
+    );
+    act(() => useSettingsStore.setState({ editorRtlFontFamily: "" }));
+    expect(screen.queryByTestId("font-row-missing")).toBeNull();
   });
 
   it("marks the chosen font however its name is cased or spaced", async () => {

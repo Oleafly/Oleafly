@@ -1242,7 +1242,7 @@
       "empty": "Không có cài đặt nào khớp",
       "keywords": {
         "ai": "trợ lý, trò chuyện, mô hình, nhà cung cấp, API key, agent, prompt, hạn mức, máy chủ MCP, Computer Use, ứng dụng máy tính, Cua",
-        "appearance": "giao diện, chế độ tối, chế độ sáng, màu, phông chữ, cỡ chữ, phóng, bố cục, chế độ trực quan, kiểu chữ, thụt lề đoạn, căn đều",
+        "appearance": "giao diện, chế độ tối, chế độ sáng, màu, phông chữ, cỡ chữ, phóng, bố cục, chế độ trực quan, kiểu chữ, thụt lề đoạn, căn đều, RTL",
         "collaboration": "máy chủ, đăng nhập, thiết bị, thành viên, người duy trì, chia sẻ, nhóm, phòng lab, chỉnh sửa trực tiếp, thời gian thực, nhật ký bảo mật",
         "data": "sao lưu, thư mục thư viện, thư mục dự án, lưu trữ, dung lượng đĩa, thùng rác, xoá dự án, điểm lưu",
         "dictionary": "chính tả, từ tuỳ chỉnh, từ bỏ qua, hiệu đính, quy tắc ngữ pháp",

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Text direction harness</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #fff;
+        color: #111;
+        --font-mono: Consolas, Menlo, "DejaVu Sans Mono", monospace;
+        --muted: #eee;
+        --foreground: #111;
+      }
+      #host {
+        height: 640px;
+        width: 760px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <script type="module" src="/e2e/text-direction-harness.ts"></script>
+  </body>
+</html>

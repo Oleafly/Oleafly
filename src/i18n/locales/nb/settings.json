@@ -949,6 +949,11 @@
         "description": "Brukes til kinesiske, japanske og koreanske tegn som Editorskrift mangler.",
         "label": "CJK-skrift"
       },
+      "rtlFont": {
+        "description": "Brukes til arabisk, persisk, kurdisk, urdu, hebraisk og annen tekst som skrives fra høyre til venstre. Latinsk tekst og kommandoer beholder Editorskrift.",
+        "label": "Skrift for høyre-til-venstre",
+        "noLetters": "{{font}} har ingen bokstaver som skrives fra høyre til venstre, så teksten beholder Editorskrift."
+      },
       "useAppFont": {
         "description": "Editoren følger appens skrift og skriftstørrelse.",
         "disabledHint": "Slå av Bruk appens skrift for å endre dette.",

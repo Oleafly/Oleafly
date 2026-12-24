@@ -1,5 +1,5 @@
 export const VISUAL_SERIF_FONT =
-  '"Noto Serif", "Palatino Linotype", "Book Antiqua", Palatino, var(--cm-cjk-font, serif), serif';
+  '"Noto Serif", "Palatino Linotype", "Book Antiqua", Palatino, var(--cm-rtl-font, Palatino), var(--cm-cjk-font, serif), serif';
 
 export const VISUAL_TEXT_SCALE = 1.15;
 

@@ -670,6 +670,23 @@ describe("project workspace", () => {
     expect(root.style.getPropertyValue("--cm-font-family")).toBe("");
   });
 
+  it("draws right-to-left text in its own font without changing the editor or CJK font", async () => {
+    useSettingsStore.setState({ editorFontFamily: "Fira Code", editorRtlFontFamily: ' Vazir  "Code" ' });
+    await renderApp();
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue("--cm-rtl-font")).toBe(String.raw`"Vazir \"Code\""`);
+    expect(root.style.getPropertyValue("--cm-font-family")).toBe('"Fira Code", var(--font-mono)');
+    act(() => useSettingsStore.setState({ editorCjkFontFamily: "PingFang SC" }));
+    expect(root.style.getPropertyValue("--cm-cjk-font")).toBe('"PingFang SC"');
+    expect(root.style.getPropertyValue("--cm-font-family")).not.toContain("Vazir");
+    act(() => useSettingsStore.setState({ editorUsesAppFont: true }));
+    expect(root.style.getPropertyValue("--cm-rtl-font")).toBe("");
+    act(() => useSettingsStore.setState({ editorUsesAppFont: false, editorCjkFontFamily: "" }));
+    expect(root.style.getPropertyValue("--cm-rtl-font")).toBe(String.raw`"Vazir \"Code\""`);
+    act(() => useSettingsStore.setState({ editorFontFamily: "", editorRtlFontFamily: "" }));
+    expect(root.style.getPropertyValue("--cm-rtl-font")).toBe("");
+  });
+
   it("applies the editor letter spacing to the document root", async () => {
     useSettingsStore.setState({ editorLetterSpacing: "normal", editorCustomLetterSpacing: 2.5 });
     await renderApp();
