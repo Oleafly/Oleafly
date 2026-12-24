@@ -375,6 +375,34 @@ jobs:
             *) echo "RPM: built for $version" ;;
           esac
 
+      # Release builds compile the usage reporting crate from its own
+      # repository in place of the stub in crates/oleafly-usage. Without the
+      # secrets the stub stays and the build reports nothing.
+      - name: Add the usage reporting crate
+        shell: bash
+        env:
+          USAGE_SOURCE: ${{ secrets.OLEAFLY_USAGE_SOURCE }}
+          USAGE_DEPLOY_KEY: ${{ secrets.OLEAFLY_USAGE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$USAGE_SOURCE" ] || [ -z "$USAGE_DEPLOY_KEY" ]; then
+            echo "Usage reporting: stub"
+            exit 0
+          fi
+          key="$RUNNER_TEMP/usage-deploy-key"
+          source_dir="$RUNNER_TEMP/usage-source"
+          printf '%s\n' "$USAGE_DEPLOY_KEY" > "$key"
+          chmod 600 "$key"
+          GIT_SSH_COMMAND="ssh -i \"$key\" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone --quiet --depth 1 "$USAGE_SOURCE" "$source_dir"
+          rm -f "$key"
+          test -f "$source_dir/crates/oleafly-usage/Cargo.toml"
+          rm -rf crates/oleafly-usage
+          cp -R "$source_dir/crates/oleafly-usage" crates/oleafly-usage
+          rm -rf "$source_dir"
+          cargo metadata --locked --format-version 1 > /dev/null
+          echo "Usage reporting: included"
+
       - name: Build & release
         id: tauri
         uses: tauri-apps/tauri-action@v1
@@ -396,6 +424,9 @@ jobs:
           # Google OAuth desktop client for Drive sync; empty hides Google Drive.
           OLEAFLY_GOOGLE_CLIENT_ID: ${{ secrets.OLEAFLY_GOOGLE_CLIENT_ID }}
           OLEAFLY_GOOGLE_CLIENT_SECRET: ${{ secrets.OLEAFLY_GOOGLE_CLIENT_SECRET }}
+          # Usage reporting endpoint and its public key; empty reports nothing.
+          OLEAFLY_USAGE_URL: ${{ secrets.OLEAFLY_USAGE_URL }}
+          OLEAFLY_USAGE_KEY: ${{ secrets.OLEAFLY_USAGE_KEY }}
         with:
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
           releaseName: "Oleafly ${{ github.event.inputs.tag || github.ref_name }}"

@@ -524,6 +524,8 @@ pub async fn compile_project(
                 .log
                 .push_str("\nOleafly stopped the compile on request.\n");
         }
+    } else {
+        crate::app_usage::compile_finished(engine.id(), result.ok);
     }
     crate::pdf_review::note_compile(
         &project_id,

@@ -1,6 +1,6 @@
 mod attachments;
 mod buffers;
-mod catalog;
+pub(crate) mod catalog;
 pub(crate) mod cli_updates;
 mod coalesce;
 mod codex;

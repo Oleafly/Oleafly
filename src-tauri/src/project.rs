@@ -3761,7 +3761,12 @@ fn read_picked_file_bytes(path: &Path, max_bytes: usize) -> Result<Vec<u8>, Stri
 pub(crate) use oleafly_core::app_log::{APP_LOG_FILE, PREVIOUS_APP_LOG_FILE};
 
 pub fn append_app_log(message: String) -> Result<(), String> {
-    oleafly_core::app_log::AppLog::at(&paths::oleafly_root()?).write(&message)
+    crate::app_usage::plain_log("app", &message);
+    write_app_log(&message)
+}
+
+pub(crate) fn write_app_log(message: &str) -> Result<(), String> {
+    oleafly_core::app_log::AppLog::at(&paths::oleafly_root()?).write(message)
 }
 
 #[tauri::command(async)]
