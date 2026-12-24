@@ -4,7 +4,7 @@ import { forwardRef, useImperativeHandle, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DiagramModel } from "@oleafly/latex";
-import type { DiagramHost } from "./host";
+import type { DiagramDraft, DiagramHost } from "./host";
 
 const kit = vi.hoisted(() => {
   const toast = {
@@ -243,6 +243,57 @@ describe("DiagramComposer", () => {
 
     fireEvent.click(screen.getByLabelText("composer.backToProject"));
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes only the open popover on Escape and leaves an Escape another layer handled", () => {
+    const onClose = vi.fn();
+    render(<DiagramComposer open projectId="project" onClose={onClose} host={makeHost()} />);
+    fireEvent.click(screen.getByTestId("diagram-tab-code"));
+    fireEvent.change(screen.getByTestId("code-editor"), {
+      target: { value: "\\begin{tikzpicture}\n\\node[draw] (a) at (0,0) {A};\n\\foreach \\x in {1,2} {\\draw (\\x,0) circle (0.2);}\n\\end{tikzpicture}" },
+    });
+    fireEvent.click(screen.getByTestId("diagram-tab-draw"));
+    fireEvent.click(screen.getByTestId("diagram-notes"));
+    expect(screen.getByTestId("diagram-notes-list")).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("diagram-notes-list")).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+
+    const handled = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+    handled.preventDefault();
+    act(() => {
+      window.dispatchEvent(handled);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps an unsaved drawing as a draft and opens on it next time", () => {
+    const code = "\\begin{tikzpicture}\n\\node[draw] (r) at (0,0) {Rain};\n\\end{tikzpicture}";
+    const drafts = new Map<string, DiagramDraft>();
+    const draftHost = () =>
+      makeHost({
+        draft: (language: string) => drafts.get(language) ?? null,
+        keepDraft: (language: string, draft: DiagramDraft | null) => {
+          if (draft) drafts.set(language, draft);
+          else drafts.delete(language);
+        },
+      });
+    const first = open(draftHost());
+    fireEvent.click(screen.getByTestId("diagram-tab-code"));
+    fireEvent.change(screen.getByTestId("code-editor"), { target: { value: code } });
+    first.unmount();
+
+    const second = open(draftHost());
+    fireEvent.click(screen.getByTestId("diagram-tab-code"));
+    expect(screen.getByTestId("code-editor")).toHaveValue(code);
+    fireEvent.change(screen.getByTestId("code-editor"), { target: { value: "" } });
+    second.unmount();
+
+    expect(drafts.size).toBe(0);
   });
 
   it("compiles the drawing and shows the preview", async () => {

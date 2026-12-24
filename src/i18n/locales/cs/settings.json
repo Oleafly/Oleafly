@@ -1836,7 +1836,9 @@
       "detail": "Kompaktní TeX Live, který nepotřebuje práva správce. Základní stažení má asi 250 MB. Šablony časopisů mohou později přidat balíčky, dohromady zhruba do 1 GB. Předchozí instalace zpřístupní systémový LaTeX ve chvíli, kdy jej sami zvolíte.",
       "download": "Stáhnout TinyTeX (~250 MB)",
       "resume": "Pokračovat ve stahování (hotovo {{size}} MB)",
-      "update": "Aktualizovat"
+      "update": "Aktualizovat",
+      "removeTitle": "Odebrat TinyTeX",
+      "removeDescription": "Odebrat TinyTeX, který Oleafly stáhl, i se všemi balíčky, které do něj přibyly? Později ho můžete stáhnout znovu."
     },
     "typst": {
       "detail": "Dodává se s Oleafly, takže není co nastavovat. Připojení k internetu potřebuje jen poprvé, když dokument importuje balíček @preview.",
@@ -2965,7 +2967,8 @@
         "wordPartLeft": "Přejít na předchozí část slova",
         "wordPartRight": "Přejít na další část slova",
         "toggleWordWrap": "Přepnout zalamování řádků",
-        "saveFile": "Uložit soubor"
+        "saveFile": "Uložit soubor",
+        "closeTab": "Zavřít kartu"
       },
       "managed": "Spravuje editor"
     },
@@ -2982,7 +2985,6 @@
     },
     "intro": "Přizpůsobte si zkratky aplikace a projděte si klávesové kombinace vestavěné v editoru.",
     "reserved": {
-      "closeWindow": "Zavřít okno",
       "copy": "Kopírovat",
       "cut": "Vyjmout",
       "hide": "Skrýt aplikaci",

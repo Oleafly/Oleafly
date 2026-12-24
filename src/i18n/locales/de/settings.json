@@ -1810,7 +1810,9 @@
       "detail": "Ein kompaktes TeX Live, das keine Administratorrechte braucht. Der Kern-Download ist rund 250 MB groß. Zeitschriftenvorlagen können später Pakete ergänzen, insgesamt bis etwa 1 GB. Wer vorab installiert, hat System-LaTeX bereit, sobald er es ausdrücklich wählt.",
       "download": "TinyTeX herunterladen (~250 MB)",
       "resume": "Download fortsetzen ({{size}} MB erledigt)",
-      "update": "Aktualisieren"
+      "update": "Aktualisieren",
+      "removeTitle": "TinyTeX entfernen",
+      "removeDescription": "Das von Oleafly heruntergeladene TinyTeX samt aller hinzugefügten Pakete entfernen? Es lässt sich später erneut herunterladen."
     },
     "typst": {
       "detail": "Liegt Oleafly bei, Sie müssen also nichts einrichten. Eine Netzwerkverbindung braucht es nur, wenn ein Dokument zum ersten Mal ein @preview-Paket importiert.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Zum vorherigen Wortteil springen",
         "wordPartRight": "Zum nächsten Wortteil springen",
         "toggleWordWrap": "Zeilenumbruch ein- oder ausschalten",
-        "saveFile": "Datei speichern"
+        "saveFile": "Datei speichern",
+        "closeTab": "Tab schließen"
       },
       "managed": "Vom Editor verwaltet"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Passen Sie die Kürzel der Anwendung an und sehen Sie sich die Tastenkombinationen des Editors an.",
     "reserved": {
-      "closeWindow": "Fenster schließen",
       "copy": "Kopieren",
       "cut": "Ausschneiden",
       "hide": "App ausblenden",

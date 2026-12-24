@@ -874,6 +874,6 @@
     "matches_other": "Träffar {{count}} ställen i det här projektet.",
     "save": "Spara regel",
     "cancel": "Avbryt",
-    "saved": "Regeln sparades. Den kontrollerar nu varje fil i det här projektet."
+    "saved": "Regeln sparades. Den kontrollerar nu varje LaTeX-fil i det här projektet."
   }
 }

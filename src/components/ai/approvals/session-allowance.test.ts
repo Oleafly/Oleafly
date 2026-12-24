@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ToolApprovalRequest } from "@/lib/ai-tools";
+import { decideToolApproval } from "@oleafly/ai-tools/approval-risk";
 import { allowedForSession, allowForSession, approvalSessionKey, clearSessionAllowances } from "./session-allowance";
 import { createToolWaits } from "./tool-waits";
 
@@ -10,8 +11,15 @@ afterEach(() => {
 });
 
 describe("session allowances", () => {
-  it("keys a file tool by name", () => {
-    expect(approvalSessionKey({ tool: "write_file", summary: "Write main.tex", path: "main.tex" })).toBe("write_file");
+  it("keys every file change alike, so allowing a new file also allows later edits", () => {
+    const key = approvalSessionKey({ tool: "create_file", summary: "Create notes.tex", path: "notes.tex" });
+    expect(approvalSessionKey({ tool: "write_file", summary: "Write main.tex", path: "main.tex" })).toBe(key);
+    expect(approvalSessionKey({ tool: "replace_in_file", summary: "Edit main.tex", path: "main.tex" })).toBe(key);
+    expect(approvalSessionKey({ tool: "fetch_url", summary: "Open a page" })).not.toBe(key);
+
+    allowForSession("chat-1", "paper", "ask-for-approval", key);
+    expect(allowedForSession("chat-1", "paper", "ask-for-approval", approvalSessionKey({ tool: "replace_in_file", summary: "Edit main.tex" }))).toBe(true);
+    expect(decideToolApproval({ mode: "ask-for-approval", toolCall: { name: "delete_file" }, risk: "write", sessionAllowed: true })).toBe("prompt");
   });
 
   it("keys a command on its exact text and folder, so no other command goes through", () => {

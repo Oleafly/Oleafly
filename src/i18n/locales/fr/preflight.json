@@ -902,6 +902,6 @@
     "matches_other": "Correspond à {{count}} endroits de ce projet.",
     "save": "Enregistrer la règle",
     "cancel": "Annuler",
-    "saved": "Règle enregistrée. Elle vérifie maintenant chaque fichier de ce projet."
+    "saved": "Règle enregistrée. Elle vérifie maintenant chaque fichier LaTeX de ce projet."
   }
 }

@@ -1823,7 +1823,9 @@
       "detail": "O distribuție TeX Live compactă, care nu are nevoie de drepturi de administrator. Descărcarea de bază este de circa 250 MB. Șabloanele de reviste pot adăuga pachete mai târziu, până la circa 1 GB în total. Instalarea din timp face LaTeX-ul din sistem disponibil atunci când îl alegi explicit.",
       "download": "Descarcă TinyTeX (~250 MB)",
       "resume": "Reia descărcarea ({{size}} MB descărcați)",
-      "update": "Actualizează"
+      "update": "Actualizează",
+      "removeTitle": "Elimină TinyTeX",
+      "removeDescription": "Elimini TinyTeX descărcat de Oleafly, împreună cu toate pachetele adăugate în el? Îl poți descărca din nou mai târziu."
     },
     "typst": {
       "detail": "Vine cu Oleafly, deci nu ai nimic de configurat. Are nevoie de conexiune la rețea doar prima dată când un document importă un pachet @preview.",
@@ -2941,7 +2943,8 @@
         "wordPartLeft": "Mergi la partea anterioară a cuvântului",
         "wordPartRight": "Mergi la partea următoare a cuvântului",
         "toggleWordWrap": "Comută ruperea liniilor",
-        "saveFile": "Salvează fișierul"
+        "saveFile": "Salvează fișierul",
+        "closeTab": "Închide fila"
       },
       "managed": "Gestionate de editor"
     },
@@ -2958,7 +2961,6 @@
     },
     "intro": "Personalizează scurtăturile aplicației și consultă combinațiile de taste proprii editorului.",
     "reserved": {
-      "closeWindow": "Închide fereastra",
       "copy": "Copiază",
       "cut": "Decupează",
       "hide": "Ascunde aplicația",

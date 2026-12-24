@@ -2071,6 +2071,16 @@ describe("text lost from a successful compile", () => {
     expect(useCompileStore.getState().offer).toBeNull();
   });
 
+  it("keeps the lost-text notice out of automatic compiles and shows it on the next explicit one", async () => {
+    succeedNextCompile(++revision, [lostText("tex.missing_characters")]);
+    await useCompileStore.getState().recompile({ origin: "automatic" });
+    expect(notices()).toHaveLength(0);
+    expect(useCompileStore.getState().errors).toEqual([expect.objectContaining({ code: "tex.missing_characters" })]);
+
+    await compile([lostText("tex.missing_characters")]);
+    expect(notices()).toHaveLength(1);
+  });
+
   it("offers pdfLaTeX when CJKutf8 lost the text on the built-in engine", async () => {
     await compile([lostText("tex.missing_characters_cjk_package")]);
     const offer = useCompileStore.getState().offer;

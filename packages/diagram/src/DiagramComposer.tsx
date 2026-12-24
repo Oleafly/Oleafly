@@ -307,8 +307,10 @@ export function DiagramComposer({
   const [notes, setNotes] = useState<DiagramNote[]>([]);
   const [notesOpen, setNotesOpen] = useState(false);
   const [initial] = useState(() => {
+    const draft = host.draft?.(requestedLanguage);
+    if (draft) return { model: emptyModel(), code: draft.code, draft: true };
     const drawing = starterModel();
-    return { model: drawing, code: diagramLanguage(requestedLanguage).write(drawing) };
+    return { model: drawing, code: diagramLanguage(requestedLanguage).write(drawing), draft: false };
   });
   const [mode, setMode] = useState<Mode>("draw");
   const [model, setModel] = useState<DiagramModel>(initial.model);
@@ -416,14 +418,6 @@ export function DiagramComposer({
     setCode(next);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
 
   const resetPreview = useCallback(() => {
     setPng(null);
@@ -871,6 +865,37 @@ export function DiagramComposer({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [editingName]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest("[data-modal-escape-inner]")) return;
+      if (savePickerOpen || downloadPickerOpen || notesOpen) {
+        setSavePickerOpen(false);
+        setDownloadPickerOpen(false);
+        setNotesOpen(false);
+        return;
+      }
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose, savePickerOpen, downloadPickerOpen, notesOpen]);
+
+  const latestRef = useRef({ language, code });
+  latestRef.current = { language, code };
+  useEffect(() => {
+    if (initial.draft) void applyLoadedContent(initial.code, requestedLanguage);
+  }, []);
+  useEffect(
+    () => () => {
+      const latest = latestRef.current;
+      const untouched = latest.code === diagramLanguage(latest.language).write(starterModel());
+      host.keepDraft?.(latest.language, untouched || !latest.code.trim() ? null : { code: latest.code });
+    },
+    [host],
+  );
 
   useLayoutEffect(() => {
     if (!savePickerOpen && !downloadPickerOpen && !notesOpen) return;

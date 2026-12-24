@@ -470,7 +470,6 @@ export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
 }
 
 export type ReservedShortcutAction =
-  | "closeWindow"
   | "copy"
   | "cut"
   | "hide"
@@ -495,7 +494,6 @@ export function reservedShortcutAction(binding: ShortcutBinding): ReservedShortc
     q: "quit",
     s: "save",
     v: "paste",
-    w: "closeWindow",
     x: "cut",
     " ": "systemSearch",
     space: "systemSearch",

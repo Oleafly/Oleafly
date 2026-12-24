@@ -428,6 +428,39 @@ describe("lintLatexText: definition forms", () => {
   });
 });
 
+describe("lintLatexText: Pandoc's citeproc preamble", () => {
+  it("accepts the definitions Pandoc writes for citeproc citations", () => {
+    const preamble = String.raw`% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+  \fi
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}`;
+    expect(lintLatexText(preamble)).toEqual([]);
+  });
+
+  it("reads past a comment between any two definition arguments", () => {
+    expect(lintLatexText("\\newcommand % name\n{\\x} % count\n[1] % body\n{#1}")).toEqual([]);
+    expect(lintLatexText("\\RenewDocumentCommand\\y % spec\n{m} % body\n{#1}")).toEqual([]);
+  });
+
+  it("still reports a body that only a comment stands in for", () => {
+    expect(findings("\\newenvironment{x}[2] % {a}{b}").map(([, message]) => message)).toEqual([
+      String.raw`\newenvironment requires a braced begin body`,
+    ]);
+    expect(findings(String.raw`\NewDocumentCommand\x`).map(([, message]) => message)).toEqual([
+      String.raw`\NewDocumentCommand requires a braced argument specification`,
+    ]);
+  });
+});
+
 describe("lintLatexText: package and definition edge cases", () => {
   it("accepts package options with braces, escapes and starred forms", () => {
     const source = String.raw`\usepackage[a={x]y}, b=\%]{pkg}

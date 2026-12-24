@@ -14,6 +14,7 @@ import { isReadOnlyProjectPath } from "@/lib/project-paths";
 import { readFileContent } from "@/lib/tauri";
 import { remapPlan, useFileReferencesStore } from "@/store/file-references";
 import { type EntryRenamedEvent, onEntryRenamed, useFilesStore } from "@/store/files";
+import { announceGitChange } from "@/lib/source-control-events";
 import { sharedBaseOption } from "@/lib/shared-document-writes";
 import { projectFolderIsReadOnly } from "@/store/folder-access";
 import { readProjectSources, useIndexStore } from "@/store/project-index";
@@ -192,6 +193,7 @@ export async function applyReferencePlan(projectId: string, plan: FileReferenceP
   const wroteDisk = outcomes.includes("disk");
   if (wroteDisk && useFilesStore.getState().projectId === projectId) {
     void useIndexStore.getState().rebuildFromDisk();
+    announceGitChange();
   }
   return failed;
 }

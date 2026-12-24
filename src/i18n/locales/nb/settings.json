@@ -1810,7 +1810,9 @@
       "detail": "En kompakt TeX Live som ikke krever administratorrettigheter. Kjernenedlastingen er på rundt 250 MB. Tidsskriftmaler kan legge til pakker senere, opptil omtrent 1 GB til sammen. Installerer du på forhånd, er system-LaTeX klart når du uttrykkelig velger det.",
       "download": "Last ned TinyTeX (~250 MB)",
       "resume": "Fortsett nedlastingen ({{size}} MB ferdig)",
-      "update": "Oppdater"
+      "update": "Oppdater",
+      "removeTitle": "Fjern TinyTeX",
+      "removeDescription": "Fjerne TinyTeX som Oleafly lastet ned, og alle pakker som er lagt til i den? Du kan laste den ned igjen senere."
     },
     "typst": {
       "detail": "Følger med Oleafly, så det er ingenting å sette opp. Den trenger bare nettverkstilkobling første gang et dokument importerer en @preview-pakke.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Gå til forrige orddel",
         "wordPartRight": "Gå til neste orddel",
         "toggleWordWrap": "Slå linjebryting på eller av",
-        "saveFile": "Lagre filen"
+        "saveFile": "Lagre filen",
+        "closeTab": "Lukk fanen"
       },
       "managed": "Styres av editoren"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Tilpass hurtigtastene i programmet, og se over tastekombinasjonene editoren har selv.",
     "reserved": {
-      "closeWindow": "Lukk vindu",
       "copy": "Kopier",
       "cut": "Klipp ut",
       "hide": "Skjul appen",

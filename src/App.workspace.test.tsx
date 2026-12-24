@@ -1121,6 +1121,56 @@ describe("keyboard shortcuts", () => {
     expect(mocks.editorVimUndo).not.toHaveBeenCalled();
     source.remove();
   });
+
+  it("closes the front editor tab with Mod+W and leaves Ctrl+W to Emacs inside the editor", async () => {
+    const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true };
+    const closeTabs = vi.fn();
+    useFilesStore.setState({
+      openTabs: ["main.tex", "notes.tex"],
+      activePath: "notes.tex",
+      files: { "main.tex": { content: "a", dirty: false }, "notes.tex": { content: "b", dirty: false } },
+      closeTabs,
+    } as never);
+    await renderApp();
+
+    const close = keydown(document.body, { key: "w", ...mod });
+    expect(close.defaultPrevented).toBe(true);
+    expect(closeTabs).toHaveBeenCalledExactlyOnceWith(["notes.tex"]);
+
+    const source = document.createElement("div");
+    source.className = "cm-content";
+    source.tabIndex = 0;
+    document.body.append(source);
+    mocks.getEditorView.mockReturnValue({ contentDOM: source, requestMeasure: vi.fn() });
+    useSettingsStore.setState({ editorKeymap: "emacs" });
+    source.focus();
+    const kill = keydown(source, { key: "w", ctrlKey: true });
+    expect(kill.defaultPrevented).toBe("metaKey" in mod);
+    expect(closeTabs).toHaveBeenCalledTimes(1);
+    useSettingsStore.setState({ editorKeymap: "default" });
+    source.remove();
+  });
+
+  it("leaves Ctrl+Y to Emacs yank inside the source editor and keeps Cmd+Z as undo", async () => {
+    const source = document.createElement("div");
+    source.className = "cm-content";
+    source.tabIndex = 0;
+    document.body.append(source);
+    mocks.getEditorView.mockReturnValue({ contentDOM: source, requestMeasure: vi.fn() });
+    useSettingsStore.setState({ editorKeymap: "emacs", vim: false });
+    await renderApp();
+    source.focus();
+
+    const yank = keydown(source, { key: "y", ctrlKey: true });
+    expect(yank.defaultPrevented).toBe(false);
+    expect(mocks.editorRedo).not.toHaveBeenCalled();
+
+    const undo = keydown(source, { key: "z", metaKey: true });
+    expect(undo.defaultPrevented).toBe(true);
+    expect(mocks.editorUndo).toHaveBeenCalledTimes(1);
+    useSettingsStore.setState({ editorKeymap: "default" });
+    source.remove();
+  });
 });
 
 describe("automatic compile", () => {

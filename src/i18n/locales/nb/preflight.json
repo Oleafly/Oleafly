@@ -874,6 +874,6 @@
     "matches_other": "Treffer {{count}} steder i dette prosjektet.",
     "save": "Lagre regel",
     "cancel": "Avbryt",
-    "saved": "Regelen er lagret. Den sjekker nå hver fil i dette prosjektet."
+    "saved": "Regelen er lagret. Den sjekker nå hver LaTeX-fil i dette prosjektet."
   }
 }

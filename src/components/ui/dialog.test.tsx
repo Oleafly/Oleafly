@@ -69,6 +69,17 @@ describe("Dialog focus on open", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
+  it("keeps every child inside the card, however long a line of it is", () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>{"Save as snippet"}</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByRole("dialog")).toHaveClass("grid", "grid-cols-[minmax(0,1fr)]");
+  });
+
   it("focuses the first text field when there is one", async () => {
     render(
       <Dialog open>

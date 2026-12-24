@@ -1017,7 +1017,7 @@ function reportLostText(ctx: CompileApplyContext, errors: CompileError[]): void 
   }
   const offer = pdflatexOfferForLostText(ctx, warning.code);
   const offered = offer !== null && offerForAttempt(ctx, offer, "success");
-  if (!rememberOffer(ctx.projectId, LOST_TEXT_SIGNATURE)) return;
+  if (ctx.origin !== "explicit" || !rememberOffer(ctx.projectId, LOST_TEXT_SIGNATURE)) return;
   const action = offered
     ? {
         label: i18n.t(($) => $.preview.actions.chooseEngine),

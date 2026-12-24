@@ -83,7 +83,7 @@ pub struct ProjectMeta {
     pub color: String,
     #[serde(default)]
     pub kind: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing)]
     pub exports: Vec<ExportRecord>,
     #[serde(default)]
     pub hidden: bool,
@@ -493,11 +493,81 @@ pub(crate) fn revoke_shell_escape_trust(project_id: &str) -> Result<(), String> 
     }
 }
 
-#[derive(Serialize, Deserialize, Default, Clone)]
+#[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub struct ExportRecord {
     pub date: f64,
     pub filename: String,
     pub path: String,
+}
+
+const EXPORT_HISTORY_FILE: &str = "exports.json";
+const EXPORT_HISTORY_LIMIT: usize = 50;
+
+fn stored_export_history(private_dir: &Path) -> Vec<ExportRecord> {
+    std::fs::read(private_dir.join(EXPORT_HISTORY_FILE))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default()
+}
+
+fn joined_export_history(older: Vec<ExportRecord>, newer: Vec<ExportRecord>) -> Vec<ExportRecord> {
+    let mut joined = older;
+    for record in newer {
+        if !joined.contains(&record) {
+            joined.push(record);
+        }
+    }
+    joined.sort_by(|left, right| left.date.total_cmp(&right.date));
+    if joined.len() > EXPORT_HISTORY_LIMIT {
+        joined.drain(0..joined.len() - EXPORT_HISTORY_LIMIT);
+    }
+    joined
+}
+
+fn keep_export_history(project_id: &str, records: Vec<ExportRecord>) -> Result<(), String> {
+    let location = crate::project_location::locate(project_id)?;
+    let history = joined_export_history(
+        records,
+        stored_export_history(&location.private_state_dir()),
+    );
+    let bytes = serde_json::to_vec_pretty(&history).map_err(|error| error.to_string())?;
+    atomic_write(
+        &crate::paths::private_state_file(&location, EXPORT_HISTORY_FILE)?,
+        &bytes,
+    )
+}
+
+#[cfg(test)]
+pub(crate) fn project_export_history(
+    project_id: &str,
+    legacy: &[ExportRecord],
+) -> Vec<ExportRecord> {
+    let stored = crate::project_location::locate(project_id)
+        .map(|location| stored_export_history(&location.private_state_dir()))
+        .unwrap_or_default();
+    joined_export_history(legacy.to_vec(), stored)
+}
+
+fn record_export(project_id: &str, dest: String) {
+    let _ = with_project_metadata(project_id, || {
+        let filename = Path::new(&dest)
+            .file_name()
+            .and_then(std::ffi::OsStr::to_str)
+            .unwrap_or(dest.as_str())
+            .to_string();
+        let date = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs_f64())
+            .unwrap_or(0.0);
+        keep_export_history(
+            project_id,
+            vec![ExportRecord {
+                date,
+                filename,
+                path: dest,
+            }],
+        )
+    });
 }
 
 fn default_main_doc() -> String {
@@ -920,6 +990,9 @@ fn write_routed_meta(
     meta: &ProjectMeta,
     intent: MetaWrite<'_>,
 ) -> Result<(), String> {
+    if !meta.exports.is_empty() {
+        let _ = keep_export_history(project_id, meta.exports.clone());
+    }
     let written = write_routed_meta_now(project_id, route, meta, intent);
     match route {
         Route::Library(_) => crate::note_index::meta_written(project_id, meta),
@@ -1264,6 +1337,7 @@ fn stored_meta_matches(path: &Path, disk_meta: &serde_json::Value) -> bool {
     std::fs::read(path)
         .ok()
         .and_then(|bytes| serde_json::from_slice::<ProjectMeta>(&bytes).ok())
+        .filter(|stored| stored.exports.is_empty())
         .and_then(|stored| project_meta_disk_value(&stored).ok())
         .is_some_and(|stored| stored == *disk_meta)
 }
@@ -4968,20 +5042,26 @@ fn recovery_pending_project_info(
 
 const PROJECT_ENUMERATION_LOCK_BUDGET: std::time::Duration = std::time::Duration::from_millis(750);
 
-fn project_export_infos(exports: &[ExportRecord]) -> Vec<ProjectExportInfo> {
-    exports
-        .iter()
-        .map(|export| ProjectExportInfo {
-            date: export.date,
-            filename: export.filename.clone(),
-            path: export.path.clone(),
-            format: Path::new(&export.filename)
-                .extension()
-                .and_then(std::ffi::OsStr::to_str)
-                .unwrap_or_default()
-                .to_ascii_lowercase(),
-        })
-        .collect()
+fn project_export_infos(
+    private_dir: Option<&Path>,
+    legacy: &[ExportRecord],
+) -> Vec<ProjectExportInfo> {
+    joined_export_history(
+        legacy.to_vec(),
+        private_dir.map(stored_export_history).unwrap_or_default(),
+    )
+    .iter()
+    .map(|export| ProjectExportInfo {
+        date: export.date,
+        filename: export.filename.clone(),
+        path: export.path.clone(),
+        format: Path::new(&export.filename)
+            .extension()
+            .and_then(std::ffi::OsStr::to_str)
+            .unwrap_or_default()
+            .to_ascii_lowercase(),
+    })
+    .collect()
 }
 
 enum EnumerationAdmission {
@@ -5107,7 +5187,18 @@ fn linked_project_info(
         has_preview,
         exports: meta
             .as_ref()
-            .map(|meta| project_export_infos(&meta.exports))
+            .map(|meta| {
+                let private_dir = crate::project_location::linked_state_dir(&record.id)
+                    .ok()
+                    .flatten()
+                    .map(|dir| {
+                        crate::project_location::private_state_dir(
+                            crate::project_location::ProjectKind::Linked,
+                            &dir,
+                        )
+                    });
+                project_export_infos(private_dir.as_deref(), &meta.exports)
+            })
             .unwrap_or_default(),
         forked_from: None,
         recovery_pending: false,
@@ -5208,7 +5299,14 @@ pub(crate) fn list_projects_blocking() -> Result<Vec<ProjectInfo>, String> {
                 .ok()
                 .flatten()
                 .is_some_and(|path| path.is_file());
-        let exports = project_export_infos(&meta.exports);
+        let exports = project_export_infos(
+            Some(
+                &entry
+                    .path()
+                    .join(crate::project_location::LIBRARY_STATE_DIR),
+            ),
+            &meta.exports,
+        );
         let imported_from = imported_service(&meta.extra);
         let related_project = related_project_of(&meta.extra);
         let kind = listed_kind(&id, &meta, false);
@@ -7253,27 +7351,7 @@ fn stage_exported_pdf(project_id: &str, dest: &str, bytes: Option<&[u8]>) -> Res
 }
 
 pub(crate) fn record_pdf_export(project_id: String, dest: String) -> Result<(), String> {
-    let _ = with_project_metadata(&project_id, || {
-        let mut meta = read_meta(&project_id)?;
-        let filename = Path::new(&dest)
-            .file_name()
-            .and_then(std::ffi::OsStr::to_str)
-            .unwrap_or("export.pdf")
-            .to_string();
-        let date = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs_f64())
-            .unwrap_or(0.0);
-        meta.exports.push(ExportRecord {
-            date,
-            filename,
-            path: dest,
-        });
-        if meta.exports.len() > 50 {
-            meta.exports.drain(0..meta.exports.len() - 50);
-        }
-        write_meta(&project_id, &meta)
-    });
+    record_export(&project_id, dest);
     Ok(())
 }
 
@@ -7437,27 +7515,7 @@ pub async fn export_document(
         allow.push_back(canon);
     }
 
-    let _ = with_project_metadata(&project_id, || {
-        let mut meta = read_meta(&project_id)?;
-        let filename = Path::new(&dest)
-            .file_name()
-            .and_then(std::ffi::OsStr::to_str)
-            .unwrap_or(dest.as_str())
-            .to_string();
-        let date = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs_f64())
-            .unwrap_or(0.0);
-        meta.exports.push(ExportRecord {
-            date,
-            filename,
-            path: dest,
-        });
-        if meta.exports.len() > 50 {
-            meta.exports.drain(0..meta.exports.len() - 50);
-        }
-        write_meta(&project_id, &meta)
-    });
+    record_export(&project_id, dest);
     Ok(ExportOutcome { notes, warnings })
 }
 
@@ -9967,7 +10025,7 @@ mod tests {
                 meta.name.as_str(),
                 meta.main_doc.as_str(),
                 meta.color.as_str(),
-                meta.exports.len()
+                super::project_export_history(&project_id, &meta.exports).len()
             ),
             ("Renamed", "paper.tex", "#224466", 1)
         );
@@ -14178,6 +14236,83 @@ mod tests {
             entries.insert(entry.name().unwrap().into_owned(), text);
         }
         entries
+    }
+
+    #[test]
+    fn export_history_stays_out_of_the_shared_project_file() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("export-history-private");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let project_id = "export-history";
+        let project = data.join("projects").join(project_id);
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(project.join("main.tex"), "source").unwrap();
+        std::fs::write(
+            project.join("project.json"),
+            serde_json::json!({ "name": "Paper", "main_doc": "main.tex", "engine": "latex" })
+                .to_string(),
+        )
+        .unwrap();
+
+        super::record_pdf_export(project_id.into(), "/Users/ada/Desktop/paper.pdf".into()).unwrap();
+
+        let manifest: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(project.join("project.json")).unwrap())
+                .unwrap();
+        assert!(manifest.get("exports").is_none());
+        let history = super::project_export_history(project_id, &[]);
+        assert_eq!(
+            history
+                .iter()
+                .map(|record| (record.filename.as_str(), record.path.as_str()))
+                .collect::<Vec<_>>(),
+            [("paper.pdf", "/Users/ada/Desktop/paper.pdf")]
+        );
+        assert!(project
+            .join(crate::project_location::LIBRARY_STATE_DIR)
+            .join("exports.json")
+            .is_file());
+    }
+
+    #[test]
+    fn an_older_project_file_keeps_its_export_history_and_drops_the_paths() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = test_dir("export-history-legacy");
+        std::env::set_var("OLEAFLY_DATA_DIR", &data);
+        let project_id = "export-legacy";
+        let project = data.join("projects").join(project_id);
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(project.join("main.tex"), "source").unwrap();
+        std::fs::write(
+            project.join("project.json"),
+            serde_json::json!({
+                "name": "Paper",
+                "main_doc": "main.tex",
+                "engine": "latex",
+                "exports": [{ "date": 1.0, "filename": "a.docx", "path": "/Users/ada/OleaflyDemo/a.docx" }],
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let meta = read_meta(project_id).unwrap();
+        assert_eq!(
+            super::project_export_history(project_id, &meta.exports).len(),
+            1
+        );
+        super::write_meta(project_id, &meta).unwrap();
+
+        let written = std::fs::read_to_string(project.join("project.json")).unwrap();
+        assert!(!written.contains("OleaflyDemo"));
+        let reread = read_meta(project_id).unwrap();
+        assert!(reread.exports.is_empty());
+        assert_eq!(
+            super::project_export_history(project_id, &reread.exports)
+                .iter()
+                .map(|record| record.filename.as_str())
+                .collect::<Vec<_>>(),
+            ["a.docx"]
+        );
     }
 
     #[allow(clippy::await_holding_lock)]

@@ -84,9 +84,15 @@ interface ArgumentPosition {
   unclosedOptionalFrom: number | null;
 }
 
-function skipWhitespace(text: string, start: number): number {
+function skipSpacesAndComments(text: string, start: number): number {
   let cursor = start;
-  while (whitespace(text[cursor])) cursor += 1;
+  while (cursor < text.length) {
+    if (whitespace(text[cursor])) cursor += 1;
+    else if (text[cursor] === "%") {
+      const lineEnd = text.indexOf("\n", cursor);
+      cursor = lineEnd < 0 ? text.length : lineEnd + 1;
+    } else break;
+  }
   return cursor;
 }
 
@@ -109,16 +115,16 @@ function optionalArgumentClose(text: string, opening: number): number | null {
 
 function optionalArgumentEnd(text: string, opening: number): number | null {
   const close = optionalArgumentClose(text, opening);
-  return close === null ? null : skipWhitespace(text, close);
+  return close === null ? null : skipSpacesAndComments(text, close);
 }
 
 function afterOptionalArguments(
   text: string,
   start: number,
 ): ArgumentPosition {
-  let cursor = skipWhitespace(text, start);
+  let cursor = skipSpacesAndComments(text, start);
   if (text[cursor] === "*") {
-    cursor = skipWhitespace(text, cursor + 1);
+    cursor = skipSpacesAndComments(text, cursor + 1);
   }
 
   while (text[cursor] === "[") {
@@ -172,7 +178,7 @@ function definitionGroup(
   opening = "{",
   closing = "}",
 ): DefinitionGroup | null {
-  const from = skipWhitespace(text, start);
+  const from = skipSpacesAndComments(text, start);
   const to =
     opening === "["
       ? optionalArgumentClose(text, from)
@@ -247,7 +253,7 @@ function validateRequiredDefinitionGroup(
   kind: DefinitionGroupKind,
   diagnostics: Diagnostic[],
 ): DefinitionGroup | null {
-  const from = skipWhitespace(text, start);
+  const from = skipSpacesAndComments(text, start);
   if (text[from] !== "{") {
     const markerFrom = Math.min(from, Math.max(0, text.length - 1));
     diagnostics.push(
@@ -282,7 +288,7 @@ function validateOptionalDefinitionGroup(
   kind: DefinitionGroupKind,
   diagnostics: Diagnostic[],
 ): DefinitionGroup | null | undefined {
-  const from = skipWhitespace(text, start);
+  const from = skipSpacesAndComments(text, start);
   if (text[from] !== "[") return undefined;
   const group = definitionGroup(text, from, "[", "]");
   if (!group) {
@@ -340,7 +346,7 @@ function definitionNameEnd(
   kinds: DefinitionKinds,
   diagnostics: Diagnostic[],
 ): number | null {
-  if (kinds.classicCommand && text[cursor] === "\\") {
+  if ((kinds.classicCommand || kinds.xparseCommand) && text[cursor] === "\\") {
     return controlSequenceNameEnd(text, cursor, command, diagnostics);
   }
   const name = validateRequiredDefinitionGroup(
@@ -481,9 +487,9 @@ function validateDefinition(
     return;
   }
 
-  let cursor = skipWhitespace(text, commandEnd);
+  let cursor = skipSpacesAndComments(text, commandEnd);
   if (text[cursor] === "*") {
-    cursor = skipWhitespace(text, cursor + 1);
+    cursor = skipSpacesAndComments(text, cursor + 1);
   }
 
   const afterName = definitionNameEnd(

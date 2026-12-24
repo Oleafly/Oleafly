@@ -6,6 +6,7 @@ import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { MenuKeys } from "@/components/ui/kbd";
 import { useInsideModalShell } from "@/components/ui/modal-shell-context";
+import { isFocusTrigger, lastConnectedFocus, lastInputWasKeys, watchFocusHistory } from "@/components/ui/focus-history";
 
 type SubmenuSide = "left" | "right";
 
@@ -14,46 +15,29 @@ export const MENU_ROW_HIGHLIGHT =
 
 export const MENU_OPEN_SUBMENU = "not-focus-visible:data-[state=open]:bg-primary/20";
 
-const TRIGGER = 'button, [role="button"], [aria-haspopup]';
-const FOCUS_HISTORY = 12;
-let lastInput: "keys" | "pointer" = "pointer";
-let focusHistory: HTMLElement[] = [];
-let inputWatched = false;
-
-function watchInput() {
-  if (inputWatched) return;
-  inputWatched = true;
-  window.addEventListener("keydown", () => { lastInput = "keys"; }, true);
-  window.addEventListener("pointerdown", () => { lastInput = "pointer"; }, true);
-  window.addEventListener("focusin", (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-    focusHistory = [...focusHistory.filter((element) => element !== target && element.isConnected), target].slice(-FOCUS_HISTORY);
-  }, true);
-}
-
-function lastConnectedFocus(): HTMLElement | undefined {
-  for (let index = focusHistory.length - 1; index >= 0; index -= 1) {
-    if (focusHistory[index].isConnected) return focusHistory[index];
-  }
-  return undefined;
-}
+const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto";
 
 export function usePointerCloseFocus(onCloseAutoFocus?: (event: Event) => void): (event: Event) => void {
-  React.useEffect(watchInput, []);
+  React.useEffect(watchFocusHistory, []);
   return (event) => {
     onCloseAutoFocus?.(event);
-    if (event.defaultPrevented || lastInput === "keys") return;
+    if (event.defaultPrevented || lastInputWasKeys()) return;
     event.preventDefault();
     const active = document.activeElement;
     if (active && active !== document.body && active.isConnected) return;
     const target = lastConnectedFocus();
-    if (target && !target.matches(TRIGGER)) target.focus({ preventScroll: true });
+    if (target && !isFocusTrigger(target)) target.focus({ preventScroll: true });
   };
 }
 
 export function markInput(event: React.KeyboardEvent<HTMLElement> | React.PointerEvent<HTMLElement>) {
   event.currentTarget.toggleAttribute("data-keys", event.type === "keydown");
+}
+
+export function keepTypingInMenu(event: React.KeyboardEvent<HTMLElement>) {
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"))) return;
+  event.preventDefault();
 }
 
 const SubmenuSideContext = React.createContext<SubmenuSide>("right");
@@ -99,6 +83,7 @@ const DropdownMenuContent = React.forwardRef<
         {...textDirection}
         data-modal-escape-inner=""
         ref={ref}
+        onKeyPress={keepTypingInMenu}
         sideOffset={sideOffset}
         onCloseAutoFocus={closeFocus}
         onKeyDown={(event) => {
@@ -110,7 +95,8 @@ const DropdownMenuContent = React.forwardRef<
           onPointerMove?.(event);
         }}
         className={cn(
-          "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "z-[130] min-w-40 rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          MENU_SCROLL,
           FROSTED,
           className,
         )}
@@ -203,6 +189,7 @@ const DropdownMenuSubContent = React.forwardRef<
         {...textDirection}
         data-modal-escape-inner=""
         ref={ref}
+        onKeyPress={keepTypingInMenu}
         onKeyDown={(event) => {
           markInput(event);
           onKeyDown?.(event);
@@ -212,7 +199,8 @@ const DropdownMenuSubContent = React.forwardRef<
           onPointerMove?.(event);
         }}
         className={cn(
-          "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
+          "z-[130] min-w-40 rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
+          MENU_SCROLL,
           FROSTED,
           className,
         )}

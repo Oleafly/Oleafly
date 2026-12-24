@@ -6,6 +6,7 @@ import { keepsInlineHtml } from "./markdown/raw-html";
 import { writeVerbatim } from "./markdown/table";
 import { setupVerbatimInline } from "./markdown/verbatim-inline";
 import { wysiwygMessage } from "./messages";
+import { keepTypedText } from "./source-editing";
 import {
   compactRawInlineSource,
   isRawMathSource,
@@ -171,7 +172,7 @@ export const RawInline = Node.create({
         input.className = "raw-inline-input";
         input.value = String(currentNode.attrs.source ?? "");
         input.rows = Math.min(Math.max(input.value.split("\n").length, 1), 6);
-        input.spellcheck = false;
+        keepTypedText(input);
         input.setAttribute("aria-label", wysiwygMessage("inline.inputLabel"));
 
         let composing = false;

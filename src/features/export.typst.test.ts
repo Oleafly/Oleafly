@@ -79,7 +79,6 @@ describe("Typst native exports", () => {
       "export-result",
       i18n.t(($) => $.core.export.saved, { kind: "PNG", fileName: "My_paper-1.png" }),
       expect.anything(),
-      true,
     );
     expect(mocks.dismiss).not.toHaveBeenCalled();
   });
@@ -101,7 +100,6 @@ describe("Typst native exports", () => {
         elements: "layout and curve",
       }),
       expect.anything(),
-      true,
     );
   });
 
@@ -121,7 +119,6 @@ describe("Typst native exports", () => {
         version: "0.14.2",
       }),
       expect.anything(),
-      true,
     );
   });
 
@@ -201,7 +198,6 @@ describe("Typst conversion exports", () => {
         elements: "layout",
       }),
       expect.anything(),
-      true,
     );
   });
 
@@ -223,7 +219,6 @@ describe("Typst conversion exports", () => {
         version: "0.14.2",
       }),
       expect.anything(),
-      true,
     );
   });
 
@@ -244,7 +239,6 @@ describe("Typst conversion exports", () => {
         elements: "layout and polygon",
       }),
       expect.anything(),
-      true,
     );
   });
 
@@ -260,7 +254,6 @@ describe("Typst conversion exports", () => {
         version: "0.13.1",
       }),
       expect.anything(),
-      true,
     );
   });
 });

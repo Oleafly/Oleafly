@@ -1797,7 +1797,9 @@
       "detail": "无需管理员权限的精简版 TeX Live。核心下载量约为 250 MB。期刊模板之后可能会添加宏包，总计最高约 1 GB。提前安装后，系统 LaTeX 便可在你明确选择时使用。",
       "download": "下载 TinyTeX（约 250 MB）",
       "resume": "继续下载（已完成 {{size}} MB）",
-      "update": "更新"
+      "update": "更新",
+      "removeTitle": "移除 TinyTeX",
+      "removeDescription": "要移除 Oleafly 下载的 TinyTeX 及之后添加的所有宏包吗？之后可以再次下载。"
     },
     "typst": {
       "detail": "Oleafly 内置，无需任何配置。只有当文档首次导入 @preview 包时才需要联网。",
@@ -2893,7 +2895,8 @@
         "wordPartLeft": "移到单词的上一部分",
         "wordPartRight": "移到单词的下一部分",
         "toggleWordWrap": "切换自动换行",
-        "saveFile": "保存文件"
+        "saveFile": "保存文件",
+        "closeTab": "关闭标签页"
       },
       "managed": "由编辑器管理"
     },
@@ -2910,7 +2913,6 @@
     },
     "intro": "自定义应用快捷键，并查看编辑器内置的组合键。",
     "reserved": {
-      "closeWindow": "关闭窗口",
       "copy": "复制",
       "cut": "剪切",
       "hide": "隐藏应用",

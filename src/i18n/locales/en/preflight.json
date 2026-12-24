@@ -874,6 +874,6 @@
     "matches_other": "Matches {{count}} places in this project.",
     "save": "Save rule",
     "cancel": "Cancel",
-    "saved": "Rule saved. It now checks every file in this project."
+    "saved": "Rule saved. It now checks every LaTeX file in this project."
   }
 }

@@ -113,6 +113,37 @@ describe("stickyScroll", () => {
     expect(rows[1].textContent).toContain("\\begin{figure}");
   });
 
+  it("takes its scopes from the first line below its own rows, not from a line they hide", async () => {
+    const lines = Array.from({ length: 130 }, () => "text");
+    lines[0] = "\\section{Method}";
+    lines[64] = "\\subsection{Participants}";
+    lines[75] = "\\begin{table}[t]";
+    lines[82] = "\\begin{tabular}{llrr}";
+    lines[112] = "\\end{tabular}";
+    lines[113] = "\\end{table}";
+    lines[114] = "";
+    lines[115] = "\\subsection{Tasks and apparatus}";
+    const pinned = async (topLine: number) => {
+      const mounted = mount(topLine, [], lines.join("\n"));
+      vi.spyOn(mounted, "defaultLineHeight", "get").mockReturnValue(20);
+      vi.spyOn(mounted, "lineBlockAtHeight").mockImplementation(
+        (height) => ({ from: mounted.state.doc.line(topLine + Math.floor(height / 20)).from }) as ReturnType<EditorView["lineBlockAtHeight"]>,
+      );
+      mounted.scrollDOM.dispatchEvent(new Event("scroll"));
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const rows = [...mounted.dom.querySelectorAll(".cm-stickyRow .cm-stickyLineNo")].map((row) => row.textContent);
+      mounted.destroy();
+      view = null;
+      document.body.replaceChildren();
+      return rows;
+    };
+
+    expect(await pinned(113)).toEqual(["1", "65"]);
+    expect(await pinned(115)).toEqual(["1"]);
+    expect(await pinned(116)).toEqual(["1", "116"]);
+  });
+
   it("pins nothing at the top of the document", async () => {
     const mounted = mount(1);
     await new Promise(requestAnimationFrame);

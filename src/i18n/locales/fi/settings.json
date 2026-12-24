@@ -1810,7 +1810,9 @@
       "detail": "Kompakti TeX Live, joka ei tarvitse pääkäyttäjän oikeuksia. Ydinlataus on noin 250 MB. Lehtien mallipohjat voivat lisätä paketteja myöhemmin, yhteensä noin 1 GB asti. Etukäteen asentaminen tekee järjestelmän LaTeXista käytettävän, kun valitset sen erikseen.",
       "download": "Lataa TinyTeX (~250 MB)",
       "resume": "Jatka latausta ({{size}} MB valmiina)",
-      "update": "Päivitä"
+      "update": "Päivitä",
+      "removeTitle": "Poista TinyTeX",
+      "removeDescription": "Poistetaanko Oleaflyn lataama TinyTeX ja kaikki siihen lisätyt paketit? Voit ladata sen myöhemmin uudelleen."
     },
     "typst": {
       "detail": "Tulee Oleaflyn mukana, joten mitään ei tarvitse asentaa. Verkkoyhteyttä tarvitaan vain, kun dokumentti tuo @preview-paketin ensimmäistä kertaa.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Siirry sanan edelliseen osaan",
         "wordPartRight": "Siirry sanan seuraavaan osaan",
         "toggleWordWrap": "Rivitys päälle tai pois",
-        "saveFile": "Tallenna tiedosto"
+        "saveFile": "Tallenna tiedosto",
+        "closeTab": "Sulje välilehti"
       },
       "managed": "Editorin hallitsema"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Mukauta sovelluksen pikanäppäimiä ja tarkastele editorin omia näppäinyhdistelmiä.",
     "reserved": {
-      "closeWindow": "Sulje ikkuna",
       "copy": "Kopioi",
       "cut": "Leikkaa",
       "hide": "Kätke ohjelma",

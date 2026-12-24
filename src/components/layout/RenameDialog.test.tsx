@@ -68,6 +68,9 @@ describe("RenameDialog", () => {
     render(<RenameDialog />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByLabelText(copy.newName)).toHaveValue("sec:intro");
+    expect(screen.getByLabelText(copy.newName)).toHaveAttribute("autocapitalize", "off");
+    expect(screen.getByLabelText(copy.newName)).toHaveAttribute("autocorrect", "off");
+    expect(screen.getByLabelText(copy.newName)).toHaveAttribute("spellcheck", "false");
     expect(screen.getByLabelText(copy.commit)).toBeDisabled();
   });
 

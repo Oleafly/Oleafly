@@ -5,7 +5,7 @@ import { type CSSProperties, type FormEvent, useCallback, useEffect, useId, useS
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
+import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { EditorPopover } from "./EditorPopover";
 import { fieldKey, fieldKeyLabel, fieldKind, fieldValue, isDateKey, isoDate, newField, PRIORITY_KEY, priorityLabel, priorityOf, validFieldKey, validFieldValue, type FieldAttrs, type Priority } from "./note-field-values";
 import { setFieldOpener } from "./note-fields";
@@ -50,7 +50,7 @@ function TextFieldForm({ attrs, onSave }: Readonly<{ attrs: FieldAttrs; onSave: 
       <label htmlFor={ids.key} className="text-xs text-muted-foreground">
         {t(($) => $.notes.fields.editor.key)}
       </label>
-      <Input id={ids.key} value={key} onChange={(event) => setKey(event.target.value)} className="h-8" aria-invalid={!validFieldKey(key)} />
+      <Input {...LITERAL_INPUT} id={ids.key} value={key} onChange={(event) => setKey(event.target.value)} className="h-8" aria-invalid={!validFieldKey(key)} />
       <label htmlFor={ids.value} className="text-xs text-muted-foreground">
         {t(($) => $.notes.fields.editor.value)}
       </label>

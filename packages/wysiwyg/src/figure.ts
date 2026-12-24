@@ -6,7 +6,7 @@ import { booleanAttribute, stringAttribute } from "./attribute-specs";
 import type { GraphicsCommand } from "./latex/parse-figure";
 import { wysiwygMessage } from "./messages";
 import type { AssetUrlResolver } from "./options";
-import { updateNodeAttribute } from "./source-editing";
+import { keepTypedText, updateNodeAttribute } from "./source-editing";
 
 export interface FigureOptions {
   resolveAssetUrl: AssetUrlResolver | null;
@@ -142,6 +142,7 @@ function figureNodeView(options: FigureOptions): NodeViewRenderer {
     const label = document.createElement("input");
     label.type = "text";
     label.className = "figure-label";
+    keepTypedText(label);
     label.placeholder = wysiwygMessage("figure.labelPlaceholder");
     label.setAttribute("aria-label", wysiwygMessage("figure.labelField"));
     const addCaption = document.createElement("button");

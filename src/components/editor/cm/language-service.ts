@@ -58,6 +58,9 @@ import {
   refinableResult,
 } from "@oleafly/editor";
 import { i18n } from "@/i18n";
+import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { projectLatexCommandNames } from "./project-intelligence";
@@ -802,10 +805,25 @@ function hoverCtanUrl(
   return name ? `https://ctan.org/pkg/${name}` : null;
 }
 
+type MarkdownRenderer = typeof import("@/components/ui/markdown-renderer").default;
+
+async function hoverMarkdownRenderer(contents: unknown): Promise<MarkdownRenderer | null> {
+  if (!isRecord(contents) || contents.kind !== "markdown") return null;
+  return (await import("@/components/ui/markdown-renderer")).default;
+}
+
+function renderHoverMarkdown(dom: HTMLElement, renderer: MarkdownRenderer, text: string): Root {
+  dom.classList.add("cm-language-service-hover-markdown");
+  const root = createRoot(dom);
+  flushSync(() => root.render(createElement(renderer, null, text)));
+  return root;
+}
+
 function hoverTooltipForText(
   position: number,
   text: string | null,
   link: HoverLink | null,
+  markdown: MarkdownRenderer | null = null,
 ): Tooltip {
   return {
     pos: position,
@@ -813,11 +831,18 @@ function hoverTooltipForText(
     create: () => {
       const dom = document.createElement("div");
       dom.className = "cm-language-service-hover select-text";
-      for (const block of text?.split(/\n{2,}/u) ?? []) {
-        const paragraph = document.createElement("p");
-        paragraph.className = "cm-language-service-hover-block";
-        paragraph.textContent = block;
-        dom.appendChild(paragraph);
+      let root: Root | null = null;
+      if (markdown && text) {
+        const body = document.createElement("div");
+        dom.appendChild(body);
+        root = renderHoverMarkdown(body, markdown, text);
+      } else {
+        for (const block of text?.split(/\n{2,}/u) ?? []) {
+          const paragraph = document.createElement("p");
+          paragraph.className = "cm-language-service-hover-block";
+          paragraph.textContent = block;
+          dom.appendChild(paragraph);
+        }
       }
       if (link) {
         const anchor = document.createElement("a");
@@ -828,7 +853,7 @@ function hoverTooltipForText(
         anchor.textContent = link.label;
         dom.appendChild(anchor);
       }
-      return { dom };
+      return root ? { dom, destroy: () => queueMicrotask(() => root.unmount()) } : { dom };
     },
   };
 }
@@ -863,6 +888,8 @@ const languageServiceHoverSource = async (
         documentVersion: current.document.version,
       },
     );
+    const contents = isRecord(response) ? response.contents : null;
+    const markdown = await hoverMarkdownRenderer(contents);
     if (
       view.state.doc.toString() !== text ||
       !requestStillCurrent(
@@ -873,7 +900,6 @@ const languageServiceHoverSource = async (
     ) {
       return null;
     }
-    const contents = isRecord(response) ? response.contents : null;
     const content = current.session.kind === "texlab" ? await texlabHoverText(contents) : hoverText(contents);
     const universe = TYPST_PATH.test(path)
       ? hoverUniverseLink(text, position)
@@ -885,6 +911,7 @@ const languageServiceHoverSource = async (
       content,
       universe ??
         (ctan ? { href: ctan, label: ctan.replace(/^https:\/\//u, "") } : null),
+      markdown,
     );
   } catch {
     return null;
@@ -1278,6 +1305,10 @@ const semanticTheme = EditorView.baseTheme({
     fontFamily: "var(--font-mono)",
     fontSize: "0.75rem",
     lineHeight: "1.45",
+  },
+  ".cm-language-service-hover-markdown": {
+    whiteSpace: "normal",
+    fontFamily: "var(--font-sans)",
   },
   ".cm-language-service-hover-block": {
     margin: "0 0 0.5rem",

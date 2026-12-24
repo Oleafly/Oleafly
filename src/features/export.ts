@@ -210,8 +210,8 @@ export function exportResultToast(
       },
       true,
     );
-  } else if (notice) toast.infoUnique(EXPORT_TOAST_KEY, notice(names), action, true);
-  else toast.successUnique(EXPORT_TOAST_KEY, i18n.t(($) => $.core.export.saved, names), action, true);
+  } else if (notice) toast.infoUnique(EXPORT_TOAST_KEY, notice(names), action);
+  else toast.successUnique(EXPORT_TOAST_KEY, i18n.t(($) => $.core.export.saved, names), action);
 }
 
 function typstContentNotice(notes: Partial<ExportOutcome> | undefined): ExportNotice | undefined {

@@ -1797,7 +1797,9 @@
       "detail": "Một bản TeX Live gọn nhẹ, không cần quyền quản trị. Bản tải lõi khoảng 250 MB. Mẫu tạp chí có thể thêm gói sau này, tổng cộng tối đa khoảng 1 GB. Cài trước giúp LaTeX hệ thống sẵn sàng khi bạn chủ động chọn.",
       "download": "Tải TinyTeX (~250 MB)",
       "resume": "Tiếp tục tải (đã xong {{size}} MB)",
-      "update": "Cập nhật"
+      "update": "Cập nhật",
+      "removeTitle": "Gỡ TinyTeX",
+      "removeDescription": "Gỡ TinyTeX mà Oleafly đã tải xuống cùng mọi gói đã thêm vào? Bạn có thể tải lại sau."
     },
     "typst": {
       "detail": "Đi kèm Oleafly nên không cần thiết lập. Chỉ cần kết nối mạng ở lần đầu tài liệu import một gói @preview.",
@@ -2893,7 +2895,8 @@
         "wordPartLeft": "Di chuyển tới phần trước của từ",
         "wordPartRight": "Di chuyển tới phần tiếp theo của từ",
         "toggleWordWrap": "Bật/tắt ngắt dòng",
-        "saveFile": "Lưu tệp"
+        "saveFile": "Lưu tệp",
+        "closeTab": "Đóng thẻ"
       },
       "managed": "Do trình biên tập quản lý"
     },
@@ -2910,7 +2913,6 @@
     },
     "intro": "Tuỳ chỉnh phím tắt ứng dụng và xem lại các tổ hợp phím gốc của trình biên tập.",
     "reserved": {
-      "closeWindow": "Đóng cửa sổ",
       "copy": "Sao chép",
       "cut": "Cắt",
       "hide": "Ẩn ứng dụng",

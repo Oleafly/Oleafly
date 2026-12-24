@@ -6,6 +6,12 @@ export const OPEN_SOURCE_EDITOR_EVENT = "oleafly-open-source-editor";
 
 export type SourceInput = HTMLInputElement | HTMLTextAreaElement;
 
+export function keepTypedText(input: SourceInput): void {
+  input.spellcheck = false;
+  input.setAttribute("autocapitalize", "off");
+  input.setAttribute("autocorrect", "off");
+}
+
 export interface SourceEditorOptions {
   multiline: boolean;
   className: string;
@@ -89,7 +95,7 @@ function createInput(options: SourceEditorOptions): SourceInput {
   input.dir = "auto";
   input.className = options.className;
   input.value = options.read();
-  input.spellcheck = false;
+  keepTypedText(input);
   input.setAttribute("aria-label", options.label);
   if (options.placeholder) input.placeholder = options.placeholder;
   if (input instanceof HTMLTextAreaElement) input.rows = textareaRows(input.value);

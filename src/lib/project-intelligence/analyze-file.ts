@@ -1273,6 +1273,29 @@ function xparseLatexArguments(
   };
 }
 
+export function latexMathMacros(source: string): Record<string, string> {
+  const masked = maskLatexIgnoredRegions(source);
+  const found: { readonly at: number; readonly name: string; readonly body: string }[] = [];
+  const body = (group: LatexGroup | null) => (group ? source.slice(group.contentFrom, group.contentTo) : null);
+  for (const match of masked.matchAll(/\\(newcommand|renewcommand|providecommand|DeclareRobustCommand)\*?/gu)) {
+    const name = latexDefinitionName(masked, match.index + match[0].length, false);
+    if (!name) continue;
+    const parsed = classicLatexArguments(source, masked, name.next);
+    if (parsed.arguments.optionalCount > 0) continue;
+    const replacement = body(latexGroup(masked, parsed.next));
+    if (replacement !== null) found.push({ at: match.index, name: name.name, body: replacement });
+  }
+  for (const match of masked.matchAll(/\\(?:def|gdef)\s*(\\(?:[\p{L}\p{M}@]+|.))((?:\s*#[1-9])*)/gu)) {
+    const replacement = body(latexGroup(masked, match.index + match[0].length));
+    if (replacement !== null) found.push({ at: match.index, name: match[1].slice(1), body: replacement });
+  }
+  for (const match of masked.matchAll(/\\DeclareMathOperator(\*?)\s*\{\s*\\([\p{L}\p{M}@]+)\s*\}/gu)) {
+    const operator = body(latexGroup(masked, match.index + match[0].length));
+    if (operator !== null) found.push({ at: match.index, name: match[2], body: `\\operatorname${match[1]}{${operator}}` });
+  }
+  return Object.fromEntries(found.sort((left, right) => left.at - right.at).map((entry) => [`\\${entry.name}`, entry.body]));
+}
+
 function addLatexDefinitions(
   file: string,
   source: string,

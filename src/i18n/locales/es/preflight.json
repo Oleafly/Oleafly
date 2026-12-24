@@ -902,6 +902,6 @@
     "matches_other": "Coincide con {{count}} lugares de este proyecto.",
     "save": "Guardar la regla",
     "cancel": "Cancelar",
-    "saved": "Regla guardada. Ahora comprueba todos los archivos de este proyecto."
+    "saved": "Regla guardada. Ahora comprueba todos los archivos LaTeX de este proyecto."
   }
 }

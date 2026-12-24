@@ -76,7 +76,6 @@ export const COMPACT_TOOLBAR_BUTTON = "size-5.5 rounded-sm text-foreground/90 [&
 export const MENU_ICON = "size-4 text-muted-foreground";
 export const MENU_ACTIVE = "bg-primary/10 text-foreground";
 
-const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
 const MENU_WAITING = "cursor-not-allowed opacity-40";
 
 export function ToolbarDivider({ className }: Readonly<{ className?: string }> = {}): ReactElement {
@@ -401,7 +400,7 @@ export function ToolbarMenuButton({
         onEscapeKeyDown={dismiss}
         onInteractOutside={dismiss}
         onFocus={entryFocus(onContentFocus)}
-        className={cn(MENU_SCROLL, contentClassName)}
+        className={contentClassName}
       >
         {children}
       </DropdownMenuContent>
@@ -581,7 +580,7 @@ export function ToolbarSubMenu({
         <Icon aria-hidden className={MENU_ICON} />
         {label}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className={MENU_SCROLL} onFocus={entryFocus(onContentFocus)}>
+      <DropdownMenuSubContent onFocus={entryFocus(onContentFocus)}>
         {children}
       </DropdownMenuSubContent>
     </DropdownMenuSub>

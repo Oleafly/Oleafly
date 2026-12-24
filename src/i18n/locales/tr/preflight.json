@@ -874,6 +874,6 @@
     "matches_other": "Bu projede {{count}} yerle eşleşiyor.",
     "save": "Kuralı kaydet",
     "cancel": "İptal",
-    "saved": "Kural kaydedildi. Artık bu projedeki her dosyayı denetliyor."
+    "saved": "Kural kaydedildi. Artık bu projedeki her LaTeX dosyasını denetliyor."
   }
 }

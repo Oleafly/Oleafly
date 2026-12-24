@@ -1810,7 +1810,9 @@
       "detail": "Ett kompakt TeX Live som inte kräver administratörsrättigheter. Kärnnedladdningen är cirka 250 MB. Tidskriftsmallar kan lägga till paket senare, upp till ungefär 1 GB totalt. Att installera i förväg gör systemets LaTeX tillgänglig när du uttryckligen väljer den.",
       "download": "Ladda ner TinyTeX (~250 MB)",
       "resume": "Återuppta nedladdningen ({{size}} MB klart)",
-      "update": "Uppdatera"
+      "update": "Uppdatera",
+      "removeTitle": "Ta bort TinyTeX",
+      "removeDescription": "Vill du ta bort den TinyTeX som Oleafly laddade ned och alla paket som lagts till i den? Du kan ladda ned den igen senare."
     },
     "typst": {
       "detail": "Följer med Oleafly, så det finns inget att konfigurera. Den behöver bara en nätverksanslutning första gången ett dokument importerar ett @preview-paket.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Gå till föregående orddel",
         "wordPartRight": "Gå till nästa orddel",
         "toggleWordWrap": "Slå på eller av automatisk radbrytning",
-        "saveFile": "Spara filen"
+        "saveFile": "Spara filen",
+        "closeTab": "Stäng fliken"
       },
       "managed": "Hanteras av redigeraren"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Anpassa appens kortkommandon och gå igenom redigerarens egna tangentkombinationer.",
     "reserved": {
-      "closeWindow": "Stäng fönster",
       "copy": "Kopiera",
       "cut": "Klipp ut",
       "hide": "Göm appen",

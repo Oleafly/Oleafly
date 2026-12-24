@@ -1810,7 +1810,9 @@
       "detail": "A compact TeX Live that needs no admin rights. The core download is about 250 MB. Journal templates can add packages later, up to about 1 GB in total. Installing ahead of time makes system LaTeX available when you explicitly choose it.",
       "download": "Download TinyTeX (~250 MB)",
       "resume": "Resume download ({{size}} MB done)",
-      "update": "Update"
+      "update": "Update",
+      "removeTitle": "Remove TinyTeX",
+      "removeDescription": "Remove the TinyTeX that Oleafly downloaded and every package added to it? You can download it again later."
     },
     "typst": {
       "detail": "Ships with Oleafly, so there is nothing to set up. It needs a network connection only the first time a document imports an @preview package.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Move to the previous word part",
         "wordPartRight": "Move to the next word part",
         "toggleWordWrap": "Toggle word wrap",
-        "saveFile": "Save the file"
+        "saveFile": "Save the file",
+        "closeTab": "Close the tab"
       },
       "managed": "Managed by the editor"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Customize application shortcuts and review editor-native key combinations.",
     "reserved": {
-      "closeWindow": "Close window",
       "copy": "Copy",
       "cut": "Cut",
       "hide": "Hide app",

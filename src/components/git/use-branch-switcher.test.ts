@@ -20,7 +20,8 @@ vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => ({ runExternalProjectMutation: mocks.mutation }) },
 }));
 
-import { GIT_CHANGED_EVENT, switchBranch, useBranchSwitcher } from "./use-branch-switcher";
+import { GIT_CHANGED_EVENT } from "@/lib/source-control-events";
+import { switchBranch, useBranchSwitcher } from "./use-branch-switcher";
 
 const projectState = { projectId: "p1", generation: 4, changed_paths: [], deleted_paths: [] };
 

@@ -874,6 +874,6 @@
     "matches_other": "Matcher {{count}} steder i dette projekt.",
     "save": "Gem regel",
     "cancel": "Annuller",
-    "saved": "Reglen er gemt. Den tjekker nu hver fil i dette projekt."
+    "saved": "Reglen er gemt. Den tjekker nu hver LaTeX-fil i dette projekt."
   }
 }

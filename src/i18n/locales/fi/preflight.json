@@ -874,6 +874,6 @@
     "matches_other": "{{count}} osumaa tässä projektissa.",
     "save": "Tallenna sääntö",
     "cancel": "Peruuta",
-    "saved": "Sääntö tallennettiin. Se tarkistaa nyt jokaisen tämän projektin tiedoston."
+    "saved": "Sääntö tallennettiin. Se tarkistaa nyt jokaisen tämän projektin LaTeX-tiedoston."
   }
 }

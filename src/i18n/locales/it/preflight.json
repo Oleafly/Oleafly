@@ -902,6 +902,6 @@
     "matches_other": "Corrisponde a {{count}} punti di questo progetto.",
     "save": "Salva la regola",
     "cancel": "Annulla",
-    "saved": "Regola salvata. Ora controlla ogni file di questo progetto."
+    "saved": "Regola salvata. Ora controlla ogni file LaTeX di questo progetto."
   }
 }

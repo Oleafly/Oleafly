@@ -148,6 +148,8 @@ describe("TableImportDialog", () => {
     mocks.pick.mockResolvedValue("C:\\tables\\results.xlsx");
     render(<TableImportDialog />);
     expect(screen.getByLabelText("Label (optional)")).toHaveValue("tab:imported");
+    expect(screen.getByLabelText("Label (optional)")).toHaveAttribute("autocapitalize", "off");
+    expect(screen.getByLabelText("Label (optional)")).toHaveAttribute("autocorrect", "off");
     await choose();
     expect(screen.getByTestId("table-import-file")).toHaveTextContent(
       enEditor.tableImport.selectedSummary

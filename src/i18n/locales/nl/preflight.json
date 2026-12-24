@@ -874,6 +874,6 @@
     "matches_other": "Komt overeen op {{count}} plekken in dit project.",
     "save": "Regel opslaan",
     "cancel": "Annuleren",
-    "saved": "Regel opgeslagen. Hij controleert nu elk bestand in dit project."
+    "saved": "Regel opgeslagen. Hij controleert nu elk LaTeX-bestand in dit project."
   }
 }

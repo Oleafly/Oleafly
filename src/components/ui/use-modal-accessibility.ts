@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { modalCoordinator, visibleFocusable } from "@oleafly/templates/modal-coordinator";
+import { isFocusTrigger, lastConnectedFocus, lastInputWasKeys, watchFocusHistory } from "@/components/ui/focus-history";
 
 export { modalCoordinator as appModalCoordinator } from "@oleafly/templates/modal-coordinator";
 
@@ -56,9 +57,12 @@ export function useModalAccessibility<T extends HTMLElement>(
   const modalIdRef = useRef<symbol | null>(null);
   closeRef.current = onClose;
 
+  useEffect(watchFocusHistory, []);
+
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const workedIn = lastInputWasKeys() ? undefined : lastConnectedFocus(true);
     const modalId = modalCoordinator.add(previouslyFocused);
     modalIdRef.current = modalId;
     const frame = requestAnimationFrame(() => {
@@ -104,9 +108,11 @@ export function useModalAccessibility<T extends HTMLElement>(
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown, true);
+      const wasTop = modalCoordinator.isTop(modalId);
       const restore = modalCoordinator.remove(modalId);
       if (modalIdRef.current === modalId) modalIdRef.current = null;
-      if (restore) restore.focus({ preventScroll: true });
+      const backToWork = wasTop && workedIn?.isConnected && (!restore || isFocusTrigger(restore));
+      (backToWork ? workedIn : restore)?.focus({ preventScroll: true });
     };
   }, [open]);
 

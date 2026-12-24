@@ -1810,7 +1810,9 @@
       "detail": "Yönetici izni gerektirmeyen kompakt bir TeX Live. Temel indirme yaklaşık 250 MB'tır. Dergi şablonları sonradan paket ekleyebilir, toplamda yaklaşık 1 GB'a kadar. Önceden kurmak, sistem LaTeX'ini açıkça seçtiğinizde kullanılabilir kılar.",
       "download": "TinyTeX'i indir (~250 MB)",
       "resume": "İndirmeyi sürdür ({{size}} MB tamam)",
-      "update": "Güncelle"
+      "update": "Güncelle",
+      "removeTitle": "TinyTeX'i kaldır",
+      "removeDescription": "Oleafly'ın indirdiği TinyTeX ve ona eklenen tüm paketler kaldırılsın mı? Daha sonra yeniden indirebilirsiniz."
     },
     "typst": {
       "detail": "Oleafly ile birlikte gelir, kurulacak bir şey yoktur. Ağ bağlantısı yalnızca bir belge bir @preview paketini ilk kez içe aktardığında gerekir.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Sözcüğün önceki parçasına git",
         "wordPartRight": "Sözcüğün sonraki parçasına git",
         "toggleWordWrap": "Sözcük kaydırmayı aç/kapat",
-        "saveFile": "Dosyayı kaydet"
+        "saveFile": "Dosyayı kaydet",
+        "closeTab": "Sekmeyi kapat"
       },
       "managed": "Düzenleyici tarafından yönetilir"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Uygulama kısayollarını özelleştirin ve düzenleyiciye özgü tuş birleşimlerini gözden geçirin.",
     "reserved": {
-      "closeWindow": "Pencereyi kapat",
       "copy": "Kopyala",
       "cut": "Kes",
       "hide": "Uygulamayı gizle",

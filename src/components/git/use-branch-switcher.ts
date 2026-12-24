@@ -3,8 +3,7 @@ import type { GitWorkspaceSnapshot } from "@oleafly/backend-port";
 import { describeError } from "@/lib/app-error";
 import { gitCheckoutBranch, gitCreateBranch, gitWorkspaceSnapshot } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
-
-export const GIT_CHANGED_EVENT = "oleafly:git-changed";
+import { announceGitChange, GIT_CHANGED_EVENT } from "@/lib/source-control-events";
 
 export interface BranchList {
   readonly branches: readonly string[];
@@ -19,10 +18,6 @@ export interface BranchSwitcher {
   readonly error: string | null;
   readonly checkout: (branch: string) => Promise<boolean>;
   readonly create: (name: string) => Promise<boolean>;
-}
-
-export function announceGitChange(): void {
-  window.dispatchEvent(new CustomEvent(GIT_CHANGED_EVENT));
 }
 
 export function switchBranch(projectId: string, branch: string) {

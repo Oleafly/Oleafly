@@ -846,6 +846,6 @@
     "matches_other": "Khớp {{count}} chỗ trong dự án này.",
     "save": "Lưu quy tắc",
     "cancel": "Huỷ",
-    "saved": "Đã lưu quy tắc. Từ giờ nó kiểm tra mọi tệp trong dự án này."
+    "saved": "Đã lưu quy tắc. Từ giờ nó kiểm tra mọi tệp LaTeX trong dự án này."
   }
 }

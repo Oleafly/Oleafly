@@ -178,6 +178,25 @@ describe("language service hover", () => {
     expect(dom?.textContent).toBe("Markdown");
   });
 
+  it("renders a Typst hover's Markdown instead of showing its syntax", async () => {
+    const text = "#let station = 1\n#station";
+    activate(text, "main.typ");
+    client.requestHover.mockResolvedValueOnce({
+      contents: {
+        kind: "markdown",
+        value: "```typc\nlet station = 1;\n```\n\n---\n\nThe gauge station.\n\n### Sampled Values\n```typc\n1\n```",
+      },
+    });
+    const dom = await hoverDom(editor(text, []), text.lastIndexOf("station"));
+
+    expect(dom?.textContent).not.toContain("```");
+    expect(dom?.textContent).not.toContain("###");
+    expect(dom?.querySelector("hr")).not.toBeNull();
+    expect(dom?.querySelector("h3")?.textContent).toBe("Sampled Values");
+    expect([...(dom?.querySelectorAll("pre") ?? [])].map((node) => node.textContent?.trim())).toEqual(["let station = 1;", "1"]);
+    expect(dom?.textContent).toContain("The gauge station.");
+  });
+
   it("shows what a label points at as it is printed", async () => {
     const text = String.raw`\ref{sec:a}`;
     const read = async (contents: unknown, active?: string) => {

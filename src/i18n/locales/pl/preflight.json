@@ -930,6 +930,6 @@
     "matches_other": "Pasuje do {{count}} miejsca w tym projekcie.",
     "save": "Zapisz regułę",
     "cancel": "Anuluj",
-    "saved": "Reguła zapisana. Teraz sprawdza każdy plik w tym projekcie."
+    "saved": "Reguła zapisana. Teraz sprawdza każdy plik LaTeX w tym projekcie."
   }
 }

@@ -182,6 +182,7 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
   const findInput = literalField(document.createElement("input"));
   findInput.placeholder = t("search.find");
   findInput.setAttribute("aria-label", t("search.find"));
+  findInput.setAttribute("main-field", "true");
   findInput.value = q0.search;
 
   const caseBtn = btn("Aa", t("search.matchCase"), () => {
@@ -394,9 +395,12 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
       refresh();
     },
     update(u) {
-      if (u.docChanged || u.selectionSet || u.transactions.some((t) => t.effects.some((e) => e.is(setSearchQuery)))) {
-        refresh();
+      const queried = u.transactions.some((t) => t.effects.some((e) => e.is(setSearchQuery)));
+      if (queried) {
+        const search = getSearchQuery(u.state).search;
+        if (search !== findInput.value) findInput.value = search;
       }
+      if (u.docChanged || u.selectionSet || queried) refresh();
     },
   };
 }

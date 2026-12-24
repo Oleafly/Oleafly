@@ -1810,7 +1810,9 @@
       "detail": "Een compacte TeX Live die geen beheerdersrechten nodig heeft. De kerndownload is ongeveer 250 MB. Tijdschriftsjablonen kunnen later pakketten toevoegen, tot ongeveer 1 GB in totaal. Vooraf installeren zorgt dat systeem-LaTeX klaarstaat wanneer je die bewust kiest.",
       "download": "TinyTeX downloaden (~250 MB)",
       "resume": "Download hervatten ({{size}} MB klaar)",
-      "update": "Bijwerken"
+      "update": "Bijwerken",
+      "removeTitle": "TinyTeX weghalen",
+      "removeDescription": "De TinyTeX die Oleafly heeft gedownload weghalen, samen met alle pakketten die eraan zijn toegevoegd? Je kunt hem later opnieuw downloaden."
     },
     "typst": {
       "detail": "Komt met Oleafly mee, dus er valt niets in te stellen. Een netwerkverbinding is alleen nodig wanneer een document voor het eerst een @preview-pakket importeert.",
@@ -2917,7 +2919,8 @@
         "wordPartLeft": "Naar het vorige woorddeel",
         "wordPartRight": "Naar het volgende woorddeel",
         "toggleWordWrap": "Lange regels afbreken aan- of uitzetten",
-        "saveFile": "Het bestand opslaan"
+        "saveFile": "Het bestand opslaan",
+        "closeTab": "Tabblad sluiten"
       },
       "managed": "Beheerd door de editor"
     },
@@ -2934,7 +2937,6 @@
     },
     "intro": "Pas de sneltoetsen van de applicatie aan en bekijk de toetsencombinaties van de editor zelf.",
     "reserved": {
-      "closeWindow": "Venster sluiten",
       "copy": "Kopiëren",
       "cut": "Knippen",
       "hide": "App verbergen",

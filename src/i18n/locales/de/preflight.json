@@ -874,6 +874,6 @@
     "matches_other": "Trifft auf {{count}} Stellen in diesem Projekt zu.",
     "save": "Regel speichern",
     "cancel": "Abbrechen",
-    "saved": "Regel gespeichert. Sie prüft jetzt jede Datei in diesem Projekt."
+    "saved": "Regel gespeichert. Sie prüft jetzt jede LaTeX-Datei in diesem Projekt."
   }
 }

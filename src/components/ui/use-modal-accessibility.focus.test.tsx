@@ -9,6 +9,7 @@ const DIALOG_LABEL = "Dialog";
 const BACKDROP_LABEL = "Close";
 const NAME_LABEL = "Name";
 const SEARCH_LABEL = "Search";
+const EDITOR_LABEL = "Editor";
 
 function Dialog({
   onClose,
@@ -236,6 +237,47 @@ describe("modal focus handling", () => {
     runFrames();
     expect(screen.getByRole("dialog")).toHaveFocus();
 
+    fireEvent.click(screen.getByRole("button", { name: "Shut" }));
+    expect(opener).toHaveFocus();
+  });
+
+  it("goes back to the text the user was in when the mouse opened and closed it", () => {
+    render(
+      <>
+        <textarea aria-label={EDITOR_LABEL} />
+        <Toggle onClose={vi.fn()} />
+      </>,
+    );
+    const editor = screen.getByLabelText(EDITOR_LABEL);
+    const opener = screen.getByRole("button", { name: "Open" });
+    editor.focus();
+    fireEvent.pointerDown(opener);
+    opener.focus();
+    fireEvent.click(opener);
+    runFrames();
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Shut" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shut" }));
+    expect(editor).toHaveFocus();
+  });
+
+  it("keeps keyboard users on the control that opened it", () => {
+    render(
+      <>
+        <textarea aria-label={EDITOR_LABEL} />
+        <Toggle onClose={vi.fn()} />
+      </>,
+    );
+    const editor = screen.getByLabelText(EDITOR_LABEL);
+    const opener = screen.getByRole("button", { name: "Open" });
+    editor.focus();
+    opener.focus();
+    fireEvent.keyDown(opener, { key: "Enter" });
+    fireEvent.click(opener);
+    runFrames();
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Tab" });
     fireEvent.click(screen.getByRole("button", { name: "Shut" }));
     expect(opener).toHaveFocus();
   });

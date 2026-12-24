@@ -930,6 +930,6 @@
     "matches_other": "Odpovídá {{count}} míst v tomto projektu.",
     "save": "Uložit pravidlo",
     "cancel": "Zrušit",
-    "saved": "Pravidlo uloženo. Nyní kontroluje každý soubor v tomto projektu."
+    "saved": "Pravidlo uloženo. Nyní kontroluje každý soubor LaTeXu v tomto projektu."
   }
 }

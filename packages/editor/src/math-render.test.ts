@@ -94,6 +94,15 @@ describe("renderMathExpression", () => {
 });
 
 describe("renderMathSource", () => {
+  it("knows the macros a project defines, \\ensuremath included", () => {
+    expect(renderMathSource(String.raw`\etasq = .45`, false).status).toBe("error");
+    expect(renderMathSource(String.raw`\etasq = .45`, false).message).toContain("Undefined control sequence");
+    const macros = { "\\etasq": String.raw`\ensuremath{\eta_p^2}`, "\\vec": String.raw`\mathbf{#1}` };
+    expect(renderMathSource(String.raw`\etasq = .45`, false, macros).status).toBe("ready");
+    expect(renderMathSource(String.raw`\vec{x}`, false, macros).html).toContain("mathbf");
+    expect(renderMathSource(String.raw`\etasq = .45`, false, {}).status).toBe("error");
+  });
+
   it.each([
     ["eqnarray", String.raw`a &=& b \label{eq:a} \\ c &=& d`],
     ["eqnarray*", String.raw`a &=& b \\ c &=& d`],

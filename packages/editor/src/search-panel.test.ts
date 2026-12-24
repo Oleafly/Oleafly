@@ -55,6 +55,21 @@ function countText(): string {
 }
 
 describe("VS Code-style search panel", () => {
+  it("takes focus back from another find field when Find is used again while it is open", () => {
+    const editor = setup("alpha beta alpha");
+    const pdfFind = document.createElement("input");
+    document.body.append(pdfFind);
+    pdfFind.focus();
+    expect(document.activeElement).toBe(pdfFind);
+
+    editor.dispatch({ selection: { anchor: 6, head: 10 } });
+    expect(openSearchPanel(editor)).toBe(true);
+
+    const find = control<HTMLInputElement>("Find");
+    expect(document.activeElement).toBe(find);
+    expect(find.value).toBe("beta");
+  });
+
   it("keeps the find and replace fields literal, without autocorrect, capitals, spelling or autofill", () => {
     setup("Token");
     for (const label of ["Find", "Replace"]) {

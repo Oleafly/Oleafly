@@ -93,6 +93,7 @@ import { useEditorThemeId } from "@/hooks/use-editor-theme";
 import { builtInKey } from "@/lib/built-in-keys";
 import { editorAccessibility, editorAccessibleName } from "@/components/editor/cm/editor-a11y";
 import { vscodeKeymap } from "@/components/editor/cm/vscode-keymap";
+import { mathPreviewMacrosFromProject } from "@/components/editor/cm/math-preview-macros";
 
 function sourceProofreadingContextKey(
   projectId: string | null,
@@ -342,6 +343,8 @@ const TYPST_EXTENSIONS: Extension[] = [
   imagePasteExtension("typst"),
 ];
 
+const MATH_PREVIEW_MACROS = mathPreviewMacrosFromProject();
+
 const PROJECT_INTELLIGENCE_EXTENSIONS: Extension[] = [
   projectFileLinksExtension(),
   codeIntel(),
@@ -423,11 +426,11 @@ function pathExtensions(path: string | null): Extension[] {
   }
   const pathTools = /\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : [];
   if (/\.(?:tex|latex|ltx|sty|cls)$/i.test(path)) {
-    return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
+    return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, MATH_PREVIEW_MACROS, ...pathTools];
   }
   if (/\.typ$/i.test(path)) return [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
   if (/\.bib$/i.test(path)) return [...PROJECT_INTELLIGENCE_EXTENSIONS, bibCiteGutter()];
   return isMarkdownPath(path)
-    ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
+    ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, MATH_PREVIEW_MACROS, ...pathTools]
     : [...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
 }

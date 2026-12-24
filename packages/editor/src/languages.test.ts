@@ -15,6 +15,8 @@ describe("languageForPath", () => {
     "main.latex",
     "package.sty",
     "document.cls",
+    "figures/diagram.tikz",
+    "plots/curve.pgf",
     "notes.md",
     "notes.markdown",
     "paper.qmd",

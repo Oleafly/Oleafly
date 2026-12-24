@@ -902,6 +902,6 @@
     "matches_other": "Se potrivește cu {{count}} de locuri din acest proiect.",
     "save": "Salvează regula",
     "cancel": "Anulează",
-    "saved": "Regulă salvată. Acum verifică fiecare fișier din acest proiect."
+    "saved": "Regulă salvată. Acum verifică fiecare fișier LaTeX din acest proiect."
   }
 }

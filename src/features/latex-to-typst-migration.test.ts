@@ -567,6 +567,7 @@ describe("runLatexToTypstMigration", () => {
     { path: "main.aux", is_dir: false },
     { path: "main.pdf", is_dir: false },
     { path: ".git/config", is_dir: false },
+    { path: "project.json", is_dir: false },
   ];
   const binaries: Record<string, string> = {
     "figures/plot.png": bytesToBase64(new Uint8Array([137, 80, 78, 71])),
@@ -639,6 +640,7 @@ describe("runLatexToTypstMigration", () => {
     expect(read).not.toContain("main.aux");
     expect(read).not.toContain("main.pdf");
     expect(read).not.toContain(".git/config");
+    expect(read).not.toContain("project.json");
     expect(converted[0]).toMatchObject({ source: "latex", target: "typst", report: true });
     expect(created).toHaveLength(1);
     expect(created[0]).toMatchObject({ name: "Paper (Typst)", target: "typst", mainFile: "main.typ" });
