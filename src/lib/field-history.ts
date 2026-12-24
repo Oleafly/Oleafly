@@ -1,8 +1,10 @@
+import { pressedKey } from "@oleafly/editor/pressed-key";
+
 export type HistoryCommand = "undo" | "redo";
 
 export function historyCommand(event: KeyboardEvent): HistoryCommand | null {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) return null;
-  const key = event.key.toLowerCase();
+  const key = pressedKey(event);
   if (key === "z") return event.shiftKey ? "redo" : "undo";
   if (key === "y") return "redo";
   return null;

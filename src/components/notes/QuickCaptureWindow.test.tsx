@@ -183,7 +183,7 @@ describe("QuickCaptureWindow", () => {
     fireEvent.click(menuItem(strings.actions.copy));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("**Bold** idea"));
     expect(await screen.findByRole("status")).toHaveTextContent(enCommon.actions.copied);
-    actionsMenu();
+    press("ن", { code: "KeyK", ctrlKey: true });
     fireEvent.click(menuItem(strings.actions.discard));
     expect(editor().getText()).toBe("");
     expect(localStorage.getItem(DRAFT_KEY)).toBeNull();

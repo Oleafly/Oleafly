@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AnnotationCommentKit } from "@/components/preview/annotation-comment-kit";
@@ -35,6 +35,18 @@ describe("CommentComposer", () => {
     expect(field).not.toHaveAttribute("spellcheck");
     expect(screen.getByRole("button", { name: "Bold" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
+  });
+
+  it.each([
+    ["an English", "b", "i"],
+    ["a Persian", "ذ", "ه"],
+  ])("formats with Ctrl+B and Ctrl+I on %s keyboard", (_layout, bold, italic) => {
+    const field = compose({ initial: "note" }) as HTMLTextAreaElement;
+    field.setSelectionRange(0, 4);
+    fireEvent.keyDown(field, { key: bold, code: "KeyB", ctrlKey: true });
+    expect(field).toHaveValue("**note**");
+    fireEvent.keyDown(field, { key: italic, code: "KeyI", ctrlKey: true });
+    expect(field).not.toHaveValue("**note**");
   });
 
   it("lets the host put its own buttons in the row, or take the row away", () => {

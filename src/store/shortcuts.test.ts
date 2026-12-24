@@ -333,6 +333,12 @@ describe("shortcut bindings", () => {
       expect(matchesShortcut(keyboard("о", { code: "KeyJ", metaKey: true }), askAgent)).toBe(false);
       expect(matchesShortcut(keyboard("о", { code: "KeyJ" }), askAgent)).toBe(false);
       expect(bindingFromEvent(russian)).toEqual({ key: "j", mod: true, shift: false, alt: false });
+      const lamAlef = keyboard("Unidentified", { code: "KeyB", ctrlKey: true });
+      expect(matchesShortcut(lamAlef, { key: "b", mod: true })).toBe(true);
+      expect(bindingFromEvent(lamAlef)).toEqual({ key: "b", mod: true, shift: false, alt: false });
+      expect(bindingFromEvent(keyboard("Unidentified", { code: "Lang1", ctrlKey: true }))).toBeNull();
+      const persianBracket = keyboard("]", { code: "KeyO", keyCode: 79, ctrlKey: true, shiftKey: true });
+      expect(matchesShortcut(persianBracket, { key: "o", mod: true, shift: true })).toBe(true);
       expect(
         matchesShortcut(keyboard("о", { code: "KeyJ", ctrlKey: true, altKey: true, getModifierState: altGraph }), {
           key: "j",

@@ -1,3 +1,4 @@
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, AtSign, Bold, Code, Italic, List, type LucideIcon, Strikethrough } from "lucide-react";
 import { useAutoSizeTextarea } from "@/components/ai/use-auto-size-textarea";
@@ -325,9 +326,10 @@ export function CommentComposer({
       void submit();
       return;
     }
-    if (formatting && command && !event.shiftKey && !event.altKey && (event.key === "b" || event.key === "i")) {
+    const letter = pressedKey(event);
+    if (formatting && command && !event.shiftKey && !event.altKey && (letter === "b" || letter === "i")) {
       event.preventDefault();
-      format(event.key === "b" ? "bold" : "italic");
+      format(letter === "b" ? "bold" : "italic");
       return;
     }
     if (event.key === "Escape" && onCancel) {

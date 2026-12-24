@@ -10,7 +10,9 @@ import { stubRangeGeometry } from "./test-geometry";
 import { deletedLineDirection } from "./text-direction";
 import { editorTheme } from "./theme";
 import { loadTypstParser } from "./typst";
+import { atomicDecorations } from "./visual/atomic-decorations";
 import { visualModeActive } from "./visual/facets";
+import { typstAtomicDecorations } from "./visual/typst/field";
 
 let view: EditorView | null = null;
 
@@ -85,6 +87,42 @@ describe("textDirection", () => {
     expect(directions(open("visual.tex", heading))).toEqual(["ltr"]);
     view?.destroy();
     expect(directions(open("visual.tex", heading, visualModeActive.of(true)))).toEqual(["rtl"]);
+  });
+
+  it("keeps the preamble as in Code view where Visual view shows its commands", () => {
+    const doc = [
+      String.raw`\documentclass{article}`,
+      String.raw`\title{مقاله}`,
+      String.raw`\author{سارا}`,
+      String.raw`\begin{document}`,
+      String.raw`\section{مقدمه}`,
+      "متن",
+      String.raw`\end{document}`,
+    ].join("\n");
+    const editor = open("visual.tex", doc, [visualModeActive.of(true), atomicDecorations]);
+    const sides = () =>
+      Object.fromEntries(
+        [...editor.contentDOM.querySelectorAll<HTMLElement>(".cm-line")].map((line) => [
+          /\p{Script=Arabic}+/u.exec(line.textContent ?? "")?.[0] ?? line.textContent,
+          line.dir || "ltr",
+        ]),
+      );
+    editor.dispatch({ selection: { anchor: doc.indexOf("مقاله") } });
+    expect(sides()).toMatchObject({ مقاله: "ltr", سارا: "ltr", مقدمه: "rtl", متن: "rtl" });
+
+    const opening = String.raw`\begin{document}`;
+    const from = editor.state.doc.toString().indexOf(opening);
+    editor.dispatch({ changes: { from, insert: "\\date{امروز}\n" } });
+    expect(sides()).toMatchObject({ مقاله: "ltr", سارا: "ltr", امروز: "ltr", مقدمه: "rtl", متن: "rtl" });
+  });
+
+  it("keeps the Typst settings as in Code view where Visual view shows them", () => {
+    const doc = "#set document(title: [مقاله])\n\n#strong[مقدمه]\n";
+    const editor = open("main.typ", doc, [visualModeActive.of(true), typstAtomicDecorations]);
+    editor.dispatch({ selection: { anchor: 3 } });
+    expect(editor.contentDOM.querySelector(".ofl-visual-preamble-line")?.textContent).toContain("#set document");
+    expect(directions(editor)[0]).toBe("ltr");
+    expect(directions(editor)[2]).toBe("rtl");
   });
 
   it("reads BibTeX fields as code and keeps their values the right way round", () => {

@@ -1,3 +1,4 @@
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import type { Editor } from "@tiptap/core";
 import { type RefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,14 +19,13 @@ import {
   setNoteFindQuery,
 } from "./note-find";
 
-const PRINTABLE_ASCII = /^[\x20-\x7e]$/;
 const GLYPHS = { matchCase: "Aa", wholeWord: "ab", regexp: ".*", preserveCase: "AB" } as const;
 const SEED_LIMIT = 100;
 
 export function isFindKey(event: KeyboardEvent): boolean {
   const primary = isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
   if (!primary || event.altKey || event.shiftKey) return false;
-  return event.key.toLowerCase() === "f" || (event.code === "KeyF" && !PRINTABLE_ASCII.test(event.key));
+  return pressedKey(event) === "f";
 }
 
 function selectionSeed(editor: Editor): string {

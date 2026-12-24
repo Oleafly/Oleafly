@@ -131,6 +131,15 @@ describe("Start dictation", () => {
     expect(mocks.release).toHaveBeenCalledTimes(1);
   });
 
+  it("stops when a letter is let go on a keyboard layout of another script", async () => {
+    useShortcutStore.setState((state) => ({ bindings: { ...state.bindings, startDictation: { key: "k", ctrl: true } } }));
+    mocks.request.mockReturnValue(true);
+    mocks.hold = true;
+    press({ key: "ن", code: "KeyK", ctrlKey: true });
+    press({ key: "ن", code: "KeyK", ctrlKey: true }, "keyup");
+    await vi.waitFor(() => expect(mocks.release).toHaveBeenCalledTimes(1));
+  });
+
   it("leaves a key alone that something else already handled", () => {
     useShortcutStore.setState((state) => ({ bindings: { ...state.bindings, startDictation: BINDING } }));
     const event = new KeyboardEvent("keydown", { key: "F8", cancelable: true });

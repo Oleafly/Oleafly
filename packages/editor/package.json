@@ -24,6 +24,7 @@
     "./CodeMirrorEditor": "./src/CodeMirrorEditor.tsx",
     "./sticky-scroll": "./src/sticky-scroll.ts",
     "./late-keys": "./src/late-keys.ts",
+    "./pressed-key": "./src/pressed-key.ts",
     "./emacs-mode": "./src/emacs-mode.ts",
     "./visual": "./src/visual/index.ts",
     "./visual/appearance": "./src/visual/appearance.ts",

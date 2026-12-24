@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On macOS and Linux, right-to-left text typed while the editor is busy stays in order. A letter could land at the start of the line.
 - Selecting part of a right-to-left line no longer highlights text beside it that isn't selected.
 - Letter spacing no longer pulls joined Arabic letters apart.
+- Ctrl+B and Ctrl+I (Cmd on a Mac) work in the source editor while a Persian, Arabic, Hebrew, Russian or other non-Latin keyboard layout is on. So do bold and italic in comments, undo and redo in forms and diagrams, find and rotate in the PDF, the PDF review keys, copy and paste in the terminal, and the actions menu in quick capture.
 - With spelling and grammar both off, the editor now marks the line a failed compile points at, and clears the mark once the document compiles. Before, neither showed until you typed. A Preflight mark also goes away as soon as you ignore the finding or turn off Preflight hints.
 - The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
 

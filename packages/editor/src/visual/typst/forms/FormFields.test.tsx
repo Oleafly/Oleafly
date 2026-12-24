@@ -354,7 +354,7 @@ describe("form field keys and focus", () => {
     expect(onHistory).toHaveBeenLastCalledWith("undo");
     fireEvent.change(heading, { target: { value: "typed" } });
     expect(heading.hasAttribute("data-ofl-form-draft")).toBe(true);
-    fireEvent.keyDown(heading, { key: "z", metaKey: true });
+    fireEvent.keyDown(heading, { key: "ظ", code: "KeyZ", metaKey: true });
     expect(execCommand).toHaveBeenLastCalledWith("undo");
     expect(onHistory).toHaveBeenCalledOnce();
     fireEvent.keyDown(screen.getByLabelText("Tone"), { key: "z", ctrlKey: true, shiftKey: true });

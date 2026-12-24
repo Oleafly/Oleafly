@@ -4,6 +4,7 @@ import { activeViews, FIRST_GROUP } from "@oleafly/workspace/groups";
 import { DragMark } from "@oleafly/workspace/DragMark";
 import type { Rect } from "@oleafly/workspace/geometry";
 import { createEditorStateCache } from "@oleafly/editor/CodeMirrorEditor";
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
@@ -180,7 +181,7 @@ export function Editor() {
       if (!el?.closest(".cm-editor")) return;
       if (inWidgetControl(el)) return;
       const { activePath: path, engine, engineLoaded } = useFilesStore.getState();
-      const key = e.key.toLowerCase();
+      const key = pressedKey(e);
       const action = FORMATTING_SHORTCUTS.get(key);
       if (!action) return;
       const f = formattingForPath(engine, engineLoaded, path, action);

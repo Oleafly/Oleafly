@@ -420,6 +420,8 @@ describe("undo and redo", () => {
     expect(lastModel(changed).nodes[0].label).toBe("Changed");
     fireEvent.keyDown(document.body, { key: "z", ctrlKey: true, shiftKey: true });
     expect(changed).toHaveBeenCalledTimes(2);
+    expect(fireEvent.keyDown(document.body, { key: "ظ", code: "KeyZ", ctrlKey: true })).toBe(false);
+    expect(lastModel(changed).nodes[0].label).toBe("Original");
   });
 
   it("folds quick successive edits into one undo step", () => {

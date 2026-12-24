@@ -1,4 +1,5 @@
 import { renderMathExpression } from "@oleafly/editor/math-render";
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { isTauri } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -276,7 +277,7 @@ export function QuickCaptureWindow({ bridge = desktopBridge }: Readonly<{ bridge
         void submit(event.shiftKey ? "today" : "new", true);
         return;
       }
-      if (event.key.toLowerCase() === "k" && !event.shiftKey) {
+      if (pressedKey(event) === "k" && !event.shiftKey) {
         event.preventDefault();
         event.stopPropagation();
         setMenuOpen((open) => !open);

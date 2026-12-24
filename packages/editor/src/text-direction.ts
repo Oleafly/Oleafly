@@ -13,12 +13,13 @@ import {
   type Transaction,
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, Direction, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import type { SyntaxNode } from "@lezer/common";
 import { hasRtlText, type TextDirection } from "@oleafly/latex/text-direction";
 import { bidiView } from "./bidi-view";
 import { latexIgnoredRangesIn } from "./latex-lexical";
 import { type Isolate, type MarkupSyntax, readMarkupLine } from "./markup-direction";
 import { markRtlText, wrapText } from "./rtl-text";
-import { visualModeActive } from "./visual/facets";
+import { visualModeActive, visualPreambleEnd } from "./visual/facets";
 
 const BLANK_LOOKBACK_LINES = 100;
 const MAX_REDRAWS = 3;
@@ -81,18 +82,23 @@ function inVerbatimEnvironment(state: EditorState, lineFrom: number, at: number)
   );
 }
 
+function surroundingsFrom(node: SyntaxNode, lineFrom: number): Surroundings | null {
+  if (PROSE_NODES.has(node.name)) return "text";
+  if (node.from >= lineFrom) return null;
+  if (VERBATIM_NODES.has(node.name)) return "verbatim";
+  return CODE_NODES.has(node.name) ? "code" : null;
+}
+
 function surroundings(state: EditorState, syntax: MarkupSyntax, lineFrom: number, at: number): Surroundings {
   if (syntax === "bibtex") return "text";
   if (syntax === "latex" && inVerbatimEnvironment(state, lineFrom, at)) return "verbatim";
-  let node = syntaxTree(state).resolveInner(at, 1);
-  if (node.name === "math") return MATH_OPENING.test(state.sliceDoc(at, at + 2)) ? "text" : "code";
-  for (;;) {
-    if (PROSE_NODES.has(node.name)) return "text";
-    if (node.from < lineFrom && VERBATIM_NODES.has(node.name)) return "verbatim";
-    if (node.from < lineFrom && CODE_NODES.has(node.name)) return "code";
-    if (!node.parent) return "text";
-    node = node.parent;
+  const innermost = syntaxTree(state).resolveInner(at, 1);
+  if (innermost.name === "math") return MATH_OPENING.test(state.sliceDoc(at, at + 2)) ? "text" : "code";
+  for (let node: SyntaxNode | null = innermost; node; node = node.parent) {
+    const found = surroundingsFrom(node, lineFrom);
+    if (found) return found;
   }
+  return "text";
 }
 
 interface DirectedLine {
@@ -109,7 +115,7 @@ function directedLine(state: EditorState, syntax: MarkupSyntax, line: Line): Dir
   if (within === "verbatim") return { direction: "ltr", isolates: NO_ISOLATES };
   const read = readMarkupLine(line.text, syntax, {
     code: within === "code",
-    argumentsAreText: state.facet(visualModeActive),
+    argumentsAreText: state.facet(visualModeActive) && line.from >= state.facet(visualPreambleEnd),
   });
   return read.direction && { direction: read.direction, isolates: read.isolates(read.direction) };
 }
@@ -215,6 +221,7 @@ class DirectionPlugin {
       update.viewportChanged ||
       syntaxTree(update.state) !== syntaxTree(update.startState) ||
       update.state.facet(visualModeActive) !== update.startState.facet(visualModeActive) ||
+      update.state.facet(visualPreambleEnd) !== update.startState.facet(visualPreambleEnd) ||
       update.transactions.some((transaction) => transaction.effects.some((effect) => effect.is(commandsRewrapped)))
     ) {
       this.decorations = directionDecorations(update.view, this.syntax, this.wrapped);
