@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Copy, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  closeDialogThen,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -200,8 +201,7 @@ export function TableImportDialog() {
     }
     const tableSource = source();
     if (!tableSource) return;
-    setOpen(false);
-    insertAtCursor(`\n${tableSource}\n`);
+    closeDialogThen(() => setOpen(false), () => insertAtCursor(`\n${tableSource}\n`));
     toast.success(
       tableContext.target === "typst"
         ? t(($) => $.editor.tableImport.insertedTypst)
@@ -240,8 +240,7 @@ export function TableImportDialog() {
       setError(t(($) => $.editor.tableImport.activeChangedInsert));
       return;
     }
-    setOpen(false);
-    insertAtCursor(`\n${tableSource}\n`);
+    closeDialogThen(() => setOpen(false), () => insertAtCursor(`\n${tableSource}\n`));
     toast.success(
       context.target === "typst"
         ? t(($) => $.editor.tableImport.insertedLinked, { path: plan.dataPath })

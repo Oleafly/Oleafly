@@ -1,4 +1,5 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { InsideModal, useInsideModalShell } from "@/components/ui/modal-shell-context";
@@ -19,6 +20,11 @@ function Dialog({
       <DialogPrimitive.Root open={open} modal={modal} {...props} />
     </DialogLayerContext.Provider>
   );
+}
+
+function closeDialogThen(close: () => void, then: () => void): void {
+  flushSync(close);
+  then();
 }
 
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -50,7 +56,7 @@ const DialogContent = React.forwardRef<
     overlayClassName?: string;
     closeDisabled?: boolean;
   }
->(({ className, overlayClassName, closeDisabled, children, onEscapeKeyDown, onInteractOutside, onOpenAutoFocus, ...props }, ref) => {
+>(({ className, overlayClassName, closeDisabled, children, onEscapeKeyDown, onInteractOutside, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const covered = React.useContext(DialogLayerContext);
   const aboveShell = useInsideModalShell() && "z-[120]";
   return (
@@ -63,6 +69,11 @@ const DialogContent = React.forwardRef<
           if (event.defaultPrevented || !(event.currentTarget instanceof HTMLElement)) return;
           event.preventDefault();
           initialFocusTarget(event.currentTarget).focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          const active = document.activeElement;
+          if (active instanceof HTMLElement && active !== document.body && active.isConnected) event.preventDefault();
         }}
         onEscapeKeyDown={(event) => {
           onEscapeKeyDown?.(event);
@@ -131,6 +142,7 @@ const DialogDescription = React.forwardRef<
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
 export {
+  closeDialogThen,
   Dialog,
   DialogPortal,
   DialogOverlay,

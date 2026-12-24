@@ -1146,6 +1146,13 @@ dialogs. Its `layer` prop picks one of three stacking levels: `dialog` for
 most dialogs, `raised` for one that opens over Settings, and `nested` for a
 dialog opened from inside another.
 
+A dialog that writes into the editor closes before it writes.
+`closeDialogThen(close, insert)` from `ui/dialog.tsx` closes it straight away,
+so its focus trap lets go, and then runs the insert, which leaves the caret or
+the selection in the focused editor. A closing `DialogContent` never takes the
+focus back from an element that has it by then, so the editor keeps it. Insert
+figure and Import table work this way.
+
 Select lists, dropdown menus, context menus and popovers render in a portal at
 `z-[130]`, above every modal level, so one opened from inside a dialog always
 shows. Don't pass a `z-` class to them.
