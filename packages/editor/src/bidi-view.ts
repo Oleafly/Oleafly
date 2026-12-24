@@ -1,4 +1,4 @@
-import { EditorSelection, type Extension, type Line, type SelectionRange } from "@codemirror/state";
+import { EditorSelection, type Line, type SelectionRange } from "@codemirror/state";
 import { EditorView, ViewPlugin } from "@codemirror/view";
 import { hasRtlText } from "@oleafly/latex/text-direction";
 
@@ -100,4 +100,4 @@ class BidiView {
   }
 }
 
-export const bidiView: Extension = ViewPlugin.fromClass(BidiView);
+export const bidiView: ViewPlugin<BidiView> = ViewPlugin.fromClass(BidiView);

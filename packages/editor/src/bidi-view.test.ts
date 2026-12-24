@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { EditorSelection, EditorState } from "@codemirror/state";
-import { Direction, EditorView } from "@codemirror/view";
+import { EditorSelection, EditorState, type Extension } from "@codemirror/state";
+import { Decoration, Direction, EditorView, WidgetType } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bidiView } from "./bidi-view";
 import { rtlText } from "./rtl-text";
@@ -90,22 +90,46 @@ describe("bidiView", () => {
     editor.destroy();
   });
 
-  it.each([
-    ["after a marked word", "سلام دنیا", 9, "سلام دنیا"],
-    ["after text that is not marked", "سلام x", 6, " x"],
-  ])("keeps the browser's caret in the text %s", (_name, doc, at, text) => {
+  /** Puts the browser's caret where CodeMirror leaves it after a redraw: beside the last element. */
+  function caretAfterRedraw(doc: string, extensions: Extension = []): Selection {
     const editor = new EditorView({
       parent: document.body,
-      state: EditorState.create({ extensions: [EditorView.perLineTextDirection.of(true), rtlText, bidiView] }),
+      state: EditorState.create({
+        doc,
+        selection: { anchor: doc.length },
+        extensions: [EditorView.perLineTextDirection.of(true), rtlText, bidiView, extensions],
+      }),
     });
     view = editor;
     editor.focus();
-    editor.dispatch({ changes: { from: 0, insert: doc }, selection: { anchor: at } });
-    const selection = document.getSelection();
-    expect(selection?.focusNode?.nodeType).toBe(Node.TEXT_NODE);
-    expect(selection?.focusNode?.nodeValue).toBe(text);
-    expect(selection?.focusOffset).toBe(text.length);
-    expect(editor.posAtDOM(selection?.focusNode as Node, selection?.focusOffset)).toBe(at);
+    const line = editor.contentDOM.querySelector(".cm-line") as HTMLElement;
+    const selection = document.getSelection() as Selection;
+    selection.collapse(line, line.childNodes.length);
+    editor.plugin(bidiView)?.docViewUpdate(editor);
+    return selection;
+  }
+
+  it.each([
+    ["a marked word", "سلام دنیا", "سلام دنیا"],
+    ["plain text in a right-to-left line", "سلام x", " x"],
+  ])("moves the browser's caret into %s", (_name, doc, text) => {
+    const { focusNode, focusOffset } = caretAfterRedraw(doc);
+    expect([focusNode?.nodeType, focusNode?.nodeValue, focusOffset]).toEqual([Node.TEXT_NODE, text, text.length]);
+  });
+
+  it("leaves the browser's caret alone in left-to-right lines and behind widgets", () => {
+    expect(caretAfterRedraw("plain").focusNode?.nodeName).toBe("DIV");
+    view?.destroy();
+    class Chip extends WidgetType {
+      toDOM() {
+        const chip = document.createElement("span");
+        chip.append(document.createElement("b"));
+        chip.firstElementChild?.append("chip");
+        return chip;
+      }
+    }
+    const chip = EditorView.decorations.of(Decoration.set(Decoration.replace({ widget: new Chip() }).range(5, 6)));
+    expect(caretAfterRedraw("سلام x", chip).focusNode?.nodeName).toBe("DIV");
   });
 
   it("hands the view back unchanged", () => {
