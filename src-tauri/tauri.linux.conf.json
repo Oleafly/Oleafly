@@ -24,7 +24,7 @@
           "/usr/share/mime/packages/oleafly.xml": "linux/oleafly.mime.xml"
         },
         "desktopTemplate": "linux/main.desktop",
-        "depends": ["libasound2"],
+        "depends": ["libasound2t64 | libasound2"],
         "section": "editors"
       },
       "rpm": {

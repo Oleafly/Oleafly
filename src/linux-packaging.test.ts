@@ -105,6 +105,10 @@ describe("Linux packaging", () => {
     expect(read("src-tauri/src/window_frame.rs")).toContain("dataset.windowCorners");
   });
 
+  it("asks for the real ALSA library first, since apt can meet libasound2 with an OSS stand-in the app can't start on", () => {
+    expect(linux.bundle.linux.deb.depends).toEqual(["libasound2t64 | libasound2"]);
+  });
+
   it("fills in the package description shown before installing", () => {
     expect(linux.bundle.shortDescription.length).toBeLessThanOrEqual(80);
     expect(linux.bundle.longDescription.length).toBeGreaterThan(100);
