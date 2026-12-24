@@ -149,11 +149,12 @@ pub enum SearchKey {
     Exa(String),
     Perplexity(String),
     Parallel(String),
+    Firecrawl(String),
 }
 
 type SearchConnector = (&'static str, fn(String) -> SearchKey);
 
-const SEARCH_CONNECTORS: [SearchConnector; 7] = [
+const SEARCH_CONNECTORS: [SearchConnector; 8] = [
     ("brave-search", SearchKey::Brave),
     ("tavily", SearchKey::Tavily),
     ("serper", SearchKey::Serper),
@@ -161,6 +162,7 @@ const SEARCH_CONNECTORS: [SearchConnector; 7] = [
     ("exa", SearchKey::Exa),
     ("perplexity-search", SearchKey::Perplexity),
     ("parallel", SearchKey::Parallel),
+    ("firecrawl", SearchKey::Firecrawl),
 ];
 
 impl SearchKey {

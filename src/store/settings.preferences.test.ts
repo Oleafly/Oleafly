@@ -49,6 +49,7 @@ describe("on/off preferences", () => {
     ["setTypstInlayHints", "typstInlayHints", "oleafly.typst.inlayHints"],
     ["setTypstLint", "typstLint", "oleafly.typst.lint"],
     ["setHoverPreview", "hoverPreview", "oleafly.hoverPreview"],
+    ["setPdfSyncByDefault", "pdfSyncByDefault", "oleafly.pdfSyncByDefault"],
     ["setTerminalCursorBlink", "terminalCursorBlink", "oleafly.terminal.cursorBlink"],
     ["setTerminalStartWithProject", "terminalStartWithProject", "oleafly.terminal.startWithProject"],
     ["setOpenInTree", "openInTree", "oleafly.openInTree"],
@@ -77,6 +78,12 @@ describe("on/off preferences", () => {
     expect((await reload({})).pdfReview).toBe(true);
     expect((await reload({ "oleafly.pdfReview": "0" })).pdfReview).toBe(false);
     expect((await reload({ "oleafly.pdfReview": "1" })).pdfReview).toBe(true);
+  });
+
+  it("leaves PDF sync off in new projects until a saved choice says otherwise", async () => {
+    expect((await reload({})).pdfSyncByDefault).toBe(false);
+    expect((await reload({ "oleafly.pdfSyncByDefault": "0" })).pdfSyncByDefault).toBe(false);
+    expect((await reload({ "oleafly.pdfSyncByDefault": "1" })).pdfSyncByDefault).toBe(true);
   });
 
   it("keeps AI completions off and on the default model until chosen", async () => {

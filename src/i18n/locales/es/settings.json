@@ -1205,6 +1205,35 @@
         "label": "Revisión del PDF",
         "description": "Anota el PDF compilado: selecciona texto o arrastra un recuadro alrededor de una ecuación o figura y escribe un comentario. Envía tus anotaciones al asistente con las líneas de la fuente a las que apuntan. Las anotaciones se quedan en este equipo. También puedes aceptar o revertir cada cambio que haga el asistente."
       },
+      "sync": {
+        "title": "PDF en la carpeta del proyecto",
+        "byDefault": {
+          "label": "Sincronizar PDF al compilar de forma predeterminada",
+          "description": "Cada proyecto que creas o importas guarda su PDF en la carpeta del proyecto y lo actualiza después de cada compilación correcta. Para cambiar un solo proyecto, usa Exportar en la barra de herramientas de la vista previa."
+        },
+        "existing": {
+          "label": "Proyectos existentes",
+          "checking": "Comprobando tus proyectos…",
+          "none": "Todavía no tienes proyectos.",
+          "allOn": "Sincronizar PDF al compilar está activado en todos los proyectos.",
+          "allOff": "Sincronizar PDF al compilar está desactivado en todos los proyectos.",
+          "some": "Activado en {{enabled}} de {{total}} proyectos.",
+          "turnOn": "Activar en todos",
+          "turnOff": "Desactivar en todos",
+          "loadFailed": "No se pudieron comprobar tus proyectos.",
+          "saveFailed": "No se pudieron cambiar tus proyectos.",
+          "failed": "Algunos proyectos no se cambiaron: {{names}}. Comprueba que sus carpetas estén disponibles e inténtalo de nuevo.",
+          "more": "{{names}} y {{number}} más"
+        },
+        "confirmOn": {
+          "title": "¿Activar Sincronizar PDF al compilar en todos los proyectos?",
+          "description": "Después de la próxima compilación, cada proyecto guarda su PDF en su propia carpeta. Eso incluye las carpetas que abriste desde tu ordenador. Puedes desactivarlo en cualquier proyecto."
+        },
+        "confirmOff": {
+          "title": "¿Desactivar Sincronizar PDF al compilar en todos los proyectos?",
+          "description": "Oleafly deja de actualizar los PDF de las carpetas de tus proyectos. Los PDF que ya están ahí se quedan."
+        }
+      },
       "html": {
         "title": "Vista previa de páginas web",
         "darkMode": {
@@ -3410,7 +3439,7 @@
     "keyRemoved": "Clave de {{name}} API quitada",
     "keySaveFailed": "No se pudo guardar la clave de {{name}} API.",
     "keySaved": "Clave de {{name}} API guardada",
-    "providerDescription": "Automático usa la primera clave guardada en este orden: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automático usa la primera clave guardada en este orden: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Proveedor de búsqueda web",
     "providerSaveFailed": "No se pudo cambiar el proveedor de búsqueda web.",
     "title": "Búsqueda web"

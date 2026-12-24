@@ -997,6 +997,9 @@ impl AcpRuntime {
             &options.project_id,
             crate::trust::Capability::ExternalAgents,
         )?;
+        if options.parent_session_id.is_none() {
+            crate::app_usage::agent_session(&options.agent_id);
+        }
         if options.allowed_paths.is_some() && options.task_id.is_none() {
             return Err("An isolated ACP session needs a research task ID.".into());
         }

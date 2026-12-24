@@ -765,6 +765,6 @@
   "webSearch": {
     "automatic": "Option in the web search provider list. Oleafly then uses the first saved key.",
     "docsLink": "Link text. {{name}} is a product name such as Tavily or Brave Search. Keep the placeholder.",
-    "providerDescription": "Brave, Tavily, Serper, Keenable, Exa, Perplexity and Parallel are product names, keep them unchanged."
+    "providerDescription": "Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel and Firecrawl are product names, keep them unchanged."
   }
 }

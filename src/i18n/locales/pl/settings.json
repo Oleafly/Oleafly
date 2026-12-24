@@ -1215,6 +1215,35 @@
         "label": "Przegląd PDF",
         "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Każdą zmianę wprowadzoną przez asystenta możesz też przyjąć lub wycofać."
       },
+      "sync": {
+        "title": "PDF w folderze projektu",
+        "byDefault": {
+          "label": "Domyślnie synchronizuj PDF przy kompilacji",
+          "description": "Każdy projekt, który utworzysz lub zaimportujesz, zapisuje swój PDF w folderze projektu i aktualizuje go po każdej udanej kompilacji. Pojedynczy projekt zmienisz przyciskiem Eksportuj na pasku narzędzi podglądu."
+        },
+        "existing": {
+          "label": "Istniejące projekty",
+          "checking": "Sprawdzanie projektów…",
+          "none": "Nie masz jeszcze żadnych projektów.",
+          "allOn": "Synchronizacja PDF przy kompilacji jest włączona we wszystkich projektach.",
+          "allOff": "Synchronizacja PDF przy kompilacji jest wyłączona we wszystkich projektach.",
+          "some": "Włączona w {{enabled}} z {{total}} projektów.",
+          "turnOn": "Włącz dla wszystkich",
+          "turnOff": "Wyłącz dla wszystkich",
+          "loadFailed": "Nie udało się sprawdzić projektów.",
+          "saveFailed": "Nie udało się zmienić projektów.",
+          "failed": "Niektóre projekty nie zostały zmienione: {{names}}. Sprawdź, czy ich foldery są dostępne, i spróbuj ponownie.",
+          "more": "{{names}} i jeszcze {{number}}"
+        },
+        "confirmOn": {
+          "title": "Włączyć synchronizację PDF przy kompilacji we wszystkich projektach?",
+          "description": "Po następnej kompilacji każdy projekt zapisze swój PDF we własnym folderze. Dotyczy to też folderów otwartych z komputera. W każdym projekcie możesz ją z powrotem wyłączyć."
+        },
+        "confirmOff": {
+          "title": "Wyłączyć synchronizację PDF przy kompilacji we wszystkich projektach?",
+          "description": "Oleafly przestanie aktualizować pliki PDF w folderach projektów. Pliki PDF, które już tam są, zostaną."
+        }
+      },
       "html": {
         "title": "Podgląd stron internetowych",
         "darkMode": {
@@ -3442,7 +3471,7 @@
     "keyRemoved": "Usunięto klucz {{name}} API",
     "keySaveFailed": "Nie udało się zapisać klucza {{name}} API.",
     "keySaved": "Zapisano klucz {{name}} API",
-    "providerDescription": "Automatycznie używany jest pierwszy zapisany klucz w tej kolejności: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatycznie używany jest pierwszy zapisany klucz w tej kolejności: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Dostawca wyszukiwania w sieci",
     "providerSaveFailed": "Nie udało się zmienić dostawcy wyszukiwania w sieci.",
     "title": "Wyszukiwanie w sieci"

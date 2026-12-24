@@ -778,6 +778,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.pdf.darkMode", "pdfDarkMode", pdfDarkModeValue),
   pref("appearance.pdf.webPageDarkMode", "htmlDarkMode", pdfDarkModeValue),
   pref("appearance.pdf.hoverPreview", "hoverPreview", bool),
+  pref("appearance.pdf.syncOnCompileByDefault", "pdfSyncByDefault", bool),
 
   pref("appearance.files.projectLayout", "homeProjectLayout", oneOf(["grid", "list"] as const)),
   pref("appearance.files.defaultLayout", "defaultView", oneOf(LAYOUT_PRESETS)),

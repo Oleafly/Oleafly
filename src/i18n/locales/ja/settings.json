@@ -1185,6 +1185,35 @@
         "label": "PDF レビュー",
         "description": "コンパイルした PDF に注釈を付けます。テキストを選択するか、数式や図を枠で囲んでコメントを書きます。注釈は、指しているソースの行と一緒にアシスタントに送れます。注釈はこのコンピューターにだけ保存されます。アシスタントによる変更を 1 つずつ採用したり元に戻したりすることもできます。"
       },
+      "sync": {
+        "title": "プロジェクトフォルダーの PDF",
+        "byDefault": {
+          "label": "既定でコンパイル時に PDF を同期",
+          "description": "作成または読み込んだすべてのプロジェクトで、PDF をプロジェクトフォルダーに保存し、コンパイルに成功するたびに更新します。プロジェクトごとに変えるには、プレビューのツールバーの「書き出す」を使います。"
+        },
+        "existing": {
+          "label": "既存のプロジェクト",
+          "checking": "プロジェクトを確認しています…",
+          "none": "まだプロジェクトがありません。",
+          "allOn": "「コンパイル時に PDF を同期」は、すべてのプロジェクトでオンです。",
+          "allOff": "「コンパイル時に PDF を同期」は、すべてのプロジェクトでオフです。",
+          "some": "{{total}} 件中 {{enabled}} 件のプロジェクトでオンです。",
+          "turnOn": "すべてオンにする",
+          "turnOff": "すべてオフにする",
+          "loadFailed": "プロジェクトを確認できませんでした。",
+          "saveFailed": "プロジェクトを変更できませんでした。",
+          "failed": "変更できなかったプロジェクトがあります: {{names}}。フォルダーを利用できることを確認してから、もう一度お試しください。",
+          "more": "{{names}}、ほか {{number}} 件"
+        },
+        "confirmOn": {
+          "title": "すべてのプロジェクトで「コンパイル時に PDF を同期」をオンにしますか？",
+          "description": "次のコンパイル後に、各プロジェクトが自分のフォルダーに PDF を保存します。コンピューターから開いたフォルダーも対象です。プロジェクトごとにオフに戻せます。"
+        },
+        "confirmOff": {
+          "title": "すべてのプロジェクトで「コンパイル時に PDF を同期」をオフにしますか？",
+          "description": "Oleafly はプロジェクトフォルダーの PDF を更新しなくなります。すでにある PDF はそのまま残ります。"
+        }
+      },
       "html": {
         "title": "ウェブページのプレビュー",
         "darkMode": {
@@ -3346,7 +3375,7 @@
     "keyRemoved": "{{name}} API キーを削除しました",
     "keySaveFailed": "{{name}} API キーを保存できませんでした。",
     "keySaved": "{{name}} API キーを保存しました",
-    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel の順に探し、最初に見つかったものを使います。",
+    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl の順に探し、最初に見つかったものを使います。",
     "providerLabel": "ウェブ検索のプロバイダー",
     "providerSaveFailed": "ウェブ検索のプロバイダーを変更できませんでした。",
     "title": "ウェブ検索"

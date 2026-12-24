@@ -1205,6 +1205,35 @@
         "label": "Revisão do PDF",
         "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Você também pode aceitar ou reverter cada alteração feita pelo assistente."
       },
+      "sync": {
+        "title": "PDF na pasta do projeto",
+        "byDefault": {
+          "label": "Sincronizar PDF ao compilar por padrão",
+          "description": "Cada projeto que você cria ou importa salva o PDF na pasta do projeto e o atualiza depois de cada compilação bem-sucedida. Para mudar um só projeto, use Exportar na barra de ferramentas da prévia."
+        },
+        "existing": {
+          "label": "Projetos existentes",
+          "checking": "Verificando seus projetos…",
+          "none": "Você ainda não tem projetos.",
+          "allOn": "Sincronizar PDF ao compilar está ativado em todos os projetos.",
+          "allOff": "Sincronizar PDF ao compilar está desativado em todos os projetos.",
+          "some": "Ativado em {{enabled}} de {{total}} projetos.",
+          "turnOn": "Ativar em todos",
+          "turnOff": "Desativar em todos",
+          "loadFailed": "Não foi possível verificar seus projetos.",
+          "saveFailed": "Não foi possível alterar seus projetos.",
+          "failed": "Alguns projetos não foram alterados: {{names}}. Confira se as pastas deles estão disponíveis e tente de novo.",
+          "more": "{{names}} e mais {{number}}"
+        },
+        "confirmOn": {
+          "title": "Ativar Sincronizar PDF ao compilar em todos os projetos?",
+          "description": "Depois da próxima compilação, cada projeto salva o PDF na própria pasta. Isso inclui as pastas que você abriu do seu computador. Você ainda pode desativar em qualquer projeto."
+        },
+        "confirmOff": {
+          "title": "Desativar Sincronizar PDF ao compilar em todos os projetos?",
+          "description": "O Oleafly para de atualizar os PDFs nas pastas dos seus projetos. Os PDFs que já estão lá continuam."
+        }
+      },
       "html": {
         "title": "Visualização de páginas da web",
         "darkMode": {
@@ -3410,7 +3439,7 @@
     "keyRemoved": "Chave da {{name}} API removida",
     "keySaveFailed": "Não foi possível salvar a chave da {{name}} API.",
     "keySaved": "Chave da {{name}} API salva",
-    "providerDescription": "Automático usa a primeira chave salva nesta ordem: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automático usa a primeira chave salva nesta ordem: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Provedor de pesquisa na web",
     "providerSaveFailed": "Não foi possível trocar o provedor de pesquisa na web.",
     "title": "Pesquisa na web"

@@ -366,6 +366,18 @@ mod tests {
     }
 
     #[test]
+    fn only_a_project_window_can_change_pdf_sync_for_other_projects() {
+        for command in [
+            "pdf_sync_set_default",
+            "pdf_sync_projects",
+            "pdf_sync_apply_to_projects",
+        ] {
+            assert!(allowed("main", "main", command), "{command}");
+            assert!(!allowed("preview", "preview", command), "{command}");
+        }
+    }
+
+    #[test]
     fn every_window_can_log_and_read_its_version() {
         for window in [
             "update",

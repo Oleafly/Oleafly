@@ -1205,6 +1205,35 @@
         "label": "Relecture du PDF",
         "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Vous pouvez aussi accepter ou rejeter chaque modification de l'assistant."
       },
+      "sync": {
+        "title": "PDF dans le dossier du projet",
+        "byDefault": {
+          "label": "Synchroniser le PDF à la compilation par défaut",
+          "description": "Chaque projet que vous créez ou importez enregistre son PDF dans le dossier du projet et le met à jour après chaque compilation réussie. Pour modifier un seul projet, utilisez Exporter dans la barre d'outils de l'aperçu."
+        },
+        "existing": {
+          "label": "Projets existants",
+          "checking": "Vérification de vos projets…",
+          "none": "Vous n'avez pas encore de projet.",
+          "allOn": "Synchroniser le PDF à la compilation est activé dans tous les projets.",
+          "allOff": "Synchroniser le PDF à la compilation est désactivé dans tous les projets.",
+          "some": "Activé dans {{enabled}} projets sur {{total}}.",
+          "turnOn": "Activer pour tous",
+          "turnOff": "Désactiver pour tous",
+          "loadFailed": "Impossible de vérifier vos projets.",
+          "saveFailed": "Impossible de modifier vos projets.",
+          "failed": "Certains projets n'ont pas été modifiés : {{names}}. Vérifiez que leurs dossiers sont disponibles, puis réessayez.",
+          "more": "{{names}} et {{number}} de plus"
+        },
+        "confirmOn": {
+          "title": "Activer Synchroniser le PDF à la compilation dans tous les projets ?",
+          "description": "Après sa prochaine compilation, chaque projet enregistre son PDF dans son propre dossier. Cela comprend les dossiers que vous avez ouverts depuis votre ordinateur. Vous pouvez toujours le désactiver dans un projet."
+        },
+        "confirmOff": {
+          "title": "Désactiver Synchroniser le PDF à la compilation dans tous les projets ?",
+          "description": "Oleafly ne met plus à jour les PDF de vos dossiers de projet. Les PDF déjà présents y restent."
+        }
+      },
       "html": {
         "title": "Aperçu des pages web",
         "darkMode": {
@@ -3410,7 +3439,7 @@
     "keyRemoved": "Clé {{name}} API retirée",
     "keySaveFailed": "Impossible d'enregistrer la clé {{name}} API.",
     "keySaved": "Clé {{name}} API enregistrée",
-    "providerDescription": "Automatique utilise la première clé enregistrée dans cet ordre : Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatique utilise la première clé enregistrée dans cet ordre : Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Fournisseur de recherche web",
     "providerSaveFailed": "Impossible de changer le fournisseur de recherche web.",
     "title": "Recherche web"
