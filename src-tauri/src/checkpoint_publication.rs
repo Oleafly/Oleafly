@@ -142,6 +142,8 @@ fn current_checkpoint_matches(
         return false;
     };
     walk.matches_checkpoint(&files)
+        || crate::pdf_sync::rebuilt_since_restore(project_id, &checkpoint.snapshot_root)
+            .is_some_and(|pdf| walk.matches_checkpoint_except(&files, Some(&pdf)))
 }
 
 fn history_failure(context: &str, error: oleafly_history::HistoryError) -> AdapterFailure {
@@ -1644,6 +1646,150 @@ mod tests {
                 "refs.bib"
             ]
         );
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    fn sync_and_publish(
+        runtime: &tokio::runtime::Runtime,
+        project_id: &str,
+        root: &std::path::Path,
+        pdf: &[u8],
+        sources: &str,
+    ) -> CheckpointPublicationOutcome {
+        let build = crate::paths::build_dir(project_id).unwrap();
+        fs::write(build.join(format!("{}.pdf", crate::paths::ENTRY_STEM)), pdf).unwrap();
+        let compiled = crate::pdf_sync::CompiledPdf {
+            output_id: crate::document_engine::fingerprint_compile_output(pdf),
+            sources: Some(sources.to_owned()),
+            kind: crate::pdf_sync::SyncedOutput::Pdf,
+        };
+        crate::pdf_sync::sync_compiled(project_id, "main.tex", &compiled).unwrap();
+        publish_checkpoint(runtime, project_id, root, "latexmk", "main.tex")
+    }
+
+    fn a_restored_version_is_not_saved_again(project_id: &str, root: &std::path::Path) {
+        let runtime = publication_runtime();
+        let compile =
+            |pdf: &[u8], sources: &str| sync_and_publish(&runtime, project_id, root, pdf, sources);
+        let pdf_now = || fs::read(root.join("Thesis.pdf")).unwrap();
+        let created = |outcome: CheckpointPublicationOutcome| {
+            matches!(
+                outcome,
+                CheckpointPublicationOutcome::Published { created: true, .. }
+            )
+        };
+
+        fs::write(root.join("main.tex"), "first").unwrap();
+        assert!(created(compile(b"%PDF first, 10:00", "s1")));
+        let first = current_checkpoint_root(project_id);
+        fs::write(root.join("main.tex"), "second").unwrap();
+        assert!(created(compile(b"%PDF second, 10:05", "s2")));
+        assert!(
+            created(compile(b"%PDF second, 10:06", "s2 again")),
+            "without a restore, a different PDF is a change like any other"
+        );
+        assert_eq!(checkpoint_count(project_id), 3);
+
+        crate::checkpoints::restore_project_checkpoint(
+            project_id,
+            &oleafly_history::SnapshotRoot::parse(&first).unwrap(),
+            root,
+        )
+        .unwrap();
+        assert_eq!(fs::read_to_string(root.join("main.tex")).unwrap(), "first");
+        assert_eq!(pdf_now(), b"%PDF first, 10:00");
+
+        for (pdf, sources) in [
+            (&b"%PDF first, 11:00"[..], "s1 restored"),
+            (&b"%PDF first, 11:05"[..], "s1 touched"),
+        ] {
+            assert_eq!(
+                compile(pdf, sources),
+                CheckpointPublicationOutcome::Unchanged
+            );
+            assert_eq!(pdf_now(), pdf, "the folder still gets the newest PDF");
+            assert_eq!(checkpoint_count(project_id), 3);
+            assert_eq!(current_checkpoint_root(project_id), first);
+        }
+
+        fs::write(root.join("main.tex"), "third").unwrap();
+        assert!(created(compile(b"%PDF third, 11:10", "s3")));
+        assert!(created(compile(b"%PDF third, 11:11", "s3 again")));
+        assert_eq!(checkpoint_count(project_id), 5);
+    }
+
+    const SYNCED_THESIS: &str =
+        r#"{"name":"Thesis","main_doc":"main.tex","engine":"latexmk","pdf_sync":{"enabled":true}}"#;
+
+    #[test]
+    fn compiling_a_restored_version_again_saves_no_duplicate() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let root = crate::paths::create_project_dir("restored-again").unwrap();
+        fs::write(root.join("project.json"), SYNCED_THESIS).unwrap();
+
+        a_restored_version_is_not_saved_again("restored-again", &root);
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn compiling_a_restored_version_of_an_opened_folder_again_saves_no_duplicate() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        let folders = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let folder = folders.path().join("thesis");
+        fs::create_dir(&folder).unwrap();
+        fs::write(folder.join("main.tex"), "\\documentclass{article}").unwrap();
+        let record = crate::linked_registry::register_folder_for_test(&folder);
+        let location = crate::project_location::locate(&record.id).unwrap();
+        crate::project::write_meta_at(
+            &location.manifest_path(),
+            &serde_json::from_str(SYNCED_THESIS).unwrap(),
+        )
+        .unwrap();
+
+        a_restored_version_is_not_saved_again(&record.id, &location.root);
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn an_edit_next_to_a_rebuilt_pdf_is_still_a_new_version() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let runtime = publication_runtime();
+        let id = "restored-edit";
+        let root = crate::paths::create_project_dir(id).unwrap();
+        fs::write(root.join("project.json"), SYNCED_THESIS).unwrap();
+        fs::write(root.join("main.tex"), "first").unwrap();
+        sync_and_publish(&runtime, id, &root, b"%PDF 10:00", "s1");
+        let first = current_checkpoint_root(id);
+        crate::checkpoints::restore_project_checkpoint(
+            id,
+            &oleafly_history::SnapshotRoot::parse(&first).unwrap(),
+            &root,
+        )
+        .unwrap();
+
+        fs::write(root.join("refs.bib"), "@book{a}").unwrap();
+        sync_and_publish(&runtime, id, &root, b"%PDF 10:05", "s1 restored");
+        assert_eq!(checkpoint_count(id), 2);
+
+        crate::checkpoints::restore_project_checkpoint(
+            id,
+            &oleafly_history::SnapshotRoot::parse(&first).unwrap(),
+            &root,
+        )
+        .unwrap();
+        fs::remove_file(root.join("refs.bib")).ok();
+        fs::remove_file(root.join("Thesis.pdf")).unwrap();
+        publish_checkpoint(&runtime, id, &root, "latexmk", "main.tex");
+        assert_eq!(checkpoint_count(id), 3, "a deleted PDF is a change");
 
         std::env::remove_var("OLEAFLY_DATA_DIR");
     }

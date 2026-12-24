@@ -85,6 +85,8 @@ struct DeviceState {
     saved: Option<SavedPdf>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     written: Vec<SavedPdf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    restored: Option<String>,
 }
 
 const WRITTEN_KEPT: usize = 4;
@@ -499,6 +501,41 @@ fn set_enabled(
         kind,
     };
     Ok(sync_compiled(project_id, &meta.main_doc, &compiled))
+}
+
+/// Remembers the checkpoint a restore put back, for `rebuilt_since_restore`.
+pub(crate) fn note_restored(
+    project_id: &str,
+    checkpoint: &oleafly_history::SnapshotRoot,
+) -> Result<(), String> {
+    let meta = crate::project::read_meta(project_id)?;
+    if meta
+        .pdf_sync
+        .as_ref()
+        .and_then(PdfSync::active_target)
+        .is_none()
+    {
+        return Ok(());
+    }
+    let location = crate::project_location::locate(project_id)?;
+    let mut device = read_state(&location);
+    device.restored = Some(checkpoint.to_string());
+    write_state(&location, &device)
+}
+
+/// The synced file, while the project still stands at the checkpoint it was
+/// restored to. Compiling that version again writes a PDF that differs from the
+/// restored one only in when it was made, so on its own it is no new version.
+pub(crate) fn rebuilt_since_restore(
+    project_id: &str,
+    current: &oleafly_history::SnapshotRoot,
+) -> Option<String> {
+    let location = crate::project_location::locate(project_id).ok()?;
+    if read_state(&location).restored? != current.to_string() {
+        return None;
+    }
+    let sync = crate::project::read_meta(project_id).ok()?.pdf_sync?;
+    sync.active_target().map(str::to_owned)
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]

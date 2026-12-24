@@ -2,7 +2,17 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "../fixtures";
-import { compileAndWait, createProjectFromTemplate, openVersioning, setNextImportPaths, setNextSavePath, typeInEditorAfter } from "../helpers";
+import { openExportMenu } from "../preview-menu";
+import {
+  compileAndWait,
+  createProjectFromTemplate,
+  openVersioning,
+  readProjectBase64,
+  setNextImportPaths,
+  setNextSavePath,
+  showView,
+  typeInEditorAfter,
+} from "../helpers";
 
 const RUN = Date.now().toString(36);
 const EDIT = `chkedit${RUN}`;
@@ -218,3 +228,54 @@ for (const template of ["blank", "blank-typst", "blank-markdown"]) {
     await closeCheckpoints(tauriPage);
   });
 }
+
+test("compiling a restored version again refreshes its synced PDF and saves no duplicate", async ({
+  tauriPage,
+}) => {
+  test.setTimeout(480_000);
+  const syncedPdf = () =>
+    readProjectBase64(tauriPage, `Synced_versions_${RUN}.pdf`).catch(() => "");
+  const compileAndSync = async (previous: string) => {
+    await compileOk(tauriPage);
+    await expect
+      .poll(async () => ["", previous].includes(await syncedPdf()), { timeout: 30_000 })
+      .toBe(false);
+    await openCheckpoints(tauriPage);
+    await waitUntilIdle(tauriPage);
+  };
+  await createProjectFromTemplate(tauriPage, "blank", `Synced versions ${RUN}`);
+  await showView(tauriPage, "split");
+  await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await compileOk(tauriPage);
+  await openExportMenu(tauriPage);
+  await tauriPage.locator('[data-testid="preview-sync-toggle"]').click();
+  await expect(tauriPage.locator('[data-testid="preview-sync-toggle"]')).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await tauriPage.keyboard.press("Escape");
+
+  const unedited = await syncedPdf();
+  await typeInEditorAfter(tauriPage, "here.", " First.");
+  await compileAndSync(unedited);
+  const firstPdf = await syncedPdf();
+  const first = await tauriPage.evaluate<string>(
+    `document.querySelector('[data-testid="checkpoint-entry"][aria-current="true"]')?.getAttribute('data-version') || ''`,
+  );
+  await closeCheckpoints(tauriPage);
+
+  await typeInEditorAfter(tauriPage, "First.", ` ${EDIT}`);
+  await compileAndSync(firstPdf);
+  const versions = await tauriPage.getByTestId("checkpoint-entry").count();
+  await tauriPage.click(`[aria-label="Restore ${first}"]`);
+  await tauriPage.getByText("Restore files", { exact: true }).click();
+  await tauriPage.waitForFunction(
+    `!(document.querySelector('.cm-content')?.textContent || '').includes(${JSON.stringify(EDIT)})`,
+    30_000,
+  );
+
+  await compileAndSync(firstPdf);
+  await expect(tauriPage.getByTestId("checkpoint-entry")).toHaveCount(versions);
+  await expectCurrent(tauriPage, first);
+  await closeCheckpoints(tauriPage);
+});

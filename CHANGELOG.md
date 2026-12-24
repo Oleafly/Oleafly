@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - With spelling and grammar both off, the editor now marks the line a failed compile points at, and clears the mark once the document compiles. Before, neither showed until you typed. A Preflight mark also goes away as soon as you ignore the finding or turn off Preflight hints.
+- With Sync PDF on compiles on, compiling a restored checkpoint again no longer adds a copy of it to the Versioning window. The PDF in your folder is still refreshed, and the restored version stays the current one until you change something.
 - The Structure panel no longer writes "error" beside figures and other files that were found, such as a PDF or a `.tikz` drawing.
 
 ## [0.5.0] - 2026-12-20

@@ -32,6 +32,16 @@ impl ProjectWalk {
     }
 
     pub fn matches_checkpoint(&self, files: &[CheckpointFile]) -> bool {
+        self.matches_checkpoint_except(files, None)
+    }
+
+    /// Whether the files are the checkpoint's, letting one of them hold other
+    /// content. That file still has to be there.
+    pub(crate) fn matches_checkpoint_except(
+        &self,
+        files: &[CheckpointFile],
+        rebuilt: Option<&str>,
+    ) -> bool {
         let recorded = files
             .iter()
             .map(|file| (file.relative_path.as_str(), file.content_hash))
@@ -39,9 +49,13 @@ impl ProjectWalk {
         if recorded.len() != self.captured.len() {
             return false;
         }
-        self.captured
-            .iter()
-            .all(|file| recorded.get(file.relative_path.as_str()) == Some(&file.content_hash))
+        self.captured.iter().all(|file| {
+            recorded
+                .get(file.relative_path.as_str())
+                .is_some_and(|hash| {
+                    *hash == file.content_hash || rebuilt == Some(file.relative_path.as_str())
+                })
+        })
     }
 }
 
