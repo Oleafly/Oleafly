@@ -128,17 +128,21 @@ a single web page saves that page as an HTML file instead. Fast compiles don't
 update the copy. In a project you share or edit live on Overleaf, the copy
 stays on your computer.
 
-New projects start with it on, whether you create them, start them from a
-template, import them, clone them or join them. To change that, turn off **Sync
-PDF on compiles by default** in Settings > Appearance > PDF Preview. To change
-one project, use **Sync PDF on compiles** in the preview's **Export** menu.
-That choice belongs to the project, so changing the default later doesn't undo
-it, and it comes along when you export, duplicate or import the project.
+Turn it on for one project with **Sync PDF on compiles** in the preview's
+**Export** menu. To have it in every new project, turn on **Sync PDF on
+compiles by default** in Settings > Appearance > PDF Preview. Projects you
+create, start from a template, import, clone or join then start with it on. A
+project keeps its own choice, so changing the default later doesn't undo it,
+and the choice comes along when you export, duplicate or import the project.
 
-Some projects don't start with it on:
+It is off by default because the copy takes space: each checkpoint keeps the
+PDF of its version, and cloud sync uploads it. With Git, the PDF shows up in
+Source Control like any other file.
 
-- Projects you already had. **Existing projects**, under the default, says how
-  many have it on. **Turn on for all**, or **Turn off for all** when the
+The default doesn't reach:
+
+- Projects you already have. **Existing projects**, under the default, says how
+  many have it on. **Turn on for all**, or **Turn off for all** while the
   default is off, changes the rest after you confirm. The order of your Library
   stays the same.
 - A folder you open from your computer without copying it into the Library.

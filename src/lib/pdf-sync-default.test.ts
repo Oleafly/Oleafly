@@ -18,25 +18,25 @@ describe("startPdfSyncDefault", () => {
   beforeEach(() => {
     mocks.pdfSyncSetDefault.mockReset().mockResolvedValue(undefined);
     mocks.logError.mockReset().mockResolvedValue(undefined);
-    useSettingsStore.setState({ pdfSyncByDefault: false });
+    useSettingsStore.setState({ pdfSyncByDefault: true });
   });
 
   afterEach(() => {
     stop?.();
     stop = null;
-    useSettingsStore.setState({ pdfSyncByDefault: true });
+    useSettingsStore.setState({ pdfSyncByDefault: false });
   });
 
   it("sends the saved choice at launch, then every change, a reset included", async () => {
     stop = await startPdfSyncDefault();
-    expect(mocks.pdfSyncSetDefault.mock.calls).toEqual([[false]]);
+    expect(mocks.pdfSyncSetDefault.mock.calls).toEqual([[true]]);
 
-    useSettingsStore.getState().setPdfSyncByDefault(true);
     useSettingsStore.getState().setPdfSyncByDefault(false);
+    useSettingsStore.getState().setPdfSyncByDefault(true);
     useSettingsStore.getState().resetAppearancePreferences();
     useSettingsStore.getState().resetAppearancePreferences();
 
-    expect(mocks.pdfSyncSetDefault.mock.calls).toEqual([[false], [true], [false], [true]]);
+    expect(mocks.pdfSyncSetDefault.mock.calls).toEqual([[true], [false], [true], [false]]);
   });
 
   it("logs a refused update and stops with its subscription", async () => {
@@ -48,7 +48,7 @@ describe("startPdfSyncDefault", () => {
 
     stop();
     stop = null;
-    useSettingsStore.getState().setPdfSyncByDefault(true);
+    useSettingsStore.getState().setPdfSyncByDefault(false);
     expect(mocks.pdfSyncSetDefault).toHaveBeenCalledTimes(1);
   });
 });

@@ -117,8 +117,9 @@ fn offers_sync(kind: &str, main_document: &str) -> bool {
         && main_document != crate::project::NOTE_FILE
 }
 
-/// The setting a document project starts with. `None` leaves sync off, as in
-/// a project from before the default existed.
+/// The setting a document project starts with. The default ships off because a
+/// synced PDF costs space: every checkpoint keeps a copy, and cloud sync
+/// uploads it.
 pub(crate) fn new_project_default() -> Option<PdfSync> {
     crate::config::pdf_sync_by_default().then(|| PdfSync {
         enabled: true,
@@ -984,10 +985,11 @@ mod tests {
     }
 
     #[test]
-    fn a_new_project_saves_its_pdf_after_the_first_compile_with_nothing_to_turn_on() {
+    fn with_the_default_on_a_new_project_saves_its_pdf_after_the_first_compile() {
         let _env_guard = crate::paths::data_dir_env_lock();
         let data = tempfile::tempdir().unwrap();
         std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        crate::config::set_pdf_sync_by_default(true).unwrap();
         let id = crate::project::create_typst_project("My paper".into()).unwrap();
         let root = crate::paths::project_dir(&id).unwrap();
         let build = root.join(".oleafly").join("build");

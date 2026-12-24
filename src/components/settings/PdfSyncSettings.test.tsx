@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe("PdfSyncSettings", () => {
-  it("is on until turned off, and remembers the choice", async () => {
+  it("changes only the default, and remembers it", async () => {
     const user = userEvent.setup();
     render(<PdfSyncSettings />);
     const toggle = screen.getByRole("switch", { name: text.byDefault.label });

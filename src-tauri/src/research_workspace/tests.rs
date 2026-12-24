@@ -133,10 +133,10 @@ fn a_research_project_follows_the_pdf_sync_default() {
             let (_, meta) = create(projects, engine);
             meta.pdf_sync.is_some_and(|sync| sync.enabled)
         };
+        assert!(!synced(ResearchDocumentEngine::Latex));
+        crate::config::set_pdf_sync_by_default(true).unwrap();
         assert!(synced(ResearchDocumentEngine::Latex));
         assert!(synced(ResearchDocumentEngine::Quarto));
-        crate::config::set_pdf_sync_by_default(false).unwrap();
-        assert!(!synced(ResearchDocumentEngine::Latex));
     });
 }
 

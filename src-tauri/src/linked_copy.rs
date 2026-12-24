@@ -702,6 +702,8 @@ mod tests {
         let (source, _) = thesis(&fixture);
         let sync_of = |id: &str| crate::project::read_meta(id).unwrap().pdf_sync;
         assert_eq!(sync_of(&source), None);
+        assert_eq!(sync_of(&copy(&source).unwrap()), None);
+        crate::config::set_pdf_sync_by_default(true).unwrap();
         assert!(sync_of(&copy(&source).unwrap()).unwrap().enabled);
 
         crate::project::update_pdf_sync(&source, |sync| sync.enabled = false).unwrap();

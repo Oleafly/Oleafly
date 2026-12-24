@@ -12417,7 +12417,7 @@ mod tests {
     }
 
     #[test]
-    fn document_projects_start_with_pdf_sync_unless_the_setting_is_off() {
+    fn document_projects_start_with_pdf_sync_once_the_setting_is_on() {
         let _env_guard = crate::paths::data_dir_env_lock();
         let data = test_dir("pdf-sync-default-create");
         std::env::set_var("OLEAFLY_DATA_DIR", &data);
@@ -12455,9 +12455,13 @@ mod tests {
             ]
         };
         for project_id in documents() {
-            assert_eq!(sync_choice(&project_id), Some(true), "{project_id}");
+            assert_eq!(sync_choice(&project_id), None, "{project_id}");
         }
 
+        crate::config::set_pdf_sync_by_default(true).unwrap();
+        for project_id in documents() {
+            assert_eq!(sync_choice(&project_id), Some(true), "{project_id}");
+        }
         let figure =
             create_diagram_project_from("Figure".into(), "\\draw (0,0);".into(), None).unwrap();
         let image = super::create_image_project_in(
@@ -12471,11 +12475,6 @@ mod tests {
         let note = super::create_note_project_from("Note".into(), "Text".into(), None).unwrap();
         let scratch = super::get_or_create_scratch_project_blocking().unwrap();
         for project_id in [figure, image, note, scratch] {
-            assert_eq!(sync_choice(&project_id), None, "{project_id}");
-        }
-
-        crate::config::set_pdf_sync_by_default(false).unwrap();
-        for project_id in documents() {
             assert_eq!(sync_choice(&project_id), None, "{project_id}");
         }
 
@@ -12501,6 +12500,7 @@ mod tests {
                 .unwrap()
         };
 
+        crate::config::set_pdf_sync_by_default(true).unwrap();
         let off = import(
             "off",
             r#"{"name":"Off","main_doc":"main.tex","engine":"tectonic","pdf_sync":{"enabled":false}}"#,

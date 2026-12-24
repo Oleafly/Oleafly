@@ -80,8 +80,8 @@ describe("on/off preferences", () => {
     expect((await reload({ "oleafly.pdfReview": "1" })).pdfReview).toBe(true);
   });
 
-  it("syncs PDFs in new projects until a saved choice says otherwise", async () => {
-    expect((await reload({})).pdfSyncByDefault).toBe(true);
+  it("leaves PDF sync off in new projects until a saved choice says otherwise", async () => {
+    expect((await reload({})).pdfSyncByDefault).toBe(false);
     expect((await reload({ "oleafly.pdfSyncByDefault": "0" })).pdfSyncByDefault).toBe(false);
     expect((await reload({ "oleafly.pdfSyncByDefault": "1" })).pdfSyncByDefault).toBe(true);
   });

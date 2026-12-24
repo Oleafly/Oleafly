@@ -1347,7 +1347,7 @@ const PREF_DEFAULTS = {
   defaultView: "editor-only" as LayoutPreset,
   openInTree: true,
   hoverPreview: true,
-  pdfSyncByDefault: true,
+  pdfSyncByDefault: false,
   terminalOpen: false,
   terminalFontSize: 12,
   terminalFontFamily: DEFAULT_TERMINAL_FONT_FAMILY,
@@ -1995,7 +1995,7 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.hoverPreview", v ? "1" : "0");
     set({ hoverPreview: v });
   },
-  pdfSyncByDefault: ls("oleafly.pdfSyncByDefault", "1") !== "0",
+  pdfSyncByDefault: ls("oleafly.pdfSyncByDefault", "0") === "1",
   setPdfSyncByDefault: (v) => {
     saveLs("oleafly.pdfSyncByDefault", v ? "1" : "0");
     set({ pdfSyncByDefault: v });

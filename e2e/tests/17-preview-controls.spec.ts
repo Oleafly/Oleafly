@@ -371,12 +371,42 @@ async function openPdfSettings(page: TauriPage) {
   await expect(page.getByTestId("settings-pdf-sync-default")).toBeVisible({ timeout: 10_000 });
 }
 
-test("new projects sync their PDF by default, and each project keeps its own choice", async ({
+async function changeEveryProject(page: TauriPage, summary: string) {
+  await page.click('[data-testid="settings-pdf-sync-apply"]');
+  await expect(page.locator('[role="alertdialog"]')).toBeVisible();
+  await page.click('[role="alertdialog"] button[data-modal-initial-focus]');
+  await expect(page.getByTestId("settings-pdf-sync-existing")).toContainText(summary, {
+    timeout: 60_000,
+  });
+}
+
+test("sync PDF on compiles can be turned on for one project, for new ones, and for all", async ({
   tauriPage,
 }) => {
   test.setTimeout(480_000);
   const run = Date.now().toString(36);
   const byDefault = tauriPage.getByTestId("settings-pdf-sync-default");
+  const row = tauriPage.locator(SYNC_ROW);
+
+  await createCompiledProject(tauriPage, `Plain ${run}`);
+  await expectSyncChecked(tauriPage, false);
+  await row.click();
+  await expect(row).toHaveAttribute("aria-checked", "true");
+  await expectSyncedPdf(tauriPage, `Plain_${run}.pdf`);
+  await tauriPage.keyboard.press("Escape");
+  await expect(tauriPage.locator('[data-testid="preview-stale-badge"]')).not.toBeVisible();
+  await expectSyncChecked(tauriPage, true);
+  await row.click();
+  await expect(row).toHaveAttribute("aria-checked", "false");
+  await tauriPage.keyboard.press("Escape");
+
+  await openPdfSettings(tauriPage);
+  await expect(byDefault).toHaveAttribute("aria-checked", "false");
+  await byDefault.click();
+  await expect(byDefault).toHaveAttribute("aria-checked", "true");
+  await tauriPage.click('[aria-label="Close settings"]');
+  await expectSyncChecked(tauriPage, false);
+  await tauriPage.keyboard.press("Escape");
 
   await createCompiledProject(tauriPage, `Synced ${run}`);
   await expectSyncedPdf(tauriPage, `Synced_${run}.pdf`);
@@ -384,35 +414,12 @@ test("new projects sync their PDF by default, and each project keeps its own cho
   await tauriPage.keyboard.press("Escape");
 
   await openPdfSettings(tauriPage);
-  await expect(byDefault).toHaveAttribute("aria-checked", "true");
+  await changeEveryProject(tauriPage, "Sync PDF on compiles is on in every project.");
   await byDefault.click();
   await expect(byDefault).toHaveAttribute("aria-checked", "false");
+  await changeEveryProject(tauriPage, "Sync PDF on compiles is off in every project.");
   await tauriPage.click('[aria-label="Close settings"]');
-  await expectSyncChecked(tauriPage, true);
-  await tauriPage.keyboard.press("Escape");
-
-  await createCompiledProject(tauriPage, `Plain ${run}`);
   await expectSyncChecked(tauriPage, false);
-  await tauriPage.locator(SYNC_ROW).click();
-  await expect(tauriPage.locator(SYNC_ROW)).toHaveAttribute("aria-checked", "true");
-  await expectSyncedPdf(tauriPage, `Plain_${run}.pdf`);
-  await tauriPage.locator(SYNC_ROW).click();
-  await expect(tauriPage.locator(SYNC_ROW)).toHaveAttribute("aria-checked", "false");
-  await tauriPage.keyboard.press("Escape");
-  await expect(tauriPage.locator('[data-testid="preview-stale-badge"]')).not.toBeVisible();
-
-  await openPdfSettings(tauriPage);
-  await byDefault.click();
-  await expect(byDefault).toHaveAttribute("aria-checked", "true");
-  await tauriPage.click('[data-testid="settings-pdf-sync-apply"]');
-  await expect(tauriPage.locator('[role="alertdialog"]')).toBeVisible();
-  await tauriPage.click('[role="alertdialog"] button[data-modal-initial-focus]');
-  await expect(tauriPage.getByTestId("settings-pdf-sync-existing")).toContainText(
-    "Sync PDF on compiles is on in every project.",
-    { timeout: 30_000 },
-  );
-  await tauriPage.click('[aria-label="Close settings"]');
-  await expectSyncChecked(tauriPage, true);
   await tauriPage.keyboard.press("Escape");
 });
 

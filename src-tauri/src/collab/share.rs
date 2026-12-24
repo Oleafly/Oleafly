@@ -1587,6 +1587,7 @@ mod transfer_tests {
             }
             heard.lock().unwrap().push((progress.done, progress.total));
         };
+        crate::config::set_pdf_sync_by_default(true).unwrap();
         let local_id = joiner.join(&progress).await.unwrap();
         assert_eq!(*heard.lock().unwrap(), [(0, 3), (1, 3), (2, 3), (3, 3)]);
         let root = crate::paths::project_dir(&local_id).unwrap();
