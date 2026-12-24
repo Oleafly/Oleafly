@@ -525,6 +525,15 @@ function cyclePartFocusFor(e: KeyboardEvent): boolean {
   return cyclePaneFocus(backwards);
 }
 
+// Rust reads these two preferences itself, so it needs its own copy of them.
+function useBackendPreferenceSync(native: boolean): void {
+  useTauriSubscription(
+    native ? startDefaultLatexEngineSync : null,
+    "sync the default compile engine",
+  );
+  useTauriSubscription(native ? startPdfSyncDefault : null, "send the PDF sync default");
+}
+
 function AppContent() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const projectId = useFilesStore((s) => s.projectId);
@@ -679,11 +688,7 @@ function AppContent() {
     native ? loadStuckWindowRestore : null,
     "reopen the work after a stuck window reload",
   );
-  useTauriSubscription(
-    native ? startDefaultLatexEngineSync : null,
-    "sync the default compile engine",
-  );
-  useTauriSubscription(native ? startPdfSyncDefault : null, "send the PDF sync default");
+  useBackendPreferenceSync(native);
 
   useEffect(() => {
     const root = document.documentElement;
