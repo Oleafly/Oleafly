@@ -1741,7 +1741,8 @@ mod tests {
         let data = tempdir().unwrap();
         let folders = tempdir().unwrap();
         std::env::set_var("OLEAFLY_DATA_DIR", data.path());
-        let folder = folders.path().join("thesis");
+        // An opened folder has no title of its own, so its PDF is named after it.
+        let folder = folders.path().join("Thesis");
         fs::create_dir(&folder).unwrap();
         fs::write(folder.join("main.tex"), "\\documentclass{article}").unwrap();
         let record = crate::linked_registry::register_folder_for_test(&folder);
