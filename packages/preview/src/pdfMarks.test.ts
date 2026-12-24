@@ -278,6 +278,95 @@ describe("paintPdfMarks", () => {
     expect(badge("f")).toContain("--annotation-finding-deep");
     expect(badge("d")).toContain("--annotation-done-pin");
   });
+
+  describe("in WebKitGTK, which can drop the blend", () => {
+    const WEBKITGTK = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+    const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+    const opaque = "color-mix(in srgb, var(--annotation-pin, #a9def9) var(--pdf-mark-strength, 100%), black)";
+    const channels = ["r", "g", "b"].map((channel) => `calc(${channel} * 2 - var(--pdf-mark-paper, 1))`).join(" ");
+    const line = (y: number) => ({ page: 1, x: 10, y, width: 100, height: 12 });
+
+    async function painterIn(userAgent: string) {
+      vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue(userAgent);
+      vi.resetModules();
+      const { paintPdfMarks: paint } = await import("./pdfMarks");
+      const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+      const draw = (...marks: PdfMark[]) => paint(wrap, 1, upright, marks, { badgeLabel: () => "" });
+      const faded = () => [...wrap.querySelectorAll<HTMLElement>("[style*='opacity'] > div")];
+      const marks = () => [...wrap.querySelectorAll<HTMLElement>(".pdf-mark")];
+      return { draw, faded, marks };
+    }
+
+    it("shows the text through a mark, and leaves other webviews alone", async () => {
+      const note: PdfMark = { id: "n", label: "1", rects: [line(10)], badge: false };
+      const linux = await painterIn(WEBKITGTK);
+      linux.draw(note);
+      expect(linux.faded().map((fill) => fill.style.background)).toEqual([`color(from ${opaque} srgb ${channels} / 1)`]);
+      expect(linux.faded()[0].parentElement?.style.opacity).toBe("0.5");
+      expect(linux.marks().map((mark) => mark.style.background)).toEqual(["none"]);
+
+      const mac = await painterIn(MAC);
+      mac.draw(note);
+      expect(mac.faded()).toEqual([]);
+      expect(mac.marks().map((mark) => mark.style.background)).toEqual([opaque]);
+    });
+
+    it("fades the boxes of a page together, so they don't add up where lines overlap", async () => {
+      const { draw, faded, marks } = await painterIn(WEBKITGTK);
+      draw(
+        { id: "a", label: "1", rects: [line(10), line(20)], badge: false },
+        { id: "b", label: "2", rects: [line(15)], badge: false },
+      );
+      expect(faded()).toHaveLength(3);
+      expect(new Set(faded().map((fill) => fill.parentElement)).size).toBe(1);
+      expect(marks().map((mark) => [mark.style.left, mark.style.top, mark.style.width, mark.style.height])).toEqual(
+        faded().map((fill) => [fill.style.left, fill.style.top, fill.style.width, fill.style.height]),
+      );
+    });
+
+    it("recolors the fill when a mark turns active", async () => {
+      const { draw, faded } = await painterIn(WEBKITGTK);
+      const note: PdfMark = { id: "n", label: "1", rects: [line(10)], badge: false };
+      draw(note);
+      const [fill] = faded();
+      const resting = fill.style.background;
+      draw({ ...note, active: true });
+      expect(faded()).toEqual([fill]);
+      expect(fill.style.background).not.toBe(resting);
+      expect(fill.style.background).toContain("75%");
+    });
+
+    it("keeps the colors of a change, which are see-through already", async () => {
+      const { draw, faded, marks } = await painterIn(WEBKITGTK);
+      draw({ id: "c", label: "1", rects: [line(10)], badge: false, tone: "change" });
+      expect(faded()).toEqual([]);
+      expect(marks()[0].style.background).toContain("--diff-insert-strong");
+    });
+  });
+
+  it("draws a line once when the selection reported both its element and its text", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const text = { page: 1, x: 10, y: 31, width: 200, height: 10 };
+    const element = { page: 1, x: 10, y: 30, width: 200, height: 12 };
+    const first = { page: 1, x: 60, y: 10, width: 150, height: 12 };
+    const last = { page: 1, x: 10, y: 40, width: 80, height: 12 };
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      [
+        { id: "a", label: "1", rects: [first, text, element, last], badge: false },
+        { id: "b", label: "2", rects: [element, element, { ...element, page: 2 }], badge: false },
+      ],
+      { badgeLabel: () => "" },
+    );
+    const tops = (id: string) =>
+      [...wrap.querySelectorAll<HTMLElement>(`.pdf-mark[data-mark-id="${id}"]`)].map((mark) =>
+        Math.round((Number.parseFloat(mark.style.top) * 792) / 100),
+      );
+    expect(tops("a")).toEqual([10, 30, 40]);
+    expect(tops("b")).toEqual([30]);
+  });
 });
 
 describe("clientBoxToPageRect", () => {

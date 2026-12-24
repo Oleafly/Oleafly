@@ -255,9 +255,9 @@ smoke-testing.
 
 The macOS CI shards run against a packaged `tauri build --debug --features
 e2e-testing` binary (built once per run with VITE_E2E_HOOKS=1 and downloaded
-by every shard) instead of `tauri dev`. Coverage is identical with three
-deliberate exceptions: 24-pdf-selection-browser, 56-preview-window-browser and
-150-pdf-dark-figures-browser load TSX fixtures through the Vite dev server, so
+by every shard) instead of `tauri dev`. Coverage is identical with four
+deliberate exceptions: 24-pdf-selection-browser, 56-preview-window-browser,
+150-pdf-dark-figures-browser and 151-pdf-marks-browser load TSX fixtures through the Vite dev server, so
 packaged runs skip them —
 their subject is Playwright's own Chromium/WebKit, which the Windows dev-mode
 lane still exercises on every push. It is the only dev-mode lane left now that
