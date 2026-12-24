@@ -278,6 +278,24 @@ describe("paintPdfMarks", () => {
     expect(badge("f")).toContain("--annotation-finding-deep");
     expect(badge("d")).toContain("--annotation-done-pin");
   });
+
+  it("lets the text show through a mark in WebKitGTK, which can drop the blend, and leaves other webviews alone", async () => {
+    const rect = { page: 1, x: 10, y: 10, width: 100, height: 12 };
+    const fillIn = async (userAgent: string) => {
+      vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue(userAgent);
+      vi.resetModules();
+      const { paintPdfMarks: paint } = await import("./pdfMarks");
+      const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+      paint(wrap, 1, upright, [{ id: "n", label: "1", rects: [rect], badge: false }], { badgeLabel: () => "" });
+      return wrap.querySelector<HTMLElement>(".pdf-mark")?.style.background;
+    };
+    const opaque = "color-mix(in srgb, var(--annotation-pin, #a9def9) var(--pdf-mark-strength, 100%), black)";
+    const channels = ["r", "g", "b"].map((channel) => `calc(${channel} * 2 - var(--pdf-mark-paper, 1))`).join(" ");
+    expect(
+      await fillIn("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"),
+    ).toBe(`color(from ${opaque} srgb ${channels} / 0.5)`);
+    expect(await fillIn("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)")).toBe(opaque);
+  });
 });
 
 describe("clientBoxToPageRect", () => {

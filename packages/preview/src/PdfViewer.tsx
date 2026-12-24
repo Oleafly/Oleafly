@@ -1170,7 +1170,7 @@ const PDF_PAGE_WRAP_CLASSES = [
   "group-data-[pdf-colors]/pdf:after:pointer-events-none group-data-[pdf-colors]/pdf:after:absolute group-data-[pdf-colors]/pdf:after:inset-0 group-data-[pdf-colors]/pdf:after:z-[1] group-data-[pdf-colors]/pdf:after:bg-pdf-dark-page group-data-[pdf-colors]/pdf:after:content-['']",
   "group-data-[pdf-colors=dark]/pdf:bg-black group-data-[pdf-colors=dark]/pdf:[&_canvas:not(.pdf-figure)]:[filter:invert(1)_hue-rotate(180deg)] group-data-[pdf-colors=dark]/pdf:before:mix-blend-multiply group-data-[pdf-colors=dark]/pdf:after:mix-blend-screen group-data-[pdf-colors=dark]/pdf:after:border group-data-[pdf-colors=dark]/pdf:after:border-white/10 group-data-[pdf-colors=dark]/pdf:data-[pdf-rendered=true]:after:border-white/10",
   "group-data-[pdf-colors=light]/pdf:before:mix-blend-screen group-data-[pdf-colors=light]/pdf:after:mix-blend-multiply",
-  "group-data-[pdf-colors=dark]/pdf:[--pdf-mark-blend:screen] group-data-[pdf-colors=dark]/pdf:[--pdf-mark-strength:38%]",
+  "group-data-[pdf-colors=dark]/pdf:[--pdf-mark-blend:screen] group-data-[pdf-colors=dark]/pdf:[--pdf-mark-strength:38%] group-data-[pdf-colors=dark]/pdf:[--pdf-mark-paper:0]",
 ].join(" ");
 
 export type PdfPageColors = "dark" | "light";
@@ -1381,7 +1381,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     }
     preview.width = width;
     preview.height = height;
-    const context = preview.getContext("2d");
+    const context = pdfCanvasContext(preview);
     if (!context || typeof context.drawImage !== "function") {
       releaseCanvas(preview);
       return;

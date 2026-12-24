@@ -63,11 +63,16 @@ export function sharedPdfDocumentOptions(
   };
 }
 
-// WebKitGTK 2.52's accelerated 2D canvas loses a restore level when a frame is
-// painted while two saves that took effect together are still open. pdf.js draws
-// a page over several frames and nests saves around every image, so the rest of
-// the page kept a figure's scale. A canvas made to be read often stays on the
-// CPU path, which keeps its state.
+// The context for every canvas in a PDF page. In WebKitGTK a canvas made to be
+// read often stays on the CPU, which avoids two faults of an accelerated one:
+// - Since 2.52 (and still in 2.54.5) it loses a restore level when a frame is
+//   painted while two saves that took effect together are still open. pdf.js draws
+//   a page over several frames and nests saves around every image, so the rest of
+//   the page kept a figure's scale.
+// - Before 2.54 the compositor ignores mix-blend-mode. An accelerated canvas gets
+//   its own layer and pulls everything drawn over it into layers too, so the
+//   highlights and the dark page colors covered the text. One such canvas in the
+//   page is enough.
 export function pdfCanvasContext(
   canvas: HTMLCanvasElement,
   userAgent: string = globalThis.navigator?.userAgent ?? "",

@@ -1,4 +1,5 @@
 import type { SynctexRect } from "./pdfController";
+import { isWebKitGtk } from "./pdfDocumentOptions";
 import { type ShownPageGeometry, shownBox } from "./pdfShownBox";
 import { wordRangeInText } from "./textHit";
 
@@ -54,8 +55,16 @@ interface ToneColors {
   pin: string;
 }
 
+// Marks are blended into the page, so an opaque fill only colors the paper
+// around the text. WebKitGTK before 2.54 drops the blend whenever the marks land
+// on a layer of their own, and the fill then hides the text it marks. There the
+// fill is half transparent, in the color that blends to the same result, so the
+// text shows through either way.
 function onPage(color: string): string {
-  return `color-mix(in srgb, ${color} var(--pdf-mark-strength, 100%), black)`;
+  const shown = `color-mix(in srgb, ${color} var(--pdf-mark-strength, 100%), black)`;
+  if (!isWebKitGtk(globalThis.navigator?.userAgent ?? "")) return shown;
+  const [red, green, blue] = ["r", "g", "b"].map((channel) => `calc(${channel} * 2 - var(--pdf-mark-paper, 1))`);
+  return `color(from ${shown} srgb ${red} ${green} ${blue} / 0.5)`;
 }
 
 function tinted(name: string, pastel: string, deep: string): ToneColors {
