@@ -28,6 +28,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 # The point of this check. Dropped before WebKit loads, so a caller's setting
@@ -47,6 +48,8 @@ PORT = 1420
 WINDOW = 920
 # A mark that hides its text measures 0, a readable one over 100.
 READABLE_CONTRAST = 80
+# Lines of one mark have the same color. When their boxes added up they were 43 apart.
+SAME_COLOR = 6
 # The mark's rounded corners and its underline are not part of the fill.
 INSET = 4
 PAGE_SECONDS = 120
@@ -111,15 +114,21 @@ def screen():
     return Gdk.pixbuf_get_from_window(Gdk.get_default_root_window(), 0, 0, WINDOW, WINDOW)
 
 
-def contrast(shot, mark):
-    """How far the lightest and darkest pixels in the mark are apart."""
+def measure(shot, mark):
+    """How far the lightest and darkest pixels in the mark are apart, and the color around its text."""
     pixels, stride, channels = shot.get_pixels(), shot.get_rowstride(), shot.get_n_channels()
-    lights = []
+    colors = Counter()
     for y in range(round(mark["top"]) + INSET, round(mark["top"] + mark["height"]) - INSET):
+        row = y * stride
         for x in range(round(mark["left"]) + INSET, round(mark["left"] + mark["width"]) - INSET):
-            red, green, blue = pixels[y * stride + x * channels :][:3]
-            lights.append(0.2126 * red + 0.7152 * green + 0.0722 * blue)
-    return round(max(lights) - min(lights))
+            colors[tuple(pixels[row + x * channels : row + x * channels + 3])] += 1
+    lights = [0.2126 * red + 0.7152 * green + 0.0722 * blue for red, green, blue in colors]
+    return round(max(lights) - min(lights)), colors.most_common(1)[0][0]
+
+
+def spread(papers):
+    """How far the colors are apart, in the channel where they differ most."""
+    return max(max(channel) - min(channel) for channel in zip(*papers))
 
 
 def check_canvas(browser, base):
@@ -137,14 +146,20 @@ def check_marks(browser, base, query, screenshots):
     while True:
         browser.wait(0.5)
         shot = screen()
-        contrasts = {mark["id"]: contrast(shot, mark) for mark in browser.read(MARKS)["marks"]}
+        contrasts, papers = {}, {}
+        for mark in browser.read(MARKS)["marks"]:
+            contrast, paper = measure(shot, mark)
+            contrasts[mark["id"]] = min(contrast, contrasts.get(mark["id"], contrast))
+            papers.setdefault(mark["id"], []).append(paper)
         readable = min(contrasts.values()) > READABLE_CONTRAST
-        if readable or time.monotonic() > deadline:
+        uneven = {name: colors for name, colors in papers.items() if spread(colors) > SAME_COLOR}
+        if (readable and not uneven) or time.monotonic() > deadline:
             break
     print(f"  contrast in each mark: {contrasts}")
+    print(f"  marks with lines of different colors: {uneven or 'none'}")
     screenshots.mkdir(parents=True, exist_ok=True)
     shot.savev(str(screenshots / f"marks{query.replace('?', '-').replace('=', '-')}.png"), "png", [], [])
-    return readable
+    return readable and not uneven
 
 
 def serve():
@@ -184,8 +199,8 @@ def main():
         browser = Browser()
         checks = {
             "a figure painted across frames leaves the page canvas in place (#655)": lambda: check_canvas(browser, base),
-            "text stays readable under every highlight (#662)": lambda: check_marks(browser, base, "", options.screenshots),
-            "text stays readable on dark pages (#662)": lambda: check_marks(
+            "text stays readable under every highlight, and lines match (#662)": lambda: check_marks(browser, base, "", options.screenshots),
+            "text stays readable on dark pages, and lines match (#662)": lambda: check_marks(
                 browser, base, "?colors=dark", options.screenshots
             ),
         }

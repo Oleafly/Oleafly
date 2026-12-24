@@ -273,8 +273,9 @@ WebKitGTK hangs on the software GL xvfb provides, so no real-app spec sees what
 its compositor does. The `webkitgtk-compositing` job covers that for the PDF
 preview: `scripts/webkitgtk-check.py` opens `pdf-marks-harness` and
 `webkitgtk-canvas-harness` in a WebKitGTK window with compositing on and reads
-the screen. It fails when a highlight or a dark page hides its text, or when a
-page canvas loses its place after a figure.
+the screen. It fails when a highlight or a dark page hides its text, when the
+lines of one highlight differ in color, or when a page canvas loses its place
+after a figure.
 
 One platform exception: 62-large-document-interaction is skipped on Linux.
 Opening its project always compiles it, and on the two-core CI runner that
