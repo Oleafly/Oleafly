@@ -135,7 +135,7 @@ const jobNameField = StateField.define<string | null>({
   },
 });
 
-const ENTRY_ARTIFACT = new RegExp(`${ENTRY_STEM}(?=\\.(?!tex\\b)[A-Za-z])`, "g");
+const ENTRY_ARTIFACT = new RegExp(String.raw`${ENTRY_STEM}(?=\.(?!tex\b)[A-Za-z])`, "g");
 
 const LINE_CLASS: Record<LogLineCategory, string> = {
   error: "text-red-500 font-semibold",
@@ -238,6 +238,25 @@ function lineMarks(text: string, from: number, category: LogLineCategory, out: R
   }
 }
 
+function decorateLine(
+  line: { from: number; text: string },
+  depth: number,
+  homeRanges: LogHomeRanges,
+  jobName: string | null,
+  ranges: Range<Decoration>[],
+): void {
+  const { text, from } = line;
+  const category = logLineCategory(text);
+  const flush = category === "error" || category === "warn" || category === "lineref";
+  ranges.push(lineDecoration(category, flush ? 0 : Math.min(depth, MAX_INDENT)).range(from));
+  lineMarks(text, from, category, ranges);
+  const homes = homeRanges(text);
+  for (const [start, end] of homes) {
+    if (end > start) ranges.push(homeMark.range(from + start, from + end));
+  }
+  if (jobName) jobNameMarks(text, from, jobName, homes, ranges);
+}
+
 function buildDecorations(view: EditorView): DecorationSet {
   const { state } = view;
   const depths = state.field(logDepthField);
@@ -247,17 +266,7 @@ function buildDecorations(view: EditorView): DecorationSet {
   for (const { from, to } of view.visibleRanges) {
     for (let position = from; position <= to; ) {
       const line = state.doc.lineAt(position);
-      const text = line.text;
-      const category = logLineCategory(text);
-      const flush = category === "error" || category === "warn" || category === "lineref";
-      const indent = flush ? 0 : Math.min(depths.at(line.number), MAX_INDENT);
-      ranges.push(lineDecoration(category, indent).range(line.from));
-      lineMarks(text, line.from, category, ranges);
-      const homes = homeRanges(text);
-      for (const [start, end] of homes) {
-        if (end > start) ranges.push(homeMark.range(line.from + start, line.from + end));
-      }
-      if (jobName) jobNameMarks(text, line.from, jobName, homes, ranges);
+      decorateLine(line, depths.at(line.number), homeRanges, jobName, ranges);
       position = line.to + 1;
     }
   }

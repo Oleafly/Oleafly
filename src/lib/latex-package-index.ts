@@ -292,7 +292,7 @@ export function tikzLibraryEdit(text: string, libraries: readonly string[]): Tex
   const limit = begin ? begin.index : text.length;
   const tikz = packageCommands(masked).find((command) => command.from < limit && command.names.includes("tikz"));
   if (!tikz) return "no-preamble";
-  return insertAfterLine(text, tikz.to, `\\usetikzlibrary{${missing.join(",")}}`);
+  return insertAfterLine(text, tikz.to, String.raw`\usetikzlibrary{${missing.join(",")}}`);
 }
 
 export function latexInstallMode(engineId: string, tlmgr: string | null | undefined): LatexInstallMode {

@@ -1,6 +1,7 @@
 import { EditorView } from "@codemirror/view";
-import { EditorSelection, type Extension, findClusterBreak, type SelectionRange, type Text } from "@codemirror/state";
+import { EditorSelection, type EditorState, type Extension, findClusterBreak, type SelectionRange, type Text } from "@codemirror/state";
 import { isolateHistory, undo, redo } from "@codemirror/commands";
+import { indentUnit } from "@codemirror/language";
 import { openSearchPanel } from "@codemirror/search";
 import { CodeMirror, getCM } from "@replit/codemirror-vim";
 import type { SourceWord } from "./forward-sync";
@@ -641,11 +642,59 @@ export function insertEnvironment(name: string) {
   const v = getEditorView();
   if (!v) return;
   const sel = v.state.selection.main;
-  const inner = v.state.sliceDoc(sel.from, sel.to);
-  const head = `\\begin{${name}}\n  `;
-  const template = `${head}${inner}\n\\end{${name}}\n`;
-  const cursor = head.length + inner.length;
-  insertTemplate(template, cursor, cursor);
+  const block = environmentBlock(v.state, sel.from, sel.to, name);
+  v.dispatch({
+    changes: { from: block.from, to: block.to, insert: block.text },
+    selection: { anchor: block.from + block.cursor },
+    annotations: isolateHistory.of("full"),
+  });
+  v.focus();
+}
+
+const LEADING_SPACE = /^[ \t]*/u;
+
+function leadingSpace(text: string): string {
+  return LEADING_SPACE.exec(text)?.[0] ?? "";
+}
+
+function indentAbove(state: EditorState, lineNumber: number): string | null {
+  for (let number = lineNumber - 1; number >= 1; number -= 1) {
+    const text = state.doc.line(number).text;
+    if (text.trim() !== "") return leadingSpace(text);
+  }
+  return null;
+}
+
+export function environmentBlock(
+  state: EditorState,
+  from: number,
+  to: number,
+  name: string,
+): { from: number; to: number; text: string; cursor: number } {
+  const unit = state.facet(indentUnit);
+  const first = state.doc.lineAt(from);
+  const last = state.doc.lineAt(to);
+  const before = state.sliceDoc(first.from, from);
+  if (before.trim() !== "") {
+    const head = `\\begin{${name}}\n${unit}`;
+    const inner = state.sliceDoc(from, to);
+    return { from, to, text: `${head}${inner}\n\\end{${name}}\n`, cursor: head.length + inner.length };
+  }
+  const own = leadingSpace(state.sliceDoc(first.from, first.to));
+  const above = indentAbove(state, first.number);
+  const outer = above !== null && above.length < own.length ? above : own;
+  const after = state.sliceDoc(to, last.to);
+  const lines = state.sliceDoc(first.from, to).split("\n");
+  const common = Math.min(...lines.filter((line) => line.trim() !== "").map((line) => leadingSpace(line).length), own.length);
+  const inner = lines.map((line) => (line.trim() === "" ? "" : `${outer}${unit}${line.slice(common)}`)).join("\n") || `${outer}${unit}`;
+  const head = `${outer}\\begin{${name}}\n`;
+  const tail = after.trim() === "" ? (last.to === state.doc.length ? "\n" : "") : `\n${outer}`;
+  return {
+    from: first.from,
+    to: after.trim() === "" ? last.to : to,
+    text: `${head}${inner}\n${outer}\\end{${name}}${tail}`,
+    cursor: head.length + inner.length,
+  };
 }
 
 export function insertListEnvironment(name: string) {

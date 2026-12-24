@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { isImeEnter } from "@/components/ai/composer/ime";
+import { Listbox } from "@/components/ui/listbox";
 import { Popover, PopoverItem } from "@/components/ui/popover";
 import { SearchField } from "@/components/ui/search-field";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
@@ -297,7 +298,7 @@ function CitationPickerContent({
               : t(($) => $.editor.citations.noEntries)}
           </div>
         )}
-        <div id={listId} role="listbox" aria-label={t(($) => $.editor.citations.listLabel)}>
+        <Listbox bare className="overflow-visible" id={listId} aria-label={t(($) => $.editor.citations.listLabel)}>
           {status === "ready" &&
             completions.map((completion, index) => (
               <CitationRow
@@ -307,13 +308,13 @@ function CitationPickerContent({
                 onInsert={() => insert(completion)}
               />
             ))}
-        </div>
+        </Listbox>
         {zoteroHits.length > 0 && (
           <div data-testid="citation-picker-zotero">
             <p className="px-2 pb-0.5 pt-1.5 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
               {t(($) => $.editor.citations.zoteroHeading)}
             </p>
-            <div id={zoteroListId} role="listbox" aria-label={t(($) => $.editor.citations.zoteroHeading)}>
+            <Listbox bare className="overflow-visible" id={zoteroListId} aria-label={t(($) => $.editor.citations.zoteroHeading)}>
               {zoteroHits.map((hit, index) => (
                 <PopoverItem
                   key={`${hit.library}:${hit.itemKey}`}
@@ -323,7 +324,7 @@ function CitationPickerContent({
                   <ZoteroHitRow hit={hit} />
                 </PopoverItem>
               ))}
-            </div>
+            </Listbox>
           </div>
         )}
       </div>

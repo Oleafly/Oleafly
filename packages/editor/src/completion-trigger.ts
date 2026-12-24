@@ -15,7 +15,7 @@ export type CompletionSyntax =
   | "generic";
 
 const LATEX_SLASH_COMMAND = /(?<![\p{L}\p{N}\\])\/[A-Za-z]*$/u;
-const LATEX_AT_SHORTCUT = /@[A-Za-z()[\]{}|<>+\-*=.]*$/u;
+const LATEX_AT_SHORTCUT = /@[A-Za-z0-9()[\]{}|<>+\-*=.%&,/:;@^_]*$/u;
 const MARKDOWN_ANCHOR = /\]\(#[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const AT_REFERENCE = /(?:^|[\s[(;,])@[\p{L}\p{M}\p{N}_:.+/-]*$/u;
 const TYPST_CITATION =
