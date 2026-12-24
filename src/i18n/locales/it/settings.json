@@ -3405,7 +3405,7 @@
     "keyRemoved": "Chiave {{name}} API rimossa",
     "keySaveFailed": "Impossibile salvare la chiave {{name}} API.",
     "keySaved": "Chiave {{name}} API salvata",
-    "providerDescription": "Automatico usa la prima chiave salvata in questo ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatico usa la prima chiave salvata in questo ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Provider della ricerca web",
     "providerSaveFailed": "Impossibile cambiare il provider della ricerca web.",
     "title": "Ricerca web"

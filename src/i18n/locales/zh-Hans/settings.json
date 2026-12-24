@@ -3341,7 +3341,7 @@
     "keyRemoved": "{{name}} API 密钥已移除",
     "keySaveFailed": "无法保存 {{name}} API 密钥。",
     "keySaved": "{{name}} API 密钥已保存",
-    "providerDescription": "自动模式会按 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel 的顺序使用第一个已保存的密钥。",
+    "providerDescription": "自动模式会按 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl 的顺序使用第一个已保存的密钥。",
     "providerLabel": "网页搜索提供商",
     "providerSaveFailed": "无法更改网页搜索提供商。",
     "title": "网页搜索"

@@ -3373,7 +3373,7 @@
     "keyRemoved": "{{name}} API anahtarı kaldırıldı",
     "keySaveFailed": "{{name}} API anahtarı kaydedilemedi.",
     "keySaved": "{{name}} API anahtarı kaydedildi",
-    "providerDescription": "Otomatik, anahtarlara şu sırayla bakar ve kaydedilen ilkini kullanır: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Otomatik, anahtarlara şu sırayla bakar ve kaydedilen ilkini kullanır: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Web araması sağlayıcısı",
     "providerSaveFailed": "Web araması sağlayıcısı değiştirilemedi.",
     "title": "Web araması"

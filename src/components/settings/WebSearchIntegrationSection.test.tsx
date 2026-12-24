@@ -39,7 +39,15 @@ async function expectAnnounced(message: string) {
 function renderSection() {
   const user = userEvent.setup();
   render(<WebSearchIntegrationSection />);
-  for (const connector of ["brave-search", "tavily", "keenable", "exa", "perplexity-search", "parallel"]) {
+  for (const connector of [
+    "brave-search",
+    "tavily",
+    "keenable",
+    "exa",
+    "perplexity-search",
+    "parallel",
+    "firecrawl",
+  ]) {
     fireEvent.click(screen.getByTestId(`${connector}-web-search-toggle`));
   }
   return user;
@@ -90,6 +98,7 @@ describe("WebSearchIntegrationSection", () => {
     ["Exa", "exa"],
     ["Perplexity", "perplexity-search"],
     ["Parallel", "parallel"],
+    ["Firecrawl", "firecrawl"],
   ])("saves the %s key under %s", async (name, connector) => {
     const user = renderSection();
 
@@ -125,24 +134,28 @@ describe("WebSearchIntegrationSection", () => {
       [named(webSearch.docsLink, "Exa"), "https://dashboard.exa.ai/api-keys"],
       [named(webSearch.docsLink, "Perplexity"), "https://docs.perplexity.ai/docs/search/quickstart"],
       [named(webSearch.docsLink, "Parallel"), "https://docs.parallel.ai/search/search-quickstart"],
+      [
+        named(webSearch.docsLink, "Firecrawl"),
+        "https://docs.firecrawl.dev/features/search?utm_source=oleafly&utm_medium=integration",
+      ],
     ]);
   });
 
   it("offers only the providers that have a saved key", async () => {
-    savedKeys("tavily", "serper", "keenable", "exa", "parallel");
+    savedKeys("tavily", "serper", "keenable", "exa", "parallel", "firecrawl");
     const user = renderSection();
 
     const picker = await screen.findByLabelText(webSearch.providerLabel);
     expect(picker).toHaveTextContent(webSearch.automatic);
-    await waitFor(() => expect(mocks.connectorKeySaved).toHaveBeenCalledWith("parallel"));
+    await waitFor(() => expect(mocks.connectorKeySaved).toHaveBeenCalledWith("firecrawl"));
     await user.click(picker);
-    const names = [webSearch.automatic, "Tavily", "Serper", "Keenable", "Exa", "Parallel"];
+    const names = [webSearch.automatic, "Tavily", "Serper", "Keenable", "Exa", "Parallel", "Firecrawl"];
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(names.length));
     for (const [index, option] of screen.getAllByRole("option").entries()) expect(option).toHaveAccessibleName(names[index]);
 
-    await user.click(screen.getByRole("option", { name: "Parallel" }));
-    expect(mocks.setWebSearchProvider).toHaveBeenCalledWith("parallel");
-    expect(picker).toHaveTextContent("Parallel");
+    await user.click(screen.getByRole("option", { name: "Firecrawl" }));
+    expect(mocks.setWebSearchProvider).toHaveBeenCalledWith("firecrawl");
+    expect(picker).toHaveTextContent("Firecrawl");
 
     await user.click(picker);
     await user.click(await screen.findByRole("option", { name: webSearch.automatic }));

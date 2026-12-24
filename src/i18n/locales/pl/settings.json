@@ -3437,7 +3437,7 @@
     "keyRemoved": "Usunięto klucz {{name}} API",
     "keySaveFailed": "Nie udało się zapisać klucza {{name}} API.",
     "keySaved": "Zapisano klucz {{name}} API",
-    "providerDescription": "Automatycznie używany jest pierwszy zapisany klucz w tej kolejności: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatycznie używany jest pierwszy zapisany klucz w tej kolejności: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Dostawca wyszukiwania w sieci",
     "providerSaveFailed": "Nie udało się zmienić dostawcy wyszukiwania w sieci.",
     "title": "Wyszukiwanie w sieci"
