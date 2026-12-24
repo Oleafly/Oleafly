@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - In lines that mix directions, brackets, table cells, options, amounts such as `50\%` and text after a `%` keep their order, and BibTeX fields with right-to-left values do too. Commands with Persian or Arabic names are no longer split after their first letter.
 - Home, End and deleting to the start or end of a line go to the row's first and last character in lines that mix directions. They used to stop at whatever text sat at the edge of the editor. The arrow keys also follow the screen in Adlam and Hanifi Rohingya.
+- On macOS and Linux, right-to-left text typed while the editor is busy stays in order. A letter could land at the start of the line.
 - Selecting part of a right-to-left line no longer highlights text beside it that isn't selected.
 - Letter spacing no longer pulls joined Arabic letters apart.
 - With spelling and grammar both off, the editor now marks the line a failed compile points at, and clears the mark once the document compiles. Before, neither showed until you typed. A Preflight mark also goes away as soon as you ignore the finding or turn off Preflight hints.

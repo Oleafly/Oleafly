@@ -194,6 +194,16 @@ async function typingBuildsTheLine(page: Page) {
   expect(await docText(page)).toBe(`${tex`\section{مقدمه}`}\nمتن او`);
 }
 
+/** Keys that queue up behind a slow redraw arrive with no pause between them. */
+async function quickTypingStaysInOrder(page: Page) {
+  for (let round = 0; round < 12; round += 1) {
+    const text = round % 2 ? "שלום עולם טוב" : "این یک متن";
+    await mount(page, "");
+    for (const letter of text) await page.keyboard.type(letter);
+    expect(await docText(page), `round ${round}`).toBe(text);
+  }
+}
+
 async function selectionCoversOnlyWhatIsSelected(page: Page) {
   const doc = tex`متن. \textbf{مهم} ادامه`;
   await mount(page, doc);
@@ -219,7 +229,8 @@ async function theRtlFontDrawsOnlyRtlText(page: Page) {
   await page.evaluate(() => (window as unknown as WindowWithHarness).__direction.setFont("Oleafly Test Naskh"));
   const styled = await read();
   for (const run of styled) {
-    expect(run.family.startsWith('"Oleafly Test Naskh"'), run.text).toBe(/[\u0600-\u06ff]/.test(run.text));
+    // WebKit leaves the quotes out.
+    expect(/^"?Oleafly Test Naskh/.test(run.family), run.text).toBe(/[\u0600-\u06ff]/.test(run.text));
   }
   expect(styled.map((run) => run.text).join("")).toBe(tex`\title{عنوان API 12} % توضیح`);
   await page.evaluate(() => (window as unknown as WindowWithHarness).__direction.setFont(""));
@@ -233,6 +244,7 @@ async function everything(page: Page): Promise<string[]> {
   await keysFollowTheLine(page);
   await arrowsFollowTheScreen(page);
   await typingBuildsTheLine(page);
+  await quickTypingStaysInOrder(page);
   await selectionCoversOnlyWhatIsSelected(page);
   await theRtlFontDrawsOnlyRtlText(page);
   return errors;

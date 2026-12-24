@@ -44,6 +44,19 @@ function rowBoundary(view: EditorView, start: SelectionRange, forward: boolean):
   return EditorSelection.cursor(edge + 1, forward ? -1 : 1);
 }
 
+const WEBKIT = typeof navigator !== "undefined" && /Apple Computer/.test(navigator.vendor);
+
+/** The end of the text right before a caret that sits between elements, as after a marked word. */
+function textBeforeCaret(node: Node | null, offset: number): Text | null {
+  if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
+  let before: Node | null = node.childNodes[offset - 1] ?? null;
+  while (before && before.nodeType !== Node.TEXT_NODE) {
+    if ((before as HTMLElement).contentEditable === "false") return null;
+    before = before.lastChild;
+  }
+  return before as Text | null;
+}
+
 /**
  * Two answers CodeMirror gets wrong in right-to-left text. Every command that moves the caret asks
  * the view, so the view is where they are corrected.
@@ -65,6 +78,20 @@ class BidiView {
       (includeWrap ? rowBoundary(view, start, forward) : null) ??
       moveToLineBoundary.call(view, start, forward, includeWrap);
     view.bidiSpans = (line) => bidiSpans.call(view, withListedLetters(line));
+  }
+
+  /**
+   * After redrawing a line, CodeMirror leaves the caret beside a marked word instead of in it. Until
+   * WebKit has laid the line out again, it takes that place for the start of a right-to-left line,
+   * so a letter typed at once, as when queued keys arrive together, would land there.
+   */
+  docViewUpdate(view: EditorView) {
+    const { main } = view.state.selection;
+    if (!WEBKIT || !main.empty || !view.hasFocus || !hasRtlText(view.state.doc.lineAt(main.head).text)) return;
+    const selection = view.contentDOM.ownerDocument.getSelection();
+    if (!selection?.isCollapsed || !view.contentDOM.contains(selection.focusNode)) return;
+    const text = textBeforeCaret(selection.focusNode, selection.focusOffset);
+    if (text) selection.collapse(text, text.length);
   }
 
   destroy() {

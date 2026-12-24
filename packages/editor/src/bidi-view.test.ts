@@ -3,6 +3,7 @@ import { EditorSelection, EditorState } from "@codemirror/state";
 import { Direction, EditorView } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bidiView } from "./bidi-view";
+import { rtlText } from "./rtl-text";
 import { stubRangeGeometry } from "./test-geometry";
 
 const ROW = 10;
@@ -87,6 +88,24 @@ describe("bidiView", () => {
     const plain = open(`ab ${text}`, { corrected: false });
     expect(runs(plain)).toEqual([[0, end, Direction.LTR]]);
     editor.destroy();
+  });
+
+  it.each([
+    ["after a marked word", "سلام دنیا", 9, "سلام دنیا"],
+    ["after text that is not marked", "سلام x", 6, " x"],
+  ])("keeps the browser's caret in the text %s", (_name, doc, at, text) => {
+    const editor = new EditorView({
+      parent: document.body,
+      state: EditorState.create({ extensions: [EditorView.perLineTextDirection.of(true), rtlText, bidiView] }),
+    });
+    view = editor;
+    editor.focus();
+    editor.dispatch({ changes: { from: 0, insert: doc }, selection: { anchor: at } });
+    const selection = document.getSelection();
+    expect(selection?.focusNode?.nodeType).toBe(Node.TEXT_NODE);
+    expect(selection?.focusNode?.nodeValue).toBe(text);
+    expect(selection?.focusOffset).toBe(text.length);
+    expect(editor.posAtDOM(selection?.focusNode as Node, selection?.focusOffset)).toBe(at);
   });
 
   it("hands the view back unchanged", () => {
