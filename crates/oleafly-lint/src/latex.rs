@@ -98,6 +98,32 @@ struct OpenMath {
     to: usize,
 }
 
+struct OpenBrace {
+    from: usize,
+    to: usize,
+    outer_math: Option<Vec<OpenMath>>,
+}
+
+const TEXT_MODE_COMMANDS: [&str; 17] = [
+    "text",
+    "mbox",
+    "textrm",
+    "textit",
+    "textbf",
+    "textsf",
+    "texttt",
+    "textup",
+    "textsl",
+    "textsc",
+    "textmd",
+    "textnormal",
+    "emph",
+    "intertext",
+    "shortintertext",
+    "hbox",
+    "fbox",
+];
+
 struct OpenEnvironment {
     name: String,
     from: usize,
@@ -512,11 +538,26 @@ fn validate_definition(
 struct Scan<'a> {
     text: &'a [u16],
     diagnostics: Vec<LintDiagnostic>,
-    braces: Vec<(usize, usize)>,
+    braces: Vec<OpenBrace>,
     environments: Vec<OpenEnvironment>,
     math: Vec<OpenMath>,
     labels: HashMap<String, usize>,
     disabled: bool,
+    text_argument_at: Option<usize>,
+}
+
+fn open_math_errors(frames: &[OpenMath]) -> impl Iterator<Item = LintDiagnostic> + '_ {
+    frames.iter().map(|open| {
+        error(
+            open.from,
+            open.to,
+            msg!(
+                "latex.lint.unclosedMathDelimiter",
+                "delimiter" => open.delimiter.text(),
+                "expected" => open.delimiter.closing()
+            ),
+        )
+    })
 }
 
 impl Scan<'_> {
@@ -535,12 +576,20 @@ impl Scan<'_> {
     }
 
     fn close_brace_step(&mut self, cursor: usize) -> usize {
-        if self.braces.pop().is_none() {
-            self.diagnostics.push(error(
+        match self.braces.pop() {
+            None => self.diagnostics.push(error(
                 cursor,
                 cursor + 1,
                 msg!("latex.lint.unmatchedClosingBrace"),
-            ));
+            )),
+            Some(OpenBrace {
+                outer_math: Some(outer),
+                ..
+            }) => {
+                let inner = std::mem::replace(&mut self.math, outer);
+                self.diagnostics.extend(open_math_errors(&inner));
+            }
+            Some(_) => {}
         }
         cursor + 1
     }
@@ -864,6 +913,13 @@ impl Scan<'_> {
             return Some(self.inline_verbatim_step(cursor, command_end, &command));
         }
         self.validate_command_arguments(cursor, command_end, &command);
+        if !self.math.is_empty() && TEXT_MODE_COMMANDS.contains(&command.as_str()) {
+            if let Ok(start) = after_optional_arguments(text, command_end) {
+                if text.get(start) == Some(&OPEN_BRACE) {
+                    self.text_argument_at = Some(start);
+                }
+            }
+        }
         if command != "begin" && command != "end" && command != "label" {
             return Some(command_end);
         }
@@ -874,7 +930,15 @@ impl Scan<'_> {
         match self.text[cursor] {
             PERCENT => self.comment_step(cursor),
             OPEN_BRACE => {
-                self.braces.push((cursor, cursor + 1));
+                let outer_math = (self.text_argument_at == Some(cursor)).then(|| {
+                    self.text_argument_at = None;
+                    std::mem::take(&mut self.math)
+                });
+                self.braces.push(OpenBrace {
+                    from: cursor,
+                    to: cursor + 1,
+                    outer_math,
+                });
                 Some(cursor + 1)
             }
             CLOSE_BRACE => Some(self.close_brace_step(cursor)),
@@ -885,21 +949,19 @@ impl Scan<'_> {
     }
 
     fn report_unclosed_tokens(&mut self) {
-        for &(from, to) in &self.braces {
-            self.diagnostics
-                .push(error(from, to, msg!("latex.lint.unclosedOpeningBrace")));
-        }
-        for open in &self.math {
+        for brace in &self.braces {
             self.diagnostics.push(error(
-                open.from,
-                open.to,
-                msg!(
-                    "latex.lint.unclosedMathDelimiter",
-                    "delimiter" => open.delimiter.text(),
-                    "expected" => open.delimiter.closing()
-                ),
+                brace.from,
+                brace.to,
+                msg!("latex.lint.unclosedOpeningBrace"),
             ));
         }
+        for brace in &self.braces {
+            if let Some(outer) = &brace.outer_math {
+                self.diagnostics.extend(open_math_errors(outer));
+            }
+        }
+        self.diagnostics.extend(open_math_errors(&self.math));
         for open in &self.environments {
             self.diagnostics.push(error(
                 open.from,
@@ -919,6 +981,7 @@ pub fn lint_latex_text(text: &SourceText) -> Vec<LintDiagnostic> {
         math: Vec::new(),
         labels: HashMap::new(),
         disabled: false,
+        text_argument_at: None,
     };
     let mut cursor = 0;
     while cursor < scan.text.len() {
@@ -963,6 +1026,22 @@ mod tests {
         assert!(names.contains(&"latex.lint.unclosedEnvironment"));
         assert!(names.contains(&"latex.lint.mismatchedMathDelimiter"));
         assert!(names.contains(&"latex.lint.unclosedMathDelimiter"));
+    }
+
+    #[test]
+    fn text_inside_maths_holds_its_own_inline_maths() {
+        let cases = "\\[\n  d(x) =\n  \\begin{cases}\n    1 & \\text{if $x$ is rational,} \\\\\n    0 & \\text{otherwise.}\n  \\end{cases}\n\\]";
+        assert!(keys(cases).is_empty(), "{:?}", keys(cases));
+        let mixed = "\\[ \\mbox{$x$} \\textbf{for \\(y\\)} \\] $a \\text{b $c$} d$";
+        assert!(keys(mixed).is_empty(), "{:?}", keys(mixed));
+        let left_open: Vec<String> = keys("\\[ \\text{if $x} \\]")
+            .into_iter()
+            .map(|(_, _, key)| key)
+            .collect();
+        assert_eq!(
+            left_open,
+            vec!["latex.lint.unclosedMathDelimiter".to_string()]
+        );
     }
 
     #[test]

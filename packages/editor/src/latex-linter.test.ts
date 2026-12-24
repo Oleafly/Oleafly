@@ -333,6 +333,26 @@ describe("lintLatexText: bracket math delimiters", () => {
     }
   });
 
+  it("lets text inside maths hold its own inline maths", () => {
+    const cases = String.raw`\[
+  d(x) =
+  \begin{cases}
+    1 & \text{if $x$ is rational,} \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]`;
+    expect(lintLatexText(cases)).toEqual([]);
+    expect(lintLatexText(String.raw`\[ \mbox{$x$} \textbf{for \(y\)} \] $a \text{b $c$} d$ \begin{align} x \intertext{so $y$} \end{align}`)).toEqual([]);
+  });
+
+  it("still reports maths left open inside text and keeps the outer maths open after it", () => {
+    expect(findings(String.raw`\[ \text{if $x} \]`)).toEqual([["$", String.raw`Unclosed math delimiter $. Expected $`]]);
+    expect(findings(String.raw`$a \text{b} \]`).map(([, message]) => message)).toEqual([
+      String.raw`Unclosed math delimiter $. Expected $`,
+      String.raw`Mismatched math delimiter: expected $, got \]`,
+    ]);
+  });
+
   it("reports a dollar that closes the wrong delimiter", () => {
     expect(findings(String.raw`\(a$`)).toEqual([
       [String.raw`\(`, String.raw`Unclosed math delimiter \(. Expected \)`],

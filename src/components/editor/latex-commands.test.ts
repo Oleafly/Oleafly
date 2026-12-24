@@ -10,7 +10,7 @@ const controller = vi.hoisted(() => ({
 
 vi.mock("@/components/editor/cm/controller", () => controller);
 
-const figureEdit = vi.hoisted(() => ({ loadLatexPackages: vi.fn(async () => {}) }));
+const figureEdit = vi.hoisted(() => ({ insertWithPackages: vi.fn(), warmPackageIndex: vi.fn() }));
 
 vi.mock("@/components/editor/figure-edit", () => figureEdit);
 
@@ -104,14 +104,15 @@ describe("latex-commands", () => {
     insertFigure();
     expect(useFigureDialogStore.getState().open).toBe(true);
     expect(useFigureDialogStore.getState().edit).toBeNull();
-    expect(controller.insertTemplate).not.toHaveBeenCalled();
+    expect(figureEdit.warmPackageIndex).toHaveBeenCalled();
+    expect(figureEdit.insertWithPackages).not.toHaveBeenCalled();
     insertFigurePlaceholder();
-    const [template, start, end] = controller.insertTemplate.mock.lastCall as [string, number, number];
+    const [template, start, end, packages] = figureEdit.insertWithPackages.mock.lastCall as unknown as [string, number, number, string[]];
     expect(template).toBe(
       "\\begin{figure}[h]\n  \\centering\n  \\includegraphics[width=0.8\\textwidth]{image-filename}\n  \\caption{Caption text}\n  \\label{fig:label}\n\\end{figure}\n",
     );
     expect(template.slice(start, end)).toBe("image-filename");
-    expect(figureEdit.loadLatexPackages).toHaveBeenLastCalledWith(["graphicx"]);
+    expect(packages).toEqual(["graphicx"]);
   });
 
   it("builds figure snippets with the caret in the caption", () => {
@@ -132,10 +133,10 @@ describe("latex-commands", () => {
   it("rewrites the dialog figure path relative to the main document", () => {
     useFilesStore.setState({ mainDoc: "src/main.tex" } as never);
     insertFigureFromDialog({ path: "figures/plot.png", width: "\\linewidth", caption: "Growth", label: "fig:plot" });
-    const [template] = controller.insertTemplate.mock.lastCall as [string, number, number];
+    const [template, , , packages] = figureEdit.insertWithPackages.mock.lastCall as unknown as [string, number, number, string[]];
     expect(template).toContain("\\includegraphics[width=\\linewidth]{../figures/plot.png}");
     expect(template).toContain("\\label{fig:plot}");
-    expect(figureEdit.loadLatexPackages).toHaveBeenLastCalledWith(["graphicx"]);
+    expect(packages).toEqual(["graphicx"]);
   });
 
   it("generates every 1..8 by 1..10 toolbar table without changing its dimensions", () => {

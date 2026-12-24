@@ -23,6 +23,30 @@ interface OpenMath extends OpenToken {
   delimiter: "$" | "$$" | "\\(" | "\\[";
 }
 
+interface OpenBrace extends OpenToken {
+  outerMath?: OpenMath[];
+}
+
+const TEXT_MODE_COMMANDS = new Set([
+  "text",
+  "mbox",
+  "textrm",
+  "textit",
+  "textbf",
+  "textsf",
+  "texttt",
+  "textup",
+  "textsl",
+  "textsc",
+  "textmd",
+  "textnormal",
+  "emph",
+  "intertext",
+  "shortintertext",
+  "hbox",
+  "fbox",
+]);
+
 const INLINE_MATH_DELIMITER = String.raw`\(` as OpenMath["delimiter"];
 const DISPLAY_MATH_DELIMITER = String.raw`\[` as OpenMath["delimiter"];
 
@@ -533,11 +557,28 @@ function validateDefinition(
 interface LatexLintScan {
   readonly text: string;
   readonly diagnostics: Diagnostic[];
-  readonly braces: OpenToken[];
+  readonly braces: OpenBrace[];
   readonly environments: OpenEnvironment[];
   readonly math: OpenMath[];
   readonly labels: Map<string, number>;
   disabled: boolean;
+  textArgumentAt: number | null;
+}
+
+function reportOpenMath(scan: LatexLintScan, frames: readonly OpenMath[]): void {
+  for (const open of frames) {
+    scan.diagnostics.push(
+      diagnostic(
+        open.from,
+        open.to,
+        "error",
+        editorMessage("latex.lint.unclosedMathDelimiter", {
+          delimiter: open.delimiter,
+          expected: matchingMathClose(open.delimiter),
+        }),
+      ),
+    );
+  }
 }
 
 function commentStep(scan: LatexLintScan, cursor: number): number | null {
@@ -564,6 +605,9 @@ function closeBraceStep(scan: LatexLintScan, cursor: number): number {
         editorMessage("latex.lint.unmatchedClosingBrace"),
       ),
     );
+  } else if (open.outerMath) {
+    reportOpenMath(scan, scan.math.splice(0));
+    scan.math.push(...open.outerMath);
   }
   return cursor + 1;
 }
@@ -954,6 +998,10 @@ function backslashStep(scan: LatexLintScan, cursor: number): number | null {
   }
 
   validateCommandArguments(scan, cursor, commandEnd, command);
+  if (TEXT_MODE_COMMANDS.has(command) && scan.math.length > 0) {
+    const argument = afterOptionalArguments(text, commandEnd);
+    if (argument.unclosedOptionalFrom === null && text[argument.start] === "{") scan.textArgumentAt = argument.start;
+  }
 
   if (
     command !== "begin" &&
@@ -971,7 +1019,11 @@ function lintLatexStep(scan: LatexLintScan, cursor: number): number | null {
 
   if (char === "%") return commentStep(scan, cursor);
   if (char === "{") {
-    scan.braces.push({ from: cursor, to: cursor + 1 });
+    const textArgument = cursor === scan.textArgumentAt;
+    if (textArgument) scan.textArgumentAt = null;
+    scan.braces.push(
+      textArgument ? { from: cursor, to: cursor + 1, outerMath: scan.math.splice(0) } : { from: cursor, to: cursor + 1 },
+    );
     return cursor + 1;
   }
   if (char === "}") return closeBraceStep(scan, cursor);
@@ -991,19 +1043,7 @@ function reportUnclosedTokens(scan: LatexLintScan): void {
       ),
     );
   }
-  for (const open of scan.math) {
-    scan.diagnostics.push(
-      diagnostic(
-        open.from,
-        open.to,
-        "error",
-        editorMessage("latex.lint.unclosedMathDelimiter", {
-          delimiter: open.delimiter,
-          expected: matchingMathClose(open.delimiter),
-        }),
-      ),
-    );
-  }
+  reportOpenMath(scan, [...scan.braces.flatMap((brace) => brace.outerMath ?? []), ...scan.math]);
   for (const open of scan.environments) {
     scan.diagnostics.push(
       diagnostic(
@@ -1027,6 +1067,7 @@ export function lintLatexText(text: string): Diagnostic[] {
     math: [],
     labels: new Map<string, number>(),
     disabled: false,
+    textArgumentAt: null,
   };
 
   let cursor = 0;
