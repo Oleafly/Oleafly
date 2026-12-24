@@ -1711,17 +1711,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache Playwright browser
+      # WebKit is the engine the app runs on in macOS and Linux. The other jobs
+      # cache only Chromium, so this one keeps its own cache.
+      - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - name: Install Playwright browser
+      - name: Install Playwright browsers
         run: |
           # --with-deps runs apt-get update; see scripts/ci/apt-install.sh.
           sudo rm -f /etc/apt/sources.list.d/*microsoft*
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium webkit
 
       # `pnpm web:e2e` builds the browser app's SyncTeX WebAssembly first.
       - name: Install Rust toolchain with the WebAssembly target
