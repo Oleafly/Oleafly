@@ -1,6 +1,6 @@
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
 import { attachProofreadingCard } from "@oleafly/editor";
-import { message, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
+import { looksLikeResumeSource, message, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
 import { preflightDetail, preflightMessage } from "@/components/preflight/message";
 import { ignoreFinding } from "@/features/writing-fixes";
@@ -102,8 +102,17 @@ function shownHints(findings: Finding[]): Finding[] {
   return withoutIgnored(findings, useFilesStore.getState().projectWritingSettings.ignored);
 }
 
+function resumeSource(text: string): boolean {
+  if (looksLikeResumeSource(text)) return true;
+  const { files, mainDoc } = useFilesStore.getState();
+  const main = files[mainDoc]?.content;
+  return main !== undefined && main !== text && looksLikeResumeSource(main);
+}
+
 function latexEditorDiagnostics(text: string): Diagnostic[] | Promise<Diagnostic[]> {
-  const findings = useSettingsStore.getState().showPreflightHints ? shownHints(runSourceRules(text)) : [];
+  const source = useSettingsStore.getState().showPreflightHints ? runSourceRules(text) : [];
+  const resume = source.some((finding) => finding.lens === "ats") && resumeSource(text);
+  const findings = shownHints(source.filter((finding) => finding.lens !== "ats" || resume));
   if (!useFilesStore.getState().projectWritingSettings.underlines) return toDiagnostics(findings);
   return import("@oleafly/preflight/writing").then((writing) =>
     toDiagnostics([...findings, ...writing.runWritingRules(text, editorWritingContext(writing))]),

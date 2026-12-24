@@ -200,7 +200,7 @@ export const Toolbar: FC = () => {
           active={merged}
           disabled={!merged && !selection.canMerge(model)}
           disabledLabel={editorMessage("visual.table.selectCellsToMerge")}
-          onClick={() => applyEdit(merged ? unmergeCellsEdit(parsed, selection) : mergeCellsEdit(parsed, selection))}
+          onClick={() => applyEdit(merged ? unmergeCellsEdit(parsed, selection) : mergeCellsEdit(state, parsed, selection))}
         />
         <ToolbarButton
           label={editorMessage("visual.table.deleteRowOrColumn")}

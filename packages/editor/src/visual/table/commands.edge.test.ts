@@ -107,7 +107,7 @@ describe("rows and cells", () => {
 
   it("merges cells without empty content and refuses to unmerge plain cells", () => {
     const { state, parsed } = fixtureOf("\\begin{tabular}{lll}\nA & & C \\\\\n\\end{tabular}");
-    const edit = mergeCellsEdit(parsed, new CellSelection({ row: 0, column: 0 }, { row: 0, column: 2 }));
+    const edit = mergeCellsEdit(state, parsed, new CellSelection({ row: 0, column: 0 }, { row: 0, column: 2 }));
     expect(tabularSource(applied(state, edit))).toContain("\\multicolumn{3}{c}{A C}");
     expect(unmergeCellsEdit(parsed, CellSelection.cell(0, 0))).toBeNull();
   });

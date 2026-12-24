@@ -90,6 +90,23 @@ describe("preflightDiagnostics", () => {
   });
 });
 
+describe("resume checks", () => {
+  const TABLE = "\\begin{tabular}{ll}\nGarden & Count \\\\\n\\end{tabular}";
+  const resumeHint = (diagnostics: readonly { message: string }[]) => diagnostics.some((diagnostic) => diagnostic.message.includes("resume fields"));
+
+  it("leaves them out of a report", async () => {
+    const report = `\\documentclass[a4paper,notitlepage]{report}\n\\begin{document}\n${TABLE}\n\\end{document}`;
+    expect(resumeHint(await preflightDiagnostics(report, "latex"))).toBe(false);
+  });
+
+  it("keeps them in a resume, and in a file of a resume project", async () => {
+    const resume = `\\documentclass{resume}\n\\begin{document}\n${TABLE}\n\\end{document}`;
+    expect(resumeHint(await preflightDiagnostics(resume, "latex"))).toBe(true);
+    useFilesStore.setState({ files: { "main.tex": { content: resume, dirty: false } } } as never);
+    expect(resumeHint(await preflightDiagnostics(TABLE, "latex"))).toBe(true);
+  });
+});
+
 describe("writing diagnostics", () => {
   it("offers a one-click fix and an Ignore action for writing findings", async () => {
     const { EditorState } = await import("@codemirror/state");
