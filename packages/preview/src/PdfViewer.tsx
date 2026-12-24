@@ -8,6 +8,7 @@ import type {
 import "pdfjs-dist/web/pdf_viewer.css";
 import { registerPdfView, clearPdfView, pageClickToBp, renderPageClip, type PdfClipRenderer } from "./pdfController";
 import { caretAtPoint } from "./caretAtPoint";
+import { spreadPages, type PdfLayout } from "./pdfSpread";
 import { pdfCanvasContext, pdfDocumentOptions } from "./pdfDocumentOptions";
 import {
   closePdfTask,
@@ -1115,15 +1116,7 @@ export function calculatePdfFitScale({
   }[mode];
 }
 
-export type PdfLayout = "single" | "double" | "book";
-
-export function spreadPages(layout: PdfLayout, page: number, pagesCount: number): number[] {
-  const clamped = Math.max(1, Math.min(pagesCount, Math.floor(page)));
-  if (layout === "single" || pagesCount < 2) return [clamped];
-  if (layout === "book" && clamped === 1) return [1];
-  const left = layout === "book" ? clamped - (clamped % 2) : clamped - ((clamped + 1) % 2);
-  return left + 1 <= pagesCount ? [left, left + 1] : [left];
-}
+export type { PdfLayout } from "./pdfSpread";
 export type PdfRotation = 0 | 90 | 180 | 270;
 
 export type PdfLoadStatus =
@@ -3769,6 +3762,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   // a single column and a two-column grid re-flows them into spreads with no
   // re-render of the pages. (React only patches this element's className; the
   // imperative children are outside its vdom and are left untouched.)
+  const bookOffset = layout === "book" ? " [&>:first-child]:col-start-2" : "";
   return (
     <div
       ref={containerRef}
@@ -3789,7 +3783,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
             // safe center` was tried here previously, but that CSS Alignment
             // Level 3 keyword isn't reliably supported by every webview this
             // app runs in; margin-based centering is plain CSS1 and universal.
-            `group/pdf grid w-max grid-cols-[auto_auto] content-start gap-4 p-4 mx-auto${layout === "book" ? " [&>:first-child]:col-start-2" : ""}`
+            `group/pdf grid w-max grid-cols-[auto_auto] content-start gap-4 p-4 mx-auto${bookOffset}`
           : "group/pdf flex w-full flex-col gap-4 p-4"
       }
     />

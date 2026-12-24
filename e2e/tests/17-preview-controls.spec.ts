@@ -278,7 +278,7 @@ Page three
   }
   await selectPageLayout(tauriPage, "Two-page view", "double");
   await stepPage(tauriPage, "Next page");
-  await expectPage(tauriPage, "3");
+  await expectPage(tauriPage, "2");
   await stepPage(tauriPage, "Previous page");
   await expectPage(tauriPage, "1");
   await selectPageLayout(tauriPage, "Single page view", "single");

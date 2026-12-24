@@ -92,7 +92,7 @@ describe("continueListOnEnter", () => {
     const cursor = doc.indexOf("|");
     const result = applied(state, continueListOnEnter(state)!);
     expect(result.doc).toBe(
-      "\\begin{description}\n  \\item[term] definition\n  \\item[] ",
+      "\\begin{description}\n  \\item[term] definition\n  \\item[]",
     );
     expect(result.head).toBe(cursor + "\n  \\item[".length);
   });
@@ -105,7 +105,7 @@ describe("continueListOnEnter", () => {
     expect(spec).not.toBeNull();
     const result = applied(state, spec!);
     expect(result.doc).toBe(
-      "\\begin{description}\n  \\item[term] [reference] body\n  \\item[] ",
+      "\\begin{description}\n  \\item[term] [reference] body\n  \\item[]",
     );
     expect(result.head).toBe(cursor + "\n  \\item[".length);
   });
@@ -118,7 +118,7 @@ describe("continueListOnEnter", () => {
     expect(spec).not.toBeNull();
     const result = applied(state, spec!);
     expect(result.doc).toBe(
-      "\\begin{description}\n  \\item [term] body\n  \\item[] ",
+      "\\begin{description}\n  \\item [term] body\n  \\item[]",
     );
     expect(result.head).toBe(cursor + "\n  \\item[".length);
   });

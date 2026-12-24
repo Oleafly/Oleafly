@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { spreadPages } from "./pdfSpread";
 import { installGetOrInsert, installIteratorFind } from "./polyfills";
 
 vi.mock("pdfjs-dist", async () => await import("pdfjs-dist/legacy/build/pdf.mjs"));
@@ -10,7 +11,6 @@ let createPdfLinkViewerAdapter: typeof import("./PdfViewer").createPdfLinkViewer
 let calculatePdfFitScale: typeof import("./PdfViewer").calculatePdfFitScale;
 let prioritizePdfPages: typeof import("./PdfViewer").prioritizePdfPages;
 let selectCurrentPdfPage: typeof import("./PdfViewer").selectCurrentPdfPage;
-let spreadPages: typeof import("./PdfViewer").spreadPages;
 
 beforeAll(async () => {
   // pdf.js creates these browser primitives while its ESM bundle evaluates.
@@ -25,7 +25,6 @@ beforeAll(async () => {
     createPdfLinkViewerAdapter,
     prioritizePdfPages,
     selectCurrentPdfPage,
-    spreadPages,
   } = await import("./PdfViewer"));
 }, 60_000);
 

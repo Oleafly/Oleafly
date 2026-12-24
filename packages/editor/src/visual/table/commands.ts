@@ -121,7 +121,8 @@ function setRulesBelow(state: EditorState, parsed: ParsedTable, text: string | n
 
 function specChange(state: EditorState, range: TextRange, columns: ColumnSpec[], changes: ChangeSpec[]) {
   const text = serializeColumnSpec(columns);
-  if (text !== state.sliceDoc(range.from, range.to)) changes.push({ from: range.from, to: range.to, insert: text });
+  const written = serializeColumnSpec(parseColumnSpec(state.sliceDoc(range.from, range.to)));
+  if (text !== written) changes.push({ from: range.from, to: range.to, insert: text });
 }
 
 function readSpec(state: EditorState, range: TextRange): ColumnSpec[] {

@@ -715,7 +715,7 @@ it("navigates by a full spread after layout changes", async () => {
   await vi.waitFor(() => expect(screen.getByLabelText(enPreview.pages.next)).toBeEnabled());
   choosePreviewControl(enPreview.pageLayout.double);
   fireEvent.click(screen.getByLabelText(enPreview.pages.next));
-  expect(mocks.gotoPage).toHaveBeenCalledWith(3);
+  expect(mocks.gotoPage).toHaveBeenCalledWith(2);
 });
 
 describe("detached preview scroll area", () => {

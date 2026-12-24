@@ -1812,7 +1812,9 @@ own, so pass `steps` and an `ariaLabel`.
 Previous, the page number as a field, "of 12" and Next, on the same pill track
 as a segmented control. The field takes digits only. Enter leaves the field,
 and `onCommit` runs when it loses focus, so the owner decides what a bad number
-does. `step` is how far Previous and Next move, 2 in a two-page spread.
+does. `shown` lists the pages on screen, such as `[2, 3]` in a two-page spread:
+Previous goes to the page before the first of them and Next to the page after
+the last.
 `compact` leaves out the total and puts "Page 3 of 12" in a tooltip.
 `pageStepperWidth(pages, total)` is the width a fitted toolbar should keep for
 it, with or without the total. The focused field gets a filled background and

@@ -190,6 +190,22 @@ describe("border presets", () => {
     expect(tabularSource(applied(next.state, borderPresetEdit(next.state, next.parsed, "none")))).toBe(tabularSource(BASIC));
   });
 
+  it("leaves the column spec as written when only the rules change", () => {
+    const spec = "@{}l r@{${}\\pm{}$}l@{\\hspace{2.5em}}r@{}";
+    const rows = String.raw`  \hline
+  Species & Mean & SD & Highest \\
+  \hline
+  House sparrow & 6.8 & 5.9 & 31 \\
+  \hline
+\end{tabular}
+`;
+    const { state, parsed } = fixtureOf(`\\begin{tabular}{${spec}}\n${rows}`);
+    const result = tabularSource(applied(state, borderPresetEdit(state, parsed, "booktabs")));
+    expect(result.startsWith(`\\begin{tabular}{${spec}}`)).toBe(true);
+    expect(result).toContain(String.raw`\toprule`);
+    expect(result).toContain(String.raw`\bottomrule`);
+  });
+
   it("applies booktabs rules", () => {
     const { state, parsed } = fixtureOf(BASIC);
     const result = applied(state, borderPresetEdit(state, parsed, "booktabs"));

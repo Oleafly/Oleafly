@@ -17,7 +17,7 @@ export interface PageStepperLabels {
 export interface PageStepperProps {
   readonly page: number;
   readonly pages: number;
-  readonly step?: number;
+  readonly shown?: readonly number[];
   readonly value: string;
   readonly onValueChange: (value: string) => void;
   readonly onCommit: () => void;
@@ -46,7 +46,7 @@ export function pageStepperWidth(pages: number, total: string | null): number {
 export function PageStepper({
   page,
   pages,
-  step = 1,
+  shown,
   value,
   onValueChange,
   onCommit,
@@ -55,9 +55,11 @@ export function PageStepper({
   labels,
   className,
 }: PageStepperProps) {
+  const first = shown?.[0] ?? page;
+  const last = shown?.at(-1) ?? page;
   return (
     <div className={cn(tabsListVariants({ size: "sm" }), "h-auto shrink-0 items-center gap-0.5", className)}>
-      <TooltipIconButton label={labels.previous} className={STEP_BUTTON} disabled={page <= 1} onClick={() => onGo(page - step)}>
+      <TooltipIconButton label={labels.previous} className={STEP_BUTTON} disabled={first <= 1} onClick={() => onGo(first - 1)}>
         <ChevronUp className="size-3.5" />
       </TooltipIconButton>
       <div className="flex shrink-0 items-center gap-1 px-0.5 text-xs tabular-nums">
@@ -82,7 +84,7 @@ export function PageStepper({
         </Tooltip>
         {compact ? null : <span className="pr-2.5">{labels.total}</span>}
       </div>
-      <TooltipIconButton label={labels.next} className={STEP_BUTTON} disabled={page >= pages} onClick={() => onGo(page + step)}>
+      <TooltipIconButton label={labels.next} className={STEP_BUTTON} disabled={last >= pages} onClick={() => onGo(last + 1)}>
         <ChevronDown className="size-3.5" />
       </TooltipIconButton>
     </div>

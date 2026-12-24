@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { history } from "@codemirror/commands";
+import { indentUnit } from "@codemirror/language";
 import { searchPanelOpen, search } from "@codemirror/search";
-import { EditorState } from "@codemirror/state";
+import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -38,9 +39,9 @@ import {
 
 let view: EditorView | null = null;
 
-function mount(doc: string, anchor = 0, head = anchor): EditorView {
+function mount(doc: string, anchor = 0, head = anchor, extensions: Extension[] = []): EditorView {
   view = new EditorView({
-    state: EditorState.create({ doc, selection: { anchor, head }, extensions: [history(), search()] }),
+    state: EditorState.create({ doc, selection: { anchor, head }, extensions: [history(), search(), ...extensions] }),
     parent: document.body,
   });
   setEditorView(view);
@@ -249,6 +250,12 @@ describe("editor commands on the shared view", () => {
     const inline = mount("see x here", 4, 5);
     insertEnvironment("center");
     expect(inline.state.doc.toString()).toBe("see \\begin{center}\n  x\n\\end{center}\n here");
+  });
+
+  it("indents the body by two spaces like every other inserted template, whatever the tab size", () => {
+    const editor = mount("Text\n\nMore", 5, 5, [indentUnit.of("    ")]);
+    insertEnvironment("align");
+    expect(editor.state.doc.toString()).toBe("Text\n\\begin{align}\n  \n\\end{align}\nMore");
   });
 
   it("opens the search panel", () => {

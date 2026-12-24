@@ -9,6 +9,7 @@ import type {
   PdfViewerHandle,
   PdfViewPosition,
 } from "@/components/pdf/PdfViewer";
+import { spreadPages } from "@oleafly/preview/pdfSpread";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
 import { cssColorToHex, readCssVariable } from "@/lib/css-color";
 import { hexLuminance } from "@/lib/peer-colors";
@@ -305,6 +306,7 @@ export function usePdfReader({
     layout,
     setLayout,
     viewerLayout,
+    shownPages: spreadPages(viewerLayout, page, numPages),
     chooseLayout,
     rotation,
     setRotation,

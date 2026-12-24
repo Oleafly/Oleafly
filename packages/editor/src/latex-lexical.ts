@@ -726,7 +726,7 @@ function mathNewlineStep(
 ): number {
   let scan = cursor + 1;
   while (inlineWhitespace(text[scan])) scan += 1;
-  if (scan >= text.length || text[scan] === "\n") stack.length = 0;
+  if (text[scan] === "\n") stack.length = 0;
   return cursor + 1;
 }
 

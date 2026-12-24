@@ -54,6 +54,7 @@ function props(overrides: Partial<PdfToolbarControlsProps> = {}): PdfToolbarCont
     jumpToPage: noop,
     pdfRef: createRef(),
     layout: "single",
+    shownPages: [4],
     setLayout: noop,
     outlineOpen: false,
     setOutlineOpen: noop,
@@ -193,12 +194,12 @@ describe("PdfToolbarControls folded into the More menu", () => {
     tools.width = 1;
   });
 
-  it("turns pages two at a time in the two-page view", () => {
+  it("turns a whole spread in the two-page view", () => {
     const { gotoPage, ref } = viewer();
-    render(<PdfToolbarControls {...props({ pdfRef: ref, layout: "double" })} />);
+    render(<PdfToolbarControls {...props({ pdfRef: ref, layout: "double", shownPages: [3, 4] })} />);
 
     fireEvent.click(within(openPreviewSubmenu(openPreviewMenu(), PAGES)).getByRole("menuitem", { name: copy.pages.next }));
-    expect(gotoPage).toHaveBeenLastCalledWith(6);
+    expect(gotoPage).toHaveBeenLastCalledWith(5);
 
     fireEvent.click(within(openPreviewSubmenu(openPreviewMenu(), PAGES)).getByRole("menuitem", { name: copy.pages.previous }));
     expect(gotoPage).toHaveBeenLastCalledWith(2);

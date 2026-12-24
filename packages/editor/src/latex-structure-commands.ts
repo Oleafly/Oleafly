@@ -145,7 +145,7 @@ function indentLike(state: EditorState, whitespace: string): string {
 
 function itemMarker(env: string): { text: string; caret: number } {
   return env === "description"
-    ? { text: String.raw`\item[] `, caret: String.raw`\item[`.length }
+    ? { text: String.raw`\item[]`, caret: String.raw`\item[`.length }
     : { text: String.raw`\item `, caret: String.raw`\item `.length };
 }
 

@@ -736,13 +736,13 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
     await waitFor(() => expect(screen.queryByLabelText(enPreview.search.input)).not.toBeInTheDocument());
   });
 
-  it("steps a two-page spread by two pages", async () => {
+  it("steps from the first page to the next spread in the two-page view", async () => {
     await host.mount();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: enPreview.pageLayout.double }));
     await waitFor(() => expect(screen.getByRole("button", { name: enPreview.pageLayout.double })).toHaveAttribute("aria-pressed", "true"));
     await user.click(screen.getByLabelText(enPreview.pages.next));
-    expect(mocks.gotoPage).toHaveBeenLastCalledWith(3);
+    expect(mocks.gotoPage).toHaveBeenLastCalledWith(2);
   });
 
   it("tells the main window which page is shown", async () => {

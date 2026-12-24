@@ -96,6 +96,7 @@
       "@oleafly/preview/pdfDocumentOptions": ["./packages/preview/src/pdfDocumentOptions.ts"],
       "@oleafly/preview/pdfWorkerRuntime": ["./packages/preview/src/pdfWorkerRuntime.ts"],
       "@oleafly/preview/pdfStandalone": ["./packages/preview/src/pdfStandalone.ts"],
+      "@oleafly/preview/pdfSpread": ["./packages/preview/src/pdfSpread.ts"],
       "@oleafly/preview/pdfWords": ["./packages/preview/src/pdfWords.ts"],
       "@oleafly/preview/caretAtPoint": ["./packages/preview/src/caretAtPoint.ts"],
       "@oleafly/pdf-to-latex": ["./packages/pdf-to-latex/src/index.ts"],

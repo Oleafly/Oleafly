@@ -1,7 +1,6 @@
 import { EditorView } from "@codemirror/view";
 import { EditorSelection, type EditorState, type Extension, findClusterBreak, type SelectionRange, type Text } from "@codemirror/state";
 import { isolateHistory, undo, redo } from "@codemirror/commands";
-import { indentUnit } from "@codemirror/language";
 import { openSearchPanel } from "@codemirror/search";
 import { CodeMirror, getCM } from "@replit/codemirror-vim";
 import type { SourceWord } from "./forward-sync";
@@ -671,7 +670,7 @@ export function environmentBlock(
   to: number,
   name: string,
 ): { from: number; to: number; text: string; cursor: number } {
-  const unit = state.facet(indentUnit);
+  const unit = "  ";
   const first = state.doc.lineAt(from);
   const last = state.doc.lineAt(to);
   const before = state.sliceDoc(first.from, from);
@@ -688,7 +687,8 @@ export function environmentBlock(
   const common = Math.min(...lines.filter((line) => line.trim() !== "").map((line) => leadingSpace(line).length), own.length);
   const inner = lines.map((line) => (line.trim() === "" ? "" : `${outer}${unit}${line.slice(common)}`)).join("\n") || `${outer}${unit}`;
   const head = `${outer}\\begin{${name}}\n`;
-  const tail = after.trim() === "" ? (last.to === state.doc.length ? "\n" : "") : `\n${outer}`;
+  let tail = `\n${outer}`;
+  if (after.trim() === "") tail = last.to === state.doc.length ? "\n" : "";
   return {
     from: first.from,
     to: after.trim() === "" ? last.to : to,

@@ -92,9 +92,22 @@ export function useTableUi(): UiState {
   return required(useContext(UiContext), "TableUi");
 }
 
+function besideTable(host: TableHost): number | null {
+  const { doc } = host.view.state;
+  const range = host.environment?.range ?? host.parsed.tabular;
+  const first = doc.lineAt(range.from);
+  if (first.from > 0) return first.from - 1;
+  const last = doc.lineAt(range.to);
+  return last.to < doc.length ? last.to + 1 : null;
+}
+
 export function runEdit(host: TableHost, edit: TableEdit | null, setSelection: (next: SelectionUpdate) => void): void {
   if (!edit) return;
-  if (edit.changes.length > 0) host.view.dispatch({ changes: edit.changes });
+  if (edit.changes.length > 0) {
+    const beside = besideTable(host);
+    if (beside !== null) host.view.dispatch({ selection: { anchor: beside } });
+    host.view.dispatch({ changes: edit.changes });
+  }
   host.view.requestMeasure();
   if (edit.selection) setSelection(edit.selection);
 }

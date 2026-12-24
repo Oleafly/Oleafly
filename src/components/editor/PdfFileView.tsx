@@ -118,6 +118,7 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
           jumpToPage={reader.jumpToPage}
           pdfRef={reader.pdfRef}
           layout={reader.layout}
+          shownPages={reader.shownPages}
           setLayout={reader.chooseLayout}
           outlineOpen={reader.outlineOpen}
           setOutlineOpen={reader.setOutlineOpen}
@@ -175,7 +176,7 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
             password={reader.pdfPassword || undefined}
             rotation={reader.rotation}
             scale={reader.scale}
-            layout={reader.layout}
+            layout={reader.viewerLayout}
             screenReaderMode={reader.screenReaderMode}
             pageColors={reader.pdfPageColors}
             reportWarning={logWarning}
