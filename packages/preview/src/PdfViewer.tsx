@@ -8,7 +8,7 @@ import type {
 import "pdfjs-dist/web/pdf_viewer.css";
 import { registerPdfView, clearPdfView, pageClickToBp, renderPageClip, type PdfClipRenderer } from "./pdfController";
 import { caretAtPoint } from "./caretAtPoint";
-import { pdfDocumentOptions } from "./pdfDocumentOptions";
+import { pdfCanvasContext, pdfDocumentOptions } from "./pdfDocumentOptions";
 import {
   closePdfTask,
   forceMainThreadPdfWorker,
@@ -1173,7 +1173,7 @@ const PDF_PAGE_WRAP_CLASSES = [
   "group-data-[pdf-colors]/pdf:after:pointer-events-none group-data-[pdf-colors]/pdf:after:absolute group-data-[pdf-colors]/pdf:after:inset-0 group-data-[pdf-colors]/pdf:after:z-[1] group-data-[pdf-colors]/pdf:after:bg-pdf-dark-page group-data-[pdf-colors]/pdf:after:content-['']",
   "group-data-[pdf-colors=dark]/pdf:bg-black group-data-[pdf-colors=dark]/pdf:[&_canvas:not(.pdf-figure)]:[filter:invert(1)_hue-rotate(180deg)] group-data-[pdf-colors=dark]/pdf:before:mix-blend-multiply group-data-[pdf-colors=dark]/pdf:after:mix-blend-screen group-data-[pdf-colors=dark]/pdf:after:border group-data-[pdf-colors=dark]/pdf:after:border-white/10 group-data-[pdf-colors=dark]/pdf:data-[pdf-rendered=true]:after:border-white/10",
   "group-data-[pdf-colors=light]/pdf:before:mix-blend-screen group-data-[pdf-colors=light]/pdf:after:mix-blend-multiply",
-  "group-data-[pdf-colors=dark]/pdf:[--pdf-mark-blend:screen] group-data-[pdf-colors=dark]/pdf:[--pdf-mark-strength:38%]",
+  "group-data-[pdf-colors=dark]/pdf:[--pdf-mark-blend:screen] group-data-[pdf-colors=dark]/pdf:[--pdf-mark-strength:38%] group-data-[pdf-colors=dark]/pdf:[--pdf-mark-paper:0]",
 ].join(" ");
 
 export type PdfPageColors = "dark" | "light";
@@ -1384,7 +1384,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     }
     preview.width = width;
     preview.height = height;
-    const context = preview.getContext("2d");
+    const context = pdfCanvasContext(preview);
     if (!context || typeof context.drawImage !== "function") {
       releaseCanvas(preview);
       return;
@@ -1757,7 +1757,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         rotation: viewport.rotation,
       });
       const probe = document.createElement("canvas");
-      const context = probe.getContext("2d");
+      const context = pdfCanvasContext(probe);
       if (!context) return;
       probe.width = Math.max(1, Math.round(probeViewport.width));
       probe.height = Math.max(1, Math.round(probeViewport.height));
@@ -1819,7 +1819,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       canvas.className = "pdf-canvas-detail";
       canvas.setAttribute("role", "presentation");
       canvas.setAttribute("aria-hidden", "true");
-      const context = canvas.getContext("2d");
+      const context = pdfCanvasContext(canvas);
       if (!context) return;
       canvas.width = area.canvasWidth;
       canvas.height = area.canvasHeight;
@@ -2097,7 +2097,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         const pageCanvas = document.createElement("canvas");
         pageCanvas.className = "pdf-canvas";
         pageCanvas.setAttribute("role", "presentation");
-        const context = pageCanvas.getContext("2d");
+        const context = pdfCanvasContext(pageCanvas);
         if (!context) throw new Error("2D canvas context is unavailable");
         pageCanvas.width = geometry.canvasWidth;
         pageCanvas.height = geometry.canvasHeight;

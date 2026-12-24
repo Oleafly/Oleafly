@@ -256,6 +256,11 @@ Page three
   await expectPage(tauriPage, "3");
   await stepPage(tauriPage, "Previous page");
   await expectPage(tauriPage, "2");
+  await selectPageLayout(tauriPage, "Two-page view", "double");
+  await expectPage(tauriPage, "2");
+  await selectPageLayout(tauriPage, "Single page view", "single");
+  await stepPage(tauriPage, "Next page");
+  await expectPage(tauriPage, "3");
 
   const pageField = tauriPage.locator('[aria-label="Page number"]');
   if (await pageField.isVisible()) {

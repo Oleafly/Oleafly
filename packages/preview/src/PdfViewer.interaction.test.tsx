@@ -1286,6 +1286,34 @@ describe("PdfViewer dark mode", () => {
     expect(pageWrap(1).querySelector("canvas.pdf-figure")).toBeNull();
   });
 
+  it("keeps every canvas of a page off the GPU in WebKitGTK, where one accelerated canvas hides the text under marks and dark colors", async () => {
+    vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+    );
+    const firstContext = new Map<HTMLCanvasElement, unknown>();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (
+      this: HTMLCanvasElement,
+      _kind: string,
+      options?: unknown,
+    ) {
+      if (!firstContext.has(this)) firstContext.set(this, options);
+      return {
+        drawImage: vi.fn(),
+        getImageData: (_x: number, _y: number, width: number, height: number) => ({
+          data: new Uint8ClampedArray(width * height * 4),
+        }),
+      } as never;
+    } as never);
+    harness.pages = [page("First page")];
+    harness.images.set(1, [0.1, 0.5, 0.1, 0.25, 0.6, 0.5]);
+    renderViewer({ pageColors: "dark" });
+    await waitFor(() => expect(pageWrap(1).querySelectorAll("canvas.pdf-figure")).toHaveLength(1));
+
+    const kinds = [...firstContext.keys()].map((canvas) => canvas.className.split(" ")[0]);
+    expect(kinds).toEqual(expect.arrayContaining(["pdf-canvas", "pdf-canvas-preview", "pdf-figure"]));
+    for (const options of firstContext.values()) expect(options).toEqual({ willReadFrequently: true });
+  });
+
   it("reports a figure layer that fails to paint and still shows the page", async () => {
     harness.pages = [page("First page")];
     harness.images.set(1, [0.1, 0.5, 0.1, 0.25, 0.6, 0.5]);

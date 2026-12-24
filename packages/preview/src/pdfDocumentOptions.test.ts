@@ -1,16 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  isWebKitGtk,
   PDFJS_CMAPS_PATH,
   PDFJS_ICCS_PATH,
   PDFJS_STANDARD_FONTS_PATH,
   PDFJS_WASM_PATH,
+  pdfCanvasContext,
   pdfDocumentOptions,
   pdfjsCMapUrl,
   pdfjsIccUrl,
   pdfjsStandardFontDataUrl,
   pdfjsWasmUrl,
   sharedPdfDocumentOptions,
-  smoothsCanvasTextLikeTheDesktop,
 } from "./pdfDocumentOptions";
 
 const WEBKITGTK = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
@@ -65,19 +66,37 @@ describe("pdf.js document options", () => {
   });
 
   it("draw glyphs as paths in WebKitGTK only, so subpixel font smoothing can't put colour fringes on PDF text", () => {
-    expect(smoothsCanvasTextLikeTheDesktop(WEBKITGTK)).toBe(true);
-    expect(smoothsCanvasTextLikeTheDesktop(WEBKITGTK_ARM)).toBe(true);
+    expect(isWebKitGtk(WEBKITGTK)).toBe(true);
+    expect(isWebKitGtk(WEBKITGTK_ARM)).toBe(true);
     for (const ua of [MAC_WEBVIEW, WEBVIEW2, CHROME_LINUX, FIREFOX_LINUX, ""]) {
-      expect(smoothsCanvasTextLikeTheDesktop(ua)).toBe(false);
+      expect(isWebKitGtk(ua)).toBe(false);
     }
     expect(sharedPdfDocumentOptions("/", WEBKITGTK).disableFontFace).toBe(true);
     expect(sharedPdfDocumentOptions("/", MAC_WEBVIEW)).not.toHaveProperty("disableFontFace");
     expect(sharedPdfDocumentOptions("/", WEBVIEW2)).not.toHaveProperty("disableFontFace");
   });
 
+  it("give pdf.js a CPU canvas in WebKitGTK only, so a frame painted mid-figure can't leave the page at the figure's scale", () => {
+    const context = {} as CanvasRenderingContext2D;
+    const getContext = vi.fn(() => context);
+    const canvas = { getContext } as unknown as HTMLCanvasElement;
+    expect(pdfCanvasContext(canvas, WEBKITGTK)).toBe(context);
+    expect(pdfCanvasContext(canvas, WEBKITGTK_ARM)).toBe(context);
+    expect(getContext.mock.calls).toEqual([
+      ["2d", { willReadFrequently: true }],
+      ["2d", { willReadFrequently: true }],
+    ]);
+    getContext.mockClear();
+    for (const ua of [MAC_WEBVIEW, WEBVIEW2, CHROME_LINUX, FIREFOX_LINUX, ""]) pdfCanvasContext(canvas, ua);
+    expect(getContext.mock.calls).toEqual(Array.from({ length: 5 }, () => ["2d", undefined]));
+  });
+
   it("read the running webview's user agent, so every pdf.js load in the Linux app gets it", () => {
     vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue(WEBKITGTK);
     expect(sharedPdfDocumentOptions()).toMatchObject({ disableFontFace: true, useWorkerFetch: true });
     expect(pdfDocumentOptions({ data: new Uint8Array([1]) }).disableFontFace).toBe(true);
+    const getContext = vi.fn(() => null);
+    pdfCanvasContext({ getContext } as unknown as HTMLCanvasElement);
+    expect(getContext).toHaveBeenCalledWith("2d", { willReadFrequently: true });
   });
 });
