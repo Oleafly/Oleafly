@@ -1181,6 +1181,10 @@
         "label": "Duyệt PDF",
         "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Bạn cũng có thể chấp nhận hoặc hoàn nguyên từng thay đổi của Trợ lý."
       },
+      "bookSpreads": {
+        "label": "Trang đôi kiểu sách khi xem hai trang",
+        "description": "Hiện trang 1 một mình ở bên phải, sau đó là trang 2 và 3, 4 và 5, như trong sách in. Tắt đi để ghép trang 1 với trang 2."
+      },
       "html": {
         "title": "Xem trước trang web",
         "darkMode": {

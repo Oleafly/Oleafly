@@ -1191,6 +1191,10 @@
         "label": "PDF-gjennomgang",
         "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Du kan også godta eller tilbakestille hver endring assistenten gjør."
       },
+      "bookSpreads": {
+        "label": "Bokoppslag i visningen med to sider",
+        "description": "Side 1 står alene til høyre, deretter side 2 og 3, 4 og 5, som i en trykt bok. Slå det av for å vise side 1 og 2 sammen."
+      },
       "html": {
         "title": "Forhåndsvisning av nettsider",
         "darkMode": {

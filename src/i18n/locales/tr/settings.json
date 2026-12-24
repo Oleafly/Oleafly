@@ -1191,6 +1191,10 @@
         "label": "PDF incelemesi",
         "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz."
       },
+      "bookSpreads": {
+        "label": "İki sayfa görünümünde kitap düzeni",
+        "description": "Basılı bir kitaptaki gibi 1. sayfayı sağda tek başına, ardından 2 ve 3, 4 ve 5. sayfaları yan yana gösterir. Kapatırsanız 1 ve 2. sayfalar yan yana durur."
+      },
       "html": {
         "title": "Web sayfası önizlemesi",
         "darkMode": {

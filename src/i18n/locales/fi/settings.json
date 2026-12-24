@@ -1191,6 +1191,10 @@
         "label": "PDF-tarkastus",
         "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Voit myös hyväksyä tai perua jokaisen avustajan tekemän muutoksen."
       },
+      "bookSpreads": {
+        "label": "Kirjan aukeamat kahden sivun näkymässä",
+        "description": "Sivu 1 näkyy yksin oikealla ja sen jälkeen sivut 2 ja 3, 4 ja 5, kuten painetussa kirjassa. Kun asetus on pois päältä, sivut 1 ja 2 näkyvät rinnakkain."
+      },
       "html": {
         "title": "Verkkosivun esikatselu",
         "darkMode": {

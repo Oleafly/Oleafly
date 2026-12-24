@@ -1191,6 +1191,10 @@
         "label": "PDF-Durchsicht",
         "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen."
       },
+      "bookSpreads": {
+        "label": "Buchdoppelseiten in der Doppelseitenansicht",
+        "description": "Seite 1 steht allein rechts, danach die Seiten 2 und 3, 4 und 5, wie in einem gedruckten Buch. Ausgeschaltet stehen die Seiten 1 und 2 nebeneinander."
+      },
       "html": {
         "title": "Webseiten-Vorschau",
         "darkMode": {

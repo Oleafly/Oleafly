@@ -106,6 +106,8 @@ export function usePdfReader({
   const [scale, setScale] = useState(1);
   const [fitMode, setFitMode] = useState<PdfFitMode | null>(null);
   const [layout, setLayout] = useState<PdfLayout>("single");
+  const bookSpreads = useSettingsStore((state) => state.pdfBookSpreads);
+  const viewerLayout: PdfLayout = layout === "double" && bookSpreads ? "book" : layout;
   const [rotation, setRotation] = useState<PdfRotation>(0);
   const [rotationPending, setRotationPending] = useState(false);
   const { shown: inverted, setShown: setInverted, colors } = usePdfDarkMode();
@@ -216,14 +218,19 @@ export function usePdfReader({
   }, [page]);
 
   useEffect(() => {
-    if (numPages <= 1 && layout === "double") setLayout("single");
+    if (numPages <= 1 && layout !== "single") setLayout("single");
   }, [layout, numPages]);
 
   const layoutFit = useRef<PdfFitMode | null>(null);
-  const chooseLayout = useCallback((next: PdfLayout) => {
-    layoutFit.current = next === "double" ? "width" : "height";
-    setLayout(next);
-  }, []);
+  const singlePageFit = useRef<PdfFitMode | null>(null);
+  const chooseLayout = useCallback(
+    (next: PdfLayout) => {
+      if (next !== "single" && layout === "single") singlePageFit.current = fitMode;
+      layoutFit.current = next === "single" ? (singlePageFit.current ?? "height") : "width";
+      setLayout(next);
+    },
+    [fitMode, layout],
+  );
 
   useEffect(() => {
     void layout;
@@ -288,6 +295,7 @@ export function usePdfReader({
     userZoom,
     layout,
     setLayout,
+    viewerLayout,
     chooseLayout,
     rotation,
     setRotation,

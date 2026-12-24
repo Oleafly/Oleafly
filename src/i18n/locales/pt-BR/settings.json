@@ -1201,6 +1201,10 @@
         "label": "Revisão do PDF",
         "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Você também pode aceitar ou reverter cada alteração feita pelo assistente."
       },
+      "bookSpreads": {
+        "label": "Páginas espelhadas de livro na visualização de duas páginas",
+        "description": "Mostra a página 1 sozinha à direita e depois as páginas 2 e 3, 4 e 5, como em um livro impresso. Desative para juntar as páginas 1 e 2."
+      },
       "html": {
         "title": "Visualização de páginas da web",
         "darkMode": {

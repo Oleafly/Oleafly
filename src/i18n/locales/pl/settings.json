@@ -1211,6 +1211,10 @@
         "label": "Przegląd PDF",
         "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Każdą zmianę wprowadzoną przez asystenta możesz też przyjąć lub wycofać."
       },
+      "bookSpreads": {
+        "label": "Rozkładówki książkowe w widoku dwustronicowym",
+        "description": "Strona 1 stoi sama po prawej, potem strony 2 i 3, 4 i 5, jak w drukowanej książce. Po wyłączeniu obok siebie stoją strony 1 i 2."
+      },
       "html": {
         "title": "Podgląd stron internetowych",
         "darkMode": {

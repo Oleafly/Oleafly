@@ -1201,6 +1201,10 @@
         "label": "Revisione del PDF",
         "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Puoi anche accettare o ripristinare ogni modifica fatta dall'assistente."
       },
+      "bookSpreads": {
+        "label": "Doppie pagine da libro nella vista a due pagine",
+        "description": "Mostra la pagina 1 da sola a destra, poi le pagine 2 e 3, 4 e 5, come in un libro stampato. Disattivala per affiancare le pagine 1 e 2."
+      },
       "html": {
         "title": "Anteprima delle pagine web",
         "darkMode": {

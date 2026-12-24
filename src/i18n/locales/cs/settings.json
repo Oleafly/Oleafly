@@ -1211,6 +1211,10 @@
         "label": "Revize PDF",
         "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit."
       },
+      "bookSpreads": {
+        "label": "Knižní dvojstrany v zobrazení dvou stránek",
+        "description": "Strana 1 je samotná vpravo, potom strany 2 a 3, 4 a 5, jako v tištěné knize. Po vypnutí budou vedle sebe strany 1 a 2."
+      },
       "html": {
         "title": "Náhled webových stránek",
         "darkMode": {

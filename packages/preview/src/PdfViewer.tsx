@@ -1094,14 +1094,9 @@ export function calculatePdfFitScale({
   viewportWidth,
   viewportHeight,
 }: CalculatePdfFitScaleOptions): number | null {
-  const clamped = Math.max(1, Math.min(pagesCount, Math.floor(currentPage)));
+  const shown = spreadPages(layout, currentPage, pagesCount);
   const pageNumbers =
-    layout === "double" && pagesCount > 1
-      ? (() => {
-          const left = clamped % 2 === 0 ? clamped - 1 : clamped;
-          return left + 1 <= pagesCount ? [left, left + 1] : [left];
-        })()
-      : [clamped];
+    layout === "book" && shown.length === 1 && pagesCount > 1 ? spreadPages(layout, 2, pagesCount) : shown;
   const viewports = pageNumbers.map((pageNumber) => pageViewports.get(pageNumber));
   if (viewports.some((viewport) => !viewport)) return null;
 
@@ -1120,7 +1115,15 @@ export function calculatePdfFitScale({
   }[mode];
 }
 
-export type PdfLayout = "single" | "double";
+export type PdfLayout = "single" | "double" | "book";
+
+export function spreadPages(layout: PdfLayout, page: number, pagesCount: number): number[] {
+  const clamped = Math.max(1, Math.min(pagesCount, Math.floor(page)));
+  if (layout === "single" || pagesCount < 2) return [clamped];
+  if (layout === "book" && clamped === 1) return [1];
+  const left = layout === "book" ? clamped - (clamped % 2) : clamped - ((clamped + 1) % 2);
+  return left + 1 <= pagesCount ? [left, left + 1] : [left];
+}
 export type PdfRotation = 0 | 90 | 180 | 270;
 
 export type PdfLoadStatus =
@@ -2845,12 +2848,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         });
         if (fit !== null) return fit;
 
-        const current = currentPageRef.current;
-        const left =
-          layout === "double" && current % 2 === 0 ? current - 1 : current;
-        void ensurePageGeometry(left).catch(() => {});
-        if (layout === "double" && left + 1 <= doc.numPages) {
-          void ensurePageGeometry(left + 1).catch(() => {});
+        for (const shown of spreadPages(layout, currentPageRef.current, doc.numPages)) {
+          void ensurePageGeometry(shown).catch(() => {});
         }
         return null;
       },
@@ -3778,7 +3777,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       role="document"
       aria-label={t("a11y.document")}
       className={
-        layout === "double"
+        layout !== "single"
           ? // Centered via `w-max mx-auto` (a shrink-to-fit block centered by
             // margin), not `justify-content`/`align-items` centering: this
             // container's own box only ever spans its content's natural width
@@ -3790,7 +3789,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
             // safe center` was tried here previously, but that CSS Alignment
             // Level 3 keyword isn't reliably supported by every webview this
             // app runs in; margin-based centering is plain CSS1 and universal.
-            "group/pdf grid w-max grid-cols-[auto_auto] content-start gap-4 p-4 mx-auto"
+            `group/pdf grid w-max grid-cols-[auto_auto] content-start gap-4 p-4 mx-auto${layout === "book" ? " [&>:first-child]:col-start-2" : ""}`
           : "group/pdf flex w-full flex-col gap-4 p-4"
       }
     />

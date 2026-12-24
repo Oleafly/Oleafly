@@ -1201,6 +1201,10 @@
         "label": "Relecture du PDF",
         "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Vous pouvez aussi accepter ou rejeter chaque modification de l'assistant."
       },
+      "bookSpreads": {
+        "label": "Doubles pages de livre dans la vue deux pages",
+        "description": "Affiche la page 1 seule à droite, puis les pages 2 et 3, 4 et 5, comme dans un livre imprimé. Désactivez l'option pour associer les pages 1 et 2."
+      },
       "html": {
         "title": "Aperçu des pages web",
         "darkMode": {

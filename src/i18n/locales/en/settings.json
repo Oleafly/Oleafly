@@ -1191,6 +1191,10 @@
         "label": "PDF review",
         "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. You can also accept or revert each change the assistant makes."
       },
+      "bookSpreads": {
+        "label": "Book spreads in two-page view",
+        "description": "Show page 1 on its own on the right, then pages 2 and 3, 4 and 5, as in a printed book. Turn it off to pair pages 1 and 2."
+      },
       "html": {
         "title": "Web page preview",
         "darkMode": {

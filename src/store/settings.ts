@@ -1150,6 +1150,8 @@ interface SettingsState {
   setOverleafDeletes: (v: OverleafDeletes) => void;
   pdfReview: boolean;
   setPdfReview: (v: boolean) => void;
+  pdfBookSpreads: boolean;
+  setPdfBookSpreads: (v: boolean) => void;
   aiCompletion: boolean;
   setAiCompletion: (v: boolean) => void;
   aiCompletionProvider: string;
@@ -1379,6 +1381,7 @@ const PREF_DEFAULTS = {
   overleafLive: false,
   overleafDeletes: "ask" as OverleafDeletes,
   pdfReview: true,
+  pdfBookSpreads: true,
   aiCompletion: false,
   aiCompletionProvider: "",
   aiCompletionModel: "",
@@ -1479,6 +1482,7 @@ export const SECTION_SETTINGS = {
     openInTree: "oleafly.openInTree",
     hoverPreview: "oleafly.hoverPreview",
     pdfReview: "oleafly.pdfReview",
+    pdfBookSpreads: "oleafly.pdfBookSpreads",
     accentColor: "oleafly.accent",
     appThemeLight: THEME_PRESET_STORAGE_KEYS.light,
     appThemeDark: THEME_PRESET_STORAGE_KEYS.dark,
@@ -2353,6 +2357,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setPdfReview: (v) => {
     saveLs("oleafly.pdfReview", v ? "1" : "0");
     set({ pdfReview: v });
+  },
+  pdfBookSpreads: ls("oleafly.pdfBookSpreads", "1") !== "0",
+  setPdfBookSpreads: (v) => {
+    saveLs("oleafly.pdfBookSpreads", v ? "1" : "0");
+    set({ pdfBookSpreads: v });
   },
   aiCompletion: ls("oleafly.aiCompletion", "0") === "1",
   setAiCompletion: (v) => {

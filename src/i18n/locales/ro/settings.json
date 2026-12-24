@@ -1201,6 +1201,10 @@
         "label": "Revizuirea PDF-ului",
         "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. De asemenea, puteți accepta sau revoca fiecare modificare făcută de asistent."
       },
+      "bookSpreads": {
+        "label": "Pagini duble de carte în vizualizarea pe două pagini",
+        "description": "Pagina 1 apare singură în dreapta, apoi paginile 2 și 3, 4 și 5, ca într-o carte tipărită. Dezactivați opțiunea ca să alăturați paginile 1 și 2."
+      },
       "html": {
         "title": "Previzualizarea paginilor web",
         "darkMode": {

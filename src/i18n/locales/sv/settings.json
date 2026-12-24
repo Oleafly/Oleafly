@@ -1191,6 +1191,10 @@
         "label": "PDF-granskning",
         "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. Du kan också acceptera eller återställa varje ändring som assistenten gör."
       },
+      "bookSpreads": {
+        "label": "Bokuppslag i tvåsidig vy",
+        "description": "Sidan 1 visas ensam till höger, sedan sidorna 2 och 3, 4 och 5, som i en tryckt bok. Stäng av för att visa sidorna 1 och 2 bredvid varandra."
+      },
       "html": {
         "title": "Förhandsvisning av webbsidor",
         "darkMode": {

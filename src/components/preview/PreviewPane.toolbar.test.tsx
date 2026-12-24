@@ -15,6 +15,7 @@ const viewerStub = vi.hoisted(() => ({
   loadStatus: "ready" as string,
   outlineItems: [] as unknown[],
   pages: 3,
+  fitScales: {} as Record<string, number>,
   activateOutlineItem: vi.fn(),
   gotoPage: vi.fn(),
   scrollToPage: vi.fn(),
@@ -38,7 +39,7 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
     react.useImperativeHandle(
       ref,
       () => ({
-        getFitScale: () => 1.5,
+        getFitScale: (mode: string) => viewerStub.fitScales[mode] ?? 1.5,
         activateOutlineItem: viewerStub.activateOutlineItem,
         gotoPage: viewerStub.gotoPage,
         scrollToPage: viewerStub.scrollToPage,
@@ -179,6 +180,7 @@ beforeEach(() => {
   viewerStub.loadStatus = "ready";
   viewerStub.outlineItems = [];
   viewerStub.pages = 3;
+  viewerStub.fitScales = {};
   viewerStub.activateOutlineItem.mockClear();
   viewerStub.gotoPage.mockClear();
   openPreviewWindow.mockClear();
@@ -290,6 +292,30 @@ describe("PreviewPane toolbar", () => {
     expect(layout(enPreview.pageLayout.single)).toHaveAttribute("aria-pressed", "false");
     expect(lit(enPreview.pageLayout.double)).toBe(true);
     expect(lit(enPreview.pageLayout.single)).toBe(false);
+  });
+
+  it("lays the two-page view out as book spreads unless the setting pairs pages 1 and 2", async () => {
+    await renderWithPdf();
+    fireEvent.click(screen.getByRole("button", { name: enPreview.pageLayout.double }));
+    await waitFor(() => expect(viewerStub.lastProps?.layout).toBe("book"));
+    act(() => useSettingsStore.getState().setPdfBookSpreads(false));
+    await waitFor(() => expect(viewerStub.lastProps?.layout).toBe("double"));
+    act(() => useSettingsStore.getState().setPdfBookSpreads(true));
+  });
+
+  it("goes back to the fit the single page had when it leaves a two-page layout", async () => {
+    await renderWithPdf();
+    viewerStub.fitScales = { width: 1.2, height: 0.8 };
+    const user = userEvent.setup();
+    await user.click(screen.getByLabelText(zoomTriggerName(150)));
+    await user.click(await screen.findByRole("menuitem", { name: enPreview.zoom.fitToWidth }));
+    await waitFor(() => expect(screen.getByLabelText(zoomTriggerName(120))).toBeInTheDocument());
+    viewerStub.fitScales = { width: 0.9, height: 0.8 };
+    fireEvent.click(screen.getByRole("button", { name: enPreview.pageLayout.double }));
+    await waitFor(() => expect(screen.getByLabelText(zoomTriggerName(90))).toBeInTheDocument());
+    viewerStub.fitScales = { width: 1.2, height: 0.8 };
+    fireEvent.click(screen.getByRole("button", { name: enPreview.pageLayout.single }));
+    await waitFor(() => expect(screen.getByLabelText(zoomTriggerName(120))).toBeInTheDocument());
   });
 
   it("shows the sidebar toggle only while the PDF itself sits next to the sidebar", async () => {
