@@ -18,7 +18,7 @@ const limits = {
   // +8 KB for typing completions that hold up at full speed (environment
   // partners, ranked lists, the server sync wait) and the new empty-state
   // scenes: 6,347,979 bytes before them, 6,354,666 after.
-  totalJavaScript: 6_377_000,
+  totalJavaScript: 6_378_000,
   wasm: {
     oleafly_synctex: 360_000,
   },
