@@ -201,37 +201,11 @@ pub fn humanize_tex_error(message: &str) -> Option<(&'static str, &'static str)>
     {
         return Some(("tex.explain.no_line_to_end", "\\\\ was used where LaTeX did not expect a line break, for example in ordinary paragraph text. Remove it, or leave a blank line to start a new paragraph."));
     }
-    if let Some(rest) = m.strip_prefix("LaTeX Error: ") {
-        if rest.starts_with("Unicode character") {
-            return Some(("tex.explain.unicode_character", "pdfLaTeX has no setup for this character. Switch this project to Tectonic or XeLaTeX, which read Unicode text as it is typed."));
-        }
-        if rest.starts_with("Too many unprocessed floats") {
-            return Some(("tex.explain.too_many_floats", "LaTeX ran out of room to place figures and tables. Add a \\clearpage before continuing, shrink the floats, or use [htbp] placement so they can move."));
-        }
-        if rest.contains("not found") {
-            return Some((FILE_NOT_FOUND_CODE, "A file or package could not be found. Check the name and path, or install the missing package."));
-        }
-        if rest.starts_with("Environment ") && rest.contains("undefined") {
-            return Some(("tex.explain.environment_undefined", "This environment is not defined. Check the spelling, or load the package that provides it."));
-        }
-        if rest.starts_with("\\begin{") && rest.contains("ended by") {
-            return Some((
-                "tex.explain.environment_mismatch",
-                "A \\begin{...} was closed by a different \\end{...}. Give the \\end the same name as its \\begin, or close the inner environment first.",
-            ));
-        }
-        if rest.starts_with("\\verb illegal in argument") {
-            return Some((
-                VERB_IN_ARGUMENT_CODE,
-                "\\verb doesn't work inside another command's argument, or in an environment that reads its whole body at once, such as one defined with a +b argument. Move the \\verb out, or write the text with \\texttt{...} instead.",
-            ));
-        }
-        if rest.contains("missing \\item") {
-            return Some((
-                "tex.explain.missing_item",
-                "A list (itemize, enumerate or description) has text before its first \\item. Move that text after the first \\item, or above the list.",
-            ));
-        }
+    if let Some(found) = m
+        .strip_prefix("LaTeX Error: ")
+        .and_then(latex_error_explanation)
+    {
+        return Some(found);
     }
     if m.strip_prefix("Package natbib Error: ")
         .is_some_and(|rest| rest.starts_with(NATBIB_NOT_AUTHOR_YEAR))
@@ -242,6 +216,40 @@ pub fn humanize_tex_error(message: &str) -> Option<(&'static str, &'static str)>
         return Some((
             "tex.explain.package_error",
             "A LaTeX package reported an error. The package name and detail follow in the log.",
+        ));
+    }
+    None
+}
+
+fn latex_error_explanation(rest: &str) -> Option<(&'static str, &'static str)> {
+    if rest.starts_with("Unicode character") {
+        return Some(("tex.explain.unicode_character", "pdfLaTeX has no setup for this character. Switch this project to Tectonic or XeLaTeX, which read Unicode text as it is typed."));
+    }
+    if rest.starts_with("Too many unprocessed floats") {
+        return Some(("tex.explain.too_many_floats", "LaTeX ran out of room to place figures and tables. Add a \\clearpage before continuing, shrink the floats, or use [htbp] placement so they can move."));
+    }
+    if rest.contains("not found") {
+        return Some((FILE_NOT_FOUND_CODE, "A file or package could not be found. Check the name and path, or install the missing package."));
+    }
+    if rest.starts_with("Environment ") && rest.contains("undefined") {
+        return Some(("tex.explain.environment_undefined", "This environment is not defined. Check the spelling, or load the package that provides it."));
+    }
+    if rest.starts_with("\\begin{") && rest.contains("ended by") {
+        return Some((
+            "tex.explain.environment_mismatch",
+            "A \\begin{...} was closed by a different \\end{...}. Give the \\end the same name as its \\begin, or close the inner environment first.",
+        ));
+    }
+    if rest.starts_with("\\verb illegal in argument") {
+        return Some((
+            VERB_IN_ARGUMENT_CODE,
+            "\\verb doesn't work inside another command's argument, or in an environment that reads its whole body at once, such as one defined with a +b argument. Move the \\verb out, or write the text with \\texttt{...} instead.",
+        ));
+    }
+    if rest.contains("missing \\item") {
+        return Some((
+            "tex.explain.missing_item",
+            "A list (itemize, enumerate or description) has text before its first \\item. Move that text after the first \\item, or above the list.",
         ));
     }
     None

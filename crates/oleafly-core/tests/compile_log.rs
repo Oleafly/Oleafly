@@ -1089,6 +1089,8 @@ fn a_bare_warning_counts_only_in_the_shape_generic_warning_writes() {
         "",
         "Warning: could not patch \\section on input line 71.",
         "",
+        "Warning:   on input line 9.",
+        "",
         "Warning: Indentation ends at level 1 in codebox on page 3.",
         "! Undefined control sequence.",
         "l.20 \\undefinedmacro",

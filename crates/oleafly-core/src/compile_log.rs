@@ -152,7 +152,7 @@ fn patterns() -> &'static Patterns {
             r"^((?:(?:Class|Package|Module) {NON_SPACE}*)|LaTeX(?: {NON_SPACE}*)?|LaTeX3) (Warning):{SPACE}+({ANY}*?)(?: on(?: input)? line ([0-9]+))?(\.|\?|)$"
         )),
         generic_warn: compile(format!(
-            r"^Warning:{SPACE}+({ANY}+?) on input line ([0-9]+)\.$"
+            r"^Warning:{SPACE}+({NON_SPACE}{ANY}*?) on input line ([0-9]+)\.$"
         )),
         package_warning_extra_lines: compile(format!(
             r"^\(({ANY}*)\){SPACE}+({ANY}*?)(?: +on input line ([0-9]+))?(\.)?$"

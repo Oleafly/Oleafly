@@ -25,7 +25,7 @@ const latexInfo =
   /^((?:(?:Class|Package|Module) \S*)|LaTeX(?: \S*)?|LaTeX3) (Info):\s+(.*?)(?: on(?: input)? line (\d+))?([.?]?)$/;
 const latexWarn =
   /^((?:(?:Class|Package|Module) \S*)|LaTeX(?: \S*)?|LaTeX3) (Warning):\s+(.*?)(?: on(?: input)? line (\d+))?([.?]?)$/;
-const genericWarn = /^Warning:\s+(.+?) on input line (\d+)\.$/;
+const genericWarn = /^Warning:\s+(\S.*?) on input line (\d+)\.$/;
 const latexPackageWarningExtraLines = /^\((.*)\)\s+(.*?)(?: +on input line (\d+))?(\.)?$/;
 const latexMissChar = /^\s*(Missing character:.*)/;
 const MAX_MISSING_CHAR_TAIL = 3;
@@ -257,37 +257,19 @@ function parseLine(line: string, state: ParserState) {
     continueCurrentEntry(line, state);
     return;
   }
-  if (tectonicSummaryLine.test(line)) {
-    return;
-  }
-  if (parseUndefinedReference(line, filename, state)) {
-    return;
-  }
-  if (parseBadBox(line, filename, state)) {
-    return;
-  }
-  if (parseNoPageOutput(line, filename, state)) {
-    return;
-  }
-  if (parseMissingCharacter(line, filename, state)) {
-    return;
-  }
-  if (parseLatexInfo(line, filename, state)) {
-    return;
-  }
-  if (parseLatexWarning(line, filename, state)) {
-    return;
-  }
-  if (parseGenericWarning(line, filename, state)) {
-    return;
-  }
-  if (parseBiberWarning(line, state)) {
-    return;
-  }
-  if (parseEngineFailure(line, state)) {
-    return;
-  }
-  if (parseLatexError(line, filename, state)) {
+  if (
+    tectonicSummaryLine.test(line) ||
+    parseUndefinedReference(line, filename, state) ||
+    parseBadBox(line, filename, state) ||
+    parseNoPageOutput(line, filename, state) ||
+    parseMissingCharacter(line, filename, state) ||
+    parseLatexInfo(line, filename, state) ||
+    parseLatexWarning(line, filename, state) ||
+    parseGenericWarning(line, filename, state) ||
+    parseBiberWarning(line, state) ||
+    parseEngineFailure(line, state) ||
+    parseLatexError(line, filename, state)
+  ) {
     return;
   }
   state.nested = parseLaTeXFileStack(line, state.fileStack, state.nested);
