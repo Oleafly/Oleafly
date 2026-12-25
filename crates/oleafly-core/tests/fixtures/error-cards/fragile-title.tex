@@ -1,0 +1,11 @@
+\documentclass{article}
+\usepackage{ifthen}
+\newcommand{\classgroup}{A}
+\newcommand{\classday}{\ifthenelse{\equal{\classgroup}{A}}{Tuesday}{Friday}}
+\DeclareRobustCommand{\tutor}{\ifthenelse{\equal{\classgroup}{A}}{Tomasz Weller}{Ada Okonkwo}}
+\begin{document}
+\tableofcontents
+\section{Revision}
+\subsection{Revision class on \classday}
+Ask \tutor.
+\end{document}

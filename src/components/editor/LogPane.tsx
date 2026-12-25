@@ -585,6 +585,21 @@ export function LogPane() {
     };
   }, [log]);
 
+  const cardsFirst = status !== "compiling" && (errors.length > 0 || groups.cards.length > 0);
+
+  useEffect(() => {
+    if (!cardsFirst) {
+      followTailRef.current = true;
+      return;
+    }
+    followTailRef.current = false;
+    if (tailFrameRef.current !== null) {
+      cancelAnimationFrame(tailFrameRef.current);
+      tailFrameRef.current = null;
+    }
+    if (scrollBoxRef.current) scrollBoxRef.current.scrollTop = 0;
+  }, [cardsFirst]);
+
   useEffect(() => {
     void log;
     if (!followTailRef.current || tailFrameRef.current !== null) return;

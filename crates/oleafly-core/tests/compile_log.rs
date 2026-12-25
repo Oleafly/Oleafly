@@ -1081,3 +1081,53 @@ fn ignores_the_engine_output_tail_but_keeps_missing_file_errors() {
         ]
     );
 }
+
+#[test]
+fn a_bare_warning_counts_only_in_the_shape_generic_warning_writes() {
+    let rows = parse(&[
+        "(./main.tex",
+        "",
+        "Warning: could not patch \\section on input line 71.",
+        "",
+        "Warning: Indentation ends at level 1 in codebox on page 3.",
+        "! Undefined control sequence.",
+        "l.20 \\undefinedmacro",
+        "",
+        "Warning: more than one edge given for a single child (./chapter2.tex",
+        "! Undefined control sequence.",
+        "l.5 \\inchapter",
+        "",
+        ")",
+        ")",
+    ]);
+    let found: Vec<_> = rows
+        .iter()
+        .map(|row| {
+            (
+                row.severity,
+                row.file.as_deref(),
+                row.line,
+                row.message.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        found[0],
+        (
+            LogSeverity::Warning,
+            Some("./main.tex"),
+            Some(71),
+            "could not patch \\section."
+        )
+    );
+    assert_eq!(
+        found[1..]
+            .iter()
+            .map(|(severity, file, line, _)| (*severity, *file, *line))
+            .collect::<Vec<_>>(),
+        [
+            (LogSeverity::Error, Some("./main.tex"), Some(20)),
+            (LogSeverity::Error, Some("./chapter2.tex"), Some(5)),
+        ]
+    );
+}

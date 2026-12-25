@@ -1,5 +1,5 @@
 use std::cell::OnceCell;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -8,7 +8,9 @@ use crate::compile_log::{
     LogDiagnostic, LogSeverity, MAX_MISSING_CHARACTER_DIAGNOSTICS,
 };
 use crate::context::latex::mask_ignored;
-use crate::tex_errors::{code_point, read_source_lines, CompileError, NATBIB_NOT_AUTHOR_YEAR};
+use crate::tex_errors::{
+    code_point, read_source_lines, CompileError, NATBIB_NOT_AUTHOR_YEAR, VERB_IN_ARGUMENT_CODE,
+};
 
 const MAX_SOURCE_FILES: usize = 256;
 const MAX_ALL_SOURCE_BYTES: usize = 32 * 1024 * 1024;
@@ -43,6 +45,35 @@ const LISTED_IN_CONTENTS: [&str; 6] = [
     "\\part",
     "\\caption",
     "\\addcontentsline",
+];
+const FRAGILE_DEFINERS: [&str; 5] = [
+    "\\newcommand",
+    "\\renewcommand",
+    "\\providecommand",
+    "\\def",
+    "\\gdef",
+];
+const TITLE_COMMANDS: [&str; 9] = [
+    "\\part",
+    "\\chapter",
+    "\\section",
+    "\\subsection",
+    "\\subsubsection",
+    "\\paragraph",
+    "\\subparagraph",
+    "\\caption",
+    "\\addcontentsline",
+];
+const MAX_DEFINITION_LINES: usize = 12;
+const FRAGILE_COMMAND_CODE: &str = "tex.explain.fragile_command";
+const FOLLOW_ON_CODE: &str = "tex.explain.follow_on";
+const FOLLOW_ON: &str = "This error comes from the one above it. Fix that one first.";
+const RECOVERY_ERRORS: [&str; 5] = [
+    "Missing } inserted",
+    "Missing { inserted",
+    "Extra }, or forgotten ",
+    "Paragraph ended before ",
+    "Argument of ",
 ];
 const BUILD_FILE_DAMAGED_CODE: &str = "tex.build_file_damaged";
 const BUILD_FILE_DAMAGED: &str = "A file left over from an earlier compile is damaged or out of date, and LaTeX stopped while reading it. Recompile from scratch to build it again. If the same error comes back, a line in the document is the cause, usually a command or special character inside a section title, caption, label or bibliography entry.";
@@ -120,6 +151,7 @@ struct Place {
 struct SourceFile {
     name: String,
     lines: Vec<String>,
+    masked: OnceCell<Vec<String>>,
 }
 
 enum Origin {
@@ -177,6 +209,26 @@ fn find_needle(text: &str, needle: &str) -> Option<usize> {
 }
 
 impl SourceFile {
+    fn new(name: String, lines: Vec<String>) -> Self {
+        Self {
+            name,
+            lines,
+            masked: OnceCell::new(),
+        }
+    }
+
+    fn masked(&self) -> &[String] {
+        self.masked.get_or_init(|| {
+            let chars: Vec<char> = self.lines.join("\n").chars().collect();
+            mask_ignored(&chars)
+                .into_iter()
+                .collect::<String>()
+                .split('\n')
+                .map(str::to_owned)
+                .collect()
+        })
+    }
+
     fn line(&self, line: u32) -> Option<&str> {
         self.lines
             .get(usize::try_from(line).ok()?.checked_sub(1)?)
@@ -307,7 +359,7 @@ impl Sources {
         }
         let lines = read_source_lines(&path)?;
         self.bytes += lines.iter().map(String::len).sum::<usize>();
-        self.files.push(SourceFile { name, lines });
+        self.files.push(SourceFile::new(name, lines));
         Some(Origin::Source(self.files.len() - 1))
     }
 
@@ -392,12 +444,9 @@ impl Sources {
         self.files
             .iter()
             .flat_map(|file| {
-                let chars: Vec<char> = file.lines.join("\n").chars().collect();
-                let masked: String = mask_ignored(&chars).into_iter().collect();
-                let masked: Vec<String> = masked.split('\n').map(str::to_owned).collect();
                 (0..file.lines.len()).filter_map(move |index| {
                     let line = &file.lines[index];
-                    let shown = masked.get(index)?;
+                    let shown = file.masked().get(index)?;
                     let start = needles(code_part(line), needle)
                         .find(|at| shown.chars().nth(line[..*at].chars().count()) == first)?;
                     Some(file.place(index, start, start + needle.len()))
@@ -489,13 +538,111 @@ fn reported_place(file: &SourceFile, line: u32, context: &[&str]) -> Option<Plac
     Some(file.place(index, token_before(source, end), end))
 }
 
+fn commands_in(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    text.match_indices('\\').filter_map(move |(start, _)| {
+        let length = text[start + 1..]
+            .chars()
+            .take_while(|character| is_command_letter(*character))
+            .count();
+        (length > 0).then(|| (start, &text[start..=start + length]))
+    })
+}
+
+fn definition_body(file: &SourceFile, place: &Place) -> Option<String> {
+    let index = usize::try_from(place.line).ok()?.checked_sub(1)?;
+    let mut text = code_part(file.lines.get(index)?)
+        .get(place.end..)?
+        .to_owned();
+    for line in file.lines.iter().skip(index + 1).take(MAX_DEFINITION_LINES) {
+        text.push('\n');
+        text.push_str(code_part(line));
+    }
+    let mut depth = 0_usize;
+    let mut body = None;
+    let mut escaped = false;
+    for (at, character) in text.char_indices() {
+        match character {
+            '\\' => {
+                escaped = !escaped;
+                continue;
+            }
+            '{' if !escaped => {
+                body.get_or_insert(at);
+                depth += 1;
+            }
+            '}' if !escaped && depth > 0 => {
+                depth -= 1;
+                if let (0, Some(start)) = (depth, body) {
+                    return Some(text[start..=at].to_owned());
+                }
+            }
+            _ => {}
+        }
+        escaped = false;
+    }
+    None
+}
+
+fn defined_fragile_with(sources: &Sources, command: &str, needle: &str) -> bool {
+    sources.code_places(command).iter().any(|place| {
+        let before = place.text[..place.start].trim_end_matches(['{', '*', ' ']);
+        FRAGILE_DEFINERS
+            .iter()
+            .any(|definer| before.ends_with(definer))
+            && !before.ends_with("\\protected\\def")
+            && sources
+                .get(&place.file)
+                .and_then(|file| definition_body(file, place))
+                .is_some_and(|body| find_needle(&body, needle).is_some())
+    })
+}
+
+fn title_end(text: &str) -> Option<usize> {
+    commands_in(text).find_map(|(start, command)| {
+        let end = start + command.len();
+        (TITLE_COMMANDS.contains(&command) && text[end..].trim_start().starts_with(['{', '[']))
+            .then_some(end)
+    })
+}
+
+fn expands_to_itself(top: &str, command: &str) -> bool {
+    top.strip_prefix(command)
+        .is_some_and(|rest| rest.starts_with([' ', '#', '-']) && rest.contains("->"))
+}
+
+fn fragile_in_title(
+    file: &SourceFile,
+    index: usize,
+    needle: &str,
+    top: &str,
+    sources: &Sources,
+) -> Option<Outcome> {
+    let text = code_part(file.lines.get(index)?);
+    let title = title_end(text)?;
+    let mut fragile = commands_in(&text[title..])
+        .map(|(start, command)| (title + start, command))
+        .filter(|(start, command)| {
+            !text[..*start].trim_end().ends_with("\\protect")
+                && defined_fragile_with(sources, command, needle)
+        });
+    let (start, command) = fragile.next()?;
+    if expands_to_itself(top, command) || fragile.any(|(_, other)| other != command) {
+        return None;
+    }
+    Some(Outcome::Fragile {
+        place: file.place(index, start, start + command.len()),
+        command: command.to_owned(),
+    })
+}
+
 fn undefined_command(
     row: &LogDiagnostic,
     file: Option<&SourceFile>,
     sources: &Sources,
 ) -> Option<Outcome> {
     let context = context_lines(row);
-    let needle = last_command(context.first()?)?;
+    let top = context.first()?;
+    let needle = last_command(top)?;
     if let (Some(file), Some(line)) = (file, row.line) {
         let index = usize::try_from(line).ok()?.checked_sub(1)?;
         let here = file
@@ -507,6 +654,9 @@ fn undefined_command(
                 .found(index, needle, true)
                 .filter(|_| here == 1)
                 .map(Outcome::Mark);
+        }
+        if let Some(fragile) = fragile_in_title(file, index, needle, top, sources) {
+            return Some(fragile);
         }
         let later = context
             .get(1)
@@ -771,7 +921,7 @@ impl Bibliographies {
                 .into_iter()
                 .filter_map(|name| {
                     let lines = read_source_lines(&folders.project_dir.join(&name))?;
-                    Some(SourceFile { name, lines })
+                    Some(SourceFile::new(name, lines))
                 })
                 .collect()
         });
@@ -824,6 +974,7 @@ enum Outcome {
     Unline,
     Unplace,
     Damaged { left_over: bool },
+    Fragile { place: Place, command: String },
 }
 
 fn bibliography_style(place: &Place) -> Option<&str> {
@@ -1011,6 +1162,93 @@ fn move_card(error: &mut CompileError, place: &Place) {
     error.column = utf16(&place.text, place.start).filter(|_| marked);
     error.end_column = utf16(&place.text, place.end).filter(|_| marked);
     error.source_line = error.column.map(|_| place.text.clone());
+}
+
+fn name_the_fragile_command(error: &mut CompileError, place: &Place, command: String) {
+    move_card(error, place);
+    error.code = Some(FRAGILE_COMMAND_CODE.to_owned());
+    error.explanation = Some(format!("{command} is fragile, so it broke when LaTeX copied this title to the table of contents or the page headers. Put \\protect in front of it here, or define it with \\DeclareRobustCommand."));
+    error.params = BTreeMap::from([("command".to_owned(), command)]);
+}
+
+fn is_cause(error: &CompileError) -> bool {
+    error.kind == "error"
+        && error.line.is_some()
+        && matches!(
+            error.code.as_deref(),
+            Some(VERB_IN_ARGUMENT_CODE | FRAGILE_COMMAND_CODE)
+        )
+}
+
+fn recovering(error: &CompileError) -> bool {
+    let text = error_text(&error.message);
+    error.kind == "error"
+        && !is_cause(error)
+        && RECOVERY_ERRORS.iter().any(|start| text.starts_with(start))
+        && (!text.starts_with("Argument of ") || text.ends_with("has an extra }"))
+}
+
+fn typed_on_its_line(error: &CompileError) -> bool {
+    let needle = error
+        .log_excerpt
+        .as_deref()
+        .and_then(|excerpt| excerpt.lines().nth(1))
+        .and_then(last_command);
+    error_text(&error.message).starts_with(UNDEFINED_COMMAND)
+        && needle
+            .zip(error.source_line.as_deref())
+            .is_some_and(|(needle, line)| find_needle(code_part(line), needle).is_some())
+}
+
+fn follows(cause: &CompileError, error: &CompileError) -> bool {
+    if error.kind != "error" || is_cause(error) {
+        return false;
+    }
+    let fragile = cause.code.as_deref() == Some(FRAGILE_COMMAND_CODE);
+    if fragile && error.code.as_deref() == Some(BUILD_FILE_UNREADABLE_CODE) {
+        return true;
+    }
+    let same_line = error.file == cause.file && error.line == cause.line;
+    same_line && (recovering(error) || (fragile && !typed_on_its_line(error)))
+}
+
+fn lead_with_the_cause(errors: &mut Vec<CompileError>) {
+    let mut group: Vec<Option<usize>> = vec![None; errors.len()];
+    let causes: Vec<usize> = (0..errors.len())
+        .filter(|index| is_cause(&errors[*index]))
+        .collect();
+    for cause in causes {
+        group[cause] = Some(cause);
+        for index in 0..errors.len() {
+            if group[index].is_none() && follows(&errors[cause], &errors[index]) {
+                group[index] = Some(cause);
+                let error = &mut errors[index];
+                error.code = Some(FOLLOW_ON_CODE.to_owned());
+                error.explanation = Some(FOLLOW_ON.to_owned());
+                error.params = BTreeMap::new();
+            }
+        }
+    }
+    let mut order = Vec::with_capacity(errors.len());
+    for index in 0..errors.len() {
+        match group[index] {
+            None => order.push(index),
+            Some(cause) if cause == index => {
+                order.push(cause);
+                order.extend(
+                    (0..errors.len())
+                        .filter(|other| *other != cause && group[*other] == Some(cause)),
+                );
+            }
+            Some(_) => {}
+        }
+    }
+    let mut taken: Vec<Option<CompileError>> =
+        std::mem::take(errors).into_iter().map(Some).collect();
+    *errors = order
+        .into_iter()
+        .filter_map(|index| taken[index].take())
+        .collect();
 }
 
 fn unplace_card(error: &mut CompileError) {
@@ -1413,6 +1651,11 @@ impl Placing<'_> {
                 move_row(&mut diagnostics[index], &place);
                 card.into_iter().for_each(|error| move_card(error, &place));
             }
+            Outcome::Fragile { place, command } => {
+                if let Some(error) = card {
+                    name_the_fragile_command(error, &place, command);
+                }
+            }
             Outcome::Unline => {
                 diagnostics[index].line = None;
                 card.into_iter().for_each(|error| error.line = None);
@@ -1439,6 +1682,9 @@ impl Placing<'_> {
         match self.outcome(&row) {
             Outcome::Keep => {}
             Outcome::Mark(place) | Outcome::Move(place) => move_card(&mut errors[index], &place),
+            Outcome::Fragile { place, command } => {
+                name_the_fragile_command(&mut errors[index], &place, command);
+            }
             Outcome::Unline => errors[index].line = None,
             Outcome::Unplace => unplace_card(&mut errors[index]),
             Outcome::Damaged { left_over } => {
@@ -1566,6 +1812,7 @@ pub fn place_in_sources(
     }
     tidy_rows(diagnostics);
     tidy_cards(errors);
+    lead_with_the_cause(errors);
 }
 
 #[cfg(test)]
@@ -3019,6 +3266,248 @@ mod tests {
         )
     }
 
+    const DAY_AND_TUTOR: &str = "\\newcommand{\\classday}{\\ifthenelse{\\equal{\\classgroup}{A}}{Tuesday}{Friday}}\n\\DeclareRobustCommand{\\tutor}{\\ifthenelse{\\equal{\\classgroup}{A}}{Tomasz}{Ada}}\n\\begin{document}\n\\tableofcontents\n\\subsection{Class on \\classday}\n\\subsection{Class on \\protect\\classday}\n\\subsection{Questions for \\tutor}\n";
+
+    fn equal_undefined_at(line: u32, read: &str) -> (CompileError, LogDiagnostic) {
+        let read = format!("l.{line} {read}");
+        (
+            card(Some("main.tex"), Some(line), UNDEFINED),
+            row(
+                Some("./main.tex"),
+                Some(line),
+                &[
+                    "! Undefined control sequence.",
+                    "<argument> \\equal ",
+                    &read,
+                ],
+            ),
+        )
+    }
+
+    #[test]
+    fn only_an_unprotected_fragile_command_in_a_title_is_blamed() {
+        let project = Project::new(&[("main.tex", DAY_AND_TUTOR)]);
+        for (line, read, fragile) in [
+            (5, "\\subsection{Class on \\classday}", true),
+            (6, "\\subsection{Class on \\protect\\classday}", false),
+            (7, "\\subsection{Questions for \\tutor}", false),
+        ] {
+            let (error, row) = equal_undefined_at(line, read);
+            let (mut errors, mut rows) = (vec![error], vec![row]);
+            project.place("(./main.tex", &mut errors, &mut rows);
+            let blamed = errors[0].code.as_deref() == Some(FRAGILE_COMMAND_CODE);
+            assert_eq!(blamed, fragile, "{read}: {:?}", marked(&errors[0]));
+            if fragile {
+                assert_eq!(
+                    marked(&errors[0]),
+                    (
+                        Some(FRAGILE_COMMAND_CODE),
+                        Some(5),
+                        Some("main.tex"),
+                        "\\classday"
+                    )
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_contents_file_a_fragile_title_broke_follows_the_title() {
+        let toc = "\\contentsline {subsection}{\\numberline {1}Class on \\toks@ {{A}{A}}\\long \\def \\par }{1}{}%\n";
+        let read = "l.1 ...lass on \\toks@ {{A}{A}}\\long \\def \\par";
+        let contents = "Paragraph ended before \\contentsline was complete.";
+        for (written_now, expected) in [(true, FOLLOW_ON_CODE), (false, BUILD_FILE_DAMAGED_CODE)] {
+            let left_over = [("build/_oleafly_entry.toc", toc)];
+            let files: &[(&str, &str)] = if written_now { &[] } else { &left_over };
+            let mut project = Project::new(&[&[("main.tex", DAY_AND_TUTOR)], files].concat());
+            project.before = BuildBefore::take(&project.folder.path().join("build"));
+            if written_now {
+                std::fs::write(project.folder.path().join("build/_oleafly_entry.toc"), toc)
+                    .unwrap();
+            }
+            let (title, title_row) = equal_undefined_at(5, "\\subsection{Class on \\classday}");
+            let mut errors = vec![card(Some("_oleafly_entry.toc"), Some(1), contents), title];
+            let mut rows = vec![
+                row(
+                    Some("./_oleafly_entry.toc"),
+                    Some(1),
+                    &[&format!("! {contents}"), read],
+                ),
+                title_row,
+            ];
+            project.place("(./main.tex", &mut errors, &mut rows);
+            let mut cards: Vec<_> = errors
+                .iter()
+                .map(|error| (error.code.as_deref(), error.line))
+                .collect();
+            cards.sort();
+            let mut wanted = vec![
+                (Some(FRAGILE_COMMAND_CODE), Some(5)),
+                (Some(expected), None),
+            ];
+            wanted.sort();
+            assert_eq!(cards, wanted, "written now: {written_now}");
+            if written_now {
+                assert_eq!(errors[0].code.as_deref(), Some(FRAGILE_COMMAND_CODE));
+            }
+        }
+    }
+
+    const TITLE_CASES: &str = "\\newcommand{\\course}{Number \\theroy}\n\\newcommand{\\R}{\\mathbb{R}}\n\\section[About]{About \\course}\nLet $\\partial\\Omega \\subset \\R^n$.\n\\newcommand{\\day}{%\n  \\ifthenelse{\\equal{\\group}{A}}{Tuesday}{Friday}}\n\\subsection{Class on \\day}\n\\section*{Class on \\day}\nLet $\\partial f$ hold on \\day.\n";
+
+    #[test]
+    fn only_a_title_command_that_breaks_when_copied_is_called_fragile() {
+        let project = Project::new(&[("main.tex", TITLE_CASES)]);
+        for (line, top, read, fragile) in [
+            (
+                3,
+                "\\course ->Number \\theroy",
+                "\\section[About]{About \\course}",
+                false,
+            ),
+            (
+                4,
+                "\\R ->\\mathbb",
+                "Let $\\partial\\Omega \\subset \\R",
+                false,
+            ),
+            (
+                7,
+                "<argument> \\equal",
+                "\\subsection{Class on \\day}",
+                true,
+            ),
+            (8, "<argument> \\equal", "\\section*{Class on \\day}", false),
+            (
+                9,
+                "<argument> \\equal",
+                "Let $\\partial f$ hold on \\day",
+                false,
+            ),
+        ] {
+            let read = format!("l.{line} {read}");
+            let mut errors = vec![card(Some("main.tex"), Some(line), UNDEFINED)];
+            let mut rows = vec![row(
+                Some("./main.tex"),
+                Some(line),
+                &["! Undefined control sequence.", top, &read],
+            )];
+            project.place("(./main.tex", &mut errors, &mut rows);
+            let blamed = errors[0].code.as_deref() == Some(FRAGILE_COMMAND_CODE);
+            assert_eq!(blamed, fragile, "line {line}: {:?}", marked(&errors[0]));
+        }
+        let typo = {
+            let mut errors = vec![card(Some("main.tex"), Some(3), UNDEFINED)];
+            let mut rows = vec![row(
+                Some("./main.tex"),
+                Some(3),
+                &[
+                    "! Undefined control sequence.",
+                    "\\course ->Number \\theroy",
+                    "l.3 \\section[About]{About \\course}",
+                ],
+            )];
+            project.place("(./main.tex", &mut errors, &mut rows);
+            errors.remove(0)
+        };
+        assert_eq!(marked(&typo).1, Some(1));
+        assert_eq!(marked(&typo).3, "\\theroy");
+    }
+
+    #[test]
+    fn a_cause_and_what_follows_it_sit_together_where_the_cause_was() {
+        let at = |line: u32, message: &str, code: &str| CompileError {
+            code: Some(code.to_owned()),
+            ..card(Some("main.tex"), Some(line), message)
+        };
+        let mut errors = vec![
+            CompileError {
+                file: None,
+                line: None,
+                ..at(
+                    1,
+                    "Paragraph ended before \\contentsline was complete.",
+                    BUILD_FILE_UNREADABLE_CODE,
+                )
+            },
+            at(3, UNDEFINED, "tex.explain.undefined_control_sequence"),
+            at(5, UNDEFINED, FRAGILE_COMMAND_CODE),
+            at(5, "Extra \\or.", "tex.explain.some"),
+        ];
+        lead_with_the_cause(&mut errors);
+        let cards: Vec<_> = errors
+            .iter()
+            .map(|error| (error.line, error.code.as_deref()))
+            .collect();
+        assert_eq!(
+            cards,
+            [
+                (Some(3), Some("tex.explain.undefined_control_sequence")),
+                (Some(5), Some(FRAGILE_COMMAND_CODE)),
+                (None, Some(FOLLOW_ON_CODE)),
+                (Some(5), Some(FOLLOW_ON_CODE)),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_fragile_cause_leaves_other_mistakes_on_its_line_alone() {
+        let source = "\\newcommand{\\classday}{\\ifthenelse{\\equal{\\classgroup}{A}}{Tuesday}{Friday}}\n\\begin{document}\nSome \\textbff{bold}.\n\\subsection{Class on \\classday\\ with \\texbf{notes}}\n";
+        let project = Project::new(&[("main.tex", source)]);
+        let title = "l.4 \\subsection{Class on \\classday\\ with \\texbf{notes}}";
+        let typed = "<argument> Class on \\classday \\ with \\texbf";
+        let illegal = "Illegal parameter number in definition of \\reserved@a.";
+        let excerpt = |top: &str| format!("! Undefined control sequence.\n{top}\n{title}");
+        let mut errors = vec![
+            card(Some("main.tex"), Some(3), UNDEFINED),
+            CompileError {
+                log_excerpt: Some(excerpt(typed)),
+                ..card(Some("main.tex"), Some(4), UNDEFINED)
+            },
+            CompileError {
+                log_excerpt: Some(excerpt("<argument> \\equal")),
+                ..card(Some("main.tex"), Some(4), UNDEFINED)
+            },
+            card(Some("main.tex"), Some(4), illegal),
+        ];
+        let mut rows = vec![
+            row(
+                Some("./main.tex"),
+                Some(3),
+                &["! Undefined control sequence.", "l.3 Some \\textbff"],
+            ),
+            row(
+                Some("./main.tex"),
+                Some(4),
+                &["! Undefined control sequence.", typed, title],
+            ),
+            row(
+                Some("./main.tex"),
+                Some(4),
+                &["! Undefined control sequence.", "<argument> \\equal", title],
+            ),
+            row(
+                Some("./main.tex"),
+                Some(4),
+                &[&format!("! {illegal}"), "<to be read again>", title],
+            ),
+        ];
+        project.place("(./main.tex", &mut errors, &mut rows);
+        let cards: Vec<_> = errors
+            .iter()
+            .map(|error| (error.code.as_deref(), error.line, marked(error).3))
+            .collect();
+        assert_eq!(
+            cards,
+            [
+                (Some("tex.explain.some"), Some(3), "\\textbff"),
+                (Some("tex.explain.some"), Some(4), "\\texbf"),
+                (Some(FRAGILE_COMMAND_CODE), Some(4), "\\classday"),
+                (Some(FOLLOW_ON_CODE), Some(4), marked(&errors[3]).3),
+            ]
+        );
+    }
+
     #[test]
     fn a_numbered_style_under_author_year_natbib_points_at_the_style_line() {
         let numbered = "\\bibitem{peng2011}";
@@ -3229,5 +3718,22 @@ mod tests {
             let key = code.strip_prefix("tex.").unwrap();
             assert_eq!(catalog["tex"][key].as_str(), Some(text), "{code}");
         }
+    }
+
+    #[test]
+    fn the_cause_cards_match_the_catalog_word_for_word() {
+        let catalog: serde_json::Value =
+            serde_json::from_str(include_str!("../../../src/i18n/locales/en/errors.json")).unwrap();
+        let explain = &catalog["tex"]["explain"];
+        assert_eq!(explain["follow_on"].as_str(), Some(FOLLOW_ON));
+        let project = Project::new(&[("main.tex", DAY_AND_TUTOR)]);
+        let (error, row) = equal_undefined_at(5, "\\subsection{Class on \\classday}");
+        let (mut errors, mut rows) = (vec![error], vec![row]);
+        project.place("(./main.tex", &mut errors, &mut rows);
+        let expected = explain["fragile_command"]
+            .as_str()
+            .unwrap()
+            .replace("{{command}}", "\\classday");
+        assert_eq!(errors[0].explanation.as_deref(), Some(expected.as_str()));
     }
 }

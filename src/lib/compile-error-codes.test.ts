@@ -310,7 +310,17 @@ describe("missing font metrics", () => {
 
 describe("catalog lookup", () => {
   const backendEnglish = "English from the backend";
-  const params = { font: "cmr10", entry: "knuth", file: "refs.bib", found: "3.8", expected: "3.11", name: "knuth" };
+  const params = {
+    font: "cmr10",
+    entry: "knuth",
+    file: "refs.bib",
+    found: "3.8",
+    expected: "3.11",
+    name: "knuth",
+    command: "\\classday",
+    key: "fit",
+    library: "fit",
+  };
 
   it("renders every LaTeX explanation from the catalog", () => {
     for (const key of Object.keys(enErrors.tex.explain)) {
@@ -323,19 +333,26 @@ describe("catalog lookup", () => {
   });
 
   it("keeps the backslashes and braces of the LaTeX in a message", () => {
-    const [ampersand, breaks, superscript, natbib] = explainCodedCompileErrors(
+    const [ampersand, breaks, superscript, natbib, verb, fragile, tikz] = explainCodedCompileErrors(
       [
         "misplaced_alignment_tab",
         "no_line_to_end",
         "double_superscript",
         "natbib_numbered_style",
-      ].map((key) => warning(`tex.explain.${key}`)),
+        "verb_in_argument",
+        "fragile_command",
+        "tikz_library",
+      ].map((key) => ({ ...warning(`tex.explain.${key}`), params: { command: "\\classday", key: "fit", library: "fit" } })),
     );
     expect(ampersand.explanation).toContain("Write \\& for");
     expect(breaks.explanation?.startsWith("\\\\ was used")).toBe(true);
     expect(superscript.explanation).toContain("x^{a}^{b} becomes x^{ab}");
     expect(natbib.explanation).toContain("the numbers option to \\usepackage{natbib}");
     expect(natbib.explanation).toContain("put \\setcitestyle{numbers} in the preamble");
+    expect(verb.explanation).toContain("write the text with \\texttt{...} instead");
+    expect(fragile.explanation?.startsWith("\\classday is fragile")).toBe(true);
+    expect(fragile.explanation).toContain("Put \\protect in front of it here");
+    expect(tikz.explanation).toBe("fit comes from TikZ's fit library, which this document doesn't load. Add fit to \\usetikzlibrary in the preamble.");
   });
 
   it("shows the language the catalog is in, not the English from the backend", async () => {

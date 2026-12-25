@@ -25,6 +25,7 @@ const latexInfo =
   /^((?:(?:Class|Package|Module) \S*)|LaTeX(?: \S*)?|LaTeX3) (Info):\s+(.*?)(?: on(?: input)? line (\d+))?([.?]?)$/;
 const latexWarn =
   /^((?:(?:Class|Package|Module) \S*)|LaTeX(?: \S*)?|LaTeX3) (Warning):\s+(.*?)(?: on(?: input)? line (\d+))?([.?]?)$/;
+const genericWarn = /^Warning:\s+(.+?) on input line (\d+)\.$/;
 const latexPackageWarningExtraLines = /^\((.*)\)\s+(.*?)(?: +on input line (\d+))?(\.)?$/;
 const latexMissChar = /^\s*(Missing character:.*)/;
 const MAX_MISSING_CHAR_TAIL = 3;
@@ -277,6 +278,9 @@ function parseLine(line: string, state: ParserState) {
   if (parseLatexWarning(line, filename, state)) {
     return;
   }
+  if (parseGenericWarning(line, filename, state)) {
+    return;
+  }
   if (parseBiberWarning(line, state)) {
     return;
   }
@@ -329,6 +333,7 @@ function startsNewEntry(line: string, insideError: boolean): boolean {
     UNDEFINED_REFERENCE.test(line) ||
     latexInfo.test(line) ||
     latexWarn.test(line) ||
+    genericWarn.test(line) ||
     latexNoPageOutput.test(line) ||
     latexMissChar.test(line) ||
     [...overfullBoxRegexes, ...underfullBoxRegexes].some((regex) => regex.test(line))
@@ -537,6 +542,23 @@ function parseLatexWarning(line: string, filename: string | null, state: ParserS
     text: `${result[1]}: ${result[3]}${result[5]}`,
   };
   state.searchEmptyLine = true;
+  return true;
+}
+
+function parseGenericWarning(line: string, filename: string | null, state: ParserState): boolean {
+  const result = genericWarn.exec(line);
+  if (result === null) {
+    return false;
+  }
+  pushCurrent(state);
+  state.current = {
+    severity: "warning",
+    category: "package-warning",
+    file: filename,
+    line: Number.parseInt(result[2], 10),
+    text: `${result[1]}.`,
+  };
+  state.searchEmptyLine = false;
   return true;
 }
 

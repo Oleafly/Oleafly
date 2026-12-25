@@ -394,6 +394,33 @@ describe("parseLatexLog", () => {
     expect(errDiags[0].file).toBe("/proj/main.tex");
   });
 
+  it("counts a bare warning only in the shape \\GenericWarning writes", () => {
+    const rows = parseLatexLog(
+      [
+        "(./main.tex",
+        "",
+        "Warning: could not patch \\section on input line 71.",
+        "",
+        "Warning: Indentation ends at level 1 in codebox on page 3.",
+        "! Undefined control sequence.",
+        "l.20 \\undefinedmacro",
+        "",
+        "Warning: more than one edge given for a single child (./chapter2.tex",
+        "! Undefined control sequence.",
+        "l.5 \\inchapter",
+        "",
+        ")",
+        ")",
+      ].join("\n"),
+    );
+    expect(rows.map((row) => [row.severity, row.file, row.line])).toEqual([
+      ["warning", "./main.tex", 71],
+      ["error", "./main.tex", 20],
+      ["error", "./chapter2.tex", 5],
+    ]);
+    expect(rows[0].message).toBe("could not patch \\section.");
+  });
+
   it("matches the golden logs shared with the Rust parser", () => {
     const names = readdirSync(GOLDEN_DIR)
       .filter((name) => name.endsWith(".log"))

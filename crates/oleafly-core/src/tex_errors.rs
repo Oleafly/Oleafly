@@ -220,6 +220,12 @@ pub fn humanize_tex_error(message: &str) -> Option<(&'static str, &'static str)>
                 "A \\begin{...} was closed by a different \\end{...}. Give the \\end the same name as its \\begin, or close the inner environment first.",
             ));
         }
+        if rest.starts_with("\\verb illegal in argument") {
+            return Some((
+                VERB_IN_ARGUMENT_CODE,
+                "\\verb doesn't work inside another command's argument, or in an environment that reads its whole body at once, such as one defined with a +b argument. Move the \\verb out, or write the text with \\texttt{...} instead.",
+            ));
+        }
         if rest.contains("missing \\item") {
             return Some((
                 "tex.explain.missing_item",
@@ -470,12 +476,13 @@ pub const ENGINE_OUTPUT_MARKER: &str = "[Oleafly] Engine output:";
 const LOG_EXCERPT_LINES: usize = 12;
 const LOG_EXCERPT_REACH: usize = 20;
 const TEX_LOG_LINE_WIDTH: usize = 79;
+pub(crate) const VERB_IN_ARGUMENT_CODE: &str = "tex.explain.verb_in_argument";
 const FILE_NOT_FOUND_CODE: &str = "tex.explain.file_not_found";
 const FILE_NOT_FOUND_TECTONIC_CODE: &str = "tex.explain.file_not_found_tectonic";
 const FILE_NOT_FOUND_TECTONIC_TEXT: &str = "A file or package could not be found. Check the name and path. Tectonic can't install packages, so add the file to the project or switch this project to latexmk.";
 
-fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
-    let mut text = lines[index].strip_prefix("! Font ")?.to_owned();
+fn unwrapped(lines: &[&str], index: usize) -> String {
+    let mut text = lines[index].to_owned();
     let mut last = index;
     while lines[last].len() == TEX_LOG_LINE_WIDTH && last - index < 3 {
         last += 1;
@@ -484,7 +491,14 @@ fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
         };
         text.push_str(next);
     }
-    let (font, reason) = text.split_once(" not loadable: ")?;
+    text
+}
+
+fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
+    let text = unwrapped(lines, index);
+    let (font, reason) = text
+        .strip_prefix("! Font ")?
+        .split_once(" not loadable: ")?;
     if !reason.starts_with("Metric (TFM)") {
         return None;
     }
@@ -494,6 +508,105 @@ fn missing_font_metrics(lines: &[&str], index: usize) -> Option<String> {
     let name = name.split([']', '"']).next()?;
     let name = name.split("/OT").next()?;
     (!name.is_empty() && name != "nullfont").then(|| name.to_owned())
+}
+
+const UNKNOWN_TIKZ_KEY: &str = "! Package pgfkeys Error: I do not know the key '/tikz/";
+const UNKNOWN_OF: [&str; 2] = [
+    "! Package PGF Math Error: Unknown function `of'",
+    "! Package PGF Math Error: Unknown operator `o' or `of'",
+];
+const QUOTED_LABEL: &str = "\"...\"";
+const TIKZ_LIBRARY_KEYS: [(&str, &[&str]); 15] = [
+    ("fit", &["fit"]),
+    (
+        "positioning",
+        &[
+            "on grid",
+            "base left",
+            "base right",
+            "mid left",
+            "mid right",
+        ],
+    ),
+    (
+        "matrix",
+        &[
+            "matrix of nodes",
+            "matrix of math nodes",
+            "nodes in empty cells",
+        ],
+    ),
+    (
+        "backgrounds",
+        &["on background layer", "show background rectangle", "framed"],
+    ),
+    (
+        "shapes.geometric",
+        &[
+            "ellipse",
+            "diamond",
+            "trapezium",
+            "regular polygon",
+            "star",
+            "cylinder",
+            "isosceles triangle",
+            "semicircle",
+            "kite",
+            "dart",
+            "circular sector",
+        ],
+    ),
+    (
+        "shapes.misc",
+        &[
+            "rounded rectangle",
+            "cross out",
+            "strike out",
+            "chamfered rectangle",
+        ],
+    ),
+    ("shapes.symbols", &["cloud", "starburst", "signal", "tape"]),
+    ("shapes.arrows", &["single arrow", "double arrow"]),
+    ("shapes.multipart", &["rectangle split", "circle split"]),
+    (
+        "shadows",
+        &[
+            "drop shadow",
+            "copy shadow",
+            "double copy shadow",
+            "circular drop shadow",
+        ],
+    ),
+    (
+        "trees",
+        &[
+            "grow cyclic",
+            "grow via three points",
+            "edge from parent fork down",
+        ],
+    ),
+    ("through", &["circle through"]),
+    ("intersections", &["name path", "name intersections"]),
+    ("automata", &["state", "accepting"]),
+    ("chains", &["start chain", "on chain"]),
+];
+
+fn tikz_library(lines: &[&str], index: usize) -> Option<(String, &'static str)> {
+    if UNKNOWN_OF
+        .iter()
+        .any(|start| lines[index].starts_with(start))
+    {
+        return Some(("=of".to_owned(), "positioning"));
+    }
+    let text = unwrapped(lines, index);
+    let key = text.strip_prefix(UNKNOWN_TIKZ_KEY)?.split('\'').next()?;
+    if key.starts_with('"') {
+        return Some((QUOTED_LABEL.to_owned(), "quotes"));
+    }
+    TIKZ_LIBRARY_KEYS
+        .iter()
+        .find(|(_, keys)| keys.contains(&key))
+        .map(|(library, _)| (key.to_owned(), *library))
 }
 
 fn push_bib_syntax_error(out: &mut Vec<CompileError>, line: &str, source: Option<&str>) {
@@ -626,6 +739,14 @@ pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
                 error.explanation = Some(format!("LaTeX can't find the font files for {font}. Install the package that provides them, or use a font your TeX distribution has."));
                 error.code = Some("tex.explain.font_metrics_missing".to_owned());
                 error.params = BTreeMap::from([("font".to_owned(), font)]);
+            }
+            if let Some((key, library)) = tikz_library(&lines, i) {
+                error.explanation = Some(format!("{key} comes from TikZ's {library} library, which this document doesn't load. Add {library} to \\usetikzlibrary in the preamble."));
+                error.code = Some("tex.explain.tikz_library".to_owned());
+                error.params = BTreeMap::from([
+                    ("key".to_owned(), key),
+                    ("library".to_owned(), library.to_owned()),
+                ]);
             }
             out.push(error);
         }
@@ -1199,7 +1320,7 @@ mod tests {
             .contains("does not recognize"));
     }
 
-    const EXPLAINED_MESSAGES: [(&str, &str); 26] = [
+    const EXPLAINED_MESSAGES: [(&str, &str); 27] = [
         (
             "LaTeX Error: Unicode character \u{26a} (U+026A)",
             "unicode_character",
@@ -1240,6 +1361,10 @@ mod tests {
         (
             "LaTeX Error: Something's wrong--perhaps a missing \\item.",
             "missing_item",
+        ),
+        (
+            "LaTeX Error: \\verb illegal in argument.",
+            "verb_in_argument",
         ),
         ("Package babel Error: Unknown option.", "package_error"),
         (
@@ -1291,6 +1416,21 @@ mod tests {
             checked += 1;
         }
         assert_eq!(checked, EXPLAINED_MESSAGES.len());
+    }
+
+    #[test]
+    fn the_tikz_library_explanation_matches_the_catalog_word_for_word() {
+        let catalog = english_catalog();
+        let error = parse_tex_log_errors(
+            "! Package pgfkeys Error: I do not know the key '/tikz/fit', to which you passed\n",
+        )
+        .remove(0);
+        let expected = catalog["tex"]["explain"]["tikz_library"]
+            .as_str()
+            .unwrap()
+            .replace("{{key}}", "fit")
+            .replace("{{library}}", "fit");
+        assert_eq!(error.explanation.as_deref(), Some(expected.as_str()));
     }
 
     #[test]
@@ -1870,6 +2010,60 @@ mod tests {
                 "tex.t1_fontenc_unicode_engine"
             ]
         );
+    }
+
+    #[test]
+    fn verb_in_an_argument_says_why_it_failed() {
+        let log = "(./main.tex\n! LaTeX Error: \\verb illegal in argument.\n\nl.8 \\end\n          {boxednote}\n)\n";
+        let errors = parse_tex_log_errors(log);
+        assert_eq!(errors[0].code.as_deref(), Some(VERB_IN_ARGUMENT_CODE));
+        assert!(errors[0]
+            .explanation
+            .as_deref()
+            .unwrap()
+            .contains("+b argument"));
+    }
+
+    #[test]
+    fn a_tikz_key_from_an_unloaded_library_names_the_library() {
+        let explained = |log: &str| {
+            let error = parse_tex_log_errors(log).remove(0);
+            (
+                error.code,
+                error.params.get("key").cloned(),
+                error.params.get("library").cloned(),
+            )
+        };
+        let library = |key: &str, library: &str| {
+            (
+                Some("tex.explain.tikz_library".to_owned()),
+                Some(key.to_owned()),
+                Some(library.to_owned()),
+            )
+        };
+        assert_eq!(
+            explained("! Package pgfkeys Error: I do not know the key '/tikz/fit', to which you passed\n'(vane) (hut)', and I am going to ignore it. Perhaps you misspelled it.\n"),
+            library("fit", "fit")
+        );
+        assert_eq!(
+            explained("! Package pgfkeys Error: I do not know the key '/tikz/edge from parent fork dow\nn' and I am going to ignore it. Perhaps you misspelled it.\n"),
+            library("edge from parent fork down", "trees")
+        );
+        assert_eq!(
+            explained("! Package PGF Math Error: Unknown function `of' (in 'of a').\n"),
+            library("=of", "positioning")
+        );
+        assert_eq!(
+            explained("! Package PGF Math Error: Unknown operator `o' or `of' (in '1cm of a').\n"),
+            library("=of", "positioning")
+        );
+        assert_eq!(
+            explained("! Package pgfkeys Error: I do not know the key '/tikz/\"it's here\"' and I am goi\nng to ignore it. Perhaps you misspelled it.\n"),
+            library("\"...\"", "quotes")
+        );
+        let unknown = parse_tex_log_errors("! Package pgfkeys Error: I do not know the key '/tikz/colr', to which you passed\n'red', and I am going to ignore it. Perhaps you misspelled it.\n").remove(0);
+        assert_eq!(unknown.code.as_deref(), Some("tex.explain.package_error"));
+        assert!(unknown.params.is_empty());
     }
 
     #[test]

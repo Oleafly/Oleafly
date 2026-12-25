@@ -1,0 +1,9 @@
+\documentclass{article}
+\NewDocumentEnvironment{boxednote}{+b}
+  {\par\noindent\fbox{\parbox{\linewidth}{#1}}\par}
+  {}
+\begin{document}
+\begin{boxednote}
+Write the bar as \verb|x|.
+\end{boxednote}
+\end{document}

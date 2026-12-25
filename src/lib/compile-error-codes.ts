@@ -31,6 +31,7 @@ function shellEscapeParams() {
 type Explain = (params: Readonly<Record<string, string>>) => string;
 
 export const BUILD_FILE_DAMAGED_CODE = "tex.build_file_damaged";
+export const FOLLOW_ON_CODE = "tex.explain.follow_on";
 
 function glyphParams(params: Readonly<Record<string, string>>) {
   return {

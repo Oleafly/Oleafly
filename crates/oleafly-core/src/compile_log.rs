@@ -81,6 +81,7 @@ struct Patterns {
     underfull_box_output: Regex,
     latex_info: Regex,
     latex_warn: Regex,
+    generic_warn: Regex,
     package_warning_extra_lines: Regex,
     missing_char: Regex,
     bib_empty: Regex,
@@ -149,6 +150,9 @@ fn patterns() -> &'static Patterns {
         )),
         latex_warn: compile(format!(
             r"^((?:(?:Class|Package|Module) {NON_SPACE}*)|LaTeX(?: {NON_SPACE}*)?|LaTeX3) (Warning):{SPACE}+({ANY}*?)(?: on(?: input)? line ([0-9]+))?(\.|\?|)$"
+        )),
+        generic_warn: compile(format!(
+            r"^Warning:{SPACE}+({ANY}+?) on input line ([0-9]+)\.$"
         )),
         package_warning_extra_lines: compile(format!(
             r"^\(({ANY}*)\){SPACE}+({ANY}*?)(?: +on input line ([0-9]+))?(\.)?$"
@@ -641,6 +645,7 @@ impl Parser<'_> {
             || p.undefined_reference.is_match(line)
             || p.latex_info.is_match(line)
             || p.latex_warn.is_match(line)
+            || p.generic_warn.is_match(line)
             || line == "No pages of output."
             || p.missing_char.is_match(line)
             || [
@@ -872,6 +877,18 @@ impl Parser<'_> {
             return Step::Stop;
         }
         if self.parse_latex_warning(p, line, filename.clone()) {
+            return Step::Stop;
+        }
+        if let Some(caps) = p.generic_warn.captures(line) {
+            self.start(Entry {
+                severity: LogSeverity::Warning,
+                category: LogCategory::PackageWarning,
+                file: filename,
+                line: parse_number(caps.get(2)),
+                text: format!("{}.", &caps[1]),
+                context: None,
+            });
+            self.search_empty_line = false;
             return Step::Stop;
         }
         if let Some(caps) = line

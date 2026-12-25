@@ -205,6 +205,39 @@ describe("LogPane", () => {
     await waitFor(() => expect(scrollTop).toBe(200));
   });
 
+  it("opens a finished compile with warnings at its cards, then follows the next compile's stream", async () => {
+    setCompileState({ status: "compiling", log: "first chunk", errors: [] });
+    render(<LogPane />);
+    const box = screen.getByTestId("compile-log-scroll");
+    let scrollTop = 0;
+    Object.defineProperties(box, {
+      clientHeight: { configurable: true, get: () => 400 },
+      scrollHeight: { configurable: true, get: () => 1_200 },
+      scrollTop: {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => {
+          scrollTop = value;
+        },
+      },
+    });
+    act(() => {
+      useCompileStore.setState({ log: "first chunk\nsecond chunk" });
+    });
+    await waitFor(() => expect(scrollTop).toBe(800));
+
+    act(() => {
+      useCompileStore.setState({ status: "success", log: WARNING_LOG, diagnostics: [REFERENCE_WARNING] });
+    });
+    await waitFor(() => expect(scrollTop).toBe(0));
+    expect(screen.getByText("Cannot find reference `fig:x`.")).toBeInTheDocument();
+
+    act(() => {
+      useCompileStore.setState({ status: "compiling", log: "next chunk", diagnostics: null });
+    });
+    await waitFor(() => expect(scrollTop).toBe(800));
+  });
+
   it("shows an error card with the explanation, location, and a collapsed raw log by default when there are errors", () => {
     setCompileState({
       status: "error",

@@ -25,7 +25,7 @@ import {
 } from "@/store/project-index";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
 import { resolveCompilePath } from "@/lib/compile-file-path";
-import { logError } from "@/lib/log";
+import { logError, logWarning } from "@/lib/log";
 import { openProjectLocation } from "@/lib/open-location";
 
 const loadTypstSync = () => import("@/features/typst-sync");
@@ -171,8 +171,13 @@ export async function openFileAndGotoLine(file: string | null, line: number, col
     else gotoLine(line, column);
     return;
   }
-  const target = resolveCompilePath(file, currentProjectSourcePaths());
-  if (target) await openProjectLocation(column === undefined ? { path: target, line } : { path: target, line, column });
+  const tree = useFilesStore.getState().tree;
+  const target = resolveCompilePath(file, tree.filter((entry) => !entry.is_dir).map((entry) => entry.path));
+  if (!target) {
+    void logWarning("open compile location", `no project file matches ${file}`);
+    return;
+  }
+  await openProjectLocation(column === undefined ? { path: target, line } : { path: target, line, column });
 }
 
 const INVERSE_MAP_ATTEMPTS = 4;
