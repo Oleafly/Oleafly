@@ -229,6 +229,7 @@ test.describe("project pane layout", () => {
   ]) {
     test(`shows ${scrollbar} scrollbar under the pointer and drags it instead of the separator beside it`, async ({ page }) => {
       const errors = await open(page);
+      await page.clock.install();
       const list = page.getByTestId(scroller);
       const shown = () =>
         list.evaluate((element) => {
@@ -248,7 +249,7 @@ test.describe("project pane layout", () => {
       await page.mouse.move(edge - 4, y);
       await expect.poll(shown).toBe(true);
       expect(await highlighted()).toBe(0);
-      await page.waitForTimeout(900);
+      await page.clock.runFor(900);
       expect(await shown()).toBe(true);
 
       await page.mouse.wheel(0, 120);
@@ -280,6 +281,7 @@ test.describe("project pane layout", () => {
 
   test("keeps scrollbars in view while the setting asks for it, and hides them again after", async ({ page }) => {
     const errors = await open(page);
+    await page.clock.install();
     const inView = () =>
       page.evaluate(() => {
         const drawn = document.querySelector("[data-overlay-scrollbar]");
@@ -295,7 +297,7 @@ test.describe("project pane layout", () => {
 
     await run(page, "h.settings.getState().setAlwaysShowScrollbars(true);");
     expect(await inView()).toEqual([true, true]);
-    await page.waitForTimeout(900);
+    await page.clock.runFor(900);
     expect(await inView()).toEqual([true, true]);
 
     await run(page, "h.settings.getState().setAlwaysShowScrollbars(false);");
