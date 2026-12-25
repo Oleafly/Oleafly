@@ -72,10 +72,16 @@ describe("ShortcutsSection editor keys", () => {
   it.each([
     { key: "F8" },
     { key: "F8", altKey: true },
-  ])("records a function key without Ctrl or Meta: %j", async (event) => {
+  ])("records a function key without Ctrl or Meta, once told it may take the key: %j", async (event) => {
     render(<ShortcutsSection />);
     await openEditorTab();
-    fireEvent.keyDown(startCapture("titleCase"), event);
+    const capture = startCapture("titleCase");
+    fireEvent.keyDown(capture, event);
+    expect(rowFor("titleCase")).toHaveTextContent(
+      enSettings.shortcuts.error.conflict.replace("{{action}}", enSettings.shortcuts.builtIn.labels.nextDiagnostic),
+    );
+    expect(useEditorKeymapStore.getState().keys.titleCase).toBe("");
+    fireEvent.keyDown(capture, { key: "Enter" });
     expect(useEditorKeymapStore.getState().keys.titleCase).toBe(event.altKey ? "Alt-F8" : "F8");
   });
 

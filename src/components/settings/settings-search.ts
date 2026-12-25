@@ -113,6 +113,7 @@ export const SETTINGS_SEARCH_TABS: Readonly<Record<string, string>> = {
   webSearch: "web-search",
   "shortcuts.actions": "application",
   ...Object.fromEntries(NOTES_SHORTCUT_ROWS.map((path) => [path, "notes"])),
+  "shortcuts.profiles": "application",
   "shortcuts.editorKeys": "editor",
   "shortcuts.quickCapture": "notes",
   "downloads.fontPacks": "fonts",
@@ -164,6 +165,7 @@ const PLATFORM_ROWS: Readonly<Record<string, SettingsSearchPlatform>> = {
 const FLOW_PATHS: ReadonlySet<string> = new Set([
   "mcp.import",
   "mcp.registry",
+  "shortcuts.vscode",
   "gitHosting.add",
   "integrations.desktopApps.apps.dialog",
 ]);

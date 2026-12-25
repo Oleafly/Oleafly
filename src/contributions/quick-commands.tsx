@@ -3,6 +3,7 @@ import {
   BotMessageSquare,
   Columns2,
   Globe,
+  Keyboard,
   Library,
   Palette,
   PanelLeft,
@@ -22,6 +23,7 @@ import { LOCALE_INFO, SUPPORTED_LOCALES } from "@oleafly/i18n-contract";
 import { type AppContext, type CommandChoice, registerCommand } from "@oleafly/registry";
 import { i18n } from "@/i18n";
 import { zoomApp } from "@/lib/app-zoom";
+import { KEYMAP_PRESET_IDS } from "@/lib/keymap-presets";
 import { libraryProjects } from "@/lib/library-projects";
 import { currentTheme } from "@/lib/theme";
 import { themePresets } from "@/lib/theme-presets";
@@ -29,6 +31,7 @@ import { SETTINGS_NAV } from "@/components/settings/settings-nav";
 import { useFilesStore } from "@/store/files";
 import { useResearchTasksFlagStore } from "@/store/research-tasks-flag";
 import { ACCENTS, EDITOR_THEMES, useSettingsStore } from "@/store/settings";
+import { profileName, useKeymapProfileStore } from "@/store/keymap-profiles";
 import { shortcutKey } from "@/store/shortcuts";
 
 type QuickCommand = Omit<Parameters<typeof registerCommand>[0], "surfaces">;
@@ -142,6 +145,18 @@ export function documentChoices(ctx: AppContext): CommandChoice[] {
     }));
 }
 
+const KEYMAP_KEYWORDS = "keyboard shortcuts keybindings keymap profile preset texstudio texmaker vscode";
+
+function keymapProfileChoices(): readonly CommandChoice[] {
+  const { active, custom } = useKeymapProfileStore.getState();
+  return [...KEYMAP_PRESET_IDS, ...custom.map(({ id }) => id)].map((id) => ({
+    id,
+    label: profileName(id, custom),
+    current: id === active,
+    run: () => useKeymapProfileStore.getState().select(id),
+  }));
+}
+
 function changeFontSize(delta: number) {
   const settings = useSettingsStore.getState();
   settings.setEditorFontSize(settings.editorFontSize + delta);
@@ -211,6 +226,17 @@ export function registerQuickCommands() {
     order: 509,
     choices: languageChoices,
     run: () => useSettingsStore.getState().openSettingsAt("general"),
+  });
+
+  palette({
+    id: "palette.keyboard-profile",
+    group: () => i18n.t(($) => $.shell.commandGroups.settings),
+    label: () => i18n.t(($) => $.shell.commands.keymapProfile.label),
+    keywords: () => `${i18n.t(($) => $.shell.commands.keymapProfile.keywords)} ${KEYMAP_KEYWORDS}`,
+    icon: () => <Keyboard className="size-4" />,
+    order: 510,
+    choices: keymapProfileChoices,
+    run: () => useSettingsStore.getState().openSettingsAt("shortcuts"),
   });
 
   palette({

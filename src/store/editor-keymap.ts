@@ -1,6 +1,9 @@
 import { create } from "zustand";
-import { EDITOR_COMMAND_IDS, type EditorCommandId } from "@oleafly/editor";
+import type { EditorCommandId } from "@oleafly/editor";
+import { nonLatinLayoutKey, physicalKey } from "@oleafly/editor/pressed-key";
+import type { BuiltInKeyId } from "@/lib/built-in-keys";
 import {
+  canonicalChord,
   isAltGraphCharacter,
   isUnbindableKey,
   KEY_MODIFIERS,
@@ -9,35 +12,114 @@ import {
   keyPlatform,
   parseKeyChord,
 } from "@/lib/keyboard";
+import { keymapBase } from "@/lib/keymap-base";
+import { presetEditorKeys } from "@/lib/keymap-presets";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 
-export type EditorKeyId = EditorCommandId;
+/** Commands the app runs itself. `EDITOR_KEY_COMMANDS` has one for each. */
+export type AppEditorKeyId =
+  | "commentLine"
+  | "uncommentLine"
+  | "selectLine"
+  | "deleteToLineEnd"
+  | "findNext"
+  | "findPrevious"
+  | "replace"
+  | "nextProblem"
+  | "previousProblem"
+  | "askAi"
+  | "toggleTabFocus"
+  | "emphasis"
+  | "underline"
+  | "slanted"
+  | "typewriter"
+  | "smallCaps"
+  | "sansSerif"
+  | "inlineMath"
+  | "displayMath"
+  | "equation"
+  | "subscript"
+  | "superscript"
+  | "fraction"
+  | "displayFraction"
+  | "squareRoot"
+  | "leftDelimiter"
+  | "rightDelimiter"
+  | "listItem"
+  | "lineBreak"
+  | "insertEnvironment"
+  | "closeEnvironment";
+
+export type EditorKeyId = EditorCommandId | AppEditorKeyId;
+
+export const EDITOR_KEY_GROUPS = ["editing", "text", "math", "structure"] as const;
+export type EditorKeyGroup = (typeof EDITOR_KEY_GROUPS)[number];
 
 export interface EditorKeyDefinition {
   id: EditorKeyId;
   defaultKey: string;
+  group: EditorKeyGroup;
+  // The action also has keys of its own that can't be changed. They keep
+  // working beside the recorded one until another action takes them.
+  builtIn?: BuiltInKeyId;
 }
 
 type PlatformKey = Readonly<Record<KeyPlatform, string>>;
 
-function platformKey(id: EditorKeyId, keys: PlatformKey): EditorKeyDefinition {
-  return { id, defaultKey: keys[keyPlatform()] };
+function editing(id: EditorKeyId, keys: string | PlatformKey = ""): EditorKeyDefinition {
+  return { id, defaultKey: typeof keys === "string" ? keys : keys[keyPlatform()], group: "editing" };
+}
+
+function builtInAction(id: AppEditorKeyId, builtIn: BuiltInKeyId, group: EditorKeyGroup = "editing"): EditorKeyDefinition {
+  return { id, defaultKey: "", group, builtIn };
+}
+
+function writing(group: EditorKeyGroup, ...ids: AppEditorKeyId[]): EditorKeyDefinition[] {
+  return ids.map((id) => ({ id, defaultKey: "", group }));
 }
 
 export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
-  platformKey("uppercase", { mac: "Ctrl-u", windows: "", linux: "" }),
-  platformKey("lowercase", { mac: "Ctrl-Shift-u", windows: "", linux: "" }),
-  { id: "titleCase", defaultKey: "" },
-  { id: "deleteLine", defaultKey: "Mod-Shift-k" },
-  { id: "duplicate", defaultKey: "Mod-Shift-d" },
-  platformKey("addCursorAbove", { mac: "Mod-Alt-ArrowUp", windows: "Ctrl-Alt-ArrowUp", linux: "Shift-Alt-ArrowUp" }),
-  platformKey("addCursorBelow", { mac: "Mod-Alt-ArrowDown", windows: "Ctrl-Alt-ArrowDown", linux: "Shift-Alt-ArrowDown" }),
-  { id: "gotoLine", defaultKey: "Ctrl-g" },
-  { id: "toggleComment", defaultKey: "Mod-/" },
-  { id: "selectNextOccurrence", defaultKey: "Mod-d" },
-  { id: "indentMore", defaultKey: "" },
-  { id: "indentLess", defaultKey: "" },
+  editing("toggleComment", "Mod-/"),
+  editing("commentLine"),
+  editing("uncommentLine"),
+  editing("gotoLine", "Ctrl-g"),
+  builtInAction("findNext", "findNext"),
+  builtInAction("findPrevious", "findPrevious"),
+  builtInAction("replace", "openReplace"),
+  builtInAction("nextProblem", "nextDiagnostic"),
+  builtInAction("previousProblem", "previousDiagnostic"),
+  editing("deleteLine", "Mod-Shift-k"),
+  editing("deleteToLineEnd"),
+  editing("duplicate", "Mod-Shift-d"),
+  builtInAction("selectLine", "selectLine"),
+  editing("selectNextOccurrence", "Mod-d"),
+  editing("addCursorAbove", { mac: "Mod-Alt-ArrowUp", windows: "Ctrl-Alt-ArrowUp", linux: "Shift-Alt-ArrowUp" }),
+  editing("addCursorBelow", { mac: "Mod-Alt-ArrowDown", windows: "Ctrl-Alt-ArrowDown", linux: "Shift-Alt-ArrowDown" }),
+  editing("indentMore"),
+  editing("indentLess"),
+  editing("uppercase", { mac: "Ctrl-u", windows: "", linux: "" }),
+  editing("lowercase", { mac: "Ctrl-Shift-u", windows: "", linux: "" }),
+  editing("titleCase"),
+  builtInAction("askAi", "askAiEditSelection"),
+  builtInAction("toggleTabFocus", "toggleTabFocusMode"),
+  ...writing("text", "emphasis", "underline", "slanted", "typewriter", "smallCaps", "sansSerif"),
+  ...writing(
+    "math",
+    "inlineMath",
+    "displayMath",
+    "equation",
+    "subscript",
+    "superscript",
+    "fraction",
+    "displayFraction",
+    "squareRoot",
+    "leftDelimiter",
+    "rightDelimiter",
+  ),
+  builtInAction("insertEnvironment", "surroundEnvironment", "structure"),
+  builtInAction("closeEnvironment", "closeEnvironment", "structure"),
+  ...writing("structure", "listItem", "lineBreak"),
 ];
 
 export type EditorKeyBindings = Record<EditorKeyId, string>;
@@ -93,17 +175,7 @@ export function normalizeEditorKey(value: string): string {
 }
 
 export function sameEditorKey(left: string, right: string): boolean {
-  if (!left || !right) return false;
-  const effectiveKey = (value: string): string | null => {
-    const parsed = parseEditorKey(normalizeEditorKey(value));
-    if (!parsed) return null;
-    const modifiers = new Set<string>(parsed.modifiers.map((modifier) =>
-      modifier === "Mod" ? (isApple() ? "Cmd" : "Ctrl") : modifier,
-    ));
-    return [...KEY_MODIFIERS.filter((modifier) => modifiers.has(modifier)), parsed.key].join("-");
-  };
-  const normalized = effectiveKey(left);
-  return normalized !== null && normalized === effectiveKey(right);
+  return isValidEditorKey(left) && canonicalChord(left) === canonicalChord(right);
 }
 
 const APPLE_PLATFORM = /Mac|iPhone|iPad/;
@@ -112,16 +184,38 @@ function isApple(): boolean {
   return typeof navigator !== "undefined" && APPLE_PLATFORM.test(navigator.platform);
 }
 
+// Shift is part of typing ">" or "!", and CodeMirror looks for "Ctrl->", never
+// "Ctrl-Shift->".
+function isShiftedSymbol(key: string): boolean {
+  return key.length === 1 && key !== " " && key.toLowerCase() === key.toUpperCase();
+}
+
+// The name of the key as CodeMirror can find it again: the Latin letter on the
+// key when the layout, or Option beside Command on a Mac, types another character.
+function pressedKeyName(event: KeyboardEvent, apple: boolean): string {
+  if (event.key === " ") return "Space";
+  const optionLevel = apple && event.altKey && event.key.length === 1;
+  return (optionLevel ? physicalKey(event) : nonLatinLayoutKey(event)) ?? event.key;
+}
+
+// Option alone with a key is matched by the character it types ("å"), and with
+// Shift as well that is a capital letter no binding is ever spelled with.
+function typesOptionCapital(event: KeyboardEvent): boolean {
+  return event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.key.length === 1;
+}
+
 export function editorKeyFromEvent(event: KeyboardEvent): string | null {
-  if (isUnbindableKey(event.key) || isAltGraphCharacter(event)) return null;
   const apple = isApple();
+  if (apple && typesOptionCapital(event)) return null;
+  const optionAlone = apple && event.altKey && !event.ctrlKey && !event.metaKey;
+  const key = optionAlone ? event.key : pressedKeyName(event, apple);
+  if (isUnbindableKey(key) || isAltGraphCharacter(event)) return null;
   const modifiers: string[] = [];
   if (event.metaKey && apple) modifiers.push("Mod");
   if (event.metaKey && !apple) modifiers.push("Cmd");
   if (event.ctrlKey) modifiers.push(apple ? "Ctrl" : "Mod");
   if (event.altKey) modifiers.push("Alt");
-  if (event.shiftKey) modifiers.push("Shift");
-  const key = event.key === " " ? "Space" : event.key;
+  if (event.shiftKey && !isShiftedSymbol(key)) modifiers.push("Shift");
   const named = key.length === 1 ? key.toLowerCase() : key;
   if (!isKeyName(named)) return null;
   const candidate = [...modifiers, named].join("-");
@@ -134,29 +228,36 @@ const defaults = Object.fromEntries(
 
 export const EDITOR_KEY_DEFAULTS: Readonly<EditorKeyBindings> = defaults;
 
-export function editorKeysDifferFromDefaults(keys: EditorKeyBindings): boolean {
+/** The keys a profile starts from, which a reset goes back to. */
+export function originalEditorKeys(preset = keymapBase()): EditorKeyBindings {
+  return { ...defaults, ...presetEditorKeys(preset) };
+}
+
+export function editorKeysDifferFromOriginals(keys: EditorKeyBindings): boolean {
+  const originals = originalEditorKeys();
   return EDITOR_KEY_DEFINITIONS.some(
-    ({ id }) => keys[id] !== defaults[id] && !sameEditorKey(keys[id], defaults[id]),
+    ({ id }) => keys[id] !== originals[id] && !sameEditorKey(keys[id], originals[id]),
   );
 }
 
 const STORAGE_KEY = "oleafly.editorKeymap";
 
 export function mergeEditorKeys(raw: unknown): EditorKeyBindings {
-  if (!raw || typeof raw !== "object") return { ...defaults };
+  const originals = originalEditorKeys();
+  if (!raw || typeof raw !== "object") return originals;
   const parsed = raw as Record<string, unknown>;
   const clean: Partial<EditorKeyBindings> = {};
-  for (const id of EDITOR_COMMAND_IDS) {
+  for (const { id } of EDITOR_KEY_DEFINITIONS) {
     const value = parsed[id];
     if (typeof value !== "string") continue;
     if (value === "") clean[id] = "";
     else if (isValidEditorKey(value)) clean[id] = normalizeEditorKey(value);
   }
-  return { ...defaults, ...clean };
+  return { ...originals, ...clean };
 }
 
 function loadBindings(): EditorKeyBindings {
-  return readJson(STORAGE_KEY, { ...defaults }, mergeEditorKeys);
+  return readJson(STORAGE_KEY, originalEditorKeys(), mergeEditorKeys);
 }
 
 function saveBindings(bindings: EditorKeyBindings) {
@@ -167,6 +268,7 @@ interface EditorKeymapState {
   keys: EditorKeyBindings;
   setKey: (id: EditorKeyId, key: string) => void;
   resetKey: (id: EditorKeyId) => void;
+  replaceAll: (keys: EditorKeyBindings) => void;
   resetAll: () => void;
 }
 
@@ -182,15 +284,23 @@ export const useEditorKeymapStore = create<EditorKeymapState>((set) => ({
     }),
   resetKey: (id) =>
     set((state) => {
-      const keys = { ...state.keys, [id]: defaults[id] };
+      const keys = { ...state.keys, [id]: originalEditorKeys()[id] };
       saveBindings(keys);
       return { keys };
     }),
+  replaceAll: (keys) => {
+    saveBindings(keys);
+    set({ keys });
+  },
   resetAll: () => {
-    const keys = { ...defaults };
+    const keys = originalEditorKeys();
     saveBindings(keys);
     set({ keys });
   },
 }));
 
-followStorage([STORAGE_KEY], () => useEditorKeymapStore.setState({ keys: loadBindings() }));
+export function reloadEditorKeys(): void {
+  useEditorKeymapStore.setState({ keys: loadBindings() });
+}
+
+followStorage([STORAGE_KEY], reloadEditorKeys);

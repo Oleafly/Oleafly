@@ -65,9 +65,12 @@ import { DICTATION_ENTER_ACTIONS, type SharedDictation } from "@/store/dictation
 import {
   EDITOR_KEY_DEFINITIONS,
   normalizeEditorKey,
+  originalEditorKeys,
   type EditorKeyBindings,
   type EditorKeyDefinition,
+  type EditorKeyId,
 } from "@/store/editor-keymap";
+import { KEYMAP_PROFILE_LIMIT, parseProfiles, type KeymapProfile } from "@/store/keymap-profiles";
 import {
   APP_ICON_IDS,
   APP_ZOOM_RANGE,
@@ -103,8 +106,10 @@ import {
   type TerminalColorThemeId,
 } from "@/store/settings";
 import {
+  CLEARED_BINDING,
   SHORTCUT_DEFINITIONS,
   isValidBinding,
+  originalBindings,
   reservedShortcutAction,
   sameShortcutBinding,
   type ShortcutBinding,
@@ -126,7 +131,6 @@ import {
   type Parsed,
   type ValueType,
 } from "./values";
-import { defaultShortcutBinding } from "./apply";
 
 export interface CompilePreferences {
   autoCompile: boolean;
@@ -149,12 +153,20 @@ export type ConfigPreferences = Pick<
   research_time_budget_minutes: number;
 };
 
+// The profile in use, and the ones people saved. The keys changed in the one in
+// use are `shortcuts` and `editorKeys`, each "default" while it is the profile's own.
+export interface KeymapPreferences {
+  active: string;
+  custom: readonly KeymapProfile[];
+}
+
 export interface SettingsSnapshot {
   preferences: PreferenceValues;
   theme: ThemePreference;
   customTheme: ThemeCustomization;
   shortcuts: Readonly<Record<ShortcutId, ShortcutBinding>>;
   editorKeys: Readonly<EditorKeyBindings>;
+  keymap: KeymapPreferences;
   words: readonly string[];
   snippetFiles: readonly SnippetFileText[];
   compile: CompilePreferences;
@@ -167,7 +179,8 @@ export interface SettingsPlan {
   theme?: ThemePreference;
   customTheme?: ThemeCustomization;
   shortcuts: Partial<Record<ShortcutId, ShortcutBinding | null>>;
-  editorKeys: Partial<EditorKeyBindings>;
+  editorKeys: Partial<Record<EditorKeyId, string | null>>;
+  keymap: Partial<KeymapPreferences>;
   words?: string[];
   snippetFiles?: SnippetFileText[];
   compile: Partial<CompilePreferences>;
@@ -263,6 +276,19 @@ export function formatShortcut(binding: ShortcutBinding): string {
   return [...modifiers, shortcutKeyText(binding.key)].join("-");
 }
 
+function parsedProfiles(raw: unknown): KeymapProfile[] | null {
+  if (!Array.isArray(raw) || raw.length > KEYMAP_PROFILE_LIMIT) return null;
+  const profiles = parseProfiles(raw);
+  return profiles.length === raw.length ? profiles : null;
+}
+
+const keymapProfiles: ValueType<readonly KeymapProfile[]> = {
+  parse(raw) {
+    const profiles = parsedProfiles(raw);
+    return profiles ? ok(profiles) : fail({ kind: "list", max: KEYMAP_PROFILE_LIMIT });
+  },
+};
+
 export function parseShortcut(value: string): ShortcutBinding | null {
   const parts = value.trim().split(KEY_SEPARATOR);
   const binding: ShortcutBinding = { key: shortcutKey(parts.pop() ?? "") };
@@ -293,6 +319,7 @@ function editorKeyBinding(key: string): ShortcutBinding {
 const shortcut: ValueType<ShortcutBinding | null> = {
   parse(raw) {
     if (raw === DEFAULT_BINDING) return ok(null);
+    if (raw === "") return ok(CLEARED_BINDING);
     const binding = typeof raw === "string" && raw.length <= 64 ? parseShortcut(raw) : null;
     if (!binding) return fail({ kind: "shortcut" });
     const reserved = reservedShortcutAction(binding);
@@ -619,7 +646,7 @@ function shortcutField(id: ShortcutId): SettingField {
     shortcut,
     (snapshot) => {
       const binding = snapshot.shortcuts[id];
-      return sameShortcutBinding(binding, defaultShortcutBinding(id)) ? DEFAULT_BINDING : formatShortcut(binding);
+      return sameShortcutBinding(binding, originalBindings()[id]) ? DEFAULT_BINDING : formatShortcut(binding);
     },
     (value, plan) => {
       plan.shortcuts[id] = value;
@@ -627,16 +654,16 @@ function shortcutField(id: ShortcutId): SettingField {
   );
 }
 
-function editorKeyField({ id, defaultKey }: EditorKeyDefinition): SettingField {
+function editorKeyField({ id }: EditorKeyDefinition): SettingField {
   return field(
     `shortcuts.editor.${id}`,
     editorKey,
     (snapshot) => {
       const key = snapshot.editorKeys[id];
-      return key === defaultKey ? DEFAULT_BINDING : key;
+      return key === originalEditorKeys()[id] ? DEFAULT_BINDING : key;
     },
     (value, plan) => {
-      plan.editorKeys[id] = value ?? defaultKey;
+      plan.editorKeys[id] = value;
     },
   );
 }
@@ -862,6 +889,12 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   compile("engine.compile.stopOnFirstError", "stopOnFirstError", bool),
   compile("engine.compile.followOpenFile", "followOpenFile", bool),
 
+  field("shortcuts.profile", text(80, { required: true }), (snapshot) => snapshot.keymap.active, (value, plan) => {
+    plan.keymap.active = value;
+  }),
+  field("shortcuts.profiles", keymapProfiles, (snapshot) => snapshot.keymap.custom, (value, plan) => {
+    plan.keymap.custom = value;
+  }),
   ...SHORTCUT_DEFINITIONS.map(({ id }) => shortcutField(id)),
   ...EDITOR_KEY_DEFINITIONS.map(editorKeyField),
 

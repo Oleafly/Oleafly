@@ -491,6 +491,10 @@
       "settingsSection": "設定のセクションを開く",
       "recentProject": "最近のプロジェクトを開く",
       "library": "ライブラリへ移動"
+    },
+    "keymapProfile": {
+      "label": "キーボードプロファイルを切り替える",
+      "keywords": "キーボード ショートカット キー プロファイル"
     }
   },
   "community": {

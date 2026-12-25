@@ -4,7 +4,7 @@ import { useFilesStore } from "@/store/files";
 import { useLinkedTabsStore } from "@/store/linked-tabs";
 import { useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
-import { closeEditorTabsAround, focusEditorTabKey, frontTabKey, tabsToClose } from "./editor-tab-actions";
+import { closeEditorTabsAround, focusEditorTabKey, frontTabKey, stepEditorTab, tabsToClose } from "./editor-tab-actions";
 import {
   closeAllEditorTabs,
   closeEditorTab,
@@ -258,5 +258,27 @@ describe("linked folder tabs", () => {
     useFilesStore.setState({ projectId: null });
     openLinkedFile("r1", "x.md");
     expect(useLinkedTabsStore.getState().tabs).toHaveLength(1);
+  });
+});
+
+describe("stepping through the tabs", () => {
+  it("goes on to the next tab of any kind, and round at the ends", () => {
+    const seen = Array.from({ length: 5 }, () => {
+      stepEditorTab(1);
+      return frontTabKey();
+    });
+    expect(seen).toEqual(["d:working:a.tex", "f:b.tex", "d:staged:refs.bib", "f:c.tex", "f:a.tex"]);
+    stepEditorTab(-1);
+    expect(frontTabKey()).toBe("f:c.tex");
+  });
+
+  it("stays put with a single tab, or none", () => {
+    useDiffStore.setState({ diffs: [], activeKey: null });
+    useFilesStore.setState({ openTabs: ["a.tex"] });
+    stepEditorTab(1);
+    expect(frontTabKey()).toBe("f:a.tex");
+    useFilesStore.setState({ openTabs: [], activePath: null });
+    stepEditorTab(1);
+    expect(frontTabKey()).toBeNull();
   });
 });

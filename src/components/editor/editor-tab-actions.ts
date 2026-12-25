@@ -48,6 +48,16 @@ export function tabGroupOf(tabs: readonly EditorTab[], key: string, groups: TabG
   return views.flatMap((view) => byKey.get(view) ?? []);
 }
 
+/** Shows the tab after or before the one in front, going round at the ends of its group. */
+export function stepEditorTab(step: 1 | -1): void {
+  const front = frontTabKey();
+  if (front === null) return;
+  const groups = selectEditorGroups(useFilesStore.getState().projectId)(useEditorGroups.getState());
+  const tabs = tabGroupOf(currentEditorTabs(), front, groups);
+  const index = tabs.findIndex((tab) => editorTabKey(tab) === front);
+  if (index >= 0 && tabs.length > 1) focusEditorTab(tabs[(index + step + tabs.length) % tabs.length]);
+}
+
 export function tabsToClose(
   tabs: readonly EditorTab[],
   anchorKey: string,

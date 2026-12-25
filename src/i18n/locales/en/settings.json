@@ -2843,6 +2843,18 @@
       "startDictation": {
         "label": "Start dictation",
         "description": "Start dictating into the assistant's message box, and open the assistant if it's closed. With Hold to record on, keep the keys held while you speak."
+      },
+      "compileOnly": {
+        "label": "Compile without showing the PDF",
+        "description": "Compile the current project and leave the window as it is."
+      },
+      "nextTab": {
+        "label": "Next tab",
+        "description": "Switch to the next open file."
+      },
+      "previousTab": {
+        "label": "Previous tab",
+        "description": "Switch to the previous open file."
       }
     },
     "application": {
@@ -3002,10 +3014,29 @@
         "selectNextOccurrence": "Select next occurrence",
         "titleCase": "Title case",
         "toggleComment": "Toggle comment",
-        "uppercase": "Uppercase"
+        "uppercase": "Uppercase",
+        "commentLine": "Comment out lines",
+        "uncommentLine": "Uncomment lines",
+        "deleteToLineEnd": "Delete to the end of the line",
+        "emphasis": "Emphasis",
+        "slanted": "Slanted",
+        "typewriter": "Typewriter",
+        "smallCaps": "Small caps",
+        "sansSerif": "Sans serif",
+        "displayFraction": "Display-style fraction",
+        "squareRoot": "Square root",
+        "leftDelimiter": "Left delimiter",
+        "rightDelimiter": "Right delimiter",
+        "listItem": "List item",
+        "lineBreak": "Line break"
       },
       "unbound": "Not set",
-      "cleared": "{{action}} has no key now"
+      "cleared": "{{action}} has no key now",
+      "groups": {
+        "editing": "Editing",
+        "text": "Text style",
+        "structure": "Structure"
+      }
     },
     "quickCapture": {
       "label": "Quick capture from anywhere",
@@ -3029,6 +3060,67 @@
       "undo": "Undo in terminal",
       "move": "Move cursor in terminal",
       "delete": "Delete text in terminal"
+    },
+    "conflicts": {
+      "useHere": "Use it here",
+      "keep": "Keep {{action}}",
+      "shared": "{{shortcut}} is set for {{actions}}, and only one of them can use it."
+    },
+    "profiles": {
+      "label": "Profile",
+      "descriptions": {
+        "oleafly": "Oleafly's own keys. They follow VS Code wherever both do the same thing.",
+        "texstudio": "TeXstudio's keys for every action both editors have.",
+        "texmaker": "Texmaker's keys for every action both editors have.",
+        "custom": "Your own profile, based on {{base}}."
+      },
+      "builtIn": "Built in",
+      "yours": "Your profiles",
+      "edited": "Edited",
+      "more": "More profile options",
+      "saveAs": "Save as new profile",
+      "rename": "Rename",
+      "undoChanges": "Undo my changes",
+      "importFile": "Import from a file",
+      "importVscode": "Import from VS Code",
+      "export": "Export",
+      "delete": "Delete",
+      "saveTitle": "Save as new profile",
+      "renameTitle": "Rename profile",
+      "name": "Profile name",
+      "nameTaken": "There is already a profile called {{name}}.",
+      "limit_one": "You can keep {{count}} profile. Delete one first.",
+      "limit_other": "You can keep {{count}} profiles. Delete one first.",
+      "using": "Now using the {{name}} profile",
+      "undoConfirm": "Put every shortcut back to {{name}}'s own keys?",
+      "deleteConfirm": "Delete {{name}}? Its keys are lost, and you go back to {{base}}.",
+      "fileKind": "Keyboard profile",
+      "imported": "Now using {{name}}.",
+      "importedSome_one": "Now using {{name}}. {{count}} shortcut was left out.",
+      "importedSome_other": "Now using {{name}}. {{count}} shortcuts were left out.",
+      "exported": "Saved {{file}}.",
+      "exportFailed": "The profile couldn't be saved.",
+      "unreadable": "{{file}} isn't a keyboard profile or a VS Code keybindings file.",
+      "readFailed": "The file couldn't be read."
+    },
+    "vscode": {
+      "title": "Import from VS Code",
+      "description": "Turns the shortcuts you set in VS Code into a profile of its own. Your other profiles stay as they are.",
+      "source": "Import from",
+      "nothing": "None of these shortcuts are for something Oleafly does.",
+      "skipped_one": "{{count}} shortcut can't be imported",
+      "skipped_other": "{{count}} shortcuts can't be imported",
+      "reasons": {
+        "unknownCommand": "Oleafly doesn't have this",
+        "keySequence": "Needs two key presses",
+        "unusableKey": "This key can't be used"
+      },
+      "untouchedTitle": "No changed shortcuts in {{name}}",
+      "untouched": "Oleafly's own profile already follows VS Code's keys, so there is nothing to bring over. You can also choose a keybindings.json file.",
+      "missingTitle": "VS Code isn't on this computer",
+      "missing": "You can choose a keybindings.json file from another computer instead.",
+      "chooseFile": "Choose a file",
+      "submit": "Import"
     }
   },
   "systemIntegration": {

@@ -75,6 +75,21 @@ describe("SettingsRow", () => {
     expect(screen.getByTestId("row-icon").parentElement).toHaveClass("items-start", "gap-3");
   });
 
+  it("puts a footer on its own line across the card, and keeps the control where it was", () => {
+    const row = (footer?: string) => (
+      <SettingsRow testId="row" label={LABEL} control={<button type="button">{CONTROL}</button>} footer={footer} />
+    );
+    const { rerender } = render(row());
+    const control = screen.getByRole("button", { name: CONTROL });
+    expect(screen.getByTestId("row")).not.toHaveClass("flex-wrap");
+
+    rerender(row(DETAIL));
+    expect(screen.getByTestId("row")).toHaveClass("flex-wrap");
+    expect(screen.getByTestId("row").lastElementChild).toBe(screen.getByText(DETAIL));
+    expect(screen.getByText(DETAIL)).toHaveClass("border-t", "basis-[calc(100%+1.5rem)]");
+    expect(screen.getByRole("button", { name: CONTROL })).toBe(control);
+  });
+
   it("passes interaction attributes and extra classes to the row", () => {
     render(
       <SettingsRow

@@ -2819,6 +2819,18 @@
       "startDictation": {
         "label": "開始聽寫",
         "description": "開始向助理的訊息框聽寫，助理關閉時會將其開啟。開啟「按住錄音」後，說話時請一直按住這些鍵。"
+      },
+      "compileOnly": {
+        "label": "編譯但不顯示 PDF",
+        "description": "編譯目前的專案，視窗維持不變。"
+      },
+      "nextTab": {
+        "label": "下一個分頁",
+        "description": "切換到下一個開啟的檔案。"
+      },
+      "previousTab": {
+        "label": "上一個分頁",
+        "description": "切換到上一個開啟的檔案。"
       }
     },
     "application": {
@@ -2978,10 +2990,29 @@
         "selectNextOccurrence": "選取下一個相符處",
         "titleCase": "轉為字首大寫",
         "toggleComment": "切換註解",
-        "uppercase": "轉為大寫"
+        "uppercase": "轉為大寫",
+        "commentLine": "將行轉為註解",
+        "uncommentLine": "取消行的註解",
+        "deleteToLineEnd": "刪除到行尾",
+        "emphasis": "強調",
+        "slanted": "傾斜體",
+        "typewriter": "打字機體",
+        "smallCaps": "小型大寫",
+        "sansSerif": "無襯線體",
+        "displayFraction": "展示樣式分數",
+        "squareRoot": "平方根",
+        "leftDelimiter": "左定界符",
+        "rightDelimiter": "右定界符",
+        "listItem": "清單項目",
+        "lineBreak": "換行"
       },
       "unbound": "未設定",
-      "cleared": "{{action}} 現在沒有綁定按鍵"
+      "cleared": "{{action}} 現在沒有綁定按鍵",
+      "groups": {
+        "editing": "編輯",
+        "text": "文字樣式",
+        "structure": "結構"
+      }
     },
     "quickCapture": {
       "label": "隨處快速記錄",
@@ -3005,6 +3036,64 @@
       "undo": "在終端機中復原",
       "move": "在終端機中移動游標",
       "delete": "在終端機中刪除文字"
+    },
+    "conflicts": {
+      "useHere": "用在這裡",
+      "keep": "保留給 {{action}}",
+      "shared": "{{shortcut}} 同時設給 {{actions}}，但只有一個能使用它。"
+    },
+    "profiles": {
+      "label": "設定檔",
+      "descriptions": {
+        "oleafly": "Oleafly 自己的按鍵。只要兩者功能相同，就與 VS Code 一致。",
+        "texstudio": "兩個編輯器都有的動作一律使用 TeXstudio 的按鍵。",
+        "texmaker": "兩個編輯器都有的動作一律使用 Texmaker 的按鍵。",
+        "custom": "你自己的設定檔，以 {{base}} 為基礎。"
+      },
+      "builtIn": "內建",
+      "yours": "你的設定檔",
+      "edited": "已修改",
+      "more": "更多設定檔選項",
+      "saveAs": "另存為新設定檔",
+      "rename": "重新命名",
+      "undoChanges": "復原我的變更",
+      "importFile": "從檔案匯入",
+      "importVscode": "從 VS Code 匯入",
+      "export": "匯出",
+      "delete": "刪除",
+      "saveTitle": "另存為新設定檔",
+      "renameTitle": "重新命名設定檔",
+      "name": "設定檔名稱",
+      "nameTaken": "已有名為 {{name}} 的設定檔。",
+      "limit_other": "最多可保留 {{count}} 個設定檔，請先刪除一個。",
+      "using": "正在使用 {{name}} 設定檔",
+      "undoConfirm": "要將所有快捷鍵還原為 {{name}} 自己的按鍵嗎？",
+      "deleteConfirm": "要刪除 {{name}} 嗎？其中的按鍵會遺失，並改回使用 {{base}}。",
+      "fileKind": "鍵盤設定檔",
+      "imported": "正在使用 {{name}}。",
+      "importedSome_other": "正在使用 {{name}}。有 {{count}} 個快捷鍵未匯入。",
+      "exported": "已儲存 {{file}}。",
+      "exportFailed": "無法儲存該設定檔。",
+      "unreadable": "{{file}} 不是鍵盤設定檔，也不是 VS Code 的快捷鍵檔案。",
+      "readFailed": "無法讀取該檔案。"
+    },
+    "vscode": {
+      "title": "從 VS Code 匯入",
+      "description": "將你在 VS Code 中設定的快捷鍵做成一個獨立的設定檔。其他設定檔維持不變。",
+      "source": "匯入來源",
+      "nothing": "這些快捷鍵都不對應 Oleafly 的功能。",
+      "skipped_other": "有 {{count}} 個快捷鍵無法匯入",
+      "reasons": {
+        "unknownCommand": "Oleafly 沒有此功能",
+        "keySequence": "需要連續按兩次組合鍵",
+        "unusableKey": "無法使用此按鍵"
+      },
+      "untouchedTitle": "{{name}} 中沒有改過的快捷鍵",
+      "untouched": "Oleafly 自己的設定檔已與 VS Code 的按鍵一致，因此沒有需要帶過來的內容。你也可以選擇一個 keybindings.json 檔案。",
+      "missingTitle": "這台電腦上沒有 VS Code",
+      "missing": "你可以改為選擇另一台電腦上的 keybindings.json 檔案。",
+      "chooseFile": "選擇檔案",
+      "submit": "匯入"
     }
   },
   "systemIntegration": {

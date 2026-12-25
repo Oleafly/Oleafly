@@ -7,6 +7,7 @@ import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { EDITOR_KEY_DEFAULTS, useEditorKeymapStore } from "@/store/editor-keymap";
 import { useFilesStore } from "@/store/files";
+import { useKeymapProfileStore } from "@/store/keymap-profiles";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
 import { HotkeysModal } from "./HotkeysModal";
@@ -112,9 +113,24 @@ describe("HotkeysModal", () => {
     useEditorKeymapStore.setState({ keys: { ...EDITOR_KEY_DEFAULTS, titleCase: "F12" } });
     open();
     expect(screen.getByTestId("built-in-findReferences")).toHaveTextContent(builtIn.findReferences);
-    expect(screen.getByTestId("built-in-toggleTabFocusMode")).toHaveTextContent(builtIn.toggleTabFocusMode);
+    expect(screen.getByTestId("editor-key-toggleTabFocus")).toHaveTextContent(builtIn.toggleTabFocusMode);
     expect(screen.queryByTestId("built-in-goToDefinition")).not.toBeInTheDocument();
     expect(screen.queryByTestId("built-in-insertBlankLine")).not.toBeInTheDocument();
+  });
+
+  it("shows the keys of the profile in use, and drops a fixed key the profile gives away", () => {
+    useFilesStore.setState({ activePath: "main.tex" });
+    useKeymapProfileStore.getState().select("texstudio");
+    try {
+      open();
+      expect(keysOf("app-recompile")).toEqual(["F5"]);
+      expect(keysOf("editor-key-inlineMath")).toEqual(["Ctrl", "Shift", "M"]);
+      expect(keysOf("editor-key-closeEnvironment")).toEqual(["Alt", "Enter", "Ctrl", "Alt", "."]);
+      expect(keysOf("editor-key-askAi")).toEqual(["Ctrl", "J"]);
+      expect(screen.queryByTestId("built-in-selectAllMatches")).not.toBeInTheDocument();
+    } finally {
+      useKeymapProfileStore.getState().select("oleafly");
+    }
   });
 
   it("lists the Typst keys only while a Typst file is open", () => {
@@ -124,13 +140,13 @@ describe("HotkeysModal", () => {
     expect(screen.getByTestId("built-in-typstContinueList")).toHaveTextContent(builtIn.typstContinueList);
     expect(keysOf("built-in-typstMathPair")).toEqual(["$", "Space"]);
     expect(screen.getByTestId("built-in-slashCommandMenu")).toBeInTheDocument();
-    expect(screen.queryByTestId("built-in-closeEnvironment")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("editor-key-closeEnvironment")).not.toBeInTheDocument();
   });
 
   it("lists the LaTeX keys for a LaTeX file", () => {
     useFilesStore.setState({ activePath: "main.tex" });
     open();
-    expect(screen.getByTestId("built-in-closeEnvironment")).toBeInTheDocument();
+    expect(keysOf("editor-key-closeEnvironment")).toEqual(["Ctrl", "Alt", "."]);
     expect(screen.queryByTestId("built-in-typstContinueList")).not.toBeInTheDocument();
     expect(screen.queryByTestId("built-in-markdownStrike")).not.toBeInTheDocument();
   });
