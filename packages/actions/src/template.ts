@@ -43,41 +43,62 @@ export type TemplateToken =
   | { kind: "files"; pattern: string; from: number; to: number }
   | { kind: "unknown"; name: string; from: number; to: number };
 
-const TOKEN =
-  /\$\{(?:(?<number>\d{1,2})(?::(?<fallback>[^}]*)|\|(?<options>[^}]*)\||@(?<project>[a-z]+))?|FILES:(?<pattern>[^}]+)|(?<name>[A-Za-z_][A-Za-z0-9_]*))\}/g;
-
 export function variableNamed(name: string): ActionVariable | null {
   const known = ACTION_VARIABLES.find((variable) => variable === name);
   return known ?? (Object.hasOwn(ALIASES, name) ? ALIASES[name] : null);
 }
 
-function questionOf(groups: Record<string, string | undefined>): Question | null {
-  const number = String(Number(groups.number));
-  if (groups.options !== undefined) {
-    const options = groups.options.split(",").map((option) => option.trim()).filter(Boolean);
-    return options.length > 0 ? { number, kind: "choice", fallback: options[0], options } : null;
+type TokenBody =
+  | { kind: "variable"; name: ActionVariable }
+  | { kind: "question"; question: Question }
+  | { kind: "files"; pattern: string }
+  | { kind: "unknown"; name: string };
+
+/** `${1}`, `${1:text}`, `${1|a,b|}` or `${1@file}`, without the `${` and `}`. */
+function questionToken(body: string, digits: string): TokenBody | null {
+  const rest = body.slice(digits.length + 1);
+  const question = (kind: QuestionKind, fallback: string, options: string[] = []): TokenBody => ({ kind: "question", question: { number: String(Number(digits)), kind, fallback, options } });
+  const unknown: TokenBody = { kind: "unknown", name: `\${${body}}` };
+  switch (body[digits.length]) {
+    case undefined:
+      return question("text", "");
+    case ":":
+      return question("text", rest);
+    case "|": {
+      if (!rest.endsWith("|")) return null;
+      const options = rest.slice(0, -1).split(",").map((option) => option.trim()).filter(Boolean);
+      return options.length > 0 ? question("choice", options[0], options) : unknown;
+    }
+    case "@": {
+      const kind = PROJECT_QUESTIONS.find((candidate) => candidate === rest);
+      if (kind) return question(kind, "");
+      return /^[a-z]+$/u.test(rest) ? unknown : null;
+    }
+    default:
+      return null;
   }
-  if (groups.project !== undefined) {
-    const kind = PROJECT_QUESTIONS.find((candidate) => candidate === groups.project);
-    return kind ? { number, kind, fallback: "", options: [] } : null;
-  }
-  return { number, kind: "text", fallback: groups.fallback ?? "", options: [] };
+}
+
+function tokenOf(body: string): TokenBody | null {
+  const digits = /^\d{1,2}/u.exec(body)?.[0];
+  if (digits !== undefined) return questionToken(body, digits);
+  if (body.startsWith("FILES:") && body.length > 6) return { kind: "files", pattern: body.slice(6).trim() };
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/u.test(body)) return null;
+  const name = variableNamed(body);
+  return name ? { kind: "variable", name } : { kind: "unknown", name: body };
 }
 
 export function templateTokens(text: string): TemplateToken[] {
   const tokens: TemplateToken[] = [];
-  for (const match of text.matchAll(TOKEN)) {
-    const groups = match.groups ?? {};
-    const at = { from: match.index, to: match.index + match[0].length };
-    if (groups.number !== undefined) {
-      const question = questionOf(groups);
-      tokens.push(question ? { kind: "question", question, ...at } : { kind: "unknown", name: match[0], ...at });
-    } else if (groups.pattern !== undefined) {
-      tokens.push({ kind: "files", pattern: groups.pattern.trim(), ...at });
-    } else {
-      const name = variableNamed(groups.name);
-      tokens.push(name ? { kind: "variable", name, ...at } : { kind: "unknown", name: groups.name, ...at });
-    }
+  let close = -1;
+  let from = text.indexOf("${");
+  while (from >= 0) {
+    // Nothing in a token holds a `}`, so each one ends at the next. Many starts can share it.
+    if (close < from) close = text.indexOf("}", from);
+    if (close < 0) break;
+    const token = tokenOf(text.slice(from + 2, close));
+    if (token) tokens.push({ ...token, from, to: close + 1 });
+    from = text.indexOf("${", token ? close + 1 : from + 1);
   }
   return tokens;
 }

@@ -112,32 +112,66 @@ function typedTag(typed: string): { type: MacroType; code: string } {
   return { type: "Snippet", code: typed };
 }
 
-/** `%<field%:props%>`, `%|`, `%(filter%)` and `%%`. A mirror repeats the field with the same id. */
+interface MacroField {
+  mark: string;
+  text: string;
+  closed: boolean;
+  from: number;
+  to: number;
+}
+
+const FIELD_ENDS: Readonly<Record<string, string>> = { "<": "%>", "(": "%)", "|": "%|" };
+
+/** `%<field%:props%>`, `%|`, `%|text%|`, `%(filter%)` and `%%`. Only `%|` works without its end. */
+function macroFields(code: string): MacroField[] {
+  const fields: MacroField[] = [];
+  const neverEnds = new Set<string>();
+  let from = code.indexOf("%");
+  while (from >= 0) {
+    const mark = code[from + 1] ?? "";
+    let to = from + 1;
+    if (mark === "%") {
+      to = from + 2;
+      fields.push({ mark, text: "", closed: true, from, to });
+    } else if (Object.hasOwn(FIELD_ENDS, mark)) {
+      const end = neverEnds.has(mark) ? -1 : code.indexOf(FIELD_ENDS[mark], from + 2);
+      if (end < 0) neverEnds.add(mark);
+      if (end >= 0 || mark === "|") {
+        to = end < 0 ? code.length : end + 2;
+        fields.push({ mark, text: code.slice(from + 2, end < 0 ? undefined : end), closed: end >= 0, from, to });
+      }
+    }
+    from = code.indexOf("%", to);
+  }
+  return fields;
+}
+
+/** A mirror repeats the field with the same id. */
 function texstudioBody(code: string): string {
   const ids = new Map<string, number>();
   let number = 0;
   let body = "";
   let at = 0;
   let ended = false;
-  for (const match of code.matchAll(/%<([\s\S]*?)%>|%\|([\s\S]*?)(?:%\||$)|%\(([\s\S]*?)%\)|%%/gu)) {
-    body += escapeBody(code.slice(at, match.index));
-    at = match.index + match[0].length;
-    if (match[1] !== undefined) {
-      const [text, props = ""] = match[1].split("%:");
+  for (const { mark, text, closed, from, to } of macroFields(code)) {
+    body += escapeBody(code.slice(at, from));
+    at = to;
+    if (mark === "<") {
+      const [shown, props = ""] = text.split("%:");
       const id = /(?:^|,)id:(\d+)/u.exec(props)?.[1];
       const known = id === undefined ? undefined : ids.get(id);
       if (known !== undefined && /(?:^|,)mirror/u.test(props)) body += `$${known}`;
       else {
         number += 1;
         if (id !== undefined) ids.set(id, number);
-        body += `\${${number}:${escapeBody(text)}}`;
+        body += `\${${number}:${escapeBody(shown)}}`;
       }
-    } else if (match[3] !== undefined) {
+    } else if (mark === "(") {
       number += 1;
       body += `\${${number}@file}`;
-    } else if (match[0] === "%%") body += "%";
+    } else if (mark === "%") body += "%";
     else {
-      body += ended ? escapeBody(match[2] ?? "") : match[2] && match[0].endsWith("%|") && match[0].length > 2 ? `\${0:${escapeBody(match[2])}}` : `$0${escapeBody(match[2] ?? "")}`;
+      body += !ended && text && closed ? `\${0:${escapeBody(text)}}` : `${ended ? "" : "$0"}${escapeBody(text)}`;
       ended = true;
     }
   }

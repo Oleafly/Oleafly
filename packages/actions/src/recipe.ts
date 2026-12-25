@@ -1,4 +1,5 @@
 import { maskTokens } from "./command-line";
+import { firstWord, onOneLine, restAfter } from "./text";
 import {
   ACTION_SYSTEMS,
   APP_COMMANDS,
@@ -50,8 +51,6 @@ const INPUT_WORDS: Readonly<Record<string, StepInput>> = { selection: "selection
 
 export const RECIPE_OUTPUT_WORDS = Object.keys(OUTPUT_WORDS);
 
-const flatten = (text: string) => text.replace(/\s*\n\s*/gu, " ").trim();
-
 function tailOf(step: Extract<Step, { kind: "program" | "script" }>): string {
   const input = step.input === "none" ? "" : ` < ${step.input}`;
   const file = step.outputFile?.trim() || "output.txt";
@@ -76,16 +75,16 @@ export function toRecipe(steps: readonly Step[], names: RecipeNames): string {
         case "action":
           return `${guard}@run ${names.action(step.action) ?? step.action}`;
         case "assistant":
-          return `${guard}@assistant ${flatten(step.prompt)}`;
+          return `${guard}@assistant ${onOneLine(step.prompt)}`;
         case "script": {
           const marks = fence(step.code);
           const where = step.folder === "project" ? "" : `in ${step.folder}: `;
-          return `${guard}${where}${step.keepGoing ? "-" : ""}${marks}${step.language}${step.args ? ` ${flatten(step.args)}` : ""}${tailOf(step)}\n${step.code}\n${marks}`;
+          return `${guard}${where}${step.keepGoing ? "-" : ""}${marks}${step.language}${step.args ? ` ${onOneLine(step.args)}` : ""}${tailOf(step)}\n${step.code}\n${marks}`;
         }
         case "program": {
           const where = step.folder === "project" ? "" : `in ${step.folder}: `;
-          const others = ACTION_SYSTEMS.filter((system) => step.other?.[system] !== undefined).map((system) => `\n  ${system}: ${flatten(step.other?.[system] ?? "")}`);
-          return `${guard}${where}${step.keepGoing ? "-" : ""}${flatten(step.command)}${tailOf(step)}${step.detached ? " &" : ""}${others.join("")}`;
+          const others = ACTION_SYSTEMS.filter((system) => step.other?.[system] !== undefined).map((system) => `\n  ${system}: ${onOneLine(step.other?.[system] ?? "")}`);
+          return `${guard}${where}${step.keepGoing ? "-" : ""}${onOneLine(step.command)}${tailOf(step)}${step.detached ? " &" : ""}${others.join("")}`;
         }
       }
     })
@@ -162,10 +161,10 @@ export function fromRecipe(text: string, lookup: RecipeLookup): ParsedRecipe {
       problem(index, "comment");
       continue;
     }
-    const system = /^\s/u.test(lines[index]) ? /^(windows|macos|linux):\s*(.*)$/u.exec(line) : null;
+    const system = /^\s/u.test(lines[index]) ? /^(windows|macos|linux):/u.exec(line) : null;
     if (system) {
       const last = steps.at(-1);
-      if (last?.kind === "program") steps[steps.length - 1] = { ...last, other: { ...last.other, [system[1]]: system[2] } };
+      if (last?.kind === "program") steps[steps.length - 1] = { ...last, other: { ...last.other, [system[1]]: restAfter(line, system[0].length) } };
       else problem(index, "loose-system", system[1]);
       continue;
     }
@@ -174,7 +173,7 @@ export function fromRecipe(text: string, lookup: RecipeLookup): ParsedRecipe {
     const marks = /^`{3,}/u.exec(rest)?.[0];
     if (marks) {
       const { rest: head, input, output, outputFile } = tailFrom(rest);
-      const [, language = "", args = ""] = /^(\S*)\s*(.*)$/u.exec(head.slice(marks.length)) ?? [];
+      const [language, args] = firstWord(head.slice(marks.length));
       let end = index + 1;
       while (end < lines.length && lines[end].trim() !== marks) end += 1;
       if (end >= lines.length) problem(index, "open-script");
@@ -195,7 +194,8 @@ export function fromRecipe(text: string, lookup: RecipeLookup): ParsedRecipe {
       continue;
     }
     if (rest.startsWith("@")) {
-      const [, word, value] = /^@([\w-]*)\s*(.*)$/u.exec(rest) ?? ["", "", ""];
+      const word = /^@([\w-]*)/u.exec(rest)?.[1] ?? "";
+      const value = restAfter(rest, word.length + 1);
       if (word === "snippet" || word === "run") {
         const kind = word === "snippet" ? "snippet" : "action";
         const id = value ? lookup[kind](value) : null;
