@@ -19,6 +19,7 @@ import { useCommandPaletteStore } from "@/store/command-palette";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { CommandPalette } from "./CommandPalette";
+import { firstRows, type PaletteEntry, roomLeft } from "./palette-entry";
 
 const mocks = vi.hoisted(() => ({ text: "", runAction: vi.fn(async () => null), runOnce: vi.fn(async () => null), runAgain: vi.fn(async () => null), stopRun: vi.fn() }));
 
@@ -158,5 +159,17 @@ describe("actions in the command palette", () => {
     await user.type(input(), "pdfcrop");
     expect(screen.queryAllByRole("option")).toEqual([]);
     expect(screen.getByText(enShell.commandPalette.empty)).toBeInTheDocument();
+  });
+});
+
+describe("the first rows", () => {
+  it("leave room for the rest, so the list doesn't grow under what is drawn", () => {
+    const rows = (count: number) => Array.from({ length: count }, () => ({}) as PaletteEntry);
+    const sections: [string, string, PaletteEntry[]][] = [["Actions", "cmd:", rows(12)], ["Tools", "cmd:", rows(30)], ["View", "cmd:", rows(8)]];
+    const first = firstRows(sections, 20);
+    expect(first.map(([heading, , entries]) => [heading, entries.length])).toEqual([["Actions", 12], ["Tools", 8]]);
+    // 22 rows of Tools, and the 8 of View with its heading.
+    expect(roomLeft(sections, first)).toBe(30 * 2.5 + 2.375);
+    expect(roomLeft(sections, sections)).toBe(0);
   });
 });
