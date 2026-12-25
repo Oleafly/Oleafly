@@ -104,7 +104,7 @@ function ActionTableRow({ record, off, onEdit }: Readonly<{ record: ActionRecord
         </button>
       </TableCell>
       <TableCell className="max-w-0">
-        <Tooltip label={<span className="whitespace-pre-line">{steps.join("\n")}</span>}>
+        <Tooltip label={<span className="whitespace-pre-line">{steps.join("\n")}</span>} wide className="max-w-full">
           <span className="block truncate text-xs text-muted-foreground">{formatList(steps, { type: "unit" })}</span>
         </Tooltip>
       </TableCell>
@@ -179,9 +179,9 @@ export function ActionLibrary() {
   return (
     <div className="space-y-4 text-sm" data-testid="actions-settings">
       <Problems />
-      <section aria-label={t(($) => $.automation.settings.library)} className="space-y-3 overflow-hidden rounded-xl border bg-card/60 p-3">
-        <div className="flex flex-col gap-4 md:flex-row">
-          <nav aria-label={t(($) => $.automation.settings.groups)} className="flex flex-col gap-1.5 md:w-72 md:shrink-0">
+      <section aria-label={t(($) => $.automation.settings.library)} className="@container space-y-3 overflow-hidden rounded-xl border bg-card/60 p-3">
+        <div className="flex flex-col gap-4 @3xl:flex-row">
+          <nav aria-label={t(($) => $.automation.settings.groups)} className="flex flex-col gap-1.5 @3xl:w-72 @3xl:shrink-0">
             <GroupRow icon={Layers} name={t(($) => $.automation.settings.all)} count={pool.length} active={group === null} onSelect={() => setGroup(null)} />
             {own.length > 0 ? (
               <>
@@ -228,7 +228,7 @@ export function ActionLibrary() {
                 <TableRow>
                   <TableHead className="w-[32%]">{t(($) => $.automation.settings.name)}</TableHead>
                   <TableHead>{t(($) => $.automation.settings.steps)}</TableHead>
-                  <TableHead className="w-24">{t(($) => $.automation.settings.shortcut)}</TableHead>
+                  <TableHead className="w-32">{t(($) => $.automation.settings.shortcut)}</TableHead>
                   <TableHead className="w-24">
                     <span className="sr-only">{t(($) => $.automation.settings.options)}</span>
                   </TableHead>

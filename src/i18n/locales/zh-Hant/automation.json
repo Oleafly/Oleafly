@@ -38,6 +38,11 @@
   "run": {
     "stop": "停止",
     "again": "再次執行",
+    "running": "{{name}} 正在執行。",
+    "runningStep": "{{name}}：第 {{step}} 步，共 {{total}} 步",
+    "finished": "{{name}} 已完成，花費 {{duration}}。",
+    "failed": "{{name}} 失敗。",
+    "failedAt": "{{name}} 在第 {{step}} 步失敗。",
     "alreadyRunning": "{{name}} 已在執行中。",
     "noSteps": "{{name}} 還沒有步驟。",
     "selectFirst": "請先選取一些文字。{{name}} 會作用於選取範圍。",

@@ -38,6 +38,11 @@
   "run": {
     "stop": "Pysäytä",
     "again": "Suorita uudelleen",
+    "running": "{{name}} on käynnissä.",
+    "runningStep": "{{name}}: vaihe {{step}}/{{total}}",
+    "finished": "{{name}} on valmis, kesto {{duration}}.",
+    "failed": "{{name}} epäonnistui.",
+    "failedAt": "{{name}} epäonnistui vaiheessa {{step}}.",
     "alreadyRunning": "{{name}} on jo käynnissä.",
     "noSteps": "Toiminnossa {{name}} ei ole vielä vaiheita.",
     "selectFirst": "Valitse ensin tekstiä. {{name}} käsittelee valintaa.",

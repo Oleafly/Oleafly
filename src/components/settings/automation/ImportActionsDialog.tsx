@@ -253,7 +253,7 @@ export function ImportActionsDialog() {
                       {active ? <Check aria-hidden className="ml-auto size-4 text-primary" /> : null}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">{t(($) => $.automation.import.items, { count: entry.items.length })}</span>
-                    <Tooltip label={entry.where}>
+                    <Tooltip label={entry.where} wide className="max-w-full">
                       <span className="block truncate font-mono text-[0.6875rem] text-muted-foreground">{entry.where}</span>
                     </Tooltip>
                   </button>

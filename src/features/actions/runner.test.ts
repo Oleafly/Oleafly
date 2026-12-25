@@ -84,8 +84,8 @@ beforeEach(async () => {
     writeProjectFile: async (_project, path, text) => void mocks.written.push([path, text]),
   });
   useFolderAccessStore.setState({ projectId: "p", trust: { trusted: true } as never });
-  useRunStore.setState({ runs: [], shown: null, card: null });
-  useToastStore.setState({ toasts: [] });
+  useRunStore.setState({ runs: [], shown: null });
+  useToastStore.getState().reset();
   useActionStore.setState({ status: "idle", files: [], approvals: {} });
   await loadActions();
 });
@@ -117,7 +117,7 @@ describe("running an action", () => {
     expect(await start("a")).toBe("failed");
     expect(states()).toEqual(["failed", "failed", "waiting"]);
     expect(run().steps[1]).toMatchObject({ code: 1, note: "Ended with exit code 1." });
-    expect(useRunStore.getState().card).toBe(run().id);
+    expect(toasts()).toEqual(["a failed at step 2. Ended with exit code 1."]);
   });
 
   it("says why a program can't start", async () => {
@@ -219,7 +219,7 @@ describe("where output goes", () => {
     await own("terminal", [programStep("top -x ${MAIN_FILE}", { output: "terminal", folder: "build" })]);
     await start("terminal");
     expect(mocks.openTerminal).toHaveBeenCalledWith({ title: "terminal", command: "top", args: ["-x", "../../main.tex"], cwd: ".oleafly/build", inBuildFolder: true });
-    expect(useRunStore.getState().card).not.toBe(run().id);
+    expect(toasts()).toEqual([expect.stringMatching(/^file finished in \d+\.\d s\. Saved to diff-main\.tex\.$/u)]);
   });
 });
 
@@ -387,7 +387,7 @@ describe("automatic runs", () => {
     await own("auto", [programStep("x")], { runs: "onSave" });
     expect(await start("auto", { trigger: "onSave" })).toBe("ok");
     expect(requests()[0].limitSeconds).toBe(600);
-    expect(useRunStore.getState().card).toBeNull();
+    expect(toasts()).toEqual([]);
     mocks.files.set("my-actions.json", JSON.stringify({ actions: [{ id: "auto", name: "Auto", runs: "onSave", steps: [{ run: "changed" }] }] }));
     await loadActions();
     expect(await start("auto", { trigger: "onSave" })).toBeNull();

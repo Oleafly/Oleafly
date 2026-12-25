@@ -38,6 +38,11 @@
   "run": {
     "stop": "Zatrzymaj",
     "again": "Uruchom ponownie",
+    "running": "Akcja „{{name}}” działa.",
+    "runningStep": "Akcja „{{name}}”: krok {{step}} z {{total}}",
+    "finished": "Akcja „{{name}}” zakończyła się w {{duration}}.",
+    "failed": "Akcja „{{name}}” nie powiodła się.",
+    "failedAt": "Akcja „{{name}}” nie powiodła się w kroku {{step}}.",
     "alreadyRunning": "Akcja „{{name}}” już działa.",
     "noSteps": "Akcja „{{name}}” nie ma jeszcze kroków.",
     "selectFirst": "Najpierw zaznacz tekst. Akcja „{{name}}” działa na zaznaczeniu.",

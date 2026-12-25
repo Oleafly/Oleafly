@@ -38,6 +38,11 @@
   "run": {
     "stop": "Zastavit",
     "again": "Spustit znovu",
+    "running": "Akce „{{name}}“ běží.",
+    "runningStep": "Akce „{{name}}“: krok {{step}} z {{total}}",
+    "finished": "Akce „{{name}}“ skončila za {{duration}}.",
+    "failed": "Akce „{{name}}“ selhala.",
+    "failedAt": "Akce „{{name}}“ selhala v kroku {{step}}.",
     "alreadyRunning": "Akce „{{name}}“ už běží.",
     "noSteps": "Akce „{{name}}“ zatím nemá žádné kroky.",
     "selectFirst": "Nejprve vyberte text. Akce „{{name}}“ pracuje s výběrem.",

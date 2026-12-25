@@ -4,22 +4,16 @@ import { Fragment, memo, type ReactNode, useMemo, useState, useSyncExternalStore
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/format-bytes";
-import { formatNumber } from "@/lib/intl";
 import { openProjectLocation } from "@/lib/open-location";
 import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { StateIcon } from "./icons";
+import { durationText } from "./run-text";
 import type { ActionRun, RunStep } from "./runs";
 import type { LogLine } from "./step-log";
 
 const again = (run: ActionRun) => void import("./runner").then((runner) => runner.runAgain(run));
 const stop = (run: ActionRun) => void import("./runner").then((runner) => runner.stopRun(run.id));
-
-export function useDuration(ms: number): string {
-  const { t } = useTranslation(["automation"]);
-  if (ms < 60_000) return t(($) => $.automation.output.seconds, { value: formatNumber(Math.max(0, ms) / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
-  return t(($) => $.automation.output.minutes, { minutes: Math.floor(ms / 60_000), seconds: Math.round((ms % 60_000) / 1000) });
-}
 
 interface Places {
   folder: string;
@@ -89,7 +83,7 @@ export function StepOutput({ step, run }: Readonly<{ step: RunStep; run: ActionR
 function StepRow({ step, run, last }: Readonly<{ step: RunStep; run: ActionRun; last: boolean }>) {
   const { t } = useTranslation(["automation"]);
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const duration = useDuration(step.endedAt - step.startedAt);
+  const duration = durationText(step.endedAt - step.startedAt);
   const started = step.state !== "waiting";
   const open = started && (chosen ?? (step.state === "running" || step.state === "failed" || last));
   const status: Partial<Record<RunStep["state"], string>> = {
@@ -135,7 +129,7 @@ export function RunSteps({ run }: Readonly<{ run: ActionRun }>) {
 
 export function RunStatus({ run }: Readonly<{ run: ActionRun }>) {
   const { t } = useTranslation(["automation"]);
-  const duration = useDuration(run.endedAt - run.startedAt);
+  const duration = durationText(run.endedAt - run.startedAt);
   switch (run.state) {
     case "running":
       return (

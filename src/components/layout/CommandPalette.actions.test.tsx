@@ -64,7 +64,7 @@ beforeEach(async () => {
   useFilesStore.setState({ projectId: "p", mainDoc: "main.tex", activePath: "main.tex", tree: [{ path: "main.tex", is_dir: false }, { path: "figures/crop marks.pdf", is_dir: false }] as never });
   useSettingsStore.setState({ paletteOpen: true });
   useCommandPaletteStore.setState({ favorites: [], recent: [] });
-  useRunStore.setState({ runs: [], shown: null, card: null });
+  useRunStore.setState({ runs: [], shown: null });
   useActionStore.setState({ status: "idle", files: [] });
   await loadActions();
 });

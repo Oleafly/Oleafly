@@ -27,7 +27,7 @@ import { ProjectAvailabilityKeeper } from "@/components/layout/ProjectAvailabili
 import { CloudSyncHost } from "@/components/cloud/CloudSyncHost";
 import { FolderWatchKeeper } from "@/components/layout/FolderWatchKeeper";
 import { ActionsKeeper } from "@/features/actions/ActionsKeeper";
-import { ActionDialogHost, RunCardHost } from "@/features/actions/ActionHosts";
+import { ActionDialogHost } from "@/features/actions/ActionHosts";
 import { CollabLiveKeeper } from "@/components/layout/CollabLiveKeeper";
 import { CollabLinkKeeper } from "@/components/layout/CollabLinkKeeper";
 import { Editor } from "@/components/editor/Editor";
@@ -1296,9 +1296,6 @@ function AppContent() {
           <ActionDialogHost />
         </Contained>
         <FloatingDock>
-          <Contained resetKey={projectId}>
-            <RunCardHost />
-          </Contained>
           <Contained resetKey={projectId}>
             <ExternalToolApprovals />
           </Contained>

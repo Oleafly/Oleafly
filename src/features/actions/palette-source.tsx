@@ -23,7 +23,7 @@ import { currentValues, refreshKnown, useKnownPrograms } from "./current-values"
 import { ActionIcon, StateIcon } from "./icons";
 import { searchText, usableActions } from "./library-view";
 import { editActionRecord, newAction } from "./open-settings";
-import { openRunOutput } from "./RunCard";
+import { openRunOutput } from "./run-toast";
 import { prepareRuns, runAction, runAgain, runOnce, stopRun } from "./runner";
 import type { ActionRun, RunStep } from "./runs";
 import { runText } from "./runs";

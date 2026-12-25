@@ -38,6 +38,11 @@
   "run": {
     "stop": "Stop",
     "again": "Kør igen",
+    "running": "{{name}} kører.",
+    "runningStep": "{{name}}: trin {{step}} af {{total}}",
+    "finished": "{{name}} blev færdig på {{duration}}.",
+    "failed": "{{name}} mislykkedes.",
+    "failedAt": "{{name}} mislykkedes ved trin {{step}}.",
     "alreadyRunning": "{{name}} kører allerede.",
     "noSteps": "{{name}} har ingen trin endnu.",
     "selectFirst": "Markér noget tekst først. {{name}} arbejder på markeringen.",
