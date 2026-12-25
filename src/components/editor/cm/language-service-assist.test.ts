@@ -23,6 +23,7 @@ import {
   openDocumentLinkTarget,
   signatureHelpFromValue,
   typingPause,
+  withoutTinymistDocsError,
 } from "./language-service-assist";
 
 const PROJECT = "project-assist";
@@ -101,6 +102,27 @@ function editor(text: string, anchor = text.length): EditorView {
 function supportOnly(features: string[]) {
   client.supports.mockImplementation((feature: string) => features.includes(feature));
 }
+
+const LILAQ_DOCS_ERROR = [
+  "```",
+  "failed to parse docs: error: label \\`<axis.ticks>\\` does not exist in the document",
+  "   ┌─ /Users/ana/OleaflyDemo/typst/packages-cache/preview/lilaq/0.6.0/__wrap_md_main.typ:16:42",
+  "   │",
+  "16 │ an array of \\`(location, label)\\` tuples to @axis.ticks. In addition, we show",
+  "   │                                           ^^^^^^^^^^^",
+  "",
+  "",
+  "```",
+  "",
+  "````typ",
+  "Creates a bar plot from the given bar positions and heights.",
+  "",
+  "```example",
+  "#lq.diagram(lq.bar((1, 2, 3), (1, 2, 3)))",
+  "```",
+  "````",
+  "",
+].join("\n");
 
 const HELP = {
   activeSignature: 0,
@@ -200,6 +222,37 @@ describe("signature help", () => {
     await vi.advanceTimersByTimeAsync(60);
     expect(tooltip(view)?.textContent).toBe("f()");
     expect(tooltip(view)?.querySelector(".cm-signature-help-active")).toBeNull();
+  });
+
+  it("renders Markdown documentation and leaves out Tinymist's docs parse error", async () => {
+    activate("#lq.bar");
+    supportOnly(["signatureHelp"]);
+    const signature = (documentation: unknown) => ({
+      signatures: [{ label: "bar(x: array, y: function | none)", documentation }],
+    });
+    client.requestSignatureHelp.mockResolvedValueOnce(
+      signature({ kind: "markdown", value: "Draws **bars**.\n\n```typc\nlq.bar((1, 2), (3, 4))\n```" }),
+    );
+    const view = editor("#lq.bar");
+    typeText(view, "(");
+    await vi.advanceTimersByTimeAsync(60);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(0);
+    const documentation = tooltip(view)?.querySelector(".cm-signature-help-documentation");
+    expect(documentation?.querySelector("strong")?.textContent).toBe("bars");
+    expect(documentation?.querySelector("pre")?.textContent?.trim()).toBe("lq.bar((1, 2), (3, 4))");
+    expect(documentation?.textContent).not.toContain("```");
+
+    client.requestSignatureHelp.mockResolvedValueOnce(signature({ kind: "markdown", value: LILAQ_DOCS_ERROR }));
+    typeText(view, "x");
+    await vi.advanceTimersByTimeAsync(60);
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(tooltip(view)?.querySelector(".cm-signature-help-label")?.textContent).toBe(
+      "bar(x: array, y: function | none)",
+    );
+    expect(tooltip(view)?.querySelector(".cm-signature-help-documentation")).toBeNull();
+    expect(tooltip(view)?.textContent).not.toContain("/Users/ana");
   });
 
   it("closes on Escape without consuming the key", async () => {
@@ -317,6 +370,37 @@ describe("signatureHelpFromValue", () => {
         0,
       ),
     ).toMatchObject({ active: null, documentation: null });
+  });
+
+  it("keeps plain documentation as text and drops docs Tinymist could not parse", () => {
+    const docs = (documentation: unknown) =>
+      signatureHelpFromValue({ signatures: [{ label: "f()", documentation }] }, 0);
+    expect(docs("Plain *text*")).toMatchObject({ documentation: "Plain *text*", markdown: false });
+    expect(docs({ kind: "markdown", value: LILAQ_DOCS_ERROR })).toMatchObject({
+      documentation: null,
+      markdown: true,
+    });
+  });
+});
+
+describe("withoutTinymistDocsError", () => {
+  it("removes the error and the raw docs, and the section break left empty", () => {
+    const signature = "```typc\nlet bar(x: array) = any;\n```";
+    const parameters = "# Positional Parameters\n\n## x";
+    expect(withoutTinymistDocsError(LILAQ_DOCS_ERROR)).toBe("");
+    expect(withoutTinymistDocsError(`${signature}\n\n---\n\n${LILAQ_DOCS_ERROR}\n${parameters}`)).toBe(
+      `${signature}\n\n---\n\n\n${parameters}`,
+    );
+    expect(
+      withoutTinymistDocsError(`${signature}\n\n---\n\n${LILAQ_DOCS_ERROR}\n\n---\n\n### Sampled Values`),
+    ).toBe(`${signature}\n\n---\n\n### Sampled Values`);
+  });
+
+  it("removes an error block that never closes and leaves other text as it is", () => {
+    expect(withoutTinymistDocsError("Intro\n\n```\nfailed to parse docs: error: at /Users/ana/x.typ")).toBe(
+      "Intro",
+    );
+    expect(withoutTinymistDocsError("  A\n\n---\n\n\n\n---\n\nB  ")).toBe("  A\n\n---\n\n\n\n---\n\nB  ");
   });
 });
 

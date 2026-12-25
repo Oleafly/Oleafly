@@ -18,6 +18,9 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { open as openExternalUrl } from "@tauri-apps/plugin-shell";
+import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import {
   currentInteractiveDocument,
   interactiveRequestStillCurrent,
@@ -99,11 +102,69 @@ function plainText(value: unknown, limit: number): string | null {
   return trimmed ? trimmed.slice(0, limit) : null;
 }
 
+export type MarkdownRenderer = typeof import("@/components/ui/markdown-renderer").default;
+
+export async function loadMarkdownRenderer(): Promise<MarkdownRenderer> {
+  return (await import("@/components/ui/markdown-renderer")).default;
+}
+
+export function languageServiceMarkdown(
+  renderer: MarkdownRenderer,
+  text: string,
+): { element: HTMLElement; destroy: () => void } {
+  const element = document.createElement("div");
+  element.className = "cm-language-service-markdown";
+  const root = createRoot(element);
+  flushSync(() => root.render(createElement(renderer, null, text)));
+  return { element, destroy: () => queueMicrotask(() => root.unmount()) };
+}
+
+const TINYMIST_DOCS_ERROR = "```\nfailed to parse docs: ";
+const TINYMIST_SECTION_BREAK = "\n\n---\n\n";
+
+function tinymistDocsErrorEnd(markdown: string, start: number): number {
+  const errorEnd = markdown.indexOf("\n```\n", start + TINYMIST_DOCS_ERROR.length);
+  if (errorEnd < 0) return markdown.length;
+  let end = errorEnd + 5;
+  while (markdown[end] === "\n") end++;
+  let fence = 0;
+  while (markdown[end + fence] === "`") fence++;
+  if (fence < 3 || !markdown.startsWith("typ\n", end + fence)) return end;
+  const close = markdown.indexOf(`\n${"`".repeat(fence)}\n`, end + fence + 3);
+  return close < 0 ? markdown.length : close + fence + 2;
+}
+
+export function withoutTinymistDocsError(markdown: string): string {
+  let text = markdown;
+  let start = text.indexOf(TINYMIST_DOCS_ERROR);
+  if (start < 0) return text;
+  while (start >= 0) {
+    text = `${text.slice(0, start)}${text.slice(tinymistDocsErrorEnd(text, start))}`;
+    start = text.indexOf(TINYMIST_DOCS_ERROR, start);
+  }
+  return text
+    .split(TINYMIST_SECTION_BREAK)
+    .filter((section) => section.trim())
+    .join(TINYMIST_SECTION_BREAK)
+    .trim();
+}
+
+function signatureDocumentation(value: unknown): Pick<SignatureHelpView, "documentation" | "markdown"> {
+  const markdown = isRecord(value) && value.kind === "markdown";
+  const text = plainText(value, MAX_SIGNATURE_TEXT);
+  return {
+    documentation: markdown && text ? withoutTinymistDocsError(text) || null : text,
+    markdown,
+  };
+}
+
 export interface SignatureHelpView {
   pos: number;
   label: string;
   active: OffsetRange | null;
   documentation: string | null;
+  markdown: boolean;
+  renderer?: MarkdownRenderer | null;
   raw: JsonValue;
 }
 
@@ -168,7 +229,7 @@ export function signatureHelpFromValue(
     pos,
     label,
     active: activeIndex === null ? null : ranges[activeIndex],
-    documentation: plainText(signature.documentation, MAX_SIGNATURE_TEXT),
+    ...signatureDocumentation(signature.documentation),
     raw: value as JsonValue,
   };
 }
@@ -195,13 +256,17 @@ function signatureTooltip(help: SignatureHelpView): Tooltip {
         label.textContent = help.label;
       }
       dom.appendChild(label);
-      if (help.documentation) {
-        const documentation = document.createElement("div");
-        documentation.className = "cm-signature-help-documentation";
+      if (!help.documentation) return { dom };
+      const documentation = document.createElement("div");
+      documentation.className = "cm-signature-help-documentation";
+      dom.appendChild(documentation);
+      if (!help.renderer) {
         documentation.textContent = help.documentation;
-        dom.appendChild(documentation);
+        return { dom };
       }
-      return { dom };
+      const markdown = languageServiceMarkdown(help.renderer, help.documentation);
+      documentation.appendChild(markdown.element);
+      return { dom, destroy: markdown.destroy };
     },
   };
 }
@@ -270,7 +335,10 @@ const signatureHelpPlugin = ViewPlugin.define((view) => {
         },
         requestOptions(current, controller.signal, SIGNATURE_HELP_TIMEOUT_MS),
       )
-      .then((response) => {
+      .then(async (response) => {
+        const help = signatureHelpFromValue(response, head);
+        const renderer =
+          help?.markdown && help.documentation ? await loadMarkdownRenderer() : null;
         if (
           disposed ||
           requestGeneration !== generation ||
@@ -280,7 +348,7 @@ const signatureHelpPlugin = ViewPlugin.define((view) => {
           return;
         }
         view.dispatch({
-          effects: setSignatureHelp.of(signatureHelpFromValue(response, head)),
+          effects: setSignatureHelp.of(help && { ...help, renderer }),
         });
       })
       .catch(() => {
@@ -725,6 +793,10 @@ const assistTheme = EditorView.baseTheme({
     overflow: "auto",
     whiteSpace: "pre-wrap",
     opacity: "0.8",
+  },
+  ".cm-language-service-markdown": {
+    whiteSpace: "normal",
+    fontFamily: "var(--font-sans)",
   },
   ".cm-inlay-hint": {
     color: "var(--cm-comment)",

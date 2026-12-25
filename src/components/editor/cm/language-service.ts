@@ -36,7 +36,14 @@ import {
 } from "@/lib/analysis/interactive-document";
 import { strictOffset } from "@/lib/analysis/language-service-results";
 import { typstCompletionTrigger } from "@/lib/analysis/typst-completion-context";
-import { languageServiceAssistExtensions, typingPause } from "./language-service-assist";
+import {
+  languageServiceAssistExtensions,
+  languageServiceMarkdown,
+  loadMarkdownRenderer,
+  typingPause,
+  withoutTinymistDocsError,
+  type MarkdownRenderer,
+} from "./language-service-assist";
 import { languageServiceFormattingKeymap } from "./language-service-format";
 import {
   TextPositionIndex,
@@ -58,9 +65,6 @@ import {
   refinableResult,
 } from "@oleafly/editor";
 import { i18n } from "@/i18n";
-import { createElement } from "react";
-import { flushSync } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
 import { useFilesStore } from "@/store/files";
 import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { projectLatexCommandNames } from "./project-intelligence";
@@ -713,35 +717,32 @@ export const languageServiceCompletion: CompletionSource = async (
   }
 };
 
-function hoverText(value: unknown): string | null {
-  if (typeof value === "string") {
-    return boundedText(value, MAX_HOVER_TEXT);
+function markedStringMarkdown(part: unknown): string {
+  if (typeof part === "string") return part;
+  if (!isRecord(part) || typeof part.value !== "string" || !part.value) return "";
+  const longestRun = (part.value.match(/`+/gu) ?? []).reduce((longest, run) => Math.max(longest, run.length), 0);
+  const fence = "`".repeat(Math.max(3, longestRun + 1));
+  const language = typeof part.language === "string" ? part.language : "";
+  return `${fence}${language}\n${part.value}\n${fence}`;
+}
+
+function hoverMarkdown(contents: unknown): string | null {
+  if (isRecord(contents) && typeof contents.kind === "string") {
+    return contents.kind === "markdown" && typeof contents.value === "string"
+      ? boundedText(withoutTinymistDocsError(contents.value), MAX_HOVER_TEXT)
+      : null;
   }
-  if (Array.isArray(value)) {
-    const text = value
-      .map((part) => {
-        if (typeof part === "string") return part;
-        if (isRecord(part)) {
-          return (
-            boundedText(part.value, MAX_HOVER_TEXT) ??
-            boundedText(part.language, 100) ??
-            ""
-          );
-        }
-        return "";
-      })
-      .filter(Boolean)
-      .join("\n\n");
-    return boundedText(text, MAX_HOVER_TEXT);
-  }
-  if (isRecord(value)) {
-    return boundedText(value.value, MAX_HOVER_TEXT);
-  }
-  return null;
+  const parts = Array.isArray(contents) ? contents : [contents];
+  const text = parts.map(markedStringMarkdown).filter(Boolean).join("\n\n");
+  return boundedText(withoutTinymistDocsError(text), MAX_HOVER_TEXT);
+}
+
+function plainHoverText(contents: unknown): string | null {
+  return isRecord(contents) ? boundedText(contents.value, MAX_HOVER_TEXT) : null;
 }
 
 async function texlabHoverText(contents: unknown): Promise<string | null> {
-  const text = hoverText(contents);
+  const text = plainHoverText(contents);
   if (!isRecord(contents) || contents.kind !== "plaintext" || !text?.includes("\\") || text.includes("\n")) return text;
   const { renderLatexOutlineTitle } = await import("@oleafly/latex/outline-title");
   return renderLatexOutlineTitle(text);
@@ -805,20 +806,6 @@ function hoverCtanUrl(
   return name ? `https://ctan.org/pkg/${name}` : null;
 }
 
-type MarkdownRenderer = typeof import("@/components/ui/markdown-renderer").default;
-
-async function hoverMarkdownRenderer(contents: unknown): Promise<MarkdownRenderer | null> {
-  if (!isRecord(contents) || contents.kind !== "markdown") return null;
-  return (await import("@/components/ui/markdown-renderer")).default;
-}
-
-function renderHoverMarkdown(dom: HTMLElement, renderer: MarkdownRenderer, text: string): Root {
-  dom.classList.add("cm-language-service-hover-markdown");
-  const root = createRoot(dom);
-  flushSync(() => root.render(createElement(renderer, null, text)));
-  return root;
-}
-
 function hoverTooltipForText(
   position: number,
   text: string | null,
@@ -831,11 +818,11 @@ function hoverTooltipForText(
     create: () => {
       const dom = document.createElement("div");
       dom.className = "cm-language-service-hover select-text";
-      let root: Root | null = null;
+      let destroy: (() => void) | null = null;
       if (markdown && text) {
-        const body = document.createElement("div");
-        dom.appendChild(body);
-        root = renderHoverMarkdown(body, markdown, text);
+        const body = languageServiceMarkdown(markdown, text);
+        dom.appendChild(body.element);
+        destroy = body.destroy;
       } else {
         for (const block of text?.split(/\n{2,}/u) ?? []) {
           const paragraph = document.createElement("p");
@@ -853,7 +840,7 @@ function hoverTooltipForText(
         anchor.textContent = link.label;
         dom.appendChild(anchor);
       }
-      return root ? { dom, destroy: () => queueMicrotask(() => root.unmount()) } : { dom };
+      return destroy ? { dom, destroy } : { dom };
     },
   };
 }
@@ -889,7 +876,8 @@ const languageServiceHoverSource = async (
       },
     );
     const contents = isRecord(response) ? response.contents : null;
-    const markdown = await hoverMarkdownRenderer(contents);
+    const markdownText = hoverMarkdown(contents);
+    const markdown = markdownText ? await loadMarkdownRenderer() : null;
     if (
       view.state.doc.toString() !== text ||
       !requestStillCurrent(
@@ -900,7 +888,9 @@ const languageServiceHoverSource = async (
     ) {
       return null;
     }
-    const content = current.session.kind === "texlab" ? await texlabHoverText(contents) : hoverText(contents);
+    const content =
+      markdownText ??
+      (current.session.kind === "texlab" ? await texlabHoverText(contents) : plainHoverText(contents));
     const universe = TYPST_PATH.test(path)
       ? hoverUniverseLink(text, position)
       : null;
@@ -1307,10 +1297,6 @@ const semanticTheme = EditorView.baseTheme({
     fontFamily: "var(--font-mono)",
     fontSize: "0.75rem",
     lineHeight: "1.45",
-  },
-  ".cm-language-service-hover-markdown": {
-    whiteSpace: "normal",
-    fontFamily: "var(--font-sans)",
   },
   ".cm-language-service-hover-block": {
     margin: "0 0 0.5rem",
