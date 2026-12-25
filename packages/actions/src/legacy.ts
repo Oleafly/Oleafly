@@ -1,5 +1,6 @@
 import { type ActionVariable, templateTokens } from "./template";
 import { maskTokens } from "./command-line";
+import { cutWithSpaceBefore, restAfter } from "./text";
 import { type AppCommandId, programStep, type Step } from "./types";
 
 const v = (name: ActionVariable) => `\${${name}}`;
@@ -108,23 +109,23 @@ function convertOne(source: string): Step {
   let text = source.trim();
   let quiet = false;
   let detached = false;
-  text = text.replace(/\s*2?>\s*(txs:\/\/\/messages|\/dev\/null|nul)(?=\s|$)/giu, (_all, target: string) => {
+  text = cutWithSpaceBefore(text, /2?>\s*(txs:\/\/\/messages|\/dev\/null|nul)(?=\s|$)/giu, ([, target]) => {
     if (!target.startsWith("txs")) quiet = true;
-    return "";
   });
-  text = text.replace(/\s*2>&1(?=\s|$)/gu, "");
+  text = cutWithSpaceBefore(text, /2>&1(?=\s|$)/gu);
   if (/\s&$/u.test(text)) {
     detached = true;
     text = text.replace(/\s&$/u, "");
   }
   const output = quiet ? ("none" as const) : ("log" as const);
-  const txs = /^txs:\/\/\/([\w-]+)(?:\/[[{][^\]}]*[\]}])*\s*(.*)$/u.exec(text);
+  const txs = /^txs:\/\/\/([\w-]+)(?:\/[[{][^\]}]*[\]}])*/u.exec(text);
   if (txs) {
+    const args = restAfter(text, txs[0].length);
     const app = Object.hasOwn(TXS_APP, txs[1]) ? TXS_APP[txs[1]] : null;
     if (app) return { kind: "app", command: app };
     const program = Object.hasOwn(TXS_PROGRAM, txs[1]) ? TXS_PROGRAM[txs[1]] : txs[1];
     const target = program === "makeindex" || program === "texindy" ? `${v("BUILD_NAME")}.idx` : v("BUILD_NAME");
-    return programStep(BUILD_TOOLS.has(program) ? `${program} ${txs[2] ? `${txs[2]} ` : ""}${target}` : `${program} ${txs[2]}`.trim(), { folder: BUILD_TOOLS.has(program) ? "build" : "project", output });
+    return programStep(BUILD_TOOLS.has(program) ? `${program} ${args ? `${args} ` : ""}${target}` : `${program} ${args}`.trim(), { folder: BUILD_TOOLS.has(program) ? "build" : "project", output });
   }
   const program = baseName(text);
   if (COMPILERS.has(program) && !OWN_COMPILE.test(text)) return { kind: "app", command: "recompile" };
@@ -139,6 +140,6 @@ function convertOne(source: string): Step {
 
 /** Turns a Texmaker or TeXstudio command into steps. ` | ` separates commands there, it is not a pipe. */
 export function convertLegacy(command: string): Step[] {
-  const parts = templateTokens(command).length > 0 ? [command] : command.split(/\s*\|\s*/u);
+  const parts = templateTokens(command).length > 0 ? [command] : command.split("|");
   return parts.filter((part) => part.trim()).map(convertOne);
 }
