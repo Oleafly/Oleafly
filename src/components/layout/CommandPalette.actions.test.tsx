@@ -96,6 +96,14 @@ describe("actions in the command palette", () => {
     expect(options()).toContain("Recompile now");
   });
 
+  it("keeps the focus in the search field when a click opens a list", async () => {
+    const user = await open();
+    await user.click(screen.getAllByRole("option").find((option) => option.textContent?.includes(enShell.actions.searchActions)) as HTMLElement);
+    await user.keyboard("pdfcrop");
+    expect(input()).toHaveValue("pdfcrop");
+    expect(options()).toEqual(["Crop the figure"]);
+  });
+
   it("shows the log of what ran, with its output, and runs it again from the row's actions", async () => {
     useRunStore.setState({ runs: [ran("Second", "all good", "ok"), ran("First", "boom", "failed")] });
     const user = await open();

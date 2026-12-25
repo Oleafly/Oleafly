@@ -2,7 +2,7 @@ import type { ActionRecord } from "@oleafly/actions";
 import type { SnippetRecord } from "@oleafly/snippets";
 import { Command } from "cmdk";
 import { Braces, ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Settings2, ShieldAlert, Square } from "lucide-react";
-import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { COMMAND_GROUP, COMMAND_ITEM } from "@/components/ui/command-dialog";
@@ -130,6 +130,7 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
   const [query, setQuery] = useState("");
   const [page, setPage] = useState<"actions" | "snippets">("actions");
   const [value, setValue] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   // Not deferred: Enter right after typing has to find what was typed.
   const search = query;
   const snippets = useFittingSnippets(search);
@@ -152,6 +153,8 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
   const go = (next: typeof page) => {
     setPage(next);
     setQuery("");
+    // A click on a row or on the arrow takes the focus along.
+    input.current?.focus();
   };
   const edit = (record: ActionRecord) => close(() => editActionRecord(record));
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -180,6 +183,7 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
           </TooltipIconButton>
         ) : null}
         <Command.Input
+          ref={input}
           autoFocus
           value={query}
           onValueChange={setQuery}
