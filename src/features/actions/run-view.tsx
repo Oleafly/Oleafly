@@ -12,8 +12,8 @@ import { durationText } from "./run-text";
 import type { ActionRun, RunStep } from "./runs";
 import type { LogLine } from "./step-log";
 
-const again = (run: ActionRun) => void import("./runner").then((runner) => runner.runAgain(run));
-const stop = (run: ActionRun) => void import("./runner").then((runner) => runner.stopRun(run.id));
+export const repeatRun = (run: ActionRun) => void import("./runner").then((runner) => runner.runAgain(run));
+export const endRun = (run: ActionRun) => void import("./runner").then((runner) => runner.stopRun(run.id));
 
 interface Places {
   folder: string;
@@ -149,12 +149,12 @@ export function RunStatus({ run }: Readonly<{ run: ActionRun }>) {
 export function RunButton({ run }: Readonly<{ run: ActionRun }>) {
   const { t } = useTranslation(["automation"]);
   return run.state === "running" ? (
-    <Button type="button" variant="ghost" size="compact" onClick={() => stop(run)}>
+    <Button type="button" variant="ghost" size="compact" onClick={() => endRun(run)}>
       <Square aria-hidden />
       {t(($) => $.automation.run.stop)}
     </Button>
   ) : (
-    <Button type="button" variant="ghost" size="compact" onClick={() => again(run)}>
+    <Button type="button" variant="ghost" size="compact" onClick={() => repeatRun(run)}>
       <RotateCcw aria-hidden />
       {t(($) => $.automation.run.again)}
     </Button>

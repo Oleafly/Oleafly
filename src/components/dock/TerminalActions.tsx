@@ -1,44 +1,13 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Columns2, type LucideIcon, Minus, Plus, Rows2, Settings2, Trash2, Workflow } from "lucide-react";
-import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
-import { GROUP_BUTTON, GROUP_BUTTON_WIDTH, ToolbarGroup } from "@/components/ui/toolbar-group";
-import { ToolbarMenuItem, type ToolbarControl } from "@/components/ui/toolbar-overflow";
+import { Columns2, Minus, Plus, Rows2, Settings2, Trash2, Workflow } from "lucide-react";
+import { type GroupAction, groupControl, ToolbarGroup } from "@/components/ui/toolbar-group";
 import { closeTerminals } from "@/lib/terminal-lifecycle";
 import { useRunStore } from "@/features/actions/runs";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutKey } from "@/store/shortcuts";
 import { TERMINAL_LIMIT, terminalLimitMessage, useTerminalsStore } from "@/store/terminals";
 import { groupOf, splitRefusal, splitTerminal, useTerminalGroups } from "./terminal-groups";
-
-interface TerminalAction {
-  id: string;
-  icon: LucideIcon;
-  label: string;
-  keys?: string;
-  refusal?: string | null;
-  foldOrder?: number;
-  run: () => void;
-}
-
-function ActionButton({ action }: Readonly<{ action: TerminalAction }>) {
-  const refused = Boolean(action.refusal);
-  return (
-    <TooltipIconButton
-      label={action.label}
-      tooltip={action.refusal ?? action.label}
-      keys={refused ? undefined : action.keys}
-      aria-disabled={refused || undefined}
-      data-testid={`dock-terminal-${action.id}`}
-      onClick={() => {
-        if (!refused) action.run();
-      }}
-      className={GROUP_BUTTON}
-    >
-      <action.icon aria-hidden />
-    </TooltipIconButton>
-  );
-}
 
 export function TerminalActions({ withClose, lead }: Readonly<{ withClose: boolean; lead?: ReactNode }>) {
   const { t } = useTranslation(["shell", "workspace"]);
@@ -51,7 +20,7 @@ export function TerminalActions({ withClose, lead }: Readonly<{ withClose: boole
   const closeKey = useShortcutKey("closeTerminal");
   const actionsRan = useRunStore((state) => state.runs.length > 0);
   const splitRefused = splitRefusal(groupOf(groups, activeId), total);
-  const actions: TerminalAction[] = [
+  const actions: GroupAction[] = [
     ...(actionsRan
       ? [
           {
@@ -116,25 +85,9 @@ export function TerminalActions({ withClose, lead }: Readonly<{ withClose: boole
       run: () => useSettingsStore.getState().setTerminalOpen(false),
     },
   ];
-  const controls: ToolbarControl[] = actions.map((action) => ({
-    id: action.id,
-    width: GROUP_BUTTON_WIDTH,
-    foldOrder: action.foldOrder,
-    render: () => <ActionButton action={action} />,
-    renderMenu: () => (
-      <ToolbarMenuItem
-        key={action.id}
-        icon={action.icon}
-        label={action.label}
-        keys={action.keys}
-        disabled={Boolean(action.refusal)}
-        onSelect={action.run}
-      />
-    ),
-  }));
   return (
     <ToolbarGroup
-      controls={controls}
+      controls={actions.map((action) => groupControl(action, `dock-terminal-${action.id}`))}
       label={t(($) => $.shell.toolbar.moreActions)}
       lead={lead}
       showAllUntilMeasured

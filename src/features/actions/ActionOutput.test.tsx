@@ -14,8 +14,9 @@ import { type ActionRun, addRun, patchRun, patchStep, type RunStep, runText, use
 import { StepLog } from "./step-log";
 import { testAction } from "./test-helpers";
 
-const mocks = vi.hoisted(() => ({ open: vi.fn(async (_place: unknown) => true), again: vi.fn(), stop: vi.fn() }));
+const mocks = vi.hoisted(() => ({ columns: 2, open: vi.fn(async (_place: unknown) => true), again: vi.fn(), stop: vi.fn() }));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.open }));
+vi.mock("@/hooks/use-element-columns", () => ({ useElementColumns: () => mocks.columns }));
 vi.mock("./runner", () => ({ runAgain: mocks.again, stopRun: mocks.stop }));
 
 const step = (label: string, rest: Partial<RunStep> = {}): RunStep => ({ kind: "program", label, isCommand: true, state: "ok", folder: "", startedAt: 1000, endedAt: 2500, code: 0, note: "", log: new StepLog(), ...rest });
@@ -26,6 +27,7 @@ function run(id: string, steps: RunStep[], rest: Partial<ActionRun> = {}): Actio
 beforeAll(() => loadNamespace("automation"));
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.columns = 2;
   global.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;
   useRunStore.setState({ runs: [], shown: null });
   useToastStore.getState().reset();
@@ -62,6 +64,30 @@ describe("the output pane", () => {
     expect(screen.getByText("Ended with exit code 2.")).toBeInTheDocument();
     list.getAllByRole("button")[0].focus();
     await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("region", { name: "First" })).toBeInTheDocument();
+  });
+
+  it("is laid out like the terminal, with a header for one run and a list for more", async () => {
+    const names = () => within(screen.getByTestId("action-output-actions")).getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+    const { output, run: words } = english;
+    addRun(run("First", [step("one")]));
+    render(<ActionOutput />);
+    expect(screen.getByTestId("action-output-header")).toHaveTextContent("First");
+    expect(names()).toEqual([output.terminal, words.again, output.copy, output.clear, output.hide]);
+    act(() => addRun(run("Second", [step("two", { state: "failed" })], { state: "failed" })));
+    expect(screen.queryByTestId("action-output-header")).not.toBeInTheDocument();
+    expect(within(screen.getByTestId("action-output-list")).getByRole("list", { name: output.runs })).toBeInTheDocument();
+    expect(names()).toEqual([output.terminal, words.again, output.ask, output.copy, output.clear, output.hide]);
+  });
+
+  it("switches runs from the header where the list has no room", async () => {
+    mocks.columns = 1;
+    addRun(run("First", [step("one")]));
+    addRun(run("Second", [step("two")]));
+    render(<ActionOutput />);
+    expect(screen.queryByTestId("action-output-list")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: `${english.output.runs}: Second` }));
+    await userEvent.click(screen.getByRole("menuitemcheckbox", { name: /First/u }));
     expect(screen.getByRole("region", { name: "First" })).toBeInTheDocument();
   });
 
