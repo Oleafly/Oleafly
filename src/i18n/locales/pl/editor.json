@@ -878,6 +878,7 @@
     },
     "snippets": {
       "inserted": "Wstawiono: {{name}}",
+      "removed": "Usunięto: {{name}}",
       "field": {
         "position": "{{current}} z {{total}}",
         "next": "Dalej",
@@ -1001,14 +1002,29 @@
         "integral": "Całka",
         "partial": "Pochodna cząstkowa",
         "equiv": "Równoważność",
-        "degree": "Znak stopnia"
+        "degree": "Znak stopnia",
+        "highlight": "Wyróżnienie",
+        "color": "Kolor tekstu",
+        "strike": "Przekreślenie",
+        "smallCaps": "Kapitaliki",
+        "quotes": "Cudzysłów",
+        "footnote": "Przypis",
+        "blockQuote": "Cytat blokowy",
+        "centered": "Wyśrodkowanie",
+        "frame": "Obramowanie",
+        "boldSymbol": "Pogrubiony symbol",
+        "underbrace": "Klamra dolna",
+        "overbrace": "Klamra górna",
+        "callout": "Ramka",
+        "codeCell": "Komórka kodu"
       },
       "packs": {
         "latexAt": "Skróty @ dla LaTeX",
         "latexSlash": "Menu ukośnika dla LaTeX",
         "markdownSlash": "Menu ukośnika dla Markdown",
         "typstSlash": "Menu ukośnika dla Typst",
-        "paperStructure": "Struktura artykułu"
+        "paperStructure": "Struktura artykułu",
+        "wrapText": "Otaczanie tekstu"
       }
     },
     "latex": {

@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "Eklendi: {{name}}",
+      "removed": "Kaldırıldı: {{name}}",
       "field": {
         "position": "{{current}}/{{total}}",
         "next": "Sonraki",
@@ -971,14 +972,29 @@
         "integral": "İntegral",
         "partial": "Kısmi türev",
         "equiv": "Denk",
-        "degree": "Derece işareti"
+        "degree": "Derece işareti",
+        "highlight": "Vurgu",
+        "color": "Metin rengi",
+        "strike": "Üstü çizili",
+        "smallCaps": "Küçük büyük harf",
+        "quotes": "Tırnak işaretleri",
+        "footnote": "Dipnot",
+        "blockQuote": "Alıntı bloğu",
+        "centered": "Ortalanmış",
+        "frame": "Çerçeve",
+        "boldSymbol": "Kalın simge",
+        "underbrace": "Alt küme parantezi",
+        "overbrace": "Üst küme parantezi",
+        "callout": "Bilgi kutusu",
+        "codeCell": "Kod hücresi"
       },
       "packs": {
         "latexAt": "LaTeX @ kısayolları",
         "latexSlash": "LaTeX eğik çizgi menüsü",
         "markdownSlash": "Markdown eğik çizgi menüsü",
         "typstSlash": "Typst eğik çizgi menüsü",
-        "paperStructure": "Makale yapısı"
+        "paperStructure": "Makale yapısı",
+        "wrapText": "Metni sar"
       }
     },
     "latex": {

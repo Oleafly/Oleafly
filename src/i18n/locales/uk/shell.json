@@ -1926,8 +1926,10 @@
     "reset": "Скинути"
   },
   "snippets": {
+    "title": "Фрагменти",
     "mySnippets": "Мої фрагменти",
     "saveAsSnippet": "Зберегти як фрагмент…",
+    "wrapWith": "Обгорнути",
     "autoNote": "Тригер {{trigger}} розгорнуто. Скасування або Backspace поверне його.",
     "fastMathTip": "Коли Fast math увімкнено, // у формулах вставляє дріб.",
     "turnOnFastMath": "Увімкнути Fast math",
@@ -1940,6 +1942,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Будь-яка"
     },
@@ -1958,6 +1962,7 @@
       "count": "{{shown}} з {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Введіть {{trigger}}, щоб вставити це, не відкриваючи палітру.",
+      "learnKeys": "Натисніть {{keys}}, щоб вставити це, не відкриваючи палітру.",
       "noMatches": "Немає відповідних фрагментів."
     },
     "save": {
@@ -1967,6 +1972,7 @@
       "trigger": "Тригер",
       "triggerPlaceholder": "rtab",
       "expands": "Розгортання",
+      "shortcut": "Комбінація клавіш",
       "found": "визначено з виділення",
       "fields": "Зробити полями",
       "fieldsFound_one": "знайдено {{count}} поле",

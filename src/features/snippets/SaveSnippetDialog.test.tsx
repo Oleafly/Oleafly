@@ -3,7 +3,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EditorView } from "@codemirror/view";
 import { buildLibrary, parseSnippetFile, type SnippetRecord, serializeBody } from "@oleafly/snippets";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadNamespace } from "@/i18n";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 
 const mocks = vi.hoisted(() => ({ toast: { success: vi.fn() } }));
@@ -46,6 +47,8 @@ function preview(): string {
 function field(name: RegExp) {
   return screen.getByRole("checkbox", { name });
 }
+
+beforeAll(() => loadNamespace("automation"));
 
 beforeEach(() => {
   Element.prototype.hasPointerCapture = vi.fn(() => false);

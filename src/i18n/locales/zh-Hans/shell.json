@@ -1821,8 +1821,10 @@
     "reset": "重置"
   },
   "snippets": {
+    "title": "代码片段",
     "mySnippets": "我的代码片段",
     "saveAsSnippet": "保存为代码片段…",
+    "wrapWith": "包裹为",
     "autoNote": "已展开 {{trigger}}。撤销或按 Backspace 可恢复。",
     "fastMathTip": "开启 Fast math 后，在公式中输入 // 即可写出分式。",
     "turnOnFastMath": "开启 Fast math",
@@ -1835,6 +1837,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "全部"
     },
@@ -1853,6 +1857,7 @@
       "count": "{{shown}} / {{total}} 个",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "输入 {{trigger}} 即可直接插入，无需打开面板。",
+      "learnKeys": "按 {{keys}} 即可直接插入，无需打开面板。",
       "noMatches": "没有匹配的代码片段。"
     },
     "save": {
@@ -1862,6 +1867,7 @@
       "trigger": "触发词",
       "triggerPlaceholder": "rtab",
       "expands": "展开方式",
+      "shortcut": "快捷键",
       "found": "根据选区识别",
       "fields": "将以下内容设为字段",
       "fieldsFound_other": "找到 {{count}} 个",

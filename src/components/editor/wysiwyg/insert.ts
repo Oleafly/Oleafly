@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { Fragment, type Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { NodeSelection, TextSelection, type EditorState } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
@@ -8,10 +9,13 @@ import {
   mathNodeJSON,
   openSelectedSourceEditor,
   parseLatexBody,
+  parseMarkdownBody,
+  serializeMarkdownBody,
   WYSIWYG_NODE_NAMES,
   type CreateFigureOptions,
 } from "@oleafly/wysiwyg";
 import type { WysiwygInsertions } from "./controller";
+import { markdownMathRanges } from "./markdown-source";
 
 const SOURCE_EDITED_TYPES = new Set<string>([
   WYSIWYG_NODE_NAMES.footnote,
@@ -143,6 +147,78 @@ export function insertVisualFigure(view: EditorView, options: CreateFigureOption
   return true;
 }
 
+const trimmed = (source: string): string => source.replace(/\n+$/u, "");
+
+/** On Windows a double click selects the space behind a word too, and `**word **` isn't bold in Markdown. */
+function leaveOutEdges(view: EditorView): void {
+  const { doc, selection, tr } = view.state;
+  const { from, to, $from, $to } = selection;
+  if (from === to || !$from.sameParent($to) || !$from.parent.isTextblock) return;
+  // Every node in a line that isn't text counts as one place, as in the document.
+  const text = doc.textBetween(from, to, "\n", "\uFFFC");
+  if (text.trim() === "" || text.length !== to - from) return;
+  const start = from + text.length - text.trimStart().length;
+  const end = from + text.trimEnd().length;
+  if (start !== from || end !== to) view.dispatch(tr.setSelection(TextSelection.create(doc, start, end)));
+}
+
+function takeSelection(view: EditorView): string {
+  leaveOutEdges(view);
+  const { state } = view;
+  const { from, to, $from, $to } = state.selection;
+  if (from === to) return "";
+  // Part of a heading or a list item is only its text, without the mark in front of the line.
+  const content = $from.sameParent($to) && $from.parent.isTextblock
+    ? [{ type: "paragraph", content: state.doc.slice(from, to).content.toJSON() }]
+    : state.doc.cut(from, to).content.toJSON();
+  return trimmed(serializeMarkdownBody({ type: "doc", content }));
+}
+
+function markdownContent(source: string): JSONContent[] {
+  const { doc } = parseMarkdownBody(source, { preservedInlineRanges: markdownMathRanges(source) });
+  const blocks = doc.content ?? [];
+  // What the Visual editor can't show stays as it was written, such as [text]{.class}.
+  if (trimmed(serializeMarkdownBody({ type: "doc", content: blocks })) !== trimmed(source)) {
+    const block = source.includes("\n");
+    return [{ type: block ? WYSIWYG_NODE_NAMES.rawBlock : WYSIWYG_NODE_NAMES.rawInline, attrs: { source } }];
+  }
+  const [only] = blocks;
+  return blocks.length === 1 && only.type === WYSIWYG_NODE_NAMES.paragraph ? (only.content ?? []) : blocks;
+}
+
+/** Marks a place in the text while it becomes a document. Nobody can type it. */
+const PLACE = "\uE674";
+
+function withoutPlaces(node: JSONContent): JSONContent {
+  const attrs = node.attrs && Object.fromEntries(Object.entries(node.attrs).map(([key, value]) => [key, typeof value === "string" ? value.replaceAll(PLACE, "") : value]));
+  return { ...node, ...(attrs ? { attrs } : {}), ...(node.content ? { content: node.content.map(withoutPlaces) } : {}) };
+}
+
+function insertMarkdown(view: EditorView, source: string, select: { from: number; to: number }): void {
+  const places = select.from === select.to ? PLACE : `${PLACE}${source.slice(select.from, select.to)}${PLACE}`;
+  const marked = source.slice(0, select.from) + places + source.slice(select.to);
+  const { state } = view;
+  const nodes = markdownContent(marked).map((json) => state.schema.nodeFromJSON(withoutPlaces(json)));
+  const range = insertionRange(state, nodes, null);
+  const tr = closeHistory(state.tr).replaceWith(range.from, range.to, Fragment.from(nodes));
+  const found: number[] = [];
+  tr.doc.nodesBetween(range.from, Math.min(tr.doc.content.size, tr.mapping.map(range.to)), (node, pos) => {
+    if (!node.isText) return;
+    for (let at = node.text?.indexOf(PLACE) ?? -1; at >= 0; at = node.text?.indexOf(PLACE, at + 1) ?? -1) found.push(pos + at);
+  });
+  const marks = found.length > 0 ? tr.doc.resolve(found[0] + 1).marks() : null;
+  for (const at of [...found].reverse()) tr.delete(at, at + 1);
+  if (found.length > 0) {
+    tr.setSelection(TextSelection.create(tr.doc, found[0], found.length > 1 ? found[1] - 1 : found[0]));
+    // An empty **bold** has no text to keep its style, so what is typed next brings it.
+    if (found.length === 1 && marks) tr.setStoredMarks(marks);
+  }
+  view.dispatch(tr.scrollIntoView());
+  view.focus();
+}
+
 export const visualInsertions: WysiwygInsertions = {
   insertLatex: insertLatexIntoVisualEditor,
+  takeSelection,
+  insertMarkdown,
 };

@@ -1856,8 +1856,10 @@
     "reset": "Zurücksetzen"
   },
   "snippets": {
+    "title": "Textbausteine",
     "mySnippets": "Meine Textbausteine",
     "saveAsSnippet": "Als Textbaustein speichern…",
+    "wrapWith": "Umschließen mit",
     "autoNote": "{{trigger}} wurde ersetzt. Mit Rückgängig oder Backspace kommt er zurück.",
     "fastMathTip": "Ist Fast math eingeschaltet, schreibt // in Formeln einen Bruch.",
     "turnOnFastMath": "Fast math einschalten",
@@ -1870,6 +1872,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alle"
     },
@@ -1888,6 +1892,7 @@
       "count": "{{shown}} von {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Tippen Sie {{trigger}}, um ihn ohne die Palette einzufügen.",
+      "learnKeys": "Drücken Sie {{keys}}, um ihn ohne die Palette einzufügen.",
       "noMatches": "Keine passenden Textbausteine."
     },
     "save": {
@@ -1897,6 +1902,7 @@
       "trigger": "Auslöser",
       "triggerPlaceholder": "rtab",
       "expands": "Auslösung",
+      "shortcut": "Tastenkürzel",
       "found": "aus Ihrer Auswahl erkannt",
       "fields": "Als Felder übernehmen",
       "fieldsFound_one": "{{count}} gefunden",

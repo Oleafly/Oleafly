@@ -1,16 +1,21 @@
 import { editorMessageOr } from "@oleafly/editor/message-keys";
 import {
   type BodyNode,
+  dialectAllows,
   type Expand,
+  type LanguageName,
+  languageNames,
   type ParsedSnippetFile,
   type Place,
   type RenderEnv,
   renderBody,
+  type SnippetDialect,
   type SnippetLanguage,
   type SnippetRecord,
   serializeBody,
 } from "@oleafly/snippets";
 import { i18n } from "@/i18n";
+import { keyText } from "@/lib/keyboard";
 import { collectionOf, STATE_FILE } from "./store";
 
 export const USER_COLLECTION = "my-snippets";
@@ -19,8 +24,16 @@ export function snippetName(record: SnippetRecord): string {
   return editorMessageOr(record.nameKey, record.name);
 }
 
-export function snippetFits(record: SnippetRecord, language: SnippetLanguage | null): boolean {
-  return language !== null && (record.languages === "any" || record.languages.includes(language));
+/** `dialect` left out counts every snippet of the language, also those for Quarto or Calepin only. */
+export function snippetFits(record: SnippetRecord, language: SnippetLanguage | null, dialect?: SnippetDialect | null): boolean {
+  if (language === null || (record.languages !== "any" && !record.languages.includes(language))) return false;
+  return dialect === undefined || dialectAllows(record, language, dialect);
+}
+
+/** The languages as they are shown, with Quarto in place of Markdown when that is all it is for. */
+export function shownLanguages(record: SnippetRecord): readonly (LanguageName | "any")[] {
+  const names = languageNames(record);
+  return names === "any" ? ["any"] : names;
 }
 
 export function snippetBody(record: SnippetRecord, language: SnippetLanguage | null): BodyNode[] | null {
@@ -44,6 +57,11 @@ const PLAIN_ENV: RenderEnv = {
   indent: "",
   indentUnit: "  ",
 };
+
+/** What a snippet knows about its document in the Visual editor, which has no lines of source. */
+export function visualEnv(values: Pick<RenderEnv, "selection" | "clipboard" | "fileName" | "projectName">): RenderEnv {
+  return { ...PLAIN_ENV, now: new Date(), lineComment: "//", ...values };
+}
 
 export function snippetText(record: SnippetRecord, language: SnippetLanguage | null, now = new Date()): string {
   const body = snippetBody(record, language);
@@ -75,7 +93,8 @@ export function snippetSearchText(record: SnippetRecord): string {
   const cached = searchTexts.get(record);
   if (cached?.language === i18n.language) return cached.text;
   const bodies = Object.values(record.bodies).map((nodes) => serializeBody(nodes as BodyNode[]));
-  const text = [snippetName(record), record.name, record.trigger ?? "", ...record.aliases, record.description ?? "", ...bodies]
+  const keys = record.keys ? keyText(record.keys) : "";
+  const text = [snippetName(record), record.name, record.trigger ?? "", ...record.aliases, keys, record.description ?? "", ...bodies]
     .join("\n")
     .toLowerCase();
   searchTexts.set(record, { language: i18n.language, text });
@@ -102,7 +121,7 @@ export function expandLabel(expand: Expand): string {
   return i18n.t(($) => $.shell.snippets.expands[expand]);
 }
 
-export function languageLabel(language: SnippetLanguage | "any"): string {
+export function languageLabel(language: LanguageName | "any"): string {
   return i18n.t(($) => $.shell.snippets.languages[language]);
 }
 

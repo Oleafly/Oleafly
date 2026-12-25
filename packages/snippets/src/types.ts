@@ -2,6 +2,8 @@ export type Expand = "list" | "tab" | "auto";
 export type Place = "any" | "text" | "math" | "inline-math" | "display-math" | "code";
 export type ResolvedPlace = "text" | "inline-math" | "display-math" | "code";
 export type SnippetLanguage = "latex" | "typst" | "markdown" | "bibtex";
+/** A document of a language that also runs code. */
+export type SnippetDialect = "quarto" | "calepin";
 export type LayerId = "builtin" | "pack" | "user" | "project";
 export type ProjectFieldKind = "image" | "label" | "cite" | "ref" | "file";
 export type Helper = "slug" | "lower" | "upper" | "title" | "initials";
@@ -9,6 +11,8 @@ export type Helper = "slug" | "lower" | "upper" | "title" | "initials";
 export const EXPANDS: readonly Expand[] = ["list", "tab", "auto"];
 export const PLACES: readonly Place[] = ["any", "text", "math", "inline-math", "display-math", "code"];
 export const SNIPPET_LANGUAGES: readonly SnippetLanguage[] = ["latex", "typst", "markdown", "bibtex"];
+export const SNIPPET_DIALECTS: readonly SnippetDialect[] = ["quarto", "calepin"];
+export const DIALECT_LANGUAGE: Readonly<Record<SnippetDialect, SnippetLanguage>> = { quarto: "markdown", calepin: "typst" };
 export const LAYERS: readonly LayerId[] = ["builtin", "pack", "user", "project"];
 export const PROJECT_FIELD_KINDS: readonly ProjectFieldKind[] = ["image", "label", "cite", "ref", "file"];
 
@@ -50,6 +54,10 @@ export interface SnippetRecord {
   regex: RegExp | null;
   expand: Expand;
   languages: SnippetLanguage[] | "any";
+  /** Keeps a language to its documents that run code: Quarto for Markdown, Calepin for Typst. */
+  dialects?: SnippetDialect[];
+  /** A shortcut such as `Shift-F1` or `Mod-Alt-h`. */
+  keys?: string;
   place: Place;
   inWord: boolean;
   lineStart: boolean;
@@ -75,6 +83,7 @@ export type SnippetProblemCode =
   | "regex-every-key"
   | "regex-aliases"
   | "visual-trigger"
+  | "bad-keys"
   | "header"
   | "unreadable";
 

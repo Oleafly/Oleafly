@@ -3328,10 +3328,12 @@
       "packs": {
         "fastMathLatex": "Si espande mentre scrivi in matematica: frazioni, pedici e potenze, lettere greche, operatori e matrici. Gli attivatori seguono la configurazione di Gilles Castel.",
         "fastMathTypst": "Gli stessi attivatori, scritti per Typst. Tralascia ciò che Typst fa già, come a/b per una frazione.",
-        "paperStructure": "Figure, sottofigure, tabelle booktabs, equazioni, teoremi, dimostrazioni e algoritmi."
+        "paperStructure": "Figure, sottofigure, tabelle booktabs, equazioni, teoremi, dimostrazioni e algoritmi.",
+        "wrapText": "Racchiude il testo selezionato: evidenziazione, colore, virgolette, note, graffe e altro, più riquadri e celle di codice per Quarto e Calepin."
       },
       "useOn": "Usa {{name}}",
       "importIntro": "Scegli un file di frammenti di VS Code (.json o .code-snippets). Diventa una raccolta a sé, che puoi disattivare o modificare.",
+      "importKeys": "Va bene anche un keybindings.json di VS Code, che porta con sé le scorciatoie.",
       "dropHere": "Trascina qui un file di frammenti",
       "dropHint": "oppure fai clic per sceglierne uno",
       "fileLabel": "File di frammenti",
@@ -3389,6 +3391,9 @@
       "firesOnly": "Si attiva soltanto",
       "wholeWord": "come parola intera",
       "lineStart": "a inizio riga",
+      "overSelection": "su testo selezionato",
+      "shortcut": "Scorciatoia",
+      "shortcutHelp": "Lo inserisce nell'editor e racchiude il testo selezionato. Premi di nuovo per toglierlo.",
       "collection": "Raccolta",
       "keptSeparately": "Le tue modifiche vengono conservate a parte, quindi continui a ricevere gli aggiornamenti della raccolta {{collection}}.",
       "body": "Testo inserito",
@@ -3427,6 +3432,7 @@
       "tryIt": {
         "title": "Prova",
         "howAuto": "Digita {{trigger}} e si espande.",
+        "howKeys": "Premi {{keys}}, con o senza testo selezionato.",
         "howTab": "Digita {{trigger}}, poi premi Tab.",
         "howList": "Digita {{trigger}}, premi Ctrl+Space e sceglilo dall'elenco.",
         "noTrigger": "Questo frammento non ha un attivatore. Inseriscilo dal riquadro comandi con /snippets.",

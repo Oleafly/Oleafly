@@ -3298,10 +3298,12 @@
       "packs": {
         "fastMathLatex": "Fügt beim Tippen in Formeln ein: Brüche, Indizes und Potenzen, griechische Buchstaben, Operatoren und Matrizen. Die Auslöser folgen der Konfiguration von Gilles Castel.",
         "fastMathTypst": "Dieselben Auslöser, für Typst geschrieben. Was Typst schon selbst kann, fehlt, etwa a/b für einen Bruch.",
-        "paperStructure": "Abbildungen, Teilabbildungen, booktabs-Tabellen, Formeln, Sätze, Beweise und Algorithmen."
+        "paperStructure": "Abbildungen, Teilabbildungen, booktabs-Tabellen, Formeln, Sätze, Beweise und Algorithmen.",
+        "wrapText": "Umschließt ausgewählten Text: Hervorhebung, Farbe, Anführungszeichen, Fußnoten, Klammern und mehr, dazu Hinweisboxen und Codezellen für Quarto und Calepin."
       },
       "useOn": "{{name}} verwenden",
       "importIntro": "Wählen Sie eine Textbausteindatei aus VS Code (.json oder .code-snippets). Sie wird zu einer eigenen Sammlung, die Sie ausschalten oder ändern können.",
+      "importKeys": "Eine keybindings.json aus VS Code geht auch und bringt ihre Tastenkürzel mit.",
       "dropHere": "Textbausteindatei hier ablegen",
       "dropHint": "oder klicken, um eine auszuwählen",
       "fileLabel": "Textbausteindatei",
@@ -3357,6 +3359,9 @@
       "firesOnly": "Wird nur ausgelöst",
       "wholeWord": "als ganzes Wort",
       "lineStart": "am Zeilenanfang",
+      "overSelection": "über ausgewähltem Text",
+      "shortcut": "Tastenkürzel",
+      "shortcutHelp": "Fügt ihn im Editor ein und umschließt ausgewählten Text. Noch einmal drücken nimmt die Umschließung weg.",
       "collection": "Sammlung",
       "keptSeparately": "Ihre Änderungen werden getrennt gespeichert, damit Updates von {{collection}} Sie weiterhin erreichen.",
       "body": "Eingefügter Text",
@@ -3395,6 +3400,7 @@
       "tryIt": {
         "title": "Ausprobieren",
         "howAuto": "Tippen Sie {{trigger}}, und er wird eingefügt.",
+        "howKeys": "Drücken Sie {{keys}}, mit oder ohne ausgewählten Text.",
         "howTab": "Tippen Sie {{trigger}} und drücken Sie dann Tab.",
         "howList": "Tippen Sie {{trigger}}, drücken Sie Ctrl+Space und wählen Sie ihn aus der Liste.",
         "noTrigger": "Dieser Textbaustein hat keinen Auslöser. Fügen Sie ihn über die Befehlspalette mit /snippets ein.",

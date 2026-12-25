@@ -2,7 +2,7 @@ import { bodiesWrap } from "./file";
 import { compileTrigger, type EndClass, regexEndClass } from "./trigger";
 import { LAYERS, type LayerId, type ParsedSnippetFile, type SnippetLanguage, type SnippetProblem, type SnippetRecord } from "./types";
 
-type Patchable = "trigger" | "expand" | "place" | "inWord" | "lineStart" | "priority" | "languages" | "name" | "bodies";
+type Patchable = "trigger" | "expand" | "place" | "inWord" | "lineStart" | "priority" | "languages" | "dialects" | "keys" | "name" | "bodies";
 
 export interface SnippetOverride {
   id: string;
@@ -90,7 +90,7 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {
   else if (!list.includes(value)) list.push(value);
 }
 
-function inLanguage(record: SnippetRecord, language: SnippetLanguage): boolean {
+export function inLanguage(record: SnippetRecord, language: SnippetLanguage): boolean {
   const listed = record.languages === "any" || record.languages.includes(language);
   return listed && (record.bodies[language] !== undefined || record.bodies.default !== undefined);
 }

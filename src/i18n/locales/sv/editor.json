@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "{{name}} infogad",
+      "removed": "{{name}} borttagen",
       "field": {
         "position": "{{current}} av {{total}}",
         "next": "Nästa",
@@ -971,14 +972,29 @@
         "integral": "Integral",
         "partial": "Partiell derivata",
         "equiv": "Ekvivalent",
-        "degree": "Gradtecken"
+        "degree": "Gradtecken",
+        "highlight": "Textmarkering",
+        "color": "Textfärg",
+        "strike": "Genomstruken",
+        "smallCaps": "Kapitäler",
+        "quotes": "Citattecken",
+        "footnote": "Fotnot",
+        "blockQuote": "Blockcitat",
+        "centered": "Centrerat",
+        "frame": "Ram",
+        "boldSymbol": "Fet symbol",
+        "underbrace": "Klammer under",
+        "overbrace": "Klammer över",
+        "callout": "Faktaruta",
+        "codeCell": "Kodcell"
       },
       "packs": {
         "latexAt": "LaTeX @-genvägar",
         "latexSlash": "LaTeX-snedstrecksmeny",
         "markdownSlash": "Markdown-snedstrecksmeny",
         "typstSlash": "Typst-snedstrecksmeny",
-        "paperStructure": "Artikelns struktur"
+        "paperStructure": "Artikelns struktur",
+        "wrapText": "Omslut text"
       }
     },
     "latex": {

@@ -833,6 +833,7 @@
     },
     "snippets": {
       "inserted": "已插入 {{name}}",
+      "removed": "已移除 {{name}}",
       "field": {
         "position": "{{current}} / {{total}}",
         "next": "下一项",
@@ -956,14 +957,29 @@
         "integral": "积分",
         "partial": "偏导数",
         "equiv": "等价",
-        "degree": "度数符号"
+        "degree": "度数符号",
+        "highlight": "高亮",
+        "color": "文字颜色",
+        "strike": "删除线",
+        "smallCaps": "小型大写",
+        "quotes": "引号",
+        "footnote": "脚注",
+        "blockQuote": "引用块",
+        "centered": "居中",
+        "frame": "边框",
+        "boldSymbol": "粗体符号",
+        "underbrace": "下花括号",
+        "overbrace": "上花括号",
+        "callout": "标注",
+        "codeCell": "代码单元"
       },
       "packs": {
         "latexAt": "LaTeX @ 快捷方式",
         "latexSlash": "LaTeX 斜杠菜单",
         "markdownSlash": "Markdown 斜杠菜单",
         "typstSlash": "Typst 斜杠菜单",
-        "paperStructure": "论文结构"
+        "paperStructure": "论文结构",
+        "wrapText": "包裹文本"
       }
     },
     "latex": {

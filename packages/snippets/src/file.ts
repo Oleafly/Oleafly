@@ -4,13 +4,16 @@ import { lineAt } from "./locate";
 import { compileTrigger, EVERY_KEY, hasNestedQuantifier, REGEX_PREFIX, regexEndClass } from "./trigger";
 import {
   type BodyNode,
+  DIALECT_LANGUAGE,
   EXPANDS,
   isOneOf,
   type LayerId,
   type PackHeader,
   type ParsedSnippetFile,
   PLACES,
+  SNIPPET_DIALECTS,
   SNIPPET_LANGUAGES,
+  type SnippetDialect,
   type SnippetLanguage,
   type SnippetProblem,
   type SnippetProblemCode,
@@ -76,9 +79,29 @@ const isBoolean = (value: unknown): value is boolean => typeof value === "boolea
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isVersion = (value: unknown): value is [number, number] =>
   Array.isArray(value) && value.length === 2 && value.every((part) => Number.isInteger(part) && part >= 0);
-const isLanguages = (value: unknown): value is SnippetLanguage[] | "any" =>
-  value === "any" ||
-  (Array.isArray(value) && value.length > 0 && value.every((language) => isOneOf(SNIPPET_LANGUAGES, language)));
+export type LanguageName = SnippetLanguage | SnippetDialect;
+const LANGUAGE_NAMES: readonly LanguageName[] = [...SNIPPET_LANGUAGES, ...SNIPPET_DIALECTS];
+const isLanguages = (value: unknown): value is LanguageName[] | "any" =>
+  value === "any" || (Array.isArray(value) && value.length > 0 && value.every((language) => isOneOf(LANGUAGE_NAMES, language)));
+
+/** One key with its modifiers, as `Mod-Alt-h`. The app decides which keys can be used. */
+const KEYS = /^(?:(?:Mod|Cmd|Ctrl|Alt|Shift)-)*(?:[^\s-]+|-)$/iu;
+const isKeys = (value: unknown): value is string => typeof value === "string" && KEYS.test(value.trim());
+
+/** Naming the whole language as well as its dialect asks for the whole language. */
+export function readLanguageNames(names: readonly LanguageName[]): { languages: SnippetLanguage[]; dialects: SnippetDialect[] } {
+  const dialects = SNIPPET_DIALECTS.filter((dialect) => names.includes(dialect) && !names.includes(DIALECT_LANGUAGE[dialect]));
+  const languages = SNIPPET_LANGUAGES.filter(
+    (language) => names.includes(language) || dialects.some((dialect) => DIALECT_LANGUAGE[dialect] === language),
+  );
+  return { languages, dialects };
+}
+
+/** The names a file uses for a snippet's languages, with a dialect in place of the language it narrows. */
+export function languageNames(record: Pick<SnippetRecord, "languages" | "dialects">): LanguageName[] | "any" {
+  if (record.languages === "any") return "any";
+  return record.languages.map((language) => record.dialects?.find((dialect) => DIALECT_LANGUAGE[dialect] === language) ?? language);
+}
 
 function bodyText(id: string, value: unknown): string {
   if (typeof value === "string") return value;
@@ -180,7 +203,9 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   const nameKey = optional(entry, id, "nameKey", isString);
   const description = optional(entry, id, "description", isString);
   const scope = optional(entry, id, "scope", isString);
-  const languagesValue = optional(entry, id, "languages", isLanguages);
+  const languagesNamed = optional(entry, id, "languages", isLanguages);
+  const named = languagesNamed === undefined || languagesNamed === "any" ? null : readLanguageNames(languagesNamed);
+  const languagesValue = named?.languages ?? (languagesNamed === "any" ? "any" : undefined);
   const expand = optional(entry, id, "expand", (value): value is SnippetRecord["expand"] => isOneOf(EXPANDS, value)) ?? "tab";
   const place = optional(entry, id, "where", (value): value is SnippetRecord["place"] => isOneOf(PLACES, value)) ?? "any";
   const inWord = optional(entry, id, "inWord", isBoolean) ?? false;
@@ -188,6 +213,10 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   const priority = optional(entry, id, "priority", isNumber) ?? 0;
   const typstSince = optional(entry, id, "typstSince", isVersion);
   const visual = optional(entry, id, "visual", isBoolean) ?? false;
+  const keys = isKeys(entry.keys) ? entry.keys.trim() : "";
+  if (!keys && entry.keys !== undefined && entry.keys !== "") {
+    warnings.push({ code: "bad-keys", message: `"${id}" has a shortcut Oleafly can't read (${quote(entry.keys)}), so it has none` });
+  }
   if (visual && (isRegex || first === null || [...first].length !== 1 || rest.length > 0)) {
     throw new Skip("visual-trigger", `"${id}" is a visual snippet, so its trigger must be one character, and it was left out`);
   }
@@ -237,6 +266,8 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   if (description !== undefined) record.description = description;
   if (typstSince !== undefined) record.typstSince = typstSince;
   if (visual) record.visual = true;
+  if (keys) record.keys = keys;
+  if (named && named.dialects.length > 0) record.dialects = named.dialects;
   return { record, warnings };
 }
 
@@ -316,7 +347,8 @@ function recordJson(record: SnippetRecord): Record<string, unknown> {
       ? bodyValue(record.bodies.default as BodyNode[])
       : Object.fromEntries(keys.map((key) => [key, bodyValue(record.bodies[key] as BodyNode[])]));
   if (record.expand !== "tab") json.expand = record.expand;
-  if (record.languages !== "any" || record.bodies.default === undefined) json.languages = record.languages;
+  if (record.keys) json.keys = record.keys;
+  if (record.languages !== "any" || record.bodies.default === undefined) json.languages = languageNames(record);
   if (record.place !== "any") json.where = record.place;
   if (record.inWord) json.inWord = true;
   if (record.lineStart) json.lineStart = true;

@@ -3298,10 +3298,12 @@
       "packs": {
         "fastMathLatex": "Indsætter, mens du skriver matematik: brøker, sænket skrift og potenser, græske bogstaver, operatorer og matricer. Udløserne følger opsætningen fra Gilles Castel.",
         "fastMathTypst": "De samme udløsere, skrevet til Typst. Det, Typst allerede gør selv, som a/b for en brøk, er udeladt.",
-        "paperStructure": "Figurer, underfigurer, booktabs-tabeller, ligninger, sætninger, beviser og algoritmer."
+        "paperStructure": "Figurer, underfigurer, booktabs-tabeller, ligninger, sætninger, beviser og algoritmer.",
+        "wrapText": "Omslutter markeret tekst: fremhævning, farve, anførselstegn, fodnoter, klammer med mere, plus infobokse og kodeceller til Quarto og Calepin."
       },
       "useOn": "Brug {{name}}",
       "importIntro": "Vælg en fil med kodestumper fra VS Code (.json eller .code-snippets). Den bliver sin egen samling, som du kan slå fra eller ændre.",
+      "importKeys": "En keybindings.json fra VS Code virker også og tager sine genveje med.",
       "dropHere": "Slip en fil med kodestumper her",
       "dropHint": "eller klik for at vælge en",
       "fileLabel": "Fil med kodestumper",
@@ -3357,6 +3359,9 @@
       "firesOnly": "Aktiveres kun",
       "wholeWord": "som et helt ord",
       "lineStart": "i starten af en linje",
+      "overSelection": "over markeret tekst",
+      "shortcut": "Genvej",
+      "shortcutHelp": "Indsætter den i editoren og omslutter markeret tekst. Tryk igen for at fjerne omslutningen.",
       "collection": "Samling",
       "keptSeparately": "Dine ændringer gemmes for sig, så opdateringer af {{collection}} stadig når frem til dig.",
       "body": "Tekst, den indsætter",
@@ -3395,6 +3400,7 @@
       "tryIt": {
         "title": "Prøv den",
         "howAuto": "Skriv {{trigger}}, så indsættes den.",
+        "howKeys": "Tryk på {{keys}}, med eller uden markeret tekst.",
         "howTab": "Skriv {{trigger}}, og tryk derefter Tab.",
         "howList": "Skriv {{trigger}}, tryk Ctrl+Space, og vælg den i listen.",
         "noTrigger": "Denne kodestump har ingen udløser. Indsæt den fra kommandopaletten med /snippets.",

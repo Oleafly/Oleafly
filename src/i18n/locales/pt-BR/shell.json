@@ -1891,8 +1891,10 @@
     "reset": "Redefinir"
   },
   "snippets": {
+    "title": "Trechos",
     "mySnippets": "Meus trechos",
     "saveAsSnippet": "Salvar como trecho…",
+    "wrapWith": "Envolver com",
     "autoNote": "{{trigger}} expandido. Desfazer ou Backspace devolve o gatilho.",
     "fastMathTip": "Com Fast math ativado, // escreve uma fração em modo matemático.",
     "turnOnFastMath": "Ativar Fast math",
@@ -1905,6 +1907,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Qualquer"
     },
@@ -1923,6 +1927,7 @@
       "count": "{{shown}} de {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Digite {{trigger}} para obter isto sem abrir a paleta.",
+      "learnKeys": "Pressione {{keys}} para obter isto sem abrir a paleta.",
       "noMatches": "Nenhum trecho corresponde."
     },
     "save": {
@@ -1932,6 +1937,7 @@
       "trigger": "Gatilho",
       "triggerPlaceholder": "rtab",
       "expands": "Expansão",
+      "shortcut": "Atalho",
       "found": "detectados na sua seleção",
       "fields": "Transformar em campos",
       "fieldsFound_one": "{{count}} encontrado",

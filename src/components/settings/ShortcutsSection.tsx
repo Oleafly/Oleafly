@@ -54,6 +54,16 @@ import {
 } from "@/store/editor-keymap";
 import { builtInLabel, chordBindings } from "@/lib/shortcut-owner";
 import { actionWithKeys } from "@/features/actions/key-bindings";
+import { snippetWithKeys } from "@/features/snippets/key-bindings";
+import { snippetName } from "@/features/snippets/records";
+
+/** The action or the snippet you gave these keys. */
+function ownKeysName(binding: ShortcutBinding): string {
+  const action = actionWithKeys(binding);
+  if (action) return action.name;
+  const snippet = snippetWithKeys(binding);
+  return snippet ? snippetName(snippet) : "";
+}
 
 function terminalKeyTaken(next: ShortcutBinding): TerminalChordAction | null {
   return terminalChordAction({ key: next.key, ...bindingModifiers(next) }, terminalPlatform());
@@ -90,7 +100,7 @@ function EditorKeyRows() {
     );
     if (editor) return actionLabel(editor.id);
     const [binding] = chordBindings(candidate);
-    return binding ? (actionWithKeys(binding)?.name ?? "") : "";
+    return binding ? ownKeysName(binding) : "";
   };
 
   const capture = (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -271,7 +281,7 @@ function ApplicationShortcutRow({
       );
     });
     if (builtIn) return builtInLabel(builtIn);
-    return scope === "notes" ? "" : (actionWithKeys(next)?.name ?? "");
+    return scope === "notes" ? "" : ownKeysName(next);
   };
 
   const capture = (event: React.KeyboardEvent<HTMLButtonElement>) => {

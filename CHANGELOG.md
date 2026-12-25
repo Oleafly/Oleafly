@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Snippets can have their own shortcuts, such as Shift+F1 or Ctrl+Alt+H. Select text and press one to wrap it in `\hl{}`, `\textcolor{red}{}`, `#highlight[]` or whatever the snippet writes, and press it again to take that off. With nothing selected, the cursor lands inside. Set a shortcut in Settings > Automation or while saving a selection as a snippet. It works in Code and Visual mode and with several selections, and snippets for different languages, or for text and math, can share one. (#674)
+- The Wrap text collection has ready-made snippets for selected text in LaTeX, Typst, Markdown, Quarto and Calepin: highlight, color, strikethrough, small caps, quotation marks, footnotes, block quotes, bold symbols, braces, callouts, code cells and more. Find them with Wrap with in the editor's context menu, with F9 or in the command palette, or give the ones you use a shortcut.
+- Macros and tags from TeXstudio and Texmaker keep their shortcuts when you import them, and wrap the selected text as they did there. A VS Code `keybindings.json` brings over the shortcuts that insert a snippet.
+- A snippet can be for Quarto or Calepin documents only.
 - Actions run your own commands from Oleafly. An action can start programs such as `makeglossaries`, `xindy` or `latexdiff`, run a script, recompile, insert a snippet or do several of these in a row, in LaTeX, Typst, Markdown, Quarto and Calepin projects. Press `F9` or the new button beside Recompile, give an action its own shortcut, type its word after `/`, or pin it to the editor toolbar. Actions can use the main file, the open file, the selected text and the build folder, ask for a value first, and run when you compile, save or open a project. (#671)
 - Import your user commands, tags and macros from Texmaker, TeXstudio and VS Code's LaTeX Workshop. Oleafly shows each command beside what it becomes, and a TeXstudio command you paste into an action is converted too.
 - The action output pane shares its place with the terminal and lists everything that ran, with the exact commands, what they printed, how long they took and their exit codes. Click a message such as `intro.tex:12:3` to open that line.
@@ -30,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Inserting a snippet from the command palette no longer deletes the selected text when the snippet has no `$SELECTION`. The text goes into its first empty field.
+- With nothing selected, a snippet such as `\hl{$SELECTION}` leaves the cursor between the braces instead of behind them.
+- Changing a snippet that wraps text as you type its letter over a selection no longer turns that off.
+- In the Visual editor for Markdown, a snippet from the command palette is inserted as formatted text and wraps the selection.
 - Closing the command palette with Escape puts the focus back where it was, so you can go on typing. Before, the next keys went nowhere.
 - Setting a shortcut in Settings no longer opens the command palette when you press its keys.
 - In lines that mix directions, brackets, table cells, options, amounts such as `50\%` and text after a `%` keep their order, and BibTeX fields with right-to-left values do too. Commands with Persian or Arabic names are no longer split after their first letter.

@@ -848,6 +848,7 @@
     },
     "snippets": {
       "inserted": "Lisätty: {{name}}",
+      "removed": "Poistettu: {{name}}",
       "field": {
         "position": "{{current}}/{{total}}",
         "next": "Seuraava",
@@ -971,14 +972,29 @@
         "integral": "Integraali",
         "partial": "Osittaisderivaatta",
         "equiv": "Ekvivalentti",
-        "degree": "Asteen merkki"
+        "degree": "Asteen merkki",
+        "highlight": "Korostus",
+        "color": "Tekstin väri",
+        "strike": "Yliviivaus",
+        "smallCaps": "Kapiteelit",
+        "quotes": "Lainausmerkit",
+        "footnote": "Alaviite",
+        "blockQuote": "Lohkolainaus",
+        "centered": "Keskitetty",
+        "frame": "Kehys",
+        "boldSymbol": "Lihavoitu symboli",
+        "underbrace": "Aaltosulje alla",
+        "overbrace": "Aaltosulje yllä",
+        "callout": "Huomiolaatikko",
+        "codeCell": "Koodisolu"
       },
       "packs": {
         "latexAt": "LaTeX-@-pikavalinnat",
         "latexSlash": "LaTeX-kauttaviivavalikko",
         "markdownSlash": "Markdown-kauttaviivavalikko",
         "typstSlash": "Typst-kauttaviivavalikko",
-        "paperStructure": "Artikkelin rakenne"
+        "paperStructure": "Artikkelin rakenne",
+        "wrapText": "Ympäröi teksti"
       }
     },
     "latex": {

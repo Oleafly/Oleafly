@@ -308,7 +308,9 @@
     "remove": "Quitar el atajo",
     "needsModifier": "Usa una tecla de función, o mantén Ctrl, Cmd o Alt y Shift con otra tecla.",
     "reserved": "El sistema o el editor necesitan esas teclas.",
-    "usedByAction": "{{name}} también usa estas teclas. Primero van tus propias acciones y luego la que esté más arriba en la lista."
+    "usedByAction": "{{name}} también usa estas teclas. Primero van tus propias acciones y luego la que esté más arriba en la lista.",
+    "usedBySnippet": "{{name}} también usa este atajo. Se ejecuta el que encaja con el texto del cursor, y los tuyos van primero.",
+    "replaces": "En el editor, esto sustituye a {{action}}."
   },
   "editor": {
     "name": "Nombre",
@@ -435,6 +437,7 @@
     "snippet": "Fragmento",
     "missing": "No instalado",
     "cannot": "Los scripts escritos para otro editor no se pueden convertir",
+    "keysTaken": "{{action}} ya usa {{keys}}",
     "note": "Los comandos pasan a ser acciones y las etiquetas, fragmentos. Ves cada comando antes de su primera ejecución.",
     "confirm_one": "Importar {{count}} elemento",
     "confirm_many": "Importar {{count}} elementos",

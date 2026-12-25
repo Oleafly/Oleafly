@@ -878,6 +878,7 @@
     },
     "snippets": {
       "inserted": "Вставлено: {{name}}",
+      "removed": "Прибрано: {{name}}",
       "field": {
         "position": "{{current}} з {{total}}",
         "next": "Далі",
@@ -1001,14 +1002,29 @@
         "integral": "Інтеграл",
         "partial": "Частинна похідна",
         "equiv": "Еквівалентно",
-        "degree": "Знак градуса"
+        "degree": "Знак градуса",
+        "highlight": "Виділення кольором",
+        "color": "Колір тексту",
+        "strike": "Закреслений",
+        "smallCaps": "Капітель",
+        "quotes": "Лапки",
+        "footnote": "Виноска",
+        "blockQuote": "Цитата блоком",
+        "centered": "По центру",
+        "frame": "Рамка",
+        "boldSymbol": "Напівжирний символ",
+        "underbrace": "Дужка знизу",
+        "overbrace": "Дужка зверху",
+        "callout": "Виноска",
+        "codeCell": "Комірка коду"
       },
       "packs": {
         "latexAt": "Скорочення @ для LaTeX",
         "latexSlash": "Меню скісної риски для LaTeX",
         "markdownSlash": "Меню скісної риски для Markdown",
         "typstSlash": "Меню скісної риски для Typst",
-        "paperStructure": "Структура статті"
+        "paperStructure": "Структура статті",
+        "wrapText": "Обгорнути текст"
       }
     },
     "latex": {

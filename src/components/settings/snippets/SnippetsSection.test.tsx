@@ -2,7 +2,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { buildLibrary, parseSnippetFile, type ParsedSnippetFile, type SnippetOverride, type SnippetProblem } from "@oleafly/snippets";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadNamespace } from "@/i18n";
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { openSnippetSettings } from "@/features/snippets/open-settings";
@@ -84,6 +85,8 @@ function navItem(name: RegExp) {
   return within(screen.getByRole("navigation", { name: copy.library.collections })).getByRole("button", { name });
 }
 
+beforeAll(() => loadNamespace("automation"));
+
 beforeEach(() => {
   Element.prototype.hasPointerCapture = vi.fn(() => false);
   Element.prototype.setPointerCapture = vi.fn();
@@ -99,6 +102,26 @@ afterEach(() => {
 });
 
 describe("Settings › Snippets", () => {
+  it("shows a shortcut as the trigger, and languages that don't fit as a number", () => {
+    const file = parseSnippetFile(
+      JSON.stringify({
+        both: { name: "Both ways", prefix: "bw", body: "x", keys: "Shift-F1", languages: ["latex", "typst"] },
+        keys: { name: "Shortcut only", body: "x", keys: "Mod-Alt-h", languages: ["latex", "typst", "quarto"] },
+        neither: { name: "Neither", body: "x", languages: ["calepin"] },
+      }),
+      "my-snippets",
+      "user",
+    );
+    useSnippetStore.setState({ status: "ready", files: [file], library: buildLibrary({ files: [file], disabledCollections: new Set(), overrides: [], disabledRegex: new Set() }) });
+    render(<SnippetsSection />);
+    const cells = screen.getAllByTestId("snippet-row").map((row) => within(row).getAllByRole("cell").slice(0, 3).map((cell) => cell.textContent));
+    expect(cells).toEqual([
+      ["bwShift+F1", "Both ways", "LaTeXTypst"],
+      ["Ctrl+Alt+H", "Shortcut only", "LaTeX+2"],
+      ["none", "Neither", "Calepin"],
+    ]);
+  });
+
   it("binds the four switches to the settings store and offers a reset once one changes", async () => {
     render(<SnippetsSection />);
     const auto = screen.getByRole("switch", { name: copy.switches.auto.label });

@@ -1856,8 +1856,10 @@
     "reset": "Reset"
   },
   "snippets": {
+    "title": "Snippets",
     "mySnippets": "My snippets",
     "saveAsSnippet": "Save as snippet…",
+    "wrapWith": "Wrap with",
     "autoNote": "Expanded {{trigger}}. Undo or Backspace gives it back.",
     "fastMathTip": "With Fast math on, // writes a fraction in math.",
     "turnOnFastMath": "Turn on Fast math",
@@ -1870,6 +1872,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Any"
     },
@@ -1888,6 +1892,7 @@
       "count": "{{shown}} of {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Type {{trigger}} to get this without opening the palette.",
+      "learnKeys": "Press {{keys}} to get this without opening the palette.",
       "noMatches": "No snippets match."
     },
     "save": {
@@ -1897,6 +1902,7 @@
       "trigger": "Trigger",
       "triggerPlaceholder": "rtab",
       "expands": "Expands",
+      "shortcut": "Shortcut",
       "found": "detected from your selection",
       "fields": "Make these into fields",
       "fieldsFound_one": "{{count}} found",

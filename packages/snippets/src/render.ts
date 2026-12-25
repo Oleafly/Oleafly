@@ -39,6 +39,8 @@ export interface Rendered {
   fields: FieldSpec[];
   mirrors: MirrorSpec[];
   exit: number;
+  /** Where the selected text ended up. */
+  selected: { from: number; to: number } | null;
 }
 
 const DATE_VARIABLES: Readonly<Record<string, string>> = {
@@ -178,6 +180,7 @@ class Emitter {
   readonly fields = new Map<number, FieldSpec>();
   readonly mirrors: MirrorSpec[] = [];
   readonly fieldTexts = new Map<number, string>();
+  selected: Rendered["selected"] = null;
 
   constructor(
     private readonly env: RenderEnv,
@@ -250,8 +253,10 @@ class Emitter {
         }
         case "variable": {
           const value = this.variable(node);
-          if (value && node.name === "SELECTION" && !node.regex) this.pushSelection(value);
-          else if (value) this.push(value);
+          if (value && node.name === "SELECTION" && !node.regex) {
+            this.pushSelection(value);
+            this.selected ??= { from, to: this.text.length };
+          } else if (value) this.push(value);
           else if (node.fallback.length > 0) this.emit(node.fallback);
           break;
         }
@@ -292,5 +297,6 @@ export function renderBody(nodes: BodyNode[], env: RenderEnv): Rendered {
     fields,
     mirrors: emitter.mirrors,
     exit: exitField ? exitField.ranges[0].from : emitter.text.length,
+    selected: emitter.selected,
   };
 }

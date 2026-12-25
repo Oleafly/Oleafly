@@ -101,6 +101,13 @@ Ctrl-Shift-Alt-C instead.
 The reference list is generated from `SHORTCUT_DEFINITIONS` in
 `src/store/shortcuts.ts`; it is the source of truth for labels and defaults.
 
+## Snippet and action shortcuts
+
+A snippet or an action can have a shortcut of its own, set in Settings >
+Automation. The shortcut reference lists them. A snippet's shortcut works while
+the cursor is in the document and can replace a fixed key of the editor. See
+[Snippets](Editor.md#snippets) and [Actions](Actions.md).
+
 ## Editor keys
 
 These live in the editor's own keymap rather than the shortcut store, so they

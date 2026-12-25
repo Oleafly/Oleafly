@@ -3268,10 +3268,12 @@
       "packs": {
         "fastMathLatex": "数式の中で、入力と同時に展開されます。分数、下付き文字とべき乗、ギリシャ文字、演算子、行列が対象です。トリガーは Gilles Castel の設定に倣っています。",
         "fastMathTypst": "同じトリガーを Typst 向けに書いたものです。分数の a/b のように、Typst が元からできることは含めていません。",
-        "paperStructure": "図、サブ図、booktabs の表、数式、定理、証明、アルゴリズム。"
+        "paperStructure": "図、サブ図、booktabs の表、数式、定理、証明、アルゴリズム。",
+        "wrapText": "選択したテキストをハイライト、色、引用符、脚注、波括弧などで囲みます。Quarto と Calepin 用のコールアウトとコードセルもあります。"
       },
       "useOn": "{{name}} を使う",
       "importIntro": "VS Code のスニペットファイル（.json または .code-snippets）を選んでください。独立したコレクションになり、オフにしたり変更したりできます。",
+      "importKeys": "VS Code の keybindings.json も使えます。ショートカットも取り込まれます。",
       "dropHere": "スニペットファイルをここにドロップ",
       "dropHint": "またはクリックしてファイルを選ぶ",
       "fileLabel": "スニペットファイル",
@@ -3325,6 +3327,9 @@
       "firesOnly": "次の場合だけ発動",
       "wholeWord": "独立した単語のとき",
       "lineStart": "行頭のとき",
+      "overSelection": "選択したテキストの上",
+      "shortcut": "ショートカット",
+      "shortcutHelp": "エディターに挿入し、選択したテキストを囲みます。もう一度押すと元に戻ります。",
       "collection": "コレクション",
       "keptSeparately": "変更は別に保存されるため、{{collection}} の更新も引き続き受け取れます。",
       "body": "挿入するテキスト",
@@ -3363,6 +3368,7 @@
       "tryIt": {
         "title": "試す",
         "howAuto": "{{trigger}} と入力すると展開されます。",
+        "howKeys": "テキストを選択していてもいなくても、{{keys}} を押せます。",
         "howTab": "{{trigger}} と入力して、Tab を押します。",
         "howList": "{{trigger}} と入力し、Ctrl+Space を押してリストから選びます。",
         "noTrigger": "このスニペットにはトリガーがありません。コマンドパレットで /snippets から挿入してください。",

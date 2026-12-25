@@ -3328,10 +3328,12 @@
       "packs": {
         "fastMathLatex": "Se extinde pe măsură ce tastezi în formule: fracții, indici și puteri, litere grecești, operatori și matrice. Declanșatoarele urmează configurația lui Gilles Castel.",
         "fastMathTypst": "Aceleași declanșatoare, scrise pentru Typst. Lasă deoparte ce face deja Typst, cum ar fi a/b pentru o fracție.",
-        "paperStructure": "Figuri, subfiguri, tabele booktabs, ecuații, teoreme, demonstrații și algoritmi."
+        "paperStructure": "Figuri, subfiguri, tabele booktabs, ecuații, teoreme, demonstrații și algoritmi.",
+        "wrapText": "Încadrează textul selectat: evidențiere, culoare, ghilimele, note de subsol, acolade și altele, plus casete și celule de cod pentru Quarto și Calepin."
       },
       "useOn": "Folosește {{name}}",
       "importIntro": "Alege un fișier de fragmente VS Code (.json sau .code-snippets). Devine o colecție separată, pe care o poți dezactiva sau modifica.",
+      "importKeys": "Merge și un keybindings.json din VS Code, care aduce și scurtăturile.",
       "dropHere": "Plasează aici un fișier de fragmente",
       "dropHint": "sau dă clic ca să alegi unul",
       "fileLabel": "Fișier de fragmente",
@@ -3389,6 +3391,9 @@
       "firesOnly": "Se declanșează doar",
       "wholeWord": "ca un cuvânt întreg",
       "lineStart": "la început de rând",
+      "overSelection": "peste text selectat",
+      "shortcut": "Scurtătură",
+      "shortcutHelp": "Îl inserează în editor și încadrează textul selectat. Apasă din nou ca să elimini încadrarea.",
       "collection": "Colecție",
       "keptSeparately": "Modificările tale sunt păstrate separat, așa că actualizările colecției {{collection}} ajung în continuare la tine.",
       "body": "Textul inserat",
@@ -3427,6 +3432,7 @@
       "tryIt": {
         "title": "Încearcă",
         "howAuto": "Tastează {{trigger}} și se extinde.",
+        "howKeys": "Apasă {{keys}}, cu sau fără text selectat.",
         "howTab": "Tastează {{trigger}}, apoi apasă Tab.",
         "howList": "Tastează {{trigger}}, apasă Ctrl+Space și alege-l din listă.",
         "noTrigger": "Acest fragment nu are declanșator. Inserează-l din paleta de comenzi cu /snippets.",

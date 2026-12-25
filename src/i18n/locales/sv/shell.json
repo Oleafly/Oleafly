@@ -1856,8 +1856,10 @@
     "reset": "Återställ"
   },
   "snippets": {
+    "title": "Kodsnuttar",
     "mySnippets": "Mina kodsnuttar",
     "saveAsSnippet": "Spara som kodsnutt…",
+    "wrapWith": "Omslut med",
     "autoNote": "{{trigger}} ersattes. Ångra eller Backspace ger tillbaka den.",
     "fastMathTip": "Med Fast math påslaget skriver // ett bråk i matematik.",
     "turnOnFastMath": "Slå på Fast math",
@@ -1870,6 +1872,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Alla"
     },
@@ -1888,6 +1892,7 @@
       "count": "{{shown}} av {{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Skriv {{trigger}} för att få den här utan att öppna paletten.",
+      "learnKeys": "Tryck på {{keys}} för att få den här utan att öppna paletten.",
       "noMatches": "Inga kodsnuttar matchar."
     },
     "save": {
@@ -1897,6 +1902,7 @@
       "trigger": "Utlösare",
       "triggerPlaceholder": "rtab",
       "expands": "Aktivering",
+      "shortcut": "Kortkommando",
       "found": "hittat i din markering",
       "fields": "Gör dessa till fält",
       "fieldsFound_one": "{{count}} hittades",

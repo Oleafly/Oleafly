@@ -1,5 +1,5 @@
 import { i18n } from "@/i18n";
-import { BUILT_IN_KEY_IDS, BUILT_IN_KEYS, type BuiltInKeyId, builtInKeyLabelId, builtInKeys } from "@/lib/built-in-keys";
+import { BUILT_IN_KEY_IDS, BUILT_IN_KEYS, type BuiltInKeyCategory, type BuiltInKeyId, type BuiltInKeyLanguage, builtInKeyLabelId, builtInKeys } from "@/lib/built-in-keys";
 import { parseKeyChord } from "@/lib/keyboard";
 import { EDITOR_KEY_DEFINITIONS, useEditorKeymapStore } from "@/store/editor-keymap";
 import { SHORTCUT_DEFINITIONS, type ShortcutBinding, sameShortcutBinding, useShortcutStore } from "@/store/shortcuts";
@@ -28,18 +28,30 @@ export function builtInLabel(id: BuiltInKeyId): string {
   return i18n.t(($) => $.settings.shortcuts.builtIn.labels[labelId]);
 }
 
-/** What already uses these keys in a project: an app shortcut, an editor key or a built-in one. */
-export function shortcutOwner(binding: ShortcutBinding): string | null {
+/** The app shortcut or the recorded editor key with these keys. Both can be changed in Settings. */
+export function changeableOwner(binding: ShortcutBinding, { terminal = true } = {}): string | null {
   const { bindings } = useShortcutStore.getState();
-  const app = SHORTCUT_DEFINITIONS.find(({ id, scope }) => scope !== "notes" && sameShortcutBinding(bindings[id], binding));
+  const app = SHORTCUT_DEFINITIONS.find(({ id, scope }) => scope !== "notes" && (terminal || scope !== "dock") && sameShortcutBinding(bindings[id], binding));
   if (app) return i18n.t(($) => $.settings.shortcuts.actions[app.id].label);
   const holds = (key: string) => chordBindings(key).some((own) => sameShortcutBinding(own, binding));
   const { keys } = useEditorKeymapStore.getState();
   const editor = EDITOR_KEY_DEFINITIONS.find(({ id }) => holds(keys[id]));
-  if (editor) return i18n.t(($) => $.settings.shortcuts.editorKeys.labels[editor.id]);
-  const builtIn = BUILT_IN_KEY_IDS.find((id) => {
-    const { category }: { category: string } = BUILT_IN_KEYS[id];
-    return category !== "notes" && builtInKeys(id).some(holds);
-  });
+  return editor ? i18n.t(($) => $.settings.shortcuts.editorKeys.labels[editor.id]) : null;
+}
+
+/** The fixed key of the editor, the PDF or a language with these keys. */
+export function builtInOwner(
+  binding: ShortcutBinding,
+  counts: (key: { category: BuiltInKeyCategory; languages?: readonly BuiltInKeyLanguage[] }) => boolean = ({ category }) => category !== "notes",
+): BuiltInKeyId | null {
+  const holds = (key: string) => chordBindings(key).some((own) => sameShortcutBinding(own, binding));
+  return BUILT_IN_KEY_IDS.find((id) => counts(BUILT_IN_KEYS[id]) && builtInKeys(id).some(holds)) ?? null;
+}
+
+/** What already uses these keys in a project: an app shortcut, an editor key or a built-in one. */
+export function shortcutOwner(binding: ShortcutBinding): string | null {
+  const changeable = changeableOwner(binding);
+  if (changeable !== null) return changeable;
+  const builtIn = builtInOwner(binding);
   return builtIn ? builtInLabel(builtIn) : null;
 }

@@ -304,7 +304,9 @@
     "remove": "移除快捷鍵",
     "needsModifier": "請使用功能鍵，或按住 Ctrl、Cmd，或同時按住 Alt 和 Shift，再按其他鍵。",
     "reserved": "系統或編輯器需要使用這些按鍵。",
-    "usedByAction": "{{name}} 也使用這些按鍵。你自己的動作優先，其次是清單中較前面的動作。"
+    "usedByAction": "{{name}} 也使用這些按鍵。你自己的動作優先，其次是清單中較前面的動作。",
+    "usedBySnippet": "{{name}} 也使用這個快捷鍵。會執行適合游標處文字的那個，你自己的優先。",
+    "replaces": "在編輯器中，它會取代{{action}}。"
   },
   "editor": {
     "name": "名稱",
@@ -425,6 +427,7 @@
     "snippet": "程式碼片段",
     "missing": "未安裝",
     "cannot": "為其他編輯器撰寫的指令碼無法轉換",
+    "keysTaken": "{{keys}} 已被{{action}}使用",
     "note": "指令會變成動作，標籤會變成程式碼片段。每個指令在首次執行前都會讓你查看。",
     "confirm_other": "匯入 {{count}} 個項目",
     "imported": "已匯入 {{actions}}和 {{snippets}}",

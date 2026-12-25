@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { bodyFromSelection, EXPANDS, type Expand, type FieldSuggestion, suggestFields } from "@oleafly/snippets";
 import { SnippetBodyEditor } from "@/components/settings/snippets/SnippetBodyEditor";
+import { SnippetKeysField } from "@/components/settings/snippets/SnippetKeysField";
 import { ToolSegmentedControl } from "@/components/tools/ToolWorkspace";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SectionHeading } from "@/components/ui/section-heading";
 import { describeError } from "@/lib/app-error";
 import { toast } from "@/lib/toast";
-import { draftRecord, newDraft, uniqueRecordId } from "./draft";
+import { draftRecord, draftScope, newDraft, uniqueRecordId } from "./draft";
 import { collectionName, expandLabel, languageLabel, placeLabel, userCollections } from "./records";
 import { type SnippetSelection, useSaveSnippetDialog } from "./save-dialog";
 import { useSnippetStore } from "./store";
@@ -34,6 +35,7 @@ function SaveSnippetForm({ selection, onClose }: Readonly<{ selection: SnippetSe
   );
   const [name, setName] = useState("");
   const [trigger, setTrigger] = useState("");
+  const [keys, setKeys] = useState("");
   const [expand, setExpand] = useState<Expand>("tab");
   const [collection, setCollection] = useState(collections[0]);
   const [attempted, setAttempted] = useState(false);
@@ -44,6 +46,7 @@ function SaveSnippetForm({ selection, onClose }: Readonly<{ selection: SnippetSe
     [selection.text, suggestions, chosen],
   );
   const bodyKey = selection.language ?? "default";
+  const scope = useMemo(() => draftScope({ ...newDraft(selection.language, collection), place: selection.place }), [collection, selection]);
 
   const toggle = (index: number, on: boolean) =>
     setChosen((current) => {
@@ -61,6 +64,7 @@ function SaveSnippetForm({ selection, onClose }: Readonly<{ selection: SnippetSe
       ...newDraft(selection.language, collection),
       name,
       trigger,
+      keys,
       expand,
       place: selection.place,
       bodies: { [bodyKey]: body },
@@ -105,14 +109,18 @@ function SaveSnippetForm({ selection, onClose }: Readonly<{ selection: SnippetSe
           />
         </Field>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium">{t(($) => $.shell.snippets.save.expands)}</span>
-        <ToolSegmentedControl
-          label={t(($) => $.shell.snippets.save.expands)}
-          value={expand}
-          options={EXPANDS.map((value) => ({ value, label: expandLabel(value) }))}
-          onChange={setExpand}
-        />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t(($) => $.shell.snippets.save.expands)}>
+          <ToolSegmentedControl
+            label={t(($) => $.shell.snippets.save.expands)}
+            value={expand}
+            options={EXPANDS.map((value) => ({ value, label: expandLabel(value) }))}
+            onChange={setExpand}
+          />
+        </Field>
+        <Field id={`${id}-keys`} label={t(($) => $.shell.snippets.save.shortcut)}>
+          <SnippetKeysField id={`${id}-keys`} value={keys} scope={scope} onChange={setKeys} />
+        </Field>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Badge variant="primaryGhost" size="sm">

@@ -12,9 +12,10 @@ import { KbdShortcut } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { insertSnippetAtCursor } from "@/features/snippets/insert-at-cursor";
-import { snippetLanguageForPath } from "@/features/snippets/language";
+import { snippetDialectForPath, snippetLanguageForPath } from "@/features/snippets/language";
 import { openSnippetSettings } from "@/features/snippets/open-settings";
 import { collectionName, snippetFits, snippetName } from "@/features/snippets/records";
+import { wrapsFirst } from "@/features/snippets/selection";
 import { useSnippetStore } from "@/features/snippets/store";
 import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
@@ -90,12 +91,12 @@ function SnippetRow({ record, onInsert }: Readonly<{ record: SnippetRecord; onIn
     <Command.Item value={`snippet:${record.collection}:${record.id}`} onSelect={onInsert} className={ROW}>
       <Braces aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       <span className="min-w-0 truncate">{snippetName(record)}</span>
-      {record.trigger ? <code className="ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{record.trigger}</code> : null}
+      {record.keys ? <KbdShortcut keys={record.keys} size="sm" className="ml-auto shrink-0 gap-0.5" /> : record.trigger ? <code className="ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{record.trigger}</code> : null}
     </Command.Item>
   );
 }
 
-function useFittingSnippets(query: string): SnippetRecord[] {
+function useFittingSnippets(query: string): readonly SnippetRecord[] {
   const records = useSnippetStore((state) => state.library.records);
   const activePath = useFilesStore((state) => state.activePath);
   useEffect(() => {
@@ -103,7 +104,8 @@ function useFittingSnippets(query: string): SnippetRecord[] {
   }, []);
   return useMemo(() => {
     const language = snippetLanguageForPath(activePath);
-    return records.filter((record) => record.regex === null && record.expand !== "auto" && snippetFits(record, language) && matchesWords(`${snippetName(record)} ${record.trigger ?? ""}`, query));
+    const dialect = snippetDialectForPath(activePath);
+    return wrapsFirst(records.filter((record) => record.regex === null && record.expand !== "auto" && snippetFits(record, language, dialect) && matchesWords(`${snippetName(record)} ${record.trigger ?? ""}`, query)));
   }, [activePath, query, records]);
 }
 

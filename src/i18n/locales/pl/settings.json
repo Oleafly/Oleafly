@@ -3358,10 +3358,12 @@
       "packs": {
         "fastMathLatex": "Rozwija się podczas pisania we wzorach: ułamki, indeksy dolne i potęgi, litery greckie, operatory i macierze. Wyzwalacze odpowiadają konfiguracji, której używał Gilles Castel.",
         "fastMathTypst": "Te same wyzwalacze, napisane dla Typst. Pomija to, co Typst robi już sam, na przykład a/b dla ułamka.",
-        "paperStructure": "Rysunki, podrysunki, tabele booktabs, wzory, twierdzenia, dowody i algorytmy."
+        "paperStructure": "Rysunki, podrysunki, tabele booktabs, wzory, twierdzenia, dowody i algorytmy.",
+        "wrapText": "Otacza zaznaczony tekst: wyróżnienie, kolor, cudzysłów, przypisy, klamry i inne, a także ramki i komórki kodu dla Quarto i Calepin."
       },
       "useOn": "Używaj pakietu {{name}}",
       "importIntro": "Wybierz plik fragmentów VS Code (.json lub .code-snippets). Stanie się osobną kolekcją, którą możesz wyłączyć lub zmienić.",
+      "importKeys": "Działa też keybindings.json z VS Code, razem ze skrótami.",
       "dropHere": "Upuść tutaj plik fragmentów",
       "dropHint": "lub kliknij, aby go wybrać",
       "fileLabel": "Plik fragmentów",
@@ -3421,6 +3423,9 @@
       "firesOnly": "Działa tylko",
       "wholeWord": "jako całe słowo",
       "lineStart": "na początku wiersza",
+      "overSelection": "na zaznaczonym tekście",
+      "shortcut": "Skrót",
+      "shortcutHelp": "Wstawia go w edytorze i otacza zaznaczony tekst. Naciśnij ponownie, aby to cofnąć.",
       "collection": "Kolekcja",
       "keptSeparately": "Twoje zmiany są przechowywane osobno, więc aktualizacje kolekcji {{collection}} nadal będą do Ciebie docierać.",
       "body": "Wstawiany tekst",
@@ -3459,6 +3464,7 @@
       "tryIt": {
         "title": "Wypróbuj",
         "howAuto": "Wpisz {{trigger}}, a fragment się rozwinie.",
+        "howKeys": "Naciśnij {{keys}}, z zaznaczonym tekstem lub bez.",
         "howTab": "Wpisz {{trigger}}, a potem naciśnij Tab.",
         "howList": "Wpisz {{trigger}}, naciśnij Ctrl+Space i wybierz fragment z listy.",
         "noTrigger": "Ten fragment nie ma wyzwalacza. Wstaw go z palety poleceń za pomocą /snippets.",

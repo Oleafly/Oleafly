@@ -1821,8 +1821,10 @@
     "reset": "Đặt lại"
   },
   "snippets": {
+    "title": "Đoạn mã",
     "mySnippets": "Đoạn mã của tôi",
     "saveAsSnippet": "Lưu thành đoạn mã…",
+    "wrapWith": "Bao quanh bằng",
     "autoNote": "Đã mở rộng {{trigger}}. Hoàn tác hoặc Backspace sẽ trả lại.",
     "fastMathTip": "Khi bật Fast math, // sẽ viết phân số trong toán.",
     "turnOnFastMath": "Bật Fast math",
@@ -1835,6 +1837,8 @@
       "latex": "LaTeX",
       "typst": "Typst",
       "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin",
       "bibtex": "BibTeX",
       "any": "Bất kỳ"
     },
@@ -1853,6 +1857,7 @@
       "count": "{{shown}}/{{total}}",
       "summary": "{{collection}} · {{where}} · {{expands}}",
       "learn": "Gõ {{trigger}} để có đoạn mã này mà không cần mở bảng lệnh.",
+      "learnKeys": "Nhấn {{keys}} để có đoạn mã này mà không cần mở bảng lệnh.",
       "noMatches": "Không có đoạn mã nào khớp."
     },
     "save": {
@@ -1862,6 +1867,7 @@
       "trigger": "Từ kích hoạt",
       "triggerPlaceholder": "rtab",
       "expands": "Cách mở rộng",
+      "shortcut": "Phím tắt",
       "found": "được nhận diện từ vùng chọn của bạn",
       "fields": "Biến những mục này thành trường",
       "fieldsFound_other": "Tìm thấy {{count}}",

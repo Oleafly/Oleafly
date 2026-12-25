@@ -306,7 +306,9 @@
     "remove": "Fjern hurtigtasten",
     "needsModifier": "Bruk en funksjonstast, eller hold inne Ctrl, Cmd eller Alt og Shift sammen med en annen tast.",
     "reserved": "Systemet eller editoren trenger de tastene.",
-    "usedByAction": "{{name}} bruker også disse tastene. Dine egne handlinger går først, deretter den som står høyest i listen."
+    "usedByAction": "{{name}} bruker også disse tastene. Dine egne handlinger går først, deretter den som står høyest i listen.",
+    "usedBySnippet": "{{name}} bruker også denne hurtigtasten. Den som passer til teksten ved markøren kjøres, og dine egne går først.",
+    "replaces": "I editoren tar dette plassen til {{action}}."
   },
   "editor": {
     "name": "Navn",
@@ -430,6 +432,7 @@
     "snippet": "Kodebit",
     "missing": "Ikke installert",
     "cannot": "Skript skrevet for en annen editor kan ikke konverteres",
+    "keysTaken": "{{keys}} brukes av {{action}}",
     "note": "Kommandoer blir til handlinger og tagger til kodebiter. Du ser hver kommando før den kjøres første gang.",
     "confirm_one": "Importer {{count}} element",
     "confirm_other": "Importer {{count}} elementer",

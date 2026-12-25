@@ -863,6 +863,7 @@
     },
     "snippets": {
       "inserted": "Fragmentul {{name}} a fost inserat",
+      "removed": "Fragmentul {{name}} a fost eliminat",
       "field": {
         "position": "{{current}} din {{total}}",
         "next": "Înainte",
@@ -986,14 +987,29 @@
         "integral": "Integrală",
         "partial": "Derivată parțială",
         "equiv": "Echivalent",
-        "degree": "Simbolul gradului"
+        "degree": "Simbolul gradului",
+        "highlight": "Evidențiat",
+        "color": "Culoarea textului",
+        "strike": "Tăiat",
+        "smallCaps": "Majuscule mici",
+        "quotes": "Ghilimele",
+        "footnote": "Notă de subsol",
+        "blockQuote": "Citat în bloc",
+        "centered": "Centrat",
+        "frame": "Chenar",
+        "boldSymbol": "Simbol aldin",
+        "underbrace": "Acoladă dedesubt",
+        "overbrace": "Acoladă deasupra",
+        "callout": "Casetă de evidențiere",
+        "codeCell": "Celulă de cod"
       },
       "packs": {
         "latexAt": "Scurtături @ pentru LaTeX",
         "latexSlash": "Meniu cu bară oblică pentru LaTeX",
         "markdownSlash": "Meniu cu bară oblică pentru Markdown",
         "typstSlash": "Meniu cu bară oblică pentru Typst",
-        "paperStructure": "Structura articolului"
+        "paperStructure": "Structura articolului",
+        "wrapText": "Încadrează text"
       }
     },
     "latex": {

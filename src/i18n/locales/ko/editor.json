@@ -833,6 +833,7 @@
     },
     "snippets": {
       "inserted": "{{name}}을(를) 삽입했습니다",
+      "removed": "{{name}}을(를) 제거했습니다",
       "field": {
         "position": "{{current}} / {{total}}",
         "next": "다음",
@@ -956,14 +957,29 @@
         "integral": "적분",
         "partial": "편미분",
         "equiv": "동치",
-        "degree": "도 기호"
+        "degree": "도 기호",
+        "highlight": "형광펜",
+        "color": "글자 색",
+        "strike": "취소선",
+        "smallCaps": "작은 대문자",
+        "quotes": "따옴표",
+        "footnote": "각주",
+        "blockQuote": "인용 블록",
+        "centered": "가운데 정렬",
+        "frame": "테두리",
+        "boldSymbol": "굵은 기호",
+        "underbrace": "아래 중괄호",
+        "overbrace": "위 중괄호",
+        "callout": "콜아웃",
+        "codeCell": "코드 셀"
       },
       "packs": {
         "latexAt": "LaTeX @ 단축키",
         "latexSlash": "LaTeX 슬래시 메뉴",
         "markdownSlash": "Markdown 슬래시 메뉴",
         "typstSlash": "Typst 슬래시 메뉴",
-        "paperStructure": "논문 구성"
+        "paperStructure": "논문 구성",
+        "wrapText": "텍스트 감싸기"
       }
     },
     "latex": {

@@ -3,12 +3,17 @@ import { useTranslation } from "react-i18next";
 import type { EditorView } from "@codemirror/view";
 import { ChevronDown, Copy, Power, Save, Trash2 } from "lucide-react";
 import {
+  DIALECT_LANGUAGE,
   escapeBodyText,
   EXPANDS,
+  isOneOf,
+  type LanguageName,
+  languageNames,
   type Place,
   type ProjectFieldKind,
   PROJECT_FIELD_KINDS,
-  SNIPPET_LANGUAGES,
+  readLanguageNames,
+  SNIPPET_DIALECTS,
   type SnippetLanguage,
   type SnippetRecord,
 } from "@oleafly/snippets";
@@ -30,6 +35,7 @@ import {
   type BodyKey,
   bodyKeys,
   draftRecord,
+  draftScope,
   nextFieldIndex,
   type SnippetClash,
   type SnippetDraft,
@@ -41,6 +47,7 @@ import { useSnippetStore } from "@/features/snippets/store";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { describeError } from "@/lib/app-error";
 import { SnippetBodyEditor } from "./SnippetBodyEditor";
+import { SnippetKeysField } from "./SnippetKeysField";
 import { SnippetTryIt } from "./SnippetTryIt";
 
 const WHERE = ["any", "text", "math", "code"] as const;
@@ -53,7 +60,7 @@ function variableText(name: (typeof VARIABLES)[number]): string {
   return format ? `\${${name}:${format}}` : `\${${name}}`;
 }
 
-const LANGUAGE_CHOICES: readonly (SnippetLanguage | "any")[] = [...SNIPPET_LANGUAGES, "any"];
+const LANGUAGE_CHOICES: readonly (LanguageName | "any")[] = ["latex", "typst", "calepin", "markdown", "quarto", "bibtex", "any"];
 const CLASH_NAMES = 3;
 const TRY_DELAY_MS = 250;
 const ANY_LANGUAGES: readonly SnippetLanguage[] = ["latex", "typst", "markdown"];
@@ -69,19 +76,27 @@ function whereOf(place: Place): Where {
   return isMathPlace(place) ? "math" : (place as Where);
 }
 
-function withLanguages(draft: SnippetDraft, languages: SnippetDraft["languages"]): SnippetDraft {
+type ChosenLanguages = Pick<SnippetDraft, "languages" | "dialects">;
+
+function withLanguages(draft: SnippetDraft, { languages, dialects }: ChosenLanguages): SnippetDraft {
   const carried = draft.bodies[bodyKeys(draft.languages)[0]] ?? "";
   const bodies = { ...draft.bodies };
   for (const key of bodyKeys(languages)) bodies[key] ??= carried;
-  return { ...draft, languages, bodies };
+  return { ...draft, languages, dialects, bodies };
 }
 
-function toggledLanguages(current: SnippetDraft["languages"], choice: SnippetLanguage | "any"): SnippetDraft["languages"] {
-  if (choice === "any") return "any";
-  if (current === "any") return [choice];
-  if (!current.includes(choice)) return SNIPPET_LANGUAGES.filter((language) => language === choice || current.includes(language));
-  const rest = current.filter((language) => language !== choice);
-  return rest.length > 0 ? rest : "any";
+const ANY_LANGUAGE: ChosenLanguages = { languages: "any", dialects: [] };
+
+/** A language and its dialect take each other's place: a snippet is for all of Markdown or for Quarto only. */
+function toggledLanguages(current: ChosenLanguages, choice: LanguageName | "any"): ChosenLanguages {
+  if (choice === "any") return ANY_LANGUAGE;
+  const names = languageNames(current);
+  const chosen: readonly LanguageName[] = names === "any" ? [] : names;
+  const replaces = (name: LanguageName) =>
+    (isOneOf(SNIPPET_DIALECTS, choice) && DIALECT_LANGUAGE[choice] === name) || (isOneOf(SNIPPET_DIALECTS, name) && DIALECT_LANGUAGE[name] === choice);
+  const rest = chosen.filter((name) => name !== choice && !replaces(name));
+  const next = chosen.includes(choice) ? rest : [...rest, choice];
+  return next.length > 0 ? readLanguageNames(next) : ANY_LANGUAGE;
 }
 
 function Help({ children }: Readonly<{ children: ReactNode }>) {
@@ -115,6 +130,8 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
   const collections = useMemo(() => userCollections(disk), [disk]);
   const name = draft.name.trim() || t(($) => $.settings.snippets.editor.newTitle);
   const trigger = draft.trigger.trim();
+  const pressedLanguages = languageNames(draft);
+  const keysScope = useMemo(() => draftScope(draft, base), [draft, base]);
   const update = (patch: Partial<SnippetDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const setBody = (key: BodyKey, text: string) =>
     setDraft((current) => ({ ...current, bodies: { ...current.bodies, [key]: text } }));
@@ -256,16 +273,18 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
             options={EXPANDS.map((value) => ({ value, label: t(($) => $.settings.snippets.editor.expandOptions[value]) }))}
             onChange={(expand) => update({ expand })}
           />
-          <Help>{t(($) => $.settings.snippets.editor.expandHelp[draft.expand], { trigger: trigger || t(($) => $.settings.snippets.editor.triggerPlaceholder) })}</Help>
+          {trigger || !draft.keys ? (
+            <Help>{t(($) => $.settings.snippets.editor.expandHelp[draft.expand], { trigger: trigger || t(($) => $.settings.snippets.editor.triggerPlaceholder) })}</Help>
+          ) : null}
         </Field>
         <Field label={t(($) => $.settings.snippets.editor.languages)}>
           <div className="flex flex-wrap gap-1.5">
             {LANGUAGE_CHOICES.map((language) => (
               <Chip
                 key={language}
-                pressed={draft.languages === "any" ? language === "any" : language !== "any" && draft.languages.includes(language)}
+                pressed={pressedLanguages === "any" ? language === "any" : language !== "any" && pressedLanguages.includes(language)}
                 onClick={() => {
-                  setDraft((current) => withLanguages(current, toggledLanguages(current.languages, language)));
+                  setDraft((current) => withLanguages(current, toggledLanguages(current, language)));
                 }}
               >
                 {languageLabel(language)}
@@ -302,6 +321,17 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
             <Checkbox id={`${id}-line`} checked={draft.lineStart} onCheckedChange={(checked) => update({ lineStart: checked === true })} />
             {t(($) => $.settings.snippets.editor.lineStart)}
           </label>
+          {draft.visual || (draft.expand === "auto" && [...trigger].length === 1 && !draft.regex) ? (
+            <label htmlFor={`${id}-visual`} className="flex cursor-pointer items-center gap-2 text-sm">
+              <Checkbox id={`${id}-visual`} checked={draft.visual} onCheckedChange={(checked) => update({ visual: checked === true })} />
+              {t(($) => $.settings.snippets.editor.overSelection)}
+            </label>
+          ) : null}
+        </Field>
+
+        <Field id={`${id}-keys`} label={t(($) => $.settings.snippets.editor.shortcut)}>
+          <SnippetKeysField id={`${id}-keys`} value={draft.keys} scope={keysScope} onChange={(keys) => update({ keys })} />
+          <Help>{t(($) => $.settings.snippets.editor.shortcutHelp)}</Help>
         </Field>
 
         <Field label={t(($) => $.settings.snippets.editor.collection)}>

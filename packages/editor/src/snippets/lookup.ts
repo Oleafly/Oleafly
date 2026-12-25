@@ -36,6 +36,7 @@ export function snippetLookup(state: EditorState, pos: number, typed = ""): Snip
       language,
       lineBefore: `${cut ? CUT_LINE : ""}${state.sliceDoc(start, pos)}${typed}`,
       typstVersion: port.typstVersion(),
+      dialect: port.dialect?.() ?? null,
     },
     offset: cut ? start - 1 : start,
   };

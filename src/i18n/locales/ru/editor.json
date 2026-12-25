@@ -878,6 +878,7 @@
     },
     "snippets": {
       "inserted": "Вставлено: {{name}}",
+      "removed": "Убрано: {{name}}",
       "field": {
         "position": "{{current}} из {{total}}",
         "next": "Далее",
@@ -1001,14 +1002,29 @@
         "integral": "Интеграл",
         "partial": "Частная производная",
         "equiv": "Эквивалентно",
-        "degree": "Знак градуса"
+        "degree": "Знак градуса",
+        "highlight": "Выделение цветом",
+        "color": "Цвет текста",
+        "strike": "Зачёркнутый",
+        "smallCaps": "Капитель",
+        "quotes": "Кавычки",
+        "footnote": "Сноска",
+        "blockQuote": "Цитата блоком",
+        "centered": "По центру",
+        "frame": "Рамка",
+        "boldSymbol": "Полужирный символ",
+        "underbrace": "Скобка снизу",
+        "overbrace": "Скобка сверху",
+        "callout": "Выноска",
+        "codeCell": "Ячейка кода"
       },
       "packs": {
         "latexAt": "Сокращения @ для LaTeX",
         "latexSlash": "Меню косой черты для LaTeX",
         "markdownSlash": "Меню косой черты для Markdown",
         "typstSlash": "Меню косой черты для Typst",
-        "paperStructure": "Структура статьи"
+        "paperStructure": "Структура статьи",
+        "wrapText": "Обернуть текст"
       }
     },
     "latex": {

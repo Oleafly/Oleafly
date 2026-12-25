@@ -306,7 +306,9 @@
     "remove": "Fjern genvejen",
     "needsModifier": "Brug en funktionstast, eller hold Ctrl, Cmd eller Alt og Shift nede med en anden tast.",
     "reserved": "Systemet eller editoren skal bruge de taster.",
-    "usedByAction": "{{name}} bruger også disse taster. Dine egne handlinger kommer først, derefter den, der står højest på listen."
+    "usedByAction": "{{name}} bruger også disse taster. Dine egne handlinger kommer først, derefter den, der står højest på listen.",
+    "usedBySnippet": "{{name}} bruger også denne genvej. Den, der passer til teksten ved markøren, kører, og dine egne kommer først.",
+    "replaces": "I editoren træder dette i stedet for {{action}}."
   },
   "editor": {
     "name": "Navn",
@@ -430,6 +432,7 @@
     "snippet": "Kodestump",
     "missing": "Ikke installeret",
     "cannot": "Scripts skrevet til en anden editor kan ikke konverteres",
+    "keysTaken": "{{keys}} bruges af {{action}}",
     "note": "Kommandoer bliver til handlinger, og tags bliver til kodestumper. Du ser hver kommando før dens første kørsel.",
     "confirm_one": "Importer {{count}} element",
     "confirm_other": "Importer {{count}} elementer",

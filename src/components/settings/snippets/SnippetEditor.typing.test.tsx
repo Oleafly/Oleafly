@@ -2,7 +2,8 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { buildLibrary, parseSnippetFile, type SnippetRecord } from "@oleafly/snippets";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { loadNamespace } from "@/i18n";
 
 const tried = vi.hoisted(() => [] as (SnippetRecord | null)[]);
 
@@ -24,6 +25,8 @@ const MINE = parseSnippetFile(
   "user",
 );
 const RTAB = MINE.records[0];
+
+beforeAll(() => loadNamespace("automation"));
 
 afterEach(() => {
   useSnippetStore.setState(initial, true);
