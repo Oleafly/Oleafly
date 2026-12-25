@@ -514,6 +514,8 @@ export function CommandPalette() {
     if (list || isPage(next)) {
       setPage({ id: entry.command.id, title: entry.label, choices: list ?? [], live: isPage(next) ? next : null });
       setQuery("");
+      // A click on the row takes the focus along.
+      inputRef.current?.focus();
       return;
     }
     entry.command.run(ctx);
