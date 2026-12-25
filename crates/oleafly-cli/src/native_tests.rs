@@ -3058,6 +3058,29 @@ fn shell_escape_notes_need_evidence_in_the_log() {
     assert!(errors.len() >= 2);
 }
 
+#[test]
+fn ifplatforms_load_notice_is_no_evidence_of_a_blocked_command() {
+    let project = TempDir::new().unwrap();
+    let workspace = workspace_for_engine(&project, Engine::Latexmk, Some("pdflatex"));
+    std::fs::write(
+        project.path().join("main.tex"),
+        "\\documentclass{tufte-handout}\n",
+    )
+    .unwrap();
+    let build = workspace.prepare_build().unwrap();
+    let original = "Package ifplatform Warning: \n    shell escape is disabled, so I can only detect \\ifwindows.\n\n! Undefined control sequence.\nl.4 Hello \\foo\n";
+    let mut log = original.to_string();
+    let mut errors = parse_errors(Engine::Latexmk, &log);
+    let before = errors.clone();
+    NativeCompiler::new(BuildTools::default()).explain_blocked_shell_escape(
+        &build,
+        &mut log,
+        &mut errors,
+    );
+    assert_eq!(log, original);
+    assert_eq!(errors, before);
+}
+
 fn explained_errors(source: &str, log: &str) -> Vec<BuildError> {
     let project = TempDir::new().unwrap();
     let workspace = workspace_for_engine(&project, Engine::Latexmk, Some("pdflatex"));

@@ -7,7 +7,8 @@ use crate::compile_log::{
     is_build_file, is_nullfont_missing_character, missing_character_key, LogCategory,
     LogDiagnostic, LogSeverity, MAX_MISSING_CHARACTER_DIAGNOSTICS,
 };
-use crate::tex_errors::{code_point, read_source_lines, CompileError};
+use crate::context::latex::mask_ignored;
+use crate::tex_errors::{code_point, read_source_lines, CompileError, NATBIB_NOT_AUTHOR_YEAR};
 
 const MAX_SOURCE_FILES: usize = 256;
 const MAX_ALL_SOURCE_BYTES: usize = 32 * 1024 * 1024;
@@ -385,6 +386,25 @@ impl Sources {
             })
             .collect()
     }
+
+    fn code_places(&self, needle: &str) -> Vec<Place> {
+        let first = needle.chars().next();
+        self.files
+            .iter()
+            .flat_map(|file| {
+                let chars: Vec<char> = file.lines.join("\n").chars().collect();
+                let masked: String = mask_ignored(&chars).into_iter().collect();
+                let masked: Vec<String> = masked.split('\n').map(str::to_owned).collect();
+                (0..file.lines.len()).filter_map(move |index| {
+                    let line = &file.lines[index];
+                    let shown = masked.get(index)?;
+                    let start = needles(code_part(line), needle)
+                        .find(|at| shown.chars().nth(line[..*at].chars().count()) == first)?;
+                    Some(file.place(index, start, start + needle.len()))
+                })
+            })
+            .collect()
+    }
 }
 
 fn error_text(message: &str) -> &str {
@@ -473,25 +493,30 @@ fn undefined_command(
     row: &LogDiagnostic,
     file: Option<&SourceFile>,
     sources: &Sources,
-) -> Option<Place> {
+) -> Option<Outcome> {
     let context = context_lines(row);
     let needle = last_command(context.first()?)?;
     if let (Some(file), Some(line)) = (file, row.line) {
+        let index = usize::try_from(line).ok()?.checked_sub(1)?;
         let here = file
-            .line(line)
-            .is_some_and(|text| find_needle(code_part(text), needle).is_some());
-        if here {
-            return None;
+            .lines
+            .get(index)
+            .map_or(0, |text| needles(code_part(text), needle).count());
+        if here > 0 {
+            return file
+                .found(index, needle, true)
+                .filter(|_| here == 1)
+                .map(Outcome::Mark);
         }
         let later = context
             .get(1)
             .filter(|rest| !rest.starts_with("l."))
             .map_or(0, |rest| needles(rest, needle).count());
         if let Some(place) = file.above(line, needle, later) {
-            return Some(place);
+            return Some(Outcome::Move(place));
         }
     }
-    only(sources.places(needle))
+    only(sources.places(needle)).map(Outcome::Move)
 }
 
 fn unescaped(text: &str, wanted: char) -> Vec<usize> {
@@ -626,7 +651,11 @@ fn only(mut places: Vec<Place>) -> Option<Place> {
 
 fn loaded_package(sources: &Sources, file: &str) -> Option<Place> {
     let name = Path::new(file).file_stem()?.to_str()?;
-    let loading = sources.places(name).into_iter().filter(|place| {
+    package_load(sources.places(name))
+}
+
+fn package_load(places: Vec<Place>) -> Option<Place> {
+    let loading = places.into_iter().filter(|place| {
         let head = &place.text[..place.start];
         let tail = &place.text[place.end..];
         LOADERS.iter().any(|command| head.contains(command))
@@ -794,7 +823,73 @@ enum Outcome {
     Move(Place),
     Unline,
     Unplace,
-    Damaged,
+    Damaged { left_over: bool },
+}
+
+fn bibliography_style(place: &Place) -> Option<&str> {
+    let rest = place.text[place.end..].trim_start().strip_prefix('{')?;
+    rest.split('}').next().map(str::trim)
+}
+
+fn numbered_bibitem(after: &str) -> bool {
+    let item = after.trim_start();
+    let Some(label) = item.strip_prefix('[') else {
+        return item.starts_with('{');
+    };
+    let label = label.split(']').next().unwrap_or_default();
+    !(label.contains('(')
+        || label.contains(", ")
+        || label.trim_start_matches('{').starts_with("\\protect"))
+}
+
+fn written_styles(aux: &[String]) -> impl Iterator<Item = &str> {
+    aux.iter()
+        .filter_map(|line| line.strip_prefix("\\bibstyle{")?.split('}').next())
+}
+
+fn natbib_reads_a_numbered_style(
+    folders: BuildFolders<'_>,
+    sources: &Sources,
+    row: &LogDiagnostic,
+    built: bool,
+    styles: &[Place],
+) -> bool {
+    let stem = row
+        .file
+        .as_deref()
+        .filter(|_| built)
+        .and_then(|name| Path::new(name).file_stem()?.to_str())
+        .unwrap_or(crate::engine_spec::ENTRY_STEM);
+    let read = |name: &str| read_source_lines(&folders.out_dir.join(name));
+    let Some(bbl) = read(&format!("{stem}.bbl")) else {
+        return sources
+            .code_places("\\bibitem")
+            .iter()
+            .any(|place| numbered_bibitem(&place.text[place.end..]));
+    };
+    let Some(aux) = read(&format!("{stem}.aux")) else {
+        return false;
+    };
+    let bbl = bbl.join("\n");
+    let numbered =
+        needles(&bbl, "\\bibitem").any(|at| numbered_bibitem(&bbl[at + "\\bibitem".len()..]));
+    let parts: Vec<Vec<String>> = aux
+        .iter()
+        .filter_map(|line| line.strip_prefix("\\@input{")?.split('}').next())
+        .filter(|part| {
+            part.ends_with(".aux") && !part.contains("..") && !Path::new(part).is_absolute()
+        })
+        .take(MAX_SOURCE_FILES)
+        .filter_map(read)
+        .collect();
+    let written: Vec<&str> = written_styles(&aux)
+        .chain(parts.iter().flat_map(|part| written_styles(part)))
+        .collect();
+    numbered
+        && (styles.is_empty()
+            || styles.iter().any(|place| {
+                bibliography_style(place).is_some_and(|style| written.contains(&style))
+            }))
 }
 
 fn place_error(
@@ -806,6 +901,15 @@ fn place_error(
     let text = error_text(&row.message);
     let named = row.file.as_deref().map(plain);
     let built = named.is_some_and(|name| sources.is_built(name));
+    if text == NATBIB_NOT_AUTHOR_YEAR {
+        let styles = sources.code_places("\\bibliographystyle");
+        if !natbib_reads_a_numbered_style(folders, sources, row, built, &styles) {
+            return Outcome::Damaged { left_over: true };
+        }
+        return only(styles)
+            .or_else(|| package_load(sources.code_places("natbib")))
+            .map_or(Outcome::Unplace, Outcome::Move);
+    }
     let file = named.filter(|_| !built).and_then(|name| sources.get(name));
     let moved = if let Some((command, to_the_end)) = scanned_command(text) {
         never_closed(sources, command, to_the_end, file.zip(row.line))
@@ -815,7 +919,10 @@ fn place_error(
     } else if text.starts_with(MISSING_DOLLAR) {
         file.and_then(|file| unclosed_dollar(row, file))
     } else if text.starts_with(UNDEFINED_COMMAND) {
-        undefined_command(row, file, sources)
+        if let Some(outcome) = undefined_command(row, file, sources) {
+            return outcome;
+        }
+        None
     } else {
         None
     };
@@ -831,7 +938,7 @@ fn place_error(
         return if name.ends_with(crate::engine_spec::ENTRY_TEX) {
             Outcome::Unplace
         } else {
-            Outcome::Damaged
+            Outcome::Damaged { left_over: false }
         };
     }
     match (file, named, row.line) {
@@ -1004,6 +1111,8 @@ fn tidy_cards(errors: &mut Vec<CompileError>) {
         seen.insert((
             error.file.clone(),
             error.line,
+            error.column,
+            error.end_column,
             error.message.clone(),
             error.kind.clone(),
             error.code.clone(),
@@ -1309,12 +1418,12 @@ impl Placing<'_> {
                 card.into_iter().for_each(|error| error.line = None);
             }
             Outcome::Unplace => unplace(&mut diagnostics[index], card),
-            Outcome::Damaged => {
+            Outcome::Damaged { left_over } => {
                 if self.row_echoed(diagnostics, index) || self.build_file_named.get() {
                     return true;
                 }
-                let written =
-                    written_by_this_compile(self.folders, self.before, &diagnostics[index]);
+                let written = !left_over
+                    && written_by_this_compile(self.folders, self.before, &diagnostics[index]);
                 unplace(&mut diagnostics[index], None);
                 if let Some(error) = card {
                     name_the_build_file(error, written);
@@ -1332,11 +1441,12 @@ impl Placing<'_> {
             Outcome::Mark(place) | Outcome::Move(place) => move_card(&mut errors[index], &place),
             Outcome::Unline => errors[index].line = None,
             Outcome::Unplace => unplace_card(&mut errors[index]),
-            Outcome::Damaged => {
+            Outcome::Damaged { left_over } => {
                 if self.card_echoed(errors, index) || self.build_file_named.get() {
                     return true;
                 }
-                let written = written_by_this_compile(self.folders, self.before, &row);
+                let written =
+                    !left_over && written_by_this_compile(self.folders, self.before, &row);
                 name_the_build_file(&mut errors[index], written);
                 self.build_file_named.set(true);
             }
@@ -1675,6 +1785,144 @@ mod tests {
             (errors[1].column, errors[1].end_column),
             (Some(37), Some(38))
         );
+    }
+
+    #[test]
+    fn each_command_on_one_line_keeps_its_own_card() {
+        let text = "The strongest gust of the month came at 03:40 on 14 March, when the anemometer on the church tower logged \\qty{23.6}{\\metre\\per\\second} from the south-west.";
+        let project = Project::new(&[("main.tex", &format!("{text}\n"))]);
+        let reads = [
+            "l.1 ...anemometer on the church tower logged \\qty",
+            "l.1 ... the church tower logged \\qty{23.6}{\\metre",
+            "l.1 ... church tower logged \\qty{23.6}{\\metre\\per",
+            "l.1 ... tower logged \\qty{23.6}{\\metre\\per\\second",
+        ];
+        let mut rows: Vec<_> = reads
+            .iter()
+            .map(|read| {
+                row(
+                    Some("./main.tex"),
+                    Some(1),
+                    &["! Undefined control sequence.", read],
+                )
+            })
+            .collect();
+        let mut errors: Vec<_> = reads
+            .iter()
+            .map(|read| CompileError {
+                log_excerpt: Some(format!("! Undefined control sequence.\n{read}")),
+                ..card(Some("main.tex"), Some(1), UNDEFINED)
+            })
+            .collect();
+        project.place("(./main.tex)", &mut errors, &mut rows);
+        assert_eq!(at(&rows), [(Some("./main.tex"), Some(1))]);
+        let commands: Vec<_> = errors.iter().map(|error| marked(error).3).collect();
+        assert_eq!(commands, ["\\qty", "\\metre", "\\per", "\\second"]);
+        for (error, command) in errors.iter().zip(commands) {
+            let excerpt = error.log_excerpt.as_deref().unwrap_or_default();
+            assert!(
+                excerpt.ends_with(command),
+                "{excerpt} does not end at {command}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_same_error_twice_at_one_place_is_one_card() {
+        let project = Project::new(&[(
+            "main.tex",
+            "\\begin{verbatim}\nx = \u{3bb}\n\\end{verbatim}\n",
+        )]);
+        let missing = "Missing character: There is no \u{3bb} (U+03BB) in font [lmmono8-regular]:.";
+        let bang = format!("! {missing}");
+        let context = [
+            bang.as_str(),
+            "\\leavevmode ->\\unhbox ",
+            "l.3 \\end{verbatim}",
+        ];
+        let mut rows = vec![
+            row(Some("./main.tex"), Some(3), &context),
+            row(Some("./main.tex"), Some(3), &context),
+        ];
+        let mut errors = vec![
+            card(Some("main.tex"), Some(3), missing),
+            card(Some("main.tex"), Some(3), missing),
+        ];
+        project.place("(./main.tex)", &mut errors, &mut rows);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+    }
+
+    #[test]
+    fn a_command_reported_twice_at_one_read_point_is_one_card() {
+        let project = Project::new(&[(
+            "main.tex",
+            "\\documentclass{article}\n\\begin{document}\n\\tableofcontents\n\\section{Bad \\undefinedtitle\\ title}\nText.\n\\begin{figure}\\caption{A \\capttypo\\ caption}\\end{figure}\n\\listoffigures\n\\end{document}\n",
+        )]);
+        let heading = "l.4 \\section{Bad \\undefinedtitle\\ title}";
+        let caption = "l.6 \\begin{figure}\\caption{A \\capttypo\\ caption}";
+        let reports = [
+            (4, "<argument> Bad \\undefinedtitle ", heading),
+            (
+                4,
+                "<argument> ...\\endcsname }\\fi Bad \\undefinedtitle ",
+                heading,
+            ),
+            (
+                6,
+                "<argument> ...dcsname }{\\ignorespaces A \\capttypo ",
+                caption,
+            ),
+            (
+                6,
+                "<argument> ...dcsname : \\ignorespaces A \\capttypo ",
+                caption,
+            ),
+        ];
+        let mut rows: Vec<_> = reports
+            .iter()
+            .map(|(line, argument, read)| {
+                row(
+                    Some("./main.tex"),
+                    Some(*line),
+                    &["! Undefined control sequence.", argument, read],
+                )
+            })
+            .collect();
+        let mut errors: Vec<_> = reports
+            .iter()
+            .map(|(line, _, _)| card(Some("main.tex"), Some(*line), UNDEFINED))
+            .collect();
+        project.place("(./main.tex)", &mut errors, &mut rows);
+        let lines: Vec<_> = errors.iter().map(|error| error.line).collect();
+        assert_eq!(lines, [Some(4), Some(6)], "{errors:?}");
+    }
+
+    #[test]
+    fn commands_read_at_one_point_inside_an_argument_keep_their_own_cards() {
+        let project =
+            Project::new(&[("main.tex", "Gust \\textbf{\\qtyy{23.6}{\\metree}} today.\n")]);
+        let read = "l.1 Gust \\textbf{\\qtyy{23.6}{\\metree}}";
+        let contexts = [
+            "<recently read> \\qtyy ",
+            "<argument> \\qtyy {23.6}{\\metree ",
+        ];
+        let mut rows: Vec<_> = contexts
+            .iter()
+            .map(|context| {
+                row(
+                    Some("./main.tex"),
+                    Some(1),
+                    &["! Undefined control sequence.", context, read],
+                )
+            })
+            .collect();
+        let mut errors: Vec<_> = contexts
+            .iter()
+            .map(|_| card(Some("main.tex"), Some(1), UNDEFINED))
+            .collect();
+        project.place("(./main.tex)", &mut errors, &mut rows);
+        let commands: Vec<_> = errors.iter().map(|error| marked(error).3).collect();
+        assert_eq!(commands, ["\\qtyy", "\\metree"], "{errors:?}");
     }
 
     #[test]
@@ -2676,6 +2924,298 @@ mod tests {
         let (mut errors, mut rows) = aux_error(aux, read);
         kept.place("(./main.tex)", &mut errors, &mut rows);
         assert_eq!(errors[0].code.as_deref(), Some(BUILD_FILE_DAMAGED_CODE));
+    }
+
+    const NATBIB_CODE: &str = "tex.explain.natbib_numbered_style";
+    const NATBIB_SOURCE: &str =
+        "\\usepackage[round]{natbib}\nSee \\citet{peng2011}.\n\\bibliographystyle{IEEEtran}\n";
+    const TECTONIC_NATBIB: &str = concat!(
+        "(_oleafly_entry.tex\n",
+        "L3 programming layer <2022-02-24> (main.tex (article.cls\n",
+        "Document Class: article 2021/10/04 v1.4n Standard LaTeX document class\n",
+        ") (_oleafly_entry.aux\n",
+        "\n",
+        "! Package natbib Error: Bibliography not compatible with author-year citations.\n",
+        "\n",
+        "(natbib)                Press <return> to continue in numerical citation style.\n",
+        "\n",
+        "\n",
+        "See the natbib package documentation for explanation.\n",
+        "Type  H <return>  for immediate help.\n",
+        " ...                                              \n",
+        "                                                  \n",
+        "l.83 ...mand\\NAT@force@numbers{}\\NAT@force@numbers\n",
+        "                                                  \n",
+        "Check the bibliography entries for non-compliant syntax,\n",
+        "or select author-year BibTeX style, e.g. plainnat\n",
+        "\n",
+        ")\n",
+    );
+    const PDFLATEX_NATBIB: &str = concat!(
+        "(./main.tex (/usr/local/texlive/2025/texmf-dist/tex/latex/base/article.cls\n",
+        "Document Class: article 2024/06/29 v1.4n Standard LaTeX document class\n",
+        ") (./build/_oleafly_entry.aux\n",
+        "\n",
+        "! Package natbib Error: Bibliography not compatible with author-year citations.\n",
+        "(natbib)                Press <return> to continue in numerical citation style.\n",
+        "\n",
+        "See the natbib package documentation for explanation.\n",
+        "Type  H <return>  for immediate help.\n",
+        " ...                                              \n",
+        "                                                  \n",
+        "l.2 ...mand\\NAT@force@numbers{}\\NAT@force@numbers\n",
+        "                                                  \n",
+        "Check the bibliography entries for non-compliant syntax,\n",
+        "or select author-year BibTeX style, e.g. plainnat\n",
+        "\n",
+        ")\n",
+    );
+
+    fn natbib_build(source: &str, style: &str, item: Option<&str>, written_now: bool) -> Project {
+        let mut project = Project::new(&[("main.tex", source)]);
+        let build = project.folder.path().join("build");
+        if written_now {
+            project.before = BuildBefore::take(&build);
+        }
+        let aux = format!(
+            "\\relax \n\\providecommand\\NAT@force@numbers{{}}\\NAT@force@numbers\n\\bibstyle{{{style}}}\n"
+        );
+        std::fs::write(build.join("_oleafly_entry.aux"), aux).unwrap();
+        if let Some(item) = item {
+            let bbl = format!(
+                "\\begin{{thebibliography}}{{1}}\n\n{item}\nR.~Peng.\n\\end{{thebibliography}}\n"
+            );
+            std::fs::write(build.join("_oleafly_entry.bbl"), bbl).unwrap();
+        }
+        project
+    }
+
+    fn natbib_cards(
+        project: &Project,
+        log: &str,
+        with_rows: bool,
+    ) -> (Vec<CompileError>, Vec<LogDiagnostic>) {
+        let mut errors = crate::tex_errors::parse_tex_log_errors(log);
+        let mut rows = if with_rows {
+            crate::compile_log::parse_latex_log(log, Some("main.tex"))
+        } else {
+            Vec::new()
+        };
+        project.place(log, &mut errors, &mut rows);
+        rows.retain(|row| row.severity == LogSeverity::Error);
+        (errors, rows)
+    }
+
+    fn marked(error: &CompileError) -> (Option<&str>, Option<u32>, Option<&str>, &str) {
+        let text = error.source_line.as_deref().unwrap_or_default();
+        let start = error.column.unwrap_or_default() as usize;
+        let end = error.end_column.unwrap_or_default() as usize;
+        (
+            error.code.as_deref(),
+            error.line,
+            error.file.as_deref(),
+            text.get(start.saturating_sub(1)..end.saturating_sub(1))
+                .unwrap_or_default(),
+        )
+    }
+
+    #[test]
+    fn a_numbered_style_under_author_year_natbib_points_at_the_style_line() {
+        let numbered = "\\bibitem{peng2011}";
+        for (log, written_now) in [(TECTONIC_NATBIB, false), (PDFLATEX_NATBIB, true)] {
+            let project = natbib_build(NATBIB_SOURCE, "IEEEtran", Some(numbered), written_now);
+            let (errors, rows) = natbib_cards(&project, log, true);
+            assert_eq!(at(&rows), [(Some("./main.tex"), Some(3))], "{log}");
+            assert_eq!(errors.len(), 1, "{errors:?}");
+            assert_eq!(
+                marked(&errors[0]),
+                (
+                    Some(NATBIB_CODE),
+                    Some(3),
+                    Some("main.tex"),
+                    "\\bibliographystyle"
+                )
+            );
+        }
+        let alpha = NATBIB_SOURCE.replace("IEEEtran", "alpha");
+        let project = natbib_build(&alpha, "alpha", Some("\\bibitem[Knu84]{knuth1984}"), true);
+        let (errors, _) = natbib_cards(&project, PDFLATEX_NATBIB, true);
+        assert_eq!(errors[0].code.as_deref(), Some(NATBIB_CODE));
+        assert_eq!(errors[0].line, Some(3));
+    }
+
+    #[test]
+    fn a_natbib_error_left_over_from_the_style_before_offers_a_fresh_build() {
+        let plainnat = NATBIB_SOURCE.replace("IEEEtran", "plainnat");
+        let apalike = NATBIB_SOURCE.replace("IEEEtran", "apalike");
+        let chicago = NATBIB_SOURCE.replace("IEEEtran", "chicago");
+        for (source, style, item) in [
+            (
+                &plainnat,
+                "plainnat",
+                Some("\\bibitem[Peng(2011)]{peng2011}"),
+            ),
+            (&plainnat, "IEEEtran", Some("\\bibitem{peng2011}")),
+            (&apalike, "apalike", Some("\\bibitem[Peng, 2011]{peng2011}")),
+            (
+                &chicago,
+                "chicago",
+                Some("\\bibitem[\\protect\\citeauthoryear{Peng}{Peng}{2011}]{peng2011}"),
+            ),
+            (
+                &plainnat,
+                "plainnat",
+                Some("\\providecommand{\\bibitem}{}\n\\bibitem[Peng(2011)]{peng2011}"),
+            ),
+            (&plainnat, "plainnat", None),
+        ] {
+            let project = natbib_build(source, style, item, true);
+            let (errors, rows) = natbib_cards(&project, PDFLATEX_NATBIB, true);
+            assert_eq!(at(&rows), [(None, None)]);
+            assert_eq!(errors.len(), 1, "{errors:?}");
+            assert_eq!(
+                (
+                    errors[0].file.as_deref(),
+                    errors[0].line,
+                    errors[0].code.as_deref()
+                ),
+                (None, None, Some(BUILD_FILE_DAMAGED_CODE)),
+                "{style} {item:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_natbib_card_with_no_row_or_no_style_line_is_never_left_on_an_aux_line() {
+        let numbered = Some("\\bibitem{peng2011}");
+        let project = natbib_build(NATBIB_SOURCE, "IEEEtran", numbered, false);
+        let (errors, _) = natbib_cards(&project, TECTONIC_NATBIB, false);
+        assert_eq!(
+            marked(&errors[0]),
+            (
+                Some(NATBIB_CODE),
+                Some(3),
+                Some("main.tex"),
+                "\\bibliographystyle"
+            )
+        );
+
+        let class_loads_natbib = "\\documentclass{elsarticle}\nSee \\citet{peng2011}.\n";
+        let project = natbib_build(class_loads_natbib, "elsarticle-num", numbered, false);
+        for with_rows in [true, false] {
+            let (errors, rows) = natbib_cards(&project, TECTONIC_NATBIB, with_rows);
+            assert!(rows
+                .iter()
+                .all(|row| row.file.is_none() && row.line.is_none()));
+            assert_eq!(
+                (
+                    errors[0].file.as_deref(),
+                    errors[0].line,
+                    errors[0].code.as_deref()
+                ),
+                (None, None, Some(NATBIB_CODE))
+            );
+        }
+
+        let loaded = "\\usepackage[round]{natbib}\nSee \\citet{peng2011}.\n";
+        let project = natbib_build(loaded, "elsarticle-num", numbered, false);
+        let (errors, _) = natbib_cards(&project, TECTONIC_NATBIB, false);
+        assert_eq!(
+            marked(&errors[0]),
+            (Some(NATBIB_CODE), Some(1), Some("main.tex"), "natbib")
+        );
+    }
+
+    #[test]
+    fn a_typed_bibliography_with_numbered_items_is_a_style_problem_too() {
+        let typed = |items: &str| {
+            format!("\\usepackage[round]{{natbib}}\nSee \\citet{{peng2011}}.\n\\begin{{thebibliography}}{{1}}\n{items}\n\\end{{thebibliography}}\n")
+        };
+        let project = natbib_build(
+            &typed("\\bibitem{peng2011} R. Peng."),
+            "plainnat",
+            None,
+            true,
+        );
+        let (errors, _) = natbib_cards(&project, PDFLATEX_NATBIB, true);
+        assert_eq!(
+            marked(&errors[0]),
+            (Some(NATBIB_CODE), Some(1), Some("main.tex"), "natbib")
+        );
+        for items in [
+            "\\bibitem[Peng(2011)]{peng2011} R. Peng.",
+            "\\begin{verbatim}\n\\bibitem{peng2011}\n\\end{verbatim}",
+        ] {
+            let project = natbib_build(&typed(items), "plainnat", None, true);
+            let (errors, _) = natbib_cards(&project, PDFLATEX_NATBIB, true);
+            assert_eq!(
+                errors[0].code.as_deref(),
+                Some(BUILD_FILE_DAMAGED_CODE),
+                "{items}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_style_chosen_in_an_included_file_is_read_from_its_own_aux() {
+        let project = Project::new(&[
+            (
+                "main.tex",
+                "\\usepackage[round]{natbib}\nSee \\citet{peng2011}.\n\\include{back}\n",
+            ),
+            (
+                "back.tex",
+                "\\bibliographystyle{IEEEtran}\n\\bibliography{refs}\n",
+            ),
+        ]);
+        let build = project.folder.path().join("build");
+        std::fs::write(
+            build.join("_oleafly_entry.aux"),
+            "\\relax \n\\@input{back.aux}\n\\providecommand\\NAT@force@numbers{}\\NAT@force@numbers\n",
+        )
+        .unwrap();
+        std::fs::write(
+            build.join("back.aux"),
+            "\\relax \n\\bibstyle{IEEEtran}\n\\bibdata{refs}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            build.join("_oleafly_entry.bbl"),
+            "\\begin{thebibliography}{1}\n\n\\bibitem{peng2011}\nR.~Peng.\n\\end{thebibliography}\n",
+        )
+        .unwrap();
+        let log = PDFLATEX_NATBIB.replace("(./main.tex (", "(./main.tex (./back.tex) (");
+        let (errors, _) = natbib_cards(&project, &log, true);
+        assert_eq!(
+            marked(&errors[0]),
+            (
+                Some(NATBIB_CODE),
+                Some(1),
+                Some("back.tex"),
+                "\\bibliographystyle"
+            )
+        );
+    }
+
+    #[test]
+    fn a_style_quoted_in_verbatim_text_is_not_the_one_in_use() {
+        let quoted = "\\usepackage[round]{natbib}\nSee \\citet{peng2011}.\n\\bibliographystyle{plainnat}\nType \\verb|\\bibliographystyle{IEEEtran}| for numbers.\n";
+        let project = natbib_build(quoted, "IEEEtran", Some("\\bibitem{peng2011}"), true);
+        let (errors, _) = natbib_cards(&project, PDFLATEX_NATBIB, true);
+        assert_eq!(errors[0].code.as_deref(), Some(BUILD_FILE_DAMAGED_CODE));
+
+        let example = "\\usepackage[round]{natbib}\nSee \\citet{peng2011}.\n\\bibliographystyle{IEEEtran}\n\\begin{verbatim}\n\\usepackage[numbers]{natbib}\n\\bibliographystyle{unsrtnat}\n\\end{verbatim}\n";
+        let project = natbib_build(example, "IEEEtran", Some("\\bibitem{peng2011}"), true);
+        let (errors, _) = natbib_cards(&project, PDFLATEX_NATBIB, true);
+        assert_eq!(
+            marked(&errors[0]),
+            (
+                Some(NATBIB_CODE),
+                Some(3),
+                Some("main.tex"),
+                "\\bibliographystyle"
+            )
+        );
     }
 
     #[test]

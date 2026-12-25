@@ -580,6 +580,9 @@ const INDEX_GAP_CODES: ReadonlySet<string> = new Set([
   "tex.glossary_needs_latexmk",
   "tex.glossary_resources_need_latexmk",
 ]);
+const CAPACITY_LOOP_CODE = "tex.explain.capacity_loop";
+const CAPACITY_MEMORY_CODE = "tex.explain.capacity_memory";
+const XETEX_ONLY_PACKAGE_LOAD = /\((?:[^()\s]*[\\/])?(?:xeCJK|xepersian|mathspec|zxjatype|xetexko)\.sty/;
 const JAPANESE_COMPILER_INSTALLABLE = "tex.japanese_compiler_installable";
 const T1_ENCODING_CODE = "tex.t1_fontenc_unicode_engine";
 const BUNDLED_FONT_CODE = "tex.font_in_bundle";
@@ -952,6 +955,10 @@ function onlyBundledFontErrors(errors: readonly CompileError[]): boolean {
   return fontErrors.length > 0 && fontErrors.every((error) => error.code === BUNDLED_FONT_CODE);
 }
 
+function loadsXetexOnlyPackage(log: string): boolean {
+  return XETEX_ONLY_PACKAGE_LOAD.test(log) && !log.includes("ctex-engine-xetex.def");
+}
+
 function maybeOfferEngineChoice(
   ctx: CompileApplyContext,
   log: string,
@@ -960,6 +967,7 @@ function maybeOfferEngineChoice(
 ): void {
   const files = useFilesStore.getState();
   if (ctx.crossFormat || files.engine.id !== "latex" || files.projectId !== ctx.projectId) return;
+  if (errors.some((error) => error.code === CAPACITY_LOOP_CODE)) return;
   const classified = classifyCompileFailure(log, { bundledEngine: true });
   if (ctx.offline && offlineCacheMiss(log, classified)) {
     reportOfflineCacheMiss(ctx, missingLatexFiles(log));
@@ -976,6 +984,10 @@ function maybeOfferEngineChoice(
       importCompatAction(finding.id) !== "retry-compile" &&
       !(finding.id === "fontspec" && bundledFontsOnly),
   );
+  if (errors.some((error) => error.code === CAPACITY_MEMORY_CODE)) {
+    if (loadsXetexOnlyPackage(log)) return;
+    engineFindings.unshift(importCompatFinding("tex-capacity"));
+  }
   const findings = engineGapFindings(ctx.projectId, engineFindings, errors);
   if (findings.length === 0 || engineHintDismissed(ctx.projectId, findings)) return;
   if (!offerForAttempt(ctx, { kind: "engine-gap", projectId: ctx.projectId, findings })) return;

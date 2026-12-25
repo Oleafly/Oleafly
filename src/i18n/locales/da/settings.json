@@ -1195,6 +1195,35 @@
         "label": "Bogopslag i visningen med to sider",
         "description": "Side 1 står alene til højre, derefter side 2 og 3, 4 og 5, som i en trykt bog. Slå det fra for at vise side 1 og 2 sammen."
       },
+      "sync": {
+        "title": "PDF i projektmappen",
+        "byDefault": {
+          "label": "Synkroniser PDF ved kompilering som standard",
+          "description": "Hvert projekt, du opretter eller importerer, gemmer sin PDF i projektmappen og opdaterer den efter hver vellykket kompilering. Du ændrer et enkelt projekt under Eksporter på forhåndsvisningens værktøjslinje."
+        },
+        "existing": {
+          "label": "Eksisterende projekter",
+          "checking": "Tjekker dine projekter…",
+          "none": "Du har ingen projekter endnu.",
+          "allOn": "Synkroniser PDF ved kompilering er slået til i alle projekter.",
+          "allOff": "Synkroniser PDF ved kompilering er slået fra i alle projekter.",
+          "some": "Slået til i {{enabled}} af {{total}} projekter.",
+          "turnOn": "Slå til for alle",
+          "turnOff": "Slå fra for alle",
+          "loadFailed": "Kunne ikke tjekke dine projekter.",
+          "saveFailed": "Kunne ikke ændre dine projekter.",
+          "failed": "Nogle projekter blev ikke ændret: {{names}}. Kontrollér, at deres mapper er tilgængelige, og prøv igen.",
+          "more": "{{names}} og {{number}} mere"
+        },
+        "confirmOn": {
+          "title": "Slå Synkroniser PDF ved kompilering til i alle projekter?",
+          "description": "Efter næste kompilering gemmer hvert projekt sin PDF i sin egen mappe. Det gælder også mapper, du har åbnet fra din computer. Du kan stadig slå det fra i et enkelt projekt."
+        },
+        "confirmOff": {
+          "title": "Slå Synkroniser PDF ved kompilering fra i alle projekter?",
+          "description": "Oleafly holder op med at opdatere PDF-filerne i dine projektmapper. PDF-filer, der allerede ligger der, bliver liggende."
+        }
+      },
       "html": {
         "title": "Forhåndsvisning af websider",
         "darkMode": {
@@ -3380,7 +3409,7 @@
     "keyRemoved": "API-nøglen til {{name}} er fjernet",
     "keySaveFailed": "API-nøglen til {{name}} kunne ikke gemmes.",
     "keySaved": "API-nøglen til {{name}} er gemt",
-    "providerDescription": "Automatisk bruger den første gemte nøgle i denne rækkefølge: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatisk bruger den første gemte nøgle i denne rækkefølge: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Udbyder til websøgning",
     "providerSaveFailed": "Udbyderen til websøgning kunne ikke ændres.",
     "title": "Websøgning"

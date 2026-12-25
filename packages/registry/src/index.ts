@@ -90,8 +90,23 @@ export function registerRailTab(tab: RailTabContribution): void {
   registry.railTabs.sort(byOrder);
 }
 
+let commandRunObserver: ((id: string) => void) | null = null;
+
+export function observeCommandRuns(observer: ((id: string) => void) | null): void {
+  commandRunObserver = observer;
+}
+
 export function registerCommand(cmd: CommandContribution): void {
-  registry.commands.push(cmd);
+  const run = cmd.run;
+  registry.commands.push({
+    ...cmd,
+    run: (ctx) => {
+      try {
+        commandRunObserver?.(cmd.id);
+      } catch {}
+      run(ctx);
+    },
+  });
   registry.commands.sort(byOrder);
 }
 

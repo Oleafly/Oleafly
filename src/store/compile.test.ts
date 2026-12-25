@@ -2002,14 +2002,14 @@ describe("compile log diagnostics", () => {
 
 type ToastActionMock = { label: string; onClick: () => void };
 
-function failedCompile(log: string): CompileResult {
+function failedCompile(log: string, errors: CompileError[] = []): CompileResult {
   return {
     ok: false,
     has_pdf: false,
     output_id: null,
     output_revision: null,
     log,
-    errors: [],
+    errors,
     synctex_path: null,
     out_dir: null,
     compile_time_ms: 1,
@@ -2422,8 +2422,8 @@ describe("bundled-engine compile failures", () => {
     useEnginePickerStore.setState({ open: false, source: "manual", findings: [] });
   });
 
-  function failWith(log: string) {
-    mocks.compileProject.mockResolvedValue(failedCompile(log));
+  function failWith(log: string, errors: CompileError[] = []) {
+    mocks.compileProject.mockResolvedValue(failedCompile(log, errors));
   }
 
   it("opens the engine picker for a Tectonic template failure the user compiled", async () => {
@@ -2500,6 +2500,115 @@ describe("bundled-engine compile failures", () => {
     await useCompileStore.getState().recompile();
     expect(mocks.projectCompatibilityFindings).toHaveBeenCalledWith(mocks.files.projectId);
     expect(useEnginePickerStore.getState().findings.map((f) => f.id)).toEqual(["minted"]);
+  });
+
+  const shellescNotice = [
+    "(shellesc.sty",
+    "Package: shellesc 2019/11/08 v1.0c unified shell escape interface for LaTeX",
+    "",
+    "",
+    "Package shellesc Warning: Shell escape disabled on input line 73.",
+    "",
+    ")",
+  ];
+
+  const capacityError = (code: string, store: string, line: number): CompileError => ({
+    line,
+    file: "main.tex",
+    message: `TeX capacity exceeded, sorry [${store}].`,
+    kind: "error",
+    explanation: null,
+    code,
+  });
+
+  const memoryFailure = [
+    ...shellescNotice,
+    "Runaway definition?",
+    String.raw`->\pgfsyssoftpath@movetotoken {0.0pt}{23.98615pt}\pgfsyssoftpath@linetotoken \E`,
+    "TC.",
+    "! TeX capacity exceeded, sorry [main memory size=5000000].",
+    String.raw`\pgfsyssoftpath@thepath ...tpath@linetotoken \ETC.`,
+    String.raw`l.9   \end{axis}`,
+    "No pages of output.",
+  ].join("\n");
+
+  it.each(["explicit", "automatic"] as const)(
+    "offers no engine for a command that calls itself in an %s compile",
+    async (origin) => {
+      mocks.projectCompatibilityFindings.mockReturnValue([importCompatFinding("fontspec")]);
+      failWith(
+        [
+          ...shellescNotice,
+          "! TeX capacity exceeded, sorry [input stack size=5000].",
+          String.raw`\station ->\station `,
+          String.raw`l.6 ... anemometer on the church tower at \station`,
+          "No pages of output.",
+        ].join("\n"),
+        [capacityError("tex.explain.capacity_loop", "input stack size=5000", 6)],
+      );
+      await useCompileStore.getState().recompile({ origin });
+      expect(useCompileStore.getState().status).toBe("error");
+      expect(useEnginePickerStore.getState().open).toBe(false);
+      expect(useCompileStore.getState().offer).toBeNull();
+    },
+  );
+
+  it("names the memory limit alone when the document fills the built-in engine's memory", async () => {
+    mocks.projectCompatibilityFindings.mockReturnValue([importCompatFinding("fontspec")]);
+    failWith(memoryFailure, [capacityError("tex.explain.capacity_memory", "main memory size=5000000", 9)]);
+    await useCompileStore.getState().recompile();
+    const picker = useEnginePickerStore.getState();
+    expect(picker.open).toBe(true);
+    expect(picker.source).toBe("compile-failure");
+    expect(picker.findings.map((f) => f.id)).toEqual(["tex-capacity"]);
+    expect(useCompileStore.getState().offer).toMatchObject({
+      kind: "engine-gap",
+      findings: [expect.objectContaining({ id: "tex-capacity" })],
+    });
+  });
+
+  it("offers no LuaLaTeX to a document that runs out of memory with a package only XeTeX runs", async () => {
+    const xeCJK = "(xeCJK.sty";
+    failWith([xeCJK, memoryFailure].join("\n"), [
+      capacityError("tex.explain.capacity_memory", "main memory size=5000000", 9),
+    ]);
+    await useCompileStore.getState().recompile();
+    expect(useEnginePickerStore.getState().open).toBe(false);
+    expect(useCompileStore.getState().offer).toBeNull();
+
+    failWith(["(ctex-engine-xetex.def", xeCJK, memoryFailure].join("\n"), [
+      capacityError("tex.explain.capacity_memory", "main memory size=5000000", 9),
+    ]);
+    await useCompileStore.getState().recompile();
+    expect(useEnginePickerStore.getState().findings.map((f) => f.id)).toEqual(["tex-capacity"]);
+  });
+
+  it("still says a package is not downloaded when an offline compile also runs out of memory", async () => {
+    mocks.settings.offline = true;
+    failWith("! LaTeX Error: File `pgfplots.sty' not found.", [
+      capacityError("tex.explain.capacity_memory", "main memory size=5000000", 9),
+    ]);
+    await useCompileStore.getState().recompile();
+    expect(useEnginePickerStore.getState().open).toBe(false);
+    expect(useCompileStore.getState().offer).toBeNull();
+    expect(mocks.errorUnique).toHaveBeenCalledOnce();
+    expect(mocks.errorUnique.mock.calls[0][1]).toContain("pgfplots.sty");
+  });
+
+  it("offers no engine for a typo in a document that loads shellesc", async () => {
+    failWith(
+      [
+        "Document Class: standalone 2018/03/26 v1.3a Class to compile TeX sub-files stan",
+        "dalone",
+        ...shellescNotice,
+        "! Undefined control sequence.",
+        String.raw`l.3 \foo`,
+        "No pages of output.",
+      ].join("\n"),
+    );
+    await useCompileStore.getState().recompile();
+    expect(useEnginePickerStore.getState().open).toBe(false);
+    expect(useCompileStore.getState().offer).toBeNull();
   });
 
   it("offers the engine choice for a known gap even when the package download failed", async () => {
@@ -2614,38 +2723,32 @@ describe("bundled-engine compile failures", () => {
   });
 
   it("does not send a bundled font named by family to the engine picker", async () => {
-    mocks.compileProject.mockResolvedValue({
-      ...failedCompile('! Package fontspec Error: The font "UnBatang" cannot be found.'),
-      errors: [
-        {
-          line: 4,
-          file: "main.tex",
-          message: 'Package fontspec Error: The font "UnBatang" cannot be found.',
-          kind: "error",
-          explanation: null,
-          code: "tex.font_in_bundle",
-          params: { font: "UnBatang", file: "UnBatang.ttf" },
-        },
-      ],
-    });
+    failWith('! Package fontspec Error: The font "UnBatang" cannot be found.', [
+      {
+        line: 4,
+        file: "main.tex",
+        message: 'Package fontspec Error: The font "UnBatang" cannot be found.',
+        kind: "error",
+        explanation: null,
+        code: "tex.font_in_bundle",
+        params: { font: "UnBatang", file: "UnBatang.ttf" },
+      },
+    ]);
     await useCompileStore.getState().recompile();
     expect(useEnginePickerStore.getState().open).toBe(false);
     expect(useCompileStore.getState().errors[0].explanation).toContain("UnBatang.ttf");
   });
 
   it("still offers the engine for a font that isn't in the bundle", async () => {
-    mocks.compileProject.mockResolvedValue({
-      ...failedCompile('! Package fontspec Error: The font "Comic Sans" cannot be found.'),
-      errors: [
-        {
-          line: 4,
-          file: "main.tex",
-          message: 'Package fontspec Error: The font "Comic Sans" cannot be found.',
-          kind: "error",
-          explanation: null,
-        },
-      ],
-    });
+    failWith('! Package fontspec Error: The font "Comic Sans" cannot be found.', [
+      {
+        line: 4,
+        file: "main.tex",
+        message: 'Package fontspec Error: The font "Comic Sans" cannot be found.',
+        kind: "error",
+        explanation: null,
+      },
+    ]);
     await useCompileStore.getState().recompile();
     expect(useEnginePickerStore.getState().findings.map((f) => f.id)).toEqual(["fontspec"]);
   });

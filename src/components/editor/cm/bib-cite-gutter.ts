@@ -12,6 +12,7 @@ import { badgeVariants } from "@/components/ui/badge";
 import { i18n } from "@/i18n";
 import { formatNumber } from "@/lib/intl";
 import { citationsByKey } from "@/lib/project-intelligence/selectors";
+import { bibEntrySpans } from "@/lib/zotero/bib-text";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
 
@@ -60,14 +61,7 @@ class CiteMarker extends GutterMarker {
   }
 }
 
-export interface BibEntryRange {
-  readonly from: number;
-  readonly to: number;
-  readonly first: number;
-  readonly last: number;
-}
-
-export function bibEntryRangeAt(doc: Text, pos: number): BibEntryRange | null {
+export function bibEntryRangeAt(doc: Text, pos: number): { readonly first: number; readonly last: number } | null {
   const at = doc.lineAt(pos).number;
   const here = doc.line(at).text;
   if (here.trim().startsWith("@") && bibEntryKey(here) === null) return null;
@@ -81,12 +75,23 @@ export function bibEntryRangeAt(doc: Text, pos: number): BibEntryRange | null {
   while (next < doc.lines && next - at < ENTRY_SCAN_LIMIT && !doc.line(next + 1).text.trim().startsWith("@")) next++;
   let last = next;
   while (last > first && doc.line(last).text.trim() === "") last--;
-  return {
-    from: doc.line(first).from,
-    to: next < doc.lines ? doc.line(next + 1).from : doc.length,
-    first,
-    last,
-  };
+  return { first, last };
+}
+
+export function bibEntryRemovalAt(doc: Text, pos: number, key: string): { from: number; to: number } | null {
+  const span = bibEntrySpans(doc.sliceString(pos))[0];
+  if (span?.from !== 0 || span.key !== key) return null;
+  const head = doc.lineAt(pos);
+  if (doc.sliceString(head.from, pos).trim() !== "") return null;
+  const end = pos + span.to;
+  const close = doc.lineAt(end);
+  if (doc.sliceString(end, close.to).trim() !== "") return { from: pos, to: end };
+  let next = close.number + 1;
+  while (next <= doc.lines && doc.line(next).text.trim() === "") next++;
+  if (next <= doc.lines) return { from: head.from, to: doc.line(next).from };
+  let previous = head.number - 1;
+  while (previous >= 1 && doc.line(previous).text.trim() === "") previous--;
+  return { from: previous < 1 ? 0 : doc.line(previous + 1).from, to: doc.length };
 }
 
 class BibCites {

@@ -127,6 +127,20 @@ fn every_engine_preview_has_a_supported_main_document() {
 }
 
 #[test]
+fn a_research_project_follows_the_pdf_sync_default() {
+    in_temporary_library(|projects| {
+        let synced = |engine| {
+            let (_, meta) = create(projects, engine);
+            meta.pdf_sync.is_some_and(|sync| sync.enabled)
+        };
+        assert!(!synced(ResearchDocumentEngine::Latex));
+        crate::config::set_pdf_sync_by_default(true).unwrap();
+        assert!(synced(ResearchDocumentEngine::Latex));
+        assert!(synced(ResearchDocumentEngine::Quarto));
+    });
+}
+
+#[test]
 fn every_engine_creates_exactly_the_previewed_tree() {
     in_temporary_library(|projects| {
         for engine in ENGINES {

@@ -1039,6 +1039,8 @@ interface SettingsState {
   setOpenInTree: (v: boolean) => void;
   hoverPreview: boolean;
   setHoverPreview: (v: boolean) => void;
+  pdfSyncByDefault: boolean;
+  setPdfSyncByDefault: (v: boolean) => void;
   chatFloating: boolean;
   setChatFloating: (v: boolean) => void;
   aiComposerHeight: number;
@@ -1347,6 +1349,7 @@ const PREF_DEFAULTS = {
   defaultView: "editor-only" as LayoutPreset,
   openInTree: true,
   hoverPreview: true,
+  pdfSyncByDefault: false,
   terminalOpen: false,
   terminalFontSize: 12,
   terminalFontFamily: DEFAULT_TERMINAL_FONT_FAMILY,
@@ -1481,6 +1484,7 @@ export const SECTION_SETTINGS = {
     defaultView: "oleafly.defaultView",
     openInTree: "oleafly.openInTree",
     hoverPreview: "oleafly.hoverPreview",
+    pdfSyncByDefault: "oleafly.pdfSyncByDefault",
     pdfReview: "oleafly.pdfReview",
     pdfBookSpreads: "oleafly.pdfBookSpreads",
     accentColor: "oleafly.accent",
@@ -1994,6 +1998,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
   setHoverPreview: (v) => {
     saveLs("oleafly.hoverPreview", v ? "1" : "0");
     set({ hoverPreview: v });
+  },
+  pdfSyncByDefault: ls("oleafly.pdfSyncByDefault", "0") === "1",
+  setPdfSyncByDefault: (v) => {
+    saveLs("oleafly.pdfSyncByDefault", v ? "1" : "0");
+    set({ pdfSyncByDefault: v });
   },
   chatFloating: ls("oleafly.ai.floating", "0") === "1",
   setChatFloating: (v) => {

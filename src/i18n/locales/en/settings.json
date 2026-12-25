@@ -1195,6 +1195,35 @@
         "label": "Book spreads in two-page view",
         "description": "Show page 1 on its own on the right, then pages 2 and 3, 4 and 5, as in a printed book. Turn it off to pair pages 1 and 2."
       },
+      "sync": {
+        "title": "PDF in the project folder",
+        "byDefault": {
+          "label": "Sync PDF on compiles by default",
+          "description": "Every project you create or import saves its PDF in the project folder and updates it after each successful compile. To change one project, use Export in the preview toolbar."
+        },
+        "existing": {
+          "label": "Existing projects",
+          "checking": "Checking your projects…",
+          "none": "You have no projects yet.",
+          "allOn": "Sync PDF on compiles is on in every project.",
+          "allOff": "Sync PDF on compiles is off in every project.",
+          "some": "On in {{enabled}} of {{total}} projects.",
+          "turnOn": "Turn on for all",
+          "turnOff": "Turn off for all",
+          "loadFailed": "Couldn't check your projects.",
+          "saveFailed": "Couldn't change your projects.",
+          "failed": "Some projects weren't changed: {{names}}. Check that their folders are available, then try again.",
+          "more": "{{names}} and {{number}} more"
+        },
+        "confirmOn": {
+          "title": "Turn on Sync PDF on compiles in every project?",
+          "description": "After its next compile, each project saves its PDF in its own folder. That includes folders you opened from your computer. You can still turn it off in any project."
+        },
+        "confirmOff": {
+          "title": "Turn off Sync PDF on compiles in every project?",
+          "description": "Oleafly stops updating the PDFs in your project folders. PDFs that are already there stay."
+        }
+      },
       "html": {
         "title": "Web page preview",
         "darkMode": {
@@ -3380,7 +3409,7 @@
     "keyRemoved": "{{name}} API key removed",
     "keySaveFailed": "Could not save the {{name}} API key.",
     "keySaved": "{{name}} API key saved",
-    "providerDescription": "Automatic uses the first saved key in this order: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatic uses the first saved key in this order: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Web search provider",
     "providerSaveFailed": "Could not change the web search provider.",
     "title": "Web search"

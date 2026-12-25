@@ -1185,6 +1185,35 @@
         "label": "雙頁檢視使用書籍跨頁",
         "description": "像印刷書籍一樣，第1頁單獨顯示在右側，之後是第2和3頁、第4和5頁。關閉後第1和2頁並排顯示。"
       },
+      "sync": {
+        "title": "專案資料夾中的 PDF",
+        "byDefault": {
+          "label": "預設在編譯時同步 PDF",
+          "description": "你建立或匯入的每個專案都會把 PDF 儲存到專案資料夾，並在每次編譯成功後更新。要變更單一專案，請使用預覽工具列中的「匯出」。"
+        },
+        "existing": {
+          "label": "現有專案",
+          "checking": "正在檢查你的專案…",
+          "none": "你還沒有專案。",
+          "allOn": "所有專案都已開啟「編譯時同步 PDF」。",
+          "allOff": "所有專案都已關閉「編譯時同步 PDF」。",
+          "some": "{{total}} 個專案中有 {{enabled}} 個已開啟。",
+          "turnOn": "全部開啟",
+          "turnOff": "全部關閉",
+          "loadFailed": "無法檢查你的專案。",
+          "saveFailed": "無法變更你的專案。",
+          "failed": "部分專案未變更：{{names}}。請確認這些專案的資料夾可用，然後再試一次。",
+          "more": "{{names}}等，另有 {{number}} 個"
+        },
+        "confirmOn": {
+          "title": "要在所有專案中開啟「編譯時同步 PDF」嗎？",
+          "description": "下次編譯後，每個專案都會把 PDF 儲存到自己的資料夾，也包括你從電腦開啟的資料夾。你仍可在任何專案中將其關閉。"
+        },
+        "confirmOff": {
+          "title": "要在所有專案中關閉「編譯時同步 PDF」嗎？",
+          "description": "Oleafly 將不再更新專案資料夾中的 PDF。已有的 PDF 會保留。"
+        }
+      },
       "html": {
         "title": "網頁預覽",
         "darkMode": {
@@ -3348,7 +3377,7 @@
     "keyRemoved": "{{name}} API 金鑰已移除",
     "keySaveFailed": "無法儲存 {{name}} API 金鑰。",
     "keySaved": "{{name}} API 金鑰已儲存",
-    "providerDescription": "自動模式會依 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel 的順序使用第一個已儲存的金鑰。",
+    "providerDescription": "自動模式會依 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl 的順序使用第一個已儲存的金鑰。",
     "providerLabel": "網頁搜尋供應商",
     "providerSaveFailed": "無法變更網頁搜尋供應商。",
     "title": "網頁搜尋"

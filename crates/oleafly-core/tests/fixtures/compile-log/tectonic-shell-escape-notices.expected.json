@@ -1,0 +1,174 @@
+{
+ "rootFile": "ifp.tex",
+ "diagnostics": [
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./shellesc.sty",
+   "line": 73,
+   "message": "Package shellesc: Shell escape disabled."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./pdftexcmds.sty",
+   "line": null,
+   "message": "Package pdftexcmds: \\pdf@primitive is available."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./pdftexcmds.sty",
+   "line": null,
+   "message": "Package pdftexcmds: \\pdf@ifprimitive is available."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./pdftexcmds.sty",
+   "line": null,
+   "message": "Package pdftexcmds: \\pdfdraftmode not found."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifplatform.sty",
+   "line": null,
+   "message": "Package ifplatform: \n    shell escape is disabled, so I can only detect \\ifwindows."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for OML/cmm/m/it."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for OMS/cmsy/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for OT1/cmr/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for T1/cmr/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for TS1/cmr/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Trying to load font information for TS1+cmr\n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for TU/lmr/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for OMX/cmex/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: Checking defaults for U/cmr/m/n."
+  },
+  {
+   "severity": "info",
+   "category": "info",
+   "file": "./ifp.tex",
+   "line": 3,
+   "message": "LaTeX Font: ... okay."
+  },
+  {
+   "severity": "error",
+   "category": "error",
+   "file": "./ifp.tex",
+   "line": 4,
+   "message": "Undefined control sequence.",
+   "errorContext": "! Undefined control sequence.\nl.4 Hello \\foo"
+  },
+  {
+   "severity": "error",
+   "category": "error",
+   "file": "./ifp.tex",
+   "line": null,
+   "message": "No pages of output."
+  }
+ ]
+}

@@ -92,6 +92,7 @@ import { projectLeaveAllowed } from "@/lib/project-leave-guards";
 import { diskHash } from "@/lib/disk-hash";
 import { createEmitter } from "@/lib/emitter";
 import { readProjectSourcesBatch } from "@/lib/project-sources";
+import { countUse } from "@/lib/app-usage";
 import {
   SharedConnectingError,
   sharedDocumentLive,
@@ -1377,6 +1378,7 @@ async function loadOpenedProject(
   ]);
   if (superseded()) return;
   const tree = listing.entries;
+  countUse(`project.${engine.state.engine.id}`);
   set({
     projectName: meta.name,
     projectKind: meta.kind ?? "",
@@ -1835,6 +1837,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
 
   openProject: (id, shouldContinue = () => true) => {
     if (opensInNotes(get().projects, id, useSettingsStore.getState().notes)) {
+      countUse("project.notes");
       useNotesViewStore.getState().request(id);
       useHomeViewStore.getState().goTo("notes");
       return Promise.resolve();

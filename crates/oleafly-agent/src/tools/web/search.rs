@@ -10,6 +10,7 @@ const KEENABLE_URL: &str = "https://api.keenable.ai/v1/search";
 const EXA_URL: &str = "https://api.exa.ai/search";
 const PERPLEXITY_URL: &str = "https://api.perplexity.ai/search";
 const PARALLEL_URL: &str = "https://api.parallel.ai/v1/search";
+const FIRECRAWL_URL: &str = "https://api.firecrawl.dev/v2/search";
 const SNIPPET_CHARS: usize = 500;
 
 fn text(value: &Value, key: &str) -> String {
@@ -137,6 +138,15 @@ pub(crate) fn parse_parallel(body: &Value) -> Vec<SearchHit> {
     })
 }
 
+pub(crate) fn parse_firecrawl(body: &Value) -> Vec<SearchHit> {
+    hits(body.pointer("/data/web"), |result| SearchHit {
+        title: text(result, "title"),
+        url: text(result, "url"),
+        snippet: clipped(text(result, "description")),
+        published: optional(result, "date"),
+    })
+}
+
 pub(crate) fn search_error(provider: &'static str, status: u16, _body: &str) -> WebError {
     WebError::Search {
         provider,
@@ -153,6 +163,7 @@ pub(crate) fn provider_name(key: &SearchKey) -> &'static str {
         SearchKey::Exa(_) => "Exa",
         SearchKey::Perplexity(_) => "Perplexity",
         SearchKey::Parallel(_) => "Parallel",
+        SearchKey::Firecrawl(_) => "Firecrawl",
     }
 }
 
@@ -227,6 +238,17 @@ fn request(
                 "advanced_settings": { "max_results": count },
                 "max_chars_total": count * SNIPPET_CHARS,
             })),
+        SearchKey::Firecrawl(token) => client
+            .api
+            .post(FIRECRAWL_URL)
+            .header("Authorization", sensitive(&format!("Bearer {token}"))?)
+            .json(&json!({
+                "query": query,
+                "limit": count,
+                "sources": ["web"],
+                "highlights": { "maxCharacters": SNIPPET_CHARS },
+                "origin": "oleafly",
+            })),
     })
 }
 
@@ -262,6 +284,7 @@ pub(crate) async fn search(
         SearchKey::Exa(_) => parse_exa(&value),
         SearchKey::Perplexity(_) => parse_perplexity(&value),
         SearchKey::Parallel(_) => parse_parallel(&value),
+        SearchKey::Firecrawl(_) => parse_firecrawl(&value),
     })
 }
 
@@ -334,6 +357,17 @@ mod tests {
         assert_eq!(parallel[0].title, "");
         assert_eq!(parallel[0].snippet, "first\nsecond");
         assert_eq!(parallel[0].published, None);
+        let firecrawl = parse_firecrawl(&json!({"success":true,"data":{"web":[
+            {"title":"Claude Shannon","url":"https://fc.org/a","description":"Information theory","date":"2026-01-04"},
+            {"title":"Undated","url":"https://fc.org/b","description":"No date"},
+            {"title":"No url","description":"ignored"}
+        ]}}));
+        assert_eq!(firecrawl.len(), 2);
+        assert_eq!(firecrawl[0].title, "Claude Shannon");
+        assert_eq!(firecrawl[0].url, "https://fc.org/a");
+        assert_eq!(firecrawl[0].snippet, "Information theory");
+        assert_eq!(firecrawl[0].published.as_deref(), Some("2026-01-04"));
+        assert_eq!(firecrawl[1].published, None);
     }
 
     #[test]
@@ -347,6 +381,11 @@ mod tests {
         let parallel =
             parse_parallel(&json!({"results":[{"url":"https://q.org","excerpts":[long]}]}));
         assert_eq!(parallel[0].snippet.chars().count(), SNIPPET_CHARS + 1);
+        let firecrawl = parse_firecrawl(
+            &json!({"success":true,"data":{"web":[{"title":"F","url":"https://fc.org","description": long}]}}),
+        );
+        assert_eq!(firecrawl[0].snippet.chars().count(), SNIPPET_CHARS + 1);
+        assert!(firecrawl[0].snippet.ends_with('…'));
         let short =
             parse_exa(&json!({"results":[{"title":"E","url":"https://e.org","text":"short"}]}));
         assert_eq!(short[0].snippet, "short");
@@ -371,6 +410,11 @@ mod tests {
                 "Authorization",
             ),
             (SearchKey::Parallel("k".into()), PARALLEL_URL, "x-api-key"),
+            (
+                SearchKey::Firecrawl("k".into()),
+                FIRECRAWL_URL,
+                "Authorization",
+            ),
         ] {
             let request = request(&client, "q", &key, 3).unwrap().build().unwrap();
             assert!(request.url().as_str().starts_with(url), "{}", request.url());
@@ -428,6 +472,29 @@ mod tests {
                 "max_chars_total": 5000
             })
         );
+        let fc_request = request(
+            &client,
+            "claude shannon",
+            &SearchKey::Firecrawl("fc-key".into()),
+            50,
+        )
+        .unwrap()
+        .build()
+        .unwrap();
+        assert_eq!(fc_request.headers()["Authorization"], "Bearer fc-key");
+        assert_eq!(
+            serde_json::from_slice::<Value>(
+                fc_request.body().and_then(reqwest::Body::as_bytes).unwrap()
+            )
+            .unwrap(),
+            json!({
+                "query": "claude shannon",
+                "limit": 10,
+                "sources": ["web"],
+                "highlights": {"maxCharacters": 500},
+                "origin": "oleafly"
+            })
+        );
     }
 
     #[test]
@@ -448,6 +515,10 @@ mod tests {
         assert_eq!(
             search_error("Keenable", 401, r#"{"code":"invalid_api_key"}"#).to_string(),
             "Keenable rejected the web search key."
+        );
+        assert_eq!(
+            search_error("Firecrawl", 401, r#"{"error":"Unauthorized: fc-secret"}"#).to_string(),
+            "Firecrawl rejected the web search key."
         );
     }
 }

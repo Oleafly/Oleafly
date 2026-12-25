@@ -1676,9 +1676,13 @@ fn cell_error(lines: &[String], index: &mut usize) -> CompileError {
     })
 }
 
-fn failure_line(line: &str) -> Option<CompileError> {
+fn failure_line(lines: &[String], index: usize) -> Option<CompileError> {
+    let line = lines[index].trim();
     if let Some(message) = line.strip_prefix("! ") {
-        return Some(error(message.trim()));
+        return Some(CompileError {
+            log_excerpt: oleafly_core::tex_errors::log_excerpt(lines, index),
+            ..error(message.trim())
+        });
     }
     // Quarto prints this bare, after the Python traceback, when the Python it
     // found has no Jupyter.
@@ -1823,7 +1827,8 @@ pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
             continue;
         }
         errors.extend(
-            failure_line(line).map(|found| with_jupyter_install_line(found, &lines, index)),
+            failure_line(&lines, index - 1)
+                .map(|found| with_jupyter_install_line(found, &lines, index)),
         );
     }
     if !missing.is_empty() {
@@ -2320,6 +2325,32 @@ mod tests {
         assert_eq!(
             errors[0].message,
             "LaTeX Error: File `fancy.sty' not found."
+        );
+        let log = "running xelatex - 1\n\u{1b}[31m! LaTeX Error: File `fancy.sty' not found.\u{1b}[39m\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\n! Emergency stop.\n<read *> \n         \nl.3 \\usepackage\n                {fancy}^^M\n";
+        let errors = parse_quarto_log(log);
+        let excerpt = errors[0].log_excerpt.as_deref().unwrap_or_default();
+        assert!(
+            excerpt.starts_with("! LaTeX Error: File `fancy.sty' not found.\n\nType X"),
+            "{excerpt:?}"
+        );
+        assert!(
+            excerpt.ends_with("l.3 \\usepackage\n                {fancy}^^M"),
+            "{excerpt:?}"
+        );
+    }
+
+    #[test]
+    fn an_r_error_printed_with_a_bang_quotes_its_lines_of_the_log() {
+        let errors = parse_quarto_log(
+            "processing file: main.qmd\n2/3 [unnamed-chunk-1]\nError in `library()`:\n! there is no package called 'praise'\nExecution halted\n",
+        );
+        let excerpts: Vec<_> = errors
+            .iter()
+            .filter_map(|error| error.log_excerpt.as_deref())
+            .collect();
+        assert_eq!(
+            excerpts,
+            ["! there is no package called 'praise'\nExecution halted"]
         );
     }
 

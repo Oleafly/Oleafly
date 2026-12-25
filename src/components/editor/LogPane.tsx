@@ -73,8 +73,6 @@ function inline(line: string): ReactNode[] {
   return out;
 }
 
-// Display only: TeX logs name every package file by its absolute path, so home
-// paths are shortened here while the copy buttons keep the real text.
 function LogText({ text }: Readonly<{ text: string }>) {
   const displayText = useDisplayText();
   const shown = useMemo(() => displayText(text), [displayText, text]);
@@ -180,40 +178,6 @@ function RawLogViewer({ log, jobName }: Readonly<{ log: string; jobName: string 
   );
 }
 
-const EXCERPT_LINES = 12;
-const NEWLINE = 10;
-const CARRIAGE_RETURN = 13;
-
-function lineStartOf(log: string, line: string): number {
-  for (let at = log.indexOf(line); at !== -1; at = log.indexOf(line, at + 1)) {
-    let before = at - 1;
-    while (before >= 0 && log.codePointAt(before) === CARRIAGE_RETURN) before--;
-    if (before >= 0 && log.codePointAt(before) !== NEWLINE) continue;
-    let after = at + line.length;
-    while (after < log.length && log.codePointAt(after) === CARRIAGE_RETURN) after++;
-    if (after === log.length || log.codePointAt(after) === NEWLINE) return at;
-  }
-  return -1;
-}
-
-function extractErrorExcerpt(log: string, message: string): string {
-  const start = lineStartOf(log, `! ${message}`);
-  if (start === -1) return "";
-  const excerpt: string[] = [];
-  let position = start;
-  while (excerpt.length < EXCERPT_LINES) {
-    const newline = log.indexOf("\n", position);
-    const end = newline === -1 ? log.length : newline;
-    const ln = log.slice(position, end).replaceAll("\r", "");
-    if (excerpt.length > 0 && ln.startsWith("!")) break;
-    excerpt.push(ln);
-    if (ln.trim() === "" && excerpt.length > 2) break;
-    if (newline === -1) break;
-    position = newline + 1;
-  }
-  return excerpt.join("\n").trimEnd();
-}
-
 type OpenLocation = (file: string | null, line: number, column?: number) => void;
 
 const LogNavigation = createContext<OpenLocation>(() => {});
@@ -264,13 +228,13 @@ function CopyCardButton({ text }: Readonly<{ text: () => string | Promise<string
   );
 }
 
-function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
+function ErrorCard({ err }: Readonly<{ err: CompileError }>) {
   const { t } = useTranslation(["common", "editor"]);
   const displayText = useDisplayText();
   const openLocation = useContext(LogNavigation);
   const recompileFromScratch = useContext(LogRecompile);
   const [expanded, setExpanded] = useState(true);
-  const excerpt = useMemo(() => extractErrorExcerpt(log, err.message), [log, err.message]);
+  const excerpt = err.log_excerpt ?? "";
   const details = hasErrorDetails(err);
   const collapsible = Boolean(excerpt) || details;
   const title = err.explanation ?? err.message;
@@ -691,8 +655,7 @@ export function LogPane() {
               <CompileLogSummary errors={problems.errors} warnings={problems.warnings} references={problems.references} />
             </Suspense>
           )}
-          {errors.length > 0 &&
-            errors.map((err) => <ErrorCard key={objectKey(err, "compile-error")} err={err} log={log} />)}
+          {errors.map((err) => <ErrorCard key={objectKey(err, "compile-error")} err={err} />)}
           {groups.cards.length > 0 && (
             <DiagnosticList items={groups.cards} scrollRef={scrollBoxRef} gap="cards" />
           )}

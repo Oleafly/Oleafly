@@ -1195,6 +1195,35 @@
         "label": "Bokoppslag i visningen med to sider",
         "description": "Side 1 står alene til høyre, deretter side 2 og 3, 4 og 5, som i en trykt bok. Slå det av for å vise side 1 og 2 sammen."
       },
+      "sync": {
+        "title": "PDF i prosjektmappen",
+        "byDefault": {
+          "label": "Synkroniser PDF ved kompilering som standard",
+          "description": "Hvert prosjekt du oppretter eller importerer, lagrer PDF-en sin i prosjektmappen og oppdaterer den etter hver vellykkede kompilering. Du endrer et enkelt prosjekt under Eksporter på verktøylinjen i forhåndsvisningen."
+        },
+        "existing": {
+          "label": "Eksisterende prosjekter",
+          "checking": "Sjekker prosjektene dine…",
+          "none": "Du har ingen prosjekter ennå.",
+          "allOn": "Synkroniser PDF ved kompilering er på i alle prosjekter.",
+          "allOff": "Synkroniser PDF ved kompilering er av i alle prosjekter.",
+          "some": "På i {{enabled}} av {{total}} prosjekter.",
+          "turnOn": "Slå på for alle",
+          "turnOff": "Slå av for alle",
+          "loadFailed": "Kunne ikke sjekke prosjektene dine.",
+          "saveFailed": "Kunne ikke endre prosjektene dine.",
+          "failed": "Noen prosjekter ble ikke endret: {{names}}. Kontroller at mappene deres er tilgjengelige, og prøv igjen.",
+          "more": "{{names}} og {{number}} til"
+        },
+        "confirmOn": {
+          "title": "Slå på Synkroniser PDF ved kompilering i alle prosjekter?",
+          "description": "Etter neste kompilering lagrer hvert prosjekt PDF-en sin i sin egen mappe. Det gjelder også mapper du har åpnet fra datamaskinen. Du kan fortsatt slå det av i et enkelt prosjekt."
+        },
+        "confirmOff": {
+          "title": "Slå av Synkroniser PDF ved kompilering i alle prosjekter?",
+          "description": "Oleafly slutter å oppdatere PDF-ene i prosjektmappene dine. PDF-er som allerede ligger der, blir liggende."
+        }
+      },
       "html": {
         "title": "Forhåndsvisning av nettsider",
         "darkMode": {
@@ -3380,7 +3409,7 @@
     "keyRemoved": "API-nøkkelen for {{name}} er fjernet",
     "keySaveFailed": "Kunne ikke lagre API-nøkkelen for {{name}}.",
     "keySaved": "API-nøkkelen for {{name}} er lagret",
-    "providerDescription": "Automatisk bruker den første lagrede nøkkelen i denne rekkefølgen: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatisk bruker den første lagrede nøkkelen i denne rekkefølgen: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Leverandør for nettsøk",
     "providerSaveFailed": "Kunne ikke endre leverandøren for nettsøk.",
     "title": "Nettsøk"

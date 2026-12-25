@@ -238,6 +238,7 @@ describe("LogPane", () => {
           message: "Undefined control sequence.",
           kind: "error",
           explanation: "LaTeX does not recognize this command.",
+          log_excerpt: "! Undefined control sequence.\nl.42 \\notacommand",
         },
       ],
     });

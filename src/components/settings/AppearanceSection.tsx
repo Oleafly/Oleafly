@@ -79,6 +79,7 @@ import { THEME_ICONS, THEME_PREFERENCES, themePreferenceLabel } from "@/componen
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { SettingsGroup } from "@/components/settings/AppearanceControls";
+import { PdfSyncSettings } from "@/components/settings/PdfSyncSettings";
 import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
 import { TerminalBehaviorRows } from "@/components/settings/TerminalBehaviorRows";
 import { SystemFontSettingsRow } from "@/components/settings/SystemFontPicker";
@@ -1460,6 +1461,7 @@ function PdfPreviewTab() {
         checked={pdfBookSpreads}
         onChange={setPdfBookSpreads}
       />
+      <PdfSyncSettings />
       <SettingsGroup title={t(($) => $.settings.appearance.preview.html.title)}>
         <SettingsRow
           testId="settings-row-html-dark-mode"

@@ -661,21 +661,7 @@ pub async fn checkpoint_restore(
         project_id.clone(),
         Some(expected_generation),
         move |project_root| {
-            let _active = ActiveRestore::acquire(&restore_project_id);
-            let store = require_existing_store(&restore_project_id)?;
-            let location = crate::project_location::locate(&restore_project_id)?;
-            match location.kind {
-                ProjectKind::Library => restore_checkpoint_into(
-                    &store,
-                    &root,
-                    project_root,
-                    &location.private_state_dir(),
-                    RestoreFault::None,
-                )?,
-                ProjectKind::Linked => {
-                    restore_linked_checkpoint_into(&store, &root, &location, RestoreFault::None)?
-                }
-            }
+            restore_project_checkpoint(&restore_project_id, &root, project_root)?;
             Ok(((), true))
         },
     )
@@ -690,6 +676,34 @@ pub async fn checkpoint_restore(
         true,
         Some(mutation.generation),
     )
+}
+
+pub(crate) fn restore_project_checkpoint(
+    project_id: &str,
+    root: &SnapshotRoot,
+    project_root: &Path,
+) -> Result<(), String> {
+    let _active = ActiveRestore::acquire(project_id);
+    let store = require_existing_store(project_id)?;
+    let location = crate::project_location::locate(project_id)?;
+    match location.kind {
+        ProjectKind::Library => restore_checkpoint_into(
+            &store,
+            root,
+            project_root,
+            &location.private_state_dir(),
+            RestoreFault::None,
+        )?,
+        ProjectKind::Linked => {
+            restore_linked_checkpoint_into(&store, root, &location, RestoreFault::None)?
+        }
+    }
+    if let Err(error) = crate::pdf_sync::note_restored(project_id, root) {
+        let _ = crate::project::append_app_log(format!(
+            "Could not record that {project_id} was restored to {root}: {error}"
+        ));
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

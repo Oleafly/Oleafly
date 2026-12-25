@@ -602,18 +602,30 @@ fn the_first_saved_search_key_wins_and_keenable_comes_last() {
         Some(SearchKey::Perplexity("px".into()))
     );
     assert_eq!(
-        pick(&[("parallel", "pl")]),
+        pick(&[("parallel", "pl"), ("firecrawl", "fc")]),
         Some(SearchKey::Parallel("pl".into()))
+    );
+    assert_eq!(
+        pick(&[("firecrawl", " fc_k ")]),
+        Some(SearchKey::Firecrawl("fc_k".into()))
     );
 }
 
 #[test]
 fn a_chosen_search_provider_wins_while_its_key_is_saved() {
-    let saved = HashMap::from([("tavily", "t"), ("keenable", " keen_k ")]);
+    let saved = HashMap::from([
+        ("tavily", "t"),
+        ("keenable", " keen_k "),
+        ("firecrawl", " fc_k "),
+    ]);
     let pick = |chosen| SearchKey::from_connectors(chosen, |id| saved.get(id).copied());
     assert_eq!(
         pick(Some("keenable")),
         Some(SearchKey::Keenable("keen_k".into()))
+    );
+    assert_eq!(
+        pick(Some("firecrawl")),
+        Some(SearchKey::Firecrawl("fc_k".into()))
     );
     assert_eq!(pick(None), Some(SearchKey::Tavily("t".into())));
     assert_eq!(
@@ -622,6 +634,7 @@ fn a_chosen_search_provider_wins_while_its_key_is_saved() {
     );
     assert_eq!(pick(Some("bing")), Some(SearchKey::Tavily("t".into())));
     assert!(SearchKey::is_connector("keenable"));
+    assert!(SearchKey::is_connector("firecrawl"));
     assert!(!SearchKey::is_connector("bing"));
 }
 

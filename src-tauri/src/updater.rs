@@ -536,6 +536,7 @@ pub async fn install_update<R: Runtime>(
         return Err("No window is open to save your work before the update.".into());
     }
     wait_for_saved(saved, ready, SETTLEMENT_TIMEOUT, SAVE_TIMEOUT).await?;
+    crate::app_usage::before_in_app_update();
     tauri::async_runtime::spawn_blocking(move || downloaded.update.install(&downloaded.bytes))
         .await
         .map_err(|error| error.to_string())?

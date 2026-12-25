@@ -41,11 +41,11 @@ check "a notes helper file is not a spec" no "$(notes e2e/tests/123-notes-artifa
 check "the Notes flag spec starts with Notes off" no "$(notes e2e/tests/126-notes-flag.spec.ts)"
 check "the Notes flag spec with a line filter starts with Notes off too" no "$(notes e2e/tests/126-notes-flag.spec.ts:12)"
 
-check "ordinary specs turn live collaboration and Notes off and reset the app zoom so none leaks between specs" \
-  '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.liveCollaboration":"0","oleafly.notes":"0","oleafly.appZoom":null,"oleafly.preview.detached.*":null}' \
+check "ordinary specs turn live collaboration and Notes off and reset the app zoom and the PDF sync default so none leaks between specs" \
+  '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.liveCollaboration":"0","oleafly.notes":"0","oleafly.appZoom":null,"oleafly.pdfSyncByDefault":null,"oleafly.preview.detached.*":null}' \
   "$(e2e_launch_seed_for e2e/tests/21-library.spec.ts)"
 check "a run without a spec keeps live collaboration and Notes off" \
-  '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.liveCollaboration":"0","oleafly.notes":"0","oleafly.appZoom":null,"oleafly.preview.detached.*":null}' \
+  '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.liveCollaboration":"0","oleafly.notes":"0","oleafly.appZoom":null,"oleafly.pdfSyncByDefault":null,"oleafly.preview.detached.*":null}' \
   "$(e2e_launch_seed_for "")"
 
 launch_values() {

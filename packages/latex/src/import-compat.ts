@@ -5,6 +5,7 @@ export type ImportCompatLevel = "info" | "warning" | "blocker";
 export type ImportCompatAction =
   | "switch-to-latexmk"
   | "switch-to-pdflatex"
+  | "switch-to-lualatex"
   | "install-after-switch"
   | "retry-compile";
 
@@ -127,6 +128,14 @@ export const IMPORT_COMPAT_CATALOG = {
       "Oleafly could not download TeX packages from its mirror, so the compile never reached your document. Check your connection and compile again. The download picks up where it stopped.",
     latexmkFixes: false,
   },
+  "tex-capacity": {
+    action: "switch-to-lualatex",
+    level: "blocker",
+    title: "The document needs more memory than the built-in engine has",
+    detail:
+      "The built-in engine has a fixed amount of memory, and this document fills it. LuaLaTeX from a TeX distribution on your computer takes more memory as it needs it.",
+    latexmkFixes: true,
+  },
 } as const satisfies Record<
   string,
   {
@@ -161,8 +170,22 @@ export function importCompatAction(id: string): ImportCompatAction {
     : "switch-to-latexmk";
 }
 
-export function needsPdflatexFinding(id: string): boolean {
-  return importCompatAction(id) === "switch-to-pdflatex";
+const LATEXMK_FLAVOR_ACTIONS = [
+  ["switch-to-pdflatex", "pdflatex"],
+  ["switch-to-lualatex", "lualatex"],
+] as const;
+
+const PDFTEX_ENGINE_FINDINGS: ReadonlySet<string> = new Set(["pdftex-only", "cjk-pdftex-package"]);
+
+export function latexmkFlavorFor(
+  findings: readonly Pick<ImportCompatFinding, "id">[],
+): (typeof LATEXMK_FLAVOR_ACTIONS)[number][1] | null {
+  const ids = findings.map((finding) => finding.id);
+  if (ids.includes("tex-capacity") && !ids.some((id) => PDFTEX_ENGINE_FINDINGS.has(id))) {
+    return "lualatex";
+  }
+  const actions = new Set(ids.map(importCompatAction));
+  return LATEXMK_FLAVOR_ACTIONS.find(([action]) => actions.has(action))?.[1] ?? null;
 }
 
 const SHELL_ESCAPE_FINDINGS: ReadonlySet<string> = new Set(["minted", "pythontex", "shell-escape"]);
@@ -326,11 +349,18 @@ function matchesMinted(log: string): boolean {
   );
 }
 
-function matchesShellEscape(log: string): boolean {
+const SHELL_ESCAPE_LOAD_NOTICES = [
+  "Package shellesc Warning: Shell escape disabled",
+  "shell escape is disabled, so I can only detect",
+];
+
+function matchesShellEscape(fullLog: string): boolean {
+  const log = SHELL_ESCAPE_LOAD_NOTICES.reduce((text, notice) => text.replaceAll(notice, ""), fullLog);
   return (
     log.includes("-shell-escape") ||
     log.includes("shell escape is disabled") ||
     log.includes("Shell escape disabled") ||
+    log.includes("didn't enable `shell escape'") ||
     log.includes(String.raw`\write18 disabled`) ||
     log.includes("runsystem(")
   );

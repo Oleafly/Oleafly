@@ -53,6 +53,8 @@ import type {
   BackendProtocolInfo,
   ChatSearchHit,
   CheckpointFileSummary,
+  PdfSyncApplied,
+  PdfSyncProjects,
   PdfSyncStatus,
   CheckpointIntegrity,
   CheckpointPublicationOutcome,
@@ -198,6 +200,11 @@ export interface BrowserCookieImportSummary {
 
 export const reloadViews = () => invoke<void>("reload_views");
 
+export const appUsageRecord = (counts: Record<string, number>, activeS: number) =>
+  invoke<void>("app_usage_record", { counts, activeS });
+
+export const appUsageCatalog = (keys: string[]) => invoke<void>("app_usage_catalog", { keys });
+
 export const detectBrowserCookieSources = () =>
   invoke<BrowserCookieSource[]>("detect_browser_cookie_sources");
 
@@ -303,6 +310,14 @@ export const pdfSyncStatus = (projectId: string) =>
 
 export const pdfSyncSet = (projectId: string, enabled: boolean, outputId: string | null, page = false) =>
   invoke<PdfSyncStatus>("pdf_sync_set", { projectId, enabled, outputId, ...(page ? { page } : {}) });
+
+export const pdfSyncSetDefault = (enabled: boolean) =>
+  invoke<void>("pdf_sync_set_default", { enabled });
+
+export const pdfSyncProjects = () => invoke<PdfSyncProjects>("pdf_sync_projects");
+
+export const pdfSyncApplyToProjects = (enabled: boolean) =>
+  invoke<PdfSyncApplied>("pdf_sync_apply_to_projects", { enabled });
 
 export const pdfSyncNoteSaved = (projectId: string, path: string) =>
   invoke<void>("pdf_sync_note_saved", { projectId, path });

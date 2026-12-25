@@ -39,6 +39,10 @@ const bibEmptyPrefix = "Empty `thebibliography' environment";
 const biblatexRerunBiber = "Package biblatex Warning: Please (re)run Biber on the file:";
 const biberRerunMessage =
   "Bibliography needs Biber (biblatex). If citations stay undefined, check the Biber messages in this log.";
+const shellEscapeNotices = [
+  "Package shellesc: Shell escape disabled",
+  "Package ifplatform: shell escape is disabled",
+];
 const oleaflyBiberModeA = "[Oleafly] Biber was not found (mode A)";
 const oleaflyBiberModeB = "[Oleafly] Biber/biblatex version mismatch (mode B)";
 const oleaflyBiberGap = "[Oleafly] Bibliography needs Biber";
@@ -131,8 +135,17 @@ function unwrapWarning(entry: MutableEntry) {
   }
 }
 
+function isShellEscapeNotice(text: string): boolean {
+  const words = text.split(/\s+/).filter(Boolean).join(" ");
+  return shellEscapeNotices.some((notice) => words.startsWith(notice));
+}
+
 function finalize(entry: MutableEntry): LogDiagnostic {
   unwrapWarning(entry);
+  if (entry.category === "package-warning" && isShellEscapeNotice(entry.text)) {
+    entry.severity = "info";
+    entry.category = "info";
+  }
   const context = entry.contextLines?.join("\n").trimEnd();
   return {
     severity: entry.severity,

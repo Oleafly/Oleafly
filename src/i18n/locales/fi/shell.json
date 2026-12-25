@@ -641,6 +641,7 @@
     "descriptionTexMissing": "Tämä projekti kääntyy nyt latexmkillä, eikä tämä kone voi vielä ajaa sitä. Oleafly voi asentaa TinyTeXin puolestasi tai voit palata sisäänrakennettuun Tectonic-moottoriin.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX latexmkin kautta",
       "pdflatexViaLatexmk": "pdfLaTeX latexmkin kautta"
     },
     "findingNotes": {
@@ -700,6 +701,10 @@
       "shell-escape": {
         "title": "Shell escape -komennot",
         "detail": "Lähdekoodi käyttää komentoa \\write18 tai muuta shell escape -toimintoa. Vaihda järjestelmän LaTeXiin ja salli ulkoiset komennot tällä koneella vain, jos luotat jokaiseen projektin tiedostoon ja tarvittavat työkalut on asennettu."
+      },
+      "tex-capacity": {
+        "title": "Dokumentti tarvitsee enemmän muistia kuin sisäänrakennetussa moottorissa on",
+        "detail": "Sisäänrakennetussa moottorissa on kiinteä määrä muistia, ja tämä dokumentti täyttää sen. Koneellasi olevan TeX-jakelun LuaLaTeX ottaa lisää muistia sitä mukaa kuin tarvitsee."
       }
     },
     "recommended": "Suositus",
@@ -713,8 +718,10 @@
     "systemTex": {
       "found": "Tältä koneelta löytyi TeX-jakelu. Järjestelmän TeX voi lukea käyttäjätunnuksesi ulottuvilla olevia paikallisia tiedostoja, joten käytä sitä vain projekteissa, joihin luotat. TeX Live ajaa silti oman sallittujen listansa apuohjelmat, kuten EPS-muunnoksen.",
       "missing": "Tältä koneelta ei löytynyt TeX-jakelua ({{names}}).",
+      "switchLualatex": "Vaihda LuaLaTeXiin ja käännä uudelleen",
       "switchPdflatex": "Vaihda pdfLaTeXiin ja käännä uudelleen",
       "title": "Käytä järjestelmän LaTeXia (latexmk)",
+      "titleLualatex": "Käytä LuaLaTeXia järjestelmän LaTeXissa (latexmk)",
       "titlePdflatex": "Käytä pdfLaTeXia järjestelmän LaTeXissa (latexmk)",
       "use": "Käytä järjestelmän LaTeXia"
     },

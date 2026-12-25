@@ -13,6 +13,10 @@ pub(crate) const MISSING_CHARACTER: &str = "Missing character: There is no ";
 const FONT_CLAUSE: &str = " in font ";
 
 const BIBER_RERUN_MESSAGE: &str = "Bibliography needs Biber (biblatex). If citations stay undefined, check the Biber messages in this log.";
+const SHELL_ESCAPE_NOTICES: [&str; 2] = [
+    "Package shellesc: Shell escape disabled",
+    "Package ifplatform: shell escape is disabled",
+];
 
 const ANY: &str = r"[^\r\n\u{2028}\u{2029}]";
 
@@ -253,6 +257,10 @@ impl Entry {
 
     fn finalize(mut self) -> LogDiagnostic {
         self.unwrap_warning();
+        if self.category == LogCategory::PackageWarning && is_shell_escape_notice(&self.text) {
+            self.severity = LogSeverity::Info;
+            self.category = LogCategory::Info;
+        }
         let error_context = self
             .context
             .map(|lines| trim_end_js(&lines.join("\n")).to_string())
@@ -310,6 +318,17 @@ fn trim_js(text: &str) -> &str {
 
 fn trim_end_js(text: &str) -> &str {
     text.trim_end_matches(is_js_space)
+}
+
+fn is_shell_escape_notice(text: &str) -> bool {
+    let words: Vec<&str> = text
+        .split(is_js_space)
+        .filter(|word| !word.is_empty())
+        .collect();
+    let text = words.join(" ");
+    SHELL_ESCAPE_NOTICES
+        .iter()
+        .any(|notice| text.starts_with(notice))
 }
 
 fn parse_number(capture: Option<regex::Match<'_>>) -> Option<u32> {

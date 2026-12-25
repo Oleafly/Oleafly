@@ -1205,6 +1205,35 @@
         "label": "Pagini duble de carte în vizualizarea pe două pagini",
         "description": "Pagina 1 apare singură în dreapta, apoi paginile 2 și 3, 4 și 5, ca într-o carte tipărită. Dezactivați opțiunea ca să alăturați paginile 1 și 2."
       },
+      "sync": {
+        "title": "PDF în folderul proiectului",
+        "byDefault": {
+          "label": "Sincronizează implicit PDF-ul la compilare",
+          "description": "Fiecare proiect pe care îl creezi sau îl imporți își salvează PDF-ul în folderul proiectului și îl actualizează după fiecare compilare reușită. Ca să schimbi un singur proiect, folosește Exportă din bara de instrumente a previzualizării."
+        },
+        "existing": {
+          "label": "Proiecte existente",
+          "checking": "Se verifică proiectele…",
+          "none": "Nu ai încă niciun proiect.",
+          "allOn": "Sincronizarea PDF-ului la compilare este activată în toate proiectele.",
+          "allOff": "Sincronizarea PDF-ului la compilare este dezactivată în toate proiectele.",
+          "some": "Proiecte cu sincronizarea activată: {{enabled}} din {{total}}.",
+          "turnOn": "Activează pentru toate",
+          "turnOff": "Dezactivează pentru toate",
+          "loadFailed": "Proiectele nu au putut fi verificate.",
+          "saveFailed": "Proiectele nu au putut fi modificate.",
+          "failed": "Unele proiecte nu au fost modificate: {{names}}. Verifică dacă folderele lor sunt disponibile, apoi încearcă din nou.",
+          "more": "{{names}} și încă {{number}}"
+        },
+        "confirmOn": {
+          "title": "Activezi sincronizarea PDF-ului la compilare în toate proiectele?",
+          "description": "După următoarea compilare, fiecare proiect își salvează PDF-ul în propriul folder. Sunt incluse și folderele pe care le-ai deschis de pe calculator. O poți dezactiva oricând într-un proiect."
+        },
+        "confirmOff": {
+          "title": "Dezactivezi sincronizarea PDF-ului la compilare în toate proiectele?",
+          "description": "Oleafly nu mai actualizează PDF-urile din folderele proiectelor. PDF-urile care sunt deja acolo rămân."
+        }
+      },
       "html": {
         "title": "Previzualizarea paginilor web",
         "darkMode": {
@@ -3412,7 +3441,7 @@
     "keyRemoved": "Cheia {{name}} API a fost eliminată",
     "keySaveFailed": "Cheia {{name}} API nu a putut fi salvată.",
     "keySaved": "Cheia {{name}} API a fost salvată",
-    "providerDescription": "Automat folosește prima cheie salvată în această ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automat folosește prima cheie salvată în această ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Furnizor pentru căutarea pe web",
     "providerSaveFailed": "Furnizorul pentru căutarea pe web nu a putut fi schimbat.",
     "title": "Căutare pe web"

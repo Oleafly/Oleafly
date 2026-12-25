@@ -41,6 +41,7 @@ fn compile_error(diagnostic: TypstDiagnostic) -> CompileError {
         source_line: None,
         code: code.map(str::to_owned),
         params,
+        log_excerpt: None,
     }
 }
 

@@ -643,6 +643,7 @@
     "descriptionTexMissing": "Tento projekt se teď kompiluje pomocí latexmk a tento počítač ho zatím spustit neumí. Oleafly může TinyTeX nainstalovat za vás, nebo se můžete vrátit k vestavěnému enginu Tectonic.",
     "engineNames": {
       "latexmk": "latexmk",
+      "lualatexViaLatexmk": "LuaLaTeX přes latexmk",
       "pdflatexViaLatexmk": "pdfLaTeX přes latexmk"
     },
     "findingNotes": {
@@ -702,6 +703,10 @@
       "shell-escape": {
         "title": "Příkazy shell escape",
         "detail": "Zdroj používá \\write18 nebo jiný shell escape. Přepněte na systémový LaTeX a pak v tomto počítači povolte externí příkazy, jen pokud důvěřujete každému souboru projektu a jsou nainstalované nástroje, které potřebuje."
+      },
+      "tex-capacity": {
+        "title": "Dokument potřebuje víc paměti, než má vestavěný engine",
+        "detail": "Vestavěný engine má pevně danou velikost paměti a tento dokument ji zaplní. LuaLaTeX z distribuce TeXu ve vašem počítači si podle potřeby bere další paměť."
       }
     },
     "recommended": "Doporučeno",
@@ -715,8 +720,10 @@
     "systemTex": {
       "found": "V tomto počítači byla nalezena distribuce TeX. Systémový TeX umí číst místní soubory dostupné vašemu účtu, proto jej používejte jen u projektů, kterým věříte. TeX Live dál spouští pomocníky ze svého vlastního seznamu, například převod EPS.",
       "missing": "V tomto počítači nebyla nalezena žádná distribuce TeX ({{names}}).",
+      "switchLualatex": "Přepnout na LuaLaTeX a kompilovat znovu",
       "switchPdflatex": "Přepnout na pdfLaTeX a kompilovat znovu",
       "title": "Použít můj systémový LaTeX (latexmk)",
+      "titleLualatex": "Použít LuaLaTeX z mého systémového LaTeXu (latexmk)",
       "titlePdflatex": "Použít pdfLaTeX z mého systémového LaTeXu (latexmk)",
       "use": "Použít systémový LaTeX"
     },

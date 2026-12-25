@@ -1195,6 +1195,35 @@
         "label": "İki sayfa görünümünde kitap düzeni",
         "description": "Basılı bir kitaptaki gibi 1. sayfayı sağda tek başına, ardından 2 ve 3, 4 ve 5. sayfaları yan yana gösterir. Kapatırsanız 1 ve 2. sayfalar yan yana durur."
       },
+      "sync": {
+        "title": "Proje klasöründeki PDF",
+        "byDefault": {
+          "label": "Derlemede PDF'yi varsayılan olarak eşitle",
+          "description": "Oluşturduğunuz veya içe aktardığınız her proje, PDF'sini proje klasörüne kaydeder ve her başarılı derlemeden sonra günceller. Tek bir projeyi değiştirmek için önizleme araç çubuğundaki Dışa aktar'ı kullanın."
+        },
+        "existing": {
+          "label": "Mevcut projeler",
+          "checking": "Projeleriniz denetleniyor…",
+          "none": "Henüz projeniz yok.",
+          "allOn": "Derlemede PDF'yi eşitle, tüm projelerde açık.",
+          "allOff": "Derlemede PDF'yi eşitle, tüm projelerde kapalı.",
+          "some": "{{total}} projeden {{enabled}} tanesinde açık.",
+          "turnOn": "Tümünde aç",
+          "turnOff": "Tümünde kapat",
+          "loadFailed": "Projeleriniz denetlenemedi.",
+          "saveFailed": "Projeleriniz değiştirilemedi.",
+          "failed": "Bazı projeler değiştirilemedi: {{names}}. Klasörlerinin kullanılabilir olduğunu denetleyip yeniden deneyin.",
+          "more": "{{names}} ve {{number}} proje daha"
+        },
+        "confirmOn": {
+          "title": "Derlemede PDF'yi eşitle tüm projelerde açılsın mı?",
+          "description": "Her proje, bir sonraki derlemeden sonra PDF'sini kendi klasörüne kaydeder. Bilgisayarınızdan açtığınız klasörler de buna dahildir. İstediğiniz projede yine kapatabilirsiniz."
+        },
+        "confirmOff": {
+          "title": "Derlemede PDF'yi eşitle tüm projelerde kapatılsın mı?",
+          "description": "Oleafly proje klasörlerinizdeki PDF'leri güncellemeyi bırakır. Orada bulunan PDF'ler yerinde kalır."
+        }
+      },
       "html": {
         "title": "Web sayfası önizlemesi",
         "darkMode": {
@@ -3380,7 +3409,7 @@
     "keyRemoved": "{{name}} API anahtarı kaldırıldı",
     "keySaveFailed": "{{name}} API anahtarı kaydedilemedi.",
     "keySaved": "{{name}} API anahtarı kaydedildi",
-    "providerDescription": "Otomatik, anahtarlara şu sırayla bakar ve kaydedilen ilkini kullanır: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Otomatik, anahtarlara şu sırayla bakar ve kaydedilen ilkini kullanır: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Web araması sağlayıcısı",
     "providerSaveFailed": "Web araması sağlayıcısı değiştirilemedi.",
     "title": "Web araması"

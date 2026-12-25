@@ -4,7 +4,7 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
-import { bibCiteGutter, bibEntryKey, bibEntryRangeAt } from "./bib-cite-gutter";
+import { bibCiteGutter, bibEntryKey, bibEntryRangeAt, bibEntryRemovalAt } from "./bib-cite-gutter";
 
 const BIB = [
   "@string{nips = {NeurIPS}}",
@@ -81,23 +81,88 @@ describe("bibEntryKey", () => {
 describe("bibEntryRangeAt", () => {
   const doc = Text.of(BIB.split("\n"));
 
-  it("spans the entry under a position, from its head to the next entry, and ends the band at its last text line", () => {
-    const range = bibEntryRangeAt(doc, BIB.indexOf("1984"));
-    expect(range).toEqual({ from: BIB.indexOf("@book"), to: BIB.indexOf("@article"), first: 3, last: 6 });
+  it("bands the entry under a position from its head line to its last text line", () => {
+    expect(bibEntryRangeAt(doc, BIB.indexOf("1984"))).toEqual({ first: 3, last: 6 });
   });
 
-  it("runs the last entry to the end of the file", () => {
-    expect(bibEntryRangeAt(doc, BIB.indexOf("Communication"))).toMatchObject({
-      from: BIB.indexOf("@article"),
-      to: BIB.length,
-      first: 8,
-      last: 10,
-    });
+  it("ends the last entry's band before the blank lines at the end of the file", () => {
+    expect(bibEntryRangeAt(doc, BIB.indexOf("Communication"))).toEqual({ first: 8, last: 10 });
   });
 
   it("finds nothing on a string definition or before the first entry", () => {
     expect(bibEntryRangeAt(doc, 3)).toBeNull();
     expect(bibEntryRangeAt(doc, BIB.indexOf("\n\n@book") + 1)).toBeNull();
+  });
+});
+
+describe("bibEntryRemovalAt", () => {
+  const THREE = "@book{a,\n  x={1}\n}\n\n@book{b,\n  x={2}\n}\n\n@book{c,\n  x={3}\n}\n";
+  const WIDE = "@book{a,\n}\n\n\n@book{b,\n}\n\n\n@book{c,\n}\n";
+
+  function removed(text: string, at: number, key: string): string | null {
+    const doc = Text.of(text.split("\n"));
+    const removal = bibEntryRemovalAt(doc, at, key);
+    return removal ? doc.replace(removal.from, removal.to, Text.empty).toString() : null;
+  }
+
+  it("takes the blank line after a first or middle entry and keeps the one before it", () => {
+    expect(removed(BIB, BIB.indexOf("@book"), "knuth")).toBe(
+      "@string{nips = {NeurIPS}}\n\n@article{shannon,\n  title = {Communication}\n}\n",
+    );
+    expect(removed(THREE, THREE.indexOf("@book{b"), "b")).toBe("@book{a,\n  x={1}\n}\n\n@book{c,\n  x={3}\n}\n");
+    expect(removed(WIDE, WIDE.indexOf("@book{b"), "b")).toBe("@book{a,\n}\n\n\n@book{c,\n}\n");
+  });
+
+  it("takes the blank lines before the last entry so the file ends with one line break", () => {
+    expect(removed(BIB, BIB.indexOf("@article"), "shannon")).toBe(BIB.slice(0, BIB.indexOf("\n\n@article") + 1));
+    expect(removed(WIDE, WIDE.indexOf("@book{c"), "c")).toBe("@book{a,\n}\n\n\n@book{b,\n}\n");
+    for (const text of ["@book{a,\n}\n\n@book{b,\n}", "@book{a,\n}\n\n@book{b,\n}\n\n\n"]) {
+      expect(removed(text, text.indexOf("@book{b"), "b")).toBe("@book{a,\n}\n");
+    }
+    const strings = '@string{x = {y}}\n\n@preamble{"\\foo"}\n\n@book{a,\n}\n';
+    expect(removed(strings, strings.indexOf("@book"), "a")).toBe('@string{x = {y}}\n\n@preamble{"\\foo"}\n');
+  });
+
+  it("empties a file whose only entry is removed", () => {
+    expect(removed("@book{a,\n  x={1}\n}\n", 0, "a")).toBe("");
+    expect(removed("\n\n@book{a,\n  x={1}\n}\n", 2, "a")).toBe("");
+    expect(removed("@book{a,\n  x={1}\n}", 0, "a")).toBe("");
+  });
+
+  it("keeps comments between entries and after the last one", () => {
+    const header = "% header\n\n@book{a,\n}\n\n% Chapter 3\n@book{b,\n}\n";
+    expect(removed(header, header.indexOf("@book{a"), "a")).toBe("% header\n\n% Chapter 3\n@book{b,\n}\n");
+    const trailer = "@book{a,\n}\n\n@book{b,\n}\n\n% end\n";
+    expect(removed(trailer, trailer.indexOf("@book{b"), "b")).toBe("@book{a,\n}\n\n% end\n");
+  });
+
+  it("removes an entry whole when a body line starts with @ or its key sits on the next line", () => {
+    expect(removed("@misc{a,\n  note = {Contact\n@someone}\n}\n\n@book{b,\n}\n", 0, "a")).toBe("@book{b,\n}\n");
+    const split = "@book{a,\n}\n\n@article{\n  b,\n  x={1}\n}\n\n@book{c,\n}\n";
+    expect(removed(split, split.indexOf("@article"), "b")).toBe("@book{a,\n}\n\n@book{c,\n}\n");
+  });
+
+  it("keeps the next entry when it starts on the removed entry's closing line", () => {
+    expect(removed("@book{a,\n  x={1}\n}@book{b,\n  x={2}\n}\n", 0, "a")).toBe("@book{b,\n  x={2}\n}\n");
+    const shared = "@book{a, x={1}} @book{b, x={2}}\n";
+    expect(removed(shared, 0, "a")).toBe(" @book{b, x={2}}\n");
+    expect(removed(shared, shared.indexOf("@book{b"), "b")).toBeNull();
+  });
+
+  it("removes nothing away from an entry head, on another entry, or on an unclosed entry", () => {
+    expect(removed(BIB, 3, "nips")).toBeNull();
+    expect(removed(BIB, BIB.indexOf("\n\n@book") + 1, "knuth")).toBeNull();
+    expect(removed(BIB, BIB.indexOf("1984"), "knuth")).toBeNull();
+    expect(removed("@book{a,\n  x={1}\n}\n\n@misc{stub}\n", 0, "stub")).toBeNull();
+    expect(removed(THREE, 0, "b")).toBeNull();
+    const commented = "@book{z,\n}\n\n% @book{k, x={old}}\n\n@book{k,\n}\n";
+    expect(removed(commented, commented.indexOf("@book{k"), "k")).toBeNull();
+    expect(removed("@book{a,\n  title = {x\n\n@book{b,\n  x={2}\n}\n", 0, "a")).toBeNull();
+  });
+
+  it("keeps carriage returns in a document that holds them", () => {
+    const crlf = "@book{a,\r\n}\r\n\r\n@book{b,\r\n}\r\n";
+    expect(removed(crlf, crlf.indexOf("@book{b"), "b")).toBe("@book{a,\r\n}\r\n");
   });
 });
 

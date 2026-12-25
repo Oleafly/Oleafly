@@ -142,6 +142,8 @@ fn current_checkpoint_matches(
         return false;
     };
     walk.matches_checkpoint(&files)
+        || crate::pdf_sync::rebuilt_since_restore(project_id, &checkpoint.snapshot_root)
+            .is_some_and(|pdf| walk.matches_checkpoint_except(&files, Some(&pdf)))
 }
 
 fn history_failure(context: &str, error: oleafly_history::HistoryError) -> AdapterFailure {
@@ -376,19 +378,32 @@ async fn run_publication_lane<R: tauri::Runtime>(
     }
 }
 
+/// Returns whether a newer compile has already replaced this one's PDF.
 async fn sync_compiled_pdf<R: tauri::Runtime>(
     app: &tauri::AppHandle<R>,
     request: &PublicationRequest,
-) {
-    if let Some(compiled) = request.compiled_pdf.clone() {
-        crate::pdf_sync::sync_in_background(
-            app,
-            &request.project_id,
-            &request.main_document,
-            compiled,
-        )
-        .await;
+) -> bool {
+    let Some(compiled) = request.compiled_pdf.clone() else {
+        return false;
+    };
+    crate::pdf_sync::sync_in_background(app, &request.project_id, &request.main_document, compiled)
+        .await
+}
+
+/// Returns whether this version is still the one to save. A newer compile that
+/// succeeds cancels it and saves its own, with the PDF that belongs to it. When
+/// the newer compile fails, this one goes ahead.
+async fn outlasts_newer_compile<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    cancel: &crate::state::CompileCancel,
+) -> bool {
+    use tauri::Manager as _;
+    if let Some(state) = app.try_state::<crate::state::AppState>() {
+        while !cancel.is_requested() && state.compile_lock.try_lock().is_err() {
+            tokio::time::sleep(PUBLICATION_DRAIN_POLL).await;
+        }
     }
+    !cancel.is_requested()
 }
 
 async fn publish_once<R: tauri::Runtime>(
@@ -399,9 +414,9 @@ async fn publish_once<R: tauri::Runtime>(
     emit_publication_phase(app, request, PublicationPhase::Started);
     trace_lane(&request.project_id, "lane started");
     let mut started = std::time::Instant::now();
-    let lane_started = wait_for_lane_start(cancel, PUBLICATION_START_DELAY).await;
+    let lane_started = wait_for_lane_start(cancel, PUBLICATION_START_DELAY).await
+        && (!sync_compiled_pdf(app, request).await || outlasts_newer_compile(app, cancel).await);
     let result = if lane_started {
-        sync_compiled_pdf(app, request).await;
         started = std::time::Instant::now();
         attempt_publication(request, Some(cancel)).await
     } else {
@@ -1644,6 +1659,212 @@ mod tests {
                 "refs.bib"
             ]
         );
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    fn sync_and_publish(
+        runtime: &tokio::runtime::Runtime,
+        project_id: &str,
+        root: &std::path::Path,
+        pdf: &[u8],
+        sources: &str,
+    ) -> CheckpointPublicationOutcome {
+        let build = crate::paths::build_dir(project_id).unwrap();
+        fs::write(build.join(format!("{}.pdf", crate::paths::ENTRY_STEM)), pdf).unwrap();
+        let compiled = crate::pdf_sync::CompiledPdf {
+            output_id: crate::document_engine::fingerprint_compile_output(pdf),
+            sources: Some(sources.to_owned()),
+            kind: crate::pdf_sync::SyncedOutput::Pdf,
+        };
+        crate::pdf_sync::sync_compiled(project_id, "main.tex", &compiled).unwrap();
+        publish_checkpoint(runtime, project_id, root, "latexmk", "main.tex")
+    }
+
+    fn a_restored_version_is_not_saved_again(project_id: &str, root: &std::path::Path) {
+        let runtime = publication_runtime();
+        let compile =
+            |pdf: &[u8], sources: &str| sync_and_publish(&runtime, project_id, root, pdf, sources);
+        let pdf_now = || fs::read(root.join("Thesis.pdf")).unwrap();
+        let created = |outcome: CheckpointPublicationOutcome| {
+            matches!(
+                outcome,
+                CheckpointPublicationOutcome::Published { created: true, .. }
+            )
+        };
+
+        fs::write(root.join("main.tex"), "first").unwrap();
+        assert!(created(compile(b"%PDF first, 10:00", "s1")));
+        let first = current_checkpoint_root(project_id);
+        fs::write(root.join("main.tex"), "second").unwrap();
+        assert!(created(compile(b"%PDF second, 10:05", "s2")));
+        assert!(
+            created(compile(b"%PDF second, 10:06", "s2 again")),
+            "without a restore, a different PDF is a change like any other"
+        );
+        assert_eq!(checkpoint_count(project_id), 3);
+
+        crate::checkpoints::restore_project_checkpoint(
+            project_id,
+            &oleafly_history::SnapshotRoot::parse(&first).unwrap(),
+            root,
+        )
+        .unwrap();
+        assert_eq!(fs::read_to_string(root.join("main.tex")).unwrap(), "first");
+        assert_eq!(pdf_now(), b"%PDF first, 10:00");
+
+        for (pdf, sources) in [
+            (&b"%PDF first, 11:00"[..], "s1 restored"),
+            (&b"%PDF first, 11:05"[..], "s1 touched"),
+        ] {
+            assert_eq!(
+                compile(pdf, sources),
+                CheckpointPublicationOutcome::Unchanged
+            );
+            assert_eq!(pdf_now(), pdf, "the folder still gets the newest PDF");
+            assert_eq!(checkpoint_count(project_id), 3);
+            assert_eq!(current_checkpoint_root(project_id), first);
+        }
+
+        fs::write(root.join("main.tex"), "third").unwrap();
+        assert!(created(compile(b"%PDF third, 11:10", "s3")));
+        assert!(created(compile(b"%PDF third, 11:11", "s3 again")));
+        assert_eq!(checkpoint_count(project_id), 5);
+    }
+
+    const SYNCED_THESIS: &str =
+        r#"{"name":"Thesis","main_doc":"main.tex","engine":"latexmk","pdf_sync":{"enabled":true}}"#;
+
+    #[test]
+    fn compiling_a_restored_version_again_saves_no_duplicate() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let root = crate::paths::create_project_dir("restored-again").unwrap();
+        fs::write(root.join("project.json"), SYNCED_THESIS).unwrap();
+
+        a_restored_version_is_not_saved_again("restored-again", &root);
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn compiling_a_restored_version_of_an_opened_folder_again_saves_no_duplicate() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        let folders = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        // An opened folder has no title of its own, so its PDF is named after it.
+        let folder = folders.path().join("Thesis");
+        fs::create_dir(&folder).unwrap();
+        fs::write(folder.join("main.tex"), "\\documentclass{article}").unwrap();
+        let record = crate::linked_registry::register_folder_for_test(&folder);
+        let location = crate::project_location::locate(&record.id).unwrap();
+        crate::project::write_meta_at(
+            &location.manifest_path(),
+            &serde_json::from_str(SYNCED_THESIS).unwrap(),
+        )
+        .unwrap();
+
+        a_restored_version_is_not_saved_again(&record.id, &location.root);
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn an_edit_next_to_a_rebuilt_pdf_is_still_a_new_version() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let runtime = publication_runtime();
+        let id = "restored-edit";
+        let root = crate::paths::create_project_dir(id).unwrap();
+        fs::write(root.join("project.json"), SYNCED_THESIS).unwrap();
+        fs::write(root.join("main.tex"), "first").unwrap();
+        sync_and_publish(&runtime, id, &root, b"%PDF 10:00", "s1");
+        let first = current_checkpoint_root(id);
+        crate::checkpoints::restore_project_checkpoint(
+            id,
+            &oleafly_history::SnapshotRoot::parse(&first).unwrap(),
+            &root,
+        )
+        .unwrap();
+
+        fs::write(root.join("refs.bib"), "@book{a}").unwrap();
+        sync_and_publish(&runtime, id, &root, b"%PDF 10:05", "s1 restored");
+        assert_eq!(checkpoint_count(id), 2);
+
+        crate::checkpoints::restore_project_checkpoint(
+            id,
+            &oleafly_history::SnapshotRoot::parse(&first).unwrap(),
+            &root,
+        )
+        .unwrap();
+        fs::remove_file(root.join("refs.bib")).ok();
+        fs::remove_file(root.join("Thesis.pdf")).unwrap();
+        publish_checkpoint(&runtime, id, &root, "latexmk", "main.tex");
+        assert_eq!(checkpoint_count(id), 3, "a deleted PDF is a change");
+
+        std::env::remove_var("OLEAFLY_DATA_DIR");
+    }
+
+    #[test]
+    fn a_version_whose_pdf_is_being_replaced_gives_way_unless_the_newer_compile_fails() {
+        use tauri::Manager as _;
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let data = tempdir().unwrap();
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        let id = "newer-compile";
+        let root = crate::paths::create_project_dir(id).unwrap();
+        fs::write(root.join("project.json"), SYNCED_THESIS).unwrap();
+        fs::write(root.join("main.tex"), "text").unwrap();
+        let build = crate::paths::build_dir(id).unwrap();
+        fs::write(
+            build.join(format!("{}.pdf", crate::paths::ENTRY_STEM)),
+            b"%PDF half of the newer one",
+        )
+        .unwrap();
+        let app = tauri::test::mock_builder()
+            .manage(crate::state::AppState::default())
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let request = PublicationRequest {
+            compiled_pdf: Some(crate::pdf_sync::CompiledPdf {
+                output_id: crate::document_engine::fingerprint_compile_output(b"%PDF older"),
+                sources: Some("s1".to_owned()),
+                kind: crate::pdf_sync::SyncedOutput::Pdf,
+            }),
+            ..publication_request(id, &root, "latexmk", "main.tex")
+        };
+        let saved = || {
+            crate::paths::existing_checkpoint_store_dir(id)
+                .unwrap()
+                .map_or(0, |_| checkpoint_count(id))
+        };
+
+        for (newer_succeeds, versions) in [(true, 0), (false, 1)] {
+            let cancel = crate::state::CompileCancel::default();
+            cancel.begin();
+            publication_runtime().block_on(async {
+                let state = app.state::<crate::state::AppState>();
+                let newer_compile = state.compile_lock.lock().await;
+                let publishing = super::publish_once(app.handle(), &request, &cancel);
+                let compiling = async {
+                    tokio::time::sleep(super::PUBLICATION_START_DELAY * 2).await;
+                    assert_eq!(saved(), 0, "nothing is saved while it compiles");
+                    if newer_succeeds {
+                        cancel.request();
+                    }
+                    drop(newer_compile);
+                };
+                tokio::join!(publishing, compiling);
+            });
+            assert_eq!(
+                saved(),
+                versions,
+                "newer compile succeeds: {newer_succeeds}"
+            );
+        }
 
         std::env::remove_var("OLEAFLY_DATA_DIR");
     }

@@ -566,7 +566,7 @@ struct Staged {
 fn stage_joined(
     staging: &Path,
     local_id: &str,
-    staged: Staged,
+    mut staged: Staged,
     downloads: &Path,
 ) -> Result<(), String> {
     crate::trust::mark_library_restricted(local_id).map_err(|error| format!("{error:?}"))?;
@@ -595,6 +595,7 @@ fn stage_joined(
             }
         }
     }
+    crate::pdf_sync::adopt_default(&mut staged.meta);
     crate::project::write_meta_at(
         &staging.join(crate::project_location::MANIFEST_FILE),
         &staged.meta,
@@ -1586,6 +1587,7 @@ mod transfer_tests {
             }
             heard.lock().unwrap().push((progress.done, progress.total));
         };
+        crate::config::set_pdf_sync_by_default(true).unwrap();
         let local_id = joiner.join(&progress).await.unwrap();
         assert_eq!(*heard.lock().unwrap(), [(0, 3), (1, 3), (2, 3), (3, 3)]);
         let root = crate::paths::project_dir(&local_id).unwrap();
@@ -1600,6 +1602,8 @@ mod transfer_tests {
             crate::trust::project_trust(&local_id).unwrap(),
             crate::trust::TrustState::Restricted
         );
+        let sync = crate::project::read_meta(&local_id).unwrap().pdf_sync;
+        assert!(sync.is_some_and(|sync| sync.enabled));
         assert!(load_binding(joiner.member.paths().unwrap(), &local_id)
             .unwrap()
             .is_some());

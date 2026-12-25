@@ -17,6 +17,7 @@ const ERROR_FRAMING: [&str; 3] = [
     "error: the external tool exited with an error code;",
 ];
 const PIPE_INPUT_REFUSAL: &str = "can't find file `\"|";
+const IFPLATFORM_NOTICE: &str = "shell escape is disabled, so i can only detect";
 
 fn failure(message: impl Into<String>, explanation: &str) -> CompileError {
     CompileError {
@@ -211,7 +212,11 @@ pub fn log_refused_a_shell_command(log: &str) -> bool {
         "you didn't enable `shell escape'",
         "minted executable is unavailable",
     ];
-    if REFUSALS.iter().any(|needle| log.contains(needle)) {
+    let refused = |needle: &&str| {
+        log.match_indices(*needle)
+            .any(|(at, _)| !log[at..].starts_with(IFPLATFORM_NOTICE))
+    };
+    if REFUSALS.iter().any(refused) {
         return true;
     }
     runsystem_statuses(log)
@@ -426,6 +431,25 @@ mod tests {
             ),
             None
         );
+    }
+
+    #[test]
+    fn ifplatforms_load_notice_is_not_a_refused_command() {
+        let notice = "Package ifplatform Warning: \n    shell escape is disabled, so I can only detect \\ifwindows.\n\n";
+        let log = format!("{notice}! Undefined control sequence.\nl.4 Hello \\foo\n");
+        assert!(!log_refused_a_shell_command(&log.to_ascii_lowercase()));
+        assert_eq!(
+            blocked_shell_escape("\\documentclass{tufte-handout}", &log),
+            None
+        );
+        for refusal in [
+            "Package svg Warning: You didn't enable `shell escape' (or `write18')\n",
+            "! Package minted Error: You must invoke LaTeX with the -shell-escape flag.\n",
+            "runsystem(echo x > gen.tex)...disabled (restricted).\n",
+        ] {
+            let log = format!("{notice}{refusal}").to_ascii_lowercase();
+            assert!(log_refused_a_shell_command(&log), "{refusal}");
+        }
     }
 
     #[test]

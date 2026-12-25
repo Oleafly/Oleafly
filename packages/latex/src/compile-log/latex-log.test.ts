@@ -159,6 +159,40 @@ describe("parseLatexLog", () => {
     );
   });
 
+  it("lists the shell escape notices packages print on load as info", () => {
+    const diags = parseLatexLog(
+      [
+        "(./shellesc.sty",
+        "Package shellesc Warning: Shell escape disabled on input line 73.",
+        "",
+        ") (./ifplatform.sty",
+        "Package ifplatform Warning: ",
+        String.raw`    shell escape is disabled, so I can only detect \ifwindows.`,
+        "",
+        ") (./svg.sty",
+        "Package svg Warning: You didn't enable `shell escape' (or `write18')",
+        "(svg)                so the export of `fig.svg' cannot be executed on input line 3.",
+        "",
+        ")",
+      ].join("\n"),
+    );
+    expect(diags.map((d) => [d.severity, d.category])).toEqual([
+      ["info", "info"],
+      ["info", "info"],
+      ["warning", "package-warning"],
+    ]);
+    expect(diags[1].message).toBe(
+      "Package ifplatform: \n    shell escape is disabled, so I can only detect \\ifwindows.",
+    );
+    const notices = golden("tectonic-shell-escape-notices").actual.filter((d) =>
+      /shellesc|ifplatform/.test(d.message),
+    );
+    expect(notices.map((d) => [d.severity, d.line])).toEqual([
+      ["info", 73],
+      ["info", null],
+    ]);
+  });
+
   it("parses missing character warnings", () => {
     const log = [
       "Missing character: There is no ő in font nullfont!",

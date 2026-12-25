@@ -1195,6 +1195,35 @@
         "label": "Boekspreads in de weergave met twee pagina's",
         "description": "Toont pagina 1 alleen rechts en daarna pagina 2 en 3, 4 en 5, zoals in een gedrukt boek. Zet dit uit om pagina 1 en 2 naast elkaar te zetten."
       },
+      "sync": {
+        "title": "PDF in de projectmap",
+        "byDefault": {
+          "label": "PDF standaard synchroniseren bij compileren",
+          "description": "Elk project dat je maakt of importeert, slaat zijn PDF op in de projectmap en werkt die bij na elke geslaagde compilatie. Eén project wijzig je met Exporteren in de werkbalk van de voorvertoning."
+        },
+        "existing": {
+          "label": "Bestaande projecten",
+          "checking": "Je projecten worden gecontroleerd…",
+          "none": "Je hebt nog geen projecten.",
+          "allOn": "PDF synchroniseren bij compileren staat aan in elk project.",
+          "allOff": "PDF synchroniseren bij compileren staat uit in elk project.",
+          "some": "Aan in {{enabled}} van de {{total}} projecten.",
+          "turnOn": "Voor alle inschakelen",
+          "turnOff": "Voor alle uitschakelen",
+          "loadFailed": "Kon je projecten niet controleren.",
+          "saveFailed": "Kon je projecten niet wijzigen.",
+          "failed": "Sommige projecten zijn niet gewijzigd: {{names}}. Controleer of hun mappen beschikbaar zijn en probeer het opnieuw.",
+          "more": "{{names}} en nog {{number}}"
+        },
+        "confirmOn": {
+          "title": "PDF synchroniseren bij compileren inschakelen in elk project?",
+          "description": "Na de volgende compilatie slaat elk project zijn PDF op in zijn eigen map. Dat geldt ook voor mappen die je vanaf je computer hebt geopend. Je kunt het in elk project weer uitschakelen."
+        },
+        "confirmOff": {
+          "title": "PDF synchroniseren bij compileren uitschakelen in elk project?",
+          "description": "Oleafly werkt de PDF's in je projectmappen niet meer bij. PDF's die er al staan, blijven staan."
+        }
+      },
       "html": {
         "title": "Voorbeeld van webpagina's",
         "darkMode": {
@@ -3380,7 +3409,7 @@
     "keyRemoved": "{{name}} API-sleutel verwijderd",
     "keySaveFailed": "Kon de {{name}} API-sleutel niet opslaan.",
     "keySaved": "{{name}} API-sleutel opgeslagen",
-    "providerDescription": "Automatisch gebruikt de eerste opgeslagen sleutel in deze volgorde: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automatisch gebruikt de eerste opgeslagen sleutel in deze volgorde: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Provider voor zoeken op het web",
     "providerSaveFailed": "Kon de provider voor zoeken op het web niet wijzigen.",
     "title": "Zoeken op het web"

@@ -323,14 +323,19 @@ describe("catalog lookup", () => {
   });
 
   it("keeps the backslashes and braces of the LaTeX in a message", () => {
-    const [ampersand, breaks, superscript] = explainCodedCompileErrors(
-      ["misplaced_alignment_tab", "no_line_to_end", "double_superscript"].map((key) =>
-        warning(`tex.explain.${key}`),
-      ),
+    const [ampersand, breaks, superscript, natbib] = explainCodedCompileErrors(
+      [
+        "misplaced_alignment_tab",
+        "no_line_to_end",
+        "double_superscript",
+        "natbib_numbered_style",
+      ].map((key) => warning(`tex.explain.${key}`)),
     );
     expect(ampersand.explanation).toContain("Write \\& for");
     expect(breaks.explanation?.startsWith("\\\\ was used")).toBe(true);
     expect(superscript.explanation).toContain("x^{a}^{b} becomes x^{ab}");
+    expect(natbib.explanation).toContain("the numbers option to \\usepackage{natbib}");
+    expect(natbib.explanation).toContain("put \\setcitestyle{numbers} in the preamble");
   });
 
   it("shows the language the catalog is in, not the English from the backend", async () => {

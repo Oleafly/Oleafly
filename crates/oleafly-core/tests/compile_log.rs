@@ -154,6 +154,40 @@ fn merges_package_warning_continuation_lines_and_picks_up_the_input_line() {
 }
 
 #[test]
+fn shell_escape_notices_that_packages_print_on_load_are_info() {
+    let diags = parse(&[
+        "(./shellesc.sty",
+        "Package shellesc Warning: Shell escape disabled on input line 73.",
+        "",
+        ") (./ifplatform.sty",
+        "Package ifplatform Warning: ",
+        "    shell escape is disabled, so I can only detect \\ifwindows.",
+        "",
+        ") (./svg.sty",
+        "Package svg Warning: You didn't enable `shell escape' (or `write18')",
+        "(svg)                so the export of `fig.svg' cannot be executed on input line 3.",
+        "",
+        ")",
+    ]);
+    let kinds: Vec<_> = diags
+        .iter()
+        .map(|diagnostic| (diagnostic.severity, diagnostic.category))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            (LogSeverity::Info, LogCategory::Info),
+            (LogSeverity::Info, LogCategory::Info),
+            (LogSeverity::Warning, LogCategory::PackageWarning),
+        ]
+    );
+    assert_eq!(
+        diags[1].message,
+        "Package ifplatform: \n    shell escape is disabled, so I can only detect \\ifwindows."
+    );
+}
+
+#[test]
 fn parses_missing_character_warnings() {
     let diags = parse(&["Missing character: There is no ő in font nullfont!", ""]);
     assert_eq!(diags.len(), 1);

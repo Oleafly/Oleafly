@@ -10,6 +10,7 @@ mod ai_model_metadata;
 mod ai_model_registry;
 mod app_error;
 mod app_icon;
+mod app_usage;
 mod approvals;
 mod artifact_frame;
 mod arxiv_import;
@@ -405,6 +406,7 @@ fn prepare_main_window(app: &mut tauri::App) {
 
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     download_settings::load();
+    app_usage::start();
     {
         use tauri::Emitter;
         let handle = app.handle().clone();
@@ -586,6 +588,10 @@ pub fn run() {
     }
     if daemon_handoff::daemon_requested(std::env::args_os()) {
         std::process::exit(daemon_handoff::serve_daemon());
+    }
+    if app_usage::uninstall_requested(std::env::args_os()) {
+        app_usage::report_uninstall();
+        std::process::exit(0);
     }
     let open_intake = open_request::OpenIntake::default();
     open_intake.enqueue(
@@ -911,6 +917,8 @@ pub fn run() {
             skills_share::skills_share_sync,
             library_db::chats_search,
             library_db::usage_summary,
+            app_usage::app_usage_catalog,
+            app_usage::app_usage_record,
             usage_report::usage_report_query,
             research_workspace::get_research_workspace,
             research_workspace::add_research_root,
@@ -1422,6 +1430,9 @@ pub fn run() {
             pdf_review::pdf_review_decide,
             pdf_sync::pdf_sync_status,
             pdf_sync::pdf_sync_set,
+            pdf_sync::pdf_sync_set_default,
+            pdf_sync::pdf_sync_projects,
+            pdf_sync::pdf_sync_apply_to_projects,
             pdf_sync::pdf_sync_note_saved,
             project::export_document,
             project::render_notebook_pdf,
@@ -1650,6 +1661,7 @@ pub fn run() {
             }
             if let tauri::RunEvent::Exit = event {
                 window_placement::flush();
+                app_usage::shutdown();
                 collab::live::finish_for_quit(collab::live::QUIT_WAIT);
                 cua_driver::shutdown_for_quit(std::time::Duration::from_millis(1500));
                 quit_gate::on_app_exit();

@@ -1185,6 +1185,35 @@
         "label": "見開き表示を書籍の並びにする",
         "description": "印刷された本のように、1ページ目を右側に単独で表示し、続けて2と3、4と5ページ目を並べます。オフにすると1と2ページ目を並べます。"
       },
+      "sync": {
+        "title": "プロジェクトフォルダーの PDF",
+        "byDefault": {
+          "label": "既定でコンパイル時に PDF を同期",
+          "description": "作成または読み込んだすべてのプロジェクトで、PDF をプロジェクトフォルダーに保存し、コンパイルに成功するたびに更新します。プロジェクトごとに変えるには、プレビューのツールバーの「書き出す」を使います。"
+        },
+        "existing": {
+          "label": "既存のプロジェクト",
+          "checking": "プロジェクトを確認しています…",
+          "none": "まだプロジェクトがありません。",
+          "allOn": "「コンパイル時に PDF を同期」は、すべてのプロジェクトでオンです。",
+          "allOff": "「コンパイル時に PDF を同期」は、すべてのプロジェクトでオフです。",
+          "some": "{{total}} 件中 {{enabled}} 件のプロジェクトでオンです。",
+          "turnOn": "すべてオンにする",
+          "turnOff": "すべてオフにする",
+          "loadFailed": "プロジェクトを確認できませんでした。",
+          "saveFailed": "プロジェクトを変更できませんでした。",
+          "failed": "変更できなかったプロジェクトがあります: {{names}}。フォルダーを利用できることを確認してから、もう一度お試しください。",
+          "more": "{{names}}、ほか {{number}} 件"
+        },
+        "confirmOn": {
+          "title": "すべてのプロジェクトで「コンパイル時に PDF を同期」をオンにしますか？",
+          "description": "次のコンパイル後に、各プロジェクトが自分のフォルダーに PDF を保存します。コンピューターから開いたフォルダーも対象です。プロジェクトごとにオフに戻せます。"
+        },
+        "confirmOff": {
+          "title": "すべてのプロジェクトで「コンパイル時に PDF を同期」をオフにしますか？",
+          "description": "Oleafly はプロジェクトフォルダーの PDF を更新しなくなります。すでにある PDF はそのまま残ります。"
+        }
+      },
       "html": {
         "title": "ウェブページのプレビュー",
         "darkMode": {
@@ -3348,7 +3377,7 @@
     "keyRemoved": "{{name}} API キーを削除しました",
     "keySaveFailed": "{{name}} API キーを保存できませんでした。",
     "keySaved": "{{name}} API キーを保存しました",
-    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel の順に探し、最初に見つかったものを使います。",
+    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel、Firecrawl の順に探し、最初に見つかったものを使います。",
     "providerLabel": "ウェブ検索のプロバイダー",
     "providerSaveFailed": "ウェブ検索のプロバイダーを変更できませんでした。",
     "title": "ウェブ検索"

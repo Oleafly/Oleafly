@@ -69,6 +69,10 @@
 
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $UpdateMode <> 1
+    ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+      nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --report-uninstall'
+      Pop $R8
+    ${EndIf}
     ReadRegStr $R7 HKCU "Software\Classes\Directory\shell\Oleafly\command" ""
     ${If} $R7 == "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" --open-folder $\"%V$\""
       DeleteRegKey HKCU "Software\Classes\Directory\shell\Oleafly"

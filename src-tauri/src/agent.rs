@@ -905,6 +905,7 @@ pub async fn agent_run(
         let seed_text = initiating_user_text(&request);
         let wants_tools = !request.tools.is_empty() || request.web.is_some_and(|web| web.any());
         let resolved = resolve_for_run_off_thread(provider_override, wants_tools).await?;
+        crate::app_usage::ai_turn(&resolved.provider_id);
         let data_root = crate::paths::oleafly_root()?;
         let media = std::sync::Arc::new(crate::attachments::resolve::RunMediaContext::new(
             data_root.clone(),

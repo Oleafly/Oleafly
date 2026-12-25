@@ -1195,6 +1195,35 @@
         "label": "Kirjan aukeamat kahden sivun näkymässä",
         "description": "Sivu 1 näkyy yksin oikealla ja sen jälkeen sivut 2 ja 3, 4 ja 5, kuten painetussa kirjassa. Kun asetus on pois päältä, sivut 1 ja 2 näkyvät rinnakkain."
       },
+      "sync": {
+        "title": "PDF projektikansiossa",
+        "byDefault": {
+          "label": "Synkronoi PDF käännettäessä oletuksena",
+          "description": "Jokainen luomasi tai tuomasi projekti tallentaa PDF:nsä projektikansioon ja päivittää sen jokaisen onnistuneen käännöksen jälkeen. Yksittäistä projektia muutat esikatselun työkalupalkin Vie-valikosta."
+        },
+        "existing": {
+          "label": "Nykyiset projektit",
+          "checking": "Tarkistetaan projektejasi…",
+          "none": "Sinulla ei ole vielä projekteja.",
+          "allOn": "Synkronoi PDF käännettäessä on käytössä kaikissa projekteissa.",
+          "allOff": "Synkronoi PDF käännettäessä on pois käytöstä kaikissa projekteissa.",
+          "some": "Käytössä: {{enabled}}/{{total}} projektia.",
+          "turnOn": "Ota käyttöön kaikissa",
+          "turnOff": "Poista käytöstä kaikissa",
+          "loadFailed": "Projektejasi ei voitu tarkistaa.",
+          "saveFailed": "Projektejasi ei voitu muuttaa.",
+          "failed": "Joitakin projekteja ei muutettu: {{names}}. Tarkista, että niiden kansiot ovat käytettävissä, ja yritä uudelleen.",
+          "more": "{{names}} ja {{number}} muuta"
+        },
+        "confirmOn": {
+          "title": "Otetaanko Synkronoi PDF käännettäessä käyttöön kaikissa projekteissa?",
+          "description": "Seuraavan käännöksen jälkeen jokainen projekti tallentaa PDF:nsä omaan kansioonsa. Tämä koskee myös kansioita, jotka avasit tietokoneeltasi. Voit yhä poistaa sen käytöstä missä tahansa projektissa."
+        },
+        "confirmOff": {
+          "title": "Poistetaanko Synkronoi PDF käännettäessä käytöstä kaikissa projekteissa?",
+          "description": "Oleafly lakkaa päivittämästä projektikansioiden PDF-tiedostoja. Kansioissa jo olevat PDF-tiedostot säilyvät."
+        }
+      },
       "html": {
         "title": "Verkkosivun esikatselu",
         "darkMode": {
@@ -3380,7 +3409,7 @@
     "keyRemoved": "{{name}} API -avain poistettiin",
     "keySaveFailed": "{{name}} API -avainta ei voitu tallentaa.",
     "keySaved": "{{name}} API -avain tallennettiin",
-    "providerDescription": "Automaattinen käyttää ensimmäistä tallennettua avainta tässä järjestyksessä: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerDescription": "Automaattinen käyttää ensimmäistä tallennettua avainta tässä järjestyksessä: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, Firecrawl.",
     "providerLabel": "Verkkohaun palvelu",
     "providerSaveFailed": "Verkkohaun palvelua ei voitu vaihtaa.",
     "title": "Verkkohaku"

@@ -38,6 +38,15 @@ pub enum DocumentEngineId {
 }
 
 impl DocumentEngineId {
+    pub const ALL: [Self; 6] = [
+        Self::Latex,
+        Self::Latexmk,
+        Self::Typst,
+        Self::Markdown,
+        Self::Quarto,
+        Self::Calepin,
+    ];
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Latex => "latex",
