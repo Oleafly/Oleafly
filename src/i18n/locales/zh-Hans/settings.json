@@ -829,6 +829,10 @@
         "description": "调整菜单、面板和按钮中的文字大小。",
         "label": "应用字体大小"
       },
+      "scrollbars": {
+        "description": "让滚动条一直可见，而不是只在滚动或指针指向时才显示。",
+        "label": "始终显示滚动条"
+      },
       "zoom": {
         "description": "放大或缩小整个 Oleafly，包括编辑器和 PDF。",
         "label": "缩放",

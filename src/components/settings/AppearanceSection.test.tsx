@@ -394,6 +394,21 @@ describe("Appearance settings tabs", () => {
     });
   });
 
+  it("keeps scrollbars in view when asked, and only while scrolling again after a reset", async () => {
+    const user = userEvent.setup();
+    render(<AppearanceSection />);
+    const toggle = screen.getByRole("switch", { name: "Always show scrollbars" });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(localStorage.getItem("oleafly.alwaysShowScrollbars")).toBe("1");
+
+    act(() => useSettingsStore.getState().resetAppearancePreferences());
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(localStorage.getItem("oleafly.alwaysShowScrollbars")).toBe("0");
+  });
+
   it("locks the editor font and size while the editor uses the app font, and says why", async () => {
     const user = userEvent.setup();
     useSettingsStore.setState({ editorUsesAppFont: false });

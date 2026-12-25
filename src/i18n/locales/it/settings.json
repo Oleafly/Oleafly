@@ -845,6 +845,10 @@
         "description": "Ridimensiona il testo di menu, pannelli e pulsanti.",
         "label": "Dimensione del font dell'app"
       },
+      "scrollbars": {
+        "description": "Mantieni visibili le barre di scorrimento invece di mostrarle solo mentre scorri o quando ci passi sopra con il puntatore.",
+        "label": "Mostra sempre le barre di scorrimento"
+      },
       "zoom": {
         "description": "Ingrandisce o riduce tutto in Oleafly, editor e PDF compresi.",
         "label": "Zoom",

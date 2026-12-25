@@ -837,6 +837,10 @@
         "description": "Skaalaa tekstin kokoa valikoissa, paneeleissa ja painikkeissa.",
         "label": "Sovelluksen fonttikoko"
       },
+      "scrollbars": {
+        "description": "Pidä vierityspalkit näkyvissä sen sijaan, että ne näkyisivät vain vierittäessä tai osoitettaessa.",
+        "label": "Näytä vierityspalkit aina"
+      },
       "zoom": {
         "description": "Suurentaa tai pienentää kaiken Oleaflyssa, myös editorin ja PDF:n.",
         "label": "Zoomaus",

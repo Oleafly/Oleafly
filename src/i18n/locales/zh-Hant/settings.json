@@ -829,6 +829,10 @@
         "description": "縮放選單、面板與按鈕中的文字。",
         "label": "應用程式字型大小"
       },
+      "scrollbars": {
+        "description": "讓捲軸保持可見，而不是只在捲動或指標指向時才顯示。",
+        "label": "一律顯示捲軸"
+      },
       "zoom": {
         "description": "放大或縮小整個 Oleafly，包括編輯器和 PDF。",
         "label": "縮放",

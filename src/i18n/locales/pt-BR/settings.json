@@ -845,6 +845,10 @@
         "description": "Ajusta o tamanho do texto em menus, painéis e botões.",
         "label": "Tamanho da fonte do aplicativo"
       },
+      "scrollbars": {
+        "description": "Mantém as barras de rolagem visíveis em vez de mostrá-las só enquanto você rola ou aponta para elas.",
+        "label": "Sempre mostrar as barras de rolagem"
+      },
       "zoom": {
         "description": "Deixa tudo no Oleafly maior ou menor, incluindo o editor e o PDF.",
         "label": "Zoom",

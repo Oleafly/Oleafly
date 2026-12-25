@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Appearance > Editor has a Right-to-left font setting for Arabic, Persian, Kurdish, Urdu, Hebrew and other right-to-left text, next to the CJK font. It applies even when the editor font has those letters too, and Latin text, commands and syntax keep the editor font. The list shows the installed fonts that have these letters and names the scripts each one draws, and you can type the name of any other font. (#668)
 - Completion now offers commands with names in other scripts, such as `\متن`, once the document defines them.
 - Sync PDF on compiles can be the default for every new project. Turn on Sync PDF on compiles by default in Settings > Appearance > PDF Preview, and each project you create, import or start from a template keeps an up-to-date PDF in its folder. A project can still choose for itself in the preview's Export menu. Turn on for all does the same for the projects you already have, without changing the order of your Library.
+- Scrollbars can stay in view all the time. Turn on Always show scrollbars in Settings > Appearance > App, and every area that can scroll keeps its scrollbar visible, in every window. It's off by default. (#681)
 - A form field can be a slider with `kind = "scale"`, for a value on a scale. It needs `min` and `max`, takes `step` and `default`, and writes the value once, when you let go.
 
 ### Changed
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pointing at a scrollbar shows it again. Once it had faded, moving the pointer back over it did nothing, and beside another pane a press there resized the pane. Now a scrollbar appears, wider and darker, for as long as the pointer is anywhere on its track, and you can drag it, click the track or turn the wheel over it. It works the same everywhere: the editor, the PDF preview, the Explorer, the outline, logs, the terminal, chat, notes and Settings. The handle between two panes no longer covers the scrollbar next to it. (#681)
 - In lines that mix directions, brackets, table cells, options, amounts such as `50\%` and text after a `%` keep their order, and BibTeX fields with right-to-left values do too. Commands with Persian or Arabic names are no longer split after their first letter.
 - Home, End and deleting to the start or end of a line go to the row's first and last character in lines that mix directions. They used to stop at whatever text sat at the edge of the editor. The arrow keys also follow the screen in Adlam and Hanifi Rohingya.
 - On macOS and Linux, right-to-left text typed while the editor is busy stays in order. A letter could land at the start of the line.

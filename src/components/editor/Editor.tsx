@@ -367,7 +367,7 @@ export function Editor() {
               aria-label={`${t(($) => $.editor.toolbar.code)} / ${sourcePreview ? t(($) => $.editor.toolbar.preview) : t(($) => $.editor.preview.markdown)}`}
               onKeyDownCapture={onMarkdownSeparatorKeyDown}
               className={cn("shrink-0 select-none bg-border/60 transition-colors hover:bg-primary/30 focus-visible:bg-focus focus-visible:text-focus-foreground",
-                stackMarkdownSplit ? "h-1" : "w-1")}
+                stackMarkdownSplit ? "resize-reach-row h-3" : "resize-reach-col w-3")}
             />
             <Panel
               id={MARKDOWN_PREVIEW_PANEL}
