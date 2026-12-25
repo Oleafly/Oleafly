@@ -131,9 +131,8 @@ import { applyEditorColors } from "@/lib/editor-themes";
 import { attachVisualAppearance } from "@/lib/visual-appearance-style";
 import { useEditorColorKey } from "@/hooks/use-editor-theme";
 import { handleDockShortcut, handleTerminalTabShortcut } from "@/lib/dock-shortcuts";
-import { isInsideTerminalDock } from "@/lib/terminal-keys";
+import { isInsideTerminalDock, isTerminalTarget } from "@/lib/terminal-keys";
 import { startProjectTerminal } from "@/lib/terminal-open";
-import { isTerminalTarget } from "@/lib/terminal-keys";
 import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
 import {
   historyCommand,

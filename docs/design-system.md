@@ -1774,6 +1774,15 @@ mouse the focus goes back without the keyboard focus tint. Pass `id` to focus
 the button from elsewhere and `testId` for the button; each option has its own
 `testId`.
 
+A page-wide choice that also has actions, such as the keyboard profile, is one
+`DropdownMenu` behind a field-shaped button, never a `Select` with a "…" button
+beside it. It is laid out like the compile menu: a `DropdownMenuLabel` over each
+group, radio items with the accent dot, a short note in brackets, and actions with
+a 1rem icon, so their text lines up with the choices. The menu is as wide as its
+button and grows to at most 18rem. On a line with tabs, the tabs are `scrollable`
+and the picker never wraps: its label goes first, then the button narrows, then
+the tabs scroll. `settings/shortcuts/KeymapProfileMenu.tsx` is the example.
+
 `SegmentedControl` from `ui/segmented-control.tsx` shows one choice out of a
 few as a row of segments on a muted track. It is drawn from the same
 `tabsListVariants` and `tabsTriggerVariants` as `Tabs`, so a switch and the

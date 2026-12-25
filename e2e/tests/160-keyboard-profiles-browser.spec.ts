@@ -34,14 +34,14 @@ async function open(page: Page, query = "") {
 
 async function choose(page: Page, name: string) {
   await page.getByTestId("keymap-profile-trigger").click();
-  await page.getByRole("option", { name, exact: true }).click();
+  await page.getByRole("menuitemradio", { name, exact: true }).click();
   await expect(page.getByTestId("keymap-profile-trigger")).toHaveText(name);
-  // The list gives focus back to its button once it has faded out.
-  await expect(page.getByRole("listbox")).toHaveCount(0);
+  // The menu gives focus back once it is gone.
+  await expect(page.getByRole("menu")).toHaveCount(0);
 }
 
 async function menu(page: Page, item: string) {
-  await page.getByTestId("keymap-profile-menu").click();
+  await page.getByTestId("keymap-profile-trigger").click();
   await page.getByRole("menuitem", { name: item }).click();
 }
 
@@ -186,14 +186,35 @@ test.describe("keyboard profiles", () => {
     await choose(page, "Texmaker");
     await expect(row).toContainText("F1");
     await page.getByTestId("keymap-profile-trigger").click();
-    await expect(page.getByRole("option", { name: "TeXstudio" })).toContainText(S.profiles.edited);
-    await page.getByRole("option", { name: "TeXstudio" }).click();
+    await expect(page.getByRole("menuitemradio", { name: /^TeXstudio/ })).toContainText("[edited]");
+    await page.getByRole("menuitemradio", { name: /^TeXstudio/ }).click();
     await expect(row).toContainText("F9");
 
     await menu(page, S.profiles.undoChanges);
     await page.getByRole("alertdialog").getByRole("button", { name: settings.reset.button }).click();
     await expect(row).toContainText("F5");
     await expect(page.getByTestId("keymap-profile-edited")).toHaveCount(0);
+  });
+
+  test("stays on one line with the tabs however little room there is, and drops its label first", async ({ page }) => {
+    await open(page, "platform=Win32&notes=1");
+    const at = (width: number) =>
+      page.setViewportSize({ width, height: 900 }).then(() =>
+        page.evaluate(() => {
+          const box = (selector: string) => (document.querySelector(selector) as Element).getBoundingClientRect();
+          const [tabs, picker, trigger, label] = ["[role=tablist]", "[data-testid=keymap-profile]", "[data-testid=keymap-profile-trigger]", "[data-testid=keymap-profile-label]"].map(box);
+          const row = box("[data-testid=shortcut-row-recompile]");
+          return {
+            sameLine: Math.abs(tabs.top + tabs.height / 2 - trigger.top - trigger.height / 2) < 1.5,
+            apart: trigger.left >= tabs.right,
+            lineUp: Math.abs(trigger.right - row.right) < 1.5,
+            label: label.top < picker.bottom,
+          };
+        }),
+      );
+    const kept = { sameLine: true, apart: true, lineUp: true };
+    expect(await at(1000)).toEqual({ ...kept, label: true });
+    for (const width of [680, 560, 420]) expect(await at(width), `${width}px`).toEqual({ ...kept, label: false });
   });
 
   test("offers to move a key that another action uses", async ({ page }) => {
@@ -235,7 +256,8 @@ test.describe("keyboard profiles", () => {
     await page.keyboard.press("Enter");
     await expect(dialog).toHaveCount(0);
     await expect(page.getByTestId("keymap-profile-trigger")).toHaveText("Thesis keys");
-    await expect(page.getByTestId("keymap-profile")).toContainText("based on TeXstudio");
+    await page.getByTestId("keymap-profile-trigger").hover();
+    await expect(page.getByRole("tooltip")).toContainText("based on TeXstudio");
 
     await menu(page, S.profiles.rename);
     await page.getByRole("textbox", { name: S.profiles.name }).fill("My keys");

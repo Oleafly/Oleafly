@@ -112,7 +112,7 @@ export function VscodeImportDialog({ file, onClose }: Readonly<{ file: PickedVsc
   useEffect(() => {
     if (file) return;
     let current = true;
-    findVscodeKeybindings()
+    void findVscodeKeybindings()
       .catch((error: unknown) => {
         void logError("find VS Code keybindings", error);
         return [];
@@ -144,7 +144,7 @@ export function VscodeImportDialog({ file, onClose }: Readonly<{ file: PickedVsc
     } else if (useKeymapProfileStore.getState().active !== before) onClose();
   };
 
-  const empty = found && found.sources.length === 0;
+  const empty = found?.sources.length === 0;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>

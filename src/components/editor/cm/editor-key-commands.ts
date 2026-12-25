@@ -9,7 +9,7 @@ import {
 } from "@codemirror/commands";
 import { findNext, findPrevious } from "@codemirror/search";
 import { EditorSelection, type EditorState, type SelectionRange } from "@codemirror/state";
-import type { Command } from "@codemirror/view";
+import type { Command, EditorView } from "@codemirror/view";
 import {
   closeEnvironmentAtCursor,
   escapeSnippetText,
@@ -30,10 +30,17 @@ import { useFilesStore } from "@/store/files";
 
 type Wrapped = readonly [before: string, after: string];
 
-function edit(rangeEdit: (state: EditorState, range: SelectionRange) => Wrapped): Command {
+// A read-only file keeps the key too, so nothing else answers it.
+function onceEditable(run: (view: EditorView) => unknown): Command {
   return (view) => {
+    if (!view.state.readOnly) void run(view);
+    return true;
+  };
+}
+
+function edit(rangeEdit: (state: EditorState, range: SelectionRange) => Wrapped): Command {
+  return onceEditable((view) => {
     const { state } = view;
-    if (state.readOnly) return true;
     const spec = state.changeByRange((range) => {
       const [before, after] = rangeEdit(state, range);
       const start = range.from + before.length;
@@ -50,8 +57,7 @@ function edit(rangeEdit: (state: EditorState, range: SelectionRange) => Wrapped)
       scrollIntoView: true,
       userEvent: "input",
     }));
-    return true;
-  };
+  });
 }
 
 function wrap(before: string, after = ""): Command {
@@ -72,25 +78,16 @@ function typstMathOrText(math: Wrapped, text: Wrapped): Command {
 // Tab moves from the numerator to the denominator. A selection becomes the
 // numerator, and the cursor waits in the denominator.
 function latexFraction(command: "frac" | "dfrac"): Command {
-  return (view) => {
-    if (view.state.readOnly) return true;
+  return onceEditable((view) => {
     const { from, to } = view.state.selection.main;
     const numerator = from === to ? `\${numerator}` : escapeSnippetText(view.state.sliceDoc(from, to));
     insertSnippetTemplate(view, `\\${command}{${numerator}}{\${denominator}}`, from, to);
-    return true;
-  };
+  });
 }
 
 function markdown(act: (target: MarkdownTarget) => void): Command {
   return (view) => {
     formatMarkdown(view, act);
-    return true;
-  };
-}
-
-function onceEditable(run: () => unknown): Command {
-  return (view) => {
-    if (!view.state.readOnly) void run();
     return true;
   };
 }
@@ -159,8 +156,8 @@ export const EDITOR_KEY_COMMANDS: Readonly<Record<AppEditorKeyId, Command>> = {
     markdown: wrap("$$\n", "\n$$"),
   }),
   equation: writes({
-    ...latexAndMarkdown(onceEditable(insertEquation)),
-    typst: onceEditable(insertTypstNumberedEquation),
+    ...latexAndMarkdown(onceEditable(() => insertEquation())),
+    typst: onceEditable(() => insertTypstNumberedEquation()),
   }),
   subscript: writes({
     latex: wrap("_{", "}"),
@@ -172,8 +169,8 @@ export const EDITOR_KEY_COMMANDS: Readonly<Record<AppEditorKeyId, Command>> = {
     typst: typstMathOrText(["^(", ")"], ["#super[", "]"]),
     markdown: markdown((target) => target.superscript()),
   }),
-  fraction: writes({ ...latexAndMarkdown(latexFraction("frac")), typst: onceEditable(insertTypstFraction) }),
-  displayFraction: writes({ ...latexAndMarkdown(latexFraction("dfrac")), typst: onceEditable(insertTypstFraction) }),
+  fraction: writes({ ...latexAndMarkdown(latexFraction("frac")), typst: onceEditable(() => insertTypstFraction()) }),
+  displayFraction: writes({ ...latexAndMarkdown(latexFraction("dfrac")), typst: onceEditable(() => insertTypstFraction()) }),
   squareRoot: writes({
     ...latexAndMarkdown(wrap(String.raw`\sqrt{`, "}")),
     typst: typstMathOrText(["sqrt(", ")"], ["$sqrt(", ")$"]),

@@ -32,7 +32,7 @@ function startRecording(testId: string): HTMLElement {
 
 async function choose(item: string) {
   const user = userEvent.setup();
-  await user.click(screen.getByTestId("keymap-profile-menu"));
+  await user.click(screen.getByTestId("keymap-profile-trigger"));
   await user.click(await screen.findByRole("menuitem", { name: item }));
 }
 
@@ -132,7 +132,36 @@ describe("a key that is taken", () => {
   });
 });
 
-describe("the profile row", () => {
+describe("the profile menu", () => {
+  it("lists the profiles, then saving, importing and exporting, with the one in use marked", async () => {
+    render(<ShortcutsSection />);
+    const trigger = screen.getByTestId("keymap-profile-trigger");
+    expect(trigger).toHaveAccessibleName(`${S.profiles.label}: Oleafly`);
+    await userEvent.setup().click(trigger);
+    const menu = await screen.findByRole("menu");
+    const names = (role: string) => within(menu).getAllByRole(role).map((item) => item.textContent);
+    expect(names("menuitemradio")).toEqual(["Oleafly", "TeXstudio", "Texmaker"]);
+    expect(within(menu).getByRole("menuitemradio", { checked: true })).toHaveTextContent("Oleafly");
+    expect(names("menuitem")).toEqual([S.profiles.saveAs, S.profiles.importFile, S.profiles.importVscode, S.profiles.export]);
+    for (const heading of [S.profiles.heading, S.profiles.import]) expect(within(menu).getByText(heading)).toBeInTheDocument();
+    expect(within(menu).queryByText(S.profiles.saved)).not.toBeInTheDocument();
+  });
+
+  it("offers to undo, rename and delete only where that does something", async () => {
+    useKeymapProfileStore.getState().select("texstudio");
+    useShortcutStore.getState().setBinding("recompile", { key: "F9" });
+    useKeymapProfileStore.getState().select("texmaker");
+    useKeymapProfileStore.getState().saveAs("Thesis");
+    render(<ShortcutsSection />);
+    await userEvent.setup().click(screen.getByTestId("keymap-profile-trigger"));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByText(S.profiles.saved)).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitemradio", { checked: true })).toHaveTextContent("Thesis");
+    expect(within(menu).getByRole("menuitemradio", { name: /^TeXstudio/ })).toHaveTextContent("[edited]");
+    for (const item of [S.profiles.rename, S.profiles.delete]) expect(within(menu).getByRole("menuitem", { name: item })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitem", { name: S.profiles.undoChanges })).not.toBeInTheDocument();
+  });
+
   it("says when a built-in profile was changed, and puts it back after asking", async () => {
     window.confirm = () => true;
     render(<ShortcutsSection />);

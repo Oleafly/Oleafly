@@ -12,12 +12,21 @@ export function keymapFileText(name: string, { base, app, editor }: KeymapSource
   return `${JSON.stringify({ type: FILE_TYPE, version: VERSION, name, basedOn: base, shortcuts: app, editorKeys: editor }, null, 2)}\n`;
 }
 
+function withoutOuterMarks(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && ".-".includes(text[start])) start += 1;
+  while (end > start && ".-".includes(text[end - 1])) end -= 1;
+  return text.slice(start, end);
+}
+
 export function keymapFileName(name: string): string {
-  const safe = name
-    .normalize("NFC")
-    .replace(/[\p{Cc}<>:"/\\|?*]+/gu, " ")
-    .replace(/\s+/gu, "-")
-    .replace(/^[.-]+|[.-]+$/gu, "");
+  const safe = withoutOuterMarks(
+    name
+      .normalize("NFC")
+      .replace(/[\p{Cc}<>:"/\\|?*]+/gu, " ")
+      .replace(/\s+/gu, "-"),
+  );
   return `${safe || "oleafly"}.keys.json`;
 }
 

@@ -116,29 +116,40 @@ export interface VscodeImport {
   readonly skipped: readonly SkippedRule[];
 }
 
+function endOfString(text: string, start: number): number {
+  let index = start + 1;
+  while (index < text.length && text[index] !== '"') index += text[index] === "\\" ? 2 : 1;
+  return index + 1;
+}
+
+function endOfComment(text: string, start: number): number | null {
+  const line = text.startsWith("//", start);
+  if (!line && !text.startsWith("/*", start)) return null;
+  const end = text.indexOf(line ? "\n" : "*/", start + 2);
+  if (end < 0) return text.length;
+  return line ? end : end + 2;
+}
+
+function withoutLastComma(json: string): string {
+  const trimmed = json.trimEnd();
+  return trimmed.endsWith(",") ? trimmed.slice(0, -1) : json;
+}
+
 /** JSON as VS Code writes it: with comments, and a comma after the last item. */
 export function parseJsonWithComments(text: string): unknown {
   let json = "";
   let index = 0;
-  const skipTo = (mark: string, extra: number) => {
-    const end = text.indexOf(mark, index + 2);
-    index = end < 0 ? text.length : end + extra;
-  };
   while (index < text.length) {
     const char = text[index];
-    if (char === '"') {
-      const start = index;
-      index += 1;
-      while (index < text.length && text[index] !== '"') index += text[index] === "\\" ? 2 : 1;
-      index += 1;
-      json += text.slice(start, index);
-    } else if (text.startsWith("//", index)) skipTo("\n", 0);
-    else if (text.startsWith("/*", index)) skipTo("*/", 2);
-    else {
-      if (char === "]" || char === "}") json = json.replace(/,\s*$/u, "");
-      json += char;
-      index += 1;
+    const afterComment = endOfComment(text, index);
+    if (afterComment !== null) {
+      index = afterComment;
+      continue;
     }
+    const next = char === '"' ? endOfString(text, index) : index + 1;
+    if (char === "]" || char === "}") json = withoutLastComma(json);
+    json += text.slice(index, next);
+    index = next;
   }
   return JSON.parse(json.replace(/^\uFEFF/u, ""));
 }

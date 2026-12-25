@@ -5,7 +5,7 @@ import { ResetToDefaults } from "@/components/settings/ResetToDefaults";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { KeyActionRow, KeyChips } from "@/components/settings/shortcuts/KeyActionRow";
 import { KeyConflictNotice } from "@/components/settings/shortcuts/KeyConflictNotice";
-import { KeymapProfileRow } from "@/components/settings/shortcuts/KeymapProfileRow";
+import { KeymapProfileMenu } from "@/components/settings/shortcuts/KeymapProfileMenu";
 import { builtInLabel } from "@/components/settings/shortcuts/key-labels";
 import { useSettingsTab } from "@/components/settings/use-settings-tab";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -134,19 +134,21 @@ export function ShortcutsSection() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t(($) => $.settings.shortcuts.intro)}</p>
-      <KeymapProfileRow />
-      <KeyConflictNotice conflicts={conflicts} />
       <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="application" data-testid="shortcuts-tab-application">
-            {t(($) => $.settings.shortcuts.tabs.application)}
-          </TabsTrigger>
-          {categories.map((category) => (
-            <TabsTrigger key={category} value={category} data-testid={TAB_TEST_IDS[category]}>
-              {t(($) => $.settings.shortcuts.categories[category])}
+        <div className="flex items-center gap-4">
+          <TabsList scrollable>
+            <TabsTrigger value="application" data-testid="shortcuts-tab-application">
+              {t(($) => $.settings.shortcuts.tabs.application)}
             </TabsTrigger>
-          ))}
-        </TabsList>
+            {categories.map((category) => (
+              <TabsTrigger key={category} value={category} data-testid={TAB_TEST_IDS[category]}>
+                {t(($) => $.settings.shortcuts.categories[category])}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <KeymapProfileMenu />
+        </div>
+        <KeyConflictNotice conflicts={conflicts} />
         <TabsContent value="application">
           <section className="flex flex-col gap-2" aria-labelledby="application-shortcuts">
             <h3 id="application-shortcuts" className="sr-only">

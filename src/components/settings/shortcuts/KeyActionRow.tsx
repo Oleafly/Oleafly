@@ -131,8 +131,19 @@ function KeyQuestion({
   message,
   onUse,
   onCancel,
-}: Readonly<{ id: string; message: string; onUse?: () => void; onCancel: () => void }>) {
+  onLeave,
+}: Readonly<{
+  id: string;
+  message: string;
+  onUse?: () => void;
+  onCancel: () => void;
+  onLeave: (to: Element) => void;
+}>) {
   const { t } = useTranslation(["common", "settings"]);
+  const fromEither = {
+    onKeyDown: (event: KeyboardEvent) => event.key === "Escape" && onCancel(),
+    onBlur: ({ relatedTarget }: FocusEvent) => relatedTarget && onLeave(relatedTarget),
+  };
   return (
     <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
       <p id={id} role="alert" className="flex min-w-40 flex-1 items-start gap-2 text-xs">
@@ -141,10 +152,10 @@ function KeyQuestion({
       </p>
       {onUse && (
         <span className="flex shrink-0 items-center gap-2">
-          <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+          <Button type="button" size="sm" variant="ghost" onClick={onCancel} {...fromEither}>
             {t(($) => $.common.actions.cancel)}
           </Button>
-          <Button type="button" size="sm" aria-keyshortcuts="Enter" data-use-key onClick={onUse}>
+          <Button type="button" size="sm" aria-keyshortcuts="Enter" data-use-key onClick={onUse} {...fromEither}>
             {t(($) => $.settings.shortcuts.conflicts.useHere)}
           </Button>
         </span>
@@ -257,17 +268,15 @@ export function KeyActionRow({
       className="min-w-0"
       aria-labelledby={messageId}
       data-modal-escape-inner=""
-      onKeyDown={(event) => event.key === "Escape" && answer(stopRecording)}
-      onBlur={(event: FocusEvent<HTMLFieldSetElement>) => {
-        const next = event.relatedTarget;
-        if (next && !event.currentTarget.contains(next) && next !== captureRef.current) stopRecording();
-      }}
     >
       <KeyQuestion
         id={messageId}
         message={blocked.obstacle.message}
         onUse={taken && (() => answer(() => record(blocked.pressed, taken)))}
         onCancel={() => answer(stopRecording)}
+        onLeave={(to) => {
+          if (!questionRef.current?.contains(to) && to !== captureRef.current) stopRecording();
+        }}
       />
     </fieldset>
   );

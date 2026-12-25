@@ -204,21 +204,25 @@ function typesOptionCapital(event: KeyboardEvent): boolean {
   return event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.key.length === 1;
 }
 
+function heldModifiers(event: KeyboardEvent, key: string, apple: boolean): string[] {
+  const held: readonly (readonly [boolean, string])[] = [
+    [event.metaKey, apple ? "Mod" : "Cmd"],
+    [event.ctrlKey, apple ? "Ctrl" : "Mod"],
+    [event.altKey, "Alt"],
+    [event.shiftKey && !isShiftedSymbol(key), "Shift"],
+  ];
+  return held.filter(([down]) => down).map(([, name]) => name);
+}
+
 export function editorKeyFromEvent(event: KeyboardEvent): string | null {
   const apple = isApple();
   if (apple && typesOptionCapital(event)) return null;
   const optionAlone = apple && event.altKey && !event.ctrlKey && !event.metaKey;
   const key = optionAlone ? event.key : pressedKeyName(event, apple);
   if (isUnbindableKey(key) || isAltGraphCharacter(event)) return null;
-  const modifiers: string[] = [];
-  if (event.metaKey && apple) modifiers.push("Mod");
-  if (event.metaKey && !apple) modifiers.push("Cmd");
-  if (event.ctrlKey) modifiers.push(apple ? "Ctrl" : "Mod");
-  if (event.altKey) modifiers.push("Alt");
-  if (event.shiftKey && !isShiftedSymbol(key)) modifiers.push("Shift");
   const named = key.length === 1 ? key.toLowerCase() : key;
   if (!isKeyName(named)) return null;
-  const candidate = [...modifiers, named].join("-");
+  const candidate = [...heldModifiers(event, key, apple), named].join("-");
   return isValidEditorKey(candidate) ? normalizeEditorKey(candidate) : null;
 }
 

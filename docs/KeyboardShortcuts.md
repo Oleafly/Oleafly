@@ -15,9 +15,10 @@ Buttons and menu items also give their keys to screen readers through
 
 ## Profiles
 
-Settings > Keyboard Shortcuts starts with a Profile. Oleafly, TeXstudio and
-Texmaker are built in, and people can save, import and export their own.
-Change keyboard profile in the command palette switches too.
+The Profile menu beside the tabs in Settings > Keyboard Shortcuts picks the set
+of keys. Oleafly, TeXstudio and Texmaker are built in, and the same menu saves,
+imports and exports people's own. Change keyboard profile in the command palette
+switches too.
 
 A profile is a built-in one plus the keys that differ from it. Changing a key
 changes the profile in use, and each profile keeps its changes while another is
@@ -92,14 +93,14 @@ Mac. Import reads it back and switches to it. Entries for actions this version
 doesn't have are left out, and a message says how many. The settings file and
 cloud sync carry the profile in use and the saved ones too.
 
-Import from VS Code looks for the `keybindings.json` of VS Code, VS Code
-Insiders, VSCodium, Cursor and Windsurf, including each named VS Code profile,
-and shows what it can use before it makes a profile. It knows VS Code's own
-commands and those of LaTeX Workshop. As in VS Code, a later rule wins, an
-imported key is taken from the action that had it, and a `-command` rule leaves
-the action without a key. Two-step keys and commands Oleafly doesn't have are
-listed with the reason. `when` conditions are ignored. Oleafly only reads these
-files.
+From VS Code, under Import in the menu, looks for the `keybindings.json` of VS
+Code, VS Code Insiders, VSCodium, Cursor and Windsurf, including each named VS
+Code profile, and shows what it can use before it makes a profile. It knows VS
+Code's own commands and those of LaTeX Workshop. As in VS Code, a later rule
+wins, an imported key is taken from the action that had it, and a `-command`
+rule leaves the action without a key. Two-step keys and commands Oleafly doesn't
+have are listed with the reason. `when` conditions are ignored. Oleafly only
+reads these files.
 
 ### Keys that clash
 
@@ -569,7 +570,7 @@ and Delete or Backspace closes it.
   `src-tauri/src/vscode_keybindings.rs`: import and export.
 - `src/components/editor/cm/editor-key-commands.ts`: what the editor actions
   write in each format.
-- `src/components/settings/shortcuts/`: the profile row, the key rows and the
+- `src/components/settings/shortcuts/`: the profile menu, the key rows and the
   import dialog.
 - `packages/editor/src/editor-commands.ts` and `emacs-mode.ts`: the editor
   commands behind the remappable keys and the Emacs customisations.
