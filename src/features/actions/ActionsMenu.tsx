@@ -52,11 +52,11 @@ function RestrictedNote({ projectId }: Readonly<{ projectId: string | null }>) {
   );
 }
 
-function ActionRow({ record, onRun, onEdit }: Readonly<{ record: ActionRecord; onRun: () => void; onEdit: () => void }>) {
+function ActionRow({ record, onRun, onStop, onEdit }: Readonly<{ record: ActionRecord; onRun: () => void; onStop: (run: string) => void; onEdit: () => void }>) {
   const { t } = useTranslation(["automation"]);
   const running = useRunStore((state) => state.runs.find((run) => run.actionId === record.id && run.state === "running")?.id);
   return (
-    <Command.Item value={`action:${record.id}`} onSelect={running ? () => stopRun(running) : onRun} className={ROW}>
+    <Command.Item value={`action:${record.id}`} onSelect={running ? () => onStop(running) : onRun} className={ROW}>
       {running ? <Spinner size="sm" className="shrink-0" /> : <ActionIcon name={record.icon} className="text-muted-foreground" />}
       <span className="min-w-0 truncate">{record.name}</span>
       <span className="ml-auto flex shrink-0 items-center gap-1">
@@ -213,7 +213,7 @@ export function ActionsMenu({ close }: Readonly<{ close: (work?: () => void) => 
             ) : null}
             {groups.map((group) => (
               <Command.Group key={group.key} heading={group.name} className={COMMAND_GROUP}>
-                {group.records.map((record) => <ActionRow key={record.id} record={record} onRun={() => close(() => void runAction(record))} onEdit={() => edit(record)} />)}
+                {group.records.map((record) => <ActionRow key={record.id} record={record} onRun={() => close(() => void runAction(record))} onStop={(run) => close(() => stopRun(run))} onEdit={() => edit(record)} />)}
               </Command.Group>
             ))}
             {search.trim() ? (

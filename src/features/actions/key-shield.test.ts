@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { heldText, lowerKeyShield, raiseKeyShield } from "./key-shield";
+import { heldText, lowerKeyShield, lowerRunShield, raiseKeyShield } from "./key-shield";
 
 let field: HTMLTextAreaElement;
 
@@ -48,4 +48,20 @@ it("gives the keys back by itself when nothing came", () => {
   const key = new KeyboardEvent("keydown", { key: "a", cancelable: true });
   window.dispatchEvent(key);
   expect(key.defaultPrevented).toBe(false);
+});
+
+it("goes on holding for the menu when a run that was being prepared is ready", async () => {
+  const user = userEvent.setup();
+  raiseKeyShield();
+  await user.keyboard("x");
+  raiseKeyShield({ hold: true });
+  await user.keyboard("co");
+  lowerRunShield();
+  await user.keyboard("unt");
+  expect([field.value, heldText()]).toEqual(["", "count"]);
+  lowerKeyShield();
+  raiseKeyShield();
+  lowerRunShield();
+  await user.keyboard("y");
+  expect(field.value).toBe("y");
 });

@@ -88,6 +88,31 @@ it("gives the focus back as it closes, and never takes it from what opened since
   after.remove();
 });
 
+it("takes the keys again when it reopens while it is still fading out", async () => {
+  const user = userEvent.setup();
+  const document_ = document.createElement("textarea");
+  document.body.append(document_);
+  // jsdom runs no animations, and Radix keeps the menu for as long as one is named.
+  const real = window.getComputedStyle.bind(window);
+  const styles = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+    const name = () => (element.getAttribute("data-state") === "closed" ? "fade-out" : "fade-in");
+    return new Proxy(real(element, pseudo), { get: (target, key) => (key === "animationName" ? name() : Reflect.get(target, key, target)) });
+  });
+  render(<ActionsButton />);
+  document_.focus();
+  await user.keyboard("{F9}");
+  await screen.findByTestId("actions-menu-search", undefined, { timeout: 20_000 });
+  await user.keyboard("crop{Enter}");
+  await waitFor(() => expect(mocks.runAction).toHaveBeenCalled());
+  expect(screen.getByTestId("actions-menu-search")).toBeInTheDocument();
+  expect(document_).toHaveFocus();
+  await user.keyboard("{F9}count");
+  expect(screen.getByTestId("actions-menu-search")).toHaveValue("count");
+  expect(document_.value).toBe("");
+  styles.mockRestore();
+  document_.remove();
+}, 40_000);
+
 it("closes with its own key and says when nothing fits", async () => {
   const user = userEvent.setup();
   render(<ActionsButton />);
@@ -128,8 +153,10 @@ describe("inside the menu", () => {
     await waitFor(() => expect(mocks.runAgain).toHaveBeenCalledWith(run));
     act(() => useRunStore.setState({ runs: [{ ...run, state: "running" }] }));
     act(toggleActionsMenu);
-    await user.click(await row(/^crop.*Stop/u));
-    expect(mocks.stopRun).toHaveBeenCalledWith("r1");
+    await user.type(await screen.findByTestId("actions-menu-search"), "crop{Enter}");
+    // It closes like any other choice. The next F9 would close it otherwise, and what follows would go into the document.
+    expect(useActionsMenu.getState().open).toBe(false);
+    await waitFor(() => expect(mocks.stopRun).toHaveBeenCalledWith("r1"));
   });
 
   it("goes to the snippets and back with the arrow keys, and inserts one", async () => {
