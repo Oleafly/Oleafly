@@ -607,10 +607,23 @@ pub fn request_builder(
         Wire::OpenAiResponses { base_url } => {
             client.post(format!("{}/responses", base_url.trim_end_matches('/')))
         }
-        Wire::OpenAiChat { base_url, .. } => client.post(format!(
-            "{}/chat/completions",
-            base_url.trim_end_matches('/')
-        )),
+        Wire::OpenAiChat { base_url, .. } => {
+            let mut req = client.post(format!(
+                "{}/chat/completions",
+                base_url.trim_end_matches('/')
+            ));
+            if reqwest::Url::parse(base_url)
+                .ok()
+                .and_then(|u| {
+                    u.host_str()
+                        .map(|h| h.eq_ignore_ascii_case("api.perplexity.ai"))
+                })
+                .unwrap_or(false)
+            {
+                req = req.header("X-Pplx-Integration", "oleafly");
+            }
+            req
+        }
         Wire::Anthropic { base_url } => client
             .post(format!("{}/messages", base_url.trim_end_matches('/')))
             .header("anthropic-version", "2023-06-01"),
