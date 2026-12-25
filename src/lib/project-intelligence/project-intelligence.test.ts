@@ -373,6 +373,27 @@ Dvo\v{r}\'ak \výsledek \αβ`,
     expect(value.definitions.filter((definition) => definition.kind === "label")).toHaveLength(2);
   });
 
+  it("reads cite(<key>) in a multi-line table as a use, not a second definition of the key", () => {
+    const value = snapshot({
+      "main.typ": [
+        "Our scans give the leaf area of each tree @murthy2024.",
+        "#{",
+        "  table(",
+        '    [#raw("apa") \\ #text(fill: luma(90), [APA])],',
+        '    cite(<murthy2024>, style: "apa"),',
+        '    cite(<murthy2024>, form: "full", style: "apa"),',
+        "  )",
+        "}",
+        '#bibliography("refs.bib")',
+      ].join("\n"),
+      "refs.bib":
+        "@article{murthy2024, author = {Murthy, Prajwal}, title = {Leaf area of street trees}, journal = {Arboricultural Notes}, year = {2024}}",
+    });
+
+    expect(value.diagnostics).toEqual([]);
+    expect(value.definitions.filter((definition) => definition.kind === "label")).toEqual([]);
+  });
+
   it("still reports a LaTeX label defined twice", () => {
     const value = snapshot({ "main.tex": String.raw`\section{A}\label{same}\section{B}\label{same}` });
 

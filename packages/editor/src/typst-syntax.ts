@@ -275,6 +275,10 @@ function maskCodeStep(
     frame.started = true;
     return i + 1;
   }
+  if (char === "]" && frame.parens === 0 && frame.braces === 0) {
+    frames.pop();
+    return i;
+  }
   if (char === ")" && frame.parens > 0) {
     frame.parens--;
     return i + 1;
@@ -283,7 +287,7 @@ function maskCodeStep(
     frame.braces--;
     return i + 1;
   }
-  if (char === "\n" && frame.line) {
+  if (char === "\n" && frame.line && frame.parens === 0 && frame.braces === 0) {
     frames.pop();
     return i;
   }

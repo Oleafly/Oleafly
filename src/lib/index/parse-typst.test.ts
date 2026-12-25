@@ -76,6 +76,39 @@ describe("parseFile: Typst", () => {
     ]);
   });
 
+  it("keeps a code block open across lines and after a call that ends its content block", () => {
+    const text = [
+      "#let endnote(body) = {",
+      "  [#metadata(body)<endnote>]",
+      "}",
+      "#let chapter-endnotes() = context {",
+      "  let notes = query(selector(<endnote>).after(here()))",
+      "}",
+      "#context {",
+      "  let items = query(<todo>)",
+      "}",
+      "#let series = (",
+      '  (name: "North Sands", colour: rgb("#1d4e5f")),',
+      ")",
+      "#{",
+      "  table(",
+      '    [#raw("apa") \\ #text(fill: luma(90), [APA])],',
+      "    cite(<murthy2024>),",
+      "  )",
+      "}",
+      "= Notes <notes>",
+      "@notes lists every source.",
+    ].join("\n");
+    const parsed = parseFile("main.typ", text);
+    expect(parsed.defs.filter((s) => s.kind === "label").map((s) => [s.name, s.line])).toEqual([
+      ["endnote", 2],
+      ["notes", 19],
+    ]);
+    expect(parsed.uses.filter((s) => s.kind === "atuse").map((s) => [s.name, s.line])).toEqual([
+      ["notes", 20],
+    ]);
+  });
+
   it("does not treat email domains as references", () => {
     const parsed = parseFile("main.typ", "Email person@example.com or see @source.");
     expect(parsed.uses.map((symbol) => symbol.name)).toEqual(["source"]);
