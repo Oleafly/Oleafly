@@ -2843,6 +2843,14 @@
       "startDictation": {
         "label": "Start diktering",
         "description": "Start diktering i assistentens meldingsfelt, og åpne assistenten hvis den er lukket. Når Hold for å ta opp er på, holder du tastene inne mens du snakker."
+      },
+      "openActions": {
+        "label": "Handlingsmeny",
+        "description": "Åpne listen over handlinger og kodebiter. Skriv for å søke i den."
+      },
+      "runLastAction": {
+        "label": "Kjør forrige handling igjen",
+        "description": "Kjør det du kjørte sist, med de samme innstillingene."
       }
     },
     "application": {

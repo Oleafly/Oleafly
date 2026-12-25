@@ -2891,6 +2891,14 @@
       "startDictation": {
         "label": "Rozpocznij dyktowanie",
         "description": "Rozpocznij dyktowanie do pola wiadomości asystenta i otwórz asystenta, jeśli jest zamknięty. Gdy opcja Przytrzymaj, aby nagrywać jest włączona, trzymaj klawisze, dopóki mówisz."
+      },
+      "openActions": {
+        "label": "Menu akcji",
+        "description": "Otwórz listę akcji i fragmentów. Pisz, aby w niej szukać."
+      },
+      "runLastAction": {
+        "label": "Uruchom ostatnią akcję ponownie",
+        "description": "Uruchom to, co ostatnio, z tymi samymi ustawieniami."
       }
     },
     "application": {

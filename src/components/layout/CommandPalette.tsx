@@ -1,13 +1,12 @@
 import { EmptyArt } from "@/components/ui/empty-art";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Command, defaultFilter } from "cmdk";
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Command } from "cmdk";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
 import { LeafLogo } from "@/components/layout/LeafLogo";
 import {
   type AppContext,
   type CommandChoice,
-  type CommandContribution,
   commandGroup,
   commandHint,
   commandKeys,
@@ -23,47 +22,59 @@ import { commandAliasSearchText } from "@/lib/command-search";
 import { matchesShortcut, shortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { useTourStore } from "@/store/tours";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
+import { logError } from "@/lib/log";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { COMMAND_GROUP, COMMAND_ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
 import { CommandFooter, CommandRowContent } from "@/components/ui/command-row";
+import {
+  firstRows,
+  grouped,
+  MATCH_LIMIT,
+  PAGE_LIMIT,
+  type PaletteAction,
+  type PaletteEntry,
+  type PalettePageId,
+  type Scored,
+  scored,
+  scoredByWords,
+  scoredCommands,
+  SEARCH_LIMIT,
+} from "@/components/layout/palette-entry";
 import { documentChoices } from "@/contributions/quick-commands";
+import { useProjectLanguage } from "@/features/actions/language";
+import { useRunStore } from "@/features/actions/runs";
+import { useActionStore } from "@/features/actions/store";
+import { useSnippetStore } from "@/features/snippets/store";
+import { loadNamespace } from "@/i18n";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { recordingShortcut } from "@/lib/native-dock-shortcuts";
 import { FROSTED, cn } from "@/lib/utils";
-
-interface Entry {
-  command: CommandContribution;
-  label: string;
-  search: string;
-  group: string;
-  keys?: string;
-  hint?: string;
-  icon: ReactNode;
-  alias?: string;
-  document?: boolean;
-}
 
 interface Page {
   id: string;
   title: string;
   choices: readonly CommandChoice[];
-}
-
-interface Action {
-  id: string;
-  label: string;
-  run: () => void;
+  /** Shows a list that stays live instead of the choices. */
+  live: PalettePageId | null;
 }
 
 const CHOICE_PREFIX = "choice:";
 const DOCUMENT_PREFIX = "document:";
 const ROOT_DOCUMENTS = 5;
+/** More than fit in the list. The others follow without holding up what is typed. */
+const FIRST_ROWS = 20;
+const ROW = cn(COMMAND_ITEM, "[contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]");
 const MONOCHROME = ["currentColor"] as const;
+const PAGES: readonly string[] = ["actions", "snippets", "runs", "files"] satisfies readonly PalettePageId[];
 
-function entriesFor(ctx: AppContext, fallbackGroup: string): Entry[] {
+const isPage = (page: string | undefined): page is PalettePageId => page !== undefined && PAGES.includes(page);
+
+function entriesFor(ctx: AppContext, fallbackGroup: string): PaletteEntry[] {
   return commandsFor("palette", ctx).map((command) => {
     const label = commandLabel(command, ctx);
     return {
+      kind: "command",
       command,
       label,
       search: `${label} ${commandKeywords(command, ctx)} ${commandAliasSearchText(command.slash)}`,
@@ -72,43 +83,66 @@ function entriesFor(ctx: AppContext, fallbackGroup: string): Entry[] {
       hint: commandHint(command, ctx) || undefined,
       icon: command.icon?.(ctx),
       alias: command.slash?.[0] ? `/${command.slash[0]}` : undefined,
+      primary: command.choices || command.page ? "open" : undefined,
     };
   });
 }
 
-function documentEntries(ctx: AppContext, group: string): Entry[] {
+function documentEntries(ctx: AppContext, group: string): PaletteEntry[] {
   return documentChoices(ctx).map((choice) => ({
-    command: {
-      id: `${DOCUMENT_PREFIX}${choice.id}`,
-      surfaces: ["palette"],
-      label: () => choice.label,
-      order: 0,
-      run: choice.run,
-    },
+    kind: "document",
+    command: { id: `${DOCUMENT_PREFIX}${choice.id}`, run: choice.run },
     label: choice.label,
     search: choice.label,
     group,
     icon: choice.icon,
-    document: true,
+    primary: "open",
   }));
 }
 
 function ranked<T>(items: readonly T[], query: string, text: (item: T) => string): T[] {
-  return items
-    .map((item) => ({ item, score: defaultFilter(text(item), query) }))
-    .filter(({ score }) => score > 0)
-    .sort((left, right) => right.score - left.score)
-    .map(({ item }) => item);
+  return scored(items, query, text).map(({ item }) => item);
 }
 
-function grouped(entries: readonly Entry[]): [string, Entry[]][] {
-  const byGroup = new Map<string, Entry[]>();
-  for (const entry of entries) {
-    const list = byGroup.get(entry.group);
-    if (list) list.push(entry);
-    else byGroup.set(entry.group, [entry]);
-  }
-  return [...byGroup.entries()];
+type Source = typeof import("@/features/actions/palette-source");
+const NO_ENTRIES: readonly PaletteEntry[] = [];
+
+/** Actions, snippets, runs and files of the open project. Their code loads with the first look at the palette. */
+function useProjectEntries(open: boolean, projectId: string | null) {
+  const [source, setSource] = useState<Source | null>(null);
+  const active = open && projectId !== null;
+  useEffect(() => {
+    if (!active || projectId === null) return;
+    let current = true;
+    void Promise.all([import("@/features/actions/palette-source"), loadNamespace("automation")]).then(
+      ([module]) => {
+        if (!current) return;
+        setSource(module);
+        module.preparePalette(projectId);
+      },
+      (error: unknown) => void logError("load the palette's lists", error),
+    );
+    void useSnippetStore.getState().load();
+    return () => {
+      current = false;
+    };
+  }, [active, projectId]);
+  const shown = active ? source : null;
+  const records = useActionStore((state) => state.records);
+  const state = useActionStore((store) => store.state);
+  const useCounts = useActionStore((store) => store.useCounts);
+  const library = useSnippetStore((store) => store.library);
+  const snippetFiles = useSnippetStore((store) => store.files);
+  const runs = useRunStore((store) => store.runs);
+  const tree = useFilesStore((store) => store.tree);
+  const activePath = useFilesStore((store) => store.activePath);
+  const language = useProjectLanguage();
+  const actions = useMemo(() => shown?.actionEntries({ records, state, useCounts }, language, runs) ?? NO_ENTRIES, [language, records, runs, shown, state, useCounts]);
+  const snippets = useMemo(() => shown?.snippetEntries({ library, files: snippetFiles }, activePath) ?? NO_ENTRIES, [activePath, library, shown, snippetFiles]);
+  const ran = useMemo(() => shown?.runEntries(runs, projectId) ?? NO_ENTRIES, [projectId, runs, shown]);
+  const files = useMemo(() => shown?.fileEntries(tree) ?? NO_ENTRIES, [shown, tree]);
+  const pages = useMemo((): Record<PalettePageId, readonly PaletteEntry[]> => ({ actions, snippets, runs: ran, files }), [actions, files, ran, snippets]);
+  return { source: shown, pages };
 }
 
 function usePaletteShortcuts({
@@ -128,7 +162,7 @@ function usePaletteShortcuts({
 }>) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (useTourStore.getState().activeTourId) return;
+      if (useTourStore.getState().activeTourId || recordingShortcut()) return;
       if (matchesShortcut(event, useShortcutStore.getState().bindings.commandPalette)) {
         event.preventDefault();
         event.stopPropagation();
@@ -148,7 +182,29 @@ function usePaletteShortcuts({
   }, [actionsOpen, back, open, page, setActionsOpen, setOpen]);
 }
 
-function ActionPanel({ actions, onDone }: Readonly<{ actions: readonly Action[]; onDone: () => void }>) {
+/** The palette's field has the focus before any effect runs, so what had it is noted as the palette opens. */
+function useReturnFocus(open: boolean) {
+  const opener = useRef<Element | null>(null);
+  useEffect(
+    () =>
+      useSettingsStore.subscribe((state, before) => {
+        if (state.paletteOpen && !before.paletteOpen) opener.current = document.activeElement;
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (open || !opener.current) return;
+    const back = opener.current;
+    opener.current = null;
+    // The palette leaves the page after this effect. By then a command may have moved the focus on purpose.
+    const timer = setTimeout(() => {
+      if (document.activeElement === document.body && back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open]);
+}
+
+function ActionPanel({ actions, onDone, close }: Readonly<{ actions: readonly PaletteAction[]; onDone: () => void; close: () => void }>) {
   const { t } = useTranslation(["shell"]);
   const [query, setQuery] = useState("");
   const shown = query.trim() ? ranked(actions, query, (action) => action.label) : actions;
@@ -165,6 +221,7 @@ function ActionPanel({ actions, onDone }: Readonly<{ actions: readonly Action[];
             key={action.id}
             value={action.id}
             onSelect={() => {
+              if (action.closes) close();
               action.run();
               onDone();
             }}
@@ -185,11 +242,12 @@ function ActionPanel({ actions, onDone }: Readonly<{ actions: readonly Action[];
   );
 }
 
-type Section = [heading: string, prefix: string, entries: Entry[]];
+type Section = [heading: string, prefix: string, entries: readonly PaletteEntry[]];
 
 interface Labels {
   run: string;
   open: string;
+  insert: string;
   choose: string;
   addFavorite: string;
   removeFavorite: string;
@@ -198,42 +256,54 @@ interface Labels {
 }
 
 function firstValueOf(page: Page | null, choices: readonly CommandChoice[], sections: readonly Section[]): string {
-  if (page) return choices[0] ? `${CHOICE_PREFIX}${choices[0].id}` : "";
+  if (page && !page.live) return choices[0] ? `${CHOICE_PREFIX}${choices[0].id}` : "";
   const [, prefix, list] = sections[0] ?? [];
   return prefix && list?.[0] ? `${prefix}${list[0].command.id}` : "";
 }
 
-function primaryLabel(labels: Labels, onPage: boolean, entry: Entry | null): string | undefined {
-  if (onPage) return labels.choose;
-  if (!entry) return undefined;
-  return entry.command.choices || entry.document ? labels.open : labels.run;
+function primaryLabel(labels: Labels, choosing: boolean, entry: PaletteEntry | null): string | undefined {
+  if (choosing) return labels.choose;
+  return entry ? labels[entry.primary ?? "run"] : undefined;
 }
 
 function entryActions(
-  entry: Entry,
+  entry: PaletteEntry,
   labels: Labels,
   favorite: boolean,
-  run: (entry: Entry) => void,
+  run: (entry: PaletteEntry) => void,
   close: () => void,
-): Action[] {
-  const actions: Action[] = [
-    { id: "run", label: primaryLabel(labels, false, entry) ?? labels.run, run: () => run(entry) },
-    {
-      id: "favorite",
-      label: favorite ? labels.removeFavorite : labels.addFavorite,
-      run: () => useCommandPaletteStore.getState().toggleFavorite(entry.command.id),
-    },
-    { id: "copy", label: labels.copyName, run: () => void navigator.clipboard?.writeText(entry.label) },
-    {
-      id: "shortcut",
-      label: labels.changeShortcut,
-      run: () => {
-        close();
-        useSettingsStore.getState().openSettingsAt("shortcuts");
-      },
-    },
+): PaletteAction[] {
+  const primary = { id: "run", label: primaryLabel(labels, false, entry) ?? labels.run, run: () => run(entry) };
+  // Runs and typed commands come and go, so there is nothing to keep.
+  const kept = entry.kind !== "run" && entry.kind !== "once";
+  return [
+    primary,
+    ...(entry.actions?.() ?? []),
+    ...(kept
+      ? [
+          {
+            id: "favorite",
+            label: favorite ? labels.removeFavorite : labels.addFavorite,
+            run: () => useCommandPaletteStore.getState().toggleFavorite(entry.command.id),
+          },
+        ]
+      : []),
+    ...(entry.kind === "command" || entry.kind === "document"
+      ? [{ id: "copy", label: labels.copyName, run: () => void navigator.clipboard?.writeText(entry.label) }]
+      : []),
+    ...(entry.kind === "command"
+      ? [
+          {
+            id: "shortcut",
+            label: labels.changeShortcut,
+            run: () => {
+              close();
+              useSettingsStore.getState().openSettingsAt("shortcuts");
+            },
+          },
+        ]
+      : []),
   ];
-  return entry.document ? actions.filter((action) => action.id !== "shortcut") : actions;
 }
 
 function ChoiceRows({
@@ -260,20 +330,20 @@ function ChoiceRows({
   );
 }
 
-function EntryRow({
+const EntryRow = memo(function EntryRow({
   entry,
   prefix,
   showGroup,
   favorite,
   onRun,
-}: Readonly<{ entry: Entry; prefix: string; showGroup: boolean; favorite: boolean; onRun: (entry: Entry) => void }>) {
+}: Readonly<{ entry: PaletteEntry; prefix: string; showGroup: boolean; favorite: boolean; onRun: (entry: PaletteEntry) => void }>) {
   const alias = entry.keys ? undefined : entry.alias;
   return (
     <Command.Item
       value={`${prefix}${entry.command.id}`}
       onSelect={() => onRun(entry)}
       aria-keyshortcuts={ariaKeyShortcuts(entry.keys)}
-      className={COMMAND_ITEM}
+      className={ROW}
     >
       <CommandRowContent
         icon={entry.icon}
@@ -283,18 +353,18 @@ function EntryRow({
         alias={alias}
         hint={entry.keys || alias ? undefined : entry.hint}
         favorite={favorite}
-        opensPage={entry.command.choices !== undefined}
+        opensPage={entry.command.choices !== undefined || entry.command.page !== undefined}
       />
     </Command.Item>
   );
-}
+});
 
 function SectionRows({
   sections,
   searching,
   favorites,
   onRun,
-}: Readonly<{ sections: readonly Section[]; searching: boolean; favorites: readonly string[]; onRun: (entry: Entry) => void }>) {
+}: Readonly<{ sections: readonly Section[]; searching: boolean; favorites: readonly string[]; onRun: (entry: PaletteEntry) => void }>) {
   return sections.map(([heading, prefix, list]) => (
     <Command.Group key={`${prefix}${heading}`} heading={heading} className={COMMAND_GROUP}>
       {list.map((entry) => (
@@ -302,7 +372,7 @@ function SectionRows({
           key={entry.command.id}
           entry={entry}
           prefix={prefix}
-          showGroup={searching || (prefix !== "cmd:" && prefix !== "doc:")}
+          showGroup={(searching && (entry.kind === "command" || entry.kind === "document")) || prefix === "fav:" || prefix === "recent:"}
           favorite={favorites.includes(entry.command.id)}
           onRun={onRun}
         />
@@ -314,6 +384,7 @@ function SectionRows({
 export function CommandPalette() {
   const open = useSettingsStore((s) => s.paletteOpen);
   useModalLayer(open);
+  useReturnFocus(open);
   const setPaletteOpen = useSettingsStore((s) => s.setPaletteOpen);
   const latexTools = useSettingsStore((s) => s.latexTools);
   const favorites = useCommandPaletteStore((s) => s.favorites);
@@ -378,16 +449,33 @@ export function CommandPalette() {
   const documentsGroup = t(($) => $.shell.omnibar.groups.documents);
   const entries = useMemo(() => (open ? entriesFor(ctx, fallbackGroup) : []), [ctx, fallbackGroup, open]);
   const documents = useMemo(() => (open ? documentEntries(ctx, documentsGroup) : []), [ctx, documentsGroup, open]);
+  const { source, pages } = useProjectEntries(open, projectId);
+  const live = page?.live ? pages[page.live] : null;
+  const once = useMemo(() => (live === null || page?.live === "actions" ? (source?.onceEntries(query) ?? NO_ENTRIES) : NO_ENTRIES), [live, page?.live, query, source]);
   const byId = useMemo(
-    () => new Map([...entries, ...documents].map((entry) => [entry.command.id, entry])),
-    [documents, entries],
+    () => new Map([...entries, ...documents, ...Object.values(pages).flat(), ...once].map((entry) => [entry.command.id, entry])),
+    [documents, entries, once, pages],
   );
 
   const sections = useMemo((): Section[] => {
-    const search = query.trim();
-    if (search) {
+    const typed = query.trim();
+    const command = typed.startsWith(">");
+    const search = command ? typed.slice(1).trim() : typed;
+    const onceSections = grouped(once).map(([heading, list]): Section => [heading, "cmd:", list]);
+    if (live) {
+      const shown = search ? scoredByWords(live, search, PAGE_LIMIT).map(({ item }) => item) : live.slice(0, PAGE_LIMIT);
+      return [...grouped(shown).map(([heading, list]): Section => [heading, "cmd:", list]), ...onceSections];
+    }
+    if (typed) {
+      if (command) return [...onceSections, ...grouped(scoredByWords(pages.actions, search, SEARCH_LIMIT).map(({ item }) => item)).map(([heading, list]): Section => [heading, "cmd:", list])];
       const pool = ctx.projectId ? [...entries, ...documents] : [...documents, ...entries];
-      return grouped(ranked(pool, search, (entry) => entry.search)).map(([heading, list]) => [heading, "cmd:", list]);
+      const found: Scored<PaletteEntry>[] = [
+        ...scoredCommands(pool, search),
+        ...[pages.actions, pages.snippets, pages.files].flatMap((list) => scoredByWords(list, search, SEARCH_LIMIT)),
+      ]
+        .sort((left, right) => right.score - left.score)
+        .slice(0, MATCH_LIMIT);
+      return [...grouped(found.map(({ item }) => item)).map(([heading, list]): Section => [heading, "cmd:", list]), ...onceSections];
     }
     const pinned = favorites.flatMap((id) => byId.get(id) ?? []);
     const used = recent.filter((id) => !favorites.includes(id)).flatMap((id) => byId.get(id) ?? []);
@@ -397,7 +485,7 @@ export function CommandPalette() {
     const shownDocuments = ctx.projectId ? [] : documents.filter((entry) => !favorites.includes(entry.command.id) && !recent.includes(entry.command.id));
     if (shownDocuments.length) head.push([documentsGroup, "doc:", shownDocuments.slice(0, ROOT_DOCUMENTS)]);
     return [...head, ...grouped(entries).map(([heading, list]): Section => [heading, "cmd:", list])];
-  }, [byId, ctx.projectId, documents, documentsGroup, entries, favorites, query, recent, t]);
+  }, [byId, ctx.projectId, documents, documentsGroup, entries, favorites, live, once, pages, query, recent, t]);
 
   const choices = useMemo(() => {
     if (!page) return [];
@@ -405,28 +493,35 @@ export function CommandPalette() {
     return search ? ranked(page.choices, search, (choice) => `${choice.label} ${choice.keywords ?? ""}`) : [...page.choices];
   }, [page, query]);
 
+  const settled = useDeferredValue(open);
+  const shownSections = settled || page || query ? sections : firstRows(sections, FIRST_ROWS);
+
   const firstValue = firstValueOf(page, choices, sections);
   useEffect(() => {
     setSelectedValue(firstValue);
   }, [firstValue]);
 
-  const selectedEntry = page ? null : byId.get(selectedValue.slice(selectedValue.indexOf(":") + 1)) ?? null;
+  const choosing = page !== null && page.live === null;
+  const selectedEntry = choosing ? null : byId.get(selectedValue.slice(selectedValue.indexOf(":") + 1)) ?? null;
 
-  const runEntry = (entry: Entry) => {
-    useCommandPaletteStore.getState().noteRun(entry.command.id);
+  const runEntry = useCallback((entry: PaletteEntry) => {
+    // Files, snippets and actions belong to one project or have a list of their own.
+    if (entry.kind === "command" || entry.kind === "document") useCommandPaletteStore.getState().noteRun(entry.command.id);
     const list = entry.command.choices?.(ctx);
-    if (list) {
-      setPage({ id: entry.command.id, title: entry.label, choices: list });
+    const next = entry.command.page;
+    if (list || isPage(next)) {
+      setPage({ id: entry.command.id, title: entry.label, choices: list ?? [], live: isPage(next) ? next : null });
       setQuery("");
       return;
     }
     entry.command.run(ctx);
     close();
-  };
+  }, [close, ctx]);
 
   const labels: Labels = {
     run: t(($) => $.shell.commandPalette.run),
     open: t(($) => $.common.actions.open),
+    insert: t(($) => $.shell.commandPalette.insert),
     choose: t(($) => $.shell.commandPalette.choose),
     addFavorite: t(($) => $.shell.commandPalette.addFavorite),
     removeFavorite: t(($) => $.shell.commandPalette.removeFavorite),
@@ -436,7 +531,8 @@ export function CommandPalette() {
   const actions = selectedEntry
     ? entryActions(selectedEntry, labels, favorites.includes(selectedEntry.command.id), runEntry, close)
     : [];
-  const primary = primaryLabel(labels, page !== null, selectedEntry);
+  const primary = primaryLabel(labels, choosing, selectedEntry);
+  const preview = selectedEntry?.preview?.();
 
   const leading = page ? (
     <button
@@ -475,24 +571,31 @@ export function CommandPalette() {
           context={
             <>
               <LeafLogo colours={MONOCHROME} className="size-4 shrink-0" />
-              <span className="truncate">{page ? page.title : "Oleafly"}</span>
+              <span className="truncate">{page ? page.title : projectId ? t(($) => $.shell.commandPalette.runOnceHint) : "Oleafly"}</span>
             </>
           }
           primary={primary}
           actions={selectedEntry ? { label: t(($) => $.shell.commandPalette.actions), keys: shortcutKey("commandPalette") } : undefined}
         />
       }
-      overlay={actionsOpen && selectedEntry ? <ActionPanel actions={actions} onDone={() => toggleActions(false)} /> : null}
+      aside={
+        preview ? (
+          <aside data-testid="command-palette-preview" aria-label={selectedEntry?.label} className="hidden max-h-[min(60vh,26rem)] w-72 shrink-0 overflow-auto border-l border-border/60 p-3 text-xs sm:block">
+            {preview}
+          </aside>
+        ) : undefined
+      }
+      overlay={actionsOpen && selectedEntry ? <ActionPanel actions={actions} onDone={() => toggleActions(false)} close={close} /> : null}
     >
       <Command.Empty className="flex flex-col items-center gap-3 py-6 text-center text-sm text-muted-foreground">
-        <EmptyArt name="commands" className="max-w-[10rem]" />
+        <EmptyArt name={page?.live === "actions" || page?.live === "runs" ? "actions" : page?.live === "snippets" ? "snippets" : "commands"} className="max-w-[10rem]" />
         {t(($) => $.shell.commandPalette.empty)}
       </Command.Empty>
 
-      {page ? (
+      {choosing ? (
         <ChoiceRows title={page.title} choices={choices} onDone={close} />
       ) : (
-        <SectionRows sections={sections} searching={query.trim() !== ""} favorites={favorites} onRun={runEntry} />
+        <SectionRows sections={shownSections} searching={query.trim() !== ""} favorites={favorites} onRun={runEntry} />
       )}
     </CommandDialogShell>
   );

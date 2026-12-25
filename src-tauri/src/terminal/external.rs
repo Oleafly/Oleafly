@@ -515,7 +515,8 @@ pub async fn open_external_terminal<R: Runtime>(
             .into());
     }
     let root = crate::paths::project_dir(&project_id)?;
-    let folder = super::env::terminal_cwd(&root, cwd.as_deref())?;
+    let build = crate::paths::existing_build_dir(&project_id).ok().flatten();
+    let folder = super::env::terminal_cwd(&root, build.as_deref(), cwd.as_deref())?;
     let env = super::env::validate_launch_env(&env.unwrap_or_default(), cfg!(windows))?;
     if let Some(words) = &command {
         let has_nul = |word: &String| word.contains('\0');

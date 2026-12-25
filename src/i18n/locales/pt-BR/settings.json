@@ -2867,6 +2867,14 @@
       "startDictation": {
         "label": "Iniciar ditado",
         "description": "Comece a ditar na caixa de mensagem do assistente e abra o assistente se ele estiver fechado. Com Segurar para gravar ativado, mantenha as teclas pressionadas enquanto fala."
+      },
+      "openActions": {
+        "label": "Menu de ações",
+        "description": "Abra a lista de ações e trechos. Digite para buscar nela."
+      },
+      "runLastAction": {
+        "label": "Repetir a última ação",
+        "description": "Execute o que você executou por último, com as mesmas configurações."
       }
     },
     "application": {

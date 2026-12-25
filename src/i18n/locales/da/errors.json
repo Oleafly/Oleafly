@@ -299,7 +299,8 @@
     "broad_folder": "Oleafly kan ikke stole på hele {{name}}. Vælg en mindre mappe.",
     "declined": "Mappen blev ikke betroet.",
     "unavailable": "Oleafly kunne ikke kontrollere, om denne mappe er betroet.",
-    "notebook": "Stol på denne mappe for at kompilere med Quarto eller Calepin."
+    "notebook": "Stol på denne mappe for at kompilere med Quarto eller Calepin.",
+    "actions": "Stol på denne mappe for at køre programmer fra handlinger."
   },
   "open_folder": {
     "not_absolute": "Brug den fulde sti til mappen.",
@@ -694,5 +695,20 @@
     "no_commits": "Dette projekts Git-repository har ingen commits endnu. Commit dine filer én gang, og prøv igen, eller vælg Egen kopi.",
     "too_large": "Dette projekt er for stort til sit eget arbejdsområde. Et chatarbejdsområde kan rumme op til {{files}} filer og {{gigabytes}} GB.",
     "missing": "Denne chats arbejdsområde findes ikke længere. Det er muligvis blevet kasseret."
+  },
+  "actions": {
+    "program_not_found": "Oleafly kan ikke finde {{program}} på denne computer.",
+    "powershell_script": "{{program}} er et PowerShell-script. Kør det med et scripttrin, eller start det med powershell -File.",
+    "not_a_program": "{{program}} er ikke et program, der kan startes.",
+    "interpreter_missing": "Dette script kræver {{program}}, som ikke findes på denne computer.",
+    "start_failed": "{{program}} startede ikke.",
+    "folder_missing": "Mappen, som dette trin kører i, findes ikke.",
+    "invalid_step": "Dette trin kan ikke køre, som det er skrevet.",
+    "script_file": "Oleafly kunne ikke skrive scriptet til en midlertidig fil.",
+    "already_running": "Denne handling kører allerede.",
+    "window": "Handlinger kører kun fra et projektvindue.",
+    "no_pdf": "Der er ingen kompileret PDF endnu.",
+    "open_pdf_failed": "Oleafly kunne ikke åbne PDF'en i en anden app.",
+    "interrupted": "Dette trin sluttede uventet."
   }
 }

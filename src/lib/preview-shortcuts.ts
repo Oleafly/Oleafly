@@ -43,6 +43,9 @@ export const PREVIEW_SHORTCUT_ROUTES = {
   copyPath: MAIN_BEHIND,
   copyRelativePath: MAIN_BEHIND,
   revealInFileManager: MAIN_BEHIND,
+  openActions: MAIN,
+  /** Comes forward only when it has a question. */
+  runLastAction: MAIN_BEHIND,
   focusNextPart: MAIN,
   focusPreviousPart: MAIN,
   notesQuickSwitcher: SURFACE,

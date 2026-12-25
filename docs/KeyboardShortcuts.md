@@ -41,6 +41,8 @@ Buttons and menu items also give their keys to screen readers through
 | Copy path | Command-Option-C | Shift-Alt-C (Windows), Ctrl-Alt-C (Linux) |
 | Copy relative path | Command-Shift-Option-C | Ctrl-Shift-Alt-C |
 | Show in file manager | Command-Option-R | Shift-Alt-R (Windows), Ctrl-Alt-R (Linux) |
+| Actions menu | F9 | F9 |
+| Run the last action again | Shift-F9 | Shift-F9 |
 | Focus next part | F6 | F6 |
 | Focus previous part | Shift-F6 | Shift-F6 |
 

@@ -186,6 +186,7 @@ describe("settings document", () => {
       "appearance",
       "dictionary",
       "snippets",
+      "actions",
       "data",
       "ai",
       "research",

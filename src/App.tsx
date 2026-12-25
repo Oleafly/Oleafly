@@ -26,6 +26,8 @@ import { OpenFolderKeeper } from "@/components/open-folder/OpenFolderKeeper";
 import { ProjectAvailabilityKeeper } from "@/components/layout/ProjectAvailabilityKeeper";
 import { CloudSyncHost } from "@/components/cloud/CloudSyncHost";
 import { FolderWatchKeeper } from "@/components/layout/FolderWatchKeeper";
+import { ActionsKeeper } from "@/features/actions/ActionsKeeper";
+import { ActionDialogHost, RunCardHost } from "@/features/actions/ActionHosts";
 import { CollabLiveKeeper } from "@/components/layout/CollabLiveKeeper";
 import { CollabLinkKeeper } from "@/components/layout/CollabLinkKeeper";
 import { Editor } from "@/components/editor/Editor";
@@ -286,6 +288,8 @@ const LabSearchToolView = lazy(() =>
   import("@/components/tools/LabSearchToolView").then((m) => ({ default: m.LabSearchToolView })), { warm: true });
 const LatexToolsView = lazy(() =>
   import("@/components/tools/LatexToolsView").then((m) => ({ default: m.LatexToolsView })), { warm: true });
+const ActionOutput = lazy(() =>
+  Promise.all([import("@/features/actions/ActionOutput"), loadNamespace("automation")]).then(([m]) => ({ default: memo(m.ActionOutput) })));
 const TerminalDock = lazy(() =>
   import("@/components/dock/TerminalDock").then((m) => ({ default: memo(m.TerminalDock) })));
 const EnginePickerModal = lazy(() =>
@@ -562,6 +566,7 @@ function AppContent() {
   useAppAppearance();
   const chatFloating = useSettingsStore((s) => s.chatFloating);
   const terminalOpen = useSettingsStore((s) => s.terminalOpen);
+  const dockView = useSettingsStore((s) => s.dockView);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
   const zen = useZenStore((s) => s.active);
@@ -593,9 +598,10 @@ function AppContent() {
 
   const [terminalShownFor, setTerminalShownFor] = useState<string | null>(null);
   useEffect(() => {
-    if (terminalOpen && projectId) setTerminalShownFor(projectId);
-  }, [projectId, terminalOpen]);
+    if (terminalOpen && dockView === "terminal" && projectId) setTerminalShownFor(projectId);
+  }, [dockView, projectId, terminalOpen]);
   const keepTerminal = projectId !== null && terminalShownFor === projectId;
+  const showsOutput = terminalOpen && dockView === "output";
   const assistantRan = useAssistantRan(projectId);
 
   useEffect(() => {
@@ -1149,11 +1155,22 @@ function AppContent() {
             {keepTerminal && createPortal(
               <ErrorBoundary surface="terminal dock" resetKey={projectId}>
                 <Suspense fallback={<OpeningIndicator />}>
-                  <TerminalDock projectId={projectId} visible={terminalOpen} />
+                  <div inert={showsOutput} className={showsOutput ? "hidden" : "h-full min-h-0 min-w-0"}>
+                    <TerminalDock projectId={projectId} visible={terminalOpen && !showsOutput} />
+                  </div>
                 </Suspense>
               </ErrorBoundary>,
               terminalHost,
               `terminal:${projectId}`,
+            )}
+            {showsOutput && createPortal(
+              <ErrorBoundary surface="terminal dock" resetKey={projectId}>
+                <Suspense fallback={<OpeningIndicator />}>
+                  <ActionOutput />
+                </Suspense>
+              </ErrorBoundary>,
+              terminalHost,
+              `action-output:${projectId}`,
             )}
           </ErrorBoundary>
           {keepPreview &&
@@ -1256,7 +1273,13 @@ function AppContent() {
             </Suspense>
           </Contained>
         )}
+        <Contained resetKey={projectId}>
+          <ActionDialogHost />
+        </Contained>
         <FloatingDock>
+          <Contained resetKey={projectId}>
+            <RunCardHost />
+          </Contained>
           <Contained resetKey={projectId}>
             <ExternalToolApprovals />
           </Contained>
@@ -1472,6 +1495,9 @@ export default function App() {
       <LanguageServiceRuntime />
       <Contained resetKey={projectId}>
         <AutoCompileKeeper />
+      </Contained>
+      <Contained resetKey={projectId}>
+        <ActionsKeeper />
       </Contained>
       <Contained resetKey={projectId}>
         <CompileAnnouncer />

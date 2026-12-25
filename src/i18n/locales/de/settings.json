@@ -2843,6 +2843,14 @@
       "startDictation": {
         "label": "Diktat starten",
         "description": "Das Diktieren in das Nachrichtenfeld des Assistenten starten und den Assistenten öffnen, falls er geschlossen ist. Ist Zum Aufnehmen halten an, halten Sie die Tasten gedrückt, während Sie sprechen."
+      },
+      "openActions": {
+        "label": "Aktionsmenü",
+        "description": "Die Liste der Aktionen und Textbausteine öffnen. Tippen, um darin zu suchen."
+      },
+      "runLastAction": {
+        "label": "Letzte Aktion erneut ausführen",
+        "description": "Das zuletzt Ausgeführte mit denselben Einstellungen erneut ausführen."
       }
     },
     "application": {

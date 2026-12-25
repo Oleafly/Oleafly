@@ -2843,6 +2843,14 @@
       "startDictation": {
         "label": "Starta diktering",
         "description": "Börja diktera i assistentens meddelanderuta och öppna assistenten om den är stängd. När Håll ned för att spela in är på håller du ned tangenterna medan du pratar."
+      },
+      "openActions": {
+        "label": "Åtgärdsmeny",
+        "description": "Öppna listan över åtgärder och kodsnuttar. Skriv för att söka i den."
+      },
+      "runLastAction": {
+        "label": "Kör senaste åtgärden igen",
+        "description": "Kör det du körde senast, med samma inställningar."
       }
     },
     "application": {

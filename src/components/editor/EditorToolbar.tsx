@@ -89,6 +89,7 @@ import {
   dividerControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
+import { usePinnedActions } from "@/features/actions/pinned";
 import { DocumentPanelButton } from "./DocumentPanelButton";
 
 function withProjectSymbol(
@@ -503,6 +504,8 @@ export function EditorToolbar({
   }, [t, visionReady, fastMath]);
 
   const history = useEditorHistory();
+  const pinned = usePinnedActions();
+  const allControls = useMemo(() => [...controls, ...pinned], [controls, pinned]);
 
   return (
     <div data-testid="editor-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
@@ -542,7 +545,7 @@ export function EditorToolbar({
         />
       )}
 
-      <ToolbarOverflow controls={controls} label={t(($) => $.editor.toolbar.moreOptions)} />
+      <ToolbarOverflow controls={allControls} label={t(($) => $.editor.toolbar.moreOptions)} />
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
         {activePath?.toLowerCase().endsWith(".bib") && !activeReadOnly && (

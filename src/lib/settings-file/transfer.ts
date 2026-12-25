@@ -7,6 +7,7 @@ import {
 } from "@/lib/theme-customization";
 import { favoriteChanges } from "@/lib/ai-model-state";
 import { getConfig, setAiModelFavorites, setConfig, type AppConfig } from "@/lib/tauri";
+import { actionSettingsFiles, actionsReady, importActionSettingsFiles, useActionStore } from "@/features/actions/store";
 import { importSnippetSettingsFiles, snippetSettingsFiles, snippetsReady, useSnippetStore } from "@/features/snippets/store";
 import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
@@ -75,6 +76,9 @@ export function watchSettingsSources(listener: () => void): () => void {
     useSnippetStore.subscribe((state, previous) => {
       if (state.disk !== previous.disk) listener();
     }),
+    useActionStore.subscribe((state, previous) => {
+      if (state.files !== previous.files) listener();
+    }),
   ];
   return () => {
     for (const stop of stops) stop();
@@ -123,7 +127,7 @@ function compilePreferences(): CompilePreferences {
 }
 
 export async function readConfigPreferences(): Promise<ConfigPreferences | null> {
-  const [config] = await Promise.all([getConfig().then(pickConfig, () => null), snippetsReady().catch(() => undefined)]);
+  const [config] = await Promise.all([getConfig().then(pickConfig, () => null), snippetsReady().catch(() => undefined), actionsReady().catch(() => undefined)]);
   return config;
 }
 
@@ -140,6 +144,7 @@ export function readLocalSnapshot(config: ConfigPreferences | null, theme: Theme
     editorKeys: useEditorKeymapStore.getState().keys,
     words: useDictionary.getState().global,
     snippetFiles: snippetSettingsFiles(),
+    actionFiles: actionSettingsFiles(),
     compile: compilePreferences(),
     dictation: useDictationStore.getState(),
     config,
@@ -346,4 +351,5 @@ export async function applySettingsPlan(plan: SettingsPlan, theme: ThemeControl)
   if (Object.keys(plan.dictation).length > 0) useDictationStore.getState().setPreference(plan.dictation);
   await applyConfig(plan.config);
   if (plan.snippetFiles && plan.snippetFiles.length > 0) await importSnippetSettingsFiles(plan.snippetFiles);
+  if (plan.actionFiles && plan.actionFiles.length > 0) await importActionSettingsFiles(plan.actionFiles);
 }

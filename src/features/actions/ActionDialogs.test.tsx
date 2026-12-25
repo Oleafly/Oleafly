@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: actions write their placeholders like this
+import { programStep, questionsOf, type Step } from "@oleafly/actions";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadNamespace } from "@/i18n";
+import english from "@/i18n/locales/en/automation.json" with { type: "json" };
+import { useFilesStore } from "@/store/files";
+import { ActionDialogs, resultRows } from "./ActionDialogs";
+import { type ApprovalReason, askForTrust, askToRun, closeAllAsks, showResult } from "./ask";
+import type { RunContext } from "./context";
+
+vi.mock("./ipc", () => ({}));
+
+const context: RunContext = {
+  projectId: "p", projectName: "Thesis", mainDoc: "main.tex", files: ["main.tex", "figures/a b.pdf"],
+  folders: { project: "C:/thesis", build: ".oleafly/build", buildName: "_oleafly_entry" },
+  spot: { path: "my chapter.tex", text: "", from: 0, to: 0, line: 1, column: 1, word: "", visual: false },
+};
+
+function ask(steps: Step[], reason: ApprovalReason | null = null, labels: Record<string, string> = {}) {
+  const questions = questionsOf(steps, "linux");
+  const answers = Object.fromEntries(questions.map((question) => [question.number, question.fallback]));
+  let answer!: ReturnType<typeof askToRun>;
+  act(() => {
+    answer = askToRun({ action: { name: "Crop", icon: "image", labels, source: "mine" }, steps, questions, context, answers, reason });
+  });
+  return answer;
+}
+
+beforeAll(() => loadNamespace("automation"));
+beforeEach(() => {
+  Element.prototype.scrollIntoView = () => {};
+  useFilesStore.setState({ projectId: "p", tree: [{ path: "main.tex", is_dir: false }, { path: "figures/a b.pdf", is_dir: false }] as never });
+  act(closeAllAsks);
+  render(<ActionDialogs />);
+});
+
+describe("the question before a run", () => {
+  it("fills answers into the exact command and runs with Enter", async () => {
+    const user = userEvent.setup();
+    const answer = ask([programStep("gs -o ${1:out put}.pdf ${2|ebook,printer|} ${OPEN_FILE}")], null, { "1": "Name" });
+    const field = screen.getByLabelText("Name");
+    await waitFor(() => expect(field).toHaveFocus());
+    await user.clear(field);
+    await user.type(field, 'x "y"');
+    expect(screen.getByTestId("action-commands")).toHaveTextContent('gs -o "x \\"y\\".pdf" ebook "my chapter.tex"');
+    await user.keyboard("{Enter}");
+    expect(await answer).toEqual({ answers: { "1": 'x "y"', "2": "ebook" }, remember: true });
+  });
+
+  it("chooses with the arrow keys and runs with Enter when it only asks for a choice", async () => {
+    const user = userEvent.setup();
+    const answer = ask([programStep("typst compile ${1|draft,review,final|}")]);
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByTestId("action-commands")).toHaveTextContent("typst compile review");
+    await user.keyboard("{Enter}");
+    expect(await answer).toMatchObject({ answers: { "1": "review" } });
+  });
+
+  it("runs with Enter from a long list of choices, which Space opens", async () => {
+    const user = userEvent.setup();
+    Element.prototype.hasPointerCapture = () => false;
+    const answer = ask([programStep("texindy -L ${1|english,german-din,french,italian,polish|}")]);
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
+    await user.keyboard(" ");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByTestId("action-commands")).toHaveTextContent("texindy -L german-din");
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
+    await user.keyboard("{Enter}");
+    expect(await answer).toMatchObject({ answers: { "1": "german-din" } });
+  });
+
+  it("searches the project's files and won't run without one", async () => {
+    const user = userEvent.setup();
+    const answer = ask([programStep("pdfcrop ${1@file}")]);
+    await user.click(screen.getByRole("button", { name: english.ask.run }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose something for File.");
+    await user.type(screen.getByRole("combobox"), "a b{Enter}");
+    expect(screen.getByTestId("action-commands")).toHaveTextContent('pdfcrop "figures/a b.pdf"');
+    await user.click(screen.getByRole("button", { name: english.ask.run }));
+    expect(await answer).toMatchObject({ answers: { "1": "figures/a b.pdf" } });
+  });
+
+  it("shows a project's script in full and runs only when asked to", async () => {
+    const user = userEvent.setup();
+    const answer = ask([{ kind: "script", language: "python", code: "import os\nos.remove('x')", args: "", folder: "build", input: "none", output: "log", keepGoing: false }], "project");
+    expect(screen.getByTestId("action-ask")).toHaveTextContent(english.ask.whyProject);
+    expect(screen.getByTestId("action-commands")).toHaveTextContent("os.remove('x')");
+    expect(screen.getByTestId("action-commands")).toHaveTextContent("Python, in .oleafly/build");
+    await user.keyboard("{Escape}");
+    expect(await answer).toBeNull();
+  });
+
+  it("ignores an Enter that comes too soon to have read a project's commands", async () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(1000);
+    const answered = vi.fn();
+    const answer = ask([programStep("make")], "project");
+    void answer.then(answered);
+    const run = screen.getByRole("button", { name: english.ask.run });
+    fireEvent.click(run);
+    now.mockReturnValue(1500);
+    fireEvent.click(run);
+    await act(async () => {});
+    expect(answered).not.toHaveBeenCalled();
+    now.mockReturnValue(1700);
+    fireEvent.click(run);
+    expect(await answer).toMatchObject({ remember: true });
+    now.mockRestore();
+  });
+
+  it("takes the focus back from whatever takes it, so Enter never reaches the document", async () => {
+    const user = userEvent.setup();
+    const outside = document.createElement("textarea");
+    document.body.append(outside);
+    const answer = ask([programStep("make")], "changed");
+    const run = screen.getByRole("button", { name: english.ask.run });
+    // Not a frame later.
+    expect(run).toHaveFocus();
+    act(() => outside.focus());
+    expect(run).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(await answer).toMatchObject({ remember: true });
+    expect(outside.value).toBe("");
+    outside.remove();
+  });
+
+  it("never offers to remember a run that must always ask", () => {
+    void ask([programStep("quarto publish")], "confirm");
+    expect(screen.queryByText(english.ask.remember)).not.toBeInTheDocument();
+  });
+
+  it("drops an older question when a new one comes", async () => {
+    const first = ask([programStep("a ${1:x}")]);
+    void ask([programStep("b ${1:y}")]);
+    expect(await first).toBeNull();
+    expect(screen.getByTestId("action-commands")).toHaveTextContent("b y");
+  });
+});
+
+describe("other windows", () => {
+  it("starts nothing when a folder isn't trusted", async () => {
+    const user = userEvent.setup();
+    let trusted!: Promise<boolean>;
+    act(() => { trusted = askForTrust("Crop"); });
+    expect(screen.getByTestId("action-trust")).toHaveTextContent("Crop needs a trusted folder");
+    await user.keyboard("{Escape}");
+    expect(await trusted).toBe(false);
+  });
+
+  it("shows counts as a table and anything else as it was printed", () => {
+    act(() => showResult({ name: "Word count", icon: "hash", text: "Words in text: 512\nNumber of headers: 6", note: "" }));
+    expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["Words in text", "Number of headers"]);
+    expect(resultRows("Words in text: 512\nplain line")).toEqual([]);
+    expect(resultRows("a: b")).toEqual([]);
+  });
+});

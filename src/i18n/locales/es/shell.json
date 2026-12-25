@@ -96,7 +96,9 @@
     "copyName": "Copiar el nombre del comando",
     "changeShortcut": "Cambiar el atajo de teclado",
     "back": "Atrás",
-    "searchChoices": "Buscar"
+    "searchChoices": "Buscar",
+    "insert": "Insertar",
+    "runOnceHint": "Empieza con > para ejecutar un comando"
   },
   "commands": {
     "addCitation": {
@@ -1268,7 +1270,7 @@
       "shortcuts": "Atajos de teclado",
       "research": "Investigación",
       "logs": "Registros",
-      "snippets": "Fragmentos de código"
+      "snippets": "Automatización"
     },
     "search": {
       "empty": "Ningún ajuste coincide",
@@ -1287,7 +1289,7 @@
         "shortcuts": "atajos de teclado, atajos, combinaciones de teclas, teclas, teclado",
         "research": "investigación tareas presupuesto notificaciones mantener despierto experimentos ejecuciones research tasks",
         "logs": "registros, registro, logs, log, errores, advertencias, fallos, compilaciones, diagnóstico, solución de problemas, exportar registros, app.log, depuración",
-        "snippets": "disparadores, plantillas, Fast math, expandir al escribir, Tab, lista de autocompletado, menú de barra, atajos @, fragmentos de VS Code, snippets, importar, paquetes"
+        "snippets": "fragmentos, acciones, comandos de usuario, macros, programas, scripts, ejecutar, barra de herramientas, atajo, xindy, makeglossaries, Texmaker, TeXstudio, disparadores, plantillas, Fast math, expandir al escribir, Tab, lista de autocompletado, menú de barra, atajos @, fragmentos de VS Code, snippets, importar, paquetes"
       },
       "label": "Buscar en ajustes",
       "results_one": "{{count}} sección coincide",
@@ -1976,5 +1978,19 @@
     "terminal": "Terminal",
     "assistant": "Asistente de IA",
     "notifications": "Notificaciones"
+  },
+  "actions": {
+    "label": "Acciones",
+    "running": "Acciones, una en ejecución",
+    "showOutput": "Mostrar la salida de las acciones",
+    "runLast": "Repetir la última acción",
+    "newAction": "Nueva acción",
+    "importActions": "Importar acciones de otro editor",
+    "manage": "Gestionar acciones",
+    "searchActions": "Ejecutar una acción",
+    "searchSnippets": "Insertar un fragmento",
+    "log": "Registro de acciones",
+    "files": "Abrir un archivo",
+    "stop": "Detener {{name}}"
   }
 }

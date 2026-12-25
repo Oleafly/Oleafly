@@ -2819,6 +2819,14 @@
       "startDictation": {
         "label": "받아쓰기 시작",
         "description": "어시스턴트 메시지 상자에 받아쓰기를 시작하고, 어시스턴트가 닫혀 있으면 엽니다. 누르고 있는 동안 녹음이 켜져 있으면 말하는 동안 키를 누르고 있으세요."
+      },
+      "openActions": {
+        "label": "동작 메뉴",
+        "description": "동작과 스니펫 목록을 엽니다. 입력해서 검색하세요."
+      },
+      "runLastAction": {
+        "label": "마지막 동작 다시 실행",
+        "description": "마지막으로 실행한 것을 같은 설정으로 실행합니다."
       }
     },
     "application": {

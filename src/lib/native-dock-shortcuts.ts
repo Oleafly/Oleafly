@@ -149,12 +149,19 @@ export async function pauseNativeShortcuts(paused: boolean): Promise<void> {
   await invoke("set_native_shortcuts_paused", { paused });
 }
 
+let recorders = 0;
+
+/** A settings field is waiting for keys, so the ones pressed now are for it. */
+export const recordingShortcut = (): boolean => recorders > 0;
+
 export function useNativeShortcutsPaused(active: boolean): void {
   useEffect(() => {
     if (!active) return;
+    recorders += 1;
     const report = (error: unknown) => console.error("Failed to pause menu shortcuts", error);
     void pauseNativeShortcuts(true).catch(report);
     return () => {
+      recorders -= 1;
       void pauseNativeShortcuts(false).catch(report);
     };
   }, [active]);
@@ -162,8 +169,7 @@ export function useNativeShortcutsPaused(active: boolean): void {
 
 function toggleTerminalDock(): void {
   if (!useFilesStore.getState().projectId || useTourStore.getState().activeTourId || projectCovered()) return;
-  const settings = useSettingsStore.getState();
-  settings.setTerminalOpen(!settings.terminalOpen);
+  useSettingsStore.getState().toggleTerminal();
 }
 
 function syncNativeAccelerators(): Promise<void> {

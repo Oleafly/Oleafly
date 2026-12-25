@@ -297,7 +297,8 @@
     "broad_folder": "Oleafly 无法信任整个 {{name}}。请选择一个更小的文件夹。",
     "declined": "未信任该文件夹。",
     "unavailable": "Oleafly 无法检查此文件夹是否受信任。",
-    "notebook": "信任此文件夹后才能使用 Quarto 或 Calepin 编译。"
+    "notebook": "信任此文件夹后才能使用 Quarto 或 Calepin 编译。",
+    "actions": "信任此文件夹后才能运行操作中的程序。"
   },
   "open_folder": {
     "not_absolute": "请使用文件夹的完整路径。",
@@ -690,5 +691,20 @@
     "no_commits": "此项目的 Git 仓库还没有提交。请先提交一次文件再重试，或选择“独立副本”。",
     "too_large": "此项目太大，无法拥有独立的工作区。对话工作区最多可容纳 {{files}} 个文件，总计 {{gigabytes}} GB。",
     "missing": "此对话的工作区已不存在，可能已被丢弃。"
+  },
+  "actions": {
+    "program_not_found": "Oleafly 在这台电脑上找不到 {{program}}。",
+    "powershell_script": "{{program}} 是 PowerShell 脚本。请用脚本步骤运行它，或用 powershell -File 启动。",
+    "not_a_program": "{{program}} 不是可以启动的程序。",
+    "interpreter_missing": "此脚本需要 {{program}}，但这台电脑上没有。",
+    "start_failed": "{{program}} 未能启动。",
+    "folder_missing": "此步骤的运行文件夹不存在。",
+    "invalid_step": "此步骤按目前的写法无法运行。",
+    "script_file": "Oleafly 无法将脚本写入临时文件。",
+    "already_running": "此操作正在运行中。",
+    "window": "操作只能从项目窗口运行。",
+    "no_pdf": "还没有编译出的 PDF。",
+    "open_pdf_failed": "Oleafly 无法在其他应用中打开 PDF。",
+    "interrupted": "此步骤意外结束。"
   }
 }

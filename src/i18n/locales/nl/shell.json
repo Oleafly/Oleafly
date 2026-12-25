@@ -95,7 +95,9 @@
     "copyName": "Opdrachtnaam kopiëren",
     "changeShortcut": "Sneltoets wijzigen",
     "back": "Terug",
-    "searchChoices": "Zoeken"
+    "searchChoices": "Zoeken",
+    "insert": "Invoegen",
+    "runOnceHint": "Begin met > om een opdracht uit te voeren"
   },
   "commands": {
     "addCitation": {
@@ -1252,7 +1254,7 @@
       "shortcuts": "Sneltoetsen",
       "research": "Onderzoek",
       "logs": "Logboeken",
-      "snippets": "Fragmenten"
+      "snippets": "Automatisering"
     },
     "search": {
       "empty": "Geen instellingen gevonden",
@@ -1271,7 +1273,7 @@
         "shortcuts": "sneltoetsen, toetscombinaties, toetsen, toetsenbord",
         "research": "onderzoek taken budget meldingen wakker houden experimenten runs research tasks",
         "logs": "log, logs, logboek, logboeken, fouten, waarschuwingen, crashes, builds, diagnostiek, probleemoplossing, logboeken exporteren, app.log, debug",
-        "snippets": "triggers, sjablonen, Fast math, invoegen tijdens het typen, Tab, lijst met aanvullingen, slash-menu, @-snelkoppelingen, fragmenten uit VS Code, snippets, importeren, pakketten"
+        "snippets": "fragmenten, snippets, acties, gebruikersopdrachten, macro's, programma's, scripts, uitvoeren, werkbalk, sneltoets, xindy, makeglossaries, Texmaker, TeXstudio, triggers, sjablonen, Fast math, invoegen tijdens het typen, Tab, lijst met aanvullingen, slash-menu, @-snelkoppelingen, fragmenten uit VS Code, importeren, pakketten"
       },
       "label": "Instellingen doorzoeken",
       "results_one": "{{count}} sectie komt overeen",
@@ -1940,5 +1942,19 @@
     "terminal": "Terminal",
     "assistant": "AI-assistent",
     "notifications": "Meldingen"
+  },
+  "actions": {
+    "label": "Acties",
+    "running": "Acties, er loopt er een",
+    "showOutput": "Uitvoer van actie tonen",
+    "runLast": "Laatste actie opnieuw uitvoeren",
+    "newAction": "Nieuwe actie",
+    "importActions": "Acties importeren uit een andere editor",
+    "manage": "Acties beheren",
+    "searchActions": "Actie uitvoeren",
+    "searchSnippets": "Fragment invoegen",
+    "log": "Actielogboek",
+    "files": "Bestand openen",
+    "stop": "{{name}} stoppen"
   }
 }

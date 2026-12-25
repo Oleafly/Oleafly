@@ -200,6 +200,9 @@ paths it expects to change. Trust prompts are answered through
 | Agentic AI (no live model) | settings tools + PDF capture toggle, plan checklist, sticky memory, handoff hook, MCP activity rail | 36 |
 | Command palette | open, full command inventory, run (theme), filter | 04, 07 |
 | Omnibar | open, keyword commands, /docs, /projects search | 04, 09 |
+| Actions | the menu opens with F9 and runs the match; a restricted folder runs nothing; the commands with the answer filled in are shown first and only then remembered; a failed step stops the run, shows its card and opens the output | 160 |
+| Actions and text | a program's output replaces the selection; the command palette opens the action log and a run's output | 160 |
+| Actions with other editors' tools (makeglossaries, xindy, BibTeX8, latexdiff, latexpand, TeXcount, ChkTeX, latexindent) | needs a full TeX installation | ✋ manual |
 | Shortcuts | Cmd+K, Cmd+Shift+F, Cmd+Enter, Cmd+Shift+J, Cmd+/ | 04, 09, 10 |
 | Hotkeys reference | open + search filter | 10, 18 |
 | Word count / History / About modals | open/close | 18 |

@@ -2843,6 +2843,14 @@
       "startDictation": {
         "label": "Dikteyi başlat",
         "description": "Asistanın mesaj kutusuna dikte etmeye başlar ve asistan kapalıysa açar. Kaydetmek için basılı tut açıkken konuştuğunuz sürece tuşları basılı tutun."
+      },
+      "openActions": {
+        "label": "İşlemler menüsü",
+        "description": "İşlem ve parçacık listesini açın. Aramak için yazın."
+      },
+      "runLastAction": {
+        "label": "Son işlemi yeniden çalıştır",
+        "description": "Son çalıştırdığınızı aynı ayarlarla çalıştırın."
       }
     },
     "application": {

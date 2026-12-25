@@ -1,0 +1,508 @@
+{
+  "app": {
+    "recompile": "Yeniden derle",
+    "recompileFromScratch": "Baştan derle",
+    "saveAll": "Tüm dosyaları kaydet",
+    "showPdf": "PDF'i göster",
+    "goToPdf": "PDF'te imlecin yerine git",
+    "openPdf": "PDF'i başka bir uygulamada aç",
+    "showLog": "Derleme günlüğünü göster",
+    "formatDocument": "Açık dosyayı biçimlendir",
+    "saveVersion": "Sürüm kaydet"
+  },
+  "step": {
+    "script": "{{language}} betiği",
+    "snippet": "{{name}} ekle",
+    "action": "{{name}} çalıştır",
+    "assistant": "Asistana sor"
+  },
+  "groups": {
+    "mine": "İşlemlerim",
+    "project": "Bu proje"
+  },
+  "menu": {
+    "title": "İşlemler",
+    "search": "İşlem ve parçacık ara",
+    "searchSnippets": "Parçacık ara",
+    "restricted": "Bu klasörde programlar kapalı",
+    "edit": "{{name}} düzenle",
+    "back": "İşlemlere dön",
+    "runAgain": "{{name}} yeniden çalıştır",
+    "snippets": "Parçacıklar",
+    "insertSnippet": "Parçacık ekle",
+    "empty": "İşlem bulunamadı",
+    "noSnippets": "Parçacık bulunamadı",
+    "create": "Yeni işlem",
+    "manage": "Yönet"
+  },
+  "run": {
+    "stop": "Durdur",
+    "again": "Yeniden çalıştır",
+    "alreadyRunning": "{{name}} zaten çalışıyor.",
+    "noSteps": "{{name}} işleminde henüz adım yok.",
+    "selectFirst": "Önce bir metin seçin. {{name}} seçim üzerinde çalışır.",
+    "waitsForReview": "{{name}} yeni veya değiştirilmiş olduğu için kendiliğinden çalışmadı.",
+    "review": "İncele",
+    "nothingYet": "Henüz bir işlem çalıştırmadınız.",
+    "notRemembered": "Oleafly yanıtınızı kaydedemedi, bu yüzden bir dahaki sefere yeniden soracak.",
+    "compileFailed": "Belge derlenemedi.",
+    "compileDidNotRun": "Derleme çalışmadı.",
+    "fileMissing": "{{file}} yok, bu yüzden bu adıma gerek kalmadı.",
+    "fileSame": "{{file}} son çalıştırmadan beri değişmedi.",
+    "noOutputFile": "Bu adım çıktısını bir dosyaya kaydediyor, ancak dosyanın adı yok.",
+    "noOpenFile": "Düzenleyicide açık dosya yok.",
+    "tookTooLong_one": "Kimse izlemeden {{count}} dakikadan uzun süre çalıştığı için Oleafly onu durdurdu.",
+    "tookTooLong_other": "Kimse izlemeden {{count}} dakikadan uzun süre çalıştığı için Oleafly onu durdurdu.",
+    "started": "Başlatıldı. Oleafly kapanmasını beklemez.",
+    "endedBySystem": "Program bir şey tarafından sonlandırıldı.",
+    "exitCode": "{{code}} çıkış koduyla bitti.",
+    "tooMuchOutput": "Program burada kullanılamayacak kadar çok çıktı yazdı.",
+    "printedNothing": "Program hiçbir şey yazmadı.",
+    "savedTo": "{{file}} dosyasına kaydedildi.",
+    "copied": "Panoya kopyalandı.",
+    "replaced": "Seçili metin değiştirildi.",
+    "inserted": "İmlecin olduğu yere eklendi.",
+    "textChanged": "Bu çalışırken seçili metin değişti, bu yüzden sonuç burada gösteriliyor.",
+    "noPlace": "Başlatıldığı dosya artık düzenleyicide açık değil, bu yüzden sonuç burada gösteriliyor.",
+    "inTerminal": "Terminalde çalışır.",
+    "snippetFailed": "Oleafly parçacığı ekleyemedi. Önce imleci düzenleyiciye getirin.",
+    "noAssistant": "Asistan henüz kurulmadı.",
+    "notFormatted": "Oleafly bu dosyayı biçimlendiremedi.",
+    "missingAction": "Oleafly {{name}} işlemini burada çalıştıramıyor. Silinmiş ya da kendini çalıştırıyor."
+  },
+  "ask": {
+    "title": "{{name}} çalıştırılsın mı?",
+    "whyProject": "Bu işlem projeyle birlikte geldi. Bu bilgisayarda sizin yapabildiğiniz her şeyi yapabilir, bu yüzden önce komutları okuyun.",
+    "whyChanged": "Bu komutlar yeni veya siz onayladıktan sonra değiştirilmiş.",
+    "whyAlways": "Oleafly her çalıştırmadan önce sorar. Bunu Otomasyon ayarlarından değiştirebilirsiniz.",
+    "whyConfirm": "Bu işlem her seferinde sorar.",
+    "whyValues": "Burada bir değer kodun parçası oluyor, bu yüzden bu kez nasıl göründüğünü denetleyin.",
+    "inFolder": "{{folder}} klasöründe",
+    "inProject": "proje klasöründe",
+    "remember": "Komutlar değişene kadar yeniden sorma",
+    "missing": "{{name}} için bir şey seçin.",
+    "run": "Çalıştır",
+    "file": "Dosya",
+    "image": "Görsel",
+    "label": "Etiket",
+    "cite": "Atıf",
+    "choice": "Seçenek",
+    "text": "Değer",
+    "typeToSearch": "Aramak için yazın",
+    "nothingFound": "Hiçbir şey bulunamadı"
+  },
+  "trust": {
+    "title": "{{name}} için güvenilen bir klasör gerekiyor",
+    "body": "Bu klasör kısıtlı, bu yüzden Oleafly içinde program başlatmıyor. Yalnızca parçacık ekleyen veya Oleafly'nin kendi komutlarını kullanan işlemler yine çalışır."
+  },
+  "result": {
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Oleafly bunu kopyalayamadı."
+  },
+  "output": {
+    "title": "İşlem çıktısı",
+    "runs": "Çalıştırmalar",
+    "show": "Çıktıyı göster",
+    "hide": "Gizle",
+    "terminal": "Terminali göster",
+    "copy": "Çıktıyı kopyala",
+    "clear": "Listeyi temizle",
+    "ask": "Bu hatayı asistana sor",
+    "askPrompt": "\"{{name}}\" adlı işlemim başarısız oldu. Yazdığı çıktı aşağıda. Neyin yanlış gittiğini ve nasıl düzelteceğimi söyle.\n\n{{output}}",
+    "empty": "Bir işlem çalıştırın, çıktısı burada görünsün",
+    "seconds": "{{value}} sn",
+    "minutes": "{{minutes}} dk {{seconds}} sn",
+    "stepOf": "Adım {{step}}/{{total}}",
+    "finished": "{{duration}} içinde bitti",
+    "failedAt": "{{step}}. adımda başarısız oldu",
+    "stopped": "Durduruldu",
+    "skippedStep": "Atlandı",
+    "skipped": "Çıktının {{size}} kadarı burada atlandı",
+    "earlierLines_one": "Önceki {{count}} satır atlandı",
+    "earlierLines_other": "Önceki {{count}} satır atlandı"
+  },
+  "problems": {
+    "empty": "Bu adımda komut yok.",
+    "quote": "Bir tırnak açılmış ama hiç kapatılmamış.",
+    "variable": "Oleafly {{name}} değerini tanımıyor.",
+    "noFiles": "Projede {{pattern}} ile eşleşen dosya yok.",
+    "tooLong": "Bu, bir programın başlarken alabileceğinden daha fazla metin oluşturuyor.",
+    "json": "geçerli bir JSON değil, bu yüzden Oleafly daha önce okuduğu işlemleri koruyor.",
+    "notActions": "bir işlem listesi içermiyor.",
+    "tooMany": "500'den fazla işlem içeriyor. Yalnızca ilk 500 tanesi kullanılıyor.",
+    "badAction": "okunamayan bir işlem içeriyor: {{name}}.",
+    "duplicate": "aynı kimliğe sahip iki işlem içeriyor. İkincisi olan {{name}} atlanıyor.",
+    "fileBroken": "{{file}} dosyasında bir hata var. Hiçbir şey kaybolmasın diye önce onu düzeltin."
+  },
+  "settings": {
+    "snippetsTab": "Parçacıklar",
+    "actionsTab": "İşlemler",
+    "library": "İşlemleriniz",
+    "groups": "Gruplar",
+    "all": "Tüm işlemler",
+    "yours": "Sizinkiler",
+    "packs": "Paketler",
+    "shared": "Bu proje",
+    "useGroup": "{{name}} grubunu kullan",
+    "import": "Başka bir düzenleyiciden içe aktar",
+    "search": "Ada veya komuta göre ara",
+    "language": "Dil",
+    "everyLanguage": "Tüm diller",
+    "name": "Ad",
+    "steps": "Adımlar",
+    "shortcut": "Kısayol",
+    "options": "Seçenekler",
+    "none": "Burada henüz işlem yok",
+    "shown": "{{shown}}/{{total}}",
+    "changed": "Değiştirildi",
+    "restore": "{{name}} işlemini geri yükle",
+    "pin": "Düzenleyici araç çubuğuna sabitle",
+    "unpin": "Düzenleyici araç çubuğundan kaldır",
+    "run": "{{name}} çalıştır",
+    "problems": "Bazı işlem dosyalarının düzeltilmesi gerekiyor",
+    "ask": "Çalıştırmadan önce sor",
+    "askAbout": "Oleafly, bir projeden veya içe aktarmadan gelen işlemin komutlarını ilk çalıştırmadan önce her zaman gösterir",
+    "askChanged": "Yeni veya değişmiş",
+    "askAlways": "Her seferinde",
+    "projectHint": "Paylaşmak için işlemi bu projeye kaydedin. Proje klasöründeki {{file}} dosyasına yazılır.",
+    "projectHas": "Bu proje {{file}} dosyasında işlem paylaşıyor. Projeyi açan herkes bunları görür ve herkes komutları kendi bilgisayarında onaylar."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Yalnızca ben başlatınca",
+      "about": "Menüden, kısayolundan, komut paletinden veya eğik çizgi menüsünden"
+    },
+    "beforeCompile": {
+      "label": "Derlemeden önce",
+      "about": "Yeniden derle düğmesine bastığınızda. Derleme onu bekler. Otomatik derlemeler başlatmaz."
+    },
+    "afterCompile": {
+      "label": "Derlemeden sonra",
+      "about": "Başlattığınız bir derleme başarılı olduğunda. Otomatik derlemeler başlatmaz."
+    },
+    "onSave": {
+      "label": "Kaydettiğimde",
+      "about": "Bir dosyayı kendiniz kaydettiğinizde. Otomatik kaydetme başlatmaz."
+    },
+    "onOpen": {
+      "label": "Proje açıldığında",
+      "about": "Uygun bir projeyi her açışınızda bir kez"
+    }
+  },
+  "folders": {
+    "project": "Proje klasöründe",
+    "file": "Açık dosyanın klasöründe",
+    "build": "Derleme klasöründe"
+  },
+  "inputs": {
+    "none": "Hiçbir şey",
+    "selection": "Seçili metin",
+    "file": "Açık dosya"
+  },
+  "outputs": {
+    "log": "İşlem çıktısı",
+    "popup": "Küçük bir pencere",
+    "replace": "Seçimin yerine geçer",
+    "insert": "İmlecin yerine eklenir",
+    "file": "Bir dosya",
+    "clipboard": "Pano",
+    "terminal": "Terminalde çalışır",
+    "none": "Hiçbir yere, hatalar görünür"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc veya bu bilgisayardaki başka bir şey"
+    },
+    "script": {
+      "label": "Betik",
+      "about": "Python, Bash, PowerShell, JavaScript veya R, işlemle birlikte kaydedilir"
+    },
+    "app": {
+      "label": "Oleafly komutu",
+      "about": "Yeniden derleme, kaydetme, PDF'i gösterme ve daha fazlası"
+    },
+    "snippet": {
+      "label": "Parçacık",
+      "about": "Parçacıklarınızdan biri, alanlarıyla birlikte"
+    },
+    "action": {
+      "label": "Başka bir işlem",
+      "about": "Adımları burada çalışır"
+    },
+    "assistant": {
+      "label": "Asistana sor",
+      "about": "İsterseniz seçili metinle birlikte bir istem gönderin"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Ana dosya",
+    "MAIN_NAME": "Ana dosya, uzantısız",
+    "OPEN_FILE": "Açık dosya",
+    "OPEN_NAME": "Açık dosya, uzantısız",
+    "PDF_FILE": "Derlenmiş PDF",
+    "BUILD_FOLDER": "Derleme klasörü",
+    "BUILD_NAME": "Derleme dosyası adı",
+    "LINE": "Satır numarası",
+    "COLUMN": "Sütun numarası",
+    "WORD": "İmleçteki sözcük",
+    "SELECTION": "Seçili metin",
+    "CURRENT_DATE": "Bugünün tarihi",
+    "PROJECT_FOLDER": "Proje klasörü",
+    "PROJECT_NAME": "Proje adı"
+  },
+  "chips": {
+    "text": "Sor: {{value}}",
+    "choice": "Sor: {{options}}",
+    "file": "Dosya iste",
+    "image": "Görsel iste",
+    "label": "Etiket iste",
+    "cite": "Atıf iste",
+    "files": "Her {{pattern}}"
+  },
+  "insert": {
+    "button": "Ekle",
+    "groups": {
+      "document": "Belge",
+      "build": "Derleme dosyaları",
+      "editor": "Düzenleyici",
+      "project": "Proje",
+      "ask": "Çalışmadan önce sor"
+    },
+    "text": {
+      "label": "Değer iste",
+      "about": "Yazmak için bir kutu"
+    },
+    "choice": {
+      "label": "Seçim iste",
+      "about": "Birkaç seçenek"
+    },
+    "file": {
+      "label": "Dosya iste",
+      "about": "Bu projeden"
+    },
+    "label": {
+      "label": "Etiket iste",
+      "about": "Bu projeden"
+    },
+    "cite": {
+      "label": "Atıf iste",
+      "about": "Kaynakçanızdan"
+    },
+    "files": {
+      "label": "Eşleşen tüm dosyalar",
+      "about": "Örneğin her .tex dosyası"
+    }
+  },
+  "keys": {
+    "set": "Kısayol belirle",
+    "press": "Tuşlara basın",
+    "remove": "Kısayolu kaldır",
+    "needsModifier": "Bir işlev tuşu kullanın ya da Ctrl, Cmd veya Alt ve Shift tuşlarını başka bir tuşla birlikte basılı tutun.",
+    "reserved": "Bu tuşlar sisteme veya düzenleyiciye gerekli.",
+    "usedByAction": "{{name}} de bu tuşları kullanıyor. Önce kendi işlemleriniz, sonra listede üstte olan gelir."
+  },
+  "editor": {
+    "name": "Ad",
+    "nameHint": "Sözlükçelerle derle",
+    "nameMissing": "İşleme bir ad verin.",
+    "changeIcon": "Simgeyi değiştir",
+    "iconNumber": "Simge {{number}}",
+    "group": "Grup",
+    "newGroup": "Yeni grup",
+    "newGroupName": "Yeni grubun adı",
+    "inProject": "Bu projeyle paylaşılıyor",
+    "showsIn": "Göründüğü yer",
+    "everyProject": "Tüm projeler",
+    "stepsAbout": "Yukarıdan aşağıya çalışır ve ilk hatada durur",
+    "asText": "Metin olarak göster",
+    "addStep": "Adım ekle",
+    "stepOptions": "Adım seçenekleri",
+    "commandOf": "{{step}}. adımın komutu",
+    "commandHint": "makeglossaries, latexdiff veya bir komut yapıştırın",
+    "promptOf": "{{step}}. adımın istemi",
+    "promptHint": "Bunu 150 sözcüğe kısalt ve tüm sayıları koru",
+    "scriptOf": "{{step}}. adımın betiği",
+    "scriptLanguage": "Betik dili",
+    "arguments": "Bağımsız değişkenler",
+    "argumentsHint": "Betiğin aldığı değerler. Betik OLEAFLY_MAIN_FILE ve diğerlerini de okur.",
+    "reads": "Okur",
+    "output": "Çıktı",
+    "fileName": "Dosya adı",
+    "runsIn": "Çalıştığı yer",
+    "keepGoing": "Başarısız olursa devam et",
+    "keepsGoing": "Başarısız olursa devam eder",
+    "detached": "Kapanmasını bekleme",
+    "doesNotWait": "Beklemez",
+    "perSystem": "Başka sistemde farklı",
+    "commandOn": "{{system}} üzerindeki komut",
+    "sameCommand": "Yukarıdaki komut",
+    "onlyIf": "Yalnızca bu dosya değiştiyse",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "duplicate": "Çoğalt",
+    "deleteStep": "Adımı sil",
+    "convert": "Dönüştür",
+    "legacy_one": "Bu, Texmaker veya TeXstudio için yazılmış. Oleafly'de, yolları derleme klasöründe olan {{count}} adıma dönüşür.",
+    "legacy_other": "Bu, Texmaker veya TeXstudio için yazılmış. Oleafly'de, yolları derleme klasöründe olan {{count}} adıma dönüşür.",
+    "redirect": "Bu, çıktıyı bir dosyaya kaydeder. Adım bunu shell olmadan kendisi yapabilir.",
+    "saveToFile": "{{file}} dosyasına kaydet",
+    "chained": "Her komut ayrı bir adım olabilir, böylece hangisinin başarısız olduğunu görürsünüz.",
+    "split_one": "{{count}} adıma böl",
+    "split_other": "{{count}} adıma böl",
+    "shell": "Programlar shell olmadan başlatılır, bu yüzden bir dosya adı kod çalıştıramaz. Boru hatları ve $( ) için betik adımı gerekir.",
+    "makeScript": "Betiğe dönüştür",
+    "notFound": "{{program}} bu bilgisayarda yok.",
+    "valueAsCode": "Burada bir değer kodun parçası oluyor. Bağımsız değişken alan bir betik adımı daha güvenlidir. Oleafly her çalıştırmadan önce sorar.",
+    "questions": "Önce sorduğu sorular",
+    "questionLabel": "{{number}}. sorunun etiketi",
+    "startsAs": "Başlangıç değeri: {{value}}",
+    "runs": "Ne zaman çalışır",
+    "asksFirst": "Soru soran işlemler kendiliğinden çalışamaz. Soruyu kaldırın ya da işlemi kendiniz başlatın.",
+    "pinAbout": "Simgesini biçimlendirme düğmelerinin yanında gösterir",
+    "confirm": "Her seferinde onay iste",
+    "confirmAbout": "Yayımlama gibi geri alamayacağınız şeyler için",
+    "slash": "Eğik çizgi menüsü",
+    "slashAbout": "Çalıştırmak için düzenleyicide / ve bu sözcüğü yazın",
+    "sharedKeys": "Paylaşılan işlemlerin kısayolu olmaz",
+    "sharedAbout": "Paylaşılan işlemler kısayol alamaz, kendiliğinden çalışamaz ve araç çubuğunu değiştiremez. Herkes ilk çalıştırmadan önce komutları kendi bilgisayarında görür.",
+    "lastRun": "Son çalıştırma",
+    "runNow": "Şimdi çalıştır",
+    "restore": "Geri yükle",
+    "saved": "{{name}} kaydedildi",
+    "copyName": "{{name}} kopyası",
+    "deleted": "{{name}} silindi",
+    "undo": "Geri al",
+    "deleteTitle": "{{name}} silinsin mi?",
+    "deleteAbout": "Hemen ardından geri alabilirsiniz.",
+    "leaveTitle": "Kaydetmeden çıkılsın mı?",
+    "leaveAbout": "{{name}} üzerindeki değişiklikleriniz kaybolacak.",
+    "discard": "Çık",
+    "fixText": "Önce aşağıda işaretli satırları düzeltin.",
+    "tooLong": "Bu, tek bir işlem için fazla. Bir işlem en çok 50 adım, bir betik en çok 64.000 karakter alır.",
+    "otherHome": "Bir adım başka yerdeki bir işlemi çalıştırıyor. Paylaşılan işlemler yalnızca paylaşılanları, sizin işlemleriniz yalnızca sizinkileri çalıştırabilir."
+  },
+  "recipe": {
+    "label": "Metin olarak adımlar",
+    "hint": "Her satıra bir adım. TeXstudio'dan bir komut yapıştırın veya Oleafly komutları için @ yazın.",
+    "legacy": "Bu, Texmaker veya TeXstudio için yazılmış. Oleafly onu yolları derleme klasöründe olacak şekilde yeniden yazabilir.",
+    "line": "{{line}}. satır: {{problem}}",
+    "legend": {
+      "command": "Oleafly komutu",
+      "variable": "değer veya soru",
+      "output": "çıktının gittiği yer",
+      "input": "okuduğu şey",
+      "guard": "yalnızca değiştiyse",
+      "folder": "çalıştığı yer",
+      "keepGoing": "başta, hatadan sonra devam için",
+      "detached": "sonda, beklememek için"
+    },
+    "words": {
+      "snippet": "Adıyla parçacık ekle",
+      "run": "Başka bir işlem çalıştır",
+      "assistant": "İstem gönder"
+    },
+    "problems": {
+      "openScript": "Bu betik hiç bitmiyor. ``` ile kapatın",
+      "scriptLanguage": "{{language}} bir betik dili değil. python, shell, powershell, node veya r kullanın.",
+      "unknownSnippet": "{{name}} adlı bir parçacık yok.",
+      "unknownAction": "{{name}} adlı bir işlem yok.",
+      "unknownCommand": "Oleafly'de @{{name}} komutu yok.",
+      "looseSystem": "{{system}} satırı bir komutun altında olmalı.",
+      "comment": "Adımlar yorumları saklayamaz. Bu satırı kaldırın."
+    }
+  },
+  "import": {
+    "title": "Başka bir düzenleyiciden içe aktar",
+    "about": "Texmaker, TeXstudio veya VS Code'da oluşturduğunuz komutları, etiketleri ve makroları getirin.",
+    "from": "Kaynak: {{name}}",
+    "looking": "Düzenleyicileriniz aranıyor",
+    "noneFound": "Oleafly bu bilgisayarda başka bir düzenleyiciye ait komut bulamadı.",
+    "items_one": "{{count}} öğe",
+    "items_other": "{{count}} öğe",
+    "action": "İşlem",
+    "snippet": "Parçacık",
+    "missing": "Yüklü değil",
+    "cannot": "Başka bir düzenleyici için yazılmış betikler dönüştürülemez",
+    "note": "Komutlar işleme, etiketler parçacığa dönüşür. Her komutu ilk çalıştırmadan önce görürsünüz.",
+    "confirm_one": "{{count}} öğeyi içe aktar",
+    "confirm_other": "{{count}} öğeyi içe aktar",
+    "imported": "{{actions}} ve {{snippets}} içe aktarıldı",
+    "countActions_one": "{{count}} işlem",
+    "countActions_other": "{{count}} işlem",
+    "countSnippets_one": "{{count}} parçacık",
+    "countSnippets_other": "{{count}} parçacık",
+    "done_one": "{{count}} işlem içe aktarıldı",
+    "done_other": "{{count}} işlem içe aktarıldı",
+    "dropTitle": "Dosyayı buraya bırakın",
+    "dropHint": "Bir Oleafly işlem dosyası, bir TeXstudio makrosu ya da bir texstudio.ini veya texmaker.ini",
+    "nothing": "Oleafly {{file}} içinde içe aktarılacak bir şey bulamadı.",
+    "unknownFile": "Oleafly {{file}} dosyasını okuyamıyor. .json, .ini veya .txsMacro uzantılı bir dosya seçin.",
+    "tooLarge": "{{file}} çok büyük."
+  },
+  "packs": {
+    "build": {
+      "name": "Derleme",
+      "about": "Ek dizin ve kaynakça çalıştırmaları ile seçenekli derlemeler"
+    },
+    "check": {
+      "name": "Denetim",
+      "about": "Sözcük sayımı, biçem denetimi ve derleyip toplama"
+    },
+    "share": {
+      "name": "Paylaşım",
+      "about": "İşaretli değişiklikler, küçük PDF'ler, Word dosyaları ve arşivler"
+    },
+    "questions": {
+      "language": "Dil",
+      "version": "Sürüm",
+      "compareWith": "Şununla karşılaştır",
+      "quality": "Kalite",
+      "resolution": "Çözünürlük",
+      "wordFile": "Word dosyası",
+      "savedAs": "Yeni dosyanın adı"
+    },
+    "actions": {
+      "glossaries": "makeglossaries ile derle",
+      "xindy": "xindy ile dizin oluştur",
+      "bibtex8": "BibTeX8 ile kaynakça",
+      "typstVersion": "Bir sürüm derle",
+      "quartoAll": "Tüm biçimleri oluştur",
+      "calepinAgain": "Tüm kod bloklarını yeniden çalıştır",
+      "wordCount": "TeXcount ile sözcük sayımı",
+      "chktex": "ChkTeX ile denetle",
+      "tidySelection": "Seçimi düzenle",
+      "sortLines": "Seçili satırları sırala",
+      "typstHeadings": "Başlıkları listele",
+      "tidyTable": "Tabloyu hizala",
+      "vale": "Metni Vale ile denetle",
+      "latexdiff": "Değişiklikleri gösteren PDF",
+      "latexpand": "Gönderim için tek dosya",
+      "shrinkPdf": "PDF'i küçült",
+      "openPdf": "PDF'i başka bir uygulamada aç",
+      "typstPages": "Sayfaları PNG olarak dışa aktar",
+      "typstArchive": "Arşiv için PDF/A",
+      "word": "Word'e aktar",
+      "slides": "reveal.js ile slaytlar",
+      "reviewedWord": "İncelenmiş Word dosyasını oku",
+      "quartoPublish": "GitHub Pages'te yayımla",
+      "calepinScript": "Öğrenciler için yalnızca kod"
+    }
+  },
+  "palette": {
+    "edit": "Düzenle",
+    "lastOutput": "Son çıktıyı göster",
+    "copyCommands": "Komutları kopyala",
+    "delete": "Sil",
+    "copyText": "Metni kopyala",
+    "log": "İşlem günlüğü",
+    "running": "Çalışıyor",
+    "worked": "Başarılı",
+    "failed": "Başarısız",
+    "files": "Dosyalar",
+    "once": "Komut",
+    "runOnce": "{{command}} çalıştır",
+    "saveAs": "İşlem olarak kaydet"
+  }
+}

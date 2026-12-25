@@ -299,7 +299,8 @@
     "broad_folder": "Oleafly kann nicht dem ganzen Ordner {{name}} vertrauen. Wählen Sie einen kleineren Ordner.",
     "declined": "Dem Ordner wurde nicht vertraut.",
     "unavailable": "Oleafly konnte nicht prüfen, ob diesem Ordner vertraut wird.",
-    "notebook": "Vertrauen Sie diesem Ordner, um mit Quarto oder Calepin zu kompilieren."
+    "notebook": "Vertrauen Sie diesem Ordner, um mit Quarto oder Calepin zu kompilieren.",
+    "actions": "Vertrauen Sie diesem Ordner, um Programme aus Aktionen auszuführen."
   },
   "open_folder": {
     "not_absolute": "Geben Sie den vollständigen Pfad zum Ordner an.",
@@ -694,5 +695,20 @@
     "no_commits": "Das Git-Repository dieses Projekts hat noch keine Commits. Committen Sie Ihre Dateien einmal und versuchen Sie es erneut, oder wählen Sie „Eigene Kopie“.",
     "too_large": "Dieses Projekt ist zu groß für einen eigenen Arbeitsbereich. Ein Chat-Arbeitsbereich fasst bis zu {{files}} Dateien und {{gigabytes}} GB.",
     "missing": "Der Arbeitsbereich dieses Chats ist nicht mehr vorhanden. Möglicherweise wurde er verworfen."
+  },
+  "actions": {
+    "program_not_found": "Oleafly findet {{program}} nicht auf diesem Computer.",
+    "powershell_script": "{{program}} ist ein PowerShell-Skript. Führen Sie es mit einem Skriptschritt aus oder starten Sie es mit powershell -File.",
+    "not_a_program": "{{program}} ist kein Programm, das gestartet werden kann.",
+    "interpreter_missing": "Dieses Skript braucht {{program}}, das nicht auf diesem Computer ist.",
+    "start_failed": "{{program}} wurde nicht gestartet.",
+    "folder_missing": "Der Ordner, in dem dieser Schritt läuft, existiert nicht.",
+    "invalid_step": "Dieser Schritt kann so nicht ausgeführt werden.",
+    "script_file": "Oleafly konnte das Skript nicht in eine temporäre Datei schreiben.",
+    "already_running": "Diese Aktion läuft bereits.",
+    "window": "Aktionen laufen nur aus einem Projektfenster.",
+    "no_pdf": "Es gibt noch kein kompiliertes PDF.",
+    "open_pdf_failed": "Oleafly konnte das PDF nicht in einer anderen App öffnen.",
+    "interrupted": "Dieser Schritt wurde unerwartet beendet."
   }
 }

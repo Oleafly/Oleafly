@@ -2819,6 +2819,14 @@
       "startDictation": {
         "label": "开始听写",
         "description": "开始向助手的消息框听写，助手关闭时会将其打开。开启“按住录音”后，说话时请一直按住这些键。"
+      },
+      "openActions": {
+        "label": "操作菜单",
+        "description": "打开操作和代码片段列表。输入即可搜索。"
+      },
+      "runLastAction": {
+        "label": "再次运行上一个操作",
+        "description": "使用相同设置运行上次运行的内容。"
       }
     },
     "application": {

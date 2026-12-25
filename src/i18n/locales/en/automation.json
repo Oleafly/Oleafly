@@ -1,0 +1,508 @@
+{
+  "app": {
+    "recompile": "Recompile",
+    "recompileFromScratch": "Recompile from scratch",
+    "saveAll": "Save all files",
+    "showPdf": "Show the PDF",
+    "goToPdf": "Go to the cursor in the PDF",
+    "openPdf": "Open the PDF in another app",
+    "showLog": "Show the compile log",
+    "formatDocument": "Format the open file",
+    "saveVersion": "Save a version"
+  },
+  "step": {
+    "script": "{{language}} script",
+    "snippet": "Insert {{name}}",
+    "action": "Run {{name}}",
+    "assistant": "Ask the assistant"
+  },
+  "groups": {
+    "mine": "My actions",
+    "project": "This project"
+  },
+  "menu": {
+    "title": "Actions",
+    "search": "Search actions and snippets",
+    "searchSnippets": "Search snippets",
+    "restricted": "Programs are off in this folder",
+    "edit": "Edit {{name}}",
+    "back": "Back to actions",
+    "runAgain": "Run {{name}} again",
+    "snippets": "Snippets",
+    "insertSnippet": "Insert a snippet",
+    "empty": "No actions found",
+    "noSnippets": "No snippets found",
+    "create": "New action",
+    "manage": "Manage"
+  },
+  "run": {
+    "stop": "Stop",
+    "again": "Run again",
+    "alreadyRunning": "{{name}} is already running.",
+    "noSteps": "{{name}} has no steps yet.",
+    "selectFirst": "Select some text first. {{name}} works on the selection.",
+    "waitsForReview": "{{name}} is new or was changed, so it didn't run by itself.",
+    "review": "Review",
+    "nothingYet": "You haven't run an action yet.",
+    "notRemembered": "Oleafly couldn't save your answer, so it will ask again next time.",
+    "compileFailed": "The document didn't compile.",
+    "compileDidNotRun": "The compile didn't run.",
+    "fileMissing": "{{file}} doesn't exist, so this step wasn't needed.",
+    "fileSame": "{{file}} hasn't changed since the last run.",
+    "noOutputFile": "This step saves its output to a file, but the file has no name.",
+    "noOpenFile": "No file is open in the editor.",
+    "tookTooLong_one": "It ran for more than {{count}} minute without anyone watching, so Oleafly stopped it.",
+    "tookTooLong_other": "It ran for more than {{count}} minutes without anyone watching, so Oleafly stopped it.",
+    "started": "Started. Oleafly doesn't wait for it to close.",
+    "endedBySystem": "Something ended the program.",
+    "exitCode": "Ended with exit code {{code}}.",
+    "tooMuchOutput": "The program printed too much to use here.",
+    "printedNothing": "The program printed nothing.",
+    "savedTo": "Saved to {{file}}.",
+    "copied": "Copied to the clipboard.",
+    "replaced": "Replaced the selected text.",
+    "inserted": "Inserted at the cursor.",
+    "textChanged": "The selected text changed while this ran, so the result is here instead.",
+    "noPlace": "The file it started in isn't open in the editor any more, so the result is here instead.",
+    "inTerminal": "Runs in the terminal.",
+    "snippetFailed": "Oleafly couldn't insert the snippet. Put the cursor in the editor first.",
+    "noAssistant": "The assistant isn't set up yet.",
+    "notFormatted": "Oleafly couldn't format this file.",
+    "missingAction": "Oleafly can't run {{name}} here. It was deleted, or it runs itself."
+  },
+  "ask": {
+    "title": "Run {{name}}?",
+    "whyProject": "This action came with the project. It can do anything you can do on this computer, so read the commands first.",
+    "whyChanged": "These commands are new or were changed since you last agreed to them.",
+    "whyAlways": "Oleafly asks before every run. You can change that in the Automation settings.",
+    "whyConfirm": "This action asks every time.",
+    "whyValues": "A value becomes part of the code here, so check how it reads this time.",
+    "inFolder": "in {{folder}}",
+    "inProject": "in the project folder",
+    "remember": "Don't ask again until the commands change",
+    "missing": "Choose something for {{name}}.",
+    "run": "Run",
+    "file": "File",
+    "image": "Image",
+    "label": "Label",
+    "cite": "Citation",
+    "choice": "Option",
+    "text": "Value",
+    "typeToSearch": "Type to search",
+    "nothingFound": "Nothing found"
+  },
+  "trust": {
+    "title": "{{name}} needs a trusted folder",
+    "body": "This folder is restricted, so Oleafly doesn't start programs in it. Actions that only insert snippets or use Oleafly's own commands still work."
+  },
+  "result": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Oleafly couldn't copy that."
+  },
+  "output": {
+    "title": "Action output",
+    "runs": "Runs",
+    "show": "Show output",
+    "hide": "Hide",
+    "terminal": "Show the terminal",
+    "copy": "Copy the output",
+    "clear": "Clear the list",
+    "ask": "Ask the assistant about this error",
+    "askPrompt": "My action \"{{name}}\" failed. This is what it printed. Tell me what went wrong and how to fix it.\n\n{{output}}",
+    "empty": "Run an action and its output shows here",
+    "seconds": "{{value}} s",
+    "minutes": "{{minutes}} min {{seconds}} s",
+    "stepOf": "Step {{step}} of {{total}}",
+    "finished": "Finished in {{duration}}",
+    "failedAt": "Failed at step {{step}}",
+    "stopped": "Stopped",
+    "skippedStep": "Skipped",
+    "skipped": "{{size}} of output left out here",
+    "earlierLines_one": "{{count}} earlier line left out",
+    "earlierLines_other": "{{count}} earlier lines left out"
+  },
+  "problems": {
+    "empty": "This step has no command.",
+    "quote": "A quote is opened but never closed.",
+    "variable": "Oleafly doesn't know the value {{name}}.",
+    "noFiles": "No file in the project matches {{pattern}}.",
+    "tooLong": "This fills in more text than a program can start with.",
+    "json": "isn't valid JSON, so Oleafly keeps the actions it read before.",
+    "notActions": "doesn't hold a list of actions.",
+    "tooMany": "holds more than 500 actions. Only the first 500 are used.",
+    "badAction": "has an action that can't be read: {{name}}.",
+    "duplicate": "has two actions with the same id. The second one, {{name}}, is left out.",
+    "fileBroken": "{{file}} has a mistake. Fix it first, so nothing in it gets lost."
+  },
+  "settings": {
+    "snippetsTab": "Snippets",
+    "actionsTab": "Actions",
+    "library": "Your actions",
+    "groups": "Groups",
+    "all": "All actions",
+    "yours": "Yours",
+    "packs": "Packs",
+    "shared": "This project",
+    "useGroup": "Use {{name}}",
+    "import": "Import from another editor",
+    "search": "Search name or command",
+    "language": "Language",
+    "everyLanguage": "All languages",
+    "name": "Name",
+    "steps": "Steps",
+    "shortcut": "Shortcut",
+    "options": "Options",
+    "none": "No actions here yet",
+    "shown": "{{shown}} of {{total}}",
+    "changed": "Changed",
+    "restore": "Restore {{name}}",
+    "pin": "Pin to the editor toolbar",
+    "unpin": "Take off the editor toolbar",
+    "run": "Run {{name}}",
+    "problems": "Some action files need a fix",
+    "ask": "Ask before running",
+    "askAbout": "Oleafly always shows you the commands of an action from a project or an import before its first run",
+    "askChanged": "New or changed",
+    "askAlways": "Every time",
+    "projectHint": "Save an action to this project to share it. It goes into {{file}} in the project folder.",
+    "projectHas": "This project shares actions in {{file}}. Everyone who opens it sees them, and each person agrees to the commands on their own computer."
+  },
+  "triggers": {
+    "manual": {
+      "label": "Only when I start it",
+      "about": "From the menu, its shortcut, the command palette or the slash menu"
+    },
+    "beforeCompile": {
+      "label": "Before I compile",
+      "about": "When you press Recompile. The compile waits for it. Automatic compiles don't start it."
+    },
+    "afterCompile": {
+      "label": "After I compile",
+      "about": "When a compile you started has worked. Automatic compiles don't start it."
+    },
+    "onSave": {
+      "label": "When I save",
+      "about": "When you save a file yourself. Autosave doesn't start it."
+    },
+    "onOpen": {
+      "label": "When a project opens",
+      "about": "Once, each time you open a project it fits"
+    }
+  },
+  "folders": {
+    "project": "In the project folder",
+    "file": "In the open file's folder",
+    "build": "In the build folder"
+  },
+  "inputs": {
+    "none": "Nothing",
+    "selection": "The selected text",
+    "file": "The open file"
+  },
+  "outputs": {
+    "log": "Action output",
+    "popup": "A small window",
+    "replace": "Replaces the selection",
+    "insert": "Goes in at the cursor",
+    "file": "A file",
+    "clipboard": "The clipboard",
+    "terminal": "Runs in the terminal",
+    "none": "Nowhere, errors still show"
+  },
+  "kinds": {
+    "program": {
+      "label": "Program",
+      "about": "makeglossaries, latexdiff, pandoc or anything else on this computer"
+    },
+    "script": {
+      "label": "Script",
+      "about": "Python, Bash, PowerShell, JavaScript or R, saved with the action"
+    },
+    "app": {
+      "label": "Oleafly command",
+      "about": "Recompile, save, show the PDF and more"
+    },
+    "snippet": {
+      "label": "Snippet",
+      "about": "One of your snippets, with its fields"
+    },
+    "action": {
+      "label": "Another action",
+      "about": "Its steps run here"
+    },
+    "assistant": {
+      "label": "Ask the assistant",
+      "about": "Send a prompt, with the selected text if you like"
+    }
+  },
+  "variables": {
+    "MAIN_FILE": "Main file",
+    "MAIN_NAME": "Main file, no extension",
+    "OPEN_FILE": "Open file",
+    "OPEN_NAME": "Open file, no extension",
+    "PDF_FILE": "Compiled PDF",
+    "BUILD_FOLDER": "Build folder",
+    "BUILD_NAME": "Build file name",
+    "LINE": "Line number",
+    "COLUMN": "Column number",
+    "WORD": "Word at the cursor",
+    "SELECTION": "Selected text",
+    "CURRENT_DATE": "Today's date",
+    "PROJECT_FOLDER": "Project folder",
+    "PROJECT_NAME": "Project name"
+  },
+  "chips": {
+    "text": "Ask: {{value}}",
+    "choice": "Ask: {{options}}",
+    "file": "Ask for a file",
+    "image": "Ask for an image",
+    "label": "Ask for a label",
+    "cite": "Ask for a citation",
+    "files": "Each {{pattern}}"
+  },
+  "insert": {
+    "button": "Insert",
+    "groups": {
+      "document": "Document",
+      "build": "Build files",
+      "editor": "Editor",
+      "project": "Project",
+      "ask": "Ask before it runs"
+    },
+    "text": {
+      "label": "Ask for a value",
+      "about": "A box to type in"
+    },
+    "choice": {
+      "label": "Ask to choose",
+      "about": "A few options"
+    },
+    "file": {
+      "label": "Ask for a file",
+      "about": "From this project"
+    },
+    "label": {
+      "label": "Ask for a label",
+      "about": "From this project"
+    },
+    "cite": {
+      "label": "Ask for a citation",
+      "about": "From your bibliography"
+    },
+    "files": {
+      "label": "All matching files",
+      "about": "Each .tex file, for example"
+    }
+  },
+  "keys": {
+    "set": "Set a shortcut",
+    "press": "Press the keys",
+    "remove": "Remove the shortcut",
+    "needsModifier": "Use a function key, or hold Ctrl, Cmd or Alt and Shift with another key.",
+    "reserved": "The system or the editor needs those keys.",
+    "usedByAction": "{{name}} uses these keys too. Your own actions come first, then the one higher in the list."
+  },
+  "editor": {
+    "name": "Name",
+    "nameHint": "Build with glossaries",
+    "nameMissing": "Give the action a name.",
+    "changeIcon": "Change the icon",
+    "iconNumber": "Icon {{number}}",
+    "group": "Group",
+    "newGroup": "New group",
+    "newGroupName": "Name of the new group",
+    "inProject": "Shared with this project",
+    "showsIn": "Shows in",
+    "everyProject": "Every project",
+    "stepsAbout": "They run from top to bottom and stop at the first error",
+    "asText": "Show as text",
+    "addStep": "Add a step",
+    "stepOptions": "Step options",
+    "commandOf": "Command of step {{step}}",
+    "commandHint": "makeglossaries, latexdiff, or paste a command",
+    "promptOf": "Prompt of step {{step}}",
+    "promptHint": "Shorten this to 150 words and keep every number",
+    "scriptOf": "Script of step {{step}}",
+    "scriptLanguage": "Script language",
+    "arguments": "Arguments",
+    "argumentsHint": "Values the script gets. It also reads OLEAFLY_MAIN_FILE and the others.",
+    "reads": "Reads",
+    "output": "Output",
+    "fileName": "File name",
+    "runsIn": "Where it runs",
+    "keepGoing": "Go on if it fails",
+    "keepsGoing": "Goes on if it fails",
+    "detached": "Don't wait for it to close",
+    "doesNotWait": "Doesn't wait",
+    "perSystem": "Different on another system",
+    "commandOn": "Command on {{system}}",
+    "sameCommand": "The command above",
+    "onlyIf": "Only if this file changed",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "duplicate": "Duplicate",
+    "deleteStep": "Delete step",
+    "convert": "Convert it",
+    "legacy_one": "This is written for Texmaker or TeXstudio. In Oleafly it becomes {{count}} step, with paths in the build folder.",
+    "legacy_other": "This is written for Texmaker or TeXstudio. In Oleafly it becomes {{count}} steps, with paths in the build folder.",
+    "redirect": "This saves the output to a file. The step can do that itself, without a shell.",
+    "saveToFile": "Save to {{file}}",
+    "chained": "Each command can be a step of its own, so you see which one failed.",
+    "split_one": "Split into {{count}} step",
+    "split_other": "Split into {{count}} steps",
+    "shell": "Programs start without a shell, so a file name can't run code. Pipes and $( ) need a script step.",
+    "makeScript": "Make it a script",
+    "notFound": "{{program}} isn't on this computer.",
+    "valueAsCode": "A value becomes part of the code here. A script step with arguments is safer. Oleafly asks before each run.",
+    "questions": "Questions it asks first",
+    "questionLabel": "Label of question {{number}}",
+    "startsAs": "Starts as {{value}}",
+    "runs": "Runs",
+    "asksFirst": "Actions that ask a question can't run by themselves. Take the question out, or start it yourself.",
+    "pinAbout": "Shows its icon beside the formatting buttons",
+    "confirm": "Confirm every time",
+    "confirmAbout": "For things you can't undo, such as publishing",
+    "slash": "Slash menu",
+    "slashAbout": "Type / and this word in the editor to run it",
+    "sharedKeys": "Shared actions have no shortcut",
+    "sharedAbout": "Shared actions can't take shortcuts, run by themselves or change the toolbar. Everyone sees the commands before the first run on their own computer.",
+    "lastRun": "Last run",
+    "runNow": "Run now",
+    "restore": "Restore",
+    "saved": "Saved {{name}}",
+    "copyName": "{{name}} copy",
+    "deleted": "Deleted {{name}}",
+    "undo": "Undo",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteAbout": "You can undo it right after.",
+    "leaveTitle": "Leave without saving?",
+    "leaveAbout": "Your changes to {{name}} will be lost.",
+    "discard": "Leave",
+    "fixText": "Fix the lines marked below first.",
+    "tooLong": "This is too much for one action. It holds up to 50 steps, and a script up to 64,000 characters.",
+    "otherHome": "One step runs an action from another place. Shared actions can only run shared ones, and your own can only run your own."
+  },
+  "recipe": {
+    "label": "Steps as text",
+    "hint": "One step per line. Paste a command from TeXstudio, or type @ for Oleafly commands.",
+    "legacy": "This is written for Texmaker or TeXstudio. Oleafly can rewrite it, with paths in the build folder.",
+    "line": "Line {{line}}: {{problem}}",
+    "legend": {
+      "command": "Oleafly command",
+      "variable": "value or question",
+      "output": "where output goes",
+      "input": "what it reads",
+      "guard": "only if it changed",
+      "folder": "where it runs",
+      "keepGoing": "first, to go on after an error",
+      "detached": "last, to not wait"
+    },
+    "words": {
+      "snippet": "Insert a snippet by name",
+      "run": "Run another action",
+      "assistant": "Send a prompt"
+    },
+    "problems": {
+      "openScript": "This script never ends. Close it with ```",
+      "scriptLanguage": "{{language}} isn't a script language. Use python, shell, powershell, node or r.",
+      "unknownSnippet": "No snippet is called {{name}}.",
+      "unknownAction": "No action is called {{name}}.",
+      "unknownCommand": "Oleafly has no command @{{name}}.",
+      "looseSystem": "A line for {{system}} belongs under a command.",
+      "comment": "Steps can't keep comments. Take this line out."
+    }
+  },
+  "import": {
+    "title": "Import from another editor",
+    "about": "Bring over the commands, tags and macros you made in Texmaker, TeXstudio or VS Code.",
+    "from": "From {{name}}",
+    "looking": "Looking for your editors",
+    "noneFound": "Oleafly found no commands from another editor on this computer.",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "action": "Action",
+    "snippet": "Snippet",
+    "missing": "Not installed",
+    "cannot": "Scripts written for another editor can't be converted",
+    "note": "Commands become actions and tags become snippets. You see each command before its first run.",
+    "confirm_one": "Import {{count}} item",
+    "confirm_other": "Import {{count}} items",
+    "imported": "Imported {{actions}} and {{snippets}}",
+    "countActions_one": "{{count}} action",
+    "countActions_other": "{{count}} actions",
+    "countSnippets_one": "{{count}} snippet",
+    "countSnippets_other": "{{count}} snippets",
+    "done_one": "Imported {{count}} action",
+    "done_other": "Imported {{count}} actions",
+    "dropTitle": "Drop a file here",
+    "dropHint": "An Oleafly action file, a TeXstudio macro, or a texstudio.ini or texmaker.ini",
+    "nothing": "Oleafly found nothing to import in {{file}}.",
+    "unknownFile": "Oleafly can't read {{file}}. Choose a .json, .ini or .txsMacro file.",
+    "tooLarge": "{{file}} is too large."
+  },
+  "packs": {
+    "build": {
+      "name": "Build",
+      "about": "Extra index and bibliography runs, and builds with options"
+    },
+    "check": {
+      "name": "Check",
+      "about": "Word counts, style checks and tidying"
+    },
+    "share": {
+      "name": "Share",
+      "about": "Marked changes, smaller PDFs, Word files and archives"
+    },
+    "questions": {
+      "language": "Language",
+      "version": "Version",
+      "compareWith": "Compare with",
+      "quality": "Quality",
+      "resolution": "Resolution",
+      "wordFile": "Word file",
+      "savedAs": "Name of the new file"
+    },
+    "actions": {
+      "glossaries": "Build with makeglossaries",
+      "xindy": "Index with xindy",
+      "bibtex8": "Bibliography with BibTeX8",
+      "typstVersion": "Build a version",
+      "quartoAll": "Render every format",
+      "calepinAgain": "Run every chunk again",
+      "wordCount": "Word count with TeXcount",
+      "chktex": "Check with ChkTeX",
+      "tidySelection": "Tidy the selection",
+      "sortLines": "Sort the selected lines",
+      "typstHeadings": "List the headings",
+      "tidyTable": "Line up the table",
+      "vale": "Check the prose with Vale",
+      "latexdiff": "PDF of changes",
+      "latexpand": "One file for submission",
+      "shrinkPdf": "Shrink the PDF",
+      "openPdf": "Open the PDF in another app",
+      "typstPages": "Export pages as PNG",
+      "typstArchive": "PDF/A for the archive",
+      "word": "Export to Word",
+      "slides": "Slides with reveal.js",
+      "reviewedWord": "Read a reviewed Word file",
+      "quartoPublish": "Publish to GitHub Pages",
+      "calepinScript": "Code only, for students"
+    }
+  },
+  "palette": {
+    "edit": "Edit",
+    "lastOutput": "Show the last output",
+    "copyCommands": "Copy the commands",
+    "delete": "Delete",
+    "copyText": "Copy the text",
+    "log": "Action log",
+    "running": "Running",
+    "worked": "Worked",
+    "failed": "Failed",
+    "files": "Files",
+    "once": "Command",
+    "runOnce": "Run {{command}}",
+    "saveAs": "Save it as an action"
+  }
+}

@@ -2891,6 +2891,14 @@
       "startDictation": {
         "label": "Spustit diktování",
         "description": "Spustit diktování do pole pro zprávu asistentovi a otevřít asistenta, pokud je zavřený. Když je zapnuté Podržením nahrávat, držte klávesy po celou dobu mluvení."
+      },
+      "openActions": {
+        "label": "Nabídka akcí",
+        "description": "Otevřít seznam akcí a úryvků. Pište a hledejte v něm."
+      },
+      "runLastAction": {
+        "label": "Spustit poslední akci znovu",
+        "description": "Spustit to, co jste spustili naposledy, se stejným nastavením."
       }
     },
     "application": {

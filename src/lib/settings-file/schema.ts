@@ -11,7 +11,9 @@ import { PEER_NAME_MODES } from "@/lib/peer-name-modes";
 import { PERSONA_COLORS } from "@/lib/persona-colors";
 import { favoriteChanges, MODEL_FAVORITE_LIMITS, type ModelFavorite, modelKey } from "@/lib/ai-model-state";
 import { SAVED_INSTRUCTION_LIMITS } from "@/lib/saved-instructions";
-import { type SnippetFileText, validSnippetFileName } from "@/features/snippets/store";
+import { parseActionFile } from "@oleafly/actions";
+import type { ActionFileText } from "@/features/actions/store";
+import { type SnippetFileText, STATE_FILE as SNIPPET_STATE_FILE, validSnippetFileName } from "@/features/snippets/store";
 import { parseUserFile, wholeFileProblem } from "@/features/snippets/user-file";
 import {
   NOTE_WIDTHS,
@@ -157,6 +159,7 @@ export interface SettingsSnapshot {
   editorKeys: Readonly<EditorKeyBindings>;
   words: readonly string[];
   snippetFiles: readonly SnippetFileText[];
+  actionFiles: readonly ActionFileText[];
   compile: CompilePreferences;
   dictation: SharedDictation;
   config: ConfigPreferences | null;
@@ -170,6 +173,7 @@ export interface SettingsPlan {
   editorKeys: Partial<EditorKeyBindings>;
   words?: string[];
   snippetFiles?: SnippetFileText[];
+  actionFiles?: ActionFileText[];
   compile: Partial<CompilePreferences>;
   dictation: Partial<SharedDictation>;
   config: Partial<ConfigPreferences>;
@@ -383,19 +387,39 @@ const words: ValueType<string[]> = {
   },
 };
 
+/** Snippets and actions name their state file the same. */
+const ACTION_STATE_FILE = SNIPPET_STATE_FILE;
 const SNIPPET_FILE_LIMIT = 200;
 const SNIPPET_FILE_BYTES = 2 * 1024 * 1024;
 const snippetFileText = text(SNIPPET_FILE_BYTES, { multiline: true });
 
-function parseSnippetFileText(name: string, raw: unknown): Parsed<string> {
+/** Says what makes a file's text unusable, or null when it can be used. */
+type FileCheck = (name: string, text: string) => string | null;
+
+const snippetFileProblem: FileCheck = (name, body) => wholeFileProblem(parseUserFile(name, body))?.message ?? null;
+
+const actionFileProblem: FileCheck = (name, body) => {
+  if (name === ACTION_STATE_FILE) {
+    try {
+      return isRecord(JSON.parse(body)) ? null : "Not a JSON object.";
+    } catch {
+      return "Not valid JSON.";
+    }
+  }
+  const [problem] = parseActionFile(body).problems;
+  if (problem?.code === "json") return "Not valid JSON.";
+  return problem?.code === "not-actions" ? "Not a list of actions." : null;
+};
+
+function parseLibraryFileText(name: string, raw: unknown, check: FileCheck): Parsed<string> {
   const body = snippetFileText.parse(raw);
   if (!body.ok) return body;
   if (new TextEncoder().encode(body.value).length > SNIPPET_FILE_BYTES) return fail({ kind: "text", max: SNIPPET_FILE_BYTES });
-  const problem = wholeFileProblem(parseUserFile(name, body.value));
-  return problem ? fail({ kind: "detail", message: problem.message }) : body;
+  const problem = check(name, body.value);
+  return problem === null ? body : fail({ kind: "detail", message: problem });
 }
 
-function parseSnippetFileItem(item: unknown, at: string, seen: Set<string>): Parsed<SnippetFileText> {
+function parseLibraryFileItem(item: unknown, at: string, seen: Set<string>, check: FileCheck): Parsed<SnippetFileText> {
   if (!isRecord(item)) return fail({ kind: "object" }, at);
   const unknown = Object.keys(item).find((key) => key !== "name" && key !== "text");
   if (unknown !== undefined) return fail({ kind: "unknownKey" }, `${at}.${unknown}`);
@@ -403,23 +427,23 @@ function parseSnippetFileItem(item: unknown, at: string, seen: Set<string>): Par
   const key = item.name.toLowerCase();
   if (seen.has(key)) return fail({ kind: "duplicate" }, `${at}.name`);
   seen.add(key);
-  const body = parseSnippetFileText(item.name, item.text);
+  const body = parseLibraryFileText(item.name, item.text, check);
   return body.ok ? ok({ name: item.name, text: body.value }) : fail(body.issue, `${at}.text`);
 }
 
-const snippetFiles: ValueType<SnippetFileText[]> = {
+const libraryFiles = (check: FileCheck): ValueType<SnippetFileText[]> => ({
   parse(raw) {
     if (!Array.isArray(raw) || raw.length > SNIPPET_FILE_LIMIT) return fail({ kind: "list", max: SNIPPET_FILE_LIMIT });
     const seen = new Set<string>();
     const files: SnippetFileText[] = [];
     for (const [index, item] of raw.entries()) {
-      const file = parseSnippetFileItem(item, `[${index}]`, seen);
+      const file = parseLibraryFileItem(item, `[${index}]`, seen, check);
       if (!file.ok) return file;
       files.push(file.value);
     }
     return ok(files);
   },
-};
+});
 
 const recordId = text(200, { required: true });
 
@@ -833,8 +857,11 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("snippets.tab", "snippetsTab", bool),
   pref("snippets.auto", "snippetsAuto", bool),
   pref("snippets.hint", "snippetsHint", bool),
-  field("snippets.files", snippetFiles, (snapshot) => [...snapshot.snippetFiles], (value, plan) => {
+  field("snippets.files", libraryFiles(snippetFileProblem), (snapshot) => [...snapshot.snippetFiles], (value, plan) => {
     plan.snippetFiles = value;
+  }),
+  field("actions.files", libraryFiles(actionFileProblem), (snapshot) => [...snapshot.actionFiles], (value, plan) => {
+    plan.actionFiles = value;
   }),
 
   config("data.checkpoints.afterCompile", "checkpoints_enabled", bool),

@@ -97,7 +97,9 @@
     "copyName": "Kopírovat název příkazu",
     "changeShortcut": "Změnit klávesovou zkratku",
     "back": "Zpět",
-    "searchChoices": "Hledat"
+    "searchChoices": "Hledat",
+    "insert": "Vložit",
+    "runOnceHint": "Začněte znakem > a spustíte příkaz"
   },
   "commands": {
     "addCitation": {
@@ -1284,7 +1286,7 @@
       "shortcuts": "Klávesové zkratky",
       "research": "Výzkum",
       "logs": "Protokoly",
-      "snippets": "Úryvky"
+      "snippets": "Automatizace"
     },
     "search": {
       "empty": "Žádné nastavení neodpovídá",
@@ -1303,7 +1305,7 @@
         "shortcuts": "klávesové zkratky, zkratky, klávesy, klávesnice",
         "research": "výzkum úlohy rozpočet oznámení neusínat experimenty běhy research tasks",
         "logs": "protokol, protokoly, logy, chyby, varování, pády, sestavení, diagnostika, řešení potíží, export protokolů, app.log, ladění, log, logs",
-        "snippets": "spouštěče, šablony, Fast math, rozbalení při psaní, Tab, seznam doplňování, nabídka lomítka, zkratky @, úryvky VS Code, snippety, snippets, import, balíčky"
+        "snippets": "úryvky, akce, uživatelské příkazy, makra, programy, skripty, spustit, panel nástrojů, zkratka, xindy, makeglossaries, Texmaker, TeXstudio, spouštěče, šablony, Fast math, rozbalení při psaní, Tab, seznam doplňování, nabídka lomítka, zkratky @, úryvky VS Code, snippety, snippets, import, balíčky"
       },
       "label": "Hledat v nastavení",
       "results_one": "{{count}} odpovídající sekce",
@@ -2012,5 +2014,19 @@
     "terminal": "Terminál",
     "assistant": "Asistent AI",
     "notifications": "Oznámení"
+  },
+  "actions": {
+    "label": "Akce",
+    "running": "Akce, jedna běží",
+    "showOutput": "Zobrazit výstup akce",
+    "runLast": "Spustit poslední akci znovu",
+    "newAction": "Nová akce",
+    "importActions": "Importovat akce z jiného editoru",
+    "manage": "Spravovat akce",
+    "searchActions": "Spustit akci",
+    "searchSnippets": "Vložit úryvek",
+    "log": "Protokol akcí",
+    "files": "Otevřít soubor",
+    "stop": "Zastavit {{name}}"
   }
 }

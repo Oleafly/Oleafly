@@ -24,7 +24,7 @@ const ACTIONS: Readonly<Record<MainShortcut, () => unknown>> = {
   shortcutReference: () => settings().setHotkeysOpen(true),
   openSettings: () => settings().setSettingsOpen(true),
   newProject: () => settings().setNewProjectOpen(true),
-  toggleTerminal: () => settings().setTerminalOpen(!settings().terminalOpen),
+  toggleTerminal: () => settings().toggleTerminal(),
   newTerminal: () => import("@/lib/terminal-open").then((terminals) => terminals.openNewTerminal()),
   toggleSidebar: () => settings().toggleTree(),
   toggleEditor: () => togglePane("editor"),
@@ -37,6 +37,8 @@ const ACTIONS: Readonly<Record<MainShortcut, () => unknown>> = {
   copyPath: () => onFrontFile("copyPath"),
   copyRelativePath: () => onFrontFile("copyRelativePath"),
   revealInFileManager: () => onFrontFile("revealInFileManager"),
+  openActions: () => import("@/features/actions/ActionsButton").then((actions) => actions.toggleActionsMenu()),
+  runLastAction: () => import("@/features/actions/runner").then((actions) => void actions.runLastAgain()),
   focusNextPart: () => cyclePaneFocus(false),
   focusPreviousPart: () => cyclePaneFocus(true),
 };

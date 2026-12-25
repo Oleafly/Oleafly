@@ -12,17 +12,15 @@ import { useSettingsStore } from "@/store/settings";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { QuickCaptureSettings } from "@/components/settings/QuickCaptureSettings";
 import { useSettingsTab } from "@/components/settings/use-settings-tab";
-import { i18n } from "@/i18n";
 import {
   BUILT_IN_KEY_IDS,
   BUILT_IN_KEYS,
   type BuiltInKeyCategory,
   type BuiltInKeyId,
   type BuiltInKeyLanguage,
-  builtInKeyLabelId,
   builtInKeys,
 } from "@/lib/built-in-keys";
-import { keyText, parseKeyChord } from "@/lib/keyboard";
+import { keyText } from "@/lib/keyboard";
 import {
   NATIVE_MENU_SHORTCUTS,
   nativeAccelerator,
@@ -54,35 +52,14 @@ import {
   useEditorKeymapStore,
   type EditorKeyId,
 } from "@/store/editor-keymap";
-
-const KEY_RANGE = /^(\d)–(\d)$/u;
-
-function chordBindings(key: string): ShortcutBinding[] {
-  const chord = parseKeyChord(key);
-  if (!chord || chord.key === "Click") return [];
-  const range = KEY_RANGE.exec(chord.key);
-  const names = range
-    ? Array.from({ length: Number(range[2]) - Number(range[1]) + 1 }, (_, index) => String(Number(range[1]) + index))
-    : [chord.key === "Space" ? " " : chord.key];
-  return names.map((name) => ({
-    key: name,
-    mod: chord.modifiers.includes("Mod") || chord.modifiers.includes("Cmd"),
-    ctrl: chord.modifiers.includes("Ctrl"),
-    shift: chord.modifiers.includes("Shift"),
-    alt: chord.modifiers.includes("Alt"),
-  }));
-}
+import { builtInLabel, chordBindings } from "@/lib/shortcut-owner";
+import { actionWithKeys } from "@/features/actions/key-bindings";
 
 function terminalKeyTaken(next: ShortcutBinding): TerminalChordAction | null {
   return terminalChordAction({ key: next.key, ...bindingModifiers(next) }, terminalPlatform());
 }
 
 const BUILT_IN_TABS: readonly BuiltInKeyCategory[] = ["editor", "codeIntelligence", "pdf", "notes"];
-
-function builtInLabel(id: BuiltInKeyId): string {
-  const labelId = builtInKeyLabelId(id);
-  return i18n.t(($) => $.settings.shortcuts.builtIn.labels[labelId]);
-}
 
 function EditorKeyRows() {
   const { t } = useTranslation(["common", "settings"]);
@@ -111,7 +88,9 @@ function EditorKeyRows() {
     const editor = EDITOR_KEY_DEFINITIONS.find(
       ({ id }) => id !== current && sameEditorKey(keys[id], candidate),
     );
-    return editor ? actionLabel(editor.id) : "";
+    if (editor) return actionLabel(editor.id);
+    const [binding] = chordBindings(candidate);
+    return binding ? (actionWithKeys(binding)?.name ?? "") : "";
   };
 
   const capture = (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -291,7 +270,8 @@ function ApplicationShortcutRow({
         builtInKeys(builtInId).some((key) => chordBindings(key).some((binding) => sameShortcutBinding(binding, next)))
       );
     });
-    return builtIn ? builtInLabel(builtIn) : "";
+    if (builtIn) return builtInLabel(builtIn);
+    return scope === "notes" ? "" : (actionWithKeys(next)?.name ?? "");
   };
 
   const capture = (event: React.KeyboardEvent<HTMLButtonElement>) => {

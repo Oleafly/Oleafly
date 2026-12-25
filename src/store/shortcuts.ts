@@ -38,6 +38,8 @@ export type ShortcutId =
   | "copyPath"
   | "copyRelativePath"
   | "revealInFileManager"
+  | "openActions"
+  | "runLastAction"
   | "focusNextPart"
   | "focusPreviousPart"
   | "notesQuickSwitcher"
@@ -225,6 +227,14 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     defaultBinding: { key: "c", mod: true, shift: true, alt: true },
   },
   vscodeAltDefault("revealInFileManager", "r"),
+  {
+    id: "openActions",
+    defaultBinding: { key: "F9" },
+  },
+  {
+    id: "runLastAction",
+    defaultBinding: { key: "F9", shift: true },
+  },
   {
     id: "focusNextPart",
     defaultBinding: { key: "F6" },

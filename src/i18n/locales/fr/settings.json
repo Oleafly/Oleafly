@@ -2867,6 +2867,14 @@
       "startDictation": {
         "label": "Démarrer la dictée",
         "description": "Démarrer la dictée dans le champ de message de l'assistant, en ouvrant l'assistant s'il est fermé. Avec Maintenir pour enregistrer activé, gardez les touches enfoncées pendant que vous parlez."
+      },
+      "openActions": {
+        "label": "Menu des actions",
+        "description": "Ouvrir la liste des actions et des extraits. Tapez pour y rechercher."
+      },
+      "runLastAction": {
+        "label": "Relancer la dernière action",
+        "description": "Relancer ce que vous avez exécuté en dernier, avec les mêmes réglages."
       }
     },
     "application": {

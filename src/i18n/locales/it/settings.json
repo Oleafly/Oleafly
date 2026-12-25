@@ -2867,6 +2867,14 @@
       "startDictation": {
         "label": "Avvia la dettatura",
         "description": "Avvia la dettatura nella casella dei messaggi dell'assistente e apre l'assistente se è chiuso. Con Tieni premuto per registrare attivo, tieni premuti i tasti mentre parli."
+      },
+      "openActions": {
+        "label": "Menu delle azioni",
+        "description": "Apri l'elenco di azioni e frammenti. Scrivi per cercarvi."
+      },
+      "runLastAction": {
+        "label": "Ripeti l'ultima azione",
+        "description": "Esegui l'ultima cosa eseguita, con le stesse impostazioni."
       }
     },
     "application": {

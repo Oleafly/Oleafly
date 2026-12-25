@@ -2843,6 +2843,14 @@
       "startDictation": {
         "label": "Dicteren starten",
         "description": "Begin met dicteren in het berichtvak van de assistent en open de assistent als die dicht is. Met Ingedrukt houden om op te nemen aan houd je de toetsen ingedrukt terwijl je spreekt."
+      },
+      "openActions": {
+        "label": "Actiemenu",
+        "description": "De lijst met acties en fragmenten openen. Typ om te zoeken."
+      },
+      "runLastAction": {
+        "label": "Laatste actie opnieuw uitvoeren",
+        "description": "Voer wat je het laatst uitvoerde opnieuw uit, met dezelfde instellingen."
       }
     },
     "application": {

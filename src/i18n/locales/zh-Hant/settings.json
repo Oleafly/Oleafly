@@ -2819,6 +2819,14 @@
       "startDictation": {
         "label": "開始聽寫",
         "description": "開始向助理的訊息框聽寫，助理關閉時會將其開啟。開啟「按住錄音」後，說話時請一直按住這些鍵。"
+      },
+      "openActions": {
+        "label": "動作選單",
+        "description": "開啟動作與程式碼片段清單。輸入即可搜尋。"
+      },
+      "runLastAction": {
+        "label": "再次執行上一個動作",
+        "description": "以相同設定執行上次執行的項目。"
       }
     },
     "application": {

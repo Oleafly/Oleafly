@@ -96,7 +96,9 @@
     "copyName": "Copier le nom de la commande",
     "changeShortcut": "Modifier le raccourci clavier",
     "back": "Retour",
-    "searchChoices": "Rechercher"
+    "searchChoices": "Rechercher",
+    "insert": "Insérer",
+    "runOnceHint": "Commencez par > pour exécuter une commande"
   },
   "commands": {
     "addCitation": {
@@ -1268,7 +1270,7 @@
       "shortcuts": "Raccourcis clavier",
       "research": "Recherche",
       "logs": "Journaux",
-      "snippets": "Extraits de code"
+      "snippets": "Automatisation"
     },
     "search": {
       "empty": "Aucun paramètre ne correspond",
@@ -1287,7 +1289,7 @@
         "shortcuts": "raccourcis clavier, raccourcis, touches, clavier",
         "research": "recherche tâches budget notifications veille expériences exécutions research tasks",
         "logs": "journal, journaux, logs, erreurs, avertissements, plantages, compilations, diagnostic, dépannage, exporter les journaux, app.log, débogage",
-        "snippets": "déclencheurs, modèles, Fast math, développer à la frappe, Tab, liste de complétion, menu slash, raccourcis @, extraits VS Code, snippets, importer, packs"
+        "snippets": "extraits, actions, commandes utilisateur, macros, programmes, scripts, exécuter, barre d'outils, raccourci, xindy, makeglossaries, Texmaker, TeXstudio, déclencheurs, modèles, Fast math, développer à la frappe, Tab, liste de complétion, menu slash, raccourcis @, extraits VS Code, snippets, importer, packs"
       },
       "label": "Rechercher dans les paramètres",
       "results_one": "{{count}} section correspond",
@@ -1976,5 +1978,19 @@
     "terminal": "Terminal",
     "assistant": "Assistant IA",
     "notifications": "Notifications"
+  },
+  "actions": {
+    "label": "Actions",
+    "running": "Actions, une en cours",
+    "showOutput": "Afficher la sortie des actions",
+    "runLast": "Relancer la dernière action",
+    "newAction": "Nouvelle action",
+    "importActions": "Importer des actions d'un autre éditeur",
+    "manage": "Gérer les actions",
+    "searchActions": "Exécuter une action",
+    "searchSnippets": "Insérer un extrait",
+    "log": "Journal des actions",
+    "files": "Ouvrir un fichier",
+    "stop": "Arrêter {{name}}"
   }
 }

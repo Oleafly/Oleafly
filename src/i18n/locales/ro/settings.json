@@ -2867,6 +2867,14 @@
       "startDictation": {
         "label": "Pornește dictarea",
         "description": "Pornește dictarea în caseta de mesaj a asistentului și deschide asistentul dacă este închis. Cu Ține apăsat pentru a înregistra activat, ține tastele apăsate cât timp vorbești."
+      },
+      "openActions": {
+        "label": "Meniul de acțiuni",
+        "description": "Deschide lista de acțiuni și fragmente. Scrie ca să cauți în ea."
+      },
+      "runLastAction": {
+        "label": "Repetă ultima acțiune",
+        "description": "Rulează ce ai rulat ultima dată, cu aceleași setări."
       }
     },
     "application": {

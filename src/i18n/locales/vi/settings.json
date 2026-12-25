@@ -2819,6 +2819,14 @@
       "startDictation": {
         "label": "Bắt đầu đọc chính tả",
         "description": "Bắt đầu đọc chính tả vào ô tin nhắn của trợ lý và mở trợ lý nếu đang đóng. Khi bật Giữ để ghi âm, hãy giữ các phím trong lúc nói."
+      },
+      "openActions": {
+        "label": "Menu thao tác",
+        "description": "Mở danh sách thao tác và đoạn mã. Gõ để tìm trong đó."
+      },
+      "runLastAction": {
+        "label": "Chạy lại thao tác gần nhất",
+        "description": "Chạy lại thao tác bạn chạy gần nhất, với cùng cài đặt."
       }
     },
     "application": {

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Columns2, type LucideIcon, Minus, Plus, Rows2, Settings2, Trash2 } from "lucide-react";
+import { Columns2, type LucideIcon, Minus, Plus, Rows2, Settings2, Trash2, Workflow } from "lucide-react";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { GROUP_BUTTON, GROUP_BUTTON_WIDTH, ToolbarGroup } from "@/components/ui/toolbar-group";
 import { ToolbarMenuItem, type ToolbarControl } from "@/components/ui/toolbar-overflow";
 import { closeTerminals } from "@/lib/terminal-lifecycle";
+import { useRunStore } from "@/features/actions/runs";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutKey } from "@/store/shortcuts";
 import { TERMINAL_LIMIT, terminalLimitMessage, useTerminalsStore } from "@/store/terminals";
@@ -48,8 +49,20 @@ export function TerminalActions({ withClose, lead }: Readonly<{ withClose: boole
   const stackedKey = useShortcutKey("splitTerminalStacked");
   const newKey = useShortcutKey("newTerminal");
   const closeKey = useShortcutKey("closeTerminal");
+  const actionsRan = useRunStore((state) => state.runs.length > 0);
   const splitRefused = splitRefusal(groupOf(groups, activeId), total);
   const actions: TerminalAction[] = [
+    ...(actionsRan
+      ? [
+          {
+            id: "action-output",
+            icon: Workflow,
+            label: t(($) => $.shell.actions.showOutput),
+            foldOrder: 4,
+            run: () => useSettingsStore.getState().showActionOutput(),
+          },
+        ]
+      : []),
     {
       id: "split-side-by-side",
       icon: Columns2,

@@ -28,6 +28,8 @@ vi.mock("@/components/files/file-path-actions", () => ({
     revealInFileManager: (path: string) => mocks.ran.push(`revealInFileManager ${path}`),
   },
 }));
+vi.mock("@/features/actions/ActionsButton", () => ({ toggleActionsMenu: () => mocks.ran.push("openActions") }));
+vi.mock("@/features/actions/runner", () => ({ runLastAgain: async () => mocks.ran.push("runLastAction") }));
 vi.mock("@/lib/pane-focus", () => ({ cyclePaneFocus: (backwards: boolean) => mocks.ran.push(backwards ? "focusPreviousPart" : "focusNextPart") }));
 
 import { runPreviewCommand } from "@/lib/preview-commands";

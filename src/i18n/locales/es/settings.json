@@ -2867,6 +2867,14 @@
       "startDictation": {
         "label": "Iniciar dictado",
         "description": "Empieza a dictar en el cuadro de mensaje del asistente y abre el asistente si está cerrado. Con Mantener para grabar activado, mantén pulsadas las teclas mientras hablas."
+      },
+      "openActions": {
+        "label": "Menú de acciones",
+        "description": "Abre la lista de acciones y fragmentos. Escribe para buscar en ella."
+      },
+      "runLastAction": {
+        "label": "Repetir la última acción",
+        "description": "Ejecuta lo último que ejecutaste, con los mismos ajustes."
       }
     },
     "application": {

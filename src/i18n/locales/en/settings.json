@@ -2843,6 +2843,14 @@
       "startDictation": {
         "label": "Start dictation",
         "description": "Start dictating into the assistant's message box, and open the assistant if it's closed. With Hold to record on, keep the keys held while you speak."
+      },
+      "openActions": {
+        "label": "Actions menu",
+        "description": "Open the list of actions and snippets. Type to search it."
+      },
+      "runLastAction": {
+        "label": "Run the last action again",
+        "description": "Run what you ran last, with the same settings."
       }
     },
     "application": {

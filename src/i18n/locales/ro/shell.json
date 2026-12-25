@@ -96,7 +96,9 @@
     "copyName": "Copiază numele comenzii",
     "changeShortcut": "Schimbă scurtătura de tastatură",
     "back": "Înapoi",
-    "searchChoices": "Caută"
+    "searchChoices": "Caută",
+    "insert": "Inserează",
+    "runOnceHint": "Începe cu > ca să rulezi o comandă"
   },
   "commands": {
     "addCitation": {
@@ -1268,7 +1270,7 @@
       "shortcuts": "Scurtături de tastatură",
       "research": "Cercetare",
       "logs": "Jurnale",
-      "snippets": "Fragmente de cod"
+      "snippets": "Automatizare"
     },
     "search": {
       "empty": "Nicio setare nu se potrivește",
@@ -1287,7 +1289,7 @@
         "shortcuts": "scurtături de tastatură, scurtături, combinații de taste, taste, tastatură",
         "research": "cercetare sarcini buget notificări treaz experimente rulări research tasks",
         "logs": "jurnal, jurnale, logs, erori, avertismente, blocări, compilări, diagnosticare, depanare, exportă jurnalele, app.log, debug",
-        "snippets": "declanșatoare, șabloane, Fast math, extinde la tastare, Tab, lista de completări, meniu cu bară oblică, scurtături @, fragmente VS Code, snippets, import, pachete"
+        "snippets": "fragmente, acțiuni, comenzi proprii, macrocomenzi, programe, scripturi, rulare, bară de instrumente, scurtătură, xindy, makeglossaries, Texmaker, TeXstudio, declanșatoare, șabloane, Fast math, extinde la tastare, Tab, lista de completări, meniu cu bară oblică, scurtături @, fragmente VS Code, snippets, import, pachete"
       },
       "label": "Caută în setări",
       "results_one": "{{count}} secțiune se potrivește",
@@ -1976,5 +1978,19 @@
     "terminal": "Terminal",
     "assistant": "Asistentul AI",
     "notifications": "Notificări"
+  },
+  "actions": {
+    "label": "Acțiuni",
+    "running": "Acțiuni, una rulează",
+    "showOutput": "Arată rezultatul acțiunilor",
+    "runLast": "Repetă ultima acțiune",
+    "newAction": "Acțiune nouă",
+    "importActions": "Importă acțiuni din alt editor",
+    "manage": "Gestionează acțiunile",
+    "searchActions": "Rulează o acțiune",
+    "searchSnippets": "Inserează un fragment",
+    "log": "Jurnalul acțiunilor",
+    "files": "Deschide un fișier",
+    "stop": "Oprește {{name}}"
   }
 }
