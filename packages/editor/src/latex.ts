@@ -240,7 +240,7 @@ const OPEN_ENVIRONMENT_BOOST = 99;
 
 const CURATED_COMMAND_BOOST = 50;
 
-const COMMAND_TOKEN = /^\\[A-Za-z@]*$/u;
+const COMMAND_TOKEN = /^\\[\p{L}\p{M}@]*$/u;
 
 export const STANDARD_ENVIRONMENTS = [
   "document",

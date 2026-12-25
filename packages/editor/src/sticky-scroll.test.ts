@@ -79,14 +79,15 @@ beforeAll(async () => {
 });
 
 describe("stickyScroll", () => {
-  it("pins a right-to-left heading with its command isolated", async () => {
+  it("pins a heading with its right-to-left title isolated", async () => {
     const heading = String.raw`\section{مقدمه}`;
     const mounted = mount(3, [], [heading, "a", "b", "c"].join("\n"));
     await vi.waitFor(() => expect(mounted.dom.querySelector(".cm-stickyCode")).not.toBeNull());
     const code = mounted.dom.querySelector<HTMLElement>(".cm-stickyCode");
-    expect(code?.dir).toBe("rtl");
+    expect(code?.dir).toBe("");
     expect(code?.textContent).toBe(heading);
-    expect(code?.querySelector(".cm-ltr-markup")?.textContent).toBe(String.raw`\section`);
+    expect(code?.querySelector(".cm-rtl-markup")?.textContent).toBe("مقدمه");
+    expect(code?.querySelector(".cm-rtl-markup .cm-rtl-text")?.textContent).toBe("مقدمه");
   });
 
   it("mounts an overlay into the editor and removes it on destroy", () => {

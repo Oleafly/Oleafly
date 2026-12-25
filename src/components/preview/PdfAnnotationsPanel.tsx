@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/ui/empty";
 import { EmptyArt } from "@/components/ui/empty-art";
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FileTextSparkles, PencilSparkles } from "@/components/ui/extra-icons";
 import { useTranslation } from "react-i18next";
@@ -620,7 +621,7 @@ function keyAction(event: KeyboardEvent): string | null {
   if (event.metaKey || event.ctrlKey || event.altKey) return null;
   if (event.key === "Enter") return "show";
   if (event.key === "Backspace" || event.key === "Delete") return "delete";
-  const key = event.key.toLowerCase();
+  const key = pressedKey(event);
   return ["j", "k", "n", "a", "r", "c", "u", "e"].includes(key) ? key : null;
 }
 

@@ -432,8 +432,9 @@ export function mergeCellsEdit(state: EditorState, parsed: ParsedTable, selectio
   const from = cellRange(model.cellAt(minRow, minColumn)).from;
   const to = cellRange(model.cellAt(minRow, maxColumn)).to;
   const span = maxColumn - minColumn + 1;
-  const spacing = /\s*$/u.exec(state.sliceDoc(from, to))?.[0] ?? "";
-  const insert = `${String.raw`\multicolumn{${span}}{${border}c${border}}{${parts.join(" ")}}`}${spacing}`;
+  const text = state.sliceDoc(from, to);
+  const command = String.raw`\multicolumn{${span}}{${border}c${border}}{${parts.join(" ")}}`;
+  const insert = command + text.slice(text.trimEnd().length);
   return {
     changes: [{ from, to, insert }],
     selection: new CellSelection({ row: minRow, column: minColumn }, { row: minRow, column: maxColumn }),

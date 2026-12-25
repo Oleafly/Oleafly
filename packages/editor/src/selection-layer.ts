@@ -102,8 +102,8 @@ function fillHeight(rows: Row[], top: number, bottom: number): Row[] {
   }));
 }
 
-function partRows(view: EditorView, from: number, to: number, lines: readonly Row[]): Row[] {
-  return textRows(view, from, to, hasRtlText(view.state.sliceDoc(from, to))).map((part) => {
+function partRows(view: EditorView, block: BlockInfo, from: number, to: number, lines: readonly Row[]): Row[] {
+  return textRows(view, from, to, hasRtlText(view.state.sliceDoc(block.from, block.to))).map((part) => {
     const middle = (part.top + part.bottom) / 2;
     const line = lines.find((row) => middle >= row.top && middle < row.bottom) ?? part;
     return { ...part, top: line.top, bottom: line.bottom };
@@ -120,7 +120,7 @@ function lineRows(view: EditorView, block: BlockInfo, top: number, bottom: numbe
   const lines = block.from < block.to ? fillHeight(textRows(view, block.from, block.to, false), top, bottom) : [];
   const textOnly = view.state.facet(visualModeActive);
   if (lines.length === 0 && block.from < block.to && textOnly) return [];
-  const rows = to - from === block.to - block.from ? lines : partRows(view, from, to, lines);
+  const rows = to - from === block.to - block.from ? lines : partRows(view, block, from, to, lines);
   if (range.to <= block.to || textOnly) return rows;
   const rtl = view.textDirectionAt(block.from) === Direction.RTL;
   const last = rows.at(-1);

@@ -1,44 +1,52 @@
 import { syntaxTree } from "@codemirror/language";
 import {
+  type ChangeDesc,
   type EditorState,
   type Extension,
   Facet,
   type Line,
   Prec,
   RangeSetBuilder,
+  StateEffect,
   StateField,
   type Text,
   type Transaction,
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, Direction, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import type { SyntaxNode } from "@lezer/common";
 import { hasRtlText, type TextDirection } from "@oleafly/latex/text-direction";
+import { bidiView } from "./bidi-view";
 import { latexIgnoredRangesIn } from "./latex-lexical";
-import { type MarkupSpan, type MarkupSyntax, markupSpans, proseDirection } from "./markup-spans";
+import { type Isolate, type MarkupSyntax, readMarkupLine } from "./markup-direction";
+import { markRtlText, wrapText } from "./rtl-text";
+import { visualModeActive, visualPreambleEnd } from "./visual/facets";
 
 const BLANK_LOOKBACK_LINES = 100;
+const MAX_REDRAWS = 3;
 const VISIBLE_WIDTH = "--cm-visible-text-width";
-const MARKUP_LINE = /[\])}]|^\s*(?:`{3}|~{3}|:{3}|-{3})/;
 const MATH_OPENING = /^(?:\$|\\[([])/;
 const PROSE_NODES = new Set(["Markup", "TermMarkup", "ContentBlock"]);
 const CODE_NODES = new Set([
   "Args",
   "BracketMath",
   "Code",
-  "CodeBlock",
   "DisplayMath",
   "EquationArrayEnvironment",
   "EquationEnvironment",
-  "FencedCode",
   "PandocMath",
   "ParenMath",
   "Params",
-  "Raw",
   "TikzPictureEnvironment",
 ]);
+const VERBATIM_NODES = new Set(["CodeBlock", "FencedCode", "Raw"]);
 
 const rtlLine = Decoration.line({ attributes: { dir: "rtl" } });
-const ISOLATE_CLASS = "cm-ltr-markup";
-const isolate = Decoration.mark({ class: ISOLATE_CLASS, inclusive: true, bidiIsolate: Direction.LTR });
+const ISOLATE_CLASS: Readonly<Record<TextDirection, string>> = { ltr: "cm-ltr-markup", rtl: "cm-rtl-markup" };
+const isolateMark: Readonly<Record<TextDirection, Decoration>> = {
+  ltr: Decoration.mark({ class: ISOLATE_CLASS.ltr, inclusive: true, bidiIsolate: Direction.LTR }),
+  rtl: Decoration.mark({ class: ISOLATE_CLASS.rtl, inclusive: true, bidiIsolate: Direction.RTL }),
+};
+const commandsRewrapped = StateEffect.define<null>();
 
 const markupSyntax = Facet.define<MarkupSyntax, MarkupSyntax | null>({
   combine: (values) => values[0] ?? null,
@@ -66,41 +74,50 @@ const hasRtlField = StateField.define<boolean>({
   provide: (field) => EditorView.perLineTextDirection.from(field),
 });
 
-function inCode(state: EditorState, syntax: MarkupSyntax, lineFrom: number, at: number): boolean {
-  if (
-    syntax === "latex" &&
-    latexIgnoredRangesIn(state).some(
-      (range) => range.kind === "verbatim-environment" && range.from < lineFrom && range.to > at,
-    )
-  ) {
-    return true;
+type Surroundings = "text" | "code" | "verbatim";
+
+function inVerbatimEnvironment(state: EditorState, lineFrom: number, at: number): boolean {
+  return latexIgnoredRangesIn(state).some(
+    (range) => range.kind === "verbatim-environment" && range.from < lineFrom && range.to > at,
+  );
+}
+
+function surroundingsFrom(node: SyntaxNode, lineFrom: number): Surroundings | null {
+  if (PROSE_NODES.has(node.name)) return "text";
+  if (node.from >= lineFrom) return null;
+  if (VERBATIM_NODES.has(node.name)) return "verbatim";
+  return CODE_NODES.has(node.name) ? "code" : null;
+}
+
+function surroundings(state: EditorState, syntax: MarkupSyntax, lineFrom: number, at: number): Surroundings {
+  if (syntax === "bibtex") return "text";
+  if (syntax === "latex" && inVerbatimEnvironment(state, lineFrom, at)) return "verbatim";
+  const innermost = syntaxTree(state).resolveInner(at, 1);
+  if (innermost.name === "math") return MATH_OPENING.test(state.sliceDoc(at, at + 2)) ? "text" : "code";
+  for (let node: SyntaxNode | null = innermost; node; node = node.parent) {
+    const found = surroundingsFrom(node, lineFrom);
+    if (found) return found;
   }
-  let node = syntaxTree(state).resolveInner(at, 1);
-  if (node.name === "math") return !MATH_OPENING.test(state.sliceDoc(at, at + 2));
-  for (;;) {
-    if (PROSE_NODES.has(node.name)) return false;
-    if (CODE_NODES.has(node.name) && node.from < lineFrom) return true;
-    if (!node.parent) return false;
-    node = node.parent;
-  }
+  return "text";
 }
 
 interface DirectedLine {
   direction: TextDirection;
-  spans: readonly MarkupSpan[];
+  isolates: readonly Isolate[];
 }
 
-const NO_SPANS: readonly MarkupSpan[] = [];
+const NO_ISOLATES: readonly Isolate[] = [];
 
 function directedLine(state: EditorState, syntax: MarkupSyntax, line: Line): DirectedLine | null {
-  const spans = markupSpans(line.text, syntax);
-  const direction = proseDirection(line.text, spans);
-  if (direction === null) {
-    return spans.length > 0 || MARKUP_LINE.test(line.text) ? { direction: "ltr", spans: NO_SPANS } : null;
-  }
-  if (direction === "ltr") return { direction, spans: hasRtlText(line.text) ? spans : NO_SPANS };
-  const inside = inCode(state, syntax, line.from, line.from + line.text.search(/\S/));
-  return { direction: inside ? "ltr" : "rtl", spans };
+  const within = hasRtlText(line.text)
+    ? surroundings(state, syntax, line.from, line.from + line.text.search(/\S/))
+    : "text";
+  if (within === "verbatim") return { direction: "ltr", isolates: NO_ISOLATES };
+  const read = readMarkupLine(line.text, syntax, {
+    code: within === "code",
+    argumentsAreText: state.facet(visualModeActive) && line.from >= state.facet(visualPreambleEnd),
+  });
+  return read.direction && { direction: read.direction, isolates: read.isolates(read.direction) };
 }
 
 function directionBefore(state: EditorState, syntax: MarkupSyntax, number: number): TextDirection {
@@ -111,18 +128,50 @@ function directionBefore(state: EditorState, syntax: MarkupSyntax, number: numbe
   return "ltr";
 }
 
+interface CommandRange {
+  from: number;
+  to: number;
+}
+
 interface DirectionDecorations {
   lines: DecorationSet;
   isolates: DecorationSet;
+  /** Commands that are drawn differently once they take more than one row. */
+  commands: readonly CommandRange[];
 }
 
-const NO_DECORATIONS: DirectionDecorations = { lines: Decoration.none, isolates: Decoration.none };
+const NO_DECORATIONS: DirectionDecorations = { lines: Decoration.none, isolates: Decoration.none, commands: [] };
 
-function directionDecorations(view: EditorView, syntax: MarkupSyntax): DirectionDecorations {
+function addIsolates(
+  builder: RangeSetBuilder<Decoration>,
+  commands: CommandRange[],
+  wrapped: ReadonlySet<number>,
+  lineFrom: number,
+  isolates: readonly Isolate[],
+): void {
+  for (const isolate of isolates) {
+    const from = lineFrom + isolate.from;
+    const to = lineFrom + isolate.to;
+    if (isolate.wrapped) commands.push({ from, to });
+    if (isolate.wrapped && wrapped.has(from)) {
+      addIsolates(builder, commands, wrapped, lineFrom, isolate.wrapped());
+      continue;
+    }
+    builder.add(from, to, isolateMark[isolate.direction]);
+    addIsolates(builder, commands, wrapped, lineFrom, isolate.inner);
+  }
+}
+
+function directionDecorations(
+  view: EditorView,
+  syntax: MarkupSyntax,
+  wrapped: ReadonlySet<number>,
+): DirectionDecorations {
   const { state } = view;
   if (!state.field(hasRtlField)) return NO_DECORATIONS;
   const lines = new RangeSetBuilder<Decoration>();
   const isolates = new RangeSetBuilder<Decoration>();
+  const commands: CommandRange[] = [];
   let last = 0;
   let above: TextDirection = "ltr";
   for (const { from, to } of view.visibleRanges) {
@@ -134,30 +183,86 @@ function directionDecorations(view: EditorView, syntax: MarkupSyntax): Direction
       if (found) above = found.direction;
       else if (number !== last + 1 || last === 0) above = directionBefore(state, syntax, number);
       if (above === "rtl") lines.add(line.from, line.from, rtlLine);
-      for (const span of found?.spans ?? NO_SPANS) isolates.add(line.from + span.from, line.from + span.to, isolate);
+      addIsolates(isolates, commands, wrapped, line.from, found?.isolates ?? NO_ISOLATES);
       last = number;
     }
   }
-  return { lines: lines.finish(), isolates: isolates.finish() };
+  return { lines: lines.finish(), isolates: isolates.finish(), commands };
+}
+
+function takesSeveralRows(view: EditorView, { from, to }: CommandRange): boolean {
+  const start = view.coordsAtPos(from, 1);
+  const end = view.coordsAtPos(to, -1);
+  return start !== null && end !== null && end.top > (start.top + start.bottom) / 2;
+}
+
+function mapped(positions: ReadonlySet<number>, changes: ChangeDesc): ReadonlySet<number> {
+  return positions.size === 0 ? positions : new Set([...positions].map((from) => changes.mapPos(from, 1)));
 }
 
 class DirectionPlugin {
   decorations: DirectionDecorations;
+  private wrapped: ReadonlySet<number> = new Set();
+  private readonly rows = {};
+  private redraws = 0;
+  private destroyed = false;
 
   constructor(view: EditorView, readonly syntax: MarkupSyntax) {
-    this.decorations = directionDecorations(view, syntax);
+    this.decorations = directionDecorations(view, syntax, this.wrapped);
     this.measureWidth(view);
+    this.measureRows(view);
   }
 
   update(update: ViewUpdate) {
-    if (update.geometryChanged) this.measureWidth(update.view);
+    if (update.docChanged) this.wrapped = mapped(this.wrapped, update.changes);
+    if (update.docChanged || update.viewportChanged) this.redraws = 0;
     if (
       update.docChanged ||
       update.viewportChanged ||
-      syntaxTree(update.state) !== syntaxTree(update.startState)
+      syntaxTree(update.state) !== syntaxTree(update.startState) ||
+      update.state.facet(visualModeActive) !== update.startState.facet(visualModeActive) ||
+      update.state.facet(visualPreambleEnd) !== update.startState.facet(visualPreambleEnd) ||
+      update.transactions.some((transaction) => transaction.effects.some((effect) => effect.is(commandsRewrapped)))
     ) {
-      this.decorations = directionDecorations(update.view, this.syntax);
+      this.decorations = directionDecorations(update.view, this.syntax, this.wrapped);
+      this.measureRows(update.view);
     }
+    if (update.geometryChanged) {
+      this.measureWidth(update.view);
+      this.measureRows(update.view);
+    }
+  }
+
+  destroy() {
+    this.destroyed = true;
+  }
+
+  /**
+   * A command holding text of the other direction is drawn as one block. Split over two rows, that
+   * block would put the command name after the start of its own text, so there its text joins the
+   * line instead. Text breaks into rows before it is reordered, so this never moves a break.
+   */
+  private measureRows(view: EditorView) {
+    if (!view.lineWrapping || (this.decorations.commands.length === 0 && this.wrapped.size === 0)) return;
+    view.requestMeasure({
+      key: this.rows,
+      read: () => this.decorations.commands.filter((command) => takesSeveralRows(view, command)),
+      write: (commands) => {
+        const wrapped = new Set(commands.map(({ from }) => from));
+        if (wrapped.size === this.wrapped.size && [...wrapped].every((from) => this.wrapped.has(from))) {
+          this.redraws = 0;
+          return;
+        }
+        // Drawing text in other pieces can change its width a little. A command right at the edge
+        // could then fit one way and not the other, so stop instead of redrawing for ever.
+        if (this.redraws >= MAX_REDRAWS) return;
+        this.redraws += 1;
+        this.wrapped = wrapped;
+        queueMicrotask(() => {
+          if (!this.destroyed) view.dispatch({ effects: commandsRewrapped.of(null) });
+        });
+      },
+    });
   }
 
   private measureWidth(view: EditorView) {
@@ -182,8 +287,15 @@ const directionTheme = EditorView.baseTheme({
     width: "max-content",
     minWidth: `var(${VISIBLE_WIDTH}, 100%)`,
   },
-  [`.${ISOLATE_CLASS}`]: {
+  ".cm-completionLabel": {
+    unicodeBidi: "plaintext",
+  },
+  [`.${ISOLATE_CLASS.ltr}`]: {
     direction: "ltr",
+    unicodeBidi: "isolate",
+  },
+  [`.${ISOLATE_CLASS.rtl}`]: {
+    direction: "rtl",
     unicodeBidi: "isolate",
   },
 });
@@ -198,31 +310,21 @@ function directionPlugin(syntax: MarkupSyntax): Extension {
   });
 }
 
-function boundaryAt(root: HTMLElement, offset: number, atEnd: boolean): [Node, number] {
-  const texts = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let passed = 0;
-  for (let node = texts.nextNode(); node; node = texts.nextNode()) {
-    const length = node.nodeValue?.length ?? 0;
-    if (offset < passed + length || (atEnd && offset === passed + length)) return [node, offset - passed];
-    passed += length;
+function isolateElement(root: HTMLElement, isolates: readonly Isolate[]): void {
+  for (const { from, to, direction, inner } of isolates) {
+    wrapText(root, from, to, ISOLATE_CLASS[direction]);
+    isolateElement(root, inner);
   }
-  return [root, root.childNodes.length];
 }
 
 export function directElement(element: HTMLElement, syntax: MarkupSyntax): void {
   const text = element.textContent ?? "";
   if (!hasRtlText(text)) return;
-  const spans = markupSpans(text, syntax);
-  if (proseDirection(text, spans) === "rtl") element.dir = "rtl";
-  for (const span of spans) {
-    const range = element.ownerDocument.createRange();
-    range.setStart(...boundaryAt(element, span.from, false));
-    range.setEnd(...boundaryAt(element, span.to, true));
-    const isolated = element.ownerDocument.createElement("span");
-    isolated.className = ISOLATE_CLASS;
-    isolated.append(range.extractContents());
-    range.insertNode(isolated);
-  }
+  const read = readMarkupLine(text, syntax);
+  const direction = read.direction ?? "ltr";
+  if (direction === "rtl") element.dir = "rtl";
+  isolateElement(element, read.isolates(direction));
+  markRtlText(element);
 }
 
 class DeletedLines {
@@ -238,7 +340,6 @@ class DeletedLines {
 
   private direct(view: EditorView) {
     const syntax = view.state.facet(markupSyntax);
-    if (!syntax) return;
     view.requestMeasure({
       key: this,
       read: ({ contentDOM }) =>
@@ -246,7 +347,8 @@ class DeletedLines {
       write: (lines) => {
         for (const line of lines) {
           this.directed.add(line);
-          directElement(line, syntax);
+          if (syntax) directElement(line, syntax);
+          else markRtlText(line);
         }
       },
     });
@@ -255,10 +357,13 @@ class DeletedLines {
 
 export const deletedLineDirection: Extension = ViewPlugin.fromClass(DeletedLines);
 
+const shared: Extension = [hasRtlField, bidiView, directionTheme];
+
 const directionBySyntax: Readonly<Record<MarkupSyntax, Extension>> = {
-  latex: [markupSyntax.of("latex"), hasRtlField, directionPlugin("latex"), directionTheme],
-  typst: [markupSyntax.of("typst"), hasRtlField, directionPlugin("typst"), directionTheme],
-  markdown: [markupSyntax.of("markdown"), hasRtlField, directionPlugin("markdown"), directionTheme],
+  latex: [markupSyntax.of("latex"), directionPlugin("latex"), shared],
+  typst: [markupSyntax.of("typst"), directionPlugin("typst"), shared],
+  markdown: [markupSyntax.of("markdown"), directionPlugin("markdown"), shared],
+  bibtex: [markupSyntax.of("bibtex"), directionPlugin("bibtex"), shared],
 };
 
 export function textDirection(syntax: MarkupSyntax): Extension {

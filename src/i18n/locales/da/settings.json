@@ -950,6 +950,11 @@
         "description": "Bruges til kinesiske, japanske og koreanske tegn, der mangler i Editorens skrifttype.",
         "label": "CJK-skrifttype"
       },
+      "rtlFont": {
+        "description": "Bruges til arabisk, persisk, kurdisk, urdu, hebraisk og anden tekst, der skrives fra højre mod venstre. Latinsk tekst og kommandoer beholder Editorens skrifttype.",
+        "label": "Skrifttype til højre-mod-venstre",
+        "noLetters": "{{font}} har ingen bogstaver, der skrives fra højre mod venstre, så teksten beholder Editorens skrifttype."
+      },
       "useAppFont": {
         "description": "Editoren følger appens skrifttype og skriftstørrelse.",
         "disabledHint": "Slå Brug appens skrifttype fra for at ændre dette.",

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { GroupImperativeHandle } from "react-resizable-panels";
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import type { PdfAnnotationLayer, PdfMark } from "@oleafly/preview";
 import { pageClickToBp } from "@/components/pdf/pdfController";
 import { announce } from "@/components/ui/announcer";
@@ -163,7 +164,7 @@ interface ReviewKeys {
 
 function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {
   const key = keys.active();
-  switch (event.key.toLowerCase()) {
+  switch (pressedKey(event)) {
     case "j":
       keys.step(1);
       return true;

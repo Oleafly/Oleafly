@@ -1,3 +1,4 @@
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ReactFlow,
@@ -156,7 +157,7 @@ function handleCanvasKeyDown(e: KeyboardEvent, handlers: CanvasKeyHandlers): voi
     if (isTypingTarget(e.target, true)) return;
     e.preventDefault();
   }
-  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z") return;
+  if (!(e.metaKey || e.ctrlKey) || pressedKey(e) !== "z") return;
   if (isTypingTarget(e.target, false)) return;
   e.preventDefault();
   if (e.shiftKey) handlers.redo();

@@ -1,3 +1,4 @@
+import { nonLatinLayoutKey, physicalKey } from "@oleafly/editor/pressed-key";
 import { create } from "zustand";
 import { i18n } from "@/i18n";
 import { isAltGraphCharacter, isUnbindableKey, keyText } from "@/lib/keyboard";
@@ -380,23 +381,12 @@ export const useShortcutStore = create<ShortcutState>((set) => ({
 
 followStorage([STORAGE_KEY], () => useShortcutStore.setState({ bindings: loadBindings() }));
 
-const PHYSICAL_KEY = /^(?:Key([A-Z])|Digit(\d))$/;
 const PRINTABLE_ASCII = /^[\x20-\x7e]$/;
-const NON_LATIN_CHARACTER = /^(?![\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}])[\p{L}\p{Nd}]$/u;
-
-function physicalKey(event: KeyboardEvent): string | null {
-  const match = PHYSICAL_KEY.exec(event.code ?? "");
-  return match ? (match[1] ?? match[2]).toLowerCase() : null;
-}
 
 function optionLevelKey(event: KeyboardEvent, apple: boolean): string | null {
   if (!apple || !event.altKey) return null;
   if (event.key !== "Dead" && (event.key.length !== 1 || PRINTABLE_ASCII.test(event.key))) return null;
   return physicalKey(event);
-}
-
-function nonLatinLayoutKey(event: KeyboardEvent): string | null {
-  return NON_LATIN_CHARACTER.test(event.key ?? "") ? physicalKey(event) : null;
 }
 
 function isBackquoteBinding(key: string): boolean {
@@ -453,7 +443,7 @@ export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
       !FUNCTION_KEY.test(event.key) &&
       !(event.altKey && ALT_ARROW_KEY.test(event.key)) &&
       !shiftAltChord(event.altKey, event.shiftKey, eventKey(event, apple))) ||
-    (isUnbindableKey(event.key) && !optionLevelKey(event, apple)) ||
+    (isUnbindableKey(event.key) && !optionLevelKey(event, apple) && !nonLatinLayoutKey(event)) ||
     event.key === "Tab" ||
     event.key === "Escape" ||
     isAltGraphCharacter(event)

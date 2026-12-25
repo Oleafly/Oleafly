@@ -507,6 +507,17 @@ describe("useSettingsStore reset", () => {
     expect(useSettingsStore.getState().editorCjkFontFamily).toBe("");
   });
 
+  it("stores the right-to-left editor font on its own key", () => {
+    const settings = useSettingsStore.getState();
+    settings.setEditorRtlFontFamily("Vazir\u0007 Code");
+    expect(useSettingsStore.getState().editorRtlFontFamily).toBe("Vazir Code");
+    expect(localStorage.getItem("oleafly.editor.rtlFont")).toBe("Vazir Code");
+    expect(useSettingsStore.getState().editorFontFamily).toBe("");
+    expect(useSettingsStore.getState().editorCjkFontFamily).toBe("");
+    settings.resetToDefaults();
+    expect(useSettingsStore.getState().editorRtlFontFamily).toBe("");
+  });
+
   it("persists what happens to references when a file moves", () => {
     const settings = useSettingsStore.getState();
     expect(settings.fileMoveReferences).toBe("ask");

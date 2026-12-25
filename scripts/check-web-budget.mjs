@@ -18,7 +18,10 @@ const limits = {
   // +8 KB for typing completions that hold up at full speed (environment
   // partners, ranked lists, the server sync wait) and the new empty-state
   // scenes: 6,347,979 bytes before them, 6,354,666 after.
-  totalJavaScript: 6_379_000,
+  // +14 KB for right-to-left text that follows each command's own name: the
+  // nested line reader, Home and End by row, and the marks for the
+  // right-to-left font add about 13 KB to the editor.
+  totalJavaScript: 6_393_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

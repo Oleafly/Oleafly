@@ -163,6 +163,12 @@ describe("settings search index", () => {
     });
   });
 
+  it.each(["arabic", "persian", "kurdish", "hebrew", "right-to-left"])("finds the right-to-left font by %s", (query) => {
+    const [appearance] = searchSettings(index, SECTIONS, query);
+    expect(appearance.id).toBe("appearance");
+    expect(appearance.rows.map((row) => row.label)).toContain(enSettings.appearance.editor.rtlFont.label);
+  });
+
   it("ignores case, accents and markup", () => {
     expect(normalizeSearchText("  Thème   SOMBRE ")).toBe("theme sombre");
     expect(cleanCatalogText("Open <strong>{{name}}</strong> now")).toBe("Open now");

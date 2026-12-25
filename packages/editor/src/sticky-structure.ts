@@ -1,5 +1,5 @@
 import type { EditorState, Text } from "@codemirror/state";
-import type { MarkupSyntax } from "./markup-spans";
+import type { MarkupSyntax } from "./markup-direction";
 import { typstTools } from "./typst";
 
 export interface StickyScope {

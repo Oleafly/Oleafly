@@ -950,6 +950,11 @@
         "description": "Gebruikt voor Chinese, Japanse en Koreaanse tekens die ontbreken in het Lettertype van de editor.",
         "label": "CJK-lettertype"
       },
+      "rtlFont": {
+        "description": "Gebruikt voor Arabisch, Perzisch, Koerdisch, Urdu, Hebreeuws en andere tekst die van rechts naar links loopt. Latijnse tekst en opdrachten houden het Lettertype van de editor.",
+        "label": "Lettertype voor rechts-naar-links",
+        "noLetters": "{{font}} heeft geen letters voor tekst van rechts naar links, dus deze tekst houdt het Lettertype van de editor."
+      },
       "useAppFont": {
         "description": "De editor volgt het lettertype en de tekstgrootte van de app.",
         "disabledHint": "Zet Lettertype van de app gebruiken uit om dit te wijzigen.",

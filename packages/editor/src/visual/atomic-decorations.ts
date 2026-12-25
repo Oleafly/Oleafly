@@ -27,7 +27,7 @@ import {
   unstarredEnvironmentName,
 } from "../latex-tree";
 import { editorMessage } from "../messages";
-import { visualPortsFacet } from "./facets";
+import { visualPortsFacet, visualPreambleEnd } from "./facets";
 import { selectDecoratedArgument } from "./select-argument";
 import {
   type Extents,
@@ -975,6 +975,7 @@ export const visualAtomicField = StateField.define<VisualAtomicState>({
   provide: (field) => [
     EditorView.decorations.from(field, (value) => value.decorations),
     EditorView.atomicRanges.from(field, (value) => () => value.decorations),
+    visualPreambleEnd.from(field, (value) => value.preamble.to),
     skipPreambleCursor(field),
     selectDecoratedArgument(field),
   ],

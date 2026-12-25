@@ -15,6 +15,7 @@ describe("completion lexical triggers", () => {
   it.each([
     ["latex", "\\alp"],
     ["latex", "\\begin{ite"],
+    ["latex", "متن \\مت"],
     ["latex", "/sec"],
     ["markdown", "[Jump](#intro"],
     ["markdown", "See @knuth"],

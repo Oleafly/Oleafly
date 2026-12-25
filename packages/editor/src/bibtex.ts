@@ -4,6 +4,7 @@ import {
   type StreamParser,
   type StringStream,
 } from "@codemirror/language";
+import { textDirection } from "./text-direction";
 
 type Mode =
   | "top"
@@ -278,4 +279,5 @@ const bibtexLanguageData = {
 export const bibtexLanguage = () =>
   new LanguageSupport(
     StreamLanguage.define({ ...bibtexParser, languageData: bibtexLanguageData }),
+    textDirection("bibtex"),
   );

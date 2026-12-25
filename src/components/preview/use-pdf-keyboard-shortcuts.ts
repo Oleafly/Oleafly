@@ -1,3 +1,4 @@
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
 import type { PdfRotation } from "@/components/pdf/PdfViewer";
 
@@ -35,7 +36,7 @@ export function usePdfKeyboardShortcuts({
       if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       const modifier = event.metaKey || event.ctrlKey;
-      if (modifier && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "f") {
+      if (modifier && !event.shiftKey && !event.altKey && pressedKey(event) === "f") {
         if (target?.matches("textarea") || target?.isContentEditable || (pageHidden && !showPage)) return;
         event.preventDefault();
         if (pageHidden) showPage?.();
@@ -61,7 +62,7 @@ export function usePdfKeyboardShortcuts({
       ) {
         return;
       }
-      if (modifier && event.shiftKey && event.key.toLowerCase() === "r") {
+      if (modifier && event.shiftKey && pressedKey(event) === "r") {
         event.preventDefault();
         setRotation((current) => ((current + 90) % 360) as PdfRotation);
       }

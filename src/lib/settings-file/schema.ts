@@ -686,6 +686,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   ),
   pref("appearance.editor.fontFamily", "editorFontFamily", fontFamily),
   pref("appearance.editor.cjkFontFamily", "editorCjkFontFamily", fontFamily),
+  pref("appearance.editor.rtlFontFamily", "editorRtlFontFamily", fontFamily),
   pref("appearance.editor.useAppFont", "editorUsesAppFont", bool),
   pref("appearance.editor.keymap", "editorKeymap", oneOf(EDITOR_KEYMAP_MODES)),
   pref("appearance.editor.tabSize", "editorTabSize", wholeNumber(EDITOR_TAB_SIZE_RANGE.min, EDITOR_TAB_SIZE_RANGE.max)),

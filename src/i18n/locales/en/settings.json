@@ -950,6 +950,11 @@
         "description": "Used for Chinese, Japanese and Korean characters the Editor font doesn't have.",
         "label": "CJK font"
       },
+      "rtlFont": {
+        "description": "Used for Arabic, Persian, Kurdish, Urdu, Hebrew and other right-to-left text. Latin text and commands keep the Editor font.",
+        "label": "Right-to-left font",
+        "noLetters": "{{font}} has no right-to-left letters, so this text keeps the Editor font."
+      },
       "useAppFont": {
         "description": "The editor follows the App font and App font size.",
         "disabledHint": "Turn off Use the app font to change this.",

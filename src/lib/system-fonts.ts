@@ -3,6 +3,12 @@ import { invoke } from "@tauri-apps/api/core";
 export interface SystemFontFamily {
   readonly name: string;
   readonly monospace: boolean;
+  /** ISO 15924 codes of the right-to-left scripts it draws. Missing when nobody has looked. */
+  readonly rtlScripts?: readonly string[];
+}
+
+export function drawsRtlText(family: SystemFontFamily): boolean {
+  return (family.rtlScripts?.length ?? 0) > 0;
 }
 
 let cached: readonly SystemFontFamily[] | null = null;

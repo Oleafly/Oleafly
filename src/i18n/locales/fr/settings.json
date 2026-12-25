@@ -960,6 +960,11 @@
         "description": "Utilisée pour les caractères chinois, japonais et coréens absents de la Police de l'éditeur.",
         "label": "Police CJK"
       },
+      "rtlFont": {
+        "description": "Utilisée pour l'arabe, le persan, le kurde, l'ourdou, l'hébreu et les autres textes écrits de droite à gauche. Le texte latin et les commandes gardent la Police de l'éditeur.",
+        "label": "Police de droite à gauche",
+        "noLetters": "{{font}} n'a pas de lettres pour l'écriture de droite à gauche : ce texte garde la Police de l'éditeur."
+      },
       "useAppFont": {
         "description": "L'éditeur suit la police et la taille de police de l'application.",
         "disabledHint": "Désactivez Utiliser la police de l'application pour modifier ce réglage.",

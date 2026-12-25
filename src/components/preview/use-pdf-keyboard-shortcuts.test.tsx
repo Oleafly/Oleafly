@@ -120,6 +120,14 @@ describe("usePdfKeyboardShortcuts", () => {
     expect(snapshot().rotation).toBe(0);
   });
 
+  it("answers the same keys on a keyboard layout of another script", () => {
+    render(<Harness />);
+    press("ق", { code: "KeyR", ctrlKey: true, shiftKey: true });
+    expect(snapshot().rotation).toBe(90);
+    expect(press("ب", { code: "KeyF", ctrlKey: true })).toBe(false);
+    expect(snapshot().searchOpen).toBe(true);
+  });
+
   it("ignores rotation typed into a field", () => {
     render(<Harness />);
     const field = screen.getByLabelText(PAGE_LABEL);

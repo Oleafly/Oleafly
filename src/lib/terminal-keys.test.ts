@@ -167,6 +167,11 @@ describe("terminal key router", () => {
     expect(routeTerminalKey(key("v", { ctrl: true }), ctx("linux"))).toEqual({ kind: "default" });
     expect(routeTerminalKey(key("V", { ctrl: true, shift: true }), ctx("windows"))).toEqual({ kind: "paste" });
     expect(routeTerminalKey(key("V", { ctrl: true, shift: true }), ctx("linux"))).toEqual({ kind: "paste" });
+    expect(routeTerminalKey(key("ر", { ctrl: true, code: "KeyV" }), ctx("windows"))).toEqual({ kind: "paste" });
+    expect(routeTerminalKey(key("ز", { ctrl: true, code: "KeyC" }), ctx("windows", { hasSelection: true }))).toEqual({
+      kind: "copy",
+      clearSelection: true,
+    });
     expect(routeTerminalKey(key("v", { meta: true }), ctx("mac"))).toEqual({ kind: "app" });
     expect(routeTerminalKey(key("c", { meta: true }), ctx("mac", { hasSelection: true }))).toEqual({ kind: "app" });
   });

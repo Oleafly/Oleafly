@@ -960,6 +960,11 @@
         "description": "Se folosește pentru caracterele chinezești, japoneze și coreene care lipsesc din Fontul editorului.",
         "label": "Font CJK"
       },
+      "rtlFont": {
+        "description": "Se folosește pentru arabă, persană, kurdă, urdu, ebraică și alt text scris de la dreapta la stânga. Textul latin și comenzile păstrează Fontul editorului.",
+        "label": "Font de la dreapta la stânga",
+        "noLetters": "{{font}} nu are litere scrise de la dreapta la stânga, așa că acest text păstrează Fontul editorului."
+      },
       "useAppFont": {
         "description": "Editorul urmează fontul și dimensiunea fontului aplicației.",
         "disabledHint": "Dezactivează Folosește fontul aplicației ca să schimbi asta.",

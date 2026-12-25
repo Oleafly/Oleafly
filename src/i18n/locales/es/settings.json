@@ -960,6 +960,11 @@
         "description": "Se usa para los caracteres chinos, japoneses y coreanos que no tiene la Tipografía del editor.",
         "label": "Tipografía CJK"
       },
+      "rtlFont": {
+        "description": "Se usa para el árabe, persa, kurdo, urdu, hebreo y otros textos que se escriben de derecha a izquierda. El texto latino y los comandos conservan la Tipografía del editor.",
+        "label": "Tipografía de derecha a izquierda",
+        "noLetters": "{{font}} no tiene letras de derecha a izquierda, así que este texto conserva la Tipografía del editor."
+      },
       "useAppFont": {
         "description": "El editor sigue la fuente y el tamaño de letra de la aplicación.",
         "disabledHint": "Desactiva Usar la fuente de la aplicación para cambiar esto.",

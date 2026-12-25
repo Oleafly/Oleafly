@@ -74,6 +74,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { ClockCheck } from "@/components/icons/ClockCheck";
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { registerCommand, type AppContext } from "@oleafly/registry";
 import type { Editor, TiptapEditorHTMLElement } from "@tiptap/core";
 import { getWysiwygEditor, isWysiwygActive } from "@/components/editor/wysiwyg/controller";
@@ -716,7 +717,7 @@ const releaseDictationKey = (event: KeyboardEvent) => {
   const modifier = HELD_MODIFIERS[event.key as keyof typeof HELD_MODIFIERS];
   const released = modifier
     ? Boolean(binding[modifier]) || (modifier === "ctrl" && Boolean(binding.mod))
-    : event.key.toLowerCase() === binding.key.toLowerCase();
+    : pressedKey(event) === binding.key.toLowerCase();
   if (!released) return;
   const held = heldDictation;
   heldDictation = null;
