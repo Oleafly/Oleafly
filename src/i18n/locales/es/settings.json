@@ -845,6 +845,10 @@
         "description": "Escala el texto de los menús, los paneles y los botones.",
         "label": "Tamaño de letra de la aplicación"
       },
+      "scrollbars": {
+        "description": "Mantiene visibles las barras de desplazamiento en lugar de mostrarlas solo al desplazarte o al señalarlas.",
+        "label": "Mostrar siempre las barras de desplazamiento"
+      },
       "zoom": {
         "description": "Hace todo en Oleafly más grande o más pequeño, incluidos el editor y el PDF.",
         "label": "Zoom",

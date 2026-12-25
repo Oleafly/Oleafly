@@ -44,7 +44,7 @@ describe("terminal scrollbar", () => {
     expect(readScrollThumbMix()).toBeNull();
   });
 
-  it("is as thin as the app's scrollbars", () => {
-    expect(TERMINAL_SCROLLBAR_WIDTH).toBe(4);
+  it("has a lane as wide as the app's scrollbars", () => {
+    expect(TERMINAL_SCROLLBAR_WIDTH).toBe(8);
   });
 });

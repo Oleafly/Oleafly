@@ -837,6 +837,10 @@
         "description": "Skaliert den Text in Menüs, Bereichen und Schaltflächen.",
         "label": "Schriftgröße der App"
       },
+      "scrollbars": {
+        "description": "Bildlaufleisten dauerhaft anzeigen, nicht nur beim Scrollen oder wenn der Mauszeiger darauf steht.",
+        "label": "Bildlaufleisten immer anzeigen"
+      },
       "zoom": {
         "description": "Macht alles in Oleafly größer oder kleiner, auch Editor und PDF.",
         "label": "Zoom",

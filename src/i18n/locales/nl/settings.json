@@ -837,6 +837,10 @@
         "description": "Schaal de tekst in menu's, panelen en knoppen.",
         "label": "Tekstgrootte van de app"
       },
+      "scrollbars": {
+        "description": "Houd schuifbalken zichtbaar in plaats van ze alleen te tonen terwijl je scrolt of ze aanwijst.",
+        "label": "Schuifbalken altijd tonen"
+      },
       "zoom": {
         "description": "Maakt alles in Oleafly groter of kleiner, ook de editor en de PDF.",
         "label": "Zoom",

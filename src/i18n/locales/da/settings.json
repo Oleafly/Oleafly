@@ -837,6 +837,10 @@
         "description": "Skaler teksten i menuer, paneler og knapper.",
         "label": "Appens skriftstørrelse"
       },
+      "scrollbars": {
+        "description": "Hold rullepanelerne synlige i stedet for kun at vise dem, mens du ruller eller peger på dem.",
+        "label": "Vis altid rullepaneler"
+      },
       "zoom": {
         "description": "Gør alt i Oleafly større eller mindre, også editoren og PDF'en.",
         "label": "Zoom",

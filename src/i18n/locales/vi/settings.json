@@ -829,6 +829,10 @@
         "description": "Điều chỉnh cỡ chữ trên menu, bảng điều khiển và nút.",
         "label": "Cỡ chữ ứng dụng"
       },
+      "scrollbars": {
+        "description": "Giữ thanh cuộn luôn hiển thị thay vì chỉ hiện khi bạn cuộn hoặc trỏ vào chúng.",
+        "label": "Luôn hiển thị thanh cuộn"
+      },
       "zoom": {
         "description": "Làm mọi thứ trong Oleafly lớn hơn hoặc nhỏ hơn, kể cả trình biên tập và PDF.",
         "label": "Thu phóng",

@@ -837,6 +837,10 @@
         "description": "Skala texten i menyer, paneler och knappar.",
         "label": "Appens teckenstorlek"
       },
+      "scrollbars": {
+        "description": "Håll rullningslisterna synliga i stället för att bara visa dem när du rullar eller pekar på dem.",
+        "label": "Visa alltid rullningslister"
+      },
       "zoom": {
         "description": "Gör allt i Oleafly större eller mindre, även redigeraren och PDF:en.",
         "label": "Zoom",

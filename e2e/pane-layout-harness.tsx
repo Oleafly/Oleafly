@@ -8,7 +8,7 @@ import "/src/styles/globals.css";
 mockWindows("main");
 await prepareHarnessI18n();
 
-const [{ useKeptAliveHost }, { PaneReorderProvider, usePaneBar, PANE_BAR_CLASS }, { PaneTreeGroup, PaneTreeProvider }, panes, saved, settings, files, { useSeparatorHitArea }] =
+const [{ useKeptAliveHost }, { PaneReorderProvider, usePaneBar, PANE_BAR_CLASS }, { PaneTreeGroup, PaneTreeProvider }, panes, saved, settings, files, { useSeparatorHitArea }, { useOverlayScrollbar }, { installScrollReveal }, { installScrollbarVisibility }] =
   await Promise.all([
     import("/src/components/layout/KeptAliveSlot"),
     import("/src/components/layout/pane-reorder"),
@@ -18,6 +18,9 @@ const [{ useKeptAliveHost }, { PaneReorderProvider, usePaneBar, PANE_BAR_CLASS }
     import("/src/store/settings"),
     import("/src/store/files"),
     import("/src/lib/panel-layout"),
+    import("/src/hooks/use-overlay-scrollbar"),
+    import("/src/lib/scroll-reveal"),
+    import("/src/lib/scrollbar-visibility"),
   ]);
 
 const PANES = ["sidebar", "editor", "pdf", "terminal", "assistant"] as const;
@@ -32,6 +35,34 @@ settings.useSettingsStore.setState({
 });
 files.useFilesStore.setState({ projectId: "p1" });
 
+const LINES = Array.from({ length: 200 }, (_, index) => index + 1);
+
+function OverlayScrolled() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useOverlayScrollbar(scrollRef);
+  return (
+    <div className="relative h-full">
+      <div ref={scrollRef} data-testid="overlay-scroller" className="h-full overflow-y-auto">
+        <div>{LINES.map((line) => <p key={line}>{line}</p>)}</div>
+      </div>
+    </div>
+  );
+}
+
+function NativeScrolled() {
+  return (
+    <div data-testid="native-scroller" className="h-full overflow-y-auto">
+      {LINES.map((line) => <p key={line}>{line}</p>)}
+    </div>
+  );
+}
+
+function StubBody({ pane }: Readonly<{ pane: Pane }>) {
+  if (pane === "editor") return <OverlayScrolled />;
+  if (pane === "sidebar") return <NativeScrolled />;
+  return pane;
+}
+
 function Stub({ pane }: Readonly<{ pane: Pane }>) {
   const bar = usePaneBar();
   return (
@@ -39,8 +70,8 @@ function Stub({ pane }: Readonly<{ pane: Pane }>) {
       <div {...bar} data-testid={`${pane}-bar`} className={`h-8 shrink-0 border-b px-2 text-xs ${PANE_BAR_CLASS}`}>
         {pane}
       </div>
-      <div data-testid={`${pane}-body`} className="min-h-0 flex-1 p-2 text-xs">
-        {pane}
+      <div data-testid={`${pane}-body`} className="min-h-0 flex-1 text-xs">
+        <StubBody pane={pane} />
       </div>
     </div>
   );
@@ -103,6 +134,8 @@ Object.assign(window, {
   },
 });
 
+installScrollReveal();
+installScrollbarVisibility();
 const root = document.getElementById("root");
 if (!root) throw new Error("Pane layout fixture root is missing");
 createRoot(root).render(<Harness />);

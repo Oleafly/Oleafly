@@ -837,6 +837,10 @@
         "description": "Scale text across menus, panels, and buttons.",
         "label": "App font size"
       },
+      "scrollbars": {
+        "description": "Keep scrollbars in view instead of showing them only while you scroll or point at them.",
+        "label": "Always show scrollbars"
+      },
       "zoom": {
         "description": "Make everything in Oleafly bigger or smaller, the editor and PDF included.",
         "label": "Zoom",

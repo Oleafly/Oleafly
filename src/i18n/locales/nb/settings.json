@@ -837,6 +837,10 @@
         "description": "Skaler teksten i menyer, paneler og knapper.",
         "label": "Skriftstørrelse i appen"
       },
+      "scrollbars": {
+        "description": "Hold rullefeltene synlige i stedet for å vise dem bare mens du ruller eller peker på dem.",
+        "label": "Vis alltid rullefelt"
+      },
       "zoom": {
         "description": "Gjør alt i Oleafly større eller mindre, også editoren og PDF-en.",
         "label": "Zoom",

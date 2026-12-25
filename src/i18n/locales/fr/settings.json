@@ -845,6 +845,10 @@
         "description": "Ajustez la taille du texte des menus, panneaux et boutons.",
         "label": "Taille de police de l'application"
       },
+      "scrollbars": {
+        "description": "Garder les barres de défilement visibles au lieu de ne les afficher que pendant le défilement ou au passage du pointeur.",
+        "label": "Toujours afficher les barres de défilement"
+      },
       "zoom": {
         "description": "Agrandit ou réduit tout Oleafly, y compris l'éditeur et le PDF.",
         "label": "Zoom",

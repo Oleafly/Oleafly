@@ -853,6 +853,10 @@
         "description": "Skaluj tekst w menu, panelach i przyciskach.",
         "label": "Rozmiar pisma aplikacji"
       },
+      "scrollbars": {
+        "description": "Paski przewijania są widoczne cały czas, a nie tylko podczas przewijania lub po najechaniu na nie.",
+        "label": "Zawsze pokazuj paski przewijania"
+      },
       "zoom": {
         "description": "Powiększa lub pomniejsza cały Oleafly, razem z edytorem i PDF.",
         "label": "Powiększenie",

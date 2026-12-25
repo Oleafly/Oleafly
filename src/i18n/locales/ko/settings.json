@@ -829,6 +829,10 @@
         "description": "메뉴, 패널, 버튼의 글자 크기를 조절합니다.",
         "label": "앱 글꼴 크기"
       },
+      "scrollbars": {
+        "description": "스크롤하거나 포인터를 올릴 때만이 아니라 스크롤 막대를 항상 표시합니다.",
+        "label": "스크롤 막대 항상 표시"
+      },
       "zoom": {
         "description": "편집기와 PDF를 포함해 Oleafly 전체를 크게 또는 작게 합니다.",
         "label": "확대/축소",
