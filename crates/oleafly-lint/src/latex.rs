@@ -134,12 +134,20 @@ fn is_whitespace(unit: Option<u16>) -> bool {
     matches!(unit, Some(0x20) | Some(0x09) | Some(0x0a) | Some(0x0d))
 }
 
-fn skip_whitespace(text: &[u16], start: usize) -> usize {
+fn skip_spaces_and_comments(text: &[u16], start: usize) -> usize {
     let mut cursor = start;
-    while is_whitespace(text.get(cursor).copied()) {
-        cursor += 1;
+    loop {
+        match text.get(cursor) {
+            Some(&PERCENT) => {
+                cursor = text[cursor..]
+                    .iter()
+                    .position(|&unit| unit == NEWLINE)
+                    .map_or(text.len(), |offset| cursor + offset + 1);
+            }
+            unit if is_whitespace(unit.copied()) => cursor += 1,
+            _ => return cursor,
+        }
     }
-    cursor
 }
 
 fn lossy(units: &[u16]) -> String {
@@ -181,14 +189,14 @@ fn optional_argument_close(text: &[u16], opening: usize) -> Option<usize> {
 }
 
 fn after_optional_arguments(text: &[u16], start: usize) -> Result<usize, usize> {
-    let mut cursor = skip_whitespace(text, start);
+    let mut cursor = skip_spaces_and_comments(text, start);
     if text.get(cursor) == Some(&STAR) {
-        cursor = skip_whitespace(text, cursor + 1);
+        cursor = skip_spaces_and_comments(text, cursor + 1);
     }
     while text.get(cursor) == Some(&OPEN_BRACKET) {
         let opening = cursor;
         match optional_argument_close(text, opening) {
-            Some(close) => cursor = skip_whitespace(text, close),
+            Some(close) => cursor = skip_spaces_and_comments(text, close),
             None => return Err(opening),
         }
     }
@@ -234,7 +242,7 @@ struct DefinitionGroup {
 }
 
 fn definition_group(text: &[u16], start: usize, optional: bool) -> Option<DefinitionGroup> {
-    let from = skip_whitespace(text, start);
+    let from = skip_spaces_and_comments(text, start);
     let to = if optional {
         optional_argument_close(text, from)?
     } else {
@@ -297,7 +305,7 @@ fn required_definition_group(
     kind: GroupKind,
     diagnostics: &mut Vec<LintDiagnostic>,
 ) -> Option<DefinitionGroup> {
-    let from = skip_whitespace(text, start);
+    let from = skip_spaces_and_comments(text, start);
     if text.get(from) != Some(&OPEN_BRACE) {
         let (marker_from, marker_to) = marker(text, from);
         diagnostics.push(error(
@@ -332,7 +340,7 @@ fn optional_definition_group(
     kind: GroupKind,
     diagnostics: &mut Vec<LintDiagnostic>,
 ) -> OptionalGroup {
-    let from = skip_whitespace(text, start);
+    let from = skip_spaces_and_comments(text, start);
     if text.get(from) != Some(&OPEN_BRACKET) {
         return OptionalGroup::Absent;
     }
@@ -396,7 +404,7 @@ fn definition_name_end(
     kinds: DefinitionKinds,
     diagnostics: &mut Vec<LintDiagnostic>,
 ) -> Option<usize> {
-    if kinds.classic_command && text.get(cursor) == Some(&BACKSLASH) {
+    if (kinds.classic_command || kinds.xparse_command) && text.get(cursor) == Some(&BACKSLASH) {
         return control_sequence_name_end(text, cursor, command, diagnostics);
     }
     let kind = if kinds.environment() {
@@ -498,9 +506,9 @@ fn validate_definition(
     if !kinds.classic_command && !kinds.xparse_command && !kinds.environment() {
         return;
     }
-    let mut cursor = skip_whitespace(text, command_end);
+    let mut cursor = skip_spaces_and_comments(text, command_end);
     if text.get(cursor) == Some(&STAR) {
-        cursor = skip_whitespace(text, cursor + 1);
+        cursor = skip_spaces_and_comments(text, cursor + 1);
     }
     let Some(after_name) = definition_name_end(text, cursor, command, kinds, diagnostics) else {
         return;

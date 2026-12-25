@@ -386,5 +386,21 @@
   {
     "name": "label-with-nested-braces",
     "text": "\\section{I}\\label{sec:\\textit{a}} see \\ref{sec:\\textit{a}}"
+  },
+  {
+    "name": "xparse-unbraced-command-names",
+    "text": "\\NewDocumentCommand\\survey{m}{#1}\n\\RenewDocumentCommand \\quadrat { m O{} }\n  { \\survey_quadrat:n { transect = #1 , #2 } }\n\\ProvideDocumentCommand \\addcover { m m m }\n  { \\prop_gput:Nnn \\g_survey_cover_prop {#1} { {#2} {#3} } }\n\\DeclareDocumentCommand \\covertable { }\n  { \\l_tmpa_tl }"
+  },
+  {
+    "name": "documentcommand-name-missing",
+    "text": "\\NewDocumentCommand"
+  },
+  {
+    "name": "comments-between-definition-arguments",
+    "text": "\\newcommand % name\n{\\x} % count\n[1] % body\n{#1}\n\\RenewDocumentCommand\\y % spec\n{m} % body\n{#1}\n\\NewDocumentEnvironment{z} % spec\n{} % begin\n{a} % end\n{b}"
+  },
+  {
+    "name": "comment-instead-of-begin-body",
+    "text": "\\newenvironment{x}[2] % {a}{b}"
   }
 ]

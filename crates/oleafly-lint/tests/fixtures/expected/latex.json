@@ -187,6 +187,18 @@
     }
   ],
   "comment-hides-math": [],
+  "comment-instead-of-begin-body": [
+    {
+      "from": 29,
+      "key": "latex.lint.bracedBeginBody",
+      "params": {
+        "command": "newenvironment"
+      },
+      "severity": "error",
+      "to": 30
+    }
+  ],
+  "comments-between-definition-arguments": [],
   "control-sequence-cut-at-eof": [
     {
       "from": 11,
@@ -250,6 +262,17 @@
   ],
   "display-math-right-after-inline": [],
   "distinct-labels": [],
+  "documentcommand-name-missing": [
+    {
+      "from": 18,
+      "key": "latex.lint.bracedCommandName",
+      "params": {
+        "command": "NewDocumentCommand"
+      },
+      "severity": "error",
+      "to": 19
+    }
+  ],
   "dollar-closes-paren": [
     {
       "from": 0,
@@ -891,6 +914,7 @@
       "to": 25
     }
   ],
+  "xparse-unbraced-command-names": [],
   "xparse-unknown-type": [
     {
       "from": 28,

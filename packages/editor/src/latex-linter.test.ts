@@ -430,7 +430,24 @@ describe("lintLatexText: definition forms", () => {
       String.raw`Unclosed command name for \newcommand`,
     ]);
     expect(findings(String.raw`\newcommand`)).toEqual([["d", String.raw`\newcommand requires a braced command name`]]);
+    expect(findings(String.raw`\NewDocumentCommand`)).toEqual([
+      ["d", String.raw`\NewDocumentCommand requires a braced command name`],
+    ]);
   });
+
+  it.each(["NewDocumentCommand", "RenewDocumentCommand", "ProvideDocumentCommand", "DeclareDocumentCommand"])(
+    "accepts an unbraced command name after \\%s, with or without a space",
+    (command) => {
+      const source = `\\${command}\\survey{m}{#1}
+\\${command} \\quadrat { m O{} }
+  { \\survey_quadrat:n { transect = #1 , #2 } }
+\\${command} \\addcover { m m m }
+  { \\prop_gput:Nnn \\g_survey_cover_prop {#1} { {#2} {#3} } }
+\\${command} \\covertable { }
+  { \\l_tmpa_tl }`;
+      expect(lintLatexText(source)).toEqual([]);
+    },
+  );
 
   it("reports missing bodies and empty environment names", () => {
     expect(findings(String.raw`\newcommand\x`).map(([, message]) => message)).toEqual([
