@@ -60,6 +60,34 @@ fn parses_a_bang_style_error_with_its_context_excerpt() {
 }
 
 #[test]
+fn a_show_report_line_is_not_an_error_and_a_real_error_after_it_still_is() {
+    let diagnostics = parse(&[
+        "(./main.tex",
+        "> \\box0=",
+        "\\hbox(6.83331+0.0)x7.50002",
+        "",
+        "! OK.",
+        "l.10 \\showbox0",
+        "",
+        "! OK (see the transcript file).",
+        "l.11 \\showlists",
+        "",
+        "! Undefined control sequence.",
+        "l.20 Text \\undefinedmacro",
+        "",
+        ")",
+    ]);
+    let rows: Vec<_> = diagnostics
+        .iter()
+        .map(|row| (row.severity, row.line, row.message.as_str()))
+        .collect();
+    assert_eq!(
+        rows,
+        [(LogSeverity::Error, Some(20), "Undefined control sequence.")]
+    );
+}
+
+#[test]
 fn attributes_file_and_line_for_file_line_style_errors() {
     let diags = parse(&[
         "./main.tex:12: Undefined control sequence.",

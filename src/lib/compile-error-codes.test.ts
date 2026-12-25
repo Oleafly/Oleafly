@@ -248,6 +248,11 @@ describe("explainCodedCompileErrors", () => {
     expect(written.explanation).toBe(enErrors.tex.build_file_unreadable);
   });
 
+  it("explains the line that ends a \\showbox report", () => {
+    const [report] = explainCodedCompileErrors([warning("tex.show_report")]);
+    expect(report.explanation).toBe(enErrors.tex.show_report);
+  });
+
   it("translates the cards for failures that printed no error line", () => {
     const coded = (code: string, params: Record<string, string>) => ({ ...warning(code), params });
     const [timedOut, noDiagnostic, noOutput] = explainCodedCompileErrors([

@@ -37,6 +37,28 @@ describe("parseLatexLog", () => {
     }
   });
 
+  it("reads no error from the line that ends a \\showbox report, and still reads a real one after it", () => {
+    const log = [
+      "(./main.tex",
+      "> \\box0=",
+      "\\hbox(6.83331+0.0)x7.50002",
+      "",
+      "! OK.",
+      "l.10 \\showbox0",
+      "",
+      "! OK (see the transcript file).",
+      "l.11 \\showlists",
+      "",
+      "! Undefined control sequence.",
+      "l.20 Text \\undefinedmacro",
+      "",
+      ")",
+    ].join("\n");
+    expect(parseLatexLog(log).map((row) => [row.severity, row.line, row.message])).toEqual([
+      ["error", 20, "Undefined control sequence."],
+    ]);
+  });
+
   it("parses a bang-style error with its l.<n> context excerpt", () => {
     const log = [
       "! Undefined control sequence.",

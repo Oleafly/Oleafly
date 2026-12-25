@@ -486,6 +486,8 @@ const LOG_EXCERPT_REACH: usize = 20;
 const TEX_LOG_LINE_WIDTH: usize = 79;
 pub(crate) const VERB_IN_ARGUMENT_CODE: &str = "tex.explain.verb_in_argument";
 const FILE_NOT_FOUND_CODE: &str = "tex.explain.file_not_found";
+pub const SHOW_REPORT_CODE: &str = "tex.show_report";
+const SHOW_REPORT: &str = "\\showbox, \\showlists, \\showgroups and \\showifs end their report with this line. The report itself is in Raw logs. Nothing is wrong with the document, but TeX still counts the line as an error. Once you have read the report, remove the command or switch it off.";
 const FILE_NOT_FOUND_TECTONIC_CODE: &str = "tex.explain.file_not_found_tectonic";
 const FILE_NOT_FOUND_TECTONIC_TEXT: &str = "A file or package could not be found. Check the name and path. Tectonic can't install packages, so add the file to the project or switch this project to latexmk.";
 
@@ -727,6 +729,17 @@ pub fn parse_tex_log_errors(log: &str) -> Vec<CompileError> {
                 kind: "warning".to_owned(),
                 explanation: Some(explanation.to_owned()),
                 code: Some(code.to_owned()),
+                ..Default::default()
+            });
+            continue;
+        }
+        if crate::compile_log::is_show_report(lines[i]) {
+            out.push(CompileError {
+                message: lines[i][2..].to_owned(),
+                kind: "warning".to_owned(),
+                explanation: Some(SHOW_REPORT.to_owned()),
+                code: Some(SHOW_REPORT_CODE.to_owned()),
+                log_excerpt: log_excerpt(&lines, i),
                 ..Default::default()
             });
             continue;
@@ -2017,6 +2030,58 @@ mod tests {
                 "tex.missing_characters_cjk",
                 "tex.t1_fontenc_unicode_engine"
             ]
+        );
+    }
+
+    #[test]
+    fn a_show_report_is_an_unplaced_warning_and_a_real_error_after_it_still_counts() {
+        let cards: Vec<_> = parse_tectonic_log_errors(include_str!(
+            "../tests/fixtures/compile-log/tectonic-show-reports.log"
+        ))
+        .into_iter()
+        .map(|error| {
+            (
+                error.kind,
+                error.code,
+                error.file,
+                error.line,
+                error.message,
+            )
+        })
+        .collect();
+        let report = (
+            "warning".to_owned(),
+            Some(SHOW_REPORT_CODE.to_owned()),
+            None,
+            None,
+            "OK.".to_owned(),
+        );
+        assert_eq!(cards[..5], vec![report; 5]);
+        assert_eq!(
+            cards[5],
+            (
+                "error".to_owned(),
+                Some("tex.explain.undefined_control_sequence".to_owned()),
+                Some("main.tex".to_owned()),
+                Some(20),
+                "Undefined control sequence.".to_owned()
+            )
+        );
+        assert_eq!(cards.len(), 6);
+    }
+
+    #[test]
+    fn the_terminal_form_of_a_show_report_is_a_warning_too() {
+        let errors =
+            parse_tex_log_errors("(./main.tex\n! OK (see the transcript file).\nl.4 \\showlists\n");
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].kind, "warning");
+        assert_eq!(errors[0].code.as_deref(), Some(SHOW_REPORT_CODE));
+        assert_eq!(errors[0].message, "OK (see the transcript file).");
+        let catalog = english_catalog();
+        assert_eq!(
+            catalog["tex"]["show_report"].as_str(),
+            errors[0].explanation.as_deref()
         );
     }
 

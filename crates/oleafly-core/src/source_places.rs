@@ -3173,6 +3173,42 @@ mod tests {
         assert_eq!(errors[0].code.as_deref(), Some(BUILD_FILE_DAMAGED_CODE));
     }
 
+    #[test]
+    fn a_showbox_report_read_from_a_build_file_is_a_warning_not_a_damaged_file() {
+        let log = include_str!("../tests/fixtures/compile-log/tectonic-showbox-in-build-file.log");
+        let trial = "\\setbox0=\\hbox to 5cm{Plot\\hfil M3}\n\\showboxdepth=2 \\showboxbreadth=10\n\\ifshowlog \\showbox0 \\fi\n";
+        for left_over in [true, false] {
+            let mut project = Project::new(&[("main.tex", "Text.\n")]);
+            let trl = project.folder.path().join("build/_oleafly_entry.trl");
+            if left_over {
+                std::fs::write(&trl, trial).unwrap();
+            }
+            project.before = BuildBefore::take(&project.folder.path().join("build"));
+            if !left_over {
+                std::fs::write(&trl, trial).unwrap();
+            }
+            let mut errors = crate::tex_errors::parse_tex_log_errors(log);
+            let mut rows = crate::compile_log::parse_latex_log(log, Some("main.tex"));
+            project.place(log, &mut errors, &mut rows);
+            let cards: Vec<_> = errors
+                .iter()
+                .map(|error| {
+                    (
+                        error.kind.as_str(),
+                        error.code.as_deref(),
+                        error.file.as_deref(),
+                    )
+                })
+                .collect();
+            assert_eq!(
+                cards,
+                [("warning", Some(crate::tex_errors::SHOW_REPORT_CODE), None)],
+                "left over: {left_over}"
+            );
+            assert!(rows.iter().all(|row| row.severity != LogSeverity::Error));
+        }
+    }
+
     const NATBIB_CODE: &str = "tex.explain.natbib_numbered_style";
     const NATBIB_SOURCE: &str =
         "\\usepackage[round]{natbib}\nSee \\citet{peng2011}.\n\\bibliographystyle{IEEEtran}\n";

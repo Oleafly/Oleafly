@@ -1,0 +1,56 @@
+**
+(_oleafly_entry.tex
+LaTeX2e <2021-11-15> patch level 1
+L3 programming layer <2022-02-24>
+ (main.tex
+(_oleafly_entry.trl)
+\openout3 = `_oleafly_entry.trl'.
+
+ (_oleafly_entry.trl) (_oleafly_entry.trl
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <10.95> on input line 4.
+)
+\openout3 = `_oleafly_entry.trl'.
+
+
+(_oleafly_entry.trl) (_oleafly_entry.trl
+> \box0=
+\hbox(7.5993+0.24089)x142.26378, glue set 104.51204fil
+.\TU/lmr/m/n/10.95 Plot
+.\glue 2.0 plus 1.0fil
+.\TU/lmr/m/n/10.95 M3
+
+
+! OK.
+l.3 \ifshowlog \showbox0 
+                         \fi
+This isn't an error message; I'm just \showing something.
+Type `I\show...' to show more (e.g., \show\cs,
+\showthe\count10, \showbox255, \showlists).
+And type `I\tracingonline=1\show...' to show boxes and
+lists on your terminal as well as in the transcript file.
+
+) [2]
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line 146.
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line 146.
+\openout3 = `_oleafly_entry.trl'.
+
+ (_oleafly_entry.trl) (_oleafly_entry.trl) [3]
+\openout3 = `_oleafly_entry.trl'.
+
+ (_oleafly_entry.trl)
+(_oleafly_entry.trl)
+\openout3 = `_oleafly_entry.trl'.
+
+ (_oleafly_entry.trl) (_oleafly_entry.trl)
+\openout3 = `_oleafly_entry.trl'.
+
+
+(_oleafly_entry.trl) (_oleafly_entry.trl) [4]
+\openout3 = `_oleafly_entry.trl'.
+
+ (_oleafly_entry.trl)
+(_oleafly_entry.trl) [5] [6] (_oleafly_entry.aux) ) )
+Output written on _oleafly_entry.xdv (6 pages, 146260 bytes).

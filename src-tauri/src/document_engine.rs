@@ -3127,6 +3127,13 @@ fn append_unreported_failure(
     if errors.iter().any(|error| error.kind == "error") {
         return;
     }
+    if let Some(report) = errors
+        .iter_mut()
+        .find(|error| error.code.as_deref() == Some(oleafly_core::tex_errors::SHOW_REPORT_CODE))
+    {
+        report.kind = "error".into();
+        return;
+    }
     errors.push(match last_line(&|line| !line.is_empty()) {
         Some(line) => {
             let line: String = line.chars().take(UNREPORTED_LINE_CHARS).collect();
@@ -4617,6 +4624,24 @@ mod tests {
         let mut errors = Vec::new();
         append_unreported_failure(DocumentEngineId::Latex, "  \n", false, false, &mut errors);
         assert_eq!(errors[0].code.as_deref(), Some("compile.no_output"));
+    }
+
+    #[test]
+    fn a_compile_that_stopped_at_a_show_report_makes_that_card_the_error() {
+        let log = "(_oleafly_entry.trl\n> \\box0=\n\n! OK.\nl.3 \\ifshowlog \\showbox0\n\n)\n[Oleafly] Engine output:\nerror: the XeTeX engine had an unrecoverable error\ncaused by: halted on potentially-recoverable error as specified\n";
+        let mut stopped = oleafly_core::tex_errors::parse_tectonic_log_errors(log);
+        append_unreported_failure(DocumentEngineId::Latex, log, false, false, &mut stopped);
+        let cards: Vec<_> = stopped
+            .iter()
+            .map(|card| (card.kind.as_str(), card.code.as_deref()))
+            .collect();
+        assert_eq!(
+            cards,
+            [("error", Some(oleafly_core::tex_errors::SHOW_REPORT_CODE))]
+        );
+        let mut carried_on = oleafly_core::tex_errors::parse_tectonic_log_errors(log);
+        append_unreported_failure(DocumentEngineId::Latex, log, true, false, &mut carried_on);
+        assert_eq!(carried_on[0].kind, "warning");
     }
 
     #[test]

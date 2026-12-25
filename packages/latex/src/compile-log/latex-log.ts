@@ -12,6 +12,7 @@ import {
   MAX_COMPILE_LOG_BYTES,
 } from "./types";
 
+const showReport = /^! OK(?: \(see the transcript file\))?\.$/;
 const latexError = /^(?!.*ignored error)(?:(.*):(\d+):|!)(?:\s?(.+) [Ee]rror:)? (.+?)$/;
 const latexOverfullBox = /^(Overfull \\[vh]box \([^)]*\)) in paragraph at lines (\d+)--(\d+)$/;
 const latexOverfullBoxAlt = /^(Overfull \\[vh]box \([^)]*\)) detected at line (\d+)$/;
@@ -259,6 +260,7 @@ function parseLine(line: string, state: ParserState) {
   }
   if (
     tectonicSummaryLine.test(line) ||
+    showReport.test(line) ||
     parseUndefinedReference(line, filename, state) ||
     parseBadBox(line, filename, state) ||
     parseNoPageOutput(line, filename, state) ||

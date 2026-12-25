@@ -350,6 +350,12 @@ pub(crate) fn head(log: &str) -> &str {
     &log[..end]
 }
 
+const SHOW_REPORT_LINES: [&str; 2] = ["! OK.", "! OK (see the transcript file)."];
+
+pub(crate) fn is_show_report(line: &str) -> bool {
+    SHOW_REPORT_LINES.contains(&line)
+}
+
 pub fn is_nullfont_missing_character(message: &str) -> bool {
     trim_end_js(message).ends_with(NULLFONT_SUFFIX)
 }
@@ -830,7 +836,7 @@ impl Parser<'_> {
         if self.search_empty_line {
             return self.continue_current(line);
         }
-        if p.tectonic_summary.is_match(line) {
+        if p.tectonic_summary.is_match(line) || is_show_report(line) {
             return Step::Stop;
         }
         if self.parse_undefined_reference(line, filename.as_deref()) {
