@@ -6,6 +6,8 @@ import {
 import { summarizeBibliographyEntry } from "./bibliography-summary";
 import {
   buildLatexUnits,
+  combineUnits,
+  typstDocumentUnits,
   latexSearchFolders,
   latexUnitScope,
   type LatexUnitScope,
@@ -908,6 +910,24 @@ function projectLatexUnits(
   });
 }
 
+function projectTypstUnits(
+  files: readonly FileAnalysis[],
+  edges: readonly ProjectEdge[],
+  mainDocument: string | undefined,
+): LatexUnits | undefined {
+  const typst = new Set(files.filter((file) => file.engine === "typst").map((file) => file.file));
+  const includes = new Map<string, string[]>();
+  for (const edge of edges) {
+    if (edge.kind !== "include" && edge.kind !== "import") continue;
+    if (edge.resolution !== "resolved" || !edge.targetFile) continue;
+    if (!typst.has(edge.fromFile) || !typst.has(edge.targetFile)) continue;
+    const targets = includes.get(edge.fromFile) ?? [];
+    targets.push(edge.targetFile);
+    includes.set(edge.fromFile, targets);
+  }
+  return typstDocumentUnits([...typst], includes, mainDocument);
+}
+
 export function assembleProjectIntelligenceResult(
   input: AssembleProjectIntelligenceInput,
 ): AssembledProjectIntelligence {
@@ -932,8 +952,6 @@ export function assembleProjectIntelligenceResult(
 
   const { known, knownByLower } = knownFileIndex(input.knownFiles);
   const compileFolder = input.compileFolder ?? "";
-  const latexUnits = projectLatexUnits(fileList, known, input.mainDocument, compileFolder);
-  const scope = latexUnitScope(latexUnits);
   const { linked, mainDocumentFiles } = linkDocuments(
     fileList.flatMap((file) => file.edges),
     input.mainDocument,
@@ -941,6 +959,11 @@ export function assembleProjectIntelligenceResult(
     known,
     knownByLower,
   );
+  const latexUnits = combineUnits(
+    projectLatexUnits(fileList, known, input.mainDocument, compileFolder),
+    projectTypstUnits(fileList, linked, input.mainDocument),
+  );
+  const scope = latexUnitScope(latexUnits);
   const search: AssetSearch = {
     folders: (file) => latexSearchFolders(compileFolder, input.mainDocument ?? "", file),
     mainDocumentFiles,

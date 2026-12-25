@@ -347,7 +347,7 @@ Dvo\v{r}\'ak \výsledek \αβ`,
 
   it("reports a Typst label on two elements only where a reference reads it, as Typst does", () => {
     const value = snapshot({
-      "a.typ": "= A <same>\n@same\n",
+      "a.typ": '#include "b.typ"\n= A <same>\n@same\n',
       "b.typ": "= B <same>\n",
       "c.tex": String.raw`\label{same}`,
     });
@@ -2061,5 +2061,50 @@ See \ref{sec:intro}.
 
     expect(rootsOf(value, "notes.tex")).toBeUndefined();
     expect(referenceTargets(value)).toEqual([["notes.tex", "resolved", ["main.tex"]]]);
+  });
+
+  it("counts a Typst label only in the document that includes it", () => {
+    const value = snapshot({
+      "main.typ": '#include "chapter.typ"\n= Method <sec:method>\nSee @sec:method and @sec:intro.',
+      "chapter.typ": "= Introduction <sec:intro>",
+      "converted.typ": "= Introduction <sec:intro>\n= Method <sec:method>\nSee @sec:method and @sec:intro.",
+    });
+
+    expect(rootsOf(value, "chapter.typ")).toEqual(["main.typ"]);
+    expect(value.diagnostics).toEqual([]);
+    expect(referenceTargets(value)).toEqual([
+      ["converted.typ", "resolved", ["converted.typ"]],
+      ["converted.typ", "resolved", ["converted.typ"]],
+      ["main.typ", "resolved", ["main.typ"]],
+      ["main.typ", "resolved", ["chapter.typ"]],
+    ]);
+  });
+
+  it("still finds a Typst label in a file no include reaches", () => {
+    const value = snapshot({
+      "main.typ": "See @sec:extra.",
+      "notes.typ": "= Extra <sec:extra>",
+    });
+
+    expect(value.diagnostics).toEqual([]);
+    expect(referenceTargets(value)).toEqual([["main.typ", "resolved", ["notes.typ"]]]);
+  });
+
+  it("keeps LaTeX documents and Typst documents apart in one project", () => {
+    const value = snapshot({
+      "a.tex": REVISION,
+      "b.tex": REVISION,
+      "main.typ": "= Introduction <sec:intro>\nSee @sec:intro.",
+      "other.typ": "= Introduction <sec:intro>\nSee @sec:intro.",
+    });
+
+    expect(value.latexUnits?.roots).toEqual(["a.tex", "b.tex", "main.typ", "other.typ"]);
+    expect(value.diagnostics).toEqual([]);
+    expect(referenceTargets(value)).toEqual([
+      ["a.tex", "resolved", ["a.tex"]],
+      ["b.tex", "resolved", ["b.tex"]],
+      ["main.typ", "resolved", ["main.typ"]],
+      ["other.typ", "resolved", ["other.typ"]],
+    ]);
   });
 });

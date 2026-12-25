@@ -1062,6 +1062,53 @@ function unitsFromWalks(kept: ReadonlyMap<string, Walked>): LatexUnits {
   return { roots: [...kept.keys()], groups, fileGroups, openUnits };
 }
 
+export function typstDocumentUnits(
+  files: readonly string[],
+  includes: ReadonlyMap<string, readonly string[]>,
+  mainDocument?: string,
+): LatexUnits | undefined {
+  const included = new Set([...includes.values()].flat());
+  const roots = files
+    .filter((file) => file === mainDocument || !included.has(file))
+    .sort(byCodePoint);
+  if (roots.length < 2) return undefined;
+  const kept = new Map<string, Walked>();
+  for (const root of roots) {
+    const reached = new Set<string>();
+    const pending = [root];
+    for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+      if (reached.has(file)) continue;
+      reached.add(file);
+      pending.push(...(includes.get(file) ?? []));
+    }
+    kept.set(root, { files: [...reached], open: true });
+  }
+  return unitsFromWalks(kept);
+}
+
+export function combineUnits(
+  first: LatexUnits | undefined,
+  second: LatexUnits | undefined,
+): LatexUnits | undefined {
+  if (!first || !second) return first ?? second;
+  const unitOffset = first.roots.length;
+  const groupOffset = first.groups.length;
+  return {
+    roots: [...first.roots, ...second.roots],
+    groups: [
+      ...first.groups,
+      ...second.groups.map((group) => group.map((unit) => unit + unitOffset)),
+    ],
+    fileGroups: {
+      ...first.fileGroups,
+      ...Object.fromEntries(
+        Object.entries(second.fileGroups).map(([file, group]) => [file, group + groupOffset]),
+      ),
+    },
+    openUnits: [...first.openUnits, ...second.openUnits.map((unit) => unit + unitOffset)],
+  };
+}
+
 /** Undefined means one document, so the project-wide pool stays right. */
 export function buildLatexUnits(input: LatexUnitsInput): LatexUnits | undefined {
   const graph = rootCandidates(input);
