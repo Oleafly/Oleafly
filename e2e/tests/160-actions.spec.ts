@@ -118,8 +118,9 @@ test("an action runs only in a trusted folder and after its commands were seen",
   const broken = await finished(page, "Broken build");
   expect(broken.state).toBe("failed");
   expect(broken.steps[1].state).toBe("waiting");
-  await expect(page.locator('[data-testid="action-run-card"][data-state="failed"]')).toBeVisible();
-  await press(page, "action-run-card", "Show output");
+  const failure = '[data-sonner-toast][data-type="error"]';
+  await expect(page.locator(failure)).toContainText("Broken build failed at step 1.");
+  await page.evaluate(`document.querySelector(${scriptValue(`${failure} [data-button]`)}).click()`);
   await expect(page.locator('[data-testid="action-output"]')).toContainText("typst compile gone.typ");
 });
 

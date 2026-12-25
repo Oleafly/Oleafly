@@ -13,6 +13,7 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutKey } from "@/store/shortcuts";
 import { ActionIcon, StateIcon } from "./icons";
+import { dismissRunToasts } from "./run-toast";
 import { type ActionRun, clearRuns, runText, showRun, useRunStore } from "./runs";
 import { RunButton, RunStatus, RunSteps } from "./run-view";
 
@@ -93,6 +94,10 @@ export function ActionOutput() {
   const shown = useRunStore((state) => state.shown);
   const paneBar = usePaneBar();
   const terminalKey = useShortcutKey("toggleTerminal");
+  const visible = useSettingsStore((state) => state.terminalOpen && state.dockView === "output");
+  useEffect(() => {
+    if (visible) dismissRunToasts();
+  }, [visible]);
   const runs = all.filter((run) => run.projectId === projectId);
   const run = runs.find((entry) => entry.id === shown) ?? runs[0];
   const settings = useSettingsStore.getState;

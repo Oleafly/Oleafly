@@ -38,6 +38,11 @@
   "run": {
     "stop": "Stoppen",
     "again": "Opnieuw uitvoeren",
+    "running": "{{name}} wordt uitgevoerd.",
+    "runningStep": "{{name}}: stap {{step}} van {{total}}",
+    "finished": "{{name}} was klaar in {{duration}}.",
+    "failed": "{{name}} is mislukt.",
+    "failedAt": "{{name}} is mislukt bij stap {{step}}.",
     "alreadyRunning": "{{name}} wordt al uitgevoerd.",
     "noSteps": "{{name}} heeft nog geen stappen.",
     "selectFirst": "Selecteer eerst tekst. {{name}} werkt op de selectie.",

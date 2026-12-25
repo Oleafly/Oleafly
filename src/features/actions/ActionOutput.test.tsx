@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { programStep } from "@oleafly/actions";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,8 +7,9 @@ import { loadNamespace } from "@/i18n";
 import english from "@/i18n/locales/en/automation.json" with { type: "json" };
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
+import { useToastStore } from "@/store/toast";
 import { ActionOutput } from "./ActionOutput";
-import { RunCard } from "./RunCard";
+import { sayProgress, sayResult } from "./run-toast";
 import { type ActionRun, addRun, patchRun, patchStep, type RunStep, runText, useRunStore } from "./runs";
 import { StepLog } from "./step-log";
 import { testAction } from "./test-helpers";
@@ -25,7 +27,9 @@ beforeAll(() => loadNamespace("automation"));
 beforeEach(() => {
   vi.clearAllMocks();
   global.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;
-  useRunStore.setState({ runs: [], shown: null, card: null });
+  useRunStore.setState({ runs: [], shown: null });
+  useToastStore.getState().reset();
+  useSettingsStore.setState({ terminalOpen: false, dockView: "terminal" });
   useFilesStore.setState({ projectId: "p", tree: [{ path: "sections/intro.tex", is_dir: false }] as never });
 });
 
@@ -72,19 +76,53 @@ describe("the output pane", () => {
   });
 });
 
-describe("the run card", () => {
-  it("shows the last words of a failed step and leads to the output", async () => {
+describe("a run's toast", () => {
+  const steps = [programStep("latexdiff")];
+  const shown = () => useToastStore.getState().toasts;
+
+  it("ends with the last words of a failed program and leads to the output", () => {
     const log = new StepLog();
-    log.append("a\nb\nc\nfatal: no such revision\n", "err");
-    const failed = run("Diff", [step("latexdiff", { state: "failed", note: "Ended with exit code 1.", log })], { state: "failed" });
+    log.append("a\nb\nfatal: no such revision\n", "err");
+    const failed = run("Diff", [step("latexdiff", { state: "failed", code: 1, note: "Ended with exit code 1.", log })], { state: "failed" });
     addRun(failed);
-    render(<RunCard run={failed} />);
-    const card = screen.getByTestId("action-run-card");
-    expect(card).toHaveTextContent("Failed at step 1");
-    expect(card).toHaveTextContent("fatal: no such revision");
-    expect(card).not.toHaveTextContent("Ended with exit code 1.a");
-    await userEvent.click(within(card).getByRole("button", { name: english.output.show }));
+    sayResult(failed, steps, true);
+    expect(shown()).toMatchObject([{ kind: "error", message: "Diff failed. fatal: no such revision", action: { label: english.output.show } }]);
+    shown()[0].action?.onClick();
     expect(useSettingsStore.getState()).toMatchObject({ terminalOpen: true, dockView: "output" });
-    expect(runText(failed)).toBe("> latexdiff\na\nb\nc\nfatal: no such revision\nEnded with exit code 1.");
+    expect(runText(failed)).toBe("> latexdiff\na\nb\nfatal: no such revision\nEnded with exit code 1.");
+  });
+
+  it("goes from step to step to the result in one place", () => {
+    const stop = vi.fn();
+    const going = run("Build", [step("one"), step("two", { state: "running" })], { state: "running" });
+    sayProgress(run("Build", [step("one", { state: "running" }), step("two", { state: "waiting" })], { state: "running" }), stop);
+    expect(shown()).toMatchObject([{ kind: "info", message: "Build: step 1 of 2", sticky: true, action: { label: english.run.stop } }]);
+    sayProgress(going, stop);
+    expect(shown().map(({ message }) => message)).toEqual(["Build: step 2 of 2"]);
+    sayResult({ ...going, state: "ok", steps: [step("one"), step("two", { note: "Saved to diff.tex." })] }, steps, true);
+    expect(shown()).toMatchObject([{ kind: "success", message: "Build finished in 1.5 s. Saved to diff.tex.", sticky: undefined }]);
+  });
+
+  it("says nothing the user can already see", () => {
+    const done = run("Open", [step("x")]);
+    sayResult(done, [{ kind: "app", command: "recompile" }], true);
+    sayResult(done, [programStep("texcount", { output: "popup" })], true);
+    sayResult(done, [programStep("top", { output: "terminal" })], true);
+    sayResult(done, steps, false);
+    useSettingsStore.setState({ terminalOpen: true, dockView: "output" });
+    sayResult(done, steps, true);
+    expect(shown()).toEqual([]);
+  });
+
+  it("goes away when the run is stopped or the output pane opens", () => {
+    const going = run("Build", [step("one", { state: "running" })], { state: "running" });
+    sayProgress(going, vi.fn());
+    expect(shown().map(({ message }) => message)).toEqual(["Build is running."]);
+    sayResult({ ...going, state: "stopped" }, steps, true);
+    expect(shown()).toEqual([]);
+    sayProgress(going, vi.fn());
+    useSettingsStore.setState({ terminalOpen: true, dockView: "output" });
+    render(<ActionOutput />);
+    expect(shown()).toEqual([]);
   });
 });

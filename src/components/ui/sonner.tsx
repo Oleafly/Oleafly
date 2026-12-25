@@ -3,10 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Toaster as SonnerToaster, toast as sonnerToast } from "sonner";
 import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { TOAST_DURATION_MS, TOAST_LIMIT, useToastStore, type Toast } from "@/store/toast";
-import { FLOATING_DOCK_HEIGHT } from "@/components/ui/floating-dock";
 import { displayText } from "@/lib/display-path";
 
-const TOASTER_OFFSET = { bottom: `calc(1.5rem + var(${FLOATING_DOCK_HEIGHT}, 0px))` };
 const TOASTER_STYLE = { "--width": "400px", fontFamily: "var(--font-sans)" } as CSSProperties;
 
 function sonnerFor(kind: Toast["kind"]) {
@@ -84,8 +82,6 @@ export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-right"
-      offset={TOASTER_OFFSET}
-      mobileOffset={TOASTER_OFFSET}
       theme={theme}
       visibleToasts={TOAST_LIMIT}
       className="toaster group"

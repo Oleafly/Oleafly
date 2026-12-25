@@ -164,6 +164,13 @@ describe("the action library", () => {
     expect(useAutomationSettings.getState().draft?.record?.id).toBe("a");
   });
 
+  it("keeps a long command inside its column, clear of the run button", () => {
+    render(<ActionLibrary />);
+    const command = screen.getByText(/make all/u);
+    expect(command).toHaveClass("truncate");
+    expect(command.parentElement).toHaveClass("max-w-full");
+  });
+
   it("pins without counting as a look at the commands", async () => {
     render(<ActionLibrary />);
     await userEvent.click(screen.getByRole("button", { name: english.settings.pin }));

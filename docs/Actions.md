@@ -45,8 +45,9 @@ session with its steps, the exact command, what the program printed, the time
 it took and the exit code. A message such as `intro.tex:12:3` opens that file
 at line 12.
 
-When an action fails, a small card shows the last lines it printed. From the
-output pane you can copy the output or send it to the assistant.
+A notification says when an action has finished or failed, with the last line it
+printed if it failed, and its Show output link opens this pane. From there you
+can copy the output or send it to the assistant.
 
 ## Make an action
 

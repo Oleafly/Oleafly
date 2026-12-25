@@ -38,6 +38,11 @@
   "run": {
     "stop": "Stoppen",
     "again": "Erneut ausführen",
+    "running": "{{name}} läuft.",
+    "runningStep": "{{name}}: Schritt {{step}} von {{total}}",
+    "finished": "{{name}} war nach {{duration}} fertig.",
+    "failed": "{{name}} ist fehlgeschlagen.",
+    "failedAt": "{{name}} ist bei Schritt {{step}} fehlgeschlagen.",
     "alreadyRunning": "{{name}} läuft bereits.",
     "noSteps": "{{name}} hat noch keine Schritte.",
     "selectFirst": "Markieren Sie zuerst Text. {{name}} arbeitet mit der Auswahl.",

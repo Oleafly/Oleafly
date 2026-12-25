@@ -38,6 +38,11 @@
   "run": {
     "stop": "Stop",
     "again": "Run again",
+    "running": "{{name}} is running.",
+    "runningStep": "{{name}}: step {{step}} of {{total}}",
+    "finished": "{{name}} finished in {{duration}}.",
+    "failed": "{{name}} failed.",
+    "failedAt": "{{name}} failed at step {{step}}.",
     "alreadyRunning": "{{name}} is already running.",
     "noSteps": "{{name}} has no steps yet.",
     "selectFirst": "Select some text first. {{name}} works on the selection.",

@@ -38,6 +38,11 @@
   "run": {
     "stop": "Oprește",
     "again": "Rulează din nou",
+    "running": "{{name}} rulează.",
+    "runningStep": "{{name}}: pasul {{step}} din {{total}}",
+    "finished": "{{name}} s-a terminat în {{duration}}.",
+    "failed": "{{name}} a eșuat.",
+    "failedAt": "{{name}} a eșuat la pasul {{step}}.",
     "alreadyRunning": "{{name}} rulează deja.",
     "noSteps": "{{name}} nu are încă pași.",
     "selectFirst": "Selectează mai întâi un text. {{name}} lucrează cu selecția.",

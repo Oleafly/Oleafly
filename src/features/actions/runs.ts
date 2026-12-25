@@ -54,11 +54,9 @@ interface RunStore {
   runs: readonly ActionRun[];
   /** The run the output pane shows. Null follows the newest. */
   shown: string | null;
-  /** The run the small card shows. */
-  card: string | null;
 }
 
-export const useRunStore = create<RunStore>(() => ({ runs: [], shown: null, card: null }));
+export const useRunStore = create<RunStore>(() => ({ runs: [], shown: null }));
 
 export const runsOf = (projectId: string | null): readonly ActionRun[] => useRunStore.getState().runs.filter((run) => run.projectId === projectId);
 
@@ -84,10 +82,9 @@ export const lastManualRun = (runs: readonly ActionRun[] = useRunStore.getState(
 export const useRunning = (): boolean => useRunStore((state) => state.runs.some((run) => run.state === "running"));
 
 export const showRun = (id: string | null): void => useRunStore.setState({ shown: id });
-export const closeRunCard = (): void => useRunStore.setState({ card: null });
 
 export function clearRuns(projectId: string | null): void {
-  useRunStore.setState(({ runs }) => ({ runs: runs.filter((run) => run.state === "running" || run.projectId !== projectId), shown: null, card: null }));
+  useRunStore.setState(({ runs }) => ({ runs: runs.filter((run) => run.state === "running" || run.projectId !== projectId), shown: null }));
 }
 
 /** Everything a run printed, for the clipboard or the assistant. */

@@ -38,6 +38,11 @@
   "run": {
     "stop": "Dừng",
     "again": "Chạy lại",
+    "running": "{{name}} đang chạy.",
+    "runningStep": "{{name}}: bước {{step}}/{{total}}",
+    "finished": "{{name}} hoàn tất sau {{duration}}.",
+    "failed": "{{name}} bị lỗi.",
+    "failedAt": "{{name}} bị lỗi ở bước {{step}}.",
     "alreadyRunning": "{{name}} đang chạy rồi.",
     "noSteps": "{{name}} chưa có bước nào.",
     "selectFirst": "Hãy chọn văn bản trước. {{name}} làm việc trên vùng chọn.",

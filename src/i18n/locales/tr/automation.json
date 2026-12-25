@@ -38,6 +38,11 @@
   "run": {
     "stop": "Durdur",
     "again": "Yeniden çalıştır",
+    "running": "{{name}} çalışıyor.",
+    "runningStep": "{{name}}: adım {{step}}/{{total}}",
+    "finished": "{{name}} {{duration}} içinde bitti.",
+    "failed": "{{name}} başarısız oldu.",
+    "failedAt": "{{name}} {{step}}. adımda başarısız oldu.",
     "alreadyRunning": "{{name}} zaten çalışıyor.",
     "noSteps": "{{name}} işleminde henüz adım yok.",
     "selectFirst": "Önce bir metin seçin. {{name}} seçim üzerinde çalışır.",

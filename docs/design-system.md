@@ -1097,8 +1097,7 @@ MCP client's approval strip or "Subagent needs approval", go in a
 `FloatingDock` from `ui/floating-dock.tsx`. There is one per window. It keeps
 them 1rem from the edges, above the page and any full-window tool, and stacks
 them upward 0.5rem apart so two cards never cover each other. Each card sets
-its own width and stays inside the window. Toasts share that corner and move up
-by the height of the dock.
+its own width and stays inside the window.
 
 Hover help is a `Tooltip` from `ui/tooltip.tsx`, never the native `title`
 attribute. It renders into the body and stays inside the window. Its `keys`

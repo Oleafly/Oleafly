@@ -36,6 +36,7 @@ import { actionFileStamp, type ActionFolders, actionFolders, runActionStep, type
 import { type Placement, putText, runAssistantStep, runSnippetStep } from "./editor-steps";
 import { lowerKeyShield, raiseKeyShield } from "./key-shield";
 import { type ActionRun, addRun, lastManualRun, patchRun, patchStep, type Runnable, runningRun, type RunOptions, type RunState, type RunStep, runsOf, useRunStore } from "./runs";
+import { sayProgress, sayResult } from "./run-toast";
 import { StepLog } from "./step-log";
 import { stepSummary } from "./step-text";
 import { actionsReady, approveAction, findAction, recordActionUse, useActionStore } from "./store";
@@ -44,8 +45,8 @@ import { currentSystem } from "./system";
 
 /** An action nobody watches must not run forever. */
 const AUTOMATIC_LIMIT_SECONDS = 600;
-/** A run shorter than this only shows a word at the end. */
-const CARD_DELAY_MS = 500;
+/** A run shorter than this only speaks at the end. */
+const PROGRESS_DELAY_MS = 500;
 const STOP_AGAIN_MS = 300;
 
 let runNumber = 0;
@@ -246,6 +247,7 @@ class Runner {
   private readonly id = `run-${Date.now().toString(36)}-${(runNumber++).toString(36)}`;
   private wroteFiles = false;
   private flushed = false;
+  private saysProgress = false;
   /** What the steps of a reused action share: whether its file changed, and whether all went well. */
   private readonly groups = new Map<number, FileGuard & { failed: boolean }>();
 
@@ -275,7 +277,13 @@ class Runner {
         (step): RunStep => ({ kind: step.kind, label: stepSummary(step), isCommand: false, state: "waiting", folder: "", startedAt: 0, endedAt: 0, code: null, note: "", log: new StepLog() }),
       ),
     });
-    const card = quiet(options) ? undefined : setTimeout(() => useRunStore.setState({ card: this.id }), CARD_DELAY_MS);
+    // The action editor shows a run of its own steps right there.
+    const slow = quiet(options) || options.draft
+      ? undefined
+      : setTimeout(() => {
+          this.saysProgress = true;
+          this.progress();
+        }, PROGRESS_DELAY_MS);
     let state: RunState = "ok";
     try {
       state = await this.runSteps();
@@ -283,21 +291,30 @@ class Runner {
       void logError("run an action", error);
       state = "failed";
     } finally {
-      clearTimeout(card);
+      clearTimeout(slow);
       stopping.delete(this.id);
       patchRun(this.id, () => ({ state, endedAt: Date.now() }));
       this.refresh();
     }
-    // In the terminal the user sees it go on, and the card would lie over the terminal.
-    const inTerminal = steps.some((step) => isCommandStep(step) && step.output === "terminal");
-    if (state === "failed" || (state === "ok" && !quiet(options) && !inTerminal)) useRunStore.setState({ card: this.id });
+    const run = this.run();
+    if (run && !options.draft) sayResult(run, steps, !quiet(options));
     return state;
+  }
+
+  private run(): ActionRun | undefined {
+    return useRunStore.getState().runs.find((run) => run.id === this.id);
+  }
+
+  private progress(): void {
+    const run = this.saysProgress ? this.run() : undefined;
+    if (run) sayProgress(run, () => stopRun(run.id));
   }
 
   private async runSteps(): Promise<RunState> {
     let result: RunState = "ok";
     for (const [index, step] of this.steps.entries()) {
       patchStep(this.id, index, { state: "running", startedAt: Date.now() });
+      this.progress();
       const report = await this.runStep(step, index).catch((error: unknown) => this.failure(error));
       patchStep(this.id, index, { ...report, endedAt: Date.now() });
       if (report.state === "stopped") return "stopped";
@@ -442,8 +459,7 @@ class Runner {
   }
 
   private log(index: number): StepLog {
-    const log = useRunStore.getState().runs.find((run) => run.id === this.id)?.steps[index]?.log;
-    return log ?? new StepLog();
+    return this.run()?.steps[index]?.log ?? new StepLog();
   }
 
   private outputFile(step: CommandStep): string {

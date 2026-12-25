@@ -38,6 +38,11 @@
   "run": {
     "stop": "停止",
     "again": "再実行",
+    "running": "{{name}} を実行中です。",
+    "runningStep": "{{name}}: ステップ {{step}}/{{total}}",
+    "finished": "{{name}} は {{duration}} で完了しました。",
+    "failed": "{{name}} は失敗しました。",
+    "failedAt": "{{name}} はステップ {{step}} で失敗しました。",
     "alreadyRunning": "{{name}} はすでに実行中です。",
     "noSteps": "{{name}} にはまだステップがありません。",
     "selectFirst": "先にテキストを選択してください。{{name}} は選択範囲に対して実行します。",
