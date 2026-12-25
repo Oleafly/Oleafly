@@ -340,6 +340,11 @@
         "label": "Setting for a second editor font used only for Chinese, Japanese and Korean characters. CJK is the usual short name; keep it short or use the local term for these scripts.",
         "description": "Explains that this font fills in Han, kana and Hangul characters that the main Editor font lacks; Latin text stays in the Editor font."
       },
+      "rtlFont": {
+        "label": "Setting for a second editor font used only for scripts written from right to left, such as Arabic and Hebrew. Keep it short.",
+        "description": "Explains that this font draws right-to-left letters even when the Editor font has its own; Latin text and LaTeX or Typst commands stay in the Editor font.",
+        "noLetters": "Warning under the setting when the chosen font is installed but has no letters from any right-to-left script. {{font}} is the font name."
+      },
       "useAppFont": {
         "label": "Switch that makes the source editor use the App font and App font size instead of its own.",
         "disabledHint": "Tooltip on a disabled editor font control while the editor follows the app font."

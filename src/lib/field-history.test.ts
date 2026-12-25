@@ -35,6 +35,8 @@ describe("plain field undo and redo", () => {
     expect(historyCommand(chord({ key: "y", ctrlKey: true }))).toBe("redo");
     expect(historyCommand(chord({ key: "z", metaKey: true, altKey: true }))).toBeNull();
     expect(historyCommand(chord({ key: "z" }))).toBeNull();
+    expect(historyCommand(chord({ key: "ظ", code: "KeyZ", ctrlKey: true }))).toBe("undo");
+    expect(historyCommand(chord({ key: "غ", code: "KeyY", ctrlKey: true }))).toBe("redo");
   });
 
   it("undoes and redoes in a text field when nothing else handled the keys", () => {

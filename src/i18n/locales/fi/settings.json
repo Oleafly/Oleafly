@@ -949,6 +949,11 @@
         "description": "Käytetään kiinan, japanin ja korean merkeille, joita Editorin fontissa ei ole.",
         "label": "CJK-fontti"
       },
+      "rtlFont": {
+        "description": "Käytetään arabian, persian, kurdin, urdun, heprean ja muun oikealta vasemmalle kirjoitettavan tekstin näyttämiseen. Latinalainen teksti ja komennot säilyttävät Editorin fontin.",
+        "label": "Oikealta vasemmalle -fontti",
+        "noLetters": "Fontissa {{font}} ei ole oikealta vasemmalle kirjoitettavia kirjaimia, joten teksti säilyttää Editorin fontin."
+      },
       "useAppFont": {
         "description": "Editori käyttää sovelluksen fonttia ja fonttikokoa.",
         "disabledHint": "Muuta tätä poistamalla Käytä sovelluksen fonttia käytöstä.",

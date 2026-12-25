@@ -1,3 +1,5 @@
+import { pressedKey } from "@oleafly/editor/pressed-key";
+
 export type TerminalPlatform = "mac" | "windows" | "linux";
 export type TerminalShiftEnter = "newline" | "enter";
 
@@ -13,7 +15,8 @@ export interface TerminalKeyEvent {
   isComposing: boolean;
 }
 
-type TerminalChord = Pick<TerminalKeyEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">;
+type TerminalChord = Pick<TerminalKeyEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey"> &
+  Partial<Pick<TerminalKeyEvent, "code" | "keyCode">>;
 
 export interface TerminalKeyContext {
   platform: TerminalPlatform;
@@ -100,7 +103,7 @@ function only(chord: TerminalChord, modifiers: Modifiers): boolean {
 }
 
 function keyName(chord: TerminalChord): string {
-  return chord.key.length === 1 ? chord.key.toLowerCase() : chord.key;
+  return chord.key.length === 1 ? pressedKey(chord) : chord.key;
 }
 
 function send(data: string): TerminalKeyAction {

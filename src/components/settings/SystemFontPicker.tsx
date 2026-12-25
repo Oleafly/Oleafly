@@ -1,19 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
-import { FontFamilyCombobox, type FontFamilyOption } from "@/components/editor/FontFamilyPicker";
+import { FontFamilyCombobox, type FontFamilyBadge, type FontFamilyOption } from "@/components/editor/FontFamilyPicker";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { Tooltip } from "@/components/ui/tooltip";
 import { fontFamilyName, fontFamilyStack, isSystemFontAlias, primaryFontFamily } from "@/lib/font-families";
 import { logError } from "@/lib/log";
-import { cachedSystemFonts, listSystemFonts, type SystemFontFamily } from "@/lib/system-fonts";
+import { cachedSystemFonts, drawsRtlText, listSystemFonts, type SystemFontFamily } from "@/lib/system-fonts";
 import { APP_FONTS, EDITOR_FONTS } from "@/store/settings";
 
 type SystemFonts =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly families: readonly SystemFontFamily[] };
 
-export type SystemFontUse = "editor" | "app";
+export type SystemFontUse = "editor" | "app" | "rtl";
 
 export const FONT_TYPING_DELAY_MS = 250;
 
@@ -26,26 +26,52 @@ function presetFamilies(presets: readonly { value: string }[], monospace: boolea
 const PRESET_FAMILIES: Readonly<Record<SystemFontUse, readonly SystemFontFamily[]>> = {
   editor: presetFamilies(EDITOR_FONTS, true),
   app: presetFamilies(APP_FONTS, false),
+  rtl: ["Vazirmatn", "Vazir Code", "Noto Naskh Arabic", "Noto Sans Arabic", "Noto Sans Hebrew"].map((name) => ({
+    name,
+    monospace: name === "Vazir Code",
+  })),
 };
+
+const PREFERRED: Readonly<Record<SystemFontUse, (family: SystemFontFamily) => boolean>> = {
+  editor: (family) => family.monospace,
+  app: () => false,
+  rtl: drawsRtlText,
+};
+
+export interface SystemFontLabels {
+  readonly systemDefault: string;
+  readonly monospace: string;
+  readonly script: (code: string) => string;
+}
+
+function fontBadges(family: SystemFontFamily, use: SystemFontUse, labels: SystemFontLabels): FontFamilyBadge[] {
+  if (use === "rtl") return (family.rtlScripts ?? []).map((code) => ({ id: code, label: labels.script(code) }));
+  return use === "editor" && family.monospace ? [{ id: "monospace", label: labels.monospace }] : [];
+}
 
 export function systemFontOptions(
   families: readonly SystemFontFamily[],
   query: string,
-  labels: Readonly<{ systemDefault: string; monospace: string }>,
-  preferMonospace: boolean,
+  labels: SystemFontLabels,
+  use: SystemFontUse,
 ): FontFamilyOption[] {
   const needle = query.trim().toLocaleLowerCase();
   const matches = families.filter((family) => family.name.toLocaleLowerCase().includes(needle));
-  const ordered = preferMonospace
-    ? [...matches.filter((family) => family.monospace), ...matches.filter((family) => !family.monospace)]
-    : matches;
+  const preferred = matches.filter(PREFERRED[use]);
+  const others = matches.filter((family) => !PREFERRED[use](family));
+  // A font without these letters would change nothing, so it only shows up when searched for.
+  const ordered = use === "rtl" && !needle && preferred.length > 0 ? preferred : [...preferred, ...others];
   const options = ordered.map((family) => ({
     value: family.name,
     preview: fontFamilyStack(family.name, "var(--font-sans-default)"),
-    badges:
-      preferMonospace && family.monospace ? [{ id: "monospace", label: labels.monospace }] : [],
+    badges: fontBadges(family, use, labels),
   }));
   return needle ? options : [{ value: "", label: labels.systemDefault }, ...options];
+}
+
+function scriptNames(language: string): (code: string) => string {
+  const names = new Intl.DisplayNames([language, "en"], { type: "script" });
+  return (code) => names.of(code) ?? code;
 }
 
 function initialFonts(native: boolean, use: SystemFontUse): SystemFonts {
@@ -100,6 +126,12 @@ export function isInstalledFont(name: string, families: readonly SystemFontFamil
     isSystemFontAlias(wanted) ||
     families.some((family) => family.name.toLocaleLowerCase() === wanted)
   );
+}
+
+function lacksRtlLetters(name: string, families: readonly SystemFontFamily[]): boolean {
+  const wanted = fontFamilyName(name).toLocaleLowerCase();
+  const family = families.find((candidate) => candidate.name.toLocaleLowerCase() === wanted);
+  return family?.rtlScripts !== undefined && !drawsRtlText(family);
 }
 
 function useTypedFontName(value: string, onChange: (value: string) => void) {
@@ -168,17 +200,17 @@ function SystemFontPicker({
   onChange: (value: string) => void;
   onEditingChange: (editing: boolean) => void;
 }>) {
-  const { t } = useTranslation(["core", "editor", "settings"]);
+  const { t, i18n } = useTranslation(["core", "editor", "settings"]);
   const typed = useTypedFontName(value, onChange);
   const systemDefault = t(($) => $.core.fonts.systemDefault);
   const monospace = t(($) => $.settings.appearance.editor.font.monospace);
-  const preferMonospace = use === "editor";
+  const labels = useMemo(
+    () => ({ systemDefault, monospace, script: scriptNames(i18n.language) }),
+    [systemDefault, monospace, i18n.language],
+  );
   const optionsFor = useCallback(
-    (query: string) =>
-      fonts.status === "ready"
-        ? systemFontOptions(fonts.families, query, { systemDefault, monospace }, preferMonospace)
-        : [],
-    [fonts, systemDefault, monospace, preferMonospace],
+    (query: string) => (fonts.status === "ready" ? systemFontOptions(fonts.families, query, labels, use) : []),
+    [fonts, labels, use],
   );
 
   return (
@@ -202,6 +234,7 @@ function SystemFontPicker({
         onEditingChange(false);
       }}
       className="h-9 w-[200px]"
+      wideList={use === "rtl"}
     />
   );
 }
@@ -232,8 +265,9 @@ export function SystemFontSettingsRow({
   const { t } = useTranslation(["settings"]);
   const { fonts, native, load } = useSystemFontFamilies(use);
   const [editing, setEditing] = useState(false);
-  const missing =
-    native && !disabled && !editing && fonts.status === "ready" && !isInstalledFont(value, fonts.families);
+  const settled = native && !disabled && !editing && fonts.status === "ready";
+  const missing = settled && !isInstalledFont(value, fonts.families);
+  const withoutLetters = settled && use === "rtl" && lacksRtlLetters(value, fonts.families);
   const picker = (
     <SystemFontPicker
       id={id}
@@ -266,9 +300,11 @@ export function SystemFontSettingsRow({
       label={label}
       description={description}
       details={
-        missing ? (
+        missing || withoutLetters ? (
           <p className="text-xs text-amber-700 dark:text-amber-300" data-testid={`${testId}-missing`}>
-            {t(($) => $.settings.appearance.fontNotInstalled, { font: fontFamilyName(value) })}
+            {missing
+              ? t(($) => $.settings.appearance.fontNotInstalled, { font: fontFamilyName(value) })
+              : t(($) => $.settings.appearance.editor.rtlFont.noLetters, { font: fontFamilyName(value) })}
           </p>
         ) : null
       }

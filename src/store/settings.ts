@@ -1101,6 +1101,8 @@ interface SettingsState {
   setEditorFontFamily: (v: string) => void;
   editorCjkFontFamily: string;
   setEditorCjkFontFamily: (v: string) => void;
+  editorRtlFontFamily: string;
+  setEditorRtlFontFamily: (v: string) => void;
   editorUsesAppFont: boolean;
   setEditorUsesAppFont: (v: boolean) => void;
   editorThemeLight: EditorThemeId;
@@ -1337,6 +1339,7 @@ const PREF_DEFAULTS = {
   appFontFamily: "",
   editorFontFamily: "",
   editorCjkFontFamily: "",
+  editorRtlFontFamily: "",
   editorUsesAppFont: false,
   editorThemeLight: "system" as EditorThemeId,
   editorThemeDark: "system" as EditorThemeId,
@@ -1471,6 +1474,7 @@ export const SECTION_SETTINGS = {
     appFontFamily: "oleafly.appFont",
     editorFontFamily: "oleafly.editorFont",
     editorCjkFontFamily: "oleafly.editor.cjkFont",
+    editorRtlFontFamily: "oleafly.editor.rtlFont",
     editorUsesAppFont: "oleafly.editor.useAppFont",
     editorThemeLight: "oleafly.editorTheme.light",
     editorThemeDark: "oleafly.editorTheme.dark",
@@ -2225,6 +2229,12 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     const family = withoutControlCharacters(v);
     saveLs("oleafly.editor.cjkFont", family);
     set({ editorCjkFontFamily: family });
+  },
+  editorRtlFontFamily: readFontFamilySetting("oleafly.editor.rtlFont"),
+  setEditorRtlFontFamily: (v) => {
+    const family = withoutControlCharacters(v);
+    saveLs("oleafly.editor.rtlFont", family);
+    set({ editorRtlFontFamily: family });
   },
   editorThemeLight: readEditorTheme(ls("oleafly.editorTheme.light", ls("oleafly.editorTheme", "system"))),
   editorThemeDark: readEditorTheme(ls("oleafly.editorTheme.dark", ls("oleafly.editorTheme", "system"))),

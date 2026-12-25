@@ -9,12 +9,34 @@ use skrifa::{FontRef, MetadataProvider};
 pub struct SystemFontFamily {
     pub name: String,
     pub monospace: bool,
+    /// ISO 15924 codes of the right-to-left scripts the family can draw.
+    pub rtl_scripts: Vec<&'static str>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct FaceTraits {
     monospace: bool,
     symbol_only: bool,
+    rtl_scripts: Vec<&'static str>,
+}
+
+// Letters every font for the script has, so one stray sign doesn't count as covering it.
+const RTL_SCRIPTS: &[(&str, [char; 4])] = &[
+    ("Arab", ['\u{0627}', '\u{0628}', '\u{0633}', '\u{0645}']),
+    ("Hebr", ['\u{05D0}', '\u{05D1}', '\u{05DE}', '\u{05E9}']),
+    ("Syrc", ['\u{0710}', '\u{0712}', '\u{0721}', '\u{072B}']),
+    ("Thaa", ['\u{0780}', '\u{0784}', '\u{0789}', '\u{0790}']),
+    ("Nkoo", ['\u{07CA}', '\u{07D3}', '\u{07E1}', '\u{07D5}']),
+    ("Adlm", ['\u{1E900}', '\u{1E901}', '\u{1E922}', '\u{1E923}']),
+    ("Rohg", ['\u{10D00}', '\u{10D01}', '\u{10D05}', '\u{10D13}']),
+];
+
+fn rtl_scripts(draws: impl Fn(char) -> bool) -> Vec<&'static str> {
+    RTL_SCRIPTS
+        .iter()
+        .filter(|(_, letters)| letters.iter().all(|&letter| draws(letter)))
+        .map(|&(script, _)| script)
+        .collect()
 }
 
 const PICTURE_FAMILIES: &[&str] = &[
@@ -92,6 +114,9 @@ fn face_traits(face: &FontRef<'_>, flagged_monospace: bool) -> FaceTraits {
     FaceTraits {
         monospace: monospace(flagged_monospace, advances),
         symbol_only: symbol_only_cmap(subtables),
+        rtl_scripts: rtl_scripts(|letter| {
+            charmap.map(letter).is_some_and(|glyph| glyph.to_u32() != 0)
+        }),
     }
 }
 
@@ -106,10 +131,18 @@ fn font_families<'a>(
         }
         families
             .entry(name.to_lowercase())
-            .and_modify(|family| family.monospace &= traits.monospace)
+            .and_modify(|family| {
+                family.monospace &= traits.monospace;
+                for script in &traits.rtl_scripts {
+                    if !family.rtl_scripts.contains(script) {
+                        family.rtl_scripts.push(script);
+                    }
+                }
+            })
             .or_insert_with(|| SystemFontFamily {
                 name: name.to_owned(),
                 monospace: traits.monospace,
+                rtl_scripts: traits.rtl_scripts.clone(),
             });
     }
     families.into_values().collect()
@@ -128,6 +161,7 @@ fn database_families(database: &fontdb::Database) -> Vec<SystemFontFamily> {
             .unwrap_or(FaceTraits {
                 monospace: face.monospaced,
                 symbol_only: false,
+                rtl_scripts: Vec::new(),
             });
         Some((name.as_str(), traits))
     }))
@@ -165,6 +199,7 @@ mod tests {
         SystemFontFamily {
             name: name.to_owned(),
             monospace,
+            rtl_scripts: Vec::new(),
         }
     }
 
@@ -172,12 +207,21 @@ mod tests {
         FaceTraits {
             monospace,
             symbol_only: false,
+            rtl_scripts: Vec::new(),
+        }
+    }
+
+    fn covering(rtl_scripts: &[&'static str]) -> FaceTraits {
+        FaceTraits {
+            rtl_scripts: rtl_scripts.to_vec(),
+            ..text(false)
         }
     }
 
     const SYMBOL: FaceTraits = FaceTraits {
         monospace: false,
         symbol_only: true,
+        rtl_scripts: Vec::new(),
     };
 
     #[test]
@@ -210,6 +254,32 @@ mod tests {
             families,
             [family("JetBrains Mono", true), family("Mixed", false)]
         );
+    }
+
+    #[test]
+    fn a_family_draws_the_right_to_left_scripts_of_all_its_faces() {
+        let families = font_families([
+            ("Noto Sans", covering(&["Hebr"])),
+            ("Noto Sans", covering(&["Arab", "Hebr"])),
+            ("Fira Code", covering(&[])),
+        ]);
+        let scripts: Vec<_> = families
+            .iter()
+            .map(|family| (family.name.as_str(), family.rtl_scripts.clone()))
+            .collect();
+        assert_eq!(
+            scripts,
+            [("Fira Code", vec![]), ("Noto Sans", vec!["Hebr", "Arab"])]
+        );
+    }
+
+    #[test]
+    fn a_script_counts_only_when_all_its_probe_letters_are_drawn() {
+        let hebrew = |letter: char| ('\u{0590}'..='\u{05FF}').contains(&letter);
+        assert_eq!(rtl_scripts(hebrew), ["Hebr"]);
+        assert!(rtl_scripts(|letter| letter == '\u{0627}').is_empty());
+        let every: Vec<_> = RTL_SCRIPTS.iter().map(|&(script, _)| script).collect();
+        assert_eq!(rtl_scripts(|_| true), every);
     }
 
     #[test]
@@ -373,6 +443,11 @@ mod tests {
             if let Some(family) = listed(name) {
                 assert!(family.monospace, "{name} should be monospace");
             }
+        }
+        #[cfg(windows)]
+        for script in ["Arab", "Hebr"] {
+            let segoe = listed("Segoe UI").expect("Windows ships Segoe UI");
+            assert!(segoe.rtl_scripts.contains(&script), "Segoe UI has {script}");
         }
     }
 

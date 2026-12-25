@@ -121,9 +121,10 @@ test("the assistant opens an Overleaf project live after the user approves it", 
 
   const approve = page.getByTestId("approval-approve");
   await expect(approve).toBeVisible({ timeout: 60_000 });
-  expect(await page.evaluate<string>(`document.body.innerText`)).toContain(
-    `Open “${PROJECT}” from Overleaf with live editing`,
-  );
+  // A sentence too long for its line moves into the details, and WebKit leaves it out of innerText until they open.
+  await expect(page.getByTestId("approval-strip")).toContainText(`Open “${PROJECT}” from Overleaf with live editing`, {
+    timeout: 20_000,
+  });
   await approve.click();
 
   await waitEditorShowsFile(page, MAIN, 90_000);

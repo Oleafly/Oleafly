@@ -939,6 +939,11 @@
         "description": "Dùng cho các ký tự tiếng Trung, tiếng Nhật và tiếng Hàn mà Phông chữ trình biên tập không có.",
         "label": "Phông chữ CJK"
       },
+      "rtlFont": {
+        "description": "Dùng cho tiếng Ả Rập, tiếng Ba Tư, tiếng Kurd, tiếng Urdu, tiếng Do Thái và các văn bản khác viết từ phải sang trái. Chữ Latinh và các lệnh giữ Phông chữ trình biên tập.",
+        "label": "Phông chữ viết từ phải sang trái",
+        "noLetters": "{{font}} không có chữ cái viết từ phải sang trái, nên văn bản này giữ Phông chữ trình biên tập."
+      },
       "useAppFont": {
         "description": "Trình biên tập dùng phông chữ và cỡ chữ của ứng dụng.",
         "disabledHint": "Hãy tắt Dùng phông chữ ứng dụng để thay đổi mục này.",

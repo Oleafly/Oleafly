@@ -146,16 +146,38 @@ are exercised by `src/lib/editor-support-contract.test.ts`.
   grammar and the reference and citation checks carry on as before.
 - Right-to-left text: a line written in Persian, Arabic, Hebrew or another
   right-to-left script starts at the right edge on its own. There is nothing
-  to turn on. Each line goes by its first letter, and commands, math, code,
-  citation keys and links don't count, so `\section{مقدمه}` and
-  `\item مورد` start at the right too. Those parts still read left to right
-  inside the line. Display math, verbatim text and code blocks stay at the
-  left, and a blank line follows the line above it. If a sentence starts with
-  an English word and lands on the wrong side, put a right-to-left mark
-  (U+200F) in front of it. This covers LaTeX, Typst and Markdown in Code and
-  Visual view, diffs, notes, comments and the assistant's chat. Tables keep
-  their first column on the left. Oleafly's own menus and panels stay
-  left to right.
+  to turn on. This covers LaTeX, Typst and Markdown in Code and Visual view,
+  BibTeX, diffs, notes, comments and the assistant's chat. Oleafly's own menus
+  and panels stay left to right.
+
+  In the source editor, a command follows the script of its own name and never
+  the text in its arguments:
+
+  - `\title{عنوان}` starts at the left, with its brackets around it and the
+    title inside reading from the right. A command with a Persian or Arabic
+    name, such as `\متن{...}`, starts at the right.
+  - In a right-to-left sentence, `\textbf{مهم}` stays in one piece with the
+    command on its left. If the command wraps onto a second row, only its name
+    stays apart and its text reads on with the sentence.
+  - A line goes by the words outside its commands, math, code, citation keys
+    and links. `\item مورد` starts at the right. Options such as
+    `pdftitle={...}`, display math, verbatim text and code blocks stay at the
+    left.
+  - A table row goes by its first cell, and every cell keeps its place. A
+    comment picks the side only when it has the line to itself. A blank line
+    follows the line above it.
+  - A sentence that starts with a Latin word, such as "LaTeX یک سیستم
+    حروف‌چینی است", still starts at the right when most of its words are
+    right-to-left. To choose a side yourself, start the line with a
+    right-to-left mark (U+200F) or a left-to-right mark (U+200E).
+
+  Typst functions work the same way. Visual view hides command names, so a
+  heading there goes by its text, and drawn tables keep their first column on
+  the left. Home and End go to the first and last character of the row in the
+  order you typed them. `markup-direction.ts` in `packages/editor` reads a line
+  into nested parts, `text-direction.ts` hands them to CodeMirror as bidi
+  isolates, and `bidi-view.ts` corrects how CodeMirror finds the ends of a row
+  and reads scripts such as Adlam.
 - Rich hovers: references whose label sits in a math environment render the
   equation (KaTeX), `\includegraphics` targets show a thumbnail, and labels
   display their number and page from the last successful compile. Label
@@ -558,12 +580,22 @@ Reset to defaults at the foot of Appearance.
   out symbol and icon fonts such as Webdings and Wingdings, and it counts a
   font as monospaced when its letters all have the same width, even if the
   font file doesn't say so (Monaco and Courier don't).
+- Right-to-left font: a second font for Arabic, Persian, Kurdish, Urdu, Hebrew
+  and other right-to-left letters, with their vowel signs, punctuation and
+  digits. It applies even when the editor font has those letters too. Latin
+  text, commands, digits such as 12 and brackets keep the editor font, and a
+  letter the chosen font lacks falls back to it. The list shows the installed
+  fonts that have such letters and names the scripts each one draws. Search to
+  see the rest, or type any name. A font without these letters gets a note under
+  the setting. It works in every file type, in Code and Visual view and in
+  diffs.
 - Tab size: 2, 4 or 8 spaces. It sets the indent unit and the width a
   literal tab renders at.
 - Letter spacing: normal, +0.5, +1 or +1.5 pixels, or custom from 0 to 4
   pixels. It adds the same space between every pair of characters, so the
   cursor also gets more room. How close the cursor sits to a letter otherwise
-  depends on the font.
+  depends on the font. Scripts whose letters join, such as Arabic, are left as
+  they are, because the space would pull their words apart.
 - Line height: compact (1.4), normal (1.7), wide (2.0) or custom, which takes
   any value from 1 to 3 with up to two decimals. The arrow keys move it by
   0.05. The first time you pick custom it starts from the preset you had.

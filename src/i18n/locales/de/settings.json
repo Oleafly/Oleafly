@@ -949,6 +949,11 @@
         "description": "Wird für chinesische, japanische und koreanische Zeichen verwendet, die der Schrift des Editors fehlen.",
         "label": "CJK-Schrift"
       },
+      "rtlFont": {
+        "description": "Wird für Arabisch, Persisch, Kurdisch, Urdu, Hebräisch und anderen Text verwendet, der von rechts nach links läuft. Lateinischer Text und Befehle behalten die Schrift des Editors.",
+        "label": "Schrift für Rechts-nach-links-Text",
+        "noLetters": "{{font}} enthält keine Buchstaben für Rechts-nach-links-Text, daher behält dieser Text die Schrift des Editors."
+      },
       "useAppFont": {
         "description": "Der Editor übernimmt Schrift und Schriftgröße der App.",
         "disabledHint": "Schalten Sie Schrift der App verwenden aus, um dies zu ändern.",

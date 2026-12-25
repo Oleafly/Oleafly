@@ -969,6 +969,11 @@
         "description": "Používá se pro čínské, japonské a korejské znaky, které Písmo editoru nemá.",
         "label": "Písmo CJK"
       },
+      "rtlFont": {
+        "description": "Používá se pro arabštinu, perštinu, kurdštinu, urdštinu, hebrejštinu a další text psaný zprava doleva. Latinka a příkazy zůstávají v Písmu editoru.",
+        "label": "Písmo pro text zprava doleva",
+        "noLetters": "Písmo {{font}} nemá znaky psané zprava doleva, takže tento text zůstává v Písmu editoru."
+      },
       "useAppFont": {
         "description": "Editor používá písmo a velikost písma aplikace.",
         "disabledHint": "Pro změnu vypněte Použít písmo aplikace.",

@@ -75,6 +75,16 @@ describe("textSelection", () => {
     ]);
   });
 
+  it("leaves a gap when the selection itself is all Latin", async () => {
+    const drawn = await markers(String.raw`متن. \textbf{مهم}`, 3, 13, (text) =>
+      text.length === 17 ? [box(0, 170)] : [box(120, 140), box(0, 80)],
+    );
+    expect(drawn.map(({ left, width }) => [left, width])).toEqual([
+      ["120px", "20px"],
+      ["0px", "80px"],
+    ]);
+  });
+
   it("paints only the text around a widget in Visual mode", async () => {
     const rects = (text: string) => {
       if (text === "CHIP") return [box(40, 80)];

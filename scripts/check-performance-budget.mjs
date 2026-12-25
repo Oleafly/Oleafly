@@ -232,18 +232,22 @@ const limits = {
   // before them; macOS measures 28,883,420 after, and Windows builds 2,158
   // bytes more. The empty-state scenes moved out of the entry at the same
   // time, which now measures 5,142,205 bytes.
-  // +10 KB, on top of 28,895,000, for the PDF sync default in Settings and its
+  // +25 KB, on top of 28,895,000, for right-to-left text that follows each
+  // command's own name (about 13 KB in the editor) and the right-to-left font
+  // setting, whose strings add 8 KB over the 22 catalogs.
+  // +10 KB, on top of 28,920,000, for the PDF sync default in Settings and its
   // English strings. CI measured 28,889,865 bytes before it and 28,895,034
   // after, and Windows builds 2,138 bytes more.
-  totalJavaScript: 28_905_000,
+  totalJavaScript: 28_930_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.
   // The PDF sync default takes it from 1,125,458 to 1,127,801.
   // The Notes namespace itself is its own lazy chunk. This gate is here to
   // catch a catalog bundled twice, which adds hundreds of KB, so real growth
-  // raises it by a small step.
-  largestLocaleChunk: 1_130_000,
+  // raises it by a small step. With the right-to-left font setting as well it
+  // measures 1,128,411.
+  largestLocaleChunk: 1_131_000,
   largestCss: 400_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,

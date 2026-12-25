@@ -1,5 +1,6 @@
 import { type CSSProperties, createContext, type FC, type KeyboardEvent, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
 import { type EditorMessageKey, editorMessage } from "../../../messages";
+import { pressedKey } from "../../../pressed-key";
 import type { TextRange } from "../../../typst-arguments";
 import type { TypstFieldKind, TypstFormField } from "../../../typst-forms";
 import type { CommitResult } from "./commit";
@@ -57,13 +58,15 @@ export function shortSummary(summary: string | null): string | null {
 
 export function historyCommand(event: {
   readonly key: string;
+  readonly code?: string;
+  readonly keyCode?: number;
   readonly metaKey: boolean;
   readonly ctrlKey: boolean;
   readonly altKey: boolean;
   readonly shiftKey: boolean;
 }): HistoryCommand | null {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) return null;
-  const key = event.key.toLowerCase();
+  const key = pressedKey(event);
   if (key === "z") return event.shiftKey ? "redo" : "undo";
   return key === "y" ? "redo" : null;
 }

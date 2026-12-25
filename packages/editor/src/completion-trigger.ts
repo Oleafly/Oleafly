@@ -115,9 +115,7 @@ function trimWhitespaceBackward(text: string, cursor: number): number {
 }
 
 function isLatexCommandCharacter(character: string): boolean {
-  return character === "@" ||
-    (character >= "A" && character <= "Z") ||
-    (character >= "a" && character <= "z");
+  return character === "@" || isAsciiLetter(character) || (character > "\x7f" && /[\p{L}\p{M}]/u.test(character));
 }
 
 export function latexCommandBefore(text: string): string | null {

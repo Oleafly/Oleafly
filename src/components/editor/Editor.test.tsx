@@ -806,6 +806,12 @@ describe("Editor shell", () => {
     handled.preventDefault();
     window.dispatchEvent(handled);
     expect(wrapSelection).toHaveBeenCalledTimes(2);
+
+    fireEvent.keyDown(window, { key: "ذ", code: "KeyB", ctrlKey: true });
+    expect(wrapSelection).toHaveBeenLastCalledWith("\\textbf{", "}");
+    fireEvent.keyDown(window, { key: "ه", code: "KeyI", ctrlKey: true });
+    expect(wrapSelection).toHaveBeenLastCalledWith("\\textit{", "}");
+    expect(wrapSelection).toHaveBeenCalledTimes(4);
   });
 
   it("picks the toolbar from the file language when it differs from the engine", () => {

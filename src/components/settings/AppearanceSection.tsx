@@ -669,6 +669,8 @@ function EditorAppearanceTab() {
   const setEditorFontFamily = useSettingsStore((state) => state.setEditorFontFamily);
   const editorCjkFontFamily = useSettingsStore((state) => state.editorCjkFontFamily);
   const setEditorCjkFontFamily = useSettingsStore((state) => state.setEditorCjkFontFamily);
+  const editorRtlFontFamily = useSettingsStore((state) => state.editorRtlFontFamily);
+  const setEditorRtlFontFamily = useSettingsStore((state) => state.setEditorRtlFontFamily);
   const editorCursorWidth = useSettingsStore((state) => state.editorCursorWidth);
   const setEditorCursorWidth = useSettingsStore((state) => state.setEditorCursorWidth);
   const editorCursorHeight = useSettingsStore((state) => state.editorCursorHeight);
@@ -721,6 +723,18 @@ function EditorAppearanceTab() {
         description={t(($) => $.settings.appearance.editor.cjkFont.description)}
         value={editorCjkFontFamily}
         onChange={setEditorCjkFontFamily}
+        disabled={editorUsesAppFont}
+        disabledHint={followsAppFont}
+      />
+
+      <SystemFontSettingsRow
+        testId="settings-row-editor-rtl-font"
+        id="settings-editor-rtl-font"
+        use="rtl"
+        label={t(($) => $.settings.appearance.editor.rtlFont.label)}
+        description={t(($) => $.settings.appearance.editor.rtlFont.description)}
+        value={editorRtlFontFamily}
+        onChange={setEditorRtlFontFamily}
         disabled={editorUsesAppFont}
         disabledHint={followsAppFont}
       />

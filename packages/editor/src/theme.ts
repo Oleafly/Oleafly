@@ -1,6 +1,7 @@
 import { EditorView } from "@codemirror/view";
 import { syntaxHighlighting } from "@codemirror/language";
 import { EDITOR_USER_FONT_SMOOTHING, editorColor, editorColorDeclarations } from "./color-roles";
+import { rtlText } from "./rtl-text";
 import { editorHighlightStyle } from "./syntax-colors";
 
 export const EDITOR_LINE_HEIGHT = "1.7";
@@ -247,4 +248,5 @@ export { editorHighlightStyle };
 export const editorTheme = () => [
   chromeTheme,
   syntaxHighlighting(editorHighlightStyle),
+  rtlText,
 ];

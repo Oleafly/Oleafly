@@ -402,6 +402,7 @@ describe("Appearance settings tabs", () => {
     expect(screen.getByTestId("settings-editor-font-size")).toBeEnabled();
     expect(screen.getByRole("combobox", { name: appearance.editor.font.label })).toBeEnabled();
     expect(screen.getByRole("combobox", { name: appearance.editor.cjkFont.label })).toBeEnabled();
+    expect(screen.getByRole("combobox", { name: appearance.editor.rtlFont.label })).toBeEnabled();
 
     await user.click(screen.getByRole("switch", { name: appearance.editor.useAppFont.label }));
     expect(useSettingsStore.getState().editorUsesAppFont).toBe(true);
@@ -409,6 +410,7 @@ describe("Appearance settings tabs", () => {
     const font = screen.getByRole("combobox", { name: appearance.editor.font.label });
     expect(font).toBeDisabled();
     expect(screen.getByRole("combobox", { name: appearance.editor.cjkFont.label })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: appearance.editor.rtlFont.label })).toBeDisabled();
     await user.hover(font.parentElement as HTMLElement);
     expect(await screen.findAllByText(appearance.editor.useAppFont.disabledHint)).not.toHaveLength(0);
 

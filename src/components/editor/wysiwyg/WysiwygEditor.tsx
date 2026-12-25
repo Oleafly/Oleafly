@@ -2,6 +2,7 @@ import { Extension } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 import type { DocumentSession } from "@oleafly/editor/document-session";
+import { pressedKey } from "@oleafly/editor/pressed-key";
 import { isEditorMutationLocked, registerEditorMutationOwner } from "@/lib/editor-mutation-lease";
 import { activeFileReadOnly, useActiveFileReadOnly } from "@/lib/read-only-files";
 import {
@@ -278,7 +279,7 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
           showCommentsTab();
           return true;
         }
-        const key = event.key.toLowerCase();
+        const key = pressedKey(event);
         if (key === "z" && !event.shiftKey) {
           event.preventDefault();
           editorUndo();

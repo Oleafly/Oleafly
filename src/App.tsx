@@ -548,6 +548,7 @@ function AppContent() {
   const appFontFamily = useSettingsStore((s) => s.appFontFamily);
   const editorFontFamily = useSettingsStore((s) => s.editorFontFamily);
   const editorCjkFontFamily = useSettingsStore((s) => s.editorCjkFontFamily);
+  const editorRtlFontFamily = useSettingsStore((s) => s.editorRtlFontFamily);
   const editorUsesAppFont = useSettingsStore((s) => s.editorUsesAppFont);
   const editorLineHeight = useSettingsStore((s) => s.editorLineHeight);
   const editorCustomLineHeight = useSettingsStore((s) => s.editorCustomLineHeight);
@@ -698,6 +699,9 @@ function AppContent() {
     const cjkFont = editorUsesAppFont ? "" : fontFamilyName(editorCjkFontFamily);
     if (cjkFont) root.style.setProperty("--cm-cjk-font", quotedFontFamily(cjkFont));
     else root.style.removeProperty("--cm-cjk-font");
+    const rtlFont = editorUsesAppFont ? "" : fontFamilyName(editorRtlFontFamily);
+    if (rtlFont) root.style.setProperty("--cm-rtl-font", quotedFontFamily(rtlFont));
+    else root.style.removeProperty("--cm-rtl-font");
     if (editorUsesAppFont) {
       root.style.setProperty("--cm-font-family", "var(--font-sans)");
     } else if (cjkFont) {
@@ -730,6 +734,7 @@ function AppContent() {
     appFontFamily,
     editorFontFamily,
     editorCjkFontFamily,
+    editorRtlFontFamily,
     editorUsesAppFont,
     editorLineHeight,
     editorCustomLineHeight,
