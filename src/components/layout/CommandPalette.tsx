@@ -32,6 +32,7 @@ import {
   grouped,
   MATCH_LIMIT,
   PAGE_LIMIT,
+  roomLeft,
   type PaletteAction,
   type PaletteEntry,
   type PalettePageId,
@@ -494,7 +495,8 @@ export function CommandPalette() {
   }, [page, query]);
 
   const settled = useDeferredValue(open);
-  const shownSections = settled || page || query ? sections : firstRows(sections, FIRST_ROWS);
+  const shownSections: readonly Section[] = settled || page || query ? sections : firstRows(sections, FIRST_ROWS);
+  const room = roomLeft(sections, shownSections);
 
   const firstValue = firstValueOf(page, choices, sections);
   useEffect(() => {
@@ -595,7 +597,10 @@ export function CommandPalette() {
       {choosing ? (
         <ChoiceRows title={page.title} choices={choices} onDone={close} />
       ) : (
-        <SectionRows sections={shownSections} searching={query.trim() !== ""} favorites={favorites} onRun={runEntry} />
+        <>
+          <SectionRows sections={shownSections} searching={query.trim() !== ""} favorites={favorites} onRun={runEntry} />
+          {room > 0 ? <div aria-hidden style={{ height: `${room}rem` }} /> : null}
+        </>
       )}
     </CommandDialogShell>
   );

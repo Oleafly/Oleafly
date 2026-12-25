@@ -80,6 +80,18 @@ export function firstRows<T extends readonly [string, string, readonly PaletteEn
   });
 }
 
+const ROW_REM = 2.5;
+const HEADING_REM = 2.375;
+
+/**
+ * How much room the rows that aren't there yet will take. WebKitGTK stretches what it has drawn over a list that grows
+ * until it draws again, so the list has its full height from the start.
+ */
+export function roomLeft<T extends readonly [string, string, readonly PaletteEntry[]]>(sections: readonly T[], shown: readonly T[]): number {
+  const height = (list: readonly T[]) => list.reduce((sum, [, , entries]) => sum + HEADING_REM + entries.length * ROW_REM, 0);
+  return height(sections) - height(shown);
+}
+
 export function grouped(entries: readonly PaletteEntry[]): [string, PaletteEntry[]][] {
   const groups = new Map<string, PaletteEntry[]>();
   for (const entry of entries) {
