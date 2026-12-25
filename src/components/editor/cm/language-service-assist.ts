@@ -277,12 +277,24 @@ const signatureHelpField = StateField.define<SignatureHelpView | null>({
     for (const effect of transaction.effects) {
       if (effect.is(setSignatureHelp)) return effect.value;
     }
-    if (!value || !transaction.docChanged) return value;
+    if (!value || transaction.isUserEvent("select.pointer")) return null;
+    if (!transaction.docChanged) return value;
     return { ...value, pos: transaction.changes.mapPos(value.pos) };
   },
-  provide: (field) =>
+  provide: (field) => [
     showTooltip.from(field, (help) => (help ? signatureTooltip(help) : null)),
+    EditorView.focusChangeEffect.of((state, focusing) =>
+      !focusing && state.field(field, false) ? setSignatureHelp.of(null) : null,
+    ),
+  ],
 });
+
+function closesSignatureHelp(update: ViewUpdate): boolean {
+  return (
+    (update.focusChanged && !update.view.hasFocus) ||
+    update.transactions.some((transaction) => transaction.isUserEvent("select.pointer"))
+  );
+}
 
 function typedCharacter(update: ViewUpdate): string | null {
   if (!update.transactions.some((transaction) => transaction.isUserEvent("input.type"))) {
@@ -302,6 +314,14 @@ const signatureHelpPlugin = ViewPlugin.define((view) => {
     if (view.state.field(signatureHelpField, false)) {
       view.dispatch({ effects: setSignatureHelp.of(null) });
     }
+  };
+
+  const cancel = () => {
+    ++generation;
+    abort?.abort();
+    abort = null;
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
   };
 
   const request = (triggerKind: 1 | 2 | 3, triggerCharacter?: string) => {
@@ -366,6 +386,10 @@ const signatureHelpPlugin = ViewPlugin.define((view) => {
 
   return {
     update(update: ViewUpdate) {
+      if (closesSignatureHelp(update)) {
+        cancel();
+        return;
+      }
       const active = update.state.field(signatureHelpField, false);
       const typed = typedCharacter(update);
       const session = currentInteractiveLanguageService();
@@ -380,9 +404,7 @@ const signatureHelpPlugin = ViewPlugin.define((view) => {
     },
     destroy() {
       disposed = true;
-      ++generation;
-      abort?.abort();
-      if (timer !== null) clearTimeout(timer);
+      cancel();
     },
   };
 });

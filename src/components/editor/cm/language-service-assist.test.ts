@@ -255,6 +255,72 @@ describe("signature help", () => {
     expect(tooltip(view)?.textContent).not.toContain("/Users/ana");
   });
 
+  it("closes on a click instead of asking again where the click landed", async () => {
+    const text = "#rect\n#line(1)";
+    activate(text);
+    supportOnly(["signatureHelp"]);
+    client.requestSignatureHelp.mockResolvedValue(HELP);
+    const view = editor(text, 5);
+    typeText(view, "(");
+    await vi.advanceTimersByTimeAsync(60);
+    expect(tooltip(view)).not.toBeNull();
+
+    view.dispatch({ selection: { anchor: view.state.doc.length - 2 }, userEvent: "select.pointer" });
+    await vi.advanceTimersByTimeAsync(120);
+    expect(tooltip(view)).toBeNull();
+    expect(client.requestSignatureHelp).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows the caret when the keyboard moves it", async () => {
+    const text = "#rect\n#line(1)";
+    activate(text);
+    supportOnly(["signatureHelp"]);
+    client.requestSignatureHelp.mockResolvedValue(HELP);
+    const view = editor(text, 5);
+    typeText(view, "(");
+    await vi.advanceTimersByTimeAsync(60);
+
+    view.dispatch({ selection: { anchor: view.state.doc.length - 2 }, userEvent: "select" });
+    await vi.advanceTimersByTimeAsync(60);
+    expect(client.requestSignatureHelp).toHaveBeenCalledTimes(2);
+    expect(client.requestSignatureHelp.mock.calls[1][0].context).toMatchObject({ triggerKind: 3, isRetrigger: true });
+    expect(tooltip(view)).not.toBeNull();
+  });
+
+  it("closes when the editor loses focus", async () => {
+    activate("#rect");
+    supportOnly(["signatureHelp"]);
+    client.requestSignatureHelp.mockResolvedValue(HELP);
+    const view = editor("#rect");
+    view.focus();
+    await vi.advanceTimersByTimeAsync(20);
+    typeText(view, "(");
+    await vi.advanceTimersByTimeAsync(60);
+    expect(tooltip(view)).not.toBeNull();
+
+    view.contentDOM.blur();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(tooltip(view)).toBeNull();
+  });
+
+  it("drops an answer that a click overtook", async () => {
+    activate("#rect");
+    supportOnly(["signatureHelp"]);
+    let resolve: (value: unknown) => void = () => {};
+    client.requestSignatureHelp.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done;
+      }),
+    );
+    const view = editor("#rect");
+    typeText(view, "(");
+    await vi.advanceTimersByTimeAsync(60);
+    view.dispatch({ selection: { anchor: 0 }, userEvent: "select.pointer" });
+    resolve(HELP);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(tooltip(view)).toBeNull();
+  });
+
   it("closes on Escape without consuming the key", async () => {
     activate("#rect");
     supportOnly(["signatureHelp"]);
