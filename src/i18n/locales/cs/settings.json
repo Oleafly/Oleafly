@@ -853,6 +853,10 @@
         "description": "Zvětšete nebo zmenšete text v nabídkách, panelech a tlačítkách.",
         "label": "Velikost písma aplikace"
       },
+      "scrollbars": {
+        "description": "Posuvníky zůstanou vidět stále, nejen při posouvání nebo když na ně ukážete.",
+        "label": "Vždy zobrazovat posuvníky"
+      },
       "zoom": {
         "description": "Zvětší nebo zmenší celý Oleafly včetně editoru a PDF.",
         "label": "Přiblížení",

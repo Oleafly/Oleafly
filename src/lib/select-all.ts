@@ -1,5 +1,6 @@
 import { selectAll } from "@codemirror/commands";
 import { EditorView } from "@codemirror/view";
+import { onNativeScrollbar } from "./native-scrollbar";
 
 const SELECT_ALL_SCOPE = "[data-select-all-scope]";
 
@@ -86,16 +87,6 @@ function selectInScope(event: Event, documentObject: Document, pointed: Element 
   if (scope) documentObject.getSelection()?.selectAllChildren(scope);
 }
 
-function onScrollbar(target: Element, event: MouseEvent): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const { clientWidth, clientHeight } = target;
-  if (clientWidth === 0 || clientHeight === 0) return false;
-  return (
-    (target.scrollHeight > clientHeight && event.offsetX >= clientWidth) ||
-    (target.scrollWidth > clientWidth && event.offsetY >= clientHeight)
-  );
-}
-
 function clearStraySelection(event: MouseEvent, target: Element, documentObject: Document): void {
   if (event.button !== 0 || event.shiftKey || event.ctrlKey) return;
   const selection = documentObject.getSelection();
@@ -103,7 +94,7 @@ function clearStraySelection(event: MouseEvent, target: Element, documentObject:
   if (target.closest(SELECTABLE) || target.closest(SELECTION_ACTORS)) return;
   if (isEditable(documentObject.activeElement)) return;
   if (ownsItsSelection(selection.anchorNode) || ownsItsSelection(selection.focusNode)) return;
-  if (onScrollbar(target, event)) return;
+  if (onNativeScrollbar(target, event)) return;
   selection.removeAllRanges();
 }
 

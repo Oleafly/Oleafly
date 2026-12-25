@@ -631,6 +631,27 @@ boolean still works and means the sideways axis. Tailwind only builds the
 utility classes it finds spelled out in the source, so never put a class name
 together from a template string.
 
+A scrollbar shows while its own area scrolls and for as long as the pointer is
+anywhere on its track, where its thumb is wider and darker. It fades 600 ms
+later. Every scroller gets this without any work, in one of three ways that
+look the same. The editor, the PDF and the long lists draw their own bar with
+`useOverlayScrollbar`, so a fast drag never outruns the rows. Any other element
+with `overflow: auto` keeps its native scrollbar, styled in `globals.css` and
+shown by `installScrollReveal`, which also shows the terminal's. Dragging a
+selection or a file across a hidden bar doesn't show it. Don't put a control in
+the last 10px of a list that scrolls: the bar takes the pointer there.
+
+With **Always show scrollbars** on, `installScrollbarVisibility` sets
+`data-scrollbars-always` on the root element of every window, and `globals.css`
+keeps all three kinds in view. A bar that draws itself must therefore stay
+correct while nothing scrolls, so observe every element whose size changes how
+far the area scrolls.
+
+A resize handle must leave the scrollbar beside it alone, so it covers at most
+the empty last 2px of the pane before it. It reaches over the pane after it
+instead: `resize-reach-col` and `resize-reach-row` add half a rem of grab area
+there without moving the layout.
+
 A suggestion list that opens under or over a text field, such as the `@` and
 `/` menus in the assistant composer, is a `Listbox` of `ListboxOption`s from
 `ui/listbox.tsx`, with a `ListboxHeading` above each group. The options never

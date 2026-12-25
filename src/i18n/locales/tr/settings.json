@@ -837,6 +837,10 @@
         "description": "Menülerdeki, panellerdeki ve düğmelerdeki metni ölçekler.",
         "label": "Uygulama yazı tipi boyutu"
       },
+      "scrollbars": {
+        "description": "Kaydırma çubuklarını yalnızca kaydırırken veya üzerlerine gelince değil, her zaman görünür tutar.",
+        "label": "Kaydırma çubuklarını her zaman göster"
+      },
       "zoom": {
         "description": "Düzenleyici ve PDF dahil Oleafly'ın tamamını büyütür veya küçültür.",
         "label": "Yakınlaştırma",

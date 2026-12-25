@@ -2,6 +2,9 @@ import { expect, type Page, test } from "@playwright/test";
 
 const BASE_URL = process.env.OLEAFLY_BROWSER_TEST_URL ?? "http://localhost:1420";
 
+// Playwright hides native scrollbars in a headless browser.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
 type Box = { x: number; y: number; width: number; height: number };
 
 async function open(page: Page): Promise<string[]> {
@@ -217,6 +220,86 @@ test.describe("project pane layout", () => {
     const after = await widths(page, ["sidebar", "editorpdf"]);
     near(after[0] ?? 0, sizes[0] ?? 0);
     near(after[1] ?? 0, sizes[1] ?? 0);
+    expect(errors).toEqual([]);
+  });
+
+  for (const { scrollbar, scroller, separator } of [
+    { scrollbar: "a drawn", scroller: "overlay-scroller", separator: "h-mid" },
+    { scrollbar: "a native", scroller: "native-scroller", separator: "h-tree" },
+  ]) {
+    test(`shows ${scrollbar} scrollbar under the pointer and drags it instead of the separator beside it`, async ({ page }) => {
+      const errors = await open(page);
+      const list = page.getByTestId(scroller);
+      const shown = () =>
+        list.evaluate((element) => {
+          const drawn = element.parentElement?.querySelector<HTMLElement>("[data-overlay-scrollbar]");
+          return drawn ? drawn.style.opacity === "1" : element.hasAttribute("data-scrollbar-shown");
+        });
+      const highlighted = () => page.locator(`[id="${separator}"][data-separator="hover"]`).count();
+      const scrollTop = () => list.evaluate((element) => element.scrollTop);
+      const area = await list.boundingBox();
+      if (!area) throw new Error("the scroller has no box");
+      const edge = area.x + area.width;
+      const y = area.y + 12;
+      const before = await widths(page, ["sidebar", "editor", "pdf"]);
+
+      await page.mouse.move(edge - 60, y);
+      expect(await shown()).toBe(false);
+      await page.mouse.move(edge - 4, y);
+      await expect.poll(shown).toBe(true);
+      expect(await highlighted()).toBe(0);
+      await page.waitForTimeout(900);
+      expect(await shown()).toBe(true);
+
+      await page.mouse.wheel(0, 120);
+      await expect.poll(scrollTop).toBeGreaterThan(0);
+      await list.evaluate((element) => element.scrollTo(0, 0));
+
+      await page.mouse.down();
+      await page.mouse.move(edge - 4, y + 100, { steps: 5 });
+      await page.mouse.move(edge + 30, y + 200, { steps: 5 });
+      expect(await highlighted()).toBe(0);
+      await page.mouse.up();
+      expect(await scrollTop()).toBeGreaterThan(200);
+      expect(await widths(page, ["sidebar", "editor", "pdf"])).toEqual(before);
+
+      for (const onHandle of [edge + 5, edge - 1]) {
+        await page.mouse.move(onHandle, y);
+        await expect.poll(highlighted).toBe(1);
+        await page.mouse.move(edge - 4, y);
+        await expect.poll(highlighted).toBe(0);
+      }
+      await page.mouse.move(edge - 60, y);
+      await expect.poll(shown).toBe(false);
+
+      await dragSeparator(page, separator, 40, 0);
+      expect(await widths(page, ["sidebar", "editor", "pdf"])).not.toEqual(before);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("keeps scrollbars in view while the setting asks for it, and hides them again after", async ({ page }) => {
+    const errors = await open(page);
+    const inView = () =>
+      page.evaluate(() => {
+        const drawn = document.querySelector("[data-overlay-scrollbar]");
+        const native = document.querySelector('[data-testid="native-scroller"]');
+        if (!drawn || !native) throw new Error("a scroller is missing");
+        return [
+          getComputedStyle(drawn).opacity === "1",
+          getComputedStyle(native).getPropertyValue("--ofl-scroll-thumb") !== "transparent",
+        ];
+      });
+    await page.mouse.move(2, 2);
+    expect(await inView()).toEqual([false, false]);
+
+    await run(page, "h.settings.getState().setAlwaysShowScrollbars(true);");
+    expect(await inView()).toEqual([true, true]);
+    await page.waitForTimeout(900);
+    expect(await inView()).toEqual([true, true]);
+
+    await run(page, "h.settings.getState().setAlwaysShowScrollbars(false);");
+    expect(await inView()).toEqual([false, false]);
     expect(errors).toEqual([]);
   });
 

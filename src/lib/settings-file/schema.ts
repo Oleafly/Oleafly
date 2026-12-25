@@ -664,6 +664,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.app.fontSize", "appFontSize", decimal(APP_FONT_SIZE_RANGE.min, APP_FONT_SIZE_RANGE.max, appFontSizeOf)),
   pref("appearance.app.zoom", "appZoom", wholeNumber(APP_ZOOM_RANGE.min, APP_ZOOM_RANGE.max, APP_ZOOM_RANGE.step)),
   pref("appearance.app.fontFamily", "appFontFamily", fontFamily),
+  pref("appearance.app.alwaysShowScrollbars", "alwaysShowScrollbars", bool),
   pref("appearance.app.dockPlacement", "dockPlacement", oneOf(["left", "right", "bottom"] as const)),
   pref("appearance.app.backgroundPattern", "bgPattern", oneOf(["dots", "grid", "none"] as const)),
   pref("appearance.app.appIcon", "appIcon", oneOf(APP_ICON_IDS)),

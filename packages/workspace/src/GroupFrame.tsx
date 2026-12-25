@@ -20,8 +20,8 @@ const LINE = [
   "after:pointer-events-none after:absolute after:opacity-0 after:transition-opacity after:content-['']",
   "after:bg-[color-mix(in_srgb,var(--ring)_40%,var(--background))] hover:after:opacity-100 focus-visible:after:opacity-100",
 ].join(" ");
-const ROW_LINE = `${LINE} w-px cursor-col-resize before:inset-y-0 before:-inset-x-1 after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2`;
-const COLUMN_LINE = `${LINE} h-px cursor-row-resize before:inset-x-0 before:-inset-y-1 after:inset-x-0 after:top-1/2 after:h-1 after:-translate-y-1/2`;
+const ROW_LINE = `${LINE} w-px cursor-col-resize before:inset-y-0 before:-left-0.5 before:-right-2 after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2`;
+const COLUMN_LINE = `${LINE} h-px cursor-row-resize before:inset-x-0 before:-top-0.5 before:-bottom-2 after:inset-x-0 after:top-1/2 after:h-1 after:-translate-y-1/2`;
 
 export function groupMinimum(node: LayoutNode, row: boolean, minimum: DockSize): number {
   if (node.kind === "group") return row ? minimum.width : minimum.height;

@@ -845,6 +845,10 @@
         "description": "Scalează textul din meniuri, panouri și butoane.",
         "label": "Dimensiunea fontului aplicației"
       },
+      "scrollbars": {
+        "description": "Păstrează barele de derulare vizibile tot timpul, nu doar în timp ce derulezi sau când le indici cu mouse-ul.",
+        "label": "Afișează mereu barele de derulare"
+      },
       "zoom": {
         "description": "Face tot Oleafly mai mare sau mai mic, inclusiv editorul și PDF-ul.",
         "label": "Zoom",

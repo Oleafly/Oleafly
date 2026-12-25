@@ -248,7 +248,10 @@ const limits = {
   // raises it by a small step. With the right-to-left font setting as well it
   // measures 1,128,411.
   largestLocaleChunk: 1_131_000,
-  largestCss: 400_000,
+  // +2 KB, on top of 400,000, for scrollbars that show under the pointer or all
+  // the time, and the pane handles that make room for them. Main measures
+  // 399,167 bytes, and 400,861 with them.
+  largestCss: 402_000,
   artifactRuntime: 2_790_000,
   harperWasm: 19_000_000,
   // The real worker and the independently loaded recovery module are each
